@@ -1,0 +1,15 @@
+; thr-heal: sitting on a throne: healing
+@turns
+@timeout 6
+@retry 1
+@seed 59
+@nowizard
+@want (?i)^(msg|ask) [^\n]*(much, much better)
+yn-default y
+setup
+probe
+log on
+key #
+ext sit
+log off
+probe

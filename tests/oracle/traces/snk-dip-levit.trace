@@ -1,0 +1,104 @@
+# scenario: snk-dip-levit
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/01
+# Dx: 13
+# Co: 18
+# In: 13
+# Wi: 7
+# Ch: 8
+# hp: 900
+# hpmax: 900
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: snk-dip-levit.lua
+# debug_flags: mongen=off hunger=off
+# seed: 3654804800
+# now: 1797163200
+# end-St: 18/01
+# end-Dx: 13
+# end-Co: 18
+# end-In: 13
+# end-Wi: 7
+# end-Ch: 8
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 3
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":1,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":1} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 100:97 148:149 149:148 159:161 161:159 166:172 168:169 169:168 170:166 171:170 172:171 173:175 174:180 175:191 177:196 178:183 179:188 180:178 181:199 182:189 183:174 184:197 185:182 186:190 187:181 188:179 189:198 190:184 191:194 192:185 193:195 194:173 195:177 196:186 197:193 198:187 199:200 200:192 201:202 202:203 203:211 204:210 205:207 206:208 207:206 208:204 209:205 210:201 211:209 297:306 298:299 299:320 300:313 301:298 302:310 303:319 304:303 305:317 306:312 307:302 308:315 309:318 310:309 311:307 312:297 313:301 314:300 315:311 316:314 317:321 318:305 319:316 320:308 321:304 323:339 324:326 325:349 326:327 327:346 328:352 330:360 331:343 332:351 333:357 334:348 335:341 336:358 337:355 338:323 339:333 340:353 341:344 342:338 343:362 344:328 345:337 346:356 347:340 348:350 349:332 350:347 351:334 352:354 353:331 354:345 355:363 356:336 357:342 358:359 359:325 360:324 362:335 363:330 366:393 367:399 368:397 369:389 370:398 371:392 372:402 373:367 374:382 375:388 377:391 378:374 379:380 380:395 381:396 382:401 383:366 384:381 385:373 386:368 387:372 388:378 389:384 390:404 391:379 392:394 393:370 394:383 395:405 396:385 397:386 398:375 399:400 400:369 401:377 402:390 403:406 404:387 405:403 406:371 410:436 411:437 412:431 413:416 414:417 415:420 416:415 417:425 418:411 419:435 420:433 421:412 422:426 423:424 424:419 425:429 426:410 427:422 429:434 430:427 431:423 432:430 433:418 434:432 435:421 436:414 437:413 448:443 479:480 480:479
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{8}2U2P{68}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=19 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=54 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=15 uy0=6 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=1 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=13 wis=7 dex=13 con=18 cha=8 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":53,"otyp":303,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1,"invlet":97}]
+vitals 64 born=2 died=0 flags=0
+vitals 158 born=1 died=0 flags=0
+vitals 322 born=2 died=0 flags=0
+cmd key #
+cmd ext dip
+ask What do you want to dip? [a or ?*]
+cmd yn a
+ask Dip a dark potion into the sink?
+cmd yn y
+rng rn2(25)=16 @dipsink fountain.c:722
+msg You pour the dark potion down the drain.
+msg Flupp!  Muddy waste pops up from the drain.
+msg You see a ring shining in its midst.
+rng rnd(28)=6 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(3)=1 @blessorcurse mkobj.c:1846
+rng rn2(10)=6 @mksobj_init mkobj.c:1131
+rng rn2(10)=9 @mksobj_init mkobj.c:1132
+rng rn2(2)=1 @mksobj_init mkobj.c:1135
+rng rne(3)=1 @mksobj_init mkobj.c:1135
+rng rn2(19)=2 @exercise attrib.c:509
+rng rn2(19)=5 @exercise attrib.c:509
+ask Call a dark potion:
+cmd line x
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=68 @moveloop_core allmain.c:360
+sq 10 5 flags=4 pile=[{"o_id":54,"otyp":178,"quan":1,"spe":1,"corpsenm":-1,"owt":3,"age":1}]
+hero moves=2 ident=56 track={"cnt":1,"pnt":1,"sq":[[10,5]]} pack=[]
+cmd key s
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=23 @moveloop_core allmain.c:360
+hero moves=3 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]}

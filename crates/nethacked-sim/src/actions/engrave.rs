@@ -30,6 +30,7 @@ impl SimulationWorld {
             nethacked_core::engraving::EngravingMedium::Burned => "with searing fire",
             nethacked_core::engraving::EngravingMedium::Carved(_) => "into the stone",
             nethacked_core::engraving::EngravingMedium::Marked(_) => "with marking ink",
+            nethacked_core::engraving::EngravingMedium::Headstone => "into the stone",
         };
         events.push(GameEvent::LogMessage {
             text: format!("You write \"{text}\" {medium_desc} on the floor."),
@@ -62,7 +63,7 @@ impl SimulationWorld {
         let Some(medium) = self.level.engravings.get(&at).map(|e| e.medium) else {
             return Vec::new();
         };
-        let ice = matches!(self.level.get_tile(at), Tile::Pool { frozen: true });
+        let ice = matches!(self.level.get_tile(at), Tile::Ice { .. });
         let burned = matches!(medium, EngravingMedium::Burned);
         if burned && !ice && !(magical && self.rn2(2) == 0) {
             return Vec::new();

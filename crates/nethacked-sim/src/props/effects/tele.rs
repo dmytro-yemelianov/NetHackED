@@ -9,7 +9,7 @@ use nethacked_data::mondata::{
 use nethacked_data::{ItemKindId as K, MonsterDef};
 use nethacked_dungeon::room::rtype::VAULT;
 use nethacked_i18n::Messages;
-use nethacked_types::{Coord, Tile, TrapType, COLNO, ROWNO};
+use nethacked_types::{Coord, TrapType, COLNO, ROWNO};
 
 use crate::events::GameEvent;
 use crate::placement::Collect;
@@ -132,14 +132,14 @@ impl SimulationWorld {
         let form = self.youmonst_data().cloned();
         let is = |test: fn(&MonsterDef) -> bool| form.as_ref().is_some_and(test);
         // not modelled: the Plane of Water (M6)
-        if matches!(tile, Tile::Moat | Tile::Pool { frozen: false }) {
+        if tile.is_pool() {
             let swims = is(is_swimmer) || is(amphibious) || is(breathless);
             return swims || self.levitation() || self.flying() || self.wwalking();
         }
         if is(|d| d.glyph == ';') && self.rn2(13) != 0 {
             return false; // S_EEL
         }
-        if matches!(tile, Tile::Lava) {
+        if tile.is_lava() {
             // not modelled: fire resistance with fireproof water walking boots (M6)
             return self.levitation() || self.flying() || is(likes_lava);
         }

@@ -1,0 +1,17 @@
+; sit-water: a hero who breathes water walks into a moat and sits
+@turns
+@nowizard
+@want (water|sit)
+yn-default y
+setup
+probe
+log on
+key P
+yn a
+key m
+key l
+key #
+ext sit
+key s
+log off
+probe

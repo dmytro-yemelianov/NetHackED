@@ -1,0 +1,15 @@
+; fountain-drink-4: the hero drinks from a fountain
+@turns
+@want bad breath
+@nowizard
+yn-default y
+setup
+probe
+log on
+key q
+yn y
+key q
+yn y
+key s
+log off
+probe

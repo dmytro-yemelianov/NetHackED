@@ -235,7 +235,7 @@ impl SimulationWorld {
     /// is in sight.
     pub(crate) fn trap_seen_at(&self, n: Coord) -> bool {
         match self.level.traps.get(&n) {
-            Some(t) => t.state == nethacked_types::TrapState::Revealed,
+            Some(t) => t.tseen,
             None => self.trap_at(n).is_some(),
         }
     }

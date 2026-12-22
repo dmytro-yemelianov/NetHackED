@@ -10,7 +10,7 @@ use nethacked_data::mondata::{
 };
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::Messages;
-use nethacked_types::{AttackType, Coord, DamageType, ItemClass, TrapState, TrapType};
+use nethacked_types::{AttackType, Coord, DamageType, ItemClass, TrapType};
 
 use crate::events::GameEvent;
 use crate::makemon::STRAT_WAITFORU;
@@ -152,11 +152,7 @@ impl SimulationWorld {
     /// The map is drawn from the level: no `newsym` of the two squares.
     // C: muse.c muse_unslime
     fn unslime_by_trap(&mut self, mon: ActorId, tc: Coord, vis: bool, events: &mut Vec<GameEvent>) {
-        let seen = self
-            .level
-            .traps
-            .get(&tc)
-            .is_some_and(|t| t.state == TrapState::Revealed);
+        let seen = self.level.traps.get(&tc).is_some_and(|t| t.tseen);
         let view = vis.then(|| self.monster_view(mon));
         let from = self.arena.actors[mon].coord;
         if from == tc {

@@ -160,6 +160,37 @@ shopkeeper blocks the door while the hero owes); the robbery is
 `shop-teleport`. In `vault-*` the guard's fake corridor is shown, and C itself
 prints a `newsym` impossible when the guard goes (finding of C, kept).
 
+## Terrain scenes (O1, M6a)
+
+Two switches and three script commands, all **named deviations from C** where they change the game:
+
+- `@plainlevel fill`: as `topologize` (above), and each room `makerooms` makes also gets what sp_lev.c
+  `build_room` gives a Lua room, `needfill = FILL_NORMAL`, so that `fill_ordinary_room` runs `mktrap`,
+  `mkfount`, `mksink`, `mkaltar` and `mkgrave` (`level-traps-*`). Without it a plain level has none.
+- `@nowizard`: `flags.debug` is cleared at `log on` and restored at `log off` (`oracle_log_on`,
+  `oracle_log_off`). In wizard mode C asks about every teleport, lets the hero out of a forbidden one,
+  asks two questions at a throne and does not let lava kill. A scene with `@nowizard` can use no
+  wizard command (`#wizloadlua`, `^V`, `^G`) in its recorded part.
+- `stash` (before `log on`): keep the whole level block of the level the hero is on. At `log on` it is
+  written ahead of the current level's block, its `level begin` marked `stash=1`. A scene that changes
+  level (`trap-hole-*`, `trap-trapdoor-*`, `trap-level-teleport-*`, `trap-magic-portal-hero`,
+  `tele-level`, `fall-*`) stages the destination (level 2), stashes it and goes back with `^V`, so that
+  C restores the destination from its level file and makes no level.
+- `trapset X Y once N`: sets `once` of the trap at X,Y (`struct trap`); no `des.*` call does, and
+  `vault_tele` needs it (`tele-vault-*`).
+- `maketrap X Y T`: C's `maketrap(x, y, T)`. `des.trap("vibrating square")` ignores its square
+  (sp_lev.c `create_trap` takes the invocation square).
+
+### What the terrain scenes do not stage (M6a)
+
+- A trapped door: `des.door` takes no trapped state, so `b_trapped` on a door is reached only by chance.
+- `untrap-box` finds no trap when C's search roll fails; the disarm prompt of a found box trap is not in it.
+- `tele-vault-*` set `once` by `trapset`; `trap-vibrating-square-*` place the square by `maketrap`: no
+  `des.*` call does either.
+- A fall (also through a dug floor) or a chosen level teleport goes to a level staged and visited first, so
+  C makes no level in the recorded part; `tele-level-random`, `push-level-teleport`, `throne-kick` and
+  `throne-sit-*` can change level by C's own draw, and then C makes it.
+
 ## Adding a scenario
 
 A scenario is `scenarios/<name>.lua` and `scenarios/<name>.script`.
@@ -191,6 +222,7 @@ The script, one line each (`;` starts a comment):
 | `mkmon M X Y F` | call `makemon(&mons[M], X, Y, F)` (M is `-` for NULL; F is hex flags) from the script, with no game command; used by `makemon-all` and `makemon-random`. The trace shows `cmd mkmon ...`, then the draws and the `call makemon` block |
 | `makedog` | call `makedog()`: the pet of `@pet`, beside the hero |
 | `monset NAME FIELD N` | change every monster of the species NAME (underscore for space): `hp`, `hpmax`, `tame` (1: `tamedog`), `asleep` (`msleeping`), `peaceful`, `traps` (`mtrapseen` bits), `flee` (N turns, 0: until it stops itself). A species no monster has fails the recording. The change shows in the next state lines. `des.monster` has no hit points or tameness |
+| `stash`, `trapset X Y once N`, `maketrap X Y T` | see *Terrain scenes* |
 | `hungry N` | each pet's `hungrytime` becomes `moves + N` (N may be negative: a hungry pet) |
 | `table NAME ARGS` | write a table (see `@table`) |
 | `repeat N LINE` | LINE, N times |
@@ -203,11 +235,14 @@ A script may start with `@key value` lines. Besides the character keys:
 |---|---|
 | `@log start` | log from process start: the driver turns logging on before the first draw (`NH_RNGLOG_ON`), the `step` marks and the whole of `newgame()` are in the trace, and the first `probe` is the header's |
 | `@lua NAME` | the Lua file `setup` loads and the header names, when it is not the scenario's own; `-` for none (the real game, no staging) |
-| `@plainlevel [topologize]` | the scenario's levels are made by C without themed rooms and without debug mode (O1, below): sets `NH_ORACLE_PLAINLEVEL` to `1`, or to `topologize` |
+| `@nowizard` | no debug mode in the recorded part (*Terrain scenes*) |
+| `@keep STEP ...` | keep the draws of these steps of `newgame()` too (`mklev`; `newgame_end` holds every draw after it, so a level made by `^V`) (`level-traps-*`) |
+| `@plainlevel [topologize\|fill]` | the scenario's levels are made by C without themed rooms and without debug mode (O1, below): sets `NH_ORACLE_PLAINLEVEL` to `1`, `topologize` or `fill` |
 | `@until REGEX` | with `@runs N`: stop at the first run whose trace matches (`startup-valkyrie`: two food rations) |
 | `@from N` | number the traces from N and do not delete the files of that name (a lane may pin them; a re-record rolls a new hero). With `@until`, keep `@min` traces (default 1): the first `@min`-1 that do not match, then the first that does |
 | `@want REGEX` | the trace must match (the regex is searched with `re.M|re.S`): the scenario's **subject**, which C's chance may leave out. Every monster scenario has one (a trace can show what it is about: a message, a state line, a call), and `record.py --check` fails for a stored trace that lacks it (`scripts/tests/test_oracle_record.py` runs it over every stored trace). A run without it is tried again with the next seed |
 | `@retry N` | how many seeds a run may try when the game ran but `@want` did not match (default 12). Any other failure, the watchdog and a `!!` line among them, fails the recording with its reason |
+| `@reseed` | a game in which C asks what the script has no answer for (driver exit 3) also takes the next seed (`wish-djinni-*`: some djinn grant a wish) |
 | `@seed N` | the seed of the scenario (with `@runs`, run k takes N + 1000 (k-1)); default: 32 bits of the SHA-256 of the trace's name. The trace keeps the seed it used as `# seed:`; each retry takes the next number |
 | `@now T` | the clock of the recording, UTC: seconds, or `YYYY-MM-DDTHH:MM`; default `2026-12-13T12:00` (moon phase 1, day, no Friday 13th). The trace keeps it as `# now:` (seconds) |
 | `@cap KB` | the trace's size cap (default 200); a longer one is cut |
@@ -279,7 +314,7 @@ change the stack size. See [tests/oracle](../../tests/oracle/README.md).
 
 ## Coverage of the C functions (O5, part 2)
 
-`scripts/oracle/coverage.sh [scenario...]` tells which lines of the C functions of the monster
+`scripts/oracle/coverage.sh [scenario...]` tells which lines of the C functions of M6a's
 cards the scenarios reach. A local tool, not a CI step; macOS, needs Xcode's `llvm-cov`.
 
 - It builds a second copy of the kit with `-fprofile-instr-generate -fcoverage-mapping`
@@ -296,8 +331,8 @@ cards the scenarios reach. A local tool, not a CI step; macOS, needs Xcode's `ll
   nobody merges). A scenario with no `log on` (`@log start`, tables) counts from the start of the process.
 - The counters are written when the driver exits (`exit(0)` at the end of a script, also when the hero
   dies); a driver killed by the watchdog (`_exit(4)`) writes none, and the tool says so.
-- `coverage.tsv`: card, function, file, executable lines, lines reached, the ranges not reached.
+- `coverage.tsv`: card, milestone (`M6a`; M5 used the same card ids), function, file, executable lines, lines reached, the ranges not reached.
   The functions are those on the `**Ports**` lines of
-  `docs/superpowers/plans/2026-12-13-m5a-monsters.md` (read with `scripts/plan/engine_map.py`), their
+  `docs/superpowers/plans/2026-12-22-m6a-terrain.md` (read with `scripts/plan/engine_map.py`), their
   ranges those of `data/nethack-5.0/logic-index.json`. The counters are of the patched copy;
   `coverage.py` maps each line to the real tree `NetHack-5.0.0` by a diff of the two files.

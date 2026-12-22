@@ -190,7 +190,7 @@ const NUMS2: [(&str, Get, Set); 13] = [
 /// Fields of the `hero` line the engine cannot hold yet: neither applied nor
 /// compared, and every report names them. Each has a note: who needs it
 /// (the C reader) and what the engine lacks.
-pub const SKIPPED_HERO_FIELDS: [&str; 11] = [
+pub const SKIPPED_HERO_FIELDS: [&str; 10] = [
     // u.uz: the engine has `depth` (applied from `level begin`) and a
     // `BranchId`, no dungeon number; M6 (branches), `level_difficulty`
     "dnum",
@@ -210,8 +210,6 @@ pub const SKIPPED_HERO_FIELDS: [&str; 11] = [
     // u.uz0: the level before the last move; no state; mon_arrive dog.c:565
     // (P), goto_level (M6, branches)
     "uz0",
-    // u.uinwater: no state, the hero under water is M6's; create_critters makemon.c:1578
-    "uinwater",
     // u.ulycn: `Hero.lycanthropy.species` is the engine's own id, with no map to
     // C's PM_ numbers; resists_drli mondata.c:207 (M7)
     "ulycn",

@@ -1,0 +1,17 @@
+; gas-mon: a poison gas cloud over a hill orc
+@turns
+@want orc coughs
+yn-default y
+setup
+probe
+log on
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+log off
+probe

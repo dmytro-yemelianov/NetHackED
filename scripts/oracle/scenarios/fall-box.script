@@ -1,0 +1,24 @@
+; fall-box: a levitating hero drops a box of potions down a hole
+@turns
+@want box falls through the hole
+@nowizard
+@retry 60
+yn-default y
+key ^V
+line 2
+setup
+stash
+key ^V
+line 1
+setup
+probe
+log on
+key P
+yn a
+yn l
+key l
+key d
+yn b
+key s
+log off
+probe

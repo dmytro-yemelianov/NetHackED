@@ -8,7 +8,7 @@ use nethacked_dungeon::Posed;
 use nethacked_i18n::monnam::look::{Attitude, Held, Hidden, MonsterLook, SeenBy, Still};
 use nethacked_i18n::monnam::{distant_monnam, mon_nam, Article};
 use nethacked_i18n::{an, objnam, Messages};
-use nethacked_types::{Alignment, Coord, Locale, TrapState, TrapType};
+use nethacked_types::{Alignment, Coord, Locale, TrapType};
 
 use crate::makemon::STRAT_WAITMASK;
 use crate::mdeath::sticks;
@@ -171,8 +171,8 @@ impl SimulationWorld {
             return None;
         }
         let trap = self.level.traps.get_mut(&at);
-        if let Some(trap) = trap.filter(|t| t.state == TrapState::Hidden) {
-            trap.state = TrapState::Revealed;
+        if let Some(trap) = trap.filter(|t| !t.tseen) {
+            trap.tseen = true;
         }
         // not modelled: a hallucinated trap name (`halu_trapnames`, M7)
         Some(trapname(tt))

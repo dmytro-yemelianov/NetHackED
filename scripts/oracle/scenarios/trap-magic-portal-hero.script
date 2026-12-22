@@ -1,0 +1,19 @@
+; trap-magic-portal-hero: the hero walks into a magic portal to level 2
+@turns
+@nowizard
+@want ^msg You activated a magic portal!.*^level begin dnum=0 dlevel=2
+yn-default y
+key ^V
+line 2
+setup
+stash
+key ^V
+line 1
+setup
+probe
+log on
+key l
+key s
+key s
+log off
+probe

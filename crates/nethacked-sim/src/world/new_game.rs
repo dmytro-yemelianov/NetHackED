@@ -19,7 +19,6 @@ impl SimulationWorld {
             .role(config.role)
             .map(|r| r.initial_alignment_record)
             .unwrap_or(INITIAL_ALIGNMENT_RECORD);
-
         let objects = crate::obj_classes::ObjClasses::new(&ruleset);
         let mut sim = Self {
             ruleset,
@@ -85,6 +84,7 @@ impl SimulationWorld {
             attack: Default::default(),
             worms: Default::default(),
             stored_worms: Vec::new(),
+            carry: Default::default(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };

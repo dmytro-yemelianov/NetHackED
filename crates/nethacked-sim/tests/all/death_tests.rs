@@ -432,10 +432,7 @@ fn a_pet_dead_in_water_or_lava_out_of_sight_is_a_sad_feeling() {
     let sad = "You have a sad feeling for a moment, then it passes.";
     // a kitten drowns in its own move (mondied); a brown mold, which never
     // moves, burns in mcalcdistress (xkilled)
-    for (name, tile) in [
-        ("kitten", Tile::Pool { frozen: false }),
-        ("brown mold", Tile::Lava),
-    ] {
+    for (name, tile) in [("kitten", Tile::Pool), ("brown mold", Tile::Lava)] {
         let (mut w, pet) = hero_and(name);
         let m = &mut w.arena.actors[pet];
         (m.is_tame, m.tameness, m.is_peaceful, m.movement) = (true, 10, true, 12);

@@ -19,6 +19,9 @@
                   without any game command: `cmd mkmon ...`, then the draws
    makedog        call makedog(): the starting pet (option pettype) next to the hero
    monset NAME FIELD N  change every monster NAME (_ for space): hp, hpmax, tame (1), peaceful, traps
+   stash          keep the block of this level, written at `log on`
+   maketrap X Y T call maketrap(x, y, trap type T)
+   trapset X Y once N   set the `once` of the trap at X,Y
    hungry N       every pet's hungrytime = moves + N (N may be negative)
    table NAME ..  write a table to $NH_ORACLE_TABLE (sight, names, mondata)
      mark NAME    write "=== mark NAME" into the log
@@ -48,6 +51,10 @@ void shim_graphics_set_callback(shim_cb cb);
 extern int rnglog_enabled;
 void rnglog_note(const char *);
 void oracle_log_on(void);
+void oracle_log_off(void);
+void oracle_stash(void);
+int oracle_trapset(const char *);
+int oracle_maketrap(const char *);
 void oracle_vision_refresh(void);
 void oracle_table(const char *);
 void oracle_mkmon(int, int, int, unsigned long);
@@ -130,6 +137,7 @@ static const char *next_item(void) {
 #endif
         }
         else if (!strcmp(it, "log off")) {
+            oracle_log_off();
             rnglog_enabled = 0;
 #ifdef ORACLE_COVERAGE
             cov_off();
@@ -141,6 +149,20 @@ static const char *next_item(void) {
             note("cmd", it);
             /* a monset of a species no monster has would do nothing: say so */
             if (!oracle_monset(it + 7)) { note("!! monset changed no monster", it + 7); exit(3); }
+        }
+        else if (!strcmp(it, "stash")) {
+            note("===", it);
+            oracle_stash();
+            pos++;
+            continue;
+        }
+        else if (!strncmp(it, "maketrap ", 9)) {
+            note("cmd", it);
+            if (!oracle_maketrap(it + 9)) { note("!! maketrap made no trap", it + 9); exit(3); }
+        }
+        else if (!strncmp(it, "trapset ", 8)) {
+            note("cmd", it);
+            if (!oracle_trapset(it + 8)) { note("!! trapset found no trap", it + 8); exit(3); }
         }
         else if (!strncmp(it, "hungry ", 7)) {
             note("cmd", it);

@@ -193,7 +193,7 @@ pub fn try_zap_with_survivor<E>(
                 && !hero.polymorphed()?
                 && !matches!(
                     geography.tile(player.coord)?,
-                    Tile::Pool { frozen: false } | Tile::Moat | Tile::Lava
+                    Tile::Pool | Tile::Moat | Tile::Lava
                 )
                 && matches!(
                     dir,
@@ -324,8 +324,7 @@ pub fn try_zap_with_survivor<E>(
                         session.locale,
                     )));
                 }
-            } else if resolved_id == Some(ItemKindId::WAN_COLD) && matches!(tile, Tile::Pool { .. })
-            {
+            } else if resolved_id == Some(ItemKindId::WAN_COLD) && matches!(tile, Tile::Pool) {
                 geography.freeze_pool(coord)?;
                 events.extend(message(nethacked_i18n::Messages::pool_frozen(
                     session.locale,

@@ -1,0 +1,13 @@
+; ftn-stalk: drinking from a fountain: see invisible
+@turns
+@nowizard
+@want ^msg [^\n]*(stalking)
+yn-default y
+setup
+probe
+log on
+key q
+yn y
+key s
+log off
+probe

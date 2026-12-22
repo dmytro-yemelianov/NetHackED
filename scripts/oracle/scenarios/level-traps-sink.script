@@ -1,0 +1,14 @@
+; level-traps-sink: level 6 with a sink
+@want "nsinks":[1-9]
+@retry 60
+@log start
+@lua -
+@turns
+@plainlevel fill
+@timeout 60
+@keep newgame_end
+probe
+key ^V
+line 6
+log off
+probe

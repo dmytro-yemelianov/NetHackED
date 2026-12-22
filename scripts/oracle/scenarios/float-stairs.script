@@ -1,0 +1,15 @@
+; float-stairs: a levitating hero tries to go down stairs
+@turns
+@nowizard
+@want floating|above
+yn-default y
+setup
+probe
+log on
+key P
+yn a
+yn l
+key >
+key s
+log off
+probe

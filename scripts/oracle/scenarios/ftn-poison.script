@@ -1,0 +1,13 @@
+; ftn-poison: drinking from a fountain: contaminated water
+@turns
+@nowizard
+@want ^msg [^\n]*(contaminated|runoff)
+yn-default y
+setup
+probe
+log on
+key q
+yn y
+key s
+log off
+probe

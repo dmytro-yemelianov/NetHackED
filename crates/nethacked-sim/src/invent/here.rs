@@ -5,6 +5,7 @@
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::get_patron_deity;
 use nethacked_data::mondata::digests;
+use nethacked_data::symbols::{cmap::S_lava, MAP_SYMS};
 use nethacked_i18n::{an, t_explain, Messages};
 use nethacked_types::{Alignment, BranchId, Coord, DoorState, Locale, Tile};
 
@@ -43,7 +44,7 @@ impl SimulationWorld {
         let fbuf = feature.map(|f| Messages::there_is_here(&f, loc));
         let sunk = matches!(
             self.level.get_tile(here),
-            Tile::Lava | Tile::Moat | Tile::Pool { frozen: false }
+            Tile::Lava | Tile::LavaWall | Tile::Moat | Tile::Pool | Tile::Water
         );
         let pile = self.arena.items_at_floor(here);
         if pile.is_empty() || sunk {
@@ -87,7 +88,7 @@ impl SimulationWorld {
         let n = self.arena.items_at_floor(here).len();
         let sunk = matches!(
             self.level.get_tile(here),
-            Tile::Lava | Tile::Moat | Tile::Pool { frozen: false }
+            Tile::Lava | Tile::LavaWall | Tile::Moat | Tile::Pool | Tile::Water
         );
         let reach = !self.blind() || self.can_reach_floor();
         if self.engulfer().is_some() || obj_cnt >= PILE_LIMIT || n < 2 || sunk || !reach {
@@ -95,7 +96,7 @@ impl SimulationWorld {
         }
         let mut feature = self.dfeature_at(here);
         let blind = self.blind();
-        let ice = matches!(self.level.get_tile(here), Tile::Pool { frozen: true });
+        let ice = matches!(self.level.get_tile(here), Tile::Ice { .. });
         let doorway = matches!(
             self.level.get_tile(here),
             Tile::Door {
@@ -221,7 +222,7 @@ impl SimulationWorld {
             // C: dfeature starts "altar "; a high altar's does not
             Tile::Altar { .. } => say(events, Messages::try_to_feel_here(loc)),
             // C `force_decor` names the ice first
-            Tile::Pool { frozen: true } => {
+            Tile::Ice { .. } => {
                 if let Some(f) = feature.take() {
                     say(events, &Messages::there_is_here(&f, loc));
                 }
@@ -253,10 +254,20 @@ impl SimulationWorld {
                 Some(self.stairs_description(*up))
             }
             // C `is_pool` names a moat "pool of water" too
-            Tile::Moat => Some(t_explain("pool of water", self.locale)),
-            Tile::Door { .. } | Tile::Drawbridge { .. } | Tile::Pool { .. } | Tile::Lava => {
-                Some(self.terrain_lookat(c))
-            }
+            tile if tile.is_pool() => Some(t_explain("pool of water", self.locale)),
+            Tile::LavaWall => Some(t_explain(MAP_SYMS[S_lava].explain, self.locale)),
+            Tile::IronBars => Some(t_explain("set of iron bars", self.locale)),
+            Tile::Ladder { up: true } => Some(t_explain("ladder up", self.locale)),
+            Tile::Ladder { up: false } => Some(t_explain("ladder down", self.locale)),
+            Tile::Door { .. }
+            | Tile::Drawbridge { .. }
+            | Tile::Lava
+            | Tile::Ice { .. }
+            | Tile::Fountain { .. }
+            | Tile::Throne { .. }
+            | Tile::Sink { .. }
+            | Tile::Grave { .. }
+            | Tile::Tree { .. } => Some(self.terrain_lookat(c)),
             _ => None,
         }
     }

@@ -1,0 +1,13 @@
+; sokoban-earth: the hero reads a scroll of earth in Sokoban
+@turns
+@nowizard
+@want (boulder|rock)
+yn-default y
+setup
+probe
+log on
+key r
+yn a
+key s
+log off
+probe

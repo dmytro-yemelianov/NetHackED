@@ -1,0 +1,17 @@
+; trap-dart-hero: the hero walks onto a dart trap
+@turns
+@nowizard
+@want ^msg A little dart shoots out at you!
+yn-default y
+setup
+probe
+log on
+key l
+key h
+key h
+key h
+key h
+key s
+key s
+log off
+probe

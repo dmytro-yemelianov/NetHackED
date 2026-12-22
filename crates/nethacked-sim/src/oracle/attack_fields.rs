@@ -78,7 +78,7 @@ fn kind_of_function(function: i64) -> Option<ObjectTimerKind> {
     }
 }
 
-fn function_of_kind(k: ObjectTimerKind) -> i64 {
+pub(super) fn function_of_kind(k: ObjectTimerKind) -> i64 {
     match k {
         ObjectTimerKind::RotCorpse => 1,
         ObjectTimerKind::ReviveMonster => 2,

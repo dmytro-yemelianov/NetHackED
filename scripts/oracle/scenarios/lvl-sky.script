@@ -1,0 +1,18 @@
+; lvl-sky: level teleport with control, the level named: sky
+@turns
+@timeout 6
+@retry 1
+@nowizard
+@want (?i)sky|clouds|heaven|fly
+yn-default y
+setup
+probe
+log on
+key P
+yn b
+yn l
+key r
+yn a
+line -10
+key s
+log off

@@ -1,0 +1,17 @@
+; dig-stairs: the hero tries to dig down on stairs
+@turns
+@nowizard
+@want too hard
+yn-default y
+setup
+probe
+log on
+key a
+yn a
+yn >
+key s
+key s
+key s
+key s
+log off
+probe

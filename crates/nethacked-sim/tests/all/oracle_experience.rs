@@ -154,7 +154,7 @@ fn quaff(name: &str, buc: Buc, depth: usize) {
         store_level_above(&mut w);
     }
     w.attach_tape(own_draws(&t));
-    let events = w.step_player_action(ActionAst::Quaff(idx));
+    let events = w.step_player_action(ActionAst::Quaff(Some(idx)));
     assert_eq!(w.tape_left(), 0, "{name}: C draws Rust did not make");
     assert_eq!(lines(&events), oracle::messages(&t), "{name}: messages");
     check_end(name, &w, &t);
@@ -223,7 +223,7 @@ fn a_cursed_rise_lands_in_the_region_and_names_the_ceiling() {
             ItemClass::Potion,
             Buc::Cursed,
         );
-        let events = w.step_player_action(ActionAst::Quaff(idx));
+        let events = w.step_player_action(ActionAst::Quaff(Some(idx)));
         assert_eq!(lines(&events)[0], line);
         assert_eq!(w.arena.actors[w.player_id].coord, HERE, "the 1x1 region");
     }
@@ -239,7 +239,7 @@ fn a_cursed_potion_of_gain_level_on_dl1_is_an_uneasy_feeling() {
         ItemClass::Potion,
         Buc::Cursed,
     );
-    let events = w.step_player_action(ActionAst::Quaff(idx));
+    let events = w.step_player_action(ActionAst::Quaff(Some(idx)));
     assert_eq!(lines(&events), ["You have an uneasy feeling."]);
     assert_eq!(w.depth, 1);
 }
@@ -332,7 +332,7 @@ fn a_giant_eel_gives_its_drowning_bonus_unless_the_hero_breathes() {
         }
         let east = Coord::new_unchecked(11, 5);
         // in water: on land an eel flees and loses points (minliquid, T2)
-        w.level.set_tile(east, Tile::Pool { frozen: false });
+        w.level.set_tile(east, Tile::Pool);
         let eel = w
             .spawn_monster_near(MonsterSpeciesId::GIANT_EEL, east)
             .unwrap();

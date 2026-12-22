@@ -1,0 +1,13 @@
+; trap-vibrating-square-mon: a hill orc walks over a vibrating square trap to the hero
+@turns
+@want ^mon \d+ x=13 
+yn-default y
+setup
+monset hill_orc hpmax 200
+monset hill_orc hp 200
+maketrap 13 5 23
+probe
+log on
+repeat 10 keys ms
+log off
+probe

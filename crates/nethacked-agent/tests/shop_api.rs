@@ -112,7 +112,7 @@ fn the_pay_menu_keeps_the_engines_rows_and_headings() {
     let index = water.expect("the potion");
     let id = w.invent()[index];
     w.addtobill(id, true, false, true, &mut Vec::new());
-    s.step(ActionAst::Quaff(index)).unwrap();
+    s.step(ActionAst::Quaff(Some(index))).unwrap();
     s.command(Command::Pay, &[]);
     let q = s.pending_question().expect("the bill's menu");
     assert!(!q.heads.is_empty(), "{q:?}");

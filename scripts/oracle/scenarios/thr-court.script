@@ -1,0 +1,15 @@
+; thr-court: sitting on a throne: the audience is summoned
+@turns
+@timeout 6
+@retry 1
+@seed 29
+@nowizard
+@want (?i)^(msg|ask) [^\n]*(audience)
+yn-default y
+setup
+probe
+log on
+key #
+ext sit
+log off
+probe

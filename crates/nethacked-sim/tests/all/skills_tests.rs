@@ -161,7 +161,7 @@ fn practice_reaches_can_advance() {
         .items_carried_by(w.player_id)
         .iter()
         .position(|&i| i == potion);
-    w.step_player_action(ActionAst::Quaff(idx.unwrap()));
+    w.step_player_action(ActionAst::Quaff(Some(idx.unwrap())));
     assert_eq!(w.arena.actors[w.player_id].level, 2);
     assert_eq!(w.hero.skills.available_slots, 1);
     assert!(can_advance(&w.hero.skills, Skill::Dagger));

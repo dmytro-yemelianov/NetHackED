@@ -1,0 +1,193 @@
+# scenario: mktrap-rnd-2
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/03
+# Dx: 9
+# Co: 18
+# In: 11
+# Wi: 8
+# Ch: 8
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 2
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: mktrap-rnd-2.lua
+# debug_flags: mongen=off hunger=off
+# seed: 3842909513
+# now: 1797163200
+# end-St: 18/03
+# end-Dx: 9
+# end-Co: 18
+# end-In: 11
+# end-Wi: 8
+# end-Ch: 8
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 2
+# end-nutrition: 900
+# end-moves: 2
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=2 depth=2 ledger=2 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":1,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":1} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 98:99 99:98 100:97 146:147 147:149 148:146 149:148 159:160 160:159 166:168 167:171 168:169 169:170 170:172 171:166 172:167 173:195 174:175 175:180 176:173 177:188 178:181 179:184 180:194 181:191 182:174 183:189 184:198 185:197 186:196 187:193 188:186 189:176 190:179 191:199 192:190 193:182 194:185 195:200 196:183 197:187 198:177 199:192 200:178 201:207 202:205 203:204 204:203 205:211 207:201 208:210 209:208 210:209 211:202 297:312 298:307 299:305 300:308 301:318 302:319 303:306 304:302 305:304 306:303 307:320 308:301 309:321 310:314 311:300 312:317 313:298 314:313 316:299 317:311 318:316 319:309 320:297 321:310 323:328 324:329 325:348 326:323 327:352 328:326 329:331 330:334 331:353 332:342 333:344 334:350 335:356 336:341 337:362 338:340 339:358 340:343 341:361 342:357 343:345 344:347 345:333 346:349 347:354 348:335 349:327 350:339 351:337 352:325 353:355 354:359 355:332 356:363 357:336 358:351 359:338 360:346 361:330 362:324 363:360 366:406 367:370 368:385 369:373 370:375 371:395 372:399 373:378 374:371 375:391 376:394 377:379 378:400 379:383 380:369 381:392 382:403 383:368 384:388 385:366 386:380 387:404 388:396 389:367 390:398 391:381 392:376 393:390 394:384 395:372 396:386 397:393 398:377 399:382 400:405 401:389 402:387 403:374 404:397 405:401 406:402 410:416 411:428 412:425 413:411 414:433 415:422 416:434 417:419 418:437 419:421 420:432 421:435 422:414 423:427 424:431 425:415 426:417 427:436 428:429 429:410 430:424 431:426 432:418 433:413 434:412 435:430 436:420 437:423 448:443 479:480 480:479
+level row 0 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 2 typ=20{80} flags=0O{3}08{70}0O{7} bits=00000206{30}02{46}00 seenv=00{3}0G{7}0W10{22}00{47} roomno=00{80}
+level row 3 typ=20{4}2P{28}20{48} flags=0O{3}0800{68}080O{7} bits=00000206{30}02{46}00 seenv=00{3}0G{7}0W10{22}00{47} roomno=00{80}
+level row 4 typ=20{4}2P{28}20{48} flags=0O{3}0800{68}080O{7} bits=00000206{30}02{46}00 seenv=00{3}0G{7}0W10{22}00{47} roomno=00{80}
+level row 5 typ=20{4}2P{28}20{48} flags=0O{3}0800{68}080O{7} bits=00000206{30}02{46}00 seenv=00{3}08{7}3/20{22}00{47} roomno=00{80}
+level row 6 typ=20{4}2P{28}20{48} flags=0O{3}0800{68}080O{7} bits=00000206{30}02{46}00 seenv=00{3}04{7}0201{22}00{47} roomno=00{80}
+level row 7 typ=20{4}2P{28}20{48} flags=0O{3}0800{68}080O{7} bits=00000206{30}02{46}00 seenv=00{3}04{7}0201{22}00{47} roomno=00{80}
+level row 8 typ=20{4}2P{28}20{48} flags=0O{3}0800{68}080O{7} bits=00000206{30}02{46}00 seenv=00{3}04{7}0201{22}00{47} roomno=00{80}
+level row 9 typ=20{4}2P{28}20{48} flags=0O{3}0800{68}080O{7} bits=00000206{30}02{46}00 seenv=00{3}04{7}0201{22}00{47} roomno=00{80}
+level row 10 typ=20{4}2P{28}20{48} flags=0O{3}0800{68}080O{7} bits=00000206{30}02{46}00 seenv=00{3}04{7}0201{22}00{47} roomno=00{80}
+level row 11 typ=20{4}2P{28}20{48} flags=0O{3}0800{68}080O{7} bits=00000206{30}02{46}00 seenv=00{3}04{7}0201{22}00{47} roomno=00{80}
+level row 12 typ=20{80} flags=0O{3}0800{68}080O{7} bits=00000206{30}02{46}00 seenv=00{3}04{7}0201{22}00{47} roomno=00{80}
+level row 13 typ=20{80} flags=0O{3}0800{68}080O{7} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{3}0800{68}080O{7} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{3}0800{68}080O{7} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{3}0800{68}080O{7} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{3}0800{68}080O{7} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 18 typ=20{71}2P20{8} flags=0O{3}0800{68}080O{7} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{3}08{70}0O{7} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level doors n=0
+level floor 172 168 164 162 160 159 158 156 154 152
+level regions n=0 list=[]
+level timers n=0 list=[]
+sq 49 3 typ=0 flags=0 lit=1 pile=[{"o_id":164,"otyp":438,"quan":58,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 45 4 typ=0 flags=0 lit=1 pile=[{"o_id":162,"otyp":438,"quan":58,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 34 7 typ=0 flags=0 lit=1 pile=[{"o_id":154,"otyp":461,"quan":1,"spe":0,"corpsenm":0,"owt":1,"known":1,"age":1}]
+sq 54 7 typ=0 flags=0 lit=1 pile=[{"o_id":168,"otyp":438,"quan":7,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 44 11 typ=0 flags=0 lit=1 pile=[{"o_id":159,"otyp":438,"quan":61,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 70 11 typ=0 flags=0 lit=1 pile=[{"o_id":172,"otyp":438,"quan":43,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 41 12 typ=0 flags=0 lit=1 pile=[{"o_id":158,"otyp":438,"quan":10,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 44 12 typ=0 flags=0 lit=1 pile=[{"o_id":160,"otyp":438,"quan":47,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 39 14 typ=0 flags=0 lit=1 pile=[{"o_id":156,"otyp":438,"quan":19,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 25 16 typ=0 flags=0 lit=1 pile=[{"o_id":152,"otyp":438,"quan":42,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+hero x=10 y=5 dnum=0 dlevel=2 hp=16 hpmax=16 ulevel=1 str=21 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=174 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=36 uy0=4 uz0=0,2 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=1 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=11 wis=8 dex=9 con=18 cha=8 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":54,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":56,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":58,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":60,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 12 born=1 died=0 flags=0
+vitals 64 born=2 died=0 flags=0
+vitals 66 born=1 died=0 flags=0
+vitals 70 born=1 died=0 flags=0
+vitals 158 born=1 died=0 flags=0
+vitals 239 born=1 died=0 flags=16
+vitals 271 born=1 died=0 flags=0
+cmd key #
+cmd ext wizloadlua
+ask Load which lua file?
+cmd line mktrap-rnd-body.lua
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+rng rn2(79)=10 @get_location sp_lev.c:1233
+rng rn2(21)=8 @get_location sp_lev.c:1234
+rng rnd(25)=18 @traptype_rnd mklev.c:1950
+rng rnd(25)=14 @traptype_rnd mklev.c:1950
+rng rn2(4)=0 @hole_destination trap.c:450
+rng rn2(4)=0 @hole_destination trap.c:450
+rng rn2(4)=3 @hole_destination trap.c:450
+rng rn2(79)=29 @get_location sp_lev.c:1233
+rng rn2(21)=12 @get_location sp_lev.c:1234
+rng rn2(79)=6 @get_location sp_lev.c:1233
+rng rn2(21)=15 @get_location sp_lev.c:1234
+rng rn2(79)=28 @get_location sp_lev.c:1233
+rng rn2(21)=5 @get_location sp_lev.c:1234
+rng rnd(25)=16 @traptype_rnd mklev.c:1950
+rng rnd(25)=24 @traptype_rnd mklev.c:1950
+rng rnd(25)=1 @traptype_rnd mklev.c:1950
+rng rn2(79)=39 @get_location sp_lev.c:1233
+rng rn2(21)=17 @get_location sp_lev.c:1234
+rng rn2(79)=34 @get_location sp_lev.c:1233
+rng rn2(21)=2 @get_location sp_lev.c:1234
+rng rn2(79)=33 @get_location sp_lev.c:1233
+rng rn2(21)=14 @get_location sp_lev.c:1234
+rng rn2(79)=60 @get_location sp_lev.c:1233
+rng rn2(21)=13 @get_location sp_lev.c:1234
+rng rn2(79)=36 @get_location sp_lev.c:1233
+rng rn2(21)=0 @get_location sp_lev.c:1234
+rng rn2(79)=16 @get_location sp_lev.c:1233
+rng rn2(21)=12 @get_location sp_lev.c:1234
+rng rn2(79)=6 @get_location sp_lev.c:1233
+rng rn2(21)=12 @get_location sp_lev.c:1234
+rng rn2(79)=36 @get_location sp_lev.c:1233
+rng rn2(21)=4 @get_location sp_lev.c:1234
+rng rn2(79)=69 @get_location sp_lev.c:1233
+rng rn2(21)=12 @get_location sp_lev.c:1234
+rng rn2(79)=73 @get_location sp_lev.c:1233
+rng rn2(21)=19 @get_location sp_lev.c:1234
+rng rn2(79)=19 @get_location sp_lev.c:1233
+rng rn2(21)=5 @get_location sp_lev.c:1234
+rng rnd(25)=8 @traptype_rnd mklev.c:1950
+rng rn2(79)=5 @get_location sp_lev.c:1233
+rng rn2(21)=7 @get_location sp_lev.c:1234
+rng rnd(25)=14 @traptype_rnd mklev.c:1950
+rng rn2(4)=2 @hole_destination trap.c:450
+rng rn2(79)=73 @get_location sp_lev.c:1233
+rng rn2(21)=16 @get_location sp_lev.c:1234
+rng rn2(79)=58 @get_location sp_lev.c:1233
+rng rn2(21)=13 @get_location sp_lev.c:1234
+rng rn2(79)=15 @get_location sp_lev.c:1233
+rng rn2(21)=3 @get_location sp_lev.c:1234
+rng rnd(25)=23 @traptype_rnd mklev.c:1950
+rng rnd(25)=8 @traptype_rnd mklev.c:1950
+rng rn2(79)=25 @get_location sp_lev.c:1233
+rng rn2(21)=16 @get_location sp_lev.c:1234
+rng rn2(79)=15 @get_location sp_lev.c:1233
+rng rn2(21)=16 @get_location sp_lev.c:1234
+rng rn2(79)=44 @get_location sp_lev.c:1233
+rng rn2(21)=8 @get_location sp_lev.c:1234
+rng rn2(79)=42 @get_location sp_lev.c:1233
+rng rn2(21)=16 @get_location sp_lev.c:1234
+rng rn2(79)=13 @get_location sp_lev.c:1233
+rng rn2(21)=13 @get_location sp_lev.c:1234
+rng rn2(79)=57 @get_location sp_lev.c:1233
+rng rn2(21)=15 @get_location sp_lev.c:1234
+rng rn2(79)=57 @get_location sp_lev.c:1233
+rng rn2(21)=12 @get_location sp_lev.c:1234
+rng rn2(79)=75 @get_location sp_lev.c:1233
+rng rn2(21)=20 @get_location sp_lev.c:1234
+rng rn2(79)=65 @get_location sp_lev.c:1233
+rng rn2(21)=15 @get_location sp_lev.c:1234
+rng rn2(79)=55 @get_location sp_lev.c:1233
+rng rn2(21)=9 @get_location sp_lev.c:1234
+rng rn2(79)=78 @get_location sp_lev.c:1233
+rng rn2(21)=10 @get_location sp_lev.c:1234
+rng rn2(79)=19 @get_location sp_lev.c:1233
+rng rn2(21)=6 @get_location sp_lev.c:1234
+rng rnd(25)=3 @traptype_rnd mklev.c:1950
+rng rn2(79)=70 @get_location sp_lev.c:1233
+rng rn2(21)=15 @get_location sp_lev.c:1234
+rng rn2(79)=18 @get_location sp_lev.c:1233
+rng rn2(21)=9 @get_location sp_lev.c:1234
+rng rnd(25)=20 @traptype_rnd mklev.c:1950
+rng rn2(79)=6 @get_location sp_lev.c:1233
+rng rn2(21)=4 @get_location sp_lev.c:1234
+rng rnd(25)=23 @traptype_rnd mklev.c:1950
+rng rnd(25)=14 @traptype_rnd mklev.c:1950
+rng rn2(4)=0 @hole_destination trap.c:450
+rng rn2(4)=2 @hole_destination trap.c:450
+sq 15 3 trap={"ttyp":8,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+sq 6 4 trap={"ttyp":14,"seen":0,"once":0,"madeby_u":0,"dnum":0,"dlevel":4,"launch":[-1,-1]}
+sq 19 5 trap={"ttyp":8,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+sq 28 5 trap={"ttyp":1,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+sq 19 6 trap={"ttyp":3,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+sq 5 7 trap={"ttyp":14,"seen":0,"once":0,"madeby_u":0,"dnum":0,"dlevel":3,"launch":[-1,-1]}
+sq 10 8 trap={"ttyp":14,"seen":0,"once":0,"madeby_u":0,"dnum":0,"dlevel":5,"launch":[-1,-1]}
+sq 18 9 trap={"ttyp":20,"seen":0,"once":0,"madeby_u":0,"dnum":-1,"dlevel":-1,"launch":[-1,-1]}
+cmd key s
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(67)=28 @moveloop_core allmain.c:360
+hero moves=2 track={"cnt":1,"pnt":1,"sq":[[10,5]]}

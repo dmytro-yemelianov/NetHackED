@@ -1,0 +1,14 @@
+; unt-open-falling: the hero zaps opening at a bat over a trap door
+@turns
+@nowizard
+@want (?i)bat|zap
+yn-default y
+setup
+probe
+log on
+key z
+yn a
+yn l
+key s
+log off
+probe

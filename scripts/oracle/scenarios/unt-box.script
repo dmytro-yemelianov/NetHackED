@@ -1,0 +1,17 @@
+; unt-box: the hero disarms a box trap she knows of
+@turns
+@timeout 6
+@retry 1
+@nowizard
+@want disarm|trap
+yn-default y
+setup
+probe
+log on
+key #
+ext untrap
+yn .
+yn y
+key s
+log off
+probe

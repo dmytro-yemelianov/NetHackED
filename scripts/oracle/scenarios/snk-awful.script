@@ -1,0 +1,16 @@
+; snk-awful: drinking from a sink: awful water
+@turns
+@timeout 6
+@retry 1
+@seed 14
+@nowizard
+@want ^msg [^\n]*(tastes awful)
+yn-default y
+setup
+probe
+log on
+key q
+yn y
+key s
+log off
+probe

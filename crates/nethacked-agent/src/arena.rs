@@ -162,7 +162,7 @@ impl AgentPolicy for SurvivalPolicy {
                     .map(|it| it.class == ItemClass::Potion)
                     .unwrap_or(false)
             }) {
-                return ActionAst::Quaff(idx);
+                return ActionAst::Quaff(Some(idx));
             }
 
             // Check for healing spell
@@ -303,7 +303,7 @@ impl AgentPolicy for SpeedrunPolicy {
                     .map(|it| it.class == ItemClass::Potion)
                     .unwrap_or(false)
             }) {
-                return ActionAst::Quaff(idx);
+                return ActionAst::Quaff(Some(idx));
             }
             if let Some((idx, _)) = world.known_spells.iter().enumerate().find(|(_, (s, _))| {
                 *s == SpellKind::CureLightWounds || *s == SpellKind::ExtraHealing
@@ -505,7 +505,7 @@ impl AgentPolicy for PetTesterTacticalPolicy {
                     .map(|it| it.class == ItemClass::Potion)
                     .unwrap_or(false)
             }) {
-                return ActionAst::Quaff(idx);
+                return ActionAst::Quaff(Some(idx));
             }
             // Engrave Elbereth ward in dust
             return ActionAst::Engrave {

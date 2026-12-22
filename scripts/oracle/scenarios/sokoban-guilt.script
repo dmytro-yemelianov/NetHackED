@@ -1,0 +1,14 @@
+; sokoban-guilt: the hero squeezes onto a boulder she cannot push, in Sokoban
+@turns
+@nowizard
+@want squeeze
+yn-default y
+setup
+probe
+log on
+key l
+key l
+key h
+key s
+log off
+probe

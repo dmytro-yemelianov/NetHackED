@@ -1,0 +1,17 @@
+; trap-bear-hero: the hero walks onto a bear trap
+@turns
+@nowizard
+@want ^msg A bear trap closes on your
+yn-default y
+setup
+probe
+log on
+key l
+key h
+key h
+key h
+key h
+key s
+key s
+log off
+probe

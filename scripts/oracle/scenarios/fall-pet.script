@@ -1,0 +1,21 @@
+; fall-pet: the hero falls down a hole with her dog beside her
+@turns
+@nowizard
+@want fall
+@retry 60
+yn-default y
+key ^V
+line 2
+setup
+stash
+key ^V
+line 1
+setup
+makedog
+probe
+log on
+key l
+key s
+key s
+log off
+probe

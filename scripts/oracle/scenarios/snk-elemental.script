@@ -1,0 +1,16 @@
+; snk-elemental: drinking from a sink: the water moves
+@turns
+@timeout 6
+@retry 1
+@seed 24
+@nowizard
+@want ^msg [^\n]*(moves as though)
+yn-default y
+setup
+probe
+log on
+key q
+yn y
+key s
+log off
+probe

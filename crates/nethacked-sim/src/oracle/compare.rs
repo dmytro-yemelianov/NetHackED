@@ -388,6 +388,7 @@ pub fn level_diff(got: &SimulationWorld, exp: &SimulationWorld) -> Vec<&'static 
         ("stairs_down", g.stairs_down == e.stairs_down),
         ("noteleport", g.no_teleport == e.no_teleport),
         ("flags", g.flags == e.flags),
+        ("regions", g.regions == e.regions),
     ]
     .into_iter()
     .filter(|(_, same)| !same)
@@ -419,6 +420,8 @@ pub(super) fn compare_state(got: &SimulationWorld, l: &Loader, t: &Touched) -> V
             .into_iter()
             .map(|name| diff(DiffKind::Square, format!("level {name}"))),
     );
+    let timers = l.timers_diff(got).into_iter();
+    out.extend(timers.map(|t| diff(DiffKind::Object, format!("level {t}"))));
     out.extend(ch.orphans.iter().map(|t| diff(DiffKind::Object, t.clone())));
     if ch.hero && !l.hero.is_empty() {
         for n in compare_hero(&hero_fields(got), &l.hero) {

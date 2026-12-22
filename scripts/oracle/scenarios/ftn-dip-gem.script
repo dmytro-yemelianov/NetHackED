@@ -1,0 +1,18 @@
+; ftn-dip-gem: dipping into a fountain: a gem
+@turns
+@timeout 6
+@retry 1
+@seed 129
+@nowizard
+@want ^msg [^\n]*(spot a gem)
+yn-default y
+setup
+probe
+log on
+key #
+ext dip
+yn a
+yn y
+key s
+log off
+probe

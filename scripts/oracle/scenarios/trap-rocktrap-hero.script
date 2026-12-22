@@ -1,0 +1,17 @@
+; trap-rocktrap-hero: the hero walks onto a falling rock trap
+@turns
+@nowizard
+@want ^msg A trap door in the ceiling opens
+yn-default y
+setup
+probe
+log on
+key l
+key h
+key h
+key h
+key h
+key s
+key s
+log off
+probe

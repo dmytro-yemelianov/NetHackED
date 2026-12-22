@@ -26,7 +26,7 @@ impl NetHackEDEnv {
                 QuestionKind::YesNoQuit => Reply::Yes,
                 QuestionKind::YesNo if climbs => Reply::Yes,
                 QuestionKind::YesNo => Reply::No,
-                QuestionKind::Text | QuestionKind::Menu => Reply::Quit,
+                QuestionKind::Text | QuestionKind::Menu | QuestionKind::Position => Reply::Quit,
             };
             observation = self.session.step(ActionAst::Answer(reply))?;
             events.extend(self.session.last_events.iter().cloned());

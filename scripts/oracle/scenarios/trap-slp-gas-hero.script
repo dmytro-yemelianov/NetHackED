@@ -1,0 +1,17 @@
+; trap-slp-gas-hero: the hero walks onto a sleep gas trap
+@turns
+@nowizard
+@want ^msg A cloud of gas puts you to sleep!
+yn-default y
+setup
+probe
+log on
+key l
+key h
+key h
+key h
+key h
+key s
+key s
+log off
+probe

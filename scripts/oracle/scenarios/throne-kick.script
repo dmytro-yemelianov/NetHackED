@@ -1,0 +1,14 @@
+; throne-kick: the hero kicks a throne
+@turns
+@want floor opens up
+@nowizard
+yn-default y
+setup
+probe
+log on
+key ^D
+yn l
+key ^D
+yn l
+log off
+probe

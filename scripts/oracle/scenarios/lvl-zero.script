@@ -1,0 +1,19 @@
+; lvl-zero: level teleport with control, the level named: zero
+@turns
+@timeout 6
+@retry 1
+@nowizard
+@want (?i)shudder|sure
+yn-default y
+setup
+probe
+log on
+key P
+yn b
+yn l
+key r
+yn a
+line 0
+line 1
+key s
+log off

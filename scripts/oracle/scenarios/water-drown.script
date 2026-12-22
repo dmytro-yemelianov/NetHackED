@@ -1,0 +1,18 @@
+; water-drown: the ice under the hero melts in the middle of a lake: no square to crawl to
+@turns
+@nowizard
+@want drown
+yn-default y
+setup
+probe
+log on
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+log off
+probe

@@ -105,7 +105,10 @@ impl SimulationWorld {
         match self.arena.items.get(id)?.location {
             ItemLocation::Floor(at) => Some(at),
             ItemLocation::CarriedBy(who) => Some(self.arena.actors.get(who)?.coord),
-            ItemLocation::InContainer(_) | ItemLocation::Limbo => None,
+            ItemLocation::InContainer(_)
+            | ItemLocation::Limbo
+            | ItemLocation::Buried(_)
+            | ItemLocation::Migrating => None,
         }
     }
 

@@ -43,6 +43,9 @@ pub struct HeroPlight {
     pub ustuck: Option<ActorId>,
     /// C `u.uundetected`: she hides, in the form of a hider (M7).
     pub uundetected: bool,
+    /// C `u.uinwater`: she is under water.
+    #[serde(default)]
+    pub uinwater: bool,
     /// C `u.uswldtim`: how long she has been swallowed (you.h:428).
     pub uswldtim: u32,
     /// C `u.ulycn`: the lycanthrope she became, a monster index (`NON_PM` is `None`).
@@ -80,6 +83,7 @@ impl Default for HeroPlight {
             uswallow: false,
             ustuck: None,
             uundetected: false,
+            uinwater: false,
             uswldtim: 0,
             ulycn: None,
             usick_type: 0,

@@ -6,7 +6,7 @@ use nethacked_arena::{ActorId, ItemLocation};
 use nethacked_data::ItemKindId as K;
 use nethacked_dungeon::level::Damage;
 use nethacked_i18n::Messages;
-use nethacked_types::{Coord, DoorState, Tile, TrapState, TrapType};
+use nethacked_types::{Coord, DoorState, Tile, TrapType};
 
 use crate::events::GameEvent;
 use crate::memory::trapname;
@@ -120,9 +120,9 @@ impl SimulationWorld {
         catchup: bool,
         events: &mut Vec<GameEvent>,
     ) {
-        // C ttmp->tseen; an open pit of the map is seen
+        // C ttmp->tseen
         let trap = self.level.traps.get(&at);
-        let tseen = trap.is_none_or(|t| t.state != TrapState::Hidden);
+        let tseen = trap.is_none_or(|t| t.tseen);
         if !catchup && tseen && self.cansee(at) {
             let pit = matches!(ttyp, TrapType::Pit | TrapType::SpikedPit);
             let line = Messages::shk_trap_mended(trapname(ttyp), pit, self.locale);
@@ -130,9 +130,6 @@ impl SimulationWorld {
         }
         // deltrap(ttmp)
         self.level.traps.remove(&at);
-        if matches!(self.level.get_tile(at), Tile::Pit { .. }) {
-            self.level.set_tile(at, Tile::Room);
-        }
         self.level.remove_engraving(at); // del_engr_at
     }
 

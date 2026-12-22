@@ -1,0 +1,21 @@
+; fall-throw: the hero throws a dagger over a hole
+@turns
+@want falls through the hole
+@nowizard
+@retry 60
+yn-default y
+key ^V
+line 2
+setup
+stash
+key ^V
+line 1
+setup
+probe
+log on
+key t
+yn a
+yn l
+key s
+log off
+probe

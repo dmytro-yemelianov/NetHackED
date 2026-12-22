@@ -1,0 +1,15 @@
+; sink-wash: the hero washes her hands in a sink
+@turns
+@nowizard
+@want wash
+yn-default y
+setup
+probe
+log on
+key #
+ext dip
+yn -
+yn y
+key s
+log off
+probe

@@ -1,0 +1,12 @@
+; trap-pet: a little dog walks about pits, boards and arrow traps beside the hero
+@turns
+@want ^msg [^\n]*(little dog|A board beneath)
+@pet dog
+yn-default y
+setup
+makedog
+probe
+log on
+repeat 40 keys ms
+log off
+probe

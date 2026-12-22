@@ -4,7 +4,7 @@
 use nethacked_data::ItemKindId as K;
 use nethacked_dungeon::room::rtype::OROOM;
 use nethacked_dungeon::room::ROOMOFFSET;
-use nethacked_types::{BranchId, Coord, Direction, Tile, TrapRecord, TrapState, TrapType};
+use nethacked_types::{BranchId, Coord, Direction, Tile, TrapRecord, TrapType};
 
 use super::corridor::at;
 use super::make::DUST;
@@ -148,13 +148,7 @@ impl SimulationWorld {
             }
             NicheTrap::None => return false,
         };
-        let record = TrapRecord {
-            id: c.x * 100 + c.y,
-            trap_type,
-            state: TrapState::Hidden,
-            coord: c,
-        };
-        self.level.traps.insert(c, record);
+        self.level.traps.insert(c, TrapRecord::new(trap_type, c));
         true
     }
 

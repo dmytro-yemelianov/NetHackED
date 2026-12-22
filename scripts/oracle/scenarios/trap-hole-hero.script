@@ -1,0 +1,19 @@
+; trap-hole-hero: the hero walks onto a hole trap
+@turns
+@nowizard
+@want ^msg There's a gaping hole under you!.*^level begin dnum=0 dlevel=2
+yn-default y
+key ^V
+line 2
+setup
+stash
+key ^V
+line 1
+setup
+probe
+log on
+key l
+key s
+key s
+log off
+probe

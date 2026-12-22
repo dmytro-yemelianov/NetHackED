@@ -1,0 +1,25 @@
+; dig-wall: the hero digs through a wall with a pick-axe
+@turns
+@nowizard
+@want ^msg You succeed in cutting away some rock|make an opening|succeed
+yn-default y
+setup
+probe
+log on
+key a
+yn a
+yn l
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+log off
+probe

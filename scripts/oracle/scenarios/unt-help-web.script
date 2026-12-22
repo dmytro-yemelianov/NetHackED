@@ -1,0 +1,18 @@
+; unt-help-web: the hero helps a peaceful dwarf out of a web
+@turns
+@timeout 6
+@retry 1
+@want pull|grab|reach out|disentangle|remove|free
+yn-default y
+setup
+probe
+log on
+monset dwarf hpmax 200
+monset dwarf hp 200
+repeat 3 keys ms
+key #
+ext untrap
+yn l
+key s
+log off
+probe

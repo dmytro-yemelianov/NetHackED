@@ -83,6 +83,10 @@ impl SimulationWorld {
             at,
             dir,
             self.level.get_tile(next_c),
+            self.level
+                .traps
+                .get(&next_c)
+                .is_some_and(|t| is_pit(t.trap_type)),
             is_occupied,
         );
         let text = match outcome {
@@ -93,7 +97,10 @@ impl SimulationWorld {
             }
             PushOutcome::FilledPit(pit_pos) => {
                 self.arena.destroy_item(boulder_id);
-                self.level.set_tile(pit_pos, Tile::Pit { filled: true });
+                // the boulder fills the pit, or the moat
+                if self.level.traps.remove(&pit_pos).is_none() {
+                    self.level.set_tile(pit_pos, Tile::Room);
+                }
                 Messages::boulder_falls_into_pit(self.locale)
             }
             PushOutcome::Blocked => return vec![wont_budge(self)],

@@ -1,0 +1,18 @@
+; lock-wand-opening: the hero zaps a wand of opening at a box and a door
+@turns
+@want Klick
+@nowizard
+yn-default y
+setup
+probe
+log on
+key z
+yn a
+yn j
+key s
+key z
+yn a
+yn l
+key s
+log off
+probe

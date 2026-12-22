@@ -1,0 +1,13 @@
+; sit-floor: the hero sits on the floor
+@turns
+@nowizard
+@want sit
+yn-default y
+setup
+probe
+log on
+key #
+ext sit
+key s
+log off
+probe

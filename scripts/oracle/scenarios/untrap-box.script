@@ -1,0 +1,16 @@
+; untrap-box: the hero searches a trapped chest and disarms it
+@turns
+@want no traps on the chest
+@nowizard
+yn-default y
+setup
+probe
+log on
+key #
+ext untrap
+yn .
+yn y
+key s
+key s
+log off
+probe

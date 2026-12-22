@@ -1,0 +1,24 @@
+; lock-key: the hero unlocks a door with a key and locks it again
+@turns
+@nowizard
+@want (succeed|unlock|lock)
+yn-default y
+setup
+probe
+log on
+key a
+yn a
+yn l
+key s
+key s
+key s
+key s
+key a
+yn a
+yn l
+key s
+key s
+key s
+key s
+log off
+probe

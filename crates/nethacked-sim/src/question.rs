@@ -34,6 +34,7 @@ mod lift;
 mod monster;
 mod pay;
 mod pay_damage;
+mod position;
 mod priest;
 mod sell;
 mod wish;
@@ -48,6 +49,7 @@ pub use monster::{MonsterQuestion, MonsterStage, Resume, Seduction, Undress};
 pub use pay::PayQuestion;
 pub(crate) use pay::{BillStatus, SortBillItem};
 pub use pay_damage::PayDamageQuestion;
+pub use position::{PositionPurpose, PositionQuestion};
 pub use priest::PriestQuestion;
 pub(crate) use sell::Sale;
 pub use sell::SellQuestion;
@@ -91,6 +93,8 @@ pub enum PendingQuestion {
     Sell(SellQuestion),
     /// minion.c `bribe` of a priest.
     Priest(PriestQuestion),
+    /// getpos.c `getpos`: a square.
+    Position(PositionQuestion),
 }
 
 /// How a question is answered.
@@ -104,6 +108,8 @@ pub enum QuestionKind {
     Text,
     /// A menu of objects (`select_menu`).
     Menu,
+    /// A square of the map (`getpos`).
+    Position,
 }
 
 /// What a frontend shows for the pending question.
@@ -134,6 +140,7 @@ impl SimulationWorld {
             PendingQuestion::Pay(q) => q.view(),
             PendingQuestion::Sell(q) => q.view(),
             PendingQuestion::Priest(q) => q.view(),
+            PendingQuestion::Position(q) => q.view(),
         })
     }
 
@@ -170,6 +177,7 @@ impl SimulationWorld {
         | Some(PendingQuestion::PayDamage(PayDamageQuestion { spent, .. }))
         | Some(PendingQuestion::Pay(PayQuestion { spent, .. }))
         | Some(PendingQuestion::Priest(PriestQuestion { spent, .. }))
+        | Some(PendingQuestion::Position(PositionQuestion { spent, .. }))
         | Some(PendingQuestion::Sell(SellQuestion { spent, .. }))) = &mut self.pending
         else {
             return;
@@ -197,6 +205,7 @@ impl SimulationWorld {
             Some(PendingQuestion::Pay(_)) => self.answer_pay(reply),
             Some(PendingQuestion::Sell(_)) => self.answer_sell(reply),
             Some(PendingQuestion::Priest(_)) => self.answer_priest(reply),
+            Some(PendingQuestion::Position(_)) => self.answer_position(reply),
         }
     }
 }

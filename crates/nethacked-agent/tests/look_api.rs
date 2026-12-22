@@ -13,7 +13,7 @@ use nethacked_data::{create_monster_record, ItemKindId as I, MonsterSpeciesId as
 use nethacked_i18n::t_explain;
 use nethacked_sim::{ActionAst, SimulationWorld, COLNO, ROWNO};
 use nethacked_types::{Buc, Coord, Direction, DoorState, Locale, Tile};
-use nethacked_types::{TrapRecord, TrapState, TrapType};
+use nethacked_types::{TrapRecord, TrapType};
 
 const HERO: Coord = Coord::new_unchecked(40, 10);
 const EAST: Coord = Coord::new_unchecked(41, 10);
@@ -85,12 +85,9 @@ fn put_items(w: &mut SimulationWorld, kind: I, c: Coord, n: usize) {
 }
 
 fn put_trap(w: &mut SimulationWorld, trap_type: TrapType, coord: Coord) {
-    let state = TrapState::Revealed;
     let trap = TrapRecord {
-        id: 1,
-        trap_type,
-        state,
-        coord,
+        tseen: true,
+        ..TrapRecord::new(trap_type, coord)
     };
     w.level.traps.insert(coord, trap);
 }

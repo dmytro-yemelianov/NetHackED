@@ -10,10 +10,7 @@ use crate::world::SimulationWorld;
 /// corridor is stone to the engine. The engine has no trees.
 // C: rm.h IS_OBSTRUCTED
 pub(super) fn is_obstructed(tile: &Tile) -> bool {
-    matches!(
-        tile,
-        Tile::Stone | Tile::Wall { .. } | Tile::SecretDoor { .. }
-    )
+    tile.is_obstructed()
 }
 
 /// C `IS_DOOR(typ) || typ == SDOOR`.
@@ -21,16 +18,10 @@ pub(super) fn is_any_door(tile: &Tile) -> bool {
     matches!(tile, Tile::Door { .. } | Tile::SecretDoor { .. })
 }
 
-/// C `IS_FURNITURE(typ)` (rm.h:138): stairs and altars, of those the engine has.
+/// C `IS_FURNITURE(typ)` (rm.h:138).
 // C: rm.h IS_FURNITURE
 pub(super) fn is_furniture(tile: &Tile) -> bool {
-    matches!(
-        tile,
-        Tile::Stairs { .. }
-            | Tile::BranchStairs { .. }
-            | Tile::Altar { .. }
-            | Tile::HighAltar { .. }
-    )
+    tile.is_furniture()
 }
 
 impl SimulationWorld {

@@ -1,0 +1,16 @@
+; untrap-landmine: the hero disarms a land mine trap
+@turns
+@want disarm the land mine
+@nowizard
+yn-default y
+setup
+probe
+log on
+key #
+ext untrap
+yn l
+key s
+key s
+key s
+log off
+probe

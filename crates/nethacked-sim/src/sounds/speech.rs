@@ -7,7 +7,7 @@ use nethacked_data::monsters::pmname;
 use nethacked_data::role_tables::race_stats;
 use nethacked_data::{MonGender, MonsterSpeciesId as M, RoleId};
 use nethacked_i18n::{an, Messages, MonDoes as D, MonSays as S};
-use nethacked_types::{ItemClass, TrapState};
+use nethacked_types::ItemClass;
 
 use super::noise::Reply::{self, Does, Says};
 use crate::events::GameEvent;
@@ -162,7 +162,7 @@ impl SimulationWorld {
             Says(S::CantSee)
         } else if trapped {
             if let Some(t) = self.level.traps.get_mut(&at) {
-                t.state = TrapState::Revealed; // C `t->tseen = 1`
+                t.tseen = true;
             }
             Says(S::Trapped)
         } else if hp < max / 2 {

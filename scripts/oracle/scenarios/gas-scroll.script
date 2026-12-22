@@ -1,0 +1,19 @@
+; gas-scroll: the hero reads a scroll of stinking cloud and stands in it
+@turns
+@nowizard
+@want cloud
+yn-default y
+setup
+probe
+log on
+key r
+yn a
+key .
+key s
+key s
+key s
+key s
+key s
+key s
+log off
+probe

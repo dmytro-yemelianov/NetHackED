@@ -5,7 +5,7 @@ use nethacked_arena::ActorId;
 use nethacked_data::mondata::webmaker;
 use nethacked_data::MonsterSpeciesId as M;
 use nethacked_i18n::Messages;
-use nethacked_types::{Coord, Tile, TrapRecord, TrapState, TrapType};
+use nethacked_types::{Coord, Tile, TrapRecord, TrapType};
 
 use crate::events::GameEvent;
 use crate::monmove::isok;
@@ -48,7 +48,7 @@ impl SimulationWorld {
             let view = self.canspotmon(m).then(|| self.monster_view(mon));
             say(events, &Messages::spins_a_web(view.as_ref(), self.locale));
             if let Some(web) = self.level.traps.get_mut(&at) {
-                web.state = TrapState::Revealed; // tseen
+                web.tseen = true;
             }
         }
         self.add_shop_damage(at, 0);
@@ -61,10 +61,9 @@ impl SimulationWorld {
         let Some(c) = isok(x, y) else {
             return true;
         };
-        // IS_OBSTRUCTED; the loader gives iron bars and trees the Tile of stone
         match self.level.get_tile(c) {
-            Tile::Stone | Tile::Wall { .. } | Tile::SecretDoor { .. } => true,
-            Tile::Stairs { up } | Tile::BranchStairs { up, .. } => *up,
+            tile if tile.is_obstructed() || *tile == Tile::IronBars => true,
+            Tile::Stairs { up } | Tile::BranchStairs { up, .. } | Tile::Ladder { up } => *up,
             _ => false,
         }
     }
@@ -103,22 +102,19 @@ impl SimulationWorld {
         let ordinary = matches!(
             self.level.get_tile(at),
             Tile::Room
+                | Tile::Air
+                | Tile::Cloud
                 | Tile::Corr
                 | Tile::Door { .. }
-                | Tile::Pit { .. }
                 | Tile::Drawbridge { open: true }
-                | Tile::Pool { frozen: true }
+                | Tile::Ice { .. }
         );
         if !ordinary {
             return false;
         }
-        let web = TrapRecord {
-            id: at.x * 100 + at.y,
-            trap_type: TrapType::Web,
-            state: TrapState::Hidden,
-            coord: at,
-        };
-        self.level.traps.insert(at, web);
+        self.level
+            .traps
+            .insert(at, TrapRecord::new(TrapType::Web, at));
         true
     }
 }

@@ -22,7 +22,7 @@ mod wish;
 use nethacked_core::{energy::NORMAL_SPEED, ActionAst};
 use nethacked_data::ItemKindId;
 use nethacked_i18n::Messages;
-use nethacked_types::{Coord, Tile, TrapState, TrapType};
+use nethacked_types::{Coord, Tile, TrapType};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
@@ -113,29 +113,6 @@ impl SimulationWorld {
         } else {
             action
         }
-    }
-
-    /// `#untrap` on a known trap.
-    pub(super) fn handle_untrap(&mut self, coord: Coord, events: &mut Vec<GameEvent>) {
-        if let Some(trap) = self.level.traps.get_mut(&coord) {
-            if nethacked_core::traps::disarm_trap(trap) {
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::trap_disarmed(self.locale).into(),
-                });
-            } else {
-                let text = if self.locale == nethacked_i18n::Locale::Uk {
-                    "Пастку вже знешкоджено."
-                } else {
-                    "The trap is already disarmed."
-                };
-                events.push(GameEvent::LogMessage { text: text.into() });
-            }
-        } else {
-            events.push(GameEvent::LogMessage {
-                text: nethacked_i18n::Messages::no_trap(self.locale).into(),
-            });
-        }
-        self.scheduler.hero_act(NORMAL_SPEED);
     }
 
     /// The hero's state before an action: equipment reconciled, then her
@@ -276,12 +253,7 @@ impl SimulationWorld {
         if !aflag && mtmp.is_none() && !self.blind() {
             self.unmap_invisible(c);
         }
-        let Some(trap) = self
-            .level
-            .traps
-            .get(&c)
-            .filter(|t| t.state == TrapState::Hidden)
-        else {
+        let Some(trap) = self.level.traps.get(&c).filter(|t| !t.tseen) else {
             return false;
         };
         let kind = trap.trap_type;
@@ -299,7 +271,7 @@ impl SimulationWorld {
     // C: detect.c find_trap
     fn find_trap(&mut self, c: Coord, kind: TrapType, events: &mut Vec<GameEvent>) {
         if let Some(trap) = self.level.traps.get_mut(&c) {
-            trap.state = TrapState::Revealed;
+            trap.tseen = true;
         }
         self.exercise(Attr::Wis, true, events);
         // not modelled: feel_newsym and the map redraw (display)

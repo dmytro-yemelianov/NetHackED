@@ -1,0 +1,27 @@
+; dig-grave: the hero digs up a grave
+@turns
+@nowizard
+@want grave|corpse|unearth
+yn-default y
+setup
+probe
+log on
+key a
+yn a
+yn >
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+log off
+probe

@@ -1,0 +1,15 @@
+; trap-made: a statue trap, a rolling boulder trap, a squeaky board and a hole made while the trace runs
+@turns
+@nowizard
+@want ^cmd maketrap
+yn-default y
+setup
+probe
+log on
+maketrap 14 4 19
+maketrap 14 6 7
+maketrap 14 8 4
+maketrap 16 8 13
+key s
+log off
+probe

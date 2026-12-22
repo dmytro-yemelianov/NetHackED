@@ -1,0 +1,35 @@
+; force-blunt: the hero forces a box with a mace and breaks what is in it
+@turns
+@nowizard
+@want (force|lock)
+yn-default y
+setup
+probe
+log on
+key w
+yn a
+key #
+ext force
+yn y
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+log off
+probe

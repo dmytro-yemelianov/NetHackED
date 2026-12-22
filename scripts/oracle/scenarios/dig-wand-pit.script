@@ -1,0 +1,17 @@
+; dig-wand-pit: in a pit the hero zaps digging sideways into the next pit's wall
+@turns
+@nowizard
+@want pit
+yn-default y
+setup
+probe
+log on
+key l
+key z
+yn a
+yn l
+key s
+key l
+key s
+log off
+probe

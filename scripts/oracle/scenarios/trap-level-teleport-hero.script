@@ -1,0 +1,23 @@
+; trap-level-teleport-hero: the hero, with teleport control, walks onto a level teleport trap and names level 2
+@turns
+@nowizard
+@want ^msg You materialize on a different level!.*^level begin dnum=0 dlevel=2
+yn-default y
+key ^V
+line 2
+setup
+stash
+key ^V
+line 1
+setup
+probe
+log on
+key P
+yn a
+yn l
+key l
+line 2
+key s
+key s
+log off
+probe

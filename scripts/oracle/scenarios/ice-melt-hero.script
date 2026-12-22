@@ -1,0 +1,18 @@
+; ice-melt-hero: ice melts under the hero, a floor square beside her
+@turns
+@nowizard
+@want melt
+yn-default y
+setup
+probe
+log on
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+log off
+probe

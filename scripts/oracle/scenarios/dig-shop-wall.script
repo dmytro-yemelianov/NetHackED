@@ -1,0 +1,22 @@
+; dig-shop-wall: the hero digs through a shop wall; the shopkeeper asks for the damage
+@turns
+@nowizard
+@want (damage|Cad)
+yn-default y
+setup
+probe
+log on
+key a
+yn a
+yn k
+key z
+yn b
+yn k
+key k
+key k
+repeat 4 key s
+key j
+key j
+repeat 4 key s
+log off
+probe

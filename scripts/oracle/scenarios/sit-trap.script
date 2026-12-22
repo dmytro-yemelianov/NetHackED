@@ -1,0 +1,15 @@
+; sit-trap: the hero sits in a pit
+@turns
+@nowizard
+@want (sit|pit)
+yn-default y
+setup
+probe
+log on
+key l
+key #
+ext sit
+key #
+ext sit
+log off
+probe

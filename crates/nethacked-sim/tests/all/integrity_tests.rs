@@ -3,7 +3,7 @@
 use nethacked_arena::ItemLocation;
 use nethacked_data::{create_item_record, create_monster_record, ItemKindId, MonsterSpeciesId};
 use nethacked_sim::{ActionAst, Buc, Coord, Direction, SimulationWorld, Tile};
-use nethacked_types::{TrapRecord, TrapState, TrapType};
+use nethacked_types::{TrapRecord, TrapType};
 
 fn open_east(sim: &mut SimulationWorld) -> Coord {
     let p = sim.arena.actors.get(sim.player_id).unwrap().coord;
@@ -19,15 +19,9 @@ fn open_east(sim: &mut SimulationWorld) -> Coord {
 fn arrow_trap_at_one_hp_kills_without_wrapping() {
     let mut sim = SimulationWorld::new_with_seed(5);
     let east = open_east(&mut sim);
-    sim.level.traps.insert(
-        east,
-        TrapRecord {
-            id: 1,
-            trap_type: TrapType::Arrow,
-            state: TrapState::Hidden,
-            coord: east,
-        },
-    );
+    sim.level
+        .traps
+        .insert(east, TrapRecord::new(TrapType::Arrow, east));
     sim.arena.actors.get_mut(sim.player_id).unwrap().hp = 1;
     sim.step_player_action(ActionAst::Move(Direction::East));
     let p = sim.arena.actors.get(sim.player_id).unwrap();
@@ -49,13 +43,7 @@ fn arrow_and_dart_traps_kill_by_their_missile() {
     ] {
         let mut sim = SimulationWorld::new_with_seed(5);
         let east = open_east(&mut sim);
-        let (id, state, coord) = (1, TrapState::Hidden, east);
-        let trap = TrapRecord {
-            id,
-            trap_type,
-            state,
-            coord,
-        };
+        let trap = TrapRecord::new(trap_type, east);
         sim.level.traps.insert(east, trap);
         sim.arena.actors.get_mut(sim.player_id).unwrap().hp = 1;
         sim.step_player_action(ActionAst::Move(Direction::East));

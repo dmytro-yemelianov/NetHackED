@@ -1,0 +1,15 @@
+; dig-zap-pit: in a pit the hero zaps digging sideways
+@turns
+@nowizard
+@want (?i)pit|debris
+yn-default y
+setup
+probe
+log on
+key l
+key z
+yn a
+yn l
+key s
+log off
+probe

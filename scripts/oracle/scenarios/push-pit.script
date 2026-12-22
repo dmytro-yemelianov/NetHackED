@@ -1,0 +1,13 @@
+; push-pit: the hero pushes a boulder into a pit
+@turns
+@nowizard
+@want (fills a pit|pit)
+yn-default y
+setup
+probe
+log on
+key l
+key l
+key s
+log off
+probe

@@ -638,7 +638,7 @@ fn dipped_water_stacks_with_holy_water() {
     let item_index = index(&w, dipped);
     w.step_player_action(ActionAst::Dip {
         item_index,
-        into_water,
+        into_water: Some(into_water),
     });
     let holy = floor(&mut w, K::POT_WATER, 1, HERE);
     w.arena.items[holy].buc = Buc::Blessed;

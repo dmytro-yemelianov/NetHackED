@@ -1,0 +1,19 @@
+; unt-help-pit: the hero lifts a peaceful dwarf out of a pit
+@turns
+@timeout 6
+@retry 1
+@seed 8
+@want reach out your arms and grab
+yn-default y
+setup
+probe
+log on
+monset dwarf hpmax 200
+monset dwarf hp 200
+repeat 3 keys ms
+key #
+ext untrap
+yn l
+key s
+log off
+probe

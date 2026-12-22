@@ -1,0 +1,18 @@
+; ftn-dip-curse: dipping into a fountain: the water curses the item
+@turns
+@timeout 6
+@retry 1
+@seed 1
+@nowizard
+@want ^msg [^\n]*(glows|black glow)
+yn-default y
+setup
+probe
+log on
+key #
+ext dip
+yn a
+yn y
+key s
+log off
+probe

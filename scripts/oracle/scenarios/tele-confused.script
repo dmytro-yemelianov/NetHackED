@@ -1,0 +1,13 @@
+; tele-confused: a confused hero reads a scroll of teleportation on a level that forbids leaving it
+@turns
+@want mysterious force
+@nowizard
+yn-default y
+setup
+probe
+log on
+key r
+yn a
+key s
+log off
+probe

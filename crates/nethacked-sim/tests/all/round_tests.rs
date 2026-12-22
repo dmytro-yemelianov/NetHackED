@@ -151,7 +151,7 @@ fn a_monster_killed_in_the_round_is_gone_after_it() {
     use nethacked_types::Tile;
     let mut w = room();
     walk::put_hero(&mut w, at(28, 14));
-    w.level.set_tile(at(6, 6), Tile::Pool { frozen: false });
+    w.level.set_tile(at(6, 6), Tile::Pool);
     let jackal = spawn(&mut w, M::JACKAL, at(6, 6));
     let m = &mut w.arena.actors[jackal];
     (m.hp, m.max_hp, m.movement) = (3, 3, 12);

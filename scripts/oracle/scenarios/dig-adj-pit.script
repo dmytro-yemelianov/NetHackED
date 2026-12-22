@@ -1,0 +1,32 @@
+; dig-adj-pit: the hero digs a pit beside another and breaks through to it
+@turns
+@nowizard
+@want pit
+yn-default y
+setup
+probe
+log on
+key a
+yn a
+yn >
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key a
+yn a
+yn l
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+log off
+probe

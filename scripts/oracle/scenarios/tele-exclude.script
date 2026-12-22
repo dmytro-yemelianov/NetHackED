@@ -1,0 +1,18 @@
+; tele-exclude: a hero teleports on a level that keeps a region from teleport arrivals
+@turns
+@timeout 6
+@retry 1
+@nowizard
+@want materialize
+yn-default y
+setup
+probe
+log on
+key r
+yn a
+key s
+key r
+yn a
+key s
+log off
+probe
