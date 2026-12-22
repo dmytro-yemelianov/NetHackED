@@ -1,0 +1,12 @@
+; push-door: the hero pushes a boulder through an open doorway
+@turns
+@nowizard
+yn-default y
+setup
+probe
+log on
+key l
+key l
+key s
+log off
+probe

@@ -1,0 +1,104 @@
+# scenario: sit-egg
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/02
+# Dx: 8
+# Co: 17
+# In: 9
+# Wi: 10
+# Ch: 10
+# hp: 900
+# hpmax: 900
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: sit-egg.lua
+# debug_flags: mongen=off hunger=off
+# seed: 265769867
+# now: 1797163200
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":1,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":1} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:99 98:97 99:100 100:98 146:148 147:146 148:149 149:147 160:161 161:162 162:160 166:172 167:170 168:169 169:167 170:166 171:168 172:171 173:188 174:175 175:184 176:200 177:196 178:185 179:187 180:182 181:178 182:186 183:190 184:174 185:192 186:183 187:195 188:194 189:198 190:191 191:176 192:181 194:179 195:173 196:189 197:199 198:180 199:177 200:197 201:211 202:204 203:206 204:207 205:203 206:209 207:208 208:201 209:202 211:205 297:307 298:320 299:297 300:321 301:319 302:304 304:300 305:314 306:310 307:301 308:317 309:318 310:313 311:302 312:315 313:316 314:308 315:299 316:312 317:298 318:309 319:311 320:305 321:306 323:347 324:362 325:343 326:355 327:348 328:336 329:338 330:334 331:350 332:363 333:360 334:328 335:339 336:353 337:335 338:356 339:327 340:358 341:359 342:331 343:325 345:354 346:332 347:326 348:357 349:324 350:346 351:333 352:323 353:349 354:341 355:330 356:340 357:352 358:337 359:351 360:345 361:342 362:329 363:361 366:397 367:382 368:373 369:389 370:395 371:396 372:404 373:387 375:377 376:379 377:371 378:402 379:378 380:383 381:394 382:369 383:398 384:400 385:367 386:403 387:370 388:405 389:372 391:380 392:366 393:368 394:399 395:392 396:388 397:391 398:384 399:385 400:381 401:386 402:401 403:376 404:375 405:393 410:419 411:423 412:414 413:433 414:421 415:420 416:427 417:426 418:422 419:429 420:424 421:413 422:431 423:418 424:415 425:436 426:428 427:425 428:416 429:410 430:417 431:430 433:437 434:435 435:412 436:411 437:434 446:443 457:440 479:480 480:479
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=20 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=73 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=66 uy0=6 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=1 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=10 dex=8 con=17 cha=10 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[]
+vitals 12 born=1 died=0 flags=0
+vitals 13 born=1 died=0 flags=0
+vitals 116 born=2 died=0 flags=16
+vitals 322 born=1 died=0 flags=0
+cmd key #
+cmd ext polyself
+ask Become what kind of monster? [type the name]
+cmd line queen bee
+rng rn2(2)=0 @exercise attrib.c:509
+rng rn2(19)=1 @exercise attrib.c:509
+msg You turn into a queen bee!
+rng rn2(500)=178 @polymon polyself.c:813
+rng d(9,8)=45 @polymon polyself.c:868
+msg Use the command #sit to lay an egg.
+hero str=18 umonnum=5 ac=-4 mfemale=1 props=[[2,0,0,83886080],[6,0,0,268435456],[49,0,0,268435456]]
+vitals 1 born=0 died=0 flags=8
+vitals 5 born=0 died=0 flags=8
+cmd key #
+cmd ext sit
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(77)=53 @egg_type_from_parent mon.c:5573
+rng rnd(151)=24 @attach_egg_hatch_timeout timeout.c:996
+rng rnd(152)=109 @attach_egg_hatch_timeout timeout.c:996
+rng rnd(153)=75 @attach_egg_hatch_timeout timeout.c:996
+rng rnd(154)=140 @attach_egg_hatch_timeout timeout.c:996
+rng rnd(155)=55 @attach_egg_hatch_timeout timeout.c:996
+rng rnd(156)=102 @attach_egg_hatch_timeout timeout.c:996
+rng rnd(157)=60 @attach_egg_hatch_timeout timeout.c:996
+rng rnd(158)=31 @attach_egg_hatch_timeout timeout.c:996
+rng rnd(159)=83 @attach_egg_hatch_timeout timeout.c:996
+rng rnd(160)=57 @attach_egg_hatch_timeout timeout.c:996
+rng rnd(161)=75 @attach_egg_hatch_timeout timeout.c:996
+rng rnd(162)=56 @attach_egg_hatch_timeout timeout.c:996
+rng rnd(163)=160 @attach_egg_hatch_timeout timeout.c:996
+msg You lay an egg.
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(64)=34 @moveloop_core allmain.c:360
+sq 10 5 pile=[{"o_id":73,"otyp":266,"quan":1,"spe":1,"corpsenm":1,"owt":1,"known":1,"dknown":1,"age":1,"timed":1,"timers":[[5,164]]}]
+level timers n=1 list=[{"kind":3,"func":5,"when":164,"o_id":73}]
+hero moves=2 ident=74 umovement=24 uhunger=820 track={"cnt":1,"pnt":1,"sq":[[10,5]]}
+cmd key #
+cmd ext sit
+msg You sit on the egg.
+msg It's not very comfortable...
+hero umovement=12
+cmd key s
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(64)=45 @moveloop_core allmain.c:360
+hero moves=3 umovement=24 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]}

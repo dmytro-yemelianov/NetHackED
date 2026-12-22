@@ -1,0 +1,21 @@
+; box-trapped: the hero unlocks a trapped chest and sets the trap off
+@turns
+@nowizard
+yn-default y
+setup
+probe
+log on
+key a
+yn a
+yn .
+yn y
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+log off
+probe

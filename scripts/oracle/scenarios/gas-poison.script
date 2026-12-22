@@ -1,0 +1,20 @@
+; gas-poison: a poison gas cloud over the hero, which expires
+@turns
+@nowizard
+@want (cough|burn|gas)
+yn-default y
+setup
+probe
+log on
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+log off
+probe

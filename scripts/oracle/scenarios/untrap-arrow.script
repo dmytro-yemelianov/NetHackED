@@ -1,0 +1,15 @@
+; untrap-arrow: the hero disarms a arrow trap
+@turns
+@nowizard
+yn-default y
+setup
+probe
+log on
+key #
+ext untrap
+yn l
+key s
+key s
+key s
+log off
+probe

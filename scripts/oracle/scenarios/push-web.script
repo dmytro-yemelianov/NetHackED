@@ -1,0 +1,12 @@
+; push-web: the hero pushes a boulder into a web
+@turns
+@nowizard
+yn-default y
+setup
+probe
+log on
+key l
+key l
+key s
+log off
+probe

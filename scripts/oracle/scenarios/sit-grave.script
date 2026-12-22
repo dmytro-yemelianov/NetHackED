@@ -1,0 +1,12 @@
+; sit-grave: the hero sits on a grave
+@turns
+@nowizard
+yn-default y
+setup
+probe
+log on
+key #
+ext sit
+key s
+log off
+probe

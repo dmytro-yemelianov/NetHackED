@@ -1,0 +1,12 @@
+; sit-altar: the hero sits on an altar
+@turns
+@nowizard
+yn-default y
+setup
+probe
+log on
+key #
+ext sit
+key s
+log off
+probe

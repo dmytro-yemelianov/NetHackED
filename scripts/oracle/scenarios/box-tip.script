@@ -1,0 +1,14 @@
+; box-tip: the hero tips a chest out
+@turns
+@nowizard
+@want (tumble|spill|fall|drop)
+yn-default y
+setup
+probe
+log on
+key #
+ext tip
+yn y
+key s
+log off
+probe

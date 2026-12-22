@@ -1,0 +1,15 @@
+; box-loot: the hero loots a chest
+@turns
+@nowizard
+yn-default y
+setup
+probe
+log on
+key #
+ext loot
+pick o
+pick a
+pick a
+key s
+log off
+probe

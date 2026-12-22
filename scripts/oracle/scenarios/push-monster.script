@@ -1,0 +1,12 @@
+; push-monster: the hero pushes a boulder against a hill orc
+@turns
+@nowizard
+yn-default y
+setup
+probe
+log on
+key l
+key l
+key s
+log off
+probe

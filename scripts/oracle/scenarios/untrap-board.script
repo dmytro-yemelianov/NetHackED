@@ -1,0 +1,16 @@
+; untrap-board: the hero disarms a board trap
+@turns
+@nowizard
+yn-default y
+setup
+probe
+log on
+key #
+ext untrap
+yn l
+yn a
+key s
+key s
+key s
+log off
+probe
