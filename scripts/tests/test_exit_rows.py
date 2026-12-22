@@ -51,5 +51,33 @@ class PlanRowsTest(unittest.TestCase):
                              [("monsters.md", "Fire"), ("monsters.md", "Throw")])
 
 
+class SpecTableTest(unittest.TestCase):
+    SPEC = """## Exit
+
+| Row | Planned | Cards |
+|---|---|---|
+| objects-dungeon "Sinks (quaff, kick)" | 🟡 (the kick: M7) | F1 |
+| hero rows 3-4, 9 (`a.c`) | ✅ | X1 |
+
+## Done when
+"""
+
+    def test_quoted_titles_numbers_and_planned_states(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "spec.md"
+            p.write_text(self.SPEC)
+            self.assertEqual(er.spec_table(p), {
+                ("objects-dungeon", "Sinks (quaff, kick)"): "🟡 (the kick: M7)",
+                ("hero", 3): "✅", ("hero", 4): "✅", ("hero", 9): "✅"})
+            p.write_text(self.SPEC.replace("| Planned ", "").replace("| 🟡 (the kick: M7) ", "").replace("| ✅ ", ""))
+            self.assertEqual(set(er.spec_table(p).values()), {""})
+
+    def test_the_report_prints_planned_beside_present(self):
+        spec = ROOT / "docs" / "superpowers" / "specs" / "2026-12-22-m6a-terrain-design.md"
+        for page, key in er.spec_rows(spec):
+            self.assertIn(key, er.page_rows(page), f"{page} {key}")
+        self.assertTrue(all(er.spec_table(spec).values()))
+
+
 if __name__ == "__main__":
     unittest.main()
