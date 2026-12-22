@@ -317,7 +317,10 @@ def main():
             parts.append("# The C call tree of these cards\n\nEach item is one C call the port's Rust does not make, "
                          "or one unported function the card owns. Clear every item: make the call, port or tag the "
                          "function, or name it in a `not modelled` marker with its owner.\n\n" + r.stdout)
-    variants = run([sys.executable, str(HERE / "api_map.py")]).stdout
+    r = run([sys.executable, str(HERE / "api_map.py")])
+    if r.returncode:
+        sys.exit(f"brief: api_map.py failed: {r.stderr.strip()}")
+    variants = r.stdout
     commands = re.findall(r"^## Command::(\w+)", variants, re.M)
     named = sorted({t for c in cards for tick in re.findall(r"`([^`]+)`", card_text[c])
                     for t in re.findall(r"\b(\w+)\b", tick.split("::")[-1]) if t in commands})
