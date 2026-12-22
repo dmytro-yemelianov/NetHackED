@@ -265,6 +265,7 @@ fn question(q: &PendingQuestion) -> usize {
         PendingQuestion::Sell(_) => 9,
         PendingQuestion::Priest(_) => 10,
         PendingQuestion::Position(_) => 11,
+        PendingQuestion::Direction(_) => 12,
     }
 }
 

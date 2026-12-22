@@ -40,6 +40,15 @@ impl SimulationWorld {
         self.goto_level_by(BranchId::Gehennom, depth, true, (false, false), events);
     }
 
+    /// `goto_level` of a hero who falls through the hole she dug: C's
+    /// `u.uz.dlevel + 1`, which the engine counts down where the branch climbs.
+    // C: do.c goto_level
+    pub(crate) fn goto_level_below(&mut self, events: &mut Vec<GameEvent>) {
+        let up = nethacked_core::branch::builds_up(self.current_branch);
+        let depth = if up { self.depth - 1 } else { self.depth + 1 };
+        self.goto_level_by(self.current_branch, depth, false, (false, true), events);
+    }
+
     /// [`Self::goto_level`] with C's `at_stairs` and `falling`.
     // C: do.c goto_level
     fn goto_level_by(

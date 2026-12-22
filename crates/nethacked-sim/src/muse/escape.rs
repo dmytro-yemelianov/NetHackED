@@ -19,7 +19,7 @@ use crate::seduce::sex_of;
 use crate::world::{say, SimulationWorld};
 
 /// C `MIGR_RANDOM` (dungeon.h:150): it arrives anywhere.
-pub(super) const MIGR_RANDOM: i16 = 0;
+pub(crate) const MIGR_RANDOM: i16 = 0;
 
 /// C `stairway`: where a stair leads. `to` is `None` for the up stairs of
 /// the first level, out of the dungeon.

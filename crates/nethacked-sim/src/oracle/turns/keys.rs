@@ -52,14 +52,14 @@ pub(super) enum Command {
 
 /// The answers C was given in the group beside the first `yn`, which picks a command's object.
 pub(super) fn asked_replies(group: &[String]) -> Vec<String> {
-    let object = usize::from(group.iter().any(|g| g == "key d"));
+    let object = usize::from(group.iter().any(|g| g == "key d" || g == "key a"));
     let answers = group
         .iter()
         .filter(|g| ["yn ", "pick ", "line "].iter().any(|p| g.starts_with(p)));
     answers.skip(object).cloned().collect()
 }
 
-/// The next of C's `answers` as the reply to a pending question of a shop; `None` when none is
+/// The next of C's `answers` as the reply to a pending question of a shop or of a dig; `None` when none is
 /// pending. C read Escape where it was given no more.
 pub(super) fn shop_reply<'a>(
     world: &SimulationWorld,
@@ -82,6 +82,10 @@ pub(super) fn shop_reply<'a>(
             // C's getlin, after the direction of a #chat
             let typed = answers.find_map(|a| a.strip_prefix("line "));
             return Some(typed.map_or(Reply::Quit, |line| Reply::Text(line.into())));
+        }
+        Some(PendingQuestion::Direction(_)) => {
+            let key = answers.next().and_then(|a| a.strip_prefix("yn "));
+            return Some(key.map_or(Reply::Quit, |k| Reply::Text(k.into())));
         }
         _ => return None,
     };

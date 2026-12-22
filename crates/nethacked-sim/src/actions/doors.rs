@@ -314,8 +314,7 @@ impl SimulationWorld {
     /// statue, or solid terrain. The 'I' goes. Whether she did (and spends
     /// the time).
     // not modelled: a polymorphed hero who explodes, with `wake_nearto`,
-    // `explum` and `rehumanize` (M7), digging with a
-    // wielded pick (M6), Underwater (M6), the `m` prefix (no card)
+    // `explum` and `rehumanize` (M7), Underwater (M6), the `m` prefix (no card)
     // C: hack.c domove_fight_empty
     pub(crate) fn domove_fight_empty(
         &mut self,
@@ -346,6 +345,17 @@ impl SimulationWorld {
             }
             _ => self.floor_boulder_at(at),
         };
+        // force fight at boulder/statue or wall/door while wielding pick:
+        // start digging to break the boulder or wall
+        if let Some(uwep) = self.uwep().filter(|_| forcefight && !self.plight.uinwater) {
+            let hidden = matches!(glyph, Shown::Invisible | Shown::Monster(_));
+            if self.dig_typ(uwep, at) != 0 && !hidden {
+                let here = self.hero_coord();
+                let dx = at.x as i32 - here.x as i32;
+                let dy = at.y as i32 - here.y as i32;
+                return self.use_pick_axe2(uwep, (dx, dy, 0), ev);
+            }
+        }
         // about to become known empty
         self.unmap_object(at);
         let label = boulder.map(|b| {

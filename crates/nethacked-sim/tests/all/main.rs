@@ -28,6 +28,7 @@ mod corpse_transfer_tests;
 mod creation_sites_tests;
 mod death_tests;
 mod delayed_killer_tests;
+mod dig_tests;
 mod discover_tests;
 mod discoveries_tests;
 mod dochug_tests;

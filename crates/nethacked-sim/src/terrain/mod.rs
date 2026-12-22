@@ -6,5 +6,5 @@ mod levltyp;
 mod liquid;
 
 pub(crate) use dungeon::dunlevs_in_dungeon;
-#[allow(unused_imports)] // digactualhole (D1) and the liquids (W1) set the light
+#[allow(unused_imports)] // the liquids (W1) set the light
 pub(crate) use levltyp::SetLit;

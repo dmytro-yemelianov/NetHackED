@@ -500,7 +500,9 @@ fn the_watch_stops_a_digger_and_arrests_one_with_a_wand() {
     w.level.set_tile(DOOR, door(DoorState::Closed));
     let mut said_at = |c, zap| {
         let mut events = Vec::new();
+        w.carry.digging.warned = false; // as use_pick_axe2 at a new square
         w.watch_dig(None, c, zap, &mut events);
+        assert_eq!(w.carry.digging.warned, c != POST && !zap);
         (said(&events), w.arena.actors[watchman].is_peaceful)
     };
     let hey = |what| vec![format!("\"Hey, stop damaging that {what}!\"")];
@@ -510,6 +512,13 @@ fn the_watch_stops_a_digger_and_arrests_one_with_a_wand() {
     let (lines, peaceful) = said_at(GAP, true);
     assert_eq!(lines[0], "\"Halt, vandal!  You're under arrest!\"");
     assert!(!peaceful);
+    // the second warning is an arrest too
+    w.arena.actors[watchman].is_peaceful = true;
+    w.carry.digging.warned = true;
+    let mut events = Vec::new();
+    w.watch_dig(Some(watchman), DOOR, false, &mut events);
+    assert_eq!(said(&events)[0], "\"Halt, vandal!  You're under arrest!\"");
+    assert!(!w.arena.actors[watchman].is_peaceful);
 }
 
 // C: dokick.c drop_to, impact_drop

@@ -394,7 +394,7 @@ impl SimulationWorld {
     /// C `abon()` for an ordinary hero. C's form branch needs adj_lev and a
     /// separate form-level term; leave that partial path unchanged rather
     /// than applying human bonuses.
-    fn hero_attribute_hit_bonus(&self, level: u32) -> i32 {
+    pub(crate) fn hero_attribute_hit_bonus(&self, level: u32) -> i32 {
         if self.hero.polymorph.is_some() {
             return 0;
         }
@@ -402,7 +402,7 @@ impl SimulationWorld {
     }
 
     /// C `dbon()`, which returns zero while polymorphed.
-    fn hero_strength_damage_bonus(&self) -> i32 {
+    pub(crate) fn hero_strength_damage_bonus(&self) -> i32 {
         if self.hero.polymorph.is_some() {
             return 0;
         }
