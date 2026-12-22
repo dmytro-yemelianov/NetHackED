@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 839 | 521 |
+| all | 5081 | 1664 | 842 | 528 |
 
 ## By area
 
@@ -18,10 +18,10 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 143 | 93 |
 | hero | 229 | 90 | 30 | 20 |
 | interface | 1616 | 233 | 64 | 33 |
-| items | 1303 | 541 | 302 | 171 |
+| items | 1303 | 541 | 305 | 175 |
 | levelgen | 572 | 125 | 28 | 6 |
 | monsters | 462 | 184 | 159 | 132 |
-| world | 648 | 322 | 113 | 66 |
+| world | 648 | 322 | 113 | 69 |
 
 ## By file
 
@@ -43,7 +43,7 @@ Referenced is not the same as ported exactly.
 | dbridge.c | world | 28 | 8 | 0 | 0 |
 | decl.c | interface | 3 | 0 | 0 | 0 |
 | detect.c | world | 42 | 22 | 5 | 2 |
-| dig.c | world | 34 | 19 | 7 | 4 |
+| dig.c | world | 34 | 19 | 7 | 5 |
 | display.c | interface | 71 | 1 | 0 | 0 |
 | dlb.c | interface | 0 | 0 | 0 | 0 |
 | do.c | world | 44 | 33 | 15 | 12 |
@@ -51,7 +51,7 @@ Referenced is not the same as ported exactly.
 | do_wear.c | items | 79 | 42 | 38 | 18 |
 | dog.c | monsters | 21 | 9 | 7 | 6 |
 | dogmove.c | monsters | 20 | 9 | 9 | 8 |
-| dokick.c | world | 22 | 15 | 3 | 2 |
+| dokick.c | world | 22 | 15 | 3 | 3 |
 | dothrow.c | items | 39 | 21 | 20 | 15 |
 | drawing.c | interface | 3 | 0 | 0 | 0 |
 | dungeon.c | levelgen | 110 | 15 | 1 | 0 |
@@ -73,7 +73,7 @@ Referenced is not the same as ported exactly.
 | invent.c | items | 119 | 37 | 26 | 16 |
 | isaac64.c | interface | 8 | 0 | 0 | 0 |
 | light.c | items | 29 | 0 | 0 | 0 |
-| lock.c | world | 20 | 11 | 3 | 2 |
+| lock.c | world | 20 | 11 | 3 | 3 |
 | mail.c | interface | 9 | 4 | 0 | 0 |
 | makemon.c | monsters | 41 | 18 | 16 | 14 |
 | mcastu.c | combat | 26 | 24 | 24 | 19 |
@@ -124,7 +124,7 @@ Referenced is not the same as ported exactly.
 | selvar.c | interface | 26 | 5 | 0 | 0 |
 | sfbase.c | interface | 111 | 0 | 0 | 0 |
 | sfstruct.c | interface | 17 | 1 | 0 | 0 |
-| shk.c | items | 137 | 47 | 37 | 17 |
+| shk.c | items | 137 | 47 | 40 | 21 |
 | shknam.c | items | 17 | 7 | 3 | 1 |
 | sit.c | items | 7 | 7 | 3 | 2 |
 | sounds.c | interface | 28 | 15 | 14 | 5 |

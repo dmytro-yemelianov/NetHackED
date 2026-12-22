@@ -166,7 +166,7 @@ const STOPS: [(&str, usize, &str, &str); 35] = [
     ("shop-armor", 9, "dopay", "card P1: dopay"),
     ("shop-book", 9, "dopay", "card P1: dopay"),
     ("shop-candle", 9, "dopay", "card P1: dopay"),
-    ("shop-dwarf", 10, "shk_fixes_damage", "card S2: shk_fixes_damage"),
+    ("shop-dwarf", 11, "src/makemon/", "M6: sp_lev.c nomongen, a level without random monsters"),
     ("shop-food", 0, "src/makemon/", "M6: sp_lev.c nomongen, a level without random monsters"),
     ("shop-general", 8, "src/makemon/", "M6: sp_lev.c nomongen, a level without random monsters"),
     ("shop-giant", 19, "wipeout_text", "M7: the rubouts of an engraving"),

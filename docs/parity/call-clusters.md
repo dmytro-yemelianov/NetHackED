@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 826 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 827 unported functions remain, with 845 calls among them.
+- **Graph.** 1664 mechanics functions. 829 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 824 unported functions remain, with 841 calls among them.
 - **Clusters.** Strongly connected parts first: 2 with more than one function (3, 2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B and M5C plans (below): at most 13 functions and 772 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -127,7 +127,7 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 
 | Milestone | Clusters | Functions | C lines | Draws | Messages | by rows | by file | by area |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| M5 Living monsters | 11 | 39 | 2543 | 68 | 70 | 1 | 6 | 4 |
+| M5 Living monsters | 11 | 36 | 2252 | 66 | 54 | 1 | 6 | 4 |
 | M6 Dungeon breadth | 16 | 124 | 6820 | 292 | 177 | 7 | 0 | 9 |
 | M7 Content breadth | 45 | 286 | 21562 | 547 | 1328 | 33 | 10 | 2 |
 | M8 Text, flavor and meta | 9 | 52 | 3289 | 12 | 49 | 3 | 6 | 0 |
@@ -136,7 +136,7 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | unassigned, first called from M7 | 9 | 65 | 3888 | 39 | 193 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 31 | 133 | 7918 | 81 | 250 | 0 | 0 | 0 |
-| all | 138 | 827 | 53251 | 1199 | 2466 | | | |
+| all | 138 | 824 | 52960 | 1197 | 2450 | | | |
 
 ## Calls against the milestone order
 
@@ -144,7 +144,6 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 | From | Into | Calls | Calling clusters | Called clusters |
 |---|---|---:|---:|---:|
-| M5 | M6 | 1 | 1 | 1 |
 | M5 | M8 | 2 | 2 | 2 |
 | M5 | unassigned | 10 | 5 | 4 |
 | M6 | M7 | 3 | 1 | 3 |
@@ -156,14 +155,14 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M5 — Living monsters
 
-11 clusters, 39 functions, 2543 C lines, 68 draws, 70 messages.
+11 clusters, 36 functions, 2252 C lines, 66 draws, 54 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
 | M5-01 | makemon.c: bagotricks; mkobj.c: hornoplenty; pickup.c: observe_quantum_cat, tipcontainer_checks | 308 | 5 | 12 | file | - | U-03 |
 | M5-02 | priest.c: priestini; sp_lev.c: create_altar | 96 | 4 | 0 | area | - | - |
 | M5-03 | explode.c: scatter; shk.c: credit_report | 259 | 5 | 6 | file | - | U-03, U-09, U-12 |
-| M5-04 | shk.c: menu_pick_pay_items, pay_billed_items, dopayobj, reject_purchase, insufficient_funds, inherits, litter_scatter, repair_damage, shopdig | 726 | 3 | 28 | file | - | M6-10, M8-01, U-03 |
+| M5-04 | shk.c: menu_pick_pay_items, pay_billed_items, dopayobj, reject_purchase, insufficient_funds, inherits | 435 | 1 | 12 | file | - | M8-01, U-03 |
 | M5-05 | invent.c: doprgold; shk.c: shopper_financial_report | 75 | 0 | 8 | file | flow-ui: $ showgold | - |
 | M5-06 | do_name.c: rndorcname; mkmaze.c: fixup_special, migrate_orc, shiny_orc_stuff, migr_booty_item, stolen_booty, setup_waterlevel, mk_bubble, mv_bubble; mon.c: elemental_clog | 637 | 38 | 5 | area | - | M8-03, U-03, U-06 |
 | M5-07 | dog.c: pick_familiar_pm, make_familiar | 108 | 2 | 4 | file | - | - |

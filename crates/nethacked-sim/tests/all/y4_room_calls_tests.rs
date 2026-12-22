@@ -245,7 +245,10 @@ fn a_smashed_door_is_damage_only_in_a_shop() {
         };
         w.level.set_tile(door, locked);
         let giant = spawn(&mut w, M::HILL_GIANT, door);
-        w.take_entered_stubs();
+        // the shop's keeper, whose entrance the door is
+        let shk = keeper(&mut w, "Asidonhopo");
+        let shd = &mut w.arena.actors[shk].mon.eshk.as_mut().unwrap().shd;
+        (shd.x, shd.y) = (door.x as i16, door.y as i16);
         let can = DoorTools {
             tunnel: false,
             unlock: false,
@@ -253,8 +256,8 @@ fn a_smashed_door_is_damage_only_in_a_shop() {
         };
         let from = at(door.x - 1, door.y);
         w.postmov(giant, from, MMove::Moved, 0, can, &mut Vec::new());
-        let damage = w.take_entered_stubs().contains(&"add_damage");
-        assert_eq!(damage, in_shop);
+        let damaged = w.level.damagelist.iter().any(|d| d.place == door);
+        assert_eq!(damaged, in_shop);
     }
 }
 

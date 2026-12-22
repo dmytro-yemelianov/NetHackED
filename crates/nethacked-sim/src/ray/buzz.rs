@@ -3,7 +3,8 @@
 
 use nethacked_arena::ActorId;
 use nethacked_data::attack_tables::{
-    is_hero_spell, zaptype, EXPL_FIERY, ZT_DEATH, ZT_FIRE, ZT_LIGHTNING, ZT_POISON_GAS, ZT_SLEEP,
+    is_hero_spell, zaptype, EXPL_FIERY, ZT_ACID, ZT_COLD, ZT_DEATH, ZT_FIRE, ZT_LIGHTNING,
+    ZT_POISON_GAS, ZT_SLEEP,
 };
 use nethacked_data::{mondata, MonsterSpeciesId as M, Prop};
 use nethacked_i18n::Messages;
@@ -44,6 +45,8 @@ pub(super) struct Ray {
     pub(super) saymiss: bool,
     pub(super) forcemiss: bool,
     pub(super) gas_hit: bool,
+    /// The hero's ray broke the door of a shop.
+    pub(super) shopdamage: bool,
     pub(super) drawn: RayDraw,
 }
 
@@ -84,6 +87,7 @@ impl Ray {
             saymiss,
             forcemiss,
             gas_hit: false,
+            shopdamage: false,
             drawn: Vec::new(),
         }
     }
@@ -128,8 +132,16 @@ impl SimulationWorld {
             let dam = self.d(12, 6) as i32;
             self.explode(at, r.kind, dam, 0, EXPL_FIERY, events);
         }
-        // not modelled: pay_for_damage of a shop's door or bars that the
-        // ray broke (M6)
+        if r.shopdamage && self.ending.game.is_none() {
+            let verb = match r.damgtype {
+                ZT_FIRE => "burn away",
+                ZT_COLD => "shatter",
+                ZT_ACID => "damage", // a wall rather than a door
+                ZT_DEATH => "disintegrate",
+                _ => "destroy",
+            };
+            self.pay_for_damage(verb, false, events);
+        }
         self.attack.bhitpos = save_bhitpos;
     }
 
@@ -215,7 +227,7 @@ impl SimulationWorld {
         self.attack.bhitpos = Some(c);
         r.gas_hit = r.damgtype == ZT_POISON_GAS;
         if !r.fireball && !r.gas_hit {
-            r.range += self.zap_over_floor(c, r.kind, true, None, events);
+            r.range += self.zap_over_floor(c, r.kind, &mut r.shopdamage, true, None, events);
             // zap with fire -> melt ice -> drown monster
             mon = self.m_at(c);
         }
@@ -237,7 +249,7 @@ impl SimulationWorld {
         }
         // gas that missed or that hit without being reflected leaves a cloud
         if r.gas_hit {
-            self.zap_over_floor(c, r.kind, true, None, events);
+            self.zap_over_floor(c, r.kind, &mut r.shopdamage, true, None, events);
         }
         Flow::Go
     }

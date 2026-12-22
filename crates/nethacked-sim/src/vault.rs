@@ -7,7 +7,7 @@ mod corridor;
 mod guard;
 mod leave;
 mod query;
-mod typ;
+pub(crate) mod typ;
 mod walk;
 mod wall;
 
