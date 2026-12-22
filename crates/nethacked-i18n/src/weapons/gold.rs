@@ -23,6 +23,12 @@ pub enum GoldThanks {
     ThatShouldDo,
     /// A peaceful soldier, to a `lady` or a buddy.
     Tip { lady: bool },
+    /// The vault's guard: she has more gold in the open.
+    DropTheRest,
+    /// The guard: she has more in a container.
+    HiddenGold,
+    /// The guard: it was all she had.
+    MoveAlong { peaceful: bool },
 }
 
 impl Messages {
@@ -116,6 +122,18 @@ impl Messages {
             (Locale::En, G::ThatShouldDo) => "\"That should do.  Now beat it!\"",
             (Locale::En, G::Tip { lady: true }) => "\"Thanks for the tip, lady.\"",
             (Locale::En, G::Tip { lady: false }) => "\"Thanks for the tip, buddy.\"",
+            (Locale::En, G::DropTheRest) => "\"Drop the rest and follow me.\"",
+            (Locale::En, G::HiddenGold) => "\"You still have hidden gold.  Drop it now.\"",
+            (Locale::En, G::MoveAlong { peaceful: true }) => {
+                "\"I'll take care of that; please move along.\""
+            }
+            (Locale::En, G::MoveAlong { peaceful: false }) => "\"I'll take that; now get moving.\"",
+            (Locale::Uk, G::DropTheRest) => "«Киньте решту й ідіть за мною.»",
+            (Locale::Uk, G::HiddenGold) => "«У вас іще є сховане золото. Негайно киньте його.»",
+            (Locale::Uk, G::MoveAlong { peaceful: true }) => {
+                "«Я про це подбаю; будь ласка, проходьте.»"
+            }
+            (Locale::Uk, G::MoveAlong { peaceful: false }) => "«Це я заберу; а тепер ворушіться.»",
             (Locale::Uk, G::Contribution) => "«Дякую за пожертву.»",
             (Locale::Uk, G::Scum) => "«Дякую, мерзото!»",
             (Locale::Uk, G::NotEnough) => "«Цього замало, боягузе!»",

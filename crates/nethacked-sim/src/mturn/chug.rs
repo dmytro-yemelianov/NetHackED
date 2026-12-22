@@ -115,7 +115,7 @@ impl SimulationWorld {
     /// shakes off confusion (`rn2(50)`) and stun (`rn2(10)`), teleports away
     /// in flight (`rn2(40)`), responds, regains courage (`rn2(25)`) or lets
     /// the hero go. `Some` ends the turn (true: it died).
-    // not modelled: quest_stat_check, quest_talk of the leaders (M5c)
+    // not modelled: quest_stat_check, quest_talk of the leaders (the quest, M7)
     // C: monmove.c dochug
     fn before_moving(
         &mut self,
@@ -414,7 +414,7 @@ impl SimulationWorld {
     /// Phase four: it attacks the hero if it can, one attack set per
     /// monster, unless it is done moving; then a vile one may insult her.
     /// True when it died.
-    // not modelled: quest_talk (M5c)
+    // not modelled: quest_talk (the quest, M7)
     // C: monmove.c dochug
     fn standard_attacks(
         &mut self,

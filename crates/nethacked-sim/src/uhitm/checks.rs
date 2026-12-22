@@ -96,7 +96,7 @@ impl SimulationWorld {
     /// What the map shows out of sight where the hero remembers what a mimic
     /// that is still there posed as. In sight C draws what lies there.
     // not modelled: what a mimic that has left posed as; the memory keeps a
-    // symbol, not C's glyph (M6)
+    // symbol, not C's glyph (F138: it waits for a field of the level)
     // C: display.c display_monster, the hero's memory of a mimic
     fn remembered_disguise(&self, at: Coord, glyph: (char, u8)) -> Option<Shown> {
         let mon = self.m_at(at).filter(|_| !self.cansee(at))?;

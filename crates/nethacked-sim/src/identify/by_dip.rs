@@ -111,11 +111,10 @@ impl SimulationWorld {
         }
     }
 
-    /// `dorub` of anything but a magic or an oil lamp.
+    /// `dorub` of anything but a magic lamp.
     // C: part of `dorub` (apply.c)
     pub(crate) fn rub_in_vain(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
-        // not modelled: rubbing on a gray stone, royal jelly, and wielding
-        // the object first (M7)
+        // not modelled: rubbing on a gray stone, and royal jelly (M7)
         let loc = self.locale;
         match (self.oclass(obj), self.otyp(obj)) {
             (Some(ItemClass::Gem | ItemClass::Food), _) => {

@@ -19,8 +19,6 @@ pub fn doname(o: &ObjView, locale: Locale) -> String {
     }
 }
 
-// not modelled: doname_with_price, what a shop asks (M5c)
-
 /// C `doname_vague_quan(obj)`: "some" for a stack seen only from afar.
 // C: objnam.c doname_vague_quan
 pub fn doname_vague_quan(o: &ObjView, locale: Locale) -> String {

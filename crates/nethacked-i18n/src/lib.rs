@@ -1060,13 +1060,6 @@ impl Messages {
         }
     }
 
-    pub fn lamp_smoke(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "A small puff of smoke curls up from the lamp, but nothing happens.",
-            Locale::Uk => "Легкий струмок диму здіймається з лампи, але нічого не відбувається.",
-        }
-    }
-
     pub fn price_appraisal(
         item_name: &str,
         sell_price: u32,

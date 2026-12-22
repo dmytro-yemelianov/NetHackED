@@ -110,12 +110,20 @@ fn rubbing_tells_nothing() {
     for (kind, want) in [
         (K::WAN_SLEEP, &["Nothing happens."][..]),
         (K::RUBY, &["Sorry, I don't know how to use that."]),
+        (K::OIL_LAMP, &["Nothing happens."]),
         (K::BRASS_LANTERN, &electric),
     ] {
         let mut w = hero();
         let id = carry(&mut w, kind, Buc::Uncursed);
         let item = index(&w, id);
+        if kind != K::RUBY {
+            // C wields what it rubs, a turn of its own
+            assert!(act(&mut w, ActionAst::Rub(item))[0].starts_with("You now wield "));
+            assert_eq!(w.uwep(), Some(id));
+        }
+        let turn = w.scheduler.turn;
         assert_eq!(act(&mut w, ActionAst::Rub(item)), want);
+        assert_eq!(w.scheduler.turn, turn + u64::from(kind != K::RUBY));
     }
 }
 

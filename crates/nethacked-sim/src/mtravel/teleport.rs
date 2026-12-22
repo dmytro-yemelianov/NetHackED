@@ -6,7 +6,7 @@ use std::sync::Arc;
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::passes_walls;
 use nethacked_i18n::{Messages, Reappears};
-use nethacked_types::{Coord, BOLT_LIM, COLNO, ROWNO};
+use nethacked_types::{Coord, Tile, BOLT_LIM, COLNO, ROWNO};
 
 use super::{RLOC_MSG, RLOC_NOMSG};
 use crate::events::GameEvent;
@@ -24,7 +24,7 @@ impl SimulationWorld {
     /// shuffled here, and last a square that only `goodpos` takes. False
     /// when there is none. A monster in column 0 is arriving from elsewhere.
     // not modelled: the steed, whose teleport takes the hero along (M7); the
-    // Wizard, who goes to the stairs of his tower (M5c); the debug choice of
+    // ladders of the Wizard's tower, which no level has (M6); the debug choice of
     // a place, `control_mon_tele`, which keeps C's `false`
     // C: teleport.c rloc
     pub fn rloc(&mut self, mon: ActorId, flags: u32, events: &mut Vec<GameEvent>) -> bool {
@@ -41,6 +41,15 @@ impl SimulationWorld {
     /// The place `rloc` finds for `mon`.
     // C: teleport.c rloc
     fn rloc_spot(&mut self, mon: ActorId) -> Option<Coord> {
+        let m = &self.arena.actors[mon];
+        if m.mon.iswiz && m.coord.x != 0 {
+            // Wizard, not just arriving: if he teleports away to heal, try the up
+            // staircase, to block the player's escaping before he's healed
+            let stway = self.stairway_find_forwiz(true);
+            if let Some(at) = stway.filter(|&at| self.goodpos_mon(at, mon, MmFlags::NONE)) {
+                return Some(at);
+            }
+        }
         for _ in 0..50 {
             let x = self.rnd((COLNO - 1) as u32) as usize;
             let y = self.rn2(ROWNO as u32) as usize;
@@ -75,6 +84,17 @@ impl SimulationWorld {
         }
         // a level full of monsters: C's impossible() of RLOC_ERR
         backup
+    }
+
+    /// C `stairway_find_forwiz(FALSE, up)`: the stairs that go `up` in this dungeon, not
+    /// a branch's.
+    // C: teleport.c stairway_find_forwiz
+    fn stairway_find_forwiz(&self, up: bool) -> Option<Coord> {
+        let at = match up {
+            true => self.level.stairs_up,
+            false => self.level.stairs_down,
+        };
+        matches!(self.level.get_tile(at), Tile::Stairs { up: u } if *u == up).then_some(at)
     }
 
     /// C `rloc_pos_ok(x, y, mtmp)`: whether `mon` may come to `c` by a

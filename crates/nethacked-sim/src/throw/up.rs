@@ -32,8 +32,7 @@ fn harmless_missile(otyp: Option<K>, class: ItemClass, material: Material) -> bo
 
 impl SimulationWorld {
     /// An object thrown upward comes down on the hero's head. Not
-    /// modelled: a level with no ceiling (M6); C's room-type ceilings
-    /// (vault, temple, shop: M5c); a potion's `potionhit`, a cream pie's or
+    /// modelled: a level with no ceiling (M6); a potion's `potionhit`, a cream pie's or
     /// venom's blinding and "You've got it all over your face!" (M7); an
     /// artifact's `artifact_hit` and its `rn1(18, 2)` (M7); a stone
     /// missile through a xorn hero (M7); the rubber hose, bag of tricks and
@@ -51,8 +50,12 @@ impl SimulationWorld {
     ) {
         let name = self.obj_name_observe(obj);
         let here = self.hero_coord();
+        let ceiling = self.ceiling(here);
         if hitsroof && self.breaktest(obj) {
-            say(events, &Messages::toss_up_breaks(name.obj(), self.locale));
+            say(
+                events,
+                &Messages::toss_up_breaks(name.obj(), ceiling, self.locale),
+            );
             self.breakmsg(obj, !self.blind(), events);
             self.breakobj(obj, here, true, true, events);
             shot.thrown = None;
@@ -60,7 +63,7 @@ impl SimulationWorld {
         }
         say(
             events,
-            &Messages::toss_up_falls(name.obj(), hitsroof, self.locale),
+            &Messages::toss_up_falls(name.obj(), hitsroof, ceiling, self.locale),
         );
         let Some(wobj) = self.weapon_obj(obj) else {
             return;

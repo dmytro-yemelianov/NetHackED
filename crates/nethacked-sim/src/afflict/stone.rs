@@ -147,8 +147,9 @@ impl SimulationWorld {
         let wasinside = self.engulfing_u(mdef);
         self.mondead(mdef, events);
         if wasinside && nethacked_data::mondata::digests(&pd) {
-            // not modelled: "You jump through an opening in the new statue."
-            // (the hero swallowed by a digester, lane grab; M5c)
+            let (jump, name) = (self.u_locomotion("jump"), self.obj_name_observe(otmp));
+            let line = Messages::through_an_opening(&jump, name.obj(), self.locale);
+            say(events, &line);
         }
     }
 

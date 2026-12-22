@@ -438,7 +438,7 @@ impl SimulationWorld {
             say(events, "Ugh, this corpse is tainted!");
         }
         if self.corpse_def(item).and_then(|m| m.id) == Some(MonsterSpeciesId::LIZARD) {
-            nethacked_core::afflictions::cure_petrification(&mut self.hero);
+            self.make_stoned(0, None, 0, None, events);
             say(events, "You eat the lizard corpse. You feel limber!");
         }
     }

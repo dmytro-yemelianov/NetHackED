@@ -60,7 +60,7 @@ impl HeroRooms {
 }
 
 /// C's `context` (context.h:146-167) as far as running and travel read it, and the other
-/// globals of `hack.c` and `shk.c` the cards of M5c share.
+/// globals of `hack.c` and `shk.c` the shops' cards share.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct MoveContext {

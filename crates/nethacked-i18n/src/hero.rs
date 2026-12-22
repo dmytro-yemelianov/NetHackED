@@ -11,7 +11,7 @@ mod stairs;
 pub use stairs::StairPassage;
 
 /// C's `ceiling()` text in Ukrainian, accusative.
-fn ceiling_uk(what: &str) -> &'static str {
+pub(crate) fn ceiling_uk(what: &str) -> &'static str {
     match what {
         "vault's ceiling" => "стелю сховища",
         "temple's ceiling" => "стелю храму",

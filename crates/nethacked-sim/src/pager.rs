@@ -181,7 +181,7 @@ impl SimulationWorld {
     /// up close next to a hero who sees, or "strange object" for
     /// `STRANGE_OBJECT`. To a hallucinating hero, a random object.
     // not modelled: that she saw it up close, for a later look
-    // (M_AP_F_DKNOWN, M5c)
+    // (M_AP_F_DKNOWN: F138, it waits for a field of `MonState`)
     // C: pager.c look_at_object, object_from_map (`mimic_obj`); display.h
     // obj_to_glyph
     fn look_at_mimic_object(&mut self, at: Coord) -> Option<String> {

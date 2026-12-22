@@ -80,7 +80,7 @@ impl SimulationWorld {
     /// door", "gold pieces". C makes such an object for its name alone, which
     /// draws its number.
     // not modelled: that she has seen this shape up close, for a later look
-    // (`M_AP_F_DKNOWN`, M5c)
+    // (`M_AP_F_DKNOWN`: F138, it waits for a field of `MonState`)
     // C: pager.c mhidden_description, object_from_map
     pub(crate) fn disguise(&mut self, mon: ActorId) -> String {
         self.disguise_plural(mon).0

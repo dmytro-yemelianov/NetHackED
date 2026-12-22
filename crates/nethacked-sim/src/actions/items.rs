@@ -56,38 +56,6 @@ impl SimulationWorld {
         events
     }
 
-    pub fn handle_rub(&mut self, item_index: usize) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let carried = self.invent();
-        if item_index >= carried.len() {
-            events.push(GameEvent::LogMessage {
-                text: "You don't have that item to rub.".into(),
-            });
-            return events;
-        }
-
-        let item_id = carried[item_index];
-        let item = self.arena.items.get(item_id).cloned();
-        if let Some(item) = item {
-            let kind = self.otyp_of(&item);
-            let is_magic = kind == Some(K::MAGIC_LAMP);
-            let is_oil = kind == Some(K::OIL_LAMP);
-
-            if is_magic {
-                events.extend(self.rub_magic_lamp(item_id, item.buc));
-            } else if is_oil {
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::lamp_smoke(self.locale).into(),
-                });
-                self.scheduler.hero_act(NORMAL_SPEED);
-            } else {
-                self.rub_in_vain(item_id, &mut events);
-            }
-        }
-
-        events
-    }
-
     pub fn handle_dip_potion(&mut self, reagent_idx: usize, target_idx: usize) -> Vec<GameEvent> {
         let mut events = Vec::new();
         let carried = self.invent();
