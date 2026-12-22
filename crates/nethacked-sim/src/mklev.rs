@@ -11,12 +11,14 @@ mod door;
 mod fill;
 mod make;
 mod niche;
+mod ordinary;
 mod rect;
 mod rooms;
 mod somexy;
 mod special;
 mod stairs;
 mod topology;
+pub(crate) use make::DUST;
 
 /// C's secret corridors (`SCORR`) of the level being made: stone to the engine.
 // not modelled: a secret corridor, which searching finds (M6)

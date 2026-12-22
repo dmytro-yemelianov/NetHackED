@@ -99,7 +99,7 @@ impl SimulationWorld {
     /// C `maketrap(x, y, WEB)` on a square without a trap: not on stairs,
     /// water, lava, an altar or a raised bridge. True when it made one.
     // C: trap.c maketrap
-    fn maketrap_web(&mut self, at: Coord) -> bool {
+    pub(crate) fn maketrap_web(&mut self, at: Coord) -> bool {
         let ordinary = matches!(
             self.level.get_tile(at),
             Tile::Room

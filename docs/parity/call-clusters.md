@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 837 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 816 unported functions remain, with 833 calls among them.
+- **Graph.** 1664 mechanics functions. 845 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 808 unported functions remain, with 828 calls among them.
 - **Clusters.** Strongly connected parts first: 2 with more than one function (3, 2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B and M5C plans (below): at most 13 functions and 772 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -127,8 +127,8 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 
 | Milestone | Clusters | Functions | C lines | Draws | Messages | by rows | by file | by area |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| M5 Living monsters | 8 | 26 | 1483 | 60 | 28 | 1 | 3 | 4 |
-| M6 Dungeon breadth | 16 | 124 | 6820 | 292 | 177 | 7 | 0 | 9 |
+| M5 Living monsters | 6 | 20 | 1196 | 49 | 25 | 0 | 3 | 3 |
+| M6 Dungeon breadth | 16 | 122 | 6700 | 287 | 177 | 7 | 0 | 9 |
 | M7 Content breadth | 45 | 286 | 21562 | 547 | 1328 | 33 | 10 | 2 |
 | M8 Text, flavor and meta | 9 | 52 | 3289 | 12 | 49 | 3 | 6 | 0 |
 | unassigned, first called from M5 | 2 | 6 | 351 | 2 | 10 | 0 | 0 | 0 |
@@ -136,7 +136,7 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | unassigned, first called from M7 | 9 | 66 | 3931 | 39 | 196 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 30 | 132 | 7911 | 80 | 250 | 0 | 0 | 0 |
-| all | 135 | 816 | 52460 | 1196 | 2432 | | | |
+| all | 133 | 808 | 52053 | 1180 | 2429 | | | |
 
 ## Calls against the milestone order
 
@@ -145,43 +145,41 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | From | Into | Calls | Calling clusters | Called clusters |
 |---|---|---:|---:|---:|
 | M5 | M8 | 1 | 1 | 1 |
-| M5 | unassigned | 6 | 3 | 2 |
+| M5 | unassigned | 5 | 2 | 2 |
 | M6 | M7 | 3 | 1 | 3 |
 | M6 | M8 | 1 | 1 | 1 |
-| M6 | unassigned | 25 | 11 | 10 |
+| M6 | unassigned | 24 | 11 | 10 |
 | M7 | M8 | 9 | 8 | 3 |
 | M7 | unassigned | 93 | 30 | 22 |
 | M8 | unassigned | 3 | 2 | 2 |
 
 ## M5 — Living monsters
 
-8 clusters, 26 functions, 1483 C lines, 60 draws, 28 messages.
+6 clusters, 20 functions, 1196 C lines, 49 draws, 25 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
 | M5-01 | makemon.c: bagotricks; mkobj.c: hornoplenty; pickup.c: observe_quantum_cat, tipcontainer_checks | 308 | 5 | 12 | file | - | U-01 |
-| M5-02 | priest.c: priestini; sp_lev.c: create_altar | 96 | 4 | 0 | area | - | - |
-| M5-03 | do_name.c: rndorcname; mkmaze.c: fixup_special, migrate_orc, shiny_orc_stuff, migr_booty_item, stolen_booty, setup_waterlevel, mk_bubble, mv_bubble; mon.c: elemental_clog | 637 | 38 | 5 | area | - | M8-03, U-01, U-02 |
-| M5-04 | dog.c: pick_familiar_pm, make_familiar | 108 | 2 | 4 | file | - | - |
-| M5-05 | makemon.c: mkclass_poly | 29 | 2 | 0 | file | - | - |
-| M5-06 | mon.c: wiz_force_cham_form, mimic_hit_msg | 93 | 0 | 3 | area | - | - |
-| M5-07 | shknam.c: shkveg, mkshobj_at, nameshk, shkinit | 191 | 7 | 3 | rows | monsters-combat: Shopkeeper names (shknam.c) and shop types | U-01 |
-| M5-08 | mplayer.c: mplayer_talk | 21 | 2 | 1 | area | - | - |
+| M5-02 | do_name.c: rndorcname; mkmaze.c: fixup_special, migrate_orc, shiny_orc_stuff, migr_booty_item, stolen_booty, setup_waterlevel, mk_bubble, mv_bubble; mon.c: elemental_clog | 637 | 38 | 5 | area | - | M8-03, U-01, U-02 |
+| M5-03 | dog.c: pick_familiar_pm, make_familiar | 108 | 2 | 4 | file | - | - |
+| M5-04 | makemon.c: mkclass_poly | 29 | 2 | 0 | file | - | - |
+| M5-05 | mon.c: wiz_force_cham_form, mimic_hit_msg | 93 | 0 | 3 | area | - | - |
+| M5-06 | mplayer.c: mplayer_talk | 21 | 2 | 1 | area | - | - |
 
 ## M6 — Dungeon breadth
 
-16 clusters, 124 functions, 6820 C lines, 292 draws, 177 messages.
+16 clusters, 122 functions, 6700 C lines, 287 draws, 177 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
 | M6-01 | dungeon.c: parent_dlevel, init_level, place_level, init_dungeon_levels, init_dungeon_branches, init_dungeon_dungeons, init_castle_tune, init_dungeons, earth_sense, assign_rnd_level, induced_align, print_dungeon, print_level_annotation | 645 | 11 | 10 | area | - | - |
 | M6-02 | bones.c: give_to_nearby_mon, can_make_bones, fix_ghostly_obj | 77 | 2 | 1 | area | - | - |
-| M6-03 | mkroom.c: mkshop, pick_room, mk_zoo_thronemon, fill_zoo, mkundead, morguemon, mkswamp, shrine_pos, courtmon, squadmon | 478 | 31 | 0 | rows | objects-dungeon: Shops (by type); objects-dungeon: Zoos, throne rooms, beehives, barracks, graveyards, morgues, leprechaun halls, cockatrice nests, anthills, swamps | U-01, U-02 |
+| M6-03 | mkroom.c: mk_zoo_thronemon, fill_zoo, mkundead, morguemon, mkswamp, courtmon, squadmon | 318 | 25 | 0 | rows | objects-dungeon: Zoos, throne rooms, beehives, barracks, graveyards, morgues, leprechaun halls, cockatrice nests, anthills, swamps | U-02 |
 | M6-04 | mkmaze.c: set_levltyp_lit, maze0xy, maze_remove_deadends, create_maze, walkfrom, mkportal, fumaroles, maybe_adjust_hero_bubble | 242 | 13 | 2 | rows | objects-dungeon: Gehennom mazes | U-01, U-05 |
 | M6-05 | extralev.c: roguejoin, roguecorr, miniwalk, makeroguerooms, corr, makerogueghost; sp_lev.c: lvlfill_swamp, splev_initlev | 386 | 45 | 0 | area | - | U-01 |
-| M6-06 | selvar.c: selection_rndcoord; sp_lev.c: rnddoor, rndtrap, get_location, get_room_loc, create_subroom, create_door, noncoalignment, maze1xy, fill_empty_maze, lspo_gold, lspo_replace_terrain, generate_way_out_method | 563 | 38 | 0 | area | - | U-01 |
+| M6-06 | selvar.c: selection_rndcoord; sp_lev.c: rnddoor, rndtrap, get_location, get_room_loc, create_subroom, create_door, noncoalignment, create_altar, maze1xy, fill_empty_maze, lspo_replace_terrain, generate_way_out_method | 561 | 38 | 0 | area | - | U-01 |
 | M6-07 | trap.c: trapeffect_anti_magic, trapeffect_rolling_boulder_trap, launch_obj, drain_en | 530 | 15 | 18 | rows | objects-dungeon: Trap effects | U-11, U-12, U-14, U-16 |
-| M6-08 | sp_lev.c: find_montype, lspo_monster, random_wdir, l_table_getset_feature_flag, lspo_drawbridge, lspo_map | 514 | 9 | 0 | area | - | U-01 |
+| M6-08 | sp_lev.c: find_montype, lspo_monster, lspo_gold, random_wdir, l_table_getset_feature_flag, lspo_drawbridge, lspo_map | 556 | 10 | 0 | area | - | U-01 |
 | M6-09 | sp_lev.c: flip_level_rnd; wizcmds.c: wiz_flip_level | 45 | 2 | 1 | area | - | - |
 | M6-10 | trap.c: mu_maybe_destroy_web, reset_utrap, trapeffect_bear_trap, trapeffect_web, untrap_prob, reward_untrap, try_lift, help_monster_out, openholdingtrap, thitm, sink_into_lava, trapname | 745 | 24 | 43 | rows | objects-dungeon: Trap effects | - |
 | M6-11 | mon.c: shieldeff_mon; trap.c: trapeffect_arrow_trap, trapeffect_dart_trap, trapeffect_slp_gas_trap, trapeffect_fire_trap, trapeffect_magic_trap, trapeffect_poly_trap, trapeffect_landmine, steedintrap, dofiretrap, domagictrap | 764 | 38 | 49 | rows | objects-dungeon: Trap effects | M7-04, M7-09, M7-17, U-01, U-06, U-13 |
@@ -267,8 +265,8 @@ No parity row, scope file or area places these. *First called from* is the earli
 
 | # | Functions | Lines | Draws | Msgs | First called from | Callers | Parity rows |
 |---|---|---:|---:|---:|---|---|---|
-| U-01 | pline.c: impossible, execplinehandler | 95 | 0 | 5 | M5 | M5-01, M5-03, M5-07, U-02 | - |
-| U-02 | mkobj.c: shrink_glob, rnd_treefruit_at, mk_tt_object, obj_timer_checks | 256 | 2 | 5 | M5 | M5-03 | - |
+| U-01 | pline.c: impossible, execplinehandler | 95 | 0 | 5 | M5 | M5-01, M5-02, U-02 | - |
+| U-02 | mkobj.c: shrink_glob, rnd_treefruit_at, mk_tt_object, obj_timer_checks | 256 | 2 | 5 | M5 | M5-02 | - |
 | U-03 | dig.c: bury_an_obj, bury_objs, wiz_debug_cmd_bury | 126 | 2 | 7 | M6 | U-11 | - |
 | U-04 | dothrow.c: release_camera_demon; uhitm.c: check_caitiff, hitum_cleave, hmon_hitmon_misc_obj, hmon_hitmon_poison, hmon_hitmon_jousting, hmon_hitmon_stagger, hmon_hitmon_msg_silver, hmon_hitmon_msg_lightobj, shade_miss, joust, demonpet, damageum | 633 | 21 | 28 | M6 | U-16 | - |
 | U-05 | region.c: run_regions, in_out_region, inside_gas_cloud, make_gas_cloud, create_gas_cloud | 300 | 6 | 10 | M6 | M6-04 | - |

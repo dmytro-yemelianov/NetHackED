@@ -388,7 +388,10 @@ fn the_keeper_warns_a_digger_and_takes_her_pack_before_she_falls() {
     w.shopdig(true, &mut events);
     assert_eq!(said(&events), ["Holmavik grabs your backpack!"]);
     let left = w.arena.items_carried_by(hero);
-    assert_eq!(left, [axe, cloak], "what she wears and wields stays");
+    // in the order of their slots, which the level's own objects may have freed
+    assert_eq!(left.len(), 2, "{left:?}");
+    let stays = left.contains(&axe) && left.contains(&cloak);
+    assert!(stays, "what she wears and wields stays: {left:?}");
     assert_eq!(w.arena.items[ring].location, ItemLocation::CarriedBy(shk));
     assert_eq!(w.player_gold, 0);
     eshk(&mut w, shk).bill.clear();

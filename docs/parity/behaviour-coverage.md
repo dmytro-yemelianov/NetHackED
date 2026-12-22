@@ -10,8 +10,8 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | Attack types (AT_*) | 17 | 17 | 100% |
 | Damage types (AD_*) | 47 | 36 | 76% |
 | Objects: wands | 25 | 22 | 88% |
-| Objects: potions | 26 | 25 | 96% |
-| Objects: scrolls | 23 | 14 | 60% |
+| Objects: potions | 26 | 26 | 100% |
+| Objects: scrolls | 23 | 15 | 65% |
 | Objects: spellbooks | 44 | 10 | 22% |
 | Objects: rings | 28 | 28 | 100% |
 | Objects: amulets | 13 | 13 | 100% |
@@ -141,7 +141,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `POT_ENLIGHTENMENT` | potion of enlightenment | ✅ |
 | `POT_MONSTER_DETECTION` | potion of monster detection | ✅ |
 | `POT_OBJECT_DETECTION` | potion of object detection | ✅ |
-| `POT_GAIN_ENERGY` | potion of gain energy | ❌ |
+| `POT_GAIN_ENERGY` | potion of gain energy | ✅ |
 | `POT_SLEEPING` | potion of sleeping | ✅ |
 | `POT_FULL_HEALING` | potion of full healing | ✅ |
 | `POT_POLYMORPH` | potion of polymorph | ✅ |
@@ -158,7 +158,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 |---|---|---|
 | `SCR_ENCHANT_ARMOR` | scroll of enchant armor | ✅ |
 | `SCR_DESTROY_ARMOR` | scroll of destroy armor | ❌ |
-| `SCR_CONFUSE_MONSTER` | scroll of confuse monster | ❌ |
+| `SCR_CONFUSE_MONSTER` | scroll of confuse monster | ✅ |
 | `SCR_SCARE_MONSTER` | scroll of scare monster | ✅ |
 | `SCR_REMOVE_CURSE` | scroll of remove curse | ✅ |
 | `SCR_ENCHANT_WEAPON` | scroll of enchant weapon | ✅ |

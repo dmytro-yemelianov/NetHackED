@@ -86,4 +86,4 @@ impl SimulationWorld {
 /// The stubs X1 wrote for the cards of M5c: a replay that reaches one is compared up to it and the
 /// rest is replayed by the card (F1, F2).
 #[cfg(feature = "oracle")]
-pub const M5C_STUBS: &[&str] = &["do_mkroom", "fill_ordinary_room", "stock_room"];
+pub const M5C_STUBS: &[&str] = &[];

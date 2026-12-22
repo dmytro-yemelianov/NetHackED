@@ -142,9 +142,6 @@ fn the_rooms_of_each_trace_level_are_c_rooms() {
 enum Stop {
     /// C's level to that loop: its map, rooms, doors and stairs.
     None,
-    /// `do_mkroom` (L3's stub) makes no special room: C's is an ordinary room in the port,
-    /// so the branch's stairs may go into it.
-    MkRoom,
     /// The engine's Sokoban on depth 4, where C has no branch: `mk_knox_portal` draws in C
     /// and not in the port, so the vault's teleporter niche and later doors part.
     KnoxPortal,
@@ -158,7 +155,6 @@ fn stop(name: &str, depth: usize) -> Stop {
     match (name, depth) {
         (n, _) if n.starts_with("level-plain") => Stop::Rooms,
         ("level-door-01", 4) => Stop::Rooms,
-        ("level-door-02", 3 | 4) | ("level-door-03", 3) => Stop::MkRoom,
         ("level-door-03", 4) => Stop::KnoxPortal,
         _ => Stop::None,
     }
@@ -285,13 +281,13 @@ fn each_trace_level_is_c_level_to_the_loop_that_fills_each_room() {
                     .collect::<Vec<_>>()
             };
             if stop == Stop::None {
+                // the engine's Sokoban is on depth 4, where C has no branch (M6)
+                let sokoban = c.depth == 4 && !exp.iter().any(|s| s.contains("branch"));
+                let got = if sokoban { ours(&got) } else { got.clone() };
                 assert_eq!(&got, exp, "{at}");
                 assert_eq!(w.level.doors, c.level.doors, "{at}");
             } else {
                 assert_eq!(ours(&got), ours(exp), "{at}");
-            }
-            if stop == Stop::MkRoom {
-                assert_eq!(w.level.doors, c.level.doors, "{at}");
             }
             let skip: Vec<String> = got
                 .iter()

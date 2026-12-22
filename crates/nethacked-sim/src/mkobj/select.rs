@@ -50,7 +50,7 @@ impl SimulationWorld {
     /// C `mkobj(SPBOOK_no_NOVEL, artif)`: a spellbook, blank paper included,
     /// never a novel.
     // C: mkobj.c mkobj
-    pub(super) fn mkobj_no_novel(&mut self, artif: bool, place: Birthplace) -> ItemId {
+    pub(crate) fn mkobj_no_novel(&mut self, artif: bool, place: Birthplace) -> ItemId {
         let first = self.first_of_class(ItemClass::Spellbook);
         let first = first.kind().unwrap_or(K::SPE_BLANK_PAPER);
         let otyp = self.rnd_class(first, K::SPE_BLANK_PAPER);

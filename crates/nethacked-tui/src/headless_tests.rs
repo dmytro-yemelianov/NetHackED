@@ -21,7 +21,8 @@ fn glance(s: &mut AgentSession, c: Coord) -> String {
 
 #[test]
 fn a_game_with_a_pet_a_closed_door_and_a_sleeper_is_drawn_and_told() {
-    let mut s = AgentSession::new(42).unwrap();
+    // a seed whose hero starts on bare floor with nothing beside her
+    let mut s = AgentSession::new(4).unwrap();
     s.set_dev(true);
     let sleeper = r#"{"monsters":[{"name":"newt","dx":3,"dy":0,"sleeping":true,"peaceful":true}]}"#;
     s.stage(sleeper).unwrap();

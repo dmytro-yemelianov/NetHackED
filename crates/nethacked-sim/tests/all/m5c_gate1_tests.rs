@@ -159,7 +159,9 @@ fn a_guard_of_a_generated_level_leads_the_hero_out_of_its_vault() {
             "\"Please drop that gold and follow me.\"",
         ]
     );
-    let (lines, end) = follow(&mut w, guard);
+    let (mut lines, end) = follow(&mut w, guard);
+    // she may cross the gold of the vault on her way
+    lines.retain(|l| !l.starts_with("You see here"));
     assert_eq!(w.player_gold, 0);
     // her gold lies in the vault: no incantation moves it there
     assert_eq!(

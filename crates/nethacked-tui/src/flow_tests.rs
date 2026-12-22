@@ -53,12 +53,16 @@ impl Played {
 }
 
 pub(crate) fn session(locale: Locale, stage: &str) -> AgentSession {
+    session_of(42, locale, stage)
+}
+
+fn session_of(seed: u64, locale: Locale, stage: &str) -> AgentSession {
     // no pet: its draws at the start would change the kit of this seed
     let config = nethacked_data::CharacterConfig {
         pettype: nethacked_data::PetType::None,
         ..Default::default()
     };
-    let mut s = AgentSession::new_with_character(42, config).unwrap();
+    let mut s = AgentSession::new_with_character(seed, config).unwrap();
     s.set_dev(true);
     s.set_locale(locale).unwrap();
     s.stage(stage).unwrap();
@@ -407,7 +411,8 @@ fn comma_picks_from_a_pile_that_is_longer_than_a_page() {
 #[test]
 fn the_scroll_of_identify_asks_a_menu_and_ends() {
     for locale in LOCALES {
-        let mut s = staged(locale);
+        // a seed whose scroll does not identify the whole pack at once (C: one time in five)
+        let mut s = session_of(1, locale, STAGE);
         let scroll = letter_of(
             &s,
             if locale == Locale::En {

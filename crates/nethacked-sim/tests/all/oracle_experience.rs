@@ -324,6 +324,7 @@ fn a_giant_eel_gives_its_drowning_bonus_unless_the_hero_breathes() {
     for breathing in [false, true] {
         let t = oracle::load("quaff-gain-level-uncursed");
         let mut w = world(&t);
+        w.rng = rand::SeedableRng::seed_from_u64(10);
         if breathing {
             let amulet = "amulet of magical breathing";
             let idx = carry(&mut w, amulet, ItemClass::Amulet, Buc::Uncursed);

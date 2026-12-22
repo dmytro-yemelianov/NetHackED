@@ -22,6 +22,7 @@ pub use generator::{carve_h_corr, carve_room, carve_v_corr, validate_stair_conne
 pub use level::{Damage, DungeonLevel, LevelFlags, SqRoom, Stairway, Utrack, UTSZ};
 pub use mines::{
     generate_mines_cavern_level, generate_mines_end_level, generate_minetown_level, MinetownLayout,
+    MINETOWN_TEMPLE,
 };
 pub use quest::{
     generate_quest_goal_level, generate_quest_home_level, generate_quest_locate_level,

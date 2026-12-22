@@ -434,7 +434,7 @@ wormgone = { rust = "self.wormgone({0})", seen = "crates/nethacked-sim/src/worm/
 wormhitu = { rust = "self.wormhitu({0}, events)", seen = "crates/nethacked-sim/src/worm/move.rs wormhitu" }
 
 # M5c stubs (X1): one atom for each
-stock_room = { rust = "self.stock_room({0}, {1}, events)", seen = "crates/nethacked-sim/src/shknam.rs stock_room" }
+stock_room = { rust = "self.stock_room({0}, {1}, events)", seen = "crates/nethacked-sim/src/shknam/stock.rs stock_room" }
 findtravelpath = { rust = "self.findtravelpath({0})", seen = "crates/nethacked-sim/src/travel.rs findtravelpath" }
 Is_branchlev = { rust = "self.Is_branchlev({0})", seen = "crates/nethacked-sim/src/mklev/stairs.rs Is_branchlev" }
 mkstairs = { rust = "self.mkstairs(Coord::new_unchecked({0} as usize, {1} as usize), {2} != 0, {3}, {4} != 0)", seen = "crates/nethacked-sim/src/mklev/stairs.rs mkstairs" }
@@ -448,7 +448,7 @@ u_on_dnstairs = { rust = "self.u_on_dnstairs()", seen = "crates/nethacked-sim/sr
 u_on_sstairs = { rust = "self.u_on_sstairs({0})", seen = "crates/nethacked-sim/src/mklev/stairs.rs u_on_sstairs" }
 u_on_upstairs = { rust = "self.u_on_upstairs()", seen = "crates/nethacked-sim/src/mklev/stairs.rs u_on_upstairs" }
 do_mkroom = { rust = "self.do_mkroom({0}, events)", seen = "crates/nethacked-sim/src/mklev/special.rs do_mkroom" }
-fill_ordinary_room = { rust = "self.fill_ordinary_room({0}, {1} != 0, events)", seen = "crates/nethacked-sim/src/mklev/special.rs fill_ordinary_room" }
+fill_ordinary_room = { rust = "self.fill_ordinary_room({0}, {1} != 0, events)", seen = "crates/nethacked-sim/src/mklev/ordinary.rs fill_ordinary_room" }
 clear_level_structures = { rust = "self.clear_level_structures()", seen = "crates/nethacked-sim/src/mklev/make.rs clear_level_structures" }
 make_engr_at = { rust = "self.make_engr_at(Coord::new_unchecked({0} as usize, {1} as usize), {2}, {3}, {4}, {5})", seen = "crates/nethacked-sim/src/mklev/make.rs make_engr_at" }
 mklev = { rust = "self.mklev(events)", seen = "crates/nethacked-sim/src/mklev/make.rs mklev" }

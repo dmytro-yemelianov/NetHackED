@@ -583,11 +583,14 @@ fn public_descend_generates_troll_trial_successes_and_failures() {
         world.arena.actors[world.player_id].coord = world.level.stairs_down;
         world.step_player_action(ActionAst::Descend);
         assert_eq!(world.depth, 2);
+        // the ice box of a delicatessen stops its corpses' timers (mkobj.c mkbox_cnts)
+        let on_ice = |item: &nethacked_arena::ItemRecord| matches!(item.location, ItemLocation::InContainer(b) if world.arena.items[b].is_ice_box);
         let corpses: Vec<_> = world
             .arena
             .items
             .iter()
-            .filter_map(|(id, item)| item.is_corpse().then_some(id))
+            .filter(|(_, item)| item.is_corpse() && !on_ice(item))
+            .map(|(id, _)| id)
             .collect();
         assert_eq!(world.object_timers.entries().len(), corpses.len());
         for id in corpses {

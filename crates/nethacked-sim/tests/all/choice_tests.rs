@@ -167,7 +167,7 @@ fn room_of(kind: RoomType) -> SimulationWorld {
         x2: 45,
         y2: 14,
     };
-    w.level.rooms = vec![Room::new(rect, kind)];
+    w.level.set_rooms(vec![Room::new(rect, kind)]);
     w
 }
 

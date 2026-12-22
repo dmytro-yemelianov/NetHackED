@@ -12,7 +12,7 @@ use crate::world::MklevGlobals;
 use crate::world::SimulationWorld;
 
 /// C `DUST` (engrave.h): an engraving in the dust.
-pub(super) const DUST: i32 = 1;
+pub(crate) const DUST: i32 = 1;
 /// C `N_ENGRAVE` (engrave.h): the kinds of engraving, and one.
 const N_ENGRAVE: u32 = 6;
 

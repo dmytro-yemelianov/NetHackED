@@ -63,7 +63,7 @@ fn is_graystone(otyp: Option<K>) -> bool {
 
 /// C `objects[].oc_level` of a spellbook: C's `SPELL` macro sets its cost to
 /// `level * 100` (objects.h:1280).
-fn spell_level(def: &ItemDef) -> u32 {
+pub(crate) fn spell_level(def: &ItemDef) -> u32 {
     def.cost / 100
 }
 

@@ -810,6 +810,15 @@ fn a_shopkeeper_at_home_fears_nothing() {
     let keeper = spawn(&mut w, M::JACKAL, at(11, 10));
     assert!(w.onscary(at(10, 10), keeper));
     w.arena.actors[keeper].mon.isshk = true;
+    let shoplevel = nethacked_arena::DLevel {
+        dnum: w.current_branch as i16,
+        dlevel: w.depth as i16,
+    };
+    w.arena.actors[keeper].mon.eshk = Some(Box::new(nethacked_arena::Eshk {
+        shoproom: 3, // C ROOMOFFSET: the first room
+        shoplevel,
+        ..Default::default()
+    }));
     assert!(!w.onscary(at(10, 10), keeper));
     w.arena.actors[keeper].coord = at(20, 14);
     assert!(w.onscary(at(10, 10), keeper), "out of his shop");

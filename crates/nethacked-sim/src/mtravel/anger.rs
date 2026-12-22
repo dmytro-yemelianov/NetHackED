@@ -60,9 +60,7 @@ impl SimulationWorld {
         let target = m.clone();
         let lim = alignlim(self.scheduler.turn);
         let delta = if target.mon.ispriest {
-            // C p_coaligned, by the priest's own alignment
-            // not modelled: EPRI's shralign, which the makers do not fill yet (L3)
-            if target.alignment == self.hero_alignment() {
+            if self.p_coaligned(&target) {
                 -5
             } else {
                 2

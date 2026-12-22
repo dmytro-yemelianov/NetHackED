@@ -10,21 +10,21 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 1698 | 1120 | 578 | 20,597 | 10 | 426 |
-| M5c | 202 | 193 | 9 | 358 | 5 | 24 |
-| M6 | 738 | 152 | 586 | 23,851 | 67 | 93 |
-| M7 | 990 | 341 | 649 | 29,058 | 245 | 183 |
+| done | 1698 | 1120 | 578 | 20,597 | 10 | 422 |
+| M5c | 202 | 201 | 1 | 8 | 0 | 20 |
+| M6 | 738 | 160 | 578 | 23,566 | 62 | 88 |
+| M7 | 990 | 341 | 649 | 29,058 | 244 | 183 |
 | M8 | 262 | 25 | 237 | 10,274 | 18 | 26 |
 | ui | 1185 | 55 | 1130 | 32,828 | 7 | 42 |
-| **all** | 5075 | 1886 | 3189 | 116,966 | 352 | 794 |
+| **all** | 5075 | 1902 | 3173 | 116,331 | 341 | 781 |
 
 ## The plan's tree (M5c)
 
-479 functions on the cards' **Ports** lines, 445 ported; 215 calls their Rust does not make and no marker excuses (11 observable, the rest silent; silent ones in italics); 328 unported functions they reach (13,670 C lines), 0 of them without an owner.
+479 functions on the cards' **Ports** lines, 460 ported; 196 calls their Rust does not make and no marker excuses (1 observable, the rest silent; silent ones in italics); 327 unported functions they reach (13,666 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
-| M6 | 112 | 4,028 |
+| M6 | 111 | 4,024 |
 | M7 | 113 | 5,680 |
 | M8 | 42 | 1,861 |
 | interface | 61 | 2,101 |
@@ -109,7 +109,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### L2
 
-34 ports, 34 ported, 0 missing calls, 46 unported functions reached.
+34 ports, 34 ported, 0 missing calls, 27 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -135,39 +135,19 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | mkmaze.c `mazexy` | 1 | `find_branch_room` | 35 | M6 |
 | mkmaze.c `mkportal` | 1 | `place_branch` | 16 | M6 |
 | mkmaze.c `set_levltyp` | 1 | `makeniche` | 45 | M6 |
-| mkroom.c `do_mkroom` | 1 | `makelevel` | 41 | M5c card L3 |
 | mkroom.c `fill_zoo` | 1 | `fill_special_room` | 177 | M6 |
 | region.c `clear_regions` | 1 | `clear_level_structures` | 12 | M6 |
 | rnd.c `reseed_random` | 1 | `mklev` | 7 | interface |
 | rnd.c `rn2_on_display_rng` | 1 | `mklev` (callback) | 4 | M7 |
-| shknam.c `stock_room` | 1 | `fill_special_room` | 84 | M5c card L3 |
 | sp_lev.c `reset_xystart_size` | 1 | `clear_level_structures` | 7 | M6 |
-| mkroom.c `mkshop` | 2 | `do_mkroom` | 122 | M5c card L3 |
-| mkroom.c `mkswamp` | 2 | `do_mkroom` | 45 | M6 |
-| mkroom.c `mktemple` | 2 | `do_mkroom` | 23 | M5c card L3 |
-| mkroom.c `mkzoo` | 2 | `do_mkroom` | 11 | M6 |
-| shknam.c `mkshobj_at` | 2 | `stock_room` | 30 | M5c card L3 |
-| shknam.c `shkinit` | 2 | `stock_room` | 65 | M5c card L3 |
-| shknam.c `stock_room_goodpos` | 2 | `stock_room` | 20 | M5c card L3 |
-| dungeon.c `induced_align` | 3 | `mktemple` | 16 | M6 |
-| mkroom.c `invalid_shop_shape` | 3 | `mkshop` | 47 | M5c card L3 |
-| mkroom.c `isbig` | 3 | `mkshop` | 7 | M5c card L3 |
-| mkroom.c `pick_room` | 3 | `mktemple` | 22 | M5c card L3 |
-| mkroom.c `shrine_pos` | 3 | `mktemple` | 19 | M5c card L3 |
-| shknam.c `good_shopdoor` | 3 | `shkinit` | 43 | M5c card L3 |
-| shknam.c `mkveggy_at` | 3 | `mkshobj_at` | 8 | M5c card L3 |
-| shknam.c `nameshk` | 3 | `shkinit` | 68 | M5c card L3 |
-| dungeon.c `In_mines` | 4 | `nameshk` | 4 | M6 |
-| shknam.c `shkveg` | 4 | `mkveggy_at` | 32 | M5c card L3 |
 
 ### L3
 
-17 ports, 2 ported, 20 missing calls, 13 unported functions reached.
+17 ports, 17 ported, 1 missing calls, 12 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| mklev.c `fill_ordinary_room` | `make_engr_at`, `makemon`, `add_to_container`, `mkcorpstat`, `mksobj_at`, `maketrap`, *`Is_branchlev`*, *`depth`*, *`level_difficulty`*, *`on_level`*, *`occupied`* |
-| priest.c `priestini` | `makemon`, `curse`, `mkobj`, `uncurse`, `rloc`, *`on_level`*, *`mon_learns_traps`*, *`p_coaligned`*, *`which_armor`* |
+| mkroom.c `mkshop` | `mktemple` |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -183,7 +163,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | mklev.c `mktrap` | 1 | `fill_ordinary_room` | 119 | M6 |
 | mkroom.c `mkswamp` | 1 | `do_mkroom` | 45 | M6 |
 | mkroom.c `mkzoo` | 1 | `do_mkroom` | 11 | M6 |
-| sp_lev.c `pm_good_location` | 1 | `priestini` | 4 | M6 |
 
 ### O1
 
@@ -907,12 +886,11 @@ Silent calls are in italics.
 | eat.c `lesshungry` | `eatfood` (callback), `reset_eat` |
 | eat.c `newuhs` | *`incr_itimeout`*, *`is_fainted`*, `eatfood` (callback), `unfaint` (callback) |
 | eat.c `reset_faint` | `unfaint` (callback) |
-| eat.c `set_tin_variety` | `tin_variety` |
 | eat.c `start_eating` | *`set_occupation`* |
 | eat.c `tin_details` | `tin_variety` |
 | eat.c `touchfood` | *`obj_nutrition`* |
 | end.c `done` | *`formatkiller`* |
-| end.c `done_in_by` | *`Mgender`*, *`shkname_is_pname`*, *`the_unique_pm`*, *`zombie_maker`* |
+| end.c `done_in_by` | *`Mgender`*, *`the_unique_pm`*, *`zombie_maker`* |
 | end.c `really_done` | *`adj_lev`*, *`carrying`*, *`formatkiller`*, *`free_oname`*, *`hidden_gold`*, *`money_cnt`*, *`night`*, *`on_level`*, *`topten`* |
 | end.c `savelife` | *`sticks`* |
 | engrave.c `can_reach_floor` | *`on_level`*, *`sticks`*, *`t_at`* |
@@ -982,7 +960,6 @@ Silent calls are in italics.
 | mhitu.c `hitmu` | *`is_quest_artifact`*, *`minuhpmax`* |
 | mhitu.c `mattacku` | *`dmgtype_fromattack`*, *`is_art`*, *`on_level`*, *`sticks`* |
 | minion.c `newemin` | *`newmextra`* |
-| mklev.c `fill_ordinary_room` | *`Is_branchlev`*, *`depth`*, *`level_difficulty`*, *`occupied`*, *`on_level`*, `add_to_container`, `make_engr_at`, `makemon`, `maketrap`, `mkcorpstat`, `mksobj_at` |
 | mklev.c `mk_knox_portal` | *`depth`*, *`on_level`* |
 | mkmaze.c `put_lregion_here` | *`Is_branchlev`*, *`t_at`*, `m_into_limbo`, `mkstairs`, `place_branch`, `u_on_newpos` |
 | mkobj.c `bill_dummy_object` | *`free_omid`* |
@@ -1003,6 +980,7 @@ Silent calls are in italics.
 | mkobj.c `splitobj` | *`free_omid`*, `copy_oextra` |
 | mkobj.c `unbless` | *`arti_light_radius`*, *`weight`* |
 | mkobj.c `uncurse` | *`arti_light_radius`*, *`weight`* |
+| mkroom.c `mkshop` | `mktemple` |
 | mon.c `can_be_hatched` | *`little_to_big`* |
 | mon.c `copy_mextra` | *`new_mgivenname`*, *`newedog`*, *`newegd`*, *`newemin`*, *`newepri`*, *`neweshk`*, *`newmextra`* |
 | mon.c `corpse_chance` | *`Mgender`*, *`on_level`* |
@@ -1027,7 +1005,6 @@ Silent calls are in italics.
 | mon.c `mon_to_stone` | *`Mgender`* |
 | mon.c `mondead` | *`stairway_find_type_dir`* |
 | mon.c `mpickgold` | *`g_at`* |
-| mon.c `mpickstuff` | *`inhishop`* |
 | mon.c `newcham` | *`on_level`*, *`place_monster`* |
 | mon.c `pacify_guards` | *`iter_mons`* |
 | mon.c `peacefuls_respond` | `angry_guards` |
@@ -1038,7 +1015,6 @@ Silent calls are in italics.
 | mon.c `see_monster_closeup` | *`experience`* |
 | mon.c `see_nearby_monsters` | *`isok`* |
 | mon.c `select_newcham_form` | *`on_level`*, *`validspecmon`* |
-| mon.c `setmangry` | *`p_coaligned`* |
 | mon.c `usmellmon` | *`olfaction`* |
 | mon.c `xkilled` | *`Mgender`*, *`artifact_exists`*, *`m_carrying`*, *`on_level`*, *`p_coaligned`*, *`sobj_at`*, *`t_at`* |
 | mondata.c `Resists_Elem` | *`defends`*, *`resists_blnd`*, *`resists_drli`* |
@@ -1063,7 +1039,7 @@ Silent calls are in italics.
 | monmove.c `m_everyturn_effect` | *`closed_door`* |
 | monmove.c `m_move` | *`noteleport_level`*, *`on_level`*, *`place_monster`* |
 | monmove.c `monflee` | *`artifact_light`* |
-| monmove.c `onscary` | *`In_hell`*, *`inhistemple`* |
+| monmove.c `onscary` | *`In_hell`* |
 | monmove.c `postmov` | *`dmgtype`*, *`place_monster`* |
 | monmove.c `set_apparxy` | *`money_cnt`* |
 | monmove.c `soko_allow_web` | *`clear_path`* |
@@ -1122,7 +1098,6 @@ Silent calls are in italics.
 | pray.c `bestow_artifact` | *`nartifact_exist`*, *`weapon_type`*, `exercise` |
 | priest.c `intemple` | *`on_level`* |
 | priest.c `newepri` | *`newmextra`* |
-| priest.c `priestini` | *`mon_learns_traps`*, *`on_level`*, *`p_coaligned`*, *`which_armor`*, `curse`, `makemon`, `mkobj`, `rloc`, `uncurse` |
 | priest.c `priestname` | *`on_level`* |
 | read.c `do_class_genocide` | *`name_to_mon`*, `done`, `mongone`, `polyself`, `rehumanize` |
 | read.c `do_genocide` | *`adjalign`*, *`monster_census`*, *`name_to_mon`*, `done`, `polyself`, `rehumanize`, `rndmonst` |

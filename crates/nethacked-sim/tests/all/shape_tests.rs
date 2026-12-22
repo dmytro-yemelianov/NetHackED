@@ -242,6 +242,7 @@ fn a_vampire_that_dies_in_the_monsters_turn_fears_elbereth() {
 #[test]
 fn armor_bursts_on_a_giant_and_falls_off_a_mouse() {
     let mut w = hero();
+    w.rng = rand::SeedableRng::seed_from_u64(2);
     let orc = monster(&mut w, "hill orc", 11);
     w.arena.actors[orc].sex = Some(nethacked_arena::ActorSex::Male);
     let mail = give_worn(&mut w, orc, K::RING_MAIL, Buc::Uncursed, 0, WornMask::W_ARM);
