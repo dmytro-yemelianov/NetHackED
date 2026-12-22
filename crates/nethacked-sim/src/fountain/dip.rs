@@ -75,6 +75,10 @@ impl SimulationWorld {
                 let history = &mut self.arena.artifact_history;
                 rules.christen_artifact(&mut self.arena.items[obj], a, history);
             }
+            // oname: can't dual-wield with artifact as secondary weapon
+            if self.uswapwep() == Some(obj) {
+                self.untwoweapon(events);
+            }
             // not modelled: discover_artifact(ART_EXCALIBUR), the list of the
             // artifacts she knows (M7)
             self.bless(obj);

@@ -13,8 +13,7 @@ use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// `d`: drops the object at `idx` of the pack, or `count` of it: getobj
-    /// splits that many off the stack first. A count of 0 cancels. Not
-    /// modelled: `reset_occupations` (M7).
+    /// splits that many off the stack first. A count of 0 cancels.
     // C: do.c dodrop
     pub(crate) fn dodrop(&mut self, idx: usize, count: Option<u32>) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -35,7 +34,9 @@ impl SimulationWorld {
     }
 
     /// `dodrop`'s frame round getobj and drop: in a shop the hero offers
-    /// what she drops for sale.
+    /// what she drops for sale. C's result is never `ECMD_OK`, so what she had
+    /// begun is over even when nothing is dropped (`ECMD_FAIL`).
+    // not modelled: doddrop's menu of several objects, whose OK keeps it (M8)
     // C: do.c dodrop
     fn dropping_to_sell(&mut self, drop: impl FnOnce(&mut Self) -> bool) -> bool {
         if self.hero_rooms.ushops[0] != 0 {
@@ -45,6 +46,7 @@ impl SimulationWorld {
         if self.hero_rooms.ushops[0] != 0 {
             self.sellobj_state(crate::shk::SELL_NORMAL);
         }
+        self.reset_occupations();
         result
     }
 

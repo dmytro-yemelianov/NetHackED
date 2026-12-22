@@ -61,7 +61,7 @@ impl SimulationWorld {
 
     /// The first part of C `gulpmu`, for a hero not yet swallowed: `Some`
     /// of what `gulpmu` answers when she is not, `None` when she is.
-    // not modelled: u.usteed's "plucks you off" (M7); reset_occupations;
+    // not modelled: u.usteed's "plucks you off" (M7);
     // number_leashed and unleash_all (M7); swallowed(1), newsym (display);
     // snuff_lit of her lit objects (M6)
     // C: part of mhitu.c gulpmu
@@ -90,6 +90,7 @@ impl SimulationWorld {
         let line = Messages::engulfs_you(&self.monster_view(mon), kind, self.locale);
         say(events, &line); // urgent_pline
         self.stop_occupation(events);
+        self.reset_occupations(); // behave as if you had moved
         if self.plight.utrap > 0 {
             let web = self.plight.utraptype == UTrapType::Web;
             let line =

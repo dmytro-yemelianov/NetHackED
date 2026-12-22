@@ -7,6 +7,7 @@ use nethacked_types::{Coord, DoorState, Tile};
 
 use crate::carry_over::Xlock;
 use crate::occupation::Occupation;
+use crate::question::PendingQuestion;
 use crate::world::SimulationWorld;
 
 /// C's `picktyp` of a tool.
@@ -60,6 +61,15 @@ impl SimulationWorld {
         self.carry.xlock = Xlock::default();
     }
 
+    /// C `reset_occupations()`: she has moved, or dropped something, and what
+    /// she had begun cannot go on: the `A` command's list, a lock.
+    // not modelled: reset_trapset, with apply.c's set_trap (M7)
+    // C: cmd.c reset_occupations
+    pub(crate) fn reset_occupations(&mut self) {
+        self.worn.reset_remarm();
+        self.reset_pick();
+    }
+
     /// C `maybe_reset_pick(container)`: the context goes with a container that
     /// is deleted; with `None`, a change of level, unless she carries the box.
     // C: lock.c maybe_reset_pick
@@ -74,6 +84,21 @@ impl SimulationWorld {
             None => !worked_on.is_some_and(carried),
         };
         if stale {
+            self.reset_pick();
+        }
+    }
+
+    /// The lock of a saved world: C saves no `gx.xlock`, so an attempt that was
+    /// interrupted starts afresh. The engine also saves a question and an
+    /// occupation, in which C cannot save; those keep their lock.
+    // C: lock.c, `gx.xlock`; save.c has nothing of it
+    pub(crate) fn forget_lock_in_save(&mut self) {
+        let asks = matches!(self.pending, Some(PendingQuestion::Lock(_)));
+        let works = matches!(
+            self.moveloop.occupation,
+            Some(Occupation::PickingLock(_) | Occupation::ForcingLock)
+        );
+        if !asks && !works {
             self.reset_pick();
         }
     }

@@ -38,7 +38,7 @@ impl LockAct {
             (Locale::Uk, LockAct::UnlockDoor) => "відімкнути двері",
             (Locale::Uk, LockAct::UnlockChest) => "відімкнути скриню",
             (Locale::Uk, LockAct::UnlockBox) => "відімкнути ящик",
-            (Locale::Uk, LockAct::PickLock) => "відкрити замок відмичкою",
+            (Locale::Uk, LockAct::PickLock) => "відкрити замок",
         }
     }
 }

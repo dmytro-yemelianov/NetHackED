@@ -183,6 +183,7 @@ impl SimulationWorld {
                 && self.step_is_free(to, move_cost, &mut events)
             {
                 self.domove_swap_with_pet(pet, from, to, &mut events);
+                self.reset_occupations(); // also when she did not move after all
                 self.run_stops_on(to); // hack.c:2958
                 self.tread_disturbs_zombies();
                 self.scheduler.hero_act(move_cost);

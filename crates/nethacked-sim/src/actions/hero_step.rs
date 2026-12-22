@@ -78,6 +78,7 @@ impl SimulationWorld {
             to,
         }];
         self.m_postmove_effect(self.player_id, &mut events);
+        self.reset_occupations();
         self.run_stops_on(to);
         self.tread_disturbs_zombies();
         self.spoteffects(from, to, &mut events);
@@ -139,6 +140,9 @@ impl SimulationWorld {
         events.extend(self.check_special_room(false, from, to));
         if matches!(self.level.get_tile(to), crate::Tile::Sink { .. }) && self.levitation() {
             self.dosinkfall(events);
+            if self.ending.game.is_some() {
+                return; // C: done() does not come back
+            }
         }
         let mut trap = self.level.traps.get(&to).map(|t| t.trap_type);
         // a levitation that runs out on this move: no trap twice

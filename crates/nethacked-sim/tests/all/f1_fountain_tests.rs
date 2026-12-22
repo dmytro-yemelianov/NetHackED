@@ -612,7 +612,9 @@ fn the_fall_onto_a_sink_kills() {
     let mut w = beside_a_sink(ring);
     let hero = w.player_id;
     w.arena.actors[hero].hp = 1;
-    act(&mut w, WEST);
+    drop_at(&mut w, at(HERO.0 - 1, HERO.1), K::DAGGER);
+    let said = act(&mut w, WEST);
+    assert!(!said.iter().any(|l| l.contains("dagger")), "{said:?}");
     let killer = &w.ending.game;
     assert!(
         format!("{killer:?}").contains("fell onto a sink"),

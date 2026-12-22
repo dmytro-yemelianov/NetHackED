@@ -70,7 +70,7 @@ impl SimulationWorld {
             0 if self.in_endgame() || self.is_botlevel() => None,
             0 | migr::STAIRS_UP | migr::LADDER_UP | migr::SSTAIRS => match self.stairway_at(at) {
                 Some(stway) => stway.to,
-                None => Some((self.current_branch, self.depth + 1)),
+                None => Some((self.current_branch, self.level_below())),
             },
             _ => None,
         }
