@@ -21,7 +21,7 @@ The board of M5c is in the git history (`58394458`); its reports are in `~/.cach
 | E1 → R1 | tele | Opus | done | 274b7c4d | wave 1: teleport, then gas regions |
 | D1 | dig | Opus | done | b87f5535 | wave 1 |
 | Y2 | sim | Opus | done | 14bf67f7 | gate 1's repairs: what the merges show |
-| Y3 | sim | Opus | running | | gate 1's review, the engine: GR19 |
+| Y3 | sim | Opus | done | 8a69c62b | gate 1's review, the engine: GR19 |
 | I1 | fix | Sonnet | done | 13b7de18 | gate 1's shared tests |
 | L1 → T4 | lock | Opus | waits | | wave 2 |
 | F1 → F2 | feature | Opus | waits | | wave 2 |
