@@ -33,6 +33,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
+### A1
+
+0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+
 ### B1
 
 52 ports, 52 ported, 5 missing calls, 8 unported functions reached.
@@ -159,6 +163,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | mklev.c `mktrap` | 1 | `fill_ordinary_room` | 119 | M6 |
 | mkroom.c `mkswamp` | 1 | `do_mkroom` | 45 | M6 |
 | mkroom.c `mkzoo` | 1 | `do_mkroom` | 11 | M8 |
+
+### N1
+
+0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
 ### O1
 
@@ -694,6 +702,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | timeout.c `spot_stop_timers` | 1 | `invault` | 23 | M7 |
 | trap.c `deltrap` | 1 | `clear_fcorr` | 19 | M6 |
 
+### W1
+
+0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+
 ### X0
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
@@ -743,6 +755,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
 ### Y5
+
+0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+
+### Y6
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 

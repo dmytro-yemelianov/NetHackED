@@ -299,6 +299,17 @@ fn chatting_to_the_keeper_names_what_she_owes() {
     assert_eq!(lines, [want]);
 }
 
+fn priests_coins(w: &SimulationWorld) -> u32 {
+    let priest = w
+        .fmon()
+        .into_iter()
+        .find(|&m| w.arena.actors[m].mon.ispriest);
+    let pack = w.minvent(priest.expect("a priest")).into_iter();
+    pack.filter(|&o| w.arena.items[o].name == "gold piece")
+        .map(|o| w.arena.items[o].quantity)
+        .sum()
+}
+
 /// The hero of the scene with `gold`, inside its temple just south of its
 /// priest, and `#chat`s north.
 fn priest_chat(scene: &str, gold: u32) -> (SimulationWorld, Vec<String>) {
@@ -343,9 +354,12 @@ fn chatting_to_a_priest_without_gold_is_alms_or_no_interest() {
     assert_eq!(lines, ["The priestess of Tyr is not interested."]);
     assert_eq!(w.player_gold, 0);
     // the trace's priest carries gold, and `money2u` brings it to her
+    let before = world_from_trace(&oracle::load("temple-coaligned"));
+    let had = priests_coins(&before);
     let (w, lines) = priest_chat("temple-coaligned", 0);
     assert_eq!(lines, ["The priest of Odin gives you two bits for an ale."]);
     assert_eq!(w.player_gold, 2);
+    assert_eq!(priests_coins(&w), had - 2);
 }
 
 /// Three shifted runs north: where the first ends, and every line of all.

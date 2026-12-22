@@ -101,7 +101,7 @@ fn lines_of(block: &[String], prefix: &str) -> Vec<StateLine> {
 #[test]
 fn every_new_trace_loads() {
     let all = names();
-    assert_eq!(all.len(), 45, "{all:?}"); // and R1's run-fork, S1's shop-pay-leave, P2's shop-credit
+    assert_eq!(all.len(), 46, "{all:?}"); // and run-fork, shop-pay-leave, shop-credit, shop-broken-door
     for name in &all {
         let t = oracle::load(name);
         let mut l = Loader::new(&t);
@@ -139,12 +139,13 @@ fn every_new_trace_replays_without_a_panic() {
 
 /// The traces that agree with C to their end, and how many commands that is.
 #[rustfmt::skip]
-const WHOLE: [(&str, usize); 23] = [
+const WHOLE: [(&str, usize); 24] = [
     ("run-fork", 19),
     ("run-smallg", 8),
     ("run-travel", 22),
     ("shop-armor", 11),
     ("shop-book", 11),
+    ("shop-broken-door", 11),
     ("shop-candle", 11),
     ("shop-credit", 13),
     ("shop-health", 11),
@@ -193,7 +194,7 @@ const STOPS: [(&str, usize, &str, &str); 22] = [
     ("vault-fred", 39, "newsym", "M8: the impossible() of C for a square off the map"),
 ];
 
-/// Each of the 45 traces stops where the tables say, not before and not beyond: a card that moves
+/// Each of the 46 traces stops where the tables say, not before and not beyond: a card that moves
 /// a stop writes the new one here.
 #[test]
 fn every_new_trace_replay_stops_where_a_card_owns_the_stop() {
