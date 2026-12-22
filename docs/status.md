@@ -33,6 +33,8 @@ The board of M5c is in the git history (`58394458`); its reports are in `~/.cach
 | N1 · B1 | terminal, browser | Sonnet | done | | wave 3, after A1 |
 | Z1 | sim | Sonnet | done | 1423b49d | wave 3, after Q1 |
 | A0 | agent | Sonnet | done | 4a7478e6 | MCP over a port; the owner said to start, 2026-12-22 |
+| Y5 | sim | Opus | running | | the final review, the engine: GR21 |
+| I3 | agent | Sonnet | running | | the final review, clients and records: GR21 |
 | LU1 | lua | Sonnet | done | 38ba0dbf | M6b ahead of its plan: the Lua interpreter, on `lane/lua`; merged after v0.11.0. The scripts that take the latest plan read its plan then: M6b's own plan has to be there first |
 | A2 | agent | Sonnet | waits | | after v0.11.0: batch games of the bots with recordings that replay; added by the owner 2026-12-22 |
 | S1 | sim | Sonnet | waits | | after A2: a faster turn (the view cache halves the CPU time in a trial); added by the owner 2026-12-22 |
