@@ -137,9 +137,19 @@ fn a_controlled_teleport_asks_for_a_position() {
     let scroll = json!({"name": "scroll of teleportation", "buc": "uncursed", "type_known": true});
     let mut s = staged(json!({"items": [scroll], "intrinsics": [{"prop": "TeleportControl"}]}));
     let letter = s.inventory().last().unwrap().letter;
-    s.command(Command::Read, &[Answer::Item(letter)]);
+    let read = s.command(Command::Read, &[Answer::Item(letter)]);
     let p = asked(s.command(Command::Answer, &[]));
     assert!(matches!(p.kind, PromptKind::Position), "{p:?}");
+    // C prints the question once (teleport.c scrolltele): the prompt has it
+    let Reply::Done {
+        messages, events, ..
+    } = read
+    else {
+        panic!("{read:?}");
+    };
+    assert!(!messages.contains(&p.text), "{messages:?}");
+    assert!(!messages.is_empty(), "the reading is still told");
+    assert!(format!("{events:?}").contains(&p.text), "the event stays");
     let r = s.command(Command::Answer, &[Answer::Cancel]);
     assert!(matches!(r, Reply::Done { .. }), "{r:?}");
     assert!(s.pending_question().is_none());
@@ -203,7 +213,12 @@ fn the_tool_for_a_squeaky_board_is_asked_as_an_item() {
         letter.to_string()
     );
     assert!(p.text.contains("untrap with"), "{}", p.text);
-    let r = s.command(Command::Answer, &[Answer::Item(letter)]);
+    // C: invent.c getobj, "No count allowed with this command."
+    let counted = Answer::ItemCount(letter, 2);
+    let again = asked(s.command(Command::Answer, std::slice::from_ref(&counted)));
+    let no_count = Messages::no_count_allowed(Locale::En);
+    assert_eq!(again.text, format!("{no_count}  {}", p.text));
+    let r = s.command(Command::Answer, &[counted, Answer::Item(letter)]);
     assert!(matches!(r, Reply::Done { .. }), "{r:?}");
     assert!(s.pending_question().is_none());
 }
@@ -218,4 +233,44 @@ fn escape_leaves_the_question_for_a_square() {
     let r = s.command(Command::Answer, &[Answer::Cancel]);
     assert!(matches!(r, Reply::Done { .. }), "{r:?}");
     assert!(s.pending_question().is_none());
+}
+
+// C: potion.c dodip, which takes the water from a feature or a potion
+#[test]
+fn no_client_names_a_water() {
+    let sword = json!({"name": "long sword", "buc": "uncursed"});
+    let mut s = staged(json!({"items": [sword]}));
+    s.set_dev(false);
+    let index = s.inventory().len() - 1;
+    // the staged sword is the only long sword of a new game
+    let bucs = |s: &AgentSession| -> Vec<_> {
+        let all = s.world().arena.items.iter();
+        all.filter(|(_, i)| i.name == "long sword")
+            .map(|(_, i)| i.buc)
+            .collect()
+    };
+    let before = bucs(&s);
+    assert!(!before.is_empty());
+    let water = |w| Some(format!("{index}:{w}"));
+    let texts = ["holy", "blessed", "unholy", "cursed", "plain", "uncursed"].map(water);
+    for text in texts.into_iter().chain([Some("holy".into()), None]) {
+        let args = ActionArgs {
+            text: text.clone(),
+            ..ActionArgs::default()
+        };
+        assert!(s.step_named("dip", &args).is_err(), "{text:?}");
+        assert_eq!(bucs(&s), before, "{text:?}");
+    }
+    // `index` alone names the item, and the dry floor changes nothing
+    let args = ActionArgs {
+        index: Some(index),
+        ..ActionArgs::default()
+    };
+    let want = ActionAst::Dip {
+        item_index: index,
+        into_water: None,
+    };
+    assert_eq!(parse_action("dip", &args), Ok(want));
+    s.step_named("dip", &args).unwrap();
+    assert_eq!(bucs(&s), before);
 }

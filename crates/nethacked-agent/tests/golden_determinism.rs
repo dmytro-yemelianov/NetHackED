@@ -180,6 +180,8 @@ const DIRS: [Direction; 8] = [
 // move all four runs, logs 1, 3, 4, 8 and 9 and combat[1]: without `water_sounds` the logs,
 // combat and runs 3 and 4 of 4ee46054 are back. Runs 1 and 2 move once more with a headstone, whose text does not
 // wear and is no Elbereth (hack.c maybe_smudge_engr, monmove.c onscary).
+// M6a Z1: all 16 (runs, logs, combat) move with F205: a new game no longer places three items on
+// the first level; the commit before 65b12458 has the old values.
 const EXPECTED_RUNS: [u64; 4] = [
     4_365_188_549_475_039_595,
     1_801_084_550_693_062_655,

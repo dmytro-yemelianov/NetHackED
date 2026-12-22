@@ -174,6 +174,7 @@ fn mcp_step_enum_matches_accepted_actions() {
             "throw" | "fire" | "chat" | "run" | "rush" => json!({"direction": "east"}),
             "travel" => json!({"x": 3, "y": 3}),
             "enhance" => json!({"text": "dagger"}),
+            "dip" => json!({"index": 0}),
             // M4's text actions (`commands/m4.rs`)
             "drop_count" => json!({"index": 0, "text": "1"}),
             "pickup_some" => json!({"text": "0:1"}),

@@ -84,6 +84,17 @@ export function runTerrainFlows(t, lang) {
     if (lang === 'uk') assert.match(lines, /\p{Script=Cyrillic}/u);
   });
 
+  test(tag('M-s is sit: on the up stairs it says what #sit says (C sit.c dosit)'), () => {
+    hero();
+    keys('#', 'sit', '<Enter>');
+    const byName = state.message;
+    hero();
+    keys(meta('s'));
+    assert.equal(state.message, byName);
+    if (lang === 'en') assert.match(state.message, /^You sit on the stairs\./);
+    else assert.match(state.message, /\p{Script=Cyrillic}/u);
+  });
+
   test(tag('#sit runs by its name, here on the up stairs'), () => {
     hero();
     keys('#', 'sit', '<Enter>');
@@ -153,8 +164,10 @@ export function runTerrainFlows(t, lang) {
     hero(CONTROL);
     const from = coord();
     keys('r', staged());
-    through();
+    const paged = state.messages.join('\n');
     asked(/^Where do you want to be teleported\?/, 'Position');
+    // C asks once: nothing behind --More-- says the question (teleport.c scrolltele)
+    assert.ok(!paged.includes(state.pending.prompt.text), paged);
     assert.deepEqual(state.cursor, from, 'C getpos starts on the hero');
     keys('h');
     assert.equal(state.cursor.x, from.x - 1);

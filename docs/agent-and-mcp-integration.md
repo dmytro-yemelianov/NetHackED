@@ -51,7 +51,7 @@ claude mcp add --transport http nethacked http://127.0.0.1:4001/mcp --header "Au
 * A POST takes one JSON-RPC message of at most 64 KiB. A request is answered with JSON (no SSE), a notification or a response with 202; GET and DELETE are 405.
 * Protocol versions `2025-11-25`, `2025-06-18` and `2025-03-26` (stdio also `2024-11-05`).
 * `--bind <addr>` or `NETHACKED_BIND` changes the address (the flag wins). With `NETHACKED_TOKEN` set, every request needs `Authorization: Bearer <token>`; without it, the server refuses to start on an address that is not loopback.
-* A request whose `Origin` header names neither a loopback host nor the host of the bind address is refused (403), against DNS rebinding. The server speaks plain HTTP: beyond localhost, put it behind a TLS proxy or a tunnel.
+* A request whose `Origin` header names neither a loopback host nor the host of the bind address is refused (403), against DNS rebinding. The server speaks plain HTTP: beyond localhost, put it behind a TLS proxy or a tunnel. None of the servers limits the time of a request or the number of connections: beyond loopback put a reverse proxy with time limits in front.
 
 ### Supported MCP Tools
 
@@ -75,6 +75,7 @@ claude mcp add --transport http nethacked http://127.0.0.1:4001/mcp --header "Au
 * **Equipment and throwing** (`M3_STEP_ACTIONS`): `wield`, `wear`, `remove`, `takeoff`, `puton`, `takeoffall`, `wieldhands`, `wieldcount`, `quiver`, `quiverempty`, `quivercount`, `swap`, `twoweapon`, `throw`, `fire`, `enhance`. The item is `index`. `text` carries the rest: the hand of `puton` (`left` or `right`), the item indices of `takeoffall`, the count of `wieldcount` and `quivercount`, the shot limit of `throw`, and the skill of `enhance` (C's name, for example `long sword`). `throw` and `fire` take a `direction`. `quiver` and `quivercount` take `index` or the `expected_item` token.
 * **Dropping, picking, naming** (`M4_STEP_ACTIONS`): `drop_count` (`index`; `text` is the count), `pickup_some` (`text` is `index:count ...`), `call_type` and `name_item` (`index`; `text` is the name, empty takes it away), `call_floor` (`text` is the name; `x` and `y` together name the map square, else it is the hero's own), `rename_discovery` (`text` is `number name`, the number from `nethacked_get_discoveries`), `adjust` (`text` is `from to [count]`, the inventory letters).
 * **Talking and running** (`M5C_STEP_ACTIONS`): `chat`, `run` and `rush` take a `direction`; `travel` takes `x` and `y`; `retravel`, `inventorybill` (the used-up goods you owe for) and `run<dir>` (`runnorth`, `runsouthwest`, ...) take nothing.
+* **Terrain** (`M6A_STEP_ACTIONS`): `sit`, `force` and `teleport` take nothing; `quaff` takes an optional `index`, and without it drinks from the fountain or sink underfoot; `dip` takes `index`, or `text` as `index:here` (the `:here` may be left out), and dips that item into the feature underfoot. No client names a water.
 * **Answers** (`QUESTION_STEP_ACTIONS`): `answer` and `answer_quit`, see below.
 
 With `NETHACKED_DEV=1` the server also accepts `stage`, which sets up a game state from a JSON object in `stage` (see `docs/workflow.md`). It is not in the schema.
