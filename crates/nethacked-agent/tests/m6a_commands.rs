@@ -219,3 +219,43 @@ fn escape_leaves_the_question_for_a_square() {
     assert!(matches!(r, Reply::Done { .. }), "{r:?}");
     assert!(s.pending_question().is_none());
 }
+
+// C: potion.c dodip, which takes the water from a feature or a potion
+#[test]
+fn no_client_names_a_water() {
+    let sword = json!({"name": "long sword", "buc": "uncursed"});
+    let mut s = staged(json!({"items": [sword]}));
+    s.set_dev(false);
+    let index = s.inventory().len() - 1;
+    // the staged sword is the only long sword of a new game
+    let bucs = |s: &AgentSession| -> Vec<_> {
+        let all = s.world().arena.items.iter();
+        all.filter(|(_, i)| i.name == "long sword")
+            .map(|(_, i)| i.buc)
+            .collect()
+    };
+    let before = bucs(&s);
+    assert!(!before.is_empty());
+    let water = |w| Some(format!("{index}:{w}"));
+    let texts = ["holy", "blessed", "unholy", "cursed", "plain", "uncursed"].map(water);
+    for text in texts.into_iter().chain([Some("holy".into()), None]) {
+        let args = ActionArgs {
+            text: text.clone(),
+            ..ActionArgs::default()
+        };
+        assert!(s.step_named("dip", &args).is_err(), "{text:?}");
+        assert_eq!(bucs(&s), before, "{text:?}");
+    }
+    // `index` alone names the item, and the dry floor changes nothing
+    let args = ActionArgs {
+        index: Some(index),
+        ..ActionArgs::default()
+    };
+    let want = ActionAst::Dip {
+        item_index: index,
+        into_water: None,
+    };
+    assert_eq!(parse_action("dip", &args), Ok(want));
+    s.step_named("dip", &args).unwrap();
+    assert_eq!(bucs(&s), before);
+}

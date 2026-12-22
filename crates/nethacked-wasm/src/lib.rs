@@ -472,8 +472,10 @@ mod tests {
         assert!(inv_json.contains("buc"));
 
         // Test dip and engrave actions
-        let res_dip = wasm_sess.step("dip", Some("0:holy".into()), None, None);
+        let res_dip = wasm_sess.step("dip", Some("0".into()), None, None);
         assert!(res_dip.contains("turn"));
+        let refused = wasm_sess.step("dip", Some("0:holy".into()), None, None);
+        assert!(refused.contains("error"), "{refused}");
 
         let res_engrave = wasm_sess.step("engrave", Some("Elbereth".into()), None, None);
         assert!(res_engrave.contains("turn"));

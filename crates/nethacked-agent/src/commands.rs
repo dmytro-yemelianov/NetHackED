@@ -3,7 +3,7 @@
 use nethacked_core::EngravingMedium;
 use nethacked_data::{CharacterConfig, Gender};
 use nethacked_sim::{ActionAst, Alignment, Coord, Direction};
-use nethacked_types::{SlotId, WaterType};
+use nethacked_types::SlotId;
 mod character;
 pub(crate) mod m3;
 pub(crate) mod m4;
@@ -80,27 +80,21 @@ fn target_coord(args: &ActionArgs) -> Result<Coord, String> {
     step_from_player(args, dir)
 }
 
-fn parse_dip(text: Option<&str>) -> Result<ActionAst, String> {
-    let text = text.unwrap_or("0");
-    let (idx, water) = match text.split_once(':') {
-        Some((i, w)) => (i, w),
-        None => (text, "holy"),
-    };
-    let item_index = idx
-        .trim()
-        .parse::<usize>()
-        .map_err(|_| format!("invalid dip item index '{idx}'"))?;
-    let into_water = match water.trim().to_lowercase().as_str() {
-        "holy" | "blessed" => Some(WaterType::Holy),
-        "unholy" | "cursed" => Some(WaterType::Unholy),
-        "plain" | "uncursed" => Some(WaterType::Plain),
-        // C: potion.c dodip, the fountain, sink or pool underfoot
-        "here" => None,
-        other => return Err(format!("invalid water type '{other}'")),
+// C: potion.c dodip, the fountain, sink or pool underfoot. A client names no
+// water: `into_water` stays the engine's until M7's potion_dip.
+fn parse_dip(args: &ActionArgs) -> Result<ActionAst, String> {
+    let item_index = match &args.text {
+        Some(text) => {
+            let idx = text.trim();
+            let idx = idx.strip_suffix(":here").unwrap_or(idx).trim();
+            idx.parse::<usize>()
+                .map_err(|_| format!("invalid dip item index '{idx}'"))?
+        }
+        None => args.index.ok_or("dip requires index or text")?,
     };
     Ok(ActionAst::Dip {
         item_index,
-        into_water,
+        into_water: None,
     })
 }
 
@@ -186,7 +180,7 @@ pub fn parse_action(name: &str, args: &ActionArgs) -> Result<ActionAst, String> 
             text: args.text.clone().unwrap_or_else(|| "Elbereth".to_string()),
             medium: EngravingMedium::Dust(1),
         }),
-        "dip" => parse_dip(args.text.as_deref()),
+        "dip" => parse_dip(args),
         "pickup" => Ok(ActionAst::PickUp),
         "search" => Ok(ActionAst::Search),
         "pay" => Ok(ActionAst::Pay),

@@ -269,14 +269,14 @@ fn text_actions() {
         parse_action(
             "dip",
             &ActionArgs {
-                text: Some("2:unholy".into()),
+                text: Some("2:here".into()),
                 ..a()
             }
         )
         .unwrap(),
         ActionAst::Dip {
             item_index: 2,
-            into_water: Some(nethacked_types::WaterType::Unholy)
+            into_water: None
         }
     ));
 }
