@@ -44,7 +44,7 @@ const REPLAYS: [(&str, usize, Option<&str>, &str); 20] = [
     ("trap-teleport-mon", 10, None, ""),
     ("trap-level-teleport-mon", 10, None, ""),
     ("push-teleport", 3, None, ""),
-    ("push-level-teleport", 1, Some("at nhl_rn2 nhlua.c:930"), "M6b: the themed rooms of the new level, themerms.lua"),
+    ("push-level-teleport", 1, Some("at nhl_rn2 nhlua.c:930"), "M6b, card C2: the themed rooms of the new level, themerms.lua"),
     ("rb-levtele", 3, None, ""),
 ];
 
