@@ -45,6 +45,7 @@ mod trap;
 pub(crate) mod untrap;
 mod wish;
 
+pub use crate::untrap::GetobjOk;
 pub use attack::AttackQuestion;
 pub use call::CallQuestion;
 pub use climb::ClimbQuestion;

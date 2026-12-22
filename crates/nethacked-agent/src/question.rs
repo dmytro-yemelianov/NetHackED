@@ -3,15 +3,12 @@
 //! word of the question ([`SimulationWorld::pending_question`]); nothing here
 //! writes one.
 
-use nethacked_data::ItemKindId as K;
 use nethacked_i18n::Messages;
-use nethacked_sim::question::{PendingQuestion, QuestionKind, QuestionView, UntrapStage};
+use nethacked_sim::question::{GetobjOk, PendingQuestion, QuestionKind, QuestionView, UntrapStage};
 use nethacked_sim::{ActionAst, SimulationWorld};
-use nethacked_types::ItemClass;
 use nethacked_types::{Coord, Direction};
 
 use crate::command::{Answer, MenuMode, Plan, Prompt, PromptKind, Reply as CommandReply};
-use crate::filters::otyp;
 use crate::getobj::{carried_ids, item_prompt, Answers, Fit, ItemQuery};
 use crate::menus::{heading, line, MenuAsk, Row};
 use crate::session::AgentSession;
@@ -52,20 +49,11 @@ const UNSQUEAK: ItemQuery = ItemQuery {
     allow_count: false,
 };
 
-// C: trap.c unsqueak_ok
 fn unsqueak_ok(w: &SimulationWorld, index: usize) -> Fit {
-    let Some(&id) = carried_ids(w).get(index) else {
-        return Fit::Exclude;
-    };
-    let Some(item) = w.arena.items.get(id) else {
-        return Fit::Exclude;
-    };
-    let oil = otyp(w, id) == Some(K::POT_OIL);
-    match otyp(w, id) {
-        Some(K::CAN_OF_GREASE) => Fit::Suggest,
-        _ if oil && item.obj.dknown && w.oc_name_known(K::POT_OIL) => Fit::Suggest,
-        _ if item.class == ItemClass::Potion => Fit::Downplay,
-        _ => Fit::Exclude,
+    match carried_ids(w).get(index).map(|&id| w.unsqueak_ok(id)) {
+        Some(GetobjOk::Suggest) => Fit::Suggest,
+        Some(GetobjOk::Downplay) => Fit::Downplay,
+        Some(GetobjOk::Exclude) | None => Fit::Exclude,
     }
 }
 

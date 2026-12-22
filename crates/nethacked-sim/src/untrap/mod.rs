@@ -16,7 +16,7 @@ use nethacked_i18n::objnam;
 use nethacked_i18n::{CantUntrap, Messages, UntrapLine};
 use nethacked_types::{Coord, DoorState, Tile, TrapType, MAXULEV};
 
-pub(crate) use self::disarm::GetobjOk;
+pub use self::disarm::GetobjOk;
 use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::mdeath::sticks;

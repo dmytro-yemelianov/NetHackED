@@ -14,7 +14,7 @@ use crate::world::{say, SimulationWorld};
 
 /// What `unsqueak_ok` says of an object (C `GETOBJ_*`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum GetobjOk {
+pub enum GetobjOk {
     Suggest,
     Downplay,
     Exclude,
@@ -135,7 +135,7 @@ impl SimulationWorld {
 
     /// C `unsqueak_ok(obj)`: what quiets a squeaky board.
     // C: trap.c unsqueak_ok
-    pub(crate) fn unsqueak_ok(&self, obj: ItemId) -> GetobjOk {
+    pub fn unsqueak_ok(&self, obj: ItemId) -> GetobjOk {
         let item = &self.arena.items[obj];
         match self.otyp(obj) {
             Some(K::CAN_OF_GREASE) => GetobjOk::Suggest,
