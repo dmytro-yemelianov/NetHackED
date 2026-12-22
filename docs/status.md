@@ -13,6 +13,8 @@ The board of M5c is in the git history (`58394458`); its reports are in `~/.cach
 | X1 | sim | Sonnet | done | ed6e5c0a | tiles, `struct trap`, the position question, stubs |
 | H0 | sim | Opus | done | c95fa142 | the helpers every lane calls, C's timer queue |
 | O1 → X2 | oracle | Sonnet | done | 1f808ac5 | 265 terrain traces, 6,855 of 12,104 C lines reached, and their loader |
+| Y1 | sim | Opus | running | | gate 0's review, the engine: GR18-1..10 |
+| O2 | oracle | Sonnet | running | | gate 0's review, the loader and the scenes: GR18-11..17 |
 | T1 → M1 | trap | Opus | waits | | wave 1: the traps that hurt, then `mktrap` and the furniture |
 | T2 → T3 | pit | Opus | waits | | wave 1: the traps that hold and move, then boulders and statues |
 | W1 | water | Opus | waits | | wave 1 |
