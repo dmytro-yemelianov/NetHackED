@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 932 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 721 unported functions remain, with 608 calls among them.
+- **Graph.** 1664 mechanics functions. 933 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 720 unported functions remain, with 607 calls among them.
 - **Clusters.** Strongly connected parts first: 1 with more than one function (2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C and M6A plans (below): at most 14 functions and 850 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6b, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -145,14 +145,14 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | M6a Dungeon breadth | 12 | 84 | 5739 | 163 | 339 | 4 | 8 | 0 |
 | M6b Dungeon breadth | 10 | 69 | 3172 | 145 | 17 | 1 | 7 | 2 |
 | M6c Dungeon breadth | 3 | 30 | 1574 | 74 | 51 | 1 | 2 | 0 |
-| M7 Content breadth | 35 | 237 | 18022 | 463 | 1013 | 24 | 9 | 2 |
+| M7 Content breadth | 35 | 236 | 17905 | 453 | 1003 | 24 | 9 | 2 |
 | M8 Text, flavor and meta | 9 | 52 | 3289 | 12 | 49 | 3 | 6 | 0 |
 | unassigned, first called from M5 | 1 | 2 | 95 | 0 | 5 | 0 | 0 | 0 |
 | unassigned, first called from M6a | 5 | 51 | 2230 | 47 | 165 | 0 | 0 | 0 |
 | unassigned, first called from M7 | 5 | 37 | 2212 | 20 | 82 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 33 | 147 | 8864 | 119 | 313 | 0 | 0 | 0 |
-| all | 119 | 721 | 45875 | 1054 | 2054 | | | |
+| all | 119 | 720 | 45758 | 1044 | 2044 | | | |
 
 ## Calls against the milestone order
 
@@ -235,7 +235,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M7 — Content breadth
 
-35 clusters, 237 functions, 18022 C lines, 463 draws, 1013 messages.
+35 clusters, 236 functions, 17905 C lines, 453 draws, 1003 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
@@ -246,7 +246,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M7-05 | polyself.c: ugolemeffects; zap.c: unturn_dead, unturn_you, do_osshock, poly_obj, zapyourself, lightdamage, cancel_monst | 831 | 24 | 31 | rows | objects-dungeon: Polypiling | M8-04, U-01, U-05 |
 | M7-06 | artifact.c: spec_applies, spec_abon, spec_dbon, Mb_hit, artifact_hit, arti_speak, Sting_effects, retouch_object, mkot_trap_warn; do.c: maybe_lvltport_feedback; invent.c: display_minventory; zap.c: probe_monster | 759 | 18 | 41 | rows | hero: Magicbane special effects; hero: Artifact light / speaking; hero: Vorpal Blade / Tsurugi beheading; monsters-combat: Artifact special damage (Excalibur, Vorpal beheading, etc.); hero: Artifact to-hit (spec_abon); hero: Artifact damage bonus (spec_dbon) | M8-05, U-01, U-07 |
 | M7-07 | artifact.c: doinvoke, nothing_special, invoke_healing, invoke_energy_boost, invoke_charge_obj, invoke_create_portal, invoke_create_ammo, invoke_banish, invoke_fling_poison, invoke_blinding_ray, arti_invoke_cost, arti_invoke; detect.c: furniture_detect, use_crystal_ball | 603 | 20 | 46 | rows | hero: #invoke; flow-ui: #invoke (M-i) | M8-01, U-01, U-09, U-11 |
-| M7-08 | music.c: put_monsters_to_sleep, charm_snakes, calm_nymphs, do_pit, do_earthquake, do_improvisation, improvised_notes, do_play_instrument | 694 | 23 | 55 | rows | hero: Earthquake, sleep, charm, taming effects; hero: Playing instruments (#apply flute/horn/harp/drum/bugle); hero: Passtune / drawbridge opening by tune | U-01 |
+| M7-08 | music.c: put_monsters_to_sleep, charm_snakes, calm_nymphs, do_earthquake, do_improvisation, improvised_notes, do_play_instrument | 577 | 13 | 45 | rows | hero: Earthquake, sleep, charm, taming effects; hero: Playing instruments (#apply flute/horn/harp/drum/bugle); hero: Passtune / drawbridge opening by tune | U-01 |
 | M7-09 | apply.c: is_valid_jump_pos, jump; detect.c: do_vicinity_map; do.c: legs_in_no_shape; spell.c: cast_chain_lightning, cast_protection, spelleffects, throwspell; steed.c: stucksteed | 843 | 11 | 49 | rows | hero: Spell catalog; hero: Pw cost = 5 x spell level; hero: Spell effects (force bolt 2d6, etc.) | U-01, U-11 |
 | M7-10 | pray.c: maybe_turn_mon_iter, doturn, altar_wrath | 157 | 3 | 8 | file | flow-ui: #turn (M-t) | - |
 | M7-11 | spell.c: confused_book, book_cursed, learn, rejectcasting, dowizcast, spell_backfire, spellsortmenu, dovspell | 291 | 5 | 13 | rows | flow-ui: + showspells; hero: Learning from spellbooks (study time, difficulty, failure) | M8-01, U-01 |

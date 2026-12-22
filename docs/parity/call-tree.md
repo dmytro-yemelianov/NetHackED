@@ -12,12 +12,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 |---|---:|---:|---:|---:|---:|---:|
 | done | 1900 | 1330 | 570 | 20,490 | 10 | 450 |
 | M6a | 328 | 116 | 212 | 11,886 | 20 | 33 |
-| M6b | 338 | 65 | 273 | 8,883 | 30 | 29 |
+| M6b | 338 | 66 | 272 | 8,810 | 30 | 29 |
 | M6c | 72 | 15 | 57 | 2,295 | 9 | 17 |
-| M7 | 990 | 349 | 641 | 28,835 | 249 | 198 |
+| M7 | 990 | 349 | 641 | 28,835 | 249 | 197 |
 | M8 | 262 | 27 | 235 | 10,171 | 18 | 26 |
 | ui | 1185 | 55 | 1130 | 32,828 | 8 | 42 |
-| **all** | 5075 | 1957 | 3118 | 115,388 | 344 | 795 |
+| **all** | 5075 | 1958 | 3117 | 115,315 | 344 | 794 |
 
 ## The plan's tree (M6a)
 
@@ -1080,6 +1080,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
+### O2
+
+0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+
 ### Q1
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
@@ -1694,6 +1698,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
+### Y1
+
+0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+
 ### Z1
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
@@ -1742,7 +1750,7 @@ Silent calls are in italics.
 | dbridge.c `is_waterwall` | *`isok`* |
 | detect.c `cvt_sdoor_to_door` | *`on_level`* |
 | detect.c `dosearch` | `dosearch0` |
-| detect.c `dosearch0` | *`cvt_sdoor_to_door`*, *`isok`*, *`recalc_block_point`*, *`t_at`* |
+| detect.c `dosearch0` | *`isok`*, *`recalc_block_point`*, *`t_at`* |
 | detect.c `find_trap` | *`In_hell`*, *`on_level`* |
 | detect.c `warnreveal` | *`isok`* |
 | dig.c `mdig_tunnel` | *`closed_door`* |
