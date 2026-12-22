@@ -10,8 +10,8 @@ The board of M5c is in the git history (`58394458`); its reports are in `~/.cach
 | P review | orchestrator | Opus | done | | find-then-refute Workflow: 42 findings, 34 confirmed, 8 in part, all in the plan and the spec |
 | Owner | owner |  | asked | | the spec's calls 1 (M6 is three releases) and 6 (M6b reads C's Lua through our own interpreter) |
 | K0 | tools | Sonnet | done | a81e5029 | exit rows and clusters for M6a to M6c |
-| X1 | sim | Sonnet | runs | | tiles, `struct trap`, the position question, stubs |
-| H0 | sim | Opus | waits | | the helpers every lane calls, C's timer queue |
+| X1 | sim | Sonnet | done | ed6e5c0a | tiles, `struct trap`, the position question, stubs |
+| H0 | sim | Opus | runs | | the helpers every lane calls, C's timer queue |
 | O1 → X2 | oracle | Sonnet | runs | | O1: 211 terrain traces, 6,111 of 12,104 C lines reached; a second round takes the rolls the seeds did not draw. X2 after X1 |
 | T1 → M1 | trap | Opus | waits | | wave 1: the traps that hurt, then `mktrap` and the furniture |
 | T2 → T3 | pit | Opus | waits | | wave 1: the traps that hold and move, then boulders and statues |
