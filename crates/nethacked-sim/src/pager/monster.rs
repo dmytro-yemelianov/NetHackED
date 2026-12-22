@@ -131,6 +131,7 @@ impl SimulationWorld {
             held: self.held(mon),
             still,
             leashed: false,
+            in_cloud: self.cloud_at(m.coord),
             trapped_in: self.trapped_in(mon),
             hidden: self.mhidden_description(mon),
         };
@@ -180,8 +181,8 @@ impl SimulationWorld {
 
     /// C `mhidden_description(mon, MHID_PREFIX | MHID_ARTICLE | MHID_REGION)`
     /// of a monster the hero sees as itself: what it plays or where it hides.
-    // not modelled: `visible_region_at`, ", in a cloud of %s" (regions, M6);
-    // "something" for an object mimic on a square not remembered as an
+    /// Its cloud is `MonsterLook::in_cloud`.
+    // not modelled: "something" for an object mimic on a square not remembered as an
     // object: the memory keeps no mimic's object (display, M8)
     // C: pager.c mhidden_description
     fn mhidden_description(&mut self, mon: ActorId) -> Option<Hidden> {

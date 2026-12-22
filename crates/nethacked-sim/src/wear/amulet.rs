@@ -27,6 +27,22 @@ impl SimulationWorld {
         }
     }
 
+    /// Magical breathing, put on: known at once by a hero whom the gas round
+    /// her troubled while it was off.
+    // C: part of `Amulet_on` (do_wear.c)
+    fn amulet_of_breathing(&mut self, amul: ItemId, events: &mut Vec<GameEvent>) -> bool {
+        let words = self.uprop(Prop::MagicalBreathing).extrinsic;
+        self.hero_props.get_mut(Prop::MagicalBreathing).extrinsic &= !WornMask::W_AMUL.bits();
+        let was_in_poison_gas = self.region_danger();
+        self.hero_props.get_mut(Prop::MagicalBreathing).extrinsic = words;
+        if was_in_poison_gas {
+            self.makeknown(ItemKindId::AMULET_OF_MAGICAL_BREATHING);
+            self.on_msg(amul, events);
+            say(events, Messages::no_longer_bothered_by_gas(self.locale));
+        }
+        was_in_poison_gas
+    }
+
     /// `Amulet_on`'s switch: every C case by name; true once `on_msg` ran.
     fn amulet_on_effect(
         &mut self,
@@ -40,8 +56,7 @@ impl SimulationWorld {
             | ItemKindId::AMULET_VERSUS_POISON
             | ItemKindId::AMULET_OF_REFLECTION
             | ItemKindId::FAKE_AMULET_OF_YENDOR => false,
-            // not modelled: region_danger, "You are no longer bothered by the poison gas." and its makeknown (M6)
-            ItemKindId::AMULET_OF_MAGICAL_BREATHING => false,
+            ItemKindId::AMULET_OF_MAGICAL_BREATHING => self.amulet_of_breathing(amul, events),
             ItemKindId::AMULET_OF_UNCHANGING => {
                 // C make_slimed(0L, NULL): no message
                 self.make_slimed(0, None, events);

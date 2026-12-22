@@ -114,8 +114,9 @@ impl SimulationWorld {
             say(events, Messages::sad_feeling(self.locale));
         }
         if self.mon_data(mon).and_then(|d| d.id) == Some(Pm::STEAM_VORTEX) {
-            let _ = self.rn2(10); // + 5
-                                  // not modelled: create_gas_cloud, a harmless cloud (M6)
+            let at = self.arena.actors[mon].coord;
+            let size = self.rn2(10) as i32 + 5;
+            self.create_gas_cloud(at, size, 0, events); // harmless
         }
         // dead vault guard is actually kept at coordinate <0,0> until his
         // temporary corridor to/from the vault has been removed; need to do

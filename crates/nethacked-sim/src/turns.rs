@@ -118,6 +118,10 @@ impl SimulationWorld {
         // C nh_timeout drains object timers after afflictions
         // (timeout.c:947-948); then the hero's steps up to the wipe.
         events.extend(self.run_object_timers());
+        self.run_regions(events); // allmain.c:274
+        if self.hero_gone() {
+            return;
+        }
         self.hero_turn(wtcap, moved, events);
         if !self.monster_asks() {
             self.end_new_turn(events);

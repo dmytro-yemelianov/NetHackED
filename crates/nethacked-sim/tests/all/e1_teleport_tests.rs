@@ -34,7 +34,7 @@ const REPLAYS: [(&str, usize, Option<&str>, &str); 20] = [
     ("tele-random", 4, None, ""),
     ("tele-confused", 2, None, ""),
     ("tele-vault-hero", 0, Some("hero_step.rs"), "card T2: dotrap, the trap under the hero"),
-    ("tele-exclude", 0, Some("in_out_region"), "M6b: svd.dndest of a special level"),
+    ("tele-exclude", 0, Some("at safe_teleds"), "M6b: svd.dndest of a special level"),
     ("tele-T-trap", 2, None, ""),
     ("trap-teleport-hero", 0, Some("hero_step.rs"), "card T2: dotrap, the trap under the hero"),
     ("trap-level-teleport-hero", 1, Some("hero_step.rs"), "card T2: dotrap, the trap under the hero"),

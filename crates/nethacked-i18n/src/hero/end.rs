@@ -194,6 +194,7 @@ const KILLERS: &[(&str, &str)] = &[
     ("strangulation", "удушення"),
     ("elementary physics", "елементарна фізика"),
     ("boomerang", "бумеранг"),
+    ("gas cloud", "хмара газу"),
     ("falling object", "предмет, що падає"),
     ("colliding with the ceiling", "зіткнення зі стелею"),
     (

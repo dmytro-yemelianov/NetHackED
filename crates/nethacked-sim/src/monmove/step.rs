@@ -418,12 +418,14 @@ impl SimulationWorld {
         if to.info & ALLOW_MDISP != 0 {
             return Some(self.pushes_aside(mon, ni, events));
         }
-        // not modelled: m_in_out_region, clouds of gas (M6)
+        if !self.m_in_out_region(mon, ni, events) {
+            return Some(MMove::Done);
+        }
         if to.info & ALLOW_ROCK != 0 && self.m_can_break_boulder(mon) {
             self.m_break_boulder(mon, ni, events);
             return Some(MMove::Done);
         }
-        self.m_postmove_effect(mon);
+        self.m_postmove_effect(mon, events);
         self.arena.actors[mon].coord = ni;
         self.msg_mon_movement(mon, step.from, events);
         // a long worm's new segment joins the head to the tail

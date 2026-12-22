@@ -11,6 +11,7 @@ mod death; // a monster that dies
 mod engulf; // engulfing, gazes and passive answers
 mod fight; // monsters against monsters; what the hero finds when she attacks or searches
 mod fix; // the findings carried to the attacks' last wave (Q1, Q2)
+mod gas; // gas clouds (M6a R1)
 mod gear; // what monsters wear and wield
 mod grab; // thieves
 mod hit; // the helpers of the monsters' attacks

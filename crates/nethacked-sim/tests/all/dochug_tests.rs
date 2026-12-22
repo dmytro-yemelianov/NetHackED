@@ -374,6 +374,7 @@ const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("walk-pudding", 10, DiffKind::Draw, "C made", "the slimed hero turns into a green slime: slimed_to_death's polymon(PM_GREEN_SLIME) (timeout.c:493, M7), then the wizard mode's `Die?` answered no (F188, later M8)"),
     ("items-meat-cube", 47, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (F188, later M8)"),
     ("pet-abuse", 2, DiffKind::Message, "begin bashing", "do_attack's \"You begin bashing monsters with your bare hands.\" (uhitm.c:539-548) reads gu.unweapon, a hero flag the engine does not keep (F53: a field of state, lane sim)"),
+    ("death-vampire", 3, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (F188, later M8)"),
     ("pet-dog", 144, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (F188, later M8)"),
     ("flee-elbereth", 0, DiffKind::Draw, "doengrave", "the hero's engraving draws C's rn2(25) per letter; step_player_action does not (M7, engrave.c: M7-14, M7-17)"),
     ("sleep-noise", 0, DiffKind::Draw, "C made", "`a` of a tooled horn or whistle: C's apply draws are not drawn (M7, music.c: M7-43)"),
@@ -401,7 +402,7 @@ pub(crate) fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
                 return None;
             }
             Some(match function {
-                "trapeffect_pit" | "create_gas_cloud" => "traps and gas clouds (M6)",
+                "trapeffect_pit" => "the traps of monsters (M6)",
                 // gap of gate 2: minliquid (T2) does not call C's
                 // water_damage_chain on the pack of one that drowns
                 "water_damage" => "water_damage_chain of a drowned monster's pack (F194, M6)",

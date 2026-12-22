@@ -149,6 +149,7 @@ mod q3_calls_tests;
 mod q4_left_tests;
 mod q4_pose_tests;
 mod q4_questions_tests;
+mod r1_gas_tests;
 mod ray_tests;
 mod reach_tests;
 mod reachability_tests;

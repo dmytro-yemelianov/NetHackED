@@ -181,6 +181,7 @@ impl SimulationWorld {
         self.mon_track_clear(mon);
         self.arena.actors[mon].coord = c; // place_monster
         self.arena.actors[mon].mon.mstate = MON_FLOOR;
+        self.update_monster_region(mon);
         if worm {
             self.place_worm_tail_randomly(mon, c); // now put down tail
         }

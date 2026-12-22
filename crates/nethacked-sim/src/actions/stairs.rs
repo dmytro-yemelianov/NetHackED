@@ -124,6 +124,7 @@ impl SimulationWorld {
     /// objects by C's `o_id`, which they keep.
     fn restore_stored_level(&mut self, branch: BranchId, depth: usize, stored: StoredLevel) {
         self.level = stored.level;
+        self.rest_regions(self.scheduler.turn as i64 - stored.tmstamp as i64);
 
         let actor_map = self.restore_monsters(stored.monsters);
         let mut item_map = std::collections::HashMap::new();

@@ -124,14 +124,14 @@ impl Turns {
             replies.push(cursor_reply(&self.exp.world));
         }
         let turn = self.start_turn;
-        let actual = self.actual.get_or_insert_with(|| self.exp.world.clone());
+        let actual = self.actual.get_or_insert_with(|| looked(&self.exp.world));
         let (draws, msgs) = (
             std::mem::take(&mut self.draws),
             std::mem::take(&mut self.msgs),
         );
         if group.iter().any(|g| is_setup(g)) {
             // C's own lines make the world; its draws and messages are not a command's
-            *actual = self.exp.world.clone();
+            *actual = looked(&self.exp.world);
             self.touched = Touched::default();
             return true;
         }
@@ -171,6 +171,14 @@ impl Turns {
         });
         false
     }
+}
+
+/// The world where C's hero has looked round (its `vision_recalc` before the
+/// first command): what she sees then stays until the next one.
+fn looked(world: &SimulationWorld) -> SimulationWorld {
+    let mut w = world.clone();
+    w.vision = w.view_from_here();
+    w
 }
 
 type Found = Option<(Option<u32>, DiffKind, String, Option<&'static str>)>;

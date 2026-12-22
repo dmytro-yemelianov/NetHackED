@@ -112,6 +112,10 @@
 //! moves all 16 (proven: with relobj's old pet stub all 16 differ).
 //! newcham's mon_moving block (b4346f09) moves none (taken out, all 16 are
 //! the same). Five runs in five processes give the same values.
+//! Bestiary combat was rebaselined on 2026-12-22 for M6a R1: the clouds of gas
+//! of region.c (a hezrou's stench, a vrock that flees, the vapor of a fog cloud
+//! and of a steam vortex, also when it dies). With `create_gas_cloud` making nothing, all
+//! three old values are back; runs and logs are unchanged.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -316,9 +320,9 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // M5c C1: all three move with dosounds (sounds.c:202): a level with a vault or another
 // special room, as L2 makes them, draws `rn2(200)` each turn. Without it, the old values pass.
 const EXPECTED_COMBAT: [u64; 3] = [
-    13_482_902_330_091_986_514,
-    5_222_723_103_369_454_414,
-    2_760_116_332_822_751_058,
+    1_002_787_953_213_428_768,
+    10_198_846_345_602_631_609,
+    9_867_460_865_577_487_928,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

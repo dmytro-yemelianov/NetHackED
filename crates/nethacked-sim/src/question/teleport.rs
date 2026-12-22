@@ -72,7 +72,7 @@ impl SimulationWorld {
     /// Asks the question of `stage`; false when another one is open, which
     /// leaves this one as if it had been escaped.
     // not modelled: a second question while the hero has not answered the
-    // first (interface)
+    // first (interface, M8)
     pub(crate) fn ask_teleport(&mut self, stage: TeleportStage, after: TeleportAfter) -> bool {
         if self.pending.is_some() {
             return false;

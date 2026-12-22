@@ -98,7 +98,7 @@ impl SimulationWorld {
         if m.hp == 0 || m.is_dead || m.mon.mstate != MON_FLOOR {
             return;
         }
-        self.m_everyturn_effect(mon);
+        self.m_everyturn_effect(mon, events);
         let m = &mut self.arena.actors[mon];
         let speed = NORMAL_SPEED as i32;
         if m.movement < speed {

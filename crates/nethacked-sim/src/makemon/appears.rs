@@ -31,10 +31,14 @@ impl SimulationWorld {
         }
     }
 
-    /// C `newsym` at its square: shown on the map as itself, it has been seen.
-    // C: display.c display_monster
+    /// C `newsym` at its square: shown on the map as itself, it has been seen;
+    /// a cloud of gas may hide it.
+    // C: display.c newsym, display_monster
     pub(crate) fn shows_up(&mut self, mon: ActorId) {
         let m = &self.arena.actors[mon];
+        if self.cansee(m.coord) && self.shown_region(m.coord).is_some() {
+            return;
+        }
         let itself = m.mon.m_ap_type == MApType::Nothing
             || self.protection_from_shape_changers()
             || self.sensemon(m);

@@ -42,7 +42,7 @@ impl SimulationWorld {
     /// C `level_tele()`: the hero goes to another level, of her choice if
     /// she has teleport control and is not stunned. Whether it asked: then
     /// [`Self::answer_teleport`] goes on, and does what `after` says.
-    // not modelled: wizard mode and its menu (interface)
+    // not modelled: wizard mode and its menu (interface, M8)
     // C: teleport.c level_tele
     pub(crate) fn level_tele(&mut self, after: TeleportAfter, events: &mut Vec<GameEvent>) -> bool {
         if self.hero_has_amulet() || self.in_endgame() || self.sokoban_rules() {

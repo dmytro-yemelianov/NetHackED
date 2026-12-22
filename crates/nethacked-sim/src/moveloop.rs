@@ -183,7 +183,10 @@ impl SimulationWorld {
             return;
         }
         self.see_nearby_monsters(); // allmain.c:436
-        self.m_everyturn_effect(self.player_id); // allmain.c:481
+        if self.any_visible_region() {
+            self.newsym_monsters_in_view(); // allmain.c:467, see_monsters
+        }
+        self.m_everyturn_effect(self.player_id, events); // allmain.c:481
     }
 
     /// C `regen_hp`: below full HP, unless the hero moved while Stressed or

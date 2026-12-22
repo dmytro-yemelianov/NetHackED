@@ -79,7 +79,7 @@ impl SimulationWorld {
     }
 
     /// C `dotelecmd()`, the command `^T`: whether it took time.
-    // not modelled: the menu of `m ^T` and wizard mode's choices (interface)
+    // not modelled: the menu of `m ^T` and wizard mode's choices (interface, M8)
     // C: teleport.c dotelecmd
     pub(crate) fn dotelecmd(&mut self, events: &mut Vec<GameEvent>) -> bool {
         self.dotele(false, events) != 0
