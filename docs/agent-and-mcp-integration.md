@@ -29,12 +29,29 @@ NetHackED decouples the game engine into pure state transitions and presentation
 
 ## 2. Model Context Protocol (MCP) Server (`nethacked-mcp`)
 
-The `nethacked-mcp` binary implements the open [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) over standard input/output (stdio JSON-RPC 2.0).
+The `nethacked-mcp` binary implements the open [Model Context Protocol (MCP)](https://modelcontextprotocol.io/): JSON-RPC 2.0 over standard input/output (the default) or, with `--http`, over MCP's Streamable HTTP transport.
 
 ### Launching the MCP Server
 ```bash
 cargo run --bin nethacked-mcp
 ```
+`--seed <n>` or `NETHACKED_SEED` sets the first game's seed (default 42).
+
+### Over HTTP
+```bash
+cargo run --bin nethacked-mcp -- --http
+```
+The server answers at `http://127.0.0.1:4001/mcp`. Add it to Claude Code while it runs:
+```bash
+claude mcp add --transport http nethacked http://127.0.0.1:4001/mcp
+# if the server was started with NETHACKED_TOKEN set (Claude Code stores the header in its configuration):
+claude mcp add --transport http nethacked http://127.0.0.1:4001/mcp --header "Authorization: Bearer $NETHACKED_TOKEN"
+```
+* One process holds one game: every client plays it, and `initialize` does not reset it. No session id is given out.
+* A POST takes one JSON-RPC message of at most 64 KiB. A request is answered with JSON (no SSE), a notification or a response with 202; GET and DELETE are 405.
+* Protocol versions `2025-11-25`, `2025-06-18` and `2025-03-26` (stdio also `2024-11-05`).
+* `--bind <addr>` or `NETHACKED_BIND` changes the address (the flag wins). With `NETHACKED_TOKEN` set, every request needs `Authorization: Bearer <token>`; without it, the server refuses to start on an address that is not loopback.
+* A request whose `Origin` header names neither a loopback host nor the host of the bind address is refused (403), against DNS rebinding. The server speaks plain HTTP: beyond localhost, put it behind a TLS proxy or a tunnel.
 
 ### Supported MCP Tools
 
@@ -71,6 +88,7 @@ Some commands ask the hero something (C's `yn_function`, `getlin`, a menu). The 
 | `YesNo` | `y` or `n` |
 | `YesNoQuit` | `y`, `n` or `q` |
 | `Text` | the line to send (an empty line is allowed) |
+| `Position` | a map square, `x,y` (a controlled teleport) |
 | `Menu` | the numbers of the rows to pick, counting from 0, each `row` or `row:count`; empty for none |
 
 `answer_quit` leaves the question (Escape). A step with any other action while a question waits asks it again as a log message and spends no time; an answer that does not fit the question is a tool error (`answer y or n, not 'maybe'`).
