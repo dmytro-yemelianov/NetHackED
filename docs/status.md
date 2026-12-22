@@ -1,6 +1,6 @@
 # Status
 
-**M5c — Shops, temples and vaults** (v0.10.0): spec and plan reviewed, the owner's calls agreed (2026-12-20); wave 0 runs: K0 and D0 merged; X0, X1 and H0 (lane `sim`), O1 and X2 (lane `oracle`) merged into `feat/m5c` with gate 0's calls; Q1 → Q3 (lane `fix`) merged; gate 0 reviewed (GR14), Y1 and Y2 merged; gate 0 closed: pushed, CI green, tag `m5c-gate-0` on c17bd915 (2026-12-21). wave 1 (L1 → L2, B1, S1, T1 → V1, R1 → C1, X3) merged; gate 1 reviewed (GR15), Y3, Y4, Y5 and F1 merged; gate 1 closed: pushed, CI green, tag `m5c-gate-1` on 17a16ff6 (2026-12-22). Wave 2 (L3; P1 → P2; S2) merged; gate 2 reviewed (GR16), F2 and Y6 merged; gate 2 closed: pushed, CI green, tag `m5c-gate-2` on 5e135bd6 (2026-12-22). Wave 3: A1, N1, W1 and Q4 merged; the final review is done (GR17); Z1, Z2, Z3 and the repairs Y7 and Y8 merged; the release is next. Beside it, the first-person view, now its own repository [nethacked-view](https://github.com/dmytro-yemelianov/nethacked-view) (G1 glyphs and M1 maps merged; W4 handed to its own agent). Updated: 2026-12-22.
+**M5c — Shops, temples and vaults** (v0.10.0): spec and plan reviewed, the owner's calls agreed (2026-12-20); wave 0 runs: K0 and D0 merged; X0, X1 and H0 (lane `sim`), O1 and X2 (lane `oracle`) merged into `feat/m5c` with gate 0's calls; Q1 → Q3 (lane `fix`) merged; gate 0 reviewed (GR14), Y1 and Y2 merged; gate 0 closed: pushed, CI green, tag `m5c-gate-0` on c17bd915 (2026-12-21). wave 1 (L1 → L2, B1, S1, T1 → V1, R1 → C1, X3) merged; gate 1 reviewed (GR15), Y3, Y4, Y5 and F1 merged; gate 1 closed: pushed, CI green, tag `m5c-gate-1` on 17a16ff6 (2026-12-22). Wave 2 (L3; P1 → P2; S2) merged; gate 2 reviewed (GR16), F2 and Y6 merged; gate 2 closed: pushed, CI green, tag `m5c-gate-2` on 5e135bd6 (2026-12-22). Wave 3: A1, N1, W1 and Q4 merged; the final review is done (GR17); Z1, Z2, Z3 and the repairs Y7 and Y8 merged; the release waits for the owner. Beside it, the first-person view, now its own repository [nethacked-view](https://github.com/dmytro-yemelianov/nethacked-view) (G1 glyphs and M1 maps merged; W4 handed to its own agent). Updated: 2026-12-22.
 Latest release: [v0.9.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.9.0) (M5b, [PR #35](https://github.com/dmytro-yemelianov/NetHackED/pull/35), merge `e89fa97a`).
 The board of M5b is in the git history (`0b35524e`); its reports are in `~/.cache/nethacked-m5b/reports/`.
 
@@ -45,6 +45,7 @@ The board of M5b is in the git history (`0b35524e`); its reports are in `~/.cach
 | Z3 | tools | Sonnet | done | f9bb848b | the 28 parity rows that still name M5c, checked against the code |
 | Y7 | fix | Opus | done | dded0b3b | GR17: the scene shows the hero's memory, a mimic's furniture and a worm's tail |
 | Y8 | browser | Sonnet | done | a52c1c97 | GR17: the page's lines before a question, the travel cursor's start; after Z2 |
+| Release v0.10.0 | orchestrator | Opus | waits | | versions 0.10.0; [PR #40](https://github.com/dmytro-yemelianov/NetHackED/pull/40); the tag, the notes and Cloudflare wait for the owner (below) |
 | A0 | agent | Sonnet | waits | | MCP over a port; added by the owner 2026-12-20, starts when the owner says |
 | View | view | Opus, then Sonnet | moved out | 10b18ed5 → 779b4245 | the owner's request 2026-12-20: the contract `nethacked-scene` (version 1), the engine and the page, built (W1 → W3) and reviewed (Workflow `wf_c00c60ee-5e9`: 31 findings confirmed, all fixed); then moved with its history into its own public repository [nethacked-view](https://github.com/dmytro-yemelianov/nethacked-view) (the owner, 2026-12-20). `feat/view` stays unmerged, as an archive. The translator T1 stays here, after v0.10.0, and pins the contract by a tag |
 
@@ -58,4 +59,6 @@ Each open item is a row of [findings.md](findings.md) with its milestone.
 
 ## Waiting on the owner
 
-Nothing. F198 was sent upstream with the owner's consent, [NetHack#1813](https://github.com/NetHack/NetHack/issues/1813) (2026-12-20); F199 is fixed there already. The miwaniza profile's two `PreToolUse` guard hooks are redundant since M5b's K0 and stay until the owner removes them.
+- **Release v0.10.0.** 18 exit rows of M5c planned ✅ end 🟡: each keeps open items that name M6, M7 or M8, and none names M5c. The design's "Done when" asks for ✅, so moving them on, and with it the tag, is the owner's call, as it was for M5b.
+
+F198 was sent upstream with the owner's consent, [NetHack#1813](https://github.com/NetHack/NetHack/issues/1813) (2026-12-20); F199 is fixed there already. The miwaniza profile's two `PreToolUse` guard hooks are redundant since M5b's K0 and stay until the owner removes them.
