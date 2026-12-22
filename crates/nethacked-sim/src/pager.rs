@@ -274,7 +274,7 @@ impl SimulationWorld {
     fn stuck_in(&self, at: Coord) -> Option<StuckIn> {
         // not modelled: " (buried)" (M7); a tree, which no tile is (M8)
         match self.level.get_tile(at) {
-            Tile::Stone => Some(StuckIn::Stone),
+            Tile::Stone | Tile::SecretCorr => Some(StuckIn::Stone),
             Tile::Wall { .. } | Tile::SecretDoor { .. } => Some(StuckIn::Wall),
             door if closed_door(door) => Some(StuckIn::Door),
             pool if pool.is_pool() => Some(StuckIn::Water),

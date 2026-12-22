@@ -5,10 +5,13 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "extract"))
-import c_tables as ct  # noqa: E402
+try:
+    import c_tables as ct  # noqa: E402  (reads the C headers as it loads)
+except FileNotFoundError:
+    ct = None
 
 
-@unittest.skipUnless((ct.C / "dat" / "quest.lua").exists(), "no C tree")
+@unittest.skipUnless(ct and (ct.C / "dat" / "quest.lua").exists(), "no C tree")
 class QuestTexts(unittest.TestCase):
     def test_counts_and_ends(self):
         t = ct.quest_texts()

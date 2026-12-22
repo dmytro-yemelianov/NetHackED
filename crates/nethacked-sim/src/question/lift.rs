@@ -60,7 +60,7 @@ impl SimulationWorld {
                 Pickup::Nothing
             }
             Reply::Quit => self.lift(item, Lift::Stop, events),
-            Reply::Text(_) | Reply::Picks(_) => {
+            Reply::Text(_) | Reply::Picks(_) | Reply::Position(_) => {
                 // C yn_function waits for one of its answers
                 say(events, &prompt);
                 self.pending = Some(PendingQuestion::Lift(LiftQuestion {

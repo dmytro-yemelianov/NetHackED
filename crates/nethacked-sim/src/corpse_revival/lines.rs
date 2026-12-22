@@ -45,7 +45,9 @@ impl SimulationWorld {
             ItemLocation::Floor(_) => self.revived_from_floor(mtmp, &c, events),
             ItemLocation::CarriedBy(_) => self.revived_from_minvent(mtmp, &c, events),
             ItemLocation::InContainer(_) => self.revived_from_container(mtmp, &c, events),
-            ItemLocation::Limbo => {} // C: impossible("revive_corpse: lost corpse")
+            ItemLocation::Limbo | ItemLocation::Migrating => {} // C: impossible("revive_corpse: lost corpse")
+            // not modelled: a buried zombie claws its way out (D2)
+            ItemLocation::Buried(_) => {}
         }
         true
     }

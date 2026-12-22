@@ -1,28 +1,11 @@
 //! The trap and the engraving of a `sq` line: read into the level, written back as the same JSON.
 
 use nethacked_core::engraving::{Engraving, EngravingMedium};
-use nethacked_types::{Coord, TrapRecord, TrapState, TrapType};
+use nethacked_types::{Coord, TrapRecord, TrapType};
 use serde_json::{json, Value};
 
 use super::loader::Loader;
 use crate::world::SimulationWorld;
-
-/// C `ttyp` and the engine's trap type (trap.h:60-81).
-pub(super) const TRAPS: [(i64, TrapType); 13] = [
-    (1, TrapType::Arrow),
-    (2, TrapType::Dart),
-    (3, TrapType::RockFall),
-    (8, TrapType::SleepingGas),
-    (9, TrapType::Rust),
-    (10, TrapType::Fire),
-    (11, TrapType::Pit),
-    (12, TrapType::SpikedPit),
-    (15, TrapType::Teleport),
-    (16, TrapType::LevelTeleport),
-    (18, TrapType::Web),
-    (21, TrapType::AntiMagic),
-    (22, TrapType::Polymorph),
-];
 
 impl Loader {
     pub(super) fn set_trap(&mut self, c: Coord, t: &Value) {
@@ -31,24 +14,13 @@ impl Loader {
         if t.as_object().is_none_or(|o| o.is_empty()) {
             return;
         }
-        let Some((_, trap_type)) = TRAPS.iter().find(|(c, _)| *c == n("ttyp")) else {
-            self.skip(
-                "sq",
-                "trap (a type the engine has no TrapType for is not placed)",
-            );
+        let ttyp = i32::try_from(n("ttyp")).ok();
+        let Some(trap_type) = ttyp.and_then(TrapType::from_ttyp) else {
+            self.skip("sq", "trap (no such trap type is placed)");
             return;
         };
-        let state = if n("seen") != 0 {
-            TrapState::Revealed
-        } else {
-            TrapState::Hidden
-        };
-        let rec = TrapRecord {
-            id: c.x * 100 + c.y,
-            trap_type: *trap_type,
-            state,
-            coord: c,
-        };
+        let mut rec = TrapRecord::new(trap_type, c);
+        rec.tseen = n("seen") != 0;
         self.world.level.traps.insert(c, rec);
         for k in ["once", "madeby_u", "dnum", "dlevel", "launch"] {
             self.skip("sq", &format!("trap.{k}"));
@@ -74,6 +46,7 @@ impl Loader {
             2 => EngravingMedium::Carved(0),
             3 => EngravingMedium::Burned,
             4 => EngravingMedium::Marked(0),
+            6 => EngravingMedium::Headstone,
             _ => EngravingMedium::Dust(0),
         };
         self.world
@@ -91,11 +64,7 @@ pub(super) fn trap_json(w: &SimulationWorld, c: Coord) -> Value {
     let Some(t) = w.level.traps.get(&c) else {
         return json!({});
     };
-    let ttyp = TRAPS
-        .iter()
-        .find(|(_, tt)| *tt == t.trap_type)
-        .map_or(0, |(n, _)| *n);
-    json!({"ttyp": ttyp, "seen": (t.state == TrapState::Revealed) as i64})
+    json!({"ttyp": t.trap_type.ttyp(), "seen": t.tseen as i64})
 }
 
 pub(super) fn engr_json(w: &SimulationWorld, c: Coord) -> Value {
@@ -107,6 +76,7 @@ pub(super) fn engr_json(w: &SimulationWorld, c: Coord) -> Value {
         EngravingMedium::Carved(_) => 2,
         EngravingMedium::Burned => 3,
         EngravingMedium::Marked(_) => 4,
+        EngravingMedium::Headstone => 6,
     };
     json!({"text": e.text, "type": ty})
 }

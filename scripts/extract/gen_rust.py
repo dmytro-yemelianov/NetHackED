@@ -897,6 +897,16 @@ def render_quest_texts(t):
     return out.rstrip("\n") + "\n"
 
 
+def render_epitaphs(t):
+    """The file C's `get_rnd_text(EPITAPHFILE)` seeks in (engrave.c make_grave)."""
+    out = HEADER + "\n"
+    size = sum(len(r["value"].encode()) + 1 for r in t["epitaphs"])
+    out += f"/// The bytes C draws `rn2` over: every line with its newline.\npub const FILECHUNKSIZE: u32 = {size};\n\n"
+    out += slice_of("EPITAPHS", "The lines of the file, in its order, padded as makedefs pads them; the first is makedefs' default.",
+                    "&str", [rs(r["value"]) for r in t["epitaphs"]])
+    return out.rstrip("\n") + "\n"
+
+
 def render_shop_tables(t):
     """The shopkeepers' names and the level's sound texts, each array as C has it (prefix characters kept)."""
     out = HEADER + "\n"
@@ -938,6 +948,7 @@ def main():
         "attack_tables.rs": render_attack_tables({k: load("attack_tables.toml", k) for k in ATTACK_TABLES}),
         "wizard_tables.rs": render_wizard_tables({"wizapp": load("wizard_tables.toml", "wizapp")}),
         "shop_tables.rs": render_shop_tables(tomllib.loads((DATA / "shop_tables.toml").read_text())),
+        "epitaphs.rs": render_epitaphs({"epitaphs": load("epitaphs.toml", "epitaphs")}),
         "quest_texts.rs": render_quest_texts({k: load("quest_texts.toml", k) for k in ("angel_cuss", "demon_cuss")}),
         TYPES_OUT / "circles.rs": render_circles({k: load("circles.toml", k) for k in ("circle_data", "circle_start")}),
         "object_tables.rs": render_object_tables(tables, objs),

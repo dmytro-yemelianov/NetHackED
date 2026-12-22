@@ -4,18 +4,18 @@
 use crate::Tile;
 
 impl Tile {
-    /// C `is_pool`: the engine's water, moats and unfrozen pools.
+    /// C `is_pool`: water, moats and walls of water.
     pub fn is_pool(&self) -> bool {
-        matches!(self, Tile::Moat | Tile::Pool { frozen: false })
+        matches!(self, Tile::Moat | Tile::Pool | Tile::Water)
     }
 
-    /// C `is_ice`: a frozen pool.
+    /// C `is_ice`.
     pub fn is_ice(&self) -> bool {
-        matches!(self, Tile::Pool { frozen: true })
+        matches!(self, Tile::Ice { .. })
     }
 
-    /// C `is_lava`.
+    /// C `is_lava`: lava and walls of lava.
     pub fn is_lava(&self) -> bool {
-        matches!(self, Tile::Lava)
+        matches!(self, Tile::Lava | Tile::LavaWall)
     }
 }

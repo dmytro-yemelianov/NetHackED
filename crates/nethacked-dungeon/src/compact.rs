@@ -6,18 +6,19 @@
 //! The natural JSON encoding of the 80x21 tile grid alone reaches 17 KiB on
 //! some fresh levels, so over-bound worlds refused every geography-reading
 //! action. This codec keeps the exact same facts but encodes the tile grid
-//! as one byte per cell (variant in the high nibble, payload flags in the
-//! low nibble) inside a hex string, with a small side table for
-//! `BranchStairs` levels. Rooms, stairs, engravings, traps and flags keep
-//! their natural (already compact and deterministic) encodings.
+//! as two bytes per cell (the tile's code, then its flags) inside a hex
+//! string, with a small side table for `BranchStairs` levels. Rooms,
+//! stairs, engravings, traps and flags keep their natural (already compact
+//! and deterministic) encodings; the traps keep their order.
 //!
 //! The encoding is lossless and canonical: deserializing and re-serializing
 //! reproduces the exact same bytes, which the owner `decode` path requires.
 
+use crate::compact_tile::{branch_from, decode_tile, encode_tile, BRANCH_STAIRS};
 use crate::level::DungeonLevel;
 use crate::room::Room;
 use nethacked_core::engraving::Engraving;
-use nethacked_types::{Alignment, BranchId, Coord, DoorState, Tile, TrapRecord};
+use nethacked_types::{Coord, Tile, Traps};
 use serde::ser::SerializeMap;
 use serde::{Deserialize, Deserializer, Serializer};
 
@@ -40,7 +41,7 @@ pub mod compact_level {
         stairs_up: Coord,
         stairs_down: Coord,
         engravings: Vec<(Coord, Engraving)>,
-        traps: Vec<(Coord, TrapRecord)>,
+        traps: Traps,
         is_dark: bool,
         no_teleport: bool,
     }
@@ -62,12 +63,11 @@ pub mod compact_level {
         {
             return Err(S::Error::custom("tile grid too large"));
         }
-        let mut tiles = Vec::with_capacity(width * height);
+        let mut tiles = Vec::with_capacity(width * height * 2);
         let mut branch_levels: Vec<(u16, u16, u8)> = Vec::new();
         for (x, col) in level.tiles.iter().enumerate() {
             for (y, tile) in col.iter().enumerate() {
-                let (variant, payload) = encode_tile(tile).map_err(S::Error::custom)?;
-                tiles.push((variant << 4) | payload);
+                tiles.extend(encode_tile(tile));
                 if let Tile::BranchStairs { level: lvl, up, .. } = tile {
                     let lvl = u16::try_from(*lvl)
                         .map_err(|_| S::Error::custom("branch level too large"))?;
@@ -87,10 +87,8 @@ pub mod compact_level {
         }
         let mut engravings: Vec<(&Coord, &Engraving)> = level.engravings.iter().collect();
         engravings.sort_by_key(|(c, _)| **c);
-        let mut traps: Vec<(&Coord, &TrapRecord)> = level.traps.iter().collect();
-        traps.sort_by_key(|(c, _)| **c);
         let mut map = serializer.serialize_map(Some(11))?;
-        map.serialize_entry("v", &1u8)?;
+        map.serialize_entry("v", &2u8)?;
         map.serialize_entry("w", &(width as u16))?;
         map.serialize_entry("h", &(height as u16))?;
         map.serialize_entry("tiles", &hex_encode(&tiles))?;
@@ -99,7 +97,7 @@ pub mod compact_level {
         map.serialize_entry("stairs_up", &level.stairs_up)?;
         map.serialize_entry("stairs_down", &level.stairs_down)?;
         map.serialize_entry("engravings", &engravings)?;
-        map.serialize_entry("traps", &traps)?;
+        map.serialize_entry("traps", &level.traps)?;
         map.serialize_entry("is_dark", &level.is_dark)?;
         map.serialize_entry("no_teleport", &level.no_teleport)?;
         map.end()
@@ -110,7 +108,7 @@ pub mod compact_level {
         D: Deserializer<'de>,
     {
         let wire = Wire::deserialize(deserializer)?;
-        if wire.v != 1 {
+        if wire.v != 2 {
             return Err(D::Error::custom("unsupported compact level version"));
         }
         let (w, h) = (wire.w as usize, wire.h as usize);
@@ -118,52 +116,18 @@ pub mod compact_level {
             .checked_mul(h)
             .ok_or_else(|| D::Error::custom("tile grid too large"))?;
         let tile_bytes = hex_decode(&wire.tiles).map_err(D::Error::custom)?;
-        if tile_bytes.len() != cells {
+        if tile_bytes.len() != cells * 2 {
             return Err(D::Error::custom("tile payload length mismatch"));
         }
         let branch_bytes = hex_decode(&wire.branch_levels).map_err(D::Error::custom)?;
-        if branch_bytes.len() < 2 || (branch_bytes.len() - 2) % 5 != 0 {
-            return Err(D::Error::custom("malformed branch level table"));
-        }
-        let branch_count = u16::from_le_bytes([branch_bytes[0], branch_bytes[1]]) as usize;
-        if branch_bytes.len() != 2 + branch_count * 5 {
-            return Err(D::Error::custom("branch level table length mismatch"));
-        }
-        let mut branch_iter = branch_bytes[2..].chunks_exact(5);
-        let mut tiles = Vec::with_capacity(w);
-        for x in 0..w {
-            let mut col = Vec::with_capacity(h);
-            for y in 0..h {
-                let cell = x * h + y;
-                let byte = tile_bytes[cell];
-                let tile = if byte >> 4 == 7 {
-                    let entry = branch_iter
-                        .next()
-                        .ok_or_else(|| D::Error::custom("missing branch level"))?;
-                    let entry_cell = u16::from_le_bytes([entry[0], entry[1]]) as usize;
-                    if entry_cell != cell {
-                        return Err(D::Error::custom("branch level cell mismatch"));
-                    }
-                    let lvl = u16::from_le_bytes([entry[2], entry[3]]);
-                    let up = entry[4] & 1 != 0;
-                    decode_tile(byte, Some((lvl, up))).map_err(D::Error::custom)?
-                } else {
-                    decode_tile(byte, None).map_err(D::Error::custom)?
-                };
-                col.push(tile);
-            }
-            tiles.push(col);
-        }
-        if branch_iter.next().is_some() {
-            return Err(D::Error::custom("unconsumed branch levels"));
-        }
+        let tiles = decode_grid((w, h), &tile_bytes, &branch_bytes).map_err(D::Error::custom)?;
         Ok(DungeonLevel {
             tiles,
             rooms: wire.rooms,
             stairs_up: wire.stairs_up,
             stairs_down: wire.stairs_down,
             engravings: wire.engravings.into_iter().collect(),
-            traps: wire.traps.into_iter().collect(),
+            traps: wire.traps,
             is_dark: wire.is_dark,
             no_teleport: wire.no_teleport,
             ..DungeonLevel::default()
@@ -171,154 +135,48 @@ pub mod compact_level {
     }
 }
 
-/// Door payload bits: the state in bits 0-1, `NoDoor` as flag bit 3 with the
-/// state bits 0, so every byte written before `NoDoor` keeps its meaning.
-/// Bit 2 is the `trapped` flag, set by the caller.
-const NO_DOOR_BIT: u8 = 0b1000;
-
-fn door_state_index(state: DoorState) -> u8 {
-    match state {
-        DoorState::Open => 0,
-        DoorState::Closed => 1,
-        DoorState::Locked => 2,
-        DoorState::Broken => 3,
-        DoorState::NoDoor => NO_DOOR_BIT,
+/// The grid of `w` columns by `h` of the two-byte cells, with the branch
+/// stairs' side table.
+fn decode_grid(
+    (w, h): (usize, usize),
+    tile_bytes: &[u8],
+    branch_bytes: &[u8],
+) -> Result<Vec<Vec<Tile>>, String> {
+    if branch_bytes.len() < 2 || (branch_bytes.len() - 2) % 5 != 0 {
+        return Err("malformed branch level table".into());
     }
-}
-
-/// `bits` is the door payload without the `trapped` bit.
-fn door_state_from(bits: u8) -> Result<DoorState, String> {
-    match bits {
-        0 => Ok(DoorState::Open),
-        1 => Ok(DoorState::Closed),
-        2 => Ok(DoorState::Locked),
-        3 => Ok(DoorState::Broken),
-        NO_DOOR_BIT => Ok(DoorState::NoDoor),
-        _ => Err("unknown door state".into()),
+    let branch_count = u16::from_le_bytes([branch_bytes[0], branch_bytes[1]]) as usize;
+    if branch_bytes.len() != 2 + branch_count * 5 {
+        return Err("branch level table length mismatch".into());
     }
-}
-
-fn alignment_index(align: Alignment) -> u8 {
-    match align {
-        Alignment::Lawful => 0,
-        Alignment::Neutral => 1,
-        Alignment::Chaotic => 2,
-        Alignment::Unaligned => 3,
-    }
-}
-
-fn alignment_from(index: u8) -> Result<Alignment, String> {
-    match index {
-        0 => Ok(Alignment::Lawful),
-        1 => Ok(Alignment::Neutral),
-        2 => Ok(Alignment::Chaotic),
-        3 => Ok(Alignment::Unaligned),
-        _ => Err("unknown alignment".into()),
-    }
-}
-
-fn branch_index(branch: BranchId) -> u8 {
-    match branch {
-        BranchId::DungeonsOfDoom => 0,
-        BranchId::GnomishMines => 1,
-        BranchId::Sokoban => 2,
-        BranchId::Gehennom => 3,
-        BranchId::AstralPlane => 4,
-        BranchId::Quest => 5,
-        BranchId::WizardsTower => 6,
-        BranchId::VladsTower => 7,
-        BranchId::FortLudios => 8,
-        BranchId::RogueLevel => 9,
-    }
-}
-
-fn branch_from(index: u8) -> Result<BranchId, String> {
-    match index {
-        0 => Ok(BranchId::DungeonsOfDoom),
-        1 => Ok(BranchId::GnomishMines),
-        2 => Ok(BranchId::Sokoban),
-        3 => Ok(BranchId::Gehennom),
-        4 => Ok(BranchId::AstralPlane),
-        5 => Ok(BranchId::Quest),
-        6 => Ok(BranchId::WizardsTower),
-        7 => Ok(BranchId::VladsTower),
-        8 => Ok(BranchId::FortLudios),
-        9 => Ok(BranchId::RogueLevel),
-        _ => Err("unknown branch".into()),
-    }
-}
-
-/// One byte per cell: variant index in the high nibble, payload in the low
-/// nibble. `BranchStairs` carries the branch index in the payload nibble;
-/// its level and `up` flag ride the side table.
-fn encode_tile(tile: &Tile) -> Result<(u8, u8), String> {
-    let (variant, payload): (u8, u8) = match tile {
-        Tile::Stone => (0, 0),
-        Tile::Wall { horizontal } => (1, *horizontal as u8),
-        Tile::Corr => (2, 0),
-        Tile::Room => (3, 0),
-        Tile::Door { state, trapped } => (4, door_state_index(*state) | ((*trapped as u8) << 2)),
-        Tile::SecretDoor { locked } => (5, *locked as u8),
-        Tile::Stairs { up } => (6, *up as u8),
-        Tile::BranchStairs { branch, .. } => (7, branch_index(*branch)),
-        Tile::Pit { filled } => (8, *filled as u8),
-        Tile::Altar { align } => (9, alignment_index(*align)),
-        Tile::HighAltar { align } => (10, alignment_index(*align)),
-        Tile::Drawbridge { open } => (11, *open as u8),
-        Tile::Moat => (12, 0),
-        Tile::Pool { frozen } => (13, *frozen as u8),
-        Tile::Lava => (14, 0),
-    };
-    Ok((variant, payload))
-}
-
-fn decode_tile(byte: u8, branch: Option<(u16, bool)>) -> Result<Tile, String> {
-    let variant = byte >> 4;
-    let payload = byte & 0x0f;
-    match variant {
-        0 => Ok(Tile::Stone),
-        1 => Ok(Tile::Wall {
-            horizontal: payload & 1 != 0,
-        }),
-        2 => Ok(Tile::Corr),
-        3 => Ok(Tile::Room),
-        4 => Ok(Tile::Door {
-            state: door_state_from(payload & !0x04)?,
-            trapped: payload & 0x04 != 0,
-        }),
-        5 => Ok(Tile::SecretDoor {
-            locked: payload & 1 != 0,
-        }),
-        6 => Ok(Tile::Stairs {
-            up: payload & 1 != 0,
-        }),
-        7 => {
-            let (level, up) = branch.ok_or("missing branch level")?;
-            Ok(Tile::BranchStairs {
-                branch: branch_from(payload)?,
-                level: level as usize,
-                up,
-            })
+    let mut branch_iter = branch_bytes[2..].chunks_exact(5);
+    let mut tiles = Vec::with_capacity(w);
+    for x in 0..w {
+        let mut col = Vec::with_capacity(h);
+        for y in 0..h {
+            let cell = x * h + y;
+            let byte = [tile_bytes[cell * 2], tile_bytes[cell * 2 + 1]];
+            let tile = if byte[0] == BRANCH_STAIRS {
+                let entry = branch_iter.next().ok_or("missing branch level")?;
+                if u16::from_le_bytes([entry[0], entry[1]]) as usize != cell {
+                    return Err("branch level cell mismatch".into());
+                }
+                Tile::BranchStairs {
+                    branch: branch_from(byte[1])?,
+                    level: u16::from_le_bytes([entry[2], entry[3]]) as usize,
+                    up: entry[4] & 1 != 0,
+                }
+            } else {
+                decode_tile(byte)?
+            };
+            col.push(tile);
         }
-        8 => Ok(Tile::Pit {
-            filled: payload & 1 != 0,
-        }),
-        9 => Ok(Tile::Altar {
-            align: alignment_from(payload & 0x03)?,
-        }),
-        10 => Ok(Tile::HighAltar {
-            align: alignment_from(payload & 0x03)?,
-        }),
-        11 => Ok(Tile::Drawbridge {
-            open: payload & 1 != 0,
-        }),
-        12 => Ok(Tile::Moat),
-        13 => Ok(Tile::Pool {
-            frozen: payload & 1 != 0,
-        }),
-        14 => Ok(Tile::Lava),
-        _ => Err("unknown tile variant".into()),
+        tiles.push(col);
     }
+    if branch_iter.next().is_some() {
+        return Err("unconsumed branch levels".into());
+    }
+    Ok(tiles)
 }
 
 fn hex_encode(bytes: &[u8]) -> String {

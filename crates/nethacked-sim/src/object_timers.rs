@@ -345,8 +345,8 @@ impl SimulationWorld {
             match record.location {
                 ItemLocation::InContainer(parent) => current = parent,
                 ItemLocation::CarriedBy(actor) => return actor == self.player_id,
-                ItemLocation::Floor(_) => return false,
-                ItemLocation::Limbo => return true,
+                ItemLocation::Floor(_) | ItemLocation::Buried(_) => return false,
+                ItemLocation::Limbo | ItemLocation::Migrating => return true,
             }
         }
     }

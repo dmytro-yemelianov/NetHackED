@@ -217,7 +217,7 @@ fn the_hero_crawls_onto_water_only_if_it_bears_her() {
     let (east, wall) = (at(21, 10), at(20, 4));
     assert!(w.crawl_destination(east, &mut Vec::new()));
     assert!(!w.crawl_destination(wall, &mut Vec::new()));
-    w.level.set_tile(east, Tile::Pool { frozen: false });
+    w.level.set_tile(east, Tile::Pool);
     assert!(!w.crawl_destination(east, &mut Vec::new()));
     walk::grant(&mut w, Prop::Levitation);
     assert!(w.crawl_destination(east, &mut Vec::new()));

@@ -1,5 +1,6 @@
 use super::*;
-use nethacked_types::{TrapState, TrapType};
+use crate::compact_tile::{decode_tile, encode_tile, BRANCH_STAIRS};
+use nethacked_types::{Alignment, BranchId, DoorState, TrapRecord, TrapType};
 
 #[test]
 fn hex_roundtrip() {
@@ -52,8 +53,6 @@ fn tile_byte_roundtrip_covers_every_variant() {
             level: 0,
             up: false,
         },
-        Tile::Pit { filled: true },
-        Tile::Pit { filled: false },
         Tile::Altar {
             align: Alignment::Lawful,
         },
@@ -69,104 +68,105 @@ fn tile_byte_roundtrip_covers_every_variant() {
         Tile::Drawbridge { open: true },
         Tile::Drawbridge { open: false },
         Tile::Moat,
-        Tile::Pool { frozen: true },
-        Tile::Pool { frozen: false },
+        Tile::Pool,
         Tile::Lava,
+        Tile::SecretCorr,
+        Tile::Water,
+        Tile::LavaWall,
+        Tile::IronBars,
+        Tile::Ladder { up: true },
+        Tile::Ladder { up: false },
+        Tile::Air,
+        Tile::Cloud,
     ];
+    let flagged = |i: u8| {
+        let on = |b: u8| i & (1 << b) != 0;
+        [
+            Tile::Fountain {
+                looted: on(0),
+                warned: on(1),
+                blessed: on(2),
+            },
+            Tile::Throne { looted: on(0) },
+            Tile::Sink {
+                pudding: on(0),
+                dishwasher: on(1),
+                ring: on(2),
+            },
+            Tile::Tree {
+                looted: on(0),
+                swarm: on(1),
+            },
+            Tile::Grave {
+                disturbed: on(0),
+                empty: on(1),
+            },
+            Tile::Ice { was_moat: on(0) },
+        ]
+    };
+    let tiles: Vec<Tile> = tiles.into_iter().chain((0..8).flat_map(flagged)).collect();
     for tile in &tiles {
-        let (variant, payload) = encode_tile(tile).unwrap();
-        let byte = (variant << 4) | payload;
-        let branch = match tile {
-            Tile::BranchStairs { level, up, .. } => Some((*level as u16, *up)),
-            _ => None,
-        };
-        assert_eq!(&decode_tile(byte, branch).unwrap(), tile);
+        let cell = encode_tile(tile);
+        if let Tile::BranchStairs { .. } = tile {
+            // the level and `up` ride the side table
+            assert_eq!(cell[0], BRANCH_STAIRS);
+        } else {
+            assert_eq!(&decode_tile(cell).unwrap(), tile);
+        }
     }
 }
 
 #[test]
-fn every_door_state_round_trips_and_old_bytes_keep_their_meaning() {
+fn every_door_state_round_trips() {
     let states = [
-        (DoorState::Open, 0x40),
-        (DoorState::Closed, 0x41),
-        (DoorState::Locked, 0x42),
-        (DoorState::Broken, 0x43),
-        (DoorState::NoDoor, 0x48),
+        (DoorState::Open, 0),
+        (DoorState::Closed, 1),
+        (DoorState::Locked, 2),
+        (DoorState::Broken, 3),
+        (DoorState::NoDoor, 4),
     ];
     for (state, untrapped) in states {
         for trapped in [false, true] {
             let tile = Tile::Door { state, trapped };
-            let (variant, payload) = encode_tile(&tile).unwrap();
-            let byte = (variant << 4) | payload;
-            assert_eq!(byte, untrapped | ((trapped as u8) << 2), "{tile:?}");
-            assert_eq!(decode_tile(byte, None).unwrap(), tile);
+            let cell = encode_tile(&tile);
+            assert_eq!(cell, [4, untrapped | (u8::from(trapped) << 4)], "{tile:?}");
+            assert_eq!(decode_tile(cell).unwrap(), tile);
         }
     }
-    // Bit 3 with non-zero state bits is no door state.
-    assert!(decode_tile(0x49, None).is_err());
+    assert!(decode_tile([4, 5]).is_err());
 }
 
 #[test]
 fn decode_rejects_bad_payloads() {
-    // Variant 15 does not exist.
-    assert!(decode_tile(0xf0, None).is_err());
-    assert!(decode_tile(0xf3, None).is_err());
+    assert!(decode_tile([27, 0]).is_err());
+    assert!(decode_tile([0xf0, 0]).is_err());
     // BranchStairs without a side-table level.
-    assert!(decode_tile(0x70, None).is_err());
-    // Door state and alignment indices are masked to 2 bits and branch
-    // indices occupy the full payload nibble, so every masked value is
-    // valid; the error arms stay defensive.
+    assert!(decode_tile([BRANCH_STAIRS, 0]).is_err());
+    assert!(decode_tile([8, 4]).is_err());
 }
 
 #[test]
-fn solid_level_roundtrip_through_wire_struct() {
-    // Exercise the full serialize/deserialize pair through a wrapper
-    // struct using the serde `with` path, without serde_json: compare
-    // via a second serialization round using the same module functions
-    // through serde_test-like manual checks is overkill; instead verify
-    // the pure pieces compose: encode a solid level's tiles and decode.
+fn solid_level_cells_are_two_bytes() {
     let level = DungeonLevel::new_solid(Tile::Room);
-    let width = level.tiles.len();
-    let height = level.tiles[0].len();
-    let mut bytes = Vec::with_capacity(width * height);
-    for col in &level.tiles {
-        for tile in col {
-            let (variant, payload) = encode_tile(tile).unwrap();
-            bytes.push((variant << 4) | payload);
-        }
-    }
-    assert_eq!(bytes.len(), width * height);
-    assert!(bytes.iter().all(|&b| b == 0x30)); // Room = variant 3
-    for &b in &bytes {
-        assert_eq!(decode_tile(b, None).unwrap(), Tile::Room);
-    }
+    let cells: Vec<u8> = (level.tiles.iter().flatten())
+        .flat_map(encode_tile)
+        .collect();
+    assert_eq!(cells.len(), level.tiles.len() * level.tiles[0].len() * 2);
+    assert!(cells.chunks(2).all(|c| c == [3, 0]));
 }
 
 #[test]
-fn trap_and_engraving_records_roundtrip_through_serde() {
-    // The wire keeps traps/engravings in their natural encodings; verify
-    // the sorted-pair collection order matches Coord ordering.
-    let mut traps: Vec<(Coord, TrapRecord)> = vec![
-        (
-            Coord::new_unchecked(5, 5),
-            TrapRecord {
-                id: 1,
-                trap_type: TrapType::Pit,
-                state: TrapState::Revealed,
-                coord: Coord::new_unchecked(5, 5),
-            },
-        ),
-        (
-            Coord::new_unchecked(1, 2),
-            TrapRecord {
-                id: 0,
-                trap_type: TrapType::Fire,
-                state: TrapState::Hidden,
-                coord: Coord::new_unchecked(1, 2),
-            },
-        ),
-    ];
-    traps.sort_by_key(|(c, _)| *c);
-    assert_eq!(traps[0].0, Coord::new_unchecked(1, 2));
-    assert_eq!(traps[1].0, Coord::new_unchecked(5, 5));
+fn traps_keep_c_order_and_one_to_a_square() {
+    let at = |x, y| Coord::new_unchecked(x, y);
+    let mut traps = nethacked_types::Traps::default();
+    for (c, t) in [(at(5, 5), TrapType::Pit), (at(1, 2), TrapType::Fire)] {
+        traps.insert(c, TrapRecord::new(t, c));
+    }
+    // a new trap heads the list; a square's trap is remade where it stands
+    traps.insert(at(5, 5), TrapRecord::new(TrapType::Web, at(5, 5)));
+    let order: Vec<_> = traps.values().map(|t| (t.coord, t.trap_type)).collect();
+    assert_eq!(
+        order,
+        [(at(1, 2), TrapType::Fire), (at(5, 5), TrapType::Web)]
+    );
 }

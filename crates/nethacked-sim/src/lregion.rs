@@ -28,25 +28,25 @@ impl SimulationWorld {
         if self.current_branch == BranchId::Quest {
             return "expanse above";
         }
-        match self.level.get_tile(c) {
-            Tile::Room
-            | Tile::Pit { .. }
-            | Tile::Stairs { .. }
-            | Tile::BranchStairs { .. }
-            | Tile::Altar { .. }
-            | Tile::HighAltar { .. }
-            | Tile::Drawbridge { open: true }
-            | Tile::Pool { frozen: true }
-            | Tile::Wall { .. }
-            | Tile::Door { .. }
-            | Tile::SecretDoor { .. } => "ceiling",
-            _ => "rock cavern",
+        let tile = self.level.get_tile(c);
+        if tile.is_air() {
+            return "sky";
+        }
+        // IS_ROOM, IS_WALL, IS_DOOR or SDOOR
+        let under = tile.is_room()
+            || matches!(
+                tile,
+                Tile::Wall { .. } | Tile::Door { .. } | Tile::SecretDoor { .. }
+            );
+        match under {
+            true => "ceiling",
+            false => "rock cavern",
         }
     }
 
     /// C `surface(x, y)`: what the hero at `c` stands on, the inside of an
-    /// animal that engulfed her. The engine has no air or clouds, graves,
-    /// fountains or Earth level, and no hallucinated liquids (`hliquid`).
+    /// animal that engulfed her. The engine has no Water or Earth level, and
+    /// no hallucinated liquids (`hliquid`).
     // C: dungeon.c surface
     pub fn surface(&self, c: Coord) -> &'static str {
         let inside = self.engulfer().filter(|_| c == self.hero_coord());
@@ -59,17 +59,21 @@ impl SimulationWorld {
             };
         }
         match self.level.get_tile(c) {
+            Tile::Cloud => "cloud",
+            Tile::Air => "air",
             // a raised drawbridge spans the moat (C SURFACE_AT)
-            Tile::Moat | Tile::Pool { frozen: false } | Tile::Drawbridge { open: false } => "water",
-            Tile::Pool { frozen: true } => "ice",
-            Tile::Lava => "lava",
+            tile if tile.is_pool() || matches!(tile, Tile::Drawbridge { open: false }) => "water",
+            tile if tile.is_ice() => "ice",
+            tile if tile.is_lava() => "lava",
             Tile::Drawbridge { open: true } => "bridge",
             Tile::Altar { .. } | Tile::HighAltar { .. } => "altar",
-            Tile::Stairs { .. } | Tile::BranchStairs { .. } => "stairs",
+            Tile::Grave { .. } => "headstone",
+            Tile::Fountain { .. } => "fountain",
+            Tile::Stairs { .. } | Tile::BranchStairs { .. } | Tile::Ladder { .. } => "stairs",
             Tile::Wall { .. } | Tile::SecretDoor { .. } => "wall",
             Tile::Door { .. } => "doorway",
-            Tile::Room | Tile::Pit { .. } => "floor",
-            Tile::Stone | Tile::Corr => "ground",
+            tile if tile.is_room() => "floor",
+            _ => "ground",
         }
     }
 
@@ -159,6 +163,7 @@ impl SimulationWorld {
     // C: mkmaze.c bad_location, mklev.c occupied
     fn bad_location(&self, c: Coord) -> bool {
         let _ = self.occupied(c);
-        self.level.traps.contains_key(&c) || !matches!(self.level.get_tile(c), Tile::Room)
+        self.level.traps.contains_key(&c)
+            || !matches!(self.level.get_tile(c), Tile::Room | Tile::Air)
     }
 }

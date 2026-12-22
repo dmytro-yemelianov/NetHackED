@@ -1,0 +1,51 @@
+//! C's `levl[x][y].flags` of a [`Tile`] (rm.h).
+
+use crate::{Alignment, DoorState, Tile};
+
+/// C `ICED_POOL`, `ICED_MOAT` (rm.h).
+const ICED_POOL: u8 = 0x08;
+const ICED_MOAT: u8 = 0x10;
+/// C `D_TRAPPED` of a `doormask`; `SecretDoor`'s lock is `D_LOCKED`.
+const D_TRAPPED: u8 = 0x10;
+const D_LOCKED: u8 = 0x08;
+
+impl Tile {
+    /// The `flags` of a square of this tile: a door's `doormask`, an altar's
+    /// `altarmask`, the looted bits of furniture, what an ice square covers.
+    /// A fountain's `blessedftn` and a grave's `disturbed` are C's
+    /// `horizontal`, not `flags`.
+    pub fn flags(&self) -> u8 {
+        match *self {
+            Tile::Door { state, trapped } => {
+                let mask = match state {
+                    DoorState::NoDoor => 0,
+                    DoorState::Broken => 0x01,
+                    DoorState::Open => 0x02,
+                    DoorState::Closed => 0x04,
+                    DoorState::Locked => D_LOCKED,
+                };
+                mask | if trapped { D_TRAPPED } else { 0 }
+            }
+            Tile::SecretDoor { locked } => u8::from(locked) * D_LOCKED,
+            // AM_CHAOTIC, AM_NEUTRAL, AM_LAWFUL (align.h:30-32)
+            Tile::Altar { align } | Tile::HighAltar { align } => match align {
+                Alignment::Chaotic => 1,
+                Alignment::Neutral => 2,
+                Alignment::Lawful => 4,
+                Alignment::Unaligned => 0,
+            },
+            Tile::Fountain { looted, warned, .. } => u8::from(looted) | (u8::from(warned) << 1),
+            Tile::Throne { looted } => u8::from(looted),
+            Tile::Sink {
+                pudding,
+                dishwasher,
+                ring,
+            } => u8::from(pudding) | (u8::from(dishwasher) << 1) | (u8::from(ring) << 2),
+            Tile::Tree { looted, swarm } => u8::from(looted) | (u8::from(swarm) << 1),
+            Tile::Grave { empty, .. } => u8::from(empty),
+            Tile::Ice { was_moat: true } => ICED_MOAT,
+            Tile::Ice { was_moat: false } => ICED_POOL,
+            _ => 0,
+        }
+    }
+}

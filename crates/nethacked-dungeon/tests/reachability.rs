@@ -1,6 +1,7 @@
 //! Seed sweeps: every generated level's required locations are reachable from the arrival point.
 
 use nethacked_dungeon::*;
+use nethacked_types::TrapType;
 use nethacked_types::{Coord, Tile};
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
@@ -27,17 +28,13 @@ fn assert_reach(level: &DungeonLevel, targets: &[Coord], ctx: &str) {
 #[test]
 fn sokoban_prize_reachable_once_pits_are_filled() {
     let (l, boulders) = generate_sokoban_level(1);
-    let reach = reachable_from_with(&l, l.stairs_up, |t| {
-        t.is_passable() || matches!(t, Tile::Pit { .. })
-    });
+    let reach = reachable_from_with(&l, l.stairs_up, Tile::is_passable);
     assert!(reach.contains(&l.stairs_down), "prize room sealed off");
     assert!(reach.contains(&Coord::new(64, 10).unwrap()));
-    let pits = l
-        .tiles
-        .iter()
-        .flatten()
-        .filter(|t| matches!(t, Tile::Pit { filled: false }))
+    let pits = (l.traps.values())
+        .filter(|t| t.trap_type == TrapType::Pit)
         .count();
+    assert_eq!(pits, 4);
     assert!(boulders.len() >= pits);
 }
 

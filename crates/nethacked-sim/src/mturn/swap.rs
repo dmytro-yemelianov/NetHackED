@@ -7,7 +7,7 @@ use nethacked_data::{ItemKindId as K, MonsterSound, MonsterSpeciesId as M};
 use nethacked_dungeon::RoomType;
 use nethacked_i18n::monnam::swapped_nam;
 use nethacked_i18n::{Messages, Stop};
-use nethacked_types::{Coord, TrapState, TrapType};
+use nethacked_types::{Coord, TrapType};
 
 use crate::events::GameEvent;
 use crate::memory::trapname;
@@ -205,10 +205,10 @@ impl SimulationWorld {
         let Some(rec) = self.level.traps.get_mut(&at) else {
             return format!("that {what}");
         };
-        if rec.state != TrapState::Hidden {
+        if rec.tseen {
             return format!("that {what}");
         }
-        rec.state = TrapState::Revealed;
+        rec.tseen = true;
         nethacked_i18n::an(what)
     }
 

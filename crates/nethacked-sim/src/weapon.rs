@@ -211,7 +211,7 @@ impl SimulationWorld {
             // C is_pool: moats and unfrozen pools.
             let pool = matches!(
                 self.level.get_tile(mon.at),
-                Tile::Moat | Tile::Pool { frozen: false }
+                Tile::Moat | Tile::Pool | Tile::Water
             );
             if pool {
                 tmp += 4;

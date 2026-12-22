@@ -26,7 +26,7 @@ impl SimulationWorld {
             A::Move(_) | A::Run(..) | A::Travel(_) | A::Retravel => self.move_command(action, u, events),
             A::MeleeAttack(_) | A::OpenDoor(_) | A::CloseDoor(_) | A::Kick(_)
             | A::Descend | A::Ascend | A::Search | A::Untrap(_) | A::Wait | A::Mount(_)
-            | A::Dismount => self.dispatch_travel(action, events),
+            | A::Dismount | A::Sit | A::Force | A::Teleport => self.dispatch_travel(action, events),
             A::Chat(_) | A::InventoryBill => self.dispatch_shops(action, events),
             A::PickUp | A::PickUpSome { .. } | A::Drop(_) | A::DropCount { .. }
             | A::Gold(_) | A::PutInContainer { .. } | A::TakeFromContainer { .. } | A::Eat(_) | A::Pay

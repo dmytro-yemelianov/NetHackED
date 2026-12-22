@@ -75,12 +75,9 @@ pub(crate) fn um_dist(hero: Coord, c: Coord, n: i32) -> bool {
 }
 
 /// C `IS_OBSTRUCTED(typ) || closed_door(x, y) || IS_TREE(typ)` of
-/// `engulf_target`; the loader gives trees and iron bars the tile of stone.
+/// `engulf_target`.
 fn blocks_engulfing(tile: &Tile) -> bool {
-    matches!(
-        tile,
-        Tile::Stone | Tile::Wall { .. } | Tile::SecretDoor { .. }
-    ) || closed_door(tile)
+    tile.is_obstructed() || closed_door(tile)
 }
 
 impl SimulationWorld {

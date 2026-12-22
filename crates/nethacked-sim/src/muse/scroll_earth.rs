@@ -5,7 +5,7 @@
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::{objnam, Messages};
-use nethacked_types::{Buc, Coord, Tile};
+use nethacked_types::{Buc, Coord};
 
 use crate::events::GameEvent;
 use crate::monmove::isok;
@@ -102,12 +102,7 @@ impl SimulationWorld {
                     continue;
                 };
                 let tile = self.level.get_tile(c);
-                // IS_OBSTRUCTED; the loader gives iron bars and trees the
-                // Tile of stone
-                let obstructed = matches!(
-                    tile,
-                    Tile::Stone | Tile::Wall { .. } | Tile::SecretDoor { .. }
-                );
+                let obstructed = tile.is_obstructed();
                 let own = c == mm;
                 let falls = if own { !is_blessed } else { !is_cursed };
                 if !closed_door(tile) && !obstructed && falls && c != u {

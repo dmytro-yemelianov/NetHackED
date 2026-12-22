@@ -220,7 +220,7 @@ fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<A
         "w" if letter(answers.first()) == Some('-') => ActionAst::WieldHands,
         "w" => ActionAst::Wield(item(letter(answers.first()))?),
         "a" => ActionAst::Apply(item(letter(answers.first()))?),
-        "q" => ActionAst::Quaff(item(letter(answers.first()))?),
+        "q" => ActionAst::Quaff(Some(item(letter(answers.first()))?)),
         "r" => ActionAst::Read(item(letter(answers.first()))?),
         "e" => ActionAst::Eat(item(letter(answers.first()))?),
         "d" if letter(answers.first()) == Some('$') => {

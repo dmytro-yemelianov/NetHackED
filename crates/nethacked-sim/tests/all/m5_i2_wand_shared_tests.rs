@@ -341,11 +341,11 @@ fn terrain_operations_and_appended_blocking_cell_preserve_events() {
     assert!(matches!(striking.level.get_tile(TARGET), Tile::Moat));
     assert!(events.iter().any(|event| matches!(event, GameEvent::LogMessage { text } if text == nethacked_i18n::Messages::drawbridge_collapse(striking.locale))));
     let (mut cold, wand, _) = fixture("wand of cold", None);
-    cold.level.set_tile(TARGET, Tile::Pool { frozen: false });
+    cold.level.set_tile(TARGET, Tile::Pool);
     cold.step_player_action(selected(wand));
     assert!(matches!(
         cold.level.get_tile(TARGET),
-        Tile::Pool { frozen: true }
+        Tile::Ice { was_moat: false }
     ));
     let (mut detection, wand, _) = fixture("wand of secret door detection", None);
     detection

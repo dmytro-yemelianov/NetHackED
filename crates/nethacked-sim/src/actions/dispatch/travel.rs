@@ -20,11 +20,33 @@ impl SimulationWorld {
             ActionAst::Mount(actor_id) => events.extend(self.handle_mount(actor_id)),
             ActionAst::Dismount => events.extend(self.handle_dismount()),
             ActionAst::Search => events.extend(self.handle_search()),
-            ActionAst::Untrap(coord) => self.handle_untrap(coord, events),
+            ActionAst::Untrap(coord) => {
+                let took = self.dountrap(coord, events);
+                self.command_time(took);
+            }
+            ActionAst::Sit => {
+                let took = self.dosit(events);
+                self.command_time(took);
+            }
+            ActionAst::Force => {
+                let took = self.doforce(events);
+                self.command_time(took);
+            }
+            ActionAst::Teleport => {
+                let took = self.dotelecmd(events);
+                self.command_time(took);
+            }
             ActionAst::Wait => {
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
             other => debug_assert!(false, "{other:?} is not a travel command"),
+        }
+    }
+
+    /// C `ECMD_TIME`: the turn of a command that says it took one.
+    fn command_time(&mut self, took: bool) {
+        if took {
+            self.scheduler.hero_act(NORMAL_SPEED);
         }
     }
 }

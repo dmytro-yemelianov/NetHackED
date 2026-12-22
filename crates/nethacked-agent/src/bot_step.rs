@@ -68,7 +68,7 @@ pub(crate) fn step(world: &mut SimulationWorld, action: ActionAst) -> Vec<GameEv
             QuestionKind::YesNoQuit => Reply::Yes,
             QuestionKind::YesNo if climbs => Reply::Yes,
             QuestionKind::YesNo => Reply::No,
-            QuestionKind::Text | QuestionKind::Menu => Reply::Quit,
+            QuestionKind::Text | QuestionKind::Menu | QuestionKind::Position => Reply::Quit,
         };
         events.extend(world.step_player_action(ActionAst::Answer(reply)));
     }
@@ -91,7 +91,7 @@ mod tests {
         let potion = create_item_record(K::POT_LEVITATION, at, Buc::Cursed);
         let potion = w.arena.spawn_item(potion);
         let i = w.invent().iter().position(|id| *id == potion).unwrap();
-        step(&mut w, ActionAst::Quaff(i));
+        step(&mut w, ActionAst::Quaff(Some(i)));
         assert!(w.pending_question().is_none() && w.game_end().is_none());
         assert!(!w.invent().contains(&potion));
     }

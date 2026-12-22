@@ -73,3 +73,6 @@
 {"Travel":{"x":5,"y":6}}
 "Retravel"
 "InventoryBill"
+"Sit"
+"Force"
+"Teleport"

@@ -762,7 +762,7 @@ fn where_a_pet_does_not_push() {
     set_trap(&mut w, there, TrapType::Web);
     w.mon_learns_traps(pet, TrapType::Web);
     assert!(!w.undesirable_disp(pet, there), "she has not seen it");
-    w.level.traps.get_mut(&there).unwrap().state = nethacked_types::TrapState::Revealed;
+    w.level.traps.get_mut(&there).unwrap().tseen = true;
     let avoids = (0..400).filter(|_| w.undesirable_disp(pet, there)).count();
     assert!((375..400).contains(&avoids), "39 of 40: {avoids}");
 }

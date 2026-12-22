@@ -121,7 +121,10 @@ impl SimulationWorld {
         let at = match item.location {
             ItemLocation::Floor(at) => at,
             ItemLocation::CarriedBy(who) => self.arena.actors.get(who)?.coord,
-            ItemLocation::InContainer(_) | ItemLocation::Limbo => return None,
+            ItemLocation::InContainer(_)
+            | ItemLocation::Limbo
+            | ItemLocation::Buried(_)
+            | ItemLocation::Migrating => return None,
         };
         let def = resolve_item_def(item, &self.ruleset)?;
         let range = def.light_radius(item.quantity, item.enchantment) as usize;

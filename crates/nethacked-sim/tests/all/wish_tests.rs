@@ -720,7 +720,7 @@ fn a_full_pack_drops_the_wish() {
         w.addinv_nomerge(id, &mut Vec::new());
     }
     let here = w.hero_coord();
-    let ice = Tile::Pool { frozen: true };
+    let ice = Tile::Ice { was_moat: false };
     for (tile, text, line) in [
         (
             Tile::Room,
@@ -761,7 +761,7 @@ fn a_wish_that_falls_keeps_its_verb_in_ukrainian() {
             "Обережно! Труп (кокатрис) з'являється на підлозі!",
         ),
         (
-            Tile::Pool { frozen: true },
+            Tile::Ice { was_moat: false },
             "lamp",
             "Ой!  Лампа відлітає від вас!",
         ),

@@ -249,7 +249,7 @@ fn an_invisible_hero_is_struck_at_in_the_wrong_square() {
 fn a_gremlin_divides_in_water() {
     let mut w = room();
     put_hero(&mut w, at(28, 14));
-    w.level.set_tile(at(6, 6), Tile::Pool { frozen: false });
+    w.level.set_tile(at(6, 6), Tile::Pool);
     let gremlin = spawn(&mut w, M::GREMLIN, at(6, 6));
     let m = &mut w.arena.actors[gremlin];
     (m.hp, m.max_hp, m.movement) = (12, 12, 12);

@@ -8,7 +8,7 @@ use nethacked_agent::{AgentSession, Cell, CellKind};
 use nethacked_arena::{ActorId, ItemLocation};
 use nethacked_data::{create_monster_record, ItemKindId as I, MonsterSpeciesId as M};
 use nethacked_sim::{ActionAst, SimulationWorld, COLNO, ROWNO};
-use nethacked_types::{Buc, Coord, DoorState, Tile, TrapRecord, TrapState, TrapType};
+use nethacked_types::{Buc, Coord, DoorState, Tile, TrapRecord, TrapType};
 
 const HERO: Coord = Coord::new_unchecked(40, 10);
 const BROWN: u8 = 3; // C color.h CLR_BROWN
@@ -127,10 +127,8 @@ fn explored_cells_stay_drawn() {
     w.level.traps.insert(
         trap,
         TrapRecord {
-            id: 1,
-            trap_type: TrapType::Arrow,
-            state: TrapState::Revealed,
-            coord: trap,
+            tseen: true,
+            ..TrapRecord::new(TrapType::Arrow, trap)
         },
     );
     for x in 5..=9 {

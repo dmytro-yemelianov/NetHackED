@@ -6,6 +6,7 @@
 use nethacked_i18n::Messages;
 use nethacked_sim::question::{QuestionKind, QuestionView};
 use nethacked_sim::{ActionAst, SimulationWorld};
+use nethacked_types::Coord;
 
 use crate::command::{Answer, MenuMode, Plan, Prompt, PromptKind, Reply as CommandReply};
 use crate::getobj::Answers;
@@ -25,7 +26,7 @@ fn prompt_of(q: &QuestionView) -> Option<Prompt> {
             choices: "ynq".into(),
         },
         QuestionKind::Text => PromptKind::Text,
-        QuestionKind::Menu => return None,
+        QuestionKind::Menu | QuestionKind::Position => return None,
     };
     Some(Prompt {
         id: "question:answer".into(),
@@ -84,6 +85,11 @@ fn reply_from_text(kind: QuestionKind, text: &str) -> Result<nethacked_core::Rep
             }
         }
         QuestionKind::Text => Ok(Reply::Text(text.to_string())),
+        QuestionKind::Position => text
+            .split_once(',')
+            .and_then(|(x, y)| Coord::new(x.trim().parse().ok()?, y.trim().parse().ok()?))
+            .map(Reply::Position)
+            .ok_or_else(|| format!("answer x,y, not '{text}'")),
         QuestionKind::Menu => {
             let mut picks = Vec::new();
             for word in text.split_whitespace() {

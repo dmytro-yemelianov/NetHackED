@@ -46,6 +46,15 @@ pub struct SqRoom {
     pub edge: bool,
     /// `horizontal`: the wall or door is horizontal.
     pub horizontal: bool,
+    /// `wall_info & W_NONDIGGABLE`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub nondiggable: bool,
+    /// `wall_info & W_NONPASSWALL`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub nonpasswall: bool,
+    /// `candig`: ground that may be dug where the level forbids it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub candig: bool,
 }
 
 /// C `struct levelflags` (rm.h:430): the hints about what is on the level. `noteleport` and
@@ -63,6 +72,20 @@ pub struct LevelFlags {
     pub has_swamp: bool,
     /// `has_town` (rm.h:456): the level contains a town.
     pub has_town: bool,
+    #[serde(default)]
+    pub hardfloor: bool,
+    #[serde(default)]
+    pub is_cavernous_lev: bool,
+    #[serde(default)]
+    pub arboreal: bool,
+    #[serde(default)]
+    pub graveyard: bool,
+    #[serde(default)]
+    pub temperature: i8,
+    #[serde(default)]
+    pub nfountains: u8,
+    #[serde(default)]
+    pub nsinks: u8,
 }
 
 impl LevelFlags {
@@ -114,8 +137,9 @@ pub struct DungeonLevel {
     pub stairs_down: Coord,
     #[serde(with = "coord_map")]
     pub engravings: HashMap<Coord, Engraving>,
-    #[serde(default, with = "coord_map")]
-    pub traps: HashMap<Coord, nethacked_types::TrapRecord>,
+    /// C `gf.ftrap`: in C's order, one to a square.
+    #[serde(default)]
+    pub traps: nethacked_types::Traps,
     #[serde(default)]
     pub is_dark: bool,
     /// C `level.flags.noteleport`; ordinary teleport restrictions are owned by the level.
@@ -176,6 +200,9 @@ pub struct DungeonLevel {
     /// C `gs.stairs` (decl.h:848): the stairways of the level.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub stairs: Vec<Stairway>,
+    /// C `gr.regions`: the gas clouds and force fields, in C's order.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub regions: Vec<crate::region::NhRegion>,
 }
 
 fn is_zero_usize(n: &usize) -> bool {
@@ -204,7 +231,7 @@ impl DungeonLevel {
             stairs_up: Coord::new_unchecked(1, 1),
             stairs_down: Coord::new_unchecked(1, 1),
             engravings: HashMap::new(),
-            traps: HashMap::new(),
+            traps: Default::default(),
             is_dark: false,
             no_teleport: false,
             shortsighted: false,
@@ -223,6 +250,7 @@ impl DungeonLevel {
             damagelist: Vec::new(),
             billobjs: Vec::new(),
             stairs: Vec::new(),
+            regions: Vec::new(),
         }
     }
 

@@ -26,7 +26,7 @@ use nethacked_sim::monmove::lined::{
 };
 use nethacked_sim::oracle::{CallArgs, CallOutcome, CallRet, Draw};
 use nethacked_sim::{Buc, Coord, SimulationWorld, Tile};
-use nethacked_types::{BranchId, DoorState, TrapRecord, TrapState, TrapType};
+use nethacked_types::{BranchId, DoorState, TrapRecord, TrapType};
 use pack_hero::{carry_spe, hero, new_object};
 
 /// Every trace with a call of C `find_defensive`.
@@ -927,12 +927,7 @@ fn a_monster_next_to_a_teleportation_trap_jumps_onto_it() {
     let orc = orc(&mut w);
     wound(&mut w, orc);
     let at = Coord::new_unchecked(12, 4);
-    let trap = TrapRecord {
-        id: 1,
-        trap_type: TrapType::Teleport,
-        state: TrapState::Hidden,
-        coord: at,
-    };
+    let trap = TrapRecord::new(TrapType::Teleport, at);
     w.level.traps.insert(at, trap);
     draws(&mut w, false, &[]);
     assert_eq!(chosen(&mut w, orc, false), (TELEPORT_TRAP, None));
@@ -946,7 +941,7 @@ fn a_monster_next_to_a_teleportation_trap_jumps_onto_it() {
         )
     );
     assert_eq!(w.arena.actors[orc].coord, at);
-    assert_eq!(w.level.traps[&at].state, TrapState::Revealed);
+    assert!(w.level.traps[&at].tseen);
 }
 
 /// What the wounded orc with a wand of digging on a trap of `kind` finds.
@@ -956,10 +951,8 @@ fn digs_on(kind: TrapType) -> i32 {
     wound(&mut w, orc);
     let at = Coord::new_unchecked(12, 5);
     let trap = TrapRecord {
-        id: 1,
-        trap_type: kind,
-        state: TrapState::Revealed,
-        coord: at,
+        tseen: true,
+        ..TrapRecord::new(kind, at)
     };
     w.level.traps.insert(at, trap);
     give(&mut w, orc, K::WAN_DIGGING, Buc::Uncursed, 3);
@@ -1483,7 +1476,7 @@ fn a_created_monster_is_not_placed_on_scare_monster() {
         let obj = give(&mut w, orc, kind, Buc::Uncursed, 4);
         let at = w.arena.actors[orc].coord;
         match kind == K::WAN_CREATE_MONSTER {
-            true => w.level.set_tile(at, Tile::Pool { frozen: false }),
+            true => w.level.set_tile(at, Tile::Pool),
             false => w.arena.actors[orc].mon.mconf = true,
         }
         // every room square next to the orc (the room is x 8-12, y 3-7)

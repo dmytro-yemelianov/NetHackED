@@ -280,7 +280,7 @@ impl SimulationWorld {
         if held {
             let c = self.arena.actors[magr].coord;
             if self.is_pool(c) && !self.hero_amphibious() && !self.breathless() {
-                let moat = !matches!(self.level.get_tile(c), Tile::Pool { .. });
+                let moat = !matches!(self.level.get_tile(c), Tile::Pool);
                 say(events, &Messages::drowns_you(&view, self.locale)); // urgent_pline
                 let ptr = self.mdat(magr);
                 let pm = crate::monnam::mon_pmname(ptr, &self.arena.actors[magr]);

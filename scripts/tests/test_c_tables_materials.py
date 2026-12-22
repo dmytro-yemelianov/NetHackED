@@ -5,10 +5,13 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "extract"))
-import c_tables as ct  # noqa: E402
+try:
+    import c_tables as ct  # noqa: E402  (reads the C headers as it loads)
+except FileNotFoundError:
+    ct = None
 
 
-@unittest.skipUnless((ct.C / "src" / "decl.c").exists(), "no C tree")
+@unittest.skipUnless(ct and (ct.C / "src" / "decl.c").exists(), "no C tree")
 class MaterialNames(unittest.TestCase):
     def test_materialnm_has_one_word_per_material(self):
         _, t = ct.m4_tables(ct.objects(), ct.monsters())

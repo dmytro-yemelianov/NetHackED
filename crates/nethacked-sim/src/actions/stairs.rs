@@ -84,7 +84,7 @@ impl SimulationWorld {
             .items
             .iter()
             .filter(|(_, it)| match it.location {
-                ItemLocation::Floor(_) => true,
+                ItemLocation::Floor(_) | ItemLocation::Buried(_) => true,
                 ItemLocation::CarriedBy(a) => monster_set.contains(&a),
                 _ => false,
             })

@@ -248,13 +248,12 @@ fn build_cell(world: &SimulationWorld, saw: &LastSeen, seen: bool) -> Cell {
         };
     };
     let (terrain, feature) = ground_view(&ground);
-    let open_pit = ground.sym as usize == cmap::S_pit;
     Cell {
         terrain: Some(terrain),
         seen,
         lit: ground.lit,
         feature,
-        trap: trap.or(open_pit.then_some(Trap::Pit)),
+        trap,
         objects,
         engraving: ground.engraving,
         gas: false,
@@ -350,6 +349,16 @@ fn trap_kind(kind: TrapType) -> Trap {
         TrapType::SleepingGas => Trap::SleepingGasTrap,
         TrapType::Rust => Trap::RustTrap,
         TrapType::Web => Trap::Web,
+        TrapType::SqueakyBoard => Trap::SqueakyBoard,
+        TrapType::BearTrap => Trap::BearTrap,
+        TrapType::Landmine => Trap::LandMine,
+        TrapType::RollingBoulder => Trap::RollingBoulderTrap,
+        TrapType::Hole => Trap::Hole,
+        TrapType::TrapDoor => Trap::TrapDoor,
+        TrapType::MagicPortal => Trap::MagicPortal,
+        TrapType::Statue => Trap::StatueTrap,
+        TrapType::Magic => Trap::MagicTrap,
+        TrapType::VibratingSquare => Trap::VibratingSquare,
     }
 }
 

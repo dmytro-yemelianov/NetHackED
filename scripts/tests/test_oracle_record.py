@@ -45,7 +45,8 @@ class SeedTests(unittest.TestCase):
         record.check_calls(dict(record.META, calls="m_move onscary"), "x")
 
 
-@unittest.skipUnless((record.DRIVER).exists(), "the oracle kit is not built")
+@unittest.skipUnless(record.DRIVER.exists() and (record.nhv.tree(ROOT) / "include").is_dir(),
+                     "the oracle kit is not built, or no C tree")
 class SameGameTwice(unittest.TestCase):
     def test_two_recordings_are_the_same_bytes(self):
         outs = []

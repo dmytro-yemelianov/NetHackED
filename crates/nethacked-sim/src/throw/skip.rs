@@ -25,7 +25,7 @@ pub(super) struct RockSkip {
 pub(crate) fn is_pool(tile: &Tile) -> bool {
     matches!(
         tile,
-        Tile::Moat | Tile::Pool { frozen: false } | Tile::Drawbridge { open: false }
+        Tile::Moat | Tile::Pool | Tile::Water | Tile::Drawbridge { open: false }
     )
 }
 

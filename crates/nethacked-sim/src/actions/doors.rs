@@ -333,13 +333,7 @@ impl SimulationWorld {
         let seen = self.level.memory.contains_key(&at);
         let what = match (&label, solid) {
             (Some(label), _) => Futile::Object(label),
-            (None, true)
-                if seen
-                    || matches!(
-                        tile,
-                        Tile::Stone | Tile::Wall { .. } | Tile::SecretDoor { .. }
-                    ) =>
-            {
+            (None, true) if seen || tile.is_obstructed() => {
                 Futile::Terrain(MAP_SYMS[self.terrain_sym(at)].explain)
             }
             (None, true) => Futile::Unknown,
@@ -351,17 +345,10 @@ impl SimulationWorld {
     }
 }
 
-/// C `IS_FURNITURE(typ)` (rm.h): stairs, ladders, fountains, thrones, sinks,
-/// graves and altars, of those the engine has.
+/// C `IS_FURNITURE(typ)` (rm.h).
 // C: rm.h IS_FURNITURE
 pub(crate) fn is_furniture(tile: &Tile) -> bool {
-    matches!(
-        tile,
-        Tile::Stairs { .. }
-            | Tile::BranchStairs { .. }
-            | Tile::Altar { .. }
-            | Tile::HighAltar { .. }
-    )
+    tile.is_furniture()
 }
 
 impl SimulationWorld {

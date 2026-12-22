@@ -10,7 +10,7 @@ use nethacked_i18n::grammar::an;
 use nethacked_i18n::monnam::{a_monnam, x_monnam, Article, AUGMENT_IT, EXACT_NAME};
 use nethacked_i18n::monnam::{SUPPRESS_NAME, SUPPRESS_SADDLE};
 use nethacked_i18n::{Messages, MonGender};
-use nethacked_types::{Coord, DoorState, Tile, TrapState, TrapType};
+use nethacked_types::{Coord, DoorState, Tile, TrapType};
 
 use super::flight::{closed_door, isok, zap_pos};
 use crate::end::Killer;
@@ -186,7 +186,7 @@ impl SimulationWorld {
         } else {
             // a pit of the map, with no trap record, is in plain sight
             let seen = self.level.traps.get(&at);
-            if seen.is_none_or(|t| t.state == TrapState::Revealed) {
+            if seen.is_none_or(|t| t.tseen) {
                 let name = trapname(ttyp);
                 say(ev, &Messages::pass_right_over(name, self.locale));
             }

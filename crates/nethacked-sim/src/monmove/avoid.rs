@@ -6,7 +6,7 @@
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_data::mondata::{needspick, tunnels};
 use nethacked_data::{ItemKindId as K, Skill};
-use nethacked_types::{BranchId, Coord, ItemClass, Tile, TrapState, TrapType};
+use nethacked_types::{BranchId, Coord, ItemClass, Tile, TrapType};
 
 use super::flags::{ALLOW_M, ALLOW_MDISP};
 use super::traps::ttyp;
@@ -61,7 +61,7 @@ impl SimulationWorld {
         let m = &self.arena.actors[mon];
         if m.tameness > 0 && !m.mon.isminion {
             // pets avoid a trap the hero has seen, usually
-            let hidden = (self.level.traps.get(&c)).is_some_and(|t| t.state == TrapState::Hidden);
+            let hidden = (self.level.traps.get(&c)).is_some_and(|t| !t.tseen);
             if trap.is_some() && !hidden && self.rn2(40) != 0 {
                 return true;
             }
@@ -107,7 +107,7 @@ impl SimulationWorld {
         // not modelled: a tree, which needs an axe (NEED_AXE; M6)
         let need = if closed {
             (!wields(Skill::PickAxe) || !wields(Skill::Axe)).then_some(NEED_PICK_OR_AXE)
-        } else if matches!(tile, Tile::Stone | Tile::Wall { .. }) {
+        } else if matches!(tile, Tile::Stone | Tile::Wall { .. } | Tile::SecretCorr) {
             (!wields(Skill::PickAxe)).then_some(NEED_PICK_AXE)
         } else {
             None
