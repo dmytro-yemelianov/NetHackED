@@ -1,7 +1,7 @@
 # Status
 
-**M6a — Traps and terrain** (v0.11.0): all its cards are merged on `feat/m6a` and the final review (GR21) is repaired; gate 3 is the full check, CI and the PR to `main`. The release is the owner's word. Next: cards A2 and S1, then M6b (`lane/lua` holds its interpreter).
-Latest release: [v0.10.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.10.0) (M5c, [PR #40](https://github.com/dmytro-yemelianov/NetHackED/pull/40), merge `8387d6fe`).
+**M6b — C's Lua levels** (v0.12.0): the design and the plan come next; `lane/lua` holds the interpreter and is merged with them. In flight: cards A2, then S1, of the M6a plan.
+Latest release: [v0.11.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.11.0) (M6a, [PR #49](https://github.com/dmytro-yemelianov/NetHackED/pull/49), merge `a30ce716`).
 The board of M5c is in the git history (`58394458`); its reports are in `~/.cache/nethacked-m5c/reports/`.
 
 | Task | Lane | Model | State | Commit | Note |
@@ -36,7 +36,7 @@ The board of M5c is in the git history (`58394458`); its reports are in `~/.cach
 | Y5 | sim | Opus | done | d885991f | the final review, the engine: GR21 |
 | I3 | agent | Sonnet | done | 34fe4c6f | the final review, clients and records: GR21 |
 | LU1 | lua | Sonnet | done | 38ba0dbf | M6b ahead of its plan: the Lua interpreter, on `lane/lua`; merged after v0.11.0. The scripts that take the latest plan read its plan then: M6b's own plan has to be there first |
-| A2 | agent | Sonnet | waits | | after v0.11.0: batch games of the bots with recordings that replay; added by the owner 2026-12-22 |
+| A2 | agent | Sonnet | running | | after v0.11.0: batch games of the bots with recordings that replay; added by the owner 2026-12-22 |
 | S1 | sim | Sonnet | waits | | after A2: a faster turn (the view cache halves the CPU time in a trial); added by the owner 2026-12-22 |
 
 ## Open, for later milestones
@@ -45,6 +45,6 @@ Each open item is a row of [findings.md](findings.md) with its milestone.
 
 ## Waiting on the owner
 
-- The release of v0.11.0, once the PR of M6a is merged.
+Nothing.
 
 The miwaniza profile's two `PreToolUse` guard hooks are redundant since M5b's K0 and stay until the owner removes them.
