@@ -112,7 +112,7 @@ impl SimulationWorld {
 
     /// C `invault()`: a turn of the hero in a vault; after
     /// `VAULT_GUARD_TIME` of them its guard comes and asks who she is.
-    /// The turn stops in the question ([`Self::turn_after_invault`] ends it).
+    /// The turn stops in the question (`turn_after_invault` ends it).
     // C: vault.c invault
     pub fn invault(&mut self, events: &mut Vec<GameEvent>) {
         if let Some(ask) = self.invault_asks(events) {

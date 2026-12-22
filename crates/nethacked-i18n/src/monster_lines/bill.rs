@@ -45,7 +45,7 @@ pub enum PriceFor {
 /// `check_unpaid_usage`'s line (shk.c:5706-5725).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum UsageFee<'a> {
-    /// A spellbook: "This is no free library, <cad>!  " if shown, and
+    /// A spellbook: `"This is no free library, <cad>!  "` if shown, and
     /// " an additional" with a debt.
     Library {
         cad: Option<&'a str>,
