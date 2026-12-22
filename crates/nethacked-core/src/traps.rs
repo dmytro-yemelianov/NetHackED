@@ -21,10 +21,9 @@ pub fn is_floor_trap(trap_type: TrapType) -> bool {
     )
 }
 
-/// Whether stepping on `trap` triggers it (NetHack 3.7 `dotrap`,
-/// `trap.c:2996-3046`).
+/// Whether stepping on `trap` triggers it. C: part of `dotrap` (trap.c).
 ///
-/// `flying_or_levitating` models `check_in_air` (`trap.c:1086`): it avoids
+/// `flying_or_levitating` models `check_in_air` (trap.c): it avoids
 /// floor traps only. `rn2_5` is the C `rn2(5)` draw (range `0..5`; larger
 /// values are reduced mod 5, never panics); a seen (`Revealed`) trap is
 /// escaped when it is 0 (`already_seen && !rn2(5)`). Disarmed traps never fire.
@@ -41,7 +40,7 @@ pub fn can_trigger_trap(trap: &TrapRecord, flying_or_levitating: bool, rn2_5: u3
     true
 }
 
-/// Triggers `trap` if [`can_trigger_trap`] allows (`trap.c:2996-3046`),
+/// Triggers `trap` if [`can_trigger_trap`] allows,
 /// revealing a hidden trap. Returns the triggered type.
 pub fn trigger_trap(
     trap: &mut TrapRecord,

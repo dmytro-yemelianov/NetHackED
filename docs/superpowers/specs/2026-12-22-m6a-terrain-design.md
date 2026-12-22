@@ -61,8 +61,9 @@ for them; the plan's *Batching* has the numbers.
 - **Markers.** About 385 comments name M6, 241 of them on a call that is not modelled.
 
 **Oracle.** Five scenarios place traps with `des.trap`. The kit's Lua level
-language places every trap type, water, lava, ice, a fountain and a sink, so no
-change of the kit is needed to stage them.
+language places every trap type, water, lava, ice, a fountain and a sink. Two switches
+are added: rooms filled on a plain level, and wizard mode off in the recorded
+part, where C takes other branches.
 
 ## Decisions already made (by the owner)
 
@@ -79,7 +80,7 @@ any of them; calls 1 and 6 change the roadmap.
 
 1. **M6 becomes three releases**, as above.
 2. **Tiles become C's types.** `Tile` gains a variant for each C type it lacks,
-   with C's flags as fields (`looted`, `disturbed`, `blessed`). `Pool { frozen }`
+   with C's flags of rm.h as fields. `Pool { frozen }`
    and `Tile::Pit` go: ice is a type, and a pit is a trap. *Otherwise:* two pits
    in one engine, and `is_pit` has two answers.
 3. **C's timer queue comes forward from M7** (`start_timer`, `run_timers` and
@@ -128,12 +129,14 @@ any of them; calls 1 and 6 change the roadmap.
   levels; the depth of the dungeon. (M6b)
 - The drawbridge, mazes, the vibrating square's invocation, the planes' air and
   water. (M6c)
-- The kick, riding, the ball and chain, the hero's wands of digging and cold,
+- The kick, riding, the ball and chain, the hero's wand of digging and the full
+  port of her zap (the legacy wand of cold freezes through C's function),
   scrolls that make a gas cloud. (M7)
 
 **Anti-goals.** M6a fails, even with green tests, if:
 - a trap has two implementations, or `trap_springs`, `trigger_trap` or
-  `Tile::Pit` remain after gate 1;
+  `Tile::Pit` remain after gate 1, or `disarm_trap`, `can_trigger_trap`,
+  `maketrap_web`, `maketrap_niche` or `push_boulder` after gate 2;
 - a level's traps or furniture are laid by engine code instead of `mklev.c`'s;
 - a function that is ported draws where C does not, or a caller calls a stub
   outside C's place and condition;
@@ -152,7 +155,8 @@ any of them; calls 1 and 6 change the roadmap.
 
 **How tiles change.**
 - **A. A byte of C's type beside the enum.** No churn, but two truths per square.
-- **B. The enum grows.** The compiler lists every `match` to decide.
+- **B. The enum grows.** The compiler lists the exhaustive matches only; X1 lists
+  the others and decides each by its C macro.
 
 **Pick B**, in one Sonnet task before any lane is cut, so that no lane meets it.
 
@@ -161,14 +165,15 @@ any of them; calls 1 and 6 change the roadmap.
 ### Part 1. State, tables and seams (lane `sim`, Sonnet, wave 0)
 
 The tiles, `struct trap`, the level's cell flags (`W_NONDIGGABLE`,
-`W_NONPASSWALL`), the regions, the contexts of picking a lock and digging,
+`W_NONPASSWALL`, `candig`), buried and travelling objects, the regions, the contexts of picking a lock and digging,
 `u.uinwater`, and the modules of the later cards with stubs. No golden moves.
 
 ### Part 2. Helpers (lane `sim`, Opus, wave 0)
 
 What three or more lanes call: `set_utrap`, `reset_utrap`, `deltrap`,
 `maketrap`, `immune_to_trap`, `set_levltyp`, the predicates of water and depth,
-`thitm`, and C's timer queue.
+`thitm`, `make_grave`, and C's timer queue; and the calls that done ports owe
+to them.
 
 ### Part 3. Oracle (lane `oracle`, Sonnet, wave 0)
 
@@ -188,7 +193,8 @@ C's traps with all their fields, and the regions.
 
 - `lock`: locks; then `#untrap` and trapped boxes.
 - `feature`: fountains and sinks; then thrones and `#sit`.
-- `dig`: what is buried, objects that fall between levels, iron bars, `scatter`.
+- `dig`: what is buried, objects that fall between levels, iron bars, `scatter`,
+  and the boulder the hero pushes (`moverock`).
 
 ### Part 6. Wave 3
 
@@ -196,7 +202,8 @@ The markers that name M6a, the APIs, both frontends, the cleanup and v0.11.0.
 
 ## Exit
 
-Rows of [objects-dungeon.md](../../parity/objects-dungeon.md):
+Rows of [objects-dungeon.md](../../parity/objects-dungeon.md),
+[hero.md](../../parity/hero.md) and [flow-ui.md](../../parity/flow-ui.md):
 
 | Row | Planned | Cards |
 |---|---|---|
@@ -208,14 +215,27 @@ Rows of [objects-dungeon.md](../../parity/objects-dungeon.md):
 | objects-dungeon "Teleport within level" | ✅ | E1 |
 | objects-dungeon "Teleport control" | ✅ | X1, E1 |
 | objects-dungeon "Level teleport" | 🟡 (depth: M6b) | E1 |
-| objects-dungeon "Fountains, sinks, thrones, graves, trees, iron bars, ladders, altars in rooms" | 🟡 (trees, ladders and bars are placed by M6b's levels) | M1, F1, F2 |
-| objects-dungeon "Doors, secret doors, secret corridors" | ✅ | X1, Q1 |
+| objects-dungeon "Fountains, sinks, thrones, graves, trees, iron bars, ladders, altars in rooms" | 🟡 (niches have iron bars; M6b's levels place the rest, trees and ladders) | M1, F1, F2 |
+| objects-dungeon "Doors, secret doors, secret corridors" | ✅ | X1, M1 |
 | objects-dungeon "Locked doors in levels" | ✅ | L1 |
 | objects-dungeon "Keys, lock picks, credit cards" | ✅ | L1 |
 | objects-dungeon "#force (open locked box with weapon)" | ✅ | L1 |
 | objects-dungeon "Pick-axe / mattock digging" | ✅ | D1 |
 | objects-dungeon "Digging (dig.c: dig down, holes, through rock)" | 🟡 (the hero's wand: M7) | D1, D2 |
 | objects-dungeon "Gas clouds / regions" | 🟡 (the scroll: M7) | R1 |
+| hero "Swimming/drowning, water/lava entry" | ✅ | W1 |
+| hero "#sit (on traps, items, water, lava)" | 🟡 (`altar_wrath`: M7) | F2 |
+| hero "Quaffing from a fountain" | 🟡 (the wish, being sick: M7) | F1 |
+| hero "Dipping into a fountain (Excalibur, water moccasins, nymph, demon wish)" | 🟡 (the wish: M7) | F1 |
+| hero "Fountain drying up / gems" | ✅ | F1 |
+| hero "Sinks (quaff, kick, ring identification, dip)" | 🟡 (the kick: M7) | F1 |
+| hero "Levitation timeout and landing" | ✅ | T1, W1 |
+| hero "Boulder pushing" | ✅ | D2 |
+| flow-ui "`#sit` (M-s)" | ✅ | F2, A1, N1, B1 |
+| flow-ui "`#force` (M-f)" | ✅ | L1, A1, N1, B1 |
+| flow-ui "`#untrap` (M-u)" | ✅ | T4, A1, N1, B1 |
+| flow-ui "`^T` teleport" | ✅ | E1, A1, N1, B1 |
+| flow-ui "`#dip` (M-d)" | 🟡 (`potion_dip`: M7) | F1, A1, N1, B1 |
 
 ## Done when
 
@@ -237,9 +257,11 @@ Rows of [objects-dungeon.md](../../parity/objects-dungeon.md):
 - **Stubs called at the wrong place** cost M5c a repair at two gates. X1 writes a
   stub's body and calls none. The porter of the caller makes the call, at C's
   place and under C's condition; `call_tree.py --seams` lists those calls.
-- **Falling changes the level in the middle of a move.** C defers it
-  (`schedule_goto`, `deferred_goto`); so does the engine, at C's place in
-  `moveloop`.
+- **Falling changes the level in the middle of a move.** C defers a
+  trap's fall and a level teleport (`schedule_goto`, `deferred_goto`); a hole
+  the hero digs calls `goto_level` at once. So does the engine.
+- **Several lanes owe calls to one done function** (`zap_over_floor`,
+  `domove_core`). The plan's table *Shared callers* gives each to one card.
 
 ## Left to the builder
 

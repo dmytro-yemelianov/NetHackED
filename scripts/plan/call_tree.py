@@ -860,14 +860,15 @@ def seams(t, meta):
             continue
         for g, how in t.c.edges(f):
             y = home.get(g)
-            if y is None or y in makes_calls or meta.get(y, (0,))[0] in (None, 0):
+            if y is None or y in makes_calls or meta.get(y, (None,))[0] is None:
                 continue
             if t.r.ports.get(g) and callable_(g):
                 continue  # an engine port of C's name: `--calls`, or the plan's table in `check_seams`, reports it
             if written(t, k, g):
                 continue
             done[g].append((k, f.get("sites", {}).get(g[1], [])))
-            stubs.setdefault(g, (y, set()))[1].add("X1")
+            if meta[y][0] != 0:  # a wave 0 card lands before the lanes: its functions need no stub
+                stubs.setdefault(g, (y, set()))[1].add("X1")
     return calls, stubs, done
 
 
@@ -989,9 +990,13 @@ def render_seams(t, meta):
             "| Callee (card) | Callers (C line of the call) |", "|---|---|"]
     if not done:
         out[-2:] = ["none"]
-    for g, cs in sorted(done.items(), key=lambda x: (order(stubs[x[0]][0]), x[0][1])):
+    card_of = {}
+    for card in sorted(t.plan_tree(), key=order):
+        for k in t.plan_tree()[card]:
+            card_of.setdefault(k, card)
+    for g, cs in sorted(done.items(), key=lambda x: (order(card_of[x[0]]), x[0][1])):
         who = "; ".join(f"`{k[1]}` ({k[0]}:{','.join(map(str, s))})" if s else f"`{k[1]}` ({k[0]})" for k, s in sorted(cs))
-        out.append(f"| `{g[1]}` ({stubs[g][0]}) | {who} |")
+        out.append(f"| `{g[1]}` ({card_of[g]}) | {who} |")
     ld = later_draws(t)
     out += ["", "## Calls into later milestones that draw", "",
             "A marker at one of these leaves C's draws out: the card's trace parts from C there. Port the callee",

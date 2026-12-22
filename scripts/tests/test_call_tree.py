@@ -452,7 +452,7 @@ class StubsAndSeams(unittest.TestCase):
                         "test": False, "calls": ["attack", "grab"]})
         if not stub:
             (d / "crates" / "x" / "src" / "lib.rs").write_text("// C: a.c grab\npub fn grab(&self) {\n    1;\n}\n")
-        r = ct.Rust(fns, d / "crates", self.c)
+        r = self.done_rust = ct.Rust(fns, d / "crates", self.c)
         plan = d / "done.md"
         plan.write_text("## Wave 1\n\n### Task G1: the grab (Opus, lane `grab`)\n\n**Ports** `grab`\n" + table)
         t = ct.Tree(self.c, r, {"files": {"a.c": "M5c", "b.c": "M7"}, "functions": {}}, plan, "M5c")
@@ -469,6 +469,16 @@ class StubsAndSeams(unittest.TestCase):
         self.assertEqual(len(left), 1, left)
         self.assertIn("`attack` still does not call it", left[0])
         self.assertEqual(self.done_caller("    grab();", table=table, stub=False), [])
+
+    def test_a_done_port_owes_its_call_to_a_wave_0_card_too_and_no_stub(self):
+        self.done_caller("")  # writes done.md and done.rs
+        plan = Path(self.tmp.name) / "done.md"
+        plan.write_text(plan.read_text().replace("## Wave 1", "## Wave 0"))
+        t = ct.Tree(self.c, self.done_rust, {"files": {"a.c": "M5c", "b.c": "M7"}, "functions": {}}, plan, "M5c")
+        _, stubs, done = ct.seams(t, ct.card_meta(plan))
+        self.assertIn(("a.c", "grab"), done)
+        self.assertNotIn(("a.c", "grab"), stubs)
+        self.assertIn("| `grab` (G1) | `attack`", ct.render_seams(t, ct.card_meta(plan)))
 
     def test_a_done_call_counts_once_it_reaches_the_stub(self):
         self.assertIn(("a.c", "grab"), self.done_caller(""))

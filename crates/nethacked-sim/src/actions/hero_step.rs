@@ -61,8 +61,9 @@ impl SimulationWorld {
         })
     }
 
-    /// The hero pushes the boulder at `at` one square towards `dir`
-    /// (C `moverock`). A boulder that will not budge costs no time.
+    /// The hero pushes the boulder at `at` one square towards `dir`.
+    /// A boulder that will not budge costs no time.
+    // C: part of `moverock` (hack.c)
     pub(crate) fn push_boulder(
         &mut self,
         boulder_id: ItemId,
@@ -166,12 +167,13 @@ impl SimulationWorld {
         w.intrinsic & TIMEOUT == 1 && w.extrinsic == 0 && w.intrinsic & !(I_SPECIAL | TIMEOUT) == 0
     }
 
-    /// A trap at `at` springs on the hero (C `dotrap`).
+    /// A trap at `at` springs on the hero.
+    // C: part of `dotrap` (trap.c)
     fn spring_trap_on_hero(&mut self, at: Coord) -> Vec<GameEvent> {
         // C trap.c check_in_air: Levitation, or Flying && !plunged (a hero
         // stepping on a trap has not plunged)
         let is_flying = self.levitation() || self.flying();
-        // C `rn2(5)` seen-trap escape draw, once per encounter (trap.c:3040).
+        // C `rn2(5)` seen-trap escape draw, once per encounter (C: part of `dotrap`, trap.c).
         let rn2_5: u32 = if self.level.traps.contains_key(&at) {
             self.rn2(5) as _
         } else {

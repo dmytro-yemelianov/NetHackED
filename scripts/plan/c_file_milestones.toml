@@ -155,6 +155,11 @@
 
 # Per function, over its file: owners decided one by one.
 [functions]
+# reached from dodip and moverock (M6a), used by spells and by being sick (M7)
+"dog.c make_familiar" = "M7"
+"dog.c pick_familiar_pm" = "M7"
+"minion.c free_emin" = "M7"
+"mondata.c cantvomit" = "M7"
 # C's plumbing: the engine keeps objects, timers' arguments and directions in its own types
 "hack.c obj_to_any" = "ui"
 "hack.c long_to_any" = "ui"
