@@ -43,13 +43,24 @@ test('a line, a direction, a square and an item have their controls', () => {
   assert.equal(barFor(prompt('Text'), words).kind, 'text');
   assert.equal(barFor(prompt('Direction'), words).pad.length, 11);
   assert.deepEqual(keys(barFor(prompt('Position'), words)), ['.', 'Escape']);
-  const item = barFor(prompt('Item', { candidates: [{ letter: 'a' }, { letter: 'd' }] }), words);
-  assert.deepEqual(item.pad.map((b) => b.key), ['a', 'd']);
+  const [a, b] = [{ letter: 'a' }, { letter: 'b' }];
+  // the buttons are the rows of the list: its letters, bare hands, the way to the other list
+  const asked = (candidates, all, text, whole) => {
+    const s = prompt('Item', { candidates, all });
+    s.pending.prompt.text = text;
+    s.pending.pick = { whole, at: 0 };
+    const made = barFor(s, words);
+    return [made.pad.map((x) => x.key).join(''), keys(made).join(' ')];
+  };
+  assert.deepEqual(asked([a], [a, b], 'Wear? [a or ?*]', false), ['a', '* Escape']);
+  assert.deepEqual(asked([a], [a, b], 'Wear? [a or ?*]', true), ['ab', '? Escape']);
+  assert.deepEqual(asked([a], [a, b], 'Wield? [- a or ?*]', false), ['-a', '* Escape']);
+  assert.deepEqual(asked([a, b], [a, b], 'Drop? [ab or ?*]', false), ['ab', 'Escape'], 'nothing more to show');
 });
 
 test('--More-- and a text window come before the question; the picker has no bar', () => {
   assert.equal(barFor(state({ messages: ['x'] }), words).kind, 'page');
-  assert.equal(barFor({ ...prompt('Item', { candidates: [] }), overlay: ['x'] }, words).kind, 'page');
+  assert.equal(barFor({ ...prompt('Item', { candidates: [], all: [] }), overlay: ['x'] }, words).kind, 'page');
   assert.equal(barFor(state({ mode: 'pick' }), words), null);
 });
 

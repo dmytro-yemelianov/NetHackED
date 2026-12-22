@@ -6,7 +6,7 @@
 import { BASE, BUILD, params, canvas, term, pixel } from './env.js';
 import { state } from './state.js';
 import { STR } from './strings.js';
-import { menuHeadings, menuLines, menuTapKey } from './prompt.js';
+import { itemList, menuHeadings, menuLines, menuTapKey } from './prompt.js';
 import { helpKey, helpOpen, helpWindow } from './help.js';
 import { facingKey, REPEAT_MS } from './fp-keys.js';
 import { corner, heroAt, stepKey } from './mini.js';
@@ -33,6 +33,7 @@ async function load() {
   ink = letters;
   await hallReady();
   view.setMap(false);
+  view.setSound({ on: false }); // until the page has a switch for it
   view.onFrame(mapEye);
 }
 
@@ -50,9 +51,23 @@ function sheet(line) {
   if (help) return help;
   const win = state.messages.length ? null : state.overlay || menuLines();
   if (!win) return null;
+  const asked = !state.overlay && itemList();
+  if (asked) return itemSheet(line, asked);
   const top = line.trimEnd() ? [line.trimEnd(), ''] : [];
   above = top.length;
   return { lines: [...top, ...win], heads: menuHeadings().map((i) => i + above) };
+}
+
+// An item question: its words without C's letters in brackets, which the list says better, then
+// every row with its picture. The engine scrolls it.
+function itemSheet(line, { rows, at }) {
+  const said = line.trimEnd().replace(/\s*\[[^[\]]*\]$/, '').split(/ {2,}/).filter(Boolean);
+  above = said.length;
+  return {
+    lines: [...said, ...rows.map((r) => r.text)],
+    heads: said.map((_, i) => i),
+    list: { pick: above + at, things: [...said.map(() => ''), ...rows.map((r) => r.thing)] },
+  };
 }
 
 // The small window: beside the terminal if there is room, else over a corner of the map.
@@ -104,7 +119,7 @@ export function fpSync(line, rowHtml) {
   const full = shown === 'full', hall = full && inHall();
   if (!hall) view?.hall(null);
   const over = full ? sheet(line) : null;
-  if (full) view.words(hall ? '' : line.trimEnd(), over?.lines, over?.heads);
+  if (full) view.words(hall ? '' : line.trimEnd(), over?.lines, over?.heads, over?.list);
   document.body.classList.toggle('fp-sheet', Boolean(over));
   document.body.classList.toggle('fp-hall', hall);
   document.body.classList.toggle('fp', full);
@@ -154,7 +169,12 @@ export async function fpSmall(redraw) {
 // A tap on a menu's row picks it; elsewhere it turns a text's page or closes the keys.
 function tapSheet(e, redraw) {
   if (helpOpen()) return helpKey('Escape', redraw);
-  const menu = menuLines(), at = view.sheetLine(e);
+  const menu = menuLines(), at = view.sheetLine(e), asked = !state.overlay && itemList();
+  if (asked) {
+    const key = at >= above && asked.rows[at - above]?.key;
+    if (key) window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    return;
+  }
   const key = menu ? at >= above && state.pending.search === null && menuTapKey(at - above) : ' ';
   if (key) window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 }

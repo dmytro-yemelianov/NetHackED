@@ -143,6 +143,42 @@ export async function runFlows(lang) {
     done();
   });
 
+  test(tag('an item question lists its things at once; arrows and Enter pick one'), () => {
+    hero(STACK);
+    keys('t');
+    through();
+    assert.equal(id(), 'getobj:throw');
+    const { candidates, all } = state.pending.prompt.kind.Item;
+    assert.ok(candidates.length > 0 && candidates.length < all.length);
+    const letters = () => menuLines().map((l) => l[2]).join('');
+    assert.equal(letters(), `${candidates.map((c) => c.letter).join('')}*`);
+    assert.ok(menuLines()[0].startsWith(`> ${candidates[0].letter} - ${candidates[0].name}`));
+    keys('*');
+    assert.equal(letters(), `${all.map((c) => c.letter).join('')}?`);
+    keys('?');
+    keys('<ArrowUp>', '<Enter>'); // the last row is the way to the whole pack
+    assert.equal(letters(), `${all.map((c) => c.letter).join('')}?`);
+    const at = all.findIndex((c) => c.letter === candidates[0].letter);
+    keys(...Array(at).fill('<ArrowDown>'), '<Enter>');
+    assert.equal(state.pending.kind, 'Direction', 'thrown: asks where');
+    assert.equal(menuLines(), null, 'the list is gone');
+    assert.deepEqual(state.pending.answers, [{ Item: candidates[0].letter }]);
+  });
+
+  test(tag('a count goes with the picked row, and a click on a row is its letter'), () => {
+    hero(STACK);
+    keys('d');
+    through();
+    const { all } = state.pending.prompt.kind.Item;
+    const row = all.findIndex((c) => /\b5\b/.test(c.name));
+    assert.ok(row >= 0, all.map((c) => c.name).join());
+    assert.equal(t.menuTapKey(row), all[row].letter);
+    keys('2', ...Array(row).fill('<ArrowDown>'), '<Enter>');
+    through();
+    done();
+    assert.match(names(), /\b3\b/);
+  });
+
   test(tag('C names an object: a menu, an item, a line as typed'), () => {
     hero();
     keys('C', 'i');

@@ -12,7 +12,7 @@ let open = false, top = 0, all = null, page = 1;
 function rows() {
   const h = STR.help;
   const commands = JSON.parse(wasm.help_json(LANG)).map(([k, t]) => [keyLabel(k), t]);
-  return keyRows([[h.windows, h.windowKeys], [h.fp, h.fpKeys], [h.map, h.mapKeys], [h.commands, commands]]);
+  return keyRows([[h.windows, h.windowKeys], [h.fp, h.fpKeys], [h.map, h.mapKeys], [h.ask, h.askKeys], [h.commands, commands]]);
 }
 
 export const helpOpen = () => open;

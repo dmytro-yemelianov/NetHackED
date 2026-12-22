@@ -2,6 +2,8 @@
 // a button sends a key that the page already takes, or a command by the name
 // the engine knows it by; no rule and no key binding is kept here.
 
+import { pickRows } from './pick-list.js';
+
 const key = (k, label) => ({ key: k, label: label ?? k });
 const cmd = (name, label) => ({ cmd: name, label });
 
@@ -37,8 +39,10 @@ function promptBar(p, w, fp) {
   if (p.kind === 'Position') return bar('position', [key('.', w.here), esc]);
   if (p.kind === 'Page') return bar('page', [key(' ', w.more), esc]);
   if (p.kind === 'Item') {
-    const letters = p.prompt.kind.Item.candidates.map((it) => key(it.letter));
-    return bar('item', [key('?', '?'), esc], letters);
+    // a button for each row of the list; the way to the other list stands by Esc
+    const rows = pickRows(p.prompt.kind.Item, p.prompt.text ?? '', Boolean(p.pick?.whole), {}).map((r) => key(r.key));
+    const turns = (b) => b.key === '*' || b.key === '?';
+    return bar('item', [...rows.filter(turns), esc], rows.filter((b) => !turns(b)));
   }
   const choices = p.prompt.kind.YesNo.choices;
   const names = { y: w.yes, n: w.no, q: w.quit, a: w.all };

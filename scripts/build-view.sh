@@ -25,7 +25,7 @@ mkdir -p "$out"
 CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$PWD/target}/view \
   wasm-pack build "$src/crates/nethacked-view-web" --release --target web --out-dir "$out/pkg"
 rm -f "$out/pkg/.gitignore"
-cp "$src"/web/view/{embed,art,present,size}.js "$out/"
+cp "$src"/web/view/{embed,art,present,size,sound}.js "$out/"
 cp -R "$src/web/view/glyphs" "$src/web/view/assets" "$out/"
 echo "$rev" > "$out/REV"
 echo "web/view/ built from nethacked-view ${rev:0:7}"
