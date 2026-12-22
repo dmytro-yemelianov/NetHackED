@@ -106,7 +106,7 @@ impl SimulationWorld {
 
     /// The hero's gold is gone.
     // C: sit.c take_gold
-    fn take_gold(&mut self, events: &mut Vec<GameEvent>) {
+    pub(crate) fn take_gold(&mut self, events: &mut Vec<GameEvent>) {
         let mut lost_money = std::mem::take(&mut self.player_gold) > 0;
         for otmp in self.invent() {
             if self.oclass(otmp) == Some(ItemClass::Coin) {

@@ -239,4 +239,14 @@ const KILLERS: &[(&str, &str)] = &[
     ("contaminated water", "отруєна вода"),
     ("sipping boiling water", "ковток окропу"),
     ("fell onto a sink", "падіння на раковину"),
+    ("cursed throne", "проклятий трон"),
+    ("electric chair", "електричний стілець"),
+    ("acidic chair", "кислотний стілець"),
+    (
+        "a bad experience sitting on a throne",
+        "лихий досвід сидіння на троні",
+    ),
+    ("sitting on an iron spike", "сидіння на залізному шипі"),
+    ("sitting in lava", "сидіння в лаві"),
+    ("sitting on lava", "сидіння на лаві"),
 ];

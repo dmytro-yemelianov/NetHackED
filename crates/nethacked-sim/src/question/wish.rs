@@ -5,6 +5,7 @@
 use nethacked_arena::ItemId;
 use nethacked_core::Reply;
 use nethacked_i18n::Messages;
+use nethacked_types::Coord;
 use serde::{Deserialize, Serialize};
 
 use super::{PendingQuestion, QuestionKind, QuestionView};
@@ -22,6 +23,10 @@ pub enum WishGiver {
     Wand(ItemId),
     /// The djinni of a rubbed lamp (apply.c `dorub`): the magic lamp is known.
     Lamp,
+    /// The throne at this place (sit.c `throne_sit_effect`): it may vanish.
+    Throne(Coord),
+    /// Vlad's throne (sit.c `special_throne_effect`): its power is spent.
+    VladsThrone(Coord),
 }
 
 /// zap.c `makewish`: the tries so far (`tries` of MAXWISHTRY), and what

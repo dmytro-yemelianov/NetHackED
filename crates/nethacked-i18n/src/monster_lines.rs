@@ -30,6 +30,7 @@ mod ray; // the ray, the breath and explosions
 mod seduce; // a foocubus's seduction
 mod shk; // the shopkeeper (S1)
 mod sink; // sinks, and what she may drink from or dip into (M6a F1)
+mod sit; // sitting, thrones and eggs (M6a F2)
 mod tele; // teleports and changes of level (M6a E1)
 mod temple; // the temple's priest and the vault's guard (T1, V1)
 mod throw; // missiles, knockback and hurtling
@@ -68,6 +69,7 @@ pub use ray::door::DoorLoss;
 pub use ray::ZhituLine;
 pub use seduce::{Endearment, NightLine, TakeOffWhy};
 pub use sink::{BackUp, DipInto, DrinkFrom, SinkLine, Tap};
+pub use sit::{SitLine, ThroneLine};
 pub use tele::{MonLeavesBy, SurfaceBy, TeleLack};
 pub use temple::{GodRoar, GuardSays, PriestThanks, VaultLine};
 pub use trap::{MonSelfTouch, SelfTouch};

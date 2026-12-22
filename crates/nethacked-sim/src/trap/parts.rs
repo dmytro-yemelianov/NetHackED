@@ -16,13 +16,14 @@ pub(crate) enum Part {
     Spine,
     Face,
     Finger,
+    Eye,
 }
 
-/// `ARM`, `FOOT`, `HEAD`, `SPINE`, `FACE` and `FINGER` of one of
+/// `ARM`, `FOOT`, `HEAD`, `SPINE`, `FACE`, `FINGER` and `EYE` of one of
 /// `mbodypart`'s tables.
-type Parts = [&'static str; 6];
+type Parts = [&'static str; 7];
 
-const HUMANOID: Parts = ["arm", "foot", "head", "spine", "face", "finger"];
+const HUMANOID: Parts = ["arm", "foot", "head", "spine", "face", "finger", "eye"];
 const JELLY: Parts = [
     "pseudopod",
     "pseudopod root",
@@ -30,9 +31,18 @@ const JELLY: Parts = [
     "surface",
     "front",
     "pseudopod extension",
+    "dark spot",
 ];
-const ANIMAL: Parts = ["forelimb", "rear claw", "head", "spine", "face", "foreclaw"];
-const BIRD: Parts = ["wing", "foot", "head", "spine", "face", "wing"];
+const ANIMAL: Parts = [
+    "forelimb",
+    "rear claw",
+    "head",
+    "spine",
+    "face",
+    "foreclaw",
+    "eye",
+];
+const BIRD: Parts = ["wing", "foot", "head", "spine", "face", "wing", "eye"];
 const HORSE: Parts = [
     "foreleg",
     "rear hoof",
@@ -40,6 +50,7 @@ const HORSE: Parts = [
     "backbone",
     "face",
     "forehoof",
+    "eye",
 ];
 const SPHERE: Parts = [
     "appendage",
@@ -48,8 +59,17 @@ const SPHERE: Parts = [
     "body",
     "body",
     "tentacle",
+    "optic nerve",
 ];
-const FUNGUS: Parts = ["mycelium", "root", "cap area", "root", "front", "hypha"];
+const FUNGUS: Parts = [
+    "mycelium",
+    "root",
+    "cap area",
+    "root",
+    "front",
+    "hypha",
+    "visual area",
+];
 const VORTEX: Parts = [
     "region",
     "lower current",
@@ -57,6 +77,7 @@ const VORTEX: Parts = [
     "currents",
     "front",
     "minor current",
+    "eye",
 ];
 const SNAKE: Parts = [
     "vestigial limb",
@@ -65,6 +86,7 @@ const SNAKE: Parts = [
     "length",
     "face",
     "large scale",
+    "eye",
 ];
 const WORM: Parts = [
     "anterior segment",
@@ -73,6 +95,7 @@ const WORM: Parts = [
     "length",
     "clitellum",
     "setae",
+    "light sensitive cell",
 ];
 const SPIDER: Parts = [
     "pedipalp",
@@ -81,6 +104,7 @@ const SPIDER: Parts = [
     "abdomen",
     "face",
     "pedipalp",
+    "eye",
 ];
 const FISH: Parts = [
     "fin",
@@ -89,6 +113,7 @@ const FISH: Parts = [
     "dorsal fin",
     "premaxillary",
     "pelvic axillary",
+    "eye",
 ];
 
 /// The table of `ptr`'s kind of body.
@@ -138,6 +163,7 @@ pub(crate) fn mbodypart(ptr: &MonsterDef, part: Part) -> &'static str {
         ('y', Part::Arm | Part::Finger) => "ray", // S_LIGHT
         ('y', _) => "beam",
         (_, Part::Head) if is(M::STALKER) => "head",
+        (_, Part::Eye) if is(M::FLOATING_EYE) => "cornea",
         _ => parts_of(ptr)[part as usize],
     }
 }
