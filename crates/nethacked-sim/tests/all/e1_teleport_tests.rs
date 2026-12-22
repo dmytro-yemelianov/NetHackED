@@ -10,14 +10,14 @@ mod one_hero;
 mod pack_hero;
 
 use nethacked_arena::ItemLocation;
-use nethacked_core::Reply;
-use nethacked_data::{ItemKindId as K, WornMask};
+use nethacked_core::{Reply, RunMode};
+use nethacked_data::{ItemKindId as K, Prop, WornMask};
 use nethacked_dungeon::room::rtype::VAULT;
 use nethacked_dungeon::room::{Rect, Room, RoomType};
 use nethacked_sim::oracle::{self, replay_turns};
 use nethacked_sim::question::PendingQuestion;
 use nethacked_sim::{ActionAst, Buc, Coord, SimulationWorld};
-use nethacked_types::{BranchId, TrapType};
+use nethacked_types::{BranchId, Direction, TrapType};
 
 use crate::temple_tests::{before, said};
 use pack_hero::{act, carry_spe, hero, index};
@@ -280,4 +280,69 @@ fn a_corpse_of_no_place_lands_anywhere_good() {
     };
     assert!((8..=12).contains(&at.x) && (3..=7).contains(&at.y));
     assert_ne!(at, w.hero_coord(), "goodpos keeps the hero's square");
+}
+
+/// A hero with teleport control whose Fumbling runs out this turn, west of
+/// an unseen trap of `typ`.
+fn fumbles_before(typ: TrapType) -> SimulationWorld {
+    let mut w = hero();
+    let ring = carry_spe(&mut w, K::RIN_TELEPORT_CONTROL, Buc::Uncursed, 0);
+    w.setworn(Some(ring), WornMask::W_RINGL);
+    let fumble = w.hero_props.get_mut(Prop::Fumbling);
+    (fumble.extrinsic, fumble.intrinsic) = (WornMask::W_ARMG.bits(), 1);
+    w.maketrap(Coord::new_unchecked(11, 5), typ, &mut Vec::new());
+    w
+}
+
+/// Whether the hero trips in the turn that the last of `replies` ends. The
+/// game is saved and loaded at each question.
+fn trips(mut w: SimulationWorld, action: ActionAst, replies: &[Reply]) -> bool {
+    let turn = w.scheduler.turn;
+    act(&mut w, action);
+    for reply in replies {
+        assert!(w.pending.is_some(), "{reply:?}");
+        assert_eq!((w.scheduler.turn, w.multi_reason()), (turn, None));
+        w = serde_json::from_str(&serde_json::to_string(&w).unwrap()).unwrap();
+        answer(&mut w, reply.clone());
+    }
+    assert!(w.pending.is_none() && w.scheduler.turn > turn);
+    let tripped = w.multi_reason() == Some("fumbling");
+    // the step counts for its own turn only
+    w.hero.afflictions.transient.helpless = 0;
+    w.moveloop.multi_reason = None;
+    w.hero_props.get_mut(Prop::Fumbling).intrinsic = 1;
+    act(&mut w, ActionAst::Wait);
+    assert_eq!(w.multi_reason(), None);
+    tripped
+}
+
+// C: hack.c:2968, before the trap asks; allmain.c:513, before the next
+// command only; timeout.c:905
+#[test]
+fn a_step_onto_a_trap_that_asks_is_a_move() {
+    let east = ActionAst::Move(Direction::East);
+    let run = ActionAst::Run(Direction::East, RunMode::Shift);
+    let text = |s: &str| Reply::Text(s.into());
+    let to = Reply::Position(Coord::new_unchecked(8, 3));
+    let level = |action: &ActionAst, replies: &[Reply]| {
+        trips(
+            fumbles_before(TrapType::LevelTeleport),
+            action.clone(),
+            replies,
+        )
+    };
+    for action in [&east, &run] {
+        assert!(level(action, &[Reply::Quit]), "{action:?}");
+        assert!(level(action, &[text("3")]), "to another level");
+        assert!(level(action, &[text("down"), text("0"), Reply::No]));
+        let w = fumbles_before(TrapType::Teleport);
+        // a wrong kind of answer asks again
+        assert!(trips(w, action.clone(), &[Reply::Yes, to.clone()]));
+    }
+
+    // a scroll that asks the same is no move
+    let mut w = fumbles_before(TrapType::LevelTeleport);
+    let scroll = carry_spe(&mut w, K::SCR_TELEPORTATION, Buc::Cursed, 0);
+    let read = ActionAst::Read(index(&w, scroll));
+    assert!(!trips(w, read, &[text("down"), Reply::Quit]));
 }

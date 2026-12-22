@@ -169,7 +169,7 @@ impl SimulationWorld {
         if spent_time && !kicked {
             self.kickedloc = None;
         }
-        let umoved = std::mem::take(&mut self.move_ctx.pulled_in_lava) || moved;
+        let umoved = self.umoved_now(moved, spent_time);
         events.extend(self.process_turn_ticks(spent_time, umoved));
 
         if spent_time {
@@ -188,6 +188,18 @@ impl SimulationWorld {
         self.find_ac();
 
         self.record_events(events);
+    }
+
+    /// C `u.umoved` for the turn's ticks after an action that `moved` her or
+    /// not. While a question holds the action's time, the flag waits with it;
+    /// the action that settles the question takes it, once.
+    // C: allmain.c moveloop_core
+    fn umoved_now(&mut self, moved: bool, spent_time: bool) -> bool {
+        let pulled = std::mem::take(&mut self.move_ctx.pulled_in_lava);
+        let held = std::mem::take(&mut self.move_ctx.umoved_held);
+        let umoved = moved || pulled || held;
+        self.move_ctx.umoved_held = umoved && !spent_time && self.pending.is_some();
+        umoved
     }
 
     pub(super) fn handle_search(&mut self) -> Vec<GameEvent> {
