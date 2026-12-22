@@ -5,21 +5,16 @@ use wasm_bindgen::prelude::*;
 
 use crate::status::WIDTH;
 use crate::WasmGameSession;
-use nethacked_types::Locale;
 
 #[wasm_bindgen]
 impl WasmGameSession {
     /// The scene now, as JSON of the contract, with C's two status lines
     /// (options as in `statusJson`). Each call is a scene of its own: `seq`
     /// goes up by one, and starts at 1 in a new or restored game. The page
-    /// draws the messages itself. The lines are English in every language:
-    /// the view's font has ASCII only.
+    /// draws the messages itself.
     #[wasm_bindgen(js_name = sceneJson)]
     pub fn scene_json(&mut self, show_time: bool, show_exp: bool) -> String {
-        let shown = self.session.world().locale;
-        self.session.world_mut().set_locale(Locale::En);
         let status = self.session.status_lines(WIDTH, show_time, show_exp);
-        self.session.world_mut().set_locale(shown);
         let scene = self.scenes.translate_session(&self.session, &[], &status);
         serde_json::to_string(&scene).unwrap_or_default()
     }
@@ -52,12 +47,10 @@ mod tests {
     }
 
     #[test]
-    fn a_scene_leaves_the_language_as_it_was() {
+    fn the_status_is_in_the_games_language() {
         let mut s = WasmGameSession::new_with_character(7, "valkyrie", "human", "B").unwrap();
         s.set_locale("uk").unwrap();
-        let before = s.status_value(true, false).to_string();
-        assert!(s.scene_json(true, false).contains("Dlvl:1"));
-        assert_eq!(s.get_locale(), "uk");
-        assert_eq!(s.status_value(true, false).to_string(), before);
+        let scene: serde_json::Value = serde_json::from_str(&s.scene_json(true, false)).unwrap();
+        assert_eq!(scene["hud"]["status"], s.status_value(true, false)["lines"]);
     }
 }
