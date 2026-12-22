@@ -6,14 +6,14 @@
 import { BASE, BUILD, params, canvas, term, pixel } from './env.js';
 import { state } from './state.js';
 import { STR } from './strings.js';
-import { menuLines } from './prompt.js';
+import { menuHeadings, menuLines, menuTapKey } from './prompt.js';
+import { helpKey, helpOpen, helpWindow } from './help.js';
 import { facingKey, REPEAT_MS } from './fp-keys.js';
 import { corner, heroAt, stepKey } from './mini.js';
-import { mapDraw, mapWhole } from './minimap.js';
+import { mapDraw, mapEye, mapWhole } from './minimap.js';
 import { cellBox } from './cells.js';
 
 const stage = document.getElementById('fp');
-const words = document.getElementById('fp-words');
 const button = document.getElementById('fp-toggle');
 let on = false, small = false, view = null, loading = null, acted = -Infinity;
 let shown = null; // null, 'full' or 'small'
@@ -29,11 +29,27 @@ async function load() {
     stage.style.setProperty('--u', `${unit}px`);
   });
   view.setMap(false);
+  view.onFrame(mapEye);
 }
 
-// Whether the terminal has something to show that the view has not.
-const terminal = () => !state.session || !['play', 'prev', 'prompt', 'over'].includes(state.mode)
-  || Boolean(state.overlay || state.cursor || menuLines());
+// Whether the terminal has something to show that the view has not. The large view has a sheet
+// for a menu, a text and the keys; the small picture has none.
+const terminal = () => !state.session || !['play', 'prev', 'prompt', 'over', 'overlay'].includes(state.mode)
+  || Boolean(state.cursor || (!on && (state.overlay || menuLines() || helpOpen())));
+
+// The sheet's lines, or null. A window waits for the --More-- of the lines before it; the top
+// line (a menu's count) stays in sight as the first.
+let above = 0; // the lines over a window's own
+function sheet(line) {
+  const help = helpWindow(view.sheetRows(78));
+  above = 0;
+  if (help) return help;
+  const win = state.messages.length ? null : state.overlay || menuLines();
+  if (!win) return null;
+  const top = line.trimEnd() ? [line.trimEnd(), ''] : [];
+  above = top.length;
+  return { lines: [...top, ...win], heads: menuHeadings().map((i) => i + above) };
+}
 
 // The small window: beside the terminal if there is room, else over a corner of the map.
 function placeSmall() {
@@ -66,14 +82,16 @@ export function fpSync(line, rowHtml) {
   // The terminal's keys go by the compass: the small picture looks where the hero went.
   if (shown === 'small' && step) view.face(step);
   const full = shown === 'full';
-  words.textContent = full ? line.trimEnd() : '';
+  const over = full ? sheet(line) : null;
+  if (full) view.words(line.trimEnd(), over?.lines, over?.heads);
+  document.body.classList.toggle('fp-sheet', Boolean(over));
   document.body.classList.toggle('fp', full);
   document.body.classList.toggle('fp-small', shown === 'small');
   if (shown === 'small') placeSmall();
   else for (const k of ['left', 'top', 'width', 'height']) stage.style[k] = '';
   view?.bare(shown === 'small');
   view?.show(Boolean(shown));
-  if (full) mapDraw(at, view.facing(), rowHtml);
+  if (full) mapDraw(at, rowHtml);
   button.textContent = on ? STR.fpMap : STR.fp;
 }
 
@@ -111,12 +129,21 @@ export async function fpSmall(redraw) {
   redraw();
 }
 
+// A tap on a menu's row picks it; elsewhere it turns a text's page or closes the keys.
+function tapSheet(e, redraw) {
+  if (helpOpen()) return helpKey('Escape', redraw);
+  const menu = menuLines(), at = view.sheetLine(e);
+  const key = menu ? at >= above && state.pending.search === null && menuTapKey(at - above) : ' ';
+  if (key) window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+}
+
 // The start: as the player left it, or as `?view=fp` asks.
 export function fpStart(redraw) {
   button.addEventListener('click', () => { button.blur(); fpToggle(redraw); });
   // A click on a small window makes it the large one, on the map near or whole.
   stage.addEventListener('click', (e) => {
     if (shown === 'small') fpToggle(redraw);
+    else if (document.body.classList.contains('fp-sheet')) tapSheet(e, redraw);
     else if (e.target.closest('.fp-map')) fpSmall(redraw);
   });
   window.addEventListener('resize', redraw);
@@ -127,7 +154,7 @@ export function fpStart(redraw) {
 // A key that goes by the facing: the command key it stands for, '' when it is done with (a turn,
 // a repeat that came too soon), null when it is not one.
 export function fpKey(e) {
-  if (shown !== 'full' || state.messages.length) return null;
+  if (shown !== 'full' || state.messages.length || state.overlay || menuLines()) return null;
   const asked = state.mode === 'prompt';
   if (asked ? state.pending.kind !== 'Direction' : state.mode === 'over') return null;
   const act = facingKey(e, asked);
@@ -137,7 +164,6 @@ export function fpKey(e) {
   acted = now;
   if (act.turn) {
     view.turn(act.turn);
-    mapDraw(hero, view.facing());
     return '';
   }
   return view.step(act.step);

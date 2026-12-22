@@ -32,6 +32,8 @@ pub struct AgentSession {
     /// The last step's effects were drawn (C `tmp_at(DISP_END, 0)` lets
     /// them go): [`Self::effects`] gives them once.
     effects_drawn: AtomicBool,
+    /// How many steps set [`Self::last_events`]: the scene tracker gives each step's effects once.
+    steps: u64,
 }
 
 impl AgentSession {
@@ -70,6 +72,7 @@ impl AgentSession {
             prefix: 0,
             dev: false,
             effects_drawn: AtomicBool::new(false),
+            steps: 0,
         })
     }
 
@@ -128,6 +131,12 @@ impl AgentSession {
     pub(crate) fn set_last_events(&mut self, events: Vec<GameEvent>) {
         self.last_events = events;
         self.effects_drawn.store(false, Ordering::Relaxed);
+        self.steps += 1;
+    }
+
+    /// The number of the last step.
+    pub(crate) fn steps(&self) -> u64 {
+        self.steps
     }
 
     pub fn get_observation(&self) -> GameObservation {
