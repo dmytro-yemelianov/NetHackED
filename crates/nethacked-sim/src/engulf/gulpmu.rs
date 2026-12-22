@@ -95,10 +95,7 @@ impl SimulationWorld {
             let line =
                 [EngulfLine::ReleasedFromTrap, EngulfLine::ReleasedFromWeb][usize::from(web)];
             say(events, Messages::engulf_line(line, self.locale));
-            // C reset_utrap(FALSE): set_utrap(0, 0)
-            self.plight.utrap = 0;
-            self.plight.utraptype = UTrapType::None;
-            self.float_vs_flight();
+            self.reset_utrap(false, events);
         }
         let you_petrify = self.youmonst_data().is_some_and(touch_petrifies);
         if you_petrify && !self.resists_elem(mon, Prop::StoneRes) {

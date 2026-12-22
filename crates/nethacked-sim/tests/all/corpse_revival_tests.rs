@@ -603,6 +603,7 @@ fn full_save_and_cache_arrival_remap_one_clock() {
         .iter()
         .any(|(_, a)| a.name == "troll" && a.movement == 0));
     let mut w = world(61);
+    w.depth = 4; // above the Dungeons' last level
     let id = corpse(&mut w, ItemLocation::Floor(ORIGIN));
     w.start_object_timer(Target::Active(id), Kind::ReviveMonster, 2)
         .unwrap();
@@ -625,7 +626,7 @@ fn full_save_and_cache_arrival_remap_one_clock() {
     ));
     let mut copy = load(&w);
     let mut r = w.rng.clone();
-    hp(&mut r, 9, true);
+    hp(&mut r, 8, true);
     draw(&mut r, 12); // P09 arrival revival precedes this action's allocation.
     turn::hero_turn(&mut r, &w, 77);
     for s in [&mut w, &mut copy] {
@@ -644,7 +645,7 @@ fn full_save_and_cache_arrival_remap_one_clock() {
     assert_eq!(save(&w), save(&copy));
     same_rng(&w, &r);
     let a = revived(&w);
-    assert_eq!((a.coord, a.level), (ORIGIN, 9));
+    assert_eq!((a.coord, a.level), (ORIGIN, 8));
     assert_eq!(
         a.movement, 12,
         "arriving fresh troll joins the allocation after its zero-credit pass"

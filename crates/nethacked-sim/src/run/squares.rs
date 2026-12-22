@@ -137,7 +137,7 @@ impl SimulationWorld {
     // C: hack.c maybe_smudge_engr
     pub(crate) fn maybe_smudge_engr(&mut self, (x1, x2): (Coord, Coord)) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        if self.can_reach_floor() {
+        if self.can_reach_floor(true) {
             if self.level.engravings.contains_key(&x1) {
                 let cnt = self.rnd(5);
                 events.extend(self.wipe_engr_at(x1, cnt, false));

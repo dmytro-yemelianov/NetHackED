@@ -28,13 +28,10 @@ impl SimulationWorld {
         }
         let here = self.hero_coord();
         let tile = self.level.get_tile(here);
-        let sunk = matches!(
-            tile,
-            Tile::Lava | Tile::LavaWall | Tile::Moat | Tile::Pool | Tile::Water
-        );
+        let sunk = tile.is_lava() || tile.is_pool();
         let pile = self.arena.items_at_floor(here);
         // no auto-pick if no-pick move, nothing there, or in a pool
-        if self.move_ctx.nopick || pile.is_empty() || sunk || !self.can_reach_floor() {
+        if self.move_ctx.nopick || pile.is_empty() || sunk || !self.can_reach_floor_here() {
             self.read_engr_at(here, events);
             return Vec::new();
         }
@@ -82,7 +79,7 @@ impl SimulationWorld {
             EngravingMedium::Headstone => ("engrave", true),
         };
         let blind = self.blind();
-        if blind && !(felt && self.can_reach_floor()) {
+        if blind && !(felt && self.can_reach_floor(true)) {
             return;
         }
         let ice = matches!(self.level.get_tile(c), Tile::Ice { .. });

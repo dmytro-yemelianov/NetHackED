@@ -131,10 +131,11 @@ impl SimulationWorld {
         let tile = self.level.get_tile(c).clone();
         let form = self.youmonst_data().cloned();
         let is = |test: fn(&MonsterDef) -> bool| form.as_ref().is_some_and(test);
-        // not modelled: the Plane of Water (M6)
+        // not modelled: the Plane of Water (M6c)
         if tile.is_pool() {
             let swims = is(is_swimmer) || is(amphibious) || is(breathless);
-            return swims || self.levitation() || self.flying() || self.wwalking();
+            let over = self.levitation() || self.flying() || self.wwalking();
+            return swims || (!tile.is_waterwall() && over);
         }
         if is(|d| d.glyph == ';') && self.rn2(13) != 0 {
             return false; // S_EEL
@@ -159,8 +160,8 @@ impl SimulationWorld {
     pub fn teleds(&mut self, c: Coord, events: &mut Vec<GameEvent>) {
         let in_vault = self.vault_occupied(cstr(&self.hero_rooms.urooms)) != 0;
         let vault_guard = if in_vault { self.findgd() } else { None };
-        // not modelled: the buried ball, the ball and chain (M7),
-        // reset_utrap (traps, M6)
+        // not modelled: the buried ball, the ball and chain (M7)
+        self.reset_utrap(false, events);
         self.set_ustuck(None); // clears uswallow
                                // not modelled: hideunder and mimics (M7); docrt (display)
         let old = self.hero_coord();

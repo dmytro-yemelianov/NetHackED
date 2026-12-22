@@ -12,4 +12,6 @@ mod rescue;
 pub(crate) use make::undestroyable_trap;
 
 #[cfg(all(test, feature = "oracle"))]
+mod caller_tests;
+#[cfg(all(test, feature = "oracle"))]
 mod tests;

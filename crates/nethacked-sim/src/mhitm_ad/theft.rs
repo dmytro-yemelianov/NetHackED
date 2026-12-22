@@ -231,8 +231,7 @@ impl SimulationWorld {
     /// uhitm.c:4698-4747: a monster takes the first object of another's pack
     /// (not a cursed one for a pet); a nymph then teleports.
     // not modelled: dismount_steed when a steed's saddle, which_armor(mdef,
-    // W_SADDLE), is taken (M7);
-    // mselftouch, a cockatrice corpse the victim now wields (M7)
+    // W_SADDLE), is taken (M7)
     // C: uhitm.c mhitm_ad_sedu
     fn sedu_mhitm(
         &mut self,
@@ -266,7 +265,8 @@ impl SimulationWorld {
             }
             self.possibly_unwield(mdef, false, events);
             self.arena.actors[mdef].mon.mstrategy &= !STRAT_WAITFORU;
-            if self.arena.actors[mdef].hp == 0 {
+            self.mselftouch(mdef, None, false, events);
+            if self.arena.actors.get(mdef).is_none_or(|m| m.hp == 0) {
                 let grew = self.grow_up(magr, Some(mdef), events).is_some();
                 let agr = if grew { MAttk::MISS } else { MAttk::AGR_DIED };
                 (mhm.hitflags, mhm.done) = (MAttk::DEF_DIED | agr, true);

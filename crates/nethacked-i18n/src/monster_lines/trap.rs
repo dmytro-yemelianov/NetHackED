@@ -18,6 +18,45 @@ impl Messages {
         }
     }
 
+    /// C `doopen_indir` and `doclose` (lock.c): a drawbridge is not opened or
+    /// closed by hand.
+    pub fn drawbridge_by_hand(opening: bool, raised: bool, locale: Locale) -> &'static str {
+        match (locale, opening, raised) {
+            (Locale::En, true, true) => "There is no obvious way to open the drawbridge.",
+            (Locale::En, true, false) => "The drawbridge is already open.",
+            (Locale::En, false, true) => "The drawbridge is already closed.",
+            (Locale::En, false, false) => "There is no obvious way to close the drawbridge.",
+            (Locale::Uk, true, true) => "Не видно, як опустити звідний міст.",
+            (Locale::Uk, true, false) => "Звідний міст уже опущено.",
+            (Locale::Uk, false, true) => "Звідний міст уже піднято.",
+            (Locale::Uk, false, false) => "Не видно, як підняти звідний міст.",
+        }
+    }
+
+    /// C `float_up` (trap.c:3943): `You("float up, out of the %s!", ..)`.
+    pub fn float_out_of_the_pit(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You float up, out of the pit!",
+            Locale::Uk => "Ви злітаєте вгору, геть із ями!",
+        }
+    }
+
+    /// C `test_move` (hack.c:1051): `pline("That drawbridge is up!")`.
+    pub fn drawbridge_is_up(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "That drawbridge is up!",
+            Locale::Uk => "Цей звідний міст піднято!",
+        }
+    }
+
+    /// C `dfeature_at` and `lookat`: the doorway of an open drawbridge.
+    pub fn portcullis(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "open drawbridge portcullis",
+            Locale::Uk => "відкрита решітка звідного мосту",
+        }
+    }
+
     /// C `thitm` (trap.c:6733): the trap's missile misses a monster.
     pub fn almost_hit_by(mon: &MonsterView, missile: &str, locale: Locale) -> String {
         let who = monnam_cap(mon, locale);

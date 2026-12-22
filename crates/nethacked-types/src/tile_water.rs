@@ -4,9 +4,11 @@
 use crate::Tile;
 
 impl Tile {
-    /// C `is_pool`: water, moats and walls of water.
+    /// C `is_pool`: water, moats, walls of water and what a raised drawbridge
+    /// spans.
+    // C: dbridge.c is_pool
     pub fn is_pool(&self) -> bool {
-        matches!(self, Tile::Moat | Tile::Pool | Tile::Water)
+        matches!(self, Tile::Pool | Tile::Water) || self.is_moat()
     }
 
     /// C `is_ice`.

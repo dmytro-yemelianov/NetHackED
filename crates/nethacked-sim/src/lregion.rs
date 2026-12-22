@@ -60,11 +60,12 @@ impl SimulationWorld {
                 (false, false) => "nonesuch", // can't happen
             };
         }
-        match self.level.get_tile(c) {
+        // C SURFACE_AT: a raised drawbridge is what it spans
+        let under = self.db_under_typ(c);
+        match under.as_ref().unwrap_or(self.level.get_tile(c)) {
             Tile::Cloud => "cloud",
             Tile::Air => "air",
-            // a raised drawbridge spans the moat (C SURFACE_AT)
-            tile if tile.is_pool() || matches!(tile, Tile::Drawbridge { open: false }) => "water",
+            tile if tile.is_pool() => "water",
             tile if tile.is_ice() => "ice",
             tile if tile.is_lava() => "lava",
             Tile::Drawbridge { open: true } => "bridge",

@@ -30,9 +30,6 @@ impl SimulationWorld {
 
     /// C `random_teleport_level()`: the depth a random level teleport goes
     /// to, the current one for none.
-    // not modelled: qlocate_level, which bounds the quest before the hero
-    // reaches it; u.uevent.invoked, never set, so Gehennom ends a level
-    // early (M6)
     // C: teleport.c random_teleport_level
     pub(crate) fn random_teleport_level(&mut self) -> i32 {
         let cur_depth = self.cur_depth();
@@ -42,13 +39,9 @@ impl SimulationWorld {
         if self.rn2(5) == 0 || single || b == BranchId::AstralPlane {
             return cur_depth;
         }
-        let (start, bottom) = depth_range(b);
+        let (start, _) = depth_range(b);
         let min_depth = if b == BranchId::Quest { start } else { 1 };
-        let mut max_depth = bottom;
-        // can't reach Sanctum if the invocation hasn't been performed
-        if b != BranchId::Quest && self.inhell() {
-            max_depth -= 1;
-        }
+        let max_depth = level_depth(b, self.dng_bottom(b));
         // Get a random value relative to the current dungeon
         // Range is 1 to current+3, current not counting
         let mut nlev = self.rn2((cur_depth + 3 - min_depth) as u32) as i32 + min_depth;

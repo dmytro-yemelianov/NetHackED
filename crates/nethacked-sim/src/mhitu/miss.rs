@@ -107,7 +107,7 @@ impl SimulationWorld {
             (true, 0) => match self.rn2(3) {
                 0 => WildMiss::Wildly(lunge),
                 1 => WildMiss::SpotBeside,
-                // not modelled: is_waterwall, "empty water" (Plane of Water, M7)
+                _ if self.level.get_tile(self.mux(mon)).is_waterwall() => WildMiss::EmptyWater,
                 _ => WildMiss::ThinAir,
             },
             (true, _) => WildMiss::TriesToTouch,

@@ -73,7 +73,7 @@ impl SimulationWorld {
     /// hero has not been past the quest's `qlocate_level` no hole leads past
     /// it; before the invocation none leads to the sanctum.
     // C: trap.c dng_bottom
-    fn dng_bottom(&self, b: BranchId) -> usize {
+    pub(crate) fn dng_bottom(&self, b: BranchId) -> usize {
         let bottom = dunlevs_in_dungeon(b);
         match b {
             BranchId::Quest => {
@@ -109,6 +109,7 @@ impl SimulationWorld {
     /// C `clamp_hole_destination(dlev)`: the furthest level the hero should be
     /// able to fall to.
     // C: trap.c clamp_hole_destination
+    #[allow(dead_code)] // dodown's (W1) and the trap doors' (T1)
     pub(crate) fn clamp_hole_destination(&self, (branch, dlevel): (BranchId, usize)) -> usize {
         dlevel.min(self.dng_bottom(branch))
     }

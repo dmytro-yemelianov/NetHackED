@@ -296,6 +296,9 @@ fn surface_to_uk(surface: &str) -> &'static str {
         "floor" => "підлоги",
         "maw" => "пащі",
         "husk" => "оболонки",
+        "bottom of the pit" => "дна ями",
+        "edge of the hole" => "краю діри",
+        "trap door" => "люка",
         _ => "землі",
     }
 }

@@ -4,7 +4,7 @@
 
 use nethacked_arena::ActorId;
 use nethacked_data::ItemKindId as K;
-use nethacked_types::{AttackType, Coord, DamageType, BOLT_LIM};
+use nethacked_types::{AttackType, Coord, DamageType, Tile, BOLT_LIM};
 
 use crate::throw::zap_pos;
 use crate::weapon::{ammo_and_launcher, is_launcher};
@@ -122,11 +122,13 @@ impl SimulationWorld {
     }
 
     /// C `blocking_terrain(x, y)`: nothing is thrown past it.
-    // not modelled: walls of water and of lava (M6)
     // C: mthrowu.c blocking_terrain
     pub(crate) fn blocking_terrain(&self, c: Coord) -> bool {
         let tile = self.level.get_tile(c);
-        !zap_pos(tile) || crate::throw::closed_door(tile)
+        !zap_pos(tile)
+            || crate::throw::closed_door(tile)
+            || tile.is_waterwall()
+            || matches!(tile, Tile::LavaWall)
     }
 
     /// C `linedup(ax, ay, bx, by, boulderhandling)`: something at `b` reaches

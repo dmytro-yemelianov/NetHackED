@@ -112,9 +112,8 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         // C's is_hole(trap_type) && !Can_fall_thru(&u.uz)
-        // not modelled: hardfloor and the Wizard's tower in Can_fall_thru (M6)
         let trap = match trap {
-            NicheTrap::TrapDoor if self.is_botlevel() => NicheTrap::Rock,
+            NicheTrap::TrapDoor if !self.can_fall_thru() => NicheTrap::Rock,
             other => other,
         };
         if !self.maketrap_niche(at(xx, yy + dy), trap, scorr) {

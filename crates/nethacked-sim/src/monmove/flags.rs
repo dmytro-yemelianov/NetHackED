@@ -187,11 +187,12 @@ impl SimulationWorld {
     /// C `m_in_air(mon)`: it flies, floats, or hides on the ceiling.
     // C: mon.c m_in_air
     pub fn m_in_air(&self, mon: ActorId) -> bool {
-        // not modelled: has_ceiling, the planes that have none (M6)
         self.mdat(mon).is_some_and(|mdat| {
             is_flyer(mdat)
                 || is_floater(mdat)
-                || (is_clinger(mdat) && self.arena.actors[mon].mon.mundetected)
+                || (is_clinger(mdat)
+                    && self.has_ceiling()
+                    && self.arena.actors[mon].mon.mundetected)
         })
     }
 

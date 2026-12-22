@@ -255,7 +255,7 @@ impl SimulationWorld {
             say(events, &line);
         }
         self.arena.items[obj].obj.nomerge = false;
-        if self.can_reach_floor() || self.plight.uswallow {
+        if self.can_reach_floor(true) || self.plight.uswallow {
             self.dropx(obj, events);
         } else {
             self.freeinv(obj);

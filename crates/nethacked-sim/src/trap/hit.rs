@@ -173,7 +173,6 @@ impl SimulationWorld {
     /// C `mselftouch(mon, arg, byplayer)`: `mon` touches the cockatrice
     /// corpse it wields.
     // C: trap.c mselftouch
-    #[allow(dead_code)] // newcham's (D2) and the trap effects' (T2)
     pub(crate) fn mselftouch(
         &mut self,
         mon: ActorId,

@@ -91,10 +91,11 @@ impl SimulationWorld {
         }
     }
 
-    /// C `newuhs` at FAINTING: from Weak or better, or by `rn2(20 - h/10)
-    /// >= 19`, a hero who is not helpless faints for `10 - h/10` turns;
+    /// C `newuhs` at FAINTING: from Weak or better, or by a high
+    /// `rn2(20 - h/10)`, a hero who is not helpless faints for `10 - h/10` turns;
     /// otherwise below `-(100 + 10 * Con)` she starves. Returns whether she
-    /// starved. Deafness and `selftouch` are not modelled.
+    /// starved.
+    // not modelled: the deafness of the faint (M7)
     // C: eat.c newuhs
     fn faint_or_starve(&mut self, was: HungerState, events: &mut Vec<GameEvent>) -> bool {
         let h = self.player_nutrition;
@@ -106,6 +107,9 @@ impl SimulationWorld {
                 let why = MultiReason::FaintedFromHunger;
                 self.nomul_helpless((10 - div) as u32, NoMoveMsg::RegainConsciousness, why);
                 self.moveloop.fainted = true;
+                if !self.levitation() {
+                    self.selftouch("Falling, you", events);
+                }
             }
             return false;
         }

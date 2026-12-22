@@ -236,13 +236,9 @@ impl SimulationWorld {
                 } else if item.class == ItemClass::Spellbook {
                     if self.otyp_of(&item) == Some(K::SPE_BOOK_OF_THE_DEAD) {
                         self.deadbook_opens(item_id, &mut events);
-                        let player_coord = self
-                            .arena
-                            .actors
-                            .get(self.player_id)
-                            .map(|p| p.coord)
-                            .unwrap_or(Coord::new_unchecked(0, 0));
-                        let on_vs = self.vibrating_square == Some(player_coord);
+                        let here = self.hero_coord();
+                        // C: spell.c deadbook
+                        let on_vs = self.invocation_pos(here) && self.stairway_at(here).is_none();
                         self.ritual_progress = nethacked_core::step_ritual(
                             self.ritual_progress,
                             nethacked_core::InvocationStep::ReadBook,

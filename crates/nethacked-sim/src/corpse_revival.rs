@@ -58,16 +58,12 @@ impl SimulationWorld {
         }
         // rot this corpse away
         let target = ObjectTimerTarget::Active(id);
-        let rots = |w: &Self| {
-            let mut timers = w.object_timers.entries().iter();
-            timers.any(|t| t.target == target && t.kind == ObjectTimerKind::RotCorpse)
-        };
-        if !rots(self) {
+        if !self.obj_has_timer(id, ObjectTimerKind::RotCorpse) {
             say(events, Messages::less_hassled(false, self.locale));
         }
         let age = i64::from(self.arena.items[id].corpse_age);
         let when = (i64::from(self.d(5, 50)) - age).max(1) as u64;
-        if !rots(self) {
+        if !self.obj_has_timer(id, ObjectTimerKind::RotCorpse) {
             self.start_object_timer(target, ObjectTimerKind::RotCorpse, when)
                 .expect("revival rot deadline fits");
         }

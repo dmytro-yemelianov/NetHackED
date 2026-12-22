@@ -51,7 +51,8 @@ impl SimulationWorld {
         let name = self.obj_name_observe(obj);
         let here = self.hero_coord();
         let ceiling = self.ceiling(here);
-        if hitsroof && self.breaktest(obj) {
+        let roofed = self.has_ceiling();
+        if roofed && hitsroof && self.breaktest(obj) {
             say(
                 events,
                 &Messages::toss_up_breaks(name.obj(), ceiling, self.locale),
@@ -63,7 +64,7 @@ impl SimulationWorld {
         }
         say(
             events,
-            &Messages::toss_up_falls(name.obj(), hitsroof, ceiling, self.locale),
+            &Messages::toss_up_falls(name.obj(), roofed.then_some(hitsroof), ceiling, self.locale),
         );
         let Some(wobj) = self.weapon_obj(obj) else {
             return;

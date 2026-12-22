@@ -162,7 +162,9 @@ fn every_predicate_answers_as_rm_h_does() {
         assert_eq!(tile.is_room(), typ >= ROOM, "{tile:?}");
         assert_eq!(tile.is_furniture(), (STAIRS..=ALTAR).contains(&typ));
         assert_eq!(tile.is_air(), typ == AIR || typ == CLOUD, "{tile:?}");
-        assert_eq!(tile.is_pool(), [POOL, MOAT, WATER].contains(&typ));
+        // dbridge.c is_pool: is_moat of a raised bridge over its moat too
+        let pools = [POOL, MOAT, WATER, DRAWBRIDGE_UP];
+        assert_eq!(tile.is_pool(), pools.contains(&typ), "{tile:?}");
         assert_eq!(tile.is_lava(), typ == LAVAPOOL || typ == LAVAWALL);
         assert_eq!(tile.is_ice(), typ == ICE, "{tile:?}");
         assert_eq!(tile.is_passable(), typ >= DOOR && !closed, "{tile:?}");

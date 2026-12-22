@@ -42,6 +42,7 @@ impl SimulationWorld {
             Tile::Door { state, .. } => Messages::this_door(state, self.locale),
             _ => Messages::no_door_there(self.locale),
         };
+        let text = self.drawbridge_line(target_coord, true).unwrap_or(text);
         events.push(GameEvent::LogMessage { text: text.into() });
         // C: `if (Confusion || Stunned) res = ECMD_TIME`, returned here too.
         let t = &self.hero.afflictions.transient;
@@ -51,24 +52,44 @@ impl SimulationWorld {
         events
     }
 
+    /// What `doopen_indir` and `doclose` (`opening` false) say of a
+    /// drawbridge's portcullis, or of the bridge at `at`.
+    // C: part of lock.c doopen_indir and doclose
+    fn drawbridge_line(&self, at: Coord, opening: bool) -> Option<&'static str> {
+        let tile = self.level.get_tile(at);
+        let raised = matches!(tile, Tile::Drawbridge { open: false }) || self.is_db_wall(at);
+        let lowered = matches!(tile, Tile::Drawbridge { open: true });
+        if !raised && !lowered && self.is_drawbridge_wall(at).is_none() {
+            return None;
+        }
+        Some(Messages::drawbridge_by_hand(opening, raised, self.locale))
+    }
+
     /// The closed-door arm of `doopen_indir`: `rnl(20)` against the mean of
     /// `ACURRSTR`, Dex and Con. The agent prints "The door opens." for the
     /// `DoorToggled` event (lock.c:906).
     // C: lock.c doopen_indir
     fn pull_door(&mut self, at: Coord, trapped: bool, events: &mut Vec<GameEvent>) {
         if (self.rnl(20) as i32) < self.door_pull_strength() {
-            let state = DoorState::Open;
-            self.level.set_tile(at, Tile::Door { state, trapped });
-            self.unblock_point(at);
             events.push(GameEvent::DoorToggled {
                 coord: at,
-                new_state: state,
+                new_state: DoorState::Open,
             });
             if trapped {
-                // not modelled: b_trapped's explosion, the door gone (D_NODOOR) (M6)
-                if !self.in_rooms(at, SHOPBASE).is_empty() {
-                    self.add_damage(at, crate::shk::SHOP_DOOR_COST);
-                }
+                self.b_trapped("door", true, events);
+            }
+            let state = match trapped {
+                true => DoorState::NoDoor,
+                false => DoorState::Open,
+            };
+            let sprung = Tile::Door {
+                state,
+                trapped: false,
+            };
+            self.level.set_tile(at, sprung);
+            self.unblock_point(at);
+            if trapped && !self.in_rooms(at, SHOPBASE).is_empty() {
+                self.add_damage(at, crate::shk::SHOP_DOOR_COST);
             }
         } else {
             self.exercise(Attr::Str, true, events);
@@ -112,6 +133,7 @@ impl SimulationWorld {
             Tile::Door { state, .. } => Messages::this_door(state, self.locale),
             _ => Messages::no_door_there(self.locale),
         };
+        let text = self.drawbridge_line(target_coord, false).unwrap_or(text);
         say(&mut events, text);
         let t = &self.hero.afflictions.transient;
         if t.confused > 0 || t.stunned > 0 {

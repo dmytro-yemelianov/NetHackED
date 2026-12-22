@@ -433,7 +433,9 @@ impl SimulationWorld {
                 self.vision_recalc();
             }
             self.set_apparxy(mon);
-            // not modelled: is_waterwall (M6)
+            if self.level.get_tile(at).is_waterwall() {
+                return false;
+            }
             let res = self.mintrap(mon, HURTLING, events);
             return !matches!(res, MTrap::Killed | MTrap::Caught | MTrap::Moved);
         }

@@ -31,7 +31,7 @@ impl AgentSession {
         let w = self.world_mut();
         let pile = w.pickup_pile();
         let inside = w.engulfer().is_some(); // C pickup_checks, loot_mon
-        if pile.is_empty() || (!inside && !w.can_reach_floor()) {
+        if pile.is_empty() || (!inside && !w.can_reach_floor_here()) {
             return Ok(Plan::Act(ActionAst::PickUp));
         }
         let (title, how) = match count {

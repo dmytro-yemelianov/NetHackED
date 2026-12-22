@@ -37,6 +37,8 @@ struct Before {
     l_oldname: String,
     seenorsensed: bool,
     polyspot: bool,
+    /// C `context.mon_moving`.
+    mon_moving: bool,
 }
 
 impl SimulationWorld {
@@ -69,6 +71,7 @@ impl SimulationWorld {
             l_oldname: monnam::mon_nam(&self.monster_view(mon), self.locale),
             seenorsensed: self.canspotmon(&self.arena.actors[mon]),
             polyspot: flags & NC_VIA_WAND_OR_SPELL != 0,
+            mon_moving,
         };
         let mdat = match to {
             None => match self.newcham_form(mon) {
@@ -277,7 +280,8 @@ impl SimulationWorld {
         self.mon_break_armor(mon, before.polyspot, events);
         let gloves = self.arena.actors[mon].mon.misc_worn_check & WornMask::W_ARMG.bits() != 0;
         if !gloves {
-            // not modelled: mselftouch, a cockatrice corpse in its hand (M6)
+            let arg = Some("No longer petrify-resistant, ");
+            self.mselftouch(mon, arg, !before.mon_moving, events);
         }
         self.check_gear_next_turn(mon);
         // former giants can't continue carrying boulders

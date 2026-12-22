@@ -13,7 +13,7 @@ use crate::oracle::Draw;
 use crate::sight::UTrapType;
 use crate::world::SimulationWorld;
 
-fn tape(w: &mut SimulationWorld, draws: &[(&str, i64, i64)]) {
+pub(super) fn tape(w: &mut SimulationWorld, draws: &[(&str, i64, i64)]) {
     let draw = |&(func, arg, result): &(&str, i64, i64)| Draw {
         func: func.into(),
         args: vec![arg],
@@ -24,7 +24,7 @@ fn tape(w: &mut SimulationWorld, draws: &[(&str, i64, i64)]) {
 }
 
 /// The hero alone in an empty lit room; the square east of her.
-fn world() -> (SimulationWorld, Coord) {
+pub(super) fn world() -> (SimulationWorld, Coord) {
     let mut w = SimulationWorld::new_with_seed(1);
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.level.traps.clear();
@@ -37,13 +37,13 @@ fn world() -> (SimulationWorld, Coord) {
     (w, east)
 }
 
-fn monster(w: &mut SimulationWorld, m: M, at: Coord) -> ActorId {
+pub(super) fn monster(w: &mut SimulationWorld, m: M, at: Coord) -> ActorId {
     let ptr = w.species_index(m);
     let flags = MmFlags(MmFlags::NO_MINVENT.0 | MmFlags::NOGRP.0);
     w.makemon(ptr, Some(at), flags, &mut Vec::new()).unwrap()
 }
 
-fn said(events: &[GameEvent]) -> Vec<&str> {
+pub(super) fn said(events: &[GameEvent]) -> Vec<&str> {
     let lines = events.iter().filter_map(|e| match e {
         GameEvent::LogMessage { text } => Some(text.as_str()),
         _ => None,

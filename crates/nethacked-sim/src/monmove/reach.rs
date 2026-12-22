@@ -45,7 +45,7 @@ impl SimulationWorld {
     /// C `is_pool(x, y)` (dbridge.c): water to swim in.
     // C: dbridge.c is_pool
     pub(crate) fn is_pool(&self, c: Coord) -> bool {
-        crate::throw::is_pool(self.level.get_tile(c))
+        self.level.get_tile(c).is_pool()
     }
 
     /// Whether the diagonal step passes between two adjacent segments of a
