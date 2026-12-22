@@ -12,7 +12,7 @@ The board of M5c is in the git history (`58394458`); its reports are in `~/.cach
 | K0 | tools | Sonnet | done | a81e5029 | exit rows and clusters for M6a to M6c |
 | X1 | sim | Sonnet | done | ed6e5c0a | tiles, `struct trap`, the position question, stubs |
 | H0 | sim | Opus | runs | | the helpers every lane calls, C's timer queue |
-| O1 → X2 | oracle | Sonnet | runs | | O1: 211 terrain traces, 6,111 of 12,104 C lines reached; a second round takes the rolls the seeds did not draw. X2 after X1 |
+| O1 → X2 | oracle | Sonnet | runs | | O1 done (f9eaaf48): 265 terrain traces, 6,855 of 12,104 C lines reached. X2, the loader, runs |
 | T1 → M1 | trap | Opus | waits | | wave 1: the traps that hurt, then `mktrap` and the furniture |
 | T2 → T3 | pit | Opus | waits | | wave 1: the traps that hold and move, then boulders and statues |
 | W1 | water | Opus | waits | | wave 1 |
