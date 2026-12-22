@@ -5,6 +5,7 @@ use nethacked_types::{Coord, Tile, COLNO, ROWNO};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeSet, HashMap};
 
+use crate::last_seen::LastSeen;
 use crate::room::{Room, NO_ROOM, ROOMOFFSET, SHARED};
 use nethacked_types::ItemId;
 
@@ -132,6 +133,9 @@ pub struct DungeonLevel {
     /// writes both.
     #[serde(default, with = "coord_map", skip_serializing_if = "HashMap::is_empty")]
     pub posed: HashMap<Coord, Posed>,
+    /// What the hero last saw of each square of `memory`: written and forgotten with its glyph.
+    #[serde(default, with = "coord_map", skip_serializing_if = "HashMap::is_empty")]
+    pub last_seen: HashMap<Coord, LastSeen>,
     /// C `svu.updest`: where a hero arriving from below by other means than
     /// stairs lands (inclusive bounds); `None` (C `lx == 0`) is anywhere.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -206,6 +210,7 @@ impl DungeonLevel {
             shortsighted: false,
             memory: HashMap::new(),
             posed: HashMap::new(),
+            last_seen: HashMap::new(),
             updest: None,
             utrack: Utrack::default(),
             lit: None,

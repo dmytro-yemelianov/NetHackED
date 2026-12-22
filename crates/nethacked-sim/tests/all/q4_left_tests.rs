@@ -132,19 +132,32 @@ fn a_quest_leader_shrugs_and_his_guardians_stand() {
     let role = |w: &SimulationWorld| nethacked_core::get_role_quest_config_or_default(&w.role_name);
     let quest = role(&scene());
     let id = |w: &SimulationWorld, n: &str| w.ruleset.monster(n).unwrap().id.unwrap();
+    let level = |w: &SimulationWorld, m: M| w.ruleset.monster_by_id(m).unwrap().level;
+    // `bystander` in the guardian's place: whether the leader is angry, and whether it flees
+    let strike = |seed: u64, struck: &str, bystander: M| {
+        let mut w = scene();
+        w.rng = <rand_chacha::ChaCha8Rng as rand::SeedableRng>::seed_from_u64(seed);
+        hero_at(&mut w, 13, 4);
+        let struck = id(&w, struck);
+        let victim = spawn(&mut w, struck, at(14, 4));
+        let leader = id(&w, quest.leader_name);
+        let leader = peaceful(&mut w, leader, 15, 4);
+        let bystander = peaceful(&mut w, bystander, 15, 5);
+        w.peacefuls_respond(victim, &mut Vec::new());
+        let actors = &w.arena.actors;
+        (!actors[leader].is_peaceful, actors[bystander].is_fleeing)
+    };
+    let w = scene();
+    // a humanoid who is no guardian, and no higher in level: `mlevel < rn2(10)`
+    let (guardian, other) = (id(&w, quest.guardian_name), M::WOODLAND_ELF);
+    assert!(level(&w, other) <= level(&w, guardian));
     for (struck, angry) in [("gnome", false), (quest.guardian_name, true)] {
-        for _ in 0..8 {
-            let mut w = scene();
-            hero_at(&mut w, 13, 4);
-            let struck = id(&w, struck);
-            let victim = spawn(&mut w, struck, at(14, 4));
-            let (leader, guardian) = (id(&w, quest.leader_name), id(&w, quest.guardian_name));
-            let leader = peaceful(&mut w, leader, 15, 4);
-            let guardian = peaceful(&mut w, guardian, 15, 5);
-            w.peacefuls_respond(victim, &mut Vec::new());
-            assert_eq!(!w.arena.actors[leader].is_peaceful, angry);
-            assert!(!w.arena.actors[guardian].is_fleeing);
+        let mut others_fled = 0;
+        for seed in 0..8 {
+            assert_eq!(strike(seed, struck, guardian), (angry, false), "{seed}");
+            others_fled += u32::from(strike(seed, struck, other).1);
         }
+        assert!(others_fled > 0, "the draw lets another flee");
     }
 }
 

@@ -132,7 +132,12 @@ impl<'a> View<'a> {
             .filter(|&&id| id != world.player_id)
             .filter_map(|&id| world.arena.actors.get(id).map(|m| (id, m)))
             .map(|(id, m)| (m.coord, Some(shown_glyph(world, id, m))));
-        let tails = worm_tails(world, &sensed, &seen);
+        let tail = world
+            .ruleset
+            .monster_by_id(MonsterSpeciesId::LONG_WORM_TAIL);
+        let tail = def_glyph(tail);
+        let tails = worm_tails(world, &sensed, &seen).into_iter();
+        let tails = tails.map(|(c, tame)| (c, Some((tail, tame, CellKind::Monster))));
         let monsters = monsters.chain(tails);
         let objects = world.floor_object_glyphs().into_iter();
         let traps = world.level.traps.keys().map(|&c| (c, world.trap_glyph(c)));
@@ -238,20 +243,21 @@ fn def_glyph(def: Option<&MonsterDef>) -> Glyph {
 /// The squares of the tails of the long worms the hero spots, where she sees
 /// them, each as C's `PM_LONG_WORM_TAIL` (`display_monster` with `worm_tail`;
 /// `newsym` shows a tail only where `cansee` and the worm is visible, not one
-/// that is only sensed: not told apart here).
+/// that is only sensed), and whether the worm is tame.
 // C: display.c newsym, display_monster
-fn worm_tails(
+pub(crate) fn worm_tails(
     world: &SimulationWorld,
     sensed: &HashSet<ActorId>,
     seen: &HashSet<Coord>,
-) -> Vec<(Coord, Option<Shown>)> {
-    let rules = &world.ruleset;
-    let tail = rules.monster_by_id(MonsterSpeciesId::LONG_WORM_TAIL);
+) -> Vec<(Coord, bool)> {
     let mut out = Vec::new();
     for &id in sensed.iter().filter(|&&id| id != world.player_id) {
         let Some(m) = world.arena.actors.get(id).filter(|m| m.mon.wormno != 0) else {
             continue;
         };
+        if !world.canseemon(m) {
+            continue;
+        }
         let tame = (m.is_tame || m.tameness > 0) && !world.hallucination();
         let segments = &world.worms.segments[usize::from(m.mon.wormno)];
         for &c in segments
@@ -259,7 +265,7 @@ fn worm_tails(
             .skip(1)
             .filter(|c| c.x != 0 && seen.contains(c))
         {
-            out.push((c, Some((def_glyph(tail), tame, CellKind::Monster))));
+            out.push((c, tame));
         }
     }
     out

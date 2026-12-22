@@ -26,7 +26,7 @@ impl SimulationWorld {
     /// senses does not count. As in C it does not look at a disguise: it is
     /// true for a mimic in sight, and a caller tests `m_ap_type` itself.
     // C: display.h _canseemon
-    pub(crate) fn canseemon(&self, mon: &ActorRecord) -> bool {
+    pub fn canseemon(&self, mon: &ActorRecord) -> bool {
         self.mon_visible(mon) && self.seen_in(&self.view(), mon)
     }
 

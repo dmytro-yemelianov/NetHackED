@@ -253,6 +253,9 @@ impl SimulationWorld {
         if at != self.hero_coord() {
             self.level.remembered_unseen.insert(at);
             self.level.posed.remove(&at); // the 'I' takes the place of the glyph
+            if let Some(saw) = self.level.last_seen.get_mut(&at) {
+                saw.object = None;
+            }
         }
     }
 
@@ -280,5 +283,6 @@ impl SimulationWorld {
             None => return,
         };
         self.level.remember(at, glyph, None);
+        self.unmap_last_seen(at);
     }
 }

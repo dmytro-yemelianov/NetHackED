@@ -1,15 +1,11 @@
 //! `Look` key mapping for creatures, corpses, statues, objects and mimic disguises.
 
-use nethacked_arena::{
-    ActorId, ActorRecord, ActorSex, CorpseSpecies, ItemDefinition, ItemRecord, MApType,
-};
-use nethacked_data::{
-    monster_color, pmname, ItemKindId as K, MonGender, MonsterDef, MonsterSpeciesId, ObjIdx,
-    NO_COLOR,
-};
-use nethacked_scene::{Cell, Creature, Look, Objects, Sense};
+use nethacked_arena::{ActorId, ActorRecord, ActorSex, ItemRecord, MApType};
+use nethacked_data::{monster_color, pmname, MonGender, MonsterDef, MonsterSpeciesId, NO_COLOR};
+use nethacked_dungeon::{SeenObject, SeenShape};
+use nethacked_scene::{Creature, Look, Sense};
 use nethacked_sim::sight::{MONSEEN_INFRAVIS, MONSEEN_NORMAL, MONSEEN_SEEINVIS, MONSEEN_XRAYVIS};
-use nethacked_sim::{SimulationWorld, CLR_GRAY, COLNO};
+use nethacked_sim::{SimulationWorld, CLR_GRAY};
 use nethacked_types::ItemClass;
 
 use crate::scene::pos;
@@ -20,26 +16,10 @@ pub(crate) fn creature_from_actor(
     world: &SimulationWorld,
     id: ActorId,
     m: &ActorRecord,
-    in_sight: bool,
-    cells: &mut [Cell],
 ) -> Option<Creature> {
     let look = match world.disguise_shown(id) {
-        Some((MApType::Furniture, _)) => return None,
-        Some((MApType::Object, _)) => {
-            if in_sight {
-                if let Some((ch, color)) = world.disguise_glyph(id) {
-                    let idx = m.coord.y * COLNO + m.coord.x;
-                    if cells[idx].objects.is_none() {
-                        let key = disguise_object_key(world, m.mon.mappearance);
-                        cells[idx].objects = Some(Objects {
-                            top: Look::new(key, ch, color.min(15)),
-                            pile: false,
-                        });
-                    }
-                }
-            }
-            return None;
-        }
+        // the square shows it (`sight_of`)
+        Some((MApType::Furniture | MApType::Object, _)) => return None,
         Some((MApType::Monster, species)) => monster_look_by_species(world, species),
         Some((MApType::Nothing, _)) | None => monster_look(world, m),
     };
@@ -102,119 +82,61 @@ fn neutral_name(def: &MonsterDef) -> &str {
 }
 
 pub(crate) fn item_look(world: &SimulationWorld, item: &ItemRecord) -> Look {
-    if item.is_corpse() {
-        let sp = item.corpse_species.as_ref().or(item.obj.corpsenm.as_ref());
-        let name = species_name(world, sp);
-        let color = corpse_color(world, sp);
-        return Look::new(format!("body:{name}"), item.class.symbol(), color);
-    }
-    if is_statue(item) {
-        if let Some(species) = item.obj.corpsenm.as_ref() {
-            let name = species_name(world, Some(species));
-            let mut look = Look::new(format!("statue:{name}"), item.class.symbol(), CLR_GRAY);
-            if item
-                .saved_monster_traits
-                .as_ref()
-                .is_some_and(|t| t.actor.sex == Some(ActorSex::Female))
-            {
-                look = look.female();
-            }
-            return look;
-        }
-        return Look::new("obj:tool:statue", item.class.symbol(), CLR_GRAY);
-    }
-    object_look(world, item)
+    seen_look(world, &world.seen_object(item, false))
 }
 
-fn object_look(world: &SimulationWorld, item: &ItemRecord) -> Look {
-    let class = class_slug(item.class);
-    let def = match &item.definition {
-        Some(identity) => world.ruleset.item_for_definition(identity),
-        None => world.ruleset.item(&item.name),
-    };
-    let kind = def.and_then(|d| d.id);
-    let (appearance, color) = if !item.obj.dknown && is_generic_item(item.class, kind) {
+/// The look of an object the hero sees or remembers.
+pub(crate) fn seen_look(world: &SimulationWorld, seen: &SeenObject) -> Look {
+    let species = seen
+        .corpsenm
+        .and_then(|mndx| world.ruleset.monsters.get(mndx));
+    let name = species.map_or("unknown", |d| neutral_name(d).trim());
+    let ch = seen.class.symbol();
+    match seen.shape {
+        SeenShape::Object => object_look(world, seen),
+        SeenShape::Corpse => {
+            let color = species.and_then(|d| d.id).map_or(NO_COLOR, monster_color);
+            Look::new(format!("body:{name}"), ch, color.min(15))
+        }
+        SeenShape::Statue { .. } if species.is_none() => Look::new("obj:rock:statue", ch, CLR_GRAY),
+        SeenShape::Statue { female } => {
+            let look = Look::new(format!("statue:{name}"), ch, CLR_GRAY);
+            if female {
+                look.female()
+            } else {
+                look
+            }
+        }
+    }
+}
+
+fn object_look(world: &SimulationWorld, seen: &SeenObject) -> Look {
+    let class = class_slug(seen.class);
+    let ch = seen.class.symbol();
+    if seen.generic {
         // objects.h GENERIC: the description is the class's name, but for this one
         let app = if class == "spbook" {
             "spellbook"
         } else {
             class
         };
-        (app, CLR_GRAY)
-    } else {
-        let descr = kind.and_then(|k| world.oc_descr(k));
-        let fallback = def.map_or(item.name.as_str(), |d| d.name.as_str()).trim();
-        let app = descr.unwrap_or(fallback).trim();
-        let app = if app.is_empty() { class } else { app };
-        let color = kind.map_or(NO_COLOR, |k| world.oc_color(k)).min(15);
-        (app, color)
+        return Look::new(format!("obj:{class}:{app}"), ch, CLR_GRAY);
+    }
+    let def = match &seen.definition {
+        Some(identity) => world.ruleset.item_for_definition(identity),
+        None => world.ruleset.item(&seen.name),
     };
-    Look::new(
-        format!("obj:{class}:{appearance}"),
-        item.class.symbol(),
-        color,
-    )
-}
-
-fn is_generic_item(class: ItemClass, kind: Option<K>) -> bool {
-    if class == ItemClass::Potion {
-        return true;
-    }
-    let Some(otyp) = kind.map(K::obj_index) else {
-        return false;
+    let kind = def.and_then(|d| d.id);
+    let descr = kind.and_then(|k| world.oc_descr(k));
+    let fallback = def.map_or(seen.name.as_str(), |d| d.name.as_str());
+    let app = descr.unwrap_or(fallback).trim();
+    let app = if app.is_empty() { class } else { app };
+    let color = match kind {
+        Some(kind) => world.oc_color(kind).min(15),
+        None if seen.class == ItemClass::Illegal => 0, // objects[0], the strange object
+        None => NO_COLOR,
     };
-    let in_range = |first: K, last: K| (first.obj_index()..=last.obj_index()).contains(&otyp);
-    in_range(K::DILITHIUM_CRYSTAL, K::WORTHLESS_VIOLET_GLASS)
-        || in_range(K::SPE_DIG, K::SPE_BLANK_PAPER)
-}
-
-fn is_statue(item: &ItemRecord) -> bool {
-    matches!(&item.definition, Some(ItemDefinition::Vanilla(sym)) if sym == "STATUE")
-}
-
-fn disguise_object_key(world: &SimulationWorld, raw_otyp: u32) -> String {
-    let idx = u16::try_from(raw_otyp).ok().and_then(ObjIdx::from_c_otyp);
-    if let Some(idx) = idx.filter(|i| i.kind().is_some()) {
-        let class = class_slug(world.objects.row(idx).class);
-        let app = world.oc_descr_at(idx).unwrap_or(class).trim();
-        let app = if app.is_empty() { class } else { app };
-        format!("obj:{class}:{app}")
-    } else {
-        "obj:illobj:strange object".to_string()
-    }
-}
-
-fn species_name<'a>(world: &'a SimulationWorld, species: Option<&'a CorpseSpecies>) -> &'a str {
-    let found = species.and_then(|s| match s {
-        CorpseSpecies::Unspecified => None,
-        CorpseSpecies::Vanilla(key) => world
-            .ruleset
-            .monsters
-            .iter()
-            .find(|d| d.id.is_some_and(|i| i.c_name() == key))
-            .map(neutral_name),
-        CorpseSpecies::Custom(key) => Some(key.as_str()),
-    });
-    let name = found.unwrap_or("unknown").trim();
-    if name.is_empty() {
-        "unknown"
-    } else {
-        name
-    }
-}
-
-fn corpse_color(world: &SimulationWorld, species: Option<&CorpseSpecies>) -> u8 {
-    let found = species.and_then(|s| match s {
-        CorpseSpecies::Unspecified => None,
-        CorpseSpecies::Vanilla(key) => world
-            .ruleset
-            .monsters
-            .iter()
-            .find(|d| d.id.is_some_and(|i| i.c_name() == key))
-            .and_then(|d| d.id),
-        CorpseSpecies::Custom(_) => None,
-    });
-    found.map_or(NO_COLOR, monster_color).min(15)
+    Look::new(format!("obj:{class}:{app}"), ch, color)
 }
 
 fn class_slug(class: ItemClass) -> &'static str {

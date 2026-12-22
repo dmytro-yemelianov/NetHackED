@@ -8,9 +8,11 @@
 //! What the hero sees up close, on the map or as she walks past it, she has
 //! observed (`map_object`, `see_nearby_objects`).
 
+mod last_seen;
+
 use std::collections::{HashMap, HashSet};
 
-use nethacked_arena::{ActorId, ItemId, ItemLocation, ItemRecord, MApType, MonState};
+use nethacked_arena::{ActorId, ItemId, ItemRecord, MApType, MonState};
 use nethacked_data::symbols::{cmap::*, MAP_SYMS};
 use nethacked_data::{
     map_glyph, monster_color, ItemKindId as K, MonsterSpeciesId, ObjIdx, NO_COLOR,
@@ -74,18 +76,21 @@ impl SimulationWorld {
             let at = self.arena.actors[id].coord;
             if seen.contains(&at) {
                 self.level.remembered_unseen.remove(&at);
-                disguises.extend(self.disguise_in_sight(id).map(|shown| (at, shown)));
+                disguises.extend(self.disguise_in_sight(id).map(|shown| (at, (id, shown))));
             }
         }
         self.specify_near_generics(&seen);
-        let objects = self.floor_object_glyphs();
+        let piles = self.floor_piles();
         for c in seen {
-            if let Some(&(glyph, posed)) = disguises.get(&c) {
+            let (pile, disguise) = (piles.get(&c).copied(), disguises.get(&c));
+            let saw = self.sight_of(c, pile, disguise.map(|(mon, _)| *mon));
+            self.level.last_seen.insert(c, saw);
+            if let Some(&(_, (glyph, posed))) = disguise {
                 self.level.remember(c, glyph, posed);
                 continue;
             }
-            let object = objects.get(&c).copied();
-            let glyph = object
+            let glyph = pile
+                .map(|(id, _)| self.map_glyph_of(id).0)
                 .or_else(|| self.trap_glyph(c))
                 .unwrap_or_else(|| self.terrain_glyph(c));
             self.level.remember(c, glyph, None);
@@ -157,22 +162,9 @@ impl SimulationWorld {
     /// The class symbol and colour of the top object of every floor pile.
     // C: display.c map_object
     pub fn floor_object_glyphs(&self) -> HashMap<Coord, (char, u8)> {
-        let tops = self.floor_tops().into_iter();
-        tops.map(|(c, id)| (c, self.map_glyph_of(id).0)).collect()
-    }
-
-    /// The top object of every floor pile (C `vobj_at`): the highest chain
-    /// number, the later slot among equals.
-    fn floor_tops(&self) -> HashMap<Coord, ItemId> {
-        let mut tops: HashMap<Coord, (u64, ItemId)> = HashMap::new();
-        for (id, item) in &self.arena.items {
-            if let ItemLocation::Floor(c) = item.location {
-                if tops.get(&c).is_none_or(|(link, _)| item.link >= *link) {
-                    tops.insert(c, (item.link, id));
-                }
-            }
-        }
-        tops.into_iter().map(|(c, (_, id))| (c, id)).collect()
+        let tops = self.floor_piles().into_iter();
+        tops.map(|(c, (id, _))| (c, self.map_glyph_of(id).0))
+            .collect()
     }
 
     /// The class symbol and colour of an object, by this game's looks. A corpse
@@ -239,7 +231,7 @@ impl SimulationWorld {
     /// seen, in C's order: rows, then columns.
     pub(crate) fn unseen_objects_near(&self, here: Coord) -> Vec<(Coord, ItemId)> {
         let unseen = |id: ItemId| !self.arena.items[id].obj.dknown;
-        let tops = self.floor_tops().into_iter();
+        let tops = self.floor_piles().into_iter().map(|(c, (id, _))| (c, id));
         let mut near: Vec<_> = tops
             .filter(|(c, id)| is_near(here, *c) && unseen(*id))
             .collect();
@@ -259,8 +251,7 @@ impl SimulationWorld {
             let (glyph, generic) = self.map_glyph_of(id);
             self.observe_object(id);
             if generic && self.remembered_glyph(c) == Some(glyph) {
-                let glyph = self.map_glyph_of(id).0;
-                self.level.remember(c, glyph, None); // C newsym_force
+                self.map_object(c, id); // C newsym_force
             }
         }
     }
