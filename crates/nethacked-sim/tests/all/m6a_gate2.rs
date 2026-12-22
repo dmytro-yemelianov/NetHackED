@@ -26,21 +26,18 @@ const EAST: Coord = Coord::new_unchecked(HERO.0 + 1, HERO.1);
 const TWO_EAST: Coord = Coord::new_unchecked(HERO.0 + 2, HERO.1);
 
 /// The traces of wave 2 that agree to their end.
-const WHOLE: [&str; 3] = ["fall-drop", "fall-throw", "fall-unpaid"];
+const WHOLE: [&str; 4] = ["fall-box", "fall-drop", "fall-throw", "fall-unpaid"];
 
 const KICK: &str = "M7: dokick, the hero's kick";
 const LOOT: &str = "M7: #loot and #tip";
 const ZAP: &str = "M7: weffects and zap_dig, the hero's own zap";
 const STATUE: &str = "M7: break_statue";
 const CAMERA: &str = "M7: use_camera";
-/// No defect of the engine: what is in a box that fell is on no chain that the
-/// comparison of the worlds follows.
-const CHAIN: &str = "card I2's finding, lane oracle: compare.rs changed_items";
 
 /// The other traces: exactly the commands that agree, a word of what ends the
 /// replay there, and who owns it.
 #[rustfmt::skip]
-const STOPS: [(&str, usize, &str, &str); 13] = [
+const STOPS: [(&str, usize, &str, &str); 12] = [
     ("box-kick", 0, "obj_resists zap.c:1470", KICK),
     ("box-loot", 0, "has no action", LOOT),
     ("box-tip", 0, "has no action", LOOT),
@@ -49,7 +46,6 @@ const STOPS: [(&str, usize, &str, &str); 13] = [
     ("dig-wand", 0, "exercise attrib.c:509", ZAP),
     ("dig-wand-pit", 1, "exercise attrib.c:509", ZAP),
     ("dig-zap-pit", 1, "exercise attrib.c:509", ZAP),
-    ("fall-box", 2, "is in no place", CHAIN),
     ("fall-kick", 0, "obj_resists zap.c:1470", KICK),
     ("lock-wand-locking", 0, "exercise attrib.c:509", ZAP),
     ("lock-wand-opening", 0, "exercise attrib.c:509", ZAP),

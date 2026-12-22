@@ -243,15 +243,20 @@ fn changed_items(got: &SimulationWorld, exp: &SimulationWorld, ch: &mut Changes)
     // C keeps what is used up on `billobjs`, what is under the floor on
     // `buriedobjlist` and what leaves the level on `migrating_objs`: chains
     // that no line shows
-    let on_hidden_chain = |item: &ItemRecord| match item.location {
-        ItemLocation::Buried(_) => true,
-        ItemLocation::Migrating => {
-            let mut list = got.carry.migrating_objs.iter();
-            list.any(|m| got.arena.items.get(m.item) == Some(item))
+    let on_hidden_chain = |item: &ItemRecord| {
+        // what is in a box is where the box is
+        let mut top = item;
+        while let ItemLocation::InContainer(id) = top.location {
+            let Some(b) = got.arena.items.get(id) else {
+                return false;
+            };
+            top = b;
         }
-        _ => {
-            let mut list = got.level.billobjs.iter();
-            list.any(|id| got.arena.items.get(*id) == Some(item))
+        let is_top = |id| got.arena.items.get(id) == Some(top);
+        match top.location {
+            ItemLocation::Buried(_) => true,
+            ItemLocation::Migrating => got.carry.migrating_objs.iter().any(|m| is_top(m.item)),
+            _ => got.level.billobjs.iter().any(|id| is_top(*id)),
         }
     };
     let same = |a: &ItemRecord, b: &ItemRecord| {
