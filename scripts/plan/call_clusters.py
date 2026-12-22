@@ -30,6 +30,7 @@ import os
 import re
 import statistics
 import sys
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -43,6 +44,9 @@ import milestones  # noqa: E402
 
 INDEX = nhv.data_dir(ROOT) / "logic-index.json"
 ROADMAP = ROOT / "docs" / "roadmap.md"
+FILE_OWNERS = Path(__file__).resolve().with_name("c_file_milestones.toml")
+# A milestone the roadmap ships in lettered parts, each placing its own rows and files.
+PARTS = {"M6": ("M6a", "M6b", "M6c")}
 PARITY = ROOT / "docs" / "parity"
 PARITY_DOCS = ("hero.md", "flow-ui.md", "monsters-combat.md", "objects-dungeon.md")
 # Every plan of milestone 2 and later, oldest first: a new plan (`2026-12-13-m5a-monsters.md`) is read
@@ -122,10 +126,14 @@ def join_and(items):
 ROW_RULES = {
     "hero.md": [
         ("Starting HP", None), ("Starting Pw", None),          # M2 exit
+        *[(p, "M6a") for p in (                                # M6a's spec, Exit
+            "Swimming/drowning", "#sit (on traps", "Quaffing from a fountain", "Dipping into a fountain",
+            "Fountain drying up", "Sinks (quaff", "Levitation timeout", "Boulder pushing")],
     ],
     "flow-ui.md": [
         ("Main turn loop", "M5"), ("Bones on death", "M8"),    # M2 exit: monster speed M5, bones M8
         ("DYWYPI", "M8"),                                      # M2 exit: enlightenment, overview
+        *[(p, "M6a") for p in ("#sit (M-s)", "#force (M-f)", "#untrap (M-u)", "^T teleport", "#dip (M-d)")],
     ],
     "objects-dungeon.md": [
         ("Map memory", None),                                  # M1 exit
@@ -138,21 +146,24 @@ ROW_RULES = {
             "Random object generation", "BUC at creation", "Initial enchantment",
             "Container contents at creation")],
         ("Price identification", "M5"),                        # M5 scope: price identification
-        *[(p, "M6") for p in (                                 # M6 exit: level, trap and branch rows
+        *[(p, "M6a") for p in (                                # M6a's spec, Exit; the roadmap's release table
             "Trap ", "Flying/levitation vs floor traps", "#untrap", "Monsters triggering traps",
-            "Locked doors in levels", "Room-and-corridor", "Doors, secret doors", "Vaults and vault",
-            "Lit/dark rooms", "Fountains, sinks, thrones", "Shops (by type)", "Temples / priests",
-            "Zoos", "Themed rooms", "Dungeon structure", "Gnomish Mines", "Minetown", "Mines' End",
-            "Sokoban", "Oracle", "Big Room", "Rogue level", "Quest per role", "Fort Ludios",
-            "Medusa", "Castle", "Drawbridge", "Valley", "Gehennom", "Demon lairs", "Vlad",
-            "Wizard's Tower", "Vibrating square", "Moloch", "Elemental Planes", "Astral Plane",
-            "Tutorial levels", "Special-level engine", "Stairs and branch", "Level persistence")],
+            "Teleport within level", "Teleport control", "Level teleport", "Locked doors in levels",
+            "Room-and-corridor", "Doors, secret doors", "Vaults and vault", "Fountains, sinks, thrones",
+            "Keys, lock picks", "#force", "Pick-axe", "Digging (dig.c", "Gas clouds")],
+        *[(p, "M6b") for p in (                                # M6b: the level language and the dungeon
+            "Lit/dark rooms", "Shops (by type)", "Temples / priests", "Zoos", "Themed rooms",
+            "Dungeon structure", "Gnomish Mines", "Minetown", "Mines' End", "Sokoban", "Oracle", "Big Room",
+            "Rogue level", "Quest per role", "Medusa", "Tutorial levels", "Special-level engine",
+            "Stairs and branch", "Level persistence")],
+        *[(p, "M6c") for p in (                                # M6c: the castle down to the planes
+            "Fort Ludios", "Castle", "Drawbridge", "Valley", "Gehennom", "Demon lairs", "Vlad",
+            "Wizard's Tower", "Vibrating square", "Moloch", "Elemental Planes", "Astral Plane")],
         *[(p, "M7") for p in (                                 # M7 scope: effects for the object types
             "Potions:", "Potion vapors", "Dipping", "Alchemy", "Scrolls:", "Scroll of", "Remove curse",
             "Confused/blind scroll", "Spellbook", "Wand", "Ray ", "IMMEDIATE", "Zapping while",
-            "Breaking wands", "Lamps", "Magic lamp", "Invocation tools", "Keys, lock picks",
-            "Horns, whistles", "Mirror", "Stethoscope", "Pick-axe", "Unicorn horn", "Magic marker",
-            "Detection", "Engrave-testing", "Polypiling")],
+            "Breaking wands", "Lamps", "Magic lamp", "Invocation tools", "Horns, whistles", "Mirror",
+            "Stethoscope", "Unicorn horn", "Magic marker", "Detection", "Engrave-testing", "Polypiling")],
         ("Bones files", "M8"),                                 # M8 scope: bones
     ],
 }
@@ -172,7 +183,7 @@ SECTION_RULES = {
 }
 # Roadmap scope by area, where the roadmap names the area's subject as one milestone's.
 AREA_SCOPE = {"monsters": "M5",   # M5: "Monsters act like NetHack monsters."
-              "levelgen": "M6",   # M6: "C level generation"
+              "levelgen": "M6b",  # M6b: "C's level language"; files of M6a and M6c are placed by file
               "hero": "M7"}       # M7: "the remaining hero systems"
 
 
@@ -189,9 +200,22 @@ def milestones(text):
         nxt = re.search(r"^##", text[m.end():], re.M)
         body = text[m.end():m.end() + nxt.start()] if nxt else text[m.end():]
         scope = body.split("**Scope:**")[-1].split("**Exit criteria.**")[0]
-        out[m.group(1)] = (m.group(2).strip(), "v0." in m.group(0),
-                           sorted(set(re.findall(r"\b(\w+\.c)\b", scope))))
+        entry = (m.group(2).strip(), "v0." in m.group(0), sorted(set(re.findall(r"\b(\w+\.c)\b", scope))))
+        if m.group(1) in PARTS:
+            out.update(parts(m.group(1), entry, text))
+        else:
+            out[m.group(1)] = entry
     return out
+
+
+def parts(whole, entry, text):
+    """The lettered parts of a milestone: a part is released when the Done table names it, and its files are
+    those `c_file_milestones.toml` gives to it."""
+    owners = tomllib.loads(FILE_OWNERS.read_text())["files"]
+    done = re.search(r"^## Done\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+    return {p: (entry[0], entry[1] or re.search(rf"^\| v[\d.]+ \| {p}\b", done.group(1) if done else "", re.M) is not None,
+                sorted(f for f, m in owners.items() if m == p))
+            for p in PARTS[whole]}
 
 
 def split_cells(line):
@@ -278,9 +302,10 @@ def parity_rows(doc, text, index):
         feat = next(i for i, h in enumerate(head) if h in ("mechanic", "feature", "behavior"))
         if len(cells) <= max(col, feat):
             continue
-        by_row = first_rule(ROW_RULES.get(doc, []), cells[feat])
+        feature = " ".join(re.sub(r"[`\\]", "", cells[feat]).split())
+        by_row = first_rule(ROW_RULES.get(doc, []), feature)
         by_section = first_rule(SECTION_RULES.get(doc, []), section)
-        rows.append({"doc": doc, "section": section, "feature": " ".join(re.sub(r"[`\\]", "", cells[feat]).split()),
+        rows.append({"doc": doc, "section": section, "feature": feature,
                      "milestone": (by_row if by_row[0] else by_section)[1],
                      "section_ms": by_section[1], "cites": sorted(cited(cells[col], index))})
     return rows

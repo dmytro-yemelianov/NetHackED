@@ -76,7 +76,12 @@ RULES = {"ROW_RULES": {"hero.md": [("Old row", None)]},
          "PARITY_DOCS": ("hero.md",), "AREA_SCOPE": {"monsters": "M5"}}
 
 
+REAL_RULES = (cc.ROW_RULES, cc.SECTION_RULES, cc.PARITY_DOCS)  # before Base patches them
+
+
 class Base(unittest.TestCase):
+    rules = REAL_RULES
+
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp, True)
@@ -171,6 +176,29 @@ class SourceTests(Base):
         ms = cc.milestones(ROADMAP)
         self.assertEqual(ms["M1"], ("Done thing", True, ["old.c"]))
         self.assertEqual(ms["M2"], ("Ping things", False, ["c.c"]))
+
+    def test_m6_splits_into_its_parts(self):
+        text = ROADMAP.replace("## Order", "### M6 — Dungeons · XL\n**Scope:**\n- levels.\n## Order")
+        # the Done table releases a part; the milestone's own release table does not
+        ms = cc.milestones("## Done\n| v0.11.0 | M6a traps |\n" + text + "| v0.12.0 | M6b | rooms |\n")
+        self.assertEqual([m for m in ms if m.startswith("M6")], ["M6a", "M6b", "M6c"])
+        self.assertEqual([ms[m][1] for m in ("M6a", "M6b", "M6c")], [True, False, False])
+        self.assertIn("trap.c", ms["M6a"][2])
+        self.assertIn("sp_lev.c", ms["M6b"][2])
+        self.assertIn("mkmaze.c", ms["M6c"][2])
+
+    def test_the_exit_rows_of_m6a_are_placed_in_m6a(self):
+        import exit_rows
+        spec = Path(cc.ROOT) / "docs" / "superpowers" / "specs" / "2026-12-22-m6a-terrain-design.md"
+        with mock.patch.multiple(cc, ROW_RULES=self.rules[0], SECTION_RULES=self.rules[1],
+                                 PARITY_DOCS=self.rules[2]):
+            rows = cc.load_rows(cc.load_index())
+        docs = {"flow-ui", "hero", "objects-dungeon"}
+        for page, title in exit_rows.spec_rows(spec):
+            self.assertIn(page, docs)
+            want = " ".join(title.replace("`", "").split())
+            got = [r["milestone"] for r in rows if r["doc"] == f"{page}.md" and r["feature"] == want]
+            self.assertEqual(got, ["M6a"], f"{page} {title}")
 
     def test_plan_slices_and_median(self):
         slices = cc.plan_slices(PLAN, self.index)
