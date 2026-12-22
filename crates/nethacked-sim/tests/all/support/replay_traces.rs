@@ -88,31 +88,6 @@ fn squares(text: &str) -> BTreeSet<(i64, i64, i64)> {
     out
 }
 
-/// Squares with a trap of a type that the engine's `TrapType` does not have:
-/// the loader does not place it.
-pub fn unknown_traps(t: &Trace) -> BTreeSet<(i64, i64)> {
-    const KNOWN: [i64; 13] = [1, 2, 3, 8, 9, 10, 11, 12, 15, 16, 18, 21, 22];
-    let mut out = BTreeSet::new();
-    for e in &t.events {
-        let TraceEvent::State { tag, text } = e else {
-            continue;
-        };
-        if tag != "sq" {
-            continue;
-        }
-        let line = StateLine::parse(tag, text).expect("an sq line");
-        let ttyp = line.fields.get("trap").and_then(|t| t.get("ttyp"));
-        if ttyp
-            .and_then(|n| n.as_i64())
-            .is_some_and(|n| !KNOWN.contains(&n))
-        {
-            let at = |i| line.word_int(i).expect("a coordinate");
-            out.insert((at(0), at(1)));
-        }
-    }
-    out
-}
-
 /// The number `key` of the hero's lines before the event `at`.
 pub fn hero_field(t: &Trace, at: usize, key: &str) -> i64 {
     let before = t.events[..at].iter().rev();

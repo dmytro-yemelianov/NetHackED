@@ -9,7 +9,7 @@ use nethacked_sim::SimulationWorld;
 
 #[path = "support/replay_traces.rs"]
 mod replay_traces;
-use replay_traces::{traces_of, unknown_traps};
+use replay_traces::traces_of;
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
@@ -67,19 +67,8 @@ impl Fobj {
     }
 }
 
-/// Why a call of `t` may differ: C's pet avoids a trap of a type the engine
-/// does not have, which the loader leaves out (M6).
-fn excuse(t: &nethacked_sim::oracle::Trace, d: &nethacked_sim::oracle::CallDiff) -> bool {
-    let trap_draw = d
-        .diffs
-        .first()
-        .is_some_and(|x| x.text.contains("dog_move dogmove.c:1206"));
-    trap_draw && !unknown_traps(t).is_empty()
-}
-
 /// Every `dog_move` of the traces (and the `dog_goal`, `dog_invent`,
-/// `dog_eat` and `dogfood` inside): each agrees, enters a stub of another
-/// card, or meets a trap the engine does not have.
+/// `dog_eat` and `dogfood` inside): each agrees.
 #[test]
 fn every_dog_move_of_the_traces() {
     let (mut calls, mut agreed, mut bad) = (0, 0, Vec::new());
@@ -95,8 +84,11 @@ fn every_dog_move_of_the_traces() {
         for (stub, c) in &r.entered {
             *held.entry(stub.clone()).or_default() += c.len();
         }
-        let odd = r.differed.iter().filter(|d| !excuse(&t, d));
-        bad.extend(odd.map(|d| format!("{name}: call {}: {:?}", d.call, d.diffs)));
+        bad.extend(
+            r.differed
+                .iter()
+                .map(|d| format!("{name}: call {}: {:?}", d.call, d.diffs)),
+        );
     }
     println!("dog_move: {calls} calls, {agreed} agreed, held back by {held:?}");
     assert!(calls > 0);
