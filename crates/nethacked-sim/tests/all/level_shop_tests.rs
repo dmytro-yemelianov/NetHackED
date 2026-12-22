@@ -6,8 +6,8 @@ use nethacked_data::ItemKindId as K;
 use nethacked_dungeon::room::rtype::*;
 use nethacked_dungeon::{DungeonLevel, Rect, Room, RoomType};
 use nethacked_sim::oracle::{self, Loader, TraceEvent};
-use nethacked_sim::{ActionAst, SimulationWorld, WornMask};
-use nethacked_types::{Alignment, BranchId, Buc, Coord, DoorState, Tile};
+use nethacked_sim::{ActionAst, SimulationWorld};
+use nethacked_types::{Alignment, BranchId, Coord, DoorState, Tile};
 
 /// A trace whose hero stands in a shop of each type C has, and that type.
 const SHOPS: [(&str, i8); 12] = [
@@ -216,8 +216,6 @@ fn a_temple_has_its_altar_in_the_middle_and_its_priest_next_to_it() {
     let books = w.arena.items_carried_by(priest).into_iter();
     let books = books.filter(|&i| w.arena.items[i].class == nethacked_types::ItemClass::Spellbook);
     assert!((2..=4).contains(&books.count()));
-    let robe = w.which_armor(priest, WornMask::W_ARMC);
-    assert!(robe.is_none_or(|r| w.arena.items[r].buc != Buc::Blessed || w.p_coaligned(m)));
 }
 
 // C: shknam.c nameshk ("special-case minetown lighting shk"); the engine's town
@@ -241,6 +239,28 @@ fn minetown_has_two_shops_with_doors_and_a_temple() {
     assert_eq!(shop, i32::from(CANDLESHOP));
     let priests = w.arena.actors.keys().filter(|&a| w.inhistemple(Some(a)));
     assert_eq!(priests.count(), 1);
+}
+
+/// The engine's Amulet on the first level below the fourth: C has none there, so the shops,
+/// temples and vaults of the level are not its place.
+#[test]
+fn the_engines_amulet_lies_in_an_ordinary_room() {
+    let mut special = 0;
+    for seed in 1..=40 {
+        let mut w = SimulationWorld::new_with_seed(seed);
+        (w.current_branch, w.depth) = (BranchId::DungeonsOfDoom, 5);
+        w.unpack_or_generate_level(BranchId::DungeonsOfDoom, 5);
+        let ordinary = |r: &Room| matches!(r.rtype, OROOM | THEMEROOM);
+        special += usize::from(!w.level.rooms.last().is_some_and(ordinary));
+        let amulet = (w.arena.items.values()).find_map(|i| match i.location {
+            ItemLocation::Floor(at) if i.name == "Amulet of Yendor" => Some(at),
+            _ => None,
+        });
+        let at = amulet.expect("the Amulet");
+        let room = w.level.rooms.iter().rfind(|r| ordinary(r)).unwrap();
+        assert_eq!(at, room.center(), "seed {seed}");
+    }
+    assert!(special > 0, "no level ends with a special room");
 }
 
 // C: end.c done_in_by

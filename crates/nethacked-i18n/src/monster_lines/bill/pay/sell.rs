@@ -72,9 +72,9 @@ impl Messages {
         }
     }
 
-    /// C `donate_gold` (shk.c:3903): "You have established 100 zorkmids credit."
-    pub fn credit_established(again: bool, delta: i64, locale: Locale) -> String {
-        let zm = currency(delta, locale);
+    /// C `donate_gold` (shk.c:3903): "You have established 100 zorkmids credit." `zm` is
+    /// `currency(delta)`.
+    pub fn credit_established(again: bool, delta: i64, zm: &str, locale: Locale) -> String {
         match locale {
             Locale::En => {
                 let re = if again { "re-" } else { "" };
@@ -88,8 +88,13 @@ impl Messages {
     }
 
     /// C `donate_gold` (shk.c:3906): "5 zorkmids added to your credit; total is now 9 zorkmids."
-    pub fn credit_added(back: bool, delta: i64, total: i64, locale: Locale) -> String {
-        let (zm, all) = (currency(delta, locale), currency(total, locale));
+    /// Each amount is with its `currency`.
+    pub fn credit_added(
+        back: bool,
+        (delta, zm): (i64, &str),
+        (total, all): (i64, &str),
+        locale: Locale,
+    ) -> String {
         match locale {
             Locale::En => {
                 let back = if back { " back" } else { "" };
@@ -143,9 +148,9 @@ impl Messages {
         }
     }
 
-    /// C `sellobj` (shk.c:4055): what stands before the object, and after it.
-    pub fn accept_credit(amt: i64, locale: Locale) -> (String, &'static str) {
-        let zm = currency(amt, locale);
+    /// C `sellobj` (shk.c:4055): what stands before the object, and after it;
+    /// `zm` is `currency(amt)`.
+    pub fn accept_credit(amt: i64, zm: &str, locale: Locale) -> (String, &'static str) {
         match locale {
             Locale::En => (format!("Will you accept {amt} {zm} in credit for "), "?"),
             Locale::Uk => (format!("Чи приймете ви {amt} {zm} кредиту за: "), "?"),
@@ -263,15 +268,15 @@ impl Messages {
         }
     }
 
-    /// C `inherits` (shk.c:2657): "Asidonhopo takes the 5 zorkmids you owed him."
+    /// C `inherits` (shk.c:2657): "Asidonhopo takes the 5 zorkmids you owed him." The debt is
+    /// with its `currency`.
     pub fn shk_takes_debt(
         shk: &str,
         takes: Takes,
-        loss: i64,
+        (loss, zm): (i64, &str),
         (you, him): (bool, &str),
         locale: Locale,
     ) -> String {
-        let zm = currency(loss, locale);
         match locale {
             Locale::En => {
                 let you = if you { "you " } else { "" };

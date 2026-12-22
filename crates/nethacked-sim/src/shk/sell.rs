@@ -72,10 +72,12 @@ impl SimulationWorld {
             (eshkp.debit, eshkp.loan) = (0, 0);
             say(events, Messages::debt_paid_off(false, locale));
         }
+        let unit = self.currency(delta);
         let line = if credit == delta {
-            Messages::credit_established(!selling, delta, locale)
+            Messages::credit_established(!selling, delta, &unit, locale)
         } else {
-            Messages::credit_added(!selling, delta, credit, locale)
+            let total = self.currency(credit);
+            Messages::credit_added(!selling, (delta, &unit), (credit, &total), locale)
         };
         say(events, &line);
     }

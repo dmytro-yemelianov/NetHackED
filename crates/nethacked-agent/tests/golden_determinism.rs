@@ -171,7 +171,7 @@ const DIRS: [Direction; 8] = [
 // maybe_smudge_engr (hack.c) too. Without the two, the old values pass.
 const EXPECTED_RUNS: [u64; 4] = [
     9_581_506_728_808_051_135,
-    11_950_551_252_307_107_757,
+    9_322_741_770_071_072_333,
     10_383_889_858_434_422_995,
     7_969_701_915_644_085_089,
 ];

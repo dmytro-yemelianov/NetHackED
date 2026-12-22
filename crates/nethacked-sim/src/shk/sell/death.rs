@@ -217,9 +217,11 @@ impl SimulationWorld {
         }
         self.money2mon(shkp, loss, events);
         if !silently {
+            let unit = self.currency(loss);
             let you = self.eshk(shkp).is_some_and(|e| e.customer == self.plname());
             let him = self.noit_pronoun(shkp, Pronoun::Him);
-            let line = Messages::shk_takes_debt(&shk, takes, loss, (you, him), self.locale);
+            let line =
+                Messages::shk_takes_debt(&shk, takes, (loss, &unit), (you, him), self.locale);
             say(events, &line);
         }
         // shopkeeper has now been paid in full
