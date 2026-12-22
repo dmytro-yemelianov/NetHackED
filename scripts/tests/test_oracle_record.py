@@ -120,5 +120,23 @@ class StoredTraceTests(unittest.TestCase):
         self.assertEqual(missing, [])
 
 
+class TerrainSubjects(unittest.TestCase):
+    """O1 (M6a): `@nowizard` leaves C's own behaviour in the teleport traces."""
+
+    def lines(self, name, tag):
+        text = (ROOT / "tests" / "oracle" / "traces" / f"{name}.trace").read_text()
+        return [ln for ln in text.splitlines() if ln.startswith(tag + " ")]
+
+    def test_a_forbidden_teleport_meets_the_mysterious_force(self):
+        self.assertIn("msg A mysterious force prevents you from teleporting!",
+                      self.lines("tele-forbidden", "msg"))
+
+    def test_a_random_teleport_asks_nothing_but_the_scroll(self):
+        asked = self.lines("tele-random", "ask")
+        self.assertTrue(asked)
+        for ln in asked:
+            self.assertTrue(ln.startswith("ask What do you want to read?"), ln)
+
+
 if __name__ == "__main__":
     unittest.main()

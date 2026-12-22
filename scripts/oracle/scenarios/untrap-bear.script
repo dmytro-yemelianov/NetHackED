@@ -1,5 +1,6 @@
 ; untrap-bear: the hero disarms a bear trap
 @turns
+@want bear trap closes
 @nowizard
 yn-default y
 setup

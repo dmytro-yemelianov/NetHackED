@@ -1,5 +1,6 @@
 ; buried-dig: the hero digs a pit and finds what is buried
 @turns
+@want There is a pit here
 @nowizard
 yn-default y
 setup

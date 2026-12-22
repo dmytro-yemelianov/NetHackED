@@ -1,5 +1,6 @@
 ; tele-wand-mon: the hero zaps a wand of teleportation at a hill orc and at a dagger
 @turns
+@want vanishes and reappears
 @nowizard
 yn-default y
 setup

@@ -1,5 +1,6 @@
 ; untrap-dart: the hero disarms a dart trap
 @turns
+@want little dart
 @nowizard
 yn-default y
 setup

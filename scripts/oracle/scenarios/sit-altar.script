@@ -1,5 +1,6 @@
 ; sit-altar: the hero sits on an altar
 @turns
+@want sit on the altar
 @nowizard
 yn-default y
 setup

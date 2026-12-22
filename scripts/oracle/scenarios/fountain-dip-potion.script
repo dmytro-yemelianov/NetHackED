@@ -1,5 +1,6 @@
 ; fountain-dip-potion: the hero dips scrolls and a potion into a fountain
 @turns
+@want scroll .* fades
 @nowizard
 yn-default y
 setup

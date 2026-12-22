@@ -1,5 +1,6 @@
 ; sink-drink-2: the hero drinks from a sink
 @turns
+@want toxic wastes
 @nowizard
 yn-default y
 setup

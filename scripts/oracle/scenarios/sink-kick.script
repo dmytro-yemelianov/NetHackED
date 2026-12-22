@@ -1,5 +1,6 @@
 ; sink-kick: the hero kicks a sink until something comes out
 @turns
+@want black ooze
 @nowizard
 yn-default y
 setup

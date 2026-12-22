@@ -1,0 +1,18 @@
+; lock-wand-locking: the hero zaps a wand of locking at a box and a door
+@turns
+@want door locks
+@nowizard
+yn-default y
+setup
+probe
+log on
+key z
+yn a
+yn j
+key s
+key z
+yn a
+yn l
+key s
+log off
+probe

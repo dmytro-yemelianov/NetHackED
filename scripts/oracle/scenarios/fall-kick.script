@@ -1,5 +1,6 @@
 ; fall-kick: the hero kicks a box of potions down a hole
 @turns
+@want lid slams
 @nowizard
 @retry 60
 yn-default y

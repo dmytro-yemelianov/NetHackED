@@ -1,5 +1,6 @@
 ; push-wall: the hero pushes a boulder against a wall
 @turns
+@want but in vain
 @nowizard
 yn-default y
 setup

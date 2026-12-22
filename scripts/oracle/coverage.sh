@@ -1,11 +1,11 @@
 #!/bin/sh
-# Which lines of the C functions of the monster cards do the oracle scenarios reach?
-# usage: scripts/oracle/coverage.sh [scenario...]   (default: all monster scenarios)
+# Which lines of the C functions of M6a's cards do the oracle scenarios reach?
+# usage: scripts/oracle/coverage.sh [scenario...]   (default: M6a's scenarios, the families of card O1)
 #
 # A local tool, not a CI step. It builds a second copy of the kit with clang's coverage flags
 # in $NETHACKED_ORACLE/cov (default ~/.cache/nethacked-oracle/cov), runs the scenarios there
 # (traces go to cov/out, not to tests/oracle), and writes tests/oracle/coverage.tsv:
-# card, function, file, executable lines, lines reached, line ranges not reached (lines of the
+# card, milestone, function, file, executable lines, lines reached, line ranges not reached (lines of the
 # real C tree, scripts/nhversion.py). The functions are those of the **Ports** lines of the plan.
 set -eu
 
@@ -22,7 +22,7 @@ if [ $# -gt 0 ]; then
     scen="$*"
 else
     scen=$(cd "$KIT/scenarios" && /bin/ls | sed -n 's/\.script$//p' |
-        grep -E '^(walk-|makemon-|startup-pet-|items-|sleep-|flee-|shape-|death-|pet-|sight-|names$|names-monster$|mondata$|hit-|mm-|ray-|boom-|throw-|steal-|worm-|corpse-timer$|engulf-|muse-|were-|cast-|demon-|wizard-)')
+        grep -E '^(trap-|water-|lava-|ice-|dig-|tele-|gas-|lock-|force-|untrap-|box-|fountain-|sink-|throne-|grave-|buried-|bars-|fall-|scatter-|sit-|push-|sokoban-|mktrap-|level-traps)')
 fi
 
 rm -rf "$COV/prof" "$COV/out"

@@ -181,6 +181,16 @@ Two switches and three script commands, all **named deviations from C** where th
 - `maketrap X Y T`: C's `maketrap(x, y, T)`. `des.trap("vibrating square")` ignores its square
   (sp_lev.c `create_trap` takes the invocation square).
 
+### What the terrain scenes do not stage (M6a)
+
+- A trapped door: `des.door` takes no trapped state, so `b_trapped` on a door is reached only by chance.
+- `untrap-box` finds no trap when C's search roll fails; the disarm prompt of a found box trap is not in it.
+- `tele-vault-*` set `once` by `trapset`; `trap-vibrating-square-*` place the square by `maketrap`: no
+  `des.*` call does either.
+- A fall (also through a dug floor) or a chosen level teleport goes to a level staged and visited first, so
+  C makes no level in the recorded part; `tele-level-random`, `push-level-teleport`, `throne-kick` and
+  `throne-sit-*` can change level by C's own draw, and then C makes it.
+
 ## Adding a scenario
 
 A scenario is `scenarios/<name>.lua` and `scenarios/<name>.script`.
@@ -303,7 +313,7 @@ change the stack size. See [tests/oracle](../../tests/oracle/README.md).
 
 ## Coverage of the C functions (O5, part 2)
 
-`scripts/oracle/coverage.sh [scenario...]` tells which lines of the C functions of the monster
+`scripts/oracle/coverage.sh [scenario...]` tells which lines of the C functions of M6a's
 cards the scenarios reach. A local tool, not a CI step; macOS, needs Xcode's `llvm-cov`.
 
 - It builds a second copy of the kit with `-fprofile-instr-generate -fcoverage-mapping`
@@ -320,8 +330,8 @@ cards the scenarios reach. A local tool, not a CI step; macOS, needs Xcode's `ll
   nobody merges). A scenario with no `log on` (`@log start`, tables) counts from the start of the process.
 - The counters are written when the driver exits (`exit(0)` at the end of a script, also when the hero
   dies); a driver killed by the watchdog (`_exit(4)`) writes none, and the tool says so.
-- `coverage.tsv`: card, function, file, executable lines, lines reached, the ranges not reached.
+- `coverage.tsv`: card, milestone (`M6a`; M5 used the same card ids), function, file, executable lines, lines reached, the ranges not reached.
   The functions are those on the `**Ports**` lines of
-  `docs/superpowers/plans/2026-12-13-m5a-monsters.md` (read with `scripts/plan/engine_map.py`), their
+  `docs/superpowers/plans/2026-12-22-m6a-terrain.md` (read with `scripts/plan/engine_map.py`), their
   ranges those of `data/nethack-5.0/logic-index.json`. The counters are of the patched copy;
   `coverage.py` maps each line to the real tree `NetHack-5.0.0` by a diff of the two files.

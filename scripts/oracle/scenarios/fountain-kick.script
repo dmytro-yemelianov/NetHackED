@@ -1,5 +1,6 @@
 ; fountain-kick: the hero kicks a fountain
 @turns
+@want kick the fountain
 @nowizard
 yn-default y
 setup

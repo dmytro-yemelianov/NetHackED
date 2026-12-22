@@ -1,5 +1,6 @@
 ; sink-ring: the hero drops a ring into a sink
 @turns
+@want down the drain
 @nowizard
 yn-default y
 setup

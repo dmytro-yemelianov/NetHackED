@@ -1,5 +1,6 @@
 ; push-web: the hero pushes a boulder into a web
 @turns
+@want spider web
 @nowizard
 yn-default y
 setup

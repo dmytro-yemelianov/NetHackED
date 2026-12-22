@@ -1,5 +1,6 @@
 ; untrap-box: the hero searches a trapped chest and disarms it
 @turns
+@want no traps on the chest
 @nowizard
 yn-default y
 setup

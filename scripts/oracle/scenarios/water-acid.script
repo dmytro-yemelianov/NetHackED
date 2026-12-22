@@ -1,0 +1,13 @@
+; water-acid: the hero steps into a moat with potions of acid in her pack
+@turns
+@nowizard
+@want into the
+yn-default y
+setup
+probe
+log on
+key m
+key l
+key s
+key s
+log off

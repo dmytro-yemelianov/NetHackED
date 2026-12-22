@@ -1,5 +1,6 @@
 ; bars-walk: the hero walks into iron bars and kicks them
 @turns
+@want Ouch
 @nowizard
 yn-default y
 setup

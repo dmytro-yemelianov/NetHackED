@@ -1,5 +1,6 @@
 ; scatter-landmine-mon: a hill orc sets off a land mine with things lying on it
 @turns
+@want Kaablamm
 yn-default y
 setup
 probe

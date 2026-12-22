@@ -1,5 +1,6 @@
 ; lock-card: the hero uses a credit card on a locked door
 @turns
+@want can.t lock a door with a credit card
 @nowizard
 yn-default y
 setup

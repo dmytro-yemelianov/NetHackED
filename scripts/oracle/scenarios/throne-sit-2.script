@@ -1,5 +1,6 @@
 ; throne-sit-2: the hero sits on a throne
 @turns
+@want puff of logic
 @nowizard
 yn-default y
 setup

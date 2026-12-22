@@ -1,5 +1,6 @@
 ; push-monster: the hero pushes a boulder against a hill orc
 @turns
+@want monster behind the boulder
 @nowizard
 yn-default y
 setup

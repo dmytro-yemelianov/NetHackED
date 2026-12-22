@@ -1,5 +1,6 @@
 ; bars-throw: the hero throws a dagger and a potion at iron bars
 @turns
+@want Clonk
 @nowizard
 yn-default y
 setup

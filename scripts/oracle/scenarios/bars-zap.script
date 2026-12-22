@@ -1,5 +1,6 @@
 ; bars-zap: the hero zaps a wand of striking and a wand of cold through bars
 @turns
+@want ^cmd key z
 @nowizard
 yn-default y
 setup

@@ -1,5 +1,6 @@
 ; untrap-arrow: the hero disarms a arrow trap
 @turns
+@want difficult to disarm
 @nowizard
 yn-default y
 setup

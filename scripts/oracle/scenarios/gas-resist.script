@@ -1,5 +1,6 @@
 ; gas-resist: a poison gas cloud over a poison resistant hero
 @turns
+@want You cough
 @nowizard
 yn-default y
 setup

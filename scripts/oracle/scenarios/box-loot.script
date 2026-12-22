@@ -1,5 +1,6 @@
 ; box-loot: the hero loots a chest
 @turns
+@want a .0 dagger
 @nowizard
 yn-default y
 setup

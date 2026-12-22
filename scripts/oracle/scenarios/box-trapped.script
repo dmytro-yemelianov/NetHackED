@@ -1,5 +1,6 @@
 ; box-trapped: the hero unlocks a trapped chest and sets the trap off
 @turns
+@want You trigger a trap
 @nowizard
 yn-default y
 setup

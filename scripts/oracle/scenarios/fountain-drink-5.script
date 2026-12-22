@@ -1,5 +1,6 @@
 ; fountain-drink-5: the hero drinks from a fountain
 @turns
+@want tasteless
 @nowizard
 yn-default y
 setup

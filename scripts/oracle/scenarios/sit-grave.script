@@ -1,5 +1,6 @@
 ; sit-grave: the hero sits on a grave
 @turns
+@want sit on the grave
 @nowizard
 yn-default y
 setup

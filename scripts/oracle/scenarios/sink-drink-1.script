@@ -1,5 +1,6 @@
 ; sink-drink-1: the hero drinks from a sink
 @turns
+@want sewage
 @nowizard
 yn-default y
 setup

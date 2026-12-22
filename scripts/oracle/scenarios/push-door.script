@@ -1,5 +1,6 @@
 ; push-door: the hero pushes a boulder through an open doorway
 @turns
+@want move the boulder
 @nowizard
 yn-default y
 setup

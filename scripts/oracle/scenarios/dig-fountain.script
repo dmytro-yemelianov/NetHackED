@@ -1,5 +1,6 @@
 ; dig-fountain: the hero digs under a fountain
 @turns
+@want fountain dries up
 @nowizard
 yn-default y
 setup

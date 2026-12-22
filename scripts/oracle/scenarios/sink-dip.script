@@ -1,5 +1,6 @@
 ; sink-dip: the hero dips a potion into a sink
 @turns
+@want down the drain
 @nowizard
 yn-default y
 setup

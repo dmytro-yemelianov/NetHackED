@@ -1,5 +1,6 @@
 ; mktrap-rnd-9: des.trap("random") eight times at depth 9
 @turns
+@want ^cmd line mktrap-rnd-body
 yn-default y
 key ^V
 line 9

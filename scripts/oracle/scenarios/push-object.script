@@ -1,5 +1,6 @@
 ; push-object: the hero pushes a boulder over a dagger and a mimic's square
 @turns
+@want see here a dagger
 @nowizard
 yn-default y
 setup

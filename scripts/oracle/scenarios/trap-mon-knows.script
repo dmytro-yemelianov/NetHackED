@@ -1,5 +1,6 @@
 ; trap-mon-knows: a hill orc that has seen every kind of trap comes down the corridor over a pit
 @turns
+@want ^cmd 
 yn-default y
 setup
 monset hill_orc hpmax 200

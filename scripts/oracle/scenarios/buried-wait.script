@@ -1,5 +1,6 @@
 ; buried-wait: buried food rots
 @turns
+@want ^cmd key s
 @nowizard
 yn-default y
 setup

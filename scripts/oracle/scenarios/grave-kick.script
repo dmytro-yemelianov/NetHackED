@@ -1,5 +1,6 @@
 ; grave-kick: the hero kicks a headstone
 @turns
+@want Ouch
 @nowizard
 yn-default y
 setup

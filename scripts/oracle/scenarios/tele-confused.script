@@ -1,5 +1,6 @@
 ; tele-confused: a confused hero reads a scroll of teleportation on a level that forbids leaving it
 @turns
+@want mysterious force
 @nowizard
 yn-default y
 setup

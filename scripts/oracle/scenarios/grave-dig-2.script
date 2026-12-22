@@ -1,5 +1,6 @@
 ; grave-dig-2: the hero digs up another grave
 @turns
+@want unearth a corpse
 @nowizard
 yn-default y
 setup

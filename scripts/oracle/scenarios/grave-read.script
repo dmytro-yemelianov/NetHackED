@@ -1,5 +1,6 @@
 ; grave-read: the hero reads a headstone
 @turns
+@want You read:
 @nowizard
 yn-default y
 setup

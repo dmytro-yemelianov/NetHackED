@@ -1,5 +1,6 @@
 ; fall-unpaid: the hero takes a shop's dagger down a hole in its floor
 @turns
+@want goods lost
 @nowizard
 @lua fall-unpaid
 yn-default y

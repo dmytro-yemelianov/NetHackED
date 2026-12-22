@@ -1,5 +1,6 @@
 ; throne-sit-3: the hero sits on a throne
 @turns
+@want curse upon thee
 @nowizard
 yn-default y
 setup

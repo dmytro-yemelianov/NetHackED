@@ -1,5 +1,6 @@
 ; untrap-landmine: the hero disarms a land mine trap
 @turns
+@want disarm the land mine
 @nowizard
 yn-default y
 setup

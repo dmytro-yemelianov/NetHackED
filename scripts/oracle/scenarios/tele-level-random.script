@@ -1,5 +1,6 @@
 ; tele-level-random: a cursed scroll of teleportation without teleport control
 @turns
+@want different level
 @nowizard
 yn-default y
 key ^V

@@ -1,5 +1,6 @@
 ; sit-bear: the hero sits in a bear trap
 @turns
+@want can.t sit down
 @nowizard
 yn-default y
 setup

@@ -1,5 +1,6 @@
 ; fall-throw: the hero throws a dagger over a hole
 @turns
+@want falls through the hole
 @nowizard
 @retry 60
 yn-default y

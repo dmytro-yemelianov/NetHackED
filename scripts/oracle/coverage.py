@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Which lines of the C functions of the monster cards do the oracle scenarios reach?
+"""Which lines of the C functions of M6a's cards do the oracle scenarios reach?
 
 usage: coverage.py <lcov> <out.tsv>   (coverage.sh makes the lcov file)
 
 The lcov file is of the patched copy of the C tree; its lines are mapped to the real tree
 (the tree of scripts/nhversion.py) by a diff of each file against the patched one, and the functions come from
-the **Ports** lines of the monster plan (M5a) and the attack plan (M5b), as scripts/plan/engine_map.py reads them, with their
+the **Ports** lines of the terrain plan (M6a), as scripts/plan/engine_map.py reads them, with their
 line ranges from data/<version>/logic-index.json.
 """
 import difflib
@@ -21,9 +21,10 @@ sys.path.insert(0, str(ROOT / "scripts" / "extract"))
 import engine_map  # noqa: E402
 import nhversion as nhv  # noqa: E402  (the one place that names the C version)
 
-# the monster plan (M5a) and the attack plan (M5b, O8): each card's functions, by card id
-PLANS = [ROOT / "docs/superpowers/plans/2026-12-13-m5a-monsters.md",
-         ROOT / "docs/superpowers/plans/2026-12-19-m5b-attacks.md"]
+# the terrain plan (M6a): each card's functions, by card id. M5 used the same ids, so each row
+# names the milestone beside the card.
+MILESTONE = "M6a"
+PLANS = [ROOT / "docs/superpowers/plans/2026-12-22-m6a-terrain.md"]
 INDEX = nhv.data_dir(ROOT) / "logic-index.json"
 REAL = nhv.tree(ROOT)
 
@@ -117,7 +118,7 @@ def main():
     lcov, out = sys.argv[1], sys.argv[2]
     cs = cards()
     real_counts = real_counts_of(lcov)
-    rows = ["card\tfunction\tfile\tlines\treached\tnot_reached"]
+    rows = ["card\tmilestone\tfunction\tfile\tlines\treached\tnot_reached"]
     for card, recs in cs:
         for f in recs:
             name = f["name"]
@@ -125,11 +126,11 @@ def main():
                 rc = real_counts.get(f["file"], {})
                 ex = [n for n in rc if f["line"] <= n <= f["end"]]
                 miss = [n for n in ex if rc[n] == 0]
-                rows.append(f"{card}\t{name}\t{f['file']}\t{len(ex)}\t{len(ex) - len(miss)}\t{ranges(miss)}")
+                rows.append(f"{card}\t{MILESTONE}\t{name}\t{f['file']}\t{len(ex)}\t{len(ex) - len(miss)}\t{ranges(miss)}")
     Path(out).write_text("\n".join(rows) + "\n")
     tot = [r.split("\t") for r in rows[1:]]
-    print(f"{out}: {len(tot)} functions, {sum(int(r[3]) for r in tot)} lines, "
-          f"{sum(int(r[4]) for r in tot)} reached")
+    print(f"{out}: {len(tot)} functions, {sum(int(r[4]) for r in tot)} lines, "
+          f"{sum(int(r[5]) for r in tot)} reached")
 
 
 if __name__ == "__main__":

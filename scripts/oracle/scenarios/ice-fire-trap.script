@@ -1,0 +1,14 @@
+; ice-fire-trap: the hero zaps fire over ice with a bear trap on it
+@turns
+@nowizard
+@want melt
+yn-default y
+setup
+probe
+log on
+key z
+yn a
+yn l
+repeat 3 key s
+log off
+probe

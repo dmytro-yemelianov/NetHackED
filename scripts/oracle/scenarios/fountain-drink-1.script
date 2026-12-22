@@ -1,5 +1,6 @@
 ; fountain-drink-1: the hero drinks from a fountain
 @turns
+@want Water gushes
 @nowizard
 yn-default y
 setup

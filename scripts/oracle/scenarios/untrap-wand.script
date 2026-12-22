@@ -1,0 +1,19 @@
+; untrap-wand: in a bear trap the hero zaps opening and then locking at herself
+@turns
+@nowizard
+@want bear trap
+yn-default y
+setup
+probe
+log on
+key l
+key z
+yn a
+yn .
+key s
+key z
+yn b
+yn .
+key s
+log off
+probe

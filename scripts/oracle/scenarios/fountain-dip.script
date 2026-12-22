@@ -1,5 +1,6 @@
 ; fountain-dip: the hero dips a long sword into a fountain
 @turns
+@want long sword rusts
 @nowizard
 yn-default y
 setup

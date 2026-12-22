@@ -1,5 +1,6 @@
 ; untrap-pit-mon: the hero helps a monster out of a pit
 @turns
+@want backs away
 yn-default y
 setup
 probe
