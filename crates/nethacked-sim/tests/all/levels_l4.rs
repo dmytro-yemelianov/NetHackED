@@ -5,7 +5,7 @@ use nethacked_arena::{ActorId, ActorRecord, ActorSex, ItemId, ItemLocation, Item
 use nethacked_data::ItemKindId as K;
 use nethacked_sim::oracle::{Draw, LevelMode};
 use nethacked_sim::world::SimulationWorld;
-use nethacked_types::{Buc, Coord, Tile};
+use nethacked_types::{Alignment, Buc, Coord, Tile};
 
 use super::oracle_levels::replay;
 
@@ -176,6 +176,19 @@ fn an_alignment_of_the_file_makes_a_roamer() {
     );
     let thrice = [("rn2", 2, 0), ("rn2", 2, 1), ("rn2", 2, 1)];
     assert_eq!(made("noncoaligned", &thrice), "woodland-elf");
+}
+
+/// The third draw of a non-coaligned mask can make it 3, which C reads as lawful.
+#[test]
+fn a_noncoaligned_altar_of_the_mask_3_is_lawful() {
+    let thrice = [("rn2", 2, 0), ("rn2", 2, 1), ("rn2", 2, 0)];
+    let text = r#"des.altar({ x = 10, y = 5, align = "noncoaligned", type = "altar" })"#;
+    let w = load(text, &thrice).unwrap();
+    let altar = w.level.get_tile(SPOT);
+    assert!(
+        matches!(altar, Tile::Altar { align, .. } if *align == Alignment::Lawful),
+        "{altar:?}"
+    );
 }
 
 #[test]

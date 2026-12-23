@@ -28,7 +28,8 @@ fn amask_alignment(amask: u32) -> Alignment {
     match amask & 7 {
         1 => Alignment::Chaotic,
         2 => Alignment::Neutral,
-        4 => Alignment::Lawful,
+        // C's macro takes 2 off what is not 4; a non-coaligned altar can have the mask 3
+        3 | 4 => Alignment::Lawful,
         _ => Alignment::Unaligned,
     }
 }
