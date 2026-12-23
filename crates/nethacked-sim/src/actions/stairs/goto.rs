@@ -253,7 +253,7 @@ impl SimulationWorld {
     // C: quest.c is_pure
     fn is_pure(&self) -> bool {
         self.alignment_record >= QUEST_MIN_ALIGNMENT
-            && i32::from(alignment_type(self.hero_alignment())) == self.ualignbase_original()
+            && alignment_type(self.hero_alignment()) == self.ualignbase_original()
     }
 
     /// Where the hero comes to the new level: at the portal, by the stairs,
