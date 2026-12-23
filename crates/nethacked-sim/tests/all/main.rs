@@ -200,6 +200,7 @@ mod sortloot_tests;
 mod splev_lua_host_tests;
 mod splev_lua_tests;
 mod splev_map_tests;
+mod splev_selection_tests;
 mod stacks_tests;
 mod step_calls_tests;
 mod step_tests;

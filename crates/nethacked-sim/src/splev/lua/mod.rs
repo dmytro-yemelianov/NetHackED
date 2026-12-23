@@ -27,6 +27,7 @@ mod themes;
 mod u;
 
 pub use des::HostFns;
+pub(super) use nh_level::nhl_get_xy_params;
 pub use obj::nhl_push_obj;
 
 use nethacked_arena::ItemLocation;
@@ -140,10 +141,6 @@ impl SimulationWorld {
             }
             None => Err(LoadError::NoFile(name.to_owned())),
         };
-        if loaded.is_err() && lua.global("selection").is_nil() {
-            // the mistake is that of a function that is not ported yet (E1)
-            self.entered_stub("l_selection_register");
-        }
         self.nhl_done(lua);
         loaded
     }
