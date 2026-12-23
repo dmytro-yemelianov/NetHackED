@@ -4,7 +4,7 @@
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::WornMask;
 use nethacked_i18n::Messages;
-use nethacked_types::DamageType;
+use nethacked_types::{Coord, DamageType};
 
 use crate::events::GameEvent;
 use crate::mdeath::KilledHow;
@@ -28,8 +28,7 @@ impl SimulationWorld {
         let (mut notcaught, mut hits_thrower, mut dmg) = (false, false, 0);
         if self.rn2(100) != 0 {
             // it made it back to thrower's location
-            // not modelled: tmp_at, its flight back (display)
-            at = self.arena.actors[magr].coord;
+            at = self.mtoss_flies_back(magr, otmp, at, tethered, events);
             if !impaired && self.rn2(100) != 0 {
                 self.mtoss_caught(magr, otmp, tethered, events);
             } else {
@@ -75,14 +74,26 @@ impl SimulationWorld {
         }
     }
 
+    /// `return_from_mtoss`'s flight back from `at`, drawn: to the thrower's square.
+    // C: mthrowu.c return_from_mtoss
+    fn mtoss_flies_back(
+        &self,
+        magr: ActorId,
+        otmp: ItemId,
+        at: Coord,
+        tethered: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> Coord {
+        let home = self.arena.actors[magr].coord;
+        let way = |a: usize, b: usize| (a as isize - b as isize).signum();
+        let way = (way(at.x, home.x), way(at.y, home.y));
+        self.draw_flight_back(otmp, (at, home), way, tethered, events);
+        home
+    }
+
     /// `return_from_mtoss`'s "Splash!" or "Plop!" in water or lava.
     // C: mthrowu.c return_from_mtoss
-    fn mtoss_splashes(
-        &self,
-        otmp: ItemId,
-        at: nethacked_types::Coord,
-        events: &mut Vec<GameEvent>,
-    ) {
+    fn mtoss_splashes(&self, otmp: ItemId, at: Coord, events: &mut Vec<GameEvent>) {
         let tile = self.level.get_tile(at);
         // C: && !is_flammable(otmp), and an aklys, of iron, never is
         let liquid = tile.is_pool() || tile.is_lava();

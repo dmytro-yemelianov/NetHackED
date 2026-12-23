@@ -1,4 +1,4 @@
-//! What a step drew for a moment, as the effects of a scene: rays, blasts and blows.
+//! What a step drew for a moment, as the effects of a scene: rays, blasts, flights and blows.
 //!
 //! The engine gives a ray's and a blast's squares only as far as the hero saw them. A blow is
 //! told when she sees the square and knew who stood there, before the step or after it: the
@@ -7,7 +7,8 @@
 use std::collections::HashMap;
 
 use nethacked_arena::ActorId;
-use nethacked_scene::{Blast, Effect, Pos, Ray};
+use nethacked_dungeon::SeenObject;
+use nethacked_scene::{Blast, Effect, Look, Pos, Ray};
 use nethacked_sim::{Coord, GameEvent, COLNO, ROWNO};
 
 use crate::scene::pos;
@@ -19,6 +20,8 @@ pub(crate) struct Sight<'a> {
     pub now: &'a HashMap<ActorId, Coord>,
     /// Whether she sees a square now.
     pub sees: &'a dyn Fn(Coord) -> bool,
+    /// How an object looks to her.
+    pub look: &'a dyn Fn(&SeenObject) -> Look,
 }
 
 /// The kind of ray of C's zap glyph, `(beam << 2) | dir`.
@@ -69,6 +72,22 @@ fn beams(squares: &[(Coord, u8)]) -> Vec<Effect> {
     out
 }
 
+/// An object's flight: a new one where it went out of sight and came back.
+fn flights(look: &Look, squares: &[Coord]) -> Vec<Effect> {
+    let mut paths: Vec<Vec<Pos>> = Vec::new();
+    for at in squares.iter().map(|&c| pos(c)) {
+        match paths.last_mut() {
+            Some(path) if path.last().is_some_and(|p| p.touches(at)) => path.push(at),
+            _ => paths.push(vec![at]),
+        }
+    }
+    let flight = |path| Effect::Flight {
+        look: look.clone(),
+        path,
+    };
+    paths.into_iter().map(flight).collect()
+}
+
 /// The middle of a blast, from any square of it and its part: 0 to 8, a row at a time.
 fn middle((c, part): (Coord, u8)) -> Option<Pos> {
     let x = (c.x + 1).checked_sub(usize::from(part % 3))?;
@@ -88,6 +107,10 @@ pub(crate) fn effects_of(events: &[GameEvent], sight: &Sight) -> Vec<Effect> {
                     blast: blast(*expltype),
                     at,
                 }));
+            }
+            GameEvent::FlightDrawn { object, squares } => {
+                let look = object.seen().map(sight.look);
+                out.extend(look.iter().flat_map(|look| flights(look, squares)));
             }
             GameEvent::AttackLanded { target, lethal, .. } => {
                 let at = if *target == sight.hero.0 {
@@ -110,6 +133,9 @@ pub(crate) fn effects_of(events: &[GameEvent], sight: &Sight) -> Vec<Effect> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use nethacked_dungeon::SeenShape;
+    use nethacked_sim::Flown;
+    use nethacked_types::ItemClass;
 
     /// Some creature: a key of the slot map, as serde writes one.
     fn id(n: u32) -> ActorId {
@@ -127,6 +153,7 @@ mod tests {
             before: &before,
             now: &HashMap::new(),
             sees: &|c| c.y < 10,
+            look: &|o| Look::new(format!("obj:weapon:{}", o.name), ')', 7),
         };
         effects_of(events, &sight)
     }
@@ -141,6 +168,31 @@ mod tests {
             path: xs.iter().map(|&x| Pos::new(x, 2)).collect(),
         };
         assert_eq!(got, [beam(&[3, 4, 4]), beam(&[8, 9])]);
+    }
+
+    #[test]
+    fn a_flight_out_of_sight_for_a_while_is_two_flights() {
+        let dart = SeenObject {
+            definition: None,
+            name: "dart".into(),
+            class: ItemClass::Weapon,
+            shape: SeenShape::Object,
+            corpsenm: None,
+            generic: false,
+            pile: false,
+        };
+        let event = |object| GameEvent::FlightDrawn {
+            object,
+            squares: [3, 4, 8].map(|x| at(x, 2)).to_vec(),
+        };
+        let flight = |xs: &[u16]| Effect::Flight {
+            look: Look::new("obj:weapon:dart", ')', 7),
+            path: xs.iter().map(|&x| Pos::new(x, 2)).collect(),
+        };
+        let got = of(&[event(Flown::new(dart))], &[]);
+        assert_eq!(got, [flight(&[3, 4]), flight(&[8])]);
+        // read back from JSON, it has no look to show
+        assert_eq!(of(&[event(Flown::default())], &[]), []);
     }
 
     #[test]
