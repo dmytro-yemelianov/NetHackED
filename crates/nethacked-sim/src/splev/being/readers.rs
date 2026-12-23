@@ -80,6 +80,7 @@ pub(super) fn species_called(world: &SimulationWorld, montype: &str) -> Option<M
         let names = PMNAMES[id.index()].iter().flatten();
         names
             .into_iter()
+            // typed: C compares the names (sp_lev.c:3692)
             .any(|name| name.eq_ignore_ascii_case(montype))
     };
     world.species_index(MonsterSpeciesId::all().find(called)?)
