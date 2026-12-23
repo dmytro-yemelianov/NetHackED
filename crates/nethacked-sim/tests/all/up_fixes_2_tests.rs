@@ -223,7 +223,7 @@ fn morphed_sphere(w: &mut SimulationWorld, events: &mut Vec<GameEvent>) {
     let cham = ActorSpecies::Vanilla(M::CHAMELEON.c_name().into());
     w.arena.actors[sphere].mon.cham = Some(cham);
     let def = w.ruleset.monster_for_actor(&w.arena.actors[sphere]);
-    let blast = def.unwrap().attacks[0].clone();
+    let blast = def.unwrap().attacks[0];
     w.mon_explodes(sphere, &blast, events);
 }
 
@@ -369,7 +369,7 @@ fn a_guard_far_from_the_hero_says_nothing_as_he_goes() {
             w.arena.items.remove(id);
         }
         w.player_gold = 0;
-        let to = at(usize::from(at_door.x) + x, usize::from(at_door.y) + y);
+        let to = at(at_door.x + x, at_door.y + y);
         w.level.set_tile(to, Tile::Room);
         walk::put_hero(&mut w, to);
         w.move_update(false);
