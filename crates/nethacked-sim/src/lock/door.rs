@@ -123,6 +123,7 @@ impl SimulationWorld {
         // when choosing a direction is impaired, use a turn regardless of
         // whether a door is successfully targeted
         let res = self.dizzy();
+        self.update_mapseen_for(at.x as i32, at.y as i32);
         let tile = self.level.get_tile(at).clone();
         let door = match tile {
             Tile::Door { state, trapped } if self.is_drawbridge_wall(at).is_none() => {

@@ -88,7 +88,9 @@ pub(super) fn shop_reply<'a>(
             kind: QuestionKind::Text,
             ..
         }))
-        | Some(PendingQuestion::Priest(_) | PendingQuestion::Call(_))
+        | Some(
+            PendingQuestion::Priest(_) | PendingQuestion::Call(_) | PendingQuestion::Annotate(_),
+        )
         | Some(PendingQuestion::Teleport(TeleportQuestion {
             stage: TeleportStage::Level { .. },
             ..

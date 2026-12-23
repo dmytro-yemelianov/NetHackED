@@ -276,6 +276,7 @@ fn question(q: &PendingQuestion) -> usize {
         PendingQuestion::Feature(_) => 15,
         PendingQuestion::Lock(_) => 16,
         PendingQuestion::Untrap(_) => 17,
+        PendingQuestion::Annotate(_) => 18,
     }
 }
 

@@ -64,6 +64,8 @@ pub enum NameWhat {
     FloorType,
     /// C's `d`.
     Discovery,
+    /// C's `a`: the level she is on.
+    Level,
 }
 
 impl Messages {
@@ -94,6 +96,10 @@ impl Messages {
             NameWhat::Discovery => (
                 "the type of an object on discoveries list",
                 "тип речі зі списку відкриттів",
+            ),
+            NameWhat::Level => (
+                "record an annotation for the current level",
+                "записати назву для цього рівня",
             ),
         };
         match locale {

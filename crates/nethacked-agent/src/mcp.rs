@@ -91,7 +91,9 @@ pub const M4_STEP_ACTIONS: &[&str] = &[
 /// M6A: the actions at the square underfoot, also in the schema enum.
 /// `quaff` without `index` drinks from the fountain or the sink; `dip` takes
 /// `text` "index:here" for the feature underfoot.
-pub const M6A_STEP_ACTIONS: &[&str] = &["sit", "force", "quaff", "dip", "teleport"];
+pub const M6A_STEP_ACTIONS: &[&str] = &[
+    "sit", "force", "quaff", "dip", "teleport", "overview", "annotate",
+];
 
 /// The protocol versions `initialize` agrees to, the latest first; the last
 /// one is served over stdio only.

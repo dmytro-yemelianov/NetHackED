@@ -10,7 +10,7 @@ use super::{Branch, BranchType, DFlags, Dungeon, SLevel};
 use crate::world::SimulationWorld;
 
 /// C global.h `MAXLEVEL` and `MAXDUNGEON`.
-pub(super) const MAXLEVEL: usize = 32;
+pub(crate) const MAXLEVEL: usize = 32;
 pub(super) const MAXDUNGEON: usize = 16;
 
 /// C `find_branch(s, pd)`: the branch of the file that leads to the dungeon `s`.

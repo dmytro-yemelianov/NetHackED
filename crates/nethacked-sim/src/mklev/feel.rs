@@ -64,6 +64,7 @@ impl SimulationWorld {
             let unseen = level.remembered_unseen.contains(&at);
             (level.last_seen.get(&at).cloned(), unseen)
         };
+        self.update_mapseen_for(at.x as i32, at.y as i32);
         let old = map(self);
         self.feel_location(at, events);
         map(self) != old
@@ -129,6 +130,7 @@ impl SimulationWorld {
         if let Some(obj) = top.filter(|_| !covered) {
             self.level.remembered_unseen.remove(&at);
             self.map_object(at, obj);
+            self.update_lastseentyp(at.x as i32, at.y as i32);
             return;
         }
         self.map_background(at);

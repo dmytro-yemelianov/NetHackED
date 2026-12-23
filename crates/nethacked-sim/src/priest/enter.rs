@@ -54,7 +54,7 @@ impl SimulationWorld {
         if !sanctum {
             self.intemple_feeling(priest, shrined, events);
         }
-        // not modelled: mapseen_temple, the overview's Valley and Sanctum (M8)
+        self.mapseen_temple();
     }
 
     /// `intemple`'s "%s intones:", and the time of the next.

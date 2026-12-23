@@ -42,15 +42,17 @@ impl SimulationWorld {
     /// C `level_tele()`: the hero goes to another level, of her choice if
     /// she has teleport control and is not stunned. Whether it asked: then
     /// [`Self::answer_teleport`] goes on, and does what `after` says.
-    // not modelled: wizard mode and its menu (interface, M8)
+    // not modelled: the `m` prefix, which opens the menu at once, and "? for a menu"
+    // in the wizard's second question (interface, M8)
     // C: teleport.c level_tele
     pub(crate) fn level_tele(&mut self, after: TeleportAfter, events: &mut Vec<GameEvent>) -> bool {
-        if self.hero_has_amulet() || self.in_endgame() || self.current_branch == BranchId::Sokoban {
+        let sokoban = self.current_branch == BranchId::Sokoban;
+        if (self.hero_has_amulet() || self.in_endgame() || sokoban) && !self.wizard() {
             say(events, Messages::very_disoriented(self.locale));
             return false;
         }
         let stunned = self.hero.afflictions.transient.stunned > 0;
-        if self.teleport_control() && !stunned {
+        if (self.teleport_control() && !stunned) || self.wizard() {
             return self.ask_teleport(TeleportStage::Level { trycnt: 1 }, after);
         }
         self.random_levtport(events);
@@ -70,7 +72,6 @@ impl SimulationWorld {
 
     /// The answer to "To what level do you want to teleport?", `None` for
     /// Escape; `trycnt` counts the questions. The next question, if any.
-    // not modelled: lev_by_name, a level named by its text (M6c)
     // C: teleport.c level_tele
     pub(crate) fn level_tele_answer(
         &mut self,
@@ -88,7 +89,17 @@ impl SimulationWorld {
             return None;
         }
         let buf = buf?; // cancelled
-        let newlev = atoi(buf);
+        if self.wizard() && buf == "?" {
+            let (mut destlev, mut destdnum) = (0, 0);
+            // not modelled: the level picked from the menu: `force_dest` and
+            // the Amulet for the endgame (interface, M8)
+            let _ = self.print_dungeon(true, &mut destlev, &mut destdnum, events);
+            return None;
+        }
+        let newlev = match self.lev_by_name(buf) {
+            0 => atoi(buf),
+            newlev => newlev,
+        };
         if newlev == 0 && !is_number(buf) && trycnt < 10 {
             return Some(TeleportStage::Level { trycnt: trycnt + 1 });
         }

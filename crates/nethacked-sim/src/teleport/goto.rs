@@ -95,7 +95,7 @@ impl SimulationWorld {
     /// C `hellish_smoke_mesg()`: how hot or cold the level is, and
     /// Gehennom's smoke.
     // C: do.c hellish_smoke_mesg
-    fn hellish_smoke_mesg(&self, events: &mut Vec<GameEvent>) {
+    pub fn hellish_smoke_mesg(&self, events: &mut Vec<GameEvent>) {
         let temperature = self.level.flags.temperature;
         if temperature != 0 {
             say(

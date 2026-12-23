@@ -134,9 +134,8 @@ impl SimulationWorld {
             self.discard_levels();
         }
         // not by a level teleport: a branch she may have seen
-        if (how.at_stairs || how.falling || how.portal) && left.newdungeon {
-            self.recbranch_mapseen(left.uz0, d_level(to));
-        }
+        let by_way = how.at_stairs || how.falling || how.portal;
+        self.mapseen_left(left.uz0, d_level(to), by_way);
         self.stairway_free_all(); // C do.c:1687, after savelev
         mydogs
     }

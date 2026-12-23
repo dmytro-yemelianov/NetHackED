@@ -55,9 +55,6 @@ impl SimulationWorld {
             self.stored_worms.retain(|(k, _)| *k != key);
         }
         self.reconcile_object_timers(); // those of the levels gone
-        for dnum in 0..self.dungeon.dungeons.len() {
-            self.remdun_mapseen(dnum as i16);
-        }
         self.discard_migrations();
     }
 }

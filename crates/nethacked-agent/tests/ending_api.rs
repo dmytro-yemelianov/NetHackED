@@ -13,15 +13,14 @@ use nethacked_agent::{
     insert_entry, parse_record, record_text, AgentSession, Answer, Command, EndSummary, PromptKind,
     Reply, TopTenEntry,
 };
-use nethacked_arena::{ItemId, ItemLocation};
+use nethacked_arena::{DLevel, ItemId, ItemLocation};
 use nethacked_data::ItemKindId;
 use nethacked_sim::actions::equipment::Dressing;
 use nethacked_sim::helpless::{DynamicReason, MultiReason};
 use nethacked_sim::oracle::{self, Trace, TraceEvent};
 use nethacked_sim::progress::{A_CON, A_DEX, A_STR, A_WIS};
 use nethacked_sim::{
-    CharacterConfig, EndHow, Gender, Killer, RaceId, RoleId, SimulationWorld, SpellKind,
-    StoredLevel, Tile,
+    CharacterConfig, EndHow, Gender, Killer, RaceId, RoleId, SimulationWorld, SpellKind, Tile,
 };
 use nethacked_types::{Alignment, BranchId, Buc, Locale};
 
@@ -628,6 +627,13 @@ fn record_death_notes_the_amulet() {
     );
 }
 
+fn d_level(branch: BranchId, level: usize) -> DLevel {
+    DLevel {
+        dnum: branch as i16,
+        dlevel: level as i16,
+    }
+}
+
 // C: dungeon.c print_mapseen: the dungeon's name alone while only its
 // entry level was reached, else "levels A to B"; "are" after an
 // ascension, "left from" after an escape, "were" otherwise.
@@ -641,24 +647,21 @@ fn overview_heading_and_mark_as_c() {
     let page = overview(&mut died());
     assert_eq!(
         page,
-        ["The Dungeons of Doom:", "   Level 1: <- You were here."]
+        [
+            "The Dungeons of Doom:",
+            "   Level 1: <- You were here.",
+            "      Final resting place for",
+            "         you, killed by a jackal.",
+        ]
     );
 
     let mut s = died_with(|w| {
-        let level = w.level.clone();
-        let stored = StoredLevel {
-            tmstamp: 0,
-            level,
-            monsters: Vec::new(),
-            items: Vec::new(),
-        };
-        w.stored_levels
-            .push(((BranchId::DungeonsOfDoom, 1), stored));
+        w.init_mapseen(d_level(BranchId::DungeonsOfDoom, 2));
         w.depth = 2;
         w.dungeon.dungeons[0].dunlev_ureached = 2;
     });
     assert_eq!(
-        overview(&mut s),
+        overview(&mut s)[..3],
         [
             "The Dungeons of Doom: levels 1 to 2",
             "   Level 1:",
@@ -680,16 +683,9 @@ fn a_branch_is_told_by_its_depth() {
     let in_branch = |branch, level, before: &[(BranchId, usize)]| {
         died_with(|w| {
             support_made::made(w);
-            for at in before {
-                let stored = StoredLevel {
-                    tmstamp: 0,
-                    level: w.level.clone(),
-                    monsters: Vec::new(),
-                    items: Vec::new(),
-                };
-                w.stored_levels.push((*at, stored));
-            }
+            w.dungeon.mapseen.clear();
             for &(b, l) in before.iter().chain(&[(branch, level)]) {
+                w.init_mapseen(d_level(b, l));
                 w.dungeon.dungeons[b as usize].dunlev_ureached = l as i16;
             }
             (w.current_branch, w.depth) = (branch, level);
