@@ -218,7 +218,7 @@ fn plant(w: &mut SimulationWorld) -> (ActorId, [ItemId; 2]) {
     let spot = ObjectTimerTarget::Spot(at(19, 9));
     w.start_object_timer(spot, ObjectTimerKind::MeltIceAway, 9)
         .unwrap();
-    let dust = Engraving::new("x", EngravingMedium::Dust(1));
+    let dust = Engraving::new("x", EngravingMedium::Dust);
     w.level.engravings.insert(at(20, 9), dust);
     w.level.regions.push(cloud());
     let [lx, ly, hx, hy] = AREA;
@@ -412,7 +412,7 @@ fn nothing_stays_on_water_but_what_cannot_be_destroyed() {
         w.mksobj_at(K::BOULDER, at(x, 5), false, false);
         w.mksobj_at(K::BOULDER, at(x, 5), false, false);
         w.maketrap(at(x, 5), typ, &mut Vec::new());
-        let dust = Engraving::new("x", EngravingMedium::Dust(1));
+        let dust = Engraving::new("x", EngravingMedium::Dust);
         w.level.engravings.insert(at(x, 5), dust);
         w.level.set_tile(at(x, 5), Tile::Pool);
     }

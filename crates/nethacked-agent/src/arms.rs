@@ -244,7 +244,7 @@ impl AgentSession {
         if text.is_empty() {
             return Err(refuse(Messages::never_mind(loc)));
         }
-        let medium = EngravingMedium::Dust(1);
+        let medium = EngravingMedium::Dust;
         Ok(Plan::Act(ActionAst::Engrave { text, medium }))
     }
 }

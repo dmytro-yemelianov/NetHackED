@@ -19,17 +19,6 @@ pub struct PolyEntity {
 }
 
 impl PolyEntity {
-    pub fn new_base(name: impl Into<String>, hp: u32, max_hp: u32) -> Self {
-        Self {
-            base_form: FormStats {
-                hp,
-                max_hp,
-                name: name.into(),
-            },
-            poly_form: None,
-        }
-    }
-
     pub fn is_polymorphed(&self) -> bool {
         self.poly_form.is_some()
     }
@@ -123,7 +112,7 @@ mod tests {
     }
 }
 
-use nethacked_types::{EquipSlot, Hero, MonsterId};
+use nethacked_types::Hero;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PolyDamageResult {
@@ -172,26 +161,6 @@ pub fn apply_poly_damage(hero: &mut Hero, damage: i32, unchanging: bool) -> Poly
         } else {
             PolyDamageResult::BaseDamaged
         }
-    }
-}
-
-pub fn can_wear_in_form(form: MonsterId, slot: EquipSlot) -> bool {
-    // Humanoid forms can wear armor, animal forms unequip armor.
-    // Assuming form is a usize. Let's just say form % 2 == 0 is humanoid for now,
-    // or if MonsterSpeciesId is involved we could map it. But here we have MonsterId as usize.
-    match slot {
-        EquipSlot::Helmet
-        | EquipSlot::Suit
-        | EquipSlot::Shirt
-        | EquipSlot::Cloak
-        | EquipSlot::Gloves
-        | EquipSlot::Boots
-        | EquipSlot::Shield
-        | EquipSlot::Weapon => {
-            // Simplified check: if form is even, assume humanoid. In a real impl, look up monster archetype.
-            form % 2 == 0
-        }
-        _ => true,
     }
 }
 

@@ -1,4 +1,4 @@
-//! C `mklev.c`'s doors: `dodoor`, `dosdoor`, `add_door`, `okdoor`, `bydoor`, `chk_okdoor` and
+//! C `mklev.c`'s doors: `dodoor`, `dosdoor`, `add_door`, `okdoor`, `bydoor` and
 //! `maybe_sdoor`. A door's state is its `Tile`.
 
 use nethacked_data::MonsterSpeciesId as Pm;
@@ -7,7 +7,6 @@ use nethacked_dungeon::room::MAXNROFROOMS;
 use nethacked_dungeon::Room;
 use nethacked_types::{Coord, DoorState, Tile};
 
-use super::corridor::at;
 use super::topology::{is_any_door, is_obstructed};
 use crate::events::GameEvent;
 use crate::makemon::ClassPick;
@@ -182,30 +181,6 @@ impl SimulationWorld {
         [(1, 0), (-1, 0), (0, 1), (0, -1)]
             .into_iter()
             .any(|(dx, dy)| self.tile_xy(x + dx, y + dy).is_some_and(is_any_door))
-    }
-
-    /// C `chk_okdoor(x, y)`: a door at `x, y` does not stand between solid rock and a way
-    /// through (the check `mklev_sanity_check` makes).
-    // C: mklev.c chk_okdoor
-    pub fn chk_okdoor(&self, x: i32, y: i32) -> bool {
-        if !matches!(self.tile_xy(x, y), Some(Tile::Door { .. })) {
-            return true;
-        }
-        // C's `typ <= TREE`: stone, not a secret corridor, or a wall
-        let solid = |x: i32, y: i32| match self.tile_xy(x, y) {
-            None => None,
-            Some(Tile::Wall { .. } | Tile::DrawbridgeWall) => Some(true),
-            Some(_) => Some(self.is_stone(x, y)),
-        };
-        let (a, b) = if self.level.sq(at(x, y)).horizontal {
-            (solid(x, y - 1), solid(x, y + 1))
-        } else {
-            (solid(x - 1, y), solid(x + 1, y))
-        };
-        !matches!(
-            (a, b),
-            (Some(false), Some(true)) | (Some(true), Some(false))
-        )
     }
 
     /// C `typ == HWALL || typ == VWALL`.

@@ -284,61 +284,16 @@ impl Default for MonState {
 }
 
 impl MonState {
-    // C: makemon.c newmextra (no extension is held: every `Option` is `None`)
-    pub fn newmextra() -> Self {
-        Self::default()
-    }
-
     /// It poses as `look` of the kind `shape`; what C's assignment of `m_ap_type` does, the
     /// flag `M_AP_F_DKNOWN` goes with the old pose.
     pub fn pose(&mut self, shape: MApType, look: u32) {
         (self.m_ap_type, self.mappearance, self.m_ap_dknown) = (shape, look, false);
     }
 
-    // C: makemon.c init_mextra
-    pub fn init_mextra(&mut self) {
-        self.mgivenname = None;
-        self.egd = None;
-        self.epri = None;
-        self.eshk = None;
-        self.emin = None;
-        self.edog = None;
-        self.mcorpsenm = None; // NON_PM
-    }
-
-    // C: mon.c copy_mextra (the name, then egd, epri, eshk, emin, edog and mcorpsenm)
-    pub fn copy_mextra(&mut self, src: &MonState) {
-        self.mgivenname = src.mgivenname.clone();
-        self.egd = src.egd.clone();
-        self.epri = src.epri.clone();
-        self.eshk = src.eshk.clone();
-        self.emin = src.emin.clone();
-        self.edog = src.edog.clone();
-        self.mcorpsenm = src.mcorpsenm;
-    }
-
-    // C: makemon.c newmcorpsenm
-    pub fn newmcorpsenm(&mut self) {
-        self.mcorpsenm = None; // NON_PM
-    }
-
-    // C: shknam.c free_eshk
-    pub fn free_eshk(&mut self) {
-        self.eshk = None;
-    }
-
     // C: priest.c free_epri
     pub fn free_epri(&mut self) {
         self.epri = None;
     }
-
-    // C: vault.c free_egd
-    pub fn free_egd(&mut self) {
-        self.egd = None;
-    }
-
-    // C: mon.c dealloc_monst (the extension goes with the value)
-    pub fn dealloc_monst(self) {}
 
     /// Whether this is the default state (the wire omits it).
     pub fn is_default(&self) -> bool {

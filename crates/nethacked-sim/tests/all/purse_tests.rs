@@ -282,7 +282,7 @@ fn a_coin_is_read_and_flipped_and_may_slip() {
 fn a_load_too_great_refuses_the_command_and_takes_nothing() {
     let engrave = ActionAst::Engrave {
         text: "x".into(),
-        medium: EngravingMedium::Dust(0),
+        medium: EngravingMedium::Dust,
     };
     for action in [
         ActionAst::Gold(GoldUse::Read),

@@ -317,7 +317,7 @@ fn engrave_in_dust(answers: &[&str]) -> Result<ActionAst, String> {
         .ok_or("no text")?;
     Ok(ActionAst::Engrave {
         text: text.to_string(),
-        medium: nethacked_core::EngravingMedium::Dust(1),
+        medium: nethacked_core::EngravingMedium::Dust,
     })
 }
 

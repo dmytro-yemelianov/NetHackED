@@ -91,7 +91,7 @@ impl AgentPolicy for PetTesterTacticalPolicy {
             // Engrave Elbereth ward in dust
             return ActionAst::Engrave {
                 text: "Elbereth".to_string(),
-                medium: nethacked_core::engraving::EngravingMedium::Dust(1),
+                medium: nethacked_core::engraving::EngravingMedium::Dust,
             };
         }
 

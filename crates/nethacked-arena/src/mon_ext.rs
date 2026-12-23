@@ -2,7 +2,7 @@
 //! (`struct eshk`, :123), the temple priest (`struct epri`, :95) and the vault guard (`struct egd`, :77). C allocates each
 //! with `neweshk`, `newepri` and `newegd` and frees it with `free_eshk`, `free_epri` and
 //! `free_egd`; here the constructor is the allocator and the `Option` of
-//! [`crate::MonState`] being `None` is the freed extension.
+//! [`crate::MonState`] being `None` is the freed extension (only `free_epri` is a function).
 
 use serde::{Deserialize, Serialize};
 

@@ -9,9 +9,9 @@ NetHackED is a Rust reimplementation of selected **NetHack** mechanics (derived 
 ![NetHackED in the browser](docs/images/play-pixel.png)
 
 
-**Status: work in progress.** Of 542 player-visible NetHack 5.0 features audited against the C source, 58 work as in C, 175 are partial and 306 are missing. It has all 383 NetHack monster species as data (generated from the C source) all 440 object types and 33 artifacts. See the [parity tables](docs/parity/README.md) and the [roadmap](docs/roadmap.md).
+**Status: work in progress.** Of 543 player-visible NetHack 5.0 features audited against the C source, 166 work as in C, 281 are partial, 94 are missing and 2 are unsure. It has all 383 NetHack monster species as data (generated from the C source) all 440 object types and 33 artifacts. See the [parity tables](docs/parity/README.md) and the [roadmap](docs/roadmap.md).
 
-**v0.11.0 (M6a, traps and terrain).** On the dungeon's ordinary levels: C's traps of every type, sprung by the hero and by monsters; water, lava and ice; fountains, sinks, thrones and graves; digging; teleport, level teleport and falling; locks, `#force` and `#untrap`; gas clouds. MCP is also served over HTTP (`nethacked-mcp --http`). Special levels and branches (M6b, M6c) are still to come.
+**v0.12.0 (M6b, levels).** C's own `dungeon.lua` and level files, read as they are by our own Lua interpreter (`nethacked-lua`): the branches and their entries, themed rooms, the special levels, Gehennom and the planes, the Quest's levels and texts, the dungeon overview (`^O`) and level annotations. It keeps v0.11.0's traps and terrain. Still open: the Castle's drawbridge, the bubbles and clouds of the Planes of Water and Air, the invocation and the guardian angel (M6c). The engine has nine of C's thirteen roles: no Caveman, Priest, Ranger or Samurai.
 
 What is and is not claimed:
 
@@ -39,7 +39,7 @@ The repository includes a comprehensive, formal architectural reference suite in
 
 3. **[docs/c-to-rust-migration-architecture.md](docs/c-to-rust-migration-architecture.md)**:
    * **Architectural Blueprint**: Eliminating global ambient state (`ga`..`gz`, `sv*`, `u`), transitioning from intrusive pointers (`union vptrs`) to generational handle arenas (`slotmap`), event-driven presentation decoupling, and a single seeded ChaCha8 RNG (cross-platform replay not yet tested).
-   * **Crate Graph**: Multi-crate workspace organization (`nethacked-types`, `nethacked-core`, `nethacked-arena`, `nethacked-data`, `nethacked-dungeon`, `nethacked-sim`, `nethacked-agent`, `nethacked-tui`, `nethacked-wasm`, plus `nethacked-py` and `nethacked-i18n`).
+   * **Crate Graph**: Multi-crate workspace organization (`nethacked-types`, `nethacked-core`, `nethacked-arena`, `nethacked-data`, `nethacked-dungeon`, `nethacked-lua`, `nethacked-sim`, `nethacked-agent`, `nethacked-tui`, `nethacked-wasm`, plus `nethacked-py` and `nethacked-i18n`).
 
 4. **[docs/lean4-verification-guide.md](docs/lean4-verification-guide.md)**:
    * **Verification Reference**: Formal catalog of machine-checked theorems in Lean 4.
@@ -87,8 +87,9 @@ NetHackED/
 ├── crates/
 │   ├── nethacked-types/                     # Coordinates, tiles, ontology enums
 │   ├── nethacked-arena/                     # Generational handles (SlotMap) for actors/items
-│   ├── nethacked-dungeon/                   # Grid level, FOV, procedural + special level generators
-│   ├── nethacked-data/                      # Bestiary, item catalog, roles & races
+│   ├── nethacked-dungeon/                   # Grid level, rooms, FOV, raycasting
+│   ├── nethacked-data/                      # Bestiary, item catalog, roles & races, C's level files
+│   ├── nethacked-lua/                       # Lua 5.4 interpreter for the level files
 │   ├── nethacked-sim/                       # Seeded simulation world, AI, containers, altars
 │   ├── nethacked-core/                      # Rust mirror of modeled mechanics + proptests
 │   ├── nethacked-agent/                     # Agent session, MCP / JSON / GraphQL servers, bones server

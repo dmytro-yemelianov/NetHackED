@@ -338,7 +338,7 @@ fn a_grave_and_an_engraving_have_their_text() {
     assert!(burnt.guardobjects && burnt.nowipeout);
     let dust = &w.level.engravings[&file_at(18, 6)];
     assert_eq!(dust.text, "Hi");
-    assert!(matches!(dust.medium, EngravingMedium::Dust(_)));
+    assert!(matches!(dust.medium, EngravingMedium::Dust));
     assert!(!dust.guardobjects && !dust.nowipeout);
     let error = load(&mut cave(), "des.engraving({ 1, 1 }, 'dust')").unwrap_err();
     assert!(error.contains("Wrong parameters"), "{error}");

@@ -56,7 +56,7 @@ fn the_new_fields_survive_a_save_and_a_clone() {
         hx: 3,
         hy: 4,
     });
-    let mut elbereth = Engraving::new("Elbereth", EngravingMedium::Dust(3));
+    let mut elbereth = Engraving::new("Elbereth", EngravingMedium::Dust);
     (elbereth.guardobjects, elbereth.nowipeout) = (true, true);
     w.level.set_engraving(here, elbereth.clone());
     w.lev_message = Some("You feel a strange vibration.".into());

@@ -26,10 +26,10 @@ impl SimulationWorld {
             text: text.clone(),
         });
         let medium_desc = match medium {
-            nethacked_core::engraving::EngravingMedium::Dust(_) => "in the dust",
+            nethacked_core::engraving::EngravingMedium::Dust => "in the dust",
             nethacked_core::engraving::EngravingMedium::Burned => "with searing fire",
-            nethacked_core::engraving::EngravingMedium::Carved(_) => "into the stone",
-            nethacked_core::engraving::EngravingMedium::Marked(_) => "with marking ink",
+            nethacked_core::engraving::EngravingMedium::Carved => "into the stone",
+            nethacked_core::engraving::EngravingMedium::Marked => "with marking ink",
             nethacked_core::engraving::EngravingMedium::Headstone => "into the stone",
         };
         events.push(GameEvent::LogMessage {
@@ -72,7 +72,7 @@ impl SimulationWorld {
             return Vec::new();
         }
         let mut cnt = cnt;
-        if !matches!(medium, EngravingMedium::Dust(_)) {
+        if !matches!(medium, EngravingMedium::Dust) {
             cnt = u32::from(self.rn2(1 + 50 / (cnt + 1)) == 0);
         }
         let worn = self.wipeout_text(&text, cnt, 0);

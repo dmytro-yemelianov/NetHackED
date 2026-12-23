@@ -42,7 +42,7 @@ fn every_action(world: &SimulationWorld, item: ItemId) -> Vec<A> {
         A::Read(8),
         A::Engrave {
             text: "Elbereth".into(),
-            medium: EngravingMedium::Dust(2),
+            medium: EngravingMedium::Dust,
         },
         A::ZapWand {
             dir: D::Up,

@@ -1,17 +1,18 @@
 /-
   NetHack Mechanics Formalized in Lean 4: Engravings & Elbereth Wards
-  Formalizing engraving mediums, smudge degradation, and ward repulsion predicates
-  from NetHack (engrave.c, monmove.c).
+  Formalizing engraving mediums and ward repulsion predicates
+  from NetHack (engrave.c, monmove.c). The wear of a text (`wipe_engr_at`,
+  `wipeout_text`) works on its characters and is not modelled here.
 -/
 
 namespace NetMechanics
 
 /-- Medium used to create an engraving on the floor -/
 inductive EngravingMedium where
-  | Burned                     -- Wand of fire, lightning, magic missile (permanent)
-  | Carved (durability : Nat)  -- Hard rock with edged blade/athame
-  | Marked (durability : Nat)  -- Chalk or blood
-  | Dust (durability : Nat)    -- Finger in dust (rapidly smudged)
+  | Burned    -- Wand of fire, lightning, magic missile
+  | Carved    -- Hard rock with edged blade/athame
+  | Marked    -- Chalk or blood
+  | Dust      -- Finger in dust
 deriving Repr, DecidableEq
 
 /-- Floor engraving record -/
@@ -19,27 +20,6 @@ structure Engraving where
   text : String
   medium : EngravingMedium
 deriving Repr, DecidableEq
-
-/--
-  Smudge transition:
-  When an entity attacks or steps on an engraving, non-permanent mediums degrade.
--/
-def smudge (e : Engraving) : Option Engraving :=
-  match e.medium with
-  | EngravingMedium.Burned =>
-    some e
-  | EngravingMedium.Carved d =>
-    match d with
-    | 0 => none
-    | Nat.succ d' => some { e with medium := EngravingMedium.Carved d' }
-  | EngravingMedium.Marked d =>
-    match d with
-    | 0 => none
-    | Nat.succ d' => some { e with medium := EngravingMedium.Marked d' }
-  | EngravingMedium.Dust d =>
-    match d with
-    | 0 => none
-    | Nat.succ d' => some { e with medium := EngravingMedium.Dust d' }
 
 /--
   NetHack 5.0 C `onscary` (`monmove.c:240-302`) monster exemptions for a written
@@ -75,15 +55,6 @@ def isElberethWardActive (eng : Option Engraving) (monsterBlind : Bool) (monster
       false
     else
       e.text == "Elbereth"
-
-/--
-  Theorem: Permanence of Burned Engravings.
-  Burned runes resist trampling and physical smudging without degrading.
--/
-theorem burned_engraving_permanent (txt : String) :
-  let e : Engraving := { text := txt, medium := EngravingMedium.Burned }
-  smudge e = some e := by
-  rfl
 
 /--
   Theorem: Blind monsters are never repelled by Elbereth.
@@ -130,12 +101,5 @@ theorem arbitrary_text_not_warding (txt : String) (med : EngravingMedium)
   cases blind <;> cases cov <;> cases pfc <;> cases ex
   · simp [isElberethWardActive, h]
   all_goals rfl
-
-/--
-  Theorem: Zero-durability dust engravings are completely erased by smudge.
--/
-theorem dust_zero_durability_erased (txt : String) :
-  smudge { text := txt, medium := EngravingMedium.Dust 0 } = none := by
-  rfl
 
 end NetMechanics

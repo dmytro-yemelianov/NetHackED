@@ -845,7 +845,7 @@ fn test_floor_engraving_and_smudge() {
 
     let events = sim.step_player_action(ActionAst::Engrave {
         text: "Elbereth".into(),
-        medium: EngravingMedium::Dust(1),
+        medium: EngravingMedium::Dust,
     });
     assert!(events
         .iter()

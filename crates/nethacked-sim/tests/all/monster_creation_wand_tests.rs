@@ -277,7 +277,7 @@ fn original_human_ward_exemption_precedes_fifty_rejections_then_unconditional_fi
         for x in 1..COLNO {
             w.level.engravings.insert(
                 Coord::new_unchecked(x, y),
-                Engraving::new("Elbereth", EngravingMedium::Carved(100)),
+                Engraving::new("Elbereth", EngravingMedium::Carved),
             );
         }
     }

@@ -106,19 +106,6 @@ fn is_zero(value: &u32) -> bool {
 }
 
 impl ObjState {
-    // C: mkobj.c newoextra (an object with no extension: every part `None`)
-    pub fn newoextra() -> Self {
-        Self::default()
-    }
-
-    // C: mkobj.c init_oextra
-    pub fn init_oextra(&mut self) {
-        self.oname = None;
-        self.omonst = None;
-        self.omid = None;
-        self.omailcmd = None;
-    }
-
     // C: do_name.c new_oname
     pub fn new_oname(&mut self, name: &str) {
         self.oname = Some(name.to_string());
@@ -129,29 +116,9 @@ impl ObjState {
         self.oname = None;
     }
 
-    // C: mkobj.c newomid
-    pub fn newomid(&mut self, m_id: u32) {
-        self.omid = Some(m_id);
-    }
-
     // C: mkobj.c free_omid
     pub fn free_omid(&mut self) {
         self.omid = None;
-    }
-
-    // C: mkobj.c newomonst
-    pub fn newomonst(&mut self, mon: crate::ActorRecord) {
-        self.omonst = Some(Box::new(mon));
-    }
-
-    // C: mkobj.c new_omailcmd
-    pub fn new_omailcmd(&mut self, cmd: &str) {
-        self.omailcmd = Some(cmd.to_string());
-    }
-
-    // C: mkobj.c free_omailcmd
-    pub fn free_omailcmd(&mut self) {
-        self.omailcmd = None;
     }
 
     /// Whether this is the staged state (the wire omits it).

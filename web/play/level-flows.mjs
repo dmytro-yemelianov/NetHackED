@@ -82,6 +82,31 @@ export function runLevelFlows(t, lang) {
     }
   });
 
+  // C symbols.c init_rogue_symbols, drawing.c def_r_oc_syms: on the Rogue level
+  // food is ':' and armor ']', elsewhere '%' and '['.
+  for (const [level, food, armor] of [['rogue', ':', ']'], [undefined, '%', '[']]) {
+    test(tag(`the page draws the things of ${level ?? 'the first level'} with ${food} and ${armor}`), async () => {
+      const { draw } = await import('./draw.js');
+      hero({ goto: level, items: [{ name: 'food ration' }, { name: 'leather armor' }] });
+      through();
+      const carried = JSON.parse(state.session.get_inventory_json());
+      for (const glyph of ['%', '[']) {
+        const last = carried.filter((i) => i.glyph === glyph).at(-1); // the staged one
+        keys('d', last.letter);
+        through();
+        keys('l');
+        through();
+      }
+      draw();
+      for (const ch of [food, armor]) {
+        const cell = state.screen.flat().find((c) => c[0] === ch && c[1] !== 'Terrain');
+        assert.ok(cell, `the engine shows ${ch}, saw: ${seen()}`);
+        const rows = globalThis.fakeTerm.innerHTML.split('\n').slice(1, 22);
+        assert.ok(rows.some((r) => r.replace(/<[^>]*>/g, '').includes(ch)), `the page draws ${ch}`);
+      }
+    });
+  }
+
   // C botl.c describe_level: a plane and the quest have no "Dlvl:".
   test(tag('the status line names the level as the engine does'), async () => {
     const { statusLines } = await import('./draw.js');
