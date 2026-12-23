@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1706 | 522 | 18,264 | 67 | 574 |
-| M6b | 338 | 270 | 68 | 2,444 | 1 | 37 |
-| M6c | 72 | 47 | 25 | 916 | 7 | 22 |
+| done | 2228 | 1707 | 521 | 18,235 | 69 | 574 |
+| M6b | 338 | 288 | 50 | 1,820 | 1 | 37 |
+| M6c | 72 | 49 | 23 | 850 | 7 | 23 |
 | M7 | 990 | 371 | 619 | 27,864 | 264 | 194 |
 | M8 | 262 | 29 | 233 | 10,086 | 19 | 32 |
 | ui | 1185 | 179 | 1006 | 29,814 | 9 | 65 |
-| **all** | 5075 | 2602 | 2473 | 89,388 | 367 | 924 |
+| **all** | 5075 | 2623 | 2452 | 88,669 | 369 | 925 |
 
 ## The plan's tree (M6b)
 
-416 functions on the cards' **Ports** lines, 357 ported; 46 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 27 unported functions they reach (1,384 C lines), 0 of them without an owner.
+416 functions on the cards' **Ports** lines, 378 ported; 46 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 27 unported functions they reach (1,384 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -85,7 +85,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### G1
 
-94 ports, 94 ported, 4 missing calls, 27 unported functions reached.
+94 ports, 94 ported, 4 missing calls, 12 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -98,10 +98,8 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 |---|---:|---|---:|---|
 | apply.c `fig_transform` | 1 | `nhl_get_timertype` (table) | 111 | M7 |
 | artifact.c `permapoisoned` | 1 | `l_obj_to_table` | 4 | M7 |
-| extralev.c `makeroguerooms` | 1 | `splev_initlev` | 83 | M6b card M2 |
 | hack.c `long_to_any` | 1 | `nhl_timer_start_at` | 6 | interface |
 | hack.c `obj_to_any` | 1 | `l_obj_timer_peek` | 6 | interface |
-| mkmap.c `mkmap` | 1 | `splev_initlev` | 36 | M6b card M2 |
 | mkobj.c `shrink_glob` | 1 | `nhl_get_timertype` (table) | 170 | M7 |
 | timeout.c `burn_object` | 1 | `nhl_get_timertype` (table) | 298 | M7 |
 | timeout.c `cleanup_burn` | 1 | `nhl_get_timertype` (table) | 17 | M7 |
@@ -110,19 +108,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | timeout.c `spot_time_expires` | 1 | `nhl_timer_has_at` | 12 | M7 |
 | timeout.c `start_timer` | 1 | `l_obj_timer_start` | 46 | M7 |
 | timeout.c `stop_timer` | 1 | `l_obj_timer_start` | 20 | M7 |
-| extralev.c `miniwalk` | 2 | `makeroguerooms` | 52 | M6b card M2 |
-| extralev.c `roguecorr` | 2 | `makeroguerooms` | 91 | M6b card M2 |
-| mkmap.c `finish_map` | 2 | `mkmap` | 33 | M6b card M2 |
-| mkmap.c `init_fill` | 2 | `mkmap` | 16 | M6b card M2 |
-| mkmap.c `init_map` | 2 | `mkmap` | 11 | M6b card M2 |
-| mkmap.c `join_map` | 2 | `mkmap` | 71 | M6b card M2 |
-| mkmap.c `pass_one` | 2 | `mkmap` | 29 | M6b card M2 |
-| mkmap.c `pass_three` | 2 | `mkmap` | 21 | M6b card M2 |
-| mkmap.c `pass_two` | 2 | `mkmap` | 21 | M6b card M2 |
-| extralev.c `roguejoin` | 3 | `roguecorr` | 22 | M6b card M2 |
-| mkmap.c `get_map` | 3 | `pass_one` | 6 | M6b card M2 |
-| mkmap.c `join_map_cleanup` | 3 | `join_map` | 10 | M6b card M2 |
-| extralev.c `corr` | 4 | `roguejoin` | 8 | M6b card M2 |
 
 ### I1
 
@@ -156,7 +141,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### L2
 
-34 ports, 34 ported, 7 missing calls, 2 unported functions reached.
+34 ports, 34 ported, 7 missing calls, 1 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -168,7 +153,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
-| dbridge.c `create_drawbridge` | 1 | `lspo_drawbridge` | 49 | M6b card M2 |
 | engrave.c `del_engr_at` | 1 | `sel_set_ter` | 7 | M7 |
 
 ### L3
@@ -220,7 +204,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### M2
 
-23 ports, 1 ported, 0 missing calls, 0 unported functions reached.
+23 ports, 22 ported, 0 missing calls, 0 unported functions reached.
 
 ### N1
 
@@ -309,7 +293,7 @@ Silent calls are in italics.
 | cmd.c `movecmd` | `dodown` (table), `doup` (table) |
 | cmd.c `rhack` | *`set_occupation`* |
 | cmd.c `set_occupation` | *`timed_occupation` (callback)* |
-| dbridge.c `destroy_drawbridge` | *`does_block`*, *`is_pool`*, *`on_level`*, *`t_at`*, *`unblock_point`*, `deltrap`, `minliquid`, `mksobj_at`, `scatter`, `spoteffects`, `vision_recalc`, `wake_nearto` |
+| dbridge.c `destroy_drawbridge` | *`does_block`*, *`get_wall_for_db`*, *`is_pool`*, *`on_level`*, *`t_at`*, *`unblock_point`*, `deltrap`, `minliquid`, `mksobj_at`, `scatter`, `spoteffects`, `vision_recalc`, `wake_nearto` |
 | dbridge.c `is_drawbridge_wall` | *`isok`* |
 | dbridge.c `is_ice` | *`isok`* |
 | dbridge.c `is_lava` | *`isok`* |
@@ -523,7 +507,7 @@ Silent calls are in italics.
 | mklev.c `clear_level_structures` | *`In_hell`*, *`reset_xystart_size`* |
 | mklev.c `dosdoor` | *`on_level`* |
 | mklev.c `fill_ordinary_room` | *`on_level`* |
-| mklev.c `makelevel` | *`In_hell`*, *`In_quest`*, *`Is_special`*, *`find_level`*, *`on_level`*, `init_dungeons`, `makemaz` |
+| mklev.c `makelevel` | *`In_hell`*, *`In_quest`*, *`Is_special`*, *`find_level`*, *`on_level`*, `init_dungeons`, `makemaz`, `makerogueghost`, `makeroguerooms` |
 | mklev.c `makerooms` | *`create_des_coder`*, *`reset_xystart_size`* |
 | mklev.c `mineralize` | *`on_level`* |
 | mklev.c `mk_knox_portal` | *`on_level`* |

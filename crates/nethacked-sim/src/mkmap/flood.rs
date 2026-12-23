@@ -5,12 +5,11 @@ use nethacked_types::{Coord, COLNO};
 
 use crate::monmove::isok;
 use crate::vault::typ::{is_room, is_wall, DOOR};
+use crate::walls::SDOOR;
 use crate::world::SimulationWorld;
 
 /// C `WIDTH` (mkmap.c).
-pub(super) const WIDTH: i32 = COLNO as i32 - 2;
-/// C `SDOOR` (rm.h:70).
-const SDOOR: i8 = 14;
+pub(super) const MAP_WIDTH: i32 = COLNO as i32 - 2;
 
 /// What C's floods leave in `gm.min_rx`, `gm.min_ry`, `gm.max_rx`, `gm.max_ry` and
 /// `gn.n_loc_filled`, which the caller sets before.
@@ -81,7 +80,7 @@ impl SimulationWorld {
         found.min_rx = found.min_rx.min(sx);
         found.min_ry = found.min_ry.min(sy);
         let mut i = sx;
-        while i <= WIDTH && self.map_typ(i, sy) == fg_typ {
+        while i <= MAP_WIDTH && self.map_typ(i, sy) == fg_typ {
             self.level.sq.entry(at(i, sy)).or_default().roomno = flood.rmno;
             self.level.set_lit(at(i, sy), flood.lit);
             if flood.anyroom {

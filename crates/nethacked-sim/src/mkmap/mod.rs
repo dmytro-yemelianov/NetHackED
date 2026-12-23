@@ -13,7 +13,7 @@ mod flood;
 mod join;
 
 pub use flood::Flooded;
-use flood::{at, WIDTH};
+use flood::{at, MAP_WIDTH};
 
 /// C `HEIGHT` (mkmap.c).
 const HEIGHT: i32 = ROWNO as i32 - 1;
@@ -24,7 +24,7 @@ const N_P3_ITER: u32 = 2;
 
 /// The squares C's passes go over, in its order.
 fn inner() -> impl Iterator<Item = (i32, i32)> {
-    (2..=WIDTH).flat_map(|x| (1..HEIGHT).map(move |y| (x, y)))
+    (2..=MAP_WIDTH).flat_map(|x| (1..HEIGHT).map(move |y| (x, y)))
 }
 
 /// Every square of the map, in C's order.
@@ -52,10 +52,10 @@ impl SimulationWorld {
 
     // C: mkmap.c init_fill
     fn init_fill(&mut self, bg_typ: i8, fg_typ: i8) {
-        let limit = (WIDTH * HEIGHT * 2) / 5;
+        let limit = (MAP_WIDTH * HEIGHT * 2) / 5;
         let mut count = 0;
         while count < limit {
-            let x = self.rn1(WIDTH as u32 - 1, 2);
+            let x = self.rn1(MAP_WIDTH as u32 - 1, 2);
             let y = self.rnd(HEIGHT as u32 - 1) as i32;
             if self.map_typ(x, y) == bg_typ {
                 self.put_typ(x, y, fg_typ);
@@ -66,7 +66,7 @@ impl SimulationWorld {
 
     // C: mkmap.c get_map
     fn get_map(&self, col: i32, row: i32, bg_typ: i8) -> i8 {
-        if col <= 0 || row < 0 || col > WIDTH || row >= HEIGHT {
+        if col <= 0 || row < 0 || col > MAP_WIDTH || row >= HEIGHT {
             return bg_typ;
         }
         self.map_typ(col, row)
