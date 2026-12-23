@@ -328,6 +328,18 @@ fn a_compacted_trace_is_compared_by_its_hashes() {
 }
 
 #[test]
+fn a_field_the_engine_cannot_hold_is_named() {
+    let t = trace("splev-Cav-goal");
+    let leave = t.levels[0].mark("leave").expect("a leave mark");
+    let (w, _) = t.c_world(leave);
+    let (_, skipped) = level_diffs(&t, leave, &w);
+    assert!(
+        skipped.iter().any(|s| s.starts_with("header.role Caveman")),
+        "{skipped:?}"
+    );
+}
+
+#[test]
 fn a_stub_before_any_draw_of_the_file_fails_and_is_named() {
     let report = LevelReport {
         c_draws: 40,

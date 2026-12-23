@@ -50,8 +50,10 @@ pub struct Loader {
     pub(super) new_clouds: Vec<NhRegion>,
 }
 
-fn role(word: &str) -> RoleId {
-    match word {
+/// The role of the header's word, `None` for one the engine has no [`RoleId`] for.
+fn role(word: &str) -> Option<RoleId> {
+    Some(match word {
+        "Valkyrie" => RoleId::Valkyrie,
         "Wizard" => RoleId::Wizard,
         "Knight" => RoleId::Knight,
         "Rogue" => RoleId::Rogue,
@@ -60,8 +62,8 @@ fn role(word: &str) -> RoleId {
         "Healer" => RoleId::Healer,
         "Tourist" => RoleId::Tourist,
         "Archeologist" => RoleId::Archaeologist,
-        _ => RoleId::Valkyrie,
-    }
+        _ => return None,
+    })
 }
 
 fn alignment(word: &str) -> Alignment {
@@ -78,7 +80,7 @@ pub(super) fn bare_world(t: &Trace) -> SimulationWorld {
     let h = |k: &str| t.header.get(k).map_or("", String::as_str);
     let config = CharacterConfig {
         name: "wizard".into(),
-        role: role(h("role")),
+        role: role(h("role")).unwrap_or(RoleId::Valkyrie),
         race: RaceId::Human,
         gender: if h("gender") == "male" {
             Gender::Male
@@ -114,11 +116,17 @@ impl Loader {
     /// A loader over the bare world of the trace's header.
     pub fn new(t: &Trace) -> Self {
         let risings = risings(t);
-        Self {
+        let mut loader = Self {
             risings,
             timers: super::objects::timers_recorded(t),
             ..Self::over(bare_world(t))
+        };
+        if let Some(word) = t.header.get("role").filter(|w| role(w).is_none()) {
+            loader
+                .skipped
+                .insert(format!("header.role {word}: a Valkyrie stands in"));
         }
+        loader
     }
 
     pub(super) fn over(world: SimulationWorld) -> Self {
