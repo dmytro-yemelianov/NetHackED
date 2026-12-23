@@ -180,7 +180,7 @@ pub static COMPOUNDS: &[&str] = &[
     "-at-",
 ];
 
-/// C `sir_terry_novels[]` (src/do_name.c:1591).
+/// C `sir_terry_novels[]` (src/do_name.c:1609).
 pub static SIR_TERRY_NOVELS: &[&str] = &[
     "The Colour of Magic",
     "The Light Fantastic",

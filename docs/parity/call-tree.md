@@ -11,17 +11,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
 | done | 1900 | 1391 | 509 | 17,613 | 47 | 436 |
-| M6a | 328 | 313 | 15 | 688 | 8 | 99 |
+| M6a | 328 | 313 | 15 | 688 | 9 | 99 |
 | M6b | 338 | 68 | 270 | 8,772 | 32 | 29 |
 | M6c | 72 | 18 | 54 | 2,144 | 9 | 18 |
 | M7 | 990 | 366 | 624 | 28,173 | 260 | 186 |
 | M8 | 262 | 28 | 234 | 10,120 | 19 | 31 |
 | ui | 1185 | 59 | 1126 | 32,627 | 9 | 48 |
-| **all** | 5075 | 2243 | 2832 | 100,137 | 384 | 847 |
+| **all** | 5075 | 2243 | 2832 | 100,137 | 385 | 847 |
 
 ## The plan's tree (M6a)
 
-313 functions on the cards' **Ports** lines, 305 ported; 114 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 105 unported functions they reach (5,307 C lines), 0 of them without an owner.
+313 functions on the cards' **Ports** lines, 305 ported; 115 calls their Rust does not make and no marker excuses (1 observable, the rest silent; silent ones in italics); 105 unported functions they reach (5,307 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -381,13 +381,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### T2
 
-18 ports, 18 ported, 10 missing calls, 12 unported functions reached.
+18 ports, 18 ported, 11 missing calls, 12 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | hack.c `avoid_trap_andor_region` | *`t_at`* |
 | hack.c `domove_fight_web` | *`t_at`* |
-| trap.c `blow_up_landmine` | *`find_drawbridge`*, *`is_drawbridge_wall`*, *`on_level`* |
+| trap.c `blow_up_landmine` | `deltrap`, *`find_drawbridge`*, *`is_drawbridge_wall`*, *`on_level`* |
 | trap.c `climb_pit` | *`m_easy_escape_pit`* |
 | trap.c `fall_through` | *`depth`*, *`on_level`* |
 | trap.c `trapeffect_landmine` | *`sobj_at`* |
@@ -1010,7 +1010,7 @@ Silent calls are in italics.
 | topten.c `tt_doppel` | *`christen_monst`* |
 | trap.c `activate_statue_trap` | *`nxtobj`*, *`sobj_at`* |
 | trap.c `adj_nonconjoined_pit` | *`t_at`* |
-| trap.c `blow_up_landmine` | *`find_drawbridge`*, *`is_drawbridge_wall`*, *`on_level`* |
+| trap.c `blow_up_landmine` | *`find_drawbridge`*, *`is_drawbridge_wall`*, *`on_level`*, `deltrap` |
 | trap.c `clear_conjoined_pits` | *`t_at`* |
 | trap.c `climb_pit` | *`m_easy_escape_pit`* |
 | trap.c `conjoined_pits` | *`isok`* |

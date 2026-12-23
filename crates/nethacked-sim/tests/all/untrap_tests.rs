@@ -20,7 +20,7 @@ const HERE: Coord = Coord::new_unchecked(HERO.0, HERO.1);
 const EAST: Coord = Coord::new_unchecked(HERO.0 + 1, HERO.1);
 
 /// The traces that agree with C to the end; three more are in `m6a_gate1`.
-const WHOLE: [&str; 17] = [
+const WHOLE: [&str; 18] = [
     "untrap-arrow",
     "untrap-arrow-ok",
     "untrap-bear",
@@ -34,6 +34,7 @@ const WHOLE: [&str; 17] = [
     "untrap-wand",
     "unt-box",
     "unt-box-ok",
+    "unt-box-known",
     "unt-grateful",
     "unt-help-pit",
     "unt-help-web",

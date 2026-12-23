@@ -78,7 +78,9 @@ impl SimulationWorld {
             self.gd_letknow(grd, events);
             return Some(-1);
         }
-        self.gd_say_unless_deaf(GuardSays::WellBegone, events);
+        if crate::props::effects::dist2(at, self.hero_coord()) <= 10 * 10 {
+            self.gd_say_unless_deaf(GuardSays::WellBegone, events);
+        }
         if let Some(egrd) = self.egd_mut(grd) {
             egrd.gddone = true;
         }

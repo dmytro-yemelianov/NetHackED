@@ -94,8 +94,8 @@ rng rnd(20)=19 @hitum uhitm.c:780
 msg You miss the hill orc.
 rng rn2(3)=1 @passive uhitm.c:6019
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=13 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
+rng rnd(20)=13 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
 msg The jackal bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -107,8 +107,8 @@ hero hp=299 umovement=0
 call mon_wield_item 62
 mon 62 weapon_check=1
 ret mon_wield_item 0
-rng rnd(20)=1 @mattacku mhitu.c:912
-rng d(1,6)=6 @hitmu mhitu.c:1187
+rng rnd(20)=1 @mattacku mhitu.c:916
+rng d(1,6)=6 @hitmu mhitu.c:1191
 msg The hill orc hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -127,8 +127,8 @@ rng rnd(20)=19 @hitum uhitm.c:780
 msg You miss the jackal.
 rng rn2(3)=2 @passive uhitm.c:6019
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=12 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
+rng rnd(20)=12 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
 msg The jackal bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
@@ -148,7 +148,7 @@ rng rnd(20)=16 @hitum uhitm.c:780
 msg You miss the dwarf.
 rng rn2(3)=0 @passive uhitm.c:6019
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=20 @mattacku mhitu.c:806
+rng rnd(20)=20 @mattacku mhitu.c:810
 msg The jackal misses!
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(5)=1 @find_misc muse.c:2235
@@ -162,8 +162,8 @@ mon 62 weapon_check=3
 call mon_wield_item 62
 mon 62 weapon_check=1
 ret mon_wield_item 0
-rng rnd(20)=2 @mattacku mhitu.c:912
-rng d(1,6)=1 @hitmu mhitu.c:1187
+rng rnd(20)=2 @mattacku mhitu.c:916
+rng d(1,6)=1 @hitmu mhitu.c:1191
 msg The hill orc hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
@@ -194,7 +194,7 @@ rng rnd(20)=3 @hitum uhitm.c:780
 rng rn2(19)=12 @exercise attrib.c:509
 rng rnd(6)=4 @dmgval weapon.c:265
 msg You kill the hill orc!
-rng rn2(6)=0 @xkilled mon.c:3587
+rng rn2(6)=0 @xkilled mon.c:3600
 rng rnd(100)=22 @mkobj mkobj.c:280
 rng rnd(1000)=188 @mkobj mkobj.c:289
 rng rnd(2)=1 @next_ident mkobj.c:521
@@ -2000,7 +2000,7 @@ rng rn2(15)=11 @rndmonst_adj makemon.c:1716
 rng rn2(16)=10 @rndmonst_adj makemon.c:1716
 rng rn2(21)=20 @rndmonst_adj makemon.c:1716
 rng rn2(6)=4 @mksobj_init mkobj.c:971
-rng rn2(2)=0 @corpse_chance mon.c:3248
+rng rn2(2)=0 @corpse_chance mon.c:3261
 rng rnd(2)=1 @next_ident mkobj.c:521
 rng rn2(3)=1 @rndmonst_adj makemon.c:1716
 rng rn2(4)=2 @rndmonst_adj makemon.c:1716
@@ -2032,12 +2032,12 @@ rng rn2(21)=8 @rndmonst_adj makemon.c:1716
 rng rn2(2)=1 @mksobj mkobj.c:1222
 rng rnz(10)=1 @start_corpse_timeout mkobj.c:1413
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=19 @mattacku mhitu.c:806
+rng rnd(20)=19 @mattacku mhitu.c:810
 msg The jackal misses!
 rng rn2(5)=1 @distfleeck monmove.c:538
 sq 9 4 pile=[{"o_id":74,"otyp":265,"quan":1,"spe":1,"corpsenm":73,"owt":1000,"known":1,"age":5,"timed":1},{"o_id":73,"otyp":266,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"age":5},{"o_id":65,"otyp":90,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1},{"o_id":67,"otyp":155,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1},{"o_id":68,"otyp":217,"quan":1,"spe":0,"corpsenm":-1,"owt":15,"known":1,"dknown":1,"age":1},{"o_id":70,"otyp":441,"quan":1,"spe":0,"corpsenm":0,"owt":1,"known":1,"dknown":1,"age":1}]
 mon 71 movement=0
-mon 62 mhp=0 mstate=2 misc_worn_check=536870912 minvent=[]
+mon 62 mhp=0 movement=0 mstate=2 misc_worn_check=536870912 minvent=[]
 mon 51 movement=0 weapon_check=3
 hero alignrecord=4 ident=75 umovement=0 uexp=7
 vitals 73 born=1 died=1 flags=0
@@ -2049,8 +2049,8 @@ call mon_wield_item 51
 mon 51 weapon_check=1
 ret mon_wield_item 0
 msg The dwarf swings her dwarvish mattock.
-rng rnd(20)=3 @mattacku mhitu.c:912
-rng d(1,8)=4 @hitmu mhitu.c:1187
+rng rnd(20)=3 @mattacku mhitu.c:916
+rng d(1,8)=4 @hitmu mhitu.c:1191
 rng rnd(12)=5 @dmgval weapon.c:265
 msg The dwarf hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
@@ -2070,8 +2070,8 @@ rng rnd(20)=10 @hitum uhitm.c:780
 rng rn2(19)=16 @exercise attrib.c:509
 rng rnd(6)=6 @dmgval weapon.c:265
 msg You kill the jackal!
-rng rn2(6)=2 @xkilled mon.c:3587
-rng rn2(2)=1 @corpse_chance mon.c:3248
+rng rn2(6)=2 @xkilled mon.c:3600
+rng rn2(2)=1 @corpse_chance mon.c:3261
 rng rn2(12)=5 @mcalcmove mon.c:1164
 rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=50 @regen_hp allmain.c:662
@@ -2097,8 +2097,8 @@ call mon_wield_item 51
 mon 51 weapon_check=1
 ret mon_wield_item 0
 msg The dwarf swings her dwarvish mattock.
-rng rnd(20)=4 @mattacku mhitu.c:912
-rng d(1,8)=7 @hitmu mhitu.c:1187
+rng rnd(20)=4 @mattacku mhitu.c:916
+rng d(1,8)=7 @hitmu mhitu.c:1191
 rng rnd(12)=3 @dmgval weapon.c:265
 msg The dwarf hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
@@ -2123,7 +2123,7 @@ call mon_wield_item 51
 mon 51 weapon_check=1
 ret mon_wield_item 0
 msg The dwarf swings her dwarvish mattock.
-rng rnd(20)=16 @mattacku mhitu.c:912
+rng rnd(20)=16 @mattacku mhitu.c:916
 msg The dwarf just misses!
 rng rn2(12)=6 @mcalcmove mon.c:1164
 rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
@@ -2157,7 +2157,7 @@ call mon_wield_item 51
 mon 51 weapon_check=1
 ret mon_wield_item 0
 msg The dwarf swings her dwarvish mattock.
-rng rnd(20)=17 @mattacku mhitu.c:912
+rng rnd(20)=17 @mattacku mhitu.c:916
 msg The dwarf misses!
 rng rn2(12)=6 @mcalcmove mon.c:1164
 rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
@@ -2188,8 +2188,8 @@ call mon_wield_item 51
 mon 51 weapon_check=1
 ret mon_wield_item 0
 msg The dwarf swings her dwarvish mattock.
-rng rnd(20)=1 @mattacku mhitu.c:912
-rng d(1,8)=1 @hitmu mhitu.c:1187
+rng rnd(20)=1 @mattacku mhitu.c:916
+rng d(1,8)=1 @hitmu mhitu.c:1191
 rng rnd(12)=5 @dmgval weapon.c:265
 msg The dwarf hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
@@ -2244,8 +2244,8 @@ call mon_wield_item 51
 mon 51 weapon_check=1
 ret mon_wield_item 0
 msg The dwarf swings her dwarvish mattock.
-rng rnd(20)=12 @mattacku mhitu.c:912
-rng d(1,8)=6 @hitmu mhitu.c:1187
+rng rnd(20)=12 @mattacku mhitu.c:916
+rng d(1,8)=6 @hitmu mhitu.c:1191
 rng rnd(12)=6 @dmgval weapon.c:265
 msg The dwarf hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
@@ -2278,8 +2278,8 @@ call mon_wield_item 51
 mon 51 weapon_check=1
 ret mon_wield_item 0
 msg The dwarf swings her dwarvish mattock.
-rng rnd(20)=6 @mattacku mhitu.c:912
-rng d(1,8)=7 @hitmu mhitu.c:1187
+rng rnd(20)=6 @mattacku mhitu.c:916
+rng d(1,8)=7 @hitmu mhitu.c:1191
 rng rnd(12)=11 @dmgval weapon.c:265
 msg The dwarf hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
@@ -2316,7 +2316,7 @@ call mon_wield_item 51
 mon 51 weapon_check=1
 ret mon_wield_item 0
 msg The dwarf swings her dwarvish mattock.
-rng rnd(20)=20 @mattacku mhitu.c:912
+rng rnd(20)=20 @mattacku mhitu.c:916
 msg The dwarf misses!
 rng rn2(12)=10 @mcalcmove mon.c:1164
 rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
@@ -2376,8 +2376,8 @@ call mon_wield_item 51
 mon 51 weapon_check=1
 ret mon_wield_item 0
 msg The dwarf swings her dwarvish mattock.
-rng rnd(20)=5 @mattacku mhitu.c:912
-rng d(1,8)=1 @hitmu mhitu.c:1187
+rng rnd(20)=5 @mattacku mhitu.c:916
+rng d(1,8)=1 @hitmu mhitu.c:1191
 rng rnd(12)=9 @dmgval weapon.c:265
 msg The dwarf hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
@@ -2410,7 +2410,7 @@ call mon_wield_item 51
 mon 51 weapon_check=1
 ret mon_wield_item 0
 msg The dwarf swings her dwarvish mattock.
-rng rnd(20)=18 @mattacku mhitu.c:912
+rng rnd(20)=18 @mattacku mhitu.c:916
 msg The dwarf misses!
 rng rn2(12)=6 @mcalcmove mon.c:1164
 rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166

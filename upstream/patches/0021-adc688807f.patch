@@ -1,0 +1,19 @@
+From: adc688807f2e85d90a26b0dd07e7708241df4690
+Subject: follow-up bit
+Date: 2026-10-17
+Why: an explosion names a disguised shape changer
+
+diff --git a/src/explode.c b/src/explode.c
+index 5dd21cb6af449cd14ff2e05ad296c20ac2e1bb5f..cac0eb99f6d69fd17a88f9c33fbd377bce4f5add 100644
+--- a/src/explode.c
++++ b/src/explode.c
+@@ -209,8 +209,7 @@ explode(
+     boolean visible, any_shield;
+     int uhurt = 0, /* 0=unhurt, 1=items damaged, 2=you and items damaged */
+         do_hallu = 0;
+-    const char *str = (const char *) 0;
+-    char *unmorphed_str = (char *) 0;
++    const char *str = (const char *) 0, *unmorphed_str = (const char *) 0;
+     struct monst *mtmp, *mdef = 0;
+     uchar adtyp;
+     int explmask[3][3]; /* 0=normal explosion, 1=do shieldeff, 2=do nothing */

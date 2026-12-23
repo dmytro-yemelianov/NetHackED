@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 1022 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 631 unported functions remain, with 517 calls among them.
+- **Graph.** 1664 mechanics functions. 1023 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 630 unported functions remain, with 516 calls among them.
 - **Clusters.** Strongly connected parts first: 1 with more than one function (2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C and M6A plans (below): at most 14 functions and 845.5 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6b, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -31,7 +31,7 @@ Each engine slice (lanes `bill`, `calls`, `cast`, `create`, `damage`, `death`, `
 | 2026-12-11-m3 | S3 | 34 | 2223 | 8 | 126 |
 | 2026-12-11-m3 | S4 | 18 | 1366 | 13 | 88 |
 | 2026-12-11-m3 | K1 | 4 | 245 | 13 | 3 |
-| 2026-12-11-m3 | K2 | 22 | 1208 | 15 | 63 |
+| 2026-12-11-m3 | K2 | 22 | 1213 | 15 | 64 |
 | 2026-12-11-m3 | S5 | 12 | 1131 | 20 | 20 |
 | 2026-12-11-m3 | S6 | 3 | 267 | 0 | 8 |
 | 2026-12-11-m3 | K3 | 30 | 3021 | 51 | 115 |
@@ -59,20 +59,20 @@ Each engine slice (lanes `bill`, `calls`, `cast`, `create`, `damage`, `death`, `
 | 2026-12-11-m4 | V2 | 3 | 301 | 0 | 9 |
 | 2026-12-13-m5 | S1 | 16 | 1194 | 0 | 0 |
 | 2026-12-13-m5 | N1 | 31 | 682 | 2 | 10 |
-| 2026-12-13-m5 | W1 | 46 | 1043 | 2 | 0 |
+| 2026-12-13-m5 | W1 | 46 | 1046 | 2 | 0 |
 | 2026-12-13-m5 | W2 | 22 | 1048 | 20 | 2 |
 | 2026-12-13-m5 | C1 | 14 | 757 | 24 | 4 |
 | 2026-12-13-m5 | C2 | 13 | 557 | 18 | 1 |
 | 2026-12-13-m5 | C3 | 8 | 858 | 152 | 0 |
 | 2026-12-13-m5 | G1 | 14 | 694 | 0 | 11 |
 | 2026-12-13-m5 | G2 | 9 | 428 | 0 | 11 |
-| 2026-12-13-m5 | G3 | 11 | 593 | 4 | 20 |
+| 2026-12-13-m5 | G3 | 11 | 601 | 4 | 20 |
 | 2026-12-13-m5 | T1 | 12 | 529 | 11 | 22 |
-| 2026-12-13-m5 | T2 | 30 | 1348 | 38 | 37 |
+| 2026-12-13-m5 | T2 | 30 | 1353 | 38 | 37 |
 | 2026-12-13-m5 | D1 | 21 | 909 | 9 | 27 |
 | 2026-12-13-m5 | D2 | 24 | 1098 | 25 | 34 |
-| 2026-12-13-m5 | P1 | 16 | 865 | 11 | 12 |
-| 2026-12-13-m5 | P2 | 13 | 1107 | 18 | 18 |
+| 2026-12-13-m5 | P1 | 16 | 867 | 11 | 12 |
+| 2026-12-13-m5 | P2 | 13 | 1109 | 18 | 18 |
 | 2026-12-13-m5 | V1 | 25 | 1175 | 12 | 13 |
 | 2026-12-13-m5 | V2 | 18 | 578 | 10 | 11 |
 | 2026-12-13-m5 | P3 | 7 | 465 | 10 | 5 |
@@ -86,7 +86,7 @@ Each engine slice (lanes `bill`, `calls`, `cast`, `create`, `damage`, `death`, `
 | 2026-12-19-m5 | G1 | 16 | 916 | 18 | 27 |
 | 2026-12-19-m5 | G2 | 18 | 1164 | 44 | 74 |
 | 2026-12-19-m5 | R1 | 14 | 1260 | 46 | 57 |
-| 2026-12-19-m5 | R2 | 5 | 725 | 2 | 11 |
+| 2026-12-19-m5 | R2 | 5 | 762 | 2 | 11 |
 | 2026-12-19-m5 | M1 | 24 | 1784 | 29 | 73 |
 | 2026-12-19-m5 | S6 | 3 | 757 | 18 | 23 |
 | 2026-12-19-m5 | E1 | 15 | 1740 | 67 | 106 |
@@ -105,12 +105,12 @@ Each engine slice (lanes `bill`, `calls`, `cast`, `create`, `damage`, `death`, `
 | 2026-12-19-m5 | S10 | 4 | 140 | 6 | 7 |
 | 2026-12-20-m5 | H0 | 58 | 1017 | 4 | 4 |
 | 2026-12-20-m5 | Q1 | 40 | 5631 | 25 | 86 |
-| 2026-12-20-m5 | Q2 | 35 | 4099 | 48 | 162 |
-| 2026-12-20-m5 | Q3 | 34 | 4091 | 52 | 63 |
+| 2026-12-20-m5 | Q2 | 35 | 4100 | 48 | 162 |
+| 2026-12-20-m5 | Q3 | 34 | 4101 | 52 | 63 |
 | 2026-12-20-m5 | L1 | 35 | 1198 | 35 | 3 |
 | 2026-12-20-m5 | L2 | 34 | 959 | 32 | 1 |
 | 2026-12-20-m5 | B1 | 52 | 1820 | 6 | 33 |
-| 2026-12-20-m5 | S1 | 31 | 1208 | 9 | 74 |
+| 2026-12-20-m5 | S1 | 31 | 1204 | 9 | 74 |
 | 2026-12-20-m5 | T1 | 10 | 519 | 14 | 31 |
 | 2026-12-20-m5 | V1 | 16 | 1080 | 6 | 50 |
 | 2026-12-20-m5 | R1 | 37 | 853 | 2 | 11 |
@@ -130,7 +130,7 @@ Each engine slice (lanes `bill`, `calls`, `cast`, `create`, `damage`, `death`, `
 | 2026-12-22-m6 | D1 | 22 | 1413 | 23 | 75 |
 | 2026-12-22-m6 | Y2 | 1 | 7 | 0 | 0 |
 | 2026-12-22-m6 | L1 | 18 | 850 | 5 | 50 |
-| 2026-12-22-m6 | T4 | 24 | 1204 | 32 | 71 |
+| 2026-12-22-m6 | T4 | 24 | 1216 | 32 | 72 |
 | 2026-12-22-m6 | F1 | 19 | 1004 | 30 | 93 |
 | 2026-12-22-m6 | F2 | 6 | 553 | 31 | 75 |
 | 2026-12-22-m6 | D2 | 33 | 1635 | 19 | 44 |
@@ -144,14 +144,14 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | M5 Living monsters | 5 | 11 | 565 | 11 | 21 | 0 | 3 | 2 |
 | M6b Dungeon breadth | 12 | 71 | 3272 | 144 | 21 | 1 | 8 | 3 |
-| M6c Dungeon breadth | 3 | 29 | 1558 | 69 | 51 | 1 | 2 | 0 |
-| M7 Content breadth | 35 | 225 | 17402 | 451 | 975 | 25 | 8 | 2 |
+| M6c Dungeon breadth | 3 | 28 | 1486 | 68 | 50 | 1 | 2 | 0 |
+| M7 Content breadth | 35 | 225 | 17405 | 451 | 975 | 25 | 8 | 2 |
 | M8 Text, flavor and meta | 9 | 51 | 3202 | 12 | 48 | 3 | 6 | 0 |
 | unassigned, first called from M5 | 1 | 2 | 95 | 0 | 5 | 0 | 0 | 0 |
 | unassigned, first called from M7 | 11 | 90 | 4948 | 65 | 219 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 34 | 150 | 8992 | 123 | 353 | 0 | 0 | 0 |
-| all | 111 | 631 | 40153 | 875 | 1693 | | | |
+| all | 111 | 630 | 40084 | 874 | 1692 | | | |
 
 ## Calls against the milestone order
 
@@ -202,17 +202,17 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M6c — Dungeon breadth
 
-3 clusters, 29 functions, 1558 C lines, 69 draws, 51 messages.
+3 clusters, 28 functions, 1486 C lines, 68 draws, 50 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
 | M6c-01 | dbridge.c: e_at, e_died, e_missed, e_jumps, do_entity, close_drawbridge, open_drawbridge | 448 | 2 | 41 | file | - | - |
 | M6c-02 | hack.c: water_turbulence; mkmaze.c: maze0xy, maze_remove_deadends, create_maze, pick_vibrasquare_location, populate_maze, makemaz, walkfrom, mazexy, mkportal, fumaroles, water_friction, maybe_adjust_hero_bubble | 489 | 34 | 5 | rows | objects-dungeon: Gehennom mazes | U-01 |
-| M6c-03 | mkmaze.c: fixup_special, migrate_orc, shiny_orc_stuff, migr_booty_item, stolen_booty, setup_waterlevel, mk_bubble, mv_bubble; mon.c: elemental_clog | 621 | 33 | 5 | file | - | M8-03, U-01 |
+| M6c-03 | mkmaze.c: fixup_special, migrate_orc, shiny_orc_stuff, migr_booty_item, stolen_booty, setup_waterlevel, mk_bubble, mv_bubble | 549 | 32 | 4 | file | - | M8-03, U-01 |
 
 ## M7 — Content breadth
 
-35 clusters, 225 functions, 17402 C lines, 451 draws, 975 messages.
+35 clusters, 225 functions, 17405 C lines, 451 draws, 975 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
@@ -245,7 +245,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M7-27 | were.c: you_were, you_unwere | 33 | 1 | 1 | rows | hero: Lycanthropy cure (wolfsbane, holy water, prayer); hero: Lycanthropy infection from were bites | - |
 | M7-28 | potion.c: make_deaf, bottlename, H2Opotion_dip, potionhit, potionbreathe | 600 | 25 | 33 | rows | objects-dungeon: Potion vapors, breaking, thrown potions | - |
 | M7-29 | do.c: final_level; eat.c: Hear_again; minion.c: gain_guardian_angel; mplayer.c: dev_name, get_mplname, mk_mplayer_armor, mk_mplayer, create_mplayers | 375 | 79 | 8 | file | monsters-combat: Player monsters (Astral Plane, mk_mplayer) | U-01 |
-| M7-30 | eat.c: choke, maybe_cannibal, temp_givit, eye_of_newt_buzz, violated_vegetarian, rottenfood, eatcorpse, bounded_increase, accessory_has_effect, eataccessory, eatspecial, fpostfx, doeat_nonfood, vomit | 780 | 39 | 47 | rows | hero: Choking when satiated; hero: Species-specific corpses; hero: Rotten/tainted corpses (food poisoning); hero: Vegan food, eggs, royal jelly, lembas etc.; hero: Cannibalism penalty; objects-dungeon: Corpse aging/rotting | M8-05, U-05 |
+| M7-30 | eat.c: choke, maybe_cannibal, temp_givit, eye_of_newt_buzz, violated_vegetarian, rottenfood, eatcorpse, bounded_increase, accessory_has_effect, eataccessory, eatspecial, fpostfx, doeat_nonfood, vomit | 783 | 39 | 47 | rows | hero: Choking when satiated; hero: Species-specific corpses; hero: Rotten/tainted corpses (food poisoning); hero: Vegan food, eggs, royal jelly, lembas etc.; hero: Cannibalism penalty; objects-dungeon: Corpse aging/rotting | M8-05, U-05 |
 | M7-31 | timeout.c: vomiting_dialogue, hatch_egg, see_lamp_flicker, lantern_message, burn_object, do_storms | 609 | 12 | 33 | rows | hero: Vomiting | U-01 |
 | M7-32 | apply.c: use_tinning_kit; eat.c: cprefx, consume_tin, opentin, start_tin, edibility_prompts, use_tin_opener, floorfood | 698 | 9 | 33 | rows | hero: Tins (opening, contents, tinning kit); hero: Special corpse effects (lizard, acidic, newt Pw, wraith, nurse, mimic, stalker invis, cockatrice stoning, were) | U-01, U-05 |
 | M7-33 | potion.c: dip_into, dip_potion_explosion, potion_dip; zap.c: poly_obj | 684 | 11 | 24 | rows | objects-dungeon: Polypiling | U-01 |

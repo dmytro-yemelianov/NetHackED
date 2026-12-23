@@ -76,8 +76,14 @@ pub(super) fn composite_uk(name: &str) -> Option<String> {
         let mon = t_monster(&bare(mon).to_lowercase(), Locale::Uk);
         return Some(format!("спроба витягти з ями: {mon}"));
     }
+    // C explode.c mon_explodes: a shapeshifter that had another shape
+    let morphed = (name.strip_prefix("explosion of ")).and_then(|n| n.split_once(" morphed into "));
+    if let Some((mon, shape)) = morphed {
+        let uk = |m: &str| t_monster(&bare(m).to_lowercase(), Locale::Uk);
+        return Some(format!("вибух: {} у подобі: {}", uk(mon), uk(shape)));
+    }
     // C trap.c:6365 chest_trap: a box
-    if let Some(boxed) = name.strip_prefix("exploding ") {
+    if let Some(boxed) = name.strip_prefix("an exploding ") {
         return Some(format!("вибух: {}", object_uk(boxed)));
     }
     // C timeout.c:1258

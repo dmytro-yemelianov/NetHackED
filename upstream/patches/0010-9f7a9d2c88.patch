@@ -1,0 +1,31 @@
+From: 9f7a9d2c88aacb080d95e7f8c24b36802b09e7a9
+Subject: Prevent off-map monsters banking turns
+Date: 2026-06-08
+Why: a monster off the map saves up movement
+
+diff --git a/src/mon.c b/src/mon.c
+index 08459b2c3375adfac751a9e2d6d5331b600a2b5e..e65abe28b8d2e3986a43d40e9a25d52c462dc93c 100644
+--- a/src/mon.c
++++ b/src/mon.c
+@@ -1236,14 +1236,19 @@ movemon_singlemon(struct monst *mtmp)
+             (void) gd_move(mtmp);
+             mtmp->mlstmv = svm.moves;
+         }
++        mtmp->movement = 0;
+         return FALSE;
+     }
+-    if (DEADMONSTER(mtmp))
++    if (DEADMONSTER(mtmp)) {
++        mtmp->movement = 0;
+         return FALSE;
++    }
+ 
+     /* monster isn't on this map anymore */
+-    if (mon_offmap(mtmp))
++    if (mon_offmap(mtmp)) {
++        mtmp->movement = 0;
+         return FALSE;
++    }
+ 
+     m_everyturn_effect(mtmp);
+ 

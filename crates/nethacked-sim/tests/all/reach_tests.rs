@@ -711,6 +711,7 @@ fn which_traps_are_harmless() {
         (M::ORACLE, AntiMagic, true),
         (M::BABY_GRAY_DRAGON, AntiMagic, true),
         (M::JACKAL, Polymorph, false),
+        (M::JACKAL, RollingBoulder, false),
     ] {
         assert_eq!(harmless(species, trap), safe, "{species:?} {trap:?}");
     }

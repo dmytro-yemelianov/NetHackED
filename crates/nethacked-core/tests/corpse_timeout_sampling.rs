@@ -58,7 +58,7 @@ fn literal_rne_caps_and_short_circuit_draws() {
 
 #[test]
 fn literal_troll_trial_ages_bounds_and_short_circuit() {
-    for success_age in [2, 3, 50] {
+    for success_age in [2, 3, 100] {
         let mut calls = 0;
         assert_eq!(
             initial_troll_revival_delay(|bound| {
@@ -83,5 +83,5 @@ fn literal_troll_trial_ages_bounds_and_short_circuit() {
         }),
         None
     );
-    assert_eq!(calls, 49);
+    assert_eq!(calls, 99);
 }

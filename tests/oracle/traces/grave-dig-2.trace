@@ -119,7 +119,7 @@ rng rnz(10)=14 @start_corpse_timeout mkobj.c:1413
 rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(85)=61 @moveloop_core allmain.c:360
 rng rn2(31)=23 @moveloop_core allmain.c:415
-sq 10 5 typ=25 trap={"ttyp":11,"seen":1,"once":0,"madeby_u":1,"dnum":-1,"dlevel":-1,"launch":[-1,-1],"conjoined":0} pile=[{"o_id":44,"otyp":265,"quan":1,"spe":2,"corpsenm":336,"owt":1450,"known":1,"age":-46,"timed":1,"timers":[[1,259]]}] engr={}
+sq 10 5 typ=25 trap={"ttyp":11,"seen":1,"once":0,"madeby_u":1,"dnum":-1,"dlevel":-1,"launch":[-1,-1],"conjoined":0} pile=[{"o_id":44,"otyp":265,"quan":1,"spe":2,"corpsenm":336,"owt":1450,"known":1,"age":-96,"timed":1,"timers":[[1,259]]}] engr={}
 level timers n=1 list=[{"kind":3,"func":1,"when":259,"o_id":44}]
 hero moves=6 ident=46 utrap=2 utraptype=2 digging={"effort":52,"level":[0,-1],"pos":[10,5],"lastdigtime":0,"down":1,"chew":0,"warned":0,"quiet":0} track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]}
 cmd key s

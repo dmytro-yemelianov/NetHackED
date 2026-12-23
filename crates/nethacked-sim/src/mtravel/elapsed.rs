@@ -42,6 +42,10 @@ impl SimulationWorld {
             }
             let elapsed = now - self.arena.actors[mon].mon.mlstmv;
             if elapsed > 0 {
+                // its hunger counts on now; account for the time away
+                if let Some(edog) = self.arena.actors[mon].mon.edog.as_mut() {
+                    edog.hungrytime -= elapsed;
+                }
                 self.mon_catchup_elapsed_time(mon, elapsed);
             }
             // update shape-changers in case protection against them is

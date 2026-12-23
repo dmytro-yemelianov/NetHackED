@@ -896,51 +896,51 @@ src = "src/shknam.c:209"
 species = "LITTLE_DOG"
 as = "monster"
 shape = "KITTEN"
-src = "src/dogmove.c:1434"
+src = "src/dogmove.c:1436"
 
 [[quick_mimic]]
 species = "DOG"
 as = "monster"
 shape = "HOUSECAT"
-src = "src/dogmove.c:1434"
+src = "src/dogmove.c:1436"
 
 [[quick_mimic]]
 species = "LARGE_DOG"
 as = "monster"
 shape = "LARGE_CAT"
-src = "src/dogmove.c:1434"
+src = "src/dogmove.c:1436"
 
 [[quick_mimic]]
 species = "KITTEN"
 as = "monster"
 shape = "LITTLE_DOG"
-src = "src/dogmove.c:1434"
+src = "src/dogmove.c:1436"
 
 [[quick_mimic]]
 species = "HOUSECAT"
 as = "monster"
 shape = "DOG"
-src = "src/dogmove.c:1434"
+src = "src/dogmove.c:1436"
 
 [[quick_mimic]]
 species = "LARGE_CAT"
 as = "monster"
 shape = "LARGE_DOG"
-src = "src/dogmove.c:1434"
+src = "src/dogmove.c:1436"
 
 [[quick_mimic]]
 species = "HOUSECAT"
 as = "monster"
 shape = "GIANT_RAT"
-src = "src/dogmove.c:1434"
+src = "src/dogmove.c:1436"
 
 [[quick_mimic]]
 class = "d"
 as = "furniture"
 shape = "S_sink"
-src = "src/dogmove.c:1434"
+src = "src/dogmove.c:1436"
 
 [[quick_mimic]]
 as = "object"
 shape = "TRIPE_RATION"
-src = "src/dogmove.c:1434"
+src = "src/dogmove.c:1436"

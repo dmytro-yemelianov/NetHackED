@@ -1,0 +1,21 @@
+; unt-box-known: a box disarmed is known to be free of traps when asked of again
+@turns
+@timeout 6
+@retry 80
+@nowizard
+@want You disarm it
+yn-default y
+setup
+probe
+log on
+key #
+ext untrap
+yn .
+yn y
+key s
+key #
+ext untrap
+yn .
+key s
+log off
+probe
