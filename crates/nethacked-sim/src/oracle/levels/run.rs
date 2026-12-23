@@ -67,13 +67,11 @@ impl LevelReport {
         }
     }
 
-    /// The stub that was entered where the draws part, or, with every draw agreed, the first
-    /// one entered.
+    /// The stub that was entered where the draws part. With every draw agreed nothing
+    /// parted, so no stub excuses: one that draws nothing would hide any difference.
     fn excuse(&self) -> Option<&'static str> {
-        let near = |at: usize| match self.parted {
-            Some(_) => at >= self.compared && at <= self.compared + self.span,
-            None => true,
-        };
+        self.parted.as_ref()?;
+        let near = |at: usize| at >= self.compared && at <= self.compared + self.span;
         self.stubs.iter().find(|s| near(s.1)).map(|s| s.0)
     }
 
@@ -81,8 +79,8 @@ impl LevelReport {
     ///
     /// # Errors
     ///
-    /// The difference: a draw, the level, a panic, or a stub reached before any draw was
-    /// compared.
+    /// The difference: a draw, the level (with every draw agreed, also beside a stub), a
+    /// panic, or a stub reached before any draw was compared.
     pub fn verdict(&self) -> Result<Reach, String> {
         let shown = || {
             let diffs: Vec<&String> = self.diffs.iter().take(12).collect();

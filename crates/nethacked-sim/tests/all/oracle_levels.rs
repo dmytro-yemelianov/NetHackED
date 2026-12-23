@@ -372,6 +372,25 @@ fn a_stub_before_any_draw_of_the_file_fails_and_is_named() {
 }
 
 #[test]
+fn a_stub_excuses_no_difference_when_every_draw_agrees() {
+    let (t, calls) = plain();
+    let plant = |w: &mut SimulationWorld| {
+        let id = w.fmon().into_iter().next();
+        let mon = id.and_then(|id| w.arena.actors.get_mut(id));
+        mon.map(|a| a.hp += 1).is_some()
+    };
+    let (mut report, planted) = faithful(&t, &calls, plant);
+    assert!(planted && report.parted.is_none(), "{:?}", report.parted);
+    // a stub that draws nothing, entered in the middle of the file
+    report.stubs = vec![("lspo_non_diggable", report.compared / 2)];
+    let why = report.verdict().expect_err("a wrong monster");
+    assert!(
+        why.contains("mon ") && why.contains("lspo_non_diggable"),
+        "{why}"
+    );
+}
+
+#[test]
 fn a_planted_difference_in_the_dungeon_is_found() {
     let games = trace("dungeon").dungeons;
     assert_eq!(games.len(), 50);
