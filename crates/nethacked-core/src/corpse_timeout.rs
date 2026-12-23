@@ -42,7 +42,7 @@ pub fn try_initial_rot_delay<E>(
 }
 
 /// C replaces the previously sampled rot delay on the first successful Troll
-/// trial. TAINT_AGE=50 and TROLL_REVIVE_CHANCE=37 (hack.h:1404-1405).
+/// trial. TAINT_AGE=100 and TROLL_REVIVE_CHANCE=37 (hack.h:1405-1406).
 /// Trial age is the new relative delay, independent of existing corpse age.
 /// `norevive` affects the later callback, not these initial trials.
 pub fn initial_troll_revival_delay(mut rn2: impl FnMut(u32) -> u32) -> Option<i64> {
@@ -53,7 +53,7 @@ pub fn initial_troll_revival_delay(mut rn2: impl FnMut(u32) -> u32) -> Option<i6
 pub fn try_initial_troll_revival_delay<E>(
     mut rn2: impl FnMut(u32) -> Result<u32, E>,
 ) -> Result<Option<i64>, E> {
-    for age in 2..=50 {
+    for age in 2..=100 {
         if rn2(37)?.min(36) == 0 {
             return Ok(Some(age));
         }

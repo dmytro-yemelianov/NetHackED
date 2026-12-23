@@ -259,6 +259,7 @@ impl SimulationWorld {
         let rec = &self.arena.actors[mon];
         let seen = self.attack.bhitpos.is_some_and(|c| self.cansee(c));
         match seen || self.canspotmon(rec) {
+            true if rec.is_tame => monnam::noit_mon_nam(&self.monster_view(mon), self.locale),
             true => self.mon_nam(rec),
             false => Messages::ray_it(self.locale).to_string(),
         }

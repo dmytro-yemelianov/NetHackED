@@ -209,7 +209,14 @@ impl SimulationWorld {
             return;
         };
         let (who, name) = (self.shkname(shkp), self.obj_name_observe(wep));
-        let line = Messages::be_careful_with_my(&who, name.obj(), self.locale);
+        // C reads msound: it has no access to muteshk() here
+        let mute = self.mdat(shkp).is_some_and(|d| d.msound.is_animal_noise());
+        let line = if !self.deaf() && !mute {
+            Messages::be_careful_with_my(&who, name.obj(), self.locale)
+        } else {
+            let view = self.monster_view(shkp);
+            Messages::apprehensive_about_wielding(&who, &view, name.obj(), self.locale)
+        };
         say(events, &line);
     }
 

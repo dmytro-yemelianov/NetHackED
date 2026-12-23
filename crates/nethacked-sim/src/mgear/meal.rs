@@ -2,6 +2,7 @@
 //! invent.c).
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
+use nethacked_data::attack_tables::EXPL_FIERY;
 use nethacked_data::mondata::{can_teleport, control_teleport, haseyes, is_giant, telepathic};
 use nethacked_data::{ItemKindId as K, MonsterDef, MonsterSpeciesId as Pm, Prop};
 use nethacked_i18n::{Fading, MealGift, Messages};
@@ -28,7 +29,9 @@ struct Meal {
     eyes: bool,
     /// `mstoning(obj)`.
     mstone: bool,
-    /// The species of a corpse; of an egg or a tin C keeps none.
+    /// A pyrolisk's egg, which explodes.
+    pyroegg: bool,
+    /// The species of a corpse, which may give an intrinsic.
     corpse: Option<Mndx>,
 }
 
@@ -50,8 +53,18 @@ impl SimulationWorld {
             heal: species == Some(Pm::NURSE),
             eyes: otyp == Some(K::CARROT),
             mstone: self.mstoning(otmp),
+            pyroegg: self.is_pyrolisk_egg(otmp),
             corpse: corpsenm.filter(|_| otyp == Some(K::CORPSE)),
         }
+    }
+
+    /// An egg of a pyrolisk.
+    // C: mon.c m_consume_obj, meatobj (pyroegg)
+    pub(super) fn is_pyrolisk_egg(&self, otmp: ItemId) -> bool {
+        let species = self
+            .corpsenm(otmp)
+            .and_then(|m| self.ruleset.monsters[m].id);
+        self.otyp(otmp) == Some(K::EGG) && species == Some(Pm::PYROLISK)
     }
 
     /// C `delobj(obj)`: the object and what is in it are gone, unless it
@@ -130,9 +143,11 @@ impl SimulationWorld {
         if ispet && mimics.contains(&species) {
             self.quickmimic(mon, events);
         }
-        // not modelled: the `explode` of a pyrolisk's egg (mon.c:1447-1448),
-        // which asks for the `corpsenm` of a corpse (mon.c:1410), which an
-        // egg never has: C never reaches it (M8)
+        if meal.pyroegg {
+            let at = self.arena.actors[mon].coord;
+            let dam = self.d(3, 6) as i32;
+            self.explode(at, -11, dam, 0, EXPL_FIERY, events);
+        }
         if let Some(corpse) = meal.corpse {
             self.mon_givit(mon, corpse, events);
         }

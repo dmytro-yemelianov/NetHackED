@@ -61,10 +61,16 @@ def _in_hunk(hunk):
     return old > 0 or new > 0
 
 
-def function_of(index, path, line, length, heading):
-    """The mechanics function (logic index) that holds the hunk's lines in the old tree, else the `@@` heading."""
+def function_of(index, path, line, length, heading, lines=()):
+    """The mechanics function (logic index) whose first line the hunk shows, else the one that holds the hunk's lines
+    in the old tree (off by what the taken fixes moved), else the `@@` heading."""
     name = path.split("/", 1)[-1] if path.startswith("src/") else None
     if index and name:
+        known = {f["name"] for f in index["functions"] if f["file"] == name}
+        for ln in lines:
+            m = re.match(r"[ -](\w+)\(", ln)
+            if m and m.group(1) in known:
+                return m.group(1)
         for f in index["functions"]:
             if f["file"] == name and f["line"] <= line + max(length - 1, 0) and line <= f["end"]:
                 return f["name"]
@@ -95,7 +101,7 @@ def report(tree, patch_path, index=None):
         for n, (start, length, heading, lines) in enumerate(hunks, 1):
             ok, msg = dry_run(tree, "\n".join(head + lines) + "\n")
             if not ok:
-                fn = function_of(index, path, start, length, heading)
+                fn = function_of(index, path, start, length, heading, lines)
                 where = f" in {fn}" if fn else ""
                 out.append(f"{path}: hunk {n} (old line {start}){where} does not apply: "
                            + (msg.splitlines()[0] if msg else "patch failed"))

@@ -408,7 +408,7 @@ rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(200)=88 @dosounds sounds.c:238
 rng rn2(67)=5 @moveloop_core allmain.c:360
-mon 65 movement=24 mlstmv=41
+mon 65 mlstmv=41
 hero x=29 moves=42 ux0=28 track={"cnt":41,"pnt":41,"sq":[[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[19,3],[20,3],[21,3],[22,3],[23,3],[24,3],[25,3],[26,3],[27,3],[28,3],[29,3]]}
 cmd key l
 msg The corridor disappears.

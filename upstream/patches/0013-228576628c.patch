@@ -1,0 +1,18 @@
+From: 228576628cd09b39d2dedbf781dfef121e9afc28
+Subject: fix spot_monsters give-away
+Date: 2026-07-04
+Why: a hallucinating hero is told which monster is the pet
+
+diff --git a/src/hack.c b/src/hack.c
+index 4dfca40066d080f8a381ebac6e808fc3ba903846..3eec7a2f43676ab59a0753723c1632c01c6cbbf6 100644
+--- a/src/hack.c
++++ b/src/hack.c
+@@ -1719,7 +1719,7 @@ notice_mon(struct monst *mtmp)
+             set_msg_xy(mtmp->mx, mtmp->my);
+             You("%s %s.", canseemon(mtmp) ? "see" : "notice",
+                 x_monnam(mtmp,
+-                     mtmp->mtame ? ARTICLE_YOUR
++                     (mtmp->mtame && !Hallucination) ? ARTICLE_YOUR
+                      : (!has_mgivenname(mtmp)
+                         && !type_is_pname(mtmp->data)) ? ARTICLE_A
+                      : ARTICLE_NONE,

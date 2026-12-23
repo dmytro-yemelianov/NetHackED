@@ -9,10 +9,12 @@ use crate::{capitalize_first, tn, Messages};
 
 pub mod look;
 mod naming;
+mod notice;
 mod priest;
 mod pronoun;
 mod states;
 
+pub use notice::noticed_nam;
 pub use priest::{priestname, Holy};
 pub use pronoun::{gender, mon_nam_too, monverbself, pronoun_gender, Sex};
 use states::with_state_uk;
@@ -348,6 +350,13 @@ pub fn noit_mon_nam(view: &MonsterView, locale: Locale) -> String {
     x_monnam(view, Article::Your, None, suppress, false, locale)
 }
 
+/// C `noit_or_your_mon_nam(mon)`: "the newt", spotted or not.
+// C: do_name.c noit_or_your_mon_nam
+pub fn noit_or_your_mon_nam(view: &MonsterView, locale: Locale) -> String {
+    let suppress = no_saddle(view) | SUPPRESS_IT;
+    x_monnam(view, Article::The, None, suppress, false, locale)
+}
+
 /// C `some_mon_nam(mon)`: [`mon_nam`] with "someone" or "something" for "it".
 // C: do_name.c some_mon_nam
 pub fn some_mon_nam(view: &MonsterView, locale: Locale) -> String {
@@ -365,6 +374,13 @@ pub fn monnam_cap(view: &MonsterView, locale: Locale) -> String {
 // C: do_name.c noit_Monnam
 pub fn noit_monnam_cap(view: &MonsterView, locale: Locale) -> String {
     capitalize_first(&noit_mon_nam(view, locale))
+}
+
+/// C `noit_or_your_Monnam(mon)`: [`noit_or_your_mon_nam`] at the start of a
+/// sentence.
+// C: do_name.c noit_or_your_Monnam
+pub fn noit_or_your_monnam_cap(view: &MonsterView, locale: Locale) -> String {
+    capitalize_first(&noit_or_your_mon_nam(view, locale))
 }
 
 /// C `Some_Monnam(mon)`: [`some_mon_nam`] at the start of a sentence.

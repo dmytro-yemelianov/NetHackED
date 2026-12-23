@@ -147,11 +147,17 @@ impl SimulationWorld {
         self.untrap_next_box(at, None, events)
     }
 
-    /// The next box after `after` where she stands, if `at` is there.
+    /// The next box after `after` where she stands, if `at` is there; one
+    /// she knows to be free of traps is passed over.
     fn box_under_her(&self, at: Coord, after: Option<ItemId>) -> Option<ItemId> {
-        (at == self.hero_coord())
-            .then(|| self.next_box_here(after, None))
-            .flatten()
+        if at != self.hero_coord() {
+            return None;
+        }
+        let mut b = self.next_box_here(after, None)?;
+        while self.arena.items[b].trap_known && !self.arena.items[b].trapped {
+            b = self.next_box_here(Some(b), None)?;
+        }
+        Some(b)
     }
 
     /// `untrap`'s floor trap at `at`, of the type `ttyp`.
@@ -242,10 +248,10 @@ impl SimulationWorld {
         self.untrap_door(at, force, events)
     }
 
-    /// C `otmp->tknown && otmp->dknown`.
+    /// C `otmp->tknown && otmp->otrapped && otmp->dknown`.
     pub(crate) fn untrap_knows_trap(&self, b: ItemId) -> bool {
         let item = &self.arena.items[b];
-        item.trap_known && item.obj.dknown
+        item.trap_known && item.trapped && item.obj.dknown
     }
 
     /// `untrap`'s door at `at`, which she reaches even while levitating.

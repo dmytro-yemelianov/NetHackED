@@ -12,6 +12,7 @@ use super::race::same_race;
 use crate::mkobj::species::MAX_EGG_HATCH_TIME;
 use crate::mon_types::DogFood;
 use crate::monmove::resist::dmgtype;
+use crate::object_timers::{ObjectTimerKind, ObjectTimerTarget};
 use crate::world::SimulationWorld;
 
 /// What `dogfood` asks of the eater.
@@ -80,6 +81,11 @@ impl SimulationWorld {
         let fptr_is = |p: fn(&MonsterDef) -> bool| fptr.is_some_and(p);
         if otyp == Some(K::CORPSE) && fptr_is(is_rider) {
             return DogFood::Tabu;
+        }
+        if otyp == Some(K::CORPSE)
+            && self.peek_timer(ObjectTimerKind::ZombifyMon, ObjectTimerTarget::Active(obj)) > 0
+        {
+            return DogFood::Poison;
         }
         if matches!(otyp, Some(K::CORPSE | K::EGG))
             && fptr_is(flesh_petrifies) // c*ckatrice or Medusa

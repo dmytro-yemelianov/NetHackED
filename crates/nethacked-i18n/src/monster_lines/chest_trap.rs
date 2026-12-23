@@ -179,6 +179,14 @@ impl Messages {
         }
     }
 
+    /// C `untrap_box`: `You("know %s is not trapped.")`.
+    pub fn know_box_not_trapped(the_box: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You know {the_box} is not trapped."),
+            Locale::Uk => format!("Ви знаєте, що пастки тут немає: {the_box}."),
+        }
+    }
+
     /// C `untrap_box`: `You("find no traps on %s.")`.
     pub fn no_traps_on_box(the_box: &str, locale: Locale) -> String {
         match locale {

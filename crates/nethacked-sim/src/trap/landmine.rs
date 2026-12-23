@@ -213,7 +213,7 @@ impl SimulationWorld {
         // one whose portcullis this is (M6b)
         // expected to be null after destruction; or could be null if scatter
         // blew up oil which melted ice
-        // not modelled: Is_waterlevel, Is_airlevel, where no pit stays (M6c)
+        // not modelled: `deltrap` on Is_waterlevel, Is_airlevel, where no pit stays (M6c)
         if self.trap_at(trap).is_some() {
             self.mine_leaves_a_hole(trap, events);
         }

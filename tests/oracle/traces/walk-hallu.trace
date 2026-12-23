@@ -410,8 +410,8 @@ ret set_apparxy -
 rng rn2(5)=1 @distfleeck monmove.c:538
 call onscary 51 x=8 y=5
 ret onscary 0
-rng rnd(20)=15 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
+rng rnd(20)=15 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
 msg The winter wolf bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -434,8 +434,8 @@ ret set_apparxy -
 rng rn2(5)=3 @distfleeck monmove.c:538
 call onscary 58 x=8 y=5
 ret onscary 0
-rng rnd(20)=6 @mattacku mhitu.c:912
-rng d(1,8)=8 @hitmu mhitu.c:1187
+rng rnd(20)=6 @mattacku mhitu.c:916
+rng d(1,8)=8 @hitmu mhitu.c:1191
 msg The stone golem hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -446,8 +446,8 @@ ret set_apparxy -
 rng rn2(5)=4 @distfleeck monmove.c:538
 call onscary 51 x=8 y=5
 ret onscary 0
-rng rnd(20)=1 @mattacku mhitu.c:806
-rng d(1,2)=2 @hitmu mhitu.c:1187
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
 msg The paper golem bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -480,7 +480,7 @@ ret set_apparxy -
 rng rn2(5)=3 @distfleeck monmove.c:538
 call onscary 58 x=8 y=5
 ret onscary 0
-rng rnd(20)=20 @mattacku mhitu.c:912
+rng rnd(20)=20 @mattacku mhitu.c:916
 msg The Nazgul misses!
 mon 51 movement=0
 call set_apparxy 51
@@ -488,8 +488,8 @@ ret set_apparxy -
 rng rn2(5)=1 @distfleeck monmove.c:538
 call onscary 51 x=8 y=5
 ret onscary 0
-rng rnd(20)=5 @mattacku mhitu.c:806
-rng d(1,2)=2 @hitmu mhitu.c:1187
+rng rnd(20)=5 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
 msg The ogre king bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -555,7 +555,7 @@ rng rnd(20)=10 @ohitmon mthrowu.c:350
 rng rnd(4)=4 @dmgval weapon.c:265
 msg The dagger hits the freezing sphere.
 msg The gnome king is killed!
-rng rn2(2)=0 @corpse_chance mon.c:3248
+rng rn2(2)=0 @corpse_chance mon.c:3261
 rng rnd(2)=1 @next_ident mkobj.c:521
 rng rn2(3)=0 @rndmonst_adj makemon.c:1716
 rng rn2(4)=0 @rndmonst_adj makemon.c:1716
@@ -570,7 +570,7 @@ rng rn2(2)=0 @mksobj mkobj.c:1222
 rng rnz(10)=8 @start_corpse_timeout mkobj.c:1413
 sq 9 5 pile=[{"o_id":66,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1},{"o_id":73,"otyp":265,"quan":1,"spe":1,"corpsenm":73,"owt":1000,"known":1,"age":6,"timed":1},{"o_id":54,"otyp":90,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"dknown":1,"age":1},{"o_id":56,"otyp":308,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1}]
 mon 61 minvent=[{"o_id":64,"otyp":164,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1,"owornmask":32},{"o_id":62,"otyp":141,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1,"owornmask":2}] mw=0
-mon 53 mhp=0 mstate=2 misc_worn_check=536870912 minvent=[]
+mon 53 mhp=0 movement=0 mstate=2 misc_worn_check=536870912 minvent=[]
 mon 51 movement=0
 hero ident=74
 vitals 73 born=1 died=1 flags=0
@@ -579,7 +579,7 @@ ret set_apparxy -
 rng rn2(5)=2 @distfleeck monmove.c:538
 call onscary 51 x=8 y=5
 ret onscary 0
-rng rnd(20)=17 @mattacku mhitu.c:806
+rng rnd(20)=17 @mattacku mhitu.c:810
 msg The dangling pointer misses!
 rng rn2(12)=1 @mcalcmove mon.c:1164
 rng rn2(12)=9 @mcalcmove mon.c:1164
@@ -647,7 +647,7 @@ ret set_apparxy -
 rng rn2(5)=0 @distfleeck monmove.c:538
 call onscary 51 x=8 y=5
 ret onscary 0
-rng rnd(20)=18 @mattacku mhitu.c:806
+rng rnd(20)=18 @mattacku mhitu.c:810
 msg The dwarf king misses!
 rng rn2(12)=11 @mcalcmove mon.c:1164
 rng rn2(12)=2 @mcalcmove mon.c:1164
@@ -667,8 +667,8 @@ ret set_apparxy -
 rng rn2(5)=2 @distfleeck monmove.c:538
 call onscary 58 x=8 y=5
 ret onscary 0
-rng rnd(20)=6 @mattacku mhitu.c:912
-rng d(1,8)=1 @hitmu mhitu.c:1187
+rng rnd(20)=6 @mattacku mhitu.c:916
+rng d(1,8)=1 @hitmu mhitu.c:1191
 msg The earth elemental hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -679,7 +679,7 @@ ret set_apparxy -
 rng rn2(5)=4 @distfleeck monmove.c:538
 call onscary 51 x=8 y=5
 ret onscary 0
-rng rnd(20)=18 @mattacku mhitu.c:806
+rng rnd(20)=18 @mattacku mhitu.c:810
 msg The baby white dragon misses!
 rng rn2(12)=1 @mcalcmove mon.c:1164
 rng rn2(12)=8 @mcalcmove mon.c:1164
@@ -707,8 +707,8 @@ ret set_apparxy -
 rng rn2(5)=0 @distfleeck monmove.c:538
 call onscary 51 x=8 y=5
 ret onscary 0
-rng rnd(20)=14 @mattacku mhitu.c:806
-rng d(1,2)=2 @hitmu mhitu.c:1187
+rng rnd(20)=14 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
 msg The bookworm bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -732,8 +732,8 @@ ret set_apparxy -
 rng rn2(5)=1 @distfleeck monmove.c:538
 call onscary 58 x=8 y=5
 ret onscary 0
-rng rnd(20)=10 @mattacku mhitu.c:912
-rng d(1,8)=7 @hitmu mhitu.c:1187
+rng rnd(20)=10 @mattacku mhitu.c:916
+rng d(1,8)=7 @hitmu mhitu.c:1191
 msg The yellow light hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -744,7 +744,7 @@ ret set_apparxy -
 rng rn2(5)=0 @distfleeck monmove.c:538
 call onscary 51 x=8 y=5
 ret onscary 0
-rng rnd(20)=20 @mattacku mhitu.c:806
+rng rnd(20)=20 @mattacku mhitu.c:810
 msg The couatl misses!
 rng rn2(12)=5 @mcalcmove mon.c:1164
 rng rn2(12)=0 @mcalcmove mon.c:1164
@@ -767,8 +767,8 @@ call onscary 61 x=8 y=5
 ret onscary 0
 rng rn2(4)=0 @pronoun_gender mondata.c:1200
 msg The black unicorn thrusts his dagger.
-rng rnd(20)=12 @mattacku mhitu.c:912
-rng d(1,8)=8 @hitmu mhitu.c:1187
+rng rnd(20)=12 @mattacku mhitu.c:916
+rng d(1,8)=8 @hitmu mhitu.c:1191
 rng rnd(4)=1 @dmgval weapon.c:265
 msg The terracotta warrior hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
@@ -780,8 +780,8 @@ ret set_apparxy -
 rng rn2(5)=3 @distfleeck monmove.c:538
 call onscary 58 x=8 y=5
 ret onscary 0
-rng rnd(20)=9 @mattacku mhitu.c:912
-rng d(1,8)=7 @hitmu mhitu.c:1187
+rng rnd(20)=9 @mattacku mhitu.c:916
+rng d(1,8)=7 @hitmu mhitu.c:1191
 msg The ettin hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -792,8 +792,8 @@ ret set_apparxy -
 rng rn2(5)=3 @distfleeck monmove.c:538
 call onscary 51 x=8 y=5
 ret onscary 0
-rng rnd(20)=2 @mattacku mhitu.c:806
-rng d(1,2)=2 @hitmu mhitu.c:1187
+rng rnd(20)=2 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
 msg The gargoyle bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -815,8 +815,8 @@ ret set_apparxy -
 rng rn2(5)=2 @distfleeck monmove.c:538
 call onscary 58 x=8 y=5
 ret onscary 0
-rng rnd(20)=9 @mattacku mhitu.c:912
-rng d(1,8)=5 @hitmu mhitu.c:1187
+rng rnd(20)=9 @mattacku mhitu.c:916
+rng d(1,8)=5 @hitmu mhitu.c:1191
 msg The freezing sphere hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -827,8 +827,8 @@ ret set_apparxy -
 rng rn2(5)=1 @distfleeck monmove.c:538
 call onscary 51 x=8 y=5
 ret onscary 0
-rng rnd(20)=1 @mattacku mhitu.c:806
-rng d(1,2)=2 @hitmu mhitu.c:1187
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
 msg The chocolate pudding bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -853,8 +853,8 @@ call onscary 61 x=8 y=5
 ret onscary 0
 rng rn2(4)=1 @pronoun_gender mondata.c:1200
 msg The wererat thrusts her dagger.
-rng rnd(20)=18 @mattacku mhitu.c:912
-rng d(1,8)=8 @hitmu mhitu.c:1187
+rng rnd(20)=18 @mattacku mhitu.c:916
+rng d(1,8)=8 @hitmu mhitu.c:1191
 rng rnd(4)=1 @dmgval weapon.c:265
 msg The sergeant hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
@@ -866,7 +866,7 @@ ret set_apparxy -
 rng rn2(5)=2 @distfleeck monmove.c:538
 call onscary 58 x=8 y=5
 ret onscary 0
-rng rnd(20)=19 @mattacku mhitu.c:912
+rng rnd(20)=19 @mattacku mhitu.c:916
 msg The purple worm misses!
 mon 51 movement=0
 call set_apparxy 51
@@ -874,8 +874,8 @@ ret set_apparxy -
 rng rn2(5)=0 @distfleeck monmove.c:538
 call onscary 51 x=8 y=5
 ret onscary 0
-rng rnd(20)=1 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
 msg The Aleax bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -900,8 +900,8 @@ call onscary 61 x=8 y=5
 ret onscary 0
 rng rn2(4)=2 @pronoun_gender mondata.c:1200
 msg The slinky thrusts its dagger.
-rng rnd(20)=11 @mattacku mhitu.c:912
-rng d(1,8)=5 @hitmu mhitu.c:1187
+rng rnd(20)=11 @mattacku mhitu.c:916
+rng d(1,8)=5 @hitmu mhitu.c:1191
 rng rnd(4)=4 @dmgval weapon.c:265
 msg The sewer rat hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
@@ -913,8 +913,8 @@ ret set_apparxy -
 rng rn2(5)=0 @distfleeck monmove.c:538
 call onscary 58 x=8 y=5
 ret onscary 0
-rng rnd(20)=7 @mattacku mhitu.c:912
-rng d(1,8)=7 @hitmu mhitu.c:1187
+rng rnd(20)=7 @mattacku mhitu.c:916
+rng d(1,8)=7 @hitmu mhitu.c:1191
 msg The giant mango hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -925,8 +925,8 @@ ret set_apparxy -
 rng rn2(5)=0 @distfleeck monmove.c:538
 call onscary 51 x=8 y=5
 ret onscary 0
-rng rnd(20)=4 @mattacku mhitu.c:806
-rng d(1,2)=2 @hitmu mhitu.c:1187
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
 msg The quasit bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -952,8 +952,8 @@ call onscary 61 x=8 y=5
 ret onscary 0
 rng rn2(4)=3 @pronoun_gender mondata.c:1200
 msg The stone giant thrusts their dagger.
-rng rnd(20)=10 @mattacku mhitu.c:912
-rng d(1,8)=6 @hitmu mhitu.c:1187
+rng rnd(20)=10 @mattacku mhitu.c:916
+rng d(1,8)=6 @hitmu mhitu.c:1191
 rng rnd(4)=2 @dmgval weapon.c:265
 msg The winged gargoyle hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
@@ -965,8 +965,8 @@ ret set_apparxy -
 rng rn2(5)=0 @distfleeck monmove.c:538
 call onscary 58 x=8 y=5
 ret onscary 0
-rng rnd(20)=5 @mattacku mhitu.c:912
-rng d(1,8)=1 @hitmu mhitu.c:1187
+rng rnd(20)=5 @mattacku mhitu.c:916
+rng d(1,8)=1 @hitmu mhitu.c:1191
 msg The baby blue dragon hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -977,8 +977,8 @@ ret set_apparxy -
 rng rn2(5)=1 @distfleeck monmove.c:538
 call onscary 51 x=8 y=5
 ret onscary 0
-rng rnd(20)=9 @mattacku mhitu.c:806
-rng d(1,2)=2 @hitmu mhitu.c:1187
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
 msg The monorail cat bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -999,8 +999,8 @@ ret set_apparxy -
 rng rn2(5)=1 @distfleeck monmove.c:538
 call onscary 51 x=8 y=5
 ret onscary 0
-rng rnd(20)=7 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
 msg The quale bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
@@ -1025,7 +1025,7 @@ call onscary 61 x=8 y=5
 ret onscary 0
 rng rn2(4)=2 @pronoun_gender mondata.c:1200
 msg The carnivorous ape thrusts its dagger.
-rng rnd(20)=19 @mattacku mhitu.c:912
+rng rnd(20)=19 @mattacku mhitu.c:916
 msg The big dumb object just misses!
 mon 58 movement=0
 call set_apparxy 58
@@ -1033,8 +1033,8 @@ ret set_apparxy -
 rng rn2(5)=1 @distfleeck monmove.c:538
 call onscary 58 x=8 y=5
 ret onscary 0
-rng rnd(20)=10 @mattacku mhitu.c:912
-rng d(1,8)=1 @hitmu mhitu.c:1187
+rng rnd(20)=10 @mattacku mhitu.c:916
+rng d(1,8)=1 @hitmu mhitu.c:1191
 msg The gnome lady hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -1045,8 +1045,8 @@ ret set_apparxy -
 rng rn2(5)=4 @distfleeck monmove.c:538
 call onscary 51 x=8 y=5
 ret onscary 0
-rng rnd(20)=13 @mattacku mhitu.c:806
-rng d(1,2)=2 @hitmu mhitu.c:1187
+rng rnd(20)=13 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
 msg Lord British bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -1071,8 +1071,8 @@ call onscary 61 x=8 y=5
 ret onscary 0
 rng rn2(4)=3 @pronoun_gender mondata.c:1200
 msg The soldier ant thrusts their dagger.
-rng rnd(20)=14 @mattacku mhitu.c:912
-rng d(1,8)=4 @hitmu mhitu.c:1187
+rng rnd(20)=14 @mattacku mhitu.c:916
+rng d(1,8)=4 @hitmu mhitu.c:1191
 rng rnd(4)=3 @dmgval weapon.c:265
 msg The hell hound pup hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
@@ -1084,8 +1084,8 @@ ret set_apparxy -
 rng rn2(5)=0 @distfleeck monmove.c:538
 call onscary 58 x=8 y=5
 ret onscary 0
-rng rnd(20)=11 @mattacku mhitu.c:912
-rng d(1,8)=3 @hitmu mhitu.c:1187
+rng rnd(20)=11 @mattacku mhitu.c:916
+rng d(1,8)=3 @hitmu mhitu.c:1191
 msg The master lich hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -1096,7 +1096,7 @@ ret set_apparxy -
 rng rn2(5)=0 @distfleeck monmove.c:538
 call onscary 51 x=8 y=5
 ret onscary 0
-rng rnd(20)=19 @mattacku mhitu.c:806
+rng rnd(20)=19 @mattacku mhitu.c:810
 msg The monorail cat misses!
 rng rn2(12)=6 @mcalcmove mon.c:1164
 rng rn2(12)=9 @mcalcmove mon.c:1164
@@ -1115,8 +1115,8 @@ ret set_apparxy -
 rng rn2(5)=4 @distfleeck monmove.c:538
 call onscary 51 x=8 y=5
 ret onscary 0
-rng rnd(20)=9 @mattacku mhitu.c:806
-rng d(1,2)=2 @hitmu mhitu.c:1187
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
 msg The COBOL bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -1142,7 +1142,7 @@ call onscary 61 x=8 y=5
 ret onscary 0
 rng rn2(4)=3 @pronoun_gender mondata.c:1200
 msg The kitten thrusts their dagger.
-rng rnd(20)=19 @mattacku mhitu.c:912
+rng rnd(20)=19 @mattacku mhitu.c:916
 msg The silver dragon just misses!
 mon 51 movement=0
 call set_apparxy 51
@@ -1150,8 +1150,8 @@ ret set_apparxy -
 rng rn2(5)=2 @distfleeck monmove.c:538
 call onscary 51 x=8 y=5
 ret onscary 0
-rng rnd(20)=4 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
 msg The chameleon bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
@@ -1173,8 +1173,8 @@ ret set_apparxy -
 rng rn2(5)=3 @distfleeck monmove.c:538
 call onscary 58 x=8 y=5
 ret onscary 0
-rng rnd(20)=14 @mattacku mhitu.c:912
-rng d(1,8)=5 @hitmu mhitu.c:1187
+rng rnd(20)=14 @mattacku mhitu.c:916
+rng d(1,8)=5 @hitmu mhitu.c:1191
 msg The snake hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -1185,8 +1185,8 @@ ret set_apparxy -
 rng rn2(5)=3 @distfleeck monmove.c:538
 call onscary 51 x=8 y=5
 ret onscary 0
-rng rnd(20)=4 @mattacku mhitu.c:806
-rng d(1,2)=2 @hitmu mhitu.c:1187
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
 msg The lichen bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -1208,7 +1208,7 @@ ret set_apparxy -
 rng rn2(5)=3 @distfleeck monmove.c:538
 call onscary 58 x=8 y=5
 ret onscary 0
-rng rnd(20)=19 @mattacku mhitu.c:912
+rng rnd(20)=19 @mattacku mhitu.c:916
 msg The human mummy misses!
 mon 51 movement=0
 call set_apparxy 51
@@ -1216,8 +1216,8 @@ ret set_apparxy -
 rng rn2(5)=4 @distfleeck monmove.c:538
 call onscary 51 x=8 y=5
 ret onscary 0
-rng rnd(20)=8 @mattacku mhitu.c:806
-rng d(1,2)=2 @hitmu mhitu.c:1187
+rng rnd(20)=8 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
 msg The clown bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -1239,8 +1239,8 @@ ret set_apparxy -
 rng rn2(5)=4 @distfleeck monmove.c:538
 call onscary 58 x=8 y=5
 ret onscary 0
-rng rnd(20)=8 @mattacku mhitu.c:912
-rng d(1,8)=3 @hitmu mhitu.c:1187
+rng rnd(20)=8 @mattacku mhitu.c:916
+rng d(1,8)=3 @hitmu mhitu.c:1191
 msg The displacer beast hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -1251,8 +1251,8 @@ ret set_apparxy -
 rng rn2(5)=1 @distfleeck monmove.c:538
 call onscary 51 x=8 y=5
 ret onscary 0
-rng rnd(20)=9 @mattacku mhitu.c:806
-rng d(1,2)=2 @hitmu mhitu.c:1187
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
 msg The loan shark bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -1274,7 +1274,7 @@ ret set_apparxy -
 rng rn2(5)=0 @distfleeck monmove.c:538
 call onscary 58 x=8 y=5
 ret onscary 0
-rng rnd(20)=19 @mattacku mhitu.c:912
+rng rnd(20)=19 @mattacku mhitu.c:916
 msg The umber hulk misses!
 mon 51 movement=0
 call set_apparxy 51
@@ -1282,8 +1282,8 @@ ret set_apparxy -
 rng rn2(5)=3 @distfleeck monmove.c:538
 call onscary 51 x=8 y=5
 ret onscary 0
-rng rnd(20)=8 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
+rng rnd(20)=8 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
 msg The shallow one bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -1305,8 +1305,8 @@ ret set_apparxy -
 rng rn2(5)=1 @distfleeck monmove.c:538
 call onscary 51 x=8 y=5
 ret onscary 0
-rng rnd(20)=7 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
 msg The baby white dragon bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -1330,8 +1330,8 @@ call onscary 61 x=8 y=5
 ret onscary 0
 rng rn2(4)=0 @pronoun_gender mondata.c:1200
 msg Bob the angry flower thrusts his dagger.
-rng rnd(20)=18 @mattacku mhitu.c:912
-rng d(1,8)=8 @hitmu mhitu.c:1187
+rng rnd(20)=18 @mattacku mhitu.c:916
+rng d(1,8)=8 @hitmu mhitu.c:1191
 rng rnd(4)=2 @dmgval weapon.c:265
 msg The flaming sphere hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
@@ -1343,8 +1343,8 @@ ret set_apparxy -
 rng rn2(5)=3 @distfleeck monmove.c:538
 call onscary 51 x=8 y=5
 ret onscary 0
-rng rnd(20)=10 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
+rng rnd(20)=10 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
 msg The particle man bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269

@@ -4,7 +4,7 @@
 use nethacked_types::Locale;
 
 use crate::grammar::vtense;
-use crate::monnam::{monnam_cap, noit_monnam_cap, MonsterView};
+use crate::monnam::{monnam_cap, noit_monnam_cap, noit_or_your_monnam_cap, MonsterView};
 use crate::Messages;
 
 /// C `h_sounds[]` (sounds.c:341): what a hallucinating hero hears; the
@@ -338,10 +338,11 @@ impl Messages {
         }
     }
 
-    /// C `dog_eat` (dogmove.c:289, 293): "Your kitten devours a tripe
+    /// C `dog_eat` (dogmove.c:289, 293): "The kitten devours a tripe
     /// ration.", or "It eats ..." with no name (`mon` is `None`).
     pub fn pet_eats(mon: Option<&MonsterView>, devour: bool, obj: &str, locale: Locale) -> String {
         let who = match (mon, locale) {
+            (Some(m), _) if devour => noit_or_your_monnam_cap(m, locale),
             (Some(m), _) => noit_monnam_cap(m, locale),
             (None, Locale::En) => "It".into(),
             (None, Locale::Uk) => "Щось".into(),

@@ -129,23 +129,23 @@ rng rnd(20)=5 @hitum uhitm.c:780
 rng rn2(19)=3 @exercise attrib.c:509
 rng rnd(6)=6 @dmgval weapon.c:265
 msg You kill the gas spore!
-rng rn2(6)=4 @xkilled mon.c:3587
-rng d(4,6)=15 @corpse_chance mon.c:3203
-rng d(4,6)=10 @mon_explodes explode.c:1026
+rng rn2(6)=4 @xkilled mon.c:3600
+rng d(4,6)=15 @corpse_chance mon.c:3216
+rng d(4,6)=10 @mon_explodes explode.c:1053
 msg Boom!
 msg The gnome mummy is caught in the gas spore's explosion!
-rng rn2(5)=1 @destroy_items zap.c:5998
-rng rn2(98)=18 @resist zap.c:6141
+rng rn2(5)=1 @destroy_items zap.c:5999
+rng rn2(98)=18 @resist zap.c:6142
 msg The gnome mummy resists the gas spore's explosion!
 msg You destroy the gnome mummy!
-rng rn2(6)=0 @xkilled mon.c:3587
-rng rn2(3)=1 @corpse_chance mon.c:3248
+rng rn2(6)=0 @xkilled mon.c:3600
+rng rn2(3)=1 @corpse_chance mon.c:3261
 msg The acid blob is caught in the gas spore's explosion!
-rng rn2(5)=3 @destroy_items zap.c:5998
-rng rn2(100)=42 @resist zap.c:6141
+rng rn2(5)=3 @destroy_items zap.c:5999
+rng rn2(100)=42 @resist zap.c:6142
 msg You kill the acid blob!
-rng rn2(6)=2 @xkilled mon.c:3587
-rng rn2(3)=0 @corpse_chance mon.c:3248
+rng rn2(6)=2 @xkilled mon.c:3600
+rng rn2(3)=0 @corpse_chance mon.c:3261
 rng rnd(2)=2 @next_ident mkobj.c:521
 rng rn2(3)=2 @rndmonst_adj makemon.c:1716
 rng rn2(4)=2 @rndmonst_adj makemon.c:1716
@@ -159,15 +159,15 @@ rng rn2(21)=15 @rndmonst_adj makemon.c:1716
 rng rn2(2)=1 @mksobj mkobj.c:1222
 rng rnz(10)=27 @start_corpse_timeout mkobj.c:1413
 msg You are caught in the gas spore's explosion!
-rng rn2(5)=0 @destroy_items zap.c:5998
+rng rn2(5)=0 @destroy_items zap.c:5999
 rng rn2(2)=0 @exercise attrib.c:509
 rng rnd(8)=8 @newhp attrib.c:1101
 rng rnd(2)=1 @newhp attrib.c:1103
 rng rn2(5)=3 @newpw exper.c:64
 msg Welcome to experience level 2.
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=9 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
 msg The newt bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -205,8 +205,8 @@ rng rnd(20)=6 @hitum uhitm.c:780
 rng rn2(19)=13 @exercise attrib.c:509
 rng rnd(6)=1 @dmgval weapon.c:265
 msg You destroy the human zombie!
-rng rn2(6)=2 @xkilled mon.c:3587
-rng rn2(3)=0 @corpse_chance mon.c:3248
+rng rn2(6)=2 @xkilled mon.c:3600
+rng rn2(3)=0 @corpse_chance mon.c:3261
 rng rnd(2)=1 @next_ident mkobj.c:521
 rng rn2(3)=1 @rndmonst_adj makemon.c:1716
 rng rn2(4)=2 @rndmonst_adj makemon.c:1716
@@ -220,8 +220,8 @@ rng rn2(21)=8 @rndmonst_adj makemon.c:1716
 rng rn2(2)=1 @mksobj mkobj.c:1222
 rng rnz(10)=7 @start_corpse_timeout mkobj.c:1413
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=12 @mattacku mhitu.c:806
-rng d(1,2)=2 @hitmu mhitu.c:1187
+rng rnd(20)=12 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
 msg The newt bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -239,7 +239,7 @@ rng rn2(12)=10 @mcalcmove mon.c:1164
 rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=30 @regen_hp allmain.c:662
 rng rn2(82)=59 @moveloop_core allmain.c:360
-sq 13 6 pile=[{"o_id":67,"otyp":265,"quan":1,"spe":2,"corpsenm":260,"owt":1450,"known":1,"age":-48,"timed":1}]
+sq 13 6 pile=[{"o_id":67,"otyp":265,"quan":1,"spe":2,"corpsenm":260,"owt":1450,"known":1,"age":-98,"timed":1}]
 mon 63 movement=0
 mon 60 x=13 y=6 movement=0 mtrack=[[12,7],[12,6],[0,0],[0,0]]
 mongone 56
@@ -252,8 +252,8 @@ rng rnd(20)=10 @hitum uhitm.c:780
 rng rn2(19)=13 @exercise attrib.c:509
 rng rnd(6)=2 @dmgval weapon.c:265
 msg You kill the newt!
-rng rn2(6)=2 @xkilled mon.c:3587
-rng rn2(3)=2 @corpse_chance mon.c:3248
+rng rn2(6)=2 @xkilled mon.c:3600
+rng rn2(3)=2 @corpse_chance mon.c:3261
 rng rn2(12)=10 @mcalcmove mon.c:1164
 rng rn2(12)=9 @mcalcmove mon.c:1164
 rng rn2(12)=0 @mcalcmove mon.c:1164
@@ -271,7 +271,7 @@ rng rnd(20)=5 @hitum uhitm.c:780
 rng rn2(19)=14 @exercise attrib.c:509
 rng rnd(6)=5 @dmgval weapon.c:265
 msg You kill the floating eye!
-rng rn2(6)=0 @xkilled mon.c:3587
+rng rn2(6)=0 @xkilled mon.c:3600
 rng rnd(100)=17 @mkobj mkobj.c:280
 rng rnd(1000)=416 @mkobj mkobj.c:289
 rng rnd(2)=1 @next_ident mkobj.c:521
@@ -285,8 +285,8 @@ rng rn2(100)=79 @mkobj_erosions mkobj.c:202
 rng rn2(80)=4 @mkobj_erosions mkobj.c:205
 rng rn2(80)=53 @mkobj_erosions mkobj.c:211
 rng rn2(1000)=569 @mkobj_erosions mkobj.c:219
-rng rn2(100)=62 @obj_resists zap.c:1469
-rng rn2(2)=0 @corpse_chance mon.c:3248
+rng rn2(100)=62 @obj_resists zap.c:1470
+rng rn2(2)=0 @corpse_chance mon.c:3261
 rng rnd(2)=1 @next_ident mkobj.c:521
 rng rn2(3)=1 @rndmonst_adj makemon.c:1716
 rng rn2(4)=3 @rndmonst_adj makemon.c:1716
@@ -327,8 +327,8 @@ rng rnd(20)=4 @hitum uhitm.c:780
 rng rn2(19)=2 @exercise attrib.c:509
 rng rnd(6)=1 @dmgval weapon.c:265
 msg You kill the lichen!
-rng rn2(6)=4 @xkilled mon.c:3587
-rng rn2(2)=1 @corpse_chance mon.c:3248
+rng rn2(6)=4 @xkilled mon.c:3600
+rng rn2(2)=1 @corpse_chance mon.c:3261
 rng rn2(12)=9 @mcalcmove mon.c:1164
 rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(100)=63 @regen_hp allmain.c:662

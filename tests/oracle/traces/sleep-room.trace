@@ -113,7 +113,7 @@ call set_apparxy 61
 mon 61 mux=10 muy=5
 ret set_apparxy -
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=17 @mattacku mhitu.c:806
+rng rnd(20)=17 @mattacku mhitu.c:810
 msg The jackal misses!
 rng rn2(12)=0 @mcalcmove mon.c:1164
 rng rn2(12)=8 @mcalcmove mon.c:1164
@@ -168,7 +168,7 @@ call set_apparxy 61
 mon 61 mux=11
 ret set_apparxy -
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=19 @mattacku mhitu.c:806
+rng rnd(20)=19 @mattacku mhitu.c:810
 msg The jackal misses!
 rng rn2(12)=4 @mcalcmove mon.c:1164
 rng rn2(12)=2 @mcalcmove mon.c:1164
@@ -223,8 +223,8 @@ call set_apparxy 61
 mon 61 mux=12
 ret set_apparxy -
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=11 @mattacku mhitu.c:806
-rng d(1,2)=2 @hitmu mhitu.c:1187
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
 msg The jackal bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -233,13 +233,13 @@ hero hp=298
 call set_apparxy 76
 ret set_apparxy -
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=14 @mattacku mhitu.c:806
-rng d(2,4)=5 @hitmu mhitu.c:1187
+rng rnd(20)=14 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
 msg The soldier ant bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=7 @mattacku mhitu.c:806
-rng d(3,4)=6 @hitmu mhitu.c:1187
+rng rnd(21)=7 @mattacku mhitu.c:810
+rng d(3,4)=6 @hitmu mhitu.c:1191
 rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
 msg The soldier ant stings!
 rng rn2(8)=5 @mhitm_ad_drst uhitm.c:3154
@@ -277,12 +277,12 @@ hero umovement=0 ux0=12
 call set_apparxy 76
 ret set_apparxy -
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=16 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
+rng rnd(20)=16 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
 msg The soldier ant bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=20 @mattacku mhitu.c:806
+rng rnd(21)=20 @mattacku mhitu.c:810
 msg The soldier ant misses!
 mon 70 movement=0
 hero hp=281
@@ -297,8 +297,8 @@ mon 61 movement=0
 call set_apparxy 61
 ret set_apparxy -
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=5 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
+rng rnd(20)=5 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
 msg The jackal bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -307,10 +307,10 @@ hero hp=280
 call set_apparxy 76
 ret set_apparxy -
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=18 @mattacku mhitu.c:806
+rng rnd(20)=18 @mattacku mhitu.c:810
 msg The soldier ant just misses!
-rng rnd(21)=1 @mattacku mhitu.c:806
-rng d(3,4)=9 @hitmu mhitu.c:1187
+rng rnd(21)=1 @mattacku mhitu.c:810
+rng d(3,4)=9 @hitmu mhitu.c:1191
 rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
 msg The soldier ant stings!
 rng rn2(8)=0 @mhitm_ad_drst uhitm.c:3154
@@ -338,10 +338,10 @@ rng rnd(20)=7 @hitum uhitm.c:780
 rng rn2(19)=8 @exercise attrib.c:509
 rng rnd(6)=3 @dmgval weapon.c:265
 msg You kill the soldier ant!
-rng rn2(6)=5 @xkilled mon.c:3587
-rng rn2(3)=1 @corpse_chance mon.c:3248
+rng rn2(6)=5 @xkilled mon.c:3600
+rng rn2(3)=1 @corpse_chance mon.c:3261
 rng rn2(7)=2 @disturb monmove.c:351
-mon 76 mhp=0 mstate=2
+mon 76 mhp=0 movement=0 mstate=2
 mon 65 movement=0
 mon 61 movement=0
 hero umovement=0 uexp=15
@@ -349,8 +349,8 @@ vitals 2 born=1 died=1 flags=0
 call set_apparxy 61
 ret set_apparxy -
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=1 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
 msg The jackal bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -377,8 +377,8 @@ mon 70 mux=13
 ret set_apparxy -
 rng rn2(5)=1 @distfleeck monmove.c:538
 msg The dwarf swings her pick-axe.
-rng rnd(20)=1 @mattacku mhitu.c:912
-rng d(1,8)=7 @hitmu mhitu.c:1187
+rng rnd(20)=1 @mattacku mhitu.c:916
+rng d(1,8)=7 @hitmu mhitu.c:1191
 rng rnd(6)=4 @dmgval weapon.c:265
 msg The dwarf hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
@@ -415,8 +415,8 @@ rng rnd(20)=3 @hitum uhitm.c:780
 rng rn2(19)=17 @exercise attrib.c:509
 rng rnd(6)=4 @dmgval weapon.c:265
 msg You kill the dwarf!
-rng rn2(6)=5 @xkilled mon.c:3587
-rng rn2(2)=0 @corpse_chance mon.c:3248
+rng rn2(6)=5 @xkilled mon.c:3600
+rng rn2(2)=0 @corpse_chance mon.c:3261
 rng rnd(2)=2 @next_ident mkobj.c:521
 rng rn2(3)=0 @rndmonst_adj makemon.c:1716
 rng rn2(4)=3 @rndmonst_adj makemon.c:1716
@@ -435,7 +435,7 @@ rng rn2(5)=1 @newpw exper.c:64
 msg Welcome to experience level 2.
 rng rn2(7)=5 @disturb monmove.c:351
 sq 14 5 pile=[{"o_id":80,"otyp":265,"quan":1,"spe":1,"corpsenm":44,"owt":900,"known":1,"age":8,"timed":1},{"o_id":72,"otyp":141,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1},{"o_id":74,"otyp":164,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1},{"o_id":75,"otyp":259,"quan":1,"spe":0,"corpsenm":-1,"owt":100,"dknown":1,"age":1}]
-mon 70 mhp=0 mstate=2 misc_worn_check=536870912 mw=0 minvent=[]
+mon 70 mhp=0 movement=0 mstate=2 misc_worn_check=536870912 mw=0 minvent=[]
 mon 65 movement=0
 mon 61 movement=0
 hero hp=262 hpmax=311 ulevel=2 alignrecord=4 ident=82 umovement=0 ux0=13 uexp=22 uen=4 uenmax=4
@@ -443,8 +443,8 @@ vitals 44 born=1 died=1 flags=0
 call set_apparxy 61
 ret set_apparxy -
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=2 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
+rng rnd(20)=2 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
 msg The jackal bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -468,8 +468,8 @@ hero umovement=0
 call set_apparxy 61
 ret set_apparxy -
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=7 @mattacku mhitu.c:806
-rng d(1,2)=2 @hitmu mhitu.c:1187
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
 msg The jackal bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -512,8 +512,8 @@ mon 61 movement=0
 call set_apparxy 61
 ret set_apparxy -
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=11 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
 msg The jackal bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
@@ -554,8 +554,8 @@ mon 63 movement=0
 call set_apparxy 63
 ret set_apparxy -
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=7 @mattacku mhitu.c:912
-rng d(1,6)=5 @hitmu mhitu.c:1187
+rng rnd(20)=7 @mattacku mhitu.c:916
+rng d(1,6)=5 @hitmu mhitu.c:1191
 msg The gnome hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
@@ -565,8 +565,8 @@ hero hp=253
 call set_apparxy 61
 ret set_apparxy -
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=11 @mattacku mhitu.c:806
-rng d(1,2)=2 @hitmu mhitu.c:1187
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
 msg The jackal bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -600,7 +600,7 @@ mon 61 movement=0
 call set_apparxy 61
 ret set_apparxy -
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=17 @mattacku mhitu.c:806
+rng rnd(20)=17 @mattacku mhitu.c:810
 msg The jackal misses!
 rng rn2(12)=0 @mcalcmove mon.c:1164
 rng rn2(12)=8 @mcalcmove mon.c:1164
@@ -636,8 +636,8 @@ mon 63 movement=0
 call set_apparxy 63
 ret set_apparxy -
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=12 @mattacku mhitu.c:912
-rng d(1,6)=5 @hitmu mhitu.c:1187
+rng rnd(20)=12 @mattacku mhitu.c:916
+rng d(1,6)=5 @hitmu mhitu.c:1191
 msg The gnome hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -646,8 +646,8 @@ hero hp=248
 call set_apparxy 61
 ret set_apparxy -
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=7 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
 msg The jackal bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
@@ -704,8 +704,8 @@ mon 63 movement=0
 call set_apparxy 63
 ret set_apparxy -
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=13 @mattacku mhitu.c:912
-rng d(1,6)=5 @hitmu mhitu.c:1187
+rng rnd(20)=13 @mattacku mhitu.c:916
+rng d(1,6)=5 @hitmu mhitu.c:1191
 msg The gnome hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -714,8 +714,8 @@ hero hp=242
 call set_apparxy 61
 ret set_apparxy -
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=15 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
+rng rnd(20)=15 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
 msg The jackal bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -772,8 +772,8 @@ mon 63 movement=0
 call set_apparxy 63
 ret set_apparxy -
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=3 @mattacku mhitu.c:912
-rng d(1,6)=2 @hitmu mhitu.c:1187
+rng rnd(20)=3 @mattacku mhitu.c:916
+rng d(1,6)=2 @hitmu mhitu.c:1191
 msg The gnome hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -782,7 +782,7 @@ hero hp=239
 call set_apparxy 61
 ret set_apparxy -
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=19 @mattacku mhitu.c:806
+rng rnd(20)=19 @mattacku mhitu.c:810
 msg The jackal misses!
 rng rn2(12)=5 @mcalcmove mon.c:1164
 rng rn2(12)=5 @mcalcmove mon.c:1164
@@ -836,8 +836,8 @@ mon 61 movement=0
 call set_apparxy 61
 ret set_apparxy -
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=11 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
 msg The jackal bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -893,8 +893,8 @@ mon 61 movement=0
 call set_apparxy 61
 ret set_apparxy -
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=6 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
+rng rnd(20)=6 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
 msg The jackal bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -943,8 +943,8 @@ mon 61 movement=0
 call set_apparxy 61
 ret set_apparxy -
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=10 @mattacku mhitu.c:806
-rng d(1,2)=2 @hitmu mhitu.c:1187
+rng rnd(20)=10 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
 msg The jackal bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -1003,8 +1003,8 @@ mon 61 movement=0
 call set_apparxy 61
 ret set_apparxy -
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=11 @mattacku mhitu.c:806
-rng d(1,2)=2 @hitmu mhitu.c:1187
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
 msg The jackal bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -1046,8 +1046,8 @@ call set_apparxy 65
 ret set_apparxy -
 rng rn2(5)=4 @distfleeck monmove.c:538
 msg The hill orc swings her scimitar.
-rng rnd(20)=15 @mattacku mhitu.c:912
-rng d(1,6)=4 @hitmu mhitu.c:1187
+rng rnd(20)=15 @mattacku mhitu.c:916
+rng d(1,6)=4 @hitmu mhitu.c:1191
 rng rnd(8)=3 @dmgval weapon.c:265
 msg The hill orc hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
@@ -1057,8 +1057,8 @@ hero hp=227
 call set_apparxy 61
 ret set_apparxy -
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=12 @mattacku mhitu.c:806
-rng d(1,2)=1 @hitmu mhitu.c:1187
+rng rnd(20)=12 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
 msg The jackal bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269

@@ -1,0 +1,27 @@
+From: fc75a55d863b23f80ae8881303e5afe80d13a29c
+Subject: fix "killed by a died"
+Date: 2026-09-09
+Why: killed by a died
+
+diff --git a/src/explode.c b/src/explode.c
+index eae1cbb283aa0b8f18e8ead73c1c4d856a797f7c..d97d9157c49675c4e905c574b770061626dfa4bc 100644
+--- a/src/explode.c
++++ b/src/explode.c
+@@ -643,10 +643,14 @@ explode(
+                 rehumanize();
+             } else {
+                 if (olet == MON_EXPLODE) {
+-                    if (generic) /* explosion was unseen; str=="explosion", */
+-                        ; /* svk.killer.name=="gas spore's explosion". */
+-                    else if (str != svk.killer.name && str != hallu_buf)
++                    if (generic) {
++                        /* explosion was unseen; str=="explosion", */
++                        /* svk.killer.name=="gas spore's explosion" */
++                        if (!strcmp(str, "explosion"))
++                            Strcpy(svk.killer.name, str);
++                    } else if (str != svk.killer.name && str != hallu_buf) {
+                         Strcpy(svk.killer.name, str);
++                    }
+                     svk.killer.format = KILLED_BY_AN;
+                 } else if (olet == TRAP_EXPLODE) {
+                     svk.killer.format = NO_KILLER_PREFIX;

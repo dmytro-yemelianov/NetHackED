@@ -9,3 +9,4 @@ triaged = "16ff59115315917b93185d026aeefea06db9b0f4"
 
 # upstream commits we leave until the version move, and why: "<sha>" = "<reason>"
 [skip]
+"33976d3646ee31aa1e188bf3029284bcf6945b1c" = "with it C says 'the high high priest of X' of a high priest, still so at 6f2edd957a; take it when NetHack repairs that"

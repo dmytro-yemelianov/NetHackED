@@ -2039,13 +2039,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=2 @mattacku mhitu.c:806
-rng d(2,6)=7 @hitmu mhitu.c:1187
+rng rnd(20)=2 @mattacku mhitu.c:810
+rng d(2,6)=7 @hitmu mhitu.c:1191
 msg The ettin mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=10 @mattacku mhitu.c:806
-rng d(2,6)=7 @hitmu mhitu.c:1187
+rng rnd(21)=10 @mattacku mhitu.c:810
+rng d(2,6)=7 @hitmu mhitu.c:1191
 msg The ettin mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -2257,13 +2257,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=7 @mattacku mhitu.c:806
-rng d(2,6)=3 @hitmu mhitu.c:1187
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(2,6)=3 @hitmu mhitu.c:1191
 msg The ettin mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=7 @mattacku mhitu.c:806
-rng d(2,6)=6 @hitmu mhitu.c:1187
+rng rnd(21)=7 @mattacku mhitu.c:810
+rng d(2,6)=6 @hitmu mhitu.c:1191
 msg The ettin mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -2474,13 +2474,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=18 @mattacku mhitu.c:806
-rng d(2,6)=10 @hitmu mhitu.c:1187
+rng rnd(20)=18 @mattacku mhitu.c:810
+rng d(2,6)=10 @hitmu mhitu.c:1191
 msg The ettin mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=12 @mattacku mhitu.c:806
-rng d(2,6)=12 @hitmu mhitu.c:1187
+rng rnd(21)=12 @mattacku mhitu.c:810
+rng d(2,6)=12 @hitmu mhitu.c:1191
 msg The ettin mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -2678,13 +2678,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=18 @mattacku mhitu.c:806
-rng d(2,6)=10 @hitmu mhitu.c:1187
+rng rnd(20)=18 @mattacku mhitu.c:810
+rng d(2,6)=10 @hitmu mhitu.c:1191
 msg The ettin mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=18 @mattacku mhitu.c:806
-rng d(2,6)=5 @hitmu mhitu.c:1187
+rng rnd(21)=18 @mattacku mhitu.c:810
+rng d(2,6)=5 @hitmu mhitu.c:1191
 msg The ettin mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -2896,13 +2896,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=14 @mattacku mhitu.c:806
-rng d(2,6)=7 @hitmu mhitu.c:1187
+rng rnd(20)=14 @mattacku mhitu.c:810
+rng d(2,6)=7 @hitmu mhitu.c:1191
 msg The ettin mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=18 @mattacku mhitu.c:806
-rng d(2,6)=6 @hitmu mhitu.c:1187
+rng rnd(21)=18 @mattacku mhitu.c:810
+rng d(2,6)=6 @hitmu mhitu.c:1191
 msg The ettin mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -3113,13 +3113,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=1 @mattacku mhitu.c:806
-rng d(2,6)=10 @hitmu mhitu.c:1187
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(2,6)=10 @hitmu mhitu.c:1191
 msg The ettin mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=13 @mattacku mhitu.c:806
-rng d(2,6)=2 @hitmu mhitu.c:1187
+rng rnd(21)=13 @mattacku mhitu.c:810
+rng d(2,6)=2 @hitmu mhitu.c:1191
 msg The ettin mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -3321,13 +3321,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=15 @mattacku mhitu.c:806
-rng d(2,6)=5 @hitmu mhitu.c:1187
+rng rnd(20)=15 @mattacku mhitu.c:810
+rng d(2,6)=5 @hitmu mhitu.c:1191
 msg The ettin mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=16 @mattacku mhitu.c:806
-rng d(2,6)=9 @hitmu mhitu.c:1187
+rng rnd(21)=16 @mattacku mhitu.c:810
+rng d(2,6)=9 @hitmu mhitu.c:1191
 msg The ettin mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -3504,9 +3504,9 @@ ret m_move 1
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(3)=2 @breamm mthrowu.c:1117
 msg The red naga breathes fire!
-rng rn2(7)=3 @dobuzz zap.c:4823
-rng rn2(20)=18 @zap_hit zap.c:4709
-rng d(2,6)=3 @zhitm zap.c:4265
+rng rn2(7)=3 @dobuzz zap.c:4824
+rng rn2(20)=18 @zap_hit zap.c:4710
+rng d(2,6)=3 @zhitm zap.c:4266
 rng rn2(5)=0 @burnarmor trap.c:113
 rng rn2(5)=4 @burnarmor trap.c:113
 rng rn2(5)=0 @burnarmor trap.c:113
@@ -3516,14 +3516,14 @@ rng rn2(5)=0 @burnarmor trap.c:113
 rng rn2(5)=0 @burnarmor trap.c:113
 rng rn2(5)=1 @burnarmor trap.c:113
 msg The giant mummy's wrapping smoulders!
-rng rn2(3)=0 @zhitm zap.c:4272
-rng rn2(5)=4 @destroy_items zap.c:5998
+rng rn2(3)=0 @zhitm zap.c:4273
+rng rn2(5)=4 @destroy_items zap.c:5999
 msg The blast of fire hits the giant mummy!
-rng rn2(20)=15 @zap_hit zap.c:4709
-rng d(2,6)=7 @zhitm zap.c:4265
+rng rn2(20)=15 @zap_hit zap.c:4710
+rng d(2,6)=7 @zhitm zap.c:4266
 rng rn2(5)=1 @burnarmor trap.c:113
 msg The ettin mummy's wrapping smoulders!
-rng rn2(3)=1 @zhitm zap.c:4272
+rng rn2(3)=1 @zhitm zap.c:4273
 msg The blast of fire hits the ettin mummy!
 rng rn2(3)=2 @breamm mthrowu.c:1131
 rng rn2(5)=4 @distfleeck monmove.c:538
@@ -3590,13 +3590,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=4 @mattacku mhitu.c:806
-rng d(2,6)=9 @hitmu mhitu.c:1187
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(2,6)=9 @hitmu mhitu.c:1191
 msg The ettin mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=17 @mattacku mhitu.c:806
-rng d(2,6)=7 @hitmu mhitu.c:1187
+rng rnd(21)=17 @mattacku mhitu.c:810
+rng d(2,6)=7 @hitmu mhitu.c:1191
 msg The ettin mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -3775,31 +3775,31 @@ ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(3)=1 @breamm mthrowu.c:1117
 msg The red naga breathes fire!
-rng rn2(7)=6 @dobuzz zap.c:4823
-rng rn2(20)=2 @zap_hit zap.c:4709
-rng d(2,6)=6 @zhitm zap.c:4265
+rng rn2(7)=6 @dobuzz zap.c:4824
+rng rn2(20)=2 @zap_hit zap.c:4710
+rng d(2,6)=6 @zhitm zap.c:4266
 rng rn2(5)=4 @burnarmor trap.c:113
 rng rn2(5)=1 @burnarmor trap.c:113
 msg The giant mummy's wrapping smoulders further!
-rng rn2(3)=1 @zhitm zap.c:4272
+rng rn2(3)=1 @zhitm zap.c:4273
 msg The blast of fire hits the giant mummy!
-rng rn2(20)=5 @zap_hit zap.c:4709
-rng d(2,6)=5 @zhitm zap.c:4265
+rng rn2(20)=5 @zap_hit zap.c:4710
+rng d(2,6)=5 @zhitm zap.c:4266
 rng rn2(5)=4 @burnarmor trap.c:113
 rng rn2(5)=4 @burnarmor trap.c:113
 rng rn2(5)=1 @burnarmor trap.c:113
 msg The ettin mummy's wrapping smoulders further!
-rng rn2(3)=2 @zhitm zap.c:4272
+rng rn2(3)=2 @zhitm zap.c:4273
 msg The blast of fire hits the ettin mummy!
-rng rn2(20)=6 @zap_hit zap.c:4709
+rng rn2(20)=6 @zap_hit zap.c:4710
 msg The blast of fire hits you!
-rng d(2,6)=11 @zhitu zap.c:4422
+rng d(2,6)=11 @zhitu zap.c:4423
 rng rn2(5)=3 @burnarmor trap.c:113
 rng rn2(5)=3 @burnarmor trap.c:113
 rng rn2(5)=4 @burnarmor trap.c:113
 rng rn2(5)=1 @burnarmor trap.c:113
-rng rn2(3)=2 @zhitu zap.c:4434
-rng rn2(3)=2 @zhitu zap.c:4436
+rng rn2(3)=2 @zhitu zap.c:4435
+rng rn2(3)=2 @zhitu zap.c:4437
 rng rn2(3)=2 @breamm mthrowu.c:1131
 rng rn2(5)=1 @distfleeck monmove.c:538
 mon 76 movement=0
@@ -3871,13 +3871,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=1 @mattacku mhitu.c:806
-rng d(2,6)=5 @hitmu mhitu.c:1187
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(2,6)=5 @hitmu mhitu.c:1191
 msg The ettin mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=14 @mattacku mhitu.c:806
-rng d(2,6)=5 @hitmu mhitu.c:1187
+rng rnd(21)=14 @mattacku mhitu.c:810
+rng d(2,6)=5 @hitmu mhitu.c:1191
 msg The ettin mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -4124,13 +4124,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=14 @mattacku mhitu.c:806
-rng d(2,6)=6 @hitmu mhitu.c:1187
+rng rnd(20)=14 @mattacku mhitu.c:810
+rng d(2,6)=6 @hitmu mhitu.c:1191
 msg The ettin mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=12 @mattacku mhitu.c:806
-rng d(2,6)=4 @hitmu mhitu.c:1187
+rng rnd(21)=12 @mattacku mhitu.c:810
+rng d(2,6)=4 @hitmu mhitu.c:1191
 msg The ettin mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -4306,14 +4306,14 @@ ret m_move 1
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(3)=1 @breamm mthrowu.c:1117
 msg The red naga breathes fire!
-rng rn2(7)=6 @dobuzz zap.c:4823
-rng rn2(20)=4 @zap_hit zap.c:4709
-rng d(2,6)=5 @zhitm zap.c:4265
+rng rn2(7)=6 @dobuzz zap.c:4824
+rng rn2(20)=4 @zap_hit zap.c:4710
+rng d(2,6)=5 @zhitm zap.c:4266
 rng rn2(5)=1 @burnarmor trap.c:113
-rng rn2(3)=1 @zhitm zap.c:4272
+rng rn2(3)=1 @zhitm zap.c:4273
 msg The blast of fire hits the golden naga hatchling!
-rng rn2(20)=5 @zap_hit zap.c:4709
-rng d(2,6)=12 @zhitm zap.c:4265
+rng rn2(20)=5 @zap_hit zap.c:4710
+rng d(2,6)=12 @zhitm zap.c:4266
 rng rn2(5)=2 @burnarmor trap.c:113
 rng rn2(5)=0 @burnarmor trap.c:113
 rng rn2(5)=2 @burnarmor trap.c:113
@@ -4328,8 +4328,8 @@ rng rn2(5)=3 @burnarmor trap.c:113
 rng rn2(5)=2 @burnarmor trap.c:113
 rng rn2(5)=1 @burnarmor trap.c:113
 msg The ettin mummy's wrapping smoulders completely!
-rng rn2(3)=0 @zhitm zap.c:4272
-rng rn2(5)=2 @destroy_items zap.c:5998
+rng rn2(3)=0 @zhitm zap.c:4273
+rng rn2(5)=2 @destroy_items zap.c:5999
 msg The ettin mummy is destroyed by the blast of fire!
 rng rnd(2)=1 @next_ident mkobj.c:521
 rng rn2(3)=0 @rndmonst_adj makemon.c:1716
@@ -4342,9 +4342,9 @@ rng rn2(15)=0 @rndmonst_adj makemon.c:1716
 rng rn2(16)=4 @rndmonst_adj makemon.c:1716
 rng rn2(21)=8 @rndmonst_adj makemon.c:1716
 rng rnz(10)=12 @start_corpse_timeout mkobj.c:1413
-rng rn2(20)=18 @zap_hit zap.c:4709
+rng rn2(20)=18 @zap_hit zap.c:4710
 msg The blast of fire hits you!
-rng d(2,6)=2 @zhitu zap.c:4422
+rng d(2,6)=2 @zhitu zap.c:4423
 rng rn2(5)=3 @burnarmor trap.c:113
 rng rn2(5)=0 @burnarmor trap.c:113
 rng rn2(5)=4 @burnarmor trap.c:113
@@ -4354,15 +4354,15 @@ rng rn2(5)=2 @burnarmor trap.c:113
 rng rnl(4)=1 @erode_obj trap.c:257
 msg Your wooden shield smoulders!
 msg The blast of fire bounces!
-rng rn2(20)=15 @zap_hit zap.c:4709
+rng rn2(20)=15 @zap_hit zap.c:4710
 msg The blast of fire hits you!
-rng d(2,6)=8 @zhitu zap.c:4422
+rng d(2,6)=8 @zhitu zap.c:4423
 rng rn2(5)=1 @burnarmor trap.c:113
-rng rn2(3)=1 @zhitu zap.c:4434
-rng rn2(3)=0 @zhitu zap.c:4436
+rng rn2(3)=1 @zhitu zap.c:4435
+rng rn2(3)=0 @zhitu zap.c:4437
 rng rn2(3)=2 @breamm mthrowu.c:1131
 rng rn2(5)=3 @distfleeck monmove.c:538
-sq 23 5 pile=[{"o_id":79,"otyp":265,"quan":1,"spe":1,"corpsenm":174,"owt":1700,"known":1,"age":-39,"timed":1},{"o_id":67,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"oeroded":3,"dknown":1,"age":1}]
+sq 23 5 pile=[{"o_id":79,"otyp":265,"quan":1,"spe":1,"corpsenm":174,"owt":1700,"known":1,"age":-89,"timed":1},{"o_id":67,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"oeroded":3,"dknown":1,"age":1}]
 mon 76 movement=0
 mon 65 mhp=0 mstate=2 misc_worn_check=536870912 minvent=[]
 mon 60 mhp=10
@@ -4423,18 +4423,19 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=4 @mattacku mhitu.c:806
-rng d(3,4)=6 @hitmu mhitu.c:1187
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(3,4)=6 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=17 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(21)=17 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
 rng rn2(5)=1 @distfleeck monmove.c:538
 mon 68 movement=0
+mon 65 movement=0
 mon 64 movement=0
 hero hp=733
 call m_move 64 after=0
@@ -4585,18 +4586,18 @@ ret m_move 1
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(3)=2 @breamm mthrowu.c:1117
 msg The red naga breathes fire!
-rng rn2(7)=1 @dobuzz zap.c:4823
-rng rn2(20)=2 @zap_hit zap.c:4709
-rng d(2,6)=3 @zhitm zap.c:4265
+rng rn2(7)=1 @dobuzz zap.c:4824
+rng rn2(20)=2 @zap_hit zap.c:4710
+rng d(2,6)=3 @zhitm zap.c:4266
 rng rn2(5)=2 @burnarmor trap.c:113
 rng rn2(5)=3 @burnarmor trap.c:113
 rng rn2(5)=4 @burnarmor trap.c:113
 rng rn2(5)=1 @burnarmor trap.c:113
-rng rn2(3)=1 @zhitm zap.c:4272
+rng rn2(3)=1 @zhitm zap.c:4273
 msg The blast of fire hits the golden naga hatchling.
-rng rn2(20)=5 @zap_hit zap.c:4709
+rng rn2(20)=5 @zap_hit zap.c:4710
 msg The blast of fire hits you!
-rng d(2,6)=6 @zhitu zap.c:4422
+rng d(2,6)=6 @zhitu zap.c:4423
 rng rn2(5)=0 @burnarmor trap.c:113
 rng rn2(5)=3 @burnarmor trap.c:113
 rng rn2(5)=4 @burnarmor trap.c:113
@@ -4660,13 +4661,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=15 @mattacku mhitu.c:806
-rng d(3,4)=9 @hitmu mhitu.c:1187
+rng rnd(20)=15 @mattacku mhitu.c:810
+rng d(3,4)=9 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=10 @mattacku mhitu.c:806
-rng d(3,4)=11 @hitmu mhitu.c:1187
+rng rnd(21)=10 @mattacku mhitu.c:810
+rng d(3,4)=11 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -4707,8 +4708,8 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=17 @mattacku mhitu.c:806
-rng d(1,4)=3 @hitmu mhitu.c:1187
+rng rnd(20)=17 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
 msg The golden naga hatchling bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -4876,13 +4877,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=6 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(20)=6 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=8 @mattacku mhitu.c:806
-rng d(3,4)=5 @hitmu mhitu.c:1187
+rng rnd(21)=8 @mattacku mhitu.c:810
+rng d(3,4)=5 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -4906,9 +4907,9 @@ ret m_move 1
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(3)=2 @breamm mthrowu.c:1117
 msg The red naga breathes fire!
-rng rn2(7)=4 @dobuzz zap.c:4823
-rng rn2(20)=13 @zap_hit zap.c:4709
-rng d(2,6)=5 @zhitm zap.c:4265
+rng rn2(7)=4 @dobuzz zap.c:4824
+rng rn2(20)=13 @zap_hit zap.c:4710
+rng d(2,6)=5 @zhitm zap.c:4266
 rng rn2(5)=0 @burnarmor trap.c:113
 rng rn2(5)=4 @burnarmor trap.c:113
 rng rn2(5)=4 @burnarmor trap.c:113
@@ -4916,10 +4917,10 @@ rng rn2(5)=4 @burnarmor trap.c:113
 rng rn2(5)=3 @burnarmor trap.c:113
 rng rn2(5)=1 @burnarmor trap.c:113
 msg The gnome mummy's wrapping smoulders!
-rng rn2(3)=2 @zhitm zap.c:4272
+rng rn2(3)=2 @zhitm zap.c:4273
 msg The blast of fire hits the gnome mummy!
-rng rn2(20)=15 @zap_hit zap.c:4709
-rng d(2,6)=7 @zhitm zap.c:4265
+rng rn2(20)=15 @zap_hit zap.c:4710
+rng d(2,6)=7 @zhitm zap.c:4266
 rng rn2(5)=2 @burnarmor trap.c:113
 rng rn2(5)=3 @burnarmor trap.c:113
 rng rn2(5)=4 @burnarmor trap.c:113
@@ -4931,14 +4932,14 @@ rng rn2(5)=4 @burnarmor trap.c:113
 rng rn2(5)=3 @burnarmor trap.c:113
 rng rn2(5)=1 @burnarmor trap.c:113
 msg The human mummy's wrapping smoulders!
-rng rn2(3)=0 @zhitm zap.c:4272
-rng rn2(5)=2 @destroy_items zap.c:5998
+rng rn2(3)=0 @zhitm zap.c:4273
+rng rn2(5)=2 @destroy_items zap.c:5999
 msg The blast of fire hits the human mummy!
-rng rn2(20)=0 @zap_hit zap.c:4709
-rng rnd(10)=9 @zap_hit zap.c:4714
+rng rn2(20)=0 @zap_hit zap.c:4710
+rng rnd(10)=9 @zap_hit zap.c:4715
 msg The blast of fire misses the red naga.
-rng rn2(20)=8 @zap_hit zap.c:4709
-rng d(2,6)=7 @zhitm zap.c:4265
+rng rn2(20)=8 @zap_hit zap.c:4710
+rng d(2,6)=7 @zhitm zap.c:4266
 rng rn2(5)=0 @burnarmor trap.c:113
 rng rn2(5)=4 @burnarmor trap.c:113
 rng rn2(5)=0 @burnarmor trap.c:113
@@ -4946,7 +4947,7 @@ rng rn2(5)=2 @burnarmor trap.c:113
 rng rn2(5)=4 @burnarmor trap.c:113
 rng rn2(5)=3 @burnarmor trap.c:113
 rng rn2(5)=1 @burnarmor trap.c:113
-rng rn2(3)=2 @zhitm zap.c:4272
+rng rn2(3)=2 @zhitm zap.c:4273
 msg The golden naga hatchling is killed by the blast of fire!
 rng rnd(2)=1 @next_ident mkobj.c:521
 rng rn2(3)=1 @rndmonst_adj makemon.c:1716
@@ -4962,7 +4963,7 @@ rng rn2(2)=0 @mksobj mkobj.c:1222
 rng rnz(10)=38 @start_corpse_timeout mkobj.c:1413
 rng rn2(3)=1 @breamm mthrowu.c:1131
 rng rn2(5)=4 @distfleeck monmove.c:538
-sq 23 5 pile=[{"o_id":80,"otyp":265,"quan":1,"spe":2,"corpsenm":197,"owt":500,"known":1,"age":14,"timed":1},{"o_id":79,"otyp":265,"quan":1,"spe":1,"corpsenm":174,"owt":1700,"known":1,"age":-39,"timed":1},{"o_id":67,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"oeroded":3,"dknown":1,"age":1}]
+sq 23 5 pile=[{"o_id":80,"otyp":265,"quan":1,"spe":2,"corpsenm":197,"owt":500,"known":1,"age":14,"timed":1},{"o_id":79,"otyp":265,"quan":1,"spe":1,"corpsenm":174,"owt":1700,"known":1,"age":-89,"timed":1},{"o_id":67,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"oeroded":3,"dknown":1,"age":1}]
 mon 61 movement=0
 mon 60 mhp=0 mstate=2
 mon 48 mhp=20 minvent=[{"o_id":50,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"oeroded":1,"dknown":1,"age":1,"owornmask":2}]
@@ -4984,6 +4985,7 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(5)=1 @distfleeck monmove.c:538
+mon 60 movement=0
 mon 58 movement=0
 call m_move 58 after=0
 rng rn2(10)=9 @m_move monmove.c:1891
@@ -5059,13 +5061,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=2 @mattacku mhitu.c:806
-rng d(3,4)=6 @hitmu mhitu.c:1187
+rng rnd(20)=2 @mattacku mhitu.c:810
+rng d(3,4)=6 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=13 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(21)=13 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -5146,13 +5148,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=8 @mattacku mhitu.c:806
-rng d(3,4)=7 @hitmu mhitu.c:1187
+rng rnd(20)=8 @mattacku mhitu.c:810
+rng d(3,4)=7 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=12 @mattacku mhitu.c:806
-rng d(3,4)=6 @hitmu mhitu.c:1187
+rng rnd(21)=12 @mattacku mhitu.c:810
+rng d(3,4)=6 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -5176,17 +5178,17 @@ ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(3)=2 @breamm mthrowu.c:1117
 msg The red naga breathes fire!
-rng rn2(7)=5 @dobuzz zap.c:4823
-rng rn2(20)=3 @zap_hit zap.c:4709
-rng d(2,6)=9 @zhitm zap.c:4265
+rng rn2(7)=5 @dobuzz zap.c:4824
+rng rn2(20)=3 @zap_hit zap.c:4710
+rng d(2,6)=9 @zhitm zap.c:4266
 rng rn2(5)=1 @burnarmor trap.c:113
 msg The gnome mummy's wrapping smoulders further!
-rng rn2(3)=0 @zhitm zap.c:4272
-rng rn2(5)=3 @destroy_items zap.c:5998
+rng rn2(3)=0 @zhitm zap.c:4273
+rng rn2(5)=3 @destroy_items zap.c:5999
 msg The gnome mummy is destroyed by the blast of fire!
-rng rn2(3)=2 @corpse_chance mon.c:3248
-rng rn2(20)=5 @zap_hit zap.c:4709
-rng d(2,6)=6 @zhitm zap.c:4265
+rng rn2(3)=2 @corpse_chance mon.c:3261
+rng rn2(20)=5 @zap_hit zap.c:4710
+rng d(2,6)=6 @zhitm zap.c:4266
 rng rn2(5)=0 @burnarmor trap.c:113
 rng rn2(5)=2 @burnarmor trap.c:113
 rng rn2(5)=0 @burnarmor trap.c:113
@@ -5197,13 +5199,13 @@ rng rn2(5)=3 @burnarmor trap.c:113
 rng rn2(5)=3 @burnarmor trap.c:113
 rng rn2(5)=1 @burnarmor trap.c:113
 msg The human mummy's wrapping smoulders further!
-rng rn2(3)=1 @zhitm zap.c:4272
+rng rn2(3)=1 @zhitm zap.c:4273
 msg The blast of fire hits the human mummy!
-rng rn2(20)=12 @zap_hit zap.c:4709
+rng rn2(20)=12 @zap_hit zap.c:4710
 msg The blast of fire hits the red naga.
-rng rn2(20)=11 @zap_hit zap.c:4709
+rng rn2(20)=11 @zap_hit zap.c:4710
 msg The blast of fire hits you!
-rng d(2,6)=10 @zhitu zap.c:4422
+rng d(2,6)=10 @zhitu zap.c:4423
 rng rn2(5)=2 @burnarmor trap.c:113
 rng rnl(4)=2 @erode_obj trap.c:257
 msg Your wooden shield smoulders completely!
@@ -5326,8 +5328,8 @@ hero moves=16 umovement=12 track={"cnt":15,"pnt":15,"sq":[[24,5],[24,5],[24,5],[
 cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=20 @mattacku mhitu.c:806
-rng d(2,4)=5 @hitmu mhitu.c:1187
+rng rnd(20)=20 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
 msg The red naga bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -5399,13 +5401,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=10 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(20)=10 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=4 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(21)=4 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
@@ -5534,8 +5536,8 @@ hero hp=634 moves=17 umovement=12 track={"cnt":16,"pnt":16,"sq":[[24,5],[24,5],[
 cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=18 @mattacku mhitu.c:806
-rng d(2,4)=2 @hitmu mhitu.c:1187
+rng rnd(20)=18 @mattacku mhitu.c:810
+rng d(2,4)=2 @hitmu mhitu.c:1191
 msg The red naga bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -5589,13 +5591,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=8 @mattacku mhitu.c:806
-rng d(3,4)=6 @hitmu mhitu.c:1187
+rng rnd(20)=8 @mattacku mhitu.c:810
+rng d(3,4)=6 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=16 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(21)=16 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -5619,9 +5621,9 @@ ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(3)=1 @breamm mthrowu.c:1117
 msg The red naga breathes fire!
-rng rn2(7)=4 @dobuzz zap.c:4823
-rng rn2(20)=2 @zap_hit zap.c:4709
-rng d(2,6)=3 @zhitm zap.c:4265
+rng rn2(7)=4 @dobuzz zap.c:4824
+rng rn2(20)=2 @zap_hit zap.c:4710
+rng d(2,6)=3 @zhitm zap.c:4266
 rng rn2(5)=0 @burnarmor trap.c:113
 rng rn2(5)=0 @burnarmor trap.c:113
 rng rn2(5)=3 @burnarmor trap.c:113
@@ -5632,20 +5634,20 @@ rng rn2(5)=4 @burnarmor trap.c:113
 rng rn2(5)=4 @burnarmor trap.c:113
 rng rn2(5)=2 @burnarmor trap.c:113
 rng rn2(5)=1 @burnarmor trap.c:113
-rng rn2(3)=0 @zhitm zap.c:4272
-rng rn2(5)=4 @destroy_items zap.c:5998
+rng rn2(3)=0 @zhitm zap.c:4273
+rng rn2(5)=4 @destroy_items zap.c:5999
 msg The blast of fire hits the giant mummy!
-rng rn2(20)=18 @zap_hit zap.c:4709
+rng rn2(20)=18 @zap_hit zap.c:4710
 msg The blast of fire hits the red naga.
-rng rn2(20)=16 @zap_hit zap.c:4709
+rng rn2(20)=16 @zap_hit zap.c:4710
 msg The blast of fire hits you!
-rng d(2,6)=9 @zhitu zap.c:4422
+rng d(2,6)=9 @zhitu zap.c:4423
 rng rn2(5)=3 @burnarmor trap.c:113
 rng rn2(5)=4 @burnarmor trap.c:113
 rng rn2(5)=1 @burnarmor trap.c:113
-rng rn2(3)=0 @zhitu zap.c:4434
-rng rn2(5)=2 @destroy_items zap.c:5998
-rng rn2(3)=0 @zhitu zap.c:4436
+rng rn2(3)=0 @zhitu zap.c:4435
+rng rn2(5)=2 @destroy_items zap.c:5999
+rng rn2(3)=0 @zhitu zap.c:4437
 rng rn2(3)=2 @breamm mthrowu.c:1131
 rng rn2(5)=4 @distfleeck monmove.c:538
 mon 58 movement=0
@@ -5711,13 +5713,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=3 @mattacku mhitu.c:806
-rng d(2,4)=5 @hitmu mhitu.c:1187
+rng rnd(20)=3 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
 msg The human mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=21 @mattacku mhitu.c:806
-rng d(2,4)=3 @hitmu mhitu.c:1187
+rng rnd(21)=21 @mattacku mhitu.c:810
+rng d(2,4)=3 @hitmu mhitu.c:1191
 msg The human mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -5771,8 +5773,8 @@ hero moves=18 umovement=12 track={"cnt":17,"pnt":17,"sq":[[24,5],[24,5],[24,5],[
 cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=9 @mattacku mhitu.c:806
-rng d(2,4)=4 @hitmu mhitu.c:1187
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(2,4)=4 @hitmu mhitu.c:1191
 msg The red naga bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -5845,13 +5847,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=13 @mattacku mhitu.c:806
-rng d(3,4)=5 @hitmu mhitu.c:1187
+rng rnd(20)=13 @mattacku mhitu.c:810
+rng d(3,4)=5 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=21 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(21)=21 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -5944,13 +5946,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=6 @mattacku mhitu.c:806
-rng d(2,4)=2 @hitmu mhitu.c:1187
+rng rnd(20)=6 @mattacku mhitu.c:810
+rng d(2,4)=2 @hitmu mhitu.c:1191
 msg The human mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=17 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
+rng rnd(21)=17 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
 msg The human mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -6003,8 +6005,8 @@ hero hp=577 moves=19 umovement=12 track={"cnt":18,"pnt":18,"sq":[[24,5],[24,5],[
 cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=6 @mattacku mhitu.c:806
-rng d(2,4)=4 @hitmu mhitu.c:1187
+rng rnd(20)=6 @mattacku mhitu.c:810
+rng d(2,4)=4 @hitmu mhitu.c:1191
 msg The red naga bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -6059,13 +6061,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=6 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(20)=6 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=16 @mattacku mhitu.c:806
-rng d(3,4)=5 @hitmu mhitu.c:1187
+rng rnd(21)=16 @mattacku mhitu.c:810
+rng d(3,4)=5 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -6148,13 +6150,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=14 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
+rng rnd(20)=14 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
 msg The human mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=14 @mattacku mhitu.c:806
-rng d(2,4)=8 @hitmu mhitu.c:1187
+rng rnd(21)=14 @mattacku mhitu.c:810
+rng d(2,4)=8 @hitmu mhitu.c:1191
 msg The human mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
@@ -6209,8 +6211,8 @@ hero moves=20 umovement=12 track={"cnt":19,"pnt":19,"sq":[[24,5],[24,5],[24,5],[
 cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=4 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
 msg The red naga bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -6267,13 +6269,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=9 @mattacku mhitu.c:806
-rng d(3,4)=7 @hitmu mhitu.c:1187
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(3,4)=7 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=16 @mattacku mhitu.c:806
-rng d(3,4)=10 @hitmu mhitu.c:1187
+rng rnd(21)=16 @mattacku mhitu.c:810
+rng d(3,4)=10 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
@@ -6333,13 +6335,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=14 @mattacku mhitu.c:806
-rng d(3,4)=7 @hitmu mhitu.c:1187
+rng rnd(20)=14 @mattacku mhitu.c:810
+rng d(3,4)=7 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=18 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(21)=18 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -6364,13 +6366,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=15 @mattacku mhitu.c:806
-rng d(2,4)=5 @hitmu mhitu.c:1187
+rng rnd(20)=15 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
 msg The human mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=3 @mattacku mhitu.c:806
-rng d(2,4)=4 @hitmu mhitu.c:1187
+rng rnd(21)=3 @mattacku mhitu.c:810
+rng d(2,4)=4 @hitmu mhitu.c:1191
 msg The human mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -6386,13 +6388,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=11 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=12 @mattacku mhitu.c:806
-rng d(3,4)=5 @hitmu mhitu.c:1187
+rng rnd(21)=12 @mattacku mhitu.c:810
+rng d(3,4)=5 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -6433,8 +6435,8 @@ hero hp=487 moves=21 umovement=12 track={"cnt":20,"pnt":20,"sq":[[24,5],[24,5],[
 cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=14 @mattacku mhitu.c:806
-rng d(2,4)=5 @hitmu mhitu.c:1187
+rng rnd(20)=14 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
 msg The red naga bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -6489,13 +6491,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=11 @mattacku mhitu.c:806
-rng d(3,4)=6 @hitmu mhitu.c:1187
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(3,4)=6 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=2 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(21)=2 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -6549,13 +6551,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=7 @mattacku mhitu.c:806
-rng d(3,4)=9 @hitmu mhitu.c:1187
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(3,4)=9 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=11 @mattacku mhitu.c:806
-rng d(3,4)=6 @hitmu mhitu.c:1187
+rng rnd(21)=11 @mattacku mhitu.c:810
+rng d(3,4)=6 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -6580,13 +6582,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=7 @mattacku mhitu.c:806
-rng d(2,4)=5 @hitmu mhitu.c:1187
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
 msg The human mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=14 @mattacku mhitu.c:806
-rng d(2,4)=7 @hitmu mhitu.c:1187
+rng rnd(21)=14 @mattacku mhitu.c:810
+rng d(2,4)=7 @hitmu mhitu.c:1191
 msg The human mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -6639,8 +6641,8 @@ hero moves=22 umovement=12 track={"cnt":21,"pnt":21,"sq":[[24,5],[24,5],[24,5],[
 cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=17 @mattacku mhitu.c:806
-rng d(2,4)=4 @hitmu mhitu.c:1187
+rng rnd(20)=17 @mattacku mhitu.c:810
+rng d(2,4)=4 @hitmu mhitu.c:1191
 msg The red naga bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -6707,13 +6709,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=15 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(20)=15 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=7 @mattacku mhitu.c:806
-rng d(3,4)=10 @hitmu mhitu.c:1187
+rng rnd(21)=7 @mattacku mhitu.c:810
+rng d(3,4)=10 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -6737,26 +6739,26 @@ ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(3)=1 @breamm mthrowu.c:1117
 msg The red naga breathes fire!
-rng rn2(7)=3 @dobuzz zap.c:4823
-rng rn2(20)=0 @zap_hit zap.c:4709
-rng rnd(10)=3 @zap_hit zap.c:4714
-rng d(2,6)=7 @zhitm zap.c:4265
+rng rn2(7)=3 @dobuzz zap.c:4824
+rng rn2(20)=0 @zap_hit zap.c:4710
+rng rnd(10)=3 @zap_hit zap.c:4715
+rng d(2,6)=7 @zhitm zap.c:4266
 rng rn2(5)=1 @burnarmor trap.c:113
 msg The human mummy's wrapping smoulders completely!
-rng rn2(3)=1 @zhitm zap.c:4272
+rng rn2(3)=1 @zhitm zap.c:4273
 msg The human mummy is destroyed by the blast of fire!
-rng rn2(3)=2 @corpse_chance mon.c:3248
-rng rn2(20)=1 @zap_hit zap.c:4709
+rng rn2(3)=2 @corpse_chance mon.c:3261
+rng rn2(20)=1 @zap_hit zap.c:4710
 msg The blast of fire hits you!
-rng d(2,6)=9 @zhitu zap.c:4422
+rng d(2,6)=9 @zhitu zap.c:4423
 rng rn2(5)=0 @burnarmor trap.c:113
 rng rn2(5)=3 @burnarmor trap.c:113
 rng rn2(5)=1 @burnarmor trap.c:113
-rng rn2(3)=2 @zhitu zap.c:4434
-rng rn2(3)=1 @zhitu zap.c:4436
+rng rn2(3)=2 @zhitu zap.c:4435
+rng rn2(3)=1 @zhitu zap.c:4437
 msg The blast of fire bounces!
-rng rn2(75)=60 @bounce_dir zap.c:4668
-rng rn2(75)=29 @bounce_dir zap.c:4668
+rng rn2(75)=60 @bounce_dir zap.c:4669
+rng rn2(75)=29 @bounce_dir zap.c:4669
 rng rn2(3)=0 @breamm mthrowu.c:1131
 rng rn2(18)=2 @breamm mthrowu.c:1132
 rng rn2(5)=3 @distfleeck monmove.c:538
@@ -6794,13 +6796,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=1 @mattacku mhitu.c:806
-rng d(3,4)=9 @hitmu mhitu.c:1187
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(3,4)=9 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=18 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(21)=18 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -6809,7 +6811,7 @@ rng rn2(2)=0 @mhitm_knockback uhitm.c:5374
 msg The giant mummy knocks you backward with a powerful strike!
 rng rn2(4)=2 @mhitm_knockback uhitm.c:5397
 rng rn2(5)=4 @distfleeck monmove.c:538
-sq 23 5 pile=[{"o_id":80,"otyp":265,"quan":1,"spe":2,"corpsenm":197,"owt":500,"known":1,"dknown":1,"age":14,"timed":1},{"o_id":79,"otyp":265,"quan":1,"spe":1,"corpsenm":174,"owt":1700,"known":1,"age":-39,"timed":1},{"o_id":67,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"oeroded":3,"dknown":1,"age":1}]
+sq 23 5 pile=[{"o_id":80,"otyp":265,"quan":1,"spe":2,"corpsenm":197,"owt":500,"known":1,"dknown":1,"age":14,"timed":1},{"o_id":79,"otyp":265,"quan":1,"spe":1,"corpsenm":174,"owt":1700,"known":1,"age":-89,"timed":1},{"o_id":67,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"oeroded":3,"dknown":1,"age":1}]
 mon 56 muy=4 movement=12
 mon 53 muy=4 movement=0
 hero y=4 hp=393
@@ -6832,6 +6834,7 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(5)=1 @distfleeck monmove.c:538
+mon 48 movement=0
 mon 42 muy=4 movement=0
 call m_move 42 after=0
 rng rn2(20)=15 @m_move monmove.c:1963
@@ -6886,8 +6889,8 @@ hero moves=23 umovement=12 track={"cnt":22,"pnt":22,"sq":[[24,5],[24,5],[24,5],[
 cmd key m
 cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=4 @mattacku mhitu.c:806
-rng d(2,4)=3 @hitmu mhitu.c:1187
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(2,4)=3 @hitmu mhitu.c:1191
 msg The red naga bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
@@ -6939,13 +6942,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=16 @mattacku mhitu.c:806
-rng d(3,4)=9 @hitmu mhitu.c:1187
+rng rnd(20)=16 @mattacku mhitu.c:810
+rng d(3,4)=9 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=2 @mattacku mhitu.c:806
-rng d(3,4)=10 @hitmu mhitu.c:1187
+rng rnd(21)=2 @mattacku mhitu.c:810
+rng d(3,4)=10 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -7018,13 +7021,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=20 @mattacku mhitu.c:806
-rng d(3,4)=7 @hitmu mhitu.c:1187
+rng rnd(20)=20 @mattacku mhitu.c:810
+rng d(3,4)=7 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=19 @mattacku mhitu.c:806
-rng d(3,4)=9 @hitmu mhitu.c:1187
+rng rnd(21)=19 @mattacku mhitu.c:810
+rng d(3,4)=9 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -7041,13 +7044,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=3 @mattacku mhitu.c:806
-rng d(2,4)=3 @hitmu mhitu.c:1187
+rng rnd(20)=3 @mattacku mhitu.c:810
+rng d(2,4)=3 @hitmu mhitu.c:1191
 msg The human mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=17 @mattacku mhitu.c:806
-rng d(2,4)=5 @hitmu mhitu.c:1187
+rng rnd(21)=17 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
 msg The human mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -7097,8 +7100,8 @@ hero hp=348 moves=24 umovement=12 track={"cnt":23,"pnt":23,"sq":[[24,5],[24,5],[
 cmd key m
 cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=11 @mattacku mhitu.c:806
-rng d(2,4)=4 @hitmu mhitu.c:1187
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(2,4)=4 @hitmu mhitu.c:1191
 msg The red naga bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -7138,13 +7141,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=20 @mattacku mhitu.c:806
-rng d(3,4)=10 @hitmu mhitu.c:1187
+rng rnd(20)=20 @mattacku mhitu.c:810
+rng d(3,4)=10 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=8 @mattacku mhitu.c:806
-rng d(3,4)=5 @hitmu mhitu.c:1187
+rng rnd(21)=8 @mattacku mhitu.c:810
+rng d(3,4)=5 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -7224,13 +7227,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=12 @mattacku mhitu.c:806
-rng d(3,4)=10 @hitmu mhitu.c:1187
+rng rnd(20)=12 @mattacku mhitu.c:810
+rng d(3,4)=10 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=21 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(21)=21 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -7246,13 +7249,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=19 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
+rng rnd(20)=19 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
 msg The human mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=5 @mattacku mhitu.c:806
-rng d(2,4)=5 @hitmu mhitu.c:1187
+rng rnd(21)=5 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
 msg The human mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -7301,8 +7304,8 @@ hero moves=25 umovement=12 track={"cnt":24,"pnt":24,"sq":[[24,5],[24,5],[24,5],[
 cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=13 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
+rng rnd(20)=13 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
 msg The red naga bites!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -7369,13 +7372,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=10 @mattacku mhitu.c:806
-rng d(3,4)=6 @hitmu mhitu.c:1187
+rng rnd(20)=10 @mattacku mhitu.c:810
+rng d(3,4)=6 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=14 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(21)=14 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -7420,13 +7423,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=3 @mattacku mhitu.c:806
-rng d(3,4)=7 @hitmu mhitu.c:1187
+rng rnd(20)=3 @mattacku mhitu.c:810
+rng d(3,4)=7 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=14 @mattacku mhitu.c:806
-rng d(3,4)=5 @hitmu mhitu.c:1187
+rng rnd(21)=14 @mattacku mhitu.c:810
+rng d(3,4)=5 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -7441,13 +7444,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=1 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
 msg The human mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=21 @mattacku mhitu.c:806
-rng d(2,4)=4 @hitmu mhitu.c:1187
+rng rnd(21)=21 @mattacku mhitu.c:810
+rng d(2,4)=4 @hitmu mhitu.c:1191
 msg The human mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -7464,13 +7467,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=8 @mattacku mhitu.c:806
-rng d(3,4)=7 @hitmu mhitu.c:1187
+rng rnd(20)=8 @mattacku mhitu.c:810
+rng d(3,4)=7 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=20 @mattacku mhitu.c:806
-rng d(3,4)=7 @hitmu mhitu.c:1187
+rng rnd(21)=20 @mattacku mhitu.c:810
+rng d(3,4)=7 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -7509,8 +7512,8 @@ hero hp=244 moves=26 umovement=12 track={"cnt":25,"pnt":25,"sq":[[24,5],[24,5],[
 cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=4 @mattacku mhitu.c:806
-rng d(2,4)=7 @hitmu mhitu.c:1187
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(2,4)=7 @hitmu mhitu.c:1191
 msg The red naga bites!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -7579,13 +7582,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=17 @mattacku mhitu.c:806
-rng d(3,4)=3 @hitmu mhitu.c:1187
+rng rnd(20)=17 @mattacku mhitu.c:810
+rng d(3,4)=3 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=18 @mattacku mhitu.c:806
-rng d(3,4)=7 @hitmu mhitu.c:1187
+rng rnd(21)=18 @mattacku mhitu.c:810
+rng d(3,4)=7 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -7650,13 +7653,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=9 @mattacku mhitu.c:806
-rng d(3,4)=5 @hitmu mhitu.c:1187
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(3,4)=5 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=3 @mattacku mhitu.c:806
-rng d(3,4)=9 @hitmu mhitu.c:1187
+rng rnd(21)=3 @mattacku mhitu.c:810
+rng d(3,4)=9 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -7671,13 +7674,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=2 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
+rng rnd(20)=2 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
 msg The human mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=8 @mattacku mhitu.c:806
-rng d(2,4)=7 @hitmu mhitu.c:1187
+rng rnd(21)=8 @mattacku mhitu.c:810
+rng d(2,4)=7 @hitmu mhitu.c:1191
 msg The human mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
@@ -7715,8 +7718,8 @@ hero hp=200 moves=27 umovement=12 track={"cnt":26,"pnt":26,"sq":[[24,5],[24,5],[
 cmd key m
 cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=18 @mattacku mhitu.c:806
-rng d(2,4)=5 @hitmu mhitu.c:1187
+rng rnd(20)=18 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
 msg The red naga bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -7755,13 +7758,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=10 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(20)=10 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=1 @mattacku mhitu.c:806
-rng d(3,4)=4 @hitmu mhitu.c:1187
+rng rnd(21)=1 @mattacku mhitu.c:810
+rng d(3,4)=4 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -7838,8 +7841,8 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=4 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -7863,13 +7866,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=17 @mattacku mhitu.c:806
-rng d(2,4)=3 @hitmu mhitu.c:1187
+rng rnd(20)=17 @mattacku mhitu.c:810
+rng d(2,4)=3 @hitmu mhitu.c:1191
 msg The human mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=14 @mattacku mhitu.c:806
-rng d(2,4)=5 @hitmu mhitu.c:1187
+rng rnd(21)=14 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
 msg The human mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -7990,13 +7993,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=18 @mattacku mhitu.c:806
-rng d(3,4)=7 @hitmu mhitu.c:1187
+rng rnd(20)=18 @mattacku mhitu.c:810
+rng d(3,4)=7 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=6 @mattacku mhitu.c:806
-rng d(3,4)=6 @hitmu mhitu.c:1187
+rng rnd(21)=6 @mattacku mhitu.c:810
+rng d(3,4)=6 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -8091,24 +8094,24 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=17 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
+rng rnd(20)=17 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
 msg The human mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=12 @mattacku mhitu.c:806
-rng d(2,4)=5 @hitmu mhitu.c:1187
+rng rnd(21)=12 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
 msg The human mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=2 @mattacku mhitu.c:806
-rng d(3,4)=6 @hitmu mhitu.c:1187
+rng rnd(20)=2 @mattacku mhitu.c:810
+rng d(3,4)=6 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=14 @mattacku mhitu.c:806
-rng d(3,4)=5 @hitmu mhitu.c:1187
+rng rnd(21)=14 @mattacku mhitu.c:810
+rng d(3,4)=5 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -8225,13 +8228,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=1 @mattacku mhitu.c:806
-rng d(3,4)=5 @hitmu mhitu.c:1187
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(3,4)=5 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=19 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(21)=19 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
@@ -8301,13 +8304,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=19 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(20)=19 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=3 @mattacku mhitu.c:806
-rng d(3,4)=6 @hitmu mhitu.c:1187
+rng rnd(21)=3 @mattacku mhitu.c:810
+rng d(3,4)=6 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -8323,13 +8326,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=3 @mattacku mhitu.c:806
-rng d(2,4)=5 @hitmu mhitu.c:1187
+rng rnd(20)=3 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
 msg The human mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=20 @mattacku mhitu.c:806
-rng d(2,4)=7 @hitmu mhitu.c:1187
+rng rnd(21)=20 @mattacku mhitu.c:810
+rng d(2,4)=7 @hitmu mhitu.c:1191
 msg The human mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -8455,13 +8458,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=14 @mattacku mhitu.c:806
-rng d(3,4)=4 @hitmu mhitu.c:1187
+rng rnd(20)=14 @mattacku mhitu.c:810
+rng d(3,4)=4 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=17 @mattacku mhitu.c:806
-rng d(3,4)=10 @hitmu mhitu.c:1187
+rng rnd(21)=17 @mattacku mhitu.c:810
+rng d(3,4)=10 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -8533,13 +8536,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=4 @mattacku mhitu.c:806
-rng d(3,4)=7 @hitmu mhitu.c:1187
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(3,4)=7 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=7 @mattacku mhitu.c:806
-rng d(3,4)=10 @hitmu mhitu.c:1187
+rng rnd(21)=7 @mattacku mhitu.c:810
+rng d(3,4)=10 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -8555,13 +8558,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=10 @mattacku mhitu.c:806
-rng d(2,4)=4 @hitmu mhitu.c:1187
+rng rnd(20)=10 @mattacku mhitu.c:810
+rng d(2,4)=4 @hitmu mhitu.c:1191
 msg The human mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=14 @mattacku mhitu.c:806
-rng d(2,4)=3 @hitmu mhitu.c:1187
+rng rnd(21)=14 @mattacku mhitu.c:810
+rng d(2,4)=3 @hitmu mhitu.c:1191
 msg The human mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -8576,13 +8579,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=8 @mattacku mhitu.c:806
-rng d(3,4)=10 @hitmu mhitu.c:1187
+rng rnd(20)=8 @mattacku mhitu.c:810
+rng d(3,4)=10 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=21 @mattacku mhitu.c:806
-rng d(3,4)=7 @hitmu mhitu.c:1187
+rng rnd(21)=21 @mattacku mhitu.c:810
+rng d(3,4)=7 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -8633,25 +8636,25 @@ ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(3)=1 @breamm mthrowu.c:1117
 msg The red naga breathes fire!
-rng rn2(7)=2 @dobuzz zap.c:4823
-rng rn2(20)=9 @zap_hit zap.c:4709
-rng d(2,6)=6 @zhitm zap.c:4265
+rng rn2(7)=2 @dobuzz zap.c:4824
+rng rn2(20)=9 @zap_hit zap.c:4710
+rng d(2,6)=6 @zhitm zap.c:4266
 rng rn2(5)=4 @burnarmor trap.c:113
 rng rn2(5)=1 @burnarmor trap.c:113
 msg The giant mummy's wrapping smoulders completely!
-rng rn2(3)=2 @zhitm zap.c:4272
+rng rn2(3)=2 @zhitm zap.c:4273
 msg The blast of fire hits the giant mummy!
-rng rn2(20)=4 @zap_hit zap.c:4709
+rng rn2(20)=4 @zap_hit zap.c:4710
 msg The blast of fire hits you!
-rng d(2,6)=9 @zhitu zap.c:4422
+rng d(2,6)=9 @zhitu zap.c:4423
 rng rn2(5)=3 @burnarmor trap.c:113
 rng rn2(5)=2 @burnarmor trap.c:113
 rng rnl(4)=0 @erode_obj trap.c:257
 rng rn2(5)=4 @burnarmor trap.c:113
 rng rn2(5)=1 @burnarmor trap.c:113
-rng rn2(3)=2 @zhitu zap.c:4434
-rng rn2(3)=1 @zhitu zap.c:4436
-rng rn2(75)=35 @bounce_dir zap.c:4668
+rng rn2(3)=2 @zhitu zap.c:4435
+rng rn2(3)=1 @zhitu zap.c:4437
+rng rn2(75)=35 @bounce_dir zap.c:4669
 rng rn2(3)=2 @breamm mthrowu.c:1131
 rng rn2(5)=2 @distfleeck monmove.c:538
 mon 76 movement=0
@@ -8703,13 +8706,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=1 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=14 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(21)=14 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
@@ -8782,13 +8785,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=14 @mattacku mhitu.c:806
-rng d(3,4)=9 @hitmu mhitu.c:1187
+rng rnd(20)=14 @mattacku mhitu.c:810
+rng d(3,4)=9 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=13 @mattacku mhitu.c:806
-rng d(3,4)=7 @hitmu mhitu.c:1187
+rng rnd(21)=13 @mattacku mhitu.c:810
+rng d(3,4)=7 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -8808,13 +8811,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=5 @mattacku mhitu.c:806
-rng d(2,4)=3 @hitmu mhitu.c:1187
+rng rnd(20)=5 @mattacku mhitu.c:810
+rng d(2,4)=3 @hitmu mhitu.c:1191
 msg The human mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=9 @mattacku mhitu.c:806
-rng d(2,4)=4 @hitmu mhitu.c:1187
+rng rnd(21)=9 @mattacku mhitu.c:810
+rng d(2,4)=4 @hitmu mhitu.c:1191
 msg The human mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
@@ -8925,13 +8928,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=14 @mattacku mhitu.c:806
-rng d(3,4)=4 @hitmu mhitu.c:1187
+rng rnd(20)=14 @mattacku mhitu.c:810
+rng d(3,4)=4 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=1 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(21)=1 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -8958,21 +8961,21 @@ ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(3)=2 @breamm mthrowu.c:1117
 msg The red naga breathes fire!
-rng rn2(7)=6 @dobuzz zap.c:4823
-rng rn2(20)=0 @zap_hit zap.c:4709
-rng rnd(10)=6 @zap_hit zap.c:4714
+rng rn2(7)=6 @dobuzz zap.c:4824
+rng rn2(20)=0 @zap_hit zap.c:4710
+rng rnd(10)=6 @zap_hit zap.c:4715
 msg The blast of fire misses the giant mummy.
-rng rn2(20)=2 @zap_hit zap.c:4709
+rng rn2(20)=2 @zap_hit zap.c:4710
 msg The blast of fire hits you!
-rng d(2,6)=7 @zhitu zap.c:4422
+rng d(2,6)=7 @zhitu zap.c:4423
 rng rn2(5)=1 @burnarmor trap.c:113
-rng rn2(3)=1 @zhitu zap.c:4434
-rng rn2(3)=0 @zhitu zap.c:4436
+rng rn2(3)=1 @zhitu zap.c:4435
+rng rn2(3)=0 @zhitu zap.c:4437
 msg The blast of fire bounces!
-rng rn2(75)=56 @bounce_dir zap.c:4668
-rng rn2(20)=2 @zap_hit zap.c:4709
+rng rn2(75)=56 @bounce_dir zap.c:4669
+rng rn2(20)=2 @zap_hit zap.c:4710
 msg The blast of fire hits you!
-rng d(2,6)=2 @zhitu zap.c:4422
+rng d(2,6)=2 @zhitu zap.c:4423
 rng rn2(5)=3 @burnarmor trap.c:113
 rng rn2(5)=0 @burnarmor trap.c:113
 rng rn2(5)=2 @burnarmor trap.c:113
@@ -8988,13 +8991,13 @@ rng rn2(5)=3 @burnarmor trap.c:113
 rng rn2(5)=2 @burnarmor trap.c:113
 rng rnl(4)=1 @erode_obj trap.c:257
 rng rn2(5)=1 @burnarmor trap.c:113
-rng rn2(3)=1 @zhitu zap.c:4434
-rng rn2(3)=2 @zhitu zap.c:4436
-rng rn2(20)=13 @zap_hit zap.c:4709
-rng d(2,6)=8 @zhitm zap.c:4265
+rng rn2(3)=1 @zhitu zap.c:4435
+rng rn2(3)=2 @zhitu zap.c:4437
+rng rn2(20)=13 @zap_hit zap.c:4710
+rng d(2,6)=8 @zhitm zap.c:4266
 rng rn2(5)=2 @burnarmor trap.c:113
 rng rn2(5)=1 @burnarmor trap.c:113
-rng rn2(3)=2 @zhitm zap.c:4272
+rng rn2(3)=2 @zhitm zap.c:4273
 msg The giant mummy is destroyed by the blast of fire!
 rng rnd(2)=1 @next_ident mkobj.c:521
 rng rn2(3)=2 @rndmonst_adj makemon.c:1716
@@ -9010,7 +9013,7 @@ rng rn2(2)=0 @mksobj mkobj.c:1222
 rng rnz(10)=4 @start_corpse_timeout mkobj.c:1413
 rng rn2(3)=1 @breamm mthrowu.c:1131
 rng rn2(5)=2 @distfleeck monmove.c:538
-sq 23 4 pile=[{"o_id":81,"otyp":265,"quan":1,"spe":1,"corpsenm":169,"owt":2250,"known":1,"age":-19,"timed":1},{"o_id":70,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"oeroded":3,"dknown":1,"age":1}]
+sq 23 4 pile=[{"o_id":81,"otyp":265,"quan":1,"spe":1,"corpsenm":169,"owt":2250,"known":1,"age":-69,"timed":1},{"o_id":70,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"oeroded":3,"dknown":1,"age":1}]
 mon 68 mhp=0 mstate=2 misc_worn_check=536870912 minvent=[]
 mon 58 movement=0
 hero hp=112 ident=82
@@ -9042,13 +9045,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=3 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(20)=3 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=10 @mattacku mhitu.c:806
-rng d(3,4)=11 @hitmu mhitu.c:1187
+rng rnd(21)=10 @mattacku mhitu.c:810
+rng d(3,4)=11 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -9065,13 +9068,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=1 @mattacku mhitu.c:806
-rng d(2,4)=4 @hitmu mhitu.c:1187
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(2,4)=4 @hitmu mhitu.c:1191
 msg The human mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=1 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
+rng rnd(21)=1 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
 msg The human mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -9189,25 +9192,25 @@ ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(3)=1 @breamm mthrowu.c:1117
 msg The red naga breathes fire!
-rng rn2(7)=6 @dobuzz zap.c:4823
-rng rn2(20)=2 @zap_hit zap.c:4709
-rng d(2,6)=6 @zhitm zap.c:4265
+rng rn2(7)=6 @dobuzz zap.c:4824
+rng rn2(20)=2 @zap_hit zap.c:4710
+rng d(2,6)=6 @zhitm zap.c:4266
 rng rn2(5)=1 @burnarmor trap.c:113
-rng rn2(3)=2 @zhitm zap.c:4272
+rng rn2(3)=2 @zhitm zap.c:4273
 msg The kobold mummy is destroyed by the blast of fire!
-rng rn2(3)=1 @corpse_chance mon.c:3248
-rng rn2(20)=14 @zap_hit zap.c:4709
+rng rn2(3)=1 @corpse_chance mon.c:3261
+rng rn2(20)=14 @zap_hit zap.c:4710
 msg The blast of fire hits you!
-rng d(2,6)=5 @zhitu zap.c:4422
+rng d(2,6)=5 @zhitu zap.c:4423
 rng rn2(5)=0 @burnarmor trap.c:113
 rng rn2(5)=1 @burnarmor trap.c:113
-rng rn2(3)=1 @zhitu zap.c:4434
-rng rn2(3)=2 @zhitu zap.c:4436
+rng rn2(3)=1 @zhitu zap.c:4435
+rng rn2(3)=2 @zhitu zap.c:4437
 msg The blast of fire bounces!
-rng rn2(75)=3 @bounce_dir zap.c:4668
-rng rn2(20)=11 @zap_hit zap.c:4709
+rng rn2(75)=3 @bounce_dir zap.c:4669
+rng rn2(20)=11 @zap_hit zap.c:4710
 msg The blast of fire hits you!
-rng d(2,6)=8 @zhitu zap.c:4422
+rng d(2,6)=8 @zhitu zap.c:4423
 rng rn2(5)=2 @burnarmor trap.c:113
 rng rnl(4)=0 @erode_obj trap.c:257
 rng rn2(5)=0 @burnarmor trap.c:113
@@ -9228,8 +9231,8 @@ rng rn2(5)=3 @burnarmor trap.c:113
 rng rn2(5)=3 @burnarmor trap.c:113
 rng rn2(5)=4 @burnarmor trap.c:113
 rng rn2(5)=1 @burnarmor trap.c:113
-rng rn2(3)=2 @zhitu zap.c:4434
-rng rn2(3)=2 @zhitu zap.c:4436
+rng rn2(3)=2 @zhitu zap.c:4435
+rng rn2(3)=2 @zhitu zap.c:4437
 rng rn2(3)=0 @breamm mthrowu.c:1131
 rng rn2(18)=17 @breamm mthrowu.c:1132
 rng rn2(5)=0 @distfleeck monmove.c:538
@@ -9251,13 +9254,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=12 @mattacku mhitu.c:806
-rng d(3,4)=7 @hitmu mhitu.c:1187
+rng rnd(20)=12 @mattacku mhitu.c:810
+rng d(3,4)=7 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=9 @mattacku mhitu.c:806
-rng d(3,4)=6 @hitmu mhitu.c:1187
+rng rnd(21)=9 @mattacku mhitu.c:810
+rng d(3,4)=6 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
@@ -9275,24 +9278,24 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=14 @mattacku mhitu.c:806
-rng d(2,4)=3 @hitmu mhitu.c:1187
+rng rnd(20)=14 @mattacku mhitu.c:810
+rng d(2,4)=3 @hitmu mhitu.c:1191
 msg The human mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=13 @mattacku mhitu.c:806
-rng d(2,4)=7 @hitmu mhitu.c:1187
+rng rnd(21)=13 @mattacku mhitu.c:810
+rng d(2,4)=7 @hitmu mhitu.c:1191
 msg The human mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=16 @mattacku mhitu.c:806
-rng d(3,4)=10 @hitmu mhitu.c:1187
+rng rnd(20)=16 @mattacku mhitu.c:810
+rng d(3,4)=10 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=20 @mattacku mhitu.c:806
-rng d(3,4)=4 @hitmu mhitu.c:1187
+rng rnd(21)=20 @mattacku mhitu.c:810
+rng d(3,4)=4 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -9464,13 +9467,13 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=12 @mattacku mhitu.c:806
-rng d(3,4)=9 @hitmu mhitu.c:1187
+rng rnd(20)=12 @mattacku mhitu.c:810
+rng d(3,4)=9 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=19 @mattacku mhitu.c:806
-rng d(3,4)=11 @hitmu mhitu.c:1187
+rng rnd(21)=19 @mattacku mhitu.c:810
+rng d(3,4)=11 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -9489,19 +9492,19 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=1 @mattacku mhitu.c:806
-rng d(2,4)=5 @hitmu mhitu.c:1187
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
 msg The human mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=7 @mattacku mhitu.c:806
-rng d(2,4)=7 @hitmu mhitu.c:1187
+rng rnd(21)=7 @mattacku mhitu.c:810
+rng d(2,4)=7 @hitmu mhitu.c:1191
 msg The human mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=14 @mattacku mhitu.c:806
-rng d(3,4)=7 @hitmu mhitu.c:1187
+rng rnd(20)=14 @mattacku mhitu.c:810
+rng d(3,4)=7 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -9509,8 +9512,8 @@ msg You die...
 ask Die?
 cmd yn n
 msg OK, so you don't die.
-rng rnd(21)=6 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(21)=6 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -9657,35 +9660,35 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=7 @mattacku mhitu.c:806
-rng d(3,4)=6 @hitmu mhitu.c:1187
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(3,4)=6 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=12 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(21)=12 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=1 @mattacku mhitu.c:806
-rng d(2,6)=6 @hitmu mhitu.c:1187
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(2,6)=6 @hitmu mhitu.c:1191
 msg The ettin mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=11 @mattacku mhitu.c:806
-rng d(2,6)=10 @hitmu mhitu.c:1187
+rng rnd(21)=11 @mattacku mhitu.c:810
+rng d(2,6)=10 @hitmu mhitu.c:1191
 msg The ettin mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=12 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
+rng rnd(20)=12 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
 msg The human mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=20 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
+rng rnd(21)=20 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
 msg The human mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -9731,25 +9734,25 @@ ret m_move 1
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(3)=2 @breamm mthrowu.c:1117
 msg The red naga breathes fire!
-rng rn2(7)=1 @dobuzz zap.c:4823
-rng rn2(20)=0 @zap_hit zap.c:4709
-rng rnd(10)=7 @zap_hit zap.c:4714
+rng rn2(7)=1 @dobuzz zap.c:4824
+rng rn2(20)=0 @zap_hit zap.c:4710
+rng rnd(10)=7 @zap_hit zap.c:4715
 msg The blast of fire misses the human mummy.
-rng rn2(20)=16 @zap_hit zap.c:4709
+rng rn2(20)=16 @zap_hit zap.c:4710
 msg The blast of fire hits you!
-rng d(2,6)=5 @zhitu zap.c:4422
+rng d(2,6)=5 @zhitu zap.c:4423
 rng rn2(5)=2 @burnarmor trap.c:113
 rng rnl(4)=3 @erode_obj trap.c:257
 rng rn2(5)=1 @burnarmor trap.c:113
-rng rn2(3)=2 @zhitu zap.c:4434
-rng rn2(3)=1 @zhitu zap.c:4436
+rng rn2(3)=2 @zhitu zap.c:4435
+rng rn2(3)=1 @zhitu zap.c:4437
 msg The blast of fire bounces!
-rng rn2(20)=9 @zap_hit zap.c:4709
+rng rn2(20)=9 @zap_hit zap.c:4710
 msg The blast of fire hits you!
-rng d(2,6)=6 @zhitu zap.c:4422
+rng d(2,6)=6 @zhitu zap.c:4423
 rng rn2(5)=1 @burnarmor trap.c:113
-rng rn2(3)=2 @zhitu zap.c:4434
-rng rn2(3)=0 @zhitu zap.c:4436
+rng rn2(3)=2 @zhitu zap.c:4435
+rng rn2(3)=0 @zhitu zap.c:4437
 rng rn2(3)=1 @breamm mthrowu.c:1131
 rng rn2(5)=2 @distfleeck monmove.c:538
 mon 76 movement=0
@@ -9884,35 +9887,35 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=19 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(20)=19 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=16 @mattacku mhitu.c:806
-rng d(3,4)=6 @hitmu mhitu.c:1187
+rng rnd(21)=16 @mattacku mhitu.c:810
+rng d(3,4)=6 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=14 @mattacku mhitu.c:806
-rng d(2,6)=4 @hitmu mhitu.c:1187
+rng rnd(20)=14 @mattacku mhitu.c:810
+rng d(2,6)=4 @hitmu mhitu.c:1191
 msg The ettin mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=3 @mattacku mhitu.c:806
-rng d(2,6)=4 @hitmu mhitu.c:1187
+rng rnd(21)=3 @mattacku mhitu.c:810
+rng d(2,6)=4 @hitmu mhitu.c:1191
 msg The ettin mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=9 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
 msg The human mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=3 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
+rng rnd(21)=3 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
 msg The human mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -9955,22 +9958,22 @@ ret m_move 1
 rng rn2(5)=3 @distfleeck monmove.c:538
 rng rn2(3)=1 @breamm mthrowu.c:1117
 msg The red naga breathes fire!
-rng rn2(7)=3 @dobuzz zap.c:4823
-rng rn2(20)=16 @zap_hit zap.c:4709
-rng d(2,6)=5 @zhitm zap.c:4265
+rng rn2(7)=3 @dobuzz zap.c:4824
+rng rn2(20)=16 @zap_hit zap.c:4710
+rng d(2,6)=5 @zhitm zap.c:4266
 rng rn2(5)=3 @burnarmor trap.c:113
 rng rn2(5)=4 @burnarmor trap.c:113
 rng rn2(5)=1 @burnarmor trap.c:113
 rng rnl(4)=3 @erode_obj trap.c:257
 msg The human mummy's wrapping smoulders!
-rng rn2(3)=2 @zhitm zap.c:4272
+rng rn2(3)=2 @zhitm zap.c:4273
 msg The blast of fire hits the human mummy!
-rng rn2(20)=12 @zap_hit zap.c:4709
+rng rn2(20)=12 @zap_hit zap.c:4710
 msg The blast of fire hits you!
-rng d(2,6)=11 @zhitu zap.c:4422
+rng d(2,6)=11 @zhitu zap.c:4423
 rng rn2(5)=1 @burnarmor trap.c:113
-rng rn2(3)=2 @zhitu zap.c:4434
-rng rn2(3)=0 @zhitu zap.c:4436
+rng rn2(3)=2 @zhitu zap.c:4435
+rng rn2(3)=0 @zhitu zap.c:4437
 rng rn2(3)=0 @breamm mthrowu.c:1131
 rng rn2(18)=14 @breamm mthrowu.c:1132
 rng rn2(5)=4 @distfleeck monmove.c:538
@@ -10075,35 +10078,35 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=15 @mattacku mhitu.c:806
-rng d(3,4)=5 @hitmu mhitu.c:1187
+rng rnd(20)=15 @mattacku mhitu.c:810
+rng d(3,4)=5 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=2 @mattacku mhitu.c:806
-rng d(3,4)=10 @hitmu mhitu.c:1187
+rng rnd(21)=2 @mattacku mhitu.c:810
+rng d(3,4)=10 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=2 @mattacku mhitu.c:806
-rng d(2,6)=7 @hitmu mhitu.c:1187
+rng rnd(20)=2 @mattacku mhitu.c:810
+rng d(2,6)=7 @hitmu mhitu.c:1191
 msg The ettin mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=1 @mattacku mhitu.c:806
-rng d(2,6)=4 @hitmu mhitu.c:1187
+rng rnd(21)=1 @mattacku mhitu.c:810
+rng d(2,6)=4 @hitmu mhitu.c:1191
 msg The ettin mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=20 @mattacku mhitu.c:806
-rng d(2,4)=5 @hitmu mhitu.c:1187
+rng rnd(20)=20 @mattacku mhitu.c:810
+rng d(2,4)=5 @hitmu mhitu.c:1191
 msg The human mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=8 @mattacku mhitu.c:806
-rng d(2,4)=3 @hitmu mhitu.c:1187
+rng rnd(21)=8 @mattacku mhitu.c:810
+rng d(2,4)=3 @hitmu mhitu.c:1191
 msg The human mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -10256,8 +10259,8 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=2 @mattacku mhitu.c:806
-rng d(3,4)=11 @hitmu mhitu.c:1187
+rng rnd(20)=2 @mattacku mhitu.c:810
+rng d(3,4)=11 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -10265,41 +10268,41 @@ msg You die...
 ask Die?
 cmd yn n
 msg OK, so you don't die.
-rng rnd(21)=5 @mattacku mhitu.c:806
-rng d(3,4)=7 @hitmu mhitu.c:1187
+rng rnd(21)=5 @mattacku mhitu.c:810
+rng d(3,4)=7 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
 rng rn2(5)=2 @distfleeck monmove.c:538
-rng rnd(20)=20 @mattacku mhitu.c:806
-rng d(2,6)=5 @hitmu mhitu.c:1187
+rng rnd(20)=20 @mattacku mhitu.c:810
+rng d(2,6)=5 @hitmu mhitu.c:1191
 msg The ettin mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=14 @mattacku mhitu.c:806
-rng d(2,6)=7 @hitmu mhitu.c:1187
+rng rnd(21)=14 @mattacku mhitu.c:810
+rng d(2,6)=7 @hitmu mhitu.c:1191
 msg The ettin mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=9 @mattacku mhitu.c:806
-rng d(2,4)=3 @hitmu mhitu.c:1187
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(2,4)=3 @hitmu mhitu.c:1191
 msg The human mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=6 @mattacku mhitu.c:806
-rng d(2,4)=4 @hitmu mhitu.c:1187
+rng rnd(21)=6 @mattacku mhitu.c:810
+rng d(2,4)=4 @hitmu mhitu.c:1191
 msg The human mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=13 @mattacku mhitu.c:806
-rng d(3,4)=3 @hitmu mhitu.c:1187
+rng rnd(20)=13 @mattacku mhitu.c:810
+rng d(3,4)=3 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=9 @mattacku mhitu.c:806
-rng d(3,4)=7 @hitmu mhitu.c:1187
+rng rnd(21)=9 @mattacku mhitu.c:810
+rng d(3,4)=7 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
@@ -10470,35 +10473,35 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=16 @mattacku mhitu.c:806
-rng d(3,4)=7 @hitmu mhitu.c:1187
+rng rnd(20)=16 @mattacku mhitu.c:810
+rng d(3,4)=7 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=7 @mattacku mhitu.c:806
-rng d(3,4)=6 @hitmu mhitu.c:1187
+rng rnd(21)=7 @mattacku mhitu.c:810
+rng d(3,4)=6 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=11 @mattacku mhitu.c:806
-rng d(2,6)=8 @hitmu mhitu.c:1187
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(2,6)=8 @hitmu mhitu.c:1191
 msg The ettin mummy hits!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=12 @mattacku mhitu.c:806
-rng d(2,6)=6 @hitmu mhitu.c:1187
+rng rnd(21)=12 @mattacku mhitu.c:810
+rng d(2,6)=6 @hitmu mhitu.c:1191
 msg The ettin mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=13 @mattacku mhitu.c:806
-rng d(2,4)=4 @hitmu mhitu.c:1187
+rng rnd(20)=13 @mattacku mhitu.c:810
+rng d(2,4)=4 @hitmu mhitu.c:1191
 msg The human mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=2 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
+rng rnd(21)=2 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
 msg The human mummy hits again!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
@@ -10646,35 +10649,35 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=9 @mattacku mhitu.c:806
-rng d(3,4)=9 @hitmu mhitu.c:1187
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(3,4)=9 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=20 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(21)=20 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=4 @mattacku mhitu.c:806
-rng d(2,6)=3 @hitmu mhitu.c:1187
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(2,6)=3 @hitmu mhitu.c:1191
 msg The ettin mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=13 @mattacku mhitu.c:806
-rng d(2,6)=4 @hitmu mhitu.c:1187
+rng rnd(21)=13 @mattacku mhitu.c:810
+rng d(2,6)=4 @hitmu mhitu.c:1191
 msg The ettin mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=17 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
+rng rnd(20)=17 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
 msg The human mummy hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=12 @mattacku mhitu.c:806
-rng d(2,4)=6 @hitmu mhitu.c:1187
+rng rnd(21)=12 @mattacku mhitu.c:810
+rng d(2,4)=6 @hitmu mhitu.c:1191
 msg The human mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
@@ -10830,35 +10833,35 @@ ret postmov 1
 ret m_move 1
 rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=5 @mattacku mhitu.c:806
-rng d(3,4)=6 @hitmu mhitu.c:1187
+rng rnd(20)=5 @mattacku mhitu.c:810
+rng d(3,4)=6 @hitmu mhitu.c:1191
 msg The giant mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=14 @mattacku mhitu.c:806
-rng d(3,4)=8 @hitmu mhitu.c:1187
+rng rnd(21)=14 @mattacku mhitu.c:810
+rng d(3,4)=8 @hitmu mhitu.c:1191
 msg The giant mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
 rng rn2(5)=4 @distfleeck monmove.c:538
-rng rnd(20)=13 @mattacku mhitu.c:806
-rng d(2,6)=10 @hitmu mhitu.c:1187
+rng rnd(20)=13 @mattacku mhitu.c:810
+rng d(2,6)=10 @hitmu mhitu.c:1191
 msg The ettin mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=10 @mattacku mhitu.c:806
-rng d(2,6)=3 @hitmu mhitu.c:1187
+rng rnd(21)=10 @mattacku mhitu.c:810
+rng d(2,6)=3 @hitmu mhitu.c:1191
 msg The ettin mummy hits again!
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rnd(20)=14 @mattacku mhitu.c:806
-rng d(2,4)=3 @hitmu mhitu.c:1187
+rng rnd(20)=14 @mattacku mhitu.c:810
+rng d(2,4)=3 @hitmu mhitu.c:1191
 msg The human mummy hits!
 rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=8 @mattacku mhitu.c:806
-rng d(2,4)=7 @hitmu mhitu.c:1187
+rng rnd(21)=8 @mattacku mhitu.c:810
+rng d(2,4)=7 @hitmu mhitu.c:1191
 msg The human mummy hits again!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=3 @mhitm_knockback uhitm.c:5269

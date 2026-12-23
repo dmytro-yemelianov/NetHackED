@@ -347,7 +347,7 @@ fn a_thrown_treat_tames_a_dog() {
         said[..2],
         [
             "The little dog seems more amiable.",
-            "Your little dog devours a tripe ration."
+            "The little dog devours a tripe ration."
         ]
     );
     let m = &w.arena.actors[dog];

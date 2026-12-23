@@ -1,0 +1,32 @@
+From: 15a017c030ceb4b7c8ef78a40351142d17cdca54
+Subject: fix undead corpses being edible now
+Date: 2026-08-24
+Why: corpses of the undead are safe to eat
+
+diff --git a/include/hack.h b/include/hack.h
+index acf93509b49ecfc3e1520bc3731fbd5e5e94162c..ec9c14dd3a42ba007f9a3c3533ed4da4f62e4cb4 100644
+--- a/include/hack.h
++++ b/include/hack.h
+@@ -1401,7 +1401,8 @@ typedef uint32_t mmflags_nht;     /* makemon MM_ flags */
+ #define HEALTHY_TIN (-3)
+ 
+ /* Corpse aging */
+-#define TAINT_AGE (50L)        /* age when corpses go bad */
++#define INEDIBLE_AGE (50L)        /* age when corpses go bad */
++#define TAINT_AGE (100L)      /* This was the 3.6 value */
+ #define TROLL_REVIVE_CHANCE 37 /* 1/37 chance for 50 turns ~ 75% chance */
+ #define ROT_AGE (250L)         /* age when corpses rot away */
+ 
+diff --git a/src/mklev.c b/src/mklev.c
+index f11c2b1e8ad23190fd204d026c1aa8d94d3b2d8a..1adadb04b4e8bd7781f0465be7e52a89202f05e3 100644
+--- a/src/mklev.c
++++ b/src/mklev.c
+@@ -1930,7 +1930,7 @@ mktrap_victim(struct trap *ttmp)
+     if (victim_mnum == PM_HUMAN && rn2(25))
+         victim_mnum = rn1(PM_WIZARD - PM_ARCHEOLOGIST, PM_ARCHEOLOGIST);
+     otmp = mkcorpstat(CORPSE, NULL, &mons[victim_mnum], x, y, CORPSTAT_INIT);
+-    otmp->age -= (TAINT_AGE + 1); /* died too long ago to safely eat */
++    otmp->age -= (INEDIBLE_AGE + 1); /* died too long ago to safely eat */
+ }
+ 
+ /* pick a random trap type, return NO_TRAP if "too hard" */

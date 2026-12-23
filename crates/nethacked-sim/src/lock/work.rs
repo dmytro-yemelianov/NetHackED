@@ -138,7 +138,7 @@ impl SimulationWorld {
         } else if let Some(b) = self.carry.xlock.container {
             let chest = self.otyp(b) == Some(K::CHEST);
             let item = &mut self.arena.items[b];
-            (item.trapped, item.trap_known) = (false, false);
+            (item.trapped, item.trap_known) = (false, true); // known not trapped
             (if chest { "chest" } else { "box" }, item.locked)
         } else {
             return;

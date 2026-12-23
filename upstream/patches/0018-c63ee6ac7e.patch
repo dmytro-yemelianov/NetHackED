@@ -1,0 +1,19 @@
+From: c63ee6ac7ef78639db31660c52aaa2e60cb6afd0
+Subject: Account for pet hunger while away from a level
+Date: 2026-09-14
+Why: a pet left on another level does not get hungrier
+
+diff --git a/src/restore.c b/src/restore.c
+index fab825de354fa5972992754f0c14b922f91393e4..e2fced8aaf25e336626075dc56f38930cc0d7df6 100644
+--- a/src/restore.c
++++ b/src/restore.c
+@@ -1210,6 +1210,9 @@ getlev(NHFILE *nhfp, int pid, xint8 lev)
+                                   : peace_minded(mtmp->data);
+             set_malign(mtmp);
+         } else if (elapsed > 0L) {
++            /* restmon() based hunger on now; account for time away */
++            if (has_edog(mtmp))
++                EDOG(mtmp)->hungrytime -= elapsed;
+             mon_catchup_elapsed_time(mtmp, elapsed);
+         }
+         /* update shape-changers in case protection against

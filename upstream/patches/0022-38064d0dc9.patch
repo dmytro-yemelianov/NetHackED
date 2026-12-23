@@ -1,0 +1,76 @@
+From: 38064d0dc99b3e962f8cb65f0603c51038c1d2e4
+Subject: Fix tknown handling for boxes known not to be trapped
+Date: 2026-10-19
+Why: a box known to have no trap is offered for disarming
+
+diff --git a/src/lock.c b/src/lock.c
+index 7f62eb890ad24a844c2944c24b59ab0fc9d10b27..8b972aab29be226b23e05a28822fb1fa28a54c3f 100644
+--- a/src/lock.c
++++ b/src/lock.c
+@@ -121,7 +121,7 @@ picklock(void)
+                 alreadyunlocked = !(gx.xlock.door->doormask & D_LOCKED);
+             } else {
+                 gx.xlock.box->otrapped = 0;
+-                gx.xlock.box->tknown = 0;
++                gx.xlock.box->tknown = 1; /* known not trapped */
+                 what = (gx.xlock.box->otyp == CHEST) ? "chest" : "box";
+                 alreadyunlocked = !gx.xlock.box->olocked;
+             }
+diff --git a/src/trap.c b/src/trap.c
+index c9ab97563e7f052007279c2ca6b74bebe030f40c..24ffa29816716bd03b081a3b054642960360b88b 100644
+--- a/src/trap.c
++++ b/src/trap.c
+@@ -5815,7 +5815,7 @@ disarm_box(struct obj *box, boolean force, boolean confused)
+         exercise(A_DEX, TRUE);
+     } else {
+         pline("That %s was not trapped.", xname(box));
+-        box->tknown = 0;
++        box->tknown = 1; /* known not trapped */
+     }
+ }
+ 
+@@ -5826,9 +5826,14 @@ untrap_box(
+     boolean force,
+     boolean confused)
+ {
++    if (box->tknown && !box->otrapped) {
++        You("know %s is not trapped.", the(xname(box)));
++        return;
++    }
++
+     if ((box->otrapped
+          && (force || (!confused && rn2(MAXULEV + 1 - u.ulevel) < 10)))
+-        || box->tknown
++        || (box->tknown && box->otrapped)
+         || (!force && confused && !rn2(3))) {
+         if (!(box->tknown && box->dknown))
+             You("find a trap on %s!", the(xname(box)));
+@@ -5899,7 +5904,7 @@ untrap(
+ 
+     if (here) /* are there are one or more containers here? */
+         for (otmp = svl.level.objects[x][y]; otmp; otmp = otmp->nexthere)
+-            if (Is_box(otmp)) {
++            if (Is_box(otmp) && !(otmp->tknown && !otmp->otrapped)) {
+                 if (++boxcnt > 1)
+                     break;
+             }
+@@ -6004,7 +6009,9 @@ untrap(
+             for (otmp = svl.level.objects[x][y]; otmp; otmp = otmp->nexthere) {
+                 if (!Is_box(otmp))
+                     continue;
+-                if (otmp->tknown && otmp->dknown)
++                if (otmp->tknown && !otmp->otrapped)
++                    continue;
++                if (otmp->tknown && otmp->otrapped && otmp->dknown)
+                     (void) safe_qbuf(qbuf, "Disarm this ", NULL,
+                                      otmp, xname, ansimpleoname, "a box");
+                 else
+@@ -6015,7 +6022,7 @@ untrap(
+                     case 'q':
+                         return 0;
+                     case 'y':
+-                        if (otmp->tknown && otmp->dknown)
++                        if (otmp->tknown && otmp->otrapped && otmp->dknown)
+                             disarm_box(otmp, force, confused);
+                         else
+                             untrap_box(otmp, force, confused);

@@ -6,7 +6,8 @@ mod hero;
 
 use nethacked_arena::ActorId;
 use nethacked_data::attack_tables::{EXPL_FIERY, EXPL_FROSTY, EXPL_MAGICAL, EXPL_NOXIOUS};
-use nethacked_i18n::grammar::s_suffix;
+use nethacked_data::mondata;
+use nethacked_i18n::grammar::{an, s_suffix};
 use nethacked_types::{Attack, Coord, DamageType, ItemClass};
 
 use crate::events::GameEvent;
@@ -63,13 +64,22 @@ impl SimulationWorld {
             // impossible("unknown type for mon_explode %d")
             _ => return,
         };
+        let shifts = |w: &Self, m: usize| mondata::is_shapeshifter(&w.ruleset.monsters[m]);
+        let recent_altform =
+            (self.cham_of(mon).filter(|&c| shifts(self, c))).and_then(|_| self.mdat(mon).cloned());
         // Kill it now so it won't appear to be caught in its own explosion.
         if self.arena.actors[mon].hp > 0 {
             self.mondead(mon, events);
         }
         // svk.killer.name, used in explode()'s messages
         let pm = mon_pmname(self.mdat(mon), &self.arena.actors[mon]);
-        let killer = format!("{} explosion", s_suffix(&pm));
+        let killer = match recent_altform {
+            Some(alt) if self.mdat(mon).is_some_and(mondata::is_shapeshifter) => {
+                let shape = mon_pmname(Some(&alt), &self.arena.actors[mon]);
+                format!("explosion of {} morphed into {}", an(&pm), an(&shape))
+            }
+            _ => format!("{} explosion", s_suffix(&pm)),
+        };
         let at = self.arena.actors[mon].coord;
         let expltype = adtyp_to_expltype(mattk.ad);
         self.explode_as(at, kind, dmg, MON_EXPLODE, expltype, &killer, events);

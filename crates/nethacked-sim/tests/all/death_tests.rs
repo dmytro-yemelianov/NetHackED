@@ -240,7 +240,7 @@ fn a_zombie_leaves_an_old_corpse_of_its_kind() {
     assert_eq!(w.otyp(corpse), Some(K::CORPSE));
     let human = nethacked_arena::CorpseSpecies::Vanilla(Pm::HUMAN.c_name().into());
     assert_eq!(w.arena.items[corpse].corpse_species, Some(human));
-    assert_eq!(w.arena.items[corpse].obj.age, moves - 51);
+    assert_eq!(w.arena.items[corpse].obj.age, moves - 101);
 }
 
 // C: mon.c:2839-2884 lifesaved_monster

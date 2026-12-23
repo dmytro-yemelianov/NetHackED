@@ -1,0 +1,18 @@
+From: cd493962b1f7273d906bfca790a5c5d3cd3a5e64
+Subject: don't catch thrown objects while asleep
+Date: 2026-08-07
+Why: a sleeping hero catches thrown objects
+
+diff --git a/src/mthrowu.c b/src/mthrowu.c
+index c292fd7e6ac2b9c1370d543972b4b885975a7387..806fac2e0743e75c2cfb0bf220d60ed6616fd573 100644
+--- a/src/mthrowu.c
++++ b/src/mthrowu.c
+@@ -535,7 +535,7 @@ u_catch_thrown_obj(struct obj *otmp)
+     int catch_chance = 100 - ACURR(A_DEX)
+                        - ((Role_if(PM_MONK) || Role_if(PM_ROGUE)) ? 20 : 0);
+ 
+-    if (!Blind && !Confusion && !Stunned && !Fumbling
++    if (!Blind && !Confusion && !Stunned && !Fumbling && !Unaware
+         && otmp->oclass != VENOM_CLASS
+         && !nohands(gy.youmonst.data) && freehand()
+         && calc_capacity(otmp->owt) <= SLT_ENCUMBER && !rn2(catch_chance)) {

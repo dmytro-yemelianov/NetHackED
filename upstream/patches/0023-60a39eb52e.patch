@@ -1,0 +1,17 @@
+From: 60a39eb52ee1fb0aeeb24d45467e0e04511d96d9
+Subject: Fix travel using up turns trying to displace a pet
+Date: 2026-10-25
+Why: travel burns turns against a pet that will not swap
+
+diff --git a/src/hack.c b/src/hack.c
+index 3eec7a2f43676ab59a0753723c1632c01c6cbbf6..94f3cc0bf5998e4f1ceee763d882d64bc54a6090 100644
+--- a/src/hack.c
++++ b/src/hack.c
+@@ -2924,6 +2924,7 @@ domove_core(void)
+                 /* could skip this since we're about to call u_on_newpos() */
+                 if (u.usteed)
+                     u.usteed->mx = u.ux, u.usteed->my = u.uy;
++                nomul(0);
+             }
+         }
+     }  /* mtmp != NULL */
