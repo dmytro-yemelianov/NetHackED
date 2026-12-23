@@ -210,7 +210,12 @@ impl AgentSession {
         }
         let st: Stage = serde_json::from_str(json).map_err(|e| format!("bad stage JSON: {e}"))?;
         self.check_stage(&st)?;
-        let events = self.apply_stage(st)?;
+        // a stage is refused whole: the game itself may refuse the `goto`,
+        // which comes last
+        let before = self.world().clone();
+        let events = self
+            .apply_stage(st)
+            .inspect_err(|_| *self.world_mut() = before)?;
         let lines = step_messages(&events, self.world().player_id, self.world().locale);
         self.remember_lines(&lines);
         self.set_last_events(events);

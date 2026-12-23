@@ -6,6 +6,7 @@ use nethacked_agent::bones::{
     GraveyardState,
 };
 use nethacked_agent::{AgentSession, Answer, Command, PromptKind, Reply};
+use nethacked_data::{CharacterConfig, RoleId};
 use nethacked_sim::{EndHow, Killer};
 use nethacked_types::BranchId;
 use serde_json::json;
@@ -141,4 +142,21 @@ fn the_death_screen_names_the_astral_plane() {
     goto(&mut s, "Fort Ludios");
     let line = died_line(s);
     assert!(line.starts_with("You died in Fort Ludios with "), "{line}");
+}
+
+// C: do.c goto_level (on_level(&u.uz, &qstart_level) && !ok_to_quest())
+#[test]
+fn a_stage_that_the_quest_refuses_leaves_the_game_as_it_was() {
+    let config = CharacterConfig {
+        role: RoleId::Barbarian,
+        ..Default::default()
+    };
+    let mut s = AgentSession::new_with_character(1, config).expect("session");
+    s.set_dev(true);
+    goto(&mut s, "Bar-strt");
+    let before = serde_json::to_string(s.world()).unwrap();
+    let stage = json!({"items": [{"name": "dagger"}], "hp": 5, "goto": "Bar-goal"});
+    let why = s.stage(&stage.to_string()).expect_err("no go-ahead yet");
+    assert_eq!(why, "A mysterious force prevents you from descending.");
+    assert_eq!(serde_json::to_string(s.world()).unwrap(), before);
 }
