@@ -7,7 +7,6 @@ use nethacked_dungeon::room::rtype::{OROOM, THEMEROOM};
 use nethacked_dungeon::Stairway;
 use nethacked_types::{BranchId, Coord, Tile};
 
-use crate::terrain::dunlevs_in_dungeon;
 use crate::world::SimulationWorld;
 
 /// C `br->type` of a branch (dungeon.h `BR_STAIR`, `BR_NO_END1`, `BR_NO_END2`, `BR_PORTAL`).
@@ -41,6 +40,13 @@ impl SimulationWorld {
     // C: dungeon.c Is_branchlev
     #[allow(non_snake_case)]
     pub fn Is_branchlev(&self, lev: DLevel) -> Option<BranchId> {
+        if let Some(d) = self.made_dungeon() {
+            // the engine's callers ask for the dungeon at the branch's other end
+            return d.branch_at(lev).map(|br| {
+                let other = if br.end1 == lev { br.end2 } else { br.end1 };
+                BranchId::ALL[other.dnum as usize]
+            });
+        }
         // not modelled: on_level with each branch's ends: the engine's table of branches (M6b)
         if lev.dnum != BranchId::DungeonsOfDoom as i16 {
             // not modelled: the ends of the branches in their own dungeons (M6b)
@@ -66,7 +72,7 @@ impl SimulationWorld {
         let end = if up {
             1
         } else {
-            dunlevs_in_dungeon(self.current_branch)
+            self.dunlevs_in_dungeon(self.current_branch)
         };
         if self.dunlev() == end {
             return;

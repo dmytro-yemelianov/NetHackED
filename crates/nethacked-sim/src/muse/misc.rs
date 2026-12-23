@@ -260,8 +260,9 @@ impl SimulationWorld {
     /// Gehennom), not the top of the Dungeons.
     // C: dungeon.c Can_rise_up
     fn can_rise_up(&self) -> bool {
-        // not modelled: `In_W_tower`, the inside of the Wizard's tower on its
-        // top level (M6c)
+        if self.made_dungeon().is_some() {
+            return self.can_rise_up_made();
+        }
         let (branch, depth) = (self.current_branch, self.depth);
         match branch {
             BranchId::Sokoban | BranchId::ElementalPlanes => false,

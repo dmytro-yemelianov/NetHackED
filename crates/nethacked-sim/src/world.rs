@@ -231,6 +231,10 @@ pub struct SimulationWorld {
     /// C's globals of level making and rect.c (X1).
     #[serde(default, skip_serializing_if = "MklevGlobals::is_default")]
     pub mklev_globals: MklevGlobals,
+    /// C `svd.dungeons`, `svb.branches`, `svs.sp_levchn`, `svd.dungeon_topology`, `svt.tune` and
+    /// `svm.mapseenchn`; empty until `init_dungeons` (X1).
+    #[serde(default, skip_serializing_if = "crate::dungeon::Dungeon::is_default")]
+    pub dungeon: crate::dungeon::Dungeon,
     /// What the hero sees for the moment; not saved, stale by default.
     #[serde(skip)]
     pub vision: crate::sight::Vision,

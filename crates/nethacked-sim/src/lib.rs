@@ -12,6 +12,7 @@ pub mod combat;
 mod corpse_revival;
 mod difficulty;
 mod discoveries;
+pub mod dungeon;
 pub mod eat;
 pub mod elements;
 pub mod end;

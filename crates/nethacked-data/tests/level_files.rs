@@ -15,7 +15,11 @@ fn every_level_file_keeps_its_licence_and_matches_the_c_tree() {
             "{name} lost its licence notice"
         );
         if dat.is_dir() {
-            assert_eq!(std::fs::read_to_string(dat.join(name)).unwrap(), text, "{name}");
+            assert_eq!(
+                std::fs::read_to_string(dat.join(name)).unwrap(),
+                text,
+                "{name}"
+            );
         }
     }
     assert!(LEVEL_FILES.is_sorted_by_key(|(name, _)| name));

@@ -9,7 +9,6 @@ use nethacked_types::{BranchId, Buc, Coord, ItemClass, Tile};
 use crate::end::Killer;
 use crate::events::GameEvent;
 use crate::question::WishGiver;
-use crate::terrain::dunlevs_in_dungeon;
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
 
@@ -37,7 +36,7 @@ impl SimulationWorld {
             }
             8 => {
                 // level teleport to Vibrating Square level
-                let vs_level = dunlevs_in_dungeon(BranchId::Gehennom) - 1;
+                let vs_level = self.dunlevs_in_dungeon(BranchId::Gehennom) - 1;
                 if self.hero_has_amulet() {
                     say(events, Line::Disoriented.text(loc));
                 } else {

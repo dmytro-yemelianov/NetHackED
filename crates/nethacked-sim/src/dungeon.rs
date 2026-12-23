@@ -1,0 +1,12 @@
+//! C `dungeon.c`: the dungeon of one game and the questions asked of it. X1 writes the state and the
+//! queries the engine had already; D1 makes the dungeon.
+
+mod mapseen;
+mod queries;
+mod state;
+
+pub use mapseen::{Cemetery, MapSeen, MapSeenFeat, MapSeenFlags, MapSeenRoom};
+pub use state::{Branch, BranchType, DFlags, DgnTopology, Dungeon, DungeonDef, SLevel};
+
+#[cfg(test)]
+mod tests;

@@ -341,13 +341,6 @@ impl SimulationWorld {
         engraving.is_some_and(|e| e.text.eq_ignore_ascii_case("Elbereth"))
     }
 
-    /// C `Inhell`: Gehennom, the Wizard's Tower in it too. Vlad's Tower is
-    /// not hellish (dungeon.lua).
-    // C: dungeon.c In_hell
-    pub(crate) fn inhell(&self) -> bool {
-        hellish(self.current_branch)
-    }
-
     /// C `sobj_at(otyp, x, y)`: whether an object of the type is on the floor.
     // C: invent.c sobj_at
     pub(crate) fn sobj_at(&self, otyp: K, c: Coord) -> bool {
