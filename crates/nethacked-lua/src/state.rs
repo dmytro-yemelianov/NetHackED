@@ -16,7 +16,8 @@ pub type HostFn<H> = fn(&mut Lua<H>, &mut H, Vec<Value>) -> Result<Vec<Value>, E
 pub(crate) enum Function<H> {
     /// A prototype and the cells of its upvalues.
     Lua(Arc<Proto>, Arc<[u32]>),
-    Host(HostFn<H>),
+    /// A host function and the name it was registered with.
+    Host(HostFn<H>, Option<Arc<str>>),
 }
 
 pub(crate) struct User {
@@ -28,6 +29,8 @@ pub(crate) struct User {
 pub(crate) struct CallInfo {
     pub chunk: Option<Arc<str>>,
     pub line: u32,
+    /// The name of a host function, for the text of its argument errors.
+    pub name: Option<Arc<str>>,
 }
 
 /// The default step limit of one call from the host.
@@ -182,7 +185,7 @@ impl<H> Lua<H> {
     }
 
     pub fn function(&mut self, f: HostFn<H>) -> Value {
-        self.new_function(Function::Host(f))
+        self.new_function(Function::Host(f, None))
     }
 
     pub(crate) fn new_function(&mut self, f: Function<H>) -> Value {
@@ -191,7 +194,7 @@ impl<H> Lua<H> {
 
     /// Sets a host function as `table[name]`.
     pub fn register(&mut self, table: &Value, name: &str, f: HostFn<H>) {
-        let f = self.function(f);
+        let f = self.new_function(Function::Host(f, Some(Arc::from(name))));
         self.set(table, Value::str(name), f);
     }
 

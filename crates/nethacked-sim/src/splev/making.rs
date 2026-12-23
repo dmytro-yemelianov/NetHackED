@@ -6,6 +6,7 @@ use nethacked_data::ItemKindId;
 use nethacked_types::{LevelRegionType, COLNO, ROWNO};
 use serde::{Deserialize, Serialize};
 
+use crate::events::GameEvent;
 use crate::splev::selection::FloodChk;
 use crate::world::SimulationWorld;
 
@@ -142,6 +143,9 @@ pub struct LevelMaking {
     pub floodfill_chk: Option<FloodChk>,
     /// `floodfillchk_match_under_typ`.
     pub floodfill_under_typ: i16,
+    /// What the host functions told while a file ran: they are given no list of events, so
+    /// `load_special` moves these to its caller's.
+    pub events: Vec<GameEvent>,
 }
 
 impl Default for LevelMaking {
@@ -167,6 +171,7 @@ impl Default for LevelMaking {
             themermfill: None,
             floodfill_chk: None,
             floodfill_under_typ: 0,
+            events: Vec::new(),
         }
     }
 }

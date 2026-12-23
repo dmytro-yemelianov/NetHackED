@@ -195,6 +195,7 @@ mod sight_tests;
 mod simulation_tests;
 mod skills_tests;
 mod sortloot_tests;
+mod splev_lua_tests;
 mod stacks_tests;
 mod step_calls_tests;
 mod step_tests;

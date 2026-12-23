@@ -4,7 +4,28 @@ use nethacked_dungeon::Room;
 use nethacked_lua::{Error, Lua, Value};
 use nethacked_types::TrapType;
 
+use crate::splev::lua::HostFns;
 use crate::world::SimulationWorld;
+
+mod trapname;
+
+pub use trapname::{get_trapname_bytype, TRAP_TYPES};
+
+/// This card's functions of the table `des`, by the name a level file calls them with.
+// C: sp_lev.c nhl_functions
+pub const DES: HostFns = &[
+    ("altar", lspo_altar),
+    ("corridor", lspo_corridor),
+    ("door", lspo_door),
+    ("engraving", lspo_engraving),
+    ("feature", lspo_feature),
+    ("grave", lspo_grave),
+    ("ladder", lspo_ladder),
+    ("random_corridors", lspo_random_corridors),
+    ("room", lspo_room),
+    ("stair", lspo_stair),
+    ("trap", lspo_trap),
+];
 
 // C: sp_lev.c get_table_roomtype_opt
 pub fn get_table_roomtype_opt(
