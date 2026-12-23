@@ -226,13 +226,14 @@ fn a_hot_level_is_told_and_so_is_leaving_it() {
     let mut w = world();
     w.level.flags.temperature = 1;
     let mut events = Vec::new();
-    w.temperature_change_msg(0, &mut events);
+    let uz0 = w.u_uz();
+    w.temperature_change_msg(0, uz0, &mut events);
     assert_eq!(said(&events), ["It is hot here."]);
     events.clear();
     w.level.flags.temperature = 0;
-    w.temperature_change_msg(1, &mut events);
-    w.temperature_change_msg(-1, &mut events);
-    w.temperature_change_msg(0, &mut events);
+    w.temperature_change_msg(1, uz0, &mut events);
+    w.temperature_change_msg(-1, uz0, &mut events);
+    w.temperature_change_msg(0, uz0, &mut events);
     assert_eq!(
         said(&events),
         ["The heat is gone.", "You are out of the cold."]

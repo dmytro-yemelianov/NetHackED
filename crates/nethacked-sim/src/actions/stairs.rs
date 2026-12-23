@@ -292,6 +292,8 @@ impl SimulationWorld {
 
 mod arrive;
 pub(crate) mod goto;
+mod leave;
+mod news;
 pub(crate) use goto::Arrival;
 
 #[cfg(all(test, feature = "oracle"))]
@@ -310,3 +312,6 @@ mod cache_slot_tests;
 
 #[cfg(test)]
 mod walk_tests;
+
+#[cfg(test)]
+mod ways_tests;

@@ -2,6 +2,7 @@
 //! module, each with what it holds, so that two lanes that add a module merge without a conflict
 //! (`.gitattributes`: `merge=union`); no prose here names the modules.
 
+mod arrival; // what the hero is told when she comes to a level (M6b C3)
 mod bill; // the shop bill and its prices (B1)
 mod cast; // a monster's spells
 mod chat; // the hero's running and travel, #chat and the level's sounds (R1, C1)

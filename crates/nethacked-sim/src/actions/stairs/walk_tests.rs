@@ -8,7 +8,7 @@ use nethacked_data::Prop;
 use nethacked_types::{Coord, Tile};
 
 /// A hero nothing on the way kills, who has her Quest.
-fn hardy(w: &mut SimulationWorld) {
+pub(super) fn hardy(w: &mut SimulationWorld) {
     let hero = &mut w.arena.actors[w.player_id];
     (hero.hp, hero.max_hp) = (30_000, 30_000);
     hero.level = 30;
@@ -27,10 +27,11 @@ fn hardy(w: &mut SimulationWorld) {
     }
     w.pending = None; // "Call a scroll labeled ...:"
     w.quest_state.progress = nethacked_core::QuestProgress::Assigned;
+    w.alignment_record = 50; // C is_pure
 }
 
 /// What is wrong with her on the level she came to.
-fn faults(w: &SimulationWorld) -> Vec<String> {
+pub(super) fn faults(w: &SimulationWorld) -> Vec<String> {
     let mut faults = Vec::new();
     let here = w.hero_coord();
     let tile = w.level.get_tile(here);
@@ -47,7 +48,7 @@ fn faults(w: &SimulationWorld) -> Vec<String> {
 }
 
 /// A few turns on the level, then the level she is on saved, loaded and compared.
-fn stays(w: &mut SimulationWorld, saved: bool) {
+pub(super) fn stays(w: &mut SimulationWorld, saved: bool) {
     for _ in 0..3 {
         hardy(w);
         w.step_player_action(ActionAst::Search);
@@ -91,6 +92,28 @@ fn goes_down(w: &mut SimulationWorld, at: Coord) -> Option<String> {
     Some(lines.collect::<Vec<_>>().join(" "))
 }
 
+/// There is no way into the endgame without the Amulet; with it she comes to the Plane of Earth
+/// whichever level she asked for, and every other level is gone.
+fn goes_to_the_endgame(w: &mut SimulationWorld) -> Vec<String> {
+    let (how, uz) = (Arrival::default(), w.u_uz());
+    let first = (BranchId::ElementalPlanes, 1);
+    w.goto_level_by(first.0, first.1, how, &mut Vec::new());
+    assert_eq!(w.u_uz(), uz, "without the Amulet");
+    let amulet = nethacked_arena::ItemLocation::CarriedBy(w.player_id);
+    let amulet = nethacked_data::create_item_record(
+        nethacked_data::ItemKindId::AMULET_OF_YENDOR,
+        amulet,
+        nethacked_types::Buc::Uncursed,
+    );
+    w.arena.spawn_item(amulet);
+    w.goto_level_by(first.0, first.1, how, &mut Vec::new());
+    assert!(w.is_earthlevel(), "{:?}", w.u_uz());
+    assert!(w.stored_levels.is_empty() && w.stored_worms.is_empty());
+    let faults = faults(w);
+    stays(w, true);
+    faults
+}
+
 /// Every level of `seed`'s game, first down from the first, then back up one.
 fn walk(seed: u64) -> Vec<String> {
     let mut w = SimulationWorld::new_with_seed(seed);
@@ -106,6 +129,9 @@ fn walk(seed: u64) -> Vec<String> {
             if br.end1.dnum != 0 {
                 (br.end1.dnum, br.end1.dlevel) = (0, 12);
             }
+        }
+        if branch == BranchId::ElementalPlanes {
+            wrong.extend(goes_to_the_endgame(&mut w));
         }
         for depth in 1..=last {
             hardy(&mut w);

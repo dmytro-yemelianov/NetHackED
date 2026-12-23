@@ -78,6 +78,7 @@ mod priest;
 pub mod progress;
 pub mod props;
 pub mod question;
+mod questpgr;
 mod ray;
 mod rng;
 mod run;

@@ -776,6 +776,8 @@ unsigned `STRAT_` word. The hero has 2000 hit points; `mongen` is off.
 | `demon-succubus` (C2) | records only `summonmu`'s no-summon return: a succubus (`PM_AMOROUS_DEMON`) next to a female hero: `summonmu` never draws for it (C excludes it) | summonmu |
 | `demon-summon` | a hostile horned devil (a demon that is no balrog and no amorous demon; the card asked for a vrock or hezrou, any such demon does): `summonmu` draws `rn2(16)` and `msummon` summons | summonmu msummon |
 | `demon-bribe` | a peaceful Asmodeus demands gold; the hero answers `100` to the `getlin` | demon_talk msummon |
+| `demon-cuss` | a hostile imp insults the hero: `rn2(5)` of `cuss`, then the two draws of `nhlib.lua`'s shuffle in the pager's own Lua state and `rn2(27)` of the text (C3) | nine insults |
+| `angel-cuss` | a hostile Angel, a lawful minion, threatens her: the shuffle and `rn2(14)` of the text (C3) | eleven threats |
 | `wizard-amulet` (Y1) | the Wizard of Yendor next to a hero who has the Amulet (the wish it gives is answered `nothing`) and a blindfold | strategy tactics mattacku |
 | `wizard-dead` | the hero (+20 long sword) kills him (1 hit point); `intervene` three times, the last a `resurrect`; a seed where C does that (500 turns) | strategy tactics intervene resurrect |
 | `worm-split` (L1) | the hero cuts a long worm of 300 hit points until a cut splits it (`@want in half`) | cutworm mattacku |
