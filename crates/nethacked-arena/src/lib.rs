@@ -20,7 +20,7 @@ pub use slots::Slots;
 const BOULDER: &str = "BOULDER";
 
 /// C `otyp == BOULDER`.
-fn is_boulder(item: &ItemRecord) -> bool {
+pub fn is_boulder(item: &ItemRecord) -> bool {
     matches!(&item.definition, Some(ItemDefinition::Vanilla(symbol)) if symbol == BOULDER)
 }
 

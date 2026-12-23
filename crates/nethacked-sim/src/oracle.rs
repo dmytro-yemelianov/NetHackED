@@ -15,6 +15,7 @@ mod compare;
 mod hero;
 mod hero_state;
 mod level;
+mod levels;
 mod loader;
 mod looks;
 mod mhitm_rows;
@@ -39,6 +40,10 @@ pub use calls::{
 pub use compare::level_diff;
 pub use hero::{hero_diff, hero_fields, SKIPPED_HERO_FIELDS};
 pub use level::{sq_diff, sq_fields};
+pub use levels::{
+    level_diffs, replay_dungeon, replay_dungeon_with, replay_level, replay_level_with, DungeonGame,
+    LevelMode, LevelReport, LevelTrace, Made, Mark, Reach, Seg,
+};
 pub use loader::{mon_by_id, world_from_trace, world_with_skipped, Loader};
 pub use mhitm_rows::{load_mhitm_table, replay_mhitm, MhitmRow};
 pub use mon_fields::SKIPPED_MON_FIELDS;
@@ -332,6 +337,8 @@ pub(crate) struct Tape {
     soft: bool,
     /// The draws taken so far.
     taken: usize,
+    /// The draws are made from raw numbers and written down (a level replay).
+    gen: Option<Box<levels::RawGen>>,
 }
 
 /// What a soft tape unwinds with when Rust's draw is not C's next one.
@@ -352,6 +359,11 @@ impl Tape {
     /// another call, or when a tape that is not open is used up.
     #[track_caller]
     pub(crate) fn take(&mut self, func: &str, args: &[i64]) -> Option<i64> {
+        if let Some(gen) = self.gen.as_mut() {
+            let (value, logged) = gen.take(func, args, std::panic::Location::caller());
+            self.taken += usize::from(logged);
+            return Some(value);
+        }
         let draws = self.draws.as_mut()?;
         if draws.is_empty() && self.open {
             return None;
@@ -407,6 +419,14 @@ impl RawDraws {
 }
 
 impl SimulationWorld {
+    /// Takes `other`'s whole world and keeps this one's tape: a test's stand-in for an engine
+    /// that makes C's level.
+    pub fn adopt(&mut self, other: SimulationWorld) {
+        let replay = std::mem::take(&mut self.replay);
+        *self = other;
+        self.replay = replay;
+    }
+
     /// Raw 64-bit draws: while any are left, rn2(x) is C's RND(x) = next % x
     /// and rnd(x) = next % x + 1; the wrappers draw through them as usual.
     /// A tape, if attached, still wins.
@@ -422,6 +442,7 @@ impl SimulationWorld {
             open: false,
             soft: false,
             taken: 0,
+            gen: None,
         };
     }
 

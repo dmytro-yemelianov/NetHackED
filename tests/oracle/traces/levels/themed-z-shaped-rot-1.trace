@@ -1682,6 +1682,7 @@ rng rnz(25)=33 @start_corpse_timeout mkobj.c:1413
 rng rnz(25)=22 @start_corpse_timeout mkobj.c:1413
 rng rn2(100)=86 @obj_resists zap.c:1470
 rng rn2(21)=9 @nhl_random nhlua.c:948
+msg oracle kit: themed room made
 rng rn2(4)=3 @rnd_rect rect.c:106
 rng rn2(100)=49 @nhl_random nhlua.c:948
 rng rn2(68)=59 @lspo_map sp_lev.c:6154
@@ -1712,6 +1713,7 @@ rng rn2(12)=1 @nhl_rn2 nhlua.c:930
 rng rn2(13)=4 @nhl_rn2 nhlua.c:930
 rng rn2(14)=5 @nhl_rn2 nhlua.c:930
 rng rn2(100)=48 @nhl_random nhlua.c:948
+msg oracle kit: themed room made
 rng rn2(4)=3 @rnd_rect rect.c:106
 rng rn2(100)=0 @nhl_random nhlua.c:948
 rng rn2(68)=18 @lspo_map sp_lev.c:6154
@@ -1739,6 +1741,7 @@ rng rn2(13)=11 @lspo_map sp_lev.c:6164
 rng rn2(100)=42 @nhl_random nhlua.c:948
 rng rnd(7)=4 @litstate_rnd mkmap.c:446
 rng rn2(77)=59 @litstate_rnd mkmap.c:446
+msg oracle kit: themed room made
 rng rn2(4)=0 @rnd_rect rect.c:106
 rng rn2(100)=3 @nhl_random nhlua.c:948
 rng rn2(68)=64 @lspo_map sp_lev.c:6154
@@ -1748,6 +1751,7 @@ rng rn2(13)=9 @lspo_map sp_lev.c:6164
 rng rn2(100)=86 @nhl_random nhlua.c:948
 rng rnd(7)=1 @litstate_rnd mkmap.c:446
 rng rn2(77)=0 @litstate_rnd mkmap.c:446
+msg oracle kit: themed room made
 rng rn2(4)=3 @rnd_rect rect.c:106
 rng rn2(2)=0 @makerooms mklev.c:404
 rng rn2(100)=59 @nhl_random nhlua.c:948
@@ -2178,6 +2182,7 @@ rng rn2(68)=12 @lspo_map sp_lev.c:6154
 rng rn2(13)=11 @lspo_map sp_lev.c:6164
 rng rn2(68)=59 @lspo_map sp_lev.c:6154
 rng rn2(13)=9 @lspo_map sp_lev.c:6164
+msg oracle kit: themed room made
 rng rn2(7)=6 @generate_stairs_find_room mklev.c:2245
 rng rn2(7)=2 @somex mkroom.c:668
 rng rn2(5)=1 @somey mkroom.c:674
