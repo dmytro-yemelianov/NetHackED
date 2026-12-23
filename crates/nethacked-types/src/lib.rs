@@ -589,18 +589,8 @@ impl Intrinsics {
         }
     }
 
-    pub const fn with_blind(mut self) -> Self {
-        self.blind = true;
-        self
-    }
-
     pub const fn with_fire_resistance(mut self) -> Self {
         self.fire_resistance = true;
-        self
-    }
-
-    pub const fn with_cold_resistance(mut self) -> Self {
-        self.cold_resistance = true;
         self
     }
 
@@ -609,23 +599,8 @@ impl Intrinsics {
         self
     }
 
-    pub const fn with_magic_resistance(mut self) -> Self {
-        self.magic_resistance = true;
-        self
-    }
-
     pub const fn with_see_invisible(mut self) -> Self {
         self.see_invisible = true;
-        self
-    }
-
-    pub const fn with_telepathy(mut self) -> Self {
-        self.telepathy = true;
-        self
-    }
-
-    pub const fn with_fast(mut self) -> Self {
-        self.fast = true;
         self
     }
 
@@ -826,13 +801,6 @@ pub struct Hero {
     #[serde(default)]
     pub skills: SkillTree,
     pub mount: Option<MountState>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct PolypileResult {
-    pub transformed: usize,
-    pub destroyed: usize,
-    pub unchanged: usize,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]

@@ -172,15 +172,6 @@ impl ItemDef {
         self.generation_weight_missing = false;
     }
 
-    /// Returns the weapon base dice (small, large) for melee combat.
-    pub fn weapon_damage_dice(&self) -> Option<(u32, u32)> {
-        if self.damage_small.1 > 0 || self.damage_large.1 > 0 {
-            Some((self.damage_small.1, self.damage_large.1))
-        } else {
-            None
-        }
-    }
-
     /// C `objects[].oc_material == FLESH` and not an egg: what eating breaks vegetarian conduct with
     /// (eat.c:2999-3010 `start_eating`; a corpse is `FLESH` too). A pack item has no C kind and no material.
     // C: eat.c doeat (case FLESH, otyp != EGG)

@@ -27,22 +27,6 @@ impl LightSource {
         }
     }
 
-    pub fn new_magic_lamp() -> Self {
-        Self {
-            radius: OIL_LAMP_RADIUS,
-            fuel: u32::MAX,
-            is_lit: false,
-        }
-    }
-
-    pub fn new_candle(fuel: u32) -> Self {
-        Self {
-            radius: CANDLE_RADIUS,
-            fuel,
-            is_lit: false,
-        }
-    }
-
     /// Check if the light source is actively illuminating.
     pub fn is_active(&self) -> bool {
         self.is_lit && self.fuel > 0

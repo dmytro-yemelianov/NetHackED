@@ -887,20 +887,6 @@ impl Messages {
         }
     }
 
-    pub fn trap_disarmed(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You successfully disarmed the trap.",
-            Locale::Uk => "Вам вдалося успішно знешкодити пастку.",
-        }
-    }
-
-    pub fn no_trap(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "There is no trap here to disarm.",
-            Locale::Uk => "Тут немає пастки для знешкодження.",
-        }
-    }
-
     pub fn quiver_empty(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "You have nothing quivered.",

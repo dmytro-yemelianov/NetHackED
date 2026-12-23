@@ -65,16 +65,7 @@ pub enum RunMode {
     Run,
 }
 
-impl RunMode {
-    /// C's `context.run` value.
-    pub fn context_run(self) -> u8 {
-        match self {
-            Self::Shift => 1,
-            Self::Rush => 2,
-            Self::Run => 3,
-        }
-    }
-}
+impl RunMode {}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ActionAst {

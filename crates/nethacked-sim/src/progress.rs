@@ -22,14 +22,6 @@ pub const A_DEX: usize = 3;
 pub const A_CON: usize = 4;
 pub const A_CHA: usize = 5;
 
-/// Erosion kind for armor (C ERODE_RUST, ERODE_CORRODE, ERODE_ROT).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ErosionKind {
-    Rust,
-    Corrode,
-    Rot,
-}
-
 /// The hero's attributes and experience bookkeeping (C `u.acurr`/`u.amax`,
 /// `u.uexp`, `u.uhpinc[]`, `u.ueninc[]`, `u.aexe[]`, `go.oldcap`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

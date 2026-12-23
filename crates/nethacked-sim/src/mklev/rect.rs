@@ -27,13 +27,6 @@ impl SimulationWorld {
         };
     }
 
-    /// C `free_rect()`.
-    // C: rect.c free_rect
-    pub fn free_rect(&mut self) {
-        self.mklev_globals.rect = Vec::new();
-        self.mklev_globals.rect_cnt = 0;
-    }
-
     /// The live rectangles, `rect[0..rect_cnt]`.
     fn live_rects(&self) -> &[NhRect] {
         let g = &self.mklev_globals;

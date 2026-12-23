@@ -248,10 +248,4 @@ impl<H> Lua<H> {
     pub fn pin(&mut self, v: &Value) {
         self.pinned.push(v.clone());
     }
-
-    pub fn unpin(&mut self, v: &Value) {
-        if let Some(i) = self.pinned.iter().rposition(|p| p == v) {
-            self.pinned.remove(i);
-        }
-    }
 }
