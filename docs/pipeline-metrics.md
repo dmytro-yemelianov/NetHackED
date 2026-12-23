@@ -605,3 +605,28 @@ At list prices, by `pipeline_metrics.py`, from the plan review of M6b to the rev
 - **The engine's own tests showed none of it.** Every lane ran them, and they build with that feature.
 - **The second full check (ec9f703f) passed all 74 steps.**
 - **The total is $158.6 for 47 agents.** It leaves out C2, which is still running, and this page's own agent.
+
+## Gate 2 of M6b (2026-12-23)
+
+At list prices, by `pipeline_metrics.py`, from 2026-12-23T05:23:50 (the time of the tag `m6b-gate-1`) to the review of gate 2. The orchestrator's row covers the whole run since then.
+
+| Group | Agents | Dollars | Active minutes | Note |
+|---|---:|---:|---:|---|
+| Card C2 | 1 | 27.6 | 171.8 | |
+| Card V1 | 1 | 10.3 | 68.4 | |
+| Card C3 | 1 | 6.7 | 64.3 | |
+| Fix I2 | 1 | 1.7 | 89.8 | |
+| Review, find:cutover | 1 | 2.8 | 5.8 | |
+| Review, find:overview | 1 | 1.7 | 4.1 | |
+| Review, find:arrival | 1 | 1.8 | 4.7 | |
+| Review, verify:arrival | 1 | 0.4 | 1.1 | |
+| Review, verify:overview | 1 | 0.5 | 1.5 | |
+| Review, verify:cutover | 1 | 0.6 | 1.4 | |
+| Repairs R2 and R3 | 1 | 12.3 | 100.0 | one agent; it also began R4, so this row was still growing |
+| The orchestrator | 1 | 11.3 | | |
+
+- **No finding of the review was refuted.** The review found 7 defects.
+- **The work of repairing them and I2 found 6 more, GR24-8 to GR24-13 in `docs/findings.md`.**
+- **check-all of 89f8f981 passed all 76 steps.** The test log of that run has 4506 tests: 4503 passed, none failed, 3 ignored.
+- **`#[test]` went from 4231 at `m6b-gate-1` to 4236 at 89f8f981, and `#[ignore` from 4 to 3.**
+- **A1, Q1 and R4 are still running and are not counted, and this page's own agent is left out.**
