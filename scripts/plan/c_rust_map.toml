@@ -308,6 +308,9 @@ altarmask = { rust = "Tile::Altar", seen = "crates/nethacked-types/src/tile.rs T
 "gl.luathemes" = { rust = "self.nhl_init_themes({0})", seen = "crates/nethacked-sim/src/splev/lua/themes.rs nhl_init_themes" }
 "gi.in_mklev" = { rust = "self.in_mklev", seen = "crates/nethacked-sim/src/world.rs in_mklev" }
 "svl.level.buriedobjlist" = { rust = "self.buriedobjlist()", seen = "crates/nethacked-sim/src/dig/bury.rs buriedobjlist" }
+# From the `map:` lines of report L2
+"gm.min_rx" = { rust = "self.flooded_bounds({0}, {1}, {2})", seen = "crates/nethacked-sim/src/splev/map/room.rs flooded_bounds" }
+"svl.level.flags.corrmaze" = { rust = "self.level.flags.corrmaze", seen = "crates/nethacked-sim/src/splev/map/maze.rs corrmaze" }
 
 [call]
 # M4 object state (X1)

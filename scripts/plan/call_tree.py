@@ -319,6 +319,9 @@ class Rust:
         self.stubs = defaultdict(set)     # C key -> rust fn indices whose body is `self.entered_stub(..)`: no port
         self.stub_fns = set()
         self.host_fns = set()             # names of the Rust fns that a `HostFns` table registers for Lua
+        for p in Path(crates).glob("*/src/**/*.rs"):  # a file that has the table alone holds no fn
+            for table in HOST_FNS.findall(p.read_text(errors="replace")):
+                self.host_fns |= set(HOST_FN.findall(table))
         texts = {}
         by_file = defaultdict(list)
         for i, f in enumerate(fns):
@@ -327,8 +330,6 @@ class Rust:
         for rel, idx in by_file.items():
             lines = (Path(crates) / rel).read_text(errors="replace").split("\n")
             texts[rel] = lines
-            for table in HOST_FNS.findall("\n".join(lines)):
-                self.host_fns |= set(HOST_FN.findall(table))
             parts = rel.split("/")
             # a test item is what rust-calls flags (its own cfg span); the file decides only under tests/, or a
             # `*_tests.rs` outside src/

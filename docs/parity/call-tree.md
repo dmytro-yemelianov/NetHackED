@@ -11,16 +11,16 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
 | done | 2228 | 1705 | 523 | 18,277 | 64 | 536 |
-| M6b | 338 | 121 | 217 | 7,555 | 24 | 29 |
+| M6b | 338 | 121 | 217 | 7,555 | 13 | 27 |
 | M6c | 72 | 18 | 54 | 2,144 | 11 | 18 |
 | M7 | 990 | 366 | 624 | 28,173 | 260 | 184 |
 | M8 | 262 | 28 | 234 | 10,120 | 19 | 31 |
-| ui | 1185 | 142 | 1043 | 30,650 | 20 | 52 |
-| **all** | 5075 | 2380 | 2695 | 96,919 | 398 | 850 |
+| ui | 1185 | 142 | 1043 | 30,650 | 9 | 50 |
+| **all** | 5075 | 2380 | 2695 | 96,919 | 376 | 846 |
 
 ## The plan's tree (M6b)
 
-415 functions on the cards' **Ports** lines, 142 ported; 66 calls their Rust does not make and no marker excuses (39 observable, the rest silent; silent ones in italics); 28 unported functions they reach (1,397 C lines), 0 of them without an owner.
+415 functions on the cards' **Ports** lines, 142 ported; 40 calls their Rust does not make and no marker excuses (17 observable, the rest silent; silent ones in italics); 28 unported functions they reach (1,397 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -84,16 +84,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### G1
 
-94 ports, 93 ported, 30 missing calls, 142 unported functions reached.
+94 ports, 93 ported, 4 missing calls, 142 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | nhlua.c `nhl_deltrap` | *`t_at`* |
 | nhlua.c `nhl_getmap` | *`t_at`* |
 | nhlua.c `nhl_gettrap` | *`t_at`* |
-| nhlua.c `nhl_init` | `lspo_drawbridge` (table), `lspo_exclusion` (table), `lspo_gas_cloud` (table), `lspo_levregion` (table), `lspo_map` (table), `lspo_mazewalk` (table), `lspo_region` (table), `lspo_replace_terrain` (table), `lspo_teleport_region` (table), `lspo_terrain` (table), `lspo_wall_property` (table), *`lspo_non_diggable` (table)*, *`lspo_non_passwall` (table)* |
 | sp_lev.c `is_ok_location` | *`on_level`* |
-| sp_lev.c `l_register_des` | `lspo_drawbridge` (table), `lspo_exclusion` (table), `lspo_gas_cloud` (table), `lspo_levregion` (table), `lspo_map` (table), `lspo_mazewalk` (table), `lspo_region` (table), `lspo_replace_terrain` (table), `lspo_teleport_region` (table), `lspo_terrain` (table), `lspo_wall_property` (table), *`lspo_non_diggable` (table)*, *`lspo_non_passwall` (table)* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -818,7 +816,6 @@ Silent calls are in italics.
 | nhlua.c `nhl_deltrap` | *`t_at`* |
 | nhlua.c `nhl_getmap` | *`t_at`* |
 | nhlua.c `nhl_gettrap` | *`t_at`* |
-| nhlua.c `nhl_init` | *`lspo_non_diggable` (table)*, *`lspo_non_passwall` (table)*, `lspo_drawbridge` (table), `lspo_exclusion` (table), `lspo_gas_cloud` (table), `lspo_levregion` (table), `lspo_map` (table), `lspo_mazewalk` (table), `lspo_region` (table), `lspo_replace_terrain` (table), `lspo_teleport_region` (table), `lspo_terrain` (table), `lspo_wall_property` (table) |
 | o_init.c `setgemprobs` | *`ledger_no`* |
 | objnam.c `doname_base` | *`artifact_light`*, *`count_contents`* |
 | objnam.c `readobjnam` | *`consume_oeaten`*, *`genus`*, *`is_quest_artifact`*, *`nartifact_exist`*, *`zombie_form`*, `obj_extract_self` |
@@ -916,7 +913,6 @@ Silent calls are in italics.
 | sounds.c `yelp` | *`nomul`* |
 | sp_lev.c `create_monster` | *`block_point`*, *`christen_monst`*, *`does_block`*, *`inside_room`*, *`name_to_mon`*, *`place_monster`*, *`set_mon_data`*, *`validvamp`*, `discard_minvent`, `get_location_coord`, `get_location`, `mdrop_special_objs`, `mgender_from_permonst`, `mk_roamer`, `mkclass`, `newcham`, `select_newcham_form`, `set_mimic_sym` |
 | sp_lev.c `is_ok_location` | *`on_level`* |
-| sp_lev.c `l_register_des` | *`lspo_non_diggable` (table)*, *`lspo_non_passwall` (table)*, `lspo_drawbridge` (table), `lspo_exclusion` (table), `lspo_gas_cloud` (table), `lspo_levregion` (table), `lspo_map` (table), `lspo_mazewalk` (table), `lspo_region` (table), `lspo_replace_terrain` (table), `lspo_teleport_region` (table), `lspo_terrain` (table), `lspo_wall_property` (table) |
 | sp_lev.c `lspo_map` | *`mapfrag_free`*, *`selection_free`* |
 | sp_lev.c `lspo_region` | *`selection_free`* |
 | sp_lev.c `lspo_replace_terrain` | *`mapfrag_free`*, *`selection_free`* |
