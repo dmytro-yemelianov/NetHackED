@@ -109,6 +109,7 @@ jobs:
           sparse-checkout-cone-mode: false
       - run: python3 scripts/upstream.py check
       - run: python3 scripts/extract/c_tables.py --check
+      - run: python3 scripts/extract/c_dat.py --check
       - run: C_LOGIC_NO_CLANG=1 python3 scripts/tests/test_c_logic.py
       - run: python3 scripts/extract/c_logic.py --check
       - run: C_LOGIC_NO_CLANG=1 python3 scripts/tests/test_sheet_skeleton.py
