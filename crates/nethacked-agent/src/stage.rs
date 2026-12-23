@@ -25,7 +25,8 @@
 //!
 //! `worn` is one of `wield`, `quiver`, `armor`, `ring_left`, `ring_right`,
 //! `amulet`. Everything is checked before anything changes, so a refused
-//! stage leaves the world as it was. Items are never merged into a carried
+//! stage leaves the world as it was (one that only the game refuses, at
+//! `goto`, is put back). Items are never merged into a carried
 //! stack; gold goes into the purse. The effects go through the engine's own
 //! functions (`setworn`, the `_on` functions, `find_ac`, `set_intrinsic`, the
 //! monster records). `terrain` (`stage_terrain.rs`) lays squares around her.
