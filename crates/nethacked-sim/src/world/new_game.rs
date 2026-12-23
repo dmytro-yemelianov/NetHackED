@@ -85,6 +85,9 @@ impl SimulationWorld {
             worms: Default::default(),
             stored_worms: Vec::new(),
             dungeon: Default::default(),
+            lev_message: None,
+            achieveo: Default::default(),
+            making: None,
             carry: Default::default(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),

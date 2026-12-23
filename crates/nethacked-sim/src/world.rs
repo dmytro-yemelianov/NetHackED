@@ -235,6 +235,15 @@ pub struct SimulationWorld {
     /// `svm.mapseenchn`; empty until `init_dungeons` (X1).
     #[serde(default, skip_serializing_if = "crate::dungeon::Dungeon::is_default")]
     pub dungeon: crate::dungeon::Dungeon,
+    /// `gl.lev_message`: what `des.message` said, until the hero arrives.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lev_message: Option<String>,
+    /// C `svc.context.achieveo`: the prizes of the Mines and Sokoban.
+    #[serde(default, skip_serializing_if = "crate::splev::Achieveo::is_default")]
+    pub achieveo: crate::splev::Achieveo,
+    /// The level in the making, the interpreter's host state; not saved.
+    #[serde(skip)]
+    pub making: Option<Box<crate::splev::LevelMaking>>,
     /// What the hero sees for the moment; not saved, stale by default.
     #[serde(skip)]
     pub vision: crate::sight::Vision,

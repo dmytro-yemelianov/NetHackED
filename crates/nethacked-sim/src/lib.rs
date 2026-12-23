@@ -89,6 +89,7 @@ pub mod sight;
 mod sit;
 mod skills;
 mod sounds;
+pub mod splev;
 mod steal;
 mod stubs;
 mod teleport;

@@ -19,6 +19,12 @@ pub enum EngravingMedium {
 pub struct Engraving {
     pub text: String,
     pub medium: EngravingMedium,
+    /// C `guardobjects`: an Elbereth that scares while an object lies on it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub guardobjects: bool,
+    /// C `nowipeout`: the engraving does not degrade.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub nowipeout: bool,
 }
 
 impl Engraving {
@@ -26,11 +32,17 @@ impl Engraving {
         Self {
             text: text.into(),
             medium,
+            guardobjects: false,
+            nowipeout: false,
         }
     }
 
     /// Degrades engraving through trampling/smudging.
+    // C: engrave.c wipe_engr_at
     pub fn smudge(&self) -> Option<Self> {
+        if self.nowipeout {
+            return Some(self.clone());
+        }
         match self.medium {
             EngravingMedium::Burned | EngravingMedium::Headstone => Some(self.clone()),
             EngravingMedium::Carved(d) => {
@@ -38,8 +50,8 @@ impl Engraving {
                     None
                 } else {
                     Some(Self {
-                        text: self.text.clone(),
                         medium: EngravingMedium::Carved(d - 1),
+                        ..self.clone()
                     })
                 }
             }
@@ -48,8 +60,8 @@ impl Engraving {
                     None
                 } else {
                     Some(Self {
-                        text: self.text.clone(),
                         medium: EngravingMedium::Marked(d - 1),
+                        ..self.clone()
                     })
                 }
             }
@@ -58,8 +70,8 @@ impl Engraving {
                     None
                 } else {
                     Some(Self {
-                        text: self.text.clone(),
                         medium: EngravingMedium::Dust(d - 1),
+                        ..self.clone()
                     })
                 }
             }
