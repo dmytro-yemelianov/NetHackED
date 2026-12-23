@@ -82,6 +82,7 @@ impl SimulationWorld {
         self.reset_occupations();
         self.run_stops_on(to);
         self.tread_disturbs_zombies();
+        self.update_memory(); // vision_recalc(1): the view from here, before what happens here
         self.spoteffects(from, to, &mut events);
         self.scheduler.hero_act(move_cost);
         events

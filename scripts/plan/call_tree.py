@@ -62,8 +62,10 @@ GLYPH_MINES = {(f, "In_mines") for f in (
 # M6b C3: `makelevel`'s guard against a game without dungeons, which `new_game` has made, and the quest's locate
 # level, which the engine keeps in its topology (mklev.c:1262, 1280); a migrant keeps its dungeon and its level, no
 # ledger number (dog.c:942); the end page is the frontends' (end.c:1535, nethacked-agent rip.rs)
-# M6b V1: a look records the ground she sees (`update_memory` writes `last_seen`), and a square she feels is
-# recorded by `_map_location`'s port (display.c:469); the end's pages are the frontends' (endpages.rs `overview_page`)
+# M6b V1: a look records the ground she sees: `update_memory` writes `last_seen` after her step and before what the
+# square does to her (hack.c:2972), when she leaves a level (do.c:1625) and at the end of an action that took time;
+# a square she feels is recorded by `_map_location`'s port (display.c:469); the end's pages are the frontends'
+# (endpages.rs `overview_page`)
 NO_CALL = {("picking_lock", "picklock"), ("picking_at", "picklock"), ("dipfountain", "delobj"),
            ("l_obj_gc", "obj_extract_self"),
            ("makelevel", "init_dungeons"), ("makelevel", "find_level"),
