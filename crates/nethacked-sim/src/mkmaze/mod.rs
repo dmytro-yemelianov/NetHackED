@@ -10,6 +10,7 @@ mod water;
 
 use nethacked_arena::DLevel;
 use nethacked_data::{ItemKindId, MonsterSpeciesId};
+use nethacked_dungeon::room::NO_ROOM;
 use nethacked_types::{Coord, ItemClass, TrapType};
 
 use crate::events::GameEvent;
@@ -18,8 +19,7 @@ use crate::mon_types::MmFlags;
 use crate::splev::lua::location::{X_MAZE_MAX, Y_MAZE_MAX};
 use crate::world::{say, SimulationWorld};
 
-/// C `mkstairs`' null `croom`, and column 0, which is no place.
-const NO_ROOM: usize = 0;
+/// Column 0, which is no place.
 const NOWHERE: Coord = Coord { x: 0, y: 0 };
 
 impl SimulationWorld {
@@ -28,7 +28,7 @@ impl SimulationWorld {
     // C: mkmaze.c makemaz
     pub fn makemaz(&mut self, s: &str, events: &mut Vec<GameEvent>) {
         let mut protofile = self.maze_protofile(s);
-        // not modelled: SPLEVTYPE, the variant that debug mode asks for (the interface)
+        // not modelled: SPLEVTYPE, the variant that debug mode asks for (M8)
         if !protofile.is_empty() {
             self.check_ransacked(&protofile);
             protofile.push_str(".lua"); // C LEV_EXT
@@ -82,7 +82,7 @@ impl SimulationWorld {
             self.wallification(2, 2, X_MAZE_MAX, Y_MAZE_MAX);
         }
         let mm = self.place_in_maze();
-        self.mkstairs(mm, true, NO_ROOM, false);
+        self.mkstairs(mm, true, usize::from(NO_ROOM), false);
         if invocation {
             // choose "vibrating square" location
             self.pick_vibrasquare_location();
@@ -91,7 +91,7 @@ impl SimulationWorld {
             }
         } else {
             let mm = self.place_in_maze();
-            self.mkstairs(mm, false, NO_ROOM, false);
+            self.mkstairs(mm, false, usize::from(NO_ROOM), false);
         }
         // place branch stair or portal
         self.place_branch(self.Is_branchlev(self.u_uz()), NOWHERE);

@@ -1,10 +1,10 @@
 //! C `mkmaze.c`: a stair, a portal, a branch or the hero somewhere in a region of the level.
 
-use nethacked_dungeon::{DestArea, Rect};
+use nethacked_dungeon::{room::NO_ROOM, DestArea, Rect};
 use nethacked_types::LevelRegionType::{self, *};
 use nethacked_types::{Coord, Tile, COLNO, ROWNO};
 
-use super::{Leads, NOWHERE, NO_ROOM};
+use super::{Leads, NOWHERE};
 use crate::events::GameEvent;
 use crate::mtravel::RLOC_NOMSG;
 use crate::splev::RegionArea;
@@ -164,7 +164,9 @@ impl SimulationWorld {
                     self.mkportal(x, y, lev.dnum, lev.dlevel);
                 }
             }
-            DownStair | UpStair => self.mkstairs(c, what.rtype == UpStair, NO_ROOM, false),
+            DownStair | UpStair => {
+                self.mkstairs(c, what.rtype == UpStair, usize::from(NO_ROOM), false)
+            }
             Branch => self.place_branch(self.Is_branchlev(self.u_uz()), c),
             MonGen => {}
         }
