@@ -216,6 +216,7 @@ mod travel_tests;
 mod untrap_tests;
 mod vault_tests;
 mod wake_tests;
+mod walls_tests;
 mod wand_backfire_tests;
 mod wand_of_nothing_recharge;
 mod water_tests;

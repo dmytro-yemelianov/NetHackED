@@ -139,7 +139,7 @@ fn every_new_trace_replays_without_a_panic() {
 
 /// The traces that agree with C to their end, and how many commands that is.
 #[rustfmt::skip]
-const WHOLE: [(&str, usize); 24] = [
+const WHOLE: [(&str, usize); 23] = [
     ("run-fork", 19),
     ("run-smallg", 8),
     ("run-travel", 22),
@@ -163,13 +163,12 @@ const WHOLE: [(&str, usize); 24] = [
     ("temple-none", 8),
     ("temple-pious", 8),
     ("vault-croesus", 40),
-    ("vault-stay", 50),
 ];
 
 /// Of each other trace: the commands that agree with C, what is at the first that does not (the
 /// stub it entered, or a part of the difference's text), and who owns it.
 #[rustfmt::skip]
-const STOPS: [(&str, usize, &str, &str); 22] = [
+const STOPS: [(&str, usize, &str, &str); 23] = [
     ("level-door-01", 0, "\"^V\"", "card L1: the levels of the key ^V"),
     ("level-door-02", 0, "\"^V\"", "card L1: the levels of the key ^V"),
     ("level-door-03", 0, "\"^V\"", "card L1: the levels of the key ^V"),
@@ -191,7 +190,8 @@ const STOPS: [(&str, usize, &str, &str); 22] = [
     ("shop-useup-quaff", 8, "peffect_healing", "M7: the potion of healing"),
     ("shop-useup-zap", 8, "up or down", "M7: a zap downwards"),
     ("temple-cross", 8, "13 draws", "M8: the bones of the hero"),
-    ("vault-fred", 39, "newsym", "M8: the impossible() of C for a square off the map"),
+    ("vault-fred", 29, "\"fakecorr\":[[21,3,1,2]]", "card X2: the wall modes of a trace's flags, which the loader does not read"),
+    ("vault-stay", 29, "\"fakecorr\":[[21,3,1,2]]", "card X2: the wall modes of a trace's flags, which the loader does not read"),
 ];
 
 /// Each of the 46 traces stops where the tables say, not before and not beyond: a card that moves
