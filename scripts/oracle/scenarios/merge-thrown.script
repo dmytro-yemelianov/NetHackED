@@ -1,6 +1,7 @@
 ; merge-thrown: throw one unknown dagger down, then merge it back after the stack became known; the comment at invent.c:935 says the line is withheld for a thrown item
-; Replayed by nobody yet; evidence for F69 (invent.c:938-940, merged).
+; Evidence for F69 (merged, addinv_core0): C 5.0.0 printed the line, upstream b79505b3f2 withholds it.
 @lua merge-learn
+@want dagger \(2 in total\)
 @timeout 60
 setup
 probe

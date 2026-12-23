@@ -176,12 +176,15 @@ fn a_thrown_dagger_merges_without_the_line() {
     let said = act(&mut w, ActionAst::PickUp);
     assert_eq!(said, ["a - a dagger (3 in total)."]);
 
-    // `addinv` forgets how it was lost before it merges, so a pick up that
-    // teaches says so; a missile that returns to its stack does not
+    // nor does one that teaches: a pick up, or a missile that returns to its
+    // stack
     throw_down(&mut w);
     let thrown = w.arena.items_at_floor(HERE)[0];
     w.arena.items[thrown].obj.known = true;
-    assert_eq!(act(&mut w, ActionAst::PickUp)[0], LEARN);
+    let said = act(&mut w, ActionAst::PickUp);
+    assert_eq!(said, ["a - a +0 dagger (3 in total)."]);
+    let how = w.arena.items[w.invent()[0]].obj.how_lost;
+    assert_eq!(how, HowLost::None);
     let one = floor(&mut w, K::DAGGER, 1, HERE);
     let o = &mut w.arena.items[one].obj;
     (o.dknown, o.how_lost) = (true, HowLost::Thrown);

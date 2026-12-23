@@ -1,7 +1,7 @@
 ; f92: a rock mole (likes gems, no hands) walks onto a stack of 8 gems, in the hero's sight, and can lift only one of them.
-; Evidence for F92 (mon.c:1888-1900: distant_name(otmp) runs after splitobj, on the stack left on the floor).
+; Evidence for F92 (mon.c mpickstuff): C 5.0.0 named the stack left on the floor, upstream 7bd0cb3457 names what was taken.
 @lua f92
-@want ^msg The rock mole picks up
+@want ^msg The rock mole picks up a gem
 @retry 12
 @turns
 @calls mpickstuff

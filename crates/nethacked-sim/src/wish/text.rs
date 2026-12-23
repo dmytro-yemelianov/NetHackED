@@ -91,10 +91,9 @@ pub(crate) fn strstri(s: &[u8], sub: &str) -> Option<usize> {
     places.position(|place| place.eq_ignore_ascii_case(sub.as_bytes()))
 }
 
-/// C `strsubst(s, orig, new)`, but in any case: C looks for `orig` as it is
-/// written, and its callers here loop forever on "Helmet" (see `wishymatch`).
-// C: hacklib.c strsubst
-pub(super) fn strsubst(s: &[u8], orig: &str, new: &str) -> Vec<u8> {
+/// C `strsubsti(s, orig, new)`: the first `orig`, in any case, becomes `new`.
+// C: hacklib.c strsubsti
+pub(super) fn strsubsti(s: &[u8], orig: &str, new: &str) -> Vec<u8> {
     match strstri(s, orig) {
         Some(p) => [&s[..p], new.as_bytes(), &s[p + orig.len()..]].concat(),
         None => s.to_vec(),

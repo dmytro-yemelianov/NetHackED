@@ -1,0 +1,27 @@
+From: 7bd0cb3457dca63f3c9aef0426c547e7a47e2467
+Subject: fix #1787 pickup message, correct meatcorpse change
+Date: 2026-12-13
+Why: a monster's pick up names what it took, not what is left (F92)
+
+diff --git a/src/mon.c b/src/mon.c
+index 8923ddc07fce6237518c23a71f1d17a2b400e616..08459b2c3375adfac751a9e2d6d5331b600a2b5e 100644
+--- a/src/mon.c
++++ b/src/mon.c
+@@ -1695,7 +1695,7 @@ meatcorpse(
+         if (cansee(x, y) && canseemon(mtmp)) {
+             /* call distant_name() for its possible side-effects even if
+                the result won't be printed */
+-            char *otmpname = distant_name(otmp3, doname);
++            char *otmpname = distant_name(otmp, doname);
+ 
+             if (flags.verbose)
+                 pline_mon(mtmp, "%s eats %s!",
+@@ -1892,7 +1892,7 @@ mpickstuff(struct monst *mtmp)
+                 /* call distant_name() for its possible side-effects even
+                    if the result won't be printed; do it before the extract
+                    from floor and subsequent pickup by mtmp */
+-                char *otmpname = distant_name(otmp, doname);
++                char *otmpname = distant_name(otmp3, doname);
+ 
+                 if (flags.verbose)
+                     pline_mon(mtmp, "%s picks up %s.",

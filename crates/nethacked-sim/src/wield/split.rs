@@ -64,6 +64,6 @@ impl SimulationWorld {
         parent: ItemId,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        self.merged(parent, child, events)
+        self.merged_split(parent, child, events)
     }
 }

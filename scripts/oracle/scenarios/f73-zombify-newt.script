@@ -1,7 +1,8 @@
 ; f73-zombify-newt: one wish (zombifying newt corpse) by ^W, then 15 turns of waiting; the corpse's timers are dumped (f73-zombify-dump.lua) after the wish and after the waiting
 ; species with no zombie form
-; Evidence for F73 (objnam.c:5222 tests zombie_form(), which gives NON_PM (-1, true) for a species with no form). A human has a zombie form, a newt has none.
+; Evidence for F73, fixed by upstream d0e22290b8 (C 5.0.0 tested zombie_form() for true, which gives NON_PM (-1, true) for a species with no form). A human has a zombie form, a newt has none.
 @lua f73-zombify
+@want ^msg [^\n]*newt corpse
 @timeout 60
 setup
 probe

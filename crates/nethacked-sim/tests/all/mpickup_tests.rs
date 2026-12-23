@@ -286,7 +286,7 @@ fn a_giant_corpse_rolls_for_the_strength_no_monster_gets() {
 }
 
 // C: mon.c:1888-1895, 2026: without hands it carries one of a stack, and the
-// line names what is left of it
+// line names what it took
 #[test]
 fn a_unicorn_takes_one_ruby_of_five() {
     let mut w = hero();
@@ -298,7 +298,7 @@ fn a_unicorn_takes_one_ruby_of_five() {
     assert!(took);
     assert_eq!(w.arena.items[w.minvent(unicorn)[0]].quantity, 1);
     assert_eq!(w.arena.items[stack].quantity, 4);
-    assert_eq!(lines, ["The white unicorn picks up 4 rubies."]);
+    assert_eq!(lines, ["The white unicorn picks up a ruby."]);
 }
 
 // ---- meatmetal (mon.c:1458-1529) ----

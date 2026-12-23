@@ -1425,75 +1425,75 @@ greasy = false
 src = "src/eat.c:143"
 
 [[names]]
-src = "src/invent.c:4789"
+src = "src/invent.c:4808"
 
 [[names]]
 value = "Illegal objects"
-src = "src/invent.c:4789"
+src = "src/invent.c:4808"
 
 [[names]]
 value = "Weapons"
-src = "src/invent.c:4789"
+src = "src/invent.c:4808"
 
 [[names]]
 value = "Armor"
-src = "src/invent.c:4789"
+src = "src/invent.c:4808"
 
 [[names]]
 value = "Rings"
-src = "src/invent.c:4789"
+src = "src/invent.c:4808"
 
 [[names]]
 value = "Amulets"
-src = "src/invent.c:4789"
+src = "src/invent.c:4808"
 
 [[names]]
 value = "Tools"
-src = "src/invent.c:4789"
+src = "src/invent.c:4808"
 
 [[names]]
 value = "Comestibles"
-src = "src/invent.c:4789"
+src = "src/invent.c:4808"
 
 [[names]]
 value = "Potions"
-src = "src/invent.c:4789"
+src = "src/invent.c:4808"
 
 [[names]]
 value = "Scrolls"
-src = "src/invent.c:4789"
+src = "src/invent.c:4808"
 
 [[names]]
 value = "Spellbooks"
-src = "src/invent.c:4789"
+src = "src/invent.c:4808"
 
 [[names]]
 value = "Wands"
-src = "src/invent.c:4789"
+src = "src/invent.c:4808"
 
 [[names]]
 value = "Coins"
-src = "src/invent.c:4789"
+src = "src/invent.c:4808"
 
 [[names]]
 value = "Gems/Stones"
-src = "src/invent.c:4789"
+src = "src/invent.c:4808"
 
 [[names]]
 value = "Boulders/Statues"
-src = "src/invent.c:4789"
+src = "src/invent.c:4808"
 
 [[names]]
 value = "Iron balls"
-src = "src/invent.c:4789"
+src = "src/invent.c:4808"
 
 [[names]]
 value = "Chains"
-src = "src/invent.c:4789"
+src = "src/invent.c:4808"
 
 [[names]]
 value = "Venoms"
-src = "src/invent.c:4789"
+src = "src/invent.c:4808"
 
 [[disco_orders_descr]]
 value = "by order of discovery within each class"

@@ -417,7 +417,7 @@ pub static TINTXTS: &[Tintxt] = &[
     Tintxt { txt: "", nut: 0, fodder: false, greasy: false },
 ];
 
-/// C `names[]` (src/invent.c:4789): the class names of the inventory, by class.
+/// C `names[]` (src/invent.c:4808): the class names of the inventory, by class.
 pub static NAMES: &[Option<&str>] = &[
     None,
     Some("Illegal objects"),
