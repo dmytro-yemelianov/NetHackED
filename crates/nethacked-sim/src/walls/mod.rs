@@ -7,6 +7,7 @@ mod mode;
 mod seen;
 
 pub use angle::wall_angle;
+pub(crate) use mode::SDOOR;
 
 use nethacked_data::symbols::cmap::{S_stone, S_tree};
 use nethacked_types::{Coord, Tile, WallType};

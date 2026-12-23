@@ -137,6 +137,7 @@ impl SimulationWorld {
             // If the monster moved, then update
             self.plight.set_u0(self.hero_coord());
             self.u_on_newpos(to);
+            self.earth_sense(events);
             self.vision.full_recalc = true; // C swallowed(0)
         } else {
             self.shows_up(mon); // newsym

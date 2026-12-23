@@ -12,17 +12,11 @@ use crate::monmove::isok;
 use crate::splev::lua::args::*;
 use crate::splev::lua::coord::get_table_xy_or_coord;
 use crate::splev::lua::location::DRY;
+use crate::splev::map::{
+    BOTTOM, SPLEV_CENTER, SPLEV_H_LEFT, SPLEV_H_RIGHT, SPLEV_LEFT, SPLEV_RIGHT, TOP,
+};
 use crate::splev::MAX_NESTED_ROOMS;
 use crate::world::SimulationWorld;
-
-// sp_lev.c:166-173
-const SPLEV_LEFT: i32 = 1;
-const SPLEV_H_LEFT: i32 = 2;
-const SPLEV_CENTER: i32 = 3;
-const SPLEV_H_RIGHT: i32 = 4;
-const SPLEV_RIGHT: i32 = 5;
-const TOP: i32 = 1;
-const BOTTOM: i32 = 5;
 
 /// C `room` (sp_lev.h): what `des.room` asks for.
 struct AskedRoom {

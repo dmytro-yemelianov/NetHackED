@@ -27,7 +27,7 @@ pub(super) const WM_X_TLBR: u8 = 5;
 pub(super) const WM_X_BLTR: u8 = 6;
 
 /// C `SDOOR` (rm.h:70).
-const SDOOR: i8 = 14;
+pub(crate) const SDOOR: i8 = 14;
 
 /// The level's maker wrote more of the square than its walls' mode and what
 /// the hero saw.

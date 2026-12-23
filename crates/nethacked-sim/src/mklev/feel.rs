@@ -142,12 +142,13 @@ impl SimulationWorld {
     /// C `map_background(x, y, 1)`: the terrain takes the place of what she
     /// remembers.
     // C: display.c map_background
-    fn map_background(&mut self, at: Coord) {
+    pub(crate) fn map_background(&mut self, at: Coord) {
         let (glyph, ground) = (self.terrain_glyph(at), self.ground_at(at));
         self.remember_ground(at, glyph, ground);
     }
 
-    fn remember_ground(&mut self, at: Coord, glyph: (char, u8), ground: SeenGround) {
+    /// The ground is all the hero remembers of the square.
+    pub(crate) fn remember_ground(&mut self, at: Coord, glyph: (char, u8), ground: SeenGround) {
         self.level.remembered_unseen.remove(&at);
         self.level.remember(at, glyph, None);
         let saw = LastSeen {

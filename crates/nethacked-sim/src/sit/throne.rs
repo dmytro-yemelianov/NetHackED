@@ -4,7 +4,7 @@ use nethacked_data::mondata::{eyecount, is_prince};
 use nethacked_data::props::intrinsic::{FROMOUTSIDE, INTRINSIC};
 use nethacked_data::{MonsterSpeciesId as M, Prop};
 use nethacked_i18n::{Messages, ThroneLine as Line};
-use nethacked_types::{BranchId, Coord, Tile};
+use nethacked_types::{Coord, Tile};
 
 use crate::afflict::SICK_ALL;
 use crate::end::Killer;
@@ -25,7 +25,7 @@ impl SimulationWorld {
     // C: sit.c throne_sit_effect
     pub(super) fn throne_sit_effect(&mut self, events: &mut Vec<GameEvent>) -> bool {
         let at = self.hero_coord();
-        let special_throne = self.current_branch == BranchId::VladsTower;
+        let special_throne = self.In_V_tower(self.u_uz());
         if self.rnd(6) > 4 {
             let effect = self.rnd(13);
             let over = match special_throne {

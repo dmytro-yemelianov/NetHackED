@@ -13,7 +13,6 @@ use crate::world::SimulationWorld;
 impl SimulationWorld {
     /// C `rloco(obj)`: puts `obj` on a random square; false if it is gone
     /// (a Rider's corpse revives, water takes it).
-    // not modelled: On_W_tower_level, inside or outside as before (M6b)
     // C: teleport.c rloco
     pub(crate) fn rloco(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
         let rider = self.otyp(obj) == Some(K::CORPSE)
@@ -29,7 +28,7 @@ impl SimulationWorld {
             _ => None,
         };
         self.obj_extract_self(obj);
-        let to = self.rloco_spot(from.is_none());
+        let to = self.rloco_spot(from);
         if self.flooreffects(obj, to, "fall", events) {
             return false;
         }
@@ -40,11 +39,16 @@ impl SimulationWorld {
         true
     }
 
-    /// `rloco`'s square: 4000 tries for a good one, and then the last. What
-    /// `fell` lands where one from above arrives.
+    /// `rloco`'s square: 4000 tries for a good one, and then the last. What fell, `from`
+    /// nowhere, lands where one from above arrives; on the levels of the Wizard's Tower what
+    /// was inside stays inside, and what was outside, outside.
     // C: teleport.c rloco
-    fn rloco_spot(&mut self, fell: bool) -> Coord {
-        let restricted_fall = self.level.dndest.filter(|_| fell);
+    fn rloco_spot(&mut self, from: Option<Coord>) -> Coord {
+        let restricted_fall = self.level.dndest.filter(|_| from.is_none());
+        let tower = self.level.dndest.and_then(|d| d.exclude);
+        let tower = tower.filter(|_| self.On_W_tower_level(self.u_uz()));
+        let inside = |c: Coord| tower.is_some_and(|t| t.within(c));
+        let was_inside = from.is_some_and(inside);
         let mut try_limit = 4000;
         loop {
             let tx = self.rn2(COLNO as u32 - 3) + 2; // rn1(COLNO - 3, 2)
@@ -52,7 +56,9 @@ impl SimulationWorld {
             let to = Coord::new_unchecked(tx as usize, ty as usize);
             try_limit -= 1;
             let lands = |w: &mut Self| {
-                w.goodpos(to, None, MmFlags::NONE) && restricted_fall.is_none_or(|d| d.takes(to))
+                w.goodpos(to, None, MmFlags::NONE)
+                    && restricted_fall.is_none_or(|d| d.takes(to))
+                    && inside(to) == was_inside
             };
             if try_limit == 0 || lands(self) {
                 return to;

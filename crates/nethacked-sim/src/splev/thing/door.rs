@@ -8,15 +8,8 @@ use crate::monmove::isok;
 use crate::splev::lua::args::*;
 use crate::splev::lua::coord::{get_table_xy_or_coord, sp_coord_pack};
 use crate::splev::lua::location::ANY_LOC;
+pub(super) use crate::splev::selection::{W_ANY, W_EAST, W_NORTH, W_RANDOM, W_SOUTH, W_WEST};
 use crate::world::SimulationWorld;
-
-// sp_lev.h:9-14
-pub(super) const W_RANDOM: i32 = -1;
-pub(super) const W_NORTH: i32 = 1;
-pub(super) const W_SOUTH: i32 = 2;
-pub(super) const W_EAST: i32 = 4;
-pub(super) const W_WEST: i32 = 8;
-pub(super) const W_ANY: i32 = W_NORTH | W_SOUTH | W_EAST | W_WEST;
 
 /// The level files' names of the walls.
 // C: sp_lev.c lspo_door, lspo_corridor
@@ -31,6 +24,23 @@ struct RoomDoor {
     wall: i32,
 }
 
+/// The door, or with `secret` the secret door, of a `doormask`.
+fn door_tile(secret: bool, mask: u8) -> Tile {
+    let trapped = mask & D_TRAPPED != 0;
+    if secret {
+        let locked = mask & D_LOCKED != 0;
+        return Tile::SecretDoor { locked, trapped };
+    }
+    let state = match mask & 0xf {
+        D_BROKEN => DoorState::Broken,
+        D_ISOPEN => DoorState::Open,
+        D_CLOSED => DoorState::Closed,
+        D_LOCKED => DoorState::Locked,
+        _ => DoorState::NoDoor,
+    };
+    Tile::Door { state, trapped }
+}
+
 impl SimulationWorld {
     /// C `rnddoor()`: the state of a door.
     // C: sp_lev.c rnddoor
@@ -43,21 +53,7 @@ impl SimulationWorld {
     /// has 5 bits, so `D_SECRET` is lost.
     // C: rm.h doormask
     fn set_doormask(&mut self, at: Coord, secret: bool, mask: u8) {
-        let trapped = mask & D_TRAPPED != 0;
-        let tile = if secret {
-            let locked = mask & D_LOCKED != 0;
-            Tile::SecretDoor { locked, trapped }
-        } else {
-            let state = match mask & 0xf {
-                D_BROKEN => DoorState::Broken,
-                D_ISOPEN => DoorState::Open,
-                D_CLOSED => DoorState::Closed,
-                D_LOCKED => DoorState::Locked,
-                _ => DoorState::NoDoor,
-            };
-            Tile::Door { state, trapped }
-        };
-        self.level.set_tile(at, tile);
+        self.level.set_tile(at, door_tile(secret, mask));
         self.set_rm_flags(at, mask & 0x1f);
     }
 
@@ -138,7 +134,7 @@ impl SimulationWorld {
         let Some(at) = (0..100).find_map(|_| self.door_place(&dd, broom)) else {
             return;
         };
-        if self.level.get_tile(at).can_overwrite_terrain() {
+        if self.set_levltyp(at, door_tile(secret, mask)) {
             self.set_doormask(at, secret, mask);
         }
     }

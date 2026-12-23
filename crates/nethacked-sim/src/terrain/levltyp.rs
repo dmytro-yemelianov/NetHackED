@@ -10,7 +10,6 @@ use crate::world::SimulationWorld;
 
 /// The light of [`SimulationWorld::set_levltyp_lit`]'s square.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[allow(dead_code)] // NoChange and Random are lspo_terrain's
 pub(crate) enum SetLit {
     /// C `SET_LIT_NOCHANGE`.
     NoChange,
@@ -18,6 +17,17 @@ pub(crate) enum SetLit {
     Random,
     /// C's 0 and 1.
     To(bool),
+}
+
+impl SetLit {
+    /// C's number, whose `lit` of a square is one bit.
+    pub(crate) fn of(lit: i32) -> Self {
+        match lit {
+            -2 => Self::NoChange,
+            -1 => Self::Random,
+            lit => Self::To(lit & 1 != 0),
+        }
+    }
 }
 
 /// C `count_level_features()`: the level's fountains and sinks.

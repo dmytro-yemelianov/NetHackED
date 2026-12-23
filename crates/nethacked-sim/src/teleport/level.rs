@@ -1,14 +1,14 @@
 //! The hero's teleport to another level (C teleport.c `level_tele`).
 
-use nethacked_core::branch::level_depth;
+use nethacked_arena::DLevel;
 use nethacked_core::is_sanctum_accessible;
 use nethacked_data::mondata::is_silent;
 use nethacked_i18n::{Messages, SurfaceBy};
 use nethacked_types::BranchId;
 
+use crate::dungeon::branch_level;
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
-use crate::muse::depth_range;
 use crate::question::{TeleportAfter, TeleportStage};
 use crate::sight::UTrapType;
 use crate::world::{say, SimulationWorld};
@@ -109,12 +109,12 @@ impl SimulationWorld {
     // C: teleport.c level_tele
     fn level_tele_chosen(&mut self, newlev: i32, events: &mut Vec<GameEvent>) {
         let mut newlev = newlev;
-        if newlev > 0 && self.current_branch == BranchId::FortLudios {
-            say(events, Messages::you_shudder(self.locale)); // single_level_branch
+        if newlev > 0 && self.single_level_branch(self.u_uz()) {
+            say(events, Messages::you_shudder(self.locale));
             return;
         }
-        if newlev > 0 && self.current_branch == BranchId::Quest {
-            newlev = newlev.saturating_add(level_depth(BranchId::Quest, 1) - 1);
+        if newlev > 0 && self.In_quest(self.u_uz()) {
+            newlev = newlev.saturating_add(self.depth_range(BranchId::Quest).0 - 1);
         }
         self.level_tele_to(newlev, events);
     }
@@ -155,9 +155,11 @@ impl SimulationWorld {
             say(events, Messages::back_to_the_surface(how, self.locale));
             (BranchId::DungeonsOfDoom, 0) // escape the dungeon
         } else if self.current_branch == BranchId::DungeonsOfDoom
-            && newlev > depth_range(BranchId::DungeonsOfDoom).1
+            && newlev > self.depth_range(BranchId::DungeonsOfDoom).1
         {
-            (BranchId::Gehennom, 1) // find_hell
+            let mut hell = DLevel::default();
+            self.find_hell(&mut hell);
+            branch_level(hell)
         } else {
             match self.level_tele_depth(newlev, events) {
                 Some(to) => to,
@@ -217,9 +219,7 @@ impl SimulationWorld {
     }
 
     /// The level of depth `newlev` seen from the hero's dungeon, or `None`
-    /// with the line of a place that cannot be reached. The engine's
-    /// dungeons are shorter than C's.
-    // not modelled: C's own numbers of levels in each dungeon (M6b)
+    /// with the line of a place that cannot be reached.
     // C: teleport.c level_tele
     fn level_tele_depth(
         &mut self,
@@ -227,12 +227,12 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> Option<(BranchId, usize)> {
         let mut newlev = newlev;
-        let quest = self.current_branch == BranchId::Quest;
-        let home = level_depth(BranchId::Quest, 1);
-        let deepest = match self.current_branch {
-            // dunlevs_in_dungeon(&qstart_level): the last of the quest
-            BranchId::Quest | BranchId::GnomishMines => depth_range(self.current_branch).1,
-            _ => depth_range(BranchId::Gehennom).1,
+        let quest = self.In_quest(self.u_uz());
+        let home = self.depth_range(BranchId::Quest).0;
+        let deepest = if quest || self.In_mines(self.u_uz()) {
+            self.depth_range(self.current_branch).1 // the last of the quest or of the Mines
+        } else {
+            self.depth_range(BranchId::Gehennom).1
         };
         // if invocation did not yet occur, teleporting into the last level
         // of Gehennom is forbidden

@@ -1,6 +1,6 @@
 //! The throne of Vlad's tower (sit.c `special_throne_effect`).
 
-use nethacked_arena::ItemLocation;
+use nethacked_arena::{DLevel, ItemLocation};
 use nethacked_data::mondata::is_vampire;
 use nethacked_data::{ItemKindId as K, Prop};
 use nethacked_i18n::ThroneLine as Line;
@@ -36,11 +36,14 @@ impl SimulationWorld {
             }
             8 => {
                 // level teleport to Vibrating Square level
-                let vs_level = self.dunlevs_in_dungeon(BranchId::Gehennom) - 1;
+                let mut vs_level = DLevel::default();
+                self.find_hell(&mut vs_level);
+                let hell = BranchId::ALL[vs_level.dnum as usize];
+                vs_level.dlevel = self.dunlevs_in_dungeon(hell) as i16 - 1;
                 if self.hero_has_amulet() {
                     say(events, Line::Disoriented.text(loc));
                 } else {
-                    let to = (BranchId::Gehennom as i16, vs_level as i16);
+                    let to = (vs_level.dnum, vs_level.dlevel);
                     let post = Line::VeryOutOfPlace.text(loc);
                     self.schedule_goto(to, 0, None, Some(post));
                 }

@@ -27,7 +27,7 @@ mod themes;
 mod u;
 
 pub use des::HostFns;
-pub(crate) use nh_level::nhl_get_xy_params;
+pub(super) use nh_level::nhl_get_xy_params;
 pub use obj::nhl_push_obj;
 
 use nethacked_arena::ItemLocation;
@@ -141,10 +141,6 @@ impl SimulationWorld {
             }
             None => Err(LoadError::NoFile(name.to_owned())),
         };
-        if loaded.is_err() && lua.global("selection").is_nil() {
-            // the mistake is that of a function that is not ported yet (E1)
-            self.entered_stub("l_selection_register");
-        }
         self.nhl_done(lua);
         loaded
     }
@@ -186,14 +182,15 @@ impl SimulationWorld {
         events.append(&mut self.making_mut().events);
         if loaded.is_ok() {
             self.finish_special(events);
+            events.append(&mut self.making_mut().events);
         }
         self.making_mut().coder = None;
         loaded
     }
 
-    /// `load_special` after the file.
-    // C: sp_lev.c load_special
-    fn finish_special(&mut self, events: &mut Vec<GameEvent>) {
+    /// `load_special` after the file, and what `des.finalize_level` does as it does.
+    // C: sp_lev.c load_special, lspo_finalize_level
+    pub(crate) fn finish_special(&mut self, events: &mut Vec<GameEvent>) {
         self.link_doors_rooms();
         self.remove_boundary_syms();
         if self.coder_mut().check_inaccessibles {
@@ -212,7 +209,7 @@ impl SimulationWorld {
         // before premap_detect, or branch stairs are not premapped
         self.fixup_special(events);
         if self.coder_mut().premapped != 0 {
-            self.premap_detect(events);
+            self.premap_detect();
         }
     }
 }

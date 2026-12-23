@@ -26,8 +26,6 @@ struct BreakFlags {
 
 impl SimulationWorld {
     /// C `dissolve_bars(x, y)`: the bars at `at` are gone.
-    // not modelled: Is_special, a special level's bars leave a floor outside
-    // a room too (M6b)
     // C: monmove.c dissolve_bars
     pub(crate) fn dissolve_bars(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
         let tile = if self.level.sq(at).edge {
@@ -35,10 +33,10 @@ impl SimulationWorld {
                 state: DoorState::NoDoor,
                 trapped: false,
             }
-        } else if self.in_rooms(at, 0).is_empty() {
-            Tile::Corr
-        } else {
+        } else if self.Is_special(self.u_uz()).is_some() || !self.in_rooms(at, 0).is_empty() {
             Tile::Room
+        } else {
+            Tile::Corr
         };
         self.level.set_tile(at, tile);
         if at == self.hero_coord() {

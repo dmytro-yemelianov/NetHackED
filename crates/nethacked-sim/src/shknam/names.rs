@@ -3,7 +3,6 @@
 use nethacked_arena::{ActorId, ActorSex};
 use nethacked_data::shop_tables as t;
 use nethacked_dungeon::room::rtype::*;
-use nethacked_types::BranchId;
 
 use crate::world::SimulationWorld;
 
@@ -36,18 +35,21 @@ impl SimulationWorld {
     /// level, and the sex that goes with it.
     // C: shknam.c nameshk
     pub(super) fn nameshk(&mut self, shk: ActorId, nlp: Names) {
-        let town = self.current_branch == BranchId::GnomishMines && self.level.flags.has_town;
+        let uz = self.u_uz();
+        let town = match self.made_dungeon() {
+            Some(_) => self.Is_special(uz).is_some_and(|lev| lev.flags.town),
+            None => self.level.flags.has_town,
+        };
+        let town = town && self.In_mines(uz);
         let (shname, female) = if nlp == t::SHKLIGHT && town {
             // special-case minetown lighting shk
             ("+Izchak", false)
         } else {
             // C's ubirthday, which the engine has not: its own number of a game is the seed
             let nseed = (self.seed / 257) as i32 & i32::MAX;
-            let place = (self.current_branch, self.depth);
-            let mut wanted = self.arena.actors[shk].mon.m_id as i32
-                + crate::mkobj::probs::ledger_no(place) as i32
-                + (nseed % 13)
-                - (nseed % 5);
+            let mut wanted =
+                self.arena.actors[shk].mon.m_id as i32 + self.ledger_no(uz) + (nseed % 13)
+                    - (nseed % 5);
             if wanted < 0 {
                 wanted += 13 + 5;
             }

@@ -67,6 +67,7 @@ fn blank() -> SimulationWorld {
         world.level.set_tile(at(x, y), Tile::Stone);
     }
     world.level.set_rooms(Vec::new());
+    world.level.nroom = 0;
     world.level.traps.clear();
     world.level.engravings.clear();
     world.init_rect(); // as C clears a level
@@ -102,9 +103,10 @@ fn tape(w: &mut SimulationWorld, draws: &[(&str, i64, i64)]) {
     w.attach_soft_tape(draws.iter().map(draw).collect());
 }
 
-/// Runs `text` as the level file `t.lua`.
+/// Runs `text` as the level file `t.lua`, of a level that is not flipped.
 fn load(world: &mut SimulationWorld, text: &str) -> Result<(), String> {
-    let loaded = world.load_level_text("t.lua", Some(text), &mut Vec::new());
+    let text = format!("des.level_flags('noflip') {text}");
+    let loaded = world.load_level_text("t.lua", Some(&text), &mut Vec::new());
     loaded.map_err(|e| e.to_string())
 }
 

@@ -1,8 +1,17 @@
 //! C `sp_lev.c`: what is done to a whole level. L1's.
 
+mod doors;
+mod finish;
+mod flip;
+mod flip_beings;
+mod flip_map;
+mod maze;
+mod premap;
+mod way_out;
+
 use nethacked_lua::{Error, Lua, Value};
 
-use crate::events::GameEvent;
+use crate::splev::lua::args::{get_table_int, get_table_int_opt, lcheck_param_table, nhl_error};
 use crate::splev::lua::HostFns;
 use crate::world::SimulationWorld;
 
@@ -28,131 +37,113 @@ pub struct SpRegion {
     pub rirreg: i16,
 }
 
-impl SimulationWorld {
-    // C: sp_lev.c solidify_map
-    pub fn solidify_map(&mut self) {
-        self.entered_stub("solidify_map");
-    }
+type Ret = Result<Vec<Value>, Error>;
 
-    // C: sp_lev.c map_cleanup
-    pub fn map_cleanup(&mut self) {
-        self.entered_stub("map_cleanup");
-    }
-
-    // C: sp_lev.c lvlfill_swamp
-    pub fn lvlfill_swamp(&mut self, _fg: i8, _bg: i8, _lit: i8) {
-        self.entered_stub("lvlfill_swamp");
-    }
-
-    // C: sp_lev.c flip_level
-    pub fn flip_level(&mut self, _flp: i32, _extras: bool) {
-        self.entered_stub("flip_level");
-    }
-
-    // C: sp_lev.c flip_level_rnd
-    pub fn flip_level_rnd(&mut self, _flp: i32, _extras: bool) {
-        self.entered_stub("flip_level_rnd");
-    }
-
-    // C: sp_lev.c remove_boundary_syms
-    pub fn remove_boundary_syms(&mut self) {
-        self.entered_stub("remove_boundary_syms");
-    }
-
-    // C: sp_lev.c set_door_orientation
-    pub fn set_door_orientation(&mut self, _x: i32, _y: i32) {
-        self.entered_stub("set_door_orientation");
-    }
-
-    /// `droom` is an index of `svr.rooms`.
-    // C: sp_lev.c maybe_add_door
-    pub fn maybe_add_door(&mut self, _x: i32, _y: i32, _droom: usize) {
-        self.entered_stub("maybe_add_door");
-    }
-
-    // C: sp_lev.c link_doors_rooms
-    pub fn link_doors_rooms(&mut self) {
-        self.entered_stub("link_doors_rooms");
-    }
-
-    // C: sp_lev.c light_region
-    pub fn light_region(&mut self, _tmpregion: &SpRegion) {
-        self.entered_stub("light_region");
-    }
-
-    // C: sp_lev.c wallify_map
-    pub fn wallify_map(&mut self, _x1: i32, _y1: i32, _x2: i32, _y2: i32) {
-        self.entered_stub("wallify_map");
-    }
-
-    // C: sp_lev.c fill_empty_maze
-    pub fn fill_empty_maze(&mut self) {
-        self.entered_stub("fill_empty_maze");
-    }
-
-    // C: sp_lev.c ensure_way_out
-    pub fn ensure_way_out(&mut self) {
-        self.entered_stub("ensure_way_out");
-    }
-
-    // C: detect.c premap_detect
-    #[allow(clippy::ptr_arg)] // the port pushes its messages
-    pub fn premap_detect(&mut self, _events: &mut Vec<GameEvent>) {
-        self.entered_stub("premap_detect");
-    }
-}
-
-/// C `lspo_message(L)`: `des.message`.
+/// C `lspo_message(L)`: `des.message("What a strange feeling!")`, told when the hero arrives; a
+/// second one is another line.
 // C: sp_lev.c lspo_message
 pub fn lspo_message(
-    _lua: &mut Lua<SimulationWorld>,
+    lua: &mut Lua<SimulationWorld>,
     world: &mut SimulationWorld,
-    _args: Vec<Value>,
-) -> Result<Vec<Value>, Error> {
-    world.entered_stub("lspo_message");
+    args: Vec<Value>,
+) -> Ret {
+    if args.is_empty() {
+        return Err(nhl_error(lua, "Wrong parameters"));
+    }
+    world.create_des_coder();
+    let msg = lua.check_str(args.first(), 1)?;
+    let msg = String::from_utf8_lossy(&msg);
+    match &mut world.lev_message {
+        Some(levmsg) => {
+            levmsg.push('\n');
+            levmsg.push_str(&msg);
+        }
+        none => *none = Some(msg.into_owned()),
+    }
     Ok(Vec::new())
 }
 
-/// C `lspo_mineralize(L)`: `des.mineralize`.
+/// C `lspo_mineralize(L)`: `des.mineralize({ gem_prob = 10, gold_prob = 20, kelp_moat = 25,
+/// kelp_pool = 100 })`; a field left out is as `mineralize` has it.
 // C: sp_lev.c lspo_mineralize
 pub fn lspo_mineralize(
-    _lua: &mut Lua<SimulationWorld>,
+    lua: &mut Lua<SimulationWorld>,
     world: &mut SimulationWorld,
-    _args: Vec<Value>,
-) -> Result<Vec<Value>, Error> {
-    world.entered_stub("lspo_mineralize");
+    mut args: Vec<Value>,
+) -> Ret {
+    world.create_des_coder();
+    lcheck_param_table(lua, &mut args)?;
+    let gem_prob = get_table_int_opt(lua, &args, "gem_prob", -1)?;
+    let gold_prob = get_table_int_opt(lua, &args, "gold_prob", -1)?;
+    let kelp_moat = get_table_int_opt(lua, &args, "kelp_moat", -1)?;
+    let kelp_pool = get_table_int_opt(lua, &args, "kelp_pool", -1)?;
+    world.mineralize(kelp_pool, kelp_moat, gold_prob, gem_prob, true);
     Ok(Vec::new())
 }
 
-/// C `lspo_wallify(L)`: `des.wallify`.
+/// C `lspo_wallify(L)`: `des.wallify({ x1 = 1, y1 = 1, x2 = 9, y2 = 9 })`, or `des.wallify()`
+/// for the whole map.
 // C: sp_lev.c lspo_wallify
 pub fn lspo_wallify(
-    _lua: &mut Lua<SimulationWorld>,
+    lua: &mut Lua<SimulationWorld>,
     world: &mut SimulationWorld,
-    _args: Vec<Value>,
-) -> Result<Vec<Value>, Error> {
-    world.entered_stub("lspo_wallify");
+    args: Vec<Value>,
+) -> Ret {
+    world.create_des_coder();
+    let (mut dx1, mut dy1, mut dx2, mut dy2) = (-1, -1, -1, -1);
+    if args.len() == 1 {
+        dx1 = get_table_int(lua, &args, "x1")?;
+        dy1 = get_table_int(lua, &args, "y1")?;
+        dx2 = get_table_int(lua, &args, "x2")?;
+        dy2 = get_table_int(lua, &args, "y2")?;
+    }
+    let map = world.making_mut();
+    let or = |given: i32, map: i32| if given < 0 { map } else { given };
+    let (x1, y1) = (or(dx1, map.xstart - 1), or(dy1, map.ystart - 1));
+    let x2 = or(dx2, map.xstart + map.xsize + 1);
+    let y2 = or(dy2, map.ystart + map.ysize + 1);
+    world.wallify_map(x1, y1, x2, y2);
     Ok(Vec::new())
 }
 
-/// C `lspo_reset_level(L)`: `des.reset_level`.
+/// C `lspo_reset_level(L)`: `des.reset_level()`, a level of rock to build a test's level on.
 // C: sp_lev.c lspo_reset_level
 pub fn lspo_reset_level(
     _lua: &mut Lua<SimulationWorld>,
     world: &mut SimulationWorld,
     _args: Vec<Value>,
-) -> Result<Vec<Value>, Error> {
-    world.entered_stub("lspo_reset_level");
+) -> Ret {
+    let hero = world.hero_coord();
+    let _wtower = world.In_W_tower(hero.x as i32, hero.y as i32, world.u_uz());
+    // not modelled: iflags.lua_testing, which only silences an impossible of lspo_object (M8)
+    world.making_mut().coder = None;
+    world.create_des_coder();
+    // not modelled: makemap_prepost(TRUE, wtower), wizard mode's new level: who and what was on
+    // the old one stays (M8)
+    world.in_mklev = true;
+    world.oinit(); // assign level dependent obj probabilities
+    world.clear_level_structures();
     Ok(Vec::new())
 }
 
-/// C `lspo_finalize_level(L)`: `des.finalize_level`.
+/// C `lspo_finalize_level(L)`: `des.finalize_level()`, the end of a test's level.
 // C: sp_lev.c lspo_finalize_level
 pub fn lspo_finalize_level(
     _lua: &mut Lua<SimulationWorld>,
     world: &mut SimulationWorld,
     _args: Vec<Value>,
-) -> Result<Vec<Value>, Error> {
-    world.entered_stub("lspo_finalize_level");
+) -> Ret {
+    let hero = world.hero_coord();
+    let _wtower = world.In_W_tower(hero.x as i32, hero.y as i32, world.u_uz());
+    world.create_des_coder();
+    world.with_events(|world, events| {
+        world.finish_special(events);
+        world.level_finalize_topology();
+        for i in 0..world.level.nroom {
+            world.fill_special_room(i, events);
+        }
+    });
+    // not modelled: makemap_prepost(FALSE, wtower), wizard mode's new level: the hero is put on
+    // it, and its message is told (M8)
     Ok(Vec::new())
 }

@@ -30,7 +30,7 @@ pub const Y_MAZE_MAX: i32 = (ROWNO as i32 - 1) & !1;
 pub type OkLocation = fn(&SimulationWorld, i32, i32) -> bool;
 
 /// A square of `levl[][]`, column 0 with them.
-fn square(x: i32, y: i32) -> Option<Coord> {
+pub(crate) fn square(x: i32, y: i32) -> Option<Coord> {
     let inside = (0..COLNO as i32).contains(&x) && (0..ROWNO as i32).contains(&y);
     inside.then(|| Coord::new_unchecked(x as usize, y as usize))
 }

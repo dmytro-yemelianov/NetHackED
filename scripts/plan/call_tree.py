@@ -49,10 +49,24 @@ ERROR_PATHS = {"panic", "impossible", "NH_abort", "nh_terminate", "raw_printf", 
 # calls whose callee draws only on a branch the caller never takes: erode_obj_text seeds
 # wipeout_text with o_id ^ ubirthday (read.c:94), and a seed draws nothing (engrave.c:133)
 SEEDED = {("erode_obj_text", "wipeout_text")}
+# C functions that are a plain assignment in Rust (`dungeon.c` `assign_level`: `*dest = *src`).
+PLAIN = {"assign_level"}
+# display.h's `cmap_walls_to_glyph` asks `In_mines` for the picture of a wall alone; the engine has no such glyphs.
+GLYPH_MINES = {(f, "In_mines") for f in (
+    "back_to_glyph", "bhit", "boomhit", "display_monster", "explode", "feel_location", "find_trap", "glyph_at",
+    "make_gas_cloud", "map_trap", "mfndpos", "newsym", "unmap_object", "you_aggravate")}
 # what is no call in the engine, whatever a marker says: `picking_lock` compares go.occupation with
 # picklock and never calls it (lock.c:19, 32); the gold a fountain takes is a number here, not an
-# object that `delobj` removes (fountain.c:521)
-NO_CALL = {("picking_lock", "picklock"), ("picking_at", "picklock"), ("dipfountain", "delobj")}
+# object that `delobj` removes (fountain.c:521); a timer's type is a number of C's `enum timeout_types`, whose
+# table of functions `nhl_get_timertype` does not read; `dealloc_obj` frees what an object holds
+NO_CALL = {("picking_lock", "picklock"), ("picking_at", "picklock"), ("dipfountain", "delobj"),
+           ("l_obj_gc", "obj_extract_self"),
+           ("selection_do_grow", "random_wdir"),  # its caller draws W_RANDOM's direction and hands it over
+           *(("nhl_get_timertype", f) for f in ("rot_corpse", "rot_organic", "revive_mon", "zombify_mon",
+                                                "melt_ice_away"))}
+# A table of functions for Lua (`const DES: HostFns = &[("level_init", lspo_level_init), ...];`), and an entry
+HOST_FNS = re.compile(r":\s*HostFns\s*=\s*&\[(.*?)\n?\];", re.S)
+HOST_FN = re.compile(r'\(\s*"[^"]*",\s*(?:\w+::)*(\w+),?\s*\)')
 LEAVES = cl.RNG | cl.MSG | set(cl.PROMPTS) | ERROR_PATHS  # how C draws, prints and asks: the engine has its own
 from marker_defs import MARKER_RE, marker_owner  # one definition with check-markers-owned.py (GR12-20)
 TAG_LIST = re.compile(r"(?:,\s*|\s+and\s+)([A-Za-z_]\w*)")  # the next name of a tag's list
@@ -311,6 +325,10 @@ class Rust:
         self.marker_texts = defaultdict(list)  # rust fn index -> [(marker text, its owner or None)]
         self.stubs = defaultdict(set)     # C key -> rust fn indices whose body is `self.entered_stub(..)`: no port
         self.stub_fns = set()
+        self.host_fns = set()             # names of the Rust fns that a `HostFns` table registers for Lua
+        for p in Path(crates).glob("*/src/**/*.rs"):  # a file that has the table alone holds no fn
+            for table in HOST_FNS.findall(p.read_text(errors="replace")):
+                self.host_fns |= set(HOST_FN.findall(table))
         texts = {}
         by_file = defaultdict(list)
         for i, f in enumerate(fns):
@@ -637,6 +655,8 @@ class Tree:
                     targets |= self.r.ports.get(h, set()) | self.r.parts.get(h, set())
             if starts & targets or self.r.reaches(starts, targets):
                 continue
+            if how == "table" and any(self.r.fns[i]["name"] in self.r.host_fns for i in targets):
+                continue  # registered: Lua calls it by its name
             excused = any(self.excuses(o, g) for i in starts for o in self.r.marked_by[i].get(g[1], ())) \
                 or self.excuses(self.guard_marker(k, g), g)
             out.append((g, how, excused, self.c.observable(g)))
@@ -839,6 +859,7 @@ def seams(t, meta):
                 home.setdefault((f["file"], f["name"]), card)
     pt = t.plan_tree()
     makes_calls = {c for c, keys in pt.items() if keys and all(t.status(k) == "ported" for k in keys)}
+    makes_calls |= board_done(t.plan_label) or set()  # a done card may leave a port to a later milestone
 
     def later(y, x):
         wy, ly, oy = meta.get(y, (None, None, 0))
@@ -878,6 +899,9 @@ def seams(t, meta):
                 continue  # an engine port of C's name: `--calls`, or the plan's table in `check_seams`, reports it
             if written(t, k, g):
                 continue
+            there = t.r.ports.get(g, set()) | t.r.stubs.get(g, set())
+            if any(t.r.fns[i]["name"] in t.r.host_fns for i in there):
+                continue  # registered in a table: Lua calls it by its name
             done[g].append((k, f.get("sites", {}).get(g[1], [])))
             if meta[y][0] != 0:  # a wave 0 card lands before the lanes: its functions need no stub
                 stubs.setdefault(g, (y, set()))[1].add("X1")
@@ -998,6 +1022,8 @@ def check_seams(t, meta, plan):
     for f in t.c.funcs:
         k = (f["file"], f["name"])
         for g in {e[0] for e in t.c.edges(f)} if t.status(k) == "ported" else ():
+            if k[1] in given.get(g[1], ()) and (g[1] in PLAIN or (k[1], g[1]) in GLYPH_MINES):
+                continue
             if (k[1] in given.get(g[1], ()) and t.status(g) == "ported" and not written(t, k, g)
                     and not still_owed(shared, closed, k[1], g[1])):
                 bad.append(f"`{g[1]}` is ported, and the done port `{k[1]}` still does not call it "

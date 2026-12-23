@@ -182,8 +182,9 @@ impl SimulationWorld {
         let notice = Messages::closed_for_inventory(self.locale);
         self.make_engr_at(out, notice, "", 0, DUST);
         if !matches!(self.level.get_tile(out), Tile::Corr | Tile::Room) {
-            // C's Is_special(&u.uz): of the levels made with a shop, only the town
-            let floor = self.level.flags.has_town || !self.in_rooms(out, 0).is_empty();
+            // before the dungeon is made: of the levels made with a shop, only the town
+            let special = self.level.flags.has_town || self.Is_special(self.u_uz()).is_some();
+            let floor = special || !self.in_rooms(out, 0).is_empty();
             let tile = if floor { Tile::Room } else { Tile::Corr };
             self.level.set_tile(out, tile);
         }

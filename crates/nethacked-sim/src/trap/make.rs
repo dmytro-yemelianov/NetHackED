@@ -6,7 +6,7 @@
 use nethacked_data::ItemKindId as K;
 use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::Messages;
-use nethacked_types::{BranchId, Coord, DoorState, Tile, TrapRecord, TrapType, TrapVl};
+use nethacked_types::{Coord, DoorState, Tile, TrapRecord, TrapType, TrapVl};
 
 use super::pits::is_hole;
 use crate::events::GameEvent;
@@ -118,10 +118,10 @@ impl SimulationWorld {
             || tile.is_pool()
             || tile.is_lava()
             || (tile.is_furniture() && !matches!(typ, TrapType::Pit | TrapType::Hole))
-            || (matches!(tile, Tile::Drawbridge { open: false, .. }) && typ == TrapType::MagicPortal)
+            || (matches!(tile, Tile::Drawbridge { open: false, .. })
+                && typ == TrapType::MagicPortal)
             || (tile.is_air() && typ != TrapType::MagicPortal)
-            // C single_level_branch
-            || (typ == TrapType::LevelTeleport && self.current_branch == BranchId::FortLudios)
+            || (typ == TrapType::LevelTeleport && self.single_level_branch(self.u_uz()))
     }
 
     /// `maketrap`'s pit, hole or trap door: where it leads, the shop's

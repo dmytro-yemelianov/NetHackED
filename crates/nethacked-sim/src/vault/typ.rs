@@ -31,7 +31,7 @@ pub(super) const DRAWBRIDGE_UP: i8 = 19;
 /// C `DOOR` (rm.h:79).
 pub(crate) const DOOR: i8 = 23;
 /// C `CORR` (rm.h:80).
-pub(super) const CORR: i8 = 24;
+pub(crate) const CORR: i8 = 24;
 /// C `ROOM` (rm.h:81).
 pub(super) const ROOM: i8 = 25;
 

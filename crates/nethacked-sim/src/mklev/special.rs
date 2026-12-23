@@ -122,11 +122,13 @@ impl SimulationWorld {
             return;
         };
         let shrine_spot = self.shrine_pos(idx);
-        // C's induced_align(80): the Dungeons of Doom are unaligned (dungeon.lua:12)
-        // not modelled: induced_align of a special level's or another dungeon's own
-        // alignment, each with its rn2(100) (M6b)
-        let align = [Alignment::Chaotic, Alignment::Neutral, Alignment::Lawful];
-        let align = align[self.rn2(3) as usize];
+        // C align.h Amask2align
+        let align = match self.induced_align(80) {
+            1 => Alignment::Chaotic,
+            2 => Alignment::Neutral,
+            4 => Alignment::Lawful,
+            _ => Alignment::Unaligned,
+        };
         let room = &mut self.level.rooms[idx];
         (room.rtype, room.room_type) = (TEMPLE, RoomType::Temple { alignment: align });
         self.level.set_tile(shrine_spot, Tile::altar(align));

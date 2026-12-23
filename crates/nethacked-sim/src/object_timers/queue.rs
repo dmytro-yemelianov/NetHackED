@@ -155,6 +155,17 @@ impl ObjectTimerQueue {
         before - self.entries.len()
     }
 
+    /// The timers of the current level's squares go to the squares `to` tells: the level is
+    /// flipped. Their order stays.
+    // C: sp_lev.c flip_level, the timed effects
+    pub(crate) fn move_spots(&mut self, to: impl Fn(Coord) -> Coord) {
+        for timer in &mut self.entries {
+            if let ObjectTimerTarget::Spot(at) = &mut timer.target {
+                *at = to(*at);
+            }
+        }
+    }
+
     /// Level residency: retarget active timers on items leaving the live
     /// level, and those of its squares, to cached targets keyed by the stored
     /// level.

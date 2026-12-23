@@ -251,25 +251,29 @@ impl SimulationWorld {
 
     /// C `has_aggravatables(mon)`: some monster of the level waits for the
     /// hero or cannot move.
-    // not modelled: the Wizard's Tower, whose inside and outside do not hear
-    // each other, `In_W_tower` (M6c)
     // C: wizard.c has_aggravatables
-    pub fn has_aggravatables(&mut self, _mon: ActorId) -> bool {
+    pub fn has_aggravatables(&mut self, mon: ActorId) -> bool {
+        // the inside and the outside of the Wizard's Tower do not hear each other
+        let in_w_tower = self.in_w_tower_at(self.arena.actors[mon].coord);
+        if in_w_tower != self.in_w_tower_at(self.hero_coord()) {
+            return false;
+        }
         self.fmon().into_iter().any(|mtmp| {
             let m = &self.arena.actors[mtmp];
             m.hp > 0
+                && in_w_tower == self.in_w_tower_at(m.coord)
                 && (m.mon.mstrategy & STRAT_WAITFORU != 0 || m.mon.msleeping || !m.mon.mcanmove)
         })
     }
 
     /// C `aggravate()`: every monster of the level wakes and stops waiting,
     /// and a paralysed one moves again by `rn2(5)`.
-    // not modelled: the Wizard's Tower, whose inside and outside do not hear
-    // each other, `In_W_tower` (M6c)
     // C: wizard.c aggravate
     pub fn aggravate(&mut self, _events: &mut Vec<GameEvent>) {
+        let in_w_tower = self.in_w_tower_at(self.hero_coord());
         for mon in self.fmon() {
-            if self.arena.actors[mon].hp == 0 {
+            let m = &self.arena.actors[mon];
+            if m.hp == 0 || in_w_tower != self.in_w_tower_at(m.coord) {
                 continue;
             }
             let m = &mut self.arena.actors[mon].mon;
