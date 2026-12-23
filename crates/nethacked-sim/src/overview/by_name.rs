@@ -34,7 +34,7 @@ impl SimulationWorld {
             return 0;
         };
         // either wizard mode, or else both sides of the branch seen
-        if !self.wizard() && !(self.level_visited(idx) && self.level_visited(idxtoo)) {
+        if !(self.wizard() || self.level_visited(idx) && self.level_visited(idxtoo)) {
             return 0;
         }
         let ends = self.dungeon.branches.iter().find(|br| {

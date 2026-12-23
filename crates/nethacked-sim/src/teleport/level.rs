@@ -42,7 +42,8 @@ impl SimulationWorld {
     /// C `level_tele()`: the hero goes to another level, of her choice if
     /// she has teleport control and is not stunned. Whether it asked: then
     /// [`Self::answer_teleport`] goes on, and does what `after` says.
-    // not modelled: the `m` prefix, which opens the menu at once (interface, M8)
+    // not modelled: the `m` prefix, which opens the menu at once, and "? for a menu"
+    // in the wizard's second question (interface, M8)
     // C: teleport.c level_tele
     pub(crate) fn level_tele(&mut self, after: TeleportAfter, events: &mut Vec<GameEvent>) -> bool {
         let sokoban = self.current_branch == BranchId::Sokoban;

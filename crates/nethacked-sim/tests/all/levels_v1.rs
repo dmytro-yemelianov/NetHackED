@@ -8,7 +8,6 @@ mod one_hero;
 #[allow(dead_code)]
 #[path = "support/pack_hero.rs"]
 mod pack_hero;
-#[allow(dead_code)]
 #[path = "support/made.rs"]
 mod support_made;
 
