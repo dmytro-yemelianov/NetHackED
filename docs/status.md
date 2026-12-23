@@ -31,8 +31,8 @@ The board of M6a is in the git history (`00ea4416`); its reports are in `~/.cach
 | Y0-oracle | oracle | Sonnet | done | 395dd739 | the gate 0 review: the level replay excuses too much |
 | Y0-sim | sim | Opus | done | 7fa6aa5f | the gate 0 review |
 | Y0-lua | lua | Sonnet | done | fe1178e6 | the gate 0 review |
-| I1 | fix | Sonnet | waits | | gate 1 |
-| C1 | sim | Sonnet | running | | wave 2 |
+| I1 | fix | Sonnet | running | | gate 1 |
+| C1 | sim | Sonnet | done | df40f240 | wave 2 |
 | C2 → C3 | sim | Opus | waits | | wave 2, two agents |
 | V1 | dungeon | Opus | waits | | wave 2 |
 | I2 | fix | Sonnet | waits | | gate 2 |
