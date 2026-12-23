@@ -7,6 +7,7 @@
 pub mod arrival;
 pub mod being;
 pub mod frame;
+pub mod lua;
 mod making;
 pub mod map;
 pub mod selection;
