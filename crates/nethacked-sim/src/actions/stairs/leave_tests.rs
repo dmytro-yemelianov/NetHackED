@@ -3,11 +3,13 @@
 
 use nethacked_arena::{ActorId, DLevel, Egd, FakeCorridor, ItemLocation};
 use nethacked_core::ActionAst;
-use nethacked_data::MonsterSpeciesId as M;
+use nethacked_data::props::intrinsic::FROMOUTSIDE;
+use nethacked_data::{MonsterSpeciesId as M, Prop};
 use nethacked_types::{BranchId, Coord, Direction, Tile, TrapRecord, TrapType};
 
 use super::walk_tests::hardy;
 use super::*;
+use crate::dig::check::DigBy;
 use crate::mon_types::MmFlags;
 
 const HERE: Coord = Coord::new_unchecked(20, 10);
@@ -48,6 +50,14 @@ fn goes(w: &mut SimulationWorld, depth: usize) {
     let how = Arrival::default();
     w.goto_level_by(BranchId::DungeonsOfDoom, depth, how, &mut Vec::new());
     assert_eq!(w.depth, depth);
+}
+
+fn said(events: &[GameEvent]) -> Vec<&str> {
+    let lines = events.iter().filter_map(|e| match e {
+        GameEvent::LogMessage { text } => Some(text.as_str()),
+        _ => None,
+    });
+    lines.collect()
 }
 
 /// GR24-2. A guard whose work is done waits at <0,0> until his corridor is gone. He is of the
@@ -119,4 +129,64 @@ fn the_last_step_on_a_level_is_remembered() {
     let rows = w.overview_rows(-1, 0);
     let told = rows.iter().any(|r| r.text.contains("A fountain"));
     assert!(told, "{rows:?}");
+}
+
+/// GR24-4. She dies of her fall down the stairs: nobody arrives after her, and nothing more is
+/// said.
+// C: do.c goto_level, `losehp` of the fall
+#[test]
+fn a_hero_who_dies_on_the_stairs_does_not_arrive() {
+    let mut w = SimulationWorld::new_with_seed(1);
+    goes(&mut w, 2);
+    let second = w.u_uz();
+    let mut entries = w.dungeon.mapseen.iter_mut();
+    entries.find(|m| m.lev == second).unwrap().custom = Some("home".into());
+    goes(&mut w, 1);
+    let pid = w.player_id;
+    w.arena.actors.retain(|id, _| id == pid);
+    w.arena.actors[pid].coord = w.level.stairs_down;
+    let stairs = w.hero_coord();
+    let sides = [Direction::East, Direction::West, Direction::North];
+    let mut sides = sides.into_iter().filter_map(|d| stairs.step(d));
+    let beside = sides.find(|c| *w.level.get_tile(*c) == Tile::Room).unwrap();
+    let pet = monster(&mut w, M::LITTLE_DOG, beside);
+    w.arena.actors[pet].tameness = 10;
+    w.arena.actors[pet].is_peaceful = true;
+    w.hero_props.get_mut(Prop::Fumbling).intrinsic = 50;
+    // blind, she senses the minds about her
+    w.hero_props.get_mut(Prop::Telepat).intrinsic = FROMOUTSIDE;
+    w.hero.afflictions.transient.blinded = 50;
+    w.arena.actors[pid].hp = 1;
+    let events = w.step_player_action(ActionAst::Descend);
+    assert!(w.ending.game.is_some(), "{:?}", said(&events));
+    assert_eq!(w.depth, 2);
+    let changed = |e: &GameEvent| matches!(e, GameEvent::LevelChanged { .. });
+    assert!(events.iter().any(changed));
+    assert_eq!(w.arena.actors[pet].coord.x, 0, "still in gm.mydogs");
+    assert!(!w.compute_perception().1.contains(&pet), "not on the map");
+    let lines = said(&events);
+    assert!(!lines.iter().any(|l| l.contains("home")), "{lines:?}");
+}
+
+/// GR24-4. She dies of her fall through her own hole: `spoteffects(FALSE)` is not reached, and
+/// the trap where she lies does not spring.
+// C: dig.c digactualhole
+#[test]
+fn a_hero_who_dies_in_her_hole_springs_no_trap() {
+    let mut w = passage(1);
+    goes(&mut w, 2);
+    // no arrival is on a trap and this one cannot go: she stays at the square she fell from
+    w.clear_level_structures();
+    w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Stone);
+    w.level.set_tile(HERE, Tile::Room);
+    let trap = TrapRecord::new(TrapType::VibratingSquare, HERE);
+    w.level.traps.insert(HERE, trap);
+    goes(&mut w, 1);
+    w.arena.actors[w.player_id].coord = HERE;
+    w.arena.actors[w.player_id].hp = 1;
+    let mut events = Vec::new();
+    w.digactualhole(HERE, DigBy::You, TrapType::Hole, &mut events);
+    assert!(w.ending.game.is_some());
+    assert_eq!((w.depth, w.hero_coord()), (2, HERE));
+    assert!(!w.level.traps[&HERE].tseen, "she felt it");
 }

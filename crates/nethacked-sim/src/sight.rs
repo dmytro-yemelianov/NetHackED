@@ -114,7 +114,10 @@ impl SimulationWorld {
         };
         let monsters = self.arena.actors.iter();
         let spotted = monsters
-            .filter(|(_, m)| !m.is_dead && (self.seen_in(&view, m) || self.sensemon(m)))
+            // column 0: a parked guard, or a companion between two levels
+            .filter(|(_, m)| {
+                !m.is_dead && m.coord.x != 0 && (self.seen_in(&view, m) || self.sensemon(m))
+            })
             .filter(|(id, m)| {
                 // a cloud hides who is in it (C newsym)
                 let hidden = view.cansee.contains(m.coord) && self.shown_region(m.coord).is_some();

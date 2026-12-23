@@ -216,6 +216,9 @@ impl SimulationWorld {
             ..Arrival::default()
         };
         self.goto_level_by(self.current_branch, self.depth + 1, how, events);
+        if self.ending.game.is_some() {
+            return; // C: done() does not come back
+        }
         say(events, Messages::portal_moloch_sanctum(self.locale));
         self.scheduler.hero_act(NORMAL_SPEED);
     }

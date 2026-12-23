@@ -249,6 +249,9 @@ impl SimulationWorld {
         }
         say(events, Messages::you_fall_through(self.locale));
         self.goto_level_below(events);
+        if self.ending.game.is_some() {
+            return; // C: done() does not come back
+        }
         // messages for arriving in special rooms
         let here = self.hero_coord();
         self.spoteffects_from(here, false, events);
