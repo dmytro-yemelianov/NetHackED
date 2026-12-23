@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1118 | 697 |
+| all | 5081 | 1664 | 1119 | 701 |
 
 ## By area
 
@@ -18,10 +18,10 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 145 | 97 |
 | hero | 229 | 90 | 31 | 21 |
 | interface | 1616 | 233 | 75 | 39 |
-| items | 1303 | 541 | 336 | 199 |
-| levelgen | 572 | 125 | 112 | 34 |
+| items | 1303 | 541 | 337 | 200 |
+| levelgen | 572 | 125 | 112 | 36 |
 | monsters | 462 | 184 | 162 | 133 |
-| world | 648 | 322 | 257 | 174 |
+| world | 648 | 322 | 257 | 175 |
 
 ## By file
 
@@ -54,7 +54,7 @@ Referenced is not the same as ported exactly.
 | dokick.c | world | 22 | 15 | 9 | 7 |
 | dothrow.c | items | 39 | 21 | 20 | 15 |
 | drawing.c | interface | 3 | 0 | 0 | 0 |
-| dungeon.c | levelgen | 110 | 15 | 15 | 6 |
+| dungeon.c | levelgen | 110 | 15 | 15 | 8 |
 | earlyarg.c | interface | 12 | 0 | 0 | 0 |
 | eat.c | items | 77 | 41 | 20 | 8 |
 | end.c | interface | 29 | 9 | 7 | 5 |
@@ -144,7 +144,7 @@ Referenced is not the same as ported exactly.
 | u_init.c | hero | 17 | 6 | 6 | 5 |
 | uhitm.c | combat | 102 | 80 | 59 | 37 |
 | utf8map.c | interface | 6 | 0 | 0 | 0 |
-| vault.c | world | 25 | 11 | 11 | 5 |
+| vault.c | world | 25 | 11 | 11 | 6 |
 | version.c | interface | 18 | 2 | 0 | 0 |
 | vision.c | interface | 19 | 0 | 0 | 0 |
 | weapon.c | items | 40 | 13 | 10 | 5 |
@@ -156,7 +156,7 @@ Referenced is not the same as ported exactly.
 | worm.c | combat | 27 | 3 | 3 | 3 |
 | worn.c | items | 27 | 3 | 3 | 3 |
 | write.c | items | 4 | 1 | 0 | 0 |
-| zap.c | items | 85 | 53 | 37 | 23 |
+| zap.c | items | 85 | 53 | 38 | 24 |
 
 ## Regex-fallback files
 

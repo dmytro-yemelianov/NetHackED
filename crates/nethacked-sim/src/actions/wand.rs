@@ -3,6 +3,7 @@
 //! Not modelled (M7): `learnwand` for the effects the engine lacks: `zap_dig`,
 //! `zapyourself`, `zap_updown`, `zap_steed`, `bhito`, `bhitpile`, and the other
 //! wands of `zapnodir`, `bhitm` and `zap_map`; the range rn1(8, 6) of `bhit`.
+mod bolt;
 pub(super) mod creation;
 mod effects;
 mod engulfed;
@@ -14,7 +15,7 @@ mod usage_fee;
 use crate::GameEvent;
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::{ItemKindId, ItemKindId as K, WandDir};
-use nethacked_types::{Buc, Coord, Direction, DoorState, ItemClass, Tile, COLNO, ROWNO};
+use nethacked_types::{Buc, Direction, ItemClass, Tile};
 use ports::*;
 use rand::Rng;
 
@@ -298,27 +299,20 @@ pub fn try_zap_with_survivor<E>(
         if ray && dir != Direction::None {
             geography.disclose(Disclosure::Ray)?;
         }
-        let mut hit_coords = path;
-        let (dx, dy) = dir.delta();
-        if dx != 0 || dy != 0 {
-            let last = hit_coords.last().copied().unwrap_or(player.coord);
-            let tx = last.x as i32 + dx as i32;
-            let ty = last.y as i32 + dy as i32;
-            if tx >= 0 && tx < COLNO as i32 && ty >= 0 && ty < ROWNO as i32 {
-                hit_coords.push(Coord::new_unchecked(tx as usize, ty as usize));
-            }
-        }
+        let hit_coords = match resolved_id {
+            Some(K::WAN_STRIKING) => bolt::bolt_squares(geography, player.coord, dir, energy)?,
+            _ => bolt::ray_squares(path, player.coord, dir),
+        };
+        let mut bridge_broken = false;
         for coord in hit_coords {
             let tile = geography.tile(coord)?;
             if resolved_id == Some(ItemKindId::WAN_STRIKING) {
-                if matches!(tile, Tile::Drawbridge { .. }) {
+                if !bridge_broken && bolt::breaks_drawbridge(geography, coord, &tile)? {
                     geography.disclose(Disclosure::DrawbridgeDestroyed(coord))?;
-                    break;
-                } else if let Tile::Door { state, .. } = tile {
+                    bridge_broken = true;
+                } else if tile.is_closed_door() {
                     // lock.c doorlock: only a closed door breaks; the shop door's add_damage and pay_for_damage are `zap_discloses`'s
-                    if matches!(state, DoorState::Closed | DoorState::Locked) {
-                        geography.disclose(Disclosure::DoorBroken(coord))?;
-                    }
+                    geography.disclose(Disclosure::DoorBroken(coord))?;
                     geography.break_door(coord)?;
                     events.extend(message(nethacked_i18n::Messages::door_splinters(
                         session.locale,

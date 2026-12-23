@@ -226,7 +226,8 @@ impl SimulationWorld {
     /// `print_mapseen`'s line of the way to another dungeon.
     // C: dungeon.c print_mapseen
     fn overview_branch(&self, mptr: &MapSeen) -> Option<String> {
-        let br = &self.dungeon.branches[mptr.br?];
+        let id = mptr.br?;
+        let br = self.dungeon.branches.iter().find(|br| br.id == id)?;
         let to = Messages::dungeon_name(i32::from(br.end2.dnum), self.locale);
         // the levels are in the order of their numbers: tell which one a
         // branch that goes up leads to, unless it's the end game

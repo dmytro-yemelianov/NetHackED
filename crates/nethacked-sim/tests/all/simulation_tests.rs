@@ -1954,7 +1954,8 @@ fn test_wand_of_striking_destroys_drawbridge() {
     let bridge_coord = Coord::new_unchecked(12, 10);
 
     sim.level.set_tile(p_coord, Tile::Room);
-    sim.level.set_tile(Coord::new_unchecked(11, 10), Tile::Room);
+    sim.level
+        .set_tile(Coord::new_unchecked(11, 10), Tile::DrawbridgeWall);
     sim.level
         .set_tile(bridge_coord, Tile::drawbridge_of(false, 3));
 

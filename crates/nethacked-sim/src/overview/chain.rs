@@ -93,9 +93,8 @@ impl SimulationWorld {
         // we only care about forward branches
         let ends = |a: DLevel, b: DLevel| (source, dest) == (a, b);
         let mut branches = self.dungeon.branches.iter();
-        let br = branches.position(|br| ends(br.end1, br.end2) || ends(br.end2, br.end1));
-        let forward = |&at: &usize| self.dungeon.branches[at].end1 == source;
-        let Some(br) = br.filter(forward) else {
+        let br = branches.find(|br| ends(br.end1, br.end2) || ends(br.end2, br.end1));
+        let Some(br) = br.filter(|br| br.end1 == source).map(|br| br.id) else {
             return;
         };
         // C's impossible(): two branches on a level, or a level without its

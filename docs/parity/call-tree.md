@@ -12,11 +12,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 |---|---:|---:|---:|---:|---:|---:|
 | done | 2228 | 1709 | 519 | 18,194 | 54 | 537 |
 | M6b | 338 | 320 | 18 | 551 | 1 | 59 |
-| M6c | 72 | 49 | 23 | 850 | 2 | 22 |
+| M6c | 72 | 49 | 23 | 850 | 2 | 21 |
 | M7 | 990 | 373 | 617 | 27,787 | 265 | 190 |
 | M8 | 262 | 43 | 219 | 9,796 | 21 | 35 |
 | ui | 1185 | 183 | 1002 | 29,649 | 9 | 75 |
-| **all** | 5075 | 2677 | 2398 | 86,827 | 352 | 918 |
+| **all** | 5075 | 2677 | 2398 | 86,827 | 352 | 917 |
 
 ## The plan's tree (M6b)
 
@@ -312,7 +312,6 @@ Silent calls are in italics.
 | cmd.c `rhack` | *`set_occupation`* |
 | cmd.c `set_occupation` | *`timed_occupation` (callback)* |
 | dbridge.c `destroy_drawbridge` | *`does_block`*, *`is_pool`*, *`on_level`*, *`t_at`*, *`unblock_point`*, `minliquid`, `spoteffects` |
-| dbridge.c `is_drawbridge_wall` | *`isok`* |
 | dbridge.c `is_ice` | *`isok`* |
 | dbridge.c `is_lava` | *`isok`* |
 | dbridge.c `is_moat` | *`isok`*, *`on_level`* |

@@ -107,7 +107,9 @@ impl SimulationWorld {
             from_depth,
             to_depth: self.depth,
         });
-        self.arrived(new, &left, how.falling, events);
+        if self.ending.game.is_none() {
+            self.arrived(new, &left, how.falling, events);
+        }
     }
 
     /// The hero and her companions, who are returned, leave for level `to`, and the level is
@@ -129,7 +131,7 @@ impl SimulationWorld {
         } else {
             self.update_mlstmv(); // the monsters are becoming inactive
         }
-        self.pack_current_level();
+        self.pack_current_level(&mydogs);
         if cant_go_back {
             self.discard_levels();
         }
@@ -164,6 +166,10 @@ impl SimulationWorld {
         events.extend(self.unpack_level(branch, depth));
         self.set_uinwater(false, events);
         self.put_hero_on_level(left, how, events);
+        if self.ending.game.is_some() {
+            // C: done() does not come back; her companions stay in `gm.mydogs`
+            return new;
+        }
         self.obj_delivery(false, events);
         self.losedogs(mydogs, events);
         events.extend(self.level_settled());

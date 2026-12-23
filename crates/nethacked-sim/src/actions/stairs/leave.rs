@@ -35,6 +35,9 @@ impl SimulationWorld {
             // assuming this is only trap door or hole
             self.impact_drop(None, here, depth as i16, events);
         }
+        // C's `newsym` has drawn all that changed on her last turn here (the trap she found, what
+        // fell with her): the map that `savelev` writes and `recalc_mapseen` reads
+        self.update_memory();
         let lines = self.check_special_room(true, here, here);
         events.extend(lines); // probably was a trap door
         self.reset_utrap(false, events); // needed in level_tele

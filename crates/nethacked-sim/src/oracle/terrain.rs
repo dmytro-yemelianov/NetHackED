@@ -372,7 +372,7 @@ impl Loader {
         if std::mem::replace(&mut self.level_loaded, true) && next != self.world.depth {
             self.end_group();
             self.half_told = true;
-            self.world.pack_current_level();
+            self.world.pack_current_level(&[]);
             let key = (self.world.current_branch, next);
             self.world.stored_levels.retain(|(k, _)| *k != key);
             cancel_spot_timers(&mut self.world, |t| {
