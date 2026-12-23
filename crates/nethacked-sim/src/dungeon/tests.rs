@@ -1,7 +1,7 @@
 use nethacked_arena::{DLevel, ItemLocation, ItemRecord};
 use nethacked_data::generation::DungeonAlign;
 use nethacked_data::level_files::LEVEL_FILES;
-use nethacked_data::roles::ROLES;
+use nethacked_data::roles::ROLES; // static-ok: test
 use nethacked_data::{ItemKindId as K, RaceId};
 use nethacked_dungeon::{DestArea, Rect};
 use nethacked_types::{BranchId, Buc, Coord, Tile};
@@ -105,7 +105,8 @@ fn a_made_dungeon_is_asked_by_name() {
 // C: dungeon.c fixup_level_locations: gu.urole.filecode, the first letters of every role
 #[test]
 fn the_quest_files_of_every_role_are_in_the_pack() {
-    for role in ROLES {
+    let roles = ROLES; // static-ok: test
+    for role in roles {
         let mut sim = SimulationWorld::new_with_seed(3);
         sim.role_name = role.name.to_string();
         sim.init_dungeons();
