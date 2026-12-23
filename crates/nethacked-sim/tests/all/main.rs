@@ -53,6 +53,7 @@ mod f1_fountain_tests;
 mod f2_sit_tests;
 mod find_tests;
 mod gate0_engine_tests;
+mod gate2_i2;
 mod gr1_ident_tests;
 mod gr20_engine_tests;
 mod gr23_engine_tests;
