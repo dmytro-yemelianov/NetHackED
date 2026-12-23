@@ -87,8 +87,14 @@ impl SimulationWorld {
         match sp_amask {
             AM_SPLEV_CO => align2amask(self.ualignbase_original()),
             AM_SPLEV_NONCO => {
+                // C's macro Align2amask draws anew each time it reads its argument, so that
+                // what is no lawful one at first can still be the mask 3
                 let original = self.ualignbase_original();
-                align2amask(self.noncoalignment(original))
+                self.noncoalignment(original); // == A_NONE is never so
+                match self.noncoalignment(original) {
+                    1 => AM_LAWFUL,
+                    _ => (self.noncoalignment(original) + 2) as u32,
+                }
             }
             AM_SPLEV_RANDOM => self.induced_align(80),
             _ => sp_amask & AM_MASK,

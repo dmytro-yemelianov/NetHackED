@@ -242,12 +242,14 @@ impl SimulationWorld {
 
     // C: part of create_monster (sp_lev.c)
     fn file_attributes(&mut self, mtmp: ActorId, m: &Monster, events: &mut Vec<GameEvent>) {
-        // the record keeps no sex for a neuter species
-        if !self.mdat(mtmp).is_some_and(mondata::is_neuter) {
-            self.arena.actors[mtmp].sex = Some(match m.female {
-                true => ActorSex::Female,
-                false => ActorSex::Male,
-            });
+        // the record keeps no sex for a neuter species, but for a shapeshifter in its form
+        let neuter = self.mdat(mtmp).is_some_and(mondata::is_neuter);
+        match m.female {
+            true if !neuter || self.cham_of(mtmp).is_some() => {
+                self.arena.actors[mtmp].sex = Some(ActorSex::Female);
+            }
+            false if !neuter => self.arena.actors[mtmp].sex = Some(ActorSex::Male),
+            _ => {}
         }
         if m.peaceful > BOOL_RANDOM {
             self.arena.actors[mtmp].is_peaceful = m.peaceful != 0;
