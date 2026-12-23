@@ -40,6 +40,7 @@ mod scene_look;
 pub mod screen;
 pub mod session;
 pub mod stage;
+mod stage_goto;
 mod stage_hero;
 mod stage_monster;
 mod stage_question;
