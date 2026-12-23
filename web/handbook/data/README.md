@@ -1,7 +1,12 @@
 # The handbook's data
 
-Made by `cargo run -p nethacked-handbook -- base --out web/handbook/data`.
-Do not edit by hand: a test makes the files again and compares.
+Made by the generator, from the repository's root:
+
+    cargo run -p nethacked-handbook -- base --out web/handbook/data
+    cargo run --release -p nethacked-handbook -- ways --seeds 200 --out web/handbook/data
+
+Do not edit by hand: a test makes the `base` files again and compares, and
+checks `ways.json` against a short run.
 
 Every file is `{"schema": 1, ...}`, one entry to a line. A name or a word is
 `{"en": "...", "uk": "..."}`. Fields other than those below are C's, as
@@ -43,4 +48,29 @@ Every file is `{"schema": 1, ...}`, one entry to a line. A name or a word is
 
 ## `words.json`: `words`
 
-`words[group][code]` is the label of every code above.
+`words[group][code]` is the label of every code above and below.
+
+## `ways.json`
+
+`seeds` is `{"first", "count"}`: the games the file was made from. The page
+says "seen at", not "can be at": a depth or a level outside these games is not
+listed.
+
+- `branches`: `{"from", "to", "depths"}`, dungeons by their `dungeon.lua` names
+  (words `dungeon`); `depths` of the end in `from`. Fort Ludios has `from` null
+  and no depth: C places its portal while levels are made.
+- `levels`: `{"dungeon", "level", "depths", "files"}`, `level` by words
+  `level`; a level of the Quest is `x-strt`, `x-loca` or `x-goal`.
+- `depths`: `[{"depth", "seeds"}]`, C's depth (the planes are negative), and
+  the number of seeds that put it there. A level with a chance adds up to
+  fewer than `count`.
+- `files`: the level's files, one of which a game uses (for the Quest, the
+  one of the hero's role); none for a level that C makes in code (`rogue`) or
+  whose file the data lacks (the tutorial). `{"file", "role", "loads",
+  "monsters", "items", "artifacts", "features", "traps"}`: what was there
+  under every one of `loads` loads, each `{"id", "count"}` with the least
+  number seen. `monsters`, `items` and `artifacts` are ids of those files;
+  `features` and `traps` are words `feature` and `trap`. An item's count is of
+  objects, not of what is in a stack; contents of containers and what monsters
+  carry count too. This is what `load_special` puts on the level: what C adds
+  to its rooms afterwards (a shop's stock, a throne room's court) is not in it.

@@ -3,9 +3,13 @@
 //! engine or `nethacked-i18n`; nothing is typed here.
 
 mod artifacts;
+mod census;
 mod items;
 mod monsters;
+mod ways;
 mod words;
+
+pub use ways::ways_file;
 
 use nethacked_types::Locale;
 use serde_json::{json, Map, Value};
