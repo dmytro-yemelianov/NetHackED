@@ -2,7 +2,6 @@
 //! `relmon`, `dmonsfree`).
 
 use nethacked_arena::{ActorId, MApType, MON_DETACH};
-use nethacked_core::ArtifactLocation;
 use nethacked_data::mondata;
 use nethacked_data::monsters::MonsterSound;
 
@@ -102,13 +101,7 @@ impl SimulationWorld {
     /// C `nemdead()`: the first time her nemesis dies she is told.
     // C: quest.c nemdead
     fn nemdead(&mut self, events: &mut Vec<GameEvent>) {
-        let first = !self.killed_nemesis();
-        let held = self.quest_state.artifact_location;
-        nethacked_core::attack_nemesis(&mut self.quest_state, 9999);
-        if held == ArtifactLocation::CarriedByHero {
-            self.quest_state.artifact_location = held; // she stole it first
-        }
-        if first {
+        if nethacked_core::nemesis_dies(&mut self.quest_state) {
             self.qt_pager("killed_nemesis", events);
         }
     }

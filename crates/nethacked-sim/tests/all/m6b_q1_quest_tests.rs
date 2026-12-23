@@ -15,10 +15,11 @@ mod one_hero;
 #[path = "support/pack.rs"]
 mod pack;
 
-/// A valkyrie who has the Quest kills `n` nemeses, one after the other: what she is told.
-fn nemeses_die(n: usize) -> Vec<Vec<String>> {
+/// A valkyrie whose Quest stands at `progress` kills `n` nemeses, one after the other: what she
+/// is told, and where her Quest stands then.
+fn nemeses_die(n: usize, progress: QuestProgress) -> (Vec<Vec<String>>, QuestProgress) {
     let mut w = SimulationWorld::new_with_seed(5);
-    w.quest_state.progress = QuestProgress::Assigned;
+    w.quest_state.progress = progress;
     let ptr = w.ruleset.monsters.iter();
     let ptr = { ptr }.position(|m| m.id == Some(M::LORD_SURTUR));
     let hero = w.arena.actors[w.player_id].coord;
@@ -29,13 +30,14 @@ fn nemeses_die(n: usize) -> Vec<Vec<String>> {
         w.xkilled(mon.unwrap(), 0, &mut events);
         lines(&events)
     };
-    (0..n).map(one).collect()
+    let told = (0..n).map(one).collect();
+    (told, w.quest_state.progress)
 }
 
 // C: quest.c nemdead: qt_pager("killed_nemesis"), once
 #[test]
 fn a_nemesis_dies_with_the_words_of_quest_lua_once() {
-    let told = nemeses_die(2);
+    let (told, _) = nemeses_die(2, QuestProgress::Assigned);
     let words = [
         "A look of surprise and horror appears on Lord Surtur's face.",
         "    \"No!!!  the Orb of Fate has lied to me!  I have been misled!\"",
@@ -45,6 +47,18 @@ fn a_nemesis_dies_with_the_words_of_quest_lua_once() {
     let first: Vec<_> = told[0].iter().filter(of_quest).collect();
     assert_eq!(first, words);
     assert_eq!(told[1].iter().filter(of_quest).count(), 0);
+}
+
+// C: quest.c nemdead sets killed_nemesis whatever the leader said; got_quest stays as it was
+#[test]
+fn a_nemesis_dies_once_for_a_hero_without_the_quest() {
+    let (told, progress) = nemeses_die(2, QuestProgress::Unassigned);
+    let dies = |l: &&String| l.ends_with("and screams in agony, then dies.");
+    let times: Vec<_> = { told.iter() }
+        .map(|t| t.iter().filter(dies).count())
+        .collect();
+    assert_eq!(times, [1, 0]);
+    assert_eq!(progress, QuestProgress::Unassigned);
 }
 
 // C: mon.c xkilled: artifact_exists(otmp, safe_oname(otmp), FALSE, ONAME_NO_FLAGS), then delobj
