@@ -12,7 +12,7 @@ use nethacked_lua::Value;
 
 use crate::events::GameEvent;
 use crate::splev::lua::args::{get_table_option, get_table_str_opt};
-use crate::splev::lua::{level_file, LoadError, State};
+use crate::splev::lua::{LoadError, State};
 use crate::world::{say, SimulationWorld};
 
 /// C `QTEXT_FILE`.
@@ -22,7 +22,7 @@ impl SimulationWorld {
     /// C `com_pager(msgid)`: a text for every role.
     // C: questpgr.c com_pager
     pub(crate) fn com_pager(&mut self, msgid: &str, events: &mut Vec<GameEvent>) {
-        self.com_pager_core("common", msgid, level_file(QTEXT_FILE), events);
+        self.com_pager_core("common", msgid, None, events);
     }
 
     /// C `qt_pager(msgid)`: her role's text, else the one for every role.
@@ -30,14 +30,14 @@ impl SimulationWorld {
     pub(crate) fn qt_pager(&mut self, msgid: &str, events: &mut Vec<GameEvent>) {
         // C `urole.filecode`: "Arc" of "Archaeologist"
         let filecode: String = self.role_name.chars().take(3).collect();
-        if !self.com_pager_core(&filecode, msgid, level_file(QTEXT_FILE), events) {
+        if !self.com_pager_core(&filecode, msgid, None, events) {
             self.com_pager(msgid, events);
         }
     }
 
     /// C `com_pager_core(section, msgid, showerror, rawtext)`: a new state for every text, whose
-    /// `nhlib.lua` draws, then the text `msgid` of `section` in the file `source`. False when
-    /// there is none.
+    /// `nhlib.lua` draws, then the text `msgid` of `section` in `quest.lua`, or in the text
+    /// `source` of a test. False when there is none.
     // not modelled: the window of a text of several lines or with an `output`, and its synopsis
     // for ^P (interface); `rawtext`, for `stinky_nemesis` (M7)
     // C: questpgr.c com_pager_core
@@ -51,14 +51,17 @@ impl SimulationWorld {
         let Ok(mut lua) = self.nhl_init() else {
             return false;
         };
-        let text = match source {
-            Some(source) => {
-                let run = lua.exec(self, QTEXT_FILE, source.as_bytes());
-                run.map_err(LoadError::from)
-                    .and_then(|_| self.quest_text(&mut lua, section, msgid))
-                    .unwrap_or(None)
+        let read = match source {
+            Some(text) => {
+                let run = lua.exec(self, QTEXT_FILE, text.as_bytes());
+                run.map(drop).map_err(LoadError::from)
             }
-            None => self.unread_text(msgid),
+            None => self.nhl_loadlua(&mut lua, QTEXT_FILE),
+        };
+        let text = match read {
+            Ok(()) => self.quest_text(&mut lua, section, msgid).unwrap_or(None),
+            Err(LoadError::NoFile(_)) => self.unread_text(msgid),
+            Err(LoadError::Lua(_)) => None,
         };
         self.nhl_done(lua);
         if let Some(text) = &text {

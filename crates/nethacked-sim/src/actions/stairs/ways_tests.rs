@@ -71,7 +71,10 @@ fn by_portal(w: &mut SimulationWorld, to: DLevel) -> Vec<GameEvent> {
     let mut events = Vec::new();
     w.domagicportal(at, &mut events);
     w.goto_if_scheduled(&mut events);
-    assert_eq!(w.hero_coord(), portal(w), "at the other portal");
+    let (here, other) = (w.hero_coord(), portal(w));
+    // C `u_collide_m`: a monster on the portal, and she steps aside
+    let aside = w.mon_at(other).is_some() && here.chebyshev_distance(other) == 1;
+    assert!(here == other || aside, "at the other portal: {here:?}");
     arrives(w, to, "portal");
     events
 }

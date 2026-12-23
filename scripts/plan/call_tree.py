@@ -59,8 +59,15 @@ GLYPH_MINES = {(f, "In_mines") for f in (
 # picklock and never calls it (lock.c:19, 32); the gold a fountain takes is a number here, not an
 # object that `delobj` removes (fountain.c:521); a timer's type is a number of C's `enum timeout_types`, whose
 # table of functions `nhl_get_timertype` does not read; `dealloc_obj` frees what an object holds
+# M6b C3: `makelevel`'s guard against a game without dungeons, which `new_game` has made, and the quest's locate
+# level, which the engine keeps in its topology (mklev.c:1262, 1280); a migrant keeps its dungeon and its level, no
+# ledger number (dog.c:942); the end page is the frontends' (end.c:1535, nethacked-agent rip.rs)
 NO_CALL = {("picking_lock", "picklock"), ("picking_at", "picklock"), ("dipfountain", "delobj"),
            ("l_obj_gc", "obj_extract_self"),
+           ("makelevel", "init_dungeons"), ("makelevel", "find_level"),
+           ("migrate_to_level", "ledger_to_dnum"), ("migrate_to_level", "ledger_to_dlev"),
+           ("really_done", "single_level_branch"), ("really_done", "In_quest"),
+           ("dodown", "goto_hell"),  # `uescaped_shaft` sends every hole she has seen to `dotrap` (do.c:1282)
            ("create_object", "remove_object"),  # obj_extract_self takes the object off the floor
            ("selection_do_grow", "random_wdir"),  # its caller draws W_RANDOM's direction and hands it over
            *(("nhl_get_timertype", f) for f in ("rot_corpse", "rot_organic", "revive_mon", "zombify_mon",
@@ -911,7 +918,10 @@ def seams(t, meta):
 
 def written(t, k, g):
     """The done port `k` makes its C call of `g`: it reaches the port or the stub, a later owner's marker names
-    the callee, or a caller of the port makes the call (the pickup path: `take_lifted` before `take_in`)."""
+    the callee, or a caller of the port makes the call (the pickup path: `take_lifted` before `take_in`);
+    or the engine needs no such call (`NO_CALL`)."""
+    if (k[1], g[1]) in NO_CALL:
+        return True
     there = t.r.ports.get(g, set()) | t.r.stubs.get(g, set())
     if there and t.r.reaches(t.r.ports[k], there):
         return True

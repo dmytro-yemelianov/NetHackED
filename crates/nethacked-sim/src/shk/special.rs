@@ -18,7 +18,7 @@ impl SimulationWorld {
     /// C `check_special_room(newlev)`: the hero's rooms after a move: the shop she
     /// left, the shop and the special rooms she entered. C reads where she was from `u`;
     /// so does this, and `from` and `to` of the engine's callers go unread.
-    // not modelled: the achievement of Mine Town, record_achievement(ACH_TOWN) (M8)
+    // not modelled: the achievement of Mine Town, record_achievement(ACH_TOWN), by `In_mines` and `in_town` (M8)
     // C: hack.c check_special_room
     pub fn check_special_room(&mut self, newlev: bool, _from: Coord, _to: Coord) -> Vec<GameEvent> {
         let mut events = Vec::new();
