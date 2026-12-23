@@ -2,6 +2,7 @@
 //! the pack, and never from what the hero does not know.
 
 use nethacked_agent::keymap::command_for_name;
+use nethacked_agent::scene::SceneTracker;
 use nethacked_agent::AgentSession;
 use nethacked_data::{CharacterConfig, RoleId};
 use nethacked_types::{Coord, DoorState, Tile, TrapRecord, TrapType};
@@ -46,10 +47,14 @@ fn the_pack_offers_only_what_is_in_it() {
 fn a_door_beside_her_opens_and_closes_when_she_knows_of_it() {
     let mut s = valkyrie("{}");
     let at = s.world().hero_coord();
-    let door = Coord {
-        x: at.x + 1,
-        y: at.y,
+    // Her pet starts beside her, and a door it stands in cannot be closed.
+    let scene = SceneTracker::new().translate(s.world(), &[], &[]);
+    let taken = |c: &Coord| {
+        let mut all = scene.creatures.iter();
+        all.any(|m| (usize::from(m.at.x), usize::from(m.at.y)) == (c.x, c.y))
     };
+    let beside = [at.x + 1, at.x - 1].map(|x| Coord { x, y: at.y });
+    let door = beside.into_iter().find(|c| !taken(c)).unwrap();
     assert!(!has(&s, "open") && !has(&s, "close"));
     let mut set = |state: DoorState| {
         let tile = Tile::Door {
