@@ -163,6 +163,8 @@ impl SimulationWorld {
         }
     }
 
+    // not modelled: what the force bolt spell breaks on its way, `destroy_drawbridge` in zap_map and
+    // `doorlock` in bhit (M7)
     pub(crate) fn handle_cast(&mut self, spell_index: usize, dir: Direction) -> Vec<GameEvent> {
         let mut events = Vec::new();
         let Some(player) = self.arena.actors.get(self.player_id).cloned() else {

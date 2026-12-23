@@ -136,7 +136,7 @@ fn sokoban_has_its_puzzles_and_one_prize() {
 
 // C: dbridge.c destroy_drawbridge; castle.lua
 #[test]
-fn the_bridge_of_the_castle_falls_to_a_force_bolt() {
+fn the_bridge_of_the_castle_falls_to_a_wand_of_striking() {
     let mut chains = 0;
     for seed in 0..10 {
         let mut w = on(2, "castle");
