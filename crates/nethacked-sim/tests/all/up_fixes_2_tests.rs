@@ -11,7 +11,7 @@ use nethacked_sim::mdeath::XKILL_GIVEMSG;
 use nethacked_sim::mon_types::DogFood;
 use nethacked_sim::object_timers::{ObjectTimerKind, ObjectTimerTarget};
 use nethacked_sim::oracle::{self, replay_turns};
-use nethacked_sim::{GameEvent, Killer, RunMode, SimulationWorld};
+use nethacked_sim::{GameEvent, Killer, SimulationWorld};
 use nethacked_types::{Direction, Locale, Tile, TrapType};
 
 use crate::shk_keeper_tests::said;
@@ -140,9 +140,9 @@ fn an_untended_shop_leaves_the_other_on_the_list() {
     assert_eq!(w.hero_rooms.ushops, [first, 0, 0, 0, 0]);
 }
 
-// C: hack.c domove_swap_with_pet: a run ends where the pet stays in the way
+// C: hack.c domove_core: a run or a count ends where the pet stays in the way
 #[test]
-fn a_run_ends_at_a_pet_that_does_not_give_way() {
+fn a_count_ends_at_a_pet_that_does_not_give_way() {
     let mut w = room();
     w.level.set_tile(at(21, 10), Tile::Stone);
     w.level.set_tile(at(20, 11), Tile::Stone);
@@ -155,10 +155,11 @@ fn a_run_ends_at_a_pet_that_does_not_give_way() {
         result: 3,
         site: String::new(),
     }]);
-    let ev = w.step_player_action(ActionAst::Run(Direction::SouthEast, RunMode::Shift));
+    w.moveloop.multi = 6; // "6n"
+    let ev = w.step_player_action(ActionAst::Move(Direction::SouthEast));
     let lines = said(&ev);
     let stops = lines.iter().filter(|l| l.contains("won't fit through"));
-    assert_eq!(stops.count(), 1, "{lines:?}");
+    assert_eq!((stops.count(), w.moveloop.multi), (1, 0), "{lines:?}");
 }
 
 // C: trap.c untrap_box, disarm_box: the box is known to be free of traps
@@ -352,4 +353,46 @@ fn a_pet_left_behind_comes_back_nearer_its_hunger() {
         (away..=away + 2).contains(&(before - after)),
         "{before} {after} {away}"
     );
+}
+
+// C: vault.c gd_move: "Well, begone." only within ten squares of the guard
+#[test]
+fn a_guard_far_from_the_hero_says_nothing_as_he_goes() {
+    for (x, y, near) in [(9, 0, true), (11, 0, false)] {
+        let (l, _) = crate::temple_tests::before_cmd("vault-stay", 31, 1);
+        let mut w = l.world;
+        let mut all = w.arena.actors.iter();
+        let (grd, at_door) = all
+            .find_map(|(id, a)| a.mon.isgd.then_some((id, a.coord)))
+            .expect("the guard");
+        for id in w.arena.items_carried_by(w.player_id) {
+            w.arena.items.remove(id);
+        }
+        w.player_gold = 0;
+        let to = at(usize::from(at_door.x) + x, usize::from(at_door.y) + y);
+        w.level.set_tile(to, Tile::Room);
+        walk::put_hero(&mut w, to);
+        w.move_update(false);
+        let mut ev = Vec::new();
+        w.gd_move(grd, &mut ev);
+        assert_eq!(has(&said(&ev), "Well, begone."), near, "{:?}", said(&ev));
+        assert!(!w.arena.actors[grd].mon.isgd, "he goes either way");
+    }
+}
+
+// C: hack.c notice_mon: whose the monster is
+#[test]
+fn a_noticed_monster_is_yours_or_peaceful() {
+    use nethacked_i18n::monnam::noticed_nam;
+    let mut w = lit_room();
+    let dog = tame(&mut w, M::LITTLE_DOG, 22);
+    let gnome = spawn(&mut w, M::GNOME, at(23, 10));
+    let name = |w: &SimulationWorld, id: ActorId, peaceful, locale| {
+        noticed_nam(&w.monster_view(id), peaceful, locale)
+    };
+    assert_eq!(name(&w, dog, true, Locale::En), "your little dog");
+    assert_eq!(name(&w, gnome, true, Locale::En), "a peaceful gnome");
+    assert_eq!(name(&w, gnome, false, Locale::En), "a gnome");
+    let uk = name(&w, gnome, true, Locale::Uk);
+    assert!(!uk.contains(|c: char| c.is_ascii_alphabetic()), "{uk}");
 }
