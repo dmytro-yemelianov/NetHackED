@@ -538,6 +538,37 @@
  }
  
  #ifdef MICRO
+@@ -1543,7 +1558,7 @@
+     }, air_pos = {
+         cmap_b_to_glyph(S_cloud), AIR, 0, 0, 0, 1, 0, 0, 0, 0
+     };
+-    static boolean up = FALSE;
++    extern boolean oracle_bubble_up; /* O1 (M6c): the kit reads it */
+     struct bubble *b;
+     struct container *cons;
+     struct trap *btrap;
+@@ -1567,8 +1582,8 @@
+          * Pick up everything inside of a bubble then fill all bubble
+          * locations.
+          */
+-        for (b = up ? svb.bbubbles : ge.ebubbles; b;
+-             b = up ? b->next : b->prev) {
++        for (b = oracle_bubble_up ? svb.bbubbles : ge.ebubbles; b;
++             b = oracle_bubble_up ? b->next : b->prev) {
+             if (b->cons)
+                 panic("movebubbles: cons != null");
+             for (i = 0, x = b->x; i < (int) b->bm[0]; i++, x++)
+@@ -1670,8 +1685,8 @@
+      * all the junk that changes owners when bubbles overlap
+      * would eventually end up in the last bubble in the chain.
+      */
+-    up = !up;
+-    for (b = up ? svb.bbubbles : ge.ebubbles; b; b = up ? b->next : b->prev) {
++    oracle_bubble_up = !oracle_bubble_up;
++    for (b = oracle_bubble_up ? svb.bbubbles : ge.ebubbles; b; b = oracle_bubble_up ? b->next : b->prev) {
+         int rx = rn2(3), ry = rn2(3);
+ 
+         mv_bubble(b, b->dx + 1 - (!b->dx ? rx : (rx ? 1 : 0)),
 --- a/src/mon.c
 +++ b/src/mon.c
 @@ -1844,7 +1844,7 @@

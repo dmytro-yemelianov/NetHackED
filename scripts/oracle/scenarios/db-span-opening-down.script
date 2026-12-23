@@ -1,0 +1,14 @@
+; db-span-opening-down: the hero on the open span zaps opening down
+@turns
+@want ^cmd key z
+yn-default n
+setup
+jump 11 5
+probe
+log on
+key z
+yn $
+yn >
+key s
+log off
+probe

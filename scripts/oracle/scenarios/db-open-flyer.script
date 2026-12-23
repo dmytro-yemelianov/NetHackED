@@ -1,0 +1,13 @@
+; db-open-flyer: a bat over the moat where the span comes down
+@turns
+@want drawbridge (coming|going) down
+yn-default n
+setup
+probe
+log on
+key z
+yn $
+yn l
+key s
+log off
+probe

@@ -1,0 +1,13 @@
+; db-break-flyer: a bat on the span
+@turns
+@want (collapses into the moat|falls into the moat)
+yn-default n
+setup
+probe
+log on
+key z
+yn $
+yn l
+key s
+log off
+probe

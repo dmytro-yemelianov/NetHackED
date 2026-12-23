@@ -1,0 +1,14 @@
+; db-close-both: the hero on the span, a jackal in the portcullis; zapped down
+@turns
+@want drawbridge (coming|going) up
+yn-default n
+setup
+jump 11 5
+probe
+log on
+key z
+yn $
+yn >
+key s
+log off
+probe

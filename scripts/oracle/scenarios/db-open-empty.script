@@ -1,0 +1,13 @@
+; db-open-empty: the opening beam at a closed bridge
+@turns
+@want drawbridge (coming|going) down
+yn-default n
+setup
+probe
+log on
+key z
+yn $
+yn l
+key s
+log off
+probe

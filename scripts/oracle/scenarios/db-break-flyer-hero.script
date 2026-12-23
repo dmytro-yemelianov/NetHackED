@@ -1,0 +1,17 @@
+; db-break-flyer-hero: the hero levitates over the span, zapped down
+@turns
+@want (collapses into the moat|falls into the moat)
+yn-default n
+setup
+key P
+yn $
+yn l
+jump 11 5
+probe
+log on
+key z
+yn a
+yn >
+key s
+log off
+probe

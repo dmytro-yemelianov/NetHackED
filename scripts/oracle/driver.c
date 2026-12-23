@@ -20,6 +20,9 @@
    makedog        call makedog(): the starting pet (option pettype) next to the hero
    monset NAME FIELD N  change every monster NAME (_ for space): hp, hpmax, tame (1), peaceful, traps
    stash          keep the block of this level, written at `log on`
+   set KEY V      tune, uheard, record, luck, confused, deaf (oraclestate.h)
+   jump inv|X Y   teleds the hero there; beside portal: west of the portal
+   crowd NAME     a NAME on every air square; identify: identify_pack
    maketrap X Y T call maketrap(x, y, trap type T)
    trapset X Y once N   set the `once` of the trap at X,Y
    hungry N       every pet's hungrytime = moves + N (N may be negative)
@@ -80,6 +83,7 @@ static void cov_off(void) {
 }
 #endif
 int oracle_monset(const char *);
+int oracle_stage(const char *);
 
 struct ext_func_tab {
     unsigned char key;
@@ -177,6 +181,12 @@ static const char *next_item(void) {
         else if (!strncmp(it, "mklv ", 5)) {
             note("cmd", it); /* O1 (M6b): a level of the dungeon, by mklev */
             if (!oracle_mklv(it + 5)) { note("!! mklv found no such place", it + 5); exit(3); }
+        }
+        else if (!strncmp(it, "set ", 4) || !strncmp(it, "jump ", 5)
+                 || !strncmp(it, "beside ", 7) || !strncmp(it, "crowd ", 6)
+                 || !strcmp(it, "identify")) {
+            note("cmd", it); /* O1 (M6c): staging no command does */
+            if (!oracle_stage(it)) { note("!! could not stage", it); exit(3); }
         }
         else if (!strcmp(it, "makedog")) {
             note("cmd", it);
