@@ -13,6 +13,7 @@ pub mod raycast;
 pub mod reach;
 pub mod region;
 pub mod room;
+mod seen_state;
 pub mod sokoban;
 pub mod vision;
 
@@ -35,6 +36,7 @@ pub use quest::{
 pub use raycast::trace_beam_path;
 pub use reach::{find_free_floor, reachable_from, reachable_from_with};
 pub use room::{DestArea, Rect, Room, RoomType};
+pub use seen_state::{SeenLock, SeenShop, SeenState, SeenWear};
 pub use sokoban::generate_sokoban_level;
 pub use vision::{circle_squares, clear_path, view_from, ClearGrid, Squares};
 

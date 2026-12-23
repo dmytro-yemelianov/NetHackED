@@ -179,6 +179,7 @@ mod tests {
             shape: SeenShape::Object,
             corpsenm: None,
             generic: false,
+            state: Default::default(),
             pile: false,
         };
         let event = |object| GameEvent::FlightDrawn {

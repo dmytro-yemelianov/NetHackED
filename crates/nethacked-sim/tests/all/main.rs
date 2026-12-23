@@ -183,6 +183,7 @@ mod save_load_tests;
 mod saved_monster_traits_tests;
 mod seduce_tests;
 mod see_nearby_tests;
+mod seen_state_tests;
 mod selected_wand_tests;
 mod shape_tests;
 mod shared_helpers_tests;

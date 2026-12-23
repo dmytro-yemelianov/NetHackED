@@ -38,6 +38,7 @@ pub mod scene;
 mod scene_effects;
 mod scene_hero;
 mod scene_look;
+mod scene_state;
 pub mod screen;
 pub mod session;
 pub mod stage;

@@ -5,6 +5,8 @@
 use nethacked_types::{Alignment, ItemClass, ItemDefinition, TrapType};
 use serde::{Deserialize, Serialize};
 
+use crate::SeenState;
+
 /// One square as the hero last saw it (C `levl[x][y].glyph`, `lastseentyp[x][y]`).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LastSeen {
@@ -44,6 +46,9 @@ pub struct SeenObject {
     /// Not seen up close, it looks like any other of its class (C `obj_is_generic`).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub generic: bool,
+    /// What she knew of its state then.
+    #[serde(default, skip_serializing_if = "SeenState::is_plain")]
+    pub state: SeenState,
     /// More lies under it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub pile: bool,
