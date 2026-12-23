@@ -139,3 +139,14 @@ impl SimulationWorld {
         self.com_pager(msgid, events);
     }
 }
+
+impl SimulationWorld {
+    /// What waits for the hero on the Astral Plane.
+    // not ported: final_level (E1)
+    // C: do.c final_level
+    #[allow(dead_code)] // no caller until the port of its C caller
+    pub(crate) fn final_level(&mut self, events: &mut Vec<GameEvent>) {
+        self.entered_stub("final_level");
+        let _ = events;
+    }
+}

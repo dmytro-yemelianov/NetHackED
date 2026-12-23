@@ -9,6 +9,7 @@ use super::equipment::resolve_item_def;
 use crate::attributes::Attr;
 use crate::dig::{MAY_DESTROY, MAY_HIT};
 use crate::events::GameEvent;
+use crate::music::is_instrument;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -199,7 +200,15 @@ impl SimulationWorld {
             } else if kind == Some(K::CANDELABRUM_OF_INVOCATION) {
                 self.use_candelabrum(item_id, on_vs, &mut events);
             } else if matches!(kind, Some(K::TALLOW_CANDLE | K::WAX_CANDLE)) {
-                self.use_candle(item_id, &mut events);
+                // the question's answer spends the time
+                if !self.use_candle(item_id, &mut events) {
+                    return events;
+                }
+            } else if kind.is_some_and(is_instrument) {
+                // false too while she is asked: the answer spends the time
+                if !self.do_play_instrument(item_id, &mut events) {
+                    return events;
+                }
             } else if matches!(kind, Some(K::OIL_LAMP | K::MAGIC_LAMP | K::BRASS_LANTERN)) {
                 self.use_lamp(item_id, &mut events);
             } else if self.is_pick(item_id) || self.is_axe(item_id) {

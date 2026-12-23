@@ -141,3 +141,23 @@ impl SimulationWorld {
         }
     }
 }
+
+impl SimulationWorld {
+    /// Raises the drawbridge at `at`.
+    // not ported: close_drawbridge (B1)
+    // C: dbridge.c close_drawbridge
+    #[allow(dead_code)] // no caller until the port of its C caller
+    pub(crate) fn close_drawbridge(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
+        self.entered_stub("close_drawbridge");
+        let _ = (at, events);
+    }
+
+    /// Lowers the drawbridge whose portcullis is at `at`.
+    // not ported: open_drawbridge (B1)
+    // C: dbridge.c open_drawbridge
+    #[allow(dead_code)] // no caller until the port of its C caller
+    pub(crate) fn open_drawbridge(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
+        self.entered_stub("open_drawbridge");
+        let _ = (at, events);
+    }
+}

@@ -44,7 +44,7 @@ impl SimulationWorld {
             locale: nethacked_types::Locale::En,
             arena,
             bones_storage: Vec::new(),
-            candelabrum_state: nethacked_core::CandelabrumState::empty(),
+            water: Default::default(),
             ritual_progress: nethacked_core::RitualProgress::Uninitiated,
             vibrating_square: None,
             quest_state: nethacked_core::QuestState::default(),

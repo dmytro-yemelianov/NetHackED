@@ -158,6 +158,10 @@ pub struct DungeonLevel {
     /// C `gr.regions`: the gas clouds and force fields, in C's order.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub regions: Vec<crate::region::NhRegion>,
+    /// C `svb.bbubbles` to `ge.ebubbles` (mkmaze.c): the bubbles or clouds of
+    /// this level, in the order of C's list; saved with the level as C does.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bubbles: Vec<crate::bubble::Bubble>,
 }
 
 fn is_zero_usize(n: &usize) -> bool {
@@ -216,6 +220,7 @@ impl DungeonLevel {
             exclusion_zones: Vec::new(),
             stairs: Vec::new(),
             regions: Vec::new(),
+            bubbles: Vec::new(),
         }
     }
 

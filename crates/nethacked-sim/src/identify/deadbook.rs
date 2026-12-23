@@ -41,7 +41,7 @@ impl SimulationWorld {
             self.ritual_progress,
             InvocationStep::ReadBook,
             on_vs,
-            &self.candelabrum_state,
+            &self.candelabrum_state(),
         );
         if is_sanctum_accessible(self.ritual_progress) {
             say(events, "The cavern trembles violently! A subterranean portal to Moloch's Sanctum opens before you!");
@@ -71,7 +71,7 @@ impl SimulationWorld {
             let item = &self.arena.items[otmp];
             let primed = match self.otyp(otmp) {
                 Some(K::CANDELABRUM_OF_INVOCATION)
-                    if is_candelabrum_ready(&self.candelabrum_state) =>
+                    if is_candelabrum_ready(&self.candelabrum_state()) =>
                 {
                     &mut arti1_primed
                 }
@@ -110,5 +110,16 @@ impl SimulationWorld {
         // not modelled: unturn_dead of what she carries (M7)
         // last place some monsters around you
         self.mkundead(here, true, MmFlags::NO_MINVENT, events);
+    }
+}
+
+impl SimulationWorld {
+    /// The ground round the hero opens and the stairs down appear.
+    // not ported: mkinvokearea (R1)
+    // C: mklev.c mkinvokearea
+    #[allow(dead_code)] // no caller until the port of its C caller
+    pub(crate) fn mkinvokearea(&mut self, events: &mut Vec<GameEvent>) {
+        self.entered_stub("mkinvokearea");
+        let _ = events;
     }
 }

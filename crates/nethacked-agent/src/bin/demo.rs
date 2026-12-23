@@ -368,7 +368,7 @@ fn main() {
     }
     println!(
         "  Candelabrum State: {}/7 candles attached",
-        sim.candelabrum_state.candle_count
+        sim.arena.items[cand].enchantment
     );
 
     println!("\nExecuting Step 1: Ring Bell of Opening");

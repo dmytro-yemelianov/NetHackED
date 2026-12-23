@@ -3063,7 +3063,7 @@ fn test_invocation_ritual_and_moloch_sanctum_portal() {
             .unwrap();
         sim.step_player_action(ActionAst::Apply(candle_idx));
     }
-    assert_eq!(sim.candelabrum_state.candle_count, 7);
+    assert_eq!(sim.arena.items[cand].enchantment, 7);
 
     // Off the vibrating square the bell opens and finds, and no more (C
     // apply.c:1270-1274: the ritual moves on only where it shrills)
