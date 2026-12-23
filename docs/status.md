@@ -11,15 +11,15 @@ The board of M6a is in the git history (`00ea4416`); its reports are in `~/.cach
 | Owner | owner |  | waits | | the spec's call 1: the levels of Gehennom, the Castle and the planes are made in M6b, what happens on them stays M6c; the work does not wait |
 | LU1 | lua | Sonnet | merged | 38ba0dbf | the Lua interpreter, `crates/nethacked-lua` |
 | A2 | agent | Sonnet | merged | | after v0.11.0: batch games of the bots with recordings that replay; added by the owner 2026-12-22 |
-| S1 | sim | Sonnet | merged | 435fe784 | replay of 320 games 24.3 s → 12.0 s of CPU, the same games; the bots no longer repeat a refused step |
-| K0 | tools | Sonnet | merged | 97a1ff71 | wave 0 |
-| X0 | sim | Sonnet | merged | 70b8ce04 | 11 wall types, bridges, altars and dungeon numbers as in C; no golden moved |
-| X1 | sim | Sonnet | merged | | wave 0, after X0 |
-| O1 | oracle | Sonnet | merged | 0e539fc2 | 229 traces of the dungeon and its levels, 4 of the overview; 298 of the 409 functions reached |
-| X2 | oracle | Sonnet | merged | | wave 0, after X1 |
-| G1 | glue | Opus | merged | | wave 0, after X1's commit |
+| S1 | sim | Sonnet | done | 435fe784 | replay of 320 games 24.3 s → 12.0 s of CPU, the same games; the bots no longer repeat a refused step |
+| K0 | tools | Sonnet | done | 97a1ff71 | wave 0 |
+| X0 | sim | Sonnet | done | 70b8ce04 | 11 wall types, bridges, altars and dungeon numbers as in C; no golden moved |
+| X1 | sim | Sonnet | done | 3712c1d9 | wave 0, after X0 |
+| O1 | oracle | Sonnet | done | 0e539fc2 | 229 traces of the dungeon and its levels, 4 of the overview; 298 of the 409 functions reached |
+| X2 | oracle | Sonnet | done | 9a110306 | wave 0, after X1 |
+| G1 | glue | Opus | done | 4a2c9d9a | wave 0, after X1's commit |
 | D1 → R1 | dungeon | Opus | running | | wave 1 |
-| S2 | sim | Opus | merged | | wave 1: the look of walls, found by X0 |
+| S2 | sim | Opus | done | 6aae5ac9 | wave 1: the look of walls, found by X0 |
 | E1 | select | Opus | running | | wave 1 |
 | L1 → L4 | level | Opus | running | | wave 1 |
 | L2 | map | Opus | running | | wave 1 |
