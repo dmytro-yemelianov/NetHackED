@@ -6,14 +6,16 @@ use nethacked_sim::oracle::LevelMode;
 
 use super::oracle_levels::assert_replays;
 
-/// The trace and the draws that agree before another card's stub.
-const MAPS_FIRST: [(&str, usize); 41] = [
+/// The trace and the draws that agree before another card's stub. Not here: Cav-loca, Ran-loca,
+/// Sam-filb, Wiz-loca, bigrm-1 and minend-3, where C's first draws in the place of a stub agree
+/// with the engine's next ones by chance, so that no stub is at the difference. They come back
+/// whole with E1 and flood_fill_rm.
+const MAPS_FIRST: [(&str, usize); 35] = [
     ("Arc-strt", 3),
     ("Bar-goal", 3),
     ("Bar-loca", 3),
     ("Bar-strt", 3),
     ("Cav-goal", 3),
-    ("Cav-loca", 3),
     ("Cav-strt", 3),
     ("Hea-strt", 3),
     ("Kni-goal", 3),
@@ -21,23 +23,18 @@ const MAPS_FIRST: [(&str, usize); 41] = [
     ("Mon-strt", 3),
     ("Pri-strt", 3),
     ("Ran-goal", 3),
-    ("Ran-loca", 3),
     ("Rog-goal", 3),
     ("Rog-loca", 3),
     ("Rog-strt", 3),
-    ("Sam-filb", 3),
     ("Sam-goal", 4),
     ("Sam-loca", 3),
     ("Sam-strt", 3),
     ("Tou-strt", 3),
     ("Wiz-goal", 3),
-    ("Wiz-loca", 3),
     ("Wiz-strt", 3),
-    ("bigrm-1", 6),
     ("fire", 3),
     ("minend-1", 9),
     ("minend-2", 8),
-    ("minend-3", 5),
     ("minetn-5", 6),
     ("soko1-1", 3),
     ("soko2-1", 3),

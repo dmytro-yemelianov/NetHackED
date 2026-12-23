@@ -240,14 +240,19 @@ impl SimulationWorld {
         self.species_index(M(M::GRAY_DRAGON.0 + nth as u16))
     }
 
+    /// C `get_rnd_toptenentry()`: a rank of the record, which has no entry here.
+    // not modelled: the record of games, its names and sexes (M8)
+    // C: topten.c get_rnd_toptenentry
+    pub(crate) fn get_rnd_toptenentry(&mut self) {
+        let _rank = self.rnd(TT_ONAME_MAXRANK);
+    }
+
     /// C `tt_doppel(mon)`: a role monster, by a random entry of the record
     /// (`rn2(13)` draws whether to look); with no record, any role.
     // C: topten.c tt_doppel
     fn tt_doppel(&mut self, _mon: ActorId) -> Option<Mndx> {
         if self.rn2(13) != 0 {
-            // C get_rnd_toptenentry: a rank of the record, which has no entry
-            // here (not modelled: the record of games, its names and sexes)
-            let _rank = self.rnd(TT_ONAME_MAXRANK);
+            self.get_rnd_toptenentry();
         }
         let n = M::ARCHEOLOGIST.0 + self.rn2(u32::from(M::WIZARD.0 - M::ARCHEOLOGIST.0 + 1)) as u16;
         self.species_index(M(n))

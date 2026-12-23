@@ -117,8 +117,10 @@ impl SimulationWorld {
         self.arena.actors[player_id].coord = Coord::new_unchecked(0, 0);
         self.mklev(&mut Vec::new());
         self.levels = vec![self.level.clone()];
-        self.u_on_upstairs();
-        let mut events = self.check_special_room(false, self.hero_coord(), self.hero_coord());
+        let mut events = Vec::new();
+        self.u_on_upstairs(&mut events);
+        let (here, there) = (self.hero_coord(), self.hero_coord());
+        events.extend(self.check_special_room(false, here, there));
         if let Some(mon) = self.mon_at(self.hero_coord()) {
             self.mnexto(mon, crate::mtravel::RLOC_NOMSG, &mut events);
         }

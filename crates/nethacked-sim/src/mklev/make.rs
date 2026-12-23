@@ -3,7 +3,7 @@
 
 use nethacked_core::engraving::{Engraving, EngravingMedium};
 use nethacked_dungeon::DungeonLevel;
-use nethacked_types::{BranchId, Coord, Tile};
+use nethacked_types::{BranchId, Coord, Tile, COLNO, ROWNO};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
@@ -113,6 +113,8 @@ impl SimulationWorld {
         // not modelled: `In_hell`, the level's temperature (M6c)
         self.clear_regions();
         self.level = DungeonLevel::new_solid(Tile::Stone);
+        // unlit: without a grid a level that has no rooms is lit
+        self.level.lit = Some(vec![vec![false; ROWNO]; COLNO]);
         self.mklev_globals = MklevGlobals::default();
         self.init_rect();
         // C init_vault

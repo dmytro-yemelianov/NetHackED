@@ -35,7 +35,7 @@ fn trace(name: &str) -> LevelTrace {
 }
 
 /// C's raw numbers of level `i`, from the seed of its marks.
-fn raws(t: &LevelTrace, i: usize) -> Vec<u64> {
+pub(super) fn raws(t: &LevelTrace, i: usize) -> Vec<u64> {
     let (seed, n) = t.raws_of(i);
     let mut isaac = isaac64::Isaac64::new(seed);
     (0..n).map(|_| isaac.next_u64()).collect()
@@ -435,7 +435,6 @@ fn splev_replays_from_load_special() {
 }
 
 #[test]
-#[ignore = "waits for M1 (makemaz)"]
 fn maze_replays_whole_from_makemaz() {
     for name in names("maze-") {
         assert_replays(&name, LevelMode::Steps, true, 0);

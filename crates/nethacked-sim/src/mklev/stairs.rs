@@ -8,6 +8,7 @@ use nethacked_dungeon::Stairway;
 use nethacked_types::{BranchId, Coord, Tile};
 
 use crate::dungeon::{branch_level, Branch, BranchType};
+use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 /// C `br->type` of a branch (dungeon.h `BR_STAIR`, `BR_NO_END1`, `BR_NO_END2`, `BR_PORTAL`).
@@ -337,29 +338,38 @@ impl SimulationWorld {
 
     /// C `u_on_dnstairs()`: the hero on the down stairs, else on the special ones.
     // C: stairs.c u_on_dnstairs
-    pub fn u_on_dnstairs(&mut self) {
+    pub fn u_on_dnstairs(&mut self, events: &mut Vec<GameEvent>) {
         match self.stairway_find_dir(false) {
-            Some(s) => self.u_on_newpos(coord_of(&s)),
-            None => self.u_on_sstairs(1),
+            Some(s) => {
+                self.u_on_newpos(coord_of(&s));
+                self.earth_sense(events);
+            }
+            None => self.u_on_sstairs(1, events),
         }
     }
 
     /// C `u_on_sstairs(upflag)`: the hero on the branch stairs, else somewhere by chance.
     // C: stairs.c u_on_sstairs
-    pub fn u_on_sstairs(&mut self, upflag: i32) {
+    pub fn u_on_sstairs(&mut self, upflag: i32, events: &mut Vec<GameEvent>) {
         match self.stairway_find_special_dir(upflag != 0) {
-            Some(s) => self.u_on_newpos(coord_of(&s)),
+            Some(s) => {
+                self.u_on_newpos(coord_of(&s));
+                self.earth_sense(events);
+            }
             // the line it could say is of a solved Sokoban, which has stairs
-            None => self.u_on_rndspot(upflag & 1 != 0, upflag & 2 != 0, &mut Vec::new()),
+            None => self.u_on_rndspot(upflag & 1 != 0, upflag & 2 != 0, events),
         }
     }
 
     /// C `u_on_upstairs()`: the hero on the up stairs, else on the special ones.
     // C: stairs.c u_on_upstairs
-    pub fn u_on_upstairs(&mut self) {
+    pub fn u_on_upstairs(&mut self, events: &mut Vec<GameEvent>) {
         match self.stairway_find_dir(true) {
-            Some(s) => self.u_on_newpos(coord_of(&s)),
-            None => self.u_on_sstairs(0),
+            Some(s) => {
+                self.u_on_newpos(coord_of(&s));
+                self.earth_sense(events);
+            }
+            None => self.u_on_sstairs(0, events),
         }
     }
 }

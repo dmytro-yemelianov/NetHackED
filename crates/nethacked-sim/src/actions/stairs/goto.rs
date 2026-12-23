@@ -205,11 +205,12 @@ impl SimulationWorld {
                 Some(at) => {
                     self.seetrap(at);
                     self.u_on_arrival(at);
+                    self.earth_sense(events);
                 }
                 None => self.u_on_rndspot(false, false, events),
             }
         } else if how.at_stairs && !self.in_endgame() {
-            self.u_on_stairs(!left.up, left.newdungeon);
+            self.u_on_stairs(!left.up, left.newdungeon, events);
             self.stair_passage(left.up, events);
         } else {
             // trap door or level_tele
@@ -225,7 +226,7 @@ impl SimulationWorld {
     /// new level's up stairs if she went down, its down stairs if up), else
     /// on the branch stairs of a new dungeon, else on the other stairs.
     // C: do.c goto_level
-    fn u_on_stairs(&mut self, up_stairs: bool, newdungeon: bool) {
+    fn u_on_stairs(&mut self, up_stairs: bool, newdungeon: bool, events: &mut Vec<GameEvent>) {
         let level = &self.level;
         let stway = if up_stairs {
             level.stairs_up
@@ -234,12 +235,13 @@ impl SimulationWorld {
         };
         if stway.x != 0 {
             self.u_on_arrival(stway);
+            self.earth_sense(events);
         } else if newdungeon {
-            self.u_on_sstairs(i32::from(!up_stairs));
+            self.u_on_sstairs(i32::from(!up_stairs), events);
         } else if up_stairs {
-            self.u_on_upstairs();
+            self.u_on_upstairs(events);
         } else {
-            self.u_on_dnstairs();
+            self.u_on_dnstairs(events);
         }
     }
 

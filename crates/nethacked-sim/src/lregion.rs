@@ -95,7 +95,7 @@ impl SimulationWorld {
     /// arrival writes the place itself, and the map does the rest.
     // C: part of `u_on_newpos` (dungeon.c)
     pub(crate) fn u_on_newpos(&mut self, c: Coord) {
-        // not modelled: uundetected (M7), earth_sense (M7); the steed, which
+        // not modelled: uundetected (M7); the steed, which
         // only `teleds` and the teleports move with her (M7); jump (M7),
         // which will come through here
         let looks =
