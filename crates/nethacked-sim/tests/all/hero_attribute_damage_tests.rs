@@ -145,6 +145,9 @@ fn public_strength_damage_preserves_weapon_skill_floor_owned_target_and_rng() {
                             // (uhitm.c:1806) and becomes 1 (uhitm.c:1812).
                             let roll = expected_rng.random_range(1..=die) + enchant;
                             let bonus = if roll > 0 { skill_damage + dbon } else { 0 };
+                            if !weapon && roll + bonus > 1 {
+                                let _ = expected_rng.random_range(1..=100u32); // hmon_hitmon_stagger
+                            }
                             // C known_hitum: the target that lives draws its
                             // flight (uhitm.c:625)
                             let _ = expected_rng.random_range(0..25u32);

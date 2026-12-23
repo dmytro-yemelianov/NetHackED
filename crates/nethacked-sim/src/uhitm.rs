@@ -256,12 +256,9 @@ impl SimulationWorld {
 
     /// The damage of a landed hit, with the skill's bonus and practice, and
     /// whether the blow said its own line (C `hmd.hittxt`).
-    // not modelled: poisoned weapons, `hmon_hitmon_poison` and the deadly
-    // poison's `xkilled` (M7); `shade_miss`'s message (M7); jousting and
-    // the bare-handed stagger, `hmon_hitmon_stagger` and `mhurtle_to_doom`
-    // (M7); the hands that glow (`u.umconf`), `nohandglow` and `resist`
-    // (M7); the silver's line, `hmon_hitmon_msg_silver` (M7);
-    // `first_weapon_hit`, a livelog line (M8)
+    // not modelled, all M7: poisoned weapons, `hmon_hitmon_poison` and its `xkilled`; `shade_miss`'s
+    // line; jousting; what `hmon_hitmon_stagger` does after its draw; `u.umconf`, `nohandglow` and
+    // `resist`; `hmon_hitmon_msg_silver`. `first_weapon_hit`, a livelog line (M8)
     // C: uhitm.c hmon_hitmon (the damage)
     pub(crate) fn hmon_hitmon(
         &mut self,
@@ -278,6 +275,10 @@ impl SimulationWorld {
         }
         if hmd.dmg < 1 {
             hmd.dmg = i32::from(hmd.get_dmg_bonus && !mon.shade);
+        }
+        let unarmed = [self.worn.uwep, self.worn.uarm, self.worn.uarms] == [None; 3];
+        if unarmed && hmd.dmg > 1 && thrown == Hmon::Melee && self.hero.polymorph.is_none() {
+            self.rnd(100); // hmon_hitmon_stagger
         }
         (hmd.dmg as u32, hmd.hittxt)
     }
