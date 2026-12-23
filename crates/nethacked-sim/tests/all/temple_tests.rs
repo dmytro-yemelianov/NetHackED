@@ -390,7 +390,7 @@ fn a_priest_whose_altar_is_converted_roams_as_a_minion() {
     };
     let mut other = [Alignment::Lawful, Alignment::Chaotic].into_iter();
     let align = other.find(|a| *a != was).unwrap();
-    w.level.set_tile(at, Tile::altar(align));
+    w.level.set_tile(at, Tile::shrine(align));
     w.angry_priest(&mut Vec::new());
     let m = &w.arena.actors[p];
     assert!(!m.mon.ispriest && m.mon.isminion && m.mon.epri.is_none());

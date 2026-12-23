@@ -25,11 +25,11 @@ The board of M6a is in the git history (`00ea4416`); its reports are in `~/.cach
 | L1 | level | Opus | done | cccb2b08 | wave 1 |
 | L4 | level | Opus | running | | wave 1 |
 | L2 | map | Opus | done | 67c7c831 | wave 1 |
-| L3 | thing | Opus | running | | wave 1 |
+| L3 | thing | Opus | done | 64b870ac | wave 1 |
 | M1 | maze | Opus | running | | wave 1 |
 | M2 | maze | Opus | waits | | wave 1, after M1 |
 | Y0-oracle | oracle | Sonnet | running | | the gate 0 review: the level replay excuses too much |
-| Y0-sim | sim | Opus | waits | | the gate 0 review |
+| Y0-sim | sim | Opus | running | | the gate 0 review |
 | Y0-lua | lua | Sonnet | waits | | the gate 0 review |
 | I1 | fix | Sonnet | waits | | gate 1 |
 | C1 | sim | Sonnet | waits | | wave 2 |

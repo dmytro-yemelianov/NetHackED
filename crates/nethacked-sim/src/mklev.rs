@@ -20,4 +20,8 @@ mod stairs;
 mod topology;
 mod traps;
 mod zoo;
+pub(crate) use create::RoomSpec;
 pub(crate) use make::DUST;
+pub(crate) use traps::{
+    MktrapWhere, MKTRAP_MAZEFLAG, MKTRAP_NOSPIDERONWEB, MKTRAP_NOVICTIM, MKTRAP_SEEN, TRAPNUM,
+};

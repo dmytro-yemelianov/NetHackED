@@ -5,9 +5,17 @@ use crate::{Alignment, DoorState, Tile};
 /// C `ICED_POOL`, `ICED_MOAT` (rm.h).
 const ICED_POOL: u8 = 0x08;
 const ICED_MOAT: u8 = 0x10;
-/// C `D_TRAPPED` and `D_LOCKED` of a `doormask`, a `SecretDoor`'s too.
-const D_TRAPPED: u8 = 0x10;
-const D_LOCKED: u8 = 0x08;
+
+// The states of a door in its `doormask` (rm.h:233-240); a `SecretDoor` has `D_LOCKED` and
+// `D_TRAPPED` too.
+pub const D_NODOOR: u8 = 0;
+pub const D_BROKEN: u8 = 1;
+pub const D_ISOPEN: u8 = 2;
+pub const D_CLOSED: u8 = 4;
+pub const D_LOCKED: u8 = 8;
+pub const D_TRAPPED: u8 = 16;
+/// Only what a level file asks for: `doormask` has no bit for it.
+pub const D_SECRET: u8 = 32;
 
 impl Tile {
     /// The `flags` of a square of this tile: a door's `doormask`, an altar's

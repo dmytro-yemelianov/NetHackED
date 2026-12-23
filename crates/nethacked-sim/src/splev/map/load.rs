@@ -17,13 +17,13 @@ use crate::splev::thing::l_push_wid_hei_table;
 use crate::world::SimulationWorld;
 
 /// C `SPLEV_LEFT` to `SPLEV_RIGHT` and `TOP`, `BOTTOM` (sp_lev.c), and -1 of `none`.
-const SPLEV_LEFT: i32 = 1;
-const SPLEV_H_LEFT: i32 = 2;
-const SPLEV_CENTER: i32 = 3;
-const SPLEV_H_RIGHT: i32 = 4;
-const SPLEV_RIGHT: i32 = 5;
-const TOP: i32 = 1;
-const BOTTOM: i32 = 5;
+pub(in crate::splev) const SPLEV_LEFT: i32 = 1;
+pub(in crate::splev) const SPLEV_H_LEFT: i32 = 2;
+pub(in crate::splev) const SPLEV_CENTER: i32 = 3;
+pub(in crate::splev) const SPLEV_H_RIGHT: i32 = 4;
+pub(in crate::splev) const SPLEV_RIGHT: i32 = 5;
+pub(in crate::splev) const TOP: i32 = 1;
+pub(in crate::splev) const BOTTOM: i32 = 5;
 const NOWHERE: i32 = -1;
 
 /// Where a map goes.

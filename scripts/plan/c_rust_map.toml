@@ -744,6 +744,8 @@ flip_level = { rust = "self.flip_level({0}, {1})", seen = "crates/nethacked-sim/
 wallify_map = { rust = "self.wallify_map({0}, {1}, {2}, {3})", seen = "crates/nethacked-sim/src/splev/frame/finish.rs wallify_map" }
 flip_worm_segs_vertical = { rust = "self.flip_worm_segs_vertical({0}, {1}, {2})", seen = "crates/nethacked-sim/src/worm/segs.rs flip_worm_segs_vertical" }
 flip_worm_segs_horizontal = { rust = "self.flip_worm_segs_horizontal({0}, {1}, {2})", seen = "crates/nethacked-sim/src/worm/segs.rs flip_worm_segs_horizontal" }
+# From the `map:` lines of report L3
+engr_at = { rust = "self.level.engravings.get(&Coord::new_unchecked({0} as usize, {1} as usize))", seen = "crates/nethacked-sim/src/splev/thing/furniture.rs lspo_engraving" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle
