@@ -72,7 +72,7 @@ impl SimulationWorld {
         } else if shot.dz == 0 && self.gold_has_a_way(&shot) {
             let owt = self.arena.items[obj].weight as i32;
             let range = self.acurrstr() / 2 - owt / 40;
-            let mon = self.bhit(obj, &mut shot, range, events);
+            let mon = self.bhit(obj, &mut shot, (range, false), events);
             if !self.arena.items.contains_key(obj) {
                 return true; // object is gone
             }

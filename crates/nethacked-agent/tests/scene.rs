@@ -308,3 +308,42 @@ fn a_blow_that_lands_is_an_effect_of_one_scene() {
     }
     panic!("forty blows and none landed");
 }
+
+/// A thrown thing flies in the one scene after the throw, with the look it has in the pack.
+#[test]
+fn a_thrown_thing_flies_in_one_scene() {
+    let mut session = AgentSession::new(42).unwrap();
+    let hero = session.world().hero_coord();
+    // nobody it could meet at once
+    let me = session.world().player_id;
+    session.world_mut().arena.actors.retain(|id, _| id == me);
+    for x in hero.x + 1..=hero.x + 3 {
+        let at = Coord::new(x, hero.y).unwrap();
+        session.world_mut().level.set_tile(at, Tile::Room);
+    }
+    let mut tracker = SceneTracker::new();
+    let before = tracker.translate_session(&session, &[], &[]);
+    let held = &before.hud.inventory[0].look;
+    session
+        .step(ActionAst::Throw {
+            item: 0,
+            count: None,
+            shotlimit: None,
+            dir: Some(Direction::East),
+        })
+        .unwrap();
+    let scene = tracker.translate_session(&session, &[], &[]);
+    assert_eq!(scene.check(), Ok(()));
+    assert_eq!(check_pair(&before, &scene), Ok(()));
+    let mut flights = scene.effects.iter().filter_map(|e| match e {
+        Effect::Flight { look, path } => Some((look, path)),
+        _ => None,
+    });
+    let (look, path) = flights
+        .next()
+        .unwrap_or_else(|| panic!("{:?}", session.last_events));
+    assert_eq!(look, held);
+    assert_eq!(path[0], Pos::new(hero.x as u16 + 1, hero.y as u16));
+    let again = tracker.translate_session(&session, &[], &[]);
+    assert!(again.effects.is_empty(), "once");
+}
