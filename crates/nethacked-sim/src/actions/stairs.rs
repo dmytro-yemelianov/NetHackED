@@ -13,8 +13,10 @@ impl SimulationWorld {
     /// Pack the current floor into the StoredLevel cache: every non-player, non-steed actor,
     /// every floor item, items carried by packed monsters and everything transitively inside
     /// those containers (cycle-safe), plus their unpaid-ledger entries. Items the hero carries
-    /// stay in the arena; stale quiver/wield references are cleared first.
-    pub(crate) fn pack_current_level(&mut self) {
+    /// stay in the arena; stale quiver/wield references are cleared first. Her companions
+    /// `mydogs` (C's `gm.mydogs`) go with her; a vault guard parked at <0,0> is on `fmon` still
+    /// and is stored.
+    pub(crate) fn pack_current_level(&mut self, mydogs: &[ActorId]) {
         self.register_existing_artifacts();
         let from_key = (self.current_branch, self.depth);
         let steed_id = self.hero.mount.as_ref().map(|m| m.steed_id);
@@ -33,11 +35,9 @@ impl SimulationWorld {
             self.set_uwep(None);
         }
 
-        // the hero's companions are off the map (column 0): C's `mydogs`
-        let monster_ids: Vec<ActorId> = (self.arena.actors.iter())
-            .filter(|(id, a)| *id != self.player_id && Some(*id) != steed_id && a.coord.x != 0)
-            .map(|(id, _)| id)
-            .collect();
+        let stays =
+            |id: &ActorId| *id != self.player_id && Some(*id) != steed_id && !mydogs.contains(id);
+        let monster_ids: Vec<ActorId> = self.arena.actors.keys().filter(stays).collect();
 
         let monster_set: std::collections::HashSet<ActorId> = monster_ids.iter().copied().collect();
         // the level's items: on the floor, carried by packed monsters, and all inside those
@@ -309,6 +309,9 @@ mod artifact_cache_tests;
 
 #[cfg(test)]
 mod cache_slot_tests;
+
+#[cfg(test)]
+mod leave_tests;
 
 #[cfg(test)]
 mod walk_tests;

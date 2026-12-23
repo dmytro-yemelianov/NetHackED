@@ -129,7 +129,7 @@ impl SimulationWorld {
         } else {
             self.update_mlstmv(); // the monsters are becoming inactive
         }
-        self.pack_current_level();
+        self.pack_current_level(&mydogs);
         if cant_go_back {
             self.discard_levels();
         }
