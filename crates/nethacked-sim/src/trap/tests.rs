@@ -224,7 +224,7 @@ fn back_on_the_ground_she_is_told_where() {
     for (tile, line) in [
         (Tile::Room, "You are back on solid ground."),
         (Tile::Ice { was_moat }, "You are back on ice."),
-        (Tile::Drawbridge { open: true }, "You are back on a bridge."),
+        (Tile::drawbridge_of(true, 3), "You are back on a bridge."),
         (Tile::Stairs { up: true }, "You are back on the stairs."),
         (Tile::Air, "You are back in the air."),
         (Tile::Cloud, "You are back in a cloud."),
@@ -259,7 +259,7 @@ fn where_the_dungeon_ends() {
     assert_eq!(w.clamp_hole_destination((BranchId::Quest, 3)), 2);
     w.depth = 2;
     assert_eq!(w.clamp_hole_destination((BranchId::Quest, 3)), 3);
-    w.current_branch = BranchId::AstralPlane;
+    w.current_branch = BranchId::ElementalPlanes;
     assert!(!w.has_ceiling());
 }
 
@@ -339,7 +339,7 @@ fn the_floor_of_a_special_level_is_hard() {
 fn a_doorway_beside_a_drawbridge_is_its_portcullis() {
     let (mut w, east) = world();
     let here = w.hero_coord();
-    w.level.set_tile(east, Tile::Drawbridge { open: false });
+    w.level.set_tile(east, Tile::drawbridge_of(false, 3));
     let state = DoorState::NoDoor;
     let trapped = false;
     w.level.set_tile(here, Tile::Door { state, trapped });

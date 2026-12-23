@@ -65,11 +65,13 @@ impl SimulationWorld {
         if let Some(top) = self.arena.items_at_floor(at).first() {
             return self.shape_of(*top);
         }
-        if let Tile::Door { .. } | Tile::Wall { .. } | Tile::SecretDoor { .. } =
-            self.level.get_tile(at)
+        if let Tile::Door { .. }
+        | Tile::Wall { .. }
+        | Tile::DrawbridgeWall
+        | Tile::SecretDoor { .. } = self.level.get_tile(at)
         {
             let left = Coord::new_unchecked(at.x.saturating_sub(1), at.y);
-            let wall = matches!(self.level.get_tile(left), Tile::Wall { horizontal: true });
+            let wall = *self.level.get_tile(left) == Tile::HWALL;
             let door = if wall { cmap::S_hcdoor } else { cmap::S_vcdoor };
             return Shape::Furniture(door);
         }

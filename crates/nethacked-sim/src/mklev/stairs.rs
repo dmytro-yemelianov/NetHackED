@@ -26,7 +26,7 @@ enum BrType {
 // (BR_NO_END1), whose castle has trap doors: the engine's Dungeons end at depth 5 with stairs
 // down into it (M6b)
 const DOD_BRANCHES: [(BranchId, BrType, bool); 4] = [
-    (BranchId::AstralPlane, BrType::NoEnd2, true),
+    (BranchId::ElementalPlanes, BrType::NoEnd2, true),
     (BranchId::GnomishMines, BrType::Stair, false),
     (BranchId::Sokoban, BrType::Stair, true),
     (BranchId::Gehennom, BrType::Stair, false),
@@ -133,7 +133,7 @@ impl SimulationWorld {
             let goes_up = if on_end1 { end1_up } else { !end1_up };
             self.stairway_add(at, goes_up, false, dest);
             self.set_levltyp(at, self.branch_tile(br, goes_up, on_end1));
-            if br == BranchId::AstralPlane {
+            if br == BranchId::ElementalPlanes {
                 self.level.stairs_up = at;
             }
         }
@@ -148,7 +148,7 @@ impl SimulationWorld {
         };
         match br {
             // the engine leaves the dungeon by the up stairs of its first level
-            BranchId::AstralPlane => Tile::Stairs { up: goes_up },
+            BranchId::ElementalPlanes => Tile::Stairs { up: goes_up },
             // not modelled: Sokoban above the level under the Oracle's (M6b): the engine's
             // is entered down from depth 4
             BranchId::Sokoban => Tile::BranchStairs {

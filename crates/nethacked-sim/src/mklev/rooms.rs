@@ -149,7 +149,7 @@ impl SimulationWorld {
             // C's TLCORNER, TRCORNER, BLCORNER, BRCORNER: the engine's corners are upright
             for (x, y) in [(r.x1, r.y1), (r.x2, r.y1), (r.x1, r.y2), (r.x2, r.y2)] {
                 let at = Coord::new_unchecked(x, y);
-                self.level.set_tile(at, Tile::Wall { horizontal: false });
+                self.level.set_tile(at, Tile::VWALL);
             }
         }
     }
@@ -157,7 +157,7 @@ impl SimulationWorld {
     /// C `levl[x][y].typ = horizontal ? HWALL : VWALL; levl[x][y].horizontal = horizontal`.
     fn set_wall(&mut self, x: usize, y: usize, horizontal: bool) {
         let at = Coord::new_unchecked(x, y);
-        self.level.set_tile(at, Tile::Wall { horizontal });
+        self.level.set_tile(at, Tile::wall(horizontal));
         self.level.sq.entry(at).or_default().horizontal = horizontal;
     }
 

@@ -526,9 +526,7 @@ impl Fixture {
             world.arena.spawn_actor(a);
         }
         if wand_name == "wand of striking" {
-            world
-                .level
-                .set_tile(TARGET, Tile::Drawbridge { open: false });
+            world.level.set_tile(TARGET, Tile::drawbridge_of(false, 3));
         }
         if wand_name == "wand of cold" {
             world.level.set_tile(TARGET, Tile::Pool);

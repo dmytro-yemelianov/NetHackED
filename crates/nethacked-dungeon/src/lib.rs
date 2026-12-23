@@ -47,7 +47,7 @@ mod tests {
     fn test_beam_wall_reflection() {
         let mut level = DungeonLevel::new_solid(Tile::Room);
         for y in 0..ROWNO {
-            level.set_tile(Coord::new(15, y).unwrap(), Tile::Wall { horizontal: false });
+            level.set_tile(Coord::new(15, y).unwrap(), Tile::VWALL);
         }
 
         let origin = Coord::new(12, 10).unwrap();

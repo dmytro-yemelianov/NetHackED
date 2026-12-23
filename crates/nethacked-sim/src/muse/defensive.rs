@@ -251,7 +251,7 @@ impl SimulationWorld {
     // C: muse.c use_defensive
     fn tele_scroll_level(&mut self, u: DefUse, events: &mut Vec<GameEvent>) {
         let nlev = self.random_teleport_level();
-        let endgame = self.current_branch == BranchId::AstralPlane;
+        let endgame = self.current_branch == BranchId::ElementalPlanes;
         if self.mon_has_amulet(u.mon) || endgame {
             if u.vismon {
                 let view = self.monster_view(u.mon);

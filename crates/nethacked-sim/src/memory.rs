@@ -302,8 +302,9 @@ impl SimulationWorld {
         let horizontal = self.in_horizontal_wall(c);
         match self.level.get_tile(c) {
             Tile::Stone => S_stone,
-            Tile::Wall { horizontal: true } => S_hwall,
-            Tile::Wall { horizontal: false } => S_vwall,
+            // not modelled: the symbols of corners and tees, wall_angle (M7)
+            Tile::Wall { typ } if typ.horizontal() => S_hwall,
+            Tile::Wall { .. } => S_vwall,
             Tile::Room => S_room,
             Tile::Corr => S_corr,
             Tile::Door { state, .. } => door_sym(*state, horizontal),
@@ -313,9 +314,9 @@ impl SimulationWorld {
             Tile::Stairs { up: false } => S_dnstair,
             Tile::BranchStairs { up: true, .. } => S_brupstair,
             Tile::BranchStairs { up: false, .. } => S_brdnstair,
-            Tile::Altar { .. } | Tile::HighAltar { .. } => S_altar,
-            Tile::Drawbridge { open: true } => S_vodbridge,
-            Tile::Drawbridge { open: false } => S_vcdbridge,
+            Tile::Altar { .. } => S_altar,
+            Tile::Drawbridge { open: true, .. } => S_vodbridge,
+            Tile::Drawbridge { open: false, .. } | Tile::DrawbridgeWall => S_vcdbridge,
             tile => water_or_furniture_sym(tile),
         }
     }
@@ -324,7 +325,7 @@ impl SimulationWorld {
     fn in_horizontal_wall(&self, c: Coord) -> bool {
         let wall = |x: Option<usize>| {
             x.and_then(|x| Coord::new(x, c.y))
-                .is_some_and(|n| matches!(self.level.get_tile(n), Tile::Wall { horizontal: true }))
+                .is_some_and(|n| *self.level.get_tile(n) == Tile::HWALL)
         };
         wall(c.x.checked_sub(1)) || wall(c.x.checked_add(1))
     }

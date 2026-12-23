@@ -195,9 +195,7 @@ fn a_place_is_good_for_the_monsters_that_can_stand_there() {
         state: DoorState::Closed,
         trapped: false,
     };
-    let altar = Tile::Altar {
-        align: Alignment::Neutral,
-    };
+    let altar = Tile::altar(Alignment::Neutral);
     for (tile, goods, bads) in [
         (Tile::Room, &[M::JACKAL, M::DJINNI][..], &[][..]),
         (
@@ -288,7 +286,7 @@ fn a_scroll_or_elbereth_scares_a_new_monster() {
         ("Elbereth", BranchId::VladsTower, SCARED),
         ("Elbereth", BranchId::Gehennom, YES),
         ("Elbereth", BranchId::WizardsTower, YES),
-        ("Elbereth", BranchId::AstralPlane, YES),
+        ("Elbereth", BranchId::ElementalPlanes, YES),
     ] {
         let set = engraved(text, branch);
         assert_eq!(good(M::JACKAL, set), scares, "{text} in {branch:?}");

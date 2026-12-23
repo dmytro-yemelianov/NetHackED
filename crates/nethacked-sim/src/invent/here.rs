@@ -248,8 +248,16 @@ impl SimulationWorld {
     // C: invent.c dfeature_at
     pub fn dfeature_at(&self, c: Coord) -> Option<String> {
         match self.level.get_tile(c) {
-            Tile::Altar { align } => Some(self.altar_to(c, *align, false)),
-            Tile::HighAltar { align } => Some(self.altar_to(c, *align, true)),
+            Tile::Altar {
+                align,
+                sanctum: false,
+                ..
+            } => Some(self.altar_to(c, *align, false)),
+            Tile::Altar {
+                align,
+                sanctum: true,
+                ..
+            } => Some(self.altar_to(c, *align, true)),
             Tile::Stairs { up } | Tile::BranchStairs { up, .. } => {
                 Some(self.stairs_description(*up))
             }

@@ -190,7 +190,7 @@ impl SimulationWorld {
         // limit spellcasters to inhibit chain summoning
         let mtmp = self.makemon(None, Some(s.bypos), s.mmflags, events)?;
         let d = self.mdat(mtmp)?.clone();
-        let endgame = self.current_branch == BranchId::AstralPlane;
+        let endgame = self.current_branch == BranchId::ElementalPlanes;
         // always capping for substitutes made wanton genocide become too
         // strong in the endgame
         let capped = s.difcap > 0

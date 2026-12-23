@@ -384,7 +384,7 @@ impl SimulationWorld {
         let top = branch == BranchId::DungeonsOfDoom && depth == 1;
         let above = match branch {
             _ if top => None,
-            BranchId::Sokoban | BranchId::AstralPlane => None,
+            BranchId::Sokoban | BranchId::ElementalPlanes => None,
             _ if depth > 1 => Some((branch, depth - 1)),
             BranchId::GnomishMines | BranchId::Gehennom => {
                 exit_branch(BranchCoord { branch, depth }).map(|p| (p.branch, p.depth))

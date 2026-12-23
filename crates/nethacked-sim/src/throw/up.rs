@@ -261,7 +261,7 @@ impl SimulationWorld {
             self.dropy(obj, events);
             return;
         }
-        let altar = matches!(tile, Tile::Altar { .. } | Tile::HighAltar { .. });
+        let altar = matches!(tile, Tile::Altar { .. });
         if altar {
             self.doaltarobj(obj, events);
         } else if verbosely {

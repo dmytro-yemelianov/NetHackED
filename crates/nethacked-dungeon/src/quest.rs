@@ -51,12 +51,7 @@ pub fn generate_quest_home_level<R: Rng>(rng: &mut R, _role_name: &str) -> Quest
 
     // Leader's sacred altar in the sanctuary
     let altar_coord = Coord::new_unchecked(42, 8);
-    level.set_tile(
-        altar_coord,
-        Tile::Altar {
-            align: Alignment::Neutral,
-        },
-    );
+    level.set_tile(altar_coord, Tile::altar(Alignment::Neutral));
 
     // 3. Vault room with stairs down into Quest Locate
     let descent_rect = Rect::new(62, 7, 12, 7);
@@ -177,12 +172,7 @@ pub fn generate_quest_goal_level<R: Rng>(_rng: &mut R, role_name: &str) -> Quest
 
     // High dark altar in the Nemesis citadel
     let unholy_altar = Coord::new_unchecked(52, 10);
-    level.set_tile(
-        unholy_altar,
-        Tile::Altar {
-            align: Alignment::Chaotic,
-        },
-    );
+    level.set_tile(unholy_altar, Tile::altar(Alignment::Chaotic));
 
     // 3. Surrounding moat or lava river depending on role lore
     let is_volcano =
@@ -216,22 +206,10 @@ pub fn generate_quest_goal_level<R: Rng>(_rng: &mut R, role_name: &str) -> Quest
     );
 
     // Minor decorative pillars
-    level.set_tile(
-        Coord::new_unchecked(42, 7),
-        Tile::Wall { horizontal: false },
-    );
-    level.set_tile(
-        Coord::new_unchecked(42, 13),
-        Tile::Wall { horizontal: false },
-    );
-    level.set_tile(
-        Coord::new_unchecked(54, 7),
-        Tile::Wall { horizontal: false },
-    );
-    level.set_tile(
-        Coord::new_unchecked(54, 13),
-        Tile::Wall { horizontal: false },
-    );
+    level.set_tile(Coord::new_unchecked(42, 7), Tile::VWALL);
+    level.set_tile(Coord::new_unchecked(42, 13), Tile::VWALL);
+    level.set_tile(Coord::new_unchecked(54, 7), Tile::VWALL);
+    level.set_tile(Coord::new_unchecked(54, 13), Tile::VWALL);
 
     QuestGoalLayout {
         level,

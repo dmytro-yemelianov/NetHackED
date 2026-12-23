@@ -97,7 +97,7 @@ impl SimulationWorld {
         } else if def.id == Some(M::WIZARD_OF_YENDOR) {
             self.arena.actors[mon].mon.iswiz = true;
             self.attack.no_of_wizards += 1; // makemon.c:1371
-            let earth = self.current_branch == nethacked_types::BranchId::AstralPlane;
+            let earth = self.current_branch == nethacked_types::BranchId::ElementalPlanes;
             // C Is_earthlevel: the endgame's level 5 (dungeon.lua "earth")
             if self.attack.no_of_wizards == 1 && earth && self.depth == 5 {
                 mitem = Some(K::SPE_DIG);

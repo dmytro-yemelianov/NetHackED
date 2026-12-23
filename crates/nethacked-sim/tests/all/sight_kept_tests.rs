@@ -53,7 +53,7 @@ fn the_kept_view_follows_the_terrain_and_the_light() {
     let beside = Coord::new_unchecked(hero.x + 1, hero.y);
     let changes: [Change; 6] = [
         ("a wall goes up", |w, beside| {
-            w.level.set_tile(beside, Tile::Wall { horizontal: false })
+            w.level.set_tile(beside, Tile::VWALL)
         }),
         ("the light goes out", |w, _| {
             for c in (0..COLNO).flat_map(|x| (0..ROWNO).map(move |y| (x, y))) {

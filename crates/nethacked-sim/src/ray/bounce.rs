@@ -43,7 +43,7 @@ impl SimulationWorld {
         let mines = self.current_branch == BranchId::GnomishMines;
         let bchance = match tile {
             None | Some(Tile::Stone) => 10,
-            Some(Tile::Wall { .. }) if mines => 20,
+            Some(Tile::Wall { .. } | Tile::DrawbridgeWall) if mines => 20,
             _ => 75,
         };
         r.range -= 1;

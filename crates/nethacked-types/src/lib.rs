@@ -10,10 +10,17 @@ pub use generated::skills::{Skill, SkillLevel};
 pub use generated::{circles::*, mresist::MResist};
 mod skill_tree;
 pub use skill_tree::SkillTree;
+mod branch_id;
+pub use branch_id::{BranchCoord, BranchId};
 mod coord_iter;
 mod tile;
+mod tile_altar;
+mod tile_bridge;
 mod tile_flags;
+mod tile_wall;
 pub use tile::{DoorState, Tile};
+pub use tile_bridge::{DbDir, DbUnder};
+pub use tile_wall::WallType;
 mod tile_water;
 mod trap;
 pub use trap::{TrapRecord, TrapType, TrapVl};
@@ -181,28 +188,6 @@ impl Direction {
             Direction::NorthWest,
         ]
     }
-}
-
-/// Canonical NetHack dungeon branch taxonomy.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum BranchId {
-    DungeonsOfDoom,
-    GnomishMines,
-    Sokoban,
-    Gehennom,
-    AstralPlane,
-    Quest,
-    WizardsTower,
-    VladsTower,
-    FortLudios,
-    RogueLevel,
-}
-
-/// Discrete branch coordinate: (BranchId, LevelWithinBranch).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub struct BranchCoord {
-    pub branch: BranchId,
-    pub depth: usize,
 }
 
 /// The 5 Endgame Planes leading to the Astral Plane.

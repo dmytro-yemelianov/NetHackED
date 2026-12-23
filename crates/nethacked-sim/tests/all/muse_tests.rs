@@ -1365,7 +1365,7 @@ fn the_scroll_of_earth_needs_a_hard_head_or_one_in_ten() {
     assert!(!picks(11, earth, 0, blind));
     let astral = |w: &mut SimulationWorld, orc: ActorId| {
         helm(w, orc);
-        w.current_branch = BranchId::AstralPlane;
+        w.current_branch = BranchId::ElementalPlanes;
     };
     assert!(!picks(11, earth, 0, astral));
     // a ghost passes through the boulder

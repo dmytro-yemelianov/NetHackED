@@ -54,12 +54,7 @@ pub(crate) fn scene() -> SimulationWorld {
         trapped: false,
     };
     w.level.set_tile(at(10, 4), door);
-    w.level.set_tile(
-        at(33, 4),
-        Tile::Altar {
-            align: Alignment::Lawful,
-        },
-    );
+    w.level.set_tile(at(33, 4), Tile::altar(Alignment::Lawful));
     w.level.flags.has_shop = true;
     // the hero's rooms of the level made before (C goto_level's check_special_room(TRUE))
     w.move_update(true);
@@ -236,9 +231,7 @@ fn a_priest_in_his_temple_is_found() {
     assert!(w.has_shrine(Some(p)) && w.inhistemple(Some(p)));
     assert_eq!(w.findpriest(TEMPLE_NO), Some(p));
     // the altar of another god is no shrine of his
-    let chaotic = Tile::Altar {
-        align: Alignment::Chaotic,
-    };
+    let chaotic = Tile::altar(Alignment::Chaotic);
     w.level.set_tile(at(33, 4), chaotic);
     assert!(!w.has_shrine(Some(p)) && !w.inhistemple(Some(p)));
     assert_eq!(w.findpriest(TEMPLE_NO), Some(p), "findpriest asks no altar");

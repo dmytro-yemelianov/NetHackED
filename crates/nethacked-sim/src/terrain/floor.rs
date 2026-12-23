@@ -100,8 +100,7 @@ impl SimulationWorld {
     /// it is buried with what lay there.
     // C: do.c boulder_hits_pool
     fn boulder_fills_pool(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
-        // not modelled: a raised drawbridge's DB_UNDER, which becomes floor:
-        // the engine's bridge has no mask (M6b)
+        // not modelled: a raised drawbridge's DB_UNDER, which becomes floor (M6b)
         if !matches!(self.level.get_tile(at), Tile::Drawbridge { .. }) {
             self.level.set_tile(at, Tile::Room);
             self.recalc_block_point(at);
@@ -175,10 +174,7 @@ impl SimulationWorld {
         } else if is_pudding(self.otyp(obj)) {
             self.globs_stick_together(obj, at, events)
         } else if self.attack.mon_moving
-            && matches!(
-                self.level.get_tile(at),
-                Tile::Altar { .. } | Tile::HighAltar { .. }
-            )
+            && matches!(self.level.get_tile(at), Tile::Altar { .. })
             && self.cansee(at)
         {
             self.doaltarobj(obj, events);

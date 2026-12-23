@@ -36,7 +36,7 @@ impl SimulationWorld {
             Tile::Lava => WaterPlace::MoltenLava,
             Tile::Ice { .. } => WaterPlace::Ice,
             Tile::Pool => WaterPlace::Pool,
-            Tile::Moat | Tile::Drawbridge { open: false } => WaterPlace::Moat,
+            Tile::Moat | Tile::Drawbridge { open: false, .. } => WaterPlace::Moat,
             Tile::Water => WaterPlace::WallOfWater,
             Tile::LavaWall => WaterPlace::WallOfLava,
             _ => WaterPlace::Water,

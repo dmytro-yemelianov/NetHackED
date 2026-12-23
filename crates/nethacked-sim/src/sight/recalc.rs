@@ -116,7 +116,10 @@ impl SimulationWorld {
             }
             let door_or_wall = matches!(
                 self.viewed_tile(c),
-                Tile::Door { .. } | Tile::SecretDoor { .. } | Tile::Wall { .. }
+                Tile::Door { .. }
+                    | Tile::SecretDoor { .. }
+                    | Tile::Wall { .. }
+                    | Tile::DrawbridgeWall
             );
             if !door_or_wall || grid.is_clear(c) || is_lit(towards(c, at)) {
                 view.cansee.insert(c);

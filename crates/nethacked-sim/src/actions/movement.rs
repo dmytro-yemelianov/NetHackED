@@ -311,8 +311,14 @@ impl SimulationWorld {
                 state: DoorState::Closed | DoorState::Locked,
                 ..
             } => self.closed_door_in_the_way(from, to, move_cost),
-            Tile::Drawbridge { open: false } => {
-                self.level.set_tile(to, Tile::Drawbridge { open: true });
+            Tile::Drawbridge {
+                open: false,
+                dir,
+                under,
+            } => {
+                let open = true;
+                self.level
+                    .set_tile(to, Tile::Drawbridge { open, dir, under });
                 self.scheduler.hero_act(move_cost);
                 vec![GameEvent::LogMessage {
                     text: Messages::drawbridge_lower(self.locale).into(),

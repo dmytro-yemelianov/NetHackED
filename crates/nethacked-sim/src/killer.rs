@@ -91,7 +91,7 @@ impl SimulationWorld {
         let id = self.ruleset.monster_for_actor(mon).and_then(|d| d.id);
         let high_priest = id == Some(M::HIGH_CLERIC);
         // same as distant_monnam(), more or less...
-        let astral = self.current_branch == BranchId::AstralPlane;
+        let astral = self.current_branch == BranchId::ElementalPlanes;
         let next2u = dist2(mon.coord, self.hero_coord()) <= 2; // C m_next2u
         let gameover = self.game_end().is_some();
         let emin = mon.mon.emin.as_ref().filter(|_| mon.mon.isminion);

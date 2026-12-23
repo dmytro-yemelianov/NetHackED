@@ -66,8 +66,7 @@ fn test_movement_into_wall_is_silent() {
     let mut sim = SimulationWorld::new_with_seed(22);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let wall_coord = Coord::new(p_coord.x + 1, p_coord.y).unwrap();
-    sim.level
-        .set_tile(wall_coord, Tile::Wall { horizontal: true });
+    sim.level.set_tile(wall_coord, Tile::HWALL);
 
     let turn = sim.scheduler.turn;
     let events = sim.step_player_action(ActionAst::Move(Direction::East));
@@ -910,12 +909,7 @@ fn test_altar_prayer_and_sacrifice() {
     let mut sim = SimulationWorld::new_with_seed(42);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
 
-    sim.level.set_tile(
-        p_coord,
-        Tile::Altar {
-            align: Alignment::Neutral,
-        },
-    );
+    sim.level.set_tile(p_coord, Tile::altar(Alignment::Neutral));
 
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.hp = 5;
@@ -931,12 +925,7 @@ fn test_altar_prayer_and_sacrifice() {
         sim.arena.actors.get(sim.player_id).unwrap().max_hp
     );
 
-    sim.level.set_tile(
-        p_coord,
-        Tile::Altar {
-            align: Alignment::Chaotic,
-        },
-    );
+    sim.level.set_tile(p_coord, Tile::altar(Alignment::Chaotic));
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.alignment = Alignment::Lawful;
     }
@@ -947,12 +936,7 @@ fn test_altar_prayer_and_sacrifice() {
     assert!(sac_events.iter().any(
         |e| matches!(e, GameEvent::LogMessage { text } if text.contains("converts to Lawful"))
     ));
-    assert_eq!(
-        sim.level.get_tile(p_coord),
-        &Tile::Altar {
-            align: Alignment::Lawful
-        }
-    );
+    assert_eq!(sim.level.get_tile(p_coord), &Tile::altar(Alignment::Lawful));
 }
 
 #[test]
@@ -1211,8 +1195,7 @@ fn test_boulder_push_blocked_by_wall() {
 
     sim.level.set_tile(p_coord, Tile::Room);
     sim.level.set_tile(b_coord, Tile::Room);
-    sim.level
-        .set_tile(wall_coord, Tile::Wall { horizontal: false });
+    sim.level.set_tile(wall_coord, Tile::VWALL);
 
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.coord = p_coord;
@@ -1730,7 +1713,7 @@ fn test_drawbridge_lowering_and_crossing() {
 
     // Set closed drawbridge to East
     sim.level
-        .set_tile(bridge_coord, Tile::Drawbridge { open: false });
+        .set_tile(bridge_coord, Tile::drawbridge_of(false, 3));
 
     // Step East -> lowers the drawbridge
     let events = sim.step_player_action(ActionAst::Move(Direction::East));
@@ -1739,7 +1722,7 @@ fn test_drawbridge_lowering_and_crossing() {
     ));
     assert_eq!(
         sim.level.get_tile(bridge_coord),
-        &Tile::Drawbridge { open: true }
+        &Tile::drawbridge_of(true, 3)
     );
 
     // Step East again -> crosses over the lowered drawbridge
@@ -1760,12 +1743,7 @@ fn test_astral_plane_ascension_victory() {
     let player_align = sim.arena.actors.get(sim.player_id).unwrap().alignment;
 
     // Place co-aligned High Altar under player
-    sim.level.set_tile(
-        p_coord,
-        Tile::HighAltar {
-            align: player_align,
-        },
-    );
+    sim.level.set_tile(p_coord, Tile::high_altar(player_align));
 
     // Spawn Amulet of Yendor in player inventory
     let amulet = sim.arena.spawn_item(create_item_record(
@@ -1792,8 +1770,7 @@ fn test_astral_plane_ascension_cross_aligned_rejected() {
     let cross_align = Alignment::Chaotic; // Player is Neutral
 
     // Place cross-aligned High Altar under player
-    sim.level
-        .set_tile(p_coord, Tile::HighAltar { align: cross_align });
+    sim.level.set_tile(p_coord, Tile::high_altar(cross_align));
 
     let amulet = sim.arena.spawn_item(create_item_record(
         ItemKindId::AMULET_OF_YENDOR,
@@ -1839,12 +1816,7 @@ fn test_altar_sacrifice_and_divine_crowning() {
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let player_align = sim.arena.actors.get(sim.player_id).unwrap().alignment;
 
-    sim.level.set_tile(
-        p_coord,
-        Tile::Altar {
-            align: player_align,
-        },
-    );
+    sim.level.set_tile(p_coord, Tile::altar(player_align));
     sim.divine_state.favor = 14;
 
     let corpse = sim.arena.spawn_item(ItemRecord {
@@ -1895,12 +1867,7 @@ fn test_altar_holy_water_consecration() {
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let player_align = sim.arena.actors.get(sim.player_id).unwrap().alignment;
 
-    sim.level.set_tile(
-        p_coord,
-        Tile::Altar {
-            align: player_align,
-        },
-    );
+    sim.level.set_tile(p_coord, Tile::altar(player_align));
     sim.divine_state.favor = 8;
 
     let water = sim.arena.spawn_item(ItemRecord {
@@ -2001,7 +1968,7 @@ fn test_wand_of_striking_destroys_drawbridge() {
     sim.level.set_tile(p_coord, Tile::Room);
     sim.level.set_tile(Coord::new_unchecked(11, 10), Tile::Room);
     sim.level
-        .set_tile(bridge_coord, Tile::Drawbridge { open: false });
+        .set_tile(bridge_coord, Tile::drawbridge_of(false, 3));
 
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.coord = p_coord;

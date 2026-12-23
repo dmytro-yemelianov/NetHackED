@@ -11,23 +11,9 @@ use crate::placement::hellish;
 use crate::were::olfaction;
 use crate::world::{say, SimulationWorld};
 
-/// The branches by C's dungeon number in the engine, `branch as i16`.
-const BRANCHES: [BranchId; 10] = [
-    BranchId::DungeonsOfDoom,
-    BranchId::GnomishMines,
-    BranchId::Sokoban,
-    BranchId::Gehennom,
-    BranchId::AstralPlane,
-    BranchId::Quest,
-    BranchId::WizardsTower,
-    BranchId::VladsTower,
-    BranchId::FortLudios,
-    BranchId::RogueLevel,
-];
-
 /// The branch of a `d_level`'s `dnum`.
 pub(crate) fn branch_of(dnum: i16) -> BranchId {
-    let known = BRANCHES.into_iter().find(|b| *b as i16 == dnum);
+    let known = BranchId::ALL.into_iter().find(|b| *b as i16 == dnum);
     known.unwrap_or(BranchId::DungeonsOfDoom)
 }
 

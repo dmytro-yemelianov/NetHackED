@@ -135,10 +135,7 @@ fn the_guard_leads_the_hero_out_by_his_corridor_and_it_goes() {
     }
     let w = &l.world;
     assert!(!w.arena.actors[grd].mon.isgd, "the guard is done");
-    assert_eq!(
-        *w.level.get_tile(Coord::new(21, 3).unwrap()),
-        Tile::Wall { horizontal: false }
-    );
+    assert_eq!(*w.level.get_tile(Coord::new(21, 3).unwrap()), Tile::VWALL);
     for x in 22..=29 {
         assert_eq!(
             *w.level.get_tile(Coord::new(x, 3).unwrap()),
@@ -214,7 +211,7 @@ fn the_guard_warns_a_hero_who_stays_then_attacks() {
             assert!(!rec.is_peaceful);
             assert_eq!(rec.coord, Coord::new(20, 4).unwrap(), "C's mnexto");
             let door = w.level.get_tile(Coord::new(21, 3).unwrap());
-            assert_eq!(*door, Tile::Wall { horizontal: false });
+            assert_eq!(*door, Tile::VWALL);
             return;
         }
     }
@@ -307,10 +304,7 @@ fn a_guard_who_goes_takes_his_corridor_and_says_so() {
     assert_eq!(said(&ev), ["The corridor disappears."]);
     assert_eq!(w.tape_left(), 0);
     assert!(!w.arena.actors[grd].mon.isgd, "for dmonsfree");
-    assert_eq!(
-        *w.level.get_tile(Coord::new(21, 3).unwrap()),
-        Tile::Wall { horizontal: false }
-    );
+    assert_eq!(*w.level.get_tile(Coord::new(21, 3).unwrap()), Tile::VWALL);
     for x in 22..=29 {
         assert_eq!(
             *w.level.get_tile(Coord::new(x, 3).unwrap()),
@@ -356,7 +350,7 @@ fn a_dead_guard_takes_his_corridor_after_life_saving() {
         } else {
             assert!(rec.hp == 0 && !rec.mon.isgd, "disposed of");
             assert_eq!(rec.coord.x, 0, "parked by grddead");
-            assert_eq!(*w.level.get_tile(door), Tile::Wall { horizontal: false });
+            assert_eq!(*w.level.get_tile(door), Tile::VWALL);
             assert_eq!(*w.level.get_tile(corr), Tile::Stone);
         }
     }

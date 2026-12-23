@@ -31,7 +31,7 @@ impl Script {
 }
 
 impl SimulationWorld {
-    /// C `create_object(o, croom)`: an object a level script names, made like
+    /// The old makers' part of C `create_object(o, croom)`: an object a level script names, made like
     /// a random one and changed by what the script says of it. As no script
     /// here gives a name (`!named`), it may be an artifact, and as none gives
     /// a wear, it has none. Nothing if the ruleset leaves the type out.
@@ -41,7 +41,7 @@ impl SimulationWorld {
     /// prize, which also never merges (`nomerge`, M8).
     // not modelled: a buried object of a script, `bury_an_obj` (M6b)
     // stands in for C's `des.object` until M6b's levels
-    pub(super) fn create_object(
+    pub(super) fn place_maker_object(
         &mut self,
         otyp: ItemKindId,
         at: Coord,

@@ -332,7 +332,7 @@ fn bumping_a_wall_does_not_tick_prayer_timeout() {
     let p = sim.arena.actors.get(sim.player_id).unwrap().coord;
     assert!(p.x > 0, "seed 12 player position must have x > 0");
     let west = Coord::new(p.x - 1, p.y).unwrap();
-    sim.level.set_tile(west, Tile::Wall { horizontal: false });
+    sim.level.set_tile(west, Tile::VWALL);
     sim.divine_state.prayer_timeout = 100;
     let turn = sim.scheduler.turn;
     for _ in 0..10 {

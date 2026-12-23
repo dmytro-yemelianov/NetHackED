@@ -40,7 +40,11 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         let shdoor = !self.in_rooms(at, SHOPBASE).is_empty();
-        let sdoor = sdoor && matches!(self.level.get_tile(at), Tile::Wall { .. });
+        let sdoor = sdoor
+            && matches!(
+                self.level.get_tile(at),
+                Tile::Wall { .. } | Tile::DrawbridgeWall
+            );
         let tile = if sdoor {
             let locked = shdoor || self.rn2(5) == 0;
             let trapped = !shdoor && self.level_difficulty_here() >= 4 && self.rn2(20) == 0;
@@ -188,7 +192,7 @@ impl SimulationWorld {
         // C's `typ <= TREE`: stone, not a secret corridor, or a wall
         let solid = |x: i32, y: i32| match self.tile_xy(x, y) {
             None => None,
-            Some(Tile::Wall { .. }) => Some(true),
+            Some(Tile::Wall { .. } | Tile::DrawbridgeWall) => Some(true),
             Some(_) => Some(self.is_stone(x, y)),
         };
         let (a, b) = if self.level.sq(at(x, y)).horizontal {
@@ -206,8 +210,8 @@ impl SimulationWorld {
     /// `horizontal` of its row.
     pub(super) fn is_hv_wall(&self, x: i32, y: i32) -> bool {
         match self.tile_xy(x, y) {
-            Some(Tile::Wall { horizontal: true }) => true,
-            Some(Tile::Wall { horizontal: false }) => !self.level.sq(at(x, y)).horizontal,
+            Some(&Tile::HWALL) => true,
+            Some(&Tile::VWALL) => !self.level.sq(at(x, y)).horizontal,
             _ => false,
         }
     }
@@ -241,7 +245,7 @@ mod tests {
             w.depth = depth;
             let room = w.level.rooms[0];
             let at = Coord::new_unchecked(room.x1 + 1, room.y1);
-            w.level.set_tile(at, Tile::Wall { horizontal: true });
+            w.level.set_tile(at, Tile::HWALL);
             let draw = |&(arg, result): &(i64, i64)| Draw {
                 func: "rn2".into(),
                 args: vec![arg],

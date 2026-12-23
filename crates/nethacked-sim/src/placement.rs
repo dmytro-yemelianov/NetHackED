@@ -328,11 +328,11 @@ impl SimulationWorld {
             return false;
         }
         let tile = self.level.get_tile(c);
-        let altar = matches!(tile, Tile::Altar { .. } | Tile::HighAltar { .. });
+        let altar = matches!(tile, Tile::Altar { .. });
         if (altar && mdat.glyph == 'V') || self.sobj_at(K::SCR_SCARE_MONSTER, c) {
             return true;
         }
-        let weak = self.inhell() || self.current_branch == BranchId::AstralPlane;
+        let weak = self.inhell() || self.current_branch == BranchId::ElementalPlanes;
         if weak || mdat.id == Some(M::MINOTAUR) || !mondata::haseyes(mdat) {
             return false;
         }

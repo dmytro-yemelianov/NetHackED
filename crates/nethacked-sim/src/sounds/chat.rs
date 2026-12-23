@@ -183,7 +183,7 @@ impl SimulationWorld {
             return true;
         }
         let tile = self.level.get_tile(at);
-        let wall = matches!(tile, Tile::Wall { .. });
+        let wall = matches!(tile, Tile::Wall { .. } | Tile::DrawbridgeWall);
         if self.deaf() || !(wall || matches!(tile, Tile::SecretDoor { .. })) {
             return false;
         }

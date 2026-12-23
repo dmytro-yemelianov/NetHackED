@@ -308,7 +308,7 @@ impl SimulationWorld {
     /// supplied directly to the data factory when that geography is modeled.
     pub(crate) fn monster_spawn_context(&self) -> nethacked_data::monsters::MonsterSpawnContext {
         nethacked_data::monsters::MonsterSpawnContext {
-            endgame_plane: (self.current_branch == nethacked_types::BranchId::AstralPlane)
+            endgame_plane: (self.current_branch == nethacked_types::BranchId::ElementalPlanes)
                 .then_some(nethacked_types::EndgamePlane::Astral),
         }
     }

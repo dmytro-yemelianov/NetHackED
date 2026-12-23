@@ -106,7 +106,7 @@ impl SimulationWorld {
     // C: wizard.c intervene
     pub fn intervene(&mut self, events: &mut Vec<GameEvent>) {
         // C Is_astralevel: the endgame's level 1 (dungeon.lua "astral")
-        let astral = self.current_branch == BranchId::AstralPlane && self.depth == 1;
+        let astral = self.current_branch == BranchId::ElementalPlanes && self.depth == 1;
         let which = if astral { self.rnd(4) } else { self.rn2(6) };
         // cases 0 and 5 don't apply on the Astral level
         match which {

@@ -51,7 +51,7 @@ fn real_spawns_use_world_rng_owned_level_and_plane() {
     // Dragon is always hostile, so peace_minded makes no subsequent draws.
     assert_eq!(world.rng.next_u64(), expected_rng.next_u64());
     world.arena.actors.remove(id);
-    world.current_branch = BranchId::AstralPlane;
+    world.current_branch = BranchId::ElementalPlanes;
     let mut expected_rng = world.rng.clone();
     let expected = world
         .ruleset

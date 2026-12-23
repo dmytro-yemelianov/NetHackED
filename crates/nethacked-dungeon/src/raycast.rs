@@ -57,8 +57,8 @@ pub fn trace_beam_path(
             }
         } else {
             let orientation = match tile {
-                Tile::Wall { horizontal } => {
-                    if *horizontal {
+                Tile::Wall { typ } => {
+                    if typ.horizontal() {
                         SurfaceOrientation::Horizontal
                     } else {
                         SurfaceOrientation::Vertical

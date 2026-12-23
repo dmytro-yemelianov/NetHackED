@@ -422,7 +422,7 @@ fn main() {
     println!(
         "\nReaching the Surface (Dungeons of Doom Dlvl 1) and crossing into the Astral Plane:"
     );
-    sim.current_branch = nethacked_types::BranchId::AstralPlane;
+    sim.current_branch = nethacked_types::BranchId::ElementalPlanes;
     sim.depth = 1;
     let (astral_level, spawn) = nethacked_dungeon::generate_astral_plane(&mut sim.rng);
     sim.level = astral_level;

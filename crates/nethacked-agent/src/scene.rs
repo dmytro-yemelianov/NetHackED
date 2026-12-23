@@ -375,19 +375,7 @@ fn theme_of(branch: BranchId) -> Theme {
 }
 
 fn level_key(branch: BranchId, depth: usize) -> u64 {
-    let code: u64 = match branch {
-        BranchId::DungeonsOfDoom => 1,
-        BranchId::GnomishMines => 2,
-        BranchId::Sokoban => 3,
-        BranchId::Gehennom => 4,
-        BranchId::AstralPlane => 5,
-        BranchId::Quest => 6,
-        BranchId::WizardsTower => 7,
-        BranchId::VladsTower => 8,
-        BranchId::FortLudios => 9,
-        BranchId::RogueLevel => 10,
-    };
-    (code << 32) | (depth as u64 & 0xffff_ffff)
+    ((branch as u64) << 32) | (depth as u64 & 0xffff_ffff)
 }
 
 pub(crate) fn pos(c: Coord) -> Pos {

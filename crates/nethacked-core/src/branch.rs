@@ -12,11 +12,12 @@ pub const fn branch_entrance_depth(b: BranchId) -> usize {
         BranchId::Sokoban => 4,
         BranchId::Gehennom => 5,
         BranchId::Quest => 4,
-        BranchId::AstralPlane => 1,
+        BranchId::ElementalPlanes => 1,
         BranchId::WizardsTower => 3,
         BranchId::VladsTower => 3,
         BranchId::FortLudios => 1,
         BranchId::RogueLevel => 1,
+        BranchId::Tutorial => 1,
     }
 }
 
@@ -27,12 +28,14 @@ pub const fn branch_max_depth(b: BranchId) -> usize {
         BranchId::GnomishMines => 5,
         BranchId::Sokoban => 3,
         BranchId::Gehennom => 20,
-        BranchId::AstralPlane => 5,
+        BranchId::ElementalPlanes => 5,
         BranchId::Quest => 3,
         BranchId::WizardsTower => 3,
         BranchId::VladsTower => 3,
         BranchId::FortLudios => 1,
         BranchId::RogueLevel => 1,
+        // C: dat/dungeon.lua "The Tutorial", tut-1 and tut-2
+        BranchId::Tutorial => 2,
     }
 }
 
@@ -70,6 +73,8 @@ pub const fn level_depth(b: BranchId, level: usize) -> i32 {
     let (from, level) = (branch_entrance_depth(b), level as i32);
     match b {
         BranchId::DungeonsOfDoom | BranchId::RogueLevel => level,
+        // not modelled: the tutorial, which no way leads to (M6b card D1)
+        BranchId::Tutorial => level,
         // a stair down
         BranchId::GnomishMines | BranchId::Gehennom => from as i32 + level,
         // a portal stays on its depth
@@ -80,7 +85,7 @@ pub const fn level_depth(b: BranchId, level: usize) -> i32 {
         BranchId::WizardsTower => level_depth(BranchId::Gehennom, from) + level - 1,
         BranchId::VladsTower => level_depth(BranchId::Gehennom, from) - level,
         // above the surface: Earth at -1, and the Astral Plane at the top
-        BranchId::AstralPlane => level - 6,
+        BranchId::ElementalPlanes => level - 6,
     }
 }
 
@@ -90,7 +95,7 @@ pub const fn level_depth(b: BranchId, level: usize) -> i32 {
 // C: end.c really_done
 pub const fn shown_level(b: BranchId, level: usize) -> i32 {
     match b {
-        BranchId::Quest | BranchId::FortLudios | BranchId::AstralPlane => level as i32,
+        BranchId::Quest | BranchId::FortLudios | BranchId::ElementalPlanes => level as i32,
         _ => level_depth(b, level),
     }
 }

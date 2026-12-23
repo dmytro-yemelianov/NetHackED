@@ -241,7 +241,7 @@ fn furniture_is_for_a_room_with_a_free_square() {
         let mut w = furnished(3);
         tape(&mut w, &on(&[("rn2", 3, al)]));
         w.mkaltar(0);
-        assert_eq!(*w.level.get_tile(at(6, 8)), Tile::Altar { align });
+        assert_eq!(*w.level.get_tile(at(6, 8)), Tile::altar(align));
     }
     // an altar and a grave need an ordinary room; the grave has drawn its bell
     w.level.rooms[0].rtype = ZOO;
@@ -337,7 +337,7 @@ fn the_rock_holds_gold_and_the_water_kelp() {
     for (branch, some) in [
         (BranchId::Gehennom, false),
         (BranchId::VladsTower, false),
-        (BranchId::AstralPlane, false),
+        (BranchId::ElementalPlanes, false),
         (BranchId::GnomishMines, true),
         (BranchId::Quest, true),
     ] {
@@ -440,7 +440,7 @@ fn a_blind_hero_feels_what_is_beside_her() {
     w.arena.items.remove(boulder);
     w.feel_location(rock, e);
     assert!(w.level.last_seen[&rock].object.is_none());
-    w.level.set_tile(wall, Tile::Wall { horizontal: true });
+    w.level.set_tile(wall, Tile::HWALL);
     w.feel_location(wall, e);
     assert_eq!(sym(&w, wall), Some('-'));
     // the thing below her she remembers, and no new one she feels

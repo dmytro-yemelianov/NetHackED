@@ -16,7 +16,7 @@ impl SimulationWorld {
     // not modelled: the elemental planes, which the engine does not build (M6c)
     // C: dungeon.c In_endgame
     pub(crate) fn in_endgame(&self) -> bool {
-        self.current_branch == BranchId::AstralPlane
+        self.current_branch == BranchId::ElementalPlanes
     }
 
     /// One of C's monster numbers `first..=last` by `rn1`, of the alignment

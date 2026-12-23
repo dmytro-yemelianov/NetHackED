@@ -86,7 +86,7 @@ fn a_pit_or_a_hole_changes_its_square() {
         (Tile::Throne { looted: true }, Tile::Room),
         (Tile::Stone, Tile::Corr),
         (Tile::SecretCorr, Tile::Corr),
-        (Tile::Wall { horizontal: true }, doorway.clone()),
+        (Tile::HWALL, doorway.clone()),
         (
             Tile::SecretDoor {
                 locked: true,
@@ -103,7 +103,7 @@ fn a_pit_or_a_hole_changes_its_square() {
         w.deltrap(at, e);
     }
     w.level.flags.is_cavernous_lev = true;
-    w.level.set_tile(at, Tile::Wall { horizontal: false });
+    w.level.set_tile(at, Tile::VWALL);
     assert!(w.maketrap(at, TrapType::Pit, e));
     assert_eq!(*w.level.get_tile(at), Tile::Corr);
     // a fountain under a new hole is counted no more

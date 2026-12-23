@@ -77,9 +77,7 @@ fn a_dropped_weapon_is_no_longer_wielded_in_its_line() {
 // C: do.c drop (do.c:774; do.c:767 when she cannot reach the floor), doaltarobj
 #[test]
 fn an_altar_takes_the_drop_without_the_line() {
-    let altar = Tile::Altar {
-        align: Alignment::Neutral,
-    };
+    let altar = Tile::altar(Alignment::Neutral);
     let (mut w, id, look) = world(altar.clone(), true);
     let said = act(&mut w, ActionAst::Drop(0));
     let look = look.replacen('a', "A", 1);

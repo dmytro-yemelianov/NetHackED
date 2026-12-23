@@ -1,11 +1,9 @@
 //! `level` and `sq` lines: the terrain, the light grid, traps, engravings and
-//! floor objects of a level. The engine's `Tile` is coarser than C's
-//! `levl[x][y].typ`: corners and tees become the nearest wall, and the report
-//! says so.
+//! floor objects of a level.
 
 use nethacked_arena::ItemLocation;
 use nethacked_dungeon::level::DungeonLevel;
-use nethacked_types::{Alignment, Coord, DoorState, Tile};
+use nethacked_types::{Alignment, Coord, DoorState, Tile, WallType};
 use nethacked_types::{COLNO, ROWNO};
 use serde_json::Value;
 
@@ -40,12 +38,15 @@ fn mask_align(m: i64) -> Alignment {
     }
 }
 
-/// The `Tile` of C's `typ` and `flags` (rm.h:51-90, `doormask`, `altarmask`).
+/// The `Tile` of C's `typ` and `flags` (rm.h:51-90, `doormask`, `altarmask`,
+/// `drawbridgemask`).
 /// `up` says which way a staircase goes.
 pub(super) fn tile_of(typ: i64, flags: i64, horizontal: bool, up: bool) -> Tile {
     match typ {
-        1 | 3..=12 => Tile::Wall { horizontal: false },
-        2 => Tile::Wall { horizontal: true },
+        1..=11 => Tile::Wall {
+            typ: WallType::from_typ(typ as u8).expect("a wall's typ"),
+        },
+        12 => Tile::DrawbridgeWall,
         14 => Tile::SecretDoor {
             locked: flags & 0x8 != 0,
             trapped: flags & 0x10 != 0,
@@ -58,7 +59,7 @@ pub(super) fn tile_of(typ: i64, flags: i64, horizontal: bool, up: bool) -> Tile 
         16 => Tile::Pool,
         17 => Tile::Moat,
         18 => Tile::Water,
-        19 => Tile::Drawbridge { open: false },
+        19 => Tile::drawbridge_of(false, flags as u8),
         20 => Tile::Lava,
         21 => Tile::LavaWall,
         22 => Tile::IronBars,
@@ -79,11 +80,13 @@ pub(super) fn tile_of(typ: i64, flags: i64, horizontal: bool, up: bool) -> Tile 
         28..=31 => furniture_of(typ, flags, horizontal),
         32 => Tile::Altar {
             align: mask_align(flags),
+            shrine: flags & 0x8 != 0,
+            sanctum: flags & 0x10 != 0,
         },
         33 => Tile::Ice {
             was_moat: flags & 0x10 != 0,
         },
-        34 => Tile::Drawbridge { open: true },
+        34 => Tile::drawbridge_of(true, flags as u8),
         35 => Tile::Air,
         36 => Tile::Cloud,
         _ => Tile::Stone,
@@ -235,18 +238,13 @@ impl Loader {
         self.skip("level", "row.seenv");
         let get =
             |k: &str, x: usize| planes.get(k).and_then(|p| p.get(x)).copied().unwrap_or(0) as i64;
-        let mut lossy = false;
         for x in 1..COLNO {
             let typ = get("typ", x) - 128;
-            lossy |= matches!(typ, 3..=12);
             let horizontal = get("bits", x) & 1 == 1;
             let tile = tile_of(typ, get("flags", x), horizontal, false);
             self.world.level.set_tile(coord(x as i64, y as i64), tile);
             let lit = get("bits", x) >> 1 & 1 == 1;
             self.world.level.lit.as_mut().expect("light grid")[x][y] = lit;
-        }
-        if lossy {
-            self.skip("level", "typ (corners and tees: the nearest wall)");
         }
         self.rows.insert(y, planes);
         for x in 1..COLNO {

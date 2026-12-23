@@ -256,7 +256,7 @@ impl SimulationWorld {
             || passes_walls(mdat)
             || noncorporeal(mdat)
             || unsolid(mdat);
-        let endgame = self.current_branch == BranchId::AstralPlane; // C In_endgame
+        let endgame = self.current_branch == BranchId::ElementalPlanes; // C In_endgame
         (safe || self.rn2(10) == 0)
             && dist2(at, self.mux(mon)) <= 2
             && mcansee

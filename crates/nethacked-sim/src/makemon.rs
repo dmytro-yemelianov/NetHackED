@@ -152,7 +152,7 @@ impl SimulationWorld {
             || matches!(
                 self.current_branch,
                 BranchId::FortLudios
-                    | BranchId::AstralPlane
+                    | BranchId::ElementalPlanes
                     | BranchId::VladsTower
                     | BranchId::Quest
             );

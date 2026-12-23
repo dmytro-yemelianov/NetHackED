@@ -501,8 +501,8 @@ pub fn t_branch(branch: BranchId, locale: Locale) -> &'static str {
         (BranchId::Sokoban, Locale::Uk) => "Сокобан",
         (BranchId::Gehennom, Locale::En) => "Gehennom",
         (BranchId::Gehennom, Locale::Uk) => "Геєнна",
-        (BranchId::AstralPlane, Locale::En) => "Astral Plane",
-        (BranchId::AstralPlane, Locale::Uk) => "Астральний План",
+        (BranchId::ElementalPlanes, Locale::En) => "Astral Plane",
+        (BranchId::ElementalPlanes, Locale::Uk) => "Астральний План",
         (BranchId::Quest, Locale::En) => "The Quest",
         (BranchId::Quest, Locale::Uk) => "Завдання Героя",
         (BranchId::WizardsTower, Locale::En) => "Wizard's Tower",
@@ -513,6 +513,8 @@ pub fn t_branch(branch: BranchId, locale: Locale) -> &'static str {
         (BranchId::FortLudios, Locale::Uk) => "Форт Лудіос",
         (BranchId::RogueLevel, Locale::En) => "Rogue Level",
         (BranchId::RogueLevel, Locale::Uk) => "Рівень Rogue",
+        (BranchId::Tutorial, Locale::En) => "The Tutorial",
+        (BranchId::Tutorial, Locale::Uk) => "Навчання",
     }
 }
 
@@ -1775,7 +1777,7 @@ mod tests {
         assert_eq!(t_align(Alignment::Lawful, Locale::En), "Lawful");
         assert_eq!(t_align(Alignment::Lawful, Locale::Uk), "Законний");
         assert_eq!(
-            t_branch(BranchId::AstralPlane, Locale::Uk),
+            t_branch(BranchId::ElementalPlanes, Locale::Uk),
             "Астральний План"
         );
     }

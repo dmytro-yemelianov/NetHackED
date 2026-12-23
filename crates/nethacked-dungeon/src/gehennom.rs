@@ -171,24 +171,12 @@ pub fn generate_moloch_sanctum_level<R: Rng>(_rng: &mut R) -> (DungeonLevel, Coo
 
     // Temple outer walls
     for x in s_x..(s_x + s_w) {
-        level.set_tile(
-            Coord::new_unchecked(x, s_y),
-            Tile::Wall { horizontal: true },
-        );
-        level.set_tile(
-            Coord::new_unchecked(x, s_y + s_h - 1),
-            Tile::Wall { horizontal: true },
-        );
+        level.set_tile(Coord::new_unchecked(x, s_y), Tile::HWALL);
+        level.set_tile(Coord::new_unchecked(x, s_y + s_h - 1), Tile::HWALL);
     }
     for y in s_y..(s_y + s_h) {
-        level.set_tile(
-            Coord::new_unchecked(s_x, y),
-            Tile::Wall { horizontal: false },
-        );
-        level.set_tile(
-            Coord::new_unchecked(s_x + s_w - 1, y),
-            Tile::Wall { horizontal: false },
-        );
+        level.set_tile(Coord::new_unchecked(s_x, y), Tile::VWALL);
+        level.set_tile(Coord::new_unchecked(s_x + s_w - 1, y), Tile::VWALL);
     }
 
     // Gate in the western wall
@@ -202,12 +190,7 @@ pub fn generate_moloch_sanctum_level<R: Rng>(_rng: &mut R) -> (DungeonLevel, Coo
 
     // High Altar of Moloch in center of Sanctum
     let altar_coord = Coord::new_unchecked(s_x + s_w / 2, gate_y);
-    level.set_tile(
-        altar_coord,
-        Tile::HighAltar {
-            align: Alignment::Chaotic,
-        },
-    );
+    level.set_tile(altar_coord, Tile::high_altar(Alignment::Chaotic));
 
     // Portal entrance spawn point on western shore
     let entrance_spawn = Coord::new_unchecked(5, gate_y);
@@ -270,7 +253,7 @@ mod tests {
         let mut has_lava = false;
         for row in &level.tiles {
             for tile in row {
-                if matches!(tile, Tile::HighAltar { .. }) {
+                if matches!(tile, Tile::Altar { sanctum: true, .. }) {
                     has_altar = true;
                 }
                 if matches!(tile, Tile::Lava) {

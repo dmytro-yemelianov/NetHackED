@@ -402,7 +402,7 @@ fn refusal_text_is_localized() {
 fn walled(seed: u64, state: DoorState) -> SimulationWorld {
     let mut w = arena(seed);
     for y in 5..=15 {
-        w.level.set_tile(c(41, y), Tile::Wall { horizontal: false });
+        w.level.set_tile(c(41, y), Tile::VWALL);
     }
     w.level.set_tile(c(41, 10), door(state));
     w

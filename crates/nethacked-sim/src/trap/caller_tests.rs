@@ -103,7 +103,7 @@ fn a_drawbridge_is_not_worked_by_hand() {
             "The drawbridge is already closed.",
         ),
     ] {
-        w.level.set_tile(east, Tile::Drawbridge { open });
+        w.level.set_tile(east, Tile::drawbridge_of(open, 3));
         assert_eq!(said(&w.handle_open_door(east)), [to_open]);
         assert_eq!(said(&w.handle_close_door(east)), [to_close]);
     }
@@ -117,7 +117,7 @@ fn a_drawbridge_is_not_worked_by_hand() {
             trapped: false,
         },
     );
-    w.level.set_tile(east, Tile::Drawbridge { open: true });
+    w.level.set_tile(east, Tile::drawbridge_of(true, 3));
     let feature = w.dfeature_at(w.hero_coord());
     assert_eq!(feature.as_deref(), Some("open drawbridge portcullis"));
 }
@@ -205,7 +205,7 @@ fn a_hero_who_flies_into_a_tree_bumps_into_a_tree() {
         looted: false,
         swarm: false,
     };
-    let wall = Tile::Wall { horizontal: false };
+    let wall = Tile::VWALL;
     for (tile, arboreal, what) in [
         (tree, false, "bumping into a tree"),
         (Tile::Stone, true, "bumping into a tree"),
@@ -304,7 +304,7 @@ fn nobody_hides_on_a_ceiling_the_planes_do_not_have() {
     let mon = monster(&mut w, M::IRON_PIERCER, east);
     w.arena.actors[mon].mon.mundetected = true;
     assert!(w.m_in_air(mon));
-    w.current_branch = BranchId::AstralPlane;
+    w.current_branch = BranchId::ElementalPlanes;
     assert!(!w.m_in_air(mon));
     w.arena.actors[mon].mon.mundetected = false;
     w.level.rooms[0].is_dark = true;

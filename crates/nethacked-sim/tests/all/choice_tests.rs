@@ -235,7 +235,7 @@ fn a_mimic_in_a_doorway_is_a_door() {
                 trapped: false,
             },
         );
-        w.level.set_tile(wall, Tile::Wall { horizontal: left });
+        w.level.set_tile(wall, Tile::wall(left));
         let all = mimics(&mut w, 5);
         assert!(
             all.iter()

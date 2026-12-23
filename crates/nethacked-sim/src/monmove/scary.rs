@@ -34,10 +34,7 @@ impl SimulationWorld {
         if auditory_scare {
             return true;
         }
-        let altar = matches!(
-            self.level.get_tile(c),
-            Tile::Altar { .. } | Tile::HighAltar { .. }
-        );
+        let altar = matches!(self.level.get_tile(c), Tile::Altar { .. });
         (altar && (mdat.glyph == 'V' || self.is_vampshifter(mon)))
             || self.sobj_at(K::SCR_SCARE_MONSTER, c)
             || (self.elbereth_guards(c, m) && mdat.id != Some(M::MINOTAUR))
@@ -59,7 +56,7 @@ impl SimulationWorld {
         // C Inhell and In_endgame: Vlad's Tower is not hellish (dungeon.lua)
         let too_far = matches!(
             self.current_branch,
-            BranchId::Gehennom | BranchId::WizardsTower | BranchId::AstralPlane
+            BranchId::Gehennom | BranchId::WizardsTower | BranchId::ElementalPlanes
         );
         written
             && guarded

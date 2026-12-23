@@ -209,10 +209,7 @@ fn only_a_part_draws_and_a_cancelled_throw_keeps_the_gold() {
 #[test]
 fn gold_that_cannot_fly_falls_at_her_feet() {
     let mut w = rich(100);
-    w.level.set_tile(
-        Coord::new_unchecked(11, 5),
-        Tile::Wall { horizontal: false },
-    );
+    w.level.set_tile(Coord::new_unchecked(11, 5), Tile::VWALL);
     assert_eq!(
         throw(&mut w, 60, Direction::Down),
         ["The gold hits the floor."]
@@ -242,7 +239,7 @@ fn dropped_gold_joins_the_gold_on_the_floor_and_an_altar_blesses_none() {
     assert_eq!((w.player_gold, lies(&w, HERE)), (10, (25, 1)));
     assert!(!w.arena.items.contains_key(lying) || w.arena.items[lying].quantity == 25);
     let align = nethacked_types::Alignment::Lawful;
-    w.level.set_tile(HERE, Tile::Altar { align });
+    w.level.set_tile(HERE, Tile::altar(align));
     let said = gold(&mut w, GoldUse::Drop { count: None });
     assert_eq!(said, ["10 gold pieces land on the altar."]);
     assert!(w.pack_is_empty());

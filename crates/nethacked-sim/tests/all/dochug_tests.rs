@@ -121,8 +121,7 @@ fn a_fleeing_one_that_cannot_teleport_draws_the_chance_all_the_same() {
 fn a_sleeping_monster_behind_the_wall_sleeps_on() {
     let mut w = room();
     for y in 5..=15 {
-        w.level
-            .set_tile(at(15, y), Tile::Wall { horizontal: false });
+        w.level.set_tile(at(15, y), Tile::VWALL);
     }
     let newt = spawn(&mut w, M::NEWT, at(12, 10));
     w.arena.actors[newt].mon.msleeping = true;

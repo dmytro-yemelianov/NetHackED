@@ -54,14 +54,12 @@ fn lit_room() -> SimulationWorld {
         }
     }
     for x in 34..=46 {
-        w.level.set_tile(at(x, 5), Tile::Wall { horizontal: true });
-        w.level.set_tile(at(x, 15), Tile::Wall { horizontal: true });
+        w.level.set_tile(at(x, 5), Tile::HWALL);
+        w.level.set_tile(at(x, 15), Tile::HWALL);
     }
     for y in 6..=14 {
-        w.level
-            .set_tile(at(34, y), Tile::Wall { horizontal: false });
-        w.level
-            .set_tile(at(46, y), Tile::Wall { horizontal: false });
+        w.level.set_tile(at(34, y), Tile::VWALL);
+        w.level.set_tile(at(46, y), Tile::VWALL);
         for x in 35..=45 {
             w.level.set_tile(at(x, y), Tile::Room);
         }
@@ -348,12 +346,8 @@ fn look_here_tells_trap_feature_and_engraving() {
     assert_eq!(lines[lines.len() - 2..], burned);
 
     let mut w = lit_room();
-    w.level.set_tile(
-        HERO,
-        Tile::Altar {
-            align: nethacked_types::Alignment::Lawful,
-        },
-    );
+    w.level
+        .set_tile(HERO, Tile::altar(nethacked_types::Alignment::Lawful));
     let altar = session(w).look_here();
     assert!(
         altar[0].starts_with("There is an altar to ") && altar[0].ends_with(" (lawful) here."),

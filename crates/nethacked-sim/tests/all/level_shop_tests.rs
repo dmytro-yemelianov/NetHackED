@@ -203,7 +203,7 @@ fn a_temple_has_its_altar_in_the_middle_and_its_priest_next_to_it() {
     assert_eq!(w.level.rooms[0].rtype, TEMPLE);
     assert!(w.level.flags.has_temple);
     let shrine = Coord::new_unchecked(12, 6);
-    let Tile::Altar { align } = *w.level.get_tile(shrine) else {
+    let Tile::Altar { align, .. } = *w.level.get_tile(shrine) else {
         panic!("no altar in the middle");
     };
     let priest = w.findpriest(3).expect("the priest in his temple");

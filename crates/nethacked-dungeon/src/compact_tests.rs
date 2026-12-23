@@ -1,6 +1,6 @@
 use super::*;
 use crate::compact_tile::{decode_tile, encode_tile, BRANCH_STAIRS};
-use nethacked_types::{Alignment, BranchId, DoorState, TrapRecord, TrapType};
+use nethacked_types::{Alignment, BranchId, DoorState, TrapRecord, TrapType, WallType};
 
 #[test]
 fn hex_roundtrip() {
@@ -15,12 +15,37 @@ fn hex_roundtrip() {
     assert!(hex_decode("zz").is_err());
 }
 
+/// Every altar of C's `altarmask`, every drawbridge of its
+/// `drawbridgemask`, raised and lowered, and `DBWALL`.
+fn altars_and_bridges() -> Vec<Tile> {
+    let mut out = vec![Tile::DrawbridgeWall];
+    for align in [
+        Alignment::Lawful,
+        Alignment::Neutral,
+        Alignment::Chaotic,
+        Alignment::Unaligned,
+    ] {
+        for bits in 0..4 {
+            let (shrine, sanctum) = (bits & 1 != 0, bits & 2 != 0);
+            out.push(Tile::Altar {
+                align,
+                shrine,
+                sanctum,
+            });
+        }
+    }
+    for mask in (0..4).flat_map(|dir| [0, 4, 8, 16].map(|under| dir | under)) {
+        out.push(Tile::drawbridge_of(false, mask));
+        out.push(Tile::drawbridge_of(true, mask));
+        assert_eq!(Tile::drawbridge_of(true, mask).flags(), mask);
+    }
+    out
+}
+
 #[test]
 fn tile_byte_roundtrip_covers_every_variant() {
     let tiles = [
         Tile::Stone,
-        Tile::Wall { horizontal: true },
-        Tile::Wall { horizontal: false },
         Tile::Corr,
         Tile::Room,
         Tile::Door {
@@ -67,20 +92,6 @@ fn tile_byte_roundtrip_covers_every_variant() {
             level: 0,
             up: false,
         },
-        Tile::Altar {
-            align: Alignment::Lawful,
-        },
-        Tile::Altar {
-            align: Alignment::Chaotic,
-        },
-        Tile::HighAltar {
-            align: Alignment::Neutral,
-        },
-        Tile::HighAltar {
-            align: Alignment::Unaligned,
-        },
-        Tile::Drawbridge { open: true },
-        Tile::Drawbridge { open: false },
         Tile::Moat,
         Tile::Pool,
         Tile::Lava,
@@ -118,7 +129,12 @@ fn tile_byte_roundtrip_covers_every_variant() {
             Tile::Ice { was_moat: on(0) },
         ]
     };
-    let tiles: Vec<Tile> = tiles.into_iter().chain((0..8).flat_map(flagged)).collect();
+    let walls = WallType::ALL.map(|typ| Tile::Wall { typ });
+    let tiles: Vec<Tile> = (tiles.into_iter())
+        .chain(walls)
+        .chain(altars_and_bridges())
+        .chain((0..8).flat_map(flagged))
+        .collect();
     for tile in &tiles {
         let cell = encode_tile(tile);
         if let Tile::BranchStairs { .. } = tile {
@@ -156,7 +172,8 @@ fn decode_rejects_bad_payloads() {
     assert!(decode_tile([0xf0, 0]).is_err());
     // BranchStairs without a side-table level.
     assert!(decode_tile([BRANCH_STAIRS, 0]).is_err());
-    assert!(decode_tile([8, 4]).is_err());
+    // an altar's alignment, shrine and sanctum end at bit 3
+    assert!(decode_tile([8, 0x10]).is_err());
 }
 
 #[test]

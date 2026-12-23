@@ -79,7 +79,7 @@ impl SimulationWorld {
         if self.arena.actors[mon].mon.wormno != 0 {
             self.wormgone(mon); // C: mon.c m_detach
         }
-        if self.current_branch == BranchId::AstralPlane {
+        if self.current_branch == BranchId::ElementalPlanes {
             self.arena.actors[mon].mon.mstate |= MON_ENDGAME_FREE;
         }
         // C impossible() if it is already detached

@@ -36,7 +36,7 @@ impl SimulationWorld {
         let b = self.current_branch;
         // [the endgame case can only occur in wizard mode]
         let single = b == BranchId::FortLudios; // C single_level_branch
-        if self.rn2(5) == 0 || single || b == BranchId::AstralPlane {
+        if self.rn2(5) == 0 || single || b == BranchId::ElementalPlanes {
             return cur_depth;
         }
         let (start, _) = depth_range(b);

@@ -53,8 +53,8 @@ const CLOUD: u8 = 36;
 fn every_tile() -> Vec<(Tile, u8)> {
     let mut all = vec![
         (Tile::Stone, STONE),
-        (Tile::Wall { horizontal: false }, VWALL),
-        (Tile::Wall { horizontal: true }, HWALL),
+        (Tile::VWALL, VWALL),
+        (Tile::HWALL, HWALL),
         (Tile::Corr, CORR),
         (Tile::Room, ROOM),
         (Tile::Moat, MOAT),
@@ -66,8 +66,8 @@ fn every_tile() -> Vec<(Tile, u8)> {
         (Tile::IronBars, IRONBARS),
         (Tile::Air, AIR),
         (Tile::Cloud, CLOUD),
-        (Tile::Drawbridge { open: false }, DRAWBRIDGE_UP),
-        (Tile::Drawbridge { open: true }, DRAWBRIDGE_DOWN),
+        (Tile::drawbridge_of(false, 3), DRAWBRIDGE_UP),
+        (Tile::drawbridge_of(true, 3), DRAWBRIDGE_DOWN),
     ];
     for state in [
         DoorState::Open,
@@ -86,8 +86,8 @@ fn every_tile() -> Vec<(Tile, u8)> {
         Alignment::Chaotic,
         Alignment::Unaligned,
     ] {
-        all.push((Tile::Altar { align }, ALTAR));
-        all.push((Tile::HighAltar { align }, ALTAR));
+        all.push((Tile::altar(align), ALTAR));
+        all.push((Tile::high_altar(align), ALTAR));
     }
     for i in 0..8u8 {
         all.extend(flagged_tiles(i));

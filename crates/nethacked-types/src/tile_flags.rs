@@ -11,7 +11,8 @@ const D_LOCKED: u8 = 0x08;
 
 impl Tile {
     /// The `flags` of a square of this tile: a door's `doormask`, an altar's
-    /// `altarmask`, the looted bits of furniture, what an ice square covers.
+    /// `altarmask`, a drawbridge's `drawbridgemask`, the looted bits of
+    /// furniture, what an ice square covers.
     /// A fountain's `blessedftn` and a grave's `disturbed` are C's
     /// `horizontal`, not `flags`.
     pub fn flags(&self) -> u8 {
@@ -29,13 +30,21 @@ impl Tile {
             Tile::SecretDoor { locked, trapped } => {
                 (u8::from(locked) * D_LOCKED) | (u8::from(trapped) * D_TRAPPED)
             }
-            // AM_CHAOTIC, AM_NEUTRAL, AM_LAWFUL (align.h:30-32)
-            Tile::Altar { align } | Tile::HighAltar { align } => match align {
-                Alignment::Chaotic => 1,
-                Alignment::Neutral => 2,
-                Alignment::Lawful => 4,
-                Alignment::Unaligned => 0,
-            },
+            // AM_CHAOTIC, AM_NEUTRAL, AM_LAWFUL, AM_SHRINE, AM_SANCTUM (align.h:30-39)
+            Tile::Altar {
+                align,
+                shrine,
+                sanctum,
+            } => {
+                let god = match align {
+                    Alignment::Chaotic => 1,
+                    Alignment::Neutral => 2,
+                    Alignment::Lawful => 4,
+                    Alignment::Unaligned => 0,
+                };
+                god | (u8::from(shrine) * 0x08) | (u8::from(sanctum) * 0x10)
+            }
+            Tile::Drawbridge { dir, under, .. } => dir as u8 | under as u8,
             Tile::Fountain { looted, warned, .. } => u8::from(looted) | (u8::from(warned) << 1),
             Tile::Throne { looted } => u8::from(looted),
             Tile::Sink {
