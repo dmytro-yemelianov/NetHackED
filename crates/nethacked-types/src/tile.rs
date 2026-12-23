@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::{Alignment, BranchId};
+use crate::{Alignment, BranchId, WallType};
 
 /// Door states.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -20,8 +20,9 @@ pub enum DoorState {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Tile {
     Stone,
+    /// C `VWALL` to `TRWALL`.
     Wall {
-        horizontal: bool,
+        typ: WallType,
     },
     Corr,
     Room,
@@ -98,12 +99,11 @@ pub enum Tile {
 
 impl Tile {
     /// C `levl[x][y].typ` of this tile (rm.h `enum levl_typ_types`). The
-    /// engine's one wall is `VWALL` or `HWALL`, and its raised drawbridge is
-    /// `DRAWBRIDGE_UP`.
+    /// engine's raised drawbridge is `DRAWBRIDGE_UP`.
     pub fn typ(&self) -> u8 {
         match self {
             Tile::Stone => 0,
-            Tile::Wall { horizontal } => 1 + u8::from(*horizontal),
+            Tile::Wall { typ } => *typ as u8,
             Tile::Tree { .. } => 13,
             Tile::SecretDoor { .. } => 14,
             Tile::SecretCorr => 15,

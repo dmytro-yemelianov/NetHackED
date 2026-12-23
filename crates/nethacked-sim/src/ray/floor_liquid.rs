@@ -192,7 +192,7 @@ impl SimulationWorld {
                 .is_some_and(|c| matches!(self.level.get_tile(c), Tile::Wall { .. }))
         };
         let horizontal = !(wall(-1) || wall(1));
-        Tile::Wall { horizontal }
+        Tile::wall(horizontal)
     }
 
     /// The hero where the water or the lava became solid.

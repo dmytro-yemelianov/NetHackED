@@ -1,11 +1,9 @@
 //! `level` and `sq` lines: the terrain, the light grid, traps, engravings and
-//! floor objects of a level. The engine's `Tile` is coarser than C's
-//! `levl[x][y].typ`: corners and tees become the nearest wall, and the report
-//! says so.
+//! floor objects of a level.
 
 use nethacked_arena::ItemLocation;
 use nethacked_dungeon::level::DungeonLevel;
-use nethacked_types::{Alignment, Coord, DoorState, Tile};
+use nethacked_types::{Alignment, Coord, DoorState, Tile, WallType};
 use nethacked_types::{COLNO, ROWNO};
 use serde_json::Value;
 
@@ -44,8 +42,10 @@ fn mask_align(m: i64) -> Alignment {
 /// `up` says which way a staircase goes.
 pub(super) fn tile_of(typ: i64, flags: i64, horizontal: bool, up: bool) -> Tile {
     match typ {
-        1 | 3..=12 => Tile::Wall { horizontal: false },
-        2 => Tile::Wall { horizontal: true },
+        1..=11 => Tile::Wall {
+            typ: WallType::from_typ(typ as u8).expect("a wall's typ"),
+        },
+        12 => Tile::VWALL,
         14 => Tile::SecretDoor {
             locked: flags & 0x8 != 0,
             trapped: flags & 0x10 != 0,
@@ -235,18 +235,13 @@ impl Loader {
         self.skip("level", "row.seenv");
         let get =
             |k: &str, x: usize| planes.get(k).and_then(|p| p.get(x)).copied().unwrap_or(0) as i64;
-        let mut lossy = false;
         for x in 1..COLNO {
             let typ = get("typ", x) - 128;
-            lossy |= matches!(typ, 3..=12);
             let horizontal = get("bits", x) & 1 == 1;
             let tile = tile_of(typ, get("flags", x), horizontal, false);
             self.world.level.set_tile(coord(x as i64, y as i64), tile);
             let lit = get("bits", x) >> 1 & 1 == 1;
             self.world.level.lit.as_mut().expect("light grid")[x][y] = lit;
-        }
-        if lossy {
-            self.skip("level", "typ (corners and tees: the nearest wall)");
         }
         self.rows.insert(y, planes);
         for x in 1..COLNO {

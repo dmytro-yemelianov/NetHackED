@@ -205,7 +205,7 @@ fn a_hero_who_flies_into_a_tree_bumps_into_a_tree() {
         looted: false,
         swarm: false,
     };
-    let wall = Tile::Wall { horizontal: false };
+    let wall = Tile::VWALL;
     for (tile, arboreal, what) in [
         (tree, false, "bumping into a tree"),
         (Tile::Stone, true, "bumping into a tree"),

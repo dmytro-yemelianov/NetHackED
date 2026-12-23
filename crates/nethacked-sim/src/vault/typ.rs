@@ -1,9 +1,8 @@
 //! C `levl[x][y].typ` and `flags` of the squares the vault's guard changes
 //! (rm.h:51-90): his fake corridor keeps them (`struct fakecorridor`'s
-//! `ftyp`, `flags`) to put back. The engine's `Tile` is coarser: a corner
-//! or a tee is a wall, a tree or iron bars are not on its maps.
+//! `ftyp`, `flags`) to put back. A tree or iron bars are not on its maps.
 
-use nethacked_types::{DoorState, Tile};
+use nethacked_types::{DoorState, Tile, WallType};
 
 /// C `STONE` (rm.h:56).
 pub(super) const STONE: i8 = 0;
@@ -77,8 +76,9 @@ pub(crate) fn typ_of(t: &Tile) -> (i8, u8) {
 /// corridor kept: a wall, stone, a corridor, a doorway or a room's floor.
 pub(crate) fn tile_of(typ: i8, flags: u8) -> Tile {
     match typ {
-        HWALL => Tile::Wall { horizontal: true },
-        t if is_wall(t) => Tile::Wall { horizontal: false },
+        t if is_wall(t) => {
+            WallType::from_typ(t as u8).map_or(Tile::VWALL, |typ| Tile::Wall { typ })
+        }
         14 => Tile::SecretDoor {
             locked: flags & 0x8 != 0,
             trapped: flags & 0x10 != 0,

@@ -69,7 +69,7 @@ impl SimulationWorld {
             self.level.get_tile(at)
         {
             let left = Coord::new_unchecked(at.x.saturating_sub(1), at.y);
-            let wall = matches!(self.level.get_tile(left), Tile::Wall { horizontal: true });
+            let wall = *self.level.get_tile(left) == Tile::HWALL;
             let door = if wall { cmap::S_hcdoor } else { cmap::S_vcdoor };
             return Shape::Furniture(door);
         }

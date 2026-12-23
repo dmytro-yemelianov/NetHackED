@@ -135,7 +135,7 @@ mod tests {
         for dir in nethacked_core::Direction::all_compass() {
             let Some(next) = hero.step(dir) else { continue };
             for tile in [
-                Tile::Wall { horizontal: true },
+                Tile::HWALL,
                 Tile::Door {
                     state: DoorState::Closed,
                     trapped: false,

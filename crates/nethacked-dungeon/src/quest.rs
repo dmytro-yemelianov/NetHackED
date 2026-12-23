@@ -216,22 +216,10 @@ pub fn generate_quest_goal_level<R: Rng>(_rng: &mut R, role_name: &str) -> Quest
     );
 
     // Minor decorative pillars
-    level.set_tile(
-        Coord::new_unchecked(42, 7),
-        Tile::Wall { horizontal: false },
-    );
-    level.set_tile(
-        Coord::new_unchecked(42, 13),
-        Tile::Wall { horizontal: false },
-    );
-    level.set_tile(
-        Coord::new_unchecked(54, 7),
-        Tile::Wall { horizontal: false },
-    );
-    level.set_tile(
-        Coord::new_unchecked(54, 13),
-        Tile::Wall { horizontal: false },
-    );
+    level.set_tile(Coord::new_unchecked(42, 7), Tile::VWALL);
+    level.set_tile(Coord::new_unchecked(42, 13), Tile::VWALL);
+    level.set_tile(Coord::new_unchecked(54, 7), Tile::VWALL);
+    level.set_tile(Coord::new_unchecked(54, 13), Tile::VWALL);
 
     QuestGoalLayout {
         level,

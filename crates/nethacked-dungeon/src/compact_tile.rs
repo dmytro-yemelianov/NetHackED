@@ -1,7 +1,7 @@
 //! The two bytes of a cell in the compact codec: the tile's code, then the
 //! flags its variant carries.
 
-use nethacked_types::{Alignment, BranchId, DoorState, Tile};
+use nethacked_types::{Alignment, BranchId, DoorState, Tile, WallType};
 
 /// The code of [`Tile::BranchStairs`], whose level and `up` ride a side
 /// table.
@@ -44,7 +44,7 @@ fn bits<const N: usize>(set: [bool; N]) -> u8 {
 pub(crate) fn encode_tile(tile: &Tile) -> [u8; 2] {
     let (code, flags) = match *tile {
         Tile::Stone => (0, 0),
-        Tile::Wall { horizontal } => (1, bits([horizontal])),
+        Tile::Wall { typ } => (1, typ as u8),
         Tile::Corr => (2, 0),
         Tile::Room => (3, 0),
         Tile::Door { state, trapped } => {
@@ -90,7 +90,9 @@ pub(crate) fn decode_tile([code, flags]: [u8; 2]) -> Result<Tile, String> {
     let on = |i: u8| flags & (1 << i) != 0;
     Ok(match code {
         0 => Tile::Stone,
-        1 => Tile::Wall { horizontal: on(0) },
+        1 => Tile::Wall {
+            typ: WallType::from_typ(flags).ok_or("unknown wall type")?,
+        },
         2 => Tile::Corr,
         3 => Tile::Room,
         4 => Tile::Door {

@@ -54,14 +54,12 @@ fn lit_room() -> SimulationWorld {
         }
     }
     for x in 34..=46 {
-        w.level.set_tile(at(x, 5), Tile::Wall { horizontal: true });
-        w.level.set_tile(at(x, 15), Tile::Wall { horizontal: true });
+        w.level.set_tile(at(x, 5), Tile::HWALL);
+        w.level.set_tile(at(x, 15), Tile::HWALL);
     }
     for y in 6..=14 {
-        w.level
-            .set_tile(at(34, y), Tile::Wall { horizontal: false });
-        w.level
-            .set_tile(at(46, y), Tile::Wall { horizontal: false });
+        w.level.set_tile(at(34, y), Tile::VWALL);
+        w.level.set_tile(at(46, y), Tile::VWALL);
         for x in 35..=45 {
             w.level.set_tile(at(x, y), Tile::Room);
         }

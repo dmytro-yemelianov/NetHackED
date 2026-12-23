@@ -1,6 +1,6 @@
 use super::*;
 use crate::compact_tile::{decode_tile, encode_tile, BRANCH_STAIRS};
-use nethacked_types::{Alignment, BranchId, DoorState, TrapRecord, TrapType};
+use nethacked_types::{Alignment, BranchId, DoorState, TrapRecord, TrapType, WallType};
 
 #[test]
 fn hex_roundtrip() {
@@ -19,8 +19,6 @@ fn hex_roundtrip() {
 fn tile_byte_roundtrip_covers_every_variant() {
     let tiles = [
         Tile::Stone,
-        Tile::Wall { horizontal: true },
-        Tile::Wall { horizontal: false },
         Tile::Corr,
         Tile::Room,
         Tile::Door {
@@ -118,7 +116,11 @@ fn tile_byte_roundtrip_covers_every_variant() {
             Tile::Ice { was_moat: on(0) },
         ]
     };
-    let tiles: Vec<Tile> = tiles.into_iter().chain((0..8).flat_map(flagged)).collect();
+    let walls = WallType::ALL.map(|typ| Tile::Wall { typ });
+    let tiles: Vec<Tile> = (tiles.into_iter())
+        .chain(walls)
+        .chain((0..8).flat_map(flagged))
+        .collect();
     for tile in &tiles {
         let cell = encode_tile(tile);
         if let Tile::BranchStairs { .. } = tile {

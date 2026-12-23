@@ -171,24 +171,12 @@ pub fn generate_moloch_sanctum_level<R: Rng>(_rng: &mut R) -> (DungeonLevel, Coo
 
     // Temple outer walls
     for x in s_x..(s_x + s_w) {
-        level.set_tile(
-            Coord::new_unchecked(x, s_y),
-            Tile::Wall { horizontal: true },
-        );
-        level.set_tile(
-            Coord::new_unchecked(x, s_y + s_h - 1),
-            Tile::Wall { horizontal: true },
-        );
+        level.set_tile(Coord::new_unchecked(x, s_y), Tile::HWALL);
+        level.set_tile(Coord::new_unchecked(x, s_y + s_h - 1), Tile::HWALL);
     }
     for y in s_y..(s_y + s_h) {
-        level.set_tile(
-            Coord::new_unchecked(s_x, y),
-            Tile::Wall { horizontal: false },
-        );
-        level.set_tile(
-            Coord::new_unchecked(s_x + s_w - 1, y),
-            Tile::Wall { horizontal: false },
-        );
+        level.set_tile(Coord::new_unchecked(s_x, y), Tile::VWALL);
+        level.set_tile(Coord::new_unchecked(s_x + s_w - 1, y), Tile::VWALL);
     }
 
     // Gate in the western wall

@@ -209,10 +209,7 @@ fn only_a_part_draws_and_a_cancelled_throw_keeps_the_gold() {
 #[test]
 fn gold_that_cannot_fly_falls_at_her_feet() {
     let mut w = rich(100);
-    w.level.set_tile(
-        Coord::new_unchecked(11, 5),
-        Tile::Wall { horizontal: false },
-    );
+    w.level.set_tile(Coord::new_unchecked(11, 5), Tile::VWALL);
     assert_eq!(
         throw(&mut w, 60, Direction::Down),
         ["The gold hits the floor."]

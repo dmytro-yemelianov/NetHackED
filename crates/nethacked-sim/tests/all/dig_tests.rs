@@ -25,7 +25,7 @@ mod walk;
 
 use walk::{at, drop_at, grant, room, set_trap, spawn, HERO};
 
-const WALL: Tile = Tile::Wall { horizontal: false };
+const WALL: Tile = Tile::VWALL;
 const TREE: Tile = Tile::Tree {
     looted: false,
     swarm: false,

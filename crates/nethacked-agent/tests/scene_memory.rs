@@ -64,7 +64,7 @@ fn what_changes_out_of_sight_is_not_told() {
     let befores = [
         door(DoorState::Closed),
         door(DoorState::Open),
-        Tile::Wall { horizontal: false },
+        Tile::VWALL,
         Tile::Room,
         Tile::Ice { was_moat: true },
     ];

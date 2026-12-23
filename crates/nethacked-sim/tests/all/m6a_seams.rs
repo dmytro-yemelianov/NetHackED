@@ -53,8 +53,8 @@ const CLOUD: u8 = 36;
 fn every_tile() -> Vec<(Tile, u8)> {
     let mut all = vec![
         (Tile::Stone, STONE),
-        (Tile::Wall { horizontal: false }, VWALL),
-        (Tile::Wall { horizontal: true }, HWALL),
+        (Tile::VWALL, VWALL),
+        (Tile::HWALL, HWALL),
         (Tile::Corr, CORR),
         (Tile::Room, ROOM),
         (Tile::Moat, MOAT),

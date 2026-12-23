@@ -440,7 +440,7 @@ fn a_blind_hero_feels_what_is_beside_her() {
     w.arena.items.remove(boulder);
     w.feel_location(rock, e);
     assert!(w.level.last_seen[&rock].object.is_none());
-    w.level.set_tile(wall, Tile::Wall { horizontal: true });
+    w.level.set_tile(wall, Tile::HWALL);
     w.feel_location(wall, e);
     assert_eq!(sym(&w, wall), Some('-'));
     // the thing below her she remembers, and no new one she feels

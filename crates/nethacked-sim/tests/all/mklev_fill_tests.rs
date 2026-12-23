@@ -127,7 +127,12 @@ fn lines(w: &SimulationWorld) -> Vec<String> {
         let (sq, tile) = (w.level.sq(at), w.level.get_tile(at));
         // Sokoban's stairs are the engine's, or C's, alone
         let skip = matches!(tile, Tile::BranchStairs { .. } | Tile::Stairs { up: true });
-        let tile = if skip { &Tile::Room } else { tile };
+        let tile = match tile {
+            _ if skip => &Tile::Room,
+            // the old makers make VWALL and HWALL: C's corners and tees are VWALL here
+            Tile::Wall { typ } if !typ.horizontal() => &Tile::VWALL,
+            _ => tile,
+        };
         let hard = (sq.nondiggable, sq.nonpasswall);
         out.push(format!("{x},{y} {tile:?} {hard:?}"));
     }

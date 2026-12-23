@@ -289,7 +289,7 @@ fn public_literal_thresholds_cap_and_helpless_has_no_sleepy_bonus() {
 fn public_failed_wall_move_spends_no_time_and_no_draw() {
     let mut w = world();
     carry(&mut w, 1500);
-    w.level.set_tile(EAST, Tile::Wall { horizontal: false });
+    w.level.set_tile(EAST, Tile::VWALL);
     let turn = w.scheduler.turn;
     let mut control = w.rng.clone();
     w.step_player_action(ActionAst::Move(Direction::East));

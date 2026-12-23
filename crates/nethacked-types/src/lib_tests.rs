@@ -38,7 +38,7 @@ fn has_intact_door_table() {
     .has_intact_door());
     assert!(!Tile::Room.has_intact_door());
     assert!(!Tile::Corr.has_intact_door());
-    assert!(!Tile::Wall { horizontal: true }.has_intact_door());
+    assert!(!Tile::HWALL.has_intact_door());
 }
 
 /// Every `DoorState` survives a JSON round trip, and the pre-NoDoor

@@ -66,8 +66,7 @@ fn test_movement_into_wall_is_silent() {
     let mut sim = SimulationWorld::new_with_seed(22);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let wall_coord = Coord::new(p_coord.x + 1, p_coord.y).unwrap();
-    sim.level
-        .set_tile(wall_coord, Tile::Wall { horizontal: true });
+    sim.level.set_tile(wall_coord, Tile::HWALL);
 
     let turn = sim.scheduler.turn;
     let events = sim.step_player_action(ActionAst::Move(Direction::East));
@@ -1211,8 +1210,7 @@ fn test_boulder_push_blocked_by_wall() {
 
     sim.level.set_tile(p_coord, Tile::Room);
     sim.level.set_tile(b_coord, Tile::Room);
-    sim.level
-        .set_tile(wall_coord, Tile::Wall { horizontal: false });
+    sim.level.set_tile(wall_coord, Tile::VWALL);
 
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.coord = p_coord;

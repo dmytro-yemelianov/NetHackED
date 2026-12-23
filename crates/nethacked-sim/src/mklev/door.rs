@@ -206,8 +206,8 @@ impl SimulationWorld {
     /// `horizontal` of its row.
     pub(super) fn is_hv_wall(&self, x: i32, y: i32) -> bool {
         match self.tile_xy(x, y) {
-            Some(Tile::Wall { horizontal: true }) => true,
-            Some(Tile::Wall { horizontal: false }) => !self.level.sq(at(x, y)).horizontal,
+            Some(&Tile::HWALL) => true,
+            Some(&Tile::VWALL) => !self.level.sq(at(x, y)).horizontal,
             _ => false,
         }
     }
@@ -241,7 +241,7 @@ mod tests {
             w.depth = depth;
             let room = w.level.rooms[0];
             let at = Coord::new_unchecked(room.x1 + 1, room.y1);
-            w.level.set_tile(at, Tile::Wall { horizontal: true });
+            w.level.set_tile(at, Tile::HWALL);
             let draw = |&(arg, result): &(i64, i64)| Draw {
                 func: "rn2".into(),
                 args: vec![arg],

@@ -168,8 +168,8 @@ fn all_tiles_and_traps_map_without_panicking() {
     let mut session = AgentSession::new(42).unwrap();
     let tiles = [
         Tile::Stone,
-        Tile::Wall { horizontal: true },
-        Tile::Wall { horizontal: false },
+        Tile::HWALL,
+        Tile::VWALL,
         Tile::Corr,
         Tile::Room,
         Tile::Door {

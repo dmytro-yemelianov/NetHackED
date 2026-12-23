@@ -13,12 +13,7 @@ pub fn carve_room(level: &mut DungeonLevel, rect: &Rect) {
             let is_border = x == rect.x1 || x == rect.x2 || y == rect.y1 || y == rect.y2;
             let coord = Coord::new_unchecked(x, y);
             if is_border {
-                level.set_tile(
-                    coord,
-                    Tile::Wall {
-                        horizontal: y == rect.y1 || y == rect.y2,
-                    },
-                );
+                level.set_tile(coord, Tile::wall(y == rect.y1 || y == rect.y2));
             } else {
                 level.set_tile(coord, Tile::Room);
             }
