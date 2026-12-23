@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1707 | 521 | 18,235 | 69 | 573 |
+| done | 2228 | 1707 | 521 | 18,235 | 69 | 574 |
 | M6b | 338 | 288 | 50 | 1,820 | 1 | 37 |
 | M6c | 72 | 49 | 23 | 850 | 7 | 23 |
 | M7 | 990 | 372 | 618 | 27,800 | 264 | 194 |
 | M8 | 262 | 29 | 233 | 10,086 | 19 | 32 |
 | ui | 1185 | 179 | 1006 | 29,814 | 9 | 65 |
-| **all** | 5075 | 2624 | 2451 | 88,605 | 369 | 924 |
+| **all** | 5075 | 2624 | 2451 | 88,605 | 369 | 925 |
 
 ## The plan's tree (M6b)
 
@@ -680,7 +680,7 @@ Silent calls are in italics.
 | pray.c `offer_different_alignment_altar` | *`In_hell`*, *`adjalign`*, *`change_luck`*, *`findpriest`*, *`p_coaligned`*, *`temple_occupied`*, `adjattrib`, `angry_priest`, `exercise`, `summon_minion`, `uchangealign` |
 | priest.c `intemple` | *`on_level`* |
 | priest.c `newepri` | *`newmextra`* |
-| priest.c `priestini` | *`assign_level`* |
+| priest.c `priestini` | *`assign_level`*, *`on_level`* |
 | priest.c `priestname` | *`on_level`* |
 | priest.c `restpriest` | *`assign_level`* |
 | read.c `do_class_genocide` | *`name_to_mon`*, `done`, `mongone`, `polyself`, `rehumanize` |

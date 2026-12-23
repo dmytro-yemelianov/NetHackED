@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1113 | 695 |
+| all | 5081 | 1664 | 1114 | 695 |
 
 ## By area
 
@@ -19,9 +19,9 @@ Referenced is not the same as ported exactly.
 | hero | 229 | 90 | 30 | 20 |
 | interface | 1616 | 233 | 74 | 38 |
 | items | 1303 | 541 | 336 | 200 |
-| levelgen | 572 | 125 | 111 | 34 |
+| levelgen | 572 | 125 | 111 | 33 |
 | monsters | 462 | 184 | 162 | 133 |
-| world | 648 | 322 | 255 | 173 |
+| world | 648 | 322 | 256 | 174 |
 
 ## By file
 
@@ -58,7 +58,7 @@ Referenced is not the same as ported exactly.
 | earlyarg.c | interface | 12 | 0 | 0 | 0 |
 | eat.c | items | 77 | 41 | 20 | 8 |
 | end.c | interface | 29 | 9 | 7 | 5 |
-| engrave.c | world | 34 | 14 | 7 | 4 |
+| engrave.c | world | 34 | 14 | 8 | 5 |
 | exper.c | hero | 9 | 4 | 4 | 2 |
 | explode.c | combat | 8 | 5 | 4 | 3 |
 | extralev.c | levelgen | 6 | 6 | 6 | 0 |
@@ -81,9 +81,9 @@ Referenced is not the same as ported exactly.
 | mhitm.c | combat | 22 | 17 | 17 | 8 |
 | mhitu.c | combat | 30 | 19 | 19 | 13 |
 | minion.c | monsters | 14 | 8 | 7 | 5 |
-| mklev.c | levelgen | 57 | 22 | 21 | 12 |
+| mklev.c | levelgen | 57 | 22 | 21 | 13 |
 | mkmap.c | levelgen | 14 | 3 | 3 | 0 |
-| mkmaze.c | levelgen | 44 | 23 | 20 | 4 |
+| mkmaze.c | levelgen | 44 | 23 | 20 | 2 |
 | mkobj.c | items | 99 | 23 | 20 | 10 |
 | mkroom.c | levelgen | 30 | 12 | 12 | 5 |
 | mon.c | monsters | 129 | 47 | 43 | 38 |

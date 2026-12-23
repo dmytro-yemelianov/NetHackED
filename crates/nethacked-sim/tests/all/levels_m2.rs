@@ -123,32 +123,6 @@ fn the_files_of_a_cave_a_bridge_or_an_irregular_room_draw_as_c() {
     }
 }
 
-/// `check_ransacked` is `makemaz`'s, before `load_special`: with it Orcish Town is C's.
-// C: mkmaze.c check_ransacked, stolen_booty
-#[test]
-fn orcish_town_is_c_s_once_it_is_ransacked() {
-    for name in [
-        "minetn-1",
-        "minetn-1-flip1",
-        "minetn-1-flip2",
-        "minetn-1-flip3",
-    ] {
-        let t = trace(&format!("splev-{name}"));
-        for i in 0..t.levels.len() {
-            let file = t.levels[i].mark("enter").expect("its entry").file.clone();
-            let mut engine = |w: &mut SimulationWorld, events: &mut Vec<GameEvent>| {
-                w.in_mklev = true;
-                w.oinit();
-                w.clear_level_structures();
-                w.making_mut().ransacked = true;
-                w.load_special(&file, events);
-            };
-            let r = replay_level_with(&t, i, LevelMode::Load, &raws(&t, i), &mut engine);
-            assert_eq!(r.verdict(), Ok(Reach::Whole), "{name}: {:?}", r.diffs);
-        }
-    }
-}
-
 // C: dbridge.c create_drawbridge, get_wall_for_db
 #[test]
 fn a_drawbridge_has_its_portcullis_in_the_wall_beside_it() {
@@ -235,5 +209,24 @@ fn a_trap_of_the_rogue_level_is_one_of_seven() {
         }]);
         assert_eq!(w.traptype_roguelvl(), trap);
         assert_eq!(w.tape_left(), 0);
+    }
+}
+
+/// The replay of an Orcish Town trace whole: `check_ransacked` is `makemaz`'s, before
+/// `load_special`.
+// C: mkmaze.c check_ransacked, stolen_booty
+pub(super) fn assert_ransacked(name: &str) {
+    let t = trace(&format!("splev-{name}"));
+    for i in 0..t.levels.len() {
+        let file = t.levels[i].mark("enter").expect("its entry").file.clone();
+        let mut engine = |w: &mut SimulationWorld, events: &mut Vec<GameEvent>| {
+            w.in_mklev = true;
+            w.oinit();
+            w.clear_level_structures();
+            w.making_mut().ransacked = true;
+            w.load_special(&file, events);
+        };
+        let r = replay_level_with(&t, i, LevelMode::Load, &raws(&t, i), &mut engine);
+        assert_eq!(r.verdict(), Ok(Reach::Whole), "{name}: {:?}", r.diffs);
     }
 }

@@ -458,7 +458,7 @@ fn gold_has_the_amount_and_the_place_of_each_form() {
 
 /// Where the draws of a file part for a gap that is no stub: the file (empty: any), C's place
 /// and what the engine has not.
-const OWED: [(&str, &str, &str); 5] = [
+const OWED: [(&str, &str, &str); 14] = [
     (
         "",
         "makemon.c:1666",
@@ -479,6 +479,51 @@ const OWED: [(&str, &str, &str); 5] = [
         "earth",
         "mkobj.c:521",
         "a minotaur's wand on the Plane of Earth (M6c)",
+    ),
+    (
+        "Arc-goal",
+        "makemon/choice.rs",
+        "qt_montype, in a hashed run (M7)",
+    ),
+    (
+        "Arc-loca",
+        "makemon/choice.rs",
+        "qt_montype, in a hashed run (M7)",
+    ),
+    (
+        "Hea-filb",
+        "makemon/choice.rs",
+        "qt_montype, in a hashed run (M7)",
+    ),
+    (
+        "Hea-goal",
+        "makemon/choice.rs",
+        "qt_montype, in a hashed run (M7)",
+    ),
+    (
+        "Hea-loca",
+        "makemon/choice.rs",
+        "qt_montype, in a hashed run (M7)",
+    ),
+    (
+        "Pri-loca",
+        "makemon/choice.rs",
+        "qt_montype, in a hashed run (M7)",
+    ),
+    (
+        "Tou-goal",
+        "makemon/choice.rs",
+        "qt_montype, in a hashed run (M7)",
+    ),
+    (
+        "Tou-loca",
+        "makemon/choice.rs",
+        "qt_montype, in a hashed run (M7)",
+    ),
+    (
+        "valley",
+        "makemon/choice.rs",
+        "temperature_shift by the level's flag, in a hashed run",
     ),
 ];
 
