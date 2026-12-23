@@ -19,7 +19,7 @@ pub(super) fn ray_squares(mut path: Vec<Coord>, from: Coord, dir: Direction) -> 
 }
 
 /// The squares a bolt of striking comes to from `from`: straight on, and no further than the
-/// wall or the closed door it strikes. A raised bridge's wall stops it no more once broken.
+/// wall it strikes. A closed door and a raised bridge's wall stop it no more: it broke them.
 // C: zap.c bhit
 pub(super) fn bolt_squares<E>(
     geography: &impl TryGeographyFacts<E>,
@@ -33,7 +33,7 @@ pub(super) fn bolt_squares<E>(
         squares.push(c);
         let tile = geography.tile(c)?;
         let gate = tile == Tile::DrawbridgeWall && breaks_drawbridge(geography, c, &tile)?;
-        if (tile.is_obstructed() || tile.is_closed_door()) && !gate {
+        if tile.is_obstructed() && !gate {
             break;
         }
         at = c;

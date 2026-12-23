@@ -17,8 +17,8 @@ mod turn;
 
 const HERO: Coord = Coord::new_unchecked(20, 10);
 const NEXT: Coord = Coord::new_unchecked(21, 10);
-/// One square past the range of `zap`: the engine's zap bounces off a nearer
-/// closed door. not modelled: bhit's own range and its stop at a door (M7)
+/// One square past the path of `zap`, the last that striking comes to.
+/// not modelled: bhit's own range (M7)
 const DOOR: Coord = Coord::new_unchecked(27, 10);
 
 /// A Valkyrie, who knows no wand, alone in an open room with an empty pack.
@@ -281,6 +281,44 @@ fn a_bolt_breaks_a_drawbridge_at_its_span_or_its_portcullis() {
         assert!(w.oc_name_known(K::WAN_STRIKING));
         assert!(w.arena.actors[mon].hp < 500, "{open} {span:?}");
     }
+}
+
+/// GR24-9. C `bhit`: `closed_door` is asked after `doorlock` broke the door, so the bolt flies on:
+/// it breaks a second door too, and strikes who stands behind them.
+// C: zap.c bhit, lock.c doorlock
+#[test]
+fn a_bolt_flies_on_through_the_doors_it_breaks() {
+    let behind = |n: usize| Coord::new_unchecked(NEXT.x + n, NEXT.y);
+    for state in [DoorState::Closed, DoorState::Locked] {
+        let mut w = hero();
+        let id = wand(&mut w, K::WAN_STRIKING, true);
+        for at in [NEXT, behind(2)] {
+            let trapped = false;
+            w.level.set_tile(at, Tile::Door { state, trapped });
+        }
+        let mon = target(&mut w);
+        w.arena.actors[mon].coord = behind(3);
+        zap(&mut w, id, Direction::East);
+        for at in [NEXT, behind(2)] {
+            let tile = w.level.get_tile(at);
+            let state = DoorState::Broken;
+            assert!(matches!(tile, Tile::Door { state: s, .. } if *s == state));
+        }
+        assert!(w.arena.actors[mon].hp < 500, "struck behind {state:?}");
+    }
+    // a wall behind the door stops it
+    let mut w = hero();
+    let id = wand(&mut w, K::WAN_STRIKING, true);
+    let door = Tile::Door {
+        state: DoorState::Closed,
+        trapped: false,
+    };
+    w.level.set_tile(NEXT, door);
+    w.level.set_tile(behind(1), Tile::Stone);
+    let mon = target(&mut w);
+    w.arena.actors[mon].coord = behind(2);
+    zap(&mut w, id, Direction::East);
+    assert_eq!(w.arena.actors[mon].hp, 500);
 }
 
 /// C dbridge.c:924-929 `destroy_drawbridge`: the boulder on it falls after it,
