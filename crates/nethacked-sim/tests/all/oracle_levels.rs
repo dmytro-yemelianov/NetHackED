@@ -376,6 +376,23 @@ fn a_compacted_trace_names_the_first_draw_that_differs() {
 }
 
 #[test]
+fn a_dungeon_whose_themes_c_had_loaded_starts_with_their_align() {
+    let mut loaded = 0;
+    for name in names("level-real-") {
+        let t = trace(&name);
+        let want = t.levels[0].mark("end").and_then(|m| m.align.clone());
+        let mut got = None;
+        let mut engine = |w: &mut SimulationWorld, _: &mut Vec<_>| {
+            got = (w.dungeon.dungeons.iter()).find_map(|d| d.themes_align.clone());
+        };
+        replay_level_with(&t, 0, LevelMode::Mklev, &raws(&t, 0), &mut engine);
+        assert_eq!(got, want, "{name}");
+        loaded += usize::from(want.is_some());
+    }
+    assert!(loaded > 10, "{loaded} traces with the themes loaded");
+}
+
+#[test]
 fn a_field_the_engine_cannot_hold_is_named() {
     let t = trace("splev-Cav-goal");
     let leave = t.levels[0].mark("leave").expect("a leave mark");
