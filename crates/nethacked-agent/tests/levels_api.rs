@@ -1,6 +1,10 @@
 //! The APIs and the dungeon: a level by its name, the status line, the
 //! overview, the level's own name and the depth that is told.
 
+use nethacked_agent::bones::{
+    create_bones_router, load_remote_bones_for_current_depth, sync_bones_on_death, BonesClient,
+    GraveyardState,
+};
 use nethacked_agent::AgentSession;
 use nethacked_types::BranchId;
 use serde_json::json;
@@ -42,4 +46,41 @@ fn a_stage_refuses_a_level_before_anything_changes() {
     }
     assert_eq!(s.world().u_uz(), at);
     assert_eq!(s.world().invent().len(), dagger);
+}
+
+#[test]
+fn the_depth_told_is_the_one_c_shows() {
+    let mut s = dev();
+    // Mines 1 is deeper than the number in its branch
+    goto(&mut s, "Gnomish Mines");
+    let shown = s.world().shown_level();
+    assert!(shown > 1);
+    assert_eq!(s.get_observation().depth, shown);
+    // the Quest shows the number in it
+    goto(&mut s, "The Quest");
+    assert_eq!(s.get_observation().depth, 1);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_bones_server_files_a_grave_by_the_depth() {
+    let state = std::sync::Arc::new(std::sync::Mutex::new(GraveyardState::default()));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        axum::serve(listener, create_bones_router(state))
+            .await
+            .unwrap();
+    });
+    let client = BonesClient::new(&format!("127.0.0.1:{}", addr.port()));
+    // two dungeons' first levels would share the number in the branch
+    let mut s = dev();
+    goto(&mut s, "Gnomish Mines");
+    s.world_mut().depth = 2;
+    let depth = s.world().depth(s.world().u_uz());
+    assert_ne!(depth, 2);
+    let grave = sync_bones_on_death(s.world_mut(), &client, "hill orc").expect("upload");
+    assert_eq!(grave.expect("a bones level").depth, depth as u32);
+    let found = load_remote_bones_for_current_depth(s.world_mut(), &client).expect("fetch");
+    assert!(found.is_some(), "the grave of this level is found again");
+    assert!(s.world().bones_storage.iter().all(|b| b.depth == 2));
 }

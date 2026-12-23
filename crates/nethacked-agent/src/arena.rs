@@ -119,7 +119,7 @@ pub fn run_single_game_with_ruleset<P: AgentPolicy>(
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TrajectoryStep {
     pub turn: u64,
-    pub depth: usize,
+    pub depth: i32,
     pub player_coord: (usize, usize),
     pub player_hp: u32,
     pub player_max_hp: u32,
@@ -158,9 +158,7 @@ pub fn run_game_with_trajectory<P: AgentPolicy>(
     let mut obs = crate::session::observe_world(&world, &[]);
 
     while world.scheduler.turn < max_turns {
-        if world.depth > max_depth {
-            max_depth = world.depth;
-        }
+        max_depth = max_depth.max(world.deepest_level() as usize);
 
         if let Some(why) = over(&world) {
             end_reason = why.into();
@@ -205,7 +203,7 @@ pub fn run_game_with_trajectory<P: AgentPolicy>(
 
         steps.push(TrajectoryStep {
             turn: world.scheduler.turn,
-            depth: world.depth,
+            depth: world.shown_level(),
             player_coord: (player.coord.x, player.coord.y),
             player_hp: player.hp,
             player_max_hp: player.max_hp,

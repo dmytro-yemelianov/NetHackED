@@ -57,7 +57,7 @@ fn print_status_bar(sim: &SimulationWorld) {
         p.name,
         format!("{:?}", p.alignment),
         format!("{:?}", sim.current_branch),
-        sim.depth,
+        sim.shown_level(),
         sim.player_gold,
         p.hp,
         p.max_hp,

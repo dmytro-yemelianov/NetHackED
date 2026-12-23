@@ -78,7 +78,7 @@ pub(crate) fn drive<P: AgentPolicy + ?Sized>(
     };
     let mut obs = crate::session::observe_world(world, &[]);
     while !tally.victory && world.scheduler.turn < limits.turns {
-        tally.max_depth = tally.max_depth.max(world.depth);
+        tally.max_depth = tally.max_depth.max(world.deepest_level() as usize);
         if over(world).is_some() || stuck.tape.sent >= limits.inputs {
             break;
         }

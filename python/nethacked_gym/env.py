@@ -75,7 +75,7 @@ _SCALARS = [
     ("player_hp", 0, 9999),
     ("player_max_hp", 0, 9999),
     ("player_ac", -128, 127),
-    ("depth", 1, 100),
+    ("depth", -5, 100),  # negative in the endgame
     ("gold", 0, 100_000_000),
     ("turn", 0, 10_000_000),
     ("nutrition", -400, 5000),  # signed: Fainting/Starved go below 0

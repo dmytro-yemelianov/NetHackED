@@ -78,7 +78,7 @@ impl NetHackEDEnv {
         let info = PyDict::new(py);
         info.set_item("seed", self.seed)?;
         info.set_item("turn", self.session.world().scheduler.turn)?;
-        info.set_item("depth", self.session.world().depth)?;
+        info.set_item("depth", self.session.world().shown_level())?;
 
         Ok((obs, info))
     }
@@ -113,7 +113,7 @@ impl NetHackEDEnv {
     /// Returns: (observation, reward, terminated, truncated, info)
     pub fn step<'py>(&mut self, py: Python<'py>, action: usize) -> PyResult<StepOutput<'py>> {
         self.step_count += 1;
-        let prev_depth = self.session.world().depth;
+        let prev_deepest = self.session.world().deepest_level();
         let prev_gold = self.session.world().player_gold;
         let prev_pacifist = self.session.world().conducts.pacifist;
         let prev_vegan = self.session.world().conducts.vegan;
@@ -148,9 +148,7 @@ impl NetHackEDEnv {
         if is_dead {
             reward -= 100.0;
         }
-        if self.session.world().depth > prev_depth {
-            reward += 50.0 * (self.session.world().depth - prev_depth) as f64;
-        }
+        reward += progress::descent_reward(prev_deepest, self.session.world());
         if self.session.world().player_gold > prev_gold {
             reward += (self.session.world().player_gold - prev_gold) as f64 * 0.1;
         }
@@ -188,7 +186,7 @@ impl NetHackEDEnv {
         let info = PyDict::new(py);
         info.set_item("step", self.step_count)?;
         info.set_item("turn", self.session.world().scheduler.turn)?;
-        info.set_item("depth", self.session.world().depth)?;
+        info.set_item("depth", self.session.world().shown_level())?;
         info.set_item("won", won)?;
         info.set_item("is_dead", is_dead)?;
         info.set_item("gold", self.session.world().player_gold)?;
@@ -225,9 +223,7 @@ impl NetHackEDEnv {
 
 impl NetHackEDEnv {
     fn record_exploration(&mut self) -> usize {
-        let (visible_tiles, _) = self.session.world().compute_perception();
-        self.explored
-            .observe(self.session.world().depth as u32, visible_tiles)
+        self.explored.record(self.session.world())
     }
 
     fn resolve_action(&self, action: usize) -> ActionAst {

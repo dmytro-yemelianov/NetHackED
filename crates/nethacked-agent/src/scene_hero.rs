@@ -136,7 +136,7 @@ pub(crate) fn build_hud(world: &SimulationWorld, messages: &[String], status: &[
             pw_max: st.pwmax,
             ac: st.ac,
             xl: st.xl as i32,
-            depth: world.depth as i32,
+            depth: world.shown_level(),
             gold: st.gold,
         }),
         hunger: hunger(world),

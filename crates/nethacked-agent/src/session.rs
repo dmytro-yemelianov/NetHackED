@@ -269,7 +269,7 @@ pub(crate) fn observe_world(world: &SimulationWorld, last_events: &[GameEvent]) 
 
     GameObservation {
         turn: world.scheduler.turn,
-        depth: world.depth,
+        depth: world.shown_level(),
         player_coord,
         player_hp,
         player_max_hp,

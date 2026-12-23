@@ -17,7 +17,9 @@ pub struct ActorObservation {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GameObservation {
     pub turn: u64,
-    pub depth: usize,
+    /// The number C shows for the level (`dunlev` in the Quest, else
+    /// `depth`; negative in the endgame).
+    pub depth: i32,
     pub player_coord: Coord,
     pub player_hp: u32,
     pub player_max_hp: u32,
