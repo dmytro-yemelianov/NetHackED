@@ -130,3 +130,35 @@ impl SimulationWorld {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use nethacked_dungeon::{W_NONDIGGABLE, W_NONPASSWALL};
+    use nethacked_types::Tile;
+
+    /// Two rooms with a wall between them: the wall next to the square, with the part that has
+    /// a way out beyond it, is a secret door, and what kept it whole is the door's mask.
+    #[test]
+    fn a_wall_between_two_rooms_becomes_a_secret_door() {
+        for info in [0, W_NONDIGGABLE, W_NONPASSWALL] {
+            let mut w = SimulationWorld::new_with_seed(7);
+            let at = Coord::new_unchecked;
+            for x in 20..=26 {
+                w.level.set_tile(at(x, 10), Tile::Room);
+            }
+            w.level.set_tile(at(23, 10), Tile::VWALL);
+            w.level.set_wall_info(at(23, 10), info);
+            let mut ov = selection_new();
+            assert!(!w.sdoor_beside(24, 10, &ov), "nothing has a way out");
+            ov.map[COLNO * 10 + 22] = 2;
+            assert!(!w.sdoor_beside(25, 10, &ov), "the wall is too far");
+            assert!(w.sdoor_beside(24, 10, &ov));
+            let door = Tile::SecretDoor {
+                locked: info == W_NONDIGGABLE,
+                trapped: info == W_NONPASSWALL,
+            };
+            assert_eq!(*w.level.get_tile(at(23, 10)), door);
+        }
+    }
+}

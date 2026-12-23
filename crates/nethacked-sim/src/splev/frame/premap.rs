@@ -4,7 +4,6 @@ use nethacked_data::ItemKindId as K;
 use nethacked_dungeon::{W_NONDIGGABLE, W_NONPASSWALL};
 use nethacked_types::{Coord, Tile, COLNO, ROWNO};
 
-use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 /// C `SVALL` (rm.h): seen from every angle.
@@ -20,7 +19,7 @@ impl SimulationWorld {
 
     /// The hero knows the ground, the boulders and the traps of the level.
     // C: detect.c premap_detect
-    pub fn premap_detect(&mut self, _events: &mut Vec<GameEvent>) {
+    pub fn premap_detect(&mut self) {
         let remembers = self.level.flags.hero_memory;
         for x in 1..COLNO {
             for y in 0..ROWNO {

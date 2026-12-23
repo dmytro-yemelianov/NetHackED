@@ -185,6 +185,7 @@ impl SimulationWorld {
         events.append(&mut self.making_mut().events);
         if loaded.is_ok() {
             self.finish_special(events);
+            events.append(&mut self.making_mut().events);
         }
         self.making_mut().coder = None;
         loaded
@@ -211,7 +212,7 @@ impl SimulationWorld {
         // before premap_detect, or branch stairs are not premapped
         self.fixup_special(events);
         if self.coder_mut().premapped != 0 {
-            self.premap_detect(events);
+            self.premap_detect();
         }
     }
 }
