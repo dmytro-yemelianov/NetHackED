@@ -184,3 +184,148 @@ fn a_piece_of_map_is_read_and_matched_as_c_does() {
     w.level.set_tile(at(1, 0), Tile::Room);
     assert!(piece("   \n . \n   ").mapfrag_match(&w, 1, 0));
 }
+
+#[test]
+fn wall_property_marks_walls_trees_and_bars_only() {
+    let mut w = blank();
+    let map = "des.map({ x = 10, y = 5, map = [[\n-.TF\n]] });";
+    run(
+        &mut w,
+        &format!("{map} des.wall_property({{ region = {{0,0,3,0}} }})"),
+    )
+    .unwrap();
+    let info = |w: &SimulationWorld| [10, 11, 12, 13].map(|x| w.level.wall_info(at(x, 5)));
+    assert_eq!(info(&w), [8, 0, 8, 8]);
+    // -1 is the edge of the whole map
+    let mut w = blank();
+    run(&mut w, "des.wall_property({ region = {-1,-1,-1,-1} })").unwrap();
+    assert_eq!(
+        [(1, 0), (79, 20)].map(|(x, y)| w.level.wall_info(at(x, y))),
+        [8; 2]
+    );
+
+    let mut w = blank();
+    let prop = "des.wall_property({ region = {0,0,2,0}, property = 'nonpasswall' })";
+    run(&mut w, &format!("{map} {prop}")).unwrap();
+    assert_eq!(info(&w), [16, 0, 16, 0]);
+}
+
+#[test]
+fn a_levregion_is_kept_as_the_file_says_or_as_the_map_lies() {
+    let mut w = blank();
+    let text = "des.map({ x = 10, y = 5, map = [[\n...\n...\n]] })\n\
+        des.levregion({ region = {1,0,15,20}, region_islev = 1, type = 'branch' })\n\
+        des.levregion({ region = {0,0,2,1}, exclude = {1,1,1,1}, type = 'portal', name = 'fire' })\n\
+        des.teleport_region({ region = {0,0,0,0}, dir = 'up' })";
+    run(&mut w, text).unwrap();
+    let kept: Vec<_> = w
+        .making_mut()
+        .lregions
+        .iter()
+        .map(|r| {
+            let (i, d) = (&r.inarea, &r.delarea);
+            let areas = [[i.x1, i.y1, i.x2, i.y2], [d.x1, d.y1, d.x2, d.y2]];
+            (r.rtype, areas, r.in_islev, r.del_islev, r.rname.clone())
+        })
+        .collect();
+    use nethacked_types::LevelRegionType::{Branch, Portal, UpTele};
+    let fire = Some("fire".to_owned());
+    assert_eq!(
+        kept,
+        [
+            (Branch, [[1, 0, 15, 20], [-1; 4]], true, true, None),
+            (Portal, [[10, 5, 12, 6], [11, 6, 11, 6]], false, false, fire),
+            (UpTele, [[10, 5, 10, 5], [-1; 4]], false, true, None),
+        ]
+    );
+}
+
+#[test]
+fn the_newest_exclusion_is_first() {
+    let mut w = blank();
+    let text = "des.exclusion({ region = {1,1,2,2} })\n\
+        des.exclusion({ type = 'monster-generation', region = {3,3,4,4} })";
+    run(&mut w, text).unwrap();
+    use nethacked_types::LevelRegionType::{MonGen, Tele};
+    let zones: Vec<_> = w.level.exclusion_zones.iter().collect();
+    let kept: Vec<_> = zones.iter().map(|z| (z.zonetype, z.lx, z.hy)).collect();
+    assert_eq!(kept, [(MonGen, 4, 4), (Tele, 2, 2)]);
+}
+
+#[test]
+fn a_region_is_a_room_when_it_has_a_type_or_an_arrival() {
+    let map = "des.map({ x = 10, y = 5, map = [[\n-----\n|...|\n|...|\n--+--\n]] });";
+    let region = |more: &str| format!("{map} des.region({{ region = {{1,1,3,2}}, {more} }})");
+    let mut w = blank();
+    run(&mut w, &region("lit = 1")).unwrap();
+    assert!(w.level.rooms.is_empty());
+
+    let mut w = blank();
+    run(
+        &mut w,
+        &region("lit = 1, type = 'ordinary', arrival_room = true, filled = 2, joined = false"),
+    )
+    .unwrap();
+    let room = w.level.rooms[0];
+    // the engine's rooms have their walls in them
+    assert_eq!([room.x1, room.y1, room.x2, room.y2], [10, 5, 14, 8]);
+    assert_eq!(
+        (room.needfill, room.needjoining, room.irregular),
+        (2, false, false)
+    );
+    assert_eq!(w.level.sq(at(11, 6)).roomno, 3);
+    assert!(w.level.lit_at(at(11, 6)));
+
+    let need = "region needs region (line 1 t.lua)".to_owned();
+    assert_eq!(
+        run(&mut blank(), "des.region({ region = {-1,-1,-1,-1} })"),
+        Err(need)
+    );
+    let wrong = "Wrong parameters (line 1 t.lua)".to_owned();
+    assert_eq!(run(&mut blank(), "des.region(1, 2, 3)"), Err(wrong));
+}
+
+#[test]
+fn a_maze_begins_beside_its_square_and_a_wrong_place_is_a_mistake() {
+    // from an odd square to the east: the way is at an even column, then an odd one
+    let mut w = blank();
+    run(
+        &mut w,
+        "des.mazewalk({ x = 10, y = 5, dir = 'east', stocked = false })",
+    )
+    .unwrap();
+    // 11 is the file's 10; the squares after it are 12 and 13
+    assert_eq!(
+        [typ(&w, 11, 5), typ(&w, 12, 5), typ(&w, 13, 5)],
+        [0, 25, 25]
+    );
+    let mut w = blank();
+    run(
+        &mut w,
+        "des.mazewalk({ x = 11, y = 5, dir = 'north', typ = '#', stocked = false })",
+    )
+    .unwrap();
+    // from 12, 5 to 12, 4, then the column is even and no east: 11, 4
+    assert_eq!(
+        [typ(&w, 12, 4), typ(&w, 11, 4), typ(&w, 12, 5)],
+        [24, 24, 0]
+    );
+    let bad = "des.drawbridge({ x = 0, y = 3, dir = 'east', state = 'open' })";
+    let error = "drawbridge coord not ok (line 1 t.lua)".to_owned();
+    assert_eq!(run(&mut blank(), bad), Err(error));
+}
+
+#[test]
+fn a_gas_cloud_is_where_the_file_says_with_its_ttl() {
+    let mut w = blank();
+    w.level.set_tile(at(12, 6), Tile::Room);
+    run(
+        &mut w,
+        "des.gas_cloud({ x = 12, y = 6, damage = 5, ttl = 9 })",
+    )
+    .unwrap();
+    let regions: Vec<_> = w.level.regions.iter().map(|r| r.ttl).collect();
+    assert_eq!(regions, [9]);
+    let wrong = "wrong parameters (line 1 t.lua)".to_owned();
+    assert_eq!(run(&mut blank(), "des.gas_cloud(1, 2)"), Err(wrong));
+}

@@ -16,7 +16,7 @@ use nethacked_sim::world::SimulationWorld;
 use nethacked_types::{Coord, Tile, WallType, COLNO, ROWNO};
 
 /// The traces of `levels/` whose names start with `prefix`, without the extension.
-fn names(prefix: &str) -> Vec<String> {
+pub(super) fn names(prefix: &str) -> Vec<String> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/oracle/traces/levels");
     let mut out: Vec<String> = std::fs::read_dir(dir)
         .expect("the level traces")
@@ -41,7 +41,7 @@ fn raws(t: &LevelTrace, i: usize) -> Vec<u64> {
     (0..n).map(|_| isaac.next_u64()).collect()
 }
 
-fn replay(name: &str, mode: LevelMode) -> Vec<LevelReport> {
+pub(super) fn replay(name: &str, mode: LevelMode) -> Vec<LevelReport> {
     let t = trace(name);
     let one = |i| replay_level(&t, i, mode, &raws(&t, i));
     (0..t.levels.len()).map(one).collect()
@@ -49,7 +49,7 @@ fn replay(name: &str, mode: LevelMode) -> Vec<LevelReport> {
 
 /// The test of a card: every level of the trace is replayed; with `whole` it must agree to
 /// the end, else it may stop at a stub of another card that was reached after `least` draws.
-fn assert_replays(name: &str, mode: LevelMode, whole: bool, least: usize) {
+pub(super) fn assert_replays(name: &str, mode: LevelMode, whole: bool, least: usize) {
     for report in replay(name, mode) {
         match report.verdict() {
             Ok(Reach::Whole) => {}
