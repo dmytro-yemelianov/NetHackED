@@ -21,6 +21,7 @@
    monset NAME FIELD N  change every monster NAME (_ for space): hp, hpmax, tame (1), peaceful, traps
    stash          keep the block of this level, written at `log on`
    set KEY V      tune, uheard, record, luck, confused, deaf (oraclestate.h)
+   alone: only the angels stay on the level
    jump inv|X Y   teleds the hero there; beside portal: west of the portal
    crowd NAME     a NAME on every air square; identify: identify_pack
    maketrap X Y T call maketrap(x, y, trap type T)
@@ -184,6 +185,7 @@ static const char *next_item(void) {
             if (!oracle_mklv(it + 5)) { note("!! mklv found no such place", it + 5); exit(3); }
         }
         else if (!strncmp(it, "set ", 4) || !strncmp(it, "jump ", 5)
+                 || !strcmp(it, "alone")
                  || !strncmp(it, "beside ", 7) || !strncmp(it, "crowd ", 6)
                  || !strcmp(it, "identify")) {
             note("cmd", it); /* O1 (M6c): staging no command does */

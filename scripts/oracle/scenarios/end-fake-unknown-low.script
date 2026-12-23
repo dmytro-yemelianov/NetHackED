@@ -1,0 +1,14 @@
+; end-fake-unknown-low: a plastic Amulet, unknown, offered on a low altar
+@turns
+@endgame
+@want ^cmd yn a
+yn-default n
+setup
+key l
+probe
+log on
+key #
+ext offer
+yn a
+log off
+probe

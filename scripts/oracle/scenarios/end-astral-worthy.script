@@ -1,0 +1,19 @@
+; end-astral-worthy: arrival on the Astral Plane, fervent, with no pet ever
+@turns
+@endgame
+@want worthy of me
+@cap 3000
+@timeout 60
+yn-default n
+setup
+line nothing
+set record 10
+probe
+log on
+key ^V
+line ?
+pickrow  astral:
+key m
+key s
+log off
+probe
