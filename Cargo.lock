@@ -1016,6 +1016,8 @@ dependencies = [
  "nethacked-i18n",
  "nethacked-sim",
  "nethacked-types",
+ "rand 0.9.5",
+ "rand_chacha 0.9.0",
  "serde_json",
  "toml",
 ]

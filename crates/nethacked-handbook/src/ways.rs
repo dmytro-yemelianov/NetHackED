@@ -4,6 +4,7 @@
 
 use std::collections::BTreeMap;
 
+use nethacked_arena::ItemLocation;
 use nethacked_data::level_files::LEVEL_FILES;
 use nethacked_sim::SimulationWorld;
 use nethacked_types::BranchId;
@@ -18,13 +19,13 @@ const ROLE_ROWS: &str = include_str!("../../../data/nethack-5.0/roles.toml");
 const QUEST: [&str; 3] = ["strt", "loca", "goal"];
 
 /// A role: `roles.toml`'s id, name and `filecode`.
-struct Role {
-    id: String,
-    name: String,
+pub(crate) struct Role {
+    pub(crate) id: String,
+    pub(crate) name: String,
     file: String,
 }
 
-fn roles() -> Vec<Role> {
+pub(crate) fn roles() -> Vec<Role> {
     let role = |row: Map<String, Value>| {
         let get = |key| text(&row, key).expect("a role's text").to_owned();
         Role {
@@ -86,7 +87,7 @@ fn at<'a, V: Default>(list: &'a mut Vec<((String, String), V)>, key: (&str, &str
 }
 
 /// The world of a new game's dungeon, with nothing of its own on the level.
-fn game(seed: u64) -> SimulationWorld {
+pub(crate) fn game(seed: u64) -> SimulationWorld {
     let mut world = SimulationWorld::new_with_seed(seed);
     world.init_dungeons();
     let hero = world.player_id;
@@ -115,7 +116,7 @@ fn load(
     let mut events = Vec::new();
     let loaded = world.load_special(file, &mut events);
     assert!(loaded, "{file}: {events:?}");
-    census(&world, names)
+    census(&world, names, |at| *at != ItemLocation::Limbo)
 }
 
 /// The level files of the special level `proto`: its own, one of `variants`,
