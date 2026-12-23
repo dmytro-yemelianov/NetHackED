@@ -195,7 +195,18 @@ fn the_rogue_level_draws_c_rogue_symbols() {
         w.vision_recalc();
         assert_eq!(cell_at(&s, at).0, ch, "{name}");
     }
-    // C: pager.c do_screen_description matches the shown symbols
-    let stairs = &s.whatis('%')[0];
-    assert!(stairs.contains("staircase"), "{stairs}");
+}
+
+// C: pager.c do_screen_description: the shown symbols only when `looked`
+#[test]
+fn a_typed_symbol_means_the_default_set_on_the_rogue_level() {
+    let mut s = session(Locale::En, r#"{"goto":"rogue"}"#);
+    let typed = s.whatis('%').remove(0);
+    assert!(typed.contains("piece of food"), "{typed}");
+    assert!(!typed.contains("staircase"), "{typed}");
+    let at = beside(&mut s);
+    s.world_mut().level.set_tile(at, Tile::Stairs { up: true });
+    s.world_mut().vision_recalc();
+    let looked = s.farlook(at);
+    assert!(looked.contains("staircase"), "{looked}");
 }

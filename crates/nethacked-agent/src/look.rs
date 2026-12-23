@@ -336,9 +336,13 @@ impl Explained {
     /// boulder (statues show as monsters). True if venom was skipped on the
     /// map: C adds it back at the end if little else fits.
     fn objects(&mut self, w: &SimulationWorld) -> bool {
-        let (sym, mut venom) = (self.sym, false);
+        let (sym, looked, mut venom) = (self.sym, self.looked, false);
+        // C: the level's symbols for a square, the default ones for a typed one
         let shown = OBJECT_CLASS_SYMS.iter().skip(1);
-        for o in shown.filter(|o| w.class_symbol(o.class) == sym) {
+        for o in shown.filter(|o| match looked {
+            true => w.class_symbol(o.class) == sym,
+            false => o.symbol == sym,
+        }) {
             self.need_to_look = true;
             match o.class {
                 ItemClass::Venom if self.looked => venom = true,
@@ -359,7 +363,11 @@ impl Explained {
                 _ => i,
             };
             let x = MAP_SYMS[alt].explain;
-            if x.is_empty() || w.cmap_glyph(alt).0 != self.sym {
+            let symbol = match self.looked {
+                true => w.cmap_glyph(alt).0,
+                false => MAP_SYMS[alt].symbol,
+            };
+            if x.is_empty() || symbol != self.sym {
                 continue;
             }
             let article = if x.contains(" of a room") {
