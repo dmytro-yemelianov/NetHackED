@@ -191,7 +191,7 @@ impl SimulationWorld {
     /// C `generate_stairs()`: the down stairs but on the last level, the up stairs but on the
     /// first, each in a room by chance.
     // C: mklev.c generate_stairs
-    pub(super) fn generate_stairs(&mut self) {
+    pub(crate) fn generate_stairs(&mut self) {
         for up in [false, true] {
             let skip = if up {
                 self.depth == 1

@@ -49,6 +49,7 @@ rng rn2(12)=4 @lspo_map sp_lev.c:6164
 rng rn2(100)=96 @nhl_random nhlua.c:948
 rng rnd(7)=4 @litstate_rnd mkmap.c:446
 rng rn2(77)=29 @litstate_rnd mkmap.c:446
+msg oracle kit: themed room made
 rng rn2(1)=0 @rnd_rect rect.c:106
 rng rn2(100)=39 @nhl_random nhlua.c:948
 rng rn2(70)=33 @lspo_map sp_lev.c:6154
@@ -56,6 +57,7 @@ rng rn2(12)=10 @lspo_map sp_lev.c:6164
 rng rn2(100)=89 @nhl_random nhlua.c:948
 rng rnd(7)=6 @litstate_rnd mkmap.c:446
 rng rn2(77)=75 @litstate_rnd mkmap.c:446
+msg oracle kit: themed room made
 rng rn2(1)=0 @rnd_rect rect.c:106
 rng rn2(100)=49 @nhl_random nhlua.c:948
 rng rn2(70)=53 @lspo_map sp_lev.c:6154
@@ -134,6 +136,7 @@ rng rnd(4)=2 @mktrap mklev.c:2146
 rng rnd(4)=3 @mktrap mklev.c:2146
 rng rnd(4)=1 @mktrap mklev.c:2146
 rng rnd(4)=4 @mktrap mklev.c:2146
+msg oracle kit: themed room made
 rng rn2(1)=0 @rnd_rect rect.c:106
 rng rn2(100)=2 @nhl_random nhlua.c:948
 rng rn2(70)=20 @lspo_map sp_lev.c:6154
@@ -265,6 +268,7 @@ rng rn2(4)=1 @blessorcurse mkobj.c:1846
 rng rn2(100)=24 @m_initinv makemon.c:828
 rng rn2(100)=22 @makemon makemon.c:1447
 rng rn2(100)=94 @nhl_random nhlua.c:948
+msg oracle kit: themed room made
 rng rn2(1)=0 @rnd_rect rect.c:106
 rng rn2(100)=58 @nhl_random nhlua.c:948
 rng rn2(100)=27 @build_room sp_lev.c:2811
@@ -330,6 +334,7 @@ rng rn2(12)=6 @lspo_map sp_lev.c:6164
 rng rn2(100)=81 @nhl_random nhlua.c:948
 rng rnd(7)=5 @litstate_rnd mkmap.c:446
 rng rn2(77)=52 @litstate_rnd mkmap.c:446
+msg oracle kit: themed room made
 rng rn2(5)=3 @rnd_rect rect.c:106
 rng rn2(2)=0 @makerooms mklev.c:404
 rng rn2(100)=41 @nhl_random nhlua.c:948
@@ -535,6 +540,7 @@ rng rn2(70)=30 @lspo_map sp_lev.c:6154
 rng rn2(12)=1 @lspo_map sp_lev.c:6164
 rng rn2(70)=22 @lspo_map sp_lev.c:6154
 rng rn2(12)=9 @lspo_map sp_lev.c:6164
+msg oracle kit: themed room made
 rng rn2(5)=1 @generate_stairs_find_room mklev.c:2245
 rng rn2(7)=2 @somex mkroom.c:668
 rng rn2(7)=5 @somey mkroom.c:674

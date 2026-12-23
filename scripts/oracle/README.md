@@ -121,6 +121,13 @@ from the trace's name does not depend on the platform or on Python's hash
 randomisation. `coverage.sh` records with the same seeds, so its table is about the
 stored traces. Test: `python3 -m unittest scripts/tests/test_oracle_record.py`.
 
+## Forced themes (O1, X2)
+
+`@themerm` and `@themermfill` set `nh.debug_themerm`. The patched `dat/themerms.lua` of the kit's
+copy prints `oracle kit: themed room made` or `oracle kit: themed fill made` when the forced room
+or fill ran, and the `themed-*` scenarios `@want` that line: a seed where C found the fill not
+eligible in every room (the lamp of `Light source` needs an unlit room) is searched again.
+
 ## Plain levels (O1)
 
 `NH_ORACLE_PLAINLEVEL` is set by `record.py` only for a scenario with

@@ -107,6 +107,7 @@ rng rn2(13)=1 @lspo_map sp_lev.c:6164
 rng rn2(100)=64 @nhl_random nhlua.c:948
 rng rnd(7)=3 @litstate_rnd mkmap.c:446
 rng rn2(77)=10 @litstate_rnd mkmap.c:446
+msg oracle kit: themed room made
 rng rn2(4)=2 @rnd_rect rect.c:106
 rng rn2(2)=0 @makerooms mklev.c:404
 rng rn2(100)=77 @nhl_random nhlua.c:948

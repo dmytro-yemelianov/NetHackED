@@ -121,6 +121,16 @@ class StoredTraceTests(unittest.TestCase):
         self.assertEqual(missing, [])
 
 
+class CompactTests(unittest.TestCase):
+    def test_no_hashed_run_holds_getbones_and_the_games_draws(self):
+        text = ("rng rn2(100)=1 @obj_resists zap.c:1\n"
+                "rng rn2(3)=0 @getbones bones.c:2\n"
+                "rng rn2(5)=2 @makelevel mklev.c:3\n")
+        out = record.levels.compact(text, 0).splitlines()
+        self.assertEqual([ln.split()[1][:5] for ln in out],
+                         ["drawh", "rn2(3", "drawh"])
+
+
 class TerrainSubjects(unittest.TestCase):
     """O1 (M6a): `@nowizard` leaves C's own behaviour in the teleport traces."""
 
