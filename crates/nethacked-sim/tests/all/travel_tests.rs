@@ -165,10 +165,10 @@ fn a_pet_left_for_a_hundred_turns_is_less_tame() {
 #[test]
 fn a_pet_left_for_two_thousand_turns_is_hostile() {
     // (2000 + 75) / 150 = 13 takes 20 to 7: still tame; a tameness of 13 or less
-    // would go wild or hostile by `rn2(13)` (dog.c:693). Its hunger stood still while the
-    // level was stored (restore.c:356): it starved, past `hungrytime` + 750 (dog.c:706),
-    // only when it had when she left
-    for (hungry_since, left) in [(0, (7, true, true)), (751, (0, false, false))] {
+    // would go wild or hostile by `rn2(13)` (dog.c:693). It gets hungrier while
+    // she is away (restore.c getlev) and starves past `hungrytime` + 750 (dog.c:706): one
+    // that would be hungry only 1300 turns after she left is not there yet
+    for (hungry_since, left) in [(-1300, (7, true, true)), (0, (0, false, false))] {
         let w = left_hungry_for(2000, 20, hungry_since);
         let dog = by_mid(&w, 801).expect("the dog is there");
         let m = &w.arena.actors[dog];

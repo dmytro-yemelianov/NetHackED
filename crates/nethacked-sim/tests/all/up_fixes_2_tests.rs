@@ -316,7 +316,8 @@ fn a_missile_misses_your_pet() {
     );
 }
 
-// C: restore.c getlev: the turns away are taken off the time it gets hungry at
+// C: restore.c restmon moves the time it gets hungry at on by the turns away, and getlev
+// takes them off again: she comes back that many turns nearer to it
 #[test]
 fn a_pet_left_behind_comes_back_nearer_its_hunger() {
     let mut w = one_hero::new(39);
@@ -349,10 +350,8 @@ fn a_pet_left_behind_comes_back_nearer_its_hunger() {
     let away = w.scheduler.turn as i64 - left;
     w.step_player_action(ActionAst::Ascend);
     let after = hunger(&w).expect("it is there");
-    assert!(
-        (away..=away + 2).contains(&(before - after)),
-        "{before} {after} {away}"
-    );
+    assert!(away >= 20, "{away}");
+    assert_eq!(after, before);
 }
 
 // C: vault.c gd_move: "Well, begone." only within ten squares of the guard

@@ -112,6 +112,9 @@
 //! moves all 16 (proven: with relobj's old pet stub all 16 differ).
 //! newcham's mon_moving block (b4346f09) moves none (taken out, all 16 are
 //! the same). Five runs in five processes give the same values.
+//! Event logs were rebaselined on 2026-12-23 where M6b meets the view's
+//! `FlightDrawn` event: the Tourist's step 240 has it for the thing thrown
+//! there, and the other 299 steps and 8 roles are the same line by line.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -232,7 +235,7 @@ const EXPECTED_LOGS: [u64; 9] = [
     4_904_734_653_950_345_090,
     8_093_117_399_786_365_386,
     3_098_794_622_935_229_501,
-    9_273_699_474_623_483_134,
+    16_159_021_755_723_373_486,
     15_632_612_168_855_684_182,
 ];
 
