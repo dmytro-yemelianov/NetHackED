@@ -91,7 +91,7 @@ fn count_or_article(o: &ObjView, vague: bool) -> String {
 /// Whether "empty" is shown (objnam.c:1300-1316): a container or a statue
 /// that holds nothing, and a bag of tricks or horn of plenty without charges
 /// whose number is not known.
-pub(super) fn is_empty(o: &ObjView) -> bool {
+pub fn is_empty(o: &ObjView) -> bool {
     if !(o.cknown || o.override_id) {
         return false;
     }
@@ -104,7 +104,7 @@ pub(super) fn is_empty(o: &ObjView) -> bool {
 
 /// The blessing C shows (objnam.c:1318-1348), `None` when it shows none.
 /// `flags.implicit_uncursed` is on, C's default: the engine has no option.
-pub(super) fn shown_buc(o: &ObjView) -> Option<Buc> {
+pub fn shown_buc(o: &ObjView) -> Option<Buc> {
     let t = &o.typ;
     if !o.is_bknown() || t.class == ItemClass::Coin {
         return None;

@@ -1,6 +1,6 @@
 //! `Look` key mapping for creatures, corpses, statues, objects and mimic disguises.
 
-use nethacked_arena::{ActorId, ActorRecord, ActorSex, ItemRecord, MApType};
+use nethacked_arena::{ActorId, ActorRecord, ActorSex, ItemId, MApType};
 use nethacked_data::{monster_color, pmname, MonGender, MonsterDef, MonsterSpeciesId, NO_COLOR};
 use nethacked_dungeon::{SeenObject, SeenShape};
 use nethacked_scene::{Creature, Look, Sense};
@@ -9,6 +9,7 @@ use nethacked_sim::{SimulationWorld, CLR_GRAY};
 use nethacked_types::ItemClass;
 
 use crate::scene::pos;
+use crate::scene_state::state_of;
 
 const SEEN_BITS: u32 = MONSEEN_NORMAL | MONSEEN_SEEINVIS | MONSEEN_INFRAVIS | MONSEEN_XRAYVIS;
 
@@ -81,12 +82,21 @@ fn neutral_name(def: &MonsterDef) -> &str {
     }
 }
 
-pub(crate) fn item_look(world: &SimulationWorld, item: &ItemRecord) -> Look {
-    seen_look(world, &world.seen_object(item, false))
+pub(crate) fn item_look(world: &SimulationWorld, id: ItemId) -> Look {
+    seen_look(world, &world.seen_object(id, false))
 }
 
-/// The look of an object the hero sees or remembers.
+/// The look of an object the hero sees or remembers, with what she knows of its state. While
+/// she hallucinates it has none.
 pub(crate) fn seen_look(world: &SimulationWorld, seen: &SeenObject) -> Look {
+    let look = plain_look(world, seen);
+    if world.hallucination() {
+        return look;
+    }
+    look.with(state_of(&seen.state))
+}
+
+fn plain_look(world: &SimulationWorld, seen: &SeenObject) -> Look {
     let species = seen
         .corpsenm
         .and_then(|mndx| world.ruleset.monsters.get(mndx));

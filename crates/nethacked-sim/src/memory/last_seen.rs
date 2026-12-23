@@ -3,10 +3,10 @@
 
 use std::collections::HashMap;
 
-use nethacked_arena::{ActorId, ActorSex, ItemId, ItemLocation, ItemRecord};
+use nethacked_arena::{ActorId, ActorSex, ItemId, ItemLocation};
 use nethacked_data::symbols::cmap::*;
 use nethacked_data::{ItemKindId as K, ObjIdx};
-use nethacked_dungeon::{LastSeen, Posed, SeenGround, SeenObject, SeenShape};
+use nethacked_dungeon::{LastSeen, Posed, SeenGround, SeenObject, SeenShape, SeenState};
 use nethacked_types::{Coord, ItemClass, ItemDefinition, Tile, TrapType};
 
 use super::{door_sym, posed_as};
@@ -25,7 +25,7 @@ impl SimulationWorld {
         let mut saw = LastSeen {
             ground: Some(self.ground_at(c)),
             trap: self.known_trap(c),
-            object: pile.map(|(id, more)| self.seen_object(&self.arena.items[id], more)),
+            object: pile.map(|(id, more)| self.seen_object(id, more)),
         };
         let Some(mon) = pose else {
             return saw;
@@ -79,7 +79,7 @@ impl SimulationWorld {
         let glyph = self.map_glyph_of(id).0;
         let here = self.arena.items_at_floor(at);
         let pile = here.len() > 1 && here[0] == id; // display.h obj_is_piletop
-        let object = self.seen_object(&self.arena.items[id], pile);
+        let object = self.seen_object(id, pile);
         self.level.remember(at, glyph, None);
         self.level.last_seen.entry(at).or_default().object = Some(object);
     }
@@ -128,9 +128,10 @@ impl SimulationWorld {
         }
     }
 
-    /// What the look of `item` tells; `pile`: more lies under it.
+    /// What the look of `id` tells; `pile`: more lies under it.
     // C: display.h obj_to_glyph
-    pub fn seen_object(&self, item: &ItemRecord, pile: bool) -> SeenObject {
+    pub fn seen_object(&self, id: ItemId, pile: bool) -> SeenObject {
+        let item = &self.arena.items[id];
         let statue = K::STATUE.c_name();
         let shape = match &item.definition {
             _ if item.is_corpse() => SeenShape::Corpse,
@@ -150,6 +151,7 @@ impl SimulationWorld {
             shape,
             corpsenm: body.then(|| self.corpsenm_of(item)).flatten(),
             generic: !item.obj.dknown && self.obj_is_generic(item),
+            state: self.seen_state(id),
             pile,
         }
     }
@@ -177,6 +179,7 @@ impl SimulationWorld {
             },
             corpsenm: corpsenm.and_then(species),
             generic: false,
+            state: SeenState::default(),
             pile: false,
         }
     }

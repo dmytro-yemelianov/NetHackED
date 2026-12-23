@@ -46,9 +46,9 @@ impl SimulationWorld {
         tether: bool,
         events: &[GameEvent],
     ) -> FlightDraw {
-        let item = self.arena.items.get(obj);
+        let there = self.arena.items.contains_key(obj);
         FlightDraw {
-            object: item.map(|i| self.seen_object(i, false)),
+            object: there.then(|| self.seen_object(obj, false)),
             tether,
             squares: Vec::new(),
             first: events.len(),
