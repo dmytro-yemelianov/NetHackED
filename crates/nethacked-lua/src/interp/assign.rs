@@ -103,12 +103,7 @@ impl<H> Lua<H> {
         })
     }
 
-    fn operand(
-        &mut self,
-        host: &mut H,
-        fr: &mut Frame,
-        e: &Expr,
-    ) -> Result<Operand, Error> {
+    fn operand(&mut self, host: &mut H, fr: &mut Frame, e: &Expr) -> Result<Operand, Error> {
         if let Expr::Local(slot, _) = e {
             return Ok(Operand::Local(*slot));
         }

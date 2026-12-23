@@ -279,11 +279,7 @@ impl<H> Lua<H> {
         (ea, eb): (&Expr, &Expr),
         is_number: fn(&Value) -> bool,
     ) -> Error {
-        let (bad, e) = if !is_number(a) {
-            (a, ea)
-        } else {
-            (b, eb)
-        };
+        let (bad, e) = if !is_number(a) { (a, ea) } else { (b, eb) };
         let msg = format!(
             "attempt to {what} a {} value{}",
             bad.type_name(),
