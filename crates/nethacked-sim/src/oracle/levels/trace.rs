@@ -43,6 +43,9 @@ pub struct Made {
     pub name: String,
     pub segs: Vec<Seg>,
     pub marks: Vec<Mark>,
+    /// `level des`: by des function, `1` for each of its calls in C that drew, else `0`, in
+    /// the order of the calls.
+    pub des: BTreeMap<String, String>,
 }
 
 impl Made {
@@ -138,6 +141,12 @@ impl Reader {
         let Some(level) = self.levels.last_mut() else {
             return;
         };
+        if tag == "level" && text.split(' ').next() == Some("des") {
+            self.open = false;
+            let calls = words(text).into_iter();
+            level.des = calls.map(|(k, v)| (k.into(), v.into())).collect();
+            return;
+        }
         if tag == "level" && text.starts_with("mark ") {
             level.marks.push(mark_of(text, level.segs.len()));
             self.open = true;

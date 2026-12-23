@@ -912,6 +912,17 @@ game's dungeon, written at `log on`; no block of level 1 follows.
 
 `draws=` of the `enter` mark is what a replay of `load_special` skips.
 
+### The des calls
+
+`level des <function>=<01...> ...`, one line before the `end` mark: for every des function
+the level called, in the order of its calls, `1` when the call made a core draw and `0` when
+it made none (draws made inside it, callbacks too). The kit wraps the table `des`
+(`oracle_wrap_des`). A replay that entered the stub of a des function whose call drew in C
+parts at that entry, even where the numbers go on to agree: the engine's later draw met one of
+C's by chance. Only des functions are listed, so a chance match after another stub (a helper
+such as `get_table_align`, or a generator step) can still part a replay later than the stub,
+and then the stub does not excuse it.
+
 ### The level block
 
 After `leave` and after `end`, the whole block (as in *Monster state lines*), with these lines

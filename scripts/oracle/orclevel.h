@@ -217,6 +217,82 @@ orc_made_block(void)
     orc_level_extras();
 }
 
+/* ---- des calls --------------------------------------------------------- */
+/* Whether each call of a des function in this level made a core draw, by
+   function and in the order of its calls: a replay knows from it that a des
+   function it has only a stub of would have drawn */
+#define ORC_DES_NAMES 64
+#define ORC_DES_CALLS 8192
+static struct orc_des_fn {
+    char name[32];
+    int n;
+    char drew[ORC_DES_CALLS + 1];
+} orc_des[ORC_DES_NAMES];
+
+/* the closure around a des function: upvalues are its name and itself */
+static int
+orc_des_call(lua_State *L)
+{
+    const char *name = lua_tostring(L, lua_upvalueindex(1));
+    lua_CFunction fn = lua_tocfunction(L, lua_upvalueindex(2));
+    struct orc_des_fn *f;
+    long before = oracle_draws;
+    int i, at, n;
+
+    for (i = 0; i < ORC_DES_NAMES - 1; i++)
+        if (!orc_des[i].name[0] || !strcmp(orc_des[i].name, name))
+            break;
+    f = &orc_des[i];
+    if (!f->name[0])
+        Snprintf(f->name, sizeof f->name, "%s", name);
+    at = f->n < ORC_DES_CALLS ? f->n++ : ORC_DES_CALLS - 1;
+    f->drew[at] = '0';
+    n = (*fn)(L); /* des functions use no upvalues of their own */
+    if (oracle_draws != before)
+        f->drew[at] = '1';
+    return n;
+}
+
+/* nhl_init's l_register_des: wrap every function of the table `des` */
+void
+oracle_wrap_des(lua_State *L)
+{
+    if (!oracle_lvl())
+        return;
+    lua_getglobal(L, "des");
+    lua_pushnil(L);
+    while (lua_next(L, -2)) {
+        lua_CFunction fn = lua_tocfunction(L, -1);
+        const char *key = lua_tostring(L, -2);
+
+        lua_pop(L, 1);
+        if (!fn)
+            continue;
+        lua_pushfstring(L, "lspo_%s", key);
+        lua_pushcfunction(L, fn);
+        lua_pushcclosure(L, orc_des_call, 2);
+        lua_setfield(L, -3, key); /* an existing key, so lua_next goes on */
+    }
+    lua_pop(L, 1);
+}
+
+/* `level des <function>=<01...> ...` */
+static void
+orc_des_line(void)
+{
+    OSB *b = &orc_line;
+    int i;
+
+    osb_clear(b);
+    osb_put(b, "level des");
+    for (i = 0; i < ORC_DES_NAMES && orc_des[i].name[0]; i++) {
+        orc_des[i].drew[orc_des[i].n] = '\0';
+        osb_f(b, " %s=", orc_des[i].name);
+        osb_put(b, orc_des[i].drew);
+    }
+    orc_emit(b->p);
+}
+
 /* ---- the marks --------------------------------------------------------- */
 static unsigned long orc_mk_seed;
 
@@ -267,6 +343,7 @@ oracle_mklev_seeded(void)
 {
     oracle_draws = 0;
     orc_mk_seed = oracle_last_seed;
+    memset(orc_des, 0, sizeof orc_des);
 }
 
 void
@@ -289,6 +366,7 @@ oracle_mklev_done(void)
 {
     if (!oracle_lvl())
         return;
+    orc_des_line();
     orc_mark("end", "-");
     orc_made_block();
     if (orc_saved_debug >= 0)

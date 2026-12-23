@@ -32,7 +32,7 @@
  
 --- a/include/rnglog.h
 +++ b/include/rnglog.h
-@@ -0,0 +1,35 @@
+@@ -0,0 +1,37 @@
 +/* oracle kit (scripts/oracle): log every core RNG call with its call site */
 +#ifndef RNGLOG_H
 +#define RNGLOG_H
@@ -55,6 +55,8 @@
 +extern void oracle_mklev_done(void);
 +extern void oracle_load_enter(const char *);
 +extern void oracle_load_leave(const char *);
++struct lua_State;
++extern void oracle_wrap_des(struct lua_State *);
 +extern int rnglog_rn2(int, const char *, const char *, int);
 +extern int rnglog_rnl(int, const char *, const char *, int);
 +extern int rnglog_rnd(int, const char *, const char *, int);
@@ -950,7 +952,18 @@
 +#endif /* RNGLOG */
 --- a/src/sp_lev.c
 +++ b/src/sp_lev.c
-@@ -6456,6 +6456,10 @@
+@@ -6438,6 +6438,10 @@
+     lua_newtable(L);
+     luaL_setfuncs(L, nhl_functions, 0);
+     lua_setglobal(L, "des");
++#ifdef RNGLOG
++    oracle_wrap_des(L); /* oracle kit (M6b): which des calls draw */
++#endif
++#line 6441
+ }
+ 
+ void
+@@ -6456,6 +6460,10 @@
      boolean result = FALSE;
      nhl_sandbox_info sbi = {NHL_SB_SAFE, 1*1024*1024, 0, 1*1024*1024};
  
@@ -961,7 +974,7 @@
      create_des_coder();
  
      if (!load_lua(name, &sbi))
-@@ -6493,6 +6497,10 @@
+@@ -6493,6 +6501,10 @@
      if (gc.coder->premapped)
          premap_detect();
  
