@@ -1,0 +1,22 @@
+; end-astral-conflict: arrival on the Astral Plane in conflict
+@turns
+@endgame
+@want desire for conflict shall be fulfilled
+@cap 3000
+@timeout 60
+yn-default n
+setup
+line nothing
+key P
+yn c
+yn l
+set record 10
+probe
+log on
+key ^V
+line ?
+pickrow  astral:
+key m
+key s
+log off
+probe

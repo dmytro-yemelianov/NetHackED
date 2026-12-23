@@ -1,0 +1,68 @@
+# scenario: end-offer-own
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/01
+# Dx: 11
+# Co: 16
+# In: 9
+# Wi: 9
+# Ch: 10
+# hp: 900
+# hpmax: 900
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 2
+# luck: 0
+# encumbrance: Unencumbered
+# setup: end-offer-own.lua
+# debug_flags: mongen=on hunger=on
+# seed: 3715468954
+# now: 1797163200
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:98 98:100 100:97 146:148 147:149 148:146 149:147 160:162 162:160 166:168 168:170 169:172 170:166 172:169 173:193 174:186 175:173 177:190 178:188 179:178 180:195 182:175 183:180 184:196 185:191 186:200 187:199 188:182 189:187 190:174 191:194 193:177 194:198 195:184 196:197 197:179 198:185 199:183 200:189 201:203 203:204 204:210 206:207 207:201 209:206 210:209 297:298 298:314 299:304 300:319 301:310 302:312 303:299 304:302 305:308 306:297 307:320 308:315 309:318 310:303 311:313 312:300 313:321 314:311 315:307 316:317 317:306 318:309 319:316 320:305 321:301 323:337 324:360 325:330 326:324 327:342 328:353 329:354 330:344 331:338 332:333 333:336 334:331 335:363 336:335 337:349 338:332 339:323 340:356 341:347 342:361 343:325 344:345 345:334 346:350 347:340 348:339 349:348 350:352 351:341 352:362 353:351 354:329 355:328 356:355 357:358 358:343 360:327 361:346 362:326 363:357 366:392 367:372 369:394 370:395 371:367 372:373 373:398 374:387 375:371 376:385 377:405 378:402 379:386 380:366 381:384 382:403 383:400 384:377 385:376 386:406 387:389 388:375 389:369 390:383 391:382 392:370 393:390 394:388 395:381 396:391 397:378 398:393 399:404 400:379 402:399 403:397 404:380 405:374 406:396 410:425 411:427 412:430 413:422 415:420 416:419 417:428 418:413 419:429 420:436 421:417 422:432 424:411 425:418 426:433 427:415 428:434 429:416 430:437 431:421 432:412 433:410 434:435 435:431 436:424 437:426 479:480 480:479
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{7}0m1W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{7}0m1W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{7}0m1W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{7}0m1W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{7}0m1W10{68}00 roomno=00{80}
+level row 5 typ=20202P{8}2W2P{68}20 flags=0O0800{8}0Q00{68}08 bits=000006{77}00 seenv=000008{7}3/3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{7}060301{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{7}060301{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{7}060301{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{7}060301{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{7}060301{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{7}060301{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{7}060301{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{7}060301{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{7}060301{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{7}060301{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{7}060301{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{7}060301{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{7}060301{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{7}060301{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{7}060301{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[9,5,9,5,-1,-1,-1,-1] dndest=[9,5,9,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+level endgame tune=AGFGA uheard=0 uopened=0 ascended=0 alignbase=0,0 ugangr=0 ublesscnt=299 udg_cnt=0 invpos=0,0 gehennom=0 pets=0 conflict=0
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=19 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=1 moves=2 ident=53 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=9 uy0=5 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=9 dex=11 con=16 cha=10 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":1,"pnt":1,"sq":[[10,5]]} pack=[{"o_id":52,"otyp":213,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"dknown":1,"age":1,"invlet":97}]
+cmd key #
+cmd ext offer
+ask What do you want to sacrifice? [*]
+cmd yn a
+msg You offer the Amulet of Yendor to Odin...
+msg An invisible choir sings, and you are bathed in radiance...
+rng rn2(4)=0 @godvoice pray.c:1425
+msg The voice of Odin booms out: "Mortal, thou hast done well!"
+msg "In return for thy service, I grant thee the gift of Immortality!"
+msg You ascend to the status of Demigoddess...
+ask Do you want to see your attributes?

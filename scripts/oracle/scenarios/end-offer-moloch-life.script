@@ -1,0 +1,19 @@
+; end-offer-moloch-life: the Amulet offered to Moloch with an amulet of life saving
+@turns
+@endgame
+@want snarls and tries again
+@nowizard
+yn-default n
+setup
+line nothing
+key P
+yn $
+set sanctum 1
+key l
+probe
+log on
+key #
+ext offer
+yn a
+log off
+probe

@@ -674,13 +674,22 @@ oracle_stage(const char *item)
             u.uevent.uheard_tune = n;
         else if (!strcmp(key, "record"))
             u.ualign.record = n;
+        else if (!strcmp(key, "level"))
+            u.ulevel = n; /* the number alone: resist_conflict() reads it */
         else if (!strcmp(key, "luck"))
             u.uluck = n;
         else if (!strcmp(key, "confused"))
             make_confused((long) n, FALSE);
         else if (!strcmp(key, "deaf"))
             make_deaf((long) n, FALSE);
-        else
+        else if (!strcmp(key, "sanctum")) {
+            /* every altar of the level becomes a high altar: des.altar makes
+               one only inside a temple */
+            for (x = 1; x < COLNO; x++)
+                for (y = 0; y < ROWNO; y++)
+                    if (IS_ALTAR(levl[x][y].typ))
+                        levl[x][y].altarmask |= AM_SHRINE | AM_SANCTUM;
+        } else
             return 0;
         return 1;
     }
@@ -692,6 +701,19 @@ oracle_stage(const char *item)
         return orc_free_spot(svi.inv_pos.x, svi.inv_pos.y);
     if (sscanf(item, "jump %d %d", &x, &y) == 2)
         return orc_free_spot(x, y);
+    if (!strcmp(item, "alone")) {
+        /* only the angels stay: no other monster to read a scroll or to die
+           first */
+        struct monst *mtmp, *next;
+
+        for (mtmp = fmon; mtmp; mtmp = next) {
+            next = mtmp->nmon;
+            if (!DEADMONSTER(mtmp) && mtmp->data != &mons[PM_ANGEL])
+                mongone(mtmp);
+        }
+        dmonsfree();
+        return 1;
+    }
     if (!strcmp(item, "beside portal")) {
         for (t = gf.ftrap; t; t = t->ntrap)
             if (t->ttyp == MAGIC_PORTAL)

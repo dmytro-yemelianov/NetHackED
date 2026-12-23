@@ -1,0 +1,42 @@
+; end-astral-angel: the guardian angel beside a hero who turns to conflict
+@turns
+@endgame
+@want Since you desire conflict
+@cap 3000
+@timeout 60
+@retry 30
+@reseed
+@pet dog
+yn-default n
+setup
+line nothing
+makedog
+set record 10
+set level 30
+probe
+log on
+key ^V
+line ?
+pickrow  astral:
+key P
+yn c
+yn l
+alone
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+log off
+probe

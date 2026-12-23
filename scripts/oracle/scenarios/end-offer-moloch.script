@@ -1,0 +1,17 @@
+; end-offer-moloch: the Amulet offered on Moloch's high altar
+@turns
+@endgame
+@want snuffs out your life
+@nowizard
+yn-default n
+setup
+line nothing
+set sanctum 1
+key l
+probe
+log on
+key #
+ext offer
+yn a
+log off
+probe
