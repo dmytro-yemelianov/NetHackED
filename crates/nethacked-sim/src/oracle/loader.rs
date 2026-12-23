@@ -55,6 +55,11 @@ fn role(word: &str) -> RoleId {
         "Wizard" => RoleId::Wizard,
         "Knight" => RoleId::Knight,
         "Rogue" => RoleId::Rogue,
+        "Barbarian" => RoleId::Barbarian,
+        "Monk" => RoleId::Monk,
+        "Healer" => RoleId::Healer,
+        "Tourist" => RoleId::Tourist,
+        "Archeologist" => RoleId::Archaeologist,
         _ => RoleId::Valkyrie,
     }
 }

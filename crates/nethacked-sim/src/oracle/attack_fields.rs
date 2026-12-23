@@ -70,7 +70,7 @@ pub(super) fn apply_wtail(w: &mut SimulationWorld, id: ActorId, f: &Fields) {
 }
 
 /// C timeout.h `enum timeout_types`, the timers the engine holds.
-fn kind_of_function(function: i64) -> Option<ObjectTimerKind> {
+pub(super) fn kind_of_function(function: i64) -> Option<ObjectTimerKind> {
     match function {
         0 => Some(ObjectTimerKind::RotOrganic),
         1 => Some(ObjectTimerKind::RotCorpse),
