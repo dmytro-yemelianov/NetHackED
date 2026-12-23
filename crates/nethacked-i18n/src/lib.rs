@@ -37,7 +37,6 @@ pub use gait::Gait;
 pub use hero::{StairPassage, StickyEscape};
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
-pub use monster_lines::Warmth;
 pub use monster_lines::{next_boulder, BarSound, BoulderPlug, GateStr, Muffled, PastBoulder};
 pub use monster_lines::{AdjPit, DigDone, DigFail, DigTarget, Fumble, GraveFind, Swing};
 pub use monster_lines::{
@@ -45,6 +44,7 @@ pub use monster_lines::{
     MealSound, MonGender, MonHand, Near, Reflector, Shines, Welded, HALLU_SOUNDS,
 };
 pub use monster_lines::{ArmorDust, Lapidify, RiderRise, SafeCmd, Squeeze};
+pub use monster_lines::{AskName, BranchWay, DungeonSpan, EntranceAt, HereMark, LevelPlace};
 pub use monster_lines::{
     Awakes, Crash, DontFall, EdgeWay, FootUnder, HeldIn, MonFoot, PitFall, Rumbling, WebWay,
 };
@@ -60,10 +60,9 @@ pub use monster_lines::{CastLine, InsectsSeen, SpellAim};
 pub use monster_lines::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
 pub use monster_lines::{DipLine, FountainLine}; // fountains (F1)
 pub use monster_lines::{DoorChange, Draft, Hearing, InLava, Locks, Sense, Stop};
-pub use monster_lines::{DoorLoss, ZhituLine};
+pub use monster_lines::{DoorLoss, Escape, Healed, MuseSound, ZhituLine};
 pub use monster_lines::{Element, Erosion, Holder, OnFire};
 pub use monster_lines::{Endearment, Environ, NightLine, TakeOffWhy};
-pub use monster_lines::{Escape, Healed, MuseSound};
 pub use monster_lines::{ForYou, Honorific, PriceFor, UsageFee};
 pub use monster_lines::{
     Futile, GrabTarget, HiddenUnder, HitVerb, Lunge, MimicLook, MmVerb, Smile, SwingVerb, WildMiss,
@@ -71,7 +70,8 @@ pub use monster_lines::{
 pub use monster_lines::{GodRoar, GuardSays, PriestThanks, VaultLine};
 pub use monster_lines::{LevelSound, MonDoes, MonSays, VaultSound};
 pub use monster_lines::{MonLeavesBy, SurfaceBy, TeleLack};
-pub use monster_lines::{MonSelfTouch, SelfTouch};
+pub use monster_lines::{MonSelfTouch, SelfTouch, Warmth};
+pub use monster_lines::{OverviewFeatures, OverviewNote, OverviewWay}; // the overview (V1)
 pub use monster_lines::{SitLine, ThroneLine}; // sitting (F2)
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId};

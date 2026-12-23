@@ -3,13 +3,14 @@
 //! of what she has discovered. None of them takes time.
 
 use nethacked_i18n::{Messages, NameWhat};
-use nethacked_sim::{ActionAst, DiscoClass, DiscoLine, GameEvent, SimulationWorld};
+use nethacked_sim::{ActionAst, DiscoClass, DiscoLine, SimulationWorld};
 use nethacked_types::Coord;
 
 use super::{nothing, Arm};
 use crate::command::{
     inventory_letter, refuse, Answer, MenuItem, MenuMode, Plan, Prompt, PromptKind, Reply,
 };
+use crate::endpages::lines_of_events;
 use crate::filters;
 use crate::getobj::{carried_ids, Answers};
 use crate::look::ask_position;
@@ -33,7 +34,19 @@ impl AgentSession {
             Some((NameWhat::Type, _)) => self.call_object(answers),
             Some((NameWhat::FloorType, _)) => self.call_on_floor(answers),
             Some((NameWhat::Discovery, _)) => self.rename_discovery(answers),
+            Some((NameWhat::Level, _)) => Ok(Plan::Act(ActionAst::Annotate)),
         }
+    }
+
+    /// `^O`: the levels she remembers, in a window.
+    // C: dungeon.c dooverview
+    pub(crate) fn overview(&mut self, answers: &mut Answers) -> Arm {
+        if answers.take().is_some() {
+            return nothing();
+        }
+        let mut events = Vec::new();
+        self.world_mut().dooverview(&mut events);
+        Err(window("overview", lines_of_events(events)))
     }
 
     /// C: the `m` row of `docallcmd`: getpos, then `do_mgivenname`'s question.
@@ -60,11 +73,7 @@ impl AgentSession {
         };
         let mut events = Vec::new();
         self.world_mut().do_mgivenname(at, &line, &mut events);
-        let said = events.into_iter().filter_map(|e| match e {
-            GameEvent::LogMessage { text } => Some(text),
-            _ => None,
-        });
-        Ok(Plan::Tell(said.collect()))
+        Ok(Plan::Tell(lines_of_events(events)))
     }
 
     // C: do_name.c do_oname
@@ -218,15 +227,15 @@ impl AgentSession {
     }
 }
 
-/// The rows of `docallcmd`'s menu, with C's letters and second keys. Not
-/// modelled: `a`, the note on a
-/// level (`donamelevel`, M8); the option `lootabc` (M8).
+/// The rows of `docallcmd`'s menu, with C's letters and second keys.
+// not modelled: the option `lootabc` (M8)
 // C: part of `docallcmd` (do_name.c)
 fn name_rows(w: &SimulationWorld) -> Vec<Row<NameWhat>> {
     let mut rows = vec![
         (NameWhat::Monster, "mC"),
         (NameWhat::FloorType, "f,"),
         (NameWhat::Discovery, "d\\"),
+        (NameWhat::Level, "al"),
     ];
     if !w.pack_is_empty() {
         rows.splice(1..1, [(NameWhat::Object, "iy"), (NameWhat::Type, "on")]);

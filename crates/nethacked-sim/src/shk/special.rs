@@ -4,8 +4,8 @@
 
 use nethacked_data::MonsterSpeciesId as M;
 use nethacked_dungeon::room::rtype::{
-    ANTHOLE, BARRACKS, BEEHIVE, COCKNEST, COURT, DELPHI, LEPREHALL, MORGUE, OROOM, SWAMP, TEMPLE,
-    ZOO,
+    ANTHOLE, BARRACKS, BEEHIVE, COCKNEST, COURT, DELPHI, LEPREHALL, MORGUE, OROOM, SHOPBASE, SWAMP,
+    TEMPLE, ZOO,
 };
 use nethacked_dungeon::room::ROOMOFFSET;
 use nethacked_i18n::Messages;
@@ -42,7 +42,6 @@ impl SimulationWorld {
 
     /// C `check_special_room`'s loop: the room `roomno` the hero entered gives its
     /// message once, then is an ordinary room (a vault, a temple and a shop stay).
-    // not modelled: room_discovered(roomno), the dungeon overview (M7)
     // C: hack.c check_special_room
     fn entered_special_room(&mut self, roomno: i32, events: &mut Vec<GameEvent>) {
         let idx = roomno.max(0) as usize;
@@ -53,7 +52,13 @@ impl SimulationWorld {
         if rt == i32::from(TEMPLE) {
             self.intemple(roomno + i32::from(ROOMOFFSET), events);
         }
-        if !self.special_room_message(idx, rt, events) {
+        let silent = rt == i32::from(DELPHI) && self.monstinroom(M::ORACLE, idx).is_none();
+        let message = self.special_room_message(idx, rt, events);
+        // msg_given
+        if (message && !silent) || rt == i32::from(TEMPLE) || rt >= i32::from(SHOPBASE) {
+            self.room_discovered(idx);
+        }
+        if !message {
             return; // C's default: rt = 0
         }
         if let Some(room) = self.svr_room_mut(idx) {

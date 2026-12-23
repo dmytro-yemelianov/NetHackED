@@ -17,6 +17,7 @@ use crate::world::{KillerFormat, LoseHpOutcome, SimulationWorld};
 use crate::GameEvent;
 
 pub(crate) mod delayed;
+mod helpless;
 mod savelife;
 
 /// C `pickup.c` killer of a bag of holding's explosion.

@@ -99,8 +99,11 @@ impl SimulationWorld {
         self.leave_level(&left, depth, how.falling, events);
         let from_depth = self.depth;
         let mydogs = self.keepdogs(false, events);
+        self.recalc_mapseen(); // recalculate map overview before we leave the level
         self.update_mlstmv();
         self.pack_current_level();
+        let by_way = how.at_stairs || how.falling || how.portal;
+        self.mapseen_left(left.uz0, d_level((branch, depth)), by_way);
         self.stairway_free_all(); // C do.c:1687, after savelev
         let new = self.enter_level((branch, depth), &left, how, mydogs, events);
         events.push(GameEvent::LevelChanged {
@@ -349,6 +352,7 @@ impl SimulationWorld {
             self.newexplevel(events);
         }
         self.notice_all_mons(true, events);
+        self.print_level_annotation(events); // before the entry message of its room
         let here = self.hero_coord();
         events.extend(self.check_special_room(false, here, here));
         self.obj_delivery(true, events); // objects traveling with her

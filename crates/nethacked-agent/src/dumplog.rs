@@ -17,7 +17,8 @@ use nethacked_types::COLNO;
 
 impl AgentSession {
     // C: end.c dump_everything, then really_done's dumplog lines
-    pub(crate) fn dumplog(&self, end: &GameEnd) -> String {
+    pub(crate) fn dumplog(&mut self, end: &GameEnd) -> String {
+        let overview = overview_page(self.world_mut(), end);
         let w = self.world();
         let loc = w.locale;
         let mut out = vec![
@@ -41,7 +42,7 @@ impl AgentSession {
         out.extend(skills(w));
         out.extend(conduct_page(w));
         out.push(String::new());
-        out.extend(overview_page(w, end));
+        out.extend(overview);
         out.push(String::new());
         out.extend(or_none(
             vanquished_page(w),

@@ -53,7 +53,9 @@ impl SimulationWorld {
             Some(line) => self.say_flagged(events, line, PlnMsg::BackOnGround),
             None => self.back_on_ground(true, events),
         }
-        // not modelled: update_lastseentyp and iflags.prev_decor, which only
-        // the option mention_decor reads (M8)
+        let here = self.hero_coord();
+        self.update_lastseentyp(here.x as i32, here.y as i32);
+        // not modelled: iflags.prev_decor, which only the option mention_decor
+        // reads (M8)
     }
 }

@@ -26,6 +26,7 @@ use serde::{Deserialize, Serialize};
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
+mod annotate;
 mod attack;
 mod call;
 mod climb;
@@ -46,6 +47,7 @@ pub(crate) mod untrap;
 mod wish;
 
 pub use crate::untrap::GetobjOk;
+pub use annotate::AnnotateQuestion;
 pub use attack::AttackQuestion;
 pub use call::CallQuestion;
 pub use climb::ClimbQuestion;
@@ -120,6 +122,8 @@ pub enum PendingQuestion {
     Lock(LockQuestion),
     /// trap.c `untrap`, `untrap_box`, `disarm_squeaky_board`.
     Untrap(UntrapQuestion),
+    /// dungeon.c `query_annotation`.
+    Annotate(AnnotateQuestion),
 }
 
 /// How a question is answered.
@@ -172,6 +176,7 @@ impl SimulationWorld {
             PendingQuestion::Feature(q) => q.view(),
             PendingQuestion::Lock(q) => q.view(),
             PendingQuestion::Untrap(q) => q.view(),
+            PendingQuestion::Annotate(q) => q.view(),
         })
     }
 
@@ -246,6 +251,7 @@ impl SimulationWorld {
             Some(PendingQuestion::Feature(_)) => self.answer_feature(reply),
             Some(PendingQuestion::Lock(_)) => self.answer_lock(reply),
             Some(PendingQuestion::Untrap(_)) => self.answer_untrap(reply),
+            Some(PendingQuestion::Annotate(_)) => self.answer_annotate(reply),
         }
     }
 }

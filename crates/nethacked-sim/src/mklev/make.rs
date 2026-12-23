@@ -31,9 +31,10 @@ fn engr_medium(e_type: i32) -> EngravingMedium {
 
 impl SimulationWorld {
     /// C `mklev()`: a new level, made while `in_mklev` is set.
-    // not modelled: reseed_random of the core and display RNGs, init_mapseen (M8)
+    // not modelled: reseed_random of the core and display RNGs (M8)
     // C: mklev.c mklev
     pub fn mklev(&mut self, events: &mut Vec<GameEvent>) {
+        self.init_mapseen(self.u_uz());
         // C's getbones draws rn2(3), then finds no bones file
         // not modelled: getlev's deltrap of a portal without its branch, on a bones level (M8)
         // not modelled: getbones, the bones of another game (M8)

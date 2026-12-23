@@ -10,6 +10,7 @@ mod queries;
 mod state;
 mod travel;
 
+pub(crate) use place::MAXLEVEL;
 pub(crate) use queries::{branch_level, d_level};
 
 pub use mapseen::{Cemetery, MapSeen, MapSeenFeat, MapSeenFlags, MapSeenRoom};
