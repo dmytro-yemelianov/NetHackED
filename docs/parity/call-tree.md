@@ -11,16 +11,16 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
 | done | 2228 | 1706 | 522 | 18,264 | 67 | 572 |
-| M6b | 338 | 244 | 94 | 3,695 | 11 | 40 |
+| M6b | 338 | 251 | 87 | 3,382 | 11 | 40 |
 | M6c | 72 | 47 | 25 | 916 | 12 | 22 |
-| M7 | 990 | 369 | 621 | 28,075 | 265 | 194 |
+| M7 | 990 | 369 | 621 | 28,075 | 264 | 193 |
 | M8 | 262 | 29 | 233 | 10,086 | 19 | 31 |
 | ui | 1185 | 177 | 1008 | 29,832 | 10 | 65 |
-| **all** | 5075 | 2572 | 2503 | 90,868 | 384 | 924 |
+| **all** | 5075 | 2579 | 2496 | 90,555 | 383 | 923 |
 
 ## The plan's tree (M6b)
 
-415 functions on the cards' **Ports** lines, 330 ported; 62 calls their Rust does not make and no marker excuses (15 observable, the rest silent; silent ones in italics); 27 unported functions they reach (1,384 C lines), 0 of them without an owner.
+415 functions on the cards' **Ports** lines, 337 ported; 62 calls their Rust does not make and no marker excuses (15 observable, the rest silent; silent ones in italics); 27 unported functions they reach (1,384 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -250,7 +250,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### R1
 
-7 ports, 0 ported, 0 missing calls, 1 unported functions reached.
+7 ports, 7 ported, 0 missing calls, 1 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -782,7 +782,7 @@ Silent calls are in italics.
 | sp_lev.c `mapfrag_error` | *`mapfrag_free`* |
 | sp_lev.c `set_wallprop_in_selection` | *`selection_free`* |
 | spell.c `cursed_book` | `make_confused`, `rndcurse` |
-| spell.c `deadbook` | *`On_stairs`*, *`iter_mons`*, *`set_malign`*, `makemon` |
+| spell.c `deadbook` | *`On_stairs`*, *`iter_mons`* |
 | spell.c `learn` | *`nomul`*, `cursed_book`, `deadbook`, `useup` |
 | spell.c `spelleffects_check` | *`acurr`*, `morehungry` |
 | spell.c `study_book` | *`objdescr_is`*, *`set_occupation`*, `fall_asleep`, `noveltitle` |

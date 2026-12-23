@@ -102,16 +102,6 @@ impl SimulationWorld {
             return false;
         };
         match self.level.get_tile(left) {
-            // the corners of an ordinary room, upright in the engine but `horizontal` as C's:
-            // a right one, which does not connect, has its own wall to the left
-            Tile::Wall {
-                typ: WallType::Vertical,
-            } => {
-                let horizontal = |c: Coord| self.level.sq(c).horizontal;
-                let beyond = left.x.checked_sub(1);
-                let beyond = beyond.map(|x| Coord::new_unchecked(x, left.y));
-                horizontal(left) && !beyond.is_some_and(horizontal)
-            }
             Tile::Wall { typ } => matches!(
                 typ,
                 WallType::Horizontal

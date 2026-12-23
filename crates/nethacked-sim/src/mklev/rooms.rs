@@ -6,6 +6,7 @@ use nethacked_dungeon::{Rect, Room, RoomType};
 use nethacked_types::{Coord, Tile, WallType, COLNO, ROWNO};
 
 use super::create::RoomSpec;
+use super::qsort::qsort;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
@@ -170,11 +171,10 @@ impl SimulationWorld {
     }
 
     /// C `sort_rooms()`: the rooms from left to right, and each square's room number after
-    /// them. C's `qsort` is not stable: two rooms of one `lx` may come out either way.
+    /// them. Two rooms of one `lx` come out as C's `qsort` leaves them.
     // C: mklev.c sort_rooms
     pub fn sort_rooms(&mut self) {
-        // C's qsort by the sign of the comparison
-        self.level.rooms.sort_by(|x, y| mkroom_cmp(x, y).cmp(&0));
+        qsort(&mut self.level.rooms, &|x, y| mkroom_cmp(x, y).cmp(&0));
         let mut ri = [0u8; MAXNROFROOMS + 1];
         for (i, room) in self.level.rooms.iter().enumerate() {
             ri[room.roomnoidx as usize] = i as u8;

@@ -8,7 +8,7 @@ use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_dungeon::room::rtype::*;
 use nethacked_dungeon::Room;
 use nethacked_sim::object_timers::ObjectTimerTarget;
-use nethacked_sim::oracle::{level_diffs, Draw, LevelMode, LevelTrace, Mark, Seg, TapeMiss};
+use nethacked_sim::oracle::{level_diffs, Draw, LevelMode, LevelTrace, Mark, Reach, Seg, TapeMiss};
 use nethacked_sim::SimulationWorld;
 use nethacked_types::{Coord, Tile};
 
@@ -208,15 +208,21 @@ fn mkswamp_makes_c_s_swamps_from_c_s_draws() {
     assert_c_s("zoo-swamp", &t, w);
 }
 
-/// `mklev` itself makes the level with the hive, draw for draw. What differs is the corners
-/// of the ordinary rooms, which the old maker draws as upright walls (card C2).
+/// `mklev` itself makes the level with the hive.
 #[test]
 fn mklev_makes_the_level_with_the_beehive() {
     for r in replay("zoo-beehive", LevelMode::Mklev) {
-        assert_eq!((r.compared, r.c_draws), (2135, 2135));
-        assert!(r.parted.is_none() && r.panic.is_none(), "{r:?}");
-        let corner = |d: &&String| !d.contains(" typ: Rust typ=1 flags=0, C typ=");
-        assert_eq!(r.diffs.iter().find(corner), None);
-        assert_eq!(r.diffs.len(), 28);
+        assert_eq!(r.verdict(), Ok(Reach::Whole));
+    }
+}
+
+/// The level with the nest of ants, whose first two rooms have one left edge, up to the words
+/// before a niche's trap door: `wipe_engr_at` rubs them out without wipeout_text's draws.
+#[test]
+fn mklev_makes_the_level_with_the_ants_up_to_its_niche() {
+    for r in replay("zoo-anthole", LevelMode::Mklev) {
+        let parted = r.parted.expect("the draws of wipeout_text");
+        assert!(parted.contains("wipeout_text"), "{parted}");
+        assert_eq!(r.compared, 978);
     }
 }

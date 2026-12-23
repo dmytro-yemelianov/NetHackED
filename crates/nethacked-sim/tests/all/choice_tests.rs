@@ -266,15 +266,6 @@ fn a_mimic_beside_a_corner_or_a_tee_is_the_door_of_its_wall() {
         };
         assert_eq!(door_beside(&mut w), door, "{typ_of:?}");
     }
-    // the upright corners of an ordinary room: C's TLCORNER, then its TRCORNER
-    for (wall_beyond, door) in [(false, cmap::S_hcdoor), (true, cmap::S_vcdoor)] {
-        let mut w = room_of(RoomType::Normal);
-        w.level.set_tile(left, Tile::VWALL);
-        w.level.sq.entry(left).or_default().horizontal = true;
-        let beyond = Coord::new_unchecked(left.x - 1, left.y);
-        w.level.sq.entry(beyond).or_default().horizontal = wall_beyond;
-        assert_eq!(door_beside(&mut w), door, "{wall_beyond}");
-    }
 }
 
 // C: makemon.c set_mimic_sym, makemon.c:2411, 2439-2457, 2537
