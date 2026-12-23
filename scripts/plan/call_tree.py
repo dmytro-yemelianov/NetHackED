@@ -51,8 +51,15 @@ ERROR_PATHS = {"panic", "impossible", "NH_abort", "nh_terminate", "raw_printf", 
 SEEDED = {("erode_obj_text", "wipeout_text")}
 # what is no call in the engine, whatever a marker says: `picking_lock` compares go.occupation with
 # picklock and never calls it (lock.c:19, 32); the gold a fountain takes is a number here, not an
-# object that `delobj` removes (fountain.c:521)
-NO_CALL = {("picking_lock", "picklock"), ("picking_at", "picklock"), ("dipfountain", "delobj")}
+# object that `delobj` removes (fountain.c:521); a timer's type is a number of C's `enum timeout_types`, whose
+# table of functions `nhl_get_timertype` does not read; `dealloc_obj` frees what an object holds
+NO_CALL = {("picking_lock", "picklock"), ("picking_at", "picklock"), ("dipfountain", "delobj"),
+           ("l_obj_gc", "obj_extract_self"),
+           *(("nhl_get_timertype", f) for f in ("rot_corpse", "rot_organic", "revive_mon", "zombify_mon",
+                                                "melt_ice_away"))}
+# A table of functions for Lua (`const DES: HostFns = &[("level_init", lspo_level_init), ...];`), and an entry
+HOST_FNS = re.compile(r":\s*HostFns\s*=\s*&\[(.*?)\n?\];", re.S)
+HOST_FN = re.compile(r'\(\s*"[^"]*",\s*(?:\w+::)*(\w+),?\s*\)')
 LEAVES = cl.RNG | cl.MSG | set(cl.PROMPTS) | ERROR_PATHS  # how C draws, prints and asks: the engine has its own
 from marker_defs import MARKER_RE, marker_owner  # one definition with check-markers-owned.py (GR12-20)
 TAG_LIST = re.compile(r"(?:,\s*|\s+and\s+)([A-Za-z_]\w*)")  # the next name of a tag's list
@@ -311,6 +318,7 @@ class Rust:
         self.marker_texts = defaultdict(list)  # rust fn index -> [(marker text, its owner or None)]
         self.stubs = defaultdict(set)     # C key -> rust fn indices whose body is `self.entered_stub(..)`: no port
         self.stub_fns = set()
+        self.host_fns = set()             # names of the Rust fns that a `HostFns` table registers for Lua
         texts = {}
         by_file = defaultdict(list)
         for i, f in enumerate(fns):
@@ -319,6 +327,8 @@ class Rust:
         for rel, idx in by_file.items():
             lines = (Path(crates) / rel).read_text(errors="replace").split("\n")
             texts[rel] = lines
+            for table in HOST_FNS.findall("\n".join(lines)):
+                self.host_fns |= set(HOST_FN.findall(table))
             parts = rel.split("/")
             # a test item is what rust-calls flags (its own cfg span); the file decides only under tests/, or a
             # `*_tests.rs` outside src/
@@ -637,6 +647,8 @@ class Tree:
                     targets |= self.r.ports.get(h, set()) | self.r.parts.get(h, set())
             if starts & targets or self.r.reaches(starts, targets):
                 continue
+            if how == "table" and any(self.r.fns[i]["name"] in self.r.host_fns for i in targets):
+                continue  # registered: Lua calls it by its name
             excused = any(self.excuses(o, g) for i in starts for o in self.r.marked_by[i].get(g[1], ())) \
                 or self.excuses(self.guard_marker(k, g), g)
             out.append((g, how, excused, self.c.observable(g)))

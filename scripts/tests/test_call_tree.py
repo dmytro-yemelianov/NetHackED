@@ -292,6 +292,14 @@ class K4Test(unittest.TestCase):
         root = {i for i, f in enumerate(r.fns) if f["name"] == "root"}
         self.assertTrue(r.reaches(root, r.parts[("a.c", "hit")]))
 
+    def test_the_tables_for_lua_name_their_functions(self):
+        text = ('const DES: HostFns = &[\n    ("map", lspo_map),\n    ("room", World::lspo_room),\n];\n'
+                'const OTHER: Names = &[("door", lspo_door)];\n// C: a.c hit\nfn lspo_map() {}\n')
+        f = [{"file": "x/src/lib.rs", "name": "lspo_map", "owner": None, "start": 7, "sig": 7, "end": 7,
+              "test": False, "calls": []}]
+        r = self.rust(text, f, [fn("hit", 1, 1, [])])
+        self.assertEqual(r.host_fns, {"lspo_map", "lspo_room"})
+
     def test_src_file_name_decides_nothing(self):
         text = "// C: a.c hit\nfn real_port() {}\n"
         f = [{"file": "x/src/mon_tests.rs", "name": "real_port", "owner": None, "start": 2, "sig": 2, "end": 2,
