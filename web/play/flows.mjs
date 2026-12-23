@@ -30,7 +30,7 @@ export async function setup(lang) {
   };
   globalThis.window = { addEventListener() {}, innerWidth: 800, innerHeight: 600 };
   globalThis.localStorage = { getItem: () => null, setItem() {} };
-  globalThis.location = { search: lang === 'uk' ? '?lang=uk' : '' };
+  globalThis.location = { search: lang === 'uk' ? '?splash=0&lang=uk' : '?splash=0' }; // no title picture over the map
   // the module is read from disk, not fetched
   globalThis.fetch = async (url) =>
     new Response(fs.readFileSync(fileURLToPath(String(url).split('?')[0])), { headers: { 'content-type': 'application/wasm' } });
