@@ -630,3 +630,32 @@ At list prices, by `pipeline_metrics.py`, from 2026-12-23T05:23:50 (the time of 
 - **check-all of 89f8f981 passed all 76 steps.** The test log of that run has 4506 tests: 4503 passed, none failed, 3 ignored.
 - **`#[test]` went from 4231 at `m6b-gate-1` to 4236 at 89f8f981, and `#[ignore` from 4 to 3.**
 - **A1, Q1 and R4 are still running and are not counted, and this page's own agent is left out.**
+
+## Gate 3 and the release of M6b (2026-12-23)
+
+At list prices, by `pipeline_metrics.py`, from 2026-12-23T16:11:55 (the time of the commit that the tag `m6b-gate-2` marks) to 22:25 UTC on the same day, when the figures were taken. The orchestrator's row covers the same window and was still growing.
+
+| Group | Agents | Dollars | Active minutes | Note |
+|---|---:|---:|---:|---|
+| Agent A1 (Sonnet) | 1 | 2.3 | 47.1 | began before the window; counts from 16:11:55 |
+| Fix Q1 (Opus) | 1 | 10.3 | 98.0 | the open items of the cards before |
+| Repair R2 (Opus) | 1 | 5.5 | 39.0 | repairs of gate 2's review; gate 2 showed 100.0 minutes and $12.3 for R2 and R3, not reconciled with this row |
+| Chore: gate 2 metrics (Haiku) | 1 | under 0.1 | 5.3 | |
+| Browser B1 (Sonnet) | 1 | 2.1 | 29.8 | the page on the levels of C |
+| Terminal N1 (Sonnet) | 1 | 1.9 | 56.5 | the terminal on the levels of C |
+| Sim Z1 (Sonnet) | 1 | 2.8 | 66.2 | the cleanup and version 0.12.0 |
+| Final review, find and verify (Opus) | 4 | 4.9 | 10.9 | two finders and two verifiers, of the engine and of the surface |
+| Terminal R6 (Sonnet) | 1 | 1.1 | 23.5 | the screen and the APIs, from the final review |
+| Repair R5 (Opus) | 1 | 2.3 | 23.3 | the engine, from the final review |
+| Parity rows sweep M6 (Sonnet) | 1 | 2.8 | 10.3 | the parity rows after M6b |
+| The orchestrator | 1 | 16.5 | 280.8 | still running at the measurement |
+| Total | 15 | 52.5 | 690.7 | |
+
+- **The release check passed.** check-all of 782e5b77 passed 75 of 75 steps, and 4,600 Rust tests passed, 0 failed, 3 ignored.
+- **After main was merged in, 3 tests failed and were corrected.** The browser walk (`scripts/web-smoke.sh`) is not part of check-all, and it was found stale only at the release.
+- **The wasm release build is 9,771,005 bytes at the end of the cleanup card, and 9,833,216 bytes in the released site.**
+- **A save after 30 levels averages 5.58 MB over 12 seeds, and 200 bot games took 1.74 s.**
+- **Parity is 177 present, 270 partial, 94 missing and 2 other, of 543 rows.**
+- **The final review's findings are GR25-1 to GR25-10, and a probe after it found GR25-11.** Ten of the eleven are fixed. GR25-10, bones that bring back a quest artifact, is open for M8.
+- **By model, the total is Opus 39.5, Sonnet 13.0 and Haiku under 0.1.**
+- **The total is $52.5 for 15 agents and 690.7 active minutes.** It is a floor, because the orchestrator's row was still growing. This page's own agent is left out.
