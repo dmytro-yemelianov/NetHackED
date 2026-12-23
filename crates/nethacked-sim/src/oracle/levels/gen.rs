@@ -37,7 +37,7 @@ impl RawGen {
         (v % x as u64) as i64
     }
 
-    // C: rnd.c rne
+    // as rng.rs does it (rnd.c rne)
     fn rne(&mut self, x: i64) -> i64 {
         let cap = if self.level < 15 { 5 } else { self.level / 3 };
         let mut n = 1;
@@ -47,7 +47,7 @@ impl RawGen {
         n
     }
 
-    // C: rnd.c rnl
+    // as rng.rs does it (rnd.c rnl)
     fn rnl(&mut self, x: i64) -> i64 {
         let luck = i64::from(self.luck);
         let mut adjust = luck;
@@ -61,7 +61,7 @@ impl RawGen {
         i
     }
 
-    // C: rnd.c rnz
+    // as rng.rs does it (rnd.c rnz)
     fn rnz(&mut self, i: i64) -> i64 {
         let mut x = i;
         let mut n = 1000 + self.below(1000);

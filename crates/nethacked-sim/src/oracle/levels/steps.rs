@@ -33,7 +33,7 @@ enum Kind {
     },
 }
 
-// C: mklev.c makelevel, the choice of level (mklev.c:1266-1297)
+// The choice of level (mklev.c:1266-1297)
 fn kind(w: &mut SimulationWorld, place: DLevel) -> Kind {
     let d = &w.dungeon;
     let special = d.sp_levchn.iter().find(|l| l.dlevel == place);
@@ -97,7 +97,7 @@ pub(super) fn whole(
         w.fill_special_room(i, events);
     }
     if themes {
-        // C: mklev.c themerooms_post_level_generate, its wallification (the Lua is C2's)
+        // themerooms_post_level_generate (mklev.c), its wallification (the Lua is C2's)
         w.wallification(1, 0, COLNO as i32 - 1, ROWNO as i32 - 1);
     }
     w.level_finalize_topology();

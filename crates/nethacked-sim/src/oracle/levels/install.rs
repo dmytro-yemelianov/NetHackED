@@ -80,7 +80,7 @@ fn subrooms(c: &mut Loader, mark: &Mark) {
     }
 }
 
-// C: mklev.c / sp_lev.c svx.exclusion_zones
+// svx.exclusion_zones
 fn zones(c: &mut Loader, mark: &Mark) {
     use LevelRegionType as T;
     let kinds = [

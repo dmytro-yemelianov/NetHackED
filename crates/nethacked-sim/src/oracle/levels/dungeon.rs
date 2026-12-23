@@ -28,7 +28,7 @@ fn list(text: &str) -> Vec<Value> {
     v.as_array().cloned().unwrap_or_default()
 }
 
-// C: dungeon.h d_flags, as oraclestate.h writes it
+// dungeon.h d_flags, as oraclestate.h writes it
 fn dflags(n: u32) -> DFlags {
     DFlags {
         town: n & 1 != 0,
@@ -71,7 +71,7 @@ fn level_of(v: &Value) -> (String, DLevel, u8, u32) {
     (name, at, n(3) as u8, n(4) as u32)
 }
 
-/// `C: dungeon.c level_map`: the field of the topology each special level's name names.
+/// dungeon.c `level_map`: the field of the topology each special level's name names.
 /// `fixup_level_locations` sets them; a replay without D1 needs them. The names are C's.
 fn spec_of<'a>(t: &'a mut DgnTopology, name: &str) -> Option<&'a mut DLevel> {
     let quest = name.split_once('-').map(|(_, rest)| rest);
@@ -184,7 +184,7 @@ impl DungeonGame {
                 *spec = *at;
             }
         }
-        // C: dungeon.c fixup_level_locations, the dungeons by name
+        // dungeon.c fixup_level_locations, the dungeons by name
         for (i, def) in d.dungeons.iter().enumerate() {
             let t = &mut d.topology;
             // typed: dungeon.c:1164-1168
