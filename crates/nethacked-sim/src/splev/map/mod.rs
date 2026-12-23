@@ -13,6 +13,9 @@ mod walls;
 pub use arrival::{lspo_exclusion, lspo_levregion, lspo_teleport_region};
 pub use fragment::MapFragment;
 pub use load::lspo_map;
+pub(super) use load::{
+    BOTTOM, SPLEV_CENTER, SPLEV_H_LEFT, SPLEV_H_RIGHT, SPLEV_LEFT, SPLEV_RIGHT, TOP,
+};
 pub use maze::{lspo_drawbridge, lspo_gas_cloud, lspo_mazewalk};
 pub use room::lspo_region;
 pub use terrain::{lspo_replace_terrain, lspo_terrain};

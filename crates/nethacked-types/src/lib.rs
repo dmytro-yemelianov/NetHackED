@@ -22,6 +22,7 @@ mod tile_flags;
 mod tile_wall;
 pub use tile::{DoorState, Tile};
 pub use tile_bridge::{DbDir, DbUnder};
+pub use tile_flags::{D_BROKEN, D_CLOSED, D_ISOPEN, D_LOCKED, D_NODOOR, D_SECRET, D_TRAPPED};
 pub use tile_wall::WallType;
 mod tile_water;
 mod trap;

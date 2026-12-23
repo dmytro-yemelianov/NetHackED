@@ -231,29 +231,7 @@ impl SimulationWorld {
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else if item.class == ItemClass::Spellbook {
                     if self.otyp_of(&item) == Some(K::SPE_BOOK_OF_THE_DEAD) {
-                        self.deadbook_opens(item_id, &mut events);
-                        let here = self.hero_coord();
-                        // C: spell.c deadbook
-                        let on_vs = self.invocation_pos(here) && self.stairway_at(here).is_none();
-                        self.ritual_progress = nethacked_core::step_ritual(
-                            self.ritual_progress,
-                            nethacked_core::InvocationStep::ReadBook,
-                            on_vs,
-                            &self.candelabrum_state,
-                        );
-                        if nethacked_core::is_sanctum_accessible(self.ritual_progress) {
-                            events.push(GameEvent::LogMessage {
-                                text: "The cavern trembles violently! A subterranean portal to Moloch's Sanctum opens before you!".into(),
-                            });
-                        } else if !on_vs {
-                            events.push(GameEvent::LogMessage {
-                                text: "You recite the eldritch litany of the Book of the Dead, but nothing happens. You are not on the Vibrating Square!".into(),
-                            });
-                        } else {
-                            events.push(GameEvent::LogMessage {
-                                text: "You read from the Book of the Dead, but the ritual sequence is incomplete.".into(),
-                            });
-                        }
+                        self.deadbook(item_id, &mut events);
                     } else {
                         self.study_book(item_id, &mut events);
                     }

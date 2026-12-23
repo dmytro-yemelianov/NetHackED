@@ -1,12 +1,13 @@
 //! M6b S2: the look of the walls (display.c "Wall Angle"): the wall modes of
 //! C's levels, and the symbols by the sides a wall has been seen from.
 
-use nethacked_data::symbols::cmap::*;
+use nethacked_data::map_glyph;
+use nethacked_data::symbols::{cmap::*, MAP_SYMS};
 use nethacked_dungeon::{DungeonLevel, WM_MASK};
 use nethacked_sim::oracle::{self, plane, StateLine, TraceEvent};
 use nethacked_sim::walls::wall_angle;
 use nethacked_sim::SimulationWorld;
-use nethacked_types::{Coord, DoorState, Tile, WallType, COLNO, ROWNO};
+use nethacked_types::{Coord, DbDir, DbUnder, DoorState, Tile, WallType, COLNO, ROWNO};
 
 #[path = "support/one_hero.rs"]
 mod one_hero;
@@ -393,5 +394,78 @@ fn each_wall_shows_the_symbol_of_its_mode_and_side() {
             sym,
             "{typ:?} {mode} {seenv:#x}"
         );
+    }
+}
+
+/// Every door of C's levels, found or secret, by the way C has it: `horizontal`, not the walls
+/// beside it, which may be corners, tees and crosses.
+// C: display.c back_to_glyph (DOOR)
+#[test]
+fn a_door_lies_as_the_level_says() {
+    let mut between_corners = 0;
+    for name in ["Kni-strt", "Ran-goal", "minetn-5", "minetn-7", "castle"] {
+        let (mut w, rows) = level_of(&format!("levels/splev-{name}"));
+        for (c, ..) in rows.into_iter().filter(|r| r.1 == 23 || r.1 == SDOOR) {
+            let across = w.level.sq(c).horizontal;
+            let beside = [c.x - 1, c.x + 1].map(|x| at(x, c.y));
+            let plain = beside.iter().any(|b| *w.level.get_tile(*b) == Tile::HWALL);
+            between_corners += usize::from(across && !plain);
+            for (state, sym) in [
+                (DoorState::Closed, [S_vcdoor, S_hcdoor]),
+                (DoorState::Open, [S_vodoor, S_hodoor]),
+            ] {
+                let trapped = false;
+                w.level.set_tile(c, Tile::Door { state, trapped });
+                let sym = sym[usize::from(across)];
+                assert_eq!(w.terrain_sym(c), sym, "{name} {c:?}");
+                assert_eq!(w.terrain_glyph_in_sight(c), map_glyph(sym));
+            }
+        }
+    }
+    assert!(between_corners >= 6, "{between_corners}");
+}
+
+// C: display.c back_to_glyph (DBWALL, DRAWBRIDGE_UP, DRAWBRIDGE_DOWN); pager.c waterbody_name
+#[test]
+fn a_raised_bridge_shows_what_it_spans() {
+    let mut w = room(at(12, 6));
+    let c = at(12, 7);
+    let dir = DbDir::East;
+    for (across, down, gate) in [
+        (false, S_vodbridge, S_vcdbridge),
+        (true, S_hodbridge, S_hcdbridge),
+    ] {
+        w.level.sq.entry(c).or_default().horizontal = across;
+        w.level.set_tile(c, Tile::DrawbridgeWall);
+        assert_eq!(w.terrain_sym(c), gate);
+        for (under, sym, name) in [
+            (DbUnder::Moat, S_pool, "moat"),
+            (DbUnder::Lava, S_lava, "molten lava"),
+            (DbUnder::Ice, S_ice, "ice"),
+            (DbUnder::Floor, S_room, "floor of a room"),
+        ] {
+            let bridge = |open| Tile::Drawbridge { open, dir, under };
+            w.level.set_tile(c, bridge(true));
+            assert_eq!(w.terrain_sym(c), down);
+            w.level.set_tile(c, bridge(false));
+            assert_eq!(w.terrain_sym(c), sym, "{under:?}");
+            assert_eq!(w.terrain_lookat(c), name);
+        }
+    }
+}
+
+// C: display.c back_to_glyph (SCORR, STONE)
+#[test]
+fn the_rock_of_an_arboreal_level_is_trees() {
+    let mut w = room(at(12, 6));
+    let c = at(12, 7);
+    for (arboreal, sym) in [(false, S_stone), (true, S_tree)] {
+        w.level.flags.arboreal = arboreal;
+        for tile in [Tile::Stone, Tile::SecretCorr] {
+            w.level.set_tile(c, tile);
+            assert_eq!(w.terrain_sym(c), sym);
+            assert_eq!(w.terrain_glyph_in_sight(c), map_glyph(sym));
+            assert_eq!(w.terrain_lookat(c), MAP_SYMS[sym].explain);
+        }
     }
 }

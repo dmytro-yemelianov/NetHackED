@@ -8,7 +8,7 @@ use nethacked_data::symbols::cmap;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, ObjIdx};
 use nethacked_dungeon::room::rtype::{SHOPBASE, TEMPLE, VAULT, ZOO};
 use nethacked_dungeon::room::ROOMOFFSET;
-use nethacked_types::{BranchId, Coord, ItemClass, Tile};
+use nethacked_types::{BranchId, Coord, ItemClass, Tile, WallType};
 
 use crate::mkobj::species::Mndx;
 use crate::world::SimulationWorld;
@@ -70,10 +70,10 @@ impl SimulationWorld {
         | Tile::DrawbridgeWall
         | Tile::SecretDoor { .. } = self.level.get_tile(at)
         {
-            let left = Coord::new_unchecked(at.x.saturating_sub(1), at.y);
-            let wall = *self.level.get_tile(left) == Tile::HWALL;
-            let door = if wall { cmap::S_hcdoor } else { cmap::S_vcdoor };
-            return Shape::Furniture(door);
+            return Shape::Furniture(match self.wall_from_the_left(at) {
+                true => cmap::S_hcdoor,
+                false => cmap::S_vcdoor,
+            });
         }
         let in_minetown = self.In_mines(self.u_uz()) && self.in_town(self.hero_coord());
         let sokoban = self.current_branch == BranchId::Sokoban;
@@ -92,6 +92,37 @@ impl SimulationWorld {
                 let sym = MIMIC_SYMS[self.rn2(MIMIC_SYMS.len() as u32) as usize];
                 self.assign_sym(sym)
             }
+        }
+    }
+
+    /// Whether the wall to the left of `at` connects to it.
+    // C: makemon.c set_mimic_sym
+    fn wall_from_the_left(&self, at: Coord) -> bool {
+        let Some(left) = at.x.checked_sub(1).map(|x| Coord::new_unchecked(x, at.y)) else {
+            return false;
+        };
+        match self.level.get_tile(left) {
+            // the corners of an ordinary room, upright in the engine but `horizontal` as C's:
+            // a right one, which does not connect, has its own wall to the left
+            Tile::Wall {
+                typ: WallType::Vertical,
+            } => {
+                let horizontal = |c: Coord| self.level.sq(c).horizontal;
+                let beyond = left.x.checked_sub(1);
+                let beyond = beyond.map(|x| Coord::new_unchecked(x, left.y));
+                horizontal(left) && !beyond.is_some_and(horizontal)
+            }
+            Tile::Wall { typ } => matches!(
+                typ,
+                WallType::Horizontal
+                    | WallType::TlCorner
+                    | WallType::TrWall
+                    | WallType::BlCorner
+                    | WallType::TdWall
+                    | WallType::CrossWall
+                    | WallType::TuWall
+            ),
+            _ => false,
         }
     }
 

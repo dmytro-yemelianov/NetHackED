@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 1075 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 578 unported functions remain, with 473 calls among them.
+- **Graph.** 1664 mechanics functions. 1086 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 567 unported functions remain, with 468 calls among them.
 - **Clusters.** Strongly connected parts first: 1 with more than one function (2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B and M6B plans (below): at most 15 functions and 855.5 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6b, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -157,15 +157,15 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | Milestone | Clusters | Functions | C lines | Draws | Messages | by rows | by file | by area |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | M5 Living monsters | 5 | 14 | 630 | 21 | 21 | 0 | 3 | 2 |
-| M6b Dungeon breadth | 8 | 25 | 993 | 43 | 7 | 0 | 5 | 3 |
+| M6b Dungeon breadth | 6 | 16 | 726 | 17 | 7 | 0 | 3 | 3 |
 | M6c Dungeon breadth | 2 | 22 | 1108 | 54 | 49 | 0 | 2 | 0 |
-| M7 Content breadth | 35 | 222 | 17181 | 383 | 975 | 24 | 9 | 2 |
+| M7 Content breadth | 35 | 221 | 17117 | 378 | 968 | 24 | 9 | 2 |
 | M8 Text, flavor and meta | 9 | 51 | 3202 | 12 | 48 | 3 | 6 | 0 |
 | unassigned, first called from M5 | 1 | 2 | 95 | 0 | 5 | 0 | 0 | 0 |
 | unassigned, first called from M7 | 11 | 103 | 5619 | 82 | 245 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
-| unassigned, first called from no milestone | 32 | 137 | 8296 | 104 | 327 | 0 | 0 | 0 |
-| all | 104 | 578 | 37243 | 699 | 1677 | | | |
+| unassigned, first called from no milestone | 31 | 136 | 8263 | 103 | 327 | 0 | 0 | 0 |
+| all | 101 | 567 | 36879 | 667 | 1670 | | | |
 
 ## Calls against the milestone order
 
@@ -175,7 +175,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 |---|---|---:|---:|---:|
 | M5 | unassigned | 2 | 1 | 1 |
 | M6b | M8 | 1 | 1 | 1 |
-| M6b | unassigned | 4 | 4 | 1 |
+| M6b | unassigned | 3 | 3 | 1 |
 | M6c | M8 | 1 | 1 | 1 |
 | M6c | unassigned | 2 | 1 | 1 |
 | M7 | M8 | 8 | 7 | 2 |
@@ -196,18 +196,16 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M6b — Dungeon breadth
 
-8 clusters, 25 functions, 993 C lines, 43 draws, 7 messages.
+6 clusters, 16 functions, 726 C lines, 17 draws, 7 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
 | M6b-01 | bones.c: give_to_nearby_mon, can_make_bones, fix_ghostly_obj | 77 | 2 | 1 | area | - | - |
 | M6b-02 | extralev.c: roguejoin, roguecorr, miniwalk, corr | 169 | 12 | 0 | file | - | U-01 |
-| M6b-03 | sp_lev.c: rnddoor, get_room_loc, create_subroom, create_door, create_altar, l_table_getset_feature_flag | 210 | 21 | 0 | file | - | U-01 |
-| M6b-04 | mkmap.c: init_fill, join_map | 85 | 3 | 0 | file | - | U-01 |
-| M6b-05 | mkroom.c: mk_zoo_thronemon, morguemon, squadmon | 57 | 5 | 0 | file | - | - |
-| M6b-06 | mklev.c: mkinvokearea | 87 | 0 | 3 | area | - | - |
-| M6b-07 | nhlua.c: nhl_getlin, nhl_menu, nhl_text, nhl_test, nhl_gamestate | 241 | 0 | 3 | area | - | M8-01, U-01 |
-| M6b-08 | dungeon.c: query_annotation | 67 | 0 | 0 | file | - | - |
+| M6b-03 | mkmap.c: init_fill, join_map | 85 | 3 | 0 | file | - | U-01 |
+| M6b-04 | mklev.c: mkinvokearea | 87 | 0 | 3 | area | - | - |
+| M6b-05 | nhlua.c: nhl_getlin, nhl_menu, nhl_text, nhl_test, nhl_gamestate | 241 | 0 | 3 | area | - | M8-01, U-01 |
+| M6b-06 | dungeon.c: query_annotation | 67 | 0 | 0 | file | - | - |
 
 ## M6c — Dungeon breadth
 
@@ -220,18 +218,18 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M7 — Content breadth
 
-35 clusters, 222 functions, 17181 C lines, 383 draws, 975 messages.
+35 clusters, 221 functions, 17117 C lines, 378 draws, 968 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
 | M7-01 | artifact.c: spec_applies, spec_abon, spec_dbon, Mb_hit, artifact_hit, arti_speak, Sting_effects, retouch_object, mkot_trap_warn; invent.c: display_minventory; zap.c: probe_monster, cancel_monst | 816 | 18 | 44 | rows | hero: Magicbane special effects; hero: Artifact light / speaking; hero: Vorpal Blade / Tsurugi beheading; monsters-combat: Artifact special damage (Excalibur, Vorpal beheading, etc.); hero: Artifact to-hit (spec_abon); hero: Artifact damage bonus (spec_dbon) | M8-05, U-01, U-05 |
 | M7-02 | pickup.c: able_to_loot, choose_tip_container_menu, dotip; sounds.c: tiphat; steed.c: rider_cant_reach | 309 | 4 | 20 | file | objects-dungeon: #loot floor containers, #tip, cursed BoH item loss | M8-01 |
 | M7-03 | hack.c: still_chewing, air_turbulence, invocation_message, maybe_wail, showdamage | 253 | 3 | 15 | file | - | - |
-| M7-04 | pickup.c: rider_corpse_revival; pray.c: god_zaps_you, fry_by_god, angrygods, give_spell, consume_offering, offer_too_soon, desecrate_altar, offer_real_amulet, offer_fake_amulet, offer_different_alignment_altar, sacrifice_your_race, eval_offering, offer_corpse, can_pray | 812 | 12 | 82 | rows | hero: Praying too soon: smiting / god anger; hero: Prayer timeout value and decay; hero: Prayer success depends on luck/alignment/anger; hero: Sacrifice value by corpse difficulty and age; hero: Cross-altar conversion; hero: Sacrifice reducing prayer timeout / luck gain; hero: Unicorn sacrifice; hero: Same-race sacrifice | U-07 |
+| M7-04 | pickup.c: rider_corpse_revival; pray.c: god_zaps_you, fry_by_god, angrygods, give_spell, consume_offering, offer_too_soon, desecrate_altar, offer_real_amulet, offer_fake_amulet, sacrifice_your_race, eval_offering, offer_corpse, can_pray, maybe_turn_mon_iter | 811 | 7 | 76 | rows | hero: Praying too soon: smiting / god anger; hero: Prayer timeout value and decay; hero: Prayer success depends on luck/alignment/anger; hero: Sacrifice value by corpse difficulty and age; hero: Cross-altar conversion; hero: Sacrifice reducing prayer timeout / luck gain; hero: Unicorn sacrifice; hero: Same-race sacrifice | U-07 |
 | M7-05 | artifact.c: doinvoke, nothing_special, invoke_healing, invoke_energy_boost, invoke_charge_obj, invoke_create_portal, invoke_create_ammo, invoke_banish, invoke_fling_poison, invoke_blinding_ray, arti_invoke_cost, arti_invoke; detect.c: furniture_detect, level_distance, use_crystal_ball | 646 | 22 | 46 | rows | hero: #invoke; flow-ui: #invoke (M-i) | M8-01, U-01, U-04, U-07, U-10 |
 | M7-06 | music.c: put_monsters_to_sleep, charm_snakes, calm_nymphs, do_earthquake, do_improvisation, improvised_notes, do_play_instrument | 577 | 13 | 45 | rows | hero: Earthquake, sleep, charm, taming effects; hero: Playing instruments (#apply flute/horn/harp/drum/bugle); hero: Passtune / drawbridge opening by tune | U-01 |
 | M7-07 | apply.c: is_valid_jump_pos, jump; detect.c: do_vicinity_map; do.c: legs_in_no_shape; spell.c: cast_chain_lightning, cast_protection, spelleffects, throwspell; steed.c: stucksteed | 843 | 11 | 49 | rows | hero: Spell catalog; hero: Pw cost = 5 x spell level; hero: Spell effects (force bolt 2d6, etc.) | U-01, U-10 |
-| M7-08 | pray.c: maybe_turn_mon_iter, doturn, altar_wrath | 157 | 3 | 8 | file | flow-ui: #turn (M-t) | - |
+| M7-08 | pray.c: doturn, altar_wrath | 94 | 3 | 7 | file | flow-ui: #turn (M-t) | - |
 | M7-09 | spell.c: confused_book, book_cursed, learn, rejectcasting, dowizcast, spell_backfire, spellsortmenu, dovspell | 291 | 5 | 13 | rows | flow-ui: + showspells; hero: Learning from spellbooks (study time, difficulty, failure) | M8-01, U-01 |
 | M7-10 | files.c: choose_passage, read_tribute; spell.c: study_book | 383 | 7 | 11 | rows | hero: Learning from spellbooks (study time, difficulty, failure); objects-dungeon: Spellbook reading/learning | U-01 |
 | M7-11 | dokick.c: kick_dumb, kick_ouch, kick_door, kick_nondoor; engrave.c: disturb_grave | 392 | 32 | 31 | file | - | U-01 |
@@ -278,7 +276,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## Unassigned
 
-45 clusters, 244 functions, 14129 C lines, 186 draws, 577 messages.
+44 clusters, 243 functions, 14096 C lines, 185 draws, 577 messages.
 
 No parity row, scope file or area places these. *First called from* is the earliest milestone that calls one, directly or through other unassigned clusters; *Callers* are the clusters that call it from there.
 
@@ -316,16 +314,15 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-30 | apply.c: use_grease, use_stone, use_trap, use_pole, use_cream_pie, use_royal_jelly, use_grapple, flip_through_book | 705 | 15 | 68 | - | - | - |
 | U-31 | end.c: fuzzer_savelife | 71 | 6 | 0 | - | - | - |
 | U-32 | windows.c: genl_message_menu, genl_putmsghistory | 32 | 0 | 2 | - | - | - |
-| U-33 | topten.c: get_rnd_toptenentry | 33 | 1 | 0 | - | - | - |
-| U-34 | restore.c: inven_inuse, restore_menu | 94 | 0 | 1 | - | - | - |
-| U-35 | iactions.c: itemactions | 436 | 0 | 0 | - | - | - |
-| U-36 | dokick.c: kickdmg, kick_monster, really_kick_object | 513 | 27 | 26 | - | - | - |
-| U-37 | wizcmds.c: list_migrating_mons, wiz_migrate_mons, wiz_custom | 211 | 0 | 5 | - | - | - |
-| U-38 | sfstruct.c: mread | 45 | 0 | 1 | - | - | - |
-| U-39 | potion.c: peffect_extra_healing, peffect_full_healing, peffect_gain_energy, peffect_oil, peffect_polymorph | 110 | 5 | 9 | - | - | - |
-| U-40 | botl.c: query_arrayvalue, query_conditions, status_hilite_menu_choose_field, status_hilite_menu_choose_behavior, status_hilite_menu_add, status_hilite_menu_fld, status_hilite_menu | 784 | 0 | 11 | - | - | - |
-| U-41 | do_name.c: rndcolor | 7 | 1 | 0 | - | - | - |
-| U-42 | save.c: tricked_fileremoved, savestateinlock, save_msghistory | 110 | 0 | 4 | - | - | - |
-| U-43 | explode.c: splatter_burning_oil | 7 | 1 | 0 | - | - | - |
-| U-44 | dig.c: wiz_debug_cmd_bury | 32 | 0 | 3 | - | - | - |
-| U-45 | wizcmds.c: wiz_wish, wiz_identify, wiz_map, wiz_where, wiz_kill, wiz_load_lua, wiz_load_splua, wiz_level_tele, wiz_flip_level, wiz_telekinesis, wiz_panic, wiz_fuzzer, wiz_smell, wiz_intrinsic, wiz_show_nhuuid | 502 | 1 | 25 | - | - | - |
+| U-33 | restore.c: inven_inuse, restore_menu | 94 | 0 | 1 | - | - | - |
+| U-34 | iactions.c: itemactions | 436 | 0 | 0 | - | - | - |
+| U-35 | dokick.c: kickdmg, kick_monster, really_kick_object | 513 | 27 | 26 | - | - | - |
+| U-36 | wizcmds.c: list_migrating_mons, wiz_migrate_mons, wiz_custom | 211 | 0 | 5 | - | - | - |
+| U-37 | sfstruct.c: mread | 45 | 0 | 1 | - | - | - |
+| U-38 | potion.c: peffect_extra_healing, peffect_full_healing, peffect_gain_energy, peffect_oil, peffect_polymorph | 110 | 5 | 9 | - | - | - |
+| U-39 | botl.c: query_arrayvalue, query_conditions, status_hilite_menu_choose_field, status_hilite_menu_choose_behavior, status_hilite_menu_add, status_hilite_menu_fld, status_hilite_menu | 784 | 0 | 11 | - | - | - |
+| U-40 | do_name.c: rndcolor | 7 | 1 | 0 | - | - | - |
+| U-41 | save.c: tricked_fileremoved, savestateinlock, save_msghistory | 110 | 0 | 4 | - | - | - |
+| U-42 | explode.c: splatter_burning_oil | 7 | 1 | 0 | - | - | - |
+| U-43 | dig.c: wiz_debug_cmd_bury | 32 | 0 | 3 | - | - | - |
+| U-44 | wizcmds.c: wiz_wish, wiz_identify, wiz_map, wiz_where, wiz_kill, wiz_load_lua, wiz_load_splua, wiz_level_tele, wiz_flip_level, wiz_telekinesis, wiz_panic, wiz_fuzzer, wiz_smell, wiz_intrinsic, wiz_show_nhuuid | 502 | 1 | 25 | - | - | - |

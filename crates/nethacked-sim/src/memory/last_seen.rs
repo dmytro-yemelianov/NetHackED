@@ -7,9 +7,9 @@ use nethacked_arena::{ActorId, ActorSex, ItemId, ItemLocation, ItemRecord};
 use nethacked_data::symbols::cmap::*;
 use nethacked_data::{ItemKindId as K, ObjIdx};
 use nethacked_dungeon::{LastSeen, Posed, SeenGround, SeenObject, SeenShape};
-use nethacked_types::{Coord, ItemClass, ItemDefinition, Tile, TrapType};
+use nethacked_types::{Coord, ItemClass, ItemDefinition, TrapType};
 
-use super::{door_sym, posed_as};
+use super::posed_as;
 use crate::SimulationWorld;
 
 impl SimulationWorld {
@@ -108,22 +108,10 @@ impl SimulationWorld {
     fn ground_from(&self, c: Coord, seenv: u8) -> SeenGround {
         let altar = self.level.get_tile(c).altar_of();
         SeenGround {
-            sym: self.ground_sym(c, seenv) as u32,
+            sym: self.terrain_sym_from(c, seenv) as u32,
             altar,
             lit: self.level.lit_at(c),
             engraving: self.level.engravings.contains_key(&c),
-        }
-    }
-
-    /// `terrain_sym`, with the doors and bridges by C's `rm.horizontal` where the level has
-    /// it.
-    fn ground_sym(&self, c: Coord, seenv: u8) -> usize {
-        let in_wall = || self.rm_horizontal(c);
-        match self.level.get_tile(c) {
-            Tile::Door { state, .. } => door_sym(*state, in_wall()),
-            Tile::Drawbridge { open: true, .. } if in_wall() => S_hodbridge,
-            Tile::Drawbridge { open: false, .. } | Tile::DrawbridgeWall if in_wall() => S_hcdbridge,
-            _ => self.terrain_sym_from(c, seenv),
         }
     }
 

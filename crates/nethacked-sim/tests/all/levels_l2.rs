@@ -6,8 +6,11 @@ use nethacked_sim::oracle::LevelMode;
 
 use super::oracle_levels::assert_replays;
 
-/// The trace and the draws that agree before another card's stub.
-const MAPS_FIRST: [(&str, usize); 41] = [
+/// The trace and the draws that agree before another card's stub. Tou-strt and
+/// minetn-5 are not here until card L4 fills `create_monster`: the draw after that stub is
+/// find_montype's `rn2(2)`, which the flip's `rn2(2)` meets by accident, so that the replay
+/// parts one draw late.
+const MAPS_FIRST: [(&str, usize); 39] = [
     ("Arc-strt", 3),
     ("Bar-goal", 3),
     ("Bar-loca", 3),
@@ -29,7 +32,6 @@ const MAPS_FIRST: [(&str, usize); 41] = [
     ("Sam-goal", 4),
     ("Sam-loca", 3),
     ("Sam-strt", 3),
-    ("Tou-strt", 3),
     ("Wiz-goal", 3),
     ("Wiz-loca", 3),
     ("Wiz-strt", 3),
@@ -38,7 +40,6 @@ const MAPS_FIRST: [(&str, usize); 41] = [
     ("minend-1", 9),
     ("minend-2", 8),
     ("minend-3", 5),
-    ("minetn-5", 6),
     ("soko1-1", 3),
     ("soko2-1", 3),
     ("soko2-2", 3),

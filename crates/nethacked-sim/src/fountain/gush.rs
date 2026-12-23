@@ -60,7 +60,7 @@ impl SimulationWorld {
     /// C `nexttodoor(sx, sy)`: a door, or a hidden one, on the square or on
     /// one of its eight neighbours.
     // C: mkroom.c nexttodoor
-    fn nexttodoor(&self, at: Coord) -> bool {
+    pub(crate) fn nexttodoor(&self, at: Coord) -> bool {
         let (x, y) = (at.x as i32, at.y as i32);
         (-1..=1).any(|dx| {
             (-1..=1).any(|dy| {

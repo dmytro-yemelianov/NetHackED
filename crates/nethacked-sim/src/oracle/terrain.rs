@@ -12,20 +12,19 @@ use super::loader::{int, Loader};
 use super::state::{Fields, StateLine};
 use crate::carry_over::DigInfo;
 use crate::object_timers::{ObjectTimerKind, ObjectTimerTarget};
-use crate::vault::typ::DBWALL;
+use crate::vault::typ::{DBWALL, TREE};
 use crate::walls::SDOOR;
 use crate::world::SimulationWorld;
 
-/// C rm.h `TREE` and `IRONBARS`, which with `IS_STWALL` (`typ <= DBWALL`) are
+/// C rm.h `IRONBARS`, which with `TREE` and `IS_STWALL` (`typ <= DBWALL`) are
 /// the squares whose `flags` are `wall_info` (sp_lev.c sel_set_wall_property).
-const TREE: i64 = 13;
 const IRONBARS: i64 = 22;
 
 /// The [`SqRoom`] of a square's model.
 // C: rm.h struct rm roomno, edge, horizontal, wall_info, candig
 pub(super) fn sq_room_of(model: &Fields) -> SqRoom {
     let typ = int(model, "typ");
-    let wall = typ <= i64::from(DBWALL) || typ == TREE || typ == IRONBARS;
+    let wall = typ <= i64::from(DBWALL) || typ == i64::from(TREE) || typ == IRONBARS;
     let bit = |b: i64| wall && int(model, "flags") & b != 0;
     let has_mode = typ <= i64::from(DBWALL) || typ == i64::from(SDOOR); // beside the door's mask
     let mode = int(model, "flags") as u8 & WM_MASK;
