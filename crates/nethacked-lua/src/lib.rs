@@ -17,6 +17,7 @@ mod ast;
 mod error;
 mod gc;
 mod heap;
+mod host;
 mod interp;
 mod lexer;
 mod numfmt;

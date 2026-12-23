@@ -45,7 +45,7 @@ impl SimulationWorld {
 
     /// C `somexy` with its `c`, which keeps the last square tried when it fails.
     // C: mkroom.c somexy
-    fn somexy_at(&mut self, room: &Room, x: &mut i32, y: &mut i32) -> bool {
+    pub(crate) fn somexy_at(&mut self, room: &Room, x: &mut i32, y: &mut i32) -> bool {
         if room.irregular {
             let i = i32::from(room.roomnoidx) + i32::from(ROOMOFFSET);
             let of_room = |w: &Self, x: i32, y: i32| {

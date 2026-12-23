@@ -2,11 +2,30 @@
 
 use nethacked_lua::{Error, Lua, Value};
 
+use crate::splev::lua::HostFns;
 use crate::world::SimulationWorld;
 
 mod fragment;
 
 pub use fragment::MapFragment;
+
+/// This card's functions of the table `des`, by the name a level file calls them with.
+// C: sp_lev.c nhl_functions
+pub const DES: HostFns = &[
+    ("drawbridge", lspo_drawbridge),
+    ("exclusion", lspo_exclusion),
+    ("gas_cloud", lspo_gas_cloud),
+    ("levregion", lspo_levregion),
+    ("map", lspo_map),
+    ("mazewalk", lspo_mazewalk),
+    ("non_diggable", lspo_non_diggable),
+    ("non_passwall", lspo_non_passwall),
+    ("region", lspo_region),
+    ("replace_terrain", lspo_replace_terrain),
+    ("teleport_region", lspo_teleport_region),
+    ("terrain", lspo_terrain),
+    ("wall_property", lspo_wall_property),
+];
 
 impl SimulationWorld {
     /// C's numbers of `levl[x][y].typ`.

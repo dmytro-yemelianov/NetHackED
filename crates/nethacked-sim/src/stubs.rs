@@ -36,6 +36,14 @@ impl SimulationWorld {
     #[inline(always)]
     pub(crate) fn entered_stub(&self, _name: &'static str) {}
 
+    /// How many entries of stubs are in the log (feature `oracle`; else none).
+    pub(crate) fn stubs_entered(&self) -> usize {
+        #[cfg(feature = "oracle")]
+        return self.replay.entered.0.lock().unwrap().len();
+        #[cfg(not(feature = "oracle"))]
+        0
+    }
+
     /// The stubs entered since the last call, oldest first (feature `oracle`).
     #[cfg(feature = "oracle")]
     pub fn take_entered_stubs(&mut self) -> Vec<&'static str> {

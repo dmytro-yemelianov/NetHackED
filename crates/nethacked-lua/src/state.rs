@@ -16,7 +16,8 @@ pub type HostFn<H> = fn(&mut Lua<H>, &mut H, Vec<Value>) -> Result<Vec<Value>, E
 pub(crate) enum Function<H> {
     /// A prototype and the cells of its upvalues.
     Lua(Arc<Proto>, Arc<[u32]>),
-    Host(HostFn<H>),
+    /// A host function and the name it was registered with.
+    Host(HostFn<H>, Option<Arc<str>>),
 }
 
 pub(crate) struct User {
@@ -28,6 +29,8 @@ pub(crate) struct User {
 pub(crate) struct CallInfo {
     pub chunk: Option<Arc<str>>,
     pub line: u32,
+    /// The name of a host function, for the text of its argument errors.
+    pub name: Option<Arc<str>>,
 }
 
 /// The default step limit of one call from the host.
@@ -43,6 +46,8 @@ pub struct Lua<H> {
     pub(crate) globals: TableId,
     /// The metatable of strings: its `__index` is the `string` library.
     pub(crate) string_meta: TableId,
+    /// The host's metatables by name (C's registry), which no file can reach.
+    pub(crate) registry: TableId,
     pub(crate) pinned: Vec<Value>,
     pub(crate) frames: Vec<CallInfo>,
     pub(crate) depth: usize,
@@ -62,6 +67,7 @@ impl<H> Lua<H> {
         let mut tables = Arena::default();
         let globals = TableId(tables.add(Table::default()));
         let string_meta = TableId(tables.add(Table::default()));
+        let registry = TableId(tables.add(Table::default()));
         let mut lua = Lua {
             tables,
             funcs: Arena::default(),
@@ -69,6 +75,7 @@ impl<H> Lua<H> {
             users: Arena::default(),
             globals,
             string_meta,
+            registry,
             pinned: Vec::new(),
             frames: Vec::new(),
             depth: 0,
@@ -182,7 +189,7 @@ impl<H> Lua<H> {
     }
 
     pub fn function(&mut self, f: HostFn<H>) -> Value {
-        self.new_function(Function::Host(f))
+        self.new_function(Function::Host(f, None))
     }
 
     pub(crate) fn new_function(&mut self, f: Function<H>) -> Value {
@@ -191,8 +198,21 @@ impl<H> Lua<H> {
 
     /// Sets a host function as `table[name]`.
     pub fn register(&mut self, table: &Value, name: &str, f: HostFn<H>) {
-        let f = self.function(f);
+        let f = self.new_function(Function::Host(f, Some(Arc::from(name))));
         self.set(table, Value::str(name), f);
+    }
+
+    /// C `luaL_newmetatable`: a table kept under the name of a type of host values.
+    pub fn new_metatable(&mut self, name: &str) -> Value {
+        let meta = self.new_table();
+        let registry = Value::Table(self.registry);
+        self.set(&registry, Value::str(name), meta.clone());
+        meta
+    }
+
+    /// C `luaL_getmetatable`: the table of `new_metatable`; nil if there is none.
+    pub fn metatable(&self, name: &str) -> Value {
+        self.get(&Value::Table(self.registry), &Value::str(name))
     }
 
     /// A host value. `meta` is its metatable, a table whose `__index` holds the

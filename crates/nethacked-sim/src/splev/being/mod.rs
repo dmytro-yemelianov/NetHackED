@@ -3,7 +3,16 @@
 use nethacked_data::{ItemClass, ItemKindId};
 use nethacked_lua::{Error, Lua, Value};
 
+use crate::splev::lua::HostFns;
 use crate::world::SimulationWorld;
+
+/// This card's functions of the table `des`, by the name a level file calls them with.
+// C: sp_lev.c nhl_functions
+pub const DES: HostFns = &[
+    ("monster", lspo_monster),
+    ("object", lspo_object),
+    ("gold", lspo_gold),
+];
 
 // C: sp_lev.c get_table_align
 pub fn get_table_align(_lua: &mut Lua<SimulationWorld>, _args: &[Value]) -> Result<u32, Error> {

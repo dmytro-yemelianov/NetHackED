@@ -10,7 +10,7 @@ use crate::world::SimulationWorld;
 
 /// The light of [`SimulationWorld::set_levltyp_lit`]'s square.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[allow(dead_code)] // its callers are sp_lev.c's (M6b)
+#[allow(dead_code)] // NoChange and Random are lspo_terrain's
 pub(crate) enum SetLit {
     /// C `SET_LIT_NOCHANGE`.
     NoChange,
@@ -22,7 +22,7 @@ pub(crate) enum SetLit {
 
 /// C `count_level_features()`: the level's fountains and sinks.
 // C: mklev.c count_level_features
-fn count_level_features(level: &mut DungeonLevel) {
+pub(crate) fn count_level_features(level: &mut DungeonLevel) {
     let count = |is: fn(&Tile) -> bool| {
         let squares = level.tiles.iter().flatten();
         squares.filter(|t| is(t)).count().min(255) as u8
@@ -65,7 +65,6 @@ impl SimulationWorld {
 
     /// C `set_levltyp_lit(x, y, typ, lit)`: the type and the light.
     // C: mkmaze.c set_levltyp_lit
-    #[allow(dead_code)] // its callers are sp_lev.c's (M6b)
     pub(crate) fn set_levltyp_lit(&mut self, at: Coord, new: Tile, lit: SetLit) -> bool {
         let lava = new.is_lava();
         let ret = self.set_levltyp(at, new);

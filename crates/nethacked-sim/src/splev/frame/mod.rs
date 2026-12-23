@@ -3,7 +3,18 @@
 use nethacked_lua::{Error, Lua, Value};
 
 use crate::events::GameEvent;
+use crate::splev::lua::HostFns;
 use crate::world::SimulationWorld;
+
+/// This card's functions of the table `des`, by the name a level file calls them with.
+// C: sp_lev.c nhl_functions
+pub const DES: HostFns = &[
+    ("message", lspo_message),
+    ("mineralize", lspo_mineralize),
+    ("wallify", lspo_wallify),
+    ("reset_level", lspo_reset_level),
+    ("finalize_level", lspo_finalize_level),
+];
 
 /// C `region` (sp_lev.h).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]

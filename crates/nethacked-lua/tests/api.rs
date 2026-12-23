@@ -185,3 +185,43 @@ fn pairs_visits_the_array_part_and_then_the_keys_as_inserted() {
     let out = exec(&mut lua, &mut game, source).unwrap();
     assert_eq!(out, [Value::str("1 2 3 x y 10 z w ")]);
 }
+
+fn wants(lua: &mut Lua<()>, _: &mut (), args: Vec<Value>) -> Result<Vec<Value>, Error> {
+    let field = lua.get(&args[0], &Value::str("n"));
+    let n = lua.check_int(Some(&field), Lua::<()>::FIELD)?;
+    let which = lua.check_option(args.get(1), 2, Some("b"), &["a", "b"])?;
+    let line = lua.caller().map_or(0, |(_, line)| line);
+    Ok(vec![
+        Value::Int(n),
+        Value::Int(which as i64),
+        Value::Int(line.into()),
+    ])
+}
+
+#[test]
+fn a_host_function_reads_its_arguments_as_c() {
+    let mut lua: Lua<()> = Lua::new();
+    let globals = lua.globals();
+    lua.register(&globals, "wants", wants);
+    let ok = lua
+        .exec(&mut (), "f", b"\nreturn wants{n = \"0x10\"}")
+        .unwrap();
+    assert_eq!(ok, [Value::Int(16), Value::Int(1), Value::Int(2)]);
+    for (call, error) in [
+        (
+            "wants{}",
+            "f:1: bad argument #-1 to 'wants' (number expected, got nil)",
+        ),
+        (
+            "wants{n = 1.5}",
+            "f:1: bad argument #-1 to 'wants' (number has no integer representation)",
+        ),
+        (
+            "wants({n = 1}, \"c\")",
+            "f:1: bad argument #2 to 'wants' (invalid option 'c')",
+        ),
+    ] {
+        let e = lua.exec(&mut (), "f", call.as_bytes()).unwrap_err();
+        assert_eq!(e.message, error);
+    }
+}

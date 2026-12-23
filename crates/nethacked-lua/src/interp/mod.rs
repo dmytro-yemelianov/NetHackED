@@ -43,7 +43,7 @@ pub(crate) enum Flow {
 impl<H> Lua<H> {
     /// An error at the line now running: of the innermost Lua function, or of
     /// the caller of a host function. None when a host function called that.
-    pub(crate) fn error_here(&self, msg: &str) -> Error {
+    pub fn error_here(&self, msg: &str) -> Error {
         let near = self.frames.iter().rev().take(2);
         let position = if near.into_iter().any(|f| f.chunk.is_some()) {
             self.position(0)
@@ -109,9 +109,9 @@ impl<H> Lua<H> {
         };
         self.charge(1)?;
         match self.funcs.get(id.0) {
-            Some(Function::Host(f)) => {
-                let f = *f;
-                self.enter(HOST_COST, None, 0)?;
+            Some(Function::Host(f, name)) => {
+                let (f, name) = (*f, name.clone());
+                self.enter(HOST_COST, None, name)?;
                 let out = f(self, host, args);
                 self.exit(HOST_COST);
                 out
@@ -124,12 +124,21 @@ impl<H> Lua<H> {
         }
     }
 
-    fn enter(&mut self, cost: usize, chunk: Option<Arc<str>>, line: u32) -> Result<(), Error> {
+    fn enter(
+        &mut self,
+        cost: usize,
+        chunk: Option<Arc<str>>,
+        name: Option<Arc<str>>,
+    ) -> Result<(), Error> {
         if self.depth + cost > MAX_CALL_WEIGHT {
             return Err(self.error_here("stack overflow"));
         }
         self.depth += cost;
-        self.frames.push(CallInfo { chunk, line });
+        self.frames.push(CallInfo {
+            chunk,
+            line: 0,
+            name,
+        });
         Ok(())
     }
 
@@ -147,7 +156,7 @@ impl<H> Lua<H> {
         mut args: Vec<Value>,
     ) -> Result<Vec<Value>, Error> {
         let cost = CALL_COST + proto.height;
-        self.enter(cost, Some(proto.chunk.clone()), 0)?;
+        self.enter(cost, Some(proto.chunk.clone()), None)?;
         let varargs = if args.len() > proto.params.len() && proto.vararg {
             args.split_off(proto.params.len())
         } else {
