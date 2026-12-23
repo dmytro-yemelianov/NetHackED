@@ -117,6 +117,7 @@ mod m6a_gate2;
 mod m6a_seams;
 mod m6b_q1_being_tests;
 mod m6b_q1_quest_tests;
+mod m6c_r1_tests;
 mod m6c_x1_tests;
 mod makemon_tests;
 mod map_object_tests;
