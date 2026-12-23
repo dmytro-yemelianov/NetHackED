@@ -1,4 +1,4 @@
-//! The special rooms an ordinary level gets (mkroom.c): its shop and its temple.
+//! The special rooms an ordinary level gets (mkroom.c): its shop, its temple, and which are zoos and swamps.
 
 use nethacked_data::monster_tables::{ShopClass, SHTYPES};
 use nethacked_dungeon::room::rtype::*;
@@ -28,13 +28,15 @@ impl SimulationWorld {
     /// C `do_mkroom(roomtype)`: makes a room of the level into one of a given type.
     // C: mkroom.c do_mkroom
     pub fn do_mkroom(&mut self, roomtype: i32, events: &mut Vec<GameEvent>) {
-        if roomtype >= i32::from(SHOPBASE) {
-            self.mkshop(); // someday, we should be able to specify shop type
-        } else if roomtype == i32::from(TEMPLE) {
-            self.mktemple(events);
+        match i8::try_from(roomtype).unwrap_or(OROOM) {
+            SHOPBASE.. => self.mkshop(), // someday, we should be able to specify shop type
+            kind @ (COURT | ZOO | BEEHIVE | MORGUE | BARRACKS | LEPREHALL | COCKNEST | ANTHOLE) => {
+                self.mkzoo(kind, events);
+            }
+            SWAMP => self.mkswamp(events),
+            TEMPLE => self.mktemple(events),
+            _ => {} // impossible("Tried to make a room of type %d.")
         }
-        // not modelled: mkzoo of a court, zoo, beehive, morgue, barracks, leprechaun hall,
-        // cockatrice nest or anthole, with its pick_room, and mkswamp (M6b)
     }
 
     /// C `mkshop()`: the first room with one door and no stairs is a shop, of a type by
