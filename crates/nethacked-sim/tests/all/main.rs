@@ -113,6 +113,7 @@ mod m5c_seams;
 mod m6a_gate1;
 mod m6a_gate2;
 mod m6a_seams;
+mod m6b_q1_quest_tests;
 mod makemon_tests;
 mod map_object_tests;
 mod mattackm_tests;

@@ -33,8 +33,8 @@ def copy_tree(dst, subs=("src", "include")):
     for sub in subs:
         shutil.copytree(C / sub, Path(dst) / sub, symlinks=False)
     if "dat" not in subs:
-        (Path(dst) / "dat").mkdir()  # c_tables.py reads dat/quest.lua (X4)
-        for name in ("quest.lua", "epitaph.txt", "engrave.txt", "rumors.tru", "rumors.fal"):
+        (Path(dst) / "dat").mkdir()  # c_tables.py reads the text files of dat/
+        for name in ("epitaph.txt", "engrave.txt", "rumors.tru", "rumors.fal"):
             shutil.copy(C / "dat" / name, Path(dst) / "dat" / name)
     (Path(dst) / "util").mkdir(exist_ok=True)  # c_tables.py reads the default epitaph of util/makedefs.c
     shutil.copy(C / "util" / "makedefs.c", Path(dst) / "util" / "makedefs.c")

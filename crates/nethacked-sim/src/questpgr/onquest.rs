@@ -65,7 +65,7 @@ impl SimulationWorld {
     }
 
     /// C `quest_status.killed_nemesis`.
-    fn killed_nemesis(&self) -> bool {
+    pub(crate) fn killed_nemesis(&self) -> bool {
         let progress = self.quest_state.progress;
         nethacked_core::quest_progress_rank(progress)
             >= nethacked_core::quest_progress_rank(QuestProgress::NemesisDefeated)

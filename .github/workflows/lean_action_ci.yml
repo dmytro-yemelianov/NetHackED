@@ -152,7 +152,6 @@ jobs:
       - run: python3 scripts/tests/test_milestones.py
       - run: python3 scripts/tests/test_c_tables_attack.py
       - run: python3 scripts/tests/test_c_tables_materials.py
-      - run: python3 scripts/tests/test_quest_texts.py
       - run: python3 scripts/tests/test_wizard_tables.py
       - run: python3 scripts/tests/test_engrave_tables.py
       - run: python3 scripts/tests/test_check_page.py

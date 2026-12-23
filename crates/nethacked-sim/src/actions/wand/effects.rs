@@ -263,13 +263,6 @@ pub(super) fn killed<E>(
         ) {
             objects.insert_generated(item)?;
         }
-        events.push(GameEvent::LogMessage {
-            text: nethacked_i18n::Messages::quest_nemesis_defeat(
-                quest.nemesis_name,
-                quest.artifact_name,
-                session.locale,
-            ),
-        });
     }
     let (ctx, monster_ctx) = birth_context(
         actors.actor(player)?.as_ref(),

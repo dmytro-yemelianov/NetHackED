@@ -3218,7 +3218,7 @@ fn test_quest_branch_transition_and_leader_qualification() {
 
     // Attempt to descend while underleveled -> rejected by The Norn
     let events_rej = sim.step_player_action(ActionAst::Descend);
-    assert!(events_rej.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("Norn") && text.contains("level 14"))));
+    assert!(events_rej.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == "shall die at Lord Surtur's hand if you proceed.  No.  This will not do.")));
     assert_eq!(sim.depth, 1);
     assert_eq!(
         sim.quest_state.progress,
@@ -3233,7 +3233,7 @@ fn test_quest_branch_transition_and_leader_qualification() {
 
     // Attempt to descend now -> accepted, quest assigned, descent proceeds to depth 2
     let events_acc = sim.step_player_action(ActionAst::Descend);
-    assert!(events_acc.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("Norn") && text.contains("Lord Surtur"))));
+    assert!(events_acc.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == "But it is now likely that you can defeat Lord Surtur, and recover")));
     assert_eq!(sim.depth, 2);
     assert_eq!(
         sim.quest_state.progress,
@@ -3288,7 +3288,7 @@ fn test_quest_nemesis_boss_fight_and_completion() {
     let own = sim.find_mac(surtur_id);
     sim.progress.uhitinc += -own;
     let combat_events = sim.step_player_action(ActionAst::Move(nethacked_types::Direction::East));
-    assert!(combat_events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("Lord Surtur") && text.contains("The Orb of Fate"))));
+    assert!(combat_events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == "Suddenly, Lord Surtur grasps his head and screams in agony, then dies.")));
     assert_eq!(
         sim.quest_state.progress,
         nethacked_core::QuestProgress::NemesisDefeated
@@ -3333,7 +3333,7 @@ fn test_quest_nemesis_boss_fight_and_completion() {
     sim.arena.actors[hero].coord = beside;
 
     let ascend_events = sim.step_player_action(ActionAst::Move(to));
-    assert!(ascend_events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("Norn") && text.contains("bless"))));
+    assert!(ascend_events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == "As you approach, the Norn rises and touches the Orb of Fate.")));
     assert_eq!(
         sim.quest_state.progress,
         nethacked_core::QuestProgress::Completed
@@ -4503,7 +4503,7 @@ fn test_player_nutrition_json_compat_and_negative() {
 /// Kill the configured class nemesis on the Quest goal level for `role` and
 /// check that the quest state advances and the C artifact drops.
 /// C: role.c urole table (nemesis +4, artifact +9).
-fn quest_nemesis_kill_completes_for(role: &str, nemesis: &str, artifact: &str) {
+fn quest_nemesis_kill_completes_for(role: &str, nemesis: &str, line: &str) {
     let mut sim = SimulationWorld::new_with_seed(889);
     sim.role_name = role.to_string();
     sim.quest_state.progress = nethacked_core::QuestProgress::Assigned;
@@ -4545,7 +4545,7 @@ fn quest_nemesis_kill_completes_for(role: &str, nemesis: &str, artifact: &str) {
         events
             .iter()
             .any(|e| matches!(e, GameEvent::LogMessage { text }
-            if text.contains(nemesis) && text.contains(artifact))),
+            if text == line)),
         "{role}: nemesis defeat message missing"
     );
     assert_eq!(
@@ -4561,7 +4561,11 @@ fn quest_nemesis_kill_completes_for(role: &str, nemesis: &str, artifact: &str) {
 #[test]
 fn test_quest_nemesis_kill_completes_rogue() {
     // C role.c:332 — Rogue nemesis is Master Assassin.
-    quest_nemesis_kill_completes_for("Rogue", "Master Assassin", "Master Key of Thievery");
+    quest_nemesis_kill_completes_for(
+        "Rogue",
+        "Master Assassin",
+        "to use the Master Key of Thievery wisely.  For the sake of your guild",
+    );
 }
 
 #[test]
@@ -4570,7 +4574,7 @@ fn test_quest_nemesis_kill_completes_tourist() {
     quest_nemesis_kill_completes_for(
         "Tourist",
         "Master of Thieves",
-        "Platinum Yendorian Express Card",
+        "You turn in the direction of the Master of Thieves.  As his earthly body begins",
     );
 }
 

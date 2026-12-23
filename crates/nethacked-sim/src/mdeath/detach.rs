@@ -99,19 +99,17 @@ impl SimulationWorld {
     }
 
     /// C `nemdead()` and what the nemesis carries: the engine's nemesis has
-    /// no pack (M7), so its quest artifact falls here, with the quest's line.
+    /// no pack (M7), so its quest artifact falls here.
     // C: quest.c nemdead
     fn nemdead(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let quest = nethacked_core::get_role_quest_config_or_default(&self.role_name);
+        let first = !self.killed_nemesis();
         nethacked_core::attack_nemesis(&mut self.quest_state, 9999);
         let art = nemesis_artifact(quest.role_name);
         self.drop_nemesis_artifact(art, self.arena.actors[mon].coord);
-        let line = nethacked_i18n::Messages::quest_nemesis_defeat(
-            quest.nemesis_name,
-            quest.artifact_name,
-            self.locale,
-        );
-        crate::world::say(events, &line);
+        if first {
+            self.qt_pager("killed_nemesis", events);
+        }
     }
 
     /// C `relmon(mon, monst_list)`: `mon` leaves the map and the level; with

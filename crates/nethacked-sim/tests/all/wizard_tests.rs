@@ -14,7 +14,6 @@ use nethacked_data::mflags::{
     M3_WANTSAMUL, M3_WANTSARTI, M3_WANTSBELL, M3_WANTSBOOK, M3_WANTSCAND,
 };
 use nethacked_data::monster_tables::NASTIES;
-use nethacked_data::quest_texts::{ANGEL_CUSS, DEMON_CUSS};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop, WornMask, WIZAPP};
 use nethacked_sim::makemon::{
     STRAT_GOAL, STRAT_GROUND, STRAT_HEAL, STRAT_MONSTR, STRAT_NONE, STRAT_PLAYER, STRAT_STRATMASK,
@@ -920,6 +919,23 @@ fn cuss_of_the_wizard() {
     assert!(cuss_with(&mut w, wiz, &[]).is_empty(), "deaf");
 }
 
+/// The lines of the array `name` in the `common` texts of `quest.lua`.
+fn common_lines(name: &str) -> Vec<String> {
+    let files = nethacked_data::level_files::LEVEL_FILES;
+    let (_, text) = files.iter().find(|(f, _)| *f == "quest.lua").unwrap();
+    let head = format!("\n      {name} = {{\n");
+    let from = &text[text.find(&head).unwrap() + head.len()..];
+    let lines = from.lines().take_while(|l| *l != "      },");
+    let bare = |l: &str| l.trim().trim_end_matches(',').replace("\\\"", "\0");
+    let lines = lines.map(|l| {
+        bare(l)
+            .replace('"', "")
+            .replace('\0', "\"")
+            .replace("\\'", "'")
+    });
+    lines.collect()
+}
+
 // C: wizard.c:870-881; questpgr.c:565 rn2(nelems) + 1, convert_arg %p and %D
 #[test]
 fn cuss_of_minions_and_demons() {
@@ -927,14 +943,18 @@ fn cuss_of_minions_and_demons() {
     let pager = |n, i| [("rn2", 3, 0), ("rn2", 2, 0), ("rn2", n, i)];
     let mut w = room();
     let angel = spawn(&mut w, M::ANGEL, at(15, 10));
-    let n = ANGEL_CUSS.len() as u32;
-    assert_eq!(cuss_with(&mut w, angel, &pager(n, 0)), [ANGEL_CUSS[0]]);
+    let angel_cuss = common_lines("angel_cuss");
+    let n = angel_cuss.len() as u32;
+    assert_eq!(
+        cuss_with(&mut w, angel, &pager(n, 0)),
+        [angel_cuss[0].as_str()]
+    );
     let name = w.arena.actors[w.player_id].name.clone();
     let said = cuss_with(&mut w, angel, &pager(n, 10));
-    assert_eq!(said, [ANGEL_CUSS[10].replace("%p", &name)]);
+    assert_eq!(said, [angel_cuss[10].replace("%p", &name)]);
     // a Valkyrie's lawful god (role.c:503)
     let said = cuss_with(&mut w, angel, &pager(n, 3));
-    assert_eq!(said, [ANGEL_CUSS[3].replace("%D", "Tyr")]);
+    assert_eq!(said, [angel_cuss[3].replace("%D", "Tyr")]);
     // a renegade minion casts aspersions one time in 100
     let m = &mut w.arena.actors[angel].mon;
     m.isminion = true;
@@ -950,15 +970,17 @@ fn cuss_of_minions_and_demons() {
         cuss_with(&mut w, imp, &[("rn2", 5, 0)]),
         ["The imp casts aspersions on your ancestry."]
     );
-    let d = DEMON_CUSS.len() as u32;
+    let demon_cuss = common_lines("demon_cuss");
+    let d = demon_cuss.len() as u32;
     let mut draws = vec![("rn2", 5, 1)];
     draws.extend(pager(d, 1));
-    assert_eq!(cuss_with(&mut w, imp, &draws), [DEMON_CUSS[1]]);
+    assert_eq!(cuss_with(&mut w, imp, &draws), [demon_cuss[1].as_str()]);
 }
 
 // C: monmove.c:966-985: one done moving does not attack, but may still insult
 #[test]
 fn cuss_at_her_after_mmove_done() {
+    let angel_cuss = common_lines("angel_cuss");
     let mut cussed = 0;
     for seed in 0..40 {
         let mut w = seeded(seed);
@@ -992,7 +1014,7 @@ fn cuss_at_her_after_mmove_done() {
         let said = lines(&ev);
         cussed += usize::from(
             said.iter()
-                .any(|l| ANGEL_CUSS.iter().any(|c| l.starts_with(&c[..8]))),
+                .any(|l| angel_cuss.iter().any(|c| l.starts_with(&c[..8]))),
         );
     }
     assert!(cussed > 0, "never cussed after MMOVE_DONE");

@@ -2,8 +2,8 @@
 """Copy the level files that C's makefile puts into the game to data/<version>/dat/, byte for byte, and
 write the Rust table that compiles their text in (crates/nethacked-data/src/generated/level_files.rs).
 
-The list is `SPEC_LEVS`, `QUEST_LEVS` and `dungeon.lua` of sys/unix/Makefile.top, but for `quest.lua`
-(text, M8) and the tutorial's `tut-?.lua` (M8).
+The list is `SPEC_LEVS`, `QUEST_LEVS`, `dungeon.lua` and the quest's texts, `quest.lua`, of
+sys/unix/Makefile.top, but for the tutorial's `tut-?.lua` (M8).
 
 Usage: c_dat.py [--check]
     --check: exit 1 if a copy or the table differs from what the C tree gives.
@@ -20,7 +20,7 @@ import nhversion as nhv  # noqa: E402
 C = nhv.tree(ROOT)
 OUT = nhv.data_dir(ROOT, C) / "dat"
 TABLE = ROOT / "crates" / "nethacked-data" / "src" / "generated" / "level_files.rs"
-LEFT_OUT = ["quest.lua", "tut-?.lua"]
+LEFT_OUT = ["tut-?.lua"]
 
 
 def die(msg):
@@ -37,7 +37,7 @@ def make_var(text, name):
 
 def names():
     text = (C / "sys" / "unix" / "Makefile.top").read_text()
-    patterns = ["dungeon.lua"] + make_var(text, "SPEC_LEVS") + make_var(text, "QUEST_LEVS")
+    patterns = ["dungeon.lua", "quest.lua"] + make_var(text, "SPEC_LEVS") + make_var(text, "QUEST_LEVS")
     have = sorted(p.name for p in (C / "dat").glob("*.lua"))
     found = set()
     for pattern in patterns:
