@@ -63,6 +63,9 @@ pub struct QuestState {
     /// C `svq.quest_status.killed_leader` (`mon.c:3679`). Tracks if the player murdered the Quest Leader.
     #[serde(default)]
     pub killed_leader: bool,
+    /// C `svq.quest_status.killed_nemesis`: he is dead, whether she had the Quest or not.
+    #[serde(default)]
+    pub killed_nemesis: bool,
 }
 
 impl Default for QuestState {
@@ -72,6 +75,7 @@ impl Default for QuestState {
             artifact_location: ArtifactLocation::HeldByNemesis,
             nemesis_hp: 120,
             killed_leader: false,
+            killed_nemesis: false,
         }
     }
 }
@@ -115,6 +119,18 @@ pub fn attack_nemesis(state: &mut QuestState, damage: u32) -> bool {
     } else {
         false
     }
+}
+
+/// The Nemesis dies, whatever the Leader has said: only a hero who has the Quest gets on with it.
+/// An artifact she has held before stays as it is. Returns true the first time.
+// C: quest.c nemdead
+pub fn nemesis_dies(state: &mut QuestState) -> bool {
+    let held = state.artifact_location;
+    attack_nemesis(state, state.nemesis_hp);
+    if held == ArtifactLocation::CarriedByHero {
+        state.artifact_location = held;
+    }
+    !std::mem::replace(&mut state.killed_nemesis, true)
 }
 
 /// Hero claims the dropped Quest Artifact from the dungeon floor.
@@ -270,6 +286,22 @@ pub fn get_role_quest_config_or_default(role_name: &str) -> RoleQuestConfig {
 mod tests {
     use super::*;
     use proptest::prelude::*;
+
+    // C: quest.c nemdead sets killed_nemesis alone; touched_artifact and got_quest stay
+    #[test]
+    fn the_nemesis_dies_whatever_became_of_the_quest() {
+        let mut held = QuestState {
+            progress: QuestProgress::Assigned,
+            artifact_location: ArtifactLocation::CarriedByHero,
+            ..QuestState::default()
+        };
+        assert!(nemesis_dies(&mut held) && !nemesis_dies(&mut held));
+        assert_eq!(held.artifact_location, ArtifactLocation::CarriedByHero);
+        assert!(return_to_leader_with_artifact(&mut held));
+        let mut without = QuestState::default();
+        assert!(nemesis_dies(&mut without) && without.killed_nemesis);
+        assert_eq!(without.progress, QuestProgress::Unassigned);
+    }
 
     /// (role, leader, nemesis, artifact) written from role.c urole table (C ref §15).
     const C_TABLE: [(&str, &str, &str, &str); 9] = [

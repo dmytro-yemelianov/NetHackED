@@ -391,7 +391,7 @@ impl TryHero<Error> for Port {
     fn defeat_quest_nemesis(&mut self) -> Result<(), Error> {
         self.enter("hero.defeat_quest_nemesis")?;
         {
-            nethacked_core::attack_nemesis(&mut self.state.borrow_mut().quest, 9999);
+            nethacked_core::nemesis_dies(&mut self.state.borrow_mut().quest);
         };
         Ok(())
     }

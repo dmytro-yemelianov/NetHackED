@@ -1808,6 +1808,7 @@ proptest! {
             artifact_location: ArtifactLocation::HeldByNemesis,
             nemesis_hp,
             killed_leader: false,
+            killed_nemesis: false,
         };
 
         let rank_before = quest_progress_rank(state.progress);
