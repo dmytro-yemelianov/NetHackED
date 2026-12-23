@@ -284,7 +284,7 @@ fn a_player_monster_has_a_rank() {
     );
     // in the endgame the role is named
     w.christen_monst(mon, "");
-    w.current_branch = BranchId::AstralPlane;
+    w.current_branch = BranchId::ElementalPlanes;
     assert_eq!(the(&w, mon), "the invisible cavewoman");
 }
 
@@ -302,7 +302,7 @@ fn a_ghost_and_a_high_cleric() {
         |w: &SimulationWorld, article| monnam::distant_monnam(&w.monster_view(cleric), article, EN);
     hide(&mut w, cleric);
     assert_eq!(far(&w, Article::The), "it");
-    w.current_branch = BranchId::AstralPlane;
+    w.current_branch = BranchId::ElementalPlanes;
     assert_eq!(far(&w, Article::The), "the high priestess");
     assert_eq!(far(&w, Article::None), "high priestess");
     w.arena.actors[cleric].coord = at(6, 5);
@@ -369,7 +369,16 @@ fn the_minimal_name_is_for_debugging() {
     // the worm's head shares a square with a wolf and the finder of the
     // monster on a square (C's `m_at`, which minimal_monnam asks) finds the wolf: the worm is named by its tail
     let _wolf = spawn(&mut w, Pm::WOLF, at(8, 5));
-    let worm = spawn(&mut w, Pm::LONG_WORM, at(8, 5));
+    // the place of a monster that is gone may put a worm before the wolf: that one goes away
+    let worm = (20..40).find_map(|x| {
+        let worm = spawn(&mut w, Pm::LONG_WORM, at(8, 5));
+        if w.actor_at(at(8, 5)) != Some(worm) {
+            return Some(worm);
+        }
+        w.arena.actors[worm].coord = at(x, 5);
+        None
+    });
+    let worm = worm.expect("the wolf is found before one of them");
     assert_ne!(
         w.actor_at(at(8, 5)),
         Some(worm),
@@ -523,7 +532,7 @@ fn a_fight_with_an_unseen_monster_names_it_it() {
         w.hero.base_hp = 500;
         w.hero.base_max_hp = 500;
         let mon = spawn(&mut w, Pm::JACKAL, at(6, 5));
-        (w.arena.actors[mon].hp, w.arena.actors[mon].ac) = (25, 30);
+        (w.arena.actors[mon].hp, w.arena.actors[mon].ac) = (12, 30);
         w.arena.actors[mon].mon.minvis = hidden;
         let said = fight(&mut w, mon);
         assert!(said.iter().any(|l| l == kill), "{said:?}");

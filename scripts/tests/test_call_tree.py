@@ -3,6 +3,7 @@
 import sys
 import tempfile
 import textwrap
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -300,6 +301,14 @@ class K4Test(unittest.TestCase):
         root = {i for i, f in enumerate(r.fns) if f["name"] == "root"}
         self.assertTrue(r.reaches(root, r.parts[("a.c", "hit")]))
 
+    def test_the_tables_for_lua_name_their_functions(self):
+        text = ('const DES: HostFns = &[\n    ("map", lspo_map),\n    ("room", World::lspo_room),\n];\n'
+                'const OTHER: Names = &[("door", lspo_door)];\n// C: a.c hit\nfn lspo_map() {}\n')
+        f = [{"file": "x/src/lib.rs", "name": "lspo_map", "owner": None, "start": 7, "sig": 7, "end": 7,
+              "test": False, "calls": []}]
+        r = self.rust(text, f, [fn("hit", 1, 1, [])])
+        self.assertEqual(r.host_fns, {"lspo_map", "lspo_room"})
+
     def test_src_file_name_decides_nothing(self):
         text = "// C: a.c hit\nfn real_port() {}\n"
         f = [{"file": "x/src/mon_tests.rs", "name": "real_port", "owner": None, "start": 2, "sig": 2, "end": 2,
@@ -344,9 +353,16 @@ class PlanMilestone(unittest.TestCase):
         self.assertEqual(ct.milestone_of(None), "M5b")
 
     def test_the_plans_own_milestone_excuses_nothing(self):
-        self.assertEqual(ct.later_owners("M5b"), ("M6a", "M6b", "M6c", "M7", "M8", "interface"))
+        self.assertEqual(ct.later_owners("M5b"), ("M6b", "M6c", "M7", "M8", "interface"))
         self.assertEqual(ct.later_owners("M6a"), ("M6b", "M6c", "M7", "M8", "interface"))
         self.assertEqual(ct.later_owners("M8"), ("interface",))
+
+    def test_no_function_is_left_to_a_shipped_m6a(self):
+        ms = tomllib.loads(ct.MILESTONES.read_text())
+        for name in ("dig", "fountain", "lock", "mklev", "region", "sit", "teleport", "trap"):
+            self.assertEqual(ms["files"][f"{name}.c"], "done", name)
+        self.assertNotIn("M6a", [*ms["files"].values(), *ms["functions"].values()])
+        self.assertNotIn("M6a", ct.MILESTONES_AHEAD)
 
     def test_a_bare_m6_excuses_no_function_of_a_card(self):
         t = ct.Tree.__new__(ct.Tree)
@@ -500,6 +516,16 @@ class StubsAndSeams(unittest.TestCase):
         users = ct.C({"functions": fns, "tables": [table]}, src.parent).table_users()
         self.assertEqual(users[("t.c", "stop")], {("t.c", "cleanup_burn")})
         self.assertEqual(users[("t.c", "run")], {("t.c", "rot"), ("t.c", "cleanup_burn")})
+
+    def test_shared_callers_with_an_owner_column(self):
+        """`| Function | Owner | Calls it makes |`: the owner owes every call until its row is done."""
+        with tempfile.TemporaryDirectory() as tmp:
+            plan = Path(tmp) / "p.md"
+            plan.write_text("| Function | Owner | Calls it makes |\n|---|---|---|\n| `makerooms` | C2 | `nhl_init` |\n")
+            shared = ct.shared_callers(plan)
+        self.assertTrue(ct.still_owed(shared, set(), "makerooms", "nhl_init"))
+        self.assertFalse(ct.still_owed(shared, {"C2"}, "makerooms", "nhl_init"))
+        self.assertFalse(ct.still_owed(shared, set(), "makelevel", "nhl_init"))
 
     def test_a_shared_caller_owes_its_calls_until_its_card_is_done(self):
         plan = Path(self.tmp.name) / "shared.md"

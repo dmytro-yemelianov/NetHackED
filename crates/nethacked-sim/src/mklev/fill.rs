@@ -47,7 +47,10 @@ impl SimulationWorld {
         let idx = self.level.rooms.len() - 1;
         self.level.rooms[idx].needfill = FILL_NORMAL;
         self.fill_special_room(idx, events);
-        self.mk_knox_portal();
+        self.mk_knox_portal(Coord::new_unchecked(
+            (vx + a.ddx) as usize,
+            (vy + a.ddy) as usize,
+        ));
         if !self.level.no_teleport && self.rn2(3) == 0 {
             self.makevtele(events);
         }
@@ -56,15 +59,34 @@ impl SimulationWorld {
 
     /// C `mk_knox_portal(x, y)`: on a level with no branch, Fort Ludios's portal in the vault
     /// a third of the time, below depth 10 and above Medusa.
-    // not modelled: the portal, insert_branch and place_branch: the engine's Dungeons end
-    // above depth 10, and its Fort Ludios is entered apart (M6b)
     // C: mklev.c mk_knox_portal
-    fn mk_knox_portal(&mut self) {
-        if self.Is_branchlev(self.u_uz()).is_some() {
+    pub(crate) fn mk_knox_portal(&mut self, at: Coord) {
+        let uz = self.u_uz();
+        let on_branch = self.Is_branchlev(uz).is_some();
+        let mut br = *self.dungeon_branch("Fort Ludios");
+        let (top, n_dgns) = (self.dungeon.topology, self.dungeon.dungeons.len());
+        let at_end1 = top.knox_level == br.end1;
+        // disallow Knox branch on a level with one branch already
+        if !at_end1 && on_branch {
             return;
         }
-        // C's source->dnum < n_dgns: the portal is not made yet, then rn2(3) && !wizard
-        let _ = self.rn2(3);
+        let source = if at_end1 { &mut br.end2 } else { &mut br.end1 };
+        // Already set or 2/3 chance of deferring until a later level.
+        if (source.dnum as usize) < n_dgns || self.rn2(3) != 0 {
+            return;
+        }
+        let u_depth = self.depth(uz);
+        let fit = uz.dnum == top.oracle_level.dnum // in main dungeon
+            && !self.at_dgn_entrance("The Quest")
+            && u_depth > 10
+            && u_depth < self.depth(top.medusa_level);
+        if !fit {
+            return;
+        }
+        // Adjust source to be current level and re-insert branch.
+        *source = uz;
+        self.insert_branch(br, true);
+        self.place_branch(Some(br), at);
     }
 
     /// C `check_room(&gv.vault_x, &w, &gv.vault_y, &h, TRUE)`, which moves the vault's corner.
@@ -78,8 +100,7 @@ impl SimulationWorld {
 
     /// `makelevel`'s special room of the level (mklev.c:1347-1375), deeper down of more kinds,
     /// each made by `do_mkroom`.
-    // not modelled: wizard mode's SHOPTYPE (M8); Medusa's level, which the engine's levels
-    // are all above (M6b)
+    // not modelled: wizard mode's SHOPTYPE (M8)
     // C: mklev.c makelevel
     pub(super) fn mk_special_room(
         &mut self,
@@ -90,7 +111,9 @@ impl SimulationWorld {
         let gone = |w: &Self, pm: Pm| w.species_index(pm).is_some_and(|m| w.is_gone(m));
         let nroom = self.level.rooms.len();
         let one_in = |w: &mut Self, depth: i32, n: u32| u_depth > depth && w.rn2(n) == 0;
-        let kind = if u_depth > 1 && nroom >= room_threshold && self.rn2(u_depth as u32) < 3 {
+        let above_medusa = u_depth < self.depth(self.dungeon.topology.medusa_level);
+        let shop = u_depth > 1 && above_medusa && nroom >= room_threshold;
+        let kind = if shop && self.rn2(u_depth as u32) < 3 {
             SHOPBASE
         } else if one_in(self, 4, 6) {
             COURT
@@ -177,11 +200,13 @@ impl SimulationWorld {
                 self.level.flags.has_shop = true;
                 return;
             }
-            if room.rtype == VAULT {
-                self.vault_gold(&room);
+            match room.rtype {
+                VAULT => self.vault_gold(&room),
+                COURT | ZOO | BEEHIVE | ANTHOLE | COCKNEST | LEPREHALL | MORGUE | BARRACKS => {
+                    self.fill_zoo(croom, events);
+                }
+                _ => {}
             }
-            // not modelled: fill_zoo, the monsters of a court, zoo, hive, nest, hall,
-            // morgue or barracks (M6b)
         }
         let flags = &mut self.level.flags;
         match room.rtype {

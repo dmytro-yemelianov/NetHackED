@@ -13,9 +13,11 @@ use crate::world::SimulationWorld;
 impl SimulationWorld {
     /// C `m_initweap(mon)`: the weapons of a new monster, by class and
     /// species, and now and then something to attack with.
-    // not modelled: the Rogue level, where nobody has anything (M6b)
     // C: makemon.c m_initweap
     pub fn m_initweap(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        if self.is_rogue_level() {
+            return; // nobody has anything there
+        }
         self.outfit(mon, events, |kit| {
             match kit.def.glyph {
                 'H' => kit.giant_weapons(),
@@ -166,8 +168,9 @@ impl Outfit<'_> {
             }
         }
         if self.is(M::ELVEN_MONARCH) {
-            // not modelled: one made on the Plane of Earth always has it (M6c)
-            self.get_mostly(3, K::PICK_AXE);
+            if self.rn2(3) != 0 || self.made_with_the_plane_of_earth() {
+                self.get(K::PICK_AXE);
+            }
             self.get_sometimes(50, K::CRYSTAL_BALL);
         }
     }

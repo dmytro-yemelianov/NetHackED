@@ -185,7 +185,7 @@ impl SimulationWorld {
             return m;
         }
         let rules = Arc::clone(&self.ruleset);
-        let in_hell = crate::placement::hellish(place.branch);
+        let in_hell = self.in_hell(crate::dungeon::d_level((place.branch, place.depth)));
         let excluded = ["uniq", "nogen", if in_hell { "nohell" } else { "hell" }];
         let common = |d: &MonsterDef| {
             let canonical = d.id.is_some_and(|i| i < M::LONG_WORM_TAIL);
@@ -269,6 +269,9 @@ impl SimulationWorld {
     pub(crate) fn set_corpsenm(&mut self, id: ItemId, m: Option<Mndx>, place: Birthplace) {
         self.cancel_object_timers(ObjectTimerTarget::Active(id));
         let otyp = self.otyp(id);
+        // an egg keeps the time it had left (stop_timer)
+        let hatch_at = std::mem::take(&mut self.arena.items[id].obj.hatch_at);
+        let when = hatch_at.saturating_sub(self.scheduler.turn);
         let cnutrit = |w: &Self, m: Option<Mndx>| m.map(|m| w.ruleset.monsters[m].corpse_nutrition);
         let old = cnutrit(self, self.corpsenm(id));
         let new = cnutrit(self, m);
@@ -281,7 +284,7 @@ impl SimulationWorld {
         match (otyp, m) {
             (Some(K::CORPSE), Some(m)) => self.start_corpse_timeout(id, m, place),
             (Some(K::EGG), Some(m)) if !self.dead_species(m, true) => {
-                self.attach_egg_hatch_timeout(id);
+                self.attach_egg_hatch_timeout(id, when);
             }
             (Some(K::FIGURINE), Some(_)) => self.held_figurine_transforms(id),
             _ => {}
@@ -344,12 +347,19 @@ impl SimulationWorld {
         (minturn..67).find(|_| self.rn2(3) == 0).unwrap_or(67)
     }
 
-    /// C `attach_egg_hatch_timeout(egg, 0)`: the turn the egg hatches, drawn.
+    /// C `attach_egg_hatch_timeout(egg, when)`: the egg hatches in `when`
+    /// turns, drawn when that is 0. It may never hatch.
     // C: timeout.c attach_egg_hatch_timeout
-    pub(crate) fn attach_egg_hatch_timeout(&mut self, _egg: ItemId) {
+    pub(crate) fn attach_egg_hatch_timeout(&mut self, egg: ItemId, when: u64) {
         let first = MAX_EGG_HATCH_TIME - 50 + 1;
-        let _when = (first..=MAX_EGG_HATCH_TIME).find(|&i| self.rnd(i) > 150);
-        // not modelled: the HATCH_EGG timer (M7, with the monster it hatches)
+        let drawn = (when == 0)
+            .then(|| (first..=MAX_EGG_HATCH_TIME).find(|&i| self.rnd(i) > 150))
+            .flatten();
+        let when = drawn.map_or(when, u64::from);
+        // not modelled: what the HATCH_EGG timer does at its end (M7, with the monster it hatches)
+        if when != 0 {
+            self.arena.items[egg].obj.hatch_at = self.scheduler.turn + when;
+        }
     }
 
     /// C `nonrotting_corpse(m)`: a lizard, a lichen, a Rider or an acid blob.

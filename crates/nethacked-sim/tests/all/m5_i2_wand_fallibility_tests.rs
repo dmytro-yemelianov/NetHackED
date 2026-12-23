@@ -4,13 +4,14 @@ use nethacked_arena::{
     ItemStorage,
 };
 use nethacked_core::{engraving::Engraving, QuestProgress, QuestState};
+use nethacked_data::generation::{DungeonAlign, MonsterGenContext};
 use nethacked_data::ruleset::{MonsterDef, Ruleset};
 use nethacked_sim::{
     actions::wand::{self, ports::*, Selection, WandError, WandFailure},
     object_timers::*,
     GameEvent, SimulationWorld,
 };
-use nethacked_types::{BranchId, Buc, Coord, Direction, Locale, Tile};
+use nethacked_types::{Buc, Coord, Direction, Locale, Tile};
 use rand::{RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use sha2::{Digest, Sha256};
@@ -270,11 +271,6 @@ impl TryGeography<Error> for Port {
             }
         })
     }
-    fn collapse_drawbridge(&mut self, coord: Coord) -> Result<(), Error> {
-        self.enter("geography.collapse_drawbridge")?;
-        self.state.borrow_mut().level.set_tile(coord, Tile::Moat);
-        Ok(())
-    }
     fn break_door(&mut self, coord: Coord) -> Result<(), Error> {
         self.enter("geography.break_door")?;
         self.state
@@ -395,7 +391,7 @@ impl TryHero<Error> for Port {
     fn defeat_quest_nemesis(&mut self) -> Result<(), Error> {
         self.enter("hero.defeat_quest_nemesis")?;
         {
-            nethacked_core::attack_nemesis(&mut self.state.borrow_mut().quest, 9999);
+            nethacked_core::nemesis_dies(&mut self.state.borrow_mut().quest);
         };
         Ok(())
     }
@@ -526,9 +522,7 @@ impl Fixture {
             world.arena.spawn_actor(a);
         }
         if wand_name == "wand of striking" {
-            world
-                .level
-                .set_tile(TARGET, Tile::Drawbridge { open: false });
+            world.level.set_tile(TARGET, Tile::drawbridge_of(false, 3));
         }
         if wand_name == "wand of cold" {
             world.level.set_tile(TARGET, Tile::Pool);
@@ -568,9 +562,14 @@ impl Fixture {
         let session = Session {
             ruleset: &self.ruleset,
             locale,
-            branch: BranchId::DungeonsOfDoom,
             depth: 4,
-            level_difficulty: 4,
+            births: MonsterGenContext {
+                level_difficulty: 4,
+                hero_level: 1,
+                in_hell: false,
+                align: DungeonAlign::None,
+                temperature: 0,
+            },
             hero_blind: false,
             unspotted: &[],
             holy: &[],

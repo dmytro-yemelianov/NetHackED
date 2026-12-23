@@ -2,6 +2,7 @@
 //! 26 and on).
 
 use nethacked_core::ast::ActionAst;
+use nethacked_sim::SimulationWorld;
 use nethacked_types::{ItemClass, Tile};
 
 use crate::NetHackEDEnv;
@@ -75,5 +76,45 @@ impl NetHackEDEnv {
             item.is_some_and(|i| i.class != ItemClass::Coin)
         };
         world.invent().iter().position(dips)
+    }
+}
+
+/// Whether the mask offers DESCEND and ASCEND: the stairway under the hero,
+/// of the dungeon or of a branch.
+// C: do.c dodown, doup (stairway_at)
+pub(crate) fn stair_moves(world: &SimulationWorld) -> (bool, bool) {
+    let here = world.hero_coord();
+    let stairs = world.stairway_at(here);
+    let down = stairs.is_some_and(|s| !s.up);
+    let up = stairs.is_some_and(|s| s.up);
+    (down, up)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::stair_moves;
+    use nethacked_agent::AgentSession;
+    use nethacked_types::{BranchId, Coord};
+
+    // the branch to the Mines starts on a level of 2 to 4, in mid-dungeon:
+    // neither `stairs_down` nor `stairs_up` names its staircase
+    #[test]
+    fn a_branch_staircase_in_mid_dungeon_is_offered() {
+        let mut s = AgentSession::new(1).expect("session");
+        for depth in 2..=4 {
+            let w = s.world_mut();
+            assert!(w.dev_goto((BranchId::DungeonsOfDoom, depth), &mut Vec::new()));
+            let level = &w.level;
+            let branch = level.stairs.iter().find_map(|st| {
+                let at = Coord::new_unchecked(st.sx as usize, st.sy as usize);
+                (at != level.stairs_down && at != level.stairs_up).then_some((at, st.up))
+            });
+            let Some((at, up)) = branch else { continue };
+            let hero = w.player_id;
+            w.arena.actors[hero].coord = at;
+            assert_eq!(stair_moves(w), (!up, up));
+            return;
+        }
+        panic!("no branch staircase on Dlvl 2-4");
     }
 }

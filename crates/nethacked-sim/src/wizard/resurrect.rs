@@ -4,7 +4,7 @@
 use nethacked_arena::{ActorId, ItemLocation};
 use nethacked_data::MonsterSpeciesId as M;
 use nethacked_i18n::Messages;
-use nethacked_types::{BranchId, LARGEST_INT};
+use nethacked_types::LARGEST_INT;
 
 use crate::events::GameEvent;
 use crate::makemon::STRAT_WAITMASK;
@@ -16,7 +16,6 @@ impl SimulationWorld {
     /// C `resurrect()`: a new Wizard when none is left, else one that waits
     /// on `migrating_mons` without the Amulet comes back to the hero; then
     /// the voice.
-    // not modelled: the call when the hero leaves a level (do.c:1889, `goto_level` into the endgame, M6c)
     // C: wizard.c resurrect
     pub fn resurrect(&mut self, events: &mut Vec<GameEvent>) {
         let (verb, mtmp) = if self.attack.no_of_wizards == 0 {
@@ -93,6 +92,7 @@ impl SimulationWorld {
                 mtrack2,
                 mtrack1,
                 mtrack0,
+                stays: None,
             };
             self.migrating.insert(i, back);
             i += 1;
@@ -105,8 +105,7 @@ impl SimulationWorld {
     // not modelled: hcolor of a hallucinating hero, from the display RNG (M8)
     // C: wizard.c intervene
     pub fn intervene(&mut self, events: &mut Vec<GameEvent>) {
-        // C Is_astralevel: the endgame's level 1 (dungeon.lua "astral")
-        let astral = self.current_branch == BranchId::AstralPlane && self.depth == 1;
+        let astral = self.at_level(self.dungeon.topology.astral_level);
         let which = if astral { self.rnd(4) } else { self.rn2(6) };
         // cases 0 and 5 don't apply on the Astral level
         match which {

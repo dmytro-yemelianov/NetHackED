@@ -117,3 +117,36 @@ fn genocide_of_the_little_form_kills_the_egg() {
     w.genocide_registry = registry_without("cockatrice");
     assert!(w.dead_species(big, true) && !w.dead_species(little, true));
 }
+
+// C: mkobj.c:1325 set_corpsenm keeps the time an egg has left; timeout.c:994
+// attach_egg_hatch_timeout draws one only when there is none
+#[test]
+fn an_egg_given_a_species_twice_draws_its_hatching_once() {
+    let mut w = world();
+    let place = w.birthplace();
+    let floor = nethacked_arena::ItemLocation::Floor(w.hero_coord());
+    let egg = (w.ruleset)
+        .create_item_record_by_id(K::EGG, floor, nethacked_types::Buc::Uncursed)
+        .expect("an egg");
+    let egg = w.arena.spawn_item(egg);
+    let hatch = |arg, result| Draw {
+        func: "rnd".into(),
+        args: vec![arg],
+        result,
+        site: "attach_egg_hatch_timeout timeout.c:996".into(),
+    };
+    let (chick, dragon) = (at(&w, M::CHICKATRICE), at(&w, M::YELLOW_DRAGON));
+    let due = w.scheduler.turn + 152;
+    w.attach_tape(vec![hatch(151, 7), hatch(152, 151)]);
+    w.set_corpsenm(egg, Some(chick), place);
+    assert_eq!((w.tape_left(), w.arena.items[egg].obj.hatch_at), (0, due));
+    // no draw is left on the tape: another would panic
+    w.set_corpsenm(egg, Some(dragon), place);
+    assert_eq!(w.arena.items[egg].obj.hatch_at, due);
+    assert_eq!(w.corpsenm(egg), Some(dragon));
+    w.set_corpsenm(egg, None, place);
+    assert_eq!(
+        w.arena.items[egg].obj.hatch_at, 0,
+        "an egg of nothing never hatches"
+    );
+}

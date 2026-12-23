@@ -98,12 +98,13 @@ fn call(s: &mut AgentSession, key: &str, answers: &[Answer]) -> Reply {
     s.command(CALL, &all)
 }
 
-const ROWS: [&str; 5] = [
+const ROWS: [&str; 6] = [
     "a monster",
     "a particular object in inventory",
     "the type of an object in inventory",
     "the type of an object upon the floor",
     "the type of an object on discoveries list",
+    "record an annotation for the current level",
 ];
 
 #[test]
@@ -116,7 +117,7 @@ fn the_call_menu_has_c_s_rows_and_keys() {
         assert_eq!(p.id, "select_menu:docallcmd");
         assert_eq!(p.text, "What do you want to name?");
         assert_eq!(texts(&p), ROWS);
-        assert_eq!(keys(&p), ["mC", "iy", "on", "f,", "d\\"]);
+        assert_eq!(keys(&p), ["mC", "iy", "on", "f,", "d\\", "al"]);
         let PromptKind::Menu { mode, .. } = p.kind else {
             unreachable!()
         };
@@ -131,8 +132,17 @@ fn the_call_menu_has_c_s_rows_and_keys() {
 #[test]
 fn an_empty_pack_hides_two_rows() {
     let p = ask(session(hero()).command(CALL, &[]));
-    assert_eq!(texts(&p), [ROWS[0], ROWS[3], ROWS[4]]);
-    assert_eq!(keys(&p), ["mC", "f,", "d\\"]);
+    assert_eq!(texts(&p), [ROWS[0], ROWS[3], ROWS[4], ROWS[5]]);
+    assert_eq!(keys(&p), ["mC", "f,", "d\\", "al"]);
+}
+
+// C: do_name.c docallcmd, dungeon.c donamelevel
+#[test]
+fn the_last_row_of_the_menu_names_the_level() {
+    let mut s = session(hero());
+    call(&mut s, "a", &[]);
+    let p = ask(s.command(Command::Answer, &[]));
+    assert_eq!(p.text, "What do you want to call this dungeon level?");
 }
 
 #[test]
@@ -349,9 +359,6 @@ struct Replay<'a> {
     cursor: Option<Coord>,
 }
 
-/// The rows of `docallcmd`'s menu that the engine leaves out.
-const NOT_MODELLED: [&str; 1] = ["record an annotation for the current level"];
-
 impl<'a> Replay<'a> {
     fn new(s: &'a mut AgentSession, cmd: Command) -> Self {
         let reply = s.command(cmd.clone(), &[]);
@@ -379,8 +386,6 @@ impl<'a> Replay<'a> {
     fn asked(&mut self, text: &str) {
         let p = self.prompt();
         assert_eq!(p.text, text);
-        self.menu
-            .retain(|row| !NOT_MODELLED.contains(&row.as_str()));
         if !self.menu.is_empty() {
             assert_eq!(texts(&p), self.menu);
             self.menu.clear();

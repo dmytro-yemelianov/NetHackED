@@ -16,7 +16,6 @@ use crate::world::{say, SimulationWorld};
 impl SimulationWorld {
     /// `hurtle_step`'s trap on the path (dothrow.c:944-966), never stopping
     /// short: `Some` of its return when the trap ends the step.
-    // not modelled: a magic portal (M6b) and the vibrating square (M6c)
     // C: dothrow.c hurtle_step
     pub(super) fn hurtle_trap(
         &mut self,
@@ -25,7 +24,13 @@ impl SimulationWorld {
         ev: &mut Vec<GameEvent>,
     ) -> Option<bool> {
         let ttyp = self.trap_at(at)?;
-        if ttyp == TrapType::Fire {
+        if ttyp == TrapType::MagicPortal {
+            self.dotrap(at, NO_TRAP_FLAGS, ev);
+            return Some(false);
+        } else if ttyp == TrapType::VibratingSquare {
+            say(ev, Messages::square_vibrates(self.locale));
+            self.dotrap(at, NO_TRAP_FLAGS, ev); // doesn't print messages
+        } else if ttyp == TrapType::Fire {
             self.dotrap(at, NO_TRAP_FLAGS, ev);
         } else if (is_pit(ttyp) || is_hole(ttyp)) && self.sokoban_rules() {
             // air currents overcome the recoil in Sokoban
@@ -60,7 +65,7 @@ impl SimulationWorld {
                 self.drown(events);
                 return true;
             }
-            let over = match tile.is_moat() {
+            let over = match self.is_moat(at) {
                 true => LiquidLine::OverMoat,
                 false => LiquidLine::OverPool,
             };

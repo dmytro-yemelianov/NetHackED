@@ -104,8 +104,8 @@ fn an_empty_square_says_what_cannot_be_picked_up() {
     for (tile, line) in [
         (Tile::Stairs { up: false }, stairs),
         (Tile::Stairs { up: true }, stairs),
-        (Tile::Altar { align }, altar),
-        (Tile::HighAltar { align }, altar),
+        (Tile::altar(align), altar),
+        (Tile::high_altar(align), altar),
         (door(DoorState::Open), "It won't come off the hinges."),
         (door(DoorState::Broken), nothing),
         (door(DoorState::NoDoor), nothing),

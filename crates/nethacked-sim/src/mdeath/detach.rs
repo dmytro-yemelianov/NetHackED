@@ -4,7 +4,6 @@
 use nethacked_arena::{ActorId, MApType, MON_DETACH};
 use nethacked_data::mondata;
 use nethacked_data::monsters::MonsterSound;
-use nethacked_types::BranchId;
 
 use crate::events::GameEvent;
 use crate::mkobj::species::Mndx;
@@ -65,7 +64,7 @@ impl SimulationWorld {
         }
         if due_to_death {
             if self.is_nemesis(mon) {
-                self.nemdead(mon, events);
+                self.nemdead(events);
             }
             // not modelled: leaddead, which the engine does in xkilled (M7)
             self.relobj(mon, 1, false, events);
@@ -79,7 +78,7 @@ impl SimulationWorld {
         if self.arena.actors[mon].mon.wormno != 0 {
             self.wormgone(mon); // C: mon.c m_detach
         }
-        if self.current_branch == BranchId::AstralPlane {
+        if self.in_endgame() {
             self.arena.actors[mon].mon.mstate |= MON_ENDGAME_FREE;
         }
         // C impossible() if it is already detached
@@ -99,20 +98,12 @@ impl SimulationWorld {
                 .is_some_and(|d| d.msound == MonsterSound::Nemesis)
     }
 
-    /// C `nemdead()` and what the nemesis carries: the engine's nemesis has
-    /// no pack (M7), so its quest artifact falls here, with the quest's line.
+    /// C `nemdead()`: the first time her nemesis dies she is told.
     // C: quest.c nemdead
-    fn nemdead(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
-        let quest = nethacked_core::get_role_quest_config_or_default(&self.role_name);
-        nethacked_core::attack_nemesis(&mut self.quest_state, 9999);
-        let art = nemesis_artifact(quest.role_name);
-        self.drop_nemesis_artifact(art, self.arena.actors[mon].coord);
-        let line = nethacked_i18n::Messages::quest_nemesis_defeat(
-            quest.nemesis_name,
-            quest.artifact_name,
-            self.locale,
-        );
-        crate::world::say(events, &line);
+    fn nemdead(&mut self, events: &mut Vec<GameEvent>) {
+        if nethacked_core::nemesis_dies(&mut self.quest_state) {
+            self.qt_pager("killed_nemesis", events);
+        }
     }
 
     /// C `relmon(mon, monst_list)`: `mon` leaves the map and the level; with
@@ -120,6 +111,13 @@ impl SimulationWorld {
     /// for the level its caller names (`to` is this level until then).
     // C: mon.c relmon
     pub fn relmon(&mut self, mon: ActorId, list: Option<MonList>) {
+        self.relmon_staying(mon, list, false);
+    }
+
+    /// [`Self::relmon`]; with `stays` the actor is still in the arena, off the map and without
+    /// its pack, beside its record in [`Self::migrating`].
+    // C: mon.c relmon
+    pub(crate) fn relmon_staying(&mut self, mon: ActorId, list: Option<MonList>, stays: bool) {
         let mut events = Vec::new(); // unstuck and seemimic say nothing here
         self.mon_leaving_level(mon, &mut events);
         if list != Some(MonList::Migrating) {
@@ -130,7 +128,15 @@ impl SimulationWorld {
         // C: the monster goes on `migrating_mons` with its pack, at its head;
         // `to` is this level until `migrate_to_level` names the one it goes to
         let here = (self.current_branch, self.depth);
-        let Some((actor, pack)) = self.unlink_mon(mon) else {
+        let left = if stays {
+            let pack = self.unlink_pack(mon);
+            let m = &mut self.arena.actors[mon];
+            m.coord = nethacked_types::Coord::new_unchecked(0, 0);
+            Some((m.clone(), pack))
+        } else {
+            self.unlink_mon(mon)
+        };
+        let Some((actor, pack)) = left else {
             return;
         };
         let nowhere = nethacked_arena::MCoord { x: 0, y: 0 };
@@ -144,6 +150,7 @@ impl SimulationWorld {
                 mtrack2: here,
                 mtrack1: nowhere,
                 mtrack0: nowhere,
+                stays: None,
             },
         );
     }
@@ -152,6 +159,7 @@ impl SimulationWorld {
     /// [`Self::fmon`]; a vault guard stays until his corridor is gone.
     // C: mon.c dmonsfree
     pub fn dmonsfree(&mut self) {
+        self.migrants_leave();
         for mon in self.fmon() {
             let m = &self.arena.actors[mon];
             if m.hp == 0 && !m.mon.isgd {
@@ -164,13 +172,18 @@ impl SimulationWorld {
     }
 }
 
-/// The quest artifact of a role's nemesis.
+/// The artifact of a role's quest, C `gu.urole.questarti`.
+// C: role.c roles
 pub(super) fn nemesis_artifact(role: &str) -> nethacked_data::ItemKindId {
     use nethacked_data::ItemKindId as K;
     match role.to_lowercase().as_str() {
         "valkyrie" => K::ART_ORB_OF_FATE,
         "wizard" => K::ART_EYE_OF_THE_AETHIOPICA,
         "barbarian" => K::ART_HEART_OF_AHRIMAN,
+        "caveman" => K::ART_SCEPTRE_OF_MIGHT,
+        "priest" => K::ART_MITRE_OF_HOLINESS,
+        "ranger" => K::ART_LONGBOW_OF_DIANA,
+        "samurai" => K::ART_TSURUGI_OF_MURAMASA,
         "knight" => K::ART_MAGIC_MIRROR_OF_MERLIN,
         "monk" => K::ART_EYES_OF_THE_OVERWORLD,
         "rogue" => K::ART_MASTER_KEY_OF_THIEVERY,

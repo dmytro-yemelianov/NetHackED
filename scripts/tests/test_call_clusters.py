@@ -183,7 +183,7 @@ class SourceTests(Base):
         ms = cc.milestones("## Done\n| v0.11.0 | M6a traps |\n" + text + "| v0.12.0 | M6b | rooms |\n")
         self.assertEqual([m for m in ms if m.startswith("M6")], ["M6a", "M6b", "M6c"])
         self.assertEqual([ms[m][1] for m in ("M6a", "M6b", "M6c")], [True, False, False])
-        self.assertIn("trap.c", ms["M6a"][2])
+        self.assertEqual(ms["M6a"][2], [])  # shipped: its files are done in c_file_milestones.toml
         self.assertIn("sp_lev.c", ms["M6b"][2])
         self.assertIn("mkmaze.c", ms["M6c"][2])
 

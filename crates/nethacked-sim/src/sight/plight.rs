@@ -66,8 +66,8 @@ pub struct HeroPlight {
     /// teleport.c:490, monmove.c:1651).
     // not modelled: set also by drop_ball (ball.c:929) and float_down
     // (trap.c:4077), the ball and chain (M7); savebones (bones.c:561), the
-    // hero off the map while bones are saved (M7); flip_level (sp_lev.c:907),
-    // flipped levels (M7); move_into_trap (trap.c:5407), #untrap (M7)
+    // hero off the map while bones are saved (M7); move_into_trap (trap.c:5407),
+    // #untrap (M7)
     pub ux0: i16,
     pub uy0: i16,
 }

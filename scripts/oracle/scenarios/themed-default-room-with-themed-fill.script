@@ -1,0 +1,14 @@
+; themed-default-room-with-themed-fill: room 'Default room with themed fill' of themerms.lua (nh.debug_themerm)
+@levels
+@nodebug
+@state
+@lua -
+@themerm Default room with themed fill
+@want \A(?!.*^level mark enter)(?=.*^level mark end)(?=.*^msg oracle kit: themed room made$)
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv The_Dungeons_of_Doom 6

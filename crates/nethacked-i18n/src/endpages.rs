@@ -230,44 +230,6 @@ impl Messages {
         }
     }
 
-    /// C `dungeon.c print_mapseen`: the dungeon heading, "%s:" alone
-    /// (`levels` `None`: only the entry level reached) or "%s: levels %d
-    /// to %d".
-    pub fn overview_dungeon(
-        dungeon: &str,
-        levels: Option<(i32, i32)>,
-        up: bool,
-        locale: Locale,
-    ) -> String {
-        match (levels, up, locale) {
-            (None, ..) => format!("{dungeon}:"),
-            (Some((lo, hi)), false, Locale::En) => format!("{dungeon}: levels {lo} to {hi}"),
-            (Some((lo, hi)), true, Locale::En) => format!("{dungeon}: levels {hi} up to {lo}"),
-            (Some((lo, hi)), false, Locale::Uk) => format!("{dungeon}: рівні від {lo} до {hi}"),
-            (Some((lo, hi)), true, Locale::Uk) => {
-                format!("{dungeon}: рівні від {hi} вгору до {lo}")
-            }
-        }
-    }
-
-    /// C `print_mapseen`: a level line; `here` marks the final level with
-    /// C's "<- You %s here." by key: "are", "left" ("left from") or "were".
-    pub fn overview_level(level: i32, here: Option<&str>, locale: Locale) -> String {
-        let mark = match (here, locale) {
-            (None, _) => "",
-            (Some("are"), Locale::En) => " <- You are here.",
-            (Some("left"), Locale::En) => " <- You left from here.",
-            (Some(_), Locale::En) => " <- You were here.",
-            (Some("are"), Locale::Uk) => " <- Ви тут.",
-            (Some("left"), Locale::Uk) => " <- Звідси ви пішли.",
-            (Some(_), Locale::Uk) => " <- Тут ви були.",
-        };
-        match locale {
-            Locale::En => format!("   Level {level}:{mark}"),
-            Locale::Uk => format!("   Рівень {level}:{mark}"),
-        }
-    }
-
     /// C `topten`: the line above the list. `rank` is the new entry's
     /// place; `None` with `previous` is "didn't beat".
     pub fn topten_place(rank: i64, entrymax: i64, locale: Locale) -> String {

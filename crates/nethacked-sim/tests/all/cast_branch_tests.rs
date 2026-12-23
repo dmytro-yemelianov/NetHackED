@@ -91,7 +91,7 @@ fn a_shower_of_missiles_bounces_off_magic_resistance_and_scuffs_the_floor() {
     let here = w.hero_coord();
     w.level
         .engravings
-        .insert(here, Engraving::new("Elbereth", EngravingMedium::Dust(0)));
+        .insert(here, Engraving::new("Elbereth", EngravingMedium::Dust));
     let draws: &[(&str, &[i64], i64)] = &[
         ("rn2", &[100], 50),
         ("d", &[6, 6], 12),

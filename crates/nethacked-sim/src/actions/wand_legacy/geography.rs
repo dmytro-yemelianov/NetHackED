@@ -51,9 +51,6 @@ impl Geography for LegacyGeography<'_> {
             false
         }
     }
-    fn collapse_drawbridge(&mut self, coord: Coord) {
-        self.level.set_tile(coord, Tile::Moat);
-    }
     fn break_door(&mut self, coord: Coord) {
         self.level.get_tile_mut(coord).break_door();
     }

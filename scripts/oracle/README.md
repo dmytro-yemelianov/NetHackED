@@ -69,6 +69,9 @@ Environment:
 
 Game rules are untouched.
 
+A hunk that adds lines to a file whose draws the traces name (`@function file:line`) ends with
+`#line N`, so those numbers stay what the stored traces hold (O1, M6b).
+
 ## The state code (O5)
 
 `oraclestate.h` is a file of the kit, not of the patch: `build.sh` copies it to
@@ -117,6 +120,13 @@ NetHack's `nh.random` (dat/nhlib.lua:5), so it uses the same generator. A seed m
 from the trace's name does not depend on the platform or on Python's hash
 randomisation. `coverage.sh` records with the same seeds, so its table is about the
 stored traces. Test: `python3 -m unittest scripts/tests/test_oracle_record.py`.
+
+## Forced themes (O1, X2)
+
+`@themerm` and `@themermfill` set `nh.debug_themerm`. The patched `dat/themerms.lua` of the kit's
+copy prints `oracle kit: themed room made` or `oracle kit: themed fill made` when the forced room
+or fill ran, and the `themed-*` scenarios `@want` that line: a seed where C found the fill not
+eligible in every room (the lamp of `Light source` needs an unlit room) is searched again.
 
 ## Plain levels (O1)
 
@@ -191,6 +201,21 @@ Two switches and three script commands, all **named deviations from C** where th
   C makes no level in the recorded part; `tele-level-random`, `push-level-teleport`, `throne-kick` and
   `throne-sit-*` can change level by C's own draw, and then C makes it.
 
+## Levels of the dungeon (O1, M6b)
+
+`@nodebug` sets the kit switch `NH_ORACLE_NODEBUG`: `flags.debug` is 0 around `init_dungeons`
+and `mklev`, `makemaz` still reads `SPLEVTYPE` and `nh.debug_themerm` still reads `THEMERM` and
+`THEMERMFILL` (`@splevtype`, `@themerm`, `@themermfill` set them). `@levels` writes the trace to
+`tests/oracle/traces/levels/`. The C side is `orclevel.h`; `levels.py` holds the rest of the
+recorder's part, and `gen_levels.py` wrote the scenarios `splev-*`, `rogue-*`, `maze-*`,
+`level-real-*`, `themed-*` and `zoo-*`.
+
+The script item `mklv NAME [N]` makes a level as `#wizmakemap` does (`makemap_prepost`, then
+`mklev`), at its own place: `NAME` is a special level's proto (the level `N` below it, 0 by
+default: `mklv medusa 1`) or a dungeon's name with `_` for spaces and its level (`mklv
+The_Gnomish_Mines 1`; `-1` the last). The hero stands off the map. A place the game does not have
+(no Big Room) is an error, which `@reseed` turns into the next seed.
+
 ## Adding a scenario
 
 A scenario is `scenarios/<name>.lua` and `scenarios/<name>.script`.
@@ -214,13 +239,14 @@ The script, one line each (`;` starts a comment):
 | `key X` | one key: a character, `^X`, `\n`, `\e` |
 | `keys STR` | one key per character, e.g. `keys 20s` |
 | `ext NAME` | an extended command; send `key #` first |
-| `line TEXT` | the answer to a `getlin` prompt |
+| `line TEXT` | the answer to a `getlin` prompt; `line \s` is one space |
 | `yn X` | the answer to a yes/no, `getobj` or direction prompt |
 | `yn $` | the last letter the prompt offers, i.e. the item added last (starting kits vary, so letters do); the gold where only `$` is offered |
 | `yn-default X` | the answer to every later prompt the script does not answer |
 | `pick LETTERS` | the rows to select in the menu C shows next, by the letters tty gives them (`a`-`z`, `A`-`Z` down the selectable rows C leaves unlettered); it must be the line right after the input that brings up the menu. Without it a menu selects nothing |
 | `mkmon M X Y F` | call `makemon(&mons[M], X, Y, F)` (M is `-` for NULL; F is hex flags) from the script, with no game command; used by `makemon-all` and `makemon-random`. The trace shows `cmd mkmon ...`, then the draws and the `call makemon` block |
 | `makedog` | call `makedog()`: the pet of `@pet`, beside the hero |
+| `mapseen` | make the #overview record of the level anew (`init_mapseen`): a staging file's `des.reset_level` drops it, so #annotate and #overview would say nothing of the level. After `setup` |
 | `monset NAME FIELD N` | change every monster of the species NAME (underscore for space): `hp`, `hpmax`, `tame` (1: `tamedog`), `asleep` (`msleeping`), `peaceful`, `traps` (`mtrapseen` bits), `flee` (N turns, 0: until it stops itself). A species no monster has fails the recording. The change shows in the next state lines. `des.monster` has no hit points or tameness |
 | `stash`, `trapset X Y once N`, `maketrap X Y T` | see *Terrain scenes* |
 | `hungry N` | each pet's `hungrytime` becomes `moves + N` (N may be negative: a hungry pet) |
@@ -236,6 +262,7 @@ A script may start with `@key value` lines. Besides the character keys:
 | `@log start` | log from process start: the driver turns logging on before the first draw (`NH_RNGLOG_ON`), the `step` marks and the whole of `newgame()` are in the trace, and the first `probe` is the header's |
 | `@lua NAME` | the Lua file `setup` loads and the header names, when it is not the scenario's own; `-` for none (the real game, no staging) |
 | `@nowizard` | no debug mode in the recorded part (*Terrain scenes*) |
+| `@levels`, `@nodebug`, `@splevtype X`, `@themerm X`, `@themermfill X` | *Levels of the dungeon* above |
 | `@keep STEP ...` | keep the draws of these steps of `newgame()` too (`mklev`; `newgame_end` holds every draw after it, so a level made by `^V`) (`level-traps-*`) |
 | `@plainlevel [topologize\|fill]` | the scenario's levels are made by C without themed rooms and without debug mode (O1, below): sets `NH_ORACLE_PLAINLEVEL` to `1`, `topologize` or `fill` |
 | `@until REGEX` | with `@runs N`: stop at the first run whose trace matches (`startup-valkyrie`: two food rations) |

@@ -17,8 +17,8 @@ mod turn;
 
 const HERO: Coord = Coord::new_unchecked(20, 10);
 const NEXT: Coord = Coord::new_unchecked(21, 10);
-/// One square past the range of `zap`: the engine's zap bounces off a nearer
-/// closed door. not modelled: bhit's own range and its stop at a door (M7)
+/// One square past the path of `zap`, the last that striking comes to.
+/// not modelled: bhit's own range (M7)
 const DOOR: Coord = Coord::new_unchecked(27, 10);
 
 /// A Valkyrie, who knows no wand, alone in an open room with an empty pack.
@@ -202,7 +202,7 @@ fn a_breaking_door_is_seen_or_heard() {
 fn a_destroyed_drawbridge_teaches_even_the_blind() {
     let mut w = hero();
     let id = wand(&mut w, K::WAN_STRIKING, true);
-    w.level.set_tile(NEXT, Tile::Drawbridge { open: true });
+    w.level.set_tile(NEXT, Tile::drawbridge_of(true, 3));
     blind(&mut w);
     let urexp = w.progress.urexp;
     zap(&mut w, id, Direction::East);
@@ -211,13 +211,123 @@ fn a_destroyed_drawbridge_teaches_even_the_blind() {
     assert_eq!(w.progress.urexp, urexp);
 }
 
+/// The bridge on `span`, down if `open`, with its portcullis `gate` to the east of it.
+fn drawbridge(w: &mut SimulationWorld, span: Coord, open: bool) -> Coord {
+    let gate = span.step(Direction::East).unwrap();
+    let state = DoorState::NoDoor;
+    let wall = match open {
+        true => Tile::Door {
+            state,
+            trapped: false,
+        },
+        false => Tile::DrawbridgeWall,
+    };
+    w.level.set_tile(span, Tile::drawbridge_of(open, 2)); // DB_EAST
+    w.level.set_tile(gate, wall);
+    gate
+}
+
+/// GR24-1. C `zap_map`: the span of a raised bridge is no target. The bolt flies on over it, and
+/// strikes who swims there.
+// C: zap.c zap_map, bhit
+#[test]
+fn a_bolt_across_a_raised_drawbridge_leaves_it() {
+    let span = NEXT.step(Direction::South).unwrap();
+    for swims in [false, true] {
+        let mut w = hero();
+        let id = wand(&mut w, K::WAN_STRIKING, true);
+        let gate = drawbridge(&mut w, span, false);
+        let mon = target(&mut w);
+        let beyond = span.step(Direction::SouthEast).unwrap();
+        w.arena.actors[mon].coord = if swims { span } else { beyond };
+        zap(&mut w, id, Direction::SouthEast);
+        assert_eq!(*w.level.get_tile(span), Tile::drawbridge_of(false, 2));
+        assert_eq!(*w.level.get_tile(gate), Tile::DrawbridgeWall);
+        assert!(w.arena.actors[mon].hp < 500, "struck, swims {swims}");
+    }
+    let mut w = hero();
+    let id = wand(&mut w, K::WAN_STRIKING, true);
+    drawbridge(&mut w, span, false);
+    zap(&mut w, id, Direction::SouthEast);
+    assert!(!w.oc_name_known(K::WAN_STRIKING));
+}
+
+/// C `zap_map`: the portcullis is a target, raised or down, and so is the span of a lowered
+/// bridge; the bolt flies on past what it broke.
+// C: zap.c zap_map, bhit
+#[test]
+fn a_bolt_breaks_a_drawbridge_at_its_span_or_its_portcullis() {
+    let ahead = NEXT.step(Direction::East).unwrap();
+    // straight at the raised bridge, at the lowered one, and across the open gate alone
+    for (open, span, dir) in [
+        (false, NEXT, Direction::East),
+        (false, ahead, Direction::East),
+        (true, NEXT, Direction::East),
+        (
+            true,
+            HERO.step(Direction::North).unwrap(),
+            Direction::NorthEast,
+        ),
+    ] {
+        let mut w = hero();
+        let id = wand(&mut w, K::WAN_STRIKING, true);
+        let gate = drawbridge(&mut w, span, open);
+        let mon = target(&mut w);
+        let past = gate.step(dir).unwrap();
+        w.arena.actors[mon].coord = past;
+        zap(&mut w, id, dir);
+        assert_eq!(*w.level.get_tile(span), Tile::Moat, "{open} {span:?}");
+        assert!(matches!(w.level.get_tile(gate), Tile::Door { .. }));
+        assert!(w.oc_name_known(K::WAN_STRIKING));
+        assert!(w.arena.actors[mon].hp < 500, "{open} {span:?}");
+    }
+}
+
+/// GR24-9. C `bhit`: `closed_door` is asked after `doorlock` broke the door, so the bolt flies on:
+/// it breaks a second door too, and strikes who stands behind them.
+// C: zap.c bhit, lock.c doorlock
+#[test]
+fn a_bolt_flies_on_through_the_doors_it_breaks() {
+    let behind = |n: usize| Coord::new_unchecked(NEXT.x + n, NEXT.y);
+    for state in [DoorState::Closed, DoorState::Locked] {
+        let mut w = hero();
+        let id = wand(&mut w, K::WAN_STRIKING, true);
+        for at in [NEXT, behind(2)] {
+            let trapped = false;
+            w.level.set_tile(at, Tile::Door { state, trapped });
+        }
+        let mon = target(&mut w);
+        w.arena.actors[mon].coord = behind(3);
+        zap(&mut w, id, Direction::East);
+        for at in [NEXT, behind(2)] {
+            let tile = w.level.get_tile(at);
+            let state = DoorState::Broken;
+            assert!(matches!(tile, Tile::Door { state: s, .. } if *s == state));
+        }
+        assert!(w.arena.actors[mon].hp < 500, "struck behind {state:?}");
+    }
+    // a wall behind the door stops it
+    let mut w = hero();
+    let id = wand(&mut w, K::WAN_STRIKING, true);
+    let door = Tile::Door {
+        state: DoorState::Closed,
+        trapped: false,
+    };
+    w.level.set_tile(NEXT, door);
+    w.level.set_tile(behind(1), Tile::Stone);
+    let mon = target(&mut w);
+    w.arena.actors[mon].coord = behind(2);
+    zap(&mut w, id, Direction::East);
+    assert_eq!(w.arena.actors[mon].hp, 500);
+}
+
 /// C dbridge.c:924-929 `destroy_drawbridge`: the boulder on it falls after it,
 /// and fills the moat or sinks.
 #[test]
 fn a_boulder_goes_down_with_the_drawbridge() {
     let mut w = hero();
     let id = wand(&mut w, K::WAN_STRIKING, true);
-    w.level.set_tile(NEXT, Tile::Drawbridge { open: true });
+    w.level.set_tile(NEXT, Tile::drawbridge_of(true, 3));
     let floor = ItemLocation::Floor(NEXT);
     let boulder = w
         .ruleset

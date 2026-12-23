@@ -12,6 +12,8 @@ use nethacked_types::{BranchId, Coord, DoorState, Tile, TrapRecord, TrapType, Tr
 
 #[path = "support/one_hero.rs"]
 mod one_hero;
+#[path = "support/made.rs"]
+mod support_made;
 
 /// A floor square away from the hero, without a trap.
 fn floor(w: &SimulationWorld) -> Coord {
@@ -86,7 +88,7 @@ fn a_pit_or_a_hole_changes_its_square() {
         (Tile::Throne { looted: true }, Tile::Room),
         (Tile::Stone, Tile::Corr),
         (Tile::SecretCorr, Tile::Corr),
-        (Tile::Wall { horizontal: true }, doorway.clone()),
+        (Tile::HWALL, doorway.clone()),
         (
             Tile::SecretDoor {
                 locked: true,
@@ -103,7 +105,7 @@ fn a_pit_or_a_hole_changes_its_square() {
         w.deltrap(at, e);
     }
     w.level.flags.is_cavernous_lev = true;
-    w.level.set_tile(at, Tile::Wall { horizontal: false });
+    w.level.set_tile(at, Tile::VWALL);
     assert!(w.maketrap(at, TrapType::Pit, e));
     assert_eq!(*w.level.get_tile(at), Tile::Corr);
     // a fountain under a new hole is counted no more
@@ -143,10 +145,15 @@ fn a_hole_knows_where_it_leads() {
     }
     assert!((n * 65 / 100..n * 85 / 100).contains(&next), "{next}");
     // before the invocation the vibrating square's level is the bottom
-    (w.current_branch, w.depth) = (BranchId::Gehennom, 4);
+    support_made::stand_at_invocation(&mut w);
+    let square = w.depth as i16;
+    w.depth -= 1;
     for _ in 0..20 {
         assert!(w.maketrap(at, TrapType::Hole, e));
-        assert_eq!(w.level.traps[&at].dst, Some((BranchId::Gehennom as i16, 5)));
+        assert_eq!(
+            w.level.traps[&at].dst,
+            Some((BranchId::Gehennom as i16, square))
+        );
     }
 }
 
@@ -251,7 +258,9 @@ fn a_corpse_and_ice_keep_their_timers_through_a_save_and_a_trip() {
     w = load(&w);
     assert_eq!(due(&w), [rots, melts]);
     // down, on a level that is there, and back
-    let level = w.level.clone();
+    let mut level = w.level.clone();
+    let up = level.stairs.iter_mut().find(|s| s.up).unwrap();
+    up.tolev = (BranchId::DungeonsOfDoom as i16, 1);
     let (monsters, items) = (vec![], vec![]);
     let there = StoredLevel {
         tmstamp: 0,

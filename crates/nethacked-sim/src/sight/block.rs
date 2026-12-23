@@ -38,7 +38,7 @@ impl SimulationWorld {
                 tile.is_obstructed()
                     || matches!(tile, Tile::Cloud | Tile::LavaWall)
                     || tile.is_waterwall()
-                    || (self.plight.uinwater && tile.is_moat())
+                    || (self.plight.uinwater && self.is_moat(c))
             }
         }
     }
@@ -97,12 +97,6 @@ impl SimulationWorld {
             }
         }
         opaque
-    }
-
-    /// C `viz_clear` and its pointers for the level as it is.
-    // C: part of `vision_reset` (vision.c)
-    pub(super) fn clear_grid(&self, things: &Squares) -> ClearGrid {
-        clear_grid_of(&self.opaque_terrain(), things)
     }
 
     /// C `block_point(x, y)` (vision.c): a door, a boulder or a mimic now

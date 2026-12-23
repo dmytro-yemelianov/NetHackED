@@ -4,7 +4,7 @@ use nethacked_arena::{ActorId, ActorRecord};
 use nethacked_core::EngravingMedium;
 use nethacked_data::mondata::*;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
-use nethacked_types::{BranchId, Coord, Tile};
+use nethacked_types::{Coord, Tile};
 
 use crate::world::SimulationWorld;
 
@@ -34,10 +34,7 @@ impl SimulationWorld {
         if auditory_scare {
             return true;
         }
-        let altar = matches!(
-            self.level.get_tile(c),
-            Tile::Altar { .. } | Tile::HighAltar { .. }
-        );
+        let altar = matches!(self.level.get_tile(c), Tile::Altar { .. });
         (altar && (mdat.glyph == 'V' || self.is_vampshifter(mon)))
             || self.sobj_at(K::SCR_SCARE_MONSTER, c)
             || (self.elbereth_guards(c, m) && mdat.id != Some(M::MINOTAUR))
@@ -49,21 +46,16 @@ impl SimulationWorld {
     fn elbereth_guards(&self, c: Coord, m: &ActorRecord) -> bool {
         // sengr_at is strict here: the whole text, in any letter case
         // not modelled: an engraving not finished yet (engr_time, M7)
-        let written = (self.level.get_engraving(c)).is_some_and(|e| {
+        let ep = self.level.get_engraving(c).filter(|e| {
             e.medium != EngravingMedium::Headstone && e.text.eq_ignore_ascii_case("Elbereth")
         });
-        // not modelled: ep->guardobjects, the Elbereth that guards what lies
-        // on it (the engine's engravings do not have it; M6b)
+        let Some(ep) = ep else {
+            return false;
+        };
         let guarded = c == self.hero_coord()
-            || (self.displaced() && (m.mon.mux, m.mon.muy) == (c.x as i16, c.y as i16));
-        // C Inhell and In_endgame: Vlad's Tower is not hellish (dungeon.lua)
-        let too_far = matches!(
-            self.current_branch,
-            BranchId::Gehennom | BranchId::WizardsTower | BranchId::AstralPlane
-        );
-        written
-            && guarded
-            && !too_far
-            && !(m.mon.isshk || m.mon.isgd || !m.mon.mcansee || m.is_peaceful)
+            || (self.displaced() && (m.mon.mux, m.mon.muy) == (c.x as i16, c.y as i16))
+            || (ep.guardobjects && !self.arena.items_at_floor(c).is_empty());
+        let too_far = self.inhell() || self.in_endgame();
+        guarded && !too_far && !(m.mon.isshk || m.mon.isgd || !m.mon.mcansee || m.is_peaceful)
     }
 }

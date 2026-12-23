@@ -5,8 +5,9 @@ use std::sync::Arc;
 
 use nethacked_data::mondata;
 use nethacked_data::ruleset::MonsterDef;
-use nethacked_types::{BranchId, Coord, Tile, COLNO, ROWNO};
+use nethacked_types::{BranchId, Coord, COLNO, ROWNO};
 
+use crate::mklev::coord_of;
 use crate::mkobj::species::Mndx;
 use crate::mon_types::MmFlags;
 use crate::world::SimulationWorld;
@@ -120,19 +121,14 @@ impl SimulationWorld {
         None
     }
 
-    /// The stairs of the level to another one of its dungeon, the newest
-    /// first (C `gs.stairs`: up, then down), each taken one time in two.
+    /// A stairway of the level to another one of its dungeon, each taken one time in two.
     // C: makemon.c makemon_rnd_goodpos
     fn stairs_at_random(&mut self) -> Option<Coord> {
-        for (at, up) in [
-            (self.level.stairs_up, true),
-            (self.level.stairs_down, false),
-        ] {
-            let is_stairs = *self.level.get_tile(at) == Tile::Stairs { up };
-            // the way up from the first level of a dungeon leaves it
-            let same_dungeon = !up || self.depth > 1;
-            if is_stairs && same_dungeon && self.rn2(2) == 0 {
-                return Some(at);
+        let dnum = self.u_uz().dnum;
+        for at in 0..self.level.stairs.len() {
+            let stway = self.level.stairs[at];
+            if stway.tolev.0 == dnum && self.rn2(2) == 0 {
+                return Some(coord_of(&stway));
             }
         }
         None

@@ -5,11 +5,13 @@
 mod walk;
 
 use nethacked_arena::ActorId;
-use nethacked_data::MonsterSpeciesId as M;
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
+use nethacked_dungeon::room::{rtype, Rect, Room, RoomType, ROOMOFFSET};
+use nethacked_dungeon::SqRoom;
 use nethacked_sim::oracle::Draw;
 use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
 use nethacked_types::{Coord, Direction, Tile, TrapType};
-use walk::{at, room, set_trap, spawn, HERO};
+use walk::{at, drop_at, room, set_trap, spawn, HERO};
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
@@ -136,4 +138,59 @@ fn the_refusals_come_in_c_order() {
         said[0],
         "You stop.  Your little dog doesn't want to swap places."
     );
+}
+
+/// GR24-8. After the swap `spoteffects(TRUE)`, as after any step: the trap under the pet springs for
+/// her, she looks at what lies there (`pickup(1)`, with C's default `autopickup` off), and she
+/// enters the room.
+// C: hack.c:2980 domove_core
+#[test]
+fn the_square_of_the_pet_does_to_her_what_it_does_after_a_step() {
+    let swap = |w: &mut SimulationWorld| {
+        pet(w, M::LITTLE_DOG, EAST);
+        let said = step(w, Direction::East, &[draw("rn2", 7, 3)]);
+        assert_eq!(said[0], "You swap places with your little dog.");
+        assert_eq!(w.hero_coord(), EAST);
+        said.get(1).cloned().unwrap_or_default()
+    };
+    let mut w = room();
+    set_trap(&mut w, EAST, TrapType::Arrow);
+    let trap = swap(&mut w);
+    let mut w = room();
+    drop_at(&mut w, EAST, K::DAGGER);
+    let look = swap(&mut w);
+    let mut w = room();
+    let mut zoo = Room::new(Rect::new(EAST.x, EAST.y, 1, 1), RoomType::Normal);
+    (zoo.rtype, zoo.orig_rtype) = (rtype::ZOO, rtype::ZOO);
+    w.level.rooms = vec![zoo];
+    w.level.nroom = 1;
+    let sq = SqRoom {
+        roomno: ROOMOFFSET,
+        ..Default::default()
+    };
+    w.level.sq.insert(EAST, sq);
+    let then = [trap, look, swap(&mut w)];
+    let as_c = [
+        "An arrow shoots out at you!",
+        "You see here a +0 dagger.",
+        "Welcome to David's treasure zoo!",
+    ];
+    assert_eq!(then, as_c);
+}
+
+/// The swap C refuses ends without `spoteffects`, for `u.umoved` stays off.
+// C: hack.c:2963 domove_core
+#[test]
+fn a_refused_swap_does_nothing_to_her_on_her_own_square() {
+    let mut w = room();
+    let here = at(HERO.0, HERO.1);
+    set_trap(&mut w, here, TrapType::Arrow);
+    drop_at(&mut w, here, K::DAGGER);
+    pet(&mut w, M::LITTLE_DOG, EAST);
+    let said = step(&mut w, Direction::East, &[draw("rn2", 7, 3)]);
+    let refused = "You stop.  Your little dog doesn't want to swap places.";
+    assert_eq!(said[0], refused);
+    let more = |l: &String| l.contains("arrow") || l.contains("dagger");
+    assert!(!said.iter().any(more), "{said:?}");
+    assert_eq!(w.hero_coord(), here);
 }

@@ -32,19 +32,10 @@ const TRACES: [&str; 25] = [
     "trap-seen-escape",
 ];
 
-/// C's makemon returns at once on a level whose `rndmongen` is off
-/// (makemon.c:1168), and the engine's levels have no such flag.
-const NO_RNDMONGEN: &str = "a level without random monsters, rndmongen (M6c)";
-
 /// Where a replay ends: the trace, its command, a word of the difference and
 /// what owns it.
-const STOPS: [(&str, usize, &str, &str); 5] = [
-    ("trap-arrow-mon", 3, "makemon", NO_RNDMONGEN),
-    ("trap-bear-mon", 0, "makemon", NO_RNDMONGEN),
-    ("trap-dart-mon", 2, "makemon", NO_RNDMONGEN),
-    ("trap-mon-unseen", 2, "makemon", NO_RNDMONGEN),
-    ("trap-polymorph-hero", 0, "polyself", "polyself (M7)"),
-];
+const STOPS: [(&str, usize, &str, &str); 1] =
+    [("trap-polymorph-hero", 0, "polyself", "polyself (M7)")];
 
 // C: trap.c dotrap, mintrap, trapeffect_*
 #[test]

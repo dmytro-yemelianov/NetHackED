@@ -14,6 +14,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::command::{refuse, Answer, Plan, Prompt, PromptKind, Reply};
+use crate::endpages::lines_of_events;
 use crate::getobj::Answers;
 use crate::session::AgentSession;
 
@@ -157,9 +158,13 @@ fn locale_of(value: &Value) -> Locale {
 fn welcome_back(w: &SimulationWorld) -> Vec<String> {
     let g = Greeting::of(w);
     let (race, role) = (&g.race, &g.role);
-    vec![Messages::welcome_back(
-        g.hello, g.name, race, role, w.locale,
-    )]
+    let welcome = Messages::welcome_back(g.hello, g.name, race, role, w.locale);
+    let mut events = Vec::new();
+    w.hellish_smoke_mesg(&mut events);
+    let mut lines = vec![welcome];
+    lines.extend(lines_of_events(events));
+    lines.extend(w.level_annotation());
+    lines
 }
 
 /// The words C's greetings (`allmain.c welcome`) name the hero by.

@@ -76,6 +76,9 @@ pub struct ObjState {
     /// record's `corpse_species`, and `ItemRecord::is_corpse()` does not read
     /// this field, so no reader of corpses sees an egg.
     pub corpsenm: Option<CorpseSpecies>,
+    /// The turn C's `HATCH_EGG` timer of an egg runs out, 0 without one.
+    #[serde(skip_serializing_if = "is_never")]
+    pub hatch_at: u64,
     /// C `owornmask` of an object a monster wears or wields: the bits of
     /// `WornMask` (a `u32`, because this crate does not depend on
     /// `nethacked-data`). The hero's objects keep theirs in `worn`. The object
@@ -94,24 +97,15 @@ pub struct ObjState {
     pub omailcmd: Option<String>,
 }
 
+fn is_never(turn: &u64) -> bool {
+    *turn == 0
+}
+
 fn is_zero(value: &u32) -> bool {
     *value == 0
 }
 
 impl ObjState {
-    // C: mkobj.c newoextra (an object with no extension: every part `None`)
-    pub fn newoextra() -> Self {
-        Self::default()
-    }
-
-    // C: mkobj.c init_oextra
-    pub fn init_oextra(&mut self) {
-        self.oname = None;
-        self.omonst = None;
-        self.omid = None;
-        self.omailcmd = None;
-    }
-
     // C: do_name.c new_oname
     pub fn new_oname(&mut self, name: &str) {
         self.oname = Some(name.to_string());
@@ -122,29 +116,9 @@ impl ObjState {
         self.oname = None;
     }
 
-    // C: mkobj.c newomid
-    pub fn newomid(&mut self, m_id: u32) {
-        self.omid = Some(m_id);
-    }
-
     // C: mkobj.c free_omid
     pub fn free_omid(&mut self) {
         self.omid = None;
-    }
-
-    // C: mkobj.c newomonst
-    pub fn newomonst(&mut self, mon: crate::ActorRecord) {
-        self.omonst = Some(Box::new(mon));
-    }
-
-    // C: mkobj.c new_omailcmd
-    pub fn new_omailcmd(&mut self, cmd: &str) {
-        self.omailcmd = Some(cmd.to_string());
-    }
-
-    // C: mkobj.c free_omailcmd
-    pub fn free_omailcmd(&mut self) {
-        self.omailcmd = None;
     }
 
     /// Whether this is the staged state (the wire omits it).
@@ -177,6 +151,7 @@ impl Default for ObjState {
             wishedfor: false,
             oname: None,
             corpsenm: None,
+            hatch_at: 0,
             owornmask: 0,
             unpaid: false,
             no_charge: false,

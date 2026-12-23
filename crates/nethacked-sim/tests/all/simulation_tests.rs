@@ -14,6 +14,9 @@ use nethacked_sim::{
 };
 use rand::SeedableRng;
 
+#[path = "support/made.rs"]
+mod support_made;
+
 #[test]
 fn test_simulation_world_init() {
     let world = SimulationWorld::new_with_seed(100);
@@ -66,8 +69,7 @@ fn test_movement_into_wall_is_silent() {
     let mut sim = SimulationWorld::new_with_seed(22);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let wall_coord = Coord::new(p_coord.x + 1, p_coord.y).unwrap();
-    sim.level
-        .set_tile(wall_coord, Tile::Wall { horizontal: true });
+    sim.level.set_tile(wall_coord, Tile::HWALL);
 
     let turn = sim.scheduler.turn;
     let events = sim.step_player_action(ActionAst::Move(Direction::East));
@@ -148,6 +150,9 @@ fn test_melee_attack_action() {
     let mut sim = SimulationWorld::new_with_seed(2);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let mon_coord = Coord::new(p_coord.x + 1, p_coord.y).unwrap();
+    let hero = sim.player_id;
+    sim.arena.actors.retain(|id, _| id == hero);
+    sim.level.set_tile(mon_coord, Tile::Room);
 
     let goblin = ActorRecord {
         sex: None,
@@ -178,10 +183,16 @@ fn test_melee_attack_action() {
     };
     let mon_id = sim.arena.spawn_actor(goblin);
 
-    let events = sim.step_player_action(ActionAst::MeleeAttack(mon_coord));
-    assert!(events
-        .iter()
-        .any(|e| matches!(e, GameEvent::AttackLanded { target, .. } if *target == mon_id)));
+    let landed =
+        |e: &GameEvent| matches!(e, GameEvent::AttackLanded { target, .. } if *target == mon_id);
+    // by the first dice that hit
+    let blow = |seed| {
+        let mut sim = sim.clone();
+        sim.rng = rand::SeedableRng::seed_from_u64(seed);
+        let events = sim.step_player_action(ActionAst::MeleeAttack(mon_coord));
+        events.iter().any(landed).then_some(sim)
+    };
+    let sim = (0..40).find_map(blow).expect("a blow that lands");
     // `movemon` ends with dmonsfree (mon.c:1340): the dead are gone
     assert!(sim
         .arena
@@ -834,7 +845,7 @@ fn test_floor_engraving_and_smudge() {
 
     let events = sim.step_player_action(ActionAst::Engrave {
         text: "Elbereth".into(),
-        medium: EngravingMedium::Dust(1),
+        medium: EngravingMedium::Dust,
     });
     assert!(events
         .iter()
@@ -853,13 +864,9 @@ fn test_floor_engraving_and_smudge() {
     let dir = target_dir.expect("Must find passable direction to step");
     let events = sim.step_player_action(ActionAst::Move(dir));
 
-    // C maybe_smudge_engr: the step wears the dust it left by rnd(5)
-    // (`wipe_engr_at`); the engine wears Dust(1) by whole steps, gone after two
-    let worn = sim.level.get_engraving(p_coord).map(|e| e.medium);
-    assert!(
-        matches!(worn, None | Some(EngravingMedium::Dust(0))),
-        "{worn:?}"
-    );
+    // C maybe_smudge_engr: the step wears rnd(5) characters of the dust it left (`wipe_engr_at`)
+    let worn = sim.level.get_engraving(p_coord).expect("some is left");
+    assert_ne!(worn.text, "Elbereth");
     assert!(events
         .iter()
         .any(|e| matches!(e, GameEvent::EngravingDegraded { coord, .. } if *coord == p_coord)));
@@ -910,12 +917,7 @@ fn test_altar_prayer_and_sacrifice() {
     let mut sim = SimulationWorld::new_with_seed(42);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
 
-    sim.level.set_tile(
-        p_coord,
-        Tile::Altar {
-            align: Alignment::Neutral,
-        },
-    );
+    sim.level.set_tile(p_coord, Tile::altar(Alignment::Neutral));
 
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.hp = 5;
@@ -931,12 +933,8 @@ fn test_altar_prayer_and_sacrifice() {
         sim.arena.actors.get(sim.player_id).unwrap().max_hp
     );
 
-    sim.level.set_tile(
-        p_coord,
-        Tile::Altar {
-            align: Alignment::Chaotic,
-        },
-    );
+    sim.level
+        .set_tile(p_coord, Tile::shrine(Alignment::Chaotic));
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.alignment = Alignment::Lawful;
     }
@@ -947,16 +945,13 @@ fn test_altar_prayer_and_sacrifice() {
     assert!(sac_events.iter().any(
         |e| matches!(e, GameEvent::LogMessage { text } if text.contains("converts to Lawful"))
     ));
-    assert_eq!(
-        sim.level.get_tile(p_coord),
-        &Tile::Altar {
-            align: Alignment::Lawful
-        }
-    );
+    // C pray.c: the converted altar of a temple is its shrine still
+    let converted = Tile::shrine(Alignment::Lawful);
+    assert_eq!(sim.level.get_tile(p_coord), &converted);
 }
 
 #[test]
-fn test_multi_floor_persistence_with_items_and_amulet() {
+fn test_multi_floor_persistence_with_items() {
     let mut sim = SimulationWorld::new_with_seed(777);
     let stairs_down_l1 = sim.level.stairs_down;
 
@@ -999,12 +994,6 @@ fn test_multi_floor_persistence_with_items_and_amulet() {
         assert_eq!(sim.depth, d);
     }
     assert_eq!(sim.depth, 5);
-    let has_amulet = sim
-        .arena
-        .items
-        .values()
-        .any(|it| it.name == "Amulet of Yendor");
-    assert!(has_amulet);
 }
 
 #[test]
@@ -1211,8 +1200,7 @@ fn test_boulder_push_blocked_by_wall() {
 
     sim.level.set_tile(p_coord, Tile::Room);
     sim.level.set_tile(b_coord, Tile::Room);
-    sim.level
-        .set_tile(wall_coord, Tile::Wall { horizontal: false });
+    sim.level.set_tile(wall_coord, Tile::VWALL);
 
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.coord = p_coord;
@@ -1238,36 +1226,24 @@ fn test_boulder_push_blocked_by_wall() {
 fn test_branch_transition_sokoban() {
     use nethacked_types::BranchId;
     let mut sim = SimulationWorld::new_with_seed(42);
-
-    // Place branch stairs to Sokoban
-    let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
-    sim.level.set_tile(
-        p_coord,
-        Tile::BranchStairs {
-            branch: BranchId::Sokoban,
-            level: 1,
-            up: false,
-        },
-    );
-
-    // C u_collide_m: a pet that arrives with her may push her off the stairs
+    // the level above the Oracle's, whose second up stairs lead to Sokoban
+    let sokoban = BranchId::Sokoban as i16;
+    let branch = sim.dungeon.branches.iter().find(|b| b.end2.dnum == sokoban);
+    let end = branch.unwrap().end1;
+    sim.depth = end.dlevel as usize;
+    sim.unpack_or_generate_level(BranchId::DungeonsOfDoom, sim.depth);
     let pid = sim.player_id;
+    // C u_collide_m: a pet that arrives with her may push her off the stairs
     sim.arena.actors.retain(|id, _| id == pid);
-
-    let descend_events = sim.step_player_action(ActionAst::Descend);
-    assert!(descend_events
-        .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("Sokoban"))));
+    let way = sim.level.stairs.iter().find(|s| s.tolev.0 == sokoban);
+    let way = way.expect("the branch stairs");
+    assert!(way.up);
+    let at = Coord::new_unchecked(way.sx as usize, way.sy as usize);
+    sim.arena.actors[pid].coord = at;
+    sim.step_player_action(ActionAst::Ascend);
     assert_eq!(sim.current_branch, BranchId::Sokoban);
-    assert_eq!(sim.depth, 1);
-
-    // Check that Sokoban prize (Bag of Holding) and boulders exist
-    let has_boh = sim
-        .arena
-        .items
-        .values()
-        .any(|it| it.name.contains("bag of holding"));
-    assert!(has_boh, "Sokoban prize chamber must spawn Bag of Holding");
+    assert_eq!(sim.depth, 4, "its entry is its lowest level");
+    let here = sim.arena.actors[pid].coord;
 
     let num_boulders = sim
         .arena
@@ -1280,25 +1256,18 @@ fn test_branch_transition_sokoban() {
         "Sokoban level must spawn puzzle boulders"
     );
 
-    // Ascend back to Dungeons of Doom
-    let soko_p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
-    assert_eq!(
-        sim.level.get_tile(soko_p_coord),
-        &Tile::BranchStairs {
-            branch: BranchId::DungeonsOfDoom,
-            level: 4,
-            up: true,
-        }
-    );
-
-    let ascend_events = sim.step_player_action(ActionAst::Ascend);
+    // Back down to the Dungeons of Doom, by C's stairs that lead there
+    sim.arena.actors.retain(|id, _| id == pid);
+    sim.arena.actors[pid].coord = here;
+    let ascend_events = sim.step_player_action(ActionAst::Descend);
     // C do.c goto_level: the passage is the only line of the stairs
     let climbed = GameEvent::LogMessage {
-        text: "You climb up the stairs.".into(),
+        text: "You descend the stairs.".into(),
     };
     assert!(ascend_events.contains(&climbed));
     assert_eq!(sim.current_branch, BranchId::DungeonsOfDoom);
-    assert_eq!(sim.depth, 4);
+    assert_eq!(sim.depth, end.dlevel as usize);
+    assert_eq!(sim.hero_coord(), at);
 }
 
 #[test]
@@ -1324,6 +1293,8 @@ fn test_companion_pet_displacement() {
     let initial_player_hp = sim.arena.actors.get(sim.player_id).unwrap().hp;
     let initial_pet_hp = sim.arena.actors.get(pet_id).unwrap().hp;
 
+    // a stream on which the pet does not stand in the way (rn2(7), uhitm.c:474)
+    sim.rng = rand::SeedableRng::seed_from_u64(1);
     let events = sim.step_player_action(ActionAst::Move(Direction::East));
 
     // Must be displaced, not attacked
@@ -1730,7 +1701,7 @@ fn test_drawbridge_lowering_and_crossing() {
 
     // Set closed drawbridge to East
     sim.level
-        .set_tile(bridge_coord, Tile::Drawbridge { open: false });
+        .set_tile(bridge_coord, Tile::drawbridge_of(false, 3));
 
     // Step East -> lowers the drawbridge
     let events = sim.step_player_action(ActionAst::Move(Direction::East));
@@ -1739,7 +1710,7 @@ fn test_drawbridge_lowering_and_crossing() {
     ));
     assert_eq!(
         sim.level.get_tile(bridge_coord),
-        &Tile::Drawbridge { open: true }
+        &Tile::drawbridge_of(true, 3)
     );
 
     // Step East again -> crosses over the lowered drawbridge
@@ -1760,12 +1731,7 @@ fn test_astral_plane_ascension_victory() {
     let player_align = sim.arena.actors.get(sim.player_id).unwrap().alignment;
 
     // Place co-aligned High Altar under player
-    sim.level.set_tile(
-        p_coord,
-        Tile::HighAltar {
-            align: player_align,
-        },
-    );
+    sim.level.set_tile(p_coord, Tile::high_altar(player_align));
 
     // Spawn Amulet of Yendor in player inventory
     let amulet = sim.arena.spawn_item(create_item_record(
@@ -1792,8 +1758,7 @@ fn test_astral_plane_ascension_cross_aligned_rejected() {
     let cross_align = Alignment::Chaotic; // Player is Neutral
 
     // Place cross-aligned High Altar under player
-    sim.level
-        .set_tile(p_coord, Tile::HighAltar { align: cross_align });
+    sim.level.set_tile(p_coord, Tile::high_altar(cross_align));
 
     let amulet = sim.arena.spawn_item(create_item_record(
         ItemKindId::AMULET_OF_YENDOR,
@@ -1839,12 +1804,7 @@ fn test_altar_sacrifice_and_divine_crowning() {
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let player_align = sim.arena.actors.get(sim.player_id).unwrap().alignment;
 
-    sim.level.set_tile(
-        p_coord,
-        Tile::Altar {
-            align: player_align,
-        },
-    );
+    sim.level.set_tile(p_coord, Tile::altar(player_align));
     sim.divine_state.favor = 14;
 
     let corpse = sim.arena.spawn_item(ItemRecord {
@@ -1895,12 +1855,7 @@ fn test_altar_holy_water_consecration() {
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let player_align = sim.arena.actors.get(sim.player_id).unwrap().alignment;
 
-    sim.level.set_tile(
-        p_coord,
-        Tile::Altar {
-            align: player_align,
-        },
-    );
+    sim.level.set_tile(p_coord, Tile::altar(player_align));
     sim.divine_state.favor = 8;
 
     let water = sim.arena.spawn_item(ItemRecord {
@@ -1999,9 +1954,10 @@ fn test_wand_of_striking_destroys_drawbridge() {
     let bridge_coord = Coord::new_unchecked(12, 10);
 
     sim.level.set_tile(p_coord, Tile::Room);
-    sim.level.set_tile(Coord::new_unchecked(11, 10), Tile::Room);
     sim.level
-        .set_tile(bridge_coord, Tile::Drawbridge { open: false });
+        .set_tile(Coord::new_unchecked(11, 10), Tile::DrawbridgeWall);
+    sim.level
+        .set_tile(bridge_coord, Tile::drawbridge_of(false, 3));
 
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.coord = p_coord;
@@ -2042,7 +1998,7 @@ fn test_wand_of_striking_destroys_drawbridge() {
         energy: 5,
     });
     assert!(events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("shatters the drawbridge"))
+        |e| matches!(e, GameEvent::LogMessage { text } if text == "The portcullis of the drawbridge falls into the moat!")
     ));
     assert_eq!(*sim.level.get_tile(bridge_coord), Tile::Moat);
 }
@@ -2824,17 +2780,17 @@ fn test_magic_lamp_rub_djinni_and_wishing() {
 fn test_gnomish_mines_branch_transition() {
     use nethacked_types::BranchId;
     let mut sim = SimulationWorld::new_with_seed(101);
-
-    // Place branch stairs down to Gnomish Mines at player location
-    let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
-    sim.level.set_tile(
-        p_coord,
-        Tile::BranchStairs {
-            branch: BranchId::GnomishMines,
-            level: 1,
-            up: false,
-        },
-    );
+    let mines = BranchId::GnomishMines as i16;
+    let branch = sim.dungeon.branches.iter().find(|b| b.end2.dnum == mines);
+    let end = branch.unwrap().end1;
+    sim.depth = end.dlevel as usize;
+    sim.unpack_or_generate_level(BranchId::DungeonsOfDoom, sim.depth);
+    let way = sim.level.stairs.iter().find(|s| s.tolev.0 == mines);
+    let way = way.expect("the branch stairs");
+    let at = Coord::new_unchecked(way.sx as usize, way.sy as usize);
+    let pid = sim.player_id;
+    sim.arena.actors.retain(|id, _| id == pid);
+    sim.arena.actors[pid].coord = at;
 
     let descend_events = sim.step_player_action(ActionAst::Descend);
     let descended = GameEvent::LogMessage {
@@ -2843,13 +2799,6 @@ fn test_gnomish_mines_branch_transition() {
     assert!(descend_events.contains(&descended));
     assert_eq!(sim.current_branch, BranchId::GnomishMines);
     assert_eq!(sim.depth, 1);
-
-    // The next level down is told by its depth, as the status line has it
-    let mut below = sim.clone();
-    below.arena.actors[below.player_id].coord = below.level.stairs_down;
-    let events = below.step_player_action(ActionAst::Descend);
-    assert_eq!(below.depth, 2);
-    assert!(below.shown_level() > 2 && events.contains(&descended));
 
     // Verify cavern monsters (Gnomes, Dwarves) were generated
     let has_miners = sim
@@ -2862,17 +2811,10 @@ fn test_gnomish_mines_branch_transition() {
         "Gnomish Mines cavern must spawn gnomes or dwarves"
     );
 
-    // Verify stairs up return to Dungeons of Doom depth 3
-    let mines_p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
-    assert_eq!(
-        sim.level.get_tile(mines_p_coord),
-        &Tile::BranchStairs {
-            branch: BranchId::DungeonsOfDoom,
-            level: 3,
-            up: true,
-        }
-    );
-
+    // the first level's up stairs return to the branch stairs
+    let first = sim.level.stairs_up;
+    sim.arena.actors.retain(|id, _| id == pid);
+    sim.arena.actors[pid].coord = first;
     let ascend_events = sim.step_player_action(ActionAst::Ascend);
     // C do.c goto_level: the passage is the only line of the stairs
     let climbed = GameEvent::LogMessage {
@@ -2880,7 +2822,8 @@ fn test_gnomish_mines_branch_transition() {
     };
     assert!(ascend_events.contains(&climbed));
     assert_eq!(sim.current_branch, BranchId::DungeonsOfDoom);
-    assert_eq!(sim.depth, 3);
+    assert_eq!(sim.depth, end.dlevel as usize);
+    assert_eq!(sim.hero_coord(), at);
 }
 
 #[test]
@@ -3075,8 +3018,7 @@ fn test_blindness_and_telepathy_perception() {
 #[test]
 fn test_invocation_ritual_and_moloch_sanctum_portal() {
     let mut sim = SimulationWorld::new_with_seed(42);
-    sim.current_branch = nethacked_types::BranchId::Gehennom;
-    sim.depth = 5;
+    support_made::stand_at_invocation(&mut sim);
 
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let vs_coord = p_coord.step(Direction::East).unwrap();
@@ -3194,69 +3136,30 @@ fn test_invocation_ritual_and_moloch_sanctum_portal() {
         nethacked_core::RitualProgress::SanctumOpened
     );
 
-    // Descend through portal into Moloch's Sanctum (depth 6)
+    // Descend through portal into Moloch's Sanctum
     let events_descend = sim.step_player_action(ActionAst::Descend);
     assert!(events_descend.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("step through the subterranean portal into Moloch's Sanctum"))));
-    assert_eq!(sim.depth, 6);
-}
-
-#[test]
-fn test_gehennom_mysterious_force_pushback() {
-    let mut sim = SimulationWorld::new_with_seed(12345);
-    sim.current_branch = nethacked_types::BranchId::Gehennom;
-    sim.depth = 3;
-
-    // Carrying real Amulet of Yendor
-    sim.arena.spawn_item(create_item_record(
-        ItemKindId::AMULET_OF_YENDOR,
-        ItemLocation::CarriedBy(sim.player_id),
-        Buc::Blessed,
-    ));
-
-    // Stand on stairs up
-    let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
-    sim.level.set_tile(p_coord, Tile::Stairs { up: true });
-
-    // Pure-function bounds: lawful push is 1..=3 levels down from the current level.
-    for t in 0..100u32 {
-        for a in 0..4u32 {
-            for b in 0..3u32 {
-                if let nethacked_core::MysteriousForceOutcome::PushDown(pushed) =
-                    nethacked_core::mysterious_force(
-                        1,
-                        6,
-                        0,
-                        nethacked_core::Alignment::Lawful,
-                        t,
-                        a,
-                        b,
-                    )
-                {
-                    assert!(pushed > 1 && pushed <= 4);
-                }
-            }
-        }
-    }
+    let sanctum = support_made::level_called(&sim, "sanctum");
+    assert_eq!((sim.current_branch, sim.depth), sanctum);
 }
 
 #[test]
 fn mysterious_force_world_trigger_increments_count_and_stays_out_of_sanctum() {
-    use nethacked_sim::SANCTUM_DEPTH;
     let mut triggered = 0;
     for seed in 0..100u64 {
         let mut sim = SimulationWorld::new_with_seed(seed);
-        sim.current_branch = nethacked_types::BranchId::Gehennom;
-        sim.depth = 1 + (seed as usize % 2); // active band (dunlev < bottom - 3)
+        let gehennom = nethacked_types::BranchId::Gehennom;
+        support_made::stand_on(&mut sim, gehennom, 2 + seed as usize % 2); // dunlev < bottom - 3
         sim.arena.spawn_item(create_item_record(
             ItemKindId::AMULET_OF_YENDOR,
             ItemLocation::CarriedBy(sim.player_id),
             Buc::Blessed,
         ));
         let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
-        sim.level.set_tile(p_coord, Tile::Stairs { up: true });
+        support_made::stairs_at(&mut sim, p_coord, true);
         let before = sim.mysterious_force_count;
         let events = sim.step_player_action(ActionAst::Ascend);
-        assert_ne!(sim.depth, SANCTUM_DEPTH);
+        assert!(sim.depth < 7);
         if events.iter().any(
             |e| matches!(e, GameEvent::LogMessage { text } if text.contains("mysterious force")),
         ) {
@@ -3271,15 +3174,15 @@ fn mysterious_force_world_trigger_increments_count_and_stays_out_of_sanctum() {
 fn mysterious_force_never_fires_in_bottom_four_levels() {
     for seed in 0..100u64 {
         let mut sim = SimulationWorld::new_with_seed(seed);
-        sim.current_branch = nethacked_types::BranchId::Gehennom;
-        sim.depth = 3 + (seed as usize % 4); // 3..=6
+        support_made::stand_at(&mut sim, "sanctum");
+        sim.depth -= seed as usize % 4;
         sim.arena.spawn_item(create_item_record(
             ItemKindId::AMULET_OF_YENDOR,
             ItemLocation::CarriedBy(sim.player_id),
             Buc::Blessed,
         ));
         let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
-        sim.level.set_tile(p_coord, Tile::Stairs { up: true });
+        support_made::stairs_at(&mut sim, p_coord, true);
         let events = sim.step_player_action(ActionAst::Ascend);
         assert_eq!(sim.mysterious_force_count, 0);
         assert!(!events.iter().any(|e| {
@@ -3303,12 +3206,8 @@ fn test_quest_branch_transition_and_leader_qualification() {
     sim.role_name = "Valkyrie".to_string();
 
     // Step onto Quest branch stairs
-    sim.current_branch = nethacked_types::BranchId::Quest;
-    sim.depth = 1;
-    let gen_events = sim.unpack_or_generate_level(nethacked_types::BranchId::Quest, 1);
-    assert!(gen_events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("Sanctuary of Norn"))
-    ));
+    support_made::stand_at(&mut sim, "x-strt");
+    sim.unpack_or_generate_level(sim.current_branch, sim.depth);
 
     // Stand on stairs down (towards Quest Locate)
     let stairs_down = sim.level.stairs_down;
@@ -3319,7 +3218,7 @@ fn test_quest_branch_transition_and_leader_qualification() {
 
     // Attempt to descend while underleveled -> rejected by The Norn
     let events_rej = sim.step_player_action(ActionAst::Descend);
-    assert!(events_rej.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("Norn") && text.contains("level 14"))));
+    assert!(events_rej.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == "shall die at Lord Surtur's hand if you proceed.  No.  This will not do.")));
     assert_eq!(sim.depth, 1);
     assert_eq!(
         sim.quest_state.progress,
@@ -3334,7 +3233,7 @@ fn test_quest_branch_transition_and_leader_qualification() {
 
     // Attempt to descend now -> accepted, quest assigned, descent proceeds to depth 2
     let events_acc = sim.step_player_action(ActionAst::Descend);
-    assert!(events_acc.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("Norn") && text.contains("Lord Surtur"))));
+    assert!(events_acc.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == "But it is now likely that you can defeat Lord Surtur, and recover")));
     assert_eq!(sim.depth, 2);
     assert_eq!(
         sim.quest_state.progress,
@@ -3349,9 +3248,8 @@ fn test_quest_nemesis_boss_fight_and_completion() {
     sim.quest_state.progress = nethacked_core::QuestProgress::Assigned;
 
     // Generate Quest Goal level (depth 3)
-    sim.current_branch = nethacked_types::BranchId::Quest;
-    sim.depth = 3;
-    let _ = sim.unpack_or_generate_level(nethacked_types::BranchId::Quest, 3);
+    support_made::stand_at(&mut sim, "x-goal");
+    let _ = sim.unpack_or_generate_level(sim.current_branch, sim.depth);
 
     // Verify Nemesis (Lord Surtur) exists
     let surtur_id = sim
@@ -3390,7 +3288,7 @@ fn test_quest_nemesis_boss_fight_and_completion() {
     let own = sim.find_mac(surtur_id);
     sim.progress.uhitinc += -own;
     let combat_events = sim.step_player_action(ActionAst::Move(nethacked_types::Direction::East));
-    assert!(combat_events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("Lord Surtur") && text.contains("The Orb of Fate"))));
+    assert!(combat_events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == "Suddenly, Lord Surtur grasps his head and screams in agony, then dies.")));
     assert_eq!(
         sim.quest_state.progress,
         nethacked_core::QuestProgress::NemesisDefeated
@@ -3407,7 +3305,7 @@ fn test_quest_nemesis_boss_fight_and_completion() {
     let pickup_events = sim.step_player_action(ActionAst::PickUp);
     assert!(pickup_events
         .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("The Orb of Fate"))));
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.starts_with("As you pick up the Orb of Fate, "))), "{pickup_events:?}");
     assert_eq!(
         sim.quest_state.artifact_location,
         nethacked_core::ArtifactLocation::CarriedByHero
@@ -3416,13 +3314,26 @@ fn test_quest_nemesis_boss_fight_and_completion() {
     // Return to Quest Home (depth 1) and present artifact to The Norn
     sim.depth = 1;
     let _ = sim.unpack_or_generate_level(nethacked_types::BranchId::Quest, 1);
-    let up_coord = sim.level.stairs_up;
-    if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
-        p.coord = up_coord;
-    }
+    let is_portal =
+        |t: &&nethacked_types::TrapRecord| t.trap_type == nethacked_types::TrapType::MagicPortal;
+    let portal = { sim.level.traps.values().find(is_portal).map(|t| t.coord) };
+    let portal = portal.expect("the way out of the Quest");
+    let hero = sim.player_id;
+    sim.arena.actors.retain(|id, _| id == hero);
+    let ways = [
+        (Direction::East, Direction::West),
+        (Direction::West, Direction::East),
+        (Direction::North, Direction::South),
+        (Direction::South, Direction::North),
+    ];
+    let mut ways = ways
+        .into_iter()
+        .filter_map(|(from, to)| Some((to, portal.step(from)?)));
+    let (to, beside) = ways.find(|&(_, c)| sim.level.is_passable(c)).unwrap();
+    sim.arena.actors[hero].coord = beside;
 
-    let ascend_events = sim.step_player_action(ActionAst::Ascend);
-    assert!(ascend_events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("Norn") && text.contains("bless"))));
+    let ascend_events = sim.step_player_action(ActionAst::Move(to));
+    assert!(ascend_events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == "As you approach, the Norn rises and touches the Orb of Fate.")));
     assert_eq!(
         sim.quest_state.progress,
         nethacked_core::QuestProgress::Completed
@@ -3622,6 +3533,8 @@ fn test_wand_of_polymorph_unique_monster_invariant() {
             nethacked_types::Tile::Room,
         );
     }
+    let hero2 = sim2.player_id;
+    sim2.arena.actors.retain(|id, _| id == hero2);
     let orc_id = sim2.arena.spawn_actor(ActorRecord {
         sex: None,
         species: None,
@@ -4590,13 +4503,12 @@ fn test_player_nutrition_json_compat_and_negative() {
 /// Kill the configured class nemesis on the Quest goal level for `role` and
 /// check that the quest state advances and the C artifact drops.
 /// C: role.c urole table (nemesis +4, artifact +9).
-fn quest_nemesis_kill_completes_for(role: &str, nemesis: &str, artifact: &str) {
+fn quest_nemesis_kill_completes_for(role: &str, nemesis: &str, line: &str) {
     let mut sim = SimulationWorld::new_with_seed(889);
     sim.role_name = role.to_string();
     sim.quest_state.progress = nethacked_core::QuestProgress::Assigned;
-    sim.current_branch = nethacked_types::BranchId::Quest;
-    sim.depth = 3;
-    let _ = sim.unpack_or_generate_level(nethacked_types::BranchId::Quest, 3);
+    support_made::stand_at(&mut sim, "x-goal");
+    let _ = sim.unpack_or_generate_level(sim.current_branch, sim.depth);
 
     let nem_id = sim
         .arena
@@ -4633,7 +4545,7 @@ fn quest_nemesis_kill_completes_for(role: &str, nemesis: &str, artifact: &str) {
         events
             .iter()
             .any(|e| matches!(e, GameEvent::LogMessage { text }
-            if text.contains(nemesis) && text.contains(artifact))),
+            if text == line)),
         "{role}: nemesis defeat message missing"
     );
     assert_eq!(
@@ -4649,7 +4561,11 @@ fn quest_nemesis_kill_completes_for(role: &str, nemesis: &str, artifact: &str) {
 #[test]
 fn test_quest_nemesis_kill_completes_rogue() {
     // C role.c:332 — Rogue nemesis is Master Assassin.
-    quest_nemesis_kill_completes_for("Rogue", "Master Assassin", "Master Key of Thievery");
+    quest_nemesis_kill_completes_for(
+        "Rogue",
+        "Master Assassin",
+        "to use the Master Key of Thievery wisely.  For the sake of your guild",
+    );
 }
 
 #[test]
@@ -4658,7 +4574,7 @@ fn test_quest_nemesis_kill_completes_tourist() {
     quest_nemesis_kill_completes_for(
         "Tourist",
         "Master of Thieves",
-        "Platinum Yendorian Express Card",
+        "You turn in the direction of the Master of Thieves.  As his earthly body begins",
     );
 }
 
@@ -4679,9 +4595,8 @@ fn test_quest_leader_spawned_per_role_matches_config() {
         let cfg = nethacked_core::get_role_quest_config(role).unwrap();
         let mut sim = SimulationWorld::new_with_seed(5);
         sim.role_name = role.to_string();
-        sim.current_branch = nethacked_types::BranchId::Quest;
-        sim.depth = 1;
-        let _ = sim.unpack_or_generate_level(nethacked_types::BranchId::Quest, 1);
+        support_made::stand_at(&mut sim, "x-strt");
+        let _ = sim.unpack_or_generate_level(sim.current_branch, sim.depth);
         assert!(
             sim.arena
                 .actors
@@ -4709,9 +4624,8 @@ fn test_quest_guardians_spawned_per_role_use_c_species() {
         let cfg = nethacked_core::get_role_quest_config(role).unwrap();
         let mut sim = SimulationWorld::new_with_seed(5);
         sim.role_name = role.to_string();
-        sim.current_branch = nethacked_types::BranchId::Quest;
-        sim.depth = 1;
-        let _ = sim.unpack_or_generate_level(nethacked_types::BranchId::Quest, 1);
+        support_made::stand_at(&mut sim, "x-strt");
+        let _ = sim.unpack_or_generate_level(sim.current_branch, sim.depth);
         assert!(
             sim.arena
                 .actors

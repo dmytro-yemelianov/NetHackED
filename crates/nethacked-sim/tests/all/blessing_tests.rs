@@ -1,6 +1,8 @@
 //! GR2-12: where C looks at a potion's blessing before it says its line
 //! (`potion.c` `peffects`), by the trace `quaff-by-blessing` and by the sheet.
 
+#[path = "support/made.rs"]
+mod support_made;
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_core::Reply;
 use nethacked_data::props::intrinsic::{I_SPECIAL, TIMEOUT};
@@ -9,7 +11,7 @@ use nethacked_data::{
 };
 use nethacked_sim::oracle::{self, Trace};
 use nethacked_sim::{ActionAst, EndHow, SimulationWorld};
-use nethacked_types::{BranchId, Buc, Coord, ItemClass, Tile};
+use nethacked_types::{BranchId, Buc, Coord, ItemClass};
 use rand::{rngs::StdRng, SeedableRng};
 
 #[path = "support/pack.rs"]
@@ -229,7 +231,7 @@ fn a_cursed_levitation_goes_up_the_stairs() {
     for floating in [false, true] {
         let mut w = hero();
         w.depth = 3;
-        w.level.set_tile(HERE, Tile::Stairs { up: true });
+        support_made::stairs_at(&mut w, HERE, true);
         if floating {
             w.set_itimeout(Prop::Levitation, 50);
         }
@@ -247,9 +249,9 @@ fn a_cursed_levitation_goes_up_the_stairs() {
 fn rise_from_the_first_level(set: impl Fn(&mut SimulationWorld)) -> (SimulationWorld, Vec<String>) {
     let mut w = hero();
     (w.depth, w.current_branch) = (1, BranchId::DungeonsOfDoom);
-    w.level.set_tile(HERE, Tile::Stairs { up: true });
     let potion = carry(&mut w, K::POT_LEVITATION, 1, Buc::Cursed, true);
     set(&mut w);
+    support_made::stairs_at(&mut w, HERE, true);
     let said = quaff(&mut w, potion);
     (w, said)
 }

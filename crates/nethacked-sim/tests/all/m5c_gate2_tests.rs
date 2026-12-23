@@ -29,7 +29,9 @@ const AROUND: [(Direction, i32, i32); 8] = [
 fn cleared(mut w: SimulationWorld) -> SimulationWorld {
     for m in w.fmon() {
         let mon = &w.arena.actors[m].mon;
-        if !mon.isshk && !mon.ispriest {
+        // one that died while the level was made waits for C's dmonsfree
+        let dead = w.arena.actors[m].is_dead;
+        if !dead && !mon.isshk && !mon.ispriest {
             w.mongone(m, &mut Vec::new());
         }
     }

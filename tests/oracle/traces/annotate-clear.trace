@@ -1,0 +1,69 @@
+# scenario: annotate-clear
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/02
+# Dx: 10
+# Co: 17
+# In: 10
+# Wi: 10
+# Ch: 8
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: annotate-clear.lua
+# debug_flags: mongen=on hunger=off
+# seed: 251261310
+# now: 1797163200
+# end-St: 18/02
+# end-Dx: 10
+# end-Co: 17
+# end-In: 10
+# end-Wi: 10
+# end-Ch: 8
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 3
+# end-nutrition: 900
+# end-moves: 1
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key #
+cmd ext annotate
+ask What do you want to call this dungeon level?
+cmd line to be forgotten
+cmd key #
+cmd ext overview
+menu The Dungeons of Doom:
+menu    Level 1: "to be forgotten" <- You are here.
+menu       A fountain.
+cmd key #
+cmd ext annotate
+ask Replace annotation "to be forgotten" with?
+cmd line \s
+cmd key #
+cmd ext overview
+menu The Dungeons of Doom:
+menu    Level 1: <- You are here.
+menu       A fountain.
+cmd key #
+cmd ext overview
+menu The Dungeons of Doom: levels 1 to 3
+menu    Level 1:
+menu       A fountain.
+menu    Level 2:
+menu       A fountain.
+menu    Level 3: <- You are here.

@@ -43,7 +43,9 @@ impl SimulationWorld {
         }
         let steed = self.hero.mount.as_ref().map(|m| m.steed_id); // not on C's map
         let mut monsters = self.arena.actors.iter();
-        let someone = monsters.any(|(id, m)| !m.is_player && !m.is_dead && Some(id) != steed);
+        let someone = monsters.any(|(id, m)| {
+            !m.is_player && !m.is_dead && Some(id) != steed && !crate::mtravel::is_migrating(m)
+        });
         // if swallowed or underwater, fall through to uncursed case
         if self.plight.uswallow || self.plight.uinwater {
             // C monster_detect: the engulfer is there; its map is display

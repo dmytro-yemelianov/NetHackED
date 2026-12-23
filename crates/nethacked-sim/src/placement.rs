@@ -7,7 +7,7 @@ use nethacked_arena::ActorId;
 use nethacked_data::mondata;
 use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
-use nethacked_types::{BranchId, Coord, Tile, COLNO, ROWNO};
+use nethacked_types::{Coord, LevelRegionType, Tile, COLNO, ROWNO};
 
 use crate::mon_types::MmFlags;
 use crate::props::accessible_at;
@@ -47,12 +47,6 @@ fn m_in_air(mdat: &MonsterDef) -> bool {
     mondata::is_flyer(mdat) || mondata::is_floater(mdat)
 }
 
-/// Whether the dungeon has the `hellish` flag (dungeon.lua): Gehennom with the
-/// Wizard's Tower, and not Vlad's.
-pub(crate) fn hellish(branch: BranchId) -> bool {
-    matches!(branch, BranchId::Gehennom | BranchId::WizardsTower)
-}
-
 impl SimulationWorld {
     /// C `m_at(x, y)`: the monster on the square, or the long worm with a
     /// segment of its tail there. The hero is none, and the steed she rides
@@ -62,8 +56,10 @@ impl SimulationWorld {
         let steed = self.hero.mount.as_ref().map(|m| m.steed_id);
         let mut actors = self.arena.actors.iter();
         let here = |id: ActorId| id != self.player_id && Some(id) != steed;
-        let head =
-            actors.find_map(|(id, a)| (a.coord == c && !a.is_dead && here(id)).then_some(id));
+        let head = actors.find_map(|(id, a)| {
+            (a.coord == c && !a.is_dead && here(id) && !crate::mtravel::is_migrating(a))
+                .then_some(id)
+        });
         head.or_else(|| self.worm_tail_at(c))
     }
 
@@ -226,6 +222,8 @@ impl SimulationWorld {
             }
         }
         self.goodpos_ground(c, &tile, mdat, (water, lava))
+            // pretend GP_AVOID_MONPOS == monster creation
+            && !(gpflags.contains(MmFlags::GP_AVOID_MONPOS) && self.monster_exclusion(c))
     }
 
     /// C `goodpos(x, y, mtmp, gpflags)` for `mon`, a monster on the level or
@@ -267,9 +265,17 @@ impl SimulationWorld {
             return false;
         }
         self.goodpos_ground(c, &tile, Some(mdat), (water, lava))
+            // pretend GP_AVOID_MONPOS == monster creation
+            && !(avoid && self.monster_exclusion(c))
     }
 
-    /// The end of C `goodpos`: the terrain, and a boulder that only a giant
+    /// No monster is made at `c`.
+    // C: teleport.c goodpos
+    fn monster_exclusion(&self, c: Coord) -> bool {
+        self.is_exclusion_zone(LevelRegionType::MonGen, c.x as i32, c.y as i32)
+    }
+
+    /// C `goodpos` but for its last question: the terrain, and a boulder that only a giant
     /// shares.
     // C: teleport.c goodpos
     fn goodpos_ground(
@@ -283,7 +289,6 @@ impl SimulationWorld {
         if !accessible_at(tile) && !wet {
             return false;
         }
-        // not modelled: is_exclusion_zone(LR_MONGEN, x, y) (M6b)
         !self.sobj_at(K::BOULDER, c) || mdat.is_some_and(mondata::throws_rocks)
     }
 
@@ -300,7 +305,6 @@ impl SimulationWorld {
         in_air: bool,
     ) -> Option<bool> {
         if water {
-            // not modelled: the moat under a raised drawbridge (M6c)
             let surface = !self.is_waterlevel() && !tile.is_waterwall();
             return Some(mondata::is_swimmer(mdat) || (surface && in_air));
         }
@@ -328,24 +332,17 @@ impl SimulationWorld {
             return false;
         }
         let tile = self.level.get_tile(c);
-        let altar = matches!(tile, Tile::Altar { .. } | Tile::HighAltar { .. });
+        let altar = matches!(tile, Tile::Altar { .. });
         if (altar && mdat.glyph == 'V') || self.sobj_at(K::SCR_SCARE_MONSTER, c) {
             return true;
         }
-        let weak = self.inhell() || self.current_branch == BranchId::AstralPlane;
+        let weak = self.inhell() || self.in_endgame();
         if weak || mdat.id == Some(M::MINOTAUR) || !mondata::haseyes(mdat) {
             return false;
         }
         // sengr_at is strict here: the whole text, in any letter case
         let engraving = self.level.get_engraving(c);
         engraving.is_some_and(|e| e.text.eq_ignore_ascii_case("Elbereth"))
-    }
-
-    /// C `Inhell`: Gehennom, the Wizard's Tower in it too. Vlad's Tower is
-    /// not hellish (dungeon.lua).
-    // C: dungeon.c In_hell
-    pub(crate) fn inhell(&self) -> bool {
-        hellish(self.current_branch)
     }
 
     /// C `sobj_at(otyp, x, y)`: whether an object of the type is on the floor.

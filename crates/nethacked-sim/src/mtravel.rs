@@ -6,12 +6,14 @@ mod arrive;
 mod elapsed;
 mod hide;
 pub(crate) mod levels;
+mod limbo;
 mod notice;
 mod teleport;
 mod wake;
 
 pub(crate) use crate::makemon::STRAT_WAITMASK;
 pub(crate) use hide::is_pit;
+pub(crate) use limbo::is_migrating;
 
 /// C `RLOC_MSG` (hack.h:1393): tell of the monster that vanishes or appears.
 pub const RLOC_MSG: u32 = 0x02;
@@ -31,8 +33,7 @@ pub const MON_LIMBO: i64 = 0x08;
 pub const MON_STILL_ARRIVING: i64 = 0x100;
 
 /// C's `MIGR_*` codes of where a monster arrives (dungeon.h:150-159), kept
-/// in `mtrack[0].x` of a migrating monster. Not here: `MIGR_RANDOM` (0) and
-/// `MIGR_PORTAL` (8), which arrive anywhere.
+/// in `mtrack[0].x` of a migrating monster.
 pub mod migr {
     /// C `MIGR_APPROX_XY`: near its square.
     pub const APPROX_XY: i16 = 1;
@@ -48,6 +49,8 @@ pub mod migr {
     pub const LADDER_DOWN: i16 = 6;
     /// C `MIGR_SSTAIRS`: at the stairs of a branch.
     pub const SSTAIRS: i16 = 7;
+    /// C `MIGR_PORTAL`: at the magic portal.
+    pub const PORTAL: i16 = 8;
     /// C `MIGR_WITH_HERO`: where the hero is.
     pub const WITH_HERO: i16 = 9;
 }

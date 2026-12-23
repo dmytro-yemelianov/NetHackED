@@ -1,47 +1,54 @@
 # Status
 
-**M6b — C's Lua levels** (v0.12.0): the design and the plan come next; `lane/lua` holds the interpreter and is merged with them. In flight: cards A2, then S1, of the M6a plan.
-Latest release: [v0.11.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.11.0) (M6a, [PR #49](https://github.com/dmytro-yemelianov/NetHackED/pull/49), merge `a30ce716`).
-The board of M5c is in the git history (`58394458`); its reports are in `~/.cache/nethacked-m5c/reports/`.
+**M6b — C's dungeon and levels** (v0.12.0): [design](superpowers/specs/2026-12-23-m6b-levels-design.md) and [plan](superpowers/plans/2026-12-23-m6b-levels.md).
+Latest release: [v0.11.2](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.11.2) (upstream fixes, [PR #59](https://github.com/dmytro-yemelianov/NetHackED/pull/59)).
+The board of M6a is in the git history (`00ea4416`); its reports are in `~/.cache/nethacked-m6a/reports/`.
 
 | Task | Lane | Model | State | Commit | Note |
 |---|---|---|---|---|---|
-| P | orchestrator | Opus | done | | [design](superpowers/specs/2026-12-22-m6a-terrain-design.md) and [plan](superpowers/plans/2026-12-22-m6a-terrain.md) from `call_tree.py`: 15,411 C lines on 14 port cards; `--owners` 144 reached, 0 without owner; `--seams-check` 0 |
-| P review | orchestrator | Opus | done | | find-then-refute Workflow: 42 findings, 34 confirmed, 8 in part, all in the plan and the spec |
-| Owner | owner |  | done | | the spec's calls 1 (M6 is three releases) and 6 (M6b reads C's Lua through our own interpreter): both agreed, 2026-12-22 |
-| K0 | tools | Sonnet | done | a81e5029 | exit rows and clusters for M6a to M6c |
-| X1 | sim | Sonnet | done | ed6e5c0a | tiles, `struct trap`, the position question, stubs |
-| H0 | sim | Opus | done | c95fa142 | the helpers every lane calls, C's timer queue |
-| O1 → X2 | oracle | Sonnet | done | 1f808ac5 | 265 terrain traces, 6,855 of 12,104 C lines reached, and their loader |
-| Y1 | sim | Opus | done | c6a9693d | gate 0's review, the engine: GR18-1..10 |
-| O2 | oracle | Sonnet | done | 73103dc0 | gate 0's review, the loader and the scenes: GR18-11..17 |
-| T1 → M1 | trap | Opus | done | 179c84d4 | wave 1: the traps that hurt, then `mktrap` and the furniture |
-| T2 → T3 | pit | Opus | done | a0a88ec3 | wave 1: the traps that hold and move, then boulders and statues |
-| W1 | water | Opus | done | 9a9a033e | wave 1 |
-| E1 → R1 | tele | Opus | done | 274b7c4d | wave 1: teleport, then gas regions |
-| D1 | dig | Opus | done | b87f5535 | wave 1 |
-| Y2 | sim | Opus | done | 14bf67f7 | gate 1's repairs: what the merges show |
-| Y3 | sim | Opus | done | 8a69c62b | gate 1's review, the engine: GR19 |
-| I1 | fix | Sonnet | done | 13b7de18 | gate 1's shared tests |
-| L1 → T4 | lock | Opus | done | 20f8f2c8 | wave 2 |
-| F1 → F2 | feature | Opus | done | 63a89ea1 | wave 2 |
-| D2 | dig | Opus | done | b243d098 | wave 2 |
-| Y4 | sim | Opus | done | | gate 2's review, the engine: GR20 |
-| I2 | fix | Sonnet | done | | gate 2's shared tests |
-| Q1 | fix | Opus | done | c6e88ce6 | wave 3: the markers left |
-| A1 | agent | Sonnet | done | | wave 3 |
-| N1 · B1 | terminal, browser | Sonnet | done | | wave 3, after A1 |
-| Z1 | sim | Sonnet | done | 1423b49d | wave 3, after Q1 |
-| A0 | agent | Sonnet | done | 4a7478e6 | MCP over a port; the owner said to start, 2026-12-22 |
-| Y5 | sim | Opus | done | d885991f | the final review, the engine: GR21 |
-| I3 | agent | Sonnet | done | 34fe4c6f | the final review, clients and records: GR21 |
-| LU1 | lua | Sonnet | done | 38ba0dbf | M6b ahead of its plan: the Lua interpreter, on `lane/lua`; merged after v0.11.0. The scripts that take the latest plan read its plan then: M6b's own plan has to be there first |
-| A2 | agent | Sonnet | running | | after v0.11.0: batch games of the bots with recordings that replay; added by the owner 2026-12-22 |
-| S1 | sim | Sonnet | waits | | after A2: a faster turn (the view cache halves the CPU time in a trial); added by the owner 2026-12-22 |
+| P | orchestrator | Opus | done | | 415 C functions, 13,623 lines on 14 port cards, 0 without an owner; `--seams-check` 0 |
+| P review | orchestrator | Opus | done | | find-then-refute Workflow: 45 findings, none refuted, all in the plan and the spec |
+| Owner | owner |  | waits | | the spec's call 1: the levels of Gehennom, the Castle and the planes are made in M6b, what happens on them stays M6c; the work does not wait |
+| LU1 | lua | Sonnet | merged | 38ba0dbf | the Lua interpreter, `crates/nethacked-lua` |
+| A2 | agent | Sonnet | merged | | after v0.11.0: batch games of the bots with recordings that replay; added by the owner 2026-12-22 |
+| S1 | sim | Sonnet | done | 435fe784 | replay of 320 games 24.3 s → 12.0 s of CPU, the same games; the bots no longer repeat a refused step |
+| K0 | tools | Sonnet | done | 97a1ff71 | wave 0 |
+| X0 | sim | Sonnet | done | 70b8ce04 | 11 wall types, bridges, altars and dungeon numbers as in C; no golden moved |
+| X1 | sim | Sonnet | done | 3712c1d9 | wave 0, after X0 |
+| O1 | oracle | Sonnet | done | 0e539fc2 | 229 traces of the dungeon and its levels, 4 of the overview; 298 of the 409 functions reached |
+| X2 | oracle | Sonnet | done | 9a110306 | wave 0, after X1 |
+| G1 | glue | Opus | done | 4a2c9d9a | wave 0, after X1's commit |
+| D1 | dungeon | Opus | done | 4f553863 | wave 1 |
+| R1 | dungeon | Opus | done | 110ce8b0 | wave 1 |
+| S2 | sim | Opus | done | 6aae5ac9 | wave 1: the look of walls, found by X0 |
+| E1 | select | Opus | done | 80949789 | wave 1 |
+| L1 | level | Opus | done | cccb2b08 | wave 1 |
+| L4 | level | Opus | done | 451808c3 | wave 1 |
+| L2 | map | Opus | done | 67c7c831 | wave 1 |
+| L3 | thing | Opus | done | 64b870ac | wave 1 |
+| M1 | maze | Opus | done | d5d398a7 | wave 1 |
+| M2 | maze | Opus | done | 294cdbbd | wave 1, after M1 |
+| Y0-oracle | oracle | Sonnet | done | 395dd739 | the gate 0 review: the level replay excuses too much |
+| Y0-sim | sim | Opus | done | 7fa6aa5f | the gate 0 review |
+| Y0-lua | lua | Sonnet | done | fe1178e6 | the gate 0 review |
+| I1 | fix | Sonnet | done | 06273717 | gate 1 |
+| C1 | sim | Sonnet | done | df40f240 | wave 2 |
+| C2 | sim | Opus | done | 89d2c353 | the cutover |
+| C3 | sim | Opus | done | bff7d90c |
+| V1 | dungeon | Opus | done | 62d4176c |
+| I2 | fix | Sonnet | done | 64045143 | gate 2 |
+| Q1 | fix | Opus | done | 95845301 | wave 3 |
+| A1 | agent | Sonnet | done | 0174c137 | wave 3 |
+| N1 · B1 | terminal, browser | Sonnet | done | bf683d06, f095f156 | wave 3 |
+| Z1 | sim | Sonnet | done | bbaa1412 | wave 3 |
+| R5 (GR25-1..5) | fix | Opus | done | 4c65f6be | wave 3 |
+| R6 (GR25-6..9) | terminal | Sonnet | done | 60e90da2 | wave 3 |
 
 ## Open, for later milestones
 
 Each open item is a row of [findings.md](findings.md) with its milestone.
+
+After v0.12.0: H1, the handbook with its price calculator ([roadmap](roadmap.md), owner 2026-12-23).
 
 ## Waiting on the owner
 

@@ -1,0 +1,13 @@
+; maze-07: a maze without a file between Medusa and the Castle (corrmaze=1, wide)
+@levels
+@nodebug
+@state
+@lua -
+@want \A(?=.*^level mark enter file=- )(?=.*^level flags2 [^\n]*corrmaze=1 )(?=.*@create_maze)
+@retry 200
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv medusa 1

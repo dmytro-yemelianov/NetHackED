@@ -1,9 +1,8 @@
 //! C `levl[x][y].typ` and `flags` of the squares the vault's guard changes
 //! (rm.h:51-90): his fake corridor keeps them (`struct fakecorridor`'s
-//! `ftyp`, `flags`) to put back. The engine's `Tile` is coarser: a corner
-//! or a tee is a wall, a tree or iron bars are not on its maps.
+//! `ftyp`, `flags`) to put back. A tree or iron bars are not on its maps.
 
-use nethacked_types::{DoorState, Tile};
+use nethacked_types::{DoorState, Tile, WallType};
 
 /// C `STONE` (rm.h:56).
 pub(super) const STONE: i8 = 0;
@@ -21,21 +20,23 @@ pub(super) const BLCORNER: i8 = 5;
 pub(super) const BRCORNER: i8 = 6;
 /// C `DBWALL` (rm.h:68).
 pub(crate) const DBWALL: i8 = 12;
+/// C `TREE` (rm.h:69).
+pub(crate) const TREE: i8 = 13;
 /// C `SCORR` (rm.h:71).
 pub(super) const SCORR: i8 = 15;
 /// C `POOL` (rm.h:72).
-pub(super) const POOL: i8 = 16;
+pub(crate) const POOL: i8 = 16;
 /// C `DRAWBRIDGE_UP` (rm.h:75).
 pub(super) const DRAWBRIDGE_UP: i8 = 19;
 /// C `DOOR` (rm.h:79).
 pub(crate) const DOOR: i8 = 23;
 /// C `CORR` (rm.h:80).
-pub(super) const CORR: i8 = 24;
+pub(crate) const CORR: i8 = 24;
 /// C `ROOM` (rm.h:81).
 pub(super) const ROOM: i8 = 25;
 
 /// C `D_NODOOR` (rm.h:233): an empty doorway.
-pub(super) const D_NODOOR: u8 = 0;
+pub(super) use nethacked_types::D_NODOOR;
 
 /// C `IS_WALL(typ)` (rm.h:117).
 pub(crate) fn is_wall(typ: i8) -> bool {
@@ -77,8 +78,9 @@ pub(crate) fn typ_of(t: &Tile) -> (i8, u8) {
 /// corridor kept: a wall, stone, a corridor, a doorway or a room's floor.
 pub(crate) fn tile_of(typ: i8, flags: u8) -> Tile {
     match typ {
-        HWALL => Tile::Wall { horizontal: true },
-        t if is_wall(t) => Tile::Wall { horizontal: false },
+        t if is_wall(t) => {
+            WallType::from_typ(t as u8).map_or(Tile::DrawbridgeWall, |typ| Tile::Wall { typ })
+        }
         14 => Tile::SecretDoor {
             locked: flags & 0x8 != 0,
             trapped: flags & 0x10 != 0,

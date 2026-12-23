@@ -10,10 +10,20 @@ pub use generated::skills::{Skill, SkillLevel};
 pub use generated::{circles::*, mresist::MResist};
 mod skill_tree;
 pub use skill_tree::SkillTree;
+mod branch_id;
+pub use branch_id::BranchId;
 mod coord_iter;
+mod level_region;
+pub use level_region::LevelRegionType;
 mod tile;
+mod tile_altar;
+mod tile_bridge;
 mod tile_flags;
+mod tile_wall;
 pub use tile::{DoorState, Tile};
+pub use tile_bridge::{DbDir, DbUnder};
+pub use tile_flags::{D_BROKEN, D_CLOSED, D_ISOPEN, D_LOCKED, D_NODOOR, D_SECRET, D_TRAPPED};
+pub use tile_wall::WallType;
 mod tile_water;
 mod trap;
 pub use trap::{TrapRecord, TrapType, TrapVl};
@@ -181,28 +191,6 @@ impl Direction {
             Direction::NorthWest,
         ]
     }
-}
-
-/// Canonical NetHack dungeon branch taxonomy.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum BranchId {
-    DungeonsOfDoom,
-    GnomishMines,
-    Sokoban,
-    Gehennom,
-    AstralPlane,
-    Quest,
-    WizardsTower,
-    VladsTower,
-    FortLudios,
-    RogueLevel,
-}
-
-/// Discrete branch coordinate: (BranchId, LevelWithinBranch).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub struct BranchCoord {
-    pub branch: BranchId,
-    pub depth: usize,
 }
 
 /// The 5 Endgame Planes leading to the Astral Plane.
@@ -601,18 +589,8 @@ impl Intrinsics {
         }
     }
 
-    pub const fn with_blind(mut self) -> Self {
-        self.blind = true;
-        self
-    }
-
     pub const fn with_fire_resistance(mut self) -> Self {
         self.fire_resistance = true;
-        self
-    }
-
-    pub const fn with_cold_resistance(mut self) -> Self {
-        self.cold_resistance = true;
         self
     }
 
@@ -621,23 +599,8 @@ impl Intrinsics {
         self
     }
 
-    pub const fn with_magic_resistance(mut self) -> Self {
-        self.magic_resistance = true;
-        self
-    }
-
     pub const fn with_see_invisible(mut self) -> Self {
         self.see_invisible = true;
-        self
-    }
-
-    pub const fn with_telepathy(mut self) -> Self {
-        self.telepathy = true;
-        self
-    }
-
-    pub const fn with_fast(mut self) -> Self {
-        self.fast = true;
         self
     }
 
@@ -838,13 +801,6 @@ pub struct Hero {
     #[serde(default)]
     pub skills: SkillTree,
     pub mount: Option<MountState>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct PolypileResult {
-    pub transformed: usize,
-    pub destroyed: usize,
-    pub unchanged: usize,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]

@@ -479,7 +479,6 @@ function applyLocalization(locale) {
 
   document.getElementById('lblHero').textContent = isUk ? 'Герой:' : 'Hero:';
   document.getElementById('lblAlign').textContent = isUk ? 'Шлях:' : 'Align:';
-  document.getElementById('lblDlvl').textContent = isUk ? 'Рівень:' : 'Dlvl:';
   document.getElementById('lblGold').textContent = isUk ? 'Золото:' : 'Gold:';
   document.getElementById('lblHp').textContent = isUk ? 'Здоров\'я:' : 'HP:';
   document.getElementById('lblPw').textContent = isUk ? 'Мана:' : 'Pw:';
@@ -575,7 +574,7 @@ function updateUi(lastObs) {
   const hero = st.status;
   statNameEl.textContent = st.name;
   statAlignEl.textContent = hero.align;
-  statDepthEl.textContent = st.depth;
+  statDepthEl.textContent = hero.dlvl; // C's name of the level, label and all
   statGoldEl.textContent = hero.gold;
   statHpEl.textContent = `${hero.hp}(${hero.hpmax})`;
   statPwEl.textContent = `${hero.pw}(${hero.pwmax})`;
@@ -865,7 +864,7 @@ function stepAiMatch() {
       policy,
       seed: arenaSeed,
       steps: arenaStep,
-      dlvl: JSON.parse(session.statusJson(true, false)).depth,
+      dlvl: JSON.parse(session.statusJson(true, false)).status.dlvl,
       outcome
     });
     updateRecentMatchesTable();
@@ -921,7 +920,7 @@ function updateRecentMatchesTable() {
       <td style="color:var(--text-cyan); font-weight:bold;">${escapeHtml(m.policy)}</td>
       <td>${m.seed}</td>
       <td>${m.steps}</td>
-      <td>${m.dlvl}</td>
+      <td>${escapeHtml(m.dlvl)}</td>
       <td style="color:${outCol}; font-weight:bold;">${m.outcome}</td>
     `;
     tbody.appendChild(tr);
@@ -1193,7 +1192,7 @@ document.getElementById('btnReplayTrajectory').addEventListener('click', () => {
       }
       const s = traj.steps[stepIdx];
       document.getElementById('arenaStepCount').textContent = s.turn;
-      document.getElementById('arenaDecision').textContent = `Turn ${s.turn} [Dlvl ${s.depth}]: Action ${s.action} — ${s.log_summary || 'OK'}`;
+      document.getElementById('arenaDecision').textContent = `Turn ${s.turn} [depth ${s.depth}]: Action ${s.action} — ${s.log_summary || 'OK'}`;
 
       playSfx('step');
       stepIdx++;

@@ -10,7 +10,6 @@ impl SimulationWorld {
         ruleset: Arc<Ruleset>,
         ruleset_ref: RulesetRef,
     ) -> Self {
-        let rng = ChaCha8Rng::seed_from_u64(seed);
         let level = DungeonLevel::default(); // `mklev` below makes the first one
         let mut arena = EntityArena::new();
         let player_id = ruleset.spawn_player_character(&config, level.stairs_up, &mut arena);
@@ -54,9 +53,9 @@ impl SimulationWorld {
             mysterious_force_count: 0,
             role_name: format!("{:?}", config.role),
             role_id: Some(config.role),
-            rng,
+            rng: ChaCha8Rng::seed_from_u64(seed),
             seed,
-            event_log: Vec::new(),
+            event_log: Default::default(),
             max_event_log_len: Some(DEFAULT_MAX_EVENT_LOG_LEN),
             genocide_registry: nethacked_types::GenocideRegistry::default(),
             conducts: nethacked_types::ConductTracker::default(),
@@ -80,35 +79,49 @@ impl SimulationWorld {
             move_ctx: MoveContext::default(),
             mklev_globals: MklevGlobals::default(),
             vision: Default::default(),
+            fresh: Default::default(),
             plight: Default::default(),
             attack: Default::default(),
             worms: Default::default(),
             stored_worms: Vec::new(),
+            dungeon: Default::default(),
+            lev_message: None,
+            achieveo: Default::default(),
+            making: None,
             carry: Default::default(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };
-        sim.newgame_level(player_id);
-        sim.scheduler.turn = 0; // C's moves until u_init_role (u_init.c:645)
-        sim.makedog(config.pettype, &mut Vec::new()); // C allmain.c:814
-        sim.scheduler.turn = 1;
-        sim.u_init_inventory();
-        sim.skill_init();
-        sim.u_init();
-        sim.newgame_end();
+        sim.newgame(player_id, &config);
         sim
+    }
+
+    /// What follows the empty world: the first level, the pet and the hero's things.
+    // C: allmain.c newgame
+    fn newgame(&mut self, player_id: ActorId, config: &CharacterConfig) {
+        self.newgame_level(player_id);
+        self.scheduler.turn = 0; // C's moves until u_init_role (u_init.c:645)
+        self.makedog(config.pettype, &mut Vec::new()); // C allmain.c:814
+        self.scheduler.turn = 1;
+        self.u_init_inventory();
+        self.skill_init();
+        self.u_init();
+        self.newgame_end();
     }
 
     /// The first level: `mklev` with the hero nowhere, then her on the stairs, their monster beside.
     // C: allmain.c newgame
     fn newgame_level(&mut self, player_id: ActorId) {
         self.init_objects(); // C allmain.c:783
+        self.init_dungeons(); // C allmain.c:789
         self.u_init_misc(); // C allmain.c:794, before mklev
         self.arena.actors[player_id].coord = Coord::new_unchecked(0, 0);
         self.mklev(&mut Vec::new());
         self.levels = vec![self.level.clone()];
-        self.u_on_upstairs();
-        let mut events = self.check_special_room(false, self.hero_coord(), self.hero_coord());
+        let mut events = Vec::new();
+        self.u_on_upstairs(&mut events);
+        let (here, there) = (self.hero_coord(), self.hero_coord());
+        events.extend(self.check_special_room(false, here, there));
         if let Some(mon) = self.mon_at(self.hero_coord()) {
             self.mnexto(mon, crate::mtravel::RLOC_NOMSG, &mut events);
         }

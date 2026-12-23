@@ -9,7 +9,7 @@ mod floor;
 mod ice;
 mod lava;
 mod levltyp;
+#[cfg(test)]
+mod q1_tests;
 
-pub(crate) use dungeon::dunlevs_in_dungeon;
-#[allow(unused_imports)] // set_levltyp_lit's callers are sp_lev.c's (M6b)
-pub(crate) use levltyp::SetLit;
+pub(crate) use levltyp::{count_level_features, SetLit};

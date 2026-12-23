@@ -246,12 +246,11 @@ impl SimulationWorld {
     /// Whether the pile at `c` has something that `mon` takes or eats.
     // C: monmove.c m_search_items
     fn wants_of_pile(&mut self, mon: ActorId, c: Coord) -> bool {
-        // not modelled: the prizes of the Mines and of Sokoban, which are left
-        // alone (M6b)
         let costly = self.costly_spot(c);
         self.arena.items_at_floor(c).into_iter().any(|otmp| {
             // it may pick up rocks, but does not go out of its way for them
             self.otyp(otmp) != Some(K::ROCK)
+                && !self.is_achievement_prize(otmp)
                 // skip shop merchandise
                 && (!costly || self.arena.items[otmp].obj.no_charge)
                 && ((self.mon_would_take_item(mon, otmp) && self.can_carry(mon, otmp) > 0)

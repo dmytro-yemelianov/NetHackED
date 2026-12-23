@@ -109,6 +109,8 @@ fn command_help_uk(name: &str) -> Option<&'static str> {
 fn command_help_uk_m4(name: &str) -> Option<&'static str> {
     Some(match name {
         "adjust" => "змінити літери інвентаря",
+        "annotate" => "дати назву цьому рівню",
+        "overview" => "показати огляд дослідженого підземелля",
         "call" => "назвати монстра, окремий предмет або тип предметів",
         "inventtype" => "показати інвентар одного класу предметів",
         "known" => "показати, які типи предметів відкриті",

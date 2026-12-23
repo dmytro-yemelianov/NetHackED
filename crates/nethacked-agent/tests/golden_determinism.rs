@@ -112,6 +112,9 @@
 //! moves all 16 (proven: with relobj's old pet stub all 16 differ).
 //! newcham's mon_moving block (b4346f09) moves none (taken out, all 16 are
 //! the same). Five runs in five processes give the same values.
+//! Event logs were rebaselined on 2026-12-23 where M6b meets the view's
+//! `FlightDrawn` event: the Tourist's step 240 has it for the thing thrown
+//! there, and the other 299 steps and 8 roles are the same line by line.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -182,11 +185,23 @@ const DIRS: [Direction; 8] = [
 // wear and is no Elbereth (hack.c maybe_smudge_engr, monmove.c onscary).
 // M6a Z1: all 16 (runs, logs, combat) move with F205: a new game no longer places three items on
 // the first level; the commit before 65b12458 has the old values.
+// M6b S1: all four runs move with the bots' route (arena/route.rs), which no longer repeats a step
+// refused without taking time (a boulder, a hole); with that file of 64a6a86f the old values pass.
+// M6b R1: runs 1 and 2 move with the zoos and swamps (mkroom.c mkzoo, mkswamp); with these two calls
+// taken out of `do_mkroom` the old values pass.
+// M6b M1: all four move with the order of rooms of one left edge, as C's `qsort` leaves them
+// (mklev.c sort_rooms); with a stable sort there the old values pass.
+// M6b M2: all four runs, logs 2, 5, 6 and 7, combat[0] and [2] move with wipeout_text (engrave.c:120): a
+// text wears by characters, each with its draws; the commit before, 294cdbbd, has the old values.
+// M6b C2: all 16 (runs, logs, combat) move with the dungeon of a new game (allmain.c:789 init_dungeons):
+// its draws come before the first level, whose rooms have C's themes. The commit before, 6e86602e, with that
+// one call put into `newgame_level` gives all nine new logs, combat[1] and combat[2]; combat[0] has a
+// further cause in the rest of the commit, not found, and the runs were not tried there.
 const EXPECTED_RUNS: [u64; 4] = [
-    4_365_188_549_475_039_595,
-    1_801_084_550_693_062_655,
-    2_148_909_732_485_464_943,
-    16_228_980_687_878_745_807,
+    7_237_053_875_265_762_858,
+    545_028_066_635_569_363,
+    16_140_428_886_646_117_569,
+    11_875_492_275_279_537_762,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -213,15 +228,15 @@ const EXPECTED_RUNS: [u64; 4] = [
 // M6a Y2: seeds 1 and 2 move with the iron bars a monster may not pass (mon.c:2225 mfndpos): ordinary
 // levels have them (mklev.c:784). Taking the test out restores the old values.
 const EXPECTED_LOGS: [u64; 9] = [
-    7_792_812_800_786_834_238,
-    12_946_768_344_540_751_351,
-    8_257_520_265_260_373_236,
-    10_211_979_581_596_821_417,
-    1_289_923_968_387_122_440,
-    7_755_639_143_191_836_574,
-    15_160_249_148_260_172_843,
-    15_395_226_036_452_171_479,
-    4_750_336_113_595_274_331,
+    9_758_117_041_415_020_057,
+    2_593_632_882_112_862_600,
+    12_477_683_706_606_020_754,
+    3_830_806_780_111_858_828,
+    4_904_734_653_950_345_090,
+    8_093_117_399_786_365_386,
+    3_098_794_622_935_229_501,
+    16_159_021_755_723_373_486,
+    15_632_612_168_855_684_182,
 ];
 
 #[test]
@@ -341,9 +356,9 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // M5c C1: all three move with dosounds (sounds.c:202): a level with a vault or another
 // special room, as L2 makes them, draws `rn2(200)` each turn. Without it, the old values pass.
 const EXPECTED_COMBAT: [u64; 3] = [
-    4_012_805_852_694_728_238,
-    2_869_672_816_467_448_080,
-    14_498_858_746_049_274_719,
+    5_865_741_871_890_531_801,
+    11_675_505_410_937_572_512,
+    3_490_417_587_310_376_797,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

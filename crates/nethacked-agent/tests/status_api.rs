@@ -16,6 +16,9 @@ use nethacked_data::{ItemKindId as I, Prop};
 use nethacked_i18n::Messages;
 use nethacked_types::{BranchId, Buc, Direction, Locale, PetrificationState};
 
+#[path = "support/made.rs"]
+mod support_made;
+
 /// A Valkyrie at turn 1 as C starts one (no gold, AC 6), her attributes
 /// fixed: Str 18/50, Int 7, Wis 9, Dex 14, Con 18, Cha 10.
 fn valkyrie() -> AgentSession {
@@ -59,11 +62,12 @@ fn classic_lines_match_c() {
 fn a_branch_shows_its_depth() {
     let mut s = valkyrie();
     let w = s.world_mut();
+    support_made::made(w);
     (w.current_branch, w.depth) = (BranchId::GnomishMines, 2);
     assert_eq!(s.status().dlvl, "Dlvl:5"); // the stairs are on level 3
     let w = s.world_mut();
-    (w.current_branch, w.depth) = (BranchId::Sokoban, 2);
-    assert_eq!(s.status().dlvl, "Dlvl:2"); // up from level 4
+    (w.current_branch, w.depth) = (BranchId::Sokoban, 3);
+    assert_eq!(s.status().dlvl, "Dlvl:5"); // up from the entrance, 6 deep
 }
 
 #[test]

@@ -294,15 +294,7 @@ $$R(\vec{v}, \text{Corner}) = (-dx, -dy)$$
 ## 7. Floor Engravings, Elbereth Ward Repulsion & Monster Peacefulness
 
 ### Mathematical Model of Floor Engravings
-Floors may hold engravings with medium $M \in \{ \text{Burned}, \text{Carved}(d), \text{Marked}(d), \text{Dust}(d) \}$ where $d \in \mathbb{N}$ denotes remaining durability (`NetHack-5.0.0/src/engrave.c`).
-
-### Smudge Operator
-Physical trampling or monster steps apply the smudge transition:
-$$\text{smudge}(e) = \begin{cases}
-e & \text{if } M = \text{Burned} \\
-\text{Some}(e[d \mapsto d - 1]) & \text{if } d > 0 \\
-\text{None} & \text{if } d = 0
-\end{cases}$$
+Floors may hold engravings with medium $M \in \{ \text{Burned}, \text{Carved}, \text{Marked}, \text{Dust} \}$ (`NetHack-5.0.0/src/engrave.c`). A text wears by its characters (`wipe_engr_at`, `wipeout_text`); the Lean model does not cover that wear.
 
 ### Elbereth Ward Predicate & Monster Exemptions
 The ward under the hero scares an adjacent monster only if it is inscribed with "Elbereth", the monster can see (not blind), is not unique, is not peaceful, and is not otherwise exempt (C `onscary`, `NetHack-5.0.0/src/monmove.c`:240-302). Adjacency is checked by the sim, not by the predicate:
@@ -318,11 +310,9 @@ Here `unique` is C `unique_corpstat` (`monmove.c:260`, which also covers the Wiz
 * The Riders (`monmove.c:251-252`)
 
 ### Machine-Checked Proofs in [NetMechanics/Engraving.lean](../NetMechanics/Engraving.lean)
-* `burned_engraving_permanent`: Burned engravings are strictly immune to smudge degradation ($\text{smudge}(e_{\text{burned}}) = \text{Some}(e_{\text{burned}})$).
 * `blind_monster_ignores_elbereth`: Blind monsters cannot perceive the ward runes.
 * `unique_monster_ignores_elbereth`: Unique monsters (`unique_corpstat`) disregard Elbereth.
 * `arbitrary_text_not_warding`: Text other than "Elbereth" produces no ward repulsion.
-* `dust_zero_durability_erased`: Dust engravings with zero durability are completely wiped upon smudging.
 * `peaceful_monster_ignores_elbereth`: Peaceful monsters ignore Elbereth.
 * `exempt_monster_ignores_elbereth`: Exempt monsters ignore Elbereth.
 * `human_onscary_exempt`: Monsters of the `@` class are always exempt.

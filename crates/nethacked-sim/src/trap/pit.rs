@@ -147,6 +147,7 @@ impl SimulationWorld {
         };
         let line = Messages::into_the_pit(how, fall.yours, self.locale);
         say(events, &line);
+        // not modelled: a Ranger's "it has a bottom after all", `In_quest` and `Is_qlocate` (M7, with the role)
         matches!(how, PitFall::Carefully(_))
     }
 

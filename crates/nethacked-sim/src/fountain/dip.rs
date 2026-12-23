@@ -10,7 +10,6 @@ use nethacked_types::{Alignment, Buc, Tile};
 use crate::events::GameEvent;
 use crate::mgear::species::mon_hand;
 use crate::terrain::damage::{ER_DESTROYED, ER_GREASED, ER_NOTHING};
-use crate::terrain::dunlevs_in_dungeon;
 use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
@@ -171,7 +170,7 @@ impl SimulationWorld {
             return;
         }
         self.set_fountain_looted(true);
-        let below = dunlevs_in_dungeon(self.current_branch) - self.dunlev();
+        let below = self.dunlevs_in_dungeon(self.current_branch) - self.dunlev();
         let amount = self.rnd((below as u32 + 1) * 2) + 5;
         let here = self.hero_coord();
         self.mkgold(amount, here);

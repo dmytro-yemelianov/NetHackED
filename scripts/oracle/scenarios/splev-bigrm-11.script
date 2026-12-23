@@ -1,0 +1,14 @@
+; splev-bigrm-11: bigrm-11.lua made at its place by mklev (mklv bigrm)
+@levels
+@nodebug
+@state
+@lua -
+@splevtype bigrm-11
+@want ^level mark leave file=bigrm\-11\.lua
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv bigrm

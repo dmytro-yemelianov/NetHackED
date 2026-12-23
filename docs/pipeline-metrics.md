@@ -584,3 +584,49 @@ At list prices, by `pipeline_metrics.py`, from the tag of gate 2 to the last ful
 - **17 of the 18 rows the spec planned as ✅ stayed 🟡**: each names a part of a later milestone (steeds, the ball and chain). A plan's exit table has to subtract what the plan itself defers.
 - **One C flag had become two fields, and the next caller set neither** (`u.umoved`). A field of ours that holds half of a C variable is a gap waiting for its third writer.
 - **The disk stopped the work for some minutes**: builds of another project's session filled it. A full check needs 7 GB free before it starts.
+
+## Gates 0 and 1 of M6b (2026-12-23)
+
+At list prices, by `pipeline_metrics.py`, from the plan review of M6b to the review of gate 1. The orchestrator's row covers the whole run.
+
+| Group | Agents | Dollars | Active minutes | Note |
+|---|---:|---:|---:|---|
+| Plan review, find and verify (Opus) | 8 | 9.1 | 2.0 to 5.3 each | four finders and four verifiers |
+| Wave 0: K0, S1, O1, X0, X1, X2, S2, G1, L2 | 9 | 31.7 | 13.7 to 54.5 each | six on Sonnet, three on Opus |
+| Gate 0 review, find and verify (Opus) | 9 | 11.4 | 1.0 to 8.1 each | five finders and four verifiers |
+| Repairs: three Y0 | 3 | 6.4 | 14.5 to 63.9 each | one on Opus, two on Sonnet |
+| Wave 1: D1, E1, L1, L3, R1, L4, M1, M2 (Opus) | 8 | 55.4 | 27.0 to 74.0 each | its merge failed the first full check |
+| C1 and I1 (Sonnet) | 2 | 4.5 | 23.4 to 46.4 each | one of them a fix |
+| Gate 1 review, find and verify (Opus) | 7 | 8.4 | 0.5 to 4.6 each | four finders and three verifiers |
+| The orchestrator | 1 | 31.7 | | |
+
+- **No finding of either review was refuted.** Gate 0's review gave 19 findings and gate 1's gave 3.
+- **The first full check of the merged wave 1 failed in 5 of 74 steps, from three causes.** A constant visible only with the `oracle` feature broke every build without it, the page's too. Two page tests depended on the level a seed gives. A new test file had no CI step.
+- **The engine's own tests showed none of it.** Every lane ran them, and they build with that feature.
+- **The second full check (ec9f703f) passed all 74 steps.**
+- **The total is $158.6 for 47 agents.** It leaves out C2, which is still running, and this page's own agent.
+
+## Gate 2 of M6b (2026-12-23)
+
+At list prices, by `pipeline_metrics.py`, from 2026-12-23T05:23:50 (the time of the tag `m6b-gate-1`) to the review of gate 2. The orchestrator's row covers the whole run since then.
+
+| Group | Agents | Dollars | Active minutes | Note |
+|---|---:|---:|---:|---|
+| Card C2 | 1 | 27.6 | 171.8 | |
+| Card V1 | 1 | 10.3 | 68.4 | |
+| Card C3 | 1 | 6.7 | 64.3 | |
+| Fix I2 | 1 | 1.7 | 89.8 | |
+| Review, find:cutover | 1 | 2.8 | 5.8 | |
+| Review, find:overview | 1 | 1.7 | 4.1 | |
+| Review, find:arrival | 1 | 1.8 | 4.7 | |
+| Review, verify:arrival | 1 | 0.4 | 1.1 | |
+| Review, verify:overview | 1 | 0.5 | 1.5 | |
+| Review, verify:cutover | 1 | 0.6 | 1.4 | |
+| Repairs R2 and R3 | 1 | 12.3 | 100.0 | one agent; it also began R4, so this row was still growing |
+| The orchestrator | 1 | 11.3 | | |
+
+- **No finding of the review was refuted.** The review found 7 defects.
+- **The work of repairing them and I2 found 6 more, GR24-8 to GR24-13 in `docs/findings.md`.**
+- **check-all of 89f8f981 passed all 76 steps.** The test log of that run has 4506 tests: 4503 passed, none failed, 3 ignored.
+- **`#[test]` went from 4231 at `m6b-gate-1` to 4236 at 89f8f981, and `#[ignore` from 4 to 3.**
+- **A1, Q1 and R4 are still running and are not counted, and this page's own agent is left out.**

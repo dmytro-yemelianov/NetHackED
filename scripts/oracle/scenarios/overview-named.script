@@ -1,0 +1,35 @@
+; overview-named: #overview with the first level named, read on the third and again on the first
+@timeout 60
+@want the market
+@reseed
+setup
+mapseen
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key #
+ext annotate
+line the market
+log off
+key ^V
+line 2
+log on
+log off
+key ^V
+line 3
+log on
+key #
+ext overview
+log off
+key ^V
+line 1
+log on
+key #
+ext overview
+log off
+probe

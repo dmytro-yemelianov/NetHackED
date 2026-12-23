@@ -33,7 +33,8 @@ pub(super) fn is_prefix(key: &str) -> bool {
 
 /// The commands of the driver, not of the hero: the world takes the lines.
 pub(super) fn is_setup(cmd: &str) -> bool {
-    ["mkmon ", "monset ", "hungry "]
+    // ^F is the debug mode's map of the level
+    ["mkmon ", "monset ", "hungry ", "key ^F"]
         .iter()
         .any(|p| cmd.starts_with(p))
 }
@@ -87,7 +88,9 @@ pub(super) fn shop_reply<'a>(
             kind: QuestionKind::Text,
             ..
         }))
-        | Some(PendingQuestion::Priest(_) | PendingQuestion::Call(_))
+        | Some(
+            PendingQuestion::Priest(_) | PendingQuestion::Call(_) | PendingQuestion::Annotate(_),
+        )
         | Some(PendingQuestion::Teleport(TeleportQuestion {
             stage: TeleportStage::Level { .. },
             ..
@@ -314,7 +317,7 @@ fn engrave_in_dust(answers: &[&str]) -> Result<ActionAst, String> {
         .ok_or("no text")?;
     Ok(ActionAst::Engrave {
         text: text.to_string(),
-        medium: nethacked_core::EngravingMedium::Dust(1),
+        medium: nethacked_core::EngravingMedium::Dust,
     })
 }
 

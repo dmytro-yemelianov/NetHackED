@@ -10,7 +10,7 @@ use nethacked_data::mondata::{
     unsolid,
 };
 use nethacked_data::{ItemKindId as K, MonsterDef, WornMask};
-use nethacked_types::{AttackType, BranchId, Coord, DamageType, BOLT_LIM};
+use nethacked_types::{AttackType, Coord, DamageType, BOLT_LIM};
 
 use super::defensive::{MUSE_WAN_TELEPORTATION, MUSE_WAN_UNDEAD_TURNING};
 use crate::mgear::species::attacktype;
@@ -245,7 +245,6 @@ impl SimulationWorld {
     /// `find_offensive`'s scroll of earth (muse.c:1550-1561) past the
     /// scroll: the boulder will not hurt `mon` much, or one time in ten,
     /// with the hero next to where it sees.
-    // not modelled: `Is_rogue_level` (M6b) and `Is_earthlevel` (M6c)
     // C: muse.c find_offensive
     fn earth_useful(&mut self, mon: ActorId, mdat: &MonsterDef, helmet: Option<ItemId>) -> bool {
         let m = &self.arena.actors[mon];
@@ -256,11 +255,12 @@ impl SimulationWorld {
             || passes_walls(mdat)
             || noncorporeal(mdat)
             || unsolid(mdat);
-        let endgame = self.current_branch == BranchId::AstralPlane; // C In_endgame
+        let endgame = self.in_endgame() && !self.is_earthlevel(); // C In_endgame
         (safe || self.rn2(10) == 0)
             && dist2(at, self.mux(mon)) <= 2
             && mcansee
             && haseyes(mdat)
+            && !self.is_rogue_level()
             && !endgame
     }
 

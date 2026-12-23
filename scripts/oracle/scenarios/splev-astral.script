@@ -1,0 +1,13 @@
+; splev-astral: astral.lua made at its place by mklev (mklv astral)
+@levels
+@nodebug
+@state
+@lua -
+@want ^level mark leave file=astral\.lua
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv astral

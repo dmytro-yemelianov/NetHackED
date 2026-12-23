@@ -5,6 +5,7 @@ use nethacked_arena::ActorId;
 use nethacked_data::mondata::*;
 use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::MonsterSpeciesId as M;
+use nethacked_types::Coord;
 
 use super::flags::{nodiag, ALLOW_M, ALLOW_MDISP, ALLOW_TM};
 use crate::world::SimulationWorld;
@@ -45,8 +46,16 @@ impl SimulationWorld {
     /// that can become a zombie, unless both came with the level.
     // C: mon.c mm_2way_aggression
     fn mm_2way_aggression(&self, magr: ActorId, mdef: ActorId) -> u32 {
-        // not modelled: the Wizard's Tower, where those inside and outside
-        // do not meet, and the Castle, where there is peace (M6c)
+        let uz = self.u_uz();
+        if self.On_W_tower_level(uz) {
+            // inside the Wizard's tower is as if it were a separate level from outside
+            let inside = |c: Coord| self.In_W_tower(c.x as i32, c.y as i32, uz);
+            let hers = inside(self.hero_coord());
+            let apart = |m: ActorId| inside(self.arena.actors[m].coord) != hers;
+            if apart(magr) || apart(mdef) {
+                return 0;
+            }
+        }
         let (Some(pa), Some(pd)) = (self.mdat(magr), self.mdat(mdef)) else {
             return 0;
         };
@@ -55,7 +64,7 @@ impl SimulationWorld {
         }
         let both_old =
             self.arena.actors[magr].mon.mgenmklev && self.arena.actors[mdef].mon.mgenmklev;
-        if both_old || unique_corpstat(pa) || unique_corpstat(pd) {
+        if both_old || self.Is_stronghold() || unique_corpstat(pa) || unique_corpstat(pd) {
             return 0;
         }
         ALLOW_M | ALLOW_TM

@@ -129,9 +129,10 @@ impl SimulationWorld {
         let (mut pool_cnt, mut moat_cnt, mut lava_cnt) = (0, 0, 0);
         for x in at.x.saturating_sub(1).max(1)..=(at.x + 1).min(COLNO - 1) {
             for y in at.y.saturating_sub(1)..=(at.y + 1).min(ROWNO - 1) {
-                let tile = self.level.get_tile(Coord::new_unchecked(x, y));
+                let c = Coord::new_unchecked(x, y);
+                let tile = self.level.get_tile(c);
                 // moats are pools but not vice-versa
-                if tile.is_moat() {
+                if self.is_moat(c) {
                     moat_cnt += 1;
                 } else if tile.is_pool() {
                     pool_cnt += 1;

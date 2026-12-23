@@ -44,7 +44,7 @@ impl SimulationWorld {
         };
         // C a_gname_at(ax, ay): has_shrine found the altar
         let god = match self.level.get_tile(altar) {
-            Tile::Altar { align } | Tile::HighAltar { align } => self.align_gname(Some(*align)),
+            Tile::Altar { align, .. } => self.align_gname(Some(*align)),
             _ => return,
         };
         say(events, &Messages::god_roars(&god, roar, self.locale));

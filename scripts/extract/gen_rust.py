@@ -816,21 +816,24 @@ def rs_char(c):
     return "'" + {"\\": "\\\\", "'": "\\'"}.get(c, c) + "'"
 
 
-def render_symbols(ocs, mcs, maps, colors):
+def render_symbols(ocs, mcs, maps, altars, colors):
     """C `def_oc_syms[]`, `def_monsyms[]` and `defsyms[]` (src/drawing.c)."""
     out = HEADER + f"\n/// C `NO_COLOR` (include/color.h): the terminal's default colour.\npub const NO_COLOR: u8 = {colors['no_color']};\n"
     out += "\n/// C `def_oc_syms[]` (src/drawing.c) without its placeholder row 0.\npub static OBJECT_CLASS_SYMS: &[ObjectClassSym] = &[\n"
     for o in ocs:
         out += (f"    ObjectClassSym {{ class: ItemClass::{pick(CLASS, o['id'], o['src'])}, symbol: {rs_char(o['symbol'])}, "
-                f"name: {rs(o['name'])}, explain: {rs(o['explanation'])} }},\n")
+                f"rogue_symbol: {rs_char(o['rogue_symbol'])}, name: {rs(o['name'])}, explain: {rs(o['explanation'])} }},\n")
     out += "];\n\n/// C `def_monsyms[]` (src/drawing.c) without its placeholder row 0.\npub static MONSTER_CLASS_SYMS: &[MonsterClassSym] = &[\n"
     for m in mcs:
         out += f"    MonsterClassSym {{ class: {rs(m['id'])}, symbol: {rs_char(m['symbol'])}, explain: {rs(m['explanation'])} }},\n"
     out += "];\n\n/// C `defsyms[]` (src/drawing.c): every `PCHAR` of include/defsym.h; index = C `S_*`.\npub static MAP_SYMS: &[MapSym] = &[\n"
     for p in maps:
-        out += (f"    MapSym {{ name: {rs(p['id'])}, symbol: {rs_char(p['symbol'])}, explain: {rs(p['explanation'])}, "
+        out += (f"    MapSym {{ name: {rs(p['id'])}, symbol: {rs_char(p['symbol'])}, "
+                f"rogue_symbol: {rs_char(p.get('rogue_symbol', p['symbol']))}, explain: {rs(p['explanation'])}, "
                 f"color: {color_index(colors, p.get('color'), p['src'])} }},\n")
-    out += "];\n\n/// C `enum cmap_symbols` (include/defsym.h): the `MAP_SYMS` index of each `S_*`.\n#[allow(non_upper_case_globals)]\npub mod cmap {\n"
+    out += "];\n\n/// C `enum altar_colors` (include/display.h): unaligned, chaotic, neutral, lawful, other.\n"
+    out += f"pub const ALTAR_COLORS: [u8; {len(altars)}] = [{', '.join(str(color_index(colors, a['color'], a['src'])) for a in altars)}];\n"
+    out += "\n/// C `enum cmap_symbols` (include/defsym.h): the `MAP_SYMS` index of each `S_*`.\n#[allow(non_upper_case_globals)]\npub mod cmap {\n"
     out += "".join(f"    pub const {p['id']}: usize = {i};\n" for i, p in enumerate(maps))
     return out + "}\n"
 
@@ -912,12 +915,11 @@ def render_wizard_tables(t):
     return out.rstrip("\n") + "\n"
 
 
-def render_quest_texts(t):
-    """The cuss lines of dat/quest.lua (`com_pager("angel_cuss")` and `"demon_cuss"`, wizard.c:873, :880)."""
+def render_engrave_tables(t):
+    """The tables of engrave.c: `rubouts[]`, what a worn character turns into."""
     out = HEADER + "\n"
-    for k in ("angel_cuss", "demon_cuss"):
-        out += slice_of(k.upper(), f"C `{k}` of `common` in dat/quest.lua ({t[k][0]['src']}), in C order.", "&str",
-                        [rs(r["value"]) for r in t[k]])
+    out += slice_of("RUBOUTS", f"C `rubouts[]` ({t['rubouts'][0]['src']}), in C order: a character and what it may turn into.",
+                    "(char, &str)", [f"({rs_char(r['from'])}, {rs(r['to'])})" for r in t["rubouts"]])
     return out.rstrip("\n") + "\n"
 
 
@@ -928,6 +930,18 @@ def render_epitaphs(t):
     out += f"/// The bytes C draws `rn2` over: every line with its newline.\npub const FILECHUNKSIZE: u32 = {size};\n\n"
     out += slice_of("EPITAPHS", "The lines of the file, in its order, padded as makedefs pads them; the first is makedefs' default.",
                     "&str", [rs(r["value"]) for r in t["epitaphs"]])
+    return out.rstrip("\n") + "\n"
+
+
+def render_rumors(t):
+    """The files C's `getrumor` and `get_rnd_text(ENGRAVEFILE)` seek in."""
+    out = HEADER + "\n"
+    for k, what in (("true_rumors", "The true rumors"), ("false_rumors", "The false rumors"),
+                    ("engravings", "The random engravings, makedefs' default first")):
+        size = sum(len(r["value"].encode()) + 1 for r in t[k])
+        out += f"/// The bytes of [`{k.upper()}`]: every line with its newline.\npub const {k.upper()}_SIZE: u32 = {size};\n\n"
+        out += slice_of(k.upper(), f"{what}, in the order of the file, padded as makedefs pads them.",
+                        "&str", [rs(r["value"]) for r in t[k]])
     return out.rstrip("\n") + "\n"
 
 
@@ -970,16 +984,18 @@ def main():
         "mflags.rs": render_mflags(load("monster_flags.toml", "flag"), load("monsters.toml", "monster")),
         "monster_tables.rs": render_monster_tables({k: load("monster_tables.toml", k) for k in MONSTER_TABLES}, objs, None),
         "attack_tables.rs": render_attack_tables({k: load("attack_tables.toml", k) for k in ATTACK_TABLES}),
+        "engrave_tables.rs": render_engrave_tables({"rubouts": load("engrave_tables.toml", "rubouts")}),
         "wizard_tables.rs": render_wizard_tables({"wizapp": load("wizard_tables.toml", "wizapp")}),
         "shop_tables.rs": render_shop_tables(tomllib.loads((DATA / "shop_tables.toml").read_text())),
         "epitaphs.rs": render_epitaphs({"epitaphs": load("epitaphs.toml", "epitaphs")}),
-        "quest_texts.rs": render_quest_texts({k: load("quest_texts.toml", k) for k in ("angel_cuss", "demon_cuss")}),
+        "rumors.rs": render_rumors({k: load("rumors.toml", k) for k in ("true_rumors", "false_rumors", "engravings")}),
         TYPES_OUT / "circles.rs": render_circles({k: load("circles.toml", k) for k in ("circle_data", "circle_start")}),
         "object_tables.rs": render_object_tables(tables, objs),
         TYPES_OUT / "grammar.rs": render_grammar(grammar),
         "symbols.rs": render_symbols(load("object_classes.toml", "object_class"),
                                      load("monster_classes.toml", "monster_class"),
-                                     load("map_symbols.toml", "map_symbol"), colors),
+                                     load("map_symbols.toml", "map_symbol"),
+                                     load("map_symbols.toml", "altar_color"), colors),
         "props.rs": render_props(load("properties.toml", "property"), load("properties.toml", "mask")),
         "u_init.rs": render_u_init(load("kits.toml", "kit"), load("kits.toml", "kit_choice"),
                                    load("kits.toml", "inv_sub"), load("kits.toml", "kit_macro"),

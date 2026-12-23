@@ -380,8 +380,7 @@ fn a_pet_does_not_touch_a_floating_eye_often() {
 fn a_pet_in_the_next_room_comes_through_the_door() {
     let mut w = english_room();
     for y in 5..=15 {
-        w.level
-            .set_tile(at(18, y), Tile::Wall { horizontal: false });
+        w.level.set_tile(at(18, y), Tile::VWALL);
     }
     let door = at(18, 14);
     w.level.set_tile(

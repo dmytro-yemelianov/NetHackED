@@ -1,0 +1,13 @@
+; splev-wizard2: wizard2.lua made at its place by mklev (mklv wizard2)
+@levels
+@nodebug
+@state
+@lua -
+@want ^level mark leave file=wizard2\.lua
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv wizard2

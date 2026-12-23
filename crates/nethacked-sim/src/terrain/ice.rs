@@ -8,7 +8,7 @@ use nethacked_data::mondata::{is_clinger, is_floater, is_whirly};
 use nethacked_data::props::intrinsic::{FROMOUTSIDE, TIMEOUT};
 use nethacked_data::{ItemKindId as K, Prop};
 use nethacked_i18n::{FloorLine, Messages};
-use nethacked_types::{Coord, Tile, TrapType};
+use nethacked_types::{Coord, DbUnder, Tile, TrapType};
 
 use crate::events::GameEvent;
 use crate::object_timers::{ObjectTimerKind, ObjectTimerTarget};
@@ -27,11 +27,14 @@ impl SimulationWorld {
     // C: zap.c melt_ice
     pub(crate) fn melt_ice(&mut self, at: Coord, msg: Option<&str>, events: &mut Vec<GameEvent>) {
         let msg = msg.unwrap_or_else(|| FloorLine::IceCracklesMelts.text(self.locale));
-        // not modelled: a drawbridge's DB_ICE: the engine's bridge has no
-        // mask (M6b)
-        if let Tile::Ice { was_moat } = *self.level.get_tile(at) {
-            let water = if was_moat { Tile::Moat } else { Tile::Pool };
-            self.level.set_tile(at, water);
+        match *self.level.get_tile(at) {
+            Tile::Drawbridge {
+                under: DbUnder::Ice,
+                ..
+            } => self.set_db_under(at, DbUnder::Moat),
+            Tile::Ice { was_moat: true } => self.level.set_tile(at, Tile::Moat),
+            Tile::Ice { was_moat: false } => self.level.set_tile(at, Tile::Pool),
+            _ => {}
         }
         self.spot_stop_timers(at, ObjectTimerKind::MeltIceAway); // no more ice to melt away
         self.trap_ice_effects(at, true, events);

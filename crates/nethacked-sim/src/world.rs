@@ -1,3 +1,4 @@
+use std::collections::VecDeque;
 use std::sync::Arc;
 
 use nethacked_arena::{ActorId, EntityArena, ItemId};
@@ -155,7 +156,9 @@ pub struct SimulationWorld {
     #[serde(default = "default_rng")]
     pub rng: ChaCha8Rng,
     pub seed: u64,
-    pub event_log: Vec<GameEvent>,
+    /// The newest events, `max_event_log_len` at most: the oldest leaves at
+    /// the front.
+    pub event_log: VecDeque<GameEvent>,
     #[serde(default)]
     pub max_event_log_len: Option<usize>,
     #[serde(default)]
@@ -228,9 +231,24 @@ pub struct SimulationWorld {
     /// C's globals of level making and rect.c (X1).
     #[serde(default, skip_serializing_if = "MklevGlobals::is_default")]
     pub mklev_globals: MklevGlobals,
+    /// C `svd.dungeons`, `svb.branches`, `svs.sp_levchn`, `svd.dungeon_topology`, `svt.tune` and
+    /// `svm.mapseenchn`; empty until `init_dungeons` (X1).
+    #[serde(default, skip_serializing_if = "crate::dungeon::Dungeon::is_default")]
+    pub dungeon: crate::dungeon::Dungeon,
+    /// `gl.lev_message`: what `des.message` said, until the hero arrives.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lev_message: Option<String>,
+    /// C `svc.context.achieveo`: the prizes of the Mines and Sokoban.
+    #[serde(default, skip_serializing_if = "crate::splev::Achieveo::is_default")]
+    pub achieveo: crate::splev::Achieveo,
+    /// The level in the making, the interpreter's host state; not saved.
+    #[serde(skip)]
+    pub making: Option<Box<crate::splev::LevelMaking>>,
     /// What the hero sees for the moment; not saved, stale by default.
     #[serde(skip)]
     pub vision: crate::sight::Vision,
+    #[serde(skip)]
+    pub(crate) fresh: crate::sight::Fresh,
     /// C `struct you`: how far the hero sees, and what holds her.
     #[serde(default, skip_serializing_if = "crate::sight::HeroPlight::is_default")]
     pub plight: crate::sight::HeroPlight,
@@ -295,16 +313,26 @@ impl SimulationWorld {
                 moves: self.scheduler.turn,
                 in_mklev,
             },
-            crate::makemon::gen_context(branch, difficulty, hero_level),
+            self.monster_context(crate::mkobj::Birthplace {
+                branch,
+                depth,
+                in_mklev,
+            }),
         )
     }
 
-    /// Current sim geography exposes Astral only; elemental planes can be
-    /// supplied directly to the data factory when that geography is modeled.
+    /// The plane of the endgame the hero is on.
     pub(crate) fn monster_spawn_context(&self) -> nethacked_data::monsters::MonsterSpawnContext {
+        use nethacked_types::EndgamePlane as P;
+        let planes = [
+            (self.is_airlevel(), P::Air),
+            (self.is_firelevel(), P::Fire),
+            (self.is_earthlevel(), P::Earth),
+            (self.is_waterlevel(), P::Water),
+            (self.in_endgame(), P::Astral),
+        ];
         nethacked_data::monsters::MonsterSpawnContext {
-            endgame_plane: (self.current_branch == nethacked_types::BranchId::AstralPlane)
-                .then_some(nethacked_types::EndgamePlane::Astral),
+            endgame_plane: planes.iter().find(|p| p.0).map(|p| p.1),
         }
     }
 
@@ -385,7 +413,7 @@ impl SimulationWorld {
     pub fn actor_at(&self, coord: Coord) -> Option<ActorId> {
         let mut actors = self.arena.actors.iter();
         let here = actors
-            .find(|(_, a)| a.coord == coord && !a.is_dead)
+            .find(|(_, a)| a.coord == coord && !a.is_dead && !crate::mtravel::is_migrating(a))
             .map(|(id, _)| id);
         here.or_else(|| self.worm_tail_at(coord))
     }

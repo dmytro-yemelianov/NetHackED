@@ -18,6 +18,7 @@ use super::query::after;
 use crate::events::GameEvent;
 use crate::props::effects::dist2;
 use crate::vault::typ::{is_room, typ_of};
+use crate::walls::SVALL;
 use crate::world::{say, SimulationWorld};
 
 /// C `REPAIR_DELAY` (mextra.h:113): the least delay between shop damage and its repair.
@@ -26,8 +27,6 @@ const REPAIR_DELAY: i64 = 5;
 impl SimulationWorld {
     /// C `add_damage(x, y, cost)`: the square `at` waits for its shopkeeper's repair, and
     /// the hero may be asked for `cost`. A door counts only if it is a shop's entrance.
-    // not modelled: levl[x][y].seenv = SVALL of a square the hero sees, the sides of a wall
-    // she has seen: the engine holds no `seenv` (M8)
     // C: shk.c add_damage
     pub fn add_damage(&mut self, at: Coord, cost: i64) {
         if matches!(self.level.get_tile(at), Tile::Door { .. }) {
@@ -49,7 +48,7 @@ impl SimulationWorld {
             dam.when = when; // needed by pay_for_damage()
             return;
         }
-        let (typ, flags) = typ_of(self.level.get_tile(at));
+        let (typ, flags) = (typ_of(self.level.get_tile(at)).0, self.rm_flags(at));
         let dam = Damage {
             when,
             cost,
@@ -58,6 +57,10 @@ impl SimulationWorld {
             flags,
         };
         self.level.damagelist.insert(0, dam);
+        // If player saw damage, display walls post-repair as walls, not stone
+        if self.cansee(at) {
+            self.level.set_seenv(at, SVALL);
+        }
     }
 
     /// C `repairable_damage(dam, shkp)`: `shkp` can mend `dam` now: it is his, old enough,

@@ -142,7 +142,7 @@ fn build_temple(w: &mut SimulationWorld, aligned: bool, tended: bool, ev: &mut V
         .and_then(|p| w.arena.actors[p].mon.epri.as_ref())
         .map(|e| Coord::new_unchecked(e.shrpos.x as usize, e.shrpos.y as usize));
     if let Some(shrine) = shrine {
-        w.level.set_tile(shrine, Tile::Altar { align });
+        w.level.set_tile(shrine, Tile::shrine(align));
     }
     let Some(priest) = priest else { return };
     if let Some(epri) = w.arena.actors[priest].mon.epri.as_mut() {

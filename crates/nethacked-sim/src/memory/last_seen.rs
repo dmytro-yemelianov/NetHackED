@@ -7,9 +7,9 @@ use nethacked_arena::{ActorId, ActorSex, ItemId, ItemLocation};
 use nethacked_data::symbols::cmap::*;
 use nethacked_data::{ItemKindId as K, ObjIdx};
 use nethacked_dungeon::{LastSeen, Posed, SeenGround, SeenObject, SeenShape, SeenState};
-use nethacked_types::{Coord, ItemClass, ItemDefinition, Tile, TrapType};
+use nethacked_types::{Coord, ItemClass, ItemDefinition, TrapType};
 
-use super::{door_sym, posed_as};
+use super::posed_as;
 use crate::SimulationWorld;
 
 impl SimulationWorld {
@@ -23,7 +23,7 @@ impl SimulationWorld {
         pose: Option<ActorId>,
     ) -> LastSeen {
         let mut saw = LastSeen {
-            ground: Some(self.ground_at(c)),
+            ground: Some(self.ground_from(c, self.sides_with_view(c))),
             trap: self.known_trap(c),
             object: pile.map(|(id, more)| self.seen_object(id, more)),
         };
@@ -100,31 +100,18 @@ impl SimulationWorld {
     /// The ground at `c` as it is.
     // C: display.c back_to_glyph
     pub(crate) fn ground_at(&self, c: Coord) -> SeenGround {
-        let altar = match self.level.get_tile(c) {
-            Tile::Altar { align } => Some((*align, false)),
-            Tile::HighAltar { align } => Some((*align, true)),
-            _ => None,
-        };
+        self.ground_from(c, self.level.seenv(c))
+    }
+
+    /// [`Self::ground_at`] of a square seen from the sides `seenv`.
+    // C: display.c back_to_glyph
+    fn ground_from(&self, c: Coord, seenv: u8) -> SeenGround {
+        let altar = self.level.get_tile(c).altar_of();
         SeenGround {
-            sym: self.ground_sym(c) as u32,
+            sym: self.terrain_sym_from(c, seenv) as u32,
             altar,
             lit: self.level.lit_at(c),
             engraving: self.level.engravings.contains_key(&c),
-        }
-    }
-
-    /// `terrain_sym`, with the doors and bridges by C's `rm.horizontal` where the level has
-    /// it.
-    fn ground_sym(&self, c: Coord) -> usize {
-        let in_wall = || match self.level.sq.get(&c) {
-            Some(sq) => sq.horizontal,
-            None => self.in_horizontal_wall(c),
-        };
-        match self.level.get_tile(c) {
-            Tile::Door { state, .. } => door_sym(*state, in_wall()),
-            Tile::Drawbridge { open: true } if in_wall() => S_hodbridge,
-            Tile::Drawbridge { open: false } if in_wall() => S_hcdbridge,
-            _ => self.terrain_sym(c),
         }
     }
 

@@ -121,6 +121,7 @@ impl SimulationWorld {
                 say(events, &line);
             }
             self.u_on_newpos(from); // domove_core: she is back where she was
+            self.earth_sense(events);
             return false;
         }
         self.arena.actors[mon].mon.mtrapped = false;
@@ -134,6 +135,7 @@ impl SimulationWorld {
         };
         say(events, &line);
         self.swapped_into_danger(mon, events);
+        self.earth_sense(events); // domove_core's `u_on_newpos` comes after the swap
         true
     }
 

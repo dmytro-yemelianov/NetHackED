@@ -11,10 +11,12 @@ use nethacked_sim::{ActionAst, SimulationWorld};
 use nethacked_types::{Coord, DoorState, Tile, TrapRecord, TrapType};
 use serde_json::{json, Value};
 
+#[path = "support/made.rs"]
+mod support_made;
+
 /// A lit floor round the hero with `what` staged on it, and the square `dx` east of her.
 fn staged(what: Value, dx: usize) -> (AgentSession, Coord) {
-    let mut s = AgentSession::new(53).unwrap();
-    s.set_dev(true);
+    let mut s = support_made::dev_on_open_floor(53);
     s.stage(&what.to_string()).unwrap();
     let h = s.world().hero_coord();
     (s, Coord::new_unchecked(h.x + dx, h.y))
@@ -64,7 +66,7 @@ fn what_changes_out_of_sight_is_not_told() {
     let befores = [
         door(DoorState::Closed),
         door(DoorState::Open),
-        Tile::Wall { horizontal: false },
+        Tile::VWALL,
         Tile::Room,
         Tile::Ice { was_moat: true },
     ];

@@ -1,4 +1,6 @@
 //! Independent literal/native RNG oracles from pinned C 16ff5911 only.
+#[path = "support/made.rs"]
+mod support_made;
 use nethacked_arena::{ActorSex, CorpseSpecies, ItemId, ItemLocation, SavedMonsterTraits};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_sim::{
@@ -20,6 +22,7 @@ fn world(seed: u64) -> SimulationWorld {
     let mut w = one_hero::new(seed);
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items = Default::default();
+    w.object_timers = Default::default();
     w.setworn(None, nethacked_sim::ALL_WORN);
     w.set_dressing(None);
     w.set_uwep(None);
@@ -186,8 +189,9 @@ fn literal_adjusted_levels_and_allocation_hp_sex_order() {
         assert_eq!(out.scheduler.turn, 73);
         // revive_corpse says the line of a corpse on the floor
         let n = out.event_log.len();
+        let last: Vec<_> = out.event_log.range(n - 2..).cloned().collect();
         assert!(matches!(
-            &out.event_log[n - 2..],
+            &last[..],
             [GameEvent::ObjectTimerExpired { .. }, GameEvent::LogMessage { text }]
                 if text == "The troll rises from the dead!"
         ));
@@ -330,7 +334,7 @@ fn carried_and_occupied_complete_ring_placement() {
         w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Stone);
         let near = Coord::new_unchecked(21, 10);
         let far = Coord::new_unchecked(30, 10);
-        w.level.set_tile(near, Tile::Stairs { up: true });
+        support_made::stairs_at(&mut w, near, true);
         w.arena.spawn_actor(
             w.ruleset
                 .monster_by_id(M::HUMAN)
@@ -616,8 +620,8 @@ fn full_save_and_cache_arrival_remap_one_clock() {
             items: vec![],
         },
     ));
-    w.level
-        .set_tile(w.level.stairs_down, Tile::Stairs { up: false });
+    let way = w.level.stairs_down;
+    support_made::stairs_at(&mut w, way, false);
     w.arena.actors[w.player_id].coord = w.level.stairs_down;
     w.step_player_action(ActionAst::Descend);
     assert_eq!(w.scheduler.turn, 74);
@@ -632,8 +636,8 @@ fn full_save_and_cache_arrival_remap_one_clock() {
     turn::hero_turn(&mut r, &w, 77);
     for s in [&mut w, &mut copy] {
         s.scheduler.turn = 76;
-        s.level
-            .set_tile(s.level.stairs_up, Tile::Stairs { up: true });
+        let way = s.level.stairs_up;
+        support_made::stairs_at(s, way, true);
         s.arena.actors[s.player_id].coord = s.level.stairs_up;
     }
     assert_eq!(

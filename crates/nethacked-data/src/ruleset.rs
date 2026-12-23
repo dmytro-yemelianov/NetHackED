@@ -1,6 +1,6 @@
 //! Owned game definition types, vanilla ruleset generator, and indexed accessors.
 
-use std::collections::HashMap;
+use crate::fast_hash::FastMap;
 use std::sync::{Arc, OnceLock};
 
 use crate::monsters::{compute_monster_hp, monster_spawn_level, MonsterSpawnContext};
@@ -172,15 +172,6 @@ impl ItemDef {
         self.generation_weight_missing = false;
     }
 
-    /// Returns the weapon base dice (small, large) for melee combat.
-    pub fn weapon_damage_dice(&self) -> Option<(u32, u32)> {
-        if self.damage_small.1 > 0 || self.damage_large.1 > 0 {
-            Some((self.damage_small.1, self.damage_large.1))
-        } else {
-            None
-        }
-    }
-
     /// C `objects[].oc_material == FLESH` and not an egg: what eating breaks vegetarian conduct with
     /// (eat.c:2999-3010 `start_eating`; a corpse is `FLESH` too). A pack item has no C kind and no material.
     // C: eat.c doeat (case FLESH, otyp != EGG)
@@ -343,12 +334,12 @@ impl Default for RulesetRef {
 
 #[derive(Debug, Clone, Default)]
 struct RulesetIndex {
-    monsters_by_name: HashMap<String, usize>,
-    monsters_by_id: HashMap<MonsterSpeciesId, usize>,
-    items_by_name: HashMap<String, usize>,
-    items_by_id: HashMap<ItemKindId, usize>,
-    roles_by_id: HashMap<RoleId, usize>,
-    races_by_id: HashMap<RaceId, usize>,
+    monsters_by_name: FastMap<String, usize>,
+    monsters_by_id: FastMap<MonsterSpeciesId, usize>,
+    items_by_name: FastMap<String, usize>,
+    items_by_id: FastMap<ItemKindId, usize>,
+    roles_by_id: FastMap<RoleId, usize>,
+    races_by_id: FastMap<RaceId, usize>,
 }
 
 /// Complete, self-contained game ruleset containing all entities, tables, and roles.

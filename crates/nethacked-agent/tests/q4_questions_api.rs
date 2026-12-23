@@ -10,6 +10,9 @@ use nethacked_sim::question::QuestionKind;
 use nethacked_types::Direction;
 use serde_json::{json, Value};
 
+#[path = "support/made.rs"]
+mod support_made;
+
 const TEMPLE: &str = r#"{"room":{"temple":{}},"items":[{"name":"gold piece","qty":5000}]}"#;
 const VAULT: &str = r#"{"room":{"vault":{}}}"#;
 const LOCALES: [Locale; 2] = [Locale::En, Locale::Uk];
@@ -248,6 +251,7 @@ async fn graphql_answers_both_questions() {
 #[test]
 fn a_lamp_not_in_hand_is_rubbed_by_one_command() {
     let mut s = staged(r#"{"items":[{"name":"oil lamp"}]}"#, Locale::En);
+    support_made::open_floor(s.world_mut()); // no pet to be heard
     let lamp = s.inventory().last().expect("the lamp").letter;
     let turn = s.world().scheduler.turn;
     let said = lines(s.command(Command::Rub, &[Answer::Item(lamp)]));

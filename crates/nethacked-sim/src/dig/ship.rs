@@ -18,18 +18,17 @@ use crate::world::{say, SimulationWorld};
 impl SimulationWorld {
     /// C `add_to_migration(obj)`: `obj` heads `migrating_objs`; the caller
     /// gives its entry a level and a place.
-    // not modelled: omigr_from_dnum, omigr_from_dlevel, a field that
-    // MigratingObj lacks: `stairway_from` finds the stairs without it (M6b)
-    // C: mkobj.c add_to_migration
     pub(crate) fn add_to_migration(&mut self, obj: ItemId) {
         self.arena.items[obj].obj.no_charge = false; // only relevant in a shop
         if self.otyp(obj).is_some_and(is_container) {
             self.maybe_reset_pick(Some(obj)); // stale if it's for this object
         }
         self.arena.set_location(obj, ItemLocation::Migrating);
+        let uz = self.u_uz();
         let entry = MigratingObj {
             item: obj,
             dst: (0, 0),
+            from: (uz.dnum, uz.dlevel),
             flags: migr::RANDOM,
             place: None,
             species: None,

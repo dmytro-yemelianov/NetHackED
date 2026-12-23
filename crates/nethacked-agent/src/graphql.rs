@@ -181,7 +181,7 @@ pub struct PlayerStateGql {
     pub hp: u32,
     pub max_hp: u32,
     pub ac: i32,
-    pub depth: usize,
+    pub depth: i32,
     pub nutrition: i32,
     pub pw: u32,
     pub max_pw: u32,

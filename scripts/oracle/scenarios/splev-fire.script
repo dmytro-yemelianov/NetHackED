@@ -1,0 +1,13 @@
+; splev-fire: fire.lua made at its place by mklev (mklv fire)
+@levels
+@nodebug
+@state
+@lua -
+@want ^level mark leave file=fire\.lua
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv fire

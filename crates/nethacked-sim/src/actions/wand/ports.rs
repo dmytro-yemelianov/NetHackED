@@ -12,7 +12,7 @@ use nethacked_arena::{ActorId, ActorRecord, ItemDefinition, ItemId, ItemRecord};
 use nethacked_core::{engraving::Engraving, QuestProgress};
 use nethacked_data::{
     ruleset::{MonsterDef, Ruleset},
-    ItemKindId, WandDir,
+    WandDir,
 };
 use nethacked_types::{Coord, Direction, Tile};
 pub(crate) use session::zap_session;
@@ -41,8 +41,6 @@ pub struct UnpaidUsage {
 #[derive(Debug, Clone)]
 pub struct KillDrop {
     pub defender: ActorRecord,
-    /// The quest artifact of a nemesis (C carries it from the level).
-    pub artifact: Option<ItemKindId>,
 }
 
 pub trait ObjectFacts {

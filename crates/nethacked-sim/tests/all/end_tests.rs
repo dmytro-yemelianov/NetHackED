@@ -9,12 +9,14 @@ use nethacked_sim::oracle::{self, Trace, TraceEvent};
 use nethacked_sim::progress::A_CON;
 use nethacked_sim::{
     ActionAst, Buc, Coord, EndHow, EndState, GameEvent, ItemKindId, Killer, MonsterSpeciesId,
-    Ruleset, RulesetRef, SimulationWorld, Tile,
+    Ruleset, RulesetRef, SimulationWorld,
 };
 use nethacked_types::{Locale, PetrificationState, SlimingState};
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
+#[path = "support/made.rs"]
+mod support_made;
 
 /// A world with the hero alone on her level.
 fn alone(seed: u64) -> SimulationWorld {
@@ -284,7 +286,7 @@ fn a_refused_climb_takes_no_time() {
 
 fn on_dl1_up_stairs(w: &mut SimulationWorld) {
     let here = hero_at(w);
-    w.level.set_tile(here, Tile::Stairs { up: true });
+    support_made::stairs_at(w, here, true);
     assert_eq!(w.depth, 1);
 }
 
@@ -321,23 +323,30 @@ fn dl1_up_without_amulet_escapes() {
 
 #[test]
 fn score_matches_c_formula() {
-    let end = |how: EndHow, depth: usize| {
+    // the castle lies 25 deep in the dungeon of the helper's seed, Orcus town 35
+    let end = |how: EndHow, level: &str| {
         let mut w = alone(10);
         (w.progress.urexp, w.ending.umoney0, w.player_gold) = (1000, 50, 500);
-        w.depth = depth;
+        support_made::stand_at(&mut w, level);
+        // C dunlev_reached, which `goto_level` records
+        let (dnum, dlevel) = (w.current_branch as usize, w.depth as i16);
+        w.dungeon.dungeons[dnum].dunlev_ureached = dlevel;
         w.end_game(how, Killer::an("soldier ant"));
         let end = w.game_end().expect("ended");
         (end.score, end.deepest)
     };
     // gain 450, less a tenth: 405; 50 * 24 = 1200; 1000 * (25 - 20) = 5000.
-    assert_eq!(end(EndHow::Died, 25), (1000 + 405 + 1200 + 5000, 25));
+    assert_eq!(end(EndHow::Died, "castle"), (1000 + 405 + 1200 + 5000, 25));
     // Ascension keeps the tenth and doubles the total.
     assert_eq!(
-        end(EndHow::Ascended, 25),
+        end(EndHow::Ascended, "castle"),
         (2 * (1000 + 450 + 1200 + 5000), 25)
     );
     // Below level 30 the bonus stops at 10,000.
-    assert_eq!(end(EndHow::Escaped, 35), (1000 + 450 + 1700 + 10_000, 35));
+    assert_eq!(
+        end(EndHow::Escaped, "orcus"),
+        (1000 + 450 + 1700 + 10_000, 35)
+    );
 
     let t = oracle::load("quit-dywypi");
     let mut w = alone(11);

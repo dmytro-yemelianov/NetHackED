@@ -31,6 +31,8 @@ mod flow_tests;
 mod headless_tests;
 mod input;
 mod keys;
+#[cfg(test)]
+mod level_tests;
 mod modals;
 mod pager;
 mod prompts;

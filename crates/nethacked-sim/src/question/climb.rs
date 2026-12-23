@@ -5,7 +5,6 @@ use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::Reply;
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::Messages;
-use nethacked_types::{BranchId, Tile};
 use serde::{Deserialize, Serialize};
 
 use super::{PendingQuestion, QuestionKind, QuestionView};
@@ -43,13 +42,11 @@ impl SimulationWorld {
     /// Whether the stairs up here lead out of the dungeon (C
     /// `ledger_no(&u.uz) == 1`).
     pub(crate) fn on_first_level(&self) -> bool {
-        self.depth == 1 && self.current_branch == BranchId::DungeonsOfDoom
+        self.ledger_no(self.u_uz()) == 1
     }
 
     /// The command `<`. On the first level C asks before she leaves for good,
     /// once the load lets her climb.
-    // not modelled: dungeon.c's `prev_level` with its stairways (the
-    // engine's handle_ascend reads the level off the tile) (M6b)
     // C: do.c doup
     pub(crate) fn doup(&mut self, events: &mut Vec<GameEvent>) {
         self.set_move_cmd(b'<' as i32, 0);
@@ -63,11 +60,11 @@ impl SimulationWorld {
             self.scheduler.hero_act(NORMAL_SPEED);
             return;
         }
-        let tile = self.level.get_tile(self.hero_coord()).clone();
-        let out = self.on_first_level() && matches!(tile, Tile::Stairs { up: true });
+        let up = (self.stairway_at(self.hero_coord())).is_some_and(|s| s.up);
+        let out = up && self.on_first_level();
         if !out {
             events.extend(self.handle_ascend());
-        } else if !self.doup_too_heavy(&tile, events) {
+        } else if !self.doup_too_heavy(events) {
             self.ask_climb(None);
         }
     }

@@ -226,13 +226,14 @@ fn a_hot_level_is_told_and_so_is_leaving_it() {
     let mut w = world();
     w.level.flags.temperature = 1;
     let mut events = Vec::new();
-    w.temperature_change_msg(0, &mut events);
+    let uz0 = w.u_uz();
+    w.temperature_change_msg(0, uz0, &mut events);
     assert_eq!(said(&events), ["It is hot here."]);
     events.clear();
     w.level.flags.temperature = 0;
-    w.temperature_change_msg(1, &mut events);
-    w.temperature_change_msg(-1, &mut events);
-    w.temperature_change_msg(0, &mut events);
+    w.temperature_change_msg(1, uz0, &mut events);
+    w.temperature_change_msg(-1, uz0, &mut events);
+    w.temperature_change_msg(0, uz0, &mut events);
     assert_eq!(
         said(&events),
         ["The heat is gone.", "You are out of the cold."]
@@ -295,7 +296,7 @@ fn the_regions_of_a_level_say_who_lands_where() {
     assert!(w.tele_jump_ok(at(6), at(7)) && w.tele_jump_ok(at(25), at(19)));
     assert!(!w.tele_jump_ok(at(6), at(25)) && !w.tele_jump_ok(at(25), at(6)));
     for _ in 0..20 {
-        w.u_on_rndspot(false, &mut Vec::new());
+        w.u_on_rndspot(false, false, &mut Vec::new());
         assert!((19..=20).contains(&w.hero_coord().x), "from above");
         assert_eq!(w.plight.u0(), w.hero_coord(), "dungeon.c:1589");
     }

@@ -85,10 +85,7 @@ fn count_shows_count_text() {
 #[test]
 fn count_20_search_runs_20_turns() {
     let mut w = world();
-    w.level.set_tile(
-        Coord::new_unchecked(13, 10),
-        Tile::Wall { horizontal: false },
-    );
+    w.level.set_tile(Coord::new_unchecked(13, 10), Tile::VWALL);
     let mut s = AgentSession::new_with_world(w).unwrap();
     let start = turn(&s);
     count(&mut s, "20");

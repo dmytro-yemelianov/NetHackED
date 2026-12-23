@@ -12,8 +12,11 @@ use nethacked_data::symbols::{MAP_SYMS, MONSTER_CLASS_SYMS, OBJECT_CLASS_SYMS};
 use nethacked_data::{create_monster_record, ItemKindId as I, MonsterSpeciesId as M};
 use nethacked_i18n::t_explain;
 use nethacked_sim::{ActionAst, SimulationWorld, COLNO, ROWNO};
-use nethacked_types::{Buc, Coord, Direction, DoorState, Locale, Tile};
+use nethacked_types::{BranchId, Buc, Coord, Direction, DoorState, Locale, Tile};
 use nethacked_types::{TrapRecord, TrapType};
+
+#[path = "support/made.rs"]
+mod support_made;
 
 const HERO: Coord = Coord::new_unchecked(40, 10);
 const EAST: Coord = Coord::new_unchecked(41, 10);
@@ -54,14 +57,12 @@ fn lit_room() -> SimulationWorld {
         }
     }
     for x in 34..=46 {
-        w.level.set_tile(at(x, 5), Tile::Wall { horizontal: true });
-        w.level.set_tile(at(x, 15), Tile::Wall { horizontal: true });
+        w.level.set_tile(at(x, 5), Tile::HWALL);
+        w.level.set_tile(at(x, 15), Tile::HWALL);
     }
     for y in 6..=14 {
-        w.level
-            .set_tile(at(34, y), Tile::Wall { horizontal: false });
-        w.level
-            .set_tile(at(46, y), Tile::Wall { horizontal: false });
+        w.level.set_tile(at(34, y), Tile::VWALL);
+        w.level.set_tile(at(46, y), Tile::VWALL);
         for x in 35..=45 {
             w.level.set_tile(at(x, y), Tile::Room);
         }
@@ -288,7 +289,7 @@ fn look_texts_are_translated() {
 #[test]
 fn look_here_tells_trap_feature_and_engraving() {
     let mut w = lit_room();
-    w.level.set_tile(HERO, Tile::Stairs { up: false });
+    support_made::stairs_at(&mut w, HERO, false);
     assert_eq!(
         session(w.clone()).look_here(),
         ["There is a staircase down here."]
@@ -303,12 +304,15 @@ fn look_here_tells_trap_feature_and_engraving() {
         ]
     );
     // The first level's up stairs, which C marks traversed.
-    w.level.set_tile(HERO, Tile::Stairs { up: true });
+    w.level.stairs.clear();
+    support_made::stairs_at(&mut w, HERO, true);
+    let way = &mut w.level.stairs[0];
+    (way.tolev, way.u_traversed) = ((BranchId::ElementalPlanes as i16, 1), true);
     let up = session(w).look_here();
     assert_eq!(up[0], "There is a staircase up out of the dungeon here.");
 
     let mut w = lit_room();
-    engrave(&mut w, "Elbereth", EngravingMedium::Dust(1), HERO);
+    engrave(&mut w, "Elbereth", EngravingMedium::Dust, HERO);
     let dust = [
         "Something is written here in the dust.",
         "You read: \"Elbereth\".",
@@ -318,7 +322,7 @@ fn look_here_tells_trap_feature_and_engraving() {
 
     let mut w = lit_room();
     put_trap(&mut w, TrapType::Arrow, HERO);
-    engrave(&mut w, "Elbereth!", EngravingMedium::Carved(5), HERO);
+    engrave(&mut w, "Elbereth!", EngravingMedium::Carved, HERO);
     put_items(&mut w, I::DAGGER, HERO, 1);
     let carved = [
         "There is an arrow trap here.",
@@ -348,12 +352,8 @@ fn look_here_tells_trap_feature_and_engraving() {
     assert_eq!(lines[lines.len() - 2..], burned);
 
     let mut w = lit_room();
-    w.level.set_tile(
-        HERO,
-        Tile::Altar {
-            align: nethacked_types::Alignment::Lawful,
-        },
-    );
+    w.level
+        .set_tile(HERO, Tile::altar(nethacked_types::Alignment::Lawful));
     let altar = session(w).look_here();
     assert!(
         altar[0].starts_with("There is an altar to ") && altar[0].ends_with(" (lawful) here."),
@@ -366,11 +366,11 @@ fn look_here_tells_trap_feature_and_engraving() {
 #[test]
 fn stepping_reads_the_feature_and_engraving() {
     let mut w = lit_room();
-    engrave(&mut w, "Elbereth", EngravingMedium::Dust(1), EAST);
-    w.level.set_tile(at(42, 10), Tile::Stairs { up: false });
+    engrave(&mut w, "Elbereth", EngravingMedium::Dust, EAST);
+    support_made::stairs_at(&mut w, at(42, 10), false);
     put_items(&mut w, I::DAGGER, at(42, 10), 1);
-    w.level.set_tile(at(43, 10), Tile::Stairs { up: true });
-    w.level.set_tile(at(44, 10), Tile::Stairs { up: false });
+    support_made::stairs_at(&mut w, at(43, 10), true);
+    support_made::stairs_at(&mut w, at(44, 10), false);
     put_items(&mut w, I::DAGGER, at(44, 10), 5);
     let mut s = session(w);
     let east = |s: &mut AgentSession| done(s.command(Command::Move(Direction::East), &[]));
@@ -400,8 +400,8 @@ fn stepping_reads_the_feature_and_engraving() {
 #[test]
 fn look_here_speaks_the_locale() {
     let mut w = lit_room();
-    w.level.set_tile(HERO, Tile::Stairs { up: false });
-    engrave(&mut w, "Elbereth", EngravingMedium::Dust(1), HERO);
+    support_made::stairs_at(&mut w, HERO, false);
+    engrave(&mut w, "Elbereth", EngravingMedium::Dust, HERO);
     w.set_locale(Locale::Uk);
     let lines = session(w).look_here();
     let uk = [

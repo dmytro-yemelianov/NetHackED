@@ -78,6 +78,16 @@ class SpecTableTest(unittest.TestCase):
             self.assertIn(key, er.page_rows(page), f"{page} {key}")
         self.assertTrue(all(er.spec_table(spec).values()))
 
+    def test_every_row_of_the_m6b_spec_is_in_the_parity_tables(self):
+        spec = ROOT / "docs" / "superpowers" / "specs" / "2026-12-23-m6b-levels-design.md"
+        exit_table = spec.read_text().split("\n## Exit\n")[1].split("\n## ")[0]
+        written = [ln for ln in exit_table.splitlines() if ln.startswith("| ") and not ln.startswith("| Row")]
+        rows = er.spec_rows(spec)
+        self.assertEqual(len(rows), len(written))  # no line of the table is skipped
+        for page, key in rows:
+            self.assertIn(key, er.page_rows(page), f"{page} {key}")
+        self.assertTrue(all(er.spec_table(spec).values()))
+
 
 if __name__ == "__main__":
     unittest.main()

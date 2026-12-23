@@ -252,16 +252,15 @@ impl SimulationWorld {
     }
 
     /// An object lands at the hero's feet, or in the engulfer she is inside.
-    // not modelled: u.uinwater (M6b)
     // C: dothrow.c hitfloor
     pub(crate) fn hitfloor(&mut self, obj: ItemId, verbosely: bool, events: &mut Vec<GameEvent>) {
         let here = self.hero_coord();
         let tile = self.level.get_tile(here).clone();
-        if is_soft(&tile) || self.plight.uswallow {
+        if is_soft(&tile) || self.plight.uinwater || self.plight.uswallow {
             self.dropy(obj, events);
             return;
         }
-        let altar = matches!(tile, Tile::Altar { .. } | Tile::HighAltar { .. });
+        let altar = matches!(tile, Tile::Altar { .. });
         if altar {
             self.doaltarobj(obj, events);
         } else if verbosely {

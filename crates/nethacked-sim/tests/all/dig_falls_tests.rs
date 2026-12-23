@@ -335,6 +335,7 @@ fn an_orc_of_the_mines_gets_the_stolen_goods_and_a_name() {
     w.carry.migrating_objs.push(MigratingObj {
         item: loot,
         dst: (0, 0),
+        from: (0, 0),
         flags: migr::TO_SPECIES,
         place: None,
         species: Some(nethacked_data::mflags::M2_ORC as i32),

@@ -11,9 +11,11 @@ use nethacked_dungeon::region::NhRegion;
 use nethacked_types::{Alignment, Locale};
 use serde_json::Value;
 
+use super::isaac64::{splitmix, Isaac64};
 use super::risings::{risings, start_revive_timers, Rising};
 use super::state::{Fields, StateLine};
 use super::{Trace, TraceEvent};
+use crate::dungeon::Dungeon;
 use crate::world::SimulationWorld;
 
 /// A world that follows the state lines of a trace.
@@ -44,19 +46,29 @@ pub struct Loader {
     pub(super) residents: Vec<u32>,
     /// A `level begin` has come: the next one at another depth leaves it.
     pub(super) level_loaded: bool,
+    /// The level is a new one of a trace older than the `level doors` lines: its lines leave
+    /// out part of what the engine makes.
+    pub(super) half_told: bool,
     /// The `list` of the last `level timers` line.
     pub(super) level_timers: Option<Value>,
     /// The clouds of `sq` lines that no call has run since (see `sq_region`).
     pub(super) new_clouds: Vec<NhRegion>,
 }
 
-fn role(word: &str) -> RoleId {
-    match word {
+/// The role of the header's word, `None` for one the engine has no [`RoleId`] for.
+fn role(word: &str) -> Option<RoleId> {
+    Some(match word {
+        "Valkyrie" => RoleId::Valkyrie,
         "Wizard" => RoleId::Wizard,
         "Knight" => RoleId::Knight,
         "Rogue" => RoleId::Rogue,
-        _ => RoleId::Valkyrie,
-    }
+        "Barbarian" => RoleId::Barbarian,
+        "Monk" => RoleId::Monk,
+        "Healer" => RoleId::Healer,
+        "Tourist" => RoleId::Tourist,
+        "Archeologist" => RoleId::Archaeologist,
+        _ => return None,
+    })
 }
 
 fn alignment(word: &str) -> Alignment {
@@ -67,13 +79,30 @@ fn alignment(word: &str) -> Alignment {
     }
 }
 
+/// The dungeon of the game the kit starts with `seed`: `init_dungeons` after the draws of
+/// `init_objects`, in the debug mode, on the generator that C seeds first.
+// C: allmain.c newgame
+fn dungeon_of(seed: u64, mut game: SimulationWorld) -> Dungeon {
+    let core = splitmix(seed).next().unwrap_or(0);
+    let mut g = Isaac64::new(core);
+    game.attach_raw((0..2_000).map(|_| g.next_u64()).collect());
+    game.replay.wizard = true;
+    game.init_objects();
+    game.init_dungeons();
+    let mut dungeon = game.dungeon;
+    // the first level of these games is made: its themes' file is run, and not read again
+    // (the order in which it left `align` is not in the trace)
+    dungeon.dungeons[0].themes_align = Some(["law", "neutral", "chaos"].map(String::from));
+    dungeon
+}
+
 /// The hero of the trace's header on an empty level: no pet, no pack, no
 /// monsters, stone everywhere.
 pub(super) fn bare_world(t: &Trace) -> SimulationWorld {
     let h = |k: &str| t.header.get(k).map_or("", String::as_str);
     let config = CharacterConfig {
         name: "wizard".into(),
-        role: role(h("role")),
+        role: role(h("role")).unwrap_or(RoleId::Valkyrie),
         race: RaceId::Human,
         gender: if h("gender") == "male" {
             Gender::Male
@@ -84,6 +113,9 @@ pub(super) fn bare_world(t: &Trace) -> SimulationWorld {
         pettype: nethacked_data::PetType::None, // the trace's monsters only
     };
     let mut w = SimulationWorld::new_with_character(1, config);
+    if let Some(seed) = t.header.get("seed").and_then(|s| s.parse().ok()) {
+        w.dungeon = dungeon_of(seed, w.clone());
+    }
     w.set_locale(Locale::En);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);
@@ -109,11 +141,17 @@ impl Loader {
     /// A loader over the bare world of the trace's header.
     pub fn new(t: &Trace) -> Self {
         let risings = risings(t);
-        Self {
+        let mut loader = Self {
             risings,
             timers: super::objects::timers_recorded(t),
             ..Self::over(bare_world(t))
+        };
+        if let Some(word) = t.header.get("role").filter(|w| role(w).is_none()) {
+            loader
+                .skipped
+                .insert(format!("header.role {word}: a Valkyrie stands in"));
         }
+        loader
     }
 
     pub(super) fn over(world: SimulationWorld) -> Self {
@@ -132,6 +170,7 @@ impl Loader {
             timers: false,
             residents: Vec::new(),
             level_loaded: false,
+            half_told: false,
             level_timers: None,
             new_clouds: Vec::new(),
         }

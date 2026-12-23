@@ -4,6 +4,7 @@
 
 use nethacked_dungeon::level::{LevelFlags, SqRoom};
 use nethacked_dungeon::region::{NhRect, NhRegion};
+use nethacked_dungeon::{WM_MASK, W_NONDIGGABLE, W_NONPASSWALL};
 use nethacked_types::{Coord, Tile};
 use serde_json::{json, Value};
 
@@ -11,35 +12,49 @@ use super::loader::{int, Loader};
 use super::state::{Fields, StateLine};
 use crate::carry_over::DigInfo;
 use crate::object_timers::{ObjectTimerKind, ObjectTimerTarget};
-use crate::vault::typ::DBWALL;
+use crate::vault::typ::{DBWALL, TREE};
+use crate::walls::SDOOR;
 use crate::world::SimulationWorld;
 
-/// C rm.h `TREE` and `IRONBARS`, which with `IS_STWALL` (`typ <= DBWALL`) are
+/// C rm.h `IRONBARS`, which with `TREE` and `IS_STWALL` (`typ <= DBWALL`) are
 /// the squares whose `flags` are `wall_info` (sp_lev.c sel_set_wall_property).
-const TREE: i64 = 13;
 const IRONBARS: i64 = 22;
-const W_NONDIGGABLE: i64 = 0x08;
-const W_NONPASSWALL: i64 = 0x10;
 
 /// The [`SqRoom`] of a square's model.
 // C: rm.h struct rm roomno, edge, horizontal, wall_info, candig
 pub(super) fn sq_room_of(model: &Fields) -> SqRoom {
     let typ = int(model, "typ");
-    let wall = typ <= i64::from(DBWALL) || typ == TREE || typ == IRONBARS;
+    let wall = typ <= i64::from(DBWALL) || typ == i64::from(TREE) || typ == IRONBARS;
     let bit = |b: i64| wall && int(model, "flags") & b != 0;
+    let has_mode = typ <= i64::from(DBWALL) || typ == i64::from(SDOOR); // beside the door's mask
+    let mode = int(model, "flags") as u8 & WM_MASK;
     SqRoom {
         roomno: int(model, "roomno") as u8,
         edge: int(model, "edge") != 0,
         horizontal: int(model, "horizontal") != 0,
-        nondiggable: bit(W_NONDIGGABLE),
-        nonpasswall: bit(W_NONPASSWALL),
+        nondiggable: bit(i64::from(W_NONDIGGABLE)),
+        nonpasswall: bit(i64::from(W_NONPASSWALL)),
         candig: int(model, "candig") != 0,
+        wall_mode: if has_mode { mode } else { 0 },
+        ..SqRoom::default()
     }
 }
 
+/// Whether the low bits of a square's `wall_info` are a wall mode (display.c
+/// set_wall_state): a door keeps its mask there.
+fn walled(t: &Tile) -> bool {
+    matches!(
+        t,
+        Tile::Wall { .. } | Tile::SecretDoor { .. } | Tile::DrawbridgeWall
+    )
+}
+
 /// The `wall_info` bits of a square, to go with its tile's `flags`.
-pub(super) fn wall_bits(r: &SqRoom) -> i64 {
-    i64::from(r.nondiggable) * W_NONDIGGABLE + i64::from(r.nonpasswall) * W_NONPASSWALL
+pub(super) fn wall_bits(t: &Tile, r: &SqRoom) -> i64 {
+    let mode = if walled(t) { r.wall_mode } else { 0 };
+    i64::from(r.nondiggable) * i64::from(W_NONDIGGABLE)
+        + i64::from(r.nonpasswall) * i64::from(W_NONPASSWALL)
+        + i64::from(mode)
 }
 
 /// The names of the fields of [`SqRoom`] that differ from the model. `candig`
@@ -49,6 +64,7 @@ pub(super) fn wall_bits(r: &SqRoom) -> i64 {
 pub(super) fn room_diff(w: &SimulationWorld, c: Coord, model: &Fields) -> Vec<String> {
     let got = w.level.sq.get(&c).copied().unwrap_or_default();
     let want = sq_room_of(model);
+    let mode_held = walled(w.level.get_tile(c));
     let in_tile = matches!(
         w.level.get_tile(c),
         Tile::Fountain { .. } | Tile::Grave { .. }
@@ -59,6 +75,7 @@ pub(super) fn room_diff(w: &SimulationWorld, c: Coord, model: &Fields) -> Vec<St
         ("horizontal", in_tile || got.horizontal == want.horizontal),
         ("nondiggable", got.nondiggable == want.nondiggable),
         ("nonpasswall", got.nonpasswall == want.nonpasswall),
+        ("wall_mode", !mode_held || got.wall_mode == want.wall_mode),
     ]
     .into_iter()
     .filter(|(_, same)| !same)
@@ -92,6 +109,15 @@ pub(super) fn level_flags(line: &StateLine) -> LevelFlags {
         temperature: n("temperature") as i8,
         nfountains: n("nfountains") as u8,
         nsinks: n("nsinks") as u8,
+        is_maze_lev: on("is_maze_lev"),
+        nommap: on("nommap"),
+        rndmongen: on("rndmongen"),
+        deathdrops: on("deathdrops"),
+        noautosearch: on("noautosearch"),
+        fumaroles: on("fumaroles"),
+        stormy: on("stormy"),
+        premapped: on("premapped"),
+        ..LevelFlags::default()
     }
 }
 
@@ -345,7 +371,8 @@ impl Loader {
     pub(super) fn leave_level(&mut self, next: usize) {
         if std::mem::replace(&mut self.level_loaded, true) && next != self.world.depth {
             self.end_group();
-            self.world.pack_current_level();
+            self.half_told = true;
+            self.world.pack_current_level(&[]);
             let key = (self.world.current_branch, next);
             self.world.stored_levels.retain(|(k, _)| *k != key);
             cancel_spot_timers(&mut self.world, |t| {

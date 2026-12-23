@@ -28,7 +28,7 @@ pub(crate) const PL_PSIZ: usize = 63;
 
 /// Runs of blanks become one, none at either end; a newline ends the line.
 // C: hacklib.c mungspaces
-fn mungspaces(line: &str) -> String {
+pub(crate) fn mungspaces(line: &str) -> String {
     let line = line.split('\n').next().unwrap_or_default();
     let words = line.split([' ', '\t']).filter(|word| !word.is_empty());
     words.collect::<Vec<_>>().join(" ")

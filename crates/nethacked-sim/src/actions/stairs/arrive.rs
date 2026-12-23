@@ -40,6 +40,7 @@ impl SimulationWorld {
         };
         if let Some(c) = aside {
             self.u_on_arrival(c);
+            self.earth_sense(events);
         } else {
             self.mnexto(mon, RLOC_NOMSG, events);
         }

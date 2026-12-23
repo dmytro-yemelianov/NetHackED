@@ -1,31 +1,30 @@
 //! The level a cursed or confused scroll of teleportation sends a monster to
 //! (C teleport.c `random_teleport_level`, dungeon.c `get_level`).
 
-use nethacked_core::branch::{exit_branch, level_depth};
-use nethacked_types::{BranchCoord, BranchId};
+use nethacked_types::BranchId;
 
-use crate::terrain::dunlevs_in_dungeon;
+use crate::dungeon::{branch_level, d_level};
 use crate::world::SimulationWorld;
 
-/// The depths of the shallowest and the deepest level of branch `b`: C's
-/// `depth_start` and `depth_start + dunlevs_in_dungeon - 1`, for a branch
-/// that goes down or up.
-pub(crate) fn depth_range(b: BranchId) -> (i32, i32) {
-    let (first, last) = (level_depth(b, 1), level_depth(b, dunlevs_in_dungeon(b)));
-    (first.min(last), first.max(last))
-}
-
 impl SimulationWorld {
+    /// The depths of the shallowest and the deepest level of branch `b`: C's `depth_start` and
+    /// `depth_start + dunlevs_in_dungeon - 1`.
+    pub(crate) fn depth_range(&self, b: BranchId) -> (i32, i32) {
+        let dgn = &self.dungeon.dungeons[b as usize];
+        let start = dgn.depth_start;
+        (start, start + i32::from(dgn.num_dunlevs) - 1)
+    }
+
     /// C `depth(&u.uz)`: how deep the hero's level lies.
     pub(crate) fn cur_depth(&self) -> i32 {
-        level_depth(self.current_branch, self.depth)
+        self.depth(self.u_uz())
     }
 
     /// C `Is_botlevel(&u.uz)`: the hero's level is the deepest of its
     /// branch.
     // C: dungeon.c Is_botlevel
     pub(crate) fn is_botlevel(&self) -> bool {
-        self.cur_depth() == depth_range(self.current_branch).1
+        self.dungeon.is_botlevel(self.u_uz())
     }
 
     /// C `random_teleport_level()`: the depth a random level teleport goes
@@ -35,13 +34,13 @@ impl SimulationWorld {
         let cur_depth = self.cur_depth();
         let b = self.current_branch;
         // [the endgame case can only occur in wizard mode]
-        let single = b == BranchId::FortLudios; // C single_level_branch
-        if self.rn2(5) == 0 || single || b == BranchId::AstralPlane {
+        let uz = self.u_uz();
+        if self.rn2(5) == 0 || self.single_level_branch(uz) || self.in_endgame() {
             return cur_depth;
         }
-        let (start, _) = depth_range(b);
-        let min_depth = if b == BranchId::Quest { start } else { 1 };
-        let max_depth = level_depth(b, self.dng_bottom(b));
+        let (start, _) = self.depth_range(b);
+        let min_depth = if self.In_quest(uz) { start } else { 1 };
+        let max_depth = self.depth(d_level((b, self.dng_bottom(b))));
         // Get a random value relative to the current dungeon
         // Range is 1 to current+3, current not counting
         let mut nlev = self.rn2((cur_depth + 3 - min_depth) as u32) as i32 + min_depth;
@@ -69,24 +68,6 @@ impl SimulationWorld {
     /// hero's dungeon, or in the one above it for a depth above its first.
     // C: dungeon.c get_level
     pub(crate) fn get_level(&self, levnum: i32) -> (BranchId, usize) {
-        let b = self.current_branch;
-        if levnum <= 0 {
-            return (b, self.depth);
-        }
-        let (_, bottom) = depth_range(b);
-        if levnum > bottom {
-            let last = (1..=dunlevs_in_dungeon(b)).find(|l| level_depth(b, *l) == bottom);
-            return (b, last.unwrap_or(self.depth));
-        }
-        let mut dgn = b;
-        while levnum < depth_range(dgn).0 && dgn != BranchId::DungeonsOfDoom {
-            let parent = exit_branch(BranchCoord {
-                branch: dgn,
-                depth: 1,
-            });
-            dgn = parent.map_or(BranchId::DungeonsOfDoom, |p| p.branch);
-        }
-        let level = (1..=dunlevs_in_dungeon(dgn)).find(|l| level_depth(dgn, *l) == levnum);
-        (dgn, level.unwrap_or(1))
+        branch_level(self.dungeon.get_level(self.u_uz(), levnum))
     }
 }

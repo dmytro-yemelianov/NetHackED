@@ -65,16 +65,7 @@ pub enum RunMode {
     Run,
 }
 
-impl RunMode {
-    /// C's `context.run` value.
-    pub fn context_run(self) -> u8 {
-        match self {
-            Self::Shift => 1,
-            Self::Rush => 2,
-            Self::Run => 3,
-        }
-    }
-}
+impl RunMode {}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ActionAst {
@@ -142,6 +133,10 @@ pub enum ActionAst {
     Travel(Coord),
     /// `^_`: travel to the square last chosen (C `dotravel` with `iflags.travelcc`).
     Retravel,
+    /// `^O` and `#overview`: what she knows of the dungeon (C `dooverview`).
+    Overview,
+    /// `#annotate`: name the level (C `donamelevel`).
+    Annotate,
     /// `I` then `u`: list the items that are on a shopkeeper's bill (C `dotypeinv`).
     InventoryBill,
     Sacrifice(usize),

@@ -28,15 +28,18 @@ impl SimulationWorld {
     /// C `waterbody_name(x, y)`: what the liquid or the ice at `at` is
     /// called.
     // not modelled: hliquid's hallucinated liquids, "frozen" and "deep" (M7);
-    // Medusa's shallow sea (M6b); Juiblex's swamp and the Plane of Water
-    // (M6c); the pond of the samurai's quest home, a role to come (M7)
+    // "limitless water" of the Plane of Water (M6c)
     // C: pager.c waterbody_name
     pub(crate) fn waterbody_name(&self, at: Coord) -> WaterPlace {
-        match self.level.get_tile(at) {
+        let top = &self.dungeon.topology;
+        match self.surface_at(at) {
             Tile::Lava => WaterPlace::MoltenLava,
             Tile::Ice { .. } => WaterPlace::Ice,
             Tile::Pool => WaterPlace::Pool,
-            Tile::Moat | Tile::Drawbridge { open: false } => WaterPlace::Moat,
+            Tile::Moat if self.at_level(top.medusa_level) => WaterPlace::ShallowSea,
+            Tile::Moat if self.at_level(top.juiblex_level) => WaterPlace::Swamp,
+            Tile::Moat if self.role_named("Samurai") && self.is_qstart() => WaterPlace::Pond,
+            Tile::Moat => WaterPlace::Moat,
             Tile::Water => WaterPlace::WallOfWater,
             Tile::LavaWall => WaterPlace::WallOfLava,
             _ => WaterPlace::Water,

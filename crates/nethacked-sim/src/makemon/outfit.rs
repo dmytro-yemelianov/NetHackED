@@ -83,6 +83,13 @@ impl Outfit<'_> {
         }
     }
 
+    /// C `gi.in_mklev && Is_earthlevel(&u.uz)`: who is made with the level always has the tool
+    /// to dig a way out.
+    // C: makemon.c m_initweap, m_initinv
+    pub fn made_with_the_plane_of_earth(&self) -> bool {
+        self.w.in_mklev && self.w.is_earthlevel()
+    }
+
     /// C `(void) mpickobj(mtmp, otmp)`.
     pub fn take(&mut self, otmp: ItemId) -> bool {
         self.w.mpickobj(self.mon, otmp, self.events)

@@ -124,7 +124,11 @@ impl AgentSession {
         if self.effects_drawn.swap(true, Ordering::Relaxed) {
             return Vec::new();
         }
-        crate::effects::effects_of(&self.last_events)
+        let mut effects = crate::effects::effects_of(&self.last_events);
+        if crate::screen::on_rogue_level(&self.world) {
+            effects.iter_mut().for_each(|e| e.uncolour());
+        }
+        effects
     }
 
     /// The events of the step just taken, whose effects are not drawn yet.
@@ -278,7 +282,7 @@ pub(crate) fn observe_world(world: &SimulationWorld, last_events: &[GameEvent]) 
 
     GameObservation {
         turn: world.scheduler.turn,
-        depth: world.depth,
+        depth: world.shown_level(),
         player_coord,
         player_hp,
         player_max_hp,

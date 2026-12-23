@@ -38,13 +38,13 @@ const REPLAYS: [(&str, usize, Option<&str>, &str); 20] = [
     ("tele-T-trap", 2, None, ""),
     ("trap-teleport-hero", 7, None, ""),
     ("trap-level-teleport-hero", 4, None, ""),
-    ("tele-vault-mon", 6, Some("makemon"), "M6c: rndmongen of the level"),
+    ("tele-vault-mon", 10, None, ""),
     ("tele-wand-mon", 0, Some("C: rn2([19])=1 at exercise"), "M7: weffects, the wands of the hero"),
     ("tele-whistle", 0, Some("C made 3 draws"), "M7: apply.c use_magic_whistle"),
     ("trap-teleport-mon", 10, None, ""),
     ("trap-level-teleport-mon", 10, None, ""),
     ("push-teleport", 3, None, ""),
-    ("push-level-teleport", 1, Some("at nhl_rn2 nhlua.c:930"), "M6b: the themed rooms of the new level, themerms.lua"),
+    ("push-level-teleport", 3, None, ""),
     ("rb-levtele", 3, None, ""),
 ];
 

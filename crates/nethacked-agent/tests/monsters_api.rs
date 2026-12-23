@@ -10,10 +10,11 @@ use nethacked_sim::SimulationWorld;
 use nethacked_types::{Coord, Locale};
 use serde_json::json;
 
+#[path = "support/made.rs"]
+mod support_made;
+
 fn dev() -> AgentSession {
-    let mut s = AgentSession::new(14).unwrap();
-    s.set_dev(true);
-    s
+    support_made::dev_on_open_floor(14)
 }
 
 fn said(reply: Reply) -> Vec<String> {

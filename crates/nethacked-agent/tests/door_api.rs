@@ -40,7 +40,7 @@ fn door_room() -> SimulationWorld {
     w.level.traps.clear();
     for x in 0..COLNO {
         for y in 0..ROWNO {
-            let wall = |h| Tile::Wall { horizontal: h };
+            let wall = |h| Tile::wall(h);
             let tile = match (x, y) {
                 (35..=47, 6..=14) if x == 41 => wall(false),
                 (35..=47, 6..=14) => Tile::Room,

@@ -73,7 +73,7 @@ impl SimulationWorld {
         let Some(m) = ordinary.and_then(|room| self.find_okay_roompos(&room)) else {
             return;
         };
-        let altar = |align| Tile::Altar { align };
+        let altar = |align| Tile::altar(align);
         if !self.set_levltyp(m, altar(Alignment::Neutral)) {
             return;
         }

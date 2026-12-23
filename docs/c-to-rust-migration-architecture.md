@@ -14,7 +14,7 @@ This document specifies the technical architecture for migrating the 250,000-lin
 | **Object Data** | Monolithic `struct obj` with overloaded signed integer `spe`. | Typed enums (`ItemKind`, `ItemData`) with specific payloads. | Makes illegal states unrepresentable (e.g. wand charges cannot be stored on armor). |
 | **Game Output** | Direct side-effecting `pline()` calls embedded deep in mechanics. | Structured event stream (`Vec<GameEvent>`) emitted to presentation subscriber. | UI-agnostic core; permits TUI, Web, headless AI training, and unit test assertions without mocking. |
 | **RNG & Replay** | Global `rnd()` / `rn2()` using system C PRNG with platform variance. | Single seeded `rand_chacha::ChaCha8Rng` (rand 0.9) owned by the world. | Reproducible runs from a seed; the world JSON round-trip preserves RNG state. Cross-platform replay is not yet tested. |
-| **Level Scripts** | Embedded Lua 5.x C API hooks in `NetHack-5.0.0/src/nhlua.c`. | Not implemented: no Lua or scripting engine (`mlua`/`rhai` are not dependencies). Special levels are built by hand-written Rust generators in `nethacked-dungeon`. | No embedded interpreter; level layouts are plain Rust code. |
+| **Level Scripts** | Embedded Lua 5.x C API hooks in `NetHack-5.0.0/src/nhlua.c`. | C's `dat/*.lua` files, unchanged, run by the project's own Lua 5.4 interpreter (`nethacked-lua`; no `mlua`/`rhai`); `des.*` acts on the world (`nethacked-sim`, `splev/`). | The levels are data, read as C reads them; no C toolchain or embedded C library. |
 
 ---
 
@@ -66,9 +66,9 @@ This document specifies the technical architecture for migrating the 250,000-lin
    * Solves the container-in-inventory ownership graph without `Rc<RefCell<T>>` or `unsafe`.
 
 4. **`nethacked-dungeon`**:
-   * Classical procedural map generation (BSP rooms, random walks, maze generation).
+   * The level grid, rooms, reachability.
    * Field of View (FOV) shadowcasting and lighting octants.
-   * Special levels (Sokoban, Mines, Minetown, Quest, Gehennom, Sanctum) are built by hand-written Rust generators; there is no `.des`/Lua script parser and no `rhai`/`mlua` engine (planned, not implemented).
+   * Level making is in `nethacked-sim`: C's level files run on `nethacked-lua`; mazes, caves and ordinary rooms are ports of `mklev.c`, `mkmaze.c` and `mkmap.c`.
 
 5. **`nethacked-sim`**:
    * The headless simulation harness.

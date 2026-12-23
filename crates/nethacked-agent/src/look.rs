@@ -35,7 +35,7 @@ impl AgentSession {
 
     /// What map symbol `symbol` can be (C `pager.c dowhatis`, by symbol).
     pub fn whatis(&self, symbol: char) -> Vec<String> {
-        vec![Explained::of(symbol, false).render(None, self.world().locale)]
+        vec![Explained::of(self.world(), symbol, false).render(None, self.world().locale)]
     }
 
     /// Where the cursor of the `getpos` prompt `prompt_id` starts: for travel
@@ -137,7 +137,7 @@ fn screen_description(w: &mut SimulationWorld, c: Coord) -> String {
     };
     // the map has the true symbols (M7); the look has the glyph she sees
     let sees = w.hallucination().then(|| w.object_symbol_at(c)).flatten();
-    let found = Explained::of(sees.unwrap_or(cell.ch), true);
+    let found = Explained::of(w, sees.unwrap_or(cell.ch), true);
     let detail = (found.found > 1 || found.need_to_look).then(|| lookat(w, c, cell));
     found.render(detail, w.locale)
 }
@@ -211,7 +211,9 @@ fn altar(align: Alignment, high: bool) -> &'static str {
 
 /// A remembered cell: named only while it still shows what is remembered.
 fn remembered_lookat(w: &mut SimulationWorld, c: Coord, cell: Cell) -> String {
-    let glyph = Some((cell.ch, cell.color));
+    // the memory keeps the colour that the Rogue level does not show
+    let memory = w.level.memory.get(&c).copied();
+    let glyph = memory.filter(|g| g.0 == cell.ch);
     if let Some(object) = w.look_at_object(c) {
         object
     } else if let Some(furniture) = mimic_terrain(w, c) {
@@ -268,7 +270,7 @@ struct Explained {
 }
 
 impl Explained {
-    fn of(sym: char, looked: bool) -> Self {
+    fn of(w: &SimulationWorld, sym: char, looked: bool) -> Self {
         let mut e = Self {
             sym,
             looked,
@@ -279,7 +281,7 @@ impl Explained {
             hit_trap: false,
         };
         e.monsters();
-        let venom = e.objects();
+        let venom = e.objects(w);
         if sym == 'I' {
             e.count(Part::new("remembered, unseen, creature", Article::A), "");
         }
@@ -287,7 +289,7 @@ impl Explained {
             e.count(Part::new("dark part of a room", Article::The), "");
             e.count(Part::new("unexplored", Article::Bare), "");
         }
-        e.map_symbols();
+        e.map_symbols(w);
         if venom && e.found < 2 {
             let venom = OBJECT_CLASS_SYMS
                 .iter()
@@ -335,9 +337,14 @@ impl Explained {
     /// Object classes after C's `ILLEGAL_OBJECT`; the rock class is the
     /// boulder (statues show as monsters). True if venom was skipped on the
     /// map: C adds it back at the end if little else fits.
-    fn objects(&mut self) -> bool {
-        let (sym, mut venom) = (self.sym, false);
-        for o in OBJECT_CLASS_SYMS.iter().skip(1).filter(|o| o.symbol == sym) {
+    fn objects(&mut self, w: &SimulationWorld) -> bool {
+        let (sym, looked, mut venom) = (self.sym, self.looked, false);
+        // C: the level's symbols for a square, the default ones for a typed one
+        let shown = OBJECT_CLASS_SYMS.iter().skip(1);
+        for o in shown.filter(|o| match looked {
+            true => w.class_symbol(o.class) == sym,
+            false => o.symbol == sym,
+        }) {
             self.need_to_look = true;
             match o.class {
                 ItemClass::Venom if self.looked => venom = true,
@@ -348,7 +355,7 @@ impl Explained {
         venom
     }
 
-    fn map_symbols(&mut self) {
+    fn map_symbols(&mut self, w: &SimulationWorld) {
         for i in 0..MAP_SYMS.len() {
             // C does water, then lava, then wall of lava.
             let alt = match i {
@@ -358,7 +365,11 @@ impl Explained {
                 _ => i,
             };
             let x = MAP_SYMS[alt].explain;
-            if x.is_empty() || MAP_SYMS[alt].symbol != self.sym {
+            let symbol = match self.looked {
+                true => w.cmap_glyph(alt).0,
+                false => MAP_SYMS[alt].symbol,
+            };
+            if x.is_empty() || symbol != self.sym {
                 continue;
             }
             let article = if x.contains(" of a room") {

@@ -8,7 +8,7 @@ use nethacked_data::mondata::*;
 use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Skill, WornMask};
 use nethacked_dungeon::room::rtype::{SHOPBASE, TEMPLE};
-use nethacked_types::{BranchId, Buc, Coord, DamageType, DoorState, Tile, COLNO, ROWNO};
+use nethacked_types::{Buc, Coord, DamageType, DoorState, Tile, COLNO, ROWNO};
 
 use super::flags::*;
 use super::resist::dmgtype;
@@ -85,7 +85,13 @@ impl SimulationWorld {
         let off_map = |id: ActorId| self.attack.off_map == Some(id);
         let mut actors = self.arena.actors.iter();
         let head = actors
-            .find(|(id, m)| *id != self.player_id && m.coord == c && !m.is_dead && !off_map(*id))
+            .find(|(id, m)| {
+                *id != self.player_id
+                    && m.coord == c
+                    && !m.is_dead
+                    && !off_map(*id)
+                    && !crate::mtravel::is_migrating(m)
+            })
             .map(|(id, _)| id);
         head.or_else(|| self.worm_tail_at(c).filter(|&w| !off_map(w)))
     }
@@ -291,7 +297,7 @@ impl SimulationWorld {
         if at.x != walk.from.x && at.y != walk.from.y {
             let is_door = |t: &Tile| matches!(t, Tile::Door { .. });
             let nowtyp = self.level.get_tile(walk.from);
-            let rogue = self.current_branch == BranchId::RogueLevel;
+            let rogue = self.is_rogue_level();
             if nodiag(mdat)
                 || !self.can_step(walk.from, at)
                 || (rogue && (is_door(nowtyp) || is_door(ntyp)))
@@ -405,10 +411,11 @@ impl SimulationWorld {
         {
             return None;
         }
-        // not modelled: fixed_tele_trap, a teleport trap with a destination
-        // that the hero has used (hastrack), which is never avoided (M6b)
         if let Some(trap) = self.trap_at(at) {
-            if !self.m_harmless_trap(mon, trap) {
+            // fixed-destination teleport trap, was used by hero
+            if self.fixed_tele_trap(at) && self.hastrack(at) {
+                info |= ALLOW_TRAPS;
+            } else if !self.m_harmless_trap(mon, trap) {
                 if flag & ALLOW_TRAPS == 0 && self.mon_knows_traps(mon, ttyp(trap)) {
                     return None;
                 }

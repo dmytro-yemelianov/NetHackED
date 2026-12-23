@@ -47,8 +47,9 @@ graph TD
     types[nethacked-types<br/>Coord, Tile, enums, generational keys]
     arena[nethacked-arena<br/>EntityArena, ItemLocation]
     core[nethacked-core<br/>pure mechanics, ActionAst]
-    dungeon[nethacked-dungeon<br/>levels, generators, FOV, reachability]
-    data[nethacked-data<br/>bestiary, items, roles, pantheons]
+    dungeon[nethacked-dungeon<br/>levels, rooms, FOV, reachability]
+    data[nethacked-data<br/>bestiary, items, roles, pantheons, level files]
+    lua[nethacked-lua<br/>Lua 5.4 interpreter]
     i18n[nethacked-i18n<br/>EN/UK strings]
     sim[nethacked-sim<br/>SimulationWorld, actions, AI, turns, persistence]
     agent[nethacked-agent<br/>command parser, MCP, JSON-RPC, GraphQL, bones, benchmark]
@@ -67,6 +68,7 @@ graph TD
     core --> sim
     dungeon --> sim
     data --> sim
+    lua --> sim
     i18n --> sim
     sim --> agent
     agent --> tui
@@ -76,17 +78,18 @@ graph TD
 
 | Crate | Lines | Role |
 |---|---:|---|
-| [nethacked-types](../crates/nethacked-types/src/lib.rs) | 965 | `Coord`, `Tile`, shared enums, generational keys `ItemId` / `ActorId` / `LevelId` |
-| [nethacked-arena](../crates/nethacked-arena/src/lib.rs) | 322 | `EntityArena` (slot maps of items and actors), `ItemLocation` |
-| [nethacked-core](../crates/nethacked-core/src/) | 8,218 | 38 modules of pure mechanics (combat, BUC, energy, enchantment, traps, religion, polymorph, ...) plus `ActionAst` |
-| [nethacked-dungeon](../crates/nethacked-dungeon/src/) | 1,873 | `DungeonLevel`, generators, FOV, raycasting, reachability |
-| [nethacked-data](../crates/nethacked-data/src/) | 2,510 | Static tables: `BESTIARY`, `ITEM_CATALOG`, `ROLES`, `RACES`, pantheons |
-| [nethacked-i18n](../crates/nethacked-i18n/src/lib.rs) | 1,526 | English and Ukrainian strings, `t(key, locale)` |
-| [nethacked-sim](../crates/nethacked-sim/src/) | 10,646 | `SimulationWorld`, action dispatch, monster AI, turn processing, level persistence, bones |
-| [nethacked-agent](../crates/nethacked-agent/src/) | 5,502 | Shared command parser, sessions, MCP / JSON-RPC / GraphQL servers, bones server and client, benchmark arena, 6 binaries |
-| [nethacked-tui](../crates/nethacked-tui/src/main.rs) | 1,712 | `nethacked` terminal binary (crossterm) |
-| [nethacked-wasm](../crates/nethacked-wasm/src/lib.rs) | 662 | `wasm-bindgen` API used by `web/index.html` |
-| [nethacked-py](../crates/nethacked-py/src/lib.rs) | 707 | PyO3 extension used by the Gymnasium environment |
+| [nethacked-types](../crates/nethacked-types/src/lib.rs) | 2,762 | `Coord`, `Tile`, shared enums, generational keys `ItemId` / `ActorId` / `LevelId` |
+| [nethacked-arena](../crates/nethacked-arena/src/lib.rs) | 2,076 | `EntityArena` (slot maps of items and actors), `ItemLocation` |
+| [nethacked-core](../crates/nethacked-core/src/) | 7,299 | 38 modules of pure mechanics (combat, BUC, energy, enchantment, traps, religion, polymorph, ...) plus `ActionAst` |
+| [nethacked-dungeon](../crates/nethacked-dungeon/src/) | 2,094 | `DungeonLevel`, rooms, FOV, raycasting, reachability |
+| [nethacked-data](../crates/nethacked-data/src/) | 41,970 | Static tables: `BESTIARY`, `ITEM_CATALOG`, `ROLES`, `RACES`, pantheons |
+| [nethacked-i18n](../crates/nethacked-i18n/src/lib.rs) | 39,085 | English and Ukrainian strings, `t(key, locale)` |
+| [nethacked-lua](../crates/nethacked-lua/src/lib.rs) | 4,905 | A Lua 5.4 interpreter for C's level files over a host type; no dependencies, no I/O; the engine runs `dungeon.lua` and the level files through it |
+| [nethacked-sim](../crates/nethacked-sim/src/) | 162,999 | `SimulationWorld`, action dispatch, monster AI, turn processing, level persistence, bones |
+| [nethacked-agent](../crates/nethacked-agent/src/) | 18,881 | Shared command parser, sessions, MCP / JSON-RPC / GraphQL servers, bones server and client, benchmark arena, 6 binaries |
+| [nethacked-tui](../crates/nethacked-tui/src/main.rs) | 5,465 | `nethacked` terminal binary (crossterm) |
+| [nethacked-wasm](../crates/nethacked-wasm/src/lib.rs) | 2,408 | `wasm-bindgen` API used by `web/index.html` |
+| [nethacked-py](../crates/nethacked-py/src/lib.rs) | 1,006 | PyO3 extension used by the Gymnasium environment |
 
 ### 3.2 Layering rules
 
@@ -179,7 +182,7 @@ Each subsection follows the same pattern: what C does, what NetHackED does, and 
 ### 4.5 Deterministic RNG with saved state
 
 - **C:** ISAAC64, seeded from the OS, with a separate display stream and optional reseeding.
-- **Rust:** One `ChaCha8Rng`, created with `seed_from_u64(seed)` and stored inside `SimulationWorld`. `rand_chacha` is built with its `serde` feature, so **the stream position is saved with the game**. Dungeon generators are generic over `R: Rng` ([generator.rs](../crates/nethacked-dungeon/src/generator.rs)).
+- **Rust:** One `ChaCha8Rng`, created with `seed_from_u64(seed)` and stored inside `SimulationWorld`. `rand_chacha` is built with its `serde` feature, so **the stream position is saved with the game**. Level generation draws from the same stream, in C's order.
 - **Why:** The same seed and the same action sequence produce the same events. `test_deterministic_replay` in [simulation_tests.rs](../crates/nethacked-sim/tests/all/simulation_tests.rs) checks this. `world_roundtrip_preserves_rng_traps_and_engravings` in [save_load_tests.rs](../crates/nethacked-sim/tests/all/save_load_tests.rs) checks that the next random number after a JSON round trip matches the next number from the original world.
 
 ### 4.6 Level persistence with ID remapping
@@ -194,11 +197,11 @@ Each subsection follows the same pattern: what C does, what NetHackED does, and 
 - **Rust:** `static` slices in [nethacked-data](../crates/nethacked-data/src/): `BESTIARY` (47 `MonsterArchetype`s), `ITEM_CATALOG` (66 `ItemArchetype`s), `ROLES` (9), `RACES` (5) and pantheons. They are keyed by closed enums (`MonsterSpeciesId`, `ItemKindId`). Lookups use `.iter().find()` with an `expect`, and unit tests spawn every enum variant, so a missing table row fails a test rather than a game.
 - **Why:** The tables are declarative, type-checked and exhaustive. Adding content still requires recompiling (see §9). Since fidelity pass D2, every entry carries its C values and attack list (`Attack { at, ad, n, d }`), and invented entries such as "war dog" were replaced by C ones ("large dog").
 
-### 4.8 Dungeon generation with reachability guarantees
+### 4.8 Levels from C's own files
 
-- **C:** Random rooms and corridors from `mklev.c`, and special levels from Lua scripts.
-- **Rust:** [`DungeonLevel`](../crates/nethacked-dungeon/src/level.rs) is an 80×21 tile grid with rooms, stairs, and sparse `HashMap`s of engravings and traps. Generators exist for regular levels, Sokoban, the Gnomish Mines and Minetown, Quest home/locate/goal, Gehennom mazes, the Valley, Moloch's Sanctum, the Castle and the Astral Plane. All layouts are hard-coded in Rust; there is no level-description language. [reach.rs](../crates/nethacked-dungeon/src/reach.rs) provides `reachable_from`, `reachable_from_with` and `find_free_floor`.
-- **Why:** [tests/reachability.rs](../crates/nethacked-dungeon/tests/reachability.rs) sweeps 200 seeds per generator family. It checks that stairs connect and that key targets can be reached: the Sokoban prize after the pits are filled, Minetown shops and temple, the Mines, the Quest, Gehennom and the Sanctum altar. A generator change that strands the player fails CI.
+- **C:** Random rooms and corridors from `mklev.c`; the dungeon's layout from `dat/dungeon.lua` and the special levels from the other `dat/*.lua` scripts.
+- **Rust:** The `dat` files are copied unchanged to `data/nethack-5.0/dat/` and embedded in [nethacked-data](../crates/nethacked-data/src/). [`splev/lua`](../crates/nethacked-sim/src/splev/lua/mod.rs) runs them on [nethacked-lua](../crates/nethacked-lua/src/lib.rs); a `des.*` call acts on the world at once, as C's does. [`dungeon/make.rs`](../crates/nethacked-sim/src/dungeon/make.rs) lays out the branches, [`mklev/`](../crates/nethacked-sim/src/mklev/) makes ordinary levels with themed and special rooms, [`mkmaze/`](../crates/nethacked-sim/src/mkmaze/) and [`mkmap/`](../crates/nethacked-sim/src/mkmap/) mazes and caves, and [`overview/`](../crates/nethacked-sim/src/overview/) is `^O` and `#annotate`.
+- **Not yet (M6c):** the drawbridge's behaviour, the moving bubbles and clouds, the invocation and the guardian angel.
 
 ---
 
@@ -366,7 +369,7 @@ C supports display back ends through one `window_procs` vtable. NetHackED has a 
 | Roles / races | 13 / 5 | 9 / 5 |
 | Spells | ≈40 spellbooks | 4 (`ForceBolt`, `MagicMissile`, `CureLightWounds`, `ExtraHealing`) |
 | Artifacts | 35 | `ArtifactKind` enum, partial |
-| Special-level engine | Lua (131 scripts) | Hard-coded Rust generators |
+| Special-level engine | Lua (131 scripts) | The same level files, run by `nethacked-lua` |
 | Languages | English | English, Ukrainian |
 
 **Systems that are missing or simplified on `main`:**
@@ -376,7 +379,7 @@ C supports display back ends through one `window_procs` vtable. NetHackED has a 
   - Shared monster energy pool instead of per-monster speed.
   - Pets don't follow the hero to other levels.
 - **Movement:** encumbrance doesn't slow movement.
-- **Dungeon:** the Wizard's Tower, Vlad's Tower and Fort Ludios are stubs (solid stone with one staircase).
+- **Dungeon:** the Castle's bridge, the Planes' bubbles and clouds and the invocation do not behave as in C yet (M6c).
 - **Configuration:** no options or config file. The TUI saves one game per role name, not several.
 
 ### 9.2 Next fidelity passes (as of 2026-10-04)

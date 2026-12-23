@@ -1,7 +1,7 @@
 //! The traps of a new level (C mklev.c): their kinds, places and first victims.
 
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as Pm};
-use nethacked_types::{BranchId, Coord, ItemClass, TrapType};
+use nethacked_types::{Coord, ItemClass, TrapType};
 
 use crate::events::GameEvent;
 use crate::mkobj::species::INEDIBLE_AGE;
@@ -12,13 +12,22 @@ use crate::trap::pits::is_hole;
 use crate::world::SimulationWorld;
 
 // hack.h:1430
-const MKTRAP_SEEN: u32 = 0x1;
-const MKTRAP_MAZEFLAG: u32 = 0x2;
-const MKTRAP_NOSPIDERONWEB: u32 = 0x4;
-const MKTRAP_NOVICTIM: u32 = 0x8;
+pub(crate) const MKTRAP_SEEN: u32 = 0x1;
+pub(crate) const MKTRAP_MAZEFLAG: u32 = 0x2;
+pub(crate) const MKTRAP_NOSPIDERONWEB: u32 = 0x4;
+pub(crate) const MKTRAP_NOVICTIM: u32 = 0x8;
 
 /// C `TRAPNUM` (trap.h): one past the last trap type.
-const TRAPNUM: u32 = 26;
+pub(crate) const TRAPNUM: u32 = 26;
+
+/// Where `mktrap` puts its trap: at `tm`, or somewhere in the room `croom`.
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct MktrapWhere {
+    pub(crate) croom: Option<usize>,
+    pub(crate) tm: Option<Coord>,
+    /// C's global `gl.launchplace`, which only a level file sets.
+    pub(crate) launchplace: (i32, i32),
+}
 
 impl SimulationWorld {
     /// C `mktrap(num, mktrapflags, croom, tm)`: a trap of type `num`, or for 0
@@ -33,6 +42,25 @@ impl SimulationWorld {
         tm: Option<Coord>,
         events: &mut Vec<GameEvent>,
     ) {
+        let launchplace = (0, 0);
+        let place = MktrapWhere {
+            croom,
+            tm,
+            launchplace,
+        };
+        self.mktrap_from(num, mktrapflags, place, events);
+    }
+
+    /// [`Self::mktrap`] with C's `gl.launchplace`.
+    // C: mklev.c mktrap
+    pub(crate) fn mktrap_from(
+        &mut self,
+        num: i32,
+        mktrapflags: u32,
+        place: MktrapWhere,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let MktrapWhere { croom, tm, .. } = place;
         if tm.is_none() && croom.is_none() && mktrapflags & MKTRAP_MAZEFLAG == 0 {
             return; // C's paniclog("mktrap", "args ... are invalid")
         }
@@ -45,12 +73,12 @@ impl SimulationWorld {
         if is_hole(kind) && !self.can_fall_thru() {
             kind = TrapType::RockFall;
         }
-        let place = match tm {
+        let found = match tm {
             Some(tm) => Some(tm),
             None => self.mktrap_place(kind, mktrapflags, croom),
         };
-        let Some(m) = place else { return };
-        let made = self.maketrap(m, kind, events);
+        let Some(m) = found else { return };
+        let made = self.maketrap_from(m, kind, place.launchplace, events);
         // it should be the type asked for, but be paranoid
         let made = if made { self.trap_at(m) } else { None };
         if made == Some(TrapType::Web) && mktrapflags & MKTRAP_NOSPIDERONWEB == 0 {
@@ -63,7 +91,7 @@ impl SimulationWorld {
             }
         }
         // not modelled: u.ucamefrom, where a portal made by a level's own
-        // script leads (M6c)
+        // script leads: the tutorial's alone (M8)
         if let Some(kind) = made {
             self.mktrap_has_victim(m, kind, mktrapflags);
         }
@@ -75,7 +103,9 @@ impl SimulationWorld {
         if let Some(kind) = TrapType::from_ttyp(num).filter(|_| num > 0) {
             return kind;
         }
-        // not modelled: traptype_roguelvl, the few types of the Rogue level (M6b)
+        if self.is_rogue_level() {
+            return self.traptype_roguelvl();
+        }
         // bias the frequency of fire traps in Gehennom
         if self.inhell() && self.rn2(5) == 0 {
             return TrapType::Fire;
@@ -87,7 +117,7 @@ impl SimulationWorld {
         }
     }
 
-    /// `mktrap`'s free place in the room `croom`; a pit or a hole not under a
+    /// `mktrap`'s free place in the room `croom` or in a maze; a pit or a hole not under a
     /// boulder.
     // C: mklev.c mktrap
     fn mktrap_place(
@@ -96,14 +126,17 @@ impl SimulationWorld {
         mktrapflags: u32,
         croom: Option<usize>,
     ) -> Option<Coord> {
-        if mktrapflags & MKTRAP_MAZEFLAG != 0 {
-            // not modelled: mazexy, a random place of a maze (M6c)
-            return None;
-        }
-        let room = self.svr_room(croom?).copied()?;
+        let maze = mktrapflags & MKTRAP_MAZEFLAG != 0;
+        let room = match croom {
+            Some(croom) => self.svr_room(croom).copied(),
+            None => None,
+        };
         let avoid_boulder = is_pit(kind) || is_hole(kind);
         for _ in 0..200 {
-            let m = self.somexyspace(&room)?;
+            let m = match maze {
+                true => self.place_in_maze(),
+                false => self.somexyspace(&room?)?,
+            };
             let blocked = avoid_boulder && self.sobj_at(K::BOULDER, m);
             if !blocked && !self.occupied(m) {
                 return Some(m);
@@ -125,9 +158,7 @@ impl SimulationWorld {
             TrapType::MagicPortal | TrapType::VibratingSquare => false,
             TrapType::RollingBoulder | TrapType::SleepingGas => lvl >= 2,
             TrapType::LevelTeleport => {
-                // C single_level_branch
-                let single = self.current_branch == BranchId::FortLudios;
-                lvl >= 5 && !self.level.no_teleport && !single
+                lvl >= 5 && !self.level.no_teleport && !self.single_level_branch(self.u_uz())
             }
             TrapType::SpikedPit => lvl >= 5,
             TrapType::Landmine => lvl >= 6,

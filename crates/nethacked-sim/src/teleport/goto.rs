@@ -1,33 +1,19 @@
 //! The change of level that waits for the end of the turn (C do.c
 //! `schedule_goto`, `deferred_goto`), and what the new level's air is like.
 
+use nethacked_arena::DLevel;
 use nethacked_i18n::Messages;
 use nethacked_types::BranchId;
 
 use crate::actions::stairs::Arrival;
 use crate::carry_over::{utotype, Goto};
 use crate::events::GameEvent;
-use crate::placement::hellish;
 use crate::were::olfaction;
 use crate::world::{say, SimulationWorld};
 
-/// The branches by C's dungeon number in the engine, `branch as i16`.
-const BRANCHES: [BranchId; 10] = [
-    BranchId::DungeonsOfDoom,
-    BranchId::GnomishMines,
-    BranchId::Sokoban,
-    BranchId::Gehennom,
-    BranchId::AstralPlane,
-    BranchId::Quest,
-    BranchId::WizardsTower,
-    BranchId::VladsTower,
-    BranchId::FortLudios,
-    BranchId::RogueLevel,
-];
-
 /// The branch of a `d_level`'s `dnum`.
 pub(crate) fn branch_of(dnum: i16) -> BranchId {
-    let known = BRANCHES.into_iter().find(|b| *b as i16 == dnum);
+    let known = BranchId::ALL.into_iter().find(|b| *b as i16 == dnum);
     known.unwrap_or(BranchId::DungeonsOfDoom)
 }
 
@@ -70,6 +56,7 @@ impl SimulationWorld {
             let is = |bit: u32| typmask & bit != 0;
             let how = Arrival {
                 at_stairs: is(utotype::ATSTAIRS),
+                at_ladder: false,
                 falling: is(utotype::FALLING),
                 portal: is(utotype::PORTAL),
             };
@@ -108,7 +95,7 @@ impl SimulationWorld {
     /// C `hellish_smoke_mesg()`: how hot or cold the level is, and
     /// Gehennom's smoke.
     // C: do.c hellish_smoke_mesg
-    fn hellish_smoke_mesg(&self, events: &mut Vec<GameEvent>) {
+    pub fn hellish_smoke_mesg(&self, events: &mut Vec<GameEvent>) {
         let temperature = self.level.flags.temperature;
         if temperature != 0 {
             say(
@@ -122,19 +109,13 @@ impl SimulationWorld {
         }
     }
 
-    /// The level the hero has just left (C `u.uz0` inside `goto_level`): the
-    /// one stored last.
-    fn uz0(&self) -> (BranchId, usize) {
-        let left = self.stored_levels.iter().max_by_key(|(_, l)| l.tmstamp);
-        left.map_or((self.current_branch, self.depth), |(k, _)| *k)
-    }
-
     /// C `temperature_change_msg(prev_temperature)`: the level is warmer or
-    /// colder than the one the hero left.
+    /// colder than the one the hero left, `uz0`.
     // C: do.c temperature_change_msg
     pub(crate) fn temperature_change_msg(
         &mut self,
         prev_temperature: i32,
+        uz0: DLevel,
         events: &mut Vec<GameEvent>,
     ) {
         let now = i32::from(self.level.flags.temperature);
@@ -144,7 +125,7 @@ impl SimulationWorld {
         if now != 0 {
             self.hellish_smoke_mesg(events);
         } else if prev_temperature > 0 {
-            let from_hell = hellish(self.uz0().0);
+            let from_hell = self.in_hell(uz0);
             say(events, Messages::heat_is_gone(from_hell, self.locale));
         } else {
             say(events, Messages::out_of_the_cold(self.locale));

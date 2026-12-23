@@ -6,11 +6,13 @@
 use nethacked_data::ItemKindId as K;
 use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::Messages;
-use nethacked_types::{BranchId, Coord, DoorState, Tile, TrapRecord, TrapType, TrapVl};
+use nethacked_types::{Coord, DbUnder, DoorState, Tile, TrapRecord, TrapType, TrapVl};
 
 use super::pits::is_hole;
 use crate::events::GameEvent;
+use crate::monmove::isok;
 use crate::mtravel::is_pit;
+use crate::object_timers::ObjectTimerKind;
 use crate::sight::UTrapType;
 use crate::world::{say, SimulationWorld};
 
@@ -30,6 +32,19 @@ impl SimulationWorld {
     /// buried there.
     // C: trap.c maketrap
     pub fn maketrap(&mut self, at: Coord, typ: TrapType, events: &mut Vec<GameEvent>) -> bool {
+        self.maketrap_from(at, typ, (0, 0), events)
+    }
+
+    /// [`Self::maketrap`] with C's global `gl.launchplace`, which only `des.trap` sets: a
+    /// boulder's place from the trap, or a teleporter's destination on the file's map.
+    // C: trap.c maketrap
+    pub(crate) fn maketrap_from(
+        &mut self,
+        at: Coord,
+        typ: TrapType,
+        launchplace: (i32, i32),
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
         // C's TRAPPED_DOOR and TRAPPED_CHEST are no `TrapType`
         let old = self.trap_at(at);
         if let Some(old) = old {
@@ -51,13 +66,12 @@ impl SimulationWorld {
             }
             TrapType::Statue => self.mk_trap_statue(at),
             TrapType::RollingBoulder => {
-                self.mkroll_launch(at, at, i32::from(K::BOULDER.0), 1);
+                self.mkroll_launch(at, launchplace, i32::from(K::BOULDER.0), 1);
             }
             TrapType::Pit | TrapType::SpikedPit | TrapType::Hole | TrapType::TrapDoor => {
                 self.dig_trap_square(at, typ, events);
             }
-            // not modelled: gl.launchplace, the fixed destination (`teledest`)
-            // a special level gives a teleportation trap (M6c)
+            TrapType::Teleport => self.set_teledest(at, launchplace),
             _ => {}
         }
         // it shouldn't be possible to override a sokoban pit or hole with
@@ -66,6 +80,19 @@ impl SimulationWorld {
             self.maybe_finish_sokoban(events);
         }
         true
+    }
+
+    /// `maketrap`: the fixed destination (C's `teledest`) of the teleporter at `at`.
+    // not modelled: impossible("making fixed-dest tele trap pointing to itself") (interface, M8)
+    // C: trap.c maketrap
+    fn set_teledest(&mut self, at: Coord, (x, y): (i32, i32)) {
+        if isok(x, y).is_none() {
+            return;
+        }
+        let (xstart, ystart) = (self.making_mut().xstart, self.making_mut().ystart);
+        if let Some(t) = self.level.traps.get_mut(&at) {
+            t.launch = isok(xstart + x, ystart + y);
+        }
     }
 
     /// `maketrap`: the hero is held at `at` by something that a trap of type
@@ -92,10 +119,10 @@ impl SimulationWorld {
             || tile.is_pool()
             || tile.is_lava()
             || (tile.is_furniture() && !matches!(typ, TrapType::Pit | TrapType::Hole))
-            || (matches!(tile, Tile::Drawbridge { open: false }) && typ == TrapType::MagicPortal)
+            || (matches!(tile, Tile::Drawbridge { open: false, .. })
+                && typ == TrapType::MagicPortal)
             || (tile.is_air() && typ != TrapType::MagicPortal)
-            // C single_level_branch
-            || (typ == TrapType::LevelTeleport && self.current_branch == BranchId::FortLudios)
+            || (typ == TrapType::LevelTeleport && self.single_level_branch(self.u_uz()))
     }
 
     /// `maketrap`'s pit, hole or trap door: where it leads, the shop's
@@ -115,9 +142,7 @@ impl SimulationWorld {
         }
         match tile {
             // it keeps its drawbridgemask
-            // not modelled: what is under a raised bridge becomes floor, and
-            // ice there no longer cools or melts (`obj_ice_effects`, M6b)
-            Tile::Drawbridge { open: false } => {}
+            Tile::Drawbridge { open: false, .. } => self.pit_under_bridge(at),
             t if t.is_room() => {
                 self.set_levltyp(at, Tile::Room);
             }
@@ -126,11 +151,12 @@ impl SimulationWorld {
             Tile::Stone | Tile::SecretCorr => {
                 self.set_levltyp(at, Tile::Corr);
             }
-            Tile::Wall { .. } | Tile::SecretDoor { .. } => {
-                // not modelled: is_maze_lev, whose walls become floor (M6c)
-                let new = match self.level.flags.is_cavernous_lev {
-                    true => Tile::Corr,
-                    false => doorway(),
+            Tile::Wall { .. } | Tile::DrawbridgeWall | Tile::SecretDoor { .. } => {
+                let flags = &self.level.flags;
+                let new = match (flags.is_maze_lev, flags.is_cavernous_lev) {
+                    (true, _) => Tile::Room,
+                    (false, true) => Tile::Corr,
+                    (false, false) => doorway(),
                 };
                 self.set_levltyp(at, new);
             }
@@ -144,6 +170,19 @@ impl SimulationWorld {
         }
         self.unearth_objs(at, events);
         self.recalc_block_point(at);
+    }
+
+    /// `maketrap`'s hole or pit at the span of a raised drawbridge: what is there becomes floor,
+    /// be it moat, lava or ice.
+    // C: trap.c maketrap
+    fn pit_under_bridge(&mut self, at: Coord) {
+        let was_ice = self.level.get_tile(at).is_ice();
+        self.set_db_under(at, DbUnder::Floor);
+        if was_ice {
+            // frozen corpses resume rotting, no more ice to melt away
+            self.obj_ice_effects(at, true);
+            self.spot_stop_timers(at, ObjectTimerKind::MeltIceAway);
+        }
     }
 
     /// C `choose_trapnote(ttmp)`: a note no other squeaky board of the level

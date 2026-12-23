@@ -1,0 +1,16 @@
+; splev-Mon-goal: Mon-goal.lua made at its place by mklev (mklv Mon-goal)
+@levels
+@nodebug
+@state
+@lua -
+@role Monk
+@align neutral
+@gender male
+@want ^level mark leave file=Mon\-goal\.lua
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv Mon-goal

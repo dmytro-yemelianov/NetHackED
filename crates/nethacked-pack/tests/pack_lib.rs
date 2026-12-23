@@ -3,11 +3,13 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use nethacked_data::roles::CharacterConfig;
 use nethacked_data::ruleset::Ruleset;
 use nethacked_pack::{
     build, diff, load_nhpack, read_pack_dir, resolve, ruleset_hash, validate, write_nhpack,
     PackError,
 };
+use nethacked_sim::SimulationWorld;
 use proptest::prelude::*;
 
 fn temp_pack_dir(name: &str) -> PathBuf {
@@ -148,8 +150,6 @@ abilities = []
 
 #[test]
 fn pack_added_monsters_spawn_in_ordinary_rooms_with_generation_filters() {
-    use nethacked_data::roles::CharacterConfig;
-    use nethacked_sim::SimulationWorld;
     use nethacked_types::BranchId;
 
     for peaceful in [false, true] {
@@ -821,10 +821,43 @@ fn old_compiled_artifact_metadata_defaults_load_with_verified_hash_in_the_curren
     );
 }
 
+/// The items named `name` that lie on the hero's level.
+fn floor_items<'a>(world: &'a SimulationWorld, name: &str) -> Vec<&'a nethacked_arena::ItemRecord> {
+    world
+        .arena
+        .items
+        .values()
+        .filter(|i| {
+            matches!(i.location, nethacked_arena::ItemLocation::Floor(..)) && i.name == name
+        })
+        .collect()
+}
+
+/// A world of `rules` with no pet, whose draws at the start would move the items, and with
+/// nothing on the floor of its first level.
+fn lone_world(
+    seed: u64,
+    rules: &std::sync::Arc<Ruleset>,
+    reference: &nethacked_data::ruleset::RulesetRef,
+) -> SimulationWorld {
+    let mut world = SimulationWorld::new_with_character_and_ruleset(
+        seed,
+        CharacterConfig {
+            pettype: nethacked_data::PetType::None,
+            ..CharacterConfig::default()
+        },
+        rules.clone(),
+        reference.clone(),
+    );
+    world
+        .arena
+        .items
+        .retain(|_, i| !matches!(i.location, nethacked_arena::ItemLocation::Floor(..)));
+    world
+}
+
 #[test]
 fn authored_owned_items_reach_public_levels_and_replay_full_saves() {
-    use nethacked_data::roles::CharacterConfig;
-    use nethacked_sim::SimulationWorld;
     use nethacked_types::{BranchId, ItemClass};
     let dir = temp_pack_dir("owned-room-items");
     write_vanilla_manifest(&dir, "owned-room-items");
@@ -885,34 +918,14 @@ generation_weight = {weight}
             .generation_weight_missing
     );
     assert_eq!(ruleset_hash(&rules), pack.hash);
-    // A seed whose depth 4 holds the custom item, with no pet, whose draws at the start would
-    // move it.
-    let mut world = SimulationWorld::new_with_character_and_ruleset(
-        4,
-        CharacterConfig {
-            pettype: nethacked_data::PetType::None,
-            ..CharacterConfig::default()
-        },
-        rules.clone(),
-        reference.clone(),
-    );
-    // The public generator appends arena records; isolate the requested floor
-    // from the already initialized starting floor without consuming randomness.
-    let old_floor: Vec<_> = world
-        .arena
-        .items
-        .iter()
-        .filter_map(|(id, i)| {
-            serde_json::to_value(&i.location)
-                .unwrap()
-                .get("Floor")
-                .is_some()
-                .then_some(id)
+    let mut world = (0..100)
+        .map(|seed| lone_world(seed, &rules, &reference))
+        .find(|world| {
+            let mut probe = world.clone();
+            probe.unpack_or_generate_level(BranchId::DungeonsOfDoom, 4);
+            !floor_items(&probe, "owned camera").is_empty()
         })
-        .collect();
-    for id in old_floor {
-        world.arena.items.remove(id);
-    }
+        .expect("some seed's depth 4 holds the custom item");
     let save = world.to_save_json().unwrap();
     let mut loaded = SimulationWorld::from_save_json(&save, rules, &reference).unwrap();
     assert_eq!(
@@ -921,24 +934,8 @@ generation_weight = {weight}
     );
     world.unpack_or_generate_level(BranchId::DungeonsOfDoom, 4);
     loaded.unpack_or_generate_level(BranchId::DungeonsOfDoom, 4);
-    let floor: Vec<_> = world
-        .arena
-        .items
-        .iter()
-        .filter_map(|(_, i)| {
-            serde_json::to_value(&i.location)
-                .unwrap()
-                .get("Floor")
-                .is_some()
-                .then_some(i)
-        })
-        // the level's own objects lie there too: gold, a statue, a niche's scroll
-        .filter(|i| i.name == "owned camera")
-        .collect();
-    assert!(
-        !floor.is_empty(),
-        "pinned seed must select a positive custom item"
-    );
+    let floor = floor_items(&world, "owned camera");
+    assert!(!floor.is_empty(), "the seed's depth 4 has a custom item");
     for item in floor {
         assert_eq!((item.class, item.weight), (ItemClass::Tool, 19));
         let def = world.ruleset.item(&item.name).unwrap();

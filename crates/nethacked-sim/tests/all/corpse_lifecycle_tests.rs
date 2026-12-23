@@ -33,6 +33,7 @@ fn world(seed: u64) -> SimulationWorld {
     let mut w = one_hero::new(seed);
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items = Default::default();
+    w.object_timers = Default::default();
     w.setworn(None, nethacked_sim::ALL_WORN);
     w.set_dressing(None);
     w.recompute_hero_ac();
@@ -89,9 +90,9 @@ fn container(w: &mut SimulationWorld, kind: K, location: ItemLocation) -> ItemId
             .unwrap(),
     )
 }
-fn expired(events: &[GameEvent]) -> Vec<ObjectTimer> {
+fn expired<'a>(events: impl IntoIterator<Item = &'a GameEvent>) -> Vec<ObjectTimer> {
     events
-        .iter()
+        .into_iter()
         .filter_map(|event| {
             if let GameEvent::ObjectTimerExpired { timer } = event {
                 Some(*timer)

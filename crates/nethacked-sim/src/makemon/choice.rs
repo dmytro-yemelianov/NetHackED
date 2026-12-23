@@ -9,36 +9,12 @@ use nethacked_data::generation::{
     DungeonAlign, MonsterGenContext,
 };
 use nethacked_data::MonsterDef;
-use nethacked_types::{BranchId, EndgamePlane};
+use nethacked_types::EndgamePlane;
 
+use crate::dungeon::d_level;
 use crate::mkobj::species::Mndx;
 use crate::mkobj::Birthplace;
-use crate::placement::hellish;
 use crate::world::SimulationWorld;
-
-/// What C `rndmonst` reads of a level of `branch`: the dungeon's alignment
-/// (dungeon.lua) and its heat (mklev.c:898), besides how hard it is.
-// not modelled: the Oracle's level, neutral, and Medusa's, chaotic (M6b)
-// C: makemon.c align_shift, temperature_shift
-pub(crate) fn gen_context(
-    branch: BranchId,
-    level_difficulty: i32,
-    hero_level: u32,
-) -> MonsterGenContext {
-    let in_hell = hellish(branch);
-    MonsterGenContext {
-        hero_level: hero_level.min(i32::MAX as u32) as i32,
-        level_difficulty,
-        in_hell,
-        align: match branch {
-            BranchId::GnomishMines => DungeonAlign::Lawful,
-            BranchId::Sokoban => DungeonAlign::Neutral,
-            BranchId::VladsTower => DungeonAlign::Chaotic,
-            _ => DungeonAlign::None,
-        },
-        temperature: i32::from(in_hell),
-    }
-}
 
 /// What C `mkclass(class, spc)` takes besides the common ones (`spc`).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -52,6 +28,29 @@ pub struct ClassPick {
 }
 
 impl SimulationWorld {
+    /// What `rndmonst` reads of the level: the alignment of the special level, else of the
+    /// dungeon (which C's three bits lose, `init_dungeon_dungeons`). C keeps the special level
+    /// it found first in the turn; here each call asks for it.
+    // C: makemon.c align_shift, temperature_shift
+    pub(crate) fn monster_context(&self, place: Birthplace) -> MonsterGenContext {
+        let lev = d_level((place.branch, place.depth));
+        let special = self.Is_special(lev);
+        let align = special.map_or(self.dungeon.def(lev).flags.align, |lev| lev.flags.align);
+        let hero_level = self.arena.actors.get(self.player_id).map_or(1, |p| p.level);
+        MonsterGenContext {
+            hero_level: hero_level.min(i32::MAX as u32) as i32,
+            level_difficulty: self.level_difficulty(place.branch, place.depth),
+            in_hell: self.in_hell(lev),
+            align: match align {
+                1 => DungeonAlign::Chaotic, // C align.h AM_CHAOTIC, AM_NEUTRAL, AM_LAWFUL
+                2 => DungeonAlign::Neutral,
+                4 => DungeonAlign::Lawful,
+                _ => DungeonAlign::None,
+            },
+            temperature: i32::from(self.level.flags.temperature),
+        }
+    }
+
     /// C `rndmonst()`: a random species for the level, by difficulty,
     /// frequency, alignment and heat; `None` when the level has none.
     // C: makemon.c rndmonst
@@ -63,7 +62,7 @@ impl SimulationWorld {
     /// C `rndmonst_adj(minadj, maxadj)`: the same with an adjusted
     /// difficulty.
     // not modelled: the quest's own monsters, six times in seven
-    // (`qt_montype`, M7), and the Rogue level, all in capitals (M6b)
+    // (`qt_montype`, M7)
     // C: makemon.c rndmonst_adj
     pub(crate) fn rndmonst_adj(
         &mut self,
@@ -72,11 +71,14 @@ impl SimulationWorld {
         maxadj: i32,
     ) -> Option<Mndx> {
         let rules = Arc::clone(&self.ruleset);
-        let (_, ctx) = self.item_birth_context(place.branch, place.depth, place.in_mklev);
+        let ctx = self.monster_context(place);
         let plane = self.monster_spawn_context().endgame_plane;
         let elemental = plane.filter(|p| *p != EndgamePlane::Astral);
+        let upper = self.is_rogue_level(); // only uppercase there
         let gone = |m: Mndx, d: &MonsterDef| {
-            self.is_gone(m) || (elemental.is_some() && wrong_elem_type(d, elemental))
+            (upper && !d.glyph.is_ascii_uppercase())
+                || self.is_gone(m)
+                || (elemental.is_some() && wrong_elem_type(d, elemental))
         };
         let candidates = rndmonst_candidates(&rules, &ctx, minadj, maxadj, gone);
         let chosen = reservoir(&candidates, |n| Ok::<_, Infallible>(self.rn2(n)));

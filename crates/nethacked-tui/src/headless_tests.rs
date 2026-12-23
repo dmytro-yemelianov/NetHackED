@@ -134,7 +134,7 @@ fn said(p: &Played, part: &str) {
 /// The staged shop, then what the hero carries: a ration to sell and gold.
 fn shop(locale: Locale) -> AgentSession {
     // a seed whose object numbers give the prices of SHOP_WORDS
-    let mut s = session_of(9, locale, SHOP);
+    let mut s = session_of(21, locale, SHOP);
     s.stage(r#"{"items":[{"name":"food ration"},{"name":"gold piece","qty":500}]}"#)
         .unwrap();
     s

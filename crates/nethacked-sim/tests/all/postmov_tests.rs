@@ -90,8 +90,7 @@ const DOOR: (usize, usize) = (25, 10);
 fn walled(state: DoorState, trapped: bool) -> SimulationWorld {
     let mut w = room();
     for y in 5..=15 {
-        w.level
-            .set_tile(at(25, y), Tile::Wall { horizontal: false });
+        w.level.set_tile(at(25, y), Tile::VWALL);
     }
     w.level
         .set_tile(at(DOOR.0, DOOR.1), Tile::Door { state, trapped });
@@ -433,8 +432,7 @@ fn a_spider_in_sokoban_spins_where_it_sees_the_stairs_up() {
             u_traversed: false,
         }];
         for y in (0..ROWNO).filter(|_| wall) {
-            w.level
-                .set_tile(at(13, y), Tile::Wall { horizontal: false });
+            w.level.set_tile(at(13, y), Tile::VWALL);
         }
         let spider = spawn(&mut w, M::GIANT_SPIDER, at(12, 10));
         tape(&mut w, &[("rn2", &[1000], 0), ("d", &[4, 4], 9)]);

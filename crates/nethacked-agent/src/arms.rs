@@ -214,10 +214,7 @@ impl AgentSession {
     // C: pray.c dosacrifice (floor corpses are not offered)
     fn offer(&self, answers: &mut Answers) -> Arm {
         let w = self.world();
-        let altar = matches!(
-            w.level.get_tile(hero(w)),
-            Tile::Altar { .. } | Tile::HighAltar { .. }
-        );
+        let altar = matches!(w.level.get_tile(hero(w)), Tile::Altar { .. });
         if !altar {
             return Err(refuse(Messages::not_on_altar(w.locale)));
         }
@@ -247,7 +244,7 @@ impl AgentSession {
         if text.is_empty() {
             return Err(refuse(Messages::never_mind(loc)));
         }
-        let medium = EngravingMedium::Dust(1);
+        let medium = EngravingMedium::Dust;
         Ok(Plan::Act(ActionAst::Engrave { text, medium }))
     }
 }

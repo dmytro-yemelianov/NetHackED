@@ -1,10 +1,11 @@
 //! What the hero sees and senses: the squares in view (C `viz_array`), the
 //! monsters she sees, spots and senses (display.h), and the perception the
 //! map is drawn from. How the view is computed is in `recalc`, what blocks
-//! it in `block`, which monsters she makes out in `spot`.
+//! it in `block`, which monsters she makes out in `spot`, and `fresh` keeps
+//! the view computed while the stored one is stale.
 
-use std::borrow::Cow;
 use std::collections::HashSet;
+use std::sync::Arc;
 
 use nethacked_arena::ActorId;
 use nethacked_dungeon::Squares;
@@ -13,11 +14,13 @@ use nethacked_types::{BranchId, Coord};
 use crate::world::SimulationWorld;
 
 mod block;
+mod fresh;
 mod plight;
 mod recalc;
 mod spot;
 
 pub(crate) use block::is_lightblocker_mappear;
+pub(crate) use fresh::Fresh;
 pub use plight::{HeroPlight, UEvent, UTrapType};
 pub use spot::{
     MONSEEN_DETECT, MONSEEN_INFRAVIS, MONSEEN_NORMAL, MONSEEN_SEEINVIS, MONSEEN_TELEPAT,
@@ -68,14 +71,32 @@ pub struct ViewKey {
     pub plight: HeroPlight,
 }
 
+/// A view as a reader gets it: the world's own, or the fresh one kept.
+enum Seen<'a> {
+    Own(&'a Vision),
+    Fresh(Arc<Vision>),
+}
+
+impl std::ops::Deref for Seen<'_> {
+    type Target = Vision;
+
+    fn deref(&self) -> &Vision {
+        match self {
+            Seen::Own(view) => view,
+            Seen::Fresh(view) => view,
+        }
+    }
+}
+
 impl SimulationWorld {
     /// The view as C's readers have it: the stored one, or a fresh one when it
     /// is stale.
-    fn view(&self) -> Cow<'_, Vision> {
-        if self.vision.computed_for.as_ref() == Some(&self.view_key()) {
-            Cow::Borrowed(&self.vision)
+    fn view(&self) -> Seen<'_> {
+        let key = self.view_key();
+        if self.vision.computed_for.as_ref() == Some(&key) {
+            Seen::Own(&self.vision)
         } else {
-            Cow::Owned(self.view_from_here())
+            Seen::Fresh(self.fresh_view(key))
         }
     }
 
@@ -88,12 +109,15 @@ impl SimulationWorld {
         }
         let due = self.vision.full_recalc || self.vision.glowing != self.moving_lights();
         let view = match due {
-            true => Cow::Owned(self.view_from_here()),
+            true => Seen::Fresh(self.fresh_view(self.view_key())),
             false => self.view(),
         };
         let monsters = self.arena.actors.iter();
         let spotted = monsters
-            .filter(|(_, m)| !m.is_dead && (self.seen_in(&view, m) || self.sensemon(m)))
+            // column 0: a parked guard, or a companion between two levels
+            .filter(|(_, m)| {
+                !m.is_dead && m.coord.x != 0 && (self.seen_in(&view, m) || self.sensemon(m))
+            })
             .filter(|(id, m)| {
                 // a cloud hides who is in it (C newsym)
                 let hidden = view.cansee.contains(m.coord) && self.shown_region(m.coord).is_some();

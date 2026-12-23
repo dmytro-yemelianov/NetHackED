@@ -171,7 +171,7 @@ impl AgentSession {
 
     /// C `disclose`'s questions, in C's order; the vanquished and genocided
     /// ones only when there is something to list.
-    fn questions(&self, end: &GameEnd) -> Vec<Question> {
+    fn questions(&mut self, end: &GameEnd) -> Vec<Question> {
         let w = self.world();
         let q = |key, choices, page| Question { key, choices, page };
         let mut out = Vec::new();
@@ -191,7 +191,8 @@ impl AgentSession {
             out.push(q('g', choices, genocided_page(w)));
         }
         out.push(q('c', "ynq", conduct_page(w)));
-        out.push(q('o', "ynq", overview_page(w, end)));
+        let overview = overview_page(self.world_mut(), end);
+        out.push(q('o', "ynq", overview));
         out
     }
 
@@ -258,19 +259,9 @@ pub(crate) const DTHSZ: usize = 100;
 // C: topten.c topten (t0->death): formatkiller(..., TRUE) on the killer
 // name really_done has noted the Amulet on. The record keeps C's English.
 fn record_death(w: &SimulationWorld, end: &GameEnd) -> String {
-    let mut name = end.killer.text(end.how, Locale::En);
-    name.push_str(amulet_note(w, end.how));
-    let mut death: String = name.chars().take(DTHSZ).collect();
-    if let Some(reason) = helpless_reason(w, end.how) {
-        // C: ", while <reason>" if it fits, else ", while helpless" if that does
-        let fits = |s: &String| death.chars().count() + s.len() < DTHSZ;
-        let suffix = [reason, "helpless"]
-            .map(|r| format!(", while {r}"))
-            .into_iter()
-            .find(fits);
-        death.extend(suffix);
-    }
-    death
+    let mut killer = end.killer.clone();
+    killer.name.push_str(amulet_note(w, end.how));
+    w.formatkiller(&killer, end.how, DTHSZ + 1, Locale::En)
 }
 
 // C: end.c really_done: " (with the Amulet)", or after an escape " (with a
@@ -285,67 +276,6 @@ fn amulet_note(w: &SimulationWorld, how: EndHow) -> &'static str {
     } else {
         ""
     }
-}
-
-/// C `end.c death_fixups[]`: a death (`why`) whose while-helpless reason
-/// (`exclude`) is replaced by `include`, or removed when `include` is `None`;
-/// `unmulti` also clears `multi`, hiding the helplessness altogether.
-struct DeathFixup {
-    why: EndHow,
-    unmulti: bool,
-    exclude: &'static str,
-    include: Option<&'static str>,
-}
-
-const DEATH_FIXUPS: [DeathFixup; 2] = [
-    // "petrified by <foo>, while getting stoned": the sim never names this
-    // reason yet (the stoning countdown is not a helplessness reason).
-    DeathFixup {
-        why: EndHow::Stoning,
-        unmulti: true,
-        exclude: "getting stoned",
-        include: None,
-    },
-    // "died of starvation, while fainted from lack of food" sounds silly.
-    DeathFixup {
-        why: EndHow::Starving,
-        unmulti: false,
-        exclude: "fainted from lack of food",
-        include: Some("fainted"),
-    },
-];
-
-/// C `gm.multi_reason` while the hero is helpless (C `multi < 0`) once
-/// `fixup_death(how)` has run: the engine's reason (life saving, fainting,
-/// sleep) when it names one, else C's fallback "helpless" (paralysis), else
-/// the dressing the sim tracks. `None` when not helpless or `unmulti` hid it.
-// C: end.c fixup_death (called by really_done before the record is written)
-fn helpless_reason(w: &SimulationWorld, how: EndHow) -> Option<&str> {
-    let mut reason = w.multi_reason();
-    if let Some(r) = reason {
-        if let Some(fix) = DEATH_FIXUPS.iter().find(|f| f.why == how && f.exclude == r) {
-            if fix.unmulti {
-                return None;
-            }
-            reason = fix.include;
-            if reason.is_some() {
-                return reason;
-            }
-        }
-    }
-    if let Some(reason) = reason {
-        return Some(reason);
-    }
-    if w.hero.afflictions.transient.helpless > 0 {
-        return Some("helpless");
-    }
-    let dressing = w.dressing()?;
-    // C: do_wear.c accessory_or_armor_on ("dressing up"), armoroff ("disrobing")
-    Some(if dressing.putting_on {
-        "dressing up"
-    } else {
-        "disrobing"
-    })
 }
 
 /// Whether `w`'s game has ended, as the observation reports it.

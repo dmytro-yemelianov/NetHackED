@@ -1,0 +1,16 @@
+; splev-Wiz-goal: Wiz-goal.lua made at its place by mklev (mklv Wiz-goal)
+@levels
+@nodebug
+@state
+@lua -
+@role Wizard
+@align neutral
+@gender female
+@want ^level mark leave file=Wiz\-goal\.lua
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv Wiz-goal

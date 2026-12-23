@@ -8,11 +8,13 @@ use nethacked_i18n::{GateStr, Messages};
 use nethacked_types::{BranchId, Coord, TrapType};
 
 use crate::carry_over;
+use crate::dungeon::branch_level;
 use crate::events::GameEvent;
 use crate::mtravel::migr;
 use crate::shk::cstr;
 use crate::trap::pits::is_hole;
 use crate::world::{say, SimulationWorld};
+use nethacked_arena::DLevel;
 
 /// C `MIGR_NOWHERE` (dungeon.h).
 const MIGR_NOWHERE: i16 = -1;
@@ -33,23 +35,25 @@ impl SimulationWorld {
             None => MIGR_NOWHERE,
             Some(GateStr::Ladder) => migr::LADDER_UP,
             Some(GateStr::Hole | GateStr::TrapDoor) => carry_over::migr::RANDOM as i16,
-            Some(GateStr::Stairs) => match self.stairway_at(at).and_then(|s| s.to) {
-                Some((branch, _)) if branch != self.current_branch => migr::SSTAIRS,
+            Some(GateStr::Stairs) => match self.stairway_at(at).map(|s| s.tolev) {
+                Some((dnum, _)) if dnum != self.u_uz().dnum => migr::SSTAIRS,
                 _ => migr::STAIRS_UP,
             },
         }
     }
 
     /// C `gg.gate_str`, which `down_gate` sets: what leads down from `at`.
-    // not modelled: a ladder, which the engine's stairway_at has not (M6b)
     // C: dokick.c down_gate
     pub(crate) fn gate_str(&self, at: Coord) -> Option<GateStr> {
         // this matches the player restriction in goto_level()
         if self.quest_shut() {
             return None;
         }
-        if self.stairway_at(at).is_some_and(|s| !s.up) {
-            return Some(GateStr::Stairs);
+        if let Some(stway) = self.stairway_at(at).filter(|s| !s.up) {
+            return Some(match stway.isladder {
+                true => GateStr::Ladder,
+                false => GateStr::Stairs,
+            });
         }
         // hole will always be flagged as seen; trap drop might or might not
         let ttmp = self.level.traps.get(&at).filter(|t| t.tseen);
@@ -62,15 +66,18 @@ impl SimulationWorld {
 
     /// C `drop_to(cc, loc, x, y)`: the level an object at `at` falls to by `loc`, `None` for
     /// nowhere.
-    // not modelled: Is_stronghold, whose holes lead to the Valley (M6b)
     // C: dokick.c drop_to
     pub fn drop_to(&self, loc: i16, at: Coord) -> Option<(BranchId, usize)> {
         // C MIGR_RANDOM, a trap door or a hole, is 0
         match loc {
+            0 if self.Is_stronghold() => Some(self.valley_level()),
             0 if self.in_endgame() || self.is_botlevel() => None,
             0 | migr::STAIRS_UP | migr::LADDER_UP | migr::SSTAIRS => match self.stairway_at(at) {
-                Some(stway) => stway.to,
-                None => Some((self.current_branch, self.level_below())),
+                Some(stway) => Some(branch_level(DLevel {
+                    dnum: stway.tolev.0,
+                    dlevel: stway.tolev.1,
+                })),
+                None => Some((self.current_branch, self.depth + 1)),
             },
             _ => None,
         }

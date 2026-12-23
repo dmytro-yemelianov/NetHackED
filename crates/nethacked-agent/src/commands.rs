@@ -178,21 +178,18 @@ pub fn parse_action(name: &str, args: &ActionArgs) -> Result<ActionAst, String> 
         }
         "engrave" => Ok(ActionAst::Engrave {
             text: args.text.clone().unwrap_or_else(|| "Elbereth".to_string()),
-            medium: EngravingMedium::Dust(1),
+            medium: EngravingMedium::Dust,
         }),
         "dip" => parse_dip(args),
         "pickup" => Ok(ActionAst::PickUp),
         "search" => Ok(ActionAst::Search),
         "pay" => Ok(ActionAst::Pay),
         "pray" => Ok(ActionAst::Pray),
-        "sit" => Ok(ActionAst::Sit),
-        "force" => Ok(ActionAst::Force),
-        "teleport" => Ok(ActionAst::Teleport),
         "ascend" => Ok(ActionAst::Ascend),
         "descend" => Ok(ActionAst::Descend),
         "wait" => Ok(ActionAst::Wait),
         n if crate::mcp::M5C_STEP_ACTIONS.contains(&n) => m5c::parse(n, args),
-        _ => m4::parse_m4_action(&n, name, args),
+        _ => plain(&n).map_or_else(|| m4::parse_m4_action(&n, name, args), Ok),
     }
 }
 
@@ -201,3 +198,16 @@ mod selected_tests;
 #[cfg(test)]
 #[allow(clippy::bool_assert_comparison)]
 mod tests;
+
+/// The actions of M6 that take nothing.
+fn plain(name: &str) -> Option<ActionAst> {
+    // typed: a command name a client gives
+    Some(match name {
+        "sit" => ActionAst::Sit,
+        "force" => ActionAst::Force,
+        "teleport" => ActionAst::Teleport,
+        "overview" => ActionAst::Overview,
+        "annotate" => ActionAst::Annotate,
+        _ => return None,
+    })
+}

@@ -16,13 +16,15 @@ impl SimulationWorld {
     /// into the vault (`once`), to its fixed place, or anywhere.
     // not modelled: shieldeff (M8)
     // not modelled: next_to_u, a pet on a leash (M7)
-    // not modelled: in_tele_trap, which keeps the trap at a fixed place from
-    // sending her on: only a themed room makes such traps (M6b)
     // C: teleport.c tele_trap
     pub(crate) fn tele_trap(&mut self, trap: Coord, events: &mut Vec<GameEvent>) {
         let Some((once, teledest)) = self.level.traps.get(&trap).map(|t| (t.once, t.launch)) else {
             return;
         };
+        // the trap at a fixed place sends her no further
+        if std::mem::replace(&mut self.attack.in_tele_trap, true) {
+            return;
+        }
         if self.in_endgame() || self.antimagic() || self.noteleport_level(self.player_id) {
             say(events, Messages::you_feel_a_wrench(self.locale));
         } else if once {
@@ -38,6 +40,7 @@ impl SimulationWorld {
         } else {
             self.tele(events);
         }
+        self.attack.in_tele_trap = false;
     }
 
     /// A monster on the trap's fixed place gives way; false when the level
@@ -104,7 +107,7 @@ impl SimulationWorld {
     /// C `domagicportal(ttmp)`: the hero steps into the portal at `trap`.
     /// C's `on_level(&u.uz, &u.uz0)` holds outside `goto_level`, so it is
     /// not asked.
-    // not modelled: the tutorial's portal, which stuns nobody (M6c)
+    // not modelled: the tutorial's portal, which stuns nobody (M8)
     // not modelled: next_to_u, a pet on a leash (M7)
     // C: teleport.c domagicportal
     pub(crate) fn domagicportal(&mut self, trap: Coord, events: &mut Vec<GameEvent>) {

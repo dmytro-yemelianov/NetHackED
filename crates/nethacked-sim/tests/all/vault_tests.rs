@@ -135,10 +135,7 @@ fn the_guard_leads_the_hero_out_by_his_corridor_and_it_goes() {
     }
     let w = &l.world;
     assert!(!w.arena.actors[grd].mon.isgd, "the guard is done");
-    assert_eq!(
-        *w.level.get_tile(Coord::new(21, 3).unwrap()),
-        Tile::Wall { horizontal: false }
-    );
+    assert_eq!(*w.level.get_tile(Coord::new(21, 3).unwrap()), Tile::VWALL);
     for x in 22..=29 {
         assert_eq!(
             *w.level.get_tile(Coord::new(x, 3).unwrap()),
@@ -214,7 +211,7 @@ fn the_guard_warns_a_hero_who_stays_then_attacks() {
             assert!(!rec.is_peaceful);
             assert_eq!(rec.coord, Coord::new(20, 4).unwrap(), "C's mnexto");
             let door = w.level.get_tile(Coord::new(21, 3).unwrap());
-            assert_eq!(*door, Tile::Wall { horizontal: false });
+            assert_eq!(*door, Tile::VWALL);
             return;
         }
     }
@@ -303,14 +300,19 @@ fn a_guard_who_goes_takes_his_corridor_and_says_so() {
     );
     w.attach_tape(draws_at(g, &["obj_resists"]));
     let mut ev = Vec::new();
+    let (dug, over) = (Coord::new(25, 3).unwrap(), Coord::new(25, 2).unwrap());
+    w.level.set_seenv(dug, 0xff);
+    w.level.set_seenv(over, 0xff);
     w.mongone(grd, &mut ev);
     assert_eq!(said(&ev), ["The corridor disappears."]);
+    assert_eq!(w.level.seenv(dug), 0, "blackout: seen from itself");
+    let below = 0x10 | 0x20 | 0x40; // SV4, SV5, SV6: seen from the three squares under it
+    assert_eq!(w.level.seenv(over), !below);
     assert_eq!(w.tape_left(), 0);
     assert!(!w.arena.actors[grd].mon.isgd, "for dmonsfree");
-    assert_eq!(
-        *w.level.get_tile(Coord::new(21, 3).unwrap()),
-        Tile::Wall { horizontal: false }
-    );
+    let door = Coord::new(21, 3).unwrap();
+    assert_eq!(*w.level.get_tile(door), Tile::VWALL);
+    assert_eq!(w.level.wall_info(door), 2, "C's fakecorr[0].flags");
     for x in 22..=29 {
         assert_eq!(
             *w.level.get_tile(Coord::new(x, 3).unwrap()),
@@ -356,7 +358,7 @@ fn a_dead_guard_takes_his_corridor_after_life_saving() {
         } else {
             assert!(rec.hp == 0 && !rec.mon.isgd, "disposed of");
             assert_eq!(rec.coord.x, 0, "parked by grddead");
-            assert_eq!(*w.level.get_tile(door), Tile::Wall { horizontal: false });
+            assert_eq!(*w.level.get_tile(door), Tile::VWALL);
             assert_eq!(*w.level.get_tile(corr), Tile::Stone);
         }
     }
@@ -396,4 +398,85 @@ fn a_hero_who_teleports_out_of_the_vault_sets_its_guard_loose() {
         let rooms = w.in_rooms(to, 0);
         assert_eq!(w.hero_rooms.urooms[..rooms.len()], rooms);
     }
+}
+
+/// Every square but the hero's and the guard's is stone.
+fn no_room(w: &mut SimulationWorld, grd: ActorId) {
+    let stays = [w.hero_coord(), w.arena.actors[grd].coord];
+    for x in 1..nethacked_types::COLNO {
+        for y in 0..nethacked_types::ROWNO {
+            let c = Coord::new_unchecked(x, y);
+            if !stays.contains(&c) {
+                w.level.set_tile(c, Tile::Stone);
+            }
+        }
+    }
+}
+
+/// GR24-13: the guard who attacks at his seventh warning finds no square beside her on a full
+/// level and goes to limbo (mon.c mnexto), angry, in his own turn.
+// C: vault.c gd_move, monmove.c m_move
+#[test]
+fn a_guard_who_attacks_with_no_room_beside_her_goes_to_limbo() {
+    let (mut l, _) = before_cmd("vault-stay", 31, 8);
+    let w = &mut l.world;
+    w.move_update(false);
+    let grd = guard(w);
+    let egrd = w.arena.actors[grd].mon.egd.as_mut().unwrap();
+    egrd.warncnt = 7;
+    no_room(w, grd);
+    w.dochugw(grd, true, &mut Vec::new());
+    assert!(!w.fmon().contains(&grd));
+    assert_eq!(w.migrating.len(), 1);
+    w.step_player_action(nethacked_sim::ActionAst::Wait);
+    assert!(!w.migrating[0].actor.is_peaceful);
+}
+
+/// GR24-13: she dies outside the vault with an angry guard about, and he finds no square beside
+/// her: her gold goes to the vault all the same, and he goes.
+// C: vault.c paygd
+#[test]
+fn a_guard_in_limbo_still_remits_her_gold() {
+    let (l, _) = before_cmd("vault-stay", 31, 8);
+    let mut w = l.world;
+    w.move_update(false);
+    let grd = guard(&w);
+    w.arena.actors[grd].is_peaceful = false;
+    w.hero_rooms.uinvault = 0;
+    no_room(&mut w, grd);
+    let gold = w.player_gold;
+    assert!(gold > 0);
+    let mut events = Vec::new();
+    w.paygd(false, &mut events);
+    assert_eq!(said(&events)[0], "It remits your gold to the vault.");
+    let coin = Some(nethacked_data::ItemKindId::GOLD_PIECE);
+    let lies = w.arena.items.iter().filter(|&(id, i)| {
+        w.otyp(id) == coin && matches!(i.location, nethacked_arena::ItemLocation::Floor(_))
+    });
+    let lies: i64 = lies.map(|(_, i)| i64::from(i.quantity)).sum();
+    assert!(lies >= i64::from(gold));
+    w.step_player_action(nethacked_sim::ActionAst::Wait);
+    assert!(w.migrating.is_empty() && !w.fmon().contains(&grd));
+}
+
+/// GR25-1: `findgd` takes the guard back from limbo and parks him at <0,0>: he is on `fmon` and
+/// stays there, so his corridor goes with him and no second guard comes.
+// C: vault.c findgd, steed.c place_monster (mon->mstate = MON_FLOOR)
+#[test]
+fn a_guard_taken_back_from_limbo_is_parked_on_the_level() {
+    let (l, _) = before_cmd("vault-stay", 31, 8);
+    let mut w = l.world;
+    w.move_update(false);
+    let grd = guard(&w);
+    w.arena.actors[grd].is_peaceful = false;
+    no_room(&mut w, grd);
+    w.m_into_limbo(grd, &mut Vec::new());
+    w.dmonsfree();
+    assert_eq!((w.migrating.len(), w.fmon().contains(&grd)), (1, false));
+    let grd = w.findgd().expect("the guard on his way back");
+    w.dmonsfree();
+    assert!(w.migrating.is_empty() && w.fmon().contains(&grd));
+    let g = &w.arena.actors[grd];
+    assert_eq!((g.coord.x, g.coord.y, g.mon.mstate), (0, 0, 0));
+    assert_eq!(w.findgd(), Some(grd));
 }

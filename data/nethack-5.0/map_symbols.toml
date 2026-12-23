@@ -91,6 +91,7 @@ symbol = "."
 explanation = "doorway"
 color = "gray"
 src = "include/defsym.h:103"
+rogue_symbol = "+"
 
 [[map_symbol]]
 id = "S_vodoor"
@@ -98,6 +99,7 @@ symbol = "-"
 explanation = "open door"
 color = "brown"
 src = "include/defsym.h:104"
+rogue_symbol = "+"
 
 [[map_symbol]]
 id = "S_hodoor"
@@ -105,6 +107,7 @@ symbol = "|"
 explanation = "open door"
 color = "brown"
 src = "include/defsym.h:105"
+rogue_symbol = "+"
 
 [[map_symbol]]
 id = "S_vcdoor"
@@ -182,6 +185,7 @@ symbol = "<"
 explanation = "staircase up"
 color = "gray"
 src = "include/defsym.h:120"
+rogue_symbol = "%"
 
 [[map_symbol]]
 id = "S_dnstair"
@@ -189,6 +193,7 @@ symbol = ">"
 explanation = "staircase down"
 color = "gray"
 src = "include/defsym.h:121"
+rogue_symbol = "%"
 
 [[map_symbol]]
 id = "S_upladder"
@@ -735,3 +740,28 @@ symbol = "/"
 explanation = ""
 color = "orange"
 src = "include/defsym.h:247"
+
+[[altar_color]]
+id = "unaligned"
+color = "red"
+src = "include/display.h"
+
+[[altar_color]]
+id = "chaotic"
+color = "gray"
+src = "include/display.h"
+
+[[altar_color]]
+id = "neutral"
+color = "gray"
+src = "include/display.h"
+
+[[altar_color]]
+id = "lawful"
+color = "gray"
+src = "include/display.h"
+
+[[altar_color]]
+id = "other"
+color = "bright_magenta"
+src = "include/display.h"

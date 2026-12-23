@@ -96,7 +96,10 @@ fn an_unpaid_flag_survives_save() {
 fn every_square_of_a_room_knows_its_room() {
     let w = world();
     assert!(!w.level.rooms.is_empty());
-    for (i, room) in w.level.rooms.iter().enumerate() {
+    for (i, room) in w.level.rooms.iter().take(w.level.nroom).enumerate() {
+        if room.irregular || room.nsubrooms > 0 {
+            continue; // its rectangle is not all its own
+        }
         for y in room.rect.y1 + 1..room.rect.y2 {
             for x in room.rect.x1 + 1..room.rect.x2 {
                 let c = Coord::new_unchecked(x, y);

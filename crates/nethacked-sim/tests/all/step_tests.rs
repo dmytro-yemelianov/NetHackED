@@ -190,7 +190,7 @@ fn a_door_hides_the_hero_from_those_who_pass_it() {
 fn a_dog_follows_tracks_around_the_corner() {
     // monmove.c:1880-1888: a wall with a gap at (15, 5) between the two
     let mut w = room();
-    let wall = Tile::Wall { horizontal: false };
+    let wall = Tile::VWALL;
     for y in 6..=15 {
         w.level.set_tile(at(15, y), wall.clone());
     }
@@ -448,7 +448,7 @@ fn when_a_monster_is_lined_up() {
     w.arena.actors[m].coord = at(15, 10);
     assert!(w.lined_up(m));
     (w.arena.actors[m].mon.mux, w.arena.actors[m].mon.muy) = (20, 10);
-    let wall = Tile::Wall { horizontal: false };
+    let wall = Tile::VWALL;
     w.level.set_tile(at(17, 10), wall);
     assert!(!w.lined_up(m));
     w.level.set_tile(at(17, 10), closed_door());

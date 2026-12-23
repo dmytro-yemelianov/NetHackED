@@ -129,6 +129,7 @@ impl SimulationWorld {
             return;
         };
         self.level.set_tile(at, tile_of(f.ftyp, f.flags));
+        self.set_rm_flags(at, f.flags);
         self.recalc_block_point(at);
         self.level.remove_engraving(at);
     }

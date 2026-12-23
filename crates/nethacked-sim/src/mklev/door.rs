@@ -1,4 +1,4 @@
-//! C `mklev.c`'s doors: `dodoor`, `dosdoor`, `add_door`, `okdoor`, `bydoor`, `chk_okdoor` and
+//! C `mklev.c`'s doors: `dodoor`, `dosdoor`, `add_door`, `okdoor`, `bydoor` and
 //! `maybe_sdoor`. A door's state is its `Tile`.
 
 use nethacked_data::MonsterSpeciesId as Pm;
@@ -7,7 +7,6 @@ use nethacked_dungeon::room::MAXNROFROOMS;
 use nethacked_dungeon::Room;
 use nethacked_types::{Coord, DoorState, Tile};
 
-use super::corridor::at;
 use super::topology::{is_any_door, is_obstructed};
 use crate::events::GameEvent;
 use crate::makemon::ClassPick;
@@ -30,7 +29,6 @@ impl SimulationWorld {
 
     /// C `dosdoor(x, y, aroom, type)`: a door of room `aroom` at `at`, secret (`sdoor`) only
     /// in a wall; open, closed, locked, trapped or none by chance, and a shop's always open.
-    // not modelled: on_level (Is_rogue_level), the Rogue level's doorless doors (M6b)
     // C: mklev.c dosdoor
     pub(super) fn dosdoor(
         &mut self,
@@ -40,7 +38,11 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         let shdoor = !self.in_rooms(at, SHOPBASE).is_empty();
-        let sdoor = sdoor && matches!(self.level.get_tile(at), Tile::Wall { .. });
+        let sdoor = sdoor
+            && matches!(
+                self.level.get_tile(at),
+                Tile::Wall { .. } | Tile::DrawbridgeWall
+            );
         let tile = if sdoor {
             let locked = shdoor || self.rn2(5) == 0;
             let trapped = !shdoor && self.level_difficulty_here() >= 4 && self.rn2(20) == 0;
@@ -78,6 +80,13 @@ impl SimulationWorld {
             && !shdoor
             && self.level_difficulty_here() >= 5
             && self.rn2(25) == 0;
+        if self.is_rogue_level() {
+            // before a trapped door may be a mimic; roguecorr does it too
+            return Tile::Door {
+                state: DoorState::NoDoor,
+                trapped: false,
+            };
+        }
         if trapped && self.level_difficulty_here() >= 9 && self.rn2(5) == 0 && !self.mimics_gone() {
             // the trapped door is a mimic, and its doorway has no door
             self.level.set_tile(
@@ -142,7 +151,7 @@ impl SimulationWorld {
             }
         };
         let nroom = self.level.rooms.len();
-        let subrooms = self.mklev_globals.subrooms.iter_mut();
+        let subrooms = self.level.subrooms.iter_mut();
         let all = self.level.rooms.iter_mut().chain(subrooms).enumerate();
         all.filter(|(i, _)| room_index(*i, nroom) != aroom)
             .for_each(|(_, broom)| later(broom));
@@ -151,17 +160,13 @@ impl SimulationWorld {
 
     /// C `svr.rooms[idx]` to change, or past `MAXNROFROOMS` a subroom.
     fn mkroom_mut(&mut self, idx: usize) -> &mut Room {
-        if idx <= MAXNROFROOMS {
-            &mut self.level.rooms[idx]
-        } else {
-            &mut self.mklev_globals.subrooms[idx - MAXNROFROOMS - 1]
-        }
+        self.level.room_mut(idx).expect("a room of the level")
     }
 
     /// C `okdoor(x, y)`: a door may go in the wall at `x, y`, which has a way through next to
     /// it and no door by it.
     // C: mklev.c okdoor
-    pub(super) fn okdoor(&self, x: i32, y: i32) -> bool {
+    pub(crate) fn okdoor(&self, x: i32, y: i32) -> bool {
         let near_door = self.bydoor(x, y);
         let way = |dx: i32, dy: i32| {
             self.tile_xy(x + dx, y + dy)
@@ -178,38 +183,9 @@ impl SimulationWorld {
             .any(|(dx, dy)| self.tile_xy(x + dx, y + dy).is_some_and(is_any_door))
     }
 
-    /// C `chk_okdoor(x, y)`: a door at `x, y` does not stand between solid rock and a way
-    /// through (the check `mklev_sanity_check` makes).
-    // C: mklev.c chk_okdoor
-    pub fn chk_okdoor(&self, x: i32, y: i32) -> bool {
-        if !matches!(self.tile_xy(x, y), Some(Tile::Door { .. })) {
-            return true;
-        }
-        // C's `typ <= TREE`: stone, not a secret corridor, or a wall
-        let solid = |x: i32, y: i32| match self.tile_xy(x, y) {
-            None => None,
-            Some(Tile::Wall { .. }) => Some(true),
-            Some(_) => Some(self.is_stone(x, y)),
-        };
-        let (a, b) = if self.level.sq(at(x, y)).horizontal {
-            (solid(x, y - 1), solid(x, y + 1))
-        } else {
-            (solid(x - 1, y), solid(x + 1, y))
-        };
-        !matches!(
-            (a, b),
-            (Some(false), Some(true)) | (Some(true), Some(false))
-        )
-    }
-
-    /// C `typ == HWALL || typ == VWALL`: a wall, not a room's corner, which keeps the
-    /// `horizontal` of its row.
+    /// C `typ == HWALL || typ == VWALL`.
     pub(super) fn is_hv_wall(&self, x: i32, y: i32) -> bool {
-        match self.tile_xy(x, y) {
-            Some(Tile::Wall { horizontal: true }) => true,
-            Some(Tile::Wall { horizontal: false }) => !self.level.sq(at(x, y)).horizontal,
-            _ => false,
-        }
+        matches!(self.tile_xy(x, y), Some(&Tile::HWALL | &Tile::VWALL))
     }
 }
 
@@ -241,7 +217,7 @@ mod tests {
             w.depth = depth;
             let room = w.level.rooms[0];
             let at = Coord::new_unchecked(room.x1 + 1, room.y1);
-            w.level.set_tile(at, Tile::Wall { horizontal: true });
+            w.level.set_tile(at, Tile::HWALL);
             let draw = |&(arg, result): &(i64, i64)| Draw {
                 func: "rn2".into(),
                 args: vec![arg],

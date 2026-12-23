@@ -11,6 +11,8 @@ use nethacked_types::{Alignment, BranchId, Tile, TrapType};
 
 #[path = "support/one_hero.rs"]
 mod one_hero;
+#[path = "support/made.rs"]
+mod support_made;
 #[path = "support/walk.rs"]
 mod walk;
 use walk::{at, drop_at, grant, room, set_trap};
@@ -245,7 +247,7 @@ fn furniture_is_for_a_room_with_a_free_square() {
         let mut w = furnished(3);
         tape(&mut w, &on(&[("rn2", 3, al)]));
         w.mkaltar(0);
-        assert_eq!(*w.level.get_tile(at(6, 8)), Tile::Altar { align });
+        assert_eq!(*w.level.get_tile(at(6, 8)), Tile::altar(align));
     }
     // an altar and a grave need an ordinary room; the grave has drawn its bell
     w.level.rooms[0].rtype = ZOO;
@@ -341,12 +343,13 @@ fn the_rock_holds_gold_and_the_water_kelp() {
     for (branch, some) in [
         (BranchId::Gehennom, false),
         (BranchId::VladsTower, false),
-        (BranchId::AstralPlane, false),
+        (BranchId::ElementalPlanes, false),
         (BranchId::GnomishMines, true),
         (BranchId::Quest, true),
     ] {
-        let mut w = furnished(3);
-        w.current_branch = branch;
+        let mut w = furnished(2);
+        // the second level of each: C's minetown, the third of the Mines, has no gold
+        support_made::stand_on(&mut w, branch, 2);
         w.mineralize(0, 0, 1000, 0, false);
         assert_eq!(count(&w, K::GOLD_PIECE) > 0, some, "{branch:?}");
     }
@@ -444,7 +447,7 @@ fn a_blind_hero_feels_what_is_beside_her() {
     w.arena.items.remove(boulder);
     w.feel_location(rock, e);
     assert!(w.level.last_seen[&rock].object.is_none());
-    w.level.set_tile(wall, Tile::Wall { horizontal: true });
+    w.level.set_tile(wall, Tile::HWALL);
     w.feel_location(wall, e);
     assert_eq!(sym(&w, wall), Some('-'));
     // the thing below her she remembers, and no new one she feels

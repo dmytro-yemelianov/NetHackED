@@ -1,4 +1,5 @@
-//! The special rooms an ordinary level gets (mkroom.c): its shop and its temple.
+//! The special rooms an ordinary level gets (mkroom.c): its shop and its temple, and which are
+//! zoos or swamps.
 
 use nethacked_data::monster_tables::{ShopClass, SHTYPES};
 use nethacked_dungeon::room::rtype::*;
@@ -28,13 +29,15 @@ impl SimulationWorld {
     /// C `do_mkroom(roomtype)`: makes a room of the level into one of a given type.
     // C: mkroom.c do_mkroom
     pub fn do_mkroom(&mut self, roomtype: i32, events: &mut Vec<GameEvent>) {
-        if roomtype >= i32::from(SHOPBASE) {
-            self.mkshop(); // someday, we should be able to specify shop type
-        } else if roomtype == i32::from(TEMPLE) {
-            self.mktemple(events);
+        match i8::try_from(roomtype).unwrap_or(OROOM) {
+            SHOPBASE.. => self.mkshop(), // someday, we should be able to specify shop type
+            kind @ (COURT | ZOO | BEEHIVE | MORGUE | BARRACKS | LEPREHALL | COCKNEST | ANTHOLE) => {
+                self.mkzoo(kind, events);
+            }
+            SWAMP => self.mkswamp(events),
+            TEMPLE => self.mktemple(events),
+            _ => {} // impossible("Tried to make a room of type %d.")
         }
-        // not modelled: mkzoo of a court, zoo, beehive, morgue, barracks, leprechaun hall,
-        // cockatrice nest or anthole, with its pick_room, and mkswamp (M6b)
     }
 
     /// C `mkshop()`: the first room with one door and no stairs is a shop, of a type by
@@ -115,23 +118,25 @@ impl SimulationWorld {
     }
 
     /// C `mktemple()`: a room without stairs is a temple, with its altar and its priest.
-    // not modelled: AM_SHRINE of the altar, which has no altarmask (M6b)
     // C: mkroom.c mktemple
     fn mktemple(&mut self, events: &mut Vec<GameEvent>) {
         let Some(idx) = self.pick_room(true) else {
             return;
         };
         let shrine_spot = self.shrine_pos(idx);
-        // C's induced_align(80): the Dungeons of Doom are unaligned (dungeon.lua:12)
-        // not modelled: induced_align of a special level's or another dungeon's own
-        // alignment, each with its rn2(100) (M6b)
-        let align = [Alignment::Chaotic, Alignment::Neutral, Alignment::Lawful];
-        let align = align[self.rn2(3) as usize];
+        // C align.h Amask2align
+        let align = match self.induced_align(80) {
+            1 => Alignment::Chaotic,
+            2 => Alignment::Neutral,
+            4 => Alignment::Lawful,
+            _ => Alignment::Unaligned,
+        };
         let room = &mut self.level.rooms[idx];
         (room.rtype, room.room_type) = (TEMPLE, RoomType::Temple { alignment: align });
-        self.level.set_tile(shrine_spot, Tile::Altar { align });
+        self.level.set_tile(shrine_spot, Tile::altar(align));
         let lvl = self.u_uz();
         self.priestini(lvl, idx, shrine_spot, false, events);
+        self.level.set_tile(shrine_spot, Tile::shrine(align));
         self.level.flags.has_temple = true;
     }
 

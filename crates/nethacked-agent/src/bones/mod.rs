@@ -25,7 +25,9 @@ pub fn sync_bones_on_death(
     client: &BonesClient,
     killer: &str,
 ) -> Result<Option<GraveRecord>, String> {
-    if let Some(bones) = world.save_bones(killer) {
+    if let Some(mut bones) = world.save_bones(killer) {
+        // the server files by the depth, not by the number in the branch
+        bones.depth = world.depth(world.u_uz()) as u32;
         let grave = client.upload_bones(&bones)?;
         Ok(Some(grave))
     } else {
@@ -39,8 +41,10 @@ pub fn load_remote_bones_for_current_depth(
     world: &mut SimulationWorld,
     client: &BonesClient,
 ) -> Result<Option<Vec<GameEvent>>, String> {
-    let depth = world.depth as u32;
-    if let Some(bones) = client.fetch_bones(depth)? {
+    let depth = world.depth(world.u_uz()) as u32;
+    if let Some(mut bones) = client.fetch_bones(depth)? {
+        // the engine's own key of this level
+        bones.depth = world.depth as u32;
         world.bones_storage.push(bones);
         let events = world.check_and_load_bones();
         Ok(Some(events))

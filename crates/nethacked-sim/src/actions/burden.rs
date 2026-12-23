@@ -8,7 +8,7 @@ use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::mondata::ceiling_hider;
 use nethacked_data::MonsterSize;
 use nethacked_i18n::{LiquidLine, Messages};
-use nethacked_types::{AttackType, Tile, TrapType};
+use nethacked_types::{AttackType, TrapType};
 
 use crate::events::GameEvent;
 use crate::mdeath::sticks;
@@ -23,15 +23,8 @@ impl SimulationWorld {
     /// told "Your load is too heavy to climb the stairs."; the turn passes.
     /// Returns whether it stopped her.
     // C: do.c doup
-    pub(crate) fn doup_too_heavy(&mut self, tile: &Tile, events: &mut Vec<GameEvent>) -> bool {
-        let up = matches!(
-            tile,
-            Tile::Stairs { up: true } | Tile::BranchStairs { up: true, .. }
-        );
+    pub(crate) fn doup_too_heavy(&mut self, events: &mut Vec<GameEvent>) -> bool {
         // not modelled: stucksteed (M7)
-        if !up {
-            return false;
-        }
         if self.u_stuck_cannot_go(true, events) {
             self.scheduler.hero_act(NORMAL_SPEED);
             return true;
@@ -39,8 +32,11 @@ impl SimulationWorld {
         if self.hero_encumbrance() <= EncumbranceTier::Burdened {
             return false;
         }
-        // C: "stairs", or "ladder" off STAIRS (the engine has no ladders)
-        say(events, Messages::load_too_heavy_to_climb(true, self.locale));
+        let stairs = !self.on_ladder(self.hero_coord());
+        say(
+            events,
+            Messages::load_too_heavy_to_climb(stairs, self.locale),
+        );
         self.scheduler.hero_act(NORMAL_SPEED);
         true
     }
@@ -99,8 +95,7 @@ impl SimulationWorld {
 
     /// `dodown` where no stairs lead down: into the pit or the hole she
     /// stands beside.
-    // not modelled: flags.autodig, off (M8): use_pick_axe2(uwep) at (0,0,1);
-    // " yet" on the vibrating square (M6c)
+    // not modelled: flags.autodig, off (M8): use_pick_axe2(uwep) at (0,0,1)
     // C's jump through a hole asks Can_fall_thru and clamp_hole_destination,
     // but no hero gets there: `uescaped_shaft` answers for every hole she
     // sees, and `dotrap` makes both calls (fall_through).
@@ -112,7 +107,8 @@ impl SimulationWorld {
             self.dotrap(here, TOOKPLUNGE, events);
             self.scheduler.hero_act(NORMAL_SPEED);
         } else {
-            say(events, Messages::no_stairs_down(self.locale));
+            let square = self.trap_at(here) == Some(TrapType::VibratingSquare);
+            say(events, Messages::no_stairs_down(square, self.locale));
         }
     }
 

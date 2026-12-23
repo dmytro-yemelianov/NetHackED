@@ -323,9 +323,9 @@ impl SimulationWorld {
         }
     }
 
-    /// Not modelled: a Samurai's lacquered splint mail (M8, with the role).
     // C: mkobj.c mksobj_init
     fn init_armor(&mut self, id: ItemId, otyp: Option<K>, artif: bool) {
+        // not modelled: a Samurai's lacquered splint mail, `In_quest` or the first turn (M7, with the role)
         let bad = matches!(
             otyp,
             Some(

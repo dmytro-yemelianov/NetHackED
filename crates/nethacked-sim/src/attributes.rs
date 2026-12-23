@@ -1,5 +1,5 @@
 //! Hero attributes, ported from C `attrib.c` (`acurr`, `acurrstr`,
-//! `adjattrib`, `gainstr`, `losestr`, `restore_attrib`), `botl.c`
+//! `adjattrib`, `gainstr`, `losestr`), `botl.c`
 //! (`get_strength_str`) and the potions that change them (`potion.c`
 //! `peffect_gain_ability`, `peffect_restore_ability`). Exercise is in
 //! `exercise.rs`.
@@ -292,36 +292,6 @@ impl SimulationWorld {
                 self.setuhpmax((uhpmax - dmg).max(uhpmin), false);
             }
         }
-    }
-
-    /// C `restore_attrib`: count down each temporary change (`ATIME`) and
-    /// step `ATEMP` back toward its resting value (-1 for Str while Weak
-    /// and for Dex on wounded legs, else 0). Not called each turn (C does
-    /// not either).
-    // C: attrib.c restore_attrib
-    pub fn restore_attrib(&mut self) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let mut changed = false;
-        for i in 0..6 {
-            let weak = i == Attr::Str.index() && self.hero_is_weak();
-            let lame = i == Attr::Dex.index() && self.wounded_legs();
-            let equilibrium = if weak || lame { -1 } else { 0 };
-            let p = &mut self.progress;
-            if p.atemp[i] != equilibrium && p.atime[i] != 0 {
-                p.atime[i] -= 1;
-                if p.atime[i] == 0 {
-                    p.atemp[i] += if p.atemp[i] > 0 { -1 } else { 1 };
-                    changed = true;
-                    if self.progress.atemp[i] != 0 {
-                        self.progress.atime[i] = 100 / self.acurr(Attr::Con);
-                    }
-                }
-            }
-        }
-        if changed {
-            self.encumber_msg(&mut events);
-        }
-        events
     }
 
     /// C `u.uhs >= WEAK`.

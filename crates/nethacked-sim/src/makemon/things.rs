@@ -2,7 +2,6 @@
 //! function for each case of the switch, in C's order of draws.
 
 use nethacked_data::{mondata, ItemKindId as K, MonsterSpeciesId as M};
-use nethacked_types::BranchId;
 
 use super::outfit::Outfit;
 use crate::ObjectTimerTarget;
@@ -110,8 +109,9 @@ impl Outfit<'_> {
     // C: makemon.c m_initinv, S_GIANT
     pub(super) fn giant_things(&mut self) {
         if self.is(M::MINOTAUR) {
-            // not modelled: one made on the Plane of Earth always has it (M6c)
-            self.get_sometimes(8, K::WAN_DIGGING);
+            if self.rn2(8) == 0 || self.made_with_the_plane_of_earth() {
+                self.get(K::WAN_DIGGING);
+            }
         } else if mondata::is_giant(self.def) {
             let level = self.w.arena.actors[self.mon].level;
             for _ in 0..self.rn2(level / 2) {
@@ -179,7 +179,7 @@ impl Outfit<'_> {
     // not modelled: the candle that burns down (begin_burn's timer, M7)
     // C: makemon.c m_initinv, S_GNOME
     pub(super) fn gnome_candle(&mut self) {
-        let mines = self.w.current_branch == BranchId::GnomishMines && self.w.in_mklev;
+        let mines = self.w.In_mines(self.w.u_uz()) && self.w.in_mklev;
         if self.rn2(if mines { 20 } else { 60 }) != 0 {
             return;
         }

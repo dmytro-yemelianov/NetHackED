@@ -21,7 +21,7 @@ mod walk;
 use walk::{at, drop_at, grant, room, set_trap, spawn, HERO};
 
 /// The traces that agree with C to the end.
-const WHOLE: [&str; 34] = [
+const WHOLE: [&str; 38] = [
     "trap-hole-hero",
     "trap-trapdoor-hero",
     "trap-pit-hero",
@@ -56,39 +56,21 @@ const WHOLE: [&str; 34] = [
     "untrap-pit-mon",
     "untrap-web",
     "dig-flow",
-];
-
-/// C's makemon returns at once on a level whose `rndmongen` is off
-/// (makemon.c:1168), and the engine's levels have no such flag: the draw of
-/// makemon/place.rs where C drew `u_wipe_engr`'s (allmain.c:360).
-const NO_RNDMONGEN: &str = "a level without random monsters, rndmongen (M6c)";
-
-/// The other traces: exactly the commands that agree, a word of what ends the
-/// replay there, and who owns it.
-const STOPS: [(&str, usize, &str, &str); 4] = [
-    ("trap-spiked-pit-mon", 9, "makemon", NO_RNDMONGEN),
-    ("trap-statue-mon", 0, "makemon", NO_RNDMONGEN),
-    ("walk-displace", 14, "makemon", NO_RNDMONGEN),
-    ("walk-trapped", 13, "makemon", NO_RNDMONGEN),
+    "trap-spiked-pit-mon",
+    "trap-statue-mon",
+    "walk-displace",
+    "walk-trapped",
 ];
 
 // C: trap.c dotrap, mintrap, launch_obj; dig.c liquid_flow
 #[test]
 fn the_traces_of_wave_one_replay_whole() {
     let mut bad = Vec::new();
-    let whole = WHOLE.iter().map(|n| (*n, None));
-    let stops = STOPS.iter().map(|s| (s.0, Some(s)));
-    for (name, stop) in whole.chain(stops) {
+    for name in WHOLE {
         let r = replay_turns(&oracle::load(name));
         let end = (r.difference.as_ref().map(|d| d.text.clone())).or(r.stopped.clone());
-        let good = match (stop, &end) {
-            (None, None) => r.agreed == r.played,
-            (Some(s), Some(text)) => r.agreed == s.1 && text.contains(s.2),
-            _ => false,
-        };
-        if !good {
-            let owner = stop.map_or("whole", |s| s.3);
-            bad.push(format!("{name} ({owner}): {} agreed, {end:?}", r.agreed));
+        if end.is_some() || r.agreed != r.played {
+            bad.push(format!("{name}: {} agreed, {end:?}", r.agreed));
         }
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));

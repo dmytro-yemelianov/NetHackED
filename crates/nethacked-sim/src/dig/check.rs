@@ -48,15 +48,27 @@ impl DigCheck {
 
 impl SimulationWorld {
     /// C `Is_airlevel(&u.uz)`.
-    // not modelled: the elemental planes (M6c)
+    // C: dungeon.h Is_airlevel
     pub(crate) fn is_airlevel(&self) -> bool {
-        false
+        self.at_level(self.dungeon.topology.air_level)
+    }
+
+    /// C `Is_firelevel(&u.uz)`.
+    // C: dungeon.h Is_firelevel
+    pub(crate) fn is_firelevel(&self) -> bool {
+        self.at_level(self.dungeon.topology.fire_level)
+    }
+
+    /// C `Is_earthlevel(&u.uz)`.
+    // C: dungeon.h Is_earthlevel
+    pub(crate) fn is_earthlevel(&self) -> bool {
+        self.at_level(self.dungeon.topology.earth_level)
     }
 
     /// C `Is_waterlevel(&u.uz)`.
-    // not modelled: the elemental planes (M6c)
+    // C: dungeon.h Is_waterlevel
     pub(crate) fn is_waterlevel(&self) -> bool {
-        false
+        self.at_level(self.dungeon.topology.water_level)
     }
 
     /// C `dig_check(madeby, x, y)`: may `madeby` dig a hole at `at`?
@@ -72,7 +84,7 @@ impl SimulationWorld {
             DigCheck::FailOnStairs
         } else if matches!(tile, Tile::Throne { .. }) && !by_object {
             DigCheck::FailThrone
-        } else if matches!(tile, Tile::HighAltar { .. })
+        } else if matches!(tile, Tile::Altar { sanctum: true, .. })
             || (matches!(tile, Tile::Altar { .. }) && !by_object)
         {
             DigCheck::FailAltar

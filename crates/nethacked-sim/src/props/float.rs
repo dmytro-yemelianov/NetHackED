@@ -6,10 +6,10 @@ use nethacked_arena::ActorId;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::mondata::is_animal;
 use nethacked_data::props::intrinsic::{I_SPECIAL, TIMEOUT};
-use nethacked_data::symbols::cmap::S_dnstair;
-use nethacked_data::{map_glyph, Prop};
+use nethacked_data::symbols::cmap::{S_dnladder, S_dnstair};
+use nethacked_data::Prop;
 use nethacked_i18n::{LiquidLine, Messages, SelfTouch};
-use nethacked_types::{Tile, TrapType};
+use nethacked_types::TrapType;
 
 use crate::end::Killer;
 use crate::events::GameEvent;
@@ -253,22 +253,20 @@ impl SimulationWorld {
             }
         }
         let here = self.hero_coord();
-        let tile = self.level.get_tile(here);
-        let mut stairs_down = matches!(
-            tile,
-            Tile::Stairs { up: false } | Tile::BranchStairs { up: false, .. }
-        );
-        // not modelled: ladders (M6b)
+        let mut stway = self.stairway_at(here).filter(|s| !s.up);
         if self.uprop(Prop::Levitation).blocked == 0 && self.blind() {
             let remembered = self.remembered_glyph(here);
-            stairs_down = stairs_down && remembered == Some(map_glyph(S_dnstair));
+            stway = stway.filter(|s| {
+                let sym = if s.isladder { S_dnladder } else { S_dnstair };
+                remembered == Some(self.cmap_glyph(sym))
+            });
         }
         // not modelled: the Planes of Air and Water, "You are floating in
         // the %s." (M6c)
-        let what = if stairs_down {
-            "stairs"
-        } else {
-            self.surface(here)
+        let what = match stway {
+            Some(s) if s.isladder => "ladder",
+            Some(_) => "stairs",
+            None => self.surface(here),
         };
         self.floating_above(what, events);
         true

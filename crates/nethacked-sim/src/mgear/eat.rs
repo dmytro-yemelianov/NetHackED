@@ -146,8 +146,10 @@ impl SimulationWorld {
     /// What a gelatinous cube does with an object.
     // C: part of meatobj (mon.c)
     fn fate_under_cube(&mut self, mon: ActorId, otmp: ItemId) -> Fate {
-        // not modelled: is_mines_prize, is_soko_prize, the prizes of the Mines
-        // and of Sokoban, which it leaves (M6b)
+        // avoid special items; once hero picks them up, they'll cease being special
+        if self.is_achievement_prize(otmp) {
+            return Fate::Left;
+        }
         let (otyp, class) = (self.otyp(otmp), self.oclass(otmp));
         let resists_ston = self.mon_resists_elem(mon, Prop::StoneRes);
         let of = self.corpsenm(otmp).map(|m| &self.ruleset.monsters[m]);

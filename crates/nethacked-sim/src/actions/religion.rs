@@ -36,8 +36,8 @@ impl SimulationWorld {
         self.divine_state.prayer_timeout = 300;
         self.divine_state.favor = clamp_favor(self.divine_state.favor + 1);
 
-        match current_tile {
-            Tile::Altar { align } => {
+        match current_tile.altar_of() {
+            Some((align, false)) => {
                 let is_coaligned = player.alignment == align;
                 if is_coaligned {
                     if let Some(p) = self.arena.actors.get_mut(self.player_id) {
@@ -81,7 +81,7 @@ impl SimulationWorld {
                     });
                 }
             }
-            Tile::HighAltar { align } => {
+            Some((align, true)) => {
                 if player.alignment == align {
                     events.push(GameEvent::LogMessage {
                         text: Messages::prayer_high_altar_coaligned(self.locale).into(),
@@ -156,6 +156,14 @@ impl SimulationWorld {
         say(events, &line);
     }
 
+    /// The altar at `at` is `new_align`'s, and a shrine if it was one.
+    // C: pray.c offer_different_alignment_altar
+    fn convert_altar(&mut self, at: nethacked_types::Coord, new_align: Alignment) {
+        if let Tile::Altar { align, .. } = self.level.get_tile_mut(at) {
+            *align = new_align;
+        }
+    }
+
     pub(crate) fn handle_sacrifice(&mut self, idx: usize) -> Vec<GameEvent> {
         let mut events = Vec::new();
         nethacked_core::conducts::record_altar_action(&mut self.conducts);
@@ -165,8 +173,8 @@ impl SimulationWorld {
 
         let p_coord = player.coord;
         let current_tile = self.level.get_tile(p_coord).clone();
-        match current_tile {
-            Tile::Altar { align } => {
+        match current_tile.altar_of() {
+            Some((align, false)) => {
                 let carried = self.invent();
                 if idx < carried.len() {
                     let item_id = carried[idx];
@@ -185,8 +193,7 @@ impl SimulationWorld {
 
                     match sac_res {
                         SacrificeResult::AltarConverted(new_align) => {
-                            self.level
-                                .set_tile(p_coord, Tile::Altar { align: new_align });
+                            self.convert_altar(p_coord, new_align);
                             events.push(GameEvent::LogMessage {
                                 text: Messages::altar_converted(&item_name, new_align, self.locale),
                             });
@@ -215,7 +222,7 @@ impl SimulationWorld {
                     });
                 }
             }
-            Tile::HighAltar { align } => {
+            Some((align, true)) => {
                 let carried = self.invent();
                 if idx < carried.len() {
                     let item_id = carried[idx];
