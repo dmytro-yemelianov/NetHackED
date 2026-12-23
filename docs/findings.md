@@ -1066,3 +1066,20 @@ Wave 2 of M6b (`m6b-gate-1`..`cb39fc29`), read by one agent a part (the cutover,
 | GR24-12 | crates/nethacked-sim/src/mturn/chug.rs | A covetous monster that `mnexto` sends to limbo leaves the arena, and `dochug` then read it: a panic on a full level. Found by I2's level fuzz. | high | fixed (I2, aba71e54) |
 | GR24-13 | crates/nethacked-sim/src/engulf.rs, monmove/step.rs, shk/damage/{dig,pay}.rs, mturn/liquid.rs | Five more callers of `mnexto` or `deal_with_overcrowding` may read a monster that has left the arena. Not reproduced. | medium | fixed (R4, 65002194) |
 | GR24-14 | crates/nethacked-sim/src/bones.rs, crates/nethacked-agent/src/bones/mod.rs | Bones are kept by the number within the branch and the server's by the depth, so two branches share a place; C keeps them by level (`savebones`, `getbones`). Found by A1. | low | open (M8, bones) |
+
+## Final review of M6b (GR25)
+
+Wave 3 of M6b (`m6b-gate-2`..`e5a9ccda`), read by one agent a part (the engine, what the player and the APIs see) and one that tried to refute (2026-12-23): 10 findings, none refuted, none high.
+
+| Id | Where | Claim | Severity | State |
+|---|---|---|---|---|
+| GR25-1 | crates/nethacked-sim/src/vault/query.rs | A vault guard whom `findgd` takes back from limbo keeps `MON_MIGRATING`: he is not on `fmon` and is destroyed at the end of the step; C parks him at <0,0> and his corridor is cleared. | medium | open (R5) |
+| GR25-2 | crates/nethacked-sim/src/actions/stairs.rs | With the Quest's leader killed before he gave the Quest, the stairs down of the home still refuse her; C lets her down (`ok_to_quest`). | medium | open (R5) |
+| GR25-3 | crates/nethacked-sim/src/actions/stairs.rs | The Quest is completed on leaving its home when she once touched the artifact, not when she carries it (`u.uhave.questart`). | medium | open (R5) |
+| GR25-4 | crates/nethacked-sim/src/mdeath/detach.rs | The nemesis's death is not recorded when the Quest was never given; C's `nemdead` always records it. | low | open (R5) |
+| GR25-5 | crates/nethacked-sim/src/mdeath/xkilled.rs | An artifact too heavy for a small monster's death drop is un-made and at once recorded as made again. Older than the milestone. | low | open (R5) |
+| GR25-6 | crates/nethacked-agent/src/look.rs | On the Rogue level `/` with a typed symbol explains Rogue's symbols; C compares a typed symbol with the default set on every level. | medium | open (R6) |
+| GR25-7 | crates/nethacked-agent/src/screen.rs | The Rogue level is drawn in colour; C's `init_rogue_symbols` sets no colour for it. | medium (in part) | open (R6) |
+| GR25-8 | crates/nethacked-py/src/lib.rs | The Python action mask forbids the stairs of a branch in the middle of a dungeon, so an agent that follows it never enters the Mines. Older than the milestone. | low | open (R6) |
+| GR25-9 | crates/nethacked-agent/src/stage.rs | A stage with `goto` can be refused after it has changed the game. | low (in part) | open (R6) |
+| GR25-10 | crates/nethacked-sim/src/bones.rs | Bones bring back a quest artifact, or one that exists in this game, as the real one; C's `resetobjs` makes it an ordinary object. No frontend loads bones yet. | low (in part) | open (M8, bones) |

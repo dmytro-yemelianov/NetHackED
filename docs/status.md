@@ -41,6 +41,8 @@ The board of M6a is in the git history (`00ea4416`); its reports are in `~/.cach
 | A1 | agent | Sonnet | done | 0174c137 | wave 3 |
 | N1 · B1 | terminal, browser | Sonnet | done | bf683d06, f095f156 | wave 3 |
 | Z1 | sim | Sonnet | running | | wave 3 |
+| R5 (GR25-1..5) | fix | Opus | running | | wave 3 |
+| R6 (GR25-6..9) | terminal | Sonnet | running | | wave 3 |
 
 ## Open, for later milestones
 
