@@ -13,10 +13,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | done | 2228 | 1704 | 524 | 18,301 | 64 | 536 |
 | M6b | 338 | 87 | 251 | 8,737 | 14 | 22 |
 | M6c | 72 | 18 | 54 | 2,144 | 11 | 18 |
-| M7 | 990 | 366 | 624 | 28,173 | 261 | 184 |
+| M7 | 990 | 366 | 624 | 28,173 | 260 | 184 |
 | M8 | 262 | 28 | 234 | 10,120 | 19 | 31 |
 | ui | 1185 | 137 | 1048 | 31,014 | 16 | 52 |
-| **all** | 5075 | 2340 | 2735 | 98,489 | 385 | 843 |
+| **all** | 5075 | 2340 | 2735 | 98,489 | 384 | 843 |
 
 ## The plan's tree (M6b)
 
@@ -1001,7 +1001,7 @@ Silent calls are in italics.
 | timeout.c `begin_burn` | *`arti_light_radius`*, *`artifact_light`*, *`get_obj_location`*, `xname` |
 | timeout.c `end_burn` | `xname` |
 | timeout.c `levitation_dialogue` | *`is_pool_or_lava`*, *`on_level`* |
-| timeout.c `nh_timeout` | *`carrying`*, *`find_delayed_killer`*, *`is_fainted`*, *`on_level`*, `restartcham`, `spoteffects`, `toggle_displacement`, `useup`, `wielding_corpse` |
+| timeout.c `nh_timeout` | *`carrying`*, *`find_delayed_killer`*, *`is_fainted`*, *`on_level`*, `restartcham`, `toggle_displacement`, `useup`, `wielding_corpse` |
 | timeout.c `slip_or_trip` | `x_monnam` |
 | topten.c `topten` | *`deepest_lev_reached`* |
 | topten.c `tt_doppel` | *`christen_monst`* |

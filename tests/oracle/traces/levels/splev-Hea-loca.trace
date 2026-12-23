@@ -38,7 +38,7 @@ level dgn dungeon 8 name="The Tutorial" proto="" fill="" themes="" flags=132 ent
 level dgn branches list=[[6,2,0,1,7,5,1],[1,0,0,3,2,1,0],[3,0,0,9,4,4,1],[2,3,0,15,3,1,0],[0,1,0,25,1,1,0],[5,0,1,12,6,3,1],[4,3,9,19,5,1,0]]
 level dgn levels list=[["oracle",0,8,0,32],["bigrm",0,10,13,0],["rogue",0,17,0,8],["medusa",0,22,4,16],["castle",0,25,0,0],["valley",1,1,0,0],["asmodeus",1,5,0,0],["baalz",1,6,0,0],["juiblex",1,7,0,0],["orcus",1,10,0,0],["wizard1",1,12,0,0],["wizard2",1,13,0,0],["wizard3",1,14,0,0],["fakewiz2",1,17,0,0],["fakewiz1",1,18,0,0],["sanctum",1,20,0,0],["minetn",2,4,7,1],["minend",2,8,3,0],["Hea-strt",3,1,0,0],["Hea-loca",3,3,0,0],["Hea-goal",3,6,0,0],["soko1",4,1,2,0],["soko2",4,2,2,0],["soko3",4,3,2,0],["soko4",4,4,2,0],["knox",5,1,0,0],["tower1",6,1,0,0],["tower2",6,2,0,0],["tower3",6,3,0,0],["astral",7,1,0,0],["water",7,2,0,0],["fire",7,3,0,0],["air",7,4,0,0],["earth",7,5,0,0],["dummy",7,6,0,0],["tut-1",8,1,0,16],["tut-2",8,2,0,16]]
 cmd mklv Hea-loca
-level drawhash n=1 hash=0x001e4b834cb1dd14
+rng rn2(3)=0 @getbones bones.c:645
 level mark enter file=Hea-loca.lua draws=1 core=0xa44514d666efcc0e seed=8763262557472419902 themes=0
 level drawhash n=100 hash=0x3ca0b48fde8e6510
 level drawhash n=100 hash=0x1b3adfd90247a71f

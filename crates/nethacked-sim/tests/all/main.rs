@@ -136,6 +136,7 @@ mod oracle_attributes;
 mod oracle_dice;
 mod oracle_door;
 mod oracle_experience;
+mod oracle_levels;
 mod oracle_loader;
 mod oracle_shops;
 mod oracle_terrain;

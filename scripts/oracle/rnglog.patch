@@ -1,3 +1,23 @@
+--- a/dat/themerms.lua
++++ b/dat/themerms.lua
+@@ -940,6 +940,9 @@
+          end
+       end
+       themerooms[actualrm].contents();
++      if actualrm == debug_rm_idx then
++         pline("oracle kit: themed room made")
++      end
+       return
+    elseif debug_fill_idx ~= nil then
+       -- when a fill is requested but not a room, still create the "default"
+@@ -1010,6 +1013,7 @@
+    if debug_fill_idx ~= nil then
+       if is_eligible(themeroom_fills[debug_fill_idx], rm) then
+          themeroom_fills[debug_fill_idx].contents(rm);
++         pline("oracle kit: themed fill made")
+       else
+          -- ideally this would be a debugpline, not a full pline, and offer
+          -- some more context on whether it failed because of difficulty or
 --- a/include/hack.h
 +++ b/include/hack.h
 @@ -1568,5 +1568,9 @@

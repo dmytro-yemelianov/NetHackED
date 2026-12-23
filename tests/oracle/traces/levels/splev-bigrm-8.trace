@@ -38,7 +38,8 @@ level dgn dungeon 8 name="The Tutorial" proto="" fill="" themes="" flags=132 ent
 level dgn branches list=[[6,2,0,1,7,5,1],[1,0,0,3,2,1,0],[3,0,0,9,4,4,1],[2,3,0,15,3,1,0],[0,1,0,26,1,1,0],[5,0,1,12,6,3,1],[4,3,9,18,5,1,0]]
 level dgn levels list=[["oracle",0,8,0,32],["bigrm",0,12,13,0],["rogue",0,16,0,8],["medusa",0,24,4,16],["castle",0,26,0,0],["valley",1,1,0,0],["asmodeus",1,3,0,0],["juiblex",1,4,0,0],["baalz",1,9,0,0],["orcus",1,11,0,0],["wizard1",1,15,0,0],["wizard2",1,16,0,0],["wizard3",1,17,0,0],["fakewiz1",1,18,0,0],["fakewiz2",1,19,0,0],["sanctum",1,21,0,0],["minetn",2,3,7,1],["minend",2,9,3,0],["Val-strt",3,1,0,0],["Val-loca",3,3,0,0],["Val-goal",3,6,0,0],["soko1",4,1,2,0],["soko2",4,2,2,0],["soko3",4,3,2,0],["soko4",4,4,2,0],["knox",5,1,0,0],["tower1",6,1,0,0],["tower2",6,2,0,0],["tower3",6,3,0,0],["astral",7,1,0,0],["water",7,2,0,0],["fire",7,3,0,0],["air",7,4,0,0],["earth",7,5,0,0],["dummy",7,6,0,0],["tut-1",8,1,0,16],["tut-2",8,2,0,16]]
 cmd mklv bigrm
-level drawhash n=2 hash=0xfbe7d8cad64fccc4
+rng rn2(3)=0 @getbones bones.c:645
+level drawhash n=1 hash=0x212d086bce609a51
 level mark enter file=bigrm-8.lua draws=2 core=0x26a3192653fdfd35 seed=18416071786116773188 themes=1
 level drawhash n=100 hash=0xeec5aeb6aea59a20
 level drawhash n=100 hash=0x03d99a10bb16c29b

@@ -184,6 +184,7 @@ rng rn2(50)=29 @m_initinv makemon.c:826
 rng rn2(100)=59 @m_initinv makemon.c:828
 rng rn2(100)=25 @makemon makemon.c:1447
 rng rn2(100)=33 @nhl_random nhlua.c:948
+msg oracle kit: themed fill made
 rng rn2(2)=0 @rnd_rect rect.c:106
 rng rn2(100)=20 @nhl_random nhlua.c:948
 rng rn2(100)=35 @build_room sp_lev.c:2811
@@ -355,6 +356,7 @@ rng rn2(50)=29 @m_initinv makemon.c:826
 rng rn2(100)=98 @m_initinv makemon.c:828
 rng rn2(100)=72 @makemon makemon.c:1447
 rng rn2(100)=43 @nhl_random nhlua.c:948
+msg oracle kit: themed fill made
 rng rn2(3)=1 @rnd_rect rect.c:106
 rng rn2(100)=19 @nhl_random nhlua.c:948
 rng rn2(100)=94 @build_room sp_lev.c:2811
@@ -419,6 +421,7 @@ rng rn2(50)=19 @m_initinv makemon.c:826
 rng rn2(100)=85 @m_initinv makemon.c:828
 rng rn2(100)=55 @makemon makemon.c:1447
 rng rn2(100)=31 @nhl_random nhlua.c:948
+msg oracle kit: themed fill made
 rng rn2(2)=0 @rnd_rect rect.c:106
 rng rn2(100)=51 @nhl_random nhlua.c:948
 rng rn2(100)=62 @build_room sp_lev.c:2811
@@ -455,6 +458,7 @@ rng rn2(50)=44 @m_initinv makemon.c:826
 rng rn2(100)=46 @m_initinv makemon.c:828
 rng rn2(100)=15 @makemon makemon.c:1447
 rng rn2(100)=39 @nhl_random nhlua.c:948
+msg oracle kit: themed fill made
 rng rn2(3)=1 @rnd_rect rect.c:106
 rng rn2(100)=18 @nhl_random nhlua.c:948
 rng rn2(100)=16 @build_room sp_lev.c:2811
@@ -478,6 +482,7 @@ rng rn2(50)=30 @m_initinv makemon.c:826
 rng rn2(100)=83 @m_initinv makemon.c:828
 rng rn2(100)=10 @makemon makemon.c:1447
 rng rn2(100)=93 @nhl_random nhlua.c:948
+msg oracle kit: themed fill made
 rng rn2(2)=0 @rnd_rect rect.c:106
 rng rn2(2)=0 @makerooms mklev.c:404
 rng rn2(100)=57 @nhl_random nhlua.c:948

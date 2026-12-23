@@ -38,7 +38,8 @@ level dgn dungeon 8 name="The Tutorial" proto="" fill="" themes="" flags=132 ent
 level dgn branches list=[[6,2,0,1,7,5,1],[1,0,0,2,2,1,0],[3,0,0,10,4,4,1],[2,3,0,16,3,1,0],[0,1,0,25,1,1,0],[5,0,1,12,6,3,1],[4,3,9,21,5,1,0]]
 level dgn levels list=[["oracle",0,9,0,32],["rogue",0,16,0,8],["medusa",0,24,4,16],["castle",0,25,0,0],["valley",1,1,0,0],["asmodeus",1,6,0,0],["juiblex",1,7,0,0],["baalz",1,9,0,0],["orcus",1,14,0,0],["wizard1",1,16,0,0],["wizard2",1,17,0,0],["wizard3",1,18,0,0],["fakewiz2",1,20,0,0],["fakewiz1",1,21,0,0],["sanctum",1,23,0,0],["minetn",2,3,7,1],["minend",2,8,3,0],["Val-strt",3,1,0,0],["Val-loca",3,3,0,0],["Val-goal",3,6,0,0],["soko1",4,1,2,0],["soko2",4,2,2,0],["soko3",4,3,2,0],["soko4",4,4,2,0],["knox",5,1,0,0],["tower1",6,1,0,0],["tower2",6,2,0,0],["tower3",6,3,0,0],["astral",7,1,0,0],["water",7,2,0,0],["fire",7,3,0,0],["air",7,4,0,0],["earth",7,5,0,0],["dummy",7,6,0,0],["tut-1",8,1,0,16],["tut-2",8,2,0,16]]
 cmd mklv soko1
-level drawhash n=2 hash=0xa8a3963d06d7a9d7
+rng rn2(3)=1 @getbones bones.c:645
+level drawhash n=1 hash=0x5d8afbc843f94f33
 level mark enter file=soko1-2.lua draws=2 core=0x73733785771dab50 seed=7013415330091519907 themes=0
 level drawhash n=100 hash=0xdb73b59369ad016c
 level drawhash n=55 hash=0x29cf88ba9610f0dc

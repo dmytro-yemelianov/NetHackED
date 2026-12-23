@@ -51,6 +51,7 @@ rng rn2(4)=1 @create_room sp_lev.c:1549
 rng rn2(70)=52 @create_room sp_lev.c:1560
 rng rn2(12)=11 @create_room sp_lev.c:1562
 rng rn2(3)=0 @create_room sp_lev.c:1566
+msg oracle kit: themed room made
 rng rn2(3)=1 @rnd_rect rect.c:106
 rng rn2(100)=97 @nhl_random nhlua.c:948
 rng rn2(100)=99 @build_room sp_lev.c:2811
@@ -63,6 +64,7 @@ rng rn2(43)=16 @create_room sp_lev.c:1560
 rng rn2(10)=9 @create_room sp_lev.c:1562
 rng rn2(1)=0 @create_room sp_lev.c:1564
 rng rn2(3)=2 @create_room sp_lev.c:1566
+msg oracle kit: themed room made
 rng rn2(6)=4 @rnd_rect rect.c:106
 rng rn2(100)=98 @nhl_random nhlua.c:948
 rng rn2(100)=1 @build_room sp_lev.c:2811
@@ -73,6 +75,7 @@ rng rn2(8)=6 @create_room sp_lev.c:1548
 rng rn2(4)=0 @create_room sp_lev.c:1549
 rng rn2(1)=0 @create_room sp_lev.c:1560
 rng rn2(8)=4 @create_room sp_lev.c:1562
+msg oracle kit: themed room made
 rng rn2(5)=3 @rnd_rect rect.c:106
 rng rn2(100)=69 @nhl_random nhlua.c:948
 rng rn2(100)=19 @build_room sp_lev.c:2811
@@ -83,6 +86,7 @@ rng rn2(8)=6 @create_room sp_lev.c:1548
 rng rn2(4)=0 @create_room sp_lev.c:1549
 rng rn2(1)=0 @create_room sp_lev.c:1560
 rng rn2(4)=3 @create_room sp_lev.c:1562
+msg oracle kit: themed room made
 rng rn2(4)=0 @rnd_rect rect.c:106
 rng rn2(100)=58 @nhl_random nhlua.c:948
 rng rn2(100)=16 @build_room sp_lev.c:2811
@@ -94,6 +98,7 @@ rng rn2(4)=2 @create_room sp_lev.c:1549
 rng rn2(11)=3 @create_room sp_lev.c:1560
 rng rn2(11)=2 @create_room sp_lev.c:1562
 rng rn2(4)=3 @create_room sp_lev.c:1564
+msg oracle kit: themed room made
 rng rn2(4)=1 @rnd_rect rect.c:106
 rng rn2(100)=45 @nhl_random nhlua.c:948
 rng rn2(100)=30 @build_room sp_lev.c:2811
@@ -105,6 +110,7 @@ rng rn2(4)=1 @create_room sp_lev.c:1549
 rng rn2(19)=4 @create_room sp_lev.c:1560
 rng rn2(12)=4 @create_room sp_lev.c:1562
 rng rn2(5)=3 @create_room sp_lev.c:1564
+msg oracle kit: themed room made
 rng rn2(4)=2 @rnd_rect rect.c:106
 rng rn2(2)=0 @makerooms mklev.c:404
 rng rn2(100)=57 @nhl_random nhlua.c:948
@@ -122,6 +128,7 @@ rng rn2(8)=6 @create_room sp_lev.c:1548
 rng rn2(4)=2 @create_room sp_lev.c:1549
 rng rn2(12)=4 @create_room sp_lev.c:1560
 rng rn2(6)=2 @create_room sp_lev.c:1562
+msg oracle kit: themed room made
 rng rn2(3)=2 @rnd_rect rect.c:106
 rng rn2(2)=1 @makerooms mklev.c:404
 rng rn2(3)=1 @rnd_rect rect.c:106
@@ -138,6 +145,7 @@ rng rn2(8)=0 @create_room sp_lev.c:1548
 rng rn2(4)=0 @create_room sp_lev.c:1549
 rng rn2(6)=4 @create_room sp_lev.c:1560
 rng rn2(2)=0 @create_room sp_lev.c:1562
+msg oracle kit: themed room made
 rng rn2(2)=1 @rnd_rect rect.c:106
 rng rn2(2)=0 @makerooms mklev.c:404
 rng rn2(100)=32 @nhl_random nhlua.c:948
@@ -173,6 +181,7 @@ rng rn2(8)=0 @create_room sp_lev.c:1548
 rng rn2(4)=0 @create_room sp_lev.c:1549
 rng rn2(13)=8 @create_room sp_lev.c:1560
 rng rn2(4)=1 @create_room sp_lev.c:1562
+msg oracle kit: themed room made
 rng rn2(2)=1 @rnd_rect rect.c:106
 rng rn2(2)=1 @makerooms mklev.c:404
 rng rn2(100)=48 @nhl_random nhlua.c:948
@@ -298,6 +307,7 @@ rng rn2(8)=0 @create_room sp_lev.c:1548
 rng rn2(4)=0 @create_room sp_lev.c:1549
 rng rn2(5)=4 @create_room sp_lev.c:1560
 rng rn2(4)=2 @create_room sp_lev.c:1562
+msg oracle kit: themed room made
 rng rn2(1)=0 @rnd_rect rect.c:106
 rng rn2(2)=1 @makerooms mklev.c:404
 rng rn2(100)=24 @nhl_random nhlua.c:948
@@ -607,6 +617,7 @@ rng rn2(4)=0 @create_room sp_lev.c:1549
 rng rn2(1)=0 @rnd_rect rect.c:106
 rng rn2(8)=7 @create_room sp_lev.c:1548
 rng rn2(4)=2 @create_room sp_lev.c:1549
+msg oracle kit: themed room made
 rng rn2(10)=1 @generate_stairs_find_room mklev.c:2245
 rng rn2(9)=3 @somex mkroom.c:668
 rng rn2(3)=0 @somey mkroom.c:674
