@@ -225,3 +225,21 @@ fn a_host_function_reads_its_arguments_as_c() {
         assert_eq!(e.message, error);
     }
 }
+
+/// `obj:read()`: reads a field of the table `obj`, as `lspo` code does.
+fn read(lua: &mut Lua<()>, _: &mut (), _: Vec<Value>) -> Result<Vec<Value>, Error> {
+    Err(lua.type_error(None, Lua::<()>::FIELD, "number"))
+}
+
+#[test]
+fn an_index_from_the_top_drops_by_one_too_in_a_method_call() {
+    let mut lua = Lua::<()>::new();
+    let obj = lua.new_table();
+    lua.register(&obj, "read", read);
+    lua.set_global("obj", obj);
+    let e = lua.exec(&mut (), "t.lua", b"obj:read()").unwrap_err();
+    let want = "bad argument #-2 to 'read' (number expected, got no value)";
+    assert_eq!(e.message, format!("t.lua:1: {want}"));
+    let e = lua.exec(&mut (), "t.lua", b"obj.read(obj)").unwrap_err();
+    assert!(e.message.contains("bad argument #-1 "), "{e}");
+}

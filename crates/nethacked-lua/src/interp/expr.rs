@@ -145,7 +145,7 @@ impl<H> Lua<H> {
             let msg = format!("attempt to call a {} value{name}", f.type_name());
             return Err(self.error_here(&msg));
         }
-        self.call_value(host, &f, args)
+        self.call_as(host, &f, args, call.method.is_some())
     }
 
     fn index_error(&mut self, obj: &Value, expr: &Expr) -> Error {

@@ -93,7 +93,18 @@ impl<H> Lua<H> {
         &mut self,
         host: &mut H,
         f: &Value,
+        args: Vec<Value>,
+    ) -> Result<Vec<Value>, Error> {
+        self.call_as(host, f, args, false)
+    }
+
+    /// [`Lua::call_value`]; `method` marks a call written with `:`.
+    pub(crate) fn call_as(
+        &mut self,
+        host: &mut H,
+        f: &Value,
         mut args: Vec<Value>,
+        method: bool,
     ) -> Result<Vec<Value>, Error> {
         let mut f = f.clone();
         if !matches!(f, Value::Function(_)) {
@@ -111,7 +122,7 @@ impl<H> Lua<H> {
         match self.funcs.get(id.0) {
             Some(Function::Host(f, name)) => {
                 let (f, name) = (*f, name.clone());
-                self.enter(HOST_COST, None, name)?;
+                self.enter(HOST_COST, None, name, method)?;
                 let out = f(self, host, args);
                 self.exit(HOST_COST);
                 out
@@ -129,6 +140,7 @@ impl<H> Lua<H> {
         cost: usize,
         chunk: Option<Arc<str>>,
         name: Option<Arc<str>>,
+        method: bool,
     ) -> Result<(), Error> {
         if self.depth + cost > MAX_CALL_WEIGHT {
             return Err(self.error_here("stack overflow"));
@@ -138,6 +150,7 @@ impl<H> Lua<H> {
             chunk,
             line: 0,
             name,
+            method,
         });
         Ok(())
     }
@@ -156,7 +169,7 @@ impl<H> Lua<H> {
         mut args: Vec<Value>,
     ) -> Result<Vec<Value>, Error> {
         let cost = CALL_COST + proto.height;
-        self.enter(cost, Some(proto.chunk.clone()), None)?;
+        self.enter(cost, Some(proto.chunk.clone()), None, false)?;
         let varargs = if args.len() > proto.params.len() && proto.vararg {
             args.split_off(proto.params.len())
         } else {
