@@ -8,6 +8,11 @@
 //! Coroutines, `goto`, labels and the `<const>`/`<close>` attributes are
 //! refused. There is no random source in the library.
 //!
+//! Calls nest less deeply than in the reference, so that no file overflows a
+//! host's stack of 1 MiB: somewhere between 100 and 150 levels for a function
+//! with a small body, fewer for a taller one, then `stack overflow`. A tail
+//! call takes a level too, unlike the reference.
+//!
 //! `pairs` and `next` visit the array part first (keys `1..n`), then the other
 //! keys in the order they were inserted, on every platform.
 
