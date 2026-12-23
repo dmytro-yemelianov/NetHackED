@@ -162,7 +162,7 @@ Only 9 of the 12 `DamageType` variants are AD types (`types/lib.rs:591-610`: Phy
 | **quest.c** |||||
 | 115 | Leader chat, level gate, artifact return | quest.c:282 `chat_with_leader`, 371 | 🟡 PARTIAL | core/quest.rs:80-131, `sim/actions/stairs.rs` `handle_descend`, `handle_ascend` (the leader's gate and the artifact's return; the line numbers moved with V1's split) | Works, but needs XL 14, which is unreachable (row 17) |
 | 116 | Expulsion for bad alignment | quest.c:186 `expulsion` | ❔ UNSURE | consult_leader returns Err strings; no permanent expulsion was found | Possibly missing |
-| 117 | Nemesis speech, nemesis artifact drop | quest.c:403 `nemesis_speaks` | 🟡 PARTIAL | `sim/combat.rs` `on_actor_killed` drops the artifact on kill; no speech | Works mechanically |
+| 117 | Nemesis speech, nemesis artifact drop | quest.c:403 `nemesis_speaks` | 🟡 PARTIAL | `sim/mdeath/detach.rs` `nemdead`; `m6b_q1_quest_tests` `a_nemesis_dies_with_the_words_of_quest_lua_once`; `creation_sites_tests` `a_dead_nemesis_makes_no_artifact_of_the_quest` | Her nemesis's death says the text of quest.lua once and makes no artifact: the level's script has placed it, as in C. open: what the nemesis says before (M7) |
 | 118 | Guardian anger on attacking or killing the leader | mon.c:3733 | ✅ PRESENT | sim/combat.rs `anger_quest_guardians` | Matches C |
 | **Bosses and other** |||||
 | 119 | Vlad, Croesus, Medusa, master lich placement | special levels | ❌ MISSING (UNSURE for Medusa) | archetypes exist; no spawn found in sim/actions/stairs.rs | Bosses are not in play |
