@@ -12,6 +12,7 @@ import { setEndContext, downloadDumplog } from './records.js';
 import { latinKey } from './layout.js';
 import { forgetSeed, makeSession, packBytes } from './start.js';
 import { fpHallKey, fpKey, fpSmall, fpStart, fpToggle } from './fp.js';
+import { soundKey } from './sound.js';
 import { splashKey, splashStart } from './splash.js';
 import { mapFrame } from './minimap.js';
 import { panelToggle } from './panel.js';
@@ -158,8 +159,8 @@ function endGame() {
 }
 
 function onKey(e) {
-  // the touch bar's line types for itself
-  if (e.target.closest?.('.project-links a') || e.target.id === 'touch-line') return;
+  // the touch bar's line types for itself; the sound's controls have keys of their own
+  if (soundKey(e) || e.target.closest?.('.project-links a') || e.target.id === 'touch-line') return;
   if (splashKey(e, draw)) return;
   if (e.key === 'F1') {
     e.preventDefault();

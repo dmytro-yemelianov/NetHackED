@@ -12,6 +12,7 @@ import { facingKey, REPEAT_MS } from './fp-keys.js';
 import { corner, heroAt, stepKey } from './mini.js';
 import { mapDraw, mapEye, mapWhole } from './minimap.js';
 import { cellBox } from './cells.js';
+import { soundChoice, soundStart } from './sound.js';
 import { hallKey, hallReady, hallShow, hallTap } from './hall.js';
 
 const stage = document.getElementById('fp');
@@ -33,7 +34,7 @@ async function load() {
   ink = letters;
   await hallReady();
   view.setMap(false);
-  view.setSound({ on: false }); // until the page has a switch for it
+  view.setSound(soundChoice());
   view.onFrame(mapEye);
 }
 
@@ -182,6 +183,7 @@ function tapSheet(e, redraw) {
 // The start: as the player left it, or as `?view=fp` asks.
 export function fpStart(redraw, begin) {
   button.textContent = STR.fp; // the title shows before the first fpSync
+  soundStart(STR.sound, (choice) => view?.setSound(choice));
   button.addEventListener('click', () => { button.blur(); fpToggle(redraw); });
   // A click on a small window makes it the large one, on the map near or whole.
   stage.addEventListener('click', (e) => {
