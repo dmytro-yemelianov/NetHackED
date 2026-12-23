@@ -163,10 +163,10 @@ fn run(t: &LevelTrace, mark: &Mark, raws: &[u64], ident: u32, engine: &mut Engin
         level,
         ..RawGen::default()
     }));
-    world.take_entered_stubs();
+    world.begin_replay_stubs();
     let mut events = Vec::new();
     let out = catch_unwind(AssertUnwindSafe(|| engine(&mut world, &mut events)));
-    let stubs = world.take_entered_stubs_at();
+    let stubs = world.take_replay_stubs();
     let gen = world.replay.tape.gen.take().expect("the raw numbers");
     Run {
         world,
@@ -239,4 +239,25 @@ pub fn replay_level(t: &LevelTrace, i: usize, mode: LevelMode, raws: &[u64]) -> 
         LevelMode::Mklev => w.mklev(events),
     };
     replay_level_with(t, i, mode, raws, &mut engine)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A stub with no world is named, with the draws before it.
+    #[test]
+    fn a_stub_without_a_world_is_named_at_its_draw() {
+        let t = LevelTrace::parse(&crate::oracle::load("levels/splev-soko4-1"));
+        crate::stubs::entered_stub("left_over");
+        let mut engine = |w: &mut SimulationWorld, _: &mut Vec<GameEvent>| {
+            w.rn2(3);
+            w.rn2(2);
+            crate::stubs::entered_stub("get_table_align");
+            w.rn2(5);
+        };
+        let raws = vec![1; 64];
+        let report = replay_level_with(&t, 0, LevelMode::Load, &raws, &mut engine);
+        assert_eq!(report.stubs, [("get_table_align", 2)]);
+    }
 }

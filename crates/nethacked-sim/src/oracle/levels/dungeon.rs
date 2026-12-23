@@ -243,11 +243,11 @@ pub fn replay_dungeon_with(
     let mut w = SimulationWorld::new_with_seed(1);
     w.dungeon = Dungeon::default();
     w.attach_soft_tape(game.draws.clone());
-    w.take_entered_stubs();
+    w.begin_replay_stubs();
     let run = catch_unwind(AssertUnwindSafe(|| engine(&mut w)));
     let mut report = LevelReport::new(game.draws.len());
     report.compared = w.tape_taken();
-    report.stubs = w.take_entered_stubs_at();
+    report.stubs = w.take_replay_stubs();
     if let Err(p) = run {
         match p.downcast_ref::<TapeMiss>() {
             Some(m) => {
