@@ -2,9 +2,9 @@
 //! traces and on levels of their own.
 
 use nethacked_sim::events::GameEvent;
-use nethacked_sim::oracle::{replay_level_with, LevelMode, Reach};
+use nethacked_sim::oracle::{replay_level_with, Draw, LevelMode, Reach};
 use nethacked_sim::world::SimulationWorld;
-use nethacked_types::{Coord, DbDir, DbUnder, DoorState, Tile};
+use nethacked_types::{Coord, DbDir, DbUnder, DoorState, Tile, TrapType};
 
 use super::levels_l4::assert_agrees;
 use super::oracle_levels::{raws, trace};
@@ -211,4 +211,29 @@ fn a_map_laid_over_rooms_removes_those_it_covers() {
     // the last room goes without another in its place
     w.remove_rooms(24, 1, 30, 12);
     assert_eq!((w.level.nroom, number(&w, 5)), (1, 3));
+}
+
+// C: mklev.c traptype_roguelvl
+#[test]
+fn a_trap_of_the_rogue_level_is_one_of_seven() {
+    let traps = [
+        TrapType::BearTrap,
+        TrapType::Arrow,
+        TrapType::Dart,
+        TrapType::TrapDoor,
+        TrapType::Pit,
+        TrapType::SleepingGas,
+        TrapType::Rust,
+    ];
+    let mut w = SimulationWorld::new_with_seed(5);
+    for (roll, trap) in traps.into_iter().enumerate() {
+        w.attach_open_tape(vec![Draw {
+            func: "rn2".into(),
+            args: vec![7],
+            result: roll as i64,
+            site: "mklev.c".into(),
+        }]);
+        assert_eq!(w.traptype_roguelvl(), trap);
+        assert_eq!(w.tape_left(), 0);
+    }
 }

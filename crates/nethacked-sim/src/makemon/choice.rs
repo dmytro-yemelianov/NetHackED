@@ -83,7 +83,7 @@ impl SimulationWorld {
     /// C `rndmonst_adj(minadj, maxadj)`: the same with an adjusted
     /// difficulty.
     // not modelled: the quest's own monsters, six times in seven
-    // (`qt_montype`, M7), and the Rogue level, all in capitals (M6b)
+    // (`qt_montype`, M7)
     // C: makemon.c rndmonst_adj
     pub(crate) fn rndmonst_adj(
         &mut self,
@@ -95,8 +95,11 @@ impl SimulationWorld {
         let ctx = self.monster_context(place);
         let plane = self.monster_spawn_context().endgame_plane;
         let elemental = plane.filter(|p| *p != EndgamePlane::Astral);
+        let upper = self.is_rogue_level(); // only uppercase there
         let gone = |m: Mndx, d: &MonsterDef| {
-            self.is_gone(m) || (elemental.is_some() && wrong_elem_type(d, elemental))
+            (upper && !d.glyph.is_ascii_uppercase())
+                || self.is_gone(m)
+                || (elemental.is_some() && wrong_elem_type(d, elemental))
         };
         let candidates = rndmonst_candidates(&rules, &ctx, minadj, maxadj, gone);
         let chosen = reservoir(&candidates, |n| Ok::<_, Infallible>(self.rn2(n)));

@@ -103,7 +103,9 @@ impl SimulationWorld {
         if let Some(kind) = TrapType::from_ttyp(num).filter(|_| num > 0) {
             return kind;
         }
-        // not modelled: traptype_roguelvl, the few types of the Rogue level (M6b)
+        if self.is_rogue_level() {
+            return self.traptype_roguelvl();
+        }
         // bias the frequency of fire traps in Gehennom
         if self.inhell() && self.rn2(5) == 0 {
             return TrapType::Fire;

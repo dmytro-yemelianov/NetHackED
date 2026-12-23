@@ -30,7 +30,6 @@ impl SimulationWorld {
 
     /// C `dosdoor(x, y, aroom, type)`: a door of room `aroom` at `at`, secret (`sdoor`) only
     /// in a wall; open, closed, locked, trapped or none by chance, and a shop's always open.
-    // not modelled: on_level (Is_rogue_level), the Rogue level's doorless doors (M6b)
     // C: mklev.c dosdoor
     pub(super) fn dosdoor(
         &mut self,
@@ -82,6 +81,13 @@ impl SimulationWorld {
             && !shdoor
             && self.level_difficulty_here() >= 5
             && self.rn2(25) == 0;
+        if self.is_rogue_level() {
+            // before a trapped door may be a mimic; roguecorr does it too
+            return Tile::Door {
+                state: DoorState::NoDoor,
+                trapped: false,
+            };
+        }
         if trapped && self.level_difficulty_here() >= 9 && self.rn2(5) == 0 && !self.mimics_gone() {
             // the trapped door is a mimic, and its doorway has no door
             self.level.set_tile(

@@ -13,9 +13,11 @@ use crate::world::SimulationWorld;
 impl SimulationWorld {
     /// C `m_initweap(mon)`: the weapons of a new monster, by class and
     /// species, and now and then something to attack with.
-    // not modelled: the Rogue level, where nobody has anything (M6b)
     // C: makemon.c m_initweap
     pub fn m_initweap(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        if self.is_rogue_level() {
+            return; // nobody has anything there
+        }
         self.outfit(mon, events, |kit| {
             match kit.def.glyph {
                 'H' => kit.giant_weapons(),

@@ -13,9 +13,11 @@ use crate::world::SimulationWorld;
 impl SimulationWorld {
     /// C `m_initinv(mon)`: the armor, tools and gold of a new monster, by
     /// class and species, and now and then something to help itself with.
-    // not modelled: the Rogue level, where nobody has anything (M6b)
     // C: makemon.c m_initinv
     pub fn m_initinv(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        if self.is_rogue_level() {
+            return; // nobody has anything there
+        }
         self.outfit(mon, events, |kit| {
             match kit.def.glyph {
                 '@' => kit.human_things(),
