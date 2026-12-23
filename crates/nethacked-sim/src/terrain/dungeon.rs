@@ -46,10 +46,9 @@ impl SimulationWorld {
     }
 
     /// C `has_ceiling(&u.uz)`.
-    // not modelled: Is_earthlevel, the one plane with a ceiling (M6c)
     // C: dungeon.c has_ceiling
     pub(crate) fn has_ceiling(&self) -> bool {
-        !self.in_endgame()
+        !self.in_endgame() || self.is_earthlevel()
     }
 
     /// C `On_ladder(x, y)`.

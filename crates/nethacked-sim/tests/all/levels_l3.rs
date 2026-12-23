@@ -20,14 +20,14 @@ macro_rules! replays {
     )*};
 }
 
-// All draws agree, or those up to the quest's own monsters (M7) or a hole of the quest.
+// All draws agree, or those up to the quest's own monsters (M7).
 replays! {
     archeologist_fill_a: "Arc-fila", 3209;
     minetown_2: "minetn-2", 1322;
     minetown_3: "minetn-3", 1159;
     minetown_4: "minetn-4", 1610;
     minetown_7: "minetn-7", 1302;
-    archeologist_fill_b: "Arc-filb", 115;
+    archeologist_fill_b: "Arc-filb", 1929;
     monk_fill_a: "Mon-fila", 621;
     monk_fill_b: "Mon-filb", 186;
     priest_fill_a: "Pri-fila", 942;

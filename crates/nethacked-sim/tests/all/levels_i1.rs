@@ -58,7 +58,7 @@ macro_rules! rooms {
 
 files! {
     splev_arc_fila: "Arc-fila", 3209;
-    splev_arc_filb: "Arc-filb", 115;
+    splev_arc_filb: "Arc-filb", 1929;
     splev_arc_goal: "Arc-goal", 132;
     splev_arc_loca: "Arc-loca", 128;
     splev_arc_strt: "Arc-strt", 784;

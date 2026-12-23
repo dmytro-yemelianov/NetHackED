@@ -60,7 +60,7 @@ fn a_flood_of_an_irregular_room_gives_the_bounds_of_c() {
 fn the_files_of_a_cave_a_bridge_or_an_irregular_room_draw_as_c() {
     for (name, least) in [
         ("Arc-fila", 3209),
-        ("Arc-filb", 115),
+        ("Arc-filb", 1929),
         ("Bar-fila", 1417),
         ("Bar-filb", 1942),
         ("Cav-fila", 2101),

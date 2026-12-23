@@ -2,6 +2,7 @@
 //! `do_light_sources`).
 
 use nethacked_arena::{ItemLocation, ItemRecord};
+use nethacked_dungeon::room::ROOMOFFSET;
 use nethacked_dungeon::{circle_squares, clear_path, view_from, ClearGrid};
 use nethacked_types::{Coord, Tile, COLNO, ROWNO};
 
@@ -82,7 +83,11 @@ impl SimulationWorld {
             view.computed_for = Some(key);
             return view;
         }
-        // not modelled: the Rogue level (`rogue_vision`, M6c)
+        if self.is_rogue_level() && !blind {
+            self.rogue_vision(&mut view, at);
+            view.computed_for = Some(key);
+            return view;
+        }
         let submerged = key.plight.uinwater && !self.is_waterlevel() && !blind;
         if submerged {
             // only the squares around her that are under water too
@@ -110,6 +115,29 @@ impl SimulationWorld {
         }
         view.computed_for = Some(key);
         view
+    }
+
+    /// C `rogue_vision(next, rmin, rmax)`: on the Rogue level she sees the whole of the lit room
+    /// she is in, walls and all, and what is next to her; no lamp and no night vision help.
+    // not modelled: the walls of a lit room are seen from all sides, `seenv` (M8)
+    // C: vision.c rogue_vision
+    fn rogue_vision(&self, view: &mut Vision, at: Coord) {
+        let rnum = self.level.roomno(at).checked_sub(ROOMOFFSET);
+        if let Some(room) = rnum.and_then(|r| self.svr_room(usize::from(r))) {
+            for y in room.rect.y1.saturating_sub(1)..=room.rect.y2 + 1 {
+                for x in room.rect.x1.saturating_sub(1)..=room.rect.x2 + 1 {
+                    let c = Coord::new_unchecked(x, y);
+                    view.couldsee.insert(c); // so that spells work in the dark
+                    if room.rlit != 0 {
+                        view.cansee.insert(c);
+                    }
+                }
+            }
+        }
+        for c in next_to(at) {
+            view.couldsee.insert(c);
+            view.cansee.insert(c);
+        }
     }
 
     /// The main loop of `vision_recalc`: a square the hero could see is in

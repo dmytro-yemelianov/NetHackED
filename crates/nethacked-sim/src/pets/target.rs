@@ -113,7 +113,7 @@ impl SimulationWorld {
     }
 
     /// C `Is_qstart(&u.uz)`: the hero is on the quest's home level.
-    fn is_qstart(&self) -> bool {
+    pub(crate) fn is_qstart(&self) -> bool {
         self.at_level(self.dungeon.topology.qstart_level)
     }
 

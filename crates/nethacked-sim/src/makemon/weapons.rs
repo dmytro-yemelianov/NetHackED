@@ -168,8 +168,9 @@ impl Outfit<'_> {
             }
         }
         if self.is(M::ELVEN_MONARCH) {
-            // not modelled: one made on the Plane of Earth always has it (M6c)
-            self.get_mostly(3, K::PICK_AXE);
+            if self.rn2(3) != 0 || self.made_with_the_plane_of_earth() {
+                self.get(K::PICK_AXE);
+            }
             self.get_sometimes(50, K::CRYSTAL_BALL);
         }
     }

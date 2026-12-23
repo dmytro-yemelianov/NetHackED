@@ -915,10 +915,13 @@ impl Messages {
         }
     }
 
-    pub fn no_stairs_down(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You can't go down here.",
-            Locale::Uk => "Тут немає сходів, що ведуть вниз.",
+    /// C `dodown` (do.c:1235): on the vibrating square (`yet`) not yet.
+    pub fn no_stairs_down(yet: bool, locale: Locale) -> &'static str {
+        match (locale, yet) {
+            (Locale::En, false) => "You can't go down here.",
+            (Locale::En, true) => "You can't go down here yet.",
+            (Locale::Uk, false) => "Тут немає сходів, що ведуть вниз.",
+            (Locale::Uk, true) => "Тут поки що немає сходів, що ведуть вниз.",
         }
     }
 
@@ -1623,7 +1626,7 @@ mod tests {
             "Тут немає нічого, що можна підібрати."
         );
         assert_eq!(
-            Messages::no_stairs_down(Locale::Uk),
+            Messages::no_stairs_down(false, Locale::Uk),
             "Тут немає сходів, що ведуть вниз."
         );
         assert_eq!(

@@ -4,8 +4,8 @@ use super::{creation::birth_context, ports::*};
 use crate::{object_timers::*, progress::experience, GameEvent};
 use nethacked_arena::{ActorId, ActorRecord, ItemId, ItemLocation};
 use nethacked_core::{alignlim, QuestProgress};
-use nethacked_data::{ItemKindId, MonsterDef, MonsterSound, MonsterSpeciesId};
-use nethacked_types::{Alignment, Buc};
+use nethacked_data::{MonsterDef, MonsterSound, MonsterSpeciesId};
+use nethacked_types::Alignment;
 
 /// C `xkilled`'s `more_experienced`; the level (`newexplevel`) follows the
 /// zap in `wand_legacy::zap`.
@@ -199,10 +199,7 @@ pub(super) fn killed<E>(
     if objects.defers_kill_drops() && defender_id != player {
         // the hero's world: C's xkilled, after the zap and without this line
         crate::world::say(events, &crate::combat::you_kill(&view, def, session.locale));
-        return Ok(objects.defer_kill_drop(KillDrop {
-            defender,
-            artifact: None,
-        })?);
+        return Ok(objects.defer_kill_drop(KillDrop { defender })?);
     }
     hero.record_kill()?;
     award_experience(&defender, hero, session)?;
@@ -245,24 +242,6 @@ pub(super) fn killed<E>(
     hero.adjust_alignment(defender.malign, limit)?;
     if nemesis {
         hero.defeat_quest_nemesis()?;
-        let artifact = match quest.role_name.to_lowercase().as_str() {
-            "valkyrie" => ItemKindId::ART_ORB_OF_FATE,
-            "wizard" => ItemKindId::ART_EYE_OF_THE_AETHIOPICA,
-            "barbarian" => ItemKindId::ART_HEART_OF_AHRIMAN,
-            "knight" => ItemKindId::ART_MAGIC_MIRROR_OF_MERLIN,
-            "monk" => ItemKindId::ART_EYES_OF_THE_OVERWORLD,
-            "rogue" => ItemKindId::ART_MASTER_KEY_OF_THIEVERY,
-            "tourist" => ItemKindId::ART_YENDORIAN_EXPRESS_CARD,
-            "healer" => ItemKindId::ART_STAFF_OF_AESCULAPIUS,
-            _ => ItemKindId::ART_ORB_OF_DETECTION,
-        };
-        if let Some(item) = session.ruleset.create_item_record_by_id(
-            artifact,
-            ItemLocation::Floor(defender.coord),
-            Buc::Blessed,
-        ) {
-            objects.insert_generated(item)?;
-        }
     }
     let (ctx, monster_ctx) = birth_context(
         actors.actor(player)?.as_ref(),

@@ -226,7 +226,7 @@ impl SimulationWorld {
     /// C `dunlev_reached(&u.uz)` of the level she comes to: the deepest she has been on in this
     /// dungeon, or the highest in one that builds up.
     // C: do.c goto_level
-    fn level_reached(&mut self) {
+    pub(crate) fn level_reached(&mut self) {
         let uz = self.u_uz();
         let up = self.dungeon.builds_up(uz);
         let reached = &mut self.dungeon.dungeons[uz.dnum as usize].dunlev_ureached;

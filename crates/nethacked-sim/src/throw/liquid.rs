@@ -65,7 +65,7 @@ impl SimulationWorld {
                 self.drown(events);
                 return true;
             }
-            let over = match tile.is_moat() {
+            let over = match self.is_moat(at) {
                 true => LiquidLine::OverMoat,
                 false => LiquidLine::OverPool,
             };

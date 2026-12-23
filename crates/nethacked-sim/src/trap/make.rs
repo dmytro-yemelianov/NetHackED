@@ -6,12 +6,13 @@
 use nethacked_data::ItemKindId as K;
 use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::Messages;
-use nethacked_types::{Coord, DoorState, Tile, TrapRecord, TrapType, TrapVl};
+use nethacked_types::{Coord, DbUnder, DoorState, Tile, TrapRecord, TrapType, TrapVl};
 
 use super::pits::is_hole;
 use crate::events::GameEvent;
 use crate::monmove::isok;
 use crate::mtravel::is_pit;
+use crate::object_timers::ObjectTimerKind;
 use crate::sight::UTrapType;
 use crate::world::{say, SimulationWorld};
 
@@ -141,9 +142,7 @@ impl SimulationWorld {
         }
         match tile {
             // it keeps its drawbridgemask
-            // not modelled: what is under a raised bridge becomes floor, and
-            // ice there no longer cools or melts (`obj_ice_effects`, M6c)
-            Tile::Drawbridge { open: false, .. } => {}
+            Tile::Drawbridge { open: false, .. } => self.pit_under_bridge(at),
             t if t.is_room() => {
                 self.set_levltyp(at, Tile::Room);
             }
@@ -153,10 +152,11 @@ impl SimulationWorld {
                 self.set_levltyp(at, Tile::Corr);
             }
             Tile::Wall { .. } | Tile::DrawbridgeWall | Tile::SecretDoor { .. } => {
-                // not modelled: is_maze_lev, whose walls become floor (M6c)
-                let new = match self.level.flags.is_cavernous_lev {
-                    true => Tile::Corr,
-                    false => doorway(),
+                let flags = &self.level.flags;
+                let new = match (flags.is_maze_lev, flags.is_cavernous_lev) {
+                    (true, _) => Tile::Room,
+                    (false, true) => Tile::Corr,
+                    (false, false) => doorway(),
                 };
                 self.set_levltyp(at, new);
             }
@@ -170,6 +170,19 @@ impl SimulationWorld {
         }
         self.unearth_objs(at, events);
         self.recalc_block_point(at);
+    }
+
+    /// `maketrap`'s hole or pit at the span of a raised drawbridge: what is there becomes floor,
+    /// be it moat, lava or ice.
+    // C: trap.c maketrap
+    fn pit_under_bridge(&mut self, at: Coord) {
+        let was_ice = self.level.get_tile(at).is_ice();
+        self.set_db_under(at, DbUnder::Floor);
+        if was_ice {
+            // frozen corpses resume rotting, no more ice to melt away
+            self.obj_ice_effects(at, true);
+            self.spot_stop_timers(at, ObjectTimerKind::MeltIceAway);
+        }
     }
 
     /// C `choose_trapnote(ttmp)`: a note no other squeaky board of the level

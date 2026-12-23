@@ -21,10 +21,13 @@ const WT_NOISY_INV: i64 = 500;
 
 /// C `accessible(x, y)` (monmove.c): `ACCESSIBLE(typ)` and not a closed or
 /// locked door (`closed_door`).
+// what a raised drawbridge spans counts: of ice, lava, a moat and the floor (C's STONE) the ice
 // C: monmove.c accessible, closed_door
-// not modelled: `db_under_typ` under a lowered drawbridge (M6c)
 pub(crate) fn accessible_at(tile: &Tile) -> bool {
-    tile.is_passable()
+    match tile {
+        Tile::Drawbridge { open: false, .. } => tile.is_ice(),
+        _ => tile.is_passable(),
+    }
 }
 
 /// C `ACCESSIBLE(typ)` (rm.h:125): `typ >= DOOR`.

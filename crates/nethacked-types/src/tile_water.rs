@@ -23,8 +23,8 @@ impl Tile {
         matches!(self, Tile::Lava | Tile::LavaWall) || self.spans(DbUnder::Lava)
     }
 
-    /// C `is_moat`: a moat, or a raised drawbridge over one.
-    // not modelled: Is_juiblex_level, whose MOATs are no moat (M6c)
+    /// `MOAT`, or a raised drawbridge over one. C's `is_moat` also asks the level: the MOATs of
+    /// Juiblex's swamp are none.
     // C: dbridge.c is_moat
     pub fn is_moat(&self) -> bool {
         matches!(self, Tile::Moat) || self.spans(DbUnder::Moat)

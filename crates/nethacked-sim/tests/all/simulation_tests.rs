@@ -3305,7 +3305,7 @@ fn test_quest_nemesis_boss_fight_and_completion() {
     let pickup_events = sim.step_player_action(ActionAst::PickUp);
     assert!(pickup_events
         .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("The Orb of Fate"))));
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.starts_with("As you pick up the Orb of Fate, "))), "{pickup_events:?}");
     assert_eq!(
         sim.quest_state.artifact_location,
         nethacked_core::ArtifactLocation::CarriedByHero

@@ -112,6 +112,30 @@ impl SimulationWorld {
         })
     }
 
+    /// C `lev->drawbridgemask &= ~DB_UNDER, |= under`: what the drawbridge at `at` spans.
+    // C: rm.h DB_UNDER
+    pub(crate) fn set_db_under(&mut self, at: Coord, spans: DbUnder) {
+        if let Tile::Drawbridge { open, dir, .. } = *self.level.get_tile(at) {
+            let under = spans;
+            self.level
+                .set_tile(at, Tile::Drawbridge { open, dir, under });
+        }
+    }
+
+    /// C `SURFACE_AT(x, y)`: the square, or what a raised drawbridge there spans.
+    // C: rm.h SURFACE_AT
+    pub(crate) fn surface_at(&self, at: Coord) -> Tile {
+        let spanned = self.db_under_typ(at);
+        spanned.unwrap_or_else(|| self.level.get_tile(at).clone())
+    }
+
+    /// C `is_moat(x, y)`: a moat, or a raised drawbridge over one; the MOATs of Juiblex's swamp
+    /// are none.
+    // C: dbridge.c is_moat
+    pub(crate) fn is_moat(&self, at: Coord) -> bool {
+        self.level.get_tile(at).is_moat() && !self.at_level(self.dungeon.topology.juiblex_level)
+    }
+
     /// C `is_drawbridge_wall(x, y)`: the way from the portcullis at `at`, a
     /// doorway or a raised bridge's wall, to its drawbridge.
     // C: dbridge.c is_drawbridge_wall

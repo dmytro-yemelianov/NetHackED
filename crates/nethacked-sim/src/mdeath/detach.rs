@@ -2,6 +2,7 @@
 //! `relmon`, `dmonsfree`).
 
 use nethacked_arena::{ActorId, MApType, MON_DETACH};
+use nethacked_core::ArtifactLocation;
 use nethacked_data::mondata;
 use nethacked_data::monsters::MonsterSound;
 
@@ -64,7 +65,7 @@ impl SimulationWorld {
         }
         if due_to_death {
             if self.is_nemesis(mon) {
-                self.nemdead(mon, events);
+                self.nemdead(events);
             }
             // not modelled: leaddead, which the engine does in xkilled (M7)
             self.relobj(mon, 1, false, events);
@@ -98,15 +99,15 @@ impl SimulationWorld {
                 .is_some_and(|d| d.msound == MonsterSound::Nemesis)
     }
 
-    /// C `nemdead()` and what the nemesis carries: the engine's nemesis has
-    /// no pack (M7), so its quest artifact falls here.
+    /// C `nemdead()`: the first time her nemesis dies she is told.
     // C: quest.c nemdead
-    fn nemdead(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
-        let quest = nethacked_core::get_role_quest_config_or_default(&self.role_name);
+    fn nemdead(&mut self, events: &mut Vec<GameEvent>) {
         let first = !self.killed_nemesis();
+        let held = self.quest_state.artifact_location;
         nethacked_core::attack_nemesis(&mut self.quest_state, 9999);
-        let art = nemesis_artifact(quest.role_name);
-        self.drop_nemesis_artifact(art, self.arena.actors[mon].coord);
+        if held == ArtifactLocation::CarriedByHero {
+            self.quest_state.artifact_location = held; // she stole it first
+        }
         if first {
             self.qt_pager("killed_nemesis", events);
         }
@@ -161,13 +162,18 @@ impl SimulationWorld {
     }
 }
 
-/// The quest artifact of a role's nemesis.
+/// The artifact of a role's quest, C `gu.urole.questarti`.
+// C: role.c roles
 pub(super) fn nemesis_artifact(role: &str) -> nethacked_data::ItemKindId {
     use nethacked_data::ItemKindId as K;
     match role.to_lowercase().as_str() {
         "valkyrie" => K::ART_ORB_OF_FATE,
         "wizard" => K::ART_EYE_OF_THE_AETHIOPICA,
         "barbarian" => K::ART_HEART_OF_AHRIMAN,
+        "caveman" => K::ART_SCEPTRE_OF_MIGHT,
+        "priest" => K::ART_MITRE_OF_HOLINESS,
+        "ranger" => K::ART_LONGBOW_OF_DIANA,
+        "samurai" => K::ART_TSURUGI_OF_MURAMASA,
         "knight" => K::ART_MAGIC_MIRROR_OF_MERLIN,
         "monk" => K::ART_EYES_OF_THE_OVERWORLD,
         "rogue" => K::ART_MASTER_KEY_OF_THIEVERY,

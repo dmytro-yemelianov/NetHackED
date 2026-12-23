@@ -218,8 +218,12 @@ impl SimulationWorld {
     fn throne_vision(&mut self, events: &mut Vec<GameEvent>) {
         let see_invisible = self.uprop(Prop::SeeInvis).intrinsic & INTRINSIC != 0;
         if self.player_luck < 0 || see_invisible {
-            // not modelled: level.flags.nommap, the levels no one can map,
-            // where "A terrible drone fills your head!" and confuses (M6c)
+            if self.level.flags.nommap {
+                say(events, Line::TerribleDrone.text(self.locale));
+                let long = self.hero.afflictions.transient.confused + self.rnd(30);
+                self.make_confused(long, false, events);
+                return;
+            }
             say(events, Line::ImageForms.text(self.locale));
             // not modelled: do_mapping (M7)
             return;

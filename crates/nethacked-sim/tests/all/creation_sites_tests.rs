@@ -201,23 +201,18 @@ fn a_wands_kill_leaves_the_same_corpse() {
     assert!(!w.doname(corpse).contains("uncursed"));
 }
 
+// C: quest.c nemdead; dat/Val-goal.lua places the Orb: her death makes no other
 #[test]
-fn a_dead_nemesis_drops_its_artifact_unknown_and_without_a_draw() {
+fn a_dead_nemesis_makes_no_artifact_of_the_quest() {
     let mut w = world(16);
+    w.quest_state.progress = nethacked_core::QuestProgress::Assigned;
     let id = dead(&mut w, M::JACKAL);
     let nemesis = nethacked_core::get_role_quest_config_or_default(&w.role_name).nemesis_name;
     w.arena.actors[id].name = nemesis.to_owned();
     w.on_actor_killed(w.player_id, id, &mut Vec::new());
-    let art = w
-        .arena
-        .items
-        .iter()
-        .find(|(_, i)| i.artifact_id.is_some())
-        .map(|(id, _)| id)
-        .expect("the nemesis dropped its artifact");
-    let obj = &w.arena.items[art].obj;
-    assert_eq!(obj.o_id, 0);
-    assert!(!obj.bknown && !obj.dknown);
+    let progress = w.quest_state.progress;
+    assert_eq!(progress, nethacked_core::QuestProgress::NemesisDefeated);
+    assert!(w.arena.items.values().all(|i| i.artifact_id.is_none()));
 }
 
 /// The hero stands on a coaligned altar with a corpse to give and favor
