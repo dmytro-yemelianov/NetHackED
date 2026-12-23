@@ -142,6 +142,10 @@ pub enum ActionAst {
     Travel(Coord),
     /// `^_`: travel to the square last chosen (C `dotravel` with `iflags.travelcc`).
     Retravel,
+    /// `^O` and `#overview`: what she knows of the dungeon (C `dooverview`).
+    Overview,
+    /// `#annotate`: name the level (C `donamelevel`).
+    Annotate,
     /// `I` then `u`: list the items that are on a shopkeeper's bill (C `dotypeinv`).
     InventoryBill,
     Sacrifice(usize),

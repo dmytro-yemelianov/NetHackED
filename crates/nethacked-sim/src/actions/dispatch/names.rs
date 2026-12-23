@@ -23,6 +23,14 @@ impl SimulationWorld {
             ActionAst::Engrave { .. } if self.check_capacity(events) => {}
             ActionAst::Engrave { text, medium } => events.extend(self.handle_engrave(text, medium)),
             ActionAst::Answer(reply) => events.extend(self.handle_answer(reply)),
+            ActionAst::Overview => {
+                let took = self.dooverview(events);
+                self.command_time(took);
+            }
+            ActionAst::Annotate => {
+                let took = self.donamelevel(events);
+                self.command_time(took);
+            }
             other => debug_assert!(false, "{other:?} is not a naming command"),
         }
     }

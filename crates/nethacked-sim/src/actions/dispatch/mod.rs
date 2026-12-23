@@ -33,7 +33,7 @@ impl SimulationWorld {
             => self.dispatch_pack(action, events),
             A::CallType { .. } | A::NameItem { .. } | A::CallFloor { .. }
             | A::RenameDiscovery { .. } | A::Adjust { .. } | A::Engrave { .. }
-            | A::Answer(_) => self.dispatch_names(action, events),
+            | A::Answer(_) | A::Overview | A::Annotate => self.dispatch_names(action, events),
             A::Wield(_) | A::Wear(_) | A::Remove(_) | A::Quiver(_) | A::Fire(_)
             | A::PutOn { .. } | A::TakeOff(_) | A::TakeOffAll(_) | A::WieldHands
             | A::WieldCount { .. } | A::QuiverEmpty | A::QuiverCount { .. } | A::Swap
