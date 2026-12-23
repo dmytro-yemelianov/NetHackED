@@ -162,15 +162,12 @@ impl SimulationWorld {
         for mtmp in self.fmon() {
             let m = &self.arena.actors[mtmp];
             let named = m.mon.mgivenname.is_some();
-            if m.hp <= 0 || named || !self.mdat(mtmp).is_some_and(is_orc) || self.rn2(10) == 0 {
+            if m.hp == 0 || named || !self.mdat(mtmp).is_some_and(is_orc) || self.rn2(10) == 0 {
                 continue;
             }
             // the orc captain from the level description is of a rival horde, there to see
             // what has transpired
-            if !self
-                .mdat(mtmp)
-                .is_some_and(|d| d.id == Some(M::ORC_CAPTAIN))
-            {
+            if self.mdat(mtmp).is_none_or(|d| d.id != Some(M::ORC_CAPTAIN)) {
                 self.christen_orc(mtmp, Some(&gang), None);
             }
         }
