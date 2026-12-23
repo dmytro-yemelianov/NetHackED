@@ -1,0 +1,17 @@
+; mu-horn-frost-self: the hero improvises on uncursed frost horn (0:5)
+@turns
+@want ^cmd key a
+yn-default n
+setup
+probe
+log on
+key a
+yn $
+yn y
+yn .
+key m
+key s
+key m
+key s
+log off
+probe

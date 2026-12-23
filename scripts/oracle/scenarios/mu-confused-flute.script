@@ -1,0 +1,16 @@
+; mu-confused-flute: a confused hero plays a magic flute
+@turns
+@want ^cmd key a
+yn-default n
+setup
+set confused 40
+probe
+log on
+key a
+yn $
+key m
+key s
+key m
+key s
+log off
+probe

@@ -70,8 +70,8 @@ level stair 8,7 up=1 ladder=0 to=7,5 traversed=0
 level floor 89 88 86 85
 level regions n=0 list=[]
 level timers n=0 list=[]
-sq 6 3 typ=25 flags=0 lit=1 pile=[{"o_id":86,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"age":1},{"o_id":85,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"blessed":1,"age":1}]
-sq 7 3 typ=25 flags=0 lit=1 pile=[{"o_id":89,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"age":1},{"o_id":88,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1}]
+sq 11 5 typ=34 flags=2 lit=1 horizontal=1 pile=[{"o_id":86,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"age":1},{"o_id":85,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"blessed":1,"age":1}]
+sq 12 5 typ=23 flags=0 lit=1 doormask=0 pile=[{"o_id":89,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"age":1},{"o_id":88,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1}]
 hero x=9 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=19 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=91 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=13 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=13 wis=10 dex=11 con=17 cha=9 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":83,"otyp":417,"quan":1,"spe":8,"corpsenm":-1,"owt":7,"age":1,"invlet":97}]
 cmd key z
 ask What do you want to zap? [a or ?*]
@@ -112,15 +112,19 @@ rng rn2(19)=9 @exercise attrib.c:509
 rng rn2(100)=21 @obj_resists zap.c:1470
 rng rn2(100)=92 @obj_resists zap.c:1470
 rng rn2(100)=37 @obj_resists zap.c:1470
-rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(73)=52 @moveloop_core allmain.c:360
+rng rn2(100)=88 @obj_resists zap.c:1470
+rng rn2(100)=88 @obj_resists zap.c:1470
+rng rn2(100)=72 @obj_resists zap.c:1470
+rng rn2(100)=44 @obj_resists zap.c:1470
+rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=17 @moveloop_core allmain.c:360
 sq 13 4 pile=[{"o_id":95,"otyp":478,"quan":1,"spe":0,"corpsenm":-1,"owt":120,"known":1,"dknown":1,"age":1}]
-sq 11 5 typ=17 flags=0 pile=[{"o_id":96,"otyp":478,"quan":1,"spe":0,"corpsenm":-1,"owt":120,"oeroded":1,"known":1,"dknown":1,"age":1}]
-sq 12 5 pile=[{"o_id":93,"otyp":478,"quan":1,"spe":0,"corpsenm":-1,"owt":120,"known":1,"dknown":1,"age":1}]
+sq 11 5 typ=17 flags=0 pile=[{"o_id":96,"otyp":478,"quan":1,"spe":0,"corpsenm":-1,"owt":120,"oeroded":1,"known":1,"dknown":1,"age":1},{"o_id":86,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"age":1},{"o_id":85,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"blessed":1,"age":1}]
+sq 12 5 pile=[{"o_id":93,"otyp":478,"quan":1,"spe":0,"corpsenm":-1,"owt":120,"known":1,"dknown":1,"age":1},{"o_id":89,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"age":1},{"o_id":88,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1}]
 sq 13 5 pile=[{"o_id":94,"otyp":478,"quan":1,"spe":0,"corpsenm":-1,"owt":120,"known":1,"dknown":1,"age":1}]
 sq 13 6 pile=[{"o_id":91,"otyp":478,"quan":1,"spe":0,"corpsenm":-1,"owt":120,"known":1,"dknown":1,"age":1}]
 hero moves=2 ident=98 track={"cnt":1,"pnt":1,"sq":[[9,5]]} pack=[{"o_id":83,"otyp":417,"quan":1,"spe":7,"corpsenm":-1,"owt":7,"dknown":1,"age":1,"invlet":97}]
 cmd key s
-rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(73)=27 @moveloop_core allmain.c:360
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=68 @moveloop_core allmain.c:360
 hero moves=3 track={"cnt":2,"pnt":2,"sq":[[9,5],[9,5]]}

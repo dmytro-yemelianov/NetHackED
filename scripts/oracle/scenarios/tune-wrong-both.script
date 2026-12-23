@@ -1,0 +1,19 @@
+; tune-wrong-both: a wrong tune by the bridge: tumblers and gears
+@turns
+@endgame
+@want tumblers? click and \d gears? turn
+yn-default n
+key ^V
+line castle
+setup
+jump 10 5
+set tune ABCDE
+probe
+log on
+key a
+yn $
+yn n
+line ACBFG
+key s
+log off
+probe

@@ -1,0 +1,17 @@
+; mu-deaf-horn: a deaf hero blows a tooled horn
+@turns
+@want ^cmd key a
+yn-default n
+setup
+set deaf 40
+probe
+log on
+key a
+yn $
+yn y
+key m
+key s
+key m
+key s
+log off
+probe

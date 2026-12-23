@@ -30,12 +30,12 @@
 # end-In: 11
 # end-Wi: 9
 # end-Ch: 10
-# end-hp: 120
+# end-hp: 121
 # end-hpmax: 900
 # end-pw: 2
 # end-pwmax: 2
 # end-xl: 1
-# end-exp: 0
+# end-exp: 1
 # end-dlvl: 1
 # end-nutrition: 900
 # end-moves: 3
@@ -70,7 +70,7 @@ level stair 8,4 up=1 ladder=0 to=7,5 traversed=0
 level floor
 level regions n=0 list=[]
 level timers n=0 list=[]
-mon 48 mnum=12 species=12 cham=-1 x=6 y=3 mux=0 muy=0 mhp=3 mhpmax=3 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 msleeping=1 meverseen=1
+mon 48 mnum=12 species=12 cham=-1 x=11 y=5 mux=0 muy=0 mhp=3 mhpmax=3 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 msleeping=1 meverseen=1
 hero x=12 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=17 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=50 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=9 uy0=5 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=11 wis=9 dex=14 con=14 cha=10 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":47,"otyp":417,"quan":1,"spe":5,"corpsenm":-1,"owt":7,"age":1,"invlet":97}]
 vitals 12 born=1 died=0 flags=0
 cmd key z
@@ -87,56 +87,52 @@ rng rn2(2)=0 @destroy_drawbridge dbridge.c:953
 rng rnd(2)=2 @next_ident mkobj.c:521
 rng rn2(8)=0 @scatter explode.c:847
 rng rnd(1)=1 @scatter explode.c:853
-rng rn2(20)=15 @water_damage trap.c:4774
+rng rnd(20)=16 @ohitmon mthrowu.c:350
+msg The iron chain misses the jackal.
+rng rn2(20)=7 @water_damage trap.c:4774
 rng rn2(2)=1 @destroy_drawbridge dbridge.c:953
 rng rn2(2)=1 @destroy_drawbridge dbridge.c:953
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(8)=0 @scatter explode.c:847
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(8)=3 @scatter explode.c:847
+rng rnd(1)=1 @scatter explode.c:853
+rng rn2(20)=16 @water_damage trap.c:4774
+rng rn2(2)=1 @destroy_drawbridge dbridge.c:953
+rng rn2(2)=0 @destroy_drawbridge dbridge.c:953
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(8)=1 @scatter explode.c:847
 rng rnd(1)=1 @scatter explode.c:853
 rng rn2(2)=1 @destroy_drawbridge dbridge.c:953
 rng rn2(2)=0 @destroy_drawbridge dbridge.c:953
 rng rnd(2)=2 @next_ident mkobj.c:521
 rng rn2(8)=6 @scatter explode.c:847
 rng rnd(1)=1 @scatter explode.c:853
-rng rn2(20)=5 @water_damage trap.c:4774
-rng rn2(2)=1 @destroy_drawbridge dbridge.c:953
-rng rn2(2)=1 @destroy_drawbridge dbridge.c:953
-rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(8)=7 @scatter explode.c:847
+rng rn2(20)=7 @water_damage trap.c:4774
+rng rn2(2)=0 @destroy_drawbridge dbridge.c:953
+rng rn2(2)=0 @destroy_drawbridge dbridge.c:953
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(8)=5 @scatter explode.c:847
 rng rnd(1)=1 @scatter explode.c:853
-rng rn2(2)=1 @destroy_drawbridge dbridge.c:953
-rng rn2(2)=1 @destroy_drawbridge dbridge.c:953
-rng rnd(2)=1 @next_ident mkobj.c:521
-rng rn2(8)=4 @scatter explode.c:847
-rng rnd(1)=1 @scatter explode.c:853
-rng rnd(4)=2 @dmgval weapon.c:265
-rng rnd(20)=16 @thitu mthrowu.c:106
-msg You are hit by an iron chain.
-rng rn2(2)=0 @exercise attrib.c:509
 msg You are blown apart by flying debris.
 ask Die?
 cmd yn n
 msg OK, so you don't die.
-rng rn2(100)=94 @obj_resists zap.c:1470
-rng rn2(19)=18 @exercise attrib.c:509
-rng rn2(12)=8 @mcalcmove mon.c:1164
-rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=44 @regen_hp allmain.c:662
-rng rn2(82)=21 @moveloop_core allmain.c:360
+rng rnd(8)=7 @e_missed dbridge.c:524
+msg The jackal is hit by a huge chunk of metal!
+msg You kill the jackal!
+rng rn2(19)=8 @exercise attrib.c:509
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=92 @regen_hp allmain.c:662
+rng rn2(82)=5 @moveloop_core allmain.c:360
 msg You survived that attempt on your life.
-sq 10 5 pile=[{"o_id":52,"otyp":478,"quan":1,"spe":0,"corpsenm":-1,"owt":120,"known":1,"dknown":1,"age":1}]
-sq 11 5 typ=17 flags=0 pile=[{"o_id":50,"otyp":478,"quan":1,"spe":0,"corpsenm":-1,"owt":120,"oeroded":1,"known":1,"dknown":1,"age":1}]
-sq 12 5 pile=[{"o_id":57,"otyp":478,"quan":1,"spe":0,"corpsenm":-1,"owt":120,"known":1,"dknown":1,"age":1}]
-sq 10 6 pile=[{"o_id":56,"otyp":478,"quan":1,"spe":0,"corpsenm":-1,"owt":120,"known":1,"dknown":1,"age":1}]
+sq 10 4 pile=[{"o_id":53,"otyp":478,"quan":1,"spe":0,"corpsenm":-1,"owt":120,"known":1,"dknown":1,"age":1}]
+sq 11 5 typ=17 flags=0 pile=[{"o_id":52,"otyp":478,"quan":1,"spe":0,"corpsenm":-1,"owt":120,"oeroded":1,"known":1,"dknown":1,"age":1},{"o_id":50,"otyp":478,"quan":1,"spe":0,"corpsenm":-1,"owt":120,"oeroded":1,"known":1,"dknown":1,"age":1}]
 sq 11 6 pile=[{"o_id":54,"otyp":478,"quan":1,"spe":0,"corpsenm":-1,"owt":120,"oeroded":1,"known":1,"dknown":1,"age":1}]
-mon 48 movement=12 msleeping=0
-hero hp=120 moves=2 ident=58 track={"cnt":1,"pnt":1,"sq":[[12,5]]} pack=[{"o_id":47,"otyp":417,"quan":1,"spe":4,"corpsenm":-1,"owt":7,"dknown":1,"age":1,"invlet":97}]
+sq 13 6 pile=[{"o_id":56,"otyp":478,"quan":1,"spe":0,"corpsenm":-1,"owt":120,"known":1,"dknown":1,"age":1}]
+mongone 48
+hero hp=120 moves=2 ident=58 uexp=1 track={"cnt":1,"pnt":1,"sq":[[12,5]]} pack=[{"o_id":47,"otyp":417,"quan":1,"spe":4,"corpsenm":-1,"owt":7,"dknown":1,"age":1,"invlet":97}]
+vitals 12 born=1 died=1 flags=0
 cmd key s
-rng rn2(5)=3 @distfleeck monmove.c:538
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(12)=2 @mcalcmove mon.c:1164
-rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(100)=98 @regen_hp allmain.c:662
-rng rn2(82)=9 @moveloop_core allmain.c:360
-mon 48 x=7 y=4 mux=12 muy=5 mtrack=[[6,3],[0,0],[0,0],[0,0]]
-hero moves=3 track={"cnt":2,"pnt":2,"sq":[[12,5],[12,5]]}
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=1 @regen_hp allmain.c:662
+rng rn2(82)=25 @moveloop_core allmain.c:360
+hero hp=121 moves=3 track={"cnt":2,"pnt":2,"sq":[[12,5],[12,5]]}

@@ -1,0 +1,94 @@
+# scenario: tune-deaf
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/06
+# Dx: 7
+# Co: 18
+# In: 11
+# Wi: 7
+# Ch: 10
+# hp: 900
+# hpmax: 900
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 25
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: tune-deaf.lua
+# debug_flags: mongen=on hunger=on
+# seed: 4146220576
+# now: 1797163200
+# end-St: 18/06
+# end-Dx: 7
+# end-Co: 18
+# end-In: 11
+# end-Wi: 7
+# end-Ch: 10
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 25
+# end-nutrition: 900
+# end-moves: 3
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=25 depth=25 ledger=25 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":1,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":1,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:99 98:97 99:98 146:149 147:148 148:147 149:146 159:160 160:159 166:172 167:171 168:166 170:168 171:170 172:167 173:190 174:199 175:178 176:198 177:182 178:188 179:191 180:195 181:177 182:175 183:193 184:179 185:196 187:185 188:197 189:174 190:200 191:194 192:176 193:173 194:184 195:180 196:183 197:187 198:189 199:181 200:192 201:202 202:208 203:209 205:211 206:203 207:210 208:201 209:206 210:207 211:205 297:320 298:307 299:308 300:311 301:313 302:318 303:319 304:312 305:297 306:302 307:306 308:303 309:316 310:301 311:314 312:305 313:299 314:321 315:310 316:309 317:298 318:315 319:317 320:304 321:300 323:332 324:363 325:334 326:325 327:331 328:357 329:347 330:346 331:340 332:352 333:338 334:336 335:358 336:326 337:330 338:348 339:351 340:342 341:350 342:329 343:354 344:361 345:356 346:337 347:344 348:362 349:345 350:353 351:335 352:349 353:339 354:327 355:333 356:359 357:360 358:355 359:341 360:343 361:324 362:328 363:323 366:374 367:379 368:389 369:387 370:377 371:390 372:392 373:396 374:403 375:401 376:397 377:393 378:391 379:394 380:368 381:378 382:383 383:384 384:388 385:404 386:385 387:405 388:370 389:381 390:373 391:395 392:382 393:366 394:399 395:372 396:369 397:376 398:371 399:406 400:375 401:400 402:367 403:386 404:402 405:380 406:398 410:419 411:426 412:411 413:423 414:424 415:432 416:436 417:431 418:434 419:425 420:413 421:415 422:420 423:428 424:412 425:417 426:422 427:418 428:414 429:437 430:421 431:427 432:429 434:416 435:410 436:430 437:435 457:445 479:480 480:479
+level row 0 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{19}0O{57} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{6}2922{8}2420{58} flags=0O{4}0801{17}080O{57} bits=000002{3}07{8}03{9}02{57}00 seenv=00{5}0G{4}0m1W101000{67} roomno=00{80}
+level row 3 typ=20{5}212P{5}2H212P{8}2120{58} flags=0O{4}080100{15}02080O{57} bits=000002{3}06{8}02{66}00 seenv=00{5}0G{4}0m1W101000{67} roomno=00{80}
+level row 4 typ=20{5}212P{5}2H212P{8}2120{58} flags=0O{4}080100{15}02080O{57} bits=000002{3}06{8}02{66}00 seenv=00{5}0G{4}0m1W101000{67} roomno=00{80}
+level row 5 typ=20{5}212P{5}2J2C2P{8}2120{58} flags=0O{4}080100{5}020800{8}02080O{57} bits=000002{3}06{6}070602{66}00 seenv=00{5}08{4}3/3/202000{67} roomno=00{80}
+level row 6 typ=20{5}212P{5}2H212P{8}2120{58} flags=0O{4}080100{15}02080O{57} bits=000002{3}06{8}02{66}00 seenv=00{5}04{4}0603010100{67} roomno=00{80}
+level row 7 typ=20{5}212P{5}2H212P{8}2120{58} flags=0O{4}080100{15}02080O{57} bits=000002{3}06{8}02{66}00 seenv=00{5}04{4}0603010100{67} roomno=00{80}
+level row 8 typ=20{5}2522{6}2822{8}2620{58} flags=0O{4}080102{6}0102{8}01080O{57} bits=000002{3}07{8}03{9}02{57}00 seenv=00{5}04{4}0603010100{67} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{19}0O{57} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level doors n=0
+level dest updest=[9,5,9,5,-1,-1,-1,-1] dndest=[9,5,9,5,-1,-1,-1,-1]
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+level endgame tune=ABCDE uheard=0 uopened=0 ascended=0 alignbase=0,0 ugangr=0 ublesscnt=300 udg_cnt=0 invpos=0,0 gehennom=0 pets=0 conflict=0
+hero x=10 y=5 dnum=0 dlevel=25 hp=900 hpmax=900 ulevel=1 str=24 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=901 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=9 uy0=5 uz0=0,25 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=11 wis=7 dex=7 con=18 cha=10 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536],[16,0,0,40]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":900,"otyp":247,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1,"invlet":97}]
+vitals 158 born=2 died=0 flags=0
+vitals 327 born=1 died=0 flags=0
+cmd key a
+ask What do you want to use or apply? [a or ?*]
+cmd yn a
+ask Improvise?
+cmd yn n
+ask What tune are you playing? [5 notes, A-G]
+cmd line ACBFG
+msg You can feel the flute emitting vibrations.
+rng rn2(19)=4 @exercise attrib.c:509
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(61)=59 @moveloop_core allmain.c:360
+rng rn2(31)=8 @moveloop_core allmain.c:415
+level endgame tune=ABCDE uheard=0 uopened=0 ascended=0 alignbase=0,0 ugangr=0 ublesscnt=299 udg_cnt=0 invpos=0,0 gehennom=0 pets=0 conflict=0
+hero moves=2 props=[[2,0,0,352321536],[16,0,0,39]] track={"cnt":1,"pnt":1,"sq":[[10,5]]} pack=[{"o_id":900,"otyp":247,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"dknown":1,"age":1,"invlet":97}]
+cmd key s
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(61)=14 @moveloop_core allmain.c:360
+level endgame tune=ABCDE uheard=0 uopened=0 ascended=0 alignbase=0,0 ugangr=0 ublesscnt=298 udg_cnt=0 invpos=0,0 gehennom=0 pets=0 conflict=0
+hero moves=3 props=[[2,0,0,352321536],[16,0,0,38]] track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]}

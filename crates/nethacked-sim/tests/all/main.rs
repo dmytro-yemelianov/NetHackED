@@ -155,6 +155,7 @@ mod oracle_attacks;
 mod oracle_attributes;
 mod oracle_dice;
 mod oracle_door;
+mod oracle_endgame;
 mod oracle_experience;
 mod oracle_levels;
 mod oracle_loader;

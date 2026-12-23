@@ -70,8 +70,8 @@ level stair 8,5 up=1 ladder=0 to=7,5 traversed=0
 level floor 70 69 67 65
 level regions n=0 list=[]
 level timers n=0 list=[]
-sq 6 3 typ=25 flags=0 lit=1 pile=[{"o_id":67,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"age":1},{"o_id":65,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1}]
-sq 7 3 typ=25 flags=0 lit=1 pile=[{"o_id":70,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"age":1},{"o_id":69,"otyp":34,"quan":1,"spe":1,"corpsenm":-1,"owt":10,"blessed":1,"age":1}]
+sq 11 5 typ=34 flags=2 lit=1 horizontal=1 pile=[{"o_id":67,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"age":1},{"o_id":65,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1}]
+sq 12 5 typ=23 flags=0 lit=1 doormask=0 pile=[{"o_id":70,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"age":1},{"o_id":69,"otyp":34,"quan":1,"spe":1,"corpsenm":-1,"owt":10,"blessed":1,"age":1}]
 hero x=9 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=18 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=72 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=8 uy0=3 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=10 dex=11 con=17 cha=10 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":64,"otyp":426,"quan":1,"spe":6,"corpsenm":-1,"owt":7,"age":1,"invlet":97}]
 cmd key z
 ask What do you want to zap? [a or ?*]
@@ -81,13 +81,18 @@ cmd yn l
 rng rn2(19)=4 @exercise attrib.c:509
 rng rn2(8)=3 @weffects zap.c:3449
 msg You see a drawbridge coming up!
+msg You hear smashing and crushing.
+rng rn2(100)=29 @obj_resists zap.c:1470
+rng rn2(100)=75 @obj_resists zap.c:1470
+rng rn2(100)=92 @obj_resists zap.c:1470
+rng rn2(100)=12 @obj_resists zap.c:1470
 rng rn2(19)=18 @exercise attrib.c:509
-rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(73)=39 @moveloop_core allmain.c:360
-sq 11 5 typ=19
-sq 12 5 typ=12 flags=8 doormask=0
+rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=23 @moveloop_core allmain.c:360
+sq 11 5 typ=19 pile=[]
+sq 12 5 typ=12 flags=8 doormask=0 pile=[]
 hero moves=2 track={"cnt":1,"pnt":1,"sq":[[9,5]]} pack=[{"o_id":64,"otyp":426,"quan":1,"spe":5,"corpsenm":-1,"owt":7,"dknown":1,"age":1,"invlet":97}]
 cmd key s
-rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(73)=17 @moveloop_core allmain.c:360
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=23 @moveloop_core allmain.c:360
 hero moves=3 track={"cnt":2,"pnt":2,"sq":[[9,5],[9,5]]}

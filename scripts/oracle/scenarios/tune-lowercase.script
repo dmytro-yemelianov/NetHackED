@@ -1,0 +1,19 @@
+; tune-lowercase: small letters and an H for a B
+@turns
+@endgame
+@want drawbridge (coming|going) down
+yn-default n
+key ^V
+line castle
+setup
+jump 10 5
+set tune ABCDE
+probe
+log on
+key a
+yn $
+yn n
+line ahcde
+key s
+log off
+probe
