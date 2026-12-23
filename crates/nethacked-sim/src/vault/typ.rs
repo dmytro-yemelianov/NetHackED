@@ -20,10 +20,12 @@ pub(super) const BLCORNER: i8 = 5;
 pub(super) const BRCORNER: i8 = 6;
 /// C `DBWALL` (rm.h:68).
 pub(crate) const DBWALL: i8 = 12;
+/// C `TREE` (rm.h:69).
+pub(crate) const TREE: i8 = 13;
 /// C `SCORR` (rm.h:71).
 pub(super) const SCORR: i8 = 15;
 /// C `POOL` (rm.h:72).
-pub(super) const POOL: i8 = 16;
+pub(crate) const POOL: i8 = 16;
 /// C `DRAWBRIDGE_UP` (rm.h:75).
 pub(super) const DRAWBRIDGE_UP: i8 = 19;
 /// C `DOOR` (rm.h:79).
@@ -34,7 +36,7 @@ pub(super) const CORR: i8 = 24;
 pub(super) const ROOM: i8 = 25;
 
 /// C `D_NODOOR` (rm.h:233): an empty doorway.
-pub(super) const D_NODOOR: u8 = 0;
+pub(super) use nethacked_types::D_NODOOR;
 
 /// C `IS_WALL(typ)` (rm.h:117).
 pub(crate) fn is_wall(typ: i8) -> bool {
