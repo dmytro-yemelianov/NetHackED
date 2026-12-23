@@ -118,7 +118,6 @@ impl SimulationWorld {
     }
 
     /// C `mktemple()`: a room without stairs is a temple, with its altar and its priest.
-    // not modelled: AM_SHRINE of the altar, which this maker does not set (M6b)
     // C: mkroom.c mktemple
     fn mktemple(&mut self, events: &mut Vec<GameEvent>) {
         let Some(idx) = self.pick_room(true) else {
