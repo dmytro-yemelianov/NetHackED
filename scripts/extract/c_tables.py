@@ -1565,6 +1565,13 @@ def wizard_tables(mons):
     return {"wizapp": rows}
 
 
+def mplayer_tables():
+    """`developers[]` of mplayer.c: the names `dev_name` picks from, the "" that ends C's array included
+    (`rn2(SIZE(developers))` draws over it too)."""
+    return {"developers": table_rows(C / "src" / "mplayer.c", "*const developers[]", ["value"], ["str"],
+                                     terminator=False)}
+
+
 def engrave_tables():
     """`rubouts[]` of engrave.c (:66): what a worn character turns into, in C's order."""
     rows = table_rows(C / "src" / "engrave.c", "rubouts[]", ["from", "to"], ["char", "str"], terminator=False)
@@ -1743,6 +1750,7 @@ def main():
             *attack_tables(mons).items()),
         "circles.toml": to_toml_tables("circles of sight from src/vision.c", *circles().items()),
         "wizard_tables.toml": to_toml_tables("tables of wizard.c (wizapp)", *wizard_tables(mons).items()),
+        "mplayer_tables.toml": to_toml_tables("tables of mplayer.c (developers)", *mplayer_tables().items()),
         "engrave_tables.toml": to_toml_tables("tables of engrave.c (rubouts)", *engrave_tables().items()),
         "epitaphs.toml": to_toml_tables("epitaphs of dat/epitaph.txt in makedefs' layout", *epitaphs().items()),
         "rumors.toml": to_toml_tables("rumors and random engravings (dat/rumors.tru, rumors.fal, engrave.txt) in "

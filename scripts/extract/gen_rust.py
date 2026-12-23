@@ -915,6 +915,14 @@ def render_wizard_tables(t):
     return out.rstrip("\n") + "\n"
 
 
+def render_mplayer_tables(t):
+    """The tables of mplayer.c: `developers[]`, the names of the rival adventurers."""
+    out = HEADER + "\n"
+    out += slice_of("DEVELOPERS", f"C `developers[]` ({t['developers'][0]['src']}), in C order, its last \"\" included.",
+                    "&str", [rs(r["value"]) for r in t["developers"]])
+    return out.rstrip("\n") + "\n"
+
+
 def render_engrave_tables(t):
     """The tables of engrave.c: `rubouts[]`, what a worn character turns into."""
     out = HEADER + "\n"
@@ -984,6 +992,7 @@ def main():
         "mflags.rs": render_mflags(load("monster_flags.toml", "flag"), load("monsters.toml", "monster")),
         "monster_tables.rs": render_monster_tables({k: load("monster_tables.toml", k) for k in MONSTER_TABLES}, objs, None),
         "attack_tables.rs": render_attack_tables({k: load("attack_tables.toml", k) for k in ATTACK_TABLES}),
+        "mplayer_tables.rs": render_mplayer_tables({"developers": load("mplayer_tables.toml", "developers")}),
         "engrave_tables.rs": render_engrave_tables({"rubouts": load("engrave_tables.toml", "rubouts")}),
         "wizard_tables.rs": render_wizard_tables({"wizapp": load("wizard_tables.toml", "wizapp")}),
         "shop_tables.rs": render_shop_tables(tomllib.loads((DATA / "shop_tables.toml").read_text())),
