@@ -108,7 +108,17 @@ impl SimulationWorld {
     /// the quest artifacts last.
     pub(crate) fn any_quest_artifact(&self, o: ItemId) -> bool {
         let quest = K::ART_ORB_OF_DETECTION.0..=K::ART_EYE_OF_THE_AETHIOPICA.0;
-        self.otyp(o).is_some_and(|k| quest.contains(&k.0))
+        self.oartifact(o).is_some_and(|k| quest.contains(&k.0))
+    }
+
+    /// C `obj->oartifact`: a thing that became an artifact (`oname`) has its number beside its
+    /// type; one the engine makes as an artifact has it as its type.
+    pub(crate) fn oartifact(&self, o: ItemId) -> Option<K> {
+        if let Some(id) = &self.arena.items.get(o)?.artifact_id {
+            return K::from_c_name(id);
+        }
+        let of_artilist = K::ART_EXCALIBUR.0..=K::ART_EYE_OF_THE_AETHIOPICA.0;
+        self.otyp(o).filter(|k| of_artilist.contains(&k.0))
     }
 
     /// `o` is of type `otyp`, or any quest artifact for `None` (C's 0).

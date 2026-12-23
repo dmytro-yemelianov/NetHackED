@@ -56,3 +56,44 @@ fn a_levels_message_is_told_once() {
     w.deliver_splev_message(&mut events);
     assert_eq!(events.len(), 2);
 }
+
+/// Each text that quest.c asks for of a role is in the shipped `quest.lua`, its codes all known.
+// C: questpgr.c qt_pager, com_pager
+#[test]
+fn the_games_file_has_every_text_that_quest_c_asks_for() {
+    let roles = [
+        "Archeologist",
+        "Barbarian",
+        "Caveman",
+        "Healer",
+        "Knight",
+        "Monk",
+        "Priest",
+        "Rogue",
+        "Ranger",
+        "Samurai",
+        "Tourist",
+        "Valkyrie",
+        "Wizard",
+    ];
+    let texts =
+        "firsttime nexttime othertime locate_first locate_next goal_first goal_next goal_alt \
+        killed_nemesis gotit hasamulet offeredit posthanks encourage leader_first leader_next \
+        badlevel badalign assignquest leader_last discourage nemesis_wantsit nemesis_first \
+        nemesis_next nemesis_other guardtalk_after guardtalk_before banished \
+        quest_complete_no_bell quest_portal quest_portal_again quest_portal_demand";
+    let mut w = SimulationWorld::new_with_seed(1);
+    for role in roles {
+        w.role_name = role.into();
+        for msgid in texts.split_whitespace() {
+            let mut events = Vec::new();
+            w.qt_pager(msgid, &mut events);
+            let told =
+                |e: &GameEvent| matches!(e, GameEvent::LogMessage { text } if !text.contains('%'));
+            assert!(
+                !events.is_empty() && events.iter().all(told),
+                "{role} {msgid}: {events:?}"
+            );
+        }
+    }
+}

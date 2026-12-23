@@ -7,7 +7,6 @@ mod onquest;
 #[cfg(test)]
 mod tests;
 
-use nethacked_data::quest_texts::{ANGEL_CUSS, DEMON_CUSS};
 use nethacked_lua::Value;
 
 use crate::events::GameEvent;
@@ -39,7 +38,7 @@ impl SimulationWorld {
     /// `nhlib.lua` draws, then the text `msgid` of `section` in `quest.lua`, or in the text
     /// `source` of a test. False when there is none.
     // not modelled: the window of a text of several lines or with an `output`, and its synopsis
-    // for ^P (interface); `rawtext`, for `stinky_nemesis` (M7)
+    // for ^P (interface); `rawtext`, for `stinky_nemesis` (M7); the texts in Ukrainian (M8)
     // C: questpgr.c com_pager_core
     fn com_pager_core(
         &mut self,
@@ -60,27 +59,13 @@ impl SimulationWorld {
         };
         let text = match read {
             Ok(()) => self.quest_text(&mut lua, section, msgid).unwrap_or(None),
-            Err(LoadError::NoFile(_)) => self.unread_text(msgid),
-            Err(LoadError::Lua(_)) => None,
+            Err(_) => None,
         };
         self.nhl_done(lua);
         if let Some(text) = &text {
             self.deliver_by_pline(text, events);
         }
         text.is_some()
-    }
-
-    /// The text `msgid` while the game's data has no `quest.lua`: the insults, which a table
-    /// holds, and nothing for the others.
-    // not modelled: the texts of `quest.lua`, which `c_dat.py` leaves out (M7)
-    fn unread_text(&mut self, msgid: &str) -> Option<String> {
-        let texts = match msgid {
-            "angel_cuss" => ANGEL_CUSS,
-            "demon_cuss" => DEMON_CUSS,
-            _ => return Some(String::new()),
-        };
-        let nelems = self.rn2(texts.len() as u32) as usize;
-        Some(texts[nelems].to_owned())
     }
 
     /// `questtext[section][msgid]` of the state, or the text its `msg_fallbacks` names: its
@@ -128,7 +113,10 @@ impl SimulationWorld {
         let mut rest = text;
         while !rest.is_empty() {
             let (line, next) = rest.split_once('\n').unwrap_or((rest, ""));
-            say(events, &self.convert_line(line));
+            let line = self.convert_line(line);
+            if !line.is_empty() {
+                say(events, &line); // C pline says nothing of an empty line
+            }
             rest = next;
         }
     }

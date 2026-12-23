@@ -305,7 +305,6 @@ impl SimulationWorld {
         in_air: bool,
     ) -> Option<bool> {
         if water {
-            // not modelled: the moat under a raised drawbridge (M6c)
             let surface = !self.is_waterlevel() && !tile.is_waterwall();
             return Some(mondata::is_swimmer(mdat) || (surface && in_air));
         }

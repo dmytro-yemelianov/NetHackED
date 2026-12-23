@@ -22,12 +22,11 @@ impl SimulationWorld {
     /// a pool has, in `kelp_moat` a moat; none for 0.
     // C: mklev.c water_has_kelp
     pub(crate) fn water_has_kelp(&mut self, c: Coord, kelp_pool: u32, kelp_moat: u32) -> bool {
-        // not modelled: Is_waterlevel, whose water has none (M6c)
-        let tile = self.level.get_tile(c);
-        let (pool, moat) = (
-            matches!(tile, Tile::Pool | Tile::Water),
-            *tile == Tile::Moat,
-        );
+        let (pool, moat) = match self.level.get_tile(c) {
+            Tile::Pool => (true, false),
+            Tile::Water => (!self.is_waterlevel(), false),
+            tile => (false, *tile == Tile::Moat),
+        };
         (kelp_pool != 0 && pool && self.rn2(kelp_pool) == 0)
             || (kelp_moat != 0 && moat && self.rn2(kelp_moat) == 0)
     }

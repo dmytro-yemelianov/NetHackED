@@ -458,7 +458,7 @@ fn gold_has_the_amount_and_the_place_of_each_form() {
 
 /// Where the draws of a file part for a gap that is no stub: the file (empty: any), C's place
 /// and what the engine has not.
-const OWED: [(&str, &str, &str); 12] = [
+const OWED: [(&str, &str, &str); 10] = [
     (
         "",
         "makemon.c:1666",
@@ -468,12 +468,6 @@ const OWED: [(&str, &str, &str); 12] = [
         "Sam-strt",
         "sp_lev.c:1233",
         "a Samurai's lacquered armor (M8)",
-    ),
-    ("Arc-filb", "trap.c:450", "the hole of a quest level"),
-    (
-        "earth",
-        "mkobj.c:521",
-        "a minotaur's wand on the Plane of Earth (M6c)",
     ),
     (
         "Arc-goal",

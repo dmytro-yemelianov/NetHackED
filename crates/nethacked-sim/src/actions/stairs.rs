@@ -2,6 +2,7 @@
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_core::energy::NORMAL_SPEED;
+use nethacked_data::ItemKindId;
 use nethacked_i18n::Messages;
 use nethacked_types::BranchId;
 
@@ -186,7 +187,7 @@ impl SimulationWorld {
     /// The command `>`: down the stairway under the hero.
     // C's jump through a trap door is never reached: `uescaped_shaft` has sent the hero to
     // `dotrap`
-    // not modelled: `dodown`'s question at the gate to Gehennom and `gehennom_entered` (M6c)
+    // not modelled: `dodown`'s question at the gate to Gehennom and `gehennom_entered` (M7)
     // C: do.c dodown
     pub(crate) fn handle_descend(&mut self) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -225,8 +226,9 @@ impl SimulationWorld {
     }
 
     /// The leader's word on the stairs down from the Quest's home, which C has her ask for:
-    /// whether she is refused.
-    // not modelled: quest.c's `quest_chat` with the leader (M8)
+    /// whether she is refused. The texts are those of C's `chat_with_leader`.
+    // not modelled: quest.c's `quest_chat` with the leader, who greets her first and sends the
+    // refused back through the portal (M8)
     fn leader_refuses(&mut self, events: &mut Vec<GameEvent>) -> bool {
         let unassigned = self.quest_state.progress == nethacked_core::QuestProgress::Unassigned;
         if !self.at_level(self.dungeon.topology.qstart_level) || !unassigned {
@@ -237,23 +239,13 @@ impl SimulationWorld {
             alignment_record: self.alignment_record,
             is_hostile_to_leader: false,
         };
-        let quest = nethacked_core::get_role_quest_config_or_default(&self.role_name);
         let refused = nethacked_core::consult_leader(&mut self.quest_state, &hero).is_err();
-        let line = if refused {
-            Messages::quest_leader_reject_level(
-                quest.leader_name,
-                nethacked_core::QUEST_MIN_LEVEL,
-                self.locale,
-            )
-        } else {
-            Messages::quest_leader_accept(
-                quest.leader_name,
-                quest.artifact_name,
-                quest.nemesis_name,
-                self.locale,
-            )
+        let msgid = match refused {
+            true if hero.experience_level < nethacked_core::QUEST_MIN_LEVEL => "badlevel",
+            true => "badalign",
+            false => "assignquest",
         };
-        say(events, &line);
+        self.qt_pager(msgid, events);
         refused
     }
 
@@ -267,9 +259,13 @@ impl SimulationWorld {
             return;
         }
         nethacked_core::return_to_leader_with_artifact(state);
-        let quest = nethacked_core::get_role_quest_config_or_default(&self.role_name);
-        let line = Messages::quest_completed(quest.leader_name, quest.artifact_name, self.locale);
-        say(events, &line);
+        self.qt_pager("offeredit", events);
+        if self
+            .m_carrying(self.player_id, ItemKindId::BELL_OF_OPENING)
+            .is_none()
+        {
+            self.com_pager("quest_complete_no_bell", events);
+        }
     }
 
     /// The command `<` after `doup`'s question: up the stairway under the hero.

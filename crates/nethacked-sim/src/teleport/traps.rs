@@ -107,7 +107,7 @@ impl SimulationWorld {
     /// C `domagicportal(ttmp)`: the hero steps into the portal at `trap`.
     /// C's `on_level(&u.uz, &u.uz0)` holds outside `goto_level`, so it is
     /// not asked.
-    // not modelled: the tutorial's portal, which stuns nobody (M6c)
+    // not modelled: the tutorial's portal, which stuns nobody (M8)
     // not modelled: next_to_u, a pet on a leash (M7)
     // C: teleport.c domagicportal
     pub(crate) fn domagicportal(&mut self, trap: Coord, events: &mut Vec<GameEvent>) {

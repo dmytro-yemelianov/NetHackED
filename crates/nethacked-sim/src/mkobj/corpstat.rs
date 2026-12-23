@@ -1,7 +1,7 @@
 //! Objects made for a place or a monster (C `mkobj.c`): gold, oil, corpses
 //! and statues.
 
-use nethacked_arena::{ActorId, ActorRecord, ItemId, ItemLocation, SavedMonsterTraits};
+use nethacked_arena::{ActorId, ActorRecord, ItemId, SavedMonsterTraits};
 use nethacked_data::corpses::{CorpseTimeoutRecipe as Recipe, CorpseTimerOperation as Op};
 use nethacked_data::monsters::CorpseTimeoutPolicy;
 use nethacked_data::{ItemKindId as K, MonsterDef, MonsterSpeciesId as M, ObjIdx};
@@ -258,22 +258,6 @@ impl SimulationWorld {
             item.obj.age -= TAINT_AGE + 1;
             item.corpse_age += TAINT_AGE as u32 + 1;
         }
-        Some(id)
-    }
-
-    /// The quest artifact a dead nemesis drops. C's nemesis carries it from
-    /// its level (M7), so it takes no draw here.
-    pub(crate) fn drop_nemesis_artifact(&mut self, art: K, at: Coord) -> Option<ItemId> {
-        let record = self.ruleset.create_item_record_by_id(
-            art,
-            ItemLocation::Floor(at),
-            nethacked_types::Buc::Blessed,
-        )?;
-        if let Some(artifact) = &record.artifact_id {
-            self.arena.artifact_history.insert(artifact.clone());
-        }
-        let id = self.arena.spawn_item(record);
-        self.unknow_object(id);
         Some(id)
     }
 

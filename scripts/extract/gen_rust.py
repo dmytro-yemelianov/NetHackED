@@ -920,15 +920,6 @@ def render_engrave_tables(t):
     return out.rstrip("\n") + "\n"
 
 
-def render_quest_texts(t):
-    """The cuss lines of dat/quest.lua (`com_pager("angel_cuss")` and `"demon_cuss"`, wizard.c:873, :880)."""
-    out = HEADER + "\n"
-    for k in ("angel_cuss", "demon_cuss"):
-        out += slice_of(k.upper(), f"C `{k}` of `common` in dat/quest.lua ({t[k][0]['src']}), in C order.", "&str",
-                        [rs(r["value"]) for r in t[k]])
-    return out.rstrip("\n") + "\n"
-
-
 def render_epitaphs(t):
     """The file C's `get_rnd_text(EPITAPHFILE)` seeks in (engrave.c make_grave)."""
     out = HEADER + "\n"
@@ -995,7 +986,6 @@ def main():
         "shop_tables.rs": render_shop_tables(tomllib.loads((DATA / "shop_tables.toml").read_text())),
         "epitaphs.rs": render_epitaphs({"epitaphs": load("epitaphs.toml", "epitaphs")}),
         "rumors.rs": render_rumors({k: load("rumors.toml", k) for k in ("true_rumors", "false_rumors", "engravings")}),
-        "quest_texts.rs": render_quest_texts({k: load("quest_texts.toml", k) for k in ("angel_cuss", "demon_cuss")}),
         TYPES_OUT / "circles.rs": render_circles({k: load("circles.toml", k) for k in ("circle_data", "circle_start")}),
         "object_tables.rs": render_object_tables(tables, objs),
         TYPES_OUT / "grammar.rs": render_grammar(grammar),

@@ -59,7 +59,8 @@ impl LevelTrace {
         if let Some(game) = self.dungeons.first() {
             w.dungeon = game.dungeon();
         }
-        // C loaded the dungeon's themes before the level: the engine draws no shuffle
+        w.level_reached(); // C goto_level, before mklev
+                           // C loaded the dungeon's themes before the level: the engine draws no shuffle
         if let Some(d) = w.dungeon.dungeons.get_mut(place.dnum as usize) {
             d.themes_align = mark.align.clone();
         }

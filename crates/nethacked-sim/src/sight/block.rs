@@ -38,7 +38,7 @@ impl SimulationWorld {
                 tile.is_obstructed()
                     || matches!(tile, Tile::Cloud | Tile::LavaWall)
                     || tile.is_waterwall()
-                    || (self.plight.uinwater && tile.is_moat())
+                    || (self.plight.uinwater && self.is_moat(c))
             }
         }
     }

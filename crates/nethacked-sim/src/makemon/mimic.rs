@@ -6,7 +6,7 @@ use nethacked_data::monster_tables::{
 };
 use nethacked_data::symbols::cmap;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, ObjIdx};
-use nethacked_dungeon::room::rtype::{SHOPBASE, TEMPLE, VAULT, ZOO};
+use nethacked_dungeon::room::rtype::{DELPHI, SHOPBASE, TEMPLE, VAULT, ZOO};
 use nethacked_dungeon::room::ROOMOFFSET;
 use nethacked_types::{BranchId, Coord, ItemClass, Tile, WallType};
 
@@ -58,7 +58,6 @@ impl SimulationWorld {
     /// The shape for the square `at`: an object that lies there, a door in a
     /// wall, a boulder in a corridor, something by the kind of the room, or
     /// anything.
-    // not modelled: the statue and fountain of Delphi (M6c)
     // C: makemon.c set_mimic_sym
     fn mimic_shape(&mut self, at: Coord) -> Shape {
         if let Some(top) = self.arena.items_at_floor(at).first() {
@@ -67,7 +66,8 @@ impl SimulationWorld {
         if let Tile::Door { .. }
         | Tile::Wall { .. }
         | Tile::DrawbridgeWall
-        | Tile::SecretDoor { .. } = self.level.get_tile(at)
+        | Tile::SecretDoor { .. }
+        | Tile::SecretCorr = self.level.get_tile(at)
         {
             // the Rogue level has no closed doors: a wall there
             let walls = self.is_rogue_level();
@@ -89,6 +89,10 @@ impl SimulationWorld {
         match rt {
             None if !self.level.traps.contains_key(&at) => Shape::of(K::BOULDER),
             Some(ZOO | VAULT) => Shape::of(K::GOLD_PIECE),
+            Some(DELPHI) => match self.rn2(2) {
+                0 => Shape::Furniture(cmap::S_fountain),
+                _ => Shape::of(K::STATUE),
+            },
             Some(TEMPLE) => Shape::Furniture(cmap::S_altar),
             Some(rt) if rt >= SHOPBASE => self.shop_mimic_shape((rt - SHOPBASE) as usize),
             _ => {

@@ -3,10 +3,10 @@
 //! C keeps flags of what she was told (`first_start`, `first_locate`, `made_goal`); each is set
 //! by the first arrival on its level, so they are here whether the level was made now.
 
-use nethacked_arena::DLevel;
-use nethacked_arena::ItemLocation;
-use nethacked_core::QuestProgress;
+use nethacked_arena::{DLevel, ItemId, ItemLocation};
+use nethacked_core::{ArtifactLocation, QuestProgress};
 
+use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
@@ -27,6 +27,20 @@ impl SimulationWorld {
         } else if self.at_level(nemesis) {
             self.on_goal(new, events);
         }
+    }
+
+    /// C `artitouch(obj)`: the first time her hands are on the Quest's artifact she feels its
+    /// power. C's `touched_artifact` is that she has held it.
+    // C: quest.c artitouch
+    pub(crate) fn artitouch(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        if self.quest_state.artifact_location == ArtifactLocation::CarriedByHero {
+            return;
+        }
+        // in case she hasn't seen it yet, the text tells its name
+        self.observe_object(obj);
+        self.quest_state.artifact_location = ArtifactLocation::CarriedByHero;
+        self.qt_pager("gotit", events);
+        self.exercise(Attr::Wis, true, events);
     }
 
     // not modelled: `not_ready`, how often the leader sent her away: "othertime" (M7)
@@ -65,7 +79,7 @@ impl SimulationWorld {
     }
 
     /// C `quest_status.killed_nemesis`.
-    fn killed_nemesis(&self) -> bool {
+    pub(crate) fn killed_nemesis(&self) -> bool {
         let progress = self.quest_state.progress;
         nethacked_core::quest_progress_rank(progress)
             >= nethacked_core::quest_progress_rank(QuestProgress::NemesisDefeated)

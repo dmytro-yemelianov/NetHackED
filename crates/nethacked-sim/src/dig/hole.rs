@@ -7,7 +7,7 @@ use nethacked_data::mondata::{is_clinger, is_floater, is_flyer};
 use nethacked_data::{ItemKindId as K, MonsterSize};
 use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::{DigFail, Messages};
-use nethacked_types::{Coord, Locale, Tile, TrapType};
+use nethacked_types::{Coord, DbUnder, Locale, Tile, TrapType};
 
 use super::check::{DigBy, DigCheck};
 use crate::events::GameEvent;
@@ -344,14 +344,15 @@ impl SimulationWorld {
             self.digactualhole(at, DigBy::You, TrapType::Pit, events);
             self.dig_up_grave(at, events);
             dug = true;
+        } else if matches!(old, Tile::Drawbridge { .. }) {
+            // must be floor or ice, other cases handled above
+            dug = self.dig_under_bridge(at, trap, events);
         } else if matches!(old, Tile::Throne { .. }) {
             // these two are here for the wand of digging
             say(events, &Messages::dig_fail(DigFail::Throne, false, loc));
         } else if matches!(old, Tile::Altar { .. }) {
             say(events, &Messages::dig_fail(DigFail::Altar, false, loc));
         } else {
-            // not modelled: the floor or ice under a raised drawbridge, which
-            // the engine's bridge does not have (M6c)
             let pit = nohole
                 || pit_only
                 || matches!(check, DigCheck::PassedDestroyTrap | DigCheck::PassedPitOnly);
@@ -360,6 +361,29 @@ impl SimulationWorld {
         }
         self.spot_checks(at, &old);
         dug
+    }
+
+    /// `dighole` before a raised drawbridge: a "pit", and the fluid flows in, if it can; a hole
+    /// would destroy the bridge. Whether it was dug.
+    // C: dig.c dighole
+    fn dig_under_bridge(
+        &mut self,
+        at: Coord,
+        trap: Option<TrapType>,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let typ = self.fillholetyp(at, false);
+        let Some(liquid) = super::liquid::liquid_tile(typ) else {
+            let there = at != self.hero_coord();
+            let line = Messages::hole_too_hard(self.surface(at), there, self.locale);
+            say(events, &line);
+            return false;
+        };
+        let lava = liquid.is_lava();
+        self.set_db_under(at, if lava { DbUnder::Lava } else { DbUnder::Moat });
+        let fill = Messages::hole_fills(lava, self.locale);
+        self.liquid_flow(at, typ, trap.map(|_| at), Some(&fill), events);
+        true
     }
 
     /// `dighole` on a lowered drawbridge or at its portcullis; whether it

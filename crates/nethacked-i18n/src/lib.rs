@@ -880,47 +880,6 @@ impl Messages {
         }
     }
 
-    pub fn quest_leader_accept(
-        leader_name: &str,
-        artifact_name: &str,
-        nemesis_name: &str,
-        locale: Locale,
-    ) -> String {
-        let leader_name = tn(leader_name, locale);
-        let artifact_name = tn(artifact_name, locale);
-        let nemesis_name = tn(nemesis_name, locale);
-        match locale {
-            Locale::En => format!("{leader_name}: 'You have proven your devotion! Seek out {nemesis_name}, defeat them in their lair, and recover {artifact_name}!'"),
-            Locale::Uk => format!("{leader_name}: 'Ти довів свою гідність! Знайди {nemesis_name}, подолай їх у лігві та поверни {artifact_name}!'"),
-        }
-    }
-
-    pub fn quest_leader_reject_level(leader_name: &str, min_level: u32, locale: Locale) -> String {
-        let leader_name = tn(leader_name, locale);
-        match locale {
-            Locale::En => format!("{leader_name}: 'You are not yet experienced enough for the trial. Return when you have achieved level {min_level}.'"),
-            Locale::Uk => format!("{leader_name}: 'Твій досвід ще занадто малий для цього випробування. Повертайся, коли досягнеш {min_level} рівня.'"),
-        }
-    }
-
-    pub fn quest_nemesis_defeat(nemesis_name: &str, artifact_name: &str, locale: Locale) -> String {
-        let nemesis_name = tn(nemesis_name, locale);
-        let artifact_name = tn(artifact_name, locale);
-        match locale {
-            Locale::En => format!("{nemesis_name} collapses with a death rattle! {artifact_name} clatters to the floor!"),
-            Locale::Uk => format!("{nemesis_name} падає зі смертельним стогоном! {artifact_name} падає на кам'яну підлогу!"),
-        }
-    }
-
-    pub fn quest_completed(leader_name: &str, artifact_name: &str, locale: Locale) -> String {
-        let leader_name = tn(leader_name, locale);
-        let artifact_name = tn(artifact_name, locale);
-        match locale {
-            Locale::En => format!("{leader_name}: 'Magnificent! You have brought back {artifact_name}! The gods bless your sacred ascension!'"),
-            Locale::Uk => format!("{leader_name}: 'Чудово! Ти повернув {artifact_name}! Боги благословляють твоє священне сходження!'"),
-        }
-    }
-
     pub fn nothing_to_pickup(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "There is nothing here to pick up.",
@@ -956,10 +915,13 @@ impl Messages {
         }
     }
 
-    pub fn no_stairs_down(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You can't go down here.",
-            Locale::Uk => "Тут немає сходів, що ведуть вниз.",
+    /// C `dodown` (do.c:1235): on the vibrating square (`yet`) not yet.
+    pub fn no_stairs_down(yet: bool, locale: Locale) -> &'static str {
+        match (locale, yet) {
+            (Locale::En, false) => "You can't go down here.",
+            (Locale::En, true) => "You can't go down here yet.",
+            (Locale::Uk, false) => "Тут немає сходів, що ведуть вниз.",
+            (Locale::Uk, true) => "Тут поки що немає сходів, що ведуть вниз.",
         }
     }
 
@@ -1664,7 +1626,7 @@ mod tests {
             "Тут немає нічого, що можна підібрати."
         );
         assert_eq!(
-            Messages::no_stairs_down(Locale::Uk),
+            Messages::no_stairs_down(false, Locale::Uk),
             "Тут немає сходів, що ведуть вниз."
         );
         assert_eq!(

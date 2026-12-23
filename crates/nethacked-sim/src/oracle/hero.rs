@@ -192,7 +192,7 @@ const NUMS2: [(&str, Get, Set); 13] = [
 /// (the C reader) and what the engine lacks.
 pub const SKIPPED_HERO_FIELDS: [&str; 10] = [
     // u.uz: the engine has `depth` (applied from `level begin`) and a
-    // `BranchId`, its number is the dungeon's; not compared yet (M6c)
+    // `BranchId`, its number is the dungeon's; not compared yet (M7)
     "dnum",
     "dlevel",
     // u.uluck vs u.moreluck: the engine keeps only Luck (`luck`, held);
@@ -203,12 +203,12 @@ pub const SKIPPED_HERO_FIELDS: [&str; 10] = [
     // u.ualign.abuse: no place (F24); peace_minded makemon.c:2281, adj_erinys mon.c:5964
     "alignabuse",
     // u.uhave: no flags; makemon.c:1332, :1389, peace_minded :2294, levl_follower
-    // mondata.c:1225 (C1 `makemon`) need `amulet`; derivable from the pack (M6c)
+    // mondata.c:1225 (C1 `makemon`) need `amulet`; derivable from the pack (M7)
     "uhave",
     // u.uinvulnerable: no state (prayer's, M7); m_poisongas_ok mon.c:353, mattacku
     "uinvulnerable",
     // u.uz0: the level before the last move; no state; mon_arrive dog.c:565
-    // (P), goto_level (M6c)
+    // (P), goto_level (M7)
     "uz0",
     // u.ulycn: `Hero.lycanthropy.species` is the engine's own id, with no map to
     // C's PM_ numbers; resists_drli mondata.c:207 (M7)
@@ -221,7 +221,7 @@ pub const SKIPPED_HERO_FIELDS: [&str; 10] = [
 /// More of them: C's flags that are not the hero's.
 const SKIPPED_HERO_FLAGS: [&str; 3] = [
     // u.uevent.qexpelled, udemigod, invoked: the engine's QuestState and
-    // RitualProgress are other shapes; mon_arrive dog.c:564 (P), M6c quest, M8
+    // RitualProgress are other shapes; mon_arrive dog.c:564 (P), M7 quest, M8
     "qexpelled",
     "udemigod",
     "invoked",

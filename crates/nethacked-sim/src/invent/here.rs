@@ -7,7 +7,7 @@ use nethacked_data::get_patron_deity;
 use nethacked_data::mondata::digests;
 use nethacked_data::symbols::{cmap::S_lava, MAP_SYMS};
 use nethacked_i18n::{an, t_explain, Messages};
-use nethacked_types::{Alignment, BranchId, Coord, DoorState, Locale, Tile};
+use nethacked_types::{Alignment, BranchId, Coord, DbUnder, DoorState, Locale, Tile};
 
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
@@ -23,7 +23,6 @@ impl SimulationWorld {
     /// objects the hero stepped onto. Its lines are messages in `events`; the
     /// lines of C's window (a pile, or the engulfer's stomach) are returned.
     // C: invent.c look_here
-    // not modelled: `db_under_typ` under a lowered drawbridge (M6c)
     pub fn look_here(
         &mut self,
         obj_cnt: usize,
@@ -273,6 +272,12 @@ impl SimulationWorld {
             Tile::Door { .. } if self.is_drawbridge_wall(c).is_some() => {
                 Some(Messages::portcullis(self.locale).into())
             }
+            // C has no word for the floor under a raised drawbridge
+            Tile::Drawbridge {
+                open: false,
+                under: DbUnder::Floor,
+                ..
+            } => None,
             Tile::Door { .. }
             | Tile::Drawbridge { .. }
             | Tile::Lava

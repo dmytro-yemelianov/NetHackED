@@ -123,7 +123,6 @@ impl SimulationWorld {
     /// C `MT_FLIGHTCHECK(pre, forcehit)`: the square after `at` stops the
     /// missile `obj`: off the map, a wall, a closed door or iron bars.
     /// `forcehit` is 0 before the flight.
-    // not modelled: sinks, onto which it drops (M6c)
     // C: mthrowu.c m_throw
     fn mt_flightcheck(
         &mut self,

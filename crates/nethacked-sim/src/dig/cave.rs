@@ -32,7 +32,7 @@ impl SimulationWorld {
     /// C `mkcavepos(x, y, dist, waslit, rockit)`: one square becomes stone
     /// (`rockit`) or floor.
     // not modelled: `rm_waslit` and the `waslit` it hands down, which the
-    // engine's squares do not remember (M6c)
+    // engine's squares do not remember (M8)
     // C: dig.c mkcavepos, rm_waslit
     fn mkcavepos(&mut self, (x, y): (i32, i32), rockit: bool, events: &mut Vec<GameEvent>) {
         let Some(at) = isok(x, y) else { return };

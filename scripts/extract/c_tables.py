@@ -1533,33 +1533,6 @@ def engrave_tables():
     return {"rubouts": rows}
 
 
-def quest_texts():
-    """`angel_cuss` and `demon_cuss` of the `common` table of dat/quest.lua (cuss, wizard.c:846), in C's order."""
-    path = C / "dat" / "quest.lua"
-    lines = path.read_text().split("\n")
-    start = next((i for i, l in enumerate(lines) if l == "   common = {"), None)
-    if start is None:
-        die("quest.lua: no common table")
-    out = {}
-    for name in ("angel_cuss", "demon_cuss"):
-        head = next((i for i in range(start, len(lines)) if lines[i] == f"      {name} = {{"), None)
-        if head is None:
-            die(f"quest.lua: no {name}")
-        recs = []
-        for i in range(head + 1, len(lines)):
-            if lines[i] == "      },":
-                break
-            m = re.fullmatch(r'         "((?:[^"\\]|\\.)*)",', lines[i])
-            if not m:
-                die(f"dat/quest.lua:{i + 1}: cannot read {lines[i]!r}")
-            text = re.sub(r"\\(.)", lambda e: lua_escape(e[1], i + 1), m[1])
-            recs.append({"value": text, "src": f"dat/quest.lua:{i + 1}"})
-        else:
-            die(f"quest.lua: {name} is not closed")
-        out[name] = recs
-    return out
-
-
 def padlines(lines):
     """makedefs' padline: each (text, src) padded with `_` to MD_PAD_RUMORS bytes, its newline the last
     of them. C draws rn2 of the sum of those lengths (get_rnd_line), so the layout is part of the data."""
@@ -1634,12 +1607,6 @@ def shop_tables():
             die(f"{file}:{line}: {name} is empty")
         out[name] = rows
     return out
-
-
-def lua_escape(ch, line):
-    if ch in '"\\\'':
-        return ch
-    die(f"dat/quest.lua:{line}: unknown Lua escape \\{ch}")
 
 
 def circles():
@@ -1736,7 +1703,6 @@ def main():
         "circles.toml": to_toml_tables("circles of sight from src/vision.c", *circles().items()),
         "wizard_tables.toml": to_toml_tables("tables of wizard.c (wizapp)", *wizard_tables(mons).items()),
         "engrave_tables.toml": to_toml_tables("tables of engrave.c (rubouts)", *engrave_tables().items()),
-        "quest_texts.toml": to_toml_tables("cuss lines of dat/quest.lua common (wizard.c cuss)", *quest_texts().items()),
         "epitaphs.toml": to_toml_tables("epitaphs of dat/epitaph.txt in makedefs' layout", *epitaphs().items()),
         "rumors.toml": to_toml_tables("rumors and random engravings (dat/rumors.tru, rumors.fal, engrave.txt) in "
                                       "makedefs' layout", *rumors().items()),

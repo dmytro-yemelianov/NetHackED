@@ -91,7 +91,7 @@ impl SimulationWorld {
             }
         }
         // not modelled: u.ucamefrom, where a portal made by a level's own
-        // script leads (M6c)
+        // script leads: the tutorial's alone (M8)
         if let Some(kind) = made {
             self.mktrap_has_victim(m, kind, mktrapflags);
         }
