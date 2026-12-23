@@ -54,6 +54,7 @@ mod find_tests;
 mod gate0_engine_tests;
 mod gr1_ident_tests;
 mod gr20_engine_tests;
+mod gr23_engine_tests;
 mod gr2_unicorn_tests;
 mod gr3_kill_line_tests;
 mod growth_tests;

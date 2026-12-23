@@ -205,6 +205,7 @@ fn engine_flag(w: &SimulationWorld, key: &str) -> Option<i64> {
             "stormy" => l.stormy,
             "premapped" => l.premapped,
             "wizard_bones" => l.wizard_bones,
+            "hero_memory" => l.hero_memory,
             _ => return None,
         };
         Some(b.into())

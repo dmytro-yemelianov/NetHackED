@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1113 | 693 |
+| all | 5081 | 1664 | 1113 | 695 |
 
 ## By area
 
@@ -19,9 +19,9 @@ Referenced is not the same as ported exactly.
 | hero | 229 | 90 | 30 | 20 |
 | interface | 1616 | 233 | 74 | 38 |
 | items | 1303 | 541 | 336 | 200 |
-| levelgen | 572 | 125 | 111 | 33 |
+| levelgen | 572 | 125 | 111 | 34 |
 | monsters | 462 | 184 | 162 | 133 |
-| world | 648 | 322 | 255 | 172 |
+| world | 648 | 322 | 255 | 173 |
 
 ## By file
 
@@ -128,7 +128,7 @@ Referenced is not the same as ported exactly.
 | shknam.c | items | 17 | 7 | 7 | 4 |
 | sit.c | items | 7 | 7 | 7 | 6 |
 | sounds.c | interface | 28 | 15 | 14 | 6 |
-| sp_lev.c | levelgen | 142 | 28 | 28 | 6 |
+| sp_lev.c | levelgen | 142 | 28 | 28 | 7 |
 | spell.c | items | 43 | 20 | 8 | 6 |
 | stairs.c | world | 17 | 0 | 0 | 0 |
 | steal.c | monsters | 16 | 12 | 12 | 8 |
@@ -137,7 +137,7 @@ Referenced is not the same as ported exactly.
 | symbols.c | interface | 27 | 1 | 0 | 0 |
 | sys.c | interface | 3 | 0 | 0 | 0 |
 | teleport.c | world | 37 | 23 | 22 | 19 |
-| timeout.c | world | 54 | 19 | 13 | 5 |
+| timeout.c | world | 54 | 19 | 13 | 6 |
 | topten.c | interface | 24 | 2 | 2 | 0 |
 | track.c | world | 6 | 0 | 0 | 0 |
 | trap.c | world | 124 | 73 | 73 | 49 |

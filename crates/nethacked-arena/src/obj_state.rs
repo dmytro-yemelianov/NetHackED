@@ -76,6 +76,9 @@ pub struct ObjState {
     /// record's `corpse_species`, and `ItemRecord::is_corpse()` does not read
     /// this field, so no reader of corpses sees an egg.
     pub corpsenm: Option<CorpseSpecies>,
+    /// The turn C's `HATCH_EGG` timer of an egg runs out, 0 without one.
+    #[serde(skip_serializing_if = "is_never")]
+    pub hatch_at: u64,
     /// C `owornmask` of an object a monster wears or wields: the bits of
     /// `WornMask` (a `u32`, because this crate does not depend on
     /// `nethacked-data`). The hero's objects keep theirs in `worn`. The object
@@ -92,6 +95,10 @@ pub struct ObjState {
     pub omonst: Option<Box<crate::ActorRecord>>,
     /// C `OMAILCMD` (oextra `omailcmd`): the command a scroll of mail runs.
     pub omailcmd: Option<String>,
+}
+
+fn is_never(turn: &u64) -> bool {
+    *turn == 0
 }
 
 fn is_zero(value: &u32) -> bool {
@@ -177,6 +184,7 @@ impl Default for ObjState {
             wishedfor: false,
             oname: None,
             corpsenm: None,
+            hatch_at: 0,
             owornmask: 0,
             unpaid: false,
             no_charge: false,

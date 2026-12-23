@@ -117,10 +117,8 @@ impl SimulationWorld {
         if matches!(otyp, Some(K::CORPSE | K::EGG | K::TIN)) && self.corpsenm(otmp) != species {
             return false;
         }
-        // hatching eggs don't merge; ditto for revivable corpses. An egg with
-        // a species has C's hatching timer, which the engine draws but does
-        // not keep (M7)
-        if (otyp == Some(K::EGG) && species.is_some())
+        // hatching eggs don't merge; ditto for revivable corpses
+        if (otyp == Some(K::EGG) && (a.obj.hatch_at != 0 || b.obj.hatch_at != 0))
             || (otyp == Some(K::CORPSE) && species.is_some_and(|m| self.is_reviver(m)))
         {
             return false;

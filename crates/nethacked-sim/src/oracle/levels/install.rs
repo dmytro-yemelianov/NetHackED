@@ -151,6 +151,7 @@ pub(super) fn rest(c: &mut Loader, mark: &Mark) {
     for line in lines(mark, "level", "flags2") {
         c.world.level.flags.corrmaze = line.int("corrmaze") != 0;
         c.world.level.flags.wizard_bones = line.int("wizard_bones") != 0;
+        c.world.level.flags.hero_memory = line.int("hero_memory") != 0;
     }
     for line in lines(mark, "level", "buried") {
         let list = line.fields.get("list").and_then(Value::as_array);

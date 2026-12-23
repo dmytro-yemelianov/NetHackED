@@ -7,7 +7,6 @@ mod mode;
 mod seen;
 
 pub use angle::wall_angle;
-#[cfg(feature = "oracle")]
 pub(crate) use mode::SDOOR;
 
 use nethacked_data::symbols::cmap::{S_stone, S_tree};

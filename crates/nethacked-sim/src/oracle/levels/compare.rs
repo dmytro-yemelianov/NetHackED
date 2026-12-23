@@ -7,7 +7,7 @@ use nethacked_arena::{is_boulder, ItemLocation};
 use nethacked_types::{Coord, Tile, COLNO, ROWNO};
 use serde_json::Value;
 
-use super::super::attack_fields::kind_of_function;
+use super::super::attack_fields::{kind_of_function, HATCH_EGG};
 use super::super::level::typ_of;
 use super::super::monsters::{compare_mon, mon_fields};
 use super::super::objects::compare_chain;
@@ -27,7 +27,7 @@ pub(super) fn drop_unheld(v: &mut Value, skipped: &mut BTreeSet<String>) {
             if let Some(Value::Array(timers)) = o.get_mut("timers") {
                 timers.retain(|t| {
                     let f = t[0].as_i64().unwrap_or(0);
-                    let held = kind_of_function(f).is_some();
+                    let held = f == HATCH_EGG || kind_of_function(f).is_some();
                     if !held {
                         skipped.insert(format!("obj.timers (function {f})"));
                     }

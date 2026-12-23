@@ -84,7 +84,7 @@ pub(super) fn tile_of(typ: i64, flags: i64, horizontal: bool, up: bool) -> Tile 
             sanctum: flags & 0x10 != 0,
         },
         33 => Tile::Ice {
-            was_moat: flags & 0x10 != 0,
+            was_moat: flags != 0x8, // not ICED_POOL: it melts to a moat (zap.c:5051)
         },
         34 => Tile::drawbridge_of(true, flags as u8),
         35 => Tile::Air,

@@ -293,6 +293,7 @@ fn an_undone_split_keeps_the_total() {
     // eggs that will hatch never merge again: both parts stay
     let hatching = |w: &mut SimulationWorld, id: ItemId| {
         w.arena.items[id].obj.corpsenm = Some(CorpseSpecies::Vanilla("CHICKATRICE".into()));
+        w.arena.items[id].obj.hatch_at = 170;
         id
     };
     let mut w = hero();
@@ -435,6 +436,9 @@ fn a_part_is_offered_its_own_letter_only_if_it_merges_back() {
         match kind {
             K::CORPSE => item.corpse_species = species.clone(),
             _ => item.obj.corpsenm = species.clone(),
+        }
+        if kind == K::EGG && species.is_some() {
+            item.obj.hatch_at = 170;
         }
         item.obj.lamplit = lit;
         let letters = [false, true].map(|split| w.adjust_letters(id, split));

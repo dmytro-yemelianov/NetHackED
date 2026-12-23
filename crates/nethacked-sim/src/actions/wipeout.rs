@@ -13,7 +13,7 @@ impl SimulationWorld {
     pub(crate) fn wipeout_text(&mut self, engr: &str, cnt: u32, mut seed: u32) -> String {
         let mut text: Vec<char> = engr.chars().collect();
         let lth = text.len() as u32;
-        let next = |seed: u32| seed * 31 % (BUFSZ as u32 - 1);
+        let next = |seed: u32| seed.wrapping_mul(31) % (BUFSZ as u32 - 1);
         for _ in 0..if lth == 0 { 0 } else { cnt } {
             // pick next character
             let (nxt, use_rubout) = if seed == 0 {

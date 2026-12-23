@@ -135,7 +135,8 @@ pub fn tile_of_typ(typ: i8) -> Option<Tile> {
             shrine: false,
             sanctum: false,
         },
-        33 => Tile::Ice { was_moat: false },
+        // C leaves `icedpool` 0, and melt_ice (zap.c:5051) makes a moat of all but ICED_POOL
+        33 => Tile::Ice { was_moat: true },
         35 => Tile::Air,
         36 => Tile::Cloud,
         _ => return None,

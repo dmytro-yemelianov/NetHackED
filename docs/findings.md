@@ -1035,3 +1035,13 @@ Wave 0 of M6b (`099c9018`..`5b0d2f62`), read by one agent a dimension and one th
 | GR22-17 | crates/nethacked-sim/src/oracle/terrain.rs:40 | The replay loads the wall mode of a square from a trace but never compares it. A level or a turn that leaves a wrong `wall_info & WM_MASK` replays as equal to C. | medium (in part) | fixed (Y0-oracle, walls-2) |
 | GR22-18 | crates/nethacked-sim/src/memory.rs:321 | `back_to_glyph` ignores the level's `arboreal` flag: solid stone and secret corridors of an arboreal level look like blank rock, where C shows trees. | low | fixed (Y0-sim, walls-3) |
 | GR22-19 | crates/nethacked-agent/src/batch/replay.rs | The replay of a bot's recording accepts any panic at the last input as the recorded one: the message of the panic is not compared. A recording passes even when the engine now fails for another reason. | low | fixed (Y0-lua, walls-4) |
+
+## Gate 1 review of M6b (GR23)
+
+Wave 1 of M6b (`5b0d2f62`..`2309171d`), read by one agent a dimension and one that tried to refute (2026-12-23): 3 findings, none refuted; the frame of a level file had none.
+
+| Id | Where | Claim | Severity | State |
+|---|---|---|---|---|
+| GR23-1 | crates/nethacked-sim/src/splev/lua/mapchr.rs | Ice a file sets without `des.level_init` (the themed Ice room), by `des.replace_terrain` or by solidfill melts to a pool; C leaves `icedpool` 0 there and `melt_ice` makes a moat. The trace reader folded the two into one tile, so no replay could show it. | medium | fixed (gate 1) |
+| GR23-2 | crates/nethacked-sim/src/mkobj/species.rs | An egg born with a species and then given one by `des.object` drew its hatching time twice; C keeps the time that is left. Every later draw of the level moved. | medium | fixed (gate 1); the egg keeps its time in `hatch_at`, the merge rule and the traces read it |
+| GR23-3 | crates/nethacked-sim/src/oracle/levels/rooms.rs | The replay of a level never compared `hero_memory`, though the trace writes it and the engine holds it. | low (in part) | fixed (gate 1) |
