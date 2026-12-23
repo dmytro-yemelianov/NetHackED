@@ -15,7 +15,7 @@ use crate::splev::lua::location::{square, ANY_LOC};
 use crate::splev::lua::mapchr::{
     check_mapchr, tile_of_typ, INVALID_TYPE, MATCH_WALL, MAX_TYPE, STONE,
 };
-use crate::splev::selection::lua::l_selection_check;
+use crate::splev::selection::lua::l_selection_walked;
 use crate::splev::selection::Selection;
 use crate::terrain::SetLit;
 use crate::world::{NhRect, SimulationWorld};
@@ -143,7 +143,7 @@ fn place_of_table(lua: &mut Lua<SimulationWorld>, args: &[Value]) -> Result<Plac
     match get_table_xy_or_coord(lua, args)? {
         (-1, -1) => {
             let sel = field(lua, args, "selection");
-            l_selection_check(lua, &[sel], 1).map(|sel| Place::Sel(sel.clone()))
+            l_selection_walked(lua, &[sel], 1).map(Place::Sel)
         }
         (x, y) => Ok(Place::At(x as i32, y as i32)),
     }
@@ -173,7 +173,7 @@ fn terrain_args(
             (Place::At(x as i32, y as i32), ter)
         }
         [_, _] => {
-            let sel = l_selection_check(lua, args, 1)?.clone();
+            let sel = l_selection_walked(lua, args, 1)?;
             (Place::Sel(sel), mapchr(lua, 2)?)
         }
         [x, y, _] => {
@@ -273,7 +273,7 @@ fn squares_to_replace(
     }
     let sel = field(lua, args, "selection");
     if !sel.is_nil() {
-        return Ok(l_selection_check(lua, &[sel], 1)?.clone());
+        return l_selection_walked(lua, &[sel], 1);
     }
     let mut sel = Selection::selection_new();
     sel.selection_clear(1);

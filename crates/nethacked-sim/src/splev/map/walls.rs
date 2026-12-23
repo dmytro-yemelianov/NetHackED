@@ -8,7 +8,7 @@ use nethacked_types::{Tile, COLNO, ROWNO};
 use crate::splev::lua::args::{get_table_option, lcheck_param_table};
 use crate::splev::lua::coord::get_table_coords_or_region;
 use crate::splev::lua::location::{square, ANY_LOC};
-use crate::splev::selection::lua::l_selection_check;
+use crate::splev::selection::lua::l_selection_walked;
 use crate::splev::selection::Selection;
 use crate::world::SimulationWorld;
 
@@ -82,7 +82,7 @@ fn set_wallprop_in_selection(
             sel.selection_clear(1);
             sel
         }
-        1 => l_selection_check(lua, args, 1)?.clone(),
+        1 => l_selection_walked(lua, args, 1)?,
         _ => return Ok(Vec::new()),
     };
     sel.selection_iterate(&mut |x, y| world.sel_set_wall_property(x, y, prop));

@@ -10,16 +10,10 @@ use crate::splev::lua::args::{
 use crate::splev::lua::coord::{get_table_xy_or_coord, sp_coord_pack};
 use crate::splev::lua::location::{square, ANY_LOC, DRY, HOT, WET};
 use crate::splev::lua::mapchr::{tile_of_typ, DOOR, ROOM};
-use crate::splev::selection::lua::l_selection_check;
+use crate::splev::selection::lua::l_selection_walked;
+use crate::splev::selection::{W_EAST, W_NORTH, W_RANDOM, W_SOUTH, W_WEST};
 use crate::vault::typ::CORR;
 use crate::world::SimulationWorld;
-
-/// C `W_NORTH`, `W_SOUTH`, `W_EAST`, `W_WEST` and `W_RANDOM` (sp_lev.h).
-const W_NORTH: i32 = 1;
-const W_SOUTH: i32 = 2;
-const W_EAST: i32 = 4;
-const W_WEST: i32 = 8;
-const W_RANDOM: i32 = -1;
 
 impl SimulationWorld {
     /// One `W_*` bit.
@@ -156,7 +150,7 @@ pub fn lspo_gas_cloud(
     let (x, y) = get_table_xy_or_coord(lua, &args)?;
     let sel = if (x, y) == (-1, -1) {
         let sel = field(lua, &args, "selection");
-        Some(l_selection_check(lua, &[sel], 1)?.clone())
+        Some(l_selection_walked(lua, &[sel], 1)?)
     } else {
         None
     };

@@ -6,7 +6,6 @@ mod arrival;
 mod fragment;
 mod load;
 mod maze;
-mod points;
 mod room;
 mod terrain;
 mod walls;

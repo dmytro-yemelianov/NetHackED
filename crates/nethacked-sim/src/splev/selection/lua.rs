@@ -52,6 +52,15 @@ pub fn l_selection_check<'a>(
     sel.ok_or_else(|| Error::msg("Selection error"))
 }
 
+/// The selection of a file at `args`' `n`, to be walked while the world changes. C walks the
+/// file's own value, which leaves its bounds right (`selection_iterate`, `selection_getbounds`);
+/// what the file does with it later reads them.
+pub fn l_selection_walked(lua: &mut State, args: &[Value], n: usize) -> Result<Selection, Error> {
+    let sel = l_selection_check(lua, args, n)?;
+    sel.selection_recalc_bounds();
+    Ok(sel.selection_clone())
+}
+
 /// C frees the squares when the value is collected; here the interpreter does, and this is what
 /// a file gets that calls `__gc` itself.
 // C: nhlsel.c l_selection_gc

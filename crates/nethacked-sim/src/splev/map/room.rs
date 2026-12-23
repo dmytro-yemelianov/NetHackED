@@ -10,12 +10,9 @@ use crate::splev::lua::args::{
 };
 use crate::splev::lua::coord::get_table_coords_or_region;
 use crate::splev::lua::location::{square, ANY_LOC};
-use crate::splev::selection::lua::l_selection_check;
+use crate::splev::selection::{lua::l_selection_check, W_ANY};
 use crate::splev::thing::{get_table_roomtype_opt, l_push_mkroom_table};
 use crate::world::SimulationWorld;
-
-/// C `W_ANY` (sp_lev.h).
-const W_ANY: i32 = 0xf;
 
 /// The fields of `des.region`'s table.
 struct RegionArgs {

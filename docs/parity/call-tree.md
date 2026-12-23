@@ -15,12 +15,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | M6c | 72 | 18 | 54 | 2,144 | 11 | 18 |
 | M7 | 990 | 366 | 624 | 28,173 | 260 | 184 |
 | M8 | 262 | 28 | 234 | 10,120 | 19 | 31 |
-| ui | 1185 | 175 | 1010 | 29,877 | 9 | 57 |
-| **all** | 5075 | 2434 | 2641 | 95,488 | 377 | 861 |
+| ui | 1185 | 176 | 1009 | 29,838 | 9 | 57 |
+| **all** | 5075 | 2435 | 2640 | 95,449 | 377 | 861 |
 
 ## The plan's tree (M6b)
 
-415 functions on the cards' **Ports** lines, 196 ported; 56 calls their Rust does not make and no marker excuses (18 observable, the rest silent; silent ones in italics); 28 unported functions they reach (1,397 C lines), 0 of them without an owner.
+415 functions on the cards' **Ports** lines, 197 ported; 56 calls their Rust does not make and no marker excuses (18 observable, the rest silent; silent ones in italics); 28 unported functions they reach (1,397 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -76,7 +76,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### E1
 
-55 ports, 53 ported, 16 missing calls, 1 unported functions reached.
+55 ports, 54 ported, 16 missing calls, 1 unported functions reached.
 
 | Port | Missing calls |
 |---|---|

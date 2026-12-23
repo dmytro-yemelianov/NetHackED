@@ -163,11 +163,9 @@ fn l_selection_match(lua: &mut State, world: &mut SimulationWorld, args: Vec<Val
     }
     let mapstr = lua.check_str(args.first(), 1)?;
     let mut mf = MapFragment::mapfrag_fromstr(&String::from_utf8_lossy(&mapstr));
-    // C's mapfrag_error, whose other two texts come with the rest of the fragments (L2)
-    let Some(fragment) = &mf else {
-        // the stub has no world to tell it entered
-        world.entered_stub("mapfrag_fromstr");
-        return Err(nhl_error(lua, "mapfragment error"));
+    let error = MapFragment::mapfrag_error(mf.as_ref());
+    let Some(fragment) = mf.as_ref().filter(|_| error.is_none()) else {
+        return Err(nhl_error(lua, error.unwrap_or("mapfragment error")));
     };
     let mut sel = Selection::selection_new();
     let (wid, hei) = (sel.wid, sel.hei);
