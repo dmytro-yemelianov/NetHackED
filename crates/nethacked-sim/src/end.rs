@@ -6,7 +6,7 @@
 use std::collections::BTreeMap;
 
 use nethacked_arena::ActorRecord;
-use nethacked_core::{level_depth, shown_level};
+use nethacked_core::shown_level;
 use nethacked_data::MonsterSpeciesId;
 use nethacked_i18n::Messages;
 use nethacked_types::Locale;
@@ -275,6 +275,9 @@ impl SimulationWorld {
     /// The number C shows for the hero's level (`In_quest(&u.uz) ?
     /// dunlev(&u.uz) : depth(&u.uz)`).
     pub fn shown_level(&self) -> i32 {
+        if self.made_dungeon().is_some() && !self.In_quest(self.u_uz()) {
+            return self.cur_depth();
+        }
         shown_level(self.current_branch, self.depth)
     }
 
@@ -437,7 +440,7 @@ impl SimulationWorld {
             how,
             killer,
             turn: self.scheduler.turn,
-            depth: level_depth(self.current_branch, self.depth),
+            depth: self.cur_depth(),
             deepest,
             maxlvl: self.deepest_lev_reached(true, self.current_branch, self.depth),
             score,

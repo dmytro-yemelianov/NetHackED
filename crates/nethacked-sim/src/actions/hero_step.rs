@@ -77,6 +77,7 @@ impl SimulationWorld {
             from,
             to,
         }];
+        self.earth_sense(&mut events);
         self.m_postmove_effect(self.player_id, &mut events);
         self.reset_occupations();
         self.run_stops_on(to);

@@ -1,12 +1,15 @@
 //! C `dungeon.c`: the moves between the levels of the dungeon. D1's.
 
 use nethacked_arena::DLevel;
-use nethacked_types::BranchId;
+use nethacked_i18n::{makeplural, Messages};
+use nethacked_types::{BranchId, Tile};
 
 use crate::actions::stairs::goto::Arrival;
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
-use crate::world::SimulationWorld;
+use crate::trap::parts::Part;
+use crate::world::{say, SimulationWorld};
+use crate::RaceId;
 
 impl SimulationWorld {
     /// C `goto_level(&newlevel, at_stairs, falling, FALSE)`.
@@ -112,6 +115,25 @@ impl SimulationWorld {
             dnum: src.dnum,
             dlevel: dlevel.min(bottom).max(1) as i16,
         };
+    }
+
+    /// C `earth_sense()`: a dwarf on her own feet senses what is buried under them. C calls it
+    /// at the end of `u_on_newpos`, which tells no lines here, so its callers do.
+    // C: dungeon.c earth_sense
+    pub(crate) fn earth_sense(&self, events: &mut Vec<GameEvent>) {
+        let own_feet = self.hero_race == RaceId::Dwarf
+            && self.usteed().is_none()
+            && !self.flying()
+            && !self.levitation()
+            && self.hero.polymorph.is_none();
+        let at = self.hero_coord();
+        if !own_feet || !matches!(self.level.get_tile(at), Tile::Corr | Tile::Room) {
+            return;
+        }
+        if self.buriedobjlist().iter().any(|&(_, c)| c == at) {
+            let feet = makeplural(self.body_part(self.player_id, Part::Foot));
+            say(events, &Messages::sense_something_below(&feet, self.locale));
+        }
     }
 
     /// C `find_hell(lev)`: the gateway to Gehennom.

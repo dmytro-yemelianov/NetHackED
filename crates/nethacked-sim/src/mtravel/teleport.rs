@@ -24,8 +24,7 @@ impl SimulationWorld {
     /// shuffled here, and last a square that only `goodpos` takes. False
     /// when there is none. A monster in column 0 is arriving from elsewhere.
     // not modelled: the steed, whose teleport takes the hero along (M7); the
-    // ladders of the Wizard's tower, which no level has (M6c); the debug choice of
-    // a place, `control_mon_tele`, which keeps C's `false`
+    // debug choice of a place, `control_mon_tele`, which keeps C's `false`
     // C: teleport.c rloc
     pub fn rloc(&mut self, mon: ActorId, flags: u32, events: &mut Vec<GameEvent>) -> bool {
         if self.is_usteed(mon) {
@@ -45,7 +44,13 @@ impl SimulationWorld {
         if m.mon.iswiz && m.coord.x != 0 {
             // Wizard, not just arriving: if he teleports away to heal, try the up
             // staircase, to block the player's escaping before he's healed
-            let stway = self.stairway_find_forwiz(true);
+            let stway = if !self.in_w_tower_at(self.hero_coord()) {
+                self.stairway_find_forwiz(false, true)
+            } else if self.stairway_find_forwiz(true, false).is_none() {
+                self.stairway_find_forwiz(true, true) // bottom of tower
+            } else {
+                self.stairway_find_forwiz(true, false)
+            };
             if let Some(at) = stway.filter(|&at| self.goodpos_mon(at, mon, MmFlags::NONE)) {
                 return Some(at);
             }
@@ -86,10 +91,20 @@ impl SimulationWorld {
         backup
     }
 
-    /// C `stairway_find_forwiz(FALSE, up)`: the stairs that go `up` in this dungeon, not
-    /// a branch's.
+    /// C `stairway_find_forwiz(isladder, up)`: the stairs or the ladder that go `up` in this
+    /// dungeon, not a branch's.
     // C: teleport.c stairway_find_forwiz
-    fn stairway_find_forwiz(&self, up: bool) -> Option<Coord> {
+    fn stairway_find_forwiz(&self, isladder: bool, up: bool) -> Option<Coord> {
+        if self.made_dungeon().is_some() {
+            let here = self.u_uz().dnum;
+            let mut stairs = self.level.stairs.iter();
+            let found =
+                stairs.find(|s| s.isladder == isladder && s.up == up && s.tolev.0 == here)?;
+            return Coord::new(found.sx as usize, found.sy as usize);
+        }
+        if isladder {
+            return None; // the engine's own levels have none
+        }
         let at = match up {
             true => self.level.stairs_up,
             false => self.level.stairs_down,
@@ -99,7 +114,6 @@ impl SimulationWorld {
 
     /// C `rloc_pos_ok(x, y, mtmp)`: whether `mon` may come to `c` by a
     /// teleport or a fall: `goodpos` with `onscary`.
-    // not modelled: On_W_tower_level, inside or outside as before (M6b)
     // C: teleport.c rloc_pos_ok
     pub(crate) fn rloc_pos_ok(&mut self, c: Coord, mon: ActorId) -> bool {
         if !self.goodpos_mon(c, mon, MmFlags::GP_CHECKSCARY) {
@@ -108,7 +122,12 @@ impl SimulationWorld {
         let from = self.arena.actors[mon].coord;
         if from.x == 0 {
             // no current location: a migrating monster arrives, with C's
-            // flags in the row, bit 0 for one that moves up
+            // flags in the row, bit 0 for one that moves up, bit 1 for one that was inside the
+            // Wizard's Tower
+            let tower = self.level.dndest.and_then(|d| d.exclude);
+            if let Some(tower) = tower.filter(|_| self.On_W_tower_level(self.u_uz())) {
+                return (from.y & 2 != 0) == tower.within(c);
+            }
             let up = from.y & 1 != 0;
             let dest = if up {
                 self.level.updest
@@ -238,6 +257,7 @@ impl SimulationWorld {
         if self.plight.uswallow {
             let at = self.hero_coord();
             self.u_on_newpos(c);
+            self.earth_sense(events);
             events.extend(self.check_special_room(false, at, c));
         } else if dist2(c, self.hero_coord()) >= 3 {
             self.unstuck(mon, events);

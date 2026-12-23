@@ -410,8 +410,7 @@ impl SimulationWorld {
         how: Option<K>,
         events: &mut Vec<GameEvent>,
     ) {
-        // C On_W_tower_level: the levels of the Wizard's Tower
-        let w_tower = self.current_branch == BranchId::WizardsTower;
+        let w_tower = self.On_W_tower_level(self.u_uz());
         if self.tele_restrict(mon, events) {
             // mysterious force...
             if let (true, Some(how)) = (vismon, how) {

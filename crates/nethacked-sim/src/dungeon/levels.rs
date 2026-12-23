@@ -3,7 +3,7 @@
 
 use nethacked_arena::DLevel;
 use nethacked_core::branch_entrance_depth;
-use nethacked_types::BranchId;
+use nethacked_types::{BranchId, Coord};
 
 use super::{Branch, Dungeon, SLevel};
 use crate::world::SimulationWorld;
@@ -132,6 +132,11 @@ impl SimulationWorld {
             let within = |lo: usize, at: i32, hi: usize| (lo as i32..=hi as i32).contains(&at);
             within(tower.x1, x, tower.x2) && within(tower.y1, y, tower.y2)
         })
+    }
+
+    /// C `In_W_tower(c.x, c.y, &u.uz)`.
+    pub(crate) fn in_w_tower_at(&self, c: Coord) -> bool {
+        self.In_W_tower(c.x as i32, c.y as i32, self.u_uz())
     }
 
     /// C `In_mines(lev)`.

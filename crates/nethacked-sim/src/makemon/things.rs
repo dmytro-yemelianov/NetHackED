@@ -2,7 +2,6 @@
 //! function for each case of the switch, in C's order of draws.
 
 use nethacked_data::{mondata, ItemKindId as K, MonsterSpeciesId as M};
-use nethacked_types::BranchId;
 
 use super::outfit::Outfit;
 use crate::ObjectTimerTarget;
@@ -179,7 +178,7 @@ impl Outfit<'_> {
     // not modelled: the candle that burns down (begin_burn's timer, M7)
     // C: makemon.c m_initinv, S_GNOME
     pub(super) fn gnome_candle(&mut self) {
-        let mines = self.w.current_branch == BranchId::GnomishMines && self.w.in_mklev;
+        let mines = self.w.In_mines(self.w.u_uz()) && self.w.in_mklev;
         if self.rn2(if mines { 20 } else { 60 }) != 0 {
             return;
         }

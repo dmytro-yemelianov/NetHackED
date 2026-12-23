@@ -10,6 +10,8 @@ mod queries;
 mod state;
 mod travel;
 
+pub(crate) use queries::{branch_level, d_level};
+
 pub use mapseen::{Cemetery, MapSeen, MapSeenFeat, MapSeenFlags, MapSeenRoom};
 pub use state::{Branch, BranchType, DFlags, DgnTopology, Dungeon, DungeonDef, SLevel};
 

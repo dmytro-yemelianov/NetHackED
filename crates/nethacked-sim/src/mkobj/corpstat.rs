@@ -2,7 +2,6 @@
 //! and statues.
 
 use nethacked_arena::{ActorId, ActorRecord, ItemId, ItemLocation, SavedMonsterTraits};
-use nethacked_core::level_depth;
 use nethacked_data::corpses::{CorpseTimeoutRecipe as Recipe, CorpseTimerOperation as Op};
 use nethacked_data::monsters::CorpseTimeoutPolicy;
 use nethacked_data::{ItemKindId as K, MonsterDef, MonsterSpeciesId as M, ObjIdx};
@@ -45,7 +44,7 @@ impl SimulationWorld {
             .into_iter()
             .find(|id| self.arena.items[*id].class == ItemClass::Coin);
         let amount = if amount == 0 {
-            let depth = level_depth(self.current_branch, self.depth);
+            let depth = self.cur_depth();
             let mul = self.rnd(30 / (12 - depth).max(2) as u32);
             let difficulty = self.level_difficulty(self.current_branch, self.depth);
             1 + self.rnd(difficulty as u32 + 2) * mul

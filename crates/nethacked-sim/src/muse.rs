@@ -19,7 +19,6 @@ mod offense_use;
 mod precheck;
 mod scroll_earth;
 mod tele_level;
-pub(crate) use tele_level::depth_range;
 
 pub(crate) use escape::MIGR_RANDOM;
 pub(crate) use offense_use::bz_ofs_wan;
@@ -299,7 +298,7 @@ impl SimulationWorld {
             && !self.is_botlevel()
             && !endgame
             && !wet
-            && (!vlad || self.current_branch != BranchId::VladsTower)
+            && !(vlad && self.In_V_tower(self.u_uz()))
     }
 
     /// C `m_use_healing(mon)`: the best healing potion it carries.

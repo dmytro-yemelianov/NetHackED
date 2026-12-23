@@ -6,7 +6,7 @@ use nethacked_data::mflags::{
     M2_DEMON, M2_DWARF, M2_ELF, M2_GIANT, M2_GNOME, M2_HUMAN, M2_ORC, M2_UNDEAD, M2_WERE,
 };
 use nethacked_i18n::capitalize_first;
-use nethacked_types::{BranchId, Coord};
+use nethacked_types::Coord;
 
 use crate::carry_over::migr;
 use crate::events::GameEvent;
@@ -119,7 +119,7 @@ impl SimulationWorld {
     /// objects meant for its kind.
     // C: dokick.c deliver_obj_to_mon
     pub(crate) fn deliver_obj_to_mon(&mut self, mon: ActorId, cnt: i32, deliverflags: u32) {
-        let at_crime_scene = self.current_branch == BranchId::GnomishMines;
+        let at_crime_scene = self.In_mines(self.u_uz());
         let maxobj = if deliverflags & DF_RANDOM != 0 && cnt > 1 {
             self.rnd(cnt as u32)
         } else if deliverflags & DF_ALL != 0 {
