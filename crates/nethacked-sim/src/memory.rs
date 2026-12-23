@@ -18,7 +18,7 @@ use nethacked_data::{
     map_glyph, monster_color, ItemKindId as K, MonsterSpeciesId, ObjIdx, NO_COLOR,
 };
 use nethacked_dungeon::Posed;
-use nethacked_types::{Coord, DoorState, ItemClass, Tile, TrapType};
+use nethacked_types::{Coord, DbUnder, DoorState, ItemClass, Tile, TrapType};
 
 use crate::actions::equipment::resolve_item_def;
 use crate::SimulationWorld;
@@ -316,7 +316,7 @@ impl SimulationWorld {
     /// [`Self::terrain_sym`] of a square seen from the sides `seenv`.
     // C: display.c back_to_glyph
     pub(crate) fn terrain_sym_from(&self, c: Coord, seenv: u8) -> usize {
-        let horizontal = self.in_horizontal_wall(c);
+        let horizontal = self.rm_horizontal(c);
         match self.level.get_tile(c) {
             Tile::Stone => S_stone,
             Tile::Wall { .. } | Tile::SecretDoor { .. } => self.wall_sym(c, seenv),
@@ -328,13 +328,23 @@ impl SimulationWorld {
             Tile::BranchStairs { up: true, .. } => S_brupstair,
             Tile::BranchStairs { up: false, .. } => S_brdnstair,
             Tile::Altar { .. } => S_altar,
+            Tile::DrawbridgeWall if horizontal => S_hcdbridge,
+            Tile::DrawbridgeWall => S_vcdbridge,
+            Tile::Drawbridge { open: true, .. } if horizontal => S_hodbridge,
             Tile::Drawbridge { open: true, .. } => S_vodbridge,
-            Tile::Drawbridge { open: false, .. } | Tile::DrawbridgeWall => S_vcdbridge,
+            // a raised bridge shows what it spans
+            Tile::Drawbridge { under, .. } => match under {
+                DbUnder::Moat => S_pool,
+                DbUnder::Lava => S_lava,
+                DbUnder::Ice => S_ice,
+                DbUnder::Floor => S_room,
+            },
             tile => water_or_furniture_sym(tile),
         }
     }
 
-    /// C `rm.horizontal` of a door: its west or east neighbour is a horizontal wall.
+    /// [`Self::rm_horizontal`] of a level that was not made with it: a door's west or east
+    /// neighbour is a horizontal wall.
     pub(crate) fn in_horizontal_wall(&self, c: Coord) -> bool {
         let wall = |x: Option<usize>| {
             x.and_then(|x| Coord::new(x, c.y))
