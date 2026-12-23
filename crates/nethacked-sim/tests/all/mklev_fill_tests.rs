@@ -52,6 +52,10 @@ fn engines(depth: usize, mut draws: Vec<Draw>) -> Vec<Draw> {
             .iter()
             .any(|f| d.site.starts_with(f))
     });
+    // get_rnd_text of an epitaph is handed rn2 itself, whose draw the trace names RND
+    for d in draws.iter_mut().filter(|d| d.func == "RND") {
+        d.func = "rn2".into();
+    }
     let at = |draws: &[Draw], s: &str| draws.iter().position(|d| d.site.starts_with(s));
     // random_engraving: the graffiti's text and place (M7)
     while let Some(from) = at(&draws, "random_engraving") {
@@ -154,7 +158,7 @@ fn lines(w: &SimulationWorld) -> Vec<String> {
 }
 
 /// Where the engine leaves C's draws before the end, and why.
-const STOPS: [(&str, &str, &str); 4] = [
+const STOPS: [(&str, &str, &str); 3] = [
     ("level-traps-6", "fill_ordinary_room mklev.c:1040", ORACLE),
     (
         "level-traps-altar",
@@ -163,11 +167,6 @@ const STOPS: [(&str, &str, &str); 4] = [
     ),
     // the stairs that C has on this level take the first square
     ("level-traps-9", "somey mkroom.c:674", ORACLE),
-    (
-        "level-traps-grave",
-        "pick_room mkroom.c:237",
-        "mkzoo (M6b, card R1)",
-    ),
 ];
 const ORACLE: &str = "the dungeon of C: where the Oracle and Sokoban are (M6c)";
 

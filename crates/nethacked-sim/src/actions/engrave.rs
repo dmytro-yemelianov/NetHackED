@@ -57,7 +57,7 @@ impl SimulationWorld {
     /// one with chance `1 / (1 + 50 / (cnt + 1))`; burned text only on ice
     /// or by magic, half the time. Rust wears an engraving by whole steps
     /// (`Engraving::smudge`), not C's character rubouts (`wipeout_text`).
-    // not modelled: wipeout_text and its table rubouts[] (M7)
+    // not modelled: wipeout_text and its table rubouts[] (M6b)
     // C: engrave.c wipe_engr_at
     pub(crate) fn wipe_engr_at(&mut self, at: Coord, cnt: u32, magical: bool) -> Vec<GameEvent> {
         let Some(medium) = self.level.engravings.get(&at).map(|e| e.medium) else {

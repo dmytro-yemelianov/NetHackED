@@ -181,7 +181,7 @@ const STOPS: [(&str, usize, &str, &str); 22] = [
     ("shop-dwarf", 11, "src/makemon/", "M6b, card Q1: sp_lev.c nomongen, a level without random monsters"),
     ("shop-food", 0, "src/makemon/", "M6b, card Q1: sp_lev.c nomongen, a level without random monsters"),
     ("shop-general", 8, "src/makemon/", "M6b, card Q1: sp_lev.c nomongen, a level without random monsters"),
-    ("shop-giant", 19, "wipeout_text", "M7: the rubouts of an engraving"),
+    ("shop-giant", 19, "wipeout_text", "M6b, card M2: the rubouts of an engraving"),
     ("shop-leave", 7, "src/makemon/", "M6b, card Q1: sp_lev.c nomongen, a level without random monsters"),
     ("shop-pay-leave", 8, "effects/tele.rs", "M8: the debug mode, in which every scroll of teleportation asks where"),
     ("shop-pickaxe", 5, "src/makemon/", "M6b, card Q1: sp_lev.c nomongen, a level without random monsters"),

@@ -19,7 +19,7 @@ The board of M6a is in the git history (`00ea4416`); its reports are in `~/.cach
 | X2 | oracle | Sonnet | done | 9a110306 | wave 0, after X1 |
 | G1 | glue | Opus | done | 4a2c9d9a | wave 0, after X1's commit |
 | D1 | dungeon | Opus | done | 4f553863 | wave 1 |
-| R1 | dungeon | Opus | running | | wave 1 |
+| R1 | dungeon | Opus | done | 110ce8b0 | wave 1 |
 | S2 | sim | Opus | done | 6aae5ac9 | wave 1: the look of walls, found by X0 |
 | E1 | select | Opus | done | 80949789 | wave 1 |
 | L1 | level | Opus | done | cccb2b08 | wave 1 |
@@ -29,7 +29,7 @@ The board of M6a is in the git history (`00ea4416`); its reports are in `~/.cach
 | M1 | maze | Opus | running | | wave 1 |
 | M2 | maze | Opus | waits | | wave 1, after M1 |
 | Y0-oracle | oracle | Sonnet | running | | the gate 0 review: the level replay excuses too much |
-| Y0-sim | sim | Opus | done | 64b870ac | the gate 0 review |
+| Y0-sim | sim | Opus | done | 7fa6aa5f | the gate 0 review |
 | Y0-lua | lua | Sonnet | running | | the gate 0 review |
 | I1 | fix | Sonnet | waits | | gate 1 |
 | C1 | sim | Sonnet | waits | | wave 2 |

@@ -311,6 +311,8 @@ altarmask = { rust = "Tile::Altar", seen = "crates/nethacked-types/src/tile.rs T
 # From the `map:` lines of report L2
 "gm.min_rx" = { rust = "self.flooded_bounds({0}, {1}, {2})", seen = "crates/nethacked-sim/src/splev/map/room.rs flooded_bounds" }
 "svl.level.flags.corrmaze" = { rust = "self.level.flags.corrmaze", seen = "crates/nethacked-sim/src/splev/map/maze.rs corrmaze" }
+# From the `map:` lines of report R1
+"sysopt.tt_oname_maxrank" = { rust = "TT_ONAME_MAXRANK", seen = "crates/nethacked-sim/src/mdeath/form.rs TT_ONAME_MAXRANK" }
 
 [call]
 # M4 object state (X1)
@@ -746,6 +748,13 @@ flip_worm_segs_vertical = { rust = "self.flip_worm_segs_vertical({0}, {1}, {2})"
 flip_worm_segs_horizontal = { rust = "self.flip_worm_segs_horizontal({0}, {1}, {2})", seen = "crates/nethacked-sim/src/worm/segs.rs flip_worm_segs_horizontal" }
 # From the `map:` lines of report L3
 engr_at = { rust = "self.level.engravings.get(&Coord::new_unchecked({0} as usize, {1} as usize))", seen = "crates/nethacked-sim/src/splev/thing/furniture.rs lspo_engraving" }
+# From the `map:` lines of report R1
+fill_zoo = { rust = "self.fill_zoo({0}, events)", seen = "crates/nethacked-sim/src/mklev/zoo.rs fill_zoo" }
+mkzoo = { rust = "self.mkzoo({0}, events)", seen = "crates/nethacked-sim/src/mklev/zoo.rs mkzoo" }
+mkswamp = { rust = "self.mkswamp(events)", seen = "crates/nethacked-sim/src/mklev/zoo.rs mkswamp" }
+morguemon = { rust = "self.morguemon()", seen = "crates/nethacked-sim/src/mklev/zoo.rs morguemon" }
+squadmon = { rust = "self.squadmon()", seen = "crates/nethacked-sim/src/mklev/zoo.rs squadmon" }
+mk_tt_object = { rust = "self.mk_tt_object({0}, {1})", seen = "crates/nethacked-sim/src/dig/grave.rs mk_tt_object" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle
