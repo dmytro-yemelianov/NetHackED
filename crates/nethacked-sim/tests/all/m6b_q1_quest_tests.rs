@@ -1,12 +1,12 @@
 //! Card Q1: the texts of `quest.lua` where the engine tells of the Quest (C quest.c, questpgr.c).
 
-use nethacked_arena::ActorId;
+use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_core::QuestProgress;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_sim::mon_types::MmFlags;
 use nethacked_sim::oracle::Draw;
 use nethacked_sim::{ActionAst, SimulationWorld};
-use nethacked_types::{BranchId, Coord};
+use nethacked_types::{BranchId, Coord, Direction, TrapType};
 
 use crate::elements_tests::lines;
 
@@ -100,6 +100,55 @@ fn the_dead_leader_does_not_keep_her_from_the_stairs() {
     let of_leader = |l: &String| l.contains("This will not do") || l.contains("Norn");
     assert!(!told.iter().any(of_leader), "{told:?}");
     assert_eq!(w.quest_state.progress, QuestProgress::Unassigned);
+}
+
+/// She has killed her nemesis and held the Orb of Fate; `then` is what became of it, and of her
+/// leader. She leaves the Quest by its portal: whether that was the end of it.
+fn leaves_the_quest(then: impl Fn(&mut SimulationWorld, ItemId)) -> bool {
+    let mut w = at_home();
+    w.quest_state.progress = QuestProgress::Assigned;
+    nethacked_core::attack_nemesis(&mut w.quest_state, 9999);
+    let orb = pack::carry(&mut w, K::ART_ORB_OF_FATE, 1);
+    then(&mut w, orb);
+    let hero = w.player_id;
+    w.arena.actors.retain(|id, _| id == hero);
+    let mut traps = w.level.traps.values();
+    let portal = traps.find(|t| t.trap_type == TrapType::MagicPortal);
+    let portal = portal.expect("the way out of the Quest").coord;
+    drop(traps);
+    let ways = [
+        (Direction::East, Direction::West),
+        (Direction::West, Direction::East),
+        (Direction::North, Direction::South),
+        (Direction::South, Direction::North),
+    ];
+    let mut ways = { ways.into_iter() }.filter_map(|(from, to)| Some((to, portal.step(from)?)));
+    let (to, beside) = ways.find(|&(_, c)| w.level.is_passable(c)).unwrap();
+    w.arena.actors[hero].coord = beside;
+    let told = lines(&w.step_player_action(ActionAst::Move(to)));
+    assert_ne!(w.current_branch, BranchId::Quest, "{told:?}");
+    let done = w.quest_state.progress == QuestProgress::Completed;
+    let offered = "As you approach, the Norn rises and touches the Orb of Fate.";
+    assert_eq!(told.iter().any(|l| l == offered), done, "{told:?}");
+    done
+}
+
+// C: quest.c chat_with_leader (u.uhave.questart), invent.c freeinv_core, which clears it
+#[test]
+fn the_quest_is_done_only_with_its_artifact_in_her_pack() {
+    assert!(leaves_the_quest(|_, _| ()));
+    assert!(!leaves_the_quest(|w, orb| {
+        w.arena.items[orb].location = ItemLocation::Floor(w.level.stairs_down);
+    }));
+    assert!(!leaves_the_quest(|w, orb| {
+        w.arena.items[orb].location = ItemLocation::CarriedBy(leader(w));
+    }));
+    assert!(!leaves_the_quest(|w, orb| {
+        let sack = pack::carry(w, K::SACK, 1);
+        w.arena.items[orb].location = ItemLocation::InContainer(sack);
+    }));
+    // no one is left to take it from her
+    assert!(!leaves_the_quest(|w, _| w.quest_state.killed_leader = true));
 }
 
 // C: mon.c xkilled: artifact_exists(otmp, safe_oname(otmp), FALSE, ONAME_NO_FLAGS), then delobj

@@ -251,16 +251,15 @@ impl SimulationWorld {
         refused
     }
 
-    /// The hero who leaves the Quest's home with its artifact has done her Quest.
+    /// The hero who leaves the Quest's home with its artifact in her pack (C `u.uhave.questart`)
+    /// has done her Quest, if her leader lives to take it.
     // not modelled: quest.c's `finish_quest` before the leader (M8)
     fn quest_done(&mut self, events: &mut Vec<GameEvent>) {
+        let has = { self.invent().into_iter() }.any(|o| self.is_quest_artifact(o));
         let state = &mut self.quest_state;
-        if state.progress != nethacked_core::QuestProgress::NemesisDefeated
-            || state.artifact_location != nethacked_core::ArtifactLocation::CarriedByHero
-        {
+        if !has || state.killed_leader || !nethacked_core::return_to_leader_with_artifact(state) {
             return;
         }
-        nethacked_core::return_to_leader_with_artifact(state);
         self.qt_pager("offeredit", events);
         if self
             .m_carrying(self.player_id, ItemKindId::BELL_OF_OPENING)
