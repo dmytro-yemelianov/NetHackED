@@ -9,8 +9,11 @@ use super::oracle_levels::assert_replays;
 /// The trace and the draws that agree before another card's stub. Not here, as they part after
 /// the stub and not at it: Cav-loca, Ran-loca, Sam-filb, bigrm-1 and minend-3, where C's place
 /// of an object agrees with that of the engine's next trap (lspo_object, E1), and Wiz-loca,
-/// where a door is put on a room without its bounds (flood_fill_rm).
-const MAPS_FIRST: [(&str, usize); 35] = [
+/// where a door is put on a room without its bounds (flood_fill_rm). Tou-strt and
+/// minetn-5 are not here until card L4 fills `create_monster`: the draw after that stub is
+/// find_montype's `rn2(2)`, which the flip's `rn2(2)` meets by accident, so that the replay
+/// parts one draw late.
+const MAPS_FIRST: [(&str, usize); 33] = [
     ("Arc-strt", 3),
     ("Bar-goal", 3),
     ("Bar-loca", 3),
@@ -29,13 +32,11 @@ const MAPS_FIRST: [(&str, usize); 35] = [
     ("Sam-goal", 4),
     ("Sam-loca", 3),
     ("Sam-strt", 3),
-    ("Tou-strt", 3),
     ("Wiz-goal", 3),
     ("Wiz-strt", 3),
     ("fire", 3),
     ("minend-1", 9),
     ("minend-2", 8),
-    ("minetn-5", 6),
     ("soko1-1", 3),
     ("soko2-1", 3),
     ("soko2-2", 3),

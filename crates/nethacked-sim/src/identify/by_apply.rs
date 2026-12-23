@@ -10,6 +10,7 @@ use nethacked_i18n::Messages;
 use nethacked_types::Buc;
 
 use crate::events::GameEvent;
+use crate::mon_types::MmFlags;
 use crate::sight::UTrapType;
 use crate::world::{say, SimulationWorld};
 
@@ -48,8 +49,7 @@ impl SimulationWorld {
 
     /// `use_bell`'s charged Bell of Opening. Whether it wakes those near her.
     // not modelled: openit, what it opens around her or in her engulfer, with
-    // `unpunish` of a hero on a chain; mkundead of a cursed one; findit of an
-    // uncursed one; "Nothing happens" when these find nothing (M7)
+    // `unpunish` of a hero on a chain; findit of an uncursed one; "Nothing happens" when these find nothing (M7)
     // C: apply.c use_bell
     fn charged_bell(
         &mut self,
@@ -60,11 +60,15 @@ impl SimulationWorld {
     ) -> bool {
         self.consume_obj_charge(obj, true, events);
         let buc = self.arena.items[obj].buc;
-        if self.plight.uswallow || buc == Buc::Cursed {
-            if self.plight.uswallow && buc == Buc::Cursed {
+        if self.plight.uswallow {
+            if buc == Buc::Cursed {
                 say(events, Messages::nothing_happens(self.locale));
             }
-            return !self.plight.uswallow;
+            return false;
+        }
+        if buc == Buc::Cursed {
+            self.mkundead(self.hero_coord(), false, MmFlags::NO_MINVENT, events);
+            return true;
         }
         if invoking {
             say(events, &Messages::issues_shrill_sound(name, self.locale));

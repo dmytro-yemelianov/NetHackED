@@ -184,9 +184,11 @@ const DIRS: [Direction; 8] = [
 // the first level; the commit before 65b12458 has the old values.
 // M6b S1: all four runs move with the bots' route (arena/route.rs), which no longer repeats a step
 // refused without taking time (a boulder, a hole); with that file of 64a6a86f the old values pass.
+// M6b R1: runs 1 and 2 move with the zoos and swamps (mkroom.c mkzoo, mkswamp); with these two calls
+// taken out of `do_mkroom` the old values pass.
 const EXPECTED_RUNS: [u64; 4] = [
-    16_639_244_120_884_035_810,
-    9_296_660_197_866_498_387,
+    10_011_662_654_875_641_126,
+    1_885_214_136_520_913_677,
     912_766_011_268_912_791,
     15_501_259_130_584_224_106,
 ];

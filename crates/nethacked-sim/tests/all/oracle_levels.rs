@@ -30,7 +30,7 @@ pub(super) fn names(prefix: &str) -> Vec<String> {
     out
 }
 
-fn trace(name: &str) -> LevelTrace {
+pub(super) fn trace(name: &str) -> LevelTrace {
     LevelTrace::parse(&oracle::load(&format!("levels/{name}")))
 }
 

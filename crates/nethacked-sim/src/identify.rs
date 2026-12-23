@@ -10,6 +10,7 @@ mod by_read;
 mod by_scroll;
 mod by_use;
 mod by_zap;
+mod deadbook;
 mod hard_book;
 
 use nethacked_arena::ItemId;

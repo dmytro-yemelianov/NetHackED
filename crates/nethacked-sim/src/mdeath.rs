@@ -5,7 +5,7 @@ mod burst;
 mod detach;
 mod die;
 mod drop;
-mod form;
+pub(crate) mod form;
 mod grow;
 mod save;
 mod shape;
