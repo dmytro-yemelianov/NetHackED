@@ -2,6 +2,7 @@
 
 mod baalz;
 mod booty;
+mod bubbles;
 mod maze;
 mod region;
 mod special;

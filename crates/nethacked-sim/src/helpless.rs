@@ -107,6 +107,8 @@ pub enum MultiReason {
     ScaredByRattling,
     /// dig.c use_pick_axe2: "stuck in a spider web".
     StuckInAWeb,
+    /// timeout.c do_storms.
+    HidingFromThunderstorm,
     /// uhitm.c dynamic_multi_reason: the text names the monster.
     Dynamic(DynamicReason),
 }
@@ -132,6 +134,7 @@ impl MultiReason {
             MultiReason::Fainted => "fainted",
             MultiReason::ScaredByRattling => "scared by rattling",
             MultiReason::StuckInAWeb => "stuck in a spider web",
+            MultiReason::HidingFromThunderstorm => "hiding from thunderstorm",
             MultiReason::Dynamic(why) => &why.text,
         }
     }

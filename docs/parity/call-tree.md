@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1696 | 532 | 18,325 | 58 | 500 |
+| done | 2228 | 1699 | 529 | 18,203 | 58 | 504 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
-| M6c | 72 | 49 | 23 | 850 | 7 | 21 |
-| M7 | 990 | 374 | 616 | 27,646 | 267 | 190 |
+| M6c | 72 | 55 | 17 | 608 | 2 | 25 |
+| M7 | 990 | 375 | 615 | 27,600 | 267 | 190 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 34 |
 | ui | 1185 | 185 | 1000 | 29,480 | 9 | 73 |
-| **all** | 5075 | 2667 | 2408 | 86,643 | 362 | 877 |
+| **all** | 5075 | 2677 | 2398 | 86,233 | 357 | 885 |
 
 ## The plan's tree (M6c)
 
-63 functions on the cards' **Ports** lines, 5 ported; 21 calls their Rust does not make and no marker excuses (8 observable, the rest silent; silent ones in italics); 11 unported functions they reach (287 C lines), 0 of them without an owner.
+63 functions on the cards' **Ports** lines, 15 ported; 29 calls their Rust does not make and no marker excuses (8 observable, the rest silent; silent ones in italics); 11 unported functions they reach (287 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -118,7 +118,16 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### W1
 
-10 ports, 0 ported, 0 missing calls, 2 unported functions reached.
+10 ports, 10 ported, 8 missing calls, 2 unported functions reached.
+
+| Port | Missing calls |
+|---|---|
+| hack.c `air_turbulence` | *`on_level`* |
+| hack.c `water_turbulence` | *`on_level`* |
+| mkmaze.c `fumaroles` | *`on_level`* |
+| mkmaze.c `maybe_adjust_hero_bubble` | *`on_level`* |
+| mkmaze.c `movebubbles` | *`on_level`*, *`t_at`* |
+| mon.c `elemental_clog` | *`ledger_no`*, *`on_level`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -313,6 +322,7 @@ Silent calls are in italics.
 | explode.c `mon_explodes` | *`Mgender`* |
 | fountain.c `dipfountain` | *`exist_artifact`*, *`money_cnt`* |
 | fountain.c `dryup` | *`get_iter_mons`* |
+| hack.c `air_turbulence` | *`on_level`* |
 | hack.c `avoid_moving_on_liquid` | *`is_pool_or_lava`* |
 | hack.c `avoid_trap_andor_region` | *`t_at`* |
 | hack.c `carrying_too_much` | *`on_level`* |
@@ -335,6 +345,7 @@ Silent calls are in italics.
 | hack.c `test_move` | *`dmgtype`*, *`is_pool_or_lava`*, *`passes_bars`* |
 | hack.c `u_rooted` | *`on_level`* |
 | hack.c `u_simple_floortyp` | *`is_waterwall`* |
+| hack.c `water_turbulence` | *`on_level`* |
 | hack.c `weight_cap` | *`float_vs_flight`*, *`on_level`* |
 | invent.c `count_contents` | *`get_obj_location`* |
 | invent.c `delobj_core` | `obj_extract_self` |
@@ -388,8 +399,11 @@ Silent calls are in italics.
 | mklev.c `water_has_kelp` | *`on_level`* |
 | mkmaze.c `bound_digging` | *`on_level`* |
 | mkmaze.c `fixup_special` | *`on_level`* |
+| mkmaze.c `fumaroles` | *`on_level`* |
+| mkmaze.c `maybe_adjust_hero_bubble` | *`on_level`* |
 | mkmaze.c `migrate_orc` | *`ledger_no`* |
-| mkmaze.c `mv_bubble` | *`on_level`*, `mnearto`, `mnexto`, `place_object`, `stackobj`, `u_on_newpos` |
+| mkmaze.c `movebubbles` | *`on_level`*, *`t_at`* |
+| mkmaze.c `mv_bubble` | *`on_level`* |
 | mkmaze.c `set_levltyp` | *`isok`* |
 | mkmaze.c `set_levltyp_lit` | *`isok`* |
 | mkmaze.c `setup_waterlevel` | *`In_hell`*, *`In_mines`*, *`on_level`* |
@@ -409,6 +423,7 @@ Silent calls are in italics.
 | mon.c `can_be_hatched` | *`little_to_big`* |
 | mon.c `corpse_chance` | *`Mgender`*, *`on_level`* |
 | mon.c `dead_species` | *`big_to_little`* |
+| mon.c `elemental_clog` | *`ledger_no`*, *`on_level`* |
 | mon.c `hideunder` | *`is_pool_or_lava`*, *`on_level`* |
 | mon.c `m_consume_obj` | *`dmgtype`* |
 | mon.c `m_into_limbo` | *`ledger_no`* |

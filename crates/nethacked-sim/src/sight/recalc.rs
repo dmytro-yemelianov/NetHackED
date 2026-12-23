@@ -41,6 +41,17 @@ impl SimulationWorld {
         self.notice_all_mons(true, &mut Vec::new()); // vision.c:856
     }
 
+    /// C `vision_recalc(2)`: she sees nothing, and nothing sees her, until the next
+    /// recalculation or the next change of what a view depends on.
+    // C: vision.c vision_recalc
+    pub(crate) fn vision_blank(&mut self) {
+        self.vision = Vision {
+            computed_for: Some(self.view_key()),
+            glowing: self.moving_lights(),
+            ..Vision::default()
+        };
+    }
+
     /// A restored game's view: a full recalculation is due (restore.c
     /// `dorecover`), and until it comes the readers have the view as it is.
     // C: restore.c dorecover

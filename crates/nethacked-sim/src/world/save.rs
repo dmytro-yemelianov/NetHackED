@@ -127,6 +127,8 @@ impl SimulationWorld {
         if !expired.is_empty() {
             self.record_events(&expired);
         }
+        // not modelled: `restore_waterlevel`, which moves each bubble by nothing: one at an edge
+        // may turn and the Plane of Air draws; here the bubbles go on as they were saved (M8)
         self.vision_recalc_due();
         self
     }

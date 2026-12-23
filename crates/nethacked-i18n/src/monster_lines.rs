@@ -32,6 +32,7 @@ mod music; // the hero's instruments (M6c U1)
 mod overview; // the dungeon overview and the levels' names (M6b V1)
 mod pets; // pets
 mod pit; // pits, holes, webs, mines and boulders, and what holds the hero (M6a T2)
+mod planes; // the Planes of Air, Fire and Water (M6c W1)
 mod query; // the shop and town questions (H0)
 mod ray; // the ray, the breath and explosions
 mod seduce; // a foocubus's seduction

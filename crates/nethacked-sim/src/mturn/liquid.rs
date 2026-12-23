@@ -43,8 +43,7 @@ impl SimulationWorld {
     /// C `minliquid_core(mon)`: a gremlin divides (`rn2(3)`), an iron golem
     /// rusts (`rn2(5)`), lava burns, water drowns or the monster teleports
     /// away, an eel on land loses points.
-    // not modelled: the Plane of Water and its walls of water (M6c); the
-    // hero's steed (M7)
+    // not modelled: the hero's steed (M7)
     // C: mon.c minliquid_core
     fn minliquid_core(&mut self, mon: ActorId, dying: Dying, events: &mut Vec<GameEvent>) -> bool {
         let Some(ptr) = self.mdat(mon).cloned() else {
@@ -55,7 +54,8 @@ impl SimulationWorld {
         let aloft = is_flyer(&ptr) || is_floater(&ptr);
         let tile = self.level.get_tile(at);
         let here = Liquid {
-            inpool: self.is_pool(at) && !aloft,
+            // nothing is above the surface on the Plane of Water
+            inpool: self.is_pool(at) && (!aloft || self.is_waterlevel()),
             inlava: tile.is_lava() && !aloft,
             infountain: matches!(tile, Tile::Fountain { .. }),
         };
@@ -80,7 +80,7 @@ impl SimulationWorld {
             if !is_clinger(&ptr) && !cant_drown(&ptr) {
                 return self.in_water(mon, &ptr, dying, events);
             }
-        } else if ptr.glyph == ';' && !breathless(&ptr) {
+        } else if ptr.glyph == ';' && !self.is_waterlevel() && !breathless(&ptr) {
             // but eels have a difficult time outside; as mhp gets lower,
             // the rate of further loss slows down
             let hp = self.arena.actors[mon].hp;
