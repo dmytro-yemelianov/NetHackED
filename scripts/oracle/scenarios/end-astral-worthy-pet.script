@@ -1,0 +1,21 @@
+; end-astral-worthy-pet: arrival on the Astral Plane, fervent, having had a dog
+@turns
+@endgame
+@want worthy of me
+@cap 3000
+@timeout 60
+@pet dog
+yn-default n
+setup
+line nothing
+makedog
+set record 10
+probe
+log on
+key ^V
+line ?
+pickrow  astral:
+key m
+key s
+log off
+probe

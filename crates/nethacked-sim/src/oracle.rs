@@ -12,6 +12,7 @@ mod attack_fields;
 mod block;
 mod calls;
 mod compare;
+mod endgame;
 mod hero;
 mod hero_state;
 pub mod isaac64;

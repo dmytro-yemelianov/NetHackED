@@ -1,0 +1,16 @@
+; end-fake-known-high: a plastic Amulet, known, offered on her high altar
+@turns
+@endgame
+@want thunderclap
+yn-default n
+setup
+set sanctum 1
+key l
+identify
+probe
+log on
+key #
+ext offer
+yn a
+log off
+probe

@@ -1,0 +1,22 @@
+; end-portal-fire: the magic portal of the Plane of Fire
+@turns
+@endgame
+@want ^level begin .*depth=-4 
+@retry 20
+@reseed
+@cap 2000
+@timeout 60
+yn-default n
+setup
+line nothing
+key ^V
+line ?
+pickrow  fire:
+beside portal
+probe
+log on
+key l
+key m
+key s
+log off
+probe

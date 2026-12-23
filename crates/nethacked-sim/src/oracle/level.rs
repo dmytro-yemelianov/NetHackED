@@ -7,6 +7,7 @@ use nethacked_types::{Alignment, Coord, DoorState, Tile, WallType};
 use nethacked_types::{COLNO, ROWNO};
 use serde_json::Value;
 
+use super::endgame::{bubbles_line, endgame_line};
 use super::loader::{int, merge, Loader};
 use super::objects::{chain_fields, compare_chain, spawn_chain};
 use super::shop_state::{dest_of, doors_of};
@@ -177,10 +178,11 @@ impl Loader {
             // M6b: a level trace's other lines, compared from the line itself (oracle/levels)
             Some(
                 "mark" | "drawhash" | "dgn" | "flags2" | "exclusion" | "roomx" | "subroom"
-                | "bridge" | "buried"
-                // M6c: tests/all/oracle_endgame.rs reads them from the line itself
-                | "endgame" | "bubbles",
+                | "bridge" | "buried",
             ) => {}
+            // M6c: a trace under `@endgame`
+            Some("endgame") => endgame_line(&mut self.world, line),
+            Some("bubbles") => bubbles_line(&mut self.world, line),
             other => panic!("unknown level line {other:?}"),
         }
     }
