@@ -4,7 +4,14 @@
 //! once, as C's does, and what lives while a level is made is `SimulationWorld::making`. Each
 //! card's functions are in its own module.
 
+pub mod arrival;
+pub mod being;
+pub mod frame;
 mod making;
+pub mod map;
+pub mod selection;
+pub mod themes;
+pub mod thing;
 
 pub use making::{Achieveo, LevInit, LevRegion, LevelMaking, LvlInit, RegionArea, SpCoder};
 pub use making::{MAX_CONTAINMENT, MAX_NESTED_ROOMS};

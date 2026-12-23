@@ -6,6 +6,7 @@ use nethacked_data::ItemKindId;
 use nethacked_types::{LevelRegionType, COLNO, ROWNO};
 use serde::{Deserialize, Serialize};
 
+use crate::splev::selection::FloodChk;
 use crate::world::SimulationWorld;
 
 /// C `MAX_NESTED_ROOMS` (sp_lev.h): the deepest nest of subrooms.
@@ -137,6 +138,10 @@ pub struct LevelMaking {
     /// `nhl_get_debug_themerm_name`): the themed room and the filling a test forces.
     pub themerm: Option<String>,
     pub themermfill: Option<String>,
+    /// `selection_flood_check_func` (`set_selection_floodfillchk`).
+    pub floodfill_chk: Option<FloodChk>,
+    /// `floodfillchk_match_under_typ`.
+    pub floodfill_under_typ: i16,
 }
 
 impl Default for LevelMaking {
@@ -160,6 +165,8 @@ impl Default for LevelMaking {
             invent_carrying_monster: None,
             themerm: None,
             themermfill: None,
+            floodfill_chk: None,
+            floodfill_under_typ: 0,
         }
     }
 }

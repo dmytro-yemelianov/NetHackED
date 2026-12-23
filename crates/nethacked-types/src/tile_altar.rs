@@ -13,7 +13,7 @@ impl Tile {
     }
 
     /// A high altar: `AM_SHRINE` and `AM_SANCTUM`.
-    // C: sp_lev.c lspo_altar
+    // C: part of `lspo_altar` (sp_lev.c)
     pub const fn high_altar(align: Alignment) -> Tile {
         Tile::Altar {
             align,

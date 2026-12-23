@@ -1,6 +1,8 @@
 //! C `dungeon.c`: the dungeon of one game and the questions asked of it. X1 writes the state and the
 //! queries the engine had already; D1 makes the dungeon.
 
+mod levels;
+mod make;
 mod mapseen;
 mod queries;
 mod state;
