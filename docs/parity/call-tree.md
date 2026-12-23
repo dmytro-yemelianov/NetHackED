@@ -11,16 +11,16 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
 | done | 2228 | 1705 | 523 | 18,277 | 66 | 573 |
-| M6b | 338 | 244 | 94 | 3,695 | 10 | 42 |
+| M6b | 338 | 251 | 87 | 3,382 | 10 | 42 |
 | M6c | 72 | 18 | 54 | 2,144 | 11 | 18 |
-| M7 | 990 | 369 | 621 | 28,075 | 265 | 194 |
-| M8 | 262 | 28 | 234 | 10,120 | 19 | 31 |
+| M7 | 990 | 369 | 621 | 28,075 | 264 | 193 |
+| M8 | 262 | 29 | 233 | 10,086 | 20 | 31 |
 | ui | 1185 | 177 | 1008 | 29,832 | 9 | 65 |
-| **all** | 5075 | 2541 | 2534 | 92,143 | 380 | 923 |
+| **all** | 5075 | 2549 | 2526 | 91,796 | 380 | 922 |
 
 ## The plan's tree (M6b)
 
-415 functions on the cards' **Ports** lines, 301 ported; 57 calls their Rust does not make and no marker excuses (14 observable, the rest silent; silent ones in italics); 28 unported functions they reach (1,397 C lines), 0 of them without an owner.
+416 functions on the cards' **Ports** lines, 308 ported; 57 calls their Rust does not make and no marker excuses (14 observable, the rest silent; silent ones in italics); 28 unported functions they reach (1,397 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -289,7 +289,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### M2
 
-22 ports, 1 ported, 0 missing calls, 0 unported functions reached.
+23 ports, 1 ported, 0 missing calls, 0 unported functions reached.
 
 ### N1
 
@@ -305,7 +305,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### R1
 
-7 ports, 0 ported, 0 missing calls, 1 unported functions reached.
+7 ports, 7 ported, 0 missing calls, 1 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -836,7 +836,7 @@ Silent calls are in italics.
 | sp_lev.c `mapfrag_error` | *`mapfrag_free`* |
 | sp_lev.c `set_wallprop_in_selection` | *`selection_free`* |
 | spell.c `cursed_book` | `make_confused`, `rndcurse` |
-| spell.c `deadbook` | *`On_stairs`*, *`iter_mons`*, *`set_malign`*, `makemon` |
+| spell.c `deadbook` | *`On_stairs`*, *`iter_mons`* |
 | spell.c `learn` | *`nomul`*, `cursed_book`, `deadbook`, `useup` |
 | spell.c `spelleffects_check` | *`acurr`*, `morehungry` |
 | spell.c `study_book` | *`objdescr_is`*, *`set_occupation`*, `fall_asleep`, `noveltitle` |
@@ -871,7 +871,7 @@ Silent calls are in italics.
 | timeout.c `nh_timeout` | *`carrying`*, *`find_delayed_killer`*, *`is_fainted`*, *`on_level`*, `restartcham`, `toggle_displacement`, `useup`, `wielding_corpse` |
 | timeout.c `slip_or_trip` | `x_monnam` |
 | topten.c `topten` | *`deepest_lev_reached`* |
-| topten.c `tt_doppel` | *`christen_monst`* |
+| topten.c `tt_doppel` | *`christen_monst`*, `get_rnd_toptenentry` |
 | trap.c `activate_statue_trap` | *`nxtobj`*, *`sobj_at`* |
 | trap.c `adj_nonconjoined_pit` | *`t_at`* |
 | trap.c `blow_up_landmine` | *`find_drawbridge`*, *`is_drawbridge_wall`*, *`on_level`*, `deltrap`, `destroy_drawbridge` |

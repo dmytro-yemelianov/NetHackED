@@ -94,7 +94,7 @@ impl SimulationWorld {
     // a prayer): its glow, "A corpse is resuscitated.", the shopkeeper's
     // `stolen_value` for it (M7)
     // C: zap.c revive
-    fn revive(&mut self, id: ItemId, events: &mut Vec<GameEvent>) -> Option<ActorId> {
+    pub(crate) fn revive(&mut self, id: ItemId, events: &mut Vec<GameEvent>) -> Option<ActorId> {
         let mut at = self.revival_place(id)?;
         let rules = Arc::clone(&self.ruleset);
         let item = self.arena.items[id].clone();

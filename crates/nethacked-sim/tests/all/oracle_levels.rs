@@ -30,12 +30,12 @@ pub(super) fn names(prefix: &str) -> Vec<String> {
     out
 }
 
-fn trace(name: &str) -> LevelTrace {
+pub(super) fn trace(name: &str) -> LevelTrace {
     LevelTrace::parse(&oracle::load(&format!("levels/{name}")))
 }
 
 /// C's raw numbers of level `i`, from the seed of its marks.
-fn raws(t: &LevelTrace, i: usize) -> Vec<u64> {
+pub(super) fn raws(t: &LevelTrace, i: usize) -> Vec<u64> {
     let (seed, n) = t.raws_of(i);
     let mut isaac = isaac64::Isaac64::new(seed);
     (0..n).map(|_| isaac.next_u64()).collect()
