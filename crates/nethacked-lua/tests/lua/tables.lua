@@ -36,3 +36,9 @@ sq[1].x = sq[1].x + 10
 print(sq[1].x, sq[1].y)
 _G.zed = 3
 print(zed, _G._G.zed, _G["print"] == print)
+-- table.remove of a nil still erases the last place
+local r = { 1, nil, 3 }
+print(table.remove(r, 2), r[2], r[3], #r)
+r = { 1, 2, nil, 4 }
+print(table.remove(r, 3), r[3], r[4], #r)
+print(table.remove({}, 0), table.remove({ 1 }, 2))

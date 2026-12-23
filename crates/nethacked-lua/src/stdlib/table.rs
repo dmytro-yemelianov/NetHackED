@@ -58,9 +58,7 @@ fn remove<H>(lua: &mut Lua<H>, host: &mut H, args: Vec<Value>) -> Ret {
         lua.index_set(host, &t, Value::Int(pos), v)?;
         pos += 1;
     }
-    if !out.is_nil() {
-        lua.index_set(host, &t, Value::Int(pos), Value::Nil)?;
-    }
+    lua.index_set(host, &t, Value::Int(pos), Value::Nil)?;
     Ok(vec![out])
 }
 
