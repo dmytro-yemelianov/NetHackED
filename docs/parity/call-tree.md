@@ -10,267 +10,116 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1696 | 532 | 18,325 | 55 | 499 |
+| done | 2228 | 1696 | 532 | 18,325 | 58 | 500 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
-| M6c | 72 | 49 | 23 | 850 | 2 | 21 |
+| M6c | 72 | 49 | 23 | 850 | 7 | 21 |
 | M7 | 990 | 373 | 617 | 27,787 | 265 | 188 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 34 |
 | ui | 1185 | 185 | 1000 | 29,480 | 9 | 73 |
-| **all** | 5075 | 2666 | 2409 | 86,784 | 352 | 874 |
+| **all** | 5075 | 2666 | 2409 | 86,784 | 360 | 875 |
 
-## The plan's tree (M6b)
+## The plan's tree (M6c)
 
-416 functions on the cards' **Ports** lines, 414 ported; 67 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 27 unported functions they reach (1,384 C lines), 0 of them without an owner.
+63 functions on the cards' **Ports** lines, 4 ported; 18 calls their Rust does not make and no marker excuses (7 observable, the rest silent; silent ones in italics); 11 unported functions they reach (287 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
-| M6b | 3 | 190 |
-| M6c | 1 | 73 |
-| M7 | 19 | 1,021 |
-| interface | 4 | 100 |
-
-### A1
-
-0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+| M6c card E1 | 1 | 8 |
+| M7 | 8 | 184 |
+| M8 | 1 | 66 |
+| interface | 1 | 29 |
 
 ### B1
 
-0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
-
-### C1
-
-0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
-
-### C2
-
-2 ports, 2 ported, 0 missing calls, 0 unported functions reached.
-
-### C3
-
-1 ports, 1 ported, 0 missing calls, 0 unported functions reached.
-
-### D1
-
-45 ports, 45 ported, 1 missing calls, 2 unported functions reached.
+18 ports, 2 ported, 8 missing calls, 2 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| dungeon.c `fixup_level_locations` | *`assign_level`* |
+| dbridge.c `destroy_drawbridge` | `spoteffects`, `minliquid`, *`is_pool`*, *`on_level`*, *`t_at`*, *`does_block`*, *`unblock_point`* |
+| dbridge.c `is_pool_or_lava` | *`is_lava`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
-| dungeon.c `dumpit` | 1 | `init_dungeons` | 54 | M6b |
-| dungeon.c `free_proto_dungeon` | 1 | `init_dungeons` | 17 | M6b |
+| engrave.c `del_engr_at` | 1 | `close_drawbridge` | 7 | M7 |
+| read.c `unpunish` | 1 | `delallobj` | 12 | M7 |
 
 ### E1
 
-55 ports, 54 ported, 15 missing calls, 0 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| nhlsel.c `l_selection_fillrect` | *`selection_setpoint`* |
-| nhlsel.c `l_selection_filter_mapchar` | *`selection_free`* |
-| nhlsel.c `l_selection_filter_percent` | *`selection_free`* |
-| nhlsel.c `l_selection_gc` | *`selection_free`* |
-| nhlsel.c `l_selection_numpoints` | *`selection_getbounds`* |
-| nhlsel.c `l_selection_push_new` | *`selection_free`* |
-| nhlsel.c `l_selection_room` | *`selection_free`* |
-| selvar.c `selection_do_grow` | *`selection_free`*, *`selection_new`* |
-| selvar.c `selection_filter_mapchar` | *`selection_getbounds`* |
-| selvar.c `selection_filter_percent` | *`selection_getbounds`* |
-| selvar.c `selection_floodfill` | *`selection_free`* |
-| selvar.c `selection_iterate` | *`selection_getbounds`* |
-| selvar.c `selection_not` | *`selection_getbounds`* |
-| selvar.c `selection_rndcoord` | *`selection_getbounds`* |
-
-### G1
-
-94 ports, 94 ported, 4 missing calls, 12 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| nhlua.c `nhl_deltrap` | *`t_at`* |
-| nhlua.c `nhl_getmap` | *`t_at`* |
-| nhlua.c `nhl_gettrap` | *`t_at`* |
-| sp_lev.c `is_ok_location` | *`on_level`* |
+14 ports, 0 ported, 0 missing calls, 4 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
-| apply.c `fig_transform` | 1 | `nhl_get_timertype` (table) | 111 | M7 |
-| artifact.c `permapoisoned` | 1 | `l_obj_to_table` | 4 | M7 |
-| hack.c `long_to_any` | 1 | `nhl_timer_start_at` | 6 | interface |
-| hack.c `obj_to_any` | 1 | `l_obj_timer_peek` | 6 | interface |
-| mkobj.c `shrink_glob` | 1 | `nhl_get_timertype` (table) | 170 | M7 |
-| timeout.c `burn_object` | 1 | `nhl_get_timertype` (table) | 298 | M7 |
-| timeout.c `cleanup_burn` | 1 | `nhl_get_timertype` (table) | 17 | M7 |
-| timeout.c `hatch_egg` | 1 | `nhl_get_timertype` (table) | 173 | M7 |
-| timeout.c `obj_stop_timers` | 1 | `l_obj_timer_stop` | 22 | M7 |
-| timeout.c `spot_time_expires` | 1 | `nhl_timer_has_at` | 12 | M7 |
-| timeout.c `start_timer` | 1 | `l_obj_timer_start` | 46 | M7 |
-| timeout.c `stop_timer` | 1 | `l_obj_timer_start` | 20 | M7 |
-
-### I1
-
-0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
-
-### I2
-
-0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
-
-### K0
-
-0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
-
-### L1
-
-28 ports, 28 ported, 4 missing calls, 5 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| sp_lev.c `ensure_way_out` | *`selection_free`* |
-| sp_lev.c `flip_level` | *`flip_dbridge_horizontal`*, *`flip_dbridge_vertical`* |
-| sp_lev.c `generate_way_out_method` | *`selection_free`* |
-
-| Reached | Depth | From | C lines | Owner |
-|---|---:|---|---:|---|
-| ball.c `placebc` | 1 | `flip_level` | 17 | M7 |
-| ball.c `unplacebc` | 1 | `flip_level` | 8 | M7 |
-| cmd.c `makemap_prepost` | 1 | `lspo_finalize_level` | 82 | interface |
-| engrave.c `del_engr` | 1 | `map_cleanup` | 19 | M7 |
-| engrave.c `engr_at` | 1 | `map_cleanup` | 11 | M7 |
-
-### L2
-
-34 ports, 34 ported, 7 missing calls, 1 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| sp_lev.c `lspo_map` | *`selection_free`*, *`mapfrag_free`* |
-| sp_lev.c `lspo_region` | *`selection_free`* |
-| sp_lev.c `lspo_replace_terrain` | *`selection_free`*, *`mapfrag_free`* |
-| sp_lev.c `mapfrag_error` | *`mapfrag_free`* |
-| sp_lev.c `set_wallprop_in_selection` | *`selection_free`* |
-
-| Reached | Depth | From | C lines | Owner |
-|---|---:|---|---:|---|
-| engrave.c `del_engr_at` | 1 | `sel_set_ter` | 7 | M7 |
-
-### L3
-
-35 ports, 35 ported, 1 missing calls, 1 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| sp_lev.c `l_create_stairway` | *`good_stair_loc` (callback)* |
-
-| Reached | Depth | From | C lines | Owner |
-|---|---:|---|---:|---|
-| engrave.c `engr_at` | 1 | `lspo_engraving` | 11 | M7 |
-
-### L4
-
-21 ports, 21 ported, 8 missing calls, 5 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| mplayer.c `mk_mplayer` | *`is_art`*, *`christen_monst`* |
-| sp_lev.c `create_object` | *`artifact_exists`*, *`on_level`* |
-| sp_lev.c `find_montype` | *`name_to_monplus`* |
-| sp_lev.c `get_table_objtype` | *`get_table_objclass`* |
-| sp_lev.c `lspo_object` | *`get_table_objclass`*, *`get_table_objtype`* |
-
-| Reached | Depth | From | C lines | Owner |
-|---|---:|---|---:|---|
-| hack.c `monst_to_any` | 1 | `create_monster` | 6 | interface |
-| light.c `del_light_source` | 1 | `create_monster` | 40 | M7 |
-| light.c `new_light_source` | 1 | `create_monster` | 4 | M7 |
-| mplayer.c `get_mplname` | 1 | `mk_mplayer` | 21 | M7 |
-| mplayer.c `mk_mplayer_armor` | 1 | `mk_mplayer` | 21 | M7 |
-
-### M1
-
-32 ports, 32 ported, 6 missing calls, 1 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| mkmaze.c `fixup_special` | *`on_level`* |
-| mkmaze.c `migrate_orc` | *`ledger_no`* |
-| mkmaze.c `mv_bubble` | *`on_level`* |
-| mkmaze.c `setup_waterlevel` | *`In_hell`*, *`In_mines`*, *`on_level`* |
-
-| Reached | Depth | From | C lines | Owner |
-|---|---:|---|---:|---|
-| mon.c `elemental_clog` | 1 | `mv_bubble` | 73 | M6c |
-
-### M2
-
-23 ports, 23 ported, 0 missing calls, 0 unported functions reached.
-
-### N1
-
-0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
-
-### O1
-
-0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
-
-### Q1
-
-0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+| potion.c `make_deaf` | 1 | `Hear_again` | 15 | M7 |
+| pray.c `desecrate_altar` | 1 | `offer_negative_valued` | 23 | M7 |
+| pray.c `gods_upset` | 1 | `offer_negative_valued` | 8 | M6c card E1 |
+| pray.c `angrygods` | 2 | `gods_upset` | 81 | M7 |
 
 ### R1
 
-7 ports, 7 ported, 0 missing calls, 1 unported functions reached.
-
-| Reached | Depth | From | C lines | Owner |
-|---|---:|---|---:|---|
-| engrave.c `del_engr_at` | 1 | `mkswamp` | 7 | M7 |
-
-### S2
-
-6 ports, 6 ported, 0 missing calls, 0 unported functions reached.
-
-### V1
-
-33 ports, 32 ported, 21 missing calls, 1 unported functions reached.
+8 ports, 2 ported, 10 missing calls, 19 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| dungeon.c `count_feat_lastseentyp` | *`on_level`* |
-| dungeon.c `find_mapseen` | *`on_level`* |
-| dungeon.c `interest_mapseen` | *`on_level`* |
-| dungeon.c `lev_by_name` | *`ledger_to_dlev`*, *`ledger_to_dnum`* |
-| dungeon.c `mapseen_temple` | *`find_mapseen`*, *`on_level`* |
-| dungeon.c `print_dungeon` | *`on_level`* |
-| dungeon.c `print_mapseen` | *`ledger_no`*, *`on_level`* |
-| dungeon.c `query_annotation` | *`on_level`* |
-| dungeon.c `recalc_mapseen` | *`at_dgn_entrance`*, *`on_level`* |
-| dungeon.c `recbranch_mapseen` | *`find_mapseen`*, *`on_level`* |
-| dungeon.c `room_discovered` | *`find_mapseen`* |
-| dungeon.c `show_overview` | *`ledger_to_dlev`*, *`ledger_to_dnum`* |
-| dungeon.c `tport_menu` | *`depth`* |
-| dungeon.c `unreachable_level` | *`on_level`* |
-| dungeon.c `update_lastseentyp` | *`db_under_typ`* |
+| apply.c `use_candelabrum` | `begin_burn`, `end_burn`, *`invocation_pos`*, *`On_stairs`* |
+| apply.c `use_candle` | `useupall`, `splitobj`, `end_burn`, *`carrying`*, *`weight`*, *`shop_keeper`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
-| mkroom.c `cmap_to_type` | 1 | `update_lastseentyp` | 119 | M6b |
+| dbridge.c `open_drawbridge` | 1 | `openone` | 43 | M6c card B1 |
+| invent.c `update_inventory` | 1 | `use_candle` | 29 | interface |
+| light.c `obj_merge_light_sources` | 1 | `use_candle` | 15 | M7 |
+| dbridge.c `do_entity` | 2 | `open_drawbridge` | 206 | M6c card B1 |
+| dbridge.c `nokiller` | 2 | `open_drawbridge` | 7 | M6c card B1 |
+| dbridge.c `set_entity` | 2 | `open_drawbridge` | 9 | M6c card B1 |
+| engrave.c `del_engr_at` | 2 | `open_drawbridge` | 7 | M7 |
+| invent.c `delallobj` | 2 | `open_drawbridge` | 14 | M6c card B1 |
+| dbridge.c `E_phrase` | 3 | `do_entity` | 14 | M6c card B1 |
+| dbridge.c `automiss` | 3 | `do_entity` | 5 | M6c card B1 |
+| dbridge.c `e_at` | 3 | `do_entity` | 16 | M6c card B1 |
+| dbridge.c `e_died` | 3 | `do_entity` | 79 | M6c card B1 |
+| dbridge.c `e_jumps` | 3 | `do_entity` | 21 | M6c card B1 |
+| dbridge.c `e_missed` | 3 | `do_entity` | 30 | M6c card B1 |
+| dbridge.c `e_nam` | 3 | `do_entity` | 4 | M6c card B1 |
+| dbridge.c `e_survives_at` | 3 | `do_entity` | 20 | M6c card B1 |
+| dbridge.c `m_to_e` | 3 | `nokiller` | 15 | M6c card B1 |
+| dbridge.c `u_to_e` | 3 | `set_entity` | 7 | M6c card B1 |
+| read.c `unpunish` | 3 | `delallobj` | 12 | M7 |
 
-### X0
+### U1
 
-0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+13 ports, 0 ported, 0 missing calls, 20 unported functions reached.
 
-### X1
+| Reached | Depth | From | C lines | Owner |
+|---|---:|---|---:|---|
+| dbridge.c `close_drawbridge` | 1 | `do_play_instrument` | 60 | M6c card B1 |
+| dbridge.c `open_drawbridge` | 1 | `do_play_instrument` | 43 | M6c card B1 |
+| insight.c `record_achievement` | 1 | `do_play_instrument` | 66 | M8 |
+| pray.c `desecrate_altar` | 1 | `do_earthquake` | 23 | M7 |
+| dbridge.c `do_entity` | 2 | `close_drawbridge` | 206 | M6c card B1 |
+| dbridge.c `nokiller` | 2 | `close_drawbridge` | 7 | M6c card B1 |
+| dbridge.c `set_entity` | 2 | `close_drawbridge` | 9 | M6c card B1 |
+| engrave.c `del_engr_at` | 2 | `close_drawbridge` | 7 | M7 |
+| invent.c `delallobj` | 2 | `close_drawbridge` | 14 | M6c card B1 |
+| dbridge.c `E_phrase` | 3 | `do_entity` | 14 | M6c card B1 |
+| dbridge.c `automiss` | 3 | `do_entity` | 5 | M6c card B1 |
+| dbridge.c `e_at` | 3 | `do_entity` | 16 | M6c card B1 |
+| dbridge.c `e_died` | 3 | `do_entity` | 79 | M6c card B1 |
+| dbridge.c `e_jumps` | 3 | `do_entity` | 21 | M6c card B1 |
+| dbridge.c `e_missed` | 3 | `do_entity` | 30 | M6c card B1 |
+| dbridge.c `e_nam` | 3 | `do_entity` | 4 | M6c card B1 |
+| dbridge.c `e_survives_at` | 3 | `do_entity` | 20 | M6c card B1 |
+| dbridge.c `m_to_e` | 3 | `nokiller` | 15 | M6c card B1 |
+| dbridge.c `u_to_e` | 3 | `set_entity` | 7 | M6c card B1 |
+| read.c `unpunish` | 3 | `delallobj` | 12 | M7 |
 
-0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+### W1
 
-### X2
+10 ports, 0 ported, 0 missing calls, 2 unported functions reached.
 
-0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
-
-### Z1
-
-0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+| Reached | Depth | From | C lines | Owner |
+|---|---:|---|---:|---|
+| ball.c `lift_covet_and_placebc` | 1 | `movebubbles` | 19 | M7 |
+| ball.c `unplacebc_and_covet_placebc` | 1 | `movebubbles` | 12 | M7 |
 
 ## Missing calls of every port, by file
 
@@ -476,7 +325,7 @@ Silent calls are in italics.
 | hack.c `move_out_of_bounds` | `domove_fight_empty` |
 | hack.c `moverock_core` | *`on_level`* |
 | hack.c `pickup_checks` | *`dmgtype_fromattack`*, *`on_level`* |
-| hack.c `pooleffects` | *`has_ceiling`*, *`is_pool_or_lava`*, *`on_level`* |
+| hack.c `pooleffects` | *`has_ceiling`*, *`is_pool_or_lava`*, *`on_level`*, `check_special_room` |
 | hack.c `slippery_ice_fumbling` | *`Resists_Elem`* |
 | hack.c `spoteffects` | *`t_at`* |
 | hack.c `test_move` | *`dmgtype`*, *`is_pool_or_lava`*, *`passes_bars`* |
@@ -536,7 +385,7 @@ Silent calls are in italics.
 | mkmaze.c `bound_digging` | *`on_level`* |
 | mkmaze.c `fixup_special` | *`on_level`* |
 | mkmaze.c `migrate_orc` | *`ledger_no`* |
-| mkmaze.c `mv_bubble` | *`on_level`* |
+| mkmaze.c `mv_bubble` | *`on_level`*, `mnearto`, `mnexto`, `place_object`, `stackobj`, `u_on_newpos` |
 | mkmaze.c `set_levltyp` | *`isok`* |
 | mkmaze.c `set_levltyp_lit` | *`isok`* |
 | mkmaze.c `setup_waterlevel` | *`In_hell`*, *`In_mines`*, *`on_level`* |
@@ -621,6 +470,7 @@ Silent calls are in italics.
 | muse.c `find_defensive` | *`on_level`* |
 | muse.c `find_offensive` | *`mon_knows_traps`*, *`noteleport_level`*, *`on_level`* |
 | muse.c `hero_behind_chokepoint` | *`xytodir`* |
+| muse.c `mbhit` | *`find_drawbridge`*, `destroy_drawbridge` |
 | muse.c `mloot_container` | *`weight`* |
 | muse.c `mon_likes_objpile_at` | *`isok`* |
 | muse.c `munslime` | *`attacktype_fordmg`* |
@@ -799,7 +649,7 @@ Silent calls are in italics.
 | topten.c `tt_doppel` | *`christen_monst`* |
 | trap.c `activate_statue_trap` | *`nxtobj`*, *`sobj_at`* |
 | trap.c `adj_nonconjoined_pit` | *`t_at`* |
-| trap.c `blow_up_landmine` | *`on_level`* |
+| trap.c `blow_up_landmine` | *`on_level`*, `deltrap` |
 | trap.c `clear_conjoined_pits` | *`t_at`* |
 | trap.c `climb_pit` | *`m_easy_escape_pit`* |
 | trap.c `conjoined_pits` | *`isok`* |

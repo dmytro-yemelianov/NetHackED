@@ -11,7 +11,9 @@ pub use generated::{circles::*, mresist::MResist};
 mod skill_tree;
 pub use skill_tree::SkillTree;
 mod branch_id;
+mod conduct;
 pub use branch_id::BranchId;
+pub use conduct::ConductTracker;
 mod coord_iter;
 mod level_region;
 pub use level_region::LevelRegionType;
@@ -831,31 +833,4 @@ pub enum GenocideTarget {
 pub struct GenocideRegistry {
     pub genocided_species: HashSet<String>,
     pub genocided_classes: HashSet<char>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct ConductTracker {
-    pub pacifist: bool,
-    pub vegan: bool,
-    pub vegetarian: bool,
-    pub atheist: bool,
-    pub illiterate: bool,
-    pub genocideless: bool,
-    pub polypileless: bool,
-    pub wishless: bool,
-}
-
-impl Default for ConductTracker {
-    fn default() -> Self {
-        Self {
-            pacifist: true,
-            vegan: true,
-            vegetarian: true,
-            atheist: true,
-            illiterate: true,
-            genocideless: true,
-            polypileless: true,
-            wishless: true,
-        }
-    }
 }
