@@ -36,6 +36,7 @@ impl SimulationWorld {
             return;
         }
         self.vision = self.view_from_here();
+        self.see_sides(&self.vision.cansee.clone());
         self.notice_all_mons(true, &mut Vec::new()); // vision.c:856
     }
 

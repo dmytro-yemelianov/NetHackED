@@ -85,6 +85,7 @@ impl SimulationWorld {
             if self.shown_region(c).is_some() {
                 continue; // a cloud is drawn, not what is under it
             }
+            self.see_side(c);
             let (pile, disguise) = (piles.get(&c).copied(), disguises.get(&c));
             let saw = self.sight_of(c, pile, disguise.map(|(mon, _)| *mon));
             self.level.last_seen.insert(c, saw);
@@ -291,7 +292,14 @@ impl SimulationWorld {
         (trap.tseen).then(|| trap_sym(trap.trap_type))
     }
 
-    /// The symbol and colour of the terrain at `c`.
+    /// The symbol and colour of the terrain at `c`, a square in sight, with
+    /// the side the hero sees now.
+    pub fn terrain_glyph_in_sight(&self, c: Coord) -> (char, u8) {
+        map_glyph(self.terrain_sym_from(c, self.sides_with_view(c)))
+    }
+
+    /// The symbol and colour of the terrain at `c`, from the sides that the
+    /// hero has seen of it.
     pub fn terrain_glyph(&self, c: Coord) -> (char, u8) {
         map_glyph(self.terrain_sym(c))
     }
@@ -299,17 +307,19 @@ impl SimulationWorld {
     /// The C map symbol (`cmap::S_*`) of the terrain at `c`.
     // C: display.c back_to_glyph
     pub fn terrain_sym(&self, c: Coord) -> usize {
+        self.terrain_sym_from(c, self.level.seenv(c))
+    }
+
+    /// [`Self::terrain_sym`] of a square seen from the sides `seenv`.
+    // C: display.c back_to_glyph
+    pub(crate) fn terrain_sym_from(&self, c: Coord, seenv: u8) -> usize {
         let horizontal = self.in_horizontal_wall(c);
         match self.level.get_tile(c) {
             Tile::Stone => S_stone,
-            // not modelled: the symbols of corners and tees, wall_angle (M7)
-            Tile::Wall { typ } if typ.horizontal() => S_hwall,
-            Tile::Wall { .. } => S_vwall,
+            Tile::Wall { .. } | Tile::SecretDoor { .. } => self.wall_sym(c, seenv),
             Tile::Room => S_room,
             Tile::Corr => S_corr,
             Tile::Door { state, .. } => door_sym(*state, horizontal),
-            Tile::SecretDoor { .. } if horizontal => S_hwall,
-            Tile::SecretDoor { .. } => S_vwall,
             Tile::Stairs { up: true } => S_upstair,
             Tile::Stairs { up: false } => S_dnstair,
             Tile::BranchStairs { up: true, .. } => S_brupstair,
@@ -322,7 +332,7 @@ impl SimulationWorld {
     }
 
     /// C `rm.horizontal` of a door: its west or east neighbour is a horizontal wall.
-    fn in_horizontal_wall(&self, c: Coord) -> bool {
+    pub(crate) fn in_horizontal_wall(&self, c: Coord) -> bool {
         let wall = |x: Option<usize>| {
             x.and_then(|x| Coord::new(x, c.y))
                 .is_some_and(|n| *self.level.get_tile(n) == Tile::HWALL)

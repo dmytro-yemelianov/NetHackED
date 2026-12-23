@@ -213,7 +213,7 @@ impl<'a> View<'a> {
         }
         let object = self.objects.at(c).map(|g| cell(g, CellKind::Object));
         let trap = || self.traps.at(c).map(|g| cell(g, CellKind::Trap));
-        let terrain = || cell(self.world.terrain_glyph(c), CellKind::Terrain);
+        let terrain = || cell(self.world.terrain_glyph_in_sight(c), CellKind::Terrain);
         Some(object.or_else(trap).unwrap_or_else(terrain))
     }
 

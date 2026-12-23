@@ -121,6 +121,7 @@ impl SimulationWorld {
         for i in 0..self.level.rooms.len() {
             self.topologize(i);
         }
+        self.set_wall_state();
         for room in &mut self.level.rooms {
             room.orig_rtype = room.rtype;
         }
