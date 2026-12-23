@@ -913,15 +913,16 @@ def done_table(plan):
 def shared_callers(plan):
     """caller -> (its wave 1 cards, its wave 2 cards, the callees its wave 2 card adds), of the plan's table
     `| Function | Wave 1 | Calls of other cards it makes | Wave 2 |` (*Shared callers*): the one card that opens
-    a done port in a wave makes every call owed there, also those of helpers that landed before it."""
+    a done port in a wave makes every call owed there, also those of helpers that landed before it.
+    A table `| Function | Owner | Calls it makes |` names the one card of all waves."""
     out, inside = {}, False
     for line in Path(plan).read_text().splitlines():
-        if line.startswith("| Function | Wave 1 |"):
+        if line.startswith(("| Function | Wave 1 |", "| Function | Owner |")):
             inside = True
         elif not line.startswith("|"):
             inside = False
         elif inside and not line.startswith("|---"):
-            fns, first, _, second = [c.strip() for c in line.strip().strip("|").split("|")]
+            fns, first, _, second = ([c.strip() for c in line.strip().strip("|").split("|")] + [""])[:4]
             cards = [set(re.findall(r"\b[A-Z]\d+\b", re.sub(r"\([^)]*\)", "", c))) for c in (first, second)]
             for n in re.findall(r"`(\w+)`", fns):
                 out[n] = (*cards, set(re.findall(r"`(\w+)`", second)))

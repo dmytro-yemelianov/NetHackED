@@ -304,6 +304,10 @@ altarmask = { rust = "Tile::Altar", seen = "crates/nethacked-types/src/tile.rs T
 "svd.dungeon_topology" = { rust = "self.dungeon.topology", seen = "crates/nethacked-sim/src/dungeon/state.rs topology" }
 "svt.tune" = { rust = "self.dungeon.tune", seen = "crates/nethacked-sim/src/dungeon/state.rs tune" }
 "sve.exclusion_zones" = { rust = "self.level.exclusion_zones", seen = "crates/nethacked-dungeon/src/level.rs exclusion_zones" }
+# From the `map:` lines of report G1
+"gl.luathemes" = { rust = "self.nhl_init_themes({0})", seen = "crates/nethacked-sim/src/splev/lua/themes.rs nhl_init_themes" }
+"gi.in_mklev" = { rust = "self.in_mklev", seen = "crates/nethacked-sim/src/world.rs in_mklev" }
+"svl.level.buriedobjlist" = { rust = "self.buriedobjlist()", seen = "crates/nethacked-sim/src/dig/bury.rs buriedobjlist" }
 
 [call]
 # M4 object state (X1)
@@ -712,6 +716,8 @@ set_artifact_intrinsic = { rust = "self.set_artifact_intrinsic({0}, {1}, {2})", 
 noteleport_level = { rust = "self.noteleport_level({0})", seen = "crates/nethacked-sim/src/makemon/rnd_items.rs noteleport_level" }
 canletgo = { rust = "self.canletgo({0}, {1}, events)", seen = "crates/nethacked-sim/src/throw.rs canletgo" }
 may_passwall = { rust = "self.may_passwall({0})", seen = "crates/nethacked-sim/src/monmove/reach.rs may_passwall" }
+# From the `map:` lines of report G1
+fobj = { rust = "self.fobj()", seen = "crates/nethacked-sim/src/pets/goal.rs fobj" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle

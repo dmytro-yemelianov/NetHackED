@@ -500,6 +500,16 @@ class StubsAndSeams(unittest.TestCase):
         self.assertEqual(users[("t.c", "stop")], {("t.c", "cleanup_burn")})
         self.assertEqual(users[("t.c", "run")], {("t.c", "rot"), ("t.c", "cleanup_burn")})
 
+    def test_shared_callers_with_an_owner_column(self):
+        """`| Function | Owner | Calls it makes |`: the owner owes every call until its row is done."""
+        with tempfile.TemporaryDirectory() as tmp:
+            plan = Path(tmp) / "p.md"
+            plan.write_text("| Function | Owner | Calls it makes |\n|---|---|---|\n| `makerooms` | C2 | `nhl_init` |\n")
+            shared = ct.shared_callers(plan)
+        self.assertTrue(ct.still_owed(shared, set(), "makerooms", "nhl_init"))
+        self.assertFalse(ct.still_owed(shared, {"C2"}, "makerooms", "nhl_init"))
+        self.assertFalse(ct.still_owed(shared, set(), "makelevel", "nhl_init"))
+
     def test_a_shared_caller_owes_its_calls_until_its_card_is_done(self):
         plan = Path(self.tmp.name) / "shared.md"
         plan.write_text("| Function | Wave 1 | Calls of other cards it makes | Wave 2 |\n|---|---|---|---|\n"
