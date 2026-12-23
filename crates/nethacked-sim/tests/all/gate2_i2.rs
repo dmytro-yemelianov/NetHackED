@@ -175,7 +175,7 @@ fn visit(walk: &mut Walk, branch: BranchId) {
     let (outside, inside) = (found.end1, found.end2);
     to_level(walk, outside.dlevel);
     take(walk, |s| s.tolev == key(inside));
-    let last = walk.w.dungeon.def(walk.w.u_uz()).num_dunlevs as i16;
+    let last = walk.w.dungeon.def(walk.w.u_uz()).num_dunlevs;
     let far = if inside.dlevel == 1 { last } else { 1 };
     to_level(walk, far);
     // the far end is always saved
