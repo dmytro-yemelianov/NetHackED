@@ -135,7 +135,7 @@ pub fn generate_minetown_level<R: Rng>(_rng: &mut R) -> MinetownLayout {
 
     // Altar placed inside Temple
     let altar_coord = Coord::new_unchecked(64, 7);
-    level.set_tile(altar_coord, Tile::altar(Alignment::Lawful));
+    level.set_tile(altar_coord, Tile::shrine(Alignment::Lawful));
 
     // Priest stands directly in front of the altar
     let priest_coord = Coord::new_unchecked(64, 8);

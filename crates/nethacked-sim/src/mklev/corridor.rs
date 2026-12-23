@@ -10,16 +10,16 @@ use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 /// A room's floor, C's `lx, ly, hx, hy`.
-pub(super) struct Interior {
-    pub(super) lx: i32,
-    pub(super) ly: i32,
-    pub(super) hx: i32,
-    pub(super) hy: i32,
+pub(crate) struct Interior {
+    pub(crate) lx: i32,
+    pub(crate) ly: i32,
+    pub(crate) hx: i32,
+    pub(crate) hy: i32,
 }
 
 impl SimulationWorld {
     /// The floor of room `idx` (C `svr.rooms[idx]` or a subroom past `MAXNROFROOMS`).
-    pub(super) fn interior(&self, idx: usize) -> Interior {
+    pub(crate) fn interior(&self, idx: usize) -> Interior {
         let r = self.svr_room(idx).expect("a room of the level").rect;
         let (x1, y1, x2, y2) = (r.x1 as i32, r.y1 as i32, r.x2 as i32, r.y2 as i32);
         Interior {

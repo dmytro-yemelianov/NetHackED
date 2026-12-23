@@ -7,6 +7,7 @@ use nethacked_types::{Coord, TrapRecord, TrapType, TrapVl};
 use super::pits::{is_hole, DIRS};
 use crate::events::GameEvent;
 use crate::monmove::isok;
+use crate::monmove::lined::Boulders;
 use crate::mtravel::is_pit;
 use crate::throw::closed_door;
 use crate::world::SimulationWorld;
@@ -45,15 +46,19 @@ impl SimulationWorld {
     }
 
     /// C `find_random_launch_coord(ttmp, cc)`: a square from which a boulder
-    /// could roll over the trap at `trap`.
-    // not modelled: gl.launchplace, the offset from the trap that a special
-    // level gives its boulder, if they are `linedup` (M6c)
+    /// could roll over the trap at `trap`: the one at `launchplace` from it
+    /// (C's global, which a special level sets), if they are in line.
     // C: trap.c find_random_launch_coord
-    fn find_random_launch_coord(&mut self, trap: Coord) -> Option<Coord> {
+    fn find_random_launch_coord(&mut self, trap: Coord, launchplace: (i32, i32)) -> Option<Coord> {
         if self.sokoban_rules() {
             return None;
         }
         let rolling = self.trap_at(trap)? == TrapType::RollingBoulder;
+        if let Some(bcc) = far(trap, 1, launchplace) {
+            if self.linedup(trap, bcc, Boulders::Ignore) {
+                return Some(bcc);
+            }
+        }
         let mindist = if rolling { 2 } else { 4 };
         let mut distance = self.rn1(5, 4); // 4..8 away
         let mut dir = self.rn2(8) as usize; // randomly pick a direction to try first
@@ -81,12 +86,19 @@ impl SimulationWorld {
         None
     }
 
-    /// C `mkroll_launch(ttmp, x, y, otyp, ocount)`: the trap at `trap` gets
-    /// what it launches, and the place to launch it from.
+    /// C `mkroll_launch(ttmp, x, y, otyp, ocount)`: the trap at `at` (C's
+    /// `x, y` are its own) gets what it launches, and the place to launch it
+    /// from, by `launchplace` if that will do.
     // C: trap.c mkroll_launch
-    pub(crate) fn mkroll_launch(&mut self, trap: Coord, at: Coord, otyp: i32, ocount: i64) -> i32 {
+    pub(crate) fn mkroll_launch(
+        &mut self,
+        at: Coord,
+        launchplace: (i32, i32),
+        otyp: i32,
+        ocount: i64,
+    ) -> i32 {
         // without any ammo the launch point is the trap's location
-        let cc = self.find_random_launch_coord(trap);
+        let cc = self.find_random_launch_coord(at, launchplace);
         if let Some(cc) = cc {
             let otmp = self.mksobj(K(otyp as u16), true, false);
             self.arena.items[otmp].quantity = ocount as u32;
@@ -98,7 +110,7 @@ impl SimulationWorld {
         let cc = cc.unwrap_or(at);
         // the way back was clear as far
         let launch2 = Coord::new(2 * at.x - cc.x, 2 * at.y - cc.y).unwrap_or(at);
-        if let Some(t) = self.level.traps.get_mut(&trap) {
+        if let Some(t) = self.level.traps.get_mut(&at) {
             t.launch = Some(cc);
             t.vl = match t.trap_type {
                 TrapType::RollingBoulder => TrapVl::Launch2(launch2),

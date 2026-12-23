@@ -29,6 +29,11 @@ impl SimulationWorld {
         crate::monmove::isok(x, y).map(|c| self.level.get_tile(c))
     }
 
+    /// C `IS_DOOR(typ) || typ == SDOOR` at C's `x, y`.
+    pub(crate) fn is_door_xy(&self, x: i32, y: i32) -> bool {
+        self.tile_xy(x, y).is_some_and(is_any_door)
+    }
+
     /// C `levl[x][y].typ == STONE`: a secret corridor is not.
     pub(super) fn is_stone(&self, x: i32, y: i32) -> bool {
         let at = Coord::new_unchecked(x as usize, y as usize);
@@ -46,8 +51,8 @@ impl SimulationWorld {
             || self.invocation_pos(at)
     }
 
-    /// C `topologize(croom)`: the squares of room `idx` and of its walls know the room.
-    // not modelled: the subrooms, which only special levels and themed rooms make (M6b)
+    /// C `topologize(croom)`: the squares of room `idx`, of its walls and
+    /// of its subrooms know the room.
     // C: mklev.c topologize
     pub fn topologize(&mut self, idx: usize) {
         self.level.topologize(idx);
