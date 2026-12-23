@@ -11,16 +11,16 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
 | done | 2228 | 1704 | 524 | 18,301 | 64 | 536 |
-| M6b | 338 | 87 | 251 | 8,737 | 14 | 22 |
+| M6b | 338 | 108 | 230 | 8,079 | 14 | 30 |
 | M6c | 72 | 18 | 54 | 2,144 | 11 | 18 |
 | M7 | 990 | 366 | 624 | 28,173 | 260 | 184 |
 | M8 | 262 | 28 | 234 | 10,120 | 19 | 31 |
-| ui | 1185 | 142 | 1043 | 30,650 | 16 | 52 |
-| **all** | 5075 | 2345 | 2730 | 98,125 | 384 | 843 |
+| ui | 1185 | 175 | 1010 | 29,877 | 16 | 59 |
+| **all** | 5075 | 2399 | 2676 | 96,694 | 384 | 858 |
 
 ## The plan's tree (M6b)
 
-415 functions on the cards' **Ports** lines, 107 ported; 45 calls their Rust does not make and no marker excuses (25 observable, the rest silent; silent ones in italics); 28 unported functions they reach (1,397 C lines), 0 of them without an owner.
+415 functions on the cards' **Ports** lines, 161 ported; 60 calls their Rust does not make and no marker excuses (25 observable, the rest silent; silent ones in italics); 28 unported functions they reach (1,397 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -76,7 +76,24 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### E1
 
-55 ports, 0 ported, 0 missing calls, 9 unported functions reached.
+55 ports, 53 ported, 15 missing calls, 9 unported functions reached.
+
+| Port | Missing calls |
+|---|---|
+| nhlsel.c `l_selection_fillrect` | *`selection_setpoint`* |
+| nhlsel.c `l_selection_filter_mapchar` | *`selection_free`* |
+| nhlsel.c `l_selection_filter_percent` | *`selection_free`* |
+| nhlsel.c `l_selection_gc` | *`selection_free`* |
+| nhlsel.c `l_selection_numpoints` | *`selection_getbounds`* |
+| nhlsel.c `l_selection_push_new` | *`selection_free`* |
+| nhlsel.c `l_selection_room` | *`selection_free`* |
+| selvar.c `selection_do_grow` | *`selection_free`*, *`selection_new`* |
+| selvar.c `selection_filter_mapchar` | *`selection_getbounds`* |
+| selvar.c `selection_filter_percent` | *`selection_getbounds`* |
+| selvar.c `selection_floodfill` | *`selection_free`* |
+| selvar.c `selection_iterate` | *`selection_getbounds`* |
+| selvar.c `selection_not` | *`selection_getbounds`* |
+| selvar.c `selection_rndcoord` | *`selection_getbounds`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -92,7 +109,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### G1
 
-94 ports, 93 ported, 16 missing calls, 183 unported functions reached.
+94 ports, 94 ported, 16 missing calls, 173 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -198,13 +215,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | mkmaze.c `walkfrom` | 2 | `lspo_mazewalk` | 32 | M6b card M1 |
 | mkmaze.c `wall_cleanup` | 2 | `wallification` | 28 | M6b card M1 |
 | region.c `create_gas_cloud_selection` | 2 | `lspo_gas_cloud` | 24 | M6b card L2 |
-| selvar.c `selection_clear` | 2 | `lspo_replace_terrain` | 15 | M6b card E1 |
-| selvar.c `selection_clone` | 2 | `lspo_region` | 9 | M6b card E1 |
-| selvar.c `selection_do_grow` | 2 | `lspo_region` | 47 | M6b card E1 |
-| selvar.c `selection_floodfill` | 2 | `ensure_way_out` | 58 | M6b card E1 |
-| selvar.c `selection_getbounds` | 2 | `lspo_replace_terrain` | 19 | M6b card E1 |
-| selvar.c `selection_iterate` | 2 | `lspo_region` | 18 | M6b card E1 |
-| selvar.c `set_selection_floodfillchk` | 2 | `ensure_way_out` | 4 | M6b card E1 |
 | sp_lev.c `add_doors_to_room` | 2 | `lspo_region` | 12 | M6b card L2 |
 | sp_lev.c `create_altar` | 2 | `lspo_altar` | 41 | M6b card L3 |
 | sp_lev.c `create_corridor` | 2 | `lspo_corridor` | 55 | M6b card L3 |
@@ -271,9 +281,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | mkmaze.c `okay` | 3 | `walkfrom` | 9 | M6b card M1 |
 | mkmaze.c `pick_vibrasquare_location` | 3 | `create_trap` | 52 | M6b card M1 |
 | mkmaze.c `shiny_orc_stuff` | 3 | `stolen_booty` | 30 | M6b card M1 |
-| selvar.c `sel_flood_havepoint` | 3 | `selection_floodfill` | 14 | M6b card E1 |
-| selvar.c `selection_recalc_bounds` | 3 | `selection_getbounds` | 67 | M6b card E1 |
-| selvar.c `selection_rndcoord` | 3 | `generate_way_out_method` | 35 | M6b card E1 |
 | sp_lev.c `get_free_room_loc` | 3 | `create_altar` | 20 | M6b card L3 |
 | sp_lev.c `good_stair_loc` | 3 | `l_create_stairway` (callback) | 6 | M6b card L3 |
 | sp_lev.c `match_maptyps` | 3 | `mapfrag_match` | 8 | M6b card L2 |
@@ -305,7 +312,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### L1
 
-28 ports, 0 ported, 0 missing calls, 38 unported functions reached.
+28 ports, 0 ported, 0 missing calls, 31 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -318,10 +325,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | mkmaze.c `fix_wall_spines` | 1 | `flip_level` | 59 | M6b card M1 |
 | mkmaze.c `fixup_special` | 1 | `lspo_finalize_level` | 135 | M6b card M1 |
 | mkmaze.c `wallification` | 1 | `lspo_finalize_level` | 5 | M6b card M1 |
-| selvar.c `selection_clone` | 1 | `generate_way_out_method` | 9 | M6b card E1 |
-| selvar.c `selection_floodfill` | 1 | `ensure_way_out` | 58 | M6b card E1 |
-| selvar.c `selection_rndcoord` | 1 | `generate_way_out_method` | 35 | M6b card E1 |
-| selvar.c `set_selection_floodfillchk` | 1 | `ensure_way_out` | 4 | M6b card E1 |
 | sp_lev.c `floodfillchk_match_accessible` | 1 | `ensure_way_out` (callback) | 6 | M6b card L2 |
 | sp_lev.c `rndtrap` | 1 | `fill_empty_maze` | 30 | M6b card L3 |
 | dungeon.c `In_quest` | 2 | `fixup_special` | 4 | M6b card D1 |
@@ -335,22 +338,19 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | mkmaze.c `setup_waterlevel` | 2 | `fixup_special` | 46 | M6b card M1 |
 | mkmaze.c `stolen_booty` | 2 | `fixup_special` | 91 | M6b card M1 |
 | mkmaze.c `wall_cleanup` | 2 | `wallification` | 28 | M6b card M1 |
-| selvar.c `sel_flood_havepoint` | 2 | `selection_floodfill` | 14 | M6b card E1 |
-| selvar.c `selection_getbounds` | 2 | `selection_rndcoord` | 19 | M6b card E1 |
 | dungeon.c `In_mines` | 3 | `setup_waterlevel` | 4 | M6b card D1 |
 | mkmaze.c `is_solid` | 3 | `wall_cleanup` | 4 | M6b card M1 |
 | mkmaze.c `migr_booty_item` | 3 | `stolen_booty` | 17 | M6b card M1 |
 | mkmaze.c `migrate_orc` | 3 | `stolen_booty` | 29 | M6b card M1 |
 | mkmaze.c `mk_bubble` | 3 | `setup_waterlevel` | 53 | M6b card M1 |
 | mkmaze.c `shiny_orc_stuff` | 3 | `stolen_booty` | 30 | M6b card M1 |
-| selvar.c `selection_recalc_bounds` | 3 | `selection_getbounds` | 67 | M6b card E1 |
 | mkmaze.c `mv_bubble` | 4 | `mk_bubble` | 156 | M6b card M1 |
 | mkobj.c `mksobj_migr_to_species` | 4 | `migr_booty_item` | 13 | M6b card X1 |
 | mon.c `elemental_clog` | 5 | `mv_bubble` | 73 | M8 |
 
 ### L2
 
-34 ports, 0 ported, 0 missing calls, 23 unported functions reached.
+34 ports, 0 ported, 0 missing calls, 16 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -358,12 +358,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | engrave.c `del_engr_at` | 1 | `sel_set_ter` | 7 | M7 |
 | mkmap.c `flood_fill_rm` | 1 | `lspo_region` | 90 | M6b card M2 |
 | mkmaze.c `walkfrom` | 1 | `lspo_mazewalk` | 32 | M6b card M1 |
-| selvar.c `selection_clear` | 1 | `lspo_replace_terrain` | 15 | M6b card E1 |
-| selvar.c `selection_clone` | 1 | `lspo_region` | 9 | M6b card E1 |
-| selvar.c `selection_do_grow` | 1 | `lspo_region` | 47 | M6b card E1 |
-| selvar.c `selection_getbounds` | 1 | `create_gas_cloud_selection` | 19 | M6b card E1 |
-| selvar.c `selection_iterate` | 1 | `lspo_region` | 18 | M6b card E1 |
-| selvar.c `set_selection_floodfillchk` | 1 | `set_floodfillchk_match_under` | 4 | M6b card E1 |
 | sp_lev.c `fill_empty_maze` | 1 | `lspo_mazewalk` | 54 | M6b card L1 |
 | sp_lev.c `get_table_roomtype_opt` | 1 | `lspo_region` | 17 | M6b card L3 |
 | sp_lev.c `l_push_mkroom_table` | 1 | `lspo_region` | 12 | M6b card L3 |
@@ -373,7 +367,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | sp_lev.c `spo_endroom` | 1 | `lspo_region` | 16 | M6b card L3 |
 | sp_lev.c `update_croom` | 1 | `lspo_region` | 10 | M6b card L3 |
 | mkmaze.c `okay` | 2 | `walkfrom` | 9 | M6b card M1 |
-| selvar.c `selection_recalc_bounds` | 2 | `selection_getbounds` | 67 | M6b card E1 |
 | sp_lev.c `maze1xy` | 2 | `fill_empty_maze` | 17 | M6b card L1 |
 | sp_lev.c `rndtrap` | 2 | `fill_empty_maze` | 30 | M6b card L3 |
 | sp_lev.c `shared_with_room` | 2 | `maybe_add_door` | 18 | M6b card L1 |
@@ -865,6 +858,13 @@ Silent calls are in italics.
 | muse.c `use_offensive` | `bhito` (callback) |
 | muse.c `you_aggravate` | *`In_hell`*, *`on_level`* |
 | nhlobj.c `l_obj_gc` | `obj_extract_self` |
+| nhlsel.c `l_selection_fillrect` | *`selection_setpoint`* |
+| nhlsel.c `l_selection_filter_mapchar` | *`selection_free`* |
+| nhlsel.c `l_selection_filter_percent` | *`selection_free`* |
+| nhlsel.c `l_selection_gc` | *`selection_free`* |
+| nhlsel.c `l_selection_numpoints` | *`selection_getbounds`* |
+| nhlsel.c `l_selection_push_new` | *`selection_free`* |
+| nhlsel.c `l_selection_room` | *`selection_free`* |
 | nhlua.c `nhl_deltrap` | *`t_at`* |
 | nhlua.c `nhl_get_timertype` | `melt_ice_away` (table), `revive_mon` (table), `rot_corpse` (table), `rot_organic` (table), `zombify_mon` (table) |
 | nhlua.c `nhl_getmap` | *`t_at`* |
@@ -940,6 +940,13 @@ Silent calls are in italics.
 | restore.c `getlev` | *`Is_branchlev`*, *`ledger_no`*, *`on_level`*, *`place_monster`*, *`place_wsegs`*, *`rest_worm`*, *`set_malign`*, *`stairway_add`*, `peace_minded`, `rest_regions`, `set_ustuck` |
 | restore.c `restmonchn` | `next_ident`, `propagate` |
 | save.c `savemonchn` | *`dealloc_monst`* |
+| selvar.c `selection_do_grow` | *`selection_free`*, *`selection_new`* |
+| selvar.c `selection_filter_mapchar` | *`selection_getbounds`* |
+| selvar.c `selection_filter_percent` | *`selection_getbounds`* |
+| selvar.c `selection_floodfill` | *`selection_free`* |
+| selvar.c `selection_iterate` | *`selection_getbounds`* |
+| selvar.c `selection_not` | *`selection_getbounds`* |
+| selvar.c `selection_rndcoord` | *`selection_getbounds`* |
 | shk.c `add_one_tobill` | *`newomid`* |
 | shk.c `alter_cost` | *`next_shkp`* |
 | shk.c `call_kops` | *`isok`* |
