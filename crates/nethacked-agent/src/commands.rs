@@ -117,6 +117,17 @@ fn item_action(n: &str, index: Option<usize>) -> Option<ActionAst> {
     })
 }
 
+/// The actions at the square underfoot that take no argument.
+fn underfoot(name: &str) -> ActionAst {
+    // typed: an action name a client gives
+    match name {
+        "sit" => ActionAst::Sit,
+        "force" => ActionAst::Force,
+        "loot" => ActionAst::Loot,
+        _ => ActionAst::Teleport,
+    }
+}
+
 /// Parse an action name plus arguments into an [`ActionAst`].
 pub fn parse_action(name: &str, args: &ActionArgs) -> Result<ActionAst, String> {
     let n = name.trim().to_lowercase();
@@ -185,9 +196,7 @@ pub fn parse_action(name: &str, args: &ActionArgs) -> Result<ActionAst, String> 
         "search" => Ok(ActionAst::Search),
         "pay" => Ok(ActionAst::Pay),
         "pray" => Ok(ActionAst::Pray),
-        "sit" => Ok(ActionAst::Sit),
-        "force" => Ok(ActionAst::Force),
-        "teleport" => Ok(ActionAst::Teleport),
+        "sit" | "force" | "loot" | "teleport" => Ok(underfoot(&n)),
         "ascend" => Ok(ActionAst::Ascend),
         "descend" => Ok(ActionAst::Descend),
         "wait" => Ok(ActionAst::Wait),

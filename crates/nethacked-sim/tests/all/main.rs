@@ -81,6 +81,8 @@ mod level_persistence_tests;
 mod level_shop_tests;
 mod lock_tests;
 mod look_lines_tests;
+mod loot_shop_tests;
+mod loot_tests;
 mod m4_gate1;
 mod m4_seams;
 mod m4_seams_wave2;

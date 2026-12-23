@@ -252,7 +252,14 @@ fn build_cells(
             cells.push(if seen.contains(&c) {
                 let now = world.sight_of(c, piles.get(&c).copied(), poses.get(&c).copied());
                 let gas = world.shown_region(c).is_some();
-                let cell = build_cell(world, &now, true);
+                let mut cell = build_cell(world, &now, true);
+                // the box she looks into has its lid up (C `gc.current_container`)
+                let top = piles.get(&c).map(|pile| pile.0);
+                if let (true, Some(objects)) =
+                    (top.is_some() && top == world.looted(), &mut cell.objects)
+                {
+                    objects.top.state.open = true;
+                }
                 Cell { gas, ..cell }
             } else {
                 let mut memory = world.level.last_seen.get(&c).cloned().unwrap_or_default();

@@ -5,7 +5,7 @@ use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::Reply;
 use serde::{Deserialize, Serialize};
 
-use super::{PendingQuestion, QuestionKind, QuestionView};
+use super::{LootRun, PendingQuestion, QuestionKind, QuestionView};
 use crate::events::GameEvent;
 use crate::pickup::{Lift, Pickup};
 use crate::world::{say, SimulationWorld};
@@ -20,6 +20,9 @@ pub struct LiftQuestion {
     pub prompt: String,
     #[serde(default)]
     pub rest: Vec<(ItemId, u32)>,
+    /// The container it comes out of, where `#loot` or `a` goes on with it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub loot: Option<LootRun>,
 }
 
 impl LiftQuestion {
@@ -44,6 +47,7 @@ impl SimulationWorld {
             count,
             prompt,
             rest,
+            loot,
         })) = self.pending.take()
         else {
             return;
@@ -68,6 +72,7 @@ impl SimulationWorld {
                     count,
                     prompt,
                     rest,
+                    loot,
                 }));
                 return;
             }
@@ -77,6 +82,9 @@ impl SimulationWorld {
         } else {
             rest
         };
-        self.menu_pickup(rest, events);
+        match loot {
+            Some(run) => self.loot_out(run, rest, events),
+            None => self.menu_pickup(rest, events),
+        }
     }
 }

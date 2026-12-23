@@ -10,14 +10,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 1900 | 1392 | 508 | 17,597 | 47 | 435 |
-| M6a | 328 | 313 | 15 | 688 | 8 | 99 |
+| done | 1900 | 1403 | 497 | 16,849 | 55 | 441 |
+| M6a | 328 | 313 | 15 | 688 | 9 | 99 |
 | M6b | 338 | 68 | 270 | 8,772 | 32 | 29 |
 | M6c | 72 | 18 | 54 | 2,144 | 9 | 18 |
 | M7 | 990 | 366 | 624 | 28,173 | 260 | 186 |
 | M8 | 262 | 28 | 234 | 10,120 | 19 | 31 |
 | ui | 1185 | 60 | 1125 | 32,504 | 9 | 49 |
-| **all** | 5075 | 2245 | 2830 | 99,998 | 384 | 847 |
+| **all** | 5075 | 2256 | 2819 | 99,250 | 393 | 853 |
 
 ## The plan's tree (M6a)
 
@@ -678,7 +678,9 @@ Silent calls are in italics.
 | eat.c `start_eating` | *`set_occupation`* |
 | eat.c `tin_details` | `tin_variety` |
 | eat.c `touchfood` | *`obj_nutrition`* |
+| end.c `container_contents` | `discover_object` |
 | end.c `delayed_killer` | *`find_delayed_killer`* |
+| end.c `disclose` | `container_contents` |
 | end.c `done` | *`formatkiller`* |
 | end.c `done_in_by` | *`Mgender`*, *`the_unique_pm`*, *`zombie_maker`* |
 | end.c `really_done` | *`adj_lev`*, *`carrying`*, *`dunlev`*, *`formatkiller`*, *`free_oname`*, *`hidden_gold`*, *`money_cnt`*, *`night`*, *`on_level`*, *`topten`* |
@@ -735,7 +737,7 @@ Silent calls are in italics.
 | invent.c `merged` | `obj_absorb`, `obj_extract_self`, `pudding_merge_message` |
 | light.c `do_light_sources` | *`get_obj_location`* |
 | lock.c `doforce` | *`set_occupation`* |
-| lock.c `doopen_indir` | *`recalc_block_point`* |
+| lock.c `doopen_indir` | *`recalc_block_point`*, `doloot` |
 | lock.c `doorlock` | *`block_point`*, *`on_level`*, *`t_at`*, *`unblock_point`* |
 | lock.c `pick_lock` | *`set_occupation`* |
 | makemon.c `clone_mon` | *`isok`*, *`place_monster`* |
@@ -886,14 +888,20 @@ Silent calls are in italics.
 | pager.c `self_lookat` | `y_monnam` |
 | pager.c `trap_description` | `trapname` |
 | pager.c `waterbody_name` | *`db_under_typ`*, *`isok`*, *`on_level`* |
+| pickup.c `able_to_loot` | *`t_at`* |
+| pickup.c `boh_loss` | `obj_extract_self` |
 | pickup.c `carry_count` | *`money_cnt`* |
-| pickup.c `do_boh_explosion` | `obj_extract_self` |
+| pickup.c `do_boh_explosion` | `is_boh_item_gone`, `obj_extract_self` |
+| pickup.c `do_loot_cont` | *`u_have_forceable_weapon`*, `doforce` (callback) |
+| pickup.c `doloot_core` | *`container_at`*, *`nxtobj`*, *`sobj_at`*, `get_adjacent_loc`, `mon_nam` |
+| pickup.c `in_container` | *`sellobj_state`* |
 | pickup.c `lift_object` | *`carrying`* |
 | pickup.c `out_container` | `obj_extract_self` |
 | pickup.c `pick_obj` | `obj_extract_self` |
 | pickup.c `pickup` | *`nomul`*, *`t_at`* |
 | pickup.c `query_objlist` | *`dmgtype_fromattack`* |
 | pickup.c `tipcontainer` | *`costly_spot`*, *`get_obj_location`* |
+| pickup.c `use_container` | `ysimple_name` (callback) |
 | pline.c `vpline` | *`isok`* |
 | polyself.c `polyself` | *`acurr`*, *`arti_light_radius`*, *`artifact_light`*, *`counter_were`*, *`is_fainted`*, *`name_to_mon`*, *`the_unique_pm`*, *`unconscious`*, *`were_beastie`*, `exercise`, `observe_object` |
 | polyself.c `rehumanize` | *`nomul`*, `discover_object`, `done`, `encumber_msg`, `mon_nam`, `observe_object` |

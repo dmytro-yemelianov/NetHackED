@@ -274,3 +274,79 @@ fn no_client_names_a_water() {
     s.step_named("dip", &args).unwrap();
     assert_eq!(bucs(&s), before);
 }
+
+/// The rows of the menu asked, by their text and first key.
+fn menu(r: Reply) -> (String, Vec<(String, String)>) {
+    let p = asked(r);
+    match p.kind {
+        PromptKind::Menu { items, .. } => {
+            let row = |i: nethacked_agent::MenuItem| (i.keys, i.text);
+            (p.id, items.into_iter().map(row).collect())
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
+/// The row of `items` whose text has `part`.
+fn row_of(items: &[(String, String)], part: &str) -> usize {
+    let at = items.iter().position(|(_, text)| text.contains(part));
+    at.unwrap_or_else(|| panic!("no {part} in {items:?}"))
+}
+
+// C: pickup.c doloot, in_or_out_menu, menu_loot, query_category, query_objlist
+#[test]
+fn a_box_is_filled_and_emptied_through_c_menus() {
+    let mut s = staged(json!({"terrain": [{"kind": "box", "unlocked": true}]}));
+    let had = s.inventory().len();
+    let r = s.command(Command::Loot, &[]);
+    assert!(matches!(r, Reply::Done { .. }), "{r:?}");
+    let (id, rows) = menu(s.command(Command::Answer, &[]));
+    assert_eq!(id, "select_menu:in_or_out");
+    // everything of every kind goes in, without a second menu: A and a
+    let into = Answer::Menu(vec![row_of(&rows, "put something in")]);
+    s.command(Command::Answer, &[into]);
+    let (id, rows) = menu(s.command(Command::Answer, &[]));
+    assert_eq!(id, "select_menu:loot_category");
+    assert_eq!(rows[0].0, "A");
+    let all = Answer::Menu(vec![0, row_of(&rows, "All types")]);
+    s.command(Command::Answer, &[all]);
+    assert!(s.pending_question().is_none());
+    let left = s.inventory().len();
+    assert!(left < had, "{left} of {had}");
+    // one kind comes out: its menu lists that kind alone
+    s.command(Command::Loot, &[]);
+    let (_, rows) = menu(s.command(Command::Answer, &[]));
+    let out = Answer::Menu(vec![row_of(&rows, "take something out")]);
+    s.command(Command::Answer, &[out]);
+    let (_, kinds) = menu(s.command(Command::Answer, &[]));
+    // `A` alone picks nothing
+    let class = Answer::Menu(vec![row_of(&kinds, "All types") + 1]);
+    let (id, rows) = menu(s.command(Command::Answer, std::slice::from_ref(&class)));
+    assert_eq!(id, "select_menu:loot_objlist");
+    let heads = rows.iter().filter(|(keys, _)| keys.is_empty());
+    let heads: Vec<_> = heads.map(|(_, text)| text.as_str()).collect();
+    assert_eq!(heads, ["Weapons"]);
+    s.command(Command::Answer, &[class, Answer::Menu(vec![1])]);
+    assert_eq!(s.inventory().len(), left + 1);
+}
+
+// C: pickup.c use_container (stash_one), stash_ok
+#[test]
+fn one_thing_is_stashed_by_its_letter() {
+    let mut s = staged(
+        json!({"terrain": [{"kind": "box", "unlocked": true}], "items": [{"name": "apple"}]}),
+    );
+    let apple = s.inventory().last().unwrap().letter;
+    let had = s.inventory().len();
+    s.command(Command::Loot, &[]);
+    let (_, rows) = menu(s.command(Command::Answer, &[]));
+    s.command(
+        Command::Answer,
+        &[Answer::Menu(vec![row_of(&rows, "stash one item")])],
+    );
+    let p = asked(s.command(Command::Answer, &[]));
+    assert_eq!(p.id, "getobj:stash");
+    s.command(Command::Answer, &[Answer::Item(apple)]);
+    assert!(s.pending_question().is_none());
+    assert_eq!(s.inventory().len(), had - 1);
+}

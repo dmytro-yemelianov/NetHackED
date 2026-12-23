@@ -69,7 +69,7 @@ fn direction_text(dir: Direction) -> Option<Answer> {
 /// The rows of a menu question in the engine's order, each with its number in the
 /// question, under the question's own headings (`heads`), else those of their classes.
 // C: the headings of `query_objlist` (pickup.c) with INVORDER_SORT
-fn menu_rows(w: &SimulationWorld, q: &QuestionView) -> Vec<Row<usize>> {
+pub(crate) fn menu_rows(w: &SimulationWorld, q: &QuestionView) -> Vec<Row<usize>> {
     let mut rows = Vec::new();
     let mut shown = None;
     for (i, row) in q.rows.iter().enumerate() {
@@ -207,10 +207,14 @@ impl AgentSession {
     /// C `yn_function`, `getlin`, `select_menu` of the pending question
     /// ([`Command::Answer`](crate::Command::Answer)).
     #[allow(clippy::result_large_err)]
-    pub(crate) fn ask_answer(&self, answers: &mut Answers) -> Result<Plan, CommandReply> {
+    pub(crate) fn ask_answer(&mut self, answers: &mut Answers) -> Result<Plan, CommandReply> {
         let Some(q) = self.pending_question() else {
             return Err(crate::command::refuse(""));
         };
+        if let Some(PendingQuestion::Loot(q)) = &self.world().pending {
+            let q = q.clone();
+            return self.answer_loot(&q, answers);
+        }
         let direction = matches!(self.world().pending, Some(PendingQuestion::Direction(_)));
         let (prompt, tool) = match self.tool_prompt()? {
             Some(tool) => (Some(tool), true),

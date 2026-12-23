@@ -23,6 +23,7 @@ use crate::session::AgentSession;
 
 mod enhance;
 mod feature;
+mod loot;
 mod m3;
 mod naming;
 mod remarm;
@@ -54,6 +55,7 @@ impl AgentSession {
             Command::Dip => self.dip(answers),
             Command::Sit => Ok(Plan::Act(ActionAst::Sit)),
             Command::Force => Ok(Plan::Act(ActionAst::Force)),
+            Command::Loot => Ok(Plan::Act(ActionAst::Loot)),
             Command::Teleport => Ok(Plan::Act(ActionAst::Teleport)),
             Command::Read => self.read(answers),
             Command::Apply => self.apply(answers),

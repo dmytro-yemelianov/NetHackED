@@ -5,7 +5,7 @@ use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::Reply;
 use serde::{Deserialize, Serialize};
 
-use super::{PendingQuestion, QuestionKind, QuestionView};
+use super::{PendingQuestion, QuestionKind, QuestionView, StashRest};
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
@@ -33,6 +33,9 @@ pub struct SellQuestion {
     pub prompt: String,
     /// The energy of the drop.
     pub spent: u32,
+    /// The sale is of what goes into a shop's container.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stash: Option<StashRest>,
 }
 
 impl SellQuestion {
@@ -66,6 +69,10 @@ impl SimulationWorld {
             }
         };
         self.settle_sale(&q.sale, yes, &mut events);
+        if let Some(rest) = q.stash {
+            self.stash_sold(q.sale.obj, rest, &mut events);
+            return events;
+        }
         self.stackobj(q.sale.obj, &mut events);
         self.encumber_msg(&mut events);
         self.scheduler.hero_act(q.spent);

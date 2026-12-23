@@ -8,7 +8,7 @@
 //! `fountain`, `sink`, `throne`, `water` (C `POOL`), `lava`, `iron_bars`,
 //! `locked_door`, `hole` and `squeaky_board` (traps, unseen unless `seen`), `box` (a locked large
 //! box on the floor) or `buried_box` (one under the ground); `trapped` traps a
-//! door or a box.
+//! door or a box, and `unlocked` unlocks a box.
 
 use nethacked_arena::ItemLocation;
 use nethacked_sim::{GameEvent, SimulationWorld};
@@ -29,6 +29,8 @@ pub(crate) struct StageTerrain {
     seen: bool,
     #[serde(default)]
     trapped: bool,
+    #[serde(default)]
+    unlocked: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
@@ -100,8 +102,8 @@ fn lay(
         return Ok(());
     }
     match t.kind {
-        Kind::Box => add_box(w, ItemLocation::Floor(at), t.trapped)?,
-        Kind::BuriedBox => add_box(w, ItemLocation::Buried(at), t.trapped)?,
+        Kind::Box => add_box(w, ItemLocation::Floor(at), t)?,
+        Kind::BuriedBox => add_box(w, ItemLocation::Buried(at), t)?,
         kind => set_square(w, kind, at, t.trapped),
     }
     Ok(())
@@ -138,15 +140,15 @@ fn set_square(w: &mut SimulationWorld, kind: Kind, at: Coord, trapped: bool) {
     }
 }
 
-/// A locked, empty large box at `loc`.
-fn add_box(w: &mut SimulationWorld, loc: ItemLocation, trapped: bool) -> Result<(), String> {
+/// An empty large box at `loc`, locked or not, as `t` has it.
+fn add_box(w: &mut SimulationWorld, loc: ItemLocation, t: &StageTerrain) -> Result<(), String> {
     let mut rec = w
         .ruleset
         .create_item_record("large box", loc, parse_buc(None)?)
         .ok_or("unknown item 'large box'")?;
     rec.obj.o_id = w.next_ident();
-    rec.locked = true;
-    rec.trapped = trapped;
+    rec.locked = !t.unlocked;
+    rec.trapped = t.trapped;
     w.arena.spawn_item(rec);
     Ok(())
 }
