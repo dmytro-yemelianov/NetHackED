@@ -10,6 +10,8 @@ use wasm_bindgen::prelude::*;
 mod command;
 mod end;
 mod inventory;
+#[cfg(test)]
+mod levels_tests;
 mod menu;
 mod newgame;
 mod packs;

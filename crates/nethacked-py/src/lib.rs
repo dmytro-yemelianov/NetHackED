@@ -9,6 +9,7 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
 
 mod inventory;
+mod levels;
 mod progress;
 mod settle;
 mod underfoot;
@@ -192,6 +193,17 @@ impl NetHackEDEnv {
         info.set_item("gold", self.session.world().player_gold)?;
 
         Ok((obs, reward, terminated, truncated, info))
+    }
+
+    /// `^O`: the levels the hero remembers, one line each. Takes no time.
+    pub fn overview(&mut self) -> PyResult<Vec<String>> {
+        levels::overview(&mut self.session).map_err(pyo3::exceptions::PyRuntimeError::new_err)
+    }
+
+    /// `#annotate`: calls this level `name`; returns the question the engine
+    /// asked. Takes no time.
+    pub fn annotate(&mut self, name: &str) -> PyResult<String> {
+        levels::annotate(&mut self.session, name).map_err(pyo3::exceptions::PyRuntimeError::new_err)
     }
 
     /// Render current dungeon floor as ASCII string.

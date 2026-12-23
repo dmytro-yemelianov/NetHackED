@@ -194,6 +194,14 @@ class NetHackEDGymEnv(gym.Env):
         self.conduct_masking = enabled
         self._env.set_conduct_masking(enabled)
 
+    def overview(self) -> List[str]:
+        """The levels the hero remembers, one line each (NetHack's ``^O``)."""
+        return self._env.overview()
+
+    def annotate(self, name: str) -> str:
+        """Call this level ``name``; returns the question the game asked."""
+        return self._env.annotate(name)
+
     def render(self) -> str:
         """Return the dungeon map as an ASCII string."""
         return self._env.render()
