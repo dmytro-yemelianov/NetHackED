@@ -755,6 +755,15 @@ mkswamp = { rust = "self.mkswamp(events)", seen = "crates/nethacked-sim/src/mkle
 morguemon = { rust = "self.morguemon()", seen = "crates/nethacked-sim/src/mklev/zoo.rs morguemon" }
 squadmon = { rust = "self.squadmon()", seen = "crates/nethacked-sim/src/mklev/zoo.rs squadmon" }
 mk_tt_object = { rust = "self.mk_tt_object({0}, {1})", seen = "crates/nethacked-sim/src/dig/grave.rs mk_tt_object" }
+# From the `map:` lines of report L4
+create_monster = { rust = "self.create_monster(&{0}, {1}, events)", seen = "crates/nethacked-sim/src/splev/being/monster.rs create_monster" }
+create_object = { rust = "self.create_object(&{0}, {1}, events)", seen = "crates/nethacked-sim/src/splev/being/object.rs create_object" }
+pm_to_humidity = { rust = "self.pm_to_humidity({0})", seen = "crates/nethacked-sim/src/splev/being/monster.rs pm_to_humidity" }
+sp_amask_to_amask = { rust = "self.sp_amask_to_amask({0})", seen = "crates/nethacked-sim/src/splev/being/align.rs sp_amask_to_amask" }
+christen_monst = { rust = "self.christen_monst({0}, {1})", seen = "crates/nethacked-sim/src/monnam.rs christen_monst" }
+mkclass = { rust = "self.mkclass({0}, {1})", seen = "crates/nethacked-sim/src/makemon/choice.rs mkclass" }
+mpickobj = { rust = "self.mpickobj({0}, {1}, events)", seen = "crates/nethacked-sim/src/mgear/pack.rs mpickobj" }
+m_dowear = { rust = "self.m_dowear({0}, {1}, events)", seen = "crates/nethacked-sim/src/mgear/worn.rs m_dowear" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle
