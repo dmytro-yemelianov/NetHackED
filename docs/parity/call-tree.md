@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1710 | 518 | 18,143 | 53 | 536 |
+| done | 2228 | 1710 | 518 | 18,143 | 53 | 534 |
 | M6b | 338 | 320 | 18 | 551 | 1 | 59 |
 | M6c | 72 | 49 | 23 | 850 | 2 | 21 |
-| M7 | 990 | 373 | 617 | 27,787 | 266 | 190 |
+| M7 | 990 | 373 | 617 | 27,787 | 265 | 190 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 34 |
 | ui | 1185 | 185 | 1000 | 29,587 | 9 | 75 |
-| **all** | 5075 | 2681 | 2394 | 86,702 | 351 | 915 |
+| **all** | 5075 | 2681 | 2394 | 86,702 | 350 | 913 |
 
 ## The plan's tree (M6b)
 
@@ -553,7 +553,6 @@ Silent calls are in italics.
 | mkobj.c `discard_minvent` | *`artifact_exists`* |
 | mkobj.c `get_mtraits` | *`copy_mextra`* |
 | mkobj.c `mkobj` | *`In_hell`*, *`on_level`* |
-| mkobj.c `mksobj_init` | *`In_quest`* |
 | mkobj.c `new_omailcmd` | *`free_omailcmd`*, *`newoextra`* |
 | mkobj.c `newoextra` | *`init_oextra`* |
 | mkobj.c `newomid` | *`newoextra`* |
@@ -813,7 +812,7 @@ Silent calls are in italics.
 | timeout.c `begin_burn` | *`arti_light_radius`*, *`get_obj_location`*, `xname` |
 | timeout.c `end_burn` | `xname` |
 | timeout.c `levitation_dialogue` | *`is_pool_or_lava`*, *`on_level`* |
-| timeout.c `nh_timeout` | *`carrying`*, *`find_delayed_killer`*, *`is_fainted`*, *`on_level`*, `restartcham`, `spoteffects`, `toggle_displacement`, `useup`, `wielding_corpse` |
+| timeout.c `nh_timeout` | *`carrying`*, *`find_delayed_killer`*, *`is_fainted`*, *`on_level`*, `restartcham`, `toggle_displacement`, `useup`, `wielding_corpse` |
 | timeout.c `slip_or_trip` | `x_monnam` |
 | topten.c `topten` | *`deepest_lev_reached`* |
 | topten.c `tt_doppel` | *`christen_monst`* |
@@ -837,7 +836,7 @@ Silent calls are in italics.
 | trap.c `rescued_from_terrain` | *`on_level`* |
 | trap.c `trapeffect_fire_trap` | *`t_at`* |
 | trap.c `trapeffect_landmine` | *`sobj_at`* |
-| trap.c `trapeffect_pit` | *`In_quest`*, *`on_level`* |
+| trap.c `trapeffect_pit` | *`on_level`* |
 | trap.c `untrap` | *`t_at`* |
 | u_init.c `ini_inv` | *`dealloc_obj`* |
 | u_init.c `knows_class` | *`is_art`*, `knows_object` |

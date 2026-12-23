@@ -44,7 +44,7 @@ impl Hero for LegacyHero<'_> {
         self.quest.killed_leader = true;
     }
     fn defeat_quest_nemesis(&mut self) {
-        nethacked_core::attack_nemesis(self.quest, 9999);
+        nethacked_core::nemesis_dies(self.quest);
     }
     fn adjust_favor(&mut self, delta: i32) {
         *self.favor = nethacked_core::religion::clamp_favor(*self.favor + delta);

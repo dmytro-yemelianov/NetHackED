@@ -226,12 +226,14 @@ impl SimulationWorld {
     }
 
     /// The leader's word on the stairs down from the Quest's home, which C has her ask for:
-    /// whether she is refused. The texts are those of C's `chat_with_leader`.
+    /// whether she is refused. The texts are those of C's `chat_with_leader`. A dead leader says
+    /// nothing, and `ok_to_quest` lets her go.
     // not modelled: quest.c's `quest_chat` with the leader, who greets her first and sends the
     // refused back through the portal (M8)
     fn leader_refuses(&mut self, events: &mut Vec<GameEvent>) -> bool {
         let unassigned = self.quest_state.progress == nethacked_core::QuestProgress::Unassigned;
-        if !self.at_level(self.dungeon.topology.qstart_level) || !unassigned {
+        let asks = unassigned && !self.quest_state.killed_leader;
+        if !asks || !self.at_level(self.dungeon.topology.qstart_level) {
             return false;
         }
         let hero = nethacked_core::HeroQuestEligibility {
@@ -249,16 +251,15 @@ impl SimulationWorld {
         refused
     }
 
-    /// The hero who leaves the Quest's home with its artifact has done her Quest.
+    /// The hero who leaves the Quest's home with its artifact in her pack (C `u.uhave.questart`)
+    /// has done her Quest, if her leader lives to take it.
     // not modelled: quest.c's `finish_quest` before the leader (M8)
     fn quest_done(&mut self, events: &mut Vec<GameEvent>) {
+        let has = { self.invent().into_iter() }.any(|o| self.is_quest_artifact(o));
         let state = &mut self.quest_state;
-        if state.progress != nethacked_core::QuestProgress::NemesisDefeated
-            || state.artifact_location != nethacked_core::ArtifactLocation::CarriedByHero
-        {
+        if !has || state.killed_leader || !nethacked_core::return_to_leader_with_artifact(state) {
             return;
         }
-        nethacked_core::return_to_leader_with_artifact(state);
         self.qt_pager("offeredit", events);
         if self
             .m_carrying(self.player_id, ItemKindId::BELL_OF_OPENING)

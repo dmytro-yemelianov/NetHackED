@@ -365,10 +365,7 @@ impl NetHackEDEnv {
             .unwrap_or(nethacked_types::Coord::new_unchecked(0, 0));
 
         // Descend & Ascend: only valid on stairs
-        let on_stairs_down = world.level.stairs_down == player_coord;
-        let on_stairs_up = world.level.stairs_up == player_coord;
-        mask[9] = on_stairs_down;
-        mask[10] = on_stairs_up;
+        (mask[9], mask[10]) = underfoot::stair_moves(world);
 
         // PickUp: only valid if floor items exist at player coord
         let floor_has_items = world

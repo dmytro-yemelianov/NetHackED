@@ -458,3 +458,25 @@ fn a_guard_in_limbo_still_remits_her_gold() {
     w.step_player_action(nethacked_sim::ActionAst::Wait);
     assert!(w.migrating.is_empty() && !w.fmon().contains(&grd));
 }
+
+/// GR25-1: `findgd` takes the guard back from limbo and parks him at <0,0>: he is on `fmon` and
+/// stays there, so his corridor goes with him and no second guard comes.
+// C: vault.c findgd, steed.c place_monster (mon->mstate = MON_FLOOR)
+#[test]
+fn a_guard_taken_back_from_limbo_is_parked_on_the_level() {
+    let (l, _) = before_cmd("vault-stay", 31, 8);
+    let mut w = l.world;
+    w.move_update(false);
+    let grd = guard(&w);
+    w.arena.actors[grd].is_peaceful = false;
+    no_room(&mut w, grd);
+    w.m_into_limbo(grd, &mut Vec::new());
+    w.dmonsfree();
+    assert_eq!((w.migrating.len(), w.fmon().contains(&grd)), (1, false));
+    let grd = w.findgd().expect("the guard on his way back");
+    w.dmonsfree();
+    assert!(w.migrating.is_empty() && w.fmon().contains(&grd));
+    let g = &w.arena.actors[grd];
+    assert_eq!((g.coord.x, g.coord.y, g.mon.mstate), (0, 0, 0));
+    assert_eq!(w.findgd(), Some(grd));
+}
