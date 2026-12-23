@@ -179,12 +179,12 @@ const WHOLE: [(&str, usize); 33] = [
 /// stub it entered, or a part of the difference's text), and who owns it.
 #[rustfmt::skip]
 const STOPS: [(&str, usize, &str, &str); 13] = [
-    ("level-door-01", 0, "\"^V\"", "card L1: the levels of the key ^V"),
-    ("level-door-02", 0, "\"^V\"", "card L1: the levels of the key ^V"),
-    ("level-door-03", 0, "\"^V\"", "card L1: the levels of the key ^V"),
-    ("level-plain-01", 0, "\"^V\"", "card L1: the levels of the key ^V"),
-    ("level-plain-02", 0, "\"^V\"", "card L1: the levels of the key ^V"),
-    ("level-plain-03", 0, "\"^V\"", "card L1: the levels of the key ^V"),
+    ("level-door-01", 0, "\"^V\"", "M8: the debug mode, whose key ^V asks for a level"),
+    ("level-door-02", 0, "\"^V\"", "M8: the debug mode, whose key ^V asks for a level"),
+    ("level-door-03", 0, "\"^V\"", "M8: the debug mode, whose key ^V asks for a level"),
+    ("level-plain-01", 0, "\"^V\"", "M8: the debug mode, whose key ^V asks for a level"),
+    ("level-plain-02", 0, "\"^V\"", "M8: the debug mode, whose key ^V asks for a level"),
+    ("level-plain-03", 0, "\"^V\"", "M8: the debug mode, whose key ^V asks for a level"),
     ("shop-pay-leave", 8, "effects/tele.rs", "M8: the debug mode, in which every scroll of teleportation asks where"),
     ("shop-striking", 7, "weffects", "M7: the wand of striking at a door"),
     ("shop-teleport", 8, "effects/tele.rs", "M8: the debug mode, in which every scroll of teleportation asks where"),
