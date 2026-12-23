@@ -9,6 +9,7 @@ use nethacked_types::{Coord, DoorState, Tile, TrapType, TrapVl};
 use super::launch::{LAUNCH_KNOWN, LAUNCH_UNSEEN, ROLL};
 use super::tests::{monster, said, tape, world};
 use crate::end::{EndHow, Killer};
+use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 pub(super) fn c(x: usize, y: usize) -> Coord {
@@ -334,4 +335,31 @@ fn the_rules_of_sokoban_end_with_its_last_pit() {
     // a trap has no boulder there
     w.level.flags.sokoban_rules = true;
     assert_eq!(rolling(&mut w, &[]), (c(40, 10), c(40, 10), false));
+}
+
+/// The way a launched object is drawn: every square the hero sees, from where it lay to where
+/// it lies, before what it did on the way; nothing of it for a blind hero.
+// C: trap.c launch_obj (tmp_at)
+#[test]
+fn a_rolling_boulder_is_drawn_on_its_way() {
+    let drawn = |blind| {
+        let mut w = hall();
+        w.vision_recalc();
+        w.hero.afflictions.transient.blinded = blind;
+        lay(&mut w, K::BOULDER, c(18, 12));
+        w.vision_recalc();
+        let mut events = Vec::new();
+        let way = (i32::from(K::BOULDER.0), c(18, 12), c(22, 12));
+        w.launch_obj(way.0, way.1, way.2, ROLL, &mut events);
+        let flights = events.into_iter().filter_map(|e| match e {
+            GameEvent::FlightDrawn { object, squares } => {
+                assert_eq!(object.seen().map(|o| o.name.as_str()), Some("boulder"));
+                Some(squares)
+            }
+            _ => None,
+        });
+        flights.collect::<Vec<_>>()
+    };
+    assert_eq!(drawn(0), [(18..=22).map(|x| c(x, 12)).collect::<Vec<_>>()]);
+    assert_eq!(drawn(50), Vec::<Vec<Coord>>::new());
 }
