@@ -251,27 +251,22 @@ fn the_turn_wipe_wears_the_engraving_under_the_hero() {
     let one = "rng rn2(1)=0 @wipeout_text engrave.c:164\n";
     for (medium, levitating, extra, after) in [
         (
-            M::Dust(1),
+            M::Dust,
             false,
             rub(1, 1) + one + &rub(1, 1) + &rub(3, 0),
             Some("A?A?"),
         ),
         (
-            M::Dust(1),
+            M::Dust,
             false,
             rub(0, 1) + one + &rub(3, 1) + one + &rub(2, 0),
             Some("^A?^"),
         ),
         (M::Burned, false, String::new(), Some("AAAA")),
-        (
-            M::Carved(0),
-            false,
-            wipe(0) + &rub(2, 3) + one,
-            Some("AA^A"),
-        ),
-        (M::Carved(0), false, wipe(7), Some("AAAA")),
-        (M::Marked(0), false, wipe(0) + &rub(0, 0), Some("?AAA")),
-        (M::Carved(0), true, String::new(), Some("AAAA")),
+        (M::Carved, false, wipe(0) + &rub(2, 3) + one, Some("AA^A")),
+        (M::Carved, false, wipe(7), Some("AAAA")),
+        (M::Marked, false, wipe(0) + &rub(0, 0), Some("?AAA")),
+        (M::Carved, true, String::new(), Some("AAAA")),
     ] {
         let mut w = world(&t);
         w.level.set_engraving(HERE, Engraving::new("AAAA", medium));

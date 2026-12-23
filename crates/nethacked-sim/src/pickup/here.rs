@@ -73,10 +73,10 @@ impl SimulationWorld {
             return;
         };
         let (kind, felt) = match e.medium {
-            EngravingMedium::Dust(_) => ("dust", false),
-            EngravingMedium::Carved(_) => ("engrave", true),
+            EngravingMedium::Dust => ("dust", false),
+            EngravingMedium::Carved => ("engrave", true),
             EngravingMedium::Burned => ("burn", true),
-            EngravingMedium::Marked(_) => ("mark", false),
+            EngravingMedium::Marked => ("mark", false),
             EngravingMedium::Headstone => ("engrave", true),
         };
         let blind = self.blind();

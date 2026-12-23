@@ -84,7 +84,7 @@ fn a_tourist_learns_from_a_new_level_only() {
 #[test]
 fn a_step_reads_what_is_written_there() {
     let mut w = hero();
-    let dust = Engraving::new("ad aerarium", EngravingMedium::Dust(0));
+    let dust = Engraving::new("ad aerarium", EngravingMedium::Dust);
     w.level.engravings.insert(EAST, dust);
     let log = act(&mut w, ActionAst::Move(Direction::East));
     let read = [
@@ -95,10 +95,9 @@ fn a_step_reads_what_is_written_there() {
     // Blind, she feels what is burned into the floor, and not the dust.
     let mut w = hero();
     blind(&mut w);
-    w.level.engravings.insert(
-        EAST,
-        Engraving::new("ad aerarium", EngravingMedium::Dust(0)),
-    );
+    w.level
+        .engravings
+        .insert(EAST, Engraving::new("ad aerarium", EngravingMedium::Dust));
     assert!(act(&mut w, ActionAst::Move(Direction::East)).is_empty());
     let mut w = hero();
     blind(&mut w);

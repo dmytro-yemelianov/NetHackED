@@ -8,9 +8,9 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum EngravingMedium {
     Burned,
-    Carved(u32),
-    Marked(u32),
-    Dust(u32),
+    Carved,
+    Marked,
+    Dust,
     /// C `HEADSTONE` (engrave.h): a grave's text; nothing wipes it.
     Headstone,
 }

@@ -86,7 +86,7 @@ fn a_new_form_fears_elbereth_in_its_own_move() {
         let mut w = hero();
         let here = w.hero_coord();
         let elbereth =
-            nethacked_core::Engraving::new("Elbereth", nethacked_core::EngravingMedium::Dust(8));
+            nethacked_core::Engraving::new("Elbereth", nethacked_core::EngravingMedium::Dust);
         w.level.set_engraving(here, elbereth);
         // a human is not scared of Elbereth; a jackal is (monmove.c onscary)
         let man = monster(&mut w, "Woodland-elf", 11);
@@ -178,7 +178,7 @@ fn a_vampire_a_pet_killed_rises_in_the_monsters_turn() {
     let mut w = hero();
     let here = w.hero_coord();
     let elbereth =
-        nethacked_core::Engraving::new("Elbereth", nethacked_core::EngravingMedium::Dust(8));
+        nethacked_core::Engraving::new("Elbereth", nethacked_core::EngravingMedium::Dust);
     w.level.set_engraving(here, elbereth);
     let bat = shifter(&mut w, "vampire bat", Pm::VAMPIRE);
     let m = &mut w.arena.actors[bat].mon;
@@ -209,7 +209,7 @@ fn a_vampire_that_dies_in_the_monsters_turn_fears_elbereth() {
         let mut w = hero();
         let here = w.hero_coord();
         let elbereth =
-            nethacked_core::Engraving::new("Elbereth", nethacked_core::EngravingMedium::Dust(8));
+            nethacked_core::Engraving::new("Elbereth", nethacked_core::EngravingMedium::Dust);
         w.level.set_engraving(here, elbereth);
         let bat = shifter(&mut w, "vampire bat", Pm::VAMPIRE);
         let m = &mut w.arena.actors[bat].mon;

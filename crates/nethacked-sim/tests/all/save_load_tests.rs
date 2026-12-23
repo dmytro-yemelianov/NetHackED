@@ -11,7 +11,7 @@ fn world_roundtrip_preserves_rng_traps_and_engravings() {
     let c1 = Coord::new(10, 5).unwrap();
     let c2 = Coord::new(11, 5).unwrap();
     sim.level
-        .set_engraving(c1, Engraving::new("Elbereth", EngravingMedium::Dust(5)));
+        .set_engraving(c1, Engraving::new("Elbereth", EngravingMedium::Dust));
     sim.level
         .traps
         .insert(c2, TrapRecord::new(TrapType::Arrow, c2));

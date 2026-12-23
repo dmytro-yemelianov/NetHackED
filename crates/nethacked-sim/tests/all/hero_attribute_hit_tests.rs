@@ -186,15 +186,11 @@ fn an_attack_rubs_the_engraving_under_the_hero() {
     // rnd(20) = r % 20 + 1, so the last raw draw, 19, is a missing 20. A character
     // draws its place, whether it is rubbed out, and into which of its substitutes.
     for (medium, raw, after) in [
-        (
-            M::Carved(0),
-            vec![0, 0, 0, 1, 1, 1, 19],
-            Some("a| aerarium"),
-        ),
-        (M::Carved(0), vec![0, 0, 1, 19], Some("ad aerarium")),
+        (M::Carved, vec![0, 0, 0, 1, 1, 1, 19], Some("a| aerarium")),
+        (M::Carved, vec![0, 0, 1, 19], Some("ad aerarium")),
         (M::Burned, vec![0, 0, 19], Some("ad aerarium")),
         (
-            M::Dust(1),
+            M::Dust,
             vec![0, 0, 0, 0, 0, 0, 2, 0, 19],
             Some("d aerarium"),
         ),

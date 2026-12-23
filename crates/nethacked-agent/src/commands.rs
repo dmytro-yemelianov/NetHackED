@@ -178,7 +178,7 @@ pub fn parse_action(name: &str, args: &ActionArgs) -> Result<ActionAst, String> 
         }
         "engrave" => Ok(ActionAst::Engrave {
             text: args.text.clone().unwrap_or_else(|| "Elbereth".to_string()),
-            medium: EngravingMedium::Dust(1),
+            medium: EngravingMedium::Dust,
         }),
         "dip" => parse_dip(args),
         "pickup" => Ok(ActionAst::PickUp),

@@ -124,7 +124,7 @@ fn paralysis_is_not_sleep() {
 fn striking_from_elbereth_costs_alignment_and_the_engraving() {
     let mut w = room();
     let here = w.hero_coord();
-    let engraving = Engraving::new("Elbereth", EngravingMedium::Dust(8));
+    let engraving = Engraving::new("Elbereth", EngravingMedium::Dust);
     w.level.set_engraving(here, engraving);
     w.alignment_record = 10;
     let jackal = spawn(&mut w, M::JACKAL, at(HERO.0 + 1, HERO.1));

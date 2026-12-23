@@ -312,7 +312,7 @@ fn look_here_tells_trap_feature_and_engraving() {
     assert_eq!(up[0], "There is a staircase up out of the dungeon here.");
 
     let mut w = lit_room();
-    engrave(&mut w, "Elbereth", EngravingMedium::Dust(1), HERO);
+    engrave(&mut w, "Elbereth", EngravingMedium::Dust, HERO);
     let dust = [
         "Something is written here in the dust.",
         "You read: \"Elbereth\".",
@@ -322,7 +322,7 @@ fn look_here_tells_trap_feature_and_engraving() {
 
     let mut w = lit_room();
     put_trap(&mut w, TrapType::Arrow, HERO);
-    engrave(&mut w, "Elbereth!", EngravingMedium::Carved(5), HERO);
+    engrave(&mut w, "Elbereth!", EngravingMedium::Carved, HERO);
     put_items(&mut w, I::DAGGER, HERO, 1);
     let carved = [
         "There is an arrow trap here.",
@@ -366,7 +366,7 @@ fn look_here_tells_trap_feature_and_engraving() {
 #[test]
 fn stepping_reads_the_feature_and_engraving() {
     let mut w = lit_room();
-    engrave(&mut w, "Elbereth", EngravingMedium::Dust(1), EAST);
+    engrave(&mut w, "Elbereth", EngravingMedium::Dust, EAST);
     support_made::stairs_at(&mut w, at(42, 10), false);
     put_items(&mut w, I::DAGGER, at(42, 10), 1);
     support_made::stairs_at(&mut w, at(43, 10), true);
@@ -401,7 +401,7 @@ fn stepping_reads_the_feature_and_engraving() {
 fn look_here_speaks_the_locale() {
     let mut w = lit_room();
     support_made::stairs_at(&mut w, HERO, false);
-    engrave(&mut w, "Elbereth", EngravingMedium::Dust(1), HERO);
+    engrave(&mut w, "Elbereth", EngravingMedium::Dust, HERO);
     w.set_locale(Locale::Uk);
     let lines = session(w).look_here();
     let uk = [

@@ -73,7 +73,7 @@ mod tests {
         use nethacked_core::engraving::{Engraving, EngravingMedium as M};
         let mut w = SimulationWorld::new_with_seed(1);
         let here = w.hero_coord();
-        for (medium, nowipeout) in [(M::Dust(1), true), (M::Headstone, false)] {
+        for (medium, nowipeout) in [(M::Dust, true), (M::Headstone, false)] {
             let mut text = Engraving::new("Elbereth", medium);
             text.nowipeout = nowipeout;
             w.level.set_engraving(here, text.clone());

@@ -105,7 +105,7 @@ fn blind_look_feels_the_floor() {
     let (mut w, hero) = bare_floor(true);
     // A blind hero feels no dust engraving (C `read_engr_at`).
     w.level
-        .set_engraving(hero, Engraving::new("Elbereth", EngravingMedium::Dust(1)));
+        .set_engraving(hero, Engraving::new("Elbereth", EngravingMedium::Dust));
     let mut s = AgentSession::new_with_world(w).unwrap();
     assert_eq!(
         done(s.command(Command::Look, &[])),
@@ -158,7 +158,7 @@ fn blind_look_feels_the_floor() {
 fn prev_msg_shows_packed_lines() {
     let (mut w, hero) = bare_floor(false);
     w.level
-        .set_engraving(hero, Engraving::new("Elbereth", EngravingMedium::Dust(1)));
+        .set_engraving(hero, Engraving::new("Elbereth", EngravingMedium::Dust));
     let mut s = AgentSession::new_with_world(w).unwrap();
     let lines = done(s.command(Command::Look, &[]));
     assert_eq!(lines.len(), 3, "{lines:?}");

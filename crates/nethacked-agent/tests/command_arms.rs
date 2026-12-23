@@ -332,7 +332,7 @@ fn engrave_asks_for_the_text() {
     let text = [Answer::Item('-'), Answer::Text("Elbereth".into())];
     let action = ActionAst::Engrave {
         text: "Elbereth".into(),
-        medium: nethacked_core::engraving::EngravingMedium::Dust(1),
+        medium: nethacked_core::engraving::EngravingMedium::Dust,
     };
     assert_done_like(w, Command::Engrave, &text, action);
 }

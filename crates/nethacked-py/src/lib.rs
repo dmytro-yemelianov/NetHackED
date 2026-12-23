@@ -349,7 +349,7 @@ impl NetHackEDEnv {
             24 => ActionAst::Pay,
             25 => ActionAst::Engrave {
                 text: "Elbereth".into(),
-                medium: EngravingMedium::Dust(1),
+                medium: EngravingMedium::Dust,
             },
             _ => self.resolve_underfoot(action),
         }

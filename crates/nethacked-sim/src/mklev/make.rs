@@ -21,11 +21,11 @@ const N_ENGRAVE: u32 = 6;
 // not modelled: an engraving in blood (ENGR_BLOOD) (M7)
 fn engr_medium(e_type: i32) -> EngravingMedium {
     match e_type {
-        2 => EngravingMedium::Carved(0),
+        2 => EngravingMedium::Carved,
         3 => EngravingMedium::Burned,
-        4 => EngravingMedium::Marked(0),
+        4 => EngravingMedium::Marked,
         6 => EngravingMedium::Headstone,
-        _ => EngravingMedium::Dust(0),
+        _ => EngravingMedium::Dust,
     }
 }
 
