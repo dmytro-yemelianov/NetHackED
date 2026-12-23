@@ -21,3 +21,4 @@
 {"Untrap":{"prompt":"Disarm it?","stage":{"Door":{"at":{"x":11,"y":8}}},"spent":0}}
 {"Direction":{"prompt":"In what direction?","obj":{"idx":10,"version":1},"aim":"PickLock"}}
 {"Teleport":{"prompt":"To what level do you want to teleport?","stage":{"Level":{"trycnt":1}},"after":"Trap","spent":0}}
+{"Loot":{"prompt":"Take out what?","stage":{"Step":{"container":{"idx":10,"version":1},"more":[],"changed":false,"used":false,"took":true,"steps":["Out","In"]}},"rows":[]}}

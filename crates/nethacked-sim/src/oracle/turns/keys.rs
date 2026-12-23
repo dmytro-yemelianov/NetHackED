@@ -4,9 +4,11 @@
 use nethacked_core::{ActionAst, GoldUse, Reply, RunMode};
 use nethacked_types::{Coord, Direction, RingHand, Tile};
 
+use nethacked_data::object_tables::DEF_INV_ORDER;
+
 use crate::question::{
-    MonsterQuestion, PendingQuestion, QuestionKind, QuestionRow, TeleportQuestion, TeleportStage,
-    UntrapStage,
+    LootQuestion, LootStage, LootStep, MonsterQuestion, PendingQuestion, QuestionKind, QuestionRow,
+    TeleportQuestion, TeleportStage, UntrapStage,
 };
 use crate::world::SimulationWorld;
 
@@ -73,6 +75,7 @@ pub(super) fn shop_reply<'a>(
 ) -> Option<Reply> {
     let q = match &world.pending {
         Some(PendingQuestion::Pay(q)) => q,
+        Some(PendingQuestion::Loot(q)) => return Some(loot_reply(q, world, answers)),
         Some(PendingQuestion::Trap(_) | PendingQuestion::Feature(_)) => {
             return Some(match answers.next().map(String::as_str) {
                 Some("yn y") => Reply::Yes,
@@ -120,6 +123,43 @@ pub(super) fn shop_reply<'a>(
     let picked = |(_, r): &(usize, &QuestionRow)| letters.contains(r.letter);
     let rows = q.rows.iter().enumerate().filter(picked);
     Some(Reply::Picks(rows.map(|(i, _)| (i, 0)).collect()))
+}
+
+/// C's answers to a container's menu. A step's are two menus: of the kinds,
+/// where only `a`, all of them, is known here, and of the objects, whose
+/// letters go by `sortloot`.
+// C: pickup.c in_or_out_menu, menu_loot
+fn loot_reply<'a>(
+    q: &LootQuestion,
+    world: &SimulationWorld,
+    answers: &mut impl Iterator<Item = &'a String>,
+) -> Reply {
+    let mut picked = || answers.next().and_then(|a| a.strip_prefix("pick "));
+    let mut rows: Vec<usize> = (0..q.rows.len()).collect();
+    let mut letters: Vec<char> = q.rows.iter().map(|r| r.letter).collect();
+    if let LootStage::Step(run) = &q.stage {
+        let classes: Vec<_> = q
+            .rows
+            .iter()
+            .map(|r| world.arena.items.get(r.item).map(|i| i.class))
+            .collect();
+        if classes.iter().any(|c| *c != classes[0]) && picked() != Some("a") {
+            return Reply::Quit;
+        }
+        if run.steps.first() == Some(&LootStep::Out) {
+            let place = |c| DEF_INV_ORDER.iter().position(|d| Some(*d) == c);
+            rows.sort_by_key(|&r| place(classes[r]));
+            letters = ('a'..='z').take(rows.len()).collect();
+        }
+    }
+    let Some(keys) = picked() else {
+        return Reply::Quit;
+    };
+    let chosen = rows
+        .iter()
+        .zip(&letters)
+        .filter(|(_, l)| keys.contains(**l));
+    Reply::Picks(chosen.map(|(r, _)| (*r, 0)).collect())
 }
 
 /// C `ynq`'s answer, where `a` is "all".
@@ -212,6 +252,7 @@ fn extended(answers: &[&str], world: &SimulationWorld) -> Result<ActionAst, Stri
     match answers {
         ["ext sit", ..] => Ok(ActionAst::Sit),
         ["ext force", ..] => Ok(ActionAst::Force),
+        ["ext loot", ..] => Ok(ActionAst::Loot),
         // her hands, `-`, have no index
         ["ext dip", object, ..] if *object != "yn -" => {
             let of =

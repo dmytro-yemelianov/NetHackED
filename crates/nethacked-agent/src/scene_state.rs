@@ -34,8 +34,7 @@ pub(crate) fn state_of(s: &SeenState) -> ItemState {
             SeenLock::Unlocked => Lock::Unlocked,
             SeenLock::Broken => Lock::Broken,
         }),
-        // not modelled: the lid of the box she looks into, which C keeps as
-        // `gc.current_container` (M8)
+        // the lid of the box she looks into: `build_cells`
         open: false,
         trapped: s.trapped,
         empty: s.empty,

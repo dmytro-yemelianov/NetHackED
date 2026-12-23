@@ -9,6 +9,7 @@ use super::equipment::resolve_item_def;
 use crate::attributes::Attr;
 use crate::dig::{MAY_DESTROY, MAY_HIT};
 use crate::events::GameEvent;
+use crate::identify::is_container;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -213,6 +214,10 @@ impl SimulationWorld {
                 if self.pick_lock(item_id, at, None, &mut events) == 0 {
                     return events;
                 }
+            } else if kind.is_some_and(|k| k != K::BAG_OF_TRICKS && is_container(k)) {
+                // the answers spend the time
+                self.apply_container(item_id, &mut events);
+                return events;
             } else {
                 // C: the last line of `doapply` (apply.c); not modelled:
                 // the other tools (M7)

@@ -35,6 +35,7 @@ mod feature;
 mod identify;
 mod lift;
 mod lock;
+mod loot;
 mod monster;
 mod pay;
 mod pay_damage;
@@ -57,6 +58,7 @@ pub use identify::IdentifyQuestion;
 pub(crate) use identify::Identifying;
 pub use lift::LiftQuestion;
 pub use lock::{LockQuestion, LockStage};
+pub use loot::{LootQuestion, LootRun, LootStage, LootStep, StashRest};
 pub use monster::{MonsterQuestion, MonsterStage, Resume, Seduction, Undress};
 pub use pay::PayQuestion;
 pub(crate) use pay::{BillStatus, SortBillItem};
@@ -124,6 +126,8 @@ pub enum PendingQuestion {
     Untrap(UntrapQuestion),
     /// dungeon.c `query_annotation`.
     Annotate(AnnotateQuestion),
+    /// pickup.c `doloot`, `use_container`, `menu_loot`.
+    Loot(LootQuestion),
 }
 
 /// How a question is answered.
@@ -177,6 +181,7 @@ impl SimulationWorld {
             PendingQuestion::Lock(q) => q.view(),
             PendingQuestion::Untrap(q) => q.view(),
             PendingQuestion::Annotate(q) => q.view(),
+            PendingQuestion::Loot(q) => q.view(),
         })
     }
 
@@ -252,6 +257,7 @@ impl SimulationWorld {
             Some(PendingQuestion::Lock(_)) => self.answer_lock(reply),
             Some(PendingQuestion::Untrap(_)) => self.answer_untrap(reply),
             Some(PendingQuestion::Annotate(_)) => self.answer_annotate(reply),
+            Some(PendingQuestion::Loot(_)) => self.answer_loot(reply),
         }
     }
 }

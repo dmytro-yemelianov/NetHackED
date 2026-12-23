@@ -32,7 +32,7 @@ mod worn_menus;
 pub use counts::{currency, hallucinated_currency, CURRENCIES};
 pub use discoveries::{ArmorGlow, DiscoClass, RechargeGlow, Unreadable};
 pub(crate) use equipment::surface_uk;
-pub use equipment::Fixture;
+pub use equipment::{CannotLoot, Fixture, LootRow};
 pub use gait::Gait;
 pub use hero::{StairPassage, StickyEscape};
 pub use identifying::{GemGift, Reappears};

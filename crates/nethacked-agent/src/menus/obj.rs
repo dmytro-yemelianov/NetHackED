@@ -75,7 +75,7 @@ impl Obj {
     }
 
     /// C `obj->pickup_prev`.
-    pub(super) fn justpicked(self, w: &SimulationWorld) -> bool {
+    pub(crate) fn justpicked(self, w: &SimulationWorld) -> bool {
         let picked = |id| w.arena.items.get(id).is_some_and(|i| i.obj.pickup_prev);
         self.item().map_or(w.progress.purse_picked, picked)
     }

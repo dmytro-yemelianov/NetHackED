@@ -110,6 +110,24 @@ export function runTerrainFlows(t, lang) {
     over();
   });
 
+  test(tag('M-l opens the box underfoot, asks what to do and closes it (C pickup.c doloot)'), () => {
+    hero(at('box', 0, { unlocked: true }));
+    assert.ok(JSON.parse(state.session.actionsJson()).includes('loot'), 'the bar offers it');
+    keys(meta('l'));
+    assert.equal(id(), 'select_menu:in_or_out');
+    if (lang === 'en') assert.match(state.pending.prompt.text, /box is empty\.  Do what with it\?$/);
+    keys('i');
+    assert.equal(id(), 'select_menu:loot_category');
+    keys('A');
+    keys('a');
+    keys('<Enter>');
+    through();
+    over();
+    keys(meta('l'));
+    keys('q');
+    over();
+  });
+
   test(tag('#untrap checks the trapped box underfoot (C trap.c untrap)'), () => {
     hero(at('box', 0, { trapped: true }));
     keys('#', 'untrap', '<Enter>');

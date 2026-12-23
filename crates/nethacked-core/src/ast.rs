@@ -102,6 +102,8 @@ pub enum ActionAst {
     Sit,
     /// `#force` (C `doforce`).
     Force,
+    /// `#loot` (C `doloot`): the containers underfoot.
+    Loot,
     /// `^T` (C `dotelecmd`).
     Teleport,
     Read(usize),

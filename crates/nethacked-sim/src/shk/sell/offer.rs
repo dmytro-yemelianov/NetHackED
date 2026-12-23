@@ -111,6 +111,7 @@ impl SimulationWorld {
             sale,
             prompt,
             spent: 0,
+            stash: None,
         }));
     }
 

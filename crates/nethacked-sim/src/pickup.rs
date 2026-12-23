@@ -3,6 +3,8 @@
 
 mod here;
 mod lift;
+mod loot;
+mod loot_moves;
 mod stash;
 
 use nethacked_arena::{ItemId, ItemLocation};
@@ -321,6 +323,7 @@ impl SimulationWorld {
                     count,
                     prompt,
                     rest: Vec::new(),
+                    loot: None,
                 }));
                 Pickup::Asked
             }

@@ -32,6 +32,8 @@ impl SimulationWorld {
                 let took = self.doforce(events);
                 self.command_time(took);
             }
+            // the answers spend the time
+            ActionAst::Loot => self.doloot(events),
             ActionAst::Teleport => {
                 let took = self.dotelecmd(events);
                 self.command_time(took);

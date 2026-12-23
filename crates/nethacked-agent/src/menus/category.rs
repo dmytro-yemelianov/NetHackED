@@ -14,8 +14,7 @@ use crate::command::{inventory_letter, MenuItem, Reply};
 use crate::getobj::Answers;
 
 /// What a category menu lists besides the classes (C's `qflags` of
-/// `query_category`). Not modelled: `CHOOSE_ALL`, the row "Auto-select every
-/// relevant item" of the multi-drop and of containers (M8).
+/// `query_category`).
 #[derive(Debug, Clone, Copy, Default)]
 pub(crate) struct CategoryFlags {
     /// `WORN_TYPES`: only what is worn, wielded or readied counts.
@@ -28,11 +27,15 @@ pub(crate) struct CategoryFlags {
     pub justpicked: bool,
     /// `INCLUDE_VENOM`.
     pub venom: bool,
+    /// `CHOOSE_ALL`.
+    pub choose_all: bool,
 }
 
 /// One pick of the category menu (C `menu_item.item.a_int`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Pick {
+    /// `A`: every object the other picks let through, without a second menu.
+    Auto,
     /// `ALL_TYPES_SELECTED`.
     All,
     Class(ItemClass),
@@ -54,7 +57,7 @@ impl Pick {
             Self::Class(c) => obj.class(w) == c,
             Self::Bucx(state) => obj.bucx(w) == state,
             Self::JustPicked => obj.justpicked(w),
-            Self::All | Self::Unpaid | Self::UsedUp => false,
+            Self::Auto | Self::All | Self::Unpaid | Self::UsedUp => false,
         }
     }
 }
@@ -86,7 +89,11 @@ pub(crate) fn query_category(
         let only = listed.first().map(|obj| Pick::Class(obj.class(w)));
         return Ok(only.into_iter().collect());
     }
-    let mut rows = class_rows(w, &classes, flags, ccount > 1);
+    let mut rows = match flags.choose_all {
+        true => auto_rows(w),
+        false => Vec::new(),
+    };
+    rows.extend(class_rows(w, &classes, flags, ccount > 1));
     let mut others = Vec::new();
     others.extend(unpaid.then_some(Pick::Unpaid));
     others.extend(flags.billed.then_some(Pick::UsedUp));
@@ -98,7 +105,25 @@ pub(crate) fn query_category(
     }
     rows.append(&mut others);
     let picked = ask.select(rows, answers)?.unwrap_or_default();
-    Ok(picked.into_iter().map(|(pick, _)| pick).collect())
+    let picked: Vec<Pick> = picked.into_iter().map(|(pick, _)| pick).collect();
+    // `A` is ignored unless some other choices are also picked
+    Ok(match picked.as_slice() {
+        [Pick::Auto] => Vec::new(),
+        _ => picked,
+    })
+}
+
+/// The row `A`, C's hint on it and the blank line. Not modelled: the hint of
+/// the option `paranoid_confirm:AutoAll`, and that it comes once only without
+/// `cmdassist` (M8).
+// C: part of `query_category` (pickup.c)
+fn auto_rows(w: &SimulationWorld) -> Vec<Row<Pick>> {
+    let [all, hint] = Messages::auto_select_all(w.locale);
+    vec![
+        (Some(Pick::Auto), line(all, "A")),
+        (None, line(hint, "")),
+        (None, MenuItem::default()),
+    ]
 }
 
 /// The rows of the classes: C gives them `a`, `b` and so on itself, after the
@@ -175,7 +200,7 @@ pub(crate) struct Filter {
 }
 
 impl Filter {
-    /// The filter of some picks. [`Pick::All`] and [`Pick::UsedUp`] are the
+    /// The filter of some picks. [`Pick::Auto`], [`Pick::All`] and [`Pick::UsedUp`] are the
     /// caller's.
     // C: pickup.c add_valid_menu_class
     pub(crate) fn of(picks: &[Pick]) -> Self {
@@ -186,7 +211,7 @@ impl Filter {
                 Pick::Unpaid => f.unpaid = true,
                 Pick::Bucx(b) => f.bucx.push(*b),
                 Pick::JustPicked => f.picked = true,
-                Pick::All | Pick::UsedUp => {}
+                Pick::Auto | Pick::All | Pick::UsedUp => {}
             }
         }
         f

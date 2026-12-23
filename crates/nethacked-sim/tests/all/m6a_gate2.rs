@@ -28,10 +28,16 @@ const EAST: Coord = Coord::new_unchecked(HERO.0 + 1, HERO.1);
 const TWO_EAST: Coord = Coord::new_unchecked(HERO.0 + 2, HERO.1);
 
 /// The traces of wave 2 that agree to their end.
-const WHOLE: [&str; 4] = ["fall-box", "fall-drop", "fall-throw", "fall-unpaid"];
+const WHOLE: [&str; 5] = [
+    "box-loot",
+    "fall-box",
+    "fall-drop",
+    "fall-throw",
+    "fall-unpaid",
+];
 
 const KICK: &str = "M7: dokick, the hero's kick";
-const LOOT: &str = "M7: #loot and #tip";
+const TIP: &str = "M7: #tip";
 const ZAP: &str = "M7: weffects and zap_dig, the hero's own zap";
 const STATUE: &str = "M7: break_statue";
 const CAMERA: &str = "M7: use_camera";
@@ -39,10 +45,9 @@ const CAMERA: &str = "M7: use_camera";
 /// The other traces: exactly the commands that agree, a word of what ends the
 /// replay there, and who owns it.
 #[rustfmt::skip]
-const STOPS: [(&str, usize, &str, &str); 12] = [
+const STOPS: [(&str, usize, &str, &str); 11] = [
     ("box-kick", 0, "obj_resists zap.c:1470", KICK),
-    ("box-loot", 0, "has no action", LOOT),
-    ("box-tip", 0, "has no action", LOOT),
+    ("box-tip", 0, "has no action", TIP),
     ("dig-shop-wall", 1, "exercise attrib.c:509", ZAP),
     ("dig-statue", 0, "fracture_rock zap.c:5561", STATUE),
     ("dig-wand", 0, "exercise attrib.c:509", ZAP),

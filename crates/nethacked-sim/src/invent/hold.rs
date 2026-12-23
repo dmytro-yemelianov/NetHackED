@@ -43,12 +43,13 @@ impl SimulationWorld {
     /// that exploded has `LOST_EXPLODING`, which none has.
     // not modelled: `other_obj` and `addinv_before`, for the option fixinv
     // turned off (M8)
-    // not modelled: loot_reset_justpicked's `reset_justpicked`: only `#loot`
-    // sets it, which the engine does not have (M7)
     // C: invent.c addinv_core0
     pub(crate) fn addinv_core0(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> ItemId {
         self.arena.items[obj].obj.no_charge = false;
         self.picked_container(obj);
+        if std::mem::take(&mut self.moveloop.loot_reset_justpicked) {
+            self.reset_justpicked();
+        }
         let item = &mut self.arena.items[obj];
         item.location = ItemLocation::Limbo;
         if item.class == ItemClass::Coin {
