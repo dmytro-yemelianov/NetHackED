@@ -172,3 +172,30 @@ impl SimulationWorld {
         }
     }
 }
+
+impl SimulationWorld {
+    /// Whether the Plane of Air keeps the hero from moving.
+    // not ported: air_turbulence (W1)
+    // C: hack.c air_turbulence
+    #[allow(dead_code)] // no caller until the port of its C caller
+    pub(crate) fn air_turbulence(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        self.entered_stub("air_turbulence");
+        let _ = events;
+        false
+    }
+
+    /// Water may turn the step `u` and its goal `to`; whether the move ends here.
+    // not ported: water_turbulence (W1)
+    // C: hack.c water_turbulence
+    #[allow(dead_code)] // no caller until the port of its C caller
+    pub(crate) fn water_turbulence(
+        &mut self,
+        u: &mut UDir,
+        to: &mut (i32, i32),
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        self.entered_stub("water_turbulence");
+        let _ = (u, to, events);
+        false
+    }
+}

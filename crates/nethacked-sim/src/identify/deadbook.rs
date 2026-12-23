@@ -112,3 +112,14 @@ impl SimulationWorld {
         self.mkundead(here, true, MmFlags::NO_MINVENT, events);
     }
 }
+
+impl SimulationWorld {
+    /// The ground round the hero opens and the stairs down appear.
+    // not ported: mkinvokearea (R1)
+    // C: mklev.c mkinvokearea
+    #[allow(dead_code)] // no caller until the port of its C caller
+    pub(crate) fn mkinvokearea(&mut self, events: &mut Vec<GameEvent>) {
+        self.entered_stub("mkinvokearea");
+        let _ = events;
+    }
+}

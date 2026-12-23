@@ -4,6 +4,7 @@
 //! the two of the invocation teach themselves where it works.
 
 use nethacked_arena::ItemId;
+use nethacked_core::Reply;
 use nethacked_core::{step_ritual, CandelabrumState, InvocationStep, REQUIRED_CANDLES};
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::Messages;
@@ -155,12 +156,13 @@ impl SimulationWorld {
     }
 
     /// `use_candle`: it joins a candelabrum in the pack that has room, or
-    /// burns by itself.
+    /// burns by itself. Whether it took her turn; not while she is asked.
     // C: part of `use_candle` (apply.c)
-    pub(crate) fn use_candle(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+    pub(crate) fn use_candle(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
         let holder = self.carrying(K::CANDELABRUM_OF_INVOCATION);
         let Some(otmp) = holder.filter(|&o| self.spe(o) < REQUIRED_CANDLES as i32) else {
-            return self.use_lamp(obj, events);
+            self.use_lamp(obj, events);
+            return true;
         };
         let spe = self.spe(otmp);
         self.arena.items[otmp].enchantment += 1;
@@ -174,6 +176,7 @@ impl SimulationWorld {
             say(events, &line);
         }
         self.useup(obj);
+        true
     }
 
     /// C `use_lamp`'s candle that is billed whole when lit: unpaid, lit on a
@@ -235,5 +238,28 @@ impl SimulationWorld {
     pub(crate) fn not_a_container(&mut self, obj: ItemId) -> String {
         let who = self.tobjnam_observe(obj, None);
         Messages::is_not_a_container(&who, self.is_plural(obj), self.locale)
+    }
+}
+
+impl SimulationWorld {
+    /// Opens what is closed or hidden round the hero, or makes her engulfer let
+    /// go (-1). How many things it found.
+    // not ported: openit (R1)
+    // C: detect.c openit
+    #[allow(dead_code)] // no caller until the port of its C caller
+    pub(crate) fn openit(&mut self, events: &mut Vec<GameEvent>) -> i32 {
+        self.entered_stub("openit");
+        let _ = events;
+        0
+    }
+
+    /// The answer to `use_candle`'s question whether to attach
+    /// ([`crate::question::CandleQuestion`]); nothing asks it yet.
+    // not ported: use_candle's answer (R1)
+    // C: apply.c use_candle
+    pub(crate) fn answer_candle(&mut self, reply: Reply) -> Vec<GameEvent> {
+        let _ = reply;
+        self.pending = None;
+        Vec::new()
     }
 }

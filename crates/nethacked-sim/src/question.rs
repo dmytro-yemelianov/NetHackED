@@ -29,6 +29,7 @@ use crate::world::SimulationWorld;
 mod annotate;
 mod attack;
 mod call;
+mod candle;
 mod climb;
 mod direction;
 mod feature;
@@ -36,6 +37,7 @@ mod identify;
 mod lift;
 mod lock;
 mod monster;
+mod music;
 mod pay;
 mod pay_damage;
 mod position;
@@ -50,6 +52,7 @@ pub use crate::untrap::GetobjOk;
 pub use annotate::AnnotateQuestion;
 pub use attack::AttackQuestion;
 pub use call::CallQuestion;
+pub use candle::CandleQuestion;
 pub use climb::ClimbQuestion;
 pub use direction::{Aim, DirectionQuestion};
 pub use feature::{FeatureAsked, FeatureQuestion};
@@ -58,6 +61,7 @@ pub(crate) use identify::Identifying;
 pub use lift::LiftQuestion;
 pub use lock::{LockQuestion, LockStage};
 pub use monster::{MonsterQuestion, MonsterStage, Resume, Seduction, Undress};
+pub use music::{MusicQuestion, MusicStage};
 pub use pay::PayQuestion;
 pub(crate) use pay::{BillStatus, SortBillItem};
 pub use pay_damage::PayDamageQuestion;
@@ -124,6 +128,10 @@ pub enum PendingQuestion {
     Untrap(UntrapQuestion),
     /// dungeon.c `query_annotation`.
     Annotate(AnnotateQuestion),
+    /// music.c `do_play_instrument`.
+    Music(MusicQuestion),
+    /// apply.c `use_candle`.
+    Candle(CandleQuestion),
 }
 
 /// How a question is answered.
@@ -177,6 +185,8 @@ impl SimulationWorld {
             PendingQuestion::Lock(q) => q.view(),
             PendingQuestion::Untrap(q) => q.view(),
             PendingQuestion::Annotate(q) => q.view(),
+            PendingQuestion::Music(q) => q.view(),
+            PendingQuestion::Candle(q) => q.view(),
         })
     }
 
@@ -252,6 +262,8 @@ impl SimulationWorld {
             Some(PendingQuestion::Lock(_)) => self.answer_lock(reply),
             Some(PendingQuestion::Untrap(_)) => self.answer_untrap(reply),
             Some(PendingQuestion::Annotate(_)) => self.answer_annotate(reply),
+            Some(PendingQuestion::Music(_)) => self.answer_music(reply),
+            Some(PendingQuestion::Candle(_)) => self.answer_candle(reply),
         }
     }
 }

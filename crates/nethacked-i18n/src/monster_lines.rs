@@ -28,6 +28,7 @@ mod meal; // what monsters pick up and eat
 mod minion; // demons and minions
 mod misc; // a monster's other items and its cures
 mod muse; // the items monsters use
+mod music; // the hero's instruments (M6c U1)
 mod overview; // the dungeon overview and the levels' names (M6b V1)
 mod pets; // pets
 mod pit; // pits, holes, webs, mines and boulders, and what holds the hero (M6a T2)

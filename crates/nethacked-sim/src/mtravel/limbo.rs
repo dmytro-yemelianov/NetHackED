@@ -74,3 +74,14 @@ impl SimulationWorld {
         }
     }
 }
+
+impl SimulationWorld {
+    /// `mon` finds no room on a plane of the endgame.
+    // not ported: elemental_clog (W1)
+    // C: mon.c elemental_clog
+    #[allow(dead_code)] // no caller until the port of its C caller
+    pub(crate) fn elemental_clog(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        self.entered_stub("elemental_clog");
+        let _ = (mon, events);
+    }
+}

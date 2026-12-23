@@ -1,9 +1,10 @@
 //! The music that wakes monsters (C music.c): a bugle wakes the soldiers.
 //! The hero's instruments are not ported yet.
 
-use nethacked_arena::ActorId;
+use nethacked_arena::{ActorId, ItemId};
+use nethacked_core::Reply;
 use nethacked_data::mondata::{is_mercenary, mindless, unique_corpstat};
-use nethacked_data::{ItemClass, MonsterSpeciesId as Pm};
+use nethacked_data::{ItemClass, ItemKindId as K, MonsterSpeciesId as Pm};
 use nethacked_i18n::{Hearing, Messages};
 use nethacked_types::Coord;
 
@@ -13,6 +14,24 @@ use crate::mtravel::STRAT_WAITMASK;
 use crate::props::effects::dist2;
 use crate::ray::c_oclass;
 use crate::world::{say, SimulationWorld};
+
+/// The kinds `doapply` sends to `do_play_instrument`; a horn of plenty is none.
+// C: apply.c doapply
+pub(crate) fn is_instrument(kind: K) -> bool {
+    matches!(
+        kind,
+        K::WOODEN_FLUTE
+            | K::MAGIC_FLUTE
+            | K::TOOLED_HORN
+            | K::FROST_HORN
+            | K::FIRE_HORN
+            | K::WOODEN_HARP
+            | K::MAGIC_HARP
+            | K::BUGLE
+            | K::LEATHER_DRUM
+            | K::DRUM_OF_EARTHQUAKE
+    )
+}
 
 impl SimulationWorld {
     /// C `awaken_scare(mtmp, scary)`: wake `mon`, and perhaps scare it;
@@ -84,5 +103,41 @@ impl SimulationWorld {
             let line = Messages::you_hear_battle_gear(Hearing::Plainly, self.locale);
             self.norep(events, &line);
         }
+    }
+}
+
+impl SimulationWorld {
+    /// The hero plays `instr`. Whether it took her turn (C `ECMD_TIME`); not
+    /// while she is asked.
+    // not ported: do_play_instrument (U1)
+    // C: music.c do_play_instrument
+    #[allow(dead_code)] // no caller until the port of its C caller
+    pub(crate) fn do_play_instrument(
+        &mut self,
+        instr: ItemId,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        self.entered_stub("do_play_instrument");
+        let _ = (instr, events);
+        false
+    }
+
+    /// The hero's ray of `typ` with `nd` dice, from where she stands.
+    // not ported: ubuzz (U1)
+    // C: zap.c ubuzz
+    #[allow(dead_code)] // no caller until the port of its C caller
+    pub(crate) fn ubuzz(&mut self, typ: i32, nd: i32, events: &mut Vec<GameEvent>) {
+        self.entered_stub("ubuzz");
+        let _ = (typ, nd, events);
+    }
+
+    /// The answer to a question of `do_play_instrument`
+    /// ([`crate::question::MusicQuestion`]); nothing asks one yet.
+    // not ported: do_play_instrument's answers (U1)
+    // C: music.c do_play_instrument
+    pub(crate) fn answer_music(&mut self, reply: Reply) -> Vec<GameEvent> {
+        let _ = reply;
+        self.pending = None;
+        Vec::new()
     }
 }

@@ -276,3 +276,66 @@ impl SimulationWorld {
         events
     }
 }
+
+impl SimulationWorld {
+    /// The hero may hear again after a god has spoken or she fainted.
+    // not ported: Hear_again (E1)
+    // C: eat.c Hear_again
+    #[allow(dead_code)] // no caller until the port of its C caller
+    pub(crate) fn hear_again(&mut self, events: &mut Vec<GameEvent>) {
+        self.entered_stub("Hear_again");
+        let _ = events;
+    }
+
+    /// A god of `g_align` says `words`, or a line of C's own.
+    // not ported: godvoice (E1)
+    // C: pray.c godvoice
+    #[allow(dead_code)] // no caller until the port of its C caller
+    pub(crate) fn godvoice(
+        &mut self,
+        g_align: Alignment,
+        words: Option<&str>,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.entered_stub("godvoice");
+        let _ = (g_align, words, events);
+    }
+
+    /// An offering of the Amulet before the Astral Plane, on an altar of `altaralign`.
+    // not ported: offer_too_soon (E1)
+    // C: pray.c offer_too_soon
+    #[allow(dead_code)] // no caller until the port of its C caller
+    pub(crate) fn offer_too_soon(&mut self, altaralign: Alignment, events: &mut Vec<GameEvent>) {
+        self.entered_stub("offer_too_soon");
+        let _ = (altaralign, events);
+    }
+
+    /// The Amulet of Yendor offered on a high altar of `altaralign`.
+    // not ported: offer_real_amulet (E1)
+    // C: pray.c offer_real_amulet
+    #[allow(dead_code)] // no caller until the port of its C caller
+    pub(crate) fn offer_real_amulet(
+        &mut self,
+        otmp: ItemId,
+        altaralign: Alignment,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.entered_stub("offer_real_amulet");
+        let _ = (otmp, altaralign, events);
+    }
+
+    /// A plastic imitation of the Amulet offered.
+    // not ported: offer_fake_amulet (E1)
+    // C: pray.c offer_fake_amulet
+    #[allow(dead_code)] // no caller until the port of its C caller
+    pub(crate) fn offer_fake_amulet(
+        &mut self,
+        otmp: ItemId,
+        highaltar: bool,
+        altaralign: Alignment,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.entered_stub("offer_fake_amulet");
+        let _ = (otmp, highaltar, altaralign, events);
+    }
+}

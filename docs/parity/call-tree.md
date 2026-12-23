@@ -13,14 +13,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | done | 2228 | 1696 | 532 | 18,325 | 58 | 500 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 49 | 23 | 850 | 7 | 21 |
-| M7 | 990 | 373 | 617 | 27,787 | 265 | 187 |
+| M7 | 990 | 374 | 616 | 27,646 | 267 | 190 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 34 |
 | ui | 1185 | 185 | 1000 | 29,480 | 9 | 73 |
-| **all** | 5075 | 2666 | 2409 | 86,784 | 360 | 874 |
+| **all** | 5075 | 2667 | 2408 | 86,643 | 362 | 877 |
 
 ## The plan's tree (M6c)
 
-63 functions on the cards' **Ports** lines, 4 ported; 17 calls their Rust does not make and no marker excuses (7 observable, the rest silent; silent ones in italics); 11 unported functions they reach (287 C lines), 0 of them without an owner.
+63 functions on the cards' **Ports** lines, 5 ported; 21 calls their Rust does not make and no marker excuses (8 observable, the rest silent; silent ones in italics); 11 unported functions they reach (287 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -56,12 +56,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### R1
 
-8 ports, 2 ported, 9 missing calls, 19 unported functions reached.
+8 ports, 2 ported, 8 missing calls, 19 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | apply.c `use_candelabrum` | `begin_burn`, `end_burn`, *`invocation_pos`*, *`On_stairs`* |
-| apply.c `use_candle` | `useupall`, `splitobj`, `end_burn`, *`weight`*, *`shop_keeper`* |
+| apply.c `use_candle` | `useupall`, `splitobj`, `end_burn`, *`shop_keeper`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -87,7 +87,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### U1
 
-13 ports, 0 ported, 0 missing calls, 20 unported functions reached.
+13 ports, 1 ported, 5 missing calls, 20 unported functions reached.
+
+| Port | Missing calls |
+|---|---|
+| music.c `do_play_instrument` | `exercise`, *`find_drawbridge`*, *`is_drawbridge_wall`*, *`on_level`*, *`can_blow`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -130,12 +134,12 @@ Silent calls are in italics.
 | allmain.c `moveloop_core` | *`on_level`* |
 | allmain.c `moveloop_preamble` | *`change_luck`*, *`initrack`* |
 | allmain.c `regen_hp` | *`is_pool`*, *`on_level`* |
-| apply.c `doapply` | *`is_art`*, `Blindf_off`, `Blindf_on`, `cursed`, `flip_coin`, `unbless`, `use_magic_whistle`, `use_unicorn_horn` |
+| apply.c `doapply` | *`is_art`*, `Blindf_off`, `Blindf_on`, `cursed`, `do_play_instrument`, `flip_coin`, `unbless`, `use_magic_whistle`, `use_unicorn_horn` |
 | apply.c `dorub` | `begin_burn` |
 | apply.c `flip_coin` | `splitobj` |
 | apply.c `use_bell` | *`On_stairs`*, *`nomul`*, `a_monnam`, `makemon`, `mkclass`, `mon_adjust_speed`, `obj_resists`, `useup` |
 | apply.c `use_candelabrum` | *`On_stairs`*, *`invocation_pos`*, `begin_burn`, `end_burn` |
-| apply.c `use_candle` | *`shop_keeper`*, *`weight`*, `end_burn`, `splitobj`, `useupall` |
+| apply.c `use_candle` | *`shop_keeper`*, `end_burn`, `splitobj`, `useupall` |
 | apply.c `use_lamp` | *`shop_keeper`*, `end_burn` |
 | apply.c `use_magic_whistle` | *`can_blow`*, `wake_nearby` |
 | apply.c `use_unicorn_horn` | *`acurr`*, *`attacktype_fordmg`*, `make_blinded`, `make_confused`, `make_hallucinated`, `make_sick`, `make_stunned`, `xname` |
@@ -481,6 +485,7 @@ Silent calls are in italics.
 | muse.c `use_misc` | *`ledger_no`*, *`on_level`* |
 | muse.c `use_offensive` | `bhito` (callback) |
 | muse.c `you_aggravate` | *`In_hell`*, *`In_mines`*, *`on_level`* |
+| music.c `do_play_instrument` | *`can_blow`*, *`find_drawbridge`*, *`is_drawbridge_wall`*, *`on_level`*, `exercise` |
 | nhlsel.c `l_selection_fillrect` | *`selection_setpoint`* |
 | nhlsel.c `l_selection_filter_mapchar` | *`selection_free`* |
 | nhlsel.c `l_selection_filter_percent` | *`selection_free`* |

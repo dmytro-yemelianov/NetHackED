@@ -1,5 +1,7 @@
 //! C `mkmaze.c`: the air bubbles of the Plane of Water and the clouds of the Plane of Air.
 
+use crate::events::GameEvent;
+use crate::run::UDir;
 use nethacked_dungeon::Bubble;
 use nethacked_types::{Coord, Tile, COLNO, ROWNO};
 use serde::{Deserialize, Serialize};
@@ -165,5 +167,34 @@ impl SimulationWorld {
                 }
             }
         }
+    }
+}
+
+impl SimulationWorld {
+    /// Every bubble or cloud of the level moves, with what it holds.
+    // not ported: movebubbles (W1)
+    // C: mkmaze.c movebubbles
+    #[allow(dead_code)] // no caller until the port of its C caller
+    pub(crate) fn movebubbles(&mut self, events: &mut Vec<GameEvent>) {
+        self.entered_stub("movebubbles");
+        let _ = events;
+    }
+
+    /// The gas clouds that a level with fumaroles puffs out.
+    // not ported: fumaroles (W1)
+    // C: mkmaze.c fumaroles
+    #[allow(dead_code)] // no caller until the port of its C caller
+    pub(crate) fn fumaroles(&mut self, events: &mut Vec<GameEvent>) {
+        self.entered_stub("fumaroles");
+        let _ = events;
+    }
+
+    /// The bubble the hero is in may take the direction of her step `u`.
+    // not ported: maybe_adjust_hero_bubble (W1)
+    // C: mkmaze.c maybe_adjust_hero_bubble
+    #[allow(dead_code)] // no caller until the port of its C caller
+    pub(crate) fn maybe_adjust_hero_bubble(&mut self, u: &UDir) {
+        self.entered_stub("maybe_adjust_hero_bubble");
+        let _ = u;
     }
 }

@@ -7,6 +7,8 @@
 //! not modelled: the guardian angel of the Astral Plane, lose_guardian_angel
 //! and gain_guardian_angel (minion.c:468, 498; M6c)
 
+use crate::events::GameEvent;
+use nethacked_arena::ActorId;
 use nethacked_arena::ActorRecord;
 use nethacked_core::peace::A_NONE;
 
@@ -75,5 +77,20 @@ impl SimulationWorld {
             count += 1;
         }
         count
+    }
+}
+
+impl SimulationWorld {
+    /// The guardian angel `mon` abandons the hero; `None` if it was not made yet.
+    // not ported: lose_guardian_angel (E1)
+    // C: minion.c lose_guardian_angel
+    #[allow(dead_code)] // no caller until the port of its C caller
+    pub(crate) fn lose_guardian_angel(
+        &mut self,
+        mon: Option<ActorId>,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.entered_stub("lose_guardian_angel");
+        let _ = (mon, events);
     }
 }
