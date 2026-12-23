@@ -6,10 +6,10 @@ use nethacked_sim::oracle::LevelMode;
 
 use super::oracle_levels::assert_replays;
 
-/// The trace and the draws that agree before another card's stub. Not here: Cav-loca, Ran-loca,
-/// Sam-filb, Wiz-loca, bigrm-1 and minend-3, where C's first draws in the place of a stub agree
-/// with the engine's next ones by chance, so that no stub is at the difference. They come back
-/// whole with E1 and flood_fill_rm.
+/// The trace and the draws that agree before another card's stub. Not here, as they part after
+/// the stub and not at it: Cav-loca, Ran-loca, Sam-filb, bigrm-1 and minend-3, where C's place
+/// of an object agrees with that of the engine's next trap (lspo_object, E1), and Wiz-loca,
+/// where a door is put on a room without its bounds (flood_fill_rm).
 const MAPS_FIRST: [(&str, usize); 35] = [
     ("Arc-strt", 3),
     ("Bar-goal", 3),
