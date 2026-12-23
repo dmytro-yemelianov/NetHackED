@@ -3,6 +3,8 @@
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
+#[path = "support/made.rs"]
+mod support_made;
 #[path = "support/walk.rs"]
 mod walk;
 
@@ -93,6 +95,7 @@ fn the_dead_rise_at_the_vibrating_square_when_a_relic_is_amiss() {
     let amiss = "You have a feeling that something is amiss...";
     for (bell, rise) in [(Buc::Uncursed, true), (Buc::Cursed, false)] {
         let mut w = world(7);
+        support_made::stand_at_invocation(&mut w);
         w.vibrating_square = Some(HERE);
         w.scheduler.turn = 77;
         let book = carried(&mut w, K::SPE_BOOK_OF_THE_DEAD, Buc::Uncursed);

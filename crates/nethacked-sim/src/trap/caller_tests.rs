@@ -11,6 +11,10 @@ use crate::end::EndHow;
 use crate::sight::UTrapType;
 use crate::world::SimulationWorld;
 
+#[allow(clippy::duplicate_mod)] // each includer names its own
+#[path = "../../tests/all/support/made.rs"]
+mod made;
+
 fn corpse_of(w: &mut SimulationWorld, m: M) -> nethacked_arena::ItemId {
     let id = w.mksobj(K::CORPSE, false, false);
     let mndx = w.species_index(m);
@@ -277,12 +281,10 @@ fn who_leaves_the_square_leaves_its_trap() {
     assert_eq!((w.plight.utrap, w.plight.utraptype), (0, UTrapType::None));
     w.set_utrap(5, UTrapType::Web);
     // C: do.c:1501, no level is deeper than its dungeon's last
+    made::made(&mut w);
     w.goto_level(BranchId::GnomishMines, 99, true, &mut Vec::new());
     assert_eq!((w.plight.utrap, w.plight.utraptype), (0, UTrapType::None));
-    assert_eq!(
-        w.depth,
-        super::super::terrain::dunlevs_in_dungeon(BranchId::GnomishMines)
-    );
+    assert_eq!(w.depth, w.dunlevs_in_dungeon(BranchId::GnomishMines));
 }
 
 // C: trap.c:3940 float_up

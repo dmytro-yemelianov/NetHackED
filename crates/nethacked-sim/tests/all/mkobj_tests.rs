@@ -4,6 +4,8 @@
 
 #[path = "support/objects.rs"]
 mod objects;
+#[path = "support/made.rs"]
+mod support_made;
 
 use std::sync::Arc;
 
@@ -105,6 +107,7 @@ fn gem_probs(w: &SimulationWorld) -> Vec<i16> {
 #[test]
 fn gem_probabilities_follow_depth() {
     let mut w = SimulationWorld::new_with_seed(1);
+    support_made::made(&mut w);
     for (level, barred) in [
         (None, 9),
         (Some((DOOM, 1)), 9),

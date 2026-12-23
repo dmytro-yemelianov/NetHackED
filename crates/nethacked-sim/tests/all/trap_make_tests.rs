@@ -12,6 +12,8 @@ use nethacked_types::{BranchId, Coord, DoorState, Tile, TrapRecord, TrapType, Tr
 
 #[path = "support/one_hero.rs"]
 mod one_hero;
+#[path = "support/made.rs"]
+mod support_made;
 
 /// A floor square away from the hero, without a trap.
 fn floor(w: &SimulationWorld) -> Coord {
@@ -143,10 +145,15 @@ fn a_hole_knows_where_it_leads() {
     }
     assert!((n * 65 / 100..n * 85 / 100).contains(&next), "{next}");
     // before the invocation the vibrating square's level is the bottom
-    (w.current_branch, w.depth) = (BranchId::Gehennom, 4);
+    support_made::stand_at_invocation(&mut w);
+    let square = w.depth as i16;
+    w.depth -= 1;
     for _ in 0..20 {
         assert!(w.maketrap(at, TrapType::Hole, e));
-        assert_eq!(w.level.traps[&at].dst, Some((BranchId::Gehennom as i16, 5)));
+        assert_eq!(
+            w.level.traps[&at].dst,
+            Some((BranchId::Gehennom as i16, square))
+        );
     }
 }
 

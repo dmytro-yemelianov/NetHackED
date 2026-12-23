@@ -13,6 +13,10 @@ use crate::oracle::Draw;
 use crate::sight::UTrapType;
 use crate::world::SimulationWorld;
 
+#[allow(clippy::duplicate_mod)] // each includer names its own
+#[path = "../../tests/all/support/made.rs"]
+mod made;
+
 pub(super) fn tape(w: &mut SimulationWorld, draws: &[(&str, i64, i64)]) {
     let draw = |&(func, arg, result): &(&str, i64, i64)| Draw {
         func: func.into(),
@@ -249,32 +253,42 @@ fn where_the_dungeon_ends() {
     w.level.flags.hardfloor = true;
     assert!(!w.can_dig_down());
     w.level.flags.hardfloor = false;
-    (w.current_branch, w.depth) = (BranchId::Gehennom, 5);
+    // the vibrating square's level, the one above the sanctum
+    made::stand_at(&mut w, "sanctum");
+    let sanctum = w.depth;
+    w.depth -= 1;
     w.vibrating_square = Some(east);
     assert!(w.invocation_pos(east) && !w.invocation_pos(w.hero_coord()));
     assert!(!w.can_dig_down() && !w.is_botlevel());
-    assert_eq!(w.clamp_hole_destination((BranchId::Gehennom, 6)), 5);
+    assert_eq!(
+        w.clamp_hole_destination((BranchId::Gehennom, sanctum)),
+        sanctum - 1
+    );
     // the quest's middle level stops a fall until she has been there
-    (w.current_branch, w.depth) = (BranchId::Quest, 1);
-    assert_eq!(w.clamp_hole_destination((BranchId::Quest, 3)), 2);
-    w.depth = 2;
-    assert_eq!(w.clamp_hole_destination((BranchId::Quest, 3)), 3);
+    let (quest, locate) = made::level_called(&w, "Val-loca");
+    (w.current_branch, w.depth) = (quest, 1);
+    let goal = made::level_called(&w, "Val-goal").1;
+    assert_eq!(w.clamp_hole_destination((quest, goal)), locate);
+    w.depth = locate;
+    // C dunlev_reached, which `goto_level` records
+    w.dungeon.dungeons[quest as usize].dunlev_ureached = locate as i16;
+    assert_eq!(w.clamp_hole_destination((quest, goal)), goal);
     w.current_branch = BranchId::ElementalPlanes;
     assert!(!w.has_ceiling());
 }
 
-// C: trap.c:442 hole_destination, clamp_hole_destination. The engine counts
-// Sokoban from its entry, the lowest level: 1 is C's dunlev 4 (base 4, entry -1).
+// C: trap.c:442 hole_destination, clamp_hole_destination. Sokoban is entered
+// on its lowest level, C's dunlev 4: a hole leads down to it.
 #[test]
 fn a_hole_in_sokoban_leads_toward_its_entry() {
     let (mut w, _) = world();
-    w.current_branch = BranchId::Sokoban;
+    made::stand_on(&mut w, BranchId::Sokoban, 1);
     for (depth, draws, dlevel) in [
-        (3, &[1][..], 2),
-        (3, &[0, 1], 1),
-        (3, &[0, 0], 1),
-        (2, &[0], 1),
-        (1, &[], 1),
+        (2, &[1][..], 3),
+        (2, &[0, 1], 4),
+        (2, &[0, 0], 4),
+        (3, &[0], 4),
+        (4, &[], 4),
     ] {
         w.depth = depth;
         let draws: Vec<_> = draws.iter().map(|&d| ("rn2", 4, d)).collect();
@@ -283,21 +297,21 @@ fn a_hole_in_sokoban_leads_toward_its_entry() {
         assert_eq!(w.hole_destination(), dst, "from {depth}: {draws:?}");
         assert_eq!(w.tape_left(), 0);
     }
-    assert_eq!(w.clamp_hole_destination((BranchId::Sokoban, 2)), 2);
+    assert_eq!(w.clamp_hole_destination((BranchId::Sokoban, 3)), 3);
 }
 
 // C: teleport.c random_teleport_level: 1 + rn2(cur + 3 - 1), past the current
-// depth, and no deeper than Sokoban's entry, which lies at depth 3
+// depth, and no deeper than Sokoban's entry, `soko4` at depth 9
 #[test]
 fn a_random_level_teleport_in_sokoban_is_bound_by_its_entry() {
     for (level, draws, depth) in [
-        (1, &[("rn2", 5, 1), ("rn2", 5, 1)][..], 2),
-        (1, &[("rn2", 5, 1), ("rn2", 5, 2), ("rnd", 3, 2)], 1),
-        (2, &[("rn2", 5, 1), ("rn2", 4, 1)], 3),
-        (2, &[("rn2", 5, 1), ("rn2", 4, 3)], 3),
+        (4, &[("rn2", 5, 1), ("rn2", 11, 1)][..], 2),
+        (4, &[("rn2", 5, 1), ("rn2", 11, 8), ("rnd", 3, 2)], 7),
+        (3, &[("rn2", 5, 1), ("rn2", 10, 7)], 9),
+        (3, &[("rn2", 5, 1), ("rn2", 10, 9)], 9),
     ] {
         let (mut w, _) = world();
-        (w.current_branch, w.depth) = (BranchId::Sokoban, level);
+        made::stand_on(&mut w, BranchId::Sokoban, level);
         tape(&mut w, draws);
         assert_eq!(w.random_teleport_level(), depth, "{level}: {draws:?}");
         assert_eq!(w.tape_left(), 0);

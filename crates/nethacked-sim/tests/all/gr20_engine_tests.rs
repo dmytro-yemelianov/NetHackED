@@ -4,6 +4,8 @@
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
+#[path = "support/made.rs"]
+mod support_made;
 #[path = "support/turn.rs"]
 mod turn;
 #[path = "support/walk.rs"]
@@ -369,14 +371,14 @@ fn a_trap_hard_ground_or_a_box_holds_a_buried_zombie() {
     }
 }
 
-// C: dokick.c drop_to, `u.uz.dlevel + 1`, which the engine counts down in Sokoban
+// C: dokick.c drop_to, `u.uz.dlevel + 1`, in Sokoban, a branch that climbs, too
 #[test]
 fn what_falls_in_sokoban_goes_to_the_level_below() {
-    for (branch, to) in [(BranchId::Sokoban, 2), (BranchId::DungeonsOfDoom, 4)] {
+    for (branch, from) in [(BranchId::Sokoban, 2), (BranchId::DungeonsOfDoom, 3)] {
         let fell = (0..30).find_map(|seed| {
             let mut w = room();
             reseed(&mut w, seed);
-            (w.current_branch, w.depth) = (branch, 3);
+            support_made::stand_on(&mut w, branch, from);
             let hero = w.player_id;
             give(&mut w, hero, K::DAGGER);
             grant(&mut w, Prop::Flying);
@@ -385,7 +387,7 @@ fn what_falls_in_sokoban_goes_to_the_level_below() {
             w.carry.migrating_objs.first().cloned()
         });
         let fell = fell.expect("the dagger falls");
-        assert_eq!(fell.dst, (branch as i16, to));
+        assert_eq!(fell.dst, (branch as i16, from as i16 + 1));
         assert_eq!(fell.flags & 0xff, migr::RANDOM);
     }
 }
@@ -408,7 +410,7 @@ fn rung(
     change: impl FnOnce(&mut SimulationWorld),
 ) -> (Vec<String>, SimulationWorld, ActorId, ItemId) {
     let mut w = on(Tile::Room);
-    (w.current_branch, w.depth) = (BranchId::Gehennom, 5);
+    support_made::stand_at_invocation(&mut w);
     w.vibrating_square = Some(if invoking { HERE } else { at(6, 6) });
     let hero = w.player_id;
     let bell = give(&mut w, hero, K::BELL_OF_OPENING);

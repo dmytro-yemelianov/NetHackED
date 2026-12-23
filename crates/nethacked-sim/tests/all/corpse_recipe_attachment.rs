@@ -15,6 +15,8 @@ use rand::RngCore;
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
+#[path = "support/made.rs"]
+mod support_made;
 
 fn world() -> SimulationWorld {
     world_with_seed(831)
@@ -353,6 +355,7 @@ fn public_descend_generates_sampled_timers_with_actual_clock_and_hero_level() {
         world.objects = ObjClasses::new(&rules);
         world.ruleset = std::sync::Arc::new(rules);
         world.scheduler.turn = 73;
+        support_made::made(&mut world);
         world.arena.actors[world.player_id].level = 18;
         world
             .level
