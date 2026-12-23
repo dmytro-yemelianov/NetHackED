@@ -44,10 +44,13 @@ fn value(text: &str) -> (SimulationWorld, State, Vec<Value>) {
 }
 
 #[test]
-fn the_shuffle_of_align_is_the_only_draw_of_a_file_without_calls() {
+fn a_file_without_calls_draws_the_shuffle_of_align_and_the_two_flips() {
     let (mut run, mut drawn) = (blank(), blank());
     load(&mut run, "local law = align[1]").unwrap();
-    assert_eq!([drawn.rn2(3), drawn.rn2(2)].len(), 2);
+    // nhlib.lua's shuffle, then flip_level_rnd: both ways are allowed unless a flag says no
+    for n in [3, 2, 2, 2] {
+        drawn.rn2(n);
+    }
     assert_eq!(run.rn2(1_000_000), drawn.rn2(1_000_000));
 }
 
