@@ -10,14 +10,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 1900 | 1391 | 509 | 17,613 | 47 | 436 |
+| done | 1900 | 1392 | 508 | 17,597 | 47 | 435 |
 | M6a | 328 | 313 | 15 | 688 | 8 | 99 |
 | M6b | 338 | 68 | 270 | 8,772 | 32 | 29 |
 | M6c | 72 | 18 | 54 | 2,144 | 9 | 18 |
 | M7 | 990 | 366 | 624 | 28,173 | 260 | 186 |
 | M8 | 262 | 28 | 234 | 10,120 | 19 | 31 |
-| ui | 1185 | 59 | 1126 | 32,627 | 9 | 48 |
-| **all** | 5075 | 2243 | 2832 | 100,137 | 384 | 847 |
+| ui | 1185 | 60 | 1125 | 32,504 | 9 | 49 |
+| **all** | 5075 | 2245 | 2830 | 99,998 | 384 | 847 |
 
 ## The plan's tree (M6a)
 
@@ -591,6 +591,7 @@ Silent calls are in italics.
 | display.c `newsym` | *`In_hell`*, *`is_ice`*, *`is_pool_or_lava`*, *`isok`*, *`on_level`*, *`t_at`*, `show_region` |
 | display.c `reset_glyphmap` | *`on_level`* |
 | display.c `see_nearby_objects` | *`isok`* |
+| display.c `tmp_at` | *`isok`* |
 | display.c `unmap_invisible` | *`isok`* |
 | display.c `unmap_object` | *`In_hell`*, *`on_level`*, *`t_at`* |
 | do.c `boulder_hits_pool` | *`is_pool_or_lava`*, *`on_level`*, *`t_at`* |
@@ -857,7 +858,7 @@ Silent calls are in italics.
 | monmove.c `set_apparxy` | *`money_cnt`* |
 | mthrowu.c `blocking_terrain` | *`isok`* |
 | mthrowu.c `ohitmon` | `obj_extract_self` |
-| mthrowu.c `return_from_mtoss` | *`is_flammable`*, *`isok`*, *`weight`* |
+| mthrowu.c `return_from_mtoss` | *`is_flammable`*, *`weight`* |
 | mthrowu.c `spitmm` | `obj_extract_self` |
 | mthrowu.c `thrwmm` | *`is_art`* |
 | mthrowu.c `thrwmu` | *`is_art`* |
