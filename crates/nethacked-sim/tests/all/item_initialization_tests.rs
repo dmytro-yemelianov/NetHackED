@@ -251,7 +251,7 @@ fn public_room_generation_artifact_hook_and_save_continuation() {
     );
     assert!(world.arena.artifact_history.is_empty());
     let initial_ids: Vec<_> = world.arena.items.iter().map(|(id, _)| id).collect();
-    world.rng = rand_chacha::ChaCha8Rng::seed_from_u64(2792);
+    world.rng = rand_chacha::ChaCha8Rng::seed_from_u64(16);
     world.unpack_or_generate_level(BranchId::DungeonsOfDoom, 4);
     let artifacts: Vec<_> = world
         .arena

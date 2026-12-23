@@ -1310,6 +1310,8 @@ fn test_companion_pet_displacement() {
     let initial_player_hp = sim.arena.actors.get(sim.player_id).unwrap().hp;
     let initial_pet_hp = sim.arena.actors.get(pet_id).unwrap().hp;
 
+    // a stream on which the pet does not stand in the way (rn2(7), uhitm.c:474)
+    sim.rng = rand::SeedableRng::seed_from_u64(1);
     let events = sim.step_player_action(ActionAst::Move(Direction::East));
 
     // Must be displaced, not attacked

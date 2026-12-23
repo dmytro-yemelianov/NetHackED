@@ -32,6 +32,10 @@ fn test_peaceful_monsters_spawn_peaceful_and_never_attack_over_50_turns() {
         }
     }
 
+    // the level's own monsters may be hostile
+    let hero = sim.player_id;
+    sim.arena.actors.retain(|id, _| id == hero);
+
     // Spawn watchman, priest, and shopkeeper adjacent to hero
     let c_watchman = p_coord.step(Direction::East).unwrap();
     let c_priest = p_coord.step(Direction::West).unwrap();
