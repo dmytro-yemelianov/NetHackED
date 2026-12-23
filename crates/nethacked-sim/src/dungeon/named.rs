@@ -34,7 +34,12 @@ impl SimulationWorld {
     /// False if the game did not let her arrive there.
     // C: do.c goto_level
     pub fn dev_goto(&mut self, to: (BranchId, usize), events: &mut Vec<GameEvent>) -> bool {
+        let outside = self.current_branch != to.0;
         self.goto_level_by(to.0, to.1, Arrival::default(), events);
+        // the endgame is entered at its first plane, wherever she was asked to
+        if outside && self.current_branch == to.0 && self.depth != to.1 {
+            self.goto_level_by(to.0, to.1, Arrival::default(), events);
+        }
         (self.current_branch, self.depth) == to
     }
 }

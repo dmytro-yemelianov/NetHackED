@@ -60,6 +60,29 @@ fn describe_level(place: LevelPlace<'_>, locale: Locale) -> String {
 }
 
 impl Messages {
+    /// C `describe_level(buf, 1)` as the status line has it; an ordinary level
+    /// is "Dlvl:n" there.
+    // C: botl.c describe_level
+    pub fn status_level(place: LevelPlace<'_>, locale: Locale) -> String {
+        match place {
+            LevelPlace::Level(n, _) => {
+                format!("{}:{n:<2}", Messages::status_label("Dlvl", locale))
+            }
+            LevelPlace::Tutorial(n) if locale == Locale::En => format!("Tutorial:{n:<2}"),
+            LevelPlace::Tutorial(n) => format!("Навчання:{n:<2}"),
+            other => describe_level(other, locale),
+        }
+    }
+
+    /// C `really_done`'s name of the dungeon for an end on the Astral Plane.
+    // C: end.c really_done
+    pub fn astral_where(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "The Astral Plane",
+            Locale::Uk => "Астральний План",
+        }
+    }
+
     /// C `endgamelevelname(outbuf, indx)`: the level of the endgame at depth `indx`.
     // C: dungeon.c endgamelevelname
     pub fn endgame_level_name(indx: i32, locale: Locale) -> String {

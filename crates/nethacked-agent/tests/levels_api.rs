@@ -5,7 +5,8 @@ use nethacked_agent::bones::{
     create_bones_router, load_remote_bones_for_current_depth, sync_bones_on_death, BonesClient,
     GraveyardState,
 };
-use nethacked_agent::AgentSession;
+use nethacked_agent::{AgentSession, Answer, Command, PromptKind, Reply};
+use nethacked_sim::{EndHow, Killer};
 use nethacked_types::BranchId;
 use serde_json::json;
 
@@ -83,4 +84,61 @@ async fn the_bones_server_files_a_grave_by_the_depth() {
     let found = load_remote_bones_for_current_depth(s.world_mut(), &client).expect("fetch");
     assert!(found.is_some(), "the grave of this level is found again");
     assert!(s.world().bones_storage.iter().all(|b| b.depth == 2));
+}
+
+/// A dev game with the hero on `name`, the Amulet in her pack.
+fn with_amulet_on(name: &str) -> AgentSession {
+    let mut s = dev();
+    let stage = json!({"goto": name, "items": [{"name": "Amulet of Yendor"}]});
+    s.stage(&stage.to_string()).expect(name);
+    s
+}
+
+#[test]
+fn the_status_line_names_the_level_as_c_does() {
+    let mut s = dev();
+    goto(&mut s, "The Quest");
+    assert_eq!(s.status().dlvl, "Home 1");
+    goto(&mut s, "Gnomish Mines");
+    let depth = s.world().shown_level();
+    assert_eq!(s.status().dlvl, format!("Dlvl:{depth}"));
+    goto(&mut s, "Fort Ludios");
+    assert_eq!(s.status().dlvl, "Fort Ludios");
+    assert_eq!(with_amulet_on("earth").status().dlvl, "Earth");
+    assert_eq!(with_amulet_on("astral").status().dlvl, "Astral Plane");
+}
+
+/// The summary's line of an end by a jackal.
+fn died_line(mut s: AgentSession) -> String {
+    let w = s.world_mut();
+    w.end_game(EndHow::Died, Killer::an("jackal"));
+    let mut answers = Vec::new();
+    for _ in 0..30 {
+        match s.command(Command::Disclose, &answers) {
+            Reply::Ask(p) => answers.push(match p.kind {
+                PromptKind::Page { .. } => Answer::Cancel,
+                _ => Answer::YesNo('n'),
+            }),
+            Reply::Ended(summary) => {
+                let all = format!("{summary:?}");
+                let at = all.find("You died in").expect("the line");
+                return all[at..].split('"').next().unwrap_or("").to_string();
+            }
+            other => panic!("unexpected reply {other:?}"),
+        }
+    }
+    panic!("the disclosure never ended")
+}
+
+#[test]
+fn the_death_screen_names_the_astral_plane() {
+    let line = died_line(with_amulet_on("astral"));
+    assert!(
+        line.starts_with("You died in The Astral Plane with "),
+        "{line}"
+    );
+    let mut s = dev();
+    goto(&mut s, "Fort Ludios");
+    let line = died_line(s);
+    assert!(line.starts_with("You died in Fort Ludios with "), "{line}");
 }
