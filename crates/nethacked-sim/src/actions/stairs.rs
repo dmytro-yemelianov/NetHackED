@@ -443,7 +443,7 @@ impl SimulationWorld {
 
 mod arrive;
 mod generate;
-mod goto;
+pub(crate) mod goto;
 pub(crate) use goto::Arrival;
 mod room_loot;
 
