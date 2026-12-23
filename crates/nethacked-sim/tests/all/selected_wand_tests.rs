@@ -194,6 +194,8 @@ fn api1_active_cached_signed_oldsave_roundtrip_and_public_continuation() {
     }
 }
 
+#[path = "support/made.rs"]
+mod support_made;
 #[path = "support/turn.rs"]
 mod turn;
 
@@ -277,8 +279,7 @@ fn world(rs: Ruleset, seed: u64) -> SimulationWorld {
     hero.hp = 1000;
     hero.max_hp = 1000;
     w.hero_props = Default::default(); // no speed
-    w.current_branch = BranchId::DungeonsOfDoom;
-    w.depth = 7;
+    support_made::stand_on(&mut w, BranchId::DungeonsOfDoom, 7);
     w.scheduler.hero_energy = 12;
     w.scheduler.hero_speed = 12;
     w.scheduler.turn = 0;
@@ -532,7 +533,7 @@ fn identity_world(rules: Ruleset) -> SimulationWorld {
     world.scheduler.turn = 0;
     world.scheduler.hero_energy = 12;
     world.scheduler.hero_speed = 12;
-    world.depth = 7;
+    support_made::stand_on(&mut world, BranchId::DungeonsOfDoom, 7);
     // C attrib.c AVAL: at the cap a zap's exercise(A_WIS) draws nothing
     world.progress.attr_exercise[nethacked_sim::Attr::Wis.index()] = 50;
     world.rng = ChaCha8Rng::seed_from_u64(33);

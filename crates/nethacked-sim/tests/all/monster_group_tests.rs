@@ -10,6 +10,8 @@ use std::{collections::HashSet, sync::Arc};
 
 const HERO: Coord = Coord::new_unchecked(20, 10);
 
+#[path = "support/made.rs"]
+mod support_made;
 #[path = "support/turn.rs"]
 mod turn;
 
@@ -82,8 +84,7 @@ fn world(rs: Ruleset, seed: u64) -> SimulationWorld {
     hero.hp = 1000;
     hero.max_hp = 1000;
     w.hero_props = Default::default(); // no speed
-    w.current_branch = BranchId::DungeonsOfDoom;
-    w.depth = 7;
+    support_made::stand_on(&mut w, BranchId::DungeonsOfDoom, 7);
     w.scheduler.hero_energy = 12;
     w.scheduler.hero_speed = 12;
     w.scheduler.turn = 0;
