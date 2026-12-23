@@ -10,6 +10,7 @@ use super::proto::{
     ROGUELIKE, UNCONNECTED,
 };
 use super::{Branch, BranchType, DFlags, DgnTopology, Dungeon, DungeonDef};
+use crate::shk::on_level;
 use crate::splev::lua::args::{
     field, get_table_int, get_table_int_opt, get_table_str, get_table_str_opt,
 };
@@ -74,8 +75,12 @@ impl Dungeon {
             *lev_spec(&mut self.topology) = dlevel;
             if let Some(what) = lev_name.strip_prefix('x') {
                 self.sp_levchn[at].proto = format!("{filecode}{what}");
-            } else if lev_name == "knox" {
-                let br = self.branches.iter().find(|br| br.end2 == dlevel).copied();
+            } else if on_level(&dlevel, &self.topology.knox_level) {
+                let br = self
+                    .branches
+                    .iter()
+                    .find(|br| on_level(&br.end2, &dlevel))
+                    .copied();
                 if let Some(mut br) = br {
                     br.end1.dnum = self.dungeons.len() as i16;
                     // adjust the branch's position on the list
@@ -90,8 +95,10 @@ impl Dungeon {
         self.topology.tutorial_dnum = self.dname_to_dnum("The Tutorial");
         // the dummy surface level is there to make Earth's depth -1, not 0
         if let Some(at) = self.find_level_at("dummy") {
-            let dungeon = &mut self.dungeons[self.sp_levchn[at].dlevel.dnum as usize];
-            if i32::from(dungeon.num_dunlevs) > 1 - dungeon.depth_start {
+            let dummy = self.sp_levchn[at].dlevel;
+            let levels = i32::from(self.dunlevs_in_dungeon(dummy));
+            let dungeon = &mut self.dungeons[dummy.dnum as usize];
+            if levels > 1 - dungeon.depth_start {
                 dungeon.depth_start -= 1;
             }
         }

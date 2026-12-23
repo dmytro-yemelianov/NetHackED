@@ -6,6 +6,7 @@ use nethacked_core::branch_entrance_depth;
 use nethacked_types::{BranchId, Coord};
 
 use super::{Branch, Dungeon, SLevel};
+use crate::shk::on_level;
 use crate::world::SimulationWorld;
 
 impl Dungeon {
@@ -58,7 +59,9 @@ impl Dungeon {
     // C: dungeon.c Is_special
     #[allow(non_snake_case)]
     pub fn Is_special(&self, lev: DLevel) -> Option<&SLevel> {
-        self.sp_levchn.iter().find(|level| level.dlevel == lev)
+        self.sp_levchn
+            .iter()
+            .find(|level| on_level(&lev, &level.dlevel))
     }
 
     /// C `dungeon_branch(s)`: the branch that leads to the dungeon `s`, its second end.
@@ -75,7 +78,7 @@ impl Dungeon {
     pub fn On_W_tower_level(&self, lev: DLevel) -> bool {
         let top = &self.topology;
         let wiz = [top.wiz1_level, top.wiz2_level, top.wiz3_level];
-        wiz.into_iter().any(|wiz| self.is_level(lev, wiz))
+        wiz.iter().any(|wiz| on_level(&lev, wiz))
     }
 
     /// C `maxledgerno()`: the ledger number of the last level of the last dungeon.
@@ -186,7 +189,7 @@ impl SimulationWorld {
     // C: dungeon.c at_dgn_entrance
     pub fn at_dgn_entrance(&self, s: &str) -> bool {
         match self.dungeon_branch(s) {
-            Some(br) => self.u_uz() == br.end1,
+            Some(br) => on_level(&self.u_uz(), &br.end1),
             // the one way in that the engine's own levels have and C asks of
             None => {
                 s == "The Quest"
@@ -218,7 +221,7 @@ impl SimulationWorld {
     // C: dungeon.c single_level_branch
     pub fn single_level_branch(&self, lev: DLevel) -> bool {
         match self.made_dungeon() {
-            Some(d) => d.is_level(lev, d.topology.knox_level),
+            Some(d) => on_level(&lev, &d.topology.knox_level),
             None => lev.dnum == BranchId::FortLudios as i16,
         }
     }

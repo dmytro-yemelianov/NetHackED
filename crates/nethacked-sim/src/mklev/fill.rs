@@ -60,7 +60,7 @@ impl SimulationWorld {
     /// C `mk_knox_portal(x, y)`: on a level with no branch, Fort Ludios's portal in the vault
     /// a third of the time, below depth 10 and above Medusa.
     // C: mklev.c mk_knox_portal
-    fn mk_knox_portal(&mut self, at: Coord) {
+    pub(crate) fn mk_knox_portal(&mut self, at: Coord) {
         let uz = self.u_uz();
         let on_branch = self.Is_branchlev(uz).is_some();
         let Some(mut br) = self.dungeon_branch("Fort Ludios").copied() else {
