@@ -816,21 +816,24 @@ def rs_char(c):
     return "'" + {"\\": "\\\\", "'": "\\'"}.get(c, c) + "'"
 
 
-def render_symbols(ocs, mcs, maps, colors):
+def render_symbols(ocs, mcs, maps, altars, colors):
     """C `def_oc_syms[]`, `def_monsyms[]` and `defsyms[]` (src/drawing.c)."""
     out = HEADER + f"\n/// C `NO_COLOR` (include/color.h): the terminal's default colour.\npub const NO_COLOR: u8 = {colors['no_color']};\n"
     out += "\n/// C `def_oc_syms[]` (src/drawing.c) without its placeholder row 0.\npub static OBJECT_CLASS_SYMS: &[ObjectClassSym] = &[\n"
     for o in ocs:
         out += (f"    ObjectClassSym {{ class: ItemClass::{pick(CLASS, o['id'], o['src'])}, symbol: {rs_char(o['symbol'])}, "
-                f"name: {rs(o['name'])}, explain: {rs(o['explanation'])} }},\n")
+                f"rogue_symbol: {rs_char(o['rogue_symbol'])}, name: {rs(o['name'])}, explain: {rs(o['explanation'])} }},\n")
     out += "];\n\n/// C `def_monsyms[]` (src/drawing.c) without its placeholder row 0.\npub static MONSTER_CLASS_SYMS: &[MonsterClassSym] = &[\n"
     for m in mcs:
         out += f"    MonsterClassSym {{ class: {rs(m['id'])}, symbol: {rs_char(m['symbol'])}, explain: {rs(m['explanation'])} }},\n"
     out += "];\n\n/// C `defsyms[]` (src/drawing.c): every `PCHAR` of include/defsym.h; index = C `S_*`.\npub static MAP_SYMS: &[MapSym] = &[\n"
     for p in maps:
-        out += (f"    MapSym {{ name: {rs(p['id'])}, symbol: {rs_char(p['symbol'])}, explain: {rs(p['explanation'])}, "
+        out += (f"    MapSym {{ name: {rs(p['id'])}, symbol: {rs_char(p['symbol'])}, "
+                f"rogue_symbol: {rs_char(p.get('rogue_symbol', p['symbol']))}, explain: {rs(p['explanation'])}, "
                 f"color: {color_index(colors, p.get('color'), p['src'])} }},\n")
-    out += "];\n\n/// C `enum cmap_symbols` (include/defsym.h): the `MAP_SYMS` index of each `S_*`.\n#[allow(non_upper_case_globals)]\npub mod cmap {\n"
+    out += "];\n\n/// C `enum altar_colors` (include/display.h): unaligned, chaotic, neutral, lawful, other.\n"
+    out += f"pub const ALTAR_COLORS: [u8; {len(altars)}] = [{', '.join(str(color_index(colors, a['color'], a['src'])) for a in altars)}];\n"
+    out += "\n/// C `enum cmap_symbols` (include/defsym.h): the `MAP_SYMS` index of each `S_*`.\n#[allow(non_upper_case_globals)]\npub mod cmap {\n"
     out += "".join(f"    pub const {p['id']}: usize = {i};\n" for i, p in enumerate(maps))
     return out + "}\n"
 
@@ -991,7 +994,8 @@ def main():
         TYPES_OUT / "grammar.rs": render_grammar(grammar),
         "symbols.rs": render_symbols(load("object_classes.toml", "object_class"),
                                      load("monster_classes.toml", "monster_class"),
-                                     load("map_symbols.toml", "map_symbol"), colors),
+                                     load("map_symbols.toml", "map_symbol"),
+                                     load("map_symbols.toml", "altar_color"), colors),
         "props.rs": render_props(load("properties.toml", "property"), load("properties.toml", "mask")),
         "u_init.rs": render_u_init(load("kits.toml", "kit"), load("kits.toml", "kit_choice"),
                                    load("kits.toml", "inv_sub"), load("kits.toml", "kit_macro"),

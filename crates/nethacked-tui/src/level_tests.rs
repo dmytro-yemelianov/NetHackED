@@ -1,0 +1,201 @@
+//! What the levels of C add to the terminal: `^O`, `#overview` and `#annotate`
+//! by C's keys, each new map tile with C's symbol and colour, and the symbols
+//! of the Rogue level. Expected symbols and colours are those of `defsym.h`
+//! and `color.h`.
+
+use crate::flow_tests::{play, play_question, session};
+use crate::prompts::key_char;
+use crate::render::style_for;
+use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use crossterm::style::Color;
+use nethacked_agent::{command_for_key, AgentSession, Command};
+use nethacked_arena::ItemLocation;
+use nethacked_sim::Coord;
+use nethacked_types::{Alignment, Buc, DbDir, DbUnder, DoorState, Locale, Tile, TrapType};
+
+const LOCALES: [Locale; 2] = [Locale::En, Locale::Uk];
+
+fn command_of(c: char, mods: KeyModifiers) -> Option<Command> {
+    command_for_key(key_char(KeyEvent::new(KeyCode::Char(c), mods))?)
+}
+
+// C: cmd.c extcmdlist[] (C('o') overview, M('A') annotate)
+#[test]
+fn the_overview_and_annotate_keys_are_c_keys() {
+    let ctrl = KeyModifiers::CONTROL;
+    let alt = KeyModifiers::ALT;
+    assert_eq!(command_of('o', ctrl), Some(Command::Overview));
+    assert_eq!(command_of('щ', ctrl), Some(Command::Overview));
+    assert_eq!(command_of('A', alt), Some(Command::Annotate));
+    assert_eq!(command_of('Ф', alt), Some(Command::Annotate));
+}
+
+// C: dungeon.c dooverview, print_mapseen
+#[test]
+fn the_overview_opens_a_window_on_ctrl_o_and_by_name() {
+    for (locale, dungeon) in LOCALES
+        .into_iter()
+        .zip(["The Dungeons of Doom", "Підземелля Загибелі"])
+    {
+        for (top, script) in [("\x0f", &[""][..]), ("#", &["overview", ""][..])] {
+            let mut s = session(locale, "{}");
+            let p = play(&mut s, top, script);
+            p.finished();
+            let page = &p.screens[0];
+            assert!(page.contains(dungeon), "{locale:?}: {page}");
+        }
+    }
+}
+
+// C: dungeon.c donamelevel, query_annotation
+#[test]
+fn an_annotation_shows_in_the_overview() {
+    for locale in LOCALES {
+        for (top, script) in [("\u{c1}", &[][..]), ("#", &["annotate"][..])] {
+            let mut s = session(locale, "{}");
+            play(&mut s, top, script).finished();
+            play_question(&mut s, &["a cache"]).finished();
+            let p = play(&mut s, "\x0f", &[""]);
+            assert!(p.screens[0].contains("a cache"), "{}", p.screens[0]);
+        }
+    }
+}
+
+/// The square east of the hero, emptied of what stands or lies there.
+fn beside(s: &mut AgentSession) -> Coord {
+    let w = s.world_mut();
+    let h = w.hero_coord();
+    let at = Coord::new_unchecked(h.x + 1, h.y);
+    for id in w.arena.items_at_floor(at) {
+        w.arena.items.remove(id);
+    }
+    if let Some(mon) = w.actor_at(at) {
+        w.arena.actors.remove(mon);
+    }
+    w.level.traps.remove(&at);
+    w.level.engravings.remove(&at);
+    at
+}
+
+/// The cell east of the hero with `tile` there: its symbol and colour, and the
+/// colour the terminal draws it in.
+fn shown(s: &mut AgentSession, tile: Tile) -> (char, u8, Option<Color>) {
+    let at = beside(s);
+    s.world_mut().level.set_tile(at, tile);
+    s.world_mut().vision_recalc();
+    cell_at(s, at)
+}
+
+fn cell_at(s: &AgentSession, at: Coord) -> (char, u8, Option<Color>) {
+    let cell = s.screen().rows[at.y][at.x];
+    (cell.ch, cell.color, style_for(&cell).foreground_color)
+}
+
+fn bridge(open: bool) -> Tile {
+    Tile::Drawbridge {
+        open,
+        dir: DbDir::East,
+        under: DbUnder::Moat,
+    }
+}
+
+fn altar(align: Alignment, sanctum: bool) -> Tile {
+    Tile::Altar {
+        align,
+        shrine: sanctum,
+        sanctum,
+    }
+}
+
+// C: defsym.h PCHAR, display.h altar_to_glyph
+#[test]
+fn each_new_tile_has_c_symbol_and_colour() {
+    use Color::*;
+    let want = [
+        (Tile::Ladder { up: true }, '<', 3, DarkYellow),
+        (Tile::Ladder { up: false }, '>', 3, DarkYellow),
+        (Tile::Ice { was_moat: false }, '.', 6, DarkCyan),
+        (Tile::Air, ' ', 6, DarkCyan),
+        (Tile::Cloud, '#', 7, Grey),
+        (Tile::Water, '}', 12, Blue),
+        (Tile::LavaWall, '}', 9, Red),
+        (
+            Tile::Tree {
+                looted: false,
+                swarm: false,
+            },
+            '#',
+            2,
+            DarkGreen,
+        ),
+        (Tile::IronBars, '#', 6, DarkCyan),
+        (bridge(true), '.', 3, DarkYellow),
+        (bridge(false), '}', 4, DarkBlue),
+        (Tile::DrawbridgeWall, '#', 3, DarkYellow),
+        (altar(Alignment::Unaligned, false), '_', 1, DarkRed),
+        (altar(Alignment::Chaotic, false), '_', 7, Grey),
+        (altar(Alignment::Lawful, false), '_', 7, Grey),
+        (altar(Alignment::Lawful, true), '_', 13, Magenta),
+    ];
+    let mut s = session(Locale::En, "{}");
+    for (tile, ch, color, drawn) in want {
+        assert_eq!(
+            shown(&mut s, tile.clone()),
+            (ch, color, Some(drawn)),
+            "{tile:?}"
+        );
+    }
+}
+
+// C: defsym.h S_magic_portal, S_vibrating_square
+#[test]
+fn the_portal_and_the_vibrating_square_have_c_symbol_and_colour() {
+    for (kind, ch, color) in [
+        (TrapType::MagicPortal, '^', 13),
+        (TrapType::VibratingSquare, '~', 5),
+    ] {
+        let mut s = session(Locale::En, "{}");
+        let at = beside(&mut s);
+        let w = s.world_mut();
+        w.level.set_tile(at, Tile::Room);
+        assert!(w.maketrap(at, kind, &mut Vec::new()), "{kind:?}");
+        w.level.traps.get_mut(&at).unwrap().tseen = true;
+        w.vision_recalc();
+        let cell = cell_at(&s, at);
+        assert_eq!((cell.0, cell.1), (ch, color), "{kind:?}");
+    }
+}
+
+// C: symbols.c init_rogue_symbols, drawing.c def_r_oc_syms
+#[test]
+fn the_rogue_level_draws_c_rogue_symbols() {
+    let mut s = session(Locale::En, r#"{"goto":"rogue"}"#);
+    let door = Tile::Door {
+        state: DoorState::Open,
+        trapped: false,
+    };
+    assert_eq!(shown(&mut s, door).0, '+');
+    assert_eq!(shown(&mut s, Tile::Stairs { up: true }).0, '%');
+    assert_eq!(shown(&mut s, Tile::Stairs { up: false }).0, '%');
+    for (name, ch) in [
+        ("apple", ':'),
+        ("leather armor", ']'),
+        ("amulet of life saving", ','),
+        ("gold piece", '*'),
+        ("dagger", ')'),
+    ] {
+        let at = beside(&mut s);
+        let w = s.world_mut();
+        w.level.set_tile(at, Tile::Room);
+        let rec = w
+            .ruleset
+            .create_item_record(name, ItemLocation::Floor(at), Buc::Uncursed)
+            .unwrap_or_else(|| panic!("no {name}"));
+        w.arena.spawn_item(rec);
+        w.vision_recalc();
+        assert_eq!(cell_at(&s, at).0, ch, "{name}");
+    }
+    // C: pager.c do_screen_description matches the shown symbols
+    let stairs = &s.whatis('%')[0];
+    assert!(stairs.contains("staircase"), "{stairs}");
+}

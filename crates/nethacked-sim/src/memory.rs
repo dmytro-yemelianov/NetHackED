@@ -9,14 +9,13 @@
 //! observed (`map_object`, `see_nearby_objects`).
 
 mod last_seen;
+mod symset;
 
 use std::collections::{HashMap, HashSet};
 
 use nethacked_arena::{ActorId, ItemId, ItemRecord, MApType, MonState};
 use nethacked_data::symbols::{cmap::*, MAP_SYMS};
-use nethacked_data::{
-    map_glyph, monster_color, ItemKindId as K, MonsterSpeciesId, ObjIdx, NO_COLOR,
-};
+use nethacked_data::{monster_color, ItemKindId as K, MonsterSpeciesId, ObjIdx, NO_COLOR};
 use nethacked_dungeon::Posed;
 use nethacked_types::{Coord, DbUnder, DoorState, ItemClass, Tile, TrapType};
 
@@ -143,15 +142,28 @@ impl SimulationWorld {
         match m.m_ap_type {
             MApType::Furniture => MAP_SYMS
                 .get(look as usize)
-                .map(|_| map_glyph(look as usize)),
+                .map(|_| self.disguise_cmap(mon, look as usize)),
             MApType::Object => {
                 let idx = u16::try_from(look).ok().and_then(ObjIdx::from_c_otyp);
                 Some(match idx.filter(|idx| idx.kind().is_some()) {
-                    Some(idx) => (self.objects.row(idx).class.symbol(), self.oc_color_at(idx)),
-                    None => (']', 0),
+                    Some(idx) => {
+                        let class = self.objects.row(idx).class;
+                        (self.class_symbol(class), self.oc_color_at(idx))
+                    }
+                    None => (self.class_symbol(ItemClass::Illegal), 0),
                 })
             }
             MApType::Monster | MApType::Nothing => None,
+        }
+    }
+
+    /// The symbol and colour of the furniture `sym` a mimic poses as.
+    #[allow(non_upper_case_globals)] // C's names of the symbols
+    fn disguise_cmap(&self, mon: ActorId, sym: usize) -> (char, u8) {
+        let glyph = self.cmap_glyph(sym);
+        match sym {
+            S_altar => (glyph.0, symset::altar_color(self.mimic_altar(mon))),
+            _ => glyph,
         }
     }
 
@@ -187,7 +199,7 @@ impl SimulationWorld {
             let species = self.ruleset.monsters[mndx].id;
             // C mons[].mcolor; a pack's monster has none
             let color = species.map_or(NO_COLOR, monster_color);
-            return (item.class.symbol(), color);
+            return (self.class_symbol(item.class), color);
         }
         let def = match &item.definition {
             Some(identity) => self.ruleset.item_for_definition(identity),
@@ -196,7 +208,7 @@ impl SimulationWorld {
         let color = def
             .and_then(|d| d.id)
             .map_or(NO_COLOR, |id| self.oc_color(id));
-        (item.class.symbol(), color)
+        (self.class_symbol(item.class), color)
     }
 
     /// The class symbol and colour of an object that the hero has seen if
@@ -206,7 +218,7 @@ impl SimulationWorld {
     // C: display.h obj_to_glyph
     pub(crate) fn obj_to_glyph(&self, item: &ItemRecord, dknown: bool) -> (char, u8) {
         if !dknown && self.obj_is_generic(item) {
-            return (item.class.symbol(), CLR_GRAY);
+            return (self.class_symbol(item.class), CLR_GRAY);
         }
         self.object_glyph(item)
     }
@@ -286,7 +298,7 @@ impl SimulationWorld {
     /// The symbol and colour of a seen trap at `c`.
     // C: display.c map_trap
     pub fn trap_glyph(&self, c: Coord) -> Option<(char, u8)> {
-        self.seen_trap_sym(c).map(map_glyph)
+        self.seen_trap_sym(c).map(|sym| self.cmap_glyph(sym))
     }
 
     /// The C map symbol (`cmap::S_*`) of a seen trap at `c`.
@@ -298,13 +310,13 @@ impl SimulationWorld {
     /// The symbol and colour of the terrain at `c`, a square in sight, with
     /// the side the hero sees now.
     pub fn terrain_glyph_in_sight(&self, c: Coord) -> (char, u8) {
-        map_glyph(self.terrain_sym_from(c, self.sides_with_view(c)))
+        self.ground_glyph(self.terrain_sym_from(c, self.sides_with_view(c)), c)
     }
 
     /// The symbol and colour of the terrain at `c`, from the sides that the
     /// hero has seen of it.
     pub fn terrain_glyph(&self, c: Coord) -> (char, u8) {
-        map_glyph(self.terrain_sym(c))
+        self.ground_glyph(self.terrain_sym(c), c)
     }
 
     /// The C map symbol (`cmap::S_*`) of the terrain at `c`.

@@ -7,7 +7,7 @@ use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::mondata::is_animal;
 use nethacked_data::props::intrinsic::{I_SPECIAL, TIMEOUT};
 use nethacked_data::symbols::cmap::{S_dnladder, S_dnstair};
-use nethacked_data::{map_glyph, Prop};
+use nethacked_data::Prop;
 use nethacked_i18n::{LiquidLine, Messages, SelfTouch};
 use nethacked_types::TrapType;
 
@@ -258,7 +258,7 @@ impl SimulationWorld {
             let remembered = self.remembered_glyph(here);
             stway = stway.filter(|s| {
                 let sym = if s.isladder { S_dnladder } else { S_dnstair };
-                remembered == Some(map_glyph(sym))
+                remembered == Some(self.cmap_glyph(sym))
             });
         }
         // not modelled: the Planes of Air and Water, "You are floating in

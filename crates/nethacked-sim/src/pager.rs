@@ -112,7 +112,7 @@ impl SimulationWorld {
             ObjGlyph::Generic(class) => class,
             ObjGlyph::Type(otyp, _) => self.objects.row(otyp).class,
         };
-        Some(class.symbol())
+        Some(self.class_symbol(class))
     }
 
     /// What an object looks like to a hero who hallucinates.
