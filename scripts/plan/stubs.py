@@ -5,7 +5,7 @@ usage: stubs.py --plan PLAN [--root DIR] [--card S1,W1] [--gone S1,W1] [--tests]
 
 A plan that splits a port between lanes has a table `| Stub | Card | ... |`. Its first column names the
 functions in backticks (`mfndpos(mon, flag) -> Vec<MonSquare>`), the second the card that replaces them. In
-the code a stub's body starts with `self.entered_stub("<name>")`.
+the code a stub's body starts with `self.entered_stub("<name>")` (a free function's: `world.` or `crate::stubs::`).
 
 Prints one line per function: the card, `stub`, `done`, `unmarked` or `MISSING`, the name, the file, the
 signature. `unmarked` is a function of the i18n crate: it has no world to report to, so look for yourself.
@@ -98,7 +98,7 @@ def definitions(src, name):
     found = []
     for rel, text in src.items():
         for m in re.finditer(rf"^[ \t]*pub(?:\([a-z ]+\))? fn {name}\b[^{{;]*\{{", text, re.M):
-            stub = re.match(rf'\s*self\.entered_stub\(\s*"{name}"', text[m.end():]) is not None
+            stub = re.match(rf'\s*(?:\w+(?:\.|::))+entered_stub\(\s*"{name}"', text[m.end():]) is not None
             found.append((stub, rel, " ".join(m.group(0).rstrip("{").split())))
     return found
 
@@ -118,7 +118,7 @@ def check(plan, root, cards=(), gone=()):
     if rows:  # a plan without a table says so itself
         named = {name for _, name in table(plan)}
         for rel, text in src.items():
-            for name in re.findall(r'self\.entered_stub\(\s*"(\w+)"', text):
+            for name in re.findall(r'\w(?:\.|::)entered_stub\(\s*"(\w+)"', text):
                 if name not in named:
                     rows.append(("?", "UNLISTED", name, rel, ""))
                     bad += 1

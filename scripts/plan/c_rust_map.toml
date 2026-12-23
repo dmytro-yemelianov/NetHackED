@@ -282,6 +282,28 @@ sokoban_rules = { rust = "self.level.flags.sokoban_rules", seen = "crates/nethac
 within_bounded_area = { rust = "Rect::within", seen = "crates/nethacked-dungeon/src/room.rs Rect" }
 # From the `map:` lines of report D2
 migrating_objs = { rust = "self.carry.migrating_objs", seen = "crates/nethacked-sim/src/carry_over.rs migrating_objs" }
+# From the `map:` lines of report X0map
+DBWALL = { rust = "Tile::DrawbridgeWall", seen = "crates/nethacked-types/src/tile.rs Tile" }
+drawbridgemask = { rust = "Tile::Drawbridge", seen = "crates/nethacked-types/src/tile_bridge.rs Tile" }
+altarmask = { rust = "Tile::Altar", seen = "crates/nethacked-types/src/tile.rs Tile" }
+# From the `map:` lines of report X1
+"gl.lev_message" = { rust = "self.lev_message", seen = "crates/nethacked-sim/src/world.rs lev_message" }
+"svc.context.achieveo" = { rust = "self.achieveo", seen = "crates/nethacked-sim/src/world.rs achieveo" }
+"gl.lregions" = { rust = "self.making_mut().lregions", seen = "crates/nethacked-sim/src/splev/making.rs lregions" }
+"gx.xstart" = { rust = "self.making_mut().xstart", seen = "crates/nethacked-sim/src/splev/making.rs xstart" }
+"gy.ystart" = { rust = "self.making_mut().ystart", seen = "crates/nethacked-sim/src/splev/making.rs ystart" }
+"gx.xsize" = { rust = "self.making_mut().xsize", seen = "crates/nethacked-sim/src/splev/making.rs xsize" }
+"gy.ysize" = { rust = "self.making_mut().ysize", seen = "crates/nethacked-sim/src/splev/making.rs ysize" }
+"gc.coder" = { rust = "self.making_mut().coder", seen = "crates/nethacked-sim/src/splev/making.rs coder" }
+"gi.in_mk_themerooms" = { rust = "self.making_mut().in_mk_themerooms", seen = "crates/nethacked-sim/src/splev/making.rs in_mk_themerooms" }
+"gt.themeroom_failed" = { rust = "self.making_mut().themeroom_failed", seen = "crates/nethacked-sim/src/splev/making.rs themeroom_failed" }
+"gr.ransacked" = { rust = "self.making_mut().ransacked", seen = "crates/nethacked-sim/src/splev/making.rs ransacked" }
+"svd.dungeons" = { rust = "self.dungeon.dungeons", seen = "crates/nethacked-sim/src/dungeon/state.rs dungeons" }
+"svb.branches" = { rust = "self.dungeon.branches", seen = "crates/nethacked-sim/src/dungeon/state.rs branches" }
+"svs.sp_levchn" = { rust = "self.dungeon.sp_levchn", seen = "crates/nethacked-sim/src/dungeon/state.rs sp_levchn" }
+"svd.dungeon_topology" = { rust = "self.dungeon.topology", seen = "crates/nethacked-sim/src/dungeon/state.rs topology" }
+"svt.tune" = { rust = "self.dungeon.tune", seen = "crates/nethacked-sim/src/dungeon/state.rs tune" }
+"sve.exclusion_zones" = { rust = "self.level.exclusion_zones", seen = "crates/nethacked-dungeon/src/level.rs exclusion_zones" }
 
 [call]
 # M4 object state (X1)

@@ -74,8 +74,9 @@ def render(name, rust, seen):
     return f'{key(name)} = {{ rust = "{rust.replace(chr(92), chr(92) * 2).replace(chr(34), chr(92) + chr(34))}", seen = "{seen}" }}'
 
 
-def section_of(rust):
-    return "call" if re.search(r"\{\d+\}|\w\(", rust) else "global"
+def section_of(name, rust):
+    """A dotted C name (`gx.xstart`) is a global, whatever its expression calls."""
+    return "global" if "." in name else "call" if re.search(r"\{\d+\}|\w\(", rust) else "global"
 
 
 STD = set("""self Self Some None Ok Err true false if else let match as in
@@ -165,7 +166,7 @@ def main(argv=None):
             known.add(name)
             seen = normal_seen(seen)
             errors += [f"{rpath.name}:{n}: {name}: {why}" for why in problems(name, rust, seen, root)]
-            sec = section_of(rust)
+            sec = section_of(name, rust)
             head = f"# From the `map:` lines of report {rpath.stem}"
             if head not in added[sec]:
                 added[sec].append(head)

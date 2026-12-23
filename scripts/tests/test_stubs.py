@@ -59,6 +59,12 @@ class StubsTests(unittest.TestCase):
         done = CODE.replace('        self.entered_stub("couldsee");\n', "")
         self.assertEqual(self.run_tool("--card", "S1", "--gone", "S1", code=done).returncode, 0)
 
+    def test_a_stub_of_a_free_function_is_a_stub(self):
+        for by in ("world", "crate::stubs"):
+            sep = "." if by == "world" else "::"
+            free = CODE.replace('self.entered_stub("couldsee")', f'{by}{sep}entered_stub("couldsee")')
+            self.assertEqual(self.run_tool("--card", "S1", "--gone", "S1", code=free).returncode, 1, by)
+
     def test_a_stub_that_the_table_does_not_name_fails(self):
         more = CODE + 'impl World {\n    pub fn meatbox(&mut self) {\n        self.entered_stub("meatbox");\n    }\n}\n'
         r = self.run_tool("--card", "S1", code=more)

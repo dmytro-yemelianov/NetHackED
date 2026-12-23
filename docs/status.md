@@ -14,10 +14,10 @@ The board of M6a is in the git history (`00ea4416`); its reports are in `~/.cach
 | S1 | sim | Sonnet | merged | 435fe784 | replay of 320 games 24.3 s → 12.0 s of CPU, the same games; the bots no longer repeat a refused step |
 | K0 | tools | Sonnet | merged | 97a1ff71 | wave 0 |
 | X0 | sim | Sonnet | merged | 70b8ce04 | 11 wall types, bridges, altars and dungeon numbers as in C; no golden moved |
-| X1 | sim | Sonnet | running | | wave 0, after X0 |
+| X1 | sim | Sonnet | merged | | wave 0, after X0 |
 | O1 | oracle | Sonnet | merged | 0e539fc2 | 229 traces of the dungeon and its levels, 4 of the overview; 298 of the 409 functions reached |
-| X2 | oracle | Sonnet | waits | | wave 0, after X1 |
-| G1 | glue | Opus | waits | | wave 0, after X1's commit |
+| X2 | oracle | Sonnet | running | | wave 0, after X1 |
+| G1 | glue | Opus | running | | wave 0, after X1's commit |
 | D1 → R1 | dungeon | Opus | waits | | wave 1 |
 | S2 | sim | Opus | waits | | wave 1: the look of walls, found by X0 |
 | E1 | select | Opus | waits | | wave 1 |
