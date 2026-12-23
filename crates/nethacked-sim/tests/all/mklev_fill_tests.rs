@@ -158,7 +158,11 @@ const STOPS: [(&str, &str, &str); 4] = [
     ),
     // the stairs that C has on this level take the first square
     ("level-traps-9", "somey mkroom.c:674", ORACLE),
-    ("level-traps-grave", "pick_room mkroom.c:237", "mkzoo (M6b, card R1)"),
+    (
+        "level-traps-grave",
+        "pick_room mkroom.c:237",
+        "mkzoo (M6b, card R1)",
+    ),
 ];
 const ORACLE: &str = "the dungeon of C: where the Oracle and Sokoban are (M6c)";
 
