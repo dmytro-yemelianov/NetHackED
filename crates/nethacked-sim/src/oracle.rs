@@ -362,6 +362,7 @@ impl Tape {
         if let Some(gen) = self.gen.as_mut() {
             let (value, logged) = gen.take(func, args, std::panic::Location::caller());
             self.taken += usize::from(logged);
+            crate::stubs::tape_gave(self.taken);
             return Some(value);
         }
         let draws = self.draws.as_mut()?;
@@ -390,6 +391,7 @@ impl Tape {
             );
         }
         self.taken += 1;
+        crate::stubs::tape_gave(self.taken);
         Some(d.result)
     }
 

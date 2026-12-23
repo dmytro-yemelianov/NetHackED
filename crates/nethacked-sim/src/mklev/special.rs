@@ -134,6 +134,7 @@ impl SimulationWorld {
         self.level.set_tile(shrine_spot, Tile::altar(align));
         let lvl = self.u_uz();
         self.priestini(lvl, idx, shrine_spot, false, events);
+        self.level.set_tile(shrine_spot, Tile::shrine(align));
         self.level.flags.has_temple = true;
     }
 

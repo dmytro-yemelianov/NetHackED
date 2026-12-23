@@ -925,7 +925,8 @@ fn test_altar_prayer_and_sacrifice() {
         sim.arena.actors.get(sim.player_id).unwrap().max_hp
     );
 
-    sim.level.set_tile(p_coord, Tile::altar(Alignment::Chaotic));
+    sim.level
+        .set_tile(p_coord, Tile::shrine(Alignment::Chaotic));
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.alignment = Alignment::Lawful;
     }
@@ -936,7 +937,9 @@ fn test_altar_prayer_and_sacrifice() {
     assert!(sac_events.iter().any(
         |e| matches!(e, GameEvent::LogMessage { text } if text.contains("converts to Lawful"))
     ));
-    assert_eq!(sim.level.get_tile(p_coord), &Tile::altar(Alignment::Lawful));
+    // C pray.c: the converted altar of a temple is its shrine still
+    let converted = Tile::shrine(Alignment::Lawful);
+    assert_eq!(sim.level.get_tile(p_coord), &converted);
 }
 
 #[test]

@@ -12,6 +12,16 @@ impl Tile {
         }
     }
 
+    /// A temple's altar: `AM_SHRINE`.
+    // C: rm.h AM_SHRINE
+    pub const fn shrine(align: Alignment) -> Tile {
+        Tile::Altar {
+            align,
+            shrine: true,
+            sanctum: false,
+        }
+    }
+
     /// A high altar: `AM_SHRINE` and `AM_SANCTUM`.
     // C: part of `lspo_altar` (sp_lev.c)
     pub const fn high_altar(align: Alignment) -> Tile {

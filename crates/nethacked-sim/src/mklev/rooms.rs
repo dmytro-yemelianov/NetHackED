@@ -70,7 +70,8 @@ impl SimulationWorld {
             false,
         );
         self.level.subrooms.push(room);
-        let parent = &mut self.level.rooms[proom];
+        // it may be a subroom itself
+        let parent = self.level.room_mut(proom).expect("a room of the level");
         parent.sbrooms[parent.nsubrooms as usize] = k as i8;
         parent.nsubrooms += 1;
     }

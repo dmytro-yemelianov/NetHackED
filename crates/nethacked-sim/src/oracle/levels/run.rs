@@ -67,13 +67,11 @@ impl LevelReport {
         }
     }
 
-    /// The stub that was entered where the draws part, or, with every draw agreed, the first
-    /// one entered.
+    /// The stub that was entered where the draws part. With every draw agreed nothing
+    /// parted, so no stub excuses: one that draws nothing would hide any difference.
     fn excuse(&self) -> Option<&'static str> {
-        let near = |at: usize| match self.parted {
-            Some(_) => at >= self.compared && at <= self.compared + self.span,
-            None => true,
-        };
+        self.parted.as_ref()?;
+        let near = |at: usize| at >= self.compared && at <= self.compared + self.span;
         self.stubs.iter().find(|s| near(s.1)).map(|s| s.0)
     }
 
@@ -81,8 +79,8 @@ impl LevelReport {
     ///
     /// # Errors
     ///
-    /// The difference: a draw, the level, a panic, or a stub reached before any draw was
-    /// compared.
+    /// The difference: a draw, the level (with every draw agreed, also beside a stub), a
+    /// panic, or a stub reached before any draw was compared.
     pub fn verdict(&self) -> Result<Reach, String> {
         let shown = || {
             let diffs: Vec<&String> = self.diffs.iter().take(12).collect();
@@ -165,10 +163,10 @@ fn run(t: &LevelTrace, mark: &Mark, raws: &[u64], ident: u32, engine: &mut Engin
         level,
         ..RawGen::default()
     }));
-    world.take_entered_stubs();
+    world.begin_replay_stubs();
     let mut events = Vec::new();
     let out = catch_unwind(AssertUnwindSafe(|| engine(&mut world, &mut events)));
-    let stubs = world.take_entered_stubs_at();
+    let stubs = world.take_replay_stubs();
     let gen = world.replay.tape.gen.take().expect("the raw numbers");
     Run {
         world,
@@ -241,4 +239,25 @@ pub fn replay_level(t: &LevelTrace, i: usize, mode: LevelMode, raws: &[u64]) -> 
         LevelMode::Mklev => w.mklev(events),
     };
     replay_level_with(t, i, mode, raws, &mut engine)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A stub with no world is named, with the draws before it.
+    #[test]
+    fn a_stub_without_a_world_is_named_at_its_draw() {
+        let t = LevelTrace::parse(&crate::oracle::load("levels/splev-soko4-1"));
+        crate::stubs::entered_stub("left_over");
+        let mut engine = |w: &mut SimulationWorld, _: &mut Vec<GameEvent>| {
+            w.rn2(3);
+            w.rn2(2);
+            crate::stubs::entered_stub("get_table_align");
+            w.rn2(5);
+        };
+        let raws = vec![1; 64];
+        let report = replay_level_with(&t, 0, LevelMode::Load, &raws, &mut engine);
+        assert_eq!(report.stubs, [("get_table_align", 2)]);
+    }
 }

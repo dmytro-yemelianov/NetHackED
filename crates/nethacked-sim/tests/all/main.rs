@@ -80,6 +80,7 @@ mod level_persistence_tests;
 mod level_shop_tests;
 mod levels_l1;
 mod levels_l2;
+mod levels_l3;
 mod lock_tests;
 mod look_lines_tests;
 mod m4_gate1;

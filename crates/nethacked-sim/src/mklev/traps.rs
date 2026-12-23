@@ -12,13 +12,22 @@ use crate::trap::pits::is_hole;
 use crate::world::SimulationWorld;
 
 // hack.h:1430
-const MKTRAP_SEEN: u32 = 0x1;
+pub(crate) const MKTRAP_SEEN: u32 = 0x1;
 pub(crate) const MKTRAP_MAZEFLAG: u32 = 0x2;
-const MKTRAP_NOSPIDERONWEB: u32 = 0x4;
-const MKTRAP_NOVICTIM: u32 = 0x8;
+pub(crate) const MKTRAP_NOSPIDERONWEB: u32 = 0x4;
+pub(crate) const MKTRAP_NOVICTIM: u32 = 0x8;
 
 /// C `TRAPNUM` (trap.h): one past the last trap type.
-const TRAPNUM: u32 = 26;
+pub(crate) const TRAPNUM: u32 = 26;
+
+/// Where `mktrap` puts its trap: at `tm`, or somewhere in the room `croom`.
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct MktrapWhere {
+    pub(crate) croom: Option<usize>,
+    pub(crate) tm: Option<Coord>,
+    /// C's global `gl.launchplace`, which only a level file sets.
+    pub(crate) launchplace: (i32, i32),
+}
 
 impl SimulationWorld {
     /// C `mktrap(num, mktrapflags, croom, tm)`: a trap of type `num`, or for 0
@@ -33,6 +42,25 @@ impl SimulationWorld {
         tm: Option<Coord>,
         events: &mut Vec<GameEvent>,
     ) {
+        let launchplace = (0, 0);
+        let place = MktrapWhere {
+            croom,
+            tm,
+            launchplace,
+        };
+        self.mktrap_from(num, mktrapflags, place, events);
+    }
+
+    /// [`Self::mktrap`] with C's `gl.launchplace`.
+    // C: mklev.c mktrap
+    pub(crate) fn mktrap_from(
+        &mut self,
+        num: i32,
+        mktrapflags: u32,
+        place: MktrapWhere,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let MktrapWhere { croom, tm, .. } = place;
         if tm.is_none() && croom.is_none() && mktrapflags & MKTRAP_MAZEFLAG == 0 {
             return; // C's paniclog("mktrap", "args ... are invalid")
         }
@@ -45,12 +73,12 @@ impl SimulationWorld {
         if is_hole(kind) && !self.can_fall_thru() {
             kind = TrapType::RockFall;
         }
-        let place = match tm {
+        let found = match tm {
             Some(tm) => Some(tm),
             None => self.mktrap_place(kind, mktrapflags, croom),
         };
-        let Some(m) = place else { return };
-        let made = self.maketrap(m, kind, events);
+        let Some(m) = found else { return };
+        let made = self.maketrap_from(m, kind, place.launchplace, events);
         // it should be the type asked for, but be paranoid
         let made = if made { self.trap_at(m) } else { None };
         if made == Some(TrapType::Web) && mktrapflags & MKTRAP_NOSPIDERONWEB == 0 {

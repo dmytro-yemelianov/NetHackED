@@ -156,6 +156,14 @@ impl SimulationWorld {
         say(events, &line);
     }
 
+    /// The altar at `at` is `new_align`'s, and a shrine if it was one.
+    // C: pray.c offer_different_alignment_altar
+    fn convert_altar(&mut self, at: nethacked_types::Coord, new_align: Alignment) {
+        if let Tile::Altar { align, .. } = self.level.get_tile_mut(at) {
+            *align = new_align;
+        }
+    }
+
     pub(crate) fn handle_sacrifice(&mut self, idx: usize) -> Vec<GameEvent> {
         let mut events = Vec::new();
         nethacked_core::conducts::record_altar_action(&mut self.conducts);
@@ -185,7 +193,7 @@ impl SimulationWorld {
 
                     match sac_res {
                         SacrificeResult::AltarConverted(new_align) => {
-                            self.level.set_tile(p_coord, Tile::altar(new_align));
+                            self.convert_altar(p_coord, new_align);
                             events.push(GameEvent::LogMessage {
                                 text: Messages::altar_converted(&item_name, new_align, self.locale),
                             });

@@ -161,7 +161,7 @@ impl SimulationWorld {
     /// C `okdoor(x, y)`: a door may go in the wall at `x, y`, which has a way through next to
     /// it and no door by it.
     // C: mklev.c okdoor
-    pub(super) fn okdoor(&self, x: i32, y: i32) -> bool {
+    pub(crate) fn okdoor(&self, x: i32, y: i32) -> bool {
         let near_door = self.bydoor(x, y);
         let way = |dx: i32, dy: i32| {
             self.tile_xy(x + dx, y + dy)
