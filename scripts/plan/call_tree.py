@@ -588,7 +588,7 @@ class Tree:
         """A marker of `k`'s port that names the condition every call of `g` in `k` sits under: -> its owner
         ("" when it has none), or None when some call is not under a marked condition."""
         starts = self.r.ports.get(k, set())
-        marks = [m for i in starts for m in self.r.marker_texts[i]]
+        marks = [m for i in sorted(starts) for m in self.r.marker_texts[i]]  # in the files' order: a set's own moves with every new fn
         sites = self.c.by_key[k].get("sites", {}).get(g[1], [])
         if not marks or not sites:
             return None

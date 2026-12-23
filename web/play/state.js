@@ -9,6 +9,7 @@ export const state = {
   message: '',
   overlay: null, // lines drawn over the map
   overlayRest: [], // further pages of the overlay
+  actions: [], // the names of the commands that fit now
   screen: [], // [ch, kind, color] cells, 21 rows of 80
   cursor: null, // getpos cursor {x, y}
   prev: null, // ^P position in the message ring
@@ -24,4 +25,5 @@ export const state = {
 // The engine's screen: what the hero sees and remembers.
 export function loadScreen() {
   state.screen = withEffects(JSON.parse(state.session.screen_json()), state.session);
+  state.actions = state.mode === 'play' || state.mode === 'prev' ? JSON.parse(state.session.actionsJson()) : [];
 }

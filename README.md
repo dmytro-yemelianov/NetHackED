@@ -160,7 +160,7 @@ No backend server required. NetHackED compiles to a WebAssembly module that the 
 scripts/build-web.sh            # add --release for an optimized build
 
 # Serve the web/ directory locally
-python3 -m http.server 8080 --directory web
+scripts/serve-web.py 8080
 ```
 Then visit **`http://localhost:8080`** in your browser:
 * Retro CRT terminal aesthetic with green glow and scanlines.

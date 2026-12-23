@@ -121,6 +121,15 @@ class CallTreeTest(unittest.TestCase):
         self.assertIn("u.uundetected", self.c.guards(("a.c", "attack"), 6))
         self.assertEqual(self.c.guards(("a.c", "attack"), 4), set())
 
+    def test_the_first_port_in_the_files_names_the_owner(self):
+        k, g = ("a.c", "attack"), ("a.c", "hide")
+        for ports in ((8, 1), (1, 8), (33, 8), (8, 33)):  # sets of these ints iterate in different orders
+            self.t.r.ports[k] = set(ports)
+            self.t.r.marker_texts.clear()
+            for i in ports:
+                self.t.r.marker_texts[i] = [("not modelled: u.uundetected", f"M{i}")]
+            self.assertEqual(self.t.guard_marker(k, g), f"M{min(ports)}")
+
     def test_closure_and_owners(self):
         roots = {("a.c", "attack")}
         clo = self.t.closure(roots)

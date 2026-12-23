@@ -24,6 +24,8 @@ try {
   console.warn('Pixel renderer unavailable, using text terminal:', e?.message || e);
   pixel = null;
 }
+// A mouse and a keyboard: the page has no touch bar (the same query is in index.html).
+export const MOUSE = window.matchMedia?.('(hover: hover) and (pointer: fine) and (min-width: 701px)') ?? { matches: true };
 export const params = new URLSearchParams(location.search);
 export const LANG = params.get('lang') === 'uk' ? 'uk' : 'en';
 document.documentElement.lang = LANG;
