@@ -53,6 +53,7 @@ impl SimulationWorld {
     }
 
     /// C `donamelevel()`: `#annotate`. Returns whether the command took time.
+    // not modelled: the `m` prefix, which asks `dooverview` for the level (interface, M8)
     // C: dungeon.c donamelevel
     #[allow(clippy::ptr_arg)] // the commands' own form
     pub fn donamelevel(&mut self, _events: &mut Vec<GameEvent>) -> bool {
@@ -63,6 +64,7 @@ impl SimulationWorld {
     /// C `show_overview(why, reason)`: the overview's rows as lines. `why` is
     /// 0 for the command, 1 at the end of a game the hero lived through and 2
     /// of one she died in, `reason` how it ended.
+    // not modelled: the row picked in the menu, handed to `query_annotation` (interface, M8)
     // C: dungeon.c show_overview
     pub fn show_overview(&mut self, why: i32, reason: i32, events: &mut Vec<GameEvent>) {
         for row in self.overview_rows(why, reason) {

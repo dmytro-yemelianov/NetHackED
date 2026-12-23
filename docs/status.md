@@ -35,8 +35,8 @@ The board of M6a is in the git history (`00ea4416`); its reports are in `~/.cach
 | C1 | sim | Sonnet | done | df40f240 | wave 2 |
 | C2 | sim | Opus | done | 89d2c353 | the cutover |
 | C3 | sim | Opus | done | bff7d90c |
-| V1 | dungeon | Opus | running | | wave 2 |
-| I2 | fix | Sonnet | waits | | gate 2 |
+| V1 | dungeon | Opus | done | 62d4176c |
+| I2 | fix | Sonnet | running | | gate 2 |
 | Q1 | fix | Opus | waits | | wave 3 |
 | A1 | agent | Sonnet | waits | | wave 3 |
 | N1 · B1 | terminal, browser | Sonnet | waits | | wave 3 |

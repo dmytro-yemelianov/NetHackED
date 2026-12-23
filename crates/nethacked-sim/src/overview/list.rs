@@ -35,7 +35,7 @@ impl SimulationWorld {
     /// levels and branches. The depth of the level that was picked, which is
     /// always 0: no one picks inside a call.
     // not modelled: the pick of a row with `bymenu`, which the frontend makes
-    // of `dungeon_rows(true)` (interface, M8)
+    // of `dungeon_rows(true)`; no `tport_menu` here (interface, M8)
     // C: dungeon.c print_dungeon
     pub fn print_dungeon(
         &mut self,
@@ -147,6 +147,7 @@ impl SimulationWorld {
 
     /// C `print_branch(win, dnum, lower_bound, upper_bound, bymenu, lchoices)`:
     /// the branches from the levels between the bounds.
+    // not modelled: a branch as a row to pick, `tport_menu` (interface, M8)
     // C: dungeon.c print_branch
     fn print_branch(
         &self,

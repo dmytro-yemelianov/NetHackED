@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1709 | 519 | 18,194 | 55 | 537 |
-| M6b | 338 | 320 | 18 | 551 | 5 | 59 |
+| done | 2228 | 1709 | 519 | 18,194 | 54 | 537 |
+| M6b | 338 | 320 | 18 | 551 | 1 | 59 |
 | M6c | 72 | 49 | 23 | 850 | 2 | 22 |
 | M7 | 990 | 373 | 617 | 27,787 | 265 | 190 |
 | M8 | 262 | 43 | 219 | 9,796 | 21 | 35 |
-| ui | 1185 | 183 | 1002 | 29,649 | 9 | 77 |
-| **all** | 5075 | 2677 | 2398 | 86,827 | 357 | 920 |
+| ui | 1185 | 183 | 1002 | 29,649 | 9 | 75 |
+| **all** | 5075 | 2677 | 2398 | 86,827 | 352 | 918 |
 
 ## The plan's tree (M6b)
 
-416 functions on the cards' **Ports** lines, 414 ported; 71 calls their Rust does not make and no marker excuses (4 observable, the rest silent; silent ones in italics); 27 unported functions they reach (1,384 C lines), 0 of them without an owner.
+416 functions on the cards' **Ports** lines, 414 ported; 67 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 27 unported functions they reach (1,384 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -232,24 +232,22 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### V1
 
-33 ports, 32 ported, 25 missing calls, 1 unported functions reached.
+33 ports, 32 ported, 21 missing calls, 1 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | dungeon.c `count_feat_lastseentyp` | *`on_level`* |
-| dungeon.c `donamelevel` | `dooverview` |
 | dungeon.c `find_mapseen` | *`on_level`* |
 | dungeon.c `interest_mapseen` | *`on_level`* |
 | dungeon.c `lev_by_name` | *`ledger_to_dlev`*, *`ledger_to_dnum`* |
 | dungeon.c `mapseen_temple` | *`find_mapseen`*, *`on_level`* |
-| dungeon.c `print_branch` | `tport_menu` |
-| dungeon.c `print_dungeon` | `tport_menu`, *`on_level`* |
+| dungeon.c `print_dungeon` | *`on_level`* |
 | dungeon.c `print_mapseen` | *`ledger_no`*, *`on_level`* |
 | dungeon.c `query_annotation` | *`on_level`* |
 | dungeon.c `recalc_mapseen` | *`at_dgn_entrance`*, *`on_level`* |
 | dungeon.c `recbranch_mapseen` | *`find_mapseen`*, *`on_level`* |
 | dungeon.c `room_discovered` | *`find_mapseen`* |
-| dungeon.c `show_overview` | `query_annotation`, *`ledger_to_dlev`*, *`ledger_to_dnum`* |
+| dungeon.c `show_overview` | *`ledger_to_dlev`*, *`ledger_to_dnum`* |
 | dungeon.c `tport_menu` | *`depth`* |
 | dungeon.c `unreachable_level` | *`on_level`* |
 | dungeon.c `update_lastseentyp` | *`db_under_typ`* |
@@ -340,14 +338,14 @@ Silent calls are in italics.
 | dig.c `use_pick_axe2` | *`assign_level`*, *`is_pool_or_lava`* |
 | display.c `back_to_glyph` | *`In_hell`*, *`In_mines`*, *`on_level`*, *`stairway_at`* |
 | display.c `display_monster` | *`In_hell`*, *`In_mines`*, *`on_level`* |
-| display.c `feel_location` | *`In_hell`*, *`In_mines`*, *`is_pool_or_lava`*, *`on_level`*, *`sobj_at`*, *`t_at`*, *`update_lastseentyp`*, *`visible_region_at`* |
+| display.c `feel_location` | *`In_hell`*, *`In_mines`*, *`is_pool_or_lava`*, *`on_level`*, *`sobj_at`*, *`t_at`*, *`visible_region_at`* |
 | display.c `glyph_at` | *`In_hell`*, *`In_mines`*, *`on_level`* |
 | display.c `is_safemon` | *`is_pool`*, *`worm_known`* |
 | display.c `map_location` | *`t_at`*, *`visible_region_at`* |
 | display.c `map_object` | `observe_object` |
 | display.c `map_trap` | *`In_hell`*, *`In_mines`*, *`on_level`* |
 | display.c `mon_overrides_region` | *`is_pool`* |
-| display.c `newsym` | *`In_hell`*, *`In_mines`*, *`is_ice`*, *`is_pool_or_lava`*, *`isok`*, *`on_level`*, *`t_at`*, *`update_lastseentyp`*, `show_region` |
+| display.c `newsym` | *`In_hell`*, *`In_mines`*, *`is_ice`*, *`is_pool_or_lava`*, *`isok`*, *`on_level`*, *`t_at`*, `show_region` |
 | display.c `reset_glyphmap` | *`on_level`* |
 | display.c `see_nearby_objects` | *`isok`* |
 | display.c `unmap_invisible` | *`isok`* |
@@ -417,21 +415,19 @@ Silent calls are in italics.
 | dungeon.c `builds_up` | *`on_level`* |
 | dungeon.c `ceiling` | *`on_level`* |
 | dungeon.c `count_feat_lastseentyp` | *`on_level`* |
-| dungeon.c `donamelevel` | `dooverview` |
 | dungeon.c `find_mapseen` | *`on_level`* |
 | dungeon.c `fixup_level_locations` | *`assign_level`* |
 | dungeon.c `has_ceiling` | *`on_level`* |
 | dungeon.c `interest_mapseen` | *`on_level`* |
 | dungeon.c `lev_by_name` | *`ledger_to_dlev`*, *`ledger_to_dnum`* |
 | dungeon.c `mapseen_temple` | *`find_mapseen`*, *`on_level`* |
-| dungeon.c `print_branch` | `tport_menu` |
-| dungeon.c `print_dungeon` | *`on_level`*, `tport_menu` |
+| dungeon.c `print_dungeon` | *`on_level`* |
 | dungeon.c `print_mapseen` | *`ledger_no`*, *`on_level`* |
 | dungeon.c `query_annotation` | *`on_level`* |
 | dungeon.c `recalc_mapseen` | *`at_dgn_entrance`*, *`on_level`* |
 | dungeon.c `recbranch_mapseen` | *`find_mapseen`*, *`on_level`* |
 | dungeon.c `room_discovered` | *`find_mapseen`* |
-| dungeon.c `show_overview` | *`ledger_to_dlev`*, *`ledger_to_dnum`*, `query_annotation` |
+| dungeon.c `show_overview` | *`ledger_to_dlev`*, *`ledger_to_dnum`* |
 | dungeon.c `surface` | *`On_stairs`*, *`on_level`* |
 | dungeon.c `tport_menu` | *`depth`* |
 | dungeon.c `u_on_newpos` | *`on_level`*, `earth_sense` |
@@ -452,7 +448,6 @@ Silent calls are in italics.
 | eat.c `tin_details` | `tin_variety` |
 | eat.c `touchfood` | *`obj_nutrition`* |
 | end.c `delayed_killer` | *`find_delayed_killer`* |
-| end.c `disclose` | `show_overview` |
 | end.c `done` | *`formatkiller`* |
 | end.c `done_in_by` | *`Mgender`*, *`the_unique_pm`*, *`zombie_maker`* |
 | end.c `really_done` | *`adj_lev`*, *`carrying`*, *`dunlev`*, *`formatkiller`*, *`free_oname`*, *`hidden_gold`*, *`money_cnt`*, *`night`*, *`on_level`*, *`topten`* |
