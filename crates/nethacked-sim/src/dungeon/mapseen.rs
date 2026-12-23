@@ -68,8 +68,9 @@ pub struct Cemetery {
 /// C `mapseen` (dungeon.h): one level of the chain `svm.mapseenchn`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MapSeen {
-    /// `br`: the branch she knows of by having taken it, an index of `Dungeon::branches`.
-    pub br: Option<usize>,
+    /// `br`: the branch she knows of by having taken it, its [`Branch::id`](super::Branch::id):
+    /// C keeps a pointer, which `insert_branch` leaves good.
+    pub br: Option<i32>,
     pub lev: DLevel,
     pub feat: MapSeenFeat,
     pub flags: MapSeenFlags,

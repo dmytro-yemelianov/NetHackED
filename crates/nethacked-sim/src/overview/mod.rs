@@ -10,6 +10,8 @@ use crate::world::SimulationWorld;
 
 mod by_name;
 mod chain;
+#[cfg(test)]
+mod chain_tests;
 mod list;
 mod print;
 mod recalc;
