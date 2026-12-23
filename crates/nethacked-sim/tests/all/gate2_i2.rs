@@ -227,12 +227,12 @@ fn a_covetous_monster_with_no_room_beside_her_goes_to_limbo() {
     let lich = walk::spawn(&mut w, MonsterSpeciesId::ARCH_LICH, far);
     // one turn in five it tries to come next to her
     for _ in 0..200 {
-        if !w.arena.actors.contains_key(lich) {
+        if !w.migrating.is_empty() {
             break;
         }
         hardy(&mut w);
         w.dochugw(lich, true, &mut Vec::new());
     }
-    assert!(!w.arena.actors.contains_key(lich));
+    assert!(!w.fmon().contains(&lich));
     assert_eq!(w.migrating.len(), 1);
 }

@@ -119,6 +119,13 @@ impl SimulationWorld {
     /// for the level its caller names (`to` is this level until then).
     // C: mon.c relmon
     pub fn relmon(&mut self, mon: ActorId, list: Option<MonList>) {
+        self.relmon_staying(mon, list, false);
+    }
+
+    /// [`Self::relmon`]; with `stays` the actor is still in the arena, off the map and without
+    /// its pack, beside its record in [`Self::migrating`].
+    // C: mon.c relmon
+    pub(crate) fn relmon_staying(&mut self, mon: ActorId, list: Option<MonList>, stays: bool) {
         let mut events = Vec::new(); // unstuck and seemimic say nothing here
         self.mon_leaving_level(mon, &mut events);
         if list != Some(MonList::Migrating) {
@@ -129,7 +136,15 @@ impl SimulationWorld {
         // C: the monster goes on `migrating_mons` with its pack, at its head;
         // `to` is this level until `migrate_to_level` names the one it goes to
         let here = (self.current_branch, self.depth);
-        let Some((actor, pack)) = self.unlink_mon(mon) else {
+        let left = if stays {
+            let pack = self.unlink_pack(mon);
+            let m = &mut self.arena.actors[mon];
+            m.coord = nethacked_types::Coord::new_unchecked(0, 0);
+            Some((m.clone(), pack))
+        } else {
+            self.unlink_mon(mon)
+        };
+        let Some((actor, pack)) = left else {
             return;
         };
         let nowhere = nethacked_arena::MCoord { x: 0, y: 0 };
@@ -143,6 +158,7 @@ impl SimulationWorld {
                 mtrack2: here,
                 mtrack1: nowhere,
                 mtrack0: nowhere,
+                stays: None,
             },
         );
     }
@@ -151,6 +167,7 @@ impl SimulationWorld {
     /// [`Self::fmon`]; a vault guard stays until his corridor is gone.
     // C: mon.c dmonsfree
     pub fn dmonsfree(&mut self) {
+        self.migrants_leave();
         for mon in self.fmon() {
             let m = &self.arena.actors[mon];
             if m.hp == 0 && !m.mon.isgd {

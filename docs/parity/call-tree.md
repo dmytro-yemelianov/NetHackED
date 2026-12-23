@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1709 | 519 | 18,194 | 54 | 537 |
+| done | 2228 | 1709 | 519 | 18,194 | 53 | 537 |
 | M6b | 338 | 320 | 18 | 551 | 1 | 59 |
 | M6c | 72 | 49 | 23 | 850 | 2 | 21 |
 | M7 | 990 | 373 | 617 | 27,787 | 265 | 190 |
 | M8 | 262 | 43 | 219 | 9,796 | 21 | 35 |
 | ui | 1185 | 183 | 1002 | 29,649 | 9 | 75 |
-| **all** | 5075 | 2677 | 2398 | 86,827 | 352 | 917 |
+| **all** | 5075 | 2677 | 2398 | 86,827 | 351 | 917 |
 
 ## The plan's tree (M6b)
 
@@ -385,7 +385,7 @@ Silent calls are in italics.
 | dog.c `discard_migrations` | *`dealloc_monst`* |
 | dog.c `dogfood` | *`is_quest_artifact`* |
 | dog.c `keepdogs` | *`ledger_no`* |
-| dog.c `mon_arrive` | *`builds_up`*, *`on_level`*, *`stairway_find_dir`*, `relmon` |
+| dog.c `mon_arrive` | *`builds_up`*, *`on_level`*, *`stairway_find_dir`* |
 | dog.c `mon_leave` | *`place_monster`* |
 | dog.c `newedog` | *`newmextra`* |
 | dog.c `tamedog` | *`night`*, *`sticks`* |

@@ -63,7 +63,7 @@ impl SimulationWorld {
         self.notice_mon(mon, events);
         if mmoved == MMove::Moved {
             // the engine's word of the step, for its frontends (not C's)
-            if at != from {
+            if at != from && !crate::mtravel::is_migrating(&self.arena.actors[mon]) {
                 let actor = mon;
                 events.push(GameEvent::ActorMoved {
                     actor,

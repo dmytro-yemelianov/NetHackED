@@ -181,7 +181,7 @@ impl SimulationWorld {
         // not modelled: the hero in a glowing shape (M7)
         let monsters = self.arena.actors.values();
         monsters
-            .filter(|mon| !mon.is_dead && !mon.is_player)
+            .filter(|mon| !mon.is_dead && !mon.is_player && !crate::mtravel::is_migrating(mon))
             .filter_map(|mon| {
                 let def = self.ruleset.monster_for_actor(mon)?;
                 let range = nethacked_data::mondata::emits_light(def) as usize;

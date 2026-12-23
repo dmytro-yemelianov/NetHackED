@@ -1,7 +1,7 @@
 //! The types the monster cards of M5a pass between lanes (C hack.h, monattk.h,
 //! mfndpos.h, trap.h, mextra.h). X1 defines them once; no lane changes them.
 
-use nethacked_arena::{ActorRecord, ItemId, ItemRecord, MCoord};
+use nethacked_arena::{ActorId, ActorRecord, ItemId, ItemRecord, MCoord};
 use nethacked_types::{BranchId, Coord};
 use serde::{Deserialize, Serialize};
 
@@ -217,4 +217,9 @@ pub struct MigratingMon {
     /// C `mtrack[0]`: `x` the `MIGR_*` code of where it arrives, `y` its
     /// flags (1: it goes up; 2: it left the Wizard's Tower).
     pub mtrack0: MCoord,
+    /// The actor that still answers for it, off the map, to a caller that left it
+    /// in the middle of something (C's struct stays valid), until
+    /// `SimulationWorld::migrants_leave`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stays: Option<ActorId>,
 }

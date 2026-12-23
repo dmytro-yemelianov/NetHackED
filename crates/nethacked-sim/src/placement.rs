@@ -56,8 +56,10 @@ impl SimulationWorld {
         let steed = self.hero.mount.as_ref().map(|m| m.steed_id);
         let mut actors = self.arena.actors.iter();
         let here = |id: ActorId| id != self.player_id && Some(id) != steed;
-        let head =
-            actors.find_map(|(id, a)| (a.coord == c && !a.is_dead && here(id)).then_some(id));
+        let head = actors.find_map(|(id, a)| {
+            (a.coord == c && !a.is_dead && here(id) && !crate::mtravel::is_migrating(a))
+                .then_some(id)
+        });
         head.or_else(|| self.worm_tail_at(c))
     }
 

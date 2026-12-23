@@ -70,6 +70,7 @@ impl SimulationWorld {
         self.domove_turns(&mut u, &mut events);
         self.run_occupation(&mut events);
         self.run_canned(&mut events);
+        self.migrants_leave();
         events
     }
 
@@ -107,6 +108,7 @@ impl SimulationWorld {
             self.goto_if_scheduled(&mut events); // C allmain.c:539, after rhack
         }
         self.end_hero_action(start, movement_action, &mut events);
+        self.migrants_leave();
         events
     }
 

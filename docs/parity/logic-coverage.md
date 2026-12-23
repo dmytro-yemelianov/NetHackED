@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1119 | 701 |
+| all | 5081 | 1664 | 1119 | 703 |
 
 ## By area
 
@@ -18,10 +18,10 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 145 | 97 |
 | hero | 229 | 90 | 31 | 21 |
 | interface | 1616 | 233 | 75 | 39 |
-| items | 1303 | 541 | 337 | 200 |
+| items | 1303 | 541 | 337 | 201 |
 | levelgen | 572 | 125 | 112 | 36 |
 | monsters | 462 | 184 | 162 | 133 |
-| world | 648 | 322 | 257 | 175 |
+| world | 648 | 322 | 257 | 176 |
 
 ## By file
 
@@ -124,7 +124,7 @@ Referenced is not the same as ported exactly.
 | selvar.c | interface | 26 | 5 | 5 | 0 |
 | sfbase.c | interface | 111 | 0 | 0 | 0 |
 | sfstruct.c | interface | 17 | 1 | 0 | 0 |
-| shk.c | items | 137 | 47 | 47 | 28 |
+| shk.c | items | 137 | 47 | 47 | 29 |
 | shknam.c | items | 17 | 7 | 7 | 3 |
 | sit.c | items | 7 | 7 | 7 | 6 |
 | sounds.c | interface | 28 | 15 | 14 | 6 |
@@ -136,7 +136,7 @@ Referenced is not the same as ported exactly.
 | strutil.c | interface | 9 | 0 | 0 | 0 |
 | symbols.c | interface | 27 | 1 | 0 | 0 |
 | sys.c | interface | 3 | 0 | 0 | 0 |
-| teleport.c | world | 37 | 23 | 22 | 19 |
+| teleport.c | world | 37 | 23 | 22 | 20 |
 | timeout.c | world | 54 | 19 | 13 | 6 |
 | topten.c | interface | 24 | 2 | 2 | 0 |
 | track.c | world | 6 | 0 | 0 | 0 |

@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use nethacked_arena::{ActorId, ItemLocation, MCoord};
+use nethacked_arena::{ActorId, ItemId, ItemLocation, ItemRecord, MCoord};
 use nethacked_types::{BranchId, Coord, COLNO, ROWNO};
 
 use super::levels::off_map;
@@ -30,6 +30,7 @@ impl SimulationWorld {
         if self.kops_dismissed(&mydogs) {
             self.make_happy_shoppers(true, events);
         }
+        self.migrants_leave();
         let mut failed = Vec::new();
         self.arrive_migrants(true, &mut failed, events);
         for mon in mydogs {
@@ -40,6 +41,7 @@ impl SimulationWorld {
         for mon in failed.into_iter().rev() {
             self.m_into_limbo(mon, events);
         }
+        self.migrants_leave();
     }
 
     /// Whether a shopkeeper who comes back to this level, paid off elsewhere,
@@ -114,7 +116,12 @@ impl SimulationWorld {
         (actor.mon.mtrack[0], actor.mon.mtrack[1]) = (mm.mtrack0, mm.mtrack1);
         actor.mon.mw = None;
         let mon = self.arena.spawn_actor(actor);
-        let mut pack = mm.pack;
+        self.gets_back_its_pack(mon, mm.pack);
+        mon
+    }
+
+    /// `pack`, which left the arena with `mon`, is in it again and `mon` carries it.
+    pub(super) fn gets_back_its_pack(&mut self, mon: ActorId, mut pack: Vec<(ItemId, ItemRecord)>) {
         pack.sort_by_key(|(_, it)| it.link);
         let mut ids = HashMap::new();
         let mut spawned = Vec::new();
@@ -131,7 +138,6 @@ impl SimulationWorld {
             };
         }
         self.restore_wielded_by_monsters(std::iter::once(mon));
-        mon
     }
 
     /// C `mon_arrive(mtmp, when)` for one that comes with the hero or for
@@ -193,6 +199,7 @@ impl SimulationWorld {
         if !placed && when == Arrival::WizArrive {
             // not being called by losedogs(), which deals with the others
             self.m_into_limbo(mon, events);
+            self.migrants_leave();
             if let Some(mm) = self.migrating.first_mut() {
                 mm.actor.mon.mstate &= !MON_STILL_ARRIVING;
             }

@@ -17,6 +17,7 @@ impl SimulationWorld {
     /// `mydogs` (C's `gm.mydogs`) go with her; a vault guard parked at <0,0> is on `fmon` still
     /// and is stored.
     pub(crate) fn pack_current_level(&mut self, mydogs: &[ActorId]) {
+        self.migrants_leave();
         self.register_existing_artifacts();
         let from_key = (self.current_branch, self.depth);
         let steed_id = self.hero.mount.as_ref().map(|m| m.steed_id);

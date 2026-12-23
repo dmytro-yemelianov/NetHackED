@@ -399,3 +399,62 @@ fn a_hero_who_teleports_out_of_the_vault_sets_its_guard_loose() {
         assert_eq!(w.hero_rooms.urooms[..rooms.len()], rooms);
     }
 }
+
+/// Every square but the hero's and the guard's is stone.
+fn no_room(w: &mut SimulationWorld, grd: ActorId) {
+    let stays = [w.hero_coord(), w.arena.actors[grd].coord];
+    for x in 1..nethacked_types::COLNO {
+        for y in 0..nethacked_types::ROWNO {
+            let c = Coord::new_unchecked(x, y);
+            if !stays.contains(&c) {
+                w.level.set_tile(c, Tile::Stone);
+            }
+        }
+    }
+}
+
+/// GR24-13: the guard who attacks at his seventh warning finds no square beside her on a full
+/// level and goes to limbo (mon.c mnexto), angry, in his own turn.
+// C: vault.c gd_move, monmove.c m_move
+#[test]
+fn a_guard_who_attacks_with_no_room_beside_her_goes_to_limbo() {
+    let (mut l, _) = before_cmd("vault-stay", 31, 8);
+    let w = &mut l.world;
+    w.move_update(false);
+    let grd = guard(w);
+    let egrd = w.arena.actors[grd].mon.egd.as_mut().unwrap();
+    egrd.warncnt = 7;
+    no_room(w, grd);
+    w.dochugw(grd, true, &mut Vec::new());
+    assert!(!w.fmon().contains(&grd));
+    assert_eq!(w.migrating.len(), 1);
+    w.step_player_action(nethacked_sim::ActionAst::Wait);
+    assert!(!w.migrating[0].actor.is_peaceful);
+}
+
+/// GR24-13: she dies outside the vault with an angry guard about, and he finds no square beside
+/// her: her gold goes to the vault all the same, and he goes.
+// C: vault.c paygd
+#[test]
+fn a_guard_in_limbo_still_remits_her_gold() {
+    let (l, _) = before_cmd("vault-stay", 31, 8);
+    let mut w = l.world;
+    w.move_update(false);
+    let grd = guard(&w);
+    w.arena.actors[grd].is_peaceful = false;
+    w.hero_rooms.uinvault = 0;
+    no_room(&mut w, grd);
+    let gold = w.player_gold;
+    assert!(gold > 0);
+    let mut events = Vec::new();
+    w.paygd(false, &mut events);
+    assert_eq!(said(&events)[0], "It remits your gold to the vault.");
+    let coin = Some(nethacked_data::ItemKindId::GOLD_PIECE);
+    let lies = w.arena.items.iter().filter(|&(id, i)| {
+        w.otyp(id) == coin && matches!(i.location, nethacked_arena::ItemLocation::Floor(_))
+    });
+    let lies: i64 = lies.map(|(_, i)| i64::from(i.quantity)).sum();
+    assert!(lies >= i64::from(gold));
+    w.step_player_action(nethacked_sim::ActionAst::Wait);
+    assert!(w.migrating.is_empty() && !w.fmon().contains(&grd));
+}

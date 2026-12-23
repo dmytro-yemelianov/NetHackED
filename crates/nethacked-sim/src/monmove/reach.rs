@@ -85,7 +85,13 @@ impl SimulationWorld {
         let off_map = |id: ActorId| self.attack.off_map == Some(id);
         let mut actors = self.arena.actors.iter();
         let head = actors
-            .find(|(id, m)| *id != self.player_id && m.coord == c && !m.is_dead && !off_map(*id))
+            .find(|(id, m)| {
+                *id != self.player_id
+                    && m.coord == c
+                    && !m.is_dead
+                    && !off_map(*id)
+                    && !crate::mtravel::is_migrating(m)
+            })
             .map(|(id, _)| id);
         head.or_else(|| self.worm_tail_at(c).filter(|&w| !off_map(w)))
     }
