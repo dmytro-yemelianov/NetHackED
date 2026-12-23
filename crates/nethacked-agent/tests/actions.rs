@@ -4,7 +4,7 @@
 use nethacked_agent::keymap::command_for_name;
 use nethacked_agent::AgentSession;
 use nethacked_data::{CharacterConfig, RoleId};
-use nethacked_types::{Coord, DoorState, Tile, TrapRecord, TrapState, TrapType};
+use nethacked_types::{Coord, DoorState, Tile, TrapRecord, TrapType};
 
 fn valkyrie(stage: &str) -> AgentSession {
     let config = CharacterConfig {
@@ -73,14 +73,12 @@ fn an_unknown_trap_is_not_told() {
         y: at.y,
     };
     s.world_mut().level.set_tile(beside, Tile::Room);
-    for (state, told) in [(TrapState::Hidden, false), (TrapState::Revealed, true)] {
+    for (tseen, told) in [(false, false), (true, true)] {
         s.world_mut().level.traps.insert(
             beside,
             TrapRecord {
-                id: 0,
-                trap_type: TrapType::Dart,
-                state,
-                coord: beside,
+                tseen,
+                ..TrapRecord::new(TrapType::Dart, beside)
             },
         );
         assert_eq!(has(&s, "untrap"), told);
