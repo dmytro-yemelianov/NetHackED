@@ -11,7 +11,7 @@ import { saves, readSave, forgetSave } from './saves.js';
 import { setEndContext, downloadDumplog } from './records.js';
 import { latinKey } from './layout.js';
 import { forgetSeed, makeSession, packBytes } from './start.js';
-import { fpHallKey, fpKey, fpSmall, fpStart, fpToggle } from './fp.js';
+import { fpCommand, fpHallKey, fpHurry, fpKey, fpSmall, fpStart, fpToggle } from './fp.js';
 import { soundKey } from './sound.js';
 import { splashKey, splashStart } from './splash.js';
 import { mapFrame } from './minimap.js';
@@ -129,7 +129,7 @@ function playKey(key) {
   const cmd = commandOf(key);
   if (!cmd && key === '?') openHelp(helpPages());
   else if (!cmd && key === '#') startExt();
-  else if (cmd) runCommand(cmd);
+  else if (cmd) fpCommand(cmd, () => runCommand(cmd), draw);
   else if (key !== 'Escape') state.message = STR.unknown(keyLabel(key));
 }
 
@@ -162,6 +162,7 @@ function onKey(e) {
   // the touch bar's line types for itself; the sound's controls have keys of their own
   if (soundKey(e) || e.target.closest?.('.project-links a') || e.target.id === 'touch-line') return;
   if (splashKey(e, draw)) return;
+  if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) fpHurry();
   if (e.key === 'F1') {
     e.preventDefault();
     if (!e.repeat) helpToggle(draw);
@@ -210,11 +211,12 @@ function onKey(e) {
 
 window.addEventListener('keydown', onKey);
 window.addEventListener('nh-command', (e) => {
+  fpHurry();
   if (state.mode !== 'play' && state.mode !== 'prev') return;
   state.mode = 'play';
   state.prev = null;
   state.message = '';
-  runNamed(e.detail);
+  fpCommand(e.detail, () => runNamed(e.detail), draw);
   draw();
 });
 window.addEventListener('nh-redraw', draw);

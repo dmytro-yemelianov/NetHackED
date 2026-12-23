@@ -8,7 +8,8 @@ const STEPS = {
 const TURNS = { ArrowLeft: -1, ArrowRight: 1 };
 const SIDES = { ArrowLeft: 'left', ArrowRight: 'right' };
 
-// {turn}, {step} or null. `asked`: a direction is asked for, so the side arrows name a side.
+// {turn}, {step} or null. `asked`: a direction or a square is asked for, so the side arrows name
+// a side.
 export function facingKey(e, asked) {
   if (e.ctrlKey || e.metaKey || e.altKey) return null;
   const code = e.code || e.key;
