@@ -1,6 +1,5 @@
 //! What C's dungeon.c knows of the level the hero is on, card H0.
 
-use nethacked_core::is_sanctum_accessible;
 use nethacked_types::{BranchId, Coord, Tile};
 
 use crate::dungeon::d_level;
@@ -69,7 +68,7 @@ impl SimulationWorld {
         if self.In_quest(lev) && d.def(lev).dunlev_ureached < qlocate {
             return qlocate as usize;
         }
-        let shut = d.in_hell(lev) && !is_sanctum_accessible(self.ritual_progress);
+        let shut = d.in_hell(lev) && !self.plight.uevent.invoked;
         bottom - usize::from(shut)
     }
 

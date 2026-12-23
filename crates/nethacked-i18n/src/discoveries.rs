@@ -12,6 +12,7 @@ mod reading;
 
 pub use glow::{ArmorGlow, RechargeGlow};
 pub use lists::DiscoClass;
+pub(crate) use objects::candles;
 pub use reading::Unreadable;
 
 use nethacked_types::Locale;

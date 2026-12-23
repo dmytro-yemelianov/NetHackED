@@ -2,7 +2,6 @@
 //! `choose_stairs`).
 
 use nethacked_arena::{ActorId, MCoord};
-use nethacked_core::RitualProgress;
 use nethacked_data::mflags::{
     M3_WANTSAMUL, M3_WANTSARTI, M3_WANTSBELL, M3_WANTSBOOK, M3_WANTSCAND,
 };
@@ -84,7 +83,7 @@ impl SimulationWorld {
                 return strat;
             }
         }
-        let order = if self.ritual_progress == RitualProgress::SanctumOpened {
+        let order = if self.plight.uevent.invoked {
             // priorities change once gate opened
             [M3_WANTSARTI, M3_WANTSBOOK, M3_WANTSBELL, M3_WANTSCAND]
         } else {

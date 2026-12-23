@@ -9,7 +9,7 @@ use crate::grammar::{cap_the, otense, s_suffix, the, vtense};
 use crate::{capitalize_first, Messages};
 
 /// C's "candles" or "candle".
-fn candles(n: u32, locale: Locale) -> &'static str {
+pub(crate) fn candles(n: u32, locale: Locale) -> &'static str {
     match (locale, n) {
         (Locale::En, 1) => "candle",
         (Locale::En, _) => "candles",
@@ -270,10 +270,12 @@ impl Messages {
     }
 
     /// C `use_candelabrum` away from the invocation position.
-    pub fn candles_are_consumed(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "The candles are being rapidly consumed!",
-            Locale::Uk => "Свічки швидко вигоряють!",
+    pub fn candles_are_consumed(n: u32, locale: Locale) -> &'static str {
+        match (locale, n) {
+            (Locale::En, 1) => "The candle is being rapidly consumed!",
+            (Locale::En, _) => "The candles are being rapidly consumed!",
+            (Locale::Uk, 1) => "Свічка швидко вигоряє!",
+            (Locale::Uk, _) => "Свічки швидко вигоряють!",
         }
     }
 
@@ -301,11 +303,17 @@ impl Messages {
         }
     }
 
-    /// C `use_candle`: the candelabrum is full.
-    pub fn now_has_seven_candles(xname: &str, locale: Locale) -> String {
+    /// C `use_candle`: the candelabrum is full; `lit` if it burns.
+    pub fn now_has_seven_candles(xname: &str, lit: bool, locale: Locale) -> String {
         match locale {
-            Locale::En => format!("{} now has seven candles attached.", cap_the(xname)),
-            Locale::Uk => format!("{} тепер має сім свічок.", capitalize_first(xname)),
+            Locale::En => {
+                let lit = if lit { " lit" } else { "" };
+                format!("{} now has seven{lit} candles attached.", cap_the(xname))
+            }
+            Locale::Uk => {
+                let lit = if lit { "запалених " } else { "" };
+                format!("{} тепер має сім {lit}свічок.", capitalize_first(xname))
+            }
         }
     }
 

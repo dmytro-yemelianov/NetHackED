@@ -233,7 +233,6 @@ impl SimulationWorld {
     /// `flags.verbose` being on).
     // not modelled: the ball and chain, dragged or taken along (M7)
     // not modelled: hideunder and a mimic's disguise of a polymorphed hero (M7)
-    // not modelled: invocation_message (M7)
     // C: teleport.c teleds
     fn teleds_by(&mut self, c: Coord, is_teleport: bool, events: &mut Vec<GameEvent>) {
         let in_vault = self.vault_occupied(cstr(&self.hero_rooms.urooms)) != 0;
@@ -266,6 +265,7 @@ impl SimulationWorld {
         // the shop's greeting comes after the guard's shrill whistle
         self.spoteffects(old, c, events);
         if self.ending.game.is_none() {
+            self.invocation_message(events);
             self.notice_all_mons(true, events);
         }
     }

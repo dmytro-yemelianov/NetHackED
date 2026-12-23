@@ -15,7 +15,6 @@ pub mod enchantment;
 pub mod endgame;
 pub mod energy;
 pub mod engraving;
-pub mod gehennom;
 pub mod grid;
 pub mod inventory;
 pub mod inventory_interaction;
@@ -56,10 +55,6 @@ pub use enchantment::{
 pub use endgame::{destroy_drawbridge, offer_amulet_on_high_altar, toggle_drawbridge};
 pub use energy::{SchedulerState, StepAction, NORMAL_SPEED};
 pub use engraving::{is_elbereth_ward_active, onscary_exempt, Engraving, EngravingMedium};
-pub use gehennom::{
-    is_candelabrum_ready, is_sanctum_accessible, step_ritual, CandelabrumState, InvocationStep,
-    RitualProgress, REQUIRED_CANDLES,
-};
 pub use grid::{Alignment, Coord, DoorState, Tile, COLNO, ROWNO};
 pub use inventory::{
     calculate_encumbrance, encumbrance_tier, mbag_explodes, weight_cap, BagCheckItem, BagCheckKind,

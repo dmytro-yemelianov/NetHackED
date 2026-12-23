@@ -3048,97 +3048,75 @@ fn test_invocation_ritual_and_moloch_sanctum_portal() {
         Buc::Blessed,
     ));
 
+    let place = |sim: &SimulationWorld, item| {
+        let carried = sim.arena.items_carried_by(sim.player_id);
+        carried.iter().position(|&id| id == item).unwrap()
+    };
+    let said = |events: &[GameEvent], line: &str| {
+        events
+            .iter()
+            .any(|e| matches!(e, GameEvent::LogMessage { text } if text == line))
+    };
+
     // Attach 7 candles to candelabrum
     for _ in 0..7 {
         let carried = sim.arena.items_carried_by(sim.player_id);
-        let candle_idx = carried
-            .iter()
-            .position(|&id| {
-                sim.arena
-                    .items
-                    .get(id)
-                    .map(|it| it.name.contains("candle"))
-                    .unwrap_or(false)
-            })
-            .unwrap();
+        let candle = |&id: &nethacked_arena::ItemId| sim.arena.items[id].name.contains("candle");
+        let candle_idx = carried.iter().position(candle).unwrap();
         sim.step_player_action(ActionAst::Apply(candle_idx));
+        sim.step_player_action(ActionAst::Answer(nethacked_core::Reply::Yes));
     }
     assert_eq!(sim.arena.items[cand].enchantment, 7);
 
     // Off the vibrating square the bell opens and finds, and no more (C
-    // apply.c:1270-1274: the ritual moves on only where it shrills)
+    // apply.c:1270-1274: only where it shrills does it ring for the ritual)
     sim.arena.items[bell].enchantment = 3;
-    let carried = sim.arena.items_carried_by(sim.player_id);
-    let bell_idx = carried.iter().position(|&id| id == bell).unwrap();
-    sim.step_player_action(ActionAst::Apply(bell_idx));
-    assert_eq!(
-        sim.ritual_progress,
-        nethacked_core::RitualProgress::default()
-    );
+    let rung = sim.arena.items[bell].obj.age;
+    let i = place(&sim, bell);
+    sim.step_player_action(ActionAst::Apply(i));
+    assert_eq!(sim.arena.items[bell].obj.age, rung);
 
-    // Step 1: Ring Bell on the vibrating square
+    // The Bell on the vibrating square
     sim.level.set_tile(vs_coord, Tile::Room);
-    sim.arena.actors.get_mut(sim.player_id).unwrap().coord = vs_coord;
-    let carried = sim.arena.items_carried_by(sim.player_id);
-    let bell_idx = carried.iter().position(|&id| id == bell).unwrap();
-    let events = sim.step_player_action(ActionAst::Apply(bell_idx));
-    assert!(events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text == "You ring the silver bell.")
-    ));
-    assert_eq!(
-        sim.ritual_progress,
-        nethacked_core::RitualProgress::BellResounding
-    );
+    sim.arena.actors[sim.player_id].coord = vs_coord;
+    let i = place(&sim, bell);
+    let turn = sim.scheduler.turn as i64;
+    let events = sim.step_player_action(ActionAst::Apply(i));
+    assert!(said(&events, "You ring the silver bell."));
+    assert_eq!(sim.arena.items[bell].obj.age, turn);
 
-    // back to her first square
-    sim.arena.actors.get_mut(sim.player_id).unwrap().coord = p_coord;
+    // The Candelabrum off it, where its candles burn as well
+    sim.arena.actors[sim.player_id].coord = p_coord;
+    let i = place(&sim, cand);
+    let events = sim.step_player_action(ActionAst::Apply(i));
+    assert!(said(&events, "The candelabrum's candles burn brightly!"));
+    assert!(sim.arena.items[cand].obj.lamplit);
 
-    // Step 2: Light Candelabrum
-    let carried = sim.arena.items_carried_by(sim.player_id);
-    let cand_idx = carried.iter().position(|&id| id == cand).unwrap();
-    let events = sim.step_player_action(ActionAst::Apply(cand_idx));
-    assert!(events
-        .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text == "The candelabrum's candles burn brightly!")));
-    assert_eq!(
-        sim.ritual_progress,
-        nethacked_core::RitualProgress::CandlesBurning
-    );
+    // The Book off it opens nothing
+    let i = place(&sim, book);
+    sim.step_player_action(ActionAst::Read(i));
+    assert!(!sim.plight.uevent.invoked);
 
-    // Step 3 off Vibrating Square: Reading Book fails to open portal
-    let carried = sim.arena.items_carried_by(sim.player_id);
-    let book_idx = carried.iter().position(|&id| id == book).unwrap();
-    let events = sim.step_player_action(ActionAst::Read(book_idx));
-    assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("not on the Vibrating Square"))));
-    assert_eq!(
-        sim.ritual_progress,
-        nethacked_core::RitualProgress::CandlesBurning
-    );
+    // No way down before the invocation (C do.c dodown)
+    sim.arena.actors[sim.player_id].coord = vs_coord;
+    let depth = sim.depth;
+    let events = sim.step_player_action(ActionAst::Descend);
+    assert!(said(&events, "You can't go down here."), "{events:?}");
+    assert_eq!(sim.depth, depth);
 
-    // Move onto Vibrating Square
-    if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
-        p.coord = vs_coord;
-    }
+    // The Book on it, within five turns of the Bell
+    let i = place(&sim, bell);
+    sim.step_player_action(ActionAst::Apply(i));
+    let i = place(&sim, book);
+    let events = sim.step_player_action(ActionAst::Read(i));
+    let stairwell = "You are standing at the top of a stairwell leading down!";
+    assert!(said(&events, stairwell), "{events:?}");
+    let uevent = &sim.plight.uevent;
+    assert!(uevent.invoked && uevent.udemigod);
+    assert!((1..=12).contains(&sim.plight.udg_cnt));
 
-    // Attempt descend before ritual completion fails
-    let events_descend_fail = sim.step_player_action(ActionAst::Descend);
-    assert!(events_descend_fail.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("Perform the Invocation Ritual"))));
-
-    // Step 3 on Vibrating Square: Reading Book opens Sanctum!
-    let carried = sim.arena.items_carried_by(sim.player_id);
-    let book_idx = carried.iter().position(|&id| id == book).unwrap();
-    let events = sim.step_player_action(ActionAst::Read(book_idx));
-    assert!(events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("Moloch's Sanctum opens"))
-    ));
-    assert_eq!(
-        sim.ritual_progress,
-        nethacked_core::RitualProgress::SanctumOpened
-    );
-
-    // Descend through portal into Moloch's Sanctum
-    let events_descend = sim.step_player_action(ActionAst::Descend);
-    assert!(events_descend.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("step through the subterranean portal into Moloch's Sanctum"))));
+    // Down the stairs into Moloch's Sanctum
+    sim.step_player_action(ActionAst::Descend);
     let sanctum = support_made::level_called(&sim, "sanctum");
     assert_eq!((sim.current_branch, sim.depth), sanctum);
 }

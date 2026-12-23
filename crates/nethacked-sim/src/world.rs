@@ -134,8 +134,6 @@ pub struct SimulationWorld {
     #[serde(default, skip_serializing_if = "crate::mkmaze::WaterState::is_default")]
     pub water: crate::mkmaze::WaterState,
     #[serde(default)]
-    pub ritual_progress: nethacked_core::RitualProgress,
-    #[serde(default)]
     pub vibrating_square: Option<Coord>,
     #[serde(default)]
     pub quest_state: nethacked_core::QuestState,

@@ -12,7 +12,7 @@ mod turn;
 mod walk;
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
-use nethacked_core::{ActionAst, Reply, RitualProgress};
+use nethacked_core::{ActionAst, Reply};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop, RoleId, WornMask};
 use nethacked_i18n::{Locale, LockAct, LockWork, Messages};
 use nethacked_sim::carry_over::{migr, Xlock};
@@ -429,9 +429,7 @@ fn rung(
 fn a_bell_moves_the_invocation_on_only_where_it_shrills() {
     let moved = |bell, buc, on_vs| {
         let (_, w, _, bell) = rung((bell, buc, on_vs), |w| w.scheduler.turn = 77);
-        let rang = w.ritual_progress == RitualProgress::BellResounding;
-        assert_eq!(rang, w.arena.items[bell].obj.age == 77);
-        rang
+        w.arena.items[bell].obj.age == 77
     };
     assert!(moved(3, Buc::Uncursed, true) && moved(3, Buc::Blessed, true));
     assert!(!moved(0, Buc::Uncursed, true) && !moved(3, Buc::Cursed, true));

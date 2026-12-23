@@ -122,8 +122,7 @@ impl SimulationWorld {
     }
 
     /// C `special_stock(obj, shkp, quietly)`: the lighting shop will not
-    /// buy the Candelabrum of Invocation.
-    // not modelled: u.uevent.invoked, which the engine has not (M7)
+    /// buy the Candelabrum of Invocation before the invocation.
     // C: shk.c special_stock
     pub fn special_stock(
         &mut self,
@@ -133,7 +132,9 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         let shoptype = self.eshk(shkp).map_or(0, |e| e.shoptype);
-        if shoptype != i32::from(CANDLESHOP) || self.otyp(obj) != Some(K::CANDELABRUM_OF_INVOCATION)
+        if self.plight.uevent.invoked
+            || shoptype != i32::from(CANDLESHOP)
+            || self.otyp(obj) != Some(K::CANDELABRUM_OF_INVOCATION)
         {
             return false;
         }

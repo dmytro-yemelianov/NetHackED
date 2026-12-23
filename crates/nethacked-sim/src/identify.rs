@@ -10,8 +10,11 @@ mod by_read;
 mod by_scroll;
 mod by_use;
 mod by_zap;
+mod candles;
 mod deadbook;
 mod hard_book;
+mod invocation;
+mod openit;
 
 use nethacked_arena::ItemId;
 use nethacked_data::{item_skill_id, ItemKindId as K};

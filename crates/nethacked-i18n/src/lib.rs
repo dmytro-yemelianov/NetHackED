@@ -967,20 +967,6 @@ impl Messages {
         }
     }
 
-    pub fn portal_moloch_sanctum(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You step through the subterranean portal into Moloch's Sanctum!",
-            Locale::Uk => "Ви робите крок крізь підземний портал до Святилища Молоха!",
-        }
-    }
-
-    pub fn portal_sealed_need_ritual(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You feel a strange vibration beneath your feet, but the subterranean way remains sealed. Perform the Invocation Ritual!",
-            Locale::Uk => "Ви відчуваєте дивну вібрацію під ногами, але підземний шлях лишається запечатаним. Здійсніть Ритуал Заклинання!",
-        }
-    }
-
     pub fn mysterious_force_surrounds(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "A mysterious force momentarily surrounds you...",
