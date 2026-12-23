@@ -1,0 +1,2 @@
+-- pl-fire: twenty turns on the Plane of Fire with a jackal and a dagger by the hero
+--@include plane

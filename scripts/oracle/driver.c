@@ -36,7 +36,8 @@
                   asks for as many rows as a roll allows, or none)
    A yn prompt whose next script line is not "yn X" takes yn-default, or
    the prompt's own default. A menu whose next script line is not "pick"
-   selects nothing (select_menu returns 0). Menu letters are tty's: a row
+   selects nothing (select_menu returns 0). "pickrow TEXT" selects the first
+   row whose text holds TEXT. Menu letters are tty's: a row
    C gives no letter gets the next of a-z, A-Z if it is selectable (a
    non-zero identifier), as tty_end_menu assigns them on a page that holds
    the whole menu. Log lines: rng, msg, ask, menu, win, cmd, ===. */
@@ -109,7 +110,7 @@ static int nitems, pos, wintype[64], nwin;
 static char yn_default;
 static int script_done;
 /* the selectable rows of each window's menu: letter and identifier */
-static struct { char letter; any_t id; } rows[64][MAXROWS];
+static struct { char letter; any_t id; const char *text; } rows[64][MAXROWS];
 static int nrows[64], nauto[64];
 
 static void note(const char *tag, const char *s) {
@@ -272,11 +273,12 @@ static char yn_answer(const char *q, int def) {
 }
 
 /* remember a selectable row; letters as tty_end_menu gives them */
-static void add_row(int w, const any_t *id, int ch) {
+static void add_row(int w, const any_t *id, int ch, const char *text) {
     int k;
     if (w < 1 || w > 63 || !id || !id->a_void || nrows[w] == MAXROWS) return;
     if (!ch && (k = nauto[w]++) < 52) ch = k < 26 ? 'a' + k : 'A' + k - 26;
     rows[w][nrows[w]].letter = (char) ch;
+    rows[w][nrows[w]].text = strdup(text ? text : "");
     rows[w][nrows[w]++].id = *id;
 }
 
@@ -292,6 +294,19 @@ static int pick_rows(int w, int how, struct menu_item **out) {
     int k, n, r;
     char got[64] = "";
     int optional = pos < nitems && !strncmp(items[pos], "pick? ", 6);
+    static char by_name[2];
+    if (pos < nitems && !strncmp(items[pos], "pickrow ", 8)) {
+        const char *want = items[pos++] + 8;
+        char buf[96];
+
+        for (r = 0; r < nrows[w] && !strstr(rows[w][r].text, want); r++) ;
+        if (r == nrows[w]) menu_fail("!! no menu row with", want);
+        by_name[0] = rows[w][r].letter;
+        snprintf(buf, sizeof buf, "cmd pickrow %s", want);
+        rnglog_note(buf);
+        letters = by_name;
+        goto chosen;
+    }
     if (pos >= nitems || (strncmp(items[pos], "pick ", 5) && !optional))
         return 0;
     if (optional) {
@@ -309,6 +324,7 @@ static int pick_rows(int w, int how, struct menu_item **out) {
         letters = got;
     } else
         letters = take("pick ");
+chosen:
     n = (int) strlen(letters);
     if (!n) return 0;
     if (how == PICK_NONE || (how == PICK_ONE && n != 1) || w < 1 || w > 63)
@@ -347,8 +363,12 @@ static void cb(const char *name, void *ret, const char *fmt, ...) {
         id = va_arg(ap, const any_t *);
         ch = va_arg(ap, int);
         for (int i = 0; i < 3; i++) (void) va_arg(ap, int);
-        add_row(w, id, ch);
-        note("menu", va_arg(ap, const char *));
+        {
+            const char *text = va_arg(ap, const char *);
+
+            add_row(w, id, ch, text);
+            note("menu", text);
+        }
     } else if (!strcmp(name, "shim_end_menu")) {
         (void) va_arg(ap, int);
         const char *q = va_arg(ap, const char *);
