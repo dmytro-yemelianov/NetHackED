@@ -718,6 +718,8 @@ canletgo = { rust = "self.canletgo({0}, {1}, events)", seen = "crates/nethacked-
 may_passwall = { rust = "self.may_passwall({0})", seen = "crates/nethacked-sim/src/monmove/reach.rs may_passwall" }
 # From the `map:` lines of report G1
 fobj = { rust = "self.fobj()", seen = "crates/nethacked-sim/src/pets/goal.rs fobj" }
+# From the `map:` lines of report S2
+set_wall_state = { rust = "self.set_wall_state()", seen = "crates/nethacked-sim/src/walls/mode.rs set_wall_state" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle

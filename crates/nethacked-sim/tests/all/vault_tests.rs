@@ -94,7 +94,6 @@ fn a_guard_comes_on_the_thirtieth_turn_and_asks_who_the_hero_is() {
     for name in ["vault-fred", "vault-stay", "vault-croesus"] {
         let (l, cmd) = before(name, "Hello stranger", 2);
         let mut w = l.world;
-        w.set_wall_state(); // the loader reads no wall modes (card X2)
         w.move_update(false);
         w.attach_tape(draws_but_turn(&cmd));
         let mut events = Vec::new();
