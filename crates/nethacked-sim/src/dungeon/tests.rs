@@ -1,19 +1,9 @@
 use nethacked_arena::{DLevel, ItemLocation, ItemRecord, MApType};
 use nethacked_data::generation::DungeonAlign;
 use nethacked_data::level_files::LEVEL_FILES;
-<<<<<<< HEAD
 use nethacked_data::roles::ROLES; // static-ok: test
-use nethacked_data::{ItemKindId as K, RaceId};
-use nethacked_dungeon::{DestArea, Rect};
-||||||| 2cc8f099
-use nethacked_data::roles::ROLES;
-use nethacked_data::{ItemKindId as K, RaceId};
-use nethacked_dungeon::{DestArea, Rect};
-=======
-use nethacked_data::roles::ROLES;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, RaceId};
 use nethacked_dungeon::{DestArea, Rect, Room, RoomType};
->>>>>>> lane/sim
 use nethacked_types::{BranchId, Buc, Coord, Tile};
 
 use super::{branch_level, d_level, Branch, Dungeon, DungeonDef};
