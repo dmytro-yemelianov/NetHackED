@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1709 | 519 | 18,194 | 55 | 549 |
+| done | 2228 | 1709 | 519 | 18,194 | 54 | 537 |
 | M6b | 338 | 288 | 50 | 1,820 | 1 | 38 |
 | M6c | 72 | 49 | 23 | 850 | 2 | 22 |
 | M7 | 990 | 373 | 617 | 27,787 | 265 | 190 |
-| M8 | 262 | 30 | 232 | 10,011 | 20 | 32 |
+| M8 | 262 | 43 | 219 | 9,796 | 21 | 35 |
 | ui | 1185 | 182 | 1003 | 29,685 | 9 | 72 |
-| **all** | 5075 | 2631 | 2444 | 88,347 | 352 | 903 |
+| **all** | 5075 | 2644 | 2431 | 88,132 | 352 | 894 |
 
 ## The plan's tree (M6b)
 
-416 functions on the cards' **Ports** lines, 381 ported; 46 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 27 unported functions they reach (1,384 C lines), 0 of them without an owner.
+416 functions on the cards' **Ports** lines, 382 ported; 46 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 27 unported functions they reach (1,384 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -47,7 +47,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### C3
 
-1 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+1 ports, 1 ported, 0 missing calls, 0 unported functions reached.
 
 ### D1
 
@@ -333,11 +333,11 @@ Silent calls are in italics.
 | display.c `unmap_object` | *`In_hell`*, *`In_mines`*, *`on_level`*, *`t_at`* |
 | do.c `boulder_hits_pool` | *`is_pool_or_lava`*, *`on_level`*, *`t_at`* |
 | do.c `deferred_goto` | *`assign_level`*, *`on_level`*, *`t_at`* |
-| do.c `dodown` | *`assign_level`*, *`is_pool_or_lava`*, *`on_level`*, *`t_at`*, `goto_hell`, `losehp` |
+| do.c `dodown` | *`assign_level`*, *`is_pool_or_lava`*, *`on_level`*, *`t_at`*, `losehp` |
 | do.c `drop` | *`dmgtype_fromattack`* |
 | do.c `engulfer_digests_food` | *`dmgtype_fromattack`* |
 | do.c `flooreffects` | *`t_at`* |
-| do.c `goto_level` | *`In_mines`*, *`In_quest`*, *`assign_level`*, *`at_dgn_entrance`*, *`ledger_no`*, *`ledger_to_dnum`*, *`maxledgerno`*, *`welded`*, `free_luathemes` |
+| do.c `goto_level` | *`assign_level`*, *`ledger_no`*, *`welded`*, `ok_to_quest` |
 | do.c `hellish_smoke_mesg` | *`olfaction`* |
 | do.c `revive_corpse` | *`get_obj_location`*, *`t_at`* |
 | do.c `revive_mon` | *`get_obj_location`* |
@@ -367,7 +367,6 @@ Silent calls are in italics.
 | dog.c `discard_migrations` | *`dealloc_monst`* |
 | dog.c `dogfood` | *`is_quest_artifact`* |
 | dog.c `keepdogs` | *`ledger_no`* |
-| dog.c `migrate_to_level` | *`ledger_to_dlev`*, *`ledger_to_dnum`* |
 | dog.c `mon_arrive` | *`builds_up`*, *`on_level`*, *`stairway_find_dir`*, `relmon` |
 | dog.c `mon_leave` | *`place_monster`* |
 | dog.c `newedog` | *`newmextra`* |
@@ -378,7 +377,7 @@ Silent calls are in italics.
 | dogmove.c `dog_move` | *`place_monster`*, *`xytodir`* |
 | dogmove.c `quickmimic` | *`Mgender`* |
 | dogmove.c `score_targ` | *`on_level`* |
-| dokick.c `down_gate` | *`t_at`* |
+| dokick.c `down_gate` | *`t_at`*, `ok_to_quest` |
 | dokick.c `drop_to` | *`on_level`* |
 | dokick.c `ship_object` | *`t_at`* |
 | dothrow.c `dofire` | *`acurr`*, *`is_art`* |
@@ -417,7 +416,7 @@ Silent calls are in italics.
 | end.c `delayed_killer` | *`find_delayed_killer`* |
 | end.c `done` | *`formatkiller`* |
 | end.c `done_in_by` | *`Mgender`*, *`the_unique_pm`*, *`zombie_maker`* |
-| end.c `really_done` | *`In_quest`*, *`adj_lev`*, *`carrying`*, *`dunlev`*, *`formatkiller`*, *`free_oname`*, *`hidden_gold`*, *`money_cnt`*, *`night`*, *`on_level`*, *`single_level_branch`*, *`topten`* |
+| end.c `really_done` | *`adj_lev`*, *`carrying`*, *`dunlev`*, *`formatkiller`*, *`free_oname`*, *`hidden_gold`*, *`money_cnt`*, *`night`*, *`on_level`*, *`topten`* |
 | end.c `savelife` | *`sticks`* |
 | engrave.c `can_reach_floor` | *`on_level`*, *`sticks`* |
 | engrave.c `cant_reach_floor` | *`can_reach_floor`* |
@@ -434,7 +433,6 @@ Silent calls are in italics.
 | hack.c `avoid_moving_on_liquid` | *`is_pool_or_lava`* |
 | hack.c `avoid_trap_andor_region` | *`t_at`* |
 | hack.c `carrying_too_much` | *`on_level`* |
-| hack.c `check_special_room` | *`In_mines`*, *`in_town`* |
 | hack.c `domove_attackmon_at` | *`bad_rock`* |
 | hack.c `domove_core` | *`place_monster`* |
 | hack.c `domove_fight_empty` | *`attacktype_fordmg`*, *`attacktype`*, *`on_level`* |
@@ -503,7 +501,7 @@ Silent calls are in italics.
 | mklev.c `clear_level_structures` | *`stairway_free_all`* |
 | mklev.c `dosdoor` | *`on_level`* |
 | mklev.c `fill_ordinary_room` | *`on_level`* |
-| mklev.c `makelevel` | *`In_hell`*, *`find_level`*, *`on_level`*, `init_dungeons` |
+| mklev.c `makelevel` | *`In_hell`*, *`on_level`* |
 | mklev.c `mineralize` | *`on_level`* |
 | mklev.c `mk_knox_portal` | *`on_level`* |
 | mklev.c `mktrap` | *`assign_level`*, *`is_pool_or_lava`*, *`on_level`* |
@@ -673,6 +671,9 @@ Silent calls are in italics.
 | priest.c `priestini` | *`assign_level`*, *`on_level`* |
 | priest.c `priestname` | *`on_level`* |
 | priest.c `restpriest` | *`assign_level`* |
+| quest.c `nemdead` | `qt_pager` |
+| quest.c `onquest` | *`Is_special`*, *`on_level`* |
+| questpgr.c `com_pager_core` | *`convert_line`* |
 | read.c `do_class_genocide` | *`name_to_mon`*, `done`, `mongone`, `polyself`, `rehumanize` |
 | read.c `do_genocide` | *`adjalign`*, *`delayed_killer`*, *`monster_census`*, *`name_to_mon`*, `done`, `polyself`, `rehumanize`, `rndmonst` |
 | read.c `doread` | *`bcsign`*, *`is_art`*, `seffects`, `shk_your`, `singular`, `study_book`, `trycall` |
