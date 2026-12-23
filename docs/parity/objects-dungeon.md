@@ -135,7 +135,7 @@ Current status totals are generated in the [inventory summary](README.md); the o
 | Castle (drawbridge, wand of wishing) | dat/castle.lua | 🟡 PARTIAL | dungeon endgame.rs:13 generator exists, used only by demo, not reachable in the sim (`grep -i castle crates/nethacked-sim/src` no match) | No Castle in play. |
 | Drawbridge (open/close by tune, destroy) | dbridge.c | 🟡 PARTIAL | core endgame.rs:11-40 model; the sim only destroys it with striking (items.rs:1054-1061); no passtune or playing | |
 | Valley of the Dead | dat/valley.lua | 🟡 PARTIAL | dungeon gehennom.rs:14 (3 chambers); the Bell of Opening is placed here (stairs.rs:400-407), unlike C where it comes from the quest nemesis | |
-| Gehennom mazes | mkmaze.c makemaze/walkfrom; hellfill.lua | 🟡 PARTIAL | dungeon gehennom.rs:71 builds 4-6 chambers with lava, not a true maze | No mazes. |
+| Gehennom mazes | mkmaze.c makemaze/walkfrom; hellfill.lua | 🟡 PARTIAL | `sim/mkmaze/mod.rs` `makemaz`, `sim/mkmaze/maze.rs` `create_maze`, `walkfrom`, `sim/mkmaze/walls.rs` `wallification`; `oracle_levels` `maze_replays_whole_from_makemaz` | C's maze maker is in and agrees with C on eight recorded levels: corridors, walls, dead ends, stairs, what lies in the maze. open: play still builds the old chambers with lava; hellfill.lua waits for des.object |
 | Demon lairs (Juiblex, Orcus, Asmodeus, Baalzebub), fake wizard towers | dat/juiblex/orcus/asmodeus/baalz/fakewiz*.lua | ❌ MISSING | no generators | |
 | Vlad's Tower | dat/tower1-3.lua | ❌ MISSING | generator.rs:66 stub, not wired; the Candelabrum spawns on the vibrating-square level (stairs.rs:440-473) | |
 | Wizard's Tower | dat/wizard1-3.lua | ❌ MISSING | generator.rs:59 stub, not wired; the Book of the Dead spawns on the VS level | |

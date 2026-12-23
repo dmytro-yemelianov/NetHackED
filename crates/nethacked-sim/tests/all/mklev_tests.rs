@@ -143,8 +143,7 @@ enum Stop {
     /// The engine's Sokoban on depth 4, where C has no branch: `mk_knox_portal` draws in C
     /// and not in the port, so the vault's teleporter niche and later doors part.
     KnoxPortal,
-    /// The rooms only: C's `qsort` orders rooms of one `lx` as the C library does (door-01's
-    /// depth 4, plain-01's depth 3), and the plain traces' C makes no corridor (F198).
+    /// The rooms only: the plain traces' C makes no corridor (F198).
     Rooms,
 }
 
@@ -152,7 +151,6 @@ enum Stop {
 fn stop(name: &str, depth: usize) -> Stop {
     match (name, depth) {
         (n, _) if n.starts_with("level-plain") => Stop::Rooms,
-        ("level-door-01", 4) => Stop::Rooms,
         ("level-door-03", 4) => Stop::KnoxPortal,
         _ => Stop::None,
     }

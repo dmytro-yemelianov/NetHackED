@@ -764,6 +764,19 @@ christen_monst = { rust = "self.christen_monst({0}, {1})", seen = "crates/nethac
 mkclass = { rust = "self.mkclass({0}, {1})", seen = "crates/nethacked-sim/src/makemon/choice.rs mkclass" }
 mpickobj = { rust = "self.mpickobj({0}, {1}, events)", seen = "crates/nethacked-sim/src/mgear/pack.rs mpickobj" }
 m_dowear = { rust = "self.m_dowear({0}, {1}, events)", seen = "crates/nethacked-sim/src/mgear/worn.rs m_dowear" }
+# From the `map:` lines of report M1
+wallification = { rust = "self.wallification({0}, {1}, {2}, {3})", seen = "crates/nethacked-sim/src/mkmaze/walls.rs wallification" }
+fix_wall_spines = { rust = "self.fix_wall_spines({0}, {1}, {2}, {3})", seen = "crates/nethacked-sim/src/mkmaze/walls.rs fix_wall_spines" }
+create_maze = { rust = "self.create_maze({0}, {1}, {2})", seen = "crates/nethacked-sim/src/mkmaze/maze.rs create_maze" }
+walkfrom = { rust = "self.walkfrom({0}, {1}, {2})", seen = "crates/nethacked-sim/src/mkmaze/maze.rs walkfrom" }
+mazexy = { rust = "self.mazexy({0})", seen = "crates/nethacked-sim/src/mkmaze/maze.rs mazexy" }
+pick_vibrasquare_location = { rust = "self.pick_vibrasquare_location()", seen = "crates/nethacked-sim/src/mkmaze/maze.rs pick_vibrasquare_location" }
+mkportal = { rust = "self.mkportal({0}, {1}, {2}, {3})", seen = "crates/nethacked-sim/src/mkmaze/mod.rs mkportal" }
+is_exclusion_zone = { rust = "self.is_exclusion_zone({0}, {1}, {2})", seen = "crates/nethacked-sim/src/mkmaze/region.rs is_exclusion_zone" }
+get_rnd_toptenentry = { rust = "self.get_rnd_toptenentry()", seen = "crates/nethacked-sim/src/mdeath/form.rs get_rnd_toptenentry" }
+Is_waterlevel = { rust = "self.is_waterlevel()", seen = "crates/nethacked-sim/src/dig/check.rs is_waterlevel" }
+Is_airlevel = { rust = "self.is_airlevel()", seen = "crates/nethacked-sim/src/dig/check.rs is_airlevel" }
+Is_firelevel = { rust = "self.is_firelevel()", seen = "crates/nethacked-sim/src/dig/check.rs is_firelevel" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle

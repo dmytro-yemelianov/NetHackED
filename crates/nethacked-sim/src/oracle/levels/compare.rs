@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use nethacked_arena::{is_boulder, ItemLocation};
 
-use nethacked_types::{Coord, COLNO, ROWNO};
+use nethacked_types::{Coord, Tile, COLNO, ROWNO};
 use serde_json::Value;
 
 use super::super::attack_fields::kind_of_function;
@@ -47,6 +47,15 @@ pub(super) fn drop_unheld(v: &mut Value, skipped: &mut BTreeSet<String>) {
 /// door's mask there, which is no wall mode.
 fn squares(f: &mut Found, w: &SimulationWorld, c: &Loader, leave: bool) {
     let mut seen = w.clone();
+    for x in 1..COLNO {
+        for y in 0..ROWNO {
+            // a branch's stairs are C's STAIRS: where they lead is compared with the stairs
+            let at = Coord::new_unchecked(x, y);
+            if let Tile::BranchStairs { up, .. } = *seen.level.get_tile(at) {
+                seen.level.set_tile(at, Tile::Stairs { up });
+            }
+        }
+    }
     for x in 1..COLNO {
         for y in 0..ROWNO {
             let at = Coord::new_unchecked(x, y);

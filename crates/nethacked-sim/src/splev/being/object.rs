@@ -84,6 +84,7 @@ impl SimulationWorld {
     /// The object `o` of a level file, in the room `croom` or on the map, in the box or the
     /// pack of a monster if the file fills one; `None` when it is gone again. An unknown class
     /// is an error of the file; C stops the game.
+    // not modelled: the `simpleonames` of impossible()'s unknown achievement (interface, M8)
     // C: sp_lev.c create_object
     pub(super) fn create_object(
         &mut self,

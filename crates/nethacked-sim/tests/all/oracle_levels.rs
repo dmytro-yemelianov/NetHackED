@@ -513,7 +513,6 @@ fn splev_replays_from_load_special() {
 }
 
 #[test]
-#[ignore = "waits for M1 (makemaz)"]
 fn maze_replays_whole_from_makemaz() {
     for name in names("maze-") {
         assert_replays(&name, LevelMode::Steps, true, 0);

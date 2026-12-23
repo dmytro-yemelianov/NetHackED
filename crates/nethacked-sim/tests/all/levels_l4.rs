@@ -458,7 +458,7 @@ fn gold_has_the_amount_and_the_place_of_each_form() {
 
 /// Where the draws of a file part for a gap that is no stub: the file (empty: any), C's place
 /// and what the engine has not.
-const OWED: [(&str, &str, &str); 6] = [
+const OWED: [(&str, &str, &str); 8] = [
     (
         "",
         "makemon.c:1666",
@@ -481,6 +481,12 @@ const OWED: [(&str, &str, &str); 6] = [
         "a room of flood_fill_rm has no walls yet",
     ),
     (
+        "medusa-2",
+        "flip_level_rnd sp_lev.c:977",
+        "a room of flood_fill_rm has no squares yet (card M2)",
+    ),
+    ("medusa-4", "flip_level_rnd sp_lev.c:977", "the same"),
+    (
         "earth",
         "mkobj.c:521",
         "a minotaur's wand on the Plane of Earth (M6c)",
@@ -488,8 +494,7 @@ const OWED: [(&str, &str, &str); 6] = [
 ];
 
 /// What differs in a file whose draws agree, and is no stub's: the file and the difference.
-const LEFT: [(&str, &str, &str); 3] = [
-    ("fire", "mhp", "the hit points of an elemental at home"),
+const LEFT: [(&str, &str, &str); 2] = [
     (
         "bigrm-3",
         "sq 17,9 pile[0].spe",

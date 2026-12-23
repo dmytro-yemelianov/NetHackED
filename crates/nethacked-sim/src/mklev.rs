@@ -11,6 +11,7 @@ mod make;
 mod minerals;
 mod niche;
 mod ordinary;
+mod qsort;
 mod rect;
 pub mod rogue;
 mod rooms;

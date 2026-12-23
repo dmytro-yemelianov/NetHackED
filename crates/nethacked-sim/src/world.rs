@@ -317,12 +317,22 @@ impl SimulationWorld {
         )
     }
 
-    /// Current sim geography exposes Astral only; elemental planes can be
-    /// supplied directly to the data factory when that geography is modeled.
+    /// The plane of the endgame the hero is on. Before a dungeon is made there is only the
+    /// Astral Plane.
     pub(crate) fn monster_spawn_context(&self) -> nethacked_data::monsters::MonsterSpawnContext {
+        use nethacked_types::EndgamePlane as P;
+        let planes = [
+            (self.is_airlevel(), P::Air),
+            (self.is_firelevel(), P::Fire),
+            (self.is_earthlevel(), P::Earth),
+            (self.is_waterlevel(), P::Water),
+            (
+                self.current_branch == nethacked_types::BranchId::ElementalPlanes,
+                P::Astral,
+            ),
+        ];
         nethacked_data::monsters::MonsterSpawnContext {
-            endgame_plane: (self.current_branch == nethacked_types::BranchId::ElementalPlanes)
-                .then_some(nethacked_types::EndgamePlane::Astral),
+            endgame_plane: planes.iter().find(|p| p.0).map(|p| p.1),
         }
     }
 

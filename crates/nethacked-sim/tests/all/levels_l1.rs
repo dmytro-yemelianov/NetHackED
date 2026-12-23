@@ -86,15 +86,11 @@ fn the_doors_of_cs_levels_are_linked_to_their_rooms() {
     assert!(with_doors > 50, "{with_doors}");
 }
 
-/// What the flip of a level decides about a square. The kind of a wall is left out: it is
-/// `fix_wall_spines`' (M1).
+/// What the flip of a level decides about a square, with the shape its walls get.
 fn square(w: &SimulationWorld, c: Coord) -> (Tile, bool, u8, bool) {
-    let tile = match w.level.get_tile(c) {
-        Tile::Wall { .. } => Tile::HWALL,
-        tile => tile.clone(),
-    };
+    let tile = w.level.get_tile(c).clone();
     let info = w.level.wall_info(c) & (W_NONDIGGABLE | W_NONPASSWALL);
-    let horizontal = tile != Tile::HWALL && w.level.sq(c).horizontal;
+    let horizontal = w.level.sq(c).horizontal;
     (tile, horizontal, info, boulder_at(w, c))
 }
 

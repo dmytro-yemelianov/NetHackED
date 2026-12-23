@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 1086 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 567 unported functions remain, with 468 calls among them.
+- **Graph.** 1664 mechanics functions. 1096 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 557 unported functions remain, with 459 calls among them.
 - **Clusters.** Strongly connected parts first: 1 with more than one function (2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B and M6B plans (below): at most 15 functions and 861.5 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6b, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -156,16 +156,16 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 
 | Milestone | Clusters | Functions | C lines | Draws | Messages | by rows | by file | by area |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| M5 Living monsters | 5 | 14 | 630 | 21 | 21 | 0 | 3 | 2 |
+| M5 Living monsters | 5 | 15 | 702 | 22 | 22 | 0 | 3 | 2 |
 | M6b Dungeon breadth | 6 | 16 | 726 | 17 | 7 | 0 | 3 | 3 |
-| M6c Dungeon breadth | 2 | 22 | 1108 | 54 | 49 | 0 | 2 | 0 |
+| M6c Dungeon breadth | 2 | 11 | 549 | 13 | 44 | 0 | 2 | 0 |
 | M7 Content breadth | 35 | 221 | 17117 | 378 | 968 | 24 | 9 | 2 |
 | M8 Text, flavor and meta | 9 | 51 | 3202 | 12 | 48 | 3 | 6 | 0 |
 | unassigned, first called from M5 | 1 | 2 | 95 | 0 | 5 | 0 | 0 | 0 |
 | unassigned, first called from M7 | 11 | 103 | 5633 | 84 | 250 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 31 | 136 | 8249 | 101 | 322 | 0 | 0 | 0 |
-| all | 101 | 567 | 36879 | 667 | 1670 | | | |
+| all | 101 | 557 | 36392 | 627 | 1666 | | | |
 
 ## Calls against the milestone order
 
@@ -176,15 +176,13 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M5 | unassigned | 2 | 1 | 1 |
 | M6b | M8 | 1 | 1 | 1 |
 | M6b | unassigned | 3 | 3 | 1 |
-| M6c | M8 | 1 | 1 | 1 |
-| M6c | unassigned | 2 | 1 | 1 |
 | M7 | M8 | 8 | 7 | 2 |
 | M7 | unassigned | 46 | 22 | 9 |
 | M8 | unassigned | 3 | 2 | 2 |
 
 ## M5 — Living monsters
 
-5 clusters, 14 functions, 630 C lines, 21 draws, 21 messages.
+5 clusters, 15 functions, 702 C lines, 22 draws, 22 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
@@ -192,7 +190,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M5-02 | mplayer.c: dev_name, get_mplname, mk_mplayer_armor, mplayer_talk | 86 | 12 | 1 | area | - | - |
 | M5-03 | dog.c: pick_familiar_pm, make_familiar | 108 | 2 | 4 | file | - | - |
 | M5-04 | makemon.c: mkclass_poly | 29 | 2 | 0 | file | - | - |
-| M5-05 | mon.c: wiz_force_cham_form, mimic_hit_msg, shieldeff_mon | 99 | 0 | 4 | area | - | - |
+| M5-05 | mon.c: elemental_clog, wiz_force_cham_form, mimic_hit_msg, shieldeff_mon | 171 | 1 | 5 | area | - | - |
 
 ## M6b — Dungeon breadth
 
@@ -209,12 +207,12 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M6c — Dungeon breadth
 
-2 clusters, 22 functions, 1108 C lines, 54 draws, 49 messages.
+2 clusters, 11 functions, 549 C lines, 13 draws, 44 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
 | M6c-01 | dbridge.c: e_at, e_died, e_missed, e_jumps, do_entity, close_drawbridge, open_drawbridge | 448 | 2 | 41 | file | - | - |
-| M6c-02 | hack.c: water_turbulence; mkmaze.c: maze0xy, migrate_orc, shiny_orc_stuff, migr_booty_item, stolen_booty, maze_remove_deadends, populate_maze, fumaroles, water_friction, setup_waterlevel, mk_bubble, maybe_adjust_hero_bubble, mv_bubble; mon.c: elemental_clog | 660 | 52 | 8 | file | - | M8-02, U-01 |
+| M6c-02 | hack.c: water_turbulence; mkmaze.c: fumaroles, water_friction, maybe_adjust_hero_bubble | 101 | 11 | 3 | file | - | - |
 
 ## M7 — Content breadth
 

@@ -9,7 +9,6 @@ use nethacked_types::{Coord, Tile};
 use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::makemon::ClassPick;
-use crate::mdeath::form::TT_ONAME_MAXRANK;
 use crate::mkobj::species::TAINT_AGE;
 use crate::mon_types::MmFlags;
 use crate::peace::alignment_type;
@@ -32,8 +31,8 @@ impl SimulationWorld {
     pub(crate) fn mk_tt_object(&mut self, objtype: K, at: Coord) -> ItemId {
         // player statues never contain books
         let otmp = self.mksobj_at(objtype, at, objtype != K::STATUE, false);
-        // C: topten.c get_rnd_toptenentry, a rank of the record, which has no entry
-        self.rnd(TT_ONAME_MAXRANK);
+        self.get_rnd_toptenentry(); // C tt_oname
+
         // force the random corpsenm value to match a player
         let players = i32::from(M::WIZARD.0 - M::ARCHEOLOGIST.0) + 1;
         let pm = self.rn1(players as u32, i32::from(M::ARCHEOLOGIST.0));

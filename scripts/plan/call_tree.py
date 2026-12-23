@@ -61,6 +61,7 @@ GLYPH_MINES = {(f, "In_mines") for f in (
 # table of functions `nhl_get_timertype` does not read; `dealloc_obj` frees what an object holds
 NO_CALL = {("picking_lock", "picklock"), ("picking_at", "picklock"), ("dipfountain", "delobj"),
            ("l_obj_gc", "obj_extract_self"),
+           ("create_object", "remove_object"),  # obj_extract_self takes the object off the floor
            ("selection_do_grow", "random_wdir"),  # its caller draws W_RANDOM's direction and hands it over
            *(("nhl_get_timertype", f) for f in ("rot_corpse", "rot_organic", "revive_mon", "zombify_mon",
                                                 "melt_ice_away"))}

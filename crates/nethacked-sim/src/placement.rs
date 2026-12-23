@@ -7,7 +7,7 @@ use nethacked_arena::ActorId;
 use nethacked_data::mondata;
 use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
-use nethacked_types::{BranchId, Coord, Tile, COLNO, ROWNO};
+use nethacked_types::{BranchId, Coord, LevelRegionType, Tile, COLNO, ROWNO};
 
 use crate::mon_types::MmFlags;
 use crate::props::accessible_at;
@@ -226,6 +226,8 @@ impl SimulationWorld {
             }
         }
         self.goodpos_ground(c, &tile, mdat, (water, lava))
+            // pretend GP_AVOID_MONPOS == monster creation
+            && !(gpflags.contains(MmFlags::GP_AVOID_MONPOS) && self.monster_exclusion(c))
     }
 
     /// C `goodpos(x, y, mtmp, gpflags)` for `mon`, a monster on the level or
@@ -267,9 +269,17 @@ impl SimulationWorld {
             return false;
         }
         self.goodpos_ground(c, &tile, Some(mdat), (water, lava))
+            // pretend GP_AVOID_MONPOS == monster creation
+            && !(avoid && self.monster_exclusion(c))
     }
 
-    /// The end of C `goodpos`: the terrain, and a boulder that only a giant
+    /// No monster is made at `c`.
+    // C: teleport.c goodpos
+    fn monster_exclusion(&self, c: Coord) -> bool {
+        self.is_exclusion_zone(LevelRegionType::MonGen, c.x as i32, c.y as i32)
+    }
+
+    /// C `goodpos` but for its last question: the terrain, and a boulder that only a giant
     /// shares.
     // C: teleport.c goodpos
     fn goodpos_ground(
@@ -283,7 +293,6 @@ impl SimulationWorld {
         if !accessible_at(tile) && !wet {
             return false;
         }
-        // not modelled: is_exclusion_zone(LR_MONGEN, x, y) (M6b)
         !self.sobj_at(K::BOULDER, c) || mdat.is_some_and(mondata::throws_rocks)
     }
 

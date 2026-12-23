@@ -186,11 +186,13 @@ const DIRS: [Direction; 8] = [
 // refused without taking time (a boulder, a hole); with that file of 64a6a86f the old values pass.
 // M6b R1: runs 1 and 2 move with the zoos and swamps (mkroom.c mkzoo, mkswamp); with these two calls
 // taken out of `do_mkroom` the old values pass.
+// M6b M1: all four move with the order of rooms of one left edge, as C's `qsort` leaves them
+// (mklev.c sort_rooms); with a stable sort there the old values pass.
 const EXPECTED_RUNS: [u64; 4] = [
-    10_011_662_654_875_641_126,
-    1_885_214_136_520_913_677,
-    912_766_011_268_912_791,
-    15_501_259_130_584_224_106,
+    17_693_659_275_923_171_663,
+    13_885_144_206_539_614_758,
+    14_901_364_911_206_514_766,
+    11_180_080_147_549_768_511,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's

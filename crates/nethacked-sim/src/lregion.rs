@@ -1,23 +1,18 @@
 //! Putting the hero somewhere, on her level or on another by other means than
 //! stairs, and what is above and below her: C dungeon.c u_on_newpos,
-//! u_on_rndspot, ceiling, surface; mkmaze.c place_lregion, put_lregion_here,
-//! bad_location; mklev.c occupied.
+//! u_on_rndspot, ceiling, surface.
 
 use std::collections::HashSet;
 
 use nethacked_data::mondata::{digests, enfolds, is_animal};
 use nethacked_dungeon::room::rtype::{SHOPBASE, TEMPLE, VAULT};
-use nethacked_dungeon::Rect;
-use nethacked_types::{BranchId, Coord, Tile, COLNO, ROWNO};
+use nethacked_types::{Coord, LevelRegionType, Tile};
 
 use crate::events::GameEvent;
-use crate::trap::undestroyable_trap;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
-    /// C `ceiling(x, y)`: what the hero at `c` would rise through. The
-    /// engine has no Planes of Water, Fire or Air, air or being underwater,
-    /// so those forms never come up.
+    /// C `ceiling(x, y)`: what the hero at `c` would rise through.
     // C: dungeon.c ceiling
     pub(crate) fn ceiling(&self, c: Coord) -> &'static str {
         let of = [
@@ -28,15 +23,25 @@ impl SimulationWorld {
         if let Some((_, what)) = of.iter().find(|(t, _)| !self.in_rooms(c, *t).is_empty()) {
             return what;
         }
-        if self.current_branch == BranchId::Quest {
-            return "expanse above";
+        if self.is_waterlevel() {
+            // water plane has no surface; its air bubbles aren't below sky
+            return "water above";
         }
         let tile = self.level.get_tile(c);
         if tile.is_air() {
             return "sky";
         }
+        if self.is_firelevel() {
+            return "flames above";
+        }
+        if self.In_quest(self.u_uz()) {
+            return "expanse above";
+        }
+        if self.plight.uinwater {
+            return "water's surface"; // C Underwater
+        }
         // IS_ROOM, IS_WALL, IS_DOOR or SDOOR
-        let under = tile.is_room()
+        let under = tile.is_room() && !self.is_earthlevel()
             || matches!(
                 tile,
                 Tile::Wall { .. }
@@ -90,7 +95,7 @@ impl SimulationWorld {
     /// arrival writes the place itself, and the map does the rest.
     // C: part of `u_on_newpos` (dungeon.c)
     pub(crate) fn u_on_newpos(&mut self, c: Coord) {
-        // not modelled: uundetected (M7), earth_sense (M7); the steed, which
+        // not modelled: uundetected (M7); the steed, which
         // only `teleds` and the teleports move with her (M7); jump (M7),
         // which will come through here
         let looks =
@@ -109,91 +114,32 @@ impl SimulationWorld {
         }
     }
 
-    /// C `u_on_rndspot(up)`: the hero lands in the level's destination
-    /// region for arrivals from below (`updest`) or from above (`dndest`), the
-    /// whole level when it has none.
-    // not modelled: a hero who was inside the Wizard's Tower stays inside (M6b)
+    /// C `u_on_rndspot(upflag)`: the hero lands in the level's destination region for
+    /// arrivals from below (`updest`) or from above (`dndest`), the whole level when it has
+    /// none; one who was in the Wizard's Tower (`was_in_w_tower`) stays inside it if this
+    /// level has it, in the region that the others are kept from.
     // C: dungeon.c u_on_rndspot
-    pub(crate) fn u_on_rndspot(&mut self, up: bool, events: &mut Vec<GameEvent>) {
-        self.place_lregion_hero(up, events);
+    pub(crate) fn u_on_rndspot(
+        &mut self,
+        up: bool,
+        was_in_w_tower: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let level = &self.level;
+        let dest = if up { level.updest } else { level.dndest };
+        if was_in_w_tower && self.On_W_tower_level(self.u_uz()) {
+            // up vs down doesn't matter: both specify the same exclusion area
+            let tower = self.level.dndest.and_then(|d| d.exclude);
+            self.place_hero_in(tower, None, LevelRegionType::DownTele, events);
+        } else {
+            let rtype = match up {
+                true => LevelRegionType::UpTele,
+                false => LevelRegionType::DownTele,
+            };
+            let exclude = dest.and_then(|d| d.exclude);
+            self.place_hero_in(dest.map(|d| d.area), exclude, rtype, events);
+        }
         // might have just left solid rock and unblocked levitation
         self.switch_terrain(events);
-    }
-
-    /// C `place_lregion(.., LR_UPTELE or LR_DOWNTELE, (d_level *) 0)`.
-    // the hero's arm alone; the whole function is M6b's
-    fn place_lregion_hero(&mut self, up: bool, events: &mut Vec<GameEvent>) {
-        let dest = match up {
-            true => self.level.updest,
-            false => self.level.dndest,
-        };
-        let (lx, ly, hx, hy) = dest.map_or((1, 0, COLNO - 1, ROWNO - 1), |d| {
-            let r = d.area;
-            (r.x1.max(1), r.y1, r.x2.min(COLNO - 1), r.y2.min(ROWNO - 1))
-        });
-        let not = dest.and_then(|d| d.exclude);
-        let oneshot = lx == hx && ly == hy;
-        for _ in 0..200 {
-            let x = self.rn1((hx - lx + 1) as u32, lx as i32) as usize;
-            let y = self.rn1((hy - ly + 1) as u32, ly as i32) as usize;
-            if self.put_lregion_here(Coord::new_unchecked(x, y), not, oneshot, events) {
-                return self.switch_terrain(events);
-            }
-        }
-        for x in lx..=hx {
-            for y in ly..=hy {
-                if self.put_lregion_here(Coord::new_unchecked(x, y), not, true, events) {
-                    return self.switch_terrain(events);
-                }
-            }
-        }
-    }
-
-    /// C `put_lregion_here` for the hero (LR_UPTELE, LR_DOWNTELE): a bad
-    /// spot is refused, or with no other choice cleared of its trap; a
-    /// monster there makes C try again, or with no other choice is moved
-    /// away (`rloc`).
-    // the hero's arm alone; the whole function is M6b's
-    fn put_lregion_here(
-        &mut self,
-        c: Coord,
-        not: Option<Rect>,
-        oneshot: bool,
-        events: &mut Vec<GameEvent>,
-    ) -> bool {
-        if self.bad_location(c, not) {
-            if !oneshot {
-                return false;
-            }
-            // avoid failure due to a misplaced trap
-            if self.trap_at(c).is_some_and(|t| !undestroyable_trap(t)) {
-                if let Some(mtmp) = self.m_at(c) {
-                    self.arena.actors[mtmp].mon.mtrapped = false;
-                }
-                self.deltrap(c, events);
-            }
-            if self.bad_location(c, not) {
-                return false;
-            }
-        }
-        if let Some(mon) = self.actor_at(c).filter(|&id| id != self.player_id) {
-            if !oneshot {
-                return false;
-            }
-            self.rloc(mon, crate::mtravel::RLOC_NOMSG, &mut Vec::new());
-        }
-        self.u_on_arrival(c); // C u_on_newpos, from another level
-        true
-    }
-
-    /// C `bad_location`: `occupied` (a trap, furniture, lava or water), in the
-    /// region `not` that takes nobody, or not plain floor.
-    // not modelled: the corridors of a maze level, is_exclusion_zone (M6b)
-    // C: mklev.c occupied
-    fn bad_location(&self, c: Coord, not: Option<Rect>) -> bool {
-        let _ = self.occupied(c);
-        self.level.traps.contains_key(&c)
-            || not.is_some_and(|n| n.within(c))
-            || !matches!(self.level.get_tile(c), Tile::Room | Tile::Air)
     }
 }

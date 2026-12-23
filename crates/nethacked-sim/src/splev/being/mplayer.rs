@@ -48,8 +48,9 @@ impl SimulationWorld {
         if let Some(weapon) = outfit.weapon {
             self.mplayer_weapon(mtmp, weapon, events);
         }
-        // not modelled: a special one's armor, mk_mplayer_armor for armor, cloak, helm,
-        // shield, gloves and boots, m_dowear, its gems, gold and other objects (M7)
+        // not modelled: a special one's artifact, `mk_artifact` (M7)
+        // not modelled: a special one's armor, `mk_mplayer_armor`, and `m_dowear` (M7)
+        // not modelled: a special one's gems, gold of `mkmonmoney`, objects of `mkobj` (M7)
         for item in [
             Self::rnd_offensive_item,
             Self::rnd_defensive_item,
