@@ -163,7 +163,7 @@ fn throw(item: usize) -> ActionAst {
 fn altar(t: &mut Trial) {
     let align = Alignment::Neutral;
     let here = t.w.hero_coord();
-    t.w.level.set_tile(here, Tile::Altar { align });
+    t.w.level.set_tile(here, Tile::altar(align));
 }
 
 fn put_on(item: usize) -> ActionAst {

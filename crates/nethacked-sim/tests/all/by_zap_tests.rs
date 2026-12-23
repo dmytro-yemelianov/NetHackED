@@ -202,7 +202,7 @@ fn a_breaking_door_is_seen_or_heard() {
 fn a_destroyed_drawbridge_teaches_even_the_blind() {
     let mut w = hero();
     let id = wand(&mut w, K::WAN_STRIKING, true);
-    w.level.set_tile(NEXT, Tile::Drawbridge { open: true });
+    w.level.set_tile(NEXT, Tile::drawbridge_of(true, 3));
     blind(&mut w);
     let urexp = w.progress.urexp;
     zap(&mut w, id, Direction::East);
@@ -217,7 +217,7 @@ fn a_destroyed_drawbridge_teaches_even_the_blind() {
 fn a_boulder_goes_down_with_the_drawbridge() {
     let mut w = hero();
     let id = wand(&mut w, K::WAN_STRIKING, true);
-    w.level.set_tile(NEXT, Tile::Drawbridge { open: true });
+    w.level.set_tile(NEXT, Tile::drawbridge_of(true, 3));
     let floor = ItemLocation::Floor(NEXT);
     let boulder = w
         .ruleset

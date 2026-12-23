@@ -204,14 +204,10 @@ fn all_tiles_and_traps_map_without_panicking() {
             up: false,
         },
         Tile::Room,
-        Tile::Altar {
-            align: Alignment::Lawful,
-        },
-        Tile::HighAltar {
-            align: Alignment::Neutral,
-        },
-        Tile::Drawbridge { open: true },
-        Tile::Drawbridge { open: false },
+        Tile::altar(Alignment::Lawful),
+        Tile::high_altar(Alignment::Neutral),
+        Tile::drawbridge_of(true, 3),
+        Tile::drawbridge_of(false, 3),
         Tile::Moat,
         Tile::Pool,
         Tile::Ice { was_moat: false },

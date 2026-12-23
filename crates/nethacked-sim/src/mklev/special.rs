@@ -115,7 +115,7 @@ impl SimulationWorld {
     }
 
     /// C `mktemple()`: a room without stairs is a temple, with its altar and its priest.
-    // not modelled: AM_SHRINE of the altar, which has no altarmask (M6b)
+    // not modelled: AM_SHRINE of the altar, which this maker does not set (M6b)
     // C: mkroom.c mktemple
     fn mktemple(&mut self, events: &mut Vec<GameEvent>) {
         let Some(idx) = self.pick_room(true) else {
@@ -129,7 +129,7 @@ impl SimulationWorld {
         let align = align[self.rn2(3) as usize];
         let room = &mut self.level.rooms[idx];
         (room.rtype, room.room_type) = (TEMPLE, RoomType::Temple { alignment: align });
-        self.level.set_tile(shrine_spot, Tile::Altar { align });
+        self.level.set_tile(shrine_spot, Tile::altar(align));
         let lvl = self.u_uz();
         self.priestini(lvl, idx, shrine_spot, false, events);
         self.level.flags.has_temple = true;

@@ -123,7 +123,12 @@ impl SimulationWorld {
     /// adventurer, and a scroll of teleportation where teleporting works.
     // C: mklev.c makeniche
     fn niche_loot(&mut self, wall: Coord, niche: Coord) {
-        if self.rn2(5) == 0 && matches!(self.level.get_tile(wall), Tile::Wall { .. }) {
+        if self.rn2(5) == 0
+            && matches!(
+                self.level.get_tile(wall),
+                Tile::Wall { .. } | Tile::DrawbridgeWall
+            )
+        {
             self.set_levltyp(wall, Tile::IronBars);
             if self.rn2(3) != 0 {
                 let ptr = self.mkclass('@', ClassPick::default());

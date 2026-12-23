@@ -314,9 +314,9 @@ impl SimulationWorld {
             Tile::Stairs { up: false } => S_dnstair,
             Tile::BranchStairs { up: true, .. } => S_brupstair,
             Tile::BranchStairs { up: false, .. } => S_brdnstair,
-            Tile::Altar { .. } | Tile::HighAltar { .. } => S_altar,
-            Tile::Drawbridge { open: true } => S_vodbridge,
-            Tile::Drawbridge { open: false } => S_vcdbridge,
+            Tile::Altar { .. } => S_altar,
+            Tile::Drawbridge { open: true, .. } => S_vodbridge,
+            Tile::Drawbridge { open: false, .. } | Tile::DrawbridgeWall => S_vcdbridge,
             tile => water_or_furniture_sym(tile),
         }
     }

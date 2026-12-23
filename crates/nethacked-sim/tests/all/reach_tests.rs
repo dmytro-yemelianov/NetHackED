@@ -779,9 +779,7 @@ fn what_scares_whom() {
     let rodney = spawn(&mut w, M::WIZARD_OF_YENDOR, at(12, 10));
     w.arena.actors[rodney].mon.iswiz = true;
     assert!(!w.onscary(sound, rodney));
-    let altar = Tile::Altar {
-        align: nethacked_types::Alignment::Chaotic,
-    };
+    let altar = Tile::altar(nethacked_types::Alignment::Chaotic);
     w.level.set_tile(at(14, 10), altar);
     assert!(scared(&mut w, M::VAMPIRE, at(14, 10)));
     assert!(!scared(&mut w, M::JACKAL, at(14, 10)));

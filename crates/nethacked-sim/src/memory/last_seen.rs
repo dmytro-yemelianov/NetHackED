@@ -100,11 +100,7 @@ impl SimulationWorld {
     /// The ground at `c` as it is.
     // C: display.c back_to_glyph
     pub(crate) fn ground_at(&self, c: Coord) -> SeenGround {
-        let altar = match self.level.get_tile(c) {
-            Tile::Altar { align } => Some((*align, false)),
-            Tile::HighAltar { align } => Some((*align, true)),
-            _ => None,
-        };
+        let altar = self.level.get_tile(c).altar_of();
         SeenGround {
             sym: self.ground_sym(c) as u32,
             altar,
@@ -122,8 +118,8 @@ impl SimulationWorld {
         };
         match self.level.get_tile(c) {
             Tile::Door { state, .. } => door_sym(*state, in_wall()),
-            Tile::Drawbridge { open: true } if in_wall() => S_hodbridge,
-            Tile::Drawbridge { open: false } if in_wall() => S_hcdbridge,
+            Tile::Drawbridge { open: true, .. } if in_wall() => S_hodbridge,
+            Tile::Drawbridge { open: false, .. } | Tile::DrawbridgeWall if in_wall() => S_hcdbridge,
             _ => self.terrain_sym(c),
         }
     }

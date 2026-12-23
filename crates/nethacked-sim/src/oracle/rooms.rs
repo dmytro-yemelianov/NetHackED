@@ -21,7 +21,7 @@ fn altar_in(w: &SimulationWorld, r: Rect) -> Alignment {
     altar
         .into_iter()
         .find_map(|t| match t {
-            Tile::Altar { align } | Tile::HighAltar { align } => Some(align),
+            Tile::Altar { align, .. } => Some(align),
             _ => None,
         })
         .unwrap_or(Alignment::Neutral)

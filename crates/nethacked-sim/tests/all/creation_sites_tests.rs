@@ -218,7 +218,7 @@ fn at_the_altar(w: &mut SimulationWorld) {
     let pid = w.player_id;
     w.set_oc_name_known(K::LONG_SWORD, false);
     let align = w.arena.actors[pid].alignment;
-    w.level.set_tile(HERO, Tile::Altar { align });
+    w.level.set_tile(HERO, Tile::altar(align));
     w.divine_state.favor = 14;
     w.divine_state.gift_count = 0;
     let at = ItemLocation::CarriedBy(pid);

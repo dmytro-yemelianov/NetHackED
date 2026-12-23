@@ -124,7 +124,7 @@ impl SimulationWorld {
                     true => Alignment::Unaligned,
                     false => align,
                 };
-                self.set_levltyp(here, Tile::Altar { align });
+                self.set_levltyp(here, Tile::altar(align));
                 S_altar
             }
             3 => {

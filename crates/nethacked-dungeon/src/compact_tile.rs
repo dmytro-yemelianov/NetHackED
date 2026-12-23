@@ -16,6 +16,11 @@ const DOOR_STATES: [DoorState; 5] = [
     DoorState::NoDoor,
 ];
 const TRAPPED: u8 = 0x10;
+/// An altar's flags: the alignment in the low bits, and these.
+const SHRINE: u8 = 0x04;
+const SANCTUM: u8 = 0x08;
+/// A drawbridge's flags: C's `drawbridgemask`, and `DRAWBRIDGE_DOWN`.
+const OPEN: u8 = 0x20;
 
 const ALIGNMENTS: [Alignment; 4] = [
     Alignment::Lawful,
@@ -54,9 +59,17 @@ pub(crate) fn encode_tile(tile: &Tile) -> [u8; 2] {
         Tile::SecretDoor { locked, trapped } => (5, bits([locked, trapped])),
         Tile::Stairs { up } => (6, bits([up])),
         Tile::BranchStairs { branch, .. } => (BRANCH_STAIRS, branch as u8),
-        Tile::Altar { align } => (8, index_of(&ALIGNMENTS, &align)),
-        Tile::HighAltar { align } => (9, index_of(&ALIGNMENTS, &align)),
-        Tile::Drawbridge { open } => (10, bits([open])),
+        Tile::Altar {
+            align,
+            shrine,
+            sanctum,
+        } => {
+            let flags = index_of(&ALIGNMENTS, &align);
+            let shrine = if shrine { SHRINE } else { 0 };
+            (8, flags | shrine | if sanctum { SANCTUM } else { 0 })
+        }
+        Tile::Drawbridge { open, .. } => (9, tile.flags() | if open { OPEN } else { 0 }),
+        Tile::DrawbridgeWall => (10, 0),
         Tile::Moat => (11, 0),
         Tile::Pool => (12, 0),
         Tile::Lava => (13, 0),
@@ -105,12 +118,12 @@ pub(crate) fn decode_tile([code, flags]: [u8; 2]) -> Result<Tile, String> {
         },
         6 => Tile::Stairs { up: on(0) },
         8 => Tile::Altar {
-            align: from_index(&ALIGNMENTS, flags, "alignment")?,
+            align: from_index(&ALIGNMENTS, flags & !(SHRINE | SANCTUM), "alignment")?,
+            shrine: flags & SHRINE != 0,
+            sanctum: flags & SANCTUM != 0,
         },
-        9 => Tile::HighAltar {
-            align: from_index(&ALIGNMENTS, flags, "alignment")?,
-        },
-        10 => Tile::Drawbridge { open: on(0) },
+        9 => Tile::drawbridge_of(flags & OPEN != 0, flags & !OPEN),
+        10 => Tile::DrawbridgeWall,
         11 => Tile::Moat,
         12 => Tile::Pool,
         13 => Tile::Lava,

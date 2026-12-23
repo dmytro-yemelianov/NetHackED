@@ -38,14 +38,15 @@ fn mask_align(m: i64) -> Alignment {
     }
 }
 
-/// The `Tile` of C's `typ` and `flags` (rm.h:51-90, `doormask`, `altarmask`).
+/// The `Tile` of C's `typ` and `flags` (rm.h:51-90, `doormask`, `altarmask`,
+/// `drawbridgemask`).
 /// `up` says which way a staircase goes.
 pub(super) fn tile_of(typ: i64, flags: i64, horizontal: bool, up: bool) -> Tile {
     match typ {
         1..=11 => Tile::Wall {
             typ: WallType::from_typ(typ as u8).expect("a wall's typ"),
         },
-        12 => Tile::VWALL,
+        12 => Tile::DrawbridgeWall,
         14 => Tile::SecretDoor {
             locked: flags & 0x8 != 0,
             trapped: flags & 0x10 != 0,
@@ -58,7 +59,7 @@ pub(super) fn tile_of(typ: i64, flags: i64, horizontal: bool, up: bool) -> Tile 
         16 => Tile::Pool,
         17 => Tile::Moat,
         18 => Tile::Water,
-        19 => Tile::Drawbridge { open: false },
+        19 => Tile::drawbridge_of(false, flags as u8),
         20 => Tile::Lava,
         21 => Tile::LavaWall,
         22 => Tile::IronBars,
@@ -79,11 +80,13 @@ pub(super) fn tile_of(typ: i64, flags: i64, horizontal: bool, up: bool) -> Tile 
         28..=31 => furniture_of(typ, flags, horizontal),
         32 => Tile::Altar {
             align: mask_align(flags),
+            shrine: flags & 0x8 != 0,
+            sanctum: flags & 0x10 != 0,
         },
         33 => Tile::Ice {
             was_moat: flags & 0x10 != 0,
         },
-        34 => Tile::Drawbridge { open: true },
+        34 => Tile::drawbridge_of(true, flags as u8),
         35 => Tile::Air,
         36 => Tile::Cloud,
         _ => Tile::Stone,

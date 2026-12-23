@@ -332,7 +332,7 @@ fn terrain_operations_and_appended_blocking_cell_preserve_events() {
     let (mut striking, wand, _) = fixture("wand of striking", None);
     striking
         .level
-        .set_tile(TARGET, Tile::Drawbridge { open: false });
+        .set_tile(TARGET, Tile::drawbridge_of(false, 3));
     let mut action = selected(wand);
     if let ActionAst::ZapSelectedWand { energy, .. } = &mut action {
         *energy = 0;

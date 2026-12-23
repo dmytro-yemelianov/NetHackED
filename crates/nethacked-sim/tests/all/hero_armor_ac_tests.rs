@@ -439,12 +439,7 @@ fn test_sacrificing_worn_armor_raises_ac_immediately() {
     );
     assert_eq!(sim.arena.actors.get(sim.player_id).unwrap().ac, 7);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
-    sim.level.set_tile(
-        p_coord,
-        Tile::Altar {
-            align: Alignment::Chaotic,
-        },
-    );
+    sim.level.set_tile(p_coord, Tile::altar(Alignment::Chaotic));
     let carried = sim.arena.items_carried_by(sim.player_id);
     let armor_idx = carried
         .iter()

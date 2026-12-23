@@ -109,7 +109,10 @@ impl SimulationWorld {
             (!wields(Skill::PickAxe) || !wields(Skill::Axe)).then_some(NEED_PICK_OR_AXE)
         } else if self.is_tree(c) {
             (!wields(Skill::Axe)).then_some(NEED_AXE)
-        } else if matches!(tile, Tile::Stone | Tile::Wall { .. } | Tile::SecretCorr) {
+        } else if matches!(
+            tile,
+            Tile::Stone | Tile::Wall { .. } | Tile::DrawbridgeWall | Tile::SecretCorr
+        ) {
             (!wields(Skill::PickAxe)).then_some(NEED_PICK_AXE)
         } else {
             None

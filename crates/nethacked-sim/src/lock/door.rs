@@ -171,8 +171,8 @@ impl SimulationWorld {
     // C: part of lock.c doopen_indir and doclose
     fn drawbridge_line(&self, at: Coord, opening: bool) -> Option<&'static str> {
         let tile = self.level.get_tile(at);
-        let raised = matches!(tile, Tile::Drawbridge { open: false }) || self.is_db_wall(at);
-        let lowered = matches!(tile, Tile::Drawbridge { open: true });
+        let raised = matches!(tile, Tile::Drawbridge { open: false, .. }) || self.is_db_wall(at);
+        let lowered = matches!(tile, Tile::Drawbridge { open: true, .. });
         if !raised && !lowered && self.is_drawbridge_wall(at).is_none() {
             return None;
         }

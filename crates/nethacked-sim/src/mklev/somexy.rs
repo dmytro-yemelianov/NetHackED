@@ -83,7 +83,10 @@ impl SimulationWorld {
         for _ in 0..100 {
             (*x, *y) = (self.somex(room), self.somey(room));
             let c = Coord::new_unchecked(*x as usize, *y as usize);
-            if matches!(self.level.get_tile(c), Tile::Wall { .. }) {
+            if matches!(
+                self.level.get_tile(c),
+                Tile::Wall { .. } | Tile::DrawbridgeWall
+            ) {
                 continue;
             }
             if subrooms.iter().any(|&s| self.inside_room(s, c)) {

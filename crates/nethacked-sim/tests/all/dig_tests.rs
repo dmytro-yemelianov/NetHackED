@@ -344,9 +344,7 @@ fn an_axe_scratches_the_floor() {
 // C: dig.c:214-250, 262-295 where nobody digs down
 #[test]
 fn the_places_that_refuse_a_pit() {
-    let altar = Tile::Altar {
-        align: nethacked_types::Alignment::Neutral,
-    };
+    let altar = Tile::altar(nethacked_types::Alignment::Neutral);
     let (mut w, _) = digger(K::PICK_AXE);
     w.level.set_tile(here(), altar);
     let said = apply(&mut w, ">");

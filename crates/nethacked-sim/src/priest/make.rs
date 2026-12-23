@@ -48,7 +48,7 @@ impl SimulationWorld {
         let priest = self.makemon(Some(prim), Some(at), MmFlags::EPRI, events)?;
         let mut epri = Epri::newepri(self.arena.actors[priest].mon.m_id); // C: MM_EPRI
         epri.shroom = (sroom as u8 + ROOMOFFSET) as i8;
-        if let Tile::Altar { align } | Tile::HighAltar { align } = self.level.get_tile(shrine) {
+        if let Tile::Altar { align, .. } = self.level.get_tile(shrine) {
             epri.shralign = amask2align(*align) as i8;
         }
         epri.shrpos = MCoord {

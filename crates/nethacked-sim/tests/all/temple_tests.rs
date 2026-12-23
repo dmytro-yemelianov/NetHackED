@@ -385,12 +385,12 @@ fn a_priest_whose_altar_is_converted_roams_as_a_minion() {
     let (mut w, p, _) = cross_temple();
     let epri = w.arena.actors[p].mon.epri.clone().unwrap();
     let at = Coord::new_unchecked(epri.shrpos.x as usize, epri.shrpos.y as usize);
-    let Tile::Altar { align: was } = *w.level.get_tile(at) else {
+    let Tile::Altar { align: was, .. } = *w.level.get_tile(at) else {
         panic!("no altar");
     };
     let mut other = [Alignment::Lawful, Alignment::Chaotic].into_iter();
     let align = other.find(|a| *a != was).unwrap();
-    w.level.set_tile(at, Tile::Altar { align });
+    w.level.set_tile(at, Tile::altar(align));
     w.angry_priest(&mut Vec::new());
     let m = &w.arena.actors[p];
     assert!(!m.mon.ispriest && m.mon.isminion && m.mon.epri.is_none());

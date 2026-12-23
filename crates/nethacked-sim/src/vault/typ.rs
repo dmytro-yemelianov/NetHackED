@@ -77,7 +77,7 @@ pub(crate) fn typ_of(t: &Tile) -> (i8, u8) {
 pub(crate) fn tile_of(typ: i8, flags: u8) -> Tile {
     match typ {
         t if is_wall(t) => {
-            WallType::from_typ(t as u8).map_or(Tile::VWALL, |typ| Tile::Wall { typ })
+            WallType::from_typ(t as u8).map_or(Tile::DrawbridgeWall, |typ| Tile::Wall { typ })
         }
         14 => Tile::SecretDoor {
             locked: flags & 0x8 != 0,

@@ -103,7 +103,7 @@ fn a_drawbridge_is_not_worked_by_hand() {
             "The drawbridge is already closed.",
         ),
     ] {
-        w.level.set_tile(east, Tile::Drawbridge { open });
+        w.level.set_tile(east, Tile::drawbridge_of(open, 3));
         assert_eq!(said(&w.handle_open_door(east)), [to_open]);
         assert_eq!(said(&w.handle_close_door(east)), [to_close]);
     }
@@ -117,7 +117,7 @@ fn a_drawbridge_is_not_worked_by_hand() {
             trapped: false,
         },
     );
-    w.level.set_tile(east, Tile::Drawbridge { open: true });
+    w.level.set_tile(east, Tile::drawbridge_of(true, 3));
     let feature = w.dfeature_at(w.hero_coord());
     assert_eq!(feature.as_deref(), Some("open drawbridge portcullis"));
 }

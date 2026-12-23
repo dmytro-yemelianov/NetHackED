@@ -72,7 +72,7 @@ impl SimulationWorld {
             DigCheck::FailOnStairs
         } else if matches!(tile, Tile::Throne { .. }) && !by_object {
             DigCheck::FailThrone
-        } else if matches!(tile, Tile::HighAltar { .. })
+        } else if matches!(tile, Tile::Altar { sanctum: true, .. })
             || (matches!(tile, Tile::Altar { .. }) && !by_object)
         {
             DigCheck::FailAltar

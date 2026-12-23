@@ -2,7 +2,7 @@
 //! (C dbridge.c), card H0.
 
 use nethacked_dungeon::DungeonLevel;
-use nethacked_types::{Coord, Direction, Tile};
+use nethacked_types::{Coord, DbDir, DbUnder, Direction, Tile};
 
 use crate::events::GameEvent;
 use crate::object_timers::ObjectTimerKind;
@@ -83,34 +83,51 @@ impl SimulationWorld {
 
     /// C `db_under_typ(mask)` of the raised drawbridge at `at`: what it
     /// spans; `None` where no raised drawbridge is.
-    // not modelled: `DB_UNDER`'s ice, lava and floor: the engine's bridge has
-    // no mask and spans a moat (M6b)
     // C: dbridge.c db_under_typ
     pub(crate) fn db_under_typ(&self, at: Coord) -> Option<Tile> {
-        matches!(self.level.get_tile(at), Tile::Drawbridge { open: false }).then_some(Tile::Moat)
+        let Tile::Drawbridge {
+            open: false, under, ..
+        } = *self.level.get_tile(at)
+        else {
+            return None;
+        };
+        Some(match under {
+            DbUnder::Ice => Tile::Ice { was_moat: false },
+            DbUnder::Lava => Tile::Lava,
+            DbUnder::Moat => Tile::Moat,
+            DbUnder::Floor => Tile::Stone,
+        })
     }
 
     /// C `is_drawbridge_wall(x, y)`: the way from the portcullis at `at`, a
     /// doorway or a raised bridge's wall, to its drawbridge.
-    // not modelled: DBWALL, and `DB_DIR`, the way the bridge itself opens: any
-    // drawbridge beside the doorway answers (M6b)
     // C: dbridge.c is_drawbridge_wall
     pub(crate) fn is_drawbridge_wall(&self, at: Coord) -> Option<Direction> {
-        if !matches!(self.level.get_tile(at), Tile::Door { .. }) {
+        if !matches!(
+            self.level.get_tile(at),
+            Tile::Door { .. } | Tile::DrawbridgeWall
+        ) {
             return None;
         }
         use Direction::{East, North, South, West};
-        let bridge = |c: Coord| matches!(self.level.get_tile(c), Tile::Drawbridge { .. });
-        [East, West, North, South]
+        // the bridge on each side opens back towards `at`
+        let sides = [
+            (East, DbDir::West),
+            (West, DbDir::East),
+            (North, DbDir::South),
+            (South, DbDir::North),
+        ];
+        let opens = |c: Coord, back: DbDir| matches!(self.level.get_tile(c), Tile::Drawbridge { dir, .. } if *dir == back);
+        sides
             .into_iter()
-            .find(|dir| at.step(*dir).is_some_and(bridge))
+            .find(|(side, back)| at.step(*side).is_some_and(|c| opens(c, *back)))
+            .map(|(side, _)| side)
     }
 
     /// C `is_db_wall(x, y)`: the wall of a raised drawbridge.
-    // not modelled: DBWALL, which the engine's levels do not have (M6b)
     // C: dbridge.c is_db_wall
-    pub(crate) fn is_db_wall(&self, _at: Coord) -> bool {
-        false
+    pub(crate) fn is_db_wall(&self, at: Coord) -> bool {
+        matches!(self.level.get_tile(at), Tile::DrawbridgeWall)
     }
 
     /// C `find_drawbridge(x, y)`: the drawbridge at `at`, or the one whose
@@ -128,9 +145,21 @@ impl SimulationWorld {
     /// `at` when its square was `old`.
     // C: hack.c spot_checks
     pub(crate) fn spot_checks(&mut self, at: Coord, old: &Tile) {
-        let raised = matches!(old, Tile::Drawbridge { open: false });
-        // a raised bridge never spans ice here (db_under_typ)
-        if raised || (old.is_ice() && !self.level.get_tile(at).is_ice()) {
+        let new = self.level.get_tile(at);
+        let gone = match old {
+            // `db_ice_now`: the square is still a bridge over ice
+            Tile::Drawbridge { open: false, .. } => !matches!(
+                new,
+                Tile::Drawbridge {
+                    open: false,
+                    under: DbUnder::Ice,
+                    ..
+                }
+            ),
+            Tile::Ice { .. } => !matches!(new, Tile::Ice { .. }),
+            _ => false,
+        };
+        if gone {
             // make sure there's no MELT_ICE_AWAY timer
             if self.spot_time_left(at, ObjectTimerKind::MeltIceAway) != 0 {
                 self.spot_stop_timers(at, ObjectTimerKind::MeltIceAway);

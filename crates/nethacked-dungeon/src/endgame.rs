@@ -4,7 +4,7 @@
 
 use crate::level::DungeonLevel;
 use crate::room::Rect;
-use nethacked_types::{Alignment, BranchId, Coord, Tile, COLNO, ROWNO};
+use nethacked_types::{Alignment, BranchId, Coord, DbDir, DbUnder, Tile, COLNO, ROWNO};
 use rand::Rng;
 
 /// Generates the Castle level featuring a central fortress surrounded by a moat and drawbridge.
@@ -50,7 +50,11 @@ pub fn generate_castle_level<R: Rng>(_rng: &mut R) -> (DungeonLevel, Coord) {
     let bridge_y = f_y + f_h / 2;
     level.set_tile(
         Coord::new_unchecked(f_x, bridge_y),
-        Tile::Drawbridge { open: false },
+        Tile::Drawbridge {
+            open: false,
+            dir: DbDir::East,
+            under: DbUnder::Moat,
+        },
     );
     // Fortress gate
     level.set_tile(Coord::new_unchecked(f_x + 2, bridge_y), Tile::Room);
@@ -101,7 +105,7 @@ pub fn generate_astral_plane<R: Rng>(_rng: &mut R) -> (DungeonLevel, Coord) {
                 level.set_tile(Coord::new_unchecked(x, y), Tile::Room);
             }
         }
-        level.set_tile(Coord::new_unchecked(ax, ay), Tile::HighAltar { align });
+        level.set_tile(Coord::new_unchecked(ax, ay), Tile::high_altar(align));
     }
 
     // Arrival spawn in center astral passage
@@ -146,7 +150,7 @@ mod tests {
         let mut high_altars = 0;
         for row in &level.tiles {
             for tile in row {
-                if matches!(tile, Tile::HighAltar { .. }) {
+                if matches!(tile, Tile::Altar { sanctum: true, .. }) {
                     high_altars += 1;
                 }
             }

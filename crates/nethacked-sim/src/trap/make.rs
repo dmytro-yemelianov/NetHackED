@@ -92,7 +92,7 @@ impl SimulationWorld {
             || tile.is_pool()
             || tile.is_lava()
             || (tile.is_furniture() && !matches!(typ, TrapType::Pit | TrapType::Hole))
-            || (matches!(tile, Tile::Drawbridge { open: false }) && typ == TrapType::MagicPortal)
+            || (matches!(tile, Tile::Drawbridge { open: false, .. }) && typ == TrapType::MagicPortal)
             || (tile.is_air() && typ != TrapType::MagicPortal)
             // C single_level_branch
             || (typ == TrapType::LevelTeleport && self.current_branch == BranchId::FortLudios)
@@ -117,7 +117,7 @@ impl SimulationWorld {
             // it keeps its drawbridgemask
             // not modelled: what is under a raised bridge becomes floor, and
             // ice there no longer cools or melts (`obj_ice_effects`, M6b)
-            Tile::Drawbridge { open: false } => {}
+            Tile::Drawbridge { open: false, .. } => {}
             t if t.is_room() => {
                 self.set_levltyp(at, Tile::Room);
             }
@@ -126,7 +126,7 @@ impl SimulationWorld {
             Tile::Stone | Tile::SecretCorr => {
                 self.set_levltyp(at, Tile::Corr);
             }
-            Tile::Wall { .. } | Tile::SecretDoor { .. } => {
+            Tile::Wall { .. } | Tile::DrawbridgeWall | Tile::SecretDoor { .. } => {
                 // not modelled: is_maze_lev, whose walls become floor (M6c)
                 let new = match self.level.flags.is_cavernous_lev {
                     true => Tile::Corr,

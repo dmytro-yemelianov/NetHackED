@@ -188,8 +188,12 @@ impl SimulationWorld {
     // C: zap.c zap_over_floor
     fn lava_wall_solid(&self, at: Coord) -> Tile {
         let wall = |dy: i32| {
-            crate::monmove::isok(at.x as i32, at.y as i32 + dy)
-                .is_some_and(|c| matches!(self.level.get_tile(c), Tile::Wall { .. }))
+            crate::monmove::isok(at.x as i32, at.y as i32 + dy).is_some_and(|c| {
+                matches!(
+                    self.level.get_tile(c),
+                    Tile::Wall { .. } | Tile::DrawbridgeWall
+                )
+            })
         };
         let horizontal = !(wall(-1) || wall(1));
         Tile::wall(horizontal)

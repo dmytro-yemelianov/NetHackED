@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::{Alignment, BranchId, WallType};
+use crate::{Alignment, BranchId, DbDir, DbUnder, WallType};
 
 /// Door states.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -42,15 +42,20 @@ pub enum Tile {
         level: usize,
         up: bool,
     },
+    /// C `altarmask`: the god's alignment, `AM_SHRINE` and `AM_SANCTUM`.
     Altar {
         align: Alignment,
+        shrine: bool,
+        sanctum: bool,
     },
-    HighAltar {
-        align: Alignment,
-    },
+    /// C `DRAWBRIDGE_UP`, or `DRAWBRIDGE_DOWN` when `open`.
     Drawbridge {
         open: bool,
+        dir: DbDir,
+        under: DbUnder,
     },
+    /// C `DBWALL`: the raised span in its portcullis.
+    DrawbridgeWall,
     Moat,
     Pool,
     Lava,
@@ -98,8 +103,7 @@ pub enum Tile {
 }
 
 impl Tile {
-    /// C `levl[x][y].typ` of this tile (rm.h `enum levl_typ_types`). The
-    /// engine's raised drawbridge is `DRAWBRIDGE_UP`.
+    /// C `levl[x][y].typ` of this tile (rm.h `enum levl_typ_types`).
     pub fn typ(&self) -> u8 {
         match self {
             Tile::Stone => 0,
@@ -110,7 +114,8 @@ impl Tile {
             Tile::Pool => 16,
             Tile::Moat => 17,
             Tile::Water => 18,
-            Tile::Drawbridge { open: false } => 19,
+            Tile::DrawbridgeWall => 12,
+            Tile::Drawbridge { open: false, .. } => 19,
             Tile::Lava => 20,
             Tile::LavaWall => 21,
             Tile::IronBars => 22,
@@ -123,9 +128,9 @@ impl Tile {
             Tile::Throne { .. } => 29,
             Tile::Sink { .. } => 30,
             Tile::Grave { .. } => 31,
-            Tile::Altar { .. } | Tile::HighAltar { .. } => 32,
+            Tile::Altar { .. } => 32,
             Tile::Ice { .. } => 33,
-            Tile::Drawbridge { open: true } => 34,
+            Tile::Drawbridge { open: true, .. } => 34,
             Tile::Air => 35,
             Tile::Cloud => 36,
         }
@@ -189,15 +194,15 @@ impl Tile {
     }
 
     /// C `does_block` of the terrain alone (vision.c): rock, walls, trees,
-    /// closed doors, clouds and the walls of water and lava block sight. The
-    /// engine's one raised drawbridge stands for its gate wall (`DBWALL`)
-    /// too, and blocks.
+    /// closed doors, clouds and the walls of water and lava block sight. A
+    /// raised drawbridge blocks too: the engine's castle has one with no gate
+    /// wall (`DBWALL`), and it stands for it.
     pub fn is_transparent(&self) -> bool {
         !(self.is_obstructed()
             || self.is_closed_door()
             || matches!(
                 self,
-                Tile::Cloud | Tile::Water | Tile::LavaWall | Tile::Drawbridge { open: false }
+                Tile::Cloud | Tile::Water | Tile::LavaWall | Tile::Drawbridge { open: false, .. }
             ))
     }
 

@@ -39,7 +39,10 @@ impl SimulationWorld {
         let under = tile.is_room()
             || matches!(
                 tile,
-                Tile::Wall { .. } | Tile::Door { .. } | Tile::SecretDoor { .. }
+                Tile::Wall { .. }
+                    | Tile::DrawbridgeWall
+                    | Tile::Door { .. }
+                    | Tile::SecretDoor { .. }
             );
         match under {
             true => "ceiling",
@@ -69,12 +72,12 @@ impl SimulationWorld {
             tile if tile.is_pool() => "water",
             tile if tile.is_ice() => "ice",
             tile if tile.is_lava() => "lava",
-            Tile::Drawbridge { open: true } => "bridge",
-            Tile::Altar { .. } | Tile::HighAltar { .. } => "altar",
+            Tile::Drawbridge { open: true, .. } => "bridge",
+            Tile::Altar { .. } => "altar",
             Tile::Grave { .. } => "headstone",
             Tile::Fountain { .. } => "fountain",
             Tile::Stairs { .. } | Tile::BranchStairs { .. } | Tile::Ladder { .. } => "stairs",
-            Tile::Wall { .. } | Tile::SecretDoor { .. } => "wall",
+            Tile::Wall { .. } | Tile::DrawbridgeWall | Tile::SecretDoor { .. } => "wall",
             Tile::Door { .. } => "doorway",
             tile if tile.is_room() => "floor",
             _ => "ground",

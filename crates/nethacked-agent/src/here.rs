@@ -275,8 +275,16 @@ fn things_here(blind: bool, loc: nethacked_types::Locale) -> &'static str {
 /// C `invent.c dfeature_at`: the dungeon feature worth naming at `c`.
 fn dfeature_at(w: &SimulationWorld, c: Coord) -> Option<String> {
     match w.level.get_tile(c) {
-        Tile::Altar { align } => Some(altar_to(w, c, *align, false)),
-        Tile::HighAltar { align } => Some(altar_to(w, c, *align, true)),
+        Tile::Altar {
+            align,
+            sanctum: false,
+            ..
+        } => Some(altar_to(w, c, *align, false)),
+        Tile::Altar {
+            align,
+            sanctum: true,
+            ..
+        } => Some(altar_to(w, c, *align, true)),
         Tile::Stairs { up } | Tile::BranchStairs { up, .. } => Some(stairs_description(w, *up)),
         _ => w.dfeature_at(c),
     }

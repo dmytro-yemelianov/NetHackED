@@ -34,10 +34,7 @@ impl SimulationWorld {
         if auditory_scare {
             return true;
         }
-        let altar = matches!(
-            self.level.get_tile(c),
-            Tile::Altar { .. } | Tile::HighAltar { .. }
-        );
+        let altar = matches!(self.level.get_tile(c), Tile::Altar { .. });
         (altar && (mdat.glyph == 'V' || self.is_vampshifter(mon)))
             || self.sobj_at(K::SCR_SCARE_MONSTER, c)
             || (self.elbereth_guards(c, m) && mdat.id != Some(M::MINOTAUR))

@@ -35,9 +35,9 @@ impl SimulationWorld {
             _ if self.on_ladder(at) => AdjPit::Ladder,
             Tile::Fountain { .. } => AdjPit::Supporting("fountain"),
             Tile::Throne { .. } => AdjPit::Supporting("throne"),
-            Tile::Altar { .. } | Tile::HighAltar { .. } => AdjPit::Supporting("altar"),
+            Tile::Altar { .. } => AdjPit::Supporting("altar"),
             Tile::Stairs { .. } | Tile::BranchStairs { .. } => AdjPit::Supporting("stairs"),
-            Tile::Drawbridge { open: true } => AdjPit::Supporting("drawbridge"),
+            Tile::Drawbridge { open: true, .. } => AdjPit::Supporting("drawbridge"),
             _ => return Ok(()),
         };
         Err(Some(why))

@@ -346,12 +346,8 @@ fn look_here_tells_trap_feature_and_engraving() {
     assert_eq!(lines[lines.len() - 2..], burned);
 
     let mut w = lit_room();
-    w.level.set_tile(
-        HERO,
-        Tile::Altar {
-            align: nethacked_types::Alignment::Lawful,
-        },
-    );
+    w.level
+        .set_tile(HERO, Tile::altar(nethacked_types::Alignment::Lawful));
     let altar = session(w).look_here();
     assert!(
         altar[0].starts_with("There is an altar to ") && altar[0].ends_with(" (lawful) here."),

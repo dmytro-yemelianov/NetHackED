@@ -135,12 +135,7 @@ pub fn generate_minetown_level<R: Rng>(_rng: &mut R) -> MinetownLayout {
 
     // Altar placed inside Temple
     let altar_coord = Coord::new_unchecked(64, 7);
-    level.set_tile(
-        altar_coord,
-        Tile::Altar {
-            align: Alignment::Lawful,
-        },
-    );
+    level.set_tile(altar_coord, Tile::altar(Alignment::Lawful));
 
     // Priest stands directly in front of the altar
     let priest_coord = Coord::new_unchecked(64, 8);
@@ -270,7 +265,8 @@ mod tests {
         assert!(matches!(
             layout.level.get_tile(layout.altar_coord),
             Tile::Altar {
-                align: Alignment::Lawful
+                align: Alignment::Lawful,
+                ..
             }
         ));
         assert_eq!(layout.watchmen_coords.len(), 3);

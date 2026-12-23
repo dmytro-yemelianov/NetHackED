@@ -195,9 +195,7 @@ fn a_place_is_good_for_the_monsters_that_can_stand_there() {
         state: DoorState::Closed,
         trapped: false,
     };
-    let altar = Tile::Altar {
-        align: Alignment::Neutral,
-    };
+    let altar = Tile::altar(Alignment::Neutral);
     for (tile, goods, bads) in [
         (Tile::Room, &[M::JACKAL, M::DJINNI][..], &[][..]),
         (

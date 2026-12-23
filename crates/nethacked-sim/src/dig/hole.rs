@@ -61,7 +61,7 @@ impl SimulationWorld {
                 self.dryup(at, madeby_u, events);
             }
             Tile::Sink { .. } => self.breaksink(at, events),
-            Tile::Drawbridge { open: true } => {}
+            Tile::Drawbridge { open: true, .. } => {}
             _ => return self.is_drawbridge_wall(at).is_some(),
         }
         true
@@ -157,7 +157,7 @@ impl SimulationWorld {
         }
         if dug.old.is_furniture() && seen {
             let align = match dug.old {
-                Tile::Altar { align } | Tile::HighAltar { align } => {
+                Tile::Altar { align, .. } => {
                     Some(nethacked_i18n::t_align(align, Locale::En).to_lowercase())
                 }
                 _ => None,
@@ -309,8 +309,8 @@ impl SimulationWorld {
         let hard_rock = old.is_obstructed()
             && !matches!(old, Tile::SecretDoor { .. })
             && self.level.sq(at).nondiggable;
-        let bridge =
-            matches!(old, Tile::Drawbridge { open: true }) || self.is_drawbridge_wall(at).is_some();
+        let bridge = matches!(old, Tile::Drawbridge { open: true, .. })
+            || self.is_drawbridge_wall(at).is_some();
         // what a raised bridge spans counts as the square's liquid
         let under = self.db_under_typ(at).unwrap_or_else(|| old.clone());
         let loc = self.locale;
@@ -338,7 +338,7 @@ impl SimulationWorld {
         } else if matches!(old, Tile::Throne { .. }) {
             // these two are here for the wand of digging
             say(events, &Messages::dig_fail(DigFail::Throne, false, loc));
-        } else if matches!(old, Tile::Altar { .. } | Tile::HighAltar { .. }) {
+        } else if matches!(old, Tile::Altar { .. }) {
             say(events, &Messages::dig_fail(DigFail::Altar, false, loc));
         } else {
             // not modelled: the floor or ice under a raised drawbridge, which
