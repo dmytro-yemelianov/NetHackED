@@ -1,7 +1,8 @@
 //! A temple's priest (priest.c `priestini`), and the engine's own of Moloch's Sanctum.
 
 use nethacked_arena::{ActorId, DLevel, Epri, MCoord};
-use nethacked_data::MonsterSpeciesId as M;
+use nethacked_core::peace::A_NONE;
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_dungeon::room::ROOMOFFSET;
 use nethacked_types::{Coord, Tile};
 
@@ -20,8 +21,6 @@ mod tests;
 impl SimulationWorld {
     /// C `priestini(lvl, sroom, sx, sy, sanctum)`: the priest of the temple in room `sroom`,
     /// next to its altar at `shrine`, with his spellbooks. With `sanctum`, the high priest.
-    // not modelled: the high priest's Amulet (on_level of the sanctum_level): the engine's Sanctum has its
-    // own maker (M6c)
     // C: priest.c priestini
     pub(crate) fn priestini(
         &mut self,
@@ -62,6 +61,12 @@ impl SimulationWorld {
         m.is_peaceful = true;
         (m.mon.ispriest, m.mon.isminion, m.mon.msleeping) = (true, false, false);
         self.set_malign(priest); // mpeaceful may have changed
+        let here = self.u_uz();
+        let at_sanctum = (self.made_dungeon()).is_some_and(|d| d.topology.sanctum_level == here);
+        let none = matches!(&self.arena.actors[priest].mon.epri, Some(e) if e.shralign == A_NONE);
+        if sanctum && none && at_sanctum {
+            let _ = self.mongets(priest, K::AMULET_OF_YENDOR, events);
+        }
         self.priest_goodies(priest, events);
         Some(priest)
     }
