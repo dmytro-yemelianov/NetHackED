@@ -70,7 +70,7 @@ fn the_new_fields_survive_a_save_and_a_clone() {
         num_dunlevs: 25,
         ..DungeonDef::default()
     });
-    let (flags, zones) = (w.level.flags.clone(), w.level.exclusion_zones.clone());
+    let (flags, zones) = (w.level.flags, w.level.exclusion_zones.clone());
     let squares = tiles(&w);
     w.making_mut().xstart = 3;
 
