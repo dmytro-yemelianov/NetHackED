@@ -77,7 +77,7 @@ impl SimulationWorld {
     }
 
     // C: sp_lev.c lvlfill_solid
-    fn lvlfill_solid(&mut self, filling: i8, lit: i16) {
+    pub(crate) fn lvlfill_solid(&mut self, filling: i8, lit: i16) {
         // C's set_levltyp refuses what is no type of a square
         let Some(filling) = tile_of_typ(filling) else {
             return;

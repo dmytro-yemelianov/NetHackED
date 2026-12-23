@@ -190,9 +190,9 @@ impl SimulationWorld {
         loaded
     }
 
-    /// `load_special` after the file.
-    // C: sp_lev.c load_special
-    fn finish_special(&mut self, events: &mut Vec<GameEvent>) {
+    /// `load_special` after the file, and what `des.finalize_level` does as it does.
+    // C: sp_lev.c load_special, lspo_finalize_level
+    pub(crate) fn finish_special(&mut self, events: &mut Vec<GameEvent>) {
         self.link_doors_rooms();
         self.remove_boundary_syms();
         if self.coder_mut().check_inaccessibles {
