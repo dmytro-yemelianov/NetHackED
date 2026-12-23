@@ -11,16 +11,16 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
 | done | 2228 | 1705 | 523 | 18,277 | 64 | 536 |
-| M6b | 338 | 142 | 196 | 6,897 | 14 | 35 |
+| M6b | 338 | 142 | 196 | 6,897 | 13 | 35 |
 | M6c | 72 | 18 | 54 | 2,144 | 11 | 18 |
 | M7 | 990 | 366 | 624 | 28,173 | 260 | 184 |
 | M8 | 262 | 28 | 234 | 10,120 | 19 | 31 |
 | ui | 1185 | 176 | 1009 | 29,838 | 9 | 57 |
-| **all** | 5075 | 2435 | 2640 | 95,449 | 377 | 861 |
+| **all** | 5075 | 2435 | 2640 | 95,449 | 376 | 861 |
 
 ## The plan's tree (M6b)
 
-415 functions on the cards' **Ports** lines, 197 ported; 56 calls their Rust does not make and no marker excuses (18 observable, the rest silent; silent ones in italics); 28 unported functions they reach (1,397 C lines), 0 of them without an owner.
+415 functions on the cards' **Ports** lines, 197 ported; 55 calls their Rust does not make and no marker excuses (17 observable, the rest silent; silent ones in italics); 28 unported functions they reach (1,397 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -76,7 +76,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### E1
 
-55 ports, 54 ported, 16 missing calls, 1 unported functions reached.
+55 ports, 54 ported, 15 missing calls, 1 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -87,7 +87,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | nhlsel.c `l_selection_numpoints` | *`selection_getbounds`* |
 | nhlsel.c `l_selection_push_new` | *`selection_free`* |
 | nhlsel.c `l_selection_room` | *`selection_free`* |
-| selvar.c `selection_do_grow` | `random_wdir`, *`selection_free`*, *`selection_new`* |
+| selvar.c `selection_do_grow` | *`selection_free`*, *`selection_new`* |
 | selvar.c `selection_filter_mapchar` | *`selection_getbounds`* |
 | selvar.c `selection_filter_percent` | *`selection_getbounds`* |
 | selvar.c `selection_floodfill` | *`selection_free`* |
@@ -889,7 +889,7 @@ Silent calls are in italics.
 | restore.c `getlev` | *`Is_branchlev`*, *`ledger_no`*, *`on_level`*, *`place_monster`*, *`place_wsegs`*, *`rest_worm`*, *`set_malign`*, *`stairway_add`*, `peace_minded`, `rest_regions`, `set_ustuck` |
 | restore.c `restmonchn` | `next_ident`, `propagate` |
 | save.c `savemonchn` | *`dealloc_monst`* |
-| selvar.c `selection_do_grow` | *`selection_free`*, *`selection_new`*, `random_wdir` |
+| selvar.c `selection_do_grow` | *`selection_free`*, *`selection_new`* |
 | selvar.c `selection_filter_mapchar` | *`selection_getbounds`* |
 | selvar.c `selection_filter_percent` | *`selection_getbounds`* |
 | selvar.c `selection_floodfill` | *`selection_free`* |

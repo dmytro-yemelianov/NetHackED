@@ -55,6 +55,7 @@ SEEDED = {("erode_obj_text", "wipeout_text")}
 # table of functions `nhl_get_timertype` does not read; `dealloc_obj` frees what an object holds
 NO_CALL = {("picking_lock", "picklock"), ("picking_at", "picklock"), ("dipfountain", "delobj"),
            ("l_obj_gc", "obj_extract_self"),
+           ("selection_do_grow", "random_wdir"),  # its caller draws W_RANDOM's direction and hands it over
            *(("nhl_get_timertype", f) for f in ("rot_corpse", "rot_organic", "revive_mon", "zombify_mon",
                                                 "melt_ice_away"))}
 # A table of functions for Lua (`const DES: HostFns = &[("level_init", lspo_level_init), ...];`), and an entry
@@ -852,6 +853,7 @@ def seams(t, meta):
                 home.setdefault((f["file"], f["name"]), card)
     pt = t.plan_tree()
     makes_calls = {c for c, keys in pt.items() if keys and all(t.status(k) == "ported" for k in keys)}
+    makes_calls |= board_done(t.plan_label) or set()  # a done card may leave a port to a later milestone
 
     def later(y, x):
         wy, ly, oy = meta.get(y, (None, None, 0))
@@ -891,6 +893,9 @@ def seams(t, meta):
                 continue  # an engine port of C's name: `--calls`, or the plan's table in `check_seams`, reports it
             if written(t, k, g):
                 continue
+            there = t.r.ports.get(g, set()) | t.r.stubs.get(g, set())
+            if any(t.r.fns[i]["name"] in t.r.host_fns for i in there):
+                continue  # registered in a table: Lua calls it by its name
             done[g].append((k, f.get("sites", {}).get(g[1], [])))
             if meta[y][0] != 0:  # a wave 0 card lands before the lanes: its functions need no stub
                 stubs.setdefault(g, (y, set()))[1].add("X1")
