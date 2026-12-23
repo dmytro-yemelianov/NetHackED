@@ -122,8 +122,8 @@ impl SimulationWorld {
             }
             self.set_corpsenm(w.otmp, Some(mndx), self.birthplace());
         }
-        if w.d.zombify {
-            // C tests zombie_form's NON_PM for true: any monster's corpse
+        let zombie = crate::monmove::aggress::zombie_form(&self.ruleset.monsters[mndx]);
+        if w.d.zombify && zombie.is_some() {
             let _when = self.rn1(5, 10);
         }
     }

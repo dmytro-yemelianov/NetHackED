@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 1023 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 630 unported functions remain, with 516 calls among them.
+- **Graph.** 1664 mechanics functions. 1022 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 631 unported functions remain, with 517 calls among them.
 - **Clusters.** Strongly connected parts first: 1 with more than one function (2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C and M6A plans (below): at most 14 functions and 845.5 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6b, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -47,7 +47,7 @@ Each engine slice (lanes `bill`, `calls`, `cast`, `create`, `damage`, `death`, `
 | 2026-12-11-m4 | G1 | 20 | 822 | 65 | 0 |
 | 2026-12-11-m4 | G2 | 18 | 401 | 12 | 0 |
 | 2026-12-11-m4 | G3 | 5 | 197 | 3 | 1 |
-| 2026-12-11-m4 | K1 | 20 | 939 | 0 | 8 |
+| 2026-12-11-m4 | K1 | 20 | 941 | 0 | 8 |
 | 2026-12-11-m4 | K2 | 6 | 403 | 0 | 7 |
 | 2026-12-11-m4 | K3 | 1 | 239 | 0 | 2 |
 | 2026-12-11-m4 | Q1 | 14 | 1389 | 6 | 0 |
@@ -148,10 +148,10 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | M7 Content breadth | 35 | 225 | 17402 | 451 | 975 | 25 | 8 | 2 |
 | M8 Text, flavor and meta | 9 | 51 | 3202 | 12 | 48 | 3 | 6 | 0 |
 | unassigned, first called from M5 | 1 | 2 | 95 | 0 | 5 | 0 | 0 | 0 |
-| unassigned, first called from M7 | 11 | 89 | 4929 | 65 | 217 | 0 | 0 | 0 |
+| unassigned, first called from M7 | 11 | 90 | 4948 | 65 | 219 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 34 | 150 | 8992 | 123 | 353 | 0 | 0 | 0 |
-| all | 111 | 630 | 40134 | 875 | 1691 | | | |
+| all | 111 | 631 | 40153 | 875 | 1693 | | | |
 
 ## Calls against the milestone order
 
@@ -270,7 +270,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## Unassigned
 
-47 clusters, 243 functions, 14135 C lines, 188 draws, 575 messages.
+47 clusters, 244 functions, 14154 C lines, 188 draws, 577 messages.
 
 No parity row, scope file or area places these. *First called from* is the earliest milestone that calls one, directly or through other unassigned clusters; *Callers* are the clusters that call it from there.
 
@@ -279,7 +279,7 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-01 | pline.c: impossible, execplinehandler | 95 | 0 | 5 | M5 | M5-01 | - |
 | U-02 | apply.c: use_camera, use_towel, magic_whistled, use_leash, use_leash_core, mleashed_next2u, use_candle, snuff_candle, snuff_lit, catch_lit, light_cocktail, fig_transform, figurine_location_checks, use_figurine | 811 | 7 | 55 | M7 | M7-23, U-07 | - |
 | U-03 | zap.c: unturn_dead, unturn_you, obj_shudders, polyuse, create_polymon, lightdamage, wish_history_menu | 282 | 6 | 6 | M7 | M7-05, U-07 | - |
-| U-04 | do.c: doddrop, menu_drop; invent.c: ggetobj, reroll_menu, doperminv, repopulate_perminvent, doprgold, invdisp_nothing, display_cinventory, sync_perminvent | 602 | 0 | 16 | M7 | M7-01 | flow-ui: D droptype; flow-ui: $ showgold |
+| U-04 | do.c: doddrop, menu_drop; invent.c: ggetobj, reroll_menu, doperminv, repopulate_perminvent, doprgold, noarmor, invdisp_nothing, display_cinventory, sync_perminvent | 621 | 0 | 18 | M7 | M7-01 | flow-ui: D droptype; flow-ui: $ showgold; flow-ui: * seeall, " [ = ( ) see-worn |
 | U-05 | potion.c: make_vomiting, self_invis_message, ghost_from_bottle, peffect_hallucination, peffect_water, peffect_booze, peffect_enlightenment, peffect_invisibility, peffect_see_invisible, peffect_sleeping, peffect_sickness, peffect_confusion, peffect_blindness; zap.c: do_enlightenment_effect | 289 | 23 | 34 | M7 | M7-30, M7-32, M7-34 | - |
 | U-06 | uhitm.c: flash_hits_mon, light_hits_gremlin | 101 | 6 | 7 | M7 | U-07 | - |
 | U-07 | read.c: seffect_light, seffect_fire, seffect_earth, seffect_punishment, seffect_stinking_cloud, seffect_blank_paper, seffect_magic_mapping, seffect_mail, litroom, punish, do_stinking_cloud | 486 | 5 | 40 | M7 | M7-04, M7-05, M7-12 | - |

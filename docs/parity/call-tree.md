@@ -10,14 +10,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 1900 | 1392 | 508 | 17,597 | 45 | 436 |
+| done | 1900 | 1392 | 508 | 17,597 | 47 | 435 |
 | M6a | 328 | 313 | 15 | 688 | 8 | 99 |
 | M6b | 338 | 68 | 270 | 8,772 | 32 | 29 |
 | M6c | 72 | 18 | 54 | 2,144 | 9 | 18 |
 | M7 | 990 | 366 | 624 | 28,173 | 260 | 186 |
 | M8 | 262 | 28 | 234 | 10,120 | 19 | 31 |
-| ui | 1185 | 61 | 1124 | 32,488 | 9 | 49 |
-| **all** | 5075 | 2246 | 2829 | 99,982 | 382 | 848 |
+| ui | 1185 | 60 | 1125 | 32,504 | 9 | 49 |
+| **all** | 5075 | 2245 | 2830 | 99,998 | 384 | 847 |
 
 ## The plan's tree (M6a)
 
@@ -732,7 +732,7 @@ Silent calls are in italics.
 | invent.c `hold_another_object` | `obj_extract_self` |
 | invent.c `look_here` | *`can_reach_floor`*, *`on_level`*, *`t_at`*, `trapname` |
 | invent.c `loot_classify` | *`is_art`* |
-| invent.c `merged` | `obj_extract_self` |
+| invent.c `merged` | `obj_absorb`, `obj_extract_self`, `pudding_merge_message` |
 | light.c `do_light_sources` | *`get_obj_location`* |
 | lock.c `doforce` | *`set_occupation`* |
 | lock.c `doopen_indir` | *`recalc_block_point`* |
@@ -877,7 +877,7 @@ Silent calls are in italics.
 | muse.c `you_aggravate` | *`In_hell`*, *`on_level`* |
 | o_init.c `setgemprobs` | *`ledger_no`* |
 | objnam.c `doname_base` | *`artifact_light`*, *`count_contents`* |
-| objnam.c `readobjnam` | *`consume_oeaten`*, *`genus`*, *`is_quest_artifact`*, *`nartifact_exist`*, *`zombie_form`*, `obj_extract_self` |
+| objnam.c `readobjnam` | *`consume_oeaten`*, *`genus`*, *`is_quest_artifact`*, *`nartifact_exist`*, `obj_extract_self` |
 | options.c `initoptions_finish` | *`on_level`* |
 | pager.c `look_at_monster` | *`dmgtype_fromattack`*, *`sticks`* |
 | pager.c `lookat` | *`altarmask_at`*, *`on_level`*, `look_at_object`, `trap_description` |

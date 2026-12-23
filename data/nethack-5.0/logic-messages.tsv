@@ -1654,87 +1654,87 @@ insight.c	2943	list_vanquished	pline	No creatures have been vanquished.
 insight.c	3125	list_genocided	pline	No creatures have been genocided%s.
 insight.c	3395	mstatusline	pline	Status of %s (%s, %s): Level %d HP %d(%d) AC %d%s.
 insight.c	3485	ustatusline	pline	Status of %s (%s): Level %d HP %d(%d) AC %d%s.
-invent.c	941	merged	pline	You learn more about your items by comparing them.
-invent.c	1040	addinv_core2	pline	You decipher the label on %s.
-invent.c	1234	hold_another_object	pline	<drop_fmt>
-invent.c	1297	hold_another_object	pline	<drop_fmt>
-invent.c	1704	mime_action	You	mime %s%s%s something%s%s.
-invent.c	1913	getobj	You	don't have anything %sto %s.
-invent.c	1941	getobj	pline	No count allowed with this command.
-invent.c	1952	getobj	pline1	<Never_mind>
-invent.c	1991	getobj	pline1	<Never_mind>
-invent.c	2012	getobj	You	cannot %s gold.
-invent.c	2023	getobj	pline_The	LRS would be very interested to know you have that much.
-invent.c	2041	getobj	You	only have %ld%s%s.
-invent.c	2045	getobj	You	%s.
-invent.c	2059	getobj	You	don't have that object.
-invent.c	2064	getobj	You	don't have that many! You have only %ld.
-invent.c	2119	silly_thing	pline	Use the '%s' command to %s %s%s.
-invent.c	2128	silly_thing	pline_The	Amulet doesn't like being called names.
-invent.c	2130	silly_thing	pline	<silly_thing_to>
-invent.c	2216	ggetobj	You	have nothing to %s.
-invent.c	2307	ggetobj	pline	Not applicable.
-invent.c	2314	ggetobj	You	are not wielding anything.
-invent.c	2317	ggetobj	You	are not wearing rings.
-invent.c	2320	ggetobj	You	are not wearing an amulet.
-invent.c	2323	ggetobj	You	are not wearing a blindfold.
-invent.c	2341	ggetobj	You	don't have any %c's.
-invent.c	2531	askchain	pline	That was all.
-invent.c	2533	askchain	pline	No applicable objects.
-invent.c	2686	menu_identify	pline	That was all.
-invent.c	2689	menu_identify	pline1	<thats_enough_tries>
-invent.c	2692	menu_identify	pline	Choose an item; use ESC to decline.
-invent.c	2719	identify_pack	You	have already identified %s of your possessions.
-invent.c	2836	doperminv	pline	Persistent inventory display is not supported by '%s'.
-invent.c	2840	doperminv	pline	Persistent inventory ('perm_invent' option) is not presently enabled.
-invent.c	2845	doperminv	pline	Persistent inventory display is empty.
-invent.c	2887	prinv	pline	%s%s%s%s
-invent.c	3141	display_pickinv	pline	%s.
-invent.c	3677	dounpaid	pline1	<xprname(otmp, distant_name(otmp, doname), carried(otmp) ? otmp->invlet : CONTAINED_SYM, TRUE, cost, 0L)>
-invent.c	3775	dounpaid	You	aren't carrying any unpaid items but there %s %d %s.
-invent.c	3845	dotypeinv	You	aren't carrying anything.
-invent.c	3947	dotypeinv	pline	No used-up objects%s.
-invent.c	3955	dotypeinv	You	are not carrying any unpaid objects.
-invent.c	4002	dotypeinv	You	have no %sobjects%s.
-invent.c	4143	look_here	You	%s to %s what is lying in %s.
-invent.c	4158	look_here	You	%s no objects here.
-invent.c	4174	look_here	There	is %s%s%s here.
-invent.c	4190	look_here	You	try to feel what is here.
-invent.c	4198	look_here	You	try to feel what is on it.
-invent.c	4207	look_here	You	try to feel what is %s%s.
-invent.c	4215	look_here	pline	But you can't reach it!
-invent.c	4244	look_here	pline1	<fbuf>
-invent.c	4247	look_here	You	%s no objects here.
-invent.c	4254	look_here	pline1	<fbuf>
-invent.c	4257	look_here	There	is %s object here.
-invent.c	4259	look_here	There	are %s%s objects here.
-invent.c	4267	look_here	pline	%s %s%s.
-invent.c	4280	look_here	pline1	<fbuf>
-invent.c	4282	look_here	You	%s here %s.
-invent.c	4352	feel_cockatrice	You	touched %s with your bare %s.
-invent.c	4355	feel_cockatrice	pline	Touching %s is a fatal mistake...
-invent.c	4528	doprgold	pline	%s.
-invent.c	4532	doprgold	You	are carrying a total of %ld %s.
-invent.c	4534	doprgold	You	have no money.
-invent.c	4553	doprwep	You	are %s.
-invent.c	4581	noarmor	You	are not wearing any armor.
-invent.c	4594	noarmor	You	are not wearing armor but have %s embedded in your skin.
-invent.c	4645	doprring	You	are not wearing any rings.
-invent.c	4682	dopramulet	You	are not wearing an amulet.
-invent.c	4731	doprtool	You	are not using any tools.
-invent.c	4753	doprinuse	You	are not wearing or wielding anything.
-invent.c	4989	doorganize	You	aren't carrying anything %s.
-invent.c	5025	adjust_split	pline1	<Never_mind>
+invent.c	942	merged	pline	You learn more about your items by comparing them.
+invent.c	1041	addinv_core2	pline	You decipher the label on %s.
+invent.c	1235	hold_another_object	pline	<drop_fmt>
+invent.c	1298	hold_another_object	pline	<drop_fmt>
+invent.c	1705	mime_action	You	mime %s%s%s something%s%s.
+invent.c	1914	getobj	You	don't have anything %sto %s.
+invent.c	1942	getobj	pline	No count allowed with this command.
+invent.c	1953	getobj	pline1	<Never_mind>
+invent.c	1992	getobj	pline1	<Never_mind>
+invent.c	2013	getobj	You	cannot %s gold.
+invent.c	2024	getobj	pline_The	LRS would be very interested to know you have that much.
+invent.c	2042	getobj	You	only have %ld%s%s.
+invent.c	2046	getobj	You	%s.
+invent.c	2060	getobj	You	don't have that object.
+invent.c	2065	getobj	You	don't have that many! You have only %ld.
+invent.c	2120	silly_thing	pline	Use the '%s' command to %s %s%s.
+invent.c	2129	silly_thing	pline_The	Amulet doesn't like being called names.
+invent.c	2131	silly_thing	pline	<silly_thing_to>
+invent.c	2217	ggetobj	You	have nothing to %s.
+invent.c	2308	ggetobj	pline	Not applicable.
+invent.c	2315	ggetobj	You	are not wielding anything.
+invent.c	2318	ggetobj	You	are not wearing rings.
+invent.c	2321	ggetobj	You	are not wearing an amulet.
+invent.c	2324	ggetobj	You	are not wearing a blindfold.
+invent.c	2342	ggetobj	You	don't have any %c's.
+invent.c	2532	askchain	pline	That was all.
+invent.c	2534	askchain	pline	No applicable objects.
+invent.c	2687	menu_identify	pline	That was all.
+invent.c	2690	menu_identify	pline1	<thats_enough_tries>
+invent.c	2693	menu_identify	pline	Choose an item; use ESC to decline.
+invent.c	2720	identify_pack	You	have already identified %s of your possessions.
+invent.c	2837	doperminv	pline	Persistent inventory display is not supported by '%s'.
+invent.c	2841	doperminv	pline	Persistent inventory ('perm_invent' option) is not presently enabled.
+invent.c	2846	doperminv	pline	Persistent inventory display is empty.
+invent.c	2888	prinv	pline	%s%s%s%s
+invent.c	3142	display_pickinv	pline	%s.
+invent.c	3678	dounpaid	pline1	<xprname(otmp, distant_name(otmp, doname), carried(otmp) ? otmp->invlet : CONTAINED_SYM, TRUE, cost, 0L)>
+invent.c	3776	dounpaid	You	aren't carrying any unpaid items but there %s %d %s.
+invent.c	3846	dotypeinv	You	aren't carrying anything.
+invent.c	3948	dotypeinv	pline	No used-up objects%s.
+invent.c	3956	dotypeinv	You	are not carrying any unpaid objects.
+invent.c	4003	dotypeinv	You	have no %sobjects%s.
+invent.c	4144	look_here	You	%s to %s what is lying in %s.
+invent.c	4159	look_here	You	%s no objects here.
+invent.c	4175	look_here	There	is %s%s%s here.
+invent.c	4191	look_here	You	try to feel what is here.
+invent.c	4199	look_here	You	try to feel what is on it.
+invent.c	4208	look_here	You	try to feel what is %s%s.
+invent.c	4216	look_here	pline	But you can't reach it!
+invent.c	4245	look_here	pline1	<fbuf>
+invent.c	4248	look_here	You	%s no objects here.
+invent.c	4255	look_here	pline1	<fbuf>
+invent.c	4258	look_here	There	is %s object here.
+invent.c	4260	look_here	There	are %s%s objects here.
+invent.c	4268	look_here	pline	%s %s%s.
+invent.c	4281	look_here	pline1	<fbuf>
+invent.c	4283	look_here	You	%s here %s.
+invent.c	4353	feel_cockatrice	You	touched %s with your bare %s.
+invent.c	4356	feel_cockatrice	pline	Touching %s is a fatal mistake...
+invent.c	4547	doprgold	pline	%s.
+invent.c	4551	doprgold	You	are carrying a total of %ld %s.
+invent.c	4553	doprgold	You	have no money.
+invent.c	4572	doprwep	You	are %s.
+invent.c	4600	noarmor	You	are not wearing any armor.
+invent.c	4613	noarmor	You	are not wearing armor but have %s embedded in your skin.
+invent.c	4664	doprring	You	are not wearing any rings.
+invent.c	4701	dopramulet	You	are not wearing an amulet.
+invent.c	4750	doprtool	You	are not using any tools.
+invent.c	4772	doprinuse	You	are not wearing or wielding anything.
+invent.c	5008	doorganize	You	aren't carrying anything %s.
 invent.c	5044	adjust_split	pline1	<Never_mind>
-invent.c	5053	adjust_split	pline	%s at least 1.
-invent.c	5055	adjust_split	pline	%s less than %ld.
-invent.c	5161	doorganize_core	pline1	<Never_mind>
-invent.c	5164	doorganize_core	pline	Only gold coins may be moved into the '%c' slot.
-invent.c	5176	doorganize_core	pline	Select an inventory slot letter.
-invent.c	5249	doorganize_core	Your	pack is too full.
-invent.c	5509	display_binventory	There	%s %s under the %s here.
-invent.c	5631	sync_perminvent	pline	%s could not be enabled.
-invent.c	5632	sync_perminvent	pline	%s needs a terminal that is at least %dx%d, yours is %dx%d.
+invent.c	5063	adjust_split	pline1	<Never_mind>
+invent.c	5072	adjust_split	pline	%s at least 1.
+invent.c	5074	adjust_split	pline	%s less than %ld.
+invent.c	5180	doorganize_core	pline1	<Never_mind>
+invent.c	5183	doorganize_core	pline	Only gold coins may be moved into the '%c' slot.
+invent.c	5195	doorganize_core	pline	Select an inventory slot letter.
+invent.c	5268	doorganize_core	Your	pack is too full.
+invent.c	5528	display_binventory	There	%s %s under the %s here.
+invent.c	5650	sync_perminvent	pline	%s could not be enabled.
+invent.c	5651	sync_perminvent	pline	%s needs a terminal that is at least %dx%d, yours is %dx%d.
 lock.c	81	picklock	pline	This doorway has no door.
 lock.c	84	picklock	You	cannot lock an open door.
 lock.c	87	picklock	pline	This door is broken.

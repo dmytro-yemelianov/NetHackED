@@ -30,7 +30,7 @@ impl SimulationWorld {
     // C: invent.c mergable
     pub fn mergable(&self, otmp: ItemId, obj: ItemId) -> bool {
         // fail if already the same object
-        otmp != obj && self.same_stack(otmp, obj)
+        otmp != obj && self.same_stack(otmp, obj, false)
     }
 
     /// Whether a part split off `obj` would go back into its rest: C's
@@ -38,12 +38,13 @@ impl SimulationWorld {
     /// split the stack stands for both.
     // C: part of mergable (invent.c)
     pub(super) fn part_mergable(&self, obj: ItemId) -> bool {
-        self.same_stack(obj, obj)
+        self.same_stack(obj, obj, true)
     }
 
     /// `mergable` but for its first test, that the two are not one object.
+    /// `split`: they are the two halves of the last split.
     // C: part of mergable (invent.c)
-    fn same_stack(&self, otmp: ItemId, obj: ItemId) -> bool {
+    fn same_stack(&self, otmp: ItemId, obj: ItemId, split: bool) -> bool {
         let (Some(a), Some(b)) = (self.arena.items.get(otmp), self.arena.items.get(obj)) else {
             return false;
         };
@@ -75,7 +76,7 @@ impl SimulationWorld {
         if is_pudding(otyp) {
             return false;
         }
-        self.same_state(otmp, obj, otyp) && self.same_rest(otmp, obj, otyp)
+        self.same_state(otmp, obj, otyp) && self.same_rest(otmp, obj, otyp, split)
     }
 
     /// `mergable`'s tests of price, charges, food and what is known by sight.
@@ -111,16 +112,17 @@ impl SimulationWorld {
 
     /// `mergable`'s tests of species, timers, candles, names and artifacts.
     // C: invent.c mergable
-    fn same_rest(&self, otmp: ItemId, obj: ItemId, otyp: Option<K>) -> bool {
+    fn same_rest(&self, otmp: ItemId, obj: ItemId, otyp: Option<K>, split: bool) -> bool {
         let (a, b) = (&self.arena.items[otmp], &self.arena.items[obj]);
         let species = self.corpsenm(obj);
         if matches!(otyp, Some(K::CORPSE | K::EGG | K::TIN)) && self.corpsenm(otmp) != species {
             return false;
         }
-        // hatching eggs don't merge; ditto for revivable corpses. An egg with
-        // a species has C's hatching timer, which the engine draws but does
-        // not keep (M7)
-        if (otyp == Some(K::EGG) && species.is_some())
+        // hatching eggs don't merge, but for the halves of the last split (C
+        // splitting_obj_exception); revivable corpses don't merge. An egg
+        // with a species has C's hatching timer, which the engine draws but
+        // does not keep (M7)
+        if (otyp == Some(K::EGG) && species.is_some() && !split)
             || (otyp == Some(K::CORPSE) && species.is_some_and(|m| self.is_reviver(m)))
         {
             return false;
@@ -195,6 +197,29 @@ impl SimulationWorld {
         if !self.mergable(otmp, obj) {
             return false;
         }
+        self.merge_into(otmp, obj, events);
+        true
+    }
+
+    /// `merged` of the two halves of the last split, which C knows by
+    /// `context.objsplit`: hatching eggs go back together too.
+    // C: invent.c splitting_obj_exception
+    pub(crate) fn merged_split(
+        &mut self,
+        otmp: ItemId,
+        obj: ItemId,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let merges = otmp != obj && self.same_stack(otmp, obj, true);
+        if merges {
+            self.merge_into(otmp, obj, events);
+        }
+        merges
+    }
+
+    /// `merged` once the two are known to agree.
+    // C: part of merged (invent.c)
+    fn merge_into(&mut self, otmp: ItemId, obj: ItemId, events: &mut Vec<GameEvent>) {
         let part = self.arena.items[obj].clone();
         let invent = ItemLocation::CarriedBy(self.player_id);
         let stack = &mut self.arena.items[otmp];
@@ -235,7 +260,6 @@ impl SimulationWorld {
             say(events, Messages::learn_by_comparing(self.locale));
         }
         self.obfree_into(obj, Some(otmp));
-        true
     }
 
     /// Objects can be identified by comparing them: `otmp` takes what was

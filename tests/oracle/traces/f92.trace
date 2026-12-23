@@ -64,14 +64,19 @@ level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
 level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level doors n=0
+level dest updest=[8,5,8,5,-1,-1,-1,-1] dndest=[8,5,8,5,-1,-1,-1,-1]
 level stair 16,6 up=1 ladder=0 to=7,5 traversed=0
+level floor 61 60 59 57 55
+level regions n=0 list=[]
+level timers n=0 list=[]
 sq 19 3 typ=25 flags=0 lit=1 pile=[{"o_id":55,"otyp":461,"quan":8,"spe":0,"corpsenm":0,"owt":8,"known":1,"age":1}]
 sq 19 4 typ=25 flags=0 lit=1 pile=[{"o_id":57,"otyp":461,"quan":8,"spe":0,"corpsenm":0,"owt":8,"known":1,"age":1}]
 sq 19 5 typ=25 flags=0 lit=1 pile=[{"o_id":59,"otyp":461,"quan":8,"spe":0,"corpsenm":0,"owt":8,"known":1,"age":1}]
 sq 19 6 typ=25 flags=0 lit=1 pile=[{"o_id":60,"otyp":461,"quan":8,"spe":0,"corpsenm":0,"owt":8,"known":1,"age":1}]
 sq 19 7 typ=25 flags=0 lit=1 pile=[{"o_id":61,"otyp":461,"quan":8,"spe":0,"corpsenm":0,"owt":8,"known":1,"age":1}]
 mon 54 mnum=92 species=92 cham=-1 x=20 y=5 mux=0 muy=0 mhp=12 mhpmax=12 m_lev=2 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
-hero x=8 y=5 dnum=0 dlevel=1 hp=300 hpmax=300 ulevel=1 str=17 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=62 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=29 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":48,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":50,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":51,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":53,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+hero x=8 y=5 dnum=0 dlevel=1 hp=300 hpmax=300 ulevel=1 str=17 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=62 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=29 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=11 dex=13 con=16 cha=9 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":48,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":50,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":51,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":53,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
 vitals 92 born=1 died=0 flags=0
 cmd key m
 cmd key s
@@ -140,10 +145,10 @@ cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
 rng rnd(12)=10 @mdig_tunnel dig.c:1418
 mon 54 x=19 y=6 mux=8 muy=5 movement=0 mtrack=[[20,5],[0,0],[0,0],[0,0]]
-hero umovement=0
+hero umovement=0 mon_moving=1
 call mpickstuff 54
 rng rnd(2)=2 @next_ident mkobj.c:521
-msg The rock mole picks up 7 gems.
+msg The rock mole picks up a gem.
 sq 19 6 pile=[{"o_id":60,"otyp":461,"quan":7,"spe":0,"corpsenm":0,"owt":7,"known":1,"age":1}]
 mon 54 misc_worn_check=536870912 minvent=[{"o_id":62,"otyp":461,"quan":1,"spe":0,"corpsenm":0,"owt":1,"known":1,"age":1}]
 hero ident=64
@@ -152,7 +157,7 @@ rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(12)=5 @mcalcmove mon.c:1164
 rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(79)=56 @moveloop_core allmain.c:360
-hero moves=12 umovement=12 track={"cnt":11,"pnt":11,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=12 umovement=12 mon_moving=0 track={"cnt":11,"pnt":11,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 cmd key m
 cmd key s
 rng rn2(12)=10 @mcalcmove mon.c:1164
@@ -182,10 +187,10 @@ cmd key m
 cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
 mon 54 movement=0 misc_worn_check=0
-hero umovement=0
+hero umovement=0 mon_moving=1
 call mpickstuff 54
 rng rnd(2)=1 @next_ident mkobj.c:521
-msg The rock mole picks up 6 gems.
+msg The rock mole picks up a gem.
 sq 19 6 pile=[{"o_id":60,"otyp":461,"quan":6,"spe":0,"corpsenm":0,"owt":6,"known":1,"age":1}]
 mon 54 misc_worn_check=536870912 minvent=[{"o_id":62,"otyp":461,"quan":2,"spe":0,"corpsenm":0,"owt":2,"known":1,"age":1}]
 hero ident=65
@@ -194,7 +199,7 @@ rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(79)=23 @moveloop_core allmain.c:360
-hero moves=17 umovement=12 track={"cnt":16,"pnt":16,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=17 umovement=12 mon_moving=0 track={"cnt":16,"pnt":16,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 cmd key m
 cmd key s
 rng rn2(12)=2 @mcalcmove mon.c:1164
@@ -206,10 +211,10 @@ cmd key m
 cmd key s
 rng rn2(5)=4 @distfleeck monmove.c:538
 mon 54 movement=0 misc_worn_check=0
-hero umovement=0
+hero umovement=0 mon_moving=1
 call mpickstuff 54
 rng rnd(2)=2 @next_ident mkobj.c:521
-msg The rock mole picks up 5 gems.
+msg The rock mole picks up a gem.
 sq 19 6 pile=[{"o_id":60,"otyp":461,"quan":5,"spe":0,"corpsenm":0,"owt":5,"known":1,"age":1}]
 mon 54 misc_worn_check=536870912 minvent=[{"o_id":62,"otyp":461,"quan":3,"spe":0,"corpsenm":0,"owt":3,"known":1,"age":1}]
 hero ident=67
@@ -218,7 +223,7 @@ rng rn2(5)=4 @distfleeck monmove.c:538
 rng rn2(12)=10 @mcalcmove mon.c:1164
 rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(79)=68 @moveloop_core allmain.c:360
-hero moves=19 umovement=12 track={"cnt":18,"pnt":18,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=19 umovement=12 mon_moving=0 track={"cnt":18,"pnt":18,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 cmd key m
 cmd key s
 rng rn2(12)=3 @mcalcmove mon.c:1164
@@ -237,10 +242,10 @@ cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
 mon 54 movement=0 misc_worn_check=0
-hero umovement=0
+hero umovement=0 mon_moving=1
 call mpickstuff 54
 rng rnd(2)=1 @next_ident mkobj.c:521
-msg The rock mole picks up 4 gems.
+msg The rock mole picks up a gem.
 sq 19 6 pile=[{"o_id":60,"otyp":461,"quan":4,"spe":0,"corpsenm":0,"owt":4,"known":1,"age":1}]
 mon 54 misc_worn_check=536870912 minvent=[{"o_id":62,"otyp":461,"quan":4,"spe":0,"corpsenm":0,"owt":4,"known":1,"age":1}]
 hero ident=68
@@ -249,7 +254,7 @@ rng rn2(5)=1 @distfleeck monmove.c:538
 rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(79)=78 @moveloop_core allmain.c:360
-hero moves=22 umovement=12 track={"cnt":21,"pnt":21,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=22 umovement=12 mon_moving=0 track={"cnt":21,"pnt":21,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 cmd key m
 cmd key s
 rng rn2(12)=4 @mcalcmove mon.c:1164
@@ -279,10 +284,10 @@ cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
 mon 54 movement=0 misc_worn_check=0
-hero umovement=0
+hero umovement=0 mon_moving=1
 call mpickstuff 54
 rng rnd(2)=2 @next_ident mkobj.c:521
-msg The rock mole picks up 3 gems.
+msg The rock mole picks up a gem.
 sq 19 6 pile=[{"o_id":60,"otyp":461,"quan":3,"spe":0,"corpsenm":0,"owt":3,"known":1,"age":1}]
 mon 54 misc_worn_check=536870912 minvent=[{"o_id":62,"otyp":461,"quan":5,"spe":0,"corpsenm":0,"owt":5,"known":1,"age":1}]
 hero ident=70
@@ -292,7 +297,7 @@ rng rn2(12)=5 @mcalcmove mon.c:1164
 rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(79)=45 @moveloop_core allmain.c:360
 rng rn2(31)=4 @moveloop_core allmain.c:415
-hero moves=27 umovement=12 track={"cnt":26,"pnt":26,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=27 umovement=12 mon_moving=0 track={"cnt":26,"pnt":26,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 cmd key m
 cmd key s
 rng rn2(12)=1 @mcalcmove mon.c:1164
@@ -304,10 +309,10 @@ cmd key m
 cmd key s
 rng rn2(5)=1 @distfleeck monmove.c:538
 mon 54 movement=0 misc_worn_check=0
-hero umovement=0
+hero umovement=0 mon_moving=1
 call mpickstuff 54
 rng rnd(2)=2 @next_ident mkobj.c:521
-msg The rock mole picks up 2 gems.
+msg The rock mole picks up a gem.
 sq 19 6 pile=[{"o_id":60,"otyp":461,"quan":2,"spe":0,"corpsenm":0,"owt":2,"known":1,"age":1}]
 mon 54 misc_worn_check=536870912 minvent=[{"o_id":62,"otyp":461,"quan":6,"spe":0,"corpsenm":0,"owt":6,"known":1,"age":1}]
 hero ident=72
@@ -317,12 +322,12 @@ rng rn2(12)=1 @mcalcmove mon.c:1164
 rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(79)=45 @moveloop_core allmain.c:360
 mon 54 movement=12
-hero moves=29 umovement=12 track={"cnt":28,"pnt":28,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=29 umovement=12 mon_moving=0 track={"cnt":28,"pnt":28,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
 mon 54 movement=0 misc_worn_check=0
-hero umovement=0
+hero umovement=0 mon_moving=1
 call mpickstuff 54
 rng rnd(2)=1 @next_ident mkobj.c:521
 msg The rock mole picks up a gem.
@@ -335,7 +340,7 @@ rng rn2(12)=9 @mcalcmove mon.c:1164
 rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(19)=16 @exercise attrib.c:509
 rng rn2(79)=43 @moveloop_core allmain.c:360
-hero moves=30 umovement=12 track={"cnt":29,"pnt":29,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=30 umovement=12 mon_moving=0 track={"cnt":29,"pnt":29,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 cmd key m
 cmd key s
 rng rn2(12)=4 @mcalcmove mon.c:1164
@@ -359,7 +364,7 @@ cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
 mon 54 movement=0 misc_worn_check=0
-hero umovement=0
+hero umovement=0 mon_moving=1
 call mpickstuff 54
 msg The rock mole picks up a gem.
 sq 19 6 pile=[]
@@ -369,7 +374,7 @@ rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(79)=50 @moveloop_core allmain.c:360
-hero moves=34 umovement=12 track={"cnt":33,"pnt":33,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=34 umovement=12 mon_moving=0 track={"cnt":33,"pnt":33,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 cmd key m
 cmd key s
 rng rn2(12)=1 @mcalcmove mon.c:1164
@@ -383,10 +388,10 @@ rng rn2(5)=0 @distfleeck monmove.c:538
 rng rn2(32)=17 @m_move monmove.c:1963
 rng rnd(12)=9 @mdig_tunnel dig.c:1418
 mon 54 y=7 movement=0 mtrack=[[19,6],[20,5],[0,0],[0,0]] misc_worn_check=0
-hero umovement=0
+hero umovement=0 mon_moving=1
 call mpickstuff 54
 rng rnd(2)=2 @next_ident mkobj.c:521
-msg The rock mole picks up 7 gems.
+msg The rock mole picks up a gem.
 sq 19 7 pile=[{"o_id":61,"otyp":461,"quan":7,"spe":0,"corpsenm":0,"owt":7,"known":1,"age":1}]
 mon 54 misc_worn_check=536870912 minvent=[{"o_id":62,"otyp":461,"quan":9,"spe":0,"corpsenm":0,"owt":9,"known":1,"age":1}]
 hero ident=75
@@ -395,7 +400,7 @@ rng rn2(5)=2 @distfleeck monmove.c:538
 rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(79)=29 @moveloop_core allmain.c:360
-hero moves=36 umovement=12 track={"cnt":35,"pnt":35,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
+hero moves=36 umovement=12 mon_moving=0 track={"cnt":35,"pnt":35,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
 cmd key m
 cmd key s
 rng rn2(12)=5 @mcalcmove mon.c:1164
@@ -723,8 +728,8 @@ hero moves=79 track={"cnt":78,"pnt":78,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]
 cmd key m
 cmd key s
 rng rn2(5)=3 @distfleeck monmove.c:538
-rng rnd(20)=13 @mattacku mhitu.c:806
-rng d(1,6)=2 @hitmu mhitu.c:1187
+rng rnd(20)=13 @mattacku mhitu.c:810
+rng d(1,6)=2 @hitmu mhitu.c:1191
 msg The rock mole bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
@@ -737,8 +742,8 @@ hero hp=298 moves=80 track={"cnt":79,"pnt":79,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5
 cmd key m
 cmd key s
 rng rn2(5)=0 @distfleeck monmove.c:538
-rng rnd(20)=4 @mattacku mhitu.c:806
-rng d(1,6)=3 @hitmu mhitu.c:1187
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(1,6)=3 @hitmu mhitu.c:1191
 msg The rock mole bites!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269

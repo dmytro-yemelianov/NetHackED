@@ -101,8 +101,7 @@ impl WishData {
     }
 
     /// Skips a gender word of `len` bytes, or takes it out of the text when
-    /// C comes back to the text before it. C looks for the word in lower case
-    /// there, and loops forever on "corpse of a Female gnome".
+    /// C comes back to the text before it.
     // C: objnam.c readobjnam_preparse
     fn skip_gender(&mut self, len: usize, take_out: bool) {
         if take_out {
