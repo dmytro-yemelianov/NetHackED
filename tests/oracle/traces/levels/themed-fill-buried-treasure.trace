@@ -38,8 +38,9 @@ level dgn dungeon 8 name="The Tutorial" proto="" fill="" themes="" flags=132 ent
 level dgn branches list=[[6,2,0,1,7,5,1],[1,0,0,4,2,1,0],[3,0,0,6,4,4,1],[2,3,0,12,3,1,0],[0,1,0,27,1,1,0],[5,0,1,10,6,3,1],[4,3,9,21,5,1,0]]
 level dgn levels list=[["oracle",0,5,0,32],["rogue",0,16,0,8],["medusa",0,25,4,16],["castle",0,27,0,0],["valley",1,1,0,0],["asmodeus",1,6,0,0],["juiblex",1,7,0,0],["baalz",1,8,0,0],["orcus",1,10,0,0],["wizard1",1,14,0,0],["wizard2",1,15,0,0],["wizard3",1,16,0,0],["fakewiz1",1,19,0,0],["fakewiz2",1,21,0,0],["sanctum",1,23,0,0],["minetn",2,4,7,1],["minend",2,8,3,0],["Val-strt",3,1,0,0],["Val-loca",3,3,0,0],["Val-goal",3,6,0,0],["soko1",4,1,2,0],["soko2",4,2,2,0],["soko3",4,3,2,0],["soko4",4,4,2,0],["knox",5,1,0,0],["tower1",6,1,0,0],["tower2",6,2,0,0],["tower3",6,3,0,0],["astral",7,1,0,0],["water",7,2,0,0],["fire",7,3,0,0],["air",7,4,0,0],["earth",7,5,0,0],["dummy",7,6,0,0],["tut-1",8,1,0,16],["tut-2",8,2,0,16]]
 cmd mklv The_Dungeons_of_Doom 6
-level drawhash n=100 hash=0xa5044e46230fecd7
-level drawhash n=49 hash=0xa51e7f855f036560
+rng rn2(3)=1 @getbones bones.c:645
+level drawhash n=100 hash=0x93c995d6017d38f9
+level drawhash n=48 hash=0x49247aacab4b135a
 msg oracle kit: themed fill made
 level drawhash n=100 hash=0x48de1233d66829b6
 level drawhash n=100 hash=0xa0f7ba5fa7741035

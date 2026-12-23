@@ -38,15 +38,17 @@ level dgn dungeon 8 name="The Tutorial" proto="" fill="" themes="" flags=132 ent
 level dgn branches list=[[6,2,0,1,7,5,1],[1,0,0,3,2,1,0],[3,0,0,9,4,4,1],[2,3,0,14,3,1,0],[0,1,0,28,1,1,0],[5,0,1,10,6,3,1],[4,3,9,18,5,1,0]]
 level dgn levels list=[["oracle",0,8,0,32],["bigrm",0,11,13,0],["rogue",0,15,0,8],["medusa",0,25,4,16],["castle",0,28,0,0],["valley",1,1,0,0],["asmodeus",1,2,0,0],["juiblex",1,5,0,0],["baalz",1,6,0,0],["orcus",1,14,0,0],["wizard1",1,15,0,0],["wizard2",1,16,0,0],["wizard3",1,17,0,0],["fakewiz2",1,19,0,0],["fakewiz1",1,22,0,0],["sanctum",1,24,0,0],["minetn",2,3,7,1],["minend",2,9,3,0],["Val-strt",3,1,0,0],["Val-loca",3,3,0,0],["Val-goal",3,5,0,0],["soko1",4,1,2,0],["soko2",4,2,2,0],["soko3",4,3,2,0],["soko4",4,4,2,0],["knox",5,1,0,0],["tower1",6,1,0,0],["tower2",6,2,0,0],["tower3",6,3,0,0],["astral",7,1,0,0],["water",7,2,0,0],["fire",7,3,0,0],["air",7,4,0,0],["earth",7,5,0,0],["dummy",7,6,0,0],["tut-1",8,1,0,16],["tut-2",8,2,0,16]]
 cmd mklv The_Dungeons_of_Doom 6
-level drawhash n=100 hash=0x136984a93a395135
-level drawhash n=100 hash=0xcf9a6a34ad7c1ece
-level drawhash n=100 hash=0x452b7709210c2f61
-level drawhash n=100 hash=0x76832186c5dec779
-level drawhash n=100 hash=0xb5956da60da0bc6b
-level drawhash n=100 hash=0xde2b7a516199dcd6
-level drawhash n=100 hash=0x8dd8fc8046d5e936
-level drawhash n=100 hash=0x065348e30931195e
-level drawhash n=37 hash=0x715dafedae93b143
+level drawhash n=1 hash=0xc37a746c29e3b1ba
+rng rn2(3)=2 @getbones bones.c:645
+level drawhash n=100 hash=0x27cd2693a4c49681
+level drawhash n=100 hash=0xeb797af5315d913e
+level drawhash n=100 hash=0x9c92ac65bcf67c15
+level drawhash n=100 hash=0xb68488dd973b7c2e
+level drawhash n=100 hash=0x816d7711e4a14c46
+level drawhash n=100 hash=0x95915cd7a3871edd
+level drawhash n=100 hash=0x94c039ca99183406
+level drawhash n=100 hash=0xdd13c3ae7af44fce
+level drawhash n=35 hash=0x266e8e48fd07e9fe
 msg oracle kit: themed room made
 level drawhash n=100 hash=0x87ea25fbc5ea3464
 level drawhash n=100 hash=0xa790de125bd43389

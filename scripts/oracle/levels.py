@@ -29,6 +29,9 @@ def fnv(text):
 
 # draws a scenario's `@want` reads, kept as lines in a compacted trace
 KEPT = ("@flip_level_rnd ", "@create_maze ")
+# `getbones` is the first draw of a level: the draws before it are the game's (a
+# replay leaves them out), so no hashed run may hold both
+FIRST = "@getbones "
 
 
 def compact(text, cap):
@@ -46,7 +49,10 @@ def compact(text, cap):
             run.clear()
 
     for ln in text.splitlines():
-        if ln.startswith("rng ") and not any(k in ln for k in KEPT):
+        if ln.startswith("rng ") and FIRST in ln:
+            flush()
+            out.append(ln)
+        elif ln.startswith("rng ") and not any(k in ln for k in KEPT):
             run.append(ln.split()[1] + "\n")
             if len(run) == 100:
                 flush()
