@@ -15,7 +15,7 @@ impl SimulationWorld {
     pub(crate) fn back_on_ground(&mut self, rescued: bool, events: &mut Vec<GameEvent>) {
         let over = self.levitation() || self.flying();
         let here = self.hero_coord();
-        // not modelled: ice_descr, "thin ice" by the time it has left (M6b);
+        // not modelled: ice_descr, "thin ice" by the time it has left (M7);
         // flags.verbose off, "Back" (M8)
         let surf = match self.level.get_tile(here).is_ice() {
             true => "ice",
@@ -53,7 +53,9 @@ impl SimulationWorld {
             Some(line) => self.say_flagged(events, line, PlnMsg::BackOnGround),
             None => self.back_on_ground(true, events),
         }
-        // not modelled: update_lastseentyp and iflags.prev_decor, which only
-        // the option mention_decor reads (M8)
+        let here = self.hero_coord();
+        self.update_lastseentyp(here.x as i32, here.y as i32);
+        // not modelled: iflags.prev_decor, which only the option mention_decor
+        // reads (M8)
     }
 }

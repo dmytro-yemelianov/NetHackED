@@ -121,6 +121,30 @@ class StoredTraceTests(unittest.TestCase):
         self.assertEqual(missing, [])
 
 
+class CompactTests(unittest.TestCase):
+    def test_no_hashed_run_holds_getbones_and_the_games_draws(self):
+        text = ("rng rn2(100)=1 @obj_resists zap.c:1\n"
+                "rng rn2(3)=0 @getbones bones.c:2\n"
+                "rng rn2(5)=2 @makelevel mklev.c:3\n")
+        out = record.levels.compact(text, 0).splitlines()
+        self.assertEqual([ln.split()[1][:5] for ln in out],
+                         ["drawh", "rn2(3", "drawh"])
+
+    def test_a_hashed_run_hashes_a_draw_through_a_pointer_as_rn2(self):
+        lines = [record.levels.compact(f"rng {f}(5)=1 @? ?:0\n", 0)
+                 for f in ("RND", "rn2")]
+        self.assertEqual(lines[0], lines[1])
+
+    def test_a_hashed_run_has_a_short_hash_of_every_draw(self):
+        text = "".join(f"rng rn2(5)={i} @makelevel mklev.c:3\n"
+                       for i in (1, 2))
+        line = record.levels.compact(text, 0).strip()
+        each = line.split(" each=")[1]
+        self.assertEqual(len(each), 4)
+        self.assertNotEqual(each[:2], each[2:])
+        self.assertEqual(each[:2], record.levels.short("rn2(5)=1\n"))
+
+
 class TerrainSubjects(unittest.TestCase):
     """O1 (M6a): `@nowizard` leaves C's own behaviour in the teleport traces."""
 

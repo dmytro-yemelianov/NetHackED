@@ -2,13 +2,12 @@
 //! enlightenment, vanquished and genocided species, conduct and the dungeon
 //! overview, each as C words it in its final (past tense) form.
 
-use nethacked_core::{builds_up, shown_level};
 use nethacked_data::get_pantheon_for_role;
 use nethacked_data::roles::race_stats;
 use nethacked_i18n::{an, makeplural, t_align, t_monster, Messages};
 use nethacked_sim::progress::newuexp;
-use nethacked_sim::{attr_text, Attr, EndHow, GameEnd, SimulationWorld};
-use nethacked_types::{Alignment, BranchId, Locale};
+use nethacked_sim::{attr_text, Attr, EndHow, GameEnd, GameEvent, SimulationWorld};
+use nethacked_types::{Alignment, Locale};
 
 use crate::rip::{dnum, hero_name};
 use crate::save::Greeting;
@@ -242,53 +241,20 @@ pub(crate) fn conduct_page(w: &SimulationWorld) -> Vec<String> {
     out
 }
 
-/// C `print_mapseen`'s "<- You %s here." key: "are" after an ascension,
-/// "left" (from) after an escape, else "were".
-fn here_word(how: EndHow) -> &'static str {
-    match how {
-        EndHow::Ascended => "are",
-        EndHow::Escaped => "left",
-        _ => "were",
-    }
+/// The overview as the engine tells it at the end of a game.
+// C: end.c disclose, dump_everything
+pub(crate) fn overview_page(w: &mut SimulationWorld, end: &GameEnd) -> Vec<String> {
+    let why = if end.how >= EndHow::Panicked { 1 } else { 2 };
+    let mut events = Vec::new();
+    w.show_overview(why, end.how as i32, &mut events);
+    lines_of_events(events)
 }
 
-// C: dungeon.c show_overview (final): every level the hero has been on, by
-// dungeon; the features C lists per level are not modelled
-pub(crate) fn overview_page(w: &SimulationWorld, end: &GameEnd) -> Vec<String> {
-    let loc = w.locale;
-    let here = (dnum(w.current_branch), w.shown_level());
-    let mut seen: Vec<(i32, i32)> = w
-        .stored_levels
-        .iter()
-        .map(|((b, d), _)| (dnum(*b), shown_level(*b, *d)))
-        .chain([here])
-        .collect();
-    seen.sort_unstable();
-    seen.dedup();
-    let mut out = Vec::new();
-    for dn in seen
-        .iter()
-        .map(|(d, _)| *d)
-        .collect::<std::collections::BTreeSet<_>>()
-    {
-        let levels: Vec<i32> = seen
-            .iter()
-            .filter(|(d, _)| *d == dn)
-            .map(|(_, l)| *l)
-            .collect();
-        // C print_mapseen: the name alone while the deepest level reached
-        // is the entry level (the sim enters each dungeon at its first)
-        let (lo, hi) = (levels[0], levels[levels.len() - 1]);
-        let span = (hi != lo).then_some((lo, hi));
-        let up = [BranchId::Sokoban, BranchId::VladsTower]
-            .iter()
-            .any(|b| dnum(*b) == dn && builds_up(*b));
-        let name = Messages::dungeon_name(dn, loc);
-        out.push(Messages::overview_dungeon(name, span, up, loc));
-        for l in levels {
-            let mark = ((dn, l) == here).then(|| here_word(end.how));
-            out.push(Messages::overview_level(l, mark, loc));
-        }
-    }
-    out
+/// The lines the engine said.
+pub(crate) fn lines_of_events(events: Vec<GameEvent>) -> Vec<String> {
+    let text = |e| match e {
+        GameEvent::LogMessage { text } => Some(text),
+        _ => None,
+    };
+    events.into_iter().filter_map(text).collect()
 }

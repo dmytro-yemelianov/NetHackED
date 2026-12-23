@@ -558,11 +558,11 @@ def c_ident(toks, where):
 
 
 def table_rows(path, decl, cols, kinds, terminator=True, line=None):
-    """Rows of a C table as dicts: `cols` names the cells, `kinds` (str, obj, class, int) reads each."""
+    """Rows of a C table as dicts: `cols` names the cells, `kinds` (str, char, obj, class, int) reads each."""
     rel = f"src/{path.name}"
     rows, line = c_rows(path, decl, line)
     where = f"{rel}:{line} {decl}"
-    read = {"str": c_str, "obj": c_ident, "class": c_ident}
+    read = {"str": c_str, "obj": c_ident, "class": c_ident, "char": lambda t, w: chr(char_code(t[0], w))}
     out = []
     for r in rows:
         cells = r if r and isinstance(r[0], list) else [r]
@@ -1197,13 +1197,50 @@ def indexed(calls, first, what):
     return calls
 
 
+def rogue_class_syms():
+    """C `def_r_oc_syms[]` (drawing.c): the Rogue level's object symbols by class, row 0 first."""
+    m = re.search(r"def_r_oc_syms\[MAXOCLASSES\]\s*=\s*\{(.*?)\};", (C / "src" / "drawing.c").read_text(), re.S)
+    if not m:
+        die("drawing.c: no def_r_oc_syms")
+    syms = class_syms()
+    items = re.findall(r"'(?:\\.|[^'])+'|\w+", re.sub(r"/\*.*?\*/", "", m[1], flags=re.S))
+    return [chr(char_code(x, "drawing.c")) if x.startswith("'") else syms[x] for x in items]
+
+
+def rogue_map_syms():
+    """C `init_rogue_symbols` (symbols.c): the map symbols the Rogue level changes."""
+    body = re.search(r"^init_rogue_symbols\(void\)\n\{(.*?)^\}", (C / "src" / "symbols.c").read_text(), re.M | re.S)
+    if not body:
+        die("symbols.c: no init_rogue_symbols")
+    out = {}
+    for m in re.finditer(r"((?:gr\.rogue_syms\[S_\w+\]\s*=\s*)+)('.')\s*;", body[1]):
+        for name in re.findall(r"\[(S_\w+)\]", m[1]):
+            out[name] = chr(char_code(m[2], "symbols.c"))
+    if not out:
+        die("symbols.c: init_rogue_symbols changes no map symbol")
+    return out
+
+
+def altar_colors():
+    """C `enum altar_colors` (display.h) without USE_GENERAL_ALTAR_COLORS, which nothing defines."""
+    text = (INC / "display.h").read_text()
+    body = re.search(r"enum altar_colors \{(.*?)\};", text, re.S)
+    if not body:
+        die("display.h: no enum altar_colors")
+    plain = re.sub(r"#if defined\(USE_GENERAL_ALTAR_COLORS\).*?#else", "", body[1], flags=re.S)
+    return [{"id": m[1], "color": m[2].removeprefix("CLR_").lower(), "src": "include/display.h"}
+            for m in re.finditer(r"altar_color_(\w+)\s*=\s*(CLR_\w+)", plain)]
+
+
 def object_classes():
     """C `def_oc_syms[]` (drawing.c): OBJCLASS rows of defsym.h; row 0 is a placeholder."""
     out = []
+    rogue = rogue_class_syms()
     for c in indexed(defsym_calls("OBJCLASS", "OBJCLASS2"), 1, "OBJCLASS"):
         w = c["src"]
         rec = {"id": c["basename"][0].lower(), "symbol": chr(char_code(c["ch"][0], w)),
-               "name": scalar(c["name"], w), "explanation": scalar(c["explain"], w), "src": w}
+               "name": scalar(c["name"], w), "explanation": scalar(c["explain"], w),
+               "rogue_symbol": rogue[len(out) + 1], "src": w}
         if OBJ_GLYPH.get(rec["id"]) != rec["symbol"]:
             die(f"{w}: {rec['id']} symbol disagrees with the OBJCLASS line scan")
         out.append(rec)
@@ -1223,11 +1260,14 @@ def monster_classes():
 def map_symbols():
     """C `defsyms[]` (drawing.c): PCHAR and PCHAR2 rows of defsym.h, by `S_` index."""
     out = []
+    rogue = rogue_map_syms()
     for c in indexed(defsym_calls("PCHAR", "PCHAR2"), 0, "PCHAR"):
         w = c["src"]
         out.append({"id": c["sym"][0], "symbol": chr(char_code(c["ch"][0], w)),
                     "explanation": scalar(c["desc"], w), "color": color(scalar(c["clr"], w), w),
                     "src": w})
+        if c["sym"][0] in rogue:
+            out[-1]["rogue_symbol"] = rogue[c["sym"][0]]
     return out
 
 
@@ -1525,51 +1565,59 @@ def wizard_tables(mons):
     return {"wizapp": rows}
 
 
-def quest_texts():
-    """`angel_cuss` and `demon_cuss` of the `common` table of dat/quest.lua (cuss, wizard.c:846), in C's order."""
-    path = C / "dat" / "quest.lua"
-    lines = path.read_text().split("\n")
-    start = next((i for i, l in enumerate(lines) if l == "   common = {"), None)
-    if start is None:
-        die("quest.lua: no common table")
-    out = {}
-    for name in ("angel_cuss", "demon_cuss"):
-        head = next((i for i in range(start, len(lines)) if lines[i] == f"      {name} = {{"), None)
-        if head is None:
-            die(f"quest.lua: no {name}")
-        recs = []
-        for i in range(head + 1, len(lines)):
-            if lines[i] == "      },":
-                break
-            m = re.fullmatch(r'         "((?:[^"\\]|\\.)*)",', lines[i])
-            if not m:
-                die(f"dat/quest.lua:{i + 1}: cannot read {lines[i]!r}")
-            text = re.sub(r"\\(.)", lambda e: lua_escape(e[1], i + 1), m[1])
-            recs.append({"value": text, "src": f"dat/quest.lua:{i + 1}"})
-        else:
-            die(f"quest.lua: {name} is not closed")
-        out[name] = recs
-    return out
+def engrave_tables():
+    """`rubouts[]` of engrave.c (:66): what a worn character turns into, in C's order."""
+    rows = table_rows(C / "src" / "engrave.c", "rubouts[]", ["from", "to"], ["char", "str"], terminator=False)
+    if len({r["from"] for r in rows}) != len(rows) or not all(r["to"] for r in rows):
+        die("engrave.c: rubouts[] has a character twice, or one with no substitute")
+    return {"rubouts": rows}
+
+
+def padlines(lines):
+    """makedefs' padline: each (text, src) padded with `_` to MD_PAD_RUMORS bytes, its newline the last
+    of them. C draws rn2 of the sum of those lengths (get_rnd_line), so the layout is part of the data."""
+    pad = re.search(r"#define MD_PAD_RUMORS (\d+)u", (C / "include" / "global.h").read_text())
+    if not pad:
+        die("global.h: no MD_PAD_RUMORS")
+    width = int(pad[1]) - 1
+    return [{"value": t + "_" * max(0, width - len(t.encode())), "src": s} for t, s in lines]
+
+
+def rnd_access_file(name, file):
+    """dat/<file> as makedefs writes it (do_rnd_access_file): the default line first, then every line
+    that is not a comment or empty. Its grep leaves out what `^?NAME` to `^.` keeps for an option:
+    MAIL, the one named, is off in the game of the traces (sys/unix/hints/macOS.500: NOMAIL)."""
+    src = (C / "util" / "makedefs.c").read_text().split("\n")
+    at = next((i for i, l in enumerate(src) if f"do_rnd_access_file({name}" in l), None)
+    if at is None:
+        die(f"makedefs.c: no do_rnd_access_file({name}")
+    default = next((m for l in src[at:at + 6] if (m := re.fullmatch(r'\s*"([^"]*)",', l))), None)
+    if not default:
+        die(f"makedefs.c: no default line of {name}")
+    lines = [(default[1], "util/makedefs.c:%d" % (src.index(default[0]) + 1))]
+    writing = True
+    for i, line in enumerate((C / "dat" / file).read_text().split("\n")):
+        if line.startswith("^"):
+            if line not in ("^?MAIL", "^."):
+                die(f"{file}:{i + 1}: {line!r} of makedefs' grep is not known")
+            writing = line == "^."
+        elif writing and line and not line.startswith("#"):
+            lines.append((line, f"dat/{file}:{i + 1}"))
+    return padlines(lines)
 
 
 def epitaphs():
-    """dat/epitaph.txt as makedefs writes it (do_rnd_access_file, padline): the default line first, then
-    every line that is not a comment or empty, each with its newline padded with `_` to MD_PAD_RUMORS
-    bytes. C draws rn2 of the sum of those lengths (get_rnd_line), so the layout is part of the data."""
-    src = (C / "util" / "makedefs.c").read_text().split("\n")
-    at = next((i for i, l in enumerate(src) if "do_rnd_access_file(EPITAPHFILE" in l), None)
-    if at is None:
-        die("makedefs.c: no do_rnd_access_file(EPITAPHFILE")
-    default = next((m for l in src[at:at + 6] if (m := re.fullmatch(r'\s*"([^"]*)",', l))), None)
-    pad = re.search(r"#define MD_PAD_RUMORS (\d+)u", (C / "include" / "global.h").read_text())
-    if not default or not pad:
-        die("makedefs.c or global.h: no default epitaph or MD_PAD_RUMORS")
-    lines = [(default[1], "util/makedefs.c:%d" % (src.index(default[0]) + 1))]
-    for i, line in enumerate((C / "dat" / "epitaph.txt").read_text().split("\n")):
-        if line and not line.startswith("#"):
-            lines.append((line, f"dat/epitaph.txt:{i + 1}"))
-    width = int(pad[1]) - 1  # the newline is the last byte
-    return {"epitaphs": [{"value": t + "_" * max(0, width - len(t.encode())), "src": s} for t, s in lines]}
+    return {"epitaphs": rnd_access_file("EPITAPHFILE", "epitaph.txt")}
+
+
+def rumors():
+    """The two halves of the rumors file (read_rumors_file: every line, comments too), and the random
+    engravings."""
+    half = {}
+    for table, file in (("true_rumors", "rumors.tru"), ("false_rumors", "rumors.fal")):
+        text = (C / "dat" / file).read_text().removesuffix("\n").split("\n")
+        half[table] = padlines([(line, f"dat/{file}:{i + 1}") for i, line in enumerate(text)])
+    return {**half, "engravings": rnd_access_file("ENGRAVEFILE", "engrave.txt")}
 
 
 # (table, file, C name, declaration line): the shopkeepers' names (shknam.c) and the texts of the
@@ -1599,12 +1647,6 @@ def shop_tables():
             die(f"{file}:{line}: {name} is empty")
         out[name] = rows
     return out
-
-
-def lua_escape(ch, line):
-    if ch in '"\\\'':
-        return ch
-    die(f"dat/quest.lua:{line}: unknown Lua escape \\{ch}")
 
 
 def circles():
@@ -1683,7 +1725,8 @@ def main():
                                        "object class symbols from src/drawing.c def_oc_syms[]"),
         "monster_classes.toml": to_toml("monster_class", monster_classes(),
                                         "monster class symbols from src/drawing.c def_monsyms[]"),
-        "map_symbols.toml": to_toml("map_symbol", map_symbols(), "map symbols from src/drawing.c defsyms[]"),
+        "map_symbols.toml": to_toml_tables("map symbols from src/drawing.c defsyms[]",
+                                           ("map_symbol", map_symbols()), ("altar_color", altar_colors())),
         "colors.toml": to_toml("color", colors(), "colour indices from include/color.h"),
         "grammar.toml": to_toml_tables(
             "word lists the naming and grammar code reads (objnam.c, do_name.c, read.c, eat.c, invent.c, "
@@ -1700,8 +1743,10 @@ def main():
             *attack_tables(mons).items()),
         "circles.toml": to_toml_tables("circles of sight from src/vision.c", *circles().items()),
         "wizard_tables.toml": to_toml_tables("tables of wizard.c (wizapp)", *wizard_tables(mons).items()),
-        "quest_texts.toml": to_toml_tables("cuss lines of dat/quest.lua common (wizard.c cuss)", *quest_texts().items()),
+        "engrave_tables.toml": to_toml_tables("tables of engrave.c (rubouts)", *engrave_tables().items()),
         "epitaphs.toml": to_toml_tables("epitaphs of dat/epitaph.txt in makedefs' layout", *epitaphs().items()),
+        "rumors.toml": to_toml_tables("rumors and random engravings (dat/rumors.tru, rumors.fal, engrave.txt) in "
+                                      "makedefs' layout", *rumors().items()),
         "shop_tables.toml": to_toml_tables("shopkeeper names and sound texts (shknam.c, sounds.c, priest.c)",
                                            *shop_tables().items()),
         **u_init_files(objs, mons, arts),

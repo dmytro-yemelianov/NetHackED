@@ -1,4 +1,6 @@
 //! P09 literal/native fixtures from released C 16ff5911, not production helpers.
+#[path = "support/made.rs"]
+mod support_made;
 use nethacked_arena::{ActorId, ItemLocation};
 use nethacked_core::energy::{hero_movement_gain, monster_movement_gain};
 use nethacked_core::inventory::EncumbranceTier as Tier;
@@ -531,16 +533,20 @@ fn public_cache_departure_save_and_arrival_preserve_remaining_credit() {
     w.arena.actors[id].movement = 23;
     w.level.stairs_down = Coord::new_unchecked(6, 5);
     w.level.stairs_up = Coord::new_unchecked(5, 5);
-    w.level
-        .set_tile(w.level.stairs_down, Tile::Stairs { up: false });
-    w.level
-        .set_tile(w.level.stairs_up, Tile::Stairs { up: true });
+    let way = w.level.stairs_down;
+    support_made::stairs_at(&mut w, way, false);
+    let way = w.level.stairs_up;
+    support_made::stairs_at(&mut w, way, true);
     w.arena.actors[w.player_id].coord = w.level.stairs_down;
+    let mut below = w.level.clone();
+    // its up stairs lead to the level she leaves
+    let up = below.stairs.iter_mut().find(|s| s.up).unwrap();
+    up.tolev = (BranchId::DungeonsOfDoom as i16, 1);
     w.stored_levels.push((
         (BranchId::DungeonsOfDoom, 2),
         StoredLevel {
             tmstamp: 0,
-            level: w.level.clone(),
+            level: below,
             monsters: vec![],
             items: vec![],
         },

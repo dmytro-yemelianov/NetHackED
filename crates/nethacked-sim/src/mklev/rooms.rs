@@ -3,27 +3,47 @@
 
 use nethacked_dungeon::room::{FILL_NONE, FILL_NORMAL, MAXNROFROOMS, ROOMOFFSET};
 use nethacked_dungeon::{Rect, Room, RoomType};
-use nethacked_types::{Coord, Tile, COLNO, ROWNO};
+use nethacked_types::{Coord, Tile, WallType, COLNO, ROWNO};
 
 use super::create::RoomSpec;
+use super::qsort::qsort;
+use crate::events::GameEvent;
+use crate::splev::lua::State;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
     /// C `makerooms()`: rooms in the free rectangles until none is left, and once, when there
-    /// are enough, a place for a vault.
-    // not modelled: the themed rooms of themerms.lua (M6b)
+    /// are enough, a place for a vault. A dungeon with themes makes its rooms by them; their
+    /// state is given back for `themerooms_post_level_generate`.
     // C: mklev.c makerooms
-    pub fn makerooms(&mut self) {
-        let mut tried_vault = false;
+    pub fn makerooms(&mut self, events: &mut Vec<GameEvent>) -> Option<State> {
+        let mut themes = self.load_themes(events);
+        if let Some(state) = &mut themes {
+            self.create_des_coder();
+            self.call_themes(state, "pre_themerooms_generate", events);
+        }
+        let (mut tried_vault, mut themeroom_tries) = (false, 0);
         while self.level.rooms.len() < MAXNROFROOMS - 1 && self.rnd_rect().is_some() {
-            if self.level.rooms.len() >= MAXNROFROOMS / 6 && self.rn2(2) != 0 && !tried_vault {
+            let enough = self.level.rooms.len() >= MAXNROFROOMS / 6;
+            if enough && self.rn2(2) != 0 && !tried_vault {
                 tried_vault = true;
                 // C's create_vault leaves the vault's corner in gv.vault_x, gv.vault_y
                 self.create_room(RoomSpec::VAULT);
-            } else {
-                if !self.create_room(RoomSpec::ORDINARY) {
-                    break;
+            } else if let Some(state) = &mut themes {
+                if !self.call_themes(state, "themerooms_generate", events) {
+                    themes = None; // C panics; here the rest are rooms without themes
+                    continue;
                 }
+                if self.making_mut().themeroom_failed {
+                    let tries = themeroom_tries;
+                    themeroom_tries += 1;
+                    if tries > 10 || self.level.rooms.len() >= MAXNROFROOMS / 6 {
+                        break;
+                    }
+                }
+            } else if !self.create_room(RoomSpec::ORDINARY) {
+                break;
+            } else {
                 // F198: C's own game makes this room through themerms.lua's des.room, whose
                 // build_room (sp_lev.c:2824) topologizes and fills it; C's mklev without
                 // themes does neither.
@@ -32,6 +52,11 @@ impl SimulationWorld {
                 self.level.rooms[idx].needfill = FILL_NORMAL;
             }
         }
+        if let Some(state) = &mut themes {
+            self.reset_xystart_size();
+            self.call_themes(state, "post_themerooms_generate", events);
+        }
+        themes
     }
 
     /// C `add_room(lowx, lowy, hix, hiy, lit, rtype, special)`: room `nroom` of the level.
@@ -60,7 +85,7 @@ impl SimulationWorld {
         rtype: i8,
         special: bool,
     ) {
-        let k = self.mklev_globals.subrooms.len();
+        let k = self.level.subrooms.len();
         let room = self.do_room_or_subroom(
             MAXNROFROOMS + 1 + k,
             (lowx, lowy, hix, hiy),
@@ -69,16 +94,15 @@ impl SimulationWorld {
             special,
             false,
         );
-        self.mklev_globals.subrooms.push(room);
-        self.mklev_globals.nsubroom += 1;
-        let parent = &mut self.level.rooms[proom];
+        self.level.subrooms.push(room);
+        // it may be a subroom itself
+        let parent = self.level.room_mut(proom).expect("a room of the level");
         parent.sbrooms[parent.nsubrooms as usize] = k as i8;
         parent.nsubrooms += 1;
     }
 
     /// C `do_room_or_subroom(croom, lowx, lowy, hix, hiy, lit, rtype, special, is_room)`: the
     /// room `idx`, lit or not, walled with floor unless `special`.
-    // not modelled: a subroom's walls joined to its room's (wallification, M6b)
     // C: mklev.c do_room_or_subroom
     fn do_room_or_subroom(
         &mut self,
@@ -106,12 +130,16 @@ impl SimulationWorld {
         let mut room = Room::new(walls, RoomType::Normal).with_dark(!lit);
         room.roomnoidx = idx as i8;
         room.rtype = rtype;
-        room.orig_rtype = rtype;
         room.fdoor = self.level.doors.len() as i32;
         room.needfill = FILL_NONE;
         room.needjoining = !special;
         if !special {
             self.wall_room(&walls, is_room);
+            if !is_room {
+                // a subroom: its walls join its room's
+                let (x1, y1, x2, y2) = (lowx - 1, lowy - 1, hix + 1, hiy + 1);
+                self.wallification(x1 as i32, y1 as i32, x2 as i32, y2 as i32);
+            }
         }
         room
     }
@@ -146,10 +174,14 @@ impl SimulationWorld {
             }
         }
         if is_room {
-            // C's TLCORNER, TRCORNER, BLCORNER, BRCORNER: the engine's corners are upright
-            for (x, y) in [(r.x1, r.y1), (r.x2, r.y1), (r.x1, r.y2), (r.x2, r.y2)] {
+            for (x, y, typ) in [
+                (r.x1, r.y1, WallType::TlCorner),
+                (r.x2, r.y1, WallType::TrCorner),
+                (r.x1, r.y2, WallType::BlCorner),
+                (r.x2, r.y2, WallType::BrCorner),
+            ] {
                 let at = Coord::new_unchecked(x, y);
-                self.level.set_tile(at, Tile::Wall { horizontal: false });
+                self.level.set_tile(at, Tile::Wall { typ });
             }
         }
     }
@@ -157,16 +189,15 @@ impl SimulationWorld {
     /// C `levl[x][y].typ = horizontal ? HWALL : VWALL; levl[x][y].horizontal = horizontal`.
     fn set_wall(&mut self, x: usize, y: usize, horizontal: bool) {
         let at = Coord::new_unchecked(x, y);
-        self.level.set_tile(at, Tile::Wall { horizontal });
+        self.level.set_tile(at, Tile::wall(horizontal));
         self.level.sq.entry(at).or_default().horizontal = horizontal;
     }
 
     /// C `sort_rooms()`: the rooms from left to right, and each square's room number after
-    /// them. C's `qsort` is not stable: two rooms of one `lx` may come out either way.
+    /// them. Two rooms of one `lx` come out as C's `qsort` leaves them.
     // C: mklev.c sort_rooms
     pub fn sort_rooms(&mut self) {
-        // C's qsort by the sign of the comparison
-        self.level.rooms.sort_by(|x, y| mkroom_cmp(x, y).cmp(&0));
+        qsort(&mut self.level.rooms, &|x, y| mkroom_cmp(x, y).cmp(&0));
         let mut ri = [0u8; MAXNROFROOMS + 1];
         for (i, room) in self.level.rooms.iter().enumerate() {
             ri[room.roomnoidx as usize] = i as u8;

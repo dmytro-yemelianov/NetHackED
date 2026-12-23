@@ -5,7 +5,7 @@ use nethacked_arena::ActorId;
 use nethacked_data::mondata::{cant_drown, is_rider, slithy};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as Pm};
 use nethacked_i18n::{an, EngulfLine, Messages};
-use nethacked_types::{Attack, AttackType};
+use nethacked_types::{Attack, AttackType, Tile};
 
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
@@ -244,8 +244,7 @@ impl SimulationWorld {
 
     /// C `mhitm_ad_wrap`'s hero as the target: the attacker swings around
     /// her, then drowns her in its pool or crushes her.
-    // not modelled: Swimming (M7); body_part(LEG) of a polymorphed form (M7);
-    // Medusa's and the Plane of Water's pools, which are never a moat (M6c)
+    // not modelled: Swimming (M7); body_part(LEG) of a polymorphed form (M7)
     // C: part of uhitm.c mhitm_ad_wrap
     fn wrap_mhitu(
         &mut self,
@@ -279,7 +278,11 @@ impl SimulationWorld {
         if held {
             let c = self.arena.actors[magr].coord;
             if self.is_pool(c) && !self.hero_amphibious() && !self.breathless() {
-                let moat = self.level.get_tile(c).is_moat();
+                let tile = self.level.get_tile(c);
+                let moat = *tile != Tile::Pool
+                    && !tile.is_waterwall()
+                    && !self.at_level(self.dungeon.topology.medusa_level)
+                    && !self.is_waterlevel();
                 say(events, &Messages::drowns_you(&view, self.locale)); // urgent_pline
                 let ptr = self.mdat(magr);
                 let pm = crate::monnam::mon_pmname(ptr, &self.arena.actors[magr]);

@@ -2,7 +2,6 @@
 //! card T2.
 
 use nethacked_arena::ActorId;
-use nethacked_core::branch::builds_up;
 use nethacked_data::mondata::ceiling_hider;
 use nethacked_data::monsters::MonsterSize;
 use nethacked_i18n::{DontFall, Messages};
@@ -10,6 +9,7 @@ use nethacked_types::{Coord, TrapType};
 
 use super::effects::TRAP_EFFECT_FINISHED;
 use crate::carry_over::utotype;
+use crate::dungeon::d_level;
 use crate::events::GameEvent;
 use crate::mtrap::mintrapflags::{FORCETRAP, TOOKPLUNGE};
 use crate::world::{say, SimulationWorld};
@@ -144,34 +144,30 @@ impl SimulationWorld {
             .then_some(DontFall::FitThrough)
     }
 
-    /// `fall_through`'s destination: the trap's level, or the next one. The
-    /// level numbers of a branch that builds up run the other way than C's.
-    // not modelled: Is_stronghold, whose trap doors lead to the Valley
-    // (find_hell, M6b)
+    /// `fall_through`'s destination: the trap's level, or the next one.
     // C: trap.c fall_through
     fn falls_to(&mut self, td: bool, controlled_flight: bool, events: &mut Vec<GameEvent>) {
         let (branch, uz) = (self.current_branch, self.dunlev());
-        let up = builds_up(branch);
         let here = self.hero_coord();
+        let castle = self.Is_stronghold();
         let record = self.level.traps.get(&here).filter(|_| td);
         let dlevel = match record.and_then(|t| t.dst) {
             // don't fall beyond the bottom, in case this came from a bones
             // file with different dungeon size
             Some((_, dlevel)) => self.clamp_hole_destination((branch, dlevel.max(1) as usize)),
-            None if up => uz - 1,
             None => uz + 1,
         };
-        let dist = match up {
-            true => uz as i32 - dlevel as i32,
-            false => dlevel as i32 - uz as i32,
-        };
-        if dist > 1 {
+        let dist = dlevel as i32 - uz as i32;
+        if dist > 1 && !castle {
             let line = Messages::down_a_shaft(controlled_flight, dist, self.locale);
             say(events, &line);
         }
         let above = (!td).then(|| Messages::hole_above_closes(self.ceiling(here), self.locale));
         let how = if self.flying() { 0 } else { utotype::FALLING };
-        let dst = (branch as i16, dlevel as i16);
-        self.schedule_goto(dst, how, None, above.as_deref());
+        let mut dst = d_level((branch, dlevel));
+        if castle {
+            self.find_hell(&mut dst); // its trap doors lead to the Valley
+        }
+        self.schedule_goto((dst.dnum, dst.dlevel), how, None, above.as_deref());
     }
 }

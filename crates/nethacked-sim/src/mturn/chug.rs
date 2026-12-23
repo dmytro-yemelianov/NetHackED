@@ -213,7 +213,9 @@ impl SimulationWorld {
     ) -> Result<Reach, bool> {
         if is_covetous(mdat) {
             self.tactics(mon, events); // monmove.c:783
-            if self.arena.actors[mon].mon.mstate != 0 {
+
+            // monmove.c:785; one that `mnexto` sent to limbo has left the arena
+            if !matches!(self.arena.actors.get(mon), Some(m) if m.mon.mstate == 0) {
                 return Err(false);
             }
         }

@@ -179,13 +179,27 @@ three releases, as M5 was:
 | Release | Part | What it holds | C lines |
 |---|---|---|---:|
 | v0.11.0 | [M6a](superpowers/specs/2026-12-22-m6a-terrain-design.md) | traps and terrain on the levels the engine has: every trap type, water, lava and ice, fountains, sinks, thrones and graves, digging, teleport and falling, locks, `#force` and `#untrap`, gas regions | 14,548 |
-| v0.12.0 | M6b | C's level language (`dat/*.lua` read as they are) and the dungeon: special rooms (zoos, barracks, beehives, throne rooms), themed rooms, the real Sokoban, the Mines with every Minetown and Mines' End, the Oracle, the Big Room, a quest per role, Medusa | measured by its plan |
-| v0.13.0 | M6c | the drawbridge and the Castle, Fort Ludios, the Valley, the Gehennom mazes and lairs, the towers, the invocation, the Elemental and Astral Planes with the guardian angel | measured by its plan |
+| v0.12.0 | [M6b](superpowers/specs/2026-12-23-m6b-levels-design.md) | C's dungeon from `dungeon.lua` and every level file read as it is, Gehennom, the Castle, Fort Ludios, the towers and the planes among them; special rooms, themed rooms, mazes and caves, the dungeon overview | 13,623 |
+| v0.13.0 | M6c | what happens on those levels: the drawbridge that opens and breaks, the passtune, fumaroles, the moving bubbles and clouds, the invocation, the way into the planes, the guardian angel | measured by its plan |
 
 M6a comes first: the levels of M6b and M6c are full of the traps, doors and
 furniture that it brings.
 
 **Exit criteria.** The level, trap and branch rows in [objects-dungeon.md](parity/objects-dungeon.md) are ✅. Level definitions come from the C `dat/*.lua` maps.
+
+### H1 — The handbook · after v0.12.0 (owner, 2026-12-23)
+
+**Goal.** A page beside the game that answers what an item, a monster or a level is, and counts what a player would count by hand. It is generated, so it cannot drift from the engine.
+
+- [ ] **The base.** A generator writes the page's data from `data/nethack-5.0/*.toml` and the level files: every item, monster and artifact with C's numbers, and a search. No table is typed by hand.
+- [ ] **The ways.** The branches and special levels with the depths they can lie at, and what a level file always puts on them. How often an item or a monster turns up at a depth is counted over generated levels, with the number of levels and the seeds beside it.
+- [ ] **The price calculator.** From a price that a keeper asks or offers, charisma and what the hero wears: the items it fits. It calls the engine's own formulas (`shk/cost/price.rs`) through wasm; the page holds no copy of one.
+- [ ] **Two languages,** names from i18n. A sentence on what an item does is written by people or checked by them, and marked where it is missing.
+- [ ] **Not in the game itself:** it is a spoiler. The page links to it, nothing in play opens it.
+- [ ] **For agents:** the same data as MCP resources, apart from the tools that play.
+- [ ] **With M7, not before:** the chance that a spell fails, by role, armour and level; which effects add up, what resists what, how long an effect lasts; to-hit, damage and armour class in full.
+
+It is a frontend card and holds up neither M6c nor M7. Its plan is written after v0.12.0.
 
 ### M7 — Content breadth · XL
 

@@ -134,6 +134,7 @@ fn a_locked_door_asks_for_the_best_of_her_tools_and_walking_into_it_is_free() {
 #[test]
 fn an_attempt_goes_on_where_it_stopped_and_ends_after_fifty_moves() {
     let mut w = doorway(1, DoorState::Locked, false, &[K::SKELETON_KEY]);
+    w.level.flags.rndmongen = false; // no monster comes to stop her
     act(&mut w, ActionAst::Apply(0));
     assert_eq!(asked(&w).unwrap(), "In what direction?");
     answer(&mut w, &["l"]);

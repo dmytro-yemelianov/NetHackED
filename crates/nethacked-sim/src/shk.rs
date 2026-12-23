@@ -52,7 +52,7 @@ pub const COST_SINGLEOBJ: u8 = 2;
 
 impl SimulationWorld {
     /// C `u.uz`: the hero's level.
-    pub(crate) fn u_uz(&self) -> DLevel {
+    pub fn u_uz(&self) -> DLevel {
         DLevel {
             dnum: self.current_branch as i16,
             dlevel: self.depth as i16,

@@ -20,12 +20,14 @@ mod bill;
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
+#[path = "support/made.rs"]
+mod support_made;
 #[path = "support/walk.rs"]
 mod walk;
 
 use walk::{at, drop_at, grant, room, set_trap, spawn, HERO};
 
-const WALL: Tile = Tile::Wall { horizontal: false };
+const WALL: Tile = Tile::VWALL;
 const TREE: Tile = Tile::Tree {
     looted: false,
     swarm: false,
@@ -213,7 +215,8 @@ fn a_wall_becomes_what_the_level_makes_of_it() {
         let (mut w, _) = digger(K::PICK_AXE);
         w.level.set_tile(east(), WALL);
         if maze {
-            w.current_branch = BranchId::Gehennom;
+            support_made::stand_on(&mut w, BranchId::Gehennom, 1);
+            w.level.flags.is_maze_lev = true;
         }
         w.level.flags.is_cavernous_lev = cave;
         let said = apply(&mut w, "l");
@@ -344,9 +347,7 @@ fn an_axe_scratches_the_floor() {
 // C: dig.c:214-250, 262-295 where nobody digs down
 #[test]
 fn the_places_that_refuse_a_pit() {
-    let altar = Tile::Altar {
-        align: nethacked_types::Alignment::Neutral,
-    };
+    let altar = Tile::altar(nethacked_types::Alignment::Neutral);
     let (mut w, _) = digger(K::PICK_AXE);
     w.level.set_tile(here(), altar);
     let said = apply(&mut w, ">");
@@ -365,12 +366,12 @@ fn the_places_that_refuse_a_pit() {
 }
 
 // C: dig.c dig :384-387, digactualhole :800-827: her own hole takes her down
-// at once, to C's dlevel + 1, which Sokoban, a branch that climbs, counts down
+// at once, to C's dlevel + 1, in Sokoban, a branch that climbs, too
 #[test]
 fn a_hole_drops_her_one_level() {
-    for (branch, depth, to) in [(BranchId::DungeonsOfDoom, 2, 3), (BranchId::Sokoban, 3, 2)] {
+    for (branch, depth, to) in [(BranchId::DungeonsOfDoom, 2, 3), (BranchId::Sokoban, 2, 3)] {
         let (mut w, _) = digger(K::PICK_AXE);
-        (w.current_branch, w.depth) = (branch, depth);
+        support_made::stand_on(&mut w, branch, depth);
         let said = apply_until(&mut w, "You dig a pit in the floor.");
         assert!(has(&said, "You start digging downward."), "{said:?}");
         assert_eq!(w.level.traps[&here()].trap_type, TrapType::Pit);

@@ -75,7 +75,7 @@ _SCALARS = [
     ("player_hp", 0, 9999),
     ("player_max_hp", 0, 9999),
     ("player_ac", -128, 127),
-    ("depth", 1, 100),
+    ("depth", -5, 100),  # negative in the endgame
     ("gold", 0, 100_000_000),
     ("turn", 0, 10_000_000),
     ("nutrition", -400, 5000),  # signed: Fainting/Starved go below 0
@@ -193,6 +193,14 @@ class NetHackEDGymEnv(gym.Env):
         """Enable or disable strict voluntary conduct filtering in action masks."""
         self.conduct_masking = enabled
         self._env.set_conduct_masking(enabled)
+
+    def overview(self) -> List[str]:
+        """The levels the hero remembers, one line each (NetHack's ``^O``)."""
+        return self._env.overview()
+
+    def annotate(self, name: str) -> str:
+        """Call this level ``name``; returns the question the game asked."""
+        return self._env.annotate(name)
 
     def render(self) -> str:
         """Return the dungeon map as an ASCII string."""

@@ -181,14 +181,19 @@ fn an_attack_rubs_the_engraving_under_the_hero() {
     use nethacked_core::engraving::{Engraving, EngravingMedium as M};
     // C do_attack: gethungry's rn2(20) of overexertion (the first raw 0),
     // exercise(A_STR, TRUE), then u_wipe_engr(3); carved text
-    // wears one step when rn2(1 + 50 / (3 + 1)) is 0, burned text draws
+    // loses a character when rn2(1 + 50 / (3 + 1)) is 0, burned text draws
     // nothing (engrave.c wipe_engr_at). Raw draws: rn2(x) = r % x and
-    // rnd(20) = r % 20 + 1, so the last raw draw, 19, is a missing 20.
+    // rnd(20) = r % 20 + 1, so the last raw draw, 19, is a missing 20. A character
+    // draws its place, whether it is rubbed out, and into which of its substitutes.
     for (medium, raw, after) in [
-        (M::Carved(3), vec![0, 0, 0, 19], Some(M::Carved(2))),
-        (M::Carved(3), vec![0, 0, 1, 19], Some(M::Carved(3))),
-        (M::Burned, vec![0, 0, 19], Some(M::Burned)),
-        (M::Dust(1), vec![0, 0, 19], None),
+        (M::Carved, vec![0, 0, 0, 1, 1, 1, 19], Some("a| aerarium")),
+        (M::Carved, vec![0, 0, 1, 19], Some("ad aerarium")),
+        (M::Burned, vec![0, 0, 19], Some("ad aerarium")),
+        (
+            M::Dust,
+            vec![0, 0, 0, 0, 0, 0, 2, 0, 19],
+            Some("d aerarium"),
+        ),
     ] {
         let (mut world, target) = world(false);
         let engraving = Engraving::new("ad aerarium", medium);
@@ -200,7 +205,7 @@ fn an_attack_rubs_the_engraving_under_the_hero() {
             target,
         };
         assert!(events.contains(&missed), "{medium:?}: {events:?}");
-        let now = world.level.engravings.get(&HERO).map(|e| e.medium);
+        let now = world.level.engravings.get(&HERO).map(|e| e.text.as_str());
         assert_eq!(now, after, "{medium:?}");
     }
 }

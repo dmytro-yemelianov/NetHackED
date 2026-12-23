@@ -20,6 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import stateline  # noqa: E402
+import levels  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import nhversion as nhv  # noqa: E402  (the one place that names the C version)
 
@@ -45,7 +46,8 @@ META = {"role": "Valkyrie", "race": "human", "gender": "female",
         "align": "neutral", "runs": "1", "timeout": "30", "log": "",
         "until": "", "lua": "", "cap": "200", "retry": "12", "want": "", "table": "",
         "from": "", "min": "1", "state": "", "turns": "", "calls": "",
-        "pet": "none", "seed": "", "now": "", "plainlevel": "", "nowizard": "", "keep": "", "reseed": ""}
+        "pet": "none", "seed": "", "now": "", "plainlevel": "", "nowizard": "", "keep": "", "reseed": "",
+        "levels": "", "nodebug": "", "splevtype": "", "themerm": "", "themermfill": ""}
 # the clock of every recording (`@now` chooses another): 2026-12-13 12:00 UTC.
 # Phase of the moon 1 (calendar.c phase_of_the_moon: 0 new, 4 full), not a
 # Friday 13th, day (night() is hour < 6 or > 21): the clock is fixed, so none of
@@ -88,7 +90,7 @@ PROBE_KEYS = {"hp": "hp", "hpmax": "hpmax", "pw": "pw", "pwmax": "pwmax",
               "moves": "moves"}
 BODY_RE = re.compile(
     r"^(rng \S+\(-?\d+(,-?\d+)?\)=-?\d+ @\S+ \S+:\d+"
-    r"|(msg|ask|menu|win)( .*)?|cmd (key|ext|line|yn|pick|mkmon|makedog|hungry|monset|trapset|maketrap)( .*)?"
+    r"|(msg|ask|menu|win)( .*)?|cmd (key|ext|line|yn|pick|mklv|mkmon|makedog|hungry|monset|trapset|maketrap)( .*)?"
     r"|probe .*|step \S+ ident=\d+|draws \d+"
     r"|(level|sq|mon|mongone|hero|vitals|call|poss|ret)( .*)?)$")
 
@@ -123,7 +125,8 @@ def expand(name, path):
             continue
         if line.startswith("@"):
             key, _, value = line[1:].partition(" ")
-            meta[key] = value.strip() or ("1" if key in ("state", "turns", "plainlevel", "nowizard", "reseed") else "")
+            meta[key] = value.strip() or ("1" if key in ("state", "turns", "plainlevel", "nowizard", "reseed",
+                                                      "levels", "nodebug") else "")
         else:
             items += expand_line(meta["lua"] or name, line)
     return meta, items
@@ -299,6 +302,7 @@ def run_driver(name, trace, meta, items, seed=None):
         env["NH_ORACLE_NOWIZARD"] = "1"
     if meta["calls"]:
         env["NH_ORACLE_CALLS"] = ",".join(meta["calls"].split())
+    env.update(levels.env(meta))
     done = subprocess.run([str(DRIVER), str(script), "-u", "Oracle", "-D"],
                           cwd=PLAY, env=env, stdin=subprocess.DEVNULL,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -435,7 +439,9 @@ def build_trace(trace, name, meta, lines, seed=0):
         end = read_probe(ends[-1])
         header += [f"# end-{k}: {end[k]}" for k in STATE]
     out = collapse_steps([body_line(ln) for ln in body], set(meta["keep"].split()))
-    return cap_trace(header, out, int(meta["cap"]) * 1024)
+    # a level trace is never cut: record() keeps its draws as hashes instead
+    cap = 1 << 30 if meta["levels"] else int(meta["cap"]) * 1024
+    return cap_trace(header, out, cap)
 
 
 def cap_trace(header, body, cap=CAP):
@@ -517,6 +523,8 @@ def record(name):
     meta, items = expand(name, path)
     if meta["table"] == "grammar":
         return record_grammar(name, meta, items)
+    if meta["table"] == "dungeon":
+        return levels.dungeon_table(sys.modules[__name__], name, meta, items)
     if meta["table"] in TABLES:
         return record_table(name, meta, items)
     runs = int(meta["runs"])
@@ -526,11 +534,12 @@ def record(name):
     # `@until`, it keeps `@min` traces, the last one the first that matches.
     # Without `@from` the old files are removed first and every run is kept.
     legacy = not meta["from"]
+    traces = levels.folder(meta, TRACES)
     if legacy:
-        for old in TRACES.glob(f"{name}*.trace"):
+        for old in traces.glob(f"{name}*.trace"):
             if re.fullmatch(rf"{re.escape(name)}(-\d\d)?\.trace", old.name):
                 old.unlink()
-    TRACES.mkdir(parents=True, exist_ok=True)
+    traces.mkdir(parents=True, exist_ok=True)
     until = re.compile(meta["until"], re.M) if meta["until"] else None
     texts, hit = [], None
     for i in range(1, runs + 1):
@@ -574,7 +583,9 @@ def record(name):
         trace = name if runs == 1 else f"{name}-{n:02d}"
         text = re.sub(r"^# scenario: .*$", f"# scenario: {trace}", text,
                       count=1, flags=re.M)
-        (TRACES / f"{trace}.trace").write_text(text)
+        if meta["levels"]:  # after @want, which reads the draws
+            text = levels.compact(text, int(meta["cap"]) * 1024)
+        (traces / f"{trace}.trace").write_text(text)
         print(f"{trace}.trace {len(text.encode())} bytes")
 
 

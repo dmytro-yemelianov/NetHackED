@@ -92,6 +92,10 @@ pub enum Command {
     Call,
     /// C `docallcmd` (`#name`, M-n).
     Name,
+    /// C `dooverview` (`^O`).
+    Overview,
+    /// C `donamelevel` (`#annotate`, M-A).
+    Annotate,
     /// C `doorganize` (`#adjust`, M-a).
     Adjust,
     /// C `dotypeinv` (`I`, "inventtype").
@@ -301,6 +305,8 @@ impl AgentSession {
             Command::Discoveries => self.discoveries(answers),
             Command::ClassDiscoveries => self.class_discoveries(answers),
             Command::Call | Command::Name => self.call_or_name(answers),
+            Command::Overview => self.overview(answers),
+            Command::Annotate => act(ActionAst::Annotate),
             Command::InventType => self.type_inventory(answers),
             Command::PrevMsg => Ok(Plan::Show(self.messages())),
             Command::Look => Ok(self.look()),

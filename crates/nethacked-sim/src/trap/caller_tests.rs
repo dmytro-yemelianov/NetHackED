@@ -7,9 +7,14 @@ use nethacked_i18n::{MonSelfTouch, SelfTouch};
 use nethacked_types::{BranchId, DoorState, Tile, TrapType};
 
 use super::tests::{monster, said, tape, world};
+use crate::actions::stairs::Arrival;
 use crate::end::EndHow;
 use crate::sight::UTrapType;
 use crate::world::SimulationWorld;
+
+#[allow(clippy::duplicate_mod)] // each includer names its own
+#[path = "../../tests/all/support/made.rs"]
+mod made;
 
 fn corpse_of(w: &mut SimulationWorld, m: M) -> nethacked_arena::ItemId {
     let id = w.mksobj(K::CORPSE, false, false);
@@ -103,7 +108,7 @@ fn a_drawbridge_is_not_worked_by_hand() {
             "The drawbridge is already closed.",
         ),
     ] {
-        w.level.set_tile(east, Tile::Drawbridge { open });
+        w.level.set_tile(east, Tile::drawbridge_of(open, 3));
         assert_eq!(said(&w.handle_open_door(east)), [to_open]);
         assert_eq!(said(&w.handle_close_door(east)), [to_close]);
     }
@@ -117,7 +122,7 @@ fn a_drawbridge_is_not_worked_by_hand() {
             trapped: false,
         },
     );
-    w.level.set_tile(east, Tile::Drawbridge { open: true });
+    w.level.set_tile(east, Tile::drawbridge_of(true, 3));
     let feature = w.dfeature_at(w.hero_coord());
     assert_eq!(feature.as_deref(), Some("open drawbridge portcullis"));
 }
@@ -182,7 +187,7 @@ fn a_secret_door_keeps_its_trap_when_it_is_found() {
         }
     }
     // D_NODOOR of the Rogue level has no trap
-    w.current_branch = BranchId::RogueLevel;
+    made::stand_at(&mut w, "rogue");
     w.level.set_tile(east, sdoor(true, true));
     w.cvt_sdoor_to_door(east);
     let (state, trapped) = (DoorState::NoDoor, false);
@@ -205,7 +210,7 @@ fn a_hero_who_flies_into_a_tree_bumps_into_a_tree() {
         looted: false,
         swarm: false,
     };
-    let wall = Tile::Wall { horizontal: false };
+    let wall = Tile::VWALL;
     for (tile, arboreal, what) in [
         (tree, false, "bumping into a tree"),
         (Tile::Stone, true, "bumping into a tree"),
@@ -277,12 +282,18 @@ fn who_leaves_the_square_leaves_its_trap() {
     assert_eq!((w.plight.utrap, w.plight.utraptype), (0, UTrapType::None));
     w.set_utrap(5, UTrapType::Web);
     // C: do.c:1501, no level is deeper than its dungeon's last
-    w.goto_level(BranchId::GnomishMines, 99, true, &mut Vec::new());
-    assert_eq!((w.plight.utrap, w.plight.utraptype), (0, UTrapType::None));
-    assert_eq!(
-        w.depth,
-        super::super::terrain::dunlevs_in_dungeon(BranchId::GnomishMines)
+    made::made(&mut w);
+    w.goto_level_by(
+        BranchId::GnomishMines,
+        99,
+        Arrival {
+            at_stairs: true,
+            ..Arrival::default()
+        },
+        &mut Vec::new(),
     );
+    assert_eq!((w.plight.utrap, w.plight.utraptype), (0, UTrapType::None));
+    assert_eq!(w.depth, w.dunlevs_in_dungeon(BranchId::GnomishMines));
 }
 
 // C: trap.c:3940 float_up
@@ -304,7 +315,7 @@ fn nobody_hides_on_a_ceiling_the_planes_do_not_have() {
     let mon = monster(&mut w, M::IRON_PIERCER, east);
     w.arena.actors[mon].mon.mundetected = true;
     assert!(w.m_in_air(mon));
-    w.current_branch = BranchId::AstralPlane;
+    w.current_branch = BranchId::ElementalPlanes;
     assert!(!w.m_in_air(mon));
     w.arena.actors[mon].mon.mundetected = false;
     w.level.rooms[0].is_dark = true;

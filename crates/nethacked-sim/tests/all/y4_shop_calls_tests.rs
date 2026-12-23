@@ -29,7 +29,7 @@ fn shop() -> (SimulationWorld, ActorId) {
     let mut w = hero();
     for (x, y) in (8..=12).flat_map(|x| (3..=7).map(move |y| (x, y))) {
         if x == 8 || x == 12 || y == 3 || y == 7 {
-            w.level.set_tile(at(x, y), Tile::Wall { horizontal: true });
+            w.level.set_tile(at(x, y), Tile::HWALL);
         }
     }
     let shk = shopkeeper(&mut w, at(9, 4));

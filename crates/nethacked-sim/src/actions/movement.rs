@@ -178,12 +178,17 @@ impl SimulationWorld {
             if !self.hero_door_blocked(from, to, &mut events)
                 && self.step_is_free(to, move_cost, &mut events)
             {
-                if !self.domove_swap_with_pet(pet, from, to, &mut events) {
+                let swapped = self.domove_swap_with_pet(pet, from, to, &mut events);
+                if !swapped {
                     self.nomul();
                 }
                 self.reset_occupations(); // also when she did not move after all
                 self.run_stops_on(to); // hack.c:2958
                 self.tread_disturbs_zombies();
+                if swapped {
+                    self.update_memory(); // hack.c:2972, vision_recalc(1)
+                    self.spoteffects(from, to, &mut events);
+                }
                 self.scheduler.hero_act(move_cost);
             }
             return events;
@@ -313,8 +318,14 @@ impl SimulationWorld {
                 state: DoorState::Closed | DoorState::Locked,
                 ..
             } => self.closed_door_in_the_way(from, to, move_cost),
-            Tile::Drawbridge { open: false } => {
-                self.level.set_tile(to, Tile::Drawbridge { open: true });
+            Tile::Drawbridge {
+                open: false,
+                dir,
+                under,
+            } => {
+                let open = true;
+                self.level
+                    .set_tile(to, Tile::Drawbridge { open, dir, under });
                 self.scheduler.hero_act(move_cost);
                 vec![GameEvent::LogMessage {
                     text: Messages::drawbridge_lower(self.locale).into(),

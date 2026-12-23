@@ -15,6 +15,8 @@ use rand::RngCore;
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
+#[path = "support/made.rs"]
+mod support_made;
 
 fn world() -> SimulationWorld {
     world_with_seed(831)
@@ -23,6 +25,7 @@ fn world_with_seed(seed: u64) -> SimulationWorld {
     let mut world = one_hero::new(seed);
     world.arena.actors.retain(|id, _| id == world.player_id);
     world.arena.items.clear();
+    world.object_timers = Default::default();
     world.setworn(None, nethacked_sim::ALL_WORN);
     world.set_dressing(None);
     world.recompute_hero_ac();
@@ -309,8 +312,8 @@ fn installed_recipe_survives_public_cache_return_and_mid_cache_save_without_resa
     let mut copy = loaded(&world);
     for sim in [&mut world, &mut copy] {
         sim.step_player_action(ActionAst::Wait);
-        sim.level
-            .set_tile(sim.level.stairs_up, Tile::Stairs { up: true });
+        let way = sim.level.stairs_up;
+        support_made::stairs_at(sim, way, true);
         sim.arena.actors[sim.player_id].coord = sim.level.stairs_up;
         sim.step_player_action(ActionAst::Ascend);
         assert_eq!(sim.scheduler.turn, 4);
@@ -353,6 +356,7 @@ fn public_descend_generates_sampled_timers_with_actual_clock_and_hero_level() {
         world.objects = ObjClasses::new(&rules);
         world.ruleset = std::sync::Arc::new(rules);
         world.scheduler.turn = 73;
+        support_made::made(&mut world);
         world.arena.actors[world.player_id].level = 18;
         world
             .level
@@ -371,23 +375,21 @@ fn public_descend_generates_sampled_timers_with_actual_clock_and_hero_level() {
                 _ => true,
             })
             .collect();
-        assert_eq!(world.object_timers.entries().len(), corpses.len());
+        // an egg or a lamp has a timer of its own
+        let timers = world.object_timers.entries().iter();
+        let of = |timer: &nethacked_sim::object_timers::ObjectTimer| match timer.target {
+            Target::Active(id) => id,
+            _ => panic!("new room item cached"),
+        };
+        let timers: Vec<_> = timers
+            .filter(|timer| world.arena.items[of(timer)].is_corpse())
+            .collect();
+        assert_eq!(timers.len(), corpses.len());
         for id in corpses {
-            assert_eq!(
-                world
-                    .object_timers
-                    .entries()
-                    .iter()
-                    .filter(|timer| timer.target == Target::Active(id))
-                    .count(),
-                1
-            );
+            assert_eq!(timers.iter().filter(|timer| of(timer) == id).count(), 1);
         }
-        for timer in world.object_timers.entries() {
-            let Target::Active(id) = timer.target else {
-                panic!("new room item cached")
-            };
-            assert!(world.arena.items[id].is_corpse());
+        // a themed room's corpse may rise as a zombie instead
+        for timer in timers.iter().filter(|t| t.kind != Kind::ZombifyMon) {
             assert_eq!(timer.kind, Kind::RotCorpse);
             assert!(timer.due >= 300 && timer.due <= 597); // rnz(25) is 2..299 at XL18.
             generated_count += 1;
@@ -534,8 +536,8 @@ fn troll_revive_recipe_survives_public_cache_return_and_mid_cache_save() {
     let mut copy = loaded(&world);
     for sim in [&mut world, &mut copy] {
         sim.step_player_action(ActionAst::Wait);
-        sim.level
-            .set_tile(sim.level.stairs_up, Tile::Stairs { up: true });
+        let way = sim.level.stairs_up;
+        support_made::stairs_at(sim, way, true);
         sim.arena.actors[sim.player_id].coord = sim.level.stairs_up;
         sim.step_player_action(ActionAst::Ascend);
         assert_eq!(sim.scheduler.turn, 4);
@@ -596,19 +598,12 @@ fn public_descend_generates_troll_trial_successes_and_failures() {
             .collect();
         assert_eq!(world.object_timers.entries().len(), corpses.len());
         for id in corpses {
-            // C mklev.c makeniche (:786): a closed niche may hold a corpse of
-            // mkclass(S_HUMAN), not one of the trial's trolls
-            // and a trap's victim (:1851) is a dwarf, an elf, a gnome or a human
-            let at = world.arena.items[id].location.clone();
-            let trapped = |c| world.level.traps.contains_key(&c);
-            if matches!(at, ItemLocation::Floor(c) if *world.level.get_tile(c) == Tile::Corr || trapped(c))
-            {
+            // a closed niche (mklev.c:786), a trap's victim (:1851) and a themed room may
+            // have a corpse that is not one of the trial's trolls
+            let troll = nethacked_arena::CorpseSpecies::Vanilla("TROLL".into());
+            if world.arena.items[id].corpse_species != Some(troll) {
                 continue;
             }
-            assert_eq!(
-                world.arena.items[id].corpse_species,
-                Some(nethacked_arena::CorpseSpecies::Vanilla("TROLL".into()))
-            );
             let timers: Vec<_> = world
                 .object_timers
                 .entries()

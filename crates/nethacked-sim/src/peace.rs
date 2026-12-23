@@ -48,7 +48,7 @@ pub(crate) fn peace_input(
 
 impl SimulationWorld {
     /// C `u.uhave.amulet`: the hero carries the real Amulet of Yendor.
-    pub(crate) fn hero_has_amulet(&self) -> bool {
+    pub fn hero_has_amulet(&self) -> bool {
         self.invent().into_iter().any(|iid| {
             self.arena
                 .items

@@ -1,0 +1,14 @@
+; themed-room-in-a-room: room 'Room in a room' of themerms.lua (nh.debug_themerm)
+@levels
+@nodebug
+@state
+@lua -
+@themerm Room in a room
+@want \A(?!.*^level mark enter)(?=.*^level mark end)(?=.*^msg oracle kit: themed room made$)
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv The_Dungeons_of_Doom 6

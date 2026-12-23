@@ -1,0 +1,16 @@
+; splev-Kni-goal: Kni-goal.lua made at its place by mklev (mklv Kni-goal)
+@levels
+@nodebug
+@state
+@lua -
+@role Knight
+@align lawful
+@gender female
+@want ^level mark leave file=Kni\-goal\.lua
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv Kni-goal

@@ -33,9 +33,10 @@ FIX = ("char *otmpname = distant_name(otmp3, doname);\n\n                if (fla
 def copy_tree(dst, subs=("src", "include")):
     for sub in subs:
         shutil.copytree(C / sub, Path(dst) / sub, symlinks=False)
-    (Path(dst) / "dat").mkdir(exist_ok=True)  # c_tables.py reads dat/quest.lua (X4)
-    shutil.copy(C / "dat" / "quest.lua", Path(dst) / "dat" / "quest.lua")
-    shutil.copy(C / "dat" / "epitaph.txt", Path(dst) / "dat" / "epitaph.txt")
+    if "dat" not in subs:
+        (Path(dst) / "dat").mkdir()  # c_tables.py reads the text files of dat/
+        for name in ("epitaph.txt", "engrave.txt", "rumors.tru", "rumors.fal"):
+            shutil.copy(C / "dat" / name, Path(dst) / "dat" / name)
     (Path(dst) / "util").mkdir(exist_ok=True)  # c_tables.py reads the default epitaph of util/makedefs.c
     shutil.copy(C / "util" / "makedefs.c", Path(dst) / "util" / "makedefs.c")
     for p in Path(dst).rglob("*"):
@@ -163,13 +164,13 @@ class PatchReport(unittest.TestCase):
 
     def test_the_kits_patch_applies_to_the_tree_it_was_made_for(self):
         with tempfile.TemporaryDirectory() as d:
-            copy_tree(d, ("src", "include", "sys"))
+            copy_tree(d, ("src", "include", "sys", "dat"))
             self.assertEqual(pr.report(d, self.PATCH), [])
 
     def test_a_hunk_that_does_not_apply_is_named_with_its_function(self):
         import json
         with tempfile.TemporaryDirectory() as d:
-            copy_tree(d, ("src", "include", "sys"))
+            copy_tree(d, ("src", "include", "sys", "dat"))
             edit(d, "src/mon.c", "\nmpickstuff(struct monst *mtmp)\n", "\nmpickstuff(struct monst *mtmp, int flags)\n")
             index = json.loads((nhv.data_dir(ROOT) / "logic-index.json").read_text())
             bad = pr.report(d, self.PATCH, index)

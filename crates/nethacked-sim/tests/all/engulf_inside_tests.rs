@@ -7,13 +7,15 @@
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
+#[path = "support/made.rs"]
+mod support_made;
 #[path = "support/walk.rs"]
 mod walk;
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_data::{create_item_record, ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_sim::{ActionAst, Buc, GameEvent, GoldUse, SimulationWorld};
-use nethacked_types::{Attack, AttackType, DamageType, Direction, ItemClass, RingHand, Tile};
+use nethacked_types::{Attack, AttackType, DamageType, Direction, ItemClass, RingHand};
 
 use walk::{at, give, room, spawn, HERO};
 
@@ -188,7 +190,7 @@ fn the_stairs_do_not_take_an_engulfed_or_held_hero() {
     let (mut w, _) = inside(M::FOG_CLOUD);
     assert!(!w.can_reach_floor(true));
     let here = w.hero_coord();
-    w.level.set_tile(here, Tile::Stairs { up: true });
+    support_made::stairs_at(&mut w, here, true);
     let events = w.step_player_action(ActionAst::Ascend);
     assert!(
         said(&events, "You are engulfed, and cannot go up."),

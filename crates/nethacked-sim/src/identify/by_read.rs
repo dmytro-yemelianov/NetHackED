@@ -268,16 +268,4 @@ impl SimulationWorld {
         self.makeknown_obj(book);
         self.check_unpaid(book, events); // C costly
     }
-
-    /// The Book of the Dead is opened: `study_book`'s and `learn`'s lines for
-    /// it and the start of `deadbook`, after which the hero knows it.
-    // C: part of `deadbook` (spell.c)
-    pub(crate) fn deadbook_opens(&mut self, book: ItemId, events: &mut Vec<GameEvent>) {
-        say(events, Messages::you_begin_the_runes(true, self.locale));
-        self.exercise(Attr::Wis, true, events); // you're studying
-        say(events, Messages::you_turn_the_dead_pages(self.locale));
-        self.makeknown(K::SPE_BOOK_OF_THE_DEAD);
-        self.observe_object(book); // in case blind now and hasn't been seen yet
-        self.set_known(book); // to avoid "_a_ Book of the Dead"
-    }
 }

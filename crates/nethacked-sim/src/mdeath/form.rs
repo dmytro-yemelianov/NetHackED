@@ -145,9 +145,17 @@ impl SimulationWorld {
     // C: mon.c pick_animal
     pub(crate) fn pick_animal(&mut self) -> Option<Mndx> {
         let list = self.mon_animal_list();
-        let i = self.rn2(list.len() as u32) as usize;
-        // not modelled: the Rogue level's second draw (M6b)
+        let mut i = self.rn2(list.len() as u32) as usize;
+        if list.get(i).is_some_and(|&m| self.lower_case_on_rogue(m)) {
+            i = self.rn2(list.len() as u32) as usize;
+        }
         list.get(i).copied()
+    }
+
+    /// C `Is_rogue_level(&u.uz) && !isupper(monsym(mdat))`.
+    // C: part of pick_animal (mon.c)
+    pub(super) fn lower_case_on_rogue(&self, m: Mndx) -> bool {
+        self.is_rogue_level() && !self.ruleset.monsters[m].glyph.is_ascii_uppercase()
     }
 
     /// The species of C's `rn1(SPECIAL_PM - LOW_PM, LOW_PM)`.
@@ -182,9 +190,16 @@ impl SimulationWorld {
         };
         // not modelled: wiz_force_cham_form, the wizard's control
         if mndx.is_none() {
-            // C tries 50 times only for an upper case form on the Rogue level
-            // (not modelled, M6b); elsewhere the first draw stands, valid or not
-            mndx = self.any_species();
+            // the first draw stands, valid or not; on the Rogue level the first ten are for a
+            // valid form of an upper case letter
+            for tryct in (0..50).rev() {
+                mndx = self.any_species();
+                let bad = !self.validspecmon(mon, mndx);
+                let lower = mndx.is_none_or(|m| self.lower_case_on_rogue(m));
+                if !(bad && tryct > 40 && lower) {
+                    break;
+                }
+            }
         }
         mndx
     }
@@ -240,14 +255,19 @@ impl SimulationWorld {
         self.species_index(M(M::GRAY_DRAGON.0 + nth as u16))
     }
 
+    /// C `get_rnd_toptenentry()`: a rank of the record, which has no entry here.
+    // not modelled: the record of games, its names and sexes (M8)
+    // C: topten.c get_rnd_toptenentry
+    pub(crate) fn get_rnd_toptenentry(&mut self) {
+        let _rank = self.rnd(TT_ONAME_MAXRANK);
+    }
+
     /// C `tt_doppel(mon)`: a role monster, by a random entry of the record
     /// (`rn2(13)` draws whether to look); with no record, any role.
     // C: topten.c tt_doppel
     fn tt_doppel(&mut self, _mon: ActorId) -> Option<Mndx> {
         if self.rn2(13) != 0 {
-            // C get_rnd_toptenentry: a rank of the record, which has no entry
-            // here (not modelled: the record of games, its names and sexes)
-            let _rank = self.rnd(TT_ONAME_MAXRANK);
+            self.get_rnd_toptenentry();
         }
         let n = M::ARCHEOLOGIST.0 + self.rn2(u32::from(M::WIZARD.0 - M::ARCHEOLOGIST.0 + 1)) as u16;
         self.species_index(M(n))

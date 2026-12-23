@@ -73,16 +73,16 @@ impl Loader {
             self.skip("sq", "engr.type (blood is held as dust)");
         }
         let medium = match kind {
-            2 => EngravingMedium::Carved(0),
+            2 => EngravingMedium::Carved,
             3 => EngravingMedium::Burned,
-            4 => EngravingMedium::Marked(0),
+            4 => EngravingMedium::Marked,
             6 => EngravingMedium::Headstone,
-            _ => EngravingMedium::Dust(0),
+            _ => EngravingMedium::Dust,
         };
         self.world
             .level
             .engravings
-            .insert(c, Engraving { text, medium });
+            .insert(c, Engraving::new(text, medium));
         for k in ["guardobjects", "nowipeout", "time"] {
             self.skip("sq", &format!("engr.{k}"));
         }
@@ -148,10 +148,10 @@ pub(super) fn engr_json(w: &SimulationWorld, c: Coord) -> Value {
         return json!({});
     };
     let ty = match e.medium {
-        EngravingMedium::Dust(_) => 1,
-        EngravingMedium::Carved(_) => 2,
+        EngravingMedium::Dust => 1,
+        EngravingMedium::Carved => 2,
         EngravingMedium::Burned => 3,
-        EngravingMedium::Marked(_) => 4,
+        EngravingMedium::Marked => 4,
         EngravingMedium::Headstone => 6,
     };
     json!({"text": e.text, "type": ty})

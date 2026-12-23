@@ -2,6 +2,7 @@
 //! `do_light_sources`).
 
 use nethacked_arena::{ItemLocation, ItemRecord};
+use nethacked_dungeon::room::ROOMOFFSET;
 use nethacked_dungeon::{circle_squares, clear_path, view_from, ClearGrid};
 use nethacked_types::{Coord, Tile, COLNO, ROWNO};
 
@@ -36,7 +37,17 @@ impl SimulationWorld {
             return;
         }
         self.vision = self.view_from_here();
+        self.see_sides(&self.vision.cansee.clone());
         self.notice_all_mons(true, &mut Vec::new()); // vision.c:856
+    }
+
+    /// A restored game's view: a full recalculation is due (restore.c
+    /// `dorecover`), and until it comes the readers have the view as it is.
+    // C: restore.c dorecover
+    pub(crate) fn vision_recalc_due(&mut self) {
+        self.vision = self.view_from_here();
+        self.vision.full_recalc = true;
+        self.notice_all_mons(true, &mut Vec::new());
     }
 
     /// C `newsym` of each square the hero's step brings into view
@@ -55,18 +66,28 @@ impl SimulationWorld {
     /// the frontends draw the map from the result.
     // C: part of `vision_recalc` (vision.c)
     pub fn view_from_here(&self) -> Vision {
+        self.view_for(self.view_key())
+    }
+
+    /// [`Self::view_from_here`], of which `key` is the key. What else it reads
+    /// is what `fresh` compares.
+    pub(super) fn view_for(&self, key: ViewKey) -> Vision {
         let mut view = Vision::default();
-        let key = self.view_key();
         let (at, blind) = (key.hero, key.blind);
-        view.opaque = self.opaque_terrain();
-        let grid = super::block::clear_grid_of(&view.opaque, &key.things);
+        let blocked = self.blocked(&key.things);
+        view.opaque = blocked.opaque;
+        let grid = &blocked.grid; // C `viz_clear` and its pointers
         view.glowing = self.moving_lights();
         if key.plight.uswallow {
             // she sees nothing, and nothing sees her
             view.computed_for = Some(key);
             return view;
         }
-        // not modelled: the Rogue level (`rogue_vision`, M6b)
+        if self.is_rogue_level() && !blind {
+            self.rogue_vision(&mut view, at);
+            view.computed_for = Some(key);
+            return view;
+        }
         let submerged = key.plight.uinwater && !self.is_waterlevel() && !blind;
         if submerged {
             // only the squares around her that are under water too
@@ -79,7 +100,7 @@ impl SimulationWorld {
             view.cansee = view.couldsee;
         } else {
             // also for a blind hero, so that monsters can see her
-            view_from(&grid, at, 0, &mut |c| view.couldsee.insert(c));
+            view_from(grid, at, 0, &mut |c| view.couldsee.insert(c));
         }
         if !blind {
             let (xray, night) = (key.plight.xray_range, key.plight.nv_range);
@@ -89,11 +110,35 @@ impl SimulationWorld {
                 let near = within(at, night).filter(|c| night == 0 || view.couldsee.contains(*c));
                 near.for_each(|c| view.cansee.insert(c));
             }
-            do_light_sources(&mut view, at, &grid, &key.lamps);
-            self.see_what_is_lit(&mut view, at, &grid);
+            do_light_sources(&mut view, at, grid, &key.lamps);
+            self.see_what_is_lit(&mut view, at, grid);
         }
         view.computed_for = Some(key);
         view
+    }
+
+    /// C `rogue_vision(next, rmin, rmax)`: on the Rogue level she sees the whole of the lit room
+    /// she is in, walls and all, and what is next to her; no lamp and no night vision help.
+    // not modelled: the walls of a lit room are seen from all sides, `seenv` (M8)
+    // C: vision.c rogue_vision
+    fn rogue_vision(&self, view: &mut Vision, at: Coord) {
+        let rnum = self.level.roomno(at).checked_sub(ROOMOFFSET);
+        if let Some(room) = rnum.and_then(|r| self.svr_room(usize::from(r))) {
+            // `rect` holds the walls: C's ly - 1 to hy + 1
+            for y in room.rect.y1..=room.rect.y2 {
+                for x in room.rect.x1..=room.rect.x2 {
+                    let c = Coord::new_unchecked(x, y);
+                    view.couldsee.insert(c); // so that spells work in the dark
+                    if room.rlit != 0 {
+                        view.cansee.insert(c);
+                    }
+                }
+            }
+        }
+        for c in next_to(at) {
+            view.couldsee.insert(c);
+            view.cansee.insert(c);
+        }
     }
 
     /// The main loop of `vision_recalc`: a square the hero could see is in
@@ -110,7 +155,10 @@ impl SimulationWorld {
             }
             let door_or_wall = matches!(
                 self.viewed_tile(c),
-                Tile::Door { .. } | Tile::SecretDoor { .. } | Tile::Wall { .. }
+                Tile::Door { .. }
+                    | Tile::SecretDoor { .. }
+                    | Tile::Wall { .. }
+                    | Tile::DrawbridgeWall
             );
             if !door_or_wall || grid.is_clear(c) || is_lit(towards(c, at)) {
                 view.cansee.insert(c);
@@ -162,7 +210,7 @@ impl SimulationWorld {
         // not modelled: the hero in a glowing shape (M7)
         let monsters = self.arena.actors.values();
         monsters
-            .filter(|mon| !mon.is_dead && !mon.is_player)
+            .filter(|mon| !mon.is_dead && !mon.is_player && !crate::mtravel::is_migrating(mon))
             .filter_map(|mon| {
                 let def = self.ruleset.monster_for_actor(mon)?;
                 let range = nethacked_data::mondata::emits_light(def) as usize;
@@ -185,9 +233,9 @@ impl SimulationWorld {
     // C: vision.c do_clear_area
     pub fn do_clear_area(&mut self, center: Coord, range: usize) -> Vec<Coord> {
         if center != self.hero_coord() {
-            let grid = self.clear_grid(&self.blocking_things());
+            let blocked = self.blocked(&self.blocking_things());
             let mut seen = Vec::new();
-            view_from(&grid, center, range, &mut |c| seen.push(c));
+            view_from(&blocked.grid, center, range, &mut |c| seen.push(c));
             return seen;
         }
         // not modelled: detection through water and clouds, on the planes of

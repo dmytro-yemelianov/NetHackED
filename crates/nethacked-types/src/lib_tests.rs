@@ -38,7 +38,7 @@ fn has_intact_door_table() {
     .has_intact_door());
     assert!(!Tile::Room.has_intact_door());
     assert!(!Tile::Corr.has_intact_door());
-    assert!(!Tile::Wall { horizontal: true }.has_intact_door());
+    assert!(!Tile::HWALL.has_intact_door());
 }
 
 /// Every `DoorState` survives a JSON round trip, and the pre-NoDoor
@@ -124,4 +124,24 @@ fn coord_deserialize_rejects_out_of_bounds() {
     assert!(serde_json::from_str::<Coord>(r#"{"x":1000,"y":5}"#).is_err());
     let json = serde_json::to_string(&Coord::new(3, 4).unwrap()).unwrap();
     assert_eq!(json, r#"{"x":3,"y":4}"#);
+}
+
+// C: dat/dungeon.lua, the order of the dungeons
+#[test]
+fn each_branch_has_its_c_number() {
+    use crate::BranchId::{self, *};
+    let c = [
+        (DungeonsOfDoom, 0),
+        (Gehennom, 1),
+        (GnomishMines, 2),
+        (Quest, 3),
+        (Sokoban, 4),
+        (FortLudios, 5),
+        (VladsTower, 6),
+        (ElementalPlanes, 7),
+        (Tutorial, 8),
+    ];
+    for (i, (branch, dnum)) in c.into_iter().enumerate() {
+        assert_eq!((branch as usize, BranchId::ALL[i]), (dnum, branch));
+    }
 }

@@ -327,6 +327,10 @@ fn different_buc_age_or_name_does_not_merge() {
         (K::CORPSE, M::NEWT, M::NEWT, true),
     ] {
         let (a, b) = (of(&mut w, kind, one), of(&mut w, kind, two));
+        if kind == K::EGG {
+            assert!(w.mergable(a, b), "eggs that will not hatch");
+            w.arena.items[a].obj.hatch_at = 170;
+        }
         assert_eq!(w.mergable(a, b), merges, "{kind:?} {one:?} {two:?}");
     }
     // a named corpse keeps its name to itself; another object lends it

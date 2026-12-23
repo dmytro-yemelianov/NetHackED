@@ -5,7 +5,7 @@ use nethacked_data::mondata::{is_neuter, pm_invisible};
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{ItemKindId as K, Prop};
 use nethacked_i18n::{Homesick, Messages};
-use nethacked_types::{BranchId, Buc, Coord};
+use nethacked_types::{Buc, Coord};
 
 use super::parts::Part;
 use crate::attributes::Attr;
@@ -157,8 +157,8 @@ impl SimulationWorld {
     /// Fate 15: what the hero longs for.
     // C: trap.c domagictrap
     fn homesick(&self) -> Homesick {
-        let quest = self.current_branch == BranchId::Quest;
-        if quest && self.depth == 1 {
+        let quest = self.In_quest(self.u_uz());
+        if self.at_level(self.dungeon.topology.qstart_level) {
             let polyd = self.hero.polymorph.is_some();
             let neuter = polyd && self.youmonst_data().is_some_and(is_neuter);
             return Homesick::Prodigal {
@@ -168,9 +168,7 @@ impl SimulationWorld {
         if self.hallucination() {
             return Homesick::Cleveland;
         }
-        // not modelled: at_dgn_entrance("The Quest"), the level of its
-        // portal, is near too (M6b)
-        match quest {
+        match quest || self.at_dgn_entrance("The Quest") {
             true => Homesick::Near,
             false => Homesick::Distant,
         }

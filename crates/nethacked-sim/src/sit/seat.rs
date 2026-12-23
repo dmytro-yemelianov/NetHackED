@@ -231,7 +231,7 @@ impl SimulationWorld {
                 };
                 say(events, line.text(loc));
             }
-            Tile::Altar { .. } | Tile::HighAltar { .. } => {
+            Tile::Altar { .. } => {
                 say(events, &symbol(cmap::S_altar));
                 // not modelled: altar_wrath(u.ux, u.uy) (M7)
             }
@@ -248,7 +248,7 @@ impl SimulationWorld {
                     say(events, Line::IceCold.text(loc));
                 }
             }
-            Tile::Drawbridge { open: true } => say(events, &on("drawbridge")),
+            Tile::Drawbridge { open: true, .. } => say(events, &on("drawbridge")),
             Tile::Throne { .. } => {
                 say(events, &symbol(cmap::S_throne));
                 return self.throne_sit_effect(events);

@@ -4,7 +4,7 @@
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::{Draft, Messages, Sense};
-use nethacked_types::{BranchId, Coord, DoorState, Tile};
+use nethacked_types::{Coord, DoorState, Tile};
 
 use crate::events::GameEvent;
 use crate::peace::alignment_type;
@@ -115,11 +115,15 @@ impl SimulationWorld {
     /// door, which might be trapped, or a doorway on the Rogue level.
     // C: detect.c cvt_sdoor_to_door
     pub(crate) fn cvt_sdoor_to_door(&mut self, at: Coord) {
-        if self.current_branch == BranchId::RogueLevel {
+        if self.is_rogue_level() {
             let (state, trapped) = (DoorState::NoDoor, false);
             self.level.set_tile(at, Tile::Door { state, trapped });
         } else {
             self.level.get_tile_mut(at).reveal_secret_door();
+        }
+        self.level.set_wall_info(at, 0); // C keeps the door's mask there
+        if let Some(sq) = self.level.sq.get_mut(&at) {
+            sq.candig = false; // C's arboreal_sdoor
         }
     }
 

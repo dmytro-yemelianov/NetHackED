@@ -44,7 +44,6 @@ mod staging;
 mod things;
 mod weapons;
 
-pub(crate) use choice::gen_context;
 pub use choice::ClassPick;
 
 /// C `STRAT_APPEARMSG` (monst.h:172): its arrival is told once.
@@ -89,9 +88,8 @@ impl SimulationWorld {
     /// C `makemon(ptr, x, y, mmflags)` (makemon.c:1147): a new monster of
     /// `species` (at random when `None`) at `at`: anywhere out of the hero's
     /// sight when `None` (C's 0, 0), next to her when it is her own square and
-    /// no level is being made. `None` when there is no good place, or the
-    /// species is genocided.
-    // not modelled: a level without random monsters (sp_lev.c `nomongen`, M6b)
+    /// no level is being made. `None` when there is no good place, the species is genocided, or
+    /// the level has no random monsters (sp_lev.c `nomongen`).
     // C: makemon.c makemon
     pub fn makemon(
         &mut self,
@@ -100,7 +98,7 @@ impl SimulationWorld {
         mmflags: MmFlags,
         events: &mut Vec<GameEvent>,
     ) -> Option<ActorId> {
-        if self.moveloop.debug_mongen {
+        if self.moveloop.debug_mongen || (!self.level.flags.rndmongen && species.is_none()) {
             return None;
         }
         let rules = Arc::clone(&self.ruleset);
@@ -148,14 +146,13 @@ impl SimulationWorld {
         rec.mon.msleeping = mmflags.contains(MmFlags::ASLEEP);
         rec.mon.edog = mmflags.contains(MmFlags::EDOG).then(Edog::default);
         rec.mon.mgenmklev = self.in_mklev;
-        rec.mon.mwandexp = self.inhell()
-            || matches!(
-                self.current_branch,
-                BranchId::FortLudios
-                    | BranchId::AstralPlane
-                    | BranchId::VladsTower
-                    | BranchId::Quest
-            );
+        let uz = self.u_uz();
+        rec.mon.mwandexp = self.Is_stronghold()
+            || self.at_level(self.dungeon.topology.knox_level)
+            || self.in_endgame()
+            || self.inhell()
+            || self.In_V_tower(uz)
+            || self.In_quest(uz);
         let mon = self.arena.spawn_actor(rec);
         self.arena.actors[mon].mon.m_id = self.next_ident();
         if mmflags.contains(MmFlags::EMIN) {
@@ -186,15 +183,17 @@ impl SimulationWorld {
         }
     }
 
-    /// The traps it knows from birth: those of Sokoban, where it is made,
+    /// The traps it knows from birth: those of Sokoban and the Castle, where it is made,
     /// and all of them for a quest leader or nemesis.
-    // not modelled: the trap doors of the Castle, `Is_stronghold` (M6c)
     // C: makemon.c makemon
     fn know_traps(&mut self, mon: ActorId, def: &MonsterDef) {
         use nethacked_data::MonsterSound as Ms;
         if self.current_branch == BranchId::Sokoban && !mondata::mindless(def) {
             self.mon_learns_traps(mon, TrapType::Pit);
             self.mon_learns_traps(mon, TrapType::Hole);
+        }
+        if self.Is_stronghold() && !mondata::mindless(def) {
+            self.mon_learns_traps(mon, TrapType::TrapDoor); // know about trap doors
         }
         if matches!(def.msound, Ms::Leader | Ms::Nemesis) {
             self.arena.actors[mon].mon.mtrapseen = !0; // C ALL_TRAPS

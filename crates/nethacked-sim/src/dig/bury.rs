@@ -105,7 +105,7 @@ impl SimulationWorld {
     /// `bury_an_obj` with C's `otmp->ox`, `otmp->oy`, which the contents of
     /// a rotten box do not have here.
     // C: dig.c bury_an_obj
-    fn bury_from(&mut self, obj: ItemId, at: Coord) -> (Option<ItemId>, bool) {
+    pub(crate) fn bury_from(&mut self, obj: ItemId, at: Coord) -> (Option<ItemId>, bool) {
         // not modelled: the hero's own ball and chain, `unpunish`, "The iron
         // ball gets buried!" and her `set_utrap` (M7)
         let pile = self.arena.items_at_floor(at);

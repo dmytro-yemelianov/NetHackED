@@ -59,24 +59,26 @@
 "shknam.c" = "done"
 "vault.c" = "done"
 
-# M6: levels, traps, branches
+# shipped with M6a (v0.11.0): traps, digging, locks, fountains and thrones, regions, teleport, ordinary levels
+"dig.c" = "done"
+"fountain.c" = "done"
+"lock.c" = "done"
+"mklev.c" = "done"
+"region.c" = "done"
+"sit.c" = "done"
+"teleport.c" = "done"
+"trap.c" = "done"
+
+# M6b and M6c: the level language, the dungeon, the branches
 "dbridge.c" = "M6c"
-"dig.c" = "M6a"
 "dungeon.c" = "M6b"
 "extralev.c" = "M6b"
-"fountain.c" = "M6a"
-"lock.c" = "M6a"
 "mkmap.c" = "M6b"
-"mklev.c" = "M6a"
 "mkmaze.c" = "M6c"
 "mkroom.c" = "M6b"
-"region.c" = "M6a"
 "rect.c" = "M6b"
 "selvar.c" = "M6b"
-"sit.c" = "M6a"
 "sp_lev.c" = "M6b"
-"teleport.c" = "M6a"
-"trap.c" = "M6a"
 
 # M7: object effects, roles, spells, skills, prayer, polymorph, afflictions, riding, artifacts
 "apply.c" = "M7"
@@ -206,9 +208,6 @@
 # the input's end and the frontend's delay while running: the frontends' own
 "cmd.c end_of_input" = "ui"
 "hack.c runmode_delay_output" = "ui"
-# a deferred level change (u.utotype: level teleport, trap doors, portals) and the hero in water or lava
-"hack.c avoid_moving_on_liquid" = "M6a"  # paranoid_confirm:swim, the engine's levels have no pools
-"hack.c avoid_moving_on_trap" = "M6a"  # paranoid_confirm:trap, with the trap types M6 adds
 # running (context.run): the engine's hero has no run mode (hero.md:139, flow-ui.md:77 are ❌) and no milestone of
 # the roadmap names it; hack.c is a done file, so the next plan places it (M5c, wave 0)
 "hack.c lookaround" = "M5c"
@@ -340,3 +339,12 @@
 "mklev.c free_luathemes" = "M6b"
 "mklev.c themerooms_post_level_generate" = "M6b"
 "mklev.c count_level_features" = "M6b"
+# reached from lspo_finalize_level (M6b), only for the wizard's `#wizmakemap`
+"cmd.c makemap_prepost" = "ui"
+# left of M6a's files when they shipped: C's memory and save format, wizard-mode commands, bones
+"mklev.c alloc_doors" = "ui"  # reallocates svd.doors; the engine's doors are a Vec
+"region.c region_stats" = "ui"  # the memory count of the wizard's `#stats`
+"region.c save_regions" = "ui"  # the save format
+"trap.c trap_sanity_check" = "ui"  # the wizard's check of C's trap list
+"region.c reset_region_mids" = "M8"  # the monster ids of a region loaded from bones
+"dig.c wiz_debug_cmd_bury" = "M8"  # the wizard's `#wizbury`, as wizcmds.c

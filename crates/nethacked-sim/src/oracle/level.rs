@@ -1,11 +1,9 @@
 //! `level` and `sq` lines: the terrain, the light grid, traps, engravings and
-//! floor objects of a level. The engine's `Tile` is coarser than C's
-//! `levl[x][y].typ`: corners and tees become the nearest wall, and the report
-//! says so.
+//! floor objects of a level.
 
 use nethacked_arena::ItemLocation;
 use nethacked_dungeon::level::DungeonLevel;
-use nethacked_types::{Alignment, Coord, DoorState, Tile};
+use nethacked_types::{Alignment, Coord, DoorState, Tile, WallType};
 use nethacked_types::{COLNO, ROWNO};
 use serde_json::Value;
 
@@ -40,12 +38,15 @@ fn mask_align(m: i64) -> Alignment {
     }
 }
 
-/// The `Tile` of C's `typ` and `flags` (rm.h:51-90, `doormask`, `altarmask`).
+/// The `Tile` of C's `typ` and `flags` (rm.h:51-90, `doormask`, `altarmask`,
+/// `drawbridgemask`).
 /// `up` says which way a staircase goes.
 pub(super) fn tile_of(typ: i64, flags: i64, horizontal: bool, up: bool) -> Tile {
     match typ {
-        1 | 3..=12 => Tile::Wall { horizontal: false },
-        2 => Tile::Wall { horizontal: true },
+        1..=11 => Tile::Wall {
+            typ: WallType::from_typ(typ as u8).expect("a wall's typ"),
+        },
+        12 => Tile::DrawbridgeWall,
         14 => Tile::SecretDoor {
             locked: flags & 0x8 != 0,
             trapped: flags & 0x10 != 0,
@@ -58,7 +59,7 @@ pub(super) fn tile_of(typ: i64, flags: i64, horizontal: bool, up: bool) -> Tile 
         16 => Tile::Pool,
         17 => Tile::Moat,
         18 => Tile::Water,
-        19 => Tile::Drawbridge { open: false },
+        19 => Tile::drawbridge_of(false, flags as u8),
         20 => Tile::Lava,
         21 => Tile::LavaWall,
         22 => Tile::IronBars,
@@ -79,11 +80,13 @@ pub(super) fn tile_of(typ: i64, flags: i64, horizontal: bool, up: bool) -> Tile 
         28..=31 => furniture_of(typ, flags, horizontal),
         32 => Tile::Altar {
             align: mask_align(flags),
+            shrine: flags & 0x8 != 0,
+            sanctum: flags & 0x10 != 0,
         },
         33 => Tile::Ice {
-            was_moat: flags & 0x10 != 0,
+            was_moat: flags != 0x8, // not ICED_POOL: it melts to a moat (zap.c:5051)
         },
-        34 => Tile::Drawbridge { open: true },
+        34 => Tile::drawbridge_of(true, flags as u8),
         35 => Tile::Air,
         36 => Tile::Cloud,
         _ => Tile::Stone,
@@ -159,7 +162,10 @@ impl Loader {
                 self.floor = ids.filter_map(|w| w.parse().ok()).collect();
             }
             // C: mklev.c add_door; svd.doors
-            Some("doors") => self.world.level.doors = doors_of(&line.words),
+            Some("doors") => {
+                self.half_told = false;
+                self.world.level.doors = doors_of(&line.words);
+            }
             // C: decl.h updest, dndest; absent from a trace older than Y2
             Some("dest") => {
                 let level = &mut self.world.level;
@@ -168,6 +174,11 @@ impl Loader {
             }
             Some("regions") => self.level_regions(line),
             Some("timers") => self.level_timers_line(line),
+            // M6b: a level trace's other lines, compared from the line itself (oracle/levels)
+            Some(
+                "mark" | "drawhash" | "dgn" | "flags2" | "exclusion" | "roomx" | "subroom"
+                | "bridge" | "buried",
+            ) => {}
             other => panic!("unknown level line {other:?}"),
         }
     }
@@ -205,17 +216,8 @@ impl Loader {
             "the engine's level is {COLNO} by {ROWNO}"
         );
         // `nroom` is the count of the `room` lines. The rest has no place in the engine:
-        // ledger: save keys (M6b); special: which special level (C1 C3 N1 must add it,
-        // do_name.c:988, makemon.c:168); flags: rndmongen (C1 makemon.c:1168) and the other
-        // switches of levelflags that LevelFlags has no field for; dnum, dlevel: as the
-        // hero's (M6b).
-        for k in [
-            "ledger",
-            "flags (nommap, is_maze_lev, rndmongen, deathdrops, noautosearch, fumaroles, stormy, debug_mongen)",
-            "special",
-            "dnum",
-            "dlevel",
-        ] {
+        // the dungeon of a level trace says them (oracle/levels/dungeon.rs)
+        for k in ["ledger", "special", "dnum", "dlevel"] {
             self.skip("level", k);
         }
     }
@@ -235,18 +237,13 @@ impl Loader {
         self.skip("level", "row.seenv");
         let get =
             |k: &str, x: usize| planes.get(k).and_then(|p| p.get(x)).copied().unwrap_or(0) as i64;
-        let mut lossy = false;
         for x in 1..COLNO {
             let typ = get("typ", x) - 128;
-            lossy |= matches!(typ, 3..=12);
             let horizontal = get("bits", x) & 1 == 1;
             let tile = tile_of(typ, get("flags", x), horizontal, false);
             self.world.level.set_tile(coord(x as i64, y as i64), tile);
             let lit = get("bits", x) >> 1 & 1 == 1;
             self.world.level.lit.as_mut().expect("light grid")[x][y] = lit;
-        }
-        if lossy {
-            self.skip("level", "typ (corners and tees: the nearest wall)");
         }
         self.rows.insert(y, planes);
         for x in 1..COLNO {
@@ -284,11 +281,7 @@ impl Loader {
         } else {
             self.world.level.stairs_down = c;
         }
-        // a staircase has no destination in the engine: mon_arrive dog.c:512-524 (P),
-        // makemon_rnd_goodpos makemon.c:1119 (C1); ladders and `traversed`: M6b
-        for k in ["to", "traversed", "ladder"] {
-            self.skip("level", &format!("stair.{k}"));
-        }
+        self.world.level.stairs.push(super::levels::stair(line));
     }
 
     /// The model of a square: the planes of its row under the fields of its
@@ -367,9 +360,9 @@ pub fn sq_fields(w: &SimulationWorld, c: Coord) -> Fields {
     let (typ, flags) = typ_of(w.level.get_tile(c));
     let mut f = Fields::new();
     f.insert("typ".into(), typ.into());
-    let wall = w.level.sq.get(&c).map_or(0, wall_bits);
-    f.insert("flags".into(), (flags | wall).into());
     let tile = w.level.get_tile(c);
+    let wall = w.level.sq.get(&c).map_or(0, |r| wall_bits(tile, r));
+    f.insert("flags".into(), (flags | wall).into());
     if matches!(tile, Tile::Fountain { .. } | Tile::Grave { .. })
         && horizontal_of(tile, &SqRoom::default())
     {
@@ -393,7 +386,12 @@ pub fn sq_diff(w: &SimulationWorld, c: Coord, model: &Fields) -> Vec<String> {
     let mut out = Vec::new();
     let up = c == w.level.stairs_up;
     let want = tile_of_model(model, up);
-    if &want != w.level.get_tile(c) {
+    // a branch's stairs are C's STAIRS: where they lead is said by the `level stair` lines
+    let has = match *w.level.get_tile(c) {
+        Tile::BranchStairs { up, .. } => Tile::Stairs { up },
+        ref tile => tile.clone(),
+    };
+    if want != has {
         out.push("typ".into());
     }
     if int(&got, "lit") != int(model, "lit") {
@@ -449,7 +447,10 @@ pub(super) fn level_lines(w: &SimulationWorld) -> Vec<String> {
                 .unwrap_or_default()
         };
         let flags: Vec<u32> = (0..COLNO)
-            .map(|x| (at(x).1 | wall_bits(&room(x))) as u32)
+            .map(|x| {
+                let tile = w.level.get_tile(coord(x as i64, y as i64));
+                (at(x).1 | wall_bits(tile, &room(x))) as u32
+            })
             .collect();
         let bits: Vec<u32> = (0..COLNO)
             .map(|x| {

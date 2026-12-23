@@ -240,6 +240,11 @@ class ClaudeGuards(unittest.TestCase):
         self.assertIsNone(self.agent("porter", "M5 batch Hit"))
         self.assertIsNone(self.agent("porter", "M5B repair hit"))
 
+    def test_m6b_batch_and_repair_are_ports(self):
+        for desc in ("M6B batch Glue G1", "M6B repair glue"):
+            self.assertIsNone(self.agent("porter", desc), desc)
+            self.assertIn("Opus", self.agent("worker", desc), desc)
+
     def test_a_port_on_sonnet_is_refused(self):
         self.assertIn("Opus", self.agent("worker", "M5B batch Hit H1,H2"))
 

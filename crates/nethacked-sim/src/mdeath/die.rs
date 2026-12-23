@@ -5,12 +5,13 @@ use nethacked_arena::ActorId;
 use nethacked_data::mondata;
 use nethacked_data::{MonsterDef, MonsterSpeciesId as Pm};
 use nethacked_i18n::{GolemEnd, Inside, Messages};
-use nethacked_types::{AttackType, DamageType, Tile};
+use nethacked_types::{AttackType, DamageType};
 
 use crate::end::Killer;
 use crate::engulf::engulfer_stomach;
 use crate::events::GameEvent;
 use crate::mgear::species::attacktype;
+use crate::mklev::coord_of;
 use crate::mkobj::species::Mndx;
 use crate::mon_types::MmFlags;
 use crate::monnam::mon_pmname;
@@ -180,8 +181,8 @@ impl SimulationWorld {
     // C: part of mondead (mon.c)
     fn kop_returns(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let kind = self.monsndx(mon);
-        let down = self.level.stairs_down;
-        let stway = (*self.level.get_tile(down) == Tile::Stairs { up: false }).then_some(down);
+        let stway = self.stairway_find_type_dir(false, false);
+        let stway = stway.map(|s| coord_of(&s));
         let at = match (self.rnd(5), stway) {
             (1, Some(at)) => Some(at), // returns near the stairs
             (1 | 2, _) => None,        // randomly
@@ -253,12 +254,13 @@ impl SimulationWorld {
         self.rn2(tmp) == 0
     }
 
-    /// C `LEVEL_SPECIFIC_NOCORPSE(mdat)`: two of three undead leave nothing
-    /// in a graveyard.
-    // not modelled: the Rogue level and a level without death drops (M6b)
+    /// C `LEVEL_SPECIFIC_NOCORPSE(mdat)`: the Rogue level and a level without death drops, and
+    /// two of three undead in a graveyard, leave nothing.
     // C: mon.c LEVEL_SPECIFIC_NOCORPSE
     pub(super) fn level_specific_nocorpse(&mut self, mdat: &MonsterDef) -> bool {
-        self.level.flags.graveyard && mondata::is_undead(mdat) && self.rn2(3) != 0
+        self.is_rogue_level()
+            || !self.level.flags.deathdrops
+            || (self.level.flags.graveyard && mondata::is_undead(mdat) && self.rn2(3) != 0)
     }
 
     /// A gas spore explodes inside the engulfer `magr`, which holds the

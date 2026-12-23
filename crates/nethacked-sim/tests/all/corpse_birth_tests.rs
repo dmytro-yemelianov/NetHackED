@@ -1,5 +1,7 @@
 //! Actual production births; pinned NetHack 5.0 mon.c:549–579,892–900,
 //! mkobj.c:1200–1230,1389–1468,2090–2116; objnam.c:5037,5148–5169.
+#[path = "support/made.rs"]
+mod support_made;
 use nethacked_arena::{ActorSex, CorpseSpecies, ItemLocation};
 use nethacked_data::containers::ContainerContext;
 use nethacked_data::containers::GeneratedItem;
@@ -39,6 +41,7 @@ fn world(seed: u64) -> SimulationWorld {
     let mut world = one_hero::new(seed);
     world.arena.actors.retain(|id, _| id == world.player_id);
     world.arena.items.clear();
+    world.object_timers = Default::default();
     world.setworn(None, nethacked_sim::ALL_WORN);
     world.set_dressing(None);
     world.recompute_hero_ac();
@@ -196,9 +199,10 @@ fn public_death_captures_actual_cancelled_troll_and_replays_full_save_cache_rng(
                 items: vec![],
             },
         ));
-        sim.level
-            .set_tile(sim.level.stairs_down, Tile::Stairs { up: false });
+        let way = sim.level.stairs_down;
+        support_made::stairs_at(sim, way, false);
         sim.arena.actors[sim.player_id].coord = sim.level.stairs_down;
+        sim.vision_recalc(); // she was put there by hand
         sim.step_player_action(ActionAst::Descend);
         assert!(matches!(
             sim.object_timers.entries()[0].target,
@@ -208,8 +212,8 @@ fn public_death_captures_actual_cancelled_troll_and_replays_full_save_cache_rng(
     assert_eq!(save(&copy), save(&world));
     copy = loaded(&copy); // full mid-cache reload
     for sim in [&mut world, &mut copy] {
-        sim.level
-            .set_tile(sim.level.stairs_up, Tile::Stairs { up: true });
+        let way = sim.level.stairs_up;
+        support_made::stairs_at(sim, way, true);
         sim.arena.actors[sim.player_id].coord = sim.level.stairs_up;
         sim.step_player_action(ActionAst::Ascend);
         let timer = sim.object_timers.entries()[0];

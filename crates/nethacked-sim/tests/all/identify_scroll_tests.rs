@@ -327,7 +327,7 @@ fn a_scroll_that_was_all_she_had() {
 
 fn altar(w: &mut SimulationWorld) {
     let align = Alignment::Neutral;
-    w.level.set_tile(w.hero_coord(), Tile::Altar { align });
+    w.level.set_tile(w.hero_coord(), Tile::altar(align));
 }
 
 fn drop(w: &mut SimulationWorld, id: ItemId) -> Vec<String> {

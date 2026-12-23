@@ -1,6 +1,7 @@
 //! A temple's priest (priest.c `priestini`), and the engine's own of Moloch's Sanctum.
 
 use nethacked_arena::{ActorId, DLevel, Epri, MCoord};
+use nethacked_core::peace::A_NONE;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_dungeon::room::ROOMOFFSET;
 use nethacked_types::{Coord, Tile};
@@ -10,7 +11,6 @@ use crate::events::GameEvent;
 use crate::mon_types::MmFlags;
 use crate::monmove::traps::ALL_TRAPS;
 use crate::mtravel::RLOC_NOMSG;
-use crate::pets::is_room;
 use crate::world::SimulationWorld;
 use crate::worm::segs::C_DIRS;
 use crate::WornMask;
@@ -21,8 +21,6 @@ mod tests;
 impl SimulationWorld {
     /// C `priestini(lvl, sroom, sx, sy, sanctum)`: the priest of the temple in room `sroom`,
     /// next to its altar at `shrine`, with his spellbooks. With `sanctum`, the high priest.
-    // not modelled: the high priest's Amulet (on_level of the sanctum_level): the engine's Sanctum has its
-    // own maker (M6c)
     // C: priest.c priestini
     pub(crate) fn priestini(
         &mut self,
@@ -38,17 +36,18 @@ impl SimulationWorld {
         } else {
             M::ALIGNED_CLERIC
         };
+        let prim = self.species_index(pm);
         let near = (0..8).filter_map(|i| shrine.step(C_DIRS[(i + si) % 8]));
-        let at = near.into_iter().find(|&c| self.cleric_location(c));
+        let at = near.into_iter().find(|&c| self.pm_good_location(c, prim));
         let at = at.unwrap_or(shrine);
         if let Some(other) = self.m_at(at) {
             self.rloc(other, RLOC_NOMSG, events); // insurance
         }
-        let prim = self.species_index(pm)?;
+        let prim = prim?;
         let priest = self.makemon(Some(prim), Some(at), MmFlags::EPRI, events)?;
         let mut epri = Epri::newepri(self.arena.actors[priest].mon.m_id); // C: MM_EPRI
         epri.shroom = (sroom as u8 + ROOMOFFSET) as i8;
-        if let Tile::Altar { align } | Tile::HighAltar { align } = self.level.get_tile(shrine) {
+        if let Tile::Altar { align, .. } = self.level.get_tile(shrine) {
             epri.shralign = amask2align(*align) as i8;
         }
         epri.shrpos = MCoord {
@@ -62,6 +61,12 @@ impl SimulationWorld {
         m.is_peaceful = true;
         (m.mon.ispriest, m.mon.isminion, m.mon.msleeping) = (true, false, false);
         self.set_malign(priest); // mpeaceful may have changed
+        let here = self.u_uz();
+        let at_sanctum = self.dungeon.topology.sanctum_level == here;
+        let none = matches!(&self.arena.actors[priest].mon.epri, Some(e) if e.shralign == A_NONE);
+        if sanctum && none && at_sanctum {
+            let _ = self.mongets(priest, K::AMULET_OF_YENDOR, events);
+        }
         self.priest_goodies(priest, events);
         Some(priest)
     }
@@ -87,28 +92,9 @@ impl SimulationWorld {
         }
     }
 
-    /// C `pm_good_location(x, y, pm)` of a cleric, who needs a dry square (`pm_to_humidity`):
-    /// a floor or a corridor (C `SPACE_POS`) without a boulder.
-    // not modelled: is_ok_location of other species and of the water level (M6c)
+    /// C `pm_good_location(x, y, pm)`.
     // C: sp_lev.c pm_good_location
-    fn cleric_location(&self, c: Coord) -> bool {
-        let tile = self.level.get_tile(c);
-        (is_room(tile) || matches!(tile, Tile::Corr)) && !self.sobj_at(K::BOULDER, c)
-    }
-
-    /// The engine's own priest of Moloch's Sanctum, at `at` or next to it.
-    // not modelled: the Sanctum's temple, its high priest and his Amulet, `priestini` of the
-    // level's script (M6c)
-    pub(crate) fn create_sanctum_priest(
-        &mut self,
-        at: Coord,
-        events: &mut Vec<GameEvent>,
-    ) -> Option<ActorId> {
-        let species = self.species_index(M::ALIGNED_CLERIC)?;
-        let priest = self.create_monster(species, at, MmFlags::EPRI, events)?;
-        let m = &mut self.arena.actors[priest];
-        (m.mon.ispriest, m.mon.msleeping) = (true, false);
-        m.mon.epri = Some(Epri::newepri(m.mon.m_id)); // C: priest.c newepri
-        Some(priest)
+    fn pm_good_location(&self, c: Coord, pm: Option<usize>) -> bool {
+        self.is_ok_location(c.x as i32, c.y as i32, self.pm_to_humidity(pm), None)
     }
 }

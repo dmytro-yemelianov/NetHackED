@@ -101,7 +101,7 @@ impl SimulationWorld {
 
     /// One of the authors of rogue.
     // C: do_name.c roguename
-    fn roguename(&mut self) -> &'static str {
+    pub(crate) fn roguename(&mut self) -> &'static str {
         // not modelled: the environment's ROGUEOPTS
         if self.rn2(3) == 0 {
             "Glenn Wichman"

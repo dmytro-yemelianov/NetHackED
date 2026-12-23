@@ -1090,6 +1090,10 @@ oracle_mklev_begin(void)
 {
     lua_State *themes;
 
+    if (getenv("NH_ORACLE_NODEBUG")) { /* O1 (M6b): until oracle_mklev_done */
+        orc_saved_debug = flags.debug;
+        flags.debug = FALSE;
+    }
     if (!getenv("NH_ORACLE_PLAINLEVEL"))
         return;
     themes = (lua_State *) gl.luathemes[u.uz.dnum];
@@ -1098,13 +1102,16 @@ oracle_mklev_begin(void)
         gl.luathemes[u.uz.dnum] = (genericptr_t) 0;
     }
     svd.dungeons[u.uz.dnum].themerms[0] = '\0';
-    orc_saved_debug = flags.debug;
+    if (orc_saved_debug < 0)
+        orc_saved_debug = flags.debug;
     flags.debug = FALSE;
 }
 
 void
 oracle_mklev_end(void)
 {
+    if (getenv("NH_ORACLE_NODEBUG"))
+        return; /* restored after level_finalize_topology */
     if (orc_saved_debug >= 0)
         flags.debug = orc_saved_debug;
     orc_saved_debug = -1;
@@ -1217,10 +1224,16 @@ oracle_log_off(void)
 }
 
 /* the log was switched on: the first block, unless a block was written */
+static void orc_dgn_block(void); /* orclevel.h */
+
 void
 oracle_log_on(void)
 {
     orc_init();
+    if (getenv("NH_ORACLE_NODEBUG")) { /* O1 (M6b): the dungeon, no level */
+        orc_dgn_block();
+        return;
+    }
     if (getenv("NH_ORACLE_NOWIZARD") && orc_saved_wizard < 0) {
         orc_saved_wizard = flags.debug;
         flags.debug = FALSE;
@@ -1990,3 +2003,6 @@ oracle_table(const char *what)
     else if (!strncmp(what, "mhitm", 5))
         orc_table_mhitm(what + 5);
 }
+
+/* ---- the dungeon and the levels (O1, M6b) */
+#include "orclevel.h"

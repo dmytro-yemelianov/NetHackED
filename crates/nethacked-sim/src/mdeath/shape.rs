@@ -163,10 +163,11 @@ impl SimulationWorld {
     /// `accept_newcham_form`, up to 20 times.
     // C: part of newcham (mon.c)
     fn newcham_form(&mut self, mon: ActorId) -> Option<Mndx> {
-        for _ in 0..20 {
+        for tryct in (1..=20).rev() {
             let mndx = self.select_newcham_form(mon);
-            // not modelled: the Rogue level's upper case (M6b)
-            if let Some(m) = self.accept_newcham_form(mon, mndx) {
+            let mdat = self.accept_newcham_form(mon, mndx);
+            // the first several tries want upper case on the Rogue level
+            if let Some(m) = mdat.filter(|&m| tryct <= 15 || !self.lower_case_on_rogue(m)) {
                 return Some(m);
             }
         }

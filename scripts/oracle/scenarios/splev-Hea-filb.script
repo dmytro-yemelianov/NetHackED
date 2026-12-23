@@ -1,0 +1,16 @@
+; splev-Hea-filb: Hea-filb.lua made at its place by mklev (mklv Hea-loca 1)
+@levels
+@nodebug
+@state
+@lua -
+@role Healer
+@align neutral
+@gender female
+@want ^level mark leave file=Hea\-filb\.lua
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv Hea-loca 1

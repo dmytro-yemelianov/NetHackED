@@ -12,6 +12,7 @@ use crate::events::GameEvent;
 use crate::monmove::isok;
 use crate::props::effects::dist2;
 use crate::throw::closed_door;
+use crate::throw::drawn::FlightDraw;
 use crate::vault::typ::is_stwall;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
@@ -86,8 +87,7 @@ impl SimulationWorld {
     /// C `launch_obj(otyp, x1, y1, x2, y2, style)`: moves an object of type
     /// `otyp` from `from` to `to`. 0 if there was none, 1 if it was launched
     /// and placed, 2 if it was used up.
-    // not modelled: tmp_at, curs_on_u and nh_delay_output, which draw its way
-    // (M8)
+    // not modelled: curs_on_u and nh_delay_output, the terminal's own (M8)
     // C: trap.c launch_obj
     pub(crate) fn launch_obj(
         &mut self,
@@ -123,13 +123,15 @@ impl SimulationWorld {
         }
         // the starting spot, so that a rolling boulder will still launch
         self.launch_drop_spot(Some((obj, from)));
-        let mut flight = Flight::On;
-        while l.dist > 0 && flight == Flight::On {
-            l.dist -= 1;
-            flight = self.launched_step(&mut l, events);
-            if self.ending.game.is_some() {
-                return 2; // really_done has placed it
-            }
+        let mut draw = self.flight_draw(obj, false, events);
+        let flight = self.launched_way(&mut l, &mut draw, events);
+        let ended = self.ending.game.is_some();
+        if flight != Flight::UsedUp && !ended {
+            self.draw_flight_at(&mut draw, l.end); // it lies there next
+        }
+        draw.end(events);
+        if ended {
+            return 2; // really_done has placed it
         }
         self.launch_drop_spot(None);
         if flight == Flight::UsedUp {
@@ -138,6 +140,23 @@ impl SimulationWorld {
         self.arena.items[l.obj].trapped = false;
         self.lay_down(l.obj, l.end, events);
         1
+    }
+
+    /// `launch_obj`'s loop, until the object stops or the game is over.
+    // C: trap.c launch_obj
+    fn launched_way(
+        &mut self,
+        l: &mut Launched,
+        draw: &mut FlightDraw,
+        events: &mut Vec<GameEvent>,
+    ) -> Flight {
+        let mut flight = Flight::On;
+        while l.dist > 0 && flight == Flight::On && self.ending.game.is_none() {
+            l.dist -= 1;
+            self.draw_flight_at(draw, l.at);
+            flight = self.launched_step(l, events);
+        }
+        flight
     }
 
     /// `launch_obj`'s object off the floor of `from`, or for a boulder of

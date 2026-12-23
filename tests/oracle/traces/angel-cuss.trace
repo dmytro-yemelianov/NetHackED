@@ -1,0 +1,1573 @@
+# scenario: angel-cuss
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/04
+# Dx: 12
+# Co: 17
+# In: 10
+# Wi: 7
+# Ch: 7
+# hp: 2000
+# hpmax: 2000
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: angel-cuss.lua
+# debug_flags: mongen=on hunger=off
+# seed: 8102
+# now: 1797163200
+# end-St: 18/04
+# end-Dx: 12
+# end-Co: 17
+# end-In: 10
+# end-Wi: 7
+# end-Ch: 7
+# end-hp: 373
+# end-hpmax: 2000
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 61
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 98:97 99:98 100:99 148:149 149:148 160:161 161:162 162:160 166:167 167:170 168:169 169:166 170:171 171:172 172:168 173:192 174:193 175:182 176:181 177:188 178:175 179:198 180:194 181:176 182:180 183:196 184:190 185:173 186:191 187:195 188:186 189:183 190:184 191:187 192:189 193:177 194:199 195:178 196:200 197:179 198:185 199:197 200:174 201:209 202:203 203:204 204:205 205:206 206:201 207:211 208:210 209:207 210:208 211:202 297:315 298:312 299:316 300:306 301:309 302:305 304:313 305:319 306:318 307:304 308:320 309:314 310:311 311:317 312:297 313:301 314:300 315:310 316:321 317:298 318:308 319:302 320:307 321:299 323:357 324:349 325:351 326:352 327:355 328:350 329:343 330:338 331:346 332:341 333:363 334:327 335:326 336:329 337:323 338:325 339:348 340:342 341:339 342:334 343:356 344:361 345:360 346:331 347:324 348:353 349:335 350:328 351:337 352:345 353:362 354:347 355:359 356:354 357:340 358:332 359:358 360:344 361:330 362:333 363:336 366:372 367:398 368:382 369:389 370:395 371:378 372:370 373:379 374:386 375:376 376:394 377:367 378:366 379:377 380:402 382:368 383:391 384:397 385:400 386:406 387:384 388:374 389:369 390:388 391:401 392:373 393:383 394:385 395:390 396:399 397:393 398:404 399:375 400:392 401:387 402:403 403:380 404:371 406:396 410:412 411:425 412:413 413:436 414:435 415:414 416:420 417:416 418:422 419:437 420:419 421:423 422:434 423:431 424:429 425:432 426:430 427:410 428:426 429:418 430:428 431:417 432:415 434:424 435:427 436:421 437:411 479:480 480:479
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{3}0100{15}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level doors n=0
+level dest updest=[8,5,8,5,-1,-1,-1,-1] dndest=[8,5,8,5,-1,-1,-1,-1]
+level stair 9,6 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+mon 66 mnum=123 species=123 cham=-1 x=9 y=5 mux=0 muy=0 mhp=73 mhpmax=73 m_lev=13 movement=0 mtame=0 mpeaceful=0 malign=12 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 misc_worn_check=8 minvent=[{"o_id":71,"otyp":417,"quan":1,"spe":4,"corpsenm":-1,"owt":7,"oerodeproof":1,"age":1},{"o_id":69,"otyp":156,"quan":1,"spe":0,"corpsenm":-1,"owt":100,"oerodeproof":1,"dknown":1,"age":1,"owornmask":8},{"o_id":67,"otyp":54,"quan":1,"spe":0,"corpsenm":-1,"owt":40,"blessed":1,"oerodeproof":1,"age":1}]
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=72 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=55 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=10 wis=7 dex=12 con=17 cha=7 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":60,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":62,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":63,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":64,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 123 born=1 died=0 flags=16
+cmd key m
+cmd key s
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=59 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=33 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+msg The Angel zaps an oak wand!
+rng rn2(8)=4 @use_offensive muse.c:1884
+rng rnd(20)=9 @mbhitm muse.c:1618
+msg The wand misses you.
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+rng rn2(14)=1 @com_pager_core questpgr.c:566
+msg "Thou shalt pay for thine insolence!"
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=25 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+msg The Angel zaps an oak wand!
+rng rn2(8)=3 @use_offensive muse.c:1884
+rng rnd(20)=9 @mbhitm muse.c:1618
+msg The wand hits you!
+rng d(2,12)=15 @mbhitm muse.c:1622
+rng rn2(19)=9 @exercise attrib.c:509
+rng rn2(5)=2 @dochug monmove.c:984
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=41 @regen_hp allmain.c:662
+rng rn2(76)=57 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+msg The Angel zaps a wand of striking!
+rng rn2(8)=6 @use_offensive muse.c:1884
+rng rnd(20)=9 @mbhitm muse.c:1618
+msg The wand hits you!
+rng d(2,12)=17 @mbhitm muse.c:1622
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+rng rn2(14)=1 @com_pager_core questpgr.c:566
+msg "Thou shalt pay for thine insolence!"
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=29 @regen_hp allmain.c:662
+rng rn2(76)=6 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=22 @regen_hp allmain.c:662
+rng rn2(76)=50 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+msg The Angel zaps a wand of striking!
+rng rn2(8)=4 @use_offensive muse.c:1884
+rng rnd(20)=4 @mbhitm muse.c:1618
+msg The wand hits you!
+rng d(2,12)=9 @mbhitm muse.c:1622
+rng rn2(5)=3 @dochug monmove.c:984
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=85 @regen_hp allmain.c:662
+rng rn2(76)=40 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+msg The Angel wields a long sword!
+msg The Angel swings her long sword.
+rng rnd(21)=20 @mattacku mhitu.c:916
+rng d(1,6)=5 @hitmu mhitu.c:1191
+rng rnd(8)=2 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=22 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=88 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=27 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=19 @castmu mcastu.c:290
+rng rn2(5)=3 @dochug monmove.c:984
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=77 @regen_hp allmain.c:662
+rng rn2(76)=1 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=14 @mattacku mhitu.c:916
+rng d(1,6)=6 @hitmu mhitu.c:1191
+rng rnd(8)=5 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=10 @mattacku mhitu.c:916
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rnd(8)=7 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=18 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=79 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=21 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=27 @castmu mcastu.c:290
+rng rn2(5)=2 @dochug monmove.c:984
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=80 @regen_hp allmain.c:662
+rng rn2(19)=17 @exercise attrib.c:509
+rng rn2(76)=12 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=15 @mattacku mhitu.c:916
+rng d(1,6)=4 @hitmu mhitu.c:1191
+rng rnd(8)=6 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=19 @mattacku mhitu.c:916
+rng d(1,6)=4 @hitmu mhitu.c:1191
+rng rnd(8)=7 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=22 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=30 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=28 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=26 @castmu mcastu.c:290
+rng rn2(5)=4 @dochug monmove.c:984
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=95 @regen_hp allmain.c:662
+rng rn2(76)=8 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=18 @mattacku mhitu.c:916
+rng d(1,6)=5 @hitmu mhitu.c:1191
+rng rnd(8)=3 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=16 @mattacku mhitu.c:916
+rng d(1,6)=6 @hitmu mhitu.c:1191
+rng rnd(8)=3 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=1 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=0 @castmu mcastu.c:208
+msg The air crackles around the Angel.
+rng rn2(5)=1 @dochug monmove.c:984
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=31 @regen_hp allmain.c:662
+rng rn2(76)=72 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=4 @mattacku mhitu.c:916
+rng d(1,6)=2 @hitmu mhitu.c:1191
+rng rnd(8)=6 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=15 @mattacku mhitu.c:916
+rng d(1,6)=2 @hitmu mhitu.c:1191
+rng rnd(8)=6 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=12 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=90 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=31 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=31 @castmu mcastu.c:290
+rng rn2(5)=2 @dochug monmove.c:984
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=71 @regen_hp allmain.c:662
+rng rn2(76)=36 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=45 @regen_hp allmain.c:662
+rng rn2(76)=7 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=19 @regen_hp allmain.c:662
+rng rn2(76)=67 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=11 @mattacku mhitu.c:916
+rng d(1,6)=1 @hitmu mhitu.c:1191
+rng rnd(8)=7 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=6 @mattacku mhitu.c:916
+rng d(1,6)=1 @hitmu mhitu.c:1191
+rng rnd(8)=3 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=13 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=104 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=27 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=28 @castmu mcastu.c:290
+rng rn2(5)=1 @dochug monmove.c:984
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=59 @regen_hp allmain.c:662
+rng rn2(76)=72 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=8 @mattacku mhitu.c:916
+rng d(1,6)=6 @hitmu mhitu.c:1191
+rng rnd(8)=4 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=2 @mattacku mhitu.c:916
+rng d(1,6)=2 @hitmu mhitu.c:1191
+rng rnd(8)=8 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=20 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=40 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=23 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=22 @castmu mcastu.c:290
+rng rn2(5)=1 @dochug monmove.c:984
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=70 @regen_hp allmain.c:662
+rng rn2(76)=52 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=3 @mattacku mhitu.c:916
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rnd(8)=6 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=3 @mattacku mhitu.c:916
+rng d(1,6)=2 @hitmu mhitu.c:1191
+rng rnd(8)=4 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=22 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=30 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=29 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=21 @castmu mcastu.c:290
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+rng rn2(14)=9 @com_pager_core questpgr.c:566
+msg "No one expects the Spanish Inquisition!"
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=36 @regen_hp allmain.c:662
+rng rn2(76)=40 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=15 @regen_hp allmain.c:662
+rng rn2(76)=16 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=14 @mattacku mhitu.c:916
+rng d(1,6)=2 @hitmu mhitu.c:1191
+rng rnd(8)=5 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=17 @mattacku mhitu.c:916
+rng d(1,6)=4 @hitmu mhitu.c:1191
+rng rnd(8)=7 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=3 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=0 @castmu mcastu.c:208
+msg The air crackles around the Angel.
+rng rn2(5)=4 @dochug monmove.c:984
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=4 @regen_hp allmain.c:662
+rng rn2(19)=6 @exercise attrib.c:509
+rng rn2(76)=9 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=9 @mattacku mhitu.c:916
+rng d(1,6)=6 @hitmu mhitu.c:1191
+rng rnd(8)=8 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=20 @mattacku mhitu.c:916
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rnd(8)=2 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=16 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=114 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=34 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=18 @castmu mcastu.c:290
+rng rn2(5)=4 @dochug monmove.c:984
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=14 @regen_hp allmain.c:662
+rng rn2(76)=67 @moveloop_core allmain.c:360
+rng rn2(31)=30 @moveloop_core allmain.c:415
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=7 @mattacku mhitu.c:916
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rnd(8)=1 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=21 @mattacku mhitu.c:916
+rng d(1,6)=6 @hitmu mhitu.c:1191
+rng rnd(8)=5 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=12 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=33 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=32 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=23 @castmu mcastu.c:290
+rng rn2(5)=3 @dochug monmove.c:984
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=97 @regen_hp allmain.c:662
+rng rn2(76)=15 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=82 @regen_hp allmain.c:662
+rng rn2(76)=17 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=16 @mattacku mhitu.c:916
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rnd(8)=6 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=6 @mattacku mhitu.c:916
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rnd(8)=6 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=16 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=64 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=26 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=20 @castmu mcastu.c:290
+rng rn2(5)=4 @dochug monmove.c:984
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=32 @regen_hp allmain.c:662
+rng rn2(76)=19 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=17 @mattacku mhitu.c:916
+rng d(1,6)=6 @hitmu mhitu.c:1191
+rng rnd(8)=4 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=14 @mattacku mhitu.c:916
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rnd(8)=3 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=17 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=14 @castmu mcastu.c:208
+msg The air crackles around the Angel.
+rng rn2(5)=4 @dochug monmove.c:984
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=54 @regen_hp allmain.c:662
+rng rn2(76)=28 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=85 @regen_hp allmain.c:662
+rng rn2(76)=8 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=15 @mattacku mhitu.c:916
+rng d(1,6)=4 @hitmu mhitu.c:1191
+rng rnd(8)=4 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=17 @mattacku mhitu.c:916
+rng d(1,6)=6 @hitmu mhitu.c:1191
+rng rnd(8)=1 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=6 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=95 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=18 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=29 @castmu mcastu.c:290
+rng rn2(5)=2 @dochug monmove.c:984
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=11 @regen_hp allmain.c:662
+rng rn2(76)=21 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=3 @mattacku mhitu.c:916
+rng d(1,6)=6 @hitmu mhitu.c:1191
+rng rnd(8)=2 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=21 @mattacku mhitu.c:916
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rnd(8)=8 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=11 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=60 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=33 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=24 @castmu mcastu.c:290
+rng rn2(5)=4 @dochug monmove.c:984
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=74 @regen_hp allmain.c:662
+rng rn2(76)=11 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=7 @mattacku mhitu.c:916
+rng d(1,6)=5 @hitmu mhitu.c:1191
+rng rnd(8)=2 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=9 @mattacku mhitu.c:916
+rng d(1,6)=2 @hitmu mhitu.c:1191
+rng rnd(8)=3 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=21 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=23 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=21 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=21 @castmu mcastu.c:290
+rng rn2(5)=1 @dochug monmove.c:984
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=88 @regen_hp allmain.c:662
+rng rn2(76)=32 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=13 @mattacku mhitu.c:916
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rnd(8)=5 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=19 @mattacku mhitu.c:916
+rng d(1,6)=5 @hitmu mhitu.c:1191
+rng rnd(8)=5 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=12 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=111 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=32 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=26 @castmu mcastu.c:290
+rng rn2(5)=3 @dochug monmove.c:984
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=85 @regen_hp allmain.c:662
+rng rn2(19)=3 @exercise attrib.c:509
+rng rn2(76)=35 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=3 @mattacku mhitu.c:916
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rnd(8)=7 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=15 @mattacku mhitu.c:916
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rnd(8)=8 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=4 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=19 @castmu mcastu.c:208
+msg The air crackles around the Angel.
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+rng rn2(14)=2 @com_pager_core questpgr.c:566
+msg "Very soon, my child, thou shalt meet thy maker."
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=47 @regen_hp allmain.c:662
+rng rn2(76)=24 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=8 @mattacku mhitu.c:916
+rng d(1,6)=4 @hitmu mhitu.c:1191
+rng rnd(8)=5 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=1 @mattacku mhitu.c:916
+rng d(1,6)=6 @hitmu mhitu.c:1191
+rng rnd(8)=8 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=19 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=10 @castmu mcastu.c:208
+msg The air crackles around the Angel.
+rng rn2(5)=1 @dochug monmove.c:984
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=12 @regen_hp allmain.c:662
+rng rn2(76)=20 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=3 @mattacku mhitu.c:916
+rng d(1,6)=4 @hitmu mhitu.c:1191
+rng rnd(8)=6 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=16 @mattacku mhitu.c:916
+rng d(1,6)=2 @hitmu mhitu.c:1191
+rng rnd(8)=1 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=16 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=94 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=31 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=28 @castmu mcastu.c:290
+rng rn2(5)=2 @dochug monmove.c:984
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=14 @regen_hp allmain.c:662
+rng rn2(76)=12 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=7 @mattacku mhitu.c:916
+rng d(1,6)=4 @hitmu mhitu.c:1191
+rng rnd(8)=4 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=8 @mattacku mhitu.c:916
+rng d(1,6)=1 @hitmu mhitu.c:1191
+rng rnd(8)=5 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=19 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=27 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=29 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=24 @castmu mcastu.c:290
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+rng rn2(14)=13 @com_pager_core questpgr.c:566
+msg "With Tyr as my witness, I shall strike thee down."
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=94 @regen_hp allmain.c:662
+rng rn2(76)=48 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=2 @mattacku mhitu.c:916
+rng d(1,6)=4 @hitmu mhitu.c:1191
+rng rnd(8)=4 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=14 @mattacku mhitu.c:916
+rng d(1,6)=5 @hitmu mhitu.c:1191
+rng rnd(8)=5 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=18 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=72 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=32 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=31 @castmu mcastu.c:290
+rng rn2(5)=4 @dochug monmove.c:984
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=51 @regen_hp allmain.c:662
+rng rn2(76)=9 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=17 @mattacku mhitu.c:916
+rng d(1,6)=1 @hitmu mhitu.c:1191
+rng rnd(8)=2 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=2 @mattacku mhitu.c:916
+rng d(1,6)=5 @hitmu mhitu.c:1191
+rng rnd(8)=4 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=9 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=70 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=25 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=24 @castmu mcastu.c:290
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+rng rn2(14)=2 @com_pager_core questpgr.c:566
+msg "Very soon, my child, thou shalt meet thy maker."
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=7 @regen_hp allmain.c:662
+rng rn2(76)=70 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=5 @mattacku mhitu.c:916
+rng d(1,6)=4 @hitmu mhitu.c:1191
+rng rnd(8)=1 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=20 @mattacku mhitu.c:916
+rng d(1,6)=6 @hitmu mhitu.c:1191
+rng rnd(8)=5 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=9 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=67 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=26 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=22 @castmu mcastu.c:290
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+rng rn2(14)=13 @com_pager_core questpgr.c:566
+msg "With Tyr as my witness, I shall strike thee down."
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=44 @regen_hp allmain.c:662
+rng rn2(76)=16 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=3 @mattacku mhitu.c:916
+rng d(1,6)=4 @hitmu mhitu.c:1191
+rng rnd(8)=2 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=14 @mattacku mhitu.c:916
+rng d(1,6)=1 @hitmu mhitu.c:1191
+rng rnd(8)=6 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=2 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=31 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=23 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=17 @castmu mcastu.c:290
+rng rn2(5)=3 @dochug monmove.c:984
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=2 @regen_hp allmain.c:662
+rng rn2(76)=62 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=6 @mattacku mhitu.c:916
+rng d(1,6)=4 @hitmu mhitu.c:1191
+rng rnd(8)=8 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=9 @mattacku mhitu.c:916
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rnd(8)=3 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=17 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=89 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=26 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=25 @castmu mcastu.c:290
+rng rn2(5)=1 @dochug monmove.c:984
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=75 @regen_hp allmain.c:662
+rng rn2(76)=31 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=2 @mattacku mhitu.c:916
+rng d(1,6)=1 @hitmu mhitu.c:1191
+rng rnd(8)=8 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=16 @mattacku mhitu.c:916
+rng d(1,6)=1 @hitmu mhitu.c:1191
+rng rnd(8)=5 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=13 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=104 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=26 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=35 @castmu mcastu.c:290
+rng rn2(5)=4 @dochug monmove.c:984
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=59 @regen_hp allmain.c:662
+rng rn2(19)=15 @exercise attrib.c:509
+rng rn2(76)=46 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=3 @regen_hp allmain.c:662
+rng rn2(76)=20 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=1 @mattacku mhitu.c:916
+rng d(1,6)=6 @hitmu mhitu.c:1191
+rng rnd(8)=3 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=15 @mattacku mhitu.c:916
+rng d(1,6)=1 @hitmu mhitu.c:1191
+rng rnd(8)=4 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=2 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=25 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=26 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=21 @castmu mcastu.c:290
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+rng rn2(14)=6 @com_pager_core questpgr.c:566
+msg "Dost thou wish to receive thy final blessing?"
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=80 @regen_hp allmain.c:662
+rng rn2(76)=15 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=19 @mattacku mhitu.c:916
+rng d(1,6)=1 @hitmu mhitu.c:1191
+rng rnd(8)=5 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=6 @mattacku mhitu.c:916
+rng d(1,6)=4 @hitmu mhitu.c:1191
+rng rnd(8)=1 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=17 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=121 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=24 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=20 @castmu mcastu.c:290
+rng rn2(5)=4 @dochug monmove.c:984
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=35 @regen_hp allmain.c:662
+rng rn2(76)=64 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=77 @regen_hp allmain.c:662
+rng rn2(76)=8 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=10 @mattacku mhitu.c:916
+rng d(1,6)=2 @hitmu mhitu.c:1191
+rng rnd(8)=5 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=9 @mattacku mhitu.c:916
+rng d(1,6)=4 @hitmu mhitu.c:1191
+rng rnd(8)=8 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=3 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=94 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=28 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=24 @castmu mcastu.c:290
+rng rn2(5)=4 @dochug monmove.c:984
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=87 @regen_hp allmain.c:662
+rng rn2(76)=20 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=10 @mattacku mhitu.c:916
+rng d(1,6)=2 @hitmu mhitu.c:1191
+rng rnd(8)=2 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=1 @mattacku mhitu.c:916
+rng d(1,6)=5 @hitmu mhitu.c:1191
+rng rnd(8)=4 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=7 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=5 @castmu mcastu.c:208
+msg The air crackles around the Angel.
+rng rn2(5)=2 @dochug monmove.c:984
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=99 @regen_hp allmain.c:662
+rng rn2(76)=28 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=5 @mattacku mhitu.c:916
+rng d(1,6)=4 @hitmu mhitu.c:1191
+rng rnd(8)=3 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=18 @mattacku mhitu.c:916
+rng d(1,6)=6 @hitmu mhitu.c:1191
+rng rnd(8)=3 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=10 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=46 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=24 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=26 @castmu mcastu.c:290
+rng rn2(5)=1 @dochug monmove.c:984
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=26 @regen_hp allmain.c:662
+rng rn2(76)=63 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=5 @mattacku mhitu.c:916
+rng d(1,6)=2 @hitmu mhitu.c:1191
+rng rnd(8)=2 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=18 @mattacku mhitu.c:916
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rnd(8)=2 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=22 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=87 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=29 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=27 @castmu mcastu.c:290
+rng rn2(5)=3 @dochug monmove.c:984
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=34 @regen_hp allmain.c:662
+rng rn2(76)=10 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=10 @mattacku mhitu.c:916
+rng d(1,6)=4 @hitmu mhitu.c:1191
+rng rnd(8)=2 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=18 @mattacku mhitu.c:916
+rng d(1,6)=5 @hitmu mhitu.c:1191
+rng rnd(8)=3 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=19 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=67 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=30 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=23 @castmu mcastu.c:290
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+rng rn2(14)=7 @com_pager_core questpgr.c:566
+msg "Thou art but a godless void."
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=60 @regen_hp allmain.c:662
+rng rn2(76)=6 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=2 @mattacku mhitu.c:916
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rnd(8)=3 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=20 @mattacku mhitu.c:916
+rng d(1,6)=5 @hitmu mhitu.c:1191
+rng rnd(8)=3 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=5 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=14 @castmu mcastu.c:208
+msg The air crackles around the Angel.
+rng rn2(5)=2 @dochug monmove.c:984
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=97 @regen_hp allmain.c:662
+rng rn2(19)=8 @exercise attrib.c:509
+rng rn2(76)=60 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=10 @mattacku mhitu.c:916
+rng d(1,6)=5 @hitmu mhitu.c:1191
+rng rnd(8)=3 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=17 @mattacku mhitu.c:916
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rnd(8)=8 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=12 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=1 @castmu mcastu.c:208
+msg The air crackles around the Angel.
+rng rn2(5)=4 @dochug monmove.c:984
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=18 @regen_hp allmain.c:662
+rng rn2(76)=32 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=3 @mattacku mhitu.c:916
+rng d(1,6)=6 @hitmu mhitu.c:1191
+rng rnd(8)=7 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=12 @mattacku mhitu.c:916
+rng d(1,6)=2 @hitmu mhitu.c:1191
+rng rnd(8)=8 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=22 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=43 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=22 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=25 @castmu mcastu.c:290
+rng rn2(5)=1 @dochug monmove.c:984
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=46 @regen_hp allmain.c:662
+rng rn2(76)=36 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=20 @mattacku mhitu.c:916
+rng d(1,6)=1 @hitmu mhitu.c:1191
+rng rnd(8)=1 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=6 @mattacku mhitu.c:916
+rng d(1,6)=6 @hitmu mhitu.c:1191
+rng rnd(8)=5 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=6 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=67 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=27 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=25 @castmu mcastu.c:290
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+rng rn2(14)=2 @com_pager_core questpgr.c:566
+msg "Very soon, my child, thou shalt meet thy maker."
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=99 @regen_hp allmain.c:662
+rng rn2(76)=51 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=9 @mattacku mhitu.c:916
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rnd(8)=7 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=18 @mattacku mhitu.c:916
+rng d(1,6)=4 @hitmu mhitu.c:1191
+rng rnd(8)=7 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=22 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=98 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=33 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=23 @castmu mcastu.c:290
+rng rn2(5)=3 @dochug monmove.c:984
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=49 @regen_hp allmain.c:662
+rng rn2(76)=51 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=5 @mattacku mhitu.c:916
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rnd(8)=4 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=15 @mattacku mhitu.c:916
+rng d(1,6)=6 @hitmu mhitu.c:1191
+rng rnd(8)=6 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=22 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=90 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=25 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=21 @castmu mcastu.c:290
+rng rn2(5)=2 @dochug monmove.c:984
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=71 @regen_hp allmain.c:662
+rng rn2(76)=65 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=17 @mattacku mhitu.c:916
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rnd(8)=5 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=20 @mattacku mhitu.c:916
+rng d(1,6)=1 @hitmu mhitu.c:1191
+rng rnd(8)=2 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=10 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=37 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=39 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=32 @castmu mcastu.c:290
+rng rn2(5)=4 @dochug monmove.c:984
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=62 @regen_hp allmain.c:662
+rng rn2(76)=43 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=2 @regen_hp allmain.c:662
+rng rn2(76)=70 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+msg The Angel swings her long sword.
+rng rnd(20)=11 @mattacku mhitu.c:916
+rng d(1,6)=6 @hitmu mhitu.c:1191
+rng rnd(8)=6 @dmgval weapon.c:265
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+msg The Angel swings her long sword.
+rng rnd(21)=11 @mattacku mhitu.c:916
+rng d(1,6)=1 @hitmu mhitu.c:1191
+rng rnd(8)=3 @dmgval weapon.c:265
+msg The Angel hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=8 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The Angel hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(130)=30 @castmu mcastu.c:208
+msg The Angel casts a spell at you!
+rng d(8,6)=33 @castmu mcastu.c:241
+msg You are hit by a shower of missiles!
+rng d(7,6)=25 @castmu mcastu.c:290
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+rng rn2(14)=5 @com_pager_core questpgr.c:566
+msg "Thy life belongs to Tyr now!"
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=48 @regen_hp allmain.c:662
+rng rn2(76)=62 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=86 @regen_hp allmain.c:662
+rng rn2(76)=10 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=13 @regen_hp allmain.c:662
+rng rn2(19)=11 @exercise attrib.c:509
+rng rn2(76)=39 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=37 @regen_hp allmain.c:662
+rng rn2(76)=68 @moveloop_core allmain.c:360

@@ -78,8 +78,10 @@ impl SimulationWorld {
     /// How many of the stack the monster wants and can take, 0 for none.
     // C: part of mpickstuff (mon.c)
     fn amount_to_take(&mut self, mon: ActorId, otmp: ItemId) -> u32 {
-        // not modelled: is_mines_prize, is_soko_prize, the prizes of the Mines
-        // and of Sokoban, which it leaves (M6b)
+        // avoid special items; once hero picks them up, they'll cease being special
+        if self.is_achievement_prize(otmp) {
+            return 0;
+        }
         // Nymphs take everything. Most monsters don't pick up corpses.
         if !self.mon_would_take_item(mon, otmp) {
             return 0;

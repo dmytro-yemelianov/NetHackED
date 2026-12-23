@@ -121,8 +121,7 @@ fn a_fleeing_one_that_cannot_teleport_draws_the_chance_all_the_same() {
 fn a_sleeping_monster_behind_the_wall_sleeps_on() {
     let mut w = room();
     for y in 5..=15 {
-        w.level
-            .set_tile(at(15, y), Tile::Wall { horizontal: false });
+        w.level.set_tile(at(15, y), Tile::VWALL);
     }
     let newt = spawn(&mut w, M::NEWT, at(12, 10));
     w.arena.actors[newt].mon.msleeping = true;
@@ -323,37 +322,6 @@ fn turn_traces() -> Vec<String> {
     names
 }
 
-/// The C functions of lane `turn` (T1, T2): a difference that starts in one
-/// of them is this lane's.
-const OURS: [&str; 22] = [
-    "dochug",
-    "dochugw",
-    "distfleeck",
-    "disturb",
-    "monflee",
-    "m_calcdistress",
-    "mcalcmove",
-    "mon_regen",
-    "minliquid",
-    "minliquid_core",
-    "movemon",
-    "movemon_singlemon",
-    "m_respond",
-    "m_respond_shrieker",
-    "mind_blast",
-    "bee_eat_jelly",
-    "leppie_stash",
-    "split_mon",
-    "postmov",
-    "mdig_tunnel",
-    "maybe_spin_web",
-    "mb_trapped",
-];
-
-/// The new level's rooms: C's game picks each through themerms.lua (nhl_rn2), the
-/// engine's makerooms makes C's rooms without themes (mklev/rooms.rs, M6b).
-const THEMED: &str = "makerooms of the new level: the themed rooms of themerms.lua (M6b)";
-
 /// Where the traces of gate 2 (items-, shape-, death-, pet-) and the seven
 /// item commands stop, by trace, command, kind of difference and a word of its
 /// text: a stub of a later card, or a gap with its owner (each is in the
@@ -363,17 +331,20 @@ const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("walk-mindflayer", 19, DiffKind::Draw, "mhitm_ad_drin", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on with Int ATTRMIN + 2 (eat.c:718), the engine's game ends (F188, later M8)"),
     ("walk-squeeze", 26, DiffKind::Message, "wields", "select_hwep: touch_artifact refuses Giantslayer to the lawful dwarf lord, artifact.c:908; the engine takes any artifact (mgear/select.rs, M7)"),
     ("walk-traps-known", 14, DiffKind::Message, "oil lamp catches light", "ignite_items (trap.c:7161) is a stub: the fire vortex lights no lamp (M7)"),
-    ("walk-leprechaun", 29, DiffKind::Draw, "makemon/place.rs", "a level without random monsters, rndmongen (M6b)"),
-    ("pet-crowd", 5, DiffKind::Draw, "nhl_rn2", THEMED),
-    ("pet-left", 2, DiffKind::Draw, "nhl_rn2", THEMED),
-    ("pet-nowhere", 0, DiffKind::Draw, "nhl_rn2", THEMED),
-    ("pet-stairs", 2, DiffKind::Draw, "nhl_rn2", THEMED),
     ("walk-aggress", 28, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, regurgitated by the purple worm (mon.c:3465 unstuck), the engine's game ends (F188, later M8)"),
     ("walk-pudding", 10, DiffKind::Draw, "C made", "the slimed hero turns into a green slime: slimed_to_death's polymon(PM_GREEN_SLIME) (timeout.c:493, M7), then the wizard mode's `Die?` answered no (F188, later M8)"),
     ("items-meat-cube", 47, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (F188, later M8)"),
     ("pet-abuse", 2, DiffKind::Message, "begin bashing", "do_attack's \"You begin bashing monsters with your bare hands.\" (uhitm.c:539-548) reads gu.unweapon, a hero flag the engine does not keep (F53: a field of state, lane sim)"),
     ("death-vampire", 3, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (F188, later M8)"),
     ("pet-dog", 144, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (F188, later M8)"),
+    ("items-meat-corpse", 56, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (F188, later M8)"),
+    ("items-wear-magic", 76, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (F188, later M8)"),
+    ("items-wear-mummy", 45, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (F188, later M8)"),
+    ("shape-vampire", 47, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (F188, later M8)"),
+    ("items-search", 64, DiffKind::Draw, "bottlename", "a thrown potion that breaks on a monster: potionhit (potion.c:1493) is not modelled (M7)"),
+    ("pet-nowhere", 5, DiffKind::Draw, "C made", "travel by the map of the debug mode's ^F: no line tells what the hero knows of the level (the debug mode's commands, M8)"),
+    ("pet-cat", 257, DiffKind::Square, "pile.len", "the trace is older than the `timers` of an object (F151): when its lichen corpse rots away no line tells before it does (the kit's)"),
+    ("shape-burst", 126, DiffKind::Message, "your life force is running out", "losehp's maybe_wail (hack.c:4211) is not modelled (M7-03)"),
     ("flee-elbereth", 0, DiffKind::Draw, "doengrave", "the hero's engraving draws C's rn2(25) per letter; step_player_action does not (M7, engrave.c: M7-14, M7-17)"),
     ("sleep-noise", 0, DiffKind::Draw, "C made", "`a` of a tooled horn or whistle: C's apply draws are not drawn (M7, music.c: M7-43)"),
     ("walk-hallu", 0, DiffKind::Draw, "peffect_hallucination", "`q` of a potion of hallucination: peffect_hallucination's draws are not drawn (F133: potion.c is in no milestone, U-03)"),
@@ -394,25 +365,7 @@ pub(crate) fn owner(name: &str, d: &TurnDiff) -> Option<&'static str> {
     if let Some(row) = stop_row(name, d) {
         return Some(STOPS[row].4);
     }
-    let text = d.text.as_str();
-    match d.kind {
-        DiffKind::Draw => {
-            let c_site = text.split("; C: ").nth(1)?.split(" at ").nth(1)?;
-            let function = c_site.split(' ').next()?;
-            if OURS.contains(&function) {
-                return None;
-            }
-            Some(match function {
-                // C's makemon returns at once on a level without rndmongen
-                // (makemon.c:1168), before the regen_hp of the turn's end
-                "moveloop_core" | "regen_hp" if text.contains("makemon") => {
-                    "a level without random monsters, rndmongen (M6b)"
-                }
-                _ => return None,
-            })
-        }
-        _ => None,
-    }
+    None
 }
 
 /// C's draws in `dochug`, `distfleeck` and `mcalcmove` before the command

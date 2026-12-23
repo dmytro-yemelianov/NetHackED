@@ -2,37 +2,32 @@
 //! `mklev.c`: `mkstairs`, `generate_stairs`, `place_branch` and `Is_branchlev`.
 
 use nethacked_arena::DLevel;
-use nethacked_core::branch::branch_entrance_depth;
 use nethacked_dungeon::room::rtype::{OROOM, THEMEROOM};
 use nethacked_dungeon::Stairway;
 use nethacked_types::{BranchId, Coord, Tile};
 
-use crate::terrain::dunlevs_in_dungeon;
+use crate::dungeon::{branch_level, Branch, BranchType};
+use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
-/// C `br->type` of a branch (dungeon.h `BR_STAIR`, `BR_NO_END1`, `BR_NO_END2`, `BR_PORTAL`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum BrType {
-    Stair,
-    NoEnd1,
-    NoEnd2,
+/// One end of a branch as `place_branch` makes it.
+struct BranchEnds {
+    portal: bool,
+    make_stairs: bool,
+    /// The other end.
+    dest: DLevel,
+    goes_up: bool,
 }
 
-/// The branches of the engine's Dungeons of Doom as `dungeon.lua` declares them: the branch,
-/// its type, and whether its stairs on the Dungeons' side go up (`end1_up`). Each is on the
-/// level of its `branch_entrance_depth`.
-// not modelled: the dungeon's structure (dungeon.lua, init_dungeons), with the level C draws
-// for each branch; the Quest's and Fort Ludios's portals (mkportal); Gehennom's `no_down`
-// (BR_NO_END1), whose castle has trap doors: the engine's Dungeons end at depth 5 with stairs
-// down into it (M6b)
-const DOD_BRANCHES: [(BranchId, BrType, bool); 4] = [
-    (BranchId::AstralPlane, BrType::NoEnd2, true),
-    (BranchId::GnomishMines, BrType::Stair, false),
-    (BranchId::Sokoban, BrType::Stair, true),
-    (BranchId::Gehennom, BrType::Stair, false),
-];
+impl BranchEnds {
+    /// The up stairs of the first level, by which the engine's hero leaves the dungeon.
+    fn leaves_the_dungeon(&self) -> bool {
+        self.dest.dnum == BranchId::ElementalPlanes as i16
+    }
+}
 
-fn coord_of(s: &Stairway) -> Coord {
+/// Where a stairway is.
+pub(crate) fn coord_of(s: &Stairway) -> Coord {
     Coord::new_unchecked(s.sx as usize, s.sy as usize)
 }
 
@@ -40,16 +35,8 @@ impl SimulationWorld {
     /// C `Is_branchlev(lev)`: the branch with an end on level `lev`.
     // C: dungeon.c Is_branchlev
     #[allow(non_snake_case)]
-    pub fn Is_branchlev(&self, lev: DLevel) -> Option<BranchId> {
-        // not modelled: on_level with each branch's ends: the engine's table of branches (M6b)
-        if lev.dnum != BranchId::DungeonsOfDoom as i16 {
-            // not modelled: the ends of the branches in their own dungeons (M6b)
-            return None;
-        }
-        DOD_BRANCHES
-            .iter()
-            .find(|(br, _, _)| branch_entrance_depth(*br) as i16 == lev.dlevel)
-            .map(|(br, _, _)| *br)
+    pub fn Is_branchlev(&self, lev: DLevel) -> Option<Branch> {
+        self.dungeon.branch_at(lev).copied()
     }
 
     /// C `mkstairs(x, y, up, croom, force)`: stairs up or down at `at`, unless the level is
@@ -66,7 +53,7 @@ impl SimulationWorld {
         let end = if up {
             1
         } else {
-            dunlevs_in_dungeon(self.current_branch)
+            self.dunlevs_in_dungeon(self.current_branch)
         };
         if self.dunlev() == end {
             return;
@@ -88,7 +75,7 @@ impl SimulationWorld {
     /// C `place_branch(br, x, y)`: the stairs of branch `br` at `at`, or with `at` at x 0
     /// in a room by chance; once a level.
     // C: mklev.c place_branch
-    pub fn place_branch(&mut self, br: Option<BranchId>, at: Coord) {
+    pub fn place_branch(&mut self, br: Option<Branch>, at: Coord) {
         let Some(br) = br else {
             return;
         };
@@ -96,84 +83,67 @@ impl SimulationWorld {
             return;
         }
         let at = if at.x == 0 {
-            match self.find_branch_room() {
-                Some(c) => c,
-                None => return,
-            }
+            self.find_branch_room()
         } else {
             let _ = self.pos_to_room(at);
             at
         };
-        let Some(&(_, kind, end1_up)) = DOD_BRANCHES.iter().find(|(b, _, _)| *b == br) else {
-            return; // not modelled: mkportal, a portal's branch (M6b)
-        };
-        // not modelled: on_level with the branch's ends: the engine's table of branches (M6b)
-        let uz = self.u_uz();
-        let on_end1 = uz.dnum == BranchId::DungeonsOfDoom as i16
-            && uz.dlevel == branch_entrance_depth(br) as i16;
-        let (make_stairs, dest) = if on_end1 {
-            (
-                kind != BrType::NoEnd1,
-                DLevel {
-                    dnum: br as i16,
-                    dlevel: 1,
-                },
-            )
-        } else {
-            let depth = branch_entrance_depth(br) as i16;
-            (
-                kind != BrType::NoEnd2,
-                DLevel {
-                    dnum: 0,
-                    dlevel: depth,
-                },
-            )
-        };
-        if make_stairs {
-            let goes_up = if on_end1 { end1_up } else { !end1_up };
-            self.stairway_add(at, goes_up, false, dest);
-            self.set_levltyp(at, self.branch_tile(br, goes_up, on_end1));
-            if br == BranchId::AstralPlane {
+        let ends = self.branch_ends(&br);
+        if ends.portal {
+            // not modelled: iflags.debug_fuzzer, whose portals lead back (M8)
+            self.mkportal(at.x as i32, at.y as i32, ends.dest.dnum, ends.dest.dlevel);
+        } else if ends.make_stairs {
+            self.stairway_add(at, ends.goes_up, false, ends.dest);
+            self.set_levltyp(at, Self::branch_tile(&ends));
+            // the only way up from a first level, the only way down from a last one
+            if ends.goes_up && self.dunlev() == 1 {
                 self.level.stairs_up = at;
+            } else if !ends.goes_up && self.dunlev() == self.dunlevs_in_dungeon(self.current_branch)
+            {
+                self.level.stairs_down = at;
             }
         }
+        // true even without stairs: there is one branch per level, and what failed once is
+        // going to fail again on the next call
         self.mklev_globals.made_branch = true;
     }
 
-    /// The engine's tile of branch `br`'s stairs (C's `STAIRS` with `ladder`).
-    fn branch_tile(&self, br: BranchId, goes_up: bool, on_end1: bool) -> Tile {
-        let (branch, level) = match on_end1 {
-            true => (br, 1),
-            false => (BranchId::DungeonsOfDoom, branch_entrance_depth(br)),
+    /// What `place_branch` makes of the end of `br` on this level.
+    // C: mklev.c place_branch
+    fn branch_ends(&self, br: &Branch) -> BranchEnds {
+        let on_end1 = br.end1 == self.u_uz();
+        let no_stairs = match on_end1 {
+            true => BranchType::NoEnd1,
+            false => BranchType::NoEnd2,
         };
-        match br {
-            // the engine leaves the dungeon by the up stairs of its first level
-            BranchId::AstralPlane => Tile::Stairs { up: goes_up },
-            // not modelled: Sokoban above the level under the Oracle's (M6b): the engine's
-            // is entered down from depth 4
-            BranchId::Sokoban => Tile::BranchStairs {
-                branch,
-                level,
-                up: !on_end1,
-            },
-            _ => Tile::BranchStairs {
-                branch,
-                level,
-                up: goes_up,
-            },
+        BranchEnds {
+            portal: br.typ == BranchType::Portal,
+            make_stairs: br.typ != no_stairs,
+            dest: if on_end1 { br.end2 } else { br.end1 },
+            goes_up: br.end1_up == on_end1,
         }
     }
 
-    /// C `find_branch_room(&m)`: a room for a branch's stairs and a free square of it.
-    // C: mklev.c find_branch_room
-    fn find_branch_room(&mut self) -> Option<Coord> {
-        if self.level.rooms.is_empty() {
-            return None; // not modelled: mazexy, a place in a maze (M6c)
+    /// The engine's tile of a branch's stairs (C's `STAIRS` with `ladder`).
+    fn branch_tile(ends: &BranchEnds) -> Tile {
+        let up = ends.goes_up;
+        if ends.leaves_the_dungeon() {
+            return Tile::Stairs { up };
         }
-        let croom = self.generate_stairs_find_room()?;
+        let (branch, level) = branch_level(ends.dest);
+        Tile::BranchStairs { branch, level, up }
+    }
+
+    /// C `find_branch_room(&m)`: a free square of a room for a branch's stairs, or on a level
+    /// without rooms a place in its maze.
+    // C: mklev.c find_branch_room
+    fn find_branch_room(&mut self) -> Coord {
+        let Some(croom) = self.generate_stairs_find_room() else {
+            return self.place_in_maze(); // no room at all
+        };
         let room = self.level.rooms[croom];
         // C's impossible("Can't place branch!") keeps the last square tried
-        Some(self.somexyspace_last(&room).1)
+        self.somexyspace_last(&room).1
     }
 
     /// C `pos_to_room(x, y)`: the room `at` is in, walls included.
@@ -185,7 +155,7 @@ impl SimulationWorld {
     /// C `generate_stairs()`: the down stairs but on the last level, the up stairs but on the
     /// first, each in a room by chance.
     // C: mklev.c generate_stairs
-    pub(super) fn generate_stairs(&mut self) {
+    pub(crate) fn generate_stairs(&mut self) {
         for up in [false, true] {
             let skip = if up {
                 self.depth == 1
@@ -282,6 +252,29 @@ impl SimulationWorld {
         self.level.stairs.iter().find(|s| s.tolev == to).copied()
     }
 
+    /// C `stairway_at(x, y)`: the stairway on the square.
+    // C: stairs.c stairway_at
+    pub fn stairway_at(&self, at: Coord) -> Option<Stairway> {
+        let here = |s: &&Stairway| (s.sx as usize, s.sy as usize) == (at.x, at.y);
+        self.level.stairs.iter().find(here).copied()
+    }
+
+    /// C `stairway_find_from(fromdlev, isladder)`: the stairs, or the ladder, to level
+    /// `fromdlev`.
+    // C: stairs.c stairway_find_from
+    pub fn stairway_find_from(&self, fromdlev: DLevel, isladder: bool) -> Option<Stairway> {
+        let to = (fromdlev.dnum, fromdlev.dlevel);
+        let from = |s: &&Stairway| s.tolev == to && s.isladder == isladder;
+        self.level.stairs.iter().find(from).copied()
+    }
+
+    /// C `stairway_find_type_dir(isladder, up)`: the first stairs, or ladder, that way.
+    // C: stairs.c stairway_find_type_dir
+    pub fn stairway_find_type_dir(&self, isladder: bool, up: bool) -> Option<Stairway> {
+        let of = |s: &&Stairway| s.isladder == isladder && s.up == up;
+        self.level.stairs.iter().find(of).copied()
+    }
+
     /// C `stairway_find_dir(up)`: the first stairway up, or down.
     // C: stairs.c stairway_find_dir
     pub fn stairway_find_dir(&self, up: bool) -> Option<Stairway> {
@@ -305,29 +298,38 @@ impl SimulationWorld {
 
     /// C `u_on_dnstairs()`: the hero on the down stairs, else on the special ones.
     // C: stairs.c u_on_dnstairs
-    pub fn u_on_dnstairs(&mut self) {
+    pub fn u_on_dnstairs(&mut self, events: &mut Vec<GameEvent>) {
         match self.stairway_find_dir(false) {
-            Some(s) => self.u_on_newpos(coord_of(&s)),
-            None => self.u_on_sstairs(1),
+            Some(s) => {
+                self.u_on_newpos(coord_of(&s));
+                self.earth_sense(events);
+            }
+            None => self.u_on_sstairs(1, events),
         }
     }
 
     /// C `u_on_sstairs(upflag)`: the hero on the branch stairs, else somewhere by chance.
     // C: stairs.c u_on_sstairs
-    pub fn u_on_sstairs(&mut self, upflag: i32) {
+    pub fn u_on_sstairs(&mut self, upflag: i32, events: &mut Vec<GameEvent>) {
         match self.stairway_find_special_dir(upflag != 0) {
-            Some(s) => self.u_on_newpos(coord_of(&s)),
+            Some(s) => {
+                self.u_on_newpos(coord_of(&s));
+                self.earth_sense(events);
+            }
             // the line it could say is of a solved Sokoban, which has stairs
-            None => self.u_on_rndspot(upflag & 1 != 0, &mut Vec::new()),
+            None => self.u_on_rndspot(upflag & 1 != 0, upflag & 2 != 0, events),
         }
     }
 
     /// C `u_on_upstairs()`: the hero on the up stairs, else on the special ones.
     // C: stairs.c u_on_upstairs
-    pub fn u_on_upstairs(&mut self) {
+    pub fn u_on_upstairs(&mut self, events: &mut Vec<GameEvent>) {
         match self.stairway_find_dir(true) {
-            Some(s) => self.u_on_newpos(coord_of(&s)),
-            None => self.u_on_sstairs(0),
+            Some(s) => {
+                self.u_on_newpos(coord_of(&s));
+                self.earth_sense(events);
+            }
+            None => self.u_on_sstairs(0, events),
         }
     }
 }

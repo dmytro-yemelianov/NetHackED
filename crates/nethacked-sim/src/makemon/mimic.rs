@@ -6,9 +6,9 @@ use nethacked_data::monster_tables::{
 };
 use nethacked_data::symbols::cmap;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, ObjIdx};
-use nethacked_dungeon::room::rtype::{SHOPBASE, TEMPLE, VAULT, ZOO};
+use nethacked_dungeon::room::rtype::{DELPHI, SHOPBASE, TEMPLE, VAULT, ZOO};
 use nethacked_dungeon::room::ROOMOFFSET;
-use nethacked_types::{BranchId, Coord, ItemClass, Tile};
+use nethacked_types::{BranchId, Coord, ItemClass, Tile, WallType};
 
 use crate::mkobj::species::Mndx;
 use crate::world::SimulationWorld;
@@ -58,22 +58,29 @@ impl SimulationWorld {
     /// The shape for the square `at`: an object that lies there, a door in a
     /// wall, a boulder in a corridor, something by the kind of the room, or
     /// anything.
-    // not modelled: the walls of the Rogue level; the statue and fountain of
-    // Delphi: no such room (M6b)
     // C: makemon.c set_mimic_sym
     fn mimic_shape(&mut self, at: Coord) -> Shape {
         if let Some(top) = self.arena.items_at_floor(at).first() {
             return self.shape_of(*top);
         }
-        if let Tile::Door { .. } | Tile::Wall { .. } | Tile::SecretDoor { .. } =
-            self.level.get_tile(at)
+        if let Tile::Door { .. }
+        | Tile::Wall { .. }
+        | Tile::DrawbridgeWall
+        | Tile::SecretDoor { .. }
+        | Tile::SecretCorr = self.level.get_tile(at)
         {
-            let left = Coord::new_unchecked(at.x.saturating_sub(1), at.y);
-            let wall = matches!(self.level.get_tile(left), Tile::Wall { horizontal: true });
-            let door = if wall { cmap::S_hcdoor } else { cmap::S_vcdoor };
-            return Shape::Furniture(door);
+            // the Rogue level has no closed doors: a wall there
+            let walls = self.is_rogue_level();
+            return Shape::Furniture(match (self.wall_from_the_left(at), walls) {
+                (true, false) => cmap::S_hcdoor,
+                (false, false) => cmap::S_vcdoor,
+                (true, true) => cmap::S_hwall,
+                (false, true) => cmap::S_vwall,
+            });
         }
-        if self.is_maze_lev() && self.rn2(2) != 0 {
+        let in_minetown = self.In_mines(self.u_uz()) && self.in_town(self.hero_coord());
+        let sokoban = self.current_branch == BranchId::Sokoban;
+        if self.is_maze_lev() && !in_minetown && !sokoban && self.rn2(2) != 0 {
             return Shape::of(K::STATUE);
         }
         // C reads the room of the square's `roomno` alone
@@ -82,6 +89,10 @@ impl SimulationWorld {
         match rt {
             None if !self.level.traps.contains_key(&at) => Shape::of(K::BOULDER),
             Some(ZOO | VAULT) => Shape::of(K::GOLD_PIECE),
+            Some(DELPHI) => match self.rn2(2) {
+                0 => Shape::Furniture(cmap::S_fountain),
+                _ => Shape::of(K::STATUE),
+            },
             Some(TEMPLE) => Shape::Furniture(cmap::S_altar),
             Some(rt) if rt >= SHOPBASE => self.shop_mimic_shape((rt - SHOPBASE) as usize),
             _ => {
@@ -91,26 +102,45 @@ impl SimulationWorld {
         }
     }
 
+    /// Whether the wall to the left of `at` connects to it.
+    // C: makemon.c set_mimic_sym
+    fn wall_from_the_left(&self, at: Coord) -> bool {
+        let Some(left) = at.x.checked_sub(1).map(|x| Coord::new_unchecked(x, at.y)) else {
+            return false;
+        };
+        match self.level.get_tile(left) {
+            Tile::Wall { typ } => matches!(
+                typ,
+                WallType::Horizontal
+                    | WallType::TlCorner
+                    | WallType::TrWall
+                    | WallType::BlCorner
+                    | WallType::TdWall
+                    | WallType::CrossWall
+                    | WallType::TuWall
+            ),
+            _ => false,
+        }
+    }
+
     /// The shape of this object; a pack's own type has none of C.
     fn shape_of(&self, obj: ItemId) -> Shape {
         let otyp = self.obj_idx(obj);
         Shape::Object(otyp.map_or(STRANGE_OBJECT, |i| i.c_otyp().into()))
     }
 
-    /// C `svl.level.flags.is_maze_lev` with the test of `set_mimic_sym`: a
-    /// level whose script has the flag `mazelevel`, but not Sokoban. The
-    /// engine's levels of the Dungeons of Doom and of the Mines are none.
+    /// C `svl.level.flags.is_maze_lev`: a level whose script has the flag `mazelevel`, or
+    /// a maze.
     // C: makemon.c set_mimic_sym
     pub(crate) fn is_maze_lev(&self) -> bool {
-        use BranchId::{DungeonsOfDoom, GnomishMines, Sokoban};
-        !matches!(self.current_branch, DungeonsOfDoom | GnomishMines | Sokoban)
+        self.level.flags.is_maze_lev
     }
 
     /// The shape in a shop: no definite thing near the surface, deeper one of
     /// its goods.
     // C: makemon.c set_mimic_sym
     fn shop_mimic_shape(&mut self, shop: usize) -> Shape {
-        let depth = nethacked_core::level_depth(self.current_branch, self.depth);
+        let depth = self.cur_depth();
         if self.rn2(10) as i32 >= depth {
             return Shape::Object(STRANGE_OBJECT);
         }

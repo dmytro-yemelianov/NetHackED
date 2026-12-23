@@ -180,12 +180,12 @@ impl SimulationWorld {
             return false;
         };
         let at = Coord::new_unchecked(epri.shrpos.x as usize, epri.shrpos.y as usize);
-        // not modelled: AM_SHRINE, the bit of an altar that is a temple's
-        // shrine: the engine's altar has no altarmask (M6b)
         match self.level.get_tile(at) {
-            Tile::Altar { align } | Tile::HighAltar { align } => {
-                i32::from(epri.shralign) == amask2align(*align)
-            }
+            Tile::Altar {
+                align,
+                shrine: true,
+                ..
+            } => i32::from(epri.shralign) == amask2align(*align),
             _ => false,
         }
     }

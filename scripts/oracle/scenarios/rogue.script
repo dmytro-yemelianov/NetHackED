@@ -1,0 +1,13 @@
+; rogue: the Rogue level (no file)
+@levels
+@nodebug
+@state
+@lua -
+@runs 3
+@want ^level mark end
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv rogue

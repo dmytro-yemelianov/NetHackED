@@ -1,0 +1,14 @@
+; splev-minetn-3: minetn-3.lua made at its place by mklev (mklv minetn)
+@levels
+@nodebug
+@state
+@lua -
+@splevtype minetn-3
+@want ^level mark leave file=minetn\-3\.lua
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv minetn

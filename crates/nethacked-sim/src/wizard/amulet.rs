@@ -8,8 +8,8 @@ use nethacked_data::mflags::{
     M3_WANTSAMUL, M3_WANTSARTI, M3_WANTSBELL, M3_WANTSBOOK, M3_WANTSCAND,
 };
 use nethacked_data::ItemKindId as K;
-use nethacked_i18n::Messages;
-use nethacked_types::Coord;
+use nethacked_i18n::{Messages, Warmth};
+use nethacked_types::{Coord, TrapType};
 
 use crate::events::GameEvent;
 use crate::props::effects::dist2;
@@ -29,17 +29,38 @@ pub(crate) fn which_arti(mask: u32) -> Option<K> {
 }
 
 impl SimulationWorld {
+    /// C `gf.ftrap`'s first MAGIC_PORTAL: at most one per level.
+    pub(crate) fn magic_portal(&self) -> Option<Coord> {
+        let mut traps = self.level.traps.iter();
+        let portal = traps.find(|(_, t)| t.trap_type == TrapType::MagicPortal);
+        portal.map(|(at, _)| *at)
+    }
+
+    /// The Amulet `amu` feels hot next to a magic portal, less so farther off.
+    // C: wizard.c amulet
+    fn amulet_feels_portal(&mut self, amu: Option<ItemId>, events: &mut Vec<GameEvent>) {
+        let (Some(amu), Some(portal)) = (amu, self.magic_portal()) else {
+            return;
+        };
+        let warmth = match dist2(portal, self.hero_coord()) {
+            ..=9 => Warmth::Hot,
+            10..=64 => Warmth::VeryWarm,
+            65..=144 => Warmth::Warm,
+            _ => return, // the amulet feels normal
+        };
+        let feels = self.tobjnam_observe(amu, Some("feel"));
+        say(events, &Messages::amulet_feels(&feels, warmth, self.locale));
+    }
+
     /// C `amulet()`: once a turn while the hero has the Amulet. Worn or
     /// wielded, it feels a magic portal one time in 15; a sleeping Wizard
     /// wakes one time in 40, and one not next to her lets her know.
-    // not modelled: the magic portal it feels (wizard.c:74-86, `Tobjnam`'s
-    // "%s hot!", "%s very warm.", "%s warm."): the engine's traps have none
-    // (M6b)
     // C: wizard.c amulet
     pub fn amulet(&mut self, events: &mut Vec<GameEvent>) {
         let yendor = |w: &Self, o: Option<ItemId>| w.otyp(o) == Some(K::AMULET_OF_YENDOR);
         if (yendor(self, self.uamul()) || yendor(self, self.uwep())) && self.rn2(15) == 0 {
-            // C: the walk of gf.ftrap for a MAGIC_PORTAL finds none (M6b)
+            let worn = self.uamul().filter(|_| yendor(self, self.uamul()));
+            self.amulet_feels_portal(worn.or(self.uwep()), events);
         }
         if self.attack.no_of_wizards == 0 {
             return;
@@ -87,7 +108,17 @@ impl SimulationWorld {
     /// the quest artifacts last.
     pub(crate) fn any_quest_artifact(&self, o: ItemId) -> bool {
         let quest = K::ART_ORB_OF_DETECTION.0..=K::ART_EYE_OF_THE_AETHIOPICA.0;
-        self.otyp(o).is_some_and(|k| quest.contains(&k.0))
+        self.oartifact(o).is_some_and(|k| quest.contains(&k.0))
+    }
+
+    /// C `obj->oartifact`: a thing that became an artifact (`oname`) has its number beside its
+    /// type; one the engine makes as an artifact has it as its type.
+    pub(crate) fn oartifact(&self, o: ItemId) -> Option<K> {
+        if let Some(id) = &self.arena.items.get(o)?.artifact_id {
+            return K::from_c_name(id);
+        }
+        let of_artilist = K::ART_EXCALIBUR.0..=K::ART_EYE_OF_THE_AETHIOPICA.0;
+        self.otyp(o).filter(|k| of_artilist.contains(&k.0))
     }
 
     /// `o` is of type `otyp`, or any quest artifact for `None` (C's 0).

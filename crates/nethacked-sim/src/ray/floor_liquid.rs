@@ -6,7 +6,7 @@ use nethacked_data::mondata::is_swimmer;
 use nethacked_data::Prop;
 use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::{Messages, ZapLine};
-use nethacked_types::{Coord, Tile, TrapType};
+use nethacked_types::{Coord, DbUnder, Tile, TrapType, COLNO, ROWNO};
 
 use crate::attack_state::PlnMsg;
 use crate::events::GameEvent;
@@ -131,8 +131,6 @@ impl SimulationWorld {
     }
 
     /// `zap_over_floor` of cold over water or lava: it freezes.
-    // not modelled: the water or the lava under a raised drawbridge
-    // (DB_UNDER, M6b)
     // C: zap.c zap_over_floor
     fn cold_over_liquid(&mut self, at: Coord, events: &mut Vec<GameEvent>) -> i32 {
         let tile = self.level.get_tile(at).clone();
@@ -149,21 +147,23 @@ impl SimulationWorld {
             }
             return -1000; // stop
         }
-        let what = self.waterbody_name(at); // for MOAT
-        let frozen = match tile {
-            Tile::Drawbridge { .. } => tile.clone(),
-            Tile::LavaWall => self.lava_wall_solid(at),
-            _ if lava => Tile::Room,
-            _ => Tile::Ice {
-                was_moat: tile != Tile::Pool,
-            },
-        };
-        self.level.set_tile(at, frozen);
+        let (what, moat) = (self.waterbody_name(at), self.is_moat(at));
+        self.level.set_tile(at, self.frozen(at, &tile));
+        if lavawall {
+            let (x, y) = (at.x as i32, at.y as i32);
+            let (last_x, last_y) = (COLNO as i32 - 1, ROWNO as i32 - 1);
+            self.fix_wall_spines(
+                0.max(x - 1),
+                0.max(y - 1),
+                last_x.min(x + 1),
+                last_y.min(y + 1),
+            );
+        }
         self.bury_objs(at, events);
         if see_it {
             if lava {
                 self.norep(events, ZapLine::LavaSolidifies.text(self.locale));
-            } else if tile.is_moat() {
+            } else if moat {
                 self.norep(events, &Messages::bridged_with_ice(what, self.locale));
             } else {
                 self.norep(events, ZapLine::WaterFreezes.text(self.locale));
@@ -183,16 +183,35 @@ impl SimulationWorld {
         -3
     }
 
+    /// The square of `tile` once it froze; a raised drawbridge spans ice, or floor that was lava.
+    // C: zap.c zap_over_floor
+    fn frozen(&self, at: Coord, tile: &Tile) -> Tile {
+        let lava = tile.is_lava();
+        match *tile {
+            Tile::Drawbridge { open, dir, .. } => {
+                let under = if lava { DbUnder::Floor } else { DbUnder::Ice };
+                Tile::Drawbridge { open, dir, under }
+            }
+            Tile::LavaWall => self.lava_wall_solid(at),
+            _ if lava => Tile::Room,
+            Tile::Pool => Tile::Ice { was_moat: false },
+            _ => Tile::Ice { was_moat: true },
+        }
+    }
+
     /// A wall of lava that solidifies: of the wall it stands in.
-    // not modelled: fix_wall_spines, the engine's walls have no spines (M8)
     // C: zap.c zap_over_floor
     fn lava_wall_solid(&self, at: Coord) -> Tile {
         let wall = |dy: i32| {
-            crate::monmove::isok(at.x as i32, at.y as i32 + dy)
-                .is_some_and(|c| matches!(self.level.get_tile(c), Tile::Wall { .. }))
+            crate::monmove::isok(at.x as i32, at.y as i32 + dy).is_some_and(|c| {
+                matches!(
+                    self.level.get_tile(c),
+                    Tile::Wall { .. } | Tile::DrawbridgeWall
+                )
+            })
         };
         let horizontal = !(wall(-1) || wall(1));
-        Tile::Wall { horizontal }
+        Tile::wall(horizontal)
     }
 
     /// The hero where the water or the lava became solid.

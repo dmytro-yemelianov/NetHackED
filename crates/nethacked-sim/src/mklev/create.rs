@@ -77,9 +77,10 @@ struct Placed {
 impl SimulationWorld {
     /// C `check_room(&lowx, &ddx, &lowy, &ddy, vault)`: the area, with its margins, is stone
     /// (made smaller, by chance, round what is not); `false` when it cannot be.
-    // not modelled: in_mk_themerooms, which refuses any change (M6b)
     // C: sp_lev.c check_room
     pub(crate) fn check_room(&mut self, a: &mut RoomArea, vault: bool) -> bool {
+        let told = *a;
+        let themed = self.making.as_ref().is_some_and(|m| m.in_mk_themerooms);
         let (mut hix, mut hiy) = (a.lowx + a.ddx, a.lowy + a.ddy);
         let (xlim, ylim) = (XLIM + i32::from(vault), YLIM + i32::from(vault));
         a.lowx = a.lowx.max(3);
@@ -95,7 +96,7 @@ impl SimulationWorld {
             let Some((x, y)) = self.first_not_stone(xs, ys) else {
                 break;
             };
-            if self.rn2(3) == 0 {
+            if self.rn2(3) == 0 || themed {
                 return false;
             }
             if x < a.lowx {
@@ -111,7 +112,10 @@ impl SimulationWorld {
         }
         a.ddx = hix - a.lowx;
         a.ddy = hiy - a.lowy;
-        true
+        // a themed room's area may not change in every way at once
+        let changed =
+            told.lowx != a.lowx && told.ddx != a.ddx && told.lowy != a.lowy && told.ddy != a.ddy;
+        !(themed && changed)
     }
 
     /// The first square of `xs` by `ys` (column by column) that is not stone.
@@ -305,7 +309,7 @@ impl SimulationWorld {
     // C: mkmap.c litstate_rnd
     pub(crate) fn litstate_rnd(&mut self, litstate: i32) -> bool {
         if litstate < 0 {
-            let depth = self.cur_depth().unsigned_abs();
+            let depth = self.depth(self.u_uz()).unsigned_abs();
             return self.rnd(1 + depth) < 11 && self.rn2(77) != 0;
         }
         litstate != 0

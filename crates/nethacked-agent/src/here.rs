@@ -11,9 +11,9 @@ use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::engraving::EngravingMedium;
 use nethacked_data::get_patron_deity;
 use nethacked_data::mondata::digests;
-use nethacked_i18n::{an, t_explain, Messages};
+use nethacked_i18n::{an, Messages};
 use nethacked_sim::{GameEvent, SimulationWorld, PILE_LIMIT};
-use nethacked_types::{Alignment, BranchId, Coord, DoorState, Tile};
+use nethacked_types::{Alignment, Coord, DoorState, Tile};
 
 use crate::command::Plan;
 use crate::ending::game_over;
@@ -275,9 +275,19 @@ fn things_here(blind: bool, loc: nethacked_types::Locale) -> &'static str {
 /// C `invent.c dfeature_at`: the dungeon feature worth naming at `c`.
 fn dfeature_at(w: &SimulationWorld, c: Coord) -> Option<String> {
     match w.level.get_tile(c) {
-        Tile::Altar { align } => Some(altar_to(w, c, *align, false)),
-        Tile::HighAltar { align } => Some(altar_to(w, c, *align, true)),
-        Tile::Stairs { up } | Tile::BranchStairs { up, .. } => Some(stairs_description(w, *up)),
+        Tile::Altar {
+            align,
+            sanctum: false,
+            ..
+        } => Some(altar_to(w, c, *align, false)),
+        Tile::Altar {
+            align,
+            sanctum: true,
+            ..
+        } => Some(altar_to(w, c, *align, true)),
+        Tile::Stairs { .. } | Tile::BranchStairs { .. } | Tile::Ladder { .. } => {
+            w.stairway_at(c).map(|s| w.stairs_description(&s))
+        }
         _ => w.dfeature_at(c),
     }
 }
@@ -293,17 +303,6 @@ fn altar_to(w: &SimulationWorld, c: Coord, align: Alignment, high: bool) -> Stri
     Messages::altar_to(&god, align, high, w.locale)
 }
 
-/// C `stairs.c stairs_description(.., TRUE)`. The core keeps no traversal,
-/// so no stairs are "to level N" or a known branch except the first level's
-/// up stairs, which C marks traversed.
-fn stairs_description(w: &SimulationWorld, up: bool) -> String {
-    let loc = w.locale;
-    if up && w.depth == 1 && w.current_branch == BranchId::DungeonsOfDoom {
-        return Messages::stairs_out_of_dungeon(loc).into();
-    }
-    t_explain(if up { "staircase up" } else { "staircase down" }, loc)
-}
-
 /// C `engrave.c read_engr_at`. Blind, the hero feels only what is engraved
 /// or burned, and only on a floor in reach.
 fn read_engr_at(w: &SimulationWorld, c: Coord) -> Vec<String> {
@@ -311,10 +310,10 @@ fn read_engr_at(w: &SimulationWorld, c: Coord) -> Vec<String> {
         return Vec::new();
     };
     let (kind, felt) = match e.medium {
-        EngravingMedium::Dust(_) => ("dust", false),
-        EngravingMedium::Carved(_) => ("engrave", true),
+        EngravingMedium::Dust => ("dust", false),
+        EngravingMedium::Carved => ("engrave", true),
         EngravingMedium::Burned => ("burn", true),
-        EngravingMedium::Marked(_) => ("mark", false),
+        EngravingMedium::Marked => ("mark", false),
         EngravingMedium::Headstone => ("engrave", true),
     };
     let blind = hero_blind(w);

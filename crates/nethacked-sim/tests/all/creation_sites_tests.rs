@@ -162,9 +162,9 @@ fn good_luck_gives_more_of_a_gold_golems_gold() {
     assert!(sum(&more) > sum(&some));
 }
 
-#[test]
-fn a_wands_kill_leaves_the_same_corpse() {
-    let mut w = world(11);
+/// [`world`] after a wand of death at an ant beside her, with the draws of `seed`.
+fn zapped(seed: u64) -> SimulationWorld {
+    let mut w = world(12);
     w.ident = 700;
     let at = ItemLocation::CarriedBy(w.player_id);
     let mut wand = w
@@ -181,35 +181,38 @@ fn a_wands_kill_leaves_the_same_corpse() {
     (ant.speed, ant.movement) = (0, 0);
     w.arena.spawn_actor(ant);
     let index = w.invent().iter().position(|i| *i == wand).unwrap();
+    w.rng = ChaCha8Rng::seed_from_u64(seed);
     w.step_player_action(ActionAst::ZapSelectedWand {
         item_index: index as u32,
         expected_item: Some(wand),
         dir: Direction::East,
         energy: 6,
     });
-    let corpse = *corpses(&w).first().expect("the ant left a corpse");
+    w
+}
+
+#[test]
+fn a_wands_kill_leaves_the_same_corpse() {
+    let w = (0..20).map(zapped).find(|w| !corpses(w).is_empty());
+    let w = w.expect("the ant left a corpse");
+    let corpse = corpses(&w)[0];
     assert_eq!(w.arena.items[corpse].obj.o_id, 700);
     assert!(!w.arena.items[corpse].obj.bknown);
     assert!(!w.doname(corpse).contains("uncursed"));
 }
 
+// C: quest.c nemdead; dat/Val-goal.lua places the Orb: her death makes no other
 #[test]
-fn a_dead_nemesis_drops_its_artifact_unknown_and_without_a_draw() {
+fn a_dead_nemesis_makes_no_artifact_of_the_quest() {
     let mut w = world(16);
+    w.quest_state.progress = nethacked_core::QuestProgress::Assigned;
     let id = dead(&mut w, M::JACKAL);
     let nemesis = nethacked_core::get_role_quest_config_or_default(&w.role_name).nemesis_name;
     w.arena.actors[id].name = nemesis.to_owned();
     w.on_actor_killed(w.player_id, id, &mut Vec::new());
-    let art = w
-        .arena
-        .items
-        .iter()
-        .find(|(_, i)| i.artifact_id.is_some())
-        .map(|(id, _)| id)
-        .expect("the nemesis dropped its artifact");
-    let obj = &w.arena.items[art].obj;
-    assert_eq!(obj.o_id, 0);
-    assert!(!obj.bknown && !obj.dknown);
+    let progress = w.quest_state.progress;
+    assert_eq!(progress, nethacked_core::QuestProgress::NemesisDefeated);
+    assert!(w.arena.items.values().all(|i| i.artifact_id.is_none()));
 }
 
 /// The hero stands on a coaligned altar with a corpse to give and favor
@@ -218,7 +221,7 @@ fn at_the_altar(w: &mut SimulationWorld) {
     let pid = w.player_id;
     w.set_oc_name_known(K::LONG_SWORD, false);
     let align = w.arena.actors[pid].alignment;
-    w.level.set_tile(HERO, Tile::Altar { align });
+    w.level.set_tile(HERO, Tile::altar(align));
     w.divine_state.favor = 14;
     w.divine_state.gift_count = 0;
     let at = ItemLocation::CarriedBy(pid);

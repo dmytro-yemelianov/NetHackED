@@ -38,7 +38,7 @@ fn wall_up_doors(world: &mut SimulationWorld) {
             }
         );
         if open {
-            let wall = Tile::Wall { horizontal: true };
+            let wall = Tile::HWALL;
             world.level.set_tile(at(x, y), wall);
         }
     }
@@ -131,7 +131,7 @@ fn staged(map: &[&str], lit: bool, hero: Coord) -> SimulationWorld {
                 trapped: false,
             };
             let tile = match ch {
-                '#' => Tile::Wall { horizontal: true },
+                '#' => Tile::HWALL,
                 '+' => door(DoorState::Closed),
                 '\'' => door(DoorState::Open),
                 '.' => Tile::Room,
@@ -225,7 +225,7 @@ fn a_blind_hero_is_still_seen() {
     assert!(!w.m_canseeu(mon) && w.m_canseeu(demon));
     // and a wall hides her
     for y in 0..9 {
-        w.level.set_tile(at(9, y), Tile::Wall { horizontal: false });
+        w.level.set_tile(at(9, y), Tile::VWALL);
     }
     assert!(!w.m_canseeu(demon) && !w.m_cansee(mon, at(3, 4)));
 }
@@ -464,8 +464,7 @@ fn the_clear_area_is_the_circle_cut_by_walls() {
     }
     // a wall between
     for y in 0..21 {
-        w.level
-            .set_tile(at(48, y), Tile::Wall { horizontal: false });
+        w.level.set_tile(at(48, y), Tile::VWALL);
     }
     let seen = w.do_clear_area(at(50, 10), 5);
     assert!(seen.contains(&at(48, 10)) && seen.iter().all(|c| c.x >= 48));
@@ -511,7 +510,7 @@ fn the_ranges_of_xray_and_night_vision() {
     w.plight.nv_range = 0;
     assert_eq!(seen(&w), 1);
     let mon = spawn(&mut w, Pm::NEWT, at(10, 5));
-    w.level.set_tile(at(9, 5), Tile::Wall { horizontal: false });
+    w.level.set_tile(at(9, 5), Tile::VWALL);
     w.plight.nv_range = 3;
     assert!(!spotted(&w, mon) && !w.cansee(at(10, 5)));
     w.plight.xray_range = 3;

@@ -1,6 +1,6 @@
 //! Spatial room geometry and classification.
 
-use nethacked_types::{ActorId, Alignment, Coord, COLNO, ROWNO};
+use nethacked_types::{ActorId, Alignment, Coord, LevelRegionType, COLNO, ROWNO};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -56,6 +56,16 @@ impl DestArea {
     pub fn takes(&self, c: Coord) -> bool {
         self.area.within(c) && !self.exclude.is_some_and(|n| n.within(c))
     }
+}
+
+/// C `exclusion_zone` (dungeon.h): a rectangle that regions of one kind are kept out of.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ExclusionZone {
+    pub zonetype: LevelRegionType,
+    pub lx: i16,
+    pub ly: i16,
+    pub hx: i16,
+    pub hy: i16,
 }
 
 /// C's room types (mkroom.h:51-77), the values of `struct mkroom`'s `rtype`.

@@ -5,7 +5,7 @@ use nethacked_arena::ItemId;
 use nethacked_data::mondata::{nonliving, passes_walls, throws_rocks};
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::{BoulderPlugs, FloorLine, Messages};
-use nethacked_types::{Buc, Coord, ItemClass, Tile, TrapType};
+use nethacked_types::{Buc, Coord, DbUnder, ItemClass, Tile, TrapType};
 
 use super::damage::ER_DESTROYED;
 use crate::end::Killer;
@@ -50,8 +50,8 @@ impl SimulationWorld {
         }
         let what = self.waterbody_name(at);
         let chance = self.rn2(10); // water: 90%; lava: 10%
-                                   // not modelled: the Plane of Water, which no boulder fills (M6c)
         let fills_up = match (tile.is_waterwall(), lava) {
+            _ if self.is_waterlevel() => false,
             (true, _) => chance < 5,
             (false, true) => chance == 0,
             (false, false) => chance != 0,
@@ -100,9 +100,9 @@ impl SimulationWorld {
     /// it is buried with what lay there.
     // C: do.c boulder_hits_pool
     fn boulder_fills_pool(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
-        // not modelled: a raised drawbridge's DB_UNDER, which becomes floor:
-        // the engine's bridge has no mask (M6b)
-        if !matches!(self.level.get_tile(at), Tile::Drawbridge { .. }) {
+        if matches!(self.level.get_tile(at), Tile::Drawbridge { .. }) {
+            self.set_db_under(at, DbUnder::Floor); // clear lava
+        } else {
             self.level.set_tile(at, Tile::Room);
             self.recalc_block_point(at);
         }
@@ -175,10 +175,7 @@ impl SimulationWorld {
         } else if is_pudding(self.otyp(obj)) {
             self.globs_stick_together(obj, at, events)
         } else if self.attack.mon_moving
-            && matches!(
-                self.level.get_tile(at),
-                Tile::Altar { .. } | Tile::HighAltar { .. }
-            )
+            && matches!(self.level.get_tile(at), Tile::Altar { .. })
             && self.cansee(at)
         {
             self.doaltarobj(obj, events);

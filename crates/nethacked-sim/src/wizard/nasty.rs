@@ -5,7 +5,7 @@
 use nethacked_arena::{ActorId, MApType};
 use nethacked_data::monster_tables::NASTIES;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, WIZAPP};
-use nethacked_types::{AttackType, BranchId, Coord};
+use nethacked_types::{AttackType, Coord};
 
 use crate::events::GameEvent;
 use crate::makemon::{STRAT_APPEARMSG, STRAT_WAITFORU};
@@ -50,7 +50,7 @@ impl SimulationWorld {
     // C: wizard.c pick_nasty
     pub(crate) fn pick_nasty(&mut self, difcap: u32) -> Option<Mndx> {
         let mut res = self.roll_nasty()?;
-        let rogue = self.current_branch == BranchId::RogueLevel;
+        let rogue = self.is_rogue_level();
         if rogue && !self.ruleset.monsters[res].glyph.is_ascii_uppercase() {
             res = self.roll_nasty()?;
         }
@@ -190,7 +190,7 @@ impl SimulationWorld {
         // limit spellcasters to inhibit chain summoning
         let mtmp = self.makemon(None, Some(s.bypos), s.mmflags, events)?;
         let d = self.mdat(mtmp)?.clone();
-        let endgame = self.current_branch == BranchId::AstralPlane;
+        let endgame = self.in_endgame();
         // always capping for substitutes made wanton genocide become too
         // strong in the endgame
         let capped = s.difcap > 0
@@ -251,25 +251,29 @@ impl SimulationWorld {
 
     /// C `has_aggravatables(mon)`: some monster of the level waits for the
     /// hero or cannot move.
-    // not modelled: the Wizard's Tower, whose inside and outside do not hear
-    // each other, `In_W_tower` (M6c)
     // C: wizard.c has_aggravatables
-    pub fn has_aggravatables(&mut self, _mon: ActorId) -> bool {
+    pub fn has_aggravatables(&mut self, mon: ActorId) -> bool {
+        // the inside and the outside of the Wizard's Tower do not hear each other
+        let in_w_tower = self.in_w_tower_at(self.arena.actors[mon].coord);
+        if in_w_tower != self.in_w_tower_at(self.hero_coord()) {
+            return false;
+        }
         self.fmon().into_iter().any(|mtmp| {
             let m = &self.arena.actors[mtmp];
             m.hp > 0
+                && in_w_tower == self.in_w_tower_at(m.coord)
                 && (m.mon.mstrategy & STRAT_WAITFORU != 0 || m.mon.msleeping || !m.mon.mcanmove)
         })
     }
 
     /// C `aggravate()`: every monster of the level wakes and stops waiting,
     /// and a paralysed one moves again by `rn2(5)`.
-    // not modelled: the Wizard's Tower, whose inside and outside do not hear
-    // each other, `In_W_tower` (M6c)
     // C: wizard.c aggravate
     pub fn aggravate(&mut self, _events: &mut Vec<GameEvent>) {
+        let in_w_tower = self.in_w_tower_at(self.hero_coord());
         for mon in self.fmon() {
-            if self.arena.actors[mon].hp == 0 {
+            let m = &self.arena.actors[mon];
+            if m.hp == 0 || in_w_tower != self.in_w_tower_at(m.coord) {
                 continue;
             }
             let m = &mut self.arena.actors[mon].mon;

@@ -9,8 +9,11 @@
 //!  "monsters":[{"name":"owlbear","dx":3,"dy":0,"peaceful":false}],
 //!  "skills":{"dagger":"Basic","slots":3},
 //!  "room":{"shop":{"type":"delicatessen","unpaid":"dagger"}},
-//!  "hp":5, "level":3}
+//!  "hp":5, "level":3, "goto":"oracle"}
 //! ```
+//!
+//! `goto` (`stage_goto.rs`) is a level by C's name, gone to after the rest; it
+//! takes no `monsters`, `room` or `terrain`.
 //!
 //! `room` (`stage_rooms.rs`) is a new level with a shop, a temple or a vault; it takes no
 //! `monsters`.
@@ -22,7 +25,8 @@
 //!
 //! `worn` is one of `wield`, `quiver`, `armor`, `ring_left`, `ring_right`,
 //! `amulet`. Everything is checked before anything changes, so a refused
-//! stage leaves the world as it was. Items are never merged into a carried
+//! stage leaves the world as it was (one that only the game refuses, at
+//! `goto`, is put back). Items are never merged into a carried
 //! stack; gold goes into the purse. The effects go through the engine's own
 //! functions (`setworn`, the `_on` functions, `find_ac`, `set_intrinsic`, the
 //! monster records). `terrain` (`stage_terrain.rs`) lays squares around her.
@@ -38,6 +42,7 @@ use serde::Deserialize;
 use crate::messages::step_messages;
 use crate::observation::GameObservation;
 use crate::session::AgentSession;
+use crate::stage_goto::{apply_goto, check_goto};
 use crate::stage_hero::{apply_hero, check_hero, StageHero};
 use crate::stage_monster::{add_monster, check_monster, set_tail, tail_squares, StageMonster};
 use crate::stage_question::add_floor_dagger;
@@ -61,6 +66,7 @@ pub(crate) struct Stage {
     pub(crate) room: Option<StageRoom>,
     #[serde(default)]
     terrain: Vec<StageTerrain>,
+    goto: Option<String>,
 }
 
 /// A staged pending question. `kind` picks the engine's variant, so the
@@ -205,7 +211,12 @@ impl AgentSession {
         }
         let st: Stage = serde_json::from_str(json).map_err(|e| format!("bad stage JSON: {e}"))?;
         self.check_stage(&st)?;
-        let events = self.apply_stage(st)?;
+        // a stage is refused whole: the game itself may refuse the `goto`,
+        // which comes last
+        let before = self.world().clone();
+        let events = self
+            .apply_stage(st)
+            .inspect_err(|_| *self.world_mut() = before)?;
         let lines = step_messages(&events, self.world().player_id, self.world().locale);
         self.remember_lines(&lines);
         self.set_last_events(events);
@@ -242,6 +253,12 @@ impl AgentSession {
             }
         }
         self.check_monsters(st)?;
+        if let Some(name) = &st.goto {
+            if !st.monsters.is_empty() || st.room.is_some() || !st.terrain.is_empty() {
+                return Err("goto takes no monsters, room or terrain".into());
+            }
+            check_goto(w, name, st.items.iter().map(|i| i.name.as_str()))?;
+        }
         check_hero(st.hero.as_ref(), &st.monsters)?;
         check_room(w, st)?;
         check_terrain(w, &st.terrain)?;
@@ -326,6 +343,11 @@ impl AgentSession {
                 .then(|| add_floor_dagger(self.world_mut()))
                 .transpose()?;
             self.world_mut().pending = Some(self.question_of(q, lifted)?);
+        }
+        if let Some(name) = &st.goto {
+            let w = self.world_mut();
+            let to = check_goto(w, name, std::iter::empty())?;
+            apply_goto(w, to, &mut events)?;
         }
         Ok(events)
     }

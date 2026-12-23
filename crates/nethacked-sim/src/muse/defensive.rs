@@ -4,7 +4,7 @@
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as Pm};
 use nethacked_i18n::{Healed, Messages};
-use nethacked_types::{BranchId, Buc, Coord, TrapType};
+use nethacked_types::{Buc, Coord, TrapType};
 
 use super::escape::MIGR_RANDOM;
 use crate::attack_state::PlnMsg;
@@ -22,13 +22,13 @@ pub(super) const MUSE_POT_HEALING: i32 = 3;
 pub(super) const MUSE_POT_EXTRA_HEALING: i32 = 4;
 pub(super) const MUSE_WAN_DIGGING: i32 = 5;
 pub(super) const MUSE_TRAPDOOR: i32 = 6;
-// MUSE_UP_LADDER (12) and MUSE_DN_LADDER (13): not modelled, the engine has
-// no ladders (M6b)
 pub(super) const MUSE_TELEPORT_TRAP: i32 = 7;
 pub(super) const MUSE_UPSTAIRS: i32 = 8;
 pub(super) const MUSE_DOWNSTAIRS: i32 = 9;
 pub(super) const MUSE_WAN_CREATE_MONSTER: i32 = 10;
 pub(super) const MUSE_SCR_CREATE_MONSTER: i32 = 11;
+pub(super) const MUSE_UP_LADDER: i32 = 12;
+pub(super) const MUSE_DN_LADDER: i32 = 13;
 pub(super) const MUSE_SSTAIRS: i32 = 14;
 pub(super) const MUSE_WAN_TELEPORTATION: i32 = 15;
 pub(super) const MUSE_BUGLE: i32 = 16;
@@ -53,7 +53,6 @@ impl SimulationWorld {
     /// C `use_defensive(mon)`: `mon` does what `find_defensive` chose. 0: it
     /// did something, 1: it died, 2: it did something and cannot attack
     /// again.
-    // not modelled: MUSE_UP_LADDER, MUSE_DN_LADDER (M6b)
     // C: muse.c use_defensive
     pub fn use_defensive(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> i32 {
         let otmp = self.attack.muse.defensive;
@@ -85,7 +84,10 @@ impl SimulationWorld {
         let how = self.attack.muse.has_defense;
         match (how, otmp) {
             (MUSE_UNICORN_HORN, _) => self.use_unicorn_horn(u, otmp, events),
-            (MUSE_UPSTAIRS | MUSE_DOWNSTAIRS | MUSE_SSTAIRS, _) => self.use_stairs(u, how, events),
+            (
+                MUSE_UPSTAIRS | MUSE_DOWNSTAIRS | MUSE_UP_LADDER | MUSE_DN_LADDER | MUSE_SSTAIRS,
+                _,
+            ) => self.use_stairs(u, how, events),
             (MUSE_TRAPDOOR, _) => self.use_trapdoor(u, events),
             (MUSE_TELEPORT_TRAP, _) => self.use_teleport_trap(u, events),
             // C panics without the object
@@ -251,7 +253,7 @@ impl SimulationWorld {
     // C: muse.c use_defensive
     fn tele_scroll_level(&mut self, u: DefUse, events: &mut Vec<GameEvent>) {
         let nlev = self.random_teleport_level();
-        let endgame = self.current_branch == BranchId::AstralPlane;
+        let endgame = self.in_endgame();
         if self.mon_has_amulet(u.mon) || endgame {
             if u.vismon {
                 let view = self.monster_view(u.mon);
@@ -410,8 +412,7 @@ impl SimulationWorld {
         how: Option<K>,
         events: &mut Vec<GameEvent>,
     ) {
-        // C On_W_tower_level: the levels of the Wizard's Tower
-        let w_tower = self.current_branch == BranchId::WizardsTower;
+        let w_tower = self.On_W_tower_level(self.u_uz());
         if self.tele_restrict(mon, events) {
             // mysterious force...
             if let (true, Some(how)) = (vismon, how) {

@@ -437,13 +437,10 @@ impl SimulationWorld {
                 typ = wall;
             }
             self.level.set_tile(door, tile_of(typ, 0)); // wall; will be changed to door below
+            self.level.set_wall_info(door, 0);
+            self.xy_set_wall_state(door); // sets the wall's mode
         }
-        // C's levl[x][y].flags: a wall's mode, which the engine's map lacks
-        let flags = if is_wall(typ) {
-            self.xy_set_wall_state(door, typ)
-        } else {
-            typ::typ_of(self.level.get_tile(door)).1
-        };
+        let flags = self.rm_flags(door);
         // guard's entry point where confrontation with hero takes place
         self.level.set_tile(
             door,
@@ -452,6 +449,7 @@ impl SimulationWorld {
                 trapped: false,
             },
         );
+        self.level.set_wall_info(door, 0); // the doormask took its place
         self.unblock_point(door); // empty doorway doesn't block light
         let Some(egd) = self.egd_mut(guard) else {
             return;

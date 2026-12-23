@@ -152,6 +152,7 @@ impl SimulationWorld {
         // not modelled: Punished, drag_ball and move_bc (M7)
         self.u_on_newpos(at);
         self.place_steed_with_hero();
+        self.earth_sense(events);
         self.vision_recalc();
         if self.level.get_tile(u) != self.level.get_tile(at) {
             self.switch_terrain(events);

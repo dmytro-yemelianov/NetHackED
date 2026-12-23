@@ -10,11 +10,12 @@
 use nethacked_core::nutrition::HungerState;
 use nethacked_data::roles::role_stats;
 use nethacked_data::Prop;
-use nethacked_i18n::{t_align, t_branch, Messages};
+use nethacked_i18n::{t_align, LevelPlace, Messages};
 use nethacked_sim::{attr_text, Attr, SimulationWorld};
 use nethacked_types::{Alignment, BranchId, Locale};
 use serde::{Deserialize, Serialize};
 
+use crate::rip::dnum;
 use crate::session::AgentSession;
 
 /// The hero's status, as C's status lines show it; texts are localized.
@@ -285,17 +286,22 @@ fn max_rank_len(w: &SimulationWorld, loc: Locale) -> usize {
     lens.max().unwrap_or(0)
 }
 
-/// C `describe_level(buf, 0)`: "Dlvl:%-2d"; Fort Ludios by its name.
+/// C `describe_level(buf, 1)`: "Dlvl:%-2d", "Home %d" in the quest, the
+/// element or the Astral Plane, Fort Ludios by its name.
+// C: botl.c describe_level
 fn describe_level(w: &SimulationWorld) -> String {
     let loc = w.locale;
-    match w.current_branch {
-        BranchId::FortLudios => t_branch(BranchId::FortLudios, loc).into(),
-        _ => format!(
-            "{}:{:<2}",
-            Messages::status_label("Dlvl", loc),
-            w.shown_level()
-        ),
-    }
+    let depth = w.depth(w.u_uz());
+    let place = match w.current_branch {
+        BranchId::FortLudios => {
+            LevelPlace::Knox(Messages::dungeon_name(dnum(w.current_branch), loc))
+        }
+        BranchId::Quest => LevelPlace::Home(w.shown_level(), None),
+        BranchId::ElementalPlanes => LevelPlace::Plane { depth, short: true },
+        BranchId::Tutorial => LevelPlace::Tutorial(depth),
+        _ => LevelPlace::Level(depth, None),
+    };
+    Messages::status_level(place, loc)
 }
 
 /// C `hacklib.c mungspaces`: runs of blanks to one, none at either end.

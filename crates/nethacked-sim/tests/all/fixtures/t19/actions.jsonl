@@ -13,7 +13,7 @@
 {"TakeFromContainer":{"container_index":4,"item_index":5}}
 {"Quaff":7}
 {"Read":8}
-{"Engrave":{"text":"Elbereth","medium":{"Dust":2}}}
+{"Engrave":{"text":"Elbereth","medium":"Dust"}}
 {"ZapWand":{"dir":"Up","energy":12}}
 {"ZapSelectedWand":{"item_index":3,"expected_item":{"idx":10,"version":1},"dir":"West","energy":12}}
 {"ZapSelectedWand":{"item_index":3,"dir":"Down","energy":12}}
@@ -76,4 +76,6 @@
 "Sit"
 "Force"
 "Teleport"
+"Overview"
+"Annotate"
 "Loot"

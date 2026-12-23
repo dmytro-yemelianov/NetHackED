@@ -53,8 +53,8 @@ const CLOUD: u8 = 36;
 fn every_tile() -> Vec<(Tile, u8)> {
     let mut all = vec![
         (Tile::Stone, STONE),
-        (Tile::Wall { horizontal: false }, VWALL),
-        (Tile::Wall { horizontal: true }, HWALL),
+        (Tile::VWALL, VWALL),
+        (Tile::HWALL, HWALL),
         (Tile::Corr, CORR),
         (Tile::Room, ROOM),
         (Tile::Moat, MOAT),
@@ -66,8 +66,8 @@ fn every_tile() -> Vec<(Tile, u8)> {
         (Tile::IronBars, IRONBARS),
         (Tile::Air, AIR),
         (Tile::Cloud, CLOUD),
-        (Tile::Drawbridge { open: false }, DRAWBRIDGE_UP),
-        (Tile::Drawbridge { open: true }, DRAWBRIDGE_DOWN),
+        (Tile::drawbridge_of(false, 3), DRAWBRIDGE_UP),
+        (Tile::drawbridge_of(true, 3), DRAWBRIDGE_DOWN),
     ];
     for state in [
         DoorState::Open,
@@ -86,8 +86,8 @@ fn every_tile() -> Vec<(Tile, u8)> {
         Alignment::Chaotic,
         Alignment::Unaligned,
     ] {
-        all.push((Tile::Altar { align }, ALTAR));
-        all.push((Tile::HighAltar { align }, ALTAR));
+        all.push((Tile::altar(align), ALTAR));
+        all.push((Tile::high_altar(align), ALTAR));
     }
     for i in 0..8u8 {
         all.extend(flagged_tiles(i));
@@ -175,8 +175,8 @@ fn every_predicate_answers_as_rm_h_does() {
         assert_eq!(tile.is_lava(), typ == LAVAPOOL || typ == LAVAWALL);
         assert_eq!(tile.is_ice(), typ == ICE, "{tile:?}");
         assert_eq!(tile.is_passable(), typ >= DOOR && !closed, "{tile:?}");
-        // the engine's raised bridge stands for its gate wall too
-        let blocks = typ < POOL || [CLOUD, LAVAWALL, WATER, DRAWBRIDGE_UP].contains(&typ);
+        // vision.c does_block: a raised bridge does not, only its wall
+        let blocks = typ < POOL || [CLOUD, LAVAWALL, WATER].contains(&typ);
         assert_eq!(tile.is_transparent(), !(blocks || closed), "{tile:?}");
     }
 }
@@ -317,6 +317,7 @@ fn a_save_keeps_the_level_and_world_fields_of_the_milestone() {
     w.carry.migrating_objs.push(MigratingObj {
         item: other,
         dst: (0, 3),
+        from: (0, 2),
         flags: migr::EXACT_XY | migr::NOBREAK,
         place: Some(here),
         species: Some(12),

@@ -1,0 +1,13 @@
+; splev-minefill: minefill.lua made at its place by mklev (mklv The_Gnomish_Mines 1)
+@levels
+@nodebug
+@state
+@lua -
+@want ^level mark leave file=minefill\.lua
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv The_Gnomish_Mines 1

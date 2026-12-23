@@ -11,6 +11,11 @@ use nethacked_sim::oracle::{
 use nethacked_types::{Coord, Tile, TrapVl};
 use serde_json::{json, Value};
 
+use nethacked_sim::SimulationWorld;
+
+#[path = "support/made.rs"]
+mod support_made;
+
 fn names() -> Vec<String> {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/oracle/traces");
     let mut out: Vec<String> = std::fs::read_dir(dir)
@@ -267,8 +272,7 @@ fn a_second_level_is_a_visited_one_that_the_engine_goes_down_to() {
     let tiles = stored.level.tiles.clone();
     // the scene has no down stairs: one is put under the hero
     let here = w.arena.actors[w.player_id].coord;
-    w.level.set_tile(here, Tile::Stairs { up: false });
-    w.level.stairs_down = here;
+    support_made::stairs_at(&mut w, here, false);
     w.step_player_action(ActionAst::Descend);
     assert_eq!(w.depth, 2);
     assert_eq!(w.level.tiles, tiles, "the stored level, not a new one");

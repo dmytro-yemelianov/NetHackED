@@ -144,7 +144,7 @@ impl SimulationWorld {
             return Some(obj);
         }
         // not modelled: the packs of the monsters on their way to another
-        // level (`migrating_mons`, `mydogs`), kept as records (M6b)
+        // level (`migrating_mons`, `mydogs`), kept as records (M7)
         for mon in self.fmon() {
             let minvent = self.arena.items_carried_by(mon);
             if let Some(obj) = self.o_on(id, &minvent) {

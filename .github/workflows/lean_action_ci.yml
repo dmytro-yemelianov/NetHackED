@@ -109,6 +109,7 @@ jobs:
           sparse-checkout-cone-mode: false
       - run: python3 scripts/upstream.py check
       - run: python3 scripts/extract/c_tables.py --check
+      - run: python3 scripts/extract/c_dat.py --check
       - run: C_LOGIC_NO_CLANG=1 python3 scripts/tests/test_c_logic.py
       - run: python3 scripts/extract/c_logic.py --check
       - run: C_LOGIC_NO_CLANG=1 python3 scripts/tests/test_sheet_skeleton.py
@@ -151,8 +152,8 @@ jobs:
       - run: python3 scripts/tests/test_milestones.py
       - run: python3 scripts/tests/test_c_tables_attack.py
       - run: python3 scripts/tests/test_c_tables_materials.py
-      - run: python3 scripts/tests/test_quest_texts.py
       - run: python3 scripts/tests/test_wizard_tables.py
+      - run: python3 scripts/tests/test_engrave_tables.py
       - run: python3 scripts/tests/test_check_page.py
       - run: python3 scripts/tests/test_merge_attributes.py
       - run: python3 scripts/tests/test_oracle_record.py

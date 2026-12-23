@@ -14,12 +14,6 @@ use crate::mtravel::RLOC_NOMSG;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    /// C `Is_earthlevel(&u.uz)`.
-    // not modelled: the elemental planes (M6c)
-    pub(super) fn is_earthlevel(&self) -> bool {
-        false
-    }
-
     /// `dig` on the Plane of Earth: a blessed tool may open a cave, another
     /// may bring the ceiling down. Whether either happened.
     // C: dig.c dig
@@ -38,7 +32,7 @@ impl SimulationWorld {
     /// C `mkcavepos(x, y, dist, waslit, rockit)`: one square becomes stone
     /// (`rockit`) or floor.
     // not modelled: `rm_waslit` and the `waslit` it hands down, which the
-    // engine's squares do not remember (M6c)
+    // engine's squares do not remember (M8)
     // C: dig.c mkcavepos, rm_waslit
     fn mkcavepos(&mut self, (x, y): (i32, i32), rockit: bool, events: &mut Vec<GameEvent>) {
         let Some(at) = isok(x, y) else { return };
@@ -57,6 +51,8 @@ impl SimulationWorld {
         } else if *tile == Tile::Room {
             return;
         }
+        self.level.set_seenv(at, 0);
+        self.level.set_wall_info(at, 0); // C's doormask
         self.level.set_lit(at, !rockit); // dist < 3 always holds
         let new = if rockit { Tile::Stone } else { Tile::Room };
         self.level.set_tile(at, new);

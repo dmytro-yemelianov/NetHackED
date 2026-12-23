@@ -21,7 +21,7 @@ fn altar_in(w: &SimulationWorld, r: Rect) -> Alignment {
     altar
         .into_iter()
         .find_map(|t| match t {
-            Tile::Altar { align } | Tile::HighAltar { align } => Some(align),
+            Tile::Altar { align, .. } => Some(align),
             _ => None,
         })
         .unwrap_or(Alignment::Neutral)
@@ -65,6 +65,23 @@ impl Loader {
             .collect();
         for (room, id) in self.world.level.rooms.iter_mut().zip(ids) {
             room.resident = id;
+        }
+    }
+}
+
+impl Loader {
+    /// Whether the difference of `part` of the level is one of what the lines tell: those of an
+    /// older trace leave out the doors, the `dest` areas and three fields of a room.
+    pub(super) fn tells(&self, part: &str, got: &SimulationWorld) -> bool {
+        let told = |w: &SimulationWorld| -> Vec<String> {
+            let lines = room_lines(w).into_iter();
+            let old = lines.map(|l| l.split(" fdoor=").next().unwrap_or_default().to_string());
+            old.collect()
+        };
+        match part {
+            _ if !self.half_told => true,
+            "rooms" => told(got) != told(&self.world),
+            _ => !matches!(part, "doors" | "dest"),
         }
     }
 }

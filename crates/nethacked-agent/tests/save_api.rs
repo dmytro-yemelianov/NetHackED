@@ -203,6 +203,35 @@ fn restore_greets_welcome_back() {
     assert_ne!(uk, greet("Merlin", RoleId::Wizard, Locale::En));
 }
 
+// C: allmain.c welcome, dungeon.c print_level_annotation: what she remembers and the name she gave
+// the level outlive a save.
+#[test]
+fn a_save_keeps_the_overview() {
+    let mut s = session(42);
+    assert_eq!(command_for_key('\u{c1}'), Some(Command::Annotate));
+    assert!(matches!(
+        s.command(Command::Annotate, &[]),
+        Reply::Done { .. }
+    ));
+    let name = [Answer::Text("the first".into())];
+    s.command(Command::Answer, &name);
+    let page = |s: &mut AgentSession| {
+        let key = command_for_key('\u{f}').expect("^O");
+        match s.command(key, &[]) {
+            Reply::Ask(prompt) => prompt.kind,
+            reply => panic!("{reply:?}"),
+        }
+    };
+    let told = page(&mut s);
+    let PromptKind::Page { lines } = &told else {
+        panic!("{told:?}");
+    };
+    assert_eq!(lines[1], "   Level 1: \"the first\" <- You are here.");
+    let (mut restored, greeting) = AgentSession::restore(&s.save_bytes()).unwrap();
+    assert_eq!(greeting[1], "You remember this level as the first.");
+    assert_eq!(page(&mut restored), told);
+}
+
 // C: save.c dosave: "Saving..." once the answer is yes, then "Be seeing
 // you..." as the windows close.
 #[test]

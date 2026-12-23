@@ -107,7 +107,7 @@ fn other_name(name: &str) -> Option<Command> {
     talk_or_travel_name(name).or_else(|| dir_command(name))
 }
 
-/// [`command_for_name`] of talk, rush, travel and the bill.
+/// [`command_for_name`] of talk, rush, travel, the bill and the overview.
 fn talk_or_travel_name(name: &str) -> Option<Command> {
     // typed: a command name a player or a client gives
     Some(match name {
@@ -117,6 +117,8 @@ fn talk_or_travel_name(name: &str) -> Option<Command> {
         "travel" => Command::Travel,
         "retravel" => Command::Retravel,
         "inventorybill" => Command::InventoryBill,
+        "overview" => Command::Overview,
+        "annotate" => Command::Annotate,
         _ => return None,
     })
 }

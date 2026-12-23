@@ -1,0 +1,13 @@
+; demon-cuss: a hostile imp next to the hero insults her by the quest pager (cuss, com_pager_core)
+@want @com_pager_core questpgr\.c
+@state
+@cap 1000
+@timeout 180
+@retry 40
+@seed 8101
+setup
+probe
+log on
+repeat 60 keys ms
+log off
+probe

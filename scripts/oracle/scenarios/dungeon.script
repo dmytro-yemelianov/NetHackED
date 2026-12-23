@@ -1,0 +1,9 @@
+; dungeon: the block of the dungeon for 50 games (levels.py SEEDS), each with its
+; init_dungeons draws and no debug mode (O1, M6b): some with the Big Room, some
+; without (init_level, dungeon.c)
+@table dungeon
+@nodebug
+@state
+@lua -
+probe
+log on

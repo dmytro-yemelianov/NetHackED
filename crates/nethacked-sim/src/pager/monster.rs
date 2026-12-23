@@ -26,10 +26,10 @@ const MONSEEN_WARNMON: u32 = 0x0040;
 
 /// C `AM_CHAOTIC`, `AM_NEUTRAL`, `AM_LAWFUL`, `AM_MASK` and `AM_SANCTUM`
 /// (align.h): the bits of an altar's mask.
-const AM_CHAOTIC: i32 = 0x01;
-const AM_NEUTRAL: i32 = 0x02;
-const AM_LAWFUL: i32 = 0x04;
-const AM_MASK: i32 = 0x07;
+pub(crate) const AM_CHAOTIC: i32 = 0x01;
+pub(crate) const AM_NEUTRAL: i32 = 0x02;
+pub(crate) const AM_LAWFUL: i32 = 0x04;
+pub(crate) const AM_MASK: i32 = 0x07;
 const AM_SANCTUM: i32 = 0x10;
 
 impl SimulationWorld {

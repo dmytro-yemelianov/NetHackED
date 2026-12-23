@@ -169,7 +169,7 @@ impl SimulationWorld {
                 state: DoorState::Open,
                 ..
             } => Fixture::OpenDoor,
-            Tile::Altar { .. } | Tile::HighAltar { .. } => Fixture::Altar,
+            Tile::Altar { .. } => Fixture::Altar,
             Tile::Stairs { .. } | Tile::BranchStairs { .. } => Fixture::Stairs,
             _ => return Messages::nothing_to_pickup(self.locale),
         };

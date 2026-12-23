@@ -35,7 +35,6 @@ impl SimulationWorld {
 
     /// C `tactics`, `case STRAT_HEAL`: hole up on or near the stairs, heal
     /// when the hero is far; `None` falls through to harass.
-    // not modelled: the Wizard's Tower, where one teleports (M6c)
     // C: wizard.c tactics
     fn hide_and_recover(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> Option<i32> {
         let mut at = self.arena.actors[mon].coord;
@@ -49,8 +48,9 @@ impl SimulationWorld {
         // if wounded, hole up on or near the stairs (to block them)
         let stairs = self.choose_stairs(self.arena.actors[mon].mon.m_id % 2 == 1);
         self.arena.actors[mon].mon.mavenge = true; // covetous monsters attack while fleeing
+        let in_w_tower = self.In_W_tower(at.x as i32, at.y as i32, self.u_uz());
         let m = &self.arena.actors[mon];
-        if m.mon.iswiz && stairs.is_none() && !self.mon_has_amulet(mon) {
+        if in_w_tower || (m.mon.iswiz && stairs.is_none() && !self.mon_has_amulet(mon)) {
             let bound = 3 + m.hp / 10;
             if !self.noteleport_level(mon) && self.rn2(bound) == 0 {
                 self.rloc(mon, RLOC_MSG, events);

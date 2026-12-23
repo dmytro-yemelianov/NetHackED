@@ -4,6 +4,8 @@
 
 #[path = "support/objects.rs"]
 mod objects;
+#[path = "support/made.rs"]
+mod support_made;
 
 use std::sync::Arc;
 
@@ -105,6 +107,7 @@ fn gem_probs(w: &SimulationWorld) -> Vec<i16> {
 #[test]
 fn gem_probabilities_follow_depth() {
     let mut w = SimulationWorld::new_with_seed(1);
+    support_made::made(&mut w);
     for (level, barred) in [
         (None, 9),
         (Some((DOOM, 1)), 9),
@@ -136,7 +139,9 @@ fn gem_probabilities_follow_the_level_on_a_return() {
     (w.depth, w.arena.actors[w.player_id].hp) = (2, 5000);
     w.setgemprobs(Some((DOOM, 2)));
     assert_eq!(gem_probs(&w)[8], 0);
-    w.arena.actors[w.player_id].coord = w.level.stairs_down;
+    let down = w.level.stairs_down;
+    support_made::stairs_at(&mut w, down, false);
+    w.arena.actors[w.player_id].coord = down;
     w.step_player_action(ActionAst::Descend); // a new level: the third
     assert_eq!(w.depth, 3);
     assert_ne!(gem_probs(&w)[8], 0, "the ninth gem appears on level 3");

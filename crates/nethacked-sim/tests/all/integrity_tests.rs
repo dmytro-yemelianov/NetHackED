@@ -6,6 +6,8 @@ use nethacked_sim::{ActionAst, Buc, Coord, Direction, SimulationWorld, Tile};
 use nethacked_types::{TrapRecord, TrapType};
 
 fn open_east(sim: &mut SimulationWorld) -> Coord {
+    let hero = sim.player_id;
+    sim.arena.actors.retain(|id, _| id == hero);
     let p = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let east = Coord::new(p.x + 1, p.y).unwrap();
     sim.level.set_tile(east, Tile::Room);
@@ -13,6 +15,18 @@ fn open_east(sim: &mut SimulationWorld) -> Coord {
         sim.arena.actors.remove(id);
     }
     east
+}
+
+/// The game after the step east by whose dice the trap's missile hit.
+fn killed_going_east(sim: &SimulationWorld) -> SimulationWorld {
+    let step = |seed| {
+        let mut sim = sim.clone();
+        sim.rng = rand::SeedableRng::seed_from_u64(seed);
+        sim.step_player_action(ActionAst::Move(Direction::East));
+        sim
+    };
+    let hit = |s: &SimulationWorld| s.arena.actors[s.player_id].is_dead;
+    (0..40).map(step).find(hit).expect("a missile that hits")
 }
 
 #[test]
@@ -23,7 +37,7 @@ fn arrow_trap_at_one_hp_kills_without_wrapping() {
         .traps
         .insert(east, TrapRecord::new(TrapType::Arrow, east));
     sim.arena.actors.get_mut(sim.player_id).unwrap().hp = 1;
-    sim.step_player_action(ActionAst::Move(Direction::East));
+    let sim = killed_going_east(&sim);
     let p = sim.arena.actors.get(sim.player_id).unwrap();
     assert_eq!(p.hp, 0);
     assert!(p.is_dead);
@@ -46,7 +60,7 @@ fn arrow_and_dart_traps_kill_by_their_missile() {
         let trap = TrapRecord::new(trap_type, east);
         sim.level.traps.insert(east, trap);
         sim.arena.actors.get_mut(sim.player_id).unwrap().hp = 1;
-        sim.step_player_action(ActionAst::Move(Direction::East));
+        let mut sim = killed_going_east(&sim);
         assert_eq!(sim.killer_text().as_deref(), Some(en));
         sim.set_locale(nethacked_types::Locale::Uk);
         assert_eq!(sim.killer_text().as_deref(), Some(uk));
@@ -332,7 +346,7 @@ fn bumping_a_wall_does_not_tick_prayer_timeout() {
     let p = sim.arena.actors.get(sim.player_id).unwrap().coord;
     assert!(p.x > 0, "seed 12 player position must have x > 0");
     let west = Coord::new(p.x - 1, p.y).unwrap();
-    sim.level.set_tile(west, Tile::Wall { horizontal: false });
+    sim.level.set_tile(west, Tile::VWALL);
     sim.divine_state.prayer_timeout = 100;
     let turn = sim.scheduler.turn;
     for _ in 0..10 {

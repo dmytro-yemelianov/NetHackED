@@ -131,9 +131,7 @@ impl SimulationWorld {
         };
         let at = Coord::new_unchecked(epri.shrpos.x as usize, epri.shrpos.y as usize);
         let kept = match self.level.get_tile(at) {
-            Tile::Altar { align } | Tile::HighAltar { align } => {
-                amask2align(*align) == i32::from(epri.shralign)
-            }
+            Tile::Altar { align, .. } => amask2align(*align) == i32::from(epri.shralign),
             _ => false,
         };
         if !kept {

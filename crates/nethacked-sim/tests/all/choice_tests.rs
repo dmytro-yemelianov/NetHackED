@@ -10,12 +10,14 @@ use nethacked_dungeon::room::Rect;
 use nethacked_dungeon::{Room, RoomType};
 use nethacked_sim::mon_types::MmFlags;
 use nethacked_sim::{ClassPick, SimulationWorld};
-use nethacked_types::{Alignment, BranchId, Coord, DoorState, ItemClass, Tile};
+use nethacked_types::{Alignment, BranchId, Coord, DoorState, ItemClass, Tile, WallType};
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
 
 #[path = "support/pack.rs"]
 mod pack;
+#[path = "support/made.rs"]
+mod support_made;
 use pack::hero;
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
@@ -235,13 +237,36 @@ fn a_mimic_in_a_doorway_is_a_door() {
                 trapped: false,
             },
         );
-        w.level.set_tile(wall, Tile::Wall { horizontal: left });
+        w.level.set_tile(wall, Tile::wall(left));
         let all = mimics(&mut w, 5);
         assert!(
             all.iter()
                 .all(|m| *m == (MApType::Furniture, door as u32, None)),
             "{all:?}"
         );
+    }
+}
+
+// C: makemon.c set_mimic_sym, makemon.c:2429-2438: the walls that connect from the left
+#[test]
+fn a_mimic_beside_a_corner_or_a_tee_is_the_door_of_its_wall() {
+    let door_beside = |w: &mut SimulationWorld| {
+        let state = DoorState::Closed;
+        let trapped = false;
+        w.level.set_tile(THERE, Tile::Door { state, trapped });
+        mimics(w, 1)[0].1 as usize
+    };
+    let left = Coord::new_unchecked(THERE.x - 1, THERE.y);
+    let connects = [2, 3, 5, 7, 8, 9, 11]; // rm.h: all but VWALL, TRCORNER, BRCORNER, TLWALL
+    for typ in 1..=11 {
+        let typ_of = WallType::from_typ(typ).unwrap();
+        let mut w = room_of(RoomType::Normal);
+        w.level.set_tile(left, Tile::Wall { typ: typ_of });
+        let door = match connects.contains(&typ) {
+            true => cmap::S_hcdoor,
+            false => cmap::S_vcdoor,
+        };
+        assert_eq!(door_beside(&mut w), door, "{typ_of:?}");
     }
 }
 
@@ -259,8 +284,9 @@ fn a_mimic_takes_the_shape_of_its_place() {
     assert!(mimics(&mut w, 5)
         .iter()
         .all(|m| (m.0, m.1) == object(K::BOULDER)));
-    // a maze
-    w.current_branch = BranchId::Gehennom;
+    // a maze: a level with C's `mazelevel`, as Gehennom's are
+    support_made::stand_on(&mut w, BranchId::Gehennom, 1);
+    w.level.flags.is_maze_lev = true;
     let shapes: BTreeSet<u32> = mimics(&mut w, 50).iter().map(|m| m.1).collect();
     assert_eq!(
         shapes,

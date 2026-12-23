@@ -10,16 +10,16 @@ use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 /// A room's floor, C's `lx, ly, hx, hy`.
-pub(super) struct Interior {
-    pub(super) lx: i32,
-    pub(super) ly: i32,
-    pub(super) hx: i32,
-    pub(super) hy: i32,
+pub(crate) struct Interior {
+    pub(crate) lx: i32,
+    pub(crate) ly: i32,
+    pub(crate) hx: i32,
+    pub(crate) hy: i32,
 }
 
 impl SimulationWorld {
     /// The floor of room `idx` (C `svr.rooms[idx]` or a subroom past `MAXNROFROOMS`).
-    pub(super) fn interior(&self, idx: usize) -> Interior {
+    pub(crate) fn interior(&self, idx: usize) -> Interior {
         let r = self.svr_room(idx).expect("a room of the level").rect;
         let (x1, y1, x2, y2) = (r.x1 as i32, r.y1 as i32, r.x2 as i32, r.y2 as i32);
         Interior {
@@ -72,7 +72,6 @@ impl SimulationWorld {
 
     /// C `join(a, b, nxcor)`: a corridor from room `a` to room `b` with a door at each end;
     /// `nxcor`, one of the extra ones, may stop short.
-    // not modelled: an arboreal level's corridors of floor (M6b)
     // C: mklev.c join
     fn join(&mut self, a: usize, b: usize, nxcor: bool, events: &mut Vec<GameEvent>) {
         let (croom, troom) = (self.level.rooms[a], self.level.rooms[b]);
@@ -101,8 +100,12 @@ impl SimulationWorld {
             return;
         }
         let dest = (tt.0 - dx, tt.1 - dy);
-        let (dug, npoints) =
-            self.dig_corridor((xx + dx, yy + dy), dest, nxcor, &Tile::Corr, &Tile::Stone);
+        let floor = match self.level.flags.arboreal {
+            true => Tile::Room,
+            false => Tile::Corr,
+        };
+        let org = (xx + dx, yy + dy);
+        let (dug, npoints) = self.dig_corridor(org, dest, nxcor, &floor, &Tile::Stone);
         if npoints > 0 && (self.okdoor(xx, yy) || !nxcor) {
             self.dodoor(at(xx, yy), a, events);
         }

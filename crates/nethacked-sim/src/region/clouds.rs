@@ -19,6 +19,7 @@ use crate::monmove::flags::PoisonGas;
 use crate::monmove::lined::M_SEEN_POISON;
 use crate::props::accessible_at;
 use crate::props::effects::dist2;
+use crate::splev::selection::Selection;
 use crate::throw::isok;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
@@ -263,6 +264,28 @@ impl SimulationWorld {
         let ttl = i64::from(self.rn1(3, 4));
         cloud.ttl = ttl * cloudsize as i64 / spots.len() as i64;
         Some(self.make_gas_cloud(cloud, damage, inside_cloud, events))
+    }
+
+    /// C `create_gas_cloud_selection(sel, damage)`: a cloud over the selection, which stays
+    /// for ever; the region's index.
+    // C: region.c create_gas_cloud_selection
+    pub(crate) fn create_gas_cloud_selection(
+        &mut self,
+        sel: &mut Selection,
+        damage: i32,
+        events: &mut Vec<GameEvent>,
+    ) -> usize {
+        let inside_cloud = self.is_hero_inside_gas_cloud();
+        let mut r = crate::world::NhRect::default();
+        sel.selection_getbounds(&mut r);
+        let mut cloud = create_region(&[]);
+        for (x, y) in (r.lx..=r.hx).flat_map(|x| (r.ly..=r.hy).map(move |y| (x, y))) {
+            if sel.selection_getpoint(x.into(), y.into()) != 0 {
+                let (lx, ly, hx, hy) = (x, y, x, y);
+                add_rect_to_reg(&mut cloud, NhRect { lx, ly, hx, hy });
+            }
+        }
+        self.make_gas_cloud(cloud, damage, inside_cloud, events)
     }
 
     /// The squares round `spots[curridx]` that the cloud takes, the four

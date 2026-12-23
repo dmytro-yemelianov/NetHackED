@@ -7,7 +7,7 @@ use nethacked_data::mondata::{is_clinger, is_floater, is_flyer};
 use nethacked_data::{ItemKindId as K, MonsterSize};
 use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::{DigFail, Messages};
-use nethacked_types::{Coord, Locale, Tile, TrapType};
+use nethacked_types::{Coord, DbUnder, Locale, Tile, TrapType};
 
 use super::check::{DigBy, DigCheck};
 use crate::events::GameEvent;
@@ -44,7 +44,6 @@ impl Dug {
 impl SimulationWorld {
     /// C `furniture_handled(x, y, madeby_u)`: a fountain, a sink or a
     /// drawbridge that is dug is destroyed in its own way. Whether it was one.
-    // not modelled: destroy_drawbridge (M6b)
     // C: dig.c furniture_handled
     fn furniture_handled(
         &mut self,
@@ -61,8 +60,12 @@ impl SimulationWorld {
                 self.dryup(at, madeby_u, events);
             }
             Tile::Sink { .. } => self.breaksink(at, events),
-            Tile::Drawbridge { open: true } => {}
-            _ => return self.is_drawbridge_wall(at).is_some(),
+            _ if self.bridge_or_portcullis(at) => {
+                // if under the portcullis, the bridge is adjacent
+                let bridge = self.find_drawbridge(at).unwrap_or(at);
+                self.destroy_drawbridge(bridge, events);
+            }
+            _ => return false,
         }
         true
     }
@@ -157,7 +160,7 @@ impl SimulationWorld {
         }
         if dug.old.is_furniture() && seen {
             let align = match dug.old {
-                Tile::Altar { align } | Tile::HighAltar { align } => {
+                Tile::Altar { align, .. } => {
                     Some(nethacked_i18n::t_align(align, Locale::En).to_lowercase())
                 }
                 _ => None,
@@ -246,13 +249,15 @@ impl SimulationWorld {
         }
         say(events, Messages::you_fall_through(self.locale));
         self.goto_level_below(events);
+        if self.ending.game.is_some() {
+            return; // C: done() does not come back
+        }
         // messages for arriving in special rooms
         let here = self.hero_coord();
         self.spoteffects_from(here, false, events);
     }
 
     /// `digactualhole`: a hole opens elsewhere, perhaps under a monster.
-    // not modelled: Is_stronghold, whose holes lead to the Valley (M6b)
     // C: dig.c digactualhole
     fn hole_under_monster(&mut self, dug: &Dug, events: &mut Vec<GameEvent>) {
         let at = dug.at;
@@ -276,14 +281,18 @@ impl SimulationWorld {
         if !self.teleport_pet(mtmp, false, events) {
             return;
         }
-        if self.is_botlevel() {
+        let castle = self.Is_stronghold();
+        if self.is_botlevel() && !castle {
             if self.canseemon(&self.arena.actors[mtmp]) {
                 let view = self.monster_view(mtmp);
                 say(events, &Messages::mon_avoids_the_trap(&view, self.locale));
             }
             return;
         }
-        let tolevel = self.get_level(self.cur_depth() + 1);
+        let tolevel = match castle {
+            true => self.valley_level(),
+            false => self.get_level(self.cur_depth() + 1),
+        };
         if self.arena.actors[mtmp].mon.isshk {
             self.make_angry_shk(mtmp, Coord::new_unchecked(0, 0), events);
         }
@@ -309,8 +318,8 @@ impl SimulationWorld {
         let hard_rock = old.is_obstructed()
             && !matches!(old, Tile::SecretDoor { .. })
             && self.level.sq(at).nondiggable;
-        let bridge =
-            matches!(old, Tile::Drawbridge { open: true }) || self.is_drawbridge_wall(at).is_some();
+        let bridge = matches!(old, Tile::Drawbridge { open: true, .. })
+            || self.is_drawbridge_wall(at).is_some();
         // what a raised bridge spans counts as the square's liquid
         let under = self.db_under_typ(at).unwrap_or_else(|| old.clone());
         let loc = self.locale;
@@ -328,21 +337,22 @@ impl SimulationWorld {
             say(events, &Messages::liquid_sloshes(under.is_lava(), loc));
             self.wake_nearby(false, events); // splashing
         } else if bridge {
-            dug = self.dig_at_bridge(pit_only, events);
+            dug = self.dig_at_bridge(at, pit_only, events);
         } else if let Some(boulder) = self.floor_boulder_at(at) {
             self.boulder_fills_hole(at, (boulder, trap), events);
         } else if matches!(old, Tile::Grave { .. }) {
             self.digactualhole(at, DigBy::You, TrapType::Pit, events);
             self.dig_up_grave(at, events);
             dug = true;
+        } else if matches!(old, Tile::Drawbridge { .. }) {
+            // must be floor or ice, other cases handled above
+            dug = self.dig_under_bridge(at, trap, events);
         } else if matches!(old, Tile::Throne { .. }) {
             // these two are here for the wand of digging
             say(events, &Messages::dig_fail(DigFail::Throne, false, loc));
-        } else if matches!(old, Tile::Altar { .. } | Tile::HighAltar { .. }) {
+        } else if matches!(old, Tile::Altar { .. }) {
             say(events, &Messages::dig_fail(DigFail::Altar, false, loc));
         } else {
-            // not modelled: the floor or ice under a raised drawbridge, which
-            // the engine's bridge does not have (M6b)
             let pit = nohole
                 || pit_only
                 || matches!(check, DigCheck::PassedDestroyTrap | DigCheck::PassedPitOnly);
@@ -353,13 +363,38 @@ impl SimulationWorld {
         dug
     }
 
+    /// `dighole` before a raised drawbridge: a "pit", and the fluid flows in, if it can; a hole
+    /// would destroy the bridge. Whether it was dug.
+    // C: dig.c dighole
+    fn dig_under_bridge(
+        &mut self,
+        at: Coord,
+        trap: Option<TrapType>,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let typ = self.fillholetyp(at, false);
+        let Some(liquid) = super::liquid::liquid_tile(typ) else {
+            let there = at != self.hero_coord();
+            let line = Messages::hole_too_hard(self.surface(at), there, self.locale);
+            say(events, &line);
+            return false;
+        };
+        let lava = liquid.is_lava();
+        self.set_db_under(at, if lava { DbUnder::Lava } else { DbUnder::Moat });
+        let fill = Messages::hole_fills(lava, self.locale);
+        self.liquid_flow(at, typ, trap.map(|_| at), Some(&fill), events);
+        true
+    }
+
     /// `dighole` on a lowered drawbridge or at its portcullis; whether it
     /// gives way.
-    // not modelled: destroy_drawbridge (M6b)
     // C: dig.c dighole
-    fn dig_at_bridge(&mut self, pit_only: bool, events: &mut Vec<GameEvent>) -> bool {
+    fn dig_at_bridge(&mut self, at: Coord, pit_only: bool, events: &mut Vec<GameEvent>) -> bool {
         if pit_only {
             say(events, Messages::drawbridge_too_hard(self.locale));
+        } else {
+            let bridge = self.find_drawbridge(at).unwrap_or(at);
+            self.destroy_drawbridge(bridge, events);
         }
         !pit_only
     }

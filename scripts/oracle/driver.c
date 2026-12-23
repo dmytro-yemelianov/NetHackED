@@ -60,6 +60,8 @@ void oracle_table(const char *);
 void oracle_mkmon(int, int, int, unsigned long);
 void oracle_makedog(void);
 void oracle_hungry(int);
+int oracle_mklv(const char *);
+void oracle_mapseen(void);
 #ifdef ORACLE_COVERAGE
 /* coverage.sh: count only the lines the recorded part runs, as the trace shows
    them: reset the counters at `log on`; at `log off` write them (to the usual
@@ -167,6 +169,14 @@ static const char *next_item(void) {
         else if (!strncmp(it, "hungry ", 7)) {
             note("cmd", it);
             oracle_hungry(atoi(it + 7));
+        }
+        else if (!strcmp(it, "mapseen")) {
+            oracle_mapseen();
+            note("cmd", it);
+        }
+        else if (!strncmp(it, "mklv ", 5)) {
+            note("cmd", it); /* O1 (M6b): a level of the dungeon, by mklev */
+            if (!oracle_mklv(it + 5)) { note("!! mklv found no such place", it + 5); exit(3); }
         }
         else if (!strcmp(it, "makedog")) {
             note("cmd", it);
@@ -347,6 +357,8 @@ static void cb(const char *name, void *ret, const char *fmt, ...) {
         char *buf = va_arg(ap, char *);
         note("ask", q);
         strcpy(buf, take("line "));
+        if (!strcmp(buf, "\\s")) /* a blank answer: record.py strips lines */
+            strcpy(buf, " ");
     } else if (!strcmp(name, "shim_yn_function")) {
         const char *q = va_arg(ap, const char *);
         (void) va_arg(ap, const char *);

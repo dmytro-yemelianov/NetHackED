@@ -99,20 +99,22 @@ impl SimulationWorld {
 
     /// The side effects of `obj` before it joins the pack. `u.uhave` is read
     /// from the pack itself.
-    // not modelled: the achievements (M8)
-    // not modelled: the prizes' `nomerge` (M6b)
-    // not modelled: an artifact's `set_artifact_intrinsic`, `artitouch`'s
-    // text (M7)
+    // not modelled: record_achievement, the achievements (M8)
+    // not modelled: an artifact's `set_artifact_intrinsic` (M7)
     // C: invent.c addinv_core1
     fn addinv_core1(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
-        let name = &self.arena.items[obj].name;
-        let quest_cfg = nethacked_core::get_role_quest_config_or_default(&self.role_name);
-        if name.eq_ignore_ascii_case(quest_cfg.artifact_name) {
-            let text = format!(
-                "A surge of celestial energy surges through your veins as you take hold of {name}!"
-            );
-            nethacked_core::pick_up_quest_artifact(&mut self.quest_state);
-            say(events, &text);
+        if self.is_quest_artifact(obj) {
+            self.artitouch(obj, events);
+        }
+        if self.is_achievement_prize(obj) {
+            let oid = self.arena.items[obj].obj.o_id;
+            let prize = &mut self.achieveo;
+            for slot in [&mut prize.mines_prize_oid, &mut prize.soko_prize_oid] {
+                if *slot == oid {
+                    *slot = 0; // done with its o_id
+                }
+            }
+            self.arena.items[obj].obj.nomerge = false;
         }
     }
 

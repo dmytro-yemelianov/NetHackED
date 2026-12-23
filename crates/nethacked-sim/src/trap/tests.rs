@@ -13,6 +13,10 @@ use crate::oracle::Draw;
 use crate::sight::UTrapType;
 use crate::world::SimulationWorld;
 
+#[allow(clippy::duplicate_mod)] // each includer names its own
+#[path = "../../tests/all/support/made.rs"]
+mod made;
+
 pub(super) fn tape(w: &mut SimulationWorld, draws: &[(&str, i64, i64)]) {
     let draw = |&(func, arg, result): &(&str, i64, i64)| Draw {
         func: func.into(),
@@ -224,7 +228,7 @@ fn back_on_the_ground_she_is_told_where() {
     for (tile, line) in [
         (Tile::Room, "You are back on solid ground."),
         (Tile::Ice { was_moat }, "You are back on ice."),
-        (Tile::Drawbridge { open: true }, "You are back on a bridge."),
+        (Tile::drawbridge_of(true, 3), "You are back on a bridge."),
         (Tile::Stairs { up: true }, "You are back on the stairs."),
         (Tile::Air, "You are back in the air."),
         (Tile::Cloud, "You are back in a cloud."),
@@ -249,32 +253,42 @@ fn where_the_dungeon_ends() {
     w.level.flags.hardfloor = true;
     assert!(!w.can_dig_down());
     w.level.flags.hardfloor = false;
-    (w.current_branch, w.depth) = (BranchId::Gehennom, 5);
+    // the vibrating square's level, the one above the sanctum
+    made::stand_at(&mut w, "sanctum");
+    let sanctum = w.depth;
+    w.depth -= 1;
     w.vibrating_square = Some(east);
     assert!(w.invocation_pos(east) && !w.invocation_pos(w.hero_coord()));
     assert!(!w.can_dig_down() && !w.is_botlevel());
-    assert_eq!(w.clamp_hole_destination((BranchId::Gehennom, 6)), 5);
+    assert_eq!(
+        w.clamp_hole_destination((BranchId::Gehennom, sanctum)),
+        sanctum - 1
+    );
     // the quest's middle level stops a fall until she has been there
-    (w.current_branch, w.depth) = (BranchId::Quest, 1);
-    assert_eq!(w.clamp_hole_destination((BranchId::Quest, 3)), 2);
-    w.depth = 2;
-    assert_eq!(w.clamp_hole_destination((BranchId::Quest, 3)), 3);
-    w.current_branch = BranchId::AstralPlane;
+    let (quest, locate) = made::level_called(&w, "Val-loca");
+    (w.current_branch, w.depth) = (quest, 1);
+    let goal = made::level_called(&w, "Val-goal").1;
+    assert_eq!(w.clamp_hole_destination((quest, goal)), locate);
+    w.depth = locate;
+    // C dunlev_reached, which `goto_level` records
+    w.dungeon.dungeons[quest as usize].dunlev_ureached = locate as i16;
+    assert_eq!(w.clamp_hole_destination((quest, goal)), goal);
+    w.current_branch = BranchId::ElementalPlanes;
     assert!(!w.has_ceiling());
 }
 
-// C: trap.c:442 hole_destination, clamp_hole_destination. The engine counts
-// Sokoban from its entry, the lowest level: 1 is C's dunlev 4 (base 4, entry -1).
+// C: trap.c:442 hole_destination, clamp_hole_destination. Sokoban is entered
+// on its lowest level, C's dunlev 4: a hole leads down to it.
 #[test]
 fn a_hole_in_sokoban_leads_toward_its_entry() {
     let (mut w, _) = world();
-    w.current_branch = BranchId::Sokoban;
+    made::stand_on(&mut w, BranchId::Sokoban, 1);
     for (depth, draws, dlevel) in [
-        (3, &[1][..], 2),
-        (3, &[0, 1], 1),
-        (3, &[0, 0], 1),
-        (2, &[0], 1),
-        (1, &[], 1),
+        (2, &[1][..], 3),
+        (2, &[0, 1], 4),
+        (2, &[0, 0], 4),
+        (3, &[0], 4),
+        (4, &[], 4),
     ] {
         w.depth = depth;
         let draws: Vec<_> = draws.iter().map(|&d| ("rn2", 4, d)).collect();
@@ -283,21 +297,21 @@ fn a_hole_in_sokoban_leads_toward_its_entry() {
         assert_eq!(w.hole_destination(), dst, "from {depth}: {draws:?}");
         assert_eq!(w.tape_left(), 0);
     }
-    assert_eq!(w.clamp_hole_destination((BranchId::Sokoban, 2)), 2);
+    assert_eq!(w.clamp_hole_destination((BranchId::Sokoban, 3)), 3);
 }
 
 // C: teleport.c random_teleport_level: 1 + rn2(cur + 3 - 1), past the current
-// depth, and no deeper than Sokoban's entry, which lies at depth 3
+// depth, and no deeper than Sokoban's entry, `soko4` at depth 9
 #[test]
 fn a_random_level_teleport_in_sokoban_is_bound_by_its_entry() {
     for (level, draws, depth) in [
-        (1, &[("rn2", 5, 1), ("rn2", 5, 1)][..], 2),
-        (1, &[("rn2", 5, 1), ("rn2", 5, 2), ("rnd", 3, 2)], 1),
-        (2, &[("rn2", 5, 1), ("rn2", 4, 1)], 3),
-        (2, &[("rn2", 5, 1), ("rn2", 4, 3)], 3),
+        (4, &[("rn2", 5, 1), ("rn2", 11, 1)][..], 2),
+        (4, &[("rn2", 5, 1), ("rn2", 11, 8), ("rnd", 3, 2)], 7),
+        (3, &[("rn2", 5, 1), ("rn2", 10, 7)], 9),
+        (3, &[("rn2", 5, 1), ("rn2", 10, 9)], 9),
     ] {
         let (mut w, _) = world();
-        (w.current_branch, w.depth) = (BranchId::Sokoban, level);
+        made::stand_on(&mut w, BranchId::Sokoban, level);
         tape(&mut w, draws);
         assert_eq!(w.random_teleport_level(), depth, "{level}: {draws:?}");
         assert_eq!(w.tape_left(), 0);
@@ -309,26 +323,35 @@ fn a_random_level_teleport_in_sokoban_is_bound_by_its_entry() {
 #[test]
 fn the_floor_of_a_special_level_is_hard() {
     use nethacked_data::RoleId::{Monk, Rogue, Valkyrie};
-    for (branch, depth, role, hard) in [
-        (BranchId::Gehennom, 1, Valkyrie, true),
-        (BranchId::Gehennom, 2, Valkyrie, false),
-        (BranchId::Gehennom, 6, Valkyrie, true),
-        (BranchId::Quest, 1, Valkyrie, true),
-        (BranchId::Quest, 1, Monk, true),
-        (BranchId::Quest, 2, Valkyrie, true),
-        (BranchId::Quest, 2, Monk, false),
-        (BranchId::Quest, 2, Rogue, false),
-        (BranchId::Quest, 3, Valkyrie, false),
-        (BranchId::Sokoban, 1, Valkyrie, true),
-        (BranchId::Sokoban, 2, Valkyrie, false),
-        (BranchId::GnomishMines, 3, Valkyrie, false),
-        (BranchId::DungeonsOfDoom, 3, Valkyrie, false),
+    // of the level: "x-strt" is the Quest's of the role
+    for (name, below, role, hard) in [
+        ("valley", 0, Valkyrie, true),
+        ("valley", 1, Valkyrie, false),
+        ("sanctum", 0, Valkyrie, true),
+        ("wizard1", 0, Valkyrie, true),
+        ("x-strt", 0, Valkyrie, true),
+        ("x-strt", 0, Monk, true),
+        ("x-loca", 0, Valkyrie, true),
+        ("x-loca", 0, Monk, false),
+        ("x-loca", 0, Rogue, false),
+        ("x-goal", 0, Valkyrie, false),
+        ("soko1", 0, Valkyrie, false),
+        ("soko4", 0, Valkyrie, true),
+        ("minend", 0, Valkyrie, false),
+        ("oracle", 0, Valkyrie, false),
+        ("tower1", 0, Valkyrie, true),
+        ("earth", 0, Valkyrie, true),
     ] {
-        let mut w = SimulationWorld::new_with_seed(1);
-        w.role_id = Some(role);
-        (w.current_branch, w.depth) = (branch, depth);
+        let config = crate::CharacterConfig {
+            role,
+            ..Default::default()
+        };
+        let mut w = SimulationWorld::new_with_character(1, config);
+        made::stand_at(&mut w, name);
+        w.depth += below;
+        let (branch, depth) = (w.current_branch, w.depth);
         w.unpack_or_generate_level(branch, depth);
-        let at = (branch, depth, role);
+        let at = (name, below, role);
         assert_eq!(w.level.flags.hardfloor, hard, "{at:?}");
         assert!(!(hard && w.can_dig_down()), "{at:?}");
     }
@@ -339,7 +362,7 @@ fn the_floor_of_a_special_level_is_hard() {
 fn a_doorway_beside_a_drawbridge_is_its_portcullis() {
     let (mut w, east) = world();
     let here = w.hero_coord();
-    w.level.set_tile(east, Tile::Drawbridge { open: false });
+    w.level.set_tile(east, Tile::drawbridge_of(false, 3));
     let state = DoorState::NoDoor;
     let trapped = false;
     w.level.set_tile(here, Tile::Door { state, trapped });

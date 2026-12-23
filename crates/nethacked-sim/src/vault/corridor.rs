@@ -97,6 +97,7 @@ impl SimulationWorld {
     ) -> bool {
         let saw = typ_of(self.level.get_tile(fc)).0 == typ::CORR && self.cansee(fc);
         self.level.set_tile(fc, tile_of(f.ftyp, f.flags));
+        self.set_rm_flags(fc, f.flags);
         if typ::is_stwall(f.ftyp) {
             // destroy any trap here when the spot reverts to stone
             self.deltrap(fc, events);
@@ -113,17 +114,19 @@ impl SimulationWorld {
     }
 
     /// C `blackout(x, y)`: the stone around a square of a removed corridor
-    /// is dark again.
-    // not modelled: waslit and unset_seenv, the squares seen from it
-    // (display, M8)
+    /// is dark again, and none of them has been seen from it.
+    // not modelled: waslit (display, M8)
     // C: vault.c blackout
     pub(super) fn blackout(&mut self, c: Coord) {
         let around = (c.x as i32 - 1..=c.x as i32 + 1)
             .flat_map(|i| (c.y as i32 - 1..=c.y as i32 + 1).map(move |j| (i, j)));
-        let stone: Vec<Coord> = around
+        let mut stone: Vec<Coord> = around
             .filter_map(|(i, j)| crate::monmove::isok(i, j))
-            .filter(|&at| *self.level.get_tile(at) == Tile::Stone)
             .collect();
+        for &at in &stone {
+            self.unset_seenv(c, at);
+        }
+        stone.retain(|&at| *self.level.get_tile(at) == Tile::Stone);
         let Some(grid) = self.level.lit.as_mut() else {
             return; // without a light grid stone is dark (lit_at)
         };
@@ -161,8 +164,8 @@ impl SimulationWorld {
                 // not left or right side, must be top or bottom
                 let typ = self.vault_wall_typ(vlt, c).unwrap_or(typ::HWALL);
                 self.level.set_tile(c, tile_of(typ, 0));
-                // not modelled: wall_info, which xy_set_wall_state sets: the
-                // map's wall holds no mode (display, M8)
+                self.level.set_wall_info(c, 0);
+                self.xy_set_wall_state(c); // set WM_MASK bits
                 self.level.remove_engraving(c);
                 // not modelled: newsym of the square as if in sight (display, M8)
                 self.block_point(c);

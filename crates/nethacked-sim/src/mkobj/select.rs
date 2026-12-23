@@ -3,7 +3,7 @@
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::items::{HELLPROBS, MKOBJPROBS, ROGUEPROBS};
 use nethacked_data::{ItemKindId as K, ObjIdx};
-use nethacked_types::{BranchId, Coord, ItemClass};
+use nethacked_types::{Coord, ItemClass};
 
 use super::Birthplace;
 use crate::events::GameEvent;
@@ -61,10 +61,10 @@ impl SimulationWorld {
     /// own table.
     // C: mkobj.c mkobj
     fn random_class(&mut self, place: Birthplace) -> ItemClass {
-        let (_, level) = self.item_birth_context(place.branch, place.depth, place.in_mklev);
-        let probs = match place.branch {
-            BranchId::RogueLevel => ROGUEPROBS,
-            _ if level.in_hell => HELLPROBS,
+        let level = self.monster_context(place);
+        let probs = match level.in_hell {
+            _ if self.is_rogue_level() => ROGUEPROBS,
+            true => HELLPROBS,
             _ => MKOBJPROBS,
         };
         class_of(probs, self.rnd(100))

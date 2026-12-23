@@ -134,7 +134,7 @@ impl SimulationWorld {
         view.game_over = self.game_end().is_some();
         view.hallucinating = self.hallucination();
         view.holy = self.holy_of(mon);
-        let astral = self.current_branch == nethacked_types::BranchId::AstralPlane;
+        let astral = self.in_endgame();
         if astral {
             // In_endgame: a player monster goes by its role
             view.rank = None;

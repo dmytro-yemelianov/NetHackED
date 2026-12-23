@@ -403,7 +403,7 @@ fn trap_kind(kind: TrapType) -> Trap {
 fn theme_of(branch: BranchId) -> Theme {
     match branch {
         BranchId::GnomishMines => Theme::Mines,
-        BranchId::Gehennom | BranchId::VladsTower | BranchId::WizardsTower => Theme::Gehennom,
+        BranchId::Gehennom | BranchId::VladsTower => Theme::Gehennom,
         BranchId::Sokoban => Theme::Sokoban,
         BranchId::FortLudios => Theme::Knox,
         _ => Theme::Main,
@@ -411,19 +411,7 @@ fn theme_of(branch: BranchId) -> Theme {
 }
 
 fn level_key(branch: BranchId, depth: usize) -> u64 {
-    let code: u64 = match branch {
-        BranchId::DungeonsOfDoom => 1,
-        BranchId::GnomishMines => 2,
-        BranchId::Sokoban => 3,
-        BranchId::Gehennom => 4,
-        BranchId::AstralPlane => 5,
-        BranchId::Quest => 6,
-        BranchId::WizardsTower => 7,
-        BranchId::VladsTower => 8,
-        BranchId::FortLudios => 9,
-        BranchId::RogueLevel => 10,
-    };
-    (code << 32) | (depth as u64 & 0xffff_ffff)
+    ((branch as u64) << 32) | (depth as u64 & 0xffff_ffff)
 }
 
 pub(crate) fn pos(c: Coord) -> Pos {

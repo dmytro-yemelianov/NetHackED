@@ -112,8 +112,6 @@ impl SimulationWorld {
     /// C `is_quest_artifact(obj)`: the artifact of the hero's own quest.
     // C: questpgr.c is_quest_artifact
     pub(crate) fn is_quest_artifact(&self, obj: ItemId) -> bool {
-        let quest = nethacked_core::get_role_quest_config_or_default(&self.role_name);
-        let art = super::detach::nemesis_artifact(quest.role_name);
-        self.otyp(obj) == Some(art)
+        self.oartifact(obj) == Some(super::detach::nemesis_artifact(&self.role_name))
     }
 }

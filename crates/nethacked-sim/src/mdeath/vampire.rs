@@ -213,7 +213,7 @@ impl SimulationWorld {
         let own = cham.as_ref().and_then(|c| rules.monster_for_species(c));
         let own_id = own.and_then(|d| d.id);
         let own = own.and_then(|d| rules.monsters.iter().position(|e| std::ptr::eq(d, e)));
-        // not modelled: uppercase_only, the Rogue level (M6b)
+        let uppercase_only = self.is_rogue_level();
         let at = self.arena.actors[mon].coord;
         let mut pick = own;
         let mut wolfchance = 10;
@@ -224,6 +224,7 @@ impl SimulationWorld {
             }
             let wolf = matches!(own_id, Some(Pm::VLAD_THE_IMPALER | Pm::VAMPIRE_LEADER))
                 && self.rn2(wolfchance) == 0
+                && !uppercase_only
                 && !self.is_pool_or_lava(at);
             if wolf {
                 pick = self.species_index(Pm::WOLF);
@@ -231,7 +232,7 @@ impl SimulationWorld {
                 own_id,
                 Some(Pm::VLAD_THE_IMPALER | Pm::VAMPIRE_LEADER | Pm::VAMPIRE)
             ) {
-                let fog = self.rn2(4) == 0;
+                let fog = self.rn2(4) == 0 && !uppercase_only;
                 pick = self.species_index(if fog { Pm::FOG_CLOUD } else { Pm::VAMPIRE_BAT });
             }
         }

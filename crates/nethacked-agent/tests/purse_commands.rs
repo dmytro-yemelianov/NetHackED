@@ -50,10 +50,6 @@ fn stage() -> SimulationWorld {
     w
 }
 
-/// The rows of `docallcmd`'s menu that the engine leaves out: `do_mgivenname`
-/// (M7) and `donamelevel` (M8).
-const NOT_MODELLED: [&str; 1] = ["record an annotation for the current level"];
-
 /// One command of the trace: its key, what is typed at its prompts, what C
 /// shows and what it draws.
 #[derive(Debug, Default)]
@@ -90,7 +86,6 @@ fn steps() -> Vec<Step> {
                     (_, step) => step.unwrap().typed.push(what.into()),
                 }
             }
-            TraceEvent::Menu(line) if NOT_MODELLED.contains(&line.as_str()) => {}
             TraceEvent::Menu(line) => menu.push(line.clone()),
             TraceEvent::Ask(text) if menu.is_empty() => steps
                 .last_mut()

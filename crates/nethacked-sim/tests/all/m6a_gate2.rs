@@ -1,6 +1,8 @@
 //! M6a gate 2: the traces of wave 2 that no card's table held, replayed whole,
 //! and tests of two cards on one world.
 
+#[path = "support/made.rs"]
+mod support_made;
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::{ActionAst, Reply};
 use nethacked_data::attack_tables::ZT_FIRE;
@@ -121,7 +123,7 @@ fn pusher(seed: u64, typ: TrapType) -> (SimulationWorld, ItemId) {
 /// Down the stairs under her to a new level.
 fn descend(w: &mut SimulationWorld) {
     let c = w.hero_coord();
-    w.level.set_tile(c, Tile::Stairs { up: false });
+    support_made::stairs_at(w, c, false);
     let depth = w.depth;
     w.step_player_action(ActionAst::Descend);
     assert_eq!(w.depth, depth + 1);
@@ -188,7 +190,7 @@ fn cloud_on_her(w: &mut SimulationWorld) {
 // C: lock.c:219-260 forcelock springs no trap; :154-155 picklock does
 #[test]
 fn a_trapped_box_is_forced_in_a_cloud_and_its_trap_waits() {
-    let mut w = seeded(2);
+    let mut w = seeded(3); // forced before it breaks
     let hero = w.player_id;
     w.arena.actors[hero].hp = 500;
     give(&mut w, hero, K::MACE);

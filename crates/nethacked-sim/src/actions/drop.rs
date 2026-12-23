@@ -119,7 +119,7 @@ impl SimulationWorld {
     /// C `IS_ALTAR` of the hero's square.
     pub(crate) fn on_altar(&self) -> bool {
         let tile = self.level.get_tile(self.hero_coord());
-        matches!(tile, Tile::Altar { .. } | Tile::HighAltar { .. })
+        matches!(tile, Tile::Altar { .. })
     }
 
     /// `drop`'s and `dropz`'s `setuwep`, `setuqwep` and `setuswapwep`.

@@ -2,17 +2,18 @@
 //! `choose_stairs`).
 
 use nethacked_arena::{ActorId, MCoord};
-use nethacked_core::branch::builds_up;
 use nethacked_core::RitualProgress;
 use nethacked_data::mflags::{
     M3_WANTSAMUL, M3_WANTSARTI, M3_WANTSBELL, M3_WANTSBOOK, M3_WANTSCAND,
 };
 use nethacked_data::{mondata, MonsterSpeciesId as M};
-use nethacked_types::{Coord, Tile};
+use nethacked_types::Coord;
 
 use super::which_arti;
 use crate::makemon::{STRAT_GROUND, STRAT_HEAL, STRAT_MONSTR, STRAT_NONE, STRAT_PLAYER};
+use crate::mklev::coord_of;
 use crate::world::SimulationWorld;
+use nethacked_dungeon::Stairway;
 
 impl SimulationWorld {
     /// `mon`'s `mgoal`, C's `mtmp->mgoal.x`, `.y`.
@@ -101,47 +102,22 @@ impl SimulationWorld {
     /// C `choose_stairs(sx, sy, dir)`: the stairs a monster that heals goes
     /// to, those in the direction `dir` (up for true) that the dungeon
     /// builds, else a branch's, else those the other way.
-    // not modelled: ladders, which the engine's levels have none of (M6b)
     // C: wizard.c choose_stairs
     pub(crate) fn choose_stairs(&self, dir: bool) -> Option<Coord> {
-        let stdir = if builds_up(self.current_branch) {
-            dir
-        } else {
-            !dir
+        let uz = self.u_uz();
+        let stdir = if self.builds_up(uz) { dir } else { !dir };
+        // look for stairs in direction 'stdir' (True: up, False: down), then for a ladder
+        let that_way = |up| {
+            let stairs = self.stairway_find_type_dir(false, up);
+            stairs.or_else(|| self.stairway_find_type_dir(true, up))
         };
-        // look for stairs in direction 'stdir' (True: up, False: down)
-        self.stairway_find_type_dir(stdir)
-            // no stairs; look for branch stairs in any direction
-            .or(self.branch_stairs().map(|(at, _)| at))
+        let branch = |s: &&Stairway| s.tolev.0 != uz.dnum;
+        that_way(stdir)
+            // no stairs; look for branch stairs or a ladder in any direction
+            .or_else(|| self.level.stairs.iter().find(branch).copied())
             // if no branch stairs, check for regular stairs in opposite
-            // direction
-            .or_else(|| self.stairway_find_type_dir(!stdir))
-    }
-
-    /// C `stairway_find_type_dir(FALSE, up)`: the first stairs of
-    /// `gs.stairs` that go `up`. A level keeps no such list but its own
-    /// stairs and one branch's, the branch's first as `stairway_add` puts it.
-    // C: stairs.c stairway_find_type_dir
-    fn stairway_find_type_dir(&self, up: bool) -> Option<Coord> {
-        // not modelled: a ladder, `isladder` TRUE: the engine's levels have
-        // none (M6b)
-        let branch = self.branch_stairs().filter(|&(_, u)| u == up);
-        branch.map(|(at, _)| at).or_else(|| {
-            let at = match up {
-                true => self.level.stairs_up,
-                false => self.level.stairs_down,
-            };
-            matches!(self.level.get_tile(at), Tile::Stairs { up: u } if *u == up).then_some(at)
-        })
-    }
-
-    /// The level's staircase to another dungeon and whether it goes up.
-    fn branch_stairs(&self) -> Option<(Coord, bool)> {
-        let cols = self.level.tiles.iter().enumerate();
-        cols.flat_map(|(x, col)| col.iter().enumerate().map(move |(y, t)| (x, y, t)))
-            .find_map(|(x, y, t)| match t {
-                Tile::BranchStairs { up, .. } => Coord::new(x, y).map(|c| (c, *up)),
-                _ => None,
-            })
+            // direction, then for a ladder
+            .or_else(|| that_way(!stdir))
+            .map(|s| coord_of(&s))
     }
 }

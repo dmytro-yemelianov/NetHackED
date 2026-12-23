@@ -1,0 +1,16 @@
+; splev-Bar-strt: Bar-strt.lua made at its place by mklev (mklv Bar-strt)
+@levels
+@nodebug
+@state
+@lua -
+@role Barbarian
+@align neutral
+@gender female
+@want ^level mark leave file=Bar\-strt\.lua
+@retry 60
+@cap 170
+@reseed
+@timeout 60
+probe
+log on
+mklv Bar-strt

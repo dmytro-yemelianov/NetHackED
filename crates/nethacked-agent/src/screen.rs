@@ -71,9 +71,23 @@ pub(crate) fn screen_of(world: &SimulationWorld) -> Screen {
 
 /// The screen of `world` given its `compute_perception()`, when the caller has it.
 pub(crate) fn screen_with(world: &SimulationWorld, perception: Perception) -> Screen {
-    if let Some(inside) = swallowed(world) {
-        return inside;
+    let mut screen = swallowed(world).unwrap_or_else(|| perceived(world, perception));
+    if on_rogue_level(world) {
+        let cells = screen.rows.iter_mut().flatten();
+        cells.for_each(|c| c.color = NO_COLOR);
     }
+    screen
+}
+
+/// Whether the hero is on the Rogue level, which C draws with no colour: the
+/// default symbol set there is `nocolor`. The engine's glyphs and memory keep
+/// their colours; only what is shown loses them.
+// C: symbols.c init_rogue_symbols, display.c reset_glyphmap
+pub(crate) fn on_rogue_level(world: &SimulationWorld) -> bool {
+    world.level_by_name("rogue") == Some((world.current_branch, world.depth))
+}
+
+fn perceived(world: &SimulationWorld, perception: Perception) -> Screen {
     let view = View::new(world, perception);
     let rows = (0..ROWNO)
         .map(|y| {
@@ -213,7 +227,7 @@ impl<'a> View<'a> {
         }
         let object = self.objects.at(c).map(|g| cell(g, CellKind::Object));
         let trap = || self.traps.at(c).map(|g| cell(g, CellKind::Trap));
-        let terrain = || cell(self.world.terrain_glyph(c), CellKind::Terrain);
+        let terrain = || cell(self.world.terrain_glyph_in_sight(c), CellKind::Terrain);
         Some(object.or_else(trap).unwrap_or_else(terrain))
     }
 

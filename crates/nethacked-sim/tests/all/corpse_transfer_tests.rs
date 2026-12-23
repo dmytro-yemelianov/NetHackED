@@ -1,5 +1,7 @@
 //! Released C pickup.c:2648–2663,2790–2797 and mkobj.c:1401–1425.
 //! Transfers/wire only; actual callbacks and absent scheduling remain pending.
+#[path = "support/made.rs"]
+mod support_made;
 use nethacked_arena::{
     ActorSex, ActorSpecies, CorpseSpecies, ItemId, ItemLocation, SavedMonsterTraits,
 };
@@ -8,7 +10,7 @@ use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_sim::{
     ActionAst, ObjectTimerKind as Kind, ObjectTimerTarget as Target, SimulationWorld, StoredLevel,
 };
-use nethacked_types::{BranchId, Buc, Coord, Tile};
+use nethacked_types::{BranchId, Buc, Coord};
 use rand::{Rng, RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use std::sync::Arc;
@@ -31,6 +33,7 @@ fn world() -> SimulationWorld {
     w.arena.actors.retain(|id, _| id == w.player_id);
     // Use a fresh allocator to isolate fixture handles from initial equipment.
     w.arena.items = Default::default();
+    w.object_timers = Default::default();
     w.setworn(None, nethacked_sim::ALL_WORN);
     w.set_dressing(None);
     w.recompute_hero_ac();
@@ -279,8 +282,8 @@ fn enclosing_container_moves_preserve_descendant_timers_flags_rng_and_direct_age
             items: vec![],
         },
     ));
-    w.level
-        .set_tile(w.level.stairs_down, Tile::Stairs { up: false });
+    let way = w.level.stairs_down;
+    support_made::stairs_at(&mut w, way, false);
     w.arena.actors[player].coord = w.level.stairs_down;
     w.step_player_action(ActionAst::Descend);
     w.step_player_action(ActionAst::Wait);
@@ -309,8 +312,8 @@ fn enclosing_container_moves_preserve_descendant_timers_flags_rng_and_direct_age
     let mut copy = load(&w);
     assert_eq!(save(&copy), save(&w));
     for sim in [&mut w, &mut copy] {
-        sim.level
-            .set_tile(sim.level.stairs_up, Tile::Stairs { up: true });
+        let way = sim.level.stairs_up;
+        support_made::stairs_at(sim, way, true);
         sim.arena.actors[player].coord = sim.level.stairs_up;
         sim.step_player_action(ActionAst::Ascend);
         for (name, age, serial, kind, due) in [
@@ -656,15 +659,15 @@ fn actual_initialized_cancelled_troll_freeze_midcache_save_and_public_thaw() {
                 items: vec![],
             },
         ));
-        w.level
-            .set_tile(w.level.stairs_down, Tile::Stairs { up: false });
+        let way = w.level.stairs_down;
+        support_made::stairs_at(&mut w, way, false);
         w.arena.actors[player].coord = w.level.stairs_down;
         w.step_player_action(ActionAst::Descend);
         let mut copy = load(&w);
         assert_eq!(save(&copy), save(&w));
         for sim in [&mut w, &mut copy] {
-            sim.level
-                .set_tile(sim.level.stairs_up, Tile::Stairs { up: true });
+            let way = sim.level.stairs_up;
+            support_made::stairs_at(sim, way, true);
             sim.arena.actors[player].coord = sim.level.stairs_up;
             sim.step_player_action(ActionAst::Ascend);
             let id = sim

@@ -2,35 +2,23 @@
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_types::{BranchCoord, BranchId, Tile};
-use rand::Rng;
+use nethacked_data::ItemKindId;
+use nethacked_i18n::Messages;
+use nethacked_types::BranchId;
 
 use crate::events::GameEvent;
-use crate::mkobj::Birthplace;
 use crate::priest::forget_temple_times;
-use crate::world::{SimulationWorld, StoredLevel};
-#[cfg(test)]
-use nethacked_data::{ItemKindId, MonsterSpeciesId};
-#[cfg(test)]
-use room_loot::Script;
-
-pub const SANCTUM_DEPTH: usize = 6;
-
-/// Without the completed invocation, the push can never land on Moloch's Sanctum.
-pub fn clamp_mysterious_force(pushed: usize, sanctum_open: bool) -> usize {
-    if sanctum_open {
-        pushed
-    } else {
-        pushed.min(SANCTUM_DEPTH - 1)
-    }
-}
+use crate::world::{say, SimulationWorld, StoredLevel};
 
 impl SimulationWorld {
     /// Pack the current floor into the StoredLevel cache: every non-player, non-steed actor,
     /// every floor item, items carried by packed monsters and everything transitively inside
     /// those containers (cycle-safe), plus their unpaid-ledger entries. Items the hero carries
-    /// stay in the arena; stale quiver/wield references are cleared first.
-    pub(crate) fn pack_current_level(&mut self) {
+    /// stay in the arena; stale quiver/wield references are cleared first. Her companions
+    /// `mydogs` (C's `gm.mydogs`) go with her; a vault guard parked at <0,0> is on `fmon` still
+    /// and is stored.
+    pub(crate) fn pack_current_level(&mut self, mydogs: &[ActorId]) {
+        self.migrants_leave();
         self.register_existing_artifacts();
         let from_key = (self.current_branch, self.depth);
         let steed_id = self.hero.mount.as_ref().map(|m| m.steed_id);
@@ -49,11 +37,9 @@ impl SimulationWorld {
             self.set_uwep(None);
         }
 
-        // the hero's companions are off the map (column 0): C's `mydogs`
-        let monster_ids: Vec<ActorId> = (self.arena.actors.iter())
-            .filter(|(id, a)| *id != self.player_id && Some(*id) != steed_id && a.coord.x != 0)
-            .map(|(id, _)| id)
-            .collect();
+        let stays =
+            |id: &ActorId| *id != self.player_id && Some(*id) != steed_id && !mydogs.contains(id);
+        let monster_ids: Vec<ActorId> = self.arena.actors.keys().filter(stays).collect();
 
         let monster_set: std::collections::HashSet<ActorId> = monster_ids.iter().copied().collect();
         // the level's items: on the floor, carried by packed monsters, and all inside those
@@ -158,7 +144,7 @@ impl SimulationWorld {
         self.catch_up_restored(actor_map.into_values());
     }
 
-    /// Restore an existing cached level or procedurally generate a new level.
+    /// Restore an existing cached level or make a new one.
     pub fn unpack_or_generate_level(&mut self, branch: BranchId, depth: usize) -> Vec<GameEvent> {
         let mut events = self.unpack_level(branch, depth);
         events.extend(self.level_settled());
@@ -176,7 +162,7 @@ impl SimulationWorld {
     pub(crate) fn unpack_level(&mut self, branch: BranchId, depth: usize) -> Vec<GameEvent> {
         self.clear_level_structures();
         self.register_existing_artifacts();
-        self.oinit(); // C (mklev.c:1264, sp_lev.c:6007, do.c:1713): on every arrival, before the fill
+        self.oinit(); // C (mklev.c:1264, do.c:1713): on every arrival, before the fill
         let mut events = Vec::new();
         let target_key = (branch, depth);
         self.restore_worms(target_key); // C getlev's rest_worm; a new level has none
@@ -188,15 +174,9 @@ impl SimulationWorld {
             let (_, stored) = self.stored_levels.remove(pos);
             self.restore_stored_level(branch, depth, stored);
         } else {
-            self.in_mklev = true; // C gi.in_mklev, until run_object_timers
             let from = (self.current_branch, self.depth);
             (self.current_branch, self.depth) = (branch, depth); // C u.uz
-            let place = Birthplace {
-                branch,
-                depth,
-                in_mklev: true,
-            };
-            self.generate_level(branch, depth, place, &mut events);
+            self.mklev(&mut events); // sets C's gi.in_mklev, until run_object_timers
             (self.current_branch, self.depth) = from;
         }
 
@@ -204,256 +184,123 @@ impl SimulationWorld {
         events
     }
 
-    /// The command `>`: down the stairs, or a branch's.
-    // not modelled: dungeon.c's `next_level` with its stairways: the engine
-    // reads the level off the tile (M6b). C's jump through a trap door is
-    // never reached: `uescaped_shaft` has sent the hero to `dotrap`
-    // not modelled: `dodown`'s question at the gate to Gehennom and
-    // `gehennom_entered`: the engine's way down is no Valley's (M6c)
+    /// The command `>`: down the stairway under the hero.
+    // C's jump through a trap door is never reached: `uescaped_shaft` has sent the hero to
+    // `dotrap`
+    // not modelled: `dodown`'s question at the gate to Gehennom and `gehennom_entered` (M7)
     // C: do.c dodown
     pub(crate) fn handle_descend(&mut self) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
-            return events;
-        };
-        if self.dodown_checks(&mut events) {
+        if !self.arena.actors.contains_key(self.player_id) || self.dodown_checks(&mut events) {
             return events;
         }
-
-        // Gehennom bottom floor: Vibrating Square subterranean portal
-        if self.current_branch == BranchId::Gehennom
-            && self.depth == 5
-            && self.vibrating_square == Some(player.coord)
-        {
-            if nethacked_core::is_sanctum_accessible(self.ritual_progress) {
-                self.goto_level(BranchId::Gehennom, 6, true, &mut events);
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::portal_moloch_sanctum(self.locale).into(),
-                });
-                self.scheduler.hero_act(NORMAL_SPEED);
-                return events;
-            } else {
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::portal_sealed_need_ritual(self.locale).into(),
-                });
-                return events;
-            }
+        let here = self.hero_coord();
+        let down = self.stairway_at(here).is_some_and(|s| !s.up);
+        if !down && self.invocation_pos(here) {
+            self.way_to_the_sanctum(&mut events);
+        } else if !down {
+            self.dodown_no_stairs(&mut events);
+        } else if !self.leader_refuses(&mut events) {
+            self.next_level(true, &mut events);
+            self.scheduler.hero_act(NORMAL_SPEED);
         }
-
-        let tile = self.level.get_tile(player.coord).clone();
-        match tile {
-            Tile::Stairs { up: false } => {
-                if self.current_branch == BranchId::Quest && self.depth == 1 {
-                    let p_lvl = player.level;
-                    let hero_elig = nethacked_core::HeroQuestEligibility {
-                        experience_level: p_lvl,
-                        alignment_record: self.alignment_record,
-                        is_hostile_to_leader: false,
-                    };
-                    let quest_cfg =
-                        nethacked_core::get_role_quest_config_or_default(&self.role_name);
-                    if self.quest_state.progress == nethacked_core::QuestProgress::Unassigned {
-                        if nethacked_core::consult_leader(&mut self.quest_state, &hero_elig)
-                            .is_err()
-                        {
-                            events.push(GameEvent::LogMessage {
-                                text: nethacked_i18n::Messages::quest_leader_reject_level(
-                                    quest_cfg.leader_name,
-                                    nethacked_core::QUEST_MIN_LEVEL,
-                                    self.locale,
-                                ),
-                            });
-                            return events;
-                        } else {
-                            events.push(GameEvent::LogMessage {
-                                text: nethacked_i18n::Messages::quest_leader_accept(
-                                    quest_cfg.leader_name,
-                                    quest_cfg.artifact_name,
-                                    quest_cfg.nemesis_name,
-                                    self.locale,
-                                ),
-                            });
-                        }
-                    }
-                }
-
-                self.goto_level(self.current_branch, self.depth + 1, true, &mut events);
-                self.scheduler.hero_act(NORMAL_SPEED);
-            }
-            Tile::BranchStairs {
-                branch,
-                level,
-                up: false,
-            } => {
-                self.goto_level(branch, level, true, &mut events);
-                self.scheduler.hero_act(NORMAL_SPEED);
-            }
-            _ => self.dodown_no_stairs(&mut events),
-        }
-
         events
     }
 
-    // not modelled: next_to_u, a pet on a leash, before the force moves her (M7)
+    /// `>` on the vibrating square: down to the sanctum, once the ritual is done.
+    // not modelled: the stairs that the invocation makes there, mkinvokearea (M6c)
+    fn way_to_the_sanctum(&mut self, events: &mut Vec<GameEvent>) {
+        if !nethacked_core::is_sanctum_accessible(self.ritual_progress) {
+            return say(events, Messages::portal_sealed_need_ritual(self.locale));
+        }
+        let how = Arrival {
+            at_stairs: true,
+            ..Arrival::default()
+        };
+        self.goto_level_by(self.current_branch, self.depth + 1, how, events);
+        if self.ending.game.is_some() {
+            return; // C: done() does not come back
+        }
+        say(events, Messages::portal_moloch_sanctum(self.locale));
+        self.scheduler.hero_act(NORMAL_SPEED);
+    }
+
+    /// The leader's word on the stairs down from the Quest's home, which C has her ask for:
+    /// whether she is refused. The texts are those of C's `chat_with_leader`. A dead leader says
+    /// nothing, and `ok_to_quest` lets her go.
+    // not modelled: quest.c's `quest_chat` with the leader, who greets her first and sends the
+    // refused back through the portal (M8)
+    fn leader_refuses(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        let unassigned = self.quest_state.progress == nethacked_core::QuestProgress::Unassigned;
+        let asks = unassigned && !self.quest_state.killed_leader;
+        if !asks || !self.at_level(self.dungeon.topology.qstart_level) {
+            return false;
+        }
+        let hero = nethacked_core::HeroQuestEligibility {
+            experience_level: self.hero_level(),
+            alignment_record: self.alignment_record,
+            is_hostile_to_leader: false,
+        };
+        let refused = nethacked_core::consult_leader(&mut self.quest_state, &hero).is_err();
+        let msgid = match refused {
+            true if hero.experience_level < nethacked_core::QUEST_MIN_LEVEL => "badlevel",
+            true => "badalign",
+            false => "assignquest",
+        };
+        self.qt_pager(msgid, events);
+        refused
+    }
+
+    /// The hero who leaves the Quest's home with its artifact in her pack (C `u.uhave.questart`)
+    /// has done her Quest, if her leader lives to take it.
+    // not modelled: quest.c's `finish_quest` before the leader (M8)
+    fn quest_done(&mut self, events: &mut Vec<GameEvent>) {
+        let has = { self.invent().into_iter() }.any(|o| self.is_quest_artifact(o));
+        let state = &mut self.quest_state;
+        if !has || state.killed_leader || !nethacked_core::return_to_leader_with_artifact(state) {
+            return;
+        }
+        self.qt_pager("offeredit", events);
+        if self
+            .m_carrying(self.player_id, ItemKindId::BELL_OF_OPENING)
+            .is_none()
+        {
+            self.com_pager("quest_complete_no_bell", events);
+        }
+    }
+
+    /// The command `<` after `doup`'s question: up the stairway under the hero.
+    // C goes on to the Planes with the Amulet; the engine's game is won there.
+    // C: do.c doup
     pub(crate) fn handle_ascend(&mut self) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
-            return events;
-        };
-
-        let tile = self.level.get_tile(player.coord).clone();
-        if self.doup_too_heavy(&tile, &mut events) {
-            return events;
-        }
-        match tile {
-            Tile::Stairs { up: true } => {
-                if self.depth > 1 {
-                    // Gehennom Mysterious Force when ascending with the real Amulet of Yendor
-                    let has_amulet = self.invent().iter().any(|&iid| {
-                        self.arena
-                            .items
-                            .get(iid)
-                            .is_some_and(crate::actions::items::is_real_amulet)
-                    });
-                    if self.current_branch == BranchId::Gehennom && has_amulet {
-                        let hero_align = player.alignment;
-                        let t = self.rng.random::<u32>();
-                        let a = self.rng.random::<u32>();
-                        let b = self.rng.random::<u32>();
-                        let c = self.rng.random::<u32>();
-                        let outcome = nethacked_core::mysterious_force(
-                            self.depth,
-                            SANCTUM_DEPTH,
-                            self.mysterious_force_count,
-                            hero_align,
-                            t,
-                            a,
-                            b,
-                        );
-                        if outcome != nethacked_core::MysteriousForceOutcome::NoEffect {
-                            self.mysterious_force_count =
-                                self.mysterious_force_count.saturating_add(
-                                    nethacked_core::mysterious_force_counter_increment(
-                                        self.depth, outcome, c,
-                                    ),
-                                );
-                            events.push(GameEvent::LogMessage {
-                                text: nethacked_i18n::Messages::mysterious_force_surrounds(
-                                    self.locale,
-                                )
-                                .into(),
-                            });
-                        }
-                        if outcome == nethacked_core::MysteriousForceOutcome::SameLevelTeleport {
-                            self.safe_teleds(false, &mut events);
-                            self.scheduler.hero_act(NORMAL_SPEED);
-                            return events;
-                        }
-                        let pushed = match outcome {
-                            nethacked_core::MysteriousForceOutcome::PushDown(p) => {
-                                Some(clamp_mysterious_force(
-                                    p,
-                                    nethacked_core::is_sanctum_accessible(self.ritual_progress),
-                                ))
-                            }
-                            _ => None,
-                        };
-                        if let Some(pushed_depth) = pushed.filter(|&p| p != self.depth) {
-                            self.goto_level_pushed(pushed_depth, &mut events);
-                            events.push(GameEvent::LogMessage {
-                                text: nethacked_i18n::Messages::mysterious_force_pushes(
-                                    pushed_depth,
-                                    self.locale,
-                                ),
-                            });
-                            self.scheduler.hero_act(NORMAL_SPEED);
-                            return events;
-                        }
-                    }
-
-                    self.goto_level(self.current_branch, self.depth - 1, false, &mut events);
-                    self.scheduler.hero_act(NORMAL_SPEED);
-                } else if self.current_branch == BranchId::DungeonsOfDoom {
-                    // Surface check for Victory with Amulet of Yendor
-                    let has_amulet = self.invent().iter().any(|&iid| {
-                        self.arena
-                            .items
-                            .get(iid)
-                            .is_some_and(crate::actions::items::is_real_amulet)
-                    });
-                    // C goes on to the Planes with the Amulet (M6c adds them);
-                    // without it, `done(ESCAPED)`.
-                    if has_amulet {
-                        self.ascend(&mut events);
-                        events.push(GameEvent::LogMessage {
-                            text: nethacked_i18n::Messages::victory_ascend_amulet(self.locale)
-                                .into(),
-                        });
-                    } else {
-                        let escaped = crate::end::EndHow::Escaped;
-                        events.extend(self.end_game(escaped, crate::end::Killer::default()));
-                    }
-                } else {
-                    // Branch level 1 stairs up returning to parent branch
-                    if let Some(parent) = nethacked_core::branch::exit_branch(BranchCoord {
-                        branch: self.current_branch,
-                        depth: self.depth,
-                    }) {
-                        self.goto_level(parent.branch, parent.depth, false, &mut events);
-                        self.scheduler.hero_act(NORMAL_SPEED);
-                    }
-                }
-            }
-            Tile::BranchStairs {
-                branch,
-                level,
-                up: true,
-            } => {
-                if self.current_branch == BranchId::Quest && self.depth == 1 {
-                    let quest_cfg =
-                        nethacked_core::get_role_quest_config_or_default(&self.role_name);
-                    if self.quest_state.progress == nethacked_core::QuestProgress::NemesisDefeated
-                        && self.quest_state.artifact_location
-                            == nethacked_core::ArtifactLocation::CarriedByHero
-                    {
-                        nethacked_core::return_to_leader_with_artifact(&mut self.quest_state);
-                        events.push(GameEvent::LogMessage {
-                            text: nethacked_i18n::Messages::quest_completed(
-                                quest_cfg.leader_name,
-                                quest_cfg.artifact_name,
-                                self.locale,
-                            ),
-                        });
-                    }
-                }
-
-                self.goto_level(branch, level, false, &mut events);
+        let up = (self.stairway_at(self.hero_coord())).is_some_and(|s| s.up);
+        if !up {
+            say(&mut events, Messages::no_stairs_up(self.locale));
+        } else if self.doup_too_heavy(&mut events) {
+        } else if self.on_first_level() && self.hero_has_amulet() {
+            self.ascend(&mut events);
+            say(&mut events, Messages::victory_ascend_amulet(self.locale));
+        } else {
+            self.prev_level(true, &mut events);
+            if self.ending.game.is_none() {
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
-            _ => {
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::no_stairs_up(self.locale).into(),
-                });
-            }
         }
-
         events
     }
 }
 
 mod arrive;
-mod generate;
-mod goto;
+pub(crate) mod goto;
+mod leave;
+mod news;
 pub(crate) use goto::Arrival;
-mod room_loot;
 
 #[cfg(all(test, feature = "oracle"))]
 mod room_bonus_tests;
 #[cfg(all(test, feature = "oracle"))]
 mod room_item_tests;
-
-#[cfg(all(test, feature = "oracle"))]
-mod fixed_object_tests;
 
 #[cfg(all(test, feature = "oracle"))]
 mod artifact_room_tests;
@@ -463,3 +310,12 @@ mod artifact_cache_tests;
 
 #[cfg(test)]
 mod cache_slot_tests;
+
+#[cfg(test)]
+mod leave_tests;
+
+#[cfg(test)]
+mod walk_tests;
+
+#[cfg(test)]
+mod ways_tests;

@@ -103,7 +103,7 @@ mod tests {
                 locked: false,
                 trapped: false,
             },
-            Tile::Wall { horizontal: true },
+            Tile::HWALL,
         ] {
             assert_eq!(diagonal_door_block(&t, &Tile::Room, 1, 1), None);
             assert_eq!(diagonal_door_block(&Tile::Room, &t, 1, 1), None);

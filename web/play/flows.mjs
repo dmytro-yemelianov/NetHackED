@@ -7,19 +7,30 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runShopFlows } from './shop-flows.mjs';
 import { runTerrainFlows } from './terrain-flows.mjs';
+import { runLevelFlows } from './level-flows.mjs';
 
 export async function setup(lang) {
   const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const base = pathToFileURL(web).href + '/';
+  // just enough of an element for draw.js and the touch bar it brings
+  const element = () => ({
+    style: {}, dataset: {}, innerHTML: '', classList: { add() {}, toggle() {} },
+    setAttribute() {}, addEventListener() {}, append() {}, replaceChildren() {},
+    getBoundingClientRect: () => ({ width: 800, height: 600 }),
+  });
+  globalThis.fakeTerm = element();
+  const elements = { term: globalThis.fakeTerm };
   globalThis.document = {
     querySelector: (sel) => (sel.includes('base') ? { content: base } : null),
-    getElementById: () => null,
+    // the page's elements by id; the pixel renderer refuses the fake canvas
+    getElementById: (id) => (elements[id] ??= element()),
+    createElement: element,
     documentElement: {},
-    body: { classList: { add() {} } },
+    body: { classList: { add() {}, toggle() {}, contains: () => false }, append() {} },
   };
   globalThis.window = { addEventListener() {}, innerWidth: 800, innerHeight: 600 };
   globalThis.localStorage = { getItem: () => null, setItem() {} };
-  globalThis.location = { search: lang === 'uk' ? '?lang=uk' : '' };
+  globalThis.location = { search: lang === 'uk' ? '?splash=0&lang=uk' : '?splash=0' }; // no title picture over the map
   // the module is read from disk, not fetched
   globalThis.fetch = async (url) =>
     new Response(fs.readFileSync(fileURLToPath(String(url).split('?')[0])), { headers: { 'content-type': 'application/wasm' } });
@@ -93,6 +104,7 @@ export async function runFlows(lang) {
   const t = await setup(lang);
   runShopFlows(t, lang);
   runTerrainFlows(t, lang);
+  runLevelFlows(t, lang);
   const { wasm, state, hero, keys, id, seen, menuLines, menuHeadings, through } = t;
   const carried = () => JSON.parse(state.session.get_inventory_json());
   const names = () => carried().map((r) => r.name || r.display_name || '').join('\n');

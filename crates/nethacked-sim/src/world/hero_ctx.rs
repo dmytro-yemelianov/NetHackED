@@ -3,7 +3,7 @@
 //! game, so a default is not written to a save.
 
 use nethacked_arena::ActorId;
-use nethacked_dungeon::room::{Room, MAXNROFROOMS};
+use nethacked_dungeon::room::MAXNROFROOMS;
 use nethacked_types::Coord;
 use serde::{Deserialize, Serialize};
 
@@ -117,7 +117,7 @@ pub struct NhRect {
 }
 
 /// The globals of level making: `gs.smeq` (decl.h:849), `gm.made_branch` (decl.h:616),
-/// `gn.nsubroom` and `gs.subrooms`, and rect.c's `rect`, `n_rects` and `rect_cnt` (rect.c:19-21).
+/// and rect.c's `rect`, `n_rects` and `rect_cnt` (rect.c:19-21).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct MklevGlobals {
@@ -125,10 +125,6 @@ pub struct MklevGlobals {
     pub smeq: Vec<i8>,
     /// `gm.made_branch`: used only during level creation.
     pub made_branch: bool,
-    /// `gn.nsubroom`: the number of subrooms made.
-    pub nsubroom: i32,
-    /// `gs.subrooms`: the subrooms of the level.
-    pub subrooms: Vec<Room>,
     /// rect.c `rect`: the free rectangles; `n_rects` is its length.
     pub rect: Vec<NhRect>,
     /// rect.c `rect_cnt`.
@@ -140,8 +136,6 @@ impl Default for MklevGlobals {
         Self {
             smeq: vec![0; MAXNROFROOMS + 1],
             made_branch: false,
-            nsubroom: 0,
-            subrooms: Vec::new(),
             rect: Vec::new(),
             rect_cnt: 0,
         }

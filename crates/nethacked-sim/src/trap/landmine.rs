@@ -209,8 +209,12 @@ impl SimulationWorld {
             *state = DoorState::Broken;
             self.level.set_tile(trap, tile);
         }
-        // not modelled: destroy_drawbridge of a lowered bridge here or of the
-        // one whose portcullis this is (M6b)
+        // a lowered bridge here, or the one whose portcullis this is
+        if self.bridge_or_portcullis(trap) {
+            if let Some(bridge) = self.find_drawbridge(trap) {
+                self.destroy_drawbridge(bridge, events);
+            }
+        }
         // expected to be null after destruction; or could be null if scatter
         // blew up oil which melted ice
         // not modelled: `deltrap` on Is_waterlevel, Is_airlevel, where no pit stays (M6c)

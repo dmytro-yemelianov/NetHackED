@@ -14,8 +14,7 @@ impl SimulationWorld {
     /// C `feel_location(x, y)`: the hero remembers what she feels at `at`: with
     /// her hands on the floor what lies there, from the air only the walls,
     /// doors and boulders.
-    // not modelled: show_glyph and the seen angles of the walls (set_seenv,
-    // M8); a floor or corridor remembered dark (`waslit`, M8); the marks a
+    // not modelled: show_glyph (M8); a floor or corridor remembered dark (`waslit`, M8); the marks a
     // hero feels in an engraving (`erevealed`) and the ball and chain
     // (`bc_felt`) (M7)
     // C: display.c feel_location
@@ -29,6 +28,7 @@ impl SimulationWorld {
         if self.plight.uinwater && !deep {
             return;
         }
+        self.set_seenv(self.hero_coord(), at);
         if self.can_reach_floor(false) {
             self.map_location(at);
         } else if tile.is_obstructed() || tile.is_closed_door() {
@@ -64,6 +64,7 @@ impl SimulationWorld {
             let unseen = level.remembered_unseen.contains(&at);
             (level.last_seen.get(&at).cloned(), unseen)
         };
+        self.update_mapseen_for(at.x as i32, at.y as i32);
         let old = map(self);
         self.feel_location(at, events);
         map(self) != old
@@ -129,6 +130,7 @@ impl SimulationWorld {
         if let Some(obj) = top.filter(|_| !covered) {
             self.level.remembered_unseen.remove(&at);
             self.map_object(at, obj);
+            self.update_lastseentyp(at.x as i32, at.y as i32);
             return;
         }
         self.map_background(at);
@@ -142,12 +144,13 @@ impl SimulationWorld {
     /// C `map_background(x, y, 1)`: the terrain takes the place of what she
     /// remembers.
     // C: display.c map_background
-    fn map_background(&mut self, at: Coord) {
+    pub(crate) fn map_background(&mut self, at: Coord) {
         let (glyph, ground) = (self.terrain_glyph(at), self.ground_at(at));
         self.remember_ground(at, glyph, ground);
     }
 
-    fn remember_ground(&mut self, at: Coord, glyph: (char, u8), ground: SeenGround) {
+    /// The ground is all the hero remembers of the square.
+    pub(crate) fn remember_ground(&mut self, at: Coord, glyph: (char, u8), ground: SeenGround) {
         self.level.remembered_unseen.remove(&at);
         self.level.remember(at, glyph, None);
         let saw = LastSeen {

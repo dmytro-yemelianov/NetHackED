@@ -1,16 +1,16 @@
 //! Floor Engravings and Elbereth Wards.
 //!
 //! Modeled in Lean 4 (`NetMechanics.Engraving`).
-//! Models medium durability, smudge degradation, and monster ward repulsion.
+//! Models the medium and monster ward repulsion.
 
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum EngravingMedium {
     Burned,
-    Carved(u32),
-    Marked(u32),
-    Dust(u32),
+    Carved,
+    Marked,
+    Dust,
     /// C `HEADSTONE` (engrave.h): a grave's text; nothing wipes it.
     Headstone,
 }
@@ -19,6 +19,12 @@ pub enum EngravingMedium {
 pub struct Engraving {
     pub text: String,
     pub medium: EngravingMedium,
+    /// C `guardobjects`: an Elbereth that scares while an object lies on it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub guardobjects: bool,
+    /// C `nowipeout`: the engraving does not degrade.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub nowipeout: bool,
 }
 
 impl Engraving {
@@ -26,43 +32,8 @@ impl Engraving {
         Self {
             text: text.into(),
             medium,
-        }
-    }
-
-    /// Degrades engraving through trampling/smudging.
-    pub fn smudge(&self) -> Option<Self> {
-        match self.medium {
-            EngravingMedium::Burned | EngravingMedium::Headstone => Some(self.clone()),
-            EngravingMedium::Carved(d) => {
-                if d == 0 {
-                    None
-                } else {
-                    Some(Self {
-                        text: self.text.clone(),
-                        medium: EngravingMedium::Carved(d - 1),
-                    })
-                }
-            }
-            EngravingMedium::Marked(d) => {
-                if d == 0 {
-                    None
-                } else {
-                    Some(Self {
-                        text: self.text.clone(),
-                        medium: EngravingMedium::Marked(d - 1),
-                    })
-                }
-            }
-            EngravingMedium::Dust(d) => {
-                if d == 0 {
-                    None
-                } else {
-                    Some(Self {
-                        text: self.text.clone(),
-                        medium: EngravingMedium::Dust(d - 1),
-                    })
-                }
-            }
+            guardobjects: false,
+            nowipeout: false,
         }
     }
 }
@@ -119,22 +90,6 @@ pub fn is_elbereth_ward_active(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn test_burned_engraving_is_permanent() {
-        let e = Engraving::new("Elbereth", EngravingMedium::Burned);
-        let smudged = e.smudge();
-        assert_eq!(smudged, Some(e));
-    }
-
-    #[test]
-    fn test_dust_engraving_depletes() {
-        let e = Engraving::new("Elbereth", EngravingMedium::Dust(1));
-        let step1 = e.smudge().expect("Should have 0 durability left");
-        assert_eq!(step1.medium, EngravingMedium::Dust(0));
-        let step2 = step1.smudge();
-        assert_eq!(step2, None, "0-durability dust must be completely erased");
-    }
 
     #[test]
     fn test_onscary_exemptions() {

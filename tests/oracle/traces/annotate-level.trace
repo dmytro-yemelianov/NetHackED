@@ -1,0 +1,167 @@
+# scenario: annotate-level
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/04
+# Dx: 11
+# Co: 17
+# In: 7
+# Wi: 9
+# Ch: 9
+# hp: 16
+# hpmax: 16
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: annotate-level.lua
+# debug_flags: mongen=on hunger=off
+# seed: 3892049136
+# now: 1797163200
+# end-St: 18/04
+# end-Dx: 11
+# end-Co: 17
+# end-In: 7
+# end-Wi: 9
+# end-Ch: 9
+# end-hp: 16
+# end-hpmax: 16
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 3
+# end-nutrition: 900
+# end-moves: 7
+# end-luck: 0
+# end-encumbrance: Unencumbered
+cmd key l
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(400)=377 @dosounds sounds.c:213
+rng rn2(200)=117 @dosounds sounds.c:313
+rng rn2(200)=138 @dosounds sounds.c:330
+rng rn2(73)=63 @moveloop_core allmain.c:360
+cmd key l
+msg The priestess of Odin intones:
+rng d(10,500)=1438 @intemple priest.c:443
+msg "Pilgrim, you enter a sacred place!"
+rng d(10,100)=684 @intemple priest.c:471
+msg You experience an unusual sense of peace.
+rng d(10,20)=83 @intemple priest.c:491
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(1)=0 @move_special priest.c:85
+rng rn2(2)=1 @move_special priest.c:85
+rng rn2(3)=0 @move_special priest.c:85
+rng rn2(4)=1 @move_special priest.c:85
+rng rn2(5)=4 @move_special priest.c:85
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(11)=3 @choose_monster_spell mcastu.c:111
+rng rn2(3)=2 @pri_move priest.c:194
+rng rn2(3)=1 @pri_move priest.c:195
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(400)=260 @dosounds sounds.c:213
+rng rn2(200)=106 @dosounds sounds.c:313
+rng rn2(200)=146 @dosounds sounds.c:330
+rng rn2(73)=64 @moveloop_core allmain.c:360
+cmd key l
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(11)=3 @choose_monster_spell mcastu.c:111
+rng rn2(3)=2 @pri_move priest.c:194
+rng rn2(3)=1 @pri_move priest.c:195
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(400)=368 @dosounds sounds.c:213
+rng rn2(200)=181 @dosounds sounds.c:313
+rng rn2(200)=113 @dosounds sounds.c:330
+rng rn2(73)=67 @moveloop_core allmain.c:360
+cmd key l
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(11)=4 @choose_monster_spell mcastu.c:111
+rng rn2(3)=2 @pri_move priest.c:194
+rng rn2(3)=0 @pri_move priest.c:195
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(400)=320 @dosounds sounds.c:213
+rng rn2(200)=183 @dosounds sounds.c:313
+rng rn2(200)=23 @dosounds sounds.c:330
+rng rn2(73)=64 @moveloop_core allmain.c:360
+cmd key l
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(11)=4 @choose_monster_spell mcastu.c:111
+rng rn2(3)=0 @pri_move priest.c:194
+rng rn2(3)=0 @pri_move priest.c:195
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(400)=275 @dosounds sounds.c:213
+rng rn2(200)=135 @dosounds sounds.c:313
+rng rn2(200)=65 @dosounds sounds.c:330
+rng rn2(73)=37 @moveloop_core allmain.c:360
+cmd key l
+msg "Velkommen, wizard!  Welcome to Kopasker's general store!"
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(11)=4 @choose_monster_spell mcastu.c:111
+rng rn2(3)=1 @pri_move priest.c:194
+rng rn2(3)=2 @pri_move priest.c:195
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(400)=364 @dosounds sounds.c:213
+rng rn2(200)=96 @dosounds sounds.c:313
+rng rn2(200)=8 @dosounds sounds.c:330
+rng rn2(73)=69 @moveloop_core allmain.c:360
+cmd key #
+cmd ext annotate
+ask What do you want to call this dungeon level?
+cmd line fountain street
+cmd key #
+cmd ext annotate
+ask Replace annotation "fountain street" with?
+cmd line high street
+cmd key #
+cmd ext overview
+menu The Dungeons of Doom:
+menu    Level 1: "high street" <- You are here.
+menu       A general store, a temple and an altar to Odin, a fountain.
+cmd key #
+cmd ext annotate
+ask What do you want to call this dungeon level?
+cmd line the cellar
+cmd key #
+cmd ext overview
+menu The Dungeons of Doom: levels 1 to 3
+menu    Level 1: "high street"
+menu       A general store, a temple and an altar to Odin, a fountain.
+menu    Level 2: "the cellar"
+menu    Level 3: <- You are here.
+menu       A fountain.

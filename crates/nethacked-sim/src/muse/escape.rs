@@ -1,67 +1,33 @@
 //! A monster's escapes (C muse.c): the stairs, a teleportation trap and the
 //! hole it digs, found by `find_defensive` and taken by `use_defensive`.
 
-use nethacked_arena::ActorId;
-use nethacked_core::branch::exit_branch;
+use nethacked_arena::{ActorId, DLevel};
 use nethacked_data::mondata::{is_floater, passes_walls, throws_rocks, verysmall};
 use nethacked_data::{ItemKindId as K, MonsterDef};
 use nethacked_i18n::{Escape, Messages};
-use nethacked_types::{BranchCoord, BranchId, Coord, Tile, TrapType};
+use nethacked_types::{Coord, Tile, TrapType};
 
 use super::defensive::*;
+use crate::dungeon::branch_level;
 use crate::events::GameEvent;
 use crate::monmove::flags::nodiag;
 use crate::monmove::isok;
 use crate::mtravel::migr;
 use crate::seduce::sex_of;
-use crate::terrain::dunlevs_in_dungeon;
 use crate::trap::pits::is_hole;
 use crate::world::{say, SimulationWorld};
 
 /// C `MIGR_RANDOM` (dungeon.h:150): it arrives anywhere.
 pub(crate) const MIGR_RANDOM: i16 = 0;
 
-/// C `stairway`: where a stair leads. `to` is `None` for the up stairs of
-/// the first level, out of the dungeon.
-pub(crate) struct Stairway {
-    pub up: bool,
-    pub to: Option<(BranchId, usize)>,
-}
-
 impl SimulationWorld {
-    /// C `stairway_at(x, y)` (stairs.c) of the engine's stairs: those of a
-    /// branch's first level lead to the level it was entered from.
-    // not modelled: ladders (M6b)
-    // C: stairs.c stairway_at
-    pub(crate) fn stairway_at(&self, c: Coord) -> Option<Stairway> {
-        let (b, depth) = (self.current_branch, self.depth);
-        let to = match *self.level.get_tile(c) {
-            Tile::Stairs { up: false } => (false, Some((b, depth + 1))),
-            Tile::Stairs { up: true } if depth > 1 => (true, Some((b, depth - 1))),
-            Tile::Stairs { up: true } => {
-                let parent = exit_branch(BranchCoord { branch: b, depth });
-                let parent = parent.filter(|_| b != BranchId::DungeonsOfDoom);
-                (true, parent.map(|p| (p.branch, p.depth)))
-            }
-            Tile::BranchStairs { branch, level, up } => (up, Some((branch, level))),
-            _ => return None,
-        };
-        Some(Stairway { up: to.0, to: to.1 })
-    }
-
-    /// C `On_stairs(x, y)`: stairs (or, in C, a ladder) at `c`.
+    /// C `On_stairs(x, y)`: stairs or a ladder at `c`.
     // C: stairs.c On_stairs
     pub(crate) fn on_stairs(&self, c: Coord) -> bool {
         self.stairway_at(c).is_some()
     }
 
-    /// C `ledger_no(&u.uz) == 1`: the first level of the Dungeons of Doom.
-    fn on_first_level_of_dungeon(&self) -> bool {
-        self.current_branch == BranchId::DungeonsOfDoom && self.depth == 1
-    }
-
     /// The stairs and traps of `find_defensive` (muse.c:558-639).
-    // not modelled: ladders, MUSE_UP_LADDER and MUSE_DN_LADDER (M6b)
     // C: muse.c find_defensive
     pub(super) fn escape_route(&mut self, mon: ActorId, mdat: &MonsterDef, stuck: bool) {
         let m = &self.arena.actors[mon];
@@ -69,16 +35,24 @@ impl SimulationWorld {
         if stuck || immobile || m.mon.mtrapped {
             return; // fleeing by stairs or traps is not possible
         }
-        let Some(stway) = self.stairway_at(m.coord) else {
+        if !matches!(
+            self.level.get_tile(m.coord),
+            Tile::Stairs { .. } | Tile::BranchStairs { .. } | Tile::Ladder { .. }
+        ) {
             return self.trap_route(mon, mdat);
+        }
+        let Some(stway) = self.stairway_at(m.coord) else {
+            return;
         };
-        let same = stway.to.is_some_and(|(b, _)| b == self.current_branch);
+        let same = stway.tolev.0 == self.u_uz().dnum;
         let floater = is_floater(mdat);
         self.attack.muse.has_defense = match (stway.up, same) {
-            (false, true) if !floater => MUSE_DOWNSTAIRS,
+            _ if !stway.up && floater => 0,
+            (_, false) => MUSE_SSTAIRS,
+            (true, true) if stway.isladder => MUSE_UP_LADDER,
             (true, true) => MUSE_UPSTAIRS,
-            (up, false) if up || !floater => MUSE_SSTAIRS,
-            _ => 0,
+            (false, true) if stway.isladder => MUSE_DN_LADDER,
+            (false, true) => MUSE_DOWNSTAIRS,
         };
     }
 
@@ -156,8 +130,8 @@ impl SimulationWorld {
         2
     }
 
-    /// `use_defensive`'s stairs (muse.c:1065-1135): `how` is
-    /// `MUSE_UPSTAIRS`, `MUSE_DOWNSTAIRS` or `MUSE_SSTAIRS`.
+    /// `use_defensive`'s stairs and ladders (muse.c:1065-1135): `how` is
+    /// `MUSE_UPSTAIRS`, `MUSE_DOWNSTAIRS`, `MUSE_UP_LADDER`, `MUSE_DN_LADDER` or `MUSE_SSTAIRS`.
     // C: muse.c use_defensive
     pub(super) fn use_stairs(&mut self, u: DefUse, how: i32, events: &mut Vec<GameEvent>) -> i32 {
         let mon = u.mon;
@@ -165,12 +139,15 @@ impl SimulationWorld {
         let Some(stway) = self.stairway_at(self.arena.actors[mon].coord) else {
             return 0;
         };
-        let first = self.on_first_level_of_dungeon();
-        if how != MUSE_DOWNSTAIRS && first {
+        let first = self.on_first_level();
+        if matches!(how, MUSE_UPSTAIRS | MUSE_SSTAIRS) && first {
             // an upstairs here is impossible; level 1 upstairs are SSTAIRS
             return self.mon_escape(mon, u.vismon, events);
         }
-        let Some(to) = stway.to else { return 0 };
+        let to = branch_level(DLevel {
+            dnum: stway.tolev.0,
+            dlevel: stway.tolev.1,
+        });
         let view = self.monster_view(mon);
         let (b, depth) = (self.current_branch, self.depth);
         let locale = self.locale;
@@ -180,7 +157,7 @@ impl SimulationWorld {
                 if self.inhell()
                     && self.mon_has_amulet(mon)
                     && self.rn2(4) == 0
-                    && self.dunlev() + 3 < dunlevs_in_dungeon(b)
+                    && self.dunlev() + 3 < self.dunlevs_in_dungeon(b)
                 {
                     if u.vismon {
                         let him = sex_of(self.mon_gender(mon)); // mhim
@@ -193,6 +170,8 @@ impl SimulationWorld {
                 (line(Escape::Upstairs), migr::STAIRS_DOWN)
             }
             MUSE_DOWNSTAIRS => (line(Escape::Downstairs), migr::STAIRS_UP),
+            MUSE_UP_LADDER => (line(Escape::Ladder { up: true }), migr::LADDER_DOWN),
+            MUSE_DN_LADDER => (line(Escape::Ladder { up: false }), migr::LADDER_UP),
             _ => (line(Escape::Branch { up: stway.up }), migr::SSTAIRS),
         };
         if u.vismon {

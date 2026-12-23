@@ -115,7 +115,7 @@ impl Turns {
         if self.group.is_empty() {
             return true;
         }
-        let command = self.report.commands;
+        let (command, turn) = (self.report.commands, self.start_turn);
         self.report.commands += 1;
         let mut group = std::mem::take(&mut self.group);
         let mut replies = asked_replies(&group);
@@ -123,7 +123,6 @@ impl Turns {
             group.truncate(from);
             replies.push(cursor_reply(&self.exp.world));
         }
-        let turn = self.start_turn;
         let actual = self.actual.get_or_insert_with(|| looked(&self.exp.world));
         let (draws, msgs) = (
             std::mem::take(&mut self.draws),
@@ -131,8 +130,7 @@ impl Turns {
         );
         if group.iter().any(|g| is_setup(g)) {
             // C's own lines make the world; its draws and messages are not a command's
-            *actual = looked(&self.exp.world);
-            self.touched = Touched::default();
+            (*actual, self.touched) = (looked(&self.exp.world), Touched::default());
             return true;
         }
         let travel = travel_action(&group, &self.exp.world).map(|a| (Command::Act(a), 0));
@@ -145,6 +143,8 @@ impl Turns {
             }
         };
         self.report.played += 1;
+        self.exp.end_group(); // the monsters of a new level
+
         // C's `m` prefix forces a search or a rest (iflags.menu_requested)
         let forced = !travels && group.iter().any(|g| g == "key m");
         let found = play(
