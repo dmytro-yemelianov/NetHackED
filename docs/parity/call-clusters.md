@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 1102 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 551 unported functions remain, with 455 calls among them.
+- **Graph.** 1664 mechanics functions. 1103 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 550 unported functions remain, with 453 calls among them.
 - **Clusters.** Strongly connected parts first: 1 with more than one function (2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B and M6B plans (below): at most 15 functions and 861.5 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6b, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -159,13 +159,13 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | M5 Living monsters | 5 | 15 | 702 | 22 | 22 | 0 | 3 | 2 |
 | M6b Dungeon breadth | 4 | 10 | 472 | 2 | 7 | 0 | 1 | 3 |
 | M6c Dungeon breadth | 2 | 11 | 549 | 13 | 44 | 0 | 2 | 0 |
-| M7 Content breadth | 35 | 221 | 17117 | 378 | 968 | 24 | 9 | 2 |
+| M7 Content breadth | 35 | 220 | 17054 | 375 | 968 | 24 | 9 | 2 |
 | M8 Text, flavor and meta | 9 | 51 | 3202 | 12 | 48 | 3 | 6 | 0 |
 | unassigned, first called from M5 | 1 | 2 | 95 | 0 | 5 | 0 | 0 | 0 |
 | unassigned, first called from M7 | 11 | 103 | 5633 | 84 | 250 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 31 | 136 | 8249 | 101 | 322 | 0 | 0 | 0 |
-| all | 99 | 551 | 36138 | 612 | 1666 | | | |
+| all | 99 | 550 | 36075 | 609 | 1666 | | | |
 
 ## Calls against the milestone order
 
@@ -214,7 +214,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M7 — Content breadth
 
-35 clusters, 221 functions, 17117 C lines, 378 draws, 968 messages.
+35 clusters, 220 functions, 17054 C lines, 375 draws, 968 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
@@ -230,10 +230,10 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M7-10 | files.c: choose_passage, read_tribute; spell.c: study_book | 383 | 7 | 11 | rows | hero: Learning from spellbooks (study time, difficulty, failure); objects-dungeon: Spellbook reading/learning | U-01 |
 | M7-11 | dokick.c: kick_dumb, kick_ouch, kick_door, kick_nondoor; engrave.c: disturb_grave | 392 | 32 | 31 | file | - | U-01 |
 | M7-12 | apply.c: use_mirror, do_break_wand; zap.c: zapwrapup | 424 | 12 | 41 | rows | objects-dungeon: Breaking wands (apply) / item destruction by rays; objects-dungeon: Mirror | U-07 |
-| M7-13 | weapon.c: special_dmgval, dry_a_towel | 91 | 4 | 2 | file | - | - |
-| M7-14 | engrave.c: random_engraving, wipeout_text, doengrave_sfx_item_WAN, doengrave_sfx_item, engrave, blengr | 609 | 6 | 26 | rows | hero: Random engravings / headstones; hero: Engraving degradation on engrave with fingers | M8-04, U-01 |
-| M7-15 | engrave.c: rloc_engr; invent.c: display_binventory; zap.c: do_osshock, zap_updown, maybe_explode_trap, zap_map | 502 | 11 | 19 | rows | objects-dungeon: Polypiling | U-10 |
-| M7-16 | write.c: dowrite | 311 | 6 | 23 | rows | objects-dungeon: Magic marker writing | - |
+| M7-13 | write.c: dowrite | 311 | 6 | 23 | rows | objects-dungeon: Magic marker writing | - |
+| M7-14 | weapon.c: special_dmgval, dry_a_towel | 91 | 4 | 2 | file | - | - |
+| M7-15 | engrave.c: random_engraving, doengrave_sfx_item_WAN, doengrave_sfx_item, engrave, blengr | 546 | 3 | 26 | rows | hero: Random engravings / headstones | M8-04, U-01 |
+| M7-16 | engrave.c: rloc_engr; invent.c: display_binventory; zap.c: do_osshock, zap_updown, maybe_explode_trap, zap_map | 502 | 11 | 19 | rows | objects-dungeon: Polypiling | U-10 |
 | M7-17 | detect.c: findit; wizcmds.c: wiz_detect | 113 | 0 | 5 | rows | objects-dungeon: Wand of secret door detection | - |
 | M7-18 | quest.c: is_pure, finish_quest, nemesis_speaks, prisoner_speaks | 115 | 2 | 7 | area | monsters-combat: Nemesis speech, nemesis artifact drop | - |
 | M7-19 | role.c: randrole, randrace, randgend, randalign, pick_role, pick_race, pick_gend, pick_align, genl_player_setup, reset_role_filtering | 722 | 11 | 4 | file | - | M8-01 |
@@ -287,7 +287,7 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-07 | read.c: seffect_light, seffect_earth, seffect_punishment, seffect_stinking_cloud, seffect_blank_paper, seffect_magic_mapping, seffect_mail, litroom, punish, do_stinking_cloud | 420 | 4 | 32 | M7 | M7-04, M7-05, M7-12 | - |
 | U-08 | mkobj.c: shrink_glob, maybe_adjust_light | 201 | 0 | 4 | M7 | M7-22, M7-26 | - |
 | U-09 | display.c: show_glyph | 195 | 0 | 1 | M7 | U-10 | - |
-| U-10 | detect.c: browse_map, trapped_chest_at, trapped_door_at, gold_detect, food_detect, object_detect, sense_trap, display_trap_map, trap_detect, show_map_spot, openone, openit; pager.c: doidtrap | 844 | 7 | 19 | M7 | M7-05, M7-07, M7-15 | - |
+| U-10 | detect.c: browse_map, trapped_chest_at, trapped_door_at, gold_detect, food_detect, object_detect, sense_trap, display_trap_map, trap_detect, show_map_spot, openone, openit; pager.c: doidtrap | 844 | 7 | 19 | M7 | M7-05, M7-07, M7-16 | - |
 | U-11 | end.c: container_contents; pickup.c: simple_look, query_classes, do_loot_cont, doloot_core, is_boh_item_gone, mbag_item_gone, u_handsy, use_container, traditional_loot, in_or_out_menu | 858 | 4 | 27 | M7 | M7-24, U-12 | - |
 | U-12 | pickup.c: describe_decor, reverse_loot, loot_mon, tipcontainer_gettarget | 276 | 5 | 9 | M7 | U-11 | - |
 | U-13 | coloratt.c: query_attr, query_color | 119 | 0 | 0 | M8 | M8-05 | - |

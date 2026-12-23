@@ -188,11 +188,13 @@ const DIRS: [Direction; 8] = [
 // taken out of `do_mkroom` the old values pass.
 // M6b M1: all four move with the order of rooms of one left edge, as C's `qsort` leaves them
 // (mklev.c sort_rooms); with a stable sort there the old values pass.
+// M6b M2: all four runs, logs 2, 5, 6 and 7, combat[0] and [2] move with wipeout_text (engrave.c:120): a
+// text wears by characters, each with its draws; the commit before, 294cdbbd, has the old values.
 const EXPECTED_RUNS: [u64; 4] = [
-    17_693_659_275_923_171_663,
-    13_885_144_206_539_614_758,
-    14_901_364_911_206_514_766,
-    11_180_080_147_549_768_511,
+    2_002_089_558_160_270_285,
+    8_851_788_250_273_167_110,
+    8_639_527_176_597_784_831,
+    8_313_042_826_843_630_752,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -220,12 +222,12 @@ const EXPECTED_RUNS: [u64; 4] = [
 // levels have them (mklev.c:784). Taking the test out restores the old values.
 const EXPECTED_LOGS: [u64; 9] = [
     7_792_812_800_786_834_238,
-    12_946_768_344_540_751_351,
+    1_022_499_403_664_364_596,
     8_257_520_265_260_373_236,
     10_211_979_581_596_821_417,
-    1_289_923_968_387_122_440,
-    7_755_639_143_191_836_574,
-    15_160_249_148_260_172_843,
+    11_303_375_333_597_799_225,
+    17_464_924_310_435_912_946,
+    10_338_097_231_219_282_175,
     15_395_226_036_452_171_479,
     4_750_336_113_595_274_331,
 ];
@@ -347,9 +349,9 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // M5c C1: all three move with dosounds (sounds.c:202): a level with a vault or another
 // special room, as L2 makes them, draws `rn2(200)` each turn. Without it, the old values pass.
 const EXPECTED_COMBAT: [u64; 3] = [
-    4_012_805_852_694_728_238,
+    16_774_192_314_579_175_059,
     2_869_672_816_467_448_080,
-    14_498_858_746_049_274_719,
+    8_466_913_262_457_535_000,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

@@ -17,6 +17,7 @@ mod spot_monster;
 pub mod stairs;
 pub mod wand;
 pub(crate) mod wand_legacy;
+mod wipeout;
 mod wish;
 
 use nethacked_core::{energy::NORMAL_SPEED, ActionAst};

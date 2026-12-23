@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1707 | 521 | 18,235 | 69 | 574 |
+| done | 2228 | 1707 | 521 | 18,235 | 69 | 573 |
 | M6b | 338 | 288 | 50 | 1,820 | 1 | 37 |
 | M6c | 72 | 49 | 23 | 850 | 7 | 23 |
-| M7 | 990 | 371 | 619 | 27,864 | 265 | 194 |
+| M7 | 990 | 372 | 618 | 27,800 | 264 | 194 |
 | M8 | 262 | 29 | 233 | 10,086 | 19 | 32 |
 | ui | 1185 | 179 | 1006 | 29,814 | 9 | 65 |
-| **all** | 5075 | 2623 | 2452 | 88,669 | 370 | 925 |
+| **all** | 5075 | 2624 | 2451 | 88,605 | 369 | 924 |
 
 ## The plan's tree (M6b)
 
-416 functions on the cards' **Ports** lines, 378 ported; 46 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 27 unported functions they reach (1,384 C lines), 0 of them without an owner.
+416 functions on the cards' **Ports** lines, 379 ported; 46 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 27 unported functions they reach (1,384 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -204,7 +204,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### M2
 
-23 ports, 22 ported, 0 missing calls, 0 unported functions reached.
+23 ports, 23 ported, 0 missing calls, 0 unported functions reached.
 
 ### N1
 
@@ -513,7 +513,6 @@ Silent calls are in italics.
 | mklev.c `mk_knox_portal` | *`on_level`* |
 | mklev.c `mktrap` | *`assign_level`*, *`is_pool_or_lava`*, *`on_level`* |
 | mklev.c `place_branch` | *`on_level`* |
-| mklev.c `traptype_rnd` | *`single_level_branch`* |
 | mklev.c `water_has_kelp` | *`on_level`* |
 | mkmaze.c `bound_digging` | *`on_level`* |
 | mkmaze.c `fixup_special` | *`on_level`* |
@@ -789,7 +788,7 @@ Silent calls are in italics.
 | timeout.c `begin_burn` | *`arti_light_radius`*, *`get_obj_location`*, `xname` |
 | timeout.c `end_burn` | `xname` |
 | timeout.c `levitation_dialogue` | *`is_pool_or_lava`*, *`on_level`* |
-| timeout.c `nh_timeout` | *`carrying`*, *`find_delayed_killer`*, *`is_fainted`*, *`on_level`*, `restartcham`, `spoteffects`, `toggle_displacement`, `useup`, `wielding_corpse` |
+| timeout.c `nh_timeout` | *`carrying`*, *`find_delayed_killer`*, *`is_fainted`*, *`on_level`*, `restartcham`, `toggle_displacement`, `useup`, `wielding_corpse` |
 | timeout.c `slip_or_trip` | `x_monnam` |
 | topten.c `topten` | *`deepest_lev_reached`* |
 | topten.c `tt_doppel` | *`christen_monst`* |

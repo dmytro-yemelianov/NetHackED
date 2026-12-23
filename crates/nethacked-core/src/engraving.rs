@@ -1,7 +1,7 @@
 //! Floor Engravings and Elbereth Wards.
 //!
 //! Modeled in Lean 4 (`NetMechanics.Engraving`).
-//! Models medium durability, smudge degradation, and monster ward repulsion.
+//! Models the medium and monster ward repulsion.
 
 use serde::{Deserialize, Serialize};
 
@@ -34,47 +34,6 @@ impl Engraving {
             medium,
             guardobjects: false,
             nowipeout: false,
-        }
-    }
-
-    /// Degrades engraving through trampling/smudging.
-    // C: engrave.c wipe_engr_at
-    pub fn smudge(&self) -> Option<Self> {
-        if self.nowipeout {
-            return Some(self.clone());
-        }
-        match self.medium {
-            EngravingMedium::Burned | EngravingMedium::Headstone => Some(self.clone()),
-            EngravingMedium::Carved(d) => {
-                if d == 0 {
-                    None
-                } else {
-                    Some(Self {
-                        medium: EngravingMedium::Carved(d - 1),
-                        ..self.clone()
-                    })
-                }
-            }
-            EngravingMedium::Marked(d) => {
-                if d == 0 {
-                    None
-                } else {
-                    Some(Self {
-                        medium: EngravingMedium::Marked(d - 1),
-                        ..self.clone()
-                    })
-                }
-            }
-            EngravingMedium::Dust(d) => {
-                if d == 0 {
-                    None
-                } else {
-                    Some(Self {
-                        medium: EngravingMedium::Dust(d - 1),
-                        ..self.clone()
-                    })
-                }
-            }
         }
     }
 }
@@ -131,22 +90,6 @@ pub fn is_elbereth_ward_active(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn test_burned_engraving_is_permanent() {
-        let e = Engraving::new("Elbereth", EngravingMedium::Burned);
-        let smudged = e.smudge();
-        assert_eq!(smudged, Some(e));
-    }
-
-    #[test]
-    fn test_dust_engraving_depletes() {
-        let e = Engraving::new("Elbereth", EngravingMedium::Dust(1));
-        let step1 = e.smudge().expect("Should have 0 durability left");
-        assert_eq!(step1.medium, EngravingMedium::Dust(0));
-        let step2 = step1.smudge();
-        assert_eq!(step2, None, "0-durability dust must be completely erased");
-    }
 
     #[test]
     fn test_onscary_exemptions() {

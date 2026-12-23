@@ -216,13 +216,11 @@ fn mklev_makes_the_level_with_the_beehive() {
     }
 }
 
-/// The level with the nest of ants, whose first two rooms have one left edge, up to the words
-/// before a niche's trap door: `wipe_engr_at` rubs them out without wipeout_text's draws.
+/// The level with the nest of ants, whose first two rooms have one left edge, and the worn
+/// words before a niche's trap door.
 #[test]
-fn mklev_makes_the_level_with_the_ants_up_to_its_niche() {
+fn mklev_makes_the_level_with_the_ants() {
     for r in replay("zoo-anthole", LevelMode::Mklev) {
-        let parted = r.parted.expect("the draws of wipeout_text");
-        assert!(parted.contains("wipeout_text"), "{parted}");
-        assert_eq!(r.compared, 978);
+        assert_eq!(r.verdict(), Ok(Reach::Whole));
     }
 }

@@ -228,9 +228,8 @@ fn a_random_monster_arrives_out_of_sight() {
 }
 
 /// rest-xl1's first turn with C's engraving wipe forced (allmain.c:360-361
-/// `if (!rn2(40 + ACURR(A_DEX) * 3)) u_wipe_engr(rnd(3))`, here 3): dust
-/// wears by 3 (C rubs out characters, with draws Rust does not make yet),
-/// engraved and marked text by one when `rn2(1 + 50 / (3 + 1))` is 0
+/// `if (!rn2(40 + ACURR(A_DEX) * 3)) u_wipe_engr(rnd(3))`, here 3): 3
+/// characters of dust wear, one of an engraved and a marked text when `rn2(1 + 50 / (3 + 1))` is 0
 /// (engrave.c wipe_engr_at); burned text and a levitating hero (C
 /// `can_reach_floor`) draw nothing more.
 #[test]
@@ -242,23 +241,46 @@ fn the_turn_wipe_wears_the_engraving_under_the_hero() {
                 rng rn2(70)=0 @moveloop_core allmain.c:360\n\
                 rng rnd(3)=3 @moveloop_core allmain.c:361\n";
     let wipe = |r: u32| format!("rng rn2(13)={r} @wipe_engr_at engrave.c:280\n");
+    // engrave.c:134, :135 and :164; 'A' has the one substitute '^'
+    let rub = |at: u32, how: u32| {
+        format!(
+            "rng rn2(4)={at} @wipeout_text engrave.c:134\n\
+             rng rn2(4)={how} @wipeout_text engrave.c:135\n"
+        )
+    };
+    let one = "rng rn2(1)=0 @wipeout_text engrave.c:164\n";
     for (medium, levitating, extra, after) in [
-        (M::Dust(5), false, String::new(), Some(M::Dust(2))),
-        (M::Dust(2), false, String::new(), None),
-        (M::Burned, false, String::new(), Some(M::Burned)),
-        (M::Carved(3), false, wipe(0), Some(M::Carved(2))),
-        (M::Carved(3), false, wipe(7), Some(M::Carved(3))),
-        (M::Marked(3), false, wipe(0), Some(M::Marked(2))),
-        (M::Carved(3), true, String::new(), Some(M::Carved(3))),
+        (
+            M::Dust(1),
+            false,
+            rub(1, 1) + one + &rub(1, 1) + &rub(3, 0),
+            Some("A?A?"),
+        ),
+        (
+            M::Dust(1),
+            false,
+            rub(0, 1) + one + &rub(3, 1) + one + &rub(2, 0),
+            Some("^A?^"),
+        ),
+        (M::Burned, false, String::new(), Some("AAAA")),
+        (
+            M::Carved(0),
+            false,
+            wipe(0) + &rub(2, 3) + one,
+            Some("AA^A"),
+        ),
+        (M::Carved(0), false, wipe(7), Some("AAAA")),
+        (M::Marked(0), false, wipe(0) + &rub(0, 0), Some("?AAA")),
+        (M::Carved(0), true, String::new(), Some("AAAA")),
     ] {
         let mut w = world(&t);
-        w.level.set_engraving(HERE, Engraving::new("x", medium));
+        w.level.set_engraving(HERE, Engraving::new("AAAA", medium));
         w.hero_props.get_mut(Prop::Levitation).intrinsic = u32::from(levitating) * FROMOUTSIDE;
         let tape = oracle::parse(&format!("{turn}{extra}")).unwrap();
         w.attach_tape(oracle::draws(&tape));
         w.step_player_action(ActionAst::Search);
         assert_eq!(w.tape_left(), 0, "{medium:?}: C draws Rust did not make");
-        let now = w.level.engravings.get(&HERE).map(|e| e.medium);
+        let now = w.level.engravings.get(&HERE).map(|e| e.text.as_str());
         assert_eq!(now, after, "{medium:?} levitating {levitating}");
     }
 }

@@ -912,6 +912,14 @@ def render_wizard_tables(t):
     return out.rstrip("\n") + "\n"
 
 
+def render_engrave_tables(t):
+    """The tables of engrave.c: `rubouts[]`, what a worn character turns into."""
+    out = HEADER + "\n"
+    out += slice_of("RUBOUTS", f"C `rubouts[]` ({t['rubouts'][0]['src']}), in C order: a character and what it may turn into.",
+                    "(char, &str)", [f"({rs_char(r['from'])}, {rs(r['to'])})" for r in t["rubouts"]])
+    return out.rstrip("\n") + "\n"
+
+
 def render_quest_texts(t):
     """The cuss lines of dat/quest.lua (`com_pager("angel_cuss")` and `"demon_cuss"`, wizard.c:873, :880)."""
     out = HEADER + "\n"
@@ -970,6 +978,7 @@ def main():
         "mflags.rs": render_mflags(load("monster_flags.toml", "flag"), load("monsters.toml", "monster")),
         "monster_tables.rs": render_monster_tables({k: load("monster_tables.toml", k) for k in MONSTER_TABLES}, objs, None),
         "attack_tables.rs": render_attack_tables({k: load("attack_tables.toml", k) for k in ATTACK_TABLES}),
+        "engrave_tables.rs": render_engrave_tables({"rubouts": load("engrave_tables.toml", "rubouts")}),
         "wizard_tables.rs": render_wizard_tables({"wizapp": load("wizard_tables.toml", "wizapp")}),
         "shop_tables.rs": render_shop_tables(tomllib.loads((DATA / "shop_tables.toml").read_text())),
         "epitaphs.rs": render_epitaphs({"epitaphs": load("epitaphs.toml", "epitaphs")}),

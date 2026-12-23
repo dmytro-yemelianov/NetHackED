@@ -45,13 +45,8 @@ fn made(x: i64, result: i64) -> Draw {
 /// C's draws made the engine's: what is not modelled is left out, and Sokoban's stairs move
 /// to depth 4, where the engine has them.
 fn engines(depth: usize, mut draws: Vec<Draw>) -> Vec<Draw> {
-    // hole_destination: the engine's main dungeon has no level below 5 (M6c);
-    // wipeout_text: the rubouts of an engraving (M7)
-    draws.retain(|d| {
-        !["hole_destination", "wipeout_text"]
-            .iter()
-            .any(|f| d.site.starts_with(f))
-    });
+    // hole_destination: the engine's main dungeon has no level below 5 (M6c)
+    draws.retain(|d| !d.site.starts_with("hole_destination"));
     // get_rnd_text of an epitaph is handed rn2 itself, whose draw the trace names RND
     for d in draws.iter_mut().filter(|d| d.func == "RND") {
         d.func = "rn2".into();

@@ -14,7 +14,7 @@ fn cursed_in_pack(w: &SimulationWorld) -> usize {
 
 /// An awake peaceful `name` three squares east of the hero.
 fn peaceful_caster(name: &str) -> SimulationWorld {
-    let mut w = one_hero::new(11);
+    let mut w = one_hero::new(12);
     let hero = w.hero_coord();
     // a lit floor from her to it, whatever the room she stands in
     for x in hero.x + 1..=hero.x + 3 {

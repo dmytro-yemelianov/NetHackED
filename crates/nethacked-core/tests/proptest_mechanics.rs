@@ -843,15 +843,6 @@ proptest! {
     }
 
     // -------------------------------------------------------------
-    // Theorem: burned_engraving_permanent
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_burned_engraving_permanent(text in "[a-zA-Z0-9 ]{1,20}") {
-        let e = Engraving::new(&text, EngravingMedium::Burned);
-        prop_assert_eq!(e.smudge(), Some(e.clone()));
-    }
-
-    // -------------------------------------------------------------
     // Theorem: poly_damage_preserves_base_max_hp
     // -------------------------------------------------------------
     #[test]

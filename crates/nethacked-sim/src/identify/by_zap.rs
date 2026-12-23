@@ -79,7 +79,7 @@ impl SimulationWorld {
 
     /// The boulder on a drawbridge that fell into the moat falls after it.
     // not modelled: the debris, `rn2(6)` iron chains that `scatter` throws
-    // about, for which the engine's bridge lacks its portcullis (M6b)
+    // about, and the portcullis of `get_wall_for_db`, which the old castle lacks (card C2)
     // C: dbridge.c destroy_drawbridge
     fn bridge_drops_its_boulder(&mut self, at: Coord, events: &mut Vec<crate::GameEvent>) {
         if let Some(boulder) = self.floor_boulder_at(at) {

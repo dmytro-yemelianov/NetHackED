@@ -852,13 +852,9 @@ fn test_floor_engraving_and_smudge() {
     let dir = target_dir.expect("Must find passable direction to step");
     let events = sim.step_player_action(ActionAst::Move(dir));
 
-    // C maybe_smudge_engr: the step wears the dust it left by rnd(5)
-    // (`wipe_engr_at`); the engine wears Dust(1) by whole steps, gone after two
-    let worn = sim.level.get_engraving(p_coord).map(|e| e.medium);
-    assert!(
-        matches!(worn, None | Some(EngravingMedium::Dust(0))),
-        "{worn:?}"
-    );
+    // C maybe_smudge_engr: the step wears rnd(5) characters of the dust it left (`wipe_engr_at`)
+    let worn = sim.level.get_engraving(p_coord).expect("some is left");
+    assert_ne!(worn.text, "Elbereth");
     assert!(events
         .iter()
         .any(|e| matches!(e, GameEvent::EngravingDegraded { coord, .. } if *coord == p_coord)));

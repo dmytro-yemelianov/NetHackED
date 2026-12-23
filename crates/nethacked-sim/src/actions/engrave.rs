@@ -53,20 +53,19 @@ impl SimulationWorld {
         self.wipe_engr_at(hero.coord, cnt, false)
     }
 
-    /// C `wipe_engr_at`: dust wears by `cnt`; engraved and marked text by
-    /// one with chance `1 / (1 + 50 / (cnt + 1))`; burned text only on ice
-    /// or by magic, half the time. Rust wears an engraving by whole steps
-    /// (`Engraving::smudge`), not C's character rubouts (`wipeout_text`).
-    // not modelled: wipeout_text and its table rubouts[] (M6b)
+    /// C `wipe_engr_at`: `cnt` characters of a text in dust wear; of an engraved or marked one
+    /// a single character with chance `1 / (1 + 50 / (cnt + 1))`; burned text wears only on ice
+    /// or by magic, half the time. A text with nothing left is gone.
     // C: engrave.c wipe_engr_at
     pub(crate) fn wipe_engr_at(&mut self, at: Coord, cnt: u32, magical: bool) -> Vec<GameEvent> {
-        let Some(medium) = self.level.engravings.get(&at).map(|e| e.medium) else {
+        let Some(ep) = self.level.engravings.get(&at) else {
             return Vec::new();
         };
-        // Headstones are indelible
-        if matches!(medium, EngravingMedium::Headstone) {
+        // Headstones and some specially marked engravings are indelible
+        if matches!(ep.medium, EngravingMedium::Headstone) || ep.nowipeout {
             return Vec::new();
         }
+        let (medium, text) = (ep.medium, ep.text.clone());
         let ice = matches!(self.level.get_tile(at), Tile::Ice { .. });
         let burned = matches!(medium, EngravingMedium::Burned);
         if burned && !ice && !(magical && self.rn2(2) == 0) {
@@ -76,19 +75,21 @@ impl SimulationWorld {
         if !matches!(medium, EngravingMedium::Dust(_)) {
             cnt = u32::from(self.rn2(1 + 50 / (cnt + 1)) == 0);
         }
-        let mut remaining = None;
-        for _ in 0..cnt {
-            match self.level.smudge_engraving(at) {
-                Some(Some(e)) => remaining = Some(Some(e.text)),
-                Some(None) => remaining = Some(None),
-                None => break,
+        let worn = self.wipeout_text(&text, cnt, 0);
+        let worn = worn.trim_start_matches(' ');
+        if worn == text {
+            return Vec::new();
+        }
+        let remaining = (!worn.is_empty()).then(|| worn.to_string());
+        match self.level.engravings.get_mut(&at) {
+            Some(ep) if remaining.is_some() => ep.text = worn.into(),
+            _ => {
+                self.level.remove_engraving(at);
             }
         }
-        remaining.map_or_else(Vec::new, |remaining| {
-            vec![GameEvent::EngravingDegraded {
-                coord: at,
-                remaining,
-            }]
-        })
+        vec![GameEvent::EngravingDegraded {
+            coord: at,
+            remaining,
+        }]
     }
 }

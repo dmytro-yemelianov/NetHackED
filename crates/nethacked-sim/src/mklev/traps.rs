@@ -1,7 +1,7 @@
 //! The traps of a new level (C mklev.c): their kinds, places and first victims.
 
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as Pm};
-use nethacked_types::{BranchId, Coord, ItemClass, TrapType};
+use nethacked_types::{Coord, ItemClass, TrapType};
 
 use crate::events::GameEvent;
 use crate::mkobj::species::TAINT_AGE;
@@ -158,9 +158,7 @@ impl SimulationWorld {
             TrapType::MagicPortal | TrapType::VibratingSquare => false,
             TrapType::RollingBoulder | TrapType::SleepingGas => lvl >= 2,
             TrapType::LevelTeleport => {
-                // C single_level_branch
-                let single = self.current_branch == BranchId::FortLudios;
-                lvl >= 5 && !self.level.no_teleport && !single
+                lvl >= 5 && !self.level.no_teleport && !self.single_level_branch(self.u_uz())
             }
             TrapType::SpikedPit => lvl >= 5,
             TrapType::Landmine => lvl >= 6,

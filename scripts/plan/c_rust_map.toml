@@ -777,6 +777,16 @@ get_rnd_toptenentry = { rust = "self.get_rnd_toptenentry()", seen = "crates/neth
 Is_waterlevel = { rust = "self.is_waterlevel()", seen = "crates/nethacked-sim/src/dig/check.rs is_waterlevel" }
 Is_airlevel = { rust = "self.is_airlevel()", seen = "crates/nethacked-sim/src/dig/check.rs is_airlevel" }
 Is_firelevel = { rust = "self.is_firelevel()", seen = "crates/nethacked-sim/src/dig/check.rs is_firelevel" }
+# From the `map:` lines of report M2
+Is_rogue_level = { rust = "self.is_rogue_level()", seen = "crates/nethacked-sim/src/mklev/rogue.rs is_rogue_level" }
+roguename = { rust = "self.roguename()", seen = "crates/nethacked-sim/src/naming/floor.rs roguename" }
+mkmap = { rust = "self.mkmap({0})", seen = "crates/nethacked-sim/src/mkmap/mod.rs mkmap" }
+remove_rooms = { rust = "self.remove_rooms({0}, {1}, {2}, {3})", seen = "crates/nethacked-sim/src/mkmap/join.rs remove_rooms" }
+create_drawbridge = { rust = "self.create_drawbridge({0}, {1}, {2}, {3})", seen = "crates/nethacked-sim/src/mkmap/drawbridge.rs create_drawbridge" }
+get_wall_for_db = { rust = "self.get_wall_for_db({0}, {1})", seen = "crates/nethacked-sim/src/mkmap/drawbridge.rs get_wall_for_db" }
+makeroguerooms = { rust = "self.makeroguerooms(events)", seen = "crates/nethacked-sim/src/mklev/rogue.rs makeroguerooms" }
+makerogueghost = { rust = "self.makerogueghost(events)", seen = "crates/nethacked-sim/src/mklev/rogue.rs makerogueghost" }
+traptype_roguelvl = { rust = "self.traptype_roguelvl()", seen = "crates/nethacked-sim/src/mklev/rogue.rs traptype_roguelvl" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle

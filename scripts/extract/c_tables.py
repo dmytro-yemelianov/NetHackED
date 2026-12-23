@@ -558,11 +558,11 @@ def c_ident(toks, where):
 
 
 def table_rows(path, decl, cols, kinds, terminator=True, line=None):
-    """Rows of a C table as dicts: `cols` names the cells, `kinds` (str, obj, class, int) reads each."""
+    """Rows of a C table as dicts: `cols` names the cells, `kinds` (str, char, obj, class, int) reads each."""
     rel = f"src/{path.name}"
     rows, line = c_rows(path, decl, line)
     where = f"{rel}:{line} {decl}"
-    read = {"str": c_str, "obj": c_ident, "class": c_ident}
+    read = {"str": c_str, "obj": c_ident, "class": c_ident, "char": lambda t, w: chr(char_code(t[0], w))}
     out = []
     for r in rows:
         cells = r if r and isinstance(r[0], list) else [r]
@@ -1525,6 +1525,14 @@ def wizard_tables(mons):
     return {"wizapp": rows}
 
 
+def engrave_tables():
+    """`rubouts[]` of engrave.c (:66): what a worn character turns into, in C's order."""
+    rows = table_rows(C / "src" / "engrave.c", "rubouts[]", ["from", "to"], ["char", "str"], terminator=False)
+    if len({r["from"] for r in rows}) != len(rows) or not all(r["to"] for r in rows):
+        die("engrave.c: rubouts[] has a character twice, or one with no substitute")
+    return {"rubouts": rows}
+
+
 def quest_texts():
     """`angel_cuss` and `demon_cuss` of the `common` table of dat/quest.lua (cuss, wizard.c:846), in C's order."""
     path = C / "dat" / "quest.lua"
@@ -1700,6 +1708,7 @@ def main():
             *attack_tables(mons).items()),
         "circles.toml": to_toml_tables("circles of sight from src/vision.c", *circles().items()),
         "wizard_tables.toml": to_toml_tables("tables of wizard.c (wizapp)", *wizard_tables(mons).items()),
+        "engrave_tables.toml": to_toml_tables("tables of engrave.c (rubouts)", *engrave_tables().items()),
         "quest_texts.toml": to_toml_tables("cuss lines of dat/quest.lua common (wizard.c cuss)", *quest_texts().items()),
         "epitaphs.toml": to_toml_tables("epitaphs of dat/epitaph.txt in makedefs' layout", *epitaphs().items()),
         "shop_tables.toml": to_toml_tables("shopkeeper names and sound texts (shknam.c, sounds.c, priest.c)",

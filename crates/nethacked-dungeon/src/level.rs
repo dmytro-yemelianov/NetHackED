@@ -241,23 +241,6 @@ impl DungeonLevel {
         self.engravings.remove(&coord)
     }
 
-    /// Smudges an engraving (e.g. from walking over dust). Returns Some(None) if completely erased,
-    /// Some(Some(degraded)) if degraded, or None if no engraving existed.
-    pub fn smudge_engraving(&mut self, coord: Coord) -> Option<Option<Engraving>> {
-        if let Some(e) = self.engravings.get(&coord) {
-            let smudged = e.smudge();
-            if let Some(new_e) = smudged {
-                self.engravings.insert(coord, new_e.clone());
-                Some(Some(new_e))
-            } else {
-                self.engravings.remove(&coord);
-                Some(None)
-            }
-        } else {
-            None
-        }
-    }
-
     #[inline]
     pub fn get_tile(&self, c: Coord) -> &Tile {
         &self.tiles[c.x][c.y]
