@@ -47,7 +47,7 @@ ALL_FILES = ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "rust-toolchain"
 ALL_PREFIXES = (".cargo/",)
 # Folders that no crate reads unless a crate's sources name a path inside them.
 NO_CRATE_TOP = {"docs", "scripts", "web", ".github", "deploy", nhv.DEFAULT_TREE, "upstream", "tools", "schemas"}
-PAGE_TESTS = "node --test web/play/*.test.mjs web/js/*.test.mjs"
+PAGE_TESTS = "node --test web/play/*.test.mjs web/js/*.test.mjs web/handbook/*.test.mjs"
 PAGE_CRATE = "nethacked-wasm"   # the crate web/pkg is built from (scripts/build-web.sh)
 
 
@@ -190,7 +190,7 @@ def page_tests_runnable(rebuild=False):
         if not shutil.which("wasm-pack"):
             return False, "wasm-pack is not installed"
         return True, ""
-    for t in sorted((ROOT / "web").glob("play/*.test.mjs")) + sorted((ROOT / "web").glob("js/*.test.mjs")):
+    for t in sorted(t for d in ("play", "js", "handbook") for t in (ROOT / "web" / d).glob("*.test.mjs")):
         if re.search(r"""['"][^'"]*pkg/""", t.read_text()) and not (ROOT / "web" / "pkg").is_dir():
             return False, f"{t.name} needs web/pkg (a wasm build)"
     return True, ""
