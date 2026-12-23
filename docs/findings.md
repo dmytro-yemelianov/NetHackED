@@ -1045,3 +1045,17 @@ Wave 1 of M6b (`5b0d2f62`..`2309171d`), read by one agent a dimension and one th
 | GR23-1 | crates/nethacked-sim/src/splev/lua/mapchr.rs | Ice a file sets without `des.level_init` (the themed Ice room), by `des.replace_terrain` or by solidfill melts to a pool; C leaves `icedpool` 0 there and `melt_ice` makes a moat. The trace reader folded the two into one tile, so no replay could show it. | medium | fixed (gate 1) |
 | GR23-2 | crates/nethacked-sim/src/mkobj/species.rs | An egg born with a species and then given one by `des.object` drew its hatching time twice; C keeps the time that is left. Every later draw of the level moved. | medium | fixed (gate 1); the egg keeps its time in `hatch_at`, the merge rule and the traces read it |
 | GR23-3 | crates/nethacked-sim/src/oracle/levels/rooms.rs | The replay of a level never compared `hero_memory`, though the trace writes it and the engine holds it. | low (in part) | fixed (gate 1) |
+
+## Gate 2 review of M6b (GR24)
+
+Wave 2 of M6b (`m6b-gate-1`..`cb39fc29`), read by one agent a part (the cutover, the arrival, the overview) and one that tried to refute (2026-12-23): 7 findings, none refuted, none high.
+
+| Id | Where | Claim | Severity | State |
+|---|---|---|---|---|
+| GR24-1 | crates/nethacked-sim/src/actions/wand.rs | A wand of striking destroys a raised drawbridge from its span and stops there; in C a raised span is no target and the bolt flies on. | medium (in part) | open (gate 2 repair) |
+| GR24-2 | crates/nethacked-sim/src/actions/stairs.rs | A vault guard parked at column 0 is taken for a companion of the hero: he is not stored with his level, turns up on the next one, and his corridor is not cleaned up. | medium | open (gate 2 repair) |
+| GR24-3 | crates/nethacked-sim/src/actions/hero_step.rs | What the hero first sees on the step that takes her off the level (trap door, level teleporter, portal) is not in the stored map nor in the overview. The NO_CALL reason of `newsym` is untrue for that step. | medium | open (gate 2 repair) |
+| GR24-4 | crates/nethacked-sim/src/actions/stairs/goto.rs | A hero killed by the fall on the stairs still completes the arrival, with its draws and lines. | low | open (gate 2 repair) |
+| GR24-5 | crates/nethacked-sim/src/overview/chain.rs | The overview keeps a branch as an index into a list that is reordered when the portal of Fort Ludios is made: later branches are then named wrongly, also in the save. | medium | open (gate 2 repair) |
+| GR24-6 | crates/nethacked-py/src/lib.rs | Python and the arena take the number within the branch for the depth: the reward can be farmed on the Mines stairs, and squares of two branches count as one. | medium (in part) | open (A1) |
+| GR24-7 | crates/nethacked-sim/src/overview/by_name.rs | A Ukrainian game shows the Ukrainian name of a dungeon, but the level teleport takes only the English one. No difference from C. | low (in part) | open (M8, with typed names in wishes) |
