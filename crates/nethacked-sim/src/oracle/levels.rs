@@ -10,6 +10,7 @@ mod draws;
 mod dungeon;
 mod gen;
 mod install;
+pub(super) use install::stair;
 mod rooms;
 mod run;
 mod steps;

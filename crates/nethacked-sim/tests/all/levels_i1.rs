@@ -6,7 +6,7 @@ use nethacked_sim::oracle::LevelMode;
 
 use super::levels_l4::assert_agrees;
 use super::levels_m2::assert_ransacked;
-use super::oracle_levels::{assert_replays, names, replay};
+use super::oracle_levels::{assert_replays, names};
 
 /// A test for each level file's trace: C's draws, `least` of them at least, and C's level,
 /// by the one check of the levels tests.
@@ -49,7 +49,7 @@ macro_rules! whole {
 }
 
 macro_rules! mazes {
-    ($($t:tt)*) => { whole!(MAZES, LevelMode::Steps, $($t)*); };
+    ($($t:tt)*) => { whole!(MAZES, LevelMode::Mklev, $($t)*); };
 }
 
 macro_rules! rooms {
@@ -215,36 +215,13 @@ rooms! {
     zoo_barracks: "zoo-barracks";
     zoo_beehive: "zoo-beehive";
     zoo_cocknest: "zoo-cocknest";
+    zoo_court: "zoo-court";
     zoo_leprehall: "zoo-leprehall";
     zoo_morgue: "zoo-morgue";
     zoo_shop: "zoo-shop";
     zoo_swamp: "zoo-swamp";
     zoo_temple: "zoo-temple";
-}
-
-/// A special room whose level parts from C: at draw `at`, where C has `c` and the engine
-/// `rust`. These are findings, with the owner of the gap.
-#[track_caller]
-fn assert_parts(name: &str, at: usize, rust: &str) {
-    for report in replay(name, LevelMode::Mklev) {
-        let why = report.parted.expect("the finding is gone: take it out");
-        assert!(report.panic.is_none(), "{name}");
-        assert_eq!(report.compared, at, "{name}: {why}");
-        assert!(why.contains(rust), "{name}: {why}");
-    }
-}
-
-/// C draws `random_engraving` (engrave.c:57) for the graffiti of an ordinary room
-/// (mklev.c fill_ordinary_room), the engine does not (mklev/ordinary.rs, M7).
-#[test]
-fn zoo_court() {
-    assert_parts("zoo-court", 880, "random_engraving");
-}
-
-/// The same; the trace holds it in a hashed run, a recording without it names it.
-#[test]
-fn zoo_zoo() {
-    assert_parts("zoo-zoo", 992, "mklev/ordinary.rs");
+    zoo_zoo: "zoo-zoo";
 }
 
 #[test]
@@ -257,11 +234,5 @@ fn every_trace_of_a_level_file_a_maze_and_a_special_room_has_its_test() {
     files.sort();
     assert_eq!(files, names("splev-"));
     assert_eq!(MAZES, names("maze-"));
-    let mut rooms: Vec<&str> = ROOMS
-        .iter()
-        .copied()
-        .chain(["zoo-court", "zoo-zoo"])
-        .collect();
-    rooms.sort_unstable();
-    assert_eq!(rooms, names("zoo-"));
+    assert_eq!(ROOMS, names("zoo-"));
 }

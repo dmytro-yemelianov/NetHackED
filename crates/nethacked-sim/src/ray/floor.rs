@@ -6,7 +6,7 @@ use nethacked_data::attack_tables::{zaptype, ZT_COLD, ZT_DEATH, ZT_FIRE, ZT_LIGH
 use nethacked_data::ItemKindId as K;
 use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::{DoorLoss, Messages};
-use nethacked_types::{BranchId, Coord, DoorState, ItemClass, Tile};
+use nethacked_types::{Coord, DoorState, ItemClass, Tile};
 
 use super::{zt_breath, zt_spell};
 use crate::events::GameEvent;
@@ -109,7 +109,7 @@ impl SimulationWorld {
         if see_it {
             let line = Messages::ray_reveals_secret_door(yourzap, zapverb, self.locale);
             say(events, &line);
-        } else if self.current_branch == BranchId::RogueLevel {
+        } else if self.is_rogue_level() {
             self.draft_message(false, events); // "You feel a draft." (open doorway)
         }
     }

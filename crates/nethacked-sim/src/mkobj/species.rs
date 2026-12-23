@@ -183,7 +183,7 @@ impl SimulationWorld {
             return m;
         }
         let rules = Arc::clone(&self.ruleset);
-        let in_hell = crate::placement::hellish(place.branch);
+        let in_hell = self.in_hell(crate::dungeon::d_level((place.branch, place.depth)));
         let excluded = ["uniq", "nogen", if in_hell { "nohell" } else { "hell" }];
         let common = |d: &MonsterDef| {
             let canonical = d.id.is_some_and(|i| i < M::LONG_WORM_TAIL);

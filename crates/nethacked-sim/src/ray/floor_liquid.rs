@@ -132,7 +132,7 @@ impl SimulationWorld {
 
     /// `zap_over_floor` of cold over water or lava: it freezes.
     // not modelled: the water or the lava under a raised drawbridge
-    // (DB_UNDER, M6b)
+    // (DB_UNDER, M6c)
     // C: zap.c zap_over_floor
     fn cold_over_liquid(&mut self, at: Coord, events: &mut Vec<GameEvent>) -> i32 {
         let tile = self.level.get_tile(at).clone();

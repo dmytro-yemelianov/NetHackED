@@ -3,10 +3,12 @@
 
 use nethacked_core::engraving::{Engraving, EngravingMedium};
 use nethacked_dungeon::DungeonLevel;
-use nethacked_types::{BranchId, Coord, Tile, COLNO, ROWNO};
+use nethacked_types::{Coord, Tile, COLNO, ROWNO};
 
 use crate::attributes::Attr;
+use crate::dungeon::Branch;
 use crate::events::GameEvent;
+use crate::splev::lua::State;
 use crate::world::MklevGlobals;
 use crate::world::SimulationWorld;
 
@@ -41,62 +43,95 @@ impl SimulationWorld {
         self.level_finalize_topology();
     }
 
-    /// C `makelevel()`: the ordinary level of rooms and corridors, its special room, its
-    /// branch, and what fills each room.
+    /// C `makelevel()`: the special level at this place, a dungeon's own or filling level, a
+    /// maze, or else the ordinary level of rooms and corridors; then what fills each special
+    /// room, and what the themed rooms left to do.
+    // not modelled: the level's Lua callback, nh.callback("enter_level") of the tutorial (M8)
     // C: mklev.c makelevel
     fn makelevel(&mut self, events: &mut Vec<GameEvent>) {
-        // not modelled: init_dungeons, when the dungeon is not made yet (M6b)
         self.oinit();
         self.clear_level_structures();
-        // not modelled: `Is_special`, `on_level` and `In_quest`: the special levels, a dungeon's
-        // proto or fill level and the quest's filler levels, which the engine makes apart (M6b)
-        // not modelled: `In_hell`, Gehennom's mazes, which the engine makes apart (M6c)
-        let in_hell = self.current_branch == BranchId::Gehennom;
-        // C's rn2(5) && u.uz.dnum == medusa_level.dnum && depth(&u.uz) > depth(&medusa_level)
-        // not modelled: `on_level` and `depth` of Medusa's level, below the engine's (M6b)
-        let below_medusa = !in_hell && {
-            let _ = self.rn2(5);
-            false
+        let themes = match self.maze_of_level() {
+            Some(proto) => {
+                self.makemaz(&proto, events);
+                None
+            }
+            None => self.make_ordinary_level(events),
         };
-        if in_hell || below_medusa {
-            // not modelled: makemaz, a maze (M6c)
-        } else {
-            self.make_ordinary_level(events);
-        }
         for i in 0..self.level.rooms.len() {
             self.fill_special_room(i, events);
         }
-        // not modelled: themerooms_post_level_generate and the level's Lua callback (M6b)
+        self.themerooms_post_level_generate(themes, events);
     }
 
-    /// `makelevel`'s level of rooms (mklev.c:1290-1413).
-    // not modelled: the Rogue level's rooms and ghost, makeroguerooms and makerogueghost (M6b)
+    /// `makelevel`'s choice (mklev.c:1266-1292): the name it gives to `makemaz`, or `None` for
+    /// a level of rooms.
     // C: mklev.c makelevel
-    fn make_ordinary_level(&mut self, events: &mut Vec<GameEvent>) {
+    fn maze_of_level(&mut self) -> Option<String> {
+        let uz = self.u_uz();
+        // check for special levels
+        if let Some(slev) = self.Is_special(uz).filter(|_| !self.is_rogue_level()) {
+            return Some(slev.proto.clone());
+        }
+        let d = &self.dungeon;
+        let def = d.def(uz);
+        if !def.proto.is_empty() {
+            return Some(String::new());
+        }
+        if !def.fill_lvl.is_empty() {
+            return Some(def.fill_lvl.clone());
+        }
+        let top = d.topology;
+        if self.In_quest(uz) {
+            // C's gu.urole.filecode, with which the locate level is named
+            let loca = d.Is_special(top.qlocate_level)?;
+            let code = loca.proto.split_once('-').map_or("", |(code, _)| code);
+            let half = if uz.dlevel < loca.dlevel.dlevel {
+                "a"
+            } else {
+                "b"
+            };
+            return Some(format!("{code}-fil{half}"));
+        }
+        let below_medusa = d.depth(uz) > d.depth(top.medusa_level);
+        let maze = def.flags.hellish
+            || (self.rn2(5) != 0 && uz.dnum == top.medusa_level.dnum && below_medusa);
+        maze.then(String::new)
+    }
+
+    /// `makelevel`'s level of rooms (mklev.c:1290-1413), and the state of its themed rooms.
+    // C: mklev.c makelevel
+    fn make_ordinary_level(&mut self, events: &mut Vec<GameEvent>) -> Option<State> {
         let u_depth = self.cur_depth();
-        self.makerooms();
+        let rogue = self.is_rogue_level();
+        let themes = if rogue {
+            self.makeroguerooms(events);
+            self.makerogueghost(events);
+            None
+        } else {
+            self.makerooms(events)
+        };
         self.sort_rooms();
         self.generate_stairs();
         let branchp = self.Is_branchlev(self.u_uz());
-        let mut room_threshold = if branchp.is_some() { 4 } else { 3 };
-        self.makecorridors(events);
-        self.make_niches(events);
-        self.mklev_sanity_check();
-        if self.make_vault(events) {
-            room_threshold += 1;
+        if !rogue {
+            let mut room_threshold = if branchp.is_some() { 4 } else { 3 };
+            self.makecorridors(events);
+            self.make_niches(events);
+            self.mklev_sanity_check();
+            if self.make_vault(events) {
+                room_threshold += 1;
+            }
+            self.mk_special_room(u_depth, room_threshold, events);
         }
-        self.mk_special_room(u_depth, room_threshold, events);
         self.place_branch_and_fill(branchp, events);
+        themes
     }
 
     /// `makelevel` from `skip0` (mklev.c:1387-1413): the branch's stairs and what is in each
-    /// room. The replay of a Rogue level comes in here too.
+    /// room.
     // C: mklev.c makelevel
-    pub(crate) fn place_branch_and_fill(
-        &mut self,
-        branchp: Option<BranchId>,
-        events: &mut Vec<GameEvent>,
-    ) {
+    fn place_branch_and_fill(&mut self, branchp: Option<Branch>, events: &mut Vec<GameEvent>) {
         let prevstairs = self.level.stairs.len();
         self.place_branch(branchp, Coord::new_unchecked(0, 0));
         let uz = self.u_uz();
@@ -109,10 +144,9 @@ impl SimulationWorld {
     /// C `clear_level_structures()`: a level of rock with no rooms, doors, stairs or flags.
     // C: mklev.c clear_level_structures
     pub fn clear_level_structures(&mut self) {
-        // not modelled: reset_xystart_size and lev_message of the special levels (G1)
-        // not modelled: `In_hell`, the level's temperature (M6c)
         self.clear_regions();
         self.level = DungeonLevel::new_solid(Tile::Stone);
+        self.level.flags.temperature = i8::from(self.inhell());
         // unlit: without a grid a level that has no rooms is lit
         self.level.lit = Some(vec![vec![false; ROWNO]; COLNO]);
         self.mklev_globals = MklevGlobals::default();
@@ -120,7 +154,8 @@ impl SimulationWorld {
         // C init_vault
         self.move_ctx.vault_x = -1;
         self.move_ctx.vault_y = -1;
-        self.stairway_free_all();
+        self.reset_xystart_size();
+        self.lev_message = None;
     }
 
     /// C `level_finalize_topology()`: the level made, its rooms numbered on the map.
@@ -129,9 +164,14 @@ impl SimulationWorld {
         self.bound_digging();
         self.mineralize(-1, -1, -1, -1, false);
         self.in_mklev = false;
+        // a later Lua load for this level counts its coordinates from 0
+        let making = self.making_mut();
+        (making.xstart, making.ystart) = (0, 0);
         self.level.flags.graveyard |= self.level.flags.has_morgue;
-        for i in 0..self.level.rooms.len() {
-            self.topologize(i);
+        if !self.level.flags.is_maze_lev {
+            for i in 0..self.level.rooms.len() {
+                self.topologize(i);
+            }
         }
         self.set_wall_state();
         for room in (self.level.rooms.iter_mut()).chain(&mut self.level.subrooms) {
@@ -148,8 +188,7 @@ impl SimulationWorld {
 
     /// C `make_engr_at(x, y, s, pristine_s, e_time, e_type)`: engraving `s` at `at` in place
     /// of the one there; of a kind by chance for `e_type` 0.
-    // not modelled: the pristine text and the time of an engraving; an Elbereth made with
-    // the level guards its objects (`guardobjects`) (M6b)
+    // not modelled: the pristine text and the time of an engraving (M7)
     // C: engrave.c make_engr_at
     pub fn make_engr_at(
         &mut self,
@@ -166,7 +205,9 @@ impl SimulationWorld {
             true => e_type,
             false => self.rnd(N_ENGRAVE - 1) as i32,
         };
-        self.level
-            .set_engraving(at, Engraving::new(s, engr_medium(e_type)));
+        let mut engraving = Engraving::new(s, engr_medium(e_type));
+        // an old-style Elbereth, that deters monsters when any objects are present
+        engraving.guardobjects = s == "Elbereth" && self.in_mklev;
+        self.level.set_engraving(at, engraving);
     }
 }

@@ -100,7 +100,7 @@ impl SimulationWorld {
     /// it is buried with what lay there.
     // C: do.c boulder_hits_pool
     fn boulder_fills_pool(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
-        // not modelled: a raised drawbridge's DB_UNDER, which becomes floor (M6b)
+        // not modelled: a raised drawbridge's DB_UNDER, which becomes floor (M6c)
         if !matches!(self.level.get_tile(at), Tile::Drawbridge { .. }) {
             self.level.set_tile(at, Tile::Room);
             self.recalc_block_point(at);

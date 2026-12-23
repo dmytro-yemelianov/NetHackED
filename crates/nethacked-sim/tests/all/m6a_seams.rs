@@ -317,6 +317,7 @@ fn a_save_keeps_the_level_and_world_fields_of_the_milestone() {
     w.carry.migrating_objs.push(MigratingObj {
         item: other,
         dst: (0, 3),
+        from: (0, 2),
         flags: migr::EXACT_XY | migr::NOBREAK,
         place: Some(here),
         species: Some(12),

@@ -1,9 +1,8 @@
-//! C's questions of a level (dungeon.c). The `Dungeon` methods are C's, for a made dungeon; the
-//! `SimulationWorld` methods answer from the engine's constants while it is empty.
+//! C's questions of a level (dungeon.c). The `Dungeon` methods are C's; the `SimulationWorld`
+//! methods ask the world's dungeon.
 
 use nethacked_arena::DLevel;
-use nethacked_core::level_depth;
-use nethacked_types::BranchId;
+use nethacked_types::{BranchId, Coord};
 
 use super::{Branch, Dungeon, DungeonDef};
 use crate::world::SimulationWorld;
@@ -138,38 +137,23 @@ pub(crate) fn d_level((branch, level): (BranchId, usize)) -> DLevel {
 }
 
 impl SimulationWorld {
-    /// The dungeon, once `init_dungeons` has made it.
-    pub(crate) fn made_dungeon(&self) -> Option<&Dungeon> {
-        self.dungeon.is_made().then_some(&self.dungeon)
-    }
-
     /// C `depth(lev)`: the levels below the surface.
     // C: dungeon.c depth
     pub fn depth(&self, lev: DLevel) -> i32 {
-        match self.made_dungeon() {
-            Some(d) => d.depth(lev),
-            None => {
-                let (branch, level) = branch_level(lev);
-                level_depth(branch, level)
-            }
-        }
+        self.dungeon.depth(lev)
     }
 
     /// C `ledger_no(lev)`: the level's number among all levels.
     // C: dungeon.c ledger_no
     pub fn ledger_no(&self, lev: DLevel) -> i32 {
-        match self.made_dungeon() {
-            Some(d) => d.ledger_no(lev),
-            None => crate::mkobj::probs::ledger_no(branch_level(lev)) as i32,
-        }
+        self.dungeon.ledger_no(lev)
     }
 
-    /// C `Is_stronghold(&u.uz)`: the Castle, which the engine has in a made dungeon only.
+    /// C `Is_stronghold(&u.uz)`: the Castle.
     // C: dungeon.h Is_stronghold
     #[allow(non_snake_case)]
     pub fn Is_stronghold(&self) -> bool {
-        let castle = |d: &Dungeon| d.is_level(self.u_uz(), d.topology.stronghold_level);
-        self.made_dungeon().is_some_and(castle)
+        self.at_level(self.dungeon.topology.stronghold_level)
     }
 
     /// C `valley_level` as the engine keys a level, for the ways down from the Castle.
@@ -177,38 +161,29 @@ impl SimulationWorld {
         branch_level(self.dungeon.topology.valley_level)
     }
 
-    /// Whether the engine counts the levels of `branch` from its entry upwards, against C's
-    /// numbers, which grow downwards in every dungeon and which a made dungeon has.
-    pub(crate) fn counts_up(&self, branch: BranchId) -> bool {
-        self.made_dungeon().is_none() && nethacked_core::builds_up(branch)
+    /// C `Lcheck(&u.uz, &z)`: whether the hero is on the level `z` of the topology.
+    // C: dungeon.h Lcheck
+    pub(crate) fn at_level(&self, z: DLevel) -> bool {
+        self.dungeon.is_level(self.u_uz(), z)
     }
 
     /// C `builds_up(lev)`: whether the dungeon of `lev` is entered from below.
     // C: dungeon.c builds_up
     pub fn builds_up(&self, lev: DLevel) -> bool {
-        match self.made_dungeon() {
-            Some(d) => d.builds_up(lev),
-            None => nethacked_core::builds_up(branch_level(lev).0),
-        }
+        self.dungeon.builds_up(lev)
     }
 
     /// C `In_hell(lev)`.
     // C: dungeon.c In_hell
     pub fn in_hell(&self, lev: DLevel) -> bool {
-        match self.made_dungeon() {
-            Some(d) => d.in_hell(lev),
-            None => crate::placement::hellish(branch_level(lev).0),
-        }
+        self.dungeon.in_hell(lev)
     }
 
-    /// C `Can_rise_up(x, y, &u.uz)` of a made dungeon.
+    /// C `Can_rise_up(x, y, &u.uz)`: a hole in the ceiling leads somewhere.
     // C: dungeon.c Can_rise_up
-    pub(crate) fn can_rise_up_made(&self) -> bool {
-        let (Some(d), uz) = (self.made_dungeon(), self.u_uz()) else {
-            return false;
-        };
+    pub(crate) fn can_rise_up(&self, at: Coord) -> bool {
+        let (d, uz) = (&self.dungeon, self.u_uz());
         let top = &d.topology;
-        let at = self.hero_coord();
         // can't rise up from inside the top of the Wizard's tower
         let in_top =
             d.is_level(uz, top.wiz1_level) && self.In_W_tower(at.x as i32, at.y as i32, uz);

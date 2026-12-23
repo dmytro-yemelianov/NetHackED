@@ -84,15 +84,21 @@ impl SimulationWorld {
         })
     }
 
+    /// C `fixed_tele_trap(t)` (trap.h:125): a teleportation trap that leads to a fixed place.
+    pub(crate) fn fixed_tele_trap(&self, trap: Coord) -> bool {
+        let t = self.level.traps.get(&trap);
+        t.is_some_and(|t| t.trap_type == TrapType::Teleport && t.launch.is_some())
+    }
+
     /// C `dotrap(trap, trflags)`: the hero is on the trap at `trap`.
-    // not modelled: fixed_tele_trap, which the hero does not escape: the
-    // trap's teledest (M6b)
     // C: trap.c dotrap
     pub(crate) fn dotrap(&mut self, trap: Coord, trflags: u32, events: &mut Vec<GameEvent>) {
         let Some(t) = self.level.traps.get(&trap) else {
             return;
         };
         let (ttype, by_you, already_seen) = (t.trap_type, t.madeby_u, t.tseen);
+        let fixed = self.fixed_tele_trap(trap);
+        let trflags = trflags | if fixed { FORCETRAP } else { 0 };
         let forcetrap = trflags & (FORCETRAP | FAILEDUNTRAP) != 0;
         self.nomul();
         // KMH -- You can't escape the Sokoban level traps
@@ -145,8 +151,6 @@ impl SimulationWorld {
 
     /// C `mintrap(mtmp, mintrapflags)`: `mon` is on its square's trap, if
     /// there is one; `mintrapflags` are [`crate::mtrap::mintrapflags`].
-    // not modelled: fixed_tele_trap, which a monster does not escape: the
-    // trap's teledest (M6b)
     // C: trap.c mintrap
     pub fn mintrap(
         &mut self,
@@ -164,6 +168,8 @@ impl SimulationWorld {
             self.mon_struggles(mon, tt, events);
             return self.mtrap_result(mon, false);
         }
+        let fixed = self.fixed_tele_trap(at);
+        let mintrapflags = mintrapflags | if fixed { FORCETRAP } else { 0 };
         if self.mon_escapes_trap(mon, tt, mintrapflags) {
             return MTrap::NotCaught;
         }

@@ -1560,24 +1560,51 @@ def quest_texts():
     return out
 
 
-def epitaphs():
-    """dat/epitaph.txt as makedefs writes it (do_rnd_access_file, padline): the default line first, then
-    every line that is not a comment or empty, each with its newline padded with `_` to MD_PAD_RUMORS
-    bytes. C draws rn2 of the sum of those lengths (get_rnd_line), so the layout is part of the data."""
-    src = (C / "util" / "makedefs.c").read_text().split("\n")
-    at = next((i for i, l in enumerate(src) if "do_rnd_access_file(EPITAPHFILE" in l), None)
-    if at is None:
-        die("makedefs.c: no do_rnd_access_file(EPITAPHFILE")
-    default = next((m for l in src[at:at + 6] if (m := re.fullmatch(r'\s*"([^"]*)",', l))), None)
+def padlines(lines):
+    """makedefs' padline: each (text, src) padded with `_` to MD_PAD_RUMORS bytes, its newline the last
+    of them. C draws rn2 of the sum of those lengths (get_rnd_line), so the layout is part of the data."""
     pad = re.search(r"#define MD_PAD_RUMORS (\d+)u", (C / "include" / "global.h").read_text())
-    if not default or not pad:
-        die("makedefs.c or global.h: no default epitaph or MD_PAD_RUMORS")
+    if not pad:
+        die("global.h: no MD_PAD_RUMORS")
+    width = int(pad[1]) - 1
+    return [{"value": t + "_" * max(0, width - len(t.encode())), "src": s} for t, s in lines]
+
+
+def rnd_access_file(name, file):
+    """dat/<file> as makedefs writes it (do_rnd_access_file): the default line first, then every line
+    that is not a comment or empty. Its grep leaves out what `^?NAME` to `^.` keeps for an option:
+    MAIL, the one named, is off in the game of the traces (sys/unix/hints/macOS.500: NOMAIL)."""
+    src = (C / "util" / "makedefs.c").read_text().split("\n")
+    at = next((i for i, l in enumerate(src) if f"do_rnd_access_file({name}" in l), None)
+    if at is None:
+        die(f"makedefs.c: no do_rnd_access_file({name}")
+    default = next((m for l in src[at:at + 6] if (m := re.fullmatch(r'\s*"([^"]*)",', l))), None)
+    if not default:
+        die(f"makedefs.c: no default line of {name}")
     lines = [(default[1], "util/makedefs.c:%d" % (src.index(default[0]) + 1))]
-    for i, line in enumerate((C / "dat" / "epitaph.txt").read_text().split("\n")):
-        if line and not line.startswith("#"):
-            lines.append((line, f"dat/epitaph.txt:{i + 1}"))
-    width = int(pad[1]) - 1  # the newline is the last byte
-    return {"epitaphs": [{"value": t + "_" * max(0, width - len(t.encode())), "src": s} for t, s in lines]}
+    writing = True
+    for i, line in enumerate((C / "dat" / file).read_text().split("\n")):
+        if line.startswith("^"):
+            if line not in ("^?MAIL", "^."):
+                die(f"{file}:{i + 1}: {line!r} of makedefs' grep is not known")
+            writing = line == "^."
+        elif writing and line and not line.startswith("#"):
+            lines.append((line, f"dat/{file}:{i + 1}"))
+    return padlines(lines)
+
+
+def epitaphs():
+    return {"epitaphs": rnd_access_file("EPITAPHFILE", "epitaph.txt")}
+
+
+def rumors():
+    """The two halves of the rumors file (read_rumors_file: every line, comments too), and the random
+    engravings."""
+    half = {}
+    for table, file in (("true_rumors", "rumors.tru"), ("false_rumors", "rumors.fal")):
+        text = (C / "dat" / file).read_text().removesuffix("\n").split("\n")
+        half[table] = padlines([(line, f"dat/{file}:{i + 1}") for i, line in enumerate(text)])
+    return {**half, "engravings": rnd_access_file("ENGRAVEFILE", "engrave.txt")}
 
 
 # (table, file, C name, declaration line): the shopkeepers' names (shknam.c) and the texts of the
@@ -1711,6 +1738,8 @@ def main():
         "engrave_tables.toml": to_toml_tables("tables of engrave.c (rubouts)", *engrave_tables().items()),
         "quest_texts.toml": to_toml_tables("cuss lines of dat/quest.lua common (wizard.c cuss)", *quest_texts().items()),
         "epitaphs.toml": to_toml_tables("epitaphs of dat/epitaph.txt in makedefs' layout", *epitaphs().items()),
+        "rumors.toml": to_toml_tables("rumors and random engravings (dat/rumors.tru, rumors.fal, engrave.txt) in "
+                                      "makedefs' layout", *rumors().items()),
         "shop_tables.toml": to_toml_tables("shopkeeper names and sound texts (shknam.c, sounds.c, priest.c)",
                                            *shop_tables().items()),
         **u_init_files(objs, mons, arts),

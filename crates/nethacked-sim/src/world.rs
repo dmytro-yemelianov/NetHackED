@@ -313,12 +313,15 @@ impl SimulationWorld {
                 moves: self.scheduler.turn,
                 in_mklev,
             },
-            crate::makemon::gen_context(branch, difficulty, hero_level),
+            self.monster_context(crate::mkobj::Birthplace {
+                branch,
+                depth,
+                in_mklev,
+            }),
         )
     }
 
-    /// The plane of the endgame the hero is on. Before a dungeon is made there is only the
-    /// Astral Plane.
+    /// The plane of the endgame the hero is on.
     pub(crate) fn monster_spawn_context(&self) -> nethacked_data::monsters::MonsterSpawnContext {
         use nethacked_types::EndgamePlane as P;
         let planes = [
@@ -326,10 +329,7 @@ impl SimulationWorld {
             (self.is_firelevel(), P::Fire),
             (self.is_earthlevel(), P::Earth),
             (self.is_waterlevel(), P::Water),
-            (
-                self.current_branch == nethacked_types::BranchId::ElementalPlanes,
-                P::Astral,
-            ),
+            (self.in_endgame(), P::Astral),
         ];
         nethacked_data::monsters::MonsterSpawnContext {
             endgame_plane: planes.iter().find(|p| p.0).map(|p| p.1),

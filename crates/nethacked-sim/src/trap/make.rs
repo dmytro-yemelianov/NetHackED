@@ -142,7 +142,7 @@ impl SimulationWorld {
         match tile {
             // it keeps its drawbridgemask
             // not modelled: what is under a raised bridge becomes floor, and
-            // ice there no longer cools or melts (`obj_ice_effects`, M6b)
+            // ice there no longer cools or melts (`obj_ice_effects`, M6c)
             Tile::Drawbridge { open: false, .. } => {}
             t if t.is_room() => {
                 self.set_levltyp(at, Tile::Room);

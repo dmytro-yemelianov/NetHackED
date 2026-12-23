@@ -6,8 +6,8 @@ use nethacked_types::BranchId;
 
 use crate::actions::stairs::Arrival;
 use crate::carry_over::{utotype, Goto};
+use crate::dungeon::d_level;
 use crate::events::GameEvent;
-use crate::placement::hellish;
 use crate::were::olfaction;
 use crate::world::{say, SimulationWorld};
 
@@ -56,6 +56,7 @@ impl SimulationWorld {
             let is = |bit: u32| typmask & bit != 0;
             let how = Arrival {
                 at_stairs: is(utotype::ATSTAIRS),
+                at_ladder: false,
                 falling: is(utotype::FALLING),
                 portal: is(utotype::PORTAL),
             };
@@ -130,7 +131,7 @@ impl SimulationWorld {
         if now != 0 {
             self.hellish_smoke_mesg(events);
         } else if prev_temperature > 0 {
-            let from_hell = hellish(self.uz0().0);
+            let from_hell = self.in_hell(d_level(self.uz0()));
             say(events, Messages::heat_is_gone(from_hell, self.locale));
         } else {
             say(events, Messages::out_of_the_cold(self.locale));

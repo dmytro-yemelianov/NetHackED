@@ -6,9 +6,8 @@ use nethacked_data::mondata;
 use nethacked_dungeon::room::rtype::{BARRACKS, VAULT};
 use nethacked_dungeon::room::ROOMOFFSET;
 use nethacked_i18n::{LevelSound, Messages, VaultSound};
-use nethacked_types::{BranchId, Coord, ItemClass};
+use nethacked_types::{Coord, ItemClass};
 
-use crate::actions::stairs::SANCTUM_DEPTH;
 use crate::events::GameEvent;
 use crate::shk::{cstr, ANY_SHOP};
 use crate::world::{say, SimulationWorld};
@@ -63,13 +62,12 @@ impl SimulationWorld {
 
     /// C `Is_sanctum(&u.uz)`: Moloch's sanctum, the bottom of Gehennom.
     pub(crate) fn is_sanctum(&self) -> bool {
-        self.current_branch == BranchId::Gehennom && self.depth == SANCTUM_DEPTH
+        self.at_level(self.dungeon.topology.sanctum_level)
     }
 
     /// C `Is_oracle_level(&u.uz)`.
-    // not modelled: the Oracle's level, which the engine does not build (M6b)
     fn is_oracle_level(&self) -> bool {
-        false
+        self.at_level(self.dungeon.topology.oracle_level)
     }
 
     /// `dosounds` of a vault (sounds.c:238-276): a guard's footsteps, gold counted or searched

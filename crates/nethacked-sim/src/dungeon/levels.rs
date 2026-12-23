@@ -1,9 +1,8 @@
-//! C `dungeon.c`: which level is which. D1's. The `Dungeon` methods are C's, for a made dungeon;
-//! the `SimulationWorld` methods answer from the engine's branches while it is empty.
+//! C `dungeon.c`: which level is which. D1's. The `Dungeon` methods are C's; the
+//! `SimulationWorld` methods ask the world's dungeon.
 
 use nethacked_arena::DLevel;
-use nethacked_core::branch_entrance_depth;
-use nethacked_types::{BranchId, Coord};
+use nethacked_types::Coord;
 
 use super::{Branch, Dungeon, SLevel};
 use crate::shk::on_level;
@@ -109,16 +108,11 @@ impl Dungeon {
 }
 
 impl SimulationWorld {
-    /// Whether `lev` is of the dungeon `of` a made dungeon has, or of the engine's `branch`.
-    fn in_dungeon(&self, lev: DLevel, of: impl Fn(&Dungeon) -> i16, branch: BranchId) -> bool {
-        lev.dnum == self.made_dungeon().map_or(branch as i16, of)
-    }
-
     /// C `In_V_tower(lev)`: Vlad's Tower.
     // C: dungeon.c In_V_tower
     #[allow(non_snake_case)]
     pub fn In_V_tower(&self, lev: DLevel) -> bool {
-        self.in_dungeon(lev, |d| d.topology.tower_dnum, BranchId::VladsTower)
+        lev.dnum == self.dungeon.topology.tower_dnum
     }
 
     /// C `In_W_tower(x, y, lev)`: whether the square of `lev`, the level she is on, is inside the
@@ -146,72 +140,61 @@ impl SimulationWorld {
     // C: dungeon.c In_mines
     #[allow(non_snake_case)]
     pub fn In_mines(&self, lev: DLevel) -> bool {
-        self.in_dungeon(lev, |d| d.topology.mines_dnum, BranchId::GnomishMines)
+        lev.dnum == self.dungeon.topology.mines_dnum
     }
 
     /// C `In_quest(lev)`.
     // C: dungeon.c In_quest
     #[allow(non_snake_case)]
     pub fn In_quest(&self, lev: DLevel) -> bool {
-        self.in_dungeon(lev, |d| d.topology.quest_dnum, BranchId::Quest)
+        lev.dnum == self.dungeon.topology.quest_dnum
     }
 
     /// C `On_W_tower_level(lev)`: one of the three levels of the Wizard's Tower.
     // C: dungeon.c On_W_tower_level
     #[allow(non_snake_case)]
     pub fn On_W_tower_level(&self, lev: DLevel) -> bool {
-        match self.made_dungeon() {
-            Some(d) => d.On_W_tower_level(lev),
-            None => lev.dnum == BranchId::WizardsTower as i16,
-        }
+        self.dungeon.On_W_tower_level(lev)
     }
 
-    /// C `Is_special(lev)`; none before the dungeon is made.
+    /// C `Is_special(lev)`.
     // C: dungeon.c Is_special
     #[allow(non_snake_case)]
     pub fn Is_special(&self, lev: DLevel) -> Option<&SLevel> {
         self.dungeon.Is_special(lev)
     }
 
-    /// C `find_level(s)`; none before the dungeon is made.
+    /// C `find_level(s)`.
     // C: dungeon.c find_level
     pub fn find_level(&self, s: &str) -> Option<&SLevel> {
         self.dungeon.find_level(s)
     }
 
-    /// C `dungeon_branch(s)`; none before the dungeon is made.
+    /// C `dungeon_branch(s)`.
     // C: dungeon.c dungeon_branch
-    pub fn dungeon_branch(&self, s: &str) -> Option<&Branch> {
-        self.made_dungeon().map(|d| d.dungeon_branch(s))
+    pub fn dungeon_branch(&self, s: &str) -> &Branch {
+        self.dungeon.dungeon_branch(s)
     }
 
     /// C `at_dgn_entrance(s)`: whether the hero's level has the entrance of the dungeon `s`.
     // C: dungeon.c at_dgn_entrance
     pub fn at_dgn_entrance(&self, s: &str) -> bool {
-        match self.dungeon_branch(s) {
-            Some(br) => on_level(&self.u_uz(), &br.end1),
-            // the one way in that the engine's own levels have and C asks of
-            None => {
-                s == "The Quest"
-                    && self.current_branch == BranchId::DungeonsOfDoom
-                    && self.depth == branch_entrance_depth(BranchId::Quest)
-            }
-        }
+        on_level(&self.u_uz(), &self.dungeon_branch(s).end1)
     }
 
-    /// C `maxledgerno()`; 0 before the dungeon is made.
+    /// C `maxledgerno()`.
     // C: dungeon.c maxledgerno
     pub fn maxledgerno(&self) -> i16 {
         self.dungeon.maxledgerno()
     }
 
-    /// C `ledger_to_dnum(ledgerno)`, of a made dungeon.
+    /// C `ledger_to_dnum(ledgerno)`.
     // C: dungeon.c ledger_to_dnum
     pub fn ledger_to_dnum(&self, ledgerno: i16) -> i16 {
         self.dungeon.ledger_to_dnum(ledgerno)
     }
 
-    /// C `ledger_to_dlev(ledgerno)`, of a made dungeon.
+    /// C `ledger_to_dlev(ledgerno)`.
     // C: dungeon.c ledger_to_dlev
     pub fn ledger_to_dlev(&self, ledgerno: i16) -> i16 {
         self.dungeon.ledger_to_dlev(ledgerno)
@@ -220,9 +203,6 @@ impl SimulationWorld {
     /// C `single_level_branch(lev)`: C asks for Fort Ludios alone.
     // C: dungeon.c single_level_branch
     pub fn single_level_branch(&self, lev: DLevel) -> bool {
-        match self.made_dungeon() {
-            Some(d) => on_level(&lev, &d.topology.knox_level),
-            None => lev.dnum == BranchId::FortLudios as i16,
-        }
+        on_level(&lev, &self.dungeon.topology.knox_level)
     }
 }

@@ -44,7 +44,6 @@ impl Dug {
 impl SimulationWorld {
     /// C `furniture_handled(x, y, madeby_u)`: a fountain, a sink or a
     /// drawbridge that is dug is destroyed in its own way. Whether it was one.
-    // not modelled: destroy_drawbridge (M6b)
     // C: dig.c furniture_handled
     fn furniture_handled(
         &mut self,
@@ -61,8 +60,12 @@ impl SimulationWorld {
                 self.dryup(at, madeby_u, events);
             }
             Tile::Sink { .. } => self.breaksink(at, events),
-            Tile::Drawbridge { open: true, .. } => {}
-            _ => return self.is_drawbridge_wall(at).is_some(),
+            _ if self.bridge_or_portcullis(at) => {
+                // if under the portcullis, the bridge is adjacent
+                let bridge = self.find_drawbridge(at).unwrap_or(at);
+                self.destroy_drawbridge(bridge, events);
+            }
+            _ => return false,
         }
         true
     }
@@ -331,7 +334,7 @@ impl SimulationWorld {
             say(events, &Messages::liquid_sloshes(under.is_lava(), loc));
             self.wake_nearby(false, events); // splashing
         } else if bridge {
-            dug = self.dig_at_bridge(pit_only, events);
+            dug = self.dig_at_bridge(at, pit_only, events);
         } else if let Some(boulder) = self.floor_boulder_at(at) {
             self.boulder_fills_hole(at, (boulder, trap), events);
         } else if matches!(old, Tile::Grave { .. }) {
@@ -345,7 +348,7 @@ impl SimulationWorld {
             say(events, &Messages::dig_fail(DigFail::Altar, false, loc));
         } else {
             // not modelled: the floor or ice under a raised drawbridge, which
-            // the engine's bridge does not have (M6b)
+            // the engine's bridge does not have (M6c)
             let pit = nohole
                 || pit_only
                 || matches!(check, DigCheck::PassedDestroyTrap | DigCheck::PassedPitOnly);
@@ -358,11 +361,13 @@ impl SimulationWorld {
 
     /// `dighole` on a lowered drawbridge or at its portcullis; whether it
     /// gives way.
-    // not modelled: destroy_drawbridge (M6b)
     // C: dig.c dighole
-    fn dig_at_bridge(&mut self, pit_only: bool, events: &mut Vec<GameEvent>) -> bool {
+    fn dig_at_bridge(&mut self, at: Coord, pit_only: bool, events: &mut Vec<GameEvent>) -> bool {
         if pit_only {
             say(events, Messages::drawbridge_too_hard(self.locale));
+        } else {
+            let bridge = self.find_drawbridge(at).unwrap_or(at);
+            self.destroy_drawbridge(bridge, events);
         }
         !pit_only
     }

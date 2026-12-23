@@ -93,6 +93,7 @@ fn hero(t: &Trace) -> SimulationWorld {
     w.ident = 48;
     for id in w.invent() {
         let item = &mut w.arena.items[id];
+        item.buc = Buc::Uncursed;
         if item.name == "food ration" {
             (item.quantity, item.weight) = (1, 20);
         }

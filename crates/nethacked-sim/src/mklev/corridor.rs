@@ -72,7 +72,6 @@ impl SimulationWorld {
 
     /// C `join(a, b, nxcor)`: a corridor from room `a` to room `b` with a door at each end;
     /// `nxcor`, one of the extra ones, may stop short.
-    // not modelled: an arboreal level's corridors of floor (M6b)
     // C: mklev.c join
     fn join(&mut self, a: usize, b: usize, nxcor: bool, events: &mut Vec<GameEvent>) {
         let (croom, troom) = (self.level.rooms[a], self.level.rooms[b]);
@@ -101,8 +100,12 @@ impl SimulationWorld {
             return;
         }
         let dest = (tt.0 - dx, tt.1 - dy);
-        let (dug, npoints) =
-            self.dig_corridor((xx + dx, yy + dy), dest, nxcor, &Tile::Corr, &Tile::Stone);
+        let floor = match self.level.flags.arboreal {
+            true => Tile::Room,
+            false => Tile::Corr,
+        };
+        let org = (xx + dx, yy + dy);
+        let (dug, npoints) = self.dig_corridor(org, dest, nxcor, &floor, &Tile::Stone);
         if npoints > 0 && (self.okdoor(xx, yy) || !nxcor) {
             self.dodoor(at(xx, yy), a, events);
         }

@@ -312,12 +312,7 @@ pub fn try_zap_with_survivor<E>(
             let tile = geography.tile(coord)?;
             if resolved_id == Some(ItemKindId::WAN_STRIKING) {
                 if matches!(tile, Tile::Drawbridge { .. }) {
-                    let _ = nethacked_core::endgame::destroy_drawbridge();
-                    geography.collapse_drawbridge(coord)?;
                     geography.disclose(Disclosure::DrawbridgeDestroyed(coord))?;
-                    events.extend(message(nethacked_i18n::Messages::drawbridge_collapse(
-                        session.locale,
-                    )));
                     break;
                 } else if let Tile::Door { state, .. } = tile {
                     // lock.c doorlock: only a closed door breaks; the shop door's add_damage and pay_for_damage are `zap_discloses`'s

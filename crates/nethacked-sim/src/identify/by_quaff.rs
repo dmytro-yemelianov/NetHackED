@@ -142,9 +142,8 @@ impl SimulationWorld {
     // C: potion.c peffect_levitation
     fn rise_to_the_ceiling(&mut self, seen: bool, events: &mut Vec<GameEvent>) -> Option<Quaffed> {
         let here = self.hero_coord();
-        let tile = self.level.get_tile(here);
-        if let Tile::Stairs { up: true } | Tile::BranchStairs { up: true, .. } = tile {
-            return Some(self.doup_by_potion(&tile.clone(), seen, events));
+        if self.stairway_at(here).is_some_and(|s| s.up) {
+            return Some(self.doup_by_potion(seen, events));
         }
         if !self.has_ceiling() {
             return None;
@@ -167,7 +166,7 @@ impl SimulationWorld {
     /// [`Self::answer_climb`] goes on from there. The potion takes the time,
     /// not the stairs.
     // C: do.c doup
-    fn doup_by_potion(&mut self, tile: &Tile, seen: bool, events: &mut Vec<GameEvent>) -> Quaffed {
+    fn doup_by_potion(&mut self, seen: bool, events: &mut Vec<GameEvent>) -> Quaffed {
         let energy = self.scheduler.hero_energy;
         let mut quaffed = Quaffed::Shown;
         if self.u_rooted(events) {
@@ -175,7 +174,7 @@ impl SimulationWorld {
         }
         if !self.on_first_level() {
             events.extend(self.handle_ascend());
-        } else if !self.doup_too_heavy(tile, events) {
+        } else if !self.doup_too_heavy(events) {
             self.ask_climb(Some(seen));
             quaffed = Quaffed::Asked;
         }

@@ -20,9 +20,12 @@ mod walk;
 
 use replay::replay_all;
 use walk::{at, drop_at, give, grant, put_hero, room, set_trap, spawn};
+
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
+#[path = "support/made.rs"]
+mod support_made;
 
 #[test]
 fn every_mfndpos_of_the_traces() {
@@ -332,7 +335,7 @@ fn a_digger_near_the_hero_wants_a_weapon() {
     let far = spawn(&mut w, M::DWARF, at(17, 10));
     assert_eq!(w.mon_allowflags(near) & ALLOW_DIG, 0);
     assert_eq!(w.mon_allowflags(far) & ALLOW_DIG, ALLOW_DIG);
-    w.current_branch = BranchId::RogueLevel;
+    support_made::stand_at(&mut w, "rogue");
     assert_eq!(w.mon_allowflags(far) & ALLOW_DIG, 0);
 }
 

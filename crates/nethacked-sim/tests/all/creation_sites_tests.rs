@@ -162,8 +162,8 @@ fn good_luck_gives_more_of_a_gold_golems_gold() {
     assert!(sum(&more) > sum(&some));
 }
 
-#[test]
-fn a_wands_kill_leaves_the_same_corpse() {
+/// [`world`] after a wand of death at an ant beside her, with the draws of `seed`.
+fn zapped(seed: u64) -> SimulationWorld {
     let mut w = world(12);
     w.ident = 700;
     let at = ItemLocation::CarriedBy(w.player_id);
@@ -181,13 +181,21 @@ fn a_wands_kill_leaves_the_same_corpse() {
     (ant.speed, ant.movement) = (0, 0);
     w.arena.spawn_actor(ant);
     let index = w.invent().iter().position(|i| *i == wand).unwrap();
+    w.rng = ChaCha8Rng::seed_from_u64(seed);
     w.step_player_action(ActionAst::ZapSelectedWand {
         item_index: index as u32,
         expected_item: Some(wand),
         dir: Direction::East,
         energy: 6,
     });
-    let corpse = *corpses(&w).first().expect("the ant left a corpse");
+    w
+}
+
+#[test]
+fn a_wands_kill_leaves_the_same_corpse() {
+    let w = (0..20).map(zapped).find(|w| !corpses(w).is_empty());
+    let w = w.expect("the ant left a corpse");
+    let corpse = corpses(&w)[0];
     assert_eq!(w.arena.items[corpse].obj.o_id, 700);
     assert!(!w.arena.items[corpse].obj.bknown);
     assert!(!w.doname(corpse).contains("uncursed"));

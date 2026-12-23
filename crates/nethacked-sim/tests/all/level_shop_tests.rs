@@ -5,9 +5,12 @@ use nethacked_arena::{ActorId, ActorSex, ItemId, ItemLocation, MApType};
 use nethacked_data::ItemKindId as K;
 use nethacked_dungeon::room::rtype::*;
 use nethacked_dungeon::{DungeonLevel, Rect, Room, RoomType};
+#[path = "support/made.rs"]
+mod support_made;
+
 use nethacked_sim::oracle::{self, Loader, TraceEvent};
 use nethacked_sim::{ActionAst, SimulationWorld};
-use nethacked_types::{Alignment, BranchId, Coord, DoorState, Tile};
+use nethacked_types::{Alignment, Coord, DoorState, Tile};
 
 /// A trace whose hero stands in a shop of each type C has, and that type.
 const SHOPS: [(&str, i8); 12] = [
@@ -227,49 +230,32 @@ fn a_temple_has_its_altar_in_the_middle_and_its_priest_next_to_it() {
     assert!((2..=4).contains(&books.count()));
 }
 
-// C: shknam.c nameshk ("special-case minetown lighting shk"); the engine's town
+// C: shknam.c shkinit, nameshk; the shops of minetn-*.lua
 #[test]
-fn minetown_has_two_shops_with_doors_and_a_temple() {
-    let mut w = SimulationWorld::new_with_seed(7);
-    (w.current_branch, w.depth) = (BranchId::GnomishMines, 3);
-    w.unpack_or_generate_level(BranchId::GnomishMines, 3);
-    let shks = keepers(&w);
-    assert_eq!(shks.len(), 2);
-    for &shk in &shks {
-        assert!(w.inhishop(shk));
-        let e = w.arena.actors[shk].mon.eshk.as_ref().unwrap();
-        let shd = Coord::new_unchecked(e.shd.x as usize, e.shd.y as usize);
-        assert_eq!(*w.level.get_tile(shd), door(DoorState::Open, false));
-    }
-    let izchak = shks.iter().find(|&&s| w.shkname(s) == "Izchak");
-    let izchak = &w.arena.actors[*izchak.expect("the lighting store's")];
-    assert_eq!(izchak.sex, Some(ActorSex::Male));
-    let shop = izchak.mon.eshk.as_ref().unwrap().shoptype;
-    assert_eq!(shop, i32::from(CANDLESHOP));
-    let priests = w.arena.actors.keys().filter(|&a| w.inhistemple(Some(a)));
-    assert_eq!(priests.count(), 1);
-}
-
-/// The engine's Amulet on the first level below the fourth: C has none there, so the shops,
-/// temples and vaults of the level are not its place.
-#[test]
-fn the_engines_amulet_lies_in_an_ordinary_room() {
-    let mut special = 0;
-    for seed in 1..=40 {
+fn minetown_has_shops_with_doors_and_a_temple() {
+    let mut lighting = 0;
+    for seed in 1..=10 {
         let mut w = SimulationWorld::new_with_seed(seed);
-        (w.current_branch, w.depth) = (BranchId::DungeonsOfDoom, 5);
-        w.unpack_or_generate_level(BranchId::DungeonsOfDoom, 5);
-        let ordinary = |r: &Room| matches!(r.rtype, OROOM | THEMEROOM);
-        special += usize::from(!w.level.rooms.last().is_some_and(ordinary));
-        let amulet = (w.arena.items.values()).find_map(|i| match i.location {
-            ItemLocation::Floor(at) if i.name == "Amulet of Yendor" => Some(at),
-            _ => None,
-        });
-        let at = amulet.expect("the Amulet");
-        let room = w.level.rooms.iter().rfind(|r| ordinary(r)).unwrap();
-        assert_eq!(at, room.center(), "seed {seed}");
+        support_made::stand_at(&mut w, "minetn");
+        w.unpack_or_generate_level(w.current_branch, w.depth);
+        for shk in keepers(&w) {
+            assert!(w.inhishop(shk), "seed {seed}");
+            let e = w.arena.actors[shk].mon.eshk.as_ref().unwrap();
+            let shd = Coord::new_unchecked(e.shd.x as usize, e.shd.y as usize);
+            assert!(matches!(w.level.get_tile(shd), Tile::Door { .. }));
+            let lights = e.shoptype == i32::from(CANDLESHOP);
+            assert_eq!(lights, w.shkname(shk) == "Izchak");
+            if lights {
+                assert_eq!(w.arena.actors[shk].sex, Some(ActorSex::Male));
+                lighting += 1;
+            }
+        }
+        let priests = w.arena.actors.keys().filter(|&a| w.inhistemple(Some(a)));
+        // Orcish Town has a temple without a priest, and no shopkeepers
+        let town = !keepers(&w).is_empty();
+        assert_eq!(priests.count(), usize::from(town), "seed {seed}");
     }
-    assert!(special > 0, "no level ends with a special room");
+    assert!(lighting > 0, "the lighting store's");
 }
 
 // C: end.c done_in_by

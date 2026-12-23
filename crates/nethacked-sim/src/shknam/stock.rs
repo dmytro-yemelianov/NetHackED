@@ -140,8 +140,12 @@ impl SimulationWorld {
                 self.mkshobj_at(shop, at, stockcount == specialspot, events);
             }
         }
-        // not modelled: Orcus's ghost town, on_level of the orcus_level: its shop_keeper goes
-        // by mongone (M6b)
+        // hack for Orcus's level: it's a ghost town, get rid of shopkeepers
+        if self.at_level(self.dungeon.topology.orcus_level) {
+            if let Some(shkp) = self.shop_keeper(rmno) {
+                self.mongone(shkp, events);
+            }
+        }
         self.level.flags.has_shop = true;
     }
 

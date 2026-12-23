@@ -47,7 +47,7 @@ impl SimulationWorld {
     // C: mkroom.c somexy
     pub(crate) fn somexy_at(&mut self, room: &Room, x: &mut i32, y: &mut i32) -> bool {
         if room.irregular {
-            let i = i32::from(room.roomnoidx) + i32::from(ROOMOFFSET);
+            let i = self.room_index(room) as i32 + i32::from(ROOMOFFSET);
             let of_room = |w: &Self, x: i32, y: i32| {
                 let sq = w.level.sq(Coord::new_unchecked(x as usize, y as usize));
                 !sq.edge && i32::from(sq.roomno) == i
@@ -71,6 +71,14 @@ impl SimulationWorld {
             return true;
         }
         self.somexy_beside_subrooms(room, x, y)
+    }
+
+    /// C `croom - svr.rooms`: where the room is among the level's. `sort_rooms` moves the
+    /// rooms and leaves each its old `roomnoidx`.
+    fn room_index(&self, room: &Room) -> usize {
+        let mut rooms = self.level.rooms.iter();
+        let at = rooms.position(|r| r.roomnoidx == room.roomnoidx);
+        at.unwrap_or(room.roomnoidx as usize)
     }
 
     /// `somexy` in a room with subrooms: a square that is no wall and in none of them.

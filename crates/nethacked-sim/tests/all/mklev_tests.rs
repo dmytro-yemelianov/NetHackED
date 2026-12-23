@@ -6,6 +6,7 @@ mod isaac64;
 use isaac64::Isaac64;
 use nethacked_arena::ItemLocation;
 use nethacked_dungeon::DungeonLevel;
+use nethacked_sim::oracle::isaac64::splitmix;
 use nethacked_sim::oracle::{self, Loader, TraceEvent};
 use nethacked_sim::SimulationWorld;
 use nethacked_types::Tile;
@@ -21,19 +22,6 @@ const TRACES: [&str; 6] = [
 
 /// C's `VAULT` room type.
 const VAULT: i8 = 4;
-
-/// The oracle kit's seeds (rnglog.patch, `sys_random_seed`): a splitmix64 stream from the
-/// trace's seed, one number per `init_random` and `reseed_random`.
-fn splitmix(seed: u64) -> impl Iterator<Item = u64> {
-    let mut state = seed;
-    std::iter::repeat_with(move || {
-        state = state.wrapping_add(0x9E37_79B9_7F4A_7C15);
-        let mut z = state;
-        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-        z ^ (z >> 31)
-    })
-}
 
 /// The core draws of the `n`th `mklev` of the trace: the game seeds the core and display RNGs
 /// once, and `mklev` reseeds both as it starts and as it ends.
@@ -57,7 +45,7 @@ fn seed_of(name: &str) -> u64 {
     line.trim().parse().unwrap()
 }
 
-/// Each level the trace dumps, as the loader reads it.
+/// Each level the trace dumps, as the loader reads it, in the dungeon of its game
 pub fn c_levels(name: &str) -> Vec<SimulationWorld> {
     let t = oracle::load(name);
     let mut l = Loader::new(&t);
@@ -75,6 +63,10 @@ pub fn c_levels(name: &str) -> Vec<SimulationWorld> {
     if fresh {
         l.end_group();
         out.push(l.world);
+    }
+    // these games make rooms without themes
+    for dungeon in out.iter_mut().flat_map(|w| &mut w.dungeon.dungeons) {
+        dungeon.themerms.clear();
     }
     out
 }
@@ -128,7 +120,7 @@ fn the_rooms_of_each_trace_level_are_c_rooms() {
         for (n, c) in c_levels(name).iter().enumerate() {
             let mut w = bare(c, mklev_draws(seed_of(name), n).split_off(2));
             w.init_rect();
-            w.makerooms();
+            w.makerooms(&mut Vec::new());
             w.sort_rooms();
             assert_eq!(room_lines(&w), room_lines(c), "{name} level {}", c.depth);
         }
@@ -140,9 +132,6 @@ fn the_rooms_of_each_trace_level_are_c_rooms() {
 enum Stop {
     /// C's level to that loop: its map, rooms, doors and stairs.
     None,
-    /// The engine's Sokoban on depth 4, where C has no branch: `mk_knox_portal` draws in C
-    /// and not in the port, so the vault's teleporter niche and later doors part.
-    KnoxPortal,
     /// The rooms only: the plain traces' C makes no corridor (F198).
     Rooms,
 }
@@ -151,7 +140,6 @@ enum Stop {
 fn stop(name: &str, depth: usize) -> Stop {
     match (name, depth) {
         (n, _) if n.starts_with("level-plain") => Stop::Rooms,
-        ("level-door-03", 4) => Stop::KnoxPortal,
         _ => Stop::None,
     }
 }
@@ -187,7 +175,6 @@ fn c_stairs(name: &str) -> Vec<Vec<String>> {
         } else if let Some(rest) = line.strip_prefix("level stair ") {
             let f: Vec<&str> = rest.split(' ').collect();
             let to = f[3].trim_start_matches("to=");
-            let to = if to.starts_with("0,") { to } else { "branch" };
             out.last_mut()
                 .unwrap()
                 .push(format!("{} {} {to} {}", f[0], f[1], f[4]));
@@ -196,37 +183,24 @@ fn c_stairs(name: &str) -> Vec<Vec<String>> {
     out
 }
 
-/// The level's stairways, first to last: a branch's (into another dungeon: the engine's
-/// numbers of dungeons are not C's) by its place only.
+/// The level's stairways, first to last.
 fn stair_lines(w: &SimulationWorld) -> Vec<String> {
     let line = |s: &nethacked_dungeon::Stairway| {
-        let to = match s.tolev.0 {
-            0 => format!("{},{}", s.tolev.0, s.tolev.1),
-            _ => "branch".to_string(),
-        };
+        let to = format!("{},{}", s.tolev.0, s.tolev.1);
         let t = u8::from(s.u_traversed);
         format!("{},{} up={} {to} traversed={t}", s.sx, s.sy, u8::from(s.up))
     };
     w.level.stairs.iter().map(line).collect()
 }
 
-/// The squares whose kind differs, but those of a branch's stairs (`skip`) and, with
-/// `doors`, a door's.
-fn map_diffs(
-    w: &SimulationWorld,
-    c: &SimulationWorld,
-    skip: &[String],
-    doors: bool,
-) -> Vec<String> {
+/// The squares whose kind differs.
+fn map_diffs(w: &SimulationWorld, c: &SimulationWorld) -> Vec<String> {
     let mut out = Vec::new();
     for y in 0..21 {
         for x in 1..80 {
             let at = nethacked_types::Coord::new_unchecked(x, y);
             let (g, e) = (kind(w.level.get_tile(at)), kind(c.level.get_tile(at)));
-            // a niche has its door and its secret corridor
-            let door = |k: char| "+Ss".contains(k);
-            let skipped = skip.iter().any(|s| s.starts_with(&format!("{x},{y} ")));
-            if g != e && !skipped && !(doors && (door(g) || door(e))) {
+            if g != e {
                 out.push(format!("{x},{y} got '{g}' C '{e}'"));
             }
         }
@@ -234,15 +208,13 @@ fn map_diffs(
     out
 }
 
-/// The rooms by their place, with their kind unless `do_mkroom` chose it.
-fn rooms_of(w: &SimulationWorld, rtype: bool) -> Vec<String> {
+/// The rooms by their place, with their kind.
+fn rooms_of(w: &SimulationWorld) -> Vec<String> {
     let line = |r: &nethacked_dungeon::Room| {
         let (lx, hx, ly, hy) = (r.x1 + 1, r.x2 - 1, r.y1 + 1, r.y2 - 1);
-        let special = r.rtype != 0 && r.rtype != VAULT;
-        let rtype = if rtype || !special { r.rtype } else { 0 };
         format!(
-            "lx={lx:02} hx={hx} ly={ly:02} hy={hy} rlit={} rtype={rtype}",
-            r.rlit
+            "lx={lx:02} hx={hx} ly={ly:02} hy={hy} rlit={} rtype={}",
+            r.rlit, r.rtype
         )
     };
     let mut lines: Vec<String> = w.level.rooms.iter().map(line).collect();
@@ -267,34 +239,11 @@ fn each_trace_level_is_c_level_to_the_loop_that_fills_each_room() {
                 assert_eq!(room_lines(&w), room_lines(c), "{at}");
                 continue;
             }
-            assert_eq!(
-                rooms_of(&w, stop == Stop::None),
-                rooms_of(c, stop == Stop::None),
-                "{at}"
-            );
+            assert_eq!(rooms_of(&w), rooms_of(c), "{at}");
             let (got, exp) = (stair_lines(&w), &stairs[n]);
-            let ours = |v: &[String]| {
-                v.iter()
-                    .filter(|s| !s.contains("branch"))
-                    .cloned()
-                    .collect::<Vec<_>>()
-            };
-            if stop == Stop::None {
-                // the engine's Sokoban is on depth 4, where C has no branch (M6b)
-                let sokoban = c.depth == 4 && !exp.iter().any(|s| s.contains("branch"));
-                let got = if sokoban { ours(&got) } else { got.clone() };
-                assert_eq!(&got, exp, "{at}");
-                assert_eq!(w.level.doors, c.level.doors, "{at}");
-            } else {
-                assert_eq!(ours(&got), ours(exp), "{at}");
-            }
-            let skip: Vec<String> = got
-                .iter()
-                .chain(exp)
-                .filter(|s| s.contains("branch"))
-                .cloned()
-                .collect();
-            let diffs = map_diffs(&w, c, &skip, stop == Stop::KnoxPortal);
+            assert_eq!(&got, exp, "{at}");
+            assert_eq!(w.level.doors, c.level.doors, "{at}");
+            let diffs = map_diffs(&w, c);
             assert!(diffs.is_empty(), "{at}: {diffs:?}");
         }
     }

@@ -25,6 +25,9 @@ use nethacked_sim::{
 };
 use nethacked_types::{Alignment, BranchId, Buc, Locale};
 
+#[path = "support/made.rs"]
+mod support_made;
+
 const WIZARD_ONLY: [&str; 3] = ["Die?", "Save bones?", "Dump core?"];
 
 /// The trace's hero: a neutral human female Valkyrie named "wizard", with
@@ -652,6 +655,7 @@ fn overview_heading_and_mark_as_c() {
         w.stored_levels
             .push(((BranchId::DungeonsOfDoom, 1), stored));
         w.depth = 2;
+        w.dungeon.dungeons[0].dunlev_ureached = 2;
     });
     assert_eq!(
         overview(&mut s),
@@ -675,6 +679,7 @@ fn overview_heading_and_mark_as_c() {
 fn a_branch_is_told_by_its_depth() {
     let in_branch = |branch, level, before: &[(BranchId, usize)]| {
         died_with(|w| {
+            support_made::made(w);
             for at in before {
                 let stored = StoredLevel {
                     tmstamp: 0,
@@ -683,6 +688,9 @@ fn a_branch_is_told_by_its_depth() {
                     items: Vec::new(),
                 };
                 w.stored_levels.push((*at, stored));
+            }
+            for &(b, l) in before.iter().chain(&[(branch, level)]) {
+                w.dungeon.dungeons[b as usize].dunlev_ureached = l as i16;
             }
             (w.current_branch, w.depth) = (branch, level);
         })
@@ -706,10 +714,11 @@ fn a_branch_is_told_by_its_depth() {
     has(&all, "   Level 5: <- You were here.");
     has(&all, " You were in the Gnomish Mines, on level 5.");
 
-    let mut s = in_branch(BranchId::Sokoban, 2, &[(BranchId::Sokoban, 1)]);
+    let mut s = in_branch(BranchId::Sokoban, 2, &[(BranchId::Sokoban, 4)]);
     let all = pages(&mut s);
-    has(&all, "Sokoban: levels 3 up to 2");
-    has(&all, "   Level 2: <- You were here.");
+    // she entered it 6 deep, at its fourth level
+    has(&all, "Sokoban: levels 6 up to 4");
+    has(&all, "   Level 4: <- You were here.");
 }
 
 // C: topten.c outentry: the Planes by name, in the player's language.

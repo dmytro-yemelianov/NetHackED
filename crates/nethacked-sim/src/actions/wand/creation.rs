@@ -3,32 +3,29 @@
 
 use nethacked_arena::{ActorRecord, ItemId};
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_types::BranchId;
+use nethacked_data::generation::MonsterGenContext;
 
 use crate::actions::wand_legacy::turn_to_dust;
 use crate::events::GameEvent;
-use crate::makemon::gen_context;
 use crate::world::SimulationWorld;
 
 pub(super) fn birth_context(
     player: Option<&ActorRecord>,
     turn: u64,
-    branch: BranchId,
-    level_difficulty: i32,
-    in_mklev: bool,
+    births: MonsterGenContext,
 ) -> (
     nethacked_data::containers::ContainerContext,
-    nethacked_data::generation::MonsterGenContext,
+    MonsterGenContext,
 ) {
     let hero_level = player.map_or(1, |p| p.level);
     (
         nethacked_data::containers::ContainerContext {
             hero_level,
-            level_difficulty: level_difficulty as u32,
+            level_difficulty: births.level_difficulty as u32,
             moves: turn,
-            in_mklev,
+            in_mklev: false,
         },
-        gen_context(branch, level_difficulty, hero_level),
+        births,
     )
 }
 

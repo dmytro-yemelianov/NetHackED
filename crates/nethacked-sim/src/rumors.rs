@@ -1,0 +1,53 @@
+//! The texts C picks by chance (rumors.c `getrumor`, engrave.c `random_engraving`).
+
+use nethacked_data::rumors::{
+    ENGRAVINGS, ENGRAVINGS_SIZE, FALSE_RUMORS, FALSE_RUMORS_SIZE, TRUE_RUMORS, TRUE_RUMORS_SIZE,
+};
+
+use crate::grave::{get_rnd_line, MD_PAD_RUMORS};
+use crate::world::SimulationWorld;
+
+/// What a rumor that speaks of its fortune cookie starts with.
+const COOKIE_MARKER: &str = "[cookie] ";
+
+impl SimulationWorld {
+    /// C `getrumor(truth, rumor_buf, exclude_cookie)`: a rumor, true for 1, false for -1,
+    /// either for 0; with `exclude_cookie` none that speaks of its cookie.
+    // not modelled: the wisdom a rumor read in play exercises: only graffiti ask here (M7)
+    // C: rumors.c getrumor
+    pub(crate) fn getrumor(&mut self, truth: i32, exclude_cookie: bool) -> &'static str {
+        let mut count = 0;
+        loop {
+            // input 1, 0, -1; 1 or 2 is a true one, 0 or -1 a false one
+            let (lines, size) = match truth + self.rn2(2) as i32 {
+                1.. => (TRUE_RUMORS, TRUE_RUMORS_SIZE),
+                _ => (FALSE_RUMORS, FALSE_RUMORS_SIZE),
+            };
+            let rumor = get_rnd_line(lines, size, |n| self.rn2(n), MD_PAD_RUMORS);
+            let again = count < 50 && exclude_cookie && rumor.starts_with(COOKIE_MARKER);
+            count += 1;
+            if !again {
+                return match exclude_cookie {
+                    true => rumor,
+                    false => rumor.strip_prefix(COOKIE_MARKER).unwrap_or(rumor),
+                };
+            }
+        }
+    }
+
+    /// C `random_engraving(outbuf, pristine_copy)`: a rumor or a line of the engravings, with
+    /// a quarter of it worn away; and the text as it was.
+    // C: engrave.c random_engraving
+    pub(crate) fn random_engraving(&mut self) -> (String, &'static str) {
+        let mut pristine = "";
+        if self.rn2(4) != 0 {
+            pristine = self.getrumor(0, true);
+        }
+        if pristine.is_empty() {
+            let rng = |n| self.rn2(n);
+            pristine = get_rnd_line(ENGRAVINGS, ENGRAVINGS_SIZE, rng, MD_PAD_RUMORS);
+        }
+        let worn = self.wipeout_text(pristine, (pristine.len() / 4) as u32, 0);
+        (worn, pristine)
+    }
+}

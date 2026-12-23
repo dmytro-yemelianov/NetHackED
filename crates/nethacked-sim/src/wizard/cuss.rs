@@ -96,6 +96,9 @@ impl SimulationWorld {
             "demon_cuss" => DEMON_CUSS,
             _ => return,
         };
+        // com_pager_core's Lua state runs nhlib.lua, which shuffles `align`
+        self.rn2(3);
+        self.rn2(2);
         let text = texts[self.rn2(texts.len() as u32) as usize];
         self.deliver_by_pline(text, events);
     }

@@ -108,6 +108,8 @@ pub struct AttackGlobals {
     pub no_of_wizards: u32,
     /// C `svc.context.mon_moving` (context.h:165): it is the monsters' turn to move.
     pub mon_moving: bool,
+    /// C `in_tele_trap` (teleport.c:1497): the hero is being sent by a teleportation trap.
+    pub in_tele_trap: bool,
     /// C `svc.context.made_amulet` (context.h:164): the Amulet of Yendor has been made.
     pub made_amulet: bool,
     /// C `iflags.last_msg` (flag.h:282), kept across commands.

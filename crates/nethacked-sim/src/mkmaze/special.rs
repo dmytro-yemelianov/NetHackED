@@ -80,14 +80,13 @@ impl SimulationWorld {
     // C: mkmaze.c fixup_special
     fn fixup_place(&mut self, events: &mut Vec<GameEvent>) {
         let uz = self.u_uz();
-        let on = |lev| self.made_dungeon().is_some_and(|d| d.is_level(uz, lev));
         let top = &self.dungeon.topology;
-        if on(top.medusa_level) {
+        if self.at_level(top.medusa_level) {
             self.medusa_statues();
         } else if (self.role_named("Priest") && self.In_quest(uz)) || self.Is_stronghold() {
             // less chance for undead corpses (lured from lower morgues)
             self.level.flags.graveyard = true;
-        } else if on(top.baalzebub_level) {
+        } else if self.at_level(top.baalzebub_level) {
             // custom wallify the "beetle" potion of the level
             self.baalz_fixup(events);
         } else if self.In_mines(uz) && self.making_mut().ransacked {

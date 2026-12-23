@@ -6,6 +6,8 @@
 //! draws. The rest is called with the arguments of C's callers, in the store of
 //! `shk_keeper_tests` (x 19-23, y 3-5, its door at (21,6)).
 
+#[path = "support/made.rs"]
+mod support_made;
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_core::Reply;
 use nethacked_data::{create_item_record, create_monster_record, ItemKindId as K};
@@ -568,7 +570,7 @@ fn an_impact_on_the_stairs_drops_the_goods_and_the_hero_owes_for_them() {
     let mut events = Vec::new();
     w.impact_drop(None, c, 0, &mut events);
     assert!(events.is_empty(), "nothing leads down from here");
-    w.level.set_tile(c, Tile::Stairs { up: false });
+    support_made::stairs_at(&mut w, c, false);
     // the top one falls, the other stays
     tape(&mut w, &[("rn2", 3, 0), ("rn2", 3, 1)]);
     let debit = eshk(&mut w, shk).debit;
@@ -591,7 +593,7 @@ fn an_impact_on_the_stairs_drops_the_goods_and_the_hero_owes_for_them() {
 fn goods_that_fall_while_she_is_out_of_the_shop_are_stolen() {
     let (mut w, shk) = keeper_at_post();
     let c = empty_spot(&w);
-    w.level.set_tile(c, Tile::Stairs { up: false });
+    support_made::stairs_at(&mut w, c, false);
     let rock = put(&mut w, K::ROCK, c);
     put(&mut w, K::DAGGER, c);
     let boulder = put(&mut w, K::BOULDER, c);

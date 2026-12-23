@@ -7,7 +7,7 @@ use nethacked_arena::ActorId;
 use nethacked_data::mondata;
 use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
-use nethacked_types::{BranchId, Coord, LevelRegionType, Tile, COLNO, ROWNO};
+use nethacked_types::{Coord, LevelRegionType, Tile, COLNO, ROWNO};
 
 use crate::mon_types::MmFlags;
 use crate::props::accessible_at;
@@ -45,12 +45,6 @@ impl SimulationWorld {
 // C: mon.c m_in_air
 fn m_in_air(mdat: &MonsterDef) -> bool {
     mondata::is_flyer(mdat) || mondata::is_floater(mdat)
-}
-
-/// Whether the dungeon has the `hellish` flag (dungeon.lua): Gehennom with the
-/// Wizard's Tower, and not Vlad's.
-pub(crate) fn hellish(branch: BranchId) -> bool {
-    matches!(branch, BranchId::Gehennom | BranchId::WizardsTower)
 }
 
 impl SimulationWorld {
@@ -341,7 +335,7 @@ impl SimulationWorld {
         if (altar && mdat.glyph == 'V') || self.sobj_at(K::SCR_SCARE_MONSTER, c) {
             return true;
         }
-        let weak = self.inhell() || self.current_branch == BranchId::ElementalPlanes;
+        let weak = self.inhell() || self.in_endgame();
         if weak || mdat.id == Some(M::MINOTAUR) || !mondata::haseyes(mdat) {
             return false;
         }

@@ -15,7 +15,7 @@ impl SimulationWorld {
     pub(crate) fn back_on_ground(&mut self, rescued: bool, events: &mut Vec<GameEvent>) {
         let over = self.levitation() || self.flying();
         let here = self.hero_coord();
-        // not modelled: ice_descr, "thin ice" by the time it has left (M6b);
+        // not modelled: ice_descr, "thin ice" by the time it has left (M6c);
         // flags.verbose off, "Back" (M8)
         let surf = match self.level.get_tile(here).is_ice() {
             true => "ice",

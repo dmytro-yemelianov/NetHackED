@@ -323,26 +323,35 @@ fn a_random_level_teleport_in_sokoban_is_bound_by_its_entry() {
 #[test]
 fn the_floor_of_a_special_level_is_hard() {
     use nethacked_data::RoleId::{Monk, Rogue, Valkyrie};
-    for (branch, depth, role, hard) in [
-        (BranchId::Gehennom, 1, Valkyrie, true),
-        (BranchId::Gehennom, 2, Valkyrie, false),
-        (BranchId::Gehennom, 6, Valkyrie, true),
-        (BranchId::Quest, 1, Valkyrie, true),
-        (BranchId::Quest, 1, Monk, true),
-        (BranchId::Quest, 2, Valkyrie, true),
-        (BranchId::Quest, 2, Monk, false),
-        (BranchId::Quest, 2, Rogue, false),
-        (BranchId::Quest, 3, Valkyrie, false),
-        (BranchId::Sokoban, 1, Valkyrie, true),
-        (BranchId::Sokoban, 2, Valkyrie, false),
-        (BranchId::GnomishMines, 3, Valkyrie, false),
-        (BranchId::DungeonsOfDoom, 3, Valkyrie, false),
+    // of the level: "x-strt" is the Quest's of the role
+    for (name, below, role, hard) in [
+        ("valley", 0, Valkyrie, true),
+        ("valley", 1, Valkyrie, false),
+        ("sanctum", 0, Valkyrie, true),
+        ("wizard1", 0, Valkyrie, true),
+        ("x-strt", 0, Valkyrie, true),
+        ("x-strt", 0, Monk, true),
+        ("x-loca", 0, Valkyrie, true),
+        ("x-loca", 0, Monk, false),
+        ("x-loca", 0, Rogue, false),
+        ("x-goal", 0, Valkyrie, false),
+        ("soko1", 0, Valkyrie, false),
+        ("soko4", 0, Valkyrie, true),
+        ("minend", 0, Valkyrie, false),
+        ("oracle", 0, Valkyrie, false),
+        ("tower1", 0, Valkyrie, true),
+        ("earth", 0, Valkyrie, true),
     ] {
-        let mut w = SimulationWorld::new_with_seed(1);
-        w.role_id = Some(role);
-        (w.current_branch, w.depth) = (branch, depth);
+        let config = crate::CharacterConfig {
+            role,
+            ..Default::default()
+        };
+        let mut w = SimulationWorld::new_with_character(1, config);
+        made::stand_at(&mut w, name);
+        w.depth += below;
+        let (branch, depth) = (w.current_branch, w.depth);
         w.unpack_or_generate_level(branch, depth);
-        let at = (branch, depth, role);
+        let at = (name, below, role);
         assert_eq!(w.level.flags.hardfloor, hard, "{at:?}");
         assert!(!(hard && w.can_dig_down()), "{at:?}");
     }

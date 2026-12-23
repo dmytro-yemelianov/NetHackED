@@ -1,4 +1,5 @@
 use super::*;
+use nethacked_data::ItemKindId;
 use nethacked_types::{Buc, Coord};
 
 /// A level the hero left comes back through `spawn_actor`/`spawn_item`, so a

@@ -4,6 +4,8 @@
 //! `choke_dialogue`), at the public API, and the `ring-levitation` and
 //! `amulet-strangulation` traces replayed.
 
+#[path = "support/made.rs"]
+mod support_made;
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::{objclass, CharacterConfig, ItemKindId as K, ObjIdx, Prop, RaceId, RoleId};
 use nethacked_sim::oracle::{self, Trace};
@@ -130,7 +132,7 @@ fn levitation_ring_floats_and_lands() {
 fn levitating_cannot_go_down() {
     let mut w = naked();
     let here = w.hero_coord();
-    w.level.set_tile(here, Tile::Stairs { up: false });
+    support_made::stairs_at(&mut w, here, false);
     let ring = carry(&mut w, K::RIN_LEVITATION, Buc::Uncursed);
     put_on(&mut w, ring, Some(RingHand::Left));
     let (depth, before) = (w.depth, clock(&w));
@@ -364,7 +366,8 @@ fn unidentified(w: &mut SimulationWorld, id: ItemId) {
 fn ring_levitation_replays_the_trace() {
     let t = oracle::load("ring-levitation");
     let mut w = trace_world(&t);
-    w.level.set_tile(w.hero_coord(), Tile::Stairs { up: false });
+    let way = w.hero_coord();
+    support_made::stairs_at(&mut w, way, false);
     let ring = carry(&mut w, K::RIN_LEVITATION, Buc::Uncursed);
     unidentified(&mut w, ring);
     // the trace's game shows levitation as a granite ring

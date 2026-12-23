@@ -46,9 +46,7 @@ impl SimulationWorld {
     /// C `Is_medusa_level(&u.uz)`.
     // C: dungeon.h Is_medusa_level
     pub(super) fn on_medusa_level(&self) -> bool {
-        let uz = self.u_uz();
-        self.made_dungeon()
-            .is_some_and(|d| d.is_level(uz, d.topology.medusa_level))
+        self.at_level(self.dungeon.topology.medusa_level)
     }
 
     /// Medusa's statue is a petrified monster: one that does not resist stone, with what it
@@ -90,16 +88,21 @@ impl SimulationWorld {
         Some(was)
     }
 
+    /// C `is_mines_prize(o) || is_soko_prize(o)` (obj.h:435): the prize of the Mines' end or of
+    /// Sokoban, that the hero has not had yet.
+    pub(crate) fn is_achievement_prize(&self, otmp: ItemId) -> bool {
+        let oid = self.arena.items[otmp].obj.o_id;
+        let prize = &self.achieveo;
+        oid != 0 && (oid == prize.mines_prize_oid || oid == prize.soko_prize_oid)
+    }
+
     /// The object is the prize of the Mines' end or of Sokoban; it merges with nothing until
     /// the hero has it.
     // C: part of create_object (sp_lev.c)
     pub(super) fn achievement_prize(&mut self, otmp: ItemId) {
-        let uz = self.u_uz();
-        let (mines, soko) = self.made_dungeon().map_or((false, false), |d| {
-            let topology = &d.topology;
-            let mines = d.is_level(uz, topology.mineend_level);
-            (mines, d.is_level(uz, topology.sokoend_level))
-        });
+        let top = &self.dungeon.topology;
+        let mines = self.at_level(top.mineend_level);
+        let soko = self.at_level(top.sokoend_level);
         let (oid, otyp) = (self.arena.items[otmp].obj.o_id, self.otyp(otmp));
         let prize = &mut self.achieveo;
         let slot = match (mines, soko) {

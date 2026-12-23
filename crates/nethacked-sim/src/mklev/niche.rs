@@ -132,7 +132,11 @@ impl SimulationWorld {
             self.set_levltyp(wall, Tile::IronBars);
             if self.rn2(3) != 0 {
                 let ptr = self.mkclass('@', ClassPick::default());
-                let flags = CorpstatFlags { init: true, spe: 0 };
+                // C passes TRUE for the flags, which is CORPSTAT_FEMALE, not CORPSTAT_INIT
+                let flags = CorpstatFlags {
+                    init: false,
+                    spe: 1,
+                };
                 self.mkcorpstat(K::CORPSE, None, ptr, Some(niche), flags);
             }
         }

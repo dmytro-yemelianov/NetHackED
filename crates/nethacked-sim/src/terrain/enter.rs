@@ -28,7 +28,7 @@ impl SimulationWorld {
     /// C `waterbody_name(x, y)`: what the liquid or the ice at `at` is
     /// called.
     // not modelled: hliquid's hallucinated liquids, "frozen" and "deep" (M7);
-    // Medusa's shallow sea (M6b); Juiblex's swamp and the Plane of Water
+    // Medusa's shallow sea, Juiblex's swamp and the Plane of Water
     // (M6c); the pond of the samurai's quest home, a role to come (M7)
     // C: pager.c waterbody_name
     pub(crate) fn waterbody_name(&self, at: Coord) -> WaterPlace {

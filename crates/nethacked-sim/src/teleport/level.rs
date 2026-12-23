@@ -70,7 +70,7 @@ impl SimulationWorld {
 
     /// The answer to "To what level do you want to teleport?", `None` for
     /// Escape; `trycnt` counts the questions. The next question, if any.
-    // not modelled: lev_by_name, a level named by its text (M6b)
+    // not modelled: lev_by_name, a level named by its text (M6c)
     // C: teleport.c level_tele
     pub(crate) fn level_tele_answer(
         &mut self,

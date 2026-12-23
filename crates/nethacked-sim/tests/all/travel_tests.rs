@@ -2,6 +2,8 @@
 //! traces and C's lines (dog.c `keepdogs`, `losedogs`, `mon_arrive`,
 //! `mon_catchup_elapsed_time`; mon.c `mnexto`; teleport.c `rloc`).
 
+#[path = "support/made.rs"]
+mod support_made;
 use nethacked_arena::{ActorId, Edog, MCoord};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_dungeon::DungeonLevel;
@@ -48,7 +50,7 @@ fn by_mid(w: &SimulationWorld, m_id: u32) -> Option<ActorId> {
 /// The hero goes down the stairs under her; the level she leaves is kept.
 fn descend(w: &mut SimulationWorld) -> Vec<GameEvent> {
     let here = w.hero_coord();
-    w.level.set_tile(here, Tile::Stairs { up: false });
+    support_made::stairs_at(w, here, false);
     w.level.stairs_down = here;
     w.step_player_action(ActionAst::Descend)
 }
@@ -132,9 +134,18 @@ fn a_pet_at_its_meal_stays_behind() {
 /// A pet as tame as `tame` left behind on the first level while the hero
 /// spends `turns` on the second.
 fn left_for(turns: u64, tame: u32) -> SimulationWorld {
+    left_hungry_for(turns, tame, 0)
+}
+
+/// [`left_for`], of a pet hungry for `since` turns when it was left.
+fn left_hungry_for(turns: u64, tame: u32, since: i64) -> SimulationWorld {
     let mut w = room();
     let dog = pet(&mut w, M::LITTLE_DOG, at(28, 14), 801);
     w.arena.actors[dog].tameness = tame;
+    let now = w.scheduler.turn as i64;
+    if let Some(edog) = &mut w.arena.actors[dog].mon.edog {
+        edog.hungrytime = now - since;
+    }
     descend(&mut w);
     assert!(by_mid(&w, 801).is_none());
     w.scheduler.turn += turns;
@@ -154,13 +165,16 @@ fn a_pet_left_for_a_hundred_turns_is_less_tame() {
 
 #[test]
 fn a_pet_left_for_two_thousand_turns_is_hostile() {
-    // (2000 + 75) / 150 = 13 takes 20 to 7: still tame, so it starved, past
-    // `hungrytime` + 750 (dog.c:701); a tameness of 13 or less would go wild
-    // or hostile by `rn2(13)` (dog.c:693)
-    let w = left_for(2000, 20);
-    let dog = by_mid(&w, 801).expect("the dog is there");
-    let m = &w.arena.actors[dog];
-    assert_eq!((m.tameness, m.is_tame, m.is_peaceful), (0, false, false));
+    // (2000 + 75) / 150 = 13 takes 20 to 7: still tame; a tameness of 13 or less
+    // would go wild or hostile by `rn2(13)` (dog.c:693). Its hunger stood still while the
+    // level was stored (restore.c:356): it starved, past `hungrytime` + 750 (dog.c:706),
+    // only when it had when she left
+    for (hungry_since, left) in [(0, (7, true, true)), (751, (0, false, false))] {
+        let w = left_hungry_for(2000, 20, hungry_since);
+        let dog = by_mid(&w, 801).expect("the dog is there");
+        let m = &w.arena.actors[dog];
+        assert_eq!((m.tameness, m.is_tame, m.is_peaceful), left);
+    }
 }
 
 #[test]

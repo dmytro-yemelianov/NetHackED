@@ -136,7 +136,7 @@ fn mon_diff_finds_a_planted_difference_in_each_field() {
 
 #[test]
 fn mon_diff_names_a_monster_the_world_lacks() {
-    let w = world_from_trace(&oracle::load("walk-room"));
+    let w = world_from_trace(&oracle::load("trap-polymorph-hero"));
     let line = MonLine::from_fields(99999, Default::default());
     assert_eq!(mon_diff(&w, &line), vec!["m_id".to_string()]);
 }
@@ -354,15 +354,14 @@ fn replay_turns_runs_on_every_monster_trace_without_a_panic() {
 
 #[test]
 fn replay_turns_gives_the_first_difference_with_its_turn() {
-    let r = replay_turns(&oracle::load("walk-room"));
+    let r = replay_turns(&oracle::load("trap-polymorph-hero"));
     println!("{}", r.summary());
-    let d = r
-        .difference
-        .as_ref()
-        .expect("the order of walks is not in this tree");
+    let d = r.difference.as_ref().expect("polyself is not in this tree");
     assert_eq!(
         d.turn,
-        world_from_trace(&oracle::load("walk-room")).scheduler.turn as i64,
+        world_from_trace(&oracle::load("trap-polymorph-hero"))
+            .scheduler
+            .turn as i64,
         "{d:?}"
     );
     assert_eq!(d.command, 0);

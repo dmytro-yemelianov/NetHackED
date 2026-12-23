@@ -158,7 +158,7 @@ impl SimulationWorld {
     // C: trap.c domagictrap
     fn homesick(&self) -> Homesick {
         let quest = self.In_quest(self.u_uz());
-        if quest && self.depth == 1 {
+        if self.at_level(self.dungeon.topology.qstart_level) {
             let polyd = self.hero.polymorph.is_some();
             let neuter = polyd && self.youmonst_data().is_some_and(is_neuter);
             return Homesick::Prodigal {

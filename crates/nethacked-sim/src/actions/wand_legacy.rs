@@ -379,9 +379,8 @@ fn zap_world(
 ) -> wand::WandOutcome {
     let usage = world.wand_usages();
     let preflight = world_preflight(world);
-    let difficulty = world.level_difficulty(world.current_branch, world.depth);
     let mut kill_drops = Vec::new();
-    let level = (world.current_branch, world.depth, difficulty);
+    let level = (world.depth, world.monster_context(world.birthplace()));
     let sight = (
         preflight.blind,
         &world.unspotted_monsters()[..],

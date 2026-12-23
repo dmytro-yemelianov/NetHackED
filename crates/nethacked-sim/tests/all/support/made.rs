@@ -7,7 +7,8 @@
 
 #![allow(dead_code)] // each includer uses its own part
 
-use nethacked_types::BranchId;
+use nethacked_arena::DLevel;
+use nethacked_types::{BranchId, Coord, Tile};
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
 
@@ -28,9 +29,13 @@ pub fn made(w: &mut SimulationWorld) {
     make_dungeon(w, DUNGEON_SEED);
 }
 
-/// The special level C calls `name`, as the engine keys a level.
+/// The special level C calls `name`, as the engine keys a level: a level of the Quest by its
+/// name before the role's is put in it (`x-strt`).
 pub fn level_called(w: &SimulationWorld, name: &str) -> (BranchId, usize) {
-    let lev = w.find_level(name).expect("a level of dungeon.lua").dlevel;
+    let of_role = |proto: &str| name.starts_with("x-") && proto.ends_with(&name[1..]);
+    let mut levels = w.dungeon.sp_levchn.iter();
+    let level = levels.find(|l| l.proto.eq_ignore_ascii_case(name) || of_role(&l.proto));
+    let lev = level.expect("a level of dungeon.lua").dlevel;
     (BranchId::ALL[lev.dnum as usize], lev.dlevel as usize)
 }
 
@@ -50,4 +55,23 @@ pub fn stand_on(w: &mut SimulationWorld, branch: BranchId, dlevel: usize) {
 pub fn stand_at_invocation(w: &mut SimulationWorld) {
     stand_at(w, "sanctum");
     w.depth -= 1;
+}
+
+/// Stairs at `at` to the next level of the dungeon, up or down; up from the first level of a
+/// dungeon, to the level of its branch.
+pub fn stairs_at(w: &mut SimulationWorld, at: Coord, up: bool) {
+    let dlevel = w.depth as i16 + if up { -1 } else { 1 };
+    let dnum = w.current_branch as i16;
+    let mut dest = DLevel { dnum, dlevel };
+    let from = DLevel { dnum, dlevel: 1 };
+    if dlevel == 0 {
+        let branch = w.dungeon.branch_at(from).expect("a way out");
+        dest = if branch.end1 == from {
+            branch.end2
+        } else {
+            branch.end1
+        };
+    }
+    w.level.set_tile(at, Tile::Stairs { up });
+    w.stairway_add(at, up, false, dest);
 }

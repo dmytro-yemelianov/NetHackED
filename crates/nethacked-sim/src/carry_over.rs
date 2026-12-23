@@ -41,6 +41,8 @@ pub struct MigratingObj {
     pub item: ItemId,
     /// The destination `d_level`, as `(dnum, dlevel)`.
     pub dst: (i16, i16),
+    /// C `omigr_from_dnum`, `omigr_from_dlevel`: the level it left.
+    pub from: (i16, i16),
     /// `migrflags`: a `migr` place with its bits.
     pub flags: u32,
     /// The square, for an exact or approximate place.

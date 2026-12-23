@@ -62,7 +62,7 @@ impl SimulationWorld {
         (m.mon.ispriest, m.mon.isminion, m.mon.msleeping) = (true, false, false);
         self.set_malign(priest); // mpeaceful may have changed
         let here = self.u_uz();
-        let at_sanctum = (self.made_dungeon()).is_some_and(|d| d.topology.sanctum_level == here);
+        let at_sanctum = self.dungeon.topology.sanctum_level == here;
         let none = matches!(&self.arena.actors[priest].mon.epri, Some(e) if e.shralign == A_NONE);
         if sanctum && none && at_sanctum {
             let _ = self.mongets(priest, K::AMULET_OF_YENDOR, events);
@@ -96,21 +96,5 @@ impl SimulationWorld {
     // C: sp_lev.c pm_good_location
     fn pm_good_location(&self, c: Coord, pm: Option<usize>) -> bool {
         self.is_ok_location(c.x as i32, c.y as i32, self.pm_to_humidity(pm), None)
-    }
-
-    /// The engine's own priest of Moloch's Sanctum, at `at` or next to it.
-    // not modelled: the Sanctum's temple, its high priest and his Amulet, `priestini` of the
-    // level's script (M6c)
-    pub(crate) fn create_sanctum_priest(
-        &mut self,
-        at: Coord,
-        events: &mut Vec<GameEvent>,
-    ) -> Option<ActorId> {
-        let species = self.species_index(M::ALIGNED_CLERIC)?;
-        let priest = self.place_maker_monster(species, at, MmFlags::EPRI, events)?;
-        let m = &mut self.arena.actors[priest];
-        (m.mon.ispriest, m.mon.msleeping) = (true, false);
-        m.mon.epri = Some(Epri::newepri(m.mon.m_id)); // C: priest.c newepri
-        Some(priest)
     }
 }

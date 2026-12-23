@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1114 | 695 |
+| all | 5081 | 1664 | 1116 | 692 |
 
 ## By area
 
@@ -17,11 +17,11 @@ Referenced is not the same as ported exactly.
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 145 | 97 |
 | hero | 229 | 90 | 30 | 20 |
-| interface | 1616 | 233 | 74 | 38 |
-| items | 1303 | 541 | 336 | 200 |
-| levelgen | 572 | 125 | 111 | 33 |
+| interface | 1616 | 233 | 75 | 38 |
+| items | 1303 | 541 | 336 | 199 |
+| levelgen | 572 | 125 | 111 | 31 |
 | monsters | 462 | 184 | 162 | 133 |
-| world | 648 | 322 | 256 | 174 |
+| world | 648 | 322 | 257 | 174 |
 
 ## By file
 
@@ -58,7 +58,7 @@ Referenced is not the same as ported exactly.
 | earlyarg.c | interface | 12 | 0 | 0 | 0 |
 | eat.c | items | 77 | 41 | 20 | 8 |
 | end.c | interface | 29 | 9 | 7 | 5 |
-| engrave.c | world | 34 | 14 | 8 | 5 |
+| engrave.c | world | 34 | 14 | 8 | 4 |
 | exper.c | hero | 9 | 4 | 4 | 2 |
 | explode.c | combat | 8 | 5 | 4 | 3 |
 | extralev.c | levelgen | 6 | 6 | 6 | 0 |
@@ -66,7 +66,7 @@ Referenced is not the same as ported exactly.
 | fountain.c | world | 16 | 16 | 16 | 9 |
 | getpos.c | interface | 22 | 3 | 1 | 1 |
 | glyphs.c | interface | 27 | 0 | 0 | 0 |
-| hack.c | world | 95 | 45 | 39 | 26 |
+| hack.c | world | 95 | 45 | 40 | 27 |
 | hacklib.c | interface | 48 | 0 | 0 | 0 |
 | iactions.c | interface | 5 | 1 | 0 | 0 |
 | insight.c | interface | 46 | 8 | 4 | 0 |
@@ -85,7 +85,7 @@ Referenced is not the same as ported exactly.
 | mkmap.c | levelgen | 14 | 3 | 3 | 0 |
 | mkmaze.c | levelgen | 44 | 23 | 20 | 2 |
 | mkobj.c | items | 99 | 23 | 20 | 10 |
-| mkroom.c | levelgen | 30 | 12 | 12 | 5 |
+| mkroom.c | levelgen | 30 | 12 | 12 | 4 |
 | mon.c | monsters | 129 | 47 | 43 | 38 |
 | mondata.c | monsters | 59 | 3 | 3 | 3 |
 | monmove.c | monsters | 52 | 21 | 21 | 15 |
@@ -96,7 +96,7 @@ Referenced is not the same as ported exactly.
 | music.c | items | 14 | 9 | 2 | 0 |
 | nhlobj.c | levelgen | 21 | 0 | 0 | 0 |
 | nhlsel.c | levelgen | 33 | 0 | 0 | 0 |
-| nhlua.c | levelgen | 89 | 9 | 4 | 1 |
+| nhlua.c | levelgen | 89 | 9 | 4 | 0 |
 | nhmd4.c | interface | 4 | 0 | 0 | 0 |
 | o_init.c | items | 27 | 7 | 7 | 4 |
 | objects.c | items | 1 | 0 | 0 | 0 |
@@ -119,13 +119,13 @@ Referenced is not the same as ported exactly.
 | rip.c | interface | 2 | 0 | 0 | 0 |
 | rnd.c | interface | 15 | 4 | 3 | 3 |
 | role.c | hero | 47 | 12 | 0 | 0 |
-| rumors.c | interface | 17 | 5 | 0 | 0 |
+| rumors.c | interface | 17 | 5 | 1 | 0 |
 | save.c | interface | 26 | 5 | 2 | 1 |
 | selvar.c | interface | 26 | 5 | 5 | 0 |
 | sfbase.c | interface | 111 | 0 | 0 | 0 |
 | sfstruct.c | interface | 17 | 1 | 0 | 0 |
 | shk.c | items | 137 | 47 | 47 | 28 |
-| shknam.c | items | 17 | 7 | 7 | 4 |
+| shknam.c | items | 17 | 7 | 7 | 3 |
 | sit.c | items | 7 | 7 | 7 | 6 |
 | sounds.c | interface | 28 | 15 | 14 | 6 |
 | sp_lev.c | levelgen | 142 | 28 | 28 | 7 |

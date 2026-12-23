@@ -128,7 +128,6 @@ impl SimulationWorld {
     /// C `dog_invent(mtmp, edog, udist)`: a pet that carries something may
     /// drop it near the hero; one that carries nothing eats or picks up what
     /// lies where it stands. 1 when it ate, 2 when it died of it.
-    // not modelled: the prizes of the Mines and of Sokoban (M6b)
     // C: dogmove.c dog_invent
     pub fn dog_invent(&mut self, mon: ActorId, udist: i64, events: &mut Vec<GameEvent>) -> i32 {
         if self.mon_helpless(mon) || self.arena.actors[mon].mon.meating != 0 {
@@ -152,7 +151,8 @@ impl SimulationWorld {
             item.class,
             ItemClass::Ball | ItemClass::Chain | ItemClass::Rock
         );
-        if nofetch || self.otyp(obj) == Some(K::SCR_MAIL) {
+        // avoid special items; once hero picks them up, they'll cease being special
+        if nofetch || self.otyp(obj) == Some(K::SCR_MAIL) || self.is_achievement_prize(obj) {
             return 0;
         }
         let edible = self.dogfood(mon, obj);

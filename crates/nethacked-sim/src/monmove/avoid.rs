@@ -6,7 +6,7 @@
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_data::mondata::{needspick, tunnels};
 use nethacked_data::{ItemKindId as K, Skill};
-use nethacked_types::{BranchId, Coord, ItemClass, Tile, TrapType};
+use nethacked_types::{Coord, ItemClass, Tile, TrapType};
 
 use super::flags::{ALLOW_M, ALLOW_MDISP};
 use super::traps::ttyp;
@@ -90,7 +90,7 @@ impl SimulationWorld {
         c: Coord,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        let rogue = self.current_branch == BranchId::RogueLevel;
+        let rogue = self.is_rogue_level();
         let digs = |d| tunnels(d) && needspick(d);
         if rogue || !self.mdat(mon).is_some_and(digs) {
             return false;

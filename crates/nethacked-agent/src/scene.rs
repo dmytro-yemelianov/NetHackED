@@ -367,7 +367,7 @@ fn trap_kind(kind: TrapType) -> Trap {
 fn theme_of(branch: BranchId) -> Theme {
     match branch {
         BranchId::GnomishMines => Theme::Mines,
-        BranchId::Gehennom | BranchId::VladsTower | BranchId::WizardsTower => Theme::Gehennom,
+        BranchId::Gehennom | BranchId::VladsTower => Theme::Gehennom,
         BranchId::Sokoban => Theme::Sokoban,
         BranchId::FortLudios => Theme::Knox,
         _ => Theme::Main,

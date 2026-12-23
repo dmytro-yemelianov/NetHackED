@@ -10,8 +10,10 @@ use nethacked_types::Coord;
 
 use crate::carry_over::migr;
 use crate::events::GameEvent;
+use crate::mklev::coord_of;
 use crate::throw::flight::is_soft;
 use crate::world::SimulationWorld;
+use nethacked_arena::DLevel;
 
 /// C `DF_*` (dungeon.h): how many of the waiting objects a monster gets.
 pub(crate) const DF_NONE: u32 = 0;
@@ -52,7 +54,10 @@ impl SimulationWorld {
             self.obj_extract_self(entry.item);
             match where_ {
                 migr::LADDER_UP | migr::STAIRS_UP | migr::SSTAIRS => {
-                    spot = self.stairway_from(where_ == migr::SSTAIRS).or(spot);
+                    let (dnum, dlevel) = entry.from;
+                    let isladder = where_ == migr::LADDER_UP;
+                    let stway = self.stairway_find_from(DLevel { dnum, dlevel }, isladder);
+                    spot = stway.map(|s| coord_of(&s)).or(spot);
                 }
                 migr::WITH_HERO => spot = Some(self.hero_coord()),
                 _ => spot = None, // MIGR_RANDOM
@@ -98,21 +103,6 @@ impl SimulationWorld {
             let force = self.rnd(2) as i32;
             let _ = self.scatter(at, force, 0, Some(obj), events);
         }
-    }
-
-    /// C `stairway_find_from(&fromdlev, isladder)` for what fell from the
-    /// level above: the up stairs of this level, those to another branch for
-    /// `MIGR_SSTAIRS`. No object of the engine arrives otherwise.
-    // C: stairs.c stairway_find_from
-    fn stairway_from(&self, other_branch: bool) -> Option<Coord> {
-        let from_above = |c: &Coord| {
-            let stway = self.stairway_at(*c).filter(|s| s.up);
-            let to = stway.and_then(|s| s.to);
-            to.is_some_and(|(branch, _)| (branch != self.current_branch) == other_branch)
-        };
-        let map = (1..nethacked_types::COLNO)
-            .flat_map(|x| (0..nethacked_types::ROWNO).map(move |y| Coord::new_unchecked(x, y)));
-        map.into_iter().find(from_above)
     }
 
     /// C `deliver_obj_to_mon(mtmp, cnt, deliverflags)`: `mon` gets waiting

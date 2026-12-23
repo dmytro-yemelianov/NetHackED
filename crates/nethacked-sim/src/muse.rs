@@ -7,7 +7,7 @@ use nethacked_data::mondata::{
     haseyes, is_animal, is_floater, is_mercenary, is_unicorn, mindless, nohands, touch_petrifies,
 };
 use nethacked_data::{ItemKindId as K, MonsterDef, MonsterSpeciesId as Pm, Prop};
-use nethacked_types::{BranchId, Buc, TrapType};
+use nethacked_types::{Buc, TrapType};
 
 mod defensive;
 mod escape;
@@ -59,7 +59,7 @@ impl SimulationWorld {
             return false;
         }
         let next2u = dist2(at, self.hero_coord()) <= 2;
-        let knox = self.current_branch == BranchId::FortLudios;
+        let knox = self.at_level(self.dungeon.topology.knox_level);
         if tryescape && knox && !next2u && self.m_next2m(mon) {
             return false;
         }
@@ -289,7 +289,7 @@ impl SimulationWorld {
             _ => None,
         };
         let vlad = mdat.id == Some(Pm::VLAD_THE_IMPALER) || cham == Some(Pm::VLAD_THE_IMPALER);
-        let endgame = self.current_branch == BranchId::ElementalPlanes;
+        let endgame = self.in_endgame();
         // digging wouldn't be effective; assume they know that
         !keeper
             && !is_floater(mdat)

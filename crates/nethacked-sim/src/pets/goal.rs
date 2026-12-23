@@ -3,7 +3,7 @@
 
 use nethacked_arena::{ActorId, ItemLocation, MCoord};
 use nethacked_data::mondata::{passes_walls, tunnels};
-use nethacked_types::{BranchId, Coord, DoorState, Tile};
+use nethacked_types::{Coord, DoorState, Tile};
 
 use crate::mon_types::DogFood;
 use crate::monmove::goal::SQSRCHRADIUS;
@@ -168,7 +168,6 @@ impl SimulationWorld {
     /// How a pet that follows the hero comes: nearer when far, away when it
     /// flees; more closely if she has dog food, is on stairs or by a magic
     /// portal.
-    // not modelled: the magic portal (the engine's traps have none, M6b)
     // C: dogmove.c dog_goal
     fn follows_hero(&mut self, mon: ActorId, udist: i64, whappr: bool, has_minvent: bool) -> i32 {
         let mut appr = if udist >= 9 {
@@ -198,7 +197,9 @@ impl SimulationWorld {
                 return 1;
             }
         }
-        0
+        // assume at most one magic portal per level
+        let near = self.magic_portal().is_some_and(|at| dist2(at, hero) <= 2);
+        i32::from(near)
     }
 
     /// A goal at the hero whom the pet cannot see: her track, its last goal,
@@ -270,7 +271,7 @@ impl SimulationWorld {
             return false;
         };
         let dist = dist2(from, to);
-        let digs = tunnels(ptr) && self.current_branch != BranchId::RogueLevel;
+        let digs = tunnels(ptr) && !self.is_rogue_level();
         for i in from.x as i64 - 1..=from.x as i64 + 1 {
             for j in from.y as i64 - 1..=from.y as i64 + 1 {
                 let Some(c) = (i >= 1)

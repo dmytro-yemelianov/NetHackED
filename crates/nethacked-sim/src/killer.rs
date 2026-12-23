@@ -11,7 +11,7 @@ use nethacked_core::peace::A_NONE;
 use nethacked_data::mondata::type_is_pname;
 use nethacked_data::{get_pantheon_for_role, MonsterDef, MonsterSpeciesId as M};
 use nethacked_i18n::monnam::{m_monnam, Holy};
-use nethacked_types::{Alignment, BranchId, Locale};
+use nethacked_types::{Alignment, Locale};
 
 use crate::end::Killer;
 use crate::props::effects::dist2;
@@ -91,7 +91,7 @@ impl SimulationWorld {
         let id = self.ruleset.monster_for_actor(mon).and_then(|d| d.id);
         let high_priest = id == Some(M::HIGH_CLERIC);
         // same as distant_monnam(), more or less...
-        let astral = self.current_branch == BranchId::ElementalPlanes;
+        let astral = self.in_endgame();
         let next2u = dist2(mon.coord, self.hero_coord()) <= 2; // C m_next2u
         let gameover = self.game_end().is_some();
         let emin = mon.mon.emin.as_ref().filter(|_| mon.mon.isminion);

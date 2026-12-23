@@ -452,6 +452,7 @@ pub(super) fn compare_state(got: &SimulationWorld, l: &Loader, t: &Touched) -> V
     out.extend(
         level_parts(got, &l.world, l.level_timers.is_some())
             .into_iter()
+            .filter(|part| l.tells(part, got))
             .map(|name| diff(DiffKind::Square, format!("level {name}"))),
     );
     let timers = l.timers_diff(got).into_iter();

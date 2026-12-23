@@ -36,7 +36,11 @@ fn at(x: usize, y: usize) -> Coord {
 /// the door, the hero inside it at (13, 4) with Cha 10.
 fn shop() -> (SimulationWorld, ActorId) {
     let mut w = one_hero::new(11);
-    w.level.sq.clear();
+    w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
+    w.level.lit = Some(vec![
+        vec![true; nethacked_types::ROWNO];
+        nethacked_types::COLNO
+    ]);
     let shop = Room {
         rtype: SHOPBASE,
         ..Room::new(Rect::new(10, 2, 6, 5), RoomType::Normal)

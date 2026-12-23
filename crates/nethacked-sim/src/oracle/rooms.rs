@@ -69,6 +69,23 @@ impl Loader {
     }
 }
 
+impl Loader {
+    /// Whether the difference of `part` of the level is one of what the lines tell: those of an
+    /// older trace leave out the doors, the `dest` areas and three fields of a room.
+    pub(super) fn tells(&self, part: &str, got: &SimulationWorld) -> bool {
+        let told = |w: &SimulationWorld| -> Vec<String> {
+            let lines = room_lines(w).into_iter();
+            let old = lines.map(|l| l.split(" fdoor=").next().unwrap_or_default().to_string());
+            old.collect()
+        };
+        match part {
+            _ if !self.half_told => true,
+            "rooms" => told(got) != told(&self.world),
+            _ => !matches!(part, "doors" | "dest"),
+        }
+    }
+}
+
 /// The `level room` lines of the world's rooms.
 pub(super) fn room_lines(w: &SimulationWorld) -> Vec<String> {
     let mut out = Vec::new();

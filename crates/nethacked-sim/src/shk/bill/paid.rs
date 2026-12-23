@@ -25,7 +25,7 @@ impl SimulationWorld {
         self.clear_unpaid(shkp, &fobj);
         let buried: Vec<ItemId> = self.buriedobjlist().into_iter().map(|(o, _)| o).collect();
         self.clear_unpaid(shkp, &buried);
-        // not modelled: the packs of `migrating_mons`, kept as records (M6b)
+        // not modelled: the packs of `migrating_mons`, kept as records (M6c)
         if let Some(thrown) = self.attack.thrownobj {
             self.clear_unpaid_obj(shkp, thrown);
         }

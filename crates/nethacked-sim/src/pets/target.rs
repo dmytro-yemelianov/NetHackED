@@ -7,7 +7,7 @@
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::{haseyes, is_vampire, perceives};
 use nethacked_data::MonsterSound as Ms;
-use nethacked_types::{AttackType, BranchId};
+use nethacked_types::AttackType;
 
 use crate::events::GameEvent;
 use crate::mon_types::{MAttk, MMove};
@@ -114,7 +114,7 @@ impl SimulationWorld {
 
     /// C `Is_qstart(&u.uz)`: the hero is on the quest's home level.
     fn is_qstart(&self) -> bool {
-        self.current_branch == BranchId::Quest && self.depth == 1
+        self.at_level(self.dungeon.topology.qstart_level)
     }
 
     /// C `score_targ(mon, mtarg)`: how much the pet `mon` wants to shoot at

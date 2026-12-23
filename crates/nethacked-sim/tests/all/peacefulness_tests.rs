@@ -11,9 +11,12 @@ use nethacked_core::ActionAst;
 use nethacked_data::{create_monster_record, MonsterSpeciesId};
 use nethacked_sim::{GameEvent, SimulationWorld};
 use nethacked_types::{BranchId, Coord, Direction, Tile};
+
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
+#[path = "support/made.rs"]
+mod support_made;
 
 #[test]
 fn test_peaceful_monsters_spawn_peaceful_and_never_attack_over_50_turns() {
@@ -480,9 +483,8 @@ fn test_amulet_makes_chaotic_spawns_hostile() {
 fn test_tourist_nemesis_master_of_thieves_is_hostile() {
     let mut sim = SimulationWorld::new_with_seed(42);
     sim.role_name = "Tourist".to_string();
-    sim.current_branch = BranchId::Quest;
-    sim.depth = 3;
-    let _ = sim.unpack_or_generate_level(BranchId::Quest, 3);
+    support_made::stand_at(&mut sim, "x-goal");
+    let _ = sim.unpack_or_generate_level(BranchId::Quest, sim.depth);
     let nemesis = sim
         .arena
         .actors
@@ -817,30 +819,33 @@ fn test_serde_default_hero_race() {
 
 /// C `intemple` (priest.c:449-456): the Sanctum priest is created peaceful by
 /// `priestini` but turns hostile ("Infidel, you have entered Moloch's
-/// Sanctum!" / "Be gone!") when the hero enters; the sim does it on arrival.
+/// Sanctum!" / "Be gone!") when the hero enters the temple.
 #[test]
 fn test_sanctum_priest_is_hostile_and_attacks() {
     let mut sim = SimulationWorld::new_with_seed(77);
-    sim.current_branch = BranchId::Gehennom;
-    sim.depth = nethacked_sim::actions::stairs::SANCTUM_DEPTH;
+    support_made::stand_at(&mut sim, "sanctum");
     let pid = sim.player_id;
     sim.arena.actors.retain(|id, _| id == pid);
-    let events = sim.unpack_or_generate_level(
-        BranchId::Gehennom,
-        nethacked_sim::actions::stairs::SANCTUM_DEPTH,
-    );
+    sim.unpack_or_generate_level(BranchId::Gehennom, sim.depth);
+    let (priest, pcoord) = sim
+        .arena
+        .actors
+        .iter()
+        .find(|(_, a)| a.mon.ispriest)
+        .map(|(id, a)| (id, a.coord))
+        .expect("Sanctum priest spawned");
+    // C: hack.c check_special_room, when she steps into the temple
+    let from = sim.hero_coord();
+    let to = pcoord.neighbors().into_iter();
+    let mut to = to.filter(|&c| sim.level.is_passable(c));
+    let to = to.next().expect("a square of the temple");
+    sim.arena.actors[pid].coord = to;
+    let events = sim.check_special_room(false, from, to);
     assert!(has_msg(
         &events,
         "Infidel, you have entered Moloch's Sanctum!"
     ));
     assert!(has_msg(&events, "Be gone!"));
-    let (priest, pcoord) = sim
-        .arena
-        .actors
-        .iter()
-        .find(|(_, a)| a.name == "priest")
-        .map(|(id, a)| (id, a.coord))
-        .expect("Sanctum priest spawned");
     assert!(!sim.arena.actors.get(priest).unwrap().is_peaceful);
     // priest.c:456 set_malign with shralign == A_NONE, hostile: +20.
     assert_eq!(sim.arena.actors.get(priest).unwrap().malign, 20);

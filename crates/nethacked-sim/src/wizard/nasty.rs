@@ -5,7 +5,7 @@
 use nethacked_arena::{ActorId, MApType};
 use nethacked_data::monster_tables::NASTIES;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, WIZAPP};
-use nethacked_types::{AttackType, BranchId, Coord};
+use nethacked_types::{AttackType, Coord};
 
 use crate::events::GameEvent;
 use crate::makemon::{STRAT_APPEARMSG, STRAT_WAITFORU};
@@ -50,7 +50,7 @@ impl SimulationWorld {
     // C: wizard.c pick_nasty
     pub(crate) fn pick_nasty(&mut self, difcap: u32) -> Option<Mndx> {
         let mut res = self.roll_nasty()?;
-        let rogue = self.current_branch == BranchId::RogueLevel;
+        let rogue = self.is_rogue_level();
         if rogue && !self.ruleset.monsters[res].glyph.is_ascii_uppercase() {
             res = self.roll_nasty()?;
         }
@@ -190,7 +190,7 @@ impl SimulationWorld {
         // limit spellcasters to inhibit chain summoning
         let mtmp = self.makemon(None, Some(s.bypos), s.mmflags, events)?;
         let d = self.mdat(mtmp)?.clone();
-        let endgame = self.current_branch == BranchId::ElementalPlanes;
+        let endgame = self.in_endgame();
         // always capping for substitutes made wanton genocide become too
         // strong in the endgame
         let capped = s.difcap > 0

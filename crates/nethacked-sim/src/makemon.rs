@@ -44,7 +44,6 @@ mod staging;
 mod things;
 mod weapons;
 
-pub(crate) use choice::gen_context;
 pub use choice::ClassPick;
 
 /// C `STRAT_APPEARMSG` (monst.h:172): its arrival is told once.
@@ -89,9 +88,8 @@ impl SimulationWorld {
     /// C `makemon(ptr, x, y, mmflags)` (makemon.c:1147): a new monster of
     /// `species` (at random when `None`) at `at`: anywhere out of the hero's
     /// sight when `None` (C's 0, 0), next to her when it is her own square and
-    /// no level is being made. `None` when there is no good place, or the
-    /// species is genocided.
-    // not modelled: a level without random monsters (sp_lev.c `nomongen`, M6b)
+    /// no level is being made. `None` when there is no good place, the species is genocided, or
+    /// the level has no random monsters (sp_lev.c `nomongen`).
     // C: makemon.c makemon
     pub fn makemon(
         &mut self,
@@ -100,7 +98,7 @@ impl SimulationWorld {
         mmflags: MmFlags,
         events: &mut Vec<GameEvent>,
     ) -> Option<ActorId> {
-        if self.moveloop.debug_mongen {
+        if self.moveloop.debug_mongen || (!self.level.flags.rndmongen && species.is_none()) {
             return None;
         }
         let rules = Arc::clone(&self.ruleset);
@@ -150,7 +148,7 @@ impl SimulationWorld {
         rec.mon.mgenmklev = self.in_mklev;
         let uz = self.u_uz();
         rec.mon.mwandexp = self.Is_stronghold()
-            || self.current_branch == BranchId::FortLudios
+            || self.at_level(self.dungeon.topology.knox_level)
             || self.in_endgame()
             || self.inhell()
             || self.In_V_tower(uz)

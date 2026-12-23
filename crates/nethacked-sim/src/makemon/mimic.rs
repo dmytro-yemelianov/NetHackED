@@ -58,7 +58,7 @@ impl SimulationWorld {
     /// The shape for the square `at`: an object that lies there, a door in a
     /// wall, a boulder in a corridor, something by the kind of the room, or
     /// anything.
-    // not modelled: the statue and fountain of Delphi: no such room (M6b)
+    // not modelled: the statue and fountain of Delphi (M6c)
     // C: makemon.c set_mimic_sym
     fn mimic_shape(&mut self, at: Coord) -> Shape {
         if let Some(top) = self.arena.items_at_floor(at).first() {
@@ -125,16 +125,11 @@ impl SimulationWorld {
         Shape::Object(otyp.map_or(STRANGE_OBJECT, |i| i.c_otyp().into()))
     }
 
-    /// C `svl.level.flags.is_maze_lev`: a level whose script has the flag `mazelevel`. The
-    /// engine's own levels do not keep it: those of the Dungeons of Doom, of the Mines and of
-    /// Sokoban are none.
+    /// C `svl.level.flags.is_maze_lev`: a level whose script has the flag `mazelevel`, or
+    /// a maze.
     // C: makemon.c set_mimic_sym
     pub(crate) fn is_maze_lev(&self) -> bool {
-        if self.made_dungeon().is_some() {
-            return self.level.flags.is_maze_lev;
-        }
-        use BranchId::{DungeonsOfDoom, GnomishMines, Sokoban};
-        !matches!(self.current_branch, DungeonsOfDoom | GnomishMines | Sokoban)
+        self.level.flags.is_maze_lev
     }
 
     /// The shape in a shop: no definite thing near the surface, deeper one of

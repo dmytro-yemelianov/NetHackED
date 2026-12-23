@@ -258,7 +258,9 @@ fn a_corpse_and_ice_keep_their_timers_through_a_save_and_a_trip() {
     w = load(&w);
     assert_eq!(due(&w), [rots, melts]);
     // down, on a level that is there, and back
-    let level = w.level.clone();
+    let mut level = w.level.clone();
+    let up = level.stairs.iter_mut().find(|s| s.up).unwrap();
+    up.tolev = (BranchId::DungeonsOfDoom as i16, 1);
     let (monsters, items) = (vec![], vec![]);
     let there = StoredLevel {
         tmstamp: 0,

@@ -122,6 +122,9 @@ impl SimulationWorld {
             self.level.get_tile_mut(at).reveal_secret_door();
         }
         self.level.set_wall_info(at, 0); // C keeps the door's mask there
+        if let Some(sq) = self.level.sq.get_mut(&at) {
+            sq.candig = false; // C's arboreal_sdoor
+        }
     }
 
     /// C `draft_message(unexpected)` (dig.c): the hero feels the air move

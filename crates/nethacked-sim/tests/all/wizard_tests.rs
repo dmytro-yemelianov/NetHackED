@@ -26,6 +26,9 @@ use nethacked_types::{AttackType, BranchId, Coord, Tile};
 use rand::SeedableRng;
 use walk::{at, drop_at, give, grant, room, spawn, HERO};
 
+#[path = "support/made.rs"]
+mod support_made;
+
 /// The calls of `function` in `trace`. The traces do not record
 /// `svc.context.made_amulet`: the hero of `wizard-amulet` carries the
 /// Amulet, so C made it (mkobj.c:1061-1062); in `wizard-dead` none is made.
@@ -388,8 +391,8 @@ fn vlad_with_a_special_item_keeps_his_form() {
 /// The level's two staircases: up at (6, 6), down at (29, 14).
 fn stairs(w: &mut SimulationWorld) {
     let (up, down) = (at(6, 6), at(29, 14));
-    w.level.set_tile(up, Tile::Stairs { up: true });
-    w.level.set_tile(down, Tile::Stairs { up: false });
+    support_made::stairs_at(w, up, true);
+    support_made::stairs_at(w, down, false);
     (w.level.stairs_up, w.level.stairs_down) = (up, down);
 }
 
@@ -404,6 +407,7 @@ fn tactics_heal_on_the_stairs() {
         if m_id == 3 {
             // C wizard.c:352-353: no down stairs, the other way
             w.level.set_tile(at(29, 14), Tile::Room);
+            w.level.stairs.retain(|s| s.up);
         }
         let wiz = wizard(&mut w, at(15, 12), 10);
         w.arena.actors[wiz].mon.m_id = m_id;
@@ -598,7 +602,7 @@ fn nasty_gives_up_after_ten_tries() {
 #[test]
 fn nasty_on_the_rogue_level() {
     let mut w = room();
-    w.current_branch = BranchId::RogueLevel;
+    support_made::stand_at(&mut w, "rogue");
     let ettin = NASTIES
         .iter()
         .position(|&m| m == M::ETTIN)
@@ -626,8 +630,14 @@ fn nasty_without_room() {
         }
     }
     let before = new_monsters(&w, &[]);
+    w.rng = rand_chacha::ChaCha8Rng::seed_from_u64(2); // picks none that walks through stone
     let mut ev = Vec::new();
-    assert_eq!(w.nasty(Some(lich), &mut ev), 0);
+    let n = w.nasty(Some(lich), &mut ev);
+    let came: Vec<_> = new_monsters(&w, &before)
+        .iter()
+        .map(|&m| mdat(&w, m).name.clone())
+        .collect();
+    assert_eq!((n, came), (0, vec![]));
     assert!(new_monsters(&w, &before).is_empty());
 }
 
@@ -913,15 +923,17 @@ fn cuss_of_the_wizard() {
 // C: wizard.c:870-881; questpgr.c:565 rn2(nelems) + 1, convert_arg %p and %D
 #[test]
 fn cuss_of_minions_and_demons() {
+    // nhlib.lua's shuffle of `align`, then the text (questpgr.c com_pager_core)
+    let pager = |n, i| [("rn2", 3, 0), ("rn2", 2, 0), ("rn2", n, i)];
     let mut w = room();
     let angel = spawn(&mut w, M::ANGEL, at(15, 10));
     let n = ANGEL_CUSS.len() as u32;
-    assert_eq!(cuss_with(&mut w, angel, &[("rn2", n, 0)]), [ANGEL_CUSS[0]]);
+    assert_eq!(cuss_with(&mut w, angel, &pager(n, 0)), [ANGEL_CUSS[0]]);
     let name = w.arena.actors[w.player_id].name.clone();
-    let said = cuss_with(&mut w, angel, &[("rn2", n, 10)]);
+    let said = cuss_with(&mut w, angel, &pager(n, 10));
     assert_eq!(said, [ANGEL_CUSS[10].replace("%p", &name)]);
     // a Valkyrie's lawful god (role.c:503)
-    let said = cuss_with(&mut w, angel, &[("rn2", n, 3)]);
+    let said = cuss_with(&mut w, angel, &pager(n, 3));
     assert_eq!(said, [ANGEL_CUSS[3].replace("%D", "Tyr")]);
     // a renegade minion casts aspersions one time in 100
     let m = &mut w.arena.actors[angel].mon;
@@ -939,10 +951,9 @@ fn cuss_of_minions_and_demons() {
         ["The imp casts aspersions on your ancestry."]
     );
     let d = DEMON_CUSS.len() as u32;
-    assert_eq!(
-        cuss_with(&mut w, imp, &[("rn2", 5, 1), ("rn2", d, 1)]),
-        [DEMON_CUSS[1]]
-    );
+    let mut draws = vec![("rn2", 5, 1)];
+    draws.extend(pager(d, 1));
+    assert_eq!(cuss_with(&mut w, imp, &draws), [DEMON_CUSS[1]]);
 }
 
 // C: monmove.c:966-985: one done moving does not attack, but may still insult

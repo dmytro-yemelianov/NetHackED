@@ -9,10 +9,11 @@ use nethacked_agent::AgentSession;
 use nethacked_sim::ActionAst;
 use serde_json::{json, Value};
 
+#[path = "support/made.rs"]
+mod support_made;
+
 fn dev() -> AgentSession {
-    let mut s = AgentSession::new(15).unwrap();
-    s.set_dev(true);
-    s
+    support_made::dev_on_open_floor(15)
 }
 
 fn stage(s: &mut AgentSession, v: Value) -> Result<(), String> {
@@ -35,13 +36,14 @@ fn a_staged_monster_carries_what_it_is_given() {
         .iter()
         .find(|(_, a)| a.name.contains("nymph"))
         .unwrap();
-    let pack: Vec<_> = w
+    let mut pack: Vec<_> = w
         .arena
         .items_carried_by(id)
         .into_iter()
         .map(|i| (w.arena.items[i].name.clone(), w.arena.items[i].quantity))
         .collect();
-    assert_eq!(pack, [("mirror".into(), 1), ("dagger".into(), 3)]);
+    pack.sort(); // the arena gives them by their slots
+    assert_eq!(pack, [("dagger".into(), 3), ("mirror".into(), 1)]);
     assert!(stage(
         &mut s,
         json!({"monsters":[{"name":"newt","carries":[{"name":"nosuch"}]}]})

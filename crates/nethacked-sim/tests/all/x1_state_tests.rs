@@ -1,5 +1,7 @@
 //! M6b X1: the new state of the level, the world and the dungeon.
 
+#[path = "support/made.rs"]
+mod support_made;
 use nethacked_core::engraving::{Engraving, EngravingMedium};
 use nethacked_core::ActionAst;
 use nethacked_data::ItemKindId;
@@ -103,7 +105,7 @@ fn a_subroom_answers_the_same_after_the_hero_left_and_came_back() {
     let idx = MAXNROFROOMS + 1;
     let room = *w.level.room(idx).expect("the subroom");
     let here = w.hero_coord();
-    w.level.set_tile(here, Tile::Stairs { up: false });
+    support_made::stairs_at(&mut w, here, false);
     let depth = w.depth;
     w.step_player_action(ActionAst::Descend);
     assert_ne!(w.depth, depth);

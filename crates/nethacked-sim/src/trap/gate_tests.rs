@@ -10,6 +10,7 @@ use rand_chacha::ChaCha8Rng;
 
 use super::pit_tests::turns_into;
 use super::tests::{monster, said, tape, world};
+use crate::actions::stairs::Arrival;
 use crate::dig::check::DigBy;
 use crate::end::EndHow;
 use crate::events::GameEvent;
@@ -71,7 +72,7 @@ fn who_falls_through_her_own_hole_looks_once() {
         }
         put(&mut w, K::DAGGER, ItemLocation::Floor(c));
     }
-    w.goto_level(BranchId::DungeonsOfDoom, 1, false, &mut e);
+    w.goto_level_by(BranchId::DungeonsOfDoom, 1, Arrival::default(), &mut e);
     w.arena.actors[w.player_id].coord = above;
     let mut e = Vec::new();
     w.digactualhole(above, DigBy::You, TrapType::Hole, &mut e);
@@ -177,7 +178,15 @@ fn who_falls_down_the_stairs_falls_on_the_corpse_she_wields() {
     w.worn.uwep = Some(corpse);
     w.hero_props.get_mut(Prop::Fumbling).intrinsic = 1 << 26;
     let mut e = Vec::new();
-    w.goto_level(BranchId::DungeonsOfDoom, 2, true, &mut e);
+    w.goto_level_by(
+        BranchId::DungeonsOfDoom,
+        2,
+        Arrival {
+            at_stairs: true,
+            ..Arrival::default()
+        },
+        &mut e,
+    );
     assert_eq!(count(&e, "You fall down the stairs."), 1, "{:?}", said(&e));
     assert_eq!(count(&e, "Falling, you touch the cockatrice corpse."), 1);
     assert_eq!(w.game_end().map(|end| end.how), Some(EndHow::Stoning));

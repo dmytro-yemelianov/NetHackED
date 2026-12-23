@@ -90,7 +90,7 @@ pub struct DungeonLevel {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub no_teleport: bool,
     /// C `level.flags.shortsighted`: hostile monsters see the hero from 12
-    /// squares at most. M6b sets it on the levels that have it.
+    /// squares at most.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub shortsighted: bool,
     /// What the hero remembers of each cell it has seen: glyph and C colour

@@ -1,4 +1,5 @@
 use super::*;
+use nethacked_data::ItemKindId;
 use nethacked_types::{Buc, Coord};
 #[test]
 fn packing_registers_mutated_legacy_artifacts_and_restores_stable_identity() {

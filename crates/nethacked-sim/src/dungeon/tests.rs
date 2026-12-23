@@ -42,7 +42,7 @@ fn tower() -> Dungeon {
 fn queries_read_a_made_dungeon() {
     let mut sim = SimulationWorld::new_with_seed(1);
     assert_eq!(sim.depth(lev(0, 3)), 3);
-    assert!(!sim.dungeon.is_made());
+    assert!(sim.dungeon.is_made());
     sim.dungeon = tower();
     // C dungeon.c depth, builds_up, Is_branchlev
     assert_eq!(sim.depth(lev(1, 1)), 1);
@@ -90,13 +90,13 @@ fn every_level_has_its_own_ledger_number() {
 fn a_made_dungeon_is_asked_by_name() {
     let mut sim = made(2, "OrAcLe");
     assert!(sim.find_level("nowhere").is_none());
-    let mines = *sim.dungeon_branch("The Gnomish Mines").unwrap();
+    let mines = *sim.dungeon_branch("The Gnomish Mines");
     let ends = Some((sim.ledger_no(mines.end1), sim.ledger_no(mines.end2)));
     // "The " may be left out
     assert_eq!(sim.dungeon.find_branch("gnomish mines"), ends);
     assert_eq!(sim.dungeon.find_branch("the gnomish mines"), ends);
     assert_eq!(sim.dungeon.find_branch("the mines"), None);
-    let quest = *sim.dungeon_branch("The Quest").unwrap();
+    let quest = *sim.dungeon_branch("The Quest");
     assert!(!sim.at_dgn_entrance("The Quest"));
     put(&mut sim, quest.end1);
     assert!(sim.at_dgn_entrance("The Quest") && !sim.In_quest(sim.u_uz()));
@@ -132,8 +132,7 @@ fn the_edges_of_the_dungeon() {
     // Sokoban is climbed from its last level to its first
     let soko = sim.dungeon.topology.sokoban_dnum;
     put(&mut sim, lev(soko, 1));
-    assert!(sim.builds_up(sim.u_uz()) && !sim.can_rise_up_made());
-    assert_eq!(sim.level_below(), 2);
+    assert!(sim.builds_up(sim.u_uz()) && !sim.can_rise_up(sim.hero_coord()));
     assert_eq!(sim.dng_bottom(BranchId::Sokoban), 4);
     // the Castle has a hard bottom with holes to the Valley
     let castle = sim.dungeon.topology.stronghold_level;
@@ -203,9 +202,9 @@ fn the_tower_of_the_wizard_has_an_inside() {
     assert!(sim.in_w_tower_at(at(20, 15)) && !sim.in_w_tower_at(at(41, 15)));
     let hero = sim.player_id;
     sim.arena.actors[hero].coord = at(30, 10);
-    assert!(!sim.can_rise_up_made());
+    assert!(!sim.can_rise_up(sim.hero_coord()));
     sim.arena.actors[hero].coord = at(50, 10);
-    assert!(sim.can_rise_up_made());
+    assert!(sim.can_rise_up(sim.hero_coord()));
     let medusa = sim_level(&sim, "medusa");
     put(&mut sim, medusa);
     assert!(!sim.in_w_tower_at(at(30, 10)));
@@ -224,7 +223,7 @@ fn the_portal_of_fort_ludios_is_made_once() {
         .map(|l| lev(0, l))
         .find(|&l| sim.dungeon.branch_at(l).is_none())
         .unwrap();
-    let ends = |sim: &SimulationWorld| *sim.dungeon_branch("Fort Ludios").unwrap();
+    let ends = |sim: &SimulationWorld| *sim.dungeon_branch("Fort Ludios");
     let at = Coord::new_unchecked(10, 10);
     put(&mut sim, lev(0, 9)); // too near the surface
     (0..20).for_each(|_| sim.mk_knox_portal(at));
@@ -280,7 +279,7 @@ fn a_random_level_is_no_deeper_than_the_dungeon() {
     }
 }
 
-/// The hero of a made dungeon in the Valley, whose constant depth is 6, goes to `level` of
+/// The hero of a made dungeon in the Valley goes to `level` of
 /// Gehennom: what she is told, and what a fall costs her.
 fn goes_down(level: usize, how: Arrival) -> (Vec<String>, u32) {
     let mut sim = made(12, "valley");

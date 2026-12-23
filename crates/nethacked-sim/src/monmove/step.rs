@@ -7,7 +7,7 @@ use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::mondata::*;
 use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::MonsterSpeciesId as M;
-use nethacked_types::{BranchId, Coord};
+use nethacked_types::Coord;
 
 use super::apparxy::isok;
 use super::flags::{ALLOW_M, ALLOW_MDISP, ALLOW_ROCK, ALLOW_U, NOTONL};
@@ -60,7 +60,7 @@ impl SimulationWorld {
             from,
             seenflgs,
             can: DoorTools {
-                tunnel: tunnels(ptr) && self.current_branch != BranchId::RogueLevel,
+                tunnel: tunnels(ptr) && !self.is_rogue_level(),
                 unlock: (open && self.monhaskey(mon, true)) || m.iswiz || is_rider(ptr),
                 open,
             },
@@ -268,7 +268,7 @@ impl SimulationWorld {
         if self.arena.actors[mon].is_peaceful && self.rn2(10) != 0 {
             return false;
         }
-        if self.current_branch == BranchId::RogueLevel {
+        if self.is_rogue_level() {
             return false;
         }
         // not modelled: a hero who throws boulders, whose range is 20 (M7)

@@ -7,6 +7,8 @@
 mod one_hero;
 #[path = "support/stacks.rs"]
 mod stacks;
+#[path = "support/made.rs"]
+mod support_made;
 
 use nethacked_arena::CorpseSpecies;
 use nethacked_core::engraving::{Engraving, EngravingMedium};
@@ -44,7 +46,7 @@ fn blind(w: &mut SimulationWorld) {
 fn a_burdened_hero_falls_down_the_stairs() {
     let mut w = hero();
     w.rng = rand::SeedableRng::seed_from_u64(10);
-    w.level.set_tile(HERE, Tile::Stairs { up: false });
+    support_made::stairs_at(&mut w, HERE, false);
     let rocks = carry(&mut w, K::ROCK, 1);
     let cap = w.hero_weight_capacity();
     w.arena.items[rocks].quantity = cap / 10 + 1;
@@ -64,7 +66,7 @@ fn a_burdened_hero_falls_down_the_stairs() {
 #[test]
 fn a_tourist_learns_from_a_new_level_only() {
     let mut w = hero_as(RoleId::Tourist);
-    w.level.set_tile(HERE, Tile::Stairs { up: false });
+    support_made::stairs_at(&mut w, HERE, false);
     let exp = w.progress.exp;
     act(&mut w, ActionAst::Descend);
     assert_eq!(w.depth, 2);

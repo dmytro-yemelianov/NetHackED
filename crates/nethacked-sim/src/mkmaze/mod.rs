@@ -49,8 +49,7 @@ impl SimulationWorld {
     // C: mkmaze.c makemaz
     fn maze_protofile(&mut self, s: &str) -> String {
         let uz = self.u_uz();
-        let made = self.made_dungeon();
-        let proto = made.map_or(String::new(), |d| d.def(uz).proto.clone());
+        let proto = self.dungeon.def(uz).proto.clone();
         let rndlevs = self.Is_special(uz).map_or(0, |sp| sp.rndlevs);
         let mut name = if !s.is_empty() {
             s.to_string()

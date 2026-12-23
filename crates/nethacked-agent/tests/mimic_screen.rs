@@ -10,11 +10,13 @@ use nethacked_types::Coord;
 use serde_json::json;
 use std::collections::HashSet;
 
+#[path = "support/made.rs"]
+mod support_made;
+
 /// A giant mimic two squares east of the hero (`dx` of `extra` overrides),
 /// and its square.
 fn mimic(extra: serde_json::Value) -> (AgentSession, Coord) {
-    let mut s = AgentSession::new(14).unwrap();
-    s.set_dev(true);
+    let mut s = support_made::dev_on_open_floor(14);
     let mut m = json!({"name": "giant mimic", "dx": 2, "dy": 0});
     m.as_object_mut()
         .unwrap()

@@ -8,7 +8,7 @@ use nethacked_data::mondata::*;
 use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Skill, WornMask};
 use nethacked_dungeon::room::rtype::{SHOPBASE, TEMPLE};
-use nethacked_types::{BranchId, Buc, Coord, DamageType, DoorState, Tile, COLNO, ROWNO};
+use nethacked_types::{Buc, Coord, DamageType, DoorState, Tile, COLNO, ROWNO};
 
 use super::flags::*;
 use super::resist::dmgtype;
@@ -291,7 +291,7 @@ impl SimulationWorld {
         if at.x != walk.from.x && at.y != walk.from.y {
             let is_door = |t: &Tile| matches!(t, Tile::Door { .. });
             let nowtyp = self.level.get_tile(walk.from);
-            let rogue = self.current_branch == BranchId::RogueLevel;
+            let rogue = self.is_rogue_level();
             if nodiag(mdat)
                 || !self.can_step(walk.from, at)
                 || (rogue && (is_door(nowtyp) || is_door(ntyp)))
@@ -405,10 +405,11 @@ impl SimulationWorld {
         {
             return None;
         }
-        // not modelled: fixed_tele_trap, a teleport trap with a destination
-        // that the hero has used (hastrack), which is never avoided (M6b)
         if let Some(trap) = self.trap_at(at) {
-            if !self.m_harmless_trap(mon, trap) {
+            // fixed-destination teleport trap, was used by hero
+            if self.fixed_tele_trap(at) && self.hastrack(at) {
+                info |= ALLOW_TRAPS;
+            } else if !self.m_harmless_trap(mon, trap) {
                 if flag & ALLOW_TRAPS == 0 && self.mon_knows_traps(mon, ttyp(trap)) {
                     return None;
                 }

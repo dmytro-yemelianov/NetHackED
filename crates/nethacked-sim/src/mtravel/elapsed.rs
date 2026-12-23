@@ -36,6 +36,7 @@ impl SimulationWorld {
         let mut events = Vec::new();
         for mon in self.fmon().into_iter().filter(|m| restored.contains(m)) {
             self.set_residency(mon, false);
+            self.pet_times_stood_still(mon, now);
             let m = &self.arena.actors[mon];
             if m.mon.mundetected && self.mdat(mon).is_some_and(hides_under) {
                 self.hideunder_seen(mon, false, &mut events);
@@ -50,6 +51,19 @@ impl SimulationWorld {
             if elapsed > 0 && elapsed > i64::from(self.rnd(10)) {
                 self.hide_monst(mon, &mut events);
             }
+        }
+    }
+
+    /// A level is stored with its pets' times relative to the move it was left on: they stand
+    /// still while the hero is away.
+    // C: restore.c restmon, relative_time_to_moves; save.c savemon, moves_to_relative_time
+    fn pet_times_stood_still(&mut self, mon: ActorId, now: i64) {
+        let m = &mut self.arena.actors[mon].mon;
+        let away = (now - m.mlstmv).max(0);
+        if let Some(dog) = &mut m.edog {
+            dog.droptime += away;
+            dog.hungrytime += away;
+            dog.apport = dog.apport.max(1); // to prevent rn2(0)
         }
     }
 

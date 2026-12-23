@@ -11,7 +11,7 @@ pub use generated::{circles::*, mresist::MResist};
 mod skill_tree;
 pub use skill_tree::SkillTree;
 mod branch_id;
-pub use branch_id::{BranchCoord, BranchId};
+pub use branch_id::BranchId;
 mod coord_iter;
 mod level_region;
 pub use level_region::LevelRegionType;

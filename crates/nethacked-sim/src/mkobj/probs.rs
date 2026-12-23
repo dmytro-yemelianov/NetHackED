@@ -8,24 +8,6 @@ use crate::dungeon::d_level;
 use crate::obj_classes::weight;
 use crate::world::SimulationWorld;
 
-/// The levels C's ledger counts before Gehennom, and before every dungeon
-/// after it, at least (dungeon.lua: the Dungeons of Doom have 25 levels or
-/// more, Gehennom 20 or more).
-const DOOM_LEVELS: usize = 25;
-const DOOM_AND_GEHENNOM_LEVELS: usize = 45;
-
-/// C `ledger_no(dlev)` before the dungeon is made: the level's number among all levels. Past
-/// level 26, where the numbers differ, every gem has its chance.
-// C: dungeon.c ledger_no
-pub(crate) fn ledger_no((branch, depth): (BranchId, usize)) -> usize {
-    let start = match branch {
-        BranchId::DungeonsOfDoom | BranchId::RogueLevel => 0,
-        BranchId::Gehennom | BranchId::WizardsTower => DOOM_LEVELS,
-        _ => DOOM_AND_GEHENNOM_LEVELS,
-    };
-    start + depth
-}
-
 impl SimulationWorld {
     /// C `oinit` (o_init.c:395): level-dependent initialization, run on every
     /// level arrival.
@@ -41,10 +23,8 @@ impl SimulationWorld {
     // C: o_init.c setgemprobs
     pub fn setgemprobs(&mut self, level: Option<(BranchId, usize)>) {
         let lev = level.map_or(0, |at| {
-            let ledger = self.ledger_no(d_level(at));
-            // `maxledgerno` is the made dungeon's
-            let most = self.made_dungeon().map(|d| i32::from(d.maxledgerno()));
-            ledger.min(most.unwrap_or(ledger))
+            let most = i32::from(self.maxledgerno());
+            self.ledger_no(d_level(at)).min(most)
         });
         let bases = K::DILITHIUM_CRYSTAL.obj_index().0; // bases[GEM_CLASS]
         let last = K::JADE.obj_index().0; // LAST_REAL_GEM

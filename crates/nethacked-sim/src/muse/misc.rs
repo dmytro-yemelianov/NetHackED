@@ -10,12 +10,11 @@ mod unslime;
 mod whip;
 
 use nethacked_arena::{ActorId, ItemId, MSpeed};
-use nethacked_core::branch::exit_branch;
 use nethacked_data::mondata::{is_animal, mindless, nohands};
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::monnam::noit_mon_nam;
 use nethacked_i18n::{Messages, Sense};
-use nethacked_types::{AttackType, BranchCoord, BranchId, Buc};
+use nethacked_types::{AttackType, Buc};
 
 use crate::events::GameEvent;
 use crate::helpless::NoMoveMsg;
@@ -218,7 +217,7 @@ impl SimulationWorld {
         if self.arena.items[obj].buc == Buc::Cursed {
             let view = self.monster_view(mon);
             let tolevel = self
-                .can_rise_up()
+                .can_rise_up(self.arena.actors[mon].coord)
                 .then(|| self.get_level(self.cur_depth() - 1));
             // insurance against future changes...
             let above = tolevel.filter(|&to| to != (self.current_branch, self.depth));
@@ -252,26 +251,6 @@ impl SimulationWorld {
         }
         // grew into a genocided monster
         2
-    }
-
-    /// C `Can_rise_up(mx, my, &u.uz)`: a cursed potion of gain level lifts
-    /// through the ceiling, but not from the endgame or Sokoban; from the
-    /// first level of a dungeon only of one that stairs up leave (the Mines,
-    /// Gehennom), not the top of the Dungeons.
-    // C: dungeon.c Can_rise_up
-    fn can_rise_up(&self) -> bool {
-        if self.made_dungeon().is_some() {
-            return self.can_rise_up_made();
-        }
-        let (branch, depth) = (self.current_branch, self.depth);
-        match branch {
-            BranchId::Sokoban | BranchId::ElementalPlanes => false,
-            _ if depth > 1 => true,
-            BranchId::GnomishMines | BranchId::Gehennom => {
-                exit_branch(BranchCoord { branch, depth }).is_some()
-            }
-            _ => false,
-        }
     }
 
     /// `use_misc`'s wand of make invisible and potion of invisibility; a

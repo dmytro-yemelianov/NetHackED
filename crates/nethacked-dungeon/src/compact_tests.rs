@@ -88,7 +88,7 @@ fn tile_byte_roundtrip_covers_every_variant() {
             up: true,
         },
         Tile::BranchStairs {
-            branch: BranchId::RogueLevel,
+            branch: BranchId::Tutorial,
             level: 0,
             up: false,
         },

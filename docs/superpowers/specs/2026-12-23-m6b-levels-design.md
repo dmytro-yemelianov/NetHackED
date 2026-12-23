@@ -42,9 +42,9 @@ save it.
 **The engine:**
 - `BranchId` and a level number in it are C's `d_level` under another name, named
   735 times in 156 files. The tables behind it are constants
-  (`crates/nethacked-core/src/branch.rs`): five levels in the Dungeons of Doom.
+  (`branch.rs` of `nethacked-core`, gone since the cutover): five levels in the Dungeons of Doom.
   `RogueLevel` and `WizardsTower` are branches there; in C they are levels.
-- `generate_level` (`crates/nethacked-sim/src/actions/stairs/generate.rs`) picks
+- `generate_level` (`generate.rs` of `nethacked-sim`, gone since the cutover) picks
   one of twelve hand-made makers by branch and depth. It also lays the Bell, the
   Candelabrum, the Book, the candles and the Amulet on the floor of levels.
 - The planes, Medusa, the Castle, Fort Ludios and the towers cannot be reached.

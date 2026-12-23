@@ -2,9 +2,10 @@
 
 use nethacked_arena::DLevel;
 use nethacked_i18n::{makeplural, Messages};
-use nethacked_types::{BranchId, Tile};
+use nethacked_types::Tile;
 
 use crate::actions::stairs::goto::Arrival;
+use crate::dungeon::branch_level;
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
 use crate::trap::parts::Part;
@@ -22,25 +23,19 @@ impl SimulationWorld {
     ) {
         let how = Arrival {
             at_stairs,
+            // `dodown` and `doup`, the callers with `at_stairs`, set `ga.at_ladder` by the square
+            at_ladder: at_stairs && self.on_ladder(self.hero_coord()),
             falling,
             portal: false,
         };
-        let branch = BranchId::ALL[newlevel.dnum as usize];
-        self.goto_level_by(branch, newlevel.dlevel.max(0) as usize, how, events);
+        let (branch, level) = branch_level(newlevel);
+        self.goto_level_by(branch, level, how, events);
     }
 
     /// Where the stairway under the hero leads, which she has now taken.
     // C: part of `next_level` and `prev_level` (dungeon.c)
     fn take_stairway(&mut self) -> Option<DLevel> {
         let at = self.hero_coord();
-        if self.made_dungeon().is_none() {
-            // the engine's own levels have stairs without a list of them
-            let to = self.stairway_at(at)?.to?;
-            return Some(DLevel {
-                dnum: to.0 as i16,
-                dlevel: to.1 as i16,
-            });
-        }
         // C stairs.c stairway_at
         let here = (at.x as i16, at.y as i16);
         let mut stairs = self.level.stairs.iter_mut();
@@ -64,10 +59,7 @@ impl SimulationWorld {
             return self.goto_newlevel(newlevel, at_stairs, false, events);
         }
         let mut newlevel = self.u_uz();
-        newlevel.dlevel = match self.made_dungeon() {
-            Some(_) => newlevel.dlevel + 1,
-            None => self.level_below() as i16,
-        };
+        newlevel.dlevel += 1;
         self.goto_newlevel(newlevel, at_stairs, !at_stairs, events);
     }
 
@@ -91,11 +83,11 @@ impl SimulationWorld {
             return;
         }
         // Going up a stairs or rising through the ceiling.
-        let up = match self.made_dungeon() {
-            None if self.builds_up(uz) => uz.dlevel + 1,
-            _ => uz.dlevel - 1,
+        let newlevel = DLevel {
+            dlevel: uz.dlevel - 1,
+            ..uz
         };
-        self.goto_newlevel(DLevel { dlevel: up, ..uz }, at_stairs, false, events);
+        self.goto_newlevel(newlevel, at_stairs, false, events);
     }
 
     /// C `assign_level(dest, src)`.
@@ -110,7 +102,7 @@ impl SimulationWorld {
     pub fn assign_rnd_level(&mut self, dest: &mut DLevel, src: DLevel, range: i32) {
         let by = self.rnd(range.unsigned_abs()) as i32;
         let dlevel = i32::from(src.dlevel) + if range > 0 { by } else { -by };
-        let bottom = self.dunlevs_in_dungeon(BranchId::ALL[src.dnum as usize]) as i32;
+        let bottom = i32::from(self.dungeon.dunlevs_in_dungeon(src));
         *dest = DLevel {
             dnum: src.dnum,
             dlevel: dlevel.min(bottom).max(1) as i16,
@@ -139,9 +131,8 @@ impl SimulationWorld {
     /// C `find_hell(lev)`: the gateway to Gehennom.
     // C: dungeon.c find_hell
     pub fn find_hell(&self, lev: &mut DLevel) {
-        let made = self.made_dungeon();
         *lev = DLevel {
-            dnum: made.map_or(BranchId::Gehennom as i16, |d| d.topology.valley_level.dnum),
+            dnum: self.dungeon.topology.valley_level.dnum,
             dlevel: 1,
         };
     }
@@ -160,7 +151,7 @@ impl SimulationWorld {
     pub fn induced_align(&mut self, pct: i32) -> u32 {
         let uz = self.u_uz();
         let of_level = self.Is_special(uz).map_or(0, |lev| lev.flags.align);
-        let of_dungeon = self.made_dungeon().map_or(0, |d| d.def(uz).flags.align);
+        let of_dungeon = self.dungeon.def(uz).flags.align;
         for align in [of_level, of_dungeon] {
             if align != 0 && (self.rn2(100) as i32) < pct {
                 return align.into();

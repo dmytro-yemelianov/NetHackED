@@ -13,7 +13,6 @@ use crate::world::SimulationWorld;
 
 impl SimulationWorld {
     /// C `In_endgame(&u.uz)`.
-    // not modelled: the elemental planes, which the engine does not build (M6c)
     // C: dungeon.c In_endgame
     pub(crate) fn in_endgame(&self) -> bool {
         self.current_branch == BranchId::ElementalPlanes

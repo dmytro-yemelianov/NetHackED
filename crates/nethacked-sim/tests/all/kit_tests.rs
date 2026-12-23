@@ -334,10 +334,15 @@ fn room_loot_goes_through_mkobj() {
                 made += 1;
                 for inside in objects::contents(&w, id) {
                     // the box is numbered before what is in it, but the gold of a throne
-                    // room's coffers before the chest (mkroom.c fill_zoo)
+                    // room's coffers before the chest (mkroom.c fill_zoo), and the way of escape
+                    // from the water-surrounded vault (themerms.lua)
                     let inside = &w.arena.items[inside];
-                    let coffers = item.enchantment == 2 && inside.name == "gold piece";
-                    assert!(coffers || inside.obj.o_id > o.o_id);
+                    let coffers = (item.enchantment == 2 && inside.name == "gold piece")
+                        || inside.obj.o_id + 1 == o.o_id;
+                    assert!(
+                        coffers || inside.obj.o_id > o.o_id,
+                        "{seed} {item:?} {inside:?}"
+                    );
                     boxes += 1;
                 }
             }

@@ -1,12 +1,14 @@
 //! Public world-clock, persistence and actual rot checks; revival stays neutral.
 //! Literal queue oracle: pinned C timeout.c:2222-2291,2467-2482.
+#[path = "support/made.rs"]
+mod support_made;
 use nethacked_arena::{CorpseSpecies, ItemId, ItemLocation};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_sim::{
     ActionAst, GameEvent, ObjectTimer, ObjectTimerError, ObjectTimerKind as Kind,
     ObjectTimerTarget as Target, SimulationWorld, StoredLevel,
 };
-use nethacked_types::{BranchId, Buc, Tile};
+use nethacked_types::{BranchId, Buc};
 use rand::RngCore;
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
@@ -16,6 +18,7 @@ fn world() -> SimulationWorld {
     let mut w = one_hero::new(806);
     w.arena.actors.retain(|id, _| id == w.player_id);
     w.arena.items.clear();
+    w.object_timers = Default::default();
     w.setworn(None, nethacked_sim::ALL_WORN);
     w.set_dressing(None);
     w.recompute_hero_ac();
@@ -274,8 +277,8 @@ fn actual_cache_return_reinserts_local_ties_before_live_global_and_new_timers() 
             items: vec![],
         },
     ));
-    w.level
-        .set_tile(w.level.stairs_down, Tile::Stairs { up: false });
+    let way = w.level.stairs_down;
+    support_made::stairs_at(&mut w, way, false);
     w.arena.actors[player].coord = w.level.stairs_down;
     assert!(expired(&w.step_player_action(ActionAst::Descend)).is_empty());
     assert_eq!(w.scheduler.turn, 2);
@@ -297,8 +300,8 @@ fn actual_cache_return_reinserts_local_ties_before_live_global_and_new_timers() 
         vec![0, 1]
     );
     for (sim, expected) in [(&mut w, vec![0, 1, 2]), (&mut recovered, vec![1, 0, 2])] {
-        sim.level
-            .set_tile(sim.level.stairs_up, Tile::Stairs { up: true });
+        let way = sim.level.stairs_up;
+        support_made::stairs_at(sim, way, true);
         sim.arena.actors[player].coord = sim.level.stairs_up;
         assert!(expired(&sim.step_player_action(ActionAst::Ascend)).is_empty());
         assert_eq!(sim.scheduler.turn, 3);
@@ -637,8 +640,8 @@ fn actual_stairs_pack_nested_records_and_remap_timer_targets_once() {
             items: vec![],
         },
     ));
-    w.level
-        .set_tile(w.level.stairs_down, Tile::Stairs { up: false });
+    let way = w.level.stairs_down;
+    support_made::stairs_at(&mut w, way, false);
     w.arena.actors[w.player_id].coord = w.level.stairs_down;
     let departing = expired(&w.step_player_action(ActionAst::Descend));
     assert_eq!(w.depth, 2);
@@ -654,8 +657,8 @@ fn actual_stairs_pack_nested_records_and_remap_timer_targets_once() {
     w.step_player_action(ActionAst::Wait);
     let mut restored = load(&w);
     for sim in [&mut w, &mut restored] {
-        sim.level
-            .set_tile(sim.level.stairs_up, Tile::Stairs { up: true });
+        let way = sim.level.stairs_up;
+        support_made::stairs_at(sim, way, true);
         sim.arena.actors[sim.player_id].coord = sim.level.stairs_up;
         assert_eq!(
             sim.stored_levels
