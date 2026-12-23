@@ -124,13 +124,20 @@ def themed_names():
     return out
 
 
+def made_want(fill):
+    """An ordinary level of which C ran the forced room or fill: the kit's patch of themerms.lua
+    says so, and record.py refuses a trace without it."""
+    kind = "fill" if fill else "room"
+    return ORDINARY + rf"(?=.*^msg oracle kit: themed {kind} made$)"
+
+
 def themed():
     for fill, name in themed_names():
         slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
         key = "themermfill" if fill else "themerm"
         stem = f"themed-fill-{slug}" if fill else f"themed-{slug}"
         write(stem, f"{'fill' if fill else 'room'} '{name}' of themerms.lua (nh.debug_themerm)",
-              {key: name, "want": ORDINARY, "retry": 60}, [f"mklv {DOOM} 6"])
+              {key: name, "want": made_want(fill), "retry": 60}, [f"mklv {DOOM} 6"])
 
 
 def zoos():

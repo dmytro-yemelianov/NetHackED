@@ -38,44 +38,54 @@ level dgn dungeon 8 name="The Tutorial" proto="" fill="" themes="" flags=132 ent
 level dgn branches list=[[6,2,0,1,7,5,1],[1,0,0,2,2,1,0],[3,0,0,8,4,4,1],[2,3,0,14,3,1,0],[0,1,0,26,1,1,0],[5,0,1,12,6,3,1],[4,3,9,18,5,1,0]]
 level dgn levels list=[["oracle",0,7,0,32],["rogue",0,18,0,8],["medusa",0,25,4,16],["castle",0,26,0,0],["valley",1,1,0,0],["asmodeus",1,2,0,0],["juiblex",1,4,0,0],["baalz",1,9,0,0],["wizard1",1,11,0,0],["wizard2",1,12,0,0],["wizard3",1,13,0,0],["orcus",1,15,0,0],["fakewiz2",1,21,0,0],["fakewiz1",1,22,0,0],["sanctum",1,24,0,0],["minetn",2,3,7,1],["minend",2,9,3,0],["Val-strt",3,1,0,0],["Val-loca",3,3,0,0],["Val-goal",3,5,0,0],["soko1",4,1,2,0],["soko2",4,2,2,0],["soko3",4,3,2,0],["soko4",4,4,2,0],["knox",5,1,0,0],["tower1",6,1,0,0],["tower2",6,2,0,0],["tower3",6,3,0,0],["astral",7,1,0,0],["water",7,2,0,0],["fire",7,3,0,0],["air",7,4,0,0],["earth",7,5,0,0],["dummy",7,6,0,0],["tut-1",8,1,0,16],["tut-2",8,2,0,16]]
 cmd mklv The_Dungeons_of_Doom 6
-level drawhash n=100 hash=0xd7d6e79aaca4e957
-level drawhash n=100 hash=0x07138f1fac9bf5ec
-level drawhash n=100 hash=0xddc11804b3fca880
-level drawhash n=100 hash=0x9f826a18d13573da
-level drawhash n=100 hash=0x30594525c4637b6a
-level drawhash n=100 hash=0x97b1e74b1845544e
-level drawhash n=100 hash=0xced94ab0b8db0bce
-level drawhash n=100 hash=0xc10b5cf76b4e3c82
-level drawhash n=100 hash=0xaba0c7f8f024a6d2
-level drawhash n=100 hash=0x021714219e7d88f9
-level drawhash n=100 hash=0xd3709743a78447a1
-level drawhash n=100 hash=0x64d3cfc003429353
-level drawhash n=100 hash=0x6d7ef197cce2ec22
-level drawhash n=100 hash=0x2165dc60cda16239
-level drawhash n=100 hash=0xfbca5387db923f16
-level drawhash n=100 hash=0x8ad492b81f2e319a
-level drawhash n=100 hash=0x1d1b6c68498c8d79
-level drawhash n=100 hash=0x5c6dc166749c76be
-level drawhash n=100 hash=0xeb4923d9444b24ca
-level drawhash n=100 hash=0x3ef64a8396b781f2
-level drawhash n=100 hash=0x174d87b2b9bf2c16
-level drawhash n=100 hash=0x1906edcec42e09d7
-level drawhash n=100 hash=0x6ecd7924986229ad
-level drawhash n=100 hash=0x36bd0921cbc2b007
-level drawhash n=100 hash=0xcc0c4bb4960747cc
-level drawhash n=100 hash=0x746330ab56f9b631
-level drawhash n=100 hash=0x8eae6849f8316707
-level drawhash n=100 hash=0x20e3a7fb4f018cea
-level drawhash n=100 hash=0xf848670789b5d7ee
-level drawhash n=100 hash=0xc646ff920952e667
-level drawhash n=100 hash=0x368c1e725e19fa16
-level drawhash n=100 hash=0x1b7e162540250cdd
-level drawhash n=100 hash=0x7a5eb8665255079a
-level drawhash n=100 hash=0x88de634ebbfd7c31
-level drawhash n=100 hash=0x47133bfc0cf34fe9
-level drawhash n=100 hash=0x3e891e2be919a220
-level drawhash n=100 hash=0x7b70a9ebd130409b
-level drawhash n=44 hash=0x163b43bc7e7baafa
+level drawhash n=99 hash=0x22bbf904746803eb
+msg oracle kit: themed room made
+level drawhash n=84 hash=0xa622cf008132e402
+msg oracle kit: themed room made
+level drawhash n=64 hash=0xc7af0a72ea0e9024
+msg oracle kit: themed room made
+level drawhash n=33 hash=0xdab3388e38e7090e
+msg oracle kit: themed room made
+level drawhash n=33 hash=0xf30e9a9a54b2fe53
+msg oracle kit: themed room made
+level drawhash n=73 hash=0x91af566698b5be93
+msg oracle kit: themed room made
+level drawhash n=100 hash=0x4f8dfb32bceb1dbd
+level drawhash n=100 hash=0x41e237151985696a
+level drawhash n=100 hash=0x51bbfbec3bc0101c
+level drawhash n=100 hash=0xe749d1c1d1ba4061
+level drawhash n=100 hash=0x8b5707cde3c4fef7
+level drawhash n=100 hash=0xff2bbafeb202b4a2
+level drawhash n=100 hash=0xeb7c9c416c2fd7bd
+level drawhash n=100 hash=0x8adbb319421c2406
+level drawhash n=100 hash=0x4158b9eb48854737
+level drawhash n=100 hash=0x094078c478491735
+level drawhash n=52 hash=0x2add159b2ca1c7c6
+msg oracle kit: themed room made
+level drawhash n=100 hash=0xea56b7f3904a3427
+level drawhash n=100 hash=0x52bd25ed00394f73
+level drawhash n=100 hash=0xbbdad20b32d79c8a
+level drawhash n=100 hash=0xb231791506d65664
+level drawhash n=100 hash=0x07828eb944a48519
+level drawhash n=100 hash=0xf17870f405b8cf50
+level drawhash n=100 hash=0xe9b2704db5860c7a
+level drawhash n=100 hash=0x0a8d40e52842e5b5
+level drawhash n=100 hash=0x1a402db275deb312
+level drawhash n=100 hash=0xbf29a64dd18ddf18
+level drawhash n=100 hash=0xa625f48b9552f8e0
+level drawhash n=100 hash=0xaa5e3589c6018af9
+level drawhash n=100 hash=0x762476f4740d2110
+level drawhash n=100 hash=0x57b2e13d1e750816
+level drawhash n=100 hash=0x33371cc42a1feea7
+level drawhash n=100 hash=0x366af11515044660
+level drawhash n=100 hash=0x397cc4836e056fb1
+level drawhash n=100 hash=0x8f3153935b6bff22
+level drawhash n=100 hash=0x663b934232abcf49
+level drawhash n=100 hash=0x6599913923eb4c74
+level drawhash n=100 hash=0xfd9b1c4e17e12442
+level drawhash n=100 hash=0xa82ccd01fa9bbefe
+level drawhash n=100 hash=0xd8bbe9d2d99bebd9
+level drawhash n=6 hash=0x645b83ad518f6117
 level mark end file=- draws=3850 core=0xf8ac1143034d848f seed=2096737709396404672 themes=1
 level begin dnum=0 dlevel=6 depth=6 ledger=6 cols=80 rows=21 nroom=9 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":1,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
 level looks 98:99 99:100 100:98 147:148 148:149 149:147 159:161 160:159 161:162 162:160 166:171 167:166 168:167 169:170 170:172 171:169 172:168 173:175 174:199 175:188 176:182 177:180 178:181 179:173 180:177 181:197 182:174 183:194 184:191 185:176 187:183 188:200 189:196 190:195 191:184 192:179 193:190 194:192 195:189 196:193 197:185 199:187 200:178 201:202 202:201 204:207 205:210 206:208 207:204 208:209 209:205 210:206 297:304 298:318 299:309 300:305 301:316 302:301 303:317 304:310 305:321 307:312 308:297 309:307 310:303 311:319 312:313 313:308 314:300 315:299 316:314 317:311 318:315 319:302 320:298 321:320 323:363 324:352 325:324 326:323 327:359 328:351 329:332 330:355 331:350 332:357 333:329 334:354 335:344 336:345 337:339 338:343 339:338 340:360 341:326 342:331 343:362 344:334 345:330 346:347 347:348 348:328 349:336 350:333 351:337 352:327 353:361 354:325 355:340 356:353 357:342 358:341 359:346 360:349 361:356 362:335 363:358 366:393 367:381 369:379 371:394 372:384 373:398 374:387 375:371 376:395 377:385 378:404 379:396 380:392 381:400 382:405 383:366 384:386 385:375 386:376 387:397 388:402 389:373 390:383 391:369 392:378 393:367 394:388 395:406 396:399 397:391 398:390 399:382 400:403 402:374 403:377 404:372 405:380 406:389 410:425 411:434 412:421 413:410 414:428 416:420 417:411 418:419 419:433 420:418 421:435 422:436 423:416 424:431 425:432 426:429 427:437 428:422 429:413 430:426 431:423 432:412 433:424 434:417 435:414 436:430 437:427 457:443

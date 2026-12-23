@@ -69,6 +69,7 @@ rng rn2(12)=9 @somex mkroom.c:668
 rng rn2(4)=3 @somey mkroom.c:674
 rng rn2(12)=5 @somex mkroom.c:668
 rng rn2(4)=1 @somey mkroom.c:674
+msg oracle kit: themed fill made
 rng rn2(3)=2 @rnd_rect rect.c:106
 rng rn2(100)=95 @nhl_random nhlua.c:948
 rng rn2(100)=6 @build_room sp_lev.c:2811
@@ -112,6 +113,7 @@ rng rn2(11)=5 @somex mkroom.c:668
 rng rn2(6)=4 @somey mkroom.c:674
 rng rn2(11)=0 @somex mkroom.c:668
 rng rn2(6)=5 @somey mkroom.c:674
+msg oracle kit: themed fill made
 rng rn2(2)=1 @rnd_rect rect.c:106
 rng rn2(100)=15 @nhl_random nhlua.c:948
 rng rn2(100)=58 @build_room sp_lev.c:2811
@@ -129,6 +131,7 @@ rng rn2(6)=3 @somex mkroom.c:668
 rng rn2(4)=3 @somey mkroom.c:674
 rng rn2(6)=1 @somex mkroom.c:668
 rng rn2(4)=3 @somey mkroom.c:674
+msg oracle kit: themed fill made
 rng rn2(1)=0 @rnd_rect rect.c:106
 rng rn2(2)=0 @makerooms mklev.c:404
 rng rn2(100)=60 @nhl_random nhlua.c:948
@@ -168,6 +171,7 @@ rng rn2(6)=3 @somex mkroom.c:668
 rng rn2(3)=0 @somey mkroom.c:674
 rng rn2(6)=5 @somex mkroom.c:668
 rng rn2(3)=0 @somey mkroom.c:674
+msg oracle kit: themed fill made
 rng rn2(4)=3 @generate_stairs_find_room mklev.c:2245
 rng rn2(4)=0 @somex mkroom.c:668
 rng rn2(3)=2 @somey mkroom.c:674

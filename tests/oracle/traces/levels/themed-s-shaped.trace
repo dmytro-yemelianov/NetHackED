@@ -173,6 +173,7 @@ rng d(3,8)=15 @newmonhp makemon.c:1042
 rng rn2(50)=13 @m_initinv makemon.c:826
 rng rn2(100)=60 @m_initinv makemon.c:828
 rng rn2(100)=91 @makemon makemon.c:1447
+msg oracle kit: themed room made
 rng rn2(5)=2 @rnd_rect rect.c:106
 rng rn2(100)=35 @nhl_random nhlua.c:948
 rng rn2(71)=55 @lspo_map sp_lev.c:6154
@@ -180,6 +181,7 @@ rng rn2(10)=8 @lspo_map sp_lev.c:6164
 rng rn2(100)=89 @nhl_random nhlua.c:948
 rng rnd(7)=6 @litstate_rnd mkmap.c:446
 rng rn2(77)=37 @litstate_rnd mkmap.c:446
+msg oracle kit: themed room made
 rng rn2(5)=0 @rnd_rect rect.c:106
 rng rn2(100)=40 @nhl_random nhlua.c:948
 rng rn2(71)=4 @lspo_map sp_lev.c:6154
@@ -199,6 +201,7 @@ rng rn2(10)=4 @lspo_map sp_lev.c:6164
 rng rn2(100)=45 @nhl_random nhlua.c:948
 rng rnd(7)=7 @litstate_rnd mkmap.c:446
 rng rn2(77)=60 @litstate_rnd mkmap.c:446
+msg oracle kit: themed room made
 rng rn2(5)=1 @rnd_rect rect.c:106
 rng rn2(100)=31 @nhl_random nhlua.c:948
 rng rn2(71)=41 @lspo_map sp_lev.c:6154
@@ -214,6 +217,7 @@ rng rn2(10)=8 @lspo_map sp_lev.c:6164
 rng rn2(100)=94 @nhl_random nhlua.c:948
 rng rnd(7)=7 @litstate_rnd mkmap.c:446
 rng rn2(77)=12 @litstate_rnd mkmap.c:446
+msg oracle kit: themed room made
 rng rn2(5)=1 @rnd_rect rect.c:106
 rng rn2(2)=1 @makerooms mklev.c:404
 rng rn2(5)=3 @rnd_rect rect.c:106
@@ -324,6 +328,7 @@ rng rn2(100)=82 @nhl_random nhlua.c:948
 rng rn2(100)=78 @nhl_random nhlua.c:948
 rng rn2(100)=84 @nhl_random nhlua.c:948
 rng rn2(100)=21 @nhl_random nhlua.c:948
+msg oracle kit: themed room made
 rng rn2(5)=3 @rnd_rect rect.c:106
 rng rn2(2)=0 @makerooms mklev.c:404
 rng rn2(100)=11 @nhl_random nhlua.c:948
@@ -364,6 +369,7 @@ rng rn2(10)=8 @lspo_map sp_lev.c:6164
 rng rn2(100)=81 @nhl_random nhlua.c:948
 rng rnd(7)=2 @litstate_rnd mkmap.c:446
 rng rn2(77)=23 @litstate_rnd mkmap.c:446
+msg oracle kit: themed room made
 rng rn2(5)=3 @rnd_rect rect.c:106
 rng rn2(2)=1 @makerooms mklev.c:404
 rng rn2(100)=87 @nhl_random nhlua.c:948
@@ -805,6 +811,7 @@ rng rn2(71)=33 @lspo_map sp_lev.c:6154
 rng rn2(10)=4 @lspo_map sp_lev.c:6164
 rng rn2(71)=66 @lspo_map sp_lev.c:6154
 rng rn2(10)=0 @lspo_map sp_lev.c:6164
+msg oracle kit: themed room made
 rng rn2(7)=1 @generate_stairs_find_room mklev.c:2245
 rng rn2(6)=5 @somex mkroom.c:668
 rng rn2(9)=4 @somey mkroom.c:674

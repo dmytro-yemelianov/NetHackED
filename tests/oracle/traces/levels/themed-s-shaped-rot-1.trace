@@ -158,6 +158,7 @@ rng rn2(100)=55 @makemon makemon.c:1447
 rng rn2(100)=1 @nhl_random nhlua.c:948
 rng rn2(9)=4 @somex mkroom.c:668
 rng rn2(6)=3 @somey mkroom.c:674
+msg oracle kit: themed room made
 rng rn2(1)=0 @rnd_rect rect.c:106
 rng rn2(100)=30 @nhl_random nhlua.c:948
 rng rn2(68)=15 @lspo_map sp_lev.c:6154
@@ -165,6 +166,7 @@ rng rn2(13)=11 @lspo_map sp_lev.c:6164
 rng rn2(100)=84 @nhl_random nhlua.c:948
 rng rnd(7)=1 @litstate_rnd mkmap.c:446
 rng rn2(77)=71 @litstate_rnd mkmap.c:446
+msg oracle kit: themed room made
 rng rn2(1)=0 @rnd_rect rect.c:106
 rng rn2(100)=56 @nhl_random nhlua.c:948
 rng rn2(100)=30 @build_room sp_lev.c:2811
@@ -187,6 +189,7 @@ rng rn2(13)=8 @lspo_map sp_lev.c:6164
 rng rn2(100)=64 @nhl_random nhlua.c:948
 rng rnd(7)=4 @litstate_rnd mkmap.c:446
 rng rn2(77)=63 @litstate_rnd mkmap.c:446
+msg oracle kit: themed room made
 rng rn2(3)=1 @rnd_rect rect.c:106
 rng rn2(100)=51 @nhl_random nhlua.c:948
 rng rn2(100)=83 @build_room sp_lev.c:2811
@@ -499,6 +502,7 @@ rng rn2(50)=26 @m_initinv makemon.c:826
 rng rn2(100)=67 @m_initinv makemon.c:828
 rng rn2(100)=64 @makemon makemon.c:1447
 rng rn2(100)=54 @nhl_random nhlua.c:948
+msg oracle kit: themed room made
 rng rn2(4)=2 @rnd_rect rect.c:106
 rng rn2(2)=1 @makerooms mklev.c:404
 rng rn2(4)=1 @rnd_rect rect.c:106
@@ -546,6 +550,7 @@ rng rn2(13)=11 @lspo_map sp_lev.c:6164
 rng rn2(100)=80 @nhl_random nhlua.c:948
 rng rnd(7)=3 @litstate_rnd mkmap.c:446
 rng rn2(77)=17 @litstate_rnd mkmap.c:446
+msg oracle kit: themed room made
 rng rn2(4)=2 @rnd_rect rect.c:106
 rng rn2(2)=0 @makerooms mklev.c:404
 rng rn2(100)=73 @nhl_random nhlua.c:948
@@ -760,6 +765,7 @@ rng rn2(13)=12 @lspo_map sp_lev.c:6164
 rng rn2(100)=65 @nhl_random nhlua.c:948
 rng rnd(7)=1 @litstate_rnd mkmap.c:446
 rng rn2(77)=3 @litstate_rnd mkmap.c:446
+msg oracle kit: themed room made
 rng rn2(5)=1 @rnd_rect rect.c:106
 rng rn2(2)=1 @makerooms mklev.c:404
 rng rn2(100)=50 @nhl_random nhlua.c:948

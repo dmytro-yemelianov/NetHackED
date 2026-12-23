@@ -49,36 +49,43 @@ level drawhash n=100 hash=0x141eac41b383dc5d
 level drawhash n=100 hash=0xd72e94fa4c1d24b7
 level drawhash n=100 hash=0x3dcb8bd2ba06898d
 level drawhash n=100 hash=0xc93ce5cf33c0ccc2
-level drawhash n=100 hash=0x66adb82790a9e632
-level drawhash n=100 hash=0xc3636333f126dc25
-level drawhash n=100 hash=0x7a78b88bbebb6b92
-level drawhash n=100 hash=0x9ef8bcca74a7dfa1
-level drawhash n=100 hash=0x1c3f7c2cf8cf7c0f
-level drawhash n=100 hash=0xe9efee91b8dfff8a
-level drawhash n=100 hash=0x51ab2d015940fd36
-level drawhash n=100 hash=0xb813a3c2b40f95ac
-level drawhash n=100 hash=0x60b5efbbce0fec6f
-level drawhash n=100 hash=0x466393bea2d1f052
-level drawhash n=100 hash=0x4fbaf369b30a8a33
-level drawhash n=100 hash=0xda6a45da3e0fc200
-level drawhash n=100 hash=0x55eb9d240ddc3b5b
-level drawhash n=100 hash=0x072832b96355e31c
-level drawhash n=100 hash=0xa7a3fdc9eccdf104
-level drawhash n=100 hash=0x4c9d8c258da73dfc
-level drawhash n=100 hash=0x4d41f98b761c4842
-level drawhash n=100 hash=0xbc50cbc476eb752d
-level drawhash n=100 hash=0x0cd63cf85d90dcf2
-level drawhash n=100 hash=0x95766a2e31010122
-level drawhash n=100 hash=0x32188ab964b99427
-level drawhash n=100 hash=0xfee6f34d593b1c63
-level drawhash n=100 hash=0x75275a9796f8f726
-level drawhash n=100 hash=0x7a202fc4fd5aa29e
-level drawhash n=100 hash=0xaaff71555be67ad8
-level drawhash n=100 hash=0xb455750749bd431f
-level drawhash n=100 hash=0xdc865584786ff82a
-level drawhash n=100 hash=0xaea8110f21c2ca10
-level drawhash n=100 hash=0x78437514de462656
-level drawhash n=90 hash=0x257e10c2ee704822
+level drawhash n=33 hash=0xec5e7b76eabf5b18
+msg oracle kit: themed room made
+level drawhash n=7 hash=0xa3ca109e5d5fa45e
+msg oracle kit: themed room made
+level drawhash n=100 hash=0xe4cc4552b7a4506a
+level drawhash n=100 hash=0x4049637257335445
+level drawhash n=100 hash=0x9ace264fbc700785
+level drawhash n=100 hash=0x15083e779fcd4136
+level drawhash n=72 hash=0x209c844a274ac23a
+msg oracle kit: themed room made
+level drawhash n=100 hash=0x25319e83193338f9
+level drawhash n=100 hash=0x11a9dfcacb23e30a
+level drawhash n=5 hash=0x8395469923b2722a
+msg oracle kit: themed room made
+level drawhash n=100 hash=0x50fc1e7a838de044
+level drawhash n=100 hash=0xcc93bc2eaee37769
+level drawhash n=100 hash=0x86c3e417e34bdf44
+level drawhash n=100 hash=0xeba2873c4a74207c
+level drawhash n=100 hash=0xbc48fd5e10837b0d
+level drawhash n=100 hash=0xfc7a12ff326945fd
+level drawhash n=100 hash=0xc93ca4a45c0946e8
+level drawhash n=100 hash=0x194a1901d5136de8
+level drawhash n=100 hash=0x61138ef8df269def
+level drawhash n=100 hash=0xf84883344ef00f2b
+level drawhash n=100 hash=0x4d957c9b5275cf15
+level drawhash n=100 hash=0x985c1cb68b375147
+level drawhash n=100 hash=0x825eeb82fa02bb41
+level drawhash n=100 hash=0x97e10be8a72a3446
+level drawhash n=100 hash=0x6f940cd58c031b3b
+level drawhash n=100 hash=0x311c960393c634f1
+level drawhash n=100 hash=0xed2d89f39ddef3f4
+level drawhash n=100 hash=0xf948faf70483675d
+level drawhash n=100 hash=0x9fae2aa9d932cc0d
+level drawhash n=100 hash=0xa06d64079b8fa21b
+level drawhash n=100 hash=0x70bd4bf431302cb4
+level drawhash n=100 hash=0x006b8c8700fbe53b
+level drawhash n=73 hash=0xeca3e6dc8e65a816
 level mark end file=- draws=4116 core=0x6d2c069b1fccb13c seed=10672904494492840797 themes=1
 level begin dnum=0 dlevel=6 depth=6 ledger=6 cols=80 rows=21 nroom=9 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":1,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":3,"nsinks":1,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
 level looks 97:98 98:100 100:97 146:147 147:146 159:160 160:162 162:159 166:169 167:168 168:171 169:167 171:166 173:200 174:181 175:198 176:194 177:188 178:193 179:174 180:173 181:199 182:190 183:197 184:196 185:179 187:195 188:177 189:184 190:189 191:187 192:175 193:178 194:192 195:176 196:185 197:191 198:182 199:183 200:180 201:206 202:207 203:202 204:203 206:209 207:210 208:204 209:201 210:208 297:314 298:321 299:320 300:303 301:312 302:305 303:298 304:297 305:310 306:309 307:318 308:315 309:301 310:311 311:316 312:313 313:308 314:317 315:319 316:300 317:302 318:307 319:304 320:306 321:299 323:329 325:356 326:350 327:330 328:354 329:343 330:333 331:345 332:335 333:359 334:336 335:339 336:347 337:344 338:340 339:362 340:355 341:338 342:363 343:323 344:341 345:357 346:328 347:332 348:361 349:351 350:331 351:353 352:360 353:325 354:348 355:346 356:342 357:352 358:327 359:334 360:326 361:337 362:358 363:349 366:405 367:396 368:399 369:401 370:386 371:368 372:378 373:366 374:406 375:398 376:370 377:374 378:387 379:390 380:375 381:384 382:393 383:377 384:394 385:392 386:404 387:373 388:402 389:372 390:397 391:371 392:383 393:367 394:395 395:382 396:389 397:391 398:385 399:388 400:403 401:369 402:381 403:376 404:400 405:380 406:379 410:425 411:422 412:417 413:424 414:411 415:423 417:436 418:415 419:434 420:437 421:433 422:430 423:420 424:421 425:414 426:435 427:426 428:427 429:419 430:413 431:412 432:431 433:418 434:428 435:410 436:432 437:429 448:443 457:445 479:480 480:479

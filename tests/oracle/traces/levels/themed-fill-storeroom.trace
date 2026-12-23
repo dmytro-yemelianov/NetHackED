@@ -42,38 +42,48 @@ level drawhash n=100 hash=0x8050edc943ab19a0
 level drawhash n=100 hash=0xd06f57f8a11a7af2
 level drawhash n=100 hash=0xf36742e2fc15a7af
 level drawhash n=100 hash=0xbebb81168a6e8013
-level drawhash n=100 hash=0x7745d7148e1e1234
-level drawhash n=100 hash=0x21864c340b21df64
-level drawhash n=100 hash=0x347b8e5e20ab4a20
-level drawhash n=100 hash=0x88479118d395153a
-level drawhash n=100 hash=0x2b13ca28d12dae94
-level drawhash n=100 hash=0xd0e6575bce3bdef2
-level drawhash n=100 hash=0xe39965fddac75148
-level drawhash n=100 hash=0x695775efe14965da
-level drawhash n=100 hash=0x327219c86551545a
-level drawhash n=100 hash=0x78291b2f29b83a81
-level drawhash n=100 hash=0xbd375e13a193d6ec
-level drawhash n=100 hash=0xc6a77f39514df38a
-level drawhash n=100 hash=0x43058133e7fa57a8
-level drawhash n=100 hash=0x9aa3033e6a7be9a7
-level drawhash n=100 hash=0x5913ecdc3df76609
-level drawhash n=100 hash=0x6ed56100fc64b547
-level drawhash n=100 hash=0xb2fd5d0b5ad8348a
-level drawhash n=100 hash=0xa2f809f5cf3142c6
-level drawhash n=100 hash=0xa072712a4331dffd
-level drawhash n=100 hash=0xfe77b521b1388751
-level drawhash n=100 hash=0x861ec4d6cbf2fe59
-level drawhash n=100 hash=0x08c19dfd54fcd59d
-level drawhash n=100 hash=0x0e916598b297a5a8
-level drawhash n=100 hash=0x9087669a495b482b
-level drawhash n=100 hash=0x47042fa1739d19a6
-level drawhash n=100 hash=0x2d47effd9fc6df3b
-level drawhash n=100 hash=0xd2e866e6d1d2d256
-level drawhash n=100 hash=0xa6b0fb614a19c09b
-level drawhash n=100 hash=0x8a1bd54c4c750d2e
-level drawhash n=100 hash=0xa1b64f00f7b5cfbd
-level drawhash n=100 hash=0x1f4be25322321e07
-level drawhash n=88 hash=0x3776a8bd6114124f
+level drawhash n=88 hash=0x9fc3dd77347ea74c
+msg oracle kit: themed fill made
+level drawhash n=78 hash=0xefd6f4533b424bd3
+msg oracle kit: themed fill made
+level drawhash n=100 hash=0x4592648f841cbe8b
+level drawhash n=100 hash=0xe08bc0e84f7544f2
+level drawhash n=100 hash=0x142a6dac6c8ef0cd
+level drawhash n=100 hash=0x28cc51b004321c21
+level drawhash n=100 hash=0xf3860683e332cc97
+level drawhash n=100 hash=0xf424ef63937f3411
+level drawhash n=55 hash=0x0579e8af6df328e2
+msg oracle kit: themed fill made
+level drawhash n=100 hash=0x81c20ca0945d3aba
+level drawhash n=100 hash=0xab3c5f476081fd77
+level drawhash n=100 hash=0x19749b24d26012c3
+level drawhash n=80 hash=0xa1e6b8eecd404ce4
+msg oracle kit: themed fill made
+level drawhash n=75 hash=0xc757f5538e1e7e14
+msg oracle kit: themed fill made
+level drawhash n=100 hash=0x08505b064878e853
+level drawhash n=100 hash=0xf622a1d24e2cc6c6
+level drawhash n=31 hash=0xf41fe01fac2e5594
+msg oracle kit: themed fill made
+level drawhash n=100 hash=0xa1b3b31a671f5caf
+level drawhash n=100 hash=0x56266791b2951e5f
+level drawhash n=78 hash=0xa5c2bcf1b52eae83
+msg oracle kit: themed fill made
+level drawhash n=100 hash=0x681d77a748ed195a
+level drawhash n=100 hash=0x3f674a0304c0738a
+level drawhash n=100 hash=0xd11c9bdd3829c90a
+level drawhash n=100 hash=0xa5227070391d90d3
+level drawhash n=100 hash=0x102752e635621c0a
+level drawhash n=100 hash=0x1a385b31b3d2c8dd
+level drawhash n=100 hash=0x62d3e07e89e3516b
+level drawhash n=100 hash=0x48f8c172eb1be82d
+level drawhash n=100 hash=0x0031a9845a875f33
+level drawhash n=100 hash=0x1d4f1baa09c8c7a8
+level drawhash n=100 hash=0xfc3159ace56220a0
+level drawhash n=100 hash=0xe9cf1ef4a6a189ce
+level drawhash n=100 hash=0x364e70b360956f32
+level drawhash n=100 hash=0x1074ddf7995d7f8f
+level drawhash n=3 hash=0x035b329888124197
 level mark end file=- draws=3831 core=0x162f634c8126312e seed=4456591443033711899 themes=1
 level begin dnum=0 dlevel=6 depth=6 ledger=6 cols=80 rows=21 nroom=8 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":1,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
 level looks 97:98 98:97 99:100 100:99 146:149 147:148 148:147 149:146 159:162 160:159 161:160 162:161 167:172 168:171 169:170 170:169 171:167 172:168 173:182 174:184 175:193 176:199 177:200 178:177 179:191 180:173 181:175 182:198 183:192 184:187 185:178 187:185 188:195 189:197 190:196 191:190 192:180 193:176 194:181 195:183 196:179 197:194 198:174 199:188 200:189 201:209 202:201 203:210 204:211 205:207 207:208 208:204 209:202 210:203 211:205 297:306 298:309 299:308 300:312 301:319 302:307 303:321 304:301 305:320 306:303 307:302 308:315 309:317 310:313 311:297 312:318 313:310 314:304 315:299 316:311 317:300 318:305 319:298 320:314 321:316 323:352 324:361 325:363 326:348 327:349 328:338 329:341 330:353 331:345 332:325 333:335 334:356 335:346 336:347 337:358 338:328 339:344 340:343 341:360 342:327 343:323 344:324 345:330 346:334 347:350 348:342 349:339 350:340 351:331 352:326 353:362 355:333 356:351 357:332 358:357 360:329 361:336 362:337 363:355 366:399 367:396 368:366 369:371 370:398 371:394 373:386 375:403 376:397 378:376 379:400 380:375 381:370 382:389 383:373 384:380 385:402 386:381 388:395 389:383 390:369 391:406 392:404 393:378 394:392 395:388 396:393 397:384 398:368 399:367 400:379 401:391 402:385 403:390 404:405 405:382 406:401 410:431 411:419 412:423 413:437 414:418 415:417 416:428 417:436 418:416 419:432 420:415 421:424 422:433 423:414 424:411 425:421 426:413 427:429 428:434 429:422 430:412 431:430 432:420 433:427 434:426 435:425 436:435 437:410 446:443 448:443

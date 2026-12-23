@@ -144,6 +144,7 @@ rng rnd(4)=2 @mktrap mklev.c:2146
 rng rnd(4)=4 @mktrap mklev.c:2146
 rng rnd(4)=4 @mktrap mklev.c:2146
 rng rnd(4)=1 @mktrap mklev.c:2146
+msg oracle kit: themed fill made
 rng rn2(2)=0 @rnd_rect rect.c:106
 rng rn2(100)=89 @nhl_random nhlua.c:948
 rng rn2(100)=82 @build_room sp_lev.c:2811
@@ -299,6 +300,7 @@ rng rnd(4)=3 @mktrap mklev.c:2146
 rng rnd(4)=4 @mktrap mklev.c:2146
 rng rnd(4)=1 @mktrap mklev.c:2146
 rng rnd(4)=2 @mktrap mklev.c:2146
+msg oracle kit: themed fill made
 rng rn2(1)=0 @rnd_rect rect.c:106
 rng rn2(2)=0 @makerooms mklev.c:404
 rng rn2(100)=10 @nhl_random nhlua.c:948
