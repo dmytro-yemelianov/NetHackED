@@ -18,10 +18,12 @@ The board of M6a is in the git history (`00ea4416`); its reports are in `~/.cach
 | O1 | oracle | Sonnet | done | 0e539fc2 | 229 traces of the dungeon and its levels, 4 of the overview; 298 of the 409 functions reached |
 | X2 | oracle | Sonnet | done | 9a110306 | wave 0, after X1 |
 | G1 | glue | Opus | done | 4a2c9d9a | wave 0, after X1's commit |
-| D1 → R1 | dungeon | Opus | running | | wave 1 |
+| D1 | dungeon | Opus | done | 4f553863 | wave 1 |
+| R1 | dungeon | Opus | running | | wave 1 |
 | S2 | sim | Opus | done | 6aae5ac9 | wave 1: the look of walls, found by X0 |
 | E1 | select | Opus | done | 80949789 | wave 1 |
-| L1 → L4 | level | Opus | running | | wave 1 |
+| L1 | level | Opus | running | | wave 1 |
+| L4 | level | Opus | running | | wave 1 |
 | L2 | map | Opus | done | 67c7c831 | wave 1 |
 | L3 | thing | Opus | running | | wave 1 |
 | M1 → M2 | maze | Opus | running | | wave 1 |

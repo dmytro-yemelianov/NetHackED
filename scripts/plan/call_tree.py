@@ -49,6 +49,12 @@ ERROR_PATHS = {"panic", "impossible", "NH_abort", "nh_terminate", "raw_printf", 
 # calls whose callee draws only on a branch the caller never takes: erode_obj_text seeds
 # wipeout_text with o_id ^ ubirthday (read.c:94), and a seed draws nothing (engrave.c:133)
 SEEDED = {("erode_obj_text", "wipeout_text")}
+# C functions that are a plain assignment in Rust (`dungeon.c` `assign_level`: `*dest = *src`).
+PLAIN = {"assign_level"}
+# display.h's `cmap_walls_to_glyph` asks `In_mines` for the picture of a wall alone; the engine has no such glyphs.
+GLYPH_MINES = {(f, "In_mines") for f in (
+    "back_to_glyph", "bhit", "boomhit", "display_monster", "explode", "feel_location", "find_trap", "glyph_at",
+    "make_gas_cloud", "map_trap", "mfndpos", "newsym", "unmap_object", "you_aggravate")}
 # what is no call in the engine, whatever a marker says: `picking_lock` compares go.occupation with
 # picklock and never calls it (lock.c:19, 32); the gold a fountain takes is a number here, not an
 # object that `delobj` removes (fountain.c:521); a timer's type is a number of C's `enum timeout_types`, whose
@@ -1016,6 +1022,8 @@ def check_seams(t, meta, plan):
     for f in t.c.funcs:
         k = (f["file"], f["name"])
         for g in {e[0] for e in t.c.edges(f)} if t.status(k) == "ported" else ():
+            if k[1] in given.get(g[1], ()) and (g[1] in PLAIN or (k[1], g[1]) in GLYPH_MINES):
+                continue
             if (k[1] in given.get(g[1], ()) and t.status(g) == "ported" and not written(t, k, g)
                     and not still_owed(shared, closed, k[1], g[1])):
                 bad.append(f"`{g[1]}` is ported, and the done port `{k[1]}` still does not call it "

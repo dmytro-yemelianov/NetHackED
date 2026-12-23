@@ -723,6 +723,19 @@ may_passwall = { rust = "self.may_passwall({0})", seen = "crates/nethacked-sim/s
 fobj = { rust = "self.fobj()", seen = "crates/nethacked-sim/src/pets/goal.rs fobj" }
 # From the `map:` lines of report S2
 set_wall_state = { rust = "self.set_wall_state()", seen = "crates/nethacked-sim/src/walls/mode.rs set_wall_state" }
+# From the `map:` lines of report D1
+assign_level = { rust = "{0} = {1}", seen = "crates/nethacked-sim/src/dungeon/travel.rs assign_level" }
+ledger_no = { rust = "self.ledger_no({0})", seen = "crates/nethacked-sim/src/dungeon/queries.rs ledger_no" }
+maxledgerno = { rust = "self.maxledgerno()", seen = "crates/nethacked-sim/src/dungeon/levels.rs maxledgerno" }
+Is_special = { rust = "self.Is_special({0})", seen = "crates/nethacked-sim/src/dungeon/levels.rs Is_special" }
+In_mines = { rust = "self.In_mines({0})", seen = "crates/nethacked-sim/src/dungeon/levels.rs In_mines" }
+In_quest = { rust = "self.In_quest({0})", seen = "crates/nethacked-sim/src/dungeon/levels.rs In_quest" }
+In_V_tower = { rust = "self.In_V_tower({0})", seen = "crates/nethacked-sim/src/dungeon/levels.rs In_V_tower" }
+On_W_tower_level = { rust = "self.On_W_tower_level({0})", seen = "crates/nethacked-sim/src/dungeon/levels.rs On_W_tower_level" }
+single_level_branch = { rust = "self.single_level_branch({0})", seen = "crates/nethacked-sim/src/dungeon/levels.rs single_level_branch" }
+at_dgn_entrance = { rust = "self.at_dgn_entrance({0})", seen = "crates/nethacked-sim/src/dungeon/levels.rs at_dgn_entrance" }
+avoid_ceiling = { rust = "self.avoid_ceiling()", seen = "crates/nethacked-sim/src/dungeon/queries.rs avoid_ceiling" }
+induced_align = { rust = "self.induced_align({0})", seen = "crates/nethacked-sim/src/dungeon/travel.rs induced_align" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle
