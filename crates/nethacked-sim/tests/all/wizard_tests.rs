@@ -814,7 +814,7 @@ fn intervene_each_of_six() {
 #[test]
 fn intervene_on_the_astral_plane() {
     let mut w = room();
-    (w.current_branch, w.depth) = (BranchId::AstralPlane, 1);
+    (w.current_branch, w.depth) = (BranchId::ElementalPlanes, 1);
     w.attach_tape(tape(
         "rng rnd(4)=2 @intervene wizard.c:787\nrng rnd(6)=1 @rndcurse sit.c:593\n",
     ));

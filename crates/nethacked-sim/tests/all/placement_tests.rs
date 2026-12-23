@@ -288,7 +288,7 @@ fn a_scroll_or_elbereth_scares_a_new_monster() {
         ("Elbereth", BranchId::VladsTower, SCARED),
         ("Elbereth", BranchId::Gehennom, YES),
         ("Elbereth", BranchId::WizardsTower, YES),
-        ("Elbereth", BranchId::AstralPlane, YES),
+        ("Elbereth", BranchId::ElementalPlanes, YES),
     ] {
         let set = engraved(text, branch);
         assert_eq!(good(M::JACKAL, set), scares, "{text} in {branch:?}");

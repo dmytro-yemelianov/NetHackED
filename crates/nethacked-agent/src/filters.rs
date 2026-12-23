@@ -442,7 +442,7 @@ fn offer_ok(w: &SimulationWorld, index: usize) -> Fit {
     if !corpse && !o.is(&[K::AMULET_OF_YENDOR, K::FAKE_AMULET_OF_YENDOR]) {
         return Fit::ExcludeSelectable;
     }
-    if (w.current_branch == BranchId::AstralPlane) != amulet {
+    if (w.current_branch == BranchId::ElementalPlanes) != amulet {
         return Fit::Downplay;
     }
     Fit::Suggest

@@ -24,19 +24,6 @@ const ALIGNMENTS: [Alignment; 4] = [
     Alignment::Unaligned,
 ];
 
-const BRANCHES: [BranchId; 10] = [
-    BranchId::DungeonsOfDoom,
-    BranchId::GnomishMines,
-    BranchId::Sokoban,
-    BranchId::Gehennom,
-    BranchId::AstralPlane,
-    BranchId::Quest,
-    BranchId::WizardsTower,
-    BranchId::VladsTower,
-    BranchId::FortLudios,
-    BranchId::RogueLevel,
-];
-
 fn index_of<T: PartialEq>(table: &[T], value: &T) -> u8 {
     table.iter().position(|v| v == value).unwrap_or(0) as u8
 }
@@ -46,7 +33,7 @@ fn from_index<T: Copy>(table: &[T], index: u8, what: &str) -> Result<T, String> 
 }
 
 pub(crate) fn branch_from(index: u8) -> Result<BranchId, String> {
-    from_index(&BRANCHES, index, "branch")
+    from_index(&BranchId::ALL, index, "branch")
 }
 
 /// The flags, the first of `set` in bit 0.
@@ -66,7 +53,7 @@ pub(crate) fn encode_tile(tile: &Tile) -> [u8; 2] {
         }
         Tile::SecretDoor { locked, trapped } => (5, bits([locked, trapped])),
         Tile::Stairs { up } => (6, bits([up])),
-        Tile::BranchStairs { branch, .. } => (BRANCH_STAIRS, index_of(&BRANCHES, &branch)),
+        Tile::BranchStairs { branch, .. } => (BRANCH_STAIRS, branch as u8),
         Tile::Altar { align } => (8, index_of(&ALIGNMENTS, &align)),
         Tile::HighAltar { align } => (9, index_of(&ALIGNMENTS, &align)),
         Tile::Drawbridge { open } => (10, bits([open])),

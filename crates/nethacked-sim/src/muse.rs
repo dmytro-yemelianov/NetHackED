@@ -290,7 +290,7 @@ impl SimulationWorld {
             _ => None,
         };
         let vlad = mdat.id == Some(Pm::VLAD_THE_IMPALER) || cham == Some(Pm::VLAD_THE_IMPALER);
-        let endgame = self.current_branch == BranchId::AstralPlane;
+        let endgame = self.current_branch == BranchId::ElementalPlanes;
         // digging wouldn't be effective; assume they know that
         !keeper
             && !is_floater(mdat)

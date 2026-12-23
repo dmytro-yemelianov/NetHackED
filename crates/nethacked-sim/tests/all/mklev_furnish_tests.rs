@@ -337,7 +337,7 @@ fn the_rock_holds_gold_and_the_water_kelp() {
     for (branch, some) in [
         (BranchId::Gehennom, false),
         (BranchId::VladsTower, false),
-        (BranchId::AstralPlane, false),
+        (BranchId::ElementalPlanes, false),
         (BranchId::GnomishMines, true),
         (BranchId::Quest, true),
     ] {

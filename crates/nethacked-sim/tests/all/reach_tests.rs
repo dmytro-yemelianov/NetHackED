@@ -835,7 +835,7 @@ fn elbereth_guards_the_hero_and_her_image() {
     assert!(!w.onscary(image, jackal));
     grant(&mut w, Prop::Displaced);
     assert!(w.onscary(image, jackal));
-    for branch in [BranchId::Gehennom, BranchId::AstralPlane] {
+    for branch in [BranchId::Gehennom, BranchId::ElementalPlanes] {
         w.current_branch = branch;
         assert!(!w.onscary(here, jackal), "{branch:?}");
     }

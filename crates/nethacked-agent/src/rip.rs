@@ -99,14 +99,9 @@ fn death_break(dpx: &[char]) -> usize {
 /// C `really_done`'s dungeon number of a branch (`dungeon.lua` order).
 pub(crate) fn dnum(branch: BranchId) -> i32 {
     match branch {
-        BranchId::DungeonsOfDoom | BranchId::RogueLevel => 0,
-        BranchId::Gehennom | BranchId::WizardsTower => 1,
-        BranchId::GnomishMines => 2,
-        BranchId::Quest => 3,
-        BranchId::Sokoban => 4,
-        BranchId::FortLudios => 5,
-        BranchId::VladsTower => 6,
-        BranchId::AstralPlane => 7,
+        BranchId::RogueLevel => BranchId::DungeonsOfDoom as i32,
+        BranchId::WizardsTower => BranchId::Gehennom as i32,
+        _ => branch as i32,
     }
 }
 
@@ -137,7 +132,7 @@ pub(crate) fn summary(w: &SimulationWorld, end: &GameEnd) -> Vec<String> {
         let dungeon = Messages::dungeon_name(dnum(w.current_branch), loc);
         let single = matches!(
             w.current_branch,
-            BranchId::FortLudios | BranchId::AstralPlane
+            BranchId::FortLudios | BranchId::ElementalPlanes
         );
         let level = (!single).then(|| w.shown_level());
         Messages::ended_in(how, dungeon, level, end.score, loc)

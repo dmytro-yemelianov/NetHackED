@@ -59,7 +59,7 @@ impl SimulationWorld {
         // C Inhell and In_endgame: Vlad's Tower is not hellish (dungeon.lua)
         let too_far = matches!(
             self.current_branch,
-            BranchId::Gehennom | BranchId::WizardsTower | BranchId::AstralPlane
+            BranchId::Gehennom | BranchId::WizardsTower | BranchId::ElementalPlanes
         );
         written
             && guarded

@@ -284,7 +284,7 @@ fn a_player_monster_has_a_rank() {
     );
     // in the endgame the role is named
     w.christen_monst(mon, "");
-    w.current_branch = BranchId::AstralPlane;
+    w.current_branch = BranchId::ElementalPlanes;
     assert_eq!(the(&w, mon), "the invisible cavewoman");
 }
 
@@ -302,7 +302,7 @@ fn a_ghost_and_a_high_cleric() {
         |w: &SimulationWorld, article| monnam::distant_monnam(&w.monster_view(cleric), article, EN);
     hide(&mut w, cleric);
     assert_eq!(far(&w, Article::The), "it");
-    w.current_branch = BranchId::AstralPlane;
+    w.current_branch = BranchId::ElementalPlanes;
     assert_eq!(far(&w, Article::The), "the high priestess");
     assert_eq!(far(&w, Article::None), "high priestess");
     w.arena.actors[cleric].coord = at(6, 5);

@@ -58,7 +58,7 @@ impl SimulationWorld {
                 !self.role_is(RoleId::Monk) && !self.role_is(RoleId::Rogue)
             }
             BranchId::Quest | BranchId::Sokoban => depth == 1,
-            BranchId::VladsTower | BranchId::WizardsTower | BranchId::AstralPlane => true,
+            BranchId::VladsTower | BranchId::WizardsTower | BranchId::ElementalPlanes => true,
             _ => false,
         }
     }

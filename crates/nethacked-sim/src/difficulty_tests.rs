@@ -75,7 +75,7 @@ fn the_amulet_and_the_endgame_count_the_deepest_level() {
     let player = w.player_id;
     for (level, difficulty) in [(1, 11), (10, 16)] {
         w.arena.actors[player].level = level;
-        assert_eq!(w.level_difficulty(BranchId::AstralPlane, 1), difficulty);
+        assert_eq!(w.level_difficulty(BranchId::ElementalPlanes, 1), difficulty);
     }
 }
 
@@ -117,9 +117,9 @@ fn a_ring_of_aggravate_monster_doubles_it() {
     assert_eq!(w.level_difficulty(BranchId::GnomishMines, 1), 8);
     let player = w.player_id;
     w.arena.actors[player].level = 28;
-    assert_eq!(w.level_difficulty(BranchId::AstralPlane, 1), 50); // 11 + 14
+    assert_eq!(w.level_difficulty(BranchId::ElementalPlanes, 1), 50); // 11 + 14
     w.arena.actors[player].level = 30;
-    assert_eq!(w.level_difficulty(BranchId::AstralPlane, 1), 50);
+    assert_eq!(w.level_difficulty(BranchId::ElementalPlanes, 1), 50);
 }
 
 // C: mkobj.c:362 mkbox_cnts `rnd(level_difficulty() + 2) * rnd(75)`

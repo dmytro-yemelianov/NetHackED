@@ -259,7 +259,7 @@ fn where_the_dungeon_ends() {
     assert_eq!(w.clamp_hole_destination((BranchId::Quest, 3)), 2);
     w.depth = 2;
     assert_eq!(w.clamp_hole_destination((BranchId::Quest, 3)), 3);
-    w.current_branch = BranchId::AstralPlane;
+    w.current_branch = BranchId::ElementalPlanes;
     assert!(!w.has_ceiling());
 }
 

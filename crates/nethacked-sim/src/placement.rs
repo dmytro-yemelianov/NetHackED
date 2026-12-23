@@ -332,7 +332,7 @@ impl SimulationWorld {
         if (altar && mdat.glyph == 'V') || self.sobj_at(K::SCR_SCARE_MONSTER, c) {
             return true;
         }
-        let weak = self.inhell() || self.current_branch == BranchId::AstralPlane;
+        let weak = self.inhell() || self.current_branch == BranchId::ElementalPlanes;
         if weak || mdat.id == Some(M::MINOTAUR) || !mondata::haseyes(mdat) {
             return false;
         }

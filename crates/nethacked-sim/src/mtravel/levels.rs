@@ -275,7 +275,7 @@ impl SimulationWorld {
     // (`del_light_source`, M7)
     // C: dog.c discard_migrations
     pub fn discard_migrations(&mut self) {
-        let endgame = |b: BranchId| b == BranchId::AstralPlane;
+        let endgame = |b: BranchId| b == BranchId::ElementalPlanes;
         self.migrating
             .retain(|m| m.actor.mon.iswiz || endgame(m.mux));
         // objects get similar treatment, contents too

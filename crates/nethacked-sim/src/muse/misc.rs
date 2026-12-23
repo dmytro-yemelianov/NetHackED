@@ -264,7 +264,7 @@ impl SimulationWorld {
         // top level (M6c)
         let (branch, depth) = (self.current_branch, self.depth);
         match branch {
-            BranchId::Sokoban | BranchId::AstralPlane => false,
+            BranchId::Sokoban | BranchId::ElementalPlanes => false,
             _ if depth > 1 => true,
             BranchId::GnomishMines | BranchId::Gehennom => {
                 exit_branch(BranchCoord { branch, depth }).is_some()

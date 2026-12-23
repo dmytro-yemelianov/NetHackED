@@ -15,7 +15,7 @@ impl SimulationWorld {
     /// the Amulet, the deepest level reached.
     // C: dungeon.c level_difficulty
     pub(crate) fn level_difficulty(&self, branch: BranchId, level: usize) -> i32 {
-        let res = if branch == BranchId::AstralPlane {
+        let res = if branch == BranchId::ElementalPlanes {
             // C In_endgame: depth(&sanctum_level) + u.ulevel / 2
             level_depth(BranchId::Gehennom, SANCTUM_DEPTH) + self.hero_level() as i32 / 2
         } else if self.hero_has_amulet() {

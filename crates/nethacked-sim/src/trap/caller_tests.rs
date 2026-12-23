@@ -304,7 +304,7 @@ fn nobody_hides_on_a_ceiling_the_planes_do_not_have() {
     let mon = monster(&mut w, M::IRON_PIERCER, east);
     w.arena.actors[mon].mon.mundetected = true;
     assert!(w.m_in_air(mon));
-    w.current_branch = BranchId::AstralPlane;
+    w.current_branch = BranchId::ElementalPlanes;
     assert!(!w.m_in_air(mon));
     w.arena.actors[mon].mon.mundetected = false;
     w.level.rooms[0].is_dark = true;

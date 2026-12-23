@@ -125,3 +125,25 @@ fn coord_deserialize_rejects_out_of_bounds() {
     let json = serde_json::to_string(&Coord::new(3, 4).unwrap()).unwrap();
     assert_eq!(json, r#"{"x":3,"y":4}"#);
 }
+
+// C: dat/dungeon.lua, the order of the dungeons
+#[test]
+fn each_branch_has_its_c_number() {
+    use crate::BranchId::{self, *};
+    let c = [
+        (DungeonsOfDoom, 0),
+        (Gehennom, 1),
+        (GnomishMines, 2),
+        (Quest, 3),
+        (Sokoban, 4),
+        (FortLudios, 5),
+        (VladsTower, 6),
+        (ElementalPlanes, 7),
+        (Tutorial, 8),
+        (RogueLevel, 9),
+        (WizardsTower, 10),
+    ];
+    for (i, (branch, dnum)) in c.into_iter().enumerate() {
+        assert_eq!((branch as usize, BranchId::ALL[i]), (dnum, branch));
+    }
+}
