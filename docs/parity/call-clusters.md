@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 1083 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 570 unported functions remain, with 472 calls among them.
+- **Graph.** 1664 mechanics functions. 1086 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 567 unported functions remain, with 468 calls among them.
 - **Clusters.** Strongly connected parts first: 1 with more than one function (2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B and M6B plans (below): at most 15 functions and 861.5 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6b, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -156,16 +156,16 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 
 | Milestone | Clusters | Functions | C lines | Draws | Messages | by rows | by file | by area |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| M5 Living monsters | 5 | 11 | 565 | 11 | 21 | 0 | 3 | 2 |
-| M6b Dungeon breadth | 7 | 18 | 755 | 19 | 7 | 0 | 4 | 3 |
+| M5 Living monsters | 5 | 14 | 630 | 21 | 21 | 0 | 3 | 2 |
+| M6b Dungeon breadth | 6 | 16 | 726 | 17 | 7 | 0 | 3 | 3 |
 | M6c Dungeon breadth | 2 | 22 | 1108 | 54 | 49 | 0 | 2 | 0 |
-| M7 Content breadth | 35 | 225 | 17381 | 448 | 968 | 24 | 9 | 2 |
+| M7 Content breadth | 35 | 221 | 17117 | 378 | 968 | 24 | 9 | 2 |
 | M8 Text, flavor and meta | 9 | 51 | 3202 | 12 | 48 | 3 | 6 | 0 |
 | unassigned, first called from M5 | 1 | 2 | 95 | 0 | 5 | 0 | 0 | 0 |
 | unassigned, first called from M7 | 11 | 103 | 5633 | 84 | 250 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 31 | 136 | 8249 | 101 | 322 | 0 | 0 | 0 |
-| all | 102 | 570 | 37107 | 729 | 1670 | | | |
+| all | 101 | 567 | 36879 | 667 | 1670 | | | |
 
 ## Calls against the milestone order
 
@@ -179,34 +179,33 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M6c | M8 | 1 | 1 | 1 |
 | M6c | unassigned | 2 | 1 | 1 |
 | M7 | M8 | 8 | 7 | 2 |
-| M7 | unassigned | 47 | 23 | 9 |
+| M7 | unassigned | 46 | 22 | 9 |
 | M8 | unassigned | 3 | 2 | 2 |
 
 ## M5 — Living monsters
 
-5 clusters, 11 functions, 565 C lines, 11 draws, 21 messages.
+5 clusters, 14 functions, 630 C lines, 21 draws, 21 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
 | M5-01 | makemon.c: bagotricks; mkobj.c: hornoplenty; pickup.c: observe_quantum_cat, tipcontainer_checks | 308 | 5 | 12 | file | - | U-01 |
-| M5-02 | dog.c: pick_familiar_pm, make_familiar | 108 | 2 | 4 | file | - | - |
-| M5-03 | makemon.c: mkclass_poly | 29 | 2 | 0 | file | - | - |
-| M5-04 | mon.c: wiz_force_cham_form, mimic_hit_msg, shieldeff_mon | 99 | 0 | 4 | area | - | - |
-| M5-05 | mplayer.c: mplayer_talk | 21 | 2 | 1 | area | - | - |
+| M5-02 | mplayer.c: dev_name, get_mplname, mk_mplayer_armor, mplayer_talk | 86 | 12 | 1 | area | - | - |
+| M5-03 | dog.c: pick_familiar_pm, make_familiar | 108 | 2 | 4 | file | - | - |
+| M5-04 | makemon.c: mkclass_poly | 29 | 2 | 0 | file | - | - |
+| M5-05 | mon.c: wiz_force_cham_form, mimic_hit_msg, shieldeff_mon | 99 | 0 | 4 | area | - | - |
 
 ## M6b — Dungeon breadth
 
-7 clusters, 18 functions, 755 C lines, 19 draws, 7 messages.
+6 clusters, 16 functions, 726 C lines, 17 draws, 7 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
 | M6b-01 | bones.c: give_to_nearby_mon, can_make_bones, fix_ghostly_obj | 77 | 2 | 1 | area | - | - |
 | M6b-02 | extralev.c: roguejoin, roguecorr, miniwalk, corr | 169 | 12 | 0 | file | - | U-01 |
-| M6b-03 | sp_lev.c: noncoalignment, find_montype | 29 | 2 | 0 | file | - | - |
-| M6b-04 | mkmap.c: init_fill, join_map | 85 | 3 | 0 | file | - | U-01 |
-| M6b-05 | mklev.c: mkinvokearea | 87 | 0 | 3 | area | - | - |
-| M6b-06 | nhlua.c: nhl_getlin, nhl_menu, nhl_text, nhl_test, nhl_gamestate | 241 | 0 | 3 | area | - | M8-01, U-01 |
-| M6b-07 | dungeon.c: query_annotation | 67 | 0 | 0 | file | - | - |
+| M6b-03 | mkmap.c: init_fill, join_map | 85 | 3 | 0 | file | - | U-01 |
+| M6b-04 | mklev.c: mkinvokearea | 87 | 0 | 3 | area | - | - |
+| M6b-05 | nhlua.c: nhl_getlin, nhl_menu, nhl_text, nhl_test, nhl_gamestate | 241 | 0 | 3 | area | - | M8-01, U-01 |
+| M6b-06 | dungeon.c: query_annotation | 67 | 0 | 0 | file | - | - |
 
 ## M6c — Dungeon breadth
 
@@ -219,7 +218,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M7 — Content breadth
 
-35 clusters, 225 functions, 17381 C lines, 448 draws, 968 messages.
+35 clusters, 221 functions, 17117 C lines, 378 draws, 968 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
@@ -251,7 +250,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M7-26 | attrib.c: redist_attr; polyself.c: polyman, newman, polyself | 480 | 18 | 12 | rows | hero: System shock / newman; hero: Polyself into a real monster form | U-08 |
 | M7-27 | were.c: you_were, you_unwere | 33 | 1 | 1 | rows | hero: Lycanthropy cure (wolfsbane, holy water, prayer); hero: Lycanthropy infection from were bites | - |
 | M7-28 | potion.c: make_deaf, bottlename, H2Opotion_dip, potionhit, potionbreathe | 600 | 25 | 33 | rows | objects-dungeon: Potion vapors, breaking, thrown potions | - |
-| M7-29 | do.c: final_level; eat.c: Hear_again; minion.c: gain_guardian_angel; mplayer.c: dev_name, get_mplname, mk_mplayer_armor, mk_mplayer, create_mplayers | 375 | 79 | 8 | file | monsters-combat: Player monsters (Astral Plane, mk_mplayer) | U-01 |
+| M7-29 | do.c: final_level; eat.c: Hear_again; minion.c: gain_guardian_angel; mplayer.c: create_mplayers | 111 | 9 | 8 | file | monsters-combat: Player monsters (Astral Plane, mk_mplayer) | - |
 | M7-30 | eat.c: choke, maybe_cannibal, temp_givit, eye_of_newt_buzz, violated_vegetarian, rottenfood, eatcorpse, bounded_increase, accessory_has_effect, eataccessory, eatspecial, fpostfx, doeat_nonfood, vomit | 780 | 39 | 47 | rows | hero: Choking when satiated; hero: Species-specific corpses; hero: Rotten/tainted corpses (food poisoning); hero: Vegan food, eggs, royal jelly, lembas etc.; hero: Cannibalism penalty; objects-dungeon: Corpse aging/rotting | M8-04, U-06 |
 | M7-31 | timeout.c: vomiting_dialogue, hatch_egg, see_lamp_flicker, lantern_message, burn_object, do_storms | 609 | 12 | 33 | rows | hero: Vomiting | U-01 |
 | M7-32 | apply.c: use_tinning_kit; eat.c: cprefx, consume_tin, opentin, start_tin, edibility_prompts, use_tin_opener, floorfood | 698 | 9 | 33 | rows | hero: Tins (opening, contents, tinning kit); hero: Special corpse effects (lizard, acidic, newt Pw, wraith, nurse, mimic, stalker invis, cockatrice stoning, were) | U-01, U-06 |

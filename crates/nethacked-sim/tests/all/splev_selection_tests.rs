@@ -335,7 +335,7 @@ fn a_mistake_in_a_call_is_an_error_of_the_file() {
         ),
         (
             "selection.new():grow('up')",
-            "t.lua:1: bad argument #2 to 'grow' (invalid option 'up')",
+            "t.lua:1: bad argument #1 to 'grow' (invalid option 'up')",
         ),
         (
             "selection.set(1,1):iterate(function() nh.rn2() end)",

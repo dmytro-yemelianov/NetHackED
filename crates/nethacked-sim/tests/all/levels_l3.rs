@@ -1,63 +1,41 @@
 //! The rooms, doors, furniture and traps of the level files (card L3): C's traces of whole
 //! levels, and files of a few lines.
 
-#[path = "support/isaac64.rs"]
-mod isaac64;
-
 use nethacked_arena::ItemLocation;
 use nethacked_core::EngravingMedium;
 use nethacked_dungeon::room::rtype::{FOODSHOP, OROOM, THEMEROOM};
 use nethacked_dungeon::room::{MAXNROFROOMS, ROOMOFFSET, SHARED};
-use nethacked_sim::oracle::{self, replay_level, Draw, LevelMode, LevelTrace, Reach};
+use nethacked_sim::oracle::Draw;
 use nethacked_sim::SimulationWorld;
 use nethacked_types::{BranchId, Coord, DoorState, Tile, TrapType, TrapVl, COLNO, ROWNO};
 
-/// Every level of the trace runs as in C, to its end or to another card's stub that comes
-/// after `least` draws.
-#[track_caller]
-fn assert_replays(name: &str, least: usize) {
-    let t = LevelTrace::parse(&oracle::load(&format!("levels/splev-{name}")));
-    for i in 0..t.levels.len() {
-        let (seed, n) = t.raws_of(i);
-        let mut isaac = isaac64::Isaac64::new(seed);
-        let raws: Vec<u64> = (0..n).map(|_| isaac.next_u64()).collect();
-        let report = replay_level(&t, i, LevelMode::Load, &raws);
-        match report.verdict() {
-            Ok(Reach::Whole) => println!("{name} {i}: whole"),
-            Ok(Reach::UpTo { stub, draws }) => {
-                println!("{name} {i}: {draws} draws, then {stub}");
-                assert!(draws >= least, "{name} {i}: {draws} draws, then {stub}");
-            }
-            Err(why) => panic!("{name} {i}: {why}"),
-        }
-    }
-}
+use super::levels_l4::assert_agrees;
 
 macro_rules! replays {
     ($($test:ident: $name:literal, $least:literal;)*) => {$(
         #[test]
         fn $test() {
-            assert_replays($name, $least);
+            assert_agrees($name, $least);
         }
     )*};
 }
 
-// Arc-fila is not here yet: its trace holds the first 100 draws as one hash, and `lspo_object`
-// comes after 11 of them. Its row can come with `des.object` and `des.monster`.
+// All draws agree, or those up to the quest's own monsters (M7) or a hole of the quest.
 replays! {
-    minetown_2: "minetn-2", 37;
-    minetown_3: "minetn-3", 21;
-    minetown_4: "minetn-4", 63;
-    minetown_7: "minetn-7", 27;
-    archeologist_fill_b: "Arc-filb", 11;
-    monk_fill_a: "Mon-fila", 12;
-    monk_fill_b: "Mon-filb", 13;
-    priest_fill_a: "Pri-fila", 12;
-    priest_fill_b: "Pri-filb", 11;
-    rogue_fill_a: "Rog-fila", 13;
-    rogue_fill_b: "Rog-filb", 12;
-    wizard_fill_a: "Wiz-fila", 12;
-    wizard_fill_b: "Wiz-filb", 12;
+    archeologist_fill_a: "Arc-fila", 3209;
+    minetown_2: "minetn-2", 1322;
+    minetown_3: "minetn-3", 1159;
+    minetown_4: "minetn-4", 1610;
+    minetown_7: "minetn-7", 1302;
+    archeologist_fill_b: "Arc-filb", 115;
+    monk_fill_a: "Mon-fila", 621;
+    monk_fill_b: "Mon-filb", 186;
+    priest_fill_a: "Pri-fila", 942;
+    priest_fill_b: "Pri-filb", 700;
+    rogue_fill_a: "Rog-fila", 1620;
+    rogue_fill_b: "Rog-filb", 703;
+    wizard_fill_a: "Wiz-fila", 849;
+    wizard_fill_b: "Wiz-filb", 194;
 }
 
 /// A level of stone, with room for rooms.

@@ -106,7 +106,6 @@ impl SimulationWorld {
         let mut room = Room::new(walls, RoomType::Normal).with_dark(!lit);
         room.roomnoidx = idx as i8;
         room.rtype = rtype;
-        room.orig_rtype = rtype;
         room.fdoor = self.level.doors.len() as i32;
         room.needfill = FILL_NONE;
         room.needjoining = !special;

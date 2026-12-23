@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1093 | 686 |
+| all | 5081 | 1664 | 1096 | 687 |
 
 ## By area
 
@@ -19,8 +19,8 @@ Referenced is not the same as ported exactly.
 | hero | 229 | 90 | 30 | 20 |
 | interface | 1616 | 233 | 74 | 38 |
 | items | 1303 | 541 | 336 | 200 |
-| levelgen | 572 | 125 | 93 | 27 |
-| monsters | 462 | 184 | 161 | 133 |
+| levelgen | 572 | 125 | 95 | 28 |
+| monsters | 462 | 184 | 162 | 133 |
 | world | 648 | 322 | 254 | 171 |
 
 ## By file
@@ -90,7 +90,7 @@ Referenced is not the same as ported exactly.
 | mondata.c | monsters | 59 | 3 | 3 | 3 |
 | monmove.c | monsters | 52 | 21 | 21 | 15 |
 | monst.c | monsters | 1 | 0 | 0 | 0 |
-| mplayer.c | monsters | 6 | 6 | 0 | 0 |
+| mplayer.c | monsters | 6 | 6 | 1 | 0 |
 | mthrowu.c | combat | 28 | 16 | 16 | 11 |
 | muse.c | monsters | 44 | 25 | 25 | 21 |
 | music.c | items | 14 | 9 | 2 | 0 |
@@ -128,7 +128,7 @@ Referenced is not the same as ported exactly.
 | shknam.c | items | 17 | 7 | 7 | 4 |
 | sit.c | items | 7 | 7 | 7 | 6 |
 | sounds.c | interface | 28 | 15 | 14 | 6 |
-| sp_lev.c | levelgen | 142 | 28 | 26 | 5 |
+| sp_lev.c | levelgen | 142 | 28 | 28 | 6 |
 | spell.c | items | 43 | 20 | 8 | 6 |
 | stairs.c | world | 17 | 0 | 0 | 0 |
 | steal.c | monsters | 16 | 12 | 12 | 8 |

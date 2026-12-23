@@ -4,56 +4,57 @@
 
 use nethacked_sim::oracle::LevelMode;
 
-use super::oracle_levels::{assert_replays, replay};
+use super::levels_l4::assert_agrees;
+use super::oracle_levels::replay;
 
-/// The trace and the draws that agree before another card's stub.
+/// The trace and the draws that agree, all of them or up to another card's stub or gap.
 const MAPS_FIRST: [(&str, usize); 40] = [
-    ("Arc-strt", 3),
-    ("Bar-goal", 3),
-    ("Bar-loca", 3),
-    ("Bar-strt", 3),
-    ("Cav-goal", 3),
-    ("Cav-loca", 3),
+    ("Arc-strt", 782),
+    ("Bar-goal", 1020),
+    ("Bar-loca", 678),
+    ("Bar-strt", 1452),
+    ("Cav-goal", 219),
+    ("Cav-loca", 708),
     ("Cav-strt", 3),
-    ("Hea-strt", 3),
-    ("Kni-goal", 3),
-    ("Mon-loca", 3),
-    ("Mon-strt", 3),
-    ("Pri-strt", 3),
-    ("Ran-goal", 3),
-    ("Ran-loca", 3),
-    ("Rog-goal", 3),
-    ("Rog-loca", 3),
-    ("Rog-strt", 3),
-    ("Sam-filb", 3),
-    ("Sam-goal", 4),
-    ("Sam-loca", 3),
-    ("Sam-strt", 3),
-    ("Tou-strt", 3),
-    ("Wiz-goal", 3),
-    ("Wiz-strt", 3),
-    ("bigrm-1", 6),
-    ("fire", 3),
-    ("minend-1", 9),
-    ("minend-2", 8),
+    ("Hea-strt", 813),
+    ("Kni-goal", 523),
+    ("Mon-loca", 178),
+    ("Mon-strt", 696),
+    ("Pri-strt", 945),
+    ("Ran-goal", 138),
+    ("Ran-loca", 653),
+    ("Rog-goal", 7),
+    ("Rog-loca", 185),
+    ("Rog-strt", 30),
+    ("Sam-filb", 273),
+    ("Sam-goal", 1013),
+    ("Sam-loca", 1142),
+    ("Sam-strt", 34),
+    ("Wiz-goal", 239),
+    ("Wiz-strt", 1841),
+    ("Tou-strt", 1253),
+    ("bigrm-1", 2871),
+    ("fire", 2353),
+    ("minend-1", 1088),
+    ("minend-2", 799),
     ("minend-3", 5),
-    ("minetn-5", 6),
-    ("soko1-1", 3),
-    ("soko2-1", 3),
-    ("soko2-2", 3),
-    ("soko3-1", 3),
-    ("soko3-2", 3),
-    ("soko4-1", 3),
-    ("soko4-2", 3),
-    ("tower1", 8),
-    ("tower2", 12),
-    ("tower3", 3),
+    ("minetn-5", 888),
+    ("soko1-1", 150),
+    ("soko2-1", 169),
+    ("soko2-2", 746),
+    ("soko3-1", 106),
+    ("soko3-2", 86),
+    ("soko4-1", 86),
+    ("soko4-2", 80),
+    ("tower1", 227),
+    ("tower2", 206),
+    ("tower3", 1527),
 ];
 
 #[test]
 fn files_that_begin_with_a_map_replay_up_to_a_stub() {
     for (name, least) in MAPS_FIRST {
-        assert_replays(&format!("splev-{name}"), LevelMode::Load, false, least);
+        assert_agrees(name, least);
     }
 }
 
