@@ -11,16 +11,16 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
 | done | 2228 | 1704 | 524 | 18,301 | 64 | 536 |
-| M6b | 338 | 108 | 230 | 8,079 | 14 | 30 |
+| M6b | 338 | 108 | 230 | 8,079 | 13 | 28 |
 | M6c | 72 | 18 | 54 | 2,144 | 11 | 18 |
 | M7 | 990 | 366 | 624 | 28,173 | 260 | 184 |
 | M8 | 262 | 28 | 234 | 10,120 | 19 | 31 |
-| ui | 1185 | 175 | 1010 | 29,877 | 16 | 59 |
-| **all** | 5075 | 2399 | 2676 | 96,694 | 384 | 858 |
+| ui | 1185 | 175 | 1010 | 29,877 | 9 | 57 |
+| **all** | 5075 | 2399 | 2676 | 96,694 | 376 | 854 |
 
 ## The plan's tree (M6b)
 
-415 functions on the cards' **Ports** lines, 161 ported; 60 calls their Rust does not make and no marker excuses (25 observable, the rest silent; silent ones in italics); 28 unported functions they reach (1,397 C lines), 0 of them without an owner.
+415 functions on the cards' **Ports** lines, 161 ported; 48 calls their Rust does not make and no marker excuses (17 observable, the rest silent; silent ones in italics); 28 unported functions they reach (1,397 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -109,18 +109,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### G1
 
-94 ports, 94 ported, 16 missing calls, 173 unported functions reached.
+94 ports, 94 ported, 4 missing calls, 173 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| nhlobj.c `l_obj_gc` | `obj_extract_self` |
 | nhlua.c `nhl_deltrap` | *`t_at`* |
-| nhlua.c `nhl_get_timertype` | `rot_corpse` (table), `rot_organic` (table), `revive_mon` (table), `zombify_mon` (table), `melt_ice_away` (table) |
 | nhlua.c `nhl_getmap` | *`t_at`* |
 | nhlua.c `nhl_gettrap` | *`t_at`* |
-| nhlua.c `nhl_init` | `lspo_level_init` (table), *`lspo_level_flags` (table)*, *`nhl_abs_coord` (table)* |
 | sp_lev.c `is_ok_location` | *`on_level`* |
-| sp_lev.c `l_register_des` | `lspo_level_init` (table), *`lspo_level_flags` (table)*, *`nhl_abs_coord` (table)* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -857,7 +853,6 @@ Silent calls are in italics.
 | muse.c `use_misc` | *`ledger_no`*, *`on_level`* |
 | muse.c `use_offensive` | `bhito` (callback) |
 | muse.c `you_aggravate` | *`In_hell`*, *`on_level`* |
-| nhlobj.c `l_obj_gc` | `obj_extract_self` |
 | nhlsel.c `l_selection_fillrect` | *`selection_setpoint`* |
 | nhlsel.c `l_selection_filter_mapchar` | *`selection_free`* |
 | nhlsel.c `l_selection_filter_percent` | *`selection_free`* |
@@ -866,10 +861,8 @@ Silent calls are in italics.
 | nhlsel.c `l_selection_push_new` | *`selection_free`* |
 | nhlsel.c `l_selection_room` | *`selection_free`* |
 | nhlua.c `nhl_deltrap` | *`t_at`* |
-| nhlua.c `nhl_get_timertype` | `melt_ice_away` (table), `revive_mon` (table), `rot_corpse` (table), `rot_organic` (table), `zombify_mon` (table) |
 | nhlua.c `nhl_getmap` | *`t_at`* |
 | nhlua.c `nhl_gettrap` | *`t_at`* |
-| nhlua.c `nhl_init` | *`lspo_level_flags` (table)*, *`nhl_abs_coord` (table)*, `lspo_level_init` (table) |
 | o_init.c `setgemprobs` | *`ledger_no`* |
 | objnam.c `doname_base` | *`artifact_light`*, *`count_contents`* |
 | objnam.c `readobjnam` | *`consume_oeaten`*, *`genus`*, *`is_quest_artifact`*, *`nartifact_exist`*, *`zombie_form`*, `obj_extract_self` |
@@ -974,7 +967,6 @@ Silent calls are in italics.
 | sounds.c `yelp` | *`nomul`* |
 | sp_lev.c `create_monster` | *`block_point`*, *`christen_monst`*, *`does_block`*, *`inside_room`*, *`name_to_mon`*, *`place_monster`*, *`set_mon_data`*, *`validvamp`*, `discard_minvent`, `get_location_coord`, `get_location`, `mdrop_special_objs`, `mgender_from_permonst`, `mk_roamer`, `mkclass`, `newcham`, `select_newcham_form`, `set_mimic_sym` |
 | sp_lev.c `is_ok_location` | *`on_level`* |
-| sp_lev.c `l_register_des` | *`lspo_level_flags` (table)*, *`nhl_abs_coord` (table)*, `lspo_level_init` (table) |
 | spell.c `cursed_book` | `make_confused`, `rndcurse` |
 | spell.c `deadbook` | *`On_stairs`*, *`iter_mons`*, *`set_malign`*, `makemon` |
 | spell.c `learn` | *`nomul`*, `cursed_book`, `deadbook`, `useup` |
