@@ -41,10 +41,21 @@ pub(super) fn sq_room_of(model: &Fields) -> SqRoom {
     }
 }
 
+/// Whether the low bits of a square's `wall_info` are a wall mode (display.c
+/// set_wall_state): a door keeps its mask there.
+fn walled(t: &Tile) -> bool {
+    matches!(
+        t,
+        Tile::Wall { .. } | Tile::SecretDoor { .. } | Tile::DrawbridgeWall
+    )
+}
+
 /// The `wall_info` bits of a square, to go with its tile's `flags`.
-pub(super) fn wall_bits(r: &SqRoom) -> i64 {
+pub(super) fn wall_bits(t: &Tile, r: &SqRoom) -> i64 {
+    let mode = if walled(t) { r.wall_mode } else { 0 };
     i64::from(r.nondiggable) * i64::from(W_NONDIGGABLE)
         + i64::from(r.nonpasswall) * i64::from(W_NONPASSWALL)
+        + i64::from(mode)
 }
 
 /// The names of the fields of [`SqRoom`] that differ from the model. `candig`
@@ -54,6 +65,7 @@ pub(super) fn wall_bits(r: &SqRoom) -> i64 {
 pub(super) fn room_diff(w: &SimulationWorld, c: Coord, model: &Fields) -> Vec<String> {
     let got = w.level.sq.get(&c).copied().unwrap_or_default();
     let want = sq_room_of(model);
+    let mode_held = walled(w.level.get_tile(c));
     let in_tile = matches!(
         w.level.get_tile(c),
         Tile::Fountain { .. } | Tile::Grave { .. }
@@ -64,6 +76,7 @@ pub(super) fn room_diff(w: &SimulationWorld, c: Coord, model: &Fields) -> Vec<St
         ("horizontal", in_tile || got.horizontal == want.horizontal),
         ("nondiggable", got.nondiggable == want.nondiggable),
         ("nonpasswall", got.nonpasswall == want.nonpasswall),
+        ("wall_mode", !mode_held || got.wall_mode == want.wall_mode),
     ]
     .into_iter()
     .filter(|(_, same)| !same)

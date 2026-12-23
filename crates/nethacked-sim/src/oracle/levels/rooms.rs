@@ -125,7 +125,7 @@ pub(super) fn rooms(f: &mut Found, w: &SimulationWorld, mark: &Mark) {
 }
 
 fn stairs(f: &mut Found, w: &SimulationWorld, mark: &Mark) {
-    let mut want: Vec<String> = lines(mark, "level", "stair")
+    let want: Vec<String> = lines(mark, "level", "stair")
         .iter()
         .map(|l| {
             let to = l.words.get(1).cloned().unwrap_or_default();
@@ -138,7 +138,7 @@ fn stairs(f: &mut Found, w: &SimulationWorld, mark: &Mark) {
             format!("{to} up={up} ladder={ladder} to={tolev} traversed={seen}")
         })
         .collect();
-    let mut got: Vec<String> = (w.level.stairs.iter())
+    let got: Vec<String> = (w.level.stairs.iter())
         .map(|s| {
             format!(
                 "{},{} up={} ladder={} to={},{} traversed={}",
@@ -152,9 +152,8 @@ fn stairs(f: &mut Found, w: &SimulationWorld, mark: &Mark) {
             )
         })
         .collect();
-    want.sort();
-    got.sort();
-    f.check("stairs", got, want);
+    // the order of `gs.stairs`: C's lookups take the first that matches (stairs.c)
+    f.list("stairs", &got, &want);
 }
 
 fn areas(f: &mut Found, w: &SimulationWorld, mark: &Mark) {

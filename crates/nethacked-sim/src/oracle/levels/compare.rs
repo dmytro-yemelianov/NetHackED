@@ -16,6 +16,7 @@ use super::super::{floor_order, mon_by_id, sq_diff, Loader};
 use super::rooms::{all, Found};
 use super::trace::{LevelTrace, Mark};
 use super::world::lines;
+use crate::walls::SDOOR;
 use crate::world::SimulationWorld;
 
 /// Takes from C's expectation the timers the engine has no kind for, and names them.
@@ -42,7 +43,9 @@ pub(super) fn drop_unheld(v: &mut Value, skipped: &mut BTreeSet<String>) {
     }
 }
 
-fn squares(f: &mut Found, w: &SimulationWorld, c: &Loader) {
+/// `leave` is before `set_wall_state` (mklev.c:1569): an `SDOOR`'s low bits are still its
+/// door's mask there, which is no wall mode.
+fn squares(f: &mut Found, w: &SimulationWorld, c: &Loader, leave: bool) {
     let mut seen = w.clone();
     for x in 1..COLNO {
         for y in 0..ROWNO {
@@ -56,7 +59,11 @@ fn squares(f: &mut Found, w: &SimulationWorld, c: &Loader) {
             let up = model.get("flags").and_then(Value::as_i64).unwrap_or(0) & 1 != 0;
             let none = Coord::new_unchecked(0, 0);
             seen.level.stairs_up = if up { at } else { none };
-            let d = sq_diff(&seen, at, &model);
+            let mut d = sq_diff(&seen, at, &model);
+            if leave && model.get("typ").and_then(Value::as_i64) == Some(i64::from(SDOOR)) {
+                f.skipped.insert("SDOOR wall mode".into());
+                d.retain(|field| field != "wall_mode");
+            }
             if d.is_empty() {
                 continue;
             }
@@ -137,7 +144,7 @@ pub fn level_diffs(
         diffs: Vec::new(),
         skipped: c.skipped.clone(),
     };
-    squares(&mut f, w, &c);
+    squares(&mut f, w, &c, mark.kind == "leave");
     all(&mut f, w, mark);
     monsters(&mut f, w, &c, mark);
     let [regions, timers] = list_lines(w);

@@ -219,6 +219,37 @@ fn a_planted_door_stair_trap_or_region_is_found() {
         at.and_then(|at| w.level.traps.remove(&at)).is_some()
     });
     found_in_block("regions", |w| w.level.regions.pop().is_some());
+    found("splev-", "stairs", |w| {
+        let two = w.level.stairs.len() > 1;
+        if two {
+            w.level.stairs.swap(0, 1);
+        }
+        two
+    });
+}
+
+#[test]
+fn a_planted_wall_mode_is_found_at_the_end_of_a_level() {
+    let t = trace("level-real-01");
+    let end = t.levels[0].mark("end").expect("an end mark");
+    for door in [false, true] {
+        let (mut w, _) = t.c_world(end);
+        let squares = (1..COLNO).flat_map(|x| (0..ROWNO).map(move |y| Coord::new_unchecked(x, y)));
+        let of_kind = |c: &Coord| match w.level.get_tile(*c) {
+            Tile::Wall { .. } => !door,
+            Tile::SecretDoor { .. } => door,
+            _ => false,
+        };
+        let Some(at) = squares.into_iter().find(of_kind) else {
+            assert!(door, "no wall");
+            continue;
+        };
+        let info = w.level.wall_info(at);
+        w.level.set_wall_info(at, info ^ 1);
+        let (diffs, _) = level_diffs(&t, end, &w);
+        let want = format!("sq {},{} wall_mode:", at.x, at.y);
+        assert!(diffs.iter().any(|d| d.starts_with(&want)), "{diffs:?}");
+    }
 }
 
 #[test]
@@ -417,6 +448,19 @@ fn a_planted_difference_in_the_dungeon_is_found() {
         why.contains("dungeon.topology") && why.contains("dungeons[0]"),
         "{why}"
     );
+}
+
+#[test]
+fn a_planted_level_reached_of_the_dungeon_is_found() {
+    let game = &trace("dungeon").dungeons[0];
+    let mut engine = |w: &mut SimulationWorld| {
+        game.draws.iter().for_each(|d| draw(w, &d.func, &d.args));
+        w.dungeon = game.dungeon();
+        w.dungeon.dungeons[0].dunlev_ureached = 0;
+    };
+    let why = replay_dungeon_with(game, &mut engine).verdict();
+    let why = why.expect_err("dunlev_ureached of the first dungeon");
+    assert!(why.contains("dungeons[0]"), "{why}");
 }
 
 #[test]
