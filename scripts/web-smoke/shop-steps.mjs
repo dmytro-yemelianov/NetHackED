@@ -93,6 +93,8 @@ export async function shopScenes({ key, js, must, t, sleep, send }) {
       const at = await priest();
       await tapCell(at.x, at.y + 2); // the map's first line is the screen's second
       await readAll();
+      // the bar has "chat" only while a peaceful one is next to the hero, and the priest moves
+      if (!(await spot('#touch [data-cmd="chat"]'))) continue;
       await tap('#touch [data-cmd="chat"]');
       await tap('#touch [data-key="k"]');
       await readAll();
