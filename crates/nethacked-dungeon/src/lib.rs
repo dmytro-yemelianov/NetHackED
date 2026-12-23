@@ -7,6 +7,8 @@ pub mod gehennom;
 pub mod generator;
 pub mod last_seen;
 pub mod level;
+mod level_flags;
+mod level_rooms;
 pub mod mines;
 pub mod quest;
 pub mod raycast;
