@@ -5,6 +5,7 @@ use nethacked_arena::{ActorId, ActorRecord};
 use nethacked_dungeon::room::{rtype::VAULT, ROOMOFFSET};
 use nethacked_types::Coord;
 
+use crate::mturn::post::MON_FLOOR;
 use crate::shk::{cstr, on_level};
 use crate::world::SimulationWorld;
 
@@ -84,6 +85,7 @@ impl SimulationWorld {
         let m = &mut self.arena.actors[mtmp];
         (m.mon.mux, m.mon.muy) = (hero.x as i16, hero.y as i16);
         m.coord = Coord::new_unchecked(0, 0); // not on map
+        m.mon.mstate = MON_FLOOR; // C's place_monster, in parkguard: he is on fmon again
         self.parkguard(mtmp);
         Some(mtmp)
     }
