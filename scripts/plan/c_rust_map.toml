@@ -315,6 +315,12 @@ altarmask = { rust = "Tile::Altar", seen = "crates/nethacked-types/src/tile.rs T
 "sysopt.tt_oname_maxrank" = { rust = "TT_ONAME_MAXRANK", seen = "crates/nethacked-sim/src/mdeath/form.rs TT_ONAME_MAXRANK" }
 # From the `map:` lines of report V1
 "svl.lastseentyp" = { rust = "self.lastseen_sym({0})", seen = "crates/nethacked-sim/src/overview/recalc.rs lastseen_sym" }
+# From the `map:` lines of report N1
+init_rogue_symbols = { rust = "self.cmap_glyph", seen = "crates/nethacked-sim/src/memory/symset.rs cmap_glyph" }
+altar_to_glyph = { rust = "altar_color", seen = "crates/nethacked-sim/src/memory/symset.rs altar_color" }
+# From the `map:` lines of report Q1
+is_moat = { rust = "self.is_moat", seen = "crates/nethacked-sim/src/terrain/levltyp.rs is_moat" }
+SURFACE_AT = { rust = "self.surface_at", seen = "crates/nethacked-sim/src/terrain/levltyp.rs surface_at" }
 
 [call]
 # M4 object state (X1)
@@ -792,6 +798,8 @@ traptype_roguelvl = { rust = "self.traptype_roguelvl()", seen = "crates/nethacke
 # From the `map:` lines of report V1
 formatkiller = { rust = "self.formatkiller(&killer, how, {1}, locale)", seen = "crates/nethacked-sim/src/end/helpless.rs formatkiller" }
 In_endgame = { rust = "self.lev_in_endgame({0})", seen = "crates/nethacked-sim/src/overview/chain.rs lev_in_endgame" }
+# From the `map:` lines of report Q1
+artitouch = { rust = "self.artitouch({0}, events)", seen = "crates/nethacked-sim/src/questpgr/onquest.rs artitouch" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle
