@@ -106,3 +106,31 @@ local function locals()
    r, key = {}, move("z"); print("assigned key", next(r))
 end
 locals()
+-- a multiple assignment copies a table or key only for a LATER target
+do
+  local i = 1
+  local t = { 10, 20 }
+  local function f() i = 2 return 99 end
+  i, t[i] = 5, f()
+  print(i, t[1], t[2])
+end
+do
+  local i = 1
+  local t, u = {}, {}
+  local function f() i = 2 return 1 end
+  t[i], u[f()], i = 7, 8, 9
+  print(i, t[1], t[2], u[1])
+end
+do
+  local a, b = {}, {}
+  local t = a
+  local function g()
+    local function f() t = b return 1 end
+    t, t.x = 0, f()
+    print(a.x, b.x)
+    t = a
+    t.y, t = f(), 0
+    print(a.y, b.y)
+  end
+  g()
+end

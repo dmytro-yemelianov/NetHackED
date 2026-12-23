@@ -14,7 +14,7 @@ use crate::value::Value;
 
 /// `bad argument #n to 'name' (msg)` at the caller's line.
 fn bad_arg<H>(lua: &Lua<H>, n: usize, name: &str, msg: &str) -> Error {
-    lua.error_here(&format!("bad argument #{n} to '{name}' ({msg})"))
+    lua.arg_error_of(n as i64, name, msg)
 }
 
 /// The argument `n` (from 1), which must be there.

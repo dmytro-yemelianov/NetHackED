@@ -23,8 +23,9 @@ fn on_stack<T: Send>(bytes: usize, f: impl FnOnce() -> T + Send) -> T {
     })
 }
 
-/// A test thread's own stack size.
-const STACK: usize = 2 << 20;
+/// The stack of the wasm build, the smallest a host gives the crate. The
+/// tallest shapes below need up to 895 KiB of it in a debug build (aarch64).
+const STACK: usize = 1 << 20;
 
 fn fails(source: &str, message: &str) {
     let got = on_stack(STACK, || run(source, 10_000_000).map(drop));
@@ -53,6 +54,12 @@ fn endless_recursion_is_a_stack_overflow() {
             "stack overflow"
         };
         fails(body, message);
+    }
+    // The tallest bodies the parser takes: the most stack per unit of weight.
+    for (open, close) in [("{", "}"), ("tostring(", ")")] {
+        let (open, close) = (open.repeat(150), close.repeat(150));
+        let body = format!("local function f() return {open}f(){close} end f()");
+        fails(&body, "stack overflow");
     }
 }
 

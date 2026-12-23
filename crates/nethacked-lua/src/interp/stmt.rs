@@ -5,6 +5,7 @@ use crate::error::Error;
 use crate::state::{Function, Lua};
 use crate::value::Value;
 
+use super::ops::{float, number};
 use super::{Flow, Frame, Slot};
 
 /// The state of a numeric `for`.
@@ -176,7 +177,8 @@ impl<H> Lua<H> {
         Ok(Flow::Normal)
     }
 
-    /// Start, limit and step, checked in the order of the reference.
+    /// Start, limit and step, checked in the order of the reference
+    /// (`lvm.c` `forprep`); a numeric string converts.
     fn count(&mut self, host: &mut H, fr: &mut Frame, f: &NumFor) -> Result<Count, Error> {
         let start = self.eval(host, fr, &f.start)?;
         let stop = self.eval(host, fr, &f.stop)?;
@@ -184,30 +186,36 @@ impl<H> Lua<H> {
             Some(e) => self.eval(host, fr, e)?,
             None => Value::Int(1),
         };
-        let number = |lua: &mut Self, v: &Value, what: &str| match v {
-            Value::Int(i) => Ok(*i as f64),
-            Value::Float(x) => Ok(*x),
-            _ => Err(lua.error_at(f.line, &format!("'for' {what} must be a number"))),
+        let convert = |lua: &mut Self, v: &Value, what: &str| {
+            number(v).ok_or_else(|| {
+                let got = v.type_name();
+                let msg = format!("bad 'for' {what} (number expected, got {got})");
+                lua.error_at(f.line, &msg)
+            })
         };
-        let limit = number(self, &stop, "limit")?;
-        let by = number(self, &step, "step")?;
-        let x = number(self, &start, "initial value")?;
+        // An integer loop is decided before any string converts.
+        if let (Value::Int(i), Value::Int(s)) = (&start, &step) {
+            let (i, s) = (*i, *s);
+            if s == 0 {
+                return Err(self.error_at(f.line, "'for' step is zero"));
+            }
+            let limit = convert(self, &stop, "limit")?;
+            let exact = match limit {
+                Value::Int(n) => Some(n),
+                _ => None,
+            };
+            return Ok(int_count(i, float(&limit), exact, s));
+        }
+        let limit = float(&convert(self, &stop, "limit")?);
+        let by = float(&convert(self, &step, "step")?);
+        let x = float(&convert(self, &start, "initial value")?);
         if by == 0.0 {
             return Err(self.error_at(f.line, "'for' step is zero"));
         }
-        Ok(match (start, step) {
-            (Value::Int(i), Value::Int(s)) => {
-                let exact = match stop {
-                    Value::Int(n) => Some(n),
-                    _ => None,
-                };
-                int_count(i, limit, exact, s)
-            }
-            _ => Count::Float {
-                x,
-                stop: limit,
-                step: by,
-            },
+        Ok(Count::Float {
+            x,
+            stop: limit,
+            step: by,
         })
     }
 

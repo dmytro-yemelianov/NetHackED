@@ -26,3 +26,21 @@ for i = 3, 1, -1 do print("down", i) end
 for i = 1, 0 do print("never") end
 for i = math.maxinteger - 1, math.maxinteger do print(i) end
 for i = 0.5, 1.5, 0.5 do print(i) end
+-- numeric `for` converts strings; bitwise operators do not
+for i = "1", 2 do print(i) end
+for i = 1, "2" do print(i) end
+for i = 1, "2.5" do print(i) end
+for i = 1, 2, "1" do print(i) end
+print(pcall(function() local a = "5" return 1 & a end))
+print(pcall(function() local a = "5" return ~a end))
+print(pcall(function() local a, b = "3", "5" return a | b end))
+print(pcall(function() local a = "3" return a | 5 end))
+print(pcall(function() local a = "x" return 3 | a end))
+print(pcall(function() local a = "z" return a & 1 end))
+print(pcall(function() return 1.5 & 1 end))
+print(pcall(function() for i = 1, "x" do end end))
+print(pcall(function() for i = {}, 2 do end end))
+print(pcall(function() for i = 1, 2, nil do end end))
+print(pcall(function() for i = 1, "x", 0 do end end))
+print(pcall(function() for i = "x", 2, 0.0 do end end))
+print(pcall(function() for i = 1, 10, "0" do end end))

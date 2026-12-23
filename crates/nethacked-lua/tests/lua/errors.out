@@ -40,3 +40,8 @@ false	table	7
 false	bad argument #1 to 'pcall' (value expected)
 false	inner
 false	errors.lua:46: outer
+false	errors.lua:48: bad argument #1 to 'rep' (number expected, got table)
+false	errors.lua:49: calling 'rep' on bad self (string expected, got table)
+false	errors.lua:50: bad argument #1 to 'insert' (position out of bounds)
+false	errors.lua:51: bad argument #2 to 'sub' (number expected, got table)
+false	errors.lua:52: bad argument #2 to 'rep' (number expected, got table)

@@ -31,6 +31,8 @@ pub(crate) struct CallInfo {
     pub line: u32,
     /// The name of a host function, for the text of its argument errors.
     pub name: Option<Arc<str>>,
+    /// Called as `obj:name(...)`: C's argument errors do not count `self`.
+    pub method: bool,
 }
 
 /// The default step limit of one call from the host.

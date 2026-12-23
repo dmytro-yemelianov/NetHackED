@@ -20,7 +20,18 @@ impl<H> Lua<H> {
     /// name being the one the running host function was registered with.
     pub fn arg_error(&self, n: i32, msg: &str) -> Error {
         let name = self.frames.last().and_then(|f| f.name.as_deref());
-        let name = name.unwrap_or("?");
+        self.arg_error_of(n.into(), name.unwrap_or("?"), msg)
+    }
+
+    /// [`Lua::arg_error`] for the function `name`. In a call written with `:`
+    /// the number does not count `self`, and `self` has a text of its own.
+    pub(crate) fn arg_error_of(&self, mut n: i64, name: &str, msg: &str) -> Error {
+        if self.frames.last().is_some_and(|f| f.method) {
+            n -= 1;
+            if n == 0 {
+                return self.error_here(&format!("calling '{name}' on bad self ({msg})"));
+            }
+        }
         self.error_here(&format!("bad argument #{n} to '{name}' ({msg})"))
     }
 

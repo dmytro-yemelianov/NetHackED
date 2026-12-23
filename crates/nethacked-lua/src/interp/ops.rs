@@ -14,7 +14,7 @@ use super::expr::describe;
 pub(crate) const MAX_STRING: usize = 1 << 24;
 
 /// The number an arithmetic operand stands for (strings convert).
-fn number(v: &Value) -> Option<Value> {
+pub(super) fn number(v: &Value) -> Option<Value> {
     match v {
         Value::Int(_) | Value::Float(_) => Some(v.clone()),
         Value::Str(s) => parse_number(s),
@@ -22,7 +22,11 @@ fn number(v: &Value) -> Option<Value> {
     }
 }
 
-fn float(v: &Value) -> f64 {
+pub(super) fn is_numeric(v: &Value) -> bool {
+    matches!(v, Value::Int(_) | Value::Float(_))
+}
+
+pub(super) fn float(v: &Value) -> f64 {
     match v {
         Value::Int(i) => *i as f64,
         Value::Float(f) => *f,
@@ -273,12 +277,9 @@ impl<H> Lua<H> {
         what: &str,
         (a, b): (&Value, &Value),
         (ea, eb): (&Expr, &Expr),
+        is_number: fn(&Value) -> bool,
     ) -> Error {
-        let (bad, e) = if number(a).is_none() {
-            (a, ea)
-        } else {
-            (b, eb)
-        };
+        let (bad, e) = if !is_number(a) { (a, ea) } else { (b, eb) };
         let msg = format!(
             "attempt to {what} a {} value{}",
             bad.type_name(),
@@ -297,7 +298,10 @@ impl<H> Lua<H> {
         let (Some(x), Some(y)) = (number(&a), number(&b)) else {
             return match self.meta_binary(host, metaname(op), &a, &b)? {
                 Some(v) => Ok(v),
-                None => Err(self.operand_error("perform arithmetic on", (&a, &b), exprs)),
+                None => {
+                    let is_number = |v: &Value| number(v).is_some();
+                    Err(self.operand_error("perform arithmetic on", (&a, &b), exprs, is_number))
+                }
             };
         };
         match (&x, &y) {
@@ -310,6 +314,8 @@ impl<H> Lua<H> {
         }
     }
 
+    /// Bitwise operators take numbers only: unlike arithmetic they convert no
+    /// string (`lvm.c` `luaV_tointegerns`).
     fn bitwise(
         &mut self,
         host: &mut H,
@@ -317,13 +323,16 @@ impl<H> Lua<H> {
         (a, b): (Value, Value),
         exprs: (&Expr, &Expr),
     ) -> Result<Value, Error> {
-        let (Some(x), Some(y)) = (number(&a), number(&b)) else {
+        if !(is_numeric(&a) && is_numeric(&b)) {
             return match self.meta_binary(host, metaname(op), &a, &b)? {
                 Some(v) => Ok(v),
-                None => Err(self.operand_error("perform bitwise operation on", (&a, &b), exprs)),
+                None => {
+                    let what = "perform bitwise operation on";
+                    Err(self.operand_error(what, (&a, &b), exprs, is_numeric))
+                }
             };
-        };
-        match (x.as_int(), y.as_int()) {
+        }
+        match (a.as_int(), b.as_int()) {
             (Some(x), Some(y)) => Ok(Value::Int(bit_arith(op, x, y))),
             _ => Err(self.error_here("number has no integer representation")),
         }
@@ -350,8 +359,8 @@ impl<H> Lua<H> {
             (UnOp::Len, Value::Str(s), _) => return Ok(Value::Int(s.len() as i64)),
             (UnOp::Neg, _, Some(Value::Int(i))) => return Ok(Value::Int(i.wrapping_neg())),
             (UnOp::Neg, _, Some(Value::Float(f))) => return Ok(Value::Float(-f)),
-            (UnOp::BNot, _, Some(n)) => {
-                return match n.as_int() {
+            (UnOp::BNot, v, _) if is_numeric(v) => {
+                return match v.as_int() {
                     Some(i) => Ok(Value::Int(!i)),
                     None => Err(self.error_here("number has no integer representation")),
                 }

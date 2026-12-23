@@ -1,8 +1,8 @@
 //! Assignment, in the reference's order: the tables and keys of the targets,
 //! then the values, then the stores from the last target to the first. A
 //! target's table or key that is a plain local, and an upvalue table indexed
-//! by a constant string, is read at the store, unless the statement assigns
-//! that name.
+//! by a constant string, is read at the store. A later target that assigns
+//! that name makes a copy of it first (`lparser.c` `check_conflict`).
 
 use crate::ast::Expr;
 use crate::error::Error;
@@ -35,12 +35,15 @@ impl<H> Lua<H> {
     ) -> Result<(), Error> {
         let mut places = Vec::with_capacity(targets.len());
         for target in targets {
+            if matches!(target, Expr::Local(..) | Expr::Upvalue(..)) {
+                self.copy_conflicts(fr, &mut places, target);
+            }
             places.push(match target {
                 Expr::Local(slot, _) => Place::Local(*slot),
                 Expr::Upvalue(i, _) => Place::Upvalue(*i),
                 Expr::Global(name) => Place::Global(name),
                 Expr::Index(obj, key, _) => {
-                    let (o, k) = self.index_target(host, fr, (obj, key), targets)?;
+                    let (o, k) = self.index_target(host, fr, (obj, key))?;
                     Place::Index(o, k, obj)
                 }
                 _ => return Err(self.error_at(line, "cannot assign to this")),
@@ -82,41 +85,49 @@ impl<H> Lua<H> {
         host: &mut H,
         fr: &mut Frame,
         (obj, key): (&Expr, &Expr),
-        targets: &[Expr],
     ) -> Result<(Operand, Operand), Error> {
-        let assigned = targets.iter().any(|t| same_name(t, obj));
         Ok(match obj {
-            Expr::Local(slot, _) if !assigned => {
-                (Operand::Local(*slot), self.operand(host, fr, key, targets)?)
-            }
-            Expr::Upvalue(i, _) if !assigned => {
+            Expr::Local(slot, _) => (Operand::Local(*slot), self.operand(host, fr, key)?),
+            Expr::Upvalue(i, _) => {
                 if matches!(key, Expr::Str(_)) {
-                    (Operand::Upvalue(*i), self.operand(host, fr, key, targets)?)
+                    (Operand::Upvalue(*i), self.operand(host, fr, key)?)
                 } else {
-                    let k = self.operand(host, fr, key, targets)?;
+                    let k = self.operand(host, fr, key)?;
                     (Operand::Ready(self.eval(host, fr, obj)?), k)
                 }
             }
             _ => {
                 let o = Operand::Ready(self.eval(host, fr, obj)?);
-                (o, self.operand(host, fr, key, targets)?)
+                (o, self.operand(host, fr, key)?)
             }
         })
     }
 
-    fn operand(
-        &mut self,
-        host: &mut H,
-        fr: &mut Frame,
-        e: &Expr,
-        targets: &[Expr],
-    ) -> Result<Operand, Error> {
+    fn operand(&mut self, host: &mut H, fr: &mut Frame, e: &Expr) -> Result<Operand, Error> {
         if let Expr::Local(slot, _) = e {
-            if !targets.iter().any(|t| same_name(t, e)) {
-                return Ok(Operand::Local(*slot));
-            }
+            return Ok(Operand::Local(*slot));
         }
         Ok(Operand::Ready(self.eval(host, fr, e)?))
+    }
+
+    /// The places before `target`, a local or an upvalue, take the value it
+    /// has now in place of its name.
+    fn copy_conflicts(&self, fr: &Frame, places: &mut [Place<'_>], target: &Expr) {
+        for place in places {
+            let Place::Index(o, k, _) = place else {
+                continue;
+            };
+            for operand in [o, k] {
+                let value = match (&*operand, target) {
+                    (Operand::Local(x), Expr::Local(y, _)) if x == y => self.local(fr, *x),
+                    (Operand::Upvalue(x), Expr::Upvalue(y, _)) if x == y => {
+                        self.cell(fr.ups[*x as usize])
+                    }
+                    _ => continue,
+                };
+                *operand = Operand::Ready(value);
+            }
+        }
     }
 
     fn read(&self, fr: &Frame, o: Operand) -> Value {
@@ -126,13 +137,4 @@ impl<H> Lua<H> {
             Operand::Upvalue(i) => self.cell(fr.ups[i as usize]),
         }
     }
-}
-
-/// Whether two expressions are the same local or upvalue.
-fn same_name(a: &Expr, b: &Expr) -> bool {
-    matches!(
-        (a, b),
-        (Expr::Local(x, _), Expr::Local(y, _)) | (Expr::Upvalue(x, _), Expr::Upvalue(y, _))
-            if x == y
-    )
 }
