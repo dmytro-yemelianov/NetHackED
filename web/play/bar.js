@@ -68,11 +68,13 @@ export function barFor(state, words, { hall = null, fp = false, help = false } =
   const more = state.messages.length || state.mode === 'over' || state.mode === 'overlay';
   if (more || (state.mode === 'prompt' && state.overlay)) return bar('page', [key(' ', w.more), key('Escape', w.esc)]);
   if (state.mode === 'prompt') return promptBar(state.pending, w, fp);
-  // What fits now comes first; the rest fits always.
+  // What fits now comes first; the rest fits always. Where something is underfoot one can look.
   const now = (state.actions ?? []).filter((n) => w[n]);
+  const here = now.some((n) => ['pickup', 'up', 'down', 'offer'].includes(n));
+  const looks = ['look', 'glance'].filter((n) => w[n] && (here || n === 'glance'));
   return bar(
     'play',
     [...(fp ? WALK : ['travel', 'retravel', 'run'].map((n) => cmd(n, w[n]))), cmd('inventory', w.inventory), key('#')],
-    [...now, 'search', 'drop'].map((n) => cmd(n, w[n])),
+    [...now, 'search', 'drop', ...looks].map((n) => cmd(n, w[n])),
   );
 }

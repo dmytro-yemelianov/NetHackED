@@ -49,6 +49,15 @@ export function mapFrame() {
   paint();
 }
 
+// The square of the small map under a pointer event, `[x, y]`; null beside it.
+export function mapSquare(e) {
+  const map = e.target.closest?.('.fp-map');
+  if (!map || !part) return null;
+  const r = map.getBoundingClientRect();
+  const x = Math.floor(((e.clientX - r.left) / r.width) * part.cols + part.x);
+  return [x, Math.floor(((e.clientY - r.top) / r.height) * part.rows + part.y)];
+}
+
 // The first-person picture drew a frame, its eye at `[x, y, angle]`.
 export function mapEye(now) {
   if (eye && now.every((v, i) => v === eye[i])) return;
