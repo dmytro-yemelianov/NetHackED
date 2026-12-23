@@ -74,7 +74,8 @@ pub enum MonHand {
 }
 
 impl MonHand {
-    pub(crate) fn en(self) -> &'static str {
+    /// C's word.
+    pub fn en(self) -> &'static str {
         match self {
             Self::Hand => "hand",
             Self::Paw => "paw",

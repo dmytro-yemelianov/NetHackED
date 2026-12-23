@@ -105,7 +105,7 @@ impl SimulationWorld {
         if self.hallucination() && self.game_end().is_none() {
             // not modelled: another shopkeeper's name, rn2 of the shop
             // types and rn2 of their names (`shknam::names::shknms`): the
-            // callers hold the world shared, and a draw changes it (M6)
+            // callers hold the world shared, and a draw changes it (M7)
         }
         // strip prefix if present
         without_prefix(&eshk.shknam).to_string()

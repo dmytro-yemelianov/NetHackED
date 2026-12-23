@@ -29,6 +29,12 @@ fn after_turns(rng: &ChaCha8Rng, w: &SimulationWorld, t0: u64) -> ChaCha8Rng {
     rng
 }
 
+/// C `svt.timer_id`: the first level's own corpses have taken some (mklev.c mktrap_victim).
+fn next_serial(world: &SimulationWorld) -> u64 {
+    let timers = serde_json::to_value(&world.object_timers).unwrap();
+    timers["next_serial"].as_u64().unwrap()
+}
+
 fn world(seed: u64) -> SimulationWorld {
     let mut world = one_hero::new(seed);
     world.arena.actors.retain(|id, _| id == world.player_id);
@@ -38,7 +44,7 @@ fn world(seed: u64) -> SimulationWorld {
     world.recompute_hero_ac();
     world.set_uwep(None);
     world.scheduler.turn = 73;
-    world.depth = 10;
+    world.depth = 4;
     world.arena.actors[world.player_id].level = 18;
     world.rng = ChaCha8Rng::seed_from_u64(seed);
     // C attrib.c AVAL: at the cap a discovery's exercise(A_WIS) draws nothing
@@ -121,7 +127,7 @@ fn c_initial_draws(rng: &mut ChaCha8Rng, selection_bound: u32) -> i64 {
 
 #[test]
 fn public_death_captures_actual_cancelled_troll_and_replays_full_save_cache_rng() {
-    let mut world = world(928);
+    let mut world = world(932);
     let mut actor = world
         .ruleset
         .monster_by_id(M::TROLL)
@@ -184,6 +190,7 @@ fn public_death_captures_actual_cancelled_troll_and_replays_full_save_cache_rng(
         sim.stored_levels.push((
             (BranchId::DungeonsOfDoom, 11),
             StoredLevel {
+                tmstamp: 0,
                 level: sim.level.clone(),
                 monsters: vec![],
                 items: vec![],
@@ -195,7 +202,7 @@ fn public_death_captures_actual_cancelled_troll_and_replays_full_save_cache_rng(
         sim.step_player_action(ActionAst::Descend);
         assert!(matches!(
             sim.object_timers.entries()[0].target,
-            Target::Cached { depth: 10, .. }
+            Target::Cached { depth: 4, .. }
         ));
     }
     assert_eq!(save(&copy), save(&world));
@@ -350,7 +357,7 @@ fn public_wish_passes_actual_genocide_registry_to_initial_selection() {
 
 #[test]
 fn public_nocorpse_death_returns_before_any_initialization_draw() {
-    let mut world = world(826);
+    let mut world = world(828);
     let mut rules = (*world.ruleset).clone();
     let def = rules
         .monsters
@@ -392,6 +399,7 @@ fn actual_melee_kill_creates_troll_traits_timer_and_final_actor_sex() {
         actor.ac = 40;
         actor.is_cancelled = true;
         let id = world.arena.spawn_actor(actor);
+        let first = next_serial(&world);
         let events = world.step_player_action(ActionAst::MeleeAttack(east));
         if !events
             .iter()
@@ -416,7 +424,7 @@ fn actual_melee_kill_creates_troll_traits_timer_and_final_actor_sex() {
             (0, 8, Some(ActorSex::Female), true)
         );
         assert_eq!(world.object_timers.entries().len(), 1);
-        assert_eq!(world.object_timers.entries()[0].serial, 1);
+        assert_eq!(world.object_timers.entries()[0].serial, first + 1);
         kills += 1;
     }
     assert!(kills > 0);
@@ -460,6 +468,7 @@ fn ordered_stream_is_authoritative_and_frozen_cancellation_follows_replacement()
             ],
         };
         world.scheduler.turn = 78;
+        let first = next_serial(&world);
         let expected_rng = world.rng.clone();
         let t0 = world.scheduler.turn;
         let id = world.attach_generated_item(tree, location).unwrap();
@@ -473,14 +482,14 @@ fn ordered_stream_is_authoritative_and_frozen_cancellation_follows_replacement()
             let timer = world.object_timers.entries()[0];
             assert_eq!(
                 (timer.target, timer.kind, timer.serial, timer.due),
-                (Target::Active(id), Kind::ReviveMonster, 1, 83)
+                (Target::Active(id), Kind::ReviveMonster, first + 1, 83)
             );
         }
         assert_eq!(save(&loaded(&world)), save(&world));
         world.cancel_object_timers(Target::Active(id));
         assert_eq!(
             world.start_object_timer(Target::Active(id), Kind::RotCorpse, 20),
-            Ok(2)
+            Ok(first + 2)
         );
     }
 }

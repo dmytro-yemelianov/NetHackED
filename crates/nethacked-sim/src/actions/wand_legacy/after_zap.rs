@@ -18,7 +18,27 @@ pub(super) fn after_zap(
     if let Some(wand) = survivor.filter(|_| shown.contains(&Disclosure::Engulfer)) {
         world.zap_engulfer(wand, dir, events);
     }
+    if let Some(wand) = survivor.filter(|_| dir == Direction::None) {
+        world.zap_opens_or_locks_hero(wand, events);
+    }
+    for d in shown {
+        if let (Disclosure::OpensOrLocks(at), Some(wand)) = (*d, survivor) {
+            world.zap_opens_or_locks_mon(at, wand, events);
+        }
+    }
+    cold_after_zap(world, shown, events);
     polymorph_after_zap(world, shown, events);
+}
+
+/// The water, the lava and the ice under the hero's ray of cold.
+// C: zap.c zap_over_floor
+fn cold_after_zap(world: &mut SimulationWorld, shown: &[Disclosure], events: &mut Vec<GameEvent>) {
+    let kind = nethacked_data::attack_tables::ZT_COLD; // ZT_WAND(ZT_COLD)
+    for d in shown {
+        if let Disclosure::Froze(at) = *d {
+            world.zap_over_floor(at, kind, &mut false, true, None, events);
+        }
+    }
 }
 
 /// C bhitm's newcham, with its lines, also after the zap. Not modelled:

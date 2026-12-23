@@ -46,7 +46,7 @@ impl SimulationWorld {
     // C: mon.c mm_2way_aggression
     fn mm_2way_aggression(&self, magr: ActorId, mdef: ActorId) -> u32 {
         // not modelled: the Wizard's Tower, where those inside and outside
-        // do not meet, and the Castle, where there is peace (M6)
+        // do not meet, and the Castle, where there is peace (M6c)
         let (Some(pa), Some(pd)) = (self.mdat(magr), self.mdat(mdef)) else {
             return 0;
         };

@@ -8,7 +8,7 @@ use nethacked_dungeon::Posed;
 use nethacked_i18n::monnam::look::{Attitude, Held, Hidden, MonsterLook, SeenBy, Still};
 use nethacked_i18n::monnam::{distant_monnam, mon_nam, Article};
 use nethacked_i18n::{an, objnam, Messages};
-use nethacked_types::{Alignment, Coord, Locale, TrapState, TrapType};
+use nethacked_types::{Alignment, Coord, Locale, TrapType};
 
 use crate::makemon::STRAT_WAITMASK;
 use crate::mdeath::sticks;
@@ -131,6 +131,7 @@ impl SimulationWorld {
             held: self.held(mon),
             still,
             leashed: false,
+            in_cloud: self.cloud_at(m.coord),
             trapped_in: self.trapped_in(mon),
             hidden: self.mhidden_description(mon),
         };
@@ -164,15 +165,19 @@ impl SimulationWorld {
             return None;
         }
         let tt = self.trap_at(at)?;
-        // C is_pit: PIT or SPIKED_PIT; not modelled: BEAR_TRAP, which the
-        // engine's traps have not
-        let holds = [TrapType::Pit, TrapType::SpikedPit, TrapType::Web];
+        // C is_pit: PIT or SPIKED_PIT
+        let holds = [
+            TrapType::BearTrap,
+            TrapType::Pit,
+            TrapType::SpikedPit,
+            TrapType::Web,
+        ];
         if !holds.contains(&tt) {
             return None;
         }
         let trap = self.level.traps.get_mut(&at);
-        if let Some(trap) = trap.filter(|t| t.state == TrapState::Hidden) {
-            trap.state = TrapState::Revealed;
+        if let Some(trap) = trap.filter(|t| !t.tseen) {
+            trap.tseen = true;
         }
         // not modelled: a hallucinated trap name (`halu_trapnames`, M7)
         Some(trapname(tt))
@@ -180,8 +185,8 @@ impl SimulationWorld {
 
     /// C `mhidden_description(mon, MHID_PREFIX | MHID_ARTICLE | MHID_REGION)`
     /// of a monster the hero sees as itself: what it plays or where it hides.
-    // not modelled: `visible_region_at`, ", in a cloud of %s" (regions, M6);
-    // "something" for an object mimic on a square not remembered as an
+    /// Its cloud is `MonsterLook::in_cloud`.
+    // not modelled: "something" for an object mimic on a square not remembered as an
     // object: the memory keeps no mimic's object (display, M8)
     // C: pager.c mhidden_description
     fn mhidden_description(&mut self, mon: ActorId) -> Option<Hidden> {

@@ -1,0 +1,16 @@
+; buried-wait: buried food rots
+@turns
+@want ^cmd key s
+@nowizard
+yn-default y
+setup
+probe
+log on
+key s
+key s
+key s
+key s
+key s
+key s
+log off
+probe

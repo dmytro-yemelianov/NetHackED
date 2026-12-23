@@ -264,11 +264,9 @@ fn a_second_attack_of_the_same_kind_hits_again_unless_the_form_changed() {
     w.arena.actors[jackal].level = 30;
     let said = round(&mut w, jackal);
     assert!(said.iter().all(|l| !l.contains("bites again")), "{said:?}");
-    assert_eq!(
-        said.last().map(String::as_str),
-        Some("The red dragon hits again!"),
-        "{said:?}"
-    );
+    // the knockback of such a blow (uhitm.c mhitm_knockback) may follow it
+    let again = |l: &String| l == "The red dragon hits again!";
+    assert!(said.iter().any(again), "{said:?}");
 }
 
 // C: mhitu.c mattacku (GR10-8: a stub excuses only what follows it)

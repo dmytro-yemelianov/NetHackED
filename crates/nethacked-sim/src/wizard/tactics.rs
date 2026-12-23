@@ -1,6 +1,6 @@
 //! How a covetous monster goes for what it wants (C wizard.c `tactics`).
 
-use nethacked_arena::{ActorId, ItemLocation};
+use nethacked_arena::ActorId;
 use nethacked_i18n::{objnam, Messages};
 use nethacked_types::{Coord, BOLT_LIM};
 
@@ -35,13 +35,16 @@ impl SimulationWorld {
 
     /// C `tactics`, `case STRAT_HEAL`: hole up on or near the stairs, heal
     /// when the hero is far; `None` falls through to harass.
-    // not modelled: the Wizard's Tower, where one teleports (M6)
+    // not modelled: the Wizard's Tower, where one teleports (M6c)
     // C: wizard.c tactics
     fn hide_and_recover(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> Option<i32> {
         let mut at = self.arena.actors[mon].coord;
         if self.plight.uswallow && self.plight.ustuck == Some(mon) {
             let mdat = self.monsndx(mon);
             self.expels(mon, mdat, true, events);
+            if self.ending.game.is_some() {
+                return Some(0); // C is not back from her death
+            }
         }
         // if wounded, hole up on or near the stairs (to block them)
         let stairs = self.choose_stairs(self.arena.actors[mon].mon.m_id % 2 == 1);
@@ -137,7 +140,7 @@ impl SimulationWorld {
             let view = self.monster_view(mon);
             say(events, &Messages::mon_picks_up(&view, &name, self.locale));
         }
-        self.arena.set_location(otmp, ItemLocation::Limbo); // obj_extract_self
+        self.obj_extract_self(otmp);
         self.mpickobj(mon, otmp, events);
         1
     }

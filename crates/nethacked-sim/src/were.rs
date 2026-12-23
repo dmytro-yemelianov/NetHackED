@@ -3,6 +3,7 @@
 //! hero smells of a new form out of sight is in `were/smell.rs`.
 
 mod smell;
+pub(crate) use smell::olfaction;
 
 pub(crate) use smell::class_is;
 

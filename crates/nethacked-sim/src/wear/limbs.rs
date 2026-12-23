@@ -13,6 +13,7 @@ use nethacked_types::{Alignment, ItemClass};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
+use crate::sight::UTrapType;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -24,7 +25,11 @@ impl SimulationWorld {
         };
         let oldprop = self.oldprop(uarmf, WornMask::W_ARMF);
         match self.otyp(uarmf) {
-            // not modelled: WATER_WALKING_BOOTS put on in water, spoteffects (M6)
+            // not modelled: gw.wasinwater, by which boots that lifted her out of
+            // the water while she put them on become known (M7)
+            Some(K::WATER_WALKING_BOOTS) if self.plight.uinwater => {
+                self.spoteffects_here(true, events);
+            }
             Some(K::SPEED_BOOTS) => {
                 let hfast = self.uprop(Prop::Fast).intrinsic;
                 if oldprop == 0 && hfast & TIMEOUT == 0 {
@@ -45,12 +50,14 @@ impl SimulationWorld {
                     self.set_known(uarmf);
                     self.makeknown(K::LEVITATION_BOOTS);
                     self.float_up(events);
-                    // not modelled: spoteffects once levitating (M6)
+                    if self.levitation() {
+                        self.spoteffects_here(false, events); // for sink effect
+                    }
                 } else {
                     self.float_vs_flight();
                 }
             }
-            // C LOW_BOOTS, IRON_SHOES, HIGH_BOOTS, JUMPING_BOOTS, KICKING_BOOTS, WATER_WALKING_BOOTS
+            // C LOW_BOOTS, IRON_SHOES, HIGH_BOOTS, JUMPING_BOOTS, KICKING_BOOTS
             _ => {}
         }
         // boots' +/- evident because of status line AC
@@ -60,6 +67,14 @@ impl SimulationWorld {
     /// C `Boots_off`.
     // C: do_wear.c Boots_off
     pub(crate) fn boots_off(&mut self, events: &mut Vec<GameEvent>) {
+        self.boots_off_in(false, events);
+    }
+
+    /// [`Self::boots_off`], `in_lava_effects` being C's
+    /// `iflags.in_lava_effects`: the lava burns them off, and she is already
+    /// falling.
+    // C: do_wear.c Boots_off
+    pub(crate) fn boots_off_in(&mut self, in_lava_effects: bool, events: &mut Vec<GameEvent>) {
         let Some(otmp) = self.worn.uarmf else {
             return;
         };
@@ -78,7 +93,9 @@ impl SimulationWorld {
                     );
                 }
             }
-            // not modelled: WATER_WALKING_BOOTS taken off over water or lava, spoteffects (M6)
+            Some(K::WATER_WALKING_BOOTS) if !cancelled && !in_lava_effects => {
+                self.water_walking_ends(events);
+            }
             Some(K::ELVEN_BOOTS) => self.toggle_stealth(otmp, oldprop, false, events),
             Some(K::FUMBLE_BOOTS) => {
                 if oldprop == 0 && self.uprop(Prop::Fumbling).intrinsic & !TIMEOUT == 0 {
@@ -93,8 +110,9 @@ impl SimulationWorld {
                     && lev.blocked & FROMOUTSIDE == 0
                     && !cancelled
                 {
-                    // C iflags.in_lava_effects is never set here
-                    self.float_down(0, 0, events);
+                    if !in_lava_effects {
+                        self.float_down(0, 0, events);
+                    }
                     self.makeknown(K::LEVITATION_BOOTS);
                 } else {
                     self.float_vs_flight();
@@ -106,18 +124,23 @@ impl SimulationWorld {
     }
 
     /// C `float_vs_flight`: levitation blocks flying (`BFlying`'s
-    /// `I_SPECIAL`); being stuck in the floor is not modelled (M6).
+    /// `I_SPECIAL`), and being stuck in the floor blocks both.
     // C: polyself.c float_vs_flight
     pub(crate) fn float_vs_flight(&mut self) {
-        let lev = self.uprop(Prop::Levitation);
-        let levitating = lev.intrinsic != 0 || lev.extrinsic != 0;
-        let fly = &mut self.hero_props.get_mut(Prop::Flying).blocked;
-        *fly = if levitating {
-            *fly | I_SPECIAL
-        } else {
-            *fly & !I_SPECIAL
+        let stuck_in_floor = self.plight.utrap > 0 && self.plight.utraptype != UTrapType::Pit;
+        let has = |w: &Self, p| w.uprop(p).intrinsic != 0 || w.uprop(p).extrinsic != 0;
+        // floating overrides flight; being trapped overrides both
+        let levitating = has(self, Prop::Levitation);
+        let flying = has(self, Prop::Flying);
+        let mut block = |p, blocks| {
+            let blocked = &mut self.hero_props.get_mut(p).blocked;
+            *blocked = match blocks {
+                true => *blocked | I_SPECIAL,
+                false => *blocked & !I_SPECIAL,
+            };
         };
-        self.hero_props.get_mut(Prop::Levitation).blocked &= !I_SPECIAL;
+        block(Prop::Flying, levitating || (flying && stuck_in_floor));
+        block(Prop::Levitation, levitating && stuck_in_floor);
         // not modelled: steed_vs_stealth (M7)
     }
 
@@ -156,7 +179,7 @@ impl SimulationWorld {
             return;
         };
         let oldprop = self.oldprop(gloves, WornMask::W_ARMG);
-        // not modelled: uarmg->in_use, the engine has no such bit (M6)
+        // not modelled: uarmg->in_use, the engine has no such bit (M7)
         let on_purpose = !self.attack.mon_moving;
         self.worn.takeoff.mask &= !WornMask::W_ARMG.bits();
         match self.otyp(gloves) {

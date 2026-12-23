@@ -29,38 +29,43 @@ PARITY = ROOT / "docs" / "parity"
 LATER = ct.LATER_OWNERS  # every owner after M5b; a plan narrows it to its own (`t.later`)
 
 
-def spec_rows(spec):
-    """The design's Exit table: -> [(page, row number or title)]."""
+def cell_keys(page, rest):
+    """The rows a first cell names after its page: a quoted title as it stands, else numbers, else a title."""
+    if t := re.fullmatch(r'\s*"(.+)"\s*', rest):
+        return [(page, t.group(1))]
+    rest = re.sub(r"\([^)]*\)", "", rest)  # "(`mhitu.c`)" and the like
+    rest = re.sub(r"\bM\d+[a-z]?\b", "", rest)  # "M5b's items of rows ..."
+    nums = re.findall(r"(\d+)\s*[–-]\s*(\d+)|(\d+)", rest)
+    out = []
+    for a, b, c in nums:
+        out.extend((page, n) for n in ([int(c)] if c else range(int(a), int(b) + 1)))
+    if not nums and (t := re.search(r'"([^"]+)"', rest)):
+        out.append((page, t.group(1)))
+    return out
+
+
+def spec_table(spec):
+    """The design's Exit table: -> {(page, row number or title): planned state, "" without that column}."""
     text = Path(spec).read_text()
     m = re.search(r"^## Exit\n(.*?)(?=^## )", text, re.S | re.M)
-    out = []
+    out, column = {}, None
     for line in (m.group(1) if m else "").splitlines():
-        if not line.startswith("| ") or line.startswith("| Row") or line.startswith("|---"):
+        if not line.startswith("| ") or line.startswith("|---"):
             continue
-        cell = line.split("|")[1].strip()
-        page = cell.split()[0]
-        if not (PARITY / f"{page}.md").exists():
+        cells = [x.strip() for x in line.strip().strip("|").split("|")]
+        if cells[0].startswith("Row"):
+            column = cells.index("Planned") if "Planned" in cells else None
             continue
-        rest = cell[len(page):]
-        rest = re.sub(r"\([^)]*\)", "", rest)  # "(`mhitu.c`)" and the like
-        rest = re.sub(r"\bM\d+[a-z]?\b", "", rest)  # "M5b's items of rows ..."
-        nums = re.findall(r"(\d+)\s*[–-]\s*(\d+)|(\d+)", rest)
-        if nums:
-            for a, b, c in nums:
-                if c:
-                    out.append((page, int(c)))
-                else:
-                    out.extend((page, n) for n in range(int(a), int(b) + 1))
-        else:
-            t = re.search(r'"([^"]+)"', cell)
-            if t:
-                out.append((page, t.group(1)))
-    seen, uniq = set(), []
-    for r in out:
-        if r not in seen:
-            seen.add(r)
-            uniq.append(r)
-    return uniq
+        page = cells[0].split()[0]
+        if (PARITY / f"{page}.md").exists():
+            for key in cell_keys(page, cells[0][len(page):]):
+                out.setdefault(key, cells[column] if column is not None else "")
+    return out
+
+
+def spec_rows(spec):
+    """The design's Exit table: -> [(page, row number or title)]."""
+    return list(spec_table(spec))
 
 
 def page_rows(page):
@@ -218,12 +223,12 @@ def main(argv=None):
     pages = {}
     plan_ports = set().union(*t.plan_tree().values()) if t.card_ports else set()
     out = [f"# Exit rows of `{Path(a.spec).name}` against the call tree", "",
-           "| Row | Status | C functions (ported) | Left | Verdict |", "|---|---|---|---|---|"]
+           "| Row | Planned | Present | C functions (ported) | Left | Verdict |", "|---|---|---|---|---|---|"]
     gaps = 0
-    for page, key in spec_rows(a.spec):
+    for (page, key), planned in spec_table(a.spec).items():
         rows = pages.setdefault(page, page_rows(page))
         cells = find_row(rows, key)
-        label = f"{page} {key}"
+        label = f"{page} {key} | {planned or '-'}"
         if not cells:
             out.append(f"| {label} | not found | | | gap |")
             gaps += 1

@@ -26,7 +26,7 @@ use nethacked_sim::monmove::lined::{
 };
 use nethacked_sim::oracle::{CallArgs, CallOutcome, CallRet, Draw};
 use nethacked_sim::{Buc, Coord, SimulationWorld, Tile};
-use nethacked_types::{BranchId, DoorState, TrapRecord, TrapState, TrapType};
+use nethacked_types::{BranchId, DoorState, TrapRecord, TrapType};
 use pack_hero::{carry_spe, hero, new_object};
 
 /// Every trace with a call of C `find_defensive`.
@@ -37,9 +37,6 @@ const DEFENSIVE: [&str; 5] = [
     "muse-bugle",
     "muse-slime",
 ];
-
-/// What other lanes fill: the hole a wand of digging makes (M6).
-const STUBS: [&str; 1] = ["maketrap"];
 
 thread_local! {
     /// The `has_defense=` of the `find_defensive` before each call of
@@ -106,7 +103,7 @@ fn use_defensive(w: &mut SimulationWorld, args: &CallArgs) -> CallOutcome {
 #[test]
 fn every_recorded_find_defensive_agrees() {
     let r = replay::replay_with("find_defensive", &DEFENSIVE, find_defensive);
-    r.agrees_but_for(&STUBS);
+    r.agrees_but_for(&[]);
 }
 
 #[test]
@@ -115,7 +112,7 @@ fn every_recorded_use_defensive_agrees() {
     for trace in traces {
         CHOSEN.with(|c| *c.borrow_mut() = chosen_before_use(trace));
         let r = replay::replay_with("use_defensive", &[trace], use_defensive);
-        r.agrees_but_for(&STUBS);
+        r.agrees_but_for(&[]);
     }
 }
 
@@ -435,15 +432,20 @@ fn a_monster_runs_for_fleetim_turns_unless_it_is_the_wizard() {
     let wand = give(&mut w, orc, K::WAN_DIGGING, Buc::Uncursed, 3);
     use_it(&mut w, orc, WAN_DIGGING, Some(wand));
     // C muse.c:812: 33 - 30 * 10 / 30
-    let m = &w.arena.actors[orc];
+    let m = &w.migrating[0].actor; // it fell through its hole
     assert!(m.is_fleeing);
     assert_eq!(m.mon.mfleetim, 23);
-    assert_eq!(w.arena.items[wand].enchantment, 2, "a charge is spent");
+    let pack = &w.migrating[0].pack;
+    assert_eq!(
+        (pack[0].0, pack[0].1.enchantment),
+        (wand, 2),
+        "a charge is spent"
+    );
     let wizard = foe(&mut w, "hill orc", 9);
     w.arena.actors[wizard].mon.iswiz = true;
     let wand = give(&mut w, wizard, K::WAN_DIGGING, Buc::Uncursed, 3);
     use_it(&mut w, wizard, WAN_DIGGING, Some(wand));
-    assert!(!w.arena.actors[wizard].is_fleeing);
+    assert!(!w.migrating[0].actor.is_fleeing);
 }
 
 #[test]
@@ -841,13 +843,16 @@ fn an_unseen_monster_zapping_is_heard_nearby_or_far() {
     let orc = orc(&mut w);
     let wand = give(&mut w, orc, K::WAN_DIGGING, Buc::Uncursed, 3);
     let (_, lines) = use_it(&mut w, orc, WAN_DIGGING, Some(wand));
-    assert_eq!(lines, ["You hear a nearby zap."]);
+    // C muse.c:962: she does not see the hole it leaves by
+    let crash = "You hear something crash through the floor.";
+    assert_eq!(lines, ["You hear a nearby zap.", crash]);
+    assert!(!here(&w, orc));
     let far = Coord::new_unchecked(25, 5);
     w.level.set_tile(far, Tile::Room);
     let other = foe(&mut w, "hill orc", 25);
     let wand = give(&mut w, other, K::WAN_DIGGING, Buc::Uncursed, 3);
     let (_, lines) = use_it(&mut w, other, WAN_DIGGING, Some(wand));
-    assert_eq!(lines, ["You hear a distant zap."]);
+    assert_eq!(lines, ["You hear a distant zap.", crash]);
 }
 
 // The lines of find_defensive no trace reaches (tests/oracle/coverage.tsv).
@@ -927,26 +932,26 @@ fn a_monster_next_to_a_teleportation_trap_jumps_onto_it() {
     let orc = orc(&mut w);
     wound(&mut w, orc);
     let at = Coord::new_unchecked(12, 4);
-    let trap = TrapRecord {
-        id: 1,
-        trap_type: TrapType::Teleport,
-        state: TrapState::Hidden,
-        coord: at,
-    };
+    let trap = TrapRecord::new(TrapType::Teleport, at);
     w.level.traps.insert(at, trap);
     draws(&mut w, false, &[]);
     assert_eq!(chosen(&mut w, orc, false), (TELEPORT_TRAP, None));
     assert_eq!((w.attack.trapx, w.attack.trapy), (12, 4));
+    // mintrap: the trap takes it to another square
+    draws(&mut w, false, &[("rnd", &[79], 10), ("rn2", &[21], 4)]);
     let (r, lines) = use_it(&mut w, orc, TELEPORT_TRAP, None);
     assert_eq!(
         (r, lines),
         (
             2,
-            vec!["The hill orc jumps onto a teleportation trap!".to_string()]
+            vec![
+                "The hill orc jumps onto a teleportation trap!".to_string(),
+                "The hill orc seems disoriented.".to_string(),
+            ]
         )
     );
-    assert_eq!(w.arena.actors[orc].coord, at);
-    assert_eq!(w.level.traps[&at].state, TrapState::Revealed);
+    assert_eq!(w.arena.actors[orc].coord, Coord::new_unchecked(10, 4));
+    assert!(w.level.traps[&at].tseen);
 }
 
 /// What the wounded orc with a wand of digging on a trap of `kind` finds.
@@ -956,10 +961,8 @@ fn digs_on(kind: TrapType) -> i32 {
     wound(&mut w, orc);
     let at = Coord::new_unchecked(12, 5);
     let trap = TrapRecord {
-        id: 1,
-        trap_type: kind,
-        state: TrapState::Revealed,
-        coord: at,
+        tseen: true,
+        ..TrapRecord::new(kind, at)
     };
     w.level.traps.insert(at, trap);
     give(&mut w, orc, K::WAN_DIGGING, Buc::Uncursed, 3);
@@ -1483,7 +1486,7 @@ fn a_created_monster_is_not_placed_on_scare_monster() {
         let obj = give(&mut w, orc, kind, Buc::Uncursed, 4);
         let at = w.arena.actors[orc].coord;
         match kind == K::WAN_CREATE_MONSTER {
-            true => w.level.set_tile(at, Tile::Pool { frozen: false }),
+            true => w.level.set_tile(at, Tile::Pool),
             false => w.arena.actors[orc].mon.mconf = true,
         }
         // every room square next to the orc (the room is x 8-12, y 3-7)

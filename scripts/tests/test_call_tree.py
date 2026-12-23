@@ -344,9 +344,18 @@ class PlanMilestone(unittest.TestCase):
         self.assertEqual(ct.milestone_of(None), "M5b")
 
     def test_the_plans_own_milestone_excuses_nothing(self):
-        self.assertEqual(ct.later_owners("M5b"), ("M5c", "M6", "M7", "M8", "interface"))
-        self.assertEqual(ct.later_owners("M5c"), ("M6", "M7", "M8", "interface"))
+        self.assertEqual(ct.later_owners("M5b"), ("M6a", "M6b", "M6c", "M7", "M8", "interface"))
+        self.assertEqual(ct.later_owners("M6a"), ("M6b", "M6c", "M7", "M8", "interface"))
         self.assertEqual(ct.later_owners("M8"), ("interface",))
+
+    def test_a_bare_m6_excuses_no_function_of_a_card(self):
+        t = ct.Tree.__new__(ct.Tree)
+        t.plan_label, t.later = "M6a", ct.later_owners("M6a")
+        t.card_ports, t.named, t.ported_by = {"T1": {"dotrap"}}, {}, {"dotrap": "T1"}
+        self.assertFalse(t.excuses("M6", ("trap.c", "dotrap")))
+        self.assertTrue(t.excuses("M6", ("sp_lev.c", "fill_special_room")))
+        self.assertTrue(t.excuses("M7", ("trap.c", "dotrap")))
+        self.assertFalse(t.excuses("M6a", ("sp_lev.c", "fill_special_room")))
 
     def test_a_card_of_another_plan_owns_nothing(self):
         t = ct.Tree.__new__(ct.Tree)
@@ -438,25 +447,74 @@ class StubsAndSeams(unittest.TestCase):
         self.assertIn("card A1: calls `grab` of another lane, and its Calls line does not name it", bad)  # (engine)
         self.assertFalse(any("`hit`" in b for b in bad))  # H0's landed: named only as a card
 
-    def done_caller(self, body, marker="", caller=False, check=False):
+    def done_caller(self, body, marker="", caller=False, check=False, table="", stub=True):
         d = Path(self.tmp.name)
         extra = "// C: a.c hide\npub fn upper() {\n    attack();\n    grab();\n}\n" if caller else ""
         (d / "crates" / "x" / "src" / "done.rs").write_text(
             f"{marker}// C: a.c attack\npub fn attack() {{\n{body}\n}}\n{extra}")
         fns = [{"file": "x/src/lib.rs", "name": "grab", "owner": None, "start": 2, "sig": 2, "end": 4, "test": False,
-                "calls": ["entered_stub"]},
+                "calls": ["entered_stub"] if stub else []},
                {"file": "x/src/done.rs", "name": "attack", "owner": None, "start": 2, "sig": 2, "end": 4,
                 "test": False, "calls": ["grab"] if body else []}]
         if caller:
             fns.append({"file": "x/src/done.rs", "name": "upper", "owner": None, "start": 6, "sig": 6, "end": 9,
                         "test": False, "calls": ["attack", "grab"]})
-        r = ct.Rust(fns, d / "crates", self.c)
+        if not stub:
+            (d / "crates" / "x" / "src" / "lib.rs").write_text("// C: a.c grab\npub fn grab(&self) {\n    1;\n}\n")
+        r = self.done_rust = ct.Rust(fns, d / "crates", self.c)
         plan = d / "done.md"
-        plan.write_text("## Wave 1\n\n### Task G1: the grab (Opus, lane `grab`)\n\n**Ports** `grab`\n")
+        plan.write_text("## Wave 1\n\n### Task G1: the grab (Opus, lane `grab`)\n\n**Ports** `grab`\n" + table)
         t = ct.Tree(self.c, r, {"files": {"a.c": "M5c", "b.c": "M7"}, "functions": {}}, plan, "M5c")
         if check:
             return [b for b in ct.check_seams(t, ct.card_meta(plan), plan) if b.startswith("done port")]
+        if table:
+            return [b for b in ct.check_seams(t, ct.card_meta(plan), plan) if "done port" in b]
         return ct.seams(t, ct.card_meta(plan))[2]
+
+    def test_the_plans_table_gives_the_call_to_the_callees_card_until_it_lands(self):
+        table = "\n| Callee (card) | Callers (C line of the call) |\n|---|---|\n| `grab` (G1) | `attack` (a.c:3) |\n"
+        self.assertEqual(self.done_caller("", table=table), [])
+        left = self.done_caller("", table=table, stub=False)  # `grab` is ported now
+        self.assertEqual(len(left), 1, left)
+        self.assertIn("`attack` still does not call it", left[0])
+        self.assertEqual(self.done_caller("    grab();", table=table, stub=False), [])
+
+    def test_a_done_port_owes_its_call_to_a_wave_0_card_too_and_no_stub(self):
+        self.done_caller("")  # writes done.md and done.rs
+        plan = Path(self.tmp.name) / "done.md"
+        plan.write_text(plan.read_text().replace("## Wave 1", "## Wave 0"))
+        t = ct.Tree(self.c, self.done_rust, {"files": {"a.c": "M5c", "b.c": "M7"}, "functions": {}}, plan, "M5c")
+        _, stubs, done = ct.seams(t, ct.card_meta(plan))
+        self.assertIn(("a.c", "grab"), done)
+        self.assertNotIn(("a.c", "grab"), stubs)
+        self.assertIn("| `grab` (G1) | `attack`", ct.render_seams(t, ct.card_meta(plan)))
+
+    def test_a_body_that_reads_one_field_of_a_table_calls_only_that_fields_functions(self):
+        src = Path(self.tmp.name) / "tab" / "src"
+        src.mkdir(parents=True)
+        (src / "t.c").write_text("stop() { if (timeout_funcs[i].cleanup) x(); }\n"
+                                 "run() { (*timeout_funcs[i].f)(a); }\nrot() { }\ncleanup_burn() { }\n")
+        fns = [{"file": "t.c", "name": n, "line": i, "end": i, "calls": [], "refs": [], "sites": {}}
+               for i, n in enumerate(("stop", "run", "rot", "cleanup_burn"), 1)]
+        table = {"var": "timeout_funcs", "file": "t.c", "line": 1, "funcs": ["rot", "cleanup_burn"]}
+        users = ct.C({"functions": fns, "tables": [table]}, src.parent).table_users()
+        self.assertEqual(users[("t.c", "stop")], {("t.c", "cleanup_burn")})
+        self.assertEqual(users[("t.c", "run")], {("t.c", "rot"), ("t.c", "cleanup_burn")})
+
+    def test_a_shared_caller_owes_its_calls_until_its_card_is_done(self):
+        plan = Path(self.tmp.name) / "shared.md"
+        plan.write_text("| Function | Wave 1 | Calls of other cards it makes | Wave 2 |\n|---|---|---|---|\n"
+                        "| `dodown`, `hurtle` | E1, then R1 | `dotrap` (T1) | D2: `reset_pick` (L1) |\n"
+                        "| `polymon` | – | – | D2: `selftouch` (H0) |\n\n| Other | x |\n")
+        shared = ct.shared_callers(plan)
+        self.assertEqual(shared["hurtle"], ({"E1", "R1"}, {"D2"}, {"reset_pick"}))
+        self.assertTrue(ct.still_owed(shared, {"E1"}, "dodown", "dunlev"))
+        self.assertFalse(ct.still_owed(shared, {"E1", "R1"}, "dodown", "dunlev"))
+        self.assertTrue(ct.still_owed(shared, {"E1", "R1"}, "dodown", "reset_pick"))
+        self.assertTrue(ct.still_owed(shared, set(), "polymon", "selftouch"))
+        self.assertFalse(ct.still_owed(shared, {"D2"}, "polymon", "selftouch"))
+        self.assertFalse(ct.still_owed(shared, set(), "elsewhere", "dunlev"))
+        self.assertFalse(ct.still_owed(shared, None, "dodown", "dunlev"))  # a board of another plan
 
     def test_a_done_call_counts_once_it_reaches_the_stub(self):
         self.assertIn(("a.c", "grab"), self.done_caller(""))

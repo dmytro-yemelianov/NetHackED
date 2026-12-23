@@ -329,7 +329,8 @@ impl SimulationWorld {
         if !mstatus.contains(MAttk::HIT) || mstatus.contains(MAttk::DEF_DIED) || self.rn2(4) == 0 {
             return false;
         }
-        let sees = self.arena.actors[mtarg].mon.mcansee && self.mdat(mtarg).is_some_and(haseyes);
+        let target = self.arena.actors.get(mtarg);
+        let sees = target.is_some_and(|m| m.mon.mcansee) && self.mdat(mtarg).is_some_and(haseyes);
         if !sees {
             return false;
         }

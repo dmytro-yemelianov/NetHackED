@@ -289,7 +289,7 @@ impl TryGeography<Error> for Port {
         self.state
             .borrow_mut()
             .level
-            .set_tile(coord, Tile::Pool { frozen: true });
+            .set_tile(coord, Tile::Ice { was_moat: false });
         Ok(())
     }
     fn erase_engraving(&mut self, coord: Coord) -> Result<(), Error> {
@@ -531,7 +531,7 @@ impl Fixture {
                 .set_tile(TARGET, Tile::Drawbridge { open: false });
         }
         if wand_name == "wand of cold" {
-            world.level.set_tile(TARGET, Tile::Pool { frozen: false });
+            world.level.set_tile(TARGET, Tile::Pool);
         }
         let state = State {
             actors: world.arena.actors,

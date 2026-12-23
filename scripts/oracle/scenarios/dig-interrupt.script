@@ -1,0 +1,31 @@
+; dig-interrupt: a hill orc interrupts the hero's digging; she digs on
+@turns
+@nowizard
+@want You (stop|continue) 
+yn-default y
+setup
+probe
+log on
+key a
+yn a
+yn l
+key s
+key s
+key s
+key a
+yn a
+yn l
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+log off
+probe

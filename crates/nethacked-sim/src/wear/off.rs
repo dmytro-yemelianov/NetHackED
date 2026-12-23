@@ -4,10 +4,13 @@
 use nethacked_arena::ItemId;
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{ItemKindId as K, Prop, WornMask};
+use nethacked_i18n::grammar::makeplural;
 use nethacked_i18n::Messages;
 
 use super::Ecmd;
 use crate::events::GameEvent;
+use crate::sight::UTrapType;
+use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 
 /// C `W_WEP | W_RING`.
@@ -89,12 +92,12 @@ impl SimulationWorld {
         let refusal = self
             .ring_off_refusal(otmp)
             .or_else(|| self.gloves_off_refusal(otmp))
+            .or_else(|| self.boots_off_refusal(otmp))
             .or_else(|| self.body_off_refusal(otmp));
         if let Some(text) = refusal {
             say(events, &text);
             return;
         }
-        // not modelled: a bear trap or the floor holding the boots (M6)
         let w = &self.worn;
         let spare = Some(otmp) == w.uquiver || (Some(otmp) == w.uswapwep && !w.twoweap);
         if !spare && self.cursed(otmp, events) {
@@ -119,6 +122,24 @@ impl SimulationWorld {
         ];
         if let Some(m) = ORDER.into_iter().find(|m| self.worn.slot(*m) == Some(otmp)) {
             self.worn.takeoff.mask |= m.bits();
+        }
+    }
+
+    /// `select_off` for the boots: a bear trap or the floor holds them.
+    // C: do_wear.c select_off
+    fn boots_off_refusal(&mut self, otmp: ItemId) -> Option<String> {
+        if self.worn.uarmf != Some(otmp) || self.plight.utrap == 0 {
+            return None;
+        }
+        let foot = self.body_part(self.player_id, Part::Foot);
+        match self.plight.utraptype {
+            UTrapType::BearTrap => Some(Messages::bear_trap_keeps_boots(foot, self.locale)),
+            UTrapType::InFloor => {
+                let what = self.surface(self.hero_coord());
+                let feet = makeplural(foot);
+                Some(Messages::stuck_cannot_pull_out(what, &feet, self.locale))
+            }
+            _ => None,
         }
     }
 

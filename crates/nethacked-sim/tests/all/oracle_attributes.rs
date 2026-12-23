@@ -88,7 +88,7 @@ fn lines(events: &[GameEvent]) -> Vec<String> {
 fn replay(name: &str, mut w: SimulationWorld, idx: usize) {
     let t = oracle::load(name);
     w.attach_tape(own_draws(&t));
-    let events = w.step_player_action(ActionAst::Quaff(idx));
+    let events = w.step_player_action(ActionAst::Quaff(Some(idx)));
     assert_eq!(w.tape_left(), 0, "{name}: C draws Rust did not make");
     assert_eq!(lines(&events), oracle::messages(&t), "{name}: messages");
     for (a, key) in KEYS {

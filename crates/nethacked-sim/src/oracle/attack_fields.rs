@@ -69,19 +69,25 @@ pub(super) fn apply_wtail(w: &mut SimulationWorld, id: ActorId, f: &Fields) {
     w.worms.growtime[n] = t.get("grow").and_then(Value::as_i64).unwrap_or(0);
 }
 
-/// C timeout.h `ROT_CORPSE` and `REVIVE_MON`, the timers the engine holds.
+/// C timeout.h `enum timeout_types`, the timers the engine holds.
 fn kind_of_function(function: i64) -> Option<ObjectTimerKind> {
     match function {
+        0 => Some(ObjectTimerKind::RotOrganic),
         1 => Some(ObjectTimerKind::RotCorpse),
         2 => Some(ObjectTimerKind::ReviveMonster),
+        3 => Some(ObjectTimerKind::ZombifyMon),
+        8 => Some(ObjectTimerKind::MeltIceAway),
         _ => None,
     }
 }
 
-fn function_of_kind(k: ObjectTimerKind) -> i64 {
+pub(super) fn function_of_kind(k: ObjectTimerKind) -> i64 {
     match k {
+        ObjectTimerKind::RotOrganic => 0,
         ObjectTimerKind::RotCorpse => 1,
         ObjectTimerKind::ReviveMonster => 2,
+        ObjectTimerKind::ZombifyMon => 3,
+        ObjectTimerKind::MeltIceAway => 8,
     }
 }
 

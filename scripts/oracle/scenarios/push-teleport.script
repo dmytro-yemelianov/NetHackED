@@ -1,0 +1,13 @@
+; push-teleport: the hero pushes a boulder onto a teleport trap
+@turns
+@nowizard
+@want (disappear|vanish|boulder)
+yn-default y
+setup
+probe
+log on
+key l
+key l
+key s
+log off
+probe

@@ -266,6 +266,22 @@ moves = { rust = "self.scheduler.turn", seen = "crates/nethacked-sim/src/priest/
 priestname = { rust = "priestname", seen = "crates/nethacked-i18n/src/monnam/priest.rs priestname" }
 # From the `map:` lines of report S2
 damagelist = { rust = "self.level.damagelist", seen = "crates/nethacked-sim/src/shk/damage.rs add_damage" }
+# From the `map:` lines of report Y1
+IS_AIR = { rust = "Tile::is_air", seen = "crates/nethacked-types/src/tile.rs is_air" }
+# From the `map:` lines of report T1M1
+SCORR = { rust = "Tile::SecretCorr", seen = "crates/nethacked-types/src/tile.rs Tile" }
+IRONBARS = { rust = "Tile::IronBars", seen = "crates/nethacked-types/src/tile.rs Tile" }
+IS_STWALL = { rust = "Tile::is_stwall", seen = "crates/nethacked-types/src/tile.rs is_stwall" }
+TAINT_AGE = { rust = "TAINT_AGE", seen = "crates/nethacked-sim/src/mkobj/species.rs TAINT_AGE" }
+# From the `map:` lines of report map-fix
+"u.uinwater" = { rust = "self.plight.uinwater", seen = "crates/nethacked-sim/src/sight/plight.rs uinwater" }
+"ga.acid_ctx" = { rust = "AcidCtx", seen = "crates/nethacked-sim/src/terrain/damage.rs AcidCtx" }
+"svd.dndest" = { rust = "self.level.dndest", seen = "crates/nethacked-dungeon/src/level.rs DungeonLevel" }
+"svu.updest" = { rust = "self.level.updest", seen = "crates/nethacked-dungeon/src/level.rs DungeonLevel" }
+sokoban_rules = { rust = "self.level.flags.sokoban_rules", seen = "crates/nethacked-dungeon/src/level.rs LevelFlags" }
+within_bounded_area = { rust = "Rect::within", seen = "crates/nethacked-dungeon/src/room.rs Rect" }
+# From the `map:` lines of report D2
+migrating_objs = { rust = "self.carry.migrating_objs", seen = "crates/nethacked-sim/src/carry_over.rs migrating_objs" }
 
 [call]
 # M4 object state (X1)
@@ -617,7 +633,7 @@ responsive_mon_at = { rust = "self.responsive_mon_at({0}, {1})", seen = "crates/
 u_have_novel = { rust = "self.u_have_novel()", seen = "crates/nethacked-sim/src/sounds/chat.rs u_have_novel" }
 mon_in_room = { rust = "self.mon_in_room({0}, {1})", seen = "crates/nethacked-sim/src/sounds/rooms.rs mon_in_room" }
 # From the `map:` lines of report Y3
-doclose = { rust = "self.handle_close_door({0})", seen = "crates/nethacked-sim/src/actions/doors.rs handle_close_door" }
+doclose = { rust = "self.handle_close_door({0})", seen = "crates/nethacked-sim/src/lock/door.rs handle_close_door" }
 xy_set_wall_state = { rust = "self.xy_set_wall_state({0}, {1})", seen = "crates/nethacked-sim/src/vault/wall.rs xy_set_wall_state" }
 pick_obj = { rust = "self.pick_obj({0}, events)", seen = "crates/nethacked-sim/src/pickup.rs pick_obj" }
 # From the `map:` lines of report L3
@@ -629,6 +645,51 @@ delayed_killer = { rust = "self.delayed_killer({0}, {1}, {2})", seen = "crates/n
 find_delayed_killer = { rust = "self.find_delayed_killer({0})", seen = "crates/nethacked-sim/src/end/delayed.rs find_delayed_killer" }
 dealloc_killer = { rust = "self.dealloc_killer({0})", seen = "crates/nethacked-sim/src/end/delayed.rs dealloc_killer" }
 stairway_find_forwiz = { rust = "self.stairway_find_forwiz({1})", seen = "crates/nethacked-sim/src/mtravel/teleport.rs stairway_find_forwiz" }
+# From the `map:` lines of report Y1
+cvt_sdoor_to_door = { rust = "self.cvt_sdoor_to_door({0})", seen = "crates/nethacked-sim/src/mturn/dig.rs cvt_sdoor_to_door" }
+# From the `map:` lines of report map-fix
+waterbody_name = { rust = "self.waterbody_name({0})", seen = "crates/nethacked-sim/src/terrain/enter.rs waterbody_name" }
+peek_at_iced_corpse_age = { rust = "self.iced_corpse_turns({0})", seen = "crates/nethacked-sim/src/terrain/ice.rs iced_corpse_turns" }
+pickup_checks = { rust = "self.out_of_reach_in_liquid()", seen = "crates/nethacked-sim/src/pickup.rs out_of_reach_in_liquid" }
+obj_extract_self = { rust = "self.obj_extract_self({0})", seen = "crates/nethacked-sim/src/mkobj/contents.rs obj_extract_self" }
+# From the `map:` lines of report D2
+buried_ball = { rust = "self.buried_ball({0})", seen = "crates/nethacked-sim/src/dig/bury.rs buried_ball" }
+buried_ball_to_punishment = { rust = "self.buried_ball_to_punishment(events)", seen = "crates/nethacked-sim/src/dig/bury.rs buried_ball_to_punishment" }
+buried_ball_to_freedom = { rust = "self.buried_ball_to_freedom(events)", seen = "crates/nethacked-sim/src/dig/bury.rs buried_ball_to_freedom" }
+bury_an_obj = { rust = "self.bury_an_obj({0})", seen = "crates/nethacked-sim/src/dig/bury.rs bury_an_obj" }
+bury_objs = { rust = "self.bury_objs(Coord::new_unchecked({0} as usize, {1} as usize), events)", seen = "crates/nethacked-sim/src/dig/bury.rs bury_objs" }
+unearth_objs = { rust = "self.unearth_objs(Coord::new_unchecked({0} as usize, {1} as usize), events)", seen = "crates/nethacked-sim/src/dig/bury.rs unearth_objs" }
+add_to_buried = { rust = "self.add_to_buried({0})", seen = "crates/nethacked-sim/src/dig/bury.rs add_to_buried" }
+disturb_buried_zombies = { rust = "self.disturb_buried_zombies(Coord::new_unchecked({0} as usize, {1} as usize))", seen = "crates/nethacked-sim/src/dig/bury.rs disturb_buried_zombies" }
+impact_disturbs_zombies = { rust = "self.impact_disturbs_zombies({0}, {1})", seen = "crates/nethacked-sim/src/dig/bury.rs impact_disturbs_zombies" }
+dissolve_bars = { rust = "self.dissolve_bars(Coord::new_unchecked({0} as usize, {1} as usize), events)", seen = "crates/nethacked-sim/src/dig/bars.rs dissolve_bars" }
+domove_fight_ironbars = { rust = "self.domove_fight_ironbars(Coord::new_unchecked({0} as usize, {1} as usize), events)", seen = "crates/nethacked-sim/src/dig/bars.rs domove_fight_ironbars" }
+hits_bars = { rust = "self.hits_bars({0}, Coord::new_unchecked({1} as usize, {2} as usize), Coord::new_unchecked({3} as usize, {4} as usize), {5}, {6}, events)", seen = "crates/nethacked-sim/src/dig/bars.rs hits_bars" }
+hit_bars = { rust = "self.hit_bars({0}, Coord::new_unchecked({1} as usize, {2} as usize), Coord::new_unchecked({3} as usize, {4} as usize), {5}, events)", seen = "crates/nethacked-sim/src/dig/bars.rs hit_bars" }
+container_impact_dmg = { rust = "self.container_impact_dmg({0}, Coord::new_unchecked({1} as usize, {2} as usize), events)", seen = "crates/nethacked-sim/src/dig/ship.rs container_impact_dmg" }
+ship_object = { rust = "self.ship_object({0}, Coord::new_unchecked({1} as usize, {2} as usize), {3}, events)", seen = "crates/nethacked-sim/src/dig/ship.rs ship_object" }
+add_to_migration = { rust = "self.add_to_migration({0})", seen = "crates/nethacked-sim/src/dig/ship.rs add_to_migration" }
+obj_delivery = { rust = "self.obj_delivery({0}, events)", seen = "crates/nethacked-sim/src/dig/deliver.rs obj_delivery" }
+deliver_obj_to_mon = { rust = "self.deliver_obj_to_mon({0}, {1}, {2})", seen = "crates/nethacked-sim/src/dig/deliver.rs deliver_obj_to_mon" }
+christen_orc = { rust = "self.christen_orc({0}, {1}, {2})", seen = "crates/nethacked-sim/src/dig/deliver.rs christen_orc" }
+rndorcname = { rust = "self.rndorcname()", seen = "crates/nethacked-sim/src/dig/deliver.rs rndorcname" }
+scatter = { rust = "self.scatter(Coord::new_unchecked({0} as usize, {1} as usize), {2}, {3}, {4}, events)", seen = "crates/nethacked-sim/src/dig/scatter.rs scatter" }
+movobj = { rust = "self.movobj({0}, Coord::new_unchecked({1} as usize, {2} as usize), events)", seen = "crates/nethacked-sim/src/dig/push.rs movobj" }
+revive_nasty = { rust = "self.revive_nasty(Coord::new_unchecked({0} as usize, {1} as usize), {2}, events)", seen = "crates/nethacked-sim/src/dig/boulder.rs revive_nasty" }
+autopick_testobj = { rust = "self.autopick_testobj({0}, {1})", seen = "crates/nethacked-sim/src/dig/boulder.rs autopick_testobj" }
+# From the `map:` lines of report L1T4
+doopen = { rust = "self.handle_open_door({0})", seen = "crates/nethacked-sim/src/lock/door.rs handle_open_door" }
+mbodypart = { rust = "self.her_parts({1})", seen = "crates/nethacked-sim/src/untrap/help.rs her_parts" }
+dountrap = { rust = "self.dountrap({0}, events)", seen = "crates/nethacked-sim/src/untrap/mod.rs dountrap" }
+chest_trap = { rust = "self.chest_trap({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/untrap/boxes.rs chest_trap" }
+# From the `map:` lines of report Y4
+reset_occupations = { rust = "self.reset_occupations()", seen = "crates/nethacked-sim/src/lock/context.rs reset_occupations" }
+zombie_can_dig = { rust = "self.digs_itself_out({0}, {1})", seen = "crates/nethacked-sim/src/corpse_revival.rs digs_itself_out" }
+# From the `map:` lines of report Q1
+set_artifact_intrinsic = { rust = "self.set_artifact_intrinsic({0}, {1}, {2})", seen = "crates/nethacked-sim/src/worn/artifact.rs set_artifact_intrinsic" }
+noteleport_level = { rust = "self.noteleport_level({0})", seen = "crates/nethacked-sim/src/makemon/rnd_items.rs noteleport_level" }
+canletgo = { rust = "self.canletgo({0}, {1}, events)", seen = "crates/nethacked-sim/src/throw.rs canletgo" }
+may_passwall = { rust = "self.may_passwall({0})", seen = "crates/nethacked-sim/src/monmove/reach.rs may_passwall" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle

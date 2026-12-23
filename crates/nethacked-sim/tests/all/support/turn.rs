@@ -10,11 +10,13 @@ use nethacked_sim::{Attr, SimulationWorld};
 use rand::Rng;
 use rand_chacha::ChaCha8Rng;
 
-/// No random monsters, no hunger, no random clairvoyance.
+/// No random monsters, no hunger, no random clairvoyance, no fountain or
+/// sink to be heard.
 pub fn quiet(w: &mut SimulationWorld) {
     w.moveloop.debug_mongen = true;
     w.moveloop.debug_hunger = true;
     w.moveloop.seer_turn = u64::MAX;
+    (w.level.flags.nfountains, w.level.flags.nsinks) = (0, 0);
 }
 
 /// C `maybe_generate_rnd_mon`'s rn2(70).

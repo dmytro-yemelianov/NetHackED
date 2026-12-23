@@ -222,7 +222,7 @@ fn class_words(o: &ObjView, poisoned: bool, prefix: &mut String, bp: &mut String
                 _ => {}
             }
         }
-        // not modelled: " (chained to you)", the hero's punishment (M6)
+        // not modelled: " (chained to you)", the hero's punishment (M7)
         ItemClass::Ball | ItemClass::Chain => prefix.push_str(&erosion_words(o)),
         _ => {}
     }

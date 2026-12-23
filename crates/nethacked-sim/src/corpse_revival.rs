@@ -1,7 +1,7 @@
 //! The troll that gets up again (C do.c `revive_mon`, zap.c `revive` and
 //! `montraits`), when its corpse's timer runs out.
 //!
-//! Not modelled: Riders, zombies, eels and the corpses of ice; the ghost
+//! Not modelled: Riders, eels and the corpses of ice; the ghost
 //! that returns to its body (M7), and C's `wary_dog` for a pet that comes
 //! back (P1).
 
@@ -13,13 +13,14 @@ use nethacked_data::mondata;
 use nethacked_data::monsters::{CorpseThawPolicy, CorpseTimeoutPolicy, DamageType};
 use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::ItemKindId;
-use nethacked_types::{Coord, COLNO, CORPSTAT_FEMALE, CORPSTAT_GENDER, CORPSTAT_MALE, ROWNO};
+use nethacked_types::{Coord, Tile, COLNO, CORPSTAT_FEMALE, CORPSTAT_GENDER, CORPSTAT_MALE, ROWNO};
 
 use nethacked_i18n::Messages;
 
 use crate::events::GameEvent;
 use crate::mkobj::species::Mndx;
 use crate::mon_types::MmFlags;
+use crate::monmove::aggress::zombie_form;
 use crate::world::say;
 use crate::{ObjectTimerKind, ObjectTimerTarget, SimulationWorld};
 
@@ -45,7 +46,7 @@ impl SimulationWorld {
             return;
         };
         match self.ruleset.corpse_body_definition(item) {
-            CorpseDefinition::Owned(body) if is_ordinary_troll(body) => {}
+            CorpseDefinition::Owned(body) if is_ordinary_troll(body) || body.glyph == 'Z' => {}
             _ => return,
         }
         // not modelled: a Rider's revival (M7, as in start_corpse_timeout): it
@@ -57,19 +58,34 @@ impl SimulationWorld {
         }
         // rot this corpse away
         let target = ObjectTimerTarget::Active(id);
-        let rots = |w: &Self| {
-            let mut timers = w.object_timers.entries().iter();
-            timers.any(|t| t.target == target && t.kind == ObjectTimerKind::RotCorpse)
-        };
-        if !rots(self) {
+        if !self.obj_has_timer(id, ObjectTimerKind::RotCorpse) {
             say(events, Messages::less_hassled(false, self.locale));
         }
         let age = i64::from(self.arena.items[id].corpse_age);
         let when = (i64::from(self.d(5, 50)) - age).max(1) as u64;
-        if !rots(self) {
+        if !self.obj_has_timer(id, ObjectTimerKind::RotCorpse) {
             self.start_object_timer(target, ObjectTimerKind::RotCorpse, when)
                 .expect("revival rot deadline fits");
         }
+    }
+
+    /// C `zombify_mon(body)`: the corpse `id` gets up as a zombie, or rots
+    /// away.
+    // C: do.c zombify_mon
+    pub(crate) fn zombify_mon(&mut self, id: ItemId, events: &mut Vec<GameEvent>) {
+        let form = self.corpsenm(id).and_then(|m| {
+            let zmon = zombie_form(&self.ruleset.monsters[m])?;
+            self.species_index(zmon)
+        });
+        let Some(zmon) = form.filter(|&m| !self.is_genod(m)) else {
+            self.rot_corpse(id, events);
+            return;
+        };
+        let item = &mut self.arena.items[id];
+        item.obj.free_omid();
+        item.saved_monster_traits = None; // C free_omonst
+        self.set_corpsenm(id, Some(zmon), self.birthplace());
+        self.revive_mon(id, events);
     }
 
     /// C `revive(corpse, FALSE)`: the creature of the corpse `id` lives
@@ -96,7 +112,7 @@ impl SimulationWorld {
         };
         let species = rules.monsters.iter().position(|d| std::ptr::eq(d, def))?;
         let mon = if item.saved_monster_traits.is_some() {
-            self.montraits(&item, species, at, events)?
+            self.montraits(&item, species, (at, false), events)?
         } else {
             let sex = match item.enchantment & CORPSTAT_GENDER {
                 CORPSTAT_FEMALE => MmFlags::FEMALE,
@@ -111,7 +127,9 @@ impl SimulationWorld {
 
     /// Where the corpse `id` may give its creature back: on the floor, in a
     /// pack, or in a container that is open, not deep inside others, no
-    /// statue, and one time in 40 a bag of holding.
+    /// statue, and one time in 40 a bag of holding. A zombie, or a buried
+    /// corpse that revives by itself, may dig itself out of the ground, but not
+    /// out of a buried container.
     // C: zap.c revive
     fn revival_place(&mut self, id: ItemId) -> Option<Coord> {
         let mut location = self.arena.items[id].location.clone();
@@ -128,6 +146,7 @@ impl SimulationWorld {
             ItemLocation::CarriedBy(who) => {
                 self.arena.actors.get(who).filter(|a| !a.is_dead)?.coord
             }
+            ItemLocation::Buried(at) if parents.is_empty() && self.digs_itself_out(id, at) => at,
             _ => return None,
         };
         if at.x == 0 || at.x >= COLNO || at.y >= ROWNO {
@@ -148,21 +167,40 @@ impl SimulationWorld {
         Some(at)
     }
 
-    /// C `montraits(obj, cc, FALSE)`: the very creature that died, healed and
-    /// whole, in the place of a new one of its species.
+    /// C `is_zomb` of the buried corpse `id`, and `zombie_can_dig(x, y)`: no
+    /// trap is at `at`, and the ground is soft.
+    // C: zap.c revive, zombie_can_dig
+    fn digs_itself_out(&self, id: ItemId, at: Coord) -> bool {
+        let body = self.corpsenm(id).map(|m| &self.ruleset.monsters[m]);
+        body.is_some_and(|d| d.glyph == 'Z' || mondata::is_reviver(d))
+            && !self.level.traps.contains_key(&at)
+            && matches!(
+                self.level.get_tile(at),
+                Tile::Room | Tile::Corr | Tile::Grave { .. }
+            )
+    }
+
+    /// C `montraits(obj, cc, adjacentok)`: the very creature that died, healed
+    /// and whole, in the place of a new one of its species at `at`, or next to
+    /// it if `adjacentok`.
     // C: zap.c montraits
-    fn montraits(
+    pub(crate) fn montraits(
         &mut self,
         corpse: &ItemRecord,
         species: Mndx,
-        at: Coord,
+        (at, adjacentok): (Coord, bool),
         events: &mut Vec<GameEvent>,
     ) -> Option<ActorId> {
         let mut old = corpse.saved_monster_traits.as_ref()?.actor.clone();
         if old.max_hp == 0 {
             return None;
         }
-        let new = self.makemon(Some(species), Some(at), REVIVED | MmFlags::NOTAIL, events)?;
+        let near = match adjacentok {
+            true => MmFlags::ADJACENTOK,
+            false => MmFlags::NONE,
+        };
+        let flags = REVIVED | MmFlags::NOTAIL | near;
+        let new = self.makemon(Some(species), Some(at), flags, events)?;
         let rules = Arc::clone(&self.ruleset);
         let def = &rules.monsters[species];
         // a drained one may get some of its levels back

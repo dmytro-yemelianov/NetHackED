@@ -1,0 +1,13 @@
+; scatter-landmine: the hero sets off a land mine with things lying on it
+@turns
+@nowizard
+@want KAABL
+yn-default y
+setup
+probe
+log on
+key l
+line x
+key s
+log off
+probe

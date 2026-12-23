@@ -15,6 +15,7 @@ use crate::props::HeroProps;
 use crate::world::SimulationWorld;
 
 mod ac;
+mod artifact;
 mod slot;
 mod takeoff;
 
@@ -246,7 +247,7 @@ impl WornParts<'_> {
             if let Some(p) = self.w_blocks(oobj, mask) {
                 clear(&mut self.props.get_mut(p).blocked, wp);
             }
-            // not modelled: set_artifact_intrinsic(oobj, 0, mask) (M7)
+            self.set_artifact_intrinsic(oobj, false, mask);
         }
         self.worn.cancel_doff(oobj, wp);
         lost
@@ -270,7 +271,7 @@ impl WornParts<'_> {
                     self.props.get_mut(p).blocked |= wp.bits();
                 }
             }
-            // not modelled: set_artifact_intrinsic(obj, 1, mask) (M7)
+            self.set_artifact_intrinsic(obj, true, mask);
         }
     }
 
@@ -294,7 +295,7 @@ impl WornParts<'_> {
                 clear(&mut self.props.get_mut(p).extrinsic, wp);
                 lost.push(p); // the caller's monstunseesu_prop(p)
             }
-            // not modelled: set_artifact_intrinsic(obj, 0, w_mask) (M7)
+            self.set_artifact_intrinsic(obj, false, wp);
             if let Some(p) = self.w_blocks(obj, wp) {
                 clear(&mut self.props.get_mut(p).blocked, wp);
             }

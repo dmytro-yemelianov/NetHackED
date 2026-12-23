@@ -1,0 +1,18 @@
+; gas-resist: a poison gas cloud over a poison resistant hero
+@turns
+@want You cough
+@nowizard
+yn-default y
+setup
+probe
+log on
+key P
+yn a
+yn l
+key l
+key s
+key s
+key s
+key s
+log off
+probe

@@ -59,7 +59,7 @@ impl SimulationWorld {
     /// wall, a boulder in a corridor, something by the kind of the room, or
     /// anything.
     // not modelled: the walls of the Rogue level; the statue and fountain of
-    // Delphi: no such room (M6)
+    // Delphi: no such room (M6b)
     // C: makemon.c set_mimic_sym
     fn mimic_shape(&mut self, at: Coord) -> Shape {
         if let Some(top) = self.arena.items_at_floor(at).first() {

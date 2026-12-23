@@ -15,33 +15,17 @@ use gear::{give_worn, monster, said};
 use nethacked_arena::{ActorId, ActorSpecies};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as Pm, WornMask};
 use nethacked_sim::mdeath::{NC_SHOW_MSG, XKILL_GIVEMSG};
-use nethacked_sim::oracle::{CallDiff, Diff, DiffKind, Trace};
 use nethacked_sim::{Buc, SimulationWorld};
 use pack_hero::hero;
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
 
-/// Why a recorded `newcham` may differ, but for the stubs of other lanes.
-fn newcham_excuse(_: &str, t: &Trace, d: &CallDiff) -> Option<&'static str> {
-    let all = |f: &dyn Fn(&Diff) -> bool| d.diffs.iter().all(f);
-    // expels ends with spoteffects(TRUE) (mhitu.c:305), whose look_here
-    // tells what lies where she lands
-    let floor = |x: &Diff| x.kind == DiffKind::Message && x.text.contains("lying here on the");
-    if all(&floor) {
-        return Some("spoteffects of the hero an engulfer lets out (M6)");
-    }
-    if all(&|x| x.text.contains(" meverseen: C 0, Rust 1")) && replay::gas(t, d.event) {
-        return Some("a gas cloud hides it (M6)");
-    }
-    None
-}
-
 // C: mon.c:5278-5535 newcham, mon.c:5157 select_newcham_form, worn.c:1177
 // mon_break_armor
 #[test]
 fn every_recorded_newcham_agrees() {
-    let r = replay::replay_all("newcham", newcham_excuse);
+    let r = replay::replay_all("newcham", |_, _, _| None);
     println!("{r:?}");
     assert!(r.calls >= 130, "{} calls", r.calls);
     assert!(r.entered.is_empty(), "stubs: {:?}", r.entered);

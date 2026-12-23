@@ -1,0 +1,16 @@
+; snk-dip-levit: a potion of levitation poured down a sink
+@turns
+@nowizard
+@want drain|Nothing
+yn-default y
+setup
+probe
+log on
+key #
+ext dip
+yn a
+yn y
+line x
+key s
+log off
+probe

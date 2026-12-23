@@ -11,6 +11,7 @@ use nethacked_types::{BranchId, Buc, TrapType};
 
 mod defensive;
 mod escape;
+mod holes;
 mod mbhit;
 mod misc;
 mod offense;
@@ -18,7 +19,9 @@ mod offense_use;
 mod precheck;
 mod scroll_earth;
 mod tele_level;
+pub(crate) use tele_level::depth_range;
 
+pub(crate) use escape::MIGR_RANDOM;
 pub(crate) use offense_use::bz_ofs_wan;
 
 use crate::monmove::isok;
@@ -193,8 +196,8 @@ impl SimulationWorld {
     fn defensive_pack(&mut self, mon: ActorId, mdat: &MonsterDef, stuck: bool) {
         let at = self.arena.actors[mon].coord;
         // kludge to cut down on trap destruction (particularly portals)
-        // not modelled: BEAR_TRAP, which the engine has not (M6)
-        let pit = |t: TrapType| matches!(t, TrapType::Pit | TrapType::SpikedPit | TrapType::Web);
+        use TrapType::{BearTrap, Pit, SpikedPit, Web};
+        let pit = |t: TrapType| matches!(t, Pit | SpikedPit | Web | BearTrap);
         let t = self.trap_at(at).filter(|t| !pit(*t));
         let dig_ok = !stuck && t.is_none() && self.may_dig_down(mon, mdat);
         for obj in self.minvent(mon) {
@@ -288,10 +291,11 @@ impl SimulationWorld {
         };
         let vlad = mdat.id == Some(Pm::VLAD_THE_IMPALER) || cham == Some(Pm::VLAD_THE_IMPALER);
         let endgame = self.current_branch == BranchId::AstralPlane;
-        // not modelled: W_NONDIGGABLE, the walls nobody digs (M6)
+        // digging wouldn't be effective; assume they know that
         !keeper
             && !is_floater(mdat)
             && !self.sokoban_rules()
+            && !self.level.sq(at).nondiggable
             && !self.is_botlevel()
             && !endgame
             && !wet

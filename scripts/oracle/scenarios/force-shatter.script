@@ -1,0 +1,35 @@
+; force-shatter: forcing a box full of potions with a mace
+@turns
+@nowizard
+@want (?i)shatter|muffled
+yn-default y
+setup
+probe
+log on
+key w
+yn a
+key #
+ext force
+yn y
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+log off
+probe

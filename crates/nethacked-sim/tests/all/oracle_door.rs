@@ -120,8 +120,14 @@ fn an_impaired_hero_spends_the_move_on_a_missing_door() {
         (Some(DoorState::Open), false, "This door is already open."),
     ] {
         let mut w = world(&t, state.unwrap_or(DoorState::Closed));
-        if state.is_none() {
-            w.level.set_tile(EAST, Tile::Room);
+        // the same on every side: getdir lets an impaired hero stray
+        let here = w.hero_coord();
+        let what = w.level.get_tile(EAST).clone();
+        let what = state.map_or(Tile::Room, |_| what);
+        for (x, y) in (0..9).map(|i| (here.x + i % 3 - 1, here.y + i / 3 - 1)) {
+            if (x, y) != (here.x, here.y) {
+                (w.level).set_tile(Coord::new_unchecked(x, y), what.clone());
+            }
         }
         let impaired = &mut w.hero.afflictions.transient;
         if confused {

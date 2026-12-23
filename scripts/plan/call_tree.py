@@ -49,6 +49,10 @@ ERROR_PATHS = {"panic", "impossible", "NH_abort", "nh_terminate", "raw_printf", 
 # calls whose callee draws only on a branch the caller never takes: erode_obj_text seeds
 # wipeout_text with o_id ^ ubirthday (read.c:94), and a seed draws nothing (engrave.c:133)
 SEEDED = {("erode_obj_text", "wipeout_text")}
+# what is no call in the engine, whatever a marker says: `picking_lock` compares go.occupation with
+# picklock and never calls it (lock.c:19, 32); the gold a fountain takes is a number here, not an
+# object that `delobj` removes (fountain.c:521)
+NO_CALL = {("picking_lock", "picklock"), ("picking_at", "picklock"), ("dipfountain", "delobj")}
 LEAVES = cl.RNG | cl.MSG | set(cl.PROMPTS) | ERROR_PATHS  # how C draws, prints and asks: the engine has its own
 from marker_defs import MARKER_RE, marker_owner  # one definition with check-markers-owned.py (GR12-20)
 TAG_LIST = re.compile(r"(?:,\s*|\s+and\s+)([A-Za-z_]\w*)")  # the next name of a tag's list
@@ -77,6 +81,11 @@ STOP = {"mtmp", "mdat", "mattk", "magr", "mdef", "youmonst", "data", "ptr", "NUL
         "gm", "gc", "gs", "gl", "gn", "ga", "gb", "gd", "ge", "gf", "gg", "gh", "gi", "gk", "go", "gp", "gq", "gr",
         "gt", "gv", "gw", "gx", "gz", "svb", "svd", "svl", "svm", "svn", "svp", "svq", "svs", "svt", "svu", "svx"}
 TOKEN_RE = re.compile(r"\b(?:u\.[a-z_]\w*(?:\.[a-z_]\w*)?|[A-Za-z_]\w{3,})\b")
+
+
+# A dispatch table's field that holds only some of its functions: a body that reads no other field calls only
+# these (timeout.c:1980-1989: `cleanup` is 0 but for `burn_object`; `name` is a string).
+TABLE_FIELDS = {("timeout_funcs", "cleanup"): {"cleanup_burn"}, ("timeout_funcs", "name"): set()}
 
 
 class C:
@@ -177,7 +186,10 @@ class C:
                         texts[f["file"]] = p.read_text(errors="replace").split("\n") if p.exists() else []
                     body = "\n".join(texts[f["file"]][f["line"] - 1:f["end"]])
                     if pat.search(body):
-                        for n in t["funcs"]:
+                        fields = set(re.findall(rf"\b{re.escape(t['var'])}\[[^\]]*\]\.(\w+)", body))
+                        only = [TABLE_FIELDS.get((t["var"], x)) for x in fields]
+                        named = set().union(*only) if only and None not in only else None
+                        for n in t["funcs"] if named is None else sorted(named):
                             for g in self.resolve(n, t["file"]):
                                 self._table_users[(f["file"], f["name"])].add((g["file"], g["name"]))
         return self._table_users
@@ -445,7 +457,10 @@ def card_meta(plan):
     return out
 
 
-MILESTONES_AHEAD = ("M5c", "M6", "M7", "M8")  # the milestones not shipped, in order
+MILESTONES_AHEAD = ("M6a", "M6b", "M6c", "M7", "M8")  # the milestones not shipped, in order
+# A marker of before M6 was cut in three says only `M6`: it stands for the last part, and it excuses
+# no call of a function a card of the plan ports (`excuses`).
+WHOLE = {"M6": "M6c"}
 LATER_OWNERS = MILESTONES_AHEAD + ("interface",)
 
 
@@ -539,6 +554,7 @@ class Tree:
         milestone with it (`M5c card S1`): card ids repeat between plans, so another milestone's card
         (`M5b card H0`) or a bare id (`A1`, `card C1`) is a closed card's and owns nothing (2026-12-20: M3's
         `A1` on `query_category` read as M5c's A1)."""
+        own = WHOLE.get(own, own)
         if own in MILESTONES_AHEAD or re.fullmatch(r"(F|T)\d+|GR\d+-\d+", own):
             return own
         m = re.fullmatch(rf"{re.escape(self.plan_label)}(?: card)? ([A-Z]+\d+)", own)
@@ -559,9 +575,14 @@ class Tree:
             return True
         if re.fullmatch(r"(F|T)\d+|GR\d+-\d+", own):
             st = finding_status().get(own, "")
-            ahead = "|".join(m for m in self.later if m != "interface")
+            ahead = "|".join([m for m in self.later if m != "interface"] + [w for w, m in WHOLE.items() if m in self.later])
             return bool(ahead) and re.match(rf"(open|later)\b[^|]*\b({ahead})\b", st) is not None
         return False
+
+    def excuses(self, own, g):
+        """Whether a marker of owner `own` excuses the call of `g`: its owner is live, and a bare `M6` does not
+        name a function that a card of the plan ports."""
+        return self.live(own) and not (own in WHOLE and g[1] in self.ported_by)
 
     def guard_marker(self, k, g):
         """A marker of `k`'s port that names the condition every call of `g` in `k` sits under: -> its owner
@@ -602,7 +623,7 @@ class Tree:
         starts = self.r.ports.get(k, set())
         out = []
         for g, how in self.c.edges(f):
-            if g == k or g[0] in ("pline.c",) or self.ms.get(g[0]) == "ui":
+            if g == k or g[0] in ("pline.c",) or self.ms.get(g[0]) == "ui" or (k[1], g[1]) in NO_CALL:
                 continue
             targets = self.r.ports.get(g)
             if not targets:
@@ -616,8 +637,8 @@ class Tree:
                     targets |= self.r.ports.get(h, set()) | self.r.parts.get(h, set())
             if starts & targets or self.r.reaches(starts, targets):
                 continue
-            excused = any(self.live(o) for i in starts for o in self.r.marked_by[i].get(g[1], ())) \
-                or self.live(self.guard_marker(k, g))
+            excused = any(self.excuses(o, g) for i in starts for o in self.r.marked_by[i].get(g[1], ())) \
+                or self.excuses(self.guard_marker(k, g), g)
             out.append((g, how, excused, self.c.observable(g)))
         return out
 
@@ -735,7 +756,7 @@ def render_page(t):
         else:
             r[2] += 1
             r[3] += lines_of(f)
-    order = ["done", "M5b", "M5c", "M6", "M7", "M8", "ui"]
+    order = ["done", "M5b", "M5c", "M6a", "M6b", "M6c", "M7", "M8", "ui"]
     for m in order + sorted(set(rows) - set(order)):
         if m in rows:
             r = rows[m]
@@ -851,21 +872,68 @@ def seams(t, meta):
             continue
         for g, how in t.c.edges(f):
             y = home.get(g)
-            if y is None or y in makes_calls or meta.get(y, (0,))[0] in (None, 0):
+            if y is None or y in makes_calls or meta.get(y, (None,))[0] is None:
                 continue
-            there = t.r.ports.get(g, set()) | t.r.stubs.get(g, set())
-            if there and t.r.reaches(t.r.ports[k], there):
-                continue  # the call is written: to the port, or to X1's stub
             if t.r.ports.get(g) and callable_(g):
-                continue  # an engine port of C's name that the caller does not reach: `--calls` reports it
-            if any(t.live(o) for i in t.r.ports[k] for o in t.r.marked_by[i].get(g[1], ())):
-                continue  # a later owner's marker names the callee: the call waits there, not at a stub
-            names = {t.r.fns[i]["name"] for i in t.r.ports[k]}
-            if there and any(n in t.r.fns[j]["calls"] and t.r.reaches({j}, there) for j in range(len(t.r.fns)) for n in names):
-                continue  # a caller of the port makes the call (the pickup path: `take_lifted` before `take_in`)
+                continue  # an engine port of C's name: `--calls`, or the plan's table in `check_seams`, reports it
+            if written(t, k, g):
+                continue
             done[g].append((k, f.get("sites", {}).get(g[1], [])))
-            stubs.setdefault(g, (y, set()))[1].add("X1")
+            if meta[y][0] != 0:  # a wave 0 card lands before the lanes: its functions need no stub
+                stubs.setdefault(g, (y, set()))[1].add("X1")
     return calls, stubs, done
+
+
+def written(t, k, g):
+    """The done port `k` makes its C call of `g`: it reaches the port or the stub, a later owner's marker names
+    the callee, or a caller of the port makes the call (the pickup path: `take_lifted` before `take_in`)."""
+    there = t.r.ports.get(g, set()) | t.r.stubs.get(g, set())
+    if there and t.r.reaches(t.r.ports[k], there):
+        return True
+    if any(t.excuses(o, g) for i in t.r.ports[k] for o in t.r.marked_by[i].get(g[1], ())):
+        return True
+    names = {t.r.fns[i]["name"] for i in t.r.ports[k]}
+    return bool(there) and any(n in t.r.fns[j]["calls"] and t.r.reaches({j}, there)
+                               for j in range(len(t.r.fns)) for n in names)
+
+
+def done_table(plan):
+    """callee -> the done ports the plan's table `| Callee (card) | Callers … |` gives to the callee's card."""
+    out, inside = {}, False
+    for line in Path(plan).read_text().splitlines():
+        if line.startswith("| Callee (card) |"):
+            inside = True
+        elif not line.startswith("|"):
+            inside = False
+        elif inside and (m := re.match(r"\| `(\w+)` \([A-Z]+\d+\) \| (.*) \|$", line)):
+            out[m.group(1)] = set(re.findall(r"`(\w+)`", m.group(2)))
+    return out
+
+
+def shared_callers(plan):
+    """caller -> (its wave 1 cards, its wave 2 cards, the callees its wave 2 card adds), of the plan's table
+    `| Function | Wave 1 | Calls of other cards it makes | Wave 2 |` (*Shared callers*): the one card that opens
+    a done port in a wave makes every call owed there, also those of helpers that landed before it."""
+    out, inside = {}, False
+    for line in Path(plan).read_text().splitlines():
+        if line.startswith("| Function | Wave 1 |"):
+            inside = True
+        elif not line.startswith("|"):
+            inside = False
+        elif inside and not line.startswith("|---"):
+            fns, first, _, second = [c.strip() for c in line.strip().strip("|").split("|")]
+            cards = [set(re.findall(r"\b[A-Z]\d+\b", re.sub(r"\([^)]*\)", "", c))) for c in (first, second)]
+            for n in re.findall(r"`(\w+)`", fns):
+                out[n] = (*cards, set(re.findall(r"`(\w+)`", second)))
+    return out
+
+
+def still_owed(shared, done, caller, callee):
+    """Whether a card of *Shared callers* that is not done on the board still has to make this call."""
+    if caller not in shared or done is None:
+        return False
+    first, second, adds = shared[caller]
+    return bool(second - done if callee in adds else first - done)
 
 
 def later_draws(t):
@@ -919,10 +987,20 @@ def check_seams(t, meta, plan):
         if g[1] not in table:
             bad.append(f"stub `{g[1]}` ({y}, called by {', '.join(sorted(who))}) is not in the table | Stub | Card |")
     _, _, done = seams(t, meta)
+    given = done_table(plan)  # the callee's card makes these calls when it lands (GR14, GR15: X1 must not)
     for g, cs in sorted(done.items(), key=lambda x: x[0][1]):
-        who = ", ".join(f"`{k[1]}`" for k, _ in sorted(cs))
-        bad.append(f"done port {who} calls `{g[1]}` of a card and writes neither a stub call nor a later owner's marker "
-                   "(table `Calls of done ports into the cards` must read none)")
+        who = ", ".join(f"`{k[1]}`" for k, _ in sorted(cs) if k[1] not in given.get(g[1], ()))
+        if who:
+            bad.append(f"done port {who} calls `{g[1]}` of a card and writes neither a stub call nor a later owner's "
+                       "marker, and the plan's table `Calls of done ports into the cards` does not name it")
+    shared, closed = shared_callers(plan), board_done(t.plan_label)
+    for f in t.c.funcs:
+        k = (f["file"], f["name"])
+        for g in {e[0] for e in t.c.edges(f)} if t.status(k) == "ported" else ():
+            if (k[1] in given.get(g[1], ()) and t.status(g) == "ported" and not written(t, k, g)
+                    and not still_owed(shared, closed, k[1], g[1])):
+                bad.append(f"`{g[1]}` is ported, and the done port `{k[1]}` still does not call it "
+                           "(its card makes the calls of the table `Calls of done ports into the cards`)")
     return bad
 
 
@@ -948,13 +1026,17 @@ def render_seams(t, meta):
     for g, (y, who) in sorted(stubs.items(), key=lambda x: (order(x[1][0]), x[0][1])):
         out.append(f"| `{g[1]}` | {y} | {', '.join(sorted(who, key=order))} |")
     out += ["", "## Calls of done ports into the cards", "",
-            "Each is written through the callee's stub (X1). The section reads none when every call is written.", "",
+            "The callee's card makes each, at C's line. The section reads none when every call is written.", "",
             "| Callee (card) | Callers (C line of the call) |", "|---|---|"]
     if not done:
         out[-2:] = ["none"]
-    for g, cs in sorted(done.items(), key=lambda x: (order(stubs[x[0]][0]), x[0][1])):
+    card_of = {}
+    for card in sorted(t.plan_tree(), key=order):
+        for k in t.plan_tree()[card]:
+            card_of.setdefault(k, card)
+    for g, cs in sorted(done.items(), key=lambda x: (order(card_of[x[0]]), x[0][1])):
         who = "; ".join(f"`{k[1]}` ({k[0]}:{','.join(map(str, s))})" if s else f"`{k[1]}` ({k[0]})" for k, s in sorted(cs))
-        out.append(f"| `{g[1]}` ({stubs[g][0]}) | {who} |")
+        out.append(f"| `{g[1]}` ({card_of[g]}) | {who} |")
     ld = later_draws(t)
     out += ["", "## Calls into later milestones that draw", "",
             "A marker at one of these leaves C's draws out: the card's trace parts from C there. Port the callee",

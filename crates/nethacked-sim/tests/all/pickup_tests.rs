@@ -9,7 +9,7 @@ use nethacked_core::Reply;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId};
 use nethacked_sim::oracle::{self, Draw, TraceEvent};
 use nethacked_sim::{ActionAst, SimulationWorld};
-use nethacked_types::Buc;
+use nethacked_types::{Buc, Tile};
 use stacks::{act, carry, floor, hero, hero_with_kit, pack, HERE};
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
@@ -506,4 +506,43 @@ fn an_index_out_of_range_takes_no_time() {
     let mut w = hero();
     let none = ActionAst::PickUpSome { picks: vec![] };
     assert_eq!(act(&mut w, none), [nothing]);
+}
+
+// C: hack.c:3830-3846 pickup_checks
+#[test]
+fn what_she_stands_on_is_not_picked_up() {
+    let throne = |looted| Tile::Throne { looted };
+    let sink = Tile::Sink {
+        pudding: false,
+        dishwasher: false,
+        ring: false,
+    };
+    let grave = Tile::Grave {
+        disturbed: false,
+        empty: false,
+    };
+    let fountain = Tile::Fountain {
+        looted: false,
+        warned: false,
+        blessed: false,
+    };
+    for (tile, line) in [
+        (throne(false), "It must weigh a ton!"),
+        (throne(true), "It must weigh almost a ton!"),
+        (sink, "The plumbing connects it to the floor."),
+        (grave, "You don't need a gravestone.  Yet."),
+        (fountain, "You could drink the water..."),
+        (Tile::Stairs { up: true }, "The stairs are solidly affixed."),
+        (
+            Tile::Ladder { up: true },
+            "There is nothing here to pick up.",
+        ),
+    ] {
+        let mut w = hero();
+        w.level.set_tile(HERE, tile);
+        let turn = w.scheduler.turn;
+        let none = ActionAst::PickUpSome { picks: vec![] };
+        assert_eq!(act(&mut w, none), [line]);
+        assert_eq!(w.scheduler.turn, turn);
+    }
 }

@@ -5,7 +5,7 @@ mod anger;
 mod arrive;
 mod elapsed;
 mod hide;
-mod levels;
+pub(crate) mod levels;
 mod notice;
 mod teleport;
 mod wake;

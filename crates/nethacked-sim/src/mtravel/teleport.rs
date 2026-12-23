@@ -24,7 +24,7 @@ impl SimulationWorld {
     /// shuffled here, and last a square that only `goodpos` takes. False
     /// when there is none. A monster in column 0 is arriving from elsewhere.
     // not modelled: the steed, whose teleport takes the hero along (M7); the
-    // ladders of the Wizard's tower, which no level has (M6); the debug choice of
+    // ladders of the Wizard's tower, which no level has (M6c); the debug choice of
     // a place, `control_mon_tele`, which keeps C's `false`
     // C: teleport.c rloc
     pub fn rloc(&mut self, mon: ActorId, flags: u32, events: &mut Vec<GameEvent>) -> bool {
@@ -99,12 +99,23 @@ impl SimulationWorld {
 
     /// C `rloc_pos_ok(x, y, mtmp)`: whether `mon` may come to `c` by a
     /// teleport or a fall: `goodpos` with `onscary`.
-    // not modelled: the regions where a level is entered from above or below
-    // and the Wizard's Tower, the no-teleport regions of `tele_jump_ok` (M6)
+    // not modelled: On_W_tower_level, inside or outside as before (M6b)
     // C: teleport.c rloc_pos_ok
     pub(crate) fn rloc_pos_ok(&mut self, c: Coord, mon: ActorId) -> bool {
         if !self.goodpos_mon(c, mon, MmFlags::GP_CHECKSCARY) {
             return false;
+        }
+        let from = self.arena.actors[mon].coord;
+        if from.x == 0 {
+            // no current location: a migrating monster arrives, with C's
+            // flags in the row, bit 0 for one that moves up
+            let up = from.y & 1 != 0;
+            let dest = if up {
+                self.level.updest
+            } else {
+                self.level.dndest
+            };
+            return dest.is_none_or(|d| d.takes(c));
         }
         // [try to] prevent a shopkeeper or temple priest from being sent out
         // of his room
@@ -116,7 +127,10 @@ impl SimulationWorld {
         } else {
             None
         };
-        room.is_none_or(|r| i32::from(self.level.roomno(c)) == r as i32)
+        if room.is_some_and(|r| i32::from(self.level.roomno(c)) != r as i32) {
+            return false;
+        }
+        self.tele_jump_ok(from, c)
     }
 
     /// C `rloc_to(mtmp, x, y)`: `mon` goes to `c` without a line.
@@ -141,9 +155,14 @@ impl SimulationWorld {
     /// (none in column 0) and put on `c`; its track is cleared, it aims again,
     /// one who holds the hero lets go or takes her along, and the hero is
     /// told what she sees of it. A trapped one is tried by its new trap.
-    // not modelled: a monster's light region (M6)
     // C: teleport.c rloc_to_core
-    fn rloc_to_core(&mut self, mon: ActorId, c: Coord, flags: u32, events: &mut Vec<GameEvent>) {
+    pub(crate) fn rloc_to_core(
+        &mut self,
+        mon: ActorId,
+        c: Coord,
+        flags: u32,
+        events: &mut Vec<GameEvent>,
+    ) {
         let from = self.arena.actors[mon].coord;
         let resident_shk = self.arena.actors[mon].mon.isshk && self.inhishop(mon);
         let appearmsg = self.arena.actors[mon].mon.mstrategy & STRAT_APPEARMSG != 0;
@@ -176,6 +195,7 @@ impl SimulationWorld {
         self.mon_track_clear(mon);
         self.arena.actors[mon].coord = c; // place_monster
         self.arena.actors[mon].mon.mstate = MON_FLOOR;
+        self.update_monster_region(mon);
         if worm {
             self.place_worm_tail_randomly(mon, c); // now put down tail
         }
@@ -189,13 +209,21 @@ impl SimulationWorld {
             let together = stuck && self.hero_coord() != self.plight.u0();
             self.rloc_line(mon, (from, c), (telemsg, appearmsg, together), events);
             // not modelled: gc.current_wand, a wand of teleportation that is
-            // then known: no zap of the engine teleports a monster (M6)
+            // then known: no zap of the engine teleports a monster (M7)
         }
         self.rloc_shop_goods(mon, resident_shk, (from, c), events);
+        self.rloc_ends(mon, events);
+    }
+
+    /// The end of C `rloc_to_core`: the hero may notice `mon` and stop, and a
+    /// trapped one, but no long worm, is tried by its new trap.
+    // C: teleport.c rloc_to_core
+    fn rloc_ends(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         if self.moveloop.occupation.is_some() {
             self.dochugw(mon, false, events);
         }
-        if self.arena.actors[mon].mon.mtrapped {
+        let m = &self.arena.actors[mon].mon;
+        if m.mtrapped && m.wormno == 0 {
             self.mintrap(mon, mintrapflags::NO_TRAP_FLAGS, events);
         }
     }
@@ -300,13 +328,13 @@ impl SimulationWorld {
 
     /// C `tele_restrict(mon)`: whether the level keeps `mon` from teleporting,
     /// with the line when the hero sees it.
-    // not modelled: noteleport_level's demon court and stronghold (M6)
     // C: teleport.c tele_restrict
     pub fn tele_restrict(&self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
-        if self.level.no_teleport && self.canseemon(&self.arena.actors[mon]) {
+        let kept = self.noteleport_level(mon);
+        if kept && self.canseemon(&self.arena.actors[mon]) {
             let who = self.mon_nam(&self.arena.actors[mon]);
             say(events, &Messages::cannot_teleport_here(&who, self.locale));
         }
-        self.level.no_teleport
+        kept
     }
 }

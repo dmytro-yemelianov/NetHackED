@@ -430,7 +430,7 @@ fn f_b1_pre_06_rehumanize_under_s5_guard_rereads_live_form() {
     assert!(w.hero.mount.is_none());
     assert!(!matches!(
         w.level.get_tile(HERO),
-        Tile::Pit { .. } | Tile::Pool { .. } | Tile::Moat | Tile::Lava
+        Tile::Pool | Tile::Moat | Tile::Lava
     ));
     assert!(!w.level.traps.contains_key(&HERO));
     assert!(w.genocide_registry.genocided_species.is_empty());

@@ -35,9 +35,7 @@ pub mod quest;
 pub mod ranged;
 pub mod raycast;
 pub mod religion;
-pub mod sokoban;
 pub mod tournament;
-pub mod traps;
 
 pub use ac::{arm_bonus, armor_base_ac, armor_slot, find_ac, ArmorSlot, AC_MAX};
 pub use artifacts_wands::{apply_vorpal_strike, recharge_wand, resolve_artifact_damage, zap_wand};
@@ -114,7 +112,6 @@ pub use quest::{
 };
 pub use raycast::{reflect, step_ray, BeamRay, StepResult, SurfaceOrientation, Velocity};
 pub use religion::{clamp_favor, consecrate_water, resolve_sacrifice, tick_prayer_timeout};
-pub use sokoban::{push_boulder, PushOutcome};
 pub use tournament::{
     calculate_tournament_score, decide_tactical_action, is_hp_critical, TacticalAction,
     TacticalContext,

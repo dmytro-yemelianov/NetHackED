@@ -7,7 +7,7 @@ use nethacked_data::{ItemKindId as K, MonsterSound, MonsterSpeciesId as M};
 use nethacked_dungeon::RoomType;
 use nethacked_i18n::monnam::swapped_nam;
 use nethacked_i18n::{Messages, Stop};
-use nethacked_types::{Coord, TrapState, TrapType};
+use nethacked_types::{Coord, TrapType};
 
 use crate::events::GameEvent;
 use crate::memory::trapname;
@@ -20,22 +20,19 @@ use crate::world::{say, SimulationWorld};
 const HEAVY_LOAD: i64 = 600;
 
 impl SimulationWorld {
-    /// The hero walks from `from` into `mon` at `to`, which she will not
+    /// The hero walks into `mon` at `to`, which she will not
     /// attack. C `do_attack`'s block for a safe monster (uhitm.c:462): one
     /// step in seven she stops (a shopkeeper she sees is paid instead) and a
     /// pet flees `rnd(6)`; a frozen or sleeping one "doesn't seem to move!";
-    /// then `u_rooted` (the move takes its time), `test_move`'s door (no
-    /// time) and `domove_swap_with_pet`. The events, and whether the move
-    /// took time.
+    /// else she goes on. Whether she stopped, which takes the time.
     // not modelled: Punished, the hero in a wall (M7)
     // C: uhitm.c do_attack
     pub(crate) fn bump_safemon(
         &mut self,
         mon: ActorId,
-        from: Coord,
         to: Coord,
-    ) -> (Vec<GameEvent>, bool) {
-        let mut events = Vec::new();
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
         // C's foo: a pet with a tail does not change places
         let tail =
             self.mdat(mon).is_some_and(is_longworm) && self.arena.actors[mon].mon.wormno != 0;
@@ -46,37 +43,28 @@ impl SimulationWorld {
                 && self.canspotmon(&self.arena.actors[mon])
                 && self.arena.actors[mon].mon.isshk
             {
-                self.dopay_core(&mut events); // the move takes the time, whatever it returns
-                return (events, true);
+                self.dopay_core(events); // the move takes the time, whatever it returns
+                return true;
             }
             self.end_running(true); // uhitm.c:501
             if tame(&self.arena.actors[mon]) {
                 let fleetime = self.rnd(6) as i32;
-                self.monflee(mon, fleetime, false, false, &mut events);
+                self.monflee(mon, fleetime, false, false, events);
             }
             let line =
                 Messages::you_stop_before(&self.monster_view(mon), &Stop::InTheWay, self.locale);
-            say(&mut events, &line);
-            return (events, true);
+            say(events, &line);
+            return true;
         }
         let m = &self.arena.actors[mon];
         let sessile = self.mdat(mon).is_some_and(|d| d.speed == 0);
         if m.mon.mfrozen != 0 || m.mon.msleeping || !m.mon.mcanmove || (sessile && self.rn2(6) != 0)
         {
             let line = Messages::doesnt_seem_to_move(&self.monster_view(mon), self.locale);
-            say(&mut events, &line);
-            return (events, true);
+            say(events, &line);
+            return true;
         }
-        if self.u_rooted(&mut events) {
-            return (events, true); // hack.c:2820
-        }
-        // test_move refuses a diagonal through a doorway, silently and in no time
-        if self.hero_door_blocked(from, to, &mut events) {
-            return (events, false);
-        }
-        self.domove_swap_with_pet(mon, from, to, &mut events);
-        self.run_stops_on(to); // hack.c:2958
-        (events, true)
+        false
     }
 
     /// C `is_safemon(mon)`: a peaceful monster the hero spots, and she is not
@@ -198,17 +186,14 @@ impl SimulationWorld {
     }
 
     /// "that bear trap", or "a web" for one the hero had not seen, which she
-    /// sees now (C `feeltrap`).
+    /// sees now.
     // C: hack.c domove_swap_with_pet
     fn which_trap(&mut self, at: Coord, trap: TrapType) -> String {
         let what = trapname(trap);
-        let Some(rec) = self.level.traps.get_mut(&at) else {
-            return format!("that {what}");
-        };
-        if rec.state != TrapState::Hidden {
+        if self.level.traps.get(&at).is_none_or(|rec| rec.tseen) {
             return format!("that {what}");
         }
-        rec.state = TrapState::Revealed;
+        self.feeltrap(at); // show on map once mtmp is out of the way
         nethacked_i18n::an(what)
     }
 

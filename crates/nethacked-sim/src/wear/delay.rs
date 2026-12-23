@@ -174,8 +174,8 @@ impl SimulationWorld {
     /// C `remove_worn_item(obj, unchain_ball)`: the item leaves its slot
     /// through its `_off` (which may tell of it), a weapon its hand.
     // not modelled: obj->in_use, which keeps emergency_disrobe and lava from
-    // the item while it comes off, and Gloves_off reads (M6); W_BALL and
-    // W_CHAIN, whose unchain_ball unpunishes (M6)
+    // the item while it comes off, and Gloves_off reads (M7); W_BALL and
+    // W_CHAIN, whose unchain_ball unpunishes (M7)
     // C: steal.c remove_worn_item
     pub(crate) fn remove_worn_item(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         if self.worn.donning(obj) {

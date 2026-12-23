@@ -1,0 +1,72 @@
+; dig-tree: the hero cuts down four trees with an axe until one drops fruit
+@turns
+@timeout 6
+@retry 1
+@nowizard
+@want cut down the tree
+yn-default y
+setup
+probe
+log on
+key a
+yn a
+yn l
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key a
+yn a
+yn h
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key a
+yn a
+yn k
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key a
+yn a
+yn j
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+log off
+probe

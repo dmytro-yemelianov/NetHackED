@@ -1,0 +1,16 @@
+; ftn-snakes: drinking from a fountain: snakes pour out
+@turns
+@timeout 6
+@retry 1
+@seed 40
+@nowizard
+@want ^msg [^\n]*(snakes pours forth)
+yn-default y
+setup
+probe
+log on
+key q
+yn y
+key s
+log off
+probe

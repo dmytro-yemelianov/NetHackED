@@ -1,0 +1,13 @@
+; tele-forbidden: a scroll of teleportation on a level that forbids it
+@turns
+@nowizard
+@want mysterious force
+yn-default y
+setup
+probe
+log on
+key r
+yn a
+key s
+log off
+probe

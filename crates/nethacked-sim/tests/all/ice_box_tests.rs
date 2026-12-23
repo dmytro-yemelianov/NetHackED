@@ -120,6 +120,7 @@ fn cached_level_original_handle_ancestry_ages_once_and_survives_reload() {
     world.stored_levels.push((
         (BranchId::DungeonsOfDoom, 9),
         StoredLevel {
+            tmstamp: 0,
             level: world.level.clone(),
             monsters: vec![],
             items,

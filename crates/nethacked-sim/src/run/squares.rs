@@ -2,6 +2,7 @@
 //! `avoid_moving_on_trap`, `avoid_moving_on_liquid`, `could_move_onto_boulder`,
 //! `crawl_destination` and `maybe_smudge_engr`.
 
+use nethacked_core::EngravingMedium;
 use nethacked_data::mondata::{throws_rocks, verysmall};
 use nethacked_data::ItemKindId as K;
 use nethacked_types::{Coord, Tile};
@@ -27,7 +28,7 @@ impl SimulationWorld {
     /// the like (C `levl[x][y].typ` the same), or shift-runs or travels onto all but lava
     /// she would fall in, and knows she will not fall in (she levitates or flies, or wears
     /// water walking boots she knows).
-    // not modelled: the walls of water and lava (M6); "You stop at the edge of the %s." of
+    // not modelled: "You stop at the edge of the %s." of
     // the option `mention_walls` (M8)
     // C: hack.c avoid_moving_on_liquid
     pub(crate) fn avoid_moving_on_liquid(&self, at: Coord, _msg: bool) -> bool {
@@ -39,7 +40,7 @@ impl SimulationWorld {
         let (run, travel) = (self.move_ctx.run, self.move_ctx.travel);
         let no_edge = here == there || (run < 2 && (!there.is_lava() || in_air)) || travel;
         let safe = in_air || self.known_lwalking() || (there.is_pool() && self.known_wwalking());
-        if no_edge && safe {
+        if no_edge && safe && !there.is_waterwall() && *there != Tile::LavaWall {
             return false;
         }
         // C `levl[x][y].seenv`: the hero remembers the square
@@ -47,7 +48,6 @@ impl SimulationWorld {
     }
 
     /// C `Known_wwalking`: the hero wears water walking boots and knows them.
-    // not modelled: a steed (M7)
     // C: hack.c Known_wwalking
     pub(crate) fn known_wwalking(&self) -> bool {
         let boots = self.worn.uarmf;
@@ -80,6 +80,9 @@ impl SimulationWorld {
     pub fn could_move_onto_boulder(&self, at: Coord) -> bool {
         if self.passes_walls() {
             return true;
+        }
+        if self.usteed().is_some() {
+            return false;
         }
         let Some(you) = self.youmonst_data() else {
             return false;
@@ -128,21 +131,24 @@ impl SimulationWorld {
         );
         !(self.bad_rock(&you, c1)
             && self.bad_rock(&you, c2)
-            && self.hero_cant_squeeze_thru(&you, false))
+            && self.hero_cant_squeeze_thru(&you, false).is_some())
     }
 
     /// After a step the hero began (C `domove_succeeded`): the engravings she left and
     /// came to wear, when she can reach the floor (C `wipe_engr_at(x, y, rnd(5), FALSE)`).
-    // not modelled: a headstone's engraving, which does not wear (graves, M6)
     // C: hack.c maybe_smudge_engr
     pub(crate) fn maybe_smudge_engr(&mut self, (x1, x2): (Coord, Coord)) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        if self.can_reach_floor() {
-            if self.level.engravings.contains_key(&x1) {
+        if self.can_reach_floor(true) {
+            let wears = |w: &Self, c| {
+                let engr = w.level.engravings.get(&c);
+                engr.is_some_and(|e| e.medium != EngravingMedium::Headstone)
+            };
+            if wears(self, x1) {
                 let cnt = self.rnd(5);
                 events.extend(self.wipe_engr_at(x1, cnt, false));
             }
-            if x2 != x1 && self.level.engravings.contains_key(&x2) {
+            if x2 != x1 && wears(self, x2) {
                 let cnt = self.rnd(5);
                 events.extend(self.wipe_engr_at(x2, cnt, false));
             }

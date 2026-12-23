@@ -35,24 +35,29 @@ impl SimulationWorld {
         female || self.role_is(RoleId::Valkyrie)
     }
 
-    /// C `u_init_misc`: `newhp()` and `newpw()` at level 0 and the level-1
-    /// abilities (`adjabil(0, 1)`), the spell floor of
-    /// `u_init_skills_discoveries`, then `init_attr`; then C's
-    /// `moveloop_preamble` for a new game.
-    // C: u_init.c u_init_misc, u_init_skills_discoveries
-    pub(crate) fn u_init(&mut self) {
+    /// C `u_init_misc`, before the first level is made: `newhp()` and
+    /// `newpw()` at level 0 and the level-1 abilities (`adjabil(0, 1)`).
+    // C: u_init.c u_init_misc
+    pub(crate) fn u_init_misc(&mut self) {
         let hp = self.newhp_at(0);
-        let mut pw = self.newpw_at(0) as u32;
+        let pw = self.newpw_at(0) as u32;
+        self.set_uhp(hp, hp);
+        (self.player_pw, self.player_max_pw) = (pw, pw);
         // C u_init.c:999; at level 1 it says nothing (FROMOUTSIDE is set).
         self.adjabil_into(0, 1, &mut Vec::new());
+    }
+
+    /// The spell floor of `u_init_skills_discoveries`, then `init_attr`; then
+    /// C's `moveloop_preamble` for a new game.
+    // C: u_init.c u_init_skills_discoveries
+    pub(crate) fn u_init(&mut self) {
         // C u_init.c: the Monk learns her starting book's spell (ini_inv(
         // M_spell[rn2(90) / 30])); Rust has no such spell kind yet.
         let monk = self.role_is(RoleId::Monk);
         if !self.known_spells.is_empty() || monk {
-            pw = pw.max(SPELL_LEV_PW_1);
+            let pw = self.player_max_pw.max(SPELL_LEV_PW_1);
+            (self.player_pw, self.player_max_pw) = (pw, pw);
         }
-        self.set_uhp(hp, hp);
-        (self.player_pw, self.player_max_pw) = (pw, pw);
         self.init_hero_attributes();
         self.moveloop_preamble();
     }
@@ -399,7 +404,7 @@ impl SimulationWorld {
         self.pack_current_level();
         (self.current_branch, self.depth) = (to_branch, to_depth);
         events.extend(self.unpack_or_generate_level(to_branch, to_depth));
-        self.u_on_rndspot(true); // C goto_level, up
+        self.u_on_rndspot(true, events); // C goto_level, up
         let from_depth = depth;
         events.push(GameEvent::LevelChanged {
             from_depth,

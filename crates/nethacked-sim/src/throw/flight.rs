@@ -4,12 +4,12 @@
 use nethacked_arena::{ActorId, HowLost, ItemId};
 use nethacked_data::{ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::Messages;
-use nethacked_types::{Coord, DoorState, ItemClass, Skill, Tile, BOLT_LIM};
+use nethacked_types::{Coord, DoorState, ItemClass, Skill, Tile};
 
 use super::Shot;
 use crate::end::Killer;
 use crate::events::GameEvent;
-use crate::weapon::{ammo_and_launcher, is_ammo, weapon_type, WeaponObj};
+use crate::weapon::{ammo_and_launcher, WeaponObj};
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
 
@@ -24,10 +24,7 @@ pub(crate) fn isok(x: isize, y: isize) -> Option<Coord> {
 
 /// C `ZAP_POS(typ)` (rm.h): `typ >= POOL`, what a zap or a missile passes.
 pub(crate) fn zap_pos(tile: &Tile) -> bool {
-    !matches!(
-        tile,
-        Tile::Stone | Tile::Wall { .. } | Tile::SecretDoor { .. }
-    )
+    tile.zap_pos()
 }
 
 /// C `closed_door(x, y)`.
@@ -41,13 +38,10 @@ pub(crate) fn closed_door(tile: &Tile) -> bool {
     )
 }
 
-/// C `IS_SOFT(typ)`: pools, moats and a raised drawbridge's water, where
-/// nothing breaks (air and clouds are not engine terrain).
+/// C `IS_SOFT(typ)`: air, clouds, pools, moats and a raised drawbridge's
+/// water, where nothing breaks.
 pub(crate) fn is_soft(tile: &Tile) -> bool {
-    matches!(
-        tile,
-        Tile::Moat | Tile::Pool { frozen: false } | Tile::Drawbridge { open: false }
-    )
+    tile.is_pool() || tile.is_air()
 }
 
 /// C `throwing_weapon(obj)` (dothrow.c:1432): missiles, spears, piercing
@@ -65,7 +59,7 @@ pub(crate) fn throwing_weapon(obj: &WeaponObj) -> bool {
 impl SimulationWorld {
     /// Throw `obj` (out of the inventory) along `shot`, or into the engulfer
     /// the hero is inside. Not modelled: a steed's potion, shade_miss, light sources
-    /// (M7), levitation's `hurtle`, iron bars, webs, `flooreffects` (M6).
+    /// (M7).
     // C: dothrow.c throwit
     pub(crate) fn throwit(
         &mut self,
@@ -98,7 +92,8 @@ impl SimulationWorld {
         } else if shot.dz != 0 {
             self.throw_vertical(obj, wep_mask, twoweap, impaired, shot, events);
             return;
-        } else if wobj.otyp == Some(K::BOOMERANG) {
+        } else if wobj.otyp == Some(K::BOOMERANG) && !self.plight.uinwater {
+            self.throw_recoil(shot, 1, events);
             match self.boomhit(obj, shot, events) {
                 Some(None) => {
                     self.exercise(Attr::Dex, true, events);
@@ -111,8 +106,9 @@ impl SimulationWorld {
             }
             shot.returning = false;
         } else {
-            let range = self.throw_range(&wobj, tethered, events);
+            let (range, urange) = self.throw_range(&wobj, tethered, events);
             mon = self.bhit(obj, shot, range, events);
+            self.throw_recoil(shot, urange, events); // after bhit, for the hero's place
         }
         self.throwit_mon_hit(mon, obj, shot, events);
         if shot.thrown.is_none() {
@@ -259,47 +255,11 @@ impl SimulationWorld {
             );
             self.return_throw_to_inv(obj, wep_mask, twoweap, shot, events);
         } else if shot.dz < 0 {
-            // not modelled: Underwater (M7)
-            let hitsroof = self.rn2(5) != 0;
+            let hitsroof = self.rn2(5) != 0 && !self.plight.uinwater;
             self.toss_up(obj, hitsroof, shot, events);
         } else {
             self.hitfloor(obj, true, events);
         }
-    }
-
-    /// The missile's range (dothrow.c:1614-1672). Not modelled: the heavy
-    /// iron ball, a boulder and Mjollnir (M6, M7), levitation (M6).
-    fn throw_range(
-        &mut self,
-        wobj: &WeaponObj,
-        tethered: bool,
-        events: &mut Vec<GameEvent>,
-    ) -> i32 {
-        let uwep = self.uwep().and_then(|w| self.weapon_obj(w));
-        let launched = ammo_and_launcher(wobj, uwep.as_ref());
-        let crossbowing = launched && weapon_type(uwep.as_ref()) == Some(Skill::Crossbow);
-        let urange = if crossbowing { 18 } else { self.acurrstr() } / 2;
-        let mut range = (urange - (wobj.owt / 40) as i32).max(1);
-        if is_ammo(wobj.class, wobj.skill) {
-            if launched {
-                range = if crossbowing { BOLT_LIM } else { range + 1 };
-            } else if wobj.class != ItemClass::Gem {
-                range /= 2;
-                // C skill_name(weapon_type(obj)), weapon_descr(obj)
-                let (launcher, descr) = match wobj.skill {
-                    Some((Skill::Bow, _)) => ("bow", "arrow"),
-                    Some((Skill::Crossbow, _)) => ("crossbow", "bolt"),
-                    _ => ("sling", "weapon"),
-                };
-                let line = Messages::throw_by_hand(launcher, descr, self.locale);
-                say(events, &line);
-            }
-        }
-        if tethered {
-            // C isqrt(AKLYS_LIM * AKLYS_LIM)
-            range = range.min(BOLT_LIM / 2);
-        }
-        range
     }
 
     /// C `bhit(u.dx, u.dy, range, THROWN_WEAPON, ...)`: the square the
@@ -327,6 +287,9 @@ impl SimulationWorld {
                 shot.thrown = None; // alert shk caught it
                 return Some(m);
             }
+            if self.bars_stop(obj, shot, events) {
+                break;
+            }
             let mon = self.actor_at(next).filter(|m| *m != self.player_id);
             let mon = self.skip_rock(&mut skip, (obj, next, range), mon, events);
             if let Some(m) = mon {
@@ -337,6 +300,9 @@ impl SimulationWorld {
                 let back = isok(x - shot.dx, y - shot.dy);
                 shot.bhitpos = back.unwrap_or(next);
                 break;
+            }
+            if matches!(tile, Tile::Sink { .. }) {
+                break; // physical objects fall onto sink
             }
         }
         None
@@ -356,10 +322,9 @@ impl SimulationWorld {
             if self.rn2(100) != 0 {
                 if !impaired && self.rn2(100) != 0 {
                     let name = self.obj_name_observe(obj);
-                    say(
-                        events,
-                        &Messages::missile_returns(name.obj(), name.whose(), true, self.locale),
-                    );
+                    let line =
+                        Messages::missile_returns(name.obj(), name.whose(), true, self.locale);
+                    say(events, &line);
                     self.catch_missile(obj, twoweap, events);
                 } else {
                     self.missed_catch(obj, shot, events);
@@ -381,18 +346,22 @@ impl SimulationWorld {
             self.breakobj(obj, at, true, true, events);
             return;
         }
-        if soft {
-            let heavy = self.arena.items.get(obj).is_some_and(|i| i.weight > 9);
-            say(events, Messages::splash_or_plop(heavy, self.locale));
-        }
-        self.obj_no_longer_held(obj, events);
-        if mon.is_some_and(|m| self.shk_snatches_pick(m, obj, at, events)) {
+        self.splash_of_landing(obj, at, events);
+        if self.flooreffects(obj, at, "fall", events) {
             shot.thrown = None;
             return;
         }
+        self.obj_no_longer_held(obj, events);
         shot.thrown = None;
+        if self.snatched_or_shipped(mon, obj, at, events) {
+            return;
+        }
         self.place_object_with(obj, at, events);
-        // not modelled: container_impact_dmg, impact_disturbs_zombies (M7)
+        if !soft {
+            // where the throw began, not where it lands
+            self.container_impact_dmg(obj, self.hero_coord(), events);
+            self.impact_disturbs_zombies(obj, true);
+        }
         if self.hero_rooms.ushops[0] != 0 || self.arena.items[obj].obj.unpaid {
             self.check_shop_obj(obj, at, false, events);
         }
@@ -419,20 +388,14 @@ impl SimulationWorld {
         if !(self.blind() && dmg == 0) {
             self.observe_for_name(obj);
         }
-        let name = self.obj_name(obj);
-        if dmg == 0 {
-            let lev = self.levitation();
-            say(
-                events,
-                &Messages::missed_catch(name.obj(), name.whose(), false, lev, self.locale),
-            );
-        } else {
+        let hits = dmg != 0;
+        if hits {
             dmg += self.rnd(3) as i32;
-            let lev = self.levitation();
-            say(
-                events,
-                &Messages::missed_catch(name.obj(), name.whose(), true, lev, self.locale),
-            );
+        }
+        let (name, lev) = (self.obj_name(obj), self.levitation());
+        let line = Messages::missed_catch(name.obj(), name.whose(), hits, lev, self.locale);
+        say(events, &line);
+        if hits {
             if self.half_physical_damage() {
                 dmg = (dmg + 1) / 2;
             }
@@ -444,7 +407,9 @@ impl SimulationWorld {
             self.swallowit(obj, shot, events);
             return;
         }
-        self.dropy(obj, events);
+        if !self.ship_object(obj, self.hero_coord(), false, events) {
+            self.dropy(obj, events);
+        }
     }
 
     /// C `return_throw_to_inv`: the missile back in the pack, in the slot it

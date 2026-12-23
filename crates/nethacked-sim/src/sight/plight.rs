@@ -23,9 +23,9 @@ pub struct UEvent {
     pub udemigod: bool,
 }
 
-/// C `struct you`'s words for the view and for who holds the hero. Traps
-/// come with M6 and the Eyes of the Overworld with M7; until then those keep
-/// their first values.
+/// C `struct you`'s words for the view and for who holds the hero. The
+/// Eyes of the Overworld come with M7; until then theirs keeps its first
+/// value.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct HeroPlight {
@@ -43,6 +43,9 @@ pub struct HeroPlight {
     pub ustuck: Option<ActorId>,
     /// C `u.uundetected`: she hides, in the form of a hider (M7).
     pub uundetected: bool,
+    /// C `u.uinwater`: she is under water.
+    #[serde(default)]
+    pub uinwater: bool,
     /// C `u.uswldtim`: how long she has been swallowed (you.h:428).
     pub uswldtim: u32,
     /// C `u.ulycn`: the lycanthrope she became, a monster index (`NON_PM` is `None`).
@@ -80,6 +83,7 @@ impl Default for HeroPlight {
             uswallow: false,
             ustuck: None,
             uundetected: false,
+            uinwater: false,
             uswldtim: 0,
             ulycn: None,
             usick_type: 0,

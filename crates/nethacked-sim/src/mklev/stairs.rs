@@ -2,11 +2,12 @@
 //! `mklev.c`: `mkstairs`, `generate_stairs`, `place_branch` and `Is_branchlev`.
 
 use nethacked_arena::DLevel;
-use nethacked_core::branch::{branch_entrance_depth, branch_max_depth};
+use nethacked_core::branch::branch_entrance_depth;
 use nethacked_dungeon::room::rtype::{OROOM, THEMEROOM};
 use nethacked_dungeon::Stairway;
 use nethacked_types::{BranchId, Coord, Tile};
 
+use crate::terrain::dunlevs_in_dungeon;
 use crate::world::SimulationWorld;
 
 /// C `br->type` of a branch (dungeon.h `BR_STAIR`, `BR_NO_END1`, `BR_NO_END2`, `BR_PORTAL`).
@@ -23,7 +24,7 @@ enum BrType {
 // not modelled: the dungeon's structure (dungeon.lua, init_dungeons), with the level C draws
 // for each branch; the Quest's and Fort Ludios's portals (mkportal); Gehennom's `no_down`
 // (BR_NO_END1), whose castle has trap doors: the engine's Dungeons end at depth 5 with stairs
-// down into it (M6)
+// down into it (M6b)
 const DOD_BRANCHES: [(BranchId, BrType, bool); 4] = [
     (BranchId::AstralPlane, BrType::NoEnd2, true),
     (BranchId::GnomishMines, BrType::Stair, false),
@@ -40,9 +41,9 @@ impl SimulationWorld {
     // C: dungeon.c Is_branchlev
     #[allow(non_snake_case)]
     pub fn Is_branchlev(&self, lev: DLevel) -> Option<BranchId> {
-        // not modelled: on_level with each branch's ends: the engine's table of branches (M6)
+        // not modelled: on_level with each branch's ends: the engine's table of branches (M6b)
         if lev.dnum != BranchId::DungeonsOfDoom as i16 {
-            // not modelled: the ends of the branches in their own dungeons (M6)
+            // not modelled: the ends of the branches in their own dungeons (M6b)
             return None;
         }
         DOD_BRANCHES
@@ -62,13 +63,12 @@ impl SimulationWorld {
             self.level.set_tile(at, Tile::Room);
         }
         // C's impossible when the square is not floor, corridor or ice; it goes on
-        let dunlev = self.depth as i16;
         let end = if up {
             1
         } else {
-            branch_max_depth(self.current_branch) as i16
+            dunlevs_in_dungeon(self.current_branch)
         };
-        if dunlev == end {
+        if self.dunlev() == end {
             return;
         }
         let uz = self.u_uz();
@@ -77,8 +77,7 @@ impl SimulationWorld {
             dlevel: uz.dlevel + if up { -1 } else { 1 },
         };
         self.stairway_add(at, up, false, dest);
-        // not modelled: set_levltyp's ice and lava under the stairs (M6)
-        self.level.set_tile(at, Tile::Stairs { up });
+        self.set_levltyp(at, Tile::Stairs { up });
         if up {
             self.level.stairs_up = at;
         } else {
@@ -106,9 +105,9 @@ impl SimulationWorld {
             at
         };
         let Some(&(_, kind, end1_up)) = DOD_BRANCHES.iter().find(|(b, _, _)| *b == br) else {
-            return; // not modelled: mkportal, a portal's branch (M6)
+            return; // not modelled: mkportal, a portal's branch (M6b)
         };
-        // not modelled: on_level with the branch's ends: the engine's table of branches (M6)
+        // not modelled: on_level with the branch's ends: the engine's table of branches (M6b)
         let uz = self.u_uz();
         let on_end1 = uz.dnum == BranchId::DungeonsOfDoom as i16
             && uz.dlevel == branch_entrance_depth(br) as i16;
@@ -133,9 +132,7 @@ impl SimulationWorld {
         if make_stairs {
             let goes_up = if on_end1 { end1_up } else { !end1_up };
             self.stairway_add(at, goes_up, false, dest);
-            // not modelled: set_levltyp's ice and lava under the stairs (M6)
-            self.level
-                .set_tile(at, self.branch_tile(br, goes_up, on_end1));
+            self.set_levltyp(at, self.branch_tile(br, goes_up, on_end1));
             if br == BranchId::AstralPlane {
                 self.level.stairs_up = at;
             }
@@ -152,7 +149,7 @@ impl SimulationWorld {
         match br {
             // the engine leaves the dungeon by the up stairs of its first level
             BranchId::AstralPlane => Tile::Stairs { up: goes_up },
-            // not modelled: Sokoban above the level under the Oracle's (M6): the engine's
+            // not modelled: Sokoban above the level under the Oracle's (M6b): the engine's
             // is entered down from depth 4
             BranchId::Sokoban => Tile::BranchStairs {
                 branch,
@@ -171,7 +168,7 @@ impl SimulationWorld {
     // C: mklev.c find_branch_room
     fn find_branch_room(&mut self) -> Option<Coord> {
         if self.level.rooms.is_empty() {
-            return None; // not modelled: mazexy, a place in a maze (M6)
+            return None; // not modelled: mazexy, a place in a maze (M6c)
         }
         let croom = self.generate_stairs_find_room()?;
         let room = self.level.rooms[croom];
@@ -320,7 +317,8 @@ impl SimulationWorld {
     pub fn u_on_sstairs(&mut self, upflag: i32) {
         match self.stairway_find_special_dir(upflag != 0) {
             Some(s) => self.u_on_newpos(coord_of(&s)),
-            None => self.u_on_rndspot(upflag & 1 != 0),
+            // the line it could say is of a solved Sokoban, which has stairs
+            None => self.u_on_rndspot(upflag & 1 != 0, &mut Vec::new()),
         }
     }
 

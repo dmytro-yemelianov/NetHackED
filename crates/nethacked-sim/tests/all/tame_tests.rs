@@ -497,5 +497,6 @@ fn a_pet_the_hero_strikes_is_abused_and_flees() {
     );
     let m = &w.arena.actors[dog];
     assert_eq!(m.tameness, 9, "{said:?}");
-    assert!(m.is_fleeing && m.mon.mfleetim >= 10, "{said:?}");
+    // the turn that ends takes one off (mon.c:1205 m_calcdistress)
+    assert!(m.is_fleeing && m.mon.mfleetim >= 9, "{said:?}");
 }

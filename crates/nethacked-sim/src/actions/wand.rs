@@ -2,7 +2,7 @@
 //! Authorities expose bounded domain facts and legal wand operations separately.
 //! Not modelled (M7): `learnwand` for the effects the engine lacks: `zap_dig`,
 //! `zapyourself`, `zap_updown`, `zap_steed`, `bhito`, `bhitpile`, and the other
-//! wands of `zapnodir`, `bhitm` and `zap_map`.
+//! wands of `zapnodir`, `bhitm` and `zap_map`; the range rn1(8, 6) of `bhit`.
 pub(super) mod creation;
 mod effects;
 mod engulfed;
@@ -13,10 +13,15 @@ pub mod ports;
 mod usage_fee;
 use crate::GameEvent;
 use nethacked_arena::{ActorId, ItemId};
-use nethacked_data::{ItemKindId, WandDir};
+use nethacked_data::{ItemKindId, ItemKindId as K, WandDir};
 use nethacked_types::{Buc, Coord, Direction, DoorState, ItemClass, Tile, COLNO, ROWNO};
 use ports::*;
 use rand::Rng;
+
+/// Whether a ray of cold does something to `tile`: water, lava or ice.
+fn freezes(tile: &Tile) -> bool {
+    tile.is_pool() || tile.is_lava() || tile.is_ice()
+}
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum WandError<E> {
@@ -193,7 +198,7 @@ pub fn try_zap_with_survivor<E>(
                 && !hero.polymorphed()?
                 && !matches!(
                     geography.tile(player.coord)?,
-                    Tile::Pool { frozen: false } | Tile::Moat | Tile::Lava
+                    Tile::Pool | Tile::Moat | Tile::Lava
                 )
                 && matches!(
                     dir,
@@ -309,7 +314,7 @@ pub fn try_zap_with_survivor<E>(
                 if matches!(tile, Tile::Drawbridge { .. }) {
                     let _ = nethacked_core::endgame::destroy_drawbridge();
                     geography.collapse_drawbridge(coord)?;
-                    geography.disclose(Disclosure::DrawbridgeDestroyed)?;
+                    geography.disclose(Disclosure::DrawbridgeDestroyed(coord))?;
                     events.extend(message(nethacked_i18n::Messages::drawbridge_collapse(
                         session.locale,
                     )));
@@ -324,15 +329,15 @@ pub fn try_zap_with_survivor<E>(
                         session.locale,
                     )));
                 }
-            } else if resolved_id == Some(ItemKindId::WAN_COLD) && matches!(tile, Tile::Pool { .. })
-            {
+            } else if resolved_id == Some(ItemKindId::WAN_COLD) && freezes(&tile) {
                 geography.freeze_pool(coord)?;
-                events.extend(message(nethacked_i18n::Messages::pool_frozen(
-                    session.locale,
-                )));
             }
             if let Some(target_id) = actors.at(coord)? {
                 if target_id != player_id {
+                    if matches!(resolved_id, Some(K::WAN_OPENING | K::WAN_LOCKING)) {
+                        geography.disclose(Disclosure::OpensOrLocks(coord))?;
+                        break;
+                    }
                     let damage = if resolved_id == Some(ItemKindId::WAN_DEATH) {
                         100
                     } else if resolved_id == Some(ItemKindId::WAN_COLD) {

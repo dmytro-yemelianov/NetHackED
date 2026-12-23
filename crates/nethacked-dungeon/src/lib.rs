@@ -1,6 +1,7 @@
 //! Dungeon Grid, Field of View (FOV), and Procedural Generation for NetHackED.
 
 pub mod compact;
+mod compact_tile;
 pub mod endgame;
 pub mod gehennom;
 pub mod generator;
@@ -10,6 +11,7 @@ pub mod mines;
 pub mod quest;
 pub mod raycast;
 pub mod reach;
+pub mod region;
 pub mod room;
 pub mod sokoban;
 pub mod vision;
@@ -32,7 +34,7 @@ pub use quest::{
 };
 pub use raycast::trace_beam_path;
 pub use reach::{find_free_floor, reachable_from, reachable_from_with};
-pub use room::{Rect, Room, RoomType};
+pub use room::{DestArea, Rect, Room, RoomType};
 pub use sokoban::generate_sokoban_level;
 pub use vision::{circle_squares, clear_path, view_from, ClearGrid, Squares};
 

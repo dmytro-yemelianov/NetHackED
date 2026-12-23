@@ -1,0 +1,13 @@
+; push-rolling-boulder: the hero pushes a boulder onto a rolling boulder trap
+@turns
+@nowizard
+@want (Click|boulder)
+yn-default y
+setup
+probe
+log on
+key l
+key l
+key s
+log off
+probe

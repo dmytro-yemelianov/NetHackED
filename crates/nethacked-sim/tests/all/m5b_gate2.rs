@@ -6,7 +6,7 @@ use nethacked_arena::ItemLocation;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_sim::oracle::CallDiff;
 use nethacked_sim::Buc;
-use nethacked_types::AttackType;
+use nethacked_types::{AttackType, TrapType};
 
 use super::engulf_tests::known_gap;
 use super::m5b_gate1::{pack, seeded, species};
@@ -32,7 +32,7 @@ fn traces_calling(function: &str) -> Vec<String> {
 
 /// A difference that is a gap, with its owner: the gaps of the engulf
 /// replays (`engulf_tests::known_gap`), of a `hitmu` alone
-/// (`hitmu_alone_gap`), and the one the loader leaves.
+/// (`hitmu_alone_gap`), and the two of the traces' state.
 fn gap(name: &str, d: &CallDiff) -> Option<&'static str> {
     let each = |x: &nethacked_sim::oracle::Diff| {
         // C's find_ac of the next command (allmain.c:453) is already in the
@@ -43,10 +43,6 @@ fn gap(name: &str, d: &CallDiff) -> Option<&'static str> {
             || x.text.contains(" again!")
             // ignite_items lights the lamp a fiery gaze reaches (M7)
             || x.text.starts_with("hero pack[")
-            // the fog cloud's vapor on <9,4> (the trace's `sq region`) hides
-            // the pyrolisk from the hero; the engine has no regions to block
-            // sight (create_gas_cloud, M6; F182)
-            || (name == "engulf-mm" && x.text.contains("misses it."))
     };
     if d.diffs.iter().all(each) {
         return Some("a gap of the traces' state or of M7's ignite_items");
@@ -148,9 +144,13 @@ fn a_hurt_nymph_with_a_wand_of_digging_robs_her_and_is_gone() {
         w.take_entered_stubs();
         w.dochugw(nymph, true, &mut events);
         // she is away from her, with the loot and the wand, or in the hole
-        // the wand made (maketrap is M6's, entered as a stub)
+        // the wand made
         let away = w.arena.actors[nymph].coord;
-        let dug = w.take_entered_stubs().contains(&"maketrap");
+        let dug = w
+            .level
+            .traps
+            .get(&away)
+            .is_some_and(|t| t.trap_type == TrapType::Hole);
         let kept = w
             .arena
             .items

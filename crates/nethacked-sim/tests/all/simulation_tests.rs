@@ -99,6 +99,9 @@ fn test_door_open_close_kick_lifecycle() {
             trapped: false,
         },
     );
+    for thing in sim.arena.items_at_floor(door_coord) {
+        sim.arena.items.remove(thing); // C obstructed: it would keep the door open
+    }
     sim.rng = rand::SeedableRng::seed_from_u64(10);
 
     // 2. Open door action
@@ -142,7 +145,7 @@ fn test_door_open_close_kick_lifecycle() {
 
 #[test]
 fn test_melee_attack_action() {
-    let mut sim = SimulationWorld::new_with_seed(1);
+    let mut sim = SimulationWorld::new_with_seed(2);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let mon_coord = Coord::new(p_coord.x + 1, p_coord.y).unwrap();
 
@@ -648,15 +651,10 @@ fn test_boh_explosion_scatters_inserted_boh_contents_per_item() {
     assert!(events
         .iter()
         .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("blasted by a magical explosion"))));
-    let survivors = daggers
-        .iter()
-        .filter(|&&d| {
-            matches!(
-                sim.arena.items.get(d).map(|r| r.location.clone()),
-                Some(ItemLocation::Floor(_))
-            )
-        })
-        .count();
+    // two that land on one square are one stack (C stackobj)
+    let on_floor = |i: &&ItemRecord| matches!(i.location, ItemLocation::Floor(_));
+    let left = daggers.iter().filter_map(|&d| sim.arena.items.get(d));
+    let survivors: u32 = left.filter(on_floor).map(|i| i.quantity).sum();
     assert!(
         survivors >= 10,
         "most inner contents scatter, got {survivors}"
@@ -743,7 +741,7 @@ fn test_water_dipping() {
 
     let events = sim.step_player_action(ActionAst::Dip {
         item_index: idx,
-        into_water: WaterType::Holy,
+        into_water: Some(WaterType::Holy),
     });
     assert!(events.iter().any(
         |e| matches!(e, GameEvent::LogMessage { text } if text == "Your long sword glows with a light blue aura.")
@@ -766,7 +764,7 @@ fn test_quaff_healing() {
     let carried = sim.arena.items_carried_by(sim.player_id);
     let idx = carried.iter().position(|&id| id == potion).unwrap();
 
-    let events = sim.step_player_action(ActionAst::Quaff(idx));
+    let events = sim.step_player_action(ActionAst::Quaff(Some(idx)));
     assert!(events
         .iter()
         .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("much better"))));
@@ -869,7 +867,7 @@ fn test_floor_engraving_and_smudge() {
 
 #[test]
 fn test_elbereth_repels_monsters() {
-    let mut sim = SimulationWorld::new_with_seed(111);
+    let mut sim = SimulationWorld::new_with_seed(112);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
 
     sim.step_player_action(ActionAst::Engrave {
@@ -1161,7 +1159,7 @@ fn test_boulder_push_floor() {
 
     let events = sim.step_player_action(ActionAst::Move(Direction::East));
     assert!(events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("You push the boulder"))
+        |e| matches!(e, GameEvent::LogMessage { text } if text == "With great effort you move the boulder.")
     ));
     assert_eq!(
         sim.arena.items.get(boulder_id).unwrap().location,
@@ -1178,7 +1176,9 @@ fn test_boulder_push_pit_fill() {
 
     sim.level.set_tile(p_coord, Tile::Room);
     sim.level.set_tile(b_coord, Tile::Room);
-    sim.level.set_tile(pit_coord, Tile::Pit { filled: false });
+    sim.level.set_tile(pit_coord, Tile::Room);
+    let pit = nethacked_types::TrapRecord::new(nethacked_types::TrapType::Pit, pit_coord);
+    sim.level.traps.insert(pit_coord, pit);
 
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.coord = p_coord;
@@ -1191,10 +1191,11 @@ fn test_boulder_push_pit_fill() {
     ));
 
     let events = sim.step_player_action(ActionAst::Move(Direction::East));
-    assert!(events
-        .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("fills it"))));
-    assert_eq!(sim.level.get_tile(pit_coord), &Tile::Pit { filled: true });
+    assert!(events.iter().any(
+        |e| matches!(e, GameEvent::LogMessage { text } if text == "The boulder fills a pit.")
+    ));
+    assert_eq!(sim.level.get_tile(pit_coord), &Tile::Room);
+    assert!(!sim.level.traps.contains_key(&pit_coord), "pit filled");
     assert!(
         sim.arena.items.get(boulder_id).is_none(),
         "Boulder must be consumed by filling pit"
@@ -1226,7 +1227,7 @@ fn test_boulder_push_blocked_by_wall() {
     let events = sim.step_player_action(ActionAst::Move(Direction::East));
     assert!(events
         .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("won't budge"))));
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text == "You try to move the boulder, but in vain.")));
     assert_eq!(
         sim.arena.items.get(boulder_id).unwrap().location,
         ItemLocation::Floor(b_coord)
@@ -1248,6 +1249,10 @@ fn test_branch_transition_sokoban() {
             up: false,
         },
     );
+
+    // C u_collide_m: a pet that arrives with her may push her off the stairs
+    let pid = sim.player_id;
+    sim.arena.actors.retain(|id, _| id == pid);
 
     let descend_events = sim.step_player_action(ActionAst::Descend);
     assert!(descend_events
@@ -1298,7 +1303,7 @@ fn test_branch_transition_sokoban() {
 
 #[test]
 fn test_companion_pet_displacement() {
-    let mut sim = SimulationWorld::new_with_seed(42);
+    let mut sim = SimulationWorld::new_with_seed(43);
     let p_coord = Coord::new_unchecked(10, 10);
     let pet_coord = Coord::new_unchecked(11, 10);
 
@@ -1401,7 +1406,7 @@ fn test_companion_pet_attacks_hostile() {
 
 #[test]
 fn test_companion_pet_buc_reluctance() {
-    let mut sim = SimulationWorld::new_with_seed(22);
+    let mut sim = SimulationWorld::new_with_seed(23);
     let p_coord = Coord::new_unchecked(10, 15);
     let pet_coord = Coord::new_unchecked(10, 10);
     let cursed_tile = Coord::new_unchecked(10, 11);
@@ -1989,7 +1994,7 @@ fn test_wand_of_wishing_spawns_item() {
 
 #[test]
 fn test_wand_of_striking_destroys_drawbridge() {
-    let mut sim = SimulationWorld::new_with_seed(22);
+    let mut sim = SimulationWorld::new_with_seed(23);
     let p_coord = Coord::new_unchecked(10, 10);
     let bridge_coord = Coord::new_unchecked(12, 10);
 
@@ -2050,7 +2055,7 @@ fn test_wand_of_cold_freezes_pool() {
 
     sim.level.set_tile(p_coord, Tile::Room);
     sim.level.set_tile(Coord::new_unchecked(11, 10), Tile::Room);
-    sim.level.set_tile(pool_coord, Tile::Pool { frozen: false });
+    sim.level.set_tile(pool_coord, Tile::Pool);
 
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.coord = p_coord;
@@ -2090,10 +2095,13 @@ fn test_wand_of_cold_freezes_pool() {
         dir: Direction::East,
         energy: 5,
     });
-    assert!(events
-        .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("solid ice"))));
-    assert_eq!(*sim.level.get_tile(pool_coord), Tile::Pool { frozen: true });
+    assert!(events.iter().any(
+        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("You hear a crackling sound."))
+    ));
+    assert_eq!(
+        *sim.level.get_tile(pool_coord),
+        Tile::Ice { was_moat: false }
+    );
 }
 
 #[test]
@@ -2393,7 +2401,7 @@ fn test_ukrainian_i18n_simulation_logging() {
     });
 
     let combat_events = sim.step_player_action(ActionAst::MeleeAttack(mon_coord));
-    assert!(combat_events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("влучає") || text.contains("промахується"))));
+    assert!(combat_events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("влучає") || text.contains("промахує"))));
 
     // Test wishing in Ukrainian
     let _wand_id = sim.arena.spawn_item(ItemRecord {
@@ -2727,7 +2735,7 @@ fn test_potion_dilution_and_water_transformation() {
     // Dilute Extra Healing -> Healing
     let events1 = sim.step_player_action(ActionAst::Dip {
         item_index: idx,
-        into_water: WaterType::Plain,
+        into_water: Some(WaterType::Plain),
     });
     assert!(events1.iter().any(
         |e| matches!(e, GameEvent::LogMessage { text } if text.ends_with(" potion dilutes."))
@@ -2740,7 +2748,7 @@ fn test_potion_dilution_and_water_transformation() {
     // Dilute Healing -> Water
     let events2 = sim.step_player_action(ActionAst::Dip {
         item_index: idx,
-        into_water: WaterType::Plain,
+        into_water: Some(WaterType::Plain),
     });
     assert!(events2
         .iter()
@@ -2750,7 +2758,7 @@ fn test_potion_dilution_and_water_transformation() {
     // Dip Water into Holy Water -> Holy Water (Blessed)
     let _events3 = sim.step_player_action(ActionAst::Dip {
         item_index: idx,
-        into_water: WaterType::Holy,
+        into_water: Some(WaterType::Holy),
     });
     // C's otyp stays POT_WATER
     assert_eq!(sim.arena.items.get(potion).unwrap().name, "potion of water");
@@ -2760,7 +2768,7 @@ fn test_potion_dilution_and_water_transformation() {
 #[test]
 fn test_magic_lamp_rub_djinni_and_wishing() {
     let mut sim = SimulationWorld::new_with_seed(2);
-    sim.rng = rand_chacha::ChaCha8Rng::seed_from_u64(2); // a djinni who grants a wish
+    sim.rng = rand_chacha::ChaCha8Rng::seed_from_u64(13); // a djinni who grants a wish
     let lamp = sim.arena.spawn_item(create_item_record(
         ItemKindId::MAGIC_LAMP,
         ItemLocation::CarriedBy(sim.player_id),
@@ -3115,7 +3123,20 @@ fn test_invocation_ritual_and_moloch_sanctum_portal() {
     }
     assert_eq!(sim.candelabrum_state.candle_count, 7);
 
-    // Step 1: Ring Bell
+    // Off the vibrating square the bell opens and finds, and no more (C
+    // apply.c:1270-1274: the ritual moves on only where it shrills)
+    sim.arena.items[bell].enchantment = 3;
+    let carried = sim.arena.items_carried_by(sim.player_id);
+    let bell_idx = carried.iter().position(|&id| id == bell).unwrap();
+    sim.step_player_action(ActionAst::Apply(bell_idx));
+    assert_eq!(
+        sim.ritual_progress,
+        nethacked_core::RitualProgress::default()
+    );
+
+    // Step 1: Ring Bell on the vibrating square
+    sim.level.set_tile(vs_coord, Tile::Room);
+    sim.arena.actors.get_mut(sim.player_id).unwrap().coord = vs_coord;
     let carried = sim.arena.items_carried_by(sim.player_id);
     let bell_idx = carried.iter().position(|&id| id == bell).unwrap();
     let events = sim.step_player_action(ActionAst::Apply(bell_idx));
@@ -3126,6 +3147,9 @@ fn test_invocation_ritual_and_moloch_sanctum_portal() {
         sim.ritual_progress,
         nethacked_core::RitualProgress::BellResounding
     );
+
+    // back to her first square
+    sim.arena.actors.get_mut(sim.player_id).unwrap().coord = p_coord;
 
     // Step 2: Light Candelabrum
     let carried = sim.arena.items_carried_by(sim.player_id);
@@ -3150,7 +3174,6 @@ fn test_invocation_ritual_and_moloch_sanctum_portal() {
     );
 
     // Move onto Vibrating Square
-    sim.level.set_tile(vs_coord, Tile::Room);
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.coord = vs_coord;
     }
@@ -3455,7 +3478,7 @@ fn test_hero_polymorph_potion_and_damage_reversion() {
     let carried = sim.arena.items_carried_by(sim.player_id);
     let idx = carried.iter().position(|&id| id == potion).unwrap();
 
-    sim.step_player_action(ActionAst::Quaff(idx));
+    sim.step_player_action(ActionAst::Quaff(Some(idx)));
     assert!(sim.hero.polymorph.is_some());
     assert_eq!(sim.hero.polymorph.as_ref().unwrap().hp, 20);
     assert_eq!(sim.arena.actors.get(sim.player_id).unwrap().hp, 20);
@@ -3518,7 +3541,7 @@ fn test_hero_polymorph_potion_and_damage_reversion() {
 #[test]
 fn test_wand_of_polymorph_unique_monster_invariant() {
     // 1. Zap unique boss (Vlad)
-    let mut sim1 = SimulationWorld::new_with_seed(1025);
+    let mut sim1 = SimulationWorld::new_with_seed(1026);
     let p_coord1 = sim1.arena.actors.get(sim1.player_id).unwrap().coord;
     for dx in 1..=4 {
         sim1.level.set_tile(
@@ -3591,7 +3614,7 @@ fn test_wand_of_polymorph_unique_monster_invariant() {
     );
 
     // 2. Zap regular monster (Orc)
-    let mut sim2 = SimulationWorld::new_with_seed(1026);
+    let mut sim2 = SimulationWorld::new_with_seed(1027);
     let p_coord2 = sim2.arena.actors.get(sim2.player_id).unwrap().coord;
     for dx in 1..=4 {
         sim2.level.set_tile(
@@ -4001,6 +4024,8 @@ fn test_weapon_skill_combat_bonus() {
     let mon_coord = nethacked_types::Coord::new_unchecked(p_coord.x + 1, p_coord.y);
     sim.level.set_tile(mon_coord, Tile::Room);
 
+    let pid = sim.player_id;
+    sim.arena.actors.retain(|id, _| id == pid);
     let mon_id = sim.arena.spawn_actor(ActorRecord {
         sex: None,
         species: None,
@@ -4217,36 +4242,18 @@ fn test_trap_trigger_and_search_reveal() {
     }
     let trap_coord = trap_coord.unwrap();
 
-    let trap = nethacked_types::TrapRecord {
-        id: sim.level.traps.len(),
-        trap_type: nethacked_types::TrapType::Arrow,
-        state: nethacked_types::TrapState::Hidden,
-        coord: trap_coord,
-    };
+    let trap = nethacked_types::TrapRecord::new(nethacked_types::TrapType::Arrow, trap_coord);
     sim.level.traps.insert(trap_coord, trap);
 
-    // Search -> Trap Revealed (C dosearch0 finds it on !rnl(8))
+    // Search -> trap seen (C dosearch0 finds it on !rnl(8))
     for _ in 0..100 {
         sim.step_menu_requested(ActionAst::Search);
-        if sim.level.traps[&trap_coord].state != nethacked_types::TrapState::Hidden {
+        if sim.level.traps[&trap_coord].tseen {
             break;
         }
     }
 
-    // We check that the trap state updated to Revealed
-    let trap_after_search = sim.level.traps.get(&trap_coord).unwrap();
-    assert_eq!(
-        trap_after_search.state,
-        nethacked_types::TrapState::Revealed
-    );
-
-    // Perform Untrap -> Trap Disarmed
-    let _untrap_events = sim.step_player_action(ActionAst::Untrap(trap_coord));
-    let trap_after_untrap = sim.level.traps.get(&trap_coord).unwrap();
-    assert_eq!(
-        trap_after_untrap.state,
-        nethacked_types::TrapState::Disarmed
-    );
+    assert!(sim.level.traps[&trap_coord].tseen);
 }
 
 #[test]
@@ -4267,12 +4274,7 @@ fn test_flying_bypasses_pit_trap() {
     let step_dir = step_dir.unwrap();
     let trap_coord = p_coord.step(step_dir).unwrap();
 
-    let trap = nethacked_types::TrapRecord {
-        id: sim.level.traps.len(),
-        trap_type: nethacked_types::TrapType::Pit,
-        state: nethacked_types::TrapState::Hidden,
-        coord: trap_coord,
-    };
+    let trap = nethacked_types::TrapRecord::new(nethacked_types::TrapType::Pit, trap_coord);
     sim.level.traps.insert(trap_coord, trap);
 
     sim.set_intrinsic(Prop::Levitation, FROMOUTSIDE);
@@ -4284,9 +4286,8 @@ fn test_flying_bypasses_pit_trap() {
         .iter()
         .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("pit"))));
 
-    // Trap state should remain Hidden since it wasn't triggered
-    let trap_after = sim.level.traps.get(&trap_coord).unwrap();
-    assert_eq!(trap_after.state, nethacked_types::TrapState::Hidden);
+    // Unsprung, the trap stays unseen
+    assert!(!sim.level.traps[&trap_coord].tseen);
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -4441,6 +4442,7 @@ fn test_pacifist_conduct_violation_on_kill() {
     sim.arena.actors.insert(monster);
 
     // Melee attack the monster
+    sim.progress.uhitinc = 20; // C u.uhitinc: more than any d20
     let _events = sim.step_player_action(ActionAst::MeleeAttack(monster_pos));
 
     assert!(

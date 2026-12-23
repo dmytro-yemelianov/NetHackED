@@ -1,0 +1,14 @@
+; tele-vault-hero: the hero steps on the teleporter of a vault and is sent into it
+@turns
+@nowizard
+@want ^hero x=4[12] y=[56] 
+yn-default y
+setup
+trapset 11 5 once 1
+probe
+log on
+key l
+key s
+key s
+log off
+probe

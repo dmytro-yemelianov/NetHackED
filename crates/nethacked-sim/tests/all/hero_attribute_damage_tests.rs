@@ -199,10 +199,7 @@ fn public_strength_damage_preserves_weapon_skill_floor_owned_target_and_rng() {
                         );
                         assert_eq!(world.arena.actors.get(target).unwrap().max_hp, 61);
                         assert_eq!(world.arena.actors.get(world.player_id).unwrap().coord, HERO);
-                        assert_eq!(
-                            serde_json::to_value(&world).unwrap(),
-                            serde_json::to_value(&loaded).unwrap()
-                        );
+                        assert_eq!(saved_value(&world), saved_value(&loaded));
                         let next = expected_rng.next_u64();
                         assert_eq!(world.rng.next_u64(), next);
                         assert_eq!(loaded.rng.next_u64(), next);
@@ -244,4 +241,9 @@ fn polymorphed_hero_does_not_receive_stored_strength_damage() {
     assert!(events.iter().any(|event| matches!(event, GameEvent::AttackLanded { attacker, target: id, damage: actual, .. } if *attacker == world.player_id && *id == target && *actual == damage)));
     assert_eq!(world.arena.actors.get(target).unwrap().hp, 51 - damage);
     assert_eq!(world.rng.next_u64(), expected_rng.next_u64());
+}
+
+/// The save, without the timers of the objects this test took away.
+fn saved_value(world: &SimulationWorld) -> serde_json::Value {
+    serde_json::from_str(&world.to_save_json().unwrap()).unwrap()
 }

@@ -7,7 +7,7 @@ mod words;
 
 use nethacked_types::Locale;
 
-use crate::grammar::{s_suffix, the, vtense};
+use crate::grammar::{cap_the, s_suffix, vtense};
 use crate::monnam::{mon_nam, monnam_cap, MonsterView};
 use crate::{capitalize_first, Messages};
 
@@ -265,7 +265,7 @@ impl Messages {
         match locale {
             Locale::En => format!(
                 "{} glows a strange dark red, but remains intact.",
-                the(name)
+                cap_the(name)
             ),
             Locale::Uk => format!("{name} дивно світиться темно-червоним, але лишається цілою."),
         }

@@ -1,0 +1,15 @@
+; rb-landmine: a rolling boulder crosses a land mine trap
+@turns
+@timeout 6
+@retry 1
+@nowizard
+@want (?i)boulder|click
+yn-default y
+setup
+probe
+log on
+key l
+key s
+key s
+log off
+probe

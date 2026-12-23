@@ -169,11 +169,24 @@ const DIRS: [Direction; 8] = [
 // M5c C1: all four move with dosounds (sounds.c:202): a level with a vault or another
 // special room, as L2 makes them, draws `rn2(200)` each turn. M5c R1: seeds 1 and 3 move with the `rnd(5)` of
 // maybe_smudge_engr (hack.c) too. Without the two, the old values pass.
+// M6a L1: seed 1 moves with the pit of doopen_indir (lock.c:816): from a pit she reaches no door.
+// Taking that test out restores the old value.
+// M6a D2: all four move with moverock (hack.c), the commit 2486ca0c alone: the hero pushes a
+// boulder as C does, which twelve push traces replay whole. The commit before it, af8edae3, has
+// the old values.
+// M6a Q1: runs, logs and combat all move with F63: a new game makes the hero's hit points, power
+// and first abilities before her first level (allmain.c newgame); the commit before 4ee46054 has the
+// old values. Then the fountains and sinks of dosounds (sounds.c:211, `rn2(400)` and `rn2(300)`)
+// move all four runs, logs 1, 3, 4, 8 and 9 and combat[1]: without `water_sounds` the logs,
+// combat and runs 3 and 4 of 4ee46054 are back. Runs 1 and 2 move once more with a headstone, whose text does not
+// wear and is no Elbereth (hack.c maybe_smudge_engr, monmove.c onscary).
+// M6a Z1: all 16 (runs, logs, combat) move with F205: a new game no longer places three items on
+// the first level; the commit before 65b12458 has the old values.
 const EXPECTED_RUNS: [u64; 4] = [
-    9_581_506_728_808_051_135,
-    9_322_741_770_071_072_333,
-    10_383_889_858_434_422_995,
-    7_969_701_915_644_085_089,
+    4_365_188_549_475_039_595,
+    1_801_084_550_693_062_655,
+    2_148_909_732_485_464_943,
+    16_228_980_687_878_745_807,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -187,16 +200,28 @@ const EXPECTED_RUNS: [u64; 4] = [
 // M5c C1: all nine move with dosounds (sounds.c:202): a level with a vault or another
 // special room, as L2 makes them, draws `rn2(200)` each turn. M5c R1: and all nine with test_move's silent refusal
 // at a wall (hack.c, no `mention_walls`). Without the two, the old values pass.
+// M6a gate 1: runs, logs and combat all move with M1: a new level draws C's traps, victims, furniture
+// and ore (mklev.c mktrap); with the old `mklev` the old values pass (proven
+// in lane trap). W1 moves the logs alone by dodown's "You can't go down here." (do.c). R1 moved all
+// three combat values on the old levels, by the clouds monsters leave; on M1's levels the merge moved
+// two, and combat[0] kept its value.
+// The runs moved a second time in the merge, over lane trap's values with M1. T2 and T3 did it, with
+// E1: with `mk_trap_statue` and `mkroll_launch` (levels) and the pit, hole, web, statue, mine,
+// boulder, square and teleport arms of `trapeffect_selector` returning at once, runs 1 and 4 give
+// lane trap's values again. Runs 2 and 3 do not, and what else moves them is not found. R1's clouds
+// move none.
+// M6a Y2: seeds 1 and 2 move with the iron bars a monster may not pass (mon.c:2225 mfndpos): ordinary
+// levels have them (mklev.c:784). Taking the test out restores the old values.
 const EXPECTED_LOGS: [u64; 9] = [
-    16_201_835_699_444_522_203,
-    6_903_475_636_564_586_399,
-    9_130_873_741_476_759_839,
-    5_692_462_439_580_092_052,
-    3_321_289_024_734_807_764,
-    4_484_640_254_561_530_735,
-    17_186_856_049_026_296_612,
-    9_158_684_074_260_836_382,
-    1_190_400_095_416_493_350,
+    7_792_812_800_786_834_238,
+    12_946_768_344_540_751_351,
+    8_257_520_265_260_373_236,
+    10_211_979_581_596_821_417,
+    1_289_923_968_387_122_440,
+    7_755_639_143_191_836_574,
+    15_160_249_148_260_172_843,
+    15_395_226_036_452_171_479,
+    4_750_336_113_595_274_331,
 ];
 
 #[test]
@@ -316,9 +341,9 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // M5c C1: all three move with dosounds (sounds.c:202): a level with a vault or another
 // special room, as L2 makes them, draws `rn2(200)` each turn. Without it, the old values pass.
 const EXPECTED_COMBAT: [u64; 3] = [
-    13_482_902_330_091_986_514,
-    5_222_723_103_369_454_414,
-    2_760_116_332_822_751_058,
+    4_012_805_852_694_728_238,
+    2_869_672_816_467_448_080,
+    14_498_858_746_049_274_719,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

@@ -39,7 +39,7 @@ fn index(w: &SimulationWorld, id: ItemId) -> usize {
 }
 
 fn quaff(w: &mut SimulationWorld, id: ItemId) -> Vec<String> {
-    act(w, ActionAst::Quaff(index(w, id)))
+    act(w, ActionAst::Quaff(Some(index(w, id))))
 }
 
 /// The hero drinks one `kind` she has seen, and calls it nothing if C asks:

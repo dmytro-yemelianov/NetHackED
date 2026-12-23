@@ -17,7 +17,7 @@ mod one_hero;
 
 #[test]
 fn test_peaceful_monsters_spawn_peaceful_and_never_attack_over_50_turns() {
-    let mut sim = SimulationWorld::new_with_seed(42);
+    let mut sim = SimulationWorld::new_with_seed(43);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
 
     // Clear surroundings

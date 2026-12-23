@@ -59,6 +59,9 @@ impl SimulationWorld {
         // not modelled: uunstick, a sticky hero who holds it lets go (M7)
         if self.plight.ustuck == Some(mon) && self.plight.uswallow {
             self.expels(mon, self.monsndx(mon), false, events);
+            if self.ending.game.is_some() {
+                return (true, false); // C is not back from her death
+            }
         }
         if !self.newcham(mon, Some(mndx), 0, how.mon_moving, events) {
             return (self.arena.actors[mon].hp > 0, false);
@@ -141,6 +144,9 @@ impl SimulationWorld {
         // this can happen if previously a fog cloud
         if self.engulfing_u(mon) {
             self.expels(mon, self.monsndx(mon), false, events);
+            if self.ending.game.is_some() {
+                return false; // C is not back from her death
+            }
         }
         if amorphous && crate::throw::closed_door(self.level.get_tile(at)) {
             let own = self.ruleset.monsters[mndx].clone();
@@ -207,7 +213,7 @@ impl SimulationWorld {
         let own = cham.as_ref().and_then(|c| rules.monster_for_species(c));
         let own_id = own.and_then(|d| d.id);
         let own = own.and_then(|d| rules.monsters.iter().position(|e| std::ptr::eq(d, e)));
-        // not modelled: uppercase_only, the Rogue level (M6)
+        // not modelled: uppercase_only, the Rogue level (M6b)
         let at = self.arena.actors[mon].coord;
         let mut pick = own;
         let mut wolfchance = 10;
@@ -239,7 +245,7 @@ impl SimulationWorld {
     }
 
     /// C `is_pool_or_lava(x, y)`.
-    fn is_pool_or_lava(&self, at: Coord) -> bool {
+    pub(crate) fn is_pool_or_lava(&self, at: Coord) -> bool {
         self.is_pool(at) || matches!(self.level.get_tile(at), Tile::Lava)
     }
 

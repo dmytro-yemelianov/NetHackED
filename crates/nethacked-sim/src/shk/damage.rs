@@ -97,7 +97,7 @@ impl SimulationWorld {
     }
 
     /// C `strchr(in_rooms(x, y, SHOPBASE), ESHK(shkp)->shoproom)`: `at` is of `shkp`'s shop.
-    fn damage_is_of(&self, at: Coord, shkp: ActorId) -> bool {
+    pub(crate) fn damage_is_of(&self, at: Coord, shkp: ActorId) -> bool {
         let shoproom = self.eshk(shkp).map_or(0, |e| e.shoproom) as u8;
         self.in_rooms(at, SHOPBASE).contains(&shoproom)
     }

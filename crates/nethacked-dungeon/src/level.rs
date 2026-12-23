@@ -46,6 +46,15 @@ pub struct SqRoom {
     pub edge: bool,
     /// `horizontal`: the wall or door is horizontal.
     pub horizontal: bool,
+    /// `wall_info & W_NONDIGGABLE`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub nondiggable: bool,
+    /// `wall_info & W_NONPASSWALL`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub nonpasswall: bool,
+    /// `candig`: ground that may be dug where the level forbids it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub candig: bool,
 }
 
 /// C `struct levelflags` (rm.h:430): the hints about what is on the level. `noteleport` and
@@ -63,6 +72,23 @@ pub struct LevelFlags {
     pub has_swamp: bool,
     /// `has_town` (rm.h:456): the level contains a town.
     pub has_town: bool,
+    /// `sokoban_rules` (rm.h:451), C's `Sokoban`: the puzzle is not solved.
+    #[serde(default)]
+    pub sokoban_rules: bool,
+    #[serde(default)]
+    pub hardfloor: bool,
+    #[serde(default)]
+    pub is_cavernous_lev: bool,
+    #[serde(default)]
+    pub arboreal: bool,
+    #[serde(default)]
+    pub graveyard: bool,
+    #[serde(default)]
+    pub temperature: i8,
+    #[serde(default)]
+    pub nfountains: u8,
+    #[serde(default)]
+    pub nsinks: u8,
 }
 
 impl LevelFlags {
@@ -114,15 +140,16 @@ pub struct DungeonLevel {
     pub stairs_down: Coord,
     #[serde(with = "coord_map")]
     pub engravings: HashMap<Coord, Engraving>,
-    #[serde(default, with = "coord_map")]
-    pub traps: HashMap<Coord, nethacked_types::TrapRecord>,
+    /// C `gf.ftrap`: in C's order, one to a square.
+    #[serde(default)]
+    pub traps: nethacked_types::Traps,
     #[serde(default)]
     pub is_dark: bool,
     /// C `level.flags.noteleport`; ordinary teleport restrictions are owned by the level.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub no_teleport: bool,
     /// C `level.flags.shortsighted`: hostile monsters see the hero from 12
-    /// squares at most. M6 sets it on the levels that have it.
+    /// squares at most. M6b sets it on the levels that have it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub shortsighted: bool,
     /// What the hero remembers of each cell it has seen: glyph and C colour
@@ -139,7 +166,10 @@ pub struct DungeonLevel {
     /// C `svu.updest`: where a hero arriving from below by other means than
     /// stairs lands (inclusive bounds); `None` (C `lx == 0`) is anywhere.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub updest: Option<crate::room::Rect>,
+    pub updest: Option<crate::room::DestArea>,
+    /// C `svd.dndest`: the same for one who arrives from above.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dndest: Option<crate::room::DestArea>,
     /// C `utrack`, `utcnt`, `utpnt`: the hero's track on this level.
     #[serde(default, skip_serializing_if = "Utrack::is_empty")]
     pub utrack: Utrack,
@@ -176,6 +206,9 @@ pub struct DungeonLevel {
     /// C `gs.stairs` (decl.h:848): the stairways of the level.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub stairs: Vec<Stairway>,
+    /// C `gr.regions`: the gas clouds and force fields, in C's order.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub regions: Vec<crate::region::NhRegion>,
 }
 
 fn is_zero_usize(n: &usize) -> bool {
@@ -204,7 +237,7 @@ impl DungeonLevel {
             stairs_up: Coord::new_unchecked(1, 1),
             stairs_down: Coord::new_unchecked(1, 1),
             engravings: HashMap::new(),
-            traps: HashMap::new(),
+            traps: Default::default(),
             is_dark: false,
             no_teleport: false,
             shortsighted: false,
@@ -212,6 +245,7 @@ impl DungeonLevel {
             posed: HashMap::new(),
             last_seen: HashMap::new(),
             updest: None,
+            dndest: None,
             utrack: Utrack::default(),
             lit: None,
             remembered_unseen: BTreeSet::new(),
@@ -223,6 +257,7 @@ impl DungeonLevel {
             damagelist: Vec::new(),
             billobjs: Vec::new(),
             stairs: Vec::new(),
+            regions: Vec::new(),
         }
     }
 
@@ -394,6 +429,24 @@ impl DungeonLevel {
         self.rooms
             .iter()
             .any(|r| c.x >= r.x1 && c.x <= r.x2 && c.y >= r.y1 && c.y <= r.y2 && !r.is_dark)
+    }
+
+    /// C `levl[x][y].lit = lit`. A level without a light grid gets one, as
+    /// [`Self::lit_at`] answers, when the square's light changes.
+    // C: rm.h levl[x][y].lit
+    pub fn set_lit(&mut self, c: Coord, lit: bool) {
+        if self.lit_at(c) == lit {
+            return;
+        }
+        if self.lit.is_none() {
+            let at = |x, y| self.lit_at(Coord::new_unchecked(x, y));
+            let column = |x| (0..ROWNO).map(|y| at(x, y)).collect();
+            self.lit = Some((0..COLNO).map(column).collect());
+        }
+        let grid = self.lit.as_mut().expect("just made");
+        if let Some(square) = grid.get_mut(c.x).and_then(|col| col.get_mut(c.y)) {
+            *square = lit;
+        }
     }
 }
 

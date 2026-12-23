@@ -5,12 +5,16 @@
 use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::inventory::EncumbranceTier;
-use nethacked_i18n::Messages;
-use nethacked_types::{AttackType, Tile};
+use nethacked_data::mondata::ceiling_hider;
+use nethacked_data::MonsterSize;
+use nethacked_i18n::{LiquidLine, Messages};
+use nethacked_types::{AttackType, Tile, TrapType};
 
 use crate::events::GameEvent;
 use crate::mdeath::sticks;
 use crate::mgear::species::attacktype;
+use crate::mtrap::mintrapflags::TOOKPLUNGE;
+use crate::mtravel::is_pit;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -24,8 +28,7 @@ impl SimulationWorld {
             tile,
             Tile::Stairs { up: true } | Tile::BranchStairs { up: true, .. }
         );
-        // not modelled: u_rooted (forms, M7), climbing out of a pit (M6),
-        // stucksteed (M7)
+        // not modelled: stucksteed (M7)
         if !up {
             return false;
         }
@@ -42,23 +45,75 @@ impl SimulationWorld {
         true
     }
 
-    /// C `dodown`'s checks before the stairs: levitation, then a hero held
+    /// C `dodown`'s checks before the stairs: a form that cannot move,
+    /// levitation, then a hero held
     /// or engulfed (`u_stuck_cannot_go`). True when `>` stops here; the turn
     /// passes.
     // C: do.c dodown
     pub(crate) fn dodown_checks(&mut self, events: &mut Vec<GameEvent>) -> bool {
         self.set_move_cmd(b'>' as i32, 0);
-        let _ = self.u_rooted(events);
+        if self.u_rooted(events) {
+            self.scheduler.hero_act(NORMAL_SPEED);
+            return true;
+        }
         if self.dodown_levitation(events) {
             return true;
         }
-        // not modelled: a hidden ceiling hider drops out of hiding, onto
-        // the floor's `pickup` and `dotrap` (M7)
+        if self.dodown_out_of_hiding(events) {
+            self.scheduler.hero_act(NORMAL_SPEED); // need '>' again to go down
+            return true;
+        }
         if self.u_stuck_cannot_go(false, events) {
             self.scheduler.hero_act(NORMAL_SPEED);
             return true;
         }
         false
+    }
+
+    /// `dodown` of a hidden ceiling hider: she comes down on the water, the
+    /// objects and the trap there. Whether she was one.
+    // C: do.c dodown
+    fn dodown_out_of_hiding(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        if !self.plight.uundetected || !self.youmonst_data().is_some_and(ceiling_hider) {
+            return false;
+        }
+        self.plight.uundetected = false;
+        let here = self.hero_coord();
+        if self.flying() {
+            say(events, LiquidLine::OutOfHiding.text(self.locale)); // lurker above
+            return true;
+        }
+        let surface = self.surface(here);
+        say(events, &Messages::drops_to_the(surface, self.locale)); // piercer
+        let tile = self.level.get_tile(here);
+        if tile.is_pool() || tile.is_lava() {
+            self.pooleffects(false, events);
+        } else {
+            self.autopickup(events);
+            if self.level.traps.contains_key(&here) {
+                self.dotrap(here, TOOKPLUNGE, events);
+            }
+        }
+        true
+    }
+
+    /// `dodown` where no stairs lead down: into the pit or the hole she
+    /// stands beside.
+    // not modelled: flags.autodig, off (M8): use_pick_axe2(uwep) at (0,0,1);
+    // " yet" on the vibrating square (M6c)
+    // C's jump through a hole asks Can_fall_thru and clamp_hole_destination,
+    // but no hero gets there: `uescaped_shaft` answers for every hole she
+    // sees, and `dotrap` makes both calls (fall_through).
+    // C: do.c dodown
+    // C: dungeon.c Can_fall_thru; trap.c clamp_hole_destination
+    pub(crate) fn dodown_no_stairs(&mut self, events: &mut Vec<GameEvent>) {
+        let here = self.hero_coord();
+        if self.uteetering_at_seen_pit(here) || self.uescaped_shaft(here) {
+            self.dotrap(here, TOOKPLUNGE, events);
+            self.scheduler.hero_act(NORMAL_SPEED);
+        } else {
+            say(events, Messages::no_stairs_down(self.locale));
+        }
     }
 
     /// The object `,` lifts next from [`Self::pickup_pile`]: the Amulet, an
@@ -83,33 +138,57 @@ impl SimulationWorld {
     }
 
     /// C `can_reach_floor(check_pit)`: an engulfed hero cannot, nor one held
-    /// in a hug or levitating.
+    /// in a hug or levitating, nor, with `check_pit`, one at the edge of a pit
+    /// she sees or of a hole that did not take her.
     // C: engrave.c can_reach_floor
-    pub fn can_reach_floor(&self) -> bool {
-        // not modelled: the Planes of Air and Water (M6), an unskilled
-        // rider (M7), a hiding ceiling clinger (M7), and, unless flying or
-        // huge, the edge of a seen pit or an escaped shaft (M6)
+    pub fn can_reach_floor(&self, check_pit: bool) -> bool {
+        // not modelled: the Planes of Air and Water (M6c), an unskilled
+        // rider (M7), a hiding ceiling clinger (M7)
         let hugged = self.plight.ustuck.is_some_and(|m| {
             !self.youmonst_data().is_some_and(sticks)
                 && self.mdat(m).is_some_and(|d| attacktype(d, AttackType::Hug))
         });
-        !(self.plight.uswallow || hugged || self.levitation())
+        if self.plight.uswallow || hugged || self.levitation() {
+            return false;
+        }
+        let huge = self
+            .youmonst_data()
+            .is_some_and(|d| d.size >= MonsterSize::Huge);
+        if self.flying() || huge {
+            return true;
+        }
+        let here = self.hero_coord();
+        !(check_pit && (self.uteetering_at_seen_pit(here) || self.uescaped_shaft(here)))
+    }
+
+    /// C `can_reach_floor(t && is_pit(t->ttyp))`, `t` the trap under the hero.
+    pub fn can_reach_floor_here(&self) -> bool {
+        self.can_reach_floor(self.trap_at(self.hero_coord()).is_some_and(is_pit))
     }
 
     /// C `pickup_checks`'s line when the hero cannot reach the floor (it
-    /// takes no time): "You cannot reach anything here." while blind, else
-    /// "You cannot reach the <surface>.".
+    /// takes no time): the bottom of the pit she stands beside, "You cannot
+    /// reach anything here." while blind, else "You cannot reach the
+    /// <surface>.".
     // C: hack.c pickup_checks
     pub(crate) fn cannot_reach_floor_line(&self) -> Option<String> {
-        if self.can_reach_floor() {
+        if self.can_reach_floor_here() {
             return None;
         }
-        // not modelled: the bottom of a pit, an unskilled rider's line, and
-        // a hole's or trap door's edge (M6, M7)
-        Some(if self.blind() {
+        let here = self.hero_coord();
+        // not modelled: an unskilled rider's line (M7)
+        // if there's a hole here, any objects here clearly aren't at the
+        // bottom, so only check for pits
+        Some(if self.uteetering_at_seen_pit(here) {
+            Messages::cannot_reach_surface("bottom of the pit", self.locale)
+        } else if self.blind() {
             Messages::cannot_reach_anything(self.locale).to_string()
         } else {
-            let surface = self.surface(self.hero_coord());
+            let surface = match self.trap_at(here) {
+                Some(TrapType::Hole) => "edge of the hole",
+                Some(TrapType::TrapDoor) => "trap door",
+                _ => self.surface(here),
+            };
             Messages::cannot_reach_surface(surface, self.locale)
         })
     }

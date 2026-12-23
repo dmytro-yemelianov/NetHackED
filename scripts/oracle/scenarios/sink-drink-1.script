@@ -1,0 +1,17 @@
+; sink-drink-1: the hero drinks from a sink
+@turns
+@want sewage
+@nowizard
+yn-default y
+setup
+probe
+log on
+key q
+yn y
+key q
+yn y
+key q
+yn y
+key s
+log off
+probe

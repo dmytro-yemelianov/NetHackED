@@ -1,0 +1,13 @@
+; push-trapdoor: the hero pushes a boulder into a trap door
+@turns
+@nowizard
+@want (plug|trap door)
+yn-default y
+setup
+probe
+log on
+key l
+key l
+key s
+log off
+probe

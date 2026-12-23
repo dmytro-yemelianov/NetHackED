@@ -1,0 +1,27 @@
+; tele-whistle: the hero blows a cursed magic whistle until it sends her to her pet
+@turns
+@nowizard
+@want humming|high-pitched|pet
+yn-default y
+setup
+makedog
+probe
+log on
+key a
+yn a
+key a
+yn a
+key a
+yn a
+key a
+yn a
+key a
+yn a
+key a
+yn a
+key a
+yn a
+key a
+yn a
+log off
+probe

@@ -19,6 +19,7 @@ use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::{mflags, WornMask};
 use nethacked_types::{BranchId, Coord, TrapType};
 
+use crate::dig::DF_NONE;
 use crate::events::GameEvent;
 use crate::mkobj::species::Mndx;
 use crate::mon_types::MmFlags;
@@ -90,7 +91,7 @@ impl SimulationWorld {
     /// sight when `None` (C's 0, 0), next to her when it is her own square and
     /// no level is being made. `None` when there is no good place, or the
     /// species is genocided.
-    // not modelled: a level without random monsters (sp_lev.c `nomongen`, M6)
+    // not modelled: a level without random monsters (sp_lev.c `nomongen`, M6b)
     // C: makemon.c makemon
     pub fn makemon(
         &mut self,
@@ -127,7 +128,9 @@ impl SimulationWorld {
         self.bring_company(&birth, def, events);
         self.equip(&birth, def, events);
         self.set_strategy(&birth, def);
-        // not modelled: deliver_obj_to_mon, objects on their way to a monster (M6)
+        if birth.allow_minvent && !self.carry.migrating_objs.is_empty() {
+            self.deliver_obj_to_mon(birth.mon, 1, DF_NONE); // waiting items
+        }
         self.appears(&birth, events);
         Some(birth.mon)
     }
@@ -185,12 +188,13 @@ impl SimulationWorld {
 
     /// The traps it knows from birth: those of Sokoban, where it is made,
     /// and all of them for a quest leader or nemesis.
-    // not modelled: holes, and the trap doors of the Castle (M6)
+    // not modelled: the trap doors of the Castle, `Is_stronghold` (M6c)
     // C: makemon.c makemon
     fn know_traps(&mut self, mon: ActorId, def: &MonsterDef) {
         use nethacked_data::MonsterSound as Ms;
         if self.current_branch == BranchId::Sokoban && !mondata::mindless(def) {
             self.mon_learns_traps(mon, TrapType::Pit);
+            self.mon_learns_traps(mon, TrapType::Hole);
         }
         if matches!(def.msound, Ms::Leader | Ms::Nemesis) {
             self.arena.actors[mon].mon.mtrapseen = !0; // C ALL_TRAPS

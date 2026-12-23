@@ -58,7 +58,7 @@ impl SimulationWorld {
                 self.use_flying_wand(mon, otmp, oseen, events)
             }
             MUSE_SCR_EARTH => self.use_scr_earth(mon, otmp, oseen, events),
-            MUSE_CAMERA => self.use_camera(mon, otmp, events),
+            MUSE_CAMERA => self.flash_camera_at_hero(mon, otmp, events),
             // not modelled: MUSE_SCR_FIRE, which C has under #if 0
             MUSE_POT_PARALYSIS | MUSE_POT_BLINDNESS | MUSE_POT_CONFUSION | MUSE_POT_SLEEPING
             | MUSE_POT_ACID => self.hurl_potion(mon, otmp, events),

@@ -78,11 +78,13 @@ impl SimulationWorld {
 
     /// C `sensemon(mon)`: monster detection, or telepathy. Neither asks
     /// whether the monster is invisible, hiding or disguised. An engulfed
-    /// hero senses the engulfer only. Not modelled: being underwater (M6) and
-    /// Warn_of_mon (M7).
+    /// hero senses the engulfer only. Under water she
+    /// senses what swims next to her. Not modelled: Warn_of_mon (M7).
     // C: display.h _sensemon
     pub(crate) fn sensemon(&self, mon: &ActorRecord) -> bool {
         (!self.plight.uswallow || self.is_stuck_to(mon))
+            && (!self.plight.uinwater
+                || (dist2(mon.coord, self.hero_coord()) <= 2 && self.is_pool(mon.coord)))
             && (self.detect_monsters() || self.tp_sensemon(mon))
     }
 

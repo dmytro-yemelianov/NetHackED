@@ -160,9 +160,15 @@ impl SimulationWorld {
         if broken {
             self.delobj(obj, events);
         } else {
-            // not modelled: a hole or a trap door below (down_gate,
-            // ship_object, M6); flooreffects, water and lava (M6)
+            if self.down_gate(at) != -1 && self.ship_object(obj, at, false, events) {
+                self.attack.thrownobj = None;
+                return true;
+            }
             let mut mtmp = self.m_at(at);
+            if self.flooreffects(obj, at, "fall", events) {
+                self.attack.thrownobj = None;
+                return true;
+            }
             self.place_object_with(obj, at, events);
             if mtmp.is_none() && at == self.hero_coord() {
                 mtmp = Some(self.player_id);

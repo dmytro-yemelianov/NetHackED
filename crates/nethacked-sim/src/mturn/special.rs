@@ -6,9 +6,9 @@
 
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::mondata::{mindless, telepathic};
-use nethacked_data::{Material, MonsterSound, MonsterSpeciesId as M};
+use nethacked_data::{ItemKindId as K, Material, MonsterSound, MonsterSpeciesId as M};
 use nethacked_i18n::{Locks, Messages};
-use nethacked_types::{AttackType, Buc, Coord, DamageType};
+use nethacked_types::{AttackType, Buc, Coord, DamageType, DoorState, Tile};
 
 use crate::end::Killer;
 use crate::events::GameEvent;
@@ -244,7 +244,7 @@ impl SimulationWorld {
 
     /// C `gelcube_digests(mon)`: a gelatinous cube eats the first organic
     /// thing it carries. 0: that was its move; -1: nothing to eat.
-    // not modelled: the prizes of the Mines and of Sokoban (M6)
+    // not modelled: the prizes of the Mines and of Sokoban (M6b)
     // C: monmove.c gelcube_digests
     pub(crate) fn gelcube_digests(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> i32 {
         if self.arena.actors[mon].mon.meating != 0 {
@@ -272,15 +272,13 @@ impl SimulationWorld {
     pub(crate) fn findgold(&self, owner: ActorId) -> Option<ItemId> {
         let pack = self.minvent(owner).into_iter();
         pack.into_iter()
-            .find(|o| self.otyp(*o) == Some(nethacked_data::ItemKindId::GOLD_PIECE))
+            .find(|o| self.otyp(*o) == Some(K::GOLD_PIECE))
     }
 
     /// C `leppie_stash(mon)`: an unseen leprechaun with gold on a room's floor
     /// may bury it (`rn2(4)`).
-    // not modelled: the gold dropped and buried, `mdrop_obj` and
-    // `bury_an_obj`: the engine keeps no buried objects (M6); the draw stays
     // C: monmove.c leppie_stash
-    pub(crate) fn leppie_stash(&mut self, mon: ActorId, _events: &mut Vec<GameEvent>) {
+    pub(crate) fn leppie_stash(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let Some(m) = self.arena.actors.get(mon) else {
             return;
         };
@@ -292,8 +290,14 @@ impl SimulationWorld {
         if *self.level.get_tile(at) != nethacked_types::Tile::Room || self.trap_at(at).is_some() {
             return;
         }
-        if self.rn2(4) != 0 && self.findgold(mon).is_some() {
-            // the gold would go under the floor here
+        if self.rn2(4) == 0 {
+            return;
+        }
+        if let Some(gold) = self.findgold(mon) {
+            self.mdrop_obj(mon, gold, false, events);
+            if let Some(gold) = self.sobj_here(K::GOLD_PIECE, at) {
+                let _ = self.bury_an_obj(gold); // g_at
+            }
         }
     }
 
@@ -333,18 +337,44 @@ impl SimulationWorld {
     /// C `watch_on_duty(mon)`: a peaceful watchman in town who sees the hero
     /// (and `!rn2(3)`) catches her picking a lock or digging.
     // not modelled: the hero's last direction, `u.dx` and `u.dy`, which the
-    // engine does not keep: the town is that of her own square (M7); the
-    // occupations of lock picking and digging (M7), `picking_lock` and
-    // `is_digging`, with the watch's `mon_yells`, `angry_guards`,
-    // `stop_occupation` and `watch_dig`, and the door's `D_WARNED`
+    // engine does not keep: the town is that of her own square (M7)
     // C: monmove.c watch_on_duty
-    pub(crate) fn watch_on_duty(&mut self, mon: ActorId, _events: &mut Vec<GameEvent>) {
+    pub fn watch_on_duty(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let m = &self.arena.actors[mon];
         let (peaceful, sees) = (m.is_peaceful, m.mon.mcansee);
         let town = self.in_town(self.hero_coord());
         if peaceful && town && sees && self.m_canseeu(mon) && self.rn2(3) == 0 {
-            // no occupation of the engine picks a lock or digs
+            if let Some(at) = self.picking_lock().filter(|at| self.locked_door(*at)) {
+                self.watch_catches_picker(mon, at, events);
+            } else if let Some(at) = self.carry.digging.pos.filter(|_| self.is_digging()) {
+                self.watch_dig(Some(mon), at, false, events);
+            }
         }
+    }
+
+    /// `watch_on_duty` when she picks the lock at `at`: a warning, then the
+    /// guards. C keeps `D_WARNED` in the bit of the door's trap (rm.h:270).
+    // C: monmove.c watch_on_duty
+    fn watch_catches_picker(&mut self, mon: ActorId, at: Coord, events: &mut Vec<GameEvent>) {
+        if !self.couldsee(self.arena.actors[mon].coord) {
+            return;
+        }
+        let Tile::Door { trapped, .. } = self.level.get_tile_mut(at) else {
+            return;
+        };
+        let warned = std::mem::replace(trapped, true);
+        let shout = Messages::watch_shouts_at_picker(warned, self.locale);
+        self.mon_yells(mon, shout, events);
+        if warned {
+            self.angry_guards(self.deaf(), events);
+        }
+        self.stop_occupation(events);
+    }
+
+    /// Whether `at` is a door with `D_LOCKED`.
+    fn locked_door(&self, at: Coord) -> bool {
+        let state = DoorState::Locked;
+        matches!(self.level.get_tile(at), Tile::Door { state: s, .. } if *s == state)
     }
 
     /// C `msg_mon_movement(mon, from)` (monmove.c): the line for a monster

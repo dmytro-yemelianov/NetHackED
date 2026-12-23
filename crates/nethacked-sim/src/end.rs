@@ -386,7 +386,7 @@ impl SimulationWorld {
     /// C `really_done` (end.c): the quit and escape killer formats, the
     /// score and the end record.
     // not modelled: bones (M8): the pets kept by `keepdogs` (end.c:1298),
-    // the hero's grave and corpse of `mk_named_object` (end.c:1313) and
+    // the hero's grave (`make_grave`) and corpse of `mk_named_object` (end.c:1313) and
     // `savebones` (end.c:1365), and the call of `finish_paybill` for what
     // `paybill` took (end.c:1302, only before bones); the end pages (M8): the pets with their `mon_nam`
     // (end.c:1456) and the valuables, each a `mksobj` named with its
@@ -423,6 +423,11 @@ impl SimulationWorld {
             let _taken = self.paybill(croaked, silently, ev);
             self.paygd(silently, ev);
             self.clearpriests();
+        }
+        // not modelled: can_make_bones (M8), without which C leaves the object
+        // on its way
+        if how < EndHow::Genocided && self.launch_in_progress() {
+            self.force_launch_placement(ev);
         }
         let deepest = self.deepest_level();
         let gain = i64::from(self.player_gold) - i64::from(self.ending.umoney0);

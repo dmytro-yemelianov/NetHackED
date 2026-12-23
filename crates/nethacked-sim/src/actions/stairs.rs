@@ -2,7 +2,7 @@
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_types::{BranchCoord, BranchId, Coord, Tile, COLNO, ROWNO};
+use nethacked_types::{BranchCoord, BranchId, Tile};
 use rand::Rng;
 
 use crate::events::GameEvent;
@@ -26,28 +26,6 @@ pub fn clamp_mysterious_force(pushed: usize, sanctum_open: bool) -> usize {
 }
 
 impl SimulationWorld {
-    /// Same-level random teleport (C `safe_teleds`, `do.c:1566`): move the hero to a
-    /// random passable, unoccupied tile. Approximation: uniform over valid tiles
-    /// rather than C's retry-until-`goodpos` loop; no-op if no tile exists.
-    pub(crate) fn teleport_hero_randomly(&mut self) {
-        let mut spots = Vec::new();
-        for y in 0..ROWNO {
-            for x in 0..COLNO {
-                if let Some(c) = Coord::new(x, y) {
-                    if self.level.is_passable(c) && self.actor_at(c).is_none() {
-                        spots.push(c);
-                    }
-                }
-            }
-        }
-        if spots.is_empty() {
-            return;
-        }
-        let pick = spots[self.rn2(spots.len() as u32) as usize];
-        self.u_on_newpos(pick);
-        self.place_steed_with_hero();
-    }
-
     /// Pack the current floor into the StoredLevel cache: every non-player, non-steed actor,
     /// every floor item, items carried by packed monsters and everything transitively inside
     /// those containers (cycle-safe), plus their unpaid-ledger entries. Items the hero carries
@@ -84,7 +62,7 @@ impl SimulationWorld {
             .items
             .iter()
             .filter(|(_, it)| match it.location {
-                ItemLocation::Floor(_) => true,
+                ItemLocation::Floor(_) | ItemLocation::Buried(_) => true,
                 ItemLocation::CarriedBy(a) => monster_set.contains(&a),
                 _ => false,
             })
@@ -108,18 +86,15 @@ impl SimulationWorld {
                 monsters.push((mid, actor));
             }
         }
-        let mut items = Vec::with_capacity(item_ids.len());
         self.cache_object_timers(from_key.0, from_key.1, &item_ids);
-        for iid in &item_ids {
-            if let Some(item) = self.arena.destroy_item(*iid) {
-                items.push((*iid, item));
-            }
-        }
+        let gone = |iid: ItemId| Some((iid, self.arena.destroy_item(iid)?));
+        let items = item_ids.into_iter().filter_map(gone).collect();
 
         let stored_current = StoredLevel {
             level: self.level.clone(),
             monsters,
             items,
+            tmstamp: self.scheduler.turn,
         };
 
         self.store_worms(from_key); // C savelev's save_worm
@@ -149,6 +124,7 @@ impl SimulationWorld {
     /// objects by C's `o_id`, which they keep.
     fn restore_stored_level(&mut self, branch: BranchId, depth: usize, stored: StoredLevel) {
         self.level = stored.level;
+        self.rest_regions(self.scheduler.turn as i64 - stored.tmstamp as i64);
 
         let actor_map = self.restore_monsters(stored.monsters);
         let mut item_map = std::collections::HashMap::new();
@@ -229,9 +205,11 @@ impl SimulationWorld {
     }
 
     /// The command `>`: down the stairs, or a branch's.
-    // not modelled: a trap door or a hole (`dotrap` at a seen pit, a huge
-    // form's squeeze and its `losehp`), and dungeon.c's `next_level` with
-    // its stairways (the engine reads the level off the tile) (M6)
+    // not modelled: dungeon.c's `next_level` with its stairways: the engine
+    // reads the level off the tile (M6b). C's jump through a trap door is
+    // never reached: `uescaped_shaft` has sent the hero to `dotrap`
+    // not modelled: `dodown`'s question at the gate to Gehennom and
+    // `gehennom_entered`: the engine's way down is no Valley's (M6c)
     // C: do.c dodown
     pub(crate) fn handle_descend(&mut self) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -310,16 +288,13 @@ impl SimulationWorld {
                 self.goto_level(branch, level, true, &mut events);
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
-            _ => {
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::no_stairs_down(self.locale).into(),
-                });
-            }
+            _ => self.dodown_no_stairs(&mut events),
         }
 
         events
     }
 
+    // not modelled: next_to_u, a pet on a leash, before the force moves her (M7)
     pub(crate) fn handle_ascend(&mut self) -> Vec<GameEvent> {
         let mut events = Vec::new();
         let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
@@ -370,7 +345,7 @@ impl SimulationWorld {
                             });
                         }
                         if outcome == nethacked_core::MysteriousForceOutcome::SameLevelTeleport {
-                            self.teleport_hero_randomly();
+                            self.safe_teleds(false, &mut events);
                             self.scheduler.hero_act(NORMAL_SPEED);
                             return events;
                         }
@@ -406,7 +381,7 @@ impl SimulationWorld {
                             .get(iid)
                             .is_some_and(crate::actions::items::is_real_amulet)
                     });
-                    // C goes on to the Planes with the Amulet (M6 adds them);
+                    // C goes on to the Planes with the Amulet (M6c adds them);
                     // without it, `done(ESCAPED)`.
                     if has_amulet {
                         self.ascend(&mut events);
@@ -469,6 +444,7 @@ impl SimulationWorld {
 mod arrive;
 mod generate;
 mod goto;
+pub(crate) use goto::Arrival;
 mod room_loot;
 
 #[cfg(all(test, feature = "oracle"))]

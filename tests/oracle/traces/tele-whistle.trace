@@ -1,0 +1,154 @@
+# scenario: tele-whistle
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18
+# Dx: 11
+# Co: 18
+# In: 13
+# Wi: 9
+# Ch: 10
+# hp: 900
+# hpmax: 900
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: tele-whistle.lua
+# debug_flags: mongen=off hunger=off
+# seed: 3258152190
+# now: 1797163200
+# end-St: 18
+# end-Dx: 11
+# end-Co: 18
+# end-In: 13
+# end-Wi: 9
+# end-Ch: 10
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 9
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":1,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":1} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 98:99 99:97 100:98 146:148 148:146 159:161 160:162 161:159 162:160 166:172 169:170 170:166 172:169 173:196 174:176 175:173 176:177 177:185 178:198 179:200 180:184 181:199 182:194 183:180 184:182 185:186 186:189 188:191 189:181 190:192 191:193 192:174 193:190 194:179 195:175 196:195 197:183 198:188 199:178 200:197 201:211 202:206 203:207 204:205 205:210 206:209 207:202 209:204 210:203 211:201 297:299 298:321 299:320 300:301 301:311 302:300 303:313 304:316 305:312 306:310 307:305 308:306 309:315 310:317 311:298 312:304 313:302 314:307 315:303 316:309 317:314 320:308 321:297 323:360 324:340 325:358 326:352 327:341 328:335 329:355 330:324 331:336 332:334 333:323 334:342 335:348 336:333 337:359 338:354 339:329 340:347 341:353 342:326 343:327 344:350 345:349 346:331 347:363 348:325 349:332 350:351 351:356 352:338 353:346 354:337 355:357 356:361 357:339 358:328 359:330 360:362 361:343 362:345 363:344 366:368 367:387 368:374 369:399 370:378 371:393 372:382 373:398 374:383 375:376 376:405 377:394 378:367 379:386 380:406 381:369 382:403 383:372 384:396 385:366 386:375 387:390 388:395 389:381 390:401 391:397 392:402 393:377 394:388 395:404 396:384 397:400 398:380 399:373 400:370 401:389 402:392 403:391 404:371 405:379 406:385 411:417 412:435 413:425 414:430 415:412 417:428 418:413 420:431 421:436 423:429 425:411 426:433 427:423 428:420 429:434 430:421 431:426 432:414 433:432 434:418 435:415 436:427 446:443 457:445 479:480 480:479
+level row 0 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 2 typ=20{80} flags=0O{3}08{70}0O{7} bits=00000206{30}02{46}00 seenv=00{3}0G{7}0W10{22}00{47} roomno=00{80}
+level row 3 typ=20{4}2P{28}20{48} flags=0O{3}0800{68}080O{7} bits=00000206{30}02{46}00 seenv=00{3}0G{7}0W10{22}00{47} roomno=00{80}
+level row 4 typ=20{4}2P{28}20{48} flags=0O{3}0800{68}080O{7} bits=00000206{30}02{46}00 seenv=00{3}0G{7}0W10{22}00{47} roomno=00{80}
+level row 5 typ=20{4}2P{28}20{48} flags=0O{3}0800{68}080O{7} bits=00000206{30}02{46}00 seenv=00{3}08{7}3/20{22}00{47} roomno=00{80}
+level row 6 typ=20{4}2P{28}20{48} flags=0O{3}0800{68}080O{7} bits=00000206{30}02{46}00 seenv=00{3}04{7}0201{22}00{47} roomno=00{80}
+level row 7 typ=20{4}2P{28}20{48} flags=0O{3}0800{68}080O{7} bits=00000206{30}02{46}00 seenv=00{3}04{7}0201{22}00{47} roomno=00{80}
+level row 8 typ=20{4}2P{28}20{48} flags=0O{3}0800{68}080O{7} bits=00000206{30}02{46}00 seenv=00{3}04{7}0201{22}00{47} roomno=00{80}
+level row 9 typ=20{4}2P{28}20{48} flags=0O{3}0800{68}080O{7} bits=00000206{30}02{46}00 seenv=00{3}04{7}0201{22}00{47} roomno=00{80}
+level row 10 typ=20{4}2P{28}20{48} flags=0O{3}0800{68}080O{7} bits=00000206{30}02{46}00 seenv=00{3}04{7}0201{22}00{47} roomno=00{80}
+level row 11 typ=20{4}2P{28}20{48} flags=0O{3}0800{68}080O{7} bits=00000206{30}02{46}00 seenv=00{3}04{7}0201{22}00{47} roomno=00{80}
+level row 12 typ=20{80} flags=0O{3}0800{68}080O{7} bits=00000206{30}02{46}00 seenv=00{3}04{7}0201{22}00{47} roomno=00{80}
+level row 13 typ=20{80} flags=0O{3}0800{68}080O{7} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{3}0800{68}080O{7} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{3}0800{68}080O{7} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{3}0800{68}080O{7} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{3}0800{68}080O{7} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 18 typ=20{71}2P20{8} flags=0O{3}0800{68}080O{7} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{3}08{70}0O{7} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=000002{77}00 seenv=00{80} roomno=00{80}
+level doors n=0
+level floor 93 91 89 84 82 80 79 75 74 65 59 58
+level regions n=0 list=[]
+level timers n=0 list=[]
+sq 64 4 typ=0 flags=0 lit=1 pile=[{"o_id":89,"otyp":454,"quan":1,"spe":0,"corpsenm":0,"owt":1,"known":1,"age":1}]
+sq 66 6 typ=0 flags=0 lit=1 pile=[{"o_id":91,"otyp":438,"quan":35,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 53 11 typ=0 flags=0 lit=1 pile=[{"o_id":79,"otyp":438,"quan":31,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 59 11 typ=0 flags=0 lit=1 pile=[{"o_id":82,"otyp":438,"quan":11,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 35 12 typ=0 flags=0 lit=1 pile=[{"o_id":65,"otyp":438,"quan":16,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 49 13 typ=0 flags=0 lit=1 pile=[{"o_id":75,"otyp":468,"quan":1,"spe":0,"corpsenm":0,"owt":1,"known":1,"age":1},{"o_id":74,"otyp":448,"quan":2,"spe":0,"corpsenm":0,"owt":2,"known":1,"age":1}]
+sq 10 15 typ=0 flags=0 lit=1 pile=[{"o_id":58,"otyp":438,"quan":5,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 67 15 typ=0 flags=0 lit=1 pile=[{"o_id":93,"otyp":438,"quan":20,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 12 18 typ=0 flags=0 lit=1 pile=[{"o_id":59,"otyp":438,"quan":17,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 58 18 typ=0 flags=0 lit=1 pile=[{"o_id":80,"otyp":438,"quan":37,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 59 18 typ=0 flags=0 lit=1 pile=[{"o_id":84,"otyp":467,"quan":1,"spe":0,"corpsenm":0,"owt":1,"known":1,"age":1}]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=18 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=96 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=48 uy0=13 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=1 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=13 wis=9 dex=11 con=18 cha=10 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":94,"otyp":246,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"cursed":1,"known":1,"age":1,"invlet":97}]
+vitals 13 born=1 died=0 flags=0
+vitals 158 born=1 died=0 flags=0
+vitals 322 born=1 died=0 flags=0
+cmd key a
+ask What do you want to use or apply? [a or ?*]
+cmd yn a
+rng rn2(2)=1 @use_magic_whistle apply.c:499
+msg You produce a strange whistling sound.
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=72 @moveloop_core allmain.c:360
+hero moves=2 track={"cnt":1,"pnt":1,"sq":[[10,5]]}
+cmd key a
+ask What do you want to use or apply? [a or ?*]
+cmd yn a
+rng rn2(2)=0 @use_magic_whistle apply.c:499
+msg You produce a high-pitched humming noise.
+rng rn2(2)=0 @use_magic_whistle apply.c:503
+rng rn2(70)=62 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=27 @moveloop_core allmain.c:360
+hero moves=3 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]}
+cmd key a
+ask What do you want to use or apply? [a or ?*]
+cmd yn a
+rng rn2(2)=0 @use_magic_whistle apply.c:499
+msg You produce a high-pitched humming noise.
+rng rn2(2)=0 @use_magic_whistle apply.c:503
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=37 @moveloop_core allmain.c:360
+hero moves=4 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]}
+cmd key a
+ask What do you want to use or apply? [a or ?*]
+cmd yn a
+rng rn2(2)=0 @use_magic_whistle apply.c:499
+msg You produce a high-pitched humming noise.
+rng rn2(2)=1 @use_magic_whistle apply.c:503
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=72 @moveloop_core allmain.c:360
+hero moves=5 track={"cnt":4,"pnt":4,"sq":[[10,5],[10,5],[10,5],[10,5]]}
+cmd key a
+ask What do you want to use or apply? [a or ?*]
+cmd yn a
+rng rn2(2)=0 @use_magic_whistle apply.c:499
+msg You produce a high-pitched humming noise.
+rng rn2(2)=1 @use_magic_whistle apply.c:503
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=42 @moveloop_core allmain.c:360
+hero moves=6 track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key a
+ask What do you want to use or apply? [a or ?*]
+cmd yn a
+rng rn2(2)=1 @use_magic_whistle apply.c:499
+msg You produce a strange whistling sound.
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=19 @moveloop_core allmain.c:360
+hero moves=7 track={"cnt":6,"pnt":6,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key a
+ask What do you want to use or apply? [a or ?*]
+cmd yn a
+rng rn2(2)=1 @use_magic_whistle apply.c:499
+msg You produce a strange whistling sound.
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=1 @moveloop_core allmain.c:360
+hero moves=8 track={"cnt":7,"pnt":7,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key a
+ask What do you want to use or apply? [a or ?*]
+cmd yn a
+rng rn2(2)=0 @use_magic_whistle apply.c:499
+msg You produce a high-pitched humming noise.
+rng rn2(2)=0 @use_magic_whistle apply.c:503
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=59 @moveloop_core allmain.c:360
+hero moves=9 track={"cnt":8,"pnt":8,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}

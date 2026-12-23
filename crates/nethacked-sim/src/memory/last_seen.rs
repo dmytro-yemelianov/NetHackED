@@ -7,7 +7,7 @@ use nethacked_arena::{ActorId, ActorSex, ItemId, ItemLocation, ItemRecord};
 use nethacked_data::symbols::cmap::*;
 use nethacked_data::{ItemKindId as K, ObjIdx};
 use nethacked_dungeon::{LastSeen, Posed, SeenGround, SeenObject, SeenShape};
-use nethacked_types::{Coord, ItemClass, ItemDefinition, Tile, TrapState, TrapType};
+use nethacked_types::{Coord, ItemClass, ItemDefinition, Tile, TrapType};
 
 use super::{door_sym, posed_as};
 use crate::SimulationWorld;
@@ -70,7 +70,7 @@ impl SimulationWorld {
     /// The kind of a trap at `c` that the hero knows of (C `tseen`).
     pub fn known_trap(&self, c: Coord) -> Option<TrapType> {
         let trap = self.level.traps.get(&c)?;
-        (trap.state == TrapState::Revealed).then_some(trap.trap_type)
+        (trap.tseen).then_some(trap.trap_type)
     }
 
     /// The map shows the object `id` at `at`, and the hero remembers it.
@@ -99,7 +99,7 @@ impl SimulationWorld {
 
     /// The ground at `c` as it is.
     // C: display.c back_to_glyph
-    fn ground_at(&self, c: Coord) -> SeenGround {
+    pub(crate) fn ground_at(&self, c: Coord) -> SeenGround {
         let altar = match self.level.get_tile(c) {
             Tile::Altar { align } => Some((*align, false)),
             Tile::HighAltar { align } => Some((*align, true)),

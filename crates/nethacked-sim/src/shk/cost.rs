@@ -117,7 +117,7 @@ impl SimulationWorld {
 
     /// C `shop_keeper(rmno)` behind `&self`: the room's resident shopkeeper.
     // not modelled: shop_keeper's rile_shk of an angry keeper without his
-    // surcharge, which a price asked behind `&self` cannot do (M6)
+    // surcharge, which a price asked behind `&self` cannot do (M7)
     // C: shk.c shop_keeper
     pub(crate) fn resident_shk(&self, rmno: u8) -> Option<ActorId> {
         let room = self.svr_room(usize::from(rmno.checked_sub(ROOMOFFSET)?))?;
@@ -127,7 +127,7 @@ impl SimulationWorld {
     /// C `get_cost_of_shop_item(obj, &nochrg)`: the price of `obj` in the
     /// shop the hero is in, with its contents'; `nochrg` 1 for no charge,
     /// 0 for the shop's, -1 for an object outside any shop.
-    // not modelled: uball and uchain, the ball and chain (M6)
+    // not modelled: uball and uchain, the ball and chain (M7)
     // C: shk.c get_cost_of_shop_item
     pub fn get_cost_of_shop_item(&self, obj: ItemId, nochrg: &mut i32) -> i64 {
         *nochrg = -1; // assume 'not applicable'
@@ -221,14 +221,14 @@ impl SimulationWorld {
     /// C `record_price_quote(otyp, price, buyprice)`: the lowest and highest
     /// prices the hero saw for a type.
     // not modelled: objects[].oc_buy_minseen and its kin, the prices the
-    // hero saw, which need a field of state X1 did not give (M6)
+    // hero saw, which need a field of state X1 did not give (M8)
     // C: shk.c record_price_quote
     pub fn record_price_quote(&self, _otyp: i32, _price: u64, _buyprice: bool) {}
 
     /// C `append_price_quote(buf, &eos, otyp)`: " {buy 10-20 sell 5}". No
     /// price is ever seen (`record_price_quote`), so C's first test returns.
     // C: shk.c append_price_quote
-    #[allow(clippy::ptr_arg)] // C appends to `buf` once pricequotes are kept (M6)
+    #[allow(clippy::ptr_arg)] // C appends to `buf` once pricequotes are kept (M8)
     pub fn append_price_quote(&self, _buf: &mut String, _otyp: i32) {}
 
     /// C `doname_with_price(obj)`: `doname`, and the price an object in a
@@ -245,7 +245,7 @@ impl SimulationWorld {
     /// " (for sale, 5 zorkmids)", " (contents, ..)" or " (no charge)".
     /// `unit` is C's `currency(price)`. None while `iflags.suppress_price`
     /// is set (objnam.c:1652).
-    // not modelled: pricequotes' append_price_quote (M6)
+    // not modelled: pricequotes' append_price_quote (M8)
     // C: objnam.c doname_base
     pub(crate) fn shop_price_suffix(
         &self,

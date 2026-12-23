@@ -4,7 +4,6 @@ use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::symbols::MAP_SYMS;
 use nethacked_data::ItemKindId as K;
-use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_dungeon::Posed;
 use nethacked_i18n::{DoorLoss, Futile, Messages};
 use nethacked_types::{Coord, DoorState, Tile};
@@ -19,129 +18,10 @@ use crate::uhitm::Shown;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    /// C `doopen_indir` at an adjacent spot: a closed door is pulled open
-    /// or resists; any other door or spot is named, without a turn unless
-    /// the hero is confused or stunned.
-    // C: lock.c doopen_indir
-    pub(crate) fn handle_open_door(&mut self, target_coord: Coord) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let Some(player) = self.arena.actors.get(self.player_id) else {
-            return events;
-        };
-        if !player.coord.is_adjacent(target_coord) {
-            return events;
-        }
-        let text = match self.level.get_tile(target_coord).clone() {
-            Tile::Door {
-                state: DoorState::Closed,
-                trapped,
-            } => {
-                self.pull_door(target_coord, trapped, &mut events);
-                return events;
-            }
-            Tile::Door { state, .. } => Messages::this_door(state, self.locale),
-            _ => Messages::no_door_there(self.locale),
-        };
-        events.push(GameEvent::LogMessage { text: text.into() });
-        // C: `if (Confusion || Stunned) res = ECMD_TIME`, returned here too.
-        let t = &self.hero.afflictions.transient;
-        if t.confused > 0 || t.stunned > 0 {
-            self.scheduler.hero_act(NORMAL_SPEED);
-        }
-        events
-    }
-
-    /// The closed-door arm of `doopen_indir`: `rnl(20)` against the mean of
-    /// `ACURRSTR`, Dex and Con. The agent prints "The door opens." for the
-    /// `DoorToggled` event (lock.c:906).
-    // C: lock.c doopen_indir
-    fn pull_door(&mut self, at: Coord, trapped: bool, events: &mut Vec<GameEvent>) {
-        if (self.rnl(20) as i32) < self.door_pull_strength() {
-            let state = DoorState::Open;
-            self.level.set_tile(at, Tile::Door { state, trapped });
-            self.unblock_point(at);
-            events.push(GameEvent::DoorToggled {
-                coord: at,
-                new_state: state,
-            });
-            if trapped {
-                // not modelled: b_trapped's explosion, the door gone (D_NODOOR) (M6)
-                if !self.in_rooms(at, SHOPBASE).is_empty() {
-                    self.add_damage(at, crate::shk::SHOP_DOOR_COST);
-                }
-            }
-        } else {
-            self.exercise(Attr::Str, true, events);
-            let text = Messages::door_resists(self.locale).into();
-            events.push(GameEvent::LogMessage { text });
-        }
-        self.scheduler.hero_act(NORMAL_SPEED);
-    }
-
-    /// `(ACURRSTR + ACURR(A_DEX) + ACURR(A_CON)) / 3`.
-    fn door_pull_strength(&self) -> i32 {
-        (self.acurrstr() + self.acurr(Attr::Dex) + self.acurr(Attr::Con)) / 3
-    }
-
-    /// C `doclose` at an adjacent spot: an open door is pushed shut or
-    /// resists; any other door or spot is named, without a turn unless the
-    /// hero is confused or stunned.
-    // not modelled: stumble_on_door_mimic, obstructed (M6); a drawbridge (M6);
-    // a form without hands or too small, a steed, feel_location (M7)
-    // C: lock.c doclose
-    pub(crate) fn handle_close_door(&mut self, target_coord: Coord) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let Some(player) = self.arena.actors.get(self.player_id) else {
-            return events;
-        };
-        if !player.coord.is_adjacent(target_coord) {
-            return events;
-        }
-        let text = match self.level.get_tile(target_coord).clone() {
-            Tile::Door {
-                state: DoorState::Open,
-                trapped,
-            } => {
-                self.push_door(target_coord, trapped, &mut events);
-                return events;
-            }
-            Tile::Door {
-                state: DoorState::Closed | DoorState::Locked,
-                ..
-            } => Messages::door_already_closed(self.locale),
-            Tile::Door { state, .. } => Messages::this_door(state, self.locale),
-            _ => Messages::no_door_there(self.locale),
-        };
-        say(&mut events, text);
-        let t = &self.hero.afflictions.transient;
-        if t.confused > 0 || t.stunned > 0 {
-            self.scheduler.hero_act(NORMAL_SPEED);
-        }
-        events
-    }
-
-    /// The open-door arm of `doclose`: `rn2(25)` against the mean of
-    /// `ACURRSTR`, Dex and Con. The agent prints "The door closes." for the
-    /// `DoorToggled` event.
-    // C: lock.c doclose
-    fn push_door(&mut self, at: Coord, trapped: bool, events: &mut Vec<GameEvent>) {
-        if (self.rn2(25) as i32) < self.door_pull_strength() {
-            let state = DoorState::Closed;
-            self.level.set_tile(at, Tile::Door { state, trapped });
-            self.block_point(at);
-            events.push(GameEvent::DoorToggled {
-                coord: at,
-                new_state: state,
-            });
-        } else {
-            self.exercise(Attr::Str, true, events);
-            say(events, Messages::door_resists(self.locale));
-        }
-        self.scheduler.hero_act(NORMAL_SPEED);
-    }
-
     // not modelled: kick_monster and kickdmg (M7), so no kick
     // practises martial arts (the use_skill at the end of kickdmg)
+    // not modelled: container_impact_dmg and the lid of a kicked box, whose
+    // trap goes off by chest_trap (M7)
     // not modelled: add_damage and pay_for_damage for a door the hero kicks in (M7)
     pub(crate) fn handle_kick(&mut self, target_coord: Coord) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -270,8 +150,6 @@ impl SimulationWorld {
 
     /// The `F` command at a square next to the hero: she attacks the monster
     /// there, or the empty square ([`Self::domove_fight_empty`]).
-    // not modelled: iron bars and webs (`domove_fight_ironbars`,
-    // `domove_fight_web`; M6)
     // C: hack.c domove_core
     pub(crate) fn handle_melee_attack(&mut self, target_coord: Coord) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -281,6 +159,8 @@ impl SimulationWorld {
         self.plight.set_u0(self.hero_coord()); // C hack.c:2780, domove_core
         match self.m_at(target_coord) {
             Some(target) => _ = self.do_attack((target, target_coord), true, &mut events),
+            None if self.domove_fight_ironbars(target_coord, &mut events) => {}
+            None if self.domove_fight_web(target_coord, &mut events) => {}
             None => _ = self.domove_fight_empty(target_coord, true, &mut events),
         }
         self.scheduler.hero_act(NORMAL_SPEED);
@@ -292,8 +172,7 @@ impl SimulationWorld {
     /// statue, or solid terrain. The 'I' goes. Whether she did (and spends
     /// the time).
     // not modelled: a polymorphed hero who explodes, with `wake_nearto`,
-    // `explum` and `rehumanize` (M7), digging with a
-    // wielded pick (M6), Underwater (M6), the `m` prefix (no card)
+    // `explum` and `rehumanize` (M7), the `m` prefix (no card)
     // C: hack.c domove_fight_empty
     pub(crate) fn domove_fight_empty(
         &mut self,
@@ -309,8 +188,51 @@ impl SimulationWorld {
         }
         let tile = self.level.get_tile(at).clone();
         let solid = !accessible_at(&tile) || is_furniture(&tile);
+        let boulder = self.fights_boulder(glyph, at);
+        // force fight at boulder/statue or wall/door while wielding pick:
+        // start digging to break the boulder or wall
+        if let Some(uwep) = self.uwep().filter(|_| forcefight && !self.plight.uinwater) {
+            let hidden = matches!(glyph, Shown::Invisible | Shown::Monster(_));
+            if self.dig_typ(uwep, at) != 0 && !hidden {
+                let here = self.hero_coord();
+                let dx = at.x as i32 - here.x as i32;
+                let dy = at.y as i32 - here.y as i32;
+                return self.use_pick_axe2(uwep, (dx, dy, 0), ev);
+            }
+        }
+        // about to become known empty
+        self.unmap_object(at);
+        let label = boulder.map(|b| {
+            self.map_object(at, b);
+            self.ansimpleoname(b)
+        });
+        let seen = self.level.memory.contains_key(&at);
+        let what = match (&label, solid) {
+            (Some(label), _) => Futile::Object(label),
+            // the map under water shows blank there
+            (None, _) if self.plight.uinwater && !tile.is_pool() => {
+                match self.is_waterlevel() && tile == Tile::Air {
+                    true => Futile::AirBubble,
+                    false => Futile::Nothing { solid },
+                }
+            }
+            (None, true) if seen || tile.is_obstructed() => {
+                Futile::Terrain(MAP_SYMS[self.terrain_sym(at)].explain)
+            }
+            (None, true) => Futile::Unknown,
+            (None, false) => Futile::ThinAir,
+        };
+        say(ev, &Messages::attack_empty(what, self.locale));
+        self.nomul();
+        true
+    }
+
+    /// The boulder or the shown statue that `domove_fight_empty` attacks;
+    /// none under water.
+    // C: hack.c domove_fight_empty
+    fn fights_boulder(&self, glyph: Shown, at: Coord) -> Option<ItemId> {
         let statue = |id: &ItemId| self.otyp(*id) == Some(K::STATUE);
-        let boulder = match glyph {
+        match glyph {
             Shown::Object(id) if statue(&id) => {
                 self.arena.items_at_floor(at).into_iter().find(statue)
             }
@@ -323,53 +245,23 @@ impl SimulationWorld {
                 self.arena.items_at_floor(at).into_iter().find(statue)
             }
             _ => self.floor_boulder_at(at),
-        };
-        // about to become known empty
-        self.unmap_object(at);
-        let label = boulder.map(|b| {
-            self.map_object(at, b);
-            self.ansimpleoname(b)
-        });
-        let seen = self.level.memory.contains_key(&at);
-        let what = match (&label, solid) {
-            (Some(label), _) => Futile::Object(label),
-            (None, true)
-                if seen
-                    || matches!(
-                        tile,
-                        Tile::Stone | Tile::Wall { .. } | Tile::SecretDoor { .. }
-                    ) =>
-            {
-                Futile::Terrain(MAP_SYMS[self.terrain_sym(at)].explain)
-            }
-            (None, true) => Futile::Unknown,
-            (None, false) => Futile::ThinAir,
-        };
-        say(ev, &Messages::attack_empty(what, self.locale));
-        self.nomul();
-        true
+        }
+        .filter(|_| !self.plight.uinwater)
     }
 }
 
-/// C `IS_FURNITURE(typ)` (rm.h): stairs, ladders, fountains, thrones, sinks,
-/// graves and altars, of those the engine has.
+/// C `IS_FURNITURE(typ)` (rm.h).
 // C: rm.h IS_FURNITURE
 pub(crate) fn is_furniture(tile: &Tile) -> bool {
-    matches!(
-        tile,
-        Tile::Stairs { .. }
-            | Tile::BranchStairs { .. }
-            | Tile::Altar { .. }
-            | Tile::HighAltar { .. }
-    )
+    tile.is_furniture()
 }
 
 impl SimulationWorld {
     /// C `doorlock(otmp, x, y)` for a wand of striking: the closed door at `at` is
     /// broken, a secret one found first. True when it did something. Not a
     /// door, or an open one: false.
-    // not modelled: the wands of opening and locking with their spells, force
-    // bolt; picking_at of a hero who picks the lock (M6)
+    // not modelled: the wands of opening and locking (`obstructed`) with their
+    // spells, force bolt (M7)
     // C: lock.c doorlock
     pub fn doorlock(&mut self, otmp: ItemId, at: Coord, events: &mut Vec<GameEvent>) -> bool {
         if self.otyp(otmp) != Some(K::WAN_STRIKING) {
@@ -377,8 +269,8 @@ impl SimulationWorld {
         }
         // C's sawit and seeit: the view does not change until vision_recalc
         let seen = self.cansee(at);
-        if let Tile::SecretDoor { .. } = self.level.get_tile(at) {
-            let (state, trapped) = (DoorState::Closed, false);
+        if let Tile::SecretDoor { trapped, .. } = *self.level.get_tile(at) {
+            let state = DoorState::Closed; // whatever its lock was
             self.level.set_tile(at, Tile::Door { state, trapped });
             if seen {
                 say(events, Messages::door_appears_in_wall(self.locale));
@@ -409,6 +301,7 @@ impl SimulationWorld {
             (true, Some(m)) => {
                 // mb_trapped() does its own wake_nearto()
                 self.mb_trapped(m, sawit, events);
+                self.lock_was_picked(at, events);
                 return true;
             }
             (true, None) => {
@@ -422,7 +315,18 @@ impl SimulationWorld {
         };
         self.wake_nearto(at, loudness, events);
         self.add_shop_damage(at, 0); // lock.c:1264
+        self.lock_was_picked(at, events);
         true
+    }
+
+    /// The end of `doorlock`: maybe an unseen monster zaps the door she's
+    /// unlocking.
+    // C: lock.c doorlock
+    fn lock_was_picked(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
+        if self.picking_at(at) {
+            self.stop_occupation(events);
+            self.reset_pick();
+        }
     }
 
     /// `doorlock`'s booby-trapped door with nobody in it (lock.c:1211-1224).

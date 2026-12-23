@@ -8,12 +8,12 @@ use nethacked_core::engraving::{Engraving, EngravingMedium};
 use nethacked_data::symbols::cmap;
 use nethacked_scene::{AltarAlign, Axis, Cell, Feature, Pos, Scene, Sense, Terrain, Trap};
 use nethacked_sim::{ActionAst, SimulationWorld};
-use nethacked_types::{Coord, DoorState, Tile, TrapRecord, TrapState, TrapType};
+use nethacked_types::{Coord, DoorState, Tile, TrapRecord, TrapType};
 use serde_json::{json, Value};
 
 /// A lit floor round the hero with `what` staged on it, and the square `dx` east of her.
 fn staged(what: Value, dx: usize) -> (AgentSession, Coord) {
-    let mut s = AgentSession::new(4).unwrap();
+    let mut s = AgentSession::new(53).unwrap();
     s.set_dev(true);
     s.stage(&what.to_string()).unwrap();
     let h = s.world().hero_coord();
@@ -58,23 +58,21 @@ fn unseen(cell: &Cell) -> Cell {
 #[test]
 fn what_changes_out_of_sight_is_not_told() {
     let trap = |trap_type, coord| TrapRecord {
-        id: 0,
-        trap_type,
-        state: TrapState::Revealed,
-        coord,
+        tseen: true,
+        ..TrapRecord::new(trap_type, coord)
     };
     let befores = [
         door(DoorState::Closed),
         door(DoorState::Open),
         Tile::Wall { horizontal: false },
         Tile::Room,
-        Tile::Pit { filled: false },
+        Tile::Ice { was_moat: true },
     ];
     let afters = [
         door(DoorState::Broken),
         door(DoorState::Closed),
         Tile::Corr,
-        Tile::Pit { filled: false },
+        Tile::Ice { was_moat: true },
         Tile::Room,
     ];
     for (before, after) in befores.into_iter().zip(afters) {

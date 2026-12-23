@@ -22,10 +22,16 @@ pub enum Disclosure {
     Struck(Coord),
     /// The monster here took another form (`bhitm`).
     Polymorphed(Coord),
+    /// A wand of opening or locking hit the monster here (`bhitm`): the
+    /// caller does what it does to the trap there.
+    OpensOrLocks(Coord),
     /// A wand of striking broke the closed door here (`bhit`).
     DoorBroken(Coord),
     /// A wand of striking destroyed a drawbridge (`zap_map`).
-    DrawbridgeDestroyed,
+    DrawbridgeDestroyed(Coord),
+    /// A ray of cold passed the water, the lava or the ice here: the caller
+    /// does what `zap_over_floor` does to it.
+    Froze(Coord),
     /// The hero zapped inside an engulfer (`weffects` with `u.uswallow`):
     /// the caller does what the wand does to it.
     Engulfer,

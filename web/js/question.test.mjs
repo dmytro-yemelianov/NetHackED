@@ -1,6 +1,7 @@
 // node --test web/js/question.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { renderQuestion } from './question-view.js';
 import { keyAnswer, rowOfKey, menuAnswer, menuEntries, lineAnswer, botAnswer, QUIT, words } from './question.js';
 
 const yn = { kind: 'YesNo', rows: [] };
@@ -53,4 +54,37 @@ test('the titles of a menu stand before their rows and take no number', () => {
   const q = { kind: 'Menu', rows: [{ letter: 'a' }, { letter: 'b' }], heads: [[0, 'Used'], [1, 'Unpaid']] };
   assert.deepEqual(menuEntries(q), [{ title: 'Used' }, { row: q.rows[0], i: 0 }, { title: 'Unpaid' }, { row: q.rows[1], i: 1 }]);
   assert.deepEqual(menuEntries(menu).map((e) => e.i), [0, 1, 2]);
+});
+
+// Enough of the DOM for renderQuestion: elements that keep children and listeners.
+function fakeDocument() {
+  const byId = new Map();
+  const make = () => ({
+    children: [], on: {}, style: {}, textContent: '',
+    addEventListener(type, fn) { this.on[type] = fn; },
+    append(...c) { this.children.push(...c); },
+    replaceChildren(...c) { this.children = c; },
+    setAttribute() {},
+    getBoundingClientRect: () => ({ left: 100, top: 50, width: 800, height: 210 }),
+  });
+  return {
+    createElement: make,
+    getElementById: (id) => byId.get(id) ?? byId.set(id, make()).get(id),
+  };
+}
+
+test('a position question draws the map; a click or the cursor keys answer x,y', () => {
+  globalThis.document = fakeDocument();
+  const rows = Array.from({ length: 21 }, () => Array.from({ length: 80 }, () => ['.']));
+  const said = [];
+  const dirOf = (k) => ({ l: ['East', 1, 0], j: ['South', 0, 1] })[k] ?? null;
+  const q = { kind: 'Position', text: 'To what position do you want to be teleported?', rows: [] };
+  const map = renderQuestion(q, 'en', (a) => said.push(a), () => ({ rows, cursor: { x: 3, y: 4 }, dirOf }));
+  assert.equal(document.getElementById('questionBody').children[0], map);
+  assert.equal(map.children.map((c) => c.textContent ?? c).join(''), rows.map((r) => r.map(([c]) => c).join('')).join('\n'));
+  // 10 by 10 pixels a square
+  map.on.click({ clientX: 100 + 125, clientY: 50 + 73 });
+  const key = (k) => map.on.keydown({ key: k, preventDefault() {} });
+  ['l', 'ArrowDown', 'L', '.'].forEach(key);
+  assert.deepEqual(said, [{ act: 'answer', arg: '12,7' }, { act: 'answer', arg: '12,5' }]);
 });

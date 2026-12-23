@@ -1,0 +1,15 @@
+; fountain-kick: the hero kicks a fountain
+@turns
+@want kick the fountain
+@nowizard
+yn-default y
+setup
+probe
+log on
+key ^D
+yn l
+key ^D
+yn l
+key s
+log off
+probe

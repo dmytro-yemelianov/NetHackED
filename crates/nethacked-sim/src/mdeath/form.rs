@@ -146,7 +146,7 @@ impl SimulationWorld {
     pub(crate) fn pick_animal(&mut self) -> Option<Mndx> {
         let list = self.mon_animal_list();
         let i = self.rn2(list.len() as u32) as usize;
-        // not modelled: the Rogue level's second draw (M6)
+        // not modelled: the Rogue level's second draw (M6b)
         list.get(i).copied()
     }
 
@@ -183,7 +183,7 @@ impl SimulationWorld {
         // not modelled: wiz_force_cham_form, the wizard's control
         if mndx.is_none() {
             // C tries 50 times only for an upper case form on the Rogue level
-            // (not modelled, M6); elsewhere the first draw stands, valid or not
+            // (not modelled, M6b); elsewhere the first draw stands, valid or not
             mndx = self.any_species();
         }
         mndx

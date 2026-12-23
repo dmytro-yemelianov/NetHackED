@@ -1,16 +1,13 @@
 //! M5a W2: the step of a monster against C's traces and C's lines that no
 //! trace reaches.
 
-use std::cell::RefCell;
-use std::collections::{BTreeMap, HashMap};
-
 use nethacked_arena::{ActorId, CorpseSpecies, ItemId};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop, WornMask};
 use nethacked_sim::mon_types::MMove;
 use nethacked_sim::monmove::goal::Aim;
 use nethacked_sim::monmove::lined::Boulders;
 use nethacked_sim::monmove::traps::ttyp;
-use nethacked_sim::oracle::{replay_calls, stub_call, CallDiff, Trace, TraceEvent};
+use nethacked_sim::oracle::{CallDiff, Diff, Trace};
 use nethacked_sim::{Buc, GameEvent, SimulationWorld};
 use nethacked_types::{BranchId, Coord, DoorState, Tile, TrapType};
 
@@ -19,7 +16,7 @@ mod replay;
 #[path = "support/walk.rs"]
 mod walk;
 
-use replay::{gas, hero_field, replay_all, terrain};
+use replay::{hero_field, replay_all};
 use walk::{at, drop_at, give, grant, put_hero, room, set_trap, spawn, HERO};
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
@@ -31,42 +28,24 @@ fn every_set_apparxy_of_the_traces() {
     assert!(all.calls > 0);
 }
 
-/// By the event of the call, why a `mfndpos` of `t` may differ.
-fn odd_mfndpos(t: &Trace) -> BTreeMap<usize, &'static str> {
-    let r = replay_calls(t, "mfndpos", stub_call("mfndpos"));
-    let odd = r.differed.iter().chain(r.entered.values().flatten());
-    odd.filter_map(|d| Some((d.event, terrain(t, d)?)))
-        .collect()
-}
-
 /// Why the `m_move` call `d` may differ: the hero has a form the engine does
-/// not have yet, or the `mfndpos` inside of it differs.
-fn unlike(t: &Trace, d: &CallDiff, odd: &BTreeMap<usize, &'static str>) -> Option<&'static str> {
+/// not have yet.
+fn unlike(t: &Trace, d: &CallDiff) -> Option<&'static str> {
     if hero_field(t, d.event, "umonnum") != hero_field(t, d.event, "umonster") {
         return Some("a polymorphed hero (M7)");
     }
-    if gas(t, d.event) {
-        return Some("a cloud of gas in the line of sight (M6)");
-    }
-    let is_end = |e: &TraceEvent| matches!(e, TraceEvent::State { tag, text } if tag == "ret" && text.starts_with("m_move "));
-    let end = d.event + t.events[d.event..].iter().position(is_end)?;
-    odd.range(d.event..end).next().map(|(_, why)| *why)
+    None
 }
 
 #[test]
 fn every_m_move_of_the_traces() {
-    let odd = RefCell::new(HashMap::new());
     let all = replay_all("m_move", |name, t, d| {
-        // `walk-angry` call 17: the dwarf, already hostile and fleeing, digs
-        // beside stone that is W_NONDIGGABLE (the trace's flags 8 on row 9);
-        // C's `mfndpos` leaves five squares, the engine's `may_dig` (always
-        // true) eight. Not the anger of V2 (V2's report)
-        if name == "walk-angry" && d.call == 17 {
-            return Some("W_NONDIGGABLE, walls nobody digs (M6)");
+        // call 7: C names the dwarf "bluebird of happiness"; that line alone
+        let bluebird = |x: &Diff| x.text.contains("bluebird of happiness");
+        if name == "walk-hallu" && d.call == 7 && d.diffs.iter().all(bluebird) {
+            return Some("rndmonnam, the names a hallucinating hero gives (M8)");
         }
-        let mut odd = odd.borrow_mut();
-        let of_trace = odd.entry(name.to_string());
-        unlike(t, d, of_trace.or_insert_with(|| odd_mfndpos(t)))
+        unlike(t, d)
     });
     assert!(all.calls > 0);
 }
@@ -534,6 +513,7 @@ fn one_that_covets_attacks_who_has_the_goal() {
 fn the_hero_inside_an_engulfer() {
     // monmove.c:1851-1859
     let mut w = room();
+    w.rng = rand::SeedableRng::seed_from_u64(1);
     let vortex = spawn(&mut w, M::FOG_CLOUD, at(15, 10));
     let jackal = spawn(&mut w, M::JACKAL, at(14, 10));
     (w.plight.ustuck, w.plight.uswallow) = (Some(vortex), true);
@@ -702,6 +682,7 @@ fn a_friend_keeps_from_behind_a_boulder_in_sokoban() {
     drop_at(&mut w, at(19, 10), K::BOULDER);
     assert!(!w.m_avoid_soko_push_loc(m, at(18, 10)), "not in Sokoban");
     w.current_branch = BranchId::Sokoban;
+    w.level.flags.sokoban_rules = true; // C: sp_lev.c lspo_level_flags
     assert!(w.m_avoid_soko_push_loc(m, at(18, 10)));
     assert!(!w.m_avoid_soko_push_loc(m, at(22, 10)), "no boulder there");
     assert!(!w.m_avoid_soko_push_loc(m, at(17, 10)));
@@ -762,7 +743,7 @@ fn where_a_pet_does_not_push() {
     set_trap(&mut w, there, TrapType::Web);
     w.mon_learns_traps(pet, TrapType::Web);
     assert!(!w.undesirable_disp(pet, there), "she has not seen it");
-    w.level.traps.get_mut(&there).unwrap().state = nethacked_types::TrapState::Revealed;
+    w.level.traps.get_mut(&there).unwrap().tseen = true;
     let avoids = (0..400).filter(|_| w.undesirable_disp(pet, there)).count();
     assert!((375..400).contains(&avoids), "39 of 40: {avoids}");
 }
@@ -1012,6 +993,7 @@ fn what_each_one_likes() {
         assert_eq!(likes(&mut w, species, kind), takes, "{species:?} {kind:?}");
     }
     w.current_branch = BranchId::Sokoban;
+    w.level.flags.sokoban_rules = true; // C: sp_lev.c lspo_level_flags
     assert!(!likes(&mut w, M::HILL_GIANT, K::BOULDER));
 }
 

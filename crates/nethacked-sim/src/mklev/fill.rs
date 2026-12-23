@@ -8,7 +8,6 @@ use nethacked_dungeon::Room;
 use nethacked_types::Coord;
 
 use super::create::{RoomArea, RoomSpec};
-use super::Scorr;
 use crate::events::GameEvent;
 use crate::mkobj::species::Mndx;
 use crate::world::SimulationWorld;
@@ -22,7 +21,7 @@ impl SimulationWorld {
     /// `makelevel`'s vault (mklev.c:1316-1342), where `makerooms` kept a place for one, or
     /// else in a rectangle still free; true when it made one.
     // C: mklev.c makelevel
-    pub(super) fn make_vault(&mut self, scorr: &mut Scorr, events: &mut Vec<GameEvent>) -> bool {
+    pub(super) fn make_vault(&mut self, events: &mut Vec<GameEvent>) -> bool {
         if self.move_ctx.vault_x == -1 {
             return false; // C do_vault()
         }
@@ -32,13 +31,13 @@ impl SimulationWorld {
             lowy: i32::from(self.move_ctx.vault_y),
             ddy: 1,
         };
-        if !self.check_vault(&mut a, scorr) {
-            if self.rnd_rect().is_none() || !self.create_room(RoomSpec::VAULT, scorr) {
+        if !self.check_vault(&mut a) {
+            if self.rnd_rect().is_none() || !self.create_room(RoomSpec::VAULT) {
                 return false;
             }
             a.lowx = i32::from(self.move_ctx.vault_x);
             a.lowy = i32::from(self.move_ctx.vault_y);
-            if !self.check_vault(&mut a, scorr) {
+            if !self.check_vault(&mut a) {
                 return false;
             }
         }
@@ -50,7 +49,7 @@ impl SimulationWorld {
         self.fill_special_room(idx, events);
         self.mk_knox_portal();
         if !self.level.no_teleport && self.rn2(3) == 0 {
-            self.makevtele(scorr, events);
+            self.makevtele(events);
         }
         true
     }
@@ -58,7 +57,7 @@ impl SimulationWorld {
     /// C `mk_knox_portal(x, y)`: on a level with no branch, Fort Ludios's portal in the vault
     /// a third of the time, below depth 10 and above Medusa.
     // not modelled: the portal, insert_branch and place_branch: the engine's Dungeons end
-    // above depth 10, and its Fort Ludios is entered apart (M6)
+    // above depth 10, and its Fort Ludios is entered apart (M6b)
     // C: mklev.c mk_knox_portal
     fn mk_knox_portal(&mut self) {
         if self.Is_branchlev(self.u_uz()).is_some() {
@@ -70,8 +69,8 @@ impl SimulationWorld {
 
     /// C `check_room(&gv.vault_x, &w, &gv.vault_y, &h, TRUE)`, which moves the vault's corner.
     // C: sp_lev.c check_room
-    fn check_vault(&mut self, a: &mut RoomArea, scorr: &Scorr) -> bool {
-        let ok = self.check_room(a, true, scorr);
+    fn check_vault(&mut self, a: &mut RoomArea) -> bool {
+        let ok = self.check_room(a, true);
         self.move_ctx.vault_x = a.lowx as i16;
         self.move_ctx.vault_y = a.lowy as i16;
         ok
@@ -80,7 +79,7 @@ impl SimulationWorld {
     /// `makelevel`'s special room of the level (mklev.c:1347-1375), deeper down of more kinds,
     /// each made by `do_mkroom`.
     // not modelled: wizard mode's SHOPTYPE (M8); Medusa's level, which the engine's levels
-    // are all above (M6)
+    // are all above (M6b)
     // C: mklev.c makelevel
     pub(super) fn mk_special_room(
         &mut self,
@@ -182,7 +181,7 @@ impl SimulationWorld {
                 self.vault_gold(&room);
             }
             // not modelled: fill_zoo, the monsters of a court, zoo, hive, nest, hall,
-            // morgue or barracks (M6)
+            // morgue or barracks (M6b)
         }
         let flags = &mut self.level.flags;
         match room.rtype {

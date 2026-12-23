@@ -17,7 +17,7 @@ class Defs(unittest.TestCase):
         self.assertEqual(o("not ported (M5b card H0)"), "M5b card H0")
         self.assertEqual(o("not modelled, card C1"), "card C1")
         self.assertEqual(o("not modelled (M7)"), "M7")
-        self.assertEqual(o("not modelled (M5c)"), "M5c")
+        self.assertEqual(o("not modelled (M6b)"), "M6b")
         self.assertEqual(o("not ported: F183"), "F183")
         self.assertEqual(o("not ported: T3"), "T3")
         self.assertEqual(o("not ported: GR11-2"), "GR11-2")

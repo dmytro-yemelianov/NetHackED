@@ -46,7 +46,7 @@ impl SimulationWorld {
             if self.you_hear().is_some() {
                 say(
                     events,
-                    &Messages::hear_loud_snap(self.unaware(), self.locale),
+                    &Messages::hear_loud_snap(self.hearing(), self.locale),
                 );
             }
             notcaught = true;
@@ -62,12 +62,33 @@ impl SimulationWorld {
             }
         }
         if notcaught {
-            // not modelled: snuff_candle (no returning candle, M7); ship_object
-            // down a hole and flooreffects (M6)
-            self.place_object_with(otmp, at, events);
-            self.stackobj(otmp, events);
-            // not modelled: "Splash!" or "Plop!" by weight() in water or lava
-            // (M6); a light it sheds (vision)
+            // not modelled: snuff_candle (no returning candle, M7)
+            if !self.ship_object(otmp, at, false, events) {
+                if self.flooreffects(otmp, at, "drop", events) {
+                    return;
+                }
+                self.place_object_with(otmp, at, events);
+                self.stackobj(otmp, events);
+            }
+            self.mtoss_splashes(otmp, at, events);
+            // not modelled: a light it sheds (M7)
+        }
+    }
+
+    /// `return_from_mtoss`'s "Splash!" or "Plop!" in water or lava.
+    // C: mthrowu.c return_from_mtoss
+    fn mtoss_splashes(
+        &self,
+        otmp: ItemId,
+        at: nethacked_types::Coord,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let tile = self.level.get_tile(at);
+        // C: && !is_flammable(otmp), and an aklys, of iron, never is
+        let liquid = tile.is_pool() || tile.is_lava();
+        if liquid && !self.deaf() && !self.plight.uinwater {
+            let heavy = self.arena.items[otmp].weight > 9;
+            say(events, Messages::splash_or_plop(heavy, self.locale));
         }
     }
 
@@ -122,8 +143,8 @@ impl SimulationWorld {
                 Messages::flies_back_hitting(&flies, &view, g, self.locale)
             }
             (false, _) if self.deaf() => return,
-            (false, false) => Messages::hear_land_near(self.unaware(), &view, self.locale),
-            (false, true) => Messages::hear_thud(self.unaware(), &view, self.locale),
+            (false, false) => Messages::hear_land_near(self.hearing(), &view, self.locale),
+            (false, true) => Messages::hear_thud(self.hearing(), &view, self.locale),
         };
         say(events, &line);
     }

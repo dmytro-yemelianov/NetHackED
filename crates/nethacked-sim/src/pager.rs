@@ -72,7 +72,7 @@ impl SimulationWorld {
             return self.posed_object(posed);
         }
         // not modelled: an object the map still shows and that is gone: the
-        // memory has its symbol, not its type (M6); buried objects (M7)
+        // memory has its symbol, not its type (M8); buried objects (M7)
         let is_shown = |id: &ItemId| self.map_glyph_of(*id).0 == shown;
         let id = self.arena.items_at_floor(at).into_iter().find(is_shown)?;
         if self.hallucination() {
@@ -274,7 +274,7 @@ impl SimulationWorld {
     fn stuck_in(&self, at: Coord) -> Option<StuckIn> {
         // not modelled: " (buried)" (M7); a tree, which no tile is (M8)
         match self.level.get_tile(at) {
-            Tile::Stone => Some(StuckIn::Stone),
+            Tile::Stone | Tile::SecretCorr => Some(StuckIn::Stone),
             Tile::Wall { .. } | Tile::SecretDoor { .. } => Some(StuckIn::Wall),
             door if closed_door(door) => Some(StuckIn::Door),
             pool if pool.is_pool() => Some(StuckIn::Water),

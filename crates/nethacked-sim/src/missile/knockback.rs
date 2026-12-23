@@ -7,7 +7,7 @@ use nethacked_data::items::objclass_of;
 use nethacked_data::mondata::{is_floater, is_flyer, unsolid};
 use nethacked_data::{ItemKindId as K, MonsterDef};
 use nethacked_i18n::monnam::{monnam_cap, y_monnam};
-use nethacked_i18n::Messages;
+use nethacked_i18n::{Messages, Squeeze};
 use nethacked_types::{Attack, AttackType, Coord, DamageType, ItemClass, Tile};
 
 use crate::events::GameEvent;
@@ -58,7 +58,7 @@ impl SimulationWorld {
     }
 
     /// C `is_art(obj, art)`.
-    fn is_art(&self, obj: Option<ItemId>, art: &str) -> bool {
+    pub(crate) fn is_art(&self, obj: Option<ItemId>, art: &str) -> bool {
         obj.is_some_and(|o| self.arena.items[o].artifact_id.as_deref() == Some(art))
     }
 
@@ -203,15 +203,20 @@ impl SimulationWorld {
     /// C `cant_squeeze_thru(&youmonst)`, nonzero.
     // not modelled: can_fog, the hero as fog (M7)
     // C: hack.c cant_squeeze_thru
-    pub(crate) fn hero_cant_squeeze_thru(&self, you: &MonsterDef, passes: bool) -> bool {
+    pub(crate) fn hero_cant_squeeze_thru(&self, you: &MonsterDef, passes: bool) -> Option<Squeeze> {
         use nethacked_data::mondata::{amorphous, bigmonst, is_whirly, noncorporeal, slithy};
         if passes {
-            return false;
+            return None;
         }
         let soft = amorphous(you) || is_whirly(you) || noncorporeal(you) || slithy(you);
+        if bigmonst(you) && !soft {
+            return Some(Squeeze::Body);
+        }
         // lugging too much junk? (WT_TOOMUCH_DIAGONAL)
-        let amt = self.inv_weight() + i64::from(self.hero_weight_capacity());
-        (bigmonst(you) && !soft) || amt > 600 || self.sokoban_rules()
+        if self.inv_weight() + i64::from(self.hero_weight_capacity()) > 600 {
+            return Some(Squeeze::Load);
+        }
+        self.sokoban_rules().then_some(Squeeze::Sokoban)
     }
 
     /// The tests of C `mhitm_knockback` between the step and the steadfast
@@ -333,10 +338,13 @@ impl SimulationWorld {
             if !u_agr {
                 *hitflags = *hitflags | MAttk::HIT;
             }
-            if self.arena.actors[mdef].is_dead {
+            // one that a trap took off the level lives, stunned by its flight
+            if self.arena.actors.get(mdef).is_some_and(|m| m.is_dead) {
                 *hitflags = *hitflags | MAttk::DEF_DIED;
             } else if self.rn2(4) == 0 {
-                self.arena.actors[mdef].mon.mstun = true;
+                if let Some(m) = self.arena.actors.get_mut(mdef) {
+                    m.mon.mstun = true;
+                }
             }
         }
         if !u_agr && self.arena.actors[magr].is_dead {

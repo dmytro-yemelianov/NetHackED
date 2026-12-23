@@ -250,7 +250,9 @@ fn build_cells(
             let c = Coord::new_unchecked(x, y);
             cells.push(if seen.contains(&c) {
                 let now = world.sight_of(c, piles.get(&c).copied(), poses.get(&c).copied());
-                build_cell(world, &now, true)
+                let gas = world.shown_region(c).is_some();
+                let cell = build_cell(world, &now, true);
+                Cell { gas, ..cell }
             } else {
                 let mut memory = world.level.last_seen.get(&c).cloned().unwrap_or_default();
                 // a trap she knows of without having seen its square
@@ -276,13 +278,12 @@ fn build_cell(world: &SimulationWorld, saw: &LastSeen, seen: bool) -> Cell {
         };
     };
     let (terrain, feature) = ground_view(&ground);
-    let open_pit = ground.sym as usize == cmap::S_pit;
     Cell {
         terrain: Some(terrain),
         seen,
         lit: ground.lit,
         feature,
-        trap: trap.or(open_pit.then_some(Trap::Pit)),
+        trap,
         objects,
         engraving: ground.engraving,
         gas: false,
@@ -378,6 +379,16 @@ fn trap_kind(kind: TrapType) -> Trap {
         TrapType::SleepingGas => Trap::SleepingGasTrap,
         TrapType::Rust => Trap::RustTrap,
         TrapType::Web => Trap::Web,
+        TrapType::SqueakyBoard => Trap::SqueakyBoard,
+        TrapType::BearTrap => Trap::BearTrap,
+        TrapType::Landmine => Trap::LandMine,
+        TrapType::RollingBoulder => Trap::RollingBoulderTrap,
+        TrapType::Hole => Trap::Hole,
+        TrapType::TrapDoor => Trap::TrapDoor,
+        TrapType::MagicPortal => Trap::MagicPortal,
+        TrapType::Statue => Trap::StatueTrap,
+        TrapType::Magic => Trap::MagicTrap,
+        TrapType::VibratingSquare => Trap::VibratingSquare,
     }
 }
 

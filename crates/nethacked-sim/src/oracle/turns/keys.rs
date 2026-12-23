@@ -2,9 +2,12 @@
 //! answers C was given, as the engine's action.
 
 use nethacked_core::{ActionAst, GoldUse, Reply, RunMode};
-use nethacked_types::{Coord, Direction};
+use nethacked_types::{Coord, Direction, RingHand, Tile};
 
-use crate::question::{MonsterQuestion, PendingQuestion, QuestionKind, QuestionRow};
+use crate::question::{
+    MonsterQuestion, PendingQuestion, QuestionKind, QuestionRow, TeleportQuestion, TeleportStage,
+    UntrapStage,
+};
 use crate::world::SimulationWorld;
 
 /// The step of the hero's key in C's direction letters.
@@ -50,16 +53,18 @@ pub(super) enum Command {
     Inventory,
 }
 
-/// The answers C was given in the group beside the first `yn`, which picks a command's object.
+/// The answers C was given in the group beside the first `yn`, which picks a command's object
+/// or its direction.
 pub(super) fn asked_replies(group: &[String]) -> Vec<String> {
-    let object = usize::from(group.iter().any(|g| g == "key d"));
+    const TAKES_ONE: [&str; 6] = ["key d", "key a", "key o", "key c", "ext dip", "ext untrap"];
+    let object = usize::from(group.iter().any(|g| TAKES_ONE.contains(&g.as_str())));
     let answers = group
         .iter()
         .filter(|g| ["yn ", "pick ", "line "].iter().any(|p| g.starts_with(p)));
     answers.skip(object).cloned().collect()
 }
 
-/// The next of C's `answers` as the reply to a pending question of a shop; `None` when none is
+/// The next of C's `answers` as the reply to a pending question of a shop, a dig or a lock; `None` when none is
 /// pending. C read Escape where it was given no more.
 pub(super) fn shop_reply<'a>(
     world: &SimulationWorld,
@@ -67,21 +72,42 @@ pub(super) fn shop_reply<'a>(
 ) -> Option<Reply> {
     let q = match &world.pending {
         Some(PendingQuestion::Pay(q)) => q,
-        Some(PendingQuestion::Sell(_)) => {
+        Some(PendingQuestion::Trap(_) | PendingQuestion::Feature(_)) => {
             return Some(match answers.next().map(String::as_str) {
-                Some("yn y" | "yn a") => Reply::Yes,
-                Some("yn n") => Reply::No,
-                _ => Reply::Quit,
+                Some("yn y") => Reply::Yes,
+                _ => Reply::No,
             });
+        }
+        // C takes `a` only where it offers "all"
+        Some(PendingQuestion::Lock(_) | PendingQuestion::Sell(_)) => return yes_no_quit(answers),
+        Some(PendingQuestion::Untrap(q)) if !matches!(q.stage, UntrapStage::Tool { .. }) => {
+            return yes_no_quit(answers)
         }
         Some(PendingQuestion::Monster(MonsterQuestion {
             kind: QuestionKind::Text,
             ..
         }))
-        | Some(PendingQuestion::Priest(_)) => {
+        | Some(PendingQuestion::Priest(_) | PendingQuestion::Call(_))
+        | Some(PendingQuestion::Teleport(TeleportQuestion {
+            stage: TeleportStage::Level { .. },
+            ..
+        })) => {
             // C's getlin, after the direction of a #chat
             let typed = answers.find_map(|a| a.strip_prefix("line "));
             return Some(typed.map_or(Reply::Quit, |line| Reply::Text(line.into())));
+        }
+        Some(PendingQuestion::Direction(_) | PendingQuestion::Untrap(_)) => {
+            let key = answers.next().and_then(|a| a.strip_prefix("yn "));
+            return Some(key.map_or(Reply::Quit, |k| Reply::Text(k.into())));
+        }
+        Some(PendingQuestion::Teleport(_)) => {
+            let yes = answers.next().is_some_and(|a| a == "yn y");
+            return Some(if yes { Reply::Yes } else { Reply::No });
+        }
+        Some(PendingQuestion::Position(_)) => {
+            let at = answers.find_map(|a| a.strip_prefix("at ")?.split_once(' '));
+            let at = at.and_then(|(x, y)| Coord::new(x.parse().ok()?, y.parse().ok()?));
+            return Some(at.map_or(Reply::Quit, Reply::Position));
         }
         _ => return None,
     };
@@ -91,6 +117,15 @@ pub(super) fn shop_reply<'a>(
     let picked = |(_, r): &(usize, &QuestionRow)| letters.contains(r.letter);
     let rows = q.rows.iter().enumerate().filter(picked);
     Some(Reply::Picks(rows.map(|(i, _)| (i, 0)).collect()))
+}
+
+/// C `ynq`'s answer, where `a` is "all".
+fn yes_no_quit<'a>(answers: &mut impl Iterator<Item = &'a String>) -> Option<Reply> {
+    Some(match answers.next().map(String::as_str) {
+        Some("yn y" | "yn a") => Reply::Yes,
+        Some("yn n") => Reply::No,
+        _ => Reply::Quit,
+    })
 }
 
 /// The recorded keys of one command as the engine's action; the count (digits) is returned too.
@@ -143,25 +178,72 @@ fn action_of(
         // C `doddrop`: her coins alone from its menu are `d` and `$`
         "D" if answers == ["pick $"] => ActionAst::Gold(GoldUse::Drop { count: None }),
         "p" => ActionAst::Pay,
-        "c" | "#" => at_direction(key, answers, hero)?,
-        "E" | "w" | "t" | "a" | "q" | "r" | "e" | "d" | "z" => item_action(key, answers, world)?,
+        "^T" => ActionAst::Teleport,
+        "#" if !aimed(answers) => extended(answers, world)?,
+        "o" | "c" | "#" | "^D" => at_direction(key, answers, hero)?,
+        "q" if drinks_here(answers, world) => ActionAst::Quaff(None),
+        "E" | "w" | "t" | "a" | "q" | "r" | "e" | "d" | "z" | "P" => {
+            item_action(key, answers, world)?
+        }
         other => return Err(format!("key {other:?} has no action in replay_turns")),
     };
     Ok((Command::Act(action), count))
 }
 
-/// The commands that ask for a direction: `c`, and `#` with `ext chat`.
-// C: lock.c doclose; sounds.c dochat
+/// `q` of a hero who was asked for no potion: she drank from where she stood, or has none.
+// C: potion.c dodrink
+fn drinks_here(answers: &[&str], world: &SimulationWorld) -> bool {
+    let here = world.level.get_tile(world.hero_coord());
+    let feature = matches!(here, Tile::Fountain { .. } | Tile::Sink { .. });
+    answers.is_empty() || (feature && answers[0] == "yn y")
+}
+
+/// The commands of `#` that ask for a direction.
+fn aimed(answers: &[&str]) -> bool {
+    matches!(answers.first(), Some(&"ext chat" | &"ext untrap"))
+}
+
+/// The commands of `#` that ask for no direction.
+// C: sit.c dosit; potion.c dodip; lock.c doforce
+fn extended(answers: &[&str], world: &SimulationWorld) -> Result<ActionAst, String> {
+    match answers {
+        ["ext sit", ..] => Ok(ActionAst::Sit),
+        ["ext force", ..] => Ok(ActionAst::Force),
+        // her hands, `-`, have no index
+        ["ext dip", object, ..] if *object != "yn -" => {
+            let of =
+                |id: &_| object.strip_prefix("yn ") == Some(&world.inv_letter(*id).to_string());
+            let item_index = world.invent().iter().position(of);
+            Ok(ActionAst::Dip {
+                item_index: item_index.ok_or(format!("no item {object:?}"))?,
+                into_water: None,
+            })
+        }
+        other => Err(format!("key \"#\" {other:?} has no action in replay_turns")),
+    }
+}
+
+/// The commands that ask for a direction: `o`, `c`, `^D`, and `#` with `ext chat` or
+/// `ext untrap`.
+// C: lock.c doopen, doclose; dokick.c dokick; sounds.c dochat; trap.c dountrap
 fn at_direction(key: &str, answers: &[&str], hero: Coord) -> Result<ActionAst, String> {
     let asked = answers.iter().find_map(|a| a.strip_prefix("yn "));
-    let (dir, (dx, dy)) = asked.and_then(direction).ok_or("no direction")?;
-    match answers.first() {
-        Some(&"ext chat") if key == "#" => Ok(ActionAst::Chat(dir)),
-        _ if key == "c" => Ok(ActionAst::CloseDoor(Coord::new_unchecked(
-            (hero.x as i64 + dx) as usize,
-            (hero.y as i64 + dy) as usize,
-        ))),
-        other => Err(format!("key \"#\" {other:?} has no action in replay_turns")),
+    let toward = asked.and_then(direction);
+    if let (Some(&"ext chat"), "#", Some((dir, _))) = (answers.first(), key, toward) {
+        return Ok(ActionAst::Chat(dir));
+    }
+    let (dx, dy) = match toward {
+        Some((_, step)) => step,
+        None if asked == Some(".") => (0, 0),
+        None => return Err("no direction".into()),
+    };
+    let at = Coord::new_unchecked((hero.x as i64 + dx) as usize, (hero.y as i64 + dy) as usize);
+    match (key, answers.first()) {
+        ("o", _) => Ok(ActionAst::OpenDoor(at)),
+        ("^D", _) => Ok(ActionAst::Kick(at)),
+        ("c", _) => Ok(ActionAst::CloseDoor(at)),
+        (_, Some(&"ext untrap")) => Ok(ActionAst::Untrap(at)),
+        (_, other) => Err(format!("key \"#\" {other:?} has no action in replay_turns")),
     }
 }
 
@@ -171,8 +253,19 @@ const PICK_KEYS: [&str; 4] = ["key .", "key ,", "key ;", "key :"];
 /// A group of `_` (travel) whose cursor has not picked its square yet: the keys that move the
 /// cursor are the command's.
 pub(super) fn travel_picking(group: &[String]) -> bool {
-    group.first().is_some_and(|g| g == "key _")
-        && !group[1..].iter().any(|g| PICK_KEYS.contains(&g.as_str()))
+    group.first().is_some_and(|g| g == "key _") && !picked(&group[1..])
+}
+
+/// One of the cursor's keys in `group` picked its square.
+pub(super) fn picked(group: &[String]) -> bool {
+    group.iter().any(|g| PICK_KEYS.contains(&g.as_str()))
+}
+
+/// The square C's cursor picked to teleport to, as an answer: the hero's after the command (the
+/// cursor's keys are the frontend's).
+pub(super) fn cursor_reply(exp: &SimulationWorld) -> String {
+    let at = exp.hero_coord();
+    format!("at {} {}", at.x, at.y)
 }
 
 /// The action of a group of `_`: travel to the square C's cursor picked, the hero's `u.tx`,
@@ -203,7 +296,29 @@ pub(super) fn group_action(
     action_of(&keys, &answers, world)
 }
 
-/// The item commands (`E`, `w`, `t`, `a`, `q`, `r`, `e`, `d`, `z`) with the answers C was given.
+/// The answer to "Which ring-finger, Right or Left?".
+// C: do_wear.c accessory_or_armor_on
+fn ring_finger(answer: Option<char>) -> Option<RingHand> {
+    match answer {
+        Some('l') => Some(RingHand::Left),
+        Some('r') => Some(RingHand::Right),
+        _ => None,
+    }
+}
+
+/// `E-`: the text C was given, written with the fingers.
+// C: engrave.c doengrave
+fn engrave_in_dust(answers: &[&str]) -> Result<ActionAst, String> {
+    let text = (answers.iter())
+        .find_map(|a| a.strip_prefix("line "))
+        .ok_or("no text")?;
+    Ok(ActionAst::Engrave {
+        text: text.to_string(),
+        medium: nethacked_core::EngravingMedium::Dust(1),
+    })
+}
+
+/// The item commands (`E`, `w`, `t`, `a`, `q`, `r`, `e`, `d`, `z`, `P`) with the answers C was given.
 // C: engrave.c doengrave; wield.c dowield; dothrow.c dothrow; apply.c doapply; potion.c dodrink; zap.c dozap
 fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<ActionAst, String> {
     let letter = |a: Option<&&str>| {
@@ -220,42 +335,38 @@ fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<A
         "w" if letter(answers.first()) == Some('-') => ActionAst::WieldHands,
         "w" => ActionAst::Wield(item(letter(answers.first()))?),
         "a" => ActionAst::Apply(item(letter(answers.first()))?),
-        "q" => ActionAst::Quaff(item(letter(answers.first()))?),
+        "q" => ActionAst::Quaff(Some(item(letter(answers.first()))?)),
         "r" => ActionAst::Read(item(letter(answers.first()))?),
         "e" => ActionAst::Eat(item(letter(answers.first()))?),
         "d" if letter(answers.first()) == Some('$') => {
             ActionAst::Gold(GoldUse::Drop { count: None })
         }
+        "P" => ActionAst::PutOn {
+            item: item(letter(answers.first()))?,
+            hand: ring_finger(letter(answers.get(1))),
+        },
         "d" => ActionAst::Drop(item(letter(answers.first()))?),
         // C `getdir`'s up and down have no action
         "z" => ActionAst::ZapSelectedWand {
             item_index: item(letter(answers.first()))? as u32,
             expected_item: None,
             dir: (answers.get(1).and_then(|a| a.strip_prefix("yn ")))
-                .and_then(direction)
-                .ok_or("key \"z\" up or down has no action in replay_turns")?
-                .0,
+                .and_then(|key| match key {
+                    "." => Some(Direction::None), // at herself
+                    key => direction(key).map(|(dir, _)| dir),
+                })
+                .ok_or("key \"z\" up or down has no action in replay_turns")?,
             energy: nethacked_core::energy::NORMAL_SPEED,
         },
         "t" => ActionAst::Throw {
             item: item(letter(answers.first()))?,
             count: None,
             shotlimit: None,
-            dir: answers
-                .get(1)
-                .and_then(|a| a.strip_prefix("yn "))
+            dir: (answers.get(1).and_then(|a| a.strip_prefix("yn ")))
                 .and_then(direction)
                 .map(|d| d.0),
         },
-        "E" if letter(answers.first()) == Some('-') => {
-            let text = (answers.iter())
-                .find_map(|a| a.strip_prefix("line "))
-                .ok_or("no text")?;
-            ActionAst::Engrave {
-                text: text.to_string(),
-                medium: nethacked_core::EngravingMedium::Dust(1),
-            }
-        }
+        "E" if letter(answers.first()) == Some('-') => engrave_in_dust(answers)?,
         other => {
             return Err(format!(
                 "key {other:?} with these answers has no action in replay_turns"

@@ -1,5 +1,7 @@
 //! The timers themselves and their queue, in C's `insert_timer` order.
 
+use nethacked_types::Coord;
+
 use super::*;
 
 /// Callback identity, independent of species and display name.
@@ -7,6 +9,14 @@ use super::*;
 pub enum ObjectTimerKind {
     RotCorpse,
     ReviveMonster,
+    /// C `ROT_ORGANIC`: a buried object rots away.
+    RotOrganic,
+    /// C `ZOMBIFY_MON`.
+    ZombifyMon,
+    /// C `MELT_ICE_AWAY`, the one timer of a square.
+    MeltIceAway,
+    // not modelled: BURN_OBJECT, HATCH_EGG, FIG_TRANSFORM and SHRINK_GLOB,
+    // which no caller starts (M7)
 }
 
 /// Cache scope disambiguates historical handles shared by saved levels.
@@ -18,6 +28,21 @@ pub enum ObjectTimerTarget {
         depth: usize,
         item: ItemId,
     },
+    /// A square of the current level (C `TIMER_LEVEL`).
+    Spot(Coord),
+    /// A square of a level the hero has left.
+    CachedSpot {
+        branch: BranchId,
+        depth: usize,
+        at: Coord,
+    },
+}
+
+impl ObjectTimerTarget {
+    /// On the current level, or with the hero.
+    fn is_active(self) -> bool {
+        matches!(self, Self::Active(_) | Self::Spot(_))
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -63,9 +88,10 @@ impl ObjectTimerQueue {
 
     /// Remove the first active due entry, preserving cached entries and tie order.
     pub(crate) fn pop_due_active(&mut self, turn: u64) -> Option<ObjectTimer> {
-        let index = self.entries.iter().position(|timer| {
-            timer.due <= turn && matches!(timer.target, ObjectTimerTarget::Active(_))
-        })?;
+        let index = self
+            .entries
+            .iter()
+            .position(|timer| timer.due <= turn && timer.target.is_active())?;
         Some(self.entries.remove(index))
     }
 
@@ -130,7 +156,8 @@ impl ObjectTimerQueue {
     }
 
     /// Level residency: retarget active timers on items leaving the live
-    /// level to cached targets keyed by the stored level.
+    /// level, and those of its squares, to cached targets keyed by the stored
+    /// level.
     pub(crate) fn cache_active_targets(
         &mut self,
         branch: BranchId,
@@ -138,14 +165,18 @@ impl ObjectTimerQueue {
         items: &[ItemId],
     ) {
         for timer in &mut self.entries {
-            if let ObjectTimerTarget::Active(item) = timer.target {
-                if items.contains(&item) {
+            match timer.target {
+                ObjectTimerTarget::Active(item) if items.contains(&item) => {
                     timer.target = ObjectTimerTarget::Cached {
                         branch,
                         depth,
                         item,
                     };
                 }
+                ObjectTimerTarget::Spot(at) => {
+                    timer.target = ObjectTimerTarget::CachedSpot { branch, depth, at };
+                }
+                _ => {}
             }
         }
     }
@@ -163,22 +194,26 @@ impl ObjectTimerQueue {
         let saved = std::mem::take(&mut self.entries);
         let mut restored = Vec::new();
         for mut timer in saved {
-            if let ObjectTimerTarget::Cached {
-                branch: b,
-                depth: d,
-                item,
-            } = timer.target
-            {
-                if (b, d) == (branch, depth) {
-                    let Some(new) = lookup(item) else {
-                        continue;
-                    };
-                    timer.target = ObjectTimerTarget::Active(new);
-                    restored.push(timer);
+            timer.target = match timer.target {
+                ObjectTimerTarget::Cached {
+                    branch: b,
+                    depth: d,
+                    item,
+                } if (b, d) == (branch, depth) => match lookup(item) {
+                    Some(new) => ObjectTimerTarget::Active(new),
+                    None => continue,
+                },
+                ObjectTimerTarget::CachedSpot {
+                    branch: b,
+                    depth: d,
+                    at,
+                } if (b, d) == (branch, depth) => ObjectTimerTarget::Spot(at),
+                _ => {
+                    self.entries.push(timer);
                     continue;
                 }
-            }
-            self.entries.push(timer);
+            };
+            restored.push(timer);
         }
         for timer in restored {
             self.insert(timer);

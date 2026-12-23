@@ -58,6 +58,7 @@ impl SimulationWorld {
         }
         let how_lost = std::mem::replace(&mut item.obj.how_lost, HowLost::None);
         let obj_was_thrown = how_lost == HowLost::Thrown;
+        self.obj_timer_checks(obj); // C: mkobj.c remove_object, off the ice
         self.addinv_core1(obj, events);
         // merge with quiver in preference to any other inventory slot
         let pack = self.uquiver().into_iter().chain(self.invent());
@@ -97,7 +98,7 @@ impl SimulationWorld {
     /// The side effects of `obj` before it joins the pack. `u.uhave` is read
     /// from the pack itself.
     // not modelled: the achievements (M8)
-    // not modelled: the prizes' `nomerge` (M6)
+    // not modelled: the prizes' `nomerge` (M6b)
     // not modelled: an artifact's `set_artifact_intrinsic`, `artitouch`'s
     // text (M7)
     // C: invent.c addinv_core1
@@ -255,7 +256,7 @@ impl SimulationWorld {
             say(events, &line);
         }
         self.arena.items[obj].obj.nomerge = false;
-        if self.can_reach_floor() || self.plight.uswallow {
+        if self.can_reach_floor(true) || self.plight.uswallow {
             self.dropx(obj, events);
         } else {
             self.freeinv(obj);

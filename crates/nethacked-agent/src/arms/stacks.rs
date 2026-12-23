@@ -23,7 +23,7 @@ impl AgentSession {
     /// `,`: one object is picked up at once, of a pile the hero picks. With a
     /// count before the command, `n_or_more`: the stacks that have so many,
     /// and that many of one; inside an engulfer, of its belongings. The engine
-    /// says what stops her. Not modelled: `all_but_uchain` (M6), the old
+    /// says what stops her. Not modelled: `all_but_uchain` (M7), the old
     /// style interface (M8).
     // C: hack.c dopickup; pickup.c pickup, n_or_more
     pub(crate) fn pick_up(&mut self, answers: &mut Answers) -> Arm {
@@ -31,7 +31,7 @@ impl AgentSession {
         let w = self.world_mut();
         let pile = w.pickup_pile();
         let inside = w.engulfer().is_some(); // C pickup_checks, loot_mon
-        if pile.is_empty() || (!inside && !w.can_reach_floor()) {
+        if pile.is_empty() || (!inside && !w.can_reach_floor_here()) {
             return Ok(Plan::Act(ActionAst::PickUp));
         }
         let (title, how) = match count {

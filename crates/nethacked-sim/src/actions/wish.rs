@@ -8,7 +8,7 @@ use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::{ActionAst, Reply};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_i18n::Messages;
-use nethacked_types::{Buc, Direction, ItemClass, Tile};
+use nethacked_types::{Buc, Direction, ItemClass};
 
 use super::{wand::Selection, wand_legacy};
 use crate::events::GameEvent;
@@ -75,10 +75,10 @@ impl SimulationWorld {
         if deadly {
             self.arena.items[otmp].obj.wishedfor = true;
         }
-        // not modelled: "slip", on the air level and in the water (M6)
         let inside = self.plight.uswallow;
-        let away = !inside && self.no_floor_here();
-        let verb = Messages::wish_falls_verb(away, deadly, self.locale);
+        let slips = self.is_airlevel() || self.plight.uinwater;
+        let away = !inside && (self.is_airlevel() || self.is_waterlevel() || self.no_floor_here());
+        let verb = Messages::wish_falls_verb(away, slips, deadly, self.locale);
         let it = self.aobjnam_observe(otmp, Some(verb));
         let oops = match inside {
             true => Messages::wish_out_of_reach(&it, self.locale),
@@ -93,16 +93,9 @@ impl SimulationWorld {
     /// ice or a drawbridge, where what falls does not stay with the hero.
     // C: zap.c makewish
     fn no_floor_here(&self) -> bool {
-        matches!(
-            self.level.get_tile(self.hero_coord()),
-            Tile::Stone
-                | Tile::Wall { .. }
-                | Tile::SecretDoor { .. }
-                | Tile::Drawbridge { .. }
-                | Tile::Moat
-                | Tile::Pool { .. }
-                | Tile::Lava
-        )
+        let tile = self.level.get_tile(self.hero_coord());
+        // IRONBARS is 22, ICE 33
+        tile.typ() < 22 || tile.typ() >= 33
     }
 
     /// What C does after `makewish` returns, and the time of the command.
@@ -114,6 +107,8 @@ impl SimulationWorld {
                 wand_legacy::turn_to_dust(self, wand, events);
             }
             WishGiver::Lamp => self.makeknown(K::MAGIC_LAMP),
+            WishGiver::Throne(at) => self.throne_may_vanish(at, events),
+            WishGiver::VladsThrone(at) => self.throne_disintegrates(at, events),
         }
         self.scheduler.hero_act(NORMAL_SPEED);
     }
@@ -151,7 +146,7 @@ impl SimulationWorld {
         events
     }
 
-    /// The rub that waits for the wield before it, once the hero can act: her next command.
+    /// The rub, or the pick or the axe she applies, that waits for the wield before it, once the hero can act: her next command.
     // C: cmd.c rhack, cmdq_pop; invent.c getobj, the object from the queue
     pub(super) fn run_canned(&mut self, events: &mut Vec<GameEvent>) {
         if !self.hero_in_play() || self.hero_helpless() || self.pending.is_some() {
@@ -161,7 +156,12 @@ impl SimulationWorld {
             return;
         };
         if let Some(idx) = self.invent().iter().position(|&id| id == obj) {
-            events.extend(self.step_player_action(ActionAst::Rub(idx)));
+            let action = if self.is_pick(obj) || self.is_axe(obj) {
+                ActionAst::Apply(idx)
+            } else {
+                ActionAst::Rub(idx)
+            };
+            events.extend(self.step_player_action(action));
         }
     }
 

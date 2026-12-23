@@ -34,6 +34,8 @@ mod keys;
 mod modals;
 mod pager;
 mod prompts;
+#[cfg(test)]
+mod question_tests;
 mod render;
 mod saves;
 

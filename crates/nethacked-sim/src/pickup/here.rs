@@ -14,7 +14,8 @@ impl SimulationWorld {
     /// C `pickup(1)` with `flags.pickup` off: the hero who arrives looks at
     /// what lies here. The lines of a pile's window are returned.
     // not modelled: describe_decor of a hero who cannot reach the floor,
-    // which reads `iflags.prev_decor`, and autopick inside an engulfer (M8)
+    // which reads `iflags.prev_decor`, `uteetering_at_seen_pit` and
+    // `uescaped_shaft`, asked only with `flags.pickup` on, and autopick inside an engulfer (M8)
     // not modelled: a hero in the form of a hider hides under what is left
     // (`hideunder`) (M7)
     // C: pickup.c pickup
@@ -28,10 +29,10 @@ impl SimulationWorld {
         }
         let here = self.hero_coord();
         let tile = self.level.get_tile(here);
-        let sunk = matches!(tile, Tile::Lava | Tile::Moat | Tile::Pool { frozen: false });
+        let sunk = tile.is_lava() || (tile.is_pool() && !self.plight.uinwater);
         let pile = self.arena.items_at_floor(here);
         // no auto-pick if no-pick move, nothing there, or in a pool
-        if self.move_ctx.nopick || pile.is_empty() || sunk || !self.can_reach_floor() {
+        if self.move_ctx.nopick || pile.is_empty() || sunk || !self.can_reach_floor_here() {
             self.read_engr_at(here, events);
             return Vec::new();
         }
@@ -76,12 +77,13 @@ impl SimulationWorld {
             EngravingMedium::Carved(_) => ("engrave", true),
             EngravingMedium::Burned => ("burn", true),
             EngravingMedium::Marked(_) => ("mark", false),
+            EngravingMedium::Headstone => ("engrave", true),
         };
         let blind = self.blind();
-        if blind && !(felt && self.can_reach_floor()) {
+        if blind && !(felt && self.can_reach_floor(true)) {
             return;
         }
-        let ice = matches!(self.level.get_tile(c), Tile::Pool { frozen: true });
+        let ice = matches!(self.level.get_tile(c), Tile::Ice { .. });
         let loc = self.locale;
         say(
             events,

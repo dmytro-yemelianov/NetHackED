@@ -514,3 +514,73 @@ From `scripts/plan/pipeline_metrics.py --since 2026-12-22T02:35:36Z` over this s
 - **The engine had no finding; the clients and the records had all 16.** Four of them were one gap: the first-person scene read the live level where C shows the hero's memory.
 - **An edit by the orchestrator passed its tests and failed clippy** (`dogmove.rs`), and a card's agent found it on its own base. A hand edit of the engine needs `cargo clippy` before its commit, as a card's does.
 - **A `check-all.sh` started before the last two merges was stopped after 2 failures.** Both were real and cheap to find early; its remaining steps would have had to run again on the final tree.
+
+## Gate 0 of M6a (2026-12-22)
+
+At list prices, by `pipeline_metrics.py`; the orchestrator is not measured here.
+
+| Group | Agents | Dollars | Requests | Note |
+|---|---:|---:|---:|---|
+| Review of the plan and spec (Opus) | 8 | 8.9 | 65 | 42 findings before any code |
+| K0, X1, O1, X2 (Sonnet) | 4 | 13.8 | 425 | tiles and stubs, 265 traces, their loader |
+| H0 (Opus) | 1 | 11.1 | 97 | 55 helpers and C's timer queue |
+| Review of the gate | 8 | 9.5 | 75 | 19 findings, 17 rows, none refuted |
+| Repairs: Y1 (Opus), O2 (Sonnet) | 2 | 3.4 | 63 | 17 rows, 20 active minutes at most |
+
+- **No row of the review was a stub called at the wrong place**, the main fault of M5c's waves 0 and 1: the port of the callee now makes the call.
+- **A branch that climbs was the one fault with several faces** (Sokoban, Vlad's Tower): the engine counts its levels from the entry, C from the top. A helper that compares level numbers needs a test there.
+- **Three script tests failed on the merged tree.** Two were old faults that no CI step ran until K0; the third was a table that a recording run overwrote. A tool that writes a shared table keeps the rows it does not own.
+
+## Gate 1 of M6a (2026-12-22)
+
+At list prices, by `pipeline_metrics.py`, from the tag of gate 0 to the run of `check-all.sh`.
+
+| Group | Agents | Dollars | Requests | Note |
+|---|---:|---:|---:|---|
+| Ports of wave 1 (Opus) | 5 | 73.8 | 695 | 8,981 C lines, 42 to 152 active minutes each |
+| Review of the gate | 8 | 13.0 | 91 | 30 findings, 27 rows, one refuted |
+| Repairs: Y2, Y3 (Opus), I1 (Sonnet) | 3 | 14.0 | 212 | 27 rows, one of them in part, and the gate's shared tests |
+| Rows and pages (Haiku) | 1 | 0.1 | 54 | 25 rows, 44 script checks |
+| The orchestrator | 1 | 12.7 | 138 | |
+
+- **A thousand C lines cost 8.2 dollars; in wave 1 of M5c they cost 18.9** (164 dollars, 8.7 thousand lines).
+- **A stop table that cannot fail proves nothing.** 8 of the 14 rows of the water replays passed whatever the engine did. A row now names the exact count and a word of the difference, and an unused row fails.
+- **`feeltrap` was missing at eight places and no card owned it**; `dosinkfall` had no owner either. Before a wave starts, each function its cards call needs a port or an owner.
+- **The `map:` lines of two reports were refused whole**: short paths, and local names for arguments. The tool wants the path from the root and `{0}`.
+- **One cause is still open** (GR19-26): what moved seeds 2 and 3 a second time in the merge. Four builds did not find it.
+
+## Gate 2 of M6a (2026-12-22)
+
+At list prices, by `pipeline_metrics.py`, from the tag of gate 1 to the start of wave 3.
+
+| Group | Agents | Dollars | Active minutes | Note |
+|---|---:|---:|---:|---|
+| Ports of wave 2: D2, F1 and F2, L1 and T4 (Opus) | 3 | 39.7 | 56 to 86 each | digging and falling, fountains and thrones, locks and traps undone |
+| Review of the gate | 8 | 10.6 | 1 to 5 each | 18 findings, 16 rows, one refuted, one double |
+| Repairs: Y4 (Opus), I2 (Sonnet) | 2 | 4.3 | 21 and 23 | 16 rows and the gate's shared tests |
+| Rows and pages (Haiku) | 1 | under 0.1 | 8 | 18 rows, 29 map lines |
+| The orchestrator | 1 | 10.5 | | |
+
+- **The worst defect was a reset that no card owned.** C's `reset_occupations` is called by the step, the drop and the engulfer; the card of the locks ported the lock and left the three callers. A context that lives over turns needs its callers named in the card.
+- **`call_tree.py --calls` and `--seams-check` found 40 differences after the merge, and none was a missing behaviour**: markers without the callee in backticks, and helpers without a tag of the C function they stand for.
+- **A test was enabled and committed without a run, and cost one full check.** An `#[ignore]` that comes off is a change of a test: run it before the commit.
+- **`trial_merge.sh` builds the workspace anew in a temporary folder** (6 GB). For conflicts alone, `git merge-tree --write-tree` answers in a second.
+
+## Gate 3 of M6a (2026-12-22)
+
+At list prices, by `pipeline_metrics.py`, from the tag of gate 2 to the last full check.
+
+| Group | Agents | Dollars | Active minutes | Note |
+|---|---:|---:|---:|---|
+| Q1 (Opus) | 1 | 14.3 | 105 | the markers of M6 without an owner |
+| A1 and its repair, N1, B1, Z1 (Sonnet) | 5 | 7.4 | 11 to 41 each | the clients and the cleaning |
+| A0 (Sonnet) | 1 | 0.6 | 9 | MCP over a port |
+| LU1 (Sonnet) | 1 | 2.7 | 22 | the Lua interpreter of M6b, on its own lane |
+| Final review, four finders and four refuters | 8 | 8.3 | 1 to 5 each | 16 findings, 13 rows, none refuted |
+| Final repairs: Y5 (Opus), I3 (Sonnet) | 2 | 2.5 | 13 and 23 | 11 rows; one is left to M8, one was the orchestrator's |
+| The orchestrator | 1 | 9.8 | | |
+
+- **Two of the 13 rows were in the engine, the other 11 in the clients and the records**, as in M5c. The one of high severity was a client's: publishing an old action in a schema made its test-only argument public.
+- **17 of the 18 rows the spec planned as ✅ stayed 🟡**: each names a part of a later milestone (steeds, the ball and chain). A plan's exit table has to subtract what the plan itself defers.
+- **One C flag had become two fields, and the next caller set neither** (`u.umoved`). A field of ours that holds half of a C variable is a gap waiting for its third writer.
+- **The disk stopped the work for some minutes**: builds of another project's session filled it. A full check needs 7 GB free before it starts.

@@ -1,0 +1,16 @@
+; ftn-gem: drinking from a fountain: a gem in the water
+@turns
+@timeout 6
+@retry 1
+@seed 11
+@nowizard
+@want ^msg [^\n]*(spot a gem)
+yn-default y
+setup
+probe
+log on
+key q
+yn y
+key s
+log off
+probe

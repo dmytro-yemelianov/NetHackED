@@ -27,7 +27,7 @@ pub(super) fn backfire_world(
     backfire: wand::Backfire,
     events: &mut Vec<GameEvent>,
 ) -> BackfireEnd {
-    // not modelled: `otmp->in_use = TRUE` (no in_use flag) (M6)
+    // not modelled: `otmp->in_use = TRUE` (no in_use flag) (M7)
     let text = world.suddenly_explodes(backfire.wand);
     events.push(GameEvent::LogMessage { text });
     // zap.c:2611 `d(otmp->spe + 2, 6)` over the post-charge spe.

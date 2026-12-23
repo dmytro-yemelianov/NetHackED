@@ -10,7 +10,7 @@ use nethacked_sim::ActionAst;
 use serde_json::{json, Value};
 
 fn dev() -> AgentSession {
-    let mut s = AgentSession::new(4).unwrap();
+    let mut s = AgentSession::new(15).unwrap();
     s.set_dev(true);
     s
 }

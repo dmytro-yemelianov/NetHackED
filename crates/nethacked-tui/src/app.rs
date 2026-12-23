@@ -21,6 +21,7 @@ use nethacked_agent::{
     Command, Prompt, PromptKind, Reply,
 };
 use nethacked_i18n::{t, Locale, Messages};
+use nethacked_sim::Coord;
 use std::io::{self, Stdout};
 use std::path::PathBuf;
 
@@ -340,15 +341,26 @@ fn ask_key(stdout: &mut Stdout, app: &App, prompt: &Prompt) -> io::Result<Answer
     }
 }
 
-/// C `getpos`: a cursor on the map, starting where the engine says.
+/// C `getpos` of a command's prompt.
 fn ask_position(stdout: &mut Stdout, app: &App, prompt: &Prompt) -> io::Result<Answer> {
-    let mut cursor = app.session.cursor_start(&prompt.id);
+    let start = app.session.cursor_start(&prompt.id);
+    let picked = pick_position(stdout, app, &prompt.text, start)?;
+    Ok(picked.map_or(Answer::Cancel, Answer::Position))
+}
+
+/// C `getpos`: a cursor on the map from `cursor`; `None` for an escape.
+fn pick_position(
+    stdout: &mut Stdout,
+    app: &App,
+    text: &str,
+    mut cursor: Coord,
+) -> io::Result<Option<Coord>> {
     loop {
-        render(stdout, &app.session, &prompt.text, app.seed, Some(cursor))?;
+        render(stdout, &app.session, text, app.seed, Some(cursor))?;
         match position_step(cursor, read_key(stdout)?) {
             PosStep::Moved(to) => cursor = to,
-            PosStep::Picked(at) => return Ok(Answer::Position(at)),
-            PosStep::Cancelled => return Ok(Answer::Cancel),
+            PosStep::Picked(at) => return Ok(Some(at)),
+            PosStep::Cancelled => return Ok(None),
         }
     }
 }

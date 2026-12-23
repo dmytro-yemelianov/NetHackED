@@ -2,7 +2,7 @@
 # Two refusals (docs/findings.md F98):
 #  - a push of any refs/tags/m<n>[<letter>]-gate-* (m5-gate-1, m5b-gate-1) or refs/tags/v*: tags are the owner's and the
 #    orchestrator's, made by hand: NETHACKED_TAG_PUSH=1 git push <remote> <tag>;
-#  - a push to refs/heads/feat/* or refs/heads/main of a head that has no stamp of a passed
+#  - a push to refs/heads/feat/*, refs/heads/up/* or refs/heads/main of a head that has no stamp of a passed
 #    scripts/check-all.sh (<git common dir>/nethacked-checked/<sha>, written by a full
 #    run on a clean tree): run scripts/check-all.sh, or NETHACKED_PUSH_UNCHECKED=1 git push ...
 # Deleting a ref is not refused. A fault of the hook itself only warns. `git push --no-verify`
@@ -21,7 +21,7 @@ while read -r lref lsha rref rsha; do
         echo "  by hand: NETHACKED_TAG_PUSH=1 git push <remote> ${rref#refs/tags/}" >&2
         bad=1
       fi ;;
-    refs/heads/feat/*|refs/heads/main)
+    refs/heads/feat/*|refs/heads/up/*|refs/heads/main)
       if [ "${NETHACKED_PUSH_UNCHECKED:-}" != 1 ] && [ ! -f "$common/nethacked-checked/$lsha" ]; then
         echo "$name: refusing to push ${rref#refs/heads/} at ${lsha:0:12}: no stamp of a passed scripts/check-all.sh." >&2
         echo "  run scripts/check-all.sh on a clean tree at that commit (it writes the stamp),"  >&2

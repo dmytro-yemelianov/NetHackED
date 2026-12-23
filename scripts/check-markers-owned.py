@@ -5,7 +5,7 @@
 
 A marker is a plain `//` comment line (not `///` or `//!`) of crates/**/*.rs that says `not modelled` or `not ported`. Its owner is
 named in that line or in the comment lines right after it: an F, GR or T row of docs/findings.md
-(`F183`, `GR11-2`, `T3`), a card of the newest plan (`### Task S9:`), or a later milestone (M5c to M8).
+(`F183`, `GR11-2`, `T3`), a card of the newest plan (`### Task S9:`), or a later milestone (M6a to M8).
 Two rules: (1) a marker added since REV names an owner; REV is --base, else $CHECK_BASE (check-lane.py
 sets it to the lane's base), else the nearest `*-gate-*` or release `v*` tag that HEAD reaches (a
 release closes its milestone's gates, so M5b's last gate tag is not M5c's base; none: this rule is skipped);
@@ -104,7 +104,7 @@ def main(argv=None):
     bad = 0
     for f, line in new:
         bad += 1
-        print(f"{f}:{line}: a marker added since {base} names no owner (an F, GR or T row, a card of the plan, or M5c to M8)")
+        print(f"{f}:{line}: a marker added since {base} names no owner (an F, GR or T row, a card of the plan, or M6a to M8)")
     if total > limit:
         bad += 1
         print(f"{total} markers without an owner, the baseline is {limit}: a marker is new; name its owner")

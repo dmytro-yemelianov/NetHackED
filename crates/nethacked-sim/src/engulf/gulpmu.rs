@@ -61,9 +61,9 @@ impl SimulationWorld {
 
     /// The first part of C `gulpmu`, for a hero not yet swallowed: `Some`
     /// of what `gulpmu` answers when she is not, `None` when she is.
-    // not modelled: u.usteed's "plucks you off" (M7); reset_occupations;
+    // not modelled: u.usteed's "plucks you off" (M7);
     // number_leashed and unleash_all (M7); swallowed(1), newsym (display);
-    // snuff_lit of her lit objects (M6)
+    // snuff_lit of her lit objects (M7)
     // C: part of mhitu.c gulpmu
     fn gulp_swallow(
         &mut self,
@@ -90,15 +90,13 @@ impl SimulationWorld {
         let line = Messages::engulfs_you(&self.monster_view(mon), kind, self.locale);
         say(events, &line); // urgent_pline
         self.stop_occupation(events);
+        self.reset_occupations(); // behave as if you had moved
         if self.plight.utrap > 0 {
             let web = self.plight.utraptype == UTrapType::Web;
             let line =
                 [EngulfLine::ReleasedFromTrap, EngulfLine::ReleasedFromWeb][usize::from(web)];
             say(events, Messages::engulf_line(line, self.locale));
-            // C reset_utrap(FALSE): set_utrap(0, 0)
-            self.plight.utrap = 0;
-            self.plight.utraptype = UTrapType::None;
-            self.float_vs_flight();
+            self.reset_utrap(false, events);
         }
         let you_petrify = self.youmonst_data().is_some_and(touch_petrifies);
         if you_petrify && !self.resists_elem(mon, Prop::StoneRes) {
@@ -112,7 +110,7 @@ impl SimulationWorld {
         self.vision_recalc(); // C vision_recalc(2): she sees nothing in here
         self.plight.uswldtim = self.gulp_time(mon, mattk);
         if !lit {
-            // not modelled: snuff_lit of each lit object she carries (M6)
+            // not modelled: snuff_lit of each lit object she carries (M7)
         }
         None
     }
@@ -177,7 +175,7 @@ impl SimulationWorld {
             DamageType::DrainEnergy => {
                 // AC magic cancellation doesn't help when engulfed
                 if !self.arena.actors[mon].is_cancelled && self.rn2(4) != 0 {
-                    self.drain_en(tmp as u32, events);
+                    self.drain_en(tmp as u32, false, events);
                 }
                 tmp = 0;
             }

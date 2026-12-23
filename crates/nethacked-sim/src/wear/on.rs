@@ -4,11 +4,14 @@
 use nethacked_arena::ItemId;
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{ItemKindId as K, WornMask};
+use nethacked_i18n::grammar::makeplural;
 use nethacked_i18n::{an, Messages};
 use nethacked_types::{ItemClass, RingHand};
 
 use super::Ecmd;
 use crate::events::GameEvent;
+use crate::sight::UTrapType;
+use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 
 /// What `accessory_or_armor_on` found the object to be.
@@ -146,7 +149,7 @@ impl SimulationWorld {
         if self.worn.owornmask(obj).intersects(WornMask::W_WEAPONS) {
             self.remove_worn_item(obj, events);
         }
-        // not modelled: gw.wasinwater, water walking boots put on in water (M6)
+        // not modelled: gw.wasinwater, water walking boots put on in water (M7)
         self.setworn(Some(obj), mask);
         events.push(GameEvent::DressingStarted {
             item: obj,
@@ -339,8 +342,10 @@ impl SimulationWorld {
             }
             ArmorSlot::Shield => self.shield_refusal(),
             ArmorSlot::Boots => {
-                // not modelled: slithy and centaur forms (M7); a bear trap, the floor, lava or a buried ball (M6)
-                w.uarmf.and(already("boots"))
+                // not modelled: slithy and centaur forms (M7)
+                w.uarmf
+                    .and(already("boots"))
+                    .or_else(|| self.held_foot_refusal())
             }
             ArmorSlot::Gloves => self.gloves_refusal(otmp),
             ArmorSlot::Shirt if w.uarmu.is_some() => already("a shirt"),
@@ -359,6 +364,26 @@ impl SimulationWorld {
             )),
             ArmorSlot::Suit => w.uarm.and(already("some armor")),
         }
+    }
+
+    /// `canwearobj` of boots: what holds her in place holds her feet.
+    // not modelled: body_part(LEG) of a polymorphed hero (M7)
+    // C: do_wear.c canwearobj
+    fn held_foot_refusal(&self) -> Option<String> {
+        if self.plight.utrap == 0 {
+            return None;
+        }
+        let foot = self.body_part(self.player_id, Part::Foot);
+        let held = match self.plight.utraptype {
+            UTrapType::BearTrap => Messages::foot_is_trapped(foot, self.locale),
+            UTrapType::InFloor | UTrapType::Lava => {
+                let what = self.surface(self.hero_coord());
+                Messages::feet_are_stuck(&makeplural(foot), what, self.locale)
+            }
+            UTrapType::BuriedBall => Messages::leg_on_buried_ball("leg", self.locale),
+            _ => return None,
+        };
+        Some(held)
     }
 
     fn shield_refusal(&self) -> Option<String> {

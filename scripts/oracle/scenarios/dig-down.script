@@ -1,0 +1,48 @@
+; dig-down: the hero digs a pit and then a hole under herself and falls to level 2
+@turns
+@nowizard
+@want You dig a hole
+yn-default y
+key ^V
+line 2
+setup
+stash
+key ^V
+line 1
+setup
+probe
+log on
+key a
+yn a
+yn >
+key s
+key s
+key s
+key s
+key s
+key s
+key a
+yn a
+yn >
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+log off
+probe

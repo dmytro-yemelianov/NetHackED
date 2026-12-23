@@ -1,0 +1,15 @@
+; water-freeze: the hero zaps cold at a moat, then walks over the ice
+@turns
+@nowizard
+@want ^msg [^\n]*(freezes|frozen|ice)
+yn-default y
+setup
+probe
+log on
+key z
+yn a
+yn l
+repeat 3 key l
+repeat 4 key s
+log off
+probe

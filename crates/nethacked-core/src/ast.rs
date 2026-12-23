@@ -27,6 +27,8 @@ pub enum Reply {
     /// The rows picked from a menu: each is a row's index and a count (0: all
     /// of it).
     Picks(Vec<(usize, u32)>),
+    /// The square chosen with the cursor (`getpos`).
+    Position(Coord),
 }
 
 /// What a command does with the hero's gold. It is C's one `$` stack of the
@@ -90,7 +92,9 @@ pub enum ActionAst {
     Remove(usize),
     Dip {
         item_index: usize,
-        into_water: WaterType,
+        /// `None`: no potion was named; C asks about the fountain, the sink
+        /// or the pool first.
+        into_water: Option<WaterType>,
     },
     PutInContainer {
         item_index: usize,
@@ -100,7 +104,15 @@ pub enum ActionAst {
         container_index: usize,
         item_index: usize,
     },
-    Quaff(usize),
+    /// `q`; `None`: no potion was named (C `dodrink` asks about the fountain
+    /// or the sink first).
+    Quaff(Option<usize>),
+    /// `#sit` (C `dosit`).
+    Sit,
+    /// `#force` (C `doforce`).
+    Force,
+    /// `^T` (C `dotelecmd`).
+    Teleport,
     Read(usize),
     Engrave {
         text: String,

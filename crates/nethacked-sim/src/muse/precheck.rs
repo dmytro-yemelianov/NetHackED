@@ -148,7 +148,7 @@ impl SimulationWorld {
             // not modelled: Soundeffect (M8)
             let near = self.heard_nearby(mon);
             let line =
-                Messages::you_hear_muse(MuseSound::ZapExplosion, near, self.unaware(), self.locale);
+                Messages::you_hear_muse(MuseSound::ZapExplosion, near, self.hearing(), self.locale);
             say(events, &line);
         }
         self.m_useup(mon, obj, events);
@@ -197,7 +197,7 @@ impl SimulationWorld {
             if self.you_hear().is_some() {
                 let near = self.heard_nearby(mon);
                 let line =
-                    Messages::you_hear_muse(MuseSound::Zap, near, self.unaware(), self.locale);
+                    Messages::you_hear_muse(MuseSound::Zap, near, self.hearing(), self.locale);
                 say(events, &line);
             }
             self.unknow_object(obj); // hero loses info when unseen obj is used
@@ -232,7 +232,7 @@ impl SimulationWorld {
             if self.you_hear().is_some() {
                 let near = self.heard_nearby(mon);
                 let line =
-                    Messages::you_hear_muse(MuseSound::Horn, near, self.unaware(), self.locale);
+                    Messages::you_hear_muse(MuseSound::Horn, near, self.hearing(), self.locale);
                 say(events, &line);
             }
             self.unknow_object(obj); // hero loses info when unseen obj is used
@@ -279,8 +279,8 @@ impl SimulationWorld {
         } else {
             let who = self.reader_heard(mon);
             let confused = self.arena.actors[mon].mon.mconf;
-            let dreams = self.unaware(); // You_hear's dream form
-            let line = Messages::you_hear_reading(&who, &onambuf, confused, dreams, self.locale);
+            let how = self.hearing();
+            let line = Messages::you_hear_reading(&who, &onambuf, confused, how, self.locale);
             say(events, &line);
         }
         if self.arena.actors[mon].mon.mconf {
@@ -333,7 +333,7 @@ impl SimulationWorld {
             let potion = self.singular_observe(obj, &objnam::doname);
             say(events, &Messages::mon_drinks(&view, &potion, self.locale));
         } else if !self.deaf() {
-            let line = Messages::you_hear_chugging(self.unaware(), self.locale);
+            let line = Messages::you_hear_chugging(self.hearing(), self.locale);
             say(events, &line);
         }
     }

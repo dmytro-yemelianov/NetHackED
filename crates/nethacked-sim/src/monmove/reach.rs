@@ -8,9 +8,10 @@ use nethacked_data::mondata::*;
 use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Skill, WornMask};
 use nethacked_dungeon::room::rtype::{SHOPBASE, TEMPLE};
-use nethacked_types::{BranchId, Buc, Coord, DoorState, Tile, COLNO, ROWNO};
+use nethacked_types::{BranchId, Buc, Coord, DamageType, DoorState, Tile, COLNO, ROWNO};
 
 use super::flags::*;
+use super::resist::dmgtype;
 use super::traps::ttyp;
 use crate::mgear::NO_WEAPON_WANTED;
 use crate::mon_types::MonSquare;
@@ -35,17 +36,30 @@ struct Walk<'a> {
     poolok: bool,
     lavaok: bool,
     rockok: bool,
+    treeok: bool,
     thrudoor: bool,
+    /// It avoids poison gas: gas would trouble it, and it is in none.
+    shuns_gas: bool,
     /// The running `flag`: `ALLOW_MDISP` leaves it at the first monster that
     /// `mon` does not attack.
     flag: u32,
 }
 
 impl SimulationWorld {
+    /// C `IS_TREE(levl[x][y].typ)`: a tree, or the stone of an arboreal level.
+    // C: rm.h IS_TREE
+    pub(crate) fn is_tree(&self, c: Coord) -> bool {
+        match self.level.get_tile(c) {
+            Tile::Tree { .. } => true,
+            Tile::Stone => self.level.flags.arboreal,
+            _ => false,
+        }
+    }
+
     /// C `is_pool(x, y)` (dbridge.c): water to swim in.
     // C: dbridge.c is_pool
     pub(crate) fn is_pool(&self, c: Coord) -> bool {
-        crate::throw::is_pool(self.level.get_tile(c))
+        self.level.get_tile(c).is_pool()
     }
 
     /// Whether the diagonal step passes between two adjacent segments of a
@@ -98,17 +112,17 @@ impl SimulationWorld {
     }
 
     /// C `may_dig(x, y)`.
-    // not modelled: W_NONDIGGABLE, the walls nobody digs (M6)
     // C: hack.c may_dig
-    pub fn may_dig(&self, _c: Coord) -> bool {
-        true
+    pub fn may_dig(&self, c: Coord) -> bool {
+        let tile = self.level.get_tile(c);
+        let rock = tile.is_stwall() || matches!(tile, Tile::Tree { .. });
+        !(rock && self.level.sq(c).nondiggable)
     }
 
     /// C `may_passwall(x, y)`.
-    // not modelled: W_NONPASSWALL, the walls nobody passes (M6)
     // C: hack.c may_passwall
-    pub fn may_passwall(&self, _c: Coord) -> bool {
-        true
+    pub fn may_passwall(&self, c: Coord) -> bool {
+        !(self.level.get_tile(c).is_stwall() && self.level.sq(c).nonpasswall)
     }
 
     /// C `bad_rock(mdat, x, y)`: rock or wall that stops `mdat`; a boulder in
@@ -123,9 +137,6 @@ impl SimulationWorld {
         !zap_pos(self.level.get_tile(c)) && !digs && !passes
     }
 
-    // not modelled: dissolve_bars, what is left of iron bars that were eaten
-    // or corroded; the engine has no iron bars (M6)
-
     /// C `mfndpos(mon, data, flag)`: the squares `mon` may step to, in C's
     /// order (x outside, y inside), each with its `info` bits. A monster next
     /// to the hero learns where she is.
@@ -138,19 +149,20 @@ impl SimulationWorld {
         let in_air = self.m_in_air(mon);
         let wantpool = mdat.glyph == ';';
         let rockok = flag & ALLOW_DIG != 0 && self.digs_rock(mon, mdat);
+        let treeok = flag & ALLOW_DIG != 0 && self.digs_trees(mon, mdat);
         let mut walk = Walk {
             mon,
             mdat,
             from: self.arena.actors[mon].coord,
             wantpool,
-            // not modelled: the Plane of Water, where none is above it (M6)
-            poolok: in_air || (is_swimmer(mdat) && !wantpool),
+            poolok: (in_air && !self.is_waterlevel()) || (is_swimmer(mdat) && !wantpool),
             // a floating eye prefers to avoid heat
             lavaok: (in_air || likes_lava(mdat)) && mdat.id != Some(M::FLOATING_EYE),
             rockok,
-            thrudoor: flag & (ALLOW_WALL | BUSTDOOR) != 0
-                || rockok
-                || (flag & ALLOW_DIG != 0 && self.digs_trees(mon, mdat)),
+            treeok,
+            thrudoor: flag & (ALLOW_WALL | BUSTDOOR) != 0 || rockok || treeok,
+            shuns_gas: self.m_poisongas_ok(mon) != PoisonGas::Ok
+                && self.cloud_at(self.arena.actors[mon].coord) != Some(true),
             flag,
         };
         let m = &self.arena.actors[mon].mon;
@@ -180,8 +192,8 @@ impl SimulationWorld {
         )
     }
 
-    /// `treeok` of `mfndpos`: it has an axe. The engine has no trees (M6), but
-    /// the axe opens doors too (`thrudoor`).
+    /// `treeok` of `mfndpos`: it has an axe, which opens doors too
+    /// (`thrudoor`).
     // C: mon.c mfndpos
     fn digs_trees(&self, mon: ActorId, mdat: &MonsterDef) -> bool {
         self.digs_with(mon, mdat, Skill::Axe, (K::AXE, K::BATTLE_AXE))
@@ -235,9 +247,11 @@ impl SimulationWorld {
         let (mdat, flag) = (walk.mdat, walk.flag);
         let ntyp = self.level.get_tile(at);
         if !zap_pos(ntyp) {
-            // not modelled: trees, which take an axe (M6)
             let passes = flag & ALLOW_WALL != 0 && self.may_passwall(at);
-            let digs = walk.rockok && self.may_dig(at);
+            let digs = match self.is_tree(at) {
+                true => walk.treeok,
+                false => walk.rockok,
+            } && self.may_dig(at);
             if !passes && !digs {
                 return false;
             }
@@ -250,7 +264,15 @@ impl SimulationWorld {
                 return false;
             }
         }
-        // not modelled: walls of water and of lava, iron bars (M6)
+        if ntyp.is_waterwall() && !is_swimmer(mdat) {
+            return false;
+        }
+        let corrodes = || dmgtype(mdat, DamageType::Rust) || dmgtype(mdat, DamageType::Corrode);
+        if *ntyp == Tile::IronBars
+            && (flag & ALLOW_BARS == 0 || (self.level.sq(at).nondiggable && corrodes()))
+        {
+            return false;
+        }
         let shut = match ntyp {
             Tile::Door { state, .. } => {
                 (*state == DoorState::Closed && flag & OPENDOOR == 0)
@@ -263,7 +285,9 @@ impl SimulationWorld {
         if shut && !walk.thrudoor && !oozes {
             return false;
         }
-        // not modelled: poison gas, which m_poisongas_ok is for (M6)
+        if walk.shuns_gas && self.cloud_at(at) == Some(true) {
+            return false;
+        }
         if at.x != walk.from.x && at.y != walk.from.y {
             let is_door = |t: &Tile| matches!(t, Tile::Door { .. });
             let nowtyp = self.level.get_tile(walk.from);
@@ -382,7 +406,7 @@ impl SimulationWorld {
             return None;
         }
         // not modelled: fixed_tele_trap, a teleport trap with a destination
-        // that the hero has used (hastrack), which is never avoided (M6)
+        // that the hero has used (hastrack), which is never avoided (M6b)
         if let Some(trap) = self.trap_at(at) {
             if !self.m_harmless_trap(mon, trap) {
                 if flag & ALLOW_TRAPS == 0 && self.mon_knows_traps(mon, ttyp(trap)) {

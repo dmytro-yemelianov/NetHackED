@@ -1,0 +1,14 @@
+; gas-walk-in: a hill orc walks into a vapor
+@turns
+@want (?i)orc
+yn-default y
+setup
+probe
+log on
+monset hill_orc hpmax 200
+monset hill_orc hp 200
+repeat 2 keys ms
+repeat 2 keys ms
+repeat 2 keys ms
+log off
+probe

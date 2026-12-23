@@ -45,7 +45,7 @@ META = {"role": "Valkyrie", "race": "human", "gender": "female",
         "align": "neutral", "runs": "1", "timeout": "30", "log": "",
         "until": "", "lua": "", "cap": "200", "retry": "12", "want": "", "table": "",
         "from": "", "min": "1", "state": "", "turns": "", "calls": "",
-        "pet": "none", "seed": "", "now": "", "plainlevel": ""}
+        "pet": "none", "seed": "", "now": "", "plainlevel": "", "nowizard": "", "keep": "", "reseed": ""}
 # the clock of every recording (`@now` chooses another): 2026-12-13 12:00 UTC.
 # Phase of the moon 1 (calendar.c phase_of_the_moon: 0 new, 4 full), not a
 # Friday 13th, day (night() is hour < 6 or > 21): the clock is fixed, so none of
@@ -88,7 +88,7 @@ PROBE_KEYS = {"hp": "hp", "hpmax": "hpmax", "pw": "pw", "pwmax": "pwmax",
               "moves": "moves"}
 BODY_RE = re.compile(
     r"^(rng \S+\(-?\d+(,-?\d+)?\)=-?\d+ @\S+ \S+:\d+"
-    r"|(msg|ask|menu|win)( .*)?|cmd (key|ext|line|yn|pick|mkmon|makedog|hungry|monset)( .*)?"
+    r"|(msg|ask|menu|win)( .*)?|cmd (key|ext|line|yn|pick|mkmon|makedog|hungry|monset|trapset|maketrap)( .*)?"
     r"|probe .*|step \S+ ident=\d+|draws \d+"
     r"|(level|sq|mon|mongone|hero|vitals|call|poss|ret)( .*)?)$")
 
@@ -123,7 +123,7 @@ def expand(name, path):
             continue
         if line.startswith("@"):
             key, _, value = line[1:].partition(" ")
-            meta[key] = value.strip() or ("1" if key in ("state", "turns", "plainlevel") else "")
+            meta[key] = value.strip() or ("1" if key in ("state", "turns", "plainlevel", "nowizard", "reseed") else "")
         else:
             items += expand_line(meta["lua"] or name, line)
     return meta, items
@@ -293,7 +293,10 @@ def run_driver(name, trace, meta, items, seed=None):
     if meta["turns"]:
         env["NH_ORACLE_TURNS"] = "1"
     if meta["plainlevel"]:  # O1: C's rooms without themed rooms (README)
-        env["NH_ORACLE_PLAINLEVEL"] = "topologize" if meta["plainlevel"] == "topologize" else "1"
+        env["NH_ORACLE_PLAINLEVEL"] = (meta["plainlevel"]
+                                       if meta["plainlevel"] in ("topologize", "fill") else "1")
+    if meta["nowizard"]:  # O1: no debug mode in the recorded part (README)
+        env["NH_ORACLE_NOWIZARD"] = "1"
     if meta["calls"]:
         env["NH_ORACLE_CALLS"] = ",".join(meta["calls"].split())
     done = subprocess.run([str(DRIVER), str(script), "-u", "Oracle", "-D"],
@@ -387,7 +390,7 @@ def read_probe(lines):
     return state
 
 
-def collapse_steps(body):
+def collapse_steps(body, extra=frozenset()):
     """Keep the draws of the steps in KEEP_STEPS; give each other `step`
     line one `draws <n>` line, then the step's non-draw lines."""
     out, slot, count = [], None, 0
@@ -396,7 +399,7 @@ def collapse_steps(body):
             if slot is not None:
                 out[slot] = f"draws {count}"
             out.append(ln)
-            keep = ln.split()[1] in KEEP_STEPS
+            keep = ln.split()[1] in KEEP_STEPS | extra
             slot, count = (None, 0) if keep else (len(out), 0)
             if slot is not None:
                 out.append("")
@@ -431,7 +434,7 @@ def build_trace(trace, name, meta, lines, seed=0):
     if ends:
         end = read_probe(ends[-1])
         header += [f"# end-{k}: {end[k]}" for k in STATE]
-    out = collapse_steps([body_line(ln) for ln in body])
+    out = collapse_steps([body_line(ln) for ln in body], set(meta["keep"].split()))
     return cap_trace(header, out, int(meta["cap"]) * 1024)
 
 
@@ -541,7 +544,11 @@ def record(name):
                 if meta["want"] and not re.search(meta["want"], text, re.M | re.S):
                     raise WantMiss(f"no match for @want {meta['want']}")
                 break
-            except WantMiss:
+            except RecordError as err:
+                # `@reseed`: a game in which C asks what the script does not answer is no attempt
+                other_prompt = bool(meta["reseed"]) and str(err).startswith("driver exit 3:")
+                if not (isinstance(err, WantMiss) or other_prompt):
+                    raise
                 # a rejected attempt is no stored trace: its coverage counters go too
                 drop_profiles(profiles_before)
                 if attempt + 1 == int(meta["retry"]):

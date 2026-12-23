@@ -2,7 +2,7 @@
 #![allow(clippy::ptr_arg)] // a stub keeps C's `events` vector for the card that fills it
 
 mod flight;
-mod hero;
+pub(crate) mod hero;
 mod knockback;
 mod ohitmon;
 mod shoot;

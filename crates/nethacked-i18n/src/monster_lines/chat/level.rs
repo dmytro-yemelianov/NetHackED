@@ -28,6 +28,10 @@ pub enum VaultSound {
 /// into its table.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LevelSound {
+    /// `fountain_msg[i]` (sounds.c:213).
+    Fountain(usize),
+    /// `sink_msg[i]` (sounds.c:220).
+    Sink(usize),
     /// `throne_msg[0]` or `[1]`, or `[3]` hallucinating (`[2]` is a shout, not heard).
     Throne(usize),
     /// `beehive_mon_sound`: 0, 1 or 2 (hallucinating); `bonnet` when she wears a helmet.
@@ -55,6 +59,13 @@ pub enum LevelSound {
 fn heard_uk(sound: &LevelSound) -> String {
     use LevelSound as S;
     let s = match sound {
+        S::Fountain(i) => [
+            "дзюрчання води.",
+            "як вода ллється на монети.",
+            "плескіт наяди.",
+            "автомат із газованою водою!",
+        ][*i],
+        S::Sink(i) => ["повільне крапання.", "булькання.", "як миють посуд!"][*i],
         S::Throne(i) => [
             "звуки придворної бесіди.",
             "стукіт скіпетра, що виносить вирок.",
@@ -135,6 +146,13 @@ fn heard_en(sound: &LevelSound) -> String {
         S::Vault(VaultSound::Searching) => "someone searching.",
         S::Vault(VaultSound::Footsteps) => "the footsteps of a guard on patrol.",
         S::Vault(VaultSound::Scrooge) => "Ebenezer Scrooge!",
+        S::Fountain(i) => [
+            "bubbling water.",
+            "water falling on coins.",
+            "the splashing of a naiad.",
+            "a soda fountain!",
+        ][*i],
+        S::Sink(i) => ["a slow drip.", "a gurgling noise.", "dishes being washed!"][*i],
         S::Barracks(i) => BARRACKS_MSG[*i],
         S::Shop(i) => SHOP_MSG[*i],
     };

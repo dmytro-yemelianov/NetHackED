@@ -4,7 +4,7 @@
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::{is_mercenary, mindless, unique_corpstat};
 use nethacked_data::{ItemClass, MonsterSpeciesId as Pm};
-use nethacked_i18n::Messages;
+use nethacked_i18n::{Hearing, Messages};
 use nethacked_types::Coord;
 
 use crate::afflict::NOTELL;
@@ -81,7 +81,7 @@ impl SimulationWorld {
             say(events, &Messages::ready_for_battle(&view, self.locale));
         } else if !self.deaf() {
             // a Norep of a literal "You hear" (music.c:183): no dream form
-            let line = Messages::you_hear_battle_gear(false, self.locale);
+            let line = Messages::you_hear_battle_gear(Hearing::Plainly, self.locale);
             self.norep(events, &line);
         }
     }

@@ -19,7 +19,7 @@ fn name_prompt() -> String {
 }
 
 fn staged(stage: &str, locale: Locale) -> AgentSession {
-    let mut s = AgentSession::new(4).unwrap();
+    let mut s = AgentSession::new(19).unwrap();
     s.set_dev(true);
     s.world_mut().locale = locale;
     s.stage(stage).unwrap();
@@ -212,7 +212,7 @@ async fn graphql_answers_both_questions() {
     walk_up(&mut same);
     let dir = towards_the_priest(&same).1;
     for quit in [false, true] {
-        let schema = create_schema(AppState::new(4).unwrap());
+        let schema = create_schema(AppState::new(19).unwrap());
         gql(&schema, json!({"action": "stage", "text": TEMPLE})).await;
         for _ in 0..2 {
             gql(&schema, json!({"action": "move", "direction": "north"})).await;
@@ -234,7 +234,7 @@ async fn graphql_answers_both_questions() {
         json!({"action": "answer", "text": "Croesus"}),
         json!({"action": "answer_quit"}),
     ] {
-        let schema = create_schema(AppState::new(4).unwrap());
+        let schema = create_schema(AppState::new(19).unwrap());
         gql(&schema, json!({"action": "stage", "text": VAULT})).await;
         let asked = gql(&schema, json!({"action": "wait"})).await;
         assert_eq!(question_of(&asked).unwrap()["text"], name_prompt());

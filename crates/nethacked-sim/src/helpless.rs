@@ -38,6 +38,10 @@ pub enum NoMoveMsg {
     Aggravated,
     /// priest.c intemple: "You regain your composure."
     RegainComposure,
+    /// dig.c use_pick_axe2: "You pull free."
+    PullFree,
+    /// trap.c trapeffect_landmine: "The explosion awakens you!"
+    ExplosionAwakens,
 }
 
 impl NoMoveMsg {
@@ -50,6 +54,8 @@ impl NoMoveMsg {
             NoMoveMsg::CombatAwakens => Messages::combat_awakens(locale),
             NoMoveMsg::Aggravated => Messages::aggravated_jolted(locale),
             NoMoveMsg::RegainComposure => Messages::regain_composure(locale),
+            NoMoveMsg::PullFree => Messages::pull_free(locale),
+            NoMoveMsg::ExplosionAwakens => Messages::explosion_awakens(locale),
         }
     }
 }
@@ -89,7 +95,7 @@ pub enum MultiReason {
     ParalyzedByAMonster,
     /// potion.c peffect_paralysis and potionbreathe, a potion of paralysis.
     FrozenByAPotion,
-    /// trap.c chest_trap, a trapped box's paralysis (M6).
+    /// trap.c chest_trap, a trapped box's paralysis.
     FrozenByATrap,
     /// dothrow.c hurtle.
     MovingThroughTheAir,
@@ -99,6 +105,8 @@ pub enum MultiReason {
     Fainted,
     /// sounds.c:973, `MS_BONES`: "scared by rattling".
     ScaredByRattling,
+    /// dig.c use_pick_axe2: "stuck in a spider web".
+    StuckInAWeb,
     /// uhitm.c dynamic_multi_reason: the text names the monster.
     Dynamic(DynamicReason),
 }
@@ -123,6 +131,7 @@ impl MultiReason {
             MultiReason::GettingStoned => "getting stoned",
             MultiReason::Fainted => "fainted",
             MultiReason::ScaredByRattling => "scared by rattling",
+            MultiReason::StuckInAWeb => "stuck in a spider web",
             MultiReason::Dynamic(why) => &why.text,
         }
     }

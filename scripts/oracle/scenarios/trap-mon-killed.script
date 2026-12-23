@@ -1,0 +1,11 @@
+; trap-mon-killed: a hill orc of one hit point falls into a spiked pit and dies
+@turns
+@want ^msg [^\n]*(dies|is killed|You kill|is destroyed)
+yn-default y
+setup
+monset hill_orc hp 1
+probe
+log on
+repeat 10 keys ms
+log off
+probe

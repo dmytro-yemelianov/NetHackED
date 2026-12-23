@@ -20,7 +20,11 @@ export async function steps({ key, type, screen, js, sleep, send }) {
   // a closed door (a mimic posing as one: the page has no way to stage terrain) and a sleeping newt, staged
   // in dev mode (?dev=1) on the first free squares east and west of the hero
   const staged = await js(`(async () => { const { state } = await import('./state.js'); const tried = [];
-    for (const [a, b] of [[-3, 1], [-2, 1], [3, -3], [2, -2], [4, -4], [3, -2], [2, -3], [5, -5]]) {
+    // only over floor the page shows: a door in the dark is not seen by a farlook
+    const row = document.getElementById('term').textContent.split('\\n').find((l, y) => y > 0 && y < 22 && l.includes('@')); const x = row.indexOf('@');
+    const seen = (d) => { for (let i = Math.sign(d); i !== d + Math.sign(d); i += Math.sign(d)) if (row[x + i] !== '.') return false; return true; };
+    for (const [a, b] of [[-3, 1], [-2, 1], [3, -3], [2, -2], [4, -4], [3, -2], [2, -3], [5, -5], [3, 1], [4, 2], [5, 1], [-4, -2]]) {
+      if (!seen(a) || !seen(b)) continue;
       const r = state.session.step('stage', JSON.stringify({ monsters: [{ name: 'giant mimic', dx: a, dy: 0, disguise: 'closed door' }, { name: 'newt', dx: b, dy: 0, sleeping: true, peaceful: true }] }));
       tried.push(r); if (!/error/.test(r)) return [a, b]; } return tried; })()`);
   console.log(Array.isArray(staged) && typeof staged[0] === 'number' ? 'ok  ' : 'FAIL', 'staged a door and a sleeper', JSON.stringify(staged));
@@ -33,6 +37,7 @@ export async function steps({ key, type, screen, js, sleep, send }) {
   await key('i'); await must('inventory', /Weapons[\s\S]*a \+1 spear/); await key('Escape');
   await key('d'); await must('drop asks', /What do you want to drop\?/); await key('a'); await must('dropped', /You drop/);
   await key(','); await must('picked up', /a - a \+1 spear/);
+  for (let i = 0; i < 5 && /--More--/.test(await t()); i++) await key('Escape');
   await key('\\'); await must('discoveries', /Discoveries, by order/); await key('Escape'); await must('Escape closes the list', /^(?![\s\S]*Discoveries)[\s\S]*Dlvl:1/);
   await key('#'); await type('name'); await key('Enter'); await must('#name', /What do you want to name\?/);
   await key('o'); await must('#name type asks', /What do you want to call\?/); await key('Escape'); await key('Escape');
@@ -72,15 +77,23 @@ async function attackScenes({ key, js, must, t, screen }) {
   const zapCells = () => js(`(async () => { const { state } = await import('./state.js'); const t = document.getElementById('term').textContent.split('\\n');
     return state.screen.flatMap((row, y) => row.flatMap((c, x) => (c[1] === 'Zap' ? [[x, y, c[0], t[y + 1]?.[x]]] : []))); })()`);
   // 1. a red dragon breathes: turns pass until the page draws the ray's squares
-  // in a straight line from the hero and not behind the mimic's door of the first scene (it blocks the line)
-  const lines = [4, 3, 5, 2].flatMap((d) => [[-d, 0], [0, d], [0, -d], [d, d], [-d, d], [d, -d], [-d, -d], [d, 0]]);
-  check('staged a red dragon', await stageAt([{ name: 'red dragon' }], lines, { hp: 500 }));
+  // The squares at `dist` in the eight directions with nothing but floor or corridor on the page up to
+  // them: a monster staged in the dark or behind the mimic's door reaches nobody.
+  const openAt = async (...dist) => {
+    await key('Escape'); // the last effect is drawn over the map until a key
+    const map = (await t()).split('\n');
+    const { x: hx, y } = await js(`(async () => { const { state } = await import('./state.js'); return JSON.parse(state.session.get_observation_json()).player_coord; })()`);
+    const hy = y + 1; // the map's first line is the screen's second
+    const ways = [[-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [1, 0]];
+    return dist.flatMap((d) => ways.filter(([dx, dy]) => Array.from({ length: d }, (_, i) => map[hy + dy * (i + 1)]?.[hx + dx * (i + 1)]).every((c) => c === '.' || c === '#')).map(([dx, dy]) => [dx * d, dy * d]));
+  };
+  check('staged a red dragon', await stageAt([{ name: 'red dragon' }], await openAt(4, 3, 5, 2), { hp: 500 }));
   let zaps = [];
   for (let i = 0; i < 30 && !zaps.length; i++) { await pass(); zaps = await zapCells(); }
   check('the dragon breathed', zaps.length > 0);
   check(`the page drew the ray's squares (${zaps.length})`, zaps.length > 0 && zaps.every(([, , ch, drawn]) => ch === drawn));
   // 2. a nymph with a mirror: she steals and the page says so
-  check('staged a water nymph', await stageNear([{ name: 'water nymph', dx: -2, carries: [{ name: 'mirror' }] }], { hp: 500 }));
+  check('staged a water nymph', await stageAt([{ name: 'water nymph', carries: [{ name: 'mirror' }] }], await openAt(2, 1, 3), { hp: 500 }));
   for (let i = 0; i < 12 && !/nymph/.test(await t()); i++) await pass();
   await must('the nymph is on the page', /nymph|stole|charms/);
   // 3. a fog cloud holds the hero: the map cell of the inside is drawn like any other

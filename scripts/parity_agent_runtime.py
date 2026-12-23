@@ -19,9 +19,11 @@ class ProtocolError(Exception):
 
 def terminate_group(process):
     """Reap the leader and stop its group even if the leader exited first."""
+    # macOS answers EPERM, not ESRCH, for a group that holds only unreaped processes.
+    gone = (ProcessLookupError, PermissionError)
     try:
         os.killpg(process.pid, signal.SIGTERM)
-    except ProcessLookupError:
+    except gone:
         pass
     deadline = time.monotonic() + 1
     while time.monotonic() < deadline:
@@ -30,10 +32,12 @@ def terminate_group(process):
             os.killpg(process.pid, 0)
         except ProcessLookupError:
             break
+        except PermissionError:
+            pass  # still there until it is reaped
         time.sleep(0.05)
     try:
         os.killpg(process.pid, signal.SIGKILL)
-    except ProcessLookupError:
+    except gone:
         pass
     process.wait(timeout=1)
 

@@ -62,3 +62,17 @@ fn every_literal_killer_has_a_ukrainian_name() {
         assert_ne!(uk, text, "no Ukrainian name for the killer '{text}'");
     }
 }
+
+// C: trap.c:5744 help_monster_out, chest_trap
+#[test]
+fn a_box_and_a_monster_in_a_pit_name_their_death_in_ukrainian() {
+    for text in [
+        "exploding large box",
+        "trying to help a cockatrice out of a pit",
+        "poisoned needle",
+        "cloud of poison gas",
+    ] {
+        let uk = Messages::killer_name(text, Locale::Uk);
+        assert!(!uk.contains(|c: char| c.is_ascii_alphabetic()), "{uk}");
+    }
+}

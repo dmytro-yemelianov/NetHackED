@@ -1,0 +1,21 @@
+; lava-drop: a levitating hero drops a scroll, a potion and a box over lava
+@turns
+@nowizard
+@want hits the lava
+yn-default y
+setup
+probe
+log on
+key P
+yn a
+yn l
+key l
+key d
+yn b
+key d
+yn c
+line x
+key d
+yn d
+key s
+log off

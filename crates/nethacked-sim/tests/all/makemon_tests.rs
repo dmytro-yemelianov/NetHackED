@@ -3,6 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use nethacked_arena::ItemLocation;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_dungeon::RoomType;
 use nethacked_sim::mon_types::MmFlags;
@@ -241,6 +242,21 @@ fn the_first_level_has_one_monster_in_three_rooms() {
     let part = monsters as f64 / rooms as f64;
     assert!((0.28..0.38).contains(&part), "{monsters} in {rooms} rooms");
     assert!(first > 0, "the first room is as good as any");
+}
+
+// C: allmain.c newgame places nothing by the up stairs: every object on the
+// floor is one that mklev's makers made, through mksobj, which numbers it
+// (C mkobj.c next_ident)
+#[test]
+fn a_new_games_floor_holds_only_what_the_levels_makers_made() {
+    for seed in 0..50 {
+        let w = SimulationWorld::new_with_seed(seed);
+        for (_, item) in w.arena.items.iter() {
+            if matches!(item.location, ItemLocation::Floor(_)) {
+                assert_ne!(item.obj.o_id, 0, "seed {seed}: {}", item.name);
+            }
+        }
+    }
 }
 
 // C: mklev.c mklev, all of it on the one stream

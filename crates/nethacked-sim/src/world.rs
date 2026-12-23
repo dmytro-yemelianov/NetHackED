@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use nethacked_arena::{ActorId, EntityArena, ItemId, ItemLocation};
+use nethacked_arena::{ActorId, EntityArena, ItemId};
 use nethacked_core::{energy::SchedulerState, SpellKind};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId};
@@ -33,6 +33,9 @@ pub struct StoredLevel {
     pub level: DungeonLevel,
     pub monsters: Vec<(nethacked_arena::ActorId, nethacked_arena::ActorRecord)>,
     pub items: Vec<(ItemId, nethacked_arena::ItemRecord)>,
+    /// C `save_regions`' "region-tmstamp": `svm.moves` when the hero left,
+    /// from which `rest_regions` ages the level's regions.
+    pub tmstamp: u64,
 }
 
 pub use crate::exercise::StrExerciseOutcome;
@@ -243,6 +246,13 @@ pub struct SimulationWorld {
     /// The long worms of the levels the hero is not on, by level (as `stored_levels`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub stored_worms: Vec<((nethacked_types::BranchId, usize), crate::worm::Worms)>,
+    /// What C keeps from one command to the next (`migrating_objs`,
+    /// `u.utotype`, `context.digging`, `xlock`).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::carry_over::CarryOver::is_default"
+    )]
+    pub carry: crate::carry_over::CarryOver,
     /// C draws and raw draws a replay takes instead of `rng` (oracle tests; never saved).
     #[cfg(feature = "oracle")]
     #[serde(skip)]
@@ -300,17 +310,6 @@ impl SimulationWorld {
 
     /// Default maximum length of the sliding window for `event_log` (prevents unbounded memory growth).
     pub const DEFAULT_MAX_EVENT_LOG_LEN: usize = DEFAULT_MAX_EVENT_LOG_LEN;
-
-    /// Remove an actor, leaving anything it carried on the floor where it stood.
-    pub(crate) fn remove_actor_dropping_items(&mut self, id: ActorId) {
-        let Some(coord) = self.arena.actors.get(id).map(|a| a.coord) else {
-            return;
-        };
-        for item_id in self.arena.items_carried_by(id) {
-            self.arena.set_location(item_id, ItemLocation::Floor(coord));
-        }
-        self.arena.actors.remove(id);
-    }
 
     pub(crate) fn actor_is_genocided(&self, name: &str) -> bool {
         let lower = name.to_lowercase();

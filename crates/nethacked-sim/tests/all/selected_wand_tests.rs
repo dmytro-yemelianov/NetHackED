@@ -86,6 +86,7 @@ fn api1_active_cached_signed_oldsave_roundtrip_and_public_continuation() {
     original.stored_levels.push((
         (BranchId::DungeonsOfDoom, 8),
         nethacked_sim::world::StoredLevel {
+            tmstamp: 0,
             level: original.level.clone(),
             monsters: vec![],
             items: cached,
@@ -671,8 +672,7 @@ fn range_token_class_and_identity_refusals_are_ordered_and_no_time() {
             .unwrap()
             .create_record_with_hp(Coord::new_unchecked(21, 10), 77, 77, 1);
         w.arena.spawn_actor(witness);
-        w.level
-            .set_tile(Coord::new_unchecked(22, 10), Tile::Pool { frozen: false });
+        w.level.set_tile(Coord::new_unchecked(22, 10), Tile::Pool);
         let action = selected(&w, chosen, true);
         no_time(
             &mut w,
@@ -1416,6 +1416,7 @@ mod in1 {
             original.stored_levels.push((
                 (BranchId::DungeonsOfDoom, 8),
                 nethacked_sim::world::StoredLevel {
+                    tmstamp: 0,
                     level: original.level.clone(),
                     monsters: vec![],
                     items: cached,

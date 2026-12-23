@@ -1,11 +1,4 @@
-//! A monster steps on a trap (C trap.c `mintrap`). X1 wrote the seam; M6 fills it.
-#![allow(clippy::ptr_arg)] // a stub keeps C's `events` vector for the card that fills it
-
-use nethacked_arena::ActorId;
-
-use crate::events::GameEvent;
-use crate::mon_types::MTrap;
-use crate::world::SimulationWorld;
+//! What the callers of `mintrap` say (hack.h). The function is `trap/dotrap.rs`.
 
 /// C hack.h `mintrapflags`: what the caller of `mintrap` says of how the
 /// monster came to the trap.
@@ -22,20 +15,10 @@ pub mod mintrapflags {
     pub const RECURSIVETRAP: u32 = 0x08;
     /// C `TOOKPLUNGE`: used `>` to enter a pit below.
     pub const TOOKPLUNGE: u32 = 0x10;
-}
-
-impl SimulationWorld {
-    /// C `mintrap(mon, mintrapflags)` (trap.c): `mon` is on its square's
-    /// trap, if there is one; `mintrapflags` are [`mintrapflags`]. Stub (M6):
-    /// not caught.
-    // C: trap.c mintrap
-    pub fn mintrap(
-        &mut self,
-        _mon: ActorId,
-        _mintrapflags: u32,
-        _events: &mut Vec<GameEvent>,
-    ) -> MTrap {
-        self.entered_stub("mintrap");
-        MTrap::NotCaught
-    }
+    /// C `VIASITTING`: `#sit` while on the trap.
+    pub const VIASITTING: u32 = 0x20;
+    /// C `FAILEDUNTRAP`: the trap goes off as `#untrap` fails.
+    pub const FAILEDUNTRAP: u32 = 0x40;
+    /// C `HURTLING`: the monster hurtles through the air.
+    pub const HURTLING: u32 = 0x80;
 }

@@ -247,12 +247,12 @@ const INTS2: [(&str, Get, Set); 5] = [
 /// every report names them. Each has a note: who needs it and what is lacking.
 pub const SKIPPED_MON_FIELDS: [&str; 3] = [
     // C `mburied`: nobody reads it in the files of M5a; engine: mon_state.rs
-    // leaves it out for M6 (buried monsters)
+    // leaves it out (`bury_monst`, which C has under `#if 0`)
     "mburied",
     // C `mleashed`: dog_move dogmove.c:1093,:1199 (P2), mon_arrive dog.c:436 (P);
     // engine: mon_state.rs leaves it out for M7 (leashes)
     "mleashed",
-    // C `mtemplit`: nothing in the C files of M5a reads it; light sources of monsters, M6
+    // C `mtemplit`: nothing in the C files of M5a reads it; light sources of monsters, M7
     "mtemplit",
 ];
 

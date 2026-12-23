@@ -1,0 +1,14 @@
+; ice-freeze: the hero zaps cold over a moat with an object in it
+@turns
+@nowizard
+@want ^msg [^\n]*(freezes|frozen|ice)
+yn-default y
+setup
+probe
+log on
+key z
+yn a
+yn l
+repeat 3 key s
+log off
+probe

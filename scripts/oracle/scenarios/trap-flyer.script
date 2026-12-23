@@ -1,0 +1,13 @@
+; trap-flyer: the hero, wearing an amulet of flying, walks over a pit, a trap door and a bear trap
+@turns
+@nowizard
+@want ^msg You (fly|are flying|don't fall).*|^msg You (flew|fly) over
+yn-default y
+setup
+probe
+log on
+key P
+yn a
+repeat 5 key l
+log off
+probe

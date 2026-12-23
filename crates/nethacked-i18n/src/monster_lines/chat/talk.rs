@@ -32,6 +32,14 @@ impl Messages {
         }
     }
 
+    /// sounds.c:1277: `Your("speech is unintelligible underwater.")`.
+    pub fn speech_unintelligible(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Your speech is unintelligible underwater.",
+            Locale::Uk => "Під водою вашої мови не розібрати.",
+        }
+    }
+
     /// sounds.c:1299, 1384: "%s seems not to notice you." with `Monnam`.
     pub fn seems_not_to_notice(mon: &MonsterView, locale: Locale) -> String {
         let who = monnam_cap(mon, locale);

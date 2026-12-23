@@ -30,7 +30,7 @@ impl SimulationWorld {
 
     /// C `dosdoor(x, y, aroom, type)`: a door of room `aroom` at `at`, secret (`sdoor`) only
     /// in a wall; open, closed, locked, trapped or none by chance, and a shop's always open.
-    // not modelled: on_level (Is_rogue_level), the Rogue level's doorless doors (M6)
+    // not modelled: on_level (Is_rogue_level), the Rogue level's doorless doors (M6b)
     // C: mklev.c dosdoor
     pub(super) fn dosdoor(
         &mut self,
@@ -43,9 +43,8 @@ impl SimulationWorld {
         let sdoor = sdoor && matches!(self.level.get_tile(at), Tile::Wall { .. });
         let tile = if sdoor {
             let locked = shdoor || self.rn2(5) == 0;
-            // not modelled: a trapped secret door, which a secret door Tile cannot be (M6)
-            let _trapped = !shdoor && self.level_difficulty_here() >= 4 && self.rn2(20) == 0;
-            Tile::SecretDoor { locked }
+            let trapped = !shdoor && self.level_difficulty_here() >= 4 && self.rn2(20) == 0;
+            Tile::SecretDoor { locked, trapped }
         } else {
             self.door_tile(shdoor, at, events)
         };
@@ -97,7 +96,6 @@ impl SimulationWorld {
                 trapped: false,
             };
         }
-        // not modelled: what a trapped door does when it is opened (M6)
         Tile::Door { state, trapped }
     }
 
@@ -183,7 +181,7 @@ impl SimulationWorld {
     /// C `chk_okdoor(x, y)`: a door at `x, y` does not stand between solid rock and a way
     /// through (the check `mklev_sanity_check` makes).
     // C: mklev.c chk_okdoor
-    pub fn chk_okdoor(&self, x: i32, y: i32, scorr: &super::Scorr) -> bool {
+    pub fn chk_okdoor(&self, x: i32, y: i32) -> bool {
         if !matches!(self.tile_xy(x, y), Some(Tile::Door { .. })) {
             return true;
         }
@@ -191,7 +189,7 @@ impl SimulationWorld {
         let solid = |x: i32, y: i32| match self.tile_xy(x, y) {
             None => None,
             Some(Tile::Wall { .. }) => Some(true),
-            Some(_) => Some(self.is_stone(x, y, scorr)),
+            Some(_) => Some(self.is_stone(x, y)),
         };
         let (a, b) = if self.level.sq(at(x, y)).horizontal {
             (solid(x, y - 1), solid(x, y + 1))
@@ -221,5 +219,40 @@ fn room_index(i: usize, nroom: usize) -> usize {
         i
     } else {
         MAXNROFROOMS + 1 + (i - nroom)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::oracle::Draw;
+
+    // C: mklev.c:666-673 dosdoor: rn2(5) the lock, and from difficulty 4 on
+    // rn2(20) the trap
+    #[test]
+    fn a_secret_door_is_trapped_one_time_in_twenty_deeper_down() {
+        for (depth, draws, locked, trapped) in [
+            (5, &[(5, 1), (20, 0)][..], false, true),
+            (5, &[(5, 0), (20, 0)], true, true),
+            (5, &[(5, 0), (20, 1)], true, false),
+            (1, &[(5, 1)], false, false),
+        ] {
+            let mut w = SimulationWorld::new_with_seed(1);
+            w.depth = depth;
+            let room = w.level.rooms[0];
+            let at = Coord::new_unchecked(room.x1 + 1, room.y1);
+            w.level.set_tile(at, Tile::Wall { horizontal: true });
+            let draw = |&(arg, result): &(i64, i64)| Draw {
+                func: "rn2".into(),
+                args: vec![arg],
+                result,
+                site: "test mklev.c:666".into(),
+            };
+            w.attach_tape(draws.iter().map(draw).collect());
+            w.dosdoor(at, 0, true, &mut Vec::new());
+            assert_eq!(w.tape_left(), 0);
+            let sdoor = Tile::SecretDoor { locked, trapped };
+            assert_eq!(*w.level.get_tile(at), sdoor, "{depth}: {draws:?}");
+        }
     }
 }

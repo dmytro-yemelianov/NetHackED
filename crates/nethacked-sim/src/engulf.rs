@@ -75,20 +75,15 @@ pub(crate) fn um_dist(hero: Coord, c: Coord, n: i32) -> bool {
 }
 
 /// C `IS_OBSTRUCTED(typ) || closed_door(x, y) || IS_TREE(typ)` of
-/// `engulf_target`; the loader gives trees and iron bars the tile of stone.
-fn blocks_engulfing(tile: &Tile) -> bool {
-    matches!(
-        tile,
-        Tile::Stone | Tile::Wall { .. } | Tile::SecretDoor { .. }
-    ) || closed_door(tile)
+/// `engulf_target`, or iron bars, which only a whirly `other` shares.
+fn blocks_engulfing(tile: &Tile, other: &MonsterDef) -> bool {
+    tile.is_obstructed() || closed_door(tile) || (*tile == Tile::IronBars && !is_whirly(other))
 }
 
 impl SimulationWorld {
     /// C `engulf_target(magr, mdef)`: whether `magr` may swallow `mdef`
     /// (either may be the hero): not too big, neither trapped, and both
     /// squares open to the one that does not pass walls.
-    // not modelled: iron bars, which a whirly engulfer may share; the loader
-    // gives them the tile of stone (M6)
     // C: mhitm.c engulf_target
     pub(crate) fn engulf_target(&self, magr: ActorId, mdef: ActorId) -> bool {
         let data = |m: ActorId| match m == self.player_id {
@@ -113,11 +108,11 @@ impl SimulationWorld {
             }
             false => passes_walls(ptr),
         };
-        let open = |m: ActorId, ptr: &MonsterDef| {
+        let open = |m: ActorId, ptr: &MonsterDef, other: &MonsterDef| {
             let tile = self.level.get_tile(self.arena.actors[m].coord);
-            walls(m, ptr) || !blocks_engulfing(tile)
+            walls(m, ptr) || !blocks_engulfing(tile, other)
         };
-        open(mdef, pd) && open(magr, pa)
+        open(mdef, pd, pa) && open(magr, pa, pd)
     }
 
     /// C `expels(mtmp, mdat, message)`: the engulfer `mon`, of the form
@@ -164,8 +159,7 @@ impl SimulationWorld {
                 Messages::engulf_line(EngulfLine::LandHard, self.locale),
             );
         }
-        // not modelled: spoteffects(TRUE), the traps and the water where she
-        // lands (M6)
+        self.spoteffects_here(true, events); // may kill her
     }
 
     /// C `mon_reflects(mon, str)` with a format: when something of `mon`
@@ -221,7 +215,8 @@ impl SimulationWorld {
 
     /// C `newcham`'s engulfer of the hero that took the form `mdat`, of no
     /// engulfing attack: she breaks out of a solid one, which is left almost
-    /// dead, and is let out. True when she was told (C's `msg = FALSE`).
+    /// dead, and is let out. True when she was told (C's `msg = FALSE`), or
+    /// died where she landed: C does not come back from that.
     /// `l_oldname` is the old form's name.
     // C: part of newcham (mon.c:5411-5440)
     pub(crate) fn newcham_expels(
@@ -253,6 +248,6 @@ impl SimulationWorld {
             self.arena.actors[mon].hp = 1; // almost dead
         }
         self.expels(mon, Some(olddata), false, events);
-        solid
+        solid || self.ending.game.is_some()
     }
 }

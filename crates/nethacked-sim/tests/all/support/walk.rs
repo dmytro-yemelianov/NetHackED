@@ -6,7 +6,7 @@ use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_data::{create_item_record, create_monster_record, ItemKindId, MonsterSpeciesId};
 use nethacked_dungeon::DungeonLevel;
 use nethacked_sim::{Buc, SimulationWorld};
-use nethacked_types::{Coord, Tile, TrapRecord, TrapState, TrapType, COLNO, ROWNO};
+use nethacked_types::{Coord, Tile, TrapRecord, TrapType, COLNO, ROWNO};
 
 /// The hero's square in [`room`].
 pub const HERO: (usize, usize) = (20, 10);
@@ -18,7 +18,7 @@ pub fn at(x: usize, y: usize) -> Coord {
 /// Columns 5 to 30 and rows 5 to 15 are floor, all else is stone; the hero
 /// stands at [`HERO`] and carries nothing.
 pub fn room() -> SimulationWorld {
-    let mut w = super::one_hero::new(30);
+    let mut w = super::one_hero::new(39);
     let pid = w.player_id;
     for worn in w.arena.items_carried_by(pid) {
         w.setnotworn(worn);
@@ -63,12 +63,7 @@ pub fn drop_at(w: &mut SimulationWorld, c: Coord, kind: ItemKindId) -> ItemId {
 }
 
 pub fn set_trap(w: &mut SimulationWorld, c: Coord, trap_type: TrapType) {
-    let trap = TrapRecord {
-        id: 0,
-        trap_type,
-        state: TrapState::Hidden,
-        coord: c,
-    };
+    let trap = TrapRecord::new(trap_type, c);
     w.level.traps.insert(c, trap);
 }
 

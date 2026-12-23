@@ -35,7 +35,7 @@ fn dip(w: &mut SimulationWorld, id: ItemId, into_water: WaterType) -> Vec<String
         w,
         ActionAst::Dip {
             item_index,
-            into_water,
+            into_water: Some(into_water),
         },
     )
 }
@@ -232,8 +232,11 @@ fn the_bell_shows_itself_only_where_it_works() {
     // C use_bell: learno at the invocation position
     let mut w = hero();
     let bell = carry(&mut w, K::BELL_OF_OPENING, Buc::Uncursed);
+    w.arena.items[bell].enchantment = 3; // its charges
     assert_eq!(apply(&mut w, bell), ["You ring the silver bell."]);
     assert!(!w.oc_name_known(K::BELL_OF_OPENING));
+    // C invocation_pos: only on Invocation_lev, the last but one of Gehennom
+    (w.current_branch, w.depth) = (nethacked_types::BranchId::Gehennom, 5);
     w.vibrating_square = Some(w.hero_coord());
     assert_eq!(
         apply(&mut w, bell),

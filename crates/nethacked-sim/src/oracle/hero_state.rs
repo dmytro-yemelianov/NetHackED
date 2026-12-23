@@ -15,7 +15,7 @@ use crate::sight::UTrapType;
 use crate::world::SimulationWorld;
 
 /// The keys of a `hero` line held here (applied, written, compared).
-pub(super) const HELD: [&str; 21] = [
+pub(super) const HELD: [&str; 24] = [
     "props",
     "align",
     "role",
@@ -37,6 +37,9 @@ pub(super) const HELD: [&str; 21] = [
     "in_mklev",
     "verbose",
     "multi_reason",
+    "utotype",
+    "uinwater",
+    "digging",
 ];
 
 /// C's roles: (`urole.mnum`, name, the engine's id when it has one).
@@ -229,6 +232,7 @@ pub(super) fn held_fields(w: &SimulationWorld) -> Fields {
         .as_ref()
         .map_or("", MultiReason::text);
     f.insert("multi_reason".into(), why.into());
+    f.extend(super::terrain::hero_fields_of(w));
     f
 }
 
@@ -351,6 +355,7 @@ pub(super) fn apply_held(w: &mut SimulationWorld, f: &Fields) -> Vec<String> {
             .unwrap_or_else(|| panic!("hero race {v} is not a race of C"))
             .1;
     }
+    super::terrain::apply_hero(w, f);
     if let Some(v) = int("usleep") {
         w.moveloop.usleep = v as u64;
     }
@@ -390,7 +395,10 @@ pub(super) fn compare_held(got: &Fields, want: &Fields) -> Vec<String> {
     if want.contains_key("multi_reason") && text(got) != text(want) {
         out.push("multi_reason".to_string());
     }
-    let plain = |k: &&&str| !["props", "verbose", "multi_reason"].contains(*k);
+    if want.contains_key("digging") && got.get("digging") != want.get("digging") {
+        out.push("digging".to_string());
+    }
+    let plain = |k: &&&str| !["props", "verbose", "multi_reason", "digging"].contains(*k);
     for key in HELD.iter().filter(plain) {
         let Some(w) = want.get(*key).and_then(Value::as_i64) else {
             continue;

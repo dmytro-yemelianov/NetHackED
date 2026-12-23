@@ -9,10 +9,10 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 |---|---|---|---|
 | Attack types (AT_*) | 17 | 17 | 100% |
 | Damage types (AD_*) | 47 | 36 | 76% |
-| Objects: wands | 25 | 22 | 88% |
+| Objects: wands | 25 | 23 | 92% |
 | Objects: potions | 26 | 26 | 100% |
 | Objects: scrolls | 23 | 15 | 65% |
-| Objects: spellbooks | 44 | 10 | 22% |
+| Objects: spellbooks | 44 | 14 | 31% |
 | Objects: rings | 28 | 28 | 100% |
 | Objects: amulets | 13 | 13 | 100% |
 | Objects: tools | 50 | 50 | 100% |
@@ -111,7 +111,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `WAN_CANCELLATION` | wand of cancellation | ✅ |
 | `WAN_TELEPORTATION` | wand of teleportation | ✅ |
 | `WAN_OPENING` | wand of opening | ✅ |
-| `WAN_LOCKING` | wand of locking | ❌ |
+| `WAN_LOCKING` | wand of locking | ✅ |
 | `WAN_PROBING` | wand of probing | ❌ |
 | `WAN_DIGGING` | wand of digging | ✅ |
 | `WAN_MAGIC_MISSILE` | wand of magic missile | ✅ |
@@ -193,13 +193,13 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `SPE_LIGHT` | spellbook of light | ❌ |
 | `SPE_DETECT_MONSTERS` | spellbook of detect monsters | ❌ |
 | `SPE_HEALING` | spellbook of healing | ✅ |
-| `SPE_KNOCK` | spellbook of knock | ❌ |
+| `SPE_KNOCK` | spellbook of knock | ✅ |
 | `SPE_FORCE_BOLT` | spellbook of force bolt | ✅ |
 | `SPE_CONFUSE_MONSTER` | spellbook of confuse monster | ❌ |
 | `SPE_CURE_BLINDNESS` | spellbook of cure blindness | ❌ |
 | `SPE_DRAIN_LIFE` | spellbook of drain life | ❌ |
 | `SPE_SLOW_MONSTER` | spellbook of slow monster | ❌ |
-| `SPE_WIZARD_LOCK` | spellbook of wizard lock | ❌ |
+| `SPE_WIZARD_LOCK` | spellbook of wizard lock | ✅ |
 | `SPE_CREATE_MONSTER` | spellbook of create monster | ❌ |
 | `SPE_DETECT_FOOD` | spellbook of detect food | ❌ |
 | `SPE_CAUSE_FEAR` | spellbook of cause fear | ❌ |
@@ -213,12 +213,12 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `SPE_RESTORE_ABILITY` | spellbook of restore ability | ❌ |
 | `SPE_INVISIBILITY` | spellbook of invisibility | ❌ |
 | `SPE_DETECT_TREASURE` | spellbook of detect treasure | ❌ |
-| `SPE_REMOVE_CURSE` | spellbook of remove curse | ❌ |
+| `SPE_REMOVE_CURSE` | spellbook of remove curse | ✅ |
 | `SPE_MAGIC_MAPPING` | spellbook of magic mapping | ❌ |
 | `SPE_IDENTIFY` | spellbook of identify | ❌ |
 | `SPE_TURN_UNDEAD` | spellbook of turn undead | ❌ |
 | `SPE_POLYMORPH` | spellbook of polymorph | ✅ |
-| `SPE_TELEPORT_AWAY` | spellbook of teleport away | ❌ |
+| `SPE_TELEPORT_AWAY` | spellbook of teleport away | ✅ |
 | `SPE_CREATE_FAMILIAR` | spellbook of create familiar | ❌ |
 | `SPE_CANCELLATION` | spellbook of cancellation | ❌ |
 | `SPE_PROTECTION` | spellbook of protection | ❌ |

@@ -45,8 +45,7 @@ impl SimulationWorld {
         let mut monsters = self.arena.actors.iter();
         let someone = monsters.any(|(id, m)| !m.is_player && !m.is_dead && Some(id) != steed);
         // if swallowed or underwater, fall through to uncursed case
-        // not modelled: Underwater (M6)
-        if self.plight.uswallow {
+        if self.plight.uswallow || self.plight.uinwater {
             // C monster_detect: the engulfer is there; its map is display
             say(events, Messages::sense_presence_of_monsters(self.locale));
             self.exercise(Attr::Wis, true, events);
@@ -187,7 +186,9 @@ impl SimulationWorld {
         for obj in self.floor_chain() {
             self.observe_recursively(obj);
         }
-        // not modelled: the buried objects (M6)
+        for (obj, _) in self.buriedobjlist() {
+            self.observe_recursively(obj);
+        }
         for mon in self.fmon() {
             if self.arena.actors[mon].is_dead {
                 continue;

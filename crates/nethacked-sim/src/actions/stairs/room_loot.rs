@@ -37,8 +37,9 @@ impl SimulationWorld {
     /// a wear, it has none. Nothing if the ruleset leaves the type out.
     ///
     /// Not modelled: what no object here asks for (a species, charges, locks,
-    /// traps, contents; M6, with the level scripts), and the achievement of a
+    /// traps, contents; M6b, with the level scripts), and the achievement of a
     /// prize, which also never merges (`nomerge`, M8).
+    // not modelled: a buried object of a script, `bury_an_obj` (M6b)
     // C: sp_lev.c create_object
     pub(super) fn create_object(
         &mut self,
@@ -68,7 +69,7 @@ impl SimulationWorld {
     ///
     /// Not modelled: its owner (the nemesis, Vlad, Moloch's high priest),
     /// without whom it lies on the floor and what `mongets` does for demons,
-    /// lawful minions, princes and players' doubles does not apply (M6). So
+    /// lawful minions, princes and players' doubles does not apply (M6b). So
     /// this one is not cited as `mongets` (makemon/belongings.rs).
     pub(super) fn mongets_on_floor(
         &mut self,

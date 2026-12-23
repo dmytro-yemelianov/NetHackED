@@ -8,6 +8,7 @@ use nethacked_i18n::Messages;
 use nethacked_types::{Buc, ItemClass};
 
 use crate::attributes::Attr;
+use crate::elements::{ErodeType, EF_GREASE, EF_VERBOSE};
 use crate::end::Killer;
 use crate::events::GameEvent;
 use crate::helpless::MultiReason;
@@ -106,7 +107,7 @@ impl SimulationWorld {
 
     /// The hero's gold is gone.
     // C: sit.c take_gold
-    fn take_gold(&mut self, events: &mut Vec<GameEvent>) {
+    pub(crate) fn take_gold(&mut self, events: &mut Vec<GameEvent>) {
         let mut lost_money = std::mem::take(&mut self.player_gold) > 0;
         for otmp in self.invent() {
             if self.oclass(otmp) == Some(ItemClass::Coin) {
@@ -121,8 +122,9 @@ impl SimulationWorld {
     // C: spell.c cursed_book, attrib.c poison_strdmg
     fn contact_poison(&mut self, events: &mut Vec<GameEvent>) {
         say(events, Messages::book_has_contact_poison(self.locale));
-        if self.worn_in(ArmorSlot::Gloves).is_some() {
-            // not modelled: erode_obj(uarmg, "gloves", ERODE_CORRODE) (M6)
+        if let Some(uarmg) = self.worn_in(ArmorSlot::Gloves) {
+            let flags = EF_GREASE | EF_VERBOSE;
+            self.erode_obj(uarmg, Some("gloves"), ErodeType::Corrode, flags, events);
             return;
         }
         let (strloss, dmg) = if self.poison_resistance() {
@@ -131,8 +133,7 @@ impl SimulationWorld {
             (self.rn1(4, 3), self.rnd(10))
         };
         let killer = Killer::an("contact-poisoned spellbook");
-        events.extend(self.losestr(strloss, killer.clone()));
-        self.losehp(dmg as i32, killer, events);
+        self.poison_strdmg(strloss, dmg as i32, killer, events);
     }
 
     /// The sixth case of `cursed_book`, after which the book is gone.

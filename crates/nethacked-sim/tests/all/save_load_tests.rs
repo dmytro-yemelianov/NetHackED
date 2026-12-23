@@ -2,7 +2,7 @@
 
 use nethacked_core::engraving::{Engraving, EngravingMedium};
 use nethacked_sim::{Coord, SimulationWorld};
-use nethacked_types::{TrapRecord, TrapState, TrapType};
+use nethacked_types::{TrapRecord, TrapType};
 use rand::RngCore;
 
 #[test]
@@ -12,15 +12,9 @@ fn world_roundtrip_preserves_rng_traps_and_engravings() {
     let c2 = Coord::new(11, 5).unwrap();
     sim.level
         .set_engraving(c1, Engraving::new("Elbereth", EngravingMedium::Dust(5)));
-    sim.level.traps.insert(
-        c2,
-        TrapRecord {
-            id: 1,
-            trap_type: TrapType::Arrow,
-            state: TrapState::Hidden,
-            coord: c2,
-        },
-    );
+    sim.level
+        .traps
+        .insert(c2, TrapRecord::new(TrapType::Arrow, c2));
     // Advance RNG away from its seed position.
     for _ in 0..7 {
         sim.rng.next_u32();

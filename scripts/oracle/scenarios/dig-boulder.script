@@ -1,0 +1,25 @@
+; dig-boulder: the hero breaks a boulder with a pick-axe
+@turns
+@nowizard
+@want boulder falls apart|succeed
+yn-default y
+setup
+probe
+log on
+key a
+yn a
+yn l
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+log off
+probe

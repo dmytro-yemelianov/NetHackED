@@ -105,16 +105,6 @@ impl Messages {
         }
     }
 
-    /// C `teleds` (teleport.c:546): the hero arrives; `same` is where she was.
-    pub fn you_materialize(same: bool, locale: Locale) -> &'static str {
-        match (locale, same) {
-            (Locale::En, true) => "You materialize in the same location!",
-            (Locale::En, false) => "You materialize in a different location!",
-            (Locale::Uk, true) => "Ви матеріалізуєтеся на тому самому місці!",
-            (Locale::Uk, false) => "Ви матеріалізуєтеся в іншому місці!",
-        }
-    }
-
     /// C `study_book` (spell.c).
     pub fn spellbook_is_blank(locale: Locale) -> &'static str {
         match locale {

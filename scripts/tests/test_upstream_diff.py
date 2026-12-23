@@ -34,6 +34,9 @@ def copy_tree(dst, subs=("src", "include")):
         shutil.copytree(C / sub, Path(dst) / sub, symlinks=False)
     (Path(dst) / "dat").mkdir(exist_ok=True)  # c_tables.py reads dat/quest.lua (X4)
     shutil.copy(C / "dat" / "quest.lua", Path(dst) / "dat" / "quest.lua")
+    shutil.copy(C / "dat" / "epitaph.txt", Path(dst) / "dat" / "epitaph.txt")
+    (Path(dst) / "util").mkdir(exist_ok=True)  # c_tables.py reads the default epitaph of util/makedefs.c
+    shutil.copy(C / "util" / "makedefs.c", Path(dst) / "util" / "makedefs.c")
     for p in Path(dst).rglob("*"):
         p.chmod(p.stat().st_mode | 0o200)
     return Path(dst)

@@ -7,7 +7,7 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 
 use nethacked_arena::{ItemLocation, ItemRecord};
 use nethacked_types::Coord;
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use super::calls::{
     CallArgs, CallDiff, CallOutcome, CallReport, CallRet, Capture, Diff, DiffKind, Touched,
@@ -240,10 +240,24 @@ fn changed_items(got: &SimulationWorld, exp: &SimulationWorld, ch: &mut Changes)
         w.arena.items.iter().map(|(_, i)| i.clone()).collect()
     };
     let (g, e) = (items(got), items(exp));
-    // C keeps what is used up on `billobjs`, a chain that no line shows
-    let on_billobjs = |item: &ItemRecord| {
-        let list = &got.level.billobjs;
-        list.iter().any(|id| got.arena.items.get(*id) == Some(item))
+    // C keeps what is used up on `billobjs`, what is under the floor on
+    // `buriedobjlist` and what leaves the level on `migrating_objs`: chains
+    // that no line shows
+    let on_hidden_chain = |item: &ItemRecord| {
+        // what is in a box is where the box is
+        let mut top = item;
+        while let ItemLocation::InContainer(id) = top.location {
+            let Some(b) = got.arena.items.get(id) else {
+                return false;
+            };
+            top = b;
+        }
+        let is_top = |id| got.arena.items.get(id) == Some(top);
+        match top.location {
+            ItemLocation::Buried(_) => true,
+            ItemLocation::Migrating => got.carry.migrating_objs.iter().any(|m| is_top(m.item)),
+            _ => got.level.billobjs.iter().any(|id| is_top(*id)),
+        }
     };
     let same = |a: &ItemRecord, b: &ItemRecord| {
         if a.obj.o_id != 0 {
@@ -259,7 +273,7 @@ fn changed_items(got: &SimulationWorld, exp: &SimulationWorld, ch: &mut Changes)
             if let Some(t) = twin {
                 note(ch, owner(exp, t));
             }
-            if twin.is_none() && owner(got, item).is_none() && !on_billobjs(item) {
+            if twin.is_none() && owner(got, item).is_none() && !on_hidden_chain(item) {
                 ch.orphans.push(format!(
                     "item o_id {} ({:?}) is in no place",
                     item.obj.o_id, item.location
@@ -380,6 +394,12 @@ fn mon_diffs(got: &SimulationWorld, l: &Loader, m: u32) -> Vec<Diff> {
 /// The parts of the level that differ between two worlds: its rooms (as the `level room` lines
 /// write them), doors, stairs and teleport ban.
 pub fn level_diff(got: &SimulationWorld, exp: &SimulationWorld) -> Vec<&'static str> {
+    level_parts(got, exp, true)
+}
+
+/// As `level_diff`; without `clouds` the regions are left to the `sq` lines, as in a trace older
+/// than the `level regions` lines.
+fn level_parts(got: &SimulationWorld, exp: &SimulationWorld, clouds: bool) -> Vec<&'static str> {
     let (g, e) = (&got.level, &exp.level);
     [
         ("rooms", room_lines(got) == room_lines(exp)),
@@ -388,11 +408,25 @@ pub fn level_diff(got: &SimulationWorld, exp: &SimulationWorld) -> Vec<&'static 
         ("stairs_down", g.stairs_down == e.stairs_down),
         ("noteleport", g.no_teleport == e.no_teleport),
         ("flags", g.flags == e.flags),
+        ("dest", (g.updest, g.dndest) == (e.updest, e.dndest)),
+        ("regions", !clouds || g.regions == e.regions),
     ]
     .into_iter()
     .filter(|(_, same)| !same)
     .map(|(name, _)| name)
     .collect()
+}
+
+/// The cloud over a square, as the `region` of its `sq` line has it: `{}` when it is gone.
+fn region_diff(got: &SimulationWorld, c: Coord, model: &Fields) -> Option<Diff> {
+    let want = model.get("region")?;
+    let region = got.visible_region_at(c).map(|i| &got.level.regions[i]);
+    let has = region.map_or(
+        json!({}),
+        |r| json!({ "gas": i64::from(r.arg != 0), "glyph": r.glyph, "ttl": r.ttl }),
+    );
+    let text = format!("sq {},{} region: C {want}, Rust {has}", c.x, c.y);
+    (has != *want).then(|| diff(DiffKind::Square, text))
 }
 
 /// What differs between `got` and the world the lines of the trace made
@@ -405,6 +439,7 @@ pub(super) fn compare_state(got: &SimulationWorld, l: &Loader, t: &Touched) -> V
     }
     for (x, y) in &ch.sqs {
         let model = l.sq_model(*x, *y);
+        out.extend(region_diff(got, Coord::new_unchecked(*x, *y), &model));
         for n in sq_diff(got, Coord::new_unchecked(*x, *y), &model) {
             let kind = if n.contains('[') {
                 DiffKind::Object
@@ -415,10 +450,12 @@ pub(super) fn compare_state(got: &SimulationWorld, l: &Loader, t: &Touched) -> V
         }
     }
     out.extend(
-        level_diff(got, &l.world)
+        level_parts(got, &l.world, l.level_timers.is_some())
             .into_iter()
             .map(|name| diff(DiffKind::Square, format!("level {name}"))),
     );
+    let timers = l.timers_diff(got).into_iter();
+    out.extend(timers.map(|t| diff(DiffKind::Object, format!("level {t}"))));
     out.extend(ch.orphans.iter().map(|t| diff(DiffKind::Object, t.clone())));
     if ch.hero && !l.hero.is_empty() {
         for n in compare_hero(&hero_fields(got), &l.hero) {

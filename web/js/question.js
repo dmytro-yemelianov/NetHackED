@@ -1,6 +1,6 @@
 // The engine's pending question, as the developer page answers it. Pure
 // decisions only: the dialog and the session calls live in game.js.
-// A question is `{ text, kind: 'YesNo'|'YesNoQuit'|'Text'|'Menu', rows, heads }`
+// A question is `{ text, kind: 'YesNo'|'YesNoQuit'|'Text'|'Menu'|'Position', rows, heads }`
 // (session.pendingQuestionJson()); an answer is `{ act, arg }` for doAction.
 
 export const QUIT = { act: 'answer_quit', arg: null };
@@ -52,6 +52,35 @@ export function botAnswer(q) {
   if (q.kind === 'YesNoQuit') return say('y');
   if (q.kind === 'YesNo') return say('n');
   return QUIT;
+}
+
+// A position question is answered `x,y`, a square of the 80 by 21 map.
+export const positionAnswer = ({ x, y }) => say(`${x},${y}`);
+
+const COLNO = 80;
+const ROWNO = 21;
+const clamp = (v, n) => Math.min(n - 1, Math.max(0, v));
+
+// The square under a click on the map's box (`rect`: its bounding box).
+export function cellAt({ clientX, clientY }, rect) {
+  return {
+    x: clamp(Math.floor(((clientX - rect.left) / rect.width) * COLNO), COLNO),
+    y: clamp(Math.floor(((clientY - rect.top) / rect.height) * ROWNO), ROWNO),
+  };
+}
+
+const ARROWS = { ArrowLeft: 'h', ArrowDown: 'j', ArrowUp: 'k', ArrowRight: 'l' };
+
+// One key on the map: `{ at }` the moved cursor, `{ pick }` a picked square
+// (. , ; :, C getpos) or null. `dirOf`: the engine's key to [name, dx, dy];
+// a capital moves 8 squares.
+export function cursorKey(cursor, key, dirOf) {
+  if (['.', ',', ';', ':'].includes(key)) return { pick: cursor };
+  const k = ARROWS[key] ?? key;
+  const d = k.length === 1 ? dirOf(k.toLowerCase()) : null;
+  if (!d || !(d[1] || d[2])) return null;
+  const n = k === k.toLowerCase() ? 1 : 8;
+  return { at: { x: clamp(cursor.x + d[1] * n, COLNO), y: clamp(cursor.y + d[2] * n, ROWNO) } };
 }
 
 // The page's own words; the question's text comes from the engine.

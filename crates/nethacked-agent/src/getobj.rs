@@ -226,7 +226,7 @@ fn counted_pick(
 /// `candidates` is what `?` lists: the suggested items, or the downplayed
 /// ones when none is suggested (C `altlets`, invent.c:1969).
 #[allow(clippy::result_large_err)]
-fn item_prompt(
+pub(crate) fn item_prompt(
     cmd: &str,
     q: &ItemQuery,
     all: Vec<ItemChoice>,

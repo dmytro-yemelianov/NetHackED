@@ -2,7 +2,7 @@
 //! `hide_monst`).
 
 use nethacked_arena::{ActorId, ItemId, MApType};
-use nethacked_data::mondata::{hides_under, is_hider, touch_petrifies};
+use nethacked_data::mondata::{ceiling_hider, hides_under, is_hider, touch_petrifies};
 use nethacked_data::{ItemKindId as K, Prop};
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Tile, TrapType};
@@ -29,7 +29,6 @@ impl SimulationWorld {
     }
 
     /// `restrap` with `seen`, C's `cansee(mtmp->mx, mtmp->my)`.
-    // not modelled: a ceiling hider on a level without a ceiling (M6)
     // C: mon.c restrap
     fn restrap_seen(&mut self, mon: ActorId, seen: bool) -> bool {
         let m = &self.arena.actors[mon];
@@ -39,7 +38,10 @@ impl SimulationWorld {
         let m = &self.arena.actors[mon];
         let trapped = m.mon.mtrapped && self.trap_at(m.coord).is_some_and(|t| !is_pit(t));
         let next2u = dist2(m.coord, self.hero_coord()) < 3;
-        if self.plight.ustuck == Some(mon) || trapped || (self.sensemon(m) && next2u) {
+        // can't hide on ceiling if there isn't one
+        let no_ceiling = self.mdat(mon).is_some_and(ceiling_hider) && !self.has_ceiling();
+        if self.plight.ustuck == Some(mon) || trapped || no_ceiling || (self.sensemon(m) && next2u)
+        {
             return false;
         }
         let mimic = self.mdat(mon).is_some_and(|d| d.glyph == 'm');
@@ -91,7 +93,6 @@ impl SimulationWorld {
     }
 
     /// `hideunder` with `seeit`, whether the hero sees `mon`.
-    // not modelled: the Plane of Water, and a hero under water (M6)
     // C: mon.c hideunder
     pub(super) fn hideunder_seen(
         &mut self,
@@ -109,7 +110,9 @@ impl SimulationWorld {
             false
         } else if eel {
             seenobj = Some(Messages::the_water(self.locale).to_string());
-            self.level.get_tile(at).is_pool()
+            self.is_pool(at)
+                && !self.is_waterlevel()
+                && (!self.plight.uinwater || !self.couldsee(at))
         } else if let Some(obj) = self.hiding_place(mon, at) {
             seenobj = Some(self.ansimpleoname(obj));
             self.under_more_than_cockatrices(mon, obj)

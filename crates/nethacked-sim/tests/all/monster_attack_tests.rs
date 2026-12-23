@@ -390,7 +390,7 @@ fn quaff_healing(sim: &mut SimulationWorld) {
         .iter()
         .position(|&id| id == potion)
         .unwrap();
-    sim.step_player_action(ActionAst::Quaff(idx));
+    sim.step_player_action(ActionAst::Quaff(Some(idx)));
 }
 
 /// Wait with `mon` kept at `at` until one of its melee hits lands; returns the

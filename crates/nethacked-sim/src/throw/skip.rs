@@ -6,6 +6,7 @@ use nethacked_data::ItemKindId as K;
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Tile};
 
+use super::Shot;
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
@@ -18,15 +19,6 @@ pub(super) struct RockSkip {
     allow: bool,
     in_skip: bool,
     count: u32,
-}
-
-/// C `is_pool(x, y)`: a moat, an unfrozen pool or a raised drawbridge
-/// over its moat.
-pub(crate) fn is_pool(tile: &Tile) -> bool {
-    matches!(
-        tile,
-        Tile::Moat | Tile::Pool { frozen: false } | Tile::Drawbridge { open: false }
-    )
 }
 
 impl SimulationWorld {
@@ -65,6 +57,35 @@ impl SimulationWorld {
         }
     }
 
+    /// bhit's iron bars at `shot.bhitpos`: whether they stop the missile
+    /// `obj`, which may break on them (then `shot.thrown` is `None`). A small
+    /// one is never stopped right beside the hero.
+    // C: zap.c bhit
+    pub(super) fn bars_stop(
+        &mut self,
+        obj: ItemId,
+        shot: &mut Shot,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let bars = shot.bhitpos;
+        if *self.level.get_tile(bars) != Tile::IronBars {
+            return false;
+        }
+        let (x, y) = (bars.x as isize - shot.dx, bars.y as isize - shot.dy);
+        let from = Coord::new_unchecked(x as usize, y as usize);
+        let point_blank = from == self.hero_coord();
+        let always = i32::from(!point_blank && self.rn2(5) == 0);
+        let mut left = Some(obj);
+        if !self.hits_bars(&mut left, from, bars, always, 1, events) {
+            return false;
+        }
+        if left.is_none() {
+            shot.thrown = None;
+        }
+        shot.bhitpos = from;
+        true
+    }
+
     /// bhit's skipping rocks at `at`, `range` squares left
     /// (zap.c:3941-3972): the rock skips off water and passes over a
     /// monster in it. Returns the monster the rock still meets.
@@ -78,7 +99,7 @@ impl SimulationWorld {
     ) -> Option<ActorId> {
         let name = self.obj_name(obj);
         if skip.start != 0 && range == skip.start && skip.allow {
-            if is_pool(self.level.get_tile(at)) && mon.is_none() {
+            if self.is_pool(at) && mon.is_none() {
                 skip.in_skip = true;
                 // Yname2 or yname (zap.c:3949-3953) name it, blind or not
                 self.observe_for_name(obj);
@@ -88,7 +109,7 @@ impl SimulationWorld {
                     name.whose(),
                     skip.count > 0,
                     blind,
-                    self.unaware(),
+                    self.hearing(),
                     self.locale,
                 );
                 if !blind || self.you_hear().is_some() {

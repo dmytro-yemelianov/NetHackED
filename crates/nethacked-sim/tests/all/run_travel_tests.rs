@@ -76,6 +76,7 @@ fn a_run_goes_to_the_end_of_the_room() {
 #[test]
 fn travel_goes_to_its_goal_and_then_forgets_it() {
     let mut w = room();
+    w.moveloop.debug_mongen = true; // C iflags.debug_mongen: no monster comes
     let events = w.step_player_action(ActionAst::Travel(at(8, 6)));
     assert_eq!(lines(&events), ["Where do you want to travel to?"]);
     assert_eq!(w.hero_coord(), at(8, 6));

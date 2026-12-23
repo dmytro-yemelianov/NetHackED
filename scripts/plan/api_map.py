@@ -29,8 +29,8 @@ REPO = Path(__file__).resolve().parents[2]
 
 ENUMS = {
     "Command": "crates/nethacked-agent/src/command.rs",
-    "PromptKind": "crates/nethacked-agent/src/command.rs",
-    "Answer": "crates/nethacked-agent/src/command.rs",
+    "PromptKind": "crates/nethacked-agent/src/command/prompt.rs",
+    "Answer": "crates/nethacked-agent/src/command/prompt.rs",
     "ActionAst": "crates/nethacked-core/src/ast.rs",
 }
 ENUM_ORDER = ["Command", "PromptKind", "Answer", "ActionAst"]
@@ -123,7 +123,7 @@ def group_of(rel):
         base = parts[-1]
         if base == "keymap.rs":
             return "agent: keymap"
-        if base in ("arms.rs", "commands.rs", "command.rs", "getobj.rs", "filters.rs", "count.rs") or "/arms/" in rel \
+        if base in ("arms.rs", "commands.rs", "command.rs", "prompt.rs", "getobj.rs", "filters.rs", "count.rs") or "/arms/" in rel \
                 or "/commands/" in rel:
             return "agent: command arms"
         for g in ("session", "graphql", "mcp"):

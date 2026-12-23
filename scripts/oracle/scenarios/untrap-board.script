@@ -1,0 +1,17 @@
+; untrap-board: the hero fails to disarm a squeaky board
+@turns
+@want squeaks
+@nowizard
+yn-default y
+setup
+probe
+log on
+key #
+ext untrap
+yn l
+yn a
+key s
+key s
+key s
+log off
+probe

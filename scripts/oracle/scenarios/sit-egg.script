@@ -1,0 +1,16 @@
+; sit-egg: a hero polymorphed into a queen bee sits and lays an egg
+@turns
+@want egg
+yn-default y
+setup
+probe
+log on
+key #
+ext polyself
+line queen bee
+key #
+ext sit
+key #
+ext sit
+key s
+log off

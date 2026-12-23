@@ -1,0 +1,16 @@
+; sink-dip: the hero dips a potion into a sink
+@turns
+@want down the drain
+@nowizard
+yn-default y
+setup
+probe
+log on
+key #
+ext dip
+yn a
+yn y
+line x
+key s
+log off
+probe

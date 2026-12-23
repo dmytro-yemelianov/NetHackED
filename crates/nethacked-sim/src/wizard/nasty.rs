@@ -252,7 +252,7 @@ impl SimulationWorld {
     /// C `has_aggravatables(mon)`: some monster of the level waits for the
     /// hero or cannot move.
     // not modelled: the Wizard's Tower, whose inside and outside do not hear
-    // each other, `In_W_tower` (M6)
+    // each other, `In_W_tower` (M6c)
     // C: wizard.c has_aggravatables
     pub fn has_aggravatables(&mut self, _mon: ActorId) -> bool {
         self.fmon().into_iter().any(|mtmp| {
@@ -265,7 +265,7 @@ impl SimulationWorld {
     /// C `aggravate()`: every monster of the level wakes and stops waiting,
     /// and a paralysed one moves again by `rn2(5)`.
     // not modelled: the Wizard's Tower, whose inside and outside do not hear
-    // each other, `In_W_tower` (M6)
+    // each other, `In_W_tower` (M6c)
     // C: wizard.c aggravate
     pub fn aggravate(&mut self, _events: &mut Vec<GameEvent>) {
         for mon in self.fmon() {

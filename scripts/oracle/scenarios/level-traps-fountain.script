@@ -1,0 +1,14 @@
+; level-traps-fountain: level 4 with a fountain
+@want @mkfount 
+@retry 60
+@log start
+@lua -
+@turns
+@plainlevel fill
+@timeout 60
+@keep newgame_end
+probe
+key ^V
+line 4
+log off
+probe

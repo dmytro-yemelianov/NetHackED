@@ -22,7 +22,7 @@ impl SimulationWorld {
     /// C `priestini(lvl, sroom, sx, sy, sanctum)`: the priest of the temple in room `sroom`,
     /// next to its altar at `shrine`, with his spellbooks. With `sanctum`, the high priest.
     // not modelled: the high priest's Amulet (on_level of the sanctum_level): the engine's Sanctum has its
-    // own maker (M6)
+    // own maker (M6c)
     // C: priest.c priestini
     pub(crate) fn priestini(
         &mut self,
@@ -89,7 +89,7 @@ impl SimulationWorld {
 
     /// C `pm_good_location(x, y, pm)` of a cleric, who needs a dry square (`pm_to_humidity`):
     /// a floor or a corridor (C `SPACE_POS`) without a boulder.
-    // not modelled: is_ok_location of other species and of the water level (M6)
+    // not modelled: is_ok_location of other species and of the water level (M6c)
     // C: sp_lev.c pm_good_location
     fn cleric_location(&self, c: Coord) -> bool {
         let tile = self.level.get_tile(c);
@@ -98,7 +98,7 @@ impl SimulationWorld {
 
     /// The engine's own priest of Moloch's Sanctum, at `at` or next to it.
     // not modelled: the Sanctum's temple, its high priest and his Amulet, `priestini` of the
-    // level's script (M6)
+    // level's script (M6c)
     pub(crate) fn create_sanctum_priest(
         &mut self,
         at: Coord,

@@ -61,7 +61,7 @@ pub fn exit_branch(bc: BranchCoord) -> Option<BranchCoord> {
 }
 
 /// C `depth(lev)`: how many levels below the surface the `level`-th level of
-/// branch `b` lies, counted from the branch's entry. Not modelled (M6): the
+/// branch `b` lies, counted from the branch's entry. Not modelled (M6b): the
 /// branches' places of this game, so the entries are
 /// [`branch_entrance_depth`]'s; and the ways into the towers, the Rogue level
 /// and Fort Ludios, which no stairs of the engine lead to.

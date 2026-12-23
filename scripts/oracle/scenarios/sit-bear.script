@@ -1,0 +1,14 @@
+; sit-bear: the hero sits in a bear trap
+@turns
+@want can.t sit down
+@nowizard
+yn-default y
+setup
+probe
+log on
+key l
+key #
+ext sit
+key s
+log off
+probe

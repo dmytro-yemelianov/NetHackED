@@ -114,8 +114,9 @@ impl SimulationWorld {
             say(events, Messages::sad_feeling(self.locale));
         }
         if self.mon_data(mon).and_then(|d| d.id) == Some(Pm::STEAM_VORTEX) {
-            let _ = self.rn2(10); // + 5
-                                  // not modelled: create_gas_cloud, a harmless cloud (M6)
+            let at = self.arena.actors[mon].coord;
+            let size = self.rn2(10) as i32 + 5;
+            self.create_gas_cloud(at, size, 0, events); // harmless
         }
         // dead vault guard is actually kept at coordinate <0,0> until his
         // temporary corridor to/from the vault has been removed; need to do
@@ -234,8 +235,9 @@ impl SimulationWorld {
             self.mon_explodes(mon, boom, events);
             return false;
         }
-        // not modelled: LEVEL_SPECIFIC_NOCORPSE, the Rogue level, a level
-        // without death drops and the undead of a graveyard (M6)
+        if self.level_specific_nocorpse(mdat) {
+            return false;
+        }
         let mcloned = self.arena.actors[mon].mon.mcloned;
         let big = mondata::bigmonst(mdat) || mdat.id == Some(Pm::LIZARD);
         if (big && !mcloned)
@@ -249,6 +251,14 @@ impl SimulationWorld {
         let rare = u32::from(mdat.frequency < 2);
         let tmp = 2 + rare + u32::from(mondata::verysmall(mdat));
         self.rn2(tmp) == 0
+    }
+
+    /// C `LEVEL_SPECIFIC_NOCORPSE(mdat)`: two of three undead leave nothing
+    /// in a graveyard.
+    // not modelled: the Rogue level and a level without death drops (M6b)
+    // C: mon.c LEVEL_SPECIFIC_NOCORPSE
+    pub(super) fn level_specific_nocorpse(&mut self, mdat: &MonsterDef) -> bool {
+        self.level.flags.graveyard && mondata::is_undead(mdat) && self.rn2(3) != 0
     }
 
     /// A gas spore explodes inside the engulfer `magr`, which holds the

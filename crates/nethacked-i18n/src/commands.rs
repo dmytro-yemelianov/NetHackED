@@ -2,6 +2,9 @@
 //! words, the prompts and refusals of the command arms, the greetings and
 //! the blind look.
 
+mod underfoot;
+use underfoot::command_help_uk_underfoot;
+
 use crate::{t_align, Locale, Messages};
 use nethacked_types::Alignment;
 
@@ -29,6 +32,7 @@ pub(crate) fn getobj_verb_uk(verb: &str) -> Option<&'static str> {
         "eat" => "з'їсти",
         "use or apply" => "використати",
         "rub" => "потерти",
+        "untrap with" => "застосувати проти пастки",
         "sacrifice" => "принести в жертву",
         "ready" => "підготувати до стрільби",
         "write with" => "використати для письма",
@@ -63,7 +67,6 @@ fn command_help_uk(name: &str) -> Option<&'static str> {
         "pray" => "помолитися богам про допомогу",
         "prevmsg" => "переглянути останні повідомлення гри",
         "puton" => "надіти прикрасу (каблучку, амулет тощо)",
-        "quaff" => "випити щось",
         "quit" => "вийти з гри без збереження",
         "quiver" => "обрати боєприпаси для сагайдака",
         "read" => "прочитати сувій або книгу заклять",
@@ -98,7 +101,7 @@ fn command_help_uk(name: &str) -> Option<&'static str> {
         "movesoutheast" => "рух на південний схід (праворуч униз)",
         "movesouth" => "рух на південь (униз)",
         "movesouthwest" => "рух на південний захід (ліворуч униз)",
-        _ => return command_help_uk_m4(name),
+        _ => return command_help_uk_underfoot(name).or_else(|| command_help_uk_m4(name)),
     })
 }
 

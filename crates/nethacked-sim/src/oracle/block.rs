@@ -3,7 +3,7 @@
 //! births and deaths. The fields the engine cannot hold are left out.
 
 use nethacked_types::{Coord, COLNO, ROWNO};
-use serde_json::{json, Value};
+use serde_json::Value;
 
 use super::hero::hero_fields;
 use super::level::{level_lines, sq_fields};
@@ -53,21 +53,13 @@ pub fn block_of(w: &SimulationWorld) -> Vec<String> {
     begin.insert("cols".into(), COLNO.into());
     begin.insert("rows".into(), ROWNO.into());
     begin.insert("nroom".into(), w.level.rooms.len().into());
-    let nt = w.level.no_teleport as i64;
-    let short = w.level.shortsighted as i64;
-    let lf = &w.level.flags;
-    let flags = json!({ "noteleport": nt, "shortsighted": short,
-        "has_temple": i64::from(lf.has_temple), "has_shop": i64::from(lf.has_shop),
-        "has_vault": i64::from(lf.has_vault), "has_zoo": i64::from(lf.has_zoo),
-        "has_court": i64::from(lf.has_court), "has_morgue": i64::from(lf.has_morgue),
-        "has_beehive": i64::from(lf.has_beehive), "has_barracks": i64::from(lf.has_barracks),
-        "has_swamp": i64::from(lf.has_swamp), "has_town": i64::from(lf.has_town) });
-    begin.insert("flags".into(), flags);
+    begin.insert("flags".into(), super::terrain::level_flags_json(w));
     out.push(line_text("level", &["begin".into()], &begin));
     out.push(super::looks::looks_line(w));
     out.extend(level_lines(w));
     out.extend(super::rooms::room_lines(w));
     out.push(super::shop_state::doors_line(w));
+    out.extend(super::terrain::list_lines(w));
     out.extend(sq_lines(w));
     for id in w.fmon() {
         let id_word = w.arena.actors[id].mon.m_id.to_string();

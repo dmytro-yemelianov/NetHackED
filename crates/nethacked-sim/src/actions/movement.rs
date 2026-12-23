@@ -3,9 +3,11 @@
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::grid::{diagonal_door_block, DiagonalDoorBlock};
 use nethacked_i18n::Messages;
-use nethacked_types::{Coord, Direction, DoorState, Tile};
+use nethacked_types::{BranchId, Coord, Direction, DoorState, Tile};
 
 use crate::events::GameEvent;
+use crate::monmove::flags::passes_bars;
+use crate::question::PendingQuestion;
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
 use nethacked_data::Prop;
@@ -82,30 +84,12 @@ impl SimulationWorld {
             events.extend(self.move_into_actor(target_id, to.0, to.1, move_cost));
             return events;
         }
-        // not modelled: iron bars and webs (M6)
         if self.domove_fight_empty(target_coord, false, &mut events) {
             self.scheduler.hero_act(move_cost);
             return events;
         }
         self.unmap_invisible(target_coord);
-        if self.u_rooted(&mut events) {
-            self.scheduler.hero_act(move_cost); // hack.c:2820
-            return events;
-        }
-        if self.worm_in_your_way(player.coord, target_coord, &mut events) {
-            self.nomul(); // C test_move fails: no time passes
-            return events;
-        }
-        let stepped = if let Some(boulder_id) = self.floor_boulder_at(target_coord) {
-            if !self.may_push_boulder(target_coord) {
-                return events;
-            }
-            // Boulder pushing mechanics are modeled in Lean 4
-            self.push_boulder(boulder_id, target_coord, dir, move_cost)
-        } else {
-            self.move_onto_tile(player.coord, target_coord, move_cost)
-        };
-        events.extend(stepped);
+        events.extend(self.rooted_or_onto_tile(player.coord, target_coord, move_cost));
         events
     }
 
@@ -134,10 +118,10 @@ impl SimulationWorld {
             return self.rooted_or_onto_tile(from, to, move_cost);
         }
         if safe {
-            let took_time;
-            (events, took_time) = self.bump_safemon(target_id, from, to);
-            if took_time {
+            if self.bump_safemon(target_id, to, &mut events) {
                 self.scheduler.hero_act(move_cost);
+            } else {
+                events.extend(self.rooted_or_onto_tile(from, to, move_cost));
             }
         } else if self.do_attack((target_id, to), false, &mut events) {
             self.scheduler.hero_act(move_cost);
@@ -149,8 +133,8 @@ impl SimulationWorld {
     }
 
     /// `domove_core` once no monster stops the hero: she may be rooted
-    /// (`u_rooted`, hack.c:2820; the move takes its time), else `test_move`
-    /// and the step.
+    /// (`u_rooted`, hack.c:2820; the move takes its time) or be asked first
+    /// ([`Self::avoid_trap_andor_region`]), else she goes on.
     // C: hack.c domove_core
     fn rooted_or_onto_tile(&mut self, from: Coord, to: Coord, move_cost: u32) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -158,29 +142,99 @@ impl SimulationWorld {
             self.scheduler.hero_act(move_cost);
             return events;
         }
-        self.move_onto_tile(from, to, move_cost)
+        if self.avoid_trap_andor_region(to, false, &mut events) {
+            return events;
+        }
+        events.extend(self.domove_goes_on(from, to, move_cost));
+        events
     }
 
-    /// `test_move`'s boulder for a runner (hack.c:1217): with `context.run`
-    /// 2 or more and the hero seeing, she does not push it unless she could
-    /// move onto it; refused, she stops and the move takes no time.
-    // not modelled: Passes_walls, the message of `mention_walls` (M8)
-    // C: hack.c test_move
-    fn may_push_boulder(&mut self, at: Coord) -> bool {
-        if self.move_ctx.run >= 2
-            && !(self.blind() || self.hallucination())
-            && !self.could_move_onto_boulder(at)
-        {
+    /// `domove_core` once nothing is asked, or the answer was yes: a hero in
+    /// a trap tries to leave it, then `test_move`, and she swaps with her
+    /// pet or steps.
+    // C: hack.c domove_core
+    pub(crate) fn domove_goes_on(
+        &mut self,
+        from: Coord,
+        to: Coord,
+        move_cost: u32,
+    ) -> Vec<GameEvent> {
+        let mut events = Vec::new();
+        if self.plight.utrap != 0 {
+            let moved = self.trapmove(to, None, &mut events);
+            if self.plight.utrap == 0 {
+                self.reset_utrap(true, &mut events); // might resume levitation or flight
+            }
+            // might not have escaped, or did escape but remain in the same spot
+            if !moved {
+                self.scheduler.hero_act(move_cost);
+                return events;
+            }
+        }
+        let safe =
+            |w: &Self, m: &nethacked_arena::ActorId| w.is_safemon(*m) && !w.walks_under(*m, true);
+        if let Some(pet) = self.m_at(to).filter(|m| safe(self, m)) {
+            // test_move refuses the diagonal, in no time
+            if !self.hero_door_blocked(from, to, &mut events)
+                && self.step_is_free(to, move_cost, &mut events)
+            {
+                self.domove_swap_with_pet(pet, from, to, &mut events);
+                self.reset_occupations(); // also when she did not move after all
+                self.run_stops_on(to); // hack.c:2958
+                self.tread_disturbs_zombies();
+                self.scheduler.hero_act(move_cost);
+            }
+            return events;
+        }
+        events.extend(self.move_onto_tile(from, to, move_cost));
+        events
+    }
+
+    /// The end of `test_move`, a boulder at `to`, and `domove_core` after it:
+    /// water or lava she would swim in stops the step, which takes no time,
+    /// and a region may hold her, which does.
+    // not modelled: Punished, drag_ball (M7)
+    // C: hack.c domove_core
+    fn step_is_free(&mut self, to: Coord, move_cost: u32, events: &mut Vec<GameEvent>) -> bool {
+        if !self.passes_boulder(to, events) || self.swim_move_danger(to, events) {
             self.nomul();
+            return false;
+        }
+        if !self.in_out_region(to, events) {
+            self.scheduler.hero_act(move_cost);
             return false;
         }
         true
     }
 
+    /// `test_move`'s boulder (hack.c:1217): a runner who sees it stops unless
+    /// she could move onto it, any other pushes it ([`Self::moverock`]).
+    /// Whether she goes on.
+    // not modelled: a hero who tunnels without a pick, `still_chewing` (M7);
+    // the message of `mention_walls`, off (M8)
+    // C: hack.c test_move
+    fn passes_boulder(&mut self, at: Coord, events: &mut Vec<GameEvent>) -> bool {
+        let free = self.passes_walls() && !self.sokoban_rules();
+        if free || self.floor_boulder_at(at).is_none() {
+            return true;
+        }
+        if self.move_ctx.run >= 2
+            && !(self.blind() || self.hallucination())
+            && !self.could_move_onto_boulder(at)
+        {
+            return false;
+        }
+        let hero = self.hero_coord();
+        let step = (at.x as i32 - hero.x as i32, at.y as i32 - hero.y as i32);
+        // a mine under the boulder may have killed her
+        self.moverock(step, events) >= 0 && self.ending.game.is_none()
+    }
+
     /// `test_move`'s doorways for the hero's step `from` -> `to`: a diagonal
     /// step into (hack.c:1141) or out of (hack.c:1209) a doorway is refused
     /// when its door is intact, or when the shopkeeper blocks the doorless
-    /// one (`block_door` into his shop, `block_entry` out of it).
+    /// one (`block_door` into his shop, `block_entry` out of it). Between the
+    /// two, the squeeze between rocks or a worm's segments ([`Self::squeeze_blocked`]).
     // not modelled: Passes_walls, the Rogue level's doors (M7)
     // C: hack.c test_move
     pub(crate) fn hero_door_blocked(
@@ -195,16 +249,45 @@ impl SimulationWorld {
         let door = |t: &Tile| matches!(t, Tile::Door { .. });
         let into = self.level.get_tile(to).clone();
         if door(&into) && (into.has_intact_door() || self.block_door(to, events)) {
+            if self.blind() {
+                self.feel_location(to, events);
+            }
+            if self.plight.uinwater {
+                say(events, Messages::no_diagonal_into_doorway(self.locale));
+            }
+            return true;
+        }
+        if self.squeeze_blocked(from, to, events) {
             return true;
         }
         let out = self.level.get_tile(from).clone();
         door(&out) && (out.has_intact_door() || self.block_entry(to, events))
     }
 
+    /// C `test_move`'s diagonal step between two squares of rock, at `<ux, y>`
+    /// and `<x, uy>`, where she may not fit (hack.c:1154), else between two
+    /// consecutive segments of a long worm.
+    // C: hack.c test_move
+    fn squeeze_blocked(&self, from: Coord, to: Coord, events: &mut Vec<GameEvent>) -> bool {
+        let sides = [
+            Coord::new_unchecked(from.x, to.y),
+            Coord::new_unchecked(to.x, from.y),
+        ];
+        let Some(you) = self.youmonst_data() else {
+            return false;
+        };
+        if !sides.iter().all(|&c| self.bad_rock(you, c)) {
+            return self.worm_in_your_way(from, to, events);
+        }
+        let Some(why) = self.hero_cant_squeeze_thru(you, self.passes_walls()) else {
+            return false;
+        };
+        say(events, Messages::cannot_squeeze(why, self.locale));
+        true
+    }
+
     /// C `test_move`'s diagonal step between two consecutive segments of a
     /// long worm, at `<ux, y>` and `<x, uy>`: "%s is in your way."
-    // not modelled: the squeeze between two squares of rock before it, which
-    // the hero's step does not test (M6)
     // C: hack.c test_move
     fn worm_in_your_way(&self, from: Coord, to: Coord, events: &mut Vec<GameEvent>) -> bool {
         let (ux, uy, x, y) = (from.x as i32, from.y as i32, to.x as i32, to.y as i32);
@@ -237,30 +320,71 @@ impl SimulationWorld {
             }
             // hack.c:1141 (into) / :1209 (out of): refused, no time
             // (:2843), silently without `mention_walls` (:1146).
-            _ if tile.is_passable() && self.hero_door_blocked(from, to, &mut events) => {
+            _ if test_move_passes(&tile) && self.hero_door_blocked(from, to, &mut events) => {
                 self.nomul();
                 events
             }
-            _ if tile.is_passable() => self.step_hero_onto(from, to, move_cost),
-            // C test_move fails at rock or a wall: no time, and silent
-            // not modelled: the lines of the option `mention_walls` (M8)
+            _ if test_move_passes(&tile) => {
+                if self.step_is_free(to, move_cost, &mut events) {
+                    events.extend(self.step_hero_onto(from, to, move_cost));
+                }
+                events
+            }
             _ => {
-                self.nomul();
+                if self.passes_obstacle(to, &mut events)
+                    && !self.hero_door_blocked(from, to, &mut events)
+                {
+                    if self.step_is_free(to, move_cost, &mut events) {
+                        events.extend(self.step_hero_onto(from, to, move_cost));
+                    }
+                } else {
+                    self.nomul(); // C test_move fails: no time
+                }
                 events
             }
         }
     }
 
+    /// `test_move`'s rock, wall or iron bars at `to`: whether she passes.
+    // not modelled: the hero who eats bars or rock, still_chewing (M7); the
+    // options `autodig` and `mention_walls`, both off, with the lines "You
+    // cannot pass through the bars." and "It's %s." of the latter (M8)
+    // C: hack.c test_move
+    fn passes_obstacle(&mut self, to: Coord, events: &mut Vec<GameEvent>) -> bool {
+        if self.blind() {
+            self.feel_location(to, events);
+        }
+        let passes = self.passes_walls();
+        if passes && self.may_passwall(to) {
+            return true;
+        }
+        if self.plight.uinwater {
+            say(events, Messages::there_is_an_obstacle(self.locale));
+            return false;
+        }
+        if *self.level.get_tile(to) == Tile::IronBars {
+            return passes || self.youmonst_data().is_some_and(passes_bars);
+        }
+        if self.is_db_wall(to) {
+            say(events, Messages::drawbridge_is_up(self.locale));
+        } else if passes && self.current_branch == BranchId::Sokoban {
+            // the restriction stays even after the puzzle is solved
+            say(events, Messages::sokoban_walls_resist(self.locale));
+        }
+        false
+    }
+
     /// C `carrying_too_much()`'s test: `Some(overloaded)` when the load
     /// stops the step (an overload, or a strain with the hit points low).
-    // not modelled: Is_airlevel, where any load moves (M6)
+    // C: hack.c carrying_too_much
     pub(crate) fn too_much_to_move(&self) -> Option<bool> {
         use nethacked_core::inventory::EncumbranceTier as E;
         let wtcap = self.hero_encumbrance();
         let p = self.arena.actors.get(self.player_id)?;
         // not modelled: a polymorphed hero's `u.mh < 5 && u.mh != u.mhmax` (M7)
         let weak = p.hp < 10 && p.hp != p.max_hp;
-        (wtcap >= E::Overloaded || (wtcap > E::Stressed && weak)).then_some(wtcap >= E::Overloaded)
+        let heavy = wtcap >= E::Overloaded || (wtcap > E::Stressed && weak);
+        (heavy && !self.is_airlevel()).then_some(wtcap >= E::Overloaded)
     }
 
     /// C `carrying_too_much()`: the hero who carries too much does not
@@ -286,8 +410,7 @@ impl SimulationWorld {
     /// || uy != u.uy)`); confused, stunned or fumbling, straight at it, she
     /// bumps into it (and spends the move) if impaired, else is told so.
     // not modelled: the option `autoopen`, on (M8); the forms that pass,
-    // ooze or tunnel through (M7); a steed (M7); `feel_location` of a
-    // blind hero (M6)
+    // ooze or tunnel through (M7); a steed (M7)
     // C: hack.c test_move
     fn closed_door_in_the_way(&mut self, from: Coord, to: Coord, move_cost: u32) -> Vec<GameEvent> {
         let t = &self.hero.afflictions.transient;
@@ -295,10 +418,20 @@ impl SimulationWorld {
         let fumble = self.uprop(Prop::Fumbling);
         let fumbling = fumble.intrinsic != 0 || fumble.extrinsic != 0;
         let mut events = Vec::new();
+        if self.blind() {
+            self.feel_location(to, &mut events);
+        }
+        if self.plight.uinwater {
+            say(&mut events, Messages::there_is_an_obstacle(self.locale));
+            self.nomul();
+            return events;
+        }
         if self.move_ctx.run == 0 && !confused && !stunned && !fumbling {
-            let energy = self.scheduler.hero_energy;
-            events = self.handle_open_door(to);
-            self.scheduler.hero_energy = energy;
+            _ = self.doopen_indir(to, &mut events);
+            // the answer about her key takes no time either
+            if let Some(PendingQuestion::Lock(q)) = &mut self.pending {
+                q.moving = true;
+            }
             let still = |s: &DoorState| matches!(s, DoorState::Closed | DoorState::Locked);
             if matches!(self.level.get_tile(to), Tile::Door { state, .. } if still(state)) {
                 self.nomul();
@@ -319,4 +452,11 @@ impl SimulationWorld {
         self.nomul();
         events
     }
+}
+
+/// Whether `test_move` lets the hero onto `tile`: it stops her at rock and
+/// iron bars, not at water or lava (`swim_move_danger` asks about those).
+// C: hack.c test_move
+fn test_move_passes(tile: &Tile) -> bool {
+    tile.is_passable() || tile.is_pool() || tile.is_lava()
 }

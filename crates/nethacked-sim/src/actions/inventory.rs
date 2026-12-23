@@ -1,13 +1,13 @@
 //! Inventory manipulation: PickUp, Container Put & Take.
 
-use nethacked_arena::ItemLocation;
+use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::{ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::Messages;
-use nethacked_types::Coord;
 
 use super::equipment::resolve_item_def;
 use crate::attributes::Attr;
+use crate::dig::{MAY_DESTROY, MAY_HIT};
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
@@ -17,9 +17,9 @@ impl SimulationWorld {
     /// LEFT_SIDE and RIGHT_SIDE).
     // C: hack.c weight_cap
     pub fn hero_weight_capacity(&self) -> u32 {
-        // not modelled: forms (M7), a strong steed (M7), the Plane of Air
-        // (M6), and `Boots_on`'s levitation boots while donning (M7)
-        let levitating = self.levitation();
+        // not modelled: forms (M7), a strong steed (M7), and
+        // `Boots_on`'s levitation boots while donning (M7)
+        let levitating = self.levitation() || self.is_airlevel();
         let legs = self.uprop(Prop::WoundedLegs).extrinsic;
         let sides = [WornMask::W_RINGL, WornMask::W_RINGR];
         let wounded = sides.iter().filter(|s| legs & s.0 != 0).count() as u8;
@@ -90,20 +90,18 @@ impl SimulationWorld {
         }
     }
 
-    /// C `do_boh_explosion` (`pickup.c:2517-2532`): each content item is
-    /// destroyed with probability 1/13 (`is_boh_item_gone`, `pickup.c:2509`),
-    /// otherwise scattered. Scatter is approximated by dropping the item at the
-    /// hero's square (no `scatter()` flight/damage model in the sim).
-    pub(crate) fn do_boh_explosion(&mut self, bag: nethacked_arena::ItemId) {
-        let hero_coord = self.arena.actors.get(self.player_id).map(|p| p.coord);
-        for content in self.arena.items_in_container(bag) {
-            if self.rn2(13) != 0 {
-                if let Some(c) = hero_coord {
-                    self.arena.set_location(content, ItemLocation::Floor(c));
-                    continue;
-                }
+    /// C `do_boh_explosion(boh, on_floor)` of a carried bag: what was in it is
+    /// gone or flies about.
+    // not modelled: mbag_item_gone's price of a shop's things (M8)
+    // C: pickup.c do_boh_explosion
+    pub(crate) fn do_boh_explosion(&mut self, bag: ItemId, events: &mut Vec<GameEvent>) {
+        let here = self.hero_coord();
+        for otmp in self.arena.items_in_container(bag) {
+            if self.rn2(13) == 0 {
+                self.obfree(otmp); // is_boh_item_gone
+            } else {
+                let _ = self.scatter(here, 4, MAY_HIT | MAY_DESTROY, Some(otmp), events);
             }
-            self.obfree(content);
         }
     }
 
@@ -191,13 +189,9 @@ impl SimulationWorld {
             };
 
             let kind = resolve_item_def(item, &self.ruleset).and_then(|def| def.id);
-            let player_coord = self
-                .arena
-                .actors
-                .get(self.player_id)
-                .map(|p| p.coord)
-                .unwrap_or(Coord::new_unchecked(0, 0));
-            let on_vs = self.vibrating_square == Some(player_coord);
+            let here = self.hero_coord();
+            // C: On_stairs too, for the bell (apply.c:1209) and the candles (:1361)
+            let on_vs = self.invocation_pos(here) && self.stairway_at(here).is_none();
 
             // C: apply.c doapply, the switch on `obj->otyp`
             if kind == Some(K::BELL_OF_OPENING) {
@@ -208,6 +202,17 @@ impl SimulationWorld {
                 self.use_candle(item_id, &mut events);
             } else if matches!(kind, Some(K::OIL_LAMP | K::MAGIC_LAMP | K::BRASS_LANTERN)) {
                 self.use_lamp(item_id, &mut events);
+            } else if self.is_pick(item_id) || self.is_axe(item_id) {
+                // the question's answer spends the time
+                if !self.use_pick_axe(item_id, &mut events) {
+                    return events;
+                }
+            } else if let Some(K::SKELETON_KEY | K::LOCK_PICK | K::CREDIT_CARD) = kind {
+                // she is asked for a direction
+                let at = nethacked_types::Coord::new_unchecked(0, 0);
+                if self.pick_lock(item_id, at, None, &mut events) == 0 {
+                    return events;
+                }
             } else {
                 // C: the last line of `doapply` (apply.c); not modelled:
                 // the other tools (M7)

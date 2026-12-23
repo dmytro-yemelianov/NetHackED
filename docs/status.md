@@ -1,57 +1,43 @@
 # Status
 
-**M5c — Shops, temples and vaults** (v0.10.0): spec and plan reviewed, the owner's calls agreed (2026-12-20); wave 0 runs: K0 and D0 merged; X0, X1 and H0 (lane `sim`), O1 and X2 (lane `oracle`) merged into `feat/m5c` with gate 0's calls; Q1 → Q3 (lane `fix`) merged; gate 0 reviewed (GR14), Y1 and Y2 merged; gate 0 closed: pushed, CI green, tag `m5c-gate-0` on c17bd915 (2026-12-21). wave 1 (L1 → L2, B1, S1, T1 → V1, R1 → C1, X3) merged; gate 1 reviewed (GR15), Y3, Y4, Y5 and F1 merged; gate 1 closed: pushed, CI green, tag `m5c-gate-1` on 17a16ff6 (2026-12-22). Wave 2 (L3; P1 → P2; S2) merged; gate 2 reviewed (GR16), F2 and Y6 merged; gate 2 closed: pushed, CI green, tag `m5c-gate-2` on 5e135bd6 (2026-12-22). Wave 3: A1, N1, W1 and Q4 merged; the final review is done (GR17); Z1, Z2, Z3 and the repairs Y7 and Y8 merged; the release waits for the owner. Beside it, the first-person view, now its own repository [nethacked-view](https://github.com/dmytro-yemelianov/nethacked-view) (G1 glyphs and M1 maps merged; W4 handed to its own agent). Updated: 2026-12-22.
-Latest release: [v0.9.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.9.0) (M5b, [PR #35](https://github.com/dmytro-yemelianov/NetHackED/pull/35), merge `e89fa97a`).
-The board of M5b is in the git history (`0b35524e`); its reports are in `~/.cache/nethacked-m5b/reports/`.
+**M6b — C's Lua levels** (v0.12.0): the design and the plan come next; `lane/lua` holds the interpreter and is merged with them. In flight: cards A2, then S1, of the M6a plan.
+Latest release: [v0.11.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.11.0) (M6a, [PR #49](https://github.com/dmytro-yemelianov/NetHackED/pull/49), merge `a30ce716`).
+The board of M5c is in the git history (`58394458`); its reports are in `~/.cache/nethacked-m5c/reports/`.
 
 | Task | Lane | Model | State | Commit | Note |
 |---|---|---|---|---|---|
-| P | orchestrator | Opus | done | 233a4ed3, 0b35524e | [design](superpowers/specs/2026-12-20-m5c-shops-design.md) and [plan](superpowers/plans/2026-12-20-m5c-shops.md) from `call_tree.py`: 13,356 C lines over the cards; `--owners` 364 reached, 0 without owner; `--seams-check` 0; 102 stubs in the plan's table |
-| P review | orchestrator | Opus | done | 0b35524e | find-then-refute Workflow `wf_6329c2fc-f11`: 47 findings, none refuted, all applied by a Sonnet worker; 16 of them are now checked by `--seams-check` and the later draws |
-| Owner | owner | | done | | calls 1 (C's level without themed rooms), 2 (`#chat` and sounds), 4 (D0 deletes `owner-runtime`), 5 (the angel to M6) and 10 (the kick to M7) agreed, 2026-12-20 |
-| Prep | orchestrator | Opus | done | 2b21ed9b | worktrees `sim`, `oracle`, `tools`, `crates`; briefs in `~/.cache/nethacked-m5c/briefs/` |
-| K0 | tools | Sonnet | done | e2d712d8, merge ac2131d9 | `map_lines.py`, `findings:` in `apply_rows.py`, `marker_defs.py` (GR12-20); `check-lane.sh` 54 PASS, 1 FAIL: `call_tree.py --calls`, a trunk defect (fixed, 8131bf40). The bare `M5` of `scripts/name-tests-allowed.txt` is `M5c` (f7964969) |
-| X0 | sim | Sonnet | done | 5d693132, d68bf207 | 26 arrays from C by name and line (`c_array` runs the preprocessor on `#if` bodies); `HALLU_SOUNDS` reads `H_SOUNDS`; `check-lane.sh` 54 PASS, 1 FAIL: the same trunk `--calls` |
-| X1 | sim | Sonnet | done | 27f6e04b | 103 stubs, the state, five commands, `m5c_seams` (7 tests); goldens unmoved. `check-lane.sh` 50 PASS, 5 FAIL (a hear-lines entry and parity evidence naming the moved `leave_shop_unpaid`, `gd.doorindex` marked a place, two generated files), fixed by the orchestrator in 27f6e04b. Adds `doinvbill` (P2) to the plan's stub table. The replay compare drops the M5c stubs from its log (`take_entered_stubs_but_m5c`): the suites before M5c compare as they did, but a wave 1 trace that reaches another lane's stub is not excused by it. Gate 0: the M5c stubs are named on a level with a shop, temple or vault (`m5c_level`), left out elsewhere |
-| D0 | crates | Sonnet | done | 35e793e3, a3b07d93, 4ffbd75f, merge 55262e09 | `owner-runtime` and eight crates gone (−122,365 lines); `check-lane.sh` 47 PASS, 8 FAIL, then fixed: two wand test files lost their `mod` lines, links to the crates' READMEs, three hero.md rows cited code that was never built (now cite `nh_timeout_props`, `slimed_to_death`, `make_blinded`), stale generated files; `--calls` the trunk's |
-| O1 → X2 | oracle | Sonnet | done | 57cd32d9, 200a34d0 | 42 traces; the kit's `NH_ORACLE_PLAINLEVEL` (`@plainlevel`, and `@plainlevel topologize`, F198); `check-lane.sh` 54 PASS, 1 FAIL: the trunk `--calls`. Found F198 and F199 (C 5.0). X2 (7ef5accb) from lane oracle with lane sim 27f6e04b merged (1db35ce9): the loader reads and compares O1's rooms, doors, extensions, bill and the hero's shops, 11 tests; `check-lane.sh` 53 PASS, 2 FAIL (two generated files), fixed in 200a34d0. The door's state is compared as its `Tile`; X1's `SqRoom::doormask` repeated it: gate 0 removed it, and a secret door's `locked` is read from its `flags`. A dead resident is not cleared from its room: S1's `shkgone` (C keeps no resident for a temple) |
-| H0 | sim | Opus | done | 218cfa35, f9ec600b | the 58 predicates; 7 tests rebuilt with `Test-change:` trailers; `check-lane.sh` 51 PASS, 4 FAIL (the whistle's marker had no owner, now M8; three generated files), fixed in f9ec600b. Gaps: L3's makers do not fill eshk/epri; the hallucinated `shkname` wants an extraction; `has_shrine` wants `altarmask`; the shopkeeper's death line |
-| Q1 → Q2 → Q3 | fix | Opus | done | d05ccbf4, 824a9b44, 1cb6b10e, 0fd2f1ff, merge 074bfafc | closes F101, F108, F179, F193; F160 and F197 each need a field of state: X3 adds them, Q4 ports what reads them. Goldens moved: Q1 the logs of `look_here` and the stairs' passage lines (runs 1–3 also from the other calls together, to the review), Q2 the leprechaun's dodge `rn2(7)`, the Rogue's backstab and `confdir`'s `dirs_ord`, Q3 every family for one cause, `rnd(9000)` at the start (allmain.c:72). `check-lane.sh` 52 PASS, 3 FAIL (the pack test's seed, two parity rows' evidence, behaviour coverage), fixed in 0fd2f1ff |
-| Gate 0 | orchestrator | Opus | done | 11738cca, 72a17ab4, aaa380a1, 269c5ec4 | lanes `sim` and `oracle` merged (no collisions); the calls in the plan (*Gate 0's calls*): the M5c stubs named on a level with a shop, temple or vault, `SqRoom::doormask` gone, `shkgone` at C's place (S1); 2151 oracle tests pass, goldens unmoved. lane `fix` merged (074bfafc), rows applied (1699000b); `check-all.sh` 54 PASS, 1 FAIL (the map's test: H0's 59 map lines in the wrong form, taken out). Review `wf_5c8f9532-5c3` (GR14): 47 findings, 46 confirmed, 1 refuted; 7 fixed at the gate, the rest to Y1 and Y2 before the tag; Y1 and Y2 merged (e1b5e440, 8052f07a), rows applied (d801e361). `check-all.sh` 57 PASS, 1 FAIL: Y2's new `call_tree.py --seams-check` finds `bhit` calling neither `add_damage` nor `pay_for_damage`. Y1 rightly took X1's calls off the thrown `bhit`; C makes them only in the wand's branch (zap.c:4070, :4130), which is `actions/wand.rs:344` here and calls no stub yet. Wand seam wired (26584f31), `check-all.sh` all PASS, CI green, tag `m5c-gate-0` (c17bd915) |
-| L1 → L2 | level | Opus | done | f94a3154 … 21f05dd3 | the rooms, corridors and doors of C's mklev (L1); makelevel to the loop that fills each room, with stairs, branch, niches, the vault and the special room (L2) |
-| Y1 | fix | Opus | done | 9a1bacf5 | gate 0's review (GR14): the stub calls of the done ports at C's places, F193's other callers, Q1's golden cause; before the tag. 23 of 24 rows and F193 fixed, no golden moved; GR14-20 to S1. Q1's goldens moved by two C draws of `goto_level` (do.c:1780-1795, :1961-1964), proved by taking them back. `check-lane.sh`: two generated pages, regenerated at the merge |
-| Y2 | tools | Sonnet | done | 372ca754 … 9824d2a8 | gate 0's review (GR14): `map_lines.py` checks what it writes and H0's map lines go in, `--seams-check`, the oracle_shops tests, CI steps, scenario headers, rows; before the tag. 15 rows; GR14-28 to -30 in part (headers; the traces go to S1, P2, R1). `check-lane.sh` 59 PASS |
-| B1 | bill | Opus | done | 85f2ec3c … f4217dc5 | the bill and prices: ESHK's bill replaces unpaid_items and billing.rs; PriceCheck and Donate go; Pay is the dopay stub |
-| S1 | shk | Opus | done | 88ca2363 … 7ef004f2 | the shopkeeper: entering, leaving, robbing, the Kops, shk_move, #chat's quotes, the bill left behind and the keeper's own name (the card's 31 ports) |
-| T1 → V1 | temple | Opus | done | 3262b308 … 5f808239 | the temple's priest (pri_move, intemple, priest_talk, ghod_hitsu, angry_priest, mk_roamer) and the vault's guard (invault, gd_move, paygd, the fake corridor, grddead) |
-| R1 → C1 | hero | Opus | done | d97aa326 … 44a0208d | running, rushing, travel and domove (R1); #chat and the level's sounds (C1) |
-| X3 | sim | Sonnet | done | 88ca2363 … 9e20cf94 | the chain of delayed killers (F160) and the o_id of the hero's coins (F197) as fields; the level flags the oracle writes are loaded and compared |
-| Y3 | fix | Opus | done | 1015508a, merge 83ce6450 | what the merged shop, temple and vault traces show: a pickup in a shop called the Kops, a priest without his god, prices of glass, the replay's keys; before gate 1's tag |
-| Y4 | shk | Opus | done | 36ae93c5, merge 366167de | the engine rows of GR15: the shop calls X1 put at the head of done ports, at C's places; before gate 1's tag |
-| Y5 | shk | Opus | done | a17dae3f, merge 366167de | the tests wave 1 lost (GR15): backfire, usage fee, setpaid; after Y4 |
-| F1 | fix | Sonnet | done | 59cb5d5f, merge 46a8c6c9 | nine cross-lane tests of gate 1: the guard on a generated level, the bill, save and load, #chat, runs through a shop's door; no engine defect |
-| Gate 1 | orchestrator | Opus | done | 17a16ff6 | review `wf_ccb084e6-5a9`: 43 findings, none refuted, 40 rows (GR15); the goldens moved once, by C1's `dosounds`, R1's silent wall and `maybe_smudge_engr`, proved by taking the three back; `check-all.sh` all passed; the routine by a Haiku `chore` |
-| S2 | shk | Opus | done | 6bf103c4, 70dbad9d, merge d60ed996 | the damage list, its repair, `pay_for_damage`; doors broken by rays, blasts and a monster's striking; 27 new tests; goldens unmoved; F201 (the hero's own zap does not reach `buzz`); `check-lane.sh`: only the two generated files stale |
-| P1, P2 | bill | Opus | done | 2aee6cd2, da448e75, merge 4847397c | `dopay` with the itemized bill, credit and debt; `sellobj`, `paybill`, `inherits`; `shop-sell` and the new `shop-credit` replay whole; 22 new tests; goldens unmoved; `check-lane.sh`: two generated files stale and S2's Calls line |
-| L3 | level | Opus | done | 291e7f9d, merge 538ec087 | shops and temples on ordinary levels with goods, keepers and priests, `fill_ordinary_room`; the 12 shop traces and `level-door`, `level-plain` compared; all 16 goldens moved, proved by the old crates; four tests of the pack and the terminal reseeded at the merge |
-| F2 | fix | Sonnet | done | | cross-lane tests of gate 2, and the trace of F202 |
-| Y6 | bill | Opus | done | | gate 2's review (GR16): `currency` drawn for a hallucinating seller, the Amulet out of a shop, the tests' gaps |
-| Q4 | fix | Opus | done | | the M5c markers left, F138, F160, F197; then the guard's and the priest's questions, which the engine answers as Escape, and the price list of a pile (found by N1 and W1) |
-| A1 | agent | Sonnet | done | | the shops' questions, commands and staging in the four APIs |
-| N1 | terminal | Sonnet | done | | the terminal's keys, the bill's menu; after A1 |
-| W1 | browser | Sonnet | done | | the page and its headless smoke test; after A1 |
-| Z1 | sim | Sonnet | done | 8a942252 | cleanup after Q4 |
-| Z2 | browser | Sonnet | done | 22705f29 | the priest's and the guard's questions, `I x` and the used-up window in every client; after Q4 |
-| Z3 | tools | Sonnet | done | f9bb848b | the 28 parity rows that still name M5c, checked against the code |
-| Y7 | fix | Opus | done | dded0b3b | GR17: the scene shows the hero's memory, a mimic's furniture and a worm's tail |
-| Y8 | browser | Sonnet | done | a52c1c97 | GR17: the page's lines before a question, the travel cursor's start; after Z2 |
-| Release v0.10.0 | orchestrator | Opus | waits | | versions 0.10.0; [PR #40](https://github.com/dmytro-yemelianov/NetHackED/pull/40); the tag, the notes and Cloudflare wait for the owner (below) |
-| A0 | agent | Sonnet | waits | | MCP over a port; added by the owner 2026-12-20, starts when the owner says |
-| View | view | Opus, then Sonnet | moved out | 10b18ed5 → 779b4245 | the owner's request 2026-12-20: the contract `nethacked-scene` (version 1), the engine and the page, built (W1 → W3) and reviewed (Workflow `wf_c00c60ee-5e9`: 31 findings confirmed, all fixed); then moved with its history into its own public repository [nethacked-view](https://github.com/dmytro-yemelianov/nethacked-view) (the owner, 2026-12-20). `feat/view` stays unmerged, as an archive. The translator T1 stays here, after v0.10.0, and pins the contract by a tag |
-
-## Carried into M5c
-
-- Open findings that name M5c, each routed to its card in the last cell of its row of [findings.md](findings.md): F138 (Q4, its M5c part), F160 and F197 (X3, then Q4), F198 (L1), F199 (V1); closed at gate 0: F101, F108, F179, F193 (Q1–Q3), F192 (D0).
+| P | orchestrator | Opus | done | | [design](superpowers/specs/2026-12-22-m6a-terrain-design.md) and [plan](superpowers/plans/2026-12-22-m6a-terrain.md) from `call_tree.py`: 15,411 C lines on 14 port cards; `--owners` 144 reached, 0 without owner; `--seams-check` 0 |
+| P review | orchestrator | Opus | done | | find-then-refute Workflow: 42 findings, 34 confirmed, 8 in part, all in the plan and the spec |
+| Owner | owner |  | done | | the spec's calls 1 (M6 is three releases) and 6 (M6b reads C's Lua through our own interpreter): both agreed, 2026-12-22 |
+| K0 | tools | Sonnet | done | a81e5029 | exit rows and clusters for M6a to M6c |
+| X1 | sim | Sonnet | done | ed6e5c0a | tiles, `struct trap`, the position question, stubs |
+| H0 | sim | Opus | done | c95fa142 | the helpers every lane calls, C's timer queue |
+| O1 → X2 | oracle | Sonnet | done | 1f808ac5 | 265 terrain traces, 6,855 of 12,104 C lines reached, and their loader |
+| Y1 | sim | Opus | done | c6a9693d | gate 0's review, the engine: GR18-1..10 |
+| O2 | oracle | Sonnet | done | 73103dc0 | gate 0's review, the loader and the scenes: GR18-11..17 |
+| T1 → M1 | trap | Opus | done | 179c84d4 | wave 1: the traps that hurt, then `mktrap` and the furniture |
+| T2 → T3 | pit | Opus | done | a0a88ec3 | wave 1: the traps that hold and move, then boulders and statues |
+| W1 | water | Opus | done | 9a9a033e | wave 1 |
+| E1 → R1 | tele | Opus | done | 274b7c4d | wave 1: teleport, then gas regions |
+| D1 | dig | Opus | done | b87f5535 | wave 1 |
+| Y2 | sim | Opus | done | 14bf67f7 | gate 1's repairs: what the merges show |
+| Y3 | sim | Opus | done | 8a69c62b | gate 1's review, the engine: GR19 |
+| I1 | fix | Sonnet | done | 13b7de18 | gate 1's shared tests |
+| L1 → T4 | lock | Opus | done | 20f8f2c8 | wave 2 |
+| F1 → F2 | feature | Opus | done | 63a89ea1 | wave 2 |
+| D2 | dig | Opus | done | b243d098 | wave 2 |
+| Y4 | sim | Opus | done | | gate 2's review, the engine: GR20 |
+| I2 | fix | Sonnet | done | | gate 2's shared tests |
+| Q1 | fix | Opus | done | c6e88ce6 | wave 3: the markers left |
+| A1 | agent | Sonnet | done | | wave 3 |
+| N1 · B1 | terminal, browser | Sonnet | done | | wave 3, after A1 |
+| Z1 | sim | Sonnet | done | 1423b49d | wave 3, after Q1 |
+| A0 | agent | Sonnet | done | 4a7478e6 | MCP over a port; the owner said to start, 2026-12-22 |
+| Y5 | sim | Opus | done | d885991f | the final review, the engine: GR21 |
+| I3 | agent | Sonnet | done | 34fe4c6f | the final review, clients and records: GR21 |
+| LU1 | lua | Sonnet | done | 38ba0dbf | M6b ahead of its plan: the Lua interpreter, on `lane/lua`; merged after v0.11.0. The scripts that take the latest plan read its plan then: M6b's own plan has to be there first |
+| A2 | agent | Sonnet | running | | after v0.11.0: batch games of the bots with recordings that replay; added by the owner 2026-12-22 |
+| S1 | sim | Sonnet | waits | | after A2: a faster turn (the view cache halves the CPU time in a trial); added by the owner 2026-12-22 |
 
 ## Open, for later milestones
 
@@ -59,6 +45,6 @@ Each open item is a row of [findings.md](findings.md) with its milestone.
 
 ## Waiting on the owner
 
-- **Release v0.10.0.** 18 exit rows of M5c planned ✅ end 🟡: each keeps open items that name M6, M7 or M8, and none names M5c. The design's "Done when" asks for ✅, so moving them on, and with it the tag, is the owner's call, as it was for M5b.
+Nothing.
 
-F198 was sent upstream with the owner's consent, [NetHack#1813](https://github.com/NetHack/NetHack/issues/1813) (2026-12-20); F199 is fixed there already. The miwaniza profile's two `PreToolUse` guard hooks are redundant since M5b's K0 and stay until the owner removes them.
+The miwaniza profile's two `PreToolUse` guard hooks are redundant since M5b's K0 and stay until the owner removes them.

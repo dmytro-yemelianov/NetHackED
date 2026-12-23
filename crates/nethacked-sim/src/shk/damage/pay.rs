@@ -79,7 +79,7 @@ impl SimulationWorld {
 
     /// C `pay_for_damage(dmgstr, cant_mollify)`: the nearest shopkeeper whose shop the hero
     /// damaged this turn comes to her and asks to be paid, or pursues her. The question ends
-    /// the function; [`Self::answer_pay_damage`] goes on.
+    /// the function; `answer_pay_damage` goes on.
     // C: shk.c pay_for_damage
     pub fn pay_for_damage(
         &mut self,

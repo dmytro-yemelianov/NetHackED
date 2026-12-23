@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runShopFlows } from './shop-flows.mjs';
+import { runTerrainFlows } from './terrain-flows.mjs';
 
 export async function setup(lang) {
   const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -31,10 +32,10 @@ export async function setup(lang) {
 }
 
 function harness({ wasm, state, commandOf, runCommand, promptKey, extKey, startExt, nextPage, menuLines, askPending }, lang) {
-  // A new hero; `stage` JSON puts items and questions in place. Seed 9 (7 since M5c L2's mklev
-  // put the kitten beside the hero, where its pickup line takes the key of `,`).
+  // A new hero; `stage` JSON puts items and questions in place. Seed 12: nothing
+  // stands beside her, and her kit leaves the flows' letters free.
   function hero(stage = {}, role = 'valkyrie') {
-    const s = wasm.WasmGameSession.new_with_character(9n, role, 'human', 'Tester');
+    const s = wasm.WasmGameSession.new_with_character(12n, role, 'human', 'Tester');
     if (lang === 'uk') s.set_locale('uk');
     s.setDev(true);
     const out = JSON.parse(s.step('stage', JSON.stringify(stage)));
@@ -91,6 +92,7 @@ const STACK = {
 export async function runFlows(lang) {
   const t = await setup(lang);
   runShopFlows(t, lang);
+  runTerrainFlows(t, lang);
   const { wasm, state, hero, keys, id, seen, menuLines, menuHeadings, through } = t;
   const carried = () => JSON.parse(state.session.get_inventory_json());
   const names = () => carried().map((r) => r.name || r.display_name || '').join('\n');

@@ -27,6 +27,7 @@ mod shop_state;
 mod sq_things;
 mod state;
 mod tables;
+mod terrain;
 mod turns;
 
 pub use adapters::stub_call;
@@ -45,7 +46,7 @@ pub use monsters::{mon_diff, mon_fields, MonLine};
 pub use objects::SKIPPED_OBJ_FIELDS;
 pub use state::{plane, Fields, StateLine};
 pub use tables::{load_table, SightRow, Table, TableGroup};
-pub use turns::{replay_turns, TurnDiff, TurnReport};
+pub use turns::{replay_turns, replay_turns_from, TurnDiff, TurnReport};
 
 /// A parsed trace: `# key: value` header (the `end-` keys go to `end`, with
 /// the prefix removed) and the body in C's order.

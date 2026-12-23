@@ -5,7 +5,7 @@ use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::mondata::{passes_walls, throws_rocks, verysmall};
 use nethacked_data::{ItemKindId as K, Material, MonsterSpeciesId as M, WornMask};
 use nethacked_i18n::Messages;
-use nethacked_types::{Coord, TrapState, TrapType};
+use nethacked_types::{Coord, TrapType};
 
 use super::MUSE_POLY_TRAP;
 use crate::events::GameEvent;
@@ -61,7 +61,7 @@ impl SimulationWorld {
 
     /// C `wearing_iron_shoes(mon)`: its boots are made of iron.
     // C: trap.c wearing_iron_shoes
-    fn wearing_iron_shoes(&self, mon: ActorId) -> bool {
+    pub(crate) fn wearing_iron_shoes(&self, mon: ActorId) -> bool {
         let armf = self.which_armor(mon, WornMask::W_ARMF);
         let material = armf.and_then(|o| self.otyp(o)).map(|k| self.oc_material(k));
         material == Some(Material::Iron)
@@ -146,7 +146,7 @@ impl SimulationWorld {
         }
         if vismon || vistrapspot {
             let tseen = self.level.traps.get(&tc);
-            let tseen = tseen.is_some_and(|t| t.state == TrapState::Revealed);
+            let tseen = tseen.is_some_and(|t| t.tseen);
             let ptr = self.mdat(mon).map_or(nethacked_i18n::Gait::Walks, gait);
             let verb = Messages::locomotion(ptr, Messages::jump_verb(self.locale), self.locale);
             let name = tseen.then(|| trapname(ttyp));

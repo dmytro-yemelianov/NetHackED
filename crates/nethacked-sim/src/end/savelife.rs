@@ -78,8 +78,7 @@ impl SimulationWorld {
         // can't move again during the current turn
         self.nomul_helpless(1, NoMoveMsg::Survived, why);
         if self.plight.utrap != 0 && self.plight.utraptype == UTrapType::Lava {
-            // C reset_utrap(FALSE); not modelled: float_vs_flight (M6)
-            (self.plight.utrap, self.plight.utraptype) = (0, UTrapType::None);
+            self.reset_utrap(false, events);
         }
         self.hero_props.get_mut(Prop::Unchanging).intrinsic = 0;
         self.savelife_frees(events);

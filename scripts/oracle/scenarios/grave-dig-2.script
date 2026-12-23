@@ -1,0 +1,27 @@
+; grave-dig-2: the hero digs up another grave
+@turns
+@want unearth a corpse
+@nowizard
+yn-default y
+setup
+probe
+log on
+key a
+yn a
+yn >
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+log off
+probe

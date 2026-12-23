@@ -10,7 +10,7 @@ mod walk;
 
 use nethacked_data::ItemKindId as K;
 use nethacked_sim::GameEvent;
-use nethacked_types::{DoorState, Tile, TrapState, TrapType};
+use nethacked_types::{DoorState, Tile, TrapType};
 
 use crate::theft_tests::carry;
 use walk::{at, room, set_trap, HERO};
@@ -29,12 +29,12 @@ fn lines(events: &[GameEvent]) -> Vec<String> {
 /// %s.", an(trapname(ttmp->ttyp, FALSE)));`: a hidden trap says nothing.
 #[test]
 fn a_hurtling_hero_passes_right_over_a_trap_she_has_seen() {
-    for (state, said) in [(TrapState::Revealed, true), (TrapState::Hidden, false)] {
+    for (seen, said) in [(true, true), (false, false)] {
         let mut w = room();
         w.vision_recalc();
         let c = at(HERO.0 + 1, HERO.1);
         set_trap(&mut w, c, TrapType::Arrow);
-        w.level.traps.get_mut(&c).unwrap().state = state;
+        w.level.traps.get_mut(&c).unwrap().tseen = seen;
         let mut events = Vec::new();
         w.hurtle(1, 0, 3, true, &mut events);
         let over = lines(&events)
@@ -54,7 +54,13 @@ fn a_bolt_reveals_a_secret_door() {
     for blind in [false, true] {
         let mut w = room();
         let door = at(HERO.0 + 3, HERO.1);
-        w.level.set_tile(door, Tile::SecretDoor { locked: false });
+        w.level.set_tile(
+            door,
+            Tile::SecretDoor {
+                locked: false,
+                trapped: false,
+            },
+        );
         if blind {
             w.hero.afflictions.transient.blinded = 50;
         }

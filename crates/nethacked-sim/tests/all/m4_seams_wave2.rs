@@ -197,6 +197,7 @@ fn pending_question_round_trips_through_save() {
             next: true,
             tries: 2,
             spent: 12,
+            throne: Some(nethacked_types::Coord::new_unchecked(3, 4)),
         }),
         PendingQuestion::Wish(WishQuestion {
             tries: 4,
@@ -240,6 +241,7 @@ fn pending_question_round_trips_through_save() {
         next: false,
         tries: 0,
         spent: 0,
+        throne: None,
     }));
     assert_eq!(sim.pending_question().unwrap().kind, QuestionKind::Menu);
     sim.pending = Some(PendingQuestion::Lift(LiftQuestion {

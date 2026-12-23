@@ -1,0 +1,20 @@
+; tele-command: a hero of level 14 with a ring of teleportation teleports at will
+@turns
+@want teleport|different location
+@nowizard
+yn-default y
+setup
+key #
+ext levelchange
+line 14
+probe
+log on
+key P
+yn a
+yn l
+key ^T
+key s
+key ^T
+key s
+log off
+probe

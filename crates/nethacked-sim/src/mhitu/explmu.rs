@@ -29,8 +29,8 @@ impl SimulationWorld {
         if !ufound {
             let view = self.monster_view(mon);
             let seen = self.canseemon(&self.arena.actors[mon]);
-            // not modelled: is_waterwall, "empty water" (Plane of Water, M7)
-            let line = Messages::explodes_at_a_spot(seen.then_some(&view), self.locale);
+            let water = self.level.get_tile(self.mux(mon)).is_waterwall();
+            let line = Messages::explodes_at_a_spot(seen.then_some(&view), water, self.locale);
             say(events, &line);
         } else {
             self.hitmsg(mon, mattk, None, events);

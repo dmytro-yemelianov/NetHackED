@@ -1,0 +1,15 @@
+; water-walk-in: the hero steps into a moat and crawls out
+@turns
+@nowizard
+@want crawl|You (fall|plunge) into
+yn-default y
+setup
+probe
+log on
+key m
+key l
+key s
+key s
+key s
+log off
+probe

@@ -7,7 +7,6 @@ use std::sync::Arc;
 use nethacked_arena::{ActorId, ActorRecord, ActorSpecies};
 use nethacked_data::ItemKindId as K;
 use nethacked_data::{mondata, MonsterDef, MonsterSpeciesId as M, WornMask};
-use nethacked_types::BranchId;
 
 use super::outfit::uses_no_items;
 use crate::world::SimulationWorld;
@@ -88,7 +87,7 @@ impl SimulationWorld {
                 5 => K::POT_FULL_HEALING,
                 _ => {
                     // usually avoid digging in Sokoban
-                    if self.current_branch == BranchId::Sokoban && self.rn2(4) != 0 {
+                    if self.sokoban_rules() && self.rn2(4) != 0 {
                         continue;
                     }
                     // some creatures shouldn't dig down to another level when hurt
@@ -110,13 +109,11 @@ impl SimulationWorld {
         let _ = self.get_iter_mons(|_, _| false);
         let rules = Arc::clone(&self.ruleset);
         let ptr = rules.monster_for_actor(&self.arena.actors[mon]);
-        // C m_blocks_teleporting
-        let court = |d: &MonsterDef| mondata::is_dlord(d) || mondata::is_dprince(d);
-        if self.inhell() && !ptr.is_some_and(court) {
+        if self.inhell() && !self.m_blocks_teleporting(mon) {
             // C get_iter_mons: the living on the map
             let blocks = self.fmon().into_iter().any(|m| {
                 let r = &self.arena.actors[m];
-                r.hp > 0 && r.mon.mstate == 0 && rules.monster_for_actor(r).is_some_and(court)
+                r.hp > 0 && r.mon.mstate == 0 && self.m_blocks_teleporting(m)
             });
             if blocks {
                 return true;

@@ -322,14 +322,12 @@ impl SimulationWorld {
         self.newexplevel(events); // will decide if you go up
     }
 
-    /// C `Amphibious` (youprop.h): magical breathing from a worn amulet, or
-    /// an amphibious form. Intrinsic magical breathing is not modelled.
+    /// C `Amphibious`: magical breathing from any source, or an amphibious
+    /// form.
+    // C: youprop.h Amphibious
     pub(crate) fn hero_amphibious(&self) -> bool {
-        let amulet = self.uamul();
-        let amulet = amulet.and_then(|id| self.arena.items.get(id));
-        let breathing = amulet.is_some_and(|it| {
-            self.otyp_of(it) == Some(nethacked_data::ItemKindId::AMULET_OF_MAGICAL_BREATHING)
-        });
+        let magical = self.uprop(nethacked_data::Prop::MagicalBreathing);
+        let breathing = magical.intrinsic != 0 || magical.extrinsic != 0;
         let form = self.hero.polymorph.as_ref().and_then(|f| {
             let id = nethacked_data::MonsterSpeciesId(u16::try_from(f.monster_id).ok()?);
             self.ruleset.monster_by_id(id)

@@ -41,7 +41,7 @@ fn valkyrie(n: u32) -> SimulationWorld {
         alignment: Alignment::Neutral,
         pettype: Default::default(),
     };
-    let mut w = SimulationWorld::new_with_character(7, config);
+    let mut w = SimulationWorld::new_with_character(8, config);
     w.set_locale(Locale::En);
     if n > 0 {
         stack(&mut w, I::DAGGER, n);

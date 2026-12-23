@@ -1,0 +1,13 @@
+; grave-kick: the hero kicks a headstone
+@turns
+@want Ouch
+@nowizard
+yn-default y
+setup
+probe
+log on
+key ^D
+yn l
+key s
+log off
+probe

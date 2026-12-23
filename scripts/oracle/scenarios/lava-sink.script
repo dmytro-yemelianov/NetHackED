@@ -1,0 +1,15 @@
+; lava-sink: a fire resistant hero sits in lava until she sinks into it
+@turns
+@nowizard
+@want lava
+yn-default y
+setup
+probe
+log on
+key P
+yn a
+yn l
+key m
+key l
+repeat 40 key s
+log off

@@ -131,7 +131,11 @@ impl SimulationWorld {
     /// `obj` is gone) or to the head of its pack.
     // C: mkobj.c add_to_minv
     pub fn add_to_minv(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
-        // merge if possible
+        if matches!(self.arena.items[obj].location, ItemLocation::Floor(_)) {
+            self.arena.items[obj].location = ItemLocation::Limbo; // obj_extract_self
+        }
+        self.obj_timer_checks(obj); // C: mkobj.c remove_object, off the ice
+                                    // merge if possible
         for otmp in self.minvent(mon) {
             if self.merged(otmp, obj, events) {
                 return true; // obj merged and then free'd

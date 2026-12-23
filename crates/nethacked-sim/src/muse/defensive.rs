@@ -4,7 +4,7 @@
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as Pm};
 use nethacked_i18n::{Healed, Messages};
-use nethacked_types::{BranchId, Buc, TrapType};
+use nethacked_types::{BranchId, Buc, Coord, TrapType};
 
 use super::escape::MIGR_RANDOM;
 use crate::attack_state::PlnMsg;
@@ -21,8 +21,9 @@ pub(super) const MUSE_WAN_TELEPORTATION_SELF: i32 = 2;
 pub(super) const MUSE_POT_HEALING: i32 = 3;
 pub(super) const MUSE_POT_EXTRA_HEALING: i32 = 4;
 pub(super) const MUSE_WAN_DIGGING: i32 = 5;
-// MUSE_TRAPDOOR (6), MUSE_UP_LADDER (12) and MUSE_DN_LADDER (13): not
-// modelled, the engine has no trap doors, holes or ladders (M6)
+pub(super) const MUSE_TRAPDOOR: i32 = 6;
+// MUSE_UP_LADDER (12) and MUSE_DN_LADDER (13): not modelled, the engine has
+// no ladders (M6b)
 pub(super) const MUSE_TELEPORT_TRAP: i32 = 7;
 pub(super) const MUSE_UPSTAIRS: i32 = 8;
 pub(super) const MUSE_DOWNSTAIRS: i32 = 9;
@@ -52,7 +53,7 @@ impl SimulationWorld {
     /// C `use_defensive(mon)`: `mon` does what `find_defensive` chose. 0: it
     /// did something, 1: it died, 2: it did something and cannot attack
     /// again.
-    // not modelled: MUSE_TRAPDOOR, MUSE_UP_LADDER, MUSE_DN_LADDER (M6)
+    // not modelled: MUSE_UP_LADDER, MUSE_DN_LADDER (M6b)
     // C: muse.c use_defensive
     pub fn use_defensive(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> i32 {
         let otmp = self.attack.muse.defensive;
@@ -85,6 +86,7 @@ impl SimulationWorld {
         match (how, otmp) {
             (MUSE_UNICORN_HORN, _) => self.use_unicorn_horn(u, otmp, events),
             (MUSE_UPSTAIRS | MUSE_DOWNSTAIRS | MUSE_SSTAIRS, _) => self.use_stairs(u, how, events),
+            (MUSE_TRAPDOOR, _) => self.use_trapdoor(u, events),
             (MUSE_TELEPORT_TRAP, _) => self.use_teleport_trap(u, events),
             // C panics without the object
             (_, None) => 0,
@@ -180,8 +182,8 @@ impl SimulationWorld {
             say(events, &Messages::mon_plays(&view, &bugle, self.locale));
         } else if !self.deaf() {
             // not modelled: Soundeffect (M8)
-            let dreams = self.unaware(); // You_hear's dream form
-            say(events, &Messages::you_hear_reveille(dreams, self.locale));
+            let how = self.hearing();
+            say(events, &Messages::you_hear_reveille(how, self.locale));
         }
         self.awaken_soldiers(Some(u.mon), events);
         2
@@ -274,11 +276,7 @@ impl SimulationWorld {
     fn use_create_wand(&mut self, u: DefUse, obj: ItemId, events: &mut Vec<GameEvent>) -> i32 {
         let at = self.arena.actors[u.mon].coord;
         // pm: 0 => random, eel => aquatic, croc => amphibious
-        // not modelled: u.uinwater, the giant eel (M6)
-        let pm = self
-            .is_pool(at)
-            .then(|| self.species_index(Pm::CROCODILE))
-            .flatten();
+        let pm = self.wet_species(at);
         let rules = std::sync::Arc::clone(&self.ruleset);
         let def = pm.map(|m| &rules.monsters[m]);
         let Some(cc) = self.enexto_maybe(at, def) else {
@@ -290,6 +288,17 @@ impl SimulationWorld {
             self.makeknown(K::WAN_CREATE_MONSTER);
         }
         2
+    }
+
+    /// The species whose place a new monster takes in a pool: the giant
+    /// eel's while the hero is in the water, else the crocodile's.
+    // C: muse.c use_defensive
+    fn wet_species(&self, at: Coord) -> Option<usize> {
+        let id = match self.plight.uinwater {
+            true => Pm::GIANT_EEL,
+            false => Pm::CROCODILE,
+        };
+        self.is_pool(at).then(|| self.species_index(id)).flatten()
     }
 
     /// `use_defensive`'s scroll of create monster (muse.c:994-1034).
@@ -305,13 +314,12 @@ impl SimulationWorld {
         if confused || self.arena.items[otmp].buc == Buc::Cursed {
             cnt += 12;
         }
-        // not modelled: u.uinwater, the giant eel (M6)
         let (pm, fish) = match confused {
             true => (
                 self.species_index(Pm::ACID_BLOB),
                 self.species_index(Pm::ACID_BLOB),
             ),
-            false if self.is_pool(at) => (None, self.species_index(Pm::CROCODILE)),
+            false if self.is_pool(at) => (None, self.wet_species(at)),
             false => (None, None),
         };
         self.mreadmsg(mon, otmp, events);

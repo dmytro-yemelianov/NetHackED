@@ -174,6 +174,7 @@ fn mcp_step_enum_matches_accepted_actions() {
             "throw" | "fire" | "chat" | "run" | "rush" => json!({"direction": "east"}),
             "travel" => json!({"x": 3, "y": 3}),
             "enhance" => json!({"text": "dagger"}),
+            "dip" => json!({"index": 0}),
             // M4's text actions (`commands/m4.rs`)
             "drop_count" => json!({"index": 0, "text": "1"}),
             "pickup_some" => json!({"text": "0:1"}),
@@ -361,4 +362,20 @@ fn mcp_get_roles_returns_nine_roles_and_five_races() {
     let val: serde_json::Value = serde_json::from_str(text).unwrap();
     assert_eq!(val["roles"].as_array().unwrap().len(), 9);
     assert_eq!(val["races"].as_array().unwrap().len(), 5);
+}
+
+#[test]
+fn mcp_initialize_negotiates_the_protocol_version() {
+    let mut s = AgentSession::new(42).unwrap();
+    let mut answer = |asked: &str| {
+        let req = json!({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                         "params": {"protocolVersion": asked}});
+        let r = handle_mcp_request(&mut s, &req.to_string()).unwrap();
+        r["result"]["protocolVersion"].as_str().unwrap().to_string()
+    };
+    for known in ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"] {
+        assert_eq!(answer(known), known);
+    }
+    assert_eq!(answer("2026-07-28"), "2025-11-25");
+    assert_eq!(answer("1999-01-01"), "2025-11-25");
 }

@@ -15,7 +15,7 @@ use nethacked_sim::oracle::{self, Loader, TraceEvent};
 use nethacked_sim::question::PendingQuestion;
 use nethacked_sim::sight::UTrapType;
 use nethacked_sim::{ActionAst, DoorState, SimulationWorld, Tile};
-use nethacked_types::{Alignment, BranchId, Buc, Coord, Direction, TrapState, TrapType};
+use nethacked_types::{Alignment, BranchId, Buc, Coord, Direction, TrapType};
 
 use super::shk_keeper_tests::{empty_spot, eshk, keeper_at_post, said, DOOR, POST};
 
@@ -175,16 +175,47 @@ fn a_seen_web_vanishes_and_its_floor_needs_no_repair() {
     let c = empty_spot(&w);
     old_damage(&mut w, c, Tile::Room);
     let web = nethacked_types::TrapRecord {
-        id: Default::default(),
-        trap_type: TrapType::Web,
-        state: TrapState::Revealed,
-        coord: c,
+        tseen: true,
+        ..nethacked_types::TrapRecord::new(TrapType::Web, c)
     };
     w.level.traps.insert(c, web);
     let lines = fixes(&mut w, shk);
     assert_eq!(lines[1..], ["The web vanishes."]);
     assert!(w.level.traps.is_empty());
     assert_eq!(*w.level.get_tile(c), Tile::Room);
+}
+
+// C: shk.c repair_damage: a land mine and a bear trap go into his pack
+#[test]
+fn the_keeper_keeps_the_trap_he_removes() {
+    for (ttyp, kind, object, trap_name) in [
+        (TrapType::BearTrap, K::BEARTRAP, "beartrap", "bear trap"),
+        (TrapType::Landmine, K::LAND_MINE, "land mine", "land mine"),
+    ] {
+        for near in [true, false] {
+            let (mut w, shk) = keeper_at_post();
+            let shk_at = w.arena.actors[shk].coord;
+            let beside =
+                |c: &Coord| near == (c.x.abs_diff(shk_at.x) <= 1 && c.y.abs_diff(shk_at.y) <= 1);
+            let mut floor = (19..=23).flat_map(|x| (3..=5).map(move |y| at(x, y)));
+            let free = |c: &Coord| *c != shk_at && w.arena.items_at_floor(*c).is_empty();
+            let c = floor.find(|c| beside(c) && free(c)).unwrap();
+            old_damage(&mut w, c, Tile::Room);
+            let trap = nethacked_types::TrapRecord {
+                tseen: true,
+                ..nethacked_types::TrapRecord::new(ttyp, c)
+            };
+            w.level.traps.insert(c, trap);
+            let lines = fixes(&mut w, shk);
+            let want = match near {
+                true => format!("Holmavik untraps a {object}."),
+                false => format!("The {trap_name} vanishes."),
+            };
+            assert_eq!(lines[1..], [want]);
+            let pack = w.arena.items_carried_by(shk);
+            assert!(pack.iter().any(|&i| w.otyp(i) == Some(kind)));
+        }
+    }
 }
 
 // C: shk.c shk_fixes_damage, repair_damage
@@ -502,7 +533,9 @@ fn the_watch_stops_a_digger_and_arrests_one_with_a_wand() {
     w.level.set_tile(DOOR, door(DoorState::Closed));
     let mut said_at = |c, zap| {
         let mut events = Vec::new();
+        w.carry.digging.warned = false; // as use_pick_axe2 at a new square
         w.watch_dig(None, c, zap, &mut events);
+        assert_eq!(w.carry.digging.warned, c != POST && !zap);
         (said(&events), w.arena.actors[watchman].is_peaceful)
     };
     let hey = |what| vec![format!("\"Hey, stop damaging that {what}!\"")];
@@ -512,6 +545,13 @@ fn the_watch_stops_a_digger_and_arrests_one_with_a_wand() {
     let (lines, peaceful) = said_at(GAP, true);
     assert_eq!(lines[0], "\"Halt, vandal!  You're under arrest!\"");
     assert!(!peaceful);
+    // the second warning is an arrest too
+    w.arena.actors[watchman].is_peaceful = true;
+    w.carry.digging.warned = true;
+    let mut events = Vec::new();
+    w.watch_dig(Some(watchman), DOOR, false, &mut events);
+    assert_eq!(said(&events)[0], "\"Halt, vandal!  You're under arrest!\"");
+    assert!(!w.arena.actors[watchman].is_peaceful);
 }
 
 // C: dokick.c drop_to, impact_drop
@@ -519,6 +559,7 @@ fn the_watch_stops_a_digger_and_arrests_one_with_a_wand() {
 fn an_impact_on_the_stairs_drops_the_goods_and_the_hero_owes_for_them() {
     let (mut w, shk) = keeper_at_post();
     let c = empty_spot(&w);
+    w.hero_rooms.urooms = [eshk(&mut w, shk).shoproom as u8, 0, 0, 0, 0];
     let depth = w.depth;
     let below = (BranchId::DungeonsOfDoom, depth + 1);
     assert_eq!(w.drop_to(3, c), Some(below)); // MIGR_STAIRS_UP

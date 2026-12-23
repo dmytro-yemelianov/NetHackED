@@ -7,8 +7,11 @@ use std::collections::HashSet;
 
 use nethacked_data::mondata::{digests, enfolds, is_animal};
 use nethacked_dungeon::room::rtype::{SHOPBASE, TEMPLE, VAULT};
+use nethacked_dungeon::Rect;
 use nethacked_types::{BranchId, Coord, Tile, COLNO, ROWNO};
 
+use crate::events::GameEvent;
+use crate::trap::undestroyable_trap;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
@@ -28,25 +31,25 @@ impl SimulationWorld {
         if self.current_branch == BranchId::Quest {
             return "expanse above";
         }
-        match self.level.get_tile(c) {
-            Tile::Room
-            | Tile::Pit { .. }
-            | Tile::Stairs { .. }
-            | Tile::BranchStairs { .. }
-            | Tile::Altar { .. }
-            | Tile::HighAltar { .. }
-            | Tile::Drawbridge { open: true }
-            | Tile::Pool { frozen: true }
-            | Tile::Wall { .. }
-            | Tile::Door { .. }
-            | Tile::SecretDoor { .. } => "ceiling",
-            _ => "rock cavern",
+        let tile = self.level.get_tile(c);
+        if tile.is_air() {
+            return "sky";
+        }
+        // IS_ROOM, IS_WALL, IS_DOOR or SDOOR
+        let under = tile.is_room()
+            || matches!(
+                tile,
+                Tile::Wall { .. } | Tile::Door { .. } | Tile::SecretDoor { .. }
+            );
+        match under {
+            true => "ceiling",
+            false => "rock cavern",
         }
     }
 
     /// C `surface(x, y)`: what the hero at `c` stands on, the inside of an
-    /// animal that engulfed her. The engine has no air or clouds, graves,
-    /// fountains or Earth level, and no hallucinated liquids (`hliquid`).
+    /// animal that engulfed her. The engine has no Water or Earth level, and
+    /// no hallucinated liquids (`hliquid`).
     // C: dungeon.c surface
     pub fn surface(&self, c: Coord) -> &'static str {
         let inside = self.engulfer().filter(|_| c == self.hero_coord());
@@ -58,18 +61,23 @@ impl SimulationWorld {
                 (false, false) => "nonesuch", // can't happen
             };
         }
-        match self.level.get_tile(c) {
-            // a raised drawbridge spans the moat (C SURFACE_AT)
-            Tile::Moat | Tile::Pool { frozen: false } | Tile::Drawbridge { open: false } => "water",
-            Tile::Pool { frozen: true } => "ice",
-            Tile::Lava => "lava",
+        // C SURFACE_AT: a raised drawbridge is what it spans
+        let under = self.db_under_typ(c);
+        match under.as_ref().unwrap_or(self.level.get_tile(c)) {
+            Tile::Cloud => "cloud",
+            Tile::Air => "air",
+            tile if tile.is_pool() => "water",
+            tile if tile.is_ice() => "ice",
+            tile if tile.is_lava() => "lava",
             Tile::Drawbridge { open: true } => "bridge",
             Tile::Altar { .. } | Tile::HighAltar { .. } => "altar",
-            Tile::Stairs { .. } | Tile::BranchStairs { .. } => "stairs",
+            Tile::Grave { .. } => "headstone",
+            Tile::Fountain { .. } => "fountain",
+            Tile::Stairs { .. } | Tile::BranchStairs { .. } | Tile::Ladder { .. } => "stairs",
             Tile::Wall { .. } | Tile::SecretDoor { .. } => "wall",
             Tile::Door { .. } => "doorway",
-            Tile::Room | Tile::Pit { .. } => "floor",
-            Tile::Stone | Tile::Corr => "ground",
+            tile if tile.is_room() => "floor",
+            _ => "ground",
         }
     }
 
@@ -99,27 +107,40 @@ impl SimulationWorld {
     }
 
     /// C `u_on_rndspot(up)`: the hero lands in the level's destination
-    /// region for arrivals from below (`updest`; the engine keeps no
-    /// `dndest` yet, so from above it is anywhere), the whole level when
-    /// it has none. The Wizard's Tower case is not modelled.
+    /// region for arrivals from below (`updest`) or from above (`dndest`), the
+    /// whole level when it has none.
+    // not modelled: a hero who was inside the Wizard's Tower stays inside (M6b)
     // C: dungeon.c u_on_rndspot
-    pub(crate) fn u_on_rndspot(&mut self, up: bool) {
-        let region = self.level.updest.filter(|_| up);
-        let (lx, ly, hx, hy) = region.map_or((1, 0, COLNO - 1, ROWNO - 1), |r| {
+    pub(crate) fn u_on_rndspot(&mut self, up: bool, events: &mut Vec<GameEvent>) {
+        self.place_lregion_hero(up, events);
+        // might have just left solid rock and unblocked levitation
+        self.switch_terrain(events);
+    }
+
+    /// C `place_lregion(.., LR_UPTELE or LR_DOWNTELE, (d_level *) 0)`.
+    // C: mkmaze.c place_lregion
+    fn place_lregion_hero(&mut self, up: bool, events: &mut Vec<GameEvent>) {
+        let dest = match up {
+            true => self.level.updest,
+            false => self.level.dndest,
+        };
+        let (lx, ly, hx, hy) = dest.map_or((1, 0, COLNO - 1, ROWNO - 1), |d| {
+            let r = d.area;
             (r.x1.max(1), r.y1, r.x2.min(COLNO - 1), r.y2.min(ROWNO - 1))
         });
+        let not = dest.and_then(|d| d.exclude);
         let oneshot = lx == hx && ly == hy;
         for _ in 0..200 {
             let x = self.rn1((hx - lx + 1) as u32, lx as i32) as usize;
             let y = self.rn1((hy - ly + 1) as u32, ly as i32) as usize;
-            if self.put_lregion_here(Coord::new_unchecked(x, y), oneshot) {
-                return;
+            if self.put_lregion_here(Coord::new_unchecked(x, y), not, oneshot, events) {
+                return self.switch_terrain(events);
             }
         }
         for x in lx..=hx {
             for y in ly..=hy {
-                if self.put_lregion_here(Coord::new_unchecked(x, y), true) {
-                    return;
+                if self.put_lregion_here(Coord::new_unchecked(x, y), not, true, events) {
+                    return self.switch_terrain(events);
                 }
             }
         }
@@ -130,13 +151,25 @@ impl SimulationWorld {
     /// monster there makes C try again, or with no other choice is moved
     /// away (`rloc`).
     // C: mkmaze.c put_lregion_here
-    fn put_lregion_here(&mut self, c: Coord, oneshot: bool) -> bool {
-        if self.bad_location(c) {
+    fn put_lregion_here(
+        &mut self,
+        c: Coord,
+        not: Option<Rect>,
+        oneshot: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        if self.bad_location(c, not) {
             if !oneshot {
                 return false;
             }
-            self.level.traps.remove(&c); // no undestroyable traps in the engine
-            if self.bad_location(c) {
+            // avoid failure due to a misplaced trap
+            if self.trap_at(c).is_some_and(|t| !undestroyable_trap(t)) {
+                if let Some(mtmp) = self.m_at(c) {
+                    self.arena.actors[mtmp].mon.mtrapped = false;
+                }
+                self.deltrap(c, events);
+            }
+            if self.bad_location(c, not) {
                 return false;
             }
         }
@@ -146,19 +179,18 @@ impl SimulationWorld {
             }
             self.rloc(mon, crate::mtravel::RLOC_NOMSG, &mut Vec::new());
         }
-        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-            p.coord = c; // C u_on_newpos, from another level
-        }
-        self.place_steed_with_hero();
+        self.u_on_arrival(c); // C u_on_newpos, from another level
         true
     }
 
-    /// C `bad_location` with no exclusion area: `occupied` (a trap,
-    /// furniture, lava or water) or not plain floor (maze corridors and
-    /// air do not occur in the engine).
+    /// C `bad_location`: `occupied` (a trap, furniture, lava or water), in the
+    /// region `not` that takes nobody, or not plain floor.
+    // not modelled: the corridors of a maze level, is_exclusion_zone (M6b)
     // C: mkmaze.c bad_location, mklev.c occupied
-    fn bad_location(&self, c: Coord) -> bool {
+    fn bad_location(&self, c: Coord, not: Option<Rect>) -> bool {
         let _ = self.occupied(c);
-        self.level.traps.contains_key(&c) || !matches!(self.level.get_tile(c), Tile::Room)
+        self.level.traps.contains_key(&c)
+            || not.is_some_and(|n| n.within(c))
+            || !matches!(self.level.get_tile(c), Tile::Room | Tile::Air)
     }
 }

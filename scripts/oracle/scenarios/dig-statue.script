@@ -1,0 +1,25 @@
+; dig-statue: the hero breaks a statue with a pick-axe
+@turns
+@nowizard
+@want statue|shatter|succeed
+yn-default y
+setup
+probe
+log on
+key a
+yn a
+yn l
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+log off
+probe

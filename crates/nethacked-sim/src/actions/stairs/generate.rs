@@ -2,7 +2,7 @@
 //! `unpack_or_generate_level`).
 
 use nethacked_core::branch::branch_entrance_depth;
-use nethacked_data::{ItemKindId, MonsterSpeciesId};
+use nethacked_data::{ItemKindId, MonsterSpeciesId, RoleId};
 use nethacked_dungeon::room::rtype::{OROOM, THEMEROOM};
 use nethacked_dungeon::{
     generate_gehennom_maze_level, generate_moloch_sanctum_level, generate_sokoban_level,
@@ -43,11 +43,30 @@ impl SimulationWorld {
             (BranchId::Quest, 3) => self.gen_quest_goal(events),
             _ => self.gen_dungeon(branch, depth, place, events),
         }
+        self.level.flags.hardfloor = self.has_hardfloor(branch, depth);
+    }
+
+    /// Whether the level's script in C's `dat/` has the flag `hardfloor`: the
+    /// Valley, the sanctum, the quest's home (`*-strt.lua`) and its locate
+    /// level (`*-loca.lua`, but not the Monk's and the Rogue's), Sokoban's
+    /// entry (`soko4-*.lua`), the towers and the planes.
+    // C: sp_lev.c lspo_level_flags
+    fn has_hardfloor(&self, branch: BranchId, depth: usize) -> bool {
+        match branch {
+            BranchId::Gehennom => matches!(depth, 1 | SANCTUM_DEPTH),
+            BranchId::Quest if depth == 2 => {
+                !self.role_is(RoleId::Monk) && !self.role_is(RoleId::Rogue)
+            }
+            BranchId::Quest | BranchId::Sokoban => depth == 1,
+            BranchId::VladsTower | BranchId::WizardsTower | BranchId::AstralPlane => true,
+            _ => false,
+        }
     }
 
     fn gen_sokoban(&mut self, depth: usize, place: Birthplace, events: &mut Vec<GameEvent>) {
         let (soko_level, boulder_coords) = generate_sokoban_level(depth);
         self.level = soko_level;
+        self.level.flags.sokoban_rules = true; // C: sp_lev.c lspo_level_flags
 
         // Spawn puzzle boulders (C: soko1-1.lua:40)
         for bc in boulder_coords {
@@ -326,7 +345,7 @@ impl SimulationWorld {
 
         // At depth 5 in Dungeons of Doom, spawn the Amulet of Yendor
         if branch == BranchId::DungeonsOfDoom && depth == 5 {
-            // not modelled: the Amulet with Moloch's high priest only (M6); it lies in no shop,
+            // not modelled: the Amulet with Moloch's high priest only (M6c); it lies in no shop,
             // temple or vault
             let ordinary = |r: &&Room| matches!(r.rtype, OROOM | THEMEROOM);
             let rooms = &self.level.rooms;
@@ -343,7 +362,7 @@ impl SimulationWorld {
 
 /// The engine's stairs down into the Quest: the first floor square of the third room, or of
 /// the first after it, that holds nothing.
-// not modelled: the Quest's portal (C place_branch, mkportal), on a level C draws (M6)
+// not modelled: the Quest's portal (C place_branch, mkportal), on a level C draws (M6b)
 fn place_quest_stairs(level: &mut DungeonLevel) {
     let n = level.rooms.len();
     let floor = (0..n).map(|i| level.rooms[(i + 2) % n]).find_map(|room| {

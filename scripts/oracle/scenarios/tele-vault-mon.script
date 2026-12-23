@@ -1,0 +1,13 @@
+; tele-vault-mon: a hill orc steps on the teleporter of a vault
+@turns
+@want ^mon [^\n]*x=4[12] y=[56] 
+yn-default y
+setup
+trapset 13 5 once 1
+probe
+log on
+monset hill_orc hpmax 200
+monset hill_orc hp 200
+repeat 10 keys ms
+log off
+probe

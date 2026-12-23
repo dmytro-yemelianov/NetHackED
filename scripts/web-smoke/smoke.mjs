@@ -39,6 +39,8 @@ try {
     const d = JSON.parse(m.data);
     if (d.id) { wait.get(d.id)?.(d); wait.delete(d.id); }
     if (d.method === 'Runtime.exceptionThrown') errors.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text);
+    // a panic of the engine reaches the page as console.error
+    if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') { const text = d.params.args.map((x) => x.value ?? x.description).join(' '); errors.push(text); console.log('FAIL', 'console.error:', text); }
     if (d.method === 'Log.entryAdded' && d.params.entry.level === 'error') errors.push(`${d.params.entry.text} ${d.params.entry.url || ''}`);
   };
   const send = (method, params = {}) => new Promise((r) => { wait.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });

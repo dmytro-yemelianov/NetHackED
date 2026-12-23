@@ -1,0 +1,26 @@
+; lava-flood: a fire resistant hero digs a pit beside lava with things at her feet
+@turns
+@timeout 6
+@retry 1
+@seed 2
+@nowizard
+@want (?i)fills with lava
+yn-default y
+setup
+probe
+log on
+key P
+yn a
+yn l
+key a
+yn b
+yn >
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+key s
+log off
