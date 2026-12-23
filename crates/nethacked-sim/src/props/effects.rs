@@ -198,7 +198,11 @@ impl SimulationWorld {
         // not modelled: a hallucinating hero's rn2_on_display_rng level and
         // Warn_of_mon's MATCH_WARN_OF_MON (artifacts, M7)
         let warned = self.arena.actors.iter().filter(|(id, m)| {
-            *id != self.player_id && !m.is_dead && self.mon_warning(m) && !sensed.contains(id)
+            *id != self.player_id
+                && !m.is_dead
+                && !crate::mtravel::is_migrating(m)
+                && self.mon_warning(m)
+                && !sensed.contains(id)
         });
         warned.map(|(_, m)| (m.coord, self.warning_of(m))).collect()
     }

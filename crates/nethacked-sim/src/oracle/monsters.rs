@@ -115,6 +115,7 @@ impl Loader {
             mtrack0: track[0],
             actor,
             pack,
+            stays: None,
         });
     }
 

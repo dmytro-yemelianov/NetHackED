@@ -42,9 +42,8 @@ fn mon(w: &mut SimulationWorld, species: M, c: Coord, m_id: u32) -> ActorId {
 
 /// The monster of this level with `m_id`.
 fn by_mid(w: &SimulationWorld, m_id: u32) -> Option<ActorId> {
-    let mut all = w.arena.actors.iter();
-    all.find(|(_, a)| a.mon.m_id == m_id && !a.is_player)
-        .map(|(id, _)| id)
+    let mut all = w.fmon().into_iter();
+    all.find(|&id| w.arena.actors[id].mon.m_id == m_id)
 }
 
 /// The hero goes down the stairs under her; the level she leaves is kept.

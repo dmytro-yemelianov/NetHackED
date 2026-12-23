@@ -6,16 +6,18 @@ use std::collections::HashMap;
 use nethacked_arena::{ActorId, ActorRecord, ItemLocation};
 use nethacked_data::WornMask;
 
+use crate::mtravel::is_migrating;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
     /// The monsters of the level in C's order: the highest birth number first.
     /// The dead stay in it until they are freed (C `dmonsfree`); the hero is
-    /// not in it.
+    /// not in it, nor one on `migrating_mons` that is still in the arena.
     // C: mon.c movemon (the walk over `fmon`)
     pub fn fmon(&self) -> Vec<ActorId> {
         let mut ids = self.arena.fmon_order();
-        ids.retain(|id| *id != self.player_id);
+        let actors = &self.arena.actors;
+        ids.retain(|id| *id != self.player_id && !is_migrating(&actors[*id]));
         ids
     }
 

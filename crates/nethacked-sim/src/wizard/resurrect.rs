@@ -92,6 +92,7 @@ impl SimulationWorld {
                 mtrack2,
                 mtrack1,
                 mtrack0,
+                stays: None,
             };
             self.migrating.insert(i, back);
             i += 1;

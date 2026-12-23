@@ -1,7 +1,7 @@
 //! A monster leaves the level (V1; C dog.c `keepdogs`, `migrate_to_level`,
-//! `update_mlstmv`, mon.c `migrate_mon`, `m_into_limbo`).
+//! `update_mlstmv`, mon.c `migrate_mon`).
 
-use nethacked_arena::{ActorId, ActorRecord, DLevel, MCoord};
+use nethacked_arena::{ActorId, ActorRecord, DLevel, ItemId, ItemRecord, MCoord};
 use nethacked_data::attack_tables::MAX_NUM_WORMS;
 use nethacked_data::mflags::M2_STALK;
 use nethacked_data::mondata::{emits_light, is_rider};
@@ -9,7 +9,7 @@ use nethacked_data::MonsterSpeciesId as M;
 use nethacked_i18n::Messages;
 use nethacked_types::{BranchId, Coord};
 
-use super::{migr, MON_LIMBO, MON_MIGRATING};
+use super::{migr, MON_MIGRATING};
 use crate::dungeon::d_level;
 use crate::events::GameEvent;
 use crate::makemon::STRAT_WAITFORU;
@@ -159,7 +159,6 @@ impl SimulationWorld {
     /// C `migrate_to_level(mtmp, tolev, xyloc, cc)` (dog.c:887): `mon` and
     /// its pack go to `migrating_mons`, bound for `to`; `xyloc` (a `MIGR_*`
     /// code) and `cc` (else its square) say where it will arrive.
-    // not modelled: a leash (M7)
     // C: dog.c migrate_to_level
     pub fn migrate_to_level(
         &mut self,
@@ -168,16 +167,30 @@ impl SimulationWorld {
         xyloc: i16,
         cc: Option<Coord>,
     ) {
+        self.migrate(mon, to, (xyloc, cc), false);
+    }
+
+    /// [`Self::migrate_to_level`]; with `stays` its actor is still in the arena for a caller
+    /// that goes on with it, until [`Self::migrants_leave`].
+    // not modelled: a leash (M7)
+    // C: dog.c migrate_to_level
+    pub(crate) fn migrate(
+        &mut self,
+        mon: ActorId,
+        to: (BranchId, usize),
+        (xyloc, cc): (i16, Option<Coord>),
+        stays: bool,
+    ) {
         let at = self.arena.actors[mon].coord;
         let light = self.mdat(mon).is_some_and(|d| emits_light(d) != 0);
         let num_segs = self.mon_leave(mon);
-        self.relmon(mon, Some(MonList::Migrating));
+        self.relmon_staying(mon, Some(MonList::Migrating), stays);
         let here = (self.current_branch, self.depth);
         let uz = self.u_uz();
         let up = self.depth(d_level(to)) < self.depth(uz);
         let in_w_tower = self.In_W_tower(at.x as i32, at.y as i32, uz);
         let xyflags = i16::from(up) | (i16::from(in_w_tower) << 1);
-        // `relmon` took it out of the arena to the head of `migrating`
+        // `relmon` put it at the head of `migrating`
         let Some(mig) = self.migrating.first_mut() else {
             return;
         };
@@ -195,6 +208,13 @@ impl SimulationWorld {
             x: xyloc,
             y: xyflags,
         };
+        if stays {
+            mig.stays = Some(mon);
+            let answers = &mut self.arena.actors[mon];
+            *answers = mig.actor.clone();
+            answers.mon.wormno = 0; // C's is the count of its segments by now
+            answers.mon.mw = None; // in the pack that went along
+        }
         if light {
             self.vision_recalc();
         }
@@ -205,19 +225,22 @@ impl SimulationWorld {
     pub(crate) fn unlink_mon(
         &mut self,
         mon: ActorId,
-    ) -> Option<(
-        ActorRecord,
-        Vec<(nethacked_arena::ItemId, nethacked_arena::ItemRecord)>,
-    )> {
+    ) -> Option<(ActorRecord, Vec<(ItemId, ItemRecord)>)> {
+        let pack = self.unlink_pack(mon);
+        let mut actor = self.arena.destroy_actor(mon)?;
+        actor.coord = off_map();
+        Some((actor, pack))
+    }
+
+    /// All that `mon` carries leaves the arena.
+    pub(crate) fn unlink_pack(&mut self, mon: ActorId) -> Vec<(ItemId, ItemRecord)> {
         let mut pack = Vec::new();
         let mut todo = self.arena.items_carried_by(mon);
         while let Some(item) = todo.pop() {
             todo.extend(self.arena.items_in_container(item));
             pack.extend(self.arena.destroy_item(item).map(|rec| (item, rec)));
         }
-        let mut actor = self.arena.destroy_actor(mon)?;
-        actor.coord = off_map();
-        Some((actor, pack))
+        pack
     }
 
     /// C `migrate_mon(mtmp, target_lev, xyloc)` (mon.c:3843): one on the map
@@ -230,29 +253,17 @@ impl SimulationWorld {
         xyloc: i16,
         events: &mut Vec<GameEvent>,
     ) {
+        self.lets_go_before_it_migrates(mon, events);
+        self.migrate_to_level(mon, to, xyloc, None);
+    }
+
+    /// The start of `migrate_mon`: one that failed to arrive has done this before.
+    // C: mon.c migrate_mon
+    pub(super) fn lets_go_before_it_migrates(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         if self.arena.actors[mon].coord.x != 0 {
             self.unstuck(mon, events);
             self.mdrop_special_objs(mon, events);
         }
-        self.migrate_to_level(mon, to, xyloc, None);
-    }
-
-    /// C `m_into_limbo(mtmp)` (mon.c:3834): `mon` waits to come back to this
-    /// level, near its square.
-    // C: mon.c m_into_limbo
-    pub fn m_into_limbo(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
-        self.arena.actors[mon].mon.mstate |= MON_LIMBO;
-        let here = (self.current_branch, self.depth);
-        self.migrate_mon(mon, here, migr::APPROX_XY, events);
-    }
-
-    /// C `deal_with_overcrowding(mon)` (mon.c:3986): `mon` has no room, so it
-    /// waits in limbo to come back.
-    // not modelled: the endgame's `elemental_clog` (M8), which spares those
-    // `ok_to_obliterate` keeps; the `m_monnam` of a debug line (M8)
-    // C: mon.c deal_with_overcrowding
-    pub fn deal_with_overcrowding(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
-        self.m_into_limbo(mon, events);
     }
 
     /// C `ok_to_obliterate(mtmp)` (mon.c:3864): whether the endgame may wipe

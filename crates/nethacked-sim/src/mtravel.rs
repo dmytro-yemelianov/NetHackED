@@ -6,12 +6,14 @@ mod arrive;
 mod elapsed;
 mod hide;
 pub(crate) mod levels;
+mod limbo;
 mod notice;
 mod teleport;
 mod wake;
 
 pub(crate) use crate::makemon::STRAT_WAITMASK;
 pub(crate) use hide::is_pit;
+pub(crate) use limbo::is_migrating;
 
 /// C `RLOC_MSG` (hack.h:1393): tell of the monster that vanishes or appears.
 pub const RLOC_MSG: u32 = 0x02;

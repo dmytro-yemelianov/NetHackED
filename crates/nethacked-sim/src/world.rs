@@ -413,7 +413,7 @@ impl SimulationWorld {
     pub fn actor_at(&self, coord: Coord) -> Option<ActorId> {
         let mut actors = self.arena.actors.iter();
         let here = actors
-            .find(|(_, a)| a.coord == coord && !a.is_dead)
+            .find(|(_, a)| a.coord == coord && !a.is_dead && !crate::mtravel::is_migrating(a))
             .map(|(id, _)| id);
         here.or_else(|| self.worm_tail_at(coord))
     }

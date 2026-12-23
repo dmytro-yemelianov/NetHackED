@@ -292,7 +292,7 @@ impl SimulationWorld {
             // arrive near shop's door
             let cc = Coord::new_unchecked(shd.x.max(0) as usize, shd.y.max(0) as usize);
             if let Some(to) = self.level_key(shoplevel) {
-                self.migrate_to_level(shkp, to, migr::APPROX_XY, Some(cc));
+                self.migrate(shkp, to, (migr::APPROX_XY, Some(cc)), true);
             }
             if let Some(eshkp) = self.arena.actors[shkp].mon.eshk.as_deref_mut() {
                 // we can't kill kops now, since they're on another level
