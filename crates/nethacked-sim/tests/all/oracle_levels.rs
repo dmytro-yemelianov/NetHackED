@@ -219,6 +219,37 @@ fn a_planted_door_stair_trap_or_region_is_found() {
         at.and_then(|at| w.level.traps.remove(&at)).is_some()
     });
     found_in_block("regions", |w| w.level.regions.pop().is_some());
+    found("splev-", "stairs", |w| {
+        let two = w.level.stairs.len() > 1;
+        if two {
+            w.level.stairs.swap(0, 1);
+        }
+        two
+    });
+}
+
+#[test]
+fn a_planted_wall_mode_is_found_at_the_end_of_a_level() {
+    let t = trace("level-real-01");
+    let end = t.levels[0].mark("end").expect("an end mark");
+    for door in [false, true] {
+        let (mut w, _) = t.c_world(end);
+        let squares = (1..COLNO).flat_map(|x| (0..ROWNO).map(move |y| Coord::new_unchecked(x, y)));
+        let of_kind = |c: &Coord| match w.level.get_tile(*c) {
+            Tile::Wall { .. } => !door,
+            Tile::SecretDoor { .. } => door,
+            _ => false,
+        };
+        let Some(at) = squares.into_iter().find(of_kind) else {
+            assert!(door, "no wall");
+            continue;
+        };
+        let info = w.level.wall_info(at);
+        w.level.set_wall_info(at, info ^ 1);
+        let (diffs, _) = level_diffs(&t, end, &w);
+        let want = format!("sq {},{} wall_mode:", at.x, at.y);
+        assert!(diffs.iter().any(|d| d.starts_with(&want)), "{diffs:?}");
+    }
 }
 
 #[test]
@@ -295,36 +326,70 @@ fn fnv(calls: &[Draw]) -> u64 {
     })
 }
 
-#[test]
-fn a_compacted_trace_is_compared_by_its_hashes() {
+/// [`plain`]'s trace with the draws of its file compacted, and those draws.
+fn compacted() -> (LevelTrace, Vec<Draw>) {
     let (mut t, calls) = plain();
     let made = &mut t.levels[0];
     let (from, to) = (
         made.mark("enter").map_or(0, |m| m.at),
         made.mark("leave").map_or(0, |m| m.at),
     );
-    let runs: Vec<Seg> = calls
-        .chunks(100)
-        .map(|c| Seg::Hash {
+    let run = |c: &[Draw]| {
+        let each = c.iter().map(std::slice::from_ref);
+        Seg::Hash {
             n: c.len(),
             hash: fnv(c),
-        })
-        .collect();
+            each: each.map(|d| (fnv(d) % 4093) as u16).collect(),
+        }
+    };
+    let runs: Vec<Seg> = calls.chunks(100).map(run).collect();
     let dropped = (to - from) - runs.len();
     made.segs.splice(from..to, runs);
     for mark in made.marks.iter_mut().filter(|m| m.at >= to) {
         mark.at -= dropped;
     }
+    (t, calls)
+}
+
+#[test]
+fn a_compacted_trace_names_the_first_draw_that_differs() {
+    let (t, calls) = compacted();
     let (report, _) = faithful(&t, &calls, |_| true);
     assert_eq!(report.verdict(), Ok(Reach::Whole));
     let mut wrong = calls.clone();
     *wrong[150].args.last_mut().expect("an argument") += 1;
-    let (report, _) = faithful(&t, &wrong, |_| true);
-    assert_eq!(report.compared, 100);
+    let (mut report, _) = faithful(&t, &wrong, |_| true);
+    assert_eq!(report.compared, 150);
     let why = report
         .verdict()
         .expect_err("another draw in the second run");
-    assert!(why.contains("draws 100..200: a hashed run"), "{why}");
+    assert!(why.contains("draw 150: C's hashed run"), "{why}");
+    // a stub entered later in that run stands nowhere near the fault
+    report.stubs = vec![("lspo_trap", 180)];
+    assert!(report.verdict().is_err());
+    report.stubs = vec![("lspo_trap", 150)];
+    let upto = Reach::UpTo {
+        stub: "lspo_trap",
+        draws: 150,
+    };
+    assert_eq!(report.verdict(), Ok(upto));
+}
+
+#[test]
+fn a_dungeon_whose_themes_c_had_loaded_starts_with_their_align() {
+    let mut loaded = 0;
+    for name in names("level-real-") {
+        let t = trace(&name);
+        let want = t.levels[0].mark("end").and_then(|m| m.align.clone());
+        let mut got = None;
+        let mut engine = |w: &mut SimulationWorld, _: &mut Vec<_>| {
+            got = (w.dungeon.dungeons.iter()).find_map(|d| d.themes_align.clone());
+        };
+        replay_level_with(&t, 0, LevelMode::Mklev, &raws(&t, 0), &mut engine);
+        assert_eq!(got, want, "{name}");
+        loaded += usize::from(want.is_some());
+    }
+    assert!(loaded > 10, "{loaded} traces with the themes loaded");
 }
 
 #[test]
@@ -417,6 +482,19 @@ fn a_planted_difference_in_the_dungeon_is_found() {
         why.contains("dungeon.topology") && why.contains("dungeons[0]"),
         "{why}"
     );
+}
+
+#[test]
+fn a_planted_level_reached_of_the_dungeon_is_found() {
+    let game = &trace("dungeon").dungeons[0];
+    let mut engine = |w: &mut SimulationWorld| {
+        game.draws.iter().for_each(|d| draw(w, &d.func, &d.args));
+        w.dungeon = game.dungeon();
+        w.dungeon.dungeons[0].dunlev_ureached = 0;
+    };
+    let why = replay_dungeon_with(game, &mut engine).verdict();
+    let why = why.expect_err("dunlev_ureached of the first dungeon");
+    assert!(why.contains("dungeons[0]"), "{why}");
 }
 
 #[test]

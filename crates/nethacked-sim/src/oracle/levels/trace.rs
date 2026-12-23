@@ -11,10 +11,12 @@ use crate::world::SimulationWorld;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Seg {
     Draw(Draw),
-    /// `level drawhash n= hash=`: FNV-1a 64 of the lines `<call>=<result>\n`.
+    /// `level drawhash n= hash= each=`: FNV-1a 64 of the lines `<call>=<result>\n`, and
+    /// each line's own modulo 4093.
     Hash {
         n: usize,
         hash: u64,
+        each: Vec<u16>,
     },
 }
 
@@ -30,6 +32,8 @@ pub struct Mark {
     pub core: u64,
     pub seed: u64,
     pub themes: bool,
+    /// The order of `align` in the dungeon's themes before the level, if they were loaded.
+    pub align: Option<[String; 3]>,
     /// The segments of the level before this mark.
     pub at: usize,
     /// The `level` `sq` `mon` `hero` `vitals` lines after the mark.
@@ -43,6 +47,9 @@ pub struct Made {
     pub name: String,
     pub segs: Vec<Seg>,
     pub marks: Vec<Mark>,
+    /// `level des`: by des function, `1` for each of its calls in C that drew, else `0`, in
+    /// the order of the calls.
+    pub des: BTreeMap<String, String>,
 }
 
 impl Made {
@@ -65,6 +72,17 @@ fn hex(s: &str) -> u64 {
     u64::from_str_radix(s.trim_start_matches("0x"), 16).unwrap_or_else(|e| panic!("{s}: {e}"))
 }
 
+/// `each=`: two digits of 64 for each draw (scripts/oracle/levels.py).
+fn shorts(text: &str) -> Vec<u16> {
+    const DIGITS: &str = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+/";
+    let digit = |c: u8| {
+        let at = DIGITS.bytes().position(|d| d == c);
+        at.unwrap_or_else(|| panic!("each: {text}")) as u16
+    };
+    let pairs = text.as_bytes().chunks(2);
+    pairs.map(|p| digit(p[0]) << 6 | digit(p[1])).collect()
+}
+
 fn words(text: &str) -> BTreeMap<&str, &str> {
     text.split_whitespace()
         .filter_map(|w| w.split_once('='))
@@ -85,6 +103,10 @@ fn mark_of(text: &str, at: usize) -> Mark {
         core: hex(get("core")),
         seed: get("seed").parse().unwrap_or_else(|e| panic!("seed: {e}")),
         themes: get("themes") == "1",
+        align: w.get("align").and_then(|a| {
+            let order: Vec<String> = a.split(',').map(str::to_string).collect();
+            order.try_into().ok()
+        }),
         at,
         block: Vec::new(),
     }
@@ -133,11 +155,18 @@ impl Reader {
             let w = words(text);
             let n = w["n"].parse().unwrap_or_else(|e| panic!("drawhash n: {e}"));
             let hash = hex(w["hash"]);
-            return self.seg(Seg::Hash { n, hash });
+            let each = shorts(w.get("each").copied().unwrap_or_default());
+            return self.seg(Seg::Hash { n, hash, each });
         }
         let Some(level) = self.levels.last_mut() else {
             return;
         };
+        if tag == "level" && text.split(' ').next() == Some("des") {
+            self.open = false;
+            let calls = words(text).into_iter();
+            level.des = calls.map(|(k, v)| (k.into(), v.into())).collect();
+            return;
+        }
         if tag == "level" && text.starts_with("mark ") {
             level.marks.push(mark_of(text, level.segs.len()));
             self.open = true;

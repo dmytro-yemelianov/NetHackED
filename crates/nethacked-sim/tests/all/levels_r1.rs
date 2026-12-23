@@ -215,7 +215,11 @@ fn mklev_makes_the_level_with_the_beehive() {
     for r in replay("zoo-beehive", LevelMode::Mklev) {
         assert_eq!((r.compared, r.c_draws), (2135, 2135));
         assert!(r.parted.is_none() && r.panic.is_none(), "{r:?}");
-        let corner = |d: &&String| !d.contains(" typ: Rust typ=1 flags=0, C typ=");
+        // a corner's wall_mode differs with its type
+        let corner = |d: &&String| {
+            let upright = d.contains("Rust typ=1 flags=0, C typ=");
+            !(upright && (d.contains(" typ: ") || d.contains(" typ,wall_mode: ")))
+        };
         assert_eq!(r.diffs.iter().find(corner), None);
         assert_eq!(r.diffs.len(), 28);
     }

@@ -39,19 +39,19 @@ level dgn branches list=[[6,2,0,1,7,5,1],[1,0,0,4,2,1,0],[3,0,0,6,4,4,1],[2,3,0,
 level dgn levels list=[["oracle",0,5,0,32],["rogue",0,15,0,8],["medusa",0,21,4,16],["castle",0,25,0,0],["valley",1,1,0,0],["asmodeus",1,4,0,0],["juiblex",1,7,0,0],["baalz",1,8,0,0],["wizard1",1,11,0,0],["wizard2",1,12,0,0],["wizard3",1,13,0,0],["orcus",1,14,0,0],["fakewiz1",1,17,0,0],["fakewiz2",1,19,0,0],["sanctum",1,21,0,0],["minetn",2,4,7,1],["minend",2,8,3,0],["Tou-strt",3,1,0,0],["Tou-loca",3,3,0,0],["Tou-goal",3,6,0,0],["soko1",4,1,2,0],["soko2",4,2,2,0],["soko3",4,3,2,0],["soko4",4,4,2,0],["knox",5,1,0,0],["tower1",6,1,0,0],["tower2",6,2,0,0],["tower3",6,3,0,0],["astral",7,1,0,0],["water",7,2,0,0],["fire",7,3,0,0],["air",7,4,0,0],["earth",7,5,0,0],["dummy",7,6,0,0],["tut-1",8,1,0,16],["tut-2",8,2,0,16]]
 cmd mklv Tou-goal
 rng rn2(3)=1 @getbones bones.c:645
-level mark enter file=Tou-goal.lua draws=1 core=0x3deb540c96a77293 seed=17421546263371148169 themes=0
-level drawhash n=100 hash=0xc0ea173fd9c8dd86
-level drawhash n=100 hash=0x25e8ee825668d8b0
-level drawhash n=100 hash=0x328b41d7d4f5c43e
-level drawhash n=100 hash=0x66f9307ed07a12fb
-level drawhash n=100 hash=0x985d66932721ad5a
-level drawhash n=100 hash=0x0c00395069a50d15
-level drawhash n=100 hash=0x5de301a1678cb970
-level drawhash n=100 hash=0x2f2e6dd003612d6c
-level drawhash n=3 hash=0xf822d2420070b45b
+level mark enter file=Tou-goal.lua draws=1 core=0x3deb540c96a77293 seed=17421546263371148169 themes=0 align=-
+level drawhash n=100 hash=0xc0ea173fd9c8dd86 each=KaV8V8orC9rmIJIJoror2cucerrMSymNiqVRTg2ca4HmlNFaGyFaL2obSkiqBVGl+yfrgDermp57BVfp+yRnW3a9FfZO2cB9L8PblgV8DQBDbX9InjMwo+6CYY+yXxhmk/rze8uHM5VRNe2cHL5io+C7Pp+yRnqZororxWi3RnMw1WVRoY2cHLBwWYvS1WBBWZKs372c
+level drawhash n=100 hash=0x25e8ee825668d8b0 each=IJHmBBk/huTB+yPb7mos7Yc2XEy2e/YHTjiqG6FX+y2WJqWZeYA92c0MxVwtS4wtcEiRA7p++yC9uTHder5i1WHNrO+yDkm9/7tk6D25qgeptkpPFY317MUDeORS+ycl9tSw3231G3egclrU2cle2cFyjCeY2cIJ5yGFg28BrURn+y0MeOiP2c+nV83brMo+ucFa+y+t
+level drawhash n=100 hash=0x328b41d7d4f5c43e each=V8eDG32c0MmVhNi2V8rUQPJA+y3MV8bOfF+yRnqZorrmxWPbtDc2uUxXHmKaBwWZ+ymDV8FBrN+yRnnN7YoskrFaqSjlAaXz7zgNpHV8KaXC1WHde8iOiR+yIHHmIRqD2cHLDQYTsVV83b61JA+yIHHmWTh42corwf+IlglXHm3bVqWZ+ynVV8eL1A+yDkCn7e0iV8Ka
+level drawhash n=100 hash=0x66f9307ed07a12fb each=UKM52cjuHmM0Iu2ccQV8/HeAkrHmrUoMo++yPtV8hQBL+y7mPbPbb/8ysWrudSqlcRBLV8Kayle82ceJV8YwJC+y/rU+T2V8rUVqJA+y+tV8Xla1+ybN+IkrP3V8KaP1ob+yicHmVRHD+yDkGFg2N4V83bLQermN57TjM5+yzbHmuo9W+ytDWOi3bU/POCSJVJJUwlQ9
+level drawhash n=100 hash=0x985d66932721ad5a each=xXlgV8KaGLSyvq57fSob+yMGHmNMgA2cDkiU1+qqV8Ka61ob2cPFV8hCUx2ctDTmP/A/V83bDIiR2cC+Hm+FNl2cDkKEEqxXHm3bZRo++y8uHmRAw42cDk/HaZs6rUdaBLuZqy4BS4M5juM5+yPFHm0rww2cHLetUYCZKaSKuZ0uqyz+vSM52c9NHmVJGh2c1HeOHmBj
+level drawhash n=100 hash=0x0c00395069a50d15 each=+SP/rU2cSuHmC9/reABxKa2cAFHmC9wvB9Ka+yeOJK0mP3Ka2c+TV8rmHFCdN4Ka2c/lHmC93t0m0i3b+yJ9V8oryMI5bDrU2cREV8IJiC5wEcKa2cwcDk3b2qDON4vF3b+y2mDkrU1Wvsi20i3b+y3J0MrUubGFEctl3b2cx7DkKaV82cEL7YbUi24/10M3hqq6U+bD
+level drawhash n=100 hash=0x5de301a1678cb970 each=3b2c5Ma4+yFuHmKaHm2cjm7YB9Hw105HzonoetJIdx3b2cz10MKaHm+yjOz2i30m8TnvonhqZIcRdSrU2cJQa42cRnV8KaV82cqkw7JRhwJU/QSVDokIs6023b2c7X0MKaV82cnNB9z2YTV/EBSlqBKsaSEqKa2cWoHL3bb/T8U+pHHm3b+ywYV8ubBjBxEqV8Ka2cIR
+level drawhash n=100 hash=0x2f2e6dd003612d6c each=Hm4NiUByodHm3b+yy8HmblSTeY2cC9DoBjA/R/3b2cDk0iHm3b+yNdV8Ka2SHm2cWOB9lgV802R0ovsI2cL8z2os5wVYA1uqFbeO2cz27mosbUOquAR0LP3b2cPb/pPbosA/10Rxwa3b+yi3jmi3w73foXiwBc3b2ci3jmbUPblXl95bKd3b2ci3ELi3PbqZA1ZBQZKa
+level drawhash n=3 hash=0xf822d2420070b45b each=irqqdx
 rng rn2(2)=0 @flip_level_rnd sp_lev.c:975
 rng rn2(2)=1 @flip_level_rnd sp_lev.c:977
-level mark leave file=Tou-goal.lua draws=1047 core=0x9e5834d689882f79 seed=17421546263371148169 themes=0
+level mark leave file=Tou-goal.lua draws=1047 core=0x9e5834d689882f79 seed=17421546263371148169 themes=0 align=-
 level begin dnum=3 dlevel=6 depth=17 ledger=60 cols=80 rows=21 nroom=6 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":1,"is_cavernous_lev":0,"arboreal":0,"rndmongen":1,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":1,"mines":0,"wtower":0,"vtower":0,"invocation":0}
 level looks 98:99 99:100 100:98 146:148 147:146 148:149 149:147 159:162 161:159 162:161 166:171 167:166 168:167 169:168 170:172 171:170 172:169 173:176 174:199 175:200 176:173 178:189 179:193 180:192 181:197 182:183 183:185 184:191 185:179 186:181 187:184 188:182 189:186 190:188 191:180 192:187 193:196 194:195 195:190 196:174 197:175 198:194 199:198 200:178 201:203 203:209 204:206 205:208 206:204 207:205 208:201 209:207 210:211 211:210 297:308 298:300 299:297 300:312 301:303 303:305 304:316 305:299 306:321 307:306 308:311 309:320 310:309 311:317 312:307 313:301 314:304 315:314 316:298 317:310 319:315 320:319 321:313 323:335 325:359 326:336 327:344 328:325 329:353 330:338 331:326 332:334 333:328 334:361 335:346 336:339 337:347 338:340 339:354 340:348 341:362 342:337 343:345 344:357 345:349 346:363 347:355 348:333 349:352 350:351 351:341 352:329 353:358 354:342 355:327 356:360 357:350 358:356 359:343 360:332 361:331 362:330 363:323 366:367 367:403 368:395 369:401 371:387 372:388 373:371 374:390 375:368 376:384 377:391 378:376 379:366 380:382 381:392 382:378 383:389 384:400 385:381 386:399 387:385 388:372 389:397 390:380 391:375 392:396 393:386 394:379 395:393 396:404 397:383 398:394 399:377 400:369 401:373 402:398 403:402 404:406 405:374 406:405 410:428 411:436 412:433 413:426 414:432 415:431 416:434 417:412 418:435 419:414 420:418 421:422 422:415 423:416 424:410 425:423 426:420 427:437 428:425 429:430 430:429 431:419 432:411 433:413 434:421 435:427 436:424 437:417 457:440
 level row 0 typ=20{80} flags=00{80} bits=000002{78} seenv=00{80} roomno=00{80}
@@ -181,33 +181,34 @@ level roomx 2 needfill=1 needjoining=1 roomnoidx=2
 level roomx 3 needfill=1 needjoining=1 roomnoidx=3
 level roomx 4 needfill=1 needjoining=1 roomnoidx=4
 level roomx 5 needfill=1 needjoining=1 roomnoidx=5
-level drawhash n=100 hash=0xc80d3e9fe42d5916
-level drawhash n=100 hash=0xa3d1ff5a956ea9ad
-level drawhash n=100 hash=0xd3af75101a480372
-level drawhash n=100 hash=0x0989b9b0fd0c135e
-level drawhash n=100 hash=0xf8f46291dfe8cbde
-level drawhash n=100 hash=0x3d9e8b1737bc12a0
-level drawhash n=100 hash=0x59704994906e1345
-level drawhash n=100 hash=0x90247578a31c9fd7
-level drawhash n=100 hash=0xf6a1875d29f274ba
-level drawhash n=100 hash=0xf1f7402b85bd6fe2
-level drawhash n=100 hash=0x65d2d5a06aed990b
-level drawhash n=100 hash=0x0f279af07d6afa83
-level drawhash n=100 hash=0x6195d2f0f0a24c67
-level drawhash n=100 hash=0x0677b6fd4f957c8a
-level drawhash n=100 hash=0xa30155d487702bae
-level drawhash n=100 hash=0x4cd4b2692785fdcb
-level drawhash n=100 hash=0xa619438f77423f4d
-level drawhash n=100 hash=0x041acf4ef892b877
-level drawhash n=100 hash=0xdd6adcc06efcb131
-level drawhash n=100 hash=0x7cff9fd9a81f8433
-level drawhash n=100 hash=0x8aa2e46428220012
-level drawhash n=100 hash=0x54ab555f50d43463
-level drawhash n=100 hash=0xe69ac4cdf35d6223
-level drawhash n=100 hash=0xe2d2e9d7a2674167
-level drawhash n=100 hash=0xfee4f79b7be594fc
-level drawhash n=88 hash=0x2288abf0563f0881
-level mark end file=- draws=4057 core=0x9f78e690e8c17111 seed=17421546263371148169 themes=0
+level drawhash n=100 hash=0xc80d3e9fe42d5916 each=Ri+yX8HmV82cjOz2z2aZ+kDvZE0MEu3yfD2ca4V8or3b2clgJRosK1ZILpBl3b2clgJRoszzFSR0HuKaHm2cz2ELi37YjTIC5HEMrU2c7Yvf7Yz25wZBDveFrUHm3bZIR+ynrUfr+yHLgQFagU2cZWHm3bV82cELPbz2mLL99I8m0MABrmKa+y7YL8z2B9bDovc8+1rU
+level drawhash n=100 hash=0xa3d1ff5a956ea9ad each=2cz2vfosB92J9Ijl1IrU2ci349t95wWjjN523b2cPbjOw7PbaZDvbX4ErU2cz249wmQ/jlc0zX3bV8+yRn9oe3e8wy2c7tV8V82c/pososrYe/JUwR0Mb/C9rU2clgbUJRXEfS+osmrU2cbUnNosJRQ/kRc8vJ3b+yPbjOosw7SJiwAa4EKaHm2ci3jOz2w7SxkRR0P4
+level drawhash n=100 hash=0xd3af75101a480372 each=Ka2cfrV82c2W3biCuRqZSyct+yfgHm3bV82cjmB9ostlA1/Qmu0MFjeO2cos7mJR7Y7W104/aErU2clgbUi3dS75EBmtrU+yJRjObUbUaZV/ruyLrU+yJR49wmOqqB9IVLKaV8rUV82cXxNABDa9fB+ynyV8Kar1V82cqkw7lgHm02ruruvD+y/pi3i3EqRZqBCL+deO
+level drawhash n=100 hash=0x0989b9b0fd0c135e each=2cPb7mlgHmwmGQVYO4EM3b+yosL8JR7YmzHUsWZTrU2ci349fnTsNM75Er3b+yz2jm7Yw7tlRxA1QZrU2ci37mw7i3pHOesWt4Ka+yfrV8+yfr+dqSo+WH+yZWHmrUV8+yvfJRbUmzc0ZIdta42cjmPbz23fc0O4q919C9Ka+yB9WO7YlgHmzzFkOe2gKaV8rU+yPb49
+level drawhash n=100 hash=0xf8f46291dfe8cbde each=wmP33UKaV8KaV8rUV8+yRnxJvF1W8o2c/aV8V82c7mz2w7cROee/JRDkrVorrU+yJRnNlgHmwmJI+kV/X93b2cJRELB9bUGQCvNPNarU+yPb/pPbB9PZ/QO4WzKaV8rU+y7YjO7Yz2SJ75AiTNKa2ctDHmrU9nLXKrer3b2crmi32W7C252ctDNZGl2c5ycgo9+y2Wpo
+level drawhash n=100 hash=0x3d9e8b1737bc12a0 each=+f2cIzrI+FiU+y0M2F+ypAV8rUV8+yqkw7Pb32xpJUS7DkDoor3b+yB9/p7YlgV8hNfSiw1j3b2cbUjOPbB9tl+kT67Q3b+yz2jObUJRrY75nvqR3b2clglgV8wmbDnvl+sirUHmNAqqWYld2cAFV83bHm2cELw7osdS4/AiYfHLnoorrU2cw7vfi3lgHmjT1c+ore3b
+level drawhash n=100 hash=0x59704994906e1345 each=2cJRqklgV8t9cmAaAaUHrU+ybUvfw7lgV8cmu3ICnL3bV8+yfreYxXo+5T2cVDV83bHm+ynNz2osBD9I75CyDkMQrmrU+yPb/pi37YLX9IEBKTKaV83b+ybU/pz2bUtlRZDvEV3b2cz2jOlgHmwm/PZBFkQ9rU+yB9ELw7JREcu3+ktb3bHm+duUwtld2cboV83bV8+y
+level drawhash n=100 hash=0x90247578a31c9fd7 each=49wmV8PZc0Jl7RDk7JIJ3b2ci3WOPbPb6wl+DvC03b2clgz2osdOQHfScO3b+yB9/pi37Yhwl9A136rU2cPbnNlgV8wmOqNebTeErUHmNAB7iq0f+yBuHm3bV8+yjmbUi3TsoXZI4EDk19rmrU+yB949wmjTnMJl8kKaV83b+ylgz2bUT2bTV/SHKaHm2cbUqkB97YBD
+level drawhash n=100 hash=0xf6a1875d29f274ba each=JU/Qy5rU2cosjObUw7oKJl5b4D3bV8+ytDxJhNSyRi2c0vHmHm+yvfB9B9N475A113HL2HorKa2ci3jOw7PbBLkQzMdaBL3qKaV8KaV83b+ybUjmw7bUbDRxjlBlrU+yPbjOPbosaZqBZB4m3bHmrUsxhwsVk/uX+yZWV8Ka/UV82cqkz2w7mzqBovdH2c7mz2lgHmK1
+level drawhash n=100 hash=0xf1f7402b85bd6fe2 each=nMV/GLAJeO+yPbqk7YPb5w1cAauVrU2cos49wmJPovc0ZErU2cJRELlgV8wmSCbTOeG2rU+yi349wmpHVJ5bQyKaV83bHmeY90e864+ysnV8Ka/YV82cqklgwmP/JUzMEy4P+yvfJRbUg2Rxov9nPLnpxJ+yC9DormrU2cz2L8JRB9CZHUWjsIKaHm+yPbjOB97Y2Jov
+level drawhash n=100 hash=0x65d2d5a06aed990b each=kRoRKaHm+yJRnNJR7Ytp9IHUoRrU2cPb/pJRw7SJ9I4/k63bV82cRnxJn4a9NE+y7tV8V8+yqkbUos0mOeNPe/DknkIJKa+y7Yjmz2bUlgfSL9K5rU2c7Y/posi3QZ1gRZ8fKaV83b2c7YqkJRJRhwAa4/KQKaHm2cz2nNz2os0ml+YXPoKa2cFuV82c2WKa2ckIs6gN
+level drawhash n=100 hash=0x0f279af07d6afa83 each=56iw+yVDV8KaCvV8+yELz2B9+nNPQHD+2cELPbw7aZCvRZZg2qeO2cPbnNlgHmwmkrQHZINL3b2cosjO7Yw7tp1cLpVNrU2cw7jOw7i3w5V/VYbcrU2cz27mosPbSCAal9wR3b+yz2qkPblgV81+ru7lvUrUHm9oXTk/2F+yiQV8rUV82c/posbUN45HVJdCa42cqklg
+level drawhash n=100 hash=0x6195d2f0f0a24c67 each=wmrYYXZBHknoorKa+yi3jmPbw7U+O4+oKorU2c7YL8lgV8t93ffdzMEyC83b+y7Y49wmuRFkFkm93b+yJRvfJRlgV8/PJl75Gv3b+y7YjOosB97evNOe8/3bHmNAP3WYjo2c8iHmKar1Hm2cL8Pbz2Hw9CAaSl2cnNJRlgHm6wu3l99iOFor3b+yz2/pos7YTsO4l96l
+level drawhash n=100 hash=0x0677b6fd4f957c8a each=3b2cosELz2bUrY9INPvvrU2cosvfz2z2EqnvYXtpKaV8KaV83bV8+ytDeYT257R+2cAFV8rUV8+yL8osw7V+NMuA+bHLDHrmKa2cPbvfi3os8yHUnMmtKaV83b2cz2/plgHmwmBLNMR0JerU2cosjOz2z2tph/l9/GrU+yz2qkos7Ytlc89IwzrUHm+V/HSJPZk/Qt2c
+level drawhash n=100 hash=0xa30155d487702bae each=VDHmKaSnHm+y49t9V8PZ9IFS96+yL8w7JR+n+kkQOchOQTfD+y0MeO+yw7jm7YosP3n8rU+ylglgHmfnaZsWJUN7rU2cosnNlgV8wmBLkQCvjA3bHm+dhNJAZfIVau+ynyHmrUV82c7mi3os+SAaqBJva4+y7mos7Y32kRbTijc7eO2cPb/pJRPb32fSFSzX3b+y7Y/p
+level drawhash n=100 hash=0x4cd4b2692785fdcb each=bUz2sV1gDvzo3b2cw77mi3i3N4e/bTWa3b2cosELPbosxXcWnMsX3b2cz2vfJRbUU+iwV/9iKa2cRnV82cfrfDdOWYsJ+ynyHmKa2SV82c49fnV8qZT6jNpB+yjOB9ostpFkL9Uitgrm3b+yB9ELbUlgHmSxR0A1SpKaHm+yPb49t9V+e/P8feKaV8KaV83b2ci37mi3
+level drawhash n=100 hash=0xa619438f77423f4d each=JRqS10NeHvrUV8+yFu9ooK1WUk+ynyHmKaUyHm+yjOB9Pb5wu3P8nj+yL8z2i3tpR0zMBLjanWorrU2cPbjOosz2w5R05b+U3b+yJRjObUPbuRkRFkcSKaHm+yi3L8lgHmwmgQIfxp8OKa+ytDV82cRnxJI5IVPV+yNkV8KaoAV82cjOi3JROq75qaY5+y7mlgfndSfS
+level drawhash n=100 hash=0x041acf4ef892b877 each=9Ii+qBeO2cw77mw7lgHmJPjN4/fvKaHm+ylgB9osdxQHNMHe3b+yz2jOB9bU7WV/ZIPTKaV83b2ci3vfJRlgHmuU5Hu3v3rUV8+yRn9oqSk/nG2cBuV83bHm+ynNi3bU32A1uA2mHLDoeO2cw7jmw7w732zM72753TKaHm2cJRjOw7i3P3iZ3b2cosnNPbbUtpbX7lQZ
+level drawhash n=100 hash=0xdd6adcc06efcb131 each=3b2ci3ELbUB9SxfdL9J8KaHm2cbUELPbbUmLjlzMdadaSHrUV8+yfr+dJIWZYTfgSKSK72ZbEySKZbBLSKV8Zbm72cLcV8hCuUN4C9bUrmdxL372daV8722c2c3eHm0MlgVPIJosC91+g1SKZbda720uqy72ZbEyV8BLfK+ymPHmDOmzqZorJRIJKrym+yy8V8sxs6qq
+level drawhash n=100 hash=0x7cff9fd9a81f8433 each=eO2c2gC9C9V8R7J3C2ORB9C9Q/uT+ynyV8iCw5BDC97YIJQ/ym+yREV8LgN4XEor7YC9EqL3SKEyV8da2c2c35V8HLosY9IJosIJI5uT2cdnHmRxUeH17WjTrm7YIJmLbN0u0uBLSKqyBLuZda72V872tO+y6oV8a6zzxXeO+yqZeOorV8yT4/jWori3C9eAcQ+yyuV8
+level drawhash n=100 hash=0x65560db4a8eb1c7c each=5bG1Q9gNLXeO+yqZeOC9V8S2J3+dusw7IJLPcQdaBLuZuZSK0uda72qyHmxH2c/lHmUPP3dSC9JRIJuRjHSK72V8qy+y2c2LV8bUa4HNIJw7eOSGlXg1BLqy720uqyqydauZdaHm10+y3JHmc2bDXEC9PbC9QZbNSKBLHm9/+yqcV8a4x7C97Yrmw5Do+yAFV8uazzHw
+level drawhash n=100 hash=0x54ab555f50d43463 each=orJRIJ+ywwV8Gu+y0M2ceOMxetzzOj9I+yC9+ya4HmxEdxBVdprx2c/pJRB9RTcR1cRZwrV+KsXiWW2cPbvf7YbUT8I59IvNMu0iA7snoR+yDkCZ6viKjB+ya4V82JHxBVu8+yRn0iJA6CoQ+yfrP/9ysnko2cDkU+vGXi3i+yB9L8z2i3BjtlL9fddACdCvujfn+yXx
+level drawhash n=100 hash=0xe69ac4cdf35d6223 each=QNu5D62F+yHLqZQHujQ7+yFuCZhuiKCI2c0M8yO0WT6S+yrmP2aZZbSKHm2c2cdIHmHm2grmorDQ02lXEcZb0uHm2c+yjmV8V8i3NZfT4MjMmLOjbO6Ck9+y2WCdrLFBfv2cvfB9z23BJIFkuAAdByvGKsKg+yuCorYTmesndj2cHLlgBVVRwL2c0MoKdauZHm2c+ydI
+level drawhash n=100 hash=0xe2d2e9d7a2674167 each=V8V8w7FfxWVTHwcRdOPKO0J++yKa2geOor5beOC9JfIJeOuZ0uSKuZo5CwtDIvSg7tfXCxRUe1GYEmYgq3iFCxKgrzx7KDPu8nX+HNinp4+p76ft1DC+M8TNp1E3XwpDlWPa+ysSHm4N+yDk2cDk+yeO0QMPcRGZrUV+NZ2cIJ2c0Ml+8yJGkGZz+yKaHmw7JRwmT2BL
+level drawhash n=100 hash=0xfee4f79b7be594fc each=qyHm+y2cvmHmV8w70r9Vf6+yB9EyKEBDdxoKBLqyHm+y+yJpHmHmJforC9H1e302krbO1DLU+ya4HmgQuZ0uHm2c+yvmV8HmqZC9C9kII5V+B7NZsnqg+yHLXE3/ujIR+yfr90hCeH+b+yi3/pJRw7DQzzVYZBNQA/uZ0uV872V8tk2cmjV8V8bUlBS5hu2cDoT8CZCd
+level drawhash n=88 hash=0x2288abf0563f0881 each=Tsxesnvb2cDkSCQHa4292coJQ/NMXl5A+ybN327U0rcT+ya4V8CZ+0eYzz+yDkgNLpKPUX2c2WsVeDakjm+yDkOq+FM06x2cYRYv9IrLoM2cdOhQ1gfF+yFuqZrmC9fTlgV8Xx3XPKD6DY+yHLpHJGYw+D+y0iF6r6Mw+yFufXB5XdXd
+level des lspo_level_init=1 lspo_level_flags=0 lspo_map=0 lspo_region=0000000000000000000000000 lspo_non_diggable=0 lspo_stair=0 lspo_door=000000000001010000001111100 lspo_object=111111111111111 lspo_trap=111111 lspo_monster=11111111111111111111111111111111111111 lspo_wallify=0
+level mark end file=- draws=4057 core=0x9f78e690e8c17111 seed=17421546263371148169 themes=0 align=-
 level begin dnum=3 dlevel=6 depth=17 ledger=60 cols=80 rows=21 nroom=6 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":1,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":1,"has_beehive":0,"has_barracks":1,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":1,"is_cavernous_lev":0,"arboreal":0,"rndmongen":1,"deathdrops":1,"graveyard":1,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":1,"mines":0,"wtower":0,"vtower":0,"invocation":0}
 level looks 98:99 99:100 100:98 146:148 147:146 148:149 149:147 159:162 161:159 162:161 166:171 167:166 168:167 169:168 170:172 171:170 172:169 173:176 174:199 175:200 176:173 178:189 179:193 180:192 181:197 182:183 183:185 184:191 185:179 186:181 187:184 188:182 189:186 190:188 191:180 192:187 193:196 194:195 195:190 196:174 197:175 198:194 199:198 200:178 201:203 203:209 204:206 205:208 206:204 207:205 208:201 209:207 210:211 211:210 297:308 298:300 299:297 300:312 301:303 303:305 304:316 305:299 306:321 307:306 308:311 309:320 310:309 311:317 312:307 313:301 314:304 315:314 316:298 317:310 319:315 320:319 321:313 323:335 325:359 326:336 327:344 328:325 329:353 330:338 331:326 332:334 333:328 334:361 335:346 336:339 337:347 338:340 339:354 340:348 341:362 342:337 343:345 344:357 345:349 346:363 347:355 348:333 349:352 350:351 351:341 352:329 353:358 354:342 355:327 356:360 357:350 358:356 359:343 360:332 361:331 362:330 363:323 366:367 367:403 368:395 369:401 371:387 372:388 373:371 374:390 375:368 376:384 377:391 378:376 379:366 380:382 381:392 382:378 383:389 384:400 385:381 386:399 387:385 388:372 389:397 390:380 391:375 392:396 393:386 394:379 395:393 396:404 397:383 398:394 399:377 400:369 401:373 402:398 403:402 404:406 405:374 406:405 410:428 411:436 412:433 413:426 414:432 415:431 416:434 417:412 418:435 419:414 420:418 421:422 422:415 423:416 424:410 425:423 426:420 427:437 428:425 429:430 430:429 431:419 432:411 433:413 434:421 435:427 436:424 437:417 457:440
 level row 0 typ=20{80} flags=0O{80} bits=000002{78} seenv=00{80} roomno=00{80}

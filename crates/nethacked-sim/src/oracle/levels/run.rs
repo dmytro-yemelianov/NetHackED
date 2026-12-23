@@ -2,7 +2,7 @@
 //! engine's steps run, the draws and then the level are compared.
 
 use std::any::Any;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
 use super::super::TapeMiss;
@@ -48,8 +48,6 @@ pub struct LevelReport {
     pub lead: usize,
     /// The first draw that parts, with C's function and line.
     pub parted: Option<String>,
-    /// The C draws a hashed run covers from `compared` on: a stub entered in it excuses.
-    pub span: usize,
     /// The stubs entered, each with the draws made before it.
     pub stubs: Vec<(&'static str, usize)>,
     /// What differs in the level (or the dungeon).
@@ -71,8 +69,10 @@ impl LevelReport {
     /// parted, so no stub excuses: one that draws nothing would hide any difference.
     fn excuse(&self) -> Option<&'static str> {
         self.parted.as_ref()?;
-        let near = |at: usize| at >= self.compared && at <= self.compared + self.span;
-        self.stubs.iter().find(|s| near(s.1)).map(|s| s.0)
+        self.stubs
+            .iter()
+            .find(|s| s.1 == self.compared)
+            .map(|s| s.0)
     }
 
     /// Whether the replay agrees, or how far it agrees before another card's stub.
@@ -112,6 +112,26 @@ impl LevelReport {
             }),
             None => Err(shown()),
         }
+    }
+}
+
+/// A stub draws nothing. When C's call of a des function drew and the engine entered its
+/// stub, the draws agree at best up to that entry: what matches after it matches by chance
+/// (both draw a place with `get_location`). The n-th entry of a stub is C's n-th call, as
+/// every entry before the first stub that skips draws is of a call that C made too.
+fn part_at_skipped_call(report: &mut LevelReport, des: &BTreeMap<String, String>) {
+    let mut entries: BTreeMap<&str, usize> = BTreeMap::new();
+    let skipped = report.stubs.iter().find_map(|&(name, at)| {
+        let nth = entries.entry(name).or_insert(0);
+        *nth += 1;
+        let drew = des.get(name)?.as_bytes().get(*nth - 1) == Some(&b'1');
+        drew.then_some((name, *nth, at))
+    });
+    if let Some((name, nth, at)) = skipped.filter(|s| s.2 < report.compared) {
+        report.parted = Some(format!(
+            "draw {at}: C's call {nth} of {name} drew, and the engine has a stub of it"
+        ));
+        report.compared = at;
     }
 }
 
@@ -212,8 +232,9 @@ pub fn replay_level_with(
     let draws = compare_draws(segs, &done.log);
     let mut report = LevelReport::new(draws.c_draws);
     report.lead = usize::from(mode != LevelMode::Load);
-    (report.compared, report.parted, report.span) = (draws.agreed, draws.parted, draws.span);
+    (report.compared, report.parted) = (draws.agreed, draws.parted);
     (report.stubs, report.panic) = (done.stubs, done.panic);
+    part_at_skipped_call(&mut report, &made.des);
     (report.diffs, report.skipped) = level_diffs(t, mark, &done.world);
     if report.parted.is_none() && done.used != mark.draws - skip {
         let c = mark.draws - skip;
@@ -259,5 +280,51 @@ mod tests {
         let raws = vec![1; 64];
         let report = replay_level_with(&t, 0, LevelMode::Load, &raws, &mut engine);
         assert_eq!(report.stubs, [("get_table_align", 2)]);
+    }
+
+    /// The verdict of a replay whose numbers agreed for `agreed` draws.
+    fn after_stubs(
+        des: &[(&str, &str)],
+        stubs: &[(&'static str, usize)],
+        agreed: usize,
+    ) -> Result<Reach, String> {
+        let des = des.iter().map(|(k, v)| (k.to_string(), v.to_string()));
+        let mut report = LevelReport {
+            c_draws: 100,
+            compared: agreed,
+            parted: Some(format!("draw {agreed}")),
+            stubs: stubs.to_vec(),
+            ..LevelReport::default()
+        };
+        part_at_skipped_call(&mut report, &des.collect());
+        report.verdict()
+    }
+
+    #[test]
+    fn a_match_after_a_stub_that_skips_cs_draws_is_no_agreement() {
+        let up_to = |stub| Ok(Reach::UpTo { stub, draws: 3 });
+        // splev-Tou-strt: the flip's draw met one of the monster's
+        let got = after_stubs(&[("lspo_monster", "1")], &[("lspo_monster", 3)], 4);
+        assert_eq!(got, up_to("lspo_monster"));
+        // splev-Cav-loca: a trap's place draws met the object's
+        let got = after_stubs(&[("lspo_object", "11")], &[("lspo_object", 3)], 7);
+        assert_eq!(got, up_to("lspo_object"));
+        // the second call drew, not the first: the parting is at the second entry
+        let stubs = [("lspo_door", 1), ("lspo_door", 3)];
+        assert_eq!(
+            after_stubs(&[("lspo_door", "01")], &stubs, 7),
+            up_to("lspo_door")
+        );
+        // a call that drew nothing in C, or a stub that is no des function, excuses nothing
+        assert!(after_stubs(&[("lspo_door", "00")], &stubs, 7).is_err());
+        assert!(after_stubs(&[("lspo_door", "11")], &[("rndtrap", 3)], 7).is_err());
+    }
+
+    #[test]
+    fn a_traces_des_calls_are_read() {
+        let t = LevelTrace::parse(&crate::oracle::load("levels/splev-Cav-loca"));
+        let des = &t.levels[0].des;
+        assert!(des["lspo_object"].starts_with('1'), "{des:?}");
+        assert!(des["lspo_non_diggable"] == "0", "{des:?}");
     }
 }

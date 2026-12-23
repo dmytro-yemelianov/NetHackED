@@ -370,9 +370,9 @@ pub fn sq_fields(w: &SimulationWorld, c: Coord) -> Fields {
     let (typ, flags) = typ_of(w.level.get_tile(c));
     let mut f = Fields::new();
     f.insert("typ".into(), typ.into());
-    let wall = w.level.sq.get(&c).map_or(0, wall_bits);
-    f.insert("flags".into(), (flags | wall).into());
     let tile = w.level.get_tile(c);
+    let wall = w.level.sq.get(&c).map_or(0, |r| wall_bits(tile, r));
+    f.insert("flags".into(), (flags | wall).into());
     if matches!(tile, Tile::Fountain { .. } | Tile::Grave { .. })
         && horizontal_of(tile, &SqRoom::default())
     {
@@ -452,7 +452,10 @@ pub(super) fn level_lines(w: &SimulationWorld) -> Vec<String> {
                 .unwrap_or_default()
         };
         let flags: Vec<u32> = (0..COLNO)
-            .map(|x| (at(x).1 | wall_bits(&room(x))) as u32)
+            .map(|x| {
+                let tile = w.level.get_tile(coord(x as i64, y as i64));
+                (at(x).1 | wall_bits(tile, &room(x))) as u32
+            })
             .collect();
         let bits: Vec<u32> = (0..COLNO)
             .map(|x| {
