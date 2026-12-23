@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1709 | 519 | 18,194 | 54 | 537 |
+| done | 2228 | 1710 | 518 | 18,143 | 54 | 536 |
 | M6b | 338 | 320 | 18 | 551 | 1 | 59 |
 | M6c | 72 | 49 | 23 | 850 | 2 | 21 |
 | M7 | 990 | 373 | 617 | 27,787 | 265 | 190 |
-| M8 | 262 | 43 | 219 | 9,796 | 21 | 35 |
+| M8 | 262 | 44 | 218 | 9,784 | 20 | 34 |
 | ui | 1185 | 183 | 1002 | 29,649 | 9 | 75 |
-| **all** | 5075 | 2677 | 2398 | 86,827 | 352 | 917 |
+| **all** | 5075 | 2679 | 2396 | 86,764 | 351 | 915 |
 
 ## The plan's tree (M6b)
 
@@ -351,7 +351,7 @@ Silent calls are in italics.
 | display.c `unmap_object` | *`In_hell`*, *`In_mines`*, *`on_level`*, *`t_at`* |
 | do.c `boulder_hits_pool` | *`is_pool_or_lava`*, *`on_level`*, *`t_at`* |
 | do.c `deferred_goto` | *`assign_level`*, *`on_level`*, *`t_at`* |
-| do.c `dodown` | *`assign_level`*, *`is_pool_or_lava`*, *`on_level`*, *`t_at`*, `losehp` |
+| do.c `dodown` | *`assign_level`*, *`is_pool_or_lava`*, *`on_level`*, `losehp` |
 | do.c `drop` | *`dmgtype_fromattack`* |
 | do.c `engulfer_digests_food` | *`dmgtype_fromattack`* |
 | do.c `flooreffects` | *`t_at`* |
@@ -486,7 +486,6 @@ Silent calls are in italics.
 | hack.c `u_rooted` | *`on_level`* |
 | hack.c `u_simple_floortyp` | *`is_waterwall`* |
 | hack.c `weight_cap` | *`float_vs_flight`*, *`on_level`* |
-| invent.c `addinv_core1` | *`is_quest_artifact`* |
 | invent.c `count_contents` | *`get_obj_location`* |
 | invent.c `delobj_core` | `obj_extract_self` |
 | invent.c `dfeature_at` | *`is_ice`*, *`is_lava`* |
@@ -497,7 +496,7 @@ Silent calls are in italics.
 | invent.c `freeinv_core` | *`is_quest_artifact`* |
 | invent.c `getobj` | *`compactify`* |
 | invent.c `hold_another_object` | `obj_extract_self` |
-| invent.c `look_here` | *`can_reach_floor`*, *`on_level`*, *`t_at`*, `trapname` |
+| invent.c `look_here` | *`can_reach_floor`*, *`db_under_typ`*, *`on_level`*, *`t_at`*, `trapname` |
 | invent.c `loot_classify` | *`is_art`* |
 | invent.c `merged` | `obj_extract_self` |
 | light.c `do_light_sources` | *`get_obj_location`* |
@@ -613,6 +612,7 @@ Silent calls are in italics.
 | mondata.c `resists_magm` | *`defends_when_carried`*, *`defends`* |
 | mondata.c `same_race` | *`big_to_little`*, *`little_to_big`* |
 | mondata.c `sticks` | *`dmgtype`* |
+| monmove.c `accessible` | *`db_under_typ`* |
 | monmove.c `distfleeck` | *`artifact_light`* |
 | monmove.c `dochug` | *`monnear`*, *`sobj_at`* |
 | monmove.c `holds_up_web` | *`stairway_at`* |
@@ -666,7 +666,7 @@ Silent calls are in italics.
 | pager.c `object_from_map` | *`costly_spot`*, *`sobj_at`* |
 | pager.c `self_lookat` | `y_monnam` |
 | pager.c `trap_description` | `trapname` |
-| pager.c `waterbody_name` | *`db_under_typ`*, *`isok`*, *`on_level`* |
+| pager.c `waterbody_name` | *`isok`*, *`on_level`* |
 | pickup.c `carry_count` | *`money_cnt`* |
 | pickup.c `do_boh_explosion` | `obj_extract_self` |
 | pickup.c `lift_object` | *`carrying`* |
@@ -704,7 +704,6 @@ Silent calls are in italics.
 | priest.c `priestini` | *`assign_level`*, *`on_level`* |
 | priest.c `priestname` | *`on_level`* |
 | priest.c `restpriest` | *`assign_level`* |
-| quest.c `nemdead` | `qt_pager` |
 | quest.c `onquest` | *`Is_special`*, *`on_level`* |
 | questpgr.c `com_pager_core` | *`convert_line`* |
 | read.c `do_class_genocide` | *`name_to_mon`*, `done`, `mongone`, `polyself`, `rehumanize` |
@@ -833,7 +832,7 @@ Silent calls are in italics.
 | trap.c `float_up` | *`on_level`*, `trapname` |
 | trap.c `lava_effects` | *`on_level`* |
 | trap.c `m_harmless_trap` | *`check_in_air`* |
-| trap.c `maketrap` | *`is_pool_or_lava`*, *`spot_stop_timers`* |
+| trap.c `maketrap` | *`is_pool_or_lava`* |
 | trap.c `mintrap` | *`isok`* |
 | trap.c `rescued_from_terrain` | *`on_level`* |
 | trap.c `trapeffect_fire_trap` | *`t_at`* |
