@@ -2,7 +2,7 @@
 //! nobody digs (C mklev.c, mkmaze.c).
 
 use nethacked_data::ItemKindId as K;
-use nethacked_types::{BranchId, Coord, ItemClass, Tile, COLNO, ROWNO};
+use nethacked_types::{Coord, ItemClass, Tile, COLNO, ROWNO};
 
 use super::corridor::at;
 use crate::dungeon::SLevel;
@@ -83,11 +83,10 @@ impl SimulationWorld {
     // C: mklev.c mineralize
     fn no_minerals_here(&self) -> bool {
         let uz = self.u_uz();
-        let (mut rogue, mut oracle) = (self.current_branch == BranchId::RogueLevel, false);
-        if let Some(d) = self.made_dungeon() {
-            rogue = d.is_level(uz, d.topology.rogue_level);
-            oracle = d.is_level(uz, d.topology.oracle_level);
-        }
+        let rogue = self.is_rogue_level();
+        let oracle = self
+            .made_dungeon()
+            .is_some_and(|d| d.is_level(uz, d.topology.oracle_level));
         let special = |sp: &SLevel| !oracle && (!self.In_mines(uz) || sp.flags.town);
         self.inhell()
             || self.In_V_tower(uz)

@@ -58,8 +58,7 @@ impl SimulationWorld {
     /// The shape for the square `at`: an object that lies there, a door in a
     /// wall, a boulder in a corridor, something by the kind of the room, or
     /// anything.
-    // not modelled: the walls of the Rogue level; the statue and fountain of
-    // Delphi: no such room (M6b)
+    // not modelled: the statue and fountain of Delphi: no such room (M6b)
     // C: makemon.c set_mimic_sym
     fn mimic_shape(&mut self, at: Coord) -> Shape {
         if let Some(top) = self.arena.items_at_floor(at).first() {
@@ -70,9 +69,13 @@ impl SimulationWorld {
         | Tile::DrawbridgeWall
         | Tile::SecretDoor { .. } = self.level.get_tile(at)
         {
-            return Shape::Furniture(match self.wall_from_the_left(at) {
-                true => cmap::S_hcdoor,
-                false => cmap::S_vcdoor,
+            // the Rogue level has no closed doors: a wall there
+            let walls = self.is_rogue_level();
+            return Shape::Furniture(match (self.wall_from_the_left(at), walls) {
+                (true, false) => cmap::S_hcdoor,
+                (false, false) => cmap::S_vcdoor,
+                (true, true) => cmap::S_hwall,
+                (false, true) => cmap::S_vwall,
             });
         }
         let in_minetown = self.In_mines(self.u_uz()) && self.in_town(self.hero_coord());

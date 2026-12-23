@@ -69,7 +69,7 @@ impl SimulationWorld {
         }
         self.room_sleeper(&room, events);
         self.room_traps_and_gold(croom, &room, events);
-        if self.current_branch != BranchId::RogueLevel {
+        if !self.is_rogue_level() {
             self.room_furniture(croom, &room);
             let supplied = bonus_items && self.bonus_item(&room);
             self.room_box_and_graffiti(&room, supplied);

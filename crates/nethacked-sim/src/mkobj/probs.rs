@@ -30,7 +30,7 @@ impl SimulationWorld {
     /// C `oinit` (o_init.c:395): level-dependent initialization, run on every
     /// level arrival.
     // C: o_init.c oinit
-    pub(crate) fn oinit(&mut self) {
+    pub fn oinit(&mut self) {
         self.setgemprobs(Some((self.current_branch, self.depth)));
     }
 

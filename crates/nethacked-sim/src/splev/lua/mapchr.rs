@@ -7,6 +7,7 @@ pub const STONE: i8 = 0;
 pub const HWALL: i8 = 2;
 pub const CROSSWALL: i8 = 7;
 pub const MOAT: i8 = 17;
+pub const LAVAPOOL: i8 = 20;
 pub const DOOR: i8 = 23;
 pub const ROOM: i8 = 25;
 /// C `MAX_TYPE` (rm.h): the map character `x`, "see-through".

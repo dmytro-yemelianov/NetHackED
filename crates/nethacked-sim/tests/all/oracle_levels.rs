@@ -520,7 +520,6 @@ fn maze_replays_whole_from_makemaz() {
 }
 
 #[test]
-#[ignore = "waits for M2 (makeroguerooms, makerogueghost) and C2 (the rest of makelevel)"]
 fn rogue_replays_whole() {
     for name in names("rogue-") {
         assert_replays(&name, LevelMode::Steps, true, 0);
