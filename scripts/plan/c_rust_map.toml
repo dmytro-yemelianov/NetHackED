@@ -309,7 +309,7 @@ altarmask = { rust = "Tile::Altar", seen = "crates/nethacked-types/src/tile.rs T
 "gi.in_mklev" = { rust = "self.in_mklev", seen = "crates/nethacked-sim/src/world.rs in_mklev" }
 "svl.level.buriedobjlist" = { rust = "self.buriedobjlist()", seen = "crates/nethacked-sim/src/dig/bury.rs buriedobjlist" }
 # From the `map:` lines of report L2
-"gm.min_rx" = { rust = "self.flooded_bounds({0}, {1}, {2})", seen = "crates/nethacked-sim/src/splev/map/room.rs flooded_bounds" }
+"gm.min_rx" = { rust = "found.min_rx", seen = "crates/nethacked-sim/src/mkmap/flood.rs min_rx" }
 "svl.level.flags.corrmaze" = { rust = "self.level.flags.corrmaze", seen = "crates/nethacked-sim/src/splev/map/maze.rs corrmaze" }
 # From the `map:` lines of report R1
 "sysopt.tt_oname_maxrank" = { rust = "TT_ONAME_MAXRANK", seen = "crates/nethacked-sim/src/mdeath/form.rs TT_ONAME_MAXRANK" }

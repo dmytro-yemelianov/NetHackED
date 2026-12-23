@@ -2,7 +2,7 @@
 
 use nethacked_dungeon::room::{rtype::OROOM, MAXNROFROOMS, ROOMOFFSET};
 use nethacked_lua::{Error, Lua, Value};
-use nethacked_types::{Tile, COLNO, ROWNO};
+use nethacked_types::Tile;
 
 use crate::splev::frame::SpRegion;
 use crate::splev::lua::args::{
@@ -122,9 +122,8 @@ impl SimulationWorld {
         if given.irregular {
             let rmno = troom as i32 + i32::from(ROOMOFFSET);
             self.mklev_globals.smeq[troom] = troom as i8;
-            self.flood_fill_rm(x1, y1, rmno, lit, true);
-            let bounds = self.flooded_bounds(x1, y1, rmno);
-            self.add_room(bounds, false, given.rtype, true);
+            let flooded = self.flood_fill_rm(x1, y1, rmno, lit, true);
+            self.add_room(flooded.bounds(), false, given.rtype, true);
         } else {
             self.add_room((x1, y1, x2, y2), lit, given.rtype, true);
         }
@@ -138,21 +137,6 @@ impl SimulationWorld {
             self.topologize(troom);
         }
         troom
-    }
-
-    /// C's `gm.min_rx`, `gm.min_ry`, `gm.max_rx`, `gm.max_ry` after the flood from `x`, `y`:
-    /// the box of the floor it gave the room's number, and of where it began.
-    // C: mkmap.c flood_fill_rm
-    fn flooded_bounds(&self, x: i32, y: i32, rmno: i32) -> (i32, i32, i32, i32) {
-        let mut b = (x, y, x, y);
-        for (x, y) in (1..COLNO as i32).flat_map(|x| (0..ROWNO as i32).map(move |y| (x, y))) {
-            let sq = square(x, y).map(|c| self.level.sq(c));
-            // the walls round it have the number too, and are an edge
-            if sq.is_some_and(|sq| !sq.edge && i32::from(sq.roomno) == rmno) {
-                b = (b.0.min(x), b.1.min(y), b.2.max(x), b.3.max(y));
-            }
-        }
-        b
     }
 
     /// The room gets the doors in it and in its walls. `croom` is an index of `svr.rooms`.
