@@ -69,7 +69,9 @@ fn object(w: &SimulationWorld) -> (ItemId, &ItemRecord) {
 }
 
 fn error(text: &str) -> String {
-    load(text, &[]).err().expect("a mistake of the file")
+    load(text, &[])
+        .map(drop)
+        .expect_err("a mistake of the file")
 }
 
 #[test]

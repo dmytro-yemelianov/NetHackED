@@ -1,19 +1,15 @@
 //! The alignment of a level file's monster or altar.
 
+use nethacked_core::peace::A_NONE;
 use nethacked_lua::Error;
 use nethacked_lua::Value;
 
 use super::State;
+use crate::pager::monster::{AM_CHAOTIC, AM_LAWFUL, AM_MASK, AM_NEUTRAL};
 use crate::peace::alignment_type;
 use crate::splev::lua::args::get_table_option;
 use crate::world::SimulationWorld;
 
-/// C `AM_NONE`, `AM_CHAOTIC`, `AM_NEUTRAL`, `AM_LAWFUL`, `AM_MASK` (align.h).
-const AM_NONE: u32 = 0x00;
-const AM_CHAOTIC: u32 = 0x01;
-const AM_NEUTRAL: u32 = 0x02;
-const AM_LAWFUL: u32 = 0x04;
-const AM_MASK: u32 = 0x07;
 /// C `AM_SPLEV_CO` (align.h): the hero's alignment.
 const AM_SPLEV_CO: u32 = 0x20;
 /// C `AM_SPLEV_NONCO` (align.h): not the hero's alignment.
@@ -21,14 +17,11 @@ const AM_SPLEV_NONCO: u32 = 0x40;
 /// C `AM_SPLEV_RANDOM` (align.h).
 pub const AM_SPLEV_RANDOM: u32 = 0x80;
 
-/// C `A_NONE` (align.h).
-const A_NONE: i8 = -128;
-
 /// C `Amask2align(x)`.
 // C: align.h Amask2align
 pub(super) fn amask2align(x: u32) -> i8 {
-    match x & AM_MASK {
-        AM_NONE => A_NONE,
+    match x as i32 & AM_MASK {
+        0 => A_NONE, // C: AM_NONE
         AM_LAWFUL => 1,
         mask => mask as i8 - 2,
     }
@@ -38,7 +31,7 @@ pub(super) fn amask2align(x: u32) -> i8 {
 // C: align.h Align2amask
 fn align2amask(x: i32) -> u32 {
     match x {
-        1 => AM_LAWFUL,
+        1 => AM_LAWFUL as u32,
         x => (x + 2) as u32,
     }
 }
@@ -47,10 +40,10 @@ fn align2amask(x: i32) -> u32 {
 // C: sp_lev.c get_table_align
 pub fn get_table_align(lua: &mut State, args: &[Value]) -> Result<u32, Error> {
     let gtaligns = [
-        ("noalign", AM_NONE),
-        ("law", AM_LAWFUL),
-        ("neutral", AM_NEUTRAL),
-        ("chaos", AM_CHAOTIC),
+        ("noalign", 0), // C: AM_NONE
+        ("law", AM_LAWFUL as u32),
+        ("neutral", AM_NEUTRAL as u32),
+        ("chaos", AM_CHAOTIC as u32),
         ("coaligned", AM_SPLEV_CO),
         ("noncoaligned", AM_SPLEV_NONCO),
         ("random", AM_SPLEV_RANDOM),
@@ -92,12 +85,12 @@ impl SimulationWorld {
                 let original = self.ualignbase_original();
                 self.noncoalignment(original); // == A_NONE is never so
                 match self.noncoalignment(original) {
-                    1 => AM_LAWFUL,
+                    1 => AM_LAWFUL as u32,
                     _ => (self.noncoalignment(original) + 2) as u32,
                 }
             }
             AM_SPLEV_RANDOM => self.induced_align(80),
-            _ => sp_amask & AM_MASK,
+            _ => sp_amask & AM_MASK as u32,
         }
     }
 }

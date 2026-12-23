@@ -23,7 +23,7 @@ use crate::throw::closed_door;
 use crate::uhitm::Shown;
 use crate::world::SimulationWorld;
 
-mod monster;
+pub(crate) mod monster;
 mod terrain;
 
 /// What the map shows at a square that an object lies on.
