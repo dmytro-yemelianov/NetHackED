@@ -17,10 +17,37 @@ impl Clone for StubLog {
     }
 }
 
+/// What the stubs with no world write to: the draws the replay's tape has
+/// given on this thread, and each stub with the draws before it.
+#[cfg(feature = "oracle")]
+#[derive(Default)]
+struct FreeStubs {
+    draws: usize,
+    entered: Vec<(&'static str, usize)>,
+}
+
+#[cfg(feature = "oracle")]
+thread_local! {
+    static FREE: std::cell::RefCell<FreeStubs> = Default::default();
+}
+
 /// The first line of the body of a stub that has no world to report to (a
-/// function of a selection or of a map fragment): nothing.
+/// reader of a Lua table, a function of a selection or of a map fragment).
+#[cfg(feature = "oracle")]
+pub(crate) fn entered_stub(name: &'static str) {
+    FREE.with_borrow_mut(|f| f.entered.push((name, f.draws)));
+}
+
+/// The first line of the body of a stub that has no world to report to.
+#[cfg(not(feature = "oracle"))]
 #[inline(always)]
 pub(crate) fn entered_stub(_name: &'static str) {}
+
+/// The tape has given `taken` draws (feature `oracle`).
+#[cfg(feature = "oracle")]
+pub(crate) fn tape_gave(taken: usize) {
+    FREE.with_borrow_mut(|f| f.draws = taken);
+}
 
 impl SimulationWorld {
     /// The first line of every stub's body. `name` is the C function.
@@ -56,5 +83,22 @@ impl SimulationWorld {
     #[cfg(feature = "oracle")]
     pub fn take_entered_stubs_at(&mut self) -> Vec<(&'static str, usize)> {
         std::mem::take(&mut *self.replay.entered.0.lock().unwrap())
+    }
+
+    /// Forgets the stubs of both kinds before a replay runs on this thread.
+    #[cfg(feature = "oracle")]
+    pub(crate) fn begin_replay_stubs(&mut self) {
+        self.take_entered_stubs();
+        FREE.with_borrow_mut(|f| *f = FreeStubs::default());
+    }
+
+    /// The stubs of a replay, with and without a world, in the order of the
+    /// draws before them.
+    #[cfg(feature = "oracle")]
+    pub(crate) fn take_replay_stubs(&mut self) -> Vec<(&'static str, usize)> {
+        let mut all = self.take_entered_stubs_at();
+        FREE.with_borrow_mut(|f| all.append(&mut f.entered));
+        all.sort_by_key(|s| s.1);
+        all
     }
 }
