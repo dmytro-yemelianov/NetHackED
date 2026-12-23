@@ -172,6 +172,10 @@ impl DungeonGame {
             tune: self.tune.clone(),
             ..Dungeon::default()
         };
+        // the trace has no such field; C: dungeon.c:1081,1086 init_dungeons
+        for (i, def) in d.dungeons.iter_mut().enumerate() {
+            def.dunlev_ureached = i16::from(i == 0);
+        }
         for (name, at, rndlevs, flags) in &self.levels {
             d.sp_levchn.push(SLevel {
                 dlevel: *at,
@@ -213,8 +217,6 @@ fn dungeon_diffs(got: &Dungeon, want: &Dungeon) -> Vec<String> {
     for (i, (g, w)) in got.dungeons.iter().zip(&want.dungeons).enumerate() {
         let held = DungeonDef {
             boneid: 0,
-            dunlev_ureached: 0,
-            themes_align: None,
             ..g.clone()
         };
         same(&format!("dungeons[{i}]"), held == *w);
