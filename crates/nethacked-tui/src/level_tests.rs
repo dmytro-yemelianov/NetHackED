@@ -8,9 +8,10 @@ use crate::prompts::key_char;
 use crate::render::style_for;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use crossterm::style::Color;
+use nethacked_agent::screen::CellKind;
 use nethacked_agent::{command_for_key, AgentSession, Command};
 use nethacked_arena::ItemLocation;
-use nethacked_sim::Coord;
+use nethacked_sim::{ActionAst, Coord};
 use nethacked_types::{Alignment, Buc, DbDir, DbUnder, DoorState, Locale, Tile, TrapType};
 
 const LOCALES: [Locale; 2] = [Locale::En, Locale::Uk];
@@ -209,4 +210,115 @@ fn a_typed_symbol_means_the_default_set_on_the_rogue_level() {
     s.world_mut().vision_recalc();
     let looked = s.farlook(at);
     assert!(looked.contains("staircase"), "{looked}");
+}
+
+/// The square `dx`, `dy` from the hero, emptied, with `tile` there.
+fn lay(s: &mut AgentSession, dx: isize, dy: isize, tile: Tile) -> Coord {
+    let w = s.world_mut();
+    let h = w.hero_coord();
+    let at = Coord::new_unchecked(h.x.wrapping_add_signed(dx), h.y.wrapping_add_signed(dy));
+    for id in w.arena.items_at_floor(at) {
+        w.arena.items.remove(id);
+    }
+    if let Some(mon) = w.actor_at(at) {
+        w.arena.actors.remove(mon);
+    }
+    w.level.traps.remove(&at);
+    w.level.set_tile(at, tile);
+    w.vision_recalc();
+    at
+}
+
+fn colours(s: &AgentSession) -> std::collections::BTreeSet<u8> {
+    s.screen().rows.iter().flatten().map(|c| c.color).collect()
+}
+
+// C: symbols.c init_rogue_symbols (nocolor), display.c reset_glyphmap
+#[test]
+fn the_rogue_level_has_no_colour() {
+    const NO_COLOR: u8 = 8; // color.h
+    let mut s = session(Locale::En, r#"{"goto":"rogue"}"#);
+    let open = Tile::Door {
+        state: DoorState::Open,
+        trapped: false,
+    };
+    let door = lay(&mut s, 1, 0, open);
+    let apple = lay(&mut s, 0, 1, Tile::Room);
+    let w = s.world_mut();
+    let rec = w
+        .ruleset
+        .create_item_record("apple", ItemLocation::Floor(apple), Buc::Uncursed)
+        .expect("apple");
+    w.arena.spawn_item(rec);
+    let trap = lay(&mut s, 0, -1, Tile::Room);
+    let w = s.world_mut();
+    assert!(w.maketrap(trap, TrapType::BearTrap, &mut Vec::new()));
+    w.level.traps.get_mut(&trap).unwrap().tseen = true;
+    let monster = lay(&mut s, -1, 0, Tile::Room);
+    s.stage(r#"{"monsters":[{"name":"red dragon","dx":-1,"dy":0,"peaceful":true}]}"#)
+        .unwrap();
+    let hero = s.world().hero_coord();
+    for (at, ch) in [
+        (door, '+'),
+        (apple, ':'),
+        (trap, '^'),
+        (monster, 'D'),
+        (hero, '@'),
+    ] {
+        let shown = cell_at(&s, at);
+        assert_eq!((shown.0, shown.1), (ch, NO_COLOR));
+    }
+    assert_eq!(colours(&s), [NO_COLOR].into(), "every cell");
+
+    s.stage(r#"{"intrinsics":[{"prop":"Blinded"}]}"#).unwrap();
+    for (at, name) in [(door, "open door"), (trap, "bear trap")] {
+        assert_eq!(s.screen().rows[at.y][at.x].kind, CellKind::Remembered);
+        let looked = s.farlook(at);
+        assert!(looked.contains(name), "{looked}");
+        assert_eq!(cell_at(&s, at).1, NO_COLOR);
+    }
+
+    // the engine's memory keeps its colours, and so does any other level
+    assert_eq!(s.world().level.memory.get(&door), Some(&('+', 3)));
+    s.stage(r#"{"goto":"oracle"}"#).unwrap();
+    assert!(colours(&s).iter().any(|c| *c != NO_COLOR));
+}
+
+// C: display.c reset_glyphmap: every glyph, those of a ray and of an
+// engulfer too
+#[test]
+fn a_ray_and_an_engulfer_have_no_colour_on_the_rogue_level() {
+    let mut s = session(Locale::En, r#"{"goto":"rogue"}"#);
+    for dx in 1..=4 {
+        lay(&mut s, dx, 0, Tile::Room);
+    }
+    s.stage(r#"{"monsters":[{"name":"red dragon","dx":4,"dy":0}],"hp":500}"#)
+        .unwrap();
+    let mut ray = Vec::new();
+    for _ in 0..60 {
+        s.step_menu_requested(ActionAst::Wait).unwrap();
+        ray = s.effects();
+        if !ray.is_empty() {
+            break;
+        }
+    }
+    let cells: Vec<_> = ray.iter().flat_map(|e| e.squares()).collect();
+    assert!(!cells.is_empty(), "the dragon breathed");
+    assert!(cells.iter().all(|(_, c)| c.color == 8), "{cells:?}");
+
+    let dragon = lay(&mut s, 1, 0, Tile::Room);
+    s.stage(r#"{"monsters":[{"name":"purple worm","dx":1,"dy":0}],"hp":500}"#)
+        .unwrap();
+    let w = s.world_mut();
+    let worm = w.actor_at(dragon).expect("the worm");
+    w.set_ustuck(Some(worm));
+    w.plight.uswallow = true;
+    w.vision_recalc();
+    assert!(s
+        .screen()
+        .rows
+        .iter()
+        .flatten()
+        .any(|c| c.kind == CellKind::Swallow));
+    assert_eq!(colours(&s), [8].into());
 }

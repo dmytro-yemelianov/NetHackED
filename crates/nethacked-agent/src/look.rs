@@ -211,7 +211,9 @@ fn altar(align: Alignment, high: bool) -> &'static str {
 
 /// A remembered cell: named only while it still shows what is remembered.
 fn remembered_lookat(w: &mut SimulationWorld, c: Coord, cell: Cell) -> String {
-    let glyph = Some((cell.ch, cell.color));
+    // the memory keeps the colour that the Rogue level does not show
+    let memory = w.level.memory.get(&c).copied();
+    let glyph = memory.filter(|g| g.0 == cell.ch);
     if let Some(object) = w.look_at_object(c) {
         object
     } else if let Some(furniture) = mimic_terrain(w, c) {
