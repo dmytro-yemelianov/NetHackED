@@ -896,7 +896,8 @@ game's dungeon, written at `log on`; no block of level 1 follows.
 
 ### The marks
 
-`level mark <enter|leave|end> file=<name> draws=<n> core=0x<hash> seed=<seed> themes=<0|1>`
+`level mark <enter|leave|end> file=<name> draws=<n> core=0x<hash> seed=<seed> themes=<0|1>
+align=<a,b,c|->`
 
 - `enter`, `leave`: at the entry and the return of `load_special` (`file` as C passes it,
   `soko4-1.lua`), or of `makemaz`'s maze without a file (`file=-`). An ordinary level has
@@ -909,6 +910,9 @@ game's dungeon, written at `log on`; no block of level 1 follows.
 - `core`: FNV-1a 64 of the core generator: `n` as 8 bytes, then `m[256]`, `a`, `b`, `c` and
   `r[0..n-1]`, each little-endian (`isaac64_ctx`).
 - `themes`: the dungeon's themed rooms are loaded (`gl.luathemes[dnum]`).
+- `align`: the global `align` of the dungeon's themes as it was before the level began (the
+  order dat/nhlib.lua shuffled it to), `-` when the themes were not loaded then: the level then
+  loads them and draws the shuffle. A replay gives the order to the dungeon.
 
 `draws=` of the `enter` mark is what a replay of `load_special` skips.
 
@@ -943,7 +947,9 @@ field of `struct rm`); exits of regions of arrival are the `level dest` line.
 
 A trace over `@cap` (200 KB) keeps, in place of each run of its `rng` lines, one line
 `level drawhash n=<count> hash=0x<h>` for each hundred (and the rest of the run):
-FNV-1a 64 of the lines `<call>=<result>\n`. A run ends at any other line. Draws of
+FNV-1a 64 of the lines `<call>=<result>\n`, and `each=`, the same hash of
+each line alone modulo 4093, as two digits of `0-9A-Za-z+/`: a replay names the first draw of a run that
+differs. A run ends at any other line. Draws of
 `flip_level_rnd` and `create_maze` stay as `rng` lines, and so does `getbones`: the draws
 before it are the game's, which a replay leaves out. The generated scenarios set `@cap 170`.
 

@@ -326,36 +326,53 @@ fn fnv(calls: &[Draw]) -> u64 {
     })
 }
 
-#[test]
-fn a_compacted_trace_is_compared_by_its_hashes() {
+/// [`plain`]'s trace with the draws of its file compacted, and those draws.
+fn compacted() -> (LevelTrace, Vec<Draw>) {
     let (mut t, calls) = plain();
     let made = &mut t.levels[0];
     let (from, to) = (
         made.mark("enter").map_or(0, |m| m.at),
         made.mark("leave").map_or(0, |m| m.at),
     );
-    let runs: Vec<Seg> = calls
-        .chunks(100)
-        .map(|c| Seg::Hash {
+    let run = |c: &[Draw]| {
+        let each = c.iter().map(std::slice::from_ref);
+        Seg::Hash {
             n: c.len(),
             hash: fnv(c),
-        })
-        .collect();
+            each: each.map(|d| (fnv(d) % 4093) as u16).collect(),
+        }
+    };
+    let runs: Vec<Seg> = calls.chunks(100).map(run).collect();
     let dropped = (to - from) - runs.len();
     made.segs.splice(from..to, runs);
     for mark in made.marks.iter_mut().filter(|m| m.at >= to) {
         mark.at -= dropped;
     }
+    (t, calls)
+}
+
+#[test]
+fn a_compacted_trace_names_the_first_draw_that_differs() {
+    let (t, calls) = compacted();
     let (report, _) = faithful(&t, &calls, |_| true);
     assert_eq!(report.verdict(), Ok(Reach::Whole));
     let mut wrong = calls.clone();
     *wrong[150].args.last_mut().expect("an argument") += 1;
-    let (report, _) = faithful(&t, &wrong, |_| true);
-    assert_eq!(report.compared, 100);
+    let (mut report, _) = faithful(&t, &wrong, |_| true);
+    assert_eq!(report.compared, 150);
     let why = report
         .verdict()
         .expect_err("another draw in the second run");
-    assert!(why.contains("draws 100..200: a hashed run"), "{why}");
+    assert!(why.contains("draw 150: C's hashed run"), "{why}");
+    // a stub entered later in that run stands nowhere near the fault
+    report.stubs = vec![("lspo_trap", 180)];
+    assert!(report.verdict().is_err());
+    report.stubs = vec![("lspo_trap", 150)];
+    let upto = Reach::UpTo {
+        stub: "lspo_trap",
+        draws: 150,
+    };
+    assert_eq!(report.verdict(), Ok(upto));
 }
 
 #[test]

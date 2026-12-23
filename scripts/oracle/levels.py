@@ -27,6 +27,16 @@ def fnv(text):
     return h
 
 
+# the digits of `each=`: two for one draw's hash modulo 4093 (its top bits
+# hardly change with a line's last characters, so they would not do)
+DIGITS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+/"
+
+
+def short(line):
+    h = fnv(line) % 4093
+    return DIGITS[h >> 6] + DIGITS[h & 63]
+
+
 # draws a scenario's `@want` reads, kept as lines in a compacted trace
 KEPT = ("@flip_level_rnd ", "@create_maze ")
 # `getbones` is the first draw of a level: the draws before it are the game's (a
@@ -36,7 +46,9 @@ FIRST = "@getbones "
 
 def compact(text, cap):
     """A trace over `cap` bytes keeps, for each hundred draws in a run, one
-    `level drawhash` line over their `fn(args)=result` lines. A run ends at
+    `level drawhash` line over their `fn(args)=result` lines, with `each=`, a
+    short hash of every draw, so that a replay names the first that differs. A
+    run ends at
     any other line, so messages and marks keep their places, and at a draw of
     flip_level_rnd or create_maze (`KEPT`), which stays."""
     if len(text.encode()) <= cap:
@@ -45,7 +57,9 @@ def compact(text, cap):
 
     def flush():
         if run:
-            out.append(f"level drawhash n={len(run)} hash=0x{fnv(''.join(run)):016x}")
+            out.append(f"level drawhash n={len(run)} "
+                       f"hash=0x{fnv(''.join(run)):016x} "
+                       f"each={''.join(map(short, run))}")
             run.clear()
 
     for ln in text.splitlines():

@@ -48,8 +48,6 @@ pub struct LevelReport {
     pub lead: usize,
     /// The first draw that parts, with C's function and line.
     pub parted: Option<String>,
-    /// The C draws a hashed run covers from `compared` on: a stub entered in it excuses.
-    pub span: usize,
     /// The stubs entered, each with the draws made before it.
     pub stubs: Vec<(&'static str, usize)>,
     /// What differs in the level (or the dungeon).
@@ -71,8 +69,10 @@ impl LevelReport {
     /// parted, so no stub excuses: one that draws nothing would hide any difference.
     fn excuse(&self) -> Option<&'static str> {
         self.parted.as_ref()?;
-        let near = |at: usize| at >= self.compared && at <= self.compared + self.span;
-        self.stubs.iter().find(|s| near(s.1)).map(|s| s.0)
+        self.stubs
+            .iter()
+            .find(|s| s.1 == self.compared)
+            .map(|s| s.0)
     }
 
     /// Whether the replay agrees, or how far it agrees before another card's stub.
@@ -131,7 +131,7 @@ fn part_at_skipped_call(report: &mut LevelReport, des: &BTreeMap<String, String>
         report.parted = Some(format!(
             "draw {at}: C's call {nth} of {name} drew, and the engine has a stub of it"
         ));
-        (report.compared, report.span) = (at, 0);
+        report.compared = at;
     }
 }
 
@@ -232,7 +232,7 @@ pub fn replay_level_with(
     let draws = compare_draws(segs, &done.log);
     let mut report = LevelReport::new(draws.c_draws);
     report.lead = usize::from(mode != LevelMode::Load);
-    (report.compared, report.parted, report.span) = (draws.agreed, draws.parted, draws.span);
+    (report.compared, report.parted) = (draws.agreed, draws.parted);
     (report.stubs, report.panic) = (done.stubs, done.panic);
     part_at_skipped_call(&mut report, &made.des);
     (report.diffs, report.skipped) = level_diffs(t, mark, &done.world);

@@ -295,6 +295,30 @@ orc_des_line(void)
 
 /* ---- the marks --------------------------------------------------------- */
 static unsigned long orc_mk_seed;
+/* `align` of the dungeon's themes before the level: `a,b,c`, or `-` when they
+   were not loaded yet (dat/nhlib.lua shuffles it when a state is made) */
+static char orc_mk_align[64];
+
+static void
+orc_read_align(void)
+{
+    lua_State *L = (lua_State *) gl.luathemes[u.uz.dnum];
+    int i;
+
+    Strcpy(orc_mk_align, "-");
+    if (!L)
+        return;
+    lua_getglobal(L, "align");
+    orc_mk_align[0] = '\0';
+    for (i = 1; i <= 3; i++) {
+        lua_rawgeti(L, -1, i);
+        if (i > 1)
+            Strcat(orc_mk_align, ",");
+        Strcat(orc_mk_align, lua_tostring(L, -1));
+        lua_pop(L, 1);
+    }
+    lua_pop(L, 1);
+}
 
 static unsigned long long
 orc_fnv(unsigned long long h, const void *p, size_t n)
@@ -332,9 +356,9 @@ orc_mark(const char *which, const char *file)
         return;
     osb_clear(b);
     osb_f(b, "level mark %s file=%s draws=%ld core=0x%016llx seed=%lu "
-             "themes=%d",
+             "themes=%d align=%s",
           which, file, oracle_draws, orc_core_hash(), orc_mk_seed,
-          gl.luathemes[u.uz.dnum] != 0);
+          gl.luathemes[u.uz.dnum] != 0, orc_mk_align);
     orc_emit(b->p);
 }
 
@@ -344,6 +368,8 @@ oracle_mklev_seeded(void)
     oracle_draws = 0;
     orc_mk_seed = oracle_last_seed;
     memset(orc_des, 0, sizeof orc_des);
+    if (oracle_lvl())
+        orc_read_align();
 }
 
 void
