@@ -4,11 +4,15 @@
 
 use nethacked_arena::{ActorId, Emin, ItemId, ItemLocation, MSpeed};
 use nethacked_data::{create_item_record, ItemKindId as K, MonsterSpeciesId as M, Prop};
+use nethacked_dungeon::Stairway;
 use nethacked_sim::{ActionAst, Direction, GameEvent, GoldUse, SimulationWorld};
 use nethacked_types::{Buc, Locale, Tile};
 
 use crate::elements_tests::lines;
 use crate::m5c_query_tests::{at, keeper, priest, scene, spawn};
+
+#[path = "support/made.rs"]
+mod support_made;
 
 /// The hero at `x`, `y` with an object of `kind` in her pack, unpaid if `unpaid`.
 fn holds(w: &mut SimulationWorld, kind: K, unpaid: bool) -> (ItemId, usize) {
@@ -254,6 +258,17 @@ fn the_wizard_teleports_to_the_up_stairs() {
     let up = at(60, 10);
     w.level.set_tile(up, Tile::Stairs { up: true });
     w.level.stairs_up = up;
+    // C stairway_add: the stair up of a level of the main dungeon
+    support_made::made(&mut w);
+    w.level.stairs.clear();
+    w.level.stairs.push(Stairway {
+        sx: up.x as i16,
+        sy: up.y as i16,
+        tolev: (0, 0),
+        up: true,
+        isladder: false,
+        u_traversed: false,
+    });
     let wiz = spawn(&mut w, M::WIZARD_OF_YENDOR, at(14, 4));
     w.arena.actors[wiz].mon.iswiz = true;
     assert!(w.rloc(wiz, 0, &mut Vec::new()));

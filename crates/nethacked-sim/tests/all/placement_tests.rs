@@ -8,12 +8,14 @@ use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_sim::mon_types::MmFlags;
 use nethacked_sim::oracle::{self, Draw, Trace, TraceEvent};
 use nethacked_sim::{ActionAst, SimulationWorld};
-use nethacked_types::{Alignment, BranchId, Buc, Coord, DoorState, Tile};
+use nethacked_types::{Alignment, Buc, Coord, DoorState, Tile};
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
 
 #[path = "support/pack.rs"]
 mod pack;
+#[path = "support/made.rs"]
+mod support_made;
 use pack::{act, floor, hero, HERE};
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
@@ -260,15 +262,15 @@ fn a_scroll_or_elbereth_scares_a_new_monster() {
         w.level.set_tile(PLACE, Tile::Room);
         floor(w, K::SCR_SCARE_MONSTER, 1, PLACE);
     };
-    let engraved = |text: &'static str, branch: BranchId| {
+    let engraved = |text: &'static str, level: &'static str| {
         move |w: &mut SimulationWorld| {
             w.level.set_tile(PLACE, Tile::Room);
             let engraving = Engraving::new(text, EngravingMedium::Burned);
             w.level.engravings.insert(PLACE, engraving);
-            w.current_branch = branch;
+            support_made::stand_at(w, level);
         }
     };
-    let elbereth = engraved("elbereth", BranchId::DungeonsOfDoom);
+    let elbereth = engraved("elbereth", "oracle");
     for (species, by_scroll, by_text) in [
         (M::JACKAL, SCARED, SCARED),
         (M::DJINNI, SCARED, SCARED),
@@ -281,14 +283,14 @@ fn a_scroll_or_elbereth_scares_a_new_monster() {
         assert_eq!(good(species, scroll), by_scroll, "{species:?}");
         assert_eq!(good(species, elbereth), by_text, "{species:?}");
     }
-    for (text, branch, scares) in [
-        ("Elbereth!", BranchId::DungeonsOfDoom, YES),
-        ("Elbereth", BranchId::VladsTower, SCARED),
-        ("Elbereth", BranchId::Gehennom, YES),
-        ("Elbereth", BranchId::WizardsTower, YES),
-        ("Elbereth", BranchId::ElementalPlanes, YES),
+    for (text, level, scares) in [
+        ("Elbereth!", "oracle", YES),
+        ("Elbereth", "tower1", SCARED), // Vlad's
+        ("Elbereth", "valley", YES),    // Gehennom
+        ("Elbereth", "wizard1", YES),
+        ("Elbereth", "astral", YES),
     ] {
-        let set = engraved(text, branch);
-        assert_eq!(good(M::JACKAL, set), scares, "{text} in {branch:?}");
+        let set = engraved(text, level);
+        assert_eq!(good(M::JACKAL, set), scares, "{text} in {level}");
     }
 }

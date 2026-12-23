@@ -45,3 +45,9 @@ pub fn stand_on(w: &mut SimulationWorld, branch: BranchId, dlevel: usize) {
     made(w);
     (w.current_branch, w.depth) = (branch, dlevel);
 }
+
+/// Put `w` on C's `Invocation_lev`, the level of the vibrating square, one above the sanctum.
+pub fn stand_at_invocation(w: &mut SimulationWorld) {
+    stand_at(w, "sanctum");
+    w.depth -= 1;
+}

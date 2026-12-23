@@ -16,6 +16,8 @@ use rand_chacha::ChaCha8Rng;
 
 #[path = "support/pack.rs"]
 mod pack;
+#[path = "support/made.rs"]
+mod support_made;
 use pack::hero;
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
@@ -282,8 +284,9 @@ fn a_mimic_takes_the_shape_of_its_place() {
     assert!(mimics(&mut w, 5)
         .iter()
         .all(|m| (m.0, m.1) == object(K::BOULDER)));
-    // a maze
-    w.current_branch = BranchId::Gehennom;
+    // a maze: a level with C's `mazelevel`, as Gehennom's are
+    support_made::stand_on(&mut w, BranchId::Gehennom, 1);
+    w.level.flags.is_maze_lev = true;
     let shapes: BTreeSet<u32> = mimics(&mut w, 50).iter().map(|m| m.1).collect();
     assert_eq!(
         shapes,

@@ -11,6 +11,8 @@ use nethacked_types::{Alignment, BranchId, Tile, TrapType};
 
 #[path = "support/one_hero.rs"]
 mod one_hero;
+#[path = "support/made.rs"]
+mod support_made;
 #[path = "support/walk.rs"]
 mod walk;
 use walk::{at, drop_at, grant, room, set_trap};
@@ -341,8 +343,9 @@ fn the_rock_holds_gold_and_the_water_kelp() {
         (BranchId::GnomishMines, true),
         (BranchId::Quest, true),
     ] {
-        let mut w = furnished(3);
-        w.current_branch = branch;
+        let mut w = furnished(2);
+        // the second level of each: C's minetown, the third of the Mines, has no gold
+        support_made::stand_on(&mut w, branch, 2);
         w.mineralize(0, 0, 1000, 0, false);
         assert_eq!(count(&w, K::GOLD_PIECE) > 0, some, "{branch:?}");
     }
