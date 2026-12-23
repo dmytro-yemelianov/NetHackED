@@ -48,15 +48,31 @@ impl DigCheck {
 
 impl SimulationWorld {
     /// C `Is_airlevel(&u.uz)`.
-    // not modelled: the elemental planes (M6c)
+    // C: dungeon.h Is_airlevel
     pub(crate) fn is_airlevel(&self) -> bool {
-        false
+        self.made_dungeon()
+            .is_some_and(|d| d.is_level(self.u_uz(), d.topology.air_level))
+    }
+
+    /// C `Is_firelevel(&u.uz)`.
+    // C: dungeon.h Is_firelevel
+    pub(crate) fn is_firelevel(&self) -> bool {
+        self.made_dungeon()
+            .is_some_and(|d| d.is_level(self.u_uz(), d.topology.fire_level))
+    }
+
+    /// C `Is_earthlevel(&u.uz)`.
+    // C: dungeon.h Is_earthlevel
+    pub(crate) fn is_earthlevel(&self) -> bool {
+        self.made_dungeon()
+            .is_some_and(|d| d.is_level(self.u_uz(), d.topology.earth_level))
     }
 
     /// C `Is_waterlevel(&u.uz)`.
-    // not modelled: the elemental planes (M6c)
+    // C: dungeon.h Is_waterlevel
     pub(crate) fn is_waterlevel(&self) -> bool {
-        false
+        self.made_dungeon()
+            .is_some_and(|d| d.is_level(self.u_uz(), d.topology.water_level))
     }
 
     /// C `dig_check(madeby, x, y)`: may `madeby` dig a hole at `at`?

@@ -13,7 +13,7 @@ use crate::world::SimulationWorld;
 
 // hack.h:1430
 const MKTRAP_SEEN: u32 = 0x1;
-const MKTRAP_MAZEFLAG: u32 = 0x2;
+pub(crate) const MKTRAP_MAZEFLAG: u32 = 0x2;
 const MKTRAP_NOSPIDERONWEB: u32 = 0x4;
 const MKTRAP_NOVICTIM: u32 = 0x8;
 
@@ -87,7 +87,7 @@ impl SimulationWorld {
         }
     }
 
-    /// `mktrap`'s free place in the room `croom`; a pit or a hole not under a
+    /// `mktrap`'s free place in the room `croom` or in a maze; a pit or a hole not under a
     /// boulder.
     // C: mklev.c mktrap
     fn mktrap_place(
@@ -96,14 +96,17 @@ impl SimulationWorld {
         mktrapflags: u32,
         croom: Option<usize>,
     ) -> Option<Coord> {
-        if mktrapflags & MKTRAP_MAZEFLAG != 0 {
-            // not modelled: mazexy, a random place of a maze (M6c)
-            return None;
-        }
-        let room = self.svr_room(croom?).copied()?;
+        let maze = mktrapflags & MKTRAP_MAZEFLAG != 0;
+        let room = match croom {
+            Some(croom) => self.svr_room(croom).copied(),
+            None => None,
+        };
         let avoid_boulder = is_pit(kind) || is_hole(kind);
         for _ in 0..200 {
-            let m = self.somexyspace(&room)?;
+            let m = match maze {
+                true => self.place_in_maze(),
+                false => self.somexyspace(&room?)?,
+            };
             let blocked = avoid_boulder && self.sobj_at(K::BOULDER, m);
             if !blocked && !self.occupied(m) {
                 return Some(m);

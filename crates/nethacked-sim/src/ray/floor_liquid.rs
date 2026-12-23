@@ -6,7 +6,7 @@ use nethacked_data::mondata::is_swimmer;
 use nethacked_data::Prop;
 use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::{Messages, ZapLine};
-use nethacked_types::{Coord, Tile, TrapType};
+use nethacked_types::{Coord, Tile, TrapType, COLNO, ROWNO};
 
 use crate::attack_state::PlnMsg;
 use crate::events::GameEvent;
@@ -159,6 +159,16 @@ impl SimulationWorld {
             },
         };
         self.level.set_tile(at, frozen);
+        if lavawall {
+            let (x, y) = (at.x as i32, at.y as i32);
+            let (last_x, last_y) = (COLNO as i32 - 1, ROWNO as i32 - 1);
+            self.fix_wall_spines(
+                0.max(x - 1),
+                0.max(y - 1),
+                last_x.min(x + 1),
+                last_y.min(y + 1),
+            );
+        }
         self.bury_objs(at, events);
         if see_it {
             if lava {
@@ -184,7 +194,6 @@ impl SimulationWorld {
     }
 
     /// A wall of lava that solidifies: of the wall it stands in.
-    // not modelled: fix_wall_spines, the engine's walls have no spines (M8)
     // C: zap.c zap_over_floor
     fn lava_wall_solid(&self, at: Coord) -> Tile {
         let wall = |dy: i32| {

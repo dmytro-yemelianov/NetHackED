@@ -160,7 +160,7 @@ impl SimulationWorld {
 
     /// C `rndorcname(s)`: a random name for an orc.
     // C: do_name.c rndorcname
-    fn rndorcname(&mut self) -> String {
+    pub(crate) fn rndorcname(&mut self) -> String {
         let iend = self.rn2(2) + 3; // rn1(2, 3)
         let mut vstart = self.rn2(2) != 0;
         let mut name = String::new();

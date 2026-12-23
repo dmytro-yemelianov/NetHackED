@@ -29,6 +29,7 @@ struct Left {
     /// C's `dist`: how much deeper she goes.
     dist: i32,
     prev_temperature: i32,
+    was_in_w_tower: bool,
 }
 
 impl SimulationWorld {
@@ -111,6 +112,7 @@ impl SimulationWorld {
             newdungeon: branch != self.current_branch,
             dist: level_depth(branch, depth) - self.cur_depth(),
             prev_temperature: i32::from(self.level.flags.temperature),
+            was_in_w_tower: self.in_w_tower_at(self.hero_coord()),
         };
         if depth == 0 {
             // C new_ledger <= 0
@@ -204,14 +206,14 @@ impl SimulationWorld {
                     self.seetrap(at);
                     self.u_on_arrival(at);
                 }
-                None => self.u_on_rndspot(false, events),
+                None => self.u_on_rndspot(false, false, events),
             }
         } else if how.at_stairs && !self.in_endgame() {
             self.u_on_stairs(!left.up, left.newdungeon);
             self.stair_passage(left.up, events);
         } else {
             // trap door or level_tele
-            self.u_on_rndspot(left.up, events);
+            self.u_on_rndspot(left.up, left.was_in_w_tower, events);
             if how.falling {
                 self.selftouch(SelfTouch::Falling, events);
             }

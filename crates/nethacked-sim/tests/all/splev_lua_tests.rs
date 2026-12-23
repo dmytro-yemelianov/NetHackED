@@ -134,9 +134,10 @@ fn solidfill_fills_the_maze_part_and_draws_its_light() {
 #[test]
 fn mazegrid_leaves_stone_at_odd_squares_and_in_two_rows() {
     let mut world = blank();
+    // of walls alone wallification would leave nothing
     load(
         &mut world,
-        "des.level_init({ style = \"mazegrid\", bg = \"-\" })",
+        "des.level_init({ style = \"mazegrid\", bg = \".\" })",
     )
     .unwrap();
     let stone = |x, y| *world.level.get_tile(Coord::new_unchecked(x, y)) == Tile::Stone;

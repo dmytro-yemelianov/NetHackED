@@ -202,14 +202,9 @@ impl SimulationWorld {
         )
     }
 
-    /// C `typ == HWALL || typ == VWALL`: a wall, not a room's corner, which keeps the
-    /// `horizontal` of its row.
+    /// C `typ == HWALL || typ == VWALL`.
     pub(super) fn is_hv_wall(&self, x: i32, y: i32) -> bool {
-        match self.tile_xy(x, y) {
-            Some(&Tile::HWALL) => true,
-            Some(&Tile::VWALL) => !self.level.sq(at(x, y)).horizontal,
-            _ => false,
-        }
+        matches!(self.tile_xy(x, y), Some(&Tile::HWALL | &Tile::VWALL))
     }
 }
 

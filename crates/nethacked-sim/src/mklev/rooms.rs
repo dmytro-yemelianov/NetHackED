@@ -3,7 +3,7 @@
 
 use nethacked_dungeon::room::{FILL_NONE, FILL_NORMAL, MAXNROFROOMS, ROOMOFFSET};
 use nethacked_dungeon::{Rect, Room, RoomType};
-use nethacked_types::{Coord, Tile, COLNO, ROWNO};
+use nethacked_types::{Coord, Tile, WallType, COLNO, ROWNO};
 
 use super::create::RoomSpec;
 use crate::world::SimulationWorld;
@@ -77,7 +77,6 @@ impl SimulationWorld {
 
     /// C `do_room_or_subroom(croom, lowx, lowy, hix, hiy, lit, rtype, special, is_room)`: the
     /// room `idx`, lit or not, walled with floor unless `special`.
-    // not modelled: a subroom's walls joined to its room's (wallification, M6b)
     // C: mklev.c do_room_or_subroom
     fn do_room_or_subroom(
         &mut self,
@@ -111,6 +110,11 @@ impl SimulationWorld {
         room.needjoining = !special;
         if !special {
             self.wall_room(&walls, is_room);
+            if !is_room {
+                // a subroom: its walls join its room's
+                let (x1, y1, x2, y2) = (lowx - 1, lowy - 1, hix + 1, hiy + 1);
+                self.wallification(x1 as i32, y1 as i32, x2 as i32, y2 as i32);
+            }
         }
         room
     }
@@ -145,10 +149,14 @@ impl SimulationWorld {
             }
         }
         if is_room {
-            // C's TLCORNER, TRCORNER, BLCORNER, BRCORNER: the engine's corners are upright
-            for (x, y) in [(r.x1, r.y1), (r.x2, r.y1), (r.x1, r.y2), (r.x2, r.y2)] {
+            for (x, y, typ) in [
+                (r.x1, r.y1, WallType::TlCorner),
+                (r.x2, r.y1, WallType::TrCorner),
+                (r.x1, r.y2, WallType::BlCorner),
+                (r.x2, r.y2, WallType::BrCorner),
+            ] {
                 let at = Coord::new_unchecked(x, y);
-                self.level.set_tile(at, Tile::VWALL);
+                self.level.set_tile(at, Tile::Wall { typ });
             }
         }
     }

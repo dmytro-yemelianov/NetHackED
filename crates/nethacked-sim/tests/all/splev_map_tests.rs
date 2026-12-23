@@ -288,7 +288,13 @@ fn a_region_is_a_room_when_it_has_a_type_or_an_arrival() {
 #[test]
 fn a_maze_begins_beside_its_square_and_a_wrong_place_is_a_mistake() {
     // from an odd square to the east: the way is at an even column, then an odd one
-    let mut w = blank();
+    // the walk itself, which goes over all the stone, is kept from 11, 5 by a wall
+    let walled = || {
+        let mut w = blank();
+        w.level.set_tile(at(11, 5), Tile::HWALL);
+        w
+    };
+    let mut w = walled();
     run(
         &mut w,
         "des.mazewalk({ x = 10, y = 5, dir = 'east', stocked = false })",
@@ -297,9 +303,9 @@ fn a_maze_begins_beside_its_square_and_a_wrong_place_is_a_mistake() {
     // 11 is the file's 10; the squares after it are 12 and 13
     assert_eq!(
         [typ(&w, 11, 5), typ(&w, 12, 5), typ(&w, 13, 5)],
-        [0, 25, 25]
+        [Tile::HWALL.typ(), 25, 25]
     );
-    let mut w = blank();
+    let mut w = walled();
     run(
         &mut w,
         "des.mazewalk({ x = 11, y = 5, dir = 'north', typ = '#', stocked = false })",

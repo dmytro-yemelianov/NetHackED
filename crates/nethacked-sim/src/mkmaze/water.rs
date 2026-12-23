@@ -1,0 +1,152 @@
+//! C `mkmaze.c`: the air bubbles of the Plane of Water and the clouds of the Plane of Air.
+
+use nethacked_types::{Coord, Tile, COLNO, ROWNO};
+
+use crate::world::SimulationWorld;
+
+/// C `gbxmin`, `gbymin`, `gbxmax`, `gbymax` (mkmaze.c:1524): a step inside `svx.xmin` 3,
+/// `svy.ymin` 1, `svx.xmax` 78 and `svy.ymax` 20.
+const GBXMIN: i32 = 3 + 1;
+const GBYMIN: i32 = 1 + 1;
+const GBXMAX: i32 = COLNO as i32 - 2 - 1;
+const GBYMAX: i32 = ROWNO as i32 - 1 - 1;
+
+/// C `bmask[]`: the width of a bubble and its rows of bits, the lowest the leftmost. They
+/// make visually pleasing bubbles, so they cannot be computed.
+// C: mkmaze.c mk_bubble
+const BMASK: [(i32, &[u8]); 7] = [
+    (2, &[0x3]),
+    (3, &[0x7, 0x7]),
+    (4, &[0x6, 0xf, 0x6]),
+    (5, &[0xe, 0x1f, 0xe]),
+    (6, &[0x1e, 0x3f, 0x3f, 0x1e]),
+    (7, &[0x3e, 0x7f, 0x7f, 0x3e]),
+    (8, &[0x7e, 0xff, 0xff, 0x7e]),
+];
+
+/// C `struct bubble` (hack.h:153), without its contents.
+struct Bubble {
+    x: i32,
+    y: i32,
+    dx: i32,
+    dy: i32,
+    wide: i32,
+    rows: &'static [u8],
+}
+
+impl SimulationWorld {
+    /// C `setup_waterlevel()`: what the file left as stone is water, or air, with bubbles or
+    /// clouds in it.
+    // C: mkmaze.c setup_waterlevel
+    pub(super) fn setup_waterlevel(&mut self) {
+        let water = self.is_waterlevel();
+        let typ = if water { Tile::Water } else { Tile::Air };
+        // not modelled: levl[x][y].glyph, the whole level remembered as water or air (M6c)
+        for x in 1..COLNO {
+            for y in 0..ROWNO {
+                let c = Coord::new_unchecked(x, y);
+                if *self.level.get_tile(c) == Tile::Stone {
+                    self.level.set_tile(c, typ.clone());
+                }
+            }
+        }
+        // make bubbles
+        let (xskip, yskip) = if water {
+            (10 + self.rn2(10), 4 + self.rn2(4))
+        } else {
+            (6 + self.rn2(4), 3 + self.rn2(3))
+        };
+        for x in (GBXMIN..=GBXMAX).step_by(xskip as usize) {
+            for y in (GBYMIN..=GBYMAX).step_by(yskip as usize) {
+                let n = self.rn2(7) as usize;
+                self.mk_bubble(x, y, n);
+            }
+        }
+    }
+
+    /// C `mk_bubble(x, y, n)`: a bubble of the size `n` with its corner at `x, y`.
+    // not modelled: svb.bbubbles, the bubbles kept for movebubbles to move (M6c)
+    // C: mkmaze.c mk_bubble
+    fn mk_bubble(&mut self, x: i32, y: i32, n: usize) {
+        if x >= GBXMAX || y >= GBYMAX {
+            return;
+        }
+        let (wide, rows) = BMASK[n];
+        let dx = 1 - self.rn2(3) as i32;
+        let dy = 1 - self.rn2(3) as i32;
+        let mut b = Bubble {
+            x: x.min(GBXMAX - wide + 1),
+            y: y.min(GBYMAX - rows.len() as i32 + 1),
+            dx,
+            dy,
+            wide,
+            rows,
+        };
+        self.mv_bubble(&mut b, 0, 0, true);
+    }
+
+    /// C `mv_bubble(b, dx, dy, ini)`: the bubble a step further, or where it is made; at the
+    /// level's border it turns back.
+    // not modelled: what is in the bubble and goes with it (cons), and elemental_clog of a
+    // monster for which there is no room (M6c)
+    // C: mkmaze.c mv_bubble
+    fn mv_bubble(&mut self, b: &mut Bubble, dx: i32, dy: i32, ini: bool) {
+        let high = b.rows.len() as i32;
+        let (last_x, last_y) = (GBXMAX - b.wide + 1, GBYMAX - high + 1);
+        let (mut at_side, mut at_top) = (false, false);
+        // clouds move slowly
+        if !self.is_airlevel() || self.rn2(6) == 0 {
+            // collision with level borders?
+            at_side = b.x <= GBXMIN || b.x >= last_x;
+            at_top = b.y <= GBYMIN || b.y >= last_y;
+            b.x = b.x.max(GBXMIN).min(last_x);
+            b.y = b.y.max(GBYMIN).min(last_y);
+            // bounce if we're trying to move off the border
+            let bounce = |at: i32, first: i32, last: i32, step: i32| {
+                let step = if at == first && step < 0 { -step } else { step };
+                if at == last && step > 0 {
+                    -step
+                } else {
+                    step
+                }
+            };
+            b.x += bounce(b.x, GBXMIN, last_x, dx.signum());
+            b.y += bounce(b.y, GBYMIN, last_y, dy.signum());
+        }
+        self.draw_bubble(b);
+        // boing?
+        if at_side {
+            b.dx = -b.dx;
+        }
+        if at_top {
+            b.dy = -b.dy;
+        }
+        let still = b.dx == 0 && b.dy == 0;
+        // sometimes alter direction for fun anyway (higher probability for stationary bubbles)
+        if !at_side && !at_top && !ini && self.rn2(if still { 5 } else { 20 }) == 0 {
+            b.dx = 1 - self.rn2(3) as i32;
+            b.dy = 1 - self.rn2(3) as i32;
+        }
+    }
+
+    // C: mkmaze.c mv_bubble
+    fn draw_bubble(&mut self, b: &Bubble) {
+        let water = self.is_waterlevel();
+        for i in 0..b.wide {
+            for (y, row) in (b.y..).zip(b.rows) {
+                if row & (1 << i) == 0 {
+                    continue;
+                }
+                let c = Coord::new_unchecked((b.x + i) as usize, y as usize);
+                self.level
+                    .set_tile(c, if water { Tile::Air } else { Tile::Cloud });
+                self.level.set_lit(c, true);
+                if water {
+                    self.unblock_point(c);
+                } else {
+                    self.block_point(c);
+                }
+            }
+        }
+    }
+}

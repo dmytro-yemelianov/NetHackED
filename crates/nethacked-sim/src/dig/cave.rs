@@ -14,12 +14,6 @@ use crate::mtravel::RLOC_NOMSG;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    /// C `Is_earthlevel(&u.uz)`.
-    // not modelled: the elemental planes (M6c)
-    pub(super) fn is_earthlevel(&self) -> bool {
-        false
-    }
-
     /// `dig` on the Plane of Earth: a blessed tool may open a cave, another
     /// may bring the ceiling down. Whether either happened.
     // C: dig.c dig
