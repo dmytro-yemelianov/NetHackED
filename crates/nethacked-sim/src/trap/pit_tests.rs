@@ -12,6 +12,9 @@ use crate::events::GameEvent;
 use crate::mtrap::mintrapflags::{FORCETRAP, NO_TRAP_FLAGS, TOOKPLUNGE, VIASITTING};
 use crate::sight::UTrapType;
 use crate::world::SimulationWorld;
+
+#[path = "../../tests/all/support/made.rs"]
+mod made;
 use nethacked_data::props::intrinsic::FROMFORM;
 
 pub(super) fn turns_into(w: &mut SimulationWorld, m: M) {
@@ -209,7 +212,9 @@ fn what_keeps_the_hero_up_over_a_hole() {
 #[test]
 fn a_deep_shaft_and_a_flight_down_it() {
     let hole = SimulationWorld::trapeffect_hole;
-    let (branch, bottom) = (BranchId::Gehennom, 5); // without the invocation
+    // without the invocation the bottom is Gehennom's 19th level; the table's numbers count
+    // from the 14th above it
+    let (branch, bottom, above) = (BranchId::Gehennom, 5, 14);
     for (from, form, flags, said) in [
         (
             3,
@@ -249,8 +254,8 @@ fn a_deep_shaft_and_a_flight_down_it() {
         ),
     ] {
         let (mut w, here) = on_trap(TrapType::Hole);
-        (w.current_branch, w.depth) = (branch, from);
-        w.level.traps.get_mut(&here).unwrap().dst = Some((branch as i16, 9));
+        made::stand_on(&mut w, branch, above + from);
+        w.level.traps.get_mut(&here).unwrap().dst = Some((branch as i16, above as i16 + 9));
         if let Some(form) = form {
             turns_into(&mut w, form);
         }

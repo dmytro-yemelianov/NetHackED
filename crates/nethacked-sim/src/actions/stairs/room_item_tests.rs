@@ -7,6 +7,9 @@ use nethacked_arena::ItemRecord;
 use nethacked_data::CharacterConfig;
 use nethacked_types::{Buc, Coord, ItemClass};
 
+#[path = "../../../tests/all/support/made.rs"]
+mod made;
+
 const SPOT: (usize, usize) = (3, 4);
 
 /// The draws `func(arg)=result`, as C logs them.
@@ -189,16 +192,18 @@ fn an_ice_boxs_corpse_is_of_the_level_and_keeps_no_timer() {
     let jackal = MonsterSpeciesId::JACKAL;
     for genocided in [false, true] {
         let mut w = one_square(Tile::Room);
+        made::made(&mut w);
         let mut rules = (*w.ruleset).clone();
         for def in &mut rules.monsters {
-            // the Mines' lawful alignment adds 2 to the jackal's chance of 1
+            // the jackal's chance is 1: C's dungeons keep no alignment of dungeon.lua's
+            // (dungeon.c:1092, three bits of a mask four bits up)
             (def.frequency, def.maligntyp) = (u32::from(def.id == Some(jackal)), 0);
             if def.id != Some(jackal) {
                 def.gen_flags.push("nogen".into());
             }
         }
         w.ruleset = std::sync::Arc::new(rules);
-        let (mut species, mut made) = (vec![("rn2", 3, 0)], "JACKAL");
+        let (mut species, mut made) = (vec![("rn2", 1, 0)], "JACKAL");
         if genocided {
             let name = w.ruleset.monster_by_id(jackal).unwrap().name.clone();
             w.genocide_registry.genocided_species.insert(name);
