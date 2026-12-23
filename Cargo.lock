@@ -1027,6 +1027,7 @@ version = "0.11.0"
 dependencies = [
  "clap",
  "nethacked-agent",
+ "nethacked-arena",
  "nethacked-core",
  "nethacked-data",
  "nethacked-sim",

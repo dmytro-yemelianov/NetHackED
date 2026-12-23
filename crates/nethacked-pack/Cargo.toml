@@ -20,6 +20,7 @@ clap = { version = "4", features = ["derive"], optional = true }
 schemars = { version = "0.8", optional = true }
 
 [dev-dependencies]
+nethacked-arena = { path = "../nethacked-arena" }
 proptest = "1.5"
 
 [features]
