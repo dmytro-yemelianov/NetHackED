@@ -483,7 +483,7 @@ const OWED: [(&str, &str, &str); 5] = [
 ];
 
 /// What differs in a file whose draws agree: the file and the difference.
-const LEFT: [(&str, &str, &str); 3] = [
+const LEFT: [(&str, &str, &str); 4] = [
     (
         "",
         "nondiggable: Rust typ=25 flags=0, C typ=25 flags=8",
@@ -498,6 +498,11 @@ const LEFT: [(&str, &str, &str); 3] = [
         "minend-1",
         "mon 151 minvent",
         "the candle of a gnome burns down by begin_burn (M7)",
+    ),
+    (
+        "Ran-strt",
+        "malign: Rust Some(Number(-21))",
+        "role_init gives the quest's guardians their alignment (M7)",
     ),
 ];
 

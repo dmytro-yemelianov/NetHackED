@@ -194,16 +194,11 @@ impl Tile {
     }
 
     /// C `does_block` of the terrain alone (vision.c): rock, walls, trees,
-    /// closed doors, clouds and the walls of water and lava block sight. A
-    /// raised drawbridge blocks too: the engine's castle has one with no gate
-    /// wall (`DBWALL`), and it stands for it.
+    /// closed doors, clouds and the walls of water and lava block sight.
     pub fn is_transparent(&self) -> bool {
         !(self.is_obstructed()
             || self.is_closed_door()
-            || matches!(
-                self,
-                Tile::Cloud | Tile::Water | Tile::LavaWall | Tile::Drawbridge { open: false, .. }
-            ))
+            || matches!(self, Tile::Cloud | Tile::Water | Tile::LavaWall))
     }
 
     /// True for a door that still has its door: open, closed or locked.

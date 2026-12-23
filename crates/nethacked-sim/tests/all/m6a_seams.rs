@@ -175,8 +175,8 @@ fn every_predicate_answers_as_rm_h_does() {
         assert_eq!(tile.is_lava(), typ == LAVAPOOL || typ == LAVAWALL);
         assert_eq!(tile.is_ice(), typ == ICE, "{tile:?}");
         assert_eq!(tile.is_passable(), typ >= DOOR && !closed, "{tile:?}");
-        // the engine's raised bridge stands for its gate wall too
-        let blocks = typ < POOL || [CLOUD, LAVAWALL, WATER, DRAWBRIDGE_UP].contains(&typ);
+        // vision.c does_block: a raised bridge does not, only its wall
+        let blocks = typ < POOL || [CLOUD, LAVAWALL, WATER].contains(&typ);
         assert_eq!(tile.is_transparent(), !(blocks || closed), "{tile:?}");
     }
 }

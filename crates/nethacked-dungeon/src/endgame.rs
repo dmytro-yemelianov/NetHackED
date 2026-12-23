@@ -47,6 +47,8 @@ pub fn generate_castle_level<R: Rng>(_rng: &mut R) -> (DungeonLevel, Coord) {
     }
 
     // Drawbridge over western moat
+    // not modelled: its portcullis (DBWALL), so that no wall stands behind the raised
+    // bridge (C2, with castle.lua)
     let bridge_y = f_y + f_h / 2;
     level.set_tile(
         Coord::new_unchecked(f_x, bridge_y),
