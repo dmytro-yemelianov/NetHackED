@@ -11,6 +11,7 @@ pub mod raycast;
 pub mod reach;
 pub mod region;
 pub mod room;
+mod seen_state;
 pub mod vision;
 
 pub use compact::compact_level;
@@ -21,6 +22,7 @@ pub use level_rooms::{WM_MASK, W_NONDIGGABLE, W_NONPASSWALL};
 pub use raycast::trace_beam_path;
 pub use reach::{find_free_floor, reachable_from, reachable_from_with};
 pub use room::{DestArea, ExclusionZone, Rect, Room, RoomType};
+pub use seen_state::{SeenLock, SeenShop, SeenState, SeenWear};
 pub use vision::{circle_squares, clear_path, view_from, ClearGrid, Squares};
 
 #[cfg(test)]

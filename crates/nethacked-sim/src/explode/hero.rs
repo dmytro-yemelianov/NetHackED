@@ -26,7 +26,7 @@ impl SimulationWorld {
             // not modelled: do_hallu's rndmonnam (reported)
             say(
                 events,
-                &Messages::you_caught_in_explosion(&b.str, self.locale),
+                &Messages::you_caught_in_explosion(b.told(), self.locale),
             );
             // iflags.last_msg = PLNMSG_CAUGHT_IN_EXPLOSION
             caught = Some(events.len() - 1);
@@ -82,8 +82,8 @@ impl SimulationWorld {
             ("him", "his")
         };
         let killer = if b.olet == MON_EXPLODE {
-            // an unseen blast keeps svk.killer.name, "gas spore's explosion"
-            Killer::an(if b.generic { &b.killer } else { &b.str })
+            // an unseen blast is just "explosion"
+            Killer::an(&b.str)
         } else if b.olet == TRAP_EXPLODE {
             Killer::bare(format!("caught {uhim}self in a {}", b.str))
         } else if b.kind >= 0 && b.olet != c_oclass(ItemClass::Scroll) {

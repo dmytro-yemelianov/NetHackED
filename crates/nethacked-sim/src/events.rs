@@ -1,8 +1,31 @@
 //! Observable game events emitted during simulation steps.
 
 use nethacked_arena::{ActorId, ItemId};
+use nethacked_dungeon::SeenObject;
 use nethacked_types::{Coord, DoorState};
 use serde::{Deserialize, Serialize};
+
+/// The object of a flight, for the scene only. It holds the object's true kind, which the hero
+/// may not know, so neither JSON nor `Debug` tells it: agents read the events of a step.
+#[derive(Clone, Default, PartialEq, Eq)]
+pub struct Flown(Option<Box<SeenObject>>);
+
+impl Flown {
+    pub fn new(object: SeenObject) -> Self {
+        Flown(Some(Box::new(object)))
+    }
+
+    /// `None` in an event that was read back from JSON.
+    pub fn seen(&self) -> Option<&SeenObject> {
+        self.0.as_deref()
+    }
+}
+
+impl std::fmt::Debug for Flown {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Flown")
+    }
+}
 
 /// Structured observable game events emitted to the UI/presentation layer.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -40,6 +63,14 @@ pub enum GameEvent {
     ExplosionDrawn {
         expltype: u8,
         squares: Vec<(Coord, u8)>,
+    },
+    /// C `tmp_at(DISP_FLASH, obj_to_glyph(obj))` (or `DISP_TETHER`) to
+    /// `tmp_at(DISP_END, 0)`: an object in flight and the squares it was
+    /// shown on, in order.
+    FlightDrawn {
+        #[serde(skip)]
+        object: Flown,
+        squares: Vec<Coord>,
     },
     DoorToggled {
         coord: Coord,

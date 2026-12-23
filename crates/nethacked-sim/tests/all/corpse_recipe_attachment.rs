@@ -404,7 +404,7 @@ fn generated_troll_success_and_failure_preserve_norevive_sampling_clock_and_save
         for success in [false, true] {
             let mut world = world();
             let mut trace = vec![(1, 0), (2, 0), (1000, 999), (4, 1), (2, 0)];
-            trace.extend(std::iter::repeat_n((37, 1), if success { 8 } else { 49 }));
+            trace.extend(std::iter::repeat_n((37, 1), if success { 8 } else { 99 }));
             if success {
                 trace.push((37, 0)); // age10, after failures at ages2..9.
             }
@@ -465,7 +465,7 @@ fn generated_frozen_troll_success_and_failed_trials_start_cancel_selected_kinds(
     let mut world = world();
     let mut trace = vec![(21, 2), (1, 0), (2, 0), (1000, 0), (4, 1), (2, 1), (37, 0)];
     trace.extend([(1, 0), (2, 0), (1000, 0), (4, 1), (2, 1)]);
-    trace.extend(std::iter::repeat_n((37, 1), 49));
+    trace.extend(std::iter::repeat_n((37, 1), 99));
     let tree = generated_species(&world, K::ICE_BOX, M::TROLL, 1, &trace);
     assert_eq!(
         tree.contents[0].corpse_timeout,
@@ -614,7 +614,7 @@ fn public_descend_generates_troll_trial_successes_and_failures() {
             let timer = timers[0];
             match timer.kind {
                 Kind::ReviveMonster => {
-                    assert!((75..=123).contains(&timer.due));
+                    assert!((75..=173).contains(&timer.due));
                     revived += 1;
                 }
                 Kind::RotCorpse => {

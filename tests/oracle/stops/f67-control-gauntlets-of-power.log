@@ -1,5 +1,5 @@
 # scenario: f67-control-gauntlets-of-power
-# command: driver f67-control-gauntlets-of-power.script -u Oracle -D  (options: pettype:none,!autopickup,!legacy,!splash_screen,!news,!mail,!timed_delay,!tutorial,number_pad:0,toptenwin,role:Valkyrie,race:human,gender:female,align:neutral)
+# command: driver f67-control-gauntlets-of-power.script -u Oracle -D  (options: !autopickup,!legacy,!splash_screen,!news,!mail,!timed_delay,!tutorial,number_pad:0,toptenwin,role:Valkyrie,race:human,gender:female,align:neutral)
 # limit: 20 s (driver watchdog; SIGKILL by PID at 30 s)
 # stack: default, ulimit -s 8176 KB
 # exit: ok (rc 0), wall 0.03 s, cpu (user+sys) 0.02 s
@@ -7,10 +7,10 @@
 cmd key ^W
 ask For what do you wish?
 cmd line Gauntlets of power
-msg e - a pair of fencing gloves.
+msg e - a pair of riding gloves.
 cmd key #
 cmd ext wizloadlua
 ask Load which lua file?
 cmd line wish-dump.lua
-msg @probe wish pack invlet=e name="gauntlets of power" o_id=61 otyp=161 owt=30 quan=1 spe=0 cursed=1 dknown=1 corpsenm=-1 age=1
+msg @probe wish pack invlet=e name="gauntlets of power" o_id=48 otyp=161 owt=30 quan=1 spe=0 dknown=1 corpsenm=-1 age=1
 === script done

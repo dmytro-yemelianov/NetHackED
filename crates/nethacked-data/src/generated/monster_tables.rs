@@ -318,7 +318,7 @@ pub static SHTYPES: &[ShClass] = &[
     ShClass { name: "lighting store", annotation: Some("lighting shop"), class: ShopClass::Class(ItemClass::Tool), share: 0, goods: &[(30, ShopItem::Object(ItemKindId::WAX_CANDLE)), (44, ShopItem::Object(ItemKindId::TALLOW_CANDLE)), (5, ShopItem::Object(ItemKindId::BRASS_LANTERN)), (9, ShopItem::Object(ItemKindId::OIL_LAMP)), (3, ShopItem::Object(ItemKindId::MAGIC_LAMP)), (5, ShopItem::Object(ItemKindId::POT_OIL)), (2, ShopItem::Object(ItemKindId::WAN_LIGHT)), (1, ShopItem::Object(ItemKindId::SCR_LIGHT)), (1, ShopItem::Object(ItemKindId::SPE_LIGHT))] },
 ];
 
-/// C `qm[]` (src/dogmove.c:1434): what a pet that ate a mimic may look like; the last row fits any.
+/// C `qm[]` (src/dogmove.c:1436): what a pet that ate a mimic may look like; the last row fits any.
 pub static QM: &[(QuickMimicPet, QuickMimicShape)] = &[
     (QuickMimicPet::Species(MonsterSpeciesId::LITTLE_DOG), QuickMimicShape::Monster(MonsterSpeciesId::KITTEN)),
     (QuickMimicPet::Species(MonsterSpeciesId::DOG), QuickMimicShape::Monster(MonsterSpeciesId::HOUSECAT)),

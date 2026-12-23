@@ -522,6 +522,28 @@ fn a_genocided_species_leaves_no_wished_corpse() {
     }
 }
 
+// C: objnam.c readobjnam: the timer is drawn only for a species with a zombie
+// form (upstream d0e22290b8)
+#[test]
+fn only_a_corpse_that_can_rise_is_zombifying() {
+    for (species, draws) in [("newt", 0), ("human", 1)] {
+        // rnd draws the same with and without the word, but for its timer
+        let after = |text: String| {
+            let mut w = HERO.clone();
+            let made = w.readobjnam(Some(&text), false);
+            assert!(matches!(made, Wished::Object(_)), "{text}");
+            w
+        };
+        let mut plain = after(format!("{species} corpse"));
+        let mut rising = after(format!("zombifying {species} corpse"));
+        for _ in 0..draws {
+            plain.rn2(5);
+        }
+        let next = |w: &mut SimulationWorld| [(); 8].map(|()| w.rn2(1 << 20));
+        assert_eq!(next(&mut plain), next(&mut rising), "{species}");
+    }
+}
+
 // C: objnam.c readobjnam, oname; do_name.c lookup_novel
 #[test]
 fn a_wished_name_goes_onto_the_object() {

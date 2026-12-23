@@ -103,7 +103,7 @@ fn c_rot_delay(rng: &mut ChaCha8Rng, adjustment: i64) -> i64 {
 }
 fn c_troll_recipe(rng: &mut ChaCha8Rng) -> (Kind, i64) {
     let rot = c_rot_delay(rng, 10);
-    for delay in 2..=50 {
+    for delay in 2..=100 {
         if rng.random_range(0..37u32) == 0 {
             return (Kind::ReviveMonster, delay);
         }

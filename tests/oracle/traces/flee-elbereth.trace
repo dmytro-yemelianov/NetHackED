@@ -334,13 +334,13 @@ poss 20,4 info=0x0
 poss 20,5 info=0x200000
 ret mfndpos 8
 rng rn2(32)=19 @m_move monmove.c:1963
-rng rnd(20)=7 @mattackm mhitm.c:441
+rng rnd(20)=7 @mattackm mhitm.c:447
 msg The human zombie hits the hill orc.
-rng d(1,8)=8 @mdamagem mhitm.c:1025
+rng d(1,8)=8 @mdamagem mhitm.c:1031
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
 msg The hill orc is killed!
-rng rn2(2)=0 @corpse_chance mon.c:3248
+rng rn2(2)=0 @corpse_chance mon.c:3261
 rng rnd(2)=1 @next_ident mkobj.c:521
 rng rn2(3)=2 @rndmonst_adj makemon.c:1716
 rng rn2(4)=1 @rndmonst_adj makemon.c:1716
@@ -367,6 +367,7 @@ rng rn2(5)=2 @distfleeck monmove.c:538
 call onscary 83 x=8 y=5
 ret onscary 1
 rng rn2(5)=0 @distfleeck monmove.c:538
+mon 81 movement=0
 mon 68 movement=0
 call onscary 68 x=8 y=5
 ret onscary 1

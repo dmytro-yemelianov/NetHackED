@@ -1,0 +1,18 @@
+From: d0e22290b811f0813086b0191acc98de6846f387
+Subject: wishing for "zombifying" corpse can lead to early rot
+Date: 2026-12-12
+Why: a wished "zombifying" corpse without a zombie form rotted away early (F73)
+
+diff --git a/src/objnam.c b/src/objnam.c
+index 370e74ad8cbdfb1bcdc8728b7ec31f16fb256b8c..ed0b1c9be98f5fc47d64b90301dcb7298bd23f70 100644
+--- a/src/objnam.c
++++ b/src/objnam.c
+@@ -5219,7 +5219,7 @@ readobjnam(char *bp, struct obj *no_wish)
+                     d.mntmp = genus(d.mntmp, 1);
+                 set_corpsenm(d.otmp, d.mntmp);
+             }
+-            if (d.zombify && zombie_form(&mons[d.mntmp])) {
++            if (d.zombify && zombie_form(&mons[d.mntmp]) != NON_PM) {
+                 (void) start_timer(rn1(5, 10), TIMER_OBJECT,
+                                    ZOMBIFY_MON, obj_to_any(d.otmp));
+             }

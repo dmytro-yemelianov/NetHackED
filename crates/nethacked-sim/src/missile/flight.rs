@@ -41,12 +41,13 @@ impl SimulationWorld {
             return self.mthrow_drops(left, from, events);
         }
         self.attack.mesg_given = 0;
-        // not modelled: tmp_at, the missile on the map as it flies (display)
+        let mut draw = self.flight_draw(single, tethered, events);
         let (mut at, mut range, mut blindinc, mut back) = (from, range, 0, false);
         while range > 0 {
             range -= 1;
             at = Coord::new_unchecked((at.x as i32 + dx) as usize, (at.y as i32 + dy) as usize);
             self.attack.bhitpos = Some(at);
+            self.draw_flight_at(&mut draw, at);
             if self.cansee(at) {
                 self.observe_object(single);
             }
@@ -67,13 +68,12 @@ impl SimulationWorld {
                 break;
             }
         }
+        draw.end(events);
         if arw.is_some() && back {
             self.return_from_mtoss(mon, single, tethered, events);
         }
         self.attack.mesg_given = 0;
-        if blindinc > 0 {
-            self.mthrow_blinds(blindinc, events);
-        }
+        self.mthrow_blinds(blindinc, events);
         self.attack.thrownobj = None;
     }
 
@@ -97,6 +97,9 @@ impl SimulationWorld {
     /// The end of `m_throw`: the venom or the pie in the hero's eyes.
     // C: mthrowu.c m_throw
     fn mthrow_blinds(&mut self, blindinc: u32, events: &mut Vec<GameEvent>) {
+        if blindinc == 0 {
+            return;
+        }
         self.plight.ucreamed += blindinc;
         let xtime = self
             .hero

@@ -6,6 +6,7 @@ use nethacked_data::{ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, DoorState, ItemClass, Skill, Tile};
 
+use super::drawn::FlightDraw;
 use super::Shot;
 use crate::end::Killer;
 use crate::events::GameEvent;
@@ -107,7 +108,7 @@ impl SimulationWorld {
             shot.returning = false;
         } else {
             let (range, urange) = self.throw_range(&wobj, tethered, events);
-            mon = self.bhit(obj, shot, range, events);
+            mon = self.bhit(obj, shot, (range, tethered), events);
             self.throw_recoil(shot, urange, events); // after bhit, for the hero's place
         }
         self.throwit_mon_hit(mon, obj, shot, events);
@@ -262,15 +263,31 @@ impl SimulationWorld {
         }
     }
 
-    /// C `bhit(u.dx, u.dy, range, THROWN_WEAPON, ...)`: the square the
-    /// missile `obj` reaches (`shot.bhitpos`) and the monster there, a
-    /// rock skipping over water on the way.
+    /// C `bhit(u.dx, u.dy, range, THROWN_WEAPON, ...)`, or
+    /// `THROWN_TETHERED_WEAPON`: the square the missile `obj` reaches
+    /// (`shot.bhitpos`) and the monster there, its way drawn.
     // C: zap.c bhit
     pub(super) fn bhit(
         &mut self,
         obj: ItemId,
         shot: &mut Shot,
+        (range, tethered): (i32, bool),
+        events: &mut Vec<GameEvent>,
+    ) -> Option<ActorId> {
+        let mut draw = self.flight_draw(obj, tethered, events);
+        let met = self.bhit_walk(obj, shot, range, &mut draw, events);
+        draw.end(events);
+        met
+    }
+
+    /// `bhit`'s loop, a rock skipping over water on the way.
+    // C: zap.c bhit
+    fn bhit_walk(
+        &mut self,
+        obj: ItemId,
+        shot: &mut Shot,
         mut range: i32,
+        draw: &mut FlightDraw,
         events: &mut Vec<GameEvent>,
     ) -> Option<ActorId> {
         shot.bhitpos = self.hero_coord();
@@ -301,6 +318,7 @@ impl SimulationWorld {
                 shot.bhitpos = back.unwrap_or(next);
                 break;
             }
+            self.draw_flight_at(draw, next);
             if matches!(tile, Tile::Sink { .. }) {
                 break; // physical objects fall onto sink
             }
@@ -320,6 +338,7 @@ impl SimulationWorld {
     ) {
         if shot.returning {
             if self.rn2(100) != 0 {
+                self.sho_obj_return_to_u(obj, shot, events);
                 if !impaired && self.rn2(100) != 0 {
                     let name = self.obj_name_observe(obj);
                     let line =
@@ -342,6 +361,7 @@ impl SimulationWorld {
         let at = shot.bhitpos;
         let soft = is_soft(self.level.get_tile(at));
         if !soft && self.breaktest(obj) {
+            // not modelled: tmp_at of the square it breaks on, where its flight ended (M8)
             self.breakmsg(obj, true, events);
             self.breakobj(obj, at, true, true, events);
             return;

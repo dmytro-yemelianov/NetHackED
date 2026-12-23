@@ -7,7 +7,7 @@ use nethacked_data::{MonGender, MonsterSpeciesId, PMNAMES};
 use nethacked_i18n::grammar::makesingular;
 use nethacked_types::generated::grammar::TINTXTS;
 
-use super::text::{ends_ci, eq_ci, fuzzymatch, starts_ci, strstri, strsubst};
+use super::text::{ends_ci, eq_ci, fuzzymatch, starts_ci, strstri, strsubsti};
 
 /// C `fuzzymatch(u_str, o_str, " -", TRUE)`.
 fn same(u_str: &[u8], o_str: &[u8]) -> bool {
@@ -57,9 +57,9 @@ fn other_spelling(u_str: &[u8], o_str: &str) -> bool {
     } else if has("helm") && asks("helmet") {
         // C replaces only a lower-case "helmet" and calls itself without end
         // for "Helmet"; here the word goes in any case
-        wishymatch(&strsubst(u_str, "helmet", "helm"), o_str, true)
+        wishymatch(&strsubsti(u_str, "helmet", "helm"), o_str, true)
     } else if has("gauntlets") && asks("gloves") {
-        wishymatch(&strsubst(u_str, "gloves", "gauntlets"), o_str, true)
+        wishymatch(&strsubsti(u_str, "gloves", "gauntlets"), o_str, true)
     } else if o_str.starts_with("detect ") {
         ends_at_first(u_str, " detection").is_some_and(|what| {
             // "monster detection" is "detect monsters"

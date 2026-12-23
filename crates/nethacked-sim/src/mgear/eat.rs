@@ -215,11 +215,16 @@ impl SimulationWorld {
                 }
                 Fate::Eaten => {
                     count += 1;
+                    let pyroegg = self.is_pyrolisk_egg(otmp);
                     self.devour(mon, otmp, events);
                     // in case it polymorphed or died
                     let m = &self.arena.actors[mon];
                     if m.is_dead || m.species != original {
                         return EatResult::Ate;
+                    }
+                    // the egg's explosion can burn up the next object, so stop
+                    if pyroegg {
+                        break;
                     }
                 }
             }

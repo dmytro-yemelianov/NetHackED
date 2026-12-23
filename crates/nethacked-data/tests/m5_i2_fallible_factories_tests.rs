@@ -367,7 +367,7 @@ fn every_refusal_in_full_troll_trial_sequences() {
             n - 1
         },
     );
-    assert_eq!(trace.iter().filter(|&&n| n == 37).count(), 98);
+    assert_eq!(trace.iter().filter(|&&n| n == 37).count(), 198);
     let actual = rules
         .try_create_initialized_corpse_for_actor(
             &actor,

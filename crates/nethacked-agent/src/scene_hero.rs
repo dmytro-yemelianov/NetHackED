@@ -48,8 +48,8 @@ fn hands(world: &SimulationWorld) -> Option<Hands> {
         return None;
     }
     let look = |id: Option<ItemId>| {
-        id.and_then(|id| world.arena.items.get(id))
-            .map(|item| held_look(world, item))
+        id.filter(|&id| world.arena.items.contains_key(id))
+            .map(|id| held_look(world, id))
     };
     let off = world
         .worn_in(ArmorSlot::Shield)
@@ -64,8 +64,8 @@ fn hands(world: &SimulationWorld) -> Option<Hands> {
 /// The look of a thing in the pack or in hand. The contract wants an object
 /// there, and a corpse's or a statue's look is not one: they go by the
 /// object's own name.
-fn held_look(world: &SimulationWorld, item: &nethacked_arena::ItemRecord) -> Look {
-    let look = item_look(world, item);
+fn held_look(world: &SimulationWorld, id: ItemId) -> Look {
+    let look = item_look(world, id);
     let key = if look.key.starts_with("body:") {
         "obj:food:corpse"
     } else if look.key.starts_with("statue:") {
@@ -73,7 +73,7 @@ fn held_look(world: &SimulationWorld, item: &nethacked_arena::ItemRecord) -> Loo
     } else {
         return look;
     };
-    Look::new(key, look.ch, look.color)
+    Look::new(key, look.ch, look.color).with(look.state)
 }
 
 /// The hero's portrait: the form's look while polymorphed (C `Upolyd`),
@@ -186,7 +186,8 @@ fn burden(world: &SimulationWorld) -> Burden {
 /// headings; the purse is its `$` row.
 fn inventory(world: &SimulationWorld) -> Vec<InvItem> {
     let row = |id: ItemId, letter: char, text: String| {
-        let look = held_look(world, world.arena.items.get(id)?);
+        world.arena.items.get(id)?;
+        let look = held_look(world, id);
         let letter = letter.to_string();
         Some(InvItem { letter, text, look })
     };

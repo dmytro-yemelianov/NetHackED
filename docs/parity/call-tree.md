@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1695 | 533 | 18,341 | 53 | 501 |
+| done | 2228 | 1696 | 532 | 18,325 | 55 | 499 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 49 | 23 | 850 | 2 | 21 |
 | M7 | 990 | 373 | 617 | 27,787 | 265 | 188 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 34 |
-| ui | 1185 | 185 | 1000 | 29,587 | 9 | 73 |
-| **all** | 5075 | 2665 | 2410 | 86,907 | 350 | 876 |
+| ui | 1185 | 185 | 1000 | 29,480 | 9 | 73 |
+| **all** | 5075 | 2666 | 2409 | 86,784 | 352 | 874 |
 
 ## The plan's tree (M6b)
 
@@ -495,7 +495,7 @@ Silent calls are in italics.
 | invent.c `hold_another_object` | `obj_extract_self` |
 | invent.c `look_here` | *`can_reach_floor`*, *`db_under_typ`*, *`on_level`*, *`t_at`*, `trapname` |
 | invent.c `loot_classify` | *`is_art`* |
-| invent.c `merged` | `obj_extract_self` |
+| invent.c `merged` | `obj_absorb`, `obj_extract_self`, `pudding_merge_message` |
 | light.c `do_light_sources` | *`get_obj_location`* |
 | lock.c `doforce` | *`set_occupation`* |
 | lock.c `doopen_indir` | *`recalc_block_point`* |
@@ -614,7 +614,7 @@ Silent calls are in italics.
 | mplayer.c `mk_mplayer` | *`christen_monst`*, *`is_art`* |
 | mthrowu.c `blocking_terrain` | *`isok`* |
 | mthrowu.c `ohitmon` | `obj_extract_self` |
-| mthrowu.c `return_from_mtoss` | *`is_flammable`*, *`isok`*, *`weight`* |
+| mthrowu.c `return_from_mtoss` | *`is_flammable`*, *`weight`* |
 | mthrowu.c `spitmm` | `obj_extract_self` |
 | mthrowu.c `thrwmm` | *`is_art`* |
 | mthrowu.c `thrwmu` | *`is_art`* |
@@ -642,7 +642,7 @@ Silent calls are in italics.
 | nhlua.c `nhl_getmap` | *`t_at`* |
 | nhlua.c `nhl_gettrap` | *`t_at`* |
 | objnam.c `doname_base` | *`artifact_light`*, *`count_contents`* |
-| objnam.c `readobjnam` | *`consume_oeaten`*, *`genus`*, *`is_quest_artifact`*, *`nartifact_exist`*, *`zombie_form`*, `obj_extract_self` |
+| objnam.c `readobjnam` | *`consume_oeaten`*, *`genus`*, *`is_quest_artifact`*, *`nartifact_exist`*, `obj_extract_self` |
 | options.c `initoptions_finish` | *`on_level`* |
 | pager.c `look_at_monster` | *`dmgtype_fromattack`*, *`sticks`* |
 | pager.c `lookat` | *`altarmask_at`*, *`on_level`*, `look_at_object`, `trap_description` |

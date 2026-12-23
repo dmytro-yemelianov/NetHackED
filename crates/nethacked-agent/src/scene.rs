@@ -20,6 +20,7 @@ use nethacked_scene::{
 use nethacked_sim::{Coord, SimulationWorld, COLNO, ROWNO};
 use nethacked_types::{Alignment, BranchId, TrapType};
 
+use crate::scene_effects::{effects_of, Sight};
 use crate::scene_hero::{build_hero, build_hud};
 use crate::scene_look::{creature_from_actor, def_look, seen_look};
 use crate::screen::worm_tails;
@@ -33,6 +34,10 @@ pub struct SceneTracker {
     level_key: Option<u64>,
     next_track: u32,
     tracks: HashMap<ActorId, u32>,
+    /// Where each creature in sight stood in the last scene.
+    stood: HashMap<ActorId, Coord>,
+    /// The last step whose effects were given.
+    drawn: u64,
 }
 
 impl SceneTracker {
@@ -52,6 +57,7 @@ impl SceneTracker {
         if self.level_key != Some(key) {
             self.level_key = Some(key);
             self.tracks.clear();
+            self.stood.clear();
         }
         let level = Level {
             key,
@@ -63,6 +69,7 @@ impl SceneTracker {
         let hero = build_hero(world, hero_coord);
         let (cells, creatures) = if world.plight.uswallow {
             self.tracks.clear();
+            self.stood.clear();
             (vec![Cell::default(); COLNO * ROWNO], Vec::new())
         } else {
             let perception = world.compute_perception();
@@ -83,14 +90,33 @@ impl SceneTracker {
         }
     }
 
-    /// Convenience wrapper over an [`AgentSession`].
+    /// [`Self::translate`] of a session, with what its last step drew for a moment
+    /// (`scene_effects.rs`): each step's effects are given once.
     pub fn translate_session(
         &mut self,
         session: &AgentSession,
         messages: &[String],
         status: &[String],
     ) -> Scene {
-        self.translate(session.world(), messages, status)
+        let before = self.stood.clone();
+        let level = self.level_key;
+        let world = session.world();
+        let mut scene = self.translate(world, messages, status);
+        if self.drawn != session.steps() {
+            self.drawn = session.steps();
+            // What played on a level she left has no place on this one.
+            if level.is_none() || level == self.level_key {
+                let sight = Sight {
+                    hero: (world.player_id, world.hero_coord()),
+                    before: &before,
+                    now: &self.stood,
+                    sees: &|c| scene.cell(pos(c)).is_some_and(|c| c.seen),
+                    look: &|o| seen_look(world, o),
+                };
+                scene.effects = effects_of(&session.last_events, &sight);
+            }
+        }
+        scene
     }
 
     fn build_creatures(
@@ -118,6 +144,7 @@ impl SceneTracker {
             }
         }
         let mut next_tracks = HashMap::new();
+        self.stood.clear();
         let mut out = Vec::with_capacity(by_pos.len());
         let mut occupied: HashSet<Coord> = HashSet::with_capacity(by_pos.len());
         for (_, (id, mut c)) in by_pos {
@@ -126,6 +153,8 @@ impl SceneTracker {
                 self.next_track
             });
             next_tracks.insert(id, track);
+            self.stood
+                .insert(id, Coord::new_unchecked(c.at.x as usize, c.at.y as usize));
             c.track = Some(track);
             occupied.insert(Coord::new_unchecked(c.at.x as usize, c.at.y as usize));
             out.push(c);

@@ -105,7 +105,7 @@ rng rnd(20)=11 @hitum uhitm.c:780
 rng rn2(19)=8 @exercise attrib.c:509
 rng rnd(8)=5 @dmgval weapon.c:227
 msg You destroy the ettin zombie!
-rng rn2(6)=0 @xkilled mon.c:3587
+rng rn2(6)=0 @xkilled mon.c:3600
 rng rnd(2)=1 @next_ident mkobj.c:521
 rng rn2(3)=2 @rndmonst_adj makemon.c:1716
 rng rn2(4)=0 @rndmonst_adj makemon.c:1716
@@ -130,7 +130,7 @@ rng rn2(12)=6 @mcalcmove mon.c:1164
 rng rn2(12)=4 @mcalcmove mon.c:1164
 rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=15 @moveloop_core allmain.c:360
-sq 8 6 pile=[{"o_id":66,"otyp":265,"quan":1,"spe":2,"corpsenm":174,"owt":1700,"known":1,"age":-50,"timed":1}]
+sq 8 6 pile=[{"o_id":66,"otyp":265,"quan":1,"spe":2,"corpsenm":174,"owt":1700,"known":1,"age":-100,"timed":1}]
 mon 56 movement=12
 mon 53 movement=12
 mongone 62
@@ -181,7 +181,7 @@ rng rnd(20)=6 @hitum uhitm.c:780
 rng rn2(19)=0 @exercise attrib.c:509
 rng rnd(8)=3 @dmgval weapon.c:227
 msg You destroy the giant zombie!
-rng rn2(6)=4 @xkilled mon.c:3587
+rng rn2(6)=4 @xkilled mon.c:3600
 rng rnd(2)=2 @next_ident mkobj.c:521
 rng rn2(3)=0 @rndmonst_adj makemon.c:1716
 rng rn2(4)=2 @rndmonst_adj makemon.c:1716
@@ -206,7 +206,7 @@ rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(12)=8 @mcalcmove mon.c:1164
 rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=12 @moveloop_core allmain.c:360
-sq 9 6 pile=[{"o_id":67,"otyp":265,"quan":1,"spe":2,"corpsenm":169,"owt":2250,"known":1,"age":-47,"timed":1}]
+sq 9 6 pile=[{"o_id":67,"otyp":265,"quan":1,"spe":2,"corpsenm":169,"owt":2250,"known":1,"age":-97,"timed":1}]
 mon 60 movement=0
 mon 56 movement=12
 mon 55 movement=0
@@ -252,8 +252,8 @@ rng rnd(20)=8 @hitum uhitm.c:780
 rng rn2(19)=12 @exercise attrib.c:509
 rng rnd(6)=5 @dmgval weapon.c:265
 msg You destroy the human zombie!
-rng rn2(6)=3 @xkilled mon.c:3587
-rng rn2(3)=2 @corpse_chance mon.c:3248
+rng rn2(6)=3 @xkilled mon.c:3600
+rng rn2(3)=2 @corpse_chance mon.c:3261
 rng rnd(8)=6 @newhp attrib.c:1101
 rng rnd(2)=2 @newhp attrib.c:1103
 rng rn2(6)=3 @newpw exper.c:64
@@ -304,8 +304,8 @@ rng rnd(20)=3 @hitum uhitm.c:780
 rng rn2(19)=9 @exercise attrib.c:509
 rng rnd(6)=4 @dmgval weapon.c:265
 msg You destroy the dwarf zombie!
-rng rn2(6)=3 @xkilled mon.c:3587
-rng rn2(3)=0 @corpse_chance mon.c:3248
+rng rn2(6)=3 @xkilled mon.c:3600
+rng rn2(3)=0 @corpse_chance mon.c:3261
 rng rnd(2)=1 @next_ident mkobj.c:521
 rng rn2(2)=1 @rndmonst_adj makemon.c:1716
 rng rn2(5)=0 @rndmonst_adj makemon.c:1716
@@ -338,7 +338,7 @@ rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=29 @moveloop_core allmain.c:360
-sq 7 5 pile=[{"o_id":69,"otyp":265,"quan":1,"spe":1,"corpsenm":44,"owt":900,"known":1,"age":-41,"timed":1}]
+sq 7 5 pile=[{"o_id":69,"otyp":265,"quan":1,"spe":1,"corpsenm":44,"owt":900,"known":1,"age":-91,"timed":1}]
 mon 59 movement=0
 mon 53 movement=0
 mongone 58
@@ -375,8 +375,8 @@ rng rnd(20)=1 @hitum uhitm.c:780
 rng rn2(19)=9 @exercise attrib.c:509
 rng rnd(6)=3 @dmgval weapon.c:265
 msg You destroy the elf zombie!
-rng rn2(6)=5 @xkilled mon.c:3587
-rng rn2(3)=1 @corpse_chance mon.c:3248
+rng rn2(6)=5 @xkilled mon.c:3600
+rng rn2(3)=1 @corpse_chance mon.c:3261
 rng rn2(12)=1 @mcalcmove mon.c:1164
 rng rn2(12)=11 @mcalcmove mon.c:1164
 rng rn2(12)=8 @mcalcmove mon.c:1164
@@ -428,8 +428,8 @@ rng rnd(20)=1 @hitum uhitm.c:780
 rng rn2(19)=1 @exercise attrib.c:509
 rng rnd(6)=2 @dmgval weapon.c:265
 msg You destroy the kobold zombie!
-rng rn2(6)=5 @xkilled mon.c:3587
-rng rn2(3)=1 @corpse_chance mon.c:3248
+rng rn2(6)=5 @xkilled mon.c:3600
+rng rn2(3)=1 @corpse_chance mon.c:3261
 rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(12)=8 @mcalcmove mon.c:1164
 rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
@@ -454,8 +454,8 @@ rng rnd(20)=12 @hitum uhitm.c:780
 rng rn2(19)=18 @exercise attrib.c:509
 rng rnd(6)=2 @dmgval weapon.c:265
 msg You destroy the gnome zombie!
-rng rn2(6)=1 @xkilled mon.c:3587
-rng rn2(3)=0 @corpse_chance mon.c:3248
+rng rn2(6)=1 @xkilled mon.c:3600
+rng rn2(3)=0 @corpse_chance mon.c:3261
 rng rnd(2)=2 @next_ident mkobj.c:521
 rng rn2(2)=0 @rndmonst_adj makemon.c:1716
 rng rn2(5)=2 @rndmonst_adj makemon.c:1716
@@ -486,7 +486,7 @@ rng rn2(12)=5 @mcalcmove mon.c:1164
 rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(19)=17 @exercise attrib.c:509
 rng rn2(76)=33 @moveloop_core allmain.c:360
-sq 8 4 pile=[{"o_id":70,"otyp":265,"quan":1,"spe":2,"corpsenm":165,"owt":650,"known":1,"age":-32,"timed":1}]
+sq 8 4 pile=[{"o_id":70,"otyp":265,"quan":1,"spe":2,"corpsenm":165,"owt":650,"known":1,"age":-82,"timed":1}]
 mon 56 movement=12
 mongone 55
 hero moves=20 ident=72 uexp=96 track={"cnt":19,"pnt":19,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
@@ -513,8 +513,8 @@ rng rnd(20)=11 @hitum uhitm.c:780
 rng rn2(19)=0 @exercise attrib.c:509
 rng rnd(6)=3 @dmgval weapon.c:265
 msg You destroy the orc zombie!
-rng rn2(6)=0 @xkilled mon.c:3587
-rng rn2(3)=2 @corpse_chance mon.c:3248
+rng rn2(6)=0 @xkilled mon.c:3600
+rng rn2(3)=2 @corpse_chance mon.c:3261
 rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=52 @moveloop_core allmain.c:360
 mongone 56
@@ -766,7 +766,7 @@ rng rnd(20)=11 @hitum uhitm.c:780
 rng rn2(19)=10 @exercise attrib.c:509
 rng rnd(8)=4 @dmgval weapon.c:227
 msg You destroy the ettin mummy!
-rng rn2(6)=0 @xkilled mon.c:3587
+rng rn2(6)=0 @xkilled mon.c:3600
 rng rnd(2)=2 @next_ident mkobj.c:521
 rng rn2(2)=1 @rndmonst_adj makemon.c:1716
 rng rn2(5)=1 @rndmonst_adj makemon.c:1716
@@ -802,7 +802,7 @@ rng rn2(12)=9 @mcalcmove mon.c:1164
 rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=65 @moveloop_core allmain.c:360
-sq 8 6 pile=[{"o_id":98,"otyp":265,"quan":1,"spe":1,"corpsenm":174,"owt":1700,"known":1,"age":-26,"timed":1},{"o_id":92,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":25},{"o_id":66,"otyp":265,"quan":1,"spe":2,"corpsenm":174,"owt":1700,"known":1,"age":-50,"timed":1}]
+sq 8 6 pile=[{"o_id":98,"otyp":265,"quan":1,"spe":1,"corpsenm":174,"owt":1700,"known":1,"age":-76,"timed":1},{"o_id":92,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":25},{"o_id":66,"otyp":265,"quan":1,"spe":2,"corpsenm":174,"owt":1700,"known":1,"age":-100,"timed":1}]
 mon 94 movement=12
 mon 89 movement=12
 mon 86 movement=12
@@ -849,7 +849,7 @@ rng rnd(20)=8 @hitum uhitm.c:780
 rng rn2(19)=17 @exercise attrib.c:509
 rng rnd(8)=8 @dmgval weapon.c:227
 msg You destroy the giant mummy!
-rng rn2(6)=1 @xkilled mon.c:3587
+rng rn2(6)=1 @xkilled mon.c:3600
 rng rnd(2)=1 @next_ident mkobj.c:521
 rng rn2(2)=0 @rndmonst_adj makemon.c:1716
 rng rn2(5)=4 @rndmonst_adj makemon.c:1716
@@ -888,7 +888,7 @@ rng rn2(12)=1 @mcalcmove mon.c:1164
 rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=21 @moveloop_core allmain.c:360
-sq 9 6 pile=[{"o_id":100,"otyp":265,"quan":1,"spe":1,"corpsenm":169,"owt":2250,"known":1,"age":-23,"timed":1},{"o_id":96,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":25},{"o_id":67,"otyp":265,"quan":1,"spe":2,"corpsenm":169,"owt":2250,"known":1,"age":-47,"timed":1}]
+sq 9 6 pile=[{"o_id":100,"otyp":265,"quan":1,"spe":1,"corpsenm":169,"owt":2250,"known":1,"age":-73,"timed":1},{"o_id":96,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":25},{"o_id":67,"otyp":265,"quan":1,"spe":2,"corpsenm":169,"owt":2250,"known":1,"age":-97,"timed":1}]
 mon 80 movement=0
 mongone 94
 hero hp=937 hpmax=937 ulevel=5 moves=29 ident=101 uexp=188 uen=14 uenmax=14 track={"cnt":28,"pnt":28,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
@@ -929,8 +929,8 @@ rng rnd(20)=12 @hitum uhitm.c:780
 rng rn2(19)=12 @exercise attrib.c:509
 rng rnd(6)=1 @dmgval weapon.c:265
 msg You destroy the human mummy!
-rng rn2(6)=4 @xkilled mon.c:3587
-rng rn2(3)=1 @corpse_chance mon.c:3248
+rng rn2(6)=4 @xkilled mon.c:3600
+rng rn2(3)=1 @corpse_chance mon.c:3261
 rng rn2(12)=8 @mcalcmove mon.c:1164
 rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(12)=2 @mcalcmove mon.c:1164
@@ -976,8 +976,8 @@ rng rnd(20)=6 @hitum uhitm.c:780
 rng rn2(19)=15 @exercise attrib.c:509
 rng rnd(6)=6 @dmgval weapon.c:265
 msg You destroy the dwarf mummy!
-rng rn2(6)=4 @xkilled mon.c:3587
-rng rn2(3)=0 @corpse_chance mon.c:3248
+rng rn2(6)=4 @xkilled mon.c:3600
+rng rn2(3)=0 @corpse_chance mon.c:3261
 rng rnd(2)=2 @next_ident mkobj.c:521
 rng rn2(2)=0 @rndmonst_adj makemon.c:1716
 rng rn2(5)=2 @rndmonst_adj makemon.c:1716
@@ -1025,7 +1025,7 @@ rng rn2(12)=5 @mcalcmove mon.c:1164
 rng rn2(12)=9 @mcalcmove mon.c:1164
 rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=1 @moveloop_core allmain.c:360
-sq 7 5 pile=[{"o_id":101,"otyp":265,"quan":1,"spe":1,"corpsenm":44,"owt":900,"known":1,"age":-17,"timed":1},{"o_id":69,"otyp":265,"quan":1,"spe":1,"corpsenm":44,"owt":900,"known":1,"age":-41,"timed":1}]
+sq 7 5 pile=[{"o_id":101,"otyp":265,"quan":1,"spe":1,"corpsenm":44,"owt":900,"known":1,"age":-67,"timed":1},{"o_id":69,"otyp":265,"quan":1,"spe":1,"corpsenm":44,"owt":900,"known":1,"age":-91,"timed":1}]
 mon 76 movement=12
 mongone 85
 hero moves=35 ident=103 uexp=231 track={"cnt":34,"pnt":34,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
@@ -1086,8 +1086,8 @@ rng rnd(20)=12 @hitum uhitm.c:780
 rng rn2(19)=3 @exercise attrib.c:509
 rng rnd(6)=2 @dmgval weapon.c:265
 msg You destroy the elf mummy!
-rng rn2(6)=0 @xkilled mon.c:3587
-rng rn2(3)=2 @corpse_chance mon.c:3248
+rng rn2(6)=0 @xkilled mon.c:3600
+rng rn2(3)=2 @corpse_chance mon.c:3261
 rng rn2(12)=0 @mcalcmove mon.c:1164
 rng rn2(12)=9 @mcalcmove mon.c:1164
 rng rn2(12)=10 @mcalcmove mon.c:1164
@@ -1121,8 +1121,8 @@ rng rnd(20)=5 @hitum uhitm.c:780
 rng rn2(19)=16 @exercise attrib.c:509
 rng rnd(6)=2 @dmgval weapon.c:265
 msg You destroy the kobold mummy!
-rng rn2(6)=2 @xkilled mon.c:3587
-rng rn2(3)=2 @corpse_chance mon.c:3248
+rng rn2(6)=2 @xkilled mon.c:3600
+rng rn2(3)=2 @corpse_chance mon.c:3261
 rng rn2(12)=4 @mcalcmove mon.c:1164
 rng rn2(12)=10 @mcalcmove mon.c:1164
 rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
@@ -1149,12 +1149,12 @@ rng rnd(20)=11 @hitum uhitm.c:780
 rng rn2(19)=7 @exercise attrib.c:509
 rng rnd(6)=2 @dmgval weapon.c:265
 msg You destroy the gnome mummy!
-rng rn2(6)=1 @xkilled mon.c:3587
-rng rn2(3)=2 @corpse_chance mon.c:3248
+rng rn2(6)=1 @xkilled mon.c:3600
+rng rn2(3)=2 @corpse_chance mon.c:3261
 rng rn2(12)=4 @mcalcmove mon.c:1164
 rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=14 @moveloop_core allmain.c:360
-sq 8 4 pile=[{"o_id":78,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":25},{"o_id":70,"otyp":265,"quan":1,"spe":2,"corpsenm":165,"owt":650,"known":1,"age":-32,"timed":1}]
+sq 8 4 pile=[{"o_id":78,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":25},{"o_id":70,"otyp":265,"quan":1,"spe":2,"corpsenm":165,"owt":650,"known":1,"age":-82,"timed":1}]
 mon 80 movement=12
 mongone 76
 hero moves=44 uexp=272 track={"cnt":43,"pnt":43,"sq":[[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5],[8,5]]}
@@ -1180,8 +1180,8 @@ rng rnd(20)=4 @hitum uhitm.c:780
 rng rn2(19)=11 @exercise attrib.c:509
 rng rnd(6)=3 @dmgval weapon.c:265
 msg You destroy the orc mummy!
-rng rn2(6)=1 @xkilled mon.c:3587
-rng rn2(3)=1 @corpse_chance mon.c:3248
+rng rn2(6)=1 @xkilled mon.c:3600
+rng rn2(3)=1 @corpse_chance mon.c:3261
 rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=46 @moveloop_core allmain.c:360
 sq 9 4 pile=[{"o_id":81,"otyp":138,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"dknown":1,"age":25},{"o_id":83,"otyp":438,"quan":5,"spe":0,"corpsenm":-1,"owt":1,"known":1,"dknown":1,"age":25}]

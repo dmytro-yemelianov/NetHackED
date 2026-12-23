@@ -6,6 +6,7 @@ use nethacked_data::Prop;
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Tile};
 
+use super::drawn::FlightDraw;
 use super::flight::{closed_door, isok, zap_pos};
 use super::Shot;
 use crate::events::GameEvent;
@@ -23,13 +24,29 @@ impl SimulationWorld {
         shot: &mut Shot,
         events: &mut Vec<GameEvent>,
     ) -> Option<Option<ActorId>> {
-        const XDIR: [isize; 8] = [-1, -1, 0, 1, 1, 1, 0, -1];
-        const YDIR: [isize; 8] = [0, -1, -1, -1, 0, 1, 1, 1];
         let spe = self
             .arena
             .items
             .get(obj)
             .map_or(0, |i| i32::from(i.enchantment));
+        // C shows S_boomleft and S_boomright by turns, not the object
+        let mut draw = self.flight_draw(obj, false, events);
+        let met = self.boomhit_walk((obj, spe), shot, &mut draw, events);
+        draw.end(events);
+        met
+    }
+
+    /// `boomhit`'s loop.
+    // C: zap.c boomhit
+    fn boomhit_walk(
+        &mut self,
+        (obj, spe): (ItemId, i32),
+        shot: &mut Shot,
+        draw: &mut FlightDraw,
+        events: &mut Vec<GameEvent>,
+    ) -> Option<Option<ActorId>> {
+        const XDIR: [isize; 8] = [-1, -1, 0, 1, 1, 1, 0, -1];
+        const YDIR: [isize; 8] = [0, -1, -1, -1, 0, 1, 1, 1];
         let mut nhits = (spe + 1).max(1);
         shot.bhitpos = self.hero_coord();
         let mut i = (0..8)
@@ -68,7 +85,11 @@ impl SimulationWorld {
             if back && self.boomerang_caught(obj, spe, shot, events) {
                 return Some(None);
             }
-            if back || self.boomerang_klonks(next, events) {
+            if back {
+                break;
+            }
+            self.draw_flight_at(draw, next);
+            if self.boomerang_klonks(next, events) {
                 break;
             }
             if ct % 5 != 0 {

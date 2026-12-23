@@ -52,7 +52,7 @@ impl SimulationWorld {
         if !self.arena.items[b].trapped {
             let name = self.xname_observe(b);
             say(events, &Messages::box_was_not_trapped(&name, loc));
-            self.arena.items[b].trap_known = false;
+            self.arena.items[b].trap_known = true; // known not trapped
             return;
         }
         let mut ch = self.acurr(Attr::Dex) + self.hero_level() as i32;
@@ -81,6 +81,10 @@ impl SimulationWorld {
         let (loc, confused) = (self.locale, self.untrap_confused());
         let item = &self.arena.items[b];
         let (trapped, tknown, dknown) = (item.trapped, item.trap_known, item.obj.dknown);
+        if tknown && !trapped {
+            let name = self.the_xname_observe(b);
+            return say(events, &Messages::know_box_not_trapped(&name, loc));
+        }
         let level = self.hero_level();
         let finds = (trapped && (force || (!confused && self.rn2(MAXULEV + 1 - level) < 10)))
             || tknown
@@ -295,7 +299,10 @@ impl SimulationWorld {
         let shop = self.chest_shop(at);
         let line = self.tobjnam_observe(obj, Some(Messages::box_explodes(self.locale)));
         say(events, &format!("{line}!"));
-        let killer = Killer::an(format!("exploding {}", self.xname_observe(obj)));
+        // killer_xname leaves out the player's names; it has its own article:
+        // "an exploding a chest"
+        let killer = format!("an exploding {}", self.killer_xname_observe(obj));
+        let killer = Killer::by(killer.replacen(" a ", " ", 1));
         let bill = (shop.as_ref()).map(|s| self.arena.actors[s.shkp].is_peaceful);
         let mut loss = 0;
         if let Some(peaceful) = bill {

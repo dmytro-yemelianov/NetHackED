@@ -179,6 +179,9 @@ impl SimulationWorld {
                 && self.step_is_free(to, move_cost, &mut events)
             {
                 let swapped = self.domove_swap_with_pet(pet, from, to, &mut events);
+                if !swapped {
+                    self.nomul();
+                }
                 self.reset_occupations(); // also when she did not move after all
                 self.run_stops_on(to); // hack.c:2958
                 self.tread_disturbs_zombies();

@@ -3,6 +3,7 @@
 
 use nethacked_types::Locale;
 
+use crate::monnam::{pronoun_gender, MonsterView};
 use crate::objnam::{xname, ObjView};
 use crate::Messages;
 
@@ -13,6 +14,26 @@ impl Messages {
         match locale {
             Locale::En => format!("{who} says \"You be careful with my {wep}!\""),
             Locale::Uk => format!("{who} каже: «Обережніше з моїм товаром ({wep})!»"),
+        }
+    }
+
+    /// C `ready_weapon` (wield.c:270): the keeper cannot be heard, or cannot
+    /// speak; `shk` is he for `mhis`.
+    pub fn apprehensive_about_wielding(
+        who: &str,
+        shk: &MonsterView,
+        wep: &ObjView,
+        locale: Locale,
+    ) -> String {
+        let wep = xname(wep, locale);
+        match locale {
+            Locale::En => {
+                let his = pronoun_gender(shk, false).his(locale);
+                format!("{who} looks apprehensive about your wielding {his} {wep}.")
+            }
+            Locale::Uk => {
+                format!("{who} занепокоєно дивиться на свій товар у ваших руках ({wep}).")
+            }
         }
     }
 

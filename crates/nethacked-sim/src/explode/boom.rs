@@ -5,6 +5,7 @@ use nethacked_arena::{ActorId, MApType};
 use nethacked_data::attack_tables::EXPLOSION;
 use nethacked_data::symbols::cmap;
 use nethacked_data::{mondata, ItemKindId as K, ObjIdx, Prop, RoleId, WandDir};
+use nethacked_i18n::grammar::s_suffix;
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, DamageType, ItemClass};
 
@@ -44,9 +45,9 @@ pub(super) struct Boom {
     pub(super) adtyp: DamageType,
     /// C `str`, the name of the blast in its messages.
     pub(super) str: String,
-    /// C `svk.killer.name` of a [`MON_EXPLODE`].
-    pub(super) killer: String,
-    pub(super) generic: bool,
+    /// C `unmorphed_str` with its " explosion": the blast of a shapeshifter by
+    /// the shape it had, in the lines that name it.
+    pub(super) unmorphed: Option<String>,
     pub(super) mask: [[u8; 3]; 3],
     /// C `expltype`, the colour of the blast.
     pub(super) expltype: i32,
@@ -54,6 +55,13 @@ pub(super) struct Boom {
     pub(super) uhurt: u8,
     /// The hero's blast broke the door of a shop.
     pub(super) shopdamage: bool,
+}
+
+impl Boom {
+    /// C `unmorphed_str ? s_suffix(unmorphed_str) : str` and its suffix.
+    pub(super) fn told(&self) -> &str {
+        self.unmorphed.as_deref().unwrap_or(&self.str)
+    }
 }
 
 /// C `explode`'s `switch (abs(type) % 10)` (explode.c:316-347): the kind
@@ -74,6 +82,16 @@ fn boom_adtyp(kind: i32, olet: i32) -> Option<(DamageType, &'static str)> {
         // impossible("explosion base type %d?")
         _ => return None,
     })
+}
+
+/// "gas spore's explosion" from the killer "... morphed into a gas spore":
+/// the lines name the shape the hero sees.
+// C: part of explode (explode.c)
+fn shape_explosion(killer: &str) -> Option<String> {
+    let (_, shape) = ["morphed into an ", "morphed into a "]
+        .iter()
+        .find_map(|s| killer.split_once(s))?;
+    Some(format!("{} explosion", s_suffix(shape)))
 }
 
 impl SimulationWorld {
@@ -164,7 +182,9 @@ impl SimulationWorld {
             adtyp
         };
         let str = str.unwrap_or_default();
-        let (killer, generic, mask, uhurt) = (killer.to_string(), false, [[0; 3]; 3], 0);
+        let monster = olet == MON_EXPLODE && !you_exploding;
+        let unmorphed = monster.then(|| shape_explosion(killer)).flatten();
+        let (mask, uhurt) = ([[0; 3]; 3], 0);
         Some(Boom {
             at,
             kind,
@@ -179,8 +199,7 @@ impl SimulationWorld {
             you_exploding,
             adtyp,
             str,
-            killer,
-            generic,
+            unmorphed,
             mask,
             expltype,
             uhurt,
@@ -287,7 +306,6 @@ impl SimulationWorld {
         } else {
             if b.olet == MON_EXPLODE || b.olet == TRAP_EXPLODE {
                 b.str = "explosion".into();
-                b.generic = true;
             }
             if !self.deaf() && b.olet != c_oclass(ItemClass::Scroll) {
                 // not modelled: Soundeffect(se_blast, 75) (sound)
@@ -350,7 +368,7 @@ impl SimulationWorld {
             let name = self.ray_monnam(mtmp);
             say(
                 events,
-                &Messages::caught_in_explosion(&name, &b.str, self.locale),
+                &Messages::caught_in_explosion(&name, b.told(), self.locale),
             );
         }
         let itemdmg = self.destroy_items(mtmp, b.adtyp, b.dam, events);
@@ -371,7 +389,7 @@ impl SimulationWorld {
                     let name = self.ray_monnam(mtmp);
                     say(
                         events,
-                        &Messages::resists_explosion(&name, &b.str, self.locale),
+                        &Messages::resists_explosion(&name, b.told(), self.locale),
                     );
                 }
                 mdam = (b.dam + 1) / 2;

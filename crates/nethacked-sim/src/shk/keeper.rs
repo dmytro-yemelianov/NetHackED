@@ -165,20 +165,25 @@ impl SimulationWorld {
         }
         // Make sure bill is set only when the dead shk is the resident shk.
         let shops = cstr(&self.hero_rooms.ushops).to_vec();
-        if let Some(p) = shops.iter().position(|&c| c == shoproom as u8) {
+        if shops.contains(&(shoproom as u8)) {
             // setpaid says nothing; the engine's caller has no line to give it
             self.setpaid(mtmp, &mut Vec::new());
             // C eshk->bill_p = (struct bill_x *) 0: no bill, so no bill left behind
             if let Some(e) = self.arena.actors[mtmp].mon.eshk.as_deref_mut() {
                 e.bill_left = false;
             }
-            // remove eshk->shoproom from u.ushops
-            let mut left = [0; 5];
-            let rest = shops.iter().enumerate().filter(|&(i, _)| i != p);
-            for (d, (_, &c)) in left.iter_mut().zip(rest) {
-                *d = c;
-            }
-            self.hero_rooms.ushops = left;
+            self.remove_ushop(shoproom as u8);
+        }
+    }
+
+    /// C `remove_ushop(shoproom)`: one shop leaves the list of the shops
+    /// the hero is in.
+    // C: shk.c remove_ushop
+    fn remove_ushop(&mut self, shoproom: u8) {
+        let ushops = &mut self.hero_rooms.ushops;
+        if let Some(p) = cstr(ushops).iter().position(|&c| c == shoproom) {
+            ushops.copy_within(p + 1.., p);
+            ushops[4] = 0;
         }
     }
 

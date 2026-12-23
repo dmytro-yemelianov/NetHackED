@@ -9,6 +9,7 @@
 //! observed (`map_object`, `see_nearby_objects`).
 
 mod last_seen;
+mod seen_state;
 mod symset;
 
 use std::collections::{HashMap, HashSet};

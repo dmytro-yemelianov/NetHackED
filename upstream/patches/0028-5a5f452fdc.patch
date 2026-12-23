@@ -1,0 +1,18 @@
+From: 5a5f452fdc1c7c4e3f4c6cad647a353c0ec70bed
+Subject: follow-up to follow-up
+Date: 2026-11-17
+Why: a pyrolisk egg eaten by a gelatinous cube never explodes
+
+diff --git a/src/mon.c b/src/mon.c
+index 050031c4530b8444d7552ae3a9091f0b86948834..6268bf14696c36818164d045912154d91872a6ba 100644
+--- a/src/mon.c
++++ b/src/mon.c
+@@ -1454,7 +1454,7 @@ m_consume_obj(struct monst *mtmp, struct obj *otmp)
+             quickmimic(mtmp);
+         if (pyroegg)
+             explode(mtmp->mx, mtmp->my, -11, d(3, 6), 0, EXPL_FIERY);
+-        if (corpsenm != NON_PM)
++        if (otyp == CORPSE && corpsenm != NON_PM)
+             mon_givit(mtmp, &mons[corpsenm]);
+     }
+ }

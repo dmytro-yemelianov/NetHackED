@@ -1,0 +1,39 @@
+From: acfb7ea97814a58d107db554e17c0c6b4d9c7f5e
+Subject: Zombifying corpses are considered completely rotten when eaten
+Date: 2026-11-10
+Why: a pet eats a corpse about to rise as a zombie
+
+diff --git a/src/dog.c b/src/dog.c
+index 13ea0b137e970525d49bbf97249380dca3d40999..7f7b6f291fc75c12f3fe92291fd1e4b7d3641a5a 100644
+--- a/src/dog.c
++++ b/src/dog.c
+@@ -1016,6 +1016,8 @@ dogfood(struct monst *mon, struct obj *obj)
+ 
+         if (obj->otyp == CORPSE && is_rider(fptr))
+             return TABU;
++        if (obj->otyp == CORPSE && obj_has_timer(obj, ZOMBIFY_MON))
++            return POISON;
+         if ((obj->otyp == CORPSE || obj->otyp == EGG)
+             && flesh_petrifies(fptr) /* c*ckatrice or Medusa */
+             && !resists_ston(mon))
+diff --git a/src/eat.c b/src/eat.c
+index 05b41f62af0263630108bdae4efa34172ff62e6b..ff0eb53530415008d3850e6b0b76d2f4f8266824 100644
+--- a/src/eat.c
++++ b/src/eat.c
+@@ -1858,6 +1858,7 @@ eatcorpse(struct obj *otmp)
+     long rotted = 0L;
+     int ll_conduct = 0;
+     boolean stoneable,
++            zombifying = obj_has_timer(otmp, ZOMBIFY_MON),
+             slimeable = (mnum == PM_GREEN_SLIME && !Slimed && !Unchanging
+                          && !slimeproof(gy.youmonst.data)),
+             glob = otmp->globby ? TRUE : FALSE;
+@@ -1889,6 +1890,8 @@ eatcorpse(struct obj *otmp)
+             rotted += 2L;
+         else if (otmp->blessed)
+             rotted -= 2L;
++        if (zombifying)
++            rotted += 5L;
+     }
+ 
+     /* 5.0: globs don't become tainted, they shrink away */

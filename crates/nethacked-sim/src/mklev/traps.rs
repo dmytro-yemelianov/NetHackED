@@ -4,7 +4,7 @@ use nethacked_data::{ItemKindId as K, MonsterSpeciesId as Pm};
 use nethacked_types::{Coord, ItemClass, TrapType};
 
 use crate::events::GameEvent;
-use crate::mkobj::species::TAINT_AGE;
+use crate::mkobj::species::INEDIBLE_AGE;
 use crate::mkobj::CorpstatFlags;
 use crate::mon_types::MmFlags;
 use crate::mtravel::is_pit;
@@ -241,7 +241,7 @@ impl SimulationWorld {
         let init = CorpstatFlags { init: true, spe: 0 };
         let corpse = self.mkcorpstat(K::CORPSE, None, self.species_index(victim), Some(at), init);
         // died too long ago to safely eat
-        self.arena.items[corpse].obj.age -= TAINT_AGE + 1;
+        self.arena.items[corpse].obj.age -= INEDIBLE_AGE + 1;
     }
 
     /// `mktrap_victim`'s race of the dead; a gnome may leave a candle too.

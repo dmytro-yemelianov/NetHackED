@@ -1,8 +1,9 @@
 use nethacked_agent::scene::SceneTracker;
 use nethacked_agent::AgentSession;
 use nethacked_arena::{ActorRecord, ActorSex, ActorSpecies};
-use nethacked_scene::{check_pair, Feature, Pos, Sense, Terrain, Theme, Trap};
-use nethacked_sim::ActionAst;
+use nethacked_core::Direction;
+use nethacked_scene::{check_pair, Effect, Feature, Pos, Sense, Terrain, Theme, Trap};
+use nethacked_sim::{ActionAst, GameEvent};
 use nethacked_types::{
     Alignment, BranchId, Coord, DoorState, Intrinsics, Tile, TrapRecord, TrapType,
 };
@@ -261,4 +262,84 @@ fn all_tiles_and_traps_map_without_panicking() {
         Some(Trap::ArrowTrap)
     );
     assert_eq!(scene.cell(Pos::new(18, 3)).unwrap().trap, Some(Trap::Web));
+}
+
+/// A blow of a real step comes with the scene after it, once, where its target stood.
+#[test]
+fn a_blow_that_lands_is_an_effect_of_one_scene() {
+    let mut session = AgentSession::new(42).unwrap();
+    let hero = session.world().hero_coord();
+    let near = Coord::new(hero.x + 1, hero.y).unwrap();
+    session.world_mut().level.set_tile(near, Tile::Room);
+    let others: Vec<_> = {
+        let w = session.world();
+        let ids = w.arena.actors.iter().map(|(id, _)| id);
+        ids.filter(|id| *id != w.player_id).collect()
+    };
+    for id in others {
+        session.world_mut().arena.actors.remove(id);
+    }
+    let jackal = spawn_jackal(&mut session, near);
+    let mut tracker = SceneTracker::new();
+    let mut last = tracker.translate_session(&session, &[], &[]);
+    let landed = |s: &AgentSession| {
+        let on = |e: &GameEvent| matches!(e, GameEvent::AttackLanded { target, .. } if *target == jackal);
+        s.last_events.iter().any(on)
+    };
+    for _ in 0..40 {
+        session.step(ActionAst::Move(Direction::East)).unwrap();
+        let scene = tracker.translate_session(&session, &[], &[]);
+        assert_eq!(scene.check(), Ok(()));
+        assert_eq!(check_pair(&last, &scene), Ok(()));
+        let blow = |e: &Effect| matches!(e, Effect::Strike { at, .. } if *at == Pos::new(near.x as u16, near.y as u16));
+        assert_eq!(scene.effects.iter().any(blow), landed(&session));
+        last = tracker.translate_session(&session, &[], &[]);
+        assert!(
+            last.effects.is_empty(),
+            "a scene drawn again has no effects"
+        );
+        if landed(&session) {
+            return;
+        }
+    }
+    panic!("forty blows and none landed");
+}
+
+/// A thrown thing flies in the one scene after the throw, with the look it has in the pack.
+#[test]
+fn a_thrown_thing_flies_in_one_scene() {
+    let mut session = AgentSession::new(42).unwrap();
+    let hero = session.world().hero_coord();
+    // nobody it could meet at once
+    let me = session.world().player_id;
+    session.world_mut().arena.actors.retain(|id, _| id == me);
+    for x in hero.x + 1..=hero.x + 3 {
+        let at = Coord::new(x, hero.y).unwrap();
+        session.world_mut().level.set_tile(at, Tile::Room);
+    }
+    let mut tracker = SceneTracker::new();
+    let before = tracker.translate_session(&session, &[], &[]);
+    let held = &before.hud.inventory[0].look;
+    session
+        .step(ActionAst::Throw {
+            item: 0,
+            count: None,
+            shotlimit: None,
+            dir: Some(Direction::East),
+        })
+        .unwrap();
+    let scene = tracker.translate_session(&session, &[], &[]);
+    assert_eq!(scene.check(), Ok(()));
+    assert_eq!(check_pair(&before, &scene), Ok(()));
+    let mut flights = scene.effects.iter().filter_map(|e| match e {
+        Effect::Flight { look, path } => Some((look, path)),
+        _ => None,
+    });
+    let (look, path) = flights
+        .next()
+        .unwrap_or_else(|| panic!("{:?}", session.last_events));
+    assert_eq!(look, held);
+    assert_eq!(path[0], Pos::new(hero.x as u16 + 1, hero.y as u16));
+    let again = tracker.translate_session(&session, &[], &[]);
+    assert!(again.effects.is_empty(), "once");
 }

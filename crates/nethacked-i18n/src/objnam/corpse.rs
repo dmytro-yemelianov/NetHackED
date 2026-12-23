@@ -137,6 +137,7 @@ pub fn killer_xname(o: &ObjView) -> String {
         known: true,
         dknown: true,
         bknown: water,
+        cknown: false,
         rknown: false,
         greased: false,
         buc: if water { o.buc } else { Buc::Uncursed },

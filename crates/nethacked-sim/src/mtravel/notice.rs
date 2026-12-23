@@ -34,8 +34,8 @@ impl SimulationWorld {
         if spot && !m.mon.mspotted && m.hp > 0 {
             let seen = self.canseemon(m);
             self.arena.actors[mon].mon.mspotted = true;
-            let view = self.monster_view(mon);
-            let who = nethacked_i18n::monnam::a_monnam(&view, self.locale);
+            let (view, peaceful) = (self.monster_view(mon), self.arena.actors[mon].is_peaceful);
+            let who = nethacked_i18n::monnam::noticed_nam(&view, peaceful, self.locale);
             say(events, &Messages::you_notice(&who, seen, self.locale));
         } else if !spot {
             self.arena.actors[mon].mon.mspotted = false;

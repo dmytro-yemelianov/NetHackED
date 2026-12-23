@@ -8,7 +8,8 @@ const STEPS = {
 const TURNS = { ArrowLeft: -1, ArrowRight: 1 };
 const SIDES = { ArrowLeft: 'left', ArrowRight: 'right' };
 
-// {turn}, {step} or null. `asked`: a direction is asked for, so the side arrows name a side.
+// {turn}, {step} or null. `asked`: a direction or a square is asked for, so the side arrows name
+// a side.
 export function facingKey(e, asked) {
   if (e.ctrlKey || e.metaKey || e.altKey) return null;
   const code = e.code || e.key;
@@ -17,5 +18,6 @@ export function facingKey(e, asked) {
   return step ? { step } : null;
 }
 
-// A held key repeats some thirty times a second; the view takes 120 ms for a step or a turn.
-export const REPEAT_MS = 120;
+// A held key repeats every 30 to 90 ms, as the system is set; a step or a turn takes the view
+// 180 ms, and the next one takes over from the last.
+export const REPEAT_MS = 80;

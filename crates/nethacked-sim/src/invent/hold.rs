@@ -56,8 +56,7 @@ impl SimulationWorld {
             self.progress.purse_picked = true;
             return obj;
         }
-        let how_lost = std::mem::replace(&mut item.obj.how_lost, HowLost::None);
-        let obj_was_thrown = how_lost == HowLost::Thrown;
+        let obj_was_thrown = item.obj.how_lost == HowLost::Thrown;
         self.obj_timer_checks(obj); // C: mkobj.c remove_object, off the ice
         self.addinv_core1(obj, events);
         // merge with quiver in preference to any other inventory slot
@@ -78,7 +77,9 @@ impl SimulationWorld {
                 obj
             }
         };
-        self.arena.items[held].obj.pickup_prev = true;
+        let item = &mut self.arena.items[held];
+        item.obj.how_lost = HowLost::None; // after merged(), which looks at it
+        item.obj.pickup_prev = true;
         self.addinv_core2(held, events);
         self.carry_obj_effects(held); // carrying affects the obj
         held

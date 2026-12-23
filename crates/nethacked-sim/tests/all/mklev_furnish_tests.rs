@@ -169,7 +169,11 @@ fn the_dead_lie_in_the_first_traps() {
     let here = w.arena.items_at_floor(at(8, 8));
     let corpse = here.iter().find(|i| w.otyp(**i) == Some(K::CORPSE));
     let age = w.arena.items[*corpse.unwrap()].obj.age;
-    assert_eq!(age, w.scheduler.turn as i64 - 51, "TAINT_AGE + 1 turns old");
+    assert_eq!(
+        age,
+        w.scheduler.turn as i64 - 51,
+        "INEDIBLE_AGE + 1 turns old"
+    );
     // no body with MKTRAP_NOVICTIM, nor by a board, a rust trap or a pit
     let harmless = [
         TrapType::SqueakyBoard,

@@ -366,9 +366,9 @@ fn no_time_refusal_dead_actor_and_hero_death_stop_actions() {
     assert_eq!(w.scheduler.turn, turn);
     w.arena.actors[id].is_dead = true;
     w.step_menu_requested(ActionAst::Wait);
-    // the dead spends none; the new turn allots to every monster of fmon,
-    // the dead too (allmain.c:228-234, GR6-2): 24 more for speed 24
-    assert_eq!(w.arena.actors[id].movement, 48);
+    // the dead loses what it had (mon.c movemon_singlemon); the new turn allots
+    // to every monster of fmon, the dead too (allmain.c, GR6-2): 24 for speed 24
+    assert_eq!(w.arena.actors[id].movement, 24);
     let mut w = world();
     // M5a X2: the monster made last moves first
     let later = monster(&mut w, 24, 70, 10);

@@ -277,11 +277,11 @@ fn owned_troll_trials_follow_one_noise_sample_with_literal_success_failure_and_r
             },
         ),
         (
-            Some(50),
+            Some(100),
             250,
             Recipe::Revive {
                 sampled_at: 73,
-                delay: 50,
+                delay: 100,
             },
         ),
         (
@@ -295,7 +295,7 @@ fn owned_troll_trials_follow_one_noise_sample_with_literal_success_failure_and_r
     ] {
         // rnz(25)=12; at elapsed249 ordinary rot delay is 1+12-25=-12.
         let mut trace = vec![(1000, 999), (4, 1), (2, 0)];
-        let trials = success_age.map_or(49, |age| age - 1);
+        let trials = success_age.map_or(99, |age| age - 1);
         trace.extend((0..trials).map(|i| (37, u32::from(Some(i + 2) != success_age))));
         let mut rng = rand::rngs::StdRng::seed_from_u64(831);
         let mut expected_rng = rng.clone();

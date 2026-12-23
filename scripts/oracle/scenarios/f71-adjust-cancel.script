@@ -1,6 +1,7 @@
-; f71-adjust-cancel: the same pack, but the player cancels (ESC) at the question 'Split 2 to what?'. C undoes the split with merged() on the 'noadjust' path (invent.c:5188-5191), which also refuses timed eggs: the part stays on the chain next to its stack.
+; f71-adjust-cancel: the same pack, but the player cancels (ESC) at the question 'Split 2 to what?'. C undoes the split with merged() on the 'noadjust' path. C 5.0.0 refused timed eggs there and left two stacks with letter `a`; upstream a3705256cc merges the halves of the last split.
 ; Evidence for F71 (the same cause as f71-adjust-split).
 @lua f71-adjust
+@want ^cmd ext adjust
 @timeout 60
 setup
 probe

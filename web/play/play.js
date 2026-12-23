@@ -2,38 +2,31 @@
 // keyboard. Line 0 is the message line, lines 1-21 the map, 22-23 status.
 // URL options: ?pack=<bundled pack id>  ?lang=uk  ?seed=<n>
 
-import { wasm, BASE, term, pixel, params, LANG } from './env.js';
+import { wasm, term, pixel, params, LANG } from './env.js';
 import { state } from './state.js';
 import { COLS, STR, ROLES, PETS } from './strings.js';
-import { beginEnd, commandOf, showPages, openPages, nextPage, arrowKey, keyLabel, runCommand, askPending, promptKey, runNamed, extKey, startExt, prevMessage, helpPages } from './prompt.js';
+import { beginEnd, commandOf, itemList, showPages, openPages, nextPage, arrowKey, keyLabel, runCommand, askPending, promptKey, runNamed, extKey, startExt, prevMessage, helpPages } from './prompt.js';
 import { draw } from './draw.js';
 import { saves, readSave, forgetSave } from './saves.js';
 import { setEndContext, downloadDumplog } from './records.js';
 import { latinKey } from './layout.js';
-import { fpKey, fpStart, fpToggle } from './fp.js';
-const { WasmGameSession, WasmPack } = wasm;
+import { forgetSeed, makeSession, packBytes } from './start.js';
+import { fpCommand, fpHallKey, fpHurry, fpKey, fpSmall, fpStart, fpToggle } from './fp.js';
+import { soundKey } from './sound.js';
+import { splashKey, splashStart } from './splash.js';
+import { mapFrame } from './minimap.js';
+import { panelToggle } from './panel.js';
+import { helpKey, helpOpen, helpStart, helpToggle } from './help.js';
 
 async function newGame(roleIdx) {
-  const [role, race] = ROLES[roleIdx];
-  const seed = BigInt(params.get('seed') || Math.floor(Math.random() * 2 ** 31));
-  const pet = PETS[state.pet];
-  const packId = params.get('pack');
   try {
-    if (packId) {
-      const index = await (await fetch(`${BASE}packs/index.json`)).json();
-      const entry = index.find((p) => p.id === packId);
-      if (!entry) throw new Error(`unknown pack "${packId}"`);
-      const bytes = new Uint8Array(await (await fetch(`${BASE}packs/${entry.file}`)).arrayBuffer());
-      state.session = WasmGameSession.newWithPackPet(seed, role, race, STR.hero, pet, WasmPack.fromNhpack(bytes));
-    } else {
-      state.session = WasmGameSession.new_with_pet(seed, role, race, STR.hero, pet);
-    }
+    state.session = makeSession(roleIdx, await packBytes());
   } catch (e) {
-    state.session = WasmGameSession.new_with_pet(seed, role, race, STR.hero, pet);
+    state.session = makeSession(roleIdx, null);
     state.message = STR.packFail(e.message || e);
     state.packLabel = '';
   }
-  if (params.get('lang') === 'uk') state.session.set_locale('uk');
+  forgetSeed();
   // Dev mode (`?dev=1`) allows the `stage` action: session.step('stage', json).
   if (params.get('dev') === '1') state.session.setDev(true);
   setEndContext(state.session);
@@ -136,7 +129,7 @@ function playKey(key) {
   const cmd = commandOf(key);
   if (!cmd && key === '?') openHelp(helpPages());
   else if (!cmd && key === '#') startExt();
-  else if (cmd) runCommand(cmd);
+  else if (cmd) fpCommand(cmd, () => runCommand(cmd), draw);
   else if (key !== 'Escape') state.message = STR.unknown(keyLabel(key));
 }
 
@@ -166,15 +159,33 @@ function endGame() {
 }
 
 function onKey(e) {
-  // the touch bar's line types for itself
-  if (e.target.closest?.('.project-links a') || e.target.id === 'touch-line') return;
+  // the touch bar's line types for itself; the sound's controls have keys of their own
+  if (soundKey(e) || e.target.closest?.('.project-links a') || e.target.id === 'touch-line') return;
+  if (splashKey(e, draw)) return;
+  if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) fpHurry();
+  if (e.key === 'F1') {
+    e.preventDefault();
+    if (!e.repeat) helpToggle(draw);
+    return;
+  }
+  if (helpOpen() && !/^F\d+$/.test(e.key)) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    helpKey(latinKey(e), draw);
+    return;
+  }
   if (onDisplayKey(e.key)) {
     e.preventDefault();
     return;
   }
-  if (e.key === 'F6') {
+  const window_ = { F6: fpToggle, F7: fpSmall, F10: panelToggle }[e.key];
+  if (window_) {
     e.preventDefault();
-    if (!e.repeat) fpToggle(draw);
+    if (!e.repeat) window_(draw);
+    return;
+  }
+  if (state.mode === 'pick' && !e.ctrlKey && !e.metaKey && !e.altKey && fpHallKey(latinKey(e), newGame, draw)) {
+    e.preventDefault();
     return;
   }
   const byFacing = fpKey(e);
@@ -183,7 +194,8 @@ function onKey(e) {
     return;
   }
   const key = byFacing ?? keyOf(e);
-  if (key === null || (key.length > 1 && !['Escape', 'Enter', 'Backspace'].includes(key))) return;
+  const named = ['Escape', 'Enter', 'Backspace', ...(itemList() ? ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'] : [])];
+  if (key === null || (key.length > 1 && !named.includes(key))) return;
   e.preventDefault();
   if (state.mode === 'pick') pickKey(key);
   else if (state.mode === 'prev' && key === '\x10') prevMessage();
@@ -199,11 +211,12 @@ function onKey(e) {
 
 window.addEventListener('keydown', onKey);
 window.addEventListener('nh-command', (e) => {
+  fpHurry();
   if (state.mode !== 'play' && state.mode !== 'prev') return;
   state.mode = 'play';
   state.prev = null;
   state.message = '';
-  runNamed(e.detail);
+  fpCommand(e.detail, () => runNamed(e.detail), draw);
   draw();
 });
 window.addEventListener('nh-redraw', draw);
@@ -211,7 +224,7 @@ window.addEventListener('nh-redraw', draw);
 if (pixel) {
   const t0 = performance.now();
   const loop = (now) => {
-    pixel.frame((now - t0) / 1000);
+    if (pixel.frame((now - t0) / 1000)) mapFrame();
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
@@ -220,6 +233,8 @@ if (pixel) {
 try { state.showTime = localStorage.getItem('nethacked.time') !== '0'; state.showExp = localStorage.getItem('nethacked.exp') === '1'; } catch { /* storage unavailable */ }
 const packParam = params.get('pack');
 if (packParam) state.packLabel = packParam;
+splashStart(draw);
 draw();
-fpStart(draw);
+fpStart(draw, newGame);
+helpStart(draw);
 term.focus();

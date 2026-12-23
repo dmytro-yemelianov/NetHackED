@@ -125,6 +125,8 @@ impl SimulationWorld {
                 is_clinger(mdat) && !sokoban
             }
             TrapType::Statue | TrapType::Magic | TrapType::VibratingSquare => true,
+            // the Sokoban rolling boulder traps are not dangerous
+            TrapType::RollingBoulder => sokoban,
             TrapType::Web => amorphous(mdat) || webmaker(mdat) || is_whirly(mdat) || unsolid(mdat),
             TrapType::AntiMagic => {
                 self.resists_magm(mon) || self.defended(mon, DamageType::MagicMissile)
@@ -134,7 +136,6 @@ impl SimulationWorld {
             | TrapType::RockFall
             | TrapType::SqueakyBoard
             | TrapType::Landmine
-            | TrapType::RollingBoulder
             | TrapType::MagicPortal
             | TrapType::Teleport
             | TrapType::LevelTeleport

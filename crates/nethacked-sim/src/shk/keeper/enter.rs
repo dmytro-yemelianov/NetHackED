@@ -31,7 +31,7 @@ impl SimulationWorld {
             }
             // C Strcpy(empty_shops, u.ushops)
             self.hero_rooms.empty_shops = self.hero_rooms.ushops;
-            self.hero_rooms.ushops[0] = 0;
+            self.remove_ushop(rmno);
             return;
         };
         if !self.inhishop(shkp) {
@@ -43,7 +43,7 @@ impl SimulationWorld {
                 self.deserted_shop(rmno, events);
             }
             self.hero_rooms.empty_shops = self.hero_rooms.ushops;
-            self.hero_rooms.ushops[0] = 0;
+            self.remove_ushop(rmno);
             return;
         }
         // C eshkp->bill_p = &(eshkp->bill[0])

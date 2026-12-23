@@ -1,7 +1,7 @@
 # Status
 
 **M6b — C's dungeon and levels** (v0.12.0): [design](superpowers/specs/2026-12-23-m6b-levels-design.md) and [plan](superpowers/plans/2026-12-23-m6b-levels.md).
-Latest release: [v0.11.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.11.0) (M6a, [PR #49](https://github.com/dmytro-yemelianov/NetHackED/pull/49), merge `a30ce716`).
+Latest release: [v0.11.2](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.11.2) (upstream fixes, [PR #59](https://github.com/dmytro-yemelianov/NetHackED/pull/59)).
 The board of M6a is in the git history (`00ea4416`); its reports are in `~/.cache/nethacked-m6a/reports/`.
 
 | Task | Lane | Model | State | Commit | Note |

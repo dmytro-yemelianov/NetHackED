@@ -93,9 +93,13 @@ impl SimulationWorld {
                     m.mon.mlstmv = moves;
                 }
             }
+            if let Some(m) = self.arena.actors.get_mut(mon) {
+                m.movement = 0;
+            }
             return;
         }
         if m.hp == 0 || m.is_dead || m.mon.mstate != MON_FLOOR {
+            self.arena.actors[mon].movement = 0;
             return;
         }
         self.m_everyturn_effect(mon, events);

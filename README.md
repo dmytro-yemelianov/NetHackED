@@ -13,6 +13,8 @@ NetHackED is a Rust reimplementation of selected **NetHack** mechanics (derived 
 
 **v0.12.0 (M6b, levels).** C's own `dungeon.lua` and level files, read as they are by our own Lua interpreter (`nethacked-lua`): the branches and their entries, themed rooms, the special levels, Gehennom and the planes, the Quest's levels and texts, the dungeon overview (`^O`) and level annotations. It keeps v0.11.0's traps and terrain. Still open: the Castle's drawbridge, the bubbles and clouds of the Planes of Water and Air, the invocation and the guardian angel (M6c). The engine has nine of C's thirteen roles: no Caveman, Priest, Ranger or Samurai.
 
+It follows NetHack 5.0.0 with 30 later upstream fixes, six of them for bugs we reported (`upstream/patches/`).
+
 What is and is not claimed:
 
 * The Lean 4 models of selected mechanics are machine-checked (`lake build`). They are simplified abstractions, not a transcription of NetHack 5.0.
@@ -161,7 +163,7 @@ No backend server required. NetHackED compiles to a WebAssembly module that the 
 scripts/build-web.sh            # add --release for an optimized build
 
 # Serve the web/ directory locally
-python3 -m http.server 8080 --directory web
+scripts/serve-web.py 8080
 ```
 Then visit **`http://localhost:8080`** in your browser:
 * Retro CRT terminal aesthetic with green glow and scanlines.

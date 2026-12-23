@@ -5,6 +5,7 @@ import { state } from './state.js';
 import { COLS, ROWS, STR } from './strings.js';
 import { cursorStart, cursorKey } from './cursor.js';
 import { dirOf } from './dirs.js';
+import { moved, pickRows, windowed } from './pick-list.js';
 import { writeSave } from './saves.js';
 import { addRecord, setEndContext } from './records.js';
 
@@ -138,6 +139,8 @@ function ask(command, answers, prompt) {
   if (kind === 'Page') openPages(pagesOf(prompt.kind.Page.lines, prompt.text ? [prompt.text, ''] : []));
   state.mode = 'prompt';
   state.pending = { command, answers, prompt, kind, text: '', count: '' };
+  // the list opens with what fits, or with the whole pack when nothing does
+  if (kind === 'Item') state.pending.pick = { whole: !prompt.kind.Item.candidates.length, at: 0 };
   if (kind === 'Menu') openMenu(state.pending);
   state.message = kind === 'Menu' ? '' : promptLine();
   fitPrompt();
@@ -192,9 +195,26 @@ export function nextPage(key) {
   return state.overlay !== null;
 }
 
-function list(items) {
-  const lines = items.length ? items.map((it) => `${it.letter} - ${it.name}`) : [state.session.emptyInventoryText()];
-  openPages(pagesOf(lines, [STR.inventory, '']));
+// The rows of an item question and the one the player is on; null for any other state.
+export function itemList() {
+  const p = state.mode === 'prompt' && state.pending;
+  if (!p || p.kind !== 'Item' || !p.pick) return null;
+  const rows = pickRows(p.prompt.kind.Item, p.prompt.text, p.pick.whole, STR.pickList);
+  return rows.length ? { rows, at: Math.min(p.pick.at, rows.length - 1) } : null;
+}
+
+// The list as a window of the 80 by 24 screen, the picked row marked.
+const LIST_ROOM = 20;
+function itemWindow() {
+  const list = itemList();
+  if (!list) return null;
+  const from = windowed(list.at, list.rows.length, LIST_ROOM);
+  const rows = list.rows.slice(from, from + LIST_ROOM);
+  return {
+    lines: rows.map((r, i) => `${from + i === list.at ? '>' : ' '} ${r.text}`),
+    kinds: rows.map((_, i) => (from + i === list.at ? 'heading' : 'row')),
+    keys: rows.map((r) => r.key),
+  };
 }
 
 // Any key turns the page; after the last the engine is answered Cancel.
@@ -286,6 +306,8 @@ function menuKey(key) {
 // `kinds` says what each is (heading, plain, row) and `rowAt` which menu row
 // a window line shows.
 export function menuWindow() {
+  const list = itemWindow();
+  if (list) return list;
   const p = state.mode === 'prompt' && state.pending;
   if (!p || p.kind !== 'Menu' || !p.view) return null;
   const { items } = p.prompt.kind.Menu;
@@ -319,16 +341,24 @@ export const menuHeadings = () => {
 
 // The key that picks the menu row drawn on a window line (a tap), if any.
 export function menuTapKey(line) {
-  const row = menuWindow()?.rowAt.get(line);
+  const win = menuWindow();
+  if (win?.keys) return win.keys[line] ?? null;
+  const row = win?.rowAt.get(line);
   if (row === undefined) return null;
   return state.pending.view.rows.find((r) => r.row === row)?.letter ?? null;
 }
 
 // Digits before the letter are C getobj's count: ItemCount(letter, n).
+// not modelled: C getobj takes Enter and a space as Esc (quitchars); here Enter picks the row (ui)
 function itemKey(key, item) {
-  const p = state.pending;
-  if (key === '?' || key === '*') {
-    list(key === '?' ? item.candidates : item.all);
+  const p = state.pending, list = itemList();
+  const to = list && moved(key, list.at, list.rows.length);
+  if (list && to !== null) {
+    p.pick.at = to;
+  } else if (key === 'Enter') {
+    if (list) itemKey(list.rows[list.at].key, item);
+  } else if (key === '?' || key === '*') {
+    p.pick = { whole: key === '*' || !item.candidates.length, at: 0 };
   } else if (/^[0-9]$/.test(key)) {
     p.count = String(Math.min(Number(p.count + key), LARGEST_INT));
     state.message = promptLine();

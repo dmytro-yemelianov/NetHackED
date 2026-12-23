@@ -570,9 +570,9 @@ five files stay as they are: lanes pin their heroes.
 | `wish-djinni-open`, `wish-djinni-scared` | 4,100, 77,000 | `#rub` a blessed magic lamp until a djinni comes and stays, then a farlook whose autodescribe names his square (`djinni <9,5>`): on an open floor (three rings shuffled), and in a closed room of 7 by 7 with a scroll of scare monster on every square (three rings, the whole map, three rings again without `GP_CHECKSCARY`) | GR2-2 |
 | `quaff-by-blessing` | 3,700 | a pack she never looked at: two blessed potions of monster detection, alone (`You feel lonely.`, with a peculiar feeling the second time), a blessed object detection (it shows her the pack: `Call a swirly potion:`), a cursed levitation (her head hits the ceiling); `\` after | GR2-12 |
 | `read-cursed-books` | 30,000 | three cursed spellbooks of finger of death, read until `cursed_book` gives the confusion, the contact poison and the explosion: its draws, then 80 turns of study time each, `You can move again.` | GR2-12 |
-| `merge-thrown`, `merge-dropped` | 1,700 | the kit's dagger is thrown down (or dropped), an unknown dagger picked up, then the first one picked up again: both print `You learn more about your items by comparing them.` although `invent.c:935` says a thrown item must not (O5, F69) | O5 |
-| `f71-adjust-split`, `-sterile`, `f71-adjust-cancel`, `-sterile` | 1,300-3,000 | a pack of 52 letters (5 garter snake eggs in `a`, 51 named cookies); `#adjust` with count 2 onto `b` ("Your pack is too full.": 3 eggs left with hatching eggs, 5 with the hatch timer stopped), and the same cancelled with ESC (two stacks with letter `a`) (O6, F71) | O6 |
-| `f73-zombify-human`, `f73-zombify-newt`, `f73-control-human`, `f73-control-newt` | 3,400-5,700 | one wish each for a (zombifying) human or newt corpse, the corpse's timers dumped by `peek_timer`, 15 turns of `s`; a zombifying newt corpse rots away at turn 14, a zombifying human corpse zombifies (O6, F73) | O6 |
+| `merge-thrown`, `merge-dropped` | 1,700 | the kit's dagger is thrown down (or dropped), an unknown dagger picked up, then the first one picked up again: only the dropped one prints `You learn more about your items by comparing them.` (O5; F69: C 5.0.0 printed it for both) | O5 |
+| `f71-adjust-split`, `-sterile`, `f71-adjust-cancel`, `-sterile` | 1,300-3,000 | a pack of 52 letters (5 garter snake eggs in `a`, 51 named cookies); `#adjust` with count 2 onto `b` ("Your pack is too full.") and the same cancelled with ESC: 5 eggs in `a` each time (O6; F71: C 5.0.0 lost two hatching eggs, or left two stacks with letter `a`) | O6 |
+| `f73-zombify-human`, `f73-zombify-newt`, `f73-control-human`, `f73-control-newt` | 3,400-5,700 | one wish each for a (zombifying) human or newt corpse, the corpse's timers dumped by `peek_timer`, 15 turns of `s`; a zombifying human corpse zombifies, a newt's has no such timer (O6; F73: in C 5.0.0 it rotted away at turn 14) | O6 |
 | `identify-scroll` | 2,500 | read a cursed (teaches the type, identifies only itself), a blessed and an uncursed scroll of identify; each of the last two offers a menu, answered with every letter | D3 |
 | `altar-drop` | 2,700 | on a neutral altar `d` drops a blessed dagger, 3 cursed arrows, an uncursed spear and 2 blessed crossbow bolts; with the blindfold on a cursed dented pot (no line); then gold and the blindfold; `:` names all of them | D3 |
 | `unicorn-gems` | 15,700 | between a peaceful gray and a peaceful white unicorn that cannot move, on a no-teleport level, `t` throws a gem and a piece of glass at each: identified, called `Alpha` and `Beta`, unknown (`end-luck` is 7). The monsters' own moves are in it | D3 |
@@ -663,9 +663,9 @@ state (`ok`, `hang`: the driver's watchdog at the limit, exit 4, with its
 backtrace; `signal N`, with the frames of macOS's crash report), the wall and
 CPU time, then the messages and prompts. A `; expect:` line in the script is
 what `stops.py --check` holds the run to. O5 recorded the wishes of F66 (a
-capital `Female`/`Male`/`Neuter` after `statue of a`: a hang) and F67
+capital `Female`/`Male`/`Neuter` after `statue of a`: a hang in C 5.0.0) and F67
 (`Helmet`, `Gloves`: a stack overflow, SIGSEGV), each with its small-letter
-control. CPU time of a hang depends on what else the Mac runs.
+control; with the upstream fixes of v0.11.1 all of them end `ok`. CPU time of a hang depends on what else the Mac runs.
 
 ## Attacks (M5b, O7)
 
