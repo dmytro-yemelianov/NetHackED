@@ -4,7 +4,7 @@
 use nethacked_dungeon::room::Rect;
 use nethacked_dungeon::{Room, RoomType};
 use nethacked_i18n::WaterPlace;
-use nethacked_types::{Coord, DbDir, DbUnder, Direction, Tile, TrapType, WallType};
+use nethacked_types::{Coord, DbDir, DbUnder, Direction, Tile, TrapType, WallType, ROWNO};
 
 use crate::events::GameEvent;
 use crate::object_timers::{ObjectTimerKind, ObjectTimerTarget};
@@ -172,19 +172,23 @@ fn the_plane_of_earth_has_a_ceiling() {
     }
 }
 
-// C: vision.c rogue_vision: the whole of a lit room and the squares next to her, no more
+// C: vision.c rogue_vision: the whole of a lit room with its walls and the squares next to her, no more
 #[test]
 fn on_the_rogue_level_she_sees_her_lit_room_or_what_is_next_to_her() {
     let (mut w, _) = world();
     made::stand_at(&mut w, "rogue");
     assert!(w.is_rogue_level());
-    let (x1, y1, x2, y2) = (35, 6, 45, 14);
-    let rect = Rect { x1, y1, x2, y2 };
-    w.level.set_rooms(vec![Room::new(rect, RoomType::Normal)]);
-    for (lit, seen) in [(1, 13 * 11), (0, 9)] {
-        w.level.room_mut(0).unwrap().rlit = lit;
-        let view = w.view_from_here();
-        assert_eq!(view.cansee.iter().count(), seen);
-        assert_eq!(view.couldsee.iter().count(), 13 * 11);
+    // the second one's wall is the last row of the map (extralev.c makerogueroom: hiy 19)
+    for (y1, y2) in [(6, 14), (6, ROWNO - 1)] {
+        let (x1, x2) = (35, 45);
+        let rect = Rect { x1, y1, x2, y2 };
+        let whole = 11 * (y2 - y1 + 1);
+        w.level.set_rooms(vec![Room::new(rect, RoomType::Normal)]);
+        for (lit, seen) in [(1, whole), (0, 9)] {
+            w.level.room_mut(0).unwrap().rlit = lit;
+            let view = w.view_from_here();
+            assert_eq!(view.cansee.iter().count(), seen);
+            assert_eq!(view.couldsee.iter().count(), whole);
+        }
     }
 }

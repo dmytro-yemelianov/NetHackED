@@ -124,8 +124,9 @@ impl SimulationWorld {
     fn rogue_vision(&self, view: &mut Vision, at: Coord) {
         let rnum = self.level.roomno(at).checked_sub(ROOMOFFSET);
         if let Some(room) = rnum.and_then(|r| self.svr_room(usize::from(r))) {
-            for y in room.rect.y1.saturating_sub(1)..=room.rect.y2 + 1 {
-                for x in room.rect.x1.saturating_sub(1)..=room.rect.x2 + 1 {
+            // `rect` holds the walls: C's ly - 1 to hy + 1
+            for y in room.rect.y1..=room.rect.y2 {
+                for x in room.rect.x1..=room.rect.x2 {
                     let c = Coord::new_unchecked(x, y);
                     view.couldsee.insert(c); // so that spells work in the dark
                     if room.rlit != 0 {
