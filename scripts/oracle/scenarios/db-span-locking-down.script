@@ -1,0 +1,14 @@
+; db-span-locking-down: the hero on the open span zaps locking down
+@turns
+@want drawbridge (coming|going) up
+yn-default n
+setup
+jump 11 5
+probe
+log on
+key z
+yn $
+yn >
+key s
+log off
+probe

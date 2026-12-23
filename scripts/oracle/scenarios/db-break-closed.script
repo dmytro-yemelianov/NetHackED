@@ -1,0 +1,13 @@
+; db-break-closed: the striking beam at a closed bridge
+@turns
+@want (collapses into the moat|falls into the moat)
+yn-default n
+setup
+probe
+log on
+key z
+yn $
+yn l
+key s
+log off
+probe

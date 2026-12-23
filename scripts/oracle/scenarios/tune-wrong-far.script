@@ -1,0 +1,19 @@
+; tune-wrong-far: a wrong tune too far from the bridge
+@turns
+@endgame
+@want ^cmd line ACBFG
+yn-default n
+key ^V
+line castle
+setup
+jump 7 5
+set tune ABCDE
+probe
+log on
+key a
+yn $
+yn n
+line ACBFG
+key s
+log off
+probe

@@ -47,7 +47,7 @@ META = {"role": "Valkyrie", "race": "human", "gender": "female",
         "until": "", "lua": "", "cap": "200", "retry": "12", "want": "", "table": "",
         "from": "", "min": "1", "state": "", "turns": "", "calls": "",
         "pet": "none", "seed": "", "now": "", "plainlevel": "", "nowizard": "", "keep": "", "reseed": "",
-        "levels": "", "nodebug": "", "splevtype": "", "themerm": "", "themermfill": ""}
+        "levels": "", "nodebug": "", "splevtype": "", "themerm": "", "themermfill": "", "endgame": ""}
 # the clock of every recording (`@now` chooses another): 2026-12-13 12:00 UTC.
 # Phase of the moon 1 (calendar.c phase_of_the_moon: 0 new, 4 full), not a
 # Friday 13th, day (night() is hour < 6 or > 21): the clock is fixed, so none of
@@ -90,7 +90,7 @@ PROBE_KEYS = {"hp": "hp", "hpmax": "hpmax", "pw": "pw", "pwmax": "pwmax",
               "moves": "moves"}
 BODY_RE = re.compile(
     r"^(rng \S+\(-?\d+(,-?\d+)?\)=-?\d+ @\S+ \S+:\d+"
-    r"|(msg|ask|menu|win)( .*)?|cmd (key|ext|line|yn|pick|mklv|mkmon|makedog|hungry|monset|trapset|maketrap)( .*)?"
+    r"|(msg|ask|menu|win)( .*)?|cmd (key|ext|line|yn|pickrow|pick|mklv|mkmon|makedog|hungry|monset|trapset|maketrap|set|jump|beside|crowd|identify)( .*)?"
     r"|probe .*|step \S+ ident=\d+|draws \d+"
     r"|(level|sq|mon|mongone|hero|vitals|call|poss|ret)( .*)?)$")
 
@@ -126,7 +126,7 @@ def expand(name, path):
         if line.startswith("@"):
             key, _, value = line[1:].partition(" ")
             meta[key] = value.strip() or ("1" if key in ("state", "turns", "plainlevel", "nowizard", "reseed",
-                                                      "levels", "nodebug") else "")
+                                                      "levels", "nodebug", "endgame") else "")
         else:
             items += expand_line(meta["lua"] or name, line)
     return meta, items
@@ -300,6 +300,8 @@ def run_driver(name, trace, meta, items, seed=None):
                                        if meta["plainlevel"] in ("topologize", "fill") else "1")
     if meta["nowizard"]:  # O1: no debug mode in the recorded part (README)
         env["NH_ORACLE_NOWIZARD"] = "1"
+    if meta["endgame"]:  # O1 (M6c): the `level endgame` and `level bubbles` lines
+        env["NH_ORACLE_ENDGAME"] = "1"
     if meta["calls"]:
         env["NH_ORACLE_CALLS"] = ",".join(meta["calls"].split())
     env.update(levels.env(meta))

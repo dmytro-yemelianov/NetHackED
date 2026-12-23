@@ -1,0 +1,53 @@
+; pl-air: twenty turns on the Plane of Air with a jackal and a dagger by the hero
+@turns
+@endgame
+@want ^level bubbles 
+@cap 3000
+@timeout 60
+yn-default n
+setup
+line nothing
+key P
+yn b
+yn l
+key ^V
+line ?
+pickrow  air:
+key ^G
+line jackal
+key d
+yn c
+probe
+log on
+key m
+key s
+key l
+key m
+key s
+key h
+key m
+key s
+key j
+key m
+key s
+key k
+key m
+key s
+key l
+key m
+key s
+key y
+key m
+key s
+key u
+key m
+key s
+key b
+key m
+key s
+key n
+key m
+key s
+key h
+log off
+probe

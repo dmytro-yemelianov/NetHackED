@@ -1,0 +1,14 @@
+; db-span-striking-down: the hero on the open span zaps striking down
+@turns
+@want (collapses into the moat|falls into the moat)
+yn-default n
+setup
+jump 11 5
+probe
+log on
+key z
+yn $
+yn >
+key s
+log off
+probe

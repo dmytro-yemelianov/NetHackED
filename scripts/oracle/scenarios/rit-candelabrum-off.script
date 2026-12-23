@@ -1,0 +1,27 @@
+; rit-candelabrum-off: the Candelabrum lit off the vibrating square
+@turns
+@endgame
+@seed 1001
+@retry 1
+@want ^cmd yn b
+@cap 900
+yn-default n
+setup
+key ^V
+line 47
+key ^V
+line 47
+jump inv
+key l
+key l
+key l
+probe
+log on
+key a
+yn d
+yn y
+key a
+yn b
+key s
+log off
+probe

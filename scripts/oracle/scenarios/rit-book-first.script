@@ -1,0 +1,28 @@
+; rit-book-first: the Book read before the Candelabrum is lit and the Bell rung
+@turns
+@endgame
+@seed 1001
+@retry 1
+@want something is amiss
+@cap 900
+yn-default n
+setup
+key ^V
+line 47
+key ^V
+line 47
+jump inv
+probe
+log on
+key r
+yn c
+key a
+yn d
+yn y
+key a
+yn b
+key a
+yn a
+key s
+log off
+probe

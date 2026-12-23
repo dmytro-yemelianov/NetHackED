@@ -1,0 +1,15 @@
+; mu-drum-quake-empty: the hero improvises on uncursed drum of earthquake (0:0)
+@turns
+@want ^cmd key a
+yn-default n
+setup
+probe
+log on
+key a
+yn $
+key m
+key s
+key m
+key s
+log off
+probe

@@ -1,0 +1,14 @@
+; db-break-port-both: the hero in the portcullis, a jackal on the span; zapped down
+@turns
+@want (collapses into the moat|falls into the moat)
+yn-default n
+setup
+jump 12 5
+probe
+log on
+key z
+yn $
+yn >
+key s
+log off
+probe

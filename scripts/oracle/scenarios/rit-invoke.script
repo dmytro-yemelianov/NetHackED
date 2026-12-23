@@ -1,0 +1,30 @@
+; rit-invoke: the Candelabrum lit, the Bell rung and the Book read on the vibrating square: mkinvokearea
+@turns
+@endgame
+@seed 1001
+@retry 1
+@want walls around you begin to bend and crumble
+@cap 900
+yn-default n
+setup
+key ^V
+line 47
+key ^V
+line 47
+jump inv
+probe
+log on
+key a
+yn d
+yn y
+key a
+yn b
+key a
+yn a
+key r
+yn c
+key s
+key s
+key s
+log off
+probe

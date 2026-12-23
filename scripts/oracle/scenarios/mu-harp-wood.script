@@ -1,0 +1,16 @@
+; mu-harp-wood: the hero improvises on uncursed wooden harp
+@turns
+@want ^cmd key a
+yn-default n
+setup
+probe
+log on
+key a
+yn $
+yn y
+key m
+key s
+key m
+key s
+log off
+probe

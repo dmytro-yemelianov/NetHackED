@@ -1,0 +1,2 @@
+-- pl-air: twenty turns on the Plane of Air with a jackal and a dagger by the hero
+--@include plane

@@ -177,7 +177,9 @@ impl Loader {
             // M6b: a level trace's other lines, compared from the line itself (oracle/levels)
             Some(
                 "mark" | "drawhash" | "dgn" | "flags2" | "exclusion" | "roomx" | "subroom"
-                | "bridge" | "buried",
+                | "bridge" | "buried"
+                // M6c: tests/all/oracle_endgame.rs reads them from the line itself
+                | "endgame" | "bubbles",
             ) => {}
             other => panic!("unknown level line {other:?}"),
         }

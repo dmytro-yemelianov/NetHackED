@@ -1,0 +1,16 @@
+; mu-horn-tooled: the hero improvises on uncursed tooled horn
+@turns
+@want ^cmd key a
+yn-default n
+setup
+probe
+log on
+key a
+yn $
+yn y
+key m
+key s
+key m
+key s
+log off
+probe

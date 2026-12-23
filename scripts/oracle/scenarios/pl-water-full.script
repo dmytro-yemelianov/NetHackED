@@ -1,0 +1,34 @@
+; pl-water-full: a jackal on every air square of the Plane of Water: a bubble with no room
+@turns
+@endgame
+@want ^level bubbles 
+@cap 3000
+@timeout 60
+@reseed
+@retry 30
+yn-default n
+setup
+line nothing
+key P
+yn b
+yn l
+key ^V
+line ?
+pickrow  water:
+crowd jackal
+key ^G
+line jackal
+key d
+yn c
+probe
+log on
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+log off
+probe

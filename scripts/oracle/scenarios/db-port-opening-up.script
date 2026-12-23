@@ -1,0 +1,14 @@
+; db-port-opening-up: the hero in the portcullis zaps opening up
+@turns
+@want ^cmd key z
+yn-default n
+setup
+jump 12 5
+probe
+log on
+key z
+yn $
+yn <
+key s
+log off
+probe

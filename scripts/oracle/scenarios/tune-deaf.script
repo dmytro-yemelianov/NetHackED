@@ -1,0 +1,20 @@
+; tune-deaf: a deaf hero plays a wrong tune by the bridge
+@turns
+@endgame
+@want ^cmd line ACBFG
+yn-default n
+key ^V
+line castle
+setup
+jump 10 5
+set tune ABCDE
+set deaf 40
+probe
+log on
+key a
+yn $
+yn n
+line ACBFG
+key s
+log off
+probe

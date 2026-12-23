@@ -1,0 +1,19 @@
+; tune-right-open: the right tune opens the closed bridge
+@turns
+@endgame
+@want drawbridge (coming|going) down
+yn-default n
+key ^V
+line castle
+setup
+jump 10 5
+set tune ABCDE
+probe
+log on
+key a
+yn $
+yn n
+line ABCDE
+key s
+log off
+probe

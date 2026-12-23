@@ -1,0 +1,14 @@
+; db-port-locking-down: the hero in the portcullis zaps locking down
+@turns
+@want drawbridge (coming|going) up
+yn-default n
+setup
+jump 12 5
+probe
+log on
+key z
+yn $
+yn >
+key s
+log off
+probe
