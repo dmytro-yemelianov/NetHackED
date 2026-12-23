@@ -11,16 +11,16 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
 | done | 2228 | 1704 | 524 | 18,301 | 64 | 533 |
-| M6b | 338 | 65 | 273 | 9,305 | 11 | 21 |
+| M6b | 338 | 63 | 275 | 9,359 | 11 | 19 |
 | M6c | 72 | 18 | 54 | 2,144 | 11 | 18 |
 | M7 | 990 | 366 | 624 | 28,173 | 260 | 184 |
 | M8 | 262 | 28 | 234 | 10,120 | 19 | 31 |
-| ui | 1185 | 61 | 1124 | 32,607 | 9 | 47 |
-| **all** | 5075 | 2242 | 2833 | 100,650 | 374 | 834 |
+| ui | 1185 | 62 | 1123 | 32,598 | 9 | 47 |
+| **all** | 5075 | 2241 | 2834 | 100,695 | 374 | 832 |
 
 ## The plan's tree (M6b)
 
-415 functions on the cards' **Ports** lines, 9 ported; 27 calls their Rust does not make and no marker excuses (15 observable, the rest silent; silent ones in italics); 28 unported functions they reach (1,397 C lines), 0 of them without an owner.
+415 functions on the cards' **Ports** lines, 8 ported; 27 calls their Rust does not make and no marker excuses (15 observable, the rest silent; silent ones in italics); 28 unported functions they reach (1,397 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -99,7 +99,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### G1
 
-94 ports, 0 ported, 0 missing calls, 177 unported functions reached.
+94 ports, 0 ported, 0 missing calls, 183 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -120,6 +120,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | sp_lev.c `get_table_objclass` | 1 | `l_obj_new_readobjnam` | 10 | M6b card L4 |
 | sp_lev.c `get_table_objtype` | 1 | `l_obj_new_readobjnam` | 9 | M6b card L4 |
 | sp_lev.c `link_doors_rooms` | 1 | `load_special` | 21 | M6b card L1 |
+| sp_lev.c `lspo_altar` | 1 | `nhl_init` (table) | 36 | M6b card L3 |
 | sp_lev.c `lspo_corridor` | 1 | `nhl_init` (table) | 26 | M6b card L3 |
 | sp_lev.c `lspo_door` | 1 | `nhl_init` (table) | 64 | M6b card L3 |
 | sp_lev.c `lspo_drawbridge` | 1 | `nhl_init` (table) | 44 | M6b card L2 |
@@ -143,6 +144,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | sp_lev.c `lspo_random_corridors` | 1 | `nhl_init` (table) | 17 | M6b card L3 |
 | sp_lev.c `lspo_region` | 1 | `nhl_init` (table) | 132 | M6b card L2 |
 | sp_lev.c `lspo_replace_terrain` | 1 | `nhl_init` (table) | 93 | M6b card L2 |
+| sp_lev.c `lspo_reset_level` | 1 | `nhl_init` (table) | 18 | M6b card L1 |
 | sp_lev.c `lspo_room` | 1 | `nhl_init` (table) | 89 | M6b card L3 |
 | sp_lev.c `lspo_stair` | 1 | `nhl_init` (table) | 4 | M6b card L3 |
 | sp_lev.c `lspo_teleport_region` | 1 | `nhl_init` (table) | 18 | M6b card L2 |
@@ -200,6 +202,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | selvar.c `selection_iterate` | 2 | `lspo_region` | 18 | M6b card E1 |
 | selvar.c `set_selection_floodfillchk` | 2 | `ensure_way_out` | 4 | M6b card E1 |
 | sp_lev.c `add_doors_to_room` | 2 | `lspo_region` | 12 | M6b card L2 |
+| sp_lev.c `create_altar` | 2 | `lspo_altar` | 41 | M6b card L3 |
 | sp_lev.c `create_corridor` | 2 | `lspo_corridor` | 55 | M6b card L3 |
 | sp_lev.c `create_door` | 2 | `lspo_door` | 93 | M6b card L3 |
 | sp_lev.c `create_object` | 2 | `lspo_object` | 248 | M6b card L4 |
@@ -214,7 +217,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | sp_lev.c `flip_visuals` | 2 | `flip_level` | 38 | M6b card L1 |
 | sp_lev.c `floodfillchk_match_accessible` | 2 | `ensure_way_out` (callback) | 6 | M6b card L2 |
 | sp_lev.c `generate_way_out_method` | 2 | `ensure_way_out` | 69 | M6b card L1 |
-| sp_lev.c `get_table_align` | 2 | `lspo_monster` | 15 | M6b card L4 |
+| sp_lev.c `get_table_align` | 2 | `lspo_altar` | 15 | M6b card L4 |
 | sp_lev.c `get_table_buc` | 2 | `lspo_object` | 11 | M6b card L4 |
 | sp_lev.c `get_table_int_or_random` | 2 | `lspo_object` | 31 | M6b card L4 |
 | sp_lev.c `get_table_monclass` | 2 | `lspo_monster` | 10 | M6b card L4 |
@@ -267,7 +270,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | selvar.c `sel_flood_havepoint` | 3 | `selection_floodfill` | 14 | M6b card E1 |
 | selvar.c `selection_recalc_bounds` | 3 | `selection_getbounds` | 67 | M6b card E1 |
 | selvar.c `selection_rndcoord` | 3 | `generate_way_out_method` | 35 | M6b card E1 |
-| sp_lev.c `get_free_room_loc` | 3 | `create_trap` | 20 | M6b card L3 |
+| sp_lev.c `get_free_room_loc` | 3 | `create_altar` | 20 | M6b card L3 |
 | sp_lev.c `good_stair_loc` | 3 | `l_create_stairway` (callback) | 6 | M6b card L3 |
 | sp_lev.c `match_maptyps` | 3 | `mapfrag_match` | 8 | M6b card L2 |
 | sp_lev.c `maze1xy` | 3 | `fill_empty_maze` | 17 | M6b card L1 |
@@ -275,10 +278,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | sp_lev.c `search_door` | 3 | `create_corridor` | 49 | M6b card L3 |
 | sp_lev.c `sel_set_wall_property` | 3 | `set_wallprop_in_selection` (callback) | 10 | M6b card L2 |
 | sp_lev.c `shared_with_room` | 3 | `maybe_add_door` | 18 | M6b card L1 |
+| sp_lev.c `sp_amask_to_amask` | 3 | `create_altar` | 15 | M6b card L4 |
+| dungeon.c `induced_align` | 4 | `sp_amask_to_amask` | 16 | M6b card D1 |
 | extralev.c `corr` | 4 | `roguejoin` | 8 | M6b card M2 |
 | mkmaze.c `mv_bubble` | 4 | `mk_bubble` | 156 | M6b card M1 |
 | mkobj.c `mksobj_migr_to_species` | 4 | `migr_booty_item` | 13 | M6b card X1 |
 | sp_lev.c `get_room_loc` | 4 | `get_free_room_loc` | 19 | M6b card L3 |
+| sp_lev.c `noncoalignment` | 4 | `sp_amask_to_amask` | 9 | M6b card L4 |
 | mon.c `elemental_clog` | 5 | `mv_bubble` | 73 | M8 |
 
 ### I1
@@ -295,7 +301,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### L1
 
-28 ports, 1 ported, 0 missing calls, 44 unported functions reached.
+28 ports, 0 ported, 0 missing calls, 44 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -388,7 +394,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### L3
 
-35 ports, 2 ported, 0 missing calls, 23 unported functions reached.
+35 ports, 1 ported, 0 missing calls, 23 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -529,7 +535,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### S2
 
-6 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+6 ports, 1 ported, 0 missing calls, 0 unported functions reached.
 
 ### V1
 
@@ -703,8 +709,7 @@ Silent calls are in italics.
 | dothrow.c `throwit` | *`autoreturn_weapon`*, *`on_level`* |
 | dothrow.c `will_hurtle` | *`isok`* |
 | dungeon.c `Can_fall_thru` | *`on_level`* |
-| dungeon.c `Can_rise_up` | *`ledger_no`*, *`on_level`* |
-| dungeon.c `Invocation_lev` | *`In_hell`* |
+| dungeon.c `Can_rise_up` | *`on_level`* |
 | dungeon.c `Is_branchlev` | *`on_level`* |
 | dungeon.c `builds_up` | *`on_level`* |
 | dungeon.c `ceiling` | *`on_level`* |

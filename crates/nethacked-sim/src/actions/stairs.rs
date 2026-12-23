@@ -176,7 +176,7 @@ impl SimulationWorld {
     pub(crate) fn unpack_level(&mut self, branch: BranchId, depth: usize) -> Vec<GameEvent> {
         self.clear_level_structures();
         self.register_existing_artifacts();
-        self.oinit(); // C (mklev.c:1264, sp_lev.c:6007, do.c:1713): on every arrival, before the fill
+        self.oinit(); // C (mklev.c:1264, do.c:1713): on every arrival, before the fill
         let mut events = Vec::new();
         let target_key = (branch, depth);
         self.restore_worms(target_key); // C getlev's rest_worm; a new level has none

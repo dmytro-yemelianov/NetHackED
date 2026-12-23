@@ -17,6 +17,11 @@ impl Clone for StubLog {
     }
 }
 
+/// The first line of the body of a stub that has no world to report to (a
+/// function of a selection or of a map fragment): nothing.
+#[inline(always)]
+pub(crate) fn entered_stub(_name: &'static str) {}
+
 impl SimulationWorld {
     /// The first line of every stub's body. `name` is the C function.
     #[cfg(feature = "oracle")]

@@ -15,7 +15,13 @@ impl SimulationWorld {
     /// the Amulet, the deepest level reached.
     // C: dungeon.c level_difficulty
     pub(crate) fn level_difficulty(&self, branch: BranchId, level: usize) -> i32 {
-        let res = if branch == BranchId::ElementalPlanes {
+        let res = if let Some(d) = self.made_dungeon() {
+            let lev = nethacked_arena::DLevel {
+                dnum: branch as i16,
+                dlevel: level as i16,
+            };
+            self.made_difficulty(d, lev)
+        } else if branch == BranchId::ElementalPlanes {
             // C In_endgame: depth(&sanctum_level) + u.ulevel / 2
             level_depth(BranchId::Gehennom, SANCTUM_DEPTH) + self.hero_level() as i32 / 2
         } else if self.hero_has_amulet() {
@@ -37,6 +43,20 @@ impl SimulationWorld {
         }
     }
 
+    /// `level_difficulty`'s depth of a made dungeon, before the ring of aggravate monster.
+    // C: dungeon.c level_difficulty
+    fn made_difficulty(&self, d: &crate::dungeon::Dungeon, lev: nethacked_arena::DLevel) -> i32 {
+        if lev.dnum == d.topology.astral_level.dnum {
+            d.depth(d.topology.sanctum_level) + self.hero_level() as i32 / 2
+        } else if self.hero_has_amulet() {
+            d.deepest_lev_reached(false)
+        } else if d.builds_up(lev) {
+            d.depth(lev) + 2 * i32::from(d.def(lev).entry_lev - lev.dlevel + 1)
+        } else {
+            d.depth(lev)
+        }
+    }
+
     /// [`Self::level_difficulty`] of the level the hero is on.
     // C: dungeon.c level_difficulty
     pub(crate) fn hero_level_difficulty(&self) -> i32 {
@@ -48,6 +68,9 @@ impl SimulationWorld {
     /// Quest, which is no way down but a way home.
     // C: dungeon.c deepest_lev_reached
     pub(crate) fn deepest_lev_reached(&self, noquest: bool, branch: BranchId, level: usize) -> i32 {
+        if let Some(d) = self.made_dungeon() {
+            return d.deepest_lev_reached(noquest);
+        }
         let left = self.stored_levels.iter().map(|&(at, _)| at);
         left.chain([(branch, level)])
             .filter(|&(branch, _)| !(noquest && branch == BranchId::Quest))

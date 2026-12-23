@@ -60,7 +60,7 @@ impl SimulationWorld {
         rtype: i8,
         special: bool,
     ) {
-        let k = self.mklev_globals.subrooms.len();
+        let k = self.level.subrooms.len();
         let room = self.do_room_or_subroom(
             MAXNROFROOMS + 1 + k,
             (lowx, lowy, hix, hiy),
@@ -69,8 +69,7 @@ impl SimulationWorld {
             special,
             false,
         );
-        self.mklev_globals.subrooms.push(room);
-        self.mklev_globals.nsubroom += 1;
+        self.level.subrooms.push(room);
         let parent = &mut self.level.rooms[proom];
         parent.sbrooms[parent.nsubrooms as usize] = k as i8;
         parent.nsubrooms += 1;

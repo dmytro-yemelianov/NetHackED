@@ -1070,6 +1070,7 @@ dependencies = [
  "nethacked-data",
  "nethacked-dungeon",
  "nethacked-i18n",
+ "nethacked-lua",
  "nethacked-sim",
  "nethacked-types",
  "proptest",

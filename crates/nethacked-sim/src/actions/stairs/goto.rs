@@ -10,7 +10,6 @@ use nethacked_types::{BranchId, TrapRecord, TrapType};
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
 use crate::sight::UTrapType;
-use crate::terrain::dunlevs_in_dungeon;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
 /// How the hero comes to the level: C `goto_level`'s arguments.
@@ -106,7 +105,7 @@ impl SimulationWorld {
     ) {
         // the engine's `depth` of a branch is C's `dunlev(newlevel)`
         // C: dungeon.c dunlev
-        let depth = depth.min(dunlevs_in_dungeon(branch));
+        let depth = depth.min(self.dunlevs_in_dungeon(branch));
         let left = Left {
             up,
             newdungeon: branch != self.current_branch,

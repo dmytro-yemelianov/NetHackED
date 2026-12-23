@@ -243,8 +243,8 @@ Wwalking = { rust = "self.wwalking()", type = "bool", seen = "crates/nethacked-s
 "iflags.suppress_price" = { rust = "self.move_ctx.suppress_price", place = true, seen = "crates/nethacked-sim/src/world/hero_ctx.rs suppress_price" }
 "gs.smeq" = { rust = "self.mklev_globals.smeq", place = true, seen = "crates/nethacked-sim/src/world/hero_ctx.rs smeq" }
 "gm.made_branch" = { rust = "self.mklev_globals.made_branch", place = true, type = "bool", seen = "crates/nethacked-sim/src/world/hero_ctx.rs made_branch" }
-"gn.nsubroom" = { rust = "self.mklev_globals.nsubroom", place = true, seen = "crates/nethacked-sim/src/world/hero_ctx.rs nsubroom" }
-"gs.subrooms" = { rust = "self.mklev_globals.subrooms", place = true, seen = "crates/nethacked-sim/src/world/hero_ctx.rs subrooms" }
+"gn.nsubroom" = { rust = "self.level.subrooms.len()", seen = "crates/nethacked-dungeon/src/level.rs subrooms" }
+"gs.subrooms" = { rust = "self.level.subrooms", place = true, seen = "crates/nethacked-dungeon/src/level.rs subrooms" }
 "svn.nroom" = { rust = "self.level.nroom", place = true, seen = "crates/nethacked-dungeon/src/level.rs nroom" }
 "gd.doorindex" = { rust = "self.level.doors.len()", seen = "crates/nethacked-dungeon/src/level.rs doors" }
 "gb.billobjs" = { rust = "self.level.billobjs", place = true, seen = "crates/nethacked-dungeon/src/level.rs billobjs" }
@@ -258,7 +258,7 @@ TRAVP_GUESS = { rust = "TRAVP_GUESS", seen = "crates/nethacked-sim/src/travel.rs
 # From the `map:` lines of report L1L2
 "levl[x][y].lit" = { rust = "self.level.lit", seen = "crates/nethacked-dungeon/src/level.rs lit" }
 ubirthday = { rust = "self.seed", seen = "crates/nethacked-sim/src/world.rs seed" }
-"svl.level.flags.has_vault" = { rust = "self.level.flags.has_vault", seen = "crates/nethacked-dungeon/src/level.rs has_vault" }
+"svl.level.flags.has_vault" = { rust = "self.level.flags.has_vault", seen = "crates/nethacked-dungeon/src/level_flags.rs has_vault" }
 # From the `map:` lines of report T1V1
 moves = { rust = "self.scheduler.turn", seen = "crates/nethacked-sim/src/priest/enter.rs intemple" }
 "u.uundetected" = { rust = "self.plight.uundetected", seen = "crates/nethacked-sim/src/vault/arrive.rs guard_stays" }

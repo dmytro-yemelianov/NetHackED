@@ -25,6 +25,9 @@ impl SimulationWorld {
     /// branch.
     // C: dungeon.c Is_botlevel
     pub(crate) fn is_botlevel(&self) -> bool {
+        if let Some(d) = self.made_dungeon() {
+            return d.is_botlevel(self.u_uz());
+        }
         self.cur_depth() == depth_range(self.current_branch).1
     }
 
@@ -69,13 +72,17 @@ impl SimulationWorld {
     /// hero's dungeon, or in the one above it for a depth above its first.
     // C: dungeon.c get_level
     pub(crate) fn get_level(&self, levnum: i32) -> (BranchId, usize) {
+        if let Some(d) = self.made_dungeon() {
+            let lev = d.get_level(self.u_uz(), levnum);
+            return (BranchId::ALL[lev.dnum as usize], lev.dlevel as usize);
+        }
         let b = self.current_branch;
         if levnum <= 0 {
             return (b, self.depth);
         }
         let (_, bottom) = depth_range(b);
         if levnum > bottom {
-            let last = (1..=dunlevs_in_dungeon(b)).find(|l| level_depth(b, *l) == bottom);
+            let last = (1..=self.dunlevs_in_dungeon(b)).find(|l| level_depth(b, *l) == bottom);
             return (b, last.unwrap_or(self.depth));
         }
         let mut dgn = b;
@@ -86,7 +93,7 @@ impl SimulationWorld {
             });
             dgn = parent.map_or(BranchId::DungeonsOfDoom, |p| p.branch);
         }
-        let level = (1..=dunlevs_in_dungeon(dgn)).find(|l| level_depth(dgn, *l) == levnum);
+        let level = (1..=self.dunlevs_in_dungeon(dgn)).find(|l| level_depth(dgn, *l) == levnum);
         (dgn, level.unwrap_or(1))
     }
 }

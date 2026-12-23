@@ -98,8 +98,7 @@ impl SimulationWorld {
     /// C `clear_level_structures()`: a level of rock with no rooms, doors, stairs or flags.
     // C: mklev.c clear_level_structures
     pub fn clear_level_structures(&mut self) {
-        // not modelled: free_exclusions, reset_xystart_size and lev_message of
-        // the special levels (M6b)
+        // not modelled: reset_xystart_size and lev_message of the special levels (G1)
         // not modelled: `In_hell`, the level's temperature (M6c)
         self.clear_regions();
         self.level = DungeonLevel::new_solid(Tile::Stone);

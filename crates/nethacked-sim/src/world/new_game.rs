@@ -84,19 +84,29 @@ impl SimulationWorld {
             attack: Default::default(),
             worms: Default::default(),
             stored_worms: Vec::new(),
+            dungeon: Default::default(),
+            lev_message: None,
+            achieveo: Default::default(),
+            making: None,
             carry: Default::default(),
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };
-        sim.newgame_level(player_id);
-        sim.scheduler.turn = 0; // C's moves until u_init_role (u_init.c:645)
-        sim.makedog(config.pettype, &mut Vec::new()); // C allmain.c:814
-        sim.scheduler.turn = 1;
-        sim.u_init_inventory();
-        sim.skill_init();
-        sim.u_init();
-        sim.newgame_end();
+        sim.newgame(player_id, &config);
         sim
+    }
+
+    /// What follows the empty world: the first level, the pet and the hero's things.
+    // C: allmain.c newgame
+    fn newgame(&mut self, player_id: ActorId, config: &CharacterConfig) {
+        self.newgame_level(player_id);
+        self.scheduler.turn = 0; // C's moves until u_init_role (u_init.c:645)
+        self.makedog(config.pettype, &mut Vec::new()); // C allmain.c:814
+        self.scheduler.turn = 1;
+        self.u_init_inventory();
+        self.skill_init();
+        self.u_init();
+        self.newgame_end();
     }
 
     /// The first level: `mklev` with the hero nowhere, then her on the stairs, their monster beside.

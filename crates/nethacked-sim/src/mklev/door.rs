@@ -146,7 +146,7 @@ impl SimulationWorld {
             }
         };
         let nroom = self.level.rooms.len();
-        let subrooms = self.mklev_globals.subrooms.iter_mut();
+        let subrooms = self.level.subrooms.iter_mut();
         let all = self.level.rooms.iter_mut().chain(subrooms).enumerate();
         all.filter(|(i, _)| room_index(*i, nroom) != aroom)
             .for_each(|(_, broom)| later(broom));
@@ -155,11 +155,7 @@ impl SimulationWorld {
 
     /// C `svr.rooms[idx]` to change, or past `MAXNROFROOMS` a subroom.
     fn mkroom_mut(&mut self, idx: usize) -> &mut Room {
-        if idx <= MAXNROFROOMS {
-            &mut self.level.rooms[idx]
-        } else {
-            &mut self.mklev_globals.subrooms[idx - MAXNROFROOMS - 1]
-        }
+        self.level.room_mut(idx).expect("a room of the level")
     }
 
     /// C `okdoor(x, y)`: a door may go in the wall at `x, y`, which has a way through next to

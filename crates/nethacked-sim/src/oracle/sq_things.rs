@@ -82,7 +82,7 @@ impl Loader {
         self.world
             .level
             .engravings
-            .insert(c, Engraving { text, medium });
+            .insert(c, Engraving::new(text, medium));
         for k in ["guardobjects", "nowipeout", "time"] {
             self.skip("sq", &format!("engr.{k}"));
         }

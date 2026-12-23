@@ -12,6 +12,7 @@ nethacked-arena = { path = "../nethacked-arena" }
 nethacked-dungeon = { path = "../nethacked-dungeon" }
 nethacked-core = { path = "../nethacked-core" }
 nethacked-data = { path = "../nethacked-data" }
+nethacked-lua = { path = "../nethacked-lua" }
 nethacked-i18n = { path = "../nethacked-i18n" }
 rand = "0.9"
 rand_chacha = { version = "0.9", features = ["serde"] }

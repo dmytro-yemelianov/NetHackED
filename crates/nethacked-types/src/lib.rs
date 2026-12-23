@@ -13,6 +13,8 @@ pub use skill_tree::SkillTree;
 mod branch_id;
 pub use branch_id::{BranchCoord, BranchId};
 mod coord_iter;
+mod level_region;
+pub use level_region::LevelRegionType;
 mod tile;
 mod tile_altar;
 mod tile_bridge;
