@@ -6,32 +6,7 @@ use nethacked_types::{Coord, TrapType, COLNO, ROWNO};
 use crate::monmove::isok;
 use crate::splev::selection::Selection;
 use crate::trap::{pits::is_hole, undestroyable_trap};
-use crate::world::{NhRect, SimulationWorld};
-
-/// An empty selection of the whole level. E1 has it as a method.
-// C: selvar.c selection_new
-fn selection_new() -> Selection {
-    Selection {
-        wid: COLNO as i32,
-        hei: ROWNO as i32,
-        bounds_dirty: false,
-        bounds: NhRect {
-            lx: COLNO as i16,
-            ly: ROWNO as i16,
-            hx: 0,
-            hy: 0,
-        },
-        map: vec![1; COLNO * ROWNO],
-    }
-}
-
-/// Whether the square is in the selection. E1 has it as a method.
-// C: selvar.c selection_getpoint
-fn getpoint(sel: &Selection, x: i32, y: i32) -> bool {
-    let inside = x >= 0 && y >= 0 && x < sel.wid && y < sel.hei;
-    let i = (sel.wid * y + x) as usize;
-    inside && sel.map.get(i).is_some_and(|&c| c != 1)
-}
+use crate::world::SimulationWorld;
 
 impl SimulationWorld {
     fn accessible_square(&self, c: Coord) -> bool {
@@ -48,9 +23,9 @@ impl SimulationWorld {
             let (Some(wall), Some(beyond)) = (isok(wx, wy), isok(bx, by)) else {
                 continue;
             };
-            if !getpoint(ov, wx, wy)
+            if 0 == ov.selection_getpoint(wx, wy)
                 && self.level.get_tile(wall).is_wall()
-                && getpoint(ov, bx, by)
+                && ov.selection_getpoint(bx, by) != 0
                 && self.accessible_square(beyond)
             {
                 self.wall_to_sdoor(wall);
@@ -72,7 +47,7 @@ impl SimulationWorld {
             K::SCR_TELEPORTATION,
             K::RIN_TELEPORTATION,
         ];
-        let mut ov2 = selection_new();
+        let mut ov2 = Selection::selection_new();
         ov2.selection_floodfill(self, nx, ny, true);
         let mut ov3 = ov2.selection_clone();
         while let Some(c) = ov3.selection_rndcoord(self, true) {
@@ -103,7 +78,7 @@ impl SimulationWorld {
     /// Every part of the level that no stairs, hole, portal or door leads out of gets a way out.
     // C: sp_lev.c ensure_way_out
     pub fn ensure_way_out(&mut self) {
-        let mut ov = selection_new();
+        let mut ov = Selection::selection_new();
         self.set_selection_floodfillchk(SimulationWorld::floodfillchk_match_accessible);
         let dnum = self.u_uz().dnum;
         for stway in self.level.stairs.iter().filter(|s| s.tolev.0 == dnum) {
@@ -112,14 +87,15 @@ impl SimulationWorld {
         for ttmp in self.level.traps.values() {
             let (x, y) = (ttmp.coord.x as i32, ttmp.coord.y as i32);
             if (undestroyable_trap(ttmp.trap_type) || is_hole(ttmp.trap_type))
-                && !getpoint(&ov, x, y)
+                && 0 == ov.selection_getpoint(x, y)
             {
                 ov.selection_floodfill(self, x, y, true);
             }
         }
         let squares = || (1..COLNO).flat_map(|x| (0..ROWNO).map(move |y| (x, y)));
         while let Some((x, y)) = squares().find(|&(x, y)| {
-            self.accessible_square(Coord::new_unchecked(x, y)) && !getpoint(&ov, x as i32, y as i32)
+            self.accessible_square(Coord::new_unchecked(x, y))
+                && 0 == ov.selection_getpoint(x as i32, y as i32)
         }) {
             let (x, y) = (x as i32, y as i32);
             // C comes back to the same square for ever when it found no way
@@ -149,9 +125,9 @@ mod tests {
             }
             w.level.set_tile(at(23, 10), Tile::VWALL);
             w.level.set_wall_info(at(23, 10), info);
-            let mut ov = selection_new();
+            let mut ov = Selection::selection_new();
             assert!(!w.sdoor_beside(24, 10, &ov), "nothing has a way out");
-            ov.map[COLNO * 10 + 22] = 2;
+            ov.selection_setpoint(22, 10, 1);
             assert!(!w.sdoor_beside(25, 10, &ov), "the wall is too far");
             assert!(w.sdoor_beside(24, 10, &ov));
             let door = Tile::SecretDoor {

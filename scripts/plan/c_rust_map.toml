@@ -736,6 +736,14 @@ single_level_branch = { rust = "self.single_level_branch({0})", seen = "crates/n
 at_dgn_entrance = { rust = "self.at_dgn_entrance({0})", seen = "crates/nethacked-sim/src/dungeon/levels.rs at_dgn_entrance" }
 avoid_ceiling = { rust = "self.avoid_ceiling()", seen = "crates/nethacked-sim/src/dungeon/queries.rs avoid_ceiling" }
 induced_align = { rust = "self.induced_align({0})", seen = "crates/nethacked-sim/src/dungeon/travel.rs induced_align" }
+# From the `map:` lines of report L1
+get_level_extends = { rust = "self.get_level_extends()", seen = "crates/nethacked-sim/src/mklev/minerals.rs get_level_extends" }
+undestroyable_trap = { rust = "undestroyable_trap({0})", seen = "crates/nethacked-sim/src/trap/make.rs undestroyable_trap" }
+set_door_orientation = { rust = "self.set_door_orientation({0}, {1})", seen = "crates/nethacked-sim/src/splev/frame/doors.rs set_door_orientation" }
+flip_level = { rust = "self.flip_level({0}, {1})", seen = "crates/nethacked-sim/src/splev/frame/flip.rs flip_level" }
+wallify_map = { rust = "self.wallify_map({0}, {1}, {2}, {3})", seen = "crates/nethacked-sim/src/splev/frame/finish.rs wallify_map" }
+flip_worm_segs_vertical = { rust = "self.flip_worm_segs_vertical({0}, {1}, {2})", seen = "crates/nethacked-sim/src/worm/segs.rs flip_worm_segs_vertical" }
+flip_worm_segs_horizontal = { rust = "self.flip_worm_segs_horizontal({0}, {1}, {2})", seen = "crates/nethacked-sim/src/worm/segs.rs flip_worm_segs_horizontal" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle
