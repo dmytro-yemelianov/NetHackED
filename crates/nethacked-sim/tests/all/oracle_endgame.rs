@@ -1,7 +1,6 @@
 //! M6c O1: the loader of the endgame traces' own lines, `level endgame` and
-//! `level bubbles` (scripts/oracle/oraclestate.h orc_endgame). The engine
-//! holds neither the bubbles nor the passtune yet (card X1): the worlds these
-//! lines fill wait for it, and a port reads them from here.
+//! `level bubbles` (scripts/oracle/oraclestate.h orc_endgame). The world gets
+//! them from oracle/endgame.rs; a test that compares a later line reads it here.
 
 use nethacked_sim::oracle::{self, world_from_trace, StateLine, Trace, TraceEvent};
 
@@ -131,4 +130,26 @@ fn the_tune_the_hero_has_heard_is_read_from_the_lines() {
     assert_eq!(heard("tune-wrong-both"), Some(1));
     assert_eq!(heard("tune-long"), Some(2));
     assert_eq!(endgame_of(&oracle::load("tune-long"))[0].tune, "ABCDE");
+}
+
+/// The first block's lines are in the world the replay starts from.
+#[test]
+fn the_world_of_a_trace_has_its_tune_its_events_and_its_bubbles() {
+    let long = oracle::load("tune-long");
+    let w = world_from_trace(&long);
+    let first = &endgame_of(&long)[0];
+    assert_eq!(w.dungeon.tune, first.tune);
+    assert_eq!(i64::from(w.plight.uevent.uheard_tune), first.uheard);
+    let water = oracle::load("pl-water");
+    let w = world_from_trace(&water);
+    let first = &bubbles_of(&water)[0];
+    assert_eq!(w.water.up, first.up);
+    assert_eq!(w.level.bubbles.len(), first.list.len());
+    for (got, want) in w.level.bubbles.iter().zip(&first.list) {
+        assert_eq!((i64::from(got.x), i64::from(got.y)), want.at);
+        assert_eq!((i64::from(got.dx), i64::from(got.dy)), want.drift);
+        assert_eq!(i64::from(got.bm[0]), want.width);
+        let rows: Vec<i64> = got.bm[2..].iter().map(|r| i64::from(*r)).collect();
+        assert_eq!(rows, want.rows);
+    }
 }
