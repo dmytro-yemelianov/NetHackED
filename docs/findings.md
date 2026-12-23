@@ -1052,10 +1052,13 @@ Wave 2 of M6b (`m6b-gate-1`..`cb39fc29`), read by one agent a part (the cutover,
 
 | Id | Where | Claim | Severity | State |
 |---|---|---|---|---|
-| GR24-1 | crates/nethacked-sim/src/actions/wand.rs | A wand of striking destroys a raised drawbridge from its span and stops there; in C a raised span is no target and the bolt flies on. | medium (in part) | open (gate 2 repair) |
-| GR24-2 | crates/nethacked-sim/src/actions/stairs.rs | A vault guard parked at column 0 is taken for a companion of the hero: he is not stored with his level, turns up on the next one, and his corridor is not cleaned up. | medium | open (gate 2 repair) |
-| GR24-3 | crates/nethacked-sim/src/actions/hero_step.rs | What the hero first sees on the step that takes her off the level (trap door, level teleporter, portal) is not in the stored map nor in the overview. The NO_CALL reason of `newsym` is untrue for that step. | medium | open (gate 2 repair) |
-| GR24-4 | crates/nethacked-sim/src/actions/stairs/goto.rs | A hero killed by the fall on the stairs still completes the arrival, with its draws and lines. | low | open (gate 2 repair) |
-| GR24-5 | crates/nethacked-sim/src/overview/chain.rs | The overview keeps a branch as an index into a list that is reordered when the portal of Fort Ludios is made: later branches are then named wrongly, also in the save. | medium | open (gate 2 repair) |
+| GR24-1 | crates/nethacked-sim/src/actions/wand.rs | A wand of striking destroys a raised drawbridge from its span and stops there; in C a raised span is no target and the bolt flies on. | medium (in part) | fixed (R2, 42fc48cf) |
+| GR24-2 | crates/nethacked-sim/src/actions/stairs.rs | A vault guard parked at column 0 is taken for a companion of the hero: he is not stored with his level, turns up on the next one, and his corridor is not cleaned up. | medium | fixed (R2, 42fc48cf) |
+| GR24-3 | crates/nethacked-sim/src/actions/hero_step.rs | What the hero first sees on the step that takes her off the level (trap door, level teleporter, portal) is not in the stored map nor in the overview. The NO_CALL reason of `newsym` is untrue for that step. | medium | fixed (R2, 42fc48cf) |
+| GR24-4 | crates/nethacked-sim/src/actions/stairs/goto.rs | A hero killed by the fall on the stairs still completes the arrival, with its draws and lines. | low | fixed (R2, 42fc48cf) |
+| GR24-5 | crates/nethacked-sim/src/overview/chain.rs | The overview keeps a branch as an index into a list that is reordered when the portal of Fort Ludios is made: later branches are then named wrongly, also in the save. | medium | fixed (R2, 42fc48cf) |
 | GR24-6 | crates/nethacked-py/src/lib.rs | Python and the arena take the number within the branch for the depth: the reward can be farmed on the Mines stairs, and squares of two branches count as one. | medium (in part) | open (A1) |
 | GR24-7 | crates/nethacked-sim/src/overview/by_name.rs | A Ukrainian game shows the Ukrainian name of a dungeon, but the level teleport takes only the English one. No difference from C. | low (in part) | open (M8, with typed names in wishes) |
+| GR24-8 | crates/nethacked-sim/src/actions/movement.rs | After a swap with a pet C calls `spoteffects(TRUE)`; the engine does not, so that step has no trap, no autopickup and no entry into a room. Found by the repair. | medium | open (gate 2 repair) |
+| GR24-9 | crates/nethacked-sim/src/actions/wand/bolt.rs | The bolt of striking stops at a door it broke; C's flies on. Found by the repair. | low | open (gate 2 repair) |
+| GR24-10 | crates/nethacked-sim/src/actions/items.rs | The spell of force bolt breaks no drawbridge and no door. Found by the repair. | low | open (M7, spells) |
