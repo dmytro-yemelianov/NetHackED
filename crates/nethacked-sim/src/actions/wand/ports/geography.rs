@@ -27,7 +27,7 @@ pub enum Disclosure {
     OpensOrLocks(Coord),
     /// A wand of striking broke the closed door here (`bhit`).
     DoorBroken(Coord),
-    /// A wand of striking destroyed a drawbridge (`zap_map`).
+    /// A wand of striking destroyed a drawbridge, whose span or portcullis this is (`zap_map`).
     DrawbridgeDestroyed(Coord),
     /// A ray of cold passed the water, the lava or the ice here: the caller
     /// does what `zap_over_floor` does to it.

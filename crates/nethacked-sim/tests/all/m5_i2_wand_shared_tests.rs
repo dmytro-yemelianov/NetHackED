@@ -330,15 +330,17 @@ fn nonlethal_beams_keep_actor_effects_and_legacy_selection_equivalent() {
 #[test]
 fn terrain_operations_and_appended_blocking_cell_preserve_events() {
     let (mut striking, wand, _) = fixture("wand of striking", None);
-    striking
-        .level
-        .set_tile(TARGET, Tile::drawbridge_of(false, 3));
+    // the raised bridge's wall, with the span to the east of it
+    let span = Coord::new_unchecked(TARGET.x + 1, TARGET.y);
+    striking.level.set_tile(TARGET, Tile::DrawbridgeWall);
+    striking.level.set_tile(span, Tile::drawbridge_of(false, 3));
     let mut action = selected(wand);
     if let ActionAst::ZapSelectedWand { energy, .. } = &mut action {
         *energy = 0;
     }
     let events = striking.step_player_action(action);
-    assert!(matches!(striking.level.get_tile(TARGET), Tile::Moat));
+    assert!(matches!(striking.level.get_tile(span), Tile::Moat));
+    assert!(matches!(striking.level.get_tile(TARGET), Tile::Door { .. }));
     assert!(events.iter().any(|event| matches!(event, GameEvent::LogMessage { text } if text == "The portcullis of the drawbridge falls into the moat!")));
     let (mut cold, wand, _) = fixture("wand of cold", None);
     cold.level.set_tile(TARGET, Tile::Pool);

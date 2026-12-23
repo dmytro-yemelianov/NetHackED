@@ -14,8 +14,7 @@ impl SimulationWorld {
     /// whole zap: the engine's zap ends at the first monster and at a closed
     /// door, so C draws nothing between its `learnwand` and this one.
     // not modelled: zap_map's `find_drawbridge` and `is_db_wall` for a wand of
-    // opening or locking and for a portcullis, and probing's `db_under_typ`
-    // (M7)
+    // opening or locking, and probing's `db_under_typ` (M7)
     // C: zap.c weffects, zapnodir, bhitm, bhit, zap_map
     pub(crate) fn zap_discloses(
         &mut self,
@@ -38,7 +37,9 @@ impl SimulationWorld {
         }
         for effect in shown {
             if let Disclosure::DrawbridgeDestroyed(at) = effect {
-                self.destroy_drawbridge(*at, events);
+                if let Some(bridge) = self.find_drawbridge(*at) {
+                    self.destroy_drawbridge(bridge, events);
+                }
             }
         }
         let known = shown.iter().any(|effect| match effect {
