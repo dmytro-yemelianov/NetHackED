@@ -46,6 +46,8 @@ The board of M6a is in the git history (`00ea4416`); its reports are in `~/.cach
 
 Each open item is a row of [findings.md](findings.md) with its milestone.
 
+After v0.12.0: H1, the handbook with its price calculator ([roadmap](roadmap.md), owner 2026-12-23).
+
 ## Waiting on the owner
 
 Nothing.

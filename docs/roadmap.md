@@ -187,6 +187,20 @@ furniture that it brings.
 
 **Exit criteria.** The level, trap and branch rows in [objects-dungeon.md](parity/objects-dungeon.md) are ✅. Level definitions come from the C `dat/*.lua` maps.
 
+### H1 — The handbook · after v0.12.0 (owner, 2026-12-23)
+
+**Goal.** A page beside the game that answers what an item, a monster or a level is, and counts what a player would count by hand. It is generated, so it cannot drift from the engine.
+
+- [ ] **The base.** A generator writes the page's data from `data/nethack-5.0/*.toml` and the level files: every item, monster and artifact with C's numbers, and a search. No table is typed by hand.
+- [ ] **The ways.** The branches and special levels with the depths they can lie at, and what a level file always puts on them. How often an item or a monster turns up at a depth is counted over generated levels, with the number of levels and the seeds beside it.
+- [ ] **The price calculator.** From a price that a keeper asks or offers, charisma and what the hero wears: the items it fits. It calls the engine's own formulas (`shk/cost/price.rs`) through wasm; the page holds no copy of one.
+- [ ] **Two languages,** names from i18n. A sentence on what an item does is written by people or checked by them, and marked where it is missing.
+- [ ] **Not in the game itself:** it is a spoiler. The page links to it, nothing in play opens it.
+- [ ] **For agents:** the same data as MCP resources, apart from the tools that play.
+- [ ] **With M7, not before:** the chance that a spell fails, by role, armour and level; which effects add up, what resists what, how long an effect lasts; to-hit, damage and armour class in full.
+
+It is a frontend card and holds up neither M6c nor M7. Its plan is written after v0.12.0.
+
 ### M7 — Content breadth · XL
 
 **Goal.** C's full catalogs and the remaining hero systems.
