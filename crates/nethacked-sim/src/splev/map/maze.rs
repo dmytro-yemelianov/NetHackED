@@ -11,6 +11,7 @@ use crate::splev::lua::coord::{get_table_xy_or_coord, sp_coord_pack};
 use crate::splev::lua::location::{square, ANY_LOC, DRY, HOT, WET};
 use crate::splev::lua::mapchr::{tile_of_typ, DOOR, ROOM};
 use crate::splev::selection::lua::l_selection_check;
+use crate::vault::typ::CORR;
 use crate::world::SimulationWorld;
 
 /// C `W_NORTH`, `W_SOUTH`, `W_EAST`, `W_WEST` and `W_RANDOM` (sp_lev.h).
@@ -19,8 +20,6 @@ const W_SOUTH: i32 = 2;
 const W_EAST: i32 = 4;
 const W_WEST: i32 = 8;
 const W_RANDOM: i32 = -1;
-/// C `CORR` (rm.h).
-const CORR: i8 = 24;
 
 impl SimulationWorld {
     /// One `W_*` bit.

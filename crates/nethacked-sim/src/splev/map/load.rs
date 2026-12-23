@@ -24,7 +24,7 @@ const SPLEV_H_RIGHT: i32 = 4;
 const SPLEV_RIGHT: i32 = 5;
 const TOP: i32 = 1;
 const BOTTOM: i32 = 5;
-const NONE: i32 = -1;
+const NOWHERE: i32 = -1;
 
 /// Where a map goes.
 struct MapPlace {
@@ -65,10 +65,10 @@ fn map_args(lua: &mut Lua<SimulationWorld>, args: &mut Vec<Value>) -> Result<Map
         SPLEV_CENTER,
         SPLEV_H_RIGHT,
         SPLEV_RIGHT,
-        NONE,
+        NOWHERE,
     ];
     const TOP_OR_BOT: [&str; 4] = ["top", "center", "bottom", "none"];
-    const T_OR_B2I: [i32; 4] = [TOP, SPLEV_CENTER, BOTTOM, NONE];
+    const T_OR_B2I: [i32; 4] = [TOP, SPLEV_CENTER, BOTTOM, NOWHERE];
     if let [text @ Value::Str(_)] = args.as_slice() {
         let text = lua.check_str(Some(text), 1)?;
         return Ok(MapArgs {
@@ -146,7 +146,7 @@ impl SimulationWorld {
         loop {
             let making = self.making_mut();
             (making.xsize, making.ysize) = (mf.wid, mf.hei);
-            if at.lr != NONE || at.tb != NONE {
+            if at.lr != NOWHERE || at.tb != NOWHERE {
                 self.align_map(at.lr, at.tb);
             } else if !self.map_at_place(mf, at) {
                 return false;
@@ -164,7 +164,7 @@ impl SimulationWorld {
                 if let Some(taken) = self.map_overwrites(mf) {
                     (at.x, at.y) = taken;
                     tryct += 1;
-                    if tryct <= 100 && (at.lr == NONE || at.tb == NONE) {
+                    if tryct <= 100 && (at.lr == NOWHERE || at.tb == NOWHERE) {
                         continue;
                     }
                     self.making_mut().themeroom_failed = true;

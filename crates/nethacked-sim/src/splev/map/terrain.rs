@@ -258,17 +258,17 @@ fn squares_to_replace(
     world: &mut SimulationWorld,
     args: &[Value],
 ) -> Result<Selection, Error> {
-    const NONE: [i32; 4] = [-1; 4];
-    let mut region = NONE;
+    const NO_CORNERS: [i32; 4] = [-1; 4];
+    let mut region = NO_CORNERS;
     for (value, name) in region.iter_mut().zip(["x1", "y1", "x2", "y2"]) {
         *value = get_table_int_opt(lua, args, name, -1)?;
     }
-    if region == NONE {
+    if region == NO_CORNERS {
         if let Some(given) = get_table_region(lua, args, "region", true)? {
             region = given.map(|v| v as i32);
         }
     }
-    if region != NONE {
+    if region != NO_CORNERS {
         return Ok(world.selection_of_region(region));
     }
     let sel = field(lua, args, "selection");
