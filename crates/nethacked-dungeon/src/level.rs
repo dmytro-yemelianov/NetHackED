@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use crate::last_seen::LastSeen;
 pub use crate::level_flags::LevelFlags;
 pub use crate::level_rooms::SqRoom;
-use crate::room::Room;
+use crate::room::{ExclusionZone, Room};
 use nethacked_types::ItemId;
 
 /// C `UTSZ` (track.c:9): the squares of the hero's track.
@@ -140,6 +140,12 @@ pub struct DungeonLevel {
     /// C `level.flags` of `struct levelflags` that tell what the level holds.
     #[serde(default, skip_serializing_if = "LevelFlags::is_default")]
     pub flags: LevelFlags,
+    /// C `gs.subrooms`; `gn.nsubroom` is its length. A room's `sbrooms` are indices here.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub subrooms: Vec<Room>,
+    /// C `sve.exclusion_zones`, in the order of C's chain.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub exclusion_zones: Vec<ExclusionZone>,
     /// C `level.damagelist` (rm.h:480): shop damage not yet repaired.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub damagelist: Vec<Damage>,
@@ -206,6 +212,8 @@ impl DungeonLevel {
             flags: LevelFlags::default(),
             damagelist: Vec::new(),
             billobjs: Vec::new(),
+            subrooms: Vec::new(),
+            exclusion_zones: Vec::new(),
             stairs: Vec::new(),
             regions: Vec::new(),
         }

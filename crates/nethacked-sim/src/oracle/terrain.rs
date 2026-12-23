@@ -34,6 +34,7 @@ pub(super) fn sq_room_of(model: &Fields) -> SqRoom {
         nondiggable: bit(W_NONDIGGABLE),
         nonpasswall: bit(W_NONPASSWALL),
         candig: int(model, "candig") != 0,
+        ..SqRoom::default()
     }
 }
 
@@ -92,6 +93,7 @@ pub(super) fn level_flags(line: &StateLine) -> LevelFlags {
         temperature: n("temperature") as i8,
         nfountains: n("nfountains") as u8,
         nsinks: n("nsinks") as u8,
+        ..LevelFlags::default()
     }
 }
 

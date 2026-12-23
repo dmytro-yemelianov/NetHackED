@@ -26,6 +26,7 @@ pub use gehennom::{
 pub use generator::{carve_h_corr, carve_room, carve_v_corr, validate_stair_connectivity};
 pub use last_seen::{LastSeen, SeenGround, SeenObject, SeenShape};
 pub use level::{Damage, DungeonLevel, LevelFlags, Posed, SqRoom, Stairway, Utrack, UTSZ};
+pub use level_rooms::{WM_MASK, W_NONDIGGABLE, W_NONPASSWALL};
 pub use mines::{
     generate_mines_cavern_level, generate_mines_end_level, generate_minetown_level, MinetownLayout,
     MINETOWN_TEMPLE,
@@ -36,7 +37,7 @@ pub use quest::{
 };
 pub use raycast::trace_beam_path;
 pub use reach::{find_free_floor, reachable_from, reachable_from_with};
-pub use room::{DestArea, Rect, Room, RoomType};
+pub use room::{DestArea, ExclusionZone, Rect, Room, RoomType};
 pub use sokoban::generate_sokoban_level;
 pub use vision::{circle_squares, clear_path, view_from, ClearGrid, Squares};
 

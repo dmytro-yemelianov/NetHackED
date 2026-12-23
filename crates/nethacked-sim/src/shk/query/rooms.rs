@@ -55,20 +55,12 @@ impl SimulationWorld {
     /// C `svr.rooms[idx]`: a room of the level, or past `MAXNROFROOMS` one of
     /// `gs.subrooms` (C keeps them in the same array).
     pub(crate) fn svr_room(&self, idx: usize) -> Option<&Room> {
-        if idx <= MAXNROFROOMS {
-            self.level.rooms.get(idx)
-        } else {
-            self.mklev_globals.subrooms.get(idx - MAXNROFROOMS - 1)
-        }
+        self.level.room(idx)
     }
 
     /// [`Self::svr_room`] to write (C `svr.rooms[idx].resident = ...`).
     pub(crate) fn svr_room_mut(&mut self, idx: usize) -> Option<&mut Room> {
-        if idx <= MAXNROFROOMS {
-            self.level.rooms.get_mut(idx)
-        } else {
-            self.mklev_globals.subrooms.get_mut(idx - MAXNROFROOMS - 1)
-        }
+        self.level.room_mut(idx)
     }
 
     /// C `IS_SHOP(x)` (hack.c:55): room `idx` is a shop.
@@ -257,7 +249,7 @@ impl SimulationWorld {
         if let Some(idx) = self.level.rooms.iter().position(wanted) {
             return Some(idx);
         }
-        let subrooms = &self.mklev_globals.subrooms;
+        let subrooms = &self.level.subrooms;
         subrooms
             .iter()
             .position(wanted)
