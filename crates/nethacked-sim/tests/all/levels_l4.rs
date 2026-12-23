@@ -443,46 +443,140 @@ fn gold_has_the_amount_and_the_place_of_each_form() {
     assert!(error("des.gold(1, 2)").contains("Wrong parameters"));
 }
 
-/// The draws that agree with C's before a stub of another card, or a gap of the engine.
-#[test]
-fn the_games_files_draw_as_c_up_to_a_stub() {
-    for (name, least) in [
-        ("tower1", 227),
-        ("tower2", 206),
-        ("tower3", 1498),
-        ("Tou-strt", 1187),
-        ("Wiz-strt", 1563),
-        ("Bar-strt", 1139),
-        ("Pri-strt", 808),
-        ("Hea-strt", 800),
-        ("Mon-strt", 545),
-        ("Arc-strt", 477),
-        ("Val-strt", 435),
-        ("air", 1852),
-        ("water", 661),
-        ("earth", 1469),
-        ("castle", 5500),
-        ("medusa-1-flip3", 5600),
-    ] {
-        let made = &replay(&format!("splev-{name}"), LevelMode::Load)[0];
+/// Where the draws of a file part for a gap that is no stub: the file (empty: any), C's place
+/// and what the engine has not.
+const OWED: [(&str, &str, &str); 6] = [
+    (
+        "",
+        "makemon.c:1666",
+        "qt_montype, the quest's own monsters (M7)",
+    ),
+    (
+        "juiblex",
+        "makemon.c:1716",
+        "temperature_shift by the level's flag",
+    ),
+    (
+        "Sam-strt",
+        "sp_lev.c:1233",
+        "a Samurai's lacquered armor (M8)",
+    ),
+    ("Arc-filb", "trap.c:450", "the hole of a quest level"),
+    (
+        "Wiz-loca",
+        "sp_lev.c:1786",
+        "a room of flood_fill_rm has no walls yet",
+    ),
+    (
+        "earth",
+        "mkobj.c:521",
+        "a minotaur's wand on the Plane of Earth (M6c)",
+    ),
+];
+
+/// What differs in a file whose draws agree, and is no stub's: the file and the difference.
+const LEFT: [(&str, &str, &str); 3] = [
+    ("fire", "mhp", "the hit points of an elemental at home"),
+    (
+        "bigrm-3",
+        "sq 17,9 pile[0].spe",
+        "a wand of nothing: C's game drew its oc_dir",
+    ),
+    (
+        "minend-1",
+        "",
+        "the flip before the walls are made moves everything",
+    ),
+];
+
+/// Whether the difference is what an entered stub leaves out: the walls' kinds, the squares
+/// and doors of an irregular room, or what is set after the file.
+fn of_a_stub(diff: &str, stubs: &[(&'static str, usize)]) -> bool {
+    let entered = |name| stubs.iter().any(|s| s.0 == name);
+    let (what, sides) = diff.split_once(": ").unwrap_or((diff, ""));
+    let Some(square) = what.strip_prefix("sq ") else {
+        let of_room = what.starts_with("room ") || what == "doors";
+        let after = [
+            "flags.graveyard",
+            "flags.has_town",
+            "updest",
+            "dndest",
+            "stairs",
+        ];
+        return (of_room && entered("flood_fill_rm"))
+            || (after.contains(&what) && entered("fixup_special"));
+    };
+    let fields = square.split_once(' ').map_or("", |s| s.1);
+    let only = |of: &[&str]| fields.split(',').all(|f| of.contains(&f));
+    let typs = sides.split("typ=").skip(1);
+    let typs = typs.map(|t| t.split(' ').next().and_then(|t| t.parse::<u8>().ok()));
+    let typs: Vec<u8> = typs.flatten().collect();
+    let walls = typs.iter().all(|t| *t <= 12);
+    let made = typs.first() == typs.last() || walls;
+    let portal = ["trap", "trap.dnum", "trap.dlevel", "trap.launch"];
+    (only(&["typ"]) && walls && entered("wallification"))
+        || (only(&["typ"]) && typs == [25, 26] && entered("fixup_special"))
+        || (only(&portal) && entered("fixup_special"))
+        || (made
+            && only(&["typ", "roomno", "edge", "lit", "nondiggable"])
+            && entered("flood_fill_rm"))
+}
+
+/// Every level of `splev-<name>` draws as C for `least` draws, and up to a stub or a gap that
+/// has an owner. Where no more than the last region of the file is missing, the level is C's
+/// too, but for what the stubs leave out: every monster, object, trap and engraving agrees.
+#[track_caller]
+pub(super) fn assert_agrees(name: &str, least: usize) {
+    for made in replay(&format!("splev-{name}"), LevelMode::Load) {
+        let (n, all) = (made.compared, made.c_draws);
         assert!(
-            made.compared >= least,
-            "{name}: {}: {:?}",
-            made.compared,
+            made.panic.is_none() && n >= least,
+            "{name}: {n}: {:?}",
             made.parted
         );
+        let of = |file: &str| file.is_empty() || file == name;
+        if n + 2 >= all {
+            let left = |d: &&String| {
+                let known = |l: &(&str, &str, &str)| of(l.0) && d.contains(l.1);
+                !of_a_stub(d, &made.stubs) && !LEFT.iter().any(known)
+            };
+            let left: Vec<_> = made.diffs.iter().filter(left).collect();
+            assert!(left.is_empty(), "{name}: {left:#?}");
+        }
+        if let (Some(at), Err(why)) = (&made.parted, made.verdict()) {
+            let owed = |o: &(&str, &str, &str)| of(o.0) && at.contains(o.1);
+            assert!(OWED.iter().any(owed), "{name}: {why}");
+        }
     }
 }
 
-/// Where every draw agrees, so does every monster and every object: only the ground, the doors
-/// and the stairs wait for other cards.
+/// The files that are not in the lists of L2 and L3.
 #[test]
-fn the_monsters_and_objects_of_whole_files_are_cs() {
-    for name in ["splev-tower1", "splev-tower2"] {
-        let made = &replay(name, LevelMode::Load)[0];
-        assert_eq!(made.compared, made.c_draws, "{name}");
-        let ground = |d: &&String| d.starts_with("sq ") || d.starts_with("stairs");
-        let other: Vec<_> = made.diffs.iter().filter(|d| !ground(d)).collect();
-        assert!(other.is_empty(), "{name}: {other:?}");
+fn the_other_files_draw_as_c() {
+    for (name, least) in [
+        ("astral", 2223),
+        ("oracle", 1985),
+        ("bigrm-2", 3542),
+        ("bigrm-3", 3289),
+        ("bigrm-4", 3438),
+        ("bigrm-5", 3479),
+        ("bigrm-6", 3624),
+        ("bigrm-7", 3728),
+        ("bigrm-7-flip1", 3856),
+        ("bigrm-8", 3310),
+        ("bigrm-9", 2805),
+        ("bigrm-12", 3520),
+        ("bigrm-13", 3483),
+        ("soko1-2", 157),
+        ("air", 1852),
+        ("water", 661),
+        ("earth", 1469),
+        ("medusa-1", 4343),
+        ("medusa-1-flip3", 7982),
+        ("medusa-2", 5558),
+        ("medusa-3", 2831),
+        ("medusa-4", 3468),
+    ] {
+        assert_agrees(name, least);
     }
 }

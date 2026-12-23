@@ -1,9 +1,6 @@
 //! L1: the level's frame, against C's levels where a trace holds what the function leaves, else
 //! on small levels.
 
-#[path = "support/isaac64.rs"]
-mod isaac64;
-
 use nethacked_arena::{is_boulder, ActorId, Egd, FakeCorridor, ItemId, ItemLocation, MCoord};
 use nethacked_core::engraving::{Engraving, EngravingMedium};
 use nethacked_data::ItemKindId as K;
@@ -11,7 +8,7 @@ use nethacked_dungeon::region::{NhRect, NhRegion};
 use nethacked_dungeon::{ExclusionZone, Rect, Room, Stairway, W_NONDIGGABLE, W_NONPASSWALL};
 use nethacked_sim::mon_types::MmFlags;
 use nethacked_sim::object_timers::{ObjectTimerKind, ObjectTimerTarget};
-use nethacked_sim::oracle::{self, replay_level, LevelMode, LevelTrace, Reach};
+use nethacked_sim::oracle::{self, LevelTrace};
 use nethacked_sim::splev::frame::SpRegion;
 use nethacked_sim::splev::lua::mapchr::{tile_of_typ, CROSSWALL};
 use nethacked_sim::splev::{LevRegion, RegionArea};
@@ -537,13 +534,5 @@ fn a_swamp_is_a_maze_of_blocks() {
 /// The swamp of Juiblex is C's draw for draw: the file fills it before its first map (L2).
 #[test]
 fn the_swamp_of_juiblex_is_drawn_as_c_draws_it() {
-    let t = LevelTrace::parse(&oracle::load("levels/splev-juiblex"));
-    let (seed, n) = t.raws_of(0);
-    let mut isaac = isaac64::Isaac64::new(seed);
-    let raws: Vec<u64> = (0..n).map(|_| isaac.next_u64()).collect();
-    match replay_level(&t, 0, LevelMode::Load, &raws).verdict() {
-        Ok(Reach::Whole) => {}
-        Ok(Reach::UpTo { stub, draws }) => assert!(draws >= 382, "{draws} draws, then {stub}"),
-        Err(why) => panic!("{why}"),
-    }
+    super::levels_l4::assert_agrees("juiblex", 433);
 }
