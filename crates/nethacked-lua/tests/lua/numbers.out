@@ -29,3 +29,24 @@ down	1
 0.5
 1.0
 1.5
+1.0
+2.0
+1
+2
+1
+2
+1.0
+2.0
+false	numbers.lua:34: attempt to perform bitwise operation on a string value (local 'a')
+false	numbers.lua:35: attempt to perform bitwise operation on a string value (local 'a')
+false	numbers.lua:36: attempt to perform bitwise operation on a string value (local 'a')
+false	numbers.lua:37: attempt to perform bitwise operation on a string value (local 'a')
+false	numbers.lua:38: attempt to perform bitwise operation on a string value (local 'a')
+false	numbers.lua:39: attempt to perform bitwise operation on a string value (local 'a')
+false	numbers.lua:40: number has no integer representation
+false	numbers.lua:41: bad 'for' limit (number expected, got string)
+false	numbers.lua:42: bad 'for' initial value (number expected, got table)
+false	numbers.lua:43: bad 'for' step (number expected, got nil)
+false	numbers.lua:44: 'for' step is zero
+false	numbers.lua:45: bad 'for' initial value (number expected, got string)
+false	numbers.lua:46: 'for' step is zero
