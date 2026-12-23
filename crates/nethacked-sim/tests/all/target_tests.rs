@@ -327,7 +327,7 @@ fn conflict_makes_neighbours_fight() {
     // the one hit strikes back three times in four, if it has more
     // movement than rn2(NORMAL_SPEED), which it spends (mhitm.c:156-164)
     let (mut hits, mut back) = (0, 0);
-    for movement in [15, 0] {
+    for movement in [15, 11, 0] {
         for _ in 0..200 {
             w.arena.actors[c].movement = movement;
             w.attach_open_tape(vec![resist(1)]);
@@ -340,7 +340,7 @@ fn conflict_makes_neighbours_fight() {
             let strikes = !blows(&ev, c).is_empty();
             back += usize::from(strikes);
             let left = w.arena.actors[c].movement;
-            assert_eq!(left, if strikes { movement - 12 } else { movement });
+            assert_eq!(left, if strikes { (movement - 12).max(0) } else { movement });
         }
         if movement == 0 {
             assert_eq!(back, 0, "no movement, no blow back");
