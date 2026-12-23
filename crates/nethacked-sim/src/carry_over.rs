@@ -107,6 +107,9 @@ pub struct CarryOver {
     pub digging: DigInfo,
     #[serde(default)]
     pub xlock: Xlock,
+    /// C `svc.context.jingle`: the last improvised tune.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub jingle: String,
 }
 
 impl CarryOver {

@@ -55,7 +55,7 @@ impl SimulationWorld {
     /// C `initedog(mtmp, everything)`: a pet, tame 10 if domestic and 5 if
     /// not, never less than it was; `everything` starts its training at the
     /// hero's charisma. It gets hungry in 1000 turns at the earliest.
-    // not modelled: u.uconduct.pets and the livelog of the first pet (M7)
+    // not modelled: the livelog of the first pet (M7)
     // C: dog.c initedog
     pub fn initedog(&mut self, mon: ActorId, everything: bool) {
         let minhungry = self.scheduler.turn as i64 + 1000;
@@ -88,6 +88,7 @@ impl SimulationWorld {
         // hungrytime might already be higher when taming magic affects an
         // already tame monster
         edog.hungrytime = edog.hungrytime.max(minhungry);
+        self.conducts.pets += 1;
     }
 
     /// C `pet_type()`: the role's own pet, else the player's choice, else a

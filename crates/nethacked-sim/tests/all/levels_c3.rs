@@ -132,7 +132,7 @@ fn ritual(seed: u64, on_the_square: bool) -> (RitualProgress, usize) {
     let candelabrum = carries(&mut w, K::CANDELABRUM_OF_INVOCATION);
     let book = carries(&mut w, K::SPE_BOOK_OF_THE_DEAD);
     w.arena.items[bell].enchantment = 3;
-    w.candelabrum_state.candle_count = 7;
+    w.arena.items[candelabrum].enchantment = 7;
     let stands = |w: &mut SimulationWorld| {
         w.arena.actors.retain(|id, _| id == hero);
         w.arena.actors[hero].coord = here;

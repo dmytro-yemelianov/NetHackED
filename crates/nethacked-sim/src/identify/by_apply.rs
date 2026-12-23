@@ -4,7 +4,7 @@
 //! the two of the invocation teach themselves where it works.
 
 use nethacked_arena::ItemId;
-use nethacked_core::{step_ritual, InvocationStep};
+use nethacked_core::{step_ritual, CandelabrumState, InvocationStep, REQUIRED_CANDLES};
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::Messages;
 use nethacked_types::Buc;
@@ -77,7 +77,7 @@ impl SimulationWorld {
                 self.ritual_progress,
                 InvocationStep::RingBell,
                 invoking,
-                &self.candelabrum_state,
+                &self.candelabrum_state(),
             );
             self.learns_bell(obj);
         } else if buc == Buc::Blessed
@@ -101,13 +101,13 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         let (blind, loc) = (self.blind(), self.locale);
-        if self.plight.uinwater && self.candelabrum_state.candle_count > 0 {
+        if self.plight.uinwater && self.spe(obj) > 0 {
             say(events, Messages::no_fire_under_water(loc));
             return;
         }
         let name = self.xname_observe(obj);
-        if !self.candelabrum_state.light() {
-            let spe = self.candelabrum_state.candle_count;
+        let spe = self.spe(obj).max(0) as u32;
+        if spe != REQUIRED_CANDLES {
             if spe > 0 {
                 say(events, &Messages::only_so_many_candles(spe, &name, loc));
                 return;
@@ -119,11 +119,12 @@ impl SimulationWorld {
             }
             return;
         }
+        self.arena.items[obj].obj.lamplit = true;
         self.ritual_progress = step_ritual(
             self.ritual_progress,
             InvocationStep::LightCandelabrum,
             invoking,
-            &self.candelabrum_state,
+            &self.candelabrum_state(),
         );
         say(events, &Messages::candelabrum_burns(&name, blind, loc));
         if invoking {
@@ -132,6 +133,18 @@ impl SimulationWorld {
         } else {
             // not modelled: the candles' fuel (M7)
             say(events, Messages::candles_are_consumed(loc));
+        }
+    }
+
+    /// The Candelabrum of the pack as `step_ritual` reads it, empty if she has
+    /// none: its candles are its `spe` and its light its `lamplit`.
+    pub(crate) fn candelabrum_state(&self) -> CandelabrumState {
+        let Some(obj) = self.carrying(K::CANDELABRUM_OF_INVOCATION) else {
+            return CandelabrumState::empty();
+        };
+        CandelabrumState {
+            candle_count: self.spe(obj).max(0) as u32,
+            is_lit: self.arena.items[obj].obj.lamplit,
         }
     }
 
@@ -145,19 +158,18 @@ impl SimulationWorld {
     /// burns by itself.
     // C: part of `use_candle` (apply.c)
     pub(crate) fn use_candle(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
-        let pack = self.invent();
-        let mut pack = pack.into_iter();
-        let holder = pack.find(|id| self.otyp(*id) == Some(K::CANDELABRUM_OF_INVOCATION));
-        let spe = self.candelabrum_state.candle_count;
-        let Some(otmp) = holder.filter(|_| self.candelabrum_state.attach_candle()) else {
+        let holder = self.carrying(K::CANDELABRUM_OF_INVOCATION);
+        let Some(otmp) = holder.filter(|&o| self.spe(o) < REQUIRED_CANDLES as i32) else {
             return self.use_lamp(obj, events);
         };
+        let spe = self.spe(otmp);
+        self.arena.items[otmp].enchantment += 1;
         // not modelled: the question "Attach it?", a stack of candles, which
         // the engine counts as one, and a lit candelabrum (M7)
         let name = self.xname_observe(otmp);
         let line = Messages::you_attach_candles(1, spe > 0, &name, self.locale);
         say(events, &line);
-        if self.candelabrum_state.candle_count == 7 {
+        if self.spe(otmp) == REQUIRED_CANDLES as i32 {
             let line = Messages::now_has_seven_candles(&name, self.locale);
             say(events, &line);
         }

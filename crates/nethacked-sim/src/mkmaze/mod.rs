@@ -7,6 +7,7 @@ mod region;
 mod special;
 mod walls;
 mod water;
+pub use water::WaterState;
 
 use nethacked_arena::DLevel;
 use nethacked_data::{ItemKindId, MonsterSpeciesId};

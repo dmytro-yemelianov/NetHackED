@@ -237,7 +237,7 @@ fn nothing_burns_under_water() {
         let mut w = submerged();
         let hero = w.player_id;
         let lamp = walk::give(&mut w, hero, kind);
-        w.candelabrum_state.candle_count = u32::from(kind == K::CANDELABRUM_OF_INVOCATION) * 7;
+        w.arena.items[lamp].enchantment = i8::from(kind == K::CANDELABRUM_OF_INVOCATION) * 7;
         let said = w.step_player_action(ActionAst::Apply(0));
         let is_line = |e: &GameEvent| matches!(e, GameEvent::LogMessage { text } if text == line);
         assert!(said.iter().any(is_line), "{said:?}");

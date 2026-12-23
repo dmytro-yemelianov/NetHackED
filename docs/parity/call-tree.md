@@ -13,14 +13,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | done | 2228 | 1696 | 532 | 18,325 | 58 | 500 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 49 | 23 | 850 | 7 | 21 |
-| M7 | 990 | 373 | 617 | 27,787 | 265 | 188 |
+| M7 | 990 | 373 | 617 | 27,787 | 265 | 187 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 34 |
 | ui | 1185 | 185 | 1000 | 29,480 | 9 | 73 |
-| **all** | 5075 | 2666 | 2409 | 86,784 | 360 | 875 |
+| **all** | 5075 | 2666 | 2409 | 86,784 | 360 | 874 |
 
 ## The plan's tree (M6c)
 
-63 functions on the cards' **Ports** lines, 4 ported; 18 calls their Rust does not make and no marker excuses (7 observable, the rest silent; silent ones in italics); 11 unported functions they reach (287 C lines), 0 of them without an owner.
+63 functions on the cards' **Ports** lines, 4 ported; 17 calls their Rust does not make and no marker excuses (7 observable, the rest silent; silent ones in italics); 11 unported functions they reach (287 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -56,12 +56,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### R1
 
-8 ports, 2 ported, 10 missing calls, 19 unported functions reached.
+8 ports, 2 ported, 9 missing calls, 19 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | apply.c `use_candelabrum` | `begin_burn`, `end_burn`, *`invocation_pos`*, *`On_stairs`* |
-| apply.c `use_candle` | `useupall`, `splitobj`, `end_burn`, *`carrying`*, *`weight`*, *`shop_keeper`* |
+| apply.c `use_candle` | `useupall`, `splitobj`, `end_burn`, *`weight`*, *`shop_keeper`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -135,7 +135,7 @@ Silent calls are in italics.
 | apply.c `flip_coin` | `splitobj` |
 | apply.c `use_bell` | *`On_stairs`*, *`nomul`*, `a_monnam`, `makemon`, `mkclass`, `mon_adjust_speed`, `obj_resists`, `useup` |
 | apply.c `use_candelabrum` | *`On_stairs`*, *`invocation_pos`*, `begin_burn`, `end_burn` |
-| apply.c `use_candle` | *`carrying`*, *`shop_keeper`*, *`weight`*, `end_burn`, `splitobj`, `useupall` |
+| apply.c `use_candle` | *`shop_keeper`*, *`weight`*, `end_burn`, `splitobj`, `useupall` |
 | apply.c `use_lamp` | *`shop_keeper`*, `end_burn` |
 | apply.c `use_magic_whistle` | *`can_blow`*, `wake_nearby` |
 | apply.c `use_unicorn_horn` | *`acurr`*, *`attacktype_fordmg`*, `make_blinded`, `make_confused`, `make_hallucinated`, `make_sick`, `make_stunned`, `xname` |

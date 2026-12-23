@@ -1,5 +1,6 @@
 //! Dungeon Grid, Field of View (FOV), and Procedural Generation for NetHackED.
 
+pub mod bubble;
 pub mod compact;
 mod compact_tile;
 pub mod generator;
@@ -14,6 +15,7 @@ pub mod room;
 mod seen_state;
 pub mod vision;
 
+pub use bubble::Bubble;
 pub use compact::compact_level;
 pub use generator::carve_room;
 pub use last_seen::{LastSeen, SeenGround, SeenObject, SeenShape};

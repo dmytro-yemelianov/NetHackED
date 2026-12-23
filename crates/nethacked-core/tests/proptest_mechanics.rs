@@ -2110,7 +2110,7 @@ prop_compose! {
         wishless in any::<bool>(),
     ) -> nethacked_types::ConductTracker {
         nethacked_types::ConductTracker {
-            pacifist, vegan, vegetarian, atheist, illiterate, genocideless, polypileless, wishless
+            pacifist, vegan, vegetarian, atheist, illiterate, genocideless, polypileless, wishless, pets: 0
         }
     }
 }

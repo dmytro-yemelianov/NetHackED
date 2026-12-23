@@ -12,6 +12,9 @@ pub struct ConductTracker {
     pub genocideless: bool,
     pub polypileless: bool,
     pub wishless: bool,
+    /// C `u.uconduct.pets`: how often a monster was made her pet.
+    #[serde(default)]
+    pub pets: u32,
 }
 
 impl Default for ConductTracker {
@@ -25,6 +28,7 @@ impl Default for ConductTracker {
             genocideless: true,
             polypileless: true,
             wishless: true,
+            pets: 0,
         }
     }
 }

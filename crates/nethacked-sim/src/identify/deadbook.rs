@@ -41,7 +41,7 @@ impl SimulationWorld {
             self.ritual_progress,
             InvocationStep::ReadBook,
             on_vs,
-            &self.candelabrum_state,
+            &self.candelabrum_state(),
         );
         if is_sanctum_accessible(self.ritual_progress) {
             say(events, "The cavern trembles violently! A subterranean portal to Moloch's Sanctum opens before you!");
@@ -71,7 +71,7 @@ impl SimulationWorld {
             let item = &self.arena.items[otmp];
             let primed = match self.otyp(otmp) {
                 Some(K::CANDELABRUM_OF_INVOCATION)
-                    if is_candelabrum_ready(&self.candelabrum_state) =>
+                    if is_candelabrum_ready(&self.candelabrum_state()) =>
                 {
                     &mut arti1_primed
                 }

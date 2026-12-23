@@ -1,6 +1,8 @@
 //! C `mkmaze.c`: the air bubbles of the Plane of Water and the clouds of the Plane of Air.
 
+use nethacked_dungeon::Bubble;
 use nethacked_types::{Coord, Tile, COLNO, ROWNO};
+use serde::{Deserialize, Serialize};
 
 use crate::world::SimulationWorld;
 
@@ -24,14 +26,27 @@ const BMASK: [(i32, &[u8]); 7] = [
     (8, &[0x7e, 0xff, 0xff, 0x7e]),
 ];
 
-/// C `struct bubble` (hack.h:153), without its contents.
-struct Bubble {
-    x: i32,
-    y: i32,
-    dx: i32,
-    dy: i32,
-    wide: i32,
-    rows: &'static [u8],
+/// What C keeps beside the list of bubbles (which is on the level).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WaterState {
+    /// C `movebubbles`'s static `up`: which way it walked the list last.
+    pub up: bool,
+    /// C `gw.wportal`: where the level's magic portal is.
+    pub wportal: Option<Coord>,
+    /// C `hero_bubble`: the index in the level's list of the bubble the hero
+    /// is in. Not saved by C; none after a load until the bubbles move.
+    #[serde(skip)]
+    pub hero_bubble: Option<usize>,
+    /// C `elemental_clog`'s static `msgmv`: the turn of its last message, 0
+    /// for none. Not saved by C.
+    #[serde(skip)]
+    pub clog_msgmv: u64,
+}
+
+impl WaterState {
+    pub(crate) fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
 }
 
 impl SimulationWorld {
@@ -74,13 +89,14 @@ impl SimulationWorld {
         let (wide, rows) = BMASK[n];
         let dx = 1 - self.rn2(3) as i32;
         let dy = 1 - self.rn2(3) as i32;
+        let mut bm = vec![wide as u8, rows.len() as u8];
+        bm.extend_from_slice(rows);
         let mut b = Bubble {
             x: x.min(GBXMAX - wide + 1),
             y: y.min(GBYMAX - rows.len() as i32 + 1),
             dx,
             dy,
-            wide,
-            rows,
+            bm,
         };
         self.mv_bubble(&mut b, 0, 0, true);
     }
@@ -92,8 +108,8 @@ impl SimulationWorld {
     // not modelled: the hero in it, `u_on_newpos`, `mnexto` of who is there (M6c)
     // C: mkmaze.c mv_bubble
     fn mv_bubble(&mut self, b: &mut Bubble, dx: i32, dy: i32, ini: bool) {
-        let high = b.rows.len() as i32;
-        let (last_x, last_y) = (GBXMAX - b.wide + 1, GBYMAX - high + 1);
+        let (wide, high) = (i32::from(b.bm[0]), i32::from(b.bm[1]));
+        let (last_x, last_y) = (GBXMAX - wide + 1, GBYMAX - high + 1);
         let (mut at_side, mut at_top) = (false, false);
         // clouds move slowly
         if !self.is_airlevel() || self.rn2(6) == 0 {
@@ -133,8 +149,8 @@ impl SimulationWorld {
     // C: mkmaze.c mv_bubble
     fn draw_bubble(&mut self, b: &Bubble) {
         let water = self.is_waterlevel();
-        for i in 0..b.wide {
-            for (y, row) in (b.y..).zip(b.rows) {
+        for i in 0..i32::from(b.bm[0]) {
+            for (y, row) in (b.y..).zip(&b.bm[2..]) {
                 if row & (1 << i) == 0 {
                     continue;
                 }
