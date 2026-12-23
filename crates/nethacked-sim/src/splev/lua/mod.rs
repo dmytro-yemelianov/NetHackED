@@ -27,6 +27,7 @@ mod themes;
 mod u;
 
 pub use des::HostFns;
+pub(crate) use nh_level::nhl_get_xy_params;
 pub use obj::nhl_push_obj;
 
 use nethacked_arena::ItemLocation;

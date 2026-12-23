@@ -28,7 +28,7 @@ pub(super) const NH: HostFns = &[
 /// `(x, y)`, `({ x = X, y = Y })` or `({ X, Y })`, as the file gives them: not yet those of the
 /// level. `None` when the arguments are none of these.
 // C: nhlua.c nhl_get_xy_params
-pub(super) fn nhl_get_xy_params(lua: &State, args: &[Value]) -> Result<Option<(i64, i64)>, Error> {
+pub(crate) fn nhl_get_xy_params(lua: &State, args: &[Value]) -> Result<Option<(i64, i64)>, Error> {
     match args {
         [x, y] => Ok(Some((lua.to_int(Some(x)), lua.to_int(Some(y))))),
         [table @ Value::Table(_)] => get_coord(lua, table),
