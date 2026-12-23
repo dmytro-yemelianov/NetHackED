@@ -42,7 +42,7 @@ pub struct Footer {
     pub end: String,
     pub inputs: u64,
     pub turns: u64,
-    pub depth: usize,
+    pub depth: i32,
     /// FNV-1a of the saved world with its keys in order; empty when the
     /// engine panicked, for its world is half changed.
     pub world: String,
@@ -70,7 +70,7 @@ fn footer_of(world: &SimulationWorld, end: &str, inputs: u64) -> Footer {
         end: end.into(),
         inputs,
         turns: world.scheduler.turn,
-        depth: world.depth,
+        depth: world.depth(world.u_uz()),
         ..Footer::default()
     };
     match std::panic::catch_unwind(|| hash(world)) {

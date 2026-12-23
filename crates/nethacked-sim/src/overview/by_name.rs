@@ -56,7 +56,7 @@ impl SimulationWorld {
     /// `lev_by_name`: "the oracle level" is "oracle", and some places have
     /// another name than their file.
     // C: part of dungeon.c lev_by_name
-    fn known_level_name<'a>(&self, nam: &'a str) -> &'a str {
+    pub(crate) fn known_level_name<'a>(&self, nam: &'a str) -> &'a str {
         let the = nam.get(..4).is_some_and(|s| s.eq_ignore_ascii_case("the "));
         let nam = if the { &nam[4..] } else { nam };
         let nam = match strstri(nam, " level") {

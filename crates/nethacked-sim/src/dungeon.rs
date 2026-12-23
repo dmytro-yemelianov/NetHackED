@@ -4,6 +4,7 @@
 mod levels;
 mod make;
 mod mapseen;
+mod named;
 mod place;
 mod proto;
 mod queries;

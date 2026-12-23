@@ -125,11 +125,12 @@ pub(crate) fn summary(w: &SimulationWorld, end: &GameEnd) -> Vec<String> {
     let first = if matches!(end.how, EndHow::Escaped | EndHow::Ascended) {
         Messages::escaped_with(end.how == EndHow::Ascended, end.score, loc)
     } else {
-        let dungeon = Messages::dungeon_name(dnum(w.current_branch), loc);
-        let single = matches!(
-            w.current_branch,
-            BranchId::FortLudios | BranchId::ElementalPlanes
-        );
+        let dungeon = match w.u_uz() == w.dungeon.topology.astral_level {
+            true => Messages::astral_where(loc),
+            false => Messages::dungeon_name(dnum(w.current_branch), loc),
+        };
+        let single =
+            w.current_branch == BranchId::ElementalPlanes || w.single_level_branch(w.u_uz());
         let level = (!single).then(|| w.shown_level());
         Messages::ended_in(how, dungeon, level, end.score, loc)
     };

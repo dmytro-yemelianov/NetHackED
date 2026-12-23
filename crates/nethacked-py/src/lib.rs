@@ -9,43 +9,16 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
 
 mod inventory;
+mod levels;
+mod progress;
 mod settle;
 mod underfoot;
 mod untrap;
+use progress::ExplorationTracker;
 pub use underfoot::ACTION_NAMES;
 
 /// (observation, reward, terminated, truncated, info) as returned by `step`.
 type StepOutput<'py> = (Bound<'py, PyDict>, f64, bool, bool, Bound<'py, PyDict>);
-
-/// Tracks tiles seen this episode, keyed by `(depth, Coord)`. Nothing is
-/// forgotten on a depth change (so stair-dancing cannot farm reward); only
-/// `clear` (episode reset) empties it. `len` is the total across all depths.
-#[derive(Default)]
-struct ExplorationTracker {
-    tiles: std::collections::HashSet<(u32, nethacked_types::Coord)>,
-}
-
-impl ExplorationTracker {
-    /// Record visible tiles at `depth`; returns how many were newly explored.
-    fn observe(
-        &mut self,
-        depth: u32,
-        visible: impl IntoIterator<Item = nethacked_types::Coord>,
-    ) -> usize {
-        let before = self.tiles.len();
-        self.tiles.extend(visible.into_iter().map(|c| (depth, c)));
-        self.tiles.len() - before
-    }
-
-    fn clear(&mut self) {
-        self.tiles.clear();
-    }
-
-    /// Total distinct tiles explored across all depths this episode.
-    fn len(&self) -> usize {
-        self.tiles.len()
-    }
-}
 
 /// `unsendable`: the owner runtime is single-threaded (`!Send`), so the env
 /// is pinned to the Python thread that created it.
@@ -106,7 +79,7 @@ impl NetHackEDEnv {
         let info = PyDict::new(py);
         info.set_item("seed", self.seed)?;
         info.set_item("turn", self.session.world().scheduler.turn)?;
-        info.set_item("depth", self.session.world().depth)?;
+        info.set_item("depth", self.session.world().shown_level())?;
 
         Ok((obs, info))
     }
@@ -141,7 +114,7 @@ impl NetHackEDEnv {
     /// Returns: (observation, reward, terminated, truncated, info)
     pub fn step<'py>(&mut self, py: Python<'py>, action: usize) -> PyResult<StepOutput<'py>> {
         self.step_count += 1;
-        let prev_depth = self.session.world().depth;
+        let prev_deepest = self.session.world().deepest_level();
         let prev_gold = self.session.world().player_gold;
         let prev_pacifist = self.session.world().conducts.pacifist;
         let prev_vegan = self.session.world().conducts.vegan;
@@ -176,9 +149,7 @@ impl NetHackEDEnv {
         if is_dead {
             reward -= 100.0;
         }
-        if self.session.world().depth > prev_depth {
-            reward += 50.0 * (self.session.world().depth - prev_depth) as f64;
-        }
+        reward += progress::descent_reward(prev_deepest, self.session.world());
         if self.session.world().player_gold > prev_gold {
             reward += (self.session.world().player_gold - prev_gold) as f64 * 0.1;
         }
@@ -216,12 +187,23 @@ impl NetHackEDEnv {
         let info = PyDict::new(py);
         info.set_item("step", self.step_count)?;
         info.set_item("turn", self.session.world().scheduler.turn)?;
-        info.set_item("depth", self.session.world().depth)?;
+        info.set_item("depth", self.session.world().shown_level())?;
         info.set_item("won", won)?;
         info.set_item("is_dead", is_dead)?;
         info.set_item("gold", self.session.world().player_gold)?;
 
         Ok((obs, reward, terminated, truncated, info))
+    }
+
+    /// `^O`: the levels the hero remembers, one line each. Takes no time.
+    pub fn overview(&mut self) -> PyResult<Vec<String>> {
+        levels::overview(&mut self.session).map_err(pyo3::exceptions::PyRuntimeError::new_err)
+    }
+
+    /// `#annotate`: calls this level `name`; returns the question the engine
+    /// asked. Takes no time.
+    pub fn annotate(&mut self, name: &str) -> PyResult<String> {
+        levels::annotate(&mut self.session, name).map_err(pyo3::exceptions::PyRuntimeError::new_err)
     }
 
     /// Render current dungeon floor as ASCII string.
@@ -253,9 +235,7 @@ impl NetHackEDEnv {
 
 impl NetHackEDEnv {
     fn record_exploration(&mut self) -> usize {
-        let (visible_tiles, _) = self.session.world().compute_perception();
-        self.explored
-            .observe(self.session.world().depth as u32, visible_tiles)
+        self.explored.record(self.session.world())
     }
 
     fn resolve_action(&self, action: usize) -> ActionAst {
@@ -635,33 +615,4 @@ impl NetHackEDEnv {
 fn nethacked_py(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<NetHackEDEnv>()?;
     Ok(())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use nethacked_types::Coord;
-
-    fn c(x: i32, y: i32) -> Coord {
-        Coord::new_unchecked(x as _, y as _)
-    }
-
-    #[test]
-    fn exploration_is_keyed_by_depth_and_never_farmed() {
-        let mut t = ExplorationTracker::default();
-        assert_eq!(t.observe(1, [c(1, 1), c(2, 2)]), 2);
-        assert_eq!(t.observe(1, [c(1, 1), c(3, 3)]), 1);
-        assert_eq!(t.len(), 3);
-        // Same coordinates on a new level count as newly explored.
-        assert_eq!(t.observe(2, [c(1, 1), c(2, 2)]), 2);
-        assert_eq!(t.len(), 5);
-        // Stair-dancing back to a visited level does not re-reward.
-        assert_eq!(t.observe(1, [c(1, 1), c(2, 2), c(3, 3)]), 0);
-        assert_eq!(t.observe(2, [c(1, 1)]), 0);
-        assert_eq!(t.len(), 5);
-        // Only an explicit clear (episode reset) forgets everything.
-        t.clear();
-        assert_eq!(t.len(), 0);
-        assert_eq!(t.observe(1, [c(1, 1)]), 1);
-    }
 }

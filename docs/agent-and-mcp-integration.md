@@ -78,7 +78,14 @@ claude mcp add --transport http nethacked http://127.0.0.1:4001/mcp --header "Au
 * **Terrain** (`M6A_STEP_ACTIONS`): `sit`, `force` and `teleport` take nothing; `quaff` takes an optional `index`, and without it drinks from the fountain or sink underfoot; `dip` takes `index`, or `text` as `index:here` (the `:here` may be left out), and dips that item into the feature underfoot. No client names a water. `overview` tells what the hero remembers of each level, and `annotate` asks for the level's name; neither takes anything or spends time.
 * **Answers** (`QUESTION_STEP_ACTIONS`): `answer` and `answer_quit`, see below.
 
-With `NETHACKED_DEV=1` the server also accepts `stage`, which sets up a game state from a JSON object in `stage` (see `docs/workflow.md`). It is not in the schema.
+With `NETHACKED_DEV=1` the server also accepts `stage`, which sets up a game state from a JSON object in `stage` (see `docs/workflow.md`). It is not in the schema. Its `goto` field takes the hero to a level by C's name: a special level's (`oracle`, `castle`, `minetn`, `astral`; also what the level teleport takes, such as `delphi` or `gehennom`) or a dungeon's, for its first level (`Gnomish Mines`, `The Quest`). She need not have been there. It takes no `monsters`, `room` or `terrain` in the same stage, and the endgame needs the Amulet (carried, or staged in `items`).
+
+### Levels
+
+* **Depth.** The `depth` of an observation is the number C shows for the level: `dunlev`, the number within the branch, in the Quest; else `depth`, the distance below the surface, so Mines 1 reads as 3 or more and the planes of the endgame are negative. The arena scores a run by the deepest level reached.
+* **Status line.** The level reads `Dlvl:n`, `Home n` (the Quest), the element or `Astral Plane`, or `Fort Ludios`, in the session's language.
+* **Overview.** `overview` (`^O`) puts its lines into `last_events` (`LogMessage`).
+* **A level's name.** `annotate` (M-A) leaves a `Text` question ("What do you want to call this dungeon level?"); answer with `answer`. An empty line changes nothing, spaces alone take the name away. Over GraphQL the question is `questionJson` and the overview's lines are in `events`.
 
 ### Questions
 
