@@ -245,7 +245,14 @@ The script, one line each (`;` starts a comment):
 | `yn-default X` | the answer to every later prompt the script does not answer |
 | `pick LETTERS` | the rows to select in the menu C shows next, by the letters tty gives them (`a`-`z`, `A`-`Z` down the selectable rows C leaves unlettered); it must be the line right after the input that brings up the menu. Without it a menu selects nothing |
 | `mkmon M X Y F` | call `makemon(&mons[M], X, Y, F)` (M is `-` for NULL; F is hex flags) from the script, with no game command; used by `makemon-all` and `makemon-random`. The trace shows `cmd mkmon ...`, then the draws and the `call makemon` block |
-| `makedog` | call `makedog()`: the pet of `@pet`, beside the hero |
+| `makedog` | call `makedog()`: the pet of `@pet` (without `@pet dog` there is none), beside the hero |
+| `set KEY V` | (M6c) `tune` (the passtune), `uheard`, `record`, `level` (`u.ulevel` alone), `luck`, `confused`, `deaf` (turns), `sanctum 1` (every altar of the level becomes a high altar: `des.altar` makes one only inside a temple) |
+| `identify` | (M6c) identify the whole inventory |
+| `jump inv`, `jump X Y` | (M6c) teleport the hero to the vibrating square, or to a square (a monster there is removed, rock becomes floor) |
+| `beside portal` | (M6c) put the hero west of the level's magic portal |
+| `alone` | (M6c) remove every monster but the angels |
+| `crowd NAME` | (M6c) a monster of that species on every air square without one (the bubbles of the Plane of Water) |
+| `pickrow TEXT` | like `pick`, but selects the row whose text holds TEXT (the `^V` then `line ?` menu of levels) |
 | `mapseen` | make the #overview record of the level anew (`init_mapseen`): a staging file's `des.reset_level` drops it, so #annotate and #overview would say nothing of the level. After `setup` |
 | `monset NAME FIELD N` | change every monster of the species NAME (underscore for space): `hp`, `hpmax`, `tame` (1: `tamedog`), `asleep` (`msleeping`), `peaceful`, `traps` (`mtrapseen` bits), `flee` (N turns, 0: until it stops itself). A species no monster has fails the recording. The change shows in the next state lines. `des.monster` has no hit points or tameness |
 | `stash`, `trapset X Y once N`, `maketrap X Y T` | see *Terrain scenes* |
@@ -262,6 +269,7 @@ A script may start with `@key value` lines. Besides the character keys:
 | `@log start` | log from process start: the driver turns logging on before the first draw (`NH_RNGLOG_ON`), the `step` marks and the whole of `newgame()` are in the trace, and the first `probe` is the header's |
 | `@lua NAME` | the Lua file `setup` loads and the header names, when it is not the scenario's own; `-` for none (the real game, no staging) |
 | `@nowizard` | no debug mode in the recorded part (*Terrain scenes*) |
+| `@endgame` | (M6c) sets `NH_ORACLE_ENDGAME`: the trace gets `level endgame` and `level bubbles` lines |
 | `@levels`, `@nodebug`, `@splevtype X`, `@themerm X`, `@themermfill X` | *Levels of the dungeon* above |
 | `@keep STEP ...` | keep the draws of these steps of `newgame()` too (`mklev`; `newgame_end` holds every draw after it, so a level made by `^V`) (`level-traps-*`) |
 | `@plainlevel [topologize\|fill]` | the scenario's levels are made by C without themed rooms and without debug mode (O1, below): sets `NH_ORACLE_PLAINLEVEL` to `1`, `topologize` or `fill` |
