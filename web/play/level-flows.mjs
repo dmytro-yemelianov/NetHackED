@@ -46,6 +46,12 @@ export function runLevelFlows(t, lang) {
     assert.equal(state.session.pendingQuestionJson(), 'null');
   });
 
+  test(tag('the help lists ^O and M-A with C\'s descriptions'), () => {
+    hero();
+    const help = t.helpPages().flat().join('\n');
+    for (const label of ['^O  ', 'M-A ']) assert.ok(help.includes(label), `${label} is in the help`);
+  });
+
   for (const [how, ask] of [['M-A', () => keys(M_A)], ['#annotate', () => keys('#annotate', '<Enter>')]]) {
     test(tag(`${how} names the level and ^O tells the name (C dungeon.c donamelevel)`), () => {
       hero();

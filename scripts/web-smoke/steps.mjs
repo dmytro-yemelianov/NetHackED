@@ -1,3 +1,4 @@
+import { levelScenes } from './level-steps.mjs';
 import { shopScenes } from './shop-steps.mjs';
 
 export async function steps({ key, type, screen, js, sleep, send }) {
@@ -42,6 +43,7 @@ export async function steps({ key, type, screen, js, sleep, send }) {
   await key('#'); await type('name'); await key('Enter'); await must('#name', /What do you want to name\?/);
   await key('o'); await must('#name type asks', /What do you want to call\?/); await key('Escape'); await key('Escape');
   await attackScenes({ key, js, must, t, screen });
+  await levelScenes({ key, js, must, t, screen, send });
   // the fog cloud of the last scene may still hold her: C's "You are engulfed, and cannot go up." (do.c doup)
   await key('<'); await must('< on level 1', /climb|stairs|can't go up|cannot go up/i); await key('Escape');
   await key('#'); await type('quit'); await key('Enter'); await must('#quit', /Really quit/); await key('y'); await must('end', /possessions identified/);
