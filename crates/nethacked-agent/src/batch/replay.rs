@@ -39,8 +39,17 @@ fn parse(text: &str) -> Result<(Header, Vec<Input>, Footer), String> {
     Ok((header, inputs, footer))
 }
 
-/// Plays `text` and compares its footer with the one reached.
+/// Plays `text` and compares its footer with the one reached. A recorded panic
+/// of the engine must come again, at the last input and with the same message.
 pub fn replay(text: &str) -> Result<Footer, String> {
+    replay_by(text, play_back)
+}
+
+/// [`replay`] with the engine behind `play`, which is [`play_back`].
+fn replay_by(
+    text: &str,
+    play: impl FnOnce(&Header, Vec<Input>, &mut u64) -> (SimulationWorld, bool),
+) -> Result<Footer, String> {
     let (header, inputs, recorded) = parse(text)?;
     let count = inputs.len() as u64;
     if count != recorded.inputs {
@@ -51,9 +60,19 @@ pub fn replay(text: &str) -> Result<Footer, String> {
     }
     let engine_panicked = recorded.panic.as_ref().is_some_and(|p| p.in_engine);
     let mut given = 0;
-    let played = catch_unwind(AssertUnwindSafe(|| play_back(&header, inputs, &mut given)));
+    let played = catch_unwind(AssertUnwindSafe(|| play(&header, inputs, &mut given)));
     match played {
-        Err(_) if engine_panicked && given == count => Ok(recorded),
+        Err(e) if engine_panicked && given == count => {
+            let reached = message_of(&*e);
+            let want = recorded.panic.as_ref().map_or("", |p| p.message.as_str());
+            if reached == want {
+                Ok(recorded)
+            } else {
+                Err(format!(
+                    "another panic at input {given}: reached {reached:?}, recorded {want:?}"
+                ))
+            }
+        }
         Err(e) => Err(format!(
             "panic at input {given} of {count}, not as recorded: {}",
             message_of(&*e)
@@ -112,4 +131,41 @@ pub fn replay_files(paths: &[PathBuf], threads: usize) -> Vec<Result<Footer, Str
         let text = std::fs::read_to_string(&paths[i]).map_err(|e| named(e.to_string()))?;
         replay(&text).map_err(named)
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::batch::{record, GameSpec, Panic};
+    use nethacked_data::roles::RoleId;
+
+    /// A recording whose footer says the engine panicked with `message`.
+    fn panicked(message: &str) -> String {
+        let spec = GameSpec {
+            bot: "random".into(),
+            role: RoleId::Valkyrie,
+            seed: 3,
+            max_turns: 5,
+        };
+        let (text, mut footer) = record(&spec).unwrap();
+        footer.panic = Some(Panic {
+            in_engine: true,
+            message: message.into(),
+        });
+        let (kept, _) = text.trim_end().rsplit_once('\n').unwrap();
+        format!("{kept}\n{}\n", serde_json::to_string(&footer).unwrap())
+    }
+
+    #[test]
+    fn a_recorded_panic_of_the_engine_must_come_with_its_message() {
+        // The engine here panics at the last input.
+        let play = |_: &Header, inputs: Vec<Input>, given: &mut u64| {
+            *given = inputs.len() as u64;
+            panic!("the reached one")
+        };
+        assert!(replay_by(&panicked("the reached one"), play).is_ok());
+        let error = replay_by(&panicked("the recorded one"), play).unwrap_err();
+        assert!(error.contains("another panic"), "{error}");
+        assert!(error.contains("the recorded one") && error.contains("the reached one"));
+    }
 }
