@@ -129,7 +129,10 @@ mod tests {
         for c in (0..COLNO).flat_map(|x| (0..ROWNO).map(move |y| AT(x, y))) {
             w.level.set_tile(c, Tile::Stone);
         }
-        w.level.traps.clear();
+        let traps: Vec<_> = w.level.traps.keys().copied().collect();
+        for at in traps {
+            w.deltrap(at, &mut Vec::new());
+        }
         w.arena.items.clear();
         for c in (20..=22).chain(x..x + 3) {
             w.level.set_tile(AT(c, 10), Tile::Room);
