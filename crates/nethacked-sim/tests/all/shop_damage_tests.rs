@@ -440,6 +440,8 @@ fn outside_the_shop_the_keeper_shows_up_at_the_door() {
 fn a_hero_whose_wand_breaks_the_door_is_asked_to_pay() {
     let (mut w, shk) = keeper_at_post();
     let hero = w.player_id;
+    // at his post the bolt would strike him through the broken door
+    w.arena.actors[shk].coord = at(23, 3);
     w.arena.actors[hero].coord = at(21, 7);
     w.hero_rooms.ushops = [0; 5];
     w.player_gold = 1000;

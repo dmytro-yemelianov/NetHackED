@@ -11,8 +11,9 @@ use crate::world::SimulationWorld;
 
 impl SimulationWorld {
     /// The hero zapped `obj` and it did what `shown` lists. Called after the
-    /// whole zap: the engine's zap ends at the first monster and at a closed
-    /// door, so C draws nothing between its `learnwand` and this one.
+    /// whole zap: the engine's zap ends at the first monster, and a door
+    /// broken before it draws nothing, so C draws nothing between its `learnwand` and this one.
+    // not modelled: the debris of a bridge, drawn before the bolt strikes who is beyond it (M7)
     // not modelled: zap_map's `find_drawbridge` and `is_db_wall` for a wand of
     // opening or locking, and probing's `db_under_typ` (M7)
     // C: zap.c weffects, zapnodir, bhitm, bhit, zap_map
