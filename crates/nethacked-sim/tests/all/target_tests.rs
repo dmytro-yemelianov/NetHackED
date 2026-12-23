@@ -340,7 +340,8 @@ fn conflict_makes_neighbours_fight() {
             let strikes = !blows(&ev, c).is_empty();
             back += usize::from(strikes);
             let left = w.arena.actors[c].movement;
-            assert_eq!(left, if strikes { (movement - 12).max(0) } else { movement });
+            let spent = if strikes { movement.min(12) } else { 0 };
+            assert_eq!(left, movement - spent);
         }
         if movement == 0 {
             assert_eq!(back, 0, "no movement, no blow back");

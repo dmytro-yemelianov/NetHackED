@@ -184,7 +184,7 @@ SECTION_RULES = {
 }
 # Roadmap scope by area, where the roadmap names the area's subject as one milestone's.
 AREA_SCOPE = {"monsters": "M5",   # M5: "Monsters act like NetHack monsters."
-              "levelgen": "M6b",  # M6b: "C's level language"; files of M6a and M6c are placed by file
+              "levelgen": "M6c",  # what M6b left of the levels; it counts only while its milestone is open
               "hero": "M7"}       # M7: "the remaining hero systems"
 
 
@@ -621,7 +621,7 @@ def hinter(index, rows, ms):
         for why, found in (
                 ("rows", {r["milestone"] for r in served if r["milestone"] in open_ms}),
                 ("file", {files[index[n]["file"]] for n in names if index[n]["file"] in files}),
-                ("area", {AREA_SCOPE[index[n]["area"]] for n in names if index[n]["area"] in AREA_SCOPE})):
+                ("area", {m for m in (AREA_SCOPE.get(index[n]["area"]) for n in names) if m in open_ms})):
             if found:
                 return first(found), why, served
         return None, "", served
