@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1034 | 677 |
+| all | 5081 | 1664 | 1063 | 677 |
 
 ## By area
 
@@ -17,9 +17,9 @@ Referenced is not the same as ported exactly.
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 145 | 97 |
 | hero | 229 | 90 | 29 | 20 |
-| interface | 1616 | 233 | 68 | 38 |
+| interface | 1616 | 233 | 69 | 38 |
 | items | 1303 | 541 | 336 | 200 |
-| levelgen | 572 | 125 | 41 | 19 |
+| levelgen | 572 | 125 | 69 | 19 |
 | monsters | 462 | 184 | 161 | 133 |
 | world | 648 | 322 | 254 | 170 |
 
@@ -54,14 +54,14 @@ Referenced is not the same as ported exactly.
 | dokick.c | world | 22 | 15 | 9 | 7 |
 | dothrow.c | items | 39 | 21 | 20 | 15 |
 | drawing.c | interface | 3 | 0 | 0 | 0 |
-| dungeon.c | levelgen | 110 | 15 | 1 | 0 |
+| dungeon.c | levelgen | 110 | 15 | 6 | 0 |
 | earlyarg.c | interface | 12 | 0 | 0 | 0 |
 | eat.c | items | 77 | 41 | 20 | 8 |
 | end.c | interface | 29 | 9 | 7 | 5 |
 | engrave.c | world | 34 | 14 | 6 | 2 |
 | exper.c | hero | 9 | 4 | 4 | 2 |
 | explode.c | combat | 8 | 5 | 4 | 3 |
-| extralev.c | levelgen | 6 | 6 | 0 | 0 |
+| extralev.c | levelgen | 6 | 6 | 2 | 0 |
 | files.c | interface | 68 | 5 | 0 | 0 |
 | fountain.c | world | 16 | 16 | 16 | 9 |
 | getpos.c | interface | 22 | 3 | 1 | 1 |
@@ -81,11 +81,11 @@ Referenced is not the same as ported exactly.
 | mhitm.c | combat | 22 | 17 | 17 | 8 |
 | mhitu.c | combat | 30 | 19 | 19 | 13 |
 | minion.c | monsters | 14 | 8 | 7 | 5 |
-| mklev.c | levelgen | 57 | 22 | 20 | 10 |
+| mklev.c | levelgen | 57 | 22 | 21 | 10 |
 | mkmap.c | levelgen | 14 | 3 | 1 | 0 |
-| mkmaze.c | levelgen | 44 | 23 | 3 | 1 |
+| mkmaze.c | levelgen | 44 | 23 | 10 | 1 |
 | mkobj.c | items | 99 | 23 | 20 | 10 |
-| mkroom.c | levelgen | 30 | 12 | 6 | 4 |
+| mkroom.c | levelgen | 30 | 12 | 9 | 4 |
 | mon.c | monsters | 129 | 47 | 43 | 38 |
 | mondata.c | monsters | 59 | 3 | 3 | 3 |
 | monmove.c | monsters | 52 | 21 | 21 | 15 |
@@ -121,14 +121,14 @@ Referenced is not the same as ported exactly.
 | role.c | hero | 47 | 12 | 0 | 0 |
 | rumors.c | interface | 17 | 5 | 0 | 0 |
 | save.c | interface | 26 | 5 | 2 | 1 |
-| selvar.c | interface | 26 | 5 | 0 | 0 |
+| selvar.c | interface | 26 | 5 | 1 | 0 |
 | sfbase.c | interface | 111 | 0 | 0 | 0 |
 | sfstruct.c | interface | 17 | 1 | 0 | 0 |
 | shk.c | items | 137 | 47 | 47 | 28 |
 | shknam.c | items | 17 | 7 | 7 | 4 |
 | sit.c | items | 7 | 7 | 7 | 6 |
 | sounds.c | interface | 28 | 15 | 14 | 6 |
-| sp_lev.c | levelgen | 142 | 28 | 6 | 2 |
+| sp_lev.c | levelgen | 142 | 28 | 16 | 2 |
 | spell.c | items | 43 | 20 | 8 | 6 |
 | stairs.c | world | 17 | 0 | 0 | 0 |
 | steal.c | monsters | 16 | 12 | 12 | 8 |

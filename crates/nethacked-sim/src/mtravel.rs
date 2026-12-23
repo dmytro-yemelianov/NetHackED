@@ -35,7 +35,7 @@ pub const MON_STILL_ARRIVING: i64 = 0x100;
 /// which arrives anywhere.
 pub mod migr {
     /// C `MIGR_RANDOM`: anywhere, as the orcs of Orcish Town arrive.
-    #[allow(dead_code)] // M1 writes it (mkmaze.c migrate_orc)
+    #[allow(dead_code)] // the orcs of Orcish Town are M1's to send
     pub const RANDOM: i16 = 0;
     /// C `MIGR_APPROX_XY`: near its square.
     pub const APPROX_XY: i16 = 1;
