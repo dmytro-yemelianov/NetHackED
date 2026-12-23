@@ -5,8 +5,7 @@
 // nh.doturn, nh.debug_flags and nh.test, which no level file calls (M8)
 
 use nethacked_data::monsters::{pmname, MonGender};
-use nethacked_data::symbols::OBJECT_CLASS_SYMS;
-use nethacked_data::{ItemClass, MonsterSpeciesId, ObjIdx};
+use nethacked_data::{MonsterSpeciesId, ObjIdx};
 use nethacked_i18n::grammar as words;
 use nethacked_lua::{Error, Value};
 use nethacked_types::{COLNO, ROWNO};
@@ -231,13 +230,7 @@ fn nhl_int_to_obj_name(lua: &mut State, world: &mut SimulationWorld, args: Vec<V
     let kind = otyp.and_then(ObjIdx::from_c_otyp).and_then(ObjIdx::kind);
     let def = kind.and_then(|kind| world.ruleset.item_by_id(kind));
     let (name, class) = def.map_or((String::new(), String::new()), |def| {
-        (def.name.clone(), def_oc_sym(def.class).into())
+        (def.name.clone(), def.class.symbol().into())
     });
     Ok(vec![Value::str(name), Value::str(class)])
-}
-
-/// C `def_oc_syms[class].sym`.
-pub(super) fn def_oc_sym(class: ItemClass) -> char {
-    let row = OBJECT_CLASS_SYMS.iter().find(|row| row.class == class);
-    row.map_or(' ', |row| row.symbol)
 }

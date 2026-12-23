@@ -4,12 +4,16 @@ use nethacked_lua::{Error, Value};
 
 use super::args::nhl_error;
 use super::des::{register_global, HostFns};
+use super::obj::{nhl_obj_u_giveobj, nhl_push_obj};
 use super::State;
 use crate::world::SimulationWorld;
 
 type Ret = Result<Vec<Value>, Error>;
 
-const NHL_U_FUNCTIONS: HostFns = &[("clear_inventory", nhl_u_clear_inventory)];
+const NHL_U_FUNCTIONS: HostFns = &[
+    ("clear_inventory", nhl_u_clear_inventory),
+    ("giveobj", nhl_obj_u_giveobj),
+];
 
 // C: nhlua.c init_u_data
 pub(super) fn init_u_data(lua: &mut State) {
@@ -26,6 +30,10 @@ pub(super) fn init_u_data(lua: &mut State) {
 fn nhl_meta_u_index(lua: &mut State, world: &mut SimulationWorld, args: Vec<Value>) -> Ret {
     let key = lua.check_str(args.get(1), 2)?;
     let value = match key.as_slice() {
+        b"inventory" => {
+            let first = world.invent().first().copied();
+            nhl_push_obj(lua, world, first)
+        }
         b"role" => Value::str(world.role_name.as_str()),
         b"uhave_amulet" => Value::Int(world.hero_has_amulet().into()),
         b"invocation_level" => Value::Bool(world.invocation_lev()),
@@ -62,7 +70,7 @@ fn hero_number(world: &SimulationWorld, key: &[u8]) -> Option<i64> {
         b"uen" => world.player_pw.into(),
         b"uenmax" => world.player_max_pw.into(),
         b"moves" => world.scheduler.turn as i64,
-        b"depth" => world.dungeon.depth(uz).into(),
+        b"depth" => world.depth(uz).into(),
         _ => return None,
     })
 }

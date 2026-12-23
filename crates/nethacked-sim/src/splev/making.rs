@@ -146,6 +146,9 @@ pub struct LevelMaking {
     /// What the host functions told while a file ran: they are given no list of events, so
     /// `load_special` moves these to its caller's.
     pub events: Vec<GameEvent>,
+    /// The objects a running file was given (C's `lua_ref_cnt` above 0): `nhl_done` frees those
+    /// that are on no list then.
+    pub lua_objs: Vec<ItemId>,
 }
 
 impl Default for LevelMaking {
@@ -172,6 +175,7 @@ impl Default for LevelMaking {
             floodfill_chk: None,
             floodfill_under_typ: 0,
             events: Vec::new(),
+            lua_objs: Vec::new(),
         }
     }
 }

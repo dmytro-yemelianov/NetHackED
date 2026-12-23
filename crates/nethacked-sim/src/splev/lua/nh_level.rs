@@ -11,6 +11,7 @@ use super::des::HostFns;
 use super::mapchr::splev_typ2chr;
 use super::State;
 use crate::monmove::isok;
+use crate::mtravel::is_pit;
 use crate::splev::thing::get_trapname_bytype;
 use crate::world::SimulationWorld;
 
@@ -77,6 +78,7 @@ fn trap_table(lua: &mut State, trap: &TrapRecord) -> Value {
             nhl_add_table_entry_int(lua, t, "launch2y", launch2.y as i64);
         }
         TrapVl::Conjoined(sides) => nhl_add_table_entry_int(lua, t, "conjoined", sides.into()),
+        TrapVl::None if is_pit(trap.trap_type) => nhl_add_table_entry_int(lua, t, "conjoined", 0),
         TrapVl::None | TrapVl::LaunchOtyp(_) => {}
     }
     table

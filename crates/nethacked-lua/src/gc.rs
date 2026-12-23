@@ -29,6 +29,7 @@ impl<H> Lua<H> {
         };
         m.todo.push(Value::Table(self.globals));
         m.todo.push(Value::Table(self.string_meta));
+        m.todo.push(Value::Table(self.registry));
         while let Some(v) = m.todo.pop() {
             self.mark(&v, &mut m);
         }

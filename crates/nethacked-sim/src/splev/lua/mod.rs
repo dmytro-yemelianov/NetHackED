@@ -7,6 +7,8 @@
 //! - [`location`]: `get_location`, `get_location_coord` and the humidity flags;
 //! - [`mapchr`]: the map characters, C's `typ` and `tile_of_typ`;
 //! - `SimulationWorld::with_events`: the list for a call that tells something;
+//! - [`nhl_push_obj`]: an object as the value a function gives the file;
+//! - `SimulationWorld::nhl_init_themes` and `nhl_done`: the state of a dungeon's themed rooms;
 //! - `SimulationWorld::load_level_text`: a test's own level file.
 
 pub mod args;
@@ -18,10 +20,16 @@ pub mod mapchr;
 mod nh;
 mod nh_level;
 mod nh_timer;
+mod obj;
+mod obj_table;
+mod obj_timer;
+mod themes;
 mod u;
 
 pub use des::HostFns;
+pub use obj::nhl_push_obj;
 
+use nethacked_arena::ItemLocation;
 use nethacked_data::level_files::LEVEL_FILES;
 use nethacked_lua::{Error, Lua};
 use nethacked_types::{COLNO, ROWNO};
@@ -85,27 +93,59 @@ impl SimulationWorld {
         Ok(())
     }
 
-    /// C `nhl_init(sbi)`: a state with the host's tables, and `nhlib.lua` run in it, whose
-    /// shuffle of `align` draws. C's `nhl_done` is the state's drop.
-    // not modelled: the sandbox's limits of memory and steps (M8)
+    /// A state with the host's tables: C's `nhl_init` before its files.
     // C: nhlua.c nhl_init
-    pub fn nhl_init(&mut self) -> Result<State, LoadError> {
+    fn new_state(&self) -> Result<State, LoadError> {
         let mut lua = State::new();
         nh::register(&mut lua);
         u::init_u_data(&mut lua);
         l_selection_register(&mut lua)?;
         des::l_register_des(&mut lua);
+        obj::l_obj_register(&mut lua);
+        Ok(lua)
+    }
+
+    /// C `nhl_init(sbi)`: a state with the host's tables, and `nhlib.lua` run in it, whose
+    /// shuffle of `align` draws. A state that was used goes to [`Self::nhl_done`].
+    // not modelled: the sandbox's limits of memory and steps (M8)
+    // C: nhlua.c nhl_init
+    pub fn nhl_init(&mut self) -> Result<State, LoadError> {
+        let mut lua = self.new_state()?;
         self.nhl_loadlua(&mut lua, "nhlib.lua")?;
         Ok(lua)
+    }
+
+    /// C `nhl_done(L)`: the end of a state. What the file made and left on no list is gone
+    /// (C frees it when the state's values are collected).
+    // C: nhlua.c nhl_done
+    // C: nhlobj.c l_obj_gc
+    pub fn nhl_done(&mut self, lua: State) {
+        drop(lua);
+        for obj in std::mem::take(&mut self.making_mut().lua_objs) {
+            let item = self.arena.items.get(obj);
+            if item.is_some_and(|item| item.location == ItemLocation::Limbo) {
+                self.dealloc_obj(obj);
+            }
+        }
     }
 
     /// C `load_lua(name, sbi)`: a new state, and the file run in it.
     // C: nhlua.c load_lua
     fn load_lua(&mut self, name: &str, source: Option<&str>) -> Result<(), LoadError> {
         let mut lua = self.nhl_init()?;
-        let source = source.ok_or_else(|| LoadError::NoFile(name.to_owned()))?;
-        lua.exec(self, name, source.as_bytes())?;
-        Ok(())
+        let loaded = match source {
+            Some(source) => {
+                let run = lua.exec(self, name, source.as_bytes());
+                run.map(drop).map_err(LoadError::from)
+            }
+            None => Err(LoadError::NoFile(name.to_owned())),
+        };
+        if loaded.is_err() && lua.global("selection").is_nil() {
+            // the mistake is that of a function that is not ported yet (E1)
+            self.entered_stub("l_selection_register");
+        }
+        self.nhl_done(lua);
+        loaded
     }
 
     /// C `load_special(name)`: runs the level file `name` (`oracle.lua`) over the level in the
