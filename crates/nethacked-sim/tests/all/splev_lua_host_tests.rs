@@ -227,8 +227,8 @@ fn every_level_file_of_the_game_runs_up_to_a_stub() {
         let result = w.load_level_text(name, Some(text), &mut Vec::new());
         ran += 1;
         // `create_des_coder` calls this one before the file runs
-        let stubs = w.take_entered_stubs().into_iter();
-        let first = stubs.skip_while(|stub| *stub == "update_croom").next();
+        let mut stubs = w.take_entered_stubs().into_iter();
+        let first = stubs.find(|stub| *stub != "update_croom");
         println!("{name}: {}", first.unwrap_or("no stub"));
         if let (Err(error), None) = (result, first) {
             wrong.push(format!("{name}: {error}"));

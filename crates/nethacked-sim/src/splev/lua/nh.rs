@@ -78,7 +78,7 @@ fn only_int(lua: &State, args: &[Value]) -> Result<i64, Error> {
     }
 }
 
-// not modelled: the lines "Program in disorder!" and "Please report these messages" (interface)
+// not modelled: the lines "Program in disorder!" and "Please report these messages" (interface, M8)
 // C: nhlua.c nhl_impossible
 fn nhl_impossible(lua: &mut State, world: &mut SimulationWorld, args: Vec<Value>) -> Ret {
     let text = only_str(lua, &args)?;
@@ -86,7 +86,7 @@ fn nhl_impossible(lua: &mut State, world: &mut SimulationWorld, args: Vec<Value>
     Ok(Vec::new())
 }
 
-// not modelled: the --More-- a true second argument asks for (interface)
+// not modelled: the --More-- a true second argument asks for (interface, M8)
 // C: nhlua.c nhl_pline
 fn nhl_pline(lua: &mut State, world: &mut SimulationWorld, args: Vec<Value>) -> Ret {
     if !(1..=2).contains(&args.len()) {

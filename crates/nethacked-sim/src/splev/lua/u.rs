@@ -46,7 +46,7 @@ fn nhl_meta_u_index(lua: &mut State, world: &mut SimulationWorld, args: Vec<Valu
 }
 
 /// The fields that are numbers.
-// not modelled: dx, dy, dz (interface); umonster, umonnum, mh, mhmax, mtimedone (M7); no level
+// not modelled: dx, dy, dz (interface, M8); umonster, umonnum, mh, mhmax, mtimedone (M7); no level
 // file reads them
 // C: nhlua.c nhl_meta_u_index
 fn hero_number(world: &SimulationWorld, key: &[u8]) -> Option<i64> {

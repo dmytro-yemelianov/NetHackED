@@ -149,7 +149,8 @@ impl SimulationWorld {
                 return at;
             }
         }
-        // C's impossible("get_location:  can't find a place!") keeps the last square
+        // not modelled: impossible("get_location:  can't find a place!"), which keeps the last
+        // square (interface, M8)
         if humidity & NO_LOC_WARN != 0 {
             at = (-1, -1);
         }
