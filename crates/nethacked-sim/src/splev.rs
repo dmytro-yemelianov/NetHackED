@@ -4,7 +4,6 @@
 //! once, as C's does, and what lives while a level is made is `SimulationWorld::making`. Each
 //! card's functions are in its own module.
 
-pub mod arrival;
 pub mod being;
 pub mod frame;
 pub mod lua;

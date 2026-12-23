@@ -1,0 +1,965 @@
+# scenario: demon-cuss
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/01
+# Dx: 14
+# Co: 16
+# In: 9
+# Wi: 9
+# Ch: 8
+# hp: 2000
+# hpmax: 2000
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: demon-cuss.lua
+# debug_flags: mongen=on hunger=off
+# seed: 8101
+# now: 1797163200
+# end-St: 18/01
+# end-Dx: 14
+# end-Co: 16
+# end-In: 9
+# end-Wi: 9
+# end-Ch: 8
+# end-hp: 1873
+# end-hpmax: 2000
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 61
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:99 98:97 99:100 100:98 147:148 148:147 159:161 161:159 168:172 169:168 170:171 171:169 172:170 174:176 175:192 176:174 177:178 178:194 179:177 180:200 181:183 182:197 183:190 184:187 185:191 186:180 187:193 188:189 189:182 190:185 191:198 192:175 193:184 194:196 195:179 196:195 197:181 198:199 199:188 200:186 201:211 202:203 203:206 204:208 206:207 207:204 208:201 211:202 297:305 298:313 299:316 300:320 301:304 302:315 303:299 304:319 305:297 306:298 307:300 308:306 309:302 311:312 312:308 313:303 314:317 315:314 316:318 317:309 318:301 319:307 320:321 321:311 323:340 324:356 325:344 326:363 327:338 328:352 329:353 330:333 331:332 332:341 333:347 334:337 335:336 336:362 337:331 338:357 339:361 340:326 341:325 343:323 344:343 345:324 346:339 347:327 348:355 349:330 350:334 351:359 352:345 353:329 355:351 356:346 357:349 358:350 359:360 360:328 361:348 362:358 363:335 366:391 367:384 368:371 369:378 370:404 371:388 372:400 373:386 374:393 375:382 376:387 377:381 378:377 379:368 380:374 381:369 382:405 383:392 384:380 385:395 386:397 387:406 388:401 389:372 390:402 391:370 392:367 393:394 394:376 395:373 397:383 398:375 399:366 400:403 401:385 402:398 403:399 404:389 405:379 406:390 410:437 411:431 412:430 413:415 414:417 415:426 416:435 417:422 418:421 419:420 420:429 421:428 422:416 423:436 424:414 425:418 426:423 427:424 428:412 429:410 430:433 431:425 432:427 433:419 434:413 435:411 436:432 437:434 448:443 457:443 479:480 480:479
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{5}2322{19}2420{54} flags=0O{4}0801{21}080O{53} bits=00{5}07{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 3 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 4 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}0G{3}0W10{17}00{54} roomno=00{80}
+level row 5 typ=20{5}212P{19}2120{54} flags=0O{4}080100{14}0100{4}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}08{3}3/20{17}00{54} roomno=00{80}
+level row 6 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 7 typ=20{5}212P{19}2120{54} flags=0O{4}080100{19}02080O{53} bits=00{5}06{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 8 typ=20{5}2522{19}2620{54} flags=0O{4}080102{19}01080O{53} bits=00{5}07{21}00{54} seenv=00{5}04{3}0201{17}00{54} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}08{23}0O{53} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level doors n=0
+level dest updest=[8,5,8,5,-1,-1,-1,-1] dndest=[8,5,8,5,-1,-1,-1,-1]
+level stair 20,5 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+mon 53 mnum=52 species=52 cham=-1 x=9 y=5 mux=0 muy=0 mhp=6 mhpmax=6 m_lev=2 movement=0 mtame=0 mpeaceful=0 malign=7 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
+hero x=8 y=5 dnum=0 dlevel=1 hp=2000 hpmax=2000 ulevel=1 str=19 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=54 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=76 uy0=15 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=9 dex=14 con=16 cha=8 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":45,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"blessed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":47,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":49,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":51,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 52 born=1 died=0 flags=0
+cmd key m
+cmd key s
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=72 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rnd(20)=3 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(5)=3 @cuss wizard.c:878
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+rng rn2(27)=2 @com_pager_core questpgr.c:566
+msg "Doth pain excite thee?  Wouldst thou prefer the whip?"
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=13 @regen_hp allmain.c:662
+rng rn2(82)=53 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:810
+msg The imp just misses!
+rng rn2(5)=2 @dochug monmove.c:984
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=26 @regen_hp allmain.c:662
+rng rn2(82)=46 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rnd(20)=13 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(5)=4 @cuss wizard.c:878
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+rng rn2(27)=11 @com_pager_core questpgr.c:566
+msg "Mercy!  Dost thou wish me to die of laughter?"
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=29 @regen_hp allmain.c:662
+rng rn2(82)=47 @moveloop_core allmain.c:360
+rng rn2(31)=11 @moveloop_core allmain.c:415
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rnd(20)=16 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(5)=0 @cuss wizard.c:878
+msg The imp casts aspersions on your ancestry.
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=70 @regen_hp allmain.c:662
+rng rn2(82)=11 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=20 @mattacku mhitu.c:810
+msg The imp misses!
+rng rn2(5)=1 @dochug monmove.c:984
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=1 @regen_hp allmain.c:662
+rng rn2(82)=7 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rnd(20)=14 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @dochug monmove.c:984
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=62 @regen_hp allmain.c:662
+rng rn2(82)=72 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rnd(20)=14 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @dochug monmove.c:984
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=72 @regen_hp allmain.c:662
+rng rn2(82)=47 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rnd(20)=20 @mattacku mhitu.c:810
+msg The imp misses!
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(5)=4 @cuss wizard.c:878
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+rng rn2(27)=0 @com_pager_core questpgr.c:566
+msg "I first mistook thee for a statue, when I regarded thy head of stone."
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=52 @regen_hp allmain.c:662
+rng rn2(19)=10 @exercise attrib.c:509
+rng rn2(82)=59 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(5)=2 @cuss wizard.c:878
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+rng rn2(27)=22 @com_pager_core questpgr.c:566
+msg "Thy head is unfit for a mind flayer to munch upon!"
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=42 @regen_hp allmain.c:662
+rng rn2(82)=58 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=16 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(5)=4 @cuss wizard.c:878
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+rng rn2(27)=16 @com_pager_core questpgr.c:566
+msg "Up thy nose with a rubber hose!"
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=51 @regen_hp allmain.c:662
+rng rn2(82)=75 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rnd(20)=12 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @dochug monmove.c:984
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=79 @regen_hp allmain.c:662
+rng rn2(82)=5 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @dochug monmove.c:984
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=39 @regen_hp allmain.c:662
+rng rn2(82)=0 @moveloop_core allmain.c:360
+rng rnd(3)=3 @moveloop_core allmain.c:361
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @dochug monmove.c:984
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=73 @regen_hp allmain.c:662
+rng rn2(82)=55 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rnd(20)=8 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @dochug monmove.c:984
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=73 @regen_hp allmain.c:662
+rng rn2(82)=0 @moveloop_core allmain.c:360
+rng rnd(3)=2 @moveloop_core allmain.c:361
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:810
+msg The imp just misses!
+rng rn2(5)=1 @dochug monmove.c:984
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=12 @regen_hp allmain.c:662
+rng rn2(82)=39 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @dochug monmove.c:984
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=75 @regen_hp allmain.c:662
+rng rn2(82)=80 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @dochug monmove.c:984
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=79 @regen_hp allmain.c:662
+rng rn2(82)=8 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @dochug monmove.c:984
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=88 @regen_hp allmain.c:662
+rng rn2(19)=5 @exercise attrib.c:509
+rng rn2(82)=70 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=12 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @dochug monmove.c:984
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=64 @regen_hp allmain.c:662
+rng rn2(82)=53 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rnd(20)=14 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @dochug monmove.c:984
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=16 @regen_hp allmain.c:662
+rng rn2(82)=74 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=8 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @dochug monmove.c:984
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=98 @regen_hp allmain.c:662
+rng rn2(82)=40 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rnd(20)=12 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @dochug monmove.c:984
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=2 @regen_hp allmain.c:662
+rng rn2(82)=4 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rnd(20)=15 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @dochug monmove.c:984
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=47 @regen_hp allmain.c:662
+rng rn2(82)=43 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @dochug monmove.c:984
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=36 @regen_hp allmain.c:662
+rng rn2(82)=42 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rnd(20)=17 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @dochug monmove.c:984
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=55 @regen_hp allmain.c:662
+rng rn2(82)=66 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @dochug monmove.c:984
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=29 @regen_hp allmain.c:662
+rng rn2(82)=43 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=8 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(5)=4 @cuss wizard.c:878
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+rng rn2(27)=11 @com_pager_core questpgr.c:566
+msg "Mercy!  Dost thou wish me to die of laughter?"
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=99 @regen_hp allmain.c:662
+rng rn2(82)=50 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rnd(20)=3 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @dochug monmove.c:984
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=37 @regen_hp allmain.c:662
+rng rn2(19)=15 @exercise attrib.c:509
+rng rn2(82)=42 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rnd(20)=14 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @dochug monmove.c:984
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=91 @regen_hp allmain.c:662
+rng rn2(82)=33 @moveloop_core allmain.c:360
+rng rn2(31)=5 @moveloop_core allmain.c:415
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @dochug monmove.c:984
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=1 @regen_hp allmain.c:662
+rng rn2(82)=27 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @dochug monmove.c:984
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=72 @regen_hp allmain.c:662
+rng rn2(82)=28 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rnd(20)=14 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @dochug monmove.c:984
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=40 @regen_hp allmain.c:662
+rng rn2(82)=12 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rnd(20)=15 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @dochug monmove.c:984
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=91 @regen_hp allmain.c:662
+rng rn2(82)=69 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rnd(20)=3 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @dochug monmove.c:984
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=98 @regen_hp allmain.c:662
+rng rn2(82)=77 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=16 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(5)=2 @cuss wizard.c:878
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+rng rn2(27)=2 @com_pager_core questpgr.c:566
+msg "Doth pain excite thee?  Wouldst thou prefer the whip?"
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=83 @regen_hp allmain.c:662
+rng rn2(82)=53 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rnd(20)=6 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(5)=3 @cuss wizard.c:878
+rng rn2(3)=2 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+rng rn2(27)=9 @com_pager_core questpgr.c:566
+msg "I've met smarter (and prettier) acid blobs."
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=10 @regen_hp allmain.c:662
+rng rn2(82)=0 @moveloop_core allmain.c:360
+rng rnd(3)=2 @moveloop_core allmain.c:361
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rnd(20)=8 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @dochug monmove.c:984
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=60 @regen_hp allmain.c:662
+rng rn2(82)=81 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=18 @mattacku mhitu.c:810
+msg The imp just misses!
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(5)=0 @cuss wizard.c:878
+msg The imp casts aspersions on your ancestry.
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=89 @regen_hp allmain.c:662
+rng rn2(19)=14 @exercise attrib.c:509
+rng rn2(82)=52 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @dochug monmove.c:984
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=48 @regen_hp allmain.c:662
+rng rn2(82)=7 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rnd(20)=19 @mattacku mhitu.c:810
+msg The imp misses!
+rng rn2(5)=4 @dochug monmove.c:984
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=24 @regen_hp allmain.c:662
+rng rn2(82)=24 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rnd(20)=17 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @dochug monmove.c:984
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=96 @regen_hp allmain.c:662
+rng rn2(82)=39 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rnd(20)=6 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @dochug monmove.c:984
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=74 @regen_hp allmain.c:662
+rng rn2(82)=73 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=16 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @dochug monmove.c:984
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=59 @regen_hp allmain.c:662
+rng rn2(82)=20 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @dochug monmove.c:984
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=24 @regen_hp allmain.c:662
+rng rn2(82)=64 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rnd(20)=4 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @dochug monmove.c:984
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=72 @regen_hp allmain.c:662
+rng rn2(82)=74 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @dochug monmove.c:984
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=14 @regen_hp allmain.c:662
+rng rn2(82)=50 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rnd(20)=16 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @dochug monmove.c:984
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=86 @regen_hp allmain.c:662
+rng rn2(82)=61 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rnd(20)=16 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @dochug monmove.c:984
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=90 @regen_hp allmain.c:662
+rng rn2(19)=8 @exercise attrib.c:509
+rng rn2(82)=1 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rnd(20)=11 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @dochug monmove.c:984
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=18 @regen_hp allmain.c:662
+rng rn2(82)=19 @moveloop_core allmain.c:360
+rng rn2(31)=16 @moveloop_core allmain.c:415
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=2 @dochug monmove.c:886
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(5)=0 @cuss wizard.c:878
+msg The imp casts aspersions on your ancestry.
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=76 @regen_hp allmain.c:662
+rng rn2(82)=75 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @dochug monmove.c:984
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=88 @regen_hp allmain.c:662
+rng rn2(82)=6 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @dochug monmove.c:984
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=38 @regen_hp allmain.c:662
+rng rn2(82)=24 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rnd(20)=20 @mattacku mhitu.c:810
+msg The imp misses!
+rng rn2(5)=1 @dochug monmove.c:984
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=97 @regen_hp allmain.c:662
+rng rn2(82)=3 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rnd(20)=16 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @dochug monmove.c:984
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=88 @regen_hp allmain.c:662
+rng rn2(82)=47 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=14 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @dochug monmove.c:984
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=96 @regen_hp allmain.c:662
+rng rn2(82)=59 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rnd(20)=6 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @dochug monmove.c:984
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=72 @regen_hp allmain.c:662
+rng rn2(82)=78 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=1 @dochug monmove.c:886
+rng rnd(20)=6 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @dochug monmove.c:984
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=65 @regen_hp allmain.c:662
+rng rn2(82)=26 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(4)=3 @dochug monmove.c:886
+rng rnd(20)=12 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(5)=4 @cuss wizard.c:878
+rng rn2(3)=0 @nhl_rn2 nhlua.c:930
+rng rn2(2)=1 @nhl_rn2 nhlua.c:930
+rng rn2(27)=10 @com_pager_core questpgr.c:566
+msg "Look!  Thy bootlace is undone!"
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=55 @regen_hp allmain.c:662
+rng rn2(19)=13 @exercise attrib.c:509
+rng rn2(82)=35 @moveloop_core allmain.c:360
+cmd key m
+cmd key s
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(4)=0 @dochug monmove.c:886
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=8 @mattacku mhitu.c:810
+rng d(1,4)=4 @hitmu mhitu.c:1191
+msg The imp hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @dochug monmove.c:984
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=36 @regen_hp allmain.c:662
+rng rn2(82)=74 @moveloop_core allmain.c:360

@@ -9,17 +9,17 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1116 | 692 |
+| all | 5081 | 1664 | 1117 | 694 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 145 | 97 |
-| hero | 229 | 90 | 30 | 20 |
+| hero | 229 | 90 | 31 | 21 |
 | interface | 1616 | 233 | 75 | 38 |
 | items | 1303 | 541 | 336 | 199 |
-| levelgen | 572 | 125 | 111 | 31 |
+| levelgen | 572 | 125 | 111 | 32 |
 | monsters | 462 | 184 | 162 | 133 |
 | world | 648 | 322 | 257 | 174 |
 
@@ -83,7 +83,7 @@ Referenced is not the same as ported exactly.
 | minion.c | monsters | 14 | 8 | 7 | 5 |
 | mklev.c | levelgen | 57 | 22 | 21 | 13 |
 | mkmap.c | levelgen | 14 | 3 | 3 | 0 |
-| mkmaze.c | levelgen | 44 | 23 | 20 | 2 |
+| mkmaze.c | levelgen | 44 | 23 | 20 | 3 |
 | mkobj.c | items | 99 | 23 | 20 | 10 |
 | mkroom.c | levelgen | 30 | 12 | 12 | 4 |
 | mon.c | monsters | 129 | 47 | 43 | 38 |
@@ -109,8 +109,8 @@ Referenced is not the same as ported exactly.
 | potion.c | items | 66 | 50 | 26 | 17 |
 | pray.c | hero | 45 | 28 | 6 | 1 |
 | priest.c | monsters | 23 | 6 | 6 | 5 |
-| quest.c | hero | 22 | 4 | 0 | 0 |
-| questpgr.c | hero | 21 | 3 | 2 | 1 |
+| quest.c | hero | 22 | 4 | 1 | 0 |
+| questpgr.c | hero | 21 | 3 | 2 | 2 |
 | read.c | items | 62 | 39 | 15 | 9 |
 | rect.c | levelgen | 10 | 1 | 1 | 0 |
 | region.c | world | 33 | 6 | 6 | 5 |

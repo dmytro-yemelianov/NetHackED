@@ -197,7 +197,9 @@ impl SimulationWorld {
     /// cannot be dug, and those beyond not be passed either.
     // C: mkmaze.c bound_digging
     pub fn bound_digging(&mut self) {
-        // not modelled: Is_earthlevel, where everything can be dug (M6c)
+        if self.is_earthlevel() {
+            return; // everything diggable here
+        }
         let e = self.get_level_extends();
         for x in 0..COLNO as i32 {
             for y in 0..ROWNO as i32 {

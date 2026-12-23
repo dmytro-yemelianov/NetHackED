@@ -1,12 +1,12 @@
 //! The change of level that waits for the end of the turn (C do.c
 //! `schedule_goto`, `deferred_goto`), and what the new level's air is like.
 
+use nethacked_arena::DLevel;
 use nethacked_i18n::Messages;
 use nethacked_types::BranchId;
 
 use crate::actions::stairs::Arrival;
 use crate::carry_over::{utotype, Goto};
-use crate::dungeon::d_level;
 use crate::events::GameEvent;
 use crate::were::olfaction;
 use crate::world::{say, SimulationWorld};
@@ -109,19 +109,13 @@ impl SimulationWorld {
         }
     }
 
-    /// The level the hero has just left (C `u.uz0` inside `goto_level`): the
-    /// one stored last.
-    fn uz0(&self) -> (BranchId, usize) {
-        let left = self.stored_levels.iter().max_by_key(|(_, l)| l.tmstamp);
-        left.map_or((self.current_branch, self.depth), |(k, _)| *k)
-    }
-
     /// C `temperature_change_msg(prev_temperature)`: the level is warmer or
-    /// colder than the one the hero left.
+    /// colder than the one the hero left, `uz0`.
     // C: do.c temperature_change_msg
     pub(crate) fn temperature_change_msg(
         &mut self,
         prev_temperature: i32,
+        uz0: DLevel,
         events: &mut Vec<GameEvent>,
     ) {
         let now = i32::from(self.level.flags.temperature);
@@ -131,7 +125,7 @@ impl SimulationWorld {
         if now != 0 {
             self.hellish_smoke_mesg(events);
         } else if prev_temperature > 0 {
-            let from_hell = self.in_hell(d_level(self.uz0()));
+            let from_hell = self.in_hell(uz0);
             say(events, Messages::heat_is_gone(from_hell, self.locale));
         } else {
             say(events, Messages::out_of_the_cold(self.locale));

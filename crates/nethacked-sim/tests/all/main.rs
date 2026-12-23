@@ -81,6 +81,7 @@ mod kit_tests;
 mod level_persistence_tests;
 mod level_shop_tests;
 mod levels_c2;
+mod levels_c3;
 mod levels_i1;
 mod levels_i1_load;
 mod levels_l1;

@@ -56,8 +56,8 @@ impl SimulationWorld {
     }
 
     /// C `surface(x, y)`: what the hero at `c` stands on, the inside of an
-    /// animal that engulfed her. The engine has no Water or Earth level, and
-    /// no hallucinated liquids (`hliquid`).
+    /// animal that engulfed her. There are no hallucinated
+    /// liquids (`hliquid`).
     // C: dungeon.c surface
     pub fn surface(&self, c: Coord) -> &'static str {
         let inside = self.engulfer().filter(|_| c == self.hero_coord());
@@ -71,7 +71,9 @@ impl SimulationWorld {
         }
         // C SURFACE_AT: a raised drawbridge is what it spans
         let under = self.db_under_typ(c);
+        let t = &self.dungeon.topology;
         match under.as_ref().unwrap_or(self.level.get_tile(c)) {
+            Tile::Cloud | Tile::Air if self.u_uz() == t.water_level => "air bubble",
             Tile::Cloud => "cloud",
             Tile::Air => "air",
             tile if tile.is_pool() => "water",
@@ -84,7 +86,7 @@ impl SimulationWorld {
             Tile::Stairs { .. } | Tile::BranchStairs { .. } | Tile::Ladder { .. } => "stairs",
             Tile::Wall { .. } | Tile::DrawbridgeWall | Tile::SecretDoor { .. } => "wall",
             Tile::Door { .. } => "doorway",
-            tile if tile.is_room() => "floor",
+            tile if tile.is_room() && self.u_uz() != t.earth_level => "floor",
             _ => "ground",
         }
     }
