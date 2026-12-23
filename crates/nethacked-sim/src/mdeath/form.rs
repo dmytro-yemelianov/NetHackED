@@ -10,7 +10,7 @@ use crate::mkobj::species::Mndx;
 use crate::world::SimulationWorld;
 
 /// C `sysopt.tt_oname_maxrank`, as sys.c:70 sets it.
-const TT_ONAME_MAXRANK: u32 = 10;
+pub(crate) const TT_ONAME_MAXRANK: u32 = 10;
 
 /// C `SPECIAL_PM - LOW_PM`: the species `rn1(SPECIAL_PM - LOW_PM, LOW_PM)`
 /// draws from, all before the long worm's tail.

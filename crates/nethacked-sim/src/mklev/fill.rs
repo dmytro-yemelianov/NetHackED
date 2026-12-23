@@ -205,11 +205,13 @@ impl SimulationWorld {
                 self.level.flags.has_shop = true;
                 return;
             }
-            if room.rtype == VAULT {
-                self.vault_gold(&room);
+            match room.rtype {
+                VAULT => self.vault_gold(&room),
+                COURT | ZOO | BEEHIVE | ANTHOLE | COCKNEST | LEPREHALL | MORGUE | BARRACKS => {
+                    self.fill_zoo(croom, events);
+                }
+                _ => {}
             }
-            // not modelled: fill_zoo, the monsters of a court, zoo, hive, nest, hall,
-            // morgue or barracks (M6b)
         }
         let flags = &mut self.level.flags;
         match room.rtype {

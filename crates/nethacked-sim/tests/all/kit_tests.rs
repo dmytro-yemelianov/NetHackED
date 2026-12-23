@@ -333,8 +333,11 @@ fn room_loot_goes_through_mkobj() {
                 assert!(!o.bknown && !o.rknown && !o.lknown, "{item:?}");
                 made += 1;
                 for inside in objects::contents(&w, id) {
-                    // the box is numbered before what is in it
-                    assert!(w.arena.items[inside].obj.o_id > o.o_id);
+                    // the box is numbered before what is in it, but the gold of a throne
+                    // room's coffers before the chest (mkroom.c fill_zoo)
+                    let inside = &w.arena.items[inside];
+                    let coffers = item.enchantment == 2 && inside.name == "gold piece";
+                    assert!(coffers || inside.obj.o_id > o.o_id);
                     boxes += 1;
                 }
             }
