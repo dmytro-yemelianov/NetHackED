@@ -85,9 +85,17 @@ async function attackScenes({ key, js, must, t, screen }) {
     const { x: hx, y } = await js(`(async () => { const { state } = await import('./state.js'); return JSON.parse(state.session.get_observation_json()).player_coord; })()`);
     const hy = y + 1; // the map's first line is the screen's second
     const ways = [[-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [1, 0]];
-    return dist.flatMap((d) => ways.filter(([dx, dy]) => Array.from({ length: d }, (_, i) => map[hy + dy * (i + 1)]?.[hx + dx * (i + 1)]).every((c) => c === '.' || c === '#')).map(([dx, dy]) => [dx * d, dy * d]));
+    return dist.flatMap((d) => ways.filter(([dx, dy]) => Array.from({ length: d }, (_, i) => map[hy + dy * (i + 1)]?.[hx + dx * (i + 1)]).every((c) => '.#$'.includes(c || '?'))).map(([dx, dy]) => [dx * d, dy * d]));
   };
-  check('staged a red dragon', await stageAt([{ name: 'red dragon' }], await openAt(4, 3, 5, 2), { hp: 500 }));
+  // a small room or a sleeper beside her leaves no line: she steps to a free square and looks again
+  let lines = await openAt(4, 3, 5, 2);
+  for (let i = 0; i < 4 && !lines.length; i++) {
+    const [step] = await openAt(1);
+    if (!step) break;
+    await key({ '-1,0': 'h', '1,0': 'l', '0,1': 'j', '0,-1': 'k', '1,1': 'n', '-1,1': 'b', '1,-1': 'u', '-1,-1': 'y' }[step.join()]);
+    lines = await openAt(4, 3, 5, 2);
+  }
+  check('staged a red dragon', await stageAt([{ name: 'red dragon' }], lines, { hp: 500 }));
   let zaps = [];
   for (let i = 0; i < 30 && !zaps.length; i++) { await pass(); zaps = await zapCells(); }
   check('the dragon breathed', zaps.length > 0);
