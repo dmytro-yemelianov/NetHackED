@@ -1,12 +1,12 @@
 //! The hero changes level (C do.c `goto_level`).
 
-use nethacked_core::branch::level_depth;
 use nethacked_core::inventory::EncumbranceTier;
 use nethacked_core::QuestProgress;
 use nethacked_data::RoleId;
 use nethacked_i18n::{Messages, SelfTouch, StairPassage};
 use nethacked_types::{BranchId, TrapRecord, TrapType};
 
+use crate::dungeon::d_level;
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
 use crate::sight::UTrapType;
@@ -83,7 +83,7 @@ impl SimulationWorld {
         how: Arrival,
         events: &mut Vec<GameEvent>,
     ) {
-        let up = level_depth(branch, depth) < self.cur_depth();
+        let up = self.depth(d_level((branch, depth))) < self.cur_depth();
         self.goto_level_up((branch, depth), up, how, events);
     }
 
@@ -109,7 +109,7 @@ impl SimulationWorld {
         let left = Left {
             up,
             newdungeon: branch != self.current_branch,
-            dist: level_depth(branch, depth) - self.cur_depth(),
+            dist: self.depth(d_level((branch, depth))) - self.cur_depth(),
             prev_temperature: i32::from(self.level.flags.temperature),
         };
         if depth == 0 {
