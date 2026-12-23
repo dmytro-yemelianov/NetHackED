@@ -148,7 +148,7 @@ Context: player actions are represented by `ActionAst` (`core/ast.rs`). Hero sta
 | Elbereth erased when the hero attacks on it | engrave.c / uhitm.c (5.0 erase on attack) | ❌ MISSING | sim/combat.rs: no engraving wipe (only a comment at 347) | Fight forever from an Elbereth square |
 | Reading engravings | engrave.c:read_engr_at (319) | ✅ PRESENT | `sim/pickup/here.rs` `read_engr_at`, called where C's `look_here` and `pickup` call it (`sim/invent/here.rs`) | Works |
 | Random engravings / headstones | engrave.c:random_engraving (52) | ❔ UNSURE | headstone in agent/bones only | Minor |
-| Engraving degradation on engrave with fingers | engrave.c wipeout_text | 🟡 PARTIAL | core/engraving.rs:31-64 durability counter, text never garbles | Elbereth never becomes "Elbcreth" |
+| Engraving degradation on engrave with fingers | engrave.c wipeout_text | 🟡 PARTIAL | `sim/actions/wipeout.rs` `wipeout_text` | A text wears by its characters, as C's wipeout_text does; an engraving's medium holds no counter. open: not compared with C for engraving with fingers in this card |
 | **Artifacts (artifact.c)** | | | | |
 | Artifact damage bonus (spec_dbon) | artifact.c:spec_dbon (1091), spec_applies (1009) | 🟡 PARTIAL | core/artifacts_wands.rs:11-38 flat bonuses (e.g. Mjollnir +12, Tsurugi +16) instead of d(n) vs a target type | Artifacts are generically strong; not target-specific |
 | Artifact to-hit (spec_abon) | artifact.c:spec_abon (1076) | ❌ MISSING | no match | n/a |
