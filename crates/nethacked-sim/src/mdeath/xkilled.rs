@@ -243,10 +243,11 @@ impl SimulationWorld {
             && otyp != Some(K::FIGURINE)
             && (item.weight > 30 || big(otyp))
         {
-            if let Some(art) = artifact {
-                self.arena.artifact_history.remove(&art); // un-create
-            }
+            // the arena records an artifact it frees as made: un-create it after
             self.delobj(otmp, events);
+            if let Some(art) = artifact {
+                self.arena.artifact_history.remove(&art);
+            }
         } else if !self.flooreffects(otmp, at, if nomsg { "" } else { "fall" }, events) {
             self.place_object_with(otmp, at, events);
             self.stackobj(otmp, events);

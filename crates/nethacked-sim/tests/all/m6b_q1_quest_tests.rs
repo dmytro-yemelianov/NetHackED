@@ -1,12 +1,19 @@
 //! Card Q1: the texts of `quest.lua` where the engine tells of the Quest (C quest.c, questpgr.c).
 
 use nethacked_core::QuestProgress;
-use nethacked_data::MonsterSpeciesId as M;
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_sim::mon_types::MmFlags;
+use nethacked_sim::oracle::Draw;
 use nethacked_sim::SimulationWorld;
 use nethacked_types::Coord;
 
 use crate::elements_tests::lines;
+
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
+#[path = "support/pack.rs"]
+mod pack;
 
 /// A valkyrie who has the Quest kills `n` nemeses, one after the other: what she is told.
 fn nemeses_die(n: usize) -> Vec<Vec<String>> {
@@ -38,4 +45,39 @@ fn a_nemesis_dies_with_the_words_of_quest_lua_once() {
     let first: Vec<_> = told[0].iter().filter(of_quest).collect();
     assert_eq!(first, words);
     assert_eq!(told[1].iter().filter(of_quest).count(), 0);
+}
+
+// C: mon.c xkilled: artifact_exists(otmp, safe_oname(otmp), FALSE, ONAME_NO_FLAGS), then delobj
+#[test]
+fn an_artifact_too_big_for_the_dead_can_be_made_again() {
+    let mut w = pack::hero();
+    let ptr = w.ruleset.monsters.iter();
+    let ptr = { ptr }.position(|m| m.id == Some(M::JACKAL));
+    let at = Coord::new_unchecked(pack::HERE.x + 1, pack::HERE.y);
+    let mon = w.makemon(ptr, Some(at), MmFlags::NO_MINVENT, &mut Vec::new());
+    let class = nethacked_data::objclass_of(K::LONG_SWORD).class;
+    let before = nethacked_data::ObjIdx::all().take_while(|&i| i != K::LONG_SWORD.obj_index());
+    let of_class = before.filter(|&i| nethacked_data::objclass(i).class == class);
+    let sword = of_class.map(|i| i64::from(w.oc_prob_at(i))).sum::<i64>() + 1;
+    let draws = [
+        ("rn2", 6, 0),   // a gift,
+        ("rnd", 100, 1), // a weapon,
+        ("rnd", 1002, sword),
+        ("rnd", 2, 1),
+        ("rn2", 11, 1),
+        ("rn2", 10, 1),
+        ("rn2", 10, 1),
+        ("rn2", 20, 0), // an artifact
+    ];
+    let draw = |(func, arg, result): (&str, i64, i64)| Draw {
+        func: func.into(),
+        args: vec![arg],
+        result,
+        site: "test mon.c:0".into(),
+    };
+    w.attach_open_tape(draws.map(draw).into());
+    w.xkilled(mon.unwrap(), 0, &mut Vec::new());
+    assert_eq!(w.tape_left(), 0);
+    assert!(w.arena.items.values().all(|i| i.artifact_id.is_none()));
+    assert!(w.arena.artifact_history.is_empty());
 }
