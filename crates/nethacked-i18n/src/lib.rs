@@ -11,6 +11,7 @@ mod endpages;
 mod equipment;
 mod gait;
 pub mod grammar;
+pub mod handbook;
 mod hero;
 mod identifying;
 mod invent;
