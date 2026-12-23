@@ -4,6 +4,7 @@
 
 use nethacked_dungeon::level::{LevelFlags, SqRoom};
 use nethacked_dungeon::region::{NhRect, NhRegion};
+use nethacked_dungeon::{W_NONDIGGABLE, W_NONPASSWALL};
 use nethacked_types::{Coord, Tile};
 use serde_json::{json, Value};
 
@@ -18,8 +19,6 @@ use crate::world::SimulationWorld;
 /// the squares whose `flags` are `wall_info` (sp_lev.c sel_set_wall_property).
 const TREE: i64 = 13;
 const IRONBARS: i64 = 22;
-const W_NONDIGGABLE: i64 = 0x08;
-const W_NONPASSWALL: i64 = 0x10;
 
 /// The [`SqRoom`] of a square's model.
 // C: rm.h struct rm roomno, edge, horizontal, wall_info, candig
@@ -31,8 +30,8 @@ pub(super) fn sq_room_of(model: &Fields) -> SqRoom {
         roomno: int(model, "roomno") as u8,
         edge: int(model, "edge") != 0,
         horizontal: int(model, "horizontal") != 0,
-        nondiggable: bit(W_NONDIGGABLE),
-        nonpasswall: bit(W_NONPASSWALL),
+        nondiggable: bit(i64::from(W_NONDIGGABLE)),
+        nonpasswall: bit(i64::from(W_NONPASSWALL)),
         candig: int(model, "candig") != 0,
         ..SqRoom::default()
     }
@@ -40,7 +39,8 @@ pub(super) fn sq_room_of(model: &Fields) -> SqRoom {
 
 /// The `wall_info` bits of a square, to go with its tile's `flags`.
 pub(super) fn wall_bits(r: &SqRoom) -> i64 {
-    i64::from(r.nondiggable) * W_NONDIGGABLE + i64::from(r.nonpasswall) * W_NONPASSWALL
+    i64::from(r.nondiggable) * i64::from(W_NONDIGGABLE)
+        + i64::from(r.nonpasswall) * i64::from(W_NONPASSWALL)
 }
 
 /// The names of the fields of [`SqRoom`] that differ from the model. `candig`
