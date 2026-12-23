@@ -78,7 +78,7 @@ impl SimulationWorld {
             // none is left to one knocked back, on this level or off it
             let movement = self.arena.actors.get(other).map_or(0, |m| m.movement);
             if movement > self.rn2(NORMAL_SPEED) as i32 {
-                self.arena.actors[other].movement = movement - NORMAL_SPEED as i32;
+                self.arena.actors[other].movement = (movement - NORMAL_SPEED as i32).max(0);
                 self.attack.bhitpos = Some(self.arena.actors[mon].coord);
                 self.attack.notonhead = false;
                 self.mattackm(other, mon, events); // the return attack
