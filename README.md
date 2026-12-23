@@ -9,7 +9,7 @@ NetHackED is a Rust reimplementation of selected **NetHack** mechanics (derived 
 ![NetHackED in the browser](docs/images/play-pixel.png)
 
 
-**Status: work in progress.** Of 543 player-visible NetHack 5.0 features audited against the C source, 166 work as in C, 281 are partial, 94 are missing and 2 are unsure. It has all 383 NetHack monster species as data (generated from the C source) all 440 object types and 33 artifacts. See the [parity tables](docs/parity/README.md) and the [roadmap](docs/roadmap.md).
+**Status: work in progress.** Of 543 player-visible NetHack 5.0 features audited against the C source, 168 work as in C, 279 are partial, 94 are missing and 2 are unsure. It has all 383 NetHack monster species as data (generated from the C source) all 440 object types and 33 artifacts. See the [parity tables](docs/parity/README.md) and the [roadmap](docs/roadmap.md).
 
 **v0.12.0 (M6b, levels).** C's own `dungeon.lua` and level files, read as they are by our own Lua interpreter (`nethacked-lua`): the branches and their entries, themed rooms, the special levels, Gehennom and the planes, the Quest's levels and texts, the dungeon overview (`^O`) and level annotations. It keeps v0.11.0's traps and terrain. Still open: the Castle's drawbridge, the bubbles and clouds of the Planes of Water and Air, the invocation and the guardian angel (M6c). The engine has nine of C's thirteen roles: no Caveman, Priest, Ranger or Samurai.
 
