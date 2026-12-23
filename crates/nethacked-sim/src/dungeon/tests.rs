@@ -1,13 +1,27 @@
-use nethacked_arena::{DLevel, ItemLocation, ItemRecord};
+use nethacked_arena::{DLevel, ItemLocation, ItemRecord, MApType};
 use nethacked_data::generation::DungeonAlign;
 use nethacked_data::level_files::LEVEL_FILES;
+<<<<<<< HEAD
 use nethacked_data::roles::ROLES; // static-ok: test
 use nethacked_data::{ItemKindId as K, RaceId};
 use nethacked_dungeon::{DestArea, Rect};
+||||||| 2cc8f099
+use nethacked_data::roles::ROLES;
+use nethacked_data::{ItemKindId as K, RaceId};
+use nethacked_dungeon::{DestArea, Rect};
+=======
+use nethacked_data::roles::ROLES;
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, RaceId};
+use nethacked_dungeon::{DestArea, Rect, Room, RoomType};
+>>>>>>> lane/sim
 use nethacked_types::{BranchId, Buc, Coord, Tile};
 
 use super::{branch_level, d_level, Branch, Dungeon, DungeonDef};
+use crate::actions::stairs::Arrival;
+use crate::events::GameEvent;
 use crate::mkobj::Birthplace;
+use crate::mon_types::MmFlags;
+use crate::oracle::Draw;
 use crate::world::SimulationWorld;
 
 fn lev(dnum: i16, dlevel: i16) -> DLevel {
@@ -274,4 +288,77 @@ fn a_random_level_is_no_deeper_than_the_dungeon() {
     for _ in 0..100 {
         assert!((1..=last).contains(&sim.random_teleport_level()));
     }
+}
+
+/// The hero of a made dungeon in the Valley, whose constant depth is 6, goes to `level` of
+/// Gehennom: what she is told, and what a fall costs her.
+fn goes_down(level: usize, how: Arrival) -> (Vec<String>, u32) {
+    let mut sim = made(12, "valley");
+    let hero = sim.player_id;
+    (sim.arena.actors[hero].hp, sim.arena.actors[hero].max_hp) = (500, 500);
+    let mut events = Vec::new();
+    sim.goto_level_by(BranchId::Gehennom, level, how, &mut events);
+    assert_eq!((sim.current_branch, sim.depth), (BranchId::Gehennom, level));
+    let line = |e: &GameEvent| match e {
+        GameEvent::LogMessage { text } => Some(text.clone()),
+        _ => None,
+    };
+    let said = events.iter().filter_map(line).collect();
+    (said, 500 - sim.arena.actors[hero].hp)
+}
+
+// C: do.c goto_level, `up` and `dist`: depth(newlevel) against depth(&u.uz)
+#[test]
+fn the_way_down_goes_down_in_a_made_dungeon() {
+    let by_stairs = Arrival {
+        at_stairs: true,
+        ..Arrival::default()
+    };
+    let (lines, _) = goes_down(2, by_stairs);
+    assert!(!lines.iter().any(|l| l.contains(" up ")), "{lines:?}");
+    let falling = Arrival {
+        falling: true,
+        ..Arrival::default()
+    };
+    let (_, hurt) = goes_down(9, falling);
+    assert!((8..=48).contains(&hurt), "d(8, 6), not d(1, 6): {hurt}");
+}
+
+// C: mkobj.c mkgold, rnd(30 / max(12 - depth(&u.uz), 2)); makemon.c set_mimic_sym,
+// rn2(10) >= depth(&u.uz)
+#[test]
+fn gold_and_shop_mimics_read_the_depth_of_a_made_dungeon() {
+    let mut sim = made(13, "valley");
+    let at = Coord::new_unchecked(10, 10);
+    sim.mkgold(5, at); // a pile to add to, which draws nothing more
+    let difficulty = sim.hero_level_difficulty();
+    let draw = |arg, result| Draw {
+        func: "rnd".into(),
+        args: vec![arg],
+        result,
+        site: "test mkobj.c:0".into(),
+    };
+    sim.attach_tape(vec![draw(15, 15), draw(i64::from(difficulty) + 2, 1)]);
+    let gold = sim.mkgold(0, at);
+    assert_eq!((sim.arena.items[gold].quantity, sim.tape_left()), (21, 0));
+
+    let mut sim = made(13, "valley");
+    let around = Rect {
+        x1: 5,
+        y1: 5,
+        x2: 15,
+        y2: 15,
+    };
+    sim.level.set_rooms(vec![Room::new(around, RoomType::Shop)]);
+    sim.level.set_tile(at, Tile::Room);
+    let all = sim.ruleset.monsters.iter();
+    let giant = all.clone().position(|d| d.id == Some(M::GIANT_MIMIC));
+    let strange = (0..400).filter(|_| {
+        let mon = sim.makemon(giant, Some(at), MmFlags::NONE, &mut Vec::new());
+        let mon = sim.arena.actors.remove(mon.unwrap()).unwrap().mon;
+        (mon.m_ap_type, mon.mappearance) == (MApType::Object, 0)
+    });
+    // two in fifteen; at a depth of 6 four in ten more
+    let strange = strange.count();
+    assert!((20..100).contains(&strange), "{strange}");
 }

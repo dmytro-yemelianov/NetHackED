@@ -10,7 +10,7 @@ use nethacked_dungeon::room::Rect;
 use nethacked_dungeon::{Room, RoomType};
 use nethacked_sim::mon_types::MmFlags;
 use nethacked_sim::{ClassPick, SimulationWorld};
-use nethacked_types::{Alignment, BranchId, Coord, DoorState, ItemClass, Tile};
+use nethacked_types::{Alignment, BranchId, Coord, DoorState, ItemClass, Tile, WallType};
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
 
@@ -242,6 +242,38 @@ fn a_mimic_in_a_doorway_is_a_door() {
                 .all(|m| *m == (MApType::Furniture, door as u32, None)),
             "{all:?}"
         );
+    }
+}
+
+// C: makemon.c set_mimic_sym, makemon.c:2429-2438: the walls that connect from the left
+#[test]
+fn a_mimic_beside_a_corner_or_a_tee_is_the_door_of_its_wall() {
+    let door_beside = |w: &mut SimulationWorld| {
+        let state = DoorState::Closed;
+        let trapped = false;
+        w.level.set_tile(THERE, Tile::Door { state, trapped });
+        mimics(w, 1)[0].1 as usize
+    };
+    let left = Coord::new_unchecked(THERE.x - 1, THERE.y);
+    let connects = [2, 3, 5, 7, 8, 9, 11]; // rm.h: all but VWALL, TRCORNER, BRCORNER, TLWALL
+    for typ in 1..=11 {
+        let typ_of = WallType::from_typ(typ).unwrap();
+        let mut w = room_of(RoomType::Normal);
+        w.level.set_tile(left, Tile::Wall { typ: typ_of });
+        let door = match connects.contains(&typ) {
+            true => cmap::S_hcdoor,
+            false => cmap::S_vcdoor,
+        };
+        assert_eq!(door_beside(&mut w), door, "{typ_of:?}");
+    }
+    // the upright corners of an ordinary room: C's TLCORNER, then its TRCORNER
+    for (wall_beyond, door) in [(false, cmap::S_hcdoor), (true, cmap::S_vcdoor)] {
+        let mut w = room_of(RoomType::Normal);
+        w.level.set_tile(left, Tile::VWALL);
+        w.level.sq.entry(left).or_default().horizontal = true;
+        let beyond = Coord::new_unchecked(left.x - 1, left.y);
+        w.level.sq.entry(beyond).or_default().horizontal = wall_beyond;
+        assert_eq!(door_beside(&mut w), door, "{wall_beyond}");
     }
 }
 
