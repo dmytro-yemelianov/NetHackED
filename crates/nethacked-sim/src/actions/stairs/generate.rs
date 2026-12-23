@@ -70,7 +70,7 @@ impl SimulationWorld {
 
         // Spawn puzzle boulders (C: soko1-1.lua:40)
         for bc in boulder_coords {
-            self.create_object(ItemKindId::BOULDER, bc, Script::default(), place);
+            self.place_maker_object(ItemKindId::BOULDER, bc, Script::default(), place);
         }
 
         // Prize chamber (at depth 1: Bag of Holding; C: soko1-1.lua:104)
@@ -80,7 +80,7 @@ impl SimulationWorld {
         } else {
             ItemKindId::AMULET_OF_REFLECTION
         };
-        self.create_object(prize_kind, prize_coord, Script::PRIZE, place);
+        self.place_maker_object(prize_kind, prize_coord, Script::PRIZE, place);
 
         events.push(GameEvent::LogMessage {
             text: nethacked_i18n::Messages::enter_sokoban(self.locale).into(),
@@ -117,7 +117,7 @@ impl SimulationWorld {
 
         // C: minend-1.lua:77
         let (stone, at) = (ItemKindId::LUCKSTONE, luckstone_coord);
-        self.create_object(stone, at, Script::PRIZE, place);
+        self.place_maker_object(stone, at, Script::PRIZE, place);
 
         let by_turns = [MonsterSpeciesId::SILVER_DRAGON, MonsterSpeciesId::VAMPIRE];
         self.inhabit_rooms(by_turns, events);
@@ -194,11 +194,11 @@ impl SimulationWorld {
         if let Some(c) = spots.next() {
             // C: wizard1.lua:60
             let book = ItemKindId::SPE_BOOK_OF_THE_DEAD;
-            self.create_object(book, c, Script::default(), place);
+            self.place_maker_object(book, c, Script::default(), place);
         }
         for c in spots.take(7) {
             // C: minetn-1.lua:99-102, where `quantity` is drawn
-            self.create_object(ItemKindId::WAX_CANDLE, c, Script::ONE, place);
+            self.place_maker_object(ItemKindId::WAX_CANDLE, c, Script::ONE, place);
         }
 
         events.push(GameEvent::LogMessage {
@@ -264,7 +264,7 @@ impl SimulationWorld {
         let leader = self.species_named(quest_cfg.leader_name);
         let at = layout.leader_coord;
         if leader
-            .and_then(|m| self.create_monster(m, at, MmFlags::NONE, events))
+            .and_then(|m| self.place_maker_monster(m, at, MmFlags::NONE, events))
             .is_none()
         {
             events.push(GameEvent::LogMessage {
@@ -278,7 +278,7 @@ impl SimulationWorld {
         // C role.c `guardnum`: one guardian species per role.
         if let Some(guardian) = self.species_named(quest_cfg.guardian_name) {
             for gc in layout.guardian_coords {
-                self.create_monster(guardian, gc, MmFlags::NONE, events);
+                self.place_maker_monster(guardian, gc, MmFlags::NONE, events);
             }
         }
 
@@ -310,7 +310,9 @@ impl SimulationWorld {
         let quest_cfg = nethacked_core::get_role_quest_config_or_default(&self.role_name);
         let nemesis = self.species_named(quest_cfg.nemesis_name);
         let at = layout.nemesis_coord;
-        if let Some(id) = nemesis.and_then(|m| self.create_monster(m, at, MmFlags::NONE, events)) {
+        if let Some(id) =
+            nemesis.and_then(|m| self.place_maker_monster(m, at, MmFlags::NONE, events))
+        {
             // The Tourist nemesis is the (M2_PEACEFUL) Master of Thieves;
             // the quest goal level creates it with `peaceful = 0`
             // (Tou-goal.lua:117). Every other nemesis is M2_HOSTILE.

@@ -105,7 +105,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> Option<ActorId> {
         let species = self.species_index(M::ALIGNED_CLERIC)?;
-        let priest = self.create_monster(species, at, MmFlags::EPRI, events)?;
+        let priest = self.place_maker_monster(species, at, MmFlags::EPRI, events)?;
         let m = &mut self.arena.actors[priest];
         (m.mon.ispriest, m.mon.msleeping) = (true, false);
         m.mon.epri = Some(Epri::newepri(m.mon.m_id)); // C: priest.c newepri

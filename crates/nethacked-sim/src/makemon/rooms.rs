@@ -32,13 +32,13 @@ impl SimulationWorld {
         }
     }
 
-    /// C `create_monster(m, croom)` (sp_lev.c): a `species` that a level's
+    /// The old makers' part of C `create_monster(m, croom)` (sp_lev.c): a `species` that a level's
     /// script puts at `at`, or next to it when the square is taken. The
     /// engine's layouts name the middle of a room, which may also be rock or
     /// hold the stairs.
     // not modelled: what a script says of it: asleep, its name, its things (M6b)
     // stands in for C's `des.monster` until M6b's levels
-    pub(crate) fn create_monster(
+    pub(crate) fn place_maker_monster(
         &mut self,
         species: Mndx,
         at: Coord,
@@ -58,7 +58,7 @@ impl SimulationWorld {
         self.makemon(Some(species), Some(at), mmflags, events)
     }
 
-    /// [`Self::create_monster`] of a species of C.
+    /// [`Self::place_maker_monster`] of a species of C.
     pub(crate) fn create_species(
         &mut self,
         species: M,
@@ -66,6 +66,6 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> Option<ActorId> {
         let species = self.species_index(species)?;
-        self.create_monster(species, at, MmFlags::NONE, events)
+        self.place_maker_monster(species, at, MmFlags::NONE, events)
     }
 }
