@@ -458,16 +458,11 @@ fn gold_has_the_amount_and_the_place_of_each_form() {
 
 /// Where the draws of a file part for a gap that is no stub: the file (empty: any), C's place
 /// and what the engine has not.
-const OWED: [(&str, &str, &str); 14] = [
+const OWED: [(&str, &str, &str); 12] = [
     (
         "",
         "makemon.c:1666",
         "qt_montype, the quest's own monsters (M7)",
-    ),
-    (
-        "juiblex",
-        "makemon.c:1716",
-        "temperature_shift by the level's flag",
     ),
     (
         "Sam-strt",
@@ -520,24 +515,14 @@ const OWED: [(&str, &str, &str); 14] = [
         "makemon/choice.rs",
         "qt_montype, in a hashed run (M7)",
     ),
-    (
-        "valley",
-        "makemon/choice.rs",
-        "temperature_shift by the level's flag, in a hashed run",
-    ),
 ];
 
 /// What differs in a file whose draws agree: the file and the difference.
-const LEFT: [(&str, &str, &str); 4] = [
+const LEFT: [(&str, &str, &str); 3] = [
     (
         "",
         "nondiggable: Rust typ=25 flags=0, C typ=25 flags=8",
         "both have the mark of a map's `B` that became floor; the comparison reads a wall's only",
-    ),
-    (
-        "bigrm-3",
-        "sq 17,9 pile[0].spe",
-        "a wand of nothing: C's game drew its oc_dir",
     ),
     (
         "minend-1",

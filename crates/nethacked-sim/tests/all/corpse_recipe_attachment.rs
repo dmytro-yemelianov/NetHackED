@@ -374,23 +374,21 @@ fn public_descend_generates_sampled_timers_with_actual_clock_and_hero_level() {
                 _ => true,
             })
             .collect();
-        assert_eq!(world.object_timers.entries().len(), corpses.len());
+        // an egg or a lamp has a timer of its own
+        let timers = world.object_timers.entries().iter();
+        let of = |timer: &nethacked_sim::object_timers::ObjectTimer| match timer.target {
+            Target::Active(id) => id,
+            _ => panic!("new room item cached"),
+        };
+        let timers: Vec<_> = timers
+            .filter(|timer| world.arena.items[of(timer)].is_corpse())
+            .collect();
+        assert_eq!(timers.len(), corpses.len());
         for id in corpses {
-            assert_eq!(
-                world
-                    .object_timers
-                    .entries()
-                    .iter()
-                    .filter(|timer| timer.target == Target::Active(id))
-                    .count(),
-                1
-            );
+            assert_eq!(timers.iter().filter(|timer| of(timer) == id).count(), 1);
         }
-        for timer in world.object_timers.entries() {
-            let Target::Active(id) = timer.target else {
-                panic!("new room item cached")
-            };
-            assert!(world.arena.items[id].is_corpse());
+        // a themed room's corpse may rise as a zombie instead
+        for timer in timers.iter().filter(|t| t.kind != Kind::ZombifyMon) {
             assert_eq!(timer.kind, Kind::RotCorpse);
             assert!(timer.due >= 300 && timer.due <= 597); // rnz(25) is 2..299 at XL18.
             generated_count += 1;

@@ -7,7 +7,7 @@ use nethacked_types::{Coord, Tile};
 use crate::world::SimulationWorld;
 
 /// C `MD_PAD_RUMORS` (global.h).
-const MD_PAD_RUMORS: usize = 60;
+pub(crate) const MD_PAD_RUMORS: usize = 60;
 
 /// C `HEADSTONE` (engrave.h).
 const HEADSTONE: i32 = 6;
@@ -17,7 +17,7 @@ const HEADSTONE: i32 = 6;
 /// file's, without their newlines, `filechunksize` its bytes. A long line is
 /// taken only when `rng` lands in its end, so that all are equally likely.
 // C: rumors.c get_rnd_line
-fn get_rnd_line(
+pub(crate) fn get_rnd_line(
     lines: &'static [&'static str],
     filechunksize: u32,
     mut rng: impl FnMut(u32) -> u32,

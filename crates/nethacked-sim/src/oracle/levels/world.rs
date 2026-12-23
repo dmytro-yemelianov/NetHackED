@@ -2,6 +2,7 @@
 //! dungeon of the trace's `level dgn` block where `init_dungeons` would have made it.
 
 use nethacked_arena::DLevel;
+use nethacked_data::ItemKindId;
 use nethacked_types::BranchId;
 
 use super::super::{Loader, StateLine, TraceEvent};
@@ -31,6 +32,15 @@ pub(super) fn place_of(mark: &Mark) -> DLevel {
 }
 
 impl LevelTrace {
+    /// `objects[WAN_NOTHING].oc_dir`, which C's game drew (o_init.c:234) and no line of a
+    /// trace holds, told by a new wand's charges: 11 or more is `NODIR` (mkobj.c:1123).
+    fn wand_of_nothing_is_nodir(&self, mark: &Mark) -> bool {
+        let (w, _) = self.c_world(mark);
+        let nothing = Some(ItemKindId::WAN_NOTHING);
+        let mut items = w.arena.items.values();
+        items.any(|item| w.otyp_of(item) == nothing && item.enchantment >= 11)
+    }
+
     /// The world before the level of `mark`'s block is made: no monster, object or room,
     /// the hero of the header and of the block's `hero` line, C's object looks and the
     /// trace's dungeon. `ident` is the next object number.
@@ -54,6 +64,8 @@ impl LevelTrace {
             d.themes_align = mark.align.clone();
         }
         w.ident = ident;
+        let nodir = self.wand_of_nothing_is_nodir(mark);
+        w.set_wan_nothing_dir(if nodir { 1 } else { 2 });
         w
     }
 }

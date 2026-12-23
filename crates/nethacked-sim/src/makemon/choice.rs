@@ -68,6 +68,7 @@ impl SimulationWorld {
                 4 => DungeonAlign::Lawful,
                 _ => DungeonAlign::None,
             };
+            ctx.temperature = i32::from(self.level.flags.temperature);
         }
         ctx
     }

@@ -48,8 +48,12 @@ impl SimulationWorld {
     // C: mkmaze.c set_levltyp
     pub(crate) fn set_levltyp(&mut self, at: Coord, new: Tile) -> bool {
         let old = self.level.get_tile(at).clone();
-        // not modelled: arboreal_sdoor, the secret door of a garden theme
-        // room, which stays one when its square becomes air (M6c)
+        // hack for secret doors in garden theme rooms: it stays one, with C's
+        // arboreal_sdoor, which is candig (rm.h:224)
+        if matches!((&old, &new), (Tile::SecretDoor { .. }, Tile::Air)) {
+            self.level.sq.entry(at).or_default().candig = true;
+            return true;
+        }
         if !old.can_overwrite_terrain() {
             return false;
         }

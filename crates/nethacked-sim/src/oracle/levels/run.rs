@@ -11,7 +11,6 @@ use super::draws::compare_draws;
 use super::gen::{Drawn, RawGen};
 use super::steps;
 use super::trace::{LevelTrace, Made, Mark, Seg};
-use super::world::place_of;
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
@@ -20,9 +19,6 @@ use crate::world::SimulationWorld;
 pub enum LevelMode {
     /// `load_special` (or `makemaz`'s maze without a file), from the `enter` mark to `leave`.
     Load,
-    /// The engine's steps from `makemaz` (or the Rogue level's rooms) to the end of
-    /// `level_finalize_topology`, against the whole trace.
-    Steps,
     /// The world's own `mklev`, against the whole trace.
     Mklev,
 }
@@ -156,7 +152,7 @@ fn part(made: &Made, mode: LevelMode) -> (usize, usize, &Mark) {
             let enter = mark("enter");
             (enter.draws, enter.at, mark("leave"))
         }
-        LevelMode::Steps | LevelMode::Mklev => (0, 0, mark("end")),
+        LevelMode::Mklev => (0, 0, mark("end")),
     }
 }
 
@@ -248,15 +244,11 @@ pub fn replay_level_with(
 /// [`replay_level_with`] with the engine's own steps for `mode`.
 pub fn replay_level(t: &LevelTrace, i: usize, mode: LevelMode, raws: &[u64]) -> LevelReport {
     let made = &t.levels[i];
-    let (_, _, mark) = part(made, mode);
-    let themes = mark.themes;
     let file = made
         .mark("enter")
         .map_or_else(String::new, |m| m.file.clone());
-    let place = place_of(mark);
     let mut engine = |w: &mut SimulationWorld, events: &mut Vec<GameEvent>| match mode {
         LevelMode::Load => steps::load(w, &file, events),
-        LevelMode::Steps => steps::whole(w, place, themes, events),
         LevelMode::Mklev => w.mklev(events),
     };
     replay_level_with(t, i, mode, raws, &mut engine)

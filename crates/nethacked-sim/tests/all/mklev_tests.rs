@@ -128,7 +128,7 @@ fn the_rooms_of_each_trace_level_are_c_rooms() {
         for (n, c) in c_levels(name).iter().enumerate() {
             let mut w = bare(c, mklev_draws(seed_of(name), n).split_off(2));
             w.init_rect();
-            w.makerooms();
+            w.makerooms(&mut Vec::new());
             w.sort_rooms();
             assert_eq!(room_lines(&w), room_lines(c), "{name} level {}", c.depth);
         }

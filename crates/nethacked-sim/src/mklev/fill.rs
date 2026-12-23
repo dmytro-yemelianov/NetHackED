@@ -106,8 +106,7 @@ impl SimulationWorld {
 
     /// `makelevel`'s special room of the level (mklev.c:1347-1375), deeper down of more kinds,
     /// each made by `do_mkroom`.
-    // not modelled: wizard mode's SHOPTYPE (M8); Medusa's level, which the engine's levels
-    // are all above (M6b)
+    // not modelled: wizard mode's SHOPTYPE (M8)
     // C: mklev.c makelevel
     pub(super) fn mk_special_room(
         &mut self,
@@ -118,7 +117,12 @@ impl SimulationWorld {
         let gone = |w: &Self, pm: Pm| w.species_index(pm).is_some_and(|m| w.is_gone(m));
         let nroom = self.level.rooms.len();
         let one_in = |w: &mut Self, depth: i32, n: u32| u_depth > depth && w.rn2(n) == 0;
-        let kind = if u_depth > 1 && nroom >= room_threshold && self.rn2(u_depth as u32) < 3 {
+        let medusa = self
+            .made_dungeon()
+            .map(|d| d.depth(d.topology.medusa_level));
+        let above_medusa = medusa.is_none_or(|medusa| u_depth < medusa);
+        let shop = u_depth > 1 && above_medusa && nroom >= room_threshold;
+        let kind = if shop && self.rn2(u_depth as u32) < 3 {
             SHOPBASE
         } else if one_in(self, 4, 6) {
             COURT

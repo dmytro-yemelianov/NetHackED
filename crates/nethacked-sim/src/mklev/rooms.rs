@@ -7,24 +7,43 @@ use nethacked_types::{Coord, Tile, WallType, COLNO, ROWNO};
 
 use super::create::RoomSpec;
 use super::qsort::qsort;
+use crate::events::GameEvent;
+use crate::splev::lua::State;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
     /// C `makerooms()`: rooms in the free rectangles until none is left, and once, when there
-    /// are enough, a place for a vault.
-    // not modelled: the themed rooms of themerms.lua (M6b)
+    /// are enough, a place for a vault. A dungeon with themes makes its rooms by them; their
+    /// state is given back for `themerooms_post_level_generate`.
     // C: mklev.c makerooms
-    pub fn makerooms(&mut self) {
-        let mut tried_vault = false;
+    pub fn makerooms(&mut self, events: &mut Vec<GameEvent>) -> Option<State> {
+        let mut themes = self.load_themes(events);
+        if let Some(state) = &mut themes {
+            self.create_des_coder();
+            self.call_themes(state, "pre_themerooms_generate", events);
+        }
+        let (mut tried_vault, mut themeroom_tries) = (false, 0);
         while self.level.rooms.len() < MAXNROFROOMS - 1 && self.rnd_rect().is_some() {
-            if self.level.rooms.len() >= MAXNROFROOMS / 6 && self.rn2(2) != 0 && !tried_vault {
+            let enough = self.level.rooms.len() >= MAXNROFROOMS / 6;
+            if enough && self.rn2(2) != 0 && !tried_vault {
                 tried_vault = true;
                 // C's create_vault leaves the vault's corner in gv.vault_x, gv.vault_y
                 self.create_room(RoomSpec::VAULT);
-            } else {
-                if !self.create_room(RoomSpec::ORDINARY) {
-                    break;
+            } else if let Some(state) = &mut themes {
+                if !self.call_themes(state, "themerooms_generate", events) {
+                    themes = None; // C panics; here the rest are rooms without themes
+                    continue;
                 }
+                if self.making_mut().themeroom_failed {
+                    let tries = themeroom_tries;
+                    themeroom_tries += 1;
+                    if tries > 10 || self.level.rooms.len() >= MAXNROFROOMS / 6 {
+                        break;
+                    }
+                }
+            } else if !self.create_room(RoomSpec::ORDINARY) {
+                break;
+            } else {
                 // F198: C's own game makes this room through themerms.lua's des.room, whose
                 // build_room (sp_lev.c:2824) topologizes and fills it; C's mklev without
                 // themes does neither.
@@ -33,6 +52,11 @@ impl SimulationWorld {
                 self.level.rooms[idx].needfill = FILL_NORMAL;
             }
         }
+        if let Some(state) = &mut themes {
+            self.reset_xystart_size();
+            self.call_themes(state, "post_themerooms_generate", events);
+        }
+        themes
     }
 
     /// C `add_room(lowx, lowy, hix, hiy, lit, rtype, special)`: room `nroom` of the level.

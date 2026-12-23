@@ -5,7 +5,7 @@ use nethacked_data::{ItemKindId as K, MonsterSpeciesId as Pm};
 use nethacked_dungeon::room::rtype::{OROOM, THEMEROOM};
 use nethacked_dungeon::room::{FILL_NORMAL, MAXNROFROOMS};
 use nethacked_dungeon::Room;
-use nethacked_types::{BranchId, Buc, Coord, ItemClass, TrapType};
+use nethacked_types::{BranchId, Buc, Coord, ItemClass, Tile, TrapType};
 
 use crate::actions::equipment::resolve_item_def;
 use crate::events::GameEvent;
@@ -14,8 +14,8 @@ use crate::mon_types::MmFlags;
 use crate::u_init::spell_level;
 use crate::world::SimulationWorld;
 
-/// The first level the Oracle may be on (dungeon.lua:71: `base = 5`).
-const ORACLE_BASE: i16 = 5;
+/// C `MARK` (engrave.h).
+const MARK: i32 = 4;
 
 /// C `supply_items[]` (mklev.c:1052).
 const SUPPLY_ITEMS: [K; 9] = [
@@ -154,11 +154,8 @@ impl SimulationWorld {
             self.mksobj_at(food, pos, true, false);
             return false;
         }
-        // not modelled: this game's own Oracle level, 5 to 9: the levels from its first
-        // place on count as at or below it (on_level, M6b)
-        let above_oracle = self.current_branch == BranchId::DungeonsOfDoom
-            && self.u_uz().dlevel < ORACLE_BASE
-            && self.rn2(3) != 0;
+        let (uz, oracle) = (self.u_uz(), self.oracle_or_first_place());
+        let above_oracle = uz.dnum == oracle.dnum && uz.dlevel < oracle.dlevel && self.rn2(3) != 0;
         if above_oracle {
             self.supply_chest(pos);
         }
@@ -247,9 +244,34 @@ impl SimulationWorld {
                 self.mksobj_at(kind, pos, true, false);
             }
         }
-        // not modelled: random_engraving, the graffiti's text, with its place and make_engr_at
-        // of a marker's (M7)
-        let _graffiti = self.rn2(27 + 3 * self.cur_depth().unsigned_abs()) == 0;
+        let graffiti = self.rn2(27 + 3 * self.cur_depth().unsigned_abs()) == 0;
+        if graffiti && self.made_dungeon().is_some() {
+            self.graffiti(room);
+        }
+    }
+
+    /// The Oracle's level; its first place (dungeon.lua:71) in a world with no dungeon.
+    fn oracle_or_first_place(&self) -> nethacked_arena::DLevel {
+        match self.made_dungeon() {
+            Some(_) => self.dungeon.topology.oracle_level,
+            None => nethacked_arena::DLevel { dnum: 0, dlevel: 5 },
+        }
+    }
+
+    /// The room's graffiti, on its floor (mklev.c:1143-1155).
+    // C: mklev.c fill_ordinary_room
+    fn graffiti(&mut self, room: &Room) {
+        let (mesg, pristine) = self.random_engraving();
+        let (pos, on_floor) = loop {
+            let (_, pos) = self.somexyspace_last(room);
+            let on_floor = matches!(self.level.get_tile(pos), Tile::Room);
+            if on_floor || self.rn2(40) != 0 {
+                break (pos, on_floor);
+            }
+        };
+        if on_floor {
+            self.make_engr_at(pos, &mesg, pristine, 0, MARK);
+        }
     }
 
     /// The random objects of the room (mklev.c:1158-1170): one time in three one, then more.

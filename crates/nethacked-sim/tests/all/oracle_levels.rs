@@ -507,24 +507,14 @@ fn dungeon_replays() {
 #[test]
 fn maze_replays_whole_from_makemaz() {
     for name in names("maze-") {
-        assert_replays(&name, LevelMode::Steps, true, 0);
+        assert_replays(&name, LevelMode::Mklev, true, 0);
     }
 }
 
 #[test]
 fn rogue_replays_whole() {
     for name in names("rogue-") {
-        assert_replays(&name, LevelMode::Steps, true, 0);
-    }
-}
-
-#[test]
-#[ignore = "waits for C2: mklev's own makelevel (themed rooms, special rooms, real levels)"]
-fn ordinary_levels_replay_from_mklev() {
-    for prefix in ["themed-", "level-real-"] {
-        for name in names(prefix) {
-            assert_replays(&name, LevelMode::Mklev, true, 0);
-        }
+        assert_replays(&name, LevelMode::Mklev, true, 0);
     }
 }
 

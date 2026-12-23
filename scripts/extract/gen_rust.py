@@ -939,6 +939,18 @@ def render_epitaphs(t):
     return out.rstrip("\n") + "\n"
 
 
+def render_rumors(t):
+    """The files C's `getrumor` and `get_rnd_text(ENGRAVEFILE)` seek in."""
+    out = HEADER + "\n"
+    for k, what in (("true_rumors", "The true rumors"), ("false_rumors", "The false rumors"),
+                    ("engravings", "The random engravings, makedefs' default first")):
+        size = sum(len(r["value"].encode()) + 1 for r in t[k])
+        out += f"/// The bytes of [`{k.upper()}`]: every line with its newline.\npub const {k.upper()}_SIZE: u32 = {size};\n\n"
+        out += slice_of(k.upper(), f"{what}, in the order of the file, padded as makedefs pads them.",
+                        "&str", [rs(r["value"]) for r in t[k]])
+    return out.rstrip("\n") + "\n"
+
+
 def render_shop_tables(t):
     """The shopkeepers' names and the level's sound texts, each array as C has it (prefix characters kept)."""
     out = HEADER + "\n"
@@ -982,6 +994,7 @@ def main():
         "wizard_tables.rs": render_wizard_tables({"wizapp": load("wizard_tables.toml", "wizapp")}),
         "shop_tables.rs": render_shop_tables(tomllib.loads((DATA / "shop_tables.toml").read_text())),
         "epitaphs.rs": render_epitaphs({"epitaphs": load("epitaphs.toml", "epitaphs")}),
+        "rumors.rs": render_rumors({k: load("rumors.toml", k) for k in ("true_rumors", "false_rumors", "engravings")}),
         "quest_texts.rs": render_quest_texts({k: load("quest_texts.toml", k) for k in ("angel_cuss", "demon_cuss")}),
         TYPES_OUT / "circles.rs": render_circles({k: load("circles.toml", k) for k in ("circle_data", "circle_start")}),
         "object_tables.rs": render_object_tables(tables, objs),

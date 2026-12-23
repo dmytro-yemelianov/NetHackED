@@ -38,6 +38,7 @@ pub mod mdeath;
 mod memory;
 pub mod mkmap;
 pub mod mkmaze;
+mod rumors;
 pub use memory::CLR_GRAY;
 pub mod mgear;
 mod mhitm;
