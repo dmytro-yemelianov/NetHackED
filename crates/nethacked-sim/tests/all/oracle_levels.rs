@@ -401,7 +401,6 @@ fn a_planted_difference_in_the_dungeon_is_found() {
 }
 
 #[test]
-#[ignore = "waits for D1: init_dungeons"]
 fn dungeon_replays() {
     for (n, game) in trace("dungeon").dungeons.iter().enumerate() {
         assert_eq!(replay_dungeon(game).verdict(), Ok(Reach::Whole), "game {n}");
