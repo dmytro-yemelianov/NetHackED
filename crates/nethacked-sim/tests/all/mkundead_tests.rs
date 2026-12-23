@@ -1,10 +1,10 @@
 //! Card R1: the swarms of undead of a cursed Bell of Opening and of the Book of the Dead.
 
+#[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
 #[path = "support/made.rs"]
 mod support_made;
-#[allow(dead_code)]
 #[path = "support/walk.rs"]
 mod walk;
 

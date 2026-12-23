@@ -1,11 +1,11 @@
 //! M6a Y4: what gate 2's review (GR20) found in the engine, each by the C
 //! lines it cites.
 
+#[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
 #[path = "support/made.rs"]
 mod support_made;
-#[allow(dead_code)]
 #[path = "support/turn.rs"]
 mod turn;
 #[path = "support/walk.rs"]

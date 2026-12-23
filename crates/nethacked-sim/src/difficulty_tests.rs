@@ -11,6 +11,7 @@ use nethacked_arena::ItemLocation;
 use nethacked_data::ItemKindId as K;
 use nethacked_types::Coord;
 
+#[allow(clippy::duplicate_mod)] // each includer names its own
 #[path = "../tests/all/support/made.rs"]
 mod made;
 

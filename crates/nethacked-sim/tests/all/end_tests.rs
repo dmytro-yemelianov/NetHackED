@@ -12,11 +12,11 @@ use nethacked_sim::{
     Ruleset, RulesetRef, SimulationWorld, Tile,
 };
 use nethacked_types::{Locale, PetrificationState, SlimingState};
+#[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
 #[path = "support/made.rs"]
 mod support_made;
-#[allow(dead_code)]
 
 /// A world with the hero alone on her level.
 fn alone(seed: u64) -> SimulationWorld {

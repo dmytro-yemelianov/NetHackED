@@ -7,6 +7,7 @@ use nethacked_arena::ItemRecord;
 use nethacked_data::CharacterConfig;
 use nethacked_types::{Buc, Coord, ItemClass};
 
+#[allow(clippy::duplicate_mod)] // each includer names its own
 #[path = "../../../tests/all/support/made.rs"]
 mod made;
 

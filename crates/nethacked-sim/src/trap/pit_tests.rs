@@ -13,6 +13,7 @@ use crate::mtrap::mintrapflags::{FORCETRAP, NO_TRAP_FLAGS, TOOKPLUNGE, VIASITTIN
 use crate::sight::UTrapType;
 use crate::world::SimulationWorld;
 
+#[allow(clippy::duplicate_mod)] // each includer names its own
 #[path = "../../tests/all/support/made.rs"]
 mod made;
 use nethacked_data::props::intrinsic::FROMFORM;
