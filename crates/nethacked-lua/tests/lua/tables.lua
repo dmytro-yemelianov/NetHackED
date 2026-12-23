@@ -42,3 +42,7 @@ print(table.remove(r, 2), r[2], r[3], #r)
 r = { 1, 2, nil, 4 }
 print(table.remove(r, 3), r[3], r[4], #r)
 print(table.remove({}, 0), table.remove({ 1 }, 2))
+-- the length of a constructor with nils, as `luaH_getn` finds it
+print(#{ 1, 2, 3, nil, 5, nil }, #{ 1, nil, 3, nil }, #{ 1, nil, 3 }, #{ nil, nil, 3, nil, nil })
+local function nothing() return nil end
+print(#{ 1, nil, 3, nothing() }, #{ 1, 2, 3, nil, 5, nothing() })

@@ -121,6 +121,10 @@ impl Table {
     pub fn len(&self) -> i64 {
         let n = self.arr.len();
         if n > 0 && self.arr[n - 1].is_nil() {
+            // C `luaH_getn`: a lone nil at the end is stepped over first
+            if n >= 2 && !self.arr[n - 2].is_nil() {
+                return n as i64 - 1;
+            }
             // binary search for a border inside the array part
             let (mut lo, mut hi) = (0, n);
             while hi - lo > 1 {
