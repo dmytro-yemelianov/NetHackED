@@ -79,6 +79,9 @@ fn every_code_of_ways_has_its_entry_and_words() {
         );
         assert!(words["dungeon"][dungeon.expect("a dungeon")].is_object());
         for file in list(&level["files"]) {
+            if let Some(role) = file["role"].as_str() {
+                assert!(words["role"][role].is_object(), "role {role}");
+            }
             for (kind, key) in [("monsters", "monsters"), ("items", "items")] {
                 for seen in list(&file[kind]) {
                     let json = format!("{key}.json");

@@ -18,9 +18,10 @@ const ROLE_ROWS: &str = include_str!("../../../data/nethack-5.0/roles.toml");
 /// The levels of the Quest, as `dungeon.lua` names them before the role's.
 const QUEST: [&str; 3] = ["strt", "loca", "goal"];
 
-/// A role: `roles.toml`'s id, name and `filecode`.
+/// A role: `roles.toml`'s `monster` (C's `PM_*` without its prefix, the code
+/// of `artifacts.toml` and of the words), name and `filecode`.
 pub(crate) struct Role {
-    pub(crate) id: String,
+    pub(crate) pm: String,
     pub(crate) name: String,
     file: String,
 }
@@ -29,7 +30,7 @@ pub(crate) fn roles() -> Vec<Role> {
     let role = |row: Map<String, Value>| {
         let get = |key| text(&row, key).expect("a role's text").to_owned();
         Role {
-            id: get("id"),
+            pm: get("monster"),
             name: get("name"),
             file: get("filecode"),
         }
@@ -47,7 +48,7 @@ struct File {
 
 impl File {
     fn saw(&mut self, role: Option<&Role>, seen: [Count; 5]) {
-        self.role = role.map(|r| r.id.clone());
+        self.role = role.map(|r| r.pm.clone());
         if self.loads == 0 {
             self.kept = seen;
         } else {

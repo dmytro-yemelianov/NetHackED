@@ -42,6 +42,8 @@ Every file is `{"schema": 1, ...}`, one entry to a line. A name or a word is
 - `id` (an artifact, not an entry of `items`), `name`, `base` (an `id` of
   `items`), `src`.
 - `alignment`: a code of words `alignment`. `role`, `race`: their words.
+  A role's code, here and in `ways.json` and `counts.json`, is C's `PM_*`
+  without the prefix (`CAVE_DWELLER`, `CLERIC`).
 - `attack`, `defense`, `carried`: `{"ad", "n", "d"}`, words `damage_type`.
 - `spfx`, `cspfx` (words `artifact_power`), `invoke` (words `invoke`),
   `color`, `gen_spe`, `gift_value`, `cost`.
