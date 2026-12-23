@@ -25,7 +25,8 @@ import patch_report as pr  # noqa: E402
 import upstream_diff as ud  # noqa: E402
 
 C = nhv.tree(ROOT)
-FIX = ("char *otmpname = distant_name(otmp, doname);\n\n                if (flags.verbose)\n"
+# the fix of 1787 is in upstream/patches/: the test takes it out of the old tree
+FIX = ("char *otmpname = distant_name(otmp3, doname);\n\n                if (flags.verbose)\n"
        "                    pline_mon(mtmp, \"%s picks up %s.\",")
 
 
@@ -74,9 +75,9 @@ class UpstreamDiff(unittest.TestCase):
         return copy_tree(dst)
 
     def test_the_fix_of_1787_in_mpickstuff(self):
-        new = self.planted("fix")
-        edit(new, "src/mon.c", FIX, FIX.replace("distant_name(otmp, doname)", "distant_name(otmp3, doname)"))
-        text = run(self.base, new)
+        old = self.planted("unfixed")
+        edit(old, "src/mon.c", FIX, FIX.replace("distant_name(otmp3, doname)", "distant_name(otmp, doname)"))
+        text = run(old, self.base)
         self.assertIn("`mpickstuff` changed", text)
         self.assertIn("distant_name(otmp3, doname)", text)          # the changed line
         self.assertIn("crates/nethacked-sim/src/mgear/pickup.rs", text)  # the Rust file that cites it
