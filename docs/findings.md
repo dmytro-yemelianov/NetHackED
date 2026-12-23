@@ -1074,12 +1074,12 @@ Wave 3 of M6b (`m6b-gate-2`..`e5a9ccda`), read by one agent a part (the engine, 
 | Id | Where | Claim | Severity | State |
 |---|---|---|---|---|
 | GR25-1 | crates/nethacked-sim/src/vault/query.rs | A vault guard whom `findgd` takes back from limbo keeps `MON_MIGRATING`: he is not on `fmon` and is destroyed at the end of the step; C parks him at <0,0> and his corridor is cleared. | medium | fixed (R5, 3033b904) |
-| GR25-2 | crates/nethacked-sim/src/actions/stairs.rs | With the Quest's leader killed before he gave the Quest, the stairs down of the home still refuse her; C lets her down (`ok_to_quest`). | medium | fixed (R5, 3033b904) |
-| GR25-3 | crates/nethacked-sim/src/actions/stairs.rs | The Quest is completed on leaving its home when she once touched the artifact, not when she carries it (`u.uhave.questart`). | medium | fixed (R5, 3033b904) |
-| GR25-4 | crates/nethacked-sim/src/mdeath/detach.rs | The nemesis's death is not recorded when the Quest was never given; C's `nemdead` always records it. | low | fixed (R5, 3033b904) |
-| GR25-5 | crates/nethacked-sim/src/mdeath/xkilled.rs | An artifact too heavy for a small monster's death drop is un-made and at once recorded as made again. Older than the milestone. | low | fixed (R5, 3033b904) |
-| GR25-6 | crates/nethacked-agent/src/look.rs | On the Rogue level `/` with a typed symbol explains Rogue's symbols; C compares a typed symbol with the default set on every level. | medium | open (R6) |
-| GR25-7 | crates/nethacked-agent/src/screen.rs | The Rogue level is drawn in colour; C's `init_rogue_symbols` sets no colour for it. | medium (in part) | open (R6) |
-| GR25-8 | crates/nethacked-py/src/lib.rs | The Python action mask forbids the stairs of a branch in the middle of a dungeon, so an agent that follows it never enters the Mines. Older than the milestone. | low | open (R6) |
-| GR25-9 | crates/nethacked-agent/src/stage.rs | A stage with `goto` can be refused after it has changed the game. | low (in part) | open (R6) |
+| GR25-2 | crates/nethacked-sim/src/actions/stairs.rs | With the Quest's leader killed before he gave the Quest, the stairs down of the home still refuse her; C lets her down (`ok_to_quest`). | medium | fixed (R5, ace59ea1) |
+| GR25-3 | crates/nethacked-sim/src/actions/stairs.rs | The Quest is completed on leaving its home when she once touched the artifact, not when she carries it (`u.uhave.questart`). | medium | fixed (R5, dc2b1ce5) |
+| GR25-4 | crates/nethacked-sim/src/mdeath/detach.rs | The nemesis's death is not recorded when the Quest was never given; C's `nemdead` always records it. | low | fixed (R5, d2d3c1e5) |
+| GR25-5 | crates/nethacked-sim/src/mdeath/xkilled.rs | An artifact too heavy for a small monster's death drop is un-made and at once recorded as made again. Older than the milestone. | low | fixed (R5, 31c560c4) |
+| GR25-6 | crates/nethacked-agent/src/look.rs | On the Rogue level `/` with a typed symbol explains Rogue's symbols; C compares a typed symbol with the default set on every level. | medium | fixed (R6, d54c3308) |
+| GR25-7 | crates/nethacked-agent/src/screen.rs | The Rogue level is drawn in colour; C's `init_rogue_symbols` sets no colour for it. | medium (in part) | fixed (R6, 823cb40c) |
+| GR25-8 | crates/nethacked-py/src/lib.rs | The Python action mask forbids the stairs of a branch in the middle of a dungeon, so an agent that follows it never enters the Mines. Older than the milestone. | low | fixed (R6, d5425965) |
+| GR25-9 | crates/nethacked-agent/src/stage.rs | A stage with `goto` can be refused after it has changed the game. | low (in part) | fixed (R6, ea666f37) |
 | GR25-10 | crates/nethacked-sim/src/bones.rs | Bones bring back a quest artifact, or one that exists in this game, as the real one; C's `resetobjs` makes it an ordinary object. No frontend loads bones yet. | low (in part) | open (M8, bones) |
