@@ -11,6 +11,8 @@ NetHackED is a Rust reimplementation of selected **NetHack** mechanics (derived 
 
 **Status: work in progress.** Of 542 player-visible NetHack 5.0 features audited against the C source, 58 work as in C, 175 are partial and 306 are missing. It has all 383 NetHack monster species as data (generated from the C source) all 440 object types and 33 artifacts. See the [parity tables](docs/parity/README.md) and the [roadmap](docs/roadmap.md).
 
+**v0.11.1** follows NetHack 5.0.0 with nine later upstream fixes, which close six bugs we reported (`upstream/patches/`).
+
 **v0.11.0 (M6a, traps and terrain).** On the dungeon's ordinary levels: C's traps of every type, sprung by the hero and by monsters; water, lava and ice; fountains, sinks, thrones and graves; digging; teleport, level teleport and falling; locks, `#force` and `#untrap`; gas clouds. MCP is also served over HTTP (`nethacked-mcp --http`). Special levels and branches (M6b, M6c) are still to come.
 
 What is and is not claimed:

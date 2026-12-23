@@ -3,10 +3,10 @@
 # race: human
 # gender: female
 # align: neutral
-# St: 18
-# Dx: 13
-# Co: 16
-# In: 9
+# St: 18/05
+# Dx: 14
+# Co: 15
+# In: 8
 # Wi: 10
 # Ch: 9
 # hp: 16
@@ -22,10 +22,12 @@
 # encumbrance: Unencumbered
 # setup: f71-adjust.lua
 # debug_flags: mongen=on hunger=off
-# end-St: 18
-# end-Dx: 13
-# end-Co: 16
-# end-In: 9
+# seed: 288522050
+# now: 1797163200
+# end-St: 18/05
+# end-Dx: 14
+# end-Co: 15
+# end-In: 8
 # end-Wi: 10
 # end-Ch: 9
 # end-hp: 16
@@ -43,17 +45,17 @@ cmd key #
 cmd ext wizloadlua
 ask Load which lua file?
 cmd line f71-adjust-dump.lua
-rng rn2(3)=0 @nhl_rn2 nhlua.c:930
-rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe eggs invlet=a quan=5 corpsenm=214 hatch-egg=168 now=1
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+probe eggs invlet=a quan=5 corpsenm=214 hatch-egg=153 now=1
 probe pack objects=52 eggs=5
 cmd key #
 cmd ext adjust
 ask What do you want to adjust? [a-zA-Z or ?*]
 cmd yn 2
 cmd key a
-rng rnd(2)=2 @next_ident mkobj.c:521
-ask Split 2 to what [] (? see used letters)?
+rng rnd(2)=1 @next_ident mkobj.c:521
+ask Split 2 to what [a] (? see used letters)?
 cmd yn b
 msg Your pack is too full.
 cmd key #
@@ -62,5 +64,5 @@ ask Load which lua file?
 cmd line f71-adjust-dump.lua
 rng rn2(3)=0 @nhl_rn2 nhlua.c:930
 rng rn2(2)=1 @nhl_rn2 nhlua.c:930
-probe eggs invlet=a quan=3 corpsenm=214 hatch-egg=168 now=1
-probe pack objects=52 eggs=3
+probe eggs invlet=a quan=5 corpsenm=214 hatch-egg=153 now=1
+probe pack objects=52 eggs=5

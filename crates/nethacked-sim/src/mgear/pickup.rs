@@ -61,9 +61,9 @@ impl SimulationWorld {
                 self.splitobj(otmp, carryamt)
             };
             if self.cansee(at) {
-                // C names what is left of a split stack. distant_name may have
-                // side effects: before the extract from the floor
-                let name = self.distant_name(otmp, objnam::doname);
+                // distant_name may have side effects: before the extract from
+                // the floor
+                let name = self.distant_name(taken, objnam::doname);
                 let view = self.monster_view(mon);
                 say(events, &Messages::mon_picks_up(&view, &name, self.locale));
             }

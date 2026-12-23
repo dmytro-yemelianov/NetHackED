@@ -1,0 +1,53 @@
+From: a3705256cc634b4076f9e303eafae63b250b2e63
+Subject: attempt a fix for #adjust issue in GitHub #1780
+Date: 2026-12-12
+Why: #adjust on a full pack lost the split-off hatching eggs (F71)
+
+diff --git a/src/invent.c b/src/invent.c
+index 26fa6b2396214f95e4e81e2ffb112df5959dfc9c..6a39d535efe8c0314a5975da3b73a984158a53ac 100644
+--- a/src/invent.c
++++ b/src/invent.c
+@@ -39,6 +39,7 @@ staticfn int adjust_gold_ok(struct obj *);
+ staticfn int doorganize_core(struct obj *);
+ staticfn char obj_to_let(struct obj *);
+ staticfn int dispinv_with_action(char *, boolean, const char *);
++staticfn boolean splitting_obj_exception(struct obj *, struct obj *) NONNULLPTRS;
+ 
+ /* enum and structs are defined in wintype.h */
+ static win_request_info wri_info;
+@@ -4439,8 +4440,10 @@ mergable(
+             return FALSE;
+     }
+ 
+-    /* hatching eggs don't merge; ditto for revivable corpses */
+-    if ((obj->otyp == EGG && (obj->timed || otmp->timed))
++    /* hatching eggs don't merge, with one exception;
++       revivable corpses don't merge */
++    if (((obj->otyp == EGG && (obj->timed || otmp->timed))
++         && !splitting_obj_exception(obj, otmp))
+         || (obj->otyp == CORPSE && otmp->corpsenm >= LOW_PM
+             && is_reviver(&mons[otmp->corpsenm])))
+         return FALSE;
+@@ -4498,6 +4501,22 @@ mergable(
+     return TRUE;
+ }
+ 
++staticfn boolean
++splitting_obj_exception(struct obj *obj, struct obj *otmp)
++{
++    if ((svc.context.objsplit.parent_oid != 0 && svc.context.objsplit.child_oid != 0)
++        && obj->otyp == EGG && (obj->timed || otmp->timed)) {
++        boolean obj_isparent = (obj->o_id == svc.context.objsplit.parent_oid),
++            obj_ischild = (obj->o_id == svc.context.objsplit.child_oid),
++            otmp_isparent = (otmp->o_id == svc.context.objsplit.parent_oid),
++            otmp_ischild = (otmp->o_id == svc.context.objsplit.child_oid);
++
++        if ((obj_isparent && otmp_ischild) || (obj_ischild && otmp_isparent))
++            return TRUE;
++    }
++    return FALSE;
++}
++
+ /* the #showgold command */
+ int
+ doprgold(void)

@@ -332,9 +332,9 @@ impl SimulationWorld {
     }
 
     /// The part `obj` goes back into the stack it was split from. One that
-    /// does not merge with it (eggs that will hatch, trolls' corpses) stays
-    /// beside it with the same letter, as C leaves it when the hero cancels.
-    /// (C loses the part when the pack is too full.)
+    /// does not merge with it (trolls' corpses) stays beside it with the same
+    /// letter, as C leaves it when the hero cancels. (C loses the part when
+    /// the pack is too full.)
     // C: invent.c doorganize_core
     fn rejoin_split(
         &mut self,

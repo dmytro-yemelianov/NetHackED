@@ -1,0 +1,18 @@
+From: 8f90166d573f6a2e47fbeec96f2d7071f924e78a
+Subject: fix issue #1787 - monst pickup inaccurate message
+Date: 2026-12-13
+Why: a monster's pick up names what it took, not what is left (F92)
+
+diff --git a/src/mon.c b/src/mon.c
+index c67785325de561205c3454013db2e01d954964d8..8923ddc07fce6237518c23a71f1d17a2b400e616 100644
+--- a/src/mon.c
++++ b/src/mon.c
+@@ -1695,7 +1695,7 @@ meatcorpse(
+         if (cansee(x, y) && canseemon(mtmp)) {
+             /* call distant_name() for its possible side-effects even if
+                the result won't be printed */
+-            char *otmpname = distant_name(otmp, doname);
++            char *otmpname = distant_name(otmp3, doname);
+ 
+             if (flags.verbose)
+                 pline_mon(mtmp, "%s eats %s!",

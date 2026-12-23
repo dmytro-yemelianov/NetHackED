@@ -290,7 +290,7 @@ fn an_undone_split_keeps_the_total() {
     assert_eq!((pack(&w), total(&w)), before);
     assert_eq!((name(&w, ids[0]), w.uquiver()), (Some("Pin"), Some(ids[0])));
 
-    // eggs that will hatch never merge again: both parts stay
+    // eggs that will hatch merge with nothing but the rest of their split
     let hatching = |w: &mut SimulationWorld, id: ItemId| {
         w.arena.items[id].obj.corpsenm = Some(CorpseSpecies::Vanilla("CHICKATRICE".into()));
         id
@@ -299,11 +299,13 @@ fn an_undone_split_keeps_the_total() {
     let eggs = carry(&mut w, K::EGG, 3);
     hatching(&mut w, eggs);
     assert_eq!(w.adjust_letters(eggs, false), "a-zA-Z");
-    assert_eq!(w.adjust_letters(eggs, true), "b-zA-Z");
+    assert_eq!(w.adjust_letters(eggs, true), "a-zA-Z");
     assert_eq!(adjust(&mut w, 'a', '\x1b', Some(1)), [never]);
-    let mut both = pack(&w);
-    both.sort();
-    assert_eq!(both, [('a', 1), ('a', 2)]);
+    assert_eq!(pack(&w), [('a', 3)]);
+    // split for good, they stay two
+    adjust(&mut w, 'a', 'b', Some(1));
+    adjust(&mut w, 'b', 'a', None);
+    assert_eq!(w.invent().len(), 2);
     let (mut w, ids) = stacks(51, 1);
     let eggs = carry(&mut w, K::EGG, 3);
     hatching(&mut w, eggs);
@@ -313,7 +315,7 @@ fn an_undone_split_keeps_the_total() {
         adjust(&mut w, 'Z', 'a', Some(1)),
         ["Your pack is too full."]
     );
-    assert_eq!((w.invent().len(), total(&w)), (53, 54));
+    assert_eq!((w.invent().len(), total(&w)), (52, 54));
 }
 
 // C: invent.c doorganize, check_invent_gold, getobj
@@ -449,7 +451,7 @@ fn a_part_is_offered_its_own_letter_only_if_it_merges_back() {
         assert_eq!(offered(K::CORPSE, Some(reviver), false), "b-zA-Z");
     }
     assert_eq!(offered(K::CORPSE, Some("NEWT"), false), "a-zA-Z");
-    assert_eq!(offered(K::EGG, Some("CHICKATRICE"), false), "b-zA-Z");
+    assert_eq!(offered(K::EGG, Some("CHICKATRICE"), false), "a-zA-Z");
     assert_eq!(offered(K::EGG, None, false), "a-zA-Z");
     // burning oil never merges, burning candles do
     assert_eq!(offered(K::POT_OIL, None, true), "b-zA-Z");
