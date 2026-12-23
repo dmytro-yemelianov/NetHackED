@@ -9,6 +9,8 @@ use nethacked_types::ItemClass;
 pub struct ObjectClassSym {
     pub class: ItemClass,
     pub symbol: char,
+    /// The symbol on the Rogue level (C `def_r_oc_syms[]`).
+    pub rogue_symbol: char,
     /// The class name `object_detect()` uses ("weapons").
     pub name: &'static str,
     /// What `do_look()` says ("weapon").
@@ -30,6 +32,8 @@ pub struct MapSym {
     /// The C name (`"S_vcdoor"`).
     pub name: &'static str,
     pub symbol: char,
+    /// The symbol on the Rogue level (C `init_rogue_symbols`).
+    pub rogue_symbol: char,
     pub explain: &'static str,
     /// C colour index (`include/color.h`).
     pub color: u8,

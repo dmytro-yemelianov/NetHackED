@@ -1197,13 +1197,50 @@ def indexed(calls, first, what):
     return calls
 
 
+def rogue_class_syms():
+    """C `def_r_oc_syms[]` (drawing.c): the Rogue level's object symbols by class, row 0 first."""
+    m = re.search(r"def_r_oc_syms\[MAXOCLASSES\]\s*=\s*\{(.*?)\};", (C / "src" / "drawing.c").read_text(), re.S)
+    if not m:
+        die("drawing.c: no def_r_oc_syms")
+    syms = class_syms()
+    items = re.findall(r"'(?:\\.|[^'])+'|\w+", re.sub(r"/\*.*?\*/", "", m[1], flags=re.S))
+    return [chr(char_code(x, "drawing.c")) if x.startswith("'") else syms[x] for x in items]
+
+
+def rogue_map_syms():
+    """C `init_rogue_symbols` (symbols.c): the map symbols the Rogue level changes."""
+    body = re.search(r"^init_rogue_symbols\(void\)\n\{(.*?)^\}", (C / "src" / "symbols.c").read_text(), re.M | re.S)
+    if not body:
+        die("symbols.c: no init_rogue_symbols")
+    out = {}
+    for m in re.finditer(r"((?:gr\.rogue_syms\[S_\w+\]\s*=\s*)+)('.')\s*;", body[1]):
+        for name in re.findall(r"\[(S_\w+)\]", m[1]):
+            out[name] = chr(char_code(m[2], "symbols.c"))
+    if not out:
+        die("symbols.c: init_rogue_symbols changes no map symbol")
+    return out
+
+
+def altar_colors():
+    """C `enum altar_colors` (display.h) without USE_GENERAL_ALTAR_COLORS, which nothing defines."""
+    text = (INC / "display.h").read_text()
+    body = re.search(r"enum altar_colors \{(.*?)\};", text, re.S)
+    if not body:
+        die("display.h: no enum altar_colors")
+    plain = re.sub(r"#if defined\(USE_GENERAL_ALTAR_COLORS\).*?#else", "", body[1], flags=re.S)
+    return [{"id": m[1], "color": m[2].removeprefix("CLR_").lower(), "src": "include/display.h"}
+            for m in re.finditer(r"altar_color_(\w+)\s*=\s*(CLR_\w+)", plain)]
+
+
 def object_classes():
     """C `def_oc_syms[]` (drawing.c): OBJCLASS rows of defsym.h; row 0 is a placeholder."""
     out = []
+    rogue = rogue_class_syms()
     for c in indexed(defsym_calls("OBJCLASS", "OBJCLASS2"), 1, "OBJCLASS"):
         w = c["src"]
         rec = {"id": c["basename"][0].lower(), "symbol": chr(char_code(c["ch"][0], w)),
-               "name": scalar(c["name"], w), "explanation": scalar(c["explain"], w), "src": w}
+               "name": scalar(c["name"], w), "explanation": scalar(c["explain"], w),
+               "rogue_symbol": rogue[len(out) + 1], "src": w}
         if OBJ_GLYPH.get(rec["id"]) != rec["symbol"]:
             die(f"{w}: {rec['id']} symbol disagrees with the OBJCLASS line scan")
         out.append(rec)
@@ -1223,11 +1260,14 @@ def monster_classes():
 def map_symbols():
     """C `defsyms[]` (drawing.c): PCHAR and PCHAR2 rows of defsym.h, by `S_` index."""
     out = []
+    rogue = rogue_map_syms()
     for c in indexed(defsym_calls("PCHAR", "PCHAR2"), 0, "PCHAR"):
         w = c["src"]
         out.append({"id": c["sym"][0], "symbol": chr(char_code(c["ch"][0], w)),
                     "explanation": scalar(c["desc"], w), "color": color(scalar(c["clr"], w), w),
                     "src": w})
+        if c["sym"][0] in rogue:
+            out[-1]["rogue_symbol"] = rogue[c["sym"][0]]
     return out
 
 
@@ -1718,7 +1758,8 @@ def main():
                                        "object class symbols from src/drawing.c def_oc_syms[]"),
         "monster_classes.toml": to_toml("monster_class", monster_classes(),
                                         "monster class symbols from src/drawing.c def_monsyms[]"),
-        "map_symbols.toml": to_toml("map_symbol", map_symbols(), "map symbols from src/drawing.c defsyms[]"),
+        "map_symbols.toml": to_toml_tables("map symbols from src/drawing.c defsyms[]",
+                                           ("map_symbol", map_symbols()), ("altar_color", altar_colors())),
         "colors.toml": to_toml("color", colors(), "colour indices from include/color.h"),
         "grammar.toml": to_toml_tables(
             "word lists the naming and grammar code reads (objnam.c, do_name.c, read.c, eat.c, invent.c, "
