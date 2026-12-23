@@ -14,12 +14,15 @@ impl SimulationWorld {
     /// monsters move while one of them has a move left and the hero has not;
     /// when nobody has, a new turn. Then what follows each hero's action.
     // C: allmain.c moveloop_core
-    pub(crate) fn process_turn_ticks(&mut self, spent_time: bool, moved: bool) -> Vec<GameEvent> {
-        let mut events = Vec::new();
+    pub(crate) fn process_turn_ticks(
+        &mut self,
+        spent_time: bool,
+        moved: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
         if spent_time {
-            self.turn_loop(None, moved, &mut events);
+            self.turn_loop(None, moved, events);
         }
-        events
     }
 
     /// The loop of `moveloop_core`. `resumed`: the `somebody_can_move` of
