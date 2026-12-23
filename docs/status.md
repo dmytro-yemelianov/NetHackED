@@ -16,7 +16,7 @@ The board of M6b is in the git history (`50c110a4`); its reports are in `~/.cach
 | R1 | end | Opus | running | | wave 1 |
 | E1 | end | Opus | waits | | wave 1, after R1 |
 | Q1 · F1 · Z1 |  |  | waits | | wave 2, cards at gate 1 |
-| H1 | book, bookpage | Sonnet | running | | the [handbook](superpowers/plans/2026-12-24-h1-handbook.md), beside M6c; reviewed, 9 findings in the plan; D1 and D2 done on lane `book`, P1 runs, D3 waits |
+| H1 | book, bookpage | Sonnet | running | | the [handbook](superpowers/plans/2026-12-24-h1-handbook.md), beside M6c; reviewed, 9 findings in the plan; D1, D2 and P1 done on their lanes; D3 with A1 runs, then P2 |
 
 ## Open, for later milestones
 
