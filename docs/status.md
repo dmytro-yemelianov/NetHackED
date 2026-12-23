@@ -6,19 +6,20 @@ The board of M6a is in the git history (`00ea4416`); its reports are in `~/.cach
 
 | Task | Lane | Model | State | Commit | Note |
 |---|---|---|---|---|---|
-| P | orchestrator | Opus | done | | 409 C functions, 13,250 lines on 13 port cards; `--owners` 28 reached, 0 without an owner; `--seams-check` 0 |
+| P | orchestrator | Opus | done | | 415 C functions, 13,623 lines on 14 port cards, 0 without an owner; `--seams-check` 0 |
 | P review | orchestrator | Opus | done | | find-then-refute Workflow: 45 findings, none refuted, all in the plan and the spec |
 | Owner | owner |  | waits | | the spec's call 1: the levels of Gehennom, the Castle and the planes are made in M6b, what happens on them stays M6c; the work does not wait |
 | LU1 | lua | Sonnet | merged | 38ba0dbf | the Lua interpreter, `crates/nethacked-lua` |
 | A2 | agent | Sonnet | merged | | after v0.11.0: batch games of the bots with recordings that replay; added by the owner 2026-12-22 |
 | S1 | sim | Sonnet | merged | 435fe784 | replay of 320 games 24.3 s → 12.0 s of CPU, the same games; the bots no longer repeat a refused step |
 | K0 | tools | Sonnet | merged | 97a1ff71 | wave 0 |
-| X0 | sim | Sonnet | running | | wave 0, after S1: C's walls, bridges, dungeon numbers |
-| X1 | sim | Sonnet | waits | | wave 0, after X0 |
+| X0 | sim | Sonnet | merged | 70b8ce04 | 11 wall types, bridges, altars and dungeon numbers as in C; no golden moved |
+| X1 | sim | Sonnet | running | | wave 0, after X0 |
 | O1 | oracle | Sonnet | merged | 0e539fc2 | 229 traces of the dungeon and its levels, 4 of the overview; 298 of the 409 functions reached |
 | X2 | oracle | Sonnet | waits | | wave 0, after X1 |
 | G1 | glue | Opus | waits | | wave 0, after X1's commit |
 | D1 → R1 | dungeon | Opus | waits | | wave 1 |
+| S2 | sim | Opus | waits | | wave 1: the look of walls, found by X0 |
 | E1 | select | Opus | waits | | wave 1 |
 | L1 → L4 | level | Opus | waits | | wave 1 |
 | L2 | map | Opus | waits | | wave 1 |

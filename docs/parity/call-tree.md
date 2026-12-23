@@ -20,7 +20,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ## The plan's tree (M6b)
 
-409 functions on the cards' **Ports** lines, 9 ported; 27 calls their Rust does not make and no marker excuses (15 observable, the rest silent; silent ones in italics); 28 unported functions they reach (1,397 C lines), 0 of them without an owner.
+415 functions on the cards' **Ports** lines, 9 ported; 27 calls their Rust does not make and no marker excuses (15 observable, the rest silent; silent ones in italics); 28 unported functions they reach (1,397 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -526,6 +526,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
 | engrave.c `del_engr_at` | 1 | `mkswamp` | 7 | M7 |
+
+### S2
+
+6 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
 ### V1
 

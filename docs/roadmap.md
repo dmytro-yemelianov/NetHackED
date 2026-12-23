@@ -179,7 +179,7 @@ three releases, as M5 was:
 | Release | Part | What it holds | C lines |
 |---|---|---|---:|
 | v0.11.0 | [M6a](superpowers/specs/2026-12-22-m6a-terrain-design.md) | traps and terrain on the levels the engine has: every trap type, water, lava and ice, fountains, sinks, thrones and graves, digging, teleport and falling, locks, `#force` and `#untrap`, gas regions | 14,548 |
-| v0.12.0 | [M6b](superpowers/specs/2026-12-23-m6b-levels-design.md) | C's dungeon from `dungeon.lua` and every level file read as it is, Gehennom, the Castle, Fort Ludios, the towers and the planes among them; special rooms, themed rooms, mazes and caves, the dungeon overview | 13,250 |
+| v0.12.0 | [M6b](superpowers/specs/2026-12-23-m6b-levels-design.md) | C's dungeon from `dungeon.lua` and every level file read as it is, Gehennom, the Castle, Fort Ludios, the towers and the planes among them; special rooms, themed rooms, mazes and caves, the dungeon overview | 13,623 |
 | v0.13.0 | M6c | what happens on those levels: the drawbridge that opens and breaks, the passtune, fumaroles, the moving bubbles and clouds, the invocation, the way into the planes, the guardian angel | measured by its plan |
 
 M6a comes first: the levels of M6b and M6c are full of the traps, doors and

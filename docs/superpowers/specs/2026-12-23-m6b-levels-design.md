@@ -17,8 +17,8 @@ from `makelevel` or from its own file `dat/*.lua`, read as it is.
 
 ## What was measured (2026-12-23, `feat/m6b` at `00ea4416`)
 
-**C, unported:** 409 functions with 13,250 lines, on 13 cards. The review of
-the plan added 20 to the first count: functions a stand-in of the engine had hidden.
+**C, unported:** 415 functions with 13,623 lines, on 14 cards. The review of
+the plan added 20 to the first count, and the merge of C's wall types six more: functions a stand-in of the engine had hidden.
 
 | File | Functions | Lines | |
 |---|---:|---:|---|
@@ -28,6 +28,7 @@ the plan added 20 to the first count: functions a stand-in of the engine had hid
 | `mkmaze.c` | 32 | 1,351 | mazes, regions of arrival, wallification, Orcish Town, the planes' bubbles |
 | `mkmap.c`, `extralev.c`, `mkroom.c` | 26 | 1,027 | caves, the Rogue level, zoos and swamps |
 | `mklev.c`, `dbridge.c`, `detect.c`, `mplayer.c`, `region.c`, `questpgr.c` | 10 | 403 | the themes' end, a drawbridge set up, Sokoban's map, player monsters, clouds, a level's message |
+| `display.c` | 6 | 373 | which symbol a wall shows |
 
 **The files:** 131 `dat/*.lua`, 626,939 bytes; `quest.lua` is text for M8. The
 interpreter (`crates/nethacked-lua`, card LU1, on `lane/lua`) runs all of them on
@@ -184,6 +185,7 @@ its debug mode here, for that mode changes the draws of the dungeon.
 - `map`: maps, terrain, regions, mazes' paths.
 - `thing`: rooms, doors, stairs, altars, traps.
 - `maze`: mazes and arrival regions; caves, the Rogue level, a drawbridge.
+- `sim`: the look of corners, tees and crosses.
 - `dungeon`, after its first card: zoos, throne rooms, swamps.
 
 ### Part 5. Wave 2
