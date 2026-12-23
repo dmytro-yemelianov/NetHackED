@@ -11,6 +11,7 @@ use nethacked_sim::{Coord, GameEvent};
 use serde::{Deserialize, Serialize};
 
 use crate::screen::{Cell, CellKind};
+use nethacked_data::NO_COLOR;
 
 /// One thing drawn over the map.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -31,6 +32,13 @@ impl ScreenEffect {
         match self {
             ScreenEffect::Ray { squares } | ScreenEffect::Explosion { squares } => squares,
         }
+    }
+
+    /// The same effect with no colour, as the Rogue level shows it.
+    // C: display.c reset_glyphmap
+    pub(crate) fn uncolour(&mut self) {
+        let (Self::Ray { squares } | Self::Explosion { squares }) = self;
+        squares.iter_mut().for_each(|(_, c)| c.color = NO_COLOR);
     }
 }
 
