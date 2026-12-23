@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1116 | 692 |
+| all | 5081 | 1664 | 1117 | 695 |
 
 ## By area
 
@@ -17,9 +17,9 @@ Referenced is not the same as ported exactly.
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 145 | 97 |
 | hero | 229 | 90 | 30 | 20 |
-| interface | 1616 | 233 | 75 | 38 |
+| interface | 1616 | 233 | 75 | 39 |
 | items | 1303 | 541 | 336 | 199 |
-| levelgen | 572 | 125 | 111 | 31 |
+| levelgen | 572 | 125 | 112 | 33 |
 | monsters | 462 | 184 | 162 | 133 |
 | world | 648 | 322 | 257 | 174 |
 
@@ -47,14 +47,14 @@ Referenced is not the same as ported exactly.
 | display.c | interface | 71 | 1 | 0 | 0 |
 | dlb.c | interface | 0 | 0 | 0 | 0 |
 | do.c | world | 44 | 33 | 23 | 19 |
-| do_name.c | interface | 55 | 12 | 11 | 4 |
+| do_name.c | interface | 55 | 12 | 11 | 5 |
 | do_wear.c | items | 79 | 42 | 38 | 19 |
 | dog.c | monsters | 21 | 9 | 7 | 6 |
 | dogmove.c | monsters | 20 | 9 | 9 | 8 |
 | dokick.c | world | 22 | 15 | 9 | 7 |
 | dothrow.c | items | 39 | 21 | 20 | 15 |
 | drawing.c | interface | 3 | 0 | 0 | 0 |
-| dungeon.c | levelgen | 110 | 15 | 14 | 4 |
+| dungeon.c | levelgen | 110 | 15 | 15 | 6 |
 | earlyarg.c | interface | 12 | 0 | 0 | 0 |
 | eat.c | items | 77 | 41 | 20 | 8 |
 | end.c | interface | 29 | 9 | 7 | 5 |

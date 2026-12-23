@@ -17,7 +17,7 @@ use nethacked_core::Reply;
 use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_sim::oracle::{self, Trace, TraceEvent};
 use nethacked_sim::{ActionAst, Buc, Coord, SimulationWorld};
-use nethacked_types::{Direction, Locale, Tile, COLNO, ROWNO};
+use nethacked_types::{BranchId, Direction, Locale, Tile, COLNO, ROWNO};
 
 use pack_hero::{act, carry_spe, hero, index};
 
@@ -278,4 +278,34 @@ fn the_overview_in_ukrainian() {
             "      Крамниця всякої всячини, храм і вівтар (бог: Odin), фонтан.",
         ]
     );
+}
+
+// C: dungeon.c print_dungeon, print_branch
+#[test]
+fn a_wizard_is_told_of_every_dungeon() {
+    let mut w = hero();
+    support_made::stand_at(&mut w, "oracle");
+    let mut events = Vec::new();
+    w.print_dungeon(false, &mut 0, &mut 0, &mut events);
+    let lines = pack_hero::lines(&events);
+    let doom = &w.dungeon.dungeons[0];
+    let first = format!("The Dungeons of Doom: levels 1 to {}", doom.num_dunlevs);
+    assert_eq!(lines[0], first);
+    let (tune, castle) = (&w.dungeon.tune, doom.num_dunlevs);
+    for line in [
+        format!("* oracle: {}", w.depth),
+        format!("  castle: {castle} (tune {tune})"),
+    ] {
+        assert!(lines.contains(&line), "{line} in {lines:#?}");
+    }
+    // the fort has no place until its portal is made
+    assert!(lines.iter().any(|l| l.starts_with("Fort Ludios: depth ")));
+    assert!(lines.contains(&"   Portal to Fort Ludios".to_string()));
+    let mines = w
+        .dungeon
+        .branches
+        .iter()
+        .find(|b| b.end2.dnum == BranchId::GnomishMines as i16);
+    let entry = mines.unwrap().end1.dlevel;
+    assert!(lines.contains(&format!("  Stair to The Gnomish Mines: {entry}")));
 }

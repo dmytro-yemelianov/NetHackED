@@ -116,7 +116,7 @@ const NOT_COMPARED: [(&str, usize, &str); 19] = [
     (
         "menu record an annotation for the current level",
         14,
-        "M8: donamelevel",
+        "A1: docallcmd",
     ),
     (
         "ask What do you want to call? [acef or ?*]",
