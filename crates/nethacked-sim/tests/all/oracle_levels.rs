@@ -505,6 +505,13 @@ fn dungeon_replays() {
 }
 
 #[test]
+fn maze_replays_whole_from_makemaz() {
+    for name in names("maze-") {
+        assert_replays(&name, LevelMode::Steps, true, 0);
+    }
+}
+
+#[test]
 fn rogue_replays_whole() {
     for name in names("rogue-") {
         assert_replays(&name, LevelMode::Steps, true, 0);
