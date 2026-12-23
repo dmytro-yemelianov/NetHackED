@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use nethacked_arena::{DLevel, ItemLocation};
 use nethacked_sim::SimulationWorld;
-use nethacked_types::{BranchId, Coord};
+use nethacked_types::{BranchId, Coord, MAXULEV};
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
 use serde_json::{json, Value};
@@ -17,9 +17,6 @@ use crate::SCHEMA;
 /// The deepest level looked at; a dungeon is shallower, so the rows end
 /// where the games do.
 const DEPTHS: usize = 32;
-
-/// C's `MAXULEV` (global.h), the highest level of a hero.
-const MAXULEV: usize = 30;
 
 /// Fewer levels than this with a thing, and it has no rate.
 const RARE: u32 = 10;
@@ -41,7 +38,7 @@ struct Depth {
 /// `rndmonst`'s strongest monster, the mean of the two, is of the depth.
 // C: makemon.c rndmonst_adj, monmax_difficulty
 fn hero_level(depth: usize) -> usize {
-    depth.min(MAXULEV)
+    depth.min(MAXULEV as usize)
 }
 
 /// Whether `world`'s dungeon has a level of rooms or a plain maze at `depth`
