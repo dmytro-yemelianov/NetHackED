@@ -318,7 +318,10 @@ impl SimulationWorld {
     pub(crate) fn terrain_sym_from(&self, c: Coord, seenv: u8) -> usize {
         let horizontal = self.rm_horizontal(c);
         match self.level.get_tile(c) {
-            Tile::Stone => S_stone,
+            Tile::Stone | Tile::SecretCorr => match self.level.flags.arboreal {
+                true => S_tree,
+                false => S_stone,
+            },
             Tile::Wall { .. } | Tile::SecretDoor { .. } => self.wall_sym(c, seenv),
             Tile::Room => S_room,
             Tile::Corr => S_corr,
@@ -373,7 +376,6 @@ fn water_or_furniture_sym(tile: &Tile) -> usize {
         Tile::Grave { .. } => S_grave,
         Tile::Air => S_air,
         Tile::Cloud => S_cloud,
-        // SCORR looks like the rock
         _ => S_stone,
     }
 }

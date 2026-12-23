@@ -2,7 +2,7 @@
 //! C's levels, and the symbols by the sides a wall has been seen from.
 
 use nethacked_data::map_glyph;
-use nethacked_data::symbols::cmap::*;
+use nethacked_data::symbols::{cmap::*, MAP_SYMS};
 use nethacked_dungeon::{DungeonLevel, WM_MASK};
 use nethacked_sim::oracle::{self, plane, StateLine, TraceEvent};
 use nethacked_sim::walls::wall_angle;
@@ -450,6 +450,22 @@ fn a_raised_bridge_shows_what_it_spans() {
             w.level.set_tile(c, bridge(false));
             assert_eq!(w.terrain_sym(c), sym, "{under:?}");
             assert_eq!(w.terrain_lookat(c), name);
+        }
+    }
+}
+
+// C: display.c back_to_glyph (SCORR, STONE)
+#[test]
+fn the_rock_of_an_arboreal_level_is_trees() {
+    let mut w = room(at(12, 6));
+    let c = at(12, 7);
+    for (arboreal, sym) in [(false, S_stone), (true, S_tree)] {
+        w.level.flags.arboreal = arboreal;
+        for tile in [Tile::Stone, Tile::SecretCorr] {
+            w.level.set_tile(c, tile);
+            assert_eq!(w.terrain_sym(c), sym);
+            assert_eq!(w.terrain_glyph_in_sight(c), map_glyph(sym));
+            assert_eq!(w.terrain_lookat(c), MAP_SYMS[sym].explain);
         }
     }
 }
