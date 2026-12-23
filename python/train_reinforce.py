@@ -175,6 +175,7 @@ def train_rl_agent(
 
         trajectory: List[Tuple[List[float], List[float], List[float], int, float, List[bool]]] = []
         total_reward = 0.0
+        deepest = _val(obs, "depth", 1)
         steps = 0
         terminated = False
         truncated = False
@@ -189,7 +190,6 @@ def train_rl_agent(
             else:
                 act = sample_masked_action(mask, np_rng)  # WAIT fallback
             prev_hp = _val(obs, "player_hp", 18)
-            prev_depth = _val(obs, "depth", 1)
 
             obs, reward, terminated, truncated, info = env.step(act)
 
@@ -197,7 +197,8 @@ def train_rl_agent(
             shaped_reward = reward
             if prev_hp <= 6 and act == PRAY:  # Prayed when low
                 shaped_reward += 0.8
-            if _val(obs, "depth", 1) > prev_depth:  # Successfully descended
+            if _val(obs, "depth", 1) > deepest:  # deeper than ever before
+                deepest = _val(obs, "depth", 1)
                 shaped_reward += 3.0
 
             total_reward += shaped_reward
