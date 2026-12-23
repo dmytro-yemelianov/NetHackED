@@ -948,7 +948,8 @@ field of `struct rm`); exits of regions of arrival are the `level dest` line.
 A trace over `@cap` (200 KB) keeps, in place of each run of its `rng` lines, one line
 `level drawhash n=<count> hash=0x<h>` for each hundred (and the rest of the run):
 FNV-1a 64 of the lines `<call>=<result>\n`, and `each=`, the same hash of
-each line alone modulo 4093, as two digits of `0-9A-Za-z+/`: a replay names the first draw of a run that
+each line alone modulo 4093 (a draw `RND`, which is rn2 called through a pointer, is hashed and
+read as `rn2`), as two digits of `0-9A-Za-z+/`: a replay names the first draw of a run that
 differs. A run ends at any other line. Draws of
 `flip_level_rnd` and `create_maze` stay as `rng` lines, and so does `getbones`: the draws
 before it are the game's, which a replay leaves out. The generated scenarios set `@cap 170`.

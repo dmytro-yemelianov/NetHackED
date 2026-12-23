@@ -222,6 +222,8 @@ fn parse_draw(s: &str) -> Option<Draw> {
     let (call, result) = call.rsplit_once('=')?;
     let (func, args) = call.strip_suffix(')')?.split_once('(')?;
     let args = args.split(',').map(|a| a.trim().parse().ok());
+    // rn2 called through a pointer (rumors.c get_rnd_text) is logged by the raw draw's name
+    let func = if func == "RND" { "rn2" } else { func };
     Some(Draw {
         func: func.to_string(),
         args: args.collect::<Option<Vec<i64>>>()?,

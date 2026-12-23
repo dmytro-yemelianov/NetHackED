@@ -130,6 +130,11 @@ class CompactTests(unittest.TestCase):
         self.assertEqual([ln.split()[1][:5] for ln in out],
                          ["drawh", "rn2(3", "drawh"])
 
+    def test_a_hashed_run_hashes_a_draw_through_a_pointer_as_rn2(self):
+        lines = [record.levels.compact(f"rng {f}(5)=1 @? ?:0\n", 0)
+                 for f in ("RND", "rn2")]
+        self.assertEqual(lines[0], lines[1])
+
     def test_a_hashed_run_has_a_short_hash_of_every_draw(self):
         text = "".join(f"rng rn2(5)={i} @makelevel mklev.c:3\n"
                        for i in (1, 2))

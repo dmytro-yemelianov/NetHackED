@@ -67,7 +67,8 @@ def compact(text, cap):
             flush()
             out.append(ln)
         elif ln.startswith("rng ") and not any(k in ln for k in KEPT):
-            run.append(ln.split()[1] + "\n")
+            # rn2 through a pointer is logged as RND: the replay reads rn2
+            run.append(ln.split()[1].replace("RND(", "rn2(") + "\n")
             if len(run) == 100:
                 flush()
         else:

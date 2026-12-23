@@ -185,3 +185,10 @@ fn the_sex_of_a_neuter_is_not_compared() {
     assert!(diff(M::EARTH_ELEMENTAL).is_empty());
     assert_eq!(diff(M::HILL_ORC), ["female"]);
 }
+
+#[test]
+fn a_draw_through_a_pointer_to_rn2_is_read_as_rn2() {
+    let t = parse("rng RND(2834)=277 @? ?:0\n").unwrap();
+    let d = &draws(&t)[0];
+    assert_eq!((d.func.as_str(), d.args[0], d.result), ("rn2", 2834, 277));
+}
