@@ -73,9 +73,9 @@ fn level_of(v: &Value) -> (String, DLevel, u8, u32) {
 
 /// `C: dungeon.c level_map`: the field of the topology each special level's name names.
 /// `fixup_level_locations` sets them; a replay without D1 needs them. The names are C's.
-// typed: dungeon.c:707-736 level_map
 fn spec_of<'a>(t: &'a mut DgnTopology, name: &str) -> Option<&'a mut DLevel> {
     let quest = name.split_once('-').map(|(_, rest)| rest);
+    // typed: dungeon.c:707-736 level_map, C matches these names
     Some(match name {
         "air" => &mut t.air_level,
         "asmodeus" => &mut t.asmodeus_level,
@@ -232,11 +232,19 @@ fn dungeon_diffs(got: &Dungeon, want: &Dungeon) -> Vec<String> {
 
 /// Runs `init_dungeons` on a new world with C's draws of the game and compares the dungeon.
 pub fn replay_dungeon(game: &DungeonGame) -> LevelReport {
+    replay_dungeon_with(game, &mut SimulationWorld::init_dungeons)
+}
+
+/// [`replay_dungeon`] with `engine` in place of `init_dungeons`.
+pub fn replay_dungeon_with(
+    game: &DungeonGame,
+    engine: &mut dyn FnMut(&mut SimulationWorld),
+) -> LevelReport {
     let mut w = SimulationWorld::new_with_seed(1);
     w.dungeon = Dungeon::default();
     w.attach_soft_tape(game.draws.clone());
     w.take_entered_stubs();
-    let run = catch_unwind(AssertUnwindSafe(|| w.init_dungeons()));
+    let run = catch_unwind(AssertUnwindSafe(|| engine(&mut w)));
     let mut report = LevelReport::new(game.draws.len());
     report.compared = w.tape_taken();
     report.stubs = w.take_entered_stubs_at();

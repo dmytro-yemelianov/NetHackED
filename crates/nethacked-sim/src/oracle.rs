@@ -41,8 +41,8 @@ pub use compare::level_diff;
 pub use hero::{hero_diff, hero_fields, SKIPPED_HERO_FIELDS};
 pub use level::{sq_diff, sq_fields};
 pub use levels::{
-    level_diffs, replay_dungeon, replay_level, replay_level_with, DungeonGame, LevelMode,
-    LevelReport, LevelTrace, Made, Mark, Reach, Seg,
+    level_diffs, replay_dungeon, replay_dungeon_with, replay_level, replay_level_with, DungeonGame,
+    LevelMode, LevelReport, LevelTrace, Made, Mark, Reach, Seg,
 };
 pub use loader::{mon_by_id, world_from_trace, world_with_skipped, Loader};
 pub use mhitm_rows::{load_mhitm_table, replay_mhitm, MhitmRow};

@@ -10,7 +10,7 @@ use super::compare::level_diffs;
 use super::draws::compare_draws;
 use super::gen::{Drawn, RawGen};
 use super::steps;
-use super::trace::{LevelTrace, Made, Mark};
+use super::trace::{LevelTrace, Made, Mark, Seg};
 use super::world::place_of;
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
@@ -43,6 +43,9 @@ pub struct LevelReport {
     pub compared: usize,
     /// C's draws of the part replayed.
     pub c_draws: usize,
+    /// C's draws before the part under test (`getbones`' of a whole level): a stub reached
+    /// with no more than these agreed has compared nothing.
+    pub lead: usize,
     /// The first draw that parts, with C's function and line.
     pub parted: Option<String>,
     /// The C draws a hashed run covers from `compared` on: a stub entered in it excuses.
@@ -95,7 +98,7 @@ impl LevelReport {
         if let Some(p) = &self.panic {
             return Err(format!("panic: {p}; {}", shown()));
         }
-        let reached = self.stubs.first().filter(|_| self.compared == 0);
+        let reached = self.stubs.first().filter(|_| self.compared <= self.lead);
         if let Some(&(stub, _)) = reached.filter(|_| self.c_draws > 0) {
             return Err(format!(
                 "reached the stub {stub} before any draw was compared"
@@ -201,14 +204,16 @@ pub fn replay_level_with(
     let done = run(t, mark, raws, ident, engine);
     let mut segs = &made.segs[from..mark.at];
     // before `getbones` a draw is the game's, not the level's
-    while let Some((super::trace::Seg::Draw(d), rest)) = segs.split_first() {
-        if mode == LevelMode::Load || d.file() == "bones.c" {
-            break;
-        }
-        segs = rest;
+    let getbones = |s: &Seg| matches!(s, Seg::Draw(d) if d.file() == "bones.c");
+    if let Some(at) = (mode != LevelMode::Load)
+        .then(|| segs.iter().position(getbones))
+        .flatten()
+    {
+        segs = &segs[at..];
     }
     let draws = compare_draws(segs, &done.log);
     let mut report = LevelReport::new(draws.c_draws);
+    report.lead = usize::from(mode != LevelMode::Load);
     (report.compared, report.parted, report.span) = (draws.agreed, draws.parted, draws.span);
     (report.stubs, report.panic) = (done.stubs, done.panic);
     (report.diffs, report.skipped) = level_diffs(t, mark, &done.world);

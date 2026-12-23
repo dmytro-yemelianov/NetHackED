@@ -17,7 +17,7 @@ mod trace;
 mod world;
 
 pub use compare::level_diffs;
-pub use dungeon::{replay_dungeon, DungeonGame};
+pub use dungeon::{replay_dungeon, replay_dungeon_with, DungeonGame};
 pub(super) use gen::RawGen;
 pub use run::{replay_level, replay_level_with, LevelMode, LevelReport, Reach};
 pub use trace::{LevelTrace, Made, Mark, Seg};
