@@ -1,4 +1,5 @@
-//! The special rooms an ordinary level gets (mkroom.c): its shop, its temple, and which are zoos and swamps.
+//! The special rooms an ordinary level gets (mkroom.c): its shop and its temple, and which are
+//! zoos or swamps.
 
 use nethacked_data::monster_tables::{ShopClass, SHTYPES};
 use nethacked_dungeon::room::rtype::*;

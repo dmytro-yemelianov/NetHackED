@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1082 | 681 |
+| all | 5081 | 1664 | 1086 | 682 |
 
 ## By area
 
@@ -17,9 +17,9 @@ Referenced is not the same as ported exactly.
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 145 | 97 |
 | hero | 229 | 90 | 29 | 20 |
-| interface | 1616 | 233 | 73 | 38 |
+| interface | 1616 | 233 | 74 | 38 |
 | items | 1303 | 541 | 336 | 200 |
-| levelgen | 572 | 125 | 84 | 23 |
+| levelgen | 572 | 125 | 87 | 24 |
 | monsters | 462 | 184 | 161 | 133 |
 | world | 648 | 322 | 254 | 170 |
 
@@ -85,7 +85,7 @@ Referenced is not the same as ported exactly.
 | mkmap.c | levelgen | 14 | 3 | 1 | 0 |
 | mkmaze.c | levelgen | 44 | 23 | 10 | 1 |
 | mkobj.c | items | 99 | 23 | 20 | 10 |
-| mkroom.c | levelgen | 30 | 12 | 9 | 4 |
+| mkroom.c | levelgen | 30 | 12 | 12 | 5 |
 | mon.c | monsters | 129 | 47 | 43 | 38 |
 | mondata.c | monsters | 59 | 3 | 3 | 3 |
 | monmove.c | monsters | 52 | 21 | 21 | 15 |
@@ -138,7 +138,7 @@ Referenced is not the same as ported exactly.
 | sys.c | interface | 3 | 0 | 0 | 0 |
 | teleport.c | world | 37 | 23 | 22 | 19 |
 | timeout.c | world | 54 | 19 | 13 | 5 |
-| topten.c | interface | 24 | 2 | 1 | 0 |
+| topten.c | interface | 24 | 2 | 2 | 0 |
 | track.c | world | 6 | 0 | 0 | 0 |
 | trap.c | world | 124 | 73 | 73 | 49 |
 | u_init.c | hero | 17 | 6 | 6 | 5 |
