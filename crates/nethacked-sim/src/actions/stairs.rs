@@ -186,7 +186,7 @@ impl SimulationWorld {
     /// The command `>`: down the stairway under the hero.
     // C's jump through a trap door is never reached: `uescaped_shaft` has sent the hero to
     // `dotrap`
-    // not modelled: `dodown`'s question at the gate to Gehennom and `gehennom_entered` (M6c)
+    // not modelled: `dodown`'s question at the gate to Gehennom and `gehennom_entered` (M7)
     // C: do.c dodown
     pub(crate) fn handle_descend(&mut self) -> Vec<GameEvent> {
         let mut events = Vec::new();
