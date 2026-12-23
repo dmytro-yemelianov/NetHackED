@@ -226,12 +226,14 @@ impl SimulationWorld {
     }
 
     /// The leader's word on the stairs down from the Quest's home, which C has her ask for:
-    /// whether she is refused. The texts are those of C's `chat_with_leader`.
+    /// whether she is refused. The texts are those of C's `chat_with_leader`. A dead leader says
+    /// nothing, and `ok_to_quest` lets her go.
     // not modelled: quest.c's `quest_chat` with the leader, who greets her first and sends the
     // refused back through the portal (M8)
     fn leader_refuses(&mut self, events: &mut Vec<GameEvent>) -> bool {
         let unassigned = self.quest_state.progress == nethacked_core::QuestProgress::Unassigned;
-        if !self.at_level(self.dungeon.topology.qstart_level) || !unassigned {
+        let asks = unassigned && !self.quest_state.killed_leader;
+        if !asks || !self.at_level(self.dungeon.topology.qstart_level) {
             return false;
         }
         let hero = nethacked_core::HeroQuestEligibility {

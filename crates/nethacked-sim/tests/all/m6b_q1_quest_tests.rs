@@ -1,14 +1,17 @@
 //! Card Q1: the texts of `quest.lua` where the engine tells of the Quest (C quest.c, questpgr.c).
 
+use nethacked_arena::ActorId;
 use nethacked_core::QuestProgress;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_sim::mon_types::MmFlags;
 use nethacked_sim::oracle::Draw;
-use nethacked_sim::SimulationWorld;
-use nethacked_types::Coord;
+use nethacked_sim::{ActionAst, SimulationWorld};
+use nethacked_types::{BranchId, Coord};
 
 use crate::elements_tests::lines;
 
+#[path = "support/made.rs"]
+mod made;
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
@@ -59,6 +62,44 @@ fn a_nemesis_dies_once_for_a_hero_without_the_quest() {
         .collect();
     assert_eq!(times, [1, 0]);
     assert_eq!(progress, QuestProgress::Unassigned);
+}
+
+/// A valkyrie on the first level of the Quest.
+fn at_home() -> SimulationWorld {
+    let mut w = one_hero::new(777);
+    w.role_name = "Valkyrie".to_owned();
+    made::stand_at(&mut w, "x-strt");
+    w.unpack_or_generate_level(w.current_branch, w.depth);
+    w
+}
+
+/// Her leader, the Norn.
+fn leader(w: &SimulationWorld) -> ActorId {
+    let mut all = w.arena.actors.iter();
+    all.find_map(|(id, a)| (a.name == "Norn").then_some(id))
+        .expect("the Norn")
+}
+
+// C: quest.c ok_to_quest: Qstat(killed_leader); do.c goto_level asks nothing else
+#[test]
+fn the_dead_leader_does_not_keep_her_from_the_stairs() {
+    let mut w = at_home();
+    let norn = leader(&w);
+    w.xkilled(norn, 0, &mut Vec::new());
+    w.dmonsfree();
+    assert!(w.quest_state.killed_leader && w.alignment_record < 0);
+    let hero = w.player_id;
+    w.arena.actors.retain(|id, _| id == hero);
+    w.arena.actors[hero].coord = w.level.stairs_down;
+    let told = lines(&w.step_player_action(ActionAst::Descend));
+    assert_eq!(
+        (w.current_branch, w.depth),
+        (BranchId::Quest, 2),
+        "{told:?}"
+    );
+    let of_leader = |l: &String| l.contains("This will not do") || l.contains("Norn");
+    assert!(!told.iter().any(of_leader), "{told:?}");
+    assert_eq!(w.quest_state.progress, QuestProgress::Unassigned);
 }
 
 // C: mon.c xkilled: artifact_exists(otmp, safe_oname(otmp), FALSE, ONAME_NO_FLAGS), then delobj
