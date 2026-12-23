@@ -49,6 +49,15 @@ impl SimulationWorld {
         self.level.seenv(c) | self.sides_in_view(c)
     }
 
+    /// The stored view is of where the hero is now, and no other is due:
+    /// `vision_recalc` has marked the sides of what is in sight in it.
+    pub(crate) fn sees_from_vision(&self) -> bool {
+        let key = self.vision.computed_for.as_ref();
+        let level = (self.current_branch, self.depth);
+        !self.vision.full_recalc
+            && key.is_some_and(|key| key.hero == self.hero_coord() && key.level == level)
+    }
+
     /// The hero has seen every square of `cansee` from where she is.
     // C: part of `vision_recalc` (vision.c)
     pub(crate) fn see_sides(&mut self, cansee: &Squares) {
@@ -59,6 +68,7 @@ impl SimulationWorld {
 
     /// [`Self::see_sides`] of one square in sight.
     pub(crate) fn see_side(&mut self, c: Coord) {
-        self.level.set_seenv(c, self.sides_with_view(c));
+        let side = self.sides_in_view(c);
+        self.level.sq.entry(c).or_default().seenv |= side;
     }
 }

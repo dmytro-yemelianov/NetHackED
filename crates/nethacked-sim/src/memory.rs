@@ -81,11 +81,14 @@ impl SimulationWorld {
         }
         self.specify_near_generics(&seen);
         let piles = self.floor_piles();
+        let recalculated = self.sees_from_vision();
         for c in seen {
             if self.shown_region(c).is_some() {
                 continue; // a cloud is drawn, not what is under it
             }
-            self.see_side(c);
+            if !(recalculated && self.vision.cansee.contains(c)) {
+                self.see_side(c);
+            }
             let (pile, disguise) = (piles.get(&c).copied(), disguises.get(&c));
             let saw = self.sight_of(c, pile, disguise.map(|(mon, _)| *mon));
             self.level.last_seen.insert(c, saw);

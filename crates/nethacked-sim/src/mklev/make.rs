@@ -111,7 +111,6 @@ impl SimulationWorld {
     }
 
     /// C `level_finalize_topology()`: the level made, its rooms numbered on the map.
-    // not modelled: set_wall_state, the look of the walls (M8)
     // C: mklev.c level_finalize_topology
     fn level_finalize_topology(&mut self) {
         self.bound_digging();

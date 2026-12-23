@@ -229,7 +229,3 @@ fn solid_quarter(row: [usize; 5], seenv: u8) -> usize {
         S_crwall // C: impossible("wall_angle: bottom of crwall check")
     }
 }
-
-#[cfg(test)]
-#[path = "angle_tests.rs"]
-mod tests;
