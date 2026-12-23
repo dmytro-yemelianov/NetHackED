@@ -2,7 +2,7 @@
 //! symbol C draws a ray with.
 
 use nethacked_i18n::Messages;
-use nethacked_types::{BranchId, Tile};
+use nethacked_types::Tile;
 
 use super::buzz::{Flow, Ray};
 use crate::events::GameEvent;
@@ -40,7 +40,7 @@ impl SimulationWorld {
     ) -> Flow {
         let here = isok(r.sx, r.sy);
         let tile = here.map(|c| self.level.get_tile(c).clone());
-        let mines = self.current_branch == BranchId::GnomishMines;
+        let mines = self.In_mines(self.u_uz());
         let bchance = match tile {
             None | Some(Tile::Stone) => 10,
             Some(Tile::Wall { .. } | Tile::DrawbridgeWall) if mines => 20,

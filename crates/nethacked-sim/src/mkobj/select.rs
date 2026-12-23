@@ -61,7 +61,7 @@ impl SimulationWorld {
     /// own table.
     // C: mkobj.c mkobj
     fn random_class(&mut self, place: Birthplace) -> ItemClass {
-        let (_, level) = self.item_birth_context(place.branch, place.depth, place.in_mklev);
+        let level = self.monster_context(place);
         let probs = match place.branch {
             BranchId::RogueLevel => ROGUEPROBS,
             _ if level.in_hell => HELLPROBS,

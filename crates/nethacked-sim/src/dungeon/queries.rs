@@ -125,8 +125,16 @@ impl Dungeon {
 }
 
 /// The engine's branch of `dnum`, and its level's number.
-fn branch_level(lev: DLevel) -> (BranchId, usize) {
+pub(crate) fn branch_level(lev: DLevel) -> (BranchId, usize) {
     (BranchId::ALL[lev.dnum as usize], lev.dlevel as usize)
+}
+
+/// C's `d_level` of a level the engine keys by its branch.
+pub(crate) fn d_level((branch, level): (BranchId, usize)) -> DLevel {
+    DLevel {
+        dnum: branch as i16,
+        dlevel: level as i16,
+    }
 }
 
 impl SimulationWorld {
@@ -145,6 +153,34 @@ impl SimulationWorld {
                 level_depth(branch, level)
             }
         }
+    }
+
+    /// C `ledger_no(lev)`: the level's number among all levels.
+    // C: dungeon.c ledger_no
+    pub fn ledger_no(&self, lev: DLevel) -> i32 {
+        match self.made_dungeon() {
+            Some(d) => d.ledger_no(lev),
+            None => crate::mkobj::probs::ledger_no(branch_level(lev)) as i32,
+        }
+    }
+
+    /// C `Is_stronghold(&u.uz)`: the Castle, which the engine has in a made dungeon only.
+    // C: dungeon.h Is_stronghold
+    #[allow(non_snake_case)]
+    pub fn Is_stronghold(&self) -> bool {
+        let castle = |d: &Dungeon| d.is_level(self.u_uz(), d.topology.stronghold_level);
+        self.made_dungeon().is_some_and(castle)
+    }
+
+    /// C `valley_level` as the engine keys a level, for the ways down from the Castle.
+    pub(crate) fn valley_level(&self) -> (BranchId, usize) {
+        branch_level(self.dungeon.topology.valley_level)
+    }
+
+    /// Whether the engine counts the levels of `branch` from its entry upwards, against C's
+    /// numbers, which grow downwards in every dungeon and which a made dungeon has.
+    pub(crate) fn counts_up(&self, branch: BranchId) -> bool {
+        self.made_dungeon().is_none() && nethacked_core::builds_up(branch)
     }
 
     /// C `builds_up(lev)`: whether the dungeon of `lev` is entered from below.
@@ -166,14 +202,17 @@ impl SimulationWorld {
     }
 
     /// C `Can_rise_up(x, y, &u.uz)` of a made dungeon.
-    // not modelled: In_W_tower on the Wizard's first level (D1)
     // C: dungeon.c Can_rise_up
     pub(crate) fn can_rise_up_made(&self) -> bool {
         let (Some(d), uz) = (self.made_dungeon(), self.u_uz()) else {
             return false;
         };
         let top = &d.topology;
-        if uz.dnum == top.astral_level.dnum || uz.dnum == top.sokoban_dnum {
+        let at = self.hero_coord();
+        // can't rise up from inside the top of the Wizard's tower
+        let in_top =
+            d.is_level(uz, top.wiz1_level) && self.In_W_tower(at.x as i32, at.y as i32, uz);
+        if uz.dnum == top.astral_level.dnum || uz.dnum == top.sokoban_dnum || in_top {
             return false;
         }
         // C stairway_find_special_dir(FALSE): a stair to another dungeon that does not go down
@@ -183,6 +222,13 @@ impl SimulationWorld {
             .iter()
             .find(|s| s.tolev.0 != uz.dnum && s.up);
         uz.dlevel > 1 || (d.def(uz).entry_lev == 1 && d.ledger_no(uz) != 1 && way.is_some())
+    }
+
+    /// C `avoid_ceiling(lev)` of the hero's level: the Quest, whose ceilings are not everywhere,
+    /// and where there is none.
+    // C: dungeon.c avoid_ceiling
+    pub fn avoid_ceiling(&self) -> bool {
+        self.In_quest(self.u_uz()) || !self.has_ceiling()
     }
 
     /// C `Inhell`: [`Self::in_hell`] of the hero's level.

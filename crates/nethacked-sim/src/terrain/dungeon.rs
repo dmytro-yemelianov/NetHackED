@@ -1,5 +1,6 @@
 //! What C's dungeon.c knows of the level the hero is on, card H0.
 
+use nethacked_arena::DLevel;
 use nethacked_core::branch::builds_up;
 use nethacked_core::{branch_max_depth, is_sanctum_accessible};
 use nethacked_types::{BranchId, Coord, Tile};
@@ -63,10 +64,7 @@ impl SimulationWorld {
     /// trap doors lead to the Valley. The engine has a castle only in a made dungeon.
     // C: dungeon.c Can_fall_thru
     pub(crate) fn can_fall_thru(&self) -> bool {
-        let stronghold = self
-            .made_dungeon()
-            .is_some_and(|d| d.is_level(self.u_uz(), d.topology.stronghold_level));
-        self.can_dig_down() || stronghold
+        self.can_dig_down() || self.Is_stronghold()
     }
 
     /// C `has_ceiling(&u.uz)`.
@@ -90,6 +88,19 @@ impl SimulationWorld {
     // C: trap.c dng_bottom
     pub(crate) fn dng_bottom(&self, b: BranchId) -> usize {
         let bottom = self.dunlevs_in_dungeon(b);
+        if let Some(d) = self.made_dungeon() {
+            let lev = DLevel {
+                dnum: b as i16,
+                dlevel: bottom as i16,
+            };
+            let qlocate = d.topology.qlocate_level.dlevel;
+            // C dunlev_reached
+            if self.In_quest(lev) && d.def(lev).dunlev_ureached < qlocate {
+                return qlocate as usize;
+            }
+            let shut = d.in_hell(lev) && !is_sanctum_accessible(self.ritual_progress);
+            return bottom - usize::from(shut);
+        }
         match b {
             BranchId::Quest => {
                 let left = self.stored_levels.iter().map(|&((b, d), _)| (b, d));
@@ -110,7 +121,7 @@ impl SimulationWorld {
     /// The engine's number of the level under this one, C's `u.uz.dlevel + 1`:
     /// a branch that climbs is counted down.
     pub(crate) fn level_below(&self) -> usize {
-        match builds_up(self.current_branch) {
+        match self.counts_up(self.current_branch) {
             true => self.depth - 1,
             false => self.depth + 1,
         }
@@ -120,7 +131,7 @@ impl SimulationWorld {
     /// four that it is the next one: C's `dst.dnum` and `dst.dlevel`.
     // C: trap.c hole_destination
     pub(crate) fn hole_destination(&mut self) -> (i16, i16) {
-        let up = builds_up(self.current_branch);
+        let up = self.counts_up(self.current_branch);
         let (bottom, mut dlevel) = (self.dng_bottom(self.current_branch), self.dunlev());
         let below = match up {
             true => dlevel.saturating_sub(bottom),
@@ -140,7 +151,7 @@ impl SimulationWorld {
     // C: trap.c clamp_hole_destination
     pub(crate) fn clamp_hole_destination(&self, (branch, dlevel): (BranchId, usize)) -> usize {
         let bottom = self.dng_bottom(branch);
-        match builds_up(branch) {
+        match self.counts_up(branch) {
             true => dlevel.max(bottom),
             false => dlevel.min(bottom),
         }

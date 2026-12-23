@@ -252,7 +252,6 @@ impl SimulationWorld {
     }
 
     /// `digactualhole`: a hole opens elsewhere, perhaps under a monster.
-    // not modelled: Is_stronghold, whose holes lead to the Valley (M6b)
     // C: dig.c digactualhole
     fn hole_under_monster(&mut self, dug: &Dug, events: &mut Vec<GameEvent>) {
         let at = dug.at;
@@ -276,14 +275,18 @@ impl SimulationWorld {
         if !self.teleport_pet(mtmp, false, events) {
             return;
         }
-        if self.is_botlevel() {
+        let castle = self.Is_stronghold();
+        if self.is_botlevel() && !castle {
             if self.canseemon(&self.arena.actors[mtmp]) {
                 let view = self.monster_view(mtmp);
                 say(events, &Messages::mon_avoids_the_trap(&view, self.locale));
             }
             return;
         }
-        let tolevel = self.get_level(self.cur_depth() + 1);
+        let tolevel = match castle {
+            true => self.valley_level(),
+            false => self.get_level(self.cur_depth() + 1),
+        };
         if self.arena.actors[mtmp].mon.isshk {
             self.make_angry_shk(mtmp, Coord::new_unchecked(0, 0), events);
         }

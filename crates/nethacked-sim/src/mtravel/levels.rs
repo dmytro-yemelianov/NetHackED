@@ -2,7 +2,6 @@
 //! `update_mlstmv`, mon.c `migrate_mon`, `m_into_limbo`).
 
 use nethacked_arena::{ActorId, ActorRecord, DLevel, MCoord};
-use nethacked_core::branch::level_depth;
 use nethacked_data::attack_tables::MAX_NUM_WORMS;
 use nethacked_data::mflags::M2_STALK;
 use nethacked_data::mondata::{emits_light, is_rider};
@@ -11,6 +10,7 @@ use nethacked_i18n::Messages;
 use nethacked_types::{BranchId, Coord};
 
 use super::{migr, MON_LIMBO, MON_MIGRATING};
+use crate::dungeon::d_level;
 use crate::events::GameEvent;
 use crate::makemon::STRAT_WAITFORU;
 use crate::mon_types::MonList;
@@ -159,7 +159,7 @@ impl SimulationWorld {
     /// C `migrate_to_level(mtmp, tolev, xyloc, cc)` (dog.c:887): `mon` and
     /// its pack go to `migrating_mons`, bound for `to`; `xyloc` (a `MIGR_*`
     /// code) and `cc` (else its square) say where it will arrive.
-    // not modelled: a leash (M7); the Wizard's Tower (M6c)
+    // not modelled: a leash (M7)
     // C: dog.c migrate_to_level
     pub fn migrate_to_level(
         &mut self,
@@ -173,7 +173,10 @@ impl SimulationWorld {
         let num_segs = self.mon_leave(mon);
         self.relmon(mon, Some(MonList::Migrating));
         let here = (self.current_branch, self.depth);
-        let up = level_depth(to.0, to.1) < level_depth(here.0, here.1);
+        let uz = self.u_uz();
+        let up = self.depth(d_level(to)) < self.depth(uz);
+        let in_w_tower = self.In_W_tower(at.x as i32, at.y as i32, uz);
+        let xyflags = i16::from(up) | (i16::from(in_w_tower) << 1);
         // `relmon` took it out of the arena to the head of `migrating`
         let Some(mig) = self.migrating.first_mut() else {
             return;
@@ -190,7 +193,7 @@ impl SimulationWorld {
         };
         mig.mtrack0 = MCoord {
             x: xyloc,
-            y: i16::from(up),
+            y: xyflags,
         };
         if light {
             self.vision_recalc();

@@ -11,6 +11,7 @@ use nethacked_data::generation::{
 use nethacked_data::MonsterDef;
 use nethacked_types::{BranchId, EndgamePlane};
 
+use crate::dungeon::d_level;
 use crate::mkobj::species::Mndx;
 use crate::mkobj::Birthplace;
 use crate::placement::hellish;
@@ -18,7 +19,7 @@ use crate::world::SimulationWorld;
 
 /// What C `rndmonst` reads of a level of `branch`: the dungeon's alignment
 /// (dungeon.lua) and its heat (mklev.c:898), besides how hard it is.
-// not modelled: the Oracle's level, neutral, and Medusa's, chaotic (M6b)
+// A made dungeon answers by [`SimulationWorld::monster_context`].
 // C: makemon.c align_shift, temperature_shift
 pub(crate) fn gen_context(
     branch: BranchId,
@@ -52,6 +53,25 @@ pub struct ClassPick {
 }
 
 impl SimulationWorld {
+    /// What `rndmonst` reads of the level: in a made dungeon the alignment of the special level,
+    /// else of the dungeon (which C's three bits lose, `init_dungeon_dungeons`). C keeps the special level it found first in the turn; here each call
+    /// asks for it.
+    // C: makemon.c align_shift
+    pub(crate) fn monster_context(&self, place: Birthplace) -> MonsterGenContext {
+        let (_, mut ctx) = self.item_birth_context(place.branch, place.depth, place.in_mklev);
+        if let Some(d) = self.made_dungeon() {
+            let lev = d_level((place.branch, place.depth));
+            let special = self.Is_special(lev);
+            ctx.align = match special.map_or(d.def(lev).flags.align, |lev| lev.flags.align) {
+                1 => DungeonAlign::Chaotic, // C align.h AM_CHAOTIC, AM_NEUTRAL, AM_LAWFUL
+                2 => DungeonAlign::Neutral,
+                4 => DungeonAlign::Lawful,
+                _ => DungeonAlign::None,
+            };
+        }
+        ctx
+    }
+
     /// C `rndmonst()`: a random species for the level, by difficulty,
     /// frequency, alignment and heat; `None` when the level has none.
     // C: makemon.c rndmonst
@@ -72,7 +92,7 @@ impl SimulationWorld {
         maxadj: i32,
     ) -> Option<Mndx> {
         let rules = Arc::clone(&self.ruleset);
-        let (_, ctx) = self.item_birth_context(place.branch, place.depth, place.in_mklev);
+        let ctx = self.monster_context(place);
         let plane = self.monster_spawn_context().endgame_plane;
         let elemental = plane.filter(|p| *p != EndgamePlane::Astral);
         let gone = |m: Mndx, d: &MonsterDef| {

@@ -147,7 +147,6 @@ impl SimulationWorld {
     }
 
     /// The level below a hole or a trap door.
-    // not modelled: Is_stronghold, whose trap doors lead to the Valley (M6b)
     // C: teleport.c mlevel_tele_trap
     fn mlevel_by_hole(
         &mut self,
@@ -158,6 +157,9 @@ impl SimulationWorld {
     ) -> Option<(BranchId, usize)> {
         let trap = self.level.traps.get(&at)?;
         let (hole, tseen, dst) = (trap.trap_type == TrapType::Hole, trap.tseen, trap.dst);
+        if self.Is_stronghold() {
+            return Some(self.valley_level());
+        }
         if self.is_botlevel() {
             if in_sight && tseen {
                 let view = self.monster_view(mon);

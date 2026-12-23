@@ -75,7 +75,9 @@ impl SimulationWorld {
             let door = if wall { cmap::S_hcdoor } else { cmap::S_vcdoor };
             return Shape::Furniture(door);
         }
-        if self.is_maze_lev() && self.rn2(2) != 0 {
+        let in_minetown = self.In_mines(self.u_uz()) && self.in_town(self.hero_coord());
+        let sokoban = self.current_branch == BranchId::Sokoban;
+        if self.is_maze_lev() && !in_minetown && !sokoban && self.rn2(2) != 0 {
             return Shape::of(K::STATUE);
         }
         // C reads the room of the square's `roomno` alone
@@ -99,11 +101,14 @@ impl SimulationWorld {
         Shape::Object(otyp.map_or(STRANGE_OBJECT, |i| i.c_otyp().into()))
     }
 
-    /// C `svl.level.flags.is_maze_lev` with the test of `set_mimic_sym`: a
-    /// level whose script has the flag `mazelevel`, but not Sokoban. The
-    /// engine's levels of the Dungeons of Doom and of the Mines are none.
+    /// C `svl.level.flags.is_maze_lev`: a level whose script has the flag `mazelevel`. The
+    /// engine's own levels do not keep it: those of the Dungeons of Doom, of the Mines and of
+    /// Sokoban are none.
     // C: makemon.c set_mimic_sym
     pub(crate) fn is_maze_lev(&self) -> bool {
+        if self.made_dungeon().is_some() {
+            return self.level.flags.is_maze_lev;
+        }
         use BranchId::{DungeonsOfDoom, GnomishMines, Sokoban};
         !matches!(self.current_branch, DungeonsOfDoom | GnomishMines | Sokoban)
     }
@@ -112,7 +117,7 @@ impl SimulationWorld {
     /// its goods.
     // C: makemon.c set_mimic_sym
     fn shop_mimic_shape(&mut self, shop: usize) -> Shape {
-        let depth = nethacked_core::level_depth(self.current_branch, self.depth);
+        let depth = self.cur_depth();
         if self.rn2(10) as i32 >= depth {
             return Shape::Object(STRANGE_OBJECT);
         }

@@ -4,21 +4,34 @@
 use nethacked_core::branch::{exit_branch, level_depth};
 use nethacked_types::{BranchCoord, BranchId};
 
+use crate::dungeon::d_level;
 use crate::terrain::dunlevs_in_dungeon;
 use crate::world::SimulationWorld;
 
-/// The depths of the shallowest and the deepest level of branch `b`: C's
-/// `depth_start` and `depth_start + dunlevs_in_dungeon - 1`, for a branch
-/// that goes down or up.
-pub(crate) fn depth_range(b: BranchId) -> (i32, i32) {
+/// [`SimulationWorld::depth_range`] by the engine's constants, for a branch that goes down or
+/// up.
+fn depth_range(b: BranchId) -> (i32, i32) {
     let (first, last) = (level_depth(b, 1), level_depth(b, dunlevs_in_dungeon(b)));
     (first.min(last), first.max(last))
 }
 
 impl SimulationWorld {
+    /// The depths of the shallowest and the deepest level of branch `b`: C's `depth_start` and
+    /// `depth_start + dunlevs_in_dungeon - 1`.
+    pub(crate) fn depth_range(&self, b: BranchId) -> (i32, i32) {
+        match self.made_dungeon() {
+            Some(d) => {
+                let dgn = &d.dungeons[b as usize];
+                let (start, num) = (dgn.depth_start, i32::from(dgn.num_dunlevs));
+                (start, start + num - 1)
+            }
+            None => depth_range(b),
+        }
+    }
+
     /// C `depth(&u.uz)`: how deep the hero's level lies.
     pub(crate) fn cur_depth(&self) -> i32 {
-        level_depth(self.current_branch, self.depth)
+        self.depth(self.u_uz())
     }
 
     /// C `Is_botlevel(&u.uz)`: the hero's level is the deepest of its
@@ -38,13 +51,13 @@ impl SimulationWorld {
         let cur_depth = self.cur_depth();
         let b = self.current_branch;
         // [the endgame case can only occur in wizard mode]
-        let single = b == BranchId::FortLudios; // C single_level_branch
-        if self.rn2(5) == 0 || single || b == BranchId::ElementalPlanes {
+        let uz = self.u_uz();
+        if self.rn2(5) == 0 || self.single_level_branch(uz) || self.in_endgame() {
             return cur_depth;
         }
-        let (start, _) = depth_range(b);
-        let min_depth = if b == BranchId::Quest { start } else { 1 };
-        let max_depth = level_depth(b, self.dng_bottom(b));
+        let (start, _) = self.depth_range(b);
+        let min_depth = if self.In_quest(uz) { start } else { 1 };
+        let max_depth = self.depth(d_level((b, self.dng_bottom(b))));
         // Get a random value relative to the current dungeon
         // Range is 1 to current+3, current not counting
         let mut nlev = self.rn2((cur_depth + 3 - min_depth) as u32) as i32 + min_depth;

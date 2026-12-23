@@ -62,11 +62,11 @@ impl SimulationWorld {
 
     /// C `drop_to(cc, loc, x, y)`: the level an object at `at` falls to by `loc`, `None` for
     /// nowhere.
-    // not modelled: Is_stronghold, whose holes lead to the Valley (M6b)
     // C: dokick.c drop_to
     pub fn drop_to(&self, loc: i16, at: Coord) -> Option<(BranchId, usize)> {
         // C MIGR_RANDOM, a trap door or a hole, is 0
         match loc {
+            0 if self.Is_stronghold() => Some(self.valley_level()),
             0 if self.in_endgame() || self.is_botlevel() => None,
             0 | migr::STAIRS_UP | migr::LADDER_UP | migr::SSTAIRS => match self.stairway_at(at) {
                 Some(stway) => stway.to,

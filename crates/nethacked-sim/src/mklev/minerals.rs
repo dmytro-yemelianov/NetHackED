@@ -5,6 +5,7 @@ use nethacked_data::ItemKindId as K;
 use nethacked_types::{BranchId, Coord, ItemClass, Tile, COLNO, ROWNO};
 
 use super::corridor::at;
+use crate::dungeon::SLevel;
 use crate::world::SimulationWorld;
 
 /// C's `x1, y1, x2, y2` of the part of the map a level takes up.
@@ -57,10 +58,7 @@ impl SimulationWorld {
                 }
             }
         }
-        // not modelled: Is_special, the special levels but the Oracle's and
-        // those of the Mines without a town, which get none (M6b)
-        let barred = [BranchId::VladsTower, BranchId::RogueLevel].contains(&self.current_branch);
-        if !skip_lvl_checks && (self.inhell() || barred || self.level.flags.arboreal) {
+        if !skip_lvl_checks && self.no_minerals_here() {
             return;
         }
         let mut goldprob = match goldprob {
@@ -70,13 +68,32 @@ impl SimulationWorld {
         let mut gemprob = if gemprob < 0 { goldprob / 4 } else { gemprob };
         // mines have ***MORE*** goodies - otherwise why mine?
         if !skip_lvl_checks {
-            (goldprob, gemprob) = match self.current_branch {
-                BranchId::GnomishMines => (goldprob * 2, gemprob * 3),
-                BranchId::Quest => (goldprob / 4, gemprob / 6),
-                _ => (goldprob, gemprob),
-            };
+            let uz = self.u_uz();
+            if self.In_mines(uz) {
+                (goldprob, gemprob) = (goldprob * 2, gemprob * 3);
+            } else if self.In_quest(uz) {
+                (goldprob, gemprob) = (goldprob / 4, gemprob / 6);
+            }
         }
         self.seed_rock(goldprob, gemprob);
+    }
+
+    /// Whether the level gets no minerals: almost all special levels are excluded, but the
+    /// Oracle's and those of the Mines without a town.
+    // C: mklev.c mineralize
+    fn no_minerals_here(&self) -> bool {
+        let uz = self.u_uz();
+        let (mut rogue, mut oracle) = (self.current_branch == BranchId::RogueLevel, false);
+        if let Some(d) = self.made_dungeon() {
+            rogue = d.is_level(uz, d.topology.rogue_level);
+            oracle = d.is_level(uz, d.topology.oracle_level);
+        }
+        let special = |sp: &SLevel| !oracle && (!self.In_mines(uz) || sp.flags.town);
+        self.inhell()
+            || self.In_V_tower(uz)
+            || rogue
+            || self.level.flags.arboreal
+            || self.Is_special(uz).is_some_and(special)
     }
 
     /// `mineralize`'s walk over the rock: a square with rock all round it.

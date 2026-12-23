@@ -38,7 +38,6 @@ impl SimulationWorld {
     /// [`Self::scrolltele_to`] goes on with the answer.
     // not modelled: make_blinded(0L, FALSE) when !Blinded, which only
     // redraws (interface)
-    // not modelled: On_W_tower_level, the Wizard's Tower (M6b)
     // not modelled: " and %s" of the steed in the question (M7)
     // C: teleport.c scrolltele, tele
     pub(crate) fn scrolltele(
@@ -54,7 +53,8 @@ impl SimulationWorld {
             }
             return false;
         }
-        if self.hero_has_amulet() && self.rn2(3) == 0 {
+        let astray = self.hero_has_amulet() || self.On_W_tower_level(self.u_uz());
+        if astray && self.rn2(3) == 0 {
             say(events, Messages::disoriented_moment(self.locale));
             return false;
         }
@@ -247,6 +247,7 @@ impl SimulationWorld {
         self.plight.set_u0(old);
         self.u_on_newpos(c);
         self.place_steed_with_hero();
+        self.earth_sense(events);
         self.fill_pit(old, events);
         self.update_player_regions();
         self.nomul();
