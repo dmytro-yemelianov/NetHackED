@@ -89,3 +89,4 @@ pub use turn::{DoorChange, Draft, Hearing, InLava, Locks, Sense, Stop};
 pub use untrap::{CantUntrap, Disarmed, UntrapLine, WebCut};
 pub use untrap_help::LetGoBy;
 pub use water::{BoulderPlugs, FloorLine, LiquidLine, WaterPlace, ZapLine};
+pub use wizard::Warmth;

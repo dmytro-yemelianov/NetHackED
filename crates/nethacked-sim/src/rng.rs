@@ -113,6 +113,19 @@ impl SimulationWorld {
         self.replay.raw.next()
     }
 
+    /// C `wizard`: the debug mode, that the games of the traces are played in.
+    // not modelled: the debug mode of play (M8)
+    #[cfg(feature = "oracle")]
+    pub(crate) fn wizard(&self) -> bool {
+        self.replay.wizard
+    }
+
+    #[cfg(not(feature = "oracle"))]
+    #[inline(always)]
+    pub(crate) fn wizard(&self) -> bool {
+        false
+    }
+
     #[cfg(not(feature = "oracle"))]
     #[inline(always)]
     fn raw_next(&mut self) -> Option<u64> {

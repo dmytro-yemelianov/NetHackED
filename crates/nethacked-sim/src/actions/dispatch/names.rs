@@ -19,7 +19,7 @@ impl SimulationWorld {
                 events.extend(self.doorganize(from, to, count))
             }
             // C engrave.c u_can_engrave
-            // not modelled: `db_under_typ` under a lowered drawbridge (M6b)
+            // not modelled: `db_under_typ` under a lowered drawbridge (M6c)
             ActionAst::Engrave { .. } if self.check_capacity(events) => {}
             ActionAst::Engrave { text, medium } => events.extend(self.handle_engrave(text, medium)),
             ActionAst::Answer(reply) => events.extend(self.handle_answer(reply)),

@@ -11,6 +11,9 @@ use nethacked_types::{Alignment, BranchId, Coord, DoorState, Locale, Tile};
 
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
+use nethacked_arena::DLevel;
+use nethacked_dungeon::Stairway;
+use nethacked_i18n::stairs::StairsTo;
 
 /// C `flags.pile_limit` default: from this many objects on, a step names none.
 pub const PILE_LIMIT: usize = 5;
@@ -20,7 +23,7 @@ impl SimulationWorld {
     /// objects the hero stepped onto. Its lines are messages in `events`; the
     /// lines of C's window (a pile, or the engulfer's stomach) are returned.
     // C: invent.c look_here
-    // not modelled: `db_under_typ` under a lowered drawbridge (M6b)
+    // not modelled: `db_under_typ` under a lowered drawbridge (M6c)
     pub fn look_here(
         &mut self,
         obj_cnt: usize,
@@ -258,15 +261,14 @@ impl SimulationWorld {
                 sanctum: true,
                 ..
             } => Some(self.altar_to(c, *align, true)),
-            Tile::Stairs { up } | Tile::BranchStairs { up, .. } => {
-                Some(self.stairs_description(*up))
+            Tile::Stairs { .. } | Tile::BranchStairs { .. } | Tile::Ladder { .. } => {
+                let sway = self.stairway_at(c)?;
+                Some(self.stairs_description(&sway))
             }
             // C `is_pool` names a moat "pool of water" too
             tile if tile.is_pool() => Some(t_explain("pool of water", self.locale)),
             Tile::LavaWall => Some(t_explain(MAP_SYMS[S_lava].explain, self.locale)),
             Tile::IronBars => Some(t_explain("set of iron bars", self.locale)),
-            Tile::Ladder { up: true } => Some(t_explain("ladder up", self.locale)),
-            Tile::Ladder { up: false } => Some(t_explain("ladder down", self.locale)),
             // override the door's description for an open drawbridge
             Tile::Door { .. } if self.is_drawbridge_wall(c).is_some() => {
                 Some(Messages::portcullis(self.locale).into())
@@ -295,17 +297,38 @@ impl SimulationWorld {
         Messages::altar_to(&god, align, high, self.locale)
     }
 
-    /// C `stairs_description(.., TRUE)`. The engine keeps no traversal, so
-    /// no stairs are "to level N" or a known branch except the first level's
-    /// up stairs, which C marks traversed.
+    /// C `stairs_description(sway, outbuf, TRUE)`: what the hero knows of a stairway: the level,
+    /// or the branch, it leads to when she has used it.
     // C: stairs.c stairs_description
-    // not modelled: the level that travelled stairs lead to, `dunlev` in the Quest (M6b)
-    fn stairs_description(&self, up: bool) -> String {
-        let loc = self.locale;
-        if up && self.depth == 1 && self.current_branch == BranchId::DungeonsOfDoom {
-            return Messages::stairs_out_of_dungeon(loc).into();
-        }
-        t_explain(if up { "staircase up" } else { "staircase down" }, loc)
+    pub fn stairs_description(&self, sway: &Stairway) -> String {
+        let top = &self.dungeon.topology;
+        let (dnum, dlevel) = sway.tolev;
+        let tolev = DLevel { dnum, dlevel };
+        let to = if !sway.u_traversed {
+            StairsTo::Unknown
+        } else if dnum == self.u_uz().dnum {
+            StairsTo::Level(
+                match dnum == top.quest_dnum || self.single_level_branch(tolev) {
+                    true => i32::from(dlevel),
+                    false => self.depth(tolev),
+                },
+            )
+        } else if self.on_first_level() && sway.up {
+            let planes = [
+                top.earth_level,
+                top.air_level,
+                top.fire_level,
+                top.water_level,
+            ];
+            match self.hero_has_amulet() {
+                false => StairsTo::OutOfDungeon,
+                true if planes.contains(&tolev) => StairsTo::Planes,
+                true => StairsTo::EndGame,
+            }
+        } else {
+            StairsTo::Branch(BranchId::ALL[dnum as usize])
+        };
+        Messages::stairs_description(sway.isladder, sway.up, to, self.locale)
     }
 }
 

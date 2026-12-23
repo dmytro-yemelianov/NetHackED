@@ -244,7 +244,6 @@ impl SimulationWorld {
 
     /// C `gelcube_digests(mon)`: a gelatinous cube eats the first organic
     /// thing it carries. 0: that was its move; -1: nothing to eat.
-    // not modelled: the prizes of the Mines and of Sokoban (M6b)
     // C: monmove.c gelcube_digests
     pub(crate) fn gelcube_digests(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> i32 {
         if self.arena.actors[mon].mon.meating != 0 {
@@ -254,6 +253,7 @@ impl SimulationWorld {
             let kind = w.otyp(o);
             kind.is_some_and(|k| w.oc_material(k) <= Material::Wood)
                 && w.arena.items[o].artifact_id.is_none()
+                && !w.is_achievement_prize(o)
         };
         let pack = self.minvent(mon);
         let Some(otmp) = pack.into_iter().find(|o| organic(self, *o)) else {

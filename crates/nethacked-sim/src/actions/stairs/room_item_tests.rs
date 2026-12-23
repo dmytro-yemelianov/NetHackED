@@ -4,12 +4,12 @@
 use super::*;
 use crate::oracle::Draw;
 use nethacked_arena::ItemRecord;
-use nethacked_data::CharacterConfig;
-use nethacked_types::{Buc, Coord, ItemClass};
+use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId};
+use nethacked_types::{Buc, Coord, ItemClass, Tile};
 
 #[allow(clippy::duplicate_mod)] // each includer names its own
 #[path = "../../../tests/all/support/made.rs"]
-mod made;
+pub(super) mod made;
 
 const SPOT: (usize, usize) = (3, 4);
 
@@ -84,15 +84,6 @@ pub(super) fn objects(w: &SimulationWorld) -> Vec<(ItemId, ItemRecord)> {
     let mut items: Vec<_> = items.collect();
     items.sort_by_key(|(_, i)| i.obj.o_id);
     items
-}
-
-/// The first level of `branch` as it is made.
-pub(super) fn first(branch: BranchId) -> Birthplace {
-    Birthplace {
-        branch,
-        depth: 1,
-        in_mklev: true,
-    }
 }
 
 /// C's `rnd(total)` that gives `kind` in its class: one more than the

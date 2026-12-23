@@ -10,5 +10,4 @@ mod ice;
 mod lava;
 mod levltyp;
 
-pub(crate) use dungeon::dunlevs_in_dungeon;
 pub(crate) use levltyp::{count_level_features, SetLit};

@@ -11,7 +11,27 @@ use crate::grammar::s_suffix;
 use crate::monnam::{mon_nam, monnam_cap, y_monnam_cap, MonsterView};
 use crate::{capitalize_first, Hearing, Messages};
 
+/// How near a magic portal is by the Amulet of Yendor (wizard.c:74-86).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Warmth {
+    Hot,
+    VeryWarm,
+    Warm,
+}
+
 impl Messages {
+    /// C `amulet` (wizard.c:78-82): `feels` is C's `Tobjnam(amu, "feel")`.
+    pub fn amulet_feels(feels: &str, warmth: Warmth, locale: Locale) -> String {
+        match (locale, warmth) {
+            (Locale::En, Warmth::Hot) => format!("{feels} hot!"),
+            (Locale::En, Warmth::VeryWarm) => format!("{feels} very warm."),
+            (Locale::En, Warmth::Warm) => format!("{feels} warm."),
+            (Locale::Uk, Warmth::Hot) => "Амулет гарячий на дотик!".to_string(),
+            (Locale::Uk, Warmth::VeryWarm) => "Амулет дуже теплий на дотик.".to_string(),
+            (Locale::Uk, Warmth::Warm) => "Амулет теплий на дотик.".to_string(),
+        }
+    }
+
     /// C `amulet` (wizard.c:98): a sleeping Wizard woke, not next to her.
     pub fn creepy_feeling(locale: Locale) -> &'static str {
         match locale {

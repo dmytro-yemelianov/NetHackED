@@ -28,7 +28,7 @@ impl SimulationWorld {
     pub(crate) fn melt_ice(&mut self, at: Coord, msg: Option<&str>, events: &mut Vec<GameEvent>) {
         let msg = msg.unwrap_or_else(|| FloorLine::IceCracklesMelts.text(self.locale));
         // not modelled: a drawbridge's DB_ICE: the engine's bridge has no
-        // mask (M6b)
+        // mask (M6c)
         if let Tile::Ice { was_moat } = *self.level.get_tile(at) {
             let water = if was_moat { Tile::Moat } else { Tile::Pool };
             self.level.set_tile(at, water);

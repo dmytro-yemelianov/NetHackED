@@ -3,7 +3,7 @@
 use nethacked_arena::ItemId;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as Pm};
 use nethacked_dungeon::room::rtype::OROOM;
-use nethacked_types::{BranchId, Coord, DoorState, Tile, TrapType};
+use nethacked_types::{Coord, DoorState, Tile, TrapType};
 
 use crate::events::GameEvent;
 use crate::mon_types::MmFlags;
@@ -342,9 +342,6 @@ impl SimulationWorld {
     /// C `Is_rogue_level(&u.uz)`.
     // C: dungeon.h Is_rogue_level
     pub(crate) fn is_rogue_level(&self) -> bool {
-        match self.made_dungeon() {
-            Some(d) => d.is_level(self.u_uz(), d.topology.rogue_level),
-            None => self.current_branch == BranchId::RogueLevel,
-        }
+        self.at_level(self.dungeon.topology.rogue_level)
     }
 }

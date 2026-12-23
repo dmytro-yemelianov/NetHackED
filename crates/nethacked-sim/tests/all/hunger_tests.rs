@@ -199,13 +199,16 @@ fn a_save_without_the_helplessness_fields_loads() {
 /// fixup_death's word, "fainted".
 #[test]
 fn starving_while_fainted_ends_starved_not_fainted() {
-    let mut w = alone(6, RoleId::Valkyrie);
-    w.rng = rand_chacha::ChaCha8Rng::seed_from_u64(2);
-    w.moveloop.debug_hunger = false;
-    w.player_nutrition = -400;
-    assert!(wait(&mut w).contains(&"You faint from lack of food.".into()));
-    assert!(w.fainted());
-    assert!(wait(&mut w).contains(&"You die from starvation.".into()));
+    let faints = |seed| {
+        let mut w = alone(6, RoleId::Valkyrie);
+        w.rng = rand_chacha::ChaCha8Rng::seed_from_u64(seed);
+        w.moveloop.debug_hunger = false;
+        w.player_nutrition = -400;
+        assert!(wait(&mut w).contains(&"You faint from lack of food.".into()));
+        // she faints again when she comes to, until the die says she starves
+        (w.fainted() && wait(&mut w).contains(&"You die from starvation.".into())).then_some(w)
+    };
+    let w = (0..50).find_map(faints).expect("one who starves fainted");
     assert!(!w.fainted());
     assert_eq!(w.hunger_state(), HungerState::Starved);
     assert_eq!(w.multi_reason(), Some("fainted"));

@@ -140,8 +140,6 @@ fn each_branch_has_its_c_number() {
         (VladsTower, 6),
         (ElementalPlanes, 7),
         (Tutorial, 8),
-        (RogueLevel, 9),
-        (WizardsTower, 10),
     ];
     for (i, (branch, dnum)) in c.into_iter().enumerate() {
         assert_eq!((branch as usize, BranchId::ALL[i]), (dnum, branch));

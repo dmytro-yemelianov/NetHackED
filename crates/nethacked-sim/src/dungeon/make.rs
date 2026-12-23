@@ -174,7 +174,6 @@ impl SimulationWorld {
 
     /// C `init_dungeon_dungeons(L, pd, dngidx)`: a dungeon from its table; false for one that is
     /// not in this game.
-    // not modelled: the debug mode, which leaves out no dungeon and draws nothing for it (M8)
     // C: dungeon.c init_dungeon_dungeons
     fn init_dungeon_dungeons(
         &mut self,
@@ -199,7 +198,7 @@ impl SimulationWorld {
         dungeon.fill_lvl = get_table_str_opt(lua, self, args, "lvlfill", None)?.unwrap_or_default();
         dungeon.themerms =
             get_table_str_opt(lua, self, args, "themerooms", None)?.unwrap_or_default();
-        if chance != 0 && chance <= self.rn2(100) as i32 {
+        if !self.wizard() && chance != 0 && chance <= self.rn2(100) as i32 {
             return Ok(false);
         }
         let branches = self.init_dungeon_lists(lua, table, pd, dngidx)?;

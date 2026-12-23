@@ -144,12 +144,10 @@ impl SimulationWorld {
             .then_some(DontFall::FitThrough)
     }
 
-    /// `fall_through`'s destination: the trap's level, or the next one. The
-    /// level numbers of a branch that builds up run the other way than C's.
+    /// `fall_through`'s destination: the trap's level, or the next one.
     // C: trap.c fall_through
     fn falls_to(&mut self, td: bool, controlled_flight: bool, events: &mut Vec<GameEvent>) {
         let (branch, uz) = (self.current_branch, self.dunlev());
-        let up = self.counts_up(branch);
         let here = self.hero_coord();
         let castle = self.Is_stronghold();
         let record = self.level.traps.get(&here).filter(|_| td);
@@ -157,13 +155,9 @@ impl SimulationWorld {
             // don't fall beyond the bottom, in case this came from a bones
             // file with different dungeon size
             Some((_, dlevel)) => self.clamp_hole_destination((branch, dlevel.max(1) as usize)),
-            None if up => uz - 1,
             None => uz + 1,
         };
-        let dist = match up {
-            true => uz as i32 - dlevel as i32,
-            false => dlevel as i32 - uz as i32,
-        };
+        let dist = dlevel as i32 - uz as i32;
         if dist > 1 && !castle {
             let line = Messages::down_a_shaft(controlled_flight, dist, self.locale);
             say(events, &line);

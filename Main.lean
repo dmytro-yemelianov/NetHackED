@@ -108,11 +108,6 @@ def main : IO Unit := do
   let sokoPitPush := pushBoulder (5, 5) PushDir.North SokoTile.Pit
   IO.println s!"[Sokoban] Push onto floor -> {repr sokoPush}, Push into pit -> {repr sokoPitPush}"
 
-  -- 15. Dungeon Branching & Topology demonstration
-  let minesEntrance := enterBranch BranchId.GnomishMines 3
-  let minesExit := exitBranch ⟨BranchId.GnomishMines, 1⟩
-  IO.println s!"[Branch] Enter Mines from depth 3 -> {repr minesEntrance}, Exit Mines -> {repr minesExit}"
-
   -- 16. Pet & Companion Dynamics demonstration
   let heroPos : PetCoord := ⟨10, 10⟩
   let petPos : PetCoord := ⟨11, 10⟩

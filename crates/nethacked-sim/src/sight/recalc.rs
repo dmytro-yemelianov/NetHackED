@@ -82,7 +82,7 @@ impl SimulationWorld {
             view.computed_for = Some(key);
             return view;
         }
-        // not modelled: the Rogue level (`rogue_vision`, M6b)
+        // not modelled: the Rogue level (`rogue_vision`, M6c)
         let submerged = key.plight.uinwater && !self.is_waterlevel() && !blind;
         if submerged {
             // only the squares around her that are under water too

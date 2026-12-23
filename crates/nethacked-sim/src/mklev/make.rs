@@ -3,9 +3,10 @@
 
 use nethacked_core::engraving::{Engraving, EngravingMedium};
 use nethacked_dungeon::DungeonLevel;
-use nethacked_types::{BranchId, Coord, Tile, COLNO, ROWNO};
+use nethacked_types::{Coord, Tile, COLNO, ROWNO};
 
 use crate::attributes::Attr;
+use crate::dungeon::Branch;
 use crate::events::GameEvent;
 use crate::splev::lua::State;
 use crate::world::MklevGlobals;
@@ -68,10 +69,6 @@ impl SimulationWorld {
     // C: mklev.c makelevel
     fn maze_of_level(&mut self) -> Option<String> {
         let uz = self.u_uz();
-        if self.made_dungeon().is_none() {
-            let _ = self.rn2(5); // a world with no dungeon still draws for the maze
-            return None;
-        }
         // check for special levels
         if let Some(slev) = self.Is_special(uz).filter(|_| !self.is_rogue_level()) {
             return Some(slev.proto.clone());
@@ -134,7 +131,7 @@ impl SimulationWorld {
     /// `makelevel` from `skip0` (mklev.c:1387-1413): the branch's stairs and what is in each
     /// room.
     // C: mklev.c makelevel
-    fn place_branch_and_fill(&mut self, branchp: Option<BranchId>, events: &mut Vec<GameEvent>) {
+    fn place_branch_and_fill(&mut self, branchp: Option<Branch>, events: &mut Vec<GameEvent>) {
         let prevstairs = self.level.stairs.len();
         self.place_branch(branchp, Coord::new_unchecked(0, 0));
         let uz = self.u_uz();

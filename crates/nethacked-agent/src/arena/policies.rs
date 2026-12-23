@@ -338,7 +338,7 @@ impl AgentPolicy for SpeedrunPolicy {
                 return ActionAst::Ascend;
             }
             world.level.stairs_up
-        } else if world.depth == 5 {
+        } else if world.u_uz() == world.dungeon.topology.sanctum_level {
             // Locate Amulet of Yendor on this level floor
             let floor_amulet = world.arena.items.iter().find_map(|(_, it)| {
                 if nethacked_sim::is_real_amulet(it) {
@@ -360,7 +360,6 @@ impl AgentPolicy for SpeedrunPolicy {
                 world.level.stairs_down
             }
         } else {
-            // Descending towards depth 5
             if player.coord == world.level.stairs_down {
                 return ActionAst::Descend;
             }

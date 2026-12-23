@@ -4,7 +4,7 @@ use nethacked_arena::{ActorId, ActorRecord};
 use nethacked_core::EngravingMedium;
 use nethacked_data::mondata::*;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
-use nethacked_types::{BranchId, Coord, Tile};
+use nethacked_types::{Coord, Tile};
 
 use crate::world::SimulationWorld;
 
@@ -55,11 +55,7 @@ impl SimulationWorld {
         let guarded = c == self.hero_coord()
             || (self.displaced() && (m.mon.mux, m.mon.muy) == (c.x as i16, c.y as i16))
             || (ep.guardobjects && !self.arena.items_at_floor(c).is_empty());
-        // C Inhell and In_endgame: Vlad's Tower is not hellish (dungeon.lua)
-        let too_far = matches!(
-            self.current_branch,
-            BranchId::Gehennom | BranchId::WizardsTower | BranchId::ElementalPlanes
-        );
+        let too_far = self.inhell() || self.in_endgame();
         guarded && !too_far && !(m.mon.isshk || m.mon.isgd || !m.mon.mcansee || m.is_peaceful)
     }
 }

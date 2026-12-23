@@ -146,12 +146,18 @@ impl SimulationWorld {
     /// C `find_drawbridge(x, y)`: the drawbridge at `at`, or the one whose
     /// portcullis `at` is.
     // C: dbridge.c find_drawbridge
-    #[allow(dead_code)] // mbhit's (muse.c:1781), M6b, and zap_map's, M7
     pub(crate) fn find_drawbridge(&self, at: Coord) -> Option<Coord> {
         if matches!(self.level.get_tile(at), Tile::Drawbridge { .. }) {
             return Some(at);
         }
         self.is_drawbridge_wall(at).and_then(|dir| at.step(dir))
+    }
+
+    /// C `lev->typ == DRAWBRIDGE_DOWN || is_drawbridge_wall(x, y) >= 0`.
+    // C: part of furniture_handled (dig.c)
+    pub(crate) fn bridge_or_portcullis(&self, at: Coord) -> bool {
+        matches!(self.level.get_tile(at), Tile::Drawbridge { open: true, .. })
+            || self.is_drawbridge_wall(at).is_some()
     }
 
     /// C `spot_checks(x, y, old_typ)`: what depends on the ice that was at

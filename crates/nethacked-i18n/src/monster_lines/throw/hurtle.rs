@@ -112,6 +112,15 @@ impl Messages {
         )
     }
 
+    /// C `hurtle_step` (dothrow.c:951): over the vibrating square.
+    pub fn square_vibrates(locale: Locale) -> &'static str {
+        pick(
+            locale,
+            "The ground vibrates as you pass it.",
+            "Земля вібрує, коли ви пролітаєте над нею.",
+        )
+    }
+
     /// C `hurtle_step` (dothrow.c:964): "You pass right over a `<trap>`."
     /// with `trapname(ttyp, FALSE)`.
     pub fn pass_right_over(trap: &str, locale: Locale) -> String {

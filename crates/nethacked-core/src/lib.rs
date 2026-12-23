@@ -6,7 +6,6 @@ pub mod ac;
 pub mod artifacts_wands;
 pub mod ast;
 pub mod bones;
-pub mod branch;
 pub mod buc;
 pub mod combat;
 pub mod conducts;
@@ -41,10 +40,6 @@ pub use ac::{arm_bonus, armor_base_ac, armor_slot, find_ac, ArmorSlot, AC_MAX};
 pub use artifacts_wands::{apply_vorpal_strike, recharge_wand, resolve_artifact_damage, zap_wand};
 pub use ast::{ActionAst, Direction, EffectAst, GoldUse, Reply, RunMode, WorldState};
 pub use bones::{corrupt_buc_on_death, create_ghost_hp, is_valid_bones_level};
-pub use branch::{
-    branch_entrance_depth, branch_max_depth, builds_up, enter_branch, exit_branch, level_depth,
-    shown_level,
-};
 pub use buc::{dip_water, uncurse, Buc, WaterType};
 pub use combat::{
     ac_value, attack_hits, calculate_damage, dmgval, hero_damage_after_ac, is_melee_attack,
@@ -62,9 +57,8 @@ pub use endgame::{destroy_drawbridge, offer_amulet_on_high_altar, toggle_drawbri
 pub use energy::{SchedulerState, StepAction, NORMAL_SPEED};
 pub use engraving::{is_elbereth_ward_active, onscary_exempt, Engraving, EngravingMedium};
 pub use gehennom::{
-    is_candelabrum_ready, is_sanctum_accessible, mysterious_force,
-    mysterious_force_counter_increment, step_ritual, CandelabrumState, InvocationStep,
-    MysteriousForceOutcome, RitualProgress, REQUIRED_CANDLES,
+    is_candelabrum_ready, is_sanctum_accessible, step_ritual, CandelabrumState, InvocationStep,
+    RitualProgress, REQUIRED_CANDLES,
 };
 pub use grid::{Alignment, Coord, DoorState, Tile, COLNO, ROWNO};
 pub use inventory::{
@@ -88,10 +82,9 @@ pub use mines::{
 };
 pub use monster_abilities::{calculate_summon_count, resolve_breath_damage, resolve_gaze};
 pub use nethacked_types::{
-    ArtifactKind, AscensionOutcome, BonesData, BonesItem, BranchCoord, BranchId, BreathType, Deity,
-    DivineState, DrawbridgeState, DrawbridgeTransition, EndgamePlane, GazeEffect, GazeType,
-    Intrinsics, MonsterAbility, MonsterSpell, Pantheon, RechargeResult, SacrificeResult,
-    WandCharges,
+    ArtifactKind, AscensionOutcome, BonesData, BonesItem, BranchId, BreathType, Deity, DivineState,
+    DrawbridgeState, DrawbridgeTransition, EndgamePlane, GazeEffect, GazeType, Intrinsics,
+    MonsterAbility, MonsterSpell, Pantheon, RechargeResult, SacrificeResult, WandCharges,
 };
 pub use nutrition::{hunger_of_nutrition, hunger_tier, metabolic_tick, HungerState};
 pub use pathfinding::MetricState;

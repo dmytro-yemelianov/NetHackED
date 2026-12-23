@@ -36,10 +36,7 @@ impl SimulationWorld {
     // C: shknam.c nameshk
     pub(super) fn nameshk(&mut self, shk: ActorId, nlp: Names) {
         let uz = self.u_uz();
-        let town = match self.made_dungeon() {
-            Some(_) => self.Is_special(uz).is_some_and(|lev| lev.flags.town),
-            None => self.level.flags.has_town,
-        };
+        let town = self.Is_special(uz).is_some_and(|lev| lev.flags.town);
         let town = town && self.In_mines(uz);
         let (shname, female) = if nlp == t::SHKLIGHT && town {
             // special-case minetown lighting shk

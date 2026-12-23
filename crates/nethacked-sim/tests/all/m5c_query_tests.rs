@@ -43,7 +43,9 @@ pub(crate) fn scene() -> SimulationWorld {
         rtype,
         ..Room::new(Rect::new(x, y, wd, h), RoomType::Normal)
     };
-    w.level.sq.clear();
+    w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Room);
+    let hero = w.player_id;
+    w.arena.actors.retain(|id, _| id == hero);
     w.level.set_rooms(vec![
         room(10, 2, 6, 5, SHOPBASE),
         room(30, 2, 6, 5, TEMPLE),

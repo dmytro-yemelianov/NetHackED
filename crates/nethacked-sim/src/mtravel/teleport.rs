@@ -6,11 +6,12 @@ use std::sync::Arc;
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::passes_walls;
 use nethacked_i18n::{Messages, Reappears};
-use nethacked_types::{Coord, Tile, BOLT_LIM, COLNO, ROWNO};
+use nethacked_types::{Coord, BOLT_LIM, COLNO, ROWNO};
 
 use super::{RLOC_MSG, RLOC_NOMSG};
 use crate::events::GameEvent;
 use crate::makemon::STRAT_APPEARMSG;
+use crate::mklev::coord_of;
 use crate::mon_types::MmFlags;
 use crate::mtrap::mintrapflags;
 use crate::mturn::post::MON_FLOOR;
@@ -95,21 +96,10 @@ impl SimulationWorld {
     /// dungeon, not a branch's.
     // C: teleport.c stairway_find_forwiz
     fn stairway_find_forwiz(&self, isladder: bool, up: bool) -> Option<Coord> {
-        if self.made_dungeon().is_some() {
-            let here = self.u_uz().dnum;
-            let mut stairs = self.level.stairs.iter();
-            let found =
-                stairs.find(|s| s.isladder == isladder && s.up == up && s.tolev.0 == here)?;
-            return Coord::new(found.sx as usize, found.sy as usize);
-        }
-        if isladder {
-            return None; // the engine's own levels have none
-        }
-        let at = match up {
-            true => self.level.stairs_up,
-            false => self.level.stairs_down,
-        };
-        matches!(self.level.get_tile(at), Tile::Stairs { up: u } if *u == up).then_some(at)
+        let here = self.u_uz().dnum;
+        let mut stairs = self.level.stairs.iter();
+        let found = stairs.find(|s| s.isladder == isladder && s.up == up && s.tolev.0 == here)?;
+        Some(coord_of(found))
     }
 
     /// C `rloc_pos_ok(x, y, mtmp)`: whether `mon` may come to `c` by a

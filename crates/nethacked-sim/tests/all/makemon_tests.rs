@@ -211,10 +211,19 @@ fn a_monster_that_was_asked_for_comes_alone() {
     }
 }
 
-/// The monsters of the first level but for the shopkeepers, and its ordinary
-/// rooms.
+/// The monsters of a first level without themed rooms but for the shopkeepers, and its
+/// ordinary rooms.
 fn first_level(seed: u64) -> (SimulationWorld, Vec<Coord>, usize) {
-    let w = SimulationWorld::new_with_seed(seed);
+    let mut w = SimulationWorld::new_with_seed(seed);
+    let (hero, at) = (w.player_id, w.hero_coord());
+    let mut others = w.arena.actors.iter();
+    assert!(others.all(|(id, a)| id == hero || a.coord != at));
+    w.arena.actors.retain(|id, _| id == hero);
+    let kept = w.arena.items_carried_by(hero);
+    w.arena.items.retain(|id, _| kept.contains(&id));
+    w.level = nethacked_dungeon::level::DungeonLevel::new_solid(Tile::Stone);
+    w.dungeon.dungeons[0].themerms.clear();
+    w.mklev(&mut Vec::new());
     let others = w.arena.actors.iter();
     let others = others.filter(|(id, a)| *id != w.player_id && !a.mon.isshk && !a.is_tame);
     let at = others.map(|(_, a)| a.coord).collect();
@@ -231,7 +240,6 @@ fn the_first_level_has_one_monster_in_three_rooms() {
     for seed in 0..200 {
         let (w, at, ordinary) = first_level(seed);
         assert!(at.len() <= ordinary, "seed {seed}: at most one in a room");
-        assert!(!at.contains(&w.arena.actors[w.player_id].coord));
         let entry = &w.level.rooms[0];
         let inside = |c: &&Coord| {
             (entry.x1..=entry.x2).contains(&c.x) && (entry.y1..=entry.y2).contains(&c.y)

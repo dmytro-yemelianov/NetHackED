@@ -22,10 +22,7 @@ impl SimulationWorld {
         let rules = Arc::clone(&self.ruleset);
         let def = rules.monster(name)?;
         let free = |c: &Coord| {
-            self.level.is_passable(*c)
-                && *c != self.level.stairs_up
-                && *c != self.level.stairs_down
-                && self.actor_at(*c).is_none()
+            self.level.is_passable(*c) && !self.on_stairs(*c) && self.actor_at(*c).is_none()
         };
         let at = (0..=3).flat_map(|r| ring(preferred, r)).find(free)?;
         Some(self.stage_monster(def, at))

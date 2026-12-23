@@ -31,12 +31,8 @@ pub const MON_LIMBO: i64 = 0x08;
 pub const MON_STILL_ARRIVING: i64 = 0x100;
 
 /// C's `MIGR_*` codes of where a monster arrives (dungeon.h:150-159), kept
-/// in `mtrack[0].x` of a migrating monster. Not here: `MIGR_PORTAL` (8),
-/// which arrives anywhere.
+/// in `mtrack[0].x` of a migrating monster.
 pub mod migr {
-    /// C `MIGR_RANDOM`: anywhere, as the orcs of Orcish Town arrive.
-    #[allow(dead_code)] // the orcs of Orcish Town are M1's to send
-    pub const RANDOM: i16 = 0;
     /// C `MIGR_APPROX_XY`: near its square.
     pub const APPROX_XY: i16 = 1;
     /// C `MIGR_EXACT_XY`: on its square.
@@ -51,6 +47,8 @@ pub mod migr {
     pub const LADDER_DOWN: i16 = 6;
     /// C `MIGR_SSTAIRS`: at the stairs of a branch.
     pub const SSTAIRS: i16 = 7;
+    /// C `MIGR_PORTAL`: at the magic portal.
+    pub const PORTAL: i16 = 8;
     /// C `MIGR_WITH_HERO`: where the hero is.
     pub const WITH_HERO: i16 = 9;
 }

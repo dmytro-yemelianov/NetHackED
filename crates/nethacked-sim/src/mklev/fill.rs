@@ -5,7 +5,7 @@ use nethacked_data::MonsterSpeciesId as Pm;
 use nethacked_dungeon::room::rtype::*;
 use nethacked_dungeon::room::{FILL_NONE, FILL_NORMAL, MAXNROFROOMS};
 use nethacked_dungeon::Room;
-use nethacked_types::{BranchId, Coord};
+use nethacked_types::Coord;
 
 use super::create::{RoomArea, RoomSpec};
 use crate::events::GameEvent;
@@ -63,13 +63,7 @@ impl SimulationWorld {
     pub(crate) fn mk_knox_portal(&mut self, at: Coord) {
         let uz = self.u_uz();
         let on_branch = self.Is_branchlev(uz).is_some();
-        let Some(mut br) = self.dungeon_branch("Fort Ludios").copied() else {
-            // the engine's own Dungeons end above depth 10: the draw alone
-            if !on_branch {
-                let _ = self.rn2(3);
-            }
-            return;
-        };
+        let mut br = *self.dungeon_branch("Fort Ludios");
         let (top, n_dgns) = (self.dungeon.topology, self.dungeon.dungeons.len());
         let at_end1 = top.knox_level == br.end1;
         // disallow Knox branch on a level with one branch already
@@ -92,7 +86,7 @@ impl SimulationWorld {
         // Adjust source to be current level and re-insert branch.
         *source = uz;
         self.insert_branch(br, true);
-        self.place_branch(Some(BranchId::FortLudios), at);
+        self.place_branch(Some(br), at);
     }
 
     /// C `check_room(&gv.vault_x, &w, &gv.vault_y, &h, TRUE)`, which moves the vault's corner.
@@ -117,10 +111,7 @@ impl SimulationWorld {
         let gone = |w: &Self, pm: Pm| w.species_index(pm).is_some_and(|m| w.is_gone(m));
         let nroom = self.level.rooms.len();
         let one_in = |w: &mut Self, depth: i32, n: u32| u_depth > depth && w.rn2(n) == 0;
-        let medusa = self
-            .made_dungeon()
-            .map(|d| d.depth(d.topology.medusa_level));
-        let above_medusa = medusa.is_none_or(|medusa| u_depth < medusa);
+        let above_medusa = u_depth < self.depth(self.dungeon.topology.medusa_level);
         let shop = u_depth > 1 && above_medusa && nroom >= room_threshold;
         let kind = if shop && self.rn2(u_depth as u32) < 3 {
             SHOPBASE

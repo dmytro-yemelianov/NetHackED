@@ -6,8 +6,7 @@
 //! 3. Dynamic illumination, dark cavern raycasting, and intrinsic telepathy
 //! 4. Gehennom, the Vibrating Square, and the 3-step Invocation Ritual
 //! 5. Moloch's Sanctum & real Amulet of Yendor acquisition
-//! 6. The Mysterious Force pushback during Gehennom ascent
-//! 7. Astral Plane High Altar sacrifice & Ascension Victory!
+//! 6. Astral Plane High Altar sacrifice & Ascension Victory!
 
 use nethacked_agent::render_ascii_map;
 use nethacked_arena::ItemLocation;
@@ -18,6 +17,7 @@ use nethacked_data::{
     MonsterSpeciesId, Prop, RaceId, RoleId,
 };
 use nethacked_sim::{GameEvent, SimulationWorld};
+use nethacked_types::{BranchId, Tile};
 
 fn print_separator(title: &str) {
     println!("\n{}", "=".repeat(80));
@@ -69,6 +69,25 @@ fn print_status_bar(sim: &SimulationWorld) {
     println!("--------------------------------------------------------------------------------");
 }
 
+/// The hero on level `depth` of `branch`, by its up stairs.
+fn visit(sim: &mut SimulationWorld, branch: BranchId, depth: i16) {
+    (sim.current_branch, sim.depth) = (branch, depth as usize);
+    let _ = sim.unpack_or_generate_level(branch, depth as usize);
+    let up = sim.level.stairs_up;
+    if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
+        p.coord = up;
+        p.is_dead = false;
+        p.hp = p.max_hp;
+    }
+}
+
+/// The first square of the level that `is` holds of.
+fn find_tile(sim: &SimulationWorld, is: impl Fn(&Tile) -> bool) -> Option<Coord> {
+    (0..80)
+        .flat_map(|x| (0..21).map(move |y| Coord::new_unchecked(x, y)))
+        .find(|&at| is(sim.level.get_tile(at)))
+}
+
 fn main() {
     print_separator(
         "NETHACKED: NetHack mechanics in safe Rust, with Lean 4 models of selected rules",
@@ -116,12 +135,11 @@ fn main() {
     // PHASE 2: Gnomish Mines & Minetown Sanctuary
     // =========================================================================
     print_separator("PHASE 2: The Gnomish Mines & Minetown Sanctuary");
-    println!("Transitioning into Gnomish Mines branch (Dlvl 3 -> Minetown)...");
-    sim.current_branch = nethacked_types::BranchId::GnomishMines;
-    sim.depth = 3;
-    let layout = nethacked_dungeon::generate_minetown_level(&mut sim.rng);
-    sim.level = layout.level;
-    let priest_coord = layout.priest_coord;
+    println!("Transitioning into Gnomish Mines branch (to Minetown)...");
+    let minetown = sim.dungeon.find_level("minetn").unwrap().dlevel;
+    visit(&mut sim, BranchId::GnomishMines, minetown.dlevel);
+    let temple = find_tile(&sim, |t| matches!(t, Tile::Altar { .. }));
+    let priest_coord = temple.unwrap_or(sim.level.stairs_up);
     let mut priest_rec =
         create_monster_record(MonsterSpeciesId::ALIGNED_CLERIC, priest_coord, &mut sim.rng);
     priest_rec.is_tame = true;
@@ -202,11 +220,9 @@ fn main() {
     // PHASE 4: The Class Quest Branch, Leader Qualification & Nemesis Defeat
     // =========================================================================
     print_separator("PHASE 4: The Class Quest Branch, Leader Qualification & Nemesis Defeat");
-    println!("Transitioning into Quest branch (Quest Home - Sanctuary of Norn)...");
+    println!("Transitioning into Quest branch (Quest Home)...");
     sim.role_name = "Valkyrie".to_string();
-    sim.current_branch = nethacked_types::BranchId::Quest;
-    sim.depth = 1;
-    let _ = sim.unpack_or_generate_level(nethacked_types::BranchId::Quest, 1);
+    visit(&mut sim, BranchId::Quest, 1);
     let down_stairs = sim.level.stairs_down;
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.coord = down_stairs;
@@ -230,9 +246,9 @@ fn main() {
     print_events(&ev_acc);
     println!("  Quest Progress: {:?}", sim.quest_state.progress);
 
-    println!("\nDescending to Quest Goal (Level 3 - Volcanic Lair of Lord Surtur)...");
-    sim.depth = 3;
-    let _ = sim.unpack_or_generate_level(nethacked_types::BranchId::Quest, 3);
+    println!("\nDescending to the Quest's goal, the lair of Lord Surtur...");
+    let goal = sim.dungeon.topology.nemesis_level.dlevel;
+    visit(&mut sim, BranchId::Quest, goal);
     let surtur_id = sim
         .arena
         .actors
@@ -273,12 +289,7 @@ fn main() {
     println!("  Artifact State: {:?}", sim.quest_state.artifact_location);
 
     println!("\nAscending back to Quest Home and receiving Norn's blessing:");
-    sim.depth = 1;
-    let _ = sim.unpack_or_generate_level(nethacked_types::BranchId::Quest, 1);
-    let up_c = sim.level.stairs_up;
-    if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
-        p.coord = up_c;
-    }
+    visit(&mut sim, BranchId::Quest, 1);
     let ev_complete = sim.step_player_action(ActionAst::Ascend);
     print_events(&ev_complete);
     println!("  Quest Progress: {:?}", sim.quest_state.progress);
@@ -287,11 +298,8 @@ fn main() {
     // PHASE 5: Gehennom, The Invocation Ritual & Moloch's Sanctum
     // =========================================================================
     print_separator("PHASE 5: Gehennom, The Vibrating Square & The Invocation Ritual");
-    sim.current_branch = nethacked_types::BranchId::Gehennom;
-    sim.depth = 5;
-    let (maze_lvl, vs) = nethacked_dungeon::generate_gehennom_maze_level(&mut sim.rng, 5, true);
-    sim.level = maze_lvl;
-    sim.vibrating_square = vs;
+    let sanctum = sim.dungeon.topology.sanctum_level.dlevel;
+    visit(&mut sim, BranchId::Gehennom, sanctum - 1);
     let non_players: Vec<_> = sim
         .arena
         .actors
@@ -308,8 +316,10 @@ fn main() {
     }
     print_status_bar(&sim);
 
-    let hero_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
-    let vs_coord = hero_coord.step(Direction::East).unwrap();
+    let vs_coord = match sim.vibrating_square {
+        Some(at) => at,
+        None => sim.level.stairs_up.step(Direction::East).unwrap(),
+    };
     sim.vibrating_square = Some(vs_coord);
     println!("The Vibrating Square is located at coordinate {vs_coord:?}");
 
@@ -410,29 +420,18 @@ fn main() {
     // =========================================================================
     // PHASE 6: The Mysterious Force & Ascension Victory
     // =========================================================================
-    print_separator("PHASE 6: The Mysterious Force & Astral Plane Ascension");
-    println!("Ascending Gehennom while carrying the real Amulet of Yendor:");
-    // Lawful hero on Gehennom level 1 of 6: trigger roll 0 (1/4 odds), odds roll 2, rnd roll 1 -> 2 levels
-    if let nethacked_core::MysteriousForceOutcome::PushDown(pushed) =
-        nethacked_core::mysterious_force(1, 6, 0, nethacked_core::Alignment::Lawful, 0, 2, 1)
-    {
-        println!("  🔮 The Mysterious Force strikes! Attempt to ascend from level 1 pushed hero back down to level {pushed}!");
-    }
-
-    println!(
-        "\nReaching the Surface (Dungeons of Doom Dlvl 1) and crossing into the Astral Plane:"
-    );
-    sim.current_branch = nethacked_types::BranchId::ElementalPlanes;
-    sim.depth = 1;
-    let (astral_level, spawn) = nethacked_dungeon::generate_astral_plane(&mut sim.rng);
-    sim.level = astral_level;
-    if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
-        p.coord = spawn;
-    }
+    print_separator("PHASE 6: Astral Plane Ascension");
+    println!("Reaching the Surface and crossing into the Astral Plane:");
+    let astral = sim.dungeon.topology.astral_level.dlevel;
+    visit(&mut sim, BranchId::ElementalPlanes, astral);
     print_status_bar(&sim);
 
-    println!("Approaching the Neutral High Altar at coordinate (40, 11)...");
-    let altar_coord = Coord::new_unchecked(40, 11);
+    let altar_coord = find_tile(
+        &sim,
+        |t| matches!(t, Tile::Altar { align, .. } if *align == nethacked_types::Alignment::Neutral),
+    )
+    .unwrap();
+    println!("Approaching the Neutral High Altar at {altar_coord:?}...");
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.coord = altar_coord;
     }

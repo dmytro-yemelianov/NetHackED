@@ -8,6 +8,7 @@ use nethacked_dungeon::Room;
 use nethacked_types::{BranchId, Buc, Coord, ItemClass, Tile, TrapType};
 
 use crate::actions::equipment::resolve_item_def;
+use crate::dungeon::Branch;
 use crate::events::GameEvent;
 use crate::mkobj::CorpstatFlags;
 use crate::mon_types::MmFlags;
@@ -143,7 +144,9 @@ impl SimulationWorld {
             return false;
         };
         let in_mines = self.current_branch == BranchId::GnomishMines;
-        if self.Is_branchlev(self.u_uz()) == Some(BranchId::GnomishMines) && !in_mines {
+        let mines = BranchId::GnomishMines as i16;
+        let to_mines = |b: Branch| b.end1.dnum == mines || b.end2.dnum == mines;
+        if self.Is_branchlev(self.u_uz()).is_some_and(to_mines) && !in_mines {
             let food = if self.rn2(5) < 3 {
                 K::FOOD_RATION
             } else if self.rn2(2) != 0 {
@@ -154,7 +157,7 @@ impl SimulationWorld {
             self.mksobj_at(food, pos, true, false);
             return false;
         }
-        let (uz, oracle) = (self.u_uz(), self.oracle_or_first_place());
+        let (uz, oracle) = (self.u_uz(), self.dungeon.topology.oracle_level);
         let above_oracle = uz.dnum == oracle.dnum && uz.dlevel < oracle.dlevel && self.rn2(3) != 0;
         if above_oracle {
             self.supply_chest(pos);
@@ -245,16 +248,8 @@ impl SimulationWorld {
             }
         }
         let graffiti = self.rn2(27 + 3 * self.cur_depth().unsigned_abs()) == 0;
-        if graffiti && self.made_dungeon().is_some() {
+        if graffiti {
             self.graffiti(room);
-        }
-    }
-
-    /// The Oracle's level; its first place (dungeon.lua:71) in a world with no dungeon.
-    fn oracle_or_first_place(&self) -> nethacked_arena::DLevel {
-        match self.made_dungeon() {
-            Some(_) => self.dungeon.topology.oracle_level,
-            None => nethacked_arena::DLevel { dnum: 0, dlevel: 5 },
         }
     }
 

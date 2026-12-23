@@ -38,6 +38,10 @@ pub enum Escape {
     Branch {
         up: bool,
     },
+    /// `MUSE_UP_LADDER`, `MUSE_DN_LADDER`.
+    Ladder {
+        up: bool,
+    },
     /// Out of the dungeon (C `mon_escape`).
     Dungeon,
 }
@@ -286,6 +290,12 @@ impl Messages {
             (Locale::En, Escape::Branch { up }) => {
                 format!("{who} escapes {}stairs!", if up { "up" } else { "down" })
             }
+            (Locale::En, Escape::Ladder { up: true }) => format!("{who} escapes up the ladder!"),
+            (Locale::En, Escape::Ladder { up: false }) => {
+                format!("{who} escapes down the ladder!")
+            }
+            (Locale::Uk, Escape::Ladder { up: true }) => format!("{who} тікає вгору драбиною!"),
+            (Locale::Uk, Escape::Ladder { up: false }) => format!("{who} тікає вниз драбиною!"),
             (Locale::Uk, Escape::Dungeon) => format!("{who} тікає з підземелля!"),
             (Locale::Uk, Escape::Upstairs | Escape::Branch { up: true }) => {
                 format!("{who} тікає сходами нагору!")

@@ -184,12 +184,11 @@ impl SimulationWorld {
     }
 
     /// C `init_level(dgn, proto_index, pd)`: whether the level is in this game at all.
-    // not modelled: the debug mode, which leaves out no level and draws nothing here (M8)
     // C: dungeon.c init_level
     pub(super) fn init_level(&mut self, dgn: usize, proto_index: usize, pd: &mut ProtoDungeon) {
         debug_assert_eq!(pd.final_lev.len(), proto_index);
         let tlevel = &pd.tmplevel[proto_index];
-        if tlevel.chance <= self.rn2(100) as i32 {
+        if !self.wizard() && tlevel.chance <= self.rn2(100) as i32 {
             pd.final_lev.push(None); // no "real" level
             return;
         }

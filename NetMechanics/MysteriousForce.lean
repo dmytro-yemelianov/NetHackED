@@ -2,8 +2,8 @@
   NetHack Mechanics Formalized in Lean 4: The Mysterious Force
   Model of `do.c:1541-1573` (`goto_level`): the force that pushes a hero who
   ascends Gehennom with the Amulet of Yendor back down.
-  Rolls are raw draws reduced modulo the C range, mirroring the Rust
-  `mysterious_force` in `crates/nethacked-core/src/gehennom.rs`.
+  Rolls are raw draws reduced modulo the C range; the engine's is
+  `mysterious_force` in `crates/nethacked-sim/src/actions/stairs/goto.rs`.
 -/
 
 import NetMechanics.Grid

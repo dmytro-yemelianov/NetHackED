@@ -50,29 +50,25 @@ impl SimulationWorld {
     /// C `Is_airlevel(&u.uz)`.
     // C: dungeon.h Is_airlevel
     pub(crate) fn is_airlevel(&self) -> bool {
-        self.made_dungeon()
-            .is_some_and(|d| d.is_level(self.u_uz(), d.topology.air_level))
+        self.at_level(self.dungeon.topology.air_level)
     }
 
     /// C `Is_firelevel(&u.uz)`.
     // C: dungeon.h Is_firelevel
     pub(crate) fn is_firelevel(&self) -> bool {
-        self.made_dungeon()
-            .is_some_and(|d| d.is_level(self.u_uz(), d.topology.fire_level))
+        self.at_level(self.dungeon.topology.fire_level)
     }
 
     /// C `Is_earthlevel(&u.uz)`.
     // C: dungeon.h Is_earthlevel
     pub(crate) fn is_earthlevel(&self) -> bool {
-        self.made_dungeon()
-            .is_some_and(|d| d.is_level(self.u_uz(), d.topology.earth_level))
+        self.at_level(self.dungeon.topology.earth_level)
     }
 
     /// C `Is_waterlevel(&u.uz)`.
     // C: dungeon.h Is_waterlevel
     pub(crate) fn is_waterlevel(&self) -> bool {
-        self.made_dungeon()
-            .is_some_and(|d| d.is_level(self.u_uz(), d.topology.water_level))
+        self.at_level(self.dungeon.topology.water_level)
     }
 
     /// C `dig_check(madeby, x, y)`: may `madeby` dig a hole at `at`?

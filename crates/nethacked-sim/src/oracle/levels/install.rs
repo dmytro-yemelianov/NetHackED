@@ -1,5 +1,4 @@
-//! What the trace loader leaves out of a block and a level trace compares: the stairs'
-//! destinations, the rooms' numbers, the subrooms, the exclusion zones and the buried objects.
+//! What the trace loader leaves out of a block and a level trace compares: the rooms' numbers, the subrooms, the exclusion zones and the buried objects.
 
 use nethacked_arena::ItemLocation;
 use nethacked_dungeon::level::Stairway;
@@ -14,7 +13,7 @@ use super::super::{Loader, StateLine};
 use super::trace::Mark;
 use super::world::lines;
 
-fn stair(line: &StateLine) -> Stairway {
+pub(in crate::oracle) fn stair(line: &StateLine) -> Stairway {
     let text = |v: &Value| v.as_str().map_or_else(|| v.to_string(), str::to_string);
     let pair = |s: String| {
         let (a, b) = s.split_once(',').unwrap_or(("0", "0"));
@@ -127,27 +126,10 @@ fn ways(c: &mut Loader) {
 
 /// Completes the world a mark's block made.
 pub(super) fn rest(c: &mut Loader, mark: &Mark) {
-    let stairs = lines(mark, "level", "stair");
-    c.world.level.stairs = stairs.iter().map(stair).collect();
     ways(c);
     room_numbers(c, mark);
     subrooms(c, mark);
     zones(c, mark);
-    for line in lines(mark, "level", "begin") {
-        let on = |k: &str| {
-            let v = line.fields.get("flags").and_then(|f| f.get(k));
-            v.and_then(Value::as_i64).unwrap_or(0) != 0
-        };
-        let flags = &mut c.world.level.flags;
-        flags.is_maze_lev = on("is_maze_lev");
-        flags.nommap = on("nommap");
-        flags.rndmongen = on("rndmongen");
-        flags.deathdrops = on("deathdrops");
-        flags.noautosearch = on("noautosearch");
-        flags.fumaroles = on("fumaroles");
-        flags.stormy = on("stormy");
-        flags.premapped = on("premapped");
-    }
     for line in lines(mark, "level", "flags2") {
         c.world.level.flags.corrmaze = line.int("corrmaze") != 0;
         c.world.level.flags.wizard_bones = line.int("wizard_bones") != 0;

@@ -5,7 +5,7 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use nethacked_arena::ItemLocation;
 use nethacked_sim::oracle::{self, Draw, Loader, TapeMiss, TraceEvent};
 use nethacked_sim::SimulationWorld;
-use nethacked_types::{Coord, Tile, TrapType};
+use nethacked_types::{Coord, Tile};
 
 use super::mklev_tests::{bare, c_levels};
 
@@ -33,48 +33,11 @@ fn last_draws(name: &str) -> Vec<Draw> {
     t.events[from..].iter().filter_map(draw).collect()
 }
 
-fn made(x: i64, result: i64) -> Draw {
-    Draw {
-        func: "rn2".into(),
-        args: vec![x],
-        result,
-        site: "the engine's own".into(),
-    }
-}
-
-/// C's draws made the engine's: what is not modelled is left out, and Sokoban's stairs move
-/// to depth 4, where the engine has them.
-fn engines(depth: usize, mut draws: Vec<Draw>) -> Vec<Draw> {
-    // hole_destination: the engine's main dungeon has no level below 5 (M6c)
-    draws.retain(|d| !d.site.starts_with("hole_destination"));
+/// C's draws made the engine's: what is not modelled is left out.
+fn engines(mut draws: Vec<Draw>) -> Vec<Draw> {
     // get_rnd_text of an epitaph is handed rn2 itself, whose draw the trace names RND
     for d in draws.iter_mut().filter(|d| d.func == "RND") {
         d.func = "rn2".into();
-    }
-    let at = |draws: &[Draw], s: &str| draws.iter().position(|d| d.site.starts_with(s));
-    // random_engraving: the graffiti's text and place (M7)
-    while let Some(from) = at(&draws, "random_engraving") {
-        let objects = |d: &Draw| d.site == "fill_ordinary_room mklev.c:1161";
-        let to = from + draws[from..].iter().position(objects).unwrap();
-        draws.drain(from..to);
-    }
-    let vault = at(&draws, "makelevel mklev.c:1335");
-    if depth == 4 {
-        draws.retain(|d| !d.site.starts_with("mk_knox_portal"));
-    } else if let Some(i) = vault.filter(|_| at(&draws, "mk_knox_portal").is_none()) {
-        draws.insert(i, made(3, 1));
-    }
-    if depth > 4 {
-        let fill = at(&draws, "makelevel mklev.c:1405").unwrap();
-        let stairs = |d: &Draw| d.site.starts_with("generate_stairs_find_room");
-        // the last of the three finds the branch's
-        if let Some(i) = draws[..fill]
-            .iter()
-            .rposition(stairs)
-            .filter(|i| fill - i < 9)
-        {
-            draws.drain(i..fill);
-        }
     }
     draws
 }
@@ -90,32 +53,16 @@ fn run(
 ) {
     let mut levels = c_levels(name);
     let c = levels.pop().unwrap();
-    let mut draws = engines(c.depth, last_draws(name));
-    loop {
-        let mut w = bare(&c, Vec::new());
-        // C's hero has not moved from her place on the level above yet
-        let hero = w.player_id;
-        w.arena.actors[hero].coord = levels.last().unwrap().hero_coord();
-        w.attach_soft_tape(draws.clone());
-        let got = catch_unwind(AssertUnwindSafe(|| w.mklev(&mut Vec::new())));
-        let n = w.tape_taken();
-        let Err(e) = got else {
-            draws.truncate(n);
-            return (w, c, draws, None);
-        };
-        let miss = *e.downcast::<TapeMiss>().unwrap();
-        // the stairs to the engine's Sokoban
-        let before_fill = draws
-            .get(n)
-            .is_some_and(|d| d.site == "makelevel mklev.c:1405");
-        if c.depth == 4 && before_fill && !draws[..n].is_empty() && !miss.rust.contains("fill.rs") {
-            let x = miss.rust[4..].split(')').next().unwrap().parse().unwrap();
-            draws.insert(n, made(x, 0));
-            continue;
-        }
-        draws.truncate(n);
-        return (w, c, draws, Some(miss));
-    }
+    let mut draws = engines(last_draws(name));
+    let mut w = bare(&c, Vec::new());
+    // C's hero has not moved from her place on the level above yet
+    let hero = w.player_id;
+    w.arena.actors[hero].coord = levels.last().unwrap().hero_coord();
+    w.attach_soft_tape(draws.clone());
+    let got = catch_unwind(AssertUnwindSafe(|| w.mklev(&mut Vec::new())));
+    draws.truncate(w.tape_taken());
+    let miss = got.err().map(|e| *e.downcast::<TapeMiss>().unwrap());
+    (w, c, draws, miss)
 }
 
 /// What lies where, line by line; the trace lists nothing buried.
@@ -124,12 +71,11 @@ fn lines(w: &SimulationWorld) -> Vec<String> {
     for (x, y) in (0..21).flat_map(|y| (1..80).map(move |x| (x, y))) {
         let at = Coord::new_unchecked(x, y);
         let (sq, tile) = (w.level.sq(at), w.level.get_tile(at));
-        // Sokoban's stairs are the engine's, or C's, alone
-        let skip = matches!(tile, Tile::BranchStairs { .. } | Tile::Stairs { up: true });
         let tile = match tile {
-            _ if skip => &Tile::Room,
             // the old makers make VWALL and HWALL: C's corners and tees are VWALL here
             Tile::Wall { typ } if !typ.horizontal() => &Tile::VWALL,
+            // the loader does not say of a stair where it leads
+            Tile::BranchStairs { up, .. } => &Tile::Stairs { up: *up },
             _ => tile,
         };
         let hard = (sq.nondiggable, sq.nonpasswall);
@@ -152,40 +98,24 @@ fn lines(w: &SimulationWorld) -> Vec<String> {
     out
 }
 
-/// Where the engine leaves C's draws before the end, and why.
-const STOPS: [(&str, &str, &str); 3] = [
-    ("level-traps-6", "fill_ordinary_room mklev.c:1040", ORACLE),
-    (
-        "level-traps-altar",
-        "fill_ordinary_room mklev.c:1040",
-        ORACLE,
-    ),
-    // the stairs that C has on this level take the first square
-    ("level-traps-9", "somey mkroom.c:674", ORACLE),
-];
-const ORACLE: &str = "the dungeon of C: where the Oracle and Sokoban are (M6c)";
-
 // C: mklev.c mklev, mktrap, mktrap_victim, mkfount, mksink, mkaltar,
 // mineralize, mkmaze.c bound_digging
 #[test]
 fn each_level_with_traps_is_c_level() {
-    let (mut traps, mut ends) = (0, 0);
+    let mut traps = 0;
     for name in TRACES {
         let (w, c, draws, miss) = run(name);
         let of = |f: &str| draws.iter().filter(|d| d.site.starts_with(f)).count();
         traps += of("mktrap mklev.c") + of("traptype_rnd");
-        let stop = STOPS.iter().find(|s| s.0 == name);
-        if let Some((_, site, why)) = stop {
-            let c = miss.and_then(|m| m.c).map(|d| d.site);
-            assert_eq!(c.as_deref(), Some(*site), "{name}: {why}");
-            continue;
-        }
         assert!(miss.is_none(), "{name}: {miss:?}");
         assert!(of("mineralize") > 0, "{name}");
-        assert_eq!(lines(&w), lines(&c), "{name}");
-        ends += 1;
+        let (ours, theirs) = (lines(&w), lines(&c));
+        let only = |a: &[String], b: &[String]| -> Vec<String> {
+            a.iter().filter(|l| !b.contains(l)).cloned().collect()
+        };
+        let apart = (only(&ours, &theirs), only(&theirs, &ours));
+        assert_eq!(apart, (vec![], vec![]), "{name}");
     }
-    assert_eq!(ends, TRACES.len() - STOPS.len());
     assert!(traps > 0, "no draw of mktrap was compared");
 }
 
@@ -213,15 +143,9 @@ fn random_traps_are_c_traps() {
         let (mut calls, mut place) = (Vec::<(Coord, Vec<Draw>)>::new(), Vec::new());
         for e in &t.events[from..to] {
             let TraceEvent::Rng(d) = e else { continue };
-            // the engine's main dungeon ends at 5 (M6c), so a hole of level 4
-            // has one level to fall and one draw
-            let last = calls.last().and_then(|c| c.1.last());
-            let more = last.is_some_and(|l| l.site == d.site);
-            let hole = d.site.starts_with("hole_destination");
-            let deep = hole && (depth > 4 || (depth == 4 && more));
             if d.site.starts_with("get_location") {
                 place.push(d.result as usize);
-            } else if !deep && !d.site.starts_with("nhl_rn2") {
+            } else if !d.site.starts_with("nhl_rn2") {
                 if let [.., x, y] = place[..] {
                     calls.push((Coord::new_unchecked(x, y), Vec::new()));
                     place.clear();
@@ -235,15 +159,10 @@ fn random_traps_are_c_traps() {
             w.mktrap(0, 0x2, None, Some(at), &mut Vec::new());
             assert_eq!(w.tape_left(), 0, "level {depth} {at:?}");
         }
-        // no hole on the engine's last level of the main dungeon (M6c)
-        let kind = |t: TrapType| match t {
-            TrapType::Hole | TrapType::TrapDoor if depth > 4 => TrapType::RockFall,
-            t => t,
-        };
         let kinds = |w: &SimulationWorld| {
             let traps = w.level.traps.iter();
             let mut v: Vec<_> = traps
-                .map(|(c, t)| format!("{c:?} {:?}", kind(t.trap_type)))
+                .map(|(c, t)| format!("{c:?} {:?}", t.trap_type))
                 .collect();
             v.sort();
             v

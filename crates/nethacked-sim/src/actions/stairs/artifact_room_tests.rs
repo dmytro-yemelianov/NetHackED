@@ -2,6 +2,8 @@
 
 use super::room_item_tests::{fill, one_square, roll_of};
 use super::*;
+use nethacked_data::ItemKindId;
+use nethacked_types::Tile;
 use std::collections::BTreeSet;
 
 // C: mkobj.c mksobj_init (a weapon: !rn2(20 + 10 * nartifacts))

@@ -1,15 +1,15 @@
 //! The [`Session`] of a zap: its level and what the hero sees as it starts.
 use nethacked_arena::{ActorId, ActorRecord};
+use nethacked_data::generation::MonsterGenContext;
 use nethacked_data::ruleset::Ruleset;
 use nethacked_i18n::monnam::{Holy, MonsterView};
-use nethacked_types::{BranchId, Locale};
+use nethacked_types::Locale;
 
 pub struct Session<'a> {
     pub ruleset: &'a Ruleset,
     pub locale: Locale,
-    pub branch: BranchId,
     pub depth: usize,
-    pub level_difficulty: i32,       // C `level_difficulty()` of the level
+    pub births: MonsterGenContext,   // the level a corpse is made on
     pub hero_blind: bool,            // C `Blind` as the command starts
     pub unspotted: &'a [ActorId],    // C `!canspotmon(mtmp)` as it starts
     pub holy: &'a [(ActorId, Holy)], // the priests and minions, for their names
@@ -19,15 +19,14 @@ pub struct Session<'a> {
 pub(crate) fn zap_session<'a>(
     ruleset: &'a Ruleset,
     locale: Locale,
-    (branch, depth, level_difficulty): (BranchId, usize, i32),
+    (depth, births): (usize, MonsterGenContext),
     (hero_blind, unspotted, holy): (bool, &'a [ActorId], &'a [(ActorId, Holy)]),
 ) -> Session<'a> {
     Session {
         ruleset,
         locale,
-        branch,
         depth,
-        level_difficulty,
+        births,
         hero_blind,
         unspotted,
         holy,

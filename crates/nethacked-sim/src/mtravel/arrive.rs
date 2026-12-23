@@ -12,10 +12,13 @@ use super::{migr, Arrival, MON_LIMBO, MON_MIGRATING, MON_OFFMAP, MON_STILL_ARRIV
 use super::{RLOC_NOMSG, STRAT_ARRIVE};
 use crate::carry_over;
 use crate::dig::DF_ALL;
+use crate::dungeon::d_level;
 use crate::events::GameEvent;
 use crate::mon_types::{MigratingMon, MmFlags};
 use crate::monmove::flags::nodiag;
 use crate::world::SimulationWorld;
+use nethacked_dungeon::room::ROOMOFFSET;
+use nethacked_types::TrapType;
 
 impl SimulationWorld {
     /// C `losedogs()` (dog.c:304), in C's order: those kept on
@@ -227,9 +230,6 @@ impl SimulationWorld {
 
     /// `mon_arrive` for a monster that arrives by its code (dog.c:483): the
     /// time away, then the place near which it may wander up to eight squares.
-    // not modelled: stairs and ladders that lead to a level, which the engine
-    // does not keep (`stairway_find_from`): a level's own up or down stairs;
-    // the endgame's portals (M6c)
     // C: dog.c mon_arrive
     fn arrive_by_code(
         &mut self,
@@ -249,24 +249,22 @@ impl SimulationWorld {
         }
         let (mut x, mut y) = (i32::from(locale.x), i32::from(locale.y));
         let hero = self.hero_coord();
-        let deeper = from.is_some_and(|f| f.1 > self.depth);
+        let fromdlev = from.map(d_level);
+        let stairs = |isladder| {
+            let stway = self.stairway_find_from(fromdlev?, isladder)?;
+            Some((i32::from(stway.sx), i32::from(stway.sy)))
+        };
         match xyloc {
             migr::APPROX_XY => {}
             migr::EXACT_XY => wander = 0,
             migr::WITH_HERO => (x, y) = (hero.x as i32, hero.y as i32),
-            migr::STAIRS_UP
-            | migr::STAIRS_DOWN
-            | migr::LADDER_UP
-            | migr::LADDER_DOWN
-            | migr::SSTAIRS => {
-                let s = if deeper {
-                    self.level.stairs_down
-                } else {
-                    self.level.stairs_up
-                };
-                (x, y) = (s.x as i32, s.y as i32);
+            migr::STAIRS_UP | migr::STAIRS_DOWN => (x, y) = stairs(false).unwrap_or((x, y)),
+            migr::LADDER_UP | migr::LADDER_DOWN => (x, y) = stairs(true).unwrap_or((x, y)),
+            migr::SSTAIRS => {
+                let stway = fromdlev.and_then(|from| self.stairway_find(from));
+                (x, y) = stway.map_or((x, y), |s| (s.sx.into(), s.sy.into()));
             }
-            // MIGR_RANDOM, and MIGR_PORTAL, whose portals the engine lacks (M6b)
+            migr::PORTAL => (x, y) = self.portal_mark(),
             _ => (x, y) = (0, 0),
         }
         let leftovers =
@@ -287,16 +285,32 @@ impl SimulationWorld {
         }
     }
 
+    /// dog.c:543: where a migrant by a portal comes: the level's portal; the endgame has none.
+    // C: dog.c mon_arrive
+    fn portal_mark(&mut self) -> (i32, i32) {
+        if self.in_endgame() {
+            let Some(updest) = self.level.updest else {
+                return (0, 0);
+            };
+            let area = updest.area;
+            let (lx, ly) = (area.x1 as i32, area.y1 as i32);
+            let x = self.rn1((area.x2 - area.x1 + 1) as u32, lx);
+            return (x, self.rn1((area.y2 - area.y1 + 1) as u32, ly));
+        }
+        // find the arrival portal
+        let mut traps = self.level.traps.iter();
+        let portal = traps.find(|t| t.1.trap_type == TrapType::MagicPortal);
+        portal.map_or((0, 0), |t| (t.0.x as i32, t.0.y as i32))
+    }
+
     /// dog.c:571: a migrant away longer than a turn wanders `wander` squares
     /// from its mark: inside a room to any square of it, else by two draws.
-    // not modelled: rooms that are not rectangles, and rooms in rooms (M6b),
-    // C's `somexy` of them, whose stand-in is the engine's until card L2
     // C: dog.c mon_arrive
     fn wander_from(&mut self, (x, y): (i32, i32), wander: i32) -> (i32, i32) {
         let c = Coord::new_unchecked(x as usize, y as usize);
-        let croom = self.level.rooms.iter().position(|r| r.contains_inner(c));
-        if let Some(at) = croom.and_then(|room| self.somexy(room)) {
-            return (at.x as i32, at.y as i32); // dog.c:591
+        if let Some(&r) = self.in_rooms(c, 0).first() {
+            let at = self.somexy(usize::from(r - ROOMOFFSET));
+            return at.map_or((0, 0), |at| (at.x as i32, at.y as i32)); // dog.c:591
         }
         let (i, j) = (1.max(x - wander), (COLNO as i32 - 1).min(x + wander));
         let nx = self.rn1((j - i) as u32, i);

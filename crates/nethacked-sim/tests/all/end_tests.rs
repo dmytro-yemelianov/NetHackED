@@ -9,7 +9,7 @@ use nethacked_sim::oracle::{self, Trace, TraceEvent};
 use nethacked_sim::progress::A_CON;
 use nethacked_sim::{
     ActionAst, Buc, Coord, EndHow, EndState, GameEvent, ItemKindId, Killer, MonsterSpeciesId,
-    Ruleset, RulesetRef, SimulationWorld, Tile,
+    Ruleset, RulesetRef, SimulationWorld,
 };
 use nethacked_types::{Locale, PetrificationState, SlimingState};
 #[allow(dead_code)]
@@ -286,7 +286,7 @@ fn a_refused_climb_takes_no_time() {
 
 fn on_dl1_up_stairs(w: &mut SimulationWorld) {
     let here = hero_at(w);
-    w.level.set_tile(here, Tile::Stairs { up: true });
+    support_made::stairs_at(w, here, true);
     assert_eq!(w.depth, 1);
 }
 

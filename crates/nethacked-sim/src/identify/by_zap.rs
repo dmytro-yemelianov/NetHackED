@@ -5,8 +5,6 @@
 use nethacked_arena::ItemId;
 use nethacked_dungeon::room::rtype::SHOPBASE;
 
-use nethacked_types::Coord;
-
 use crate::actions::wand::ports::Disclosure;
 use crate::end::more_experienced;
 use crate::world::SimulationWorld;
@@ -40,7 +38,7 @@ impl SimulationWorld {
         }
         for effect in shown {
             if let Disclosure::DrawbridgeDestroyed(at) = effect {
-                self.bridge_drops_its_boulder(*at, events);
+                self.destroy_drawbridge(*at, events);
             }
         }
         let known = shown.iter().any(|effect| match effect {
@@ -74,17 +72,6 @@ impl SimulationWorld {
         }
         if shopdoor {
             self.pay_for_damage("destroy", false, events);
-        }
-    }
-
-    /// The boulder on a drawbridge that fell into the moat falls after it.
-    // not modelled: the debris, `rn2(6)` iron chains that `scatter` throws
-    // about, and the portcullis of `get_wall_for_db`, which the old castle lacks (card C2)
-    // C: dbridge.c destroy_drawbridge
-    fn bridge_drops_its_boulder(&mut self, at: Coord, events: &mut Vec<crate::GameEvent>) {
-        if let Some(boulder) = self.floor_boulder_at(at) {
-            self.obj_extract_self(boulder);
-            self.flooreffects(boulder, at, "fall", events);
         }
     }
 

@@ -33,7 +33,8 @@ pub(super) fn is_prefix(key: &str) -> bool {
 
 /// The commands of the driver, not of the hero: the world takes the lines.
 pub(super) fn is_setup(cmd: &str) -> bool {
-    ["mkmon ", "monset ", "hungry "]
+    // ^F is the debug mode's map of the level
+    ["mkmon ", "monset ", "hungry ", "key ^F"]
         .iter()
         .any(|p| cmd.starts_with(p))
 }

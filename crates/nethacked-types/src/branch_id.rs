@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-/// Canonical NetHack dungeon branch taxonomy.
+/// The dungeons of the game, each with C's `dnum` (dat/dungeon.lua).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum BranchId {
     DungeonsOfDoom = 0,
@@ -15,16 +15,11 @@ pub enum BranchId {
     /// The endgame: C's Elemental Planes, the Astral Plane the last of them.
     ElementalPlanes = 7,
     Tutorial = 8,
-    /// A level of the Dungeons of Doom in C, its own branch here.
-    RogueLevel = 9,
-    /// Three levels of Gehennom in C, their own branch here.
-    WizardsTower = 10,
 }
 
 impl BranchId {
-    /// Every branch in the order of its number, `branch as u8`: C's `dnum`
-    /// but for the two the engine has that C does not.
-    pub const ALL: [BranchId; 11] = [
+    /// Every branch in the order of its number, C's `dnum`.
+    pub const ALL: [BranchId; 9] = [
         BranchId::DungeonsOfDoom,
         BranchId::Gehennom,
         BranchId::GnomishMines,
@@ -34,14 +29,5 @@ impl BranchId {
         BranchId::VladsTower,
         BranchId::ElementalPlanes,
         BranchId::Tutorial,
-        BranchId::RogueLevel,
-        BranchId::WizardsTower,
     ];
-}
-
-/// Discrete branch coordinate: (BranchId, LevelWithinBranch).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub struct BranchCoord {
-    pub branch: BranchId,
-    pub depth: usize,
 }

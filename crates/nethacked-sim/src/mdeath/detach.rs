@@ -4,7 +4,6 @@
 use nethacked_arena::{ActorId, MApType, MON_DETACH};
 use nethacked_data::mondata;
 use nethacked_data::monsters::MonsterSound;
-use nethacked_types::BranchId;
 
 use crate::events::GameEvent;
 use crate::mkobj::species::Mndx;
@@ -79,7 +78,7 @@ impl SimulationWorld {
         if self.arena.actors[mon].mon.wormno != 0 {
             self.wormgone(mon); // C: mon.c m_detach
         }
-        if self.current_branch == BranchId::ElementalPlanes {
+        if self.in_endgame() {
             self.arena.actors[mon].mon.mstate |= MON_ENDGAME_FREE;
         }
         // C impossible() if it is already detached

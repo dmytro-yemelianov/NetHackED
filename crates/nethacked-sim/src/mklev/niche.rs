@@ -133,10 +133,9 @@ impl SimulationWorld {
             if self.rn2(3) != 0 {
                 let ptr = self.mkclass('@', ClassPick::default());
                 // C passes TRUE for the flags, which is CORPSTAT_FEMALE, not CORPSTAT_INIT
-                let init = self.made_dungeon().is_none();
                 let flags = CorpstatFlags {
-                    init,
-                    spe: i8::from(!init),
+                    init: false,
+                    spe: 1,
                 };
                 self.mkcorpstat(K::CORPSE, None, ptr, Some(niche), flags);
             }

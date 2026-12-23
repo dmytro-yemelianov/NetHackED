@@ -22,6 +22,7 @@ pub use naming::NameWhat;
 pub mod objnam;
 mod pager;
 mod religion;
+pub mod stairs;
 mod status;
 mod weapon_prompts;
 mod weapons;
@@ -36,6 +37,7 @@ pub use gait::Gait;
 pub use hero::{StairPassage, StickyEscape};
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
+pub use monster_lines::Warmth;
 pub use monster_lines::{next_boulder, BarSound, BoulderPlug, GateStr, Muffled, PastBoulder};
 pub use monster_lines::{AdjPit, DigDone, DigFail, DigTarget, Fumble, GraveFind, Swing};
 pub use monster_lines::{
@@ -505,14 +507,10 @@ pub fn t_branch(branch: BranchId, locale: Locale) -> &'static str {
         (BranchId::ElementalPlanes, Locale::Uk) => "Астральний План",
         (BranchId::Quest, Locale::En) => "The Quest",
         (BranchId::Quest, Locale::Uk) => "Завдання Героя",
-        (BranchId::WizardsTower, Locale::En) => "Wizard's Tower",
-        (BranchId::WizardsTower, Locale::Uk) => "Вежа Чарівника",
         (BranchId::VladsTower, Locale::En) => "Vlad's Tower",
         (BranchId::VladsTower, Locale::Uk) => "Вежа Влада",
         (BranchId::FortLudios, Locale::En) => "Fort Ludios",
         (BranchId::FortLudios, Locale::Uk) => "Форт Лудіос",
-        (BranchId::RogueLevel, Locale::En) => "Rogue Level",
-        (BranchId::RogueLevel, Locale::Uk) => "Рівень Rogue",
         (BranchId::Tutorial, Locale::En) => "The Tutorial",
         (BranchId::Tutorial, Locale::Uk) => "Навчання",
     }
@@ -698,13 +696,6 @@ impl Messages {
         match locale {
             Locale::En => format!("*SNICKER-SNACK!* Vorpal Blade decapitates {target}!"),
             Locale::Uk => format!("*ХНИК-СНИК!* Гостросічний меч стинає голову {target}!"),
-        }
-    }
-
-    pub fn drawbridge_collapse(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "The striking ray shatters the drawbridge! It collapses into the moat!",
-            Locale::Uk => "Промінь удару трощить підйомний міст! Він падає у рів з водою!",
         }
     }
 
@@ -1028,104 +1019,6 @@ impl Messages {
         }
     }
 
-    pub fn enter_sokoban(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You step into the legendary Sokoban puzzle maze! Boulders and pits line the corridors.",
-            Locale::Uk => "Ви ступаєте у легендарний лабіринт головоломок Сокобан! Валуни та ями перекривають коридори.",
-        }
-    }
-
-    pub fn enter_minetown(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "Welcome to Minetown! Bustling shops and an ancient sanctuary stand before you.",
-            Locale::Uk => "Ласкаво просимо до Шахтарського містечка! Перед вами гамірні крамниці та стародавнє святилище.",
-        }
-    }
-
-    pub fn reach_mines_end(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => {
-                "You reach Mines' End! A legendary luckstone rests in the deepest shrine."
-            }
-            Locale::Uk => {
-                "Ви досягли Кінця Шахт! Легендарний камінь удачі спочиває у найглибшому святилищі."
-            }
-        }
-    }
-
-    pub fn descend_gnomish_mines(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You descend into the rugged, dark caverns of the Gnomish Mines.",
-            Locale::Uk => "Ви спускаєтеся в суворі темні печери Гном'ячих Шахт.",
-        }
-    }
-
-    pub fn cross_valley_of_dead(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You cross into the gloomy, desolate Valley of the Dead...",
-            Locale::Uk => "Ви переходите у похмуру, спустошену Долину Мертвих...",
-        }
-    }
-
-    pub fn reach_bottom_gehennom(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You reach the infernal bottom of Gehennom. A cryptic vibration resonates beneath the stone.",
-            Locale::Uk => "Ви дісталися пекельного дна Геєнни. Таємнича вібрація відлунює з-під каменю.",
-        }
-    }
-
-    pub fn enter_moloch_sanctum(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You enter Moloch's Sanctum! Rivers of boiling lava surround the unholy high altar!",
-            Locale::Uk => "Ви входите до Святилища Молоха! Річки киплячої лави оточують нечестивий верховний вівтар!",
-        }
-    }
-
-    pub fn delve_gehennom(depth: usize, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!(
-                "You delve through the fiery, twisting corridors of Gehennom (level {depth})."
-            ),
-            Locale::Uk => {
-                format!("Ви пробираєтеся крізь вогняні звивисті коридори Геєнни (рівень {depth}).")
-            }
-        }
-    }
-
-    pub fn enter_quest_sanctuary(leader: &str, home_desc: &str, locale: Locale) -> String {
-        let leader = tn(leader, locale);
-        match locale {
-            Locale::En => format!("You enter the Sanctuary of {leader}: '{home_desc}'."),
-            Locale::Uk => format!("Ви входите до Святилища {leader}: '{home_desc}'."),
-        }
-    }
-
-    pub fn labyrinth_quest_trial(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You navigate the treacherous labyrinth of the Quest trial.",
-            Locale::Uk => "Ви блукаєте небезпечним лабіринтом випробування Завдання.",
-        }
-    }
-
-    pub fn arrive_quest_nemesis(goal_desc: &str, nemesis_name: &str, locale: Locale) -> String {
-        let nemesis_name = tn(nemesis_name, locale);
-        match locale {
-            Locale::En => format!("You arrive at the inner sanctum: {goal_desc}! {nemesis_name} glares at you with burning hatred!"),
-            Locale::Uk => format!("Ви прибуваєте до внутрішнього святилища: {goal_desc}! {nemesis_name} люто витріщається на вас з палаючою ненавистю!"),
-        }
-    }
-
-    pub fn amulet_cosmic_radiance(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => {
-                "A primordial cosmic radiance emanates from the deepest chamber of this floor..."
-            }
-            Locale::Uk => {
-                "Первісне космічне сяйво випромінюється з найглибшої кімнати цього рівня..."
-            }
-        }
-    }
-
     pub fn portal_moloch_sanctum(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "You step through the subterranean portal into Moloch's Sanctum!",
@@ -1140,26 +1033,10 @@ impl Messages {
         }
     }
 
-    pub fn enter_branch(branch: &str, level: usize, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("You enter the {branch} branch (level {level})."),
-            Locale::Uk => format!("Ви входите до відгалуження {branch} (рівень {level})."),
-        }
-    }
-
     pub fn mysterious_force_surrounds(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "A mysterious force momentarily surrounds you...",
             Locale::Uk => "Таємнича сила на мить огортає вас...",
-        }
-    }
-
-    pub fn mysterious_force_pushes(depth: usize, locale: Locale) -> String {
-        match locale {
-            Locale::En => {
-                format!("An eldritch Mysterious Force pushes you downward to level {depth}!")
-            }
-            Locale::Uk => format!("Потойбічна Таємнича Сила штовхає вас униз на рівень {depth}!"),
         }
     }
 
@@ -1369,15 +1246,6 @@ impl Messages {
             (Locale::En, true) => format!("high altar to {god} ({align})"),
             (Locale::Uk, false) => format!("вівтар {god} ({align})"),
             (Locale::Uk, true) => format!("високий вівтар {god} ({align})"),
-        }
-    }
-
-    /// C `stairs_description` of the first level's up stairs (the hero
-    /// without the Amulet).
-    pub fn stairs_out_of_dungeon(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "staircase up out of the dungeon",
-            Locale::Uk => "сходи нагору геть із підземелля",
         }
     }
 
@@ -1786,7 +1654,7 @@ mod tests {
     fn test_i18n_messages() {
         assert!(Messages::welcome(Locale::Uk).contains("Lean 4"));
         assert!(Messages::attack_hit("Варвар", "гоблін", 12, Locale::Uk).contains("12 шкоди"));
-        assert!(Messages::drawbridge_collapse(Locale::Uk).contains("підйомний міст"));
+        assert!(Messages::drawbridge_falls(false, None, Locale::Uk).contains("ідйомний міст"));
         assert!(Messages::vorpal_decapitate("Дракон", Locale::Uk).contains("Гостросічний меч"));
         assert!(Messages::ascension_victory(Alignment::Neutral, Locale::Uk).contains("безсмертя"));
         assert!(Messages::prayer_timeout(Locale::Uk).contains("блискавка"));

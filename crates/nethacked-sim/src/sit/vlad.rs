@@ -4,7 +4,7 @@ use nethacked_arena::{DLevel, ItemLocation};
 use nethacked_data::mondata::is_vampire;
 use nethacked_data::{ItemKindId as K, Prop};
 use nethacked_i18n::ThroneLine as Line;
-use nethacked_types::{BranchId, Buc, Coord, ItemClass, Tile};
+use nethacked_types::{Buc, Coord, ItemClass, Tile};
 
 use crate::end::Killer;
 use crate::events::GameEvent;
@@ -38,8 +38,7 @@ impl SimulationWorld {
                 // level teleport to Vibrating Square level
                 let mut vs_level = DLevel::default();
                 self.find_hell(&mut vs_level);
-                let hell = BranchId::ALL[vs_level.dnum as usize];
-                vs_level.dlevel = self.dunlevs_in_dungeon(hell) as i16 - 1;
+                vs_level.dlevel = self.dungeon.dunlevs_in_dungeon(vs_level) - 1;
                 if self.hero_has_amulet() {
                     say(events, Line::Disoriented.text(loc));
                 } else {

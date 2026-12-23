@@ -27,6 +27,7 @@ mod corpse_recipe_attachment;
 mod corpse_revival_tests;
 mod corpse_transfer_tests;
 mod creation_sites_tests;
+mod cutover_tests;
 mod death_tests;
 mod delayed_killer_tests;
 mod dig_falls_tests;

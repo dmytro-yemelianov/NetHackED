@@ -98,11 +98,7 @@ fn death_break(dpx: &[char]) -> usize {
 
 /// C `really_done`'s dungeon number of a branch (`dungeon.lua` order).
 pub(crate) fn dnum(branch: BranchId) -> i32 {
-    match branch {
-        BranchId::RogueLevel => BranchId::DungeonsOfDoom as i32,
-        BranchId::WizardsTower => BranchId::Gehennom as i32,
-        _ => branch as i32,
-    }
+    branch as i32
 }
 
 pub(crate) fn is_female(w: &SimulationWorld) -> bool {

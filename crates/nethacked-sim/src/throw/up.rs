@@ -252,7 +252,7 @@ impl SimulationWorld {
     }
 
     /// An object lands at the hero's feet, or in the engulfer she is inside.
-    // not modelled: u.uinwater (M6b)
+    // not modelled: u.uinwater (M6c)
     // C: dothrow.c hitfloor
     pub(crate) fn hitfloor(&mut self, obj: ItemId, verbosely: bool, events: &mut Vec<GameEvent>) {
         let here = self.hero_coord();

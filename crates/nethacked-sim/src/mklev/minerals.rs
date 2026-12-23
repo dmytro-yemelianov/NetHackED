@@ -84,9 +84,7 @@ impl SimulationWorld {
     fn no_minerals_here(&self) -> bool {
         let uz = self.u_uz();
         let rogue = self.is_rogue_level();
-        let oracle = self
-            .made_dungeon()
-            .is_some_and(|d| d.is_level(uz, d.topology.oracle_level));
+        let oracle = self.at_level(self.dungeon.topology.oracle_level);
         let special = |sp: &SLevel| !oracle && (!self.In_mines(uz) || sp.flags.town);
         self.inhell()
             || self.In_V_tower(uz)

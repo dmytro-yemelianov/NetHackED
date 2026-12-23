@@ -1,11 +1,11 @@
 //! What an ordinary room holds beside its random objects (C mklev.c `fill_ordinary_room`):
 //! its gold, statue and box, the food on the level of the Mines' stairs and the supply chest.
 
-use super::room_item_tests::{bare_room, objects, one_square, tape, SQUARE};
+use super::room_item_tests::{bare_room, made, objects, one_square, tape, SQUARE};
 use super::*;
 use nethacked_arena::ItemRecord;
-use nethacked_data::{ItemKindId as K, ObjIdx};
-use nethacked_types::{Buc, ItemClass};
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId, ObjIdx};
+use nethacked_types::{Buc, ItemClass, Tile};
 
 type Draws = [(&'static str, i64, i64)];
 
@@ -106,7 +106,18 @@ fn a_rooms_box_is_large_twice_as_often_as_a_chest() {
 // C: mklev.c fill_ordinary_room (bonus_items)
 #[test]
 fn the_level_of_the_mines_stairs_has_food() {
-    let depth = nethacked_core::branch::branch_entrance_depth(BranchId::GnomishMines);
+    let mut w = one_square(Tile::Room);
+    made::made(&mut w);
+    let mines = BranchId::GnomishMines as i16;
+    let to_mines = |b: &&crate::dungeon::Branch| b.end2.dnum == mines;
+    let depth = w
+        .dungeon
+        .branches
+        .iter()
+        .find(to_mines)
+        .unwrap()
+        .end1
+        .dlevel as usize;
     let picks: [(&Draws, K); 3] = [
         (&[("rn2", 5, 2)], K::FOOD_RATION),
         (&[("rn2", 5, 3), ("rn2", 2, 1)], K::CRAM_RATION),
@@ -118,7 +129,7 @@ fn the_level_of_the_mines_stairs_has_food() {
         draws.extend(pick);
         // two of it (mksobj_init); the room may have a box beside it
         draws.extend([IDENT, ("rn2", 6, 0), ("rn2", 2, 1)]);
-        let made = filled(one_square(Tile::Room), depth, true, &draws);
+        let made = filled(w.clone(), depth, true, &draws);
         assert_eq!(made.kinds(), [kind]);
         assert_eq!(made.items[0].1.quantity, 2);
     }

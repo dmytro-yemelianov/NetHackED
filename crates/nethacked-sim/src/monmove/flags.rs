@@ -7,7 +7,7 @@ use nethacked_arena::ActorId;
 use nethacked_data::mondata::*;
 use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::{ItemKindId as K, MonsterSound, MonsterSpeciesId as M, Prop};
-use nethacked_types::{AttackType, BranchId, DamageType};
+use nethacked_types::{AttackType, DamageType};
 
 use crate::monmove::resist::dmgtype;
 use crate::progress::A_CHA;
@@ -144,7 +144,7 @@ impl SimulationWorld {
     /// the hero that it would rather have a weapon.
     // C: mon.c mon_allowflags
     pub(super) fn may_tunnel(&self, mon: ActorId, mdat: &MonsterDef) -> bool {
-        if !tunnels(mdat) || self.current_branch == BranchId::RogueLevel {
+        if !tunnels(mdat) || self.is_rogue_level() {
             return false;
         }
         let m = &self.arena.actors[mon];
@@ -212,7 +212,7 @@ impl SimulationWorld {
         {
             return PoisonGas::Ok;
         }
-        // not modelled: the Plane of Water, where all are under water (M6b)
+        // not modelled: the Plane of Water, where all are under water (M6c)
         if mdat.glyph == ';' && self.is_pool(self.arena.actors[mon].coord) {
             return PoisonGas::Ok;
         }

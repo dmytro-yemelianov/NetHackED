@@ -442,6 +442,11 @@ pub(super) fn compare_mon(got: &Fields, want: &Fields) -> Vec<String> {
         let same = match (is_zero(&masked(g)) && is_zero(&masked(w)), k.as_str()) {
             (true, _) => true,
             (_, "edog") => g == w,
+            // a trace older than the shops' milestone tells part of a shopkeeper
+            (_, "eshk") => match (g.as_object(), w.as_object()) {
+                (Some(g), Some(w)) => w.iter().all(|(k, v)| g.get(k) == Some(v)),
+                _ => false,
+            },
             _ => masked(g) == masked(w),
         };
         if !same {

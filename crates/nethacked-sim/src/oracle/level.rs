@@ -162,7 +162,10 @@ impl Loader {
                 self.floor = ids.filter_map(|w| w.parse().ok()).collect();
             }
             // C: mklev.c add_door; svd.doors
-            Some("doors") => self.world.level.doors = doors_of(&line.words),
+            Some("doors") => {
+                self.half_told = false;
+                self.world.level.doors = doors_of(&line.words);
+            }
             // C: decl.h updest, dndest; absent from a trace older than Y2
             Some("dest") => {
                 let level = &mut self.world.level;
@@ -213,17 +216,8 @@ impl Loader {
             "the engine's level is {COLNO} by {ROWNO}"
         );
         // `nroom` is the count of the `room` lines. The rest has no place in the engine:
-        // ledger: save keys (M6b); special: which special level (C1 C3 N1 must add it,
-        // do_name.c:988, makemon.c:168); flags: rndmongen (C1 makemon.c:1168) and the other
-        // switches of levelflags that LevelFlags has no field for; dnum, dlevel: as the
-        // hero's (M6b).
-        for k in [
-            "ledger",
-            "flags (nommap, is_maze_lev, rndmongen, deathdrops, noautosearch, fumaroles, stormy, debug_mongen)",
-            "special",
-            "dnum",
-            "dlevel",
-        ] {
+        // the dungeon of a level trace says them (oracle/levels/dungeon.rs)
+        for k in ["ledger", "special", "dnum", "dlevel"] {
             self.skip("level", k);
         }
     }
@@ -287,11 +281,7 @@ impl Loader {
         } else {
             self.world.level.stairs_down = c;
         }
-        // a staircase has no destination in the engine: mon_arrive dog.c:512-524 (P),
-        // makemon_rnd_goodpos makemon.c:1119 (C1); ladders and `traversed`: M6b
-        for k in ["to", "traversed", "ladder"] {
-            self.skip("level", &format!("stair.{k}"));
-        }
+        self.world.level.stairs.push(super::levels::stair(line));
     }
 
     /// The model of a square: the planes of its row under the fields of its
@@ -396,7 +386,12 @@ pub fn sq_diff(w: &SimulationWorld, c: Coord, model: &Fields) -> Vec<String> {
     let mut out = Vec::new();
     let up = c == w.level.stairs_up;
     let want = tile_of_model(model, up);
-    if &want != w.level.get_tile(c) {
+    // a branch's stairs are C's STAIRS: where they lead is said by the `level stair` lines
+    let has = match *w.level.get_tile(c) {
+        Tile::BranchStairs { up, .. } => Tile::Stairs { up },
+        ref tile => tile.clone(),
+    };
+    if want != has {
         out.push("typ".into());
     }
     if int(&got, "lit") != int(model, "lit") {

@@ -119,7 +119,6 @@ pub mod worm;
 pub mod worn;
 
 pub use actions::items::{is_fake_amulet, is_real_amulet, normalize_wish_name};
-pub use actions::stairs::{clamp_mysterious_force, SANCTUM_DEPTH};
 pub use attributes::{attr_text, Attr};
 pub use discoveries::{DiscoClass, DiscoLine};
 pub use end::{EndHow, EndState, GameEnd, Killer};

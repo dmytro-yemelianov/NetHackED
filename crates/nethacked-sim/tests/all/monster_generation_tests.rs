@@ -1,5 +1,7 @@
 //! P10a independent literals/native draw fixtures, released C 16ff5911.
 //! Oracles never call the production HP/level/spawn/placement helpers.
+#[path = "support/made.rs"]
+mod support_made;
 use nethacked_arena::{ActorId, ActorSex, ActorSpecies, ItemLocation};
 use nethacked_core::engraving::{Engraving, EngravingMedium};
 use nethacked_data::{CharacterConfig, MonsterSpeciesId as M, Ruleset};
@@ -198,7 +200,7 @@ fn public_custom_random_sex_then_short_circuit_peace_draw() {
 fn public_exact_stairs_and_owned_boulder_terrain_acceptance() {
     let mut w = world(rules(true, false));
     w.level.stairs_down = DEST;
-    w.level.set_tile(DEST, Tile::Stairs { up: false });
+    support_made::stairs_at(&mut w, DEST, false);
     let id = born(&mut w, DEST).unwrap();
     assert_eq!(w.arena.actors[id].coord, DEST); // no generic stairs rejection
     let boulder = w

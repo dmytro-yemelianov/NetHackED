@@ -7,6 +7,7 @@ use nethacked_i18n::{MonSelfTouch, SelfTouch};
 use nethacked_types::{BranchId, DoorState, Tile, TrapType};
 
 use super::tests::{monster, said, tape, world};
+use crate::actions::stairs::Arrival;
 use crate::end::EndHow;
 use crate::sight::UTrapType;
 use crate::world::SimulationWorld;
@@ -186,7 +187,7 @@ fn a_secret_door_keeps_its_trap_when_it_is_found() {
         }
     }
     // D_NODOOR of the Rogue level has no trap
-    w.current_branch = BranchId::RogueLevel;
+    made::stand_at(&mut w, "rogue");
     w.level.set_tile(east, sdoor(true, true));
     w.cvt_sdoor_to_door(east);
     let (state, trapped) = (DoorState::NoDoor, false);
@@ -282,7 +283,15 @@ fn who_leaves_the_square_leaves_its_trap() {
     w.set_utrap(5, UTrapType::Web);
     // C: do.c:1501, no level is deeper than its dungeon's last
     made::made(&mut w);
-    w.goto_level(BranchId::GnomishMines, 99, true, &mut Vec::new());
+    w.goto_level_by(
+        BranchId::GnomishMines,
+        99,
+        Arrival {
+            at_stairs: true,
+            ..Arrival::default()
+        },
+        &mut Vec::new(),
+    );
     assert_eq!((w.plight.utrap, w.plight.utraptype), (0, UTrapType::None));
     assert_eq!(w.depth, w.dunlevs_in_dungeon(BranchId::GnomishMines));
 }

@@ -33,6 +33,10 @@ fn valkyrie(extra: &[I]) -> SimulationWorld {
         pettype: Default::default(),
     };
     let mut w = SimulationWorld::new_with_character(2, config);
+    // no luck of the kit's draws in the names
+    for item in w.arena.items.values_mut() {
+        item.buc = Buc::Uncursed;
+    }
     w.set_locale(Locale::En);
     // the commands are the subject, not the names: every type is known
     w.discover_all();

@@ -1,6 +1,8 @@
 //! M3 S6: what the hero's load stops (C do.c doup, hack.c pickup_checks
 //! and weight_cap, pickup.c lift_object's question).
 
+#[path = "support/made.rs"]
+mod support_made;
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::{CharacterConfig, ItemKindId as K, RaceId, RoleId};
 use nethacked_sim::{ActionAst, Buc, Coord, GameEvent, Gender, SimulationWorld, Tile, WornMask};
@@ -76,7 +78,7 @@ fn stressed_cannot_climb() {
     // C doup: near_capacity() > SLT_ENCUMBER -> "Your load is too heavy to
     // climb the stairs." and ECMD_TIME.
     let mut w = world();
-    w.level.set_tile(HERE, Tile::Stairs { up: true });
+    support_made::stairs_at(&mut w, HERE, true);
     carry(&mut w, 900);
     // C told her when she took the load up.
     let log = lines(&w.step_player_action(ActionAst::Wait));
@@ -94,7 +96,7 @@ fn stressed_cannot_climb() {
 fn stressed_can_descend() {
     // C dodown has no load check.
     let mut w = world();
-    w.level.set_tile(HERE, Tile::Stairs { up: false });
+    support_made::stairs_at(&mut w, HERE, false);
     carry(&mut w, 900);
     let depth = w.depth;
     let log = lines(&w.step_player_action(ActionAst::Descend));

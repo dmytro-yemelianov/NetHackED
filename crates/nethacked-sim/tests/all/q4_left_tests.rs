@@ -6,7 +6,7 @@ use nethacked_arena::{ActorId, Emin, ItemId, ItemLocation, MSpeed};
 use nethacked_data::{create_item_record, ItemKindId as K, MonsterSpeciesId as M, Prop};
 use nethacked_dungeon::Stairway;
 use nethacked_sim::{ActionAst, Direction, GameEvent, GoldUse, SimulationWorld};
-use nethacked_types::{Buc, Locale, Tile};
+use nethacked_types::{Buc, Locale};
 
 use crate::elements_tests::lines;
 use crate::m5c_query_tests::{at, keeper, priest, scene, spawn};
@@ -256,7 +256,7 @@ fn a_guard_who_is_thrown_gold_says_what_she_still_owes() {
 fn the_wizard_teleports_to_the_up_stairs() {
     let mut w = scene();
     let up = at(60, 10);
-    w.level.set_tile(up, Tile::Stairs { up: true });
+    support_made::stairs_at(&mut w, up, true);
     w.level.stairs_up = up;
     // C stairway_add: the stair up of a level of the main dungeon
     support_made::made(&mut w);

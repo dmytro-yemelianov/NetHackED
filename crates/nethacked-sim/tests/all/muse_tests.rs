@@ -11,6 +11,8 @@ mod one_hero;
 mod pack_hero;
 #[path = "support/replay.rs"]
 mod replay;
+#[path = "support/made.rs"]
+mod support_made;
 
 use std::cell::RefCell;
 use std::collections::VecDeque;
@@ -713,8 +715,8 @@ fn on_stairs(w: &mut SimulationWorld, up: bool, depth: usize) -> ActorId {
     w.depth = depth;
     let orc = orc(w);
     wound(w, orc);
-    w.level
-        .set_tile(Coord::new_unchecked(12, 5), Tile::Stairs { up });
+    let way = Coord::new_unchecked(12, 5);
+    support_made::stairs_at(w, way, up);
     orc
 }
 
@@ -1262,7 +1264,7 @@ fn a_monster_zaps_teleportation_only_when_it_helps_it() {
         }
     };
     let stairs = |w: &mut SimulationWorld, _: ActorId| {
-        w.level.set_tile(hero_at, Tile::Stairs { up: false });
+        support_made::stairs_at(w, hero_at, false);
     };
     assert!(!picks(12, K::WAN_TELEPORTATION, 3, nothing));
     assert!(picks(12, K::WAN_TELEPORTATION, 3, stairs));

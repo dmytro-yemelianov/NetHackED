@@ -274,9 +274,7 @@ pub(super) fn killed<E>(
     let (ctx, monster_ctx) = birth_context(
         actors.actor(player)?.as_ref(),
         clock.turn()?,
-        session.branch,
-        session.level_difficulty,
-        false,
+        session.births,
     );
     let gone = actors.genocide_filter()?;
     if let Some(corpse) = session.ruleset.try_create_initialized_corpse_for_actor(

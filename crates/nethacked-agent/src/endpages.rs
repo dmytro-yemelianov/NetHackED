@@ -2,7 +2,7 @@
 //! enlightenment, vanquished and genocided species, conduct and the dungeon
 //! overview, each as C words it in its final (past tense) form.
 
-use nethacked_core::{builds_up, shown_level};
+use nethacked_arena::DLevel;
 use nethacked_data::get_pantheon_for_role;
 use nethacked_data::roles::race_stats;
 use nethacked_i18n::{an, makeplural, t_align, t_monster, Messages};
@@ -252,43 +252,54 @@ fn here_word(how: EndHow) -> &'static str {
     }
 }
 
-// Stands in for C's overview at the end of a game (M6b): every level the hero has been on, by
-// dungeon; the features C lists per level are not modelled
+/// C `print_mapseen`'s `depthstart`: the Quest and Fort Ludios are told as starting at 1.
+// C: dungeon.c print_mapseen
+fn depthstart(w: &SimulationWorld, dnum: i16) -> i32 {
+    match BranchId::ALL[dnum as usize] {
+        BranchId::Quest | BranchId::FortLudios => 1,
+        _ => w.dungeon.dungeons[dnum as usize].depth_start,
+    }
+}
+
+/// C `print_mapseen`'s heading of dungeon `dnum`.
+// C: dungeon.c print_mapseen
+fn overview_heading(w: &SimulationWorld, dnum: i16) -> String {
+    let def = &w.dungeon.dungeons[dnum as usize];
+    let first = DLevel { dnum, dlevel: 1 };
+    let name = Messages::dungeon_name(i32::from(dnum), w.locale);
+    let number = |dlevel: i16| depthstart(w, dnum) + i32::from(dlevel) - 1;
+    let up = w.builds_up(first);
+    let endgame = dnum == BranchId::ElementalPlanes as i16;
+    let span = if def.dunlev_ureached == def.entry_lev || endgame {
+        None
+    } else if up {
+        Some((number(def.dunlev_ureached), number(def.entry_lev)))
+    } else {
+        Some((number(1), number(def.dunlev_ureached)))
+    };
+    Messages::overview_dungeon(name, span, up, w.locale)
+}
+
+// not modelled: what C lists of each level (M8, interface)
+// C: dungeon.c show_overview
 pub(crate) fn overview_page(w: &SimulationWorld, end: &GameEnd) -> Vec<String> {
-    let loc = w.locale;
-    let here = (dnum(w.current_branch), w.shown_level());
-    let mut seen: Vec<(i32, i32)> = w
-        .stored_levels
-        .iter()
-        .map(|((b, d), _)| (dnum(*b), shown_level(*b, *d)))
+    let here = (w.current_branch as i16, w.depth as i16);
+    let stored = w.stored_levels.iter();
+    let mut seen: Vec<(i16, i16)> = stored
+        .map(|((b, d), _)| (*b as i16, *d as i16))
         .chain([here])
         .collect();
     seen.sort_unstable();
     seen.dedup();
     let mut out = Vec::new();
-    for dn in seen
-        .iter()
-        .map(|(d, _)| *d)
-        .collect::<std::collections::BTreeSet<_>>()
-    {
-        let levels: Vec<i32> = seen
-            .iter()
-            .filter(|(d, _)| *d == dn)
-            .map(|(_, l)| *l)
-            .collect();
-        // C print_mapseen: the name alone while the deepest level reached
-        // is the entry level (the sim enters each dungeon at its first)
-        let (lo, hi) = (levels[0], levels[levels.len() - 1]);
-        let span = (hi != lo).then_some((lo, hi));
-        let up = [BranchId::Sokoban, BranchId::VladsTower]
-            .iter()
-            .any(|b| dnum(*b) == dn && builds_up(*b));
-        let name = Messages::dungeon_name(dn, loc);
-        out.push(Messages::overview_dungeon(name, span, up, loc));
-        for l in levels {
-            let mark = ((dn, l) == here).then(|| here_word(end.how));
-            out.push(Messages::overview_level(l, mark, loc));
+    let mut last = None;
+    for (dnum, dlevel) in seen {
+        if last.replace(dnum) != Some(dnum) {
+            out.push(overview_heading(w, dnum));
         }
+        let mark = ((dnum, dlevel) == here).then(|| here_word(end.how));
+        let level = depthstart(w, dnum) + i32::from(dlevel) - 1;
+        out.push(Messages::overview_level(level, mark, w.locale));
     }
     out
 }

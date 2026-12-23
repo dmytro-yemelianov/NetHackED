@@ -109,6 +109,14 @@ pub(super) fn level_flags(line: &StateLine) -> LevelFlags {
         temperature: n("temperature") as i8,
         nfountains: n("nfountains") as u8,
         nsinks: n("nsinks") as u8,
+        is_maze_lev: on("is_maze_lev"),
+        nommap: on("nommap"),
+        rndmongen: on("rndmongen"),
+        deathdrops: on("deathdrops"),
+        noautosearch: on("noautosearch"),
+        fumaroles: on("fumaroles"),
+        stormy: on("stormy"),
+        premapped: on("premapped"),
         ..LevelFlags::default()
     }
 }
@@ -363,6 +371,7 @@ impl Loader {
     pub(super) fn leave_level(&mut self, next: usize) {
         if std::mem::replace(&mut self.level_loaded, true) && next != self.world.depth {
             self.end_group();
+            self.half_told = true;
             self.world.pack_current_level();
             let key = (self.world.current_branch, next);
             self.world.stored_levels.retain(|(k, _)| *k != key);

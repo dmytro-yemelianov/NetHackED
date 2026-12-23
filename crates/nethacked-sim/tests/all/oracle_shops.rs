@@ -139,7 +139,15 @@ fn every_new_trace_replays_without_a_panic() {
 
 /// The traces that agree with C to their end, and how many commands that is.
 #[rustfmt::skip]
-const WHOLE: [(&str, usize); 25] = [
+const WHOLE: [(&str, usize); 33] = [
+    ("run-bigG", 8),
+    ("run-shift", 8),
+    ("shop-dwarf", 40),
+    ("shop-food", 11),
+    ("shop-general", 11),
+    ("shop-leave", 16),
+    ("shop-pickaxe", 8),
+    ("shop-useup-eat", 10),
     ("run-fork", 19),
     ("run-smallg", 8),
     ("run-travel", 22),
@@ -170,24 +178,16 @@ const WHOLE: [(&str, usize); 25] = [
 /// Of each other trace: the commands that agree with C, what is at the first that does not (the
 /// stub it entered, or a part of the difference's text), and who owns it.
 #[rustfmt::skip]
-const STOPS: [(&str, usize, &str, &str); 21] = [
+const STOPS: [(&str, usize, &str, &str); 13] = [
     ("level-door-01", 0, "\"^V\"", "card L1: the levels of the key ^V"),
     ("level-door-02", 0, "\"^V\"", "card L1: the levels of the key ^V"),
     ("level-door-03", 0, "\"^V\"", "card L1: the levels of the key ^V"),
     ("level-plain-01", 0, "\"^V\"", "card L1: the levels of the key ^V"),
     ("level-plain-02", 0, "\"^V\"", "card L1: the levels of the key ^V"),
     ("level-plain-03", 0, "\"^V\"", "card L1: the levels of the key ^V"),
-    ("run-bigG", 0, "src/makemon/", "M6b, card Q1: sp_lev.c nomongen, a level without random monsters"),
-    ("run-shift", 0, "src/makemon/", "M6b, card Q1: sp_lev.c nomongen, a level without random monsters"),
-    ("shop-dwarf", 11, "src/makemon/", "M6b, card Q1: sp_lev.c nomongen, a level without random monsters"),
-    ("shop-food", 0, "src/makemon/", "M6b, card Q1: sp_lev.c nomongen, a level without random monsters"),
-    ("shop-general", 8, "src/makemon/", "M6b, card Q1: sp_lev.c nomongen, a level without random monsters"),
-    ("shop-leave", 7, "src/makemon/", "M6b, card Q1: sp_lev.c nomongen, a level without random monsters"),
     ("shop-pay-leave", 8, "effects/tele.rs", "M8: the debug mode, in which every scroll of teleportation asks where"),
-    ("shop-pickaxe", 5, "src/makemon/", "M6b, card Q1: sp_lev.c nomongen, a level without random monsters"),
     ("shop-striking", 7, "weffects", "M7: the wand of striking at a door"),
     ("shop-teleport", 8, "effects/tele.rs", "M8: the debug mode, in which every scroll of teleportation asks where"),
-    ("shop-useup-eat", 0, "src/makemon/", "M6b, card Q1: sp_lev.c nomongen, a level without random monsters"),
     ("shop-useup-quaff", 8, "peffect_healing", "M7: the potion of healing"),
     ("shop-useup-zap", 8, "up or down", "M7: a zap downwards"),
     ("temple-cross", 8, "13 draws", "M8: the bones of the hero"),

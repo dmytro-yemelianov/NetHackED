@@ -3,15 +3,16 @@
 //! and Pw part of `u_init.c`, `wizcmds.c wiz_level_change`, and the gain-level
 //! effects of a potion (`potion.c`); the wraith corpse's is in `eat.rs`.
 
-use nethacked_core::branch::exit_branch;
 use nethacked_data::props::intrinsic::{FROMEXPER, FROMOUTSIDE, FROMRACE, INTRINSIC};
 use nethacked_data::roles::{rank_of, role_stats, Advance, LevelAbility};
 use nethacked_data::Prop;
 use nethacked_data::{RaceId, RoleId};
 use nethacked_i18n::Messages;
-use nethacked_types::{BranchCoord, BranchId, Buc, LARGEST_INT, MAXULEV};
+use nethacked_types::{Buc, LARGEST_INT, MAXULEV};
 
+use crate::actions::stairs::goto::Arrival;
 use crate::attributes::Attr;
+use crate::dungeon::branch_level;
 use crate::events::GameEvent;
 use crate::progress::newuexp;
 use crate::props::prop_named;
@@ -373,43 +374,35 @@ impl SimulationWorld {
         }
     }
 
-    /// The cursed potion of gain level: from DL1 nowhere (with the Amulet C
-    /// rises to the Plane of Earth; here, as on the up stairs, the game is
-    /// won), from Sokoban nowhere, else through C's `ceiling()` to the level
-    /// above, landing as C `goto_level` places a hero from below.
-    // C: potion.c peffect_gain_level, dungeon.c Can_rise_up, do.c goto_level
+    /// The cursed potion of gain level: through C's `ceiling()` to the level above, where one can
+    /// rise. With the Amulet C rises from the first level to the Plane of Earth; here, as on the
+    /// up stairs, the game is won.
+    // C: potion.c peffect_gain_level
     fn rise_through_ceiling(&mut self, events: &mut Vec<GameEvent>) {
-        let _ = self.stairway_find_special_dir(true);
-        let (branch, depth) = (self.current_branch, self.depth);
-        let top = branch == BranchId::DungeonsOfDoom && depth == 1;
-        let above = match branch {
-            _ if top => None,
-            BranchId::Sokoban | BranchId::ElementalPlanes => None,
-            _ if depth > 1 => Some((branch, depth - 1)),
-            BranchId::GnomishMines | BranchId::Gehennom => {
-                exit_branch(BranchCoord { branch, depth }).map(|p| (p.branch, p.depth))
-            }
-            _ => None,
+        let on_lvl_1 = self.on_first_level();
+        let here = self.hero_coord();
+        let rises = match on_lvl_1 {
+            true => self.carries_real_amulet(),
+            false => self.can_rise_up(here),
         };
-        let amulet = top && self.carries_real_amulet();
-        if above.is_none() && !amulet {
+        if !rises {
             return say(events, Messages::uneasy_feeling(self.locale));
         }
-        let here = self.arena.actors.get(self.player_id).map(|p| p.coord);
-        let what = here.map_or("ceiling", |c| self.ceiling(c));
-        say(events, &Messages::rise_through_ceiling(what, self.locale));
-        let Some((to_branch, to_depth)) = above else {
-            return self.ascend(events);
+        let uz = self.u_uz();
+        let newlevel = match on_lvl_1 {
+            true => uz,
+            false => self.dungeon.get_level(uz, self.cur_depth() - 1),
         };
-        self.pack_current_level();
-        (self.current_branch, self.depth) = (to_branch, to_depth);
-        events.extend(self.unpack_or_generate_level(to_branch, to_depth));
-        self.u_on_rndspot(true, false, events); // C goto_level, up
-        let from_depth = depth;
-        events.push(GameEvent::LevelChanged {
-            from_depth,
-            to_depth,
-        });
+        if !on_lvl_1 && newlevel == uz {
+            return say(events, Messages::it_tasted_bad(self.locale));
+        }
+        let what = self.ceiling(here);
+        say(events, &Messages::rise_through_ceiling(what, self.locale));
+        if on_lvl_1 {
+            return self.ascend(events);
+        }
+        let (branch, depth) = branch_level(newlevel);
+        self.goto_level_by(branch, depth, Arrival::default(), events);
     }
 
     fn carries_real_amulet(&self) -> bool {
