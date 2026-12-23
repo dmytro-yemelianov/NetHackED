@@ -4,7 +4,7 @@
 @state
 @lua -
 @themerm Huge room with another room inside
-@want \A(?!.*^level mark enter)(?=.*^level mark end)
+@want \A(?!.*^level mark enter)(?=.*^level mark end)(?=.*^msg oracle kit: themed room made$)
 @retry 60
 @cap 170
 @reseed

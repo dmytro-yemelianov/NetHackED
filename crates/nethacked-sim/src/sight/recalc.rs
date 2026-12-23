@@ -36,7 +36,17 @@ impl SimulationWorld {
             return;
         }
         self.vision = self.view_from_here();
+        self.see_sides(&self.vision.cansee.clone());
         self.notice_all_mons(true, &mut Vec::new()); // vision.c:856
+    }
+
+    /// A restored game's view: a full recalculation is due (restore.c
+    /// `dorecover`), and until it comes the readers have the view as it is.
+    // C: restore.c dorecover
+    pub(crate) fn vision_recalc_due(&mut self) {
+        self.vision = self.view_from_here();
+        self.vision.full_recalc = true;
+        self.notice_all_mons(true, &mut Vec::new());
     }
 
     /// C `newsym` of each square the hero's step brings into view

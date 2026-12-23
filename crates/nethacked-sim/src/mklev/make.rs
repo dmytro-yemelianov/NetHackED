@@ -86,6 +86,17 @@ impl SimulationWorld {
             room_threshold += 1;
         }
         self.mk_special_room(u_depth, room_threshold, events);
+        self.place_branch_and_fill(branchp, events);
+    }
+
+    /// `makelevel` from `skip0` (mklev.c:1387-1413): the branch's stairs and what is in each
+    /// room. The replay of a Rogue level comes in here too.
+    // C: mklev.c makelevel
+    pub(crate) fn place_branch_and_fill(
+        &mut self,
+        branchp: Option<BranchId>,
+        events: &mut Vec<GameEvent>,
+    ) {
         let prevstairs = self.level.stairs.len();
         self.place_branch(branchp, Coord::new_unchecked(0, 0));
         let uz = self.u_uz();
@@ -111,9 +122,8 @@ impl SimulationWorld {
     }
 
     /// C `level_finalize_topology()`: the level made, its rooms numbered on the map.
-    // not modelled: set_wall_state, the look of the walls (M8)
     // C: mklev.c level_finalize_topology
-    fn level_finalize_topology(&mut self) {
+    pub(crate) fn level_finalize_topology(&mut self) {
         self.bound_digging();
         self.mineralize(-1, -1, -1, -1, false);
         self.in_mklev = false;
@@ -121,6 +131,7 @@ impl SimulationWorld {
         for i in 0..self.level.rooms.len() {
             self.topologize(i);
         }
+        self.set_wall_state();
         for room in &mut self.level.rooms {
             room.orig_rtype = room.rtype;
         }

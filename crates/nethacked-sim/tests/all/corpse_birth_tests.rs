@@ -199,6 +199,7 @@ fn public_death_captures_actual_cancelled_troll_and_replays_full_save_cache_rng(
         sim.level
             .set_tile(sim.level.stairs_down, Tile::Stairs { up: false });
         sim.arena.actors[sim.player_id].coord = sim.level.stairs_down;
+        sim.vision_recalc(); // she was put there by hand
         sim.step_player_action(ActionAst::Descend);
         assert!(matches!(
             sim.object_timers.entries()[0].target,

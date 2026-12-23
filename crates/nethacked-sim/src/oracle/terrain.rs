@@ -4,7 +4,7 @@
 
 use nethacked_dungeon::level::{LevelFlags, SqRoom};
 use nethacked_dungeon::region::{NhRect, NhRegion};
-use nethacked_dungeon::{W_NONDIGGABLE, W_NONPASSWALL};
+use nethacked_dungeon::{WM_MASK, W_NONDIGGABLE, W_NONPASSWALL};
 use nethacked_types::{Coord, Tile};
 use serde_json::{json, Value};
 
@@ -19,6 +19,8 @@ use crate::world::SimulationWorld;
 /// the squares whose `flags` are `wall_info` (sp_lev.c sel_set_wall_property).
 const TREE: i64 = 13;
 const IRONBARS: i64 = 22;
+/// C rm.h `SDOOR`, whose `flags` hold a wall mode beside the door's mask.
+const SDOOR: i64 = 14;
 
 /// The [`SqRoom`] of a square's model.
 // C: rm.h struct rm roomno, edge, horizontal, wall_info, candig
@@ -26,6 +28,8 @@ pub(super) fn sq_room_of(model: &Fields) -> SqRoom {
     let typ = int(model, "typ");
     let wall = typ <= i64::from(DBWALL) || typ == TREE || typ == IRONBARS;
     let bit = |b: i64| wall && int(model, "flags") & b != 0;
+    let has_mode = typ <= i64::from(DBWALL) || typ == SDOOR;
+    let mode = int(model, "flags") as u8 & WM_MASK;
     SqRoom {
         roomno: int(model, "roomno") as u8,
         edge: int(model, "edge") != 0,
@@ -33,6 +37,7 @@ pub(super) fn sq_room_of(model: &Fields) -> SqRoom {
         nondiggable: bit(i64::from(W_NONDIGGABLE)),
         nonpasswall: bit(i64::from(W_NONPASSWALL)),
         candig: int(model, "candig") != 0,
+        wall_mode: if has_mode { mode } else { 0 },
         ..SqRoom::default()
     }
 }

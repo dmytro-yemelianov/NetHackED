@@ -171,6 +171,11 @@ impl Loader {
             }
             Some("regions") => self.level_regions(line),
             Some("timers") => self.level_timers_line(line),
+            // M6b: a level trace's other lines, compared from the line itself (oracle/levels)
+            Some(
+                "mark" | "drawhash" | "dgn" | "flags2" | "exclusion" | "roomx" | "subroom"
+                | "bridge" | "buried",
+            ) => {}
             other => panic!("unknown level line {other:?}"),
         }
     }

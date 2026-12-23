@@ -4,7 +4,7 @@
 @state
 @lua -
 @themermfill Cloud room
-@want \A(?!.*^level mark enter)(?=.*^level mark end)
+@want \A(?!.*^level mark enter)(?=.*^level mark end)(?=.*^msg oracle kit: themed fill made$)
 @retry 60
 @cap 170
 @reseed

@@ -4,7 +4,7 @@
 @state
 @lua -
 @themerm Water-surrounded vault
-@want \A(?!.*^level mark enter)(?=.*^level mark end)
+@want \A(?!.*^level mark enter)(?=.*^level mark end)(?=.*^msg oracle kit: themed room made$)
 @retry 60
 @cap 170
 @reseed

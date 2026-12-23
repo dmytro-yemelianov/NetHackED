@@ -9,7 +9,6 @@ mod leave;
 mod query;
 pub(crate) mod typ;
 mod walk;
-mod wall;
 
 pub use arrive::GuardAsk;
 

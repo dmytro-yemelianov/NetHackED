@@ -300,11 +300,19 @@ fn a_guard_who_goes_takes_his_corridor_and_says_so() {
     );
     w.attach_tape(draws_at(g, &["obj_resists"]));
     let mut ev = Vec::new();
+    let (dug, over) = (Coord::new(25, 3).unwrap(), Coord::new(25, 2).unwrap());
+    w.level.set_seenv(dug, 0xff);
+    w.level.set_seenv(over, 0xff);
     w.mongone(grd, &mut ev);
     assert_eq!(said(&ev), ["The corridor disappears."]);
+    assert_eq!(w.level.seenv(dug), 0, "blackout: seen from itself");
+    let below = 0x10 | 0x20 | 0x40; // SV4, SV5, SV6: seen from the three squares under it
+    assert_eq!(w.level.seenv(over), !below);
     assert_eq!(w.tape_left(), 0);
     assert!(!w.arena.actors[grd].mon.isgd, "for dmonsfree");
-    assert_eq!(*w.level.get_tile(Coord::new(21, 3).unwrap()), Tile::VWALL);
+    let door = Coord::new(21, 3).unwrap();
+    assert_eq!(*w.level.get_tile(door), Tile::VWALL);
+    assert_eq!(w.level.wall_info(door), 2, "C's fakecorr[0].flags");
     for x in 22..=29 {
         assert_eq!(
             *w.level.get_tile(Coord::new(x, 3).unwrap()),

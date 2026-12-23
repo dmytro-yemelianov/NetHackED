@@ -16,14 +16,14 @@ The board of M6a is in the git history (`00ea4416`); its reports are in `~/.cach
 | X0 | sim | Sonnet | merged | 70b8ce04 | 11 wall types, bridges, altars and dungeon numbers as in C; no golden moved |
 | X1 | sim | Sonnet | merged | | wave 0, after X0 |
 | O1 | oracle | Sonnet | merged | 0e539fc2 | 229 traces of the dungeon and its levels, 4 of the overview; 298 of the 409 functions reached |
-| X2 | oracle | Sonnet | running | | wave 0, after X1 |
+| X2 | oracle | Sonnet | merged | | wave 0, after X1 |
 | G1 | glue | Opus | merged | | wave 0, after X1's commit |
-| D1 → R1 | dungeon | Opus | waits | | wave 1 |
-| S2 | sim | Opus | running | | wave 1: the look of walls, found by X0 |
+| D1 → R1 | dungeon | Opus | running | | wave 1 |
+| S2 | sim | Opus | merged | | wave 1: the look of walls, found by X0 |
 | E1 | select | Opus | running | | wave 1 |
-| L1 → L4 | level | Opus | waits | | wave 1 |
+| L1 → L4 | level | Opus | running | | wave 1 |
 | L2 | map | Opus | running | | wave 1 |
-| L3 | thing | Opus | waits | | wave 1 |
+| L3 | thing | Opus | running | | wave 1 |
 | M1 → M2 | maze | Opus | waits | | wave 1 |
 | I1 | fix | Sonnet | waits | | gate 1 |
 | C1 | sim | Sonnet | waits | | wave 2 |

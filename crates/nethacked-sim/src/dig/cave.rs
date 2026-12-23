@@ -57,6 +57,8 @@ impl SimulationWorld {
         } else if *tile == Tile::Room {
             return;
         }
+        self.level.set_seenv(at, 0);
+        self.level.set_wall_info(at, 0); // C's doormask
         self.level.set_lit(at, !rockit); // dist < 3 always holds
         let new = if rockit { Tile::Stone } else { Tile::Room };
         self.level.set_tile(at, new);

@@ -15,6 +15,7 @@ use crate::props::effects::dist2;
 use crate::throw::flight::closed_door;
 use crate::throw::zap_pos;
 use crate::vault::typ::{is_room, is_wall, tile_of, typ_of, DOOR};
+use crate::walls::SVALL;
 use crate::world::{say, SimulationWorld};
 
 // C shk.c:4590-4592.
@@ -192,6 +193,7 @@ impl SimulationWorld {
             tile_of(dam.typ, dam.flags)
         };
         self.level.set_tile(at, mended);
+        self.set_rm_flags(at, dam.flags);
         if let Some(litter) = self.litter_getpos(at, shkp) {
             self.litter_scatter(&litter, at, shkp, events);
         }
@@ -200,7 +202,7 @@ impl SimulationWorld {
         if catchup {
             return 1; // repair occurred while off level so no messages
         }
-        self.repair_lines(shkp, dam.typ, seeit, events);
+        self.repair_lines(shkp, dam, seeit, events);
         if stop_picking {
             self.stop_occupation(events);
         }
@@ -209,11 +211,18 @@ impl SimulationWorld {
 
     /// What the hero notices of a wall or a door that is mended (shk.c:4821-4836).
     // C: shk.c repair_damage
-    fn repair_lines(&mut self, shkp: ActorId, typ: i8, seeit: bool, events: &mut Vec<GameEvent>) {
-        let loc = self.locale;
+    fn repair_lines(
+        &mut self,
+        shkp: ActorId,
+        dam: &Damage,
+        seeit: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let (loc, typ) = (self.locale, dam.typ);
         if seeit {
             if is_wall(typ) {
-                // not modelled: levl[x][y].seenv = SVALL: no `seenv` (M8)
+                // player sees actual repair process, so KNOWS it's a wall
+                self.level.set_seenv(dam.place, SVALL);
                 say(events, Messages::shk_wall_closes_up(loc));
             } else if typ == DOOR {
                 say(events, Messages::shk_door_reappears(loc));

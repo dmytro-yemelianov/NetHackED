@@ -38,31 +38,32 @@ level dgn dungeon 8 name="The Tutorial" proto="" fill="" themes="" flags=132 ent
 level dgn branches list=[[6,2,0,1,7,5,1],[1,0,0,4,2,1,0],[3,0,0,10,4,4,1],[2,3,0,16,3,1,0],[0,1,0,25,1,1,0],[5,0,1,13,6,3,1],[4,3,9,20,5,1,0]]
 level dgn levels list=[["oracle",0,9,0,32],["bigrm",0,11,13,0],["rogue",0,15,0,8],["medusa",0,24,4,16],["castle",0,25,0,0],["valley",1,1,0,0],["asmodeus",1,3,0,0],["juiblex",1,4,0,0],["baalz",1,8,0,0],["wizard1",1,12,0,0],["wizard2",1,13,0,0],["wizard3",1,14,0,0],["orcus",1,15,0,0],["fakewiz2",1,18,0,0],["fakewiz1",1,19,0,0],["sanctum",1,22,0,0],["minetn",2,4,7,1],["minend",2,9,3,0],["Val-strt",3,1,0,0],["Val-loca",3,3,0,0],["Val-goal",3,6,0,0],["soko1",4,1,2,0],["soko2",4,2,2,0],["soko3",4,3,2,0],["soko4",4,4,2,0],["knox",5,1,0,0],["tower1",6,1,0,0],["tower2",6,2,0,0],["tower3",6,3,0,0],["astral",7,1,0,0],["water",7,2,0,0],["fire",7,3,0,0],["air",7,4,0,0],["earth",7,5,0,0],["dummy",7,6,0,0],["tut-1",8,1,0,16],["tut-2",8,2,0,16]]
 cmd mklv The_Dungeons_of_Doom 6
-level drawhash n=100 hash=0xa4f493f0bec7878d
-level drawhash n=100 hash=0xc2623db1cfb70c58
-level drawhash n=100 hash=0x11e5c0274a2e4725
-level drawhash n=100 hash=0xf524d5c798722766
-level drawhash n=100 hash=0xd84e9442fbaf3a7e
-level drawhash n=100 hash=0xbffce3d44fbbe0ef
-level drawhash n=100 hash=0xd869924ee76ce1dd
-level drawhash n=100 hash=0xdce5e10d20a4f543
-level drawhash n=100 hash=0x0159d3b7fd00cdb8
-level drawhash n=100 hash=0xe5f8c52bc55c86d0
-level drawhash n=100 hash=0x94a514cae6847c45
-level drawhash n=100 hash=0xf435ba5e0a6b9a46
-level drawhash n=100 hash=0xb64431089540c62a
-level drawhash n=100 hash=0xbebf2b085601dd6d
-level drawhash n=100 hash=0x988bf6406ec324f4
-level drawhash n=100 hash=0xcd6d1093872ad2ca
-level drawhash n=100 hash=0xe64c003812705ee3
-level drawhash n=100 hash=0x03c957ae61838fcc
-level drawhash n=100 hash=0xbe02b373b81cf872
-level drawhash n=100 hash=0x0c4309885e9c0da4
-level drawhash n=100 hash=0xebb19b8f82323583
-level drawhash n=100 hash=0x60319dde9461aad6
-level drawhash n=100 hash=0xbe3f8c8b233b46b4
-level drawhash n=100 hash=0xea55155172b59072
-level drawhash n=87 hash=0xd5f70d92abcbf9b2
+rng rn2(3)=2 @getbones bones.c:645
+level drawhash n=100 hash=0x860b45142bfca72b
+level drawhash n=100 hash=0xaf650a2379408ac4
+level drawhash n=100 hash=0x64ec94ddfde63fcd
+level drawhash n=100 hash=0xddee74090b0a9b36
+level drawhash n=100 hash=0x3c47b6c88fc61b5e
+level drawhash n=100 hash=0xb340d79d8906d1ed
+level drawhash n=100 hash=0x460db347cf3eabd2
+level drawhash n=100 hash=0xa4b7db8fedf6d323
+level drawhash n=100 hash=0x5120a2f3c887d023
+level drawhash n=100 hash=0x849478edfaaf28d1
+level drawhash n=100 hash=0x6ff577eb44e7204d
+level drawhash n=100 hash=0x33f6b89d5cd3bed0
+level drawhash n=100 hash=0x694ec22e66cc9a3b
+level drawhash n=100 hash=0x9aa6c4ca7d20850a
+level drawhash n=100 hash=0xa859028fd8271be2
+level drawhash n=100 hash=0x897063b0146ea8ad
+level drawhash n=100 hash=0x60614e619bf0fdf5
+level drawhash n=100 hash=0xc963274d24ba1b6b
+level drawhash n=100 hash=0x184655ab4a5ef548
+level drawhash n=100 hash=0x027398a889bff149
+level drawhash n=100 hash=0xe25c6beeb25819f7
+level drawhash n=100 hash=0x09610f3ae98f069b
+level drawhash n=100 hash=0x2a53a66cf9e2c383
+level drawhash n=100 hash=0x15cbf19743adf279
+level drawhash n=86 hash=0x2a06cbdf3f883db8
 level mark end file=- draws=2487 core=0xe0f1f1307b871725 seed=6638094217301381876 themes=1
 level begin dnum=0 dlevel=6 depth=6 ledger=6 cols=80 rows=21 nroom=7 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":1,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":2,"nsinks":1,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
 level looks 97:99 98:97 99:100 100:98 147:149 149:147 160:161 161:162 162:160 166:169 167:172 168:171 169:167 171:166 172:168 173:179 174:193 175:187 176:185 177:182 179:188 180:197 181:177 182:174 184:191 185:195 186:173 187:194 188:199 189:192 190:184 191:200 192:198 193:175 194:196 195:180 196:190 197:181 198:186 199:176 200:189 202:206 203:208 204:203 206:209 207:210 208:202 209:211 210:204 211:207 297:309 298:311 299:316 300:318 301:297 302:303 303:319 304:312 305:304 306:313 307:299 308:302 309:320 311:321 312:307 313:314 314:306 315:317 316:315 317:305 318:301 319:308 320:298 321:300 323:348 324:358 325:352 326:334 327:331 328:326 329:328 330:325 331:340 332:363 333:359 334:350 335:351 336:329 337:327 338:346 339:342 340:353 341:357 342:332 343:355 345:349 346:335 347:338 348:356 349:360 350:343 351:341 352:337 353:339 354:330 355:354 356:336 357:362 358:345 359:323 360:361 361:347 362:333 363:324 366:373 367:375 368:406 369:388 370:371 371:379 372:404 373:370 375:378 376:391 377:401 378:398 379:369 380:376 381:377 382:400 383:387 384:393 385:392 386:367 387:368 388:402 389:396 390:366 391:386 392:382 393:381 395:397 396:384 397:383 398:399 399:380 400:390 401:389 402:405 403:385 404:403 405:372 406:395 410:430 411:423 412:432 413:429 414:420 416:427 417:428 418:422 419:421 420:411 421:413 422:433 423:431 424:437 425:416 426:418 427:419 428:410 429:435 430:417 431:436 432:424 433:434 434:426 435:425 436:414 437:412 457:443 479:480 480:479
@@ -133,26 +134,27 @@ level roomx 5 needfill=1 needjoining=1 roomnoidx=0
 level roomx 6 needfill=1 needjoining=1 roomnoidx=5
 level buried list=[{"o_id":98,"otyp":438,"quan":9,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1},{"o_id":95,"otyp":438,"quan":30,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1},{"o_id":88,"otyp":464,"quan":1,"spe":0,"corpsenm":0,"owt":1,"known":1,"age":1},{"o_id":86,"otyp":462,"quan":1,"spe":0,"corpsenm":0,"owt":1,"known":1,"age":1},{"o_id":84,"otyp":469,"quan":1,"spe":0,"corpsenm":0,"owt":1,"known":1,"age":1},{"o_id":79,"otyp":438,"quan":36,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1},{"o_id":77,"otyp":438,"quan":26,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1},{"o_id":70,"otyp":438,"quan":2,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1},{"o_id":68,"otyp":467,"quan":1,"spe":0,"corpsenm":0,"owt":1,"known":1,"age":1},{"o_id":63,"otyp":438,"quan":22,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1},{"o_id":61,"otyp":438,"quan":18,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1},{"o_id":60,"otyp":438,"quan":20,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
 cmd mklv The_Dungeons_of_Doom 8
-level drawhash n=100 hash=0x71da39cfadfb1267
-level drawhash n=100 hash=0x119b918c04b78c8e
-level drawhash n=100 hash=0xd1306ede12915ca9
-level drawhash n=100 hash=0xe96aad01923df429
-level drawhash n=100 hash=0x29b0e0a7b6f76a2b
-level drawhash n=100 hash=0x312786d59cfa7617
-level drawhash n=100 hash=0x08511f609a74d998
-level drawhash n=100 hash=0x8594b1d9a71bdb15
-level drawhash n=100 hash=0xe45a8c5922b70f15
-level drawhash n=100 hash=0xcc03c40937f2992b
-level drawhash n=100 hash=0xbd14e69613090563
-level drawhash n=100 hash=0x4c983414131f8689
-level drawhash n=100 hash=0x5b2b416a55a01e03
-level drawhash n=100 hash=0x13c17dea0587861b
-level drawhash n=100 hash=0x534dd9037daa349f
-level drawhash n=100 hash=0x5527de8e6fa564cd
-level drawhash n=100 hash=0x1df0dd0a2f68901b
-level drawhash n=100 hash=0xc1b414ed5f4ab654
-level drawhash n=100 hash=0x988c0c6acc4fa239
-level drawhash n=92 hash=0x96113c011afdb963
+rng rn2(3)=0 @getbones bones.c:645
+level drawhash n=100 hash=0x8bc6125b2706d5ce
+level drawhash n=100 hash=0x71b45aa6b91079e9
+level drawhash n=100 hash=0x04b2e886f9bc3d44
+level drawhash n=100 hash=0xac98f55cbc52a8ad
+level drawhash n=100 hash=0x70e540a872f31e7b
+level drawhash n=100 hash=0x56a80de32535d8ff
+level drawhash n=100 hash=0x93a34f403dfb9eaa
+level drawhash n=100 hash=0x8e080f5e9cf4bdfe
+level drawhash n=100 hash=0xeb1600cbd7141826
+level drawhash n=100 hash=0x1ec64d8295b824cd
+level drawhash n=100 hash=0x205b25f5a3eecd0a
+level drawhash n=100 hash=0xf3d4f73a2b77e586
+level drawhash n=100 hash=0x5622c301aa5e1942
+level drawhash n=100 hash=0x35fff5ac2e5a1a39
+level drawhash n=100 hash=0x55de2ad5944dd1f1
+level drawhash n=100 hash=0xefe49b24a92941d6
+level drawhash n=100 hash=0x850f221ef263c8ba
+level drawhash n=100 hash=0xbd44439e580b0cc9
+level drawhash n=100 hash=0x827300ba1636f59e
+level drawhash n=91 hash=0xf288be49855bd064
 level mark end file=- draws=1994 core=0x5ca2a3c835faaf3e seed=15721628049725348532 themes=1
 level begin dnum=0 dlevel=8 depth=8 ledger=8 cols=80 rows=21 nroom=8 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":1,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":2,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
 level looks 97:99 98:97 99:100 100:98 147:149 149:147 160:161 161:162 162:160 166:169 167:172 168:171 169:167 171:166 172:168 173:179 174:193 175:187 176:185 177:182 179:188 180:197 181:177 182:174 184:191 185:195 186:173 187:194 188:199 189:192 190:184 191:200 192:198 193:175 194:196 195:180 196:190 197:181 198:186 199:176 200:189 202:206 203:208 204:203 206:209 207:210 208:202 209:211 210:204 211:207 297:309 298:311 299:316 300:318 301:297 302:303 303:319 304:312 305:304 306:313 307:299 308:302 309:320 311:321 312:307 313:314 314:306 315:317 316:315 317:305 318:301 319:308 320:298 321:300 323:348 324:358 325:352 326:334 327:331 328:326 329:328 330:325 331:340 332:363 333:359 334:350 335:351 336:329 337:327 338:346 339:342 340:353 341:357 342:332 343:355 345:349 346:335 347:338 348:356 349:360 350:343 351:341 352:337 353:339 354:330 355:354 356:336 357:362 358:345 359:323 360:361 361:347 362:333 363:324 366:373 367:375 368:406 369:388 370:371 371:379 372:404 373:370 375:378 376:391 377:401 378:398 379:369 380:376 381:377 382:400 383:387 384:393 385:392 386:367 387:368 388:402 389:396 390:366 391:386 392:382 393:381 395:397 396:384 397:383 398:399 399:380 400:390 401:389 402:405 403:385 404:403 405:372 406:395 410:430 411:423 412:432 413:429 414:420 416:427 417:428 418:422 419:421 420:411 421:413 422:433 423:431 424:437 425:416 426:418 427:419 428:410 429:435 430:417 431:436 432:424 433:434 434:426 435:425 436:414 437:412 457:443 479:480 480:479
