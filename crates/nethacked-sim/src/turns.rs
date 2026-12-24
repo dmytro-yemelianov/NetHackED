@@ -13,29 +13,20 @@ impl SimulationWorld {
     /// C `moveloop_core` after a hero's action that took time: the
     /// monsters move while one of them has a move left and the hero has not;
     /// when nobody has, a new turn. Then what follows each hero's action.
-    // C: allmain.c moveloop_core
-    pub(crate) fn process_turn_ticks(
-        &mut self,
-        spent_time: bool,
-        moved: bool,
-        events: &mut Vec<GameEvent>,
-    ) {
-        if spent_time {
-            self.turn_loop(None, moved, events);
-        }
-    }
-
-    /// The loop of `moveloop_core`. `resumed`: the `somebody_can_move` of
+    /// `owed` is what C's `u.umovement` is below zero. `resumed`: the `somebody_can_move` of
     /// the pass that a monster's question cut short, which its answer has
     /// finished ([`Self::answer_monster`]). A monster's question stops the
     /// loop where C waits in it.
+    // not modelled: what is owed when a monster's question stops the loop (M7c)
     // C: allmain.c moveloop_core
     pub(crate) fn turn_loop(
         &mut self,
         mut resumed: Option<bool>,
         moved: bool,
+        mut owed: u32,
         events: &mut Vec<GameEvent>,
     ) {
+        let mut speed = self.scheduler.hero_speed;
         // hero can't move this turn loop
         while !self.hero_gone() {
             let mut monscanmove = match resumed.take() {
@@ -46,6 +37,7 @@ impl SimulationWorld {
                     self.movemon(events)
                 }
             };
+            self.prorate_movement(&mut speed);
             self.attack.mon_moving = true;
             while monscanmove
                 && !self.hero_gone()
@@ -53,6 +45,7 @@ impl SimulationWorld {
                 && !self.monster_asks()
             {
                 monscanmove = self.movemon(events);
+                self.prorate_movement(&mut speed);
             }
             self.attack.mon_moving = false; // allmain.c:216
             if let Some(r) = self.monster_resume() {
@@ -63,7 +56,8 @@ impl SimulationWorld {
                 break;
             }
             // both hero and monsters are out of steam this round
-            self.new_turn(moved, events);
+            self.new_turn(moved, std::mem::take(&mut owed), events);
+            self.prorate_movement(&mut speed);
             if let Some(r) = self.monster_resume() {
                 r.umoved = moved; // the vault's guard asks
                 return;
@@ -81,15 +75,17 @@ impl SimulationWorld {
     /// then the loop goes on.
     // C: allmain.c moveloop_core
     pub(crate) fn turn_after_invault(&mut self, moved: bool, events: &mut Vec<GameEvent>) {
+        let mut speed = self.scheduler.hero_speed;
         self.hero_turn_after_invault(events);
         self.end_new_turn(events);
+        self.prorate_movement(&mut speed);
         if self.hero_gone() {
             return;
         }
         if self.scheduler.hero_can_act() {
             self.after_hero_turns(moved, events);
         } else {
-            self.turn_loop(None, moved, events);
+            self.turn_loop(None, moved, 0, events);
         }
     }
 
@@ -104,10 +100,10 @@ impl SimulationWorld {
 
     /// Both sides are out of movement: allot it again and run the turn
     /// (C allmain.c moveloop_core, "once-per-turn things").
-    fn new_turn(&mut self, moved: bool, events: &mut Vec<GameEvent>) {
+    fn new_turn(&mut self, moved: bool, owed: u32, events: &mut Vec<GameEvent>) {
         // C mvl_wtcap: the burden after the monsters moved, for the turn.
         let wtcap = self.hero_encumbrance();
-        self.allot_movement(wtcap, events);
+        self.allot_movement(wtcap, owed, events);
         self.scheduler.turn += 1;
         self.age_corpses();
         events.push(GameEvent::TurnAdvanced {
@@ -153,6 +149,7 @@ impl SimulationWorld {
     fn allot_movement(
         &mut self,
         wtcap: nethacked_core::inventory::EncumbranceTier,
+        owed: u32,
         events: &mut Vec<GameEvent>,
     ) {
         self.mcalcdistress(events); // adjust monsters' trap, blind, etc
@@ -169,7 +166,7 @@ impl SimulationWorld {
         let gain = hero_movement_gain(self.scheduler.hero_speed, fast, very_fast, wtcap, |bound| {
             self.rn2(bound)
         });
-        self.scheduler.hero_energy = self.scheduler.hero_energy.saturating_add(gain);
+        self.scheduler.hero_energy = (self.scheduler.hero_energy + gain).saturating_sub(owed);
         self.settrack(); // C allmain.c:242, after u_calc_moveamt
     }
 

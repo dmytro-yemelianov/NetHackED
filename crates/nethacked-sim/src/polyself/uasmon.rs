@@ -1,6 +1,7 @@
 //! What a form gives the hero (C polyself.c `set_uasmon`, `polysense`).
 
 use nethacked_arena::ActorRecord;
+use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::mondata::*;
 use nethacked_data::props::intrinsic::{FROMFORM, FROMRACE};
 use nethacked_data::roles::race_stats;
@@ -77,7 +78,7 @@ impl SimulationWorld {
         };
         let mdat = &mdat;
         self.set_mcham(mdat);
-        self.prorate_movement(mdat.speed);
+        self.scheduler.hero_speed = mdat.speed; // `prorate_movement` follows
         for (p, mr) in FORM_RESISTS {
             self.propset(p, mdat.resists.intersects(mr));
         }
@@ -100,14 +101,31 @@ impl SimulationWorld {
     }
 
     /// `set_mon_data(&gy.youmonst, ptr)`: a slower form gets no extra moves
-    /// of the last one.
+    /// of the last one, whose speed `was` is until now. The engine tells the
+    /// time a command took by her energy, so this waits for its end, or for
+    /// that of the monsters' or the turn's part that changed her form.
     // C: mondata.c set_mon_data
-    fn prorate_movement(&mut self, new_speed: u32) {
+    pub(crate) fn prorate_movement(&mut self, was: &mut u32) {
         let sched = &mut self.scheduler;
-        if sched.hero_energy != 0 && new_speed < sched.hero_speed {
-            sched.hero_energy = sched.hero_energy * new_speed / sched.hero_speed;
+        if sched.hero_energy != 0 && sched.hero_speed < *was {
+            sched.hero_energy = sched.hero_energy * sched.hero_speed / *was;
         }
-        sched.hero_speed = new_speed;
+        *was = sched.hero_speed;
+    }
+
+    /// `u.umovement -= NORMAL_SPEED` after a command that began with `before`
+    /// and the speed `was`: what a hero who had less owes the next turn.
+    // C: part of allmain.c moveloop_core
+    pub(crate) fn pay_for_command(&mut self, before: u32, mut was: u32, spent_time: bool) -> u32 {
+        let cost = match spent_time {
+            true => NORMAL_SPEED.max(before.saturating_sub(self.scheduler.hero_energy)),
+            false => 0,
+        };
+        self.scheduler.hero_energy += before.min(cost);
+        self.prorate_movement(&mut was);
+        let left = self.scheduler.hero_energy;
+        self.scheduler.hero_energy = left.saturating_sub(cost);
+        cost.saturating_sub(left)
     }
 
     /// C's `PROPSET(prop, on)`.
