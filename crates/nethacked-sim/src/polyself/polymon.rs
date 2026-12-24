@@ -93,7 +93,7 @@ impl SimulationWorld {
             let line = Messages::form_line(Line::TurnToStone, self.locale);
             self.make_stoned(0, Some(&line), 0, None, events);
         }
-        self.hero.mtimedone = self.rn1(500, 500) as i32;
+        self.hero.mtimedone = self.rn1(500, 500);
         self.hero.umonnum = mndx;
         self.set_uasmon(events);
         let mdat = &rules.monsters[mndx];

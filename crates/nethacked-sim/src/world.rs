@@ -458,10 +458,6 @@ pub(crate) fn say(events: &mut Vec<GameEvent>, text: &str) {
     });
 }
 
-/// F-EQ03-14 (ruling R4): the free losehp seam must stay state-identical to
-/// `damage_hero` (pub(crate), hence in-crate), events equal except the seam's
-/// English "You die..." on unpolymorphed death.
-
 /// F-B1PRE-14: the split-borrow HE02 parts form and tier helper used by the
 /// wand-backfire tail match the accepted World methods (outcome, progress,
 /// RNG, events) on every path, incl. every `encumber_msg` newcap arm in both

@@ -76,11 +76,11 @@ fn polymorphed(pm: M, hp: i32) -> SimulationWorld {
 }
 
 fn lines(events: &[GameEvent]) -> Vec<&str> {
-    let text = |e| match e {
-        &GameEvent::LogMessage { ref text } => Some(text.as_str()),
+    let texts = events.iter().filter_map(|e| match e {
+        GameEvent::LogMessage { text } => Some(text.as_str()),
         _ => None,
-    };
-    events.iter().filter_map(text).collect()
+    });
+    texts.collect()
 }
 
 /// The blow that ends a form is not the hero's: she is as she was.
