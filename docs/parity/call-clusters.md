@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 1121 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 532 unported functions remain, with 428 calls among them.
+- **Graph.** 1664 mechanics functions. 1122 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 531 unported functions remain, with 428 calls among them.
 - **Clusters.** Strongly connected parts first: 1 with more than one function (2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B, M6B and M6C plans (below): at most 14 functions and 850 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6c, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -163,13 +163,13 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | M5 Living monsters | 6 | 16 | 723 | 28 | 29 | 0 | 3 | 3 |
 | M6c Dungeon breadth | 5 | 15 | 702 | 9 | 42 | 0 | 2 | 3 |
-| M7 Content breadth | 33 | 205 | 16198 | 356 | 911 | 23 | 8 | 2 |
+| M7 Content breadth | 33 | 204 | 16153 | 349 | 909 | 23 | 8 | 2 |
 | M8 Text, flavor and meta | 9 | 52 | 3294 | 12 | 49 | 3 | 6 | 0 |
 | unassigned, first called from M5 | 1 | 2 | 95 | 0 | 5 | 0 | 0 | 0 |
 | unassigned, first called from M7 | 11 | 91 | 5165 | 70 | 232 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 32 | 149 | 8887 | 119 | 347 | 0 | 0 | 0 |
-| all | 98 | 532 | 35183 | 594 | 1615 | | | |
+| all | 98 | 531 | 35138 | 587 | 1613 | | | |
 
 ## Calls against the milestone order
 
@@ -211,7 +211,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M7 — Content breadth
 
-33 clusters, 205 functions, 16198 C lines, 356 draws, 911 messages.
+33 clusters, 204 functions, 16153 C lines, 349 draws, 909 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
@@ -238,7 +238,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M7-21 | potion.c: make_deaf, bottlename, H2Opotion_dip, potionhit, potionbreathe | 600 | 25 | 33 | rows | objects-dungeon: Potion vapors, breaking, thrown potions | - |
 | M7-22 | potion.c: dip_into, dip_potion_explosion, potion_dip; zap.c: poly_obj | 684 | 11 | 24 | rows | objects-dungeon: Polypiling | U-01 |
 | M7-23 | eat.c: choke, maybe_cannibal, temp_givit, eye_of_newt_buzz, violated_vegetarian, rottenfood, eatcorpse, bounded_increase, accessory_has_effect, eataccessory, eatspecial, fpostfx, doeat_nonfood, vomit | 780 | 39 | 47 | rows | hero: Choking when satiated; hero: Species-specific corpses; hero: Rotten/tainted corpses (food poisoning); hero: Vegan food, eggs, royal jelly, lembas etc.; hero: Cannibalism penalty; objects-dungeon: Corpse aging/rotting | M8-06, U-06 |
-| M7-24 | timeout.c: vomiting_dialogue, hatch_egg, see_lamp_flicker, lantern_message, burn_object, do_storms | 609 | 12 | 33 | rows | hero: Vomiting | U-01 |
+| M7-24 | timeout.c: vomiting_dialogue, hatch_egg, see_lamp_flicker, lantern_message, burn_object | 564 | 5 | 31 | rows | hero: Vomiting | U-01 |
 | M7-25 | apply.c: use_tinning_kit; eat.c: cprefx, consume_tin, opentin, start_tin, edibility_prompts, use_tin_opener, floorfood | 698 | 9 | 33 | rows | hero: Tins (opening, contents, tinning kit); hero: Special corpse effects (lizard, acidic, newt Pw, wraith, nurse, mimic, stalker invis, cockatrice stoning, were) | U-01, U-06 |
 | M7-26 | apply.c: use_unicorn_horn; cmd.c: domonability; insight.c: youhiding; polyself.c: dobreathe, dospit, doremove, dospinweb, dosummon, dogaze, dohide, dopoly, domindblast; rnd.c: shuffle_int_array | 749 | 13 | 58 | rows | hero: Polyform abilities (#monster: breathe, spit, gaze, hide, summon, web, mind blast); flow-ui: #monster (M-m) | U-01, U-06 |
 | M7-27 | pickup.c: rider_corpse_revival; pray.c: god_zaps_you, fry_by_god, angrygods, give_spell, consume_offering, desecrate_altar, sacrifice_your_race, eval_offering, offer_corpse, can_pray, maybe_turn_mon_iter, doturn, altar_wrath | 802 | 10 | 66 | rows | hero: Praying too soon: smiting / god anger; hero: Prayer timeout value and decay; hero: Prayer success depends on luck/alignment/anger; flow-ui: #turn (M-t); hero: Sacrifice value by corpse difficulty and age; hero: Cross-altar conversion; hero: Sacrifice reducing prayer timeout / luck gain; hero: Unicorn sacrifice; hero: Same-race sacrifice | U-08 |

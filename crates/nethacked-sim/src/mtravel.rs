@@ -29,12 +29,20 @@ pub const MON_OFFMAP: i64 = 0x01;
 pub const MON_MIGRATING: i64 = 0x04;
 /// C `MON_LIMBO` (monst.h:62): it waits to come back to its own level.
 pub const MON_LIMBO: i64 = 0x08;
+/// C `MON_BUBBLEMOVE` (monst.h:63): a bubble of the Plane of Water holds it as it moves.
+pub const MON_BUBBLEMOVE: i64 = 0x10;
+/// C `MON_ENDGAME_MIGR` (monst.h:65): it had no room on a plane and waits on the next one.
+pub const MON_ENDGAME_MIGR: i64 = 0x40;
+/// C `MON_OBLITERATE` (monst.h:66): gone from a plane to make room for another.
+pub const MON_OBLITERATE: i64 = 0x80;
 /// C `MON_STILL_ARRIVING` (monst.h:67): `mon_arrive` has not placed it yet.
 pub const MON_STILL_ARRIVING: i64 = 0x100;
 
 /// C's `MIGR_*` codes of where a monster arrives (dungeon.h:150-159), kept
 /// in `mtrack[0].x` of a migrating monster.
 pub mod migr {
+    /// C `MIGR_RANDOM`: anywhere.
+    pub const RANDOM: i16 = 0;
     /// C `MIGR_APPROX_XY`: near its square.
     pub const APPROX_XY: i16 = 1;
     /// C `MIGR_EXACT_XY`: on its square.

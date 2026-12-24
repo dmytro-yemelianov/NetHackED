@@ -133,6 +133,7 @@ fn a_door_is_an_obstacle() {
         trapped: false,
     };
     w.level.set_tile(at(HERO.0 + 1, HERO.1), closed);
+    w.rng = rand::SeedableRng::seed_from_u64(1); // no turbulence
     let said = lines(&w.step_player_action(ActionAst::Move(Direction::East)));
     assert_eq!(said, ["There is an obstacle there."]);
 }

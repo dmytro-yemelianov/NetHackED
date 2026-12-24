@@ -114,6 +114,7 @@ impl SimulationWorld {
         }
         if self.vision.full_recalc {
             self.vision_recalc(); // vision!
+            self.newsym_monsters_in_view(); // before the Planes' clouds move
         }
         if self.minliquid(mon, true, events) || self.puts_on_gear(mon, events) {
             return;

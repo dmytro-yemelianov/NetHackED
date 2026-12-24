@@ -101,7 +101,7 @@ impl SimulationWorld {
     // not modelled: a displacer beast that swaps places with the hero
     // instead, `goodpos` (M7)
     // C: hack.c domove_attackmon_at, domove_swap_with_pet
-    fn move_into_actor(
+    pub(crate) fn move_into_actor(
         &mut self,
         target_id: nethacked_arena::ActorId,
         from: Coord,

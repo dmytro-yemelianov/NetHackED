@@ -1,7 +1,6 @@
 //! C `mkmaze.c`: the air bubbles of the Plane of Water and the clouds of the Plane of Air.
 
-use crate::events::GameEvent;
-use crate::run::UDir;
+use nethacked_data::symbols::cmap::{S_air, S_water};
 use nethacked_dungeon::Bubble;
 use nethacked_types::{Coord, Tile, COLNO, ROWNO};
 use serde::{Deserialize, Serialize};
@@ -10,10 +9,10 @@ use crate::world::SimulationWorld;
 
 /// C `gbxmin`, `gbymin`, `gbxmax`, `gbymax` (mkmaze.c:1524): a step inside `svx.xmin` 3,
 /// `svy.ymin` 1, `svx.xmax` 78 and `svy.ymax` 20.
-const GBXMIN: i32 = 3 + 1;
-const GBYMIN: i32 = 1 + 1;
-const GBXMAX: i32 = COLNO as i32 - 2 - 1;
-const GBYMAX: i32 = ROWNO as i32 - 1 - 1;
+pub(super) const GBXMIN: i32 = 3 + 1;
+pub(super) const GBYMIN: i32 = 1 + 1;
+pub(super) const GBXMAX: i32 = COLNO as i32 - 2 - 1;
+pub(super) const GBYMAX: i32 = ROWNO as i32 - 1 - 1;
 
 /// C `bmask[]`: the width of a bubble and its rows of bits, the lowest the leftmost. They
 /// make visually pleasing bubbles, so they cannot be computed.
@@ -58,10 +57,11 @@ impl SimulationWorld {
     pub(super) fn setup_waterlevel(&mut self) {
         let water = self.is_waterlevel();
         let typ = if water { Tile::Water } else { Tile::Air };
-        // not modelled: levl[x][y].glyph, the whole level remembered as water or air (M6c)
+        let glyph = self.cmap_glyph(if water { S_water } else { S_air });
         for x in 1..COLNO {
             for y in 0..ROWNO {
                 let c = Coord::new_unchecked(x, y);
+                self.level.remember(c, glyph, None);
                 if *self.level.get_tile(c) == Tile::Stone {
                     self.level.set_tile(c, typ.clone());
                 }
@@ -81,8 +81,8 @@ impl SimulationWorld {
         }
     }
 
-    /// C `mk_bubble(x, y, n)`: a bubble of the size `n` with its corner at `x, y`.
-    // not modelled: svb.bbubbles, the bubbles kept for movebubbles to move (M6c)
+    /// C `mk_bubble(x, y, n)`: a bubble of the size `n` with its corner at `x, y`, the last of
+    /// the level's list. The list goes with the level (C `unsetup_waterlevel`).
     // C: mkmaze.c mk_bubble
     fn mk_bubble(&mut self, x: i32, y: i32, n: usize) {
         if x >= GBXMAX || y >= GBYMAX {
@@ -100,19 +100,31 @@ impl SimulationWorld {
             dy,
             bm,
         };
-        self.mv_bubble(&mut b, 0, 0, true);
+        self.mv_bubble(&mut b, (0, 0), true);
+        self.level.bubbles.push(b);
     }
 
     /// C `mv_bubble(b, dx, dy, ini)`: the bubble a step further, or where it is made; at the
-    /// level's border it turns back.
-    // not modelled: objects in the bubble (cons), `place_object`, `stackobj` (M6c)
-    // not modelled: monsters in it, `mnearto` and `elemental_clog` without room (M6c)
-    // not modelled: the hero in it, `u_on_newpos`, `mnexto` of who is there (M6c)
+    /// level's border it turns back. The step it took is its contents' too: C puts them back
+    /// before it draws the bubble's next way (`turn_bubble`).
     // C: mkmaze.c mv_bubble
-    fn mv_bubble(&mut self, b: &mut Bubble, dx: i32, dy: i32, ini: bool) {
+    fn mv_bubble(&mut self, b: &mut Bubble, step: (i32, i32), ini: bool) {
+        let (_, border) = self.shift_bubble(b, step);
+        self.turn_bubble(b, border, ini);
+    }
+
+    /// `mv_bubble` as far as the bubble's new place: the step it took, and whether it was at a
+    /// side and at the top or the bottom.
+    // C: mkmaze.c mv_bubble
+    pub(super) fn shift_bubble(
+        &mut self,
+        b: &mut Bubble,
+        (dx, dy): (i32, i32),
+    ) -> ((i32, i32), (bool, bool)) {
         let (wide, high) = (i32::from(b.bm[0]), i32::from(b.bm[1]));
         let (last_x, last_y) = (GBXMAX - wide + 1, GBYMAX - high + 1);
         let (mut at_side, mut at_top) = (false, false);
+        let mut step = (0, 0);
         // clouds move slowly
         if !self.is_airlevel() || self.rn2(6) == 0 {
             // collision with level borders?
@@ -129,10 +141,25 @@ impl SimulationWorld {
                     step
                 }
             };
-            b.x += bounce(b.x, GBXMIN, last_x, dx.signum());
-            b.y += bounce(b.y, GBYMIN, last_y, dy.signum());
+            step = (
+                bounce(b.x, GBXMIN, last_x, dx.signum()),
+                bounce(b.y, GBYMIN, last_y, dy.signum()),
+            );
+            b.x += step.0;
+            b.y += step.1;
         }
         self.draw_bubble(b);
+        (step, (at_side, at_top))
+    }
+
+    /// The end of `mv_bubble`: it turns back from a border, or takes a new way by chance.
+    // C: mkmaze.c mv_bubble
+    pub(super) fn turn_bubble(
+        &mut self,
+        b: &mut Bubble,
+        (at_side, at_top): (bool, bool),
+        ini: bool,
+    ) {
         // boing?
         if at_side {
             b.dx = -b.dx;
@@ -167,34 +194,5 @@ impl SimulationWorld {
                 }
             }
         }
-    }
-}
-
-impl SimulationWorld {
-    /// Every bubble or cloud of the level moves, with what it holds.
-    // not ported: movebubbles (W1)
-    // C: mkmaze.c movebubbles
-    #[allow(dead_code)] // no caller until the port of its C caller
-    pub(crate) fn movebubbles(&mut self, events: &mut Vec<GameEvent>) {
-        self.entered_stub("movebubbles");
-        let _ = events;
-    }
-
-    /// The gas clouds that a level with fumaroles puffs out.
-    // not ported: fumaroles (W1)
-    // C: mkmaze.c fumaroles
-    #[allow(dead_code)] // no caller until the port of its C caller
-    pub(crate) fn fumaroles(&mut self, events: &mut Vec<GameEvent>) {
-        self.entered_stub("fumaroles");
-        let _ = events;
-    }
-
-    /// The bubble the hero is in may take the direction of her step `u`.
-    // not ported: maybe_adjust_hero_bubble (W1)
-    // C: mkmaze.c maybe_adjust_hero_bubble
-    #[allow(dead_code)] // no caller until the port of its C caller
-    pub(crate) fn maybe_adjust_hero_bubble(&mut self, u: &UDir) {
-        self.entered_stub("maybe_adjust_hero_bubble");
-        let _ = u;
     }
 }

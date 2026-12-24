@@ -33,6 +33,7 @@ pub enum WaterPlace {
     Moat,
     /// `WATER`.
     WallOfWater,
+    LimitlessWater,
     /// `LAVAWALL`.
     WallOfLava,
     /// Any other square.
@@ -51,6 +52,7 @@ impl WaterPlace {
             Self::Pond => ["pond", "ставок"],
             Self::Moat => ["moat", "рів"],
             Self::WallOfWater => ["wall of water", "стіну води"],
+            Self::LimitlessWater => ["limitless water", "безмежну воду"],
             Self::WallOfLava => ["wall of lava", "стіну лави"],
             Self::Water => ["water", "воду"],
         }

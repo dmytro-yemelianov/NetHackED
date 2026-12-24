@@ -144,7 +144,6 @@ impl SimulationWorld {
 
     /// The hero comes to level `to`, stored or made now, with her companions `mydogs`; true
     /// when it is made now.
-    // not modelled: the bubbles' first move (`movebubbles`) and the clouds of `fumaroles` (M6c)
     // not modelled: `kill_genocided_monsters`, those wiped out while in limbo (M7)
     // C: do.c goto_level
     fn enter_level(
@@ -174,6 +173,10 @@ impl SimulationWorld {
         self.losedogs(mydogs, events);
         events.extend(self.level_settled());
         self.collide_on_arrival(events);
+        self.planes_move(events); // do.c:1832
+        if self.vision.full_recalc {
+            self.vision_recalc(); // docrt
+        }
         new
     }
 

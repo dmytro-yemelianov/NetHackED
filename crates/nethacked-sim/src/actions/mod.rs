@@ -173,7 +173,7 @@ impl SimulationWorld {
             self.kickedloc = None;
         }
         let umoved = self.umoved_now(moved, spent_time);
-        events.extend(self.process_turn_ticks(spent_time, umoved));
+        self.process_turn_ticks(spent_time, umoved, events);
 
         if spent_time {
             self.update_memory(); // the map as the hero sees it after the monsters move

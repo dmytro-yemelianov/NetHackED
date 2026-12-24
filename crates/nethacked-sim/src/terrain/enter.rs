@@ -27,8 +27,7 @@ impl SimulationWorld {
 
     /// C `waterbody_name(x, y)`: what the liquid or the ice at `at` is
     /// called.
-    // not modelled: hliquid's hallucinated liquids, "frozen" and "deep" (M7);
-    // "limitless water" of the Plane of Water (M6c)
+    // not modelled: hliquid's hallucinated liquids, "frozen" and "deep" (M7)
     // C: pager.c waterbody_name
     pub(crate) fn waterbody_name(&self, at: Coord) -> WaterPlace {
         let top = &self.dungeon.topology;
@@ -40,6 +39,7 @@ impl SimulationWorld {
             Tile::Moat if self.at_level(top.juiblex_level) => WaterPlace::Swamp,
             Tile::Moat if self.role_named("Samurai") && self.is_qstart() => WaterPlace::Pond,
             Tile::Moat => WaterPlace::Moat,
+            Tile::Water if self.is_waterlevel() => WaterPlace::LimitlessWater,
             Tile::Water => WaterPlace::WallOfWater,
             Tile::LavaWall => WaterPlace::WallOfLava,
             _ => WaterPlace::Water,

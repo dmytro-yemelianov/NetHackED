@@ -41,6 +41,7 @@ fn the_hero_does_not_pass_the_bars_unless_she_passes_walls() {
     assert_eq!((w.hero_coord(), w.scheduler.turn), (here, turn));
 
     w.plight.uinwater = true;
+    w.rng = rand::SeedableRng::seed_from_u64(1); // no turbulence
     let said = lines(&w.step_player_action(east.clone()));
     assert_eq!(said[0], "There is an obstacle there.");
 

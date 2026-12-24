@@ -113,6 +113,9 @@ fn public_attack_and_bump_obey_literal_attribute_thresholds_and_draws() {
                         // Literal released-C dbon expectations, plus Basic
                         // bare hands' +1 (weapon.c:1698), at least 1.
                         let damage = expected_rng.random_range(1..=2u32) as i32 + 1 + dbon;
+                        if damage > 1 {
+                            let _ = expected_rng.random_range(1..=100u32); // hmon_hitmon_stagger
+                        }
                         // C known_hitum: the target that lives draws its flight (uhitm.c:625)
                         let _ = expected_rng.random_range(0..25u32);
                         Some(damage.max(1) as u32)
