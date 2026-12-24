@@ -42,6 +42,7 @@ impl SimulationWorld {
             player_max_pw: 0,
             spells: Default::default(),
             ball_chain: Default::default(),
+            zapping: Default::default(),
             gods: crate::gods::HeroGods::aligned(config.alignment),
             divine_protection: 0,
             priest_cheapskate: 0,

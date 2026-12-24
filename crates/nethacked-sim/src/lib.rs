@@ -115,6 +115,7 @@ mod untrap;
 mod vault;
 pub mod walls;
 mod weapon;
+pub mod zap_state;
 pub use weapon::{dmgval_extra, ExtraDice};
 mod wear;
 mod were;

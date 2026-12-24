@@ -374,7 +374,7 @@ impl SimulationWorld {
             let corpse = revive_corpses
                 .then(|| self.sobj_here(K::CORPSE, cc))
                 .flatten();
-            if corpse.is_none_or(|otmp| self.revive(otmp, events).is_none()) {
+            if corpse.is_none_or(|otmp| self.revive(otmp, false, events).is_none()) {
                 self.makemon(Some(mdat), Some(cc), mm_flags, events);
             }
         }

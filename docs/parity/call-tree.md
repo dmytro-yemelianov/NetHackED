@@ -13,14 +13,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | done | 2228 | 1735 | 493 | 15,662 | 86 | 525 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 403 | 587 | 27,196 | 226 | 194 |
+| M7 | 990 | 403 | 587 | 27,196 | 228 | 196 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 34 |
 | ui | 1185 | 186 | 999 | 29,268 | 12 | 74 |
-| **all** | 5075 | 2756 | 2319 | 82,547 | 345 | 914 |
+| **all** | 5075 | 2756 | 2319 | 82,547 | 347 | 916 |
 
 ## The plan's tree (M7a)
 
-243 functions on the cards' **Ports** lines, 14 ported; 69 calls their Rust does not make and no marker excuses (44 observable, the rest silent; silent ones in italics); 34 unported functions they reach (1,372 C lines), 0 of them without an owner.
+243 functions on the cards' **Ports** lines, 14 ported; 73 calls their Rust does not make and no marker excuses (46 observable, the rest silent; silent ones in italics); 34 unported functions they reach (1,372 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -368,11 +368,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### W1
 
-69 ports, 2 ported, 13 missing calls, 49 unported functions reached.
+69 ports, 2 ported, 17 missing calls, 49 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| zap.c `revive` | `Monnam`, `tamedog`, `wary_dog`, `add_to_minv`, `obj_extract_self`, `mongone`, `newcham`, `seemimic`, `mon_adjust_speed`, *`free_omid`*, *`cant_revive`*, *`get_container_location`*, *`get_obj_location`* |
+| zap.c `revive` | `Monnam`, `tamedog`, `wary_dog`, `add_to_minv`, `obj_extract_self`, `mongone`, `newcham`, `seemimic`, `shk_your`, `stolen_value`, `mon_adjust_speed`, *`free_omid`*, *`cant_revive`*, *`costly_spot`*, *`shop_keeper`*, *`get_container_location`*, *`get_obj_location`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -1096,7 +1096,7 @@ Silent calls are in italics.
 | zap.c `melt_ice` | *`t_at`* |
 | zap.c `montraits` | *`dmgtype`*, *`get_mtraits`*, *`neweshk`*, `restore_cham` |
 | zap.c `release_hold` | *`dmgtype_fromattack`*, *`sticks`*, `set_ustuck`, `unstuck` |
-| zap.c `revive` | *`cant_revive`*, *`free_omid`*, *`get_container_location`*, *`get_obj_location`*, `Monnam`, `add_to_minv`, `mon_adjust_speed`, `mongone`, `newcham`, `obj_extract_self`, `seemimic`, `tamedog`, `wary_dog` |
+| zap.c `revive` | *`cant_revive`*, *`costly_spot`*, *`free_omid`*, *`get_container_location`*, *`get_obj_location`*, *`shop_keeper`*, `Monnam`, `add_to_minv`, `mon_adjust_speed`, `mongone`, `newcham`, `obj_extract_self`, `seemimic`, `shk_your`, `stolen_value`, `tamedog`, `wary_dog` |
 | zap.c `weffects` | `ubuzz` |
 | zap.c `zap_map` | *`Invocation_lev`*, *`cvt_sdoor_to_door`*, *`db_under_typ`*, *`on_level`*, *`recalc_block_point`*, *`t_at`*, *`unblock_point`*, `draft_message`, `force_decor`, `make_engr_at`, `random_engraving`, `trapname`, `wipe_engr_at` |
 | zap.c `zap_over_floor` | *`on_level`*, *`t_at`* |
