@@ -13,10 +13,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | done | 2228 | 1719 | 509 | 17,105 | 65 | 508 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 399 | 591 | 26,794 | 243 | 191 |
+| M7 | 990 | 399 | 591 | 26,794 | 242 | 191 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 33 |
 | ui | 1185 | 185 | 1000 | 29,480 | 9 | 73 |
-| **all** | 5075 | 2735 | 2340 | 83,800 | 338 | 892 |
+| **all** | 5075 | 2735 | 2340 | 83,800 | 337 | 892 |
 
 ## The plan's tree (M6c)
 
@@ -57,6 +57,18 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 |---|---:|---|---:|---|
 | pray.c `desecrate_altar` | 1 | `offer_negative_valued` | 23 | M7 |
 | pray.c `gods_upset` | 1 | `offer_negative_valued` | 8 | M7 |
+
+### F1
+
+0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+
+### H2
+
+0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+
+### Q1
+
+0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
 ### R1
 
@@ -106,6 +118,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 |---|---:|---|---:|---|
 | ball.c `lift_covet_and_placebc` | 1 | `movebubbles` | 19 | M7 |
 | ball.c `unplacebc_and_covet_placebc` | 1 | `movebubbles` | 12 | M7 |
+
+### Z1
+
+0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
 ## Missing calls of every port, by file
 
@@ -270,7 +286,7 @@ Silent calls are in italics.
 | dungeon.c `unreachable_level` | *`on_level`* |
 | dungeon.c `update_lastseentyp` | *`db_under_typ`* |
 | eat.c `consume_oeaten` | *`obj_nutrition`* |
-| eat.c `cpostfx` | *`attacktype`*, *`dmgtype`*, *`incr_itimeout`*, *`nomul`*, *`set_itimeout`*, *`set_ulycn`*, `adjattrib`, `attrcurse`, `corpse_intrinsic`, `gainstr`, `lesshungry`, `make_blinded`, `make_confused`, `make_hallucinated`, `make_stunned`, `polyself`, `toggle_displacement` |
+| eat.c `cpostfx` | *`attacktype`*, *`dmgtype`*, *`incr_itimeout`*, *`nomul`*, *`set_itimeout`*, *`set_ulycn`*, `adjattrib`, `attrcurse`, `gainstr`, `lesshungry`, `make_blinded`, `make_confused`, `make_hallucinated`, `make_stunned`, `polyself`, `toggle_displacement` |
 | eat.c `do_reset_eat` | `newuhs`, `touchfood` |
 | eat.c `doeat` | *`consume_oeaten`*, *`obj_nutrition`*, *`set_bknown`*, *`welded`*, `do_reset_eat`, `dropy`, `freeinv`, `make_stunned`, `remove_worn_item`, `splitobj`, `stackobj`, `trycall` |
 | eat.c `done_eating` | `useupf` |

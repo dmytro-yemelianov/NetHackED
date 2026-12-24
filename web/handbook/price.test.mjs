@@ -45,3 +45,14 @@ test('no match and an angry buyer each say so', () => {
   assert.equal(answerModel(db, { matches: [] }, 'en').status, UI.en.price.none);
   assert.equal(answerModel(db, { matches: [], note: 'angry' }, 'en').status, UI.en.price.angryPays);
 });
+
+// C shk.c addtobill: the keeper names the price of one of a stack.
+test('a price for each is that of the whole stack in the query, and in no other case', () => {
+  const values = fill({ price: '20', quantity: '2', charisma: '11', per: 'each' });
+  assert.equal(toQuery(values).price, 40);
+  assert.ok(!('per' in toQuery(values)));
+  assert.equal(toQuery({ ...values, per: 'stack' }).price, 20);
+  assert.equal(toQuery({ ...values, keeper: 'buys' }).price, 20);
+  assert.equal(toQuery({ ...values, quantity: '1' }).price, 20);
+  assert.deepEqual(fill(parseHash(priceHref(changed(values))).values), values);
+});

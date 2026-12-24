@@ -9,12 +9,18 @@
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::{objclass, ItemKindId as K, Material, RoleId, WornMask};
 use nethacked_sim::{Attr, SimulationWorld, ALL_WORN};
-use nethacked_types::{Buc, ItemClass};
+use nethacked_types::{Buc, ItemClass, MAXULEV};
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
 
 /// Weapons and armor are tried with an enchantment from 0 to this.
 const MAX_ENCHANTMENT: i32 = 7;
+/// What the form lets in; `priceLimits` gives it to the page. The price asked
+/// of the calculator may be above `MAX_PRICE` when it is that of one of a stack
+/// multiplied by the number.
+const CHARISMA: (i32, i32) = (3, 25);
+const MAX_PRICE: i64 = 1_000_000;
+const MAX_QUANTITY: u32 = 10_000;
 /// The keepers' numbers tried: a price depends on the number modulo 3 (an
 /// unidentified gem) or 4 (the quarter that some take off).
 const KEEPERS: u32 = 12;
@@ -113,8 +119,15 @@ fn dress(world: &mut SimulationWorld, kind: K, mask: WornMask) {
 
 impl Shop {
     fn new(q: &Query) -> Result<Self, String> {
-        if !(3..=25).contains(&q.charisma) {
-            return Err("charisma is from 3 to 25".into());
+        let (low, high) = CHARISMA;
+        if !(low..=high).contains(&q.charisma) {
+            return Err(format!("charisma is from {low} to {high}"));
+        }
+        if !(1..=MAXULEV).contains(&q.level) {
+            return Err(format!("the level is from 1 to {MAXULEV}"));
+        }
+        if q.quantity > MAX_QUANTITY {
+            return Err(format!("the number is at most {MAX_QUANTITY}"));
         }
         let mut world = SimulationWorld::new_with_seed(0);
         // forget what the new game's hero knows of her kit and her race's things
@@ -276,6 +289,23 @@ fn answer(query: &str) -> Result<String, String> {
         matches,
     };
     serde_json::to_string(&answer).map_err(|e| e.to_string())
+}
+
+fn limits() -> String {
+    let range = |min: i64, max: i64| serde_json::json!({ "min": min, "max": max });
+    serde_json::json!({
+        "price": range(1, MAX_PRICE),
+        "quantity": range(1, MAX_QUANTITY.into()),
+        "charisma": range(CHARISMA.0.into(), CHARISMA.1.into()),
+        "level": range(1, MAXULEV.into()),
+    })
+    .to_string()
+}
+
+/// The least and the most of each number of the query, as JSON.
+#[wasm_bindgen(js_name = priceLimits)]
+pub fn price_limits() -> String {
+    limits()
 }
 
 /// The types of item that a shop's price fits, as JSON; `query` is JSON too.

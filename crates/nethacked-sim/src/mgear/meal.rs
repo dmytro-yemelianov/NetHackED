@@ -321,7 +321,7 @@ impl SimulationWorld {
 
 /// C `intrinsic_possible(type, ptr)`: the corpse of `ptr` can give `prop`.
 // C: eat.c intrinsic_possible
-pub(crate) fn intrinsic_possible(prop: Prop, ptr: &MonsterDef) -> bool {
+pub fn intrinsic_possible(prop: Prop, ptr: &MonsterDef) -> bool {
     match prop {
         Prop::Teleport => can_teleport(ptr),
         Prop::TeleportControl => control_teleport(ptr),

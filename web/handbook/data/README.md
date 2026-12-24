@@ -21,6 +21,10 @@ Every file is `{"schema": 1, ...}`, one entry to a line. A name or a word is
 - `appearance`: the unidentified look, or `null`.
 - `prob`, `delay`, `weight`, `cost`, `damage_small`, `damage_large` (the sides
   of the dice), `oc1`, `oc2`, `nutrition`.
+- `damage_small_extra`, `damage_large_extra`: what C's `dmgval` adds to that
+  die, `{"n", "d"}` dice or `{"plus"}`; absent where it adds nothing.
+- `spell_level` (C's `oc2`) and `study_turns` (spellbooks that are studied):
+  `delay` multiplied as `study_book` does by the spell's level.
 - `to_hit` (weapons and weapon-tools), `ac_bonus` and `magic_cancellation`
   (armor): C's names for `oc1` and `oc2`.
 - Codes: `color`, `material`, `flags` (`object_flag`), `skill`,
@@ -34,7 +38,11 @@ Every file is `{"schema": 1, ...}`, one entry to a line. A name or a word is
   `frequency`, `weight`, `nutrition`.
 - `attacks`: `{"at", "ad", "n", "d"}`, words `attack_type` and `damage_type`.
 - Codes: `color`, `size`, `sound`, `gen` (`generation_flag`), `flags1` to
-  `flags3` (`monster_flag`), `resists` and `conveys` (`resistance`).
+  `flags3` (`monster_flag`), `resists` and `conveys` (`resistance`; C's
+  `mconveys`).
+- `corpse_gives` (words `property`): what the corpse can give beside those,
+  from the flags of the species (`intrinsic_possible`), and `strength` for a
+  giant.
 - `corpse_timeout_policy`, `corpse_thaw_policy`: the engine's, not for show.
 
 ## `artifacts.json`: `artifacts`, C's `artilist[]`

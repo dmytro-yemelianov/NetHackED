@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 1148 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 505 unported functions remain, with 402 calls among them.
+- **Graph.** 1664 mechanics functions. 1149 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 504 unported functions remain, with 399 calls among them.
 - **Clusters.** Strongly connected parts first: 1 with more than one function (2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B, M6B and M6C plans (below): at most 14 functions and 850 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6c, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -163,13 +163,13 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | M5 Living monsters | 5 | 11 | 565 | 11 | 21 | 0 | 3 | 2 |
 | M6c Dungeon breadth | 4 | 10 | 355 | 7 | 6 | 0 | 1 | 3 |
-| M7 Content breadth | 32 | 192 | 15381 | 337 | 845 | 22 | 8 | 2 |
+| M7 Content breadth | 31 | 189 | 14998 | 330 | 834 | 21 | 8 | 2 |
 | M8 Text, flavor and meta | 9 | 52 | 3294 | 12 | 49 | 3 | 6 | 0 |
 | unassigned, first called from M5 | 1 | 2 | 95 | 0 | 5 | 0 | 0 | 0 |
 | unassigned, first called from M7 | 10 | 87 | 4540 | 69 | 213 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
-| unassigned, first called from no milestone | 32 | 149 | 8887 | 119 | 347 | 0 | 0 | 0 |
-| all | 94 | 505 | 33236 | 555 | 1486 | | | |
+| unassigned, first called from no milestone | 32 | 151 | 9097 | 121 | 352 | 0 | 0 | 0 |
+| all | 93 | 504 | 33063 | 550 | 1480 | | | |
 
 ## Calls against the milestone order
 
@@ -181,7 +181,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M6c | M8 | 1 | 1 | 1 |
 | M6c | unassigned | 1 | 1 | 1 |
 | M7 | M8 | 5 | 4 | 2 |
-| M7 | unassigned | 44 | 20 | 10 |
+| M7 | unassigned | 43 | 19 | 10 |
 | M8 | unassigned | 3 | 2 | 2 |
 
 ## M5 — Living monsters
@@ -209,7 +209,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M7 — Content breadth
 
-32 clusters, 192 functions, 15381 C lines, 337 draws, 845 messages.
+31 clusters, 189 functions, 14998 C lines, 330 draws, 834 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
@@ -244,7 +244,6 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M7-29 | pray.c: fix_curse_trouble, fix_worst_trouble, gcrownu, pleased, water_prayer, prayer_done | 841 | 13 | 48 | rows | hero: Trouble detection and fixing (low HP, hunger, stoning, sliming, lycanthropy, cursed items...); hero: Crowning (gcrownu); hero: Water prayer (bless/curse water) | U-01 |
 | M7-30 | spell.c: confused_book, book_cursed, learn, rejectcasting, dowizcast, spell_backfire, throwspell, spellsortmenu, dovspell | 338 | 5 | 19 | rows | flow-ui: + showspells; hero: Learning from spellbooks (study time, difficulty, failure) | M8-01, U-01 |
 | M7-31 | apply.c: is_valid_jump_pos, jump; detect.c: show_map_spot, do_vicinity_map; do.c: legs_in_no_shape; spell.c: cast_chain_lightning, cast_protection, spelleffects; steed.c: stucksteed | 843 | 12 | 43 | rows | hero: Spell catalog; hero: Pw cost = 5 x spell level; hero: Spell effects (force bolt 2d6, etc.) | U-01, U-02, U-11 |
-| M7-32 | files.c: choose_passage, read_tribute; spell.c: study_book | 383 | 7 | 11 | rows | hero: Learning from spellbooks (study time, difficulty, failure); objects-dungeon: Spellbook reading/learning | U-01 |
 
 ## M8 — Text, flavor and meta
 
@@ -264,7 +263,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## Unassigned
 
-44 clusters, 240 functions, 13641 C lines, 188 draws, 565 messages.
+44 clusters, 242 functions, 13851 C lines, 190 draws, 570 messages.
 
 No parity row, scope file or area places these. *First called from* is the earliest milestone that calls one, directly or through other unassigned clusters; *Callers* are the clusters that call it from there.
 
@@ -290,8 +289,8 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-18 | dothrow.c: release_camera_demon; uhitm.c: check_caitiff, hitum_cleave, hmon_hitmon_misc_obj, hmon_hitmon_poison, hmon_hitmon_jousting, hmon_hitmon_stagger, hmon_hitmon_msg_silver, hmon_hitmon_msg_lightobj, shade_miss, joust, steal_it, nohandglow | 698 | 18 | 32 | - | - | - |
 | U-19 | version.c: doversion, check_version | 58 | 0 | 3 | - | - | - |
 | U-20 | pager.c: checkfile, look_all, look_traps, look_engrs, do_supplemental_info, whatdoes_help, dowhatdoes, dohelp | 721 | 0 | 12 | - | - | flow-ui: ? help; flow-ui: & whatdoes / / whatis |
-| U-21 | cfgfiles.c: do_write_config_file, choose_random_part, handle_config_section, config_erradd, config_error_done | 185 | 1 | 11 | - | - | - |
-| U-22 | files.c: commit_bonesfile, docompress_file, livelog_add | 245 | 0 | 3 | - | - | - |
+| U-21 | files.c: commit_bonesfile, docompress_file, choose_passage, read_tribute, livelog_add | 455 | 2 | 8 | - | - | - |
+| U-22 | cfgfiles.c: do_write_config_file, choose_random_part, handle_config_section, config_erradd, config_error_done | 185 | 1 | 11 | - | - | - |
 | U-23 | botl.c: cond_menu, status_hilite_menu_choose_updownboth | 154 | 0 | 0 | - | - | - |
 | U-24 | teleport.c: control_mon_tele | 35 | 0 | 2 | - | - | - |
 | U-25 | read.c: p_glow1, p_glow2, p_glow3, forget, disintegrate_cursed_armor, seffect_destroy_armor, seffect_confuse_monster, seffect_scare_monster, seffect_create_monster, seffect_taming, seffect_amnesia, create_particular_creation, create_particular; wizcmds.c: wiz_genesis | 440 | 10 | 24 | - | - | - |

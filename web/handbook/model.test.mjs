@@ -82,3 +82,24 @@ test('an unknown entry has no model', () => {
   assert.equal(model('item', 'SC01'), null);
   assert.equal(model('level', 'nowhere'), null);
 });
+
+// C weapon.c dmgval adds 2d6 to a two-handed sword against a large monster.
+test('a weapon is shown with the dice that dmgval adds', () => {
+  assert.match(text(model('item', 'TWO_HANDED_SWORD')), /d12 against small monsters, d6\+2d6 against large ones/);
+  assert.match(text(model('item', 'MORNING_STAR')), /d4\+d4 against small monsters, d6\+1 against large ones/);
+});
+
+// C spell.c study_book: 8 * oc_delay for a spell of level 7.
+test('a spellbook shows its spell’s level and the turns of study', () => {
+  const rows = model('item', 'SPE_FINGER_OF_DEATH').sections[1].rows.map((r) => `${r.label}: ${r.parts}`);
+  assert.ok(rows.includes('Level of the spell: 7'), rows.join(', '));
+  assert.ok(rows.includes('Turns to study it: 80'), rows.join(', '));
+  assert.ok(!rows.some((r) => r.startsWith(UI.en.f.delay)));
+});
+
+// C eat.c intrinsic_possible: the floating eye gives telepathy, which is not in its mconveys.
+test('what a corpse can give has the properties of its species’ flags', () => {
+  assert.match(text(model('monster', 'FLOATING_EYE')), /^telepathy$/m);
+  assert.match(text(model('monster', 'TENGU')), /^poison, teleportation, teleport control$/m);
+  assert.match(text(model('monster', 'STONE_GIANT')), /strength$/m);
+});

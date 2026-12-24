@@ -186,3 +186,58 @@ fn every_code_shown_has_its_words() {
     );
     assert_eq!(words["monster_class"]["ant"]["en"], "ant or other insect");
 }
+
+// C: weapon.c dmgval
+#[test]
+fn a_weapons_damage_has_the_dice_that_dmgval_adds() {
+    let items = &made("items.json").1["items"];
+    assert_fields(
+        &entry(items, "TWO_HANDED_SWORD"),
+        json!({ "damage_small": 12, "damage_large": 6, "damage_small_extra": null,
+                "damage_large_extra": { "n": 2, "d": 6 } }),
+    );
+    assert_fields(
+        &entry(items, "MORNING_STAR"),
+        json!({ "damage_small_extra": { "n": 1, "d": 4 },
+                "damage_large_extra": { "plus": 1 } }),
+    );
+}
+
+// C: artifact.c mk_artifact passes over SPFX_NOGEN, for a gift as at random.
+#[test]
+fn nogen_is_said_to_be_no_gift_of_the_gods() {
+    let words = &made("words.json").1["words"]["artifact_power"]["nogen"];
+    assert_eq!(words["en"], "never made at random nor given by the gods");
+    assert_eq!(
+        words["uk"],
+        "не з'являється випадково і не дарується богами"
+    );
+}
+
+// C: spell.c study_book, delay = -8 * oc_delay at level 7
+#[test]
+fn a_spellbooks_study_time_is_by_its_level() {
+    let items = &made("items.json").1["items"];
+    assert_fields(
+        &entry(items, "SPE_FINGER_OF_DEATH"),
+        json!({ "spell_level": 7, "study_turns": 80, "delay": 10 }),
+    );
+    for id in ["SPE_BLANK_PAPER", "SPE_NOVEL", "SPE_BOOK_OF_THE_DEAD"] {
+        assert_fields(&entry(items, id), json!({ "study_turns": null }));
+    }
+}
+
+// C: eat.c intrinsic_possible, corpse_intrinsic (conveys_STR)
+#[test]
+fn a_corpse_gives_more_than_its_resistances() {
+    let monsters = &made("monsters.json").1["monsters"];
+    for (id, gives) in [
+        ("FLOATING_EYE", json!(["telepat"])),
+        ("MASTER_MIND_FLAYER", json!(["telepat"])),
+        ("TENGU", json!(["teleport", "teleport_control"])),
+        ("STONE_GIANT", json!(["strength"])),
+        ("GIANT_ANT", Value::Null),
+    ] {
+        assert_eq!(entry(monsters, id)["corpse_gives"], gives, "{id}");
+    }
+}

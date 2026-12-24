@@ -12,7 +12,10 @@ function itemRows(c, it) {
     row(f.cost, f.zorkmids(it.cost)),
     row(f.weight, it.weight),
     row(f.prob, it.prob),
-    row(f.delay, it.delay || null),
+    // a spellbook's delay is multiplied by its level before it is a time
+    row(f.spellLevel, it.spell_level),
+    row(f.studyTurns, it.study_turns),
+    row(f.delay, it.class === 'spbook' ? null : it.delay || null),
     row(f.nutrition, it.class === 'food' ? it.nutrition : null),
     row(it.skill_is_ammo ? f.ammo : f.skill, it.skill && c.word('skill', it.skill)),
     row(f.direction, c.words('direction', it.dir)),
@@ -22,9 +25,17 @@ function itemRows(c, it) {
   ];
 }
 
+// The object's die and what C's dmgval adds to it: "d6+2d6", "d4+d4", "d6+1".
+function damageDice(sides, extra) {
+  const added = extra && (extra.plus ?? `${extra.n > 1 ? extra.n : ''}d${extra.d}`);
+  return [sides && `d${sides}`, added].filter(Boolean).join('+');
+}
+
 function itemCombat(c, it) {
   const f = c.t.f;
-  const dice = [it.damage_small && f.vsSmall(it.damage_small), it.damage_large && f.vsLarge(it.damage_large)];
+  const small = damageDice(it.damage_small, it.damage_small_extra);
+  const large = damageDice(it.damage_large, it.damage_large_extra);
+  const dice = [small && f.vsSmall(small), large && f.vsLarge(large)];
   return [
     row(f.damage, dice.filter(Boolean).join(', ')),
     row(f.toHit, it.to_hit),
@@ -90,7 +101,7 @@ export function monsterSections(c, id) {
     section(c.t.sec.attacks, { list: (m.attacks ?? []).map((a) => [attackText(c, a)]) }),
     section(c.t.sec.traits, { rows: [
       row(f.resists, c.words('resistance', m.resists)),
-      row(f.conveys, c.words('resistance', m.conveys)),
+      row(f.conveys, [c.words('resistance', m.conveys), c.words('property', m.corpse_gives)].filter(Boolean).join(', ')),
       row(f.gen, c.words('generation_flag', m.gen)),
       row(f.flags, c.words('monster_flag', flags)),
     ] }),
