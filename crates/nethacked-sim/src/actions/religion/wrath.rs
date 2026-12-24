@@ -15,6 +15,18 @@ use crate::monmove::lined::{M_SEEN_DISINT, M_SEEN_ELEC, M_SEEN_REFL};
 use crate::priest::amask2align;
 use crate::world::{say, SimulationWorld};
 
+/// What an angry god does, by the number `angrygods` draws.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Wrath {
+    Displeased,
+    Teaches,
+    Punishes,
+    Curses,
+    Minion,
+    Zaps,
+}
+
 impl SimulationWorld {
     fn wrath_line(&self, line: WrathLine, events: &mut Vec<GameEvent>) {
         say(events, line.text(self.locale));
@@ -152,28 +164,25 @@ impl SimulationWorld {
     /// C `angrygods(resp_god)`: what the god of `resp_god` does, by its anger and her luck.
     // C: pray.c angrygods
     pub(crate) fn angrygods(&mut self, resp_god: Alignment, events: &mut Vec<GameEvent>) {
-        let resp_god = match self.inhell() {
-            true => Alignment::Unaligned,
-            false => resp_god,
-        };
+        let resp_god = self.answering_god(resp_god);
         self.divine_protection = 0; // lose divine protection
-        let maxanger = self.maxanger(resp_god);
-        match self.rn2(maxanger) {
-            0 | 1 => {
+        let anger = self.rn2(self.maxanger(resp_god));
+        match self.wrath_of(anger) {
+            Wrath::Displeased => {
                 let (god, hallu) = (self.align_gname(Some(resp_god)), self.hallucination());
                 say(
                     events,
                     &Messages::god_is_displeased(&god, hallu, self.locale),
                 );
             }
-            2 | 3 => self.god_teaches(resp_god, events),
-            6 if !self.punished() => {
+            Wrath::Teaches => self.god_teaches(resp_god, events),
+            Wrath::Punishes => {
                 self.gods_angry(resp_god, events);
                 self.punish(None, events);
             }
-            4..=6 => self.god_curses(resp_god, events),
-            7 | 8 => self.god_sends_minion(resp_god, events),
-            _ => {
+            Wrath::Curses => self.god_curses(resp_god, events),
+            Wrath::Minion => self.god_sends_minion(resp_god, events),
+            Wrath::Zaps => {
                 self.gods_angry(resp_god, events);
                 self.god_zaps_you(resp_god, events);
             }
@@ -186,9 +195,30 @@ impl SimulationWorld {
         self.gods.ublesscnt = self.gods.ublesscnt.max(new_ublesscnt);
     }
 
+    /// Whose anger it is: Moloch's in Gehennom.
+    // C: part of `angrygods` (pray.c)
+    pub(super) fn answering_god(&self, resp_god: Alignment) -> Alignment {
+        match self.inhell() {
+            true => Alignment::Unaligned,
+            false => resp_god,
+        }
+    }
+
+    // C: part of `angrygods` (pray.c)
+    pub(super) fn wrath_of(&self, anger: u32) -> Wrath {
+        match anger {
+            0 | 1 => Wrath::Displeased,
+            2 | 3 => Wrath::Teaches,
+            6 if !self.punished() => Wrath::Punishes,
+            4..=6 => Wrath::Curses,
+            7 | 8 => Wrath::Minion,
+            _ => Wrath::Zaps,
+        }
+    }
+
     /// `angrygods`'s `maxanger`, 1 to 15.
     // C: part of `angrygods` (pray.c)
-    fn maxanger(&self, resp_god: Alignment) -> u32 {
+    pub(super) fn maxanger(&self, resp_god: Alignment) -> u32 {
         let (luck, record) = (self.luck(), self.alignment_record);
         let anger = if resp_god != self.hero_alignment() {
             record / 2 + if luck > 0 { -luck / 3 } else { -luck }
@@ -246,12 +276,17 @@ impl SimulationWorld {
     /// C `gods_upset(g_align)`: the god of `g_align` is upset with her.
     // C: pray.c gods_upset
     pub(crate) fn gods_upset(&mut self, g_align: Alignment, events: &mut Vec<GameEvent>) {
+        self.hold_grudge(g_align);
+        self.angrygods(g_align, events);
+    }
+
+    // C: part of `gods_upset` (pray.c)
+    pub(super) fn hold_grudge(&mut self, g_align: Alignment) {
         if g_align == self.hero_alignment() {
             self.gods.ugangr += 1;
         } else if self.gods.ugangr != 0 {
             self.gods.ugangr -= 1;
         }
-        self.angrygods(g_align, events);
     }
 
     /// C `desecrate_altar(highaltar, altaralign)`: an attempt to convert a high altar, or an

@@ -239,6 +239,13 @@ impl SimulationWorld {
         }
     }
 
+    /// The percent of casts of entry `spell` that fail, as the spell menu shows it; what keeps
+    /// her from casting at all is not in it. The handbook's calculator asks this.
+    // C: spell.c dospellmenu
+    pub fn spell_failure(&self, spell: usize) -> i32 {
+        100 - self.percent_success(spell)
+    }
+
     /// C `percent_success(spell)`: how likely she casts entry `spell`.
     // C: spell.c percent_success
     pub(crate) fn percent_success(&self, spell: usize) -> i32 {

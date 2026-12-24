@@ -135,7 +135,7 @@ impl SimulationWorld {
                     Messages::spell_name(self.spell_name(spell.sp_id), self.locale),
                     spell.sp_lev,
                     skill.map_or("", |s| Messages::spell_type(s, self.locale)),
-                    100 - self.percent_success(splnum),
+                    self.spell_failure(splnum),
                     self.spellretention(splnum),
                 ),
             }

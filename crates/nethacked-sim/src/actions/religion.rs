@@ -9,6 +9,7 @@ mod altar;
 mod corpse;
 mod crown;
 mod fix;
+mod forecast;
 mod gift;
 mod offer;
 mod pleased;
@@ -16,6 +17,10 @@ mod prayer;
 mod trouble;
 mod turn;
 mod wrath;
+
+pub use forecast::{Chances, PrayerForecast, Verdict};
+pub use pleased::{Favor, Mend};
+pub use wrath::Wrath;
 
 pub(crate) use pleased::STRIDENT;
 
