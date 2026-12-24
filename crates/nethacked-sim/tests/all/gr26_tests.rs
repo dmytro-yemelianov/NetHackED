@@ -141,3 +141,30 @@ fn an_ascension_to_another_god_doubles_nothing() {
     };
     assert_eq!(score(false), 2 * score(true));
 }
+
+/// GR26-7. Each square comes into her view as it changes, though she is blind.
+// C: mklev.c mkinvpos
+#[test]
+fn a_blind_hero_sees_what_the_opening_ground_takes() {
+    let mut w = quiet(1);
+    support_made::stand_at_invocation(&mut w);
+    w.vibrating_square = Some(HERE);
+    put_hero(&mut w, HERE);
+    let pid = w.player_id;
+    let [holder, bell, book] = [
+        K::CANDELABRUM_OF_INVOCATION,
+        K::BELL_OF_OPENING,
+        K::SPE_BOOK_OF_THE_DEAD,
+    ]
+    .map(|kind| give(&mut w, pid, kind));
+    let item = &mut w.arena.items[holder];
+    (item.enchantment, item.obj.age, item.obj.lamplit) = (7, 400, true);
+    w.arena.items[bell].enchantment = 3;
+    w.arena.items[bell].obj.age = w.scheduler.turn as i64;
+    w.hero.afflictions.transient.blinded = 50;
+    let gnome = spawn(&mut w, M::GNOME, at(HERO.0 + 4, HERO.1)); // in the moat of the fourth ring
+    let index = w.invent().iter().position(|i| *i == book).unwrap();
+    let said = act(&mut w, ActionAst::Read(index));
+    assert!(!w.arena.actors.contains_key(gnome), "{said:?}");
+    assert!(said.iter().any(|l| l == "You drown the gnome."), "{said:?}");
+}

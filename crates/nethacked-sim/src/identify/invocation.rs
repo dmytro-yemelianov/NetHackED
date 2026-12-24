@@ -50,6 +50,9 @@ impl SimulationWorld {
             }
             self.reset_utrap(false, events);
         }
+        // C puts each square into the view that she has; there is no recalculation until the end
+        let view = self.viz_array();
+        self.viz_array_stands(view);
         self.mkinvpos(centre, 0, events); // middle, before placing stairs
         for dist in 1..7 {
             for at in ring(centre, dist) {
@@ -92,6 +95,7 @@ impl SimulationWorld {
             4 | 5 => self.level.set_tile(at, Tile::Moat), // no kelp!
             _ => self.level.set_tile(at, Tile::Room),
         }
+        self.short_circuit_vision(at, dist < 6);
         if let Some(mon) = self.m_at(at) {
             // wake up mimics, don't want to deal with them blocking vision
             if self.arena.actors[mon].mon.m_ap_type != MApType::Nothing {
@@ -106,6 +110,19 @@ impl SimulationWorld {
         if !self.does_block(at) {
             self.unblock_point(at); // make sure vision knows location is open
         }
+    }
+
+    /// `mkinvpos` marks `at` in C's `viz_array`: she could see it, and does when it is `lit`,
+    /// whatever is between and even when she is blind.
+    // C: part of `mkinvpos` (mklev.c)
+    fn short_circuit_vision(&mut self, at: Coord, lit: bool) {
+        let mut view = std::mem::take(&mut self.vision);
+        view.couldsee.insert(at);
+        match lit {
+            true => view.cansee.insert(at),
+            false => view.cansee.remove(at),
+        }
+        self.viz_array_stands(view);
     }
 
     /// `mkinvpos`'s boulders of a square: they go, and with `make_rocks` the
