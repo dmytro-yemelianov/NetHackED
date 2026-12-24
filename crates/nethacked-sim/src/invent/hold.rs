@@ -347,6 +347,7 @@ impl SimulationWorld {
     pub(crate) fn useup(&mut self, obj: ItemId) {
         match self.arena.items.get_mut(obj) {
             Some(item) if item.quantity > 1 => {
+                item.obj.in_use = false; // no longer in use
                 item.quantity -= 1;
                 self.set_own_weight(obj);
             }

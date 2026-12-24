@@ -140,7 +140,7 @@ impl SimulationWorld {
         }
         self.arena.items[uwep].enchantment = spe;
         if amount > 0 {
-            self.uncurse(uwep);
+            self.buc_of_lit(uwep, Self::uncurse, events);
             if self.arena.items[uwep].obj.unpaid {
                 self.alter_cost(uwep, 0);
             }
@@ -159,12 +159,14 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         // not modelled: a confused reading, which proofs the armor, dragon
-        // scales that merge and harden, and the warning vibration (M7)
+        // scales that merge and harden, their light after by
+        // `maybe_adjust_light`, and the warning vibration (M7b)
         let glow = self.armor_glow(otmp, sobj.buc == Buc::Cursed);
         let who = self.yname2_observe(otmp);
         let (plural, loc) = (self.is_plural(otmp), self.locale);
         match outcome {
             EnchantOutcome::Evaporated => {
+                self.arena.items[otmp].obj.in_use = true;
                 say(events, &Messages::armor_evaporates(&who, plural, glow, loc));
                 self.remove_worn_item(otmp, false, events); // its _off undoes the bonus
                 self.useup(otmp);

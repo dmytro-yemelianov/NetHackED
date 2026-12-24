@@ -147,6 +147,9 @@ impl SimulationWorld {
         let name = self.corpse_xname(obj, "", the);
         let feet = nethacked_i18n::makeplural(self.body_part(self.player_id, Part::Foot));
         say(events, &Messages::kick_barefoot(&name, &feet, self.locale));
+        if self.stone_golem_instead(events) {
+            return; // hero has been transformed but kick continues
+        }
         // normalize body shape here; foot, not body_part(FOOT)
         let killer = format!("kicking {} barefoot", self.killer_xname_observe(obj));
         self.instapetrify(&killer, events);

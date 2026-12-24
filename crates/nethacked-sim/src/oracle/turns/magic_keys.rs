@@ -39,6 +39,7 @@ pub(super) fn magic_command(
         "Z" => cast(answers, world),
         "+" => not_ported("dovspell", "S1"),
         "^E" => Command::WizDetect,
+        "^W" => Command::WizWish,
         "a" => return applied(answers, world),
         "E" => return engraving(answers, world),
         "#" => return extended_magic(answers, world),

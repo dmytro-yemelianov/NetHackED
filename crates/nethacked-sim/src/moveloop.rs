@@ -44,6 +44,13 @@ pub struct EngraveInfo {
     pub actionct: i32,
 }
 
+/// C's `mvl_change` when it is not 0 (allmain.c `moveloop_core`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FormChange {
+    Polymorph,
+    Were,
+}
+
 /// The context of C's turn loop that the hero's steps read.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -89,6 +96,10 @@ pub struct MoveLoop {
     /// when she was not, until `unmul`. A save of a flag reads as turn 1.
     #[serde(deserialize_with = "turn_or_flag")]
     pub usleep: u64,
+    /// C's static `mvl_change` (allmain.c): a change of form that waits until
+    /// she can act (C never saves it).
+    #[serde(skip)]
+    pub mvl_change: Option<FormChange>,
     /// C's `CQ_CANNED` queue, as far as `dorub` fills it: the object to rub once it is
     /// wielded (C queues its letter). C clears the queue when it saves the game (save.c:1132).
     #[serde(skip)]

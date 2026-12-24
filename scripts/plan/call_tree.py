@@ -66,6 +66,12 @@ GLYPH_MINES = {(f, "In_mines") for f in (
 # square does to her (hack.c:2972), when she leaves a level (do.c:1625) and at the end of an action that took time;
 # a square she feels is recorded by `_map_location`'s port (display.c:469); the end's pages are the frontends'
 # (endpages.rs `overview_page`)
+# M7a B1: an `impossible`'s words name the object and the monster, which no play shows (light.c:837, mkobj.c:3326);
+# `cant_finish_meal` compares go.occupation with eatfood and sets a stand-in for the call after it (eat.c:3902);
+# `weffects` hands bhito to `bhit`, whose ZAPPED_WAND port (`bhit_zapped`) calls it for itself (zap.c:3448), and so
+# does the port of the `bhitpile` that `do_break_wand` hands it to (apply.c:4100);
+# a box's record keeps its own weight, and `weight` adds what is in it (mkobj.c:1549);
+# what `restgamestate` has `set_uasmon` make anew of the hero's form, the engine's save holds (restore.c:627)
 NO_CALL = {("picking_lock", "picklock"), ("picking_at", "picklock"), ("dipfountain", "delobj"),
            ("l_obj_gc", "obj_extract_self"),
            ("makelevel", "init_dungeons"), ("makelevel", "find_level"),
@@ -73,11 +79,14 @@ NO_CALL = {("picking_lock", "picklock"), ("picking_at", "picklock"), ("dipfounta
            ("really_done", "single_level_branch"), ("really_done", "In_quest"),
            ("newsym", "update_lastseentyp"), ("feel_location", "update_lastseentyp"),
            ("disclose", "show_overview"),
+           ("obj_adjust_light_radius", "xname"), ("insane_object", "doname"), ("insane_object", "x_monnam"),
+           ("cant_finish_meal", "eatfood"), ("cant_finish_meal", "donull"), ("weffects", "bhito"),
+           ("do_break_wand", "bhito"), ("restgamestate", "set_uasmon"), ("shrink_glob", "container_weight"),
            ("dodown", "goto_hell"),  # `uescaped_shaft` sends every hole she has seen to `dotrap` (do.c:1282)
            ("create_object", "remove_object"),  # obj_extract_self takes the object off the floor
            ("selection_do_grow", "random_wdir"),  # its caller draws W_RANDOM's direction and hands it over
            *(("nhl_get_timertype", f) for f in ("rot_corpse", "rot_organic", "revive_mon", "zombify_mon",
-                                                "melt_ice_away"))}
+                                                "melt_ice_away", "shrink_glob"))}
 # A table of functions for Lua (`const DES: HostFns = &[("level_init", lspo_level_init), ...];`), and an entry
 HOST_FNS = re.compile(r":\s*HostFns\s*=\s*&\[(.*?)\n?\];", re.S)
 HOST_FN = re.compile(r'\(\s*"[^"]*",\s*(?:\w+::)*(\w+),?\s*\)')

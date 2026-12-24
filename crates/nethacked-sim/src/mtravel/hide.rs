@@ -88,8 +88,31 @@ impl SimulationWorld {
     /// the water. True when it did. "You see" comes when the hero sees it.
     // C: mon.c hideunder
     pub fn hideunder(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
+        if mon == self.player_id {
+            return self.hero_hideunder();
+        }
         let seeit = !self.in_mklev && self.canseemon(&self.arena.actors[mon]);
         self.hideunder_seen(mon, seeit, events)
+    }
+
+    /// `hideunder(&gy.youmonst)`: her form hides, or cannot any more; #monster
+    /// has its own line for it.
+    // C: part of mon.c hideunder
+    fn hero_hideunder(&mut self) -> bool {
+        let (at, you) = (self.hero_coord(), self.player_id);
+        let trapped = self.plight.utrap != 0 || self.trap_at(at).is_some_and(|t| !is_pit(t));
+        let undetected = if trapped {
+            false
+        } else if self.youmonst_data().is_some_and(|d| d.glyph == ';') {
+            self.is_pool(at)
+                && !self.is_waterlevel()
+                && (!self.plight.uinwater || !self.couldsee(at))
+        } else {
+            let top = self.hiding_place(you, at);
+            top.is_some_and(|obj| self.under_more_than_cockatrices(you, obj))
+        };
+        self.plight.uundetected = undetected;
+        undetected
     }
 
     /// `hideunder` with `seeit`, whether the hero sees `mon`.
@@ -144,7 +167,11 @@ impl SimulationWorld {
     fn hiding_place(&self, mon: ActorId, at: Coord) -> Option<ItemId> {
         let obj = *self.arena.items_at_floor(at).first()?;
         let tile = self.level.get_tile(at);
-        let hides = self.mdat(mon).is_some_and(hides_under);
+        let mdat = match mon == self.player_id {
+            true => self.youmonst_data(),
+            false => self.mdat(mon),
+        };
+        let hides = mdat.is_some_and(hides_under);
         let pet = self.arena.actors[mon].tameness > 0;
         (hides
             && self.can_hide_under_obj(obj)
@@ -158,7 +185,11 @@ impl SimulationWorld {
     /// pile with more than that.
     // C: mon.c hideunder
     fn under_more_than_cockatrices(&self, mon: ActorId, top: ItemId) -> bool {
-        if self.resists_elem(mon, Prop::StoneRes) {
+        let resists = match mon == self.player_id {
+            true => self.h_or_e(Prop::StoneRes),
+            false => self.resists_elem(mon, Prop::StoneRes),
+        };
+        if resists {
             return true;
         }
         let at = self.arena.actors[mon].coord;

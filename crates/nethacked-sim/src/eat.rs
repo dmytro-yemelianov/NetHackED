@@ -353,6 +353,10 @@ impl SimulationWorld {
     /// is used up.
     // C: eat.c done_eating
     fn done_eating(&mut self, message: bool, events: &mut Vec<GameEvent>) {
+        let piece = self.moveloop.victual.piece;
+        if let Some(piece) = piece.and_then(|p| self.arena.items.get_mut(p)) {
+            piece.obj.in_use = true;
+        }
         self.moveloop.occupation = None;
         self.newuhs(self.player_nutrition, false, events);
         let v = std::mem::take(&mut self.moveloop.victual);
@@ -447,6 +451,9 @@ impl SimulationWorld {
 
     /// A corpse's effects at the end of the meal (the old Rust law), and C
     /// `cpostfx`'s level for a wraith.
+    // not modelled: the rest of cpostfx: `polyself` of a mimic or a chameleon,
+    // `self_invis_message` of a stalker, `uasmon_maxStr` of a giant's
+    // strength (M7b)
     // C: eat.c cpostfx (PM_WRAITH)
     fn corpse_postfx(&mut self, item: &ItemRecord, events: &mut Vec<GameEvent>) {
         if !self.is_meat(item) {

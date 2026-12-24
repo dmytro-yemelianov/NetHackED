@@ -140,7 +140,7 @@ impl SimulationWorld {
     /// C `set_uasmon`'s `youmonst.cham`: the vampire she is, also as the bat
     /// or the cloud it shifts to; any other shape is no shifter's.
     // C: part of polyself.c set_uasmon
-    fn set_mcham(&mut self, mdat: &MonsterDef) {
+    pub(crate) fn set_mcham(&mut self, mdat: &MonsterDef) {
         let form = self.hero.umonnum;
         let was_vampshifter = self
             .hero

@@ -294,9 +294,9 @@ impl SimulationWorld {
                 // not modelled: an intelligent artifact resists, spec_ability
                 // SPFX_INTEL and rn2(10) < 8 (artifact powers, M7)
                 if self.arena.items[otmp].buc == Buc::Blessed {
-                    self.unbless(otmp);
+                    self.buc_of_lit(otmp, Self::unbless, events);
                 } else {
-                    self.curse(otmp);
+                    self.buc_of_lit(otmp, Self::curse, events);
                 }
             }
             // not modelled: update_inventory, frontends draw every step

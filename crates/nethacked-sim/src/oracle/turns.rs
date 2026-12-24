@@ -236,6 +236,7 @@ fn step(
     forced: bool,
 ) -> Vec<GameEvent> {
     let mut events = Vec::new();
+    let debug_polyself = matches!(command, Command::Polyself);
     let action = match command {
         Command::Act(action) => Some(action),
         // C: wizcmds.c wiz_polyself
@@ -254,6 +255,10 @@ fn step(
             actual.findit(&mut events);
             return events;
         }
+        Command::WizWish => {
+            actual.wiz_wish(forced);
+            None
+        }
         Command::ToAstral => return to_astral(actual),
         Command::NotPorted(..) => unreachable!("the replay stops before it"),
     };
@@ -265,6 +270,10 @@ fn step(
     let mut replies = replies.iter();
     while let Some(reply) = replies::shop_reply(actual, &mut replies) {
         events.extend(actual.step_player_action(ActionAst::Answer(reply)));
+    }
+    if debug_polyself {
+        // it took no time, and the loop comes round to the next key
+        actual.m_everyturn_effect(actual.player_id, &mut events); // C: allmain.c:481
     }
     while actual.hero_helpless() && actual.hero_in_play() {
         events.extend(actual.step_player_action(ActionAst::Wait));
@@ -375,12 +384,22 @@ pub fn replay_turns(t: &Trace) -> TurnReport {
     replay_turns_from(t, |_| {})
 }
 
+/// The loader of `t`, in debug mode if the player gives a command that only that mode has: no
+/// line of a trace names the mode, and the other replays do without it.
+fn loader_of(t: &Trace) -> Loader {
+    let debug = |c: &str| matches!(c, "key ^W" | "ext polyself");
+    let mut events = t.events.iter();
+    let mut loader = Loader::new(t);
+    loader.world.replay.wizard = events.any(|e| matches!(e, TraceEvent::Cmd(c) if debug(c)));
+    loader
+}
+
 /// [`replay_turns`] of a world that `prepare` completes before the first
 /// command, with what the trace's scenario made and no line of it tells: the
 /// buried objects of the level.
 pub fn replay_turns_from(t: &Trace, prepare: impl Fn(&mut SimulationWorld)) -> TurnReport {
     let mut s = Turns {
-        exp: Loader::new(t),
+        exp: loader_of(t),
         actual: None,
         group: Vec::new(),
         draws: Vec::new(),

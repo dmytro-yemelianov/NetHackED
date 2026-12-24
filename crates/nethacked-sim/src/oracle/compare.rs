@@ -338,6 +338,7 @@ fn changes(got: &SimulationWorld, exp: &SimulationWorld, t: &Touched) -> Changes
     ch.vitals.extend(
         got.extinct
             .symmetric_difference(&exp.extinct)
+            .chain(got.known_eggs.symmetric_difference(&exp.known_eggs))
             .map(|m| i64::from(m.0)),
     );
     if got.genocide_registry != exp.genocide_registry {

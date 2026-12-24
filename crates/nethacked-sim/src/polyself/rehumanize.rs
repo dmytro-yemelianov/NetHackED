@@ -51,7 +51,7 @@ impl SimulationWorld {
         self.nomul();
         self.vision.full_recalc = true;
         self.encumber_msg(events);
-        // not modelled: u.usteed, "You and <steed> return gently to the
+        // not modelled: mon_nam(u.usteed), "You and <steed> return gently to the
         // <surface>." of one who flew (M7c)
         // not modelled: retouch_equipment(2) (M7b)
         if self.worn.uarmg.is_none() {

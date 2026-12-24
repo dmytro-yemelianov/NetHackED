@@ -145,7 +145,7 @@ impl SimulationWorld {
                 continue;
             };
             if o.class != ItemClass::Coin && o.buc != Buc::Cursed && self.rn2(5) == 0 {
-                self.curse(obj);
+                self.buc_of_lit(obj, Self::curse, events);
             }
         }
     }

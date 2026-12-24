@@ -32,8 +32,8 @@ impl SimulationWorld {
 
     /// One turn of `makewish`'s loop, with the line the player typed.
     /// `wizard` is C's debug mode, where a wish has no limits: the replay of
-    /// a trace has it and the game never does. Not modelled: the livelog and
-    /// the history of wishes (`livelog_printf`, `wish_history_add`, M8).
+    /// a trace has it and the game never does. Not modelled: the livelog
+    /// (`livelog_printf`, M8).
     // C: zap.c makewish
     pub fn wish_for(&mut self, line: &str, wizard: bool) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -57,6 +57,9 @@ impl SimulationWorld {
             }
             say(&mut events, Messages::enough_tries(locale));
             wished = self.readobjnam(None, wizard);
+        }
+        if wizard && wished != Wished::Nothing {
+            self.wish_history_add(line);
         }
         if let Wished::Object(otmp) = wished {
             self.grant_wish(otmp, &mut events);
@@ -102,6 +105,7 @@ impl SimulationWorld {
     fn wish_is_over(&mut self, giver: WishGiver, events: &mut Vec<GameEvent>) {
         match giver {
             WishGiver::Other => {}
+            WishGiver::Debug => return self.encumber_msg(events),
             WishGiver::Wand(wand) => {
                 self.zapnodir_learns(wand);
                 self.finalize_wand_lifetime(Some(wand), events);

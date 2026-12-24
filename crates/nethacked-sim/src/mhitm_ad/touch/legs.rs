@@ -11,6 +11,7 @@ use nethacked_types::Attack;
 use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::mhitm_ad::MhitmData;
+use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -108,8 +109,7 @@ impl SimulationWorld {
     /// C `heal_legs(how)`: the wound heals and the Dexterity it took comes
     /// back; `how` 0 ordinary, 1 dismounting, 2 limbs turning to stone
     /// (no line).
-    // not modelled: the steed's legs (M7), body_part(LEG) of a polymorphed
-    // form (M7)
+    // not modelled: the steed's legs (M7c)
     // C: do.c heal_legs
     pub(crate) fn heal_legs(&mut self, how: u8, events: &mut Vec<GameEvent>) {
         if !self.wounded_legs() {
@@ -122,7 +122,8 @@ impl SimulationWorld {
         if how != 2 {
             let both = WornMask::W_RINGL.bits() | WornMask::W_RINGR.bits();
             let legs = self.uprop(Prop::WoundedLegs).extrinsic & both == both;
-            say(events, Messages::legs_feel_better(legs, self.locale));
+            let leg = self.body_part(self.player_id, Part::Leg);
+            say(events, &Messages::legs_feel_better(leg, legs, self.locale));
         }
         let words = self.hero_props.get_mut(Prop::WoundedLegs);
         (words.intrinsic, words.extrinsic) = (0, 0);

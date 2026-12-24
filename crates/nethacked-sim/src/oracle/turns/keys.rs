@@ -61,6 +61,8 @@ pub(super) enum Command {
     Inventory,
     /// `^E` (C `wiz_detect`): `findit`, and no time.
     WizDetect,
+    /// `^W` (C `wiz_wish`), which takes no time.
+    WizWish,
     /// `^V` to the Astral Plane, picked in the debug mode's menu of levels.
     ToAstral,
     /// `#polyself` of the debug mode, which takes no time.

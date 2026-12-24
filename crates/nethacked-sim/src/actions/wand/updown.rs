@@ -49,7 +49,7 @@ impl SimulationWorld {
             let here = self.hero_coord();
             let top = self.arena.items_at_floor(here).first().copied();
             if top.is_some_and(|otmp| self.bhito(otmp, obj, events) != 0) {
-                self.plight.uundetected = !self.arena.items_at_floor(here).is_empty();
+                self.hideunder(self.player_id, events);
                 disclose = true;
             }
         }

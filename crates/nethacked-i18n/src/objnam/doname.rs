@@ -5,7 +5,7 @@ use nethacked_types::{Buc, ItemClass, Locale};
 
 use super::corpse::{corpse_xname, Cxn};
 use super::doname_uk::doname_uk;
-use super::view::{ObjKind, ObjView};
+use super::view::{MonView, ObjKind, ObjView};
 use super::worn::{bound_words, plur, WornPhrase};
 use super::xname::{obj_is_pname, the_unique_obj, xname};
 use crate::{an, capitalize_first, Messages};
@@ -265,8 +265,8 @@ pub(super) fn charges(o: &ObjView) -> String {
 
 /// An egg's monster, when the hero knows it (objnam.c:1526).
 fn egg_words(o: &ObjView, prefix: &mut String, bp: &mut String) {
-    // not modelled: MV_KNOWS_EGG, an egg type learned before (M7)
-    if let Some(m) = o.monster.as_ref().filter(|_| o.is_known()) {
+    let known = |m: &&MonView| o.is_known() || m.knows_egg;
+    if let Some(m) = o.monster.as_ref().filter(known) {
         prefix.push_str(&format!("{} ", m.name));
         if o.spe == 1 {
             bp.push_str(" (laid by you)");

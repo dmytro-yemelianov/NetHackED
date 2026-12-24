@@ -105,6 +105,8 @@ pub struct MonView {
     pub unique: bool,
     /// C `vegetarian`.
     pub vegetarian: bool,
+    /// C `mvflags & MV_KNOWS_EGG`: she tells its eggs.
+    pub knows_egg: bool,
     /// C `nonrotting_corpse`: a tin of it is never rotten.
     pub nonrotting: bool,
 }

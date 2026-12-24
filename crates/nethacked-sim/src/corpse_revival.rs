@@ -21,7 +21,7 @@ use crate::world::say;
 use crate::{ObjectTimerKind, ObjectTimerTarget, SimulationWorld};
 
 mod lines;
-mod revive;
+pub(crate) mod revive;
 mod unturn;
 
 /// What every creature that returns from the dead is made with.

@@ -27,7 +27,7 @@ pub(super) fn shop_reply<'a>(
         Some(q) if asks_a_line(q) => {
             // C's getlin, after the direction of a #chat
             let typed = answers.find_map(|a| a.strip_prefix("line "));
-            return Some(typed.map_or(Reply::Quit, |line| Reply::Text(line.into())));
+            return Some(typed.map_or(Reply::Quit, typed_line));
         }
         Some(q) if asks_a_key(q) => {
             let key = answers.next().and_then(|a| a.strip_prefix("yn "));
@@ -73,10 +73,11 @@ fn asks_a_line(q: &PendingQuestion) -> bool {
             kind: QuestionKind::Text,
             ..
         }) | PendingQuestion::Magic(MagicQuestion {
-            ask: MagicAsk::BecomeKind,
+            ask: MagicAsk::BecomeKind { .. },
             ..
         }) | PendingQuestion::Priest(_)
             | PendingQuestion::Call(_)
+            | PendingQuestion::Wish(_)
             | PendingQuestion::Annotate(_)
             | PendingQuestion::Music(_)
             | PendingQuestion::Teleport(TeleportQuestion {
@@ -86,6 +87,14 @@ fn asks_a_line(q: &PendingQuestion) -> bool {
     )
 }
 
+/// The line C was given; its Escape is one that starts with that character.
+fn typed_line(line: &str) -> Reply {
+    match line.strip_prefix('\u{1b}') {
+        Some(_) => Reply::Quit,
+        None => Reply::Text(line.into()),
+    }
+}
+
 /// The answer to a question of magic, by its kind.
 fn magic_reply<'a>(q: &MagicQuestion, answers: &mut impl Iterator<Item = &'a String>) -> Reply {
     match q.view().kind {
@@ -93,7 +102,7 @@ fn magic_reply<'a>(q: &MagicQuestion, answers: &mut impl Iterator<Item = &'a Str
         QuestionKind::Text => {
             let key = answers.next();
             let key = key.and_then(|a| a.strip_prefix("yn ").or(a.strip_prefix("line ")));
-            key.map_or(Reply::Quit, |k| Reply::Text(k.into()))
+            key.map_or(Reply::Quit, typed_line)
         }
         QuestionKind::Menu => {
             let keys = answers.next().and_then(|a| a.strip_prefix("pick "));

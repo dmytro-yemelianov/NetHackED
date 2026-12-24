@@ -52,6 +52,7 @@ mod tip;
 mod trap;
 pub(crate) mod untrap;
 mod wish;
+mod wish_history;
 
 pub use crate::untrap::GetobjOk;
 pub use annotate::AnnotateQuestion;

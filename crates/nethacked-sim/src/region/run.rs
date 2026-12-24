@@ -8,6 +8,7 @@ use nethacked_types::Coord;
 
 use super::clouds::Dissipated;
 use super::shape::*;
+use crate::corpse_revival::revive::FM_FMON;
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
@@ -122,11 +123,7 @@ impl SimulationWorld {
     ) {
         let mut j = 0;
         while let Some(&m_id) = self.level.regions[i].monsters.get(j) {
-            // find_mid(.., FM_FMON)
-            let mtmp = (self.fmon().into_iter()).find(|m| {
-                let m = &self.arena.actors[*m];
-                m.mon.m_id == m_id && m.hp > 0
-            });
+            let mtmp = (self.find_mid(m_id, FM_FMON)).filter(|m| self.arena.actors[*m].hp > 0);
             if mtmp.is_none_or(|m| self.callback(f, i, Some(m), diss, events)) {
                 self.level.regions[i].monsters.swap_remove(j);
             } else {

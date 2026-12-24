@@ -18,6 +18,8 @@ pub enum WishGiver {
     /// Nothing is left to do.
     #[default]
     Other,
+    /// The debug mode's command (wizcmds.c `wiz_wish`): it takes no time.
+    Debug,
     /// A zapped wand (zap.c `zapnodir`, `dozap`): it is learned, and dust if
     /// this was its last charge.
     Wand(ItemId),
@@ -52,8 +54,7 @@ impl WishQuestion {
 }
 
 impl SimulationWorld {
-    /// Not modelled: `resume_wish`, for a terminal that is gone, and the menu
-    /// of earlier wishes (debug mode).
+    /// Not modelled: `resume_wish`, for a terminal that is gone.
     // C: zap.c makewish
     pub(crate) fn ask_wish(&mut self, tries: u8, giver: WishGiver) {
         self.pending = Some(PendingQuestion::Wish(WishQuestion {
@@ -67,8 +68,8 @@ impl SimulationWorld {
     /// wish for anything. An answer of another kind asks again.
     pub(crate) fn answer_wish(&mut self, reply: Reply) -> Vec<GameEvent> {
         match reply {
-            Reply::Text(line) => self.wish_for(&line, false),
-            Reply::Quit => self.wish_for("", false),
+            Reply::Text(line) => self.wish_for(&line, self.wizard()),
+            Reply::Quit => self.wish_for("", self.wizard()),
             Reply::Yes | Reply::No | Reply::Picks(_) | Reply::Position(_) => {
                 let mut events = Vec::new();
                 if let Some(view) = self.pending_question() {

@@ -5,10 +5,8 @@
 use crate::world::SimulationWorld;
 
 // The stubs of M7, by the card that ports them.
-mod c1;
 mod q1;
 mod s1;
-mod w1;
 
 /// The names of the stubs entered, in order, each with the draws the tape had
 /// given when it was entered (feature `oracle`).

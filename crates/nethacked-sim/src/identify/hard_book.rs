@@ -46,7 +46,7 @@ impl SimulationWorld {
             return;
         };
         let level = objclass(otyp.obj_index()).level as u32;
-        let gone = self.cursed_book(level, events);
+        let gone = self.cursed_book(book, level, events);
         if self.ending.game.is_some() {
             return; // C: done() does not come back
         }
@@ -66,6 +66,8 @@ impl SimulationWorld {
             }
             self.trycall(book);
             self.useup(book);
+        } else {
+            self.arena.items[book].obj.in_use = false;
         }
     }
 
@@ -73,7 +75,7 @@ impl SimulationWorld {
     /// the caller destroys it. C's last case, `rndcurse`, would need a level
     /// above 7.
     // C: spell.c cursed_book
-    fn cursed_book(&mut self, level: u32, events: &mut Vec<GameEvent>) -> bool {
+    fn cursed_book(&mut self, book: ItemId, level: u32, events: &mut Vec<GameEvent>) -> bool {
         match self.rn2(level) {
             0 => {
                 say(events, Messages::you_feel_a_wrench(self.locale));
@@ -96,7 +98,7 @@ impl SimulationWorld {
                 say(events, Messages::runes_too_much(self.locale));
                 self.hero.afflictions.transient.confused += self.rn1(7, 16) as u32;
             }
-            5 => self.contact_poison(events),
+            5 => self.contact_poison(book, events),
             _ => {
                 self.book_radiates(events);
                 return true;
@@ -120,7 +122,7 @@ impl SimulationWorld {
 
     /// The fifth case of `cursed_book`.
     // C: spell.c cursed_book, attrib.c poison_strdmg
-    fn contact_poison(&mut self, events: &mut Vec<GameEvent>) {
+    fn contact_poison(&mut self, book: ItemId, events: &mut Vec<GameEvent>) {
         say(events, Messages::book_has_contact_poison(self.locale));
         if let Some(uarmg) = self.worn_in(ArmorSlot::Gloves) {
             let flags = EF_GREASE | EF_VERBOSE;
@@ -133,6 +135,7 @@ impl SimulationWorld {
             (self.rn1(4, 3), self.rnd(10))
         };
         let killer = Killer::an("contact-poisoned spellbook");
+        self.arena.items[book].obj.in_use = false; // death should not destroy the book
         self.poison_strdmg(strloss, dmg as i32, killer, events);
     }
 

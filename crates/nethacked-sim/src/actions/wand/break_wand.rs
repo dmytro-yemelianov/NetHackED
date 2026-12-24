@@ -70,7 +70,7 @@ impl SimulationWorld {
 
     /// The answer to `do_break_wand`'s question: anything but yes keeps the
     /// wand and takes no time.
-    // C: part of apply.c do_break_wand
+    // C: apply.c do_break_wand
     pub(crate) fn answer_break_wand(
         &mut self,
         wand: ItemId,

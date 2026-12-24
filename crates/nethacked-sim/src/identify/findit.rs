@@ -107,7 +107,7 @@ impl SimulationWorld {
             lists.push(self.invent());
         }
         for list in lists {
-            found.revealed.traps += self.detect_obj_traps(&list, at, true, false);
+            found.revealed.traps += self.detect_obj_traps(&list, at, true, false, true);
         }
     }
 
@@ -142,17 +142,19 @@ impl SimulationWorld {
         }
     }
 
-    /// C `foundone(zx, zy, glyph)` with `magic_map_background`: the map
-    /// shows what was found on the square, from all sides.
+    /// C `foundone(zx, zy, glyph)` of a door, a corridor or a trap: the map
+    /// shows the square from all sides, as if a hero who is not blind saw it.
     // C: detect.c foundone
     fn foundone(&mut self, at: Coord) {
         self.level.set_seenv(at, SVALL);
-        self.map_background(at);
+        if !self.blind() {
+            self.map_location(at);
+        }
     }
 
     /// C `detect_obj_traps(objlist, show_them, how, ft)`: the trapped boxes
     /// of `objlist`, at `at`, and of what it holds; how many. `cursed` is
-    /// C's `how`, a misleading map.
+    /// C's `how`, a misleading map; `found` is C's `ft`, for `findone`.
     // C: detect.c detect_obj_traps
     pub(crate) fn detect_obj_traps(
         &mut self,
@@ -160,6 +162,7 @@ impl SimulationWorld {
         at: Coord,
         show_them: bool,
         cursed: bool,
+        found: bool,
     ) -> u32 {
         let mut num = 0;
         for &otmp in objlist {
@@ -169,10 +172,13 @@ impl SimulationWorld {
                 if show_them {
                     self.sense_trap(at, cursed);
                 }
+                if found {
+                    self.foundone(at);
+                }
                 num += 1;
             }
             let inside = self.arena.items_in_container(otmp);
-            num += self.detect_obj_traps(&inside, at, show_them, cursed);
+            num += self.detect_obj_traps(&inside, at, show_them, cursed, found);
         }
         num
     }

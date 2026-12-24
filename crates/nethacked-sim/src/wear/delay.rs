@@ -175,8 +175,6 @@ impl SimulationWorld {
     /// C `remove_worn_item(obj, unchain_ball)`: the item leaves its slot
     /// through its `_off` (which may tell of it), a weapon its hand. The ball
     /// and the chain go with `unchain_ball` alone.
-    // not modelled: obj->in_use, which keeps emergency_disrobe and lava from
-    // the item while it comes off, and Gloves_off reads (M7) (M7)
     // C: steal.c remove_worn_item
     pub(crate) fn remove_worn_item(
         &mut self,
@@ -188,10 +186,20 @@ impl SimulationWorld {
             self.worn.cancel_don();
             self.apply_cancel_don();
         }
-        let mask = self.worn.owornmask(obj);
-        if mask.bits() == 0 {
+        if self.worn.owornmask(obj).bits() == 0 {
             return;
         }
+        // keeps emergency_disrobe and lava from it while it comes off
+        let oldinuse = std::mem::replace(&mut self.arena.items[obj].obj.in_use, true);
+        self.off_its_slot(obj, unchain_ball, events);
+        if let Some(item) = self.arena.items.get_mut(obj) {
+            item.obj.in_use = oldinuse;
+        }
+    }
+
+    // C: part of steal.c remove_worn_item
+    fn off_its_slot(&mut self, obj: ItemId, unchain_ball: bool, events: &mut Vec<GameEvent>) {
+        let mask = self.worn.owornmask(obj);
         if mask.intersects(WornMask::W_ARMOR) {
             if self.worn.uskin == Some(obj) {
                 // C impossible(): removing embedded scales?

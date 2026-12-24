@@ -316,9 +316,9 @@ impl Loader {
         self.world.births.insert(m, born);
         self.world.ending.died.insert(m, died);
         set_vflags(&mut self.world, m, int(&line.fields, "flags"));
-        // G_KNOWN (4) and MV_KNOWS_EGG (8): no place; mkobj egg naming (eggs, M7), makemon (C1)
-        if int(&line.fields, "flags") & 12 != 0 {
-            self.skip("vitals", "flags G_KNOWN, MV_KNOWS_EGG");
+        // G_KNOWN (4): no place; makemon (C1)
+        if int(&line.fields, "flags") & 4 != 0 {
+            self.skip("vitals", "flags G_KNOWN");
         }
     }
 }
@@ -331,7 +331,10 @@ pub(super) fn vflags(w: &SimulationWorld, m: MonsterSpeciesId) -> i64 {
     };
     let genod = w.actor_is_genocided(&def.name);
     let nocorpse = def.gen_flags.iter().any(|f| f == "nocorpse");
-    i64::from(w.extinct.contains(&m)) | i64::from(genod) << 1 | i64::from(nocorpse) << 4
+    i64::from(w.extinct.contains(&m))
+        | i64::from(w.known_eggs.contains(&m)) << 3
+        | i64::from(genod) << 1
+        | i64::from(nocorpse) << 4
 }
 
 fn set_vflags(w: &mut SimulationWorld, m: MonsterSpeciesId, flags: i64) {
@@ -342,6 +345,11 @@ fn set_vflags(w: &mut SimulationWorld, m: MonsterSpeciesId, flags: i64) {
         w.extinct.insert(m);
     } else {
         w.extinct.remove(&m);
+    }
+    if flags & 8 != 0 {
+        w.known_eggs.insert(m);
+    } else {
+        w.known_eggs.remove(&m);
     }
     if flags & 2 != 0 {
         w.genocide_registry.genocided_species.insert(name);

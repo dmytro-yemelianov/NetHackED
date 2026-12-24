@@ -143,11 +143,11 @@ fn f_he02_02_roll_one_decrements_aexe() {
 #[test]
 fn f_he02_03_polymorphed_no_draw_no_state_no_callback() {
     let (mut world, load) = world();
-    polymorph(&mut world);
     world.progress.attr_exercise[A_STR] = -3;
     // The tier changed since the last report: an unpolymorphed call would
     // report it; the polymorphed return precedes the callback.
     set_load(&mut world, load, Stressed);
+    polymorph(&mut world);
     let rng = world.rng.clone();
     let progress = world.progress.clone();
     let events = exercise(&mut world);

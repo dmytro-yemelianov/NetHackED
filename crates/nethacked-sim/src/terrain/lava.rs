@@ -36,18 +36,14 @@ impl SimulationWorld {
         }
         let resists = self.fire_resistance();
         let survives = resists || (self.wwalking() && dmg < self.hero_hp());
-        // flagged before any message. not modelled: C's `in_use`, which an
-        // item taken off by a thief has too, and which keeps that one item
-        // from the lava (M7)
-        let doomed: Vec<ItemId> = match survives {
-            true => Vec::new(),
-            false => {
-                let pack = self.invent();
-                pack.into_iter().filter(|o| self.lava_burns(*o)).collect()
-            }
+        // flagged before any message
+        let protected = if survives {
+            None
+        } else {
+            self.lava_dooms_pack()
         };
         let mut burnt = Burnt::default();
-        self.lava_burns_boots(&doomed, &mut burnt, events);
+        self.lava_burns_boots(protected, &mut burnt, events);
         if !resists {
             if self.wwalking() {
                 self.liquid_line(LiquidLine::LavaBurnsYou, events);
@@ -62,7 +58,7 @@ impl SimulationWorld {
                 let line = Messages::you_fall_into(false, what, false, self.locale);
                 say(events, &line);
             }
-            self.lava_burns_pack(&doomed, burnt, events);
+            self.lava_burns_pack(protected, burnt, events);
             return self.burns_in_lava(dmg, events);
         }
         let stuck = self.plight.utrap != 0 && self.plight.utraptype == UTrapType::Lava;
@@ -70,6 +66,24 @@ impl SimulationWorld {
             return true;
         }
         self.burn_stuff(dmg, events)
+    }
+
+    /// `lava_effects`: what is to burn is `in_use`. The one item that is so
+    /// already, which `remove_worn_item` takes off, its caller keeps.
+    // C: part of trap.c lava_effects
+    fn lava_dooms_pack(&mut self) -> Option<ItemId> {
+        let mut protected = None;
+        for obj in self.invent() {
+            if self.arena.items[obj].obj.in_use {
+                if protected.is_none() {
+                    protected = Some(obj);
+                    self.arena.items[obj].obj.in_use = false;
+                }
+            } else if self.lava_burns(obj) {
+                self.arena.items[obj].obj.in_use = true;
+            }
+        }
+        protected
     }
 
     /// The hit points of the hero's own form, C `u.uhp`.
@@ -101,7 +115,7 @@ impl SimulationWorld {
     // C: trap.c lava_effects
     fn lava_burns_boots(
         &mut self,
-        doomed: &[ItemId],
+        protected: Option<ItemId>,
         burnt: &mut Burnt,
         events: &mut Vec<GameEvent>,
     ) {
@@ -109,10 +123,12 @@ impl SimulationWorld {
             return;
         };
         let organic = self.is_organic(boots) && !self.arena.items[boots].proofed;
-        if doomed.contains(&boots) || organic {
+        if self.arena.items[boots].obj.in_use || organic {
             self.bursts(boots, burnt, events);
             self.boots_off_in(true, events);
-            self.useup(boots);
+            if Some(boots) != protected {
+                self.useup(boots);
+            }
             burnt.count += 1;
         }
     }
@@ -130,18 +146,21 @@ impl SimulationWorld {
     // C: trap.c lava_effects
     fn lava_burns_pack(
         &mut self,
-        doomed: &[ItemId],
+        protected: Option<ItemId>,
         mut burnt: Burnt,
         events: &mut Vec<GameEvent>,
     ) {
         let told = self.lifesaved();
         for obj in self.invent() {
-            if self.otyp(obj) == Some(K::SPE_BOOK_OF_THE_DEAD) {
+            if Some(obj) == protected {
+                // skipped; the caller expects to retain access
+                self.arena.items[obj].obj.in_use = true;
+            } else if self.otyp(obj) == Some(K::SPE_BOOK_OF_THE_DEAD) {
                 if told && !self.blind() {
                     let name = self.xname_observe(obj);
                     say(events, &Messages::glows_dark_red(&name, self.locale));
                 }
-            } else if doomed.contains(&obj) {
+            } else if self.arena.items[obj].obj.in_use {
                 if self.worn.owornmask(obj).bits() != 0 {
                     if told {
                         self.bursts(obj, &mut burnt, events);

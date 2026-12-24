@@ -154,6 +154,7 @@ impl SimulationWorld {
     /// breathes the others.
     // C: dothrow.c breakobj
     fn potion_breaks(&mut self, obj: ItemId, at: Coord, events: &mut Vec<GameEvent>) {
+        self.arena.items[obj].obj.in_use = true; // in case it's fatal
         let otyp = self.otyp(obj);
         if otyp == Some(K::POT_OIL) && self.arena.items[obj].obj.lamplit {
             self.explode_oil(obj, at, events);

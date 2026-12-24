@@ -1,0 +1,17 @@
+; field-potion-control: a blessed potion of polymorph for a hero with control
+@turns
+@magic
+yn-default n
+setup
+identify
+key P
+yn a
+yn l
+probe
+log on
+key q
+yn b
+line newt
+repeat 30 key s
+log off
+probe

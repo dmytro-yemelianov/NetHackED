@@ -308,6 +308,7 @@ impl SimulationWorld {
             || slow.contains(&Some(obj))
             || held
             || self.welded(Some(obj))
-            || stolen)
+            || stolen
+            || item.obj.in_use)
     }
 }

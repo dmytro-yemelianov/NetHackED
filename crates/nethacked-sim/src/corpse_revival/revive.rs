@@ -21,7 +21,7 @@ use crate::occupation::Occupation;
 use crate::world::{say, SimulationWorld};
 
 /// C `find_mid`'s `FM_FMON`: look among the monsters of the level.
-const FM_FMON: u32 = 0x01;
+pub(crate) const FM_FMON: u32 = 0x01;
 
 impl SimulationWorld {
     /// C `revive(corpse, by_hero)`: the creature of the corpse `id` lives

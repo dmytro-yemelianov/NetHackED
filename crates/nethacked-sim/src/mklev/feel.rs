@@ -122,7 +122,7 @@ impl SimulationWorld {
     /// is no memory: the frontends draw it (`shown_region`).
     // C: display.c _map_location
     // C: region.c show_region
-    fn map_location(&mut self, at: Coord) {
+    pub(crate) fn map_location(&mut self, at: Coord) {
         let tile = self.level.get_tile(at);
         // C covers_objects
         let covered = (tile.is_pool() && !self.plight.uinwater) || tile.is_lava();

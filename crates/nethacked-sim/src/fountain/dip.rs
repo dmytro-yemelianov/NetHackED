@@ -69,7 +69,7 @@ impl SimulationWorld {
             self.oname_artifact(obj, "ART_EXCALIBUR", events);
             // not modelled: discover_artifact(ART_EXCALIBUR), the list of the
             // artifacts she knows (M7)
-            self.bless(obj);
+            self.buc_of_lit(obj, Self::bless, events);
             let o = &mut self.arena.items[obj];
             (o.erosion, o.obj.oeroded2) = (0, 0);
             o.proofed = true;
@@ -77,7 +77,7 @@ impl SimulationWorld {
             // Ha!  Trying to cheat her.
             say(events, Line::FreezingMist.text(self.locale));
             say(events, Line::FountainDisappears.text(self.locale));
-            self.curse(obj);
+            self.buc_of_lit(obj, Self::curse, events);
             if self.arena.items[obj].enchantment > -6 && self.rn2(3) == 0 {
                 self.arena.items[obj].enchantment -= 1;
             }
@@ -99,7 +99,7 @@ impl SimulationWorld {
         match self.rnd(30) {
             16 => {
                 if let Some(obj) = obj.filter(|_| buc != Some(Buc::Cursed)) {
-                    self.curse(obj); // coins stay as they are
+                    self.buc_of_lit(obj, Self::curse, events); // coins stay as they are
                 }
             }
             17..=20 => match obj.filter(|_| buc == Some(Buc::Cursed)) {
@@ -107,7 +107,7 @@ impl SimulationWorld {
                     if !self.blind() {
                         say(events, Line::Glows.text(loc));
                     }
-                    self.uncurse(obj);
+                    self.buc_of_lit(obj, Self::uncurse, events);
                 }
                 None => say(events, Line::Loss.text(loc)),
             },

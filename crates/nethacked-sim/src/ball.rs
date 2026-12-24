@@ -239,6 +239,7 @@ impl SimulationWorld {
         };
         for obj in first_last {
             if let Some(at) = self.floor_of(obj) {
+                self.take_off_floor(obj, at);
                 self.place_object(obj, at);
             }
         }
@@ -289,9 +290,8 @@ impl SimulationWorld {
     /// `move_bc` of a hero who sees: `remove_object`, and what hid under it.
     // C: part of ball.c move_bc
     fn lift_from_floor(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
-        let from = self.floor_of(obj);
-        self.obj_extract_self(obj);
-        if let Some(from) = from {
+        if let Some(from) = self.floor_of(obj) {
+            self.take_off_floor(obj, from);
             self.maybe_unhide_at(from, events);
         }
     }

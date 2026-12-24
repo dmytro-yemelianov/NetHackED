@@ -209,10 +209,12 @@ pub(super) fn held_fields(w: &SimulationWorld) -> Fields {
     f.insert("race".into(), race.into());
     f.insert("ac".into(), hero.ac.into());
     f.insert("uhs".into(), uhs(w).into());
-    // a world no line told its form of has 0: the form is the role's
-    let form = |m: usize| match m {
-        0 => role_mnum(w),
-        m => m as i64,
+    // a world no line told its form of has 0 twice: the form is the role's (0 alone is the
+    // giant ant's)
+    let untold = (w.hero.umonster, w.hero.umonnum) == (0, 0);
+    let form = |m: usize| match untold {
+        true => role_mnum(w),
+        false => m as i64,
     };
     f.insert("umonster".into(), form(w.hero.umonster).into());
     f.insert("umonnum".into(), form(w.hero.umonnum).into());
@@ -386,6 +388,10 @@ pub(super) fn apply_held(w: &mut SimulationWorld, f: &Fields) -> Vec<String> {
     }
     if let Some(v) = int("umonnum") {
         w.hero.umonnum = v as usize;
+        // the trace has no field for `u.mcham`
+        if let Some(mdat) = w.youmonst_data().cloned() {
+            w.set_mcham(&mdat);
+        }
     }
     // `flags.verbose` off has no place yet
     if int("verbose").is_some_and(|v| v != 1) {

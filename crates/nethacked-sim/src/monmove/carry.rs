@@ -24,19 +24,40 @@ const WT_HUMAN: i64 = 1450;
 /// diagonal.
 pub(crate) const WT_TOOMUCH_DIAGONAL: i64 = 600;
 
+/// The part of `load`, what a human can carry, that a monster of this type
+/// can by its weight, or its size.
+// C: mon.c max_mon_load, hack.c weight_cap
+fn load_by_weight(mdat: &MonsterDef, load: i64) -> i64 {
+    let cwt = i64::from(mdat.body_weight);
+    if cwt == 0 {
+        load * i64::from(msize(mdat.size)) / i64::from(msize(MonsterSize::Medium))
+    } else if !strongmonst(mdat) || cwt > WT_HUMAN {
+        load * cwt / WT_HUMAN
+    } else {
+        load
+    }
+}
+
+/// `weight_cap` of a hero in the form `mdat`: a nymph's is the most.
+// C: part of hack.c weight_cap
+pub(crate) fn form_load(mdat: &MonsterDef, carrcap: i64) -> i64 {
+    match mdat.glyph {
+        'n' => MAX_CARR_CAP,
+        _ => load_by_weight(mdat, carrcap),
+    }
+}
+
 /// C `max_mon_load(mon)`: what a monster of this type can carry at most, a
 /// human's capacity by its weight (or size), half of it when not strong.
 // C: mon.c max_mon_load
 pub fn max_mon_load(mdat: &MonsterDef) -> i64 {
-    let (cwt, strong) = (i64::from(mdat.body_weight), strongmonst(mdat));
-    let maxload = if cwt == 0 {
-        MAX_CARR_CAP * i64::from(msize(mdat.size)) / i64::from(msize(MonsterSize::Medium))
-    } else if !strong || cwt > WT_HUMAN {
-        MAX_CARR_CAP * cwt / WT_HUMAN
+    let maxload = load_by_weight(mdat, MAX_CARR_CAP);
+    (if strongmonst(mdat) {
+        maxload
     } else {
-        MAX_CARR_CAP
-    };
-    (if strong { maxload } else { maxload / 2 }).max(1)
+        maxload / 2
+    })
+    .max(1)
 }
 
 /// The kinds C's `stuff_prevents_passage` names one by one: small and soft

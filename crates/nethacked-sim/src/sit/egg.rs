@@ -6,6 +6,7 @@ use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_i18n::SitLine as Line;
 
 use crate::events::GameEvent;
+use crate::mkobj::species::{little_to_big, Mndx};
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -22,6 +23,14 @@ impl SimulationWorld {
             true if is(M::WINGED_GARGOYLE) => index(M::GARGOYLE),
             _ => mnum,
         }
+    }
+
+    /// C `learn_egg_type(mnum)`: she tells the eggs of what `mnum` grows up
+    /// to: baby monsters hatch from grown-up eggs.
+    // C: timeout.c learn_egg_type
+    pub(crate) fn learn_egg_type(&mut self, mnum: Mndx) {
+        let species = self.ruleset.monsters[mnum].id.map(little_to_big);
+        self.known_eggs.extend(species);
     }
 
     /// C `lay_an_egg()`: whether it took a move.

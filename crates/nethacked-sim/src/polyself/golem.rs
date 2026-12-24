@@ -34,9 +34,10 @@ impl SimulationWorld {
         self.exercise(Attr::Str, true, events);
     }
 
-    /// C `poly_when_stoned(gy.youmonst.data) && polymon(PM_STONE_GOLEM)`:
-    /// a golem hero becomes a stone golem instead of turning to stone.
-    // C: part of trap.c instapetrify, uhitm.c do_stone_u
+    /// `poly_when_stoned` of the hero's form and then `polymon` to a stone golem:
+    /// a golem hero becomes a stone golem instead of turning to stone. The
+    /// functions that ask it (`instapetrify`, `do_stone_u` and the others)
+    /// have no call of `polymon` of their own.
     pub(crate) fn stone_golem_instead(&mut self, events: &mut Vec<GameEvent>) -> bool {
         let stone_golem = self.species_index(M::STONE_GOLEM);
         self.poly_when_stoned_ptr(self.youmonst_data())

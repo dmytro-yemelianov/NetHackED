@@ -31,6 +31,9 @@ pub(crate) const POLY_MONSTER: i32 = 0x02;
 pub(crate) const POLY_REVERT: i32 = 0x04;
 pub(crate) const POLY_LOW_CTRL: i32 = 0x08;
 
+/// How often `polyself` asks for the kind, C's first `tryct`.
+const POLY_TRIES: i32 = 5;
+
 /// What of the hero decides how she changes.
 #[derive(Clone, Copy)]
 struct Nature {
@@ -43,7 +46,8 @@ struct Nature {
 
 /// What an answer to "Become what kind of monster?" comes to.
 enum Named {
-    Again,
+    /// No form for her; C's `mntmp` is what the last of the tries leaves.
+    Again(Option<Mndx>),
     Reverted,
     Shift(Mndx),
     Kind(Mndx),
@@ -104,65 +108,85 @@ impl SimulationWorld {
             mntmp = self.hero.mcham;
             (monsterpoly, you.controllable) = (true, false);
         }
-        let low = set(POLY_LOW_CTRL) && (special || monsterpoly);
+        let forcecontrol = self.forces_control(psflags, monsterpoly);
         if monsterpoly && you.isvamp {
-            self.become_vampiric(mntmp, MonGender::Neutral, you, events);
-        } else if you.controllable || (set(POLY_CONTROLLED) && !low) {
-            let prompt = Messages::become_what(self.locale).into();
-            self.ask_magic(MagicAsk::BecomeKind, prompt, Vec::new());
+            self.become_vampiric(mntmp, MonGender::Neutral, psflags, events);
+        } else if you.controllable || forcecontrol {
+            self.ask_kind(psflags, POLY_TRIES);
         } else if you.draconian.is_some() {
             self.merge_with_scales(events);
         } else if you.iswere {
             self.shift_to_beast(None, events);
         } else if you.isvamp {
-            self.become_vampiric(None, MonGender::Neutral, you, events);
+            self.become_vampiric(None, MonGender::Neutral, psflags, events);
         } else {
             self.become_ordinary(mntmp, false, events);
         }
         self.vision.full_recalc = true; // the light of a form
     }
 
-    /// `polyself` from the answer to "Become what kind of monster?". Without
-    /// control of her own it was forced, by a blessed potion or the debug
-    /// mode's `#polyself`.
-    // not modelled: the count of five tries, and that a blessed potion forces
-    // the change of a hero who has polymorph control too (`forcecontrol`):
-    // the question has no field for them (C1)
+    /// C's `forcecontrol`: a blessed potion or the debug mode's `#polyself`
+    /// lets her choose. The potion does not where her nature decides.
     // C: part of polyself.c polyself
-    pub(crate) fn become_answer(&mut self, reply: &Reply, events: &mut Vec<GameEvent>) {
+    fn forces_control(&self, psflags: i32, monsterpoly: bool) -> bool {
         let you = self.nature();
-        let forced = !you.controllable;
+        let decided = you.draconian.is_some() || monsterpoly || you.isvamp || you.iswere;
+        psflags & POLY_CONTROLLED != 0 && !(psflags & POLY_LOW_CTRL != 0 && decided)
+    }
+
+    fn ask_kind(&mut self, psflags: i32, tryct: i32) {
+        let prompt = Messages::become_what(self.locale).into();
+        let ask = MagicAsk::BecomeKind { psflags, tryct };
+        self.ask_magic(ask, prompt, Vec::new());
+    }
+
+    /// `polyself` from the answer to "Become what kind of monster?", with
+    /// `tryct` tries left; the last bad one leaves its kind to `newman`.
+    // C: polyself.c polyself
+    pub(crate) fn become_answer(
+        &mut self,
+        reply: &Reply,
+        (psflags, mut tryct): (i32, i32),
+        events: &mut Vec<GameEvent>,
+    ) {
+        let you = self.nature();
+        let forcecontrol = self.forces_control(psflags, psflags & POLY_MONSTER != 0);
         let mut gvariant = MonGender::Neutral;
         let typed = match reply {
             Reply::Text(line) => Some(mungspaces(line)),
             _ => None,
         };
         let picked = match typed.as_deref() {
-            None if forced => {
+            None if forcecontrol => {
                 say(events, Messages::never_mind(self.locale));
                 return;
             }
-            // explicitly requesting random result
-            None | Some("*" | "random") => None,
-            Some(buf) => match self.kind_named(buf, you, &mut gvariant, events) {
-                Named::Again => {
-                    let prompt = Messages::become_what(self.locale).into();
-                    return self.ask_magic(MagicAsk::BecomeKind, prompt, Vec::new());
+            // explicitly requesting random result: no thats_enough_tries
+            None | Some("*" | "random") => {
+                tryct = -1;
+                None
+            }
+            Some(buf) => match self.kind_named(buf, you, (&mut gvariant, &mut tryct), events) {
+                Named::Again(_) if tryct > 1 => return self.ask_kind(psflags, tryct - 1),
+                Named::Again(last) => {
+                    tryct = 0;
+                    say(events, Messages::enough_tries(self.locale));
+                    last
                 }
                 Named::Reverted => return,
                 Named::Shift(m) => return self.shift_to_beast(Some(m), events),
                 Named::Kind(m) => Some(m),
             },
         };
-        let is = |id: M| picked.is_none_or(|m| is_mons(m, id));
+        let is = |id: M| tryct <= 0 || picked.is_some_and(|m| is_mons(m, id));
         let bat = picked.is_some_and(|m| is_bat(&self.ruleset.monsters[m]));
         // allow skin merging, even when polymorph is controlled
         if you.draconian.is_some_and(is) {
             self.merge_with_scales(events);
         } else if you.isvamp && (is(M::WOLF) || is(M::FOG_CLOUD) || bat) {
-            self.become_vampiric(picked, gvariant, you, events);
+            self.become_vampiric(picked, gvariant, psflags, events);
         } else {
-            self.become_ordinary(picked, forced, events);
+            self.become_ordinary(picked, forcecontrol, events);
         }
         self.vision.full_recalc = true;
     }
@@ -173,10 +197,9 @@ impl SimulationWorld {
         &mut self,
         buf: &str,
         you: Nature,
-        gvariant: &mut MonGender,
+        (gvariant, tryct): (&mut MonGender, &mut i32),
         events: &mut Vec<GameEvent>,
     ) -> Named {
-        let mut tryct = 5;
         let mut variant = Some(*gvariant);
         let named = name_to_mon(buf.as_bytes(), &mut variant);
         *gvariant = variant.unwrap_or(MonGender::Neutral);
@@ -191,7 +214,7 @@ impl SimulationWorld {
                     Some(_) => Line::CannotBecomeThose,
                 };
                 self.change_line(line, events);
-                return Named::Again;
+                return Named::Again(None);
             };
             if self.wizard() && self.is_her_role(m, buf) {
                 // in wizard mode, picking own role while poly'd reverts to
@@ -218,13 +241,15 @@ impl SimulationWorld {
                 if self.rn2(3) != 0 {
                     continue;
                 }
-                tryct -= 1;
-                if tryct > 0 {
+                *tryct -= 1;
+                if *tryct > 0 {
                     continue;
                 }
+                // no retries left; put one back, for the loop's decrement
+                *tryct += 1;
             }
             self.refuse_kind(ptr, events);
-            return Named::Again;
+            return Named::Again(Some(m));
         }
     }
 
@@ -368,7 +393,7 @@ impl SimulationWorld {
         &mut self,
         mntmp: Option<Mndx>,
         gvariant: MonGender,
-        you: Nature,
+        psflags: i32,
         events: &mut Vec<GameEvent>,
     ) {
         let kept = mntmp.filter(|&m| !self.ruleset.monsters[m].is_unique);
@@ -387,11 +412,15 @@ impl SimulationWorld {
                 _ => shape,
             }
         });
-        if you.controllable {
+        if psflags & POLY_REVERT == 0 && self.controllable_poly() {
             let id = self.ruleset.monsters[mntmp].id;
             let kind = an(id.map_or("", |id| pmname(id, gvariant)));
             let prompt = Messages::become_kind(&kind, self.locale);
-            self.ask_magic(MagicAsk::Become { mnum: mntmp }, prompt, Vec::new());
+            let ask = MagicAsk::Become {
+                mnum: mntmp,
+                psflags,
+            };
+            self.ask_magic(ask, prompt, Vec::new());
             return;
         }
         self.become_special(mntmp, events);

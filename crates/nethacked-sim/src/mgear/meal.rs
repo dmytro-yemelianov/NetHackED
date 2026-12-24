@@ -80,6 +80,7 @@ impl SimulationWorld {
         // obj_resists(obj,0,0) protects the Amulet, the invocation tools, and
         // Rider corpses
         if !force && self.obj_resists(obj, 0, 0) {
+            self.arena.items[obj].obj.in_use = false; // in case caller has set this
             return;
         }
         if let ItemLocation::Floor(at) = self.arena.items[obj].location {

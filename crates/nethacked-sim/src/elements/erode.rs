@@ -224,7 +224,7 @@ impl SimulationWorld {
         seen: Seen,
         events: &mut Vec<GameEvent>,
     ) {
-        // not modelled: otmp->in_use, the engine has no such bit (M7)
+        self.arena.items[otmp].obj.in_use = true;
         if seen.any() {
             let line = |h: Holder| Messages::erodes_away(h, name, words, self.locale);
             self.say_holder(seen, line, events);

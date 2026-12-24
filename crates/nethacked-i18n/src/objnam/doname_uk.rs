@@ -4,7 +4,7 @@
 use nethacked_types::{Buc, ItemClass, Locale};
 
 use super::doname::{charges, is_empty, shown_buc, slot_words, unpaid_suffix};
-use super::view::{ObjKind, ObjView};
+use super::view::{MonView, ObjKind, ObjView};
 use super::worn::{bound_words, WornPhrase};
 use super::xname::xname;
 use crate::t_monster;
@@ -79,8 +79,9 @@ fn marks(o: &ObjView) -> Vec<String> {
         mark(true, &format!("свічок: {} із 7", o.spe));
         mark(o.lit, "горить");
     }
-    if o.typ.kind == ObjKind::Egg && o.is_known() {
-        if let Some(m) = &o.monster {
+    if o.typ.kind == ObjKind::Egg {
+        let known = |m: &&MonView| o.is_known() || m.knows_egg;
+        if let Some(m) = o.monster.as_ref().filter(known) {
             mark(true, &t_monster(&m.name, Locale::Uk));
             mark(o.spe == 1, "знесене вами");
         }

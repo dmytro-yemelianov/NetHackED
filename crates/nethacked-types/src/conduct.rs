@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 /// C `struct u_conduct`: how often each conduct was broken, under C's names.
-// not modelled: `food`, `weaphit`, `polyselfs`, `wisharti` and `sokocheat` are counted
+// not modelled: `food`, `weaphit`, `wisharti` and `sokocheat` are counted
 // nowhere yet (M7)
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ConductTracker {

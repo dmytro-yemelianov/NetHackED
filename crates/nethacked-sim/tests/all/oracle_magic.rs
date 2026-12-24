@@ -22,7 +22,7 @@ const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/oracle");
 fn card_of(name: &str) -> &'static str {
     let first = name.split('-').next().unwrap_or(name);
     let cards: [(&str, &[&str]); 8] = [
-        ("B1", &["ball", "moon"]),
+        ("B1", &["ball", "field", "moon"]),
         ("S1", &["spell", "jump"]),
         ("P1", &["pray", "angry"]),
         ("P2", &["offer", "turn"]),

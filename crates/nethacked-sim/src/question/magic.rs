@@ -36,10 +36,10 @@ pub enum MagicAsk {
     SortSpells,
     /// eat.c `floorfood("sacrifice")`: the corpse underfoot.
     Offer { corpse: ItemId },
-    /// polyself.c `polyself`: the kind, as typed.
-    BecomeKind,
+    /// polyself.c `polyself`: the kind, as typed, with `tryct` tries left.
+    BecomeKind { psflags: i32, tryct: i32 },
     /// polyself.c `polyself`: "Become %s?".
-    Become { mnum: usize },
+    Become { mnum: usize, psflags: i32 },
     /// were.c `you_were`.
     WereChange { mnum: usize },
     /// were.c `you_unwere`.
@@ -70,7 +70,7 @@ impl MagicAsk {
         use MagicAsk as A;
         match self {
             A::CastDirection { .. } | A::MirrorDirection { .. } => QuestionKind::Text,
-            A::BecomeKind | A::WriteWhat { .. } => QuestionKind::Text,
+            A::BecomeKind { .. } | A::WriteWhat { .. } => QuestionKind::Text,
             A::CastWhere { .. } | A::JumpWhere { .. } | A::CloudWhere { .. } => {
                 QuestionKind::Position
             }
@@ -168,7 +168,7 @@ impl SimulationWorld {
             self.answer_offer(corpse, &reply, &mut events);
             return events;
         }
-        self.answer_form(&q.ask, &reply, q.spent, &mut events);
+        self.answer_form(&q.ask, &reply, &mut events);
         match &q.ask {
             MagicAsk::BreakWand { wand } => self.answer_break_wand(*wand, &reply, &mut events),
             MagicAsk::MirrorDirection { mirror } => {
@@ -185,6 +185,9 @@ impl SimulationWorld {
                 if let Some(row) = q.rows.first() {
                     self.stinking_cloud_at(row.item, at, &mut events);
                 }
+            }
+            MagicAsk::EarlierWishes { wishes } => {
+                self.answer_earlier_wish(wishes, &reply, &mut events);
             }
             MagicAsk::WriteWhat { pen, paper } => {
                 if self.answer_write((*pen, *paper), &reply, &mut events) {

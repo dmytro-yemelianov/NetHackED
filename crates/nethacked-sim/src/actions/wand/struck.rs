@@ -172,7 +172,7 @@ impl SimulationWorld {
         self.do_osshock(obj, events);
         if cover {
             // eek - your cover might have been blown
-            self.plight.uundetected = !self.arena.items_at_floor(here).is_empty();
+            self.hideunder(self.player_id, events);
         }
         (1, seen)
     }

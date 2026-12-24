@@ -208,6 +208,12 @@ pub struct SimulationWorld {
     /// a birth that is not counted.
     #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
     pub extinct: std::collections::BTreeSet<MonsterSpeciesId>,
+    /// C `mvitals[].mvflags & MV_KNOWS_EGG`: the eggs she can tell.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub known_eggs: std::collections::BTreeSet<MonsterSpeciesId>,
+    /// C's static `wish_history` (zap.c), the oldest first; the debug mode's.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub wish_history: Vec<String>,
     /// C `migrating_mons`, the newest first (C `relmon` puts it at the head).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub migrating: Vec<crate::mon_types::MigratingMon>,

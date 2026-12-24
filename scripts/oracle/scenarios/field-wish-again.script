@@ -1,0 +1,22 @@
+; field-wish-again: the debug mode offers the earlier wishes
+@turns
+@magic
+yn-default n
+setup
+identify
+probe
+log on
+key ^W
+line 2 blessed scrolls of light
+key ^W
+line uncursed long sword
+key ^W
+line nothing
+key m
+key ^W
+pick a
+key m
+key ^W
+key s
+log off
+probe
