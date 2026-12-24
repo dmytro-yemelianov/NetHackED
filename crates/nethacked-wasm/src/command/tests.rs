@@ -262,3 +262,17 @@ fn keymap_has_c_keys() {
     assert!(k.contains("\"z\":\"zap\""), "{k}");
     assert!(k.contains("\"\\u0010\":\"prevmsg\""), "{k}");
 }
+
+#[test]
+fn the_magic_actions_take_their_arguments() {
+    let args = action_args_for("engrave_with", Some("2 ad aerarium".into()), None, None);
+    assert_eq!(args.index, Some(2));
+    assert_eq!(args.text.as_deref(), Some("ad aerarium"));
+    for name in ["cast_ask", "cast_at", "break_wand"] {
+        let args = action_args_for(name, Some("1".into()), None, None);
+        assert_eq!(args.index, Some(1), "{name}");
+    }
+    let mut s = WasmGameSession::new(7).unwrap();
+    let said = s.step("spells", None, None, None);
+    assert!(said.contains("know any spells"), "{said}");
+}
