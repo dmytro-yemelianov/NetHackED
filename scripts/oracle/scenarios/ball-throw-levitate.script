@@ -1,0 +1,27 @@
+; ball-throw-levitate: she is hurled by her throw, but the ball holds her
+@turns
+@magic
+@want tug
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+key P
+yn b
+yn l
+key t
+yn c
+yn l
+key l
+key l
+key t
+yn c
+yn l
+key l
+key R
+key s
+log off
+probe

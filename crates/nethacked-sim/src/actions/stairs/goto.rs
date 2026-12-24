@@ -169,6 +169,7 @@ impl SimulationWorld {
             // C: done() does not come back; her companions stay in `gm.mydogs`
             return new;
         }
+        self.placebc(events);
         self.obj_delivery(false, events);
         self.losedogs(mydogs, events);
         events.extend(self.level_settled());
@@ -266,7 +267,6 @@ impl SimulationWorld {
 
     /// Where the hero comes to the new level: at the portal, by the stairs,
     /// or anywhere, a falling hero with a bump.
-    // not modelled: the ball that falls on her, `ballfall` (M7)
     // C: do.c goto_level
     fn put_hero_on_level(&mut self, left: &Left, how: Arrival, events: &mut Vec<GameEvent>) {
         if how.portal && !self.in_endgame() {
@@ -293,6 +293,12 @@ impl SimulationWorld {
             // trap door or level_tele
             self.u_on_rndspot(left.up, left.was_in_w_tower, events);
             if how.falling {
+                if self.punished() && !self.welded_learn(self.worn.uball) {
+                    self.ballfall(events);
+                }
+                if self.ending.game.is_some() {
+                    return;
+                }
                 self.selftouch(SelfTouch::Falling, events);
             }
         }
@@ -319,9 +325,8 @@ impl SimulationWorld {
     }
 
     /// `goto_level`'s line of the stairs the hero went by, and her fall
-    /// down them, burdened or fumbling.
-    // not modelled: a Punished hero's `drag_down` and ball, and the steed's
-    // `dismount_steed` (M7)
+    /// down them, burdened, punished or fumbling.
+    // not modelled: the steed's `dismount_steed` (M7)
     // C: do.c goto_level
     fn stair_passage(&mut self, up: bool, ladder: bool, events: &mut Vec<GameEvent>) {
         let loc = self.locale;
@@ -332,16 +337,27 @@ impl SimulationWorld {
                 (false, true) => "fly",
                 _ => "climb",
             };
-            StairPassage::Up { verb, great: false }
+            let great = self.punished() && !self.levitation();
+            StairPassage::Up { verb, great }
         } else if self.flying() {
             StairPassage::FlyDown
-        } else if self.hero_encumbrance() > EncumbranceTier::Unencumbered || self.fumbling() {
+        } else if self.hero_encumbrance() > EncumbranceTier::Unencumbered
+            || self.punished()
+            || self.fumbling()
+        {
             StairPassage::FallDown
         } else {
             StairPassage::Down
         };
         say(events, &Messages::stair_passage(how, ladder, loc));
         if how == StairPassage::FallDown {
+            if self.punished() {
+                self.drag_down(events);
+                self.ballrelease(false, events);
+                if self.ending.game.is_some() {
+                    return;
+                }
+            }
             let dmg = maybe_half_phys(self.rnd(3) as i32, self.half_physical_damage());
             let killer = Killer::by(match ladder {
                 true => "falling off a ladder",

@@ -15,6 +15,7 @@ use crate::end::Killer;
 use crate::events::GameEvent;
 use crate::mdeath::sticks;
 use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
+use crate::mtravel::is_pit;
 use crate::pets::is_room;
 use crate::sight::UTrapType;
 use crate::trap::pits::is_hole;
@@ -75,8 +76,6 @@ impl SimulationWorld {
     /// C `float_down(hmask, emask)`: the levitation from those sources ends
     /// and, unless the hero still levitates, she comes down. Returns C's 1
     /// when she did.
-    // not modelled: a punished hero follows her ball into the water or the
-    // hole under it, with `movobj` of the chain (M7)
     // C: trap.c float_down
     pub(crate) fn float_down(
         &mut self,
@@ -120,7 +119,7 @@ impl SimulationWorld {
             self.encumber_msg(events);
             return true;
         }
-        // not modelled: Punished, the ball's pool or pit (M7)
+        self.falls_after_ball(events);
         let mut no_msg = false;
         if !self.flying() {
             self.float_down_lets_go(events);
@@ -137,6 +136,24 @@ impl SimulationWorld {
         self.encumber_msg(events);
         self.float_down_meets(events);
         true
+    }
+
+    /// `float_down` of a punished hero whose ball lies in water, a pit or a
+    /// hole: she comes down there, unless a monster is in it.
+    // C: trap.c float_down
+    fn falls_after_ball(&mut self, events: &mut Vec<GameEvent>) {
+        let (Some(at), Some(chain)) = (self.ball_on_floor(), self.worn.uchain) else {
+            return;
+        };
+        let trap = self.level.traps.get(&at).map(|t| t.trap_type);
+        let drop = self.is_pool(at) || trap.is_some_and(|t| is_pit(t) || is_hole(t));
+        if self.m_at(at).is_some() || !drop {
+            return;
+        }
+        self.plight.set_u0(self.hero_coord());
+        self.u_on_newpos(at);
+        self.movobj(chain, at, events);
+        self.vision.full_recalc = true; // in case the hero moved
     }
 
     /// `float_up` inside an engulfer: away from an animal's maw, or up into

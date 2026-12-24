@@ -172,9 +172,8 @@ impl SimulationWorld {
     /// C `unstuck(mon)`: the hero is no longer held by or inside `mon`; an
     /// engulfed hero stands where it is. A holder or engulfer waits `rnd(2)`
     /// before it holds her again.
-    // not modelled: the ball and chain (placebc, M7)
     // C: mon.c unstuck
-    pub fn unstuck(&mut self, mon: ActorId, _events: &mut Vec<GameEvent>) {
+    pub fn unstuck(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         if self.plight.ustuck != Some(mon) {
             return;
         }
@@ -183,6 +182,7 @@ impl SimulationWorld {
         if swallowed {
             let at = self.arena.actors[mon].coord;
             self.arena.actors[self.player_id].coord = at;
+            self.placebc(events);
             self.vision.full_recalc = true;
         }
         let Some(ptr) = self.mdat(mon) else {

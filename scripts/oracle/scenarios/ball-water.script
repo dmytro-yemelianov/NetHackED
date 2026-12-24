@@ -1,0 +1,20 @@
+; ball-water: she steps into water with her ball
+@turns
+@magic
+@nowizard
+@want water
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+key l
+key l
+key m
+key l
+key h
+key h
+log off
+probe

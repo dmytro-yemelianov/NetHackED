@@ -48,7 +48,9 @@ impl SimulationWorld {
         let def = resolve_item_def(otmp, &self.ruleset);
         let material = def.map(|d| d.material());
         let pctload = self.curr_mon_load(mon) * 100 / super::carry::max_mon_load(mdat);
-        // not modelled: the ball and chain (uball, uchain; M7)
+        if self.is_bc(item) {
+            return false;
+        }
         if self.arena.actors[mon].tameness > 0 && otmp.buc == Buc::Cursed {
             return false; // overridden if mon will eat it
         }

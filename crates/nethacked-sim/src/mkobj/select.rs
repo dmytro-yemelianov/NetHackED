@@ -180,6 +180,7 @@ impl SimulationWorld {
         self.arena.set_location(obj, ItemLocation::Limbo);
         self.obj_timer_checks(obj); // remove_object's, off the ice
         self.arena.set_location(obj, ItemLocation::Floor(at));
+        self.note_bc_place(obj, at);
         // if placed outside of shop, no_charge is no longer applicable
         if self.arena.items[obj].obj.no_charge && !self.costly_spot(at) {
             let owner = self.find_objowner(obj, at);

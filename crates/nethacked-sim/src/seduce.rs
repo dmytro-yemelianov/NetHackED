@@ -142,7 +142,7 @@ impl SimulationWorld {
             } => {
                 if yes {
                     if let Some(obj) = self.undress_piece(slot) {
-                        self.remove_worn_item(obj, events);
+                        self.remove_worn_item(obj, false, events);
                     }
                 }
                 let next = Undress::ALL

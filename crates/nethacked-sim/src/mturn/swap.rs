@@ -25,7 +25,7 @@ impl SimulationWorld {
     /// step in seven she stops (a shopkeeper she sees is paid instead) and a
     /// pet flees `rnd(6)`; a frozen or sleeping one "doesn't seem to move!";
     /// else she goes on. Whether she stopped, which takes the time.
-    // not modelled: Punished, the hero in a wall (M7)
+    // not modelled: the hero in a wall (M7)
     // C: uhitm.c do_attack
     pub(crate) fn bump_safemon(
         &mut self,
@@ -36,7 +36,7 @@ impl SimulationWorld {
         // C's foo: a pet with a tail does not change places
         let tail =
             self.mdat(mon).is_some_and(is_longworm) && self.arena.actors[mon].mon.wormno != 0;
-        let stop = self.rn2(7) == 0 || tail;
+        let stop = self.punished() || self.rn2(7) == 0 || tail;
         if stop || self.in_tended_shop(to) {
             if !self.move_ctx.travel
                 && self.move_ctx.run == 0

@@ -9,6 +9,7 @@ use nethacked_types::ItemClass;
 
 use crate::attack_state::PlnMsg;
 use crate::events::GameEvent;
+use crate::sight::UTrapType;
 use crate::world::{say, SimulationWorld};
 
 /// The thief through `steal`: C's `mtmp`, `monkey_business`, `seen`,
@@ -19,6 +20,7 @@ pub(super) struct Theft {
     pub(super) seen: bool,
     pub(super) monnambuf: String,
     pub(super) named: bool,
+    pub(super) was_punished: bool,
 }
 
 /// What `steal` does with the object it picked (its labels `gotobj`,
@@ -35,8 +37,6 @@ impl SimulationWorld {
     /// of the pack, taking off a worn one first; `objnambuf` gets its `yname`.
     /// C's result: -1 the thief died, 0 she stays (also while armor comes off
     /// over turns), 1 she flees.
-    // not modelled: Punished, the ball and chain and a buried ball, whose
-    // chain openholdingtrap() lets go and whose draws need them (M7)
     // C: steal.c steal
     pub fn steal(
         &mut self,
@@ -60,6 +60,7 @@ impl SimulationWorld {
             seen,
             monnambuf,
             named: false,
+            was_punished: self.punished(),
         };
         // food being eaten might already be used up
         if let Some(occ) = self.moveloop.occupation.clone() {
@@ -187,9 +188,12 @@ impl SimulationWorld {
 
     /// steal.c:461-473: whether the hero could not give `otmp` up herself
     /// (an animal cannot overcome a curse).
-    // not modelled: uball (M7); u.uhandedness, the hero is right-handed, so
+    // not modelled: u.uhandedness, the hero is right-handed, so
     // RING_ON_PRIMARY is uright (M7)
     fn monkey_stuck(&self, otmp: ItemId) -> bool {
+        if self.worn.uball == Some(otmp) {
+            return true; // effectively worn; curse is implicit
+        }
         if Some(otmp) == self.uquiver() || (Some(otmp) == self.uswapwep() && !self.worn.twoweap()) {
             return false; // not really worn; curse doesn't matter
         }
@@ -206,6 +210,21 @@ impl SimulationWorld {
     /// C's 1, she flees.
     pub(super) fn nothing_to_steal(&mut self, t: &Theft, events: &mut Vec<GameEvent>) -> i32 {
         let loc = self.locale;
+        // nymphs might target uchain if invent is empty; monkeys won't; hero
+        // becomes unpunished but nymph ends up empty handed
+        let chain = self.worn.uchain.filter(|_| !t.monkey);
+        if let Some(chain) = chain.filter(|_| self.rn2(4) != 0) {
+            self.worn_item_removal(t.mtmp, chain, events);
+            return 1;
+        }
+        let buried = self.plight.utrap != 0 && self.plight.utraptype == UTrapType::BuriedBall;
+        if buried && !t.monkey && self.rn2(4) == 0 {
+            // a buried ball is not tracked via uball and there is no chain
+            say(events, &Messages::takes_off_unseen_chain(&t.monnambuf, loc));
+            let mut dummy = false;
+            self.openholdingtrap(self.player_id, &mut dummy, events);
+            return 1;
+        }
         let line = if self.blind() {
             Messages::rob_nothing(None, false, loc)
         } else if self.inv_cnt(true) > self.inv_cnt(false) {
@@ -250,8 +269,8 @@ impl SimulationWorld {
         if let Some(buf) = objnambuf {
             *buf = self.yname_observe(otmp);
         }
-        // not modelled: was_punished, an iron ball taken off (M7)
-        if !self.h_or_e(Prop::Conflict) {
+        // not when she took off an attached iron ball
+        if !self.h_or_e(Prop::Conflict) && (!t.was_punished || self.punished()) {
             self.arena.actors[t.mtmp].mon.mavenge = true;
         }
         if self.is_unpaid(otmp) {

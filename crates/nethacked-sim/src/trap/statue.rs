@@ -251,7 +251,7 @@ impl SimulationWorld {
         }
         self.m_dowear(mon, true, events);
         // in case statue is wielded and hero zaps stone-to-flesh at self
-        self.remove_worn_item(statue, events);
+        self.remove_worn_item(statue, true, events);
         self.delobj(statue, events); // statue no longer exists
                                      // avoid hiding under nothing
         if at == self.hero_coord()

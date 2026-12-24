@@ -6,7 +6,7 @@ use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::{mondata, ItemClass, ItemKindId as K, MonsterDef};
 use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::objnam::Cxn;
-use nethacked_i18n::Messages;
+use nethacked_i18n::{BallLine, Messages};
 use nethacked_types::Coord;
 
 use crate::events::GameEvent;
@@ -96,23 +96,39 @@ impl SimulationWorld {
     /// C `bury_an_obj(otmp, &dealloced)`: `obj` goes under the ground where it
     /// lies. The next object of its pile, and whether `obj` is gone.
     // C: dig.c bury_an_obj
-    pub(crate) fn bury_an_obj(&mut self, obj: ItemId) -> (Option<ItemId>, bool) {
+    pub(crate) fn bury_an_obj(
+        &mut self,
+        obj: ItemId,
+        events: &mut Vec<GameEvent>,
+    ) -> (Option<ItemId>, bool) {
         let at = self.get_obj_location(obj).unwrap_or(self.hero_coord());
-        self.bury_from(obj, at)
+        self.bury_from(obj, at, events)
     }
 
     /// `bury_an_obj` with C's `otmp->ox`, `otmp->oy`, which the contents of
     /// a rotten box do not have here.
     // C: dig.c bury_an_obj
-    pub(crate) fn bury_from(&mut self, obj: ItemId, at: Coord) -> (Option<ItemId>, bool) {
-        // not modelled: the hero's own ball and chain, `unpunish`, "The iron
-        // ball gets buried!" and her `set_utrap` (M7)
+    pub(crate) fn bury_from(
+        &mut self,
+        obj: ItemId,
+        at: Coord,
+        events: &mut Vec<GameEvent>,
+    ) -> (Option<ItemId>, bool) {
+        if self.worn.uball == Some(obj) {
+            self.unpunish(events);
+            let tim = self.rn1(50, 20) as u32;
+            self.set_utrap(tim, UTrapType::BuriedBall);
+            say(
+                events,
+                Messages::ball_line(BallLine::BallBuried, self.locale),
+            );
+        }
         let pile = self.arena.items_at_floor(at);
         let here = pile.iter().position(|o| *o == obj);
         let otmp2 = here.and_then(|i| pile.get(i + 1).copied());
         // obj_resists(,0,0) prevents Rider corpses from being buried, and the
         // Amulet and the invocation tools
-        if self.obj_resists(obj, 0, 0) {
+        if self.worn.uchain == Some(obj) || self.obj_resists(obj, 0, 0) {
             return (otmp2, false);
         }
         // not modelled: o_unleash of a leash in use and end_burn of a lit lamp
@@ -158,7 +174,7 @@ impl SimulationWorld {
                     self.arena.items[otmp].obj.no_charge = true;
                 }
             }
-            next = self.bury_an_obj(otmp).0;
+            next = self.bury_an_obj(otmp, events).0;
         }
         // don't expect any engravings here, but just in case
         let _ = self.level.remove_engraving(at); // del_engr_at
@@ -200,7 +216,7 @@ impl SimulationWorld {
         };
         // everything which can be held in a container can also be buried
         for held in self.arena.items_in_container(obj) {
-            let _ = self.bury_from(held, at);
+            let _ = self.bury_from(held, at, &mut Vec::new());
         }
         self.cancel_object_timers(ObjectTimerTarget::Active(obj));
         self.forget_rot_corpse_references(obj);
@@ -250,7 +266,7 @@ impl SimulationWorld {
         let line = Messages::your_corpse_rots(&cname, wielded, plural, self.locale);
         say(events, &line); // flags.verbose is on
         if self.worn.owornmask(obj).bits() != 0 {
-            self.remove_worn_item(obj, events);
+            self.remove_worn_item(obj, true, events);
             self.stop_occupation(events);
         }
     }

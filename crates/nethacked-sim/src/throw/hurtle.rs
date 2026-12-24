@@ -9,7 +9,7 @@ use nethacked_data::{MonsterSize, Prop, WornMask};
 use nethacked_i18n::grammar::an;
 use nethacked_i18n::monnam::{a_monnam, x_monnam, Article, AUGMENT_IT, EXACT_NAME};
 use nethacked_i18n::monnam::{SUPPRESS_NAME, SUPPRESS_SADDLE};
-use nethacked_i18n::{LiquidLine, Messages, MonGender};
+use nethacked_i18n::{LiquidLine, Messages, MonGender, Sense};
 use nethacked_types::{Coord, DoorState, Tile};
 
 use super::flight::{closed_door, isok, zap_pos};
@@ -75,7 +75,13 @@ impl SimulationWorld {
         verbose: bool,
         events: &mut Vec<GameEvent>,
     ) {
-        // not modelled: Punished, the tug of the iron ball (M7)
+        // assume that there is no slack in the chain
+        if self.ball_on_floor().is_some() {
+            let feel = Messages::you_sense(Sense::Feel, self.unaware(), false, self.locale);
+            say(events, &Messages::ball_tug(feel, self.locale));
+            self.nomul();
+            return;
+        }
         if self.anchored_by_trap(events) {
             return;
         }
@@ -149,7 +155,11 @@ impl SimulationWorld {
             say(events, Messages::abrupt_halt(self.locale));
             return false;
         }
-        // not modelled: Punished, drag_ball and move_bc (M7)
+        // C puts the ball and the chain down before she moves
+        let Some(dragged) = self.drag_along(at, events) else {
+            return false;
+        };
+        self.put_bc_back(dragged, events);
         self.u_on_newpos(at);
         self.place_steed_with_hero();
         self.earth_sense(events);

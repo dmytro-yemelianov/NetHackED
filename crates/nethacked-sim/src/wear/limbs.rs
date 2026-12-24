@@ -475,7 +475,7 @@ impl SimulationWorld {
         let killer = format!("{hbuf} while wielding {}", self.killer_xname_observe(obj));
         self.instapetrify(&killer, events);
         if !self.stone_resistance() {
-            self.remove_worn_item(obj, events);
+            self.remove_worn_item(obj, false, events);
         }
     }
 

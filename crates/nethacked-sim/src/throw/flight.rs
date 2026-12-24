@@ -86,9 +86,8 @@ impl SimulationWorld {
         shot.returning = tethered || wobj.otyp == Some(K::BOOMERANG);
         let mut mon = None;
         if let Some(m) = self.engulfer() {
-            // not modelled: the heavy iron ball and its chain (M7)
+            self.thrown_inside(obj, m, shot);
             mon = Some(m);
-            shot.bhitpos = self.arena.actors[m].coord;
             shot.returning = tethered;
         } else if shot.dz != 0 {
             self.throw_vertical(obj, wep_mask, twoweap, impaired, shot, events);
@@ -161,9 +160,9 @@ impl SimulationWorld {
     /// C `swallowit(obj)`: the missile stays inside the engulfer.
     // C: dothrow.c swallowit
     fn swallowit(&mut self, obj: ItemId, shot: &mut Shot, events: &mut Vec<GameEvent>) {
-        // not modelled: the heavy iron ball (M7)
         shot.thrown = None;
-        if let Some(mon) = self.plight.ustuck {
+        let own_ball = self.worn.uball == Some(obj);
+        if let Some(mon) = self.plight.ustuck.filter(|_| !own_ball) {
             self.mpickobj(mon, obj, events);
         }
     }
@@ -313,17 +312,27 @@ impl SimulationWorld {
                 return Some(m);
             }
             let tile = self.level.get_tile(next);
+            let sink = matches!(tile, Tile::Sink { .. });
             if !zap_pos(tile) || closed_door(tile) {
                 let back = isok(x - shot.dx, y - shot.dy);
                 shot.bhitpos = back.unwrap_or(next);
                 break;
             }
             self.draw_flight_at(draw, next);
-            if matches!(tile, Tile::Sink { .. }) {
+            if sink {
                 break; // physical objects fall onto sink
             }
+            range = self.ball_range(obj, shot, range, events);
         }
         None
+    }
+
+    /// `throwit`: the missile returns to her hand (`caught`), or fails to.
+    // C: dothrow.c throwit
+    fn says_returns(&mut self, obj: ItemId, caught: bool, events: &mut Vec<GameEvent>) {
+        let name = self.obj_name_observe(obj);
+        let line = Messages::missile_returns(name.obj(), name.whose(), caught, self.locale);
+        say(events, &line);
     }
 
     /// The end of `throwit`: a returning missile's catch, breaking, the floor.
@@ -340,19 +349,14 @@ impl SimulationWorld {
             if self.rn2(100) != 0 {
                 self.sho_obj_return_to_u(obj, shot, events);
                 if !impaired && self.rn2(100) != 0 {
-                    let name = self.obj_name_observe(obj);
-                    let line =
-                        Messages::missile_returns(name.obj(), name.whose(), true, self.locale);
-                    say(events, &line);
+                    self.says_returns(obj, true, events);
                     self.catch_missile(obj, twoweap, events);
                 } else {
                     self.missed_catch(obj, shot, events);
                 }
                 return;
             }
-            let name = self.obj_name_observe(obj);
-            let line = Messages::missile_returns(name.obj(), name.whose(), false, self.locale);
-            say(events, &line);
+            self.says_returns(obj, false, events);
             if self.plight.uswallow {
                 self.swallowit(obj, shot, events);
                 return;
@@ -382,10 +386,15 @@ impl SimulationWorld {
             self.container_impact_dmg(obj, self.hero_coord(), events);
             self.impact_disturbs_zombies(obj, true);
         }
-        if self.hero_rooms.ushops[0] != 0 || self.arena.items[obj].obj.unpaid {
+        let own_ball = self.worn.uball == Some(obj);
+        let shops = self.hero_rooms.ushops[0] != 0 || self.arena.items[obj].obj.unpaid;
+        if shops && !own_ball {
             self.check_shop_obj(obj, at, false, events);
         }
         self.stackobj(obj, events);
+        if own_ball {
+            self.drop_ball(at, (shot.dx, shot.dy), events);
+        }
     }
 
     /// A wielded missile returns to the hand it left (dothrow.c:1718-1727).

@@ -146,7 +146,7 @@ impl SimulationWorld {
                     if told {
                         self.bursts(obj, &mut burnt, events);
                     }
-                    self.remove_worn_item(obj, events);
+                    self.remove_worn_item(obj, true, events);
                 }
                 self.useupall(obj);
                 burnt.count += 1;

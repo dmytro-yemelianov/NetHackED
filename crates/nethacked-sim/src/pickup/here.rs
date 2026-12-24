@@ -52,7 +52,8 @@ impl SimulationWorld {
         // not modelled: flags.mention_decor's describe_decor, an option (M8)
         let here = self.hero_coord();
         // count the objects here
-        let ct = self.arena.items_at_floor(here).len();
+        let pile = self.arena.items_at_floor(here).into_iter();
+        let ct = pile.filter(|o| self.worn.uchain != Some(*o)).count();
         // If there are objects here, take a look.
         if ct == 0 {
             self.read_engr_at(here, events);

@@ -122,7 +122,7 @@ impl SimulationWorld {
         self.place_object_with(otmp, trap, events);
         if bury_it {
             // magical digging first disarms this trap, then will unearth it
-            self.bury_an_obj(otmp);
+            self.bury_an_obj(otmp, events);
         } else {
             // Sell your own traps only...
             if self.trap_madeby_u(trap) {
@@ -166,13 +166,14 @@ impl SimulationWorld {
 
     /// C `move_into_trap(ttmp)`: while attempting to disarm an adjacent
     /// trap, she has fallen into it.
-    // not modelled: Punished, drag_ball and move_bc (M7); check_leash (M7)
+    // not modelled: check_leash (M7)
     // C: trap.c move_into_trap
     fn move_into_trap(&mut self, trap: Coord, events: &mut Vec<GameEvent>) {
         let from = self.hero_coord();
         let step = |to: usize, from: usize| (to as i32 - from as i32).signum();
         let dir = (step(trap.x, from.x), step(trap.y, from.y));
-        if !self.test_move(from, dir, TEST_MOVE, events) {
+        let free = self.test_move(from, dir, TEST_MOVE, events);
+        let Some(dragged) = free.then(|| self.drag_along(trap, events)).flatten() else {
             // caller has just printed "Whoops..." so if hero is prevented
             // from moving, a followup message is needed
             let ttyp = self.trap_at(trap).map_or(0, TrapType::ttyp);
@@ -181,7 +182,7 @@ impl SimulationWorld {
                 events,
                 Messages::fortunately_you_dont_move(into, self.locale),
             );
-        }
+        };
         self.plight.set_u0(from);
         self.u_on_newpos(trap);
         self.earth_sense(events);
@@ -192,6 +193,7 @@ impl SimulationWorld {
             to: trap,
         });
         self.vision_recalc();
+        self.put_bc_back(dragged, events);
         // marking the trap unseen forces dotrap() to treat it like a new
         // discovery
         self.see_trap(trap, false);

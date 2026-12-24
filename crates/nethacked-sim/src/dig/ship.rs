@@ -47,7 +47,6 @@ impl SimulationWorld {
     /// C `ship_object(otmp, x, y, shop_floor_obj)`: `obj`, which is nowhere,
     /// comes to `at` and falls down the stairs or the hole there. Whether it
     /// is gone from the level.
-    // not modelled: the hero's own ball and chain, which stay with her (M7)
     // C: dokick.c ship_object
     pub(crate) fn ship_object(
         &mut self,
@@ -62,9 +61,12 @@ impl SimulationWorld {
         };
         // objects other than attached iron ball always fall down ladder, but
         // have a chance of staying otherwise
-        let nodrop = toloc as u32 != migr::LADDER_UP && self.rn2(3) != 0;
+        let stays = self.is_bc(obj);
+        let nodrop = stays || (toloc as u32 != migr::LADDER_UP && self.rn2(3) != 0);
         let unpaid = self.is_unpaid(obj);
         let n = self.others_on(at, obj);
+        let chain = self.worn.uchain;
+        let chainthere = chain.is_some_and(|c| self.floor_of(c) == Some(at));
         // boulders never fall through trap doors, but they might knock other
         // things down before plugging the hole
         let hole = self.level.traps.get(&at).map(|t| t.trap_type);
@@ -76,7 +78,7 @@ impl SimulationWorld {
         }
         if self.cansee(at) {
             let gate = self.gate_str(at).filter(|_| !nodrop);
-            self.otransit_msg(obj, gate, n, events);
+            self.otransit_msg(obj, gate, (n, chainthere), events);
         }
         if nodrop {
             if n != 0 {
@@ -89,7 +91,7 @@ impl SimulationWorld {
             self.charge_for_shipped(obj, unpaid, events);
         }
         if self.worn.owornmask(obj).bits() != 0 {
-            self.remove_worn_item(obj, events);
+            self.remove_worn_item(obj, true, events);
         }
         // some things break rather than ship
         if self.breaktest(obj) {
@@ -126,7 +128,9 @@ impl SimulationWorld {
     // C: dokick.c ship_object
     fn others_on(&self, at: Coord, obj: ItemId) -> i64 {
         let pile = self.arena.items_at_floor(at);
-        let others = pile.iter().filter(|o| **o != obj);
+        let others = pile
+            .iter()
+            .filter(|&&o| o != obj && self.worn.uchain != Some(o));
         let quan = |o: &ItemId| i64::from(self.arena.items[*o].quantity);
         others.map(quan).sum()
     }
@@ -184,15 +188,14 @@ impl SimulationWorld {
         self.otyp(obj) == Some(K::EGG) && laid
     }
 
-    /// C `otransit_msg(otmp, nodrop, chainthere, num)`: `obj` hits `num` other
-    /// objects and, with a `gate`, falls.
-    // not modelled: "rattles your chain", the hero's (M7)
+    /// C `otransit_msg(otmp, nodrop, chainthere, num)`: `obj` hits `num.0` other
+    /// objects, or rattles her chain (`num.1`), and, with a `gate`, falls.
     // C: dokick.c otransit_msg
     fn otransit_msg(
         &mut self,
         obj: ItemId,
         gate: Option<GateStr>,
-        num: i64,
+        num: (i64, bool),
         events: &mut Vec<GameEvent>,
     ) {
         let name = if self.otyp(obj) == Some(K::CORPSE) {

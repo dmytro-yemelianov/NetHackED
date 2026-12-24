@@ -11,6 +11,18 @@ use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
 use crate::weapon::{is_ammo, is_missile, WeaponObj};
 use crate::world::{say, SimulationWorld};
 
+/// C `hmon`'s attack mode (`enum hmon_atkmode_types`, hack.h:555).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Hmon {
+    /// `HMON_MELEE`: hand-to-hand.
+    Melee,
+    /// `HMON_THROWN`: thrown or fired; `HMON_KICKED`.
+    Thrown,
+    Kicked,
+    /// `HMON_DRAGGED`: the iron ball a punished hero drags.
+    Dragged,
+}
+
 impl SimulationWorld {
     /// C `troll_baned(m, o)`: a troll struck with Trollsbane, whose corpse
     /// will not revive.

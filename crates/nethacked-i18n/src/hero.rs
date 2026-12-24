@@ -3,6 +3,7 @@ use crate::Messages;
 use nethacked_types::{DoorState, Locale};
 mod asks;
 mod attacks;
+mod ball;
 mod end;
 mod glob;
 mod helpless;
@@ -13,6 +14,7 @@ mod polymon;
 mod polyself;
 mod stairs;
 
+pub use ball::{BallLine, PulledOutOf};
 pub use glob::GlobLine;
 pub use new_form::{ChangeLine, HolyDrink};
 pub use polymon::FormLine;

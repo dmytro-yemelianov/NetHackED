@@ -142,7 +142,7 @@ impl SimulationWorld {
         };
         self.unmul(&buf, events);
         if putting_on {
-            self.remove_worn_item(otmp, events);
+            self.remove_worn_item(otmp, false, events);
         }
     }
 
@@ -160,7 +160,8 @@ impl SimulationWorld {
         let loc = self.locale;
         // doname (steal.c:302)
         self.observe_for_name(obj);
-        let objbuf = Messages::stolen_worn_name(&self.doname_drawn(obj), loc);
+        let objbuf =
+            Messages::stolen_worn_name(&self.doname_drawn(obj), self.worn.uchain == Some(obj), loc);
         let mask = self.worn.owornmask(obj);
         let weapon = mask.intersects(WornMask::W_WEAPONS);
         let accessory = mask.intersects(WornMask::W_ACCESSORY);
@@ -168,16 +169,21 @@ impl SimulationWorld {
         let line = Messages::mon_removes_worn(&monnam, weapon, accessory, &objbuf, loc);
         self.say_flagged(events, &line, PlnMsg::MonTakesOffItem);
         // removal might trigger more messages (due to loss of Lev|Fly)
-        self.remove_worn_item(obj, events);
+        self.remove_worn_item(obj, true, events);
     }
 
     /// C `remove_worn_item(obj, unchain_ball)`: the item leaves its slot
-    /// through its `_off` (which may tell of it), a weapon its hand.
+    /// through its `_off` (which may tell of it), a weapon its hand. The ball
+    /// and the chain go with `unchain_ball` alone.
     // not modelled: obj->in_use, which keeps emergency_disrobe and lava from
-    // the item while it comes off, and Gloves_off reads (M7); W_BALL and
-    // W_CHAIN, whose unchain_ball unpunishes (M7)
+    // the item while it comes off, and Gloves_off reads (M7) (M7)
     // C: steal.c remove_worn_item
-    pub(crate) fn remove_worn_item(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+    pub(crate) fn remove_worn_item(
+        &mut self,
+        obj: ItemId,
+        unchain_ball: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
         if self.worn.donning(obj) {
             self.worn.cancel_don();
             self.apply_cancel_don();
@@ -217,7 +223,13 @@ impl SimulationWorld {
                 self.uqwepgone();
             }
         }
-        if self.worn.owornmask(obj).bits() != 0 {
+        let bound = WornMask(WornMask::W_BALL.0 | WornMask::W_CHAIN.0);
+        let mask = self.worn.owornmask(obj);
+        if mask.intersects(bound) {
+            if unchain_ball {
+                self.unpunish(events);
+            }
+        } else if mask.bits() != 0 {
             self.setnotworn(obj);
         }
     }

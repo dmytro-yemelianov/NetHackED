@@ -19,7 +19,7 @@ impl SimulationWorld {
     /// amulet's effect and C's `on_msg` unless the effect said it.
     // C: do_wear.c Amulet_on
     pub(crate) fn amulet_on(&mut self, amul: ItemId, events: &mut Vec<GameEvent>) {
-        self.remove_worn_item(amul, events);
+        self.remove_worn_item(amul, false, events);
         self.setworn(Some(amul), WornMask::W_AMUL);
         let Some(otyp) = self.otyp(amul) else { return };
         let on_msg_done = self.amulet_on_effect(amul, otyp, events);

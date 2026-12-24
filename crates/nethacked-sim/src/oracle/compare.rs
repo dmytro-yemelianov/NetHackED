@@ -15,6 +15,7 @@ use super::calls::{
 use super::hero::{compare_hero, hero_fields, vflags};
 use super::level::sq_diff;
 use super::loader::{mon_by_id, Loader};
+use super::mon_fields::born_and_died;
 use super::monsters::{compare_mon, mon_fields};
 use super::rooms::room_lines;
 use super::state::Fields;
@@ -243,6 +244,7 @@ fn changed_items(got: &SimulationWorld, exp: &SimulationWorld, ch: &mut Changes)
     // C keeps what is used up on `billobjs`, what is under the floor on
     // `buriedobjlist` and what leaves the level on `migrating_objs`: chains
     // that no line shows
+    let bound = [got.worn.uball, got.worn.uchain];
     let on_hidden_chain = |item: &ItemRecord| {
         // what is in a box is where the box is
         let mut top = item;
@@ -256,6 +258,8 @@ fn changed_items(got: &SimulationWorld, exp: &SimulationWorld, ch: &mut Changes)
         match top.location {
             ItemLocation::Buried(_) => true,
             ItemLocation::Migrating => got.carry.migrating_objs.iter().any(|m| is_top(m.item)),
+            // C's OBJ_FREE: the ball and the chain of a hero who is swallowed
+            ItemLocation::Limbo if bound.into_iter().flatten().any(is_top) => true,
             _ => got.level.billobjs.iter().any(|id| is_top(*id)),
         }
     };
@@ -346,12 +350,6 @@ fn changes(got: &SimulationWorld, exp: &SimulationWorld, t: &Touched) -> Changes
         );
     }
     ch
-}
-
-/// C `mvitals[].born` and `died`: none is 0.
-fn born_and_died(w: &SimulationWorld, m: nethacked_data::MonsterSpeciesId) -> (u8, u8) {
-    let count = |n: Option<&u8>| n.copied().unwrap_or(0);
-    (count(w.births.get(&m)), count(w.ending.died.get(&m)))
 }
 
 fn fmt(f: &Fields, k: &str) -> String {

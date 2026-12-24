@@ -23,7 +23,7 @@ fn form_hp(w: &SimulationWorld) -> (i64, i64) {
 }
 
 /// The numbers among them, and those of `struct you` that X1 gave a field.
-pub(super) const NUMS4: [(&str, Get, Set); 12] = [
+pub(super) const NUMS4: [(&str, Get, Set); 13] = [
     ("mh", |w| form_hp(w).0, |w, v| w.hero.mh = v as i32),
     ("mhmax", |w| form_hp(w).1, |w, v| w.hero.mhmax = v as i32),
     (
@@ -55,6 +55,11 @@ pub(super) const NUMS4: [(&str, Get, Set); 12] = [
         "ugifts",
         |w| w.gods.ugifts.into(),
         |w, v| w.gods.ugifts = v as i32,
+    ),
+    (
+        "lastinvnr",
+        |w| w.lastinvnr.into(),
+        |w, v| w.lastinvnr = v as u8,
     ),
     // u.ulycn: a monster number, NON_PM (-1) for none
     (

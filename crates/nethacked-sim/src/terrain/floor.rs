@@ -282,7 +282,7 @@ impl SimulationWorld {
         };
         let target = self.weapon_target(&self.arena.actors[mtmp]);
         if !self.attack.mon_moving {
-            self.hmon_boulder(mtmp, &wobj, &target, events);
+            self.hmon_object(mtmp, &wobj, &target, Hmon::Thrown, events);
             return;
         }
         let damage = self.dmgval(&wobj, &target).max(0) as u32;
@@ -300,17 +300,19 @@ impl SimulationWorld {
         }
     }
 
-    /// C `hmon(mtmp, obj, HMON_THROWN, 1)` of a boulder into a pit.
+    /// C `hmon(mtmp, obj, thrown, dieroll)` of an object that no hand
+    /// strikes with: a boulder into a pit, the iron ball she drags.
     // C: uhitm.c hmon
-    fn hmon_boulder(
+    pub(crate) fn hmon_object(
         &mut self,
         mon: nethacked_arena::ActorId,
         wobj: &crate::weapon::WeaponObj,
         target: &crate::weapon::Target,
+        hmode: Hmon,
         events: &mut Vec<GameEvent>,
     ) {
         let anger_guards = self.anger_guards(mon);
-        let (damage, _) = self.hmon_hitmon(Some(wobj), target, Hmon::Thrown, 0, events);
+        let (damage, _) = self.hmon_hitmon(Some(wobj), target, hmode, 0, events);
         let m = &mut self.arena.actors[mon];
         m.hp = m.hp.saturating_sub(damage);
         let lethal = m.hp == 0;

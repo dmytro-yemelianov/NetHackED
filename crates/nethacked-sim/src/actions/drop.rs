@@ -123,7 +123,7 @@ impl SimulationWorld {
     }
 
     /// `drop`'s and `dropz`'s `setuwep`, `setuqwep` and `setuswapwep`.
-    fn leave_slots(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+    pub(crate) fn leave_slots(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         if Some(obj) == self.uwep() {
             self.setuwep(None, events);
         }
@@ -173,7 +173,9 @@ impl SimulationWorld {
                 self.container_impact_dmg(obj, here, events);
             }
             self.impact_disturbs_zombies(obj, with_impact);
-            if self.level.flags.has_shop {
+            if self.worn.uball == Some(obj) {
+                self.drop_ball(here, (0, 0), events);
+            } else if self.level.flags.has_shop {
                 self.sellobj(obj, here, events);
             }
             events.push(GameEvent::ItemDropped {

@@ -1,0 +1,41 @@
+; ball-engulf: she is swallowed with her ball
+@turns
+@magic
+@want swallow|engulf
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+log off
+probe

@@ -166,7 +166,7 @@ impl SimulationWorld {
         match outcome {
             EnchantOutcome::Evaporated => {
                 say(events, &Messages::armor_evaporates(&who, plural, glow, loc));
-                self.remove_worn_item(otmp, events); // its _off undoes the bonus
+                self.remove_worn_item(otmp, false, events); // its _off undoes the bonus
                 self.useup(otmp);
             }
             EnchantOutcome::Changed(spe) => {

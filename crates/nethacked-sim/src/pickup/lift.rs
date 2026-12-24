@@ -5,6 +5,7 @@
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::ItemKindId as K;
+use nethacked_i18n::objnam::Cxn;
 use nethacked_i18n::{grammar, objnam, Messages};
 use nethacked_types::{ItemClass, Locale};
 
@@ -42,6 +43,32 @@ fn gold_capacity(w: i64, n: i64) -> i64 {
 }
 
 impl SimulationWorld {
+    /// Whether the hero touched a cockatrice corpse with bare hands, which
+    /// ends the pick up, if not the game.
+    // C: pickup.c fatal_corpse_mistake
+    pub(crate) fn fatal_corpse_mistake(
+        &mut self,
+        obj: ItemId,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        if self.u_safe_from_fatal_corpse(obj) {
+            return false;
+        }
+        if self.stone_golem_instead(events) {
+            return false;
+        }
+        let one = Cxn {
+            singular: true,
+            article: true,
+            ..Cxn::default()
+        };
+        let what = self.corpse_xname(obj, "", one);
+        say(events, &Messages::touching_is_fatal(&what, self.locale));
+        let killer = self.killer_xname_observe(obj);
+        self.instapetrify(&killer, events);
+        true
+    }
+
     /// C `max_capacity()`: below 0 while the hero can carry more.
     // C: hack.c max_capacity
     fn max_capacity(&self) -> i64 {

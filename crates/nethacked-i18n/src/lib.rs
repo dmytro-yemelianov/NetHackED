@@ -36,7 +36,9 @@ pub(crate) use equipment::surface_uk;
 pub use equipment::{CannotKick, KickLine, WoundedLeg};
 pub use equipment::{CannotLoot, Fixture, HornGift, LootRow, SpillEnd, Spillage};
 pub use gait::Gait;
-pub use hero::{ChangeLine, FormLine, GlobLine, HolyDrink, StairPassage, StickyEscape};
+pub use hero::{
+    BallLine, ChangeLine, FormLine, GlobLine, HolyDrink, PulledOutOf, StairPassage, StickyEscape,
+};
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
 pub use monster_lines::MirrorSelf; // the mirror (M7a W1)

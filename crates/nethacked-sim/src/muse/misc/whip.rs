@@ -91,7 +91,7 @@ impl SimulationWorld {
             // it won't catch a silver weapon: at the hero's feet instead
             where_to = 2;
         }
-        self.remove_worn_item(obj, events);
+        self.remove_worn_item(obj, false, events);
         self.freeinv(obj);
         self.whip_lands(mon, obj, where_to, (&the_weapon, hands), events);
         1

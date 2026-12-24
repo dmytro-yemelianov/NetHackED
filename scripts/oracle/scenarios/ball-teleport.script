@@ -1,0 +1,21 @@
+; ball-teleport: a scroll of teleportation takes her and her ball
+@turns
+@magic
+@nowizard
+@want cmd key r
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+key l
+key l
+key r
+yn $
+key s
+key l
+key l
+log off
+probe

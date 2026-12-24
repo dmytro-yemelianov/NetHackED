@@ -160,11 +160,11 @@ impl SimulationWorld {
                 return Fate::Left;
             }
         }
-        // don't engulf boulders and statues or ball&chain. not modelled: uball
-        // and uchain (M7)
+        // don't engulf boulders and statues or ball&chain
         // normally mtmp won't have stepped onto scare monster scroll, but if
         // it does, don't eat or engulf that
-        if class == Some(ItemClass::Rock) || otyp == Some(K::SCR_SCARE_MONSTER) {
+        if class == Some(ItemClass::Rock) || self.is_bc(otmp) || otyp == Some(K::SCR_SCARE_MONSTER)
+        {
             return Fate::Left;
         }
         let organic = otyp.is_some_and(|k| self.oc_material(k) <= Material::Wood);

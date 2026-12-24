@@ -37,6 +37,23 @@ pub enum WornPhrase {
     OnHand { left: bool },
 }
 
+/// What of her punishment an object is: `doname` tells it (objnam.c:1543).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Bound {
+    Ball,
+    Chain,
+}
+
+/// " (chained to you)", " (attached to you)".
+pub(super) fn bound_words(bound: Bound, locale: Locale) -> &'static str {
+    match (locale, bound) {
+        (Locale::En, Bound::Ball) => " (chained to you)",
+        (Locale::En, Bound::Chain) => " (attached to you)",
+        (Locale::Uk, Bound::Ball) => " (прикуто до вас)",
+        (Locale::Uk, Bound::Chain) => " (закріплено на вас)",
+    }
+}
+
 fn worn_phrase_en(w: WornPhrase, quan: u32) -> String {
     match w {
         WornPhrase::None => String::new(),

@@ -1,0 +1,21 @@
+; ball-kick: she kicks her ball
+@turns
+@magic
+@want cmd
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+key l
+key l
+key l
+key ^D
+yn h
+key ,
+pick? a
+key s
+log off
+probe

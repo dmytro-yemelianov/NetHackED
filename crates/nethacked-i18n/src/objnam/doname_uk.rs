@@ -5,7 +5,7 @@ use nethacked_types::{Buc, ItemClass, Locale};
 
 use super::doname::{charges, is_empty, shown_buc, slot_words, unpaid_suffix};
 use super::view::{ObjKind, ObjView};
-use super::worn::WornPhrase;
+use super::worn::{bound_words, WornPhrase};
 use super::xname::xname;
 use crate::t_monster;
 
@@ -29,6 +29,7 @@ pub(super) fn doname_uk(o: &ObjView) -> String {
     if shows_charges(o) {
         s.push_str(&charges(o));
     }
+    s.push_str(o.bound.map_or("", |b| bound_words(b, Locale::Uk)));
     s + &slot_words(o, Locale::Uk) + &unpaid_suffix(o, Locale::Uk)
 }
 

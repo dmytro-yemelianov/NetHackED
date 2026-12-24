@@ -115,6 +115,8 @@ pub enum MultiReason {
     OpeningAContainer,
     /// pickup.c tipcontainer_checks, a trapped box.
     TippingAContainer,
+    /// hack.c domove_core, the ball coming after her.
+    DraggingAnIronBall,
     /// dothrow.c hurtle.
     MovingThroughTheAir,
     /// timeout.c stoned_dialogue.
@@ -151,6 +153,7 @@ impl MultiReason {
             MultiReason::FrozenByATrap => "frozen by a trap",
             MultiReason::OpeningAContainer => "opening a container",
             MultiReason::TippingAContainer => "tipping a container",
+            MultiReason::DraggingAnIronBall => "dragging an iron ball",
             MultiReason::MovingThroughTheAir => "moving through the air",
             MultiReason::GettingStoned => "getting stoned",
             MultiReason::Fainted => "fainted",

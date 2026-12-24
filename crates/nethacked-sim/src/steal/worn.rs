@@ -41,10 +41,12 @@ impl SimulationWorld {
                 t.monnambuf = monnam_cap(&self.monster_view(t.mtmp), self.locale);
             }
         } else if mask.bits() != 0 {
-            // weapon; not modelled: uball, whose uchain is named (M7)
-            self.worn_item_removal(t.mtmp, otmp, events);
+            // weapon or ball&chain; the chain yields a more accurate message
+            let ball = self.worn.uball == Some(otmp);
+            let item = self.worn.uchain.filter(|_| ball).unwrap_or(otmp);
+            self.worn_item_removal(t.mtmp, item, events);
             if self.owornmask(otmp).intersects(WornMask::W_WEAPONS) {
-                self.remove_worn_item(otmp, events);
+                self.remove_worn_item(otmp, false, events);
             }
         }
         None
@@ -85,7 +87,7 @@ impl SimulationWorld {
         // the following is to set multi for later on
         self.nomul_wake(armordelay as u32, true);
         self.moveloop.multi_reason = Some(MultiReason::TakingOffClothes);
-        self.remove_worn_item(otmp, events);
+        self.remove_worn_item(otmp, true, events);
         self.arena.items[otmp].buc = curssv;
         if self.hero_helpless() {
             self.attack.stealoid = self.arena.items[otmp].obj.o_id;

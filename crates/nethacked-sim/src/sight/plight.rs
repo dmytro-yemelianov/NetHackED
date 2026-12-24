@@ -78,10 +78,8 @@ pub struct HeroPlight {
     pub uevent: UEvent,
     /// C `u.ux0`, `u.uy0`: her square before her last move (hack.c:2780,
     /// teleport.c:490, monmove.c:1651).
-    // not modelled: set also by drop_ball (ball.c:929) and float_down
-    // (trap.c:4077), the ball and chain (M7); savebones (bones.c:561), the
-    // hero off the map while bones are saved (M7); move_into_trap (trap.c:5407),
-    // #untrap (M7)
+    // not modelled: set also by savebones (bones.c:561), the hero off the map
+    // while bones are saved (M7)
     pub ux0: i16,
     pub uy0: i16,
 }

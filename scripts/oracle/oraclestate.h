@@ -1155,6 +1155,8 @@ orc_hero_magic(OSB *b)
         osb_f(b, "%s%d", i ? "," : "", (int) u.ueninc[i]);
     osb_f(b, "] uspellprot=%d usptime=%d uspmtime=%d ugifts=%d",
           (int) u.uspellprot, (int) u.usptime, (int) u.uspmtime, u.ugifts);
+    /* the letter the pack gave last: the next one follows it (assigninvlet) */
+    osb_f(b, " lastinvnr=%d", gl.lastinvnr);
 }
 
 static void

@@ -1,7 +1,13 @@
 //! The hero's ball and chain: C's `u.bc_order` to `u.cglyph`, and ball.c. The
 //! things themselves are the worn slots `uball` and `uchain`.
 
-use nethacked_arena::{ItemId, ItemLocation};
+mod drag;
+mod drop;
+mod fall;
+
+pub(crate) use drag::Dragged;
+
+use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_data::mondata::{amorphous, is_whirly, unsolid};
 use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_i18n::Messages;
@@ -23,6 +29,11 @@ pub struct BallChain {
     pub bglyph: i32,
     /// C `u.cglyph`: the glyph under the chain.
     pub cglyph: i32,
+    /// C `uball->ox, uball->oy`: where the ball was last put down, which it
+    /// keeps while it is off the map (mkobj.c place_object).
+    pub ball_xy: Option<Coord>,
+    /// C `uchain->ox, uchain->oy`.
+    pub chain_xy: Option<Coord>,
 }
 
 /// The bits of `bc_felt`, and of `move_bc`'s `control` (you.h:411).
@@ -56,6 +67,16 @@ impl SimulationWorld {
     pub(crate) fn placebc(&mut self, events: &mut Vec<GameEvent>) {
         let free = |w: &Self, chain: ItemId| w.arena.items[chain].location == ItemLocation::Limbo;
         if self.worn.uchain.is_some_and(|chain| free(self, chain)) {
+            self.placebc_core(events);
+        }
+    }
+
+    /// The ball and the chain of a hero who ends while they are off the map
+    /// (swallowed, between levels) lie under her, whatever forbids `placebc`.
+    // C: end.c done_object_cleanup
+    pub(crate) fn limbo_bc_to_floor(&mut self, events: &mut Vec<GameEvent>) {
+        let free = |c: ItemId| self.arena.items[c].location == ItemLocation::Limbo;
+        if self.worn.uchain.is_some_and(free) {
             self.placebc_core(events);
         }
     }
@@ -98,11 +119,99 @@ impl SimulationWorld {
     }
 
     /// Where `obj` lies on the floor.
-    fn floor_of(&self, obj: ItemId) -> Option<Coord> {
+    pub(crate) fn floor_of(&self, obj: ItemId) -> Option<Coord> {
         match self.arena.items[obj].location {
             ItemLocation::Floor(at) => Some(at),
             _ => None,
         }
+    }
+
+    /// C `place_object`'s `ox, oy` of the ball and the chain, which they keep
+    /// off the map; the engine's other objects have a place on it alone.
+    // C: mkobj.c place_object
+    pub(crate) fn note_bc_place(&mut self, obj: ItemId, at: Coord) {
+        if self.worn.uball == Some(obj) {
+            self.ball_chain.ball_xy = Some(at);
+        }
+        if self.worn.uchain == Some(obj) {
+            self.ball_chain.chain_xy = Some(at);
+        }
+    }
+
+    /// `gulpmu`: the ball and the chain are off the map while she is
+    /// swallowed; their place is the swallower's.
+    // C: mhitu.c gulpmu
+    pub(crate) fn bc_go_with_engulfer(&mut self, mon: ActorId) {
+        let at = self.arena.actors[mon].coord;
+        let free = |o: ItemId| self.arena.items[o].location == ItemLocation::Limbo;
+        if self.worn.uchain.is_some_and(free) {
+            self.ball_chain.chain_xy = Some(at);
+        }
+        if self.worn.uball.is_some_and(free) {
+            self.ball_chain.ball_xy = Some(at);
+        }
+    }
+
+    /// C `uball->ox, uball->oy`; under her when it was never put down.
+    fn ball_xy(&self) -> Coord {
+        let on_floor = self.worn.uball.and_then(|b| self.floor_of(b));
+        let at = on_floor.or(self.ball_chain.ball_xy);
+        at.unwrap_or_else(|| self.hero_coord())
+    }
+
+    /// C `uchain->ox, uchain->oy`; under her when it was never put down.
+    fn chain_xy(&self) -> Coord {
+        let on_floor = self.worn.uchain.and_then(|c| self.floor_of(c));
+        let at = on_floor.or(self.ball_chain.chain_xy);
+        at.unwrap_or_else(|| self.hero_coord())
+    }
+
+    /// C `Punished && !carried(uball)`.
+    pub(crate) fn ball_on_floor(&self) -> Option<Coord> {
+        self.worn.uball.and_then(|ball| self.floor_of(ball))
+    }
+
+    /// C `uball->where == OBJ_FREE`: off the map with the chain.
+    pub(crate) fn ball_is_free(&self) -> bool {
+        let free = |b| self.arena.items[b].location == ItemLocation::Limbo;
+        self.worn.uball.is_some_and(free)
+    }
+
+    /// C `obj == uball || obj == uchain`.
+    pub(crate) fn is_bc(&self, obj: ItemId) -> bool {
+        [self.worn.uball, self.worn.uchain].contains(&Some(obj))
+    }
+
+    /// Whether the ball or the chain lies at `at`.
+    pub(crate) fn bc_lies_at(&self, at: Coord) -> bool {
+        let both = [self.worn.uball, self.worn.uchain];
+        let mut there = both.into_iter().flatten();
+        there.any(|o| self.floor_of(o) == Some(at))
+    }
+
+    /// C `unplacebc()`: the ball, unless she carries it, and the chain leave
+    /// the map. Not while she is swallowed, but on the Plane of Water.
+    // not modelled: the glyphs dropped where she felt them (M8)
+    // C: ball.c unplacebc, unplacebc_core
+    pub(crate) fn unplacebc(&mut self, events: &mut Vec<GameEvent>) {
+        let Some((ball, chain, carried)) = self.ball_and_chain() else {
+            return;
+        };
+        if self.plight.uswallow {
+            // so that movebubbles() disregards them
+            if self.is_waterlevel() {
+                if !carried {
+                    self.obj_extract_self(ball);
+                }
+                self.obj_extract_self(chain);
+            }
+            return;
+        }
+        if !carried {
+            self.lift_from_floor(ball, events);
+        }
+        self.lift_from_floor(chain, events);
+        self.ball_chain.bc_felt = 0; // feel nothing
     }
 
     /// C `set_bc(already_blind)`: the hero goes blind, or is blind and just

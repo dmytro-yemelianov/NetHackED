@@ -203,7 +203,7 @@ impl SimulationWorld {
             say(events, &line);
         }
         if self.is_carried(obj) {
-            self.remove_worn_item(obj, events); // shouldn't happen
+            self.remove_worn_item(obj, true, events); // shouldn't happen
             self.useupall(obj);
         } else {
             self.delobj(obj, events);
