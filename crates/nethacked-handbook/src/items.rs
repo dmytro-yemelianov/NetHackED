@@ -3,9 +3,9 @@
 
 use nethacked_data::ObjIdx;
 use nethacked_i18n::objnam::{look_text_uk, obj_typename, TypeView};
-use nethacked_sim::SimulationWorld;
+use nethacked_sim::{dmgval_extra, SimulationWorld};
 use nethacked_types::{ItemClass, Locale};
-use serde_json::{Map, Value};
+use serde_json::{json, Map, Value};
 
 use crate::{both, rows, text, OBJECTS};
 
@@ -36,6 +36,24 @@ fn named_numbers(row: &mut Map<String, Value>) {
     }
 }
 
+/// The dice `dmgval` adds to `damage_small` and `damage_large`.
+// C: weapon.c dmgval
+fn damage_extras(idx: ObjIdx, row: &mut Map<String, Value>) {
+    let Some(kind) = idx.kind() else {
+        return;
+    };
+    for (name, large) in [("damage_small_extra", false), ("damage_large_extra", true)] {
+        let Some(extra) = dmgval_extra(kind, large) else {
+            continue;
+        };
+        let value = match extra.n {
+            0 => json!({ "plus": extra.plus }),
+            n => json!({ "n": n, "d": extra.d }),
+        };
+        row.insert(name.to_owned(), value);
+    }
+}
+
 fn entry(world: &SimulationWorld, idx: ObjIdx, mut row: Map<String, Value>) -> Value {
     let view = known(world, idx);
     let class: ItemClass = view.class;
@@ -51,6 +69,7 @@ fn entry(world: &SimulationWorld, idx: ObjIdx, mut row: Map<String, Value>) -> V
         _ => Value::Null,
     };
     named_numbers(&mut row);
+    damage_extras(idx, &mut row);
     row.insert("name".into(), name);
     row.insert("appearance".into(), appearance);
     Value::Object(row)

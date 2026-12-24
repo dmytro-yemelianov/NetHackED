@@ -21,6 +21,8 @@ Every file is `{"schema": 1, ...}`, one entry to a line. A name or a word is
 - `appearance`: the unidentified look, or `null`.
 - `prob`, `delay`, `weight`, `cost`, `damage_small`, `damage_large` (the sides
   of the dice), `oc1`, `oc2`, `nutrition`.
+- `damage_small_extra`, `damage_large_extra`: what C's `dmgval` adds to that
+  die, `{"n", "d"}` dice or `{"plus"}`; absent where it adds nothing.
 - `to_hit` (weapons and weapon-tools), `ac_bonus` and `magic_cancellation`
   (armor): C's names for `oc1` and `oc2`.
 - Codes: `color`, `material`, `flags` (`object_flag`), `skill`,

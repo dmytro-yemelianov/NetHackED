@@ -186,3 +186,19 @@ fn every_code_shown_has_its_words() {
     );
     assert_eq!(words["monster_class"]["ant"]["en"], "ant or other insect");
 }
+
+// C: weapon.c dmgval
+#[test]
+fn a_weapons_damage_has_the_dice_that_dmgval_adds() {
+    let items = &made("items.json").1["items"];
+    assert_fields(
+        &entry(items, "TWO_HANDED_SWORD"),
+        json!({ "damage_small": 12, "damage_large": 6, "damage_small_extra": null,
+                "damage_large_extra": { "n": 2, "d": 6 } }),
+    );
+    assert_fields(
+        &entry(items, "MORNING_STAR"),
+        json!({ "damage_small_extra": { "n": 1, "d": 4 },
+                "damage_large_extra": { "plus": 1 } }),
+    );
+}

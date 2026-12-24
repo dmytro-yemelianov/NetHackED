@@ -82,3 +82,9 @@ test('an unknown entry has no model', () => {
   assert.equal(model('item', 'SC01'), null);
   assert.equal(model('level', 'nowhere'), null);
 });
+
+// C weapon.c dmgval adds 2d6 to a two-handed sword against a large monster.
+test('a weapon is shown with the dice that dmgval adds', () => {
+  assert.match(text(model('item', 'TWO_HANDED_SWORD')), /d12 against small monsters, d6\+2d6 against large ones/);
+  assert.match(text(model('item', 'MORNING_STAR')), /d4\+d4 against small monsters, d6\+1 against large ones/);
+});

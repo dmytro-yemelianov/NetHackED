@@ -22,9 +22,17 @@ function itemRows(c, it) {
   ];
 }
 
+// The object's die and what C's dmgval adds to it: "d6+2d6", "d4+d4", "d6+1".
+function damageDice(sides, extra) {
+  const added = extra && (extra.plus ?? `${extra.n > 1 ? extra.n : ''}d${extra.d}`);
+  return [sides && `d${sides}`, added].filter(Boolean).join('+');
+}
+
 function itemCombat(c, it) {
   const f = c.t.f;
-  const dice = [it.damage_small && f.vsSmall(it.damage_small), it.damage_large && f.vsLarge(it.damage_large)];
+  const small = damageDice(it.damage_small, it.damage_small_extra);
+  const large = damageDice(it.damage_large, it.damage_large_extra);
+  const dice = [small && f.vsSmall(small), large && f.vsLarge(large)];
   return [
     row(f.damage, dice.filter(Boolean).join(', ')),
     row(f.toHit, it.to_hit),
