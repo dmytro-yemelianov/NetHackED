@@ -45,7 +45,6 @@ pub trait Geography: GeographyFacts {
     /// The zap did what may tell the hero its wand. Default: not recorded.
     fn disclose(&mut self, _shown: Disclosure) {}
     fn reveal_secret_door(&mut self, coord: Coord) -> bool;
-    fn break_door(&mut self, coord: Coord);
     fn freeze_pool(&mut self, coord: Coord);
     fn erase_engraving(&mut self, coord: Coord);
 }
@@ -86,7 +85,6 @@ pub trait TryGeography<E>: TryGeographyFacts<E> {
         Ok(())
     }
     fn reveal_secret_door(&mut self, coord: Coord) -> Result<bool, E>;
-    fn break_door(&mut self, coord: Coord) -> Result<(), E>;
     fn freeze_pool(&mut self, coord: Coord) -> Result<(), E>;
     fn erase_engraving(&mut self, coord: Coord) -> Result<(), E>;
 }
@@ -97,10 +95,6 @@ impl<T: Geography> TryGeography<std::convert::Infallible> for InfalliblePort<'_,
     }
     fn reveal_secret_door(&mut self, coord: Coord) -> Result<bool, std::convert::Infallible> {
         Ok(self.0.reveal_secret_door(coord))
-    }
-    fn break_door(&mut self, coord: Coord) -> Result<(), std::convert::Infallible> {
-        self.0.break_door(coord);
-        Ok(())
     }
     fn freeze_pool(&mut self, coord: Coord) -> Result<(), std::convert::Infallible> {
         self.0.freeze_pool(coord);

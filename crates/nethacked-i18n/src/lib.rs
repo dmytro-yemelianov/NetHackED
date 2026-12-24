@@ -703,13 +703,6 @@ impl Messages {
         }
     }
 
-    pub fn door_splinters(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "The door splinters apart violently!",
-            Locale::Uk => "Двері розлітаються на друзки!",
-        }
-    }
-
     pub fn secret_doors_found(count: usize, locale: Locale) -> String {
         match locale {
             Locale::En => format!("The wand tingles! {count} hidden door(s) are revealed!"),
