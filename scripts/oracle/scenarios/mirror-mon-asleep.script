@@ -1,0 +1,14 @@
+; mirror-mon-asleep: a sleeping monster
+@turns
+@magic
+@want sleep|tired|mirror
+yn-default n
+setup
+probe
+log on
+key a
+yn a
+yn l
+repeat 2 key s
+log off
+probe

@@ -1,0 +1,19 @@
+; polypile: a pile polymorphed at unlucky odds: some objects shudder (do_osshock, splitting)
+@turns
+@magic
+@want shudder
+@retry 40
+@runs 3
+yn-default n
+setup
+set luck -13
+probe
+log on
+key z
+yn a
+yn >
+key s
+key :
+key s
+log off
+probe

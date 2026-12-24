@@ -1,0 +1,12 @@
+; detect-wiz: wizard detection (wiz_detect)
+@turns
+@magic
+@want reveal|detect|secret|hidden
+yn-default n
+setup
+probe
+log on
+key ^E
+key s
+log off
+probe

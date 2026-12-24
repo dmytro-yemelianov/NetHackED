@@ -1,0 +1,15 @@
+; wand-break-dig-floor: digging wand broken on open floor with a hole below (BrkHole)
+@turns
+@magic
+@want break|snap
+@runs 2
+yn-default n
+setup
+probe
+log on
+key a
+yn a
+yn y
+repeat 2 key s
+log off
+probe

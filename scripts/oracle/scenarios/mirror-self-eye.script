@@ -1,0 +1,17 @@
+; mirror-self-eye: as a floating eye
+@turns
+@magic
+@want mirror|look|stiffen|yourself|reflect|freeze|confus|beautiful
+@retry 30
+@runs 2
+yn-default n
+setup
+key #
+ext polyself
+line floating eye
+probe
+log on
+key a
+key s
+log off
+probe

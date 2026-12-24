@@ -1,0 +1,17 @@
+; polypile-lucky: the same with no bad luck
+@turns
+@magic
+@want see here|Things|objects|pile
+@runs 3
+yn-default n
+setup
+probe
+log on
+key z
+yn a
+yn >
+key s
+key :
+key s
+log off
+probe

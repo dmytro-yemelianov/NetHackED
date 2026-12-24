@@ -1,0 +1,15 @@
+; wand-self-magic-missile: a wand of magic missile zapped at oneself (zapyourself)
+@turns
+@magic
+@want zap|yourself|You|Your
+@runs 2
+yn-default n
+setup
+probe
+log on
+key z
+yn a
+yn .
+repeat 2 key s
+log off
+probe

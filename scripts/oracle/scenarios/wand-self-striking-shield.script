@@ -1,0 +1,17 @@
+; wand-self-striking-shield: a force bolt against magic resistance
+@turns
+@magic
+@want Boing
+yn-default n
+setup
+key #
+ext wizintrinsic
+pickrow magic resistance
+probe
+log on
+key z
+yn a
+yn .
+key s
+log off
+probe

@@ -1,0 +1,18 @@
+; wand-self-death-undead: death at an undead form
+@turns
+@magic
+@want harmless|alive
+@retry 30
+yn-default n
+setup
+key #
+ext polyself
+line vampire
+probe
+log on
+key z
+yn a
+yn .
+key s
+log off
+probe

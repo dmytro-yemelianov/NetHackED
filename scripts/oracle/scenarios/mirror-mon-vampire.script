@@ -1,0 +1,15 @@
+; mirror-mon-vampire: aimed at a vampire (use_mirror, the monster arms)
+@turns
+@magic
+@want mirror|reflect|image|frighten|confus|turns|stone|ignore
+@runs 3
+yn-default n
+setup
+probe
+log on
+key a
+yn a
+yn l
+repeat 2 key s
+log off
+probe

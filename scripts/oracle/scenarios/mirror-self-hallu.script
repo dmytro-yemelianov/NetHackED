@@ -1,0 +1,18 @@
+; mirror-self-hallu: hallucinating
+@turns
+@magic
+@want look|yourself|groovy|far out|wow
+@runs 3
+yn-default n
+setup
+key #
+ext wizintrinsic
+pickrow hallucinating
+probe
+log on
+key a
+yn a
+yn .
+repeat 2 key s
+log off
+probe

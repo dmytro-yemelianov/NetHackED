@@ -1,0 +1,17 @@
+; mirror-self-sick: looking peaked
+@turns
+@magic
+@want peaked|look
+yn-default n
+setup
+key #
+ext wizintrinsic
+pickrow fatally sick
+probe
+log on
+key a
+yn a
+yn .
+repeat 2 key s
+log off
+probe

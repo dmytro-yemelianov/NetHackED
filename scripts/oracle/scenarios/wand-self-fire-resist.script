@@ -1,0 +1,17 @@
+; wand-self-fire-resist: fire against resistance
+@turns
+@magic
+@want feel|ignite|fire
+yn-default n
+setup
+key #
+ext wizintrinsic
+pickrow fire resistance
+probe
+log on
+key z
+yn a
+yn .
+key s
+log off
+probe

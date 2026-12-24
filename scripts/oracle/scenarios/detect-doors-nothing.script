@@ -1,0 +1,13 @@
+; detect-doors-nothing: nothing to find
+@turns
+@magic
+@want Nothing|detect|reveal|secret
+yn-default n
+setup
+probe
+log on
+key z
+yn a
+key s
+log off
+probe
