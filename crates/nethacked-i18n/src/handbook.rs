@@ -114,7 +114,8 @@ magical_breathing|magical breathing|чарівне дихання
 flying|flight|політ
 blinded|blindness|сліпота
 confusion|confusion|сплутаність
-halluc|hallucination|галюцинації";
+halluc|hallucination|галюцинації
+strength|strength|сила";
 
 /// C's `enum obj_material_types` (objclass.h).
 const MATERIAL: &str = "liquid|liquid|рідина

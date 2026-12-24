@@ -226,3 +226,18 @@ fn a_spellbooks_study_time_is_by_its_level() {
         assert_fields(&entry(items, id), json!({ "study_turns": null }));
     }
 }
+
+// C: eat.c intrinsic_possible, corpse_intrinsic (conveys_STR)
+#[test]
+fn a_corpse_gives_more_than_its_resistances() {
+    let monsters = &made("monsters.json").1["monsters"];
+    for (id, gives) in [
+        ("FLOATING_EYE", json!(["telepat"])),
+        ("MASTER_MIND_FLAYER", json!(["telepat"])),
+        ("TENGU", json!(["teleport", "teleport_control"])),
+        ("STONE_GIANT", json!(["strength"])),
+        ("GIANT_ANT", Value::Null),
+    ] {
+        assert_eq!(entry(monsters, id)["corpse_gives"], gives, "{id}");
+    }
+}

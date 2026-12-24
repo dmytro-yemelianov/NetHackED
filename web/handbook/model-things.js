@@ -101,7 +101,7 @@ export function monsterSections(c, id) {
     section(c.t.sec.attacks, { list: (m.attacks ?? []).map((a) => [attackText(c, a)]) }),
     section(c.t.sec.traits, { rows: [
       row(f.resists, c.words('resistance', m.resists)),
-      row(f.conveys, c.words('resistance', m.conveys)),
+      row(f.conveys, [c.words('resistance', m.conveys), c.words('property', m.corpse_gives)].filter(Boolean).join(', ')),
       row(f.gen, c.words('generation_flag', m.gen)),
       row(f.flags, c.words('monster_flag', flags)),
     ] }),

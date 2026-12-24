@@ -96,3 +96,10 @@ test('a spellbook shows its spell’s level and the turns of study', () => {
   assert.ok(rows.includes('Turns to study it: 80'), rows.join(', '));
   assert.ok(!rows.some((r) => r.startsWith(UI.en.f.delay)));
 });
+
+// C eat.c intrinsic_possible: the floating eye gives telepathy, which is not in its mconveys.
+test('what a corpse can give has the properties of its species’ flags', () => {
+  assert.match(text(model('monster', 'FLOATING_EYE')), /^telepathy$/m);
+  assert.match(text(model('monster', 'TENGU')), /^poison, teleportation, teleport control$/m);
+  assert.match(text(model('monster', 'STONE_GIANT')), /strength$/m);
+});

@@ -38,7 +38,11 @@ Every file is `{"schema": 1, ...}`, one entry to a line. A name or a word is
   `frequency`, `weight`, `nutrition`.
 - `attacks`: `{"at", "ad", "n", "d"}`, words `attack_type` and `damage_type`.
 - Codes: `color`, `size`, `sound`, `gen` (`generation_flag`), `flags1` to
-  `flags3` (`monster_flag`), `resists` and `conveys` (`resistance`).
+  `flags3` (`monster_flag`), `resists` and `conveys` (`resistance`; C's
+  `mconveys`).
+- `corpse_gives` (words `property`): what the corpse can give beside those,
+  from the flags of the species (`intrinsic_possible`), and `strength` for a
+  giant.
 - `corpse_timeout_policy`, `corpse_thaw_policy`: the engine's, not for show.
 
 ## `artifacts.json`: `artifacts`, C's `artilist[]`
