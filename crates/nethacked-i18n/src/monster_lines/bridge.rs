@@ -210,6 +210,15 @@ impl Messages {
             Locale::Uk => format!("На жаль, {he} все одно гине: {who}."),
         }
     }
+
+    /// `you_hear` is the opening of C `You_hear`.
+    // C: zap.c bhito (2285)
+    pub fn hears_crumbling(you_hear: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{you_hear} a crumbling sound."),
+            Locale::Uk => format!("{you_hear} звук кришіння."),
+        }
+    }
 }
 
 /// C `e_nam(etmp)`.

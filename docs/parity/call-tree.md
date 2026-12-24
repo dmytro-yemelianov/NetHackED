@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1697 | 531 | 18,311 | 58 | 500 |
+| done | 2228 | 1697 | 531 | 18,311 | 55 | 499 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
-| M6c | 72 | 63 | 9 | 321 | 6 | 23 |
-| M7 | 990 | 374 | 616 | 27,646 | 270 | 190 |
+| M6c | 72 | 63 | 9 | 321 | 6 | 24 |
+| M7 | 990 | 375 | 615 | 27,680 | 258 | 196 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 34 |
 | ui | 1185 | 185 | 1000 | 29,480 | 9 | 73 |
-| **all** | 5075 | 2682 | 2393 | 86,100 | 364 | 879 |
+| **all** | 5075 | 2683 | 2392 | 86,134 | 349 | 885 |
 
 ## The plan's tree (M6c)
 
@@ -136,6 +136,7 @@ Silent calls are in italics.
 | dbridge.c `destroy_drawbridge` | *`does_block`*, *`on_level`*, *`t_at`*, *`unblock_point`* |
 | dbridge.c `e_jumps` | `E_phrase` |
 | dbridge.c `e_survives_at` | *`on_level`* |
+| dbridge.c `is_drawbridge_wall` | *`isok`* |
 | dbridge.c `is_ice` | *`isok`* |
 | dbridge.c `is_lava` | *`isok`* |
 | dbridge.c `is_moat` | *`isok`*, *`on_level`* |
@@ -445,16 +446,13 @@ Silent calls are in italics.
 | muse.c `find_defensive` | *`on_level`* |
 | muse.c `find_offensive` | *`mon_knows_traps`*, *`noteleport_level`*, *`on_level`* |
 | muse.c `hero_behind_chokepoint` | *`xytodir`* |
-| muse.c `mbhit` | *`find_drawbridge`*, `destroy_drawbridge` |
 | muse.c `mloot_container` | *`weight`* |
 | muse.c `mon_likes_objpile_at` | *`isok`* |
 | muse.c `munslime` | *`attacktype_fordmg`* |
 | muse.c `rnd_defensive_item` | *`attacktype`* |
 | muse.c `rnd_misc_item` | *`attacktype`* |
 | muse.c `rnd_offensive_item` | *`attacktype`* |
-| muse.c `use_defensive` | `bhito` (callback) |
 | muse.c `use_misc` | *`ledger_no`*, *`on_level`* |
-| muse.c `use_offensive` | `bhito` (callback) |
 | muse.c `you_aggravate` | *`In_hell`*, *`In_mines`*, *`on_level`* |
 | music.c `do_play_instrument` | *`can_blow`*, *`find_drawbridge`*, *`is_drawbridge_wall`*, *`on_level`*, `close_drawbridge`, `exercise`, `open_drawbridge` |
 | nhlsel.c `l_selection_fillrect` | *`selection_setpoint`* |
@@ -696,9 +694,9 @@ Silent calls are in italics.
 | worn.c `setnotworn` | *`is_art`* |
 | worn.c `setworn` | *`is_art`* |
 | worn.c `update_mon_extrinsics` | *`is_art`* |
-| zap.c `bhit` | *`In_hell`*, *`In_mines`*, *`costly_spot`*, *`is_pool_or_lava`*, *`on_level`*, *`sobj_at`*, *`t_at`*, `doorlock`, `ship_object`, `test_move` |
-| zap.c `bhitm` | *`adjalign`*, *`find_mac`*, *`m_is_steadfast`*, *`resists_drli`*, *`which_armor`*, `abuse_dog`, `healmon`, `killed`, `mcureblindness`, `mdrop_obj`, `mhurtle`, `miss`, `mon_set_minvis`, `monflee`, `monhp_per_lvl`, `newcham`, `newexplevel`, `seemimic`, `set_mimic_sym`, `sleep_monst`, `slept_monst`, `that_is_a_mimic`, `u_teleport_mon` |
-| zap.c `bhito` | *`get_obj_location`*, *`set_cknown_lknown`*, `Monnam`, `Tobjnam`, `break_statue`, `breaks`, `cxname_singular`, `drain_item`, `exercise`, `fracture_rock`, `hero_breaks`, `hideunder`, `learnwand`, `maybe_unhide_at`, `noname_monnam`, `observe_object`, `revive`, `rloco`, `xname` |
+| zap.c `bhit` | *`In_hell`*, *`In_mines`*, *`costly_spot`*, *`is_pool_or_lava`*, *`on_level`*, *`sobj_at`*, *`t_at`*, `ship_object`, `test_move` |
+| zap.c `bhitm` | *`adjalign`*, *`m_is_steadfast`*, *`resists_drli`*, *`which_armor`*, `abuse_dog`, `healmon`, `killed`, `mcureblindness`, `mdrop_obj`, `mhurtle`, `mon_set_minvis`, `monflee`, `monhp_per_lvl`, `newcham`, `newexplevel`, `set_mimic_sym`, `sleep_monst`, `slept_monst`, `that_is_a_mimic`, `u_teleport_mon` |
+| zap.c `bhitpile` | `maybe_unhide_at` |
 | zap.c `boomhit` | *`In_hell`*, *`In_mines`*, *`on_level`*, *`xytodir`*, `throwit_mon_hit` |
 | zap.c `break_statue` | *`adjalign`*, `activate_statue_trap` |
 | zap.c `dobuzz` | *`on_level`*, *`xytodir`* |
@@ -709,8 +707,8 @@ Silent calls are in italics.
 | zap.c `montraits` | *`dmgtype`*, *`get_mtraits`*, *`neweshk`*, `restore_cham` |
 | zap.c `release_hold` | *`dmgtype_fromattack`*, *`sticks`*, `set_ustuck`, `unstuck` |
 | zap.c `revive` | *`cant_revive`*, *`free_omid`*, *`get_container_location`*, *`get_obj_location`*, `Monnam`, `add_to_minv`, `mon_adjust_speed`, `mongone`, `newcham`, `obj_extract_self`, `seemimic`, `tamedog`, `wary_dog` |
-| zap.c `weffects` | `bhito` (callback) |
-| zap.c `zap_map` | *`Invocation_lev`*, *`cvt_sdoor_to_door`*, *`on_level`*, *`recalc_block_point`*, *`t_at`*, *`unblock_point`*, `close_drawbridge`, `draft_message`, `force_decor`, `make_engr_at`, `random_engraving`, `trapname`, `wipe_engr_at` |
+| zap.c `zap_map` | *`Invocation_lev`*, *`cvt_sdoor_to_door`*, *`db_under_typ`*, *`on_level`*, *`recalc_block_point`*, *`t_at`*, *`unblock_point`*, `draft_message`, `force_decor`, `make_engr_at`, `random_engraving`, `trapname`, `wipe_engr_at` |
 | zap.c `zap_over_floor` | *`on_level`*, *`t_at`* |
-| zap.c `zapyourself` | *`incr_itimeout`*, *`monstseesu`*, *`monstunseesu`*, `bhito`, `burn_away_slime`, `burnarmor`, `destroy_items`, `done`, `exercise`, `explode`, `fall_asleep`, `fix_petrification`, `flashburn`, `ignite_items`, `losexp`, `merged`, `polyself`, `speed_up`, `tele`, `u_slow_down`, `yname` |
+| zap.c `zap_updown` | *`db_under_typ`*, *`hard_helmet`*, *`is_ice`*, *`is_lava`*, *`is_pool`*, *`on_level`*, *`t_at`*, *`update_mapseen_for`*, `closeholdingtrap`, `dotrap`, `hideunder`, `losehp`, `mksobj_at`, `ok_to_quest`, `openfallingtrap`, `openholdingtrap`, `stackobj`, `zap_map` |
+| zap.c `zapyourself` | *`incr_itimeout`*, *`monstseesu`*, *`monstunseesu`*, `burn_away_slime`, `burnarmor`, `destroy_items`, `done`, `exercise`, `explode`, `fall_asleep`, `fix_petrification`, `flashburn`, `ignite_items`, `losexp`, `merged`, `polyself`, `speed_up`, `tele`, `u_slow_down`, `yname` |
 | zap.c `zombie_can_dig` | *`isok`*, *`t_at`* |

@@ -23,13 +23,12 @@ use crate::world::{say, SimulationWorld};
 pub(super) type FHitM =
     fn(&mut SimulationWorld, Option<ActorId>, ItemId, &mut Vec<GameEvent>) -> i32;
 /// C `int (*fhito)(struct obj *, struct obj *)`, a wand hitting an object.
-pub(super) type FHitO = fn(&mut SimulationWorld, ItemId, ItemId) -> i32;
+pub(super) type FHitO = fn(&mut SimulationWorld, ItemId, ItemId, &mut Vec<GameEvent>) -> i32;
 
 impl SimulationWorld {
     /// C `mbhit(mon, range, fhitm, fhito, obj)`: the wand `obj` flies from
     /// `mon` toward where it takes the hero to be, `fhitm` on whom it meets
     /// and `fhito` on the objects it passes.
-    // not modelled: `find_drawbridge` and `destroy_drawbridge` (M6c)
     // C: muse.c mbhit
     pub(super) fn mbhit(
         &mut self,
@@ -45,13 +44,14 @@ impl SimulationWorld {
         let mux = self.mux(mon);
         let ddx = (mux.x as i32 - from.x as i32).signum();
         let ddy = (mux.y as i32 - from.y as i32).signum();
-        let (mut range, mut pos) = (range, from);
+        let mut range = range;
         while range > 0 {
             range -= 1;
+            // the debris of a bridge moves it (explode.c scatter)
+            let pos = self.attack.bhitpos.unwrap_or(from);
             let Some(c) = isok(pos.x as i32 + ddx, pos.y as i32 + ddy) else {
                 break;
             };
-            pos = c;
             self.attack.bhitpos = Some(c);
             if c == self.hero_coord() {
                 fhitm(self, None, obj, events);
@@ -63,27 +63,41 @@ impl SimulationWorld {
                 fhitm(self, Some(m), obj, events);
                 range -= 3;
             }
-            if self.fhito_loc(obj, c, fhito) {
+            if self.fhito_loc(obj, c, fhito, events) {
                 range -= 1;
             }
             // C's ltyp, from before the wand changes the door
-            let passes = zap_pos(self.level.get_tile(c));
-            if self.otyp(obj) == Some(K::WAN_STRIKING) && self.doorlock(obj, c, events) {
-                if self.attack.zap_oseen {
-                    self.makeknown(K::WAN_STRIKING);
-                }
-                // the shopkeeper mends it, at no cost to the hero
-                let state = DoorState::Broken;
-                if matches!(self.level.get_tile(c), Tile::Door { state: s, .. } if *s == state) {
-                    self.add_shop_damage(c, 0);
+            let ltyp = self.level.get_tile(c);
+            let (passes, door) = (zap_pos(ltyp), matches!(ltyp, Tile::Door { .. }));
+            if self.otyp(obj) == Some(K::WAN_STRIKING) {
+                self.mbhit_breaks(obj, c, events);
+                if self.ending.game.is_some() {
+                    break; // C does not come back from the hero's death
                 }
             }
-            if !passes || closed_door(self.level.get_tile(c)) {
-                self.attack.bhitpos = Some(Coord::new_unchecked(
-                    (c.x as i32 - ddx) as usize,
-                    (c.y as i32 - ddy) as usize,
-                ));
+            let here = self.attack.bhitpos.unwrap_or(c);
+            if !passes || (door && closed_door(self.level.get_tile(here))) {
+                self.bhitpos_back(ddx, ddy);
                 break;
+            }
+        }
+    }
+
+    /// `mbhit`'s wand of striking at a drawbridge or a door.
+    // C: part of muse.c mbhit
+    fn mbhit_breaks(&mut self, obj: ItemId, at: Coord, events: &mut Vec<GameEvent>) {
+        let bridge = self.find_drawbridge(at);
+        if let Some(span) = bridge.filter(|_| !self.is_raised_span(at)) {
+            // this might kill mon
+            self.destroy_drawbridge(span, events);
+        } else if self.doorlock(obj, at, events) {
+            if self.attack.zap_oseen {
+                self.makeknown(K::WAN_STRIKING);
+            }
+            // the shopkeeper mends it, at no cost to the hero
+            let state = DoorState::Broken;
+            if matches!(self.level.get_tile(at), Tile::Door { state: s, .. } if *s == state) {
+                self.add_shop_damage(at, 0);
             }
         }
     }
@@ -91,24 +105,19 @@ impl SimulationWorld {
     /// C `fhito_loc(obj, tx, ty, bhito)`: the wand hits the objects on the
     /// square; true when it did something to one.
     // C: muse.c fhito_loc
-    fn fhito_loc(&mut self, obj: ItemId, at: Coord, fhito: FHitO) -> bool {
+    fn fhito_loc(
+        &mut self,
+        obj: ItemId,
+        at: Coord,
+        fhito: FHitO,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
         let pile = self.arena.items_at_floor(at);
         let mut hitanything = 0;
         for otmp in pile {
-            hitanything += fhito(self, otmp, obj);
+            hitanything += fhito(self, otmp, obj, events);
         }
         hitanything != 0
-    }
-
-    /// C `bhito(obj, otmp)` (zap.c): the wand `otmp` hits the object `obj`.
-    /// A stub: nothing happens.
-    // not modelled: `bhito`, and what only it reaches: `breaks` of a struck object,
-    // `corpse_revive_type`, `display_cinventory` of a probed box with its `cinv_doname`
-    // and `invdisp_nothing` (M7)
-    // C: zap.c bhito
-    pub fn bhito(&mut self, _obj: ItemId, _otmp: ItemId) -> i32 {
-        self.entered_stub("bhito");
-        0
     }
 
     /// C `mbhitm(mtmp, otmp)`: the wand `otmp` hits `target`, the hero for

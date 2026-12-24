@@ -128,7 +128,7 @@ const TRACES: [&str; 29] = [
     "push-web",
 ];
 
-const ZAP: &str = "the hero's own zap: exercise and dobuzz of a wand (M7)";
+const ZAP: &str = "the hero's own ray: dobuzz of a wand (M7)";
 const VAPORS: &str = "the vapors of the broken potion, potionbreathe (M7)";
 const KICK: &str = "dokick, the hero's kick (M7)";
 const CHEW: &str = "still_chewing of a hero in another form (M7)";
@@ -139,7 +139,7 @@ const STOPS: [(&str, usize, &str, &str); 4] = [
     ("scatter-landmine", 0, "at exercise attrib.c:509", VAPORS),
     ("bars-chew", 0, "You start chewing on a bar.", CHEW),
     ("bars-walk", 2, "at exercise attrib.c:509", KICK),
-    ("bars-zap", 0, "at exercise attrib.c:509", ZAP),
+    ("bars-zap", 2, "at dobuzz zap.c:4824", ZAP),
 ];
 
 // C: dig.c use_pick_axe, use_pick_axe2, dig, dighole, digactualhole; mthrowu.c

@@ -31,6 +31,7 @@ impl SimulationWorld {
             trapped: false,
         };
         self.level.set_tile(wall, doorway);
+        self.level.set_wall_info(wall, 0); // one field with C's doormask
         self.clear_bridge_squares(at, wall, events);
         self.scatter_debris(at, wall, events);
         if self.ending.game.is_some() {

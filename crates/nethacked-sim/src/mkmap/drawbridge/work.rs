@@ -69,6 +69,7 @@ impl SimulationWorld {
             .set_tile(at, Tile::Drawbridge { open, dir, under });
         let (state, trapped) = (DoorState::NoDoor, false);
         self.level.set_tile(wall, Tile::Door { state, trapped });
+        self.level.set_wall_info(wall, 0); // one field with C's doormask
         self.viz_array_stands(view);
         self.do_occupants(at, wall, events);
         if self.ending.game.is_some() {

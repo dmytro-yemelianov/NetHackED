@@ -1,8 +1,8 @@
 //! Shared implementation of the currently supported selected and legacy wands.
 //! Authorities expose bounded domain facts and legal wand operations separately.
 //! Not modelled (M7): `learnwand` for the effects the engine lacks: `zap_dig`,
-//! `zapyourself`, `zap_updown`, `zap_steed`, `bhito`, `bhitpile`, and the other
-//! wands of `zapnodir`, `bhitm` and `zap_map`; the range rn1(8, 6) of `bhit`.
+//! `zapyourself`, `zap_steed`, and the other wands of `zapnodir`, `zap_updown`,
+//! `bhitm`, `bhitpile`, `bhito` and `zap_map`; their range rn1(8, 6) of `bhit`.
 mod bolt;
 pub(super) mod creation;
 mod effects;
@@ -11,10 +11,12 @@ mod findit;
 mod outcome;
 pub use outcome::*;
 pub mod ports;
+mod struck;
 mod usage_fee;
+pub(crate) mod weffects;
 use crate::GameEvent;
 use nethacked_arena::{ActorId, ItemId};
-use nethacked_data::{ItemKindId, ItemKindId as K, WandDir};
+use nethacked_data::{ItemKindId, WandDir};
 use nethacked_types::{Buc, Direction, ItemClass, Tile};
 use ports::*;
 use rand::Rng;
@@ -271,6 +273,9 @@ pub fn try_zap_with_survivor<E>(
             Some(dir) if resolved_id == Some(ItemKindId::WAN_NOTHING) => Some(dir),
             _ => definition.and_then(|def| def.wand_dir),
         };
+        if bolt::is_immediate(resolved_id, dir, geography, clock)? {
+            return Ok(());
+        }
         if oc_dir == Some(WandDir::NoDir) || dir != Direction::None {
             usage_fee::exercise_wisdom(hero, rng)?;
         }
@@ -299,34 +304,13 @@ pub fn try_zap_with_survivor<E>(
         if ray && dir != Direction::None {
             geography.disclose(Disclosure::Ray)?;
         }
-        let hit_coords = match resolved_id {
-            Some(K::WAN_STRIKING) => bolt::bolt_squares(geography, player.coord, dir, energy)?,
-            _ => bolt::ray_squares(path, player.coord, dir),
-        };
-        let mut bridge_broken = false;
-        for coord in hit_coords {
+        for coord in bolt::ray_squares(path, player.coord, dir) {
             let tile = geography.tile(coord)?;
-            if resolved_id == Some(ItemKindId::WAN_STRIKING) {
-                if !bridge_broken && bolt::breaks_drawbridge(geography, coord, &tile)? {
-                    geography.disclose(Disclosure::DrawbridgeDestroyed(coord))?;
-                    bridge_broken = true;
-                } else if tile.is_closed_door() {
-                    // lock.c doorlock: only a closed door breaks; the shop door's add_damage and pay_for_damage are `zap_discloses`'s
-                    geography.disclose(Disclosure::DoorBroken(coord))?;
-                    geography.break_door(coord)?;
-                    events.extend(message(nethacked_i18n::Messages::door_splinters(
-                        session.locale,
-                    )));
-                }
-            } else if resolved_id == Some(ItemKindId::WAN_COLD) && freezes(&tile) {
+            if resolved_id == Some(ItemKindId::WAN_COLD) && freezes(&tile) {
                 geography.freeze_pool(coord)?;
             }
             if let Some(target_id) = actors.at(coord)? {
                 if target_id != player_id {
-                    if matches!(resolved_id, Some(K::WAN_OPENING | K::WAN_LOCKING)) {
-                        geography.disclose(Disclosure::OpensOrLocks(coord))?;
-                        break;
-                    }
                     let damage = if resolved_id == Some(ItemKindId::WAN_DEATH) {
                         100
                     } else if resolved_id == Some(ItemKindId::WAN_COLD) {
@@ -368,9 +352,6 @@ pub fn try_zap_with_survivor<E>(
                                 damage,
                                 lethal,
                             });
-                            if resolved_id == Some(ItemKindId::WAN_STRIKING) {
-                                geography.disclose(Disclosure::Struck(coord))?;
-                            }
                         }
                     }
                     if actors.actor(target_id)?.is_some_and(|t| t.is_dead) {

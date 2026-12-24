@@ -165,6 +165,9 @@ fn the_hero_pays_for_the_door_her_blast_breaks() {
 /// shop: what is said. C draws the range, `rn1(8, 6)`, then `after`.
 fn orc_strikes(w: &mut SimulationWorld, shk: ActorId, after: &[(&str, i64, i64)]) -> Vec<String> {
     w.arena.actors[shk].coord = Coord::new_unchecked(23, 3); // out of the wand's way
+                                                             // and so is the stock, which it would try to break
+    let in_way = |at: &ItemLocation| matches!(at, ItemLocation::Floor(c) if c.x == OUTSIDE.x);
+    w.arena.items.retain(|_, item| !in_way(&item.location));
     let orc = create_monster_record(M::HILL_ORC, OUTSIDE, &mut w.rng.clone());
     let orc = w.arena.spawn_actor(orc);
     let m = &mut w.arena.actors[orc].mon;
