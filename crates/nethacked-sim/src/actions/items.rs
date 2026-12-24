@@ -145,14 +145,6 @@ impl SimulationWorld {
                         events.push(GameEvent::LogMessage {
                             text: "You quaff the potion. You feel much better!".into(),
                         });
-                    } else if kind == Some(K::POT_POLYMORPH) {
-                        // C polymon sets only u.mh; keep the actor's HP as the base form.
-                        // not modelled: `egg_type_from_parent`, `selftouch`, `set_utrap`,
-                        // `reset_utrap`, `buried_ball_to_freedom` (M7)
-                        self.dummy_polymorph();
-                        events.push(GameEvent::LogMessage {
-                            text: "You feel a change coming over you... you polymorph!".into(),
-                        });
                     } else if kind == Some(K::POT_ACID) {
                         self.peffect_acid(item.buc, &mut events);
                     } else {
@@ -177,29 +169,6 @@ impl SimulationWorld {
     /// they carried falls, and a hero held by one is free.
     // not modelled: the shape changers and the eggs of the species (M7)
     // C: part of kill_genocided_monsters (mon.c)
-    /// The stand-in form of a quaffed potion of polymorph, until
-    /// `polyself`: 20 hit points under a dummy monster number. `polymon`
-    /// of C sets only `u.mh`, so the actor's HP stays on record as `u.uhp`; a
-    /// hero in her own form saves `u.macurr`, `u.mamax` and `u.mfemale`.
-    // C: part of polymon (polyself.c)
-    // not modelled: `egg_type_from_parent`, `selftouch`, `set_utrap`,
-    // `reset_utrap`, `buried_ball_to_freedom` (M7)
-    fn dummy_polymorph(&mut self) {
-        let female = self.flags_female();
-        if let Some(p) = self.arena.actors.get(self.player_id) {
-            if !self.hero.upolyd() {
-                Self::sync_hero_form_from_actor(&mut self.hero, p);
-                self.hero.macurr = self.progress.attr_base;
-                self.hero.mamax = self.progress.attr_max;
-                self.hero.mfemale = female;
-            }
-        }
-        self.hero.set_form(1, 20, 100);
-        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-            (p.hp, p.max_hp) = (20, 20);
-        }
-    }
-
     fn wipe_genocided_from_floor(&mut self, events: &mut Vec<GameEvent>) {
         for aid in self.fmon() {
             let m = &self.arena.actors[aid];

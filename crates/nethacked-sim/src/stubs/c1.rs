@@ -13,18 +13,6 @@ impl SimulationWorld {
         self.entered_stub("learn_egg_type");
     }
 
-    // C: potion.c:1318 peffect_polymorph
-    // not ported: peffect_polymorph (C1)
-    pub(crate) fn peffect_polymorph(&mut self, _otmp: ItemId, _events: &mut Vec<GameEvent>) {
-        self.entered_stub("peffect_polymorph");
-    }
-
-    // C: polyself.c:469 polyself
-    // not ported: polyself (C1)
-    pub(crate) fn polyself(&mut self, _psflags: i32, _events: &mut Vec<GameEvent>) {
-        self.entered_stub("polyself");
-    }
-
     // C: mkobj.c:1500 shrink_glob
     // not ported: shrink_glob (C1)
     pub(crate) fn shrink_glob(
@@ -51,17 +39,5 @@ impl SimulationWorld {
     // not ported: ugolemeffects (C1)
     pub(crate) fn ugolemeffects(&mut self, _damtype: i32, _dam: i32, _events: &mut Vec<GameEvent>) {
         self.entered_stub("ugolemeffects");
-    }
-
-    // C: were.c:213 you_unwere
-    // not ported: you_unwere (C1)
-    pub(crate) fn you_unwere(&mut self, _purify: bool, _events: &mut Vec<GameEvent>) {
-        self.entered_stub("you_unwere");
-    }
-
-    // C: were.c:192 you_were
-    // not ported: you_were (C1)
-    pub(crate) fn you_were(&mut self, _events: &mut Vec<GameEvent>) {
-        self.entered_stub("you_were");
     }
 }
