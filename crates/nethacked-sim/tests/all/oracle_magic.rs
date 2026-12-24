@@ -1,5 +1,5 @@
 //! M7a's traces (those with the `@magic` fields), each replayed by
-//! `replay_turns`: how far it goes and what stops it, against
+//! `replay_turns_from`: how far it goes and what stops it, against
 //! `tests/oracle/magic/<card>.tsv`, a file a card so that the lanes of wave 1
 //! change their own. A row is the trace, then `whole`, `stub <C function>`
 //! (a stub it entered, or a command the engine does not have) or
@@ -12,7 +12,8 @@ use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 
-use nethacked_sim::oracle::{self, replay_turns, TurnReport};
+use nethacked_sim::oracle::{self, replay_turns_from, TurnReport};
+use nethacked_sim::world::SimulationWorld;
 
 const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/oracle");
 
@@ -60,6 +61,41 @@ fn magic_traces() -> Vec<String> {
     names
 }
 
+/// Whether the trace's script has `identify`: the debug mode's ^I before the
+/// log, whose discoveries no line of the trace tells.
+fn identifies(name: &str) -> bool {
+    let scripts = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../scripts/oracle/scenarios"
+    );
+    let stem = match name.rsplit_once('-') {
+        Some((stem, run)) if run.bytes().all(|b| b.is_ascii_digit()) => stem,
+        _ => name,
+    };
+    let script = std::fs::read_to_string(format!("{scripts}/{stem}.script"));
+    script.is_ok_and(|s| s.lines().any(|l| l.trim() == "identify"))
+}
+
+/// The types of what she carries, known without the exercise C gave before
+/// the log.
+// C: invent.c fully_identify_obj
+fn discover_pack(w: &mut SimulationWorld) {
+    for id in w.invent() {
+        if let Some(kind) = w.otyp(id) {
+            w.discover_object(kind, true, true, false);
+        }
+    }
+}
+
+fn replay(name: &str) -> TurnReport {
+    let identified = identifies(name);
+    replay_turns_from(&oracle::load(name), |w| {
+        if identified {
+            discover_pack(w);
+        }
+    })
+}
+
 /// The row of each trace, by card.
 fn replay_all(names: &[String]) -> BTreeMap<&'static str, BTreeMap<String, String>> {
     let next = AtomicUsize::new(0);
@@ -68,7 +104,7 @@ fn replay_all(names: &[String]) -> BTreeMap<&'static str, BTreeMap<String, Strin
         for _ in 0..4 {
             s.spawn(|| {
                 while let Some(name) = names.get(next.fetch_add(1, Ordering::SeqCst)) {
-                    let row = outcome(&replay_turns(&oracle::load(name)));
+                    let row = outcome(&replay(name));
                     let mut rows = rows.lock().expect("no panic held it");
                     rows.entry(card_of(name))
                         .or_default()

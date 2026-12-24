@@ -237,8 +237,8 @@ dip-water-blessed-cursed-dagger	differs Message	0
 dip-water-blessed-cursed-potion	differs Message	0
 dip-water-blessed-cursed-scroll	differs Message	0
 dip-water-blessed-uncursed-dagger	differs Hero	0
-dip-water-blessed-uncursed-potion	differs Message	0
-dip-water-blessed-uncursed-scroll	differs Message	0
+dip-water-blessed-uncursed-potion	differs Hero	0
+dip-water-blessed-uncursed-scroll	differs Hero	0
 dip-water-cursed-blessed-dagger	differs Message	0
 dip-water-cursed-blessed-potion	differs Message	0
 dip-water-cursed-blessed-scroll	differs Message	0
@@ -246,12 +246,12 @@ dip-water-cursed-cursed-dagger	whole	3
 dip-water-cursed-cursed-potion	whole	3
 dip-water-cursed-cursed-scroll	whole	3
 dip-water-cursed-uncursed-dagger	differs Hero	0
-dip-water-cursed-uncursed-potion	differs Message	0
-dip-water-cursed-uncursed-scroll	differs Message	0
+dip-water-cursed-uncursed-potion	differs Hero	0
+dip-water-cursed-uncursed-scroll	differs Hero	0
 dip-water-diluted	differs Message	0
 dip-water-plain-book	differs Message	0
 dip-water-plain-dagger	differs Message	0
-dip-water-plain-potion	differs Message	0
+dip-water-plain-potion	differs Hero	0
 dip-water-plain-scroll	differs Message	0
 potion-breathe-gremlin	differs Draw	0
 potion-breathe-restore	differs Draw	0
@@ -276,7 +276,7 @@ potion-hit-blessed-healing-01	differs Draw	0
 potion-hit-blessed-healing-02	differs Draw	0
 potion-hit-blessed-polymorph-01	differs Draw	0
 potion-hit-blessed-polymorph-02	differs Draw	0
-potion-hit-blessed-polymorph-far-01	differs Message	0
+potion-hit-blessed-polymorph-far-01	whole	3
 potion-hit-blessed-polymorph-far-02	differs Draw	0
 potion-hit-blindness-01	differs Draw	0
 potion-hit-blindness-02	differs Draw	0
@@ -300,53 +300,53 @@ potion-hit-extra-healing-02	differs Draw	0
 potion-hit-far-acid-01	differs Draw	0
 potion-hit-far-acid-02	differs Draw	0
 potion-hit-far-blindness-01	differs Draw	0
-potion-hit-far-blindness-02	differs Message	0
+potion-hit-far-blindness-02	whole	3
 potion-hit-far-booze-01	differs Draw	0
 potion-hit-far-booze-02	differs Draw	0
-potion-hit-far-confusion-01	differs Message	0
+potion-hit-far-confusion-01	whole	3
 potion-hit-far-confusion-02	differs Draw	0
-potion-hit-far-enlightenment-01	differs Message	0
+potion-hit-far-enlightenment-01	whole	3
 potion-hit-far-enlightenment-02	differs Draw	0
-potion-hit-far-extra-healing-01	differs Message	0
+potion-hit-far-extra-healing-01	whole	3
 potion-hit-far-extra-healing-02	differs Draw	0
 potion-hit-far-fruit-juice-01	differs Draw	0
 potion-hit-far-fruit-juice-02	differs Draw	0
 potion-hit-far-full-healing-01	differs Draw	0
-potion-hit-far-full-healing-02	differs Message	0
-potion-hit-far-gain-ability-01	differs Message	0
-potion-hit-far-gain-ability-02	differs Message	0
+potion-hit-far-full-healing-02	whole	3
+potion-hit-far-gain-ability-01	whole	3
+potion-hit-far-gain-ability-02	whole	3
 potion-hit-far-gain-energy-01	differs Draw	0
-potion-hit-far-gain-energy-02	differs Message	0
+potion-hit-far-gain-energy-02	whole	3
 potion-hit-far-gain-level-01	differs Draw	0
 potion-hit-far-gain-level-02	differs Draw	0
 potion-hit-far-hallucination-01	differs Draw	0
-potion-hit-far-hallucination-02	differs Message	0
-potion-hit-far-healing-01	differs Message	0
+potion-hit-far-hallucination-02	whole	3
+potion-hit-far-healing-01	whole	3
 potion-hit-far-healing-02	differs Draw	0
 potion-hit-far-invisibility-01	differs Draw	0
-potion-hit-far-invisibility-02	differs Message	0
+potion-hit-far-invisibility-02	whole	3
 potion-hit-far-levitation-01	differs Draw	0
-potion-hit-far-levitation-02	differs Message	0
+potion-hit-far-levitation-02	whole	3
 potion-hit-far-monster-detection-01	differs Draw	0
-potion-hit-far-monster-detection-02	differs Message	0
+potion-hit-far-monster-detection-02	whole	3
 potion-hit-far-object-detection-01	differs Draw	0
 potion-hit-far-object-detection-02	differs Draw	0
 potion-hit-far-oil-01	differs Draw	0
-potion-hit-far-oil-02	differs Message	0
-potion-hit-far-paralysis-01	differs Message	0
+potion-hit-far-oil-02	differs Draw	1
+potion-hit-far-paralysis-01	whole	3
 potion-hit-far-paralysis-02	differs Draw	0
 potion-hit-far-polymorph-01	differs Draw	0
 potion-hit-far-polymorph-02	differs Draw	0
 potion-hit-far-restore-ability-01	differs Draw	0
 potion-hit-far-restore-ability-02	differs Draw	0
 potion-hit-far-see-invisible-01	differs Draw	0
-potion-hit-far-see-invisible-02	differs Message	0
-potion-hit-far-sickness-01	differs Message	0
-potion-hit-far-sickness-02	differs Message	0
+potion-hit-far-see-invisible-02	whole	3
+potion-hit-far-sickness-01	whole	3
+potion-hit-far-sickness-02	whole	3
 potion-hit-far-sleeping-01	differs Draw	0
-potion-hit-far-sleeping-02	differs Message	0
-potion-hit-far-speed-01	differs Message	0
-potion-hit-far-speed-02	differs Message	0
+potion-hit-far-sleeping-02	whole	3
+potion-hit-far-speed-01	whole	3
+potion-hit-far-speed-02	whole	3
 potion-hit-fruit-juice-01	differs Draw	0
 potion-hit-fruit-juice-02	differs Draw	0
 potion-hit-full-healing-01	differs Draw	0
@@ -356,28 +356,28 @@ potion-hit-gain-ability-02	differs Draw	0
 potion-hit-gain-energy-01	differs Draw	0
 potion-hit-gain-energy-02	differs Draw	0
 potion-hit-gain-level-01	differs Draw	0
-potion-hit-gain-level-02	differs Message	0
+potion-hit-gain-level-02	whole	3
 potion-hit-hallucination-01	differs Message	0
 potion-hit-hallucination-02	differs Draw	0
 potion-hit-healing-01	differs Draw	0
 potion-hit-healing-02	differs Draw	0
 potion-hit-invisibility-01	differs Draw	0
 potion-hit-invisibility-02	differs Draw	0
-potion-hit-levitation-01	differs Message	0
-potion-hit-levitation-02	differs Message	0
+potion-hit-levitation-01	whole	3
+potion-hit-levitation-02	whole	3
 potion-hit-monster-detection-01	differs Draw	0
 potion-hit-monster-detection-02	differs Draw	0
-potion-hit-object-detection-01	differs Message	0
+potion-hit-object-detection-01	whole	3
 potion-hit-object-detection-02	differs Draw	0
 potion-hit-oil-01	differs Draw	0
-potion-hit-oil-02	differs Message	0
+potion-hit-oil-02	whole	3
 potion-hit-paralysis-01	differs Draw	0
 potion-hit-paralysis-02	differs Draw	0
 potion-hit-polymorph-01	differs Draw	0
 potion-hit-polymorph-02	differs Draw	0
 potion-hit-restore-ability-01	differs Draw	0
 potion-hit-restore-ability-02	differs Draw	0
-potion-hit-see-invisible-01	differs Message	0
+potion-hit-see-invisible-01	whole	3
 potion-hit-see-invisible-02	differs Draw	0
 potion-hit-self-01	differs Draw	0
 potion-hit-self-02	differs Draw	0
@@ -420,8 +420,8 @@ potion-water-holy-peaceful-03	differs Draw	0
 potion-water-holy-vampire-01	differs Draw	0
 potion-water-holy-vampire-02	differs Draw	0
 potion-water-holy-vampire-03	differs Draw	0
-potion-water-holy-were-01	differs Message	0
-potion-water-holy-were-02	differs Message	0
+potion-water-holy-were-01	whole	3
+potion-water-holy-were-02	whole	3
 potion-water-holy-were-03	differs Draw	0
 potion-water-holy-zombie-01	differs Draw	0
 potion-water-holy-zombie-02	differs Draw	0
