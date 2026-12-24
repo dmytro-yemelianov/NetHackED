@@ -86,6 +86,10 @@ pub enum GameEvent {
         attacker: ActorId,
         at: Coord,
     },
+    /// The hero lost hit points by something other than a creature's blow,
+    /// which `AttackLanded` tells: C `losehp`, or a blast's damage. She feels
+    /// it as the status line shows it. C draws nothing for it.
+    HeroHurt,
     /// The hero's kick is on its way to a next square (C `dokick`), before
     /// what it does there. C draws nothing for it.
     KickSwung {

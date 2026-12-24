@@ -123,6 +123,9 @@
 //! reach the engulfer (the only species that differ without the next one),
 //! and a confused or stunned hero strikes a random way. With both taken out
 //! the old values pass.
+//! Combat was rebaselined on 2026-12-25 for the view's `HeroHurt` event, and
+//! `RayDrawn` now goes before what the ray did: with the one taken out and
+//! the other put back, all 3 old values pass.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -369,9 +372,9 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // M5c C1: all three move with dosounds (sounds.c:202): a level with a vault or another
 // special room, as L2 makes them, draws `rn2(200)` each turn. Without it, the old values pass.
 const EXPECTED_COMBAT: [u64; 3] = [
-    5_772_085_836_643_937_326,
-    11_796_602_962_934_415_174,
-    6_527_813_319_001_376_795,
+    18_082_091_634_194_082_039,
+    11_758_138_026_417_372_584,
+    13_072_924_060_904_064_615,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20
