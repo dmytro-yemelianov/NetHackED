@@ -9,11 +9,12 @@ use nethacked_types::Coord;
 use serde::{Deserialize, Serialize};
 
 use super::{PendingQuestion, QuestionKind, QuestionView};
+use crate::engrave::Doengrave;
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
 /// What gave the hero a wish: where C's `makewish` returns to.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum WishGiver {
     /// Nothing is left to do.
     #[default]
@@ -29,6 +30,13 @@ pub enum WishGiver {
     Throne(Coord),
     /// Vlad's throne (sit.c `special_throne_effect`): its power is spent.
     VladsThrone(Coord),
+    /// A wand she engraves with (engrave.c `doengrave_sfx_item_WAN`): it is
+    /// learned, and she goes on to write `text`.
+    Engraving {
+        wand: ItemId,
+        writing: Box<Doengrave>,
+        text: String,
+    },
 }
 
 /// zap.c `makewish`: the tries so far (`tries` of MAXWISHTRY), and what
@@ -62,6 +70,23 @@ impl SimulationWorld {
             prompt: Messages::what_wish(tries > 0, self.locale).into(),
             giver,
         }));
+    }
+
+    /// Whether the wand of `writing` left a wish to answer: then the rest of
+    /// the engraving waits with it.
+    // C: part of engrave.c doengrave_sfx_item_WAN
+    pub(crate) fn wish_waits_with(&mut self, writing: &Doengrave, text: &str) -> bool {
+        let Some(PendingQuestion::Wish(q)) = &mut self.pending else {
+            return false;
+        };
+        if let WishGiver::Wand(wand) = q.giver {
+            q.giver = WishGiver::Engraving {
+                wand,
+                writing: Box::new(writing.clone()),
+                text: text.into(),
+            };
+        }
+        true
     }
 
     /// The answer to the wish's question: Escape is an empty line, which is a

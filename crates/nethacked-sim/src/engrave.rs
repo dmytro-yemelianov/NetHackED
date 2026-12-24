@@ -201,6 +201,21 @@ impl SimulationWorld {
         if let Err(took) = self.doengrave_sfx_item(&mut de, events) {
             return took;
         }
+        if self.wish_waits_with(&de, text) {
+            return false; // `wish_is_over` goes on with `engrave_on`
+        }
+        self.engrave_on(de, text, events)
+    }
+
+    /// The rest of `doengrave`, once the implement did what it does: whether
+    /// it takes the move.
+    // C: engrave.c doengrave
+    pub(crate) fn engrave_on(
+        &mut self,
+        mut de: Doengrave,
+        text: &str,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
         if matches!(self.level.get_tile(de.at), Tile::Grave { .. }) {
             if matches!(de.kind, 0 | ENGRAVE) {
                 de.kind = HEADSTONE;
