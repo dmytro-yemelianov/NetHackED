@@ -135,3 +135,42 @@ fn a_potion_the_horn_changes_stays_in_a_strained_pack() {
     assert!(w.invent().iter().any(water), "it was not dropped");
     assert_eq!(w.hero_encumbrance(), strained);
 }
+
+/// The first draws `item` costs her to wear, each answered with its highest.
+fn draws_of_wearing(w: &SimulationWorld, item: usize) -> Vec<String> {
+    let (mut tape, mut seen) = (Vec::new(), Vec::new());
+    for _ in 0..12 {
+        let mut w = w.clone();
+        w.attach_soft_tape(tape.clone());
+        let wears = || act(&mut w, ActionAst::Wear(item));
+        let Err(miss) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(wears)) else {
+            break;
+        };
+        let miss = miss.downcast::<TapeMiss>().expect("a draw").rust;
+        let call = miss.split(" at ").next().unwrap().to_string();
+        let (name, sides) = call.trim_end_matches(')').split_once('(').unwrap();
+        let sides: i64 = sides.parse().expect("one argument");
+        let top = sides - i64::from(name == "rn2");
+        tape.push(draw(name, &[sides], top));
+        seen.push(call);
+    }
+    seen
+}
+
+// C: attrib.c uchangealign: Is_astralevel() || rn2(50) < u.ualign.abuse
+#[test]
+fn the_helm_draws_no_number_for_the_furies_on_the_astral_plane() {
+    let mut w = pack_hero::hero();
+    let helm = carry_spe(&mut w, K::HELM_OF_OPPOSITE_ALIGNMENT, Buc::Cursed, 0);
+    let item = pack_hero::index(&w, helm);
+    let elsewhere = draws_of_wearing(&w, item);
+    w.dungeon.topology.astral_level = w.u_uz();
+    let on_the_plane = draws_of_wearing(&w, item);
+    let furies = |draws: &[String]| draws.iter().any(|d| d == "rn2(50)");
+    // both have the rn1(2, 3) of her confusion
+    assert!(
+        on_the_plane.iter().any(|d| d == "rn2(2)"),
+        "{on_the_plane:?}"
+    );
+    assert_eq!((furies(&elsewhere), furies(&on_the_plane)), (true, false));
+}
