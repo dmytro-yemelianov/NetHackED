@@ -3,6 +3,7 @@
 
 mod boomerang;
 mod breaks;
+mod caught;
 pub(crate) mod drawn;
 pub(crate) mod flight;
 mod gold;
