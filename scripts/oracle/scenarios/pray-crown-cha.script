@@ -1,0 +1,22 @@
+; pray-crown-cha: the crowning, Rogue chaotic (gcrownu)
+@turns
+@magic
+@want chosen to
+@nowizard
+@endgame
+@role Rogue
+@align chaotic
+@retry 120
+yn-default n
+setup
+set blesscnt 0
+set record 20
+set luck 13
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

@@ -1,0 +1,2 @@
+--@include mgroom
+-- pray-slimed: praying while becoming slime (fix_worst_trouble)

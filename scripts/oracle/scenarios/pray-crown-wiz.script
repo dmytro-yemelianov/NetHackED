@@ -1,0 +1,22 @@
+; pray-crown-wiz: the crowning, Wizard neutral (gcrownu)
+@turns
+@magic
+@want crown|chosen|Envoy
+@nowizard
+@endgame
+@role Wizard
+@align neutral
+@retry 120
+yn-default n
+setup
+set blesscnt 0
+set record 20
+set luck 13
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

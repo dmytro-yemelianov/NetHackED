@@ -1,0 +1,21 @@
+; pray-cursed-lev: a cursed ring of levitation (TROUBLE_CURSED_LEVITATION)
+@turns
+@magic
+@want glow|feel
+@nowizard
+@endgame
+yn-default n
+setup
+set blesscnt 0
+key P
+yn a
+yn l
+set luck 10
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

@@ -1,0 +1,2 @@
+--@include mgroom
+-- pray-undead: a lawful hero in vampire form (p_type -1, rehumanize)

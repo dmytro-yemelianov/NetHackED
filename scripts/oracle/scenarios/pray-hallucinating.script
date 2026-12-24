@@ -1,0 +1,22 @@
+; pray-hallucinating: praying while hallucinating (fix_worst_trouble)
+@turns
+@magic
+@want feel
+@nowizard
+@endgame
+@retry 30
+yn-default n
+setup
+set blesscnt 0
+key #
+ext wizintrinsic
+pickrow hallucinating
+set luck 10
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

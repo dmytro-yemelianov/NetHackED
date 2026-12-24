@@ -1,0 +1,18 @@
+; pray-toosoon-other: too soon on another god's altar with water (p_type 0, water_prayer)
+@turns
+@magic
+@want finish your prayer
+@nowizard
+@endgame
+yn-default n
+setup
+set blesscnt 0
+set blesscnt 300
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

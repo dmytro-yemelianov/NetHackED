@@ -1,0 +1,29 @@
+; angry-zap-armor: an angry god: zap-armor (angrygods)
+@turns
+@magic
+@want disintegration beam
+@nowizard
+@endgame
+@retry 120
+yn-default n
+setup
+set blesscnt 0
+set angry 8
+set luck -5
+key W
+yn a
+key W
+yn b
+key W
+yn c
+key P
+yn d
+yn l
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

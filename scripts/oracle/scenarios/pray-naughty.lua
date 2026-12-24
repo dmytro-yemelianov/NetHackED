@@ -1,0 +1,2 @@
+--@include mgroom
+-- pray-naughty: negative luck (p_type 1, angrygods)

@@ -1,0 +1,2 @@
+--@include mgroom
+-- pray-toosoon: too soon, on her own altar (p_type 0)

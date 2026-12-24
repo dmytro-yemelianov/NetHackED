@@ -1,0 +1,22 @@
+; pray-crown-neu: the crowning, Valkyrie neutral (gcrownu)
+@turns
+@magic
+@want Envoy of Balance
+@nowizard
+@endgame
+@role Valkyrie
+@align neutral
+@retry 120
+yn-default n
+setup
+set blesscnt 0
+set record 20
+set luck 13
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

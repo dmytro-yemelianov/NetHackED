@@ -1,0 +1,25 @@
+; pray-cursed-items: a cursed ring and a cursed cloak (TROUBLE_CURSED_ITEMS, worst_cursed_item)
+@turns
+@magic
+@want glow
+@nowizard
+@endgame
+@runs 4
+yn-default n
+setup
+set blesscnt 0
+key P
+yn a
+yn l
+key W
+yn b
+set record 20
+set luck 10
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

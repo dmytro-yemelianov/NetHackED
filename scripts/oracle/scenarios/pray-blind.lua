@@ -1,0 +1,2 @@
+--@include mgroom
+-- pray-blind: praying while blinded (fix_worst_trouble)

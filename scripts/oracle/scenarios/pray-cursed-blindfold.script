@@ -1,0 +1,20 @@
+; pray-cursed-blindfold: a cursed blindfold (TROUBLE_CURSED_BLINDFOLD)
+@turns
+@magic
+@want glow|feel
+@nowizard
+@endgame
+yn-default n
+setup
+set blesscnt 0
+key P
+yn a
+set luck 10
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

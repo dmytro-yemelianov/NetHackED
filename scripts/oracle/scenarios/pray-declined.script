@@ -1,0 +1,17 @@
+; pray-declined: declining the question (dopray)
+@turns
+@magic
+@want .
+@nowizard
+@endgame
+yn-default n
+setup
+set blesscnt 0
+probe
+log on
+key #
+ext pray
+yn n
+key s
+log off
+probe
