@@ -5,6 +5,7 @@ use nethacked_data::props::intrinsic::{FROMOUTSIDE, INTRINSIC};
 use nethacked_data::{ItemKindId as K, Prop};
 use nethacked_i18n::{Contentment, HeroGlow, Messages, PrayerLine, ProgressGift};
 use nethacked_types::{Alignment, BranchId, Buc};
+use serde::Serialize;
 
 use crate::attack_state::PlnMsg;
 use crate::attributes::Attr;
@@ -16,6 +17,38 @@ use crate::world::{say, SimulationWorld};
 pub(super) const PIOUS: i32 = 20;
 pub(super) const DEVOUT: i32 = 14;
 pub(crate) const STRIDENT: i32 = 4;
+
+/// What `pleased` does with her troubles, by its number `action`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Mend {
+    Nothing,
+    Worst,
+    Major,
+    WorstAndMajor,
+    All,
+}
+
+/// `pleased`'s gratuitous favor.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Favor {
+    Nothing,
+    Weapon,
+    Tune,
+    GoldenGlow,
+    Uncurse,
+    Progress,
+    Crowned,
+    Spell,
+}
+
+/// The number of one who is not strident: fixed, or left to `rnl(2)`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum LowStanding {
+    Worst,
+    LuckDecides,
+}
 
 impl SimulationWorld {
     /// C `pleased(g_align)`.
@@ -41,11 +74,9 @@ impl SimulationWorld {
         } else if self.alignment_record < 2 && trouble <= 0 {
             self.adjalign_now(1);
         }
-        let pat_on_head = if trouble == 0 && self.alignment_record >= DEVOUT {
-            // if hero was in trouble, but got better, no special favor
-            self.gods.p_trouble == 0
-        } else {
-            self.mend_troubles(trouble, events)
+        let pat_on_head = match self.favor_without_mending(trouble) {
+            Some(pat) => pat,
+            None => self.mend_troubles(trouble, events),
         };
         if pat_on_head {
             self.pat_on_head(g_align, events);
@@ -53,11 +84,17 @@ impl SimulationWorld {
         self.sate_the_god();
     }
 
-    /// Depending on your luck & align level, the god mends the worst trouble
-    /// if it is major, all major ones, the worst if it is minor, or all of
-    /// them; true when a gratuitous favor follows.
+    /// Whether a favor follows with nothing mended; `None` when the god looks
+    /// at her troubles.
     // C: part of `pleased` (pray.c)
-    fn mend_troubles(&mut self, mut trouble: i32, events: &mut Vec<GameEvent>) -> bool {
+    pub(super) fn favor_without_mending(&self, trouble: i32) -> Option<bool> {
+        // if hero was in trouble, but got better, no special favor
+        (trouble == 0 && self.alignment_record >= DEVOUT).then_some(self.gods.p_trouble == 0)
+    }
+
+    /// The `x` of `rn1(x, 1)` that gives the number of what the god does.
+    // C: part of `pleased` (pray.c)
+    pub(super) fn action_bound(&self) -> u32 {
         // Luck may have dropped during the prayer, but Luck+2 must not be 0
         let prayer_luck = self.luck().max(-1);
         let altar = self.level.get_tile(self.hero_coord());
@@ -65,23 +102,59 @@ impl SimulationWorld {
             nethacked_types::Tile::Altar { shrine, .. } => 3 + i32::from(*shrine),
             _ => 2,
         };
-        let mut action = self.rn1((prayer_luck + place) as u32, 1);
-        if !self.on_altar() {
-            action = action.min(3);
+        (prayer_luck + place) as u32
+    }
+
+    // C: part of `pleased` (pray.c)
+    pub(super) fn capped_action(&self, action: i32) -> i32 {
+        match self.on_altar() {
+            true => action,
+            false => action.min(3),
         }
-        if self.alignment_record < STRIDENT {
-            action = i32::from(self.alignment_record > 0 || self.rnl(2) == 0);
+    }
+
+    // C: part of `pleased` (pray.c)
+    pub(super) fn low_standing(&self) -> Option<LowStanding> {
+        match self.alignment_record {
+            STRIDENT.. => None,
+            1.. => Some(LowStanding::Worst),
+            _ => Some(LowStanding::LuckDecides),
         }
+    }
+
+    // C: part of `pleased` (pray.c)
+    pub(super) fn mend_of(action: i32, trouble: i32) -> Mend {
         match action {
-            4.. => loop {
+            4.. => Mend::All,
+            3 => Mend::WorstAndMajor,
+            2 => Mend::Major,
+            1 if trouble > 0 => Mend::Worst,
+            _ => Mend::Nothing, // your god blows you off, too bad
+        }
+    }
+
+    /// Depending on your luck & align level, the god mends the worst trouble
+    /// if it is major, all major ones, the worst if it is minor, or all of
+    /// them; true when a gratuitous favor follows.
+    // C: part of `pleased` (pray.c)
+    fn mend_troubles(&mut self, mut trouble: i32, events: &mut Vec<GameEvent>) -> bool {
+        let rolled = self.rn1(self.action_bound(), 1);
+        let mut action = self.capped_action(rolled);
+        match self.low_standing() {
+            Some(LowStanding::Worst) => action = 1,
+            Some(LowStanding::LuckDecides) => action = i32::from(self.rnl(2) == 0),
+            None => {}
+        }
+        match Self::mend_of(action, trouble) {
+            Mend::All => loop {
                 self.fix_worst_trouble(trouble, events);
                 trouble = self.in_trouble();
                 if trouble == 0 {
                     break;
                 }
             },
-            2 | 3 => {
-                if action == 3 {
+            mend @ (Mend::Major | Mend::WorstAndMajor) => {
+                if mend == Mend::WorstAndMajor {
                     self.fix_worst_trouble(trouble, events); // up to 10 troubles
                 }
                 for _ in 0..9 {
@@ -92,30 +165,52 @@ impl SimulationWorld {
                     self.fix_worst_trouble(trouble, events);
                 }
             }
-            1 if trouble > 0 => self.fix_worst_trouble(trouble, events),
-            _ => {} // your god blows you off, too bad
+            Mend::Worst => self.fix_worst_trouble(trouble, events),
+            Mend::Nothing => {}
         }
+        Self::favor_follows(action)
+    }
+
+    // C: part of `pleased` (pray.c)
+    pub(super) fn favor_follows(action: i32) -> bool {
         action >= 5
+    }
+
+    /// The `x` of the `rn2(x)` that picks the favor.
+    // C: part of `pleased` (pray.c)
+    pub(super) fn favor_bound(&self) -> u32 {
+        ((self.luck() + 6) >> 1) as u32
+    }
+
+    // C: part of `pleased` (pray.c)
+    pub(super) fn favor_of(&self, favor: u32) -> Favor {
+        let may_crown = self.alignment_record >= PIOUS && self.plight.uevent.uhand_of_elbereth == 0;
+        match favor {
+            0 => Favor::Nothing,
+            1 => Favor::Weapon,
+            3 if self.tune_left() => Favor::Tune,
+            2 | 3 => Favor::GoldenGlow,
+            4 => Favor::Uncurse,
+            5 => Favor::Progress,
+            7 | 8 if may_crown => Favor::Crowned,
+            6..=8 => Favor::Spell,
+            _ => Favor::Nothing, // C impossible: Confused deity!
+        }
     }
 
     /// `pleased`'s gratuitous favor.
     // C: part of `pleased` (pray.c)
     fn pat_on_head(&mut self, g_align: Alignment, events: &mut Vec<GameEvent>) {
-        let favor = self.rn2(((self.luck() + 6) >> 1) as u32);
-        match favor {
-            0 => {}
-            1 => self.favor_weapon(events),
-            3 if self.favor_tune(g_align, events) => {}
-            2 | 3 => self.favor_golden_glow(events),
-            4 => self.favor_uncurse(events),
-            5 => self.favor_progress(events),
-            7 | 8
-                if self.alignment_record >= PIOUS && self.plight.uevent.uhand_of_elbereth == 0 =>
-            {
-                self.gcrownu(events);
-            }
-            6..=8 => self.give_spell(events),
-            _ => {} // C impossible: Confused deity!
+        let favor = self.rn2(self.favor_bound());
+        match self.favor_of(favor) {
+            Favor::Nothing => {}
+            Favor::Weapon => self.favor_weapon(events),
+            Favor::Tune => self.favor_tune(g_align, events),
+            Favor::GoldenGlow => self.favor_golden_glow(events),
+            Favor::Uncurse => self.favor_uncurse(events),
+            Favor::Progress => self.favor_progress(events),
+            Favor::Crowned => self.gcrownu(events),
+            Favor::Spell => self.give_spell(events),
         }
     }
 
@@ -164,15 +259,19 @@ impl SimulationWorld {
         (item.erosion, item.obj.oeroded2) = (0, 0);
     }
 
-    /// Case 3: takes 2 hints to get the music to enter the stronghold; false
-    /// if she has solved it, or been past the Valley of the Dead.
+    /// Whether case 3 still has a hint to give: she has not solved the tune,
+    /// nor been past the Valley of the Dead, nor had both hints.
+    // C: part of `pleased` (pray.c)
+    fn tune_left(&self) -> bool {
+        let below = &self.dungeon.dungeons[BranchId::Gehennom as usize];
+        let event = &self.plight.uevent;
+        !event.uopened_dbridge && below.dunlev_ureached <= 0 && event.uheard_tune < 2
+    }
+
+    /// Case 3: takes 2 hints to get the music to enter the stronghold.
     // not modelled: record_achievement(ACH_TUNE) (M8)
     // C: part of `pleased` (pray.c)
-    fn favor_tune(&mut self, g_align: Alignment, events: &mut Vec<GameEvent>) -> bool {
-        let below = &self.dungeon.dungeons[BranchId::Gehennom as usize];
-        if self.plight.uevent.uopened_dbridge || below.dunlev_ureached > 0 {
-            return false;
-        }
+    fn favor_tune(&mut self, g_align: Alignment, events: &mut Vec<GameEvent>) {
         match self.plight.uevent.uheard_tune {
             0 => {
                 self.godvoice(g_align, None, events);
@@ -181,17 +280,15 @@ impl SimulationWorld {
                 say(events, &Messages::verbalize(words, self.locale));
                 self.god_says(PrayerLine::PlayTheRightTune, events);
             }
-            1 => {
+            _ => {
                 if let Some(hears) = self.you_hear() {
                     say(events, &Messages::divine_music(hears, self.locale));
                 }
                 let tune = &self.dungeon.tune;
                 say(events, &Messages::it_sounds_like(tune, self.locale));
             }
-            _ => return false,
         }
         self.plight.uevent.uheard_tune += 1;
-        true
     }
 
     /// Case 2: a lost level comes back, or 5 more hit points; strength and

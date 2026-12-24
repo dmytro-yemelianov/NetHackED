@@ -23,6 +23,17 @@ const TOO_NAUGHTY: i32 = 1;
 const CROSS_ALIGNED: i32 = 2;
 const COALIGNED: i32 = 3;
 
+/// The way `prayer_done` goes once Moloch has had his laugh.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Branch {
+    Undead,
+    Gehennom,
+    TooSoon,
+    Naughty,
+    CrossAligned,
+    Coaligned,
+}
+
 /// C's `Killer.name` of an undead form's prayer.
 const UNDEAD_TURNING: &str = "residual undead turning effect";
 
@@ -135,28 +146,25 @@ impl SimulationWorld {
                 self.pray_say(PrayerLine::NothingElseHappens, events);
                 return;
             } // else use regular Inhell result below
-        } else if self.gods.p_type == PERVERSION {
-            return self.pray_as_undead(alignment, events);
         }
         let ours = self.hero_alignment();
-        if self.inhell() {
-            return self.prayed_in_gehennom(alignment, events);
-        }
         let cross = self.on_altar() && ours != alignment;
-        match self.gods.p_type {
-            TOO_SOON => {
+        match self.prayer_branch() {
+            Branch::Undead => self.pray_as_undead(alignment, events),
+            Branch::Gehennom => self.prayed_in_gehennom(alignment, events),
+            Branch::TooSoon => {
                 if cross {
                     self.water_prayer(false, events);
                 }
                 self.prayed_too_soon(events);
             }
-            TOO_NAUGHTY => {
+            Branch::Naughty => {
                 if cross {
                     self.water_prayer(false, events);
                 }
                 self.angrygods(ours, events); // naughty
             }
-            CROSS_ALIGNED => {
+            Branch::CrossAligned => {
                 if self.water_prayer(false, events) {
                     // attempted water prayer on a non-coaligned altar
                     self.prayed_too_soon(events);
@@ -164,7 +172,7 @@ impl SimulationWorld {
                     self.pleased(alignment, events);
                 }
             }
-            _ => {
+            Branch::Coaligned => {
                 if self.on_altar() {
                     self.pray_revive(events);
                     self.water_prayer(true, events);
@@ -175,12 +183,34 @@ impl SimulationWorld {
     }
 
     // C: part of `prayer_done` (pray.c)
+    pub(super) fn prayer_branch(&self) -> Branch {
+        match self.gods.p_type {
+            PERVERSION => Branch::Undead,
+            _ if self.inhell() => Branch::Gehennom,
+            TOO_SOON => Branch::TooSoon,
+            TOO_NAUGHTY => Branch::Naughty,
+            CROSS_ALIGNED => Branch::CrossAligned,
+            _ => Branch::Coaligned,
+        }
+    }
+
+    /// Whether Gehennom's silence turns to anger with no draw to decide it.
+    // C: part of `prayer_done` (pray.c)
+    pub(super) fn surely_angry_below(&self) -> bool {
+        self.alignment_record <= 0
+    }
+
+    // C: part of `prayer_done` (pray.c)
+    pub(super) fn prays_to_moloch(&self) -> bool {
+        self.gods.p_type == TO_MOLOCH
+    }
+
+    // C: part of `prayer_done` (pray.c)
     fn prayed_in_gehennom(&mut self, alignment: Alignment, events: &mut Vec<GameEvent>) {
         let god = self.align_gname(Some(alignment));
         say(events, &Messages::no_help_in_gehennom(&god, self.locale));
         // haltingly aligned is least likely to anger
-        let record = self.alignment_record;
-        if record <= 0 || self.rnl(record as u32) != 0 {
+        if self.surely_angry_below() || self.rnl(self.alignment_record as u32) != 0 {
             self.angrygods(self.hero_alignment(), events);
         }
     }
@@ -229,7 +259,7 @@ impl SimulationWorld {
     /// unholy; says whether there was any.
     // not modelled: hcolor's random color of a hallucination (display RNG, M8)
     // C: pray.c water_prayer
-    fn water_prayer(&mut self, bless: bool, events: &mut Vec<GameEvent>) -> bool {
+    pub(super) fn water_prayer(&mut self, bless: bool, events: &mut Vec<GameEvent>) -> bool {
         let bc_known = !(self.blind() || self.hallucination());
         let holy = if bless { Buc::Blessed } else { Buc::Cursed };
         let (mut changed, mut other) = (0, false);

@@ -91,3 +91,4 @@ button:disabled { opacity: 0.5; cursor: default; }
 .spells th, .spells td { border-top: 1px solid var(--line); padding: 6px 4px; text-align: left; font-weight: normal; }
 .spells thead th { font-weight: bold; }
 #tools a { margin-right: 12px; }
+.outcomes h3 { font-size: 1rem; margin-bottom: 4px; }

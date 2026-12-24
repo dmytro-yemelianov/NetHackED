@@ -1,15 +1,16 @@
 // The handbook: a second page beside the game, a spoiler that nothing in play opens.
 import { buildDb, FILES } from './data.js';
 import { entryModel } from './model.js';
+import { showPray } from './pray-view.js';
 import { showPrice } from './price-view.js';
 import { el, entryNode, listNode } from './render.js';
-import { CALCULATORS, entryHref, listHref, parseHash, priceHref, spellHref } from './route.js';
+import { CALCULATORS, entryHref, listHref, parseHash, prayHref, priceHref, spellHref } from './route.js';
 import { search } from './search.js';
 import { showSpell } from './spell-view.js';
 import { UI } from './strings.js';
 
 const PAGE = 100;
-const CALCS = { price: [showPrice, priceHref], spell: [showSpell, spellHref] };
+const CALCS = { price: [showPrice, priceHref], spell: [showSpell, spellHref], pray: [showPray, prayHref] };
 const lang = new URLSearchParams(location.search).get('lang') === 'uk' ? 'uk' : 'en';
 const t = UI[lang];
 const $ = (id) => document.getElementById(id);

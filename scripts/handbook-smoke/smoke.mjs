@@ -92,6 +92,25 @@ async function spell(page) {
   await noSideScroll(page, 'spell, Ukrainian');
 }
 
+// A prayer: the defaults answer at once, and a shared address asks about an angry god.
+async function pray(page) {
+  await page.js(`${$('#pray-link')}.focus()`);
+  await key(page, 'Enter');
+  await page.until(`${text('#view')}.includes('Your god is pleased.')`, 'the prayer calculator');
+  await type(page, '#r-anger', '3');
+  await key(page, 'Enter');
+  await page.until(`${text('#view')}.includes('What the anger does')`, 'an angry god');
+  check((await page.js(text('#view .outcomes'))).includes('of 9'), 'the draws are counted');
+  check(await page.js(`location.hash === '#/pray?anger=3'`), 'the address keeps the conditions');
+  await noSideScroll(page, 'prayer');
+  await page.js('location.reload()');
+  await page.until(`${text('#view')}.includes('What the anger does')`, 'the shared address answers');
+  await page.js(`${$('#lang-uk')}.click()`);
+  await page.until(`document.documentElement.lang === 'uk' && !!${$('.outcomes li')}`, 'the prayer in Ukrainian');
+  check((await page.js(text('#view h2'))).includes('молитва'), 'the prayer calculator is in Ukrainian');
+  await noSideScroll(page, 'prayer, Ukrainian');
+}
+
 async function ukrainian(page) {
   await page.js(`${$('#lang-uk')}.click()`);
   await page.until(`document.documentElement.lang === 'uk' && !!${$('.answers a[href="#/item/C_RATION"]')}`, 'the same answers in Ukrainian');
@@ -117,6 +136,9 @@ try {
   await page.send('Page.navigate', { url: `${site.base}/handbook/index.html` });
   await page.until(`!!${$('.results a')}`, 'the list again');
   await spell(page);
+  await page.send('Page.navigate', { url: `${site.base}/handbook/index.html` });
+  await page.until(`!!${$('.results a')}`, 'the list once more');
+  await pray(page);
   check(page.errors.length === 0, `no console error ${page.errors.join(' | ')}`);
 } catch (e) {
   console.error(e);

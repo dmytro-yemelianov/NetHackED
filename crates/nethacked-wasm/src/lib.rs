@@ -16,6 +16,7 @@ mod menu;
 mod newgame;
 mod packs;
 pub mod pixel;
+mod prayer_calc;
 mod price;
 mod save;
 mod scene;

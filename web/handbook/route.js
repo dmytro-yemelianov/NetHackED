@@ -5,10 +5,11 @@
 //   #/depth/5               what turns up at a depth (listed with the levels)
 //   #/price?p=40&k=sells    the price calculator and what was asked of it
 //   #/spell?role=WIZARD     the spell calculator, likewise
+//   #/pray?altar=neutral    the prayer calculator, likewise
 
 export const KINDS = ['item', 'monster', 'artifact', 'level', 'depth'];
 
-export const CALCULATORS = ['price', 'spell'];
+export const CALCULATORS = ['price', 'spell', 'pray'];
 
 function calcHref(name, values) {
   const s = new URLSearchParams(values).toString();
@@ -17,6 +18,7 @@ function calcHref(name, values) {
 
 export const priceHref = (values = {}) => calcHref('price', values);
 export const spellHref = (values = {}) => calcHref('spell', values);
+export const prayHref = (values = {}) => calcHref('pray', values);
 
 export function entryHref(kind, id) {
   return `#/${kind}/${encodeURIComponent(id)}`;
