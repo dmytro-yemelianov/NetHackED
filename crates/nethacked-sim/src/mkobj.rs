@@ -18,6 +18,7 @@ pub(crate) mod kinds;
 pub(crate) mod probs;
 mod remains;
 mod select;
+mod shrink;
 pub(crate) mod species;
 mod weight;
 

@@ -103,7 +103,7 @@ impl SimulationWorld {
     }
 
     /// Where the outermost container of `id` is (C `get_container_location`).
-    fn outermost_location(&self, id: ItemId) -> ItemLocation {
+    pub(crate) fn outermost_location(&self, id: ItemId) -> ItemLocation {
         let mut location = self.arena.items[id].location.clone();
         let mut seen = vec![id];
         while let ItemLocation::InContainer(parent) = location {

@@ -184,6 +184,8 @@ pub struct ObjView {
     pub greased: bool,
     /// C `oeaten`, not 0.
     pub eaten: bool,
+    /// C `iflags.partly_eaten_hack`: `xname` names a glob "partly eaten".
+    pub partly_eaten_hack: bool,
     /// C `obroken`, `olocked`, `otrapped`.
     pub broken: bool,
     pub locked: bool,
@@ -275,6 +277,7 @@ impl Default for ObjView {
             erodeproof: false,
             greased: false,
             eaten: false,
+            partly_eaten_hack: false,
             broken: false,
             locked: false,
             trapped: false,

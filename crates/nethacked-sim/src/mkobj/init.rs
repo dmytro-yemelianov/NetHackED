@@ -136,18 +136,15 @@ impl SimulationWorld {
         }
     }
 
-    /// A glob: one unit, known, of its pudding. Not modelled: its
-    /// `SHRINK_GLOB` timer, whose delay is drawn all the same (M7, with the
-    /// globs' shrinking and their merging when picked up or dropped; a dead
-    /// pudding's glob merges, mkobj/glob.rs).
-    // C: part of start_glob_timeout (mkobj.c)
+    /// A glob: one unit, known, of its pudding, which begins to shrink.
+    // C: part of mkobj.c mksobj_init
     fn init_glob(&mut self, id: ItemId, otyp: Option<K>) {
         let pudding = otyp.and_then(|o| self.pudding_of(o));
         self.put_corpsenm(id, pudding);
         let item = &mut self.arena.items[id];
         item.quantity = 1;
         (item.obj.known, item.obj.dknown) = (true, true);
-        let _when = 25 + i64::from(self.rn2(5)) - 2;
+        self.start_glob_timeout(id, 0);
     }
 
     /// C `assign_candy_wrapper(obj)`: one of the wrappers, never the first,
