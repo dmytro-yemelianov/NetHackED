@@ -4,6 +4,7 @@
 
 use nethacked_arena::ActorId;
 use nethacked_core::Reply;
+use nethacked_types::Coord;
 use serde::{Deserialize, Serialize};
 
 use super::{PendingQuestion, QuestionKind, QuestionView};
@@ -20,6 +21,9 @@ pub struct AttackQuestion {
     /// The energy of the command: the blow takes it, and a refusal is free
     /// (C `context.move = 0`).
     pub spent: u32,
+    /// She kicks at this square (dokick.c), and does not strike.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kick: Option<Coord>,
 }
 
 impl AttackQuestion {
@@ -50,7 +54,10 @@ impl SimulationWorld {
             return events;
         }
         if reply == Reply::Yes {
-            let _ = self.attack_blow(q.target, false, &mut events);
+            match q.kick {
+                Some(at) => self.kick_agreed(q.target, at, &mut events),
+                None => _ = self.attack_blow(q.target, false, &mut events),
+            }
             self.scheduler.hero_act(q.spent);
         }
         events

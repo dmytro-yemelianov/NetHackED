@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 1167 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 486 unported functions remain, with 372 calls among them.
+- **Graph.** 1664 mechanics functions. 1171 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 482 unported functions remain, with 363 calls among them.
 - **Clusters.** Strongly connected parts first: 1 with more than one function (2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B, M6B and M6C plans (below): at most 14 functions and 845.5 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6c, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -163,12 +163,12 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | Milestone | Clusters | Functions | C lines | Draws | Messages | by rows | by file | by area |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | M5 Living monsters | 4 | 7 | 257 | 6 | 9 | 0 | 2 | 2 |
-| M7 Content breadth | 28 | 180 | 14214 | 295 | 797 | 21 | 5 | 2 |
+| M7 Content breadth | 28 | 179 | 14144 | 291 | 797 | 21 | 5 | 2 |
 | M8 Text, flavor and meta | 9 | 52 | 3294 | 12 | 49 | 3 | 6 | 0 |
-| unassigned, first called from M7 | 10 | 75 | 3809 | 58 | 178 | 0 | 0 | 0 |
+| unassigned, first called from M7 | 10 | 87 | 4491 | 76 | 208 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
-| unassigned, first called from no milestone | 38 | 170 | 9816 | 124 | 377 | 0 | 0 | 0 |
-| all | 90 | 486 | 31509 | 495 | 1410 | | | |
+| unassigned, first called from no milestone | 36 | 155 | 8887 | 95 | 335 | 0 | 0 | 0 |
+| all | 88 | 482 | 31192 | 480 | 1398 | | | |
 
 ## Calls against the milestone order
 
@@ -193,7 +193,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M7 — Content breadth
 
-28 clusters, 180 functions, 14214 C lines, 295 draws, 797 messages.
+28 clusters, 179 functions, 14144 C lines, 291 draws, 797 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
@@ -204,7 +204,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M7-05 | apply.c: use_mirror, do_break_wand; zap.c: zapwrapup | 424 | 12 | 41 | rows | objects-dungeon: Breaking wands (apply) / item destruction by rays; objects-dungeon: Mirror | U-08 |
 | M7-06 | zap.c: do_osshock | 37 | 3 | 0 | rows | objects-dungeon: Polypiling | - |
 | M7-07 | write.c: dowrite | 311 | 6 | 23 | rows | objects-dungeon: Magic marker writing | - |
-| M7-08 | weapon.c: special_dmgval, dry_a_towel | 91 | 4 | 2 | file | - | - |
+| M7-08 | weapon.c: dry_a_towel | 21 | 0 | 2 | file | - | - |
 | M7-09 | engrave.c: doengrave_sfx_item_WAN, doengrave_sfx_item, engrave, rloc_engr, blengr | 548 | 4 | 26 | file | - | U-04 |
 | M7-10 | detect.c: findit; wizcmds.c: wiz_detect | 113 | 0 | 5 | rows | objects-dungeon: Wand of secret door detection | - |
 | M7-11 | quest.c: finish_quest, nemesis_speaks, prisoner_speaks | 91 | 2 | 4 | area | monsters-combat: Nemesis speech, nemesis artifact drop | - |
@@ -244,7 +244,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## Unassigned
 
-49 clusters, 247 functions, 13744 C lines, 182 draws, 555 messages.
+47 clusters, 244 functions, 13497 C lines, 171 draws, 543 messages.
 
 No parity row, scope file or area places these. *First called from* is the earliest milestone that calls one, directly or through other unassigned clusters; *Callers* are the clusters that call it from there.
 
@@ -253,10 +253,10 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-01 | zap.c: unturn_dead, unturn_you, obj_shudders, polyuse, create_polymon, lightdamage, maybe_explode_trap, wish_history_menu | 311 | 7 | 6 | M7 | M7-03, U-08 | - |
 | U-02 | do.c: doddrop, menu_drop; invent.c: ggetobj, reroll_menu, doperminv, repopulate_perminvent, doprgold, invdisp_nothing, display_cinventory, display_binventory, sync_perminvent | 659 | 0 | 17 | M7 | M7-01 | flow-ui: D droptype; flow-ui: $ showgold |
 | U-03 | potion.c: make_vomiting, self_invis_message, ghost_from_bottle, peffect_hallucination, peffect_water, peffect_booze, peffect_enlightenment, peffect_invisibility, peffect_see_invisible, peffect_sleeping, peffect_sickness, peffect_confusion, peffect_blindness; zap.c: do_enlightenment_effect | 289 | 23 | 34 | M7 | M7-22, M7-24 | - |
-| U-04 | pline.c: impossible, execplinehandler | 95 | 0 | 5 | M7 | M7-01, M7-03, M7-04, M7-09, M7-15, M7-16, M7-18, M7-22, M7-23, M7-24, M7-26, M7-27, M7-28, U-05, U-06, U-08, U-09, U-10 | - |
+| U-04 | pline.c: impossible, execplinehandler | 95 | 0 | 5 | M7 | M7-01, M7-03, M7-04, M7-09, M7-15, M7-16, M7-18, M7-22, M7-23, M7-24, M7-26, M7-27, M7-28, U-05, U-06, U-07, U-08, U-09, U-10 | - |
 | U-05 | detect.c: browse_map, trapped_chest_at, trapped_door_at, gold_detect, food_detect, object_detect, sense_trap, display_trap_map, trap_detect, level_distance; pager.c: doidtrap | 758 | 8 | 16 | M7 | M7-03, M7-28 | - |
 | U-06 | apply.c: use_camera, use_towel, magic_whistled, use_leash, use_leash_core, mleashed_next2u, snuff_candle, snuff_lit, catch_lit, light_cocktail, fig_transform, figurine_location_checks, use_figurine, use_grease | 780 | 10 | 56 | M7 | M7-16, U-08 | - |
-| U-07 | uhitm.c: flash_hits_mon, light_hits_gremlin | 101 | 6 | 7 | M7 | U-08 | - |
+| U-07 | dothrow.c: release_camera_demon; uhitm.c: hitum_cleave, hmon_hitmon_misc_obj, hmon_hitmon_poison, hmon_hitmon_jousting, hmon_hitmon_stagger, hmon_hitmon_msg_silver, hmon_hitmon_msg_lightobj, shade_miss, joust, steal_it, nohandglow, flash_hits_mon, light_hits_gremlin | 783 | 24 | 37 | M7 | U-08 | - |
 | U-08 | read.c: seffect_light, seffect_earth, seffect_punishment, seffect_stinking_cloud, seffect_blank_paper, seffect_magic_mapping, seffect_mail, litroom, punish, do_stinking_cloud | 420 | 4 | 32 | M7 | M7-03, M7-05, M7-25 | - |
 | U-09 | mkobj.c: shrink_glob, maybe_adjust_light | 201 | 0 | 4 | M7 | M7-15, M7-19 | - |
 | U-10 | display.c: show_glyph | 195 | 0 | 1 | M7 | M7-28 | - |
@@ -267,35 +267,33 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-15 | do.c: teleport_sink, dosinkring, better_not_try_to_drop_that, currentlevel_rewrite, familiar_level_msg, wipeoff, dowipe | 302 | 5 | 36 | - | - | flow-ui: #wipe (M-w) |
 | U-16 | cmd.c: can_do_extcmd, doextcmd, doextlist, extcmd_via_menu, enter_explore_mode, makemap_prepost, doterrain, lookaround_known_room, dolookaround, dotoggleoption, do_reqmenu, do_fight; detect.c: reveal_terrain; wizcmds.c: wiz_makemap | 753 | 0 | 21 | - | - | flow-ui: F fight prefix; flow-ui: # extended command; flow-ui: M-? list extended commands; flow-ui: #terrain; flow-ui: #exploremode (M-X) |
 | U-17 | bones.c: give_to_nearby_mon, can_make_bones, fix_ghostly_obj | 77 | 2 | 1 | - | - | - |
-| U-18 | dothrow.c: release_camera_demon; uhitm.c: check_caitiff, hitum_cleave, hmon_hitmon_misc_obj, hmon_hitmon_poison, hmon_hitmon_jousting, hmon_hitmon_stagger, hmon_hitmon_msg_silver, hmon_hitmon_msg_lightobj, shade_miss, joust, steal_it, nohandglow | 698 | 18 | 32 | - | - | - |
-| U-19 | version.c: doversion, check_version | 58 | 0 | 3 | - | - | - |
-| U-20 | pager.c: checkfile, look_all, look_traps, look_engrs, do_supplemental_info, whatdoes_help, dowhatdoes, dohelp | 721 | 0 | 12 | - | - | flow-ui: ? help; flow-ui: & whatdoes / / whatis |
-| U-21 | files.c: commit_bonesfile, docompress_file, choose_passage, read_tribute, livelog_add | 455 | 2 | 8 | - | - | - |
-| U-22 | cfgfiles.c: do_write_config_file, choose_random_part, handle_config_section, config_erradd, config_error_done | 185 | 1 | 11 | - | - | - |
-| U-23 | botl.c: cond_menu, status_hilite_menu_choose_updownboth | 154 | 0 | 0 | - | - | - |
-| U-24 | teleport.c: control_mon_tele | 35 | 0 | 2 | - | - | - |
-| U-25 | read.c: p_glow2, p_glow3, forget, disintegrate_cursed_armor, seffect_destroy_armor, seffect_confuse_monster, seffect_scare_monster, seffect_create_monster, seffect_taming, seffect_amnesia, seffect_fire, create_particular_creation, create_particular; wizcmds.c: wiz_genesis | 503 | 11 | 31 | - | - | - |
-| U-26 | objnam.c: wizterrainwish, dbterrainmesg | 368 | 2 | 22 | - | - | - |
-| U-27 | pickup.c: simple_look, query_classes, describe_decor, reverse_loot, loot_mon, is_boh_item_gone, observe_quantum_cat, traditional_loot | 447 | 7 | 15 | - | - | - |
-| U-28 | cmd.c: do_repeat, handler_rebind_keys_add, handler_rebind_keys, handler_change_autocompletions, randomkey, rnd_extcmd_idx, dotherecmdmenu, there_cmd_menu, yn_function_menu, dosuspend_core | 449 | 12 | 8 | - | - | - |
-| U-29 | symbols.c: do_symset | 190 | 0 | 3 | - | - | - |
-| U-30 | report.c: dobugreport | 10 | 0 | 1 | - | - | - |
-| U-31 | apply.c: use_stone, use_trap, set_trap, use_pole, use_cream_pie, use_royal_jelly, use_grapple, flip_through_book | 691 | 13 | 63 | - | - | - |
-| U-32 | end.c: fuzzer_savelife | 71 | 6 | 0 | - | - | - |
-| U-33 | windows.c: genl_message_menu, genl_putmsghistory | 32 | 0 | 2 | - | - | - |
-| U-34 | restore.c: inven_inuse, restore_msghistory, restore_menu | 120 | 0 | 2 | - | - | - |
-| U-35 | iactions.c: itemactions | 436 | 0 | 0 | - | - | - |
-| U-36 | dokick.c: kickdmg, kick_monster | 231 | 11 | 10 | - | - | - |
-| U-37 | wizcmds.c: list_migrating_mons, wiz_show_nhuuid, wiz_migrate_mons, wiz_custom | 215 | 0 | 6 | - | - | - |
-| U-38 | sfstruct.c: mread | 45 | 0 | 1 | - | - | - |
-| U-39 | nhlua.c: nhl_getlin, nhl_menu, nhl_text, nhl_test, nhl_gamestate | 241 | 0 | 3 | - | - | - |
-| U-40 | potion.c: peffect_healing, peffect_extra_healing, peffect_full_healing, peffect_gain_energy, peffect_oil, peffect_polymorph | 116 | 6 | 10 | - | - | - |
-| U-41 | dungeon.c: print_level_annotation | 6 | 0 | 1 | - | - | - |
-| U-42 | botl.c: query_arrayvalue, query_conditions, status_hilite_menu_choose_field, status_hilite_menu_choose_behavior, status_hilite_menu_add, status_hilite_menu_fld, status_hilite_menu | 784 | 0 | 11 | - | - | - |
-| U-43 | do_name.c: rndcolor | 7 | 1 | 0 | - | - | - |
-| U-44 | save.c: tricked_fileremoved, savestateinlock, save_msghistory | 110 | 0 | 4 | - | - | - |
-| U-45 | explode.c: splatter_burning_oil | 7 | 1 | 0 | - | - | - |
-| U-46 | sounds.c: tiphat | 110 | 4 | 12 | - | - | - |
-| U-47 | mkmaze.c: water_friction | 31 | 5 | 1 | - | - | - |
-| U-48 | dig.c: wiz_debug_cmd_bury | 32 | 0 | 3 | - | - | - |
-| U-49 | wizcmds.c: wiz_wish, wiz_identify, wiz_map, wiz_where, wiz_kill, wiz_load_lua, wiz_load_splua, wiz_level_tele, wiz_flip_level, wiz_telekinesis, wiz_panic, wiz_fuzzer, wiz_smell, wiz_intrinsic | 498 | 1 | 24 | - | - | - |
+| U-18 | version.c: doversion, check_version | 58 | 0 | 3 | - | - | - |
+| U-19 | pager.c: checkfile, look_all, look_traps, look_engrs, do_supplemental_info, whatdoes_help, dowhatdoes, dohelp | 721 | 0 | 12 | - | - | flow-ui: ? help; flow-ui: & whatdoes / / whatis |
+| U-20 | files.c: commit_bonesfile, docompress_file, choose_passage, read_tribute, livelog_add | 455 | 2 | 8 | - | - | - |
+| U-21 | cfgfiles.c: do_write_config_file, choose_random_part, handle_config_section, config_erradd, config_error_done | 185 | 1 | 11 | - | - | - |
+| U-22 | botl.c: cond_menu, status_hilite_menu_choose_updownboth | 154 | 0 | 0 | - | - | - |
+| U-23 | teleport.c: control_mon_tele | 35 | 0 | 2 | - | - | - |
+| U-24 | read.c: p_glow2, p_glow3, forget, disintegrate_cursed_armor, seffect_destroy_armor, seffect_confuse_monster, seffect_scare_monster, seffect_create_monster, seffect_taming, seffect_amnesia, seffect_fire, create_particular_creation, create_particular; wizcmds.c: wiz_genesis | 503 | 11 | 31 | - | - | - |
+| U-25 | objnam.c: wizterrainwish, dbterrainmesg | 368 | 2 | 22 | - | - | - |
+| U-26 | pickup.c: simple_look, query_classes, describe_decor, reverse_loot, loot_mon, is_boh_item_gone, observe_quantum_cat, traditional_loot | 447 | 7 | 15 | - | - | - |
+| U-27 | cmd.c: do_repeat, handler_rebind_keys_add, handler_rebind_keys, handler_change_autocompletions, randomkey, rnd_extcmd_idx, dotherecmdmenu, there_cmd_menu, yn_function_menu, dosuspend_core | 449 | 12 | 8 | - | - | - |
+| U-28 | symbols.c: do_symset | 190 | 0 | 3 | - | - | - |
+| U-29 | report.c: dobugreport | 10 | 0 | 1 | - | - | - |
+| U-30 | apply.c: use_stone, use_trap, set_trap, use_pole, use_cream_pie, use_royal_jelly, use_grapple, flip_through_book | 691 | 13 | 63 | - | - | - |
+| U-31 | end.c: fuzzer_savelife | 71 | 6 | 0 | - | - | - |
+| U-32 | windows.c: genl_message_menu, genl_putmsghistory | 32 | 0 | 2 | - | - | - |
+| U-33 | restore.c: inven_inuse, restore_msghistory, restore_menu | 120 | 0 | 2 | - | - | - |
+| U-34 | iactions.c: itemactions | 436 | 0 | 0 | - | - | - |
+| U-35 | wizcmds.c: list_migrating_mons, wiz_show_nhuuid, wiz_migrate_mons, wiz_custom | 215 | 0 | 6 | - | - | - |
+| U-36 | sfstruct.c: mread | 45 | 0 | 1 | - | - | - |
+| U-37 | nhlua.c: nhl_getlin, nhl_menu, nhl_text, nhl_test, nhl_gamestate | 241 | 0 | 3 | - | - | - |
+| U-38 | potion.c: peffect_healing, peffect_extra_healing, peffect_full_healing, peffect_gain_energy, peffect_oil, peffect_polymorph | 116 | 6 | 10 | - | - | - |
+| U-39 | dungeon.c: print_level_annotation | 6 | 0 | 1 | - | - | - |
+| U-40 | botl.c: query_arrayvalue, query_conditions, status_hilite_menu_choose_field, status_hilite_menu_choose_behavior, status_hilite_menu_add, status_hilite_menu_fld, status_hilite_menu | 784 | 0 | 11 | - | - | - |
+| U-41 | do_name.c: rndcolor | 7 | 1 | 0 | - | - | - |
+| U-42 | save.c: tricked_fileremoved, savestateinlock, save_msghistory | 110 | 0 | 4 | - | - | - |
+| U-43 | explode.c: splatter_burning_oil | 7 | 1 | 0 | - | - | - |
+| U-44 | sounds.c: tiphat | 110 | 4 | 12 | - | - | - |
+| U-45 | mkmaze.c: water_friction | 31 | 5 | 1 | - | - | - |
+| U-46 | dig.c: wiz_debug_cmd_bury | 32 | 0 | 3 | - | - | - |
+| U-47 | wizcmds.c: wiz_wish, wiz_identify, wiz_map, wiz_where, wiz_kill, wiz_load_lua, wiz_load_splua, wiz_level_tele, wiz_flip_level, wiz_telekinesis, wiz_panic, wiz_fuzzer, wiz_smell, wiz_intrinsic | 498 | 1 | 24 | - | - | - |

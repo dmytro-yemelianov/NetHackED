@@ -1,8 +1,9 @@
 //! The hero's kick (C dokick.c): `dokick`, a kick at nothing, at something
-//! hard and at a door. What lies on the floor is in [`object`], furniture and
-//! secret doors in [`fixture`].
+//! hard and at a door. A monster is in [`monster`], what lies on the floor in
+//! [`object`], furniture and secret doors in [`fixture`].
 
 mod fixture;
+mod monster;
 mod object;
 
 use nethacked_arena::ActorId;
@@ -59,8 +60,8 @@ fn kicked_terrain(tile: Option<&Tile>) -> &'static str {
 impl SimulationWorld {
     /// The `#kick` command toward `target`, next to the hero; whether it took
     /// her turn.
-    // not modelled: kick_monster and kickdmg, so no kick at a monster (M7);
-    // the kick of a steed (M7); a tree and an altar (M7)
+    // not modelled: a form's kick attacks, `damageum` (M7); the kick of a
+    // steed (M7); a tree and an altar (M7)
     // C: dokick.c dokick
     pub(crate) fn dokick(&mut self, target: Coord, events: &mut Vec<GameEvent>) -> bool {
         if self.hero.mount.is_some() {
@@ -91,11 +92,23 @@ impl SimulationWorld {
             return false;
         }
         let tile = at.map(|c| self.level.get_tile(c).clone());
-        let unported = matches!(tile, Some(Tile::Altar { .. } | Tile::Tree { .. }))
-            && at.is_some_and(|c| self.arena.items_at_floor(c).is_empty());
-        if unported || at.is_some_and(|c| self.m_at(c).is_some()) {
+        let mtmp = at.and_then(|c| Some((self.m_at(c)?, c)));
+        let unported = match mtmp {
+            Some(_) => self.kicks_as_a_form(),
+            None => {
+                matches!(tile, Some(Tile::Altar { .. } | Tile::Tree { .. }))
+                    && at.is_some_and(|c| self.arena.items_at_floor(c).is_empty())
+            }
+        };
+        if unported {
             say(events, Messages::not_yet(self.locale));
             return false;
+        }
+        if let Some((mon, c)) = mtmp {
+            if self.maybe_kick_monster(mon, c, events) {
+                self.kick_lands_on(mon, c, dir, events);
+            }
+            return true; // a refusal gives the time back
         }
         self.wake_nearby(false, events);
         events.extend(self.u_wipe_engr(2));

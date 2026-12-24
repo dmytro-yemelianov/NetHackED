@@ -323,7 +323,7 @@ mod wear;
 pub(crate) use wear::wear_word_uk;
 mod wear_effects;
 
-pub use kick::{CannotKick, KickLine, WoundedLeg};
+pub use kick::{CannotKick, Evasion, KickLine, WoundedLeg};
 pub use loot::{CannotLoot, LootRow};
 pub use stacks::Fixture;
 pub use tip::{HornGift, SpillEnd, Spillage};

@@ -61,12 +61,13 @@ pub(super) enum Command {
 /// The answers C was given in the group beside the first `yn`, which picks a command's object
 /// or its direction.
 pub(super) fn asked_replies(group: &[String]) -> Vec<String> {
-    const TAKES_ONE: [&str; 8] = [
+    const TAKES_ONE: [&str; 9] = [
         "key d",
         "key a",
         "key o",
         "key c",
         "key r",
+        "key ^D",
         "ext dip",
         "ext offer",
         "ext untrap",
@@ -95,7 +96,8 @@ pub(super) fn shop_reply<'a>(
             PendingQuestion::Trap(_)
             | PendingQuestion::Feature(_)
             | PendingQuestion::Candle(_)
-            | PendingQuestion::Climb(_),
+            | PendingQuestion::Climb(_)
+            | PendingQuestion::Attack(_),
         ) => {
             return Some(match answers.next().map(String::as_str) {
                 Some("yn y") => Reply::Yes,

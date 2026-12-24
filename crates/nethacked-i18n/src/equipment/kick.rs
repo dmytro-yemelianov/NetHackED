@@ -42,6 +42,13 @@ pub enum KickLine {
     Feeble,
     SideOfPit,
     Clumsy,
+    /// Of a kick at a monster.
+    NoDamage,
+    FloatingMiss,
+    PassesThrough,
+    /// `check_caitiff`.
+    Caitiff,
+    Dishonorable,
     ItStaysPut,
     ItComesLoose,
     Thud,
@@ -87,6 +94,16 @@ pub enum KickLine {
     },
 }
 
+/// How a monster gets out of the way of a kick (`kick_monster`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Evasion {
+    Teleports,
+    Floats,
+    Swoops,
+    Slides,
+    Jumps,
+}
+
 impl KickLine {
     fn en(self) -> &'static str {
         use KickLine as L;
@@ -98,6 +115,11 @@ impl KickLine {
             L::Feeble => "Your feeble kick has no effect.",
             L::SideOfPit => "You kick at the side of the pit.",
             L::Clumsy => "Your clumsy kick missed.",
+            L::NoDamage => "Your clumsy kick does no damage.",
+            L::FloatingMiss => "Floating in the air, you miss wildly!",
+            L::PassesThrough => "The kick passes harmlessly through.",
+            L::Caitiff => "You caitiff!",
+            L::Dishonorable => "You dishonorably attack the innocent!",
             L::ItStaysPut => "It doesn't come loose.",
             L::ItComesLoose => "It comes loose.",
             L::Thud => "THUD!",
@@ -147,6 +169,11 @@ impl KickLine {
             L::Feeble => "Ваш кволий копняк нічого не дає.",
             L::SideOfPit => "Ви копаєте стінку ями.",
             L::Clumsy => "Незграбний копняк не влучає.",
+            L::NoDamage => "Ваш незграбний копняк не завдає шкоди.",
+            L::FloatingMiss => "Ширяючи в повітрі, ви б'єте геть повз!",
+            L::PassesThrough => "Копняк проходить наскрізь, не завдавши шкоди.",
+            L::Caitiff => "Негідний учинок!",
+            L::Dishonorable => "Ви безчесно нападаєте на невинних!",
             L::ItStaysPut => "Воно не піддається.",
             L::ItComesLoose => "Воно вивільняється.",
             L::Thud => "ГУП!",
@@ -321,6 +348,65 @@ impl Messages {
         match locale {
             Locale::En => format!("{yname2} gets stuck in a web!"),
             Locale::Uk => format!("Застрягає в павутині: {yname2}!"),
+        }
+    }
+
+    /// C `kick_monster`: `There("is %s here.")`; `a_monnam` is `None` for a
+    /// monster she does not spot.
+    pub fn kick_reveals(a_monnam: Option<&str>, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("There is {} here.", a_monnam.unwrap_or("something hidden")),
+            Locale::Uk => format!("Тут {}.", a_monnam.unwrap_or("щось приховане")),
+        }
+    }
+
+    /// C `kick_monster`: `pline("%s blocks your %skick.")`.
+    pub fn blocks_your_kick(monnam: &str, clumsy: bool, locale: Locale) -> String {
+        match (locale, clumsy) {
+            (Locale::En, false) => format!("{monnam} blocks your kick."),
+            (Locale::En, true) => format!("{monnam} blocks your clumsy kick."),
+            (Locale::Uk, false) => format!("{monnam} блокує ваш копняк."),
+            (Locale::Uk, true) => format!("{monnam} блокує ваш незграбний копняк."),
+        }
+    }
+
+    /// C `kick_monster`: `pline("%s %s, %s evading your %skick.")`.
+    pub fn evades_your_kick(monnam: &str, way: Evasion, clumsy: bool, locale: Locale) -> String {
+        let (ease, kick) = match (locale, clumsy) {
+            (Locale::En, false) => ("nimbly", "kick"),
+            (Locale::En, true) => ("easily", "clumsy kick"),
+            (Locale::Uk, false) => ("спритно", "копняка"),
+            (Locale::Uk, true) => ("легко", "незграбного копняка"),
+        };
+        match locale {
+            Locale::En => {
+                let verb = match way {
+                    Evasion::Teleports => "teleports",
+                    Evasion::Floats => "floats",
+                    Evasion::Swoops => "swoops",
+                    Evasion::Slides => "slides",
+                    Evasion::Jumps => "jumps",
+                };
+                format!("{monnam} {verb}, {ease} evading your {kick}.")
+            }
+            Locale::Uk => {
+                let verb = match way {
+                    Evasion::Teleports => "телепортується",
+                    Evasion::Floats => "відпливає",
+                    Evasion::Swoops => "відлітає",
+                    Evasion::Slides => "відповзає",
+                    Evasion::Jumps => "відстрибує",
+                };
+                format!("{monnam} {verb} і {ease} уникає вашого {kick}.")
+            }
+        }
+    }
+
+    /// C `kickdmg`: `pline("%s reels from the blow.")`.
+    pub fn reels_from_blow(monnam: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{monnam} reels from the blow."),
+            Locale::Uk => format!("{monnam} заточується від удару."),
         }
     }
 }
