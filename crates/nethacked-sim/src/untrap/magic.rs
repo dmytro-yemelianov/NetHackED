@@ -1,14 +1,15 @@
 //! The traps that a magic opening or locking works on (trap.c), card T4.
 
 use nethacked_arena::{ActorId, ItemId};
-use nethacked_data::ItemKindId as K;
+use nethacked_data::{DamageType, ItemKindId as K};
 use nethacked_i18n::monnam::{monnam_cap, noit_monnam_cap, y_monnam};
-use nethacked_i18n::{LetGoBy, Messages};
+use nethacked_i18n::{LetGoBy, Messages, Sense};
 use nethacked_types::{Coord, TrapType};
 
 use crate::events::GameEvent;
 use crate::memory::trapname;
 use crate::mon_types::MTrap;
+use crate::monmove::lined::{M_SEEN_COLD, M_SEEN_FIRE};
 use crate::mtrap::mintrapflags::{FORCETRAP, NOWEBMSG};
 use crate::mtravel::is_pit;
 use crate::sight::UTrapType;
@@ -41,6 +42,42 @@ impl SimulationWorld {
         }
         if learn_it {
             self.learnwand(wand);
+        }
+    }
+
+    /// `zapyourself` with a fire or a frost horn: the damage she takes, not
+    /// dealt yet.
+    // not modelled: ugolemeffects (M7); shieldeff, a display effect (M8)
+    // C: zap.c zapyourself
+    pub(crate) fn zap_horn_at_hero(&mut self, horn: ItemId, events: &mut Vec<GameEvent>) -> i32 {
+        let (me, cold) = (self.player_id, self.otyp(horn) == Some(K::FROST_HORN));
+        let orig_dmg = self.d(12, 6) as i32;
+        let (resists, seen) = match cold {
+            true => (self.cold_resistance(), M_SEEN_COLD),
+            false => (self.fire_resistance(), M_SEEN_FIRE),
+        };
+        let feels = Messages::you_sense(Sense::Feel, self.unaware(), false, self.locale);
+        let line = Messages::horn_on_herself(cold, resists, feels, self.locale);
+        say(events, &line);
+        if resists {
+            self.monstseesu(seen);
+        } else {
+            self.monstunseesu(seen);
+        }
+        if cold {
+            self.destroy_items(me, DamageType::Cold, orig_dmg, events);
+        } else {
+            self.burn_away_slime(events);
+            self.burnarmor(me, events);
+            self.destroy_items(me, DamageType::Fire, orig_dmg, events);
+            let chain = self.invent();
+            self.ignite_items(&chain, events);
+        }
+        self.learnwand(horn);
+        if resists {
+            0
+        } else {
+            orig_dmg
         }
     }
 
