@@ -1,15 +1,16 @@
 ; pray-collapsing: strength drained under a heavy load (TROUBLE_COLLAPSING)
 @turns
 @magic
-@want feel
+@want stronger
 @nowizard
 @endgame
-@retry 30
+@retry 60
 yn-default n
 setup
 set blesscnt 0
 set str 5
 set luck 10
+set record 10
 probe
 log on
 key #

@@ -1,15 +1,17 @@
 ; pray-fumbling: cursed fumble boots (TROUBLE_FUMBLING)
 @turns
 @magic
-@want glow|feel
+@want amber
 @nowizard
 @endgame
+@retry 60
 yn-default n
 setup
 set blesscnt 0
 key W
 yn a
 set luck 10
+set record 10
 probe
 log on
 key #

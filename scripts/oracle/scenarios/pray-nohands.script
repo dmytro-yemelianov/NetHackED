@@ -1,0 +1,23 @@
+; pray-nohands: a form without hands (TROUBLE_UNUSEABLE_HANDS: the form leaves)
+@turns
+@magic
+@want uncertain
+@nowizard
+@endgame
+@retry 60
+yn-default n
+setup
+set blesscnt 0
+key #
+ext polyself
+line black pudding
+set record 10
+set luck 10
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

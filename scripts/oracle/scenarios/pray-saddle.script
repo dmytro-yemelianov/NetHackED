@@ -1,19 +1,22 @@
 ; pray-saddle: mounted on a cursed saddle (TROUBLE_SADDLE)
 @turns
 @magic
-@want glow|saddle|feel
+@want amber
 @nowizard
 @endgame
-@retry 30
+@retry 60
+@retry 200
 yn-default n
 setup
 set blesscnt 0
+set level 30
 monset pony tame 1
 key #
 ext ride
 yn l
-yn n
+yn y
 set luck 10
+set record 10
 probe
 log on
 key #

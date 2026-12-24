@@ -1,0 +1,24 @@
+; pray-sustain-right: the same, the ring on the right
+@turns
+@magic
+@want stronger
+@nowizard
+@endgame
+@retry 60
+yn-default n
+setup
+set blesscnt 0
+set str 5
+key P
+yn a
+yn r
+set record 10
+set luck 10
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

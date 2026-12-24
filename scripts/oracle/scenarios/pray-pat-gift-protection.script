@@ -1,0 +1,25 @@
+; pray-pat-gift-protection: no trouble, well pleased: pat on the head, gift-protection (pleased)
+@turns
+@magic
+@want my protection
+@nowizard
+@endgame
+@retry 80
+yn-default n
+setup
+set blesscnt 0
+set record 20
+set luck 13
+key #
+ext levelchange
+line 16
+key e
+yn y
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

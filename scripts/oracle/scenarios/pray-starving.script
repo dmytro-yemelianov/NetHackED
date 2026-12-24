@@ -1,15 +1,18 @@
 ; pray-starving: praying while starving (fix_worst_trouble STARVING)
 @turns
 @magic
-@want stomach feels content|feel
+@want content
 @nowizard
 @endgame
+@retry 60
 yn-default n
 setup
 set blesscnt 0
 set luck 10
+set record 10
 probe
 log on
+key s
 key #
 ext pray
 yn y

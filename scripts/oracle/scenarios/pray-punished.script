@@ -1,15 +1,17 @@
 ; pray-punished: punished (TROUBLE_PUNISHED)
 @turns
 @magic
-@want chain disappears|feel
+@want chain disappears
 @nowizard
 @endgame
+@retry 60
 yn-default n
 setup
 set blesscnt 0
 key r
 yn a
 set luck 10
+set record 10
 probe
 log on
 key #
