@@ -47,6 +47,11 @@ fn armour_is_counted_as_the_engine_counts_it() {
         failure(json!({ "shield": "LARGE_SHIELD" }), "SPE_FORCE_BOLT"),
         74
     );
+    // a small one does not: 119 * 16 / 15 - 4 = 122 -> 100
+    assert_eq!(
+        failure(json!({ "shield": "SMALL_SHIELD" }), "SPE_FORCE_BOLT"),
+        0
+    );
 }
 
 #[test]

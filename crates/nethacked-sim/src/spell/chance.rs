@@ -274,7 +274,7 @@ impl SimulationWorld {
         // Wearing anything but a light shield makes it very awkward
         let uarms = self.worn_in(ArmorSlot::Shield);
         let light = self.ruleset.item_by_id(K::SMALL_SHIELD);
-        let light = light.map_or(0, |d| crate::obj_classes::weight(d) as u32);
+        let light = light.map_or(0, |d| d.weight);
         if uarms.is_some_and(|s| self.weight(s) > light) {
             chance /= if spelspec { 2 } else { 4 };
         }
