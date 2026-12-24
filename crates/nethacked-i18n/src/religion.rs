@@ -47,13 +47,15 @@ impl Messages {
         }
     }
 
-    /// C `godvoice(align, words)` with the `voice`th of its four verbs.
+    /// C `godvoice(align, words)` with the `voice`th of its four verbs; the caller says the rest
+    /// itself when there are no `words`.
     // C: pray.c godvoice
-    pub fn godvoice(god: &str, voice: usize, words: &str, locale: Locale) -> String {
+    pub fn godvoice(god: &str, voice: usize, words: Option<&str>, locale: Locale) -> String {
         let (en, uk) = GODVOICES[voice % GODVOICES.len()];
+        let quoted = |open, close| words.map_or(String::new(), |w| format!("{open}{w}{close}"));
         match locale {
-            Locale::En => format!("The voice of {god} {en}: \"{words}\""),
-            Locale::Uk => format!("Голос божества {god} {uk}: «{words}»"),
+            Locale::En => format!("The voice of {god} {en}: {}", quoted('"', '"')),
+            Locale::Uk => format!("Голос божества {god} {uk}: {}", quoted('«', '»')),
         }
     }
 

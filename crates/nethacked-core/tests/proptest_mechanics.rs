@@ -12,21 +12,21 @@ use nethacked_core::{
     interact_with_occupant, is_elbereth_ward_active, is_hero_eligible_for_quest, is_hp_critical,
     is_valid_bones_level, luck_decay_period, mana_cost, mattacku_die, mbag_explodes, melee_damage,
     mhitm_to_hit, monster_attack_damage, monster_attack_hits, monster_hit_damage,
-    monster_to_hit_value, offer_amulet_on_high_altar, onscary_exempt, peace_minded,
-    pet_tile_steppable, pick_up_quest_artifact, priest_donation_outcome, priest_donation_quan,
-    priest_suggested_donation, priest_uncurse, promote_pet, protection_purchase_count,
-    protection_purchase_step, quest_progress_rank, recharge_wand, reflect, resisted,
-    resolve_breath_damage, resolve_gaze, resolve_sacrifice, return_to_leader_with_artifact,
-    sell_price, step_luck_decay, step_ray, swap_displacement, tick_light_fuel, tick_prayer_timeout,
-    to_hit_value, toggle_drawbridge, uncurse, weapon_damage_die, zap_hit, zap_wand, Alignment,
-    ArtifactLocation, AscensionOutcome, BagCheckItem, BagCheckKind, BeamRay, BreathType, Buc,
-    Combatant, Coord, DilutionState, DivineState, DonationOutcome, DoorState, DrawbridgeState,
-    DrawbridgeTransition, DungeonDepth, EnchantOutcome, EncumbranceTier, Engraving,
-    EngravingMedium, FormStats, GazeEffect, GazeType, HeroInteraction, HeroQuestEligibility,
-    Intrinsics, LightSource, MetricState, PeaceMindedInput, PetFamily, PetGoal, PetSpeciesTier,
-    PolyEntity, QuestProgress, QuestState, RechargeResult, SchedulerState, SpellKind, StepAction,
-    StepResult, SurfaceOrientation, TacticalAction, TacticalContext, Tile, Velocity, WandCharges,
-    WaterType, MAX_DIVINE_PROTECTION, NORMAL_SPEED, QUEST_MIN_ALIGNMENT, QUEST_MIN_LEVEL,
+    monster_to_hit_value, onscary_exempt, peace_minded, pet_tile_steppable, pick_up_quest_artifact,
+    priest_donation_outcome, priest_donation_quan, priest_suggested_donation, priest_uncurse,
+    promote_pet, protection_purchase_count, protection_purchase_step, quest_progress_rank,
+    recharge_wand, reflect, resisted, resolve_breath_damage, resolve_gaze, resolve_sacrifice,
+    return_to_leader_with_artifact, sell_price, step_luck_decay, step_ray, swap_displacement,
+    tick_light_fuel, tick_prayer_timeout, to_hit_value, toggle_drawbridge, uncurse,
+    weapon_damage_die, zap_hit, zap_wand, Alignment, ArtifactLocation, BagCheckItem, BagCheckKind,
+    BeamRay, BreathType, Buc, Combatant, Coord, DilutionState, DivineState, DonationOutcome,
+    DoorState, DrawbridgeState, DrawbridgeTransition, DungeonDepth, EnchantOutcome,
+    EncumbranceTier, Engraving, EngravingMedium, FormStats, GazeEffect, GazeType, HeroInteraction,
+    HeroQuestEligibility, Intrinsics, LightSource, MetricState, PeaceMindedInput, PetFamily,
+    PetGoal, PetSpeciesTier, PolyEntity, QuestProgress, QuestState, RechargeResult, SchedulerState,
+    SpellKind, StepAction, StepResult, SurfaceOrientation, TacticalAction, TacticalContext, Tile,
+    Velocity, WandCharges, WaterType, MAX_DIVINE_PROTECTION, NORMAL_SPEED, QUEST_MIN_ALIGNMENT,
+    QUEST_MIN_LEVEL,
 };
 use nethacked_types::{Attack, AttackType, DamageType};
 use proptest::prelude::*;
@@ -1119,30 +1119,6 @@ proptest! {
         let (destroyed_state, trans_destroyed) = destroy_drawbridge();
         prop_assert_eq!(destroyed_state, DrawbridgeState::Destroyed);
         prop_assert_eq!(trans_destroyed, DrawbridgeTransition::DestroyedAndFellInMoat);
-    }
-
-    // -------------------------------------------------------------
-    // Theorems: ascension_requires_real_amulet & ascension_iff_aligned
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_ascension_theorems(
-        has_real_amulet in proptest::bool::ANY,
-        h_idx in 0usize..3,
-        a_idx in 0usize..3,
-    ) {
-        let aligns = [Alignment::Lawful, Alignment::Neutral, Alignment::Chaotic];
-        let hero_align = aligns[h_idx];
-        let altar_align = aligns[a_idx];
-
-        let outcome = offer_amulet_on_high_altar(has_real_amulet, hero_align, altar_align);
-
-        if !has_real_amulet {
-            prop_assert!(matches!(outcome, AscensionOutcome::Rejected(_)));
-        } else if hero_align == altar_align {
-            prop_assert_eq!(outcome, AscensionOutcome::Ascended(altar_align));
-        } else {
-            prop_assert!(matches!(outcome, AscensionOutcome::Rejected(_)));
-        }
     }
 
     // -------------------------------------------------------------

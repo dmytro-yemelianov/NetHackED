@@ -11,7 +11,7 @@ use nethacked_sim::{
     ActionAst, Buc, Coord, EndHow, EndState, GameEvent, ItemKindId, Killer, MonsterSpeciesId,
     Ruleset, RulesetRef, SimulationWorld,
 };
-use nethacked_types::{Locale, PetrificationState, SlimingState};
+use nethacked_types::{Locale, PetrificationState, SlimingState, Tile};
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
@@ -293,9 +293,12 @@ fn on_dl1_up_stairs(w: &mut SimulationWorld) {
 #[test]
 fn victory_ends_ascended() {
     let mut w = alone(8);
-    carry(&mut w, ItemKindId::AMULET_OF_YENDOR);
-    on_dl1_up_stairs(&mut w);
-    let events = climbs_out(&mut w);
+    let amulet = carry(&mut w, ItemKindId::AMULET_OF_YENDOR);
+    let hero = &w.arena.actors[w.player_id];
+    let (here, own) = (hero.coord, hero.alignment);
+    w.level.set_tile(here, Tile::high_altar(own));
+    let at = w.invent().iter().position(|&i| i == amulet).unwrap();
+    let events = w.step_player_action(ActionAst::Sacrifice(at));
     assert!(events.contains(&GameEvent::Victory));
     assert_eq!(w.game_end().map(|e| e.how), Some(EndHow::Ascended));
     assert_eq!(w.killer_text().as_deref(), Some("ascended"));

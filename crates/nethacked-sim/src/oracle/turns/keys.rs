@@ -34,13 +34,13 @@ pub(super) fn is_prefix(key: &str) -> bool {
 /// The commands of the driver, not of the hero: the world takes the lines.
 pub(super) fn is_setup(cmd: &str) -> bool {
     // ^F is the debug mode's map of the level
-    ["mkmon ", "monset ", "hungry ", "key ^F"]
+    ["mkmon ", "monset ", "hungry ", "alone", "key ^F"]
         .iter()
         .any(|p| cmd.starts_with(p))
 }
 
 pub(super) fn is_answer(cmd: &str) -> bool {
-    ["yn ", "pick ", "line ", "ext "]
+    ["yn ", "pick ", "pickrow ", "line ", "ext "]
         .iter()
         .any(|p| cmd.starts_with(p))
 }
@@ -52,12 +52,22 @@ pub(super) enum Command {
     Look,
     /// `i` (C `ddoinv`): a window and no time.
     Inventory,
+    /// `^V` to the Astral Plane, picked in the debug mode's menu of levels.
+    ToAstral,
 }
 
 /// The answers C was given in the group beside the first `yn`, which picks a command's object
 /// or its direction.
 pub(super) fn asked_replies(group: &[String]) -> Vec<String> {
-    const TAKES_ONE: [&str; 6] = ["key d", "key a", "key o", "key c", "ext dip", "ext untrap"];
+    const TAKES_ONE: [&str; 7] = [
+        "key d",
+        "key a",
+        "key o",
+        "key c",
+        "ext dip",
+        "ext offer",
+        "ext untrap",
+    ];
     let object = match group.iter().any(|g| g == "key z") {
         true => 2, // the wand and its direction
         false => usize::from(group.iter().any(|g| TAKES_ONE.contains(&g.as_str()))),
@@ -77,7 +87,10 @@ pub(super) fn shop_reply<'a>(
     let q = match &world.pending {
         Some(PendingQuestion::Pay(q)) => q,
         Some(
-            PendingQuestion::Trap(_) | PendingQuestion::Feature(_) | PendingQuestion::Candle(_),
+            PendingQuestion::Trap(_)
+            | PendingQuestion::Feature(_)
+            | PendingQuestion::Candle(_)
+            | PendingQuestion::Climb(_),
         ) => {
             return Some(match answers.next().map(String::as_str) {
                 Some("yn y") => Reply::Yes,
@@ -153,16 +166,9 @@ fn action_of(
     world: &SimulationWorld,
 ) -> Result<(Command, u32), String> {
     let hero = world.hero_coord();
-    let count: String = keys
-        .iter()
-        .take_while(|k| k.len() == 1 && k.as_bytes()[0].is_ascii_digit())
-        .copied()
-        .collect();
-    let rest: Vec<&str> = keys
-        .iter()
-        .copied()
-        .skip_while(|k| k.len() == 1 && k.as_bytes()[0].is_ascii_digit())
-        .collect();
+    let digit = |k: &&&str| k.len() == 1 && k.as_bytes()[0].is_ascii_digit();
+    let count: String = keys.iter().take_while(digit).copied().collect();
+    let rest: Vec<&str> = keys.iter().skip_while(digit).copied().collect();
     let count = count.parse().unwrap_or(0);
     let (prefix, rest) = match rest.split_first() {
         Some((&p, r)) if ["F", "m", "G", "g"].contains(&p) => (p, r),
@@ -188,6 +194,7 @@ fn action_of(
     let action = match key {
         ":" => return Ok((Command::Look, count)),
         "i" => return Ok((Command::Inventory, count)),
+        "^V" if answers == ["line ?", "pickrow  astral:"] => return Ok((Command::ToAstral, count)),
         "s" => ActionAst::Search,
         "." => ActionAst::Wait,
         ">" => ActionAst::Descend,
@@ -222,21 +229,22 @@ fn aimed(answers: &[&str]) -> bool {
 }
 
 /// The commands of `#` that ask for no direction.
-// C: sit.c dosit; potion.c dodip; lock.c doforce
+// C: sit.c dosit; potion.c dodip; lock.c doforce; pray.c dosacrifice
 fn extended(answers: &[&str], world: &SimulationWorld) -> Result<ActionAst, String> {
+    let index = |object: &str| {
+        let of = |id: &_| object.strip_prefix("yn ") == Some(&world.inv_letter(*id).to_string());
+        let index = world.invent().iter().position(of);
+        index.ok_or(format!("no item {object:?}"))
+    };
     match answers {
         ["ext sit", ..] => Ok(ActionAst::Sit),
         ["ext force", ..] => Ok(ActionAst::Force),
         // her hands, `-`, have no index
-        ["ext dip", object, ..] if *object != "yn -" => {
-            let of =
-                |id: &_| object.strip_prefix("yn ") == Some(&world.inv_letter(*id).to_string());
-            let item_index = world.invent().iter().position(of);
-            Ok(ActionAst::Dip {
-                item_index: item_index.ok_or(format!("no item {object:?}"))?,
-                into_water: None,
-            })
-        }
+        ["ext dip", object, ..] if *object != "yn -" => Ok(ActionAst::Dip {
+            item_index: index(object)?,
+            into_water: None,
+        }),
+        ["ext offer", object, ..] => Ok(ActionAst::Sacrifice(index(object)?)),
         other => Err(format!("key \"#\" {other:?} has no action in replay_turns")),
     }
 }

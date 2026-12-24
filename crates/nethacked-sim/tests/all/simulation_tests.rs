@@ -1725,60 +1725,6 @@ fn test_drawbridge_lowering_and_crossing() {
 }
 
 #[test]
-fn test_astral_plane_ascension_victory() {
-    let mut sim = SimulationWorld::new_with_seed(42);
-    let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
-    let player_align = sim.arena.actors.get(sim.player_id).unwrap().alignment;
-
-    // Place co-aligned High Altar under player
-    sim.level.set_tile(p_coord, Tile::high_altar(player_align));
-
-    // Spawn Amulet of Yendor in player inventory
-    let amulet = sim.arena.spawn_item(create_item_record(
-        ItemKindId::AMULET_OF_YENDOR,
-        ItemLocation::CarriedBy(sim.player_id),
-        Buc::Blessed,
-    ));
-
-    let carried = sim.arena.items_carried_by(sim.player_id);
-    let amulet_idx = carried.iter().position(|&id| id == amulet).unwrap();
-
-    // Sacrifice Amulet on High Altar -> triggers Ascension & Victory!
-    let events = sim.step_player_action(ActionAst::Sacrifice(amulet_idx));
-    assert!(events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("ascend to immortality"))
-    ));
-    assert!(events.iter().any(|e| matches!(e, GameEvent::Victory)));
-}
-
-#[test]
-fn test_astral_plane_ascension_cross_aligned_rejected() {
-    let mut sim = SimulationWorld::new_with_seed(42);
-    let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
-    let cross_align = Alignment::Chaotic; // Player is Neutral
-
-    // Place cross-aligned High Altar under player
-    sim.level.set_tile(p_coord, Tile::high_altar(cross_align));
-
-    let amulet = sim.arena.spawn_item(create_item_record(
-        ItemKindId::AMULET_OF_YENDOR,
-        ItemLocation::CarriedBy(sim.player_id),
-        Buc::Blessed,
-    ));
-
-    let carried = sim.arena.items_carried_by(sim.player_id);
-    let amulet_idx = carried.iter().position(|&id| id == amulet).unwrap();
-
-    let hp_before = sim.arena.actors.get(sim.player_id).unwrap().hp;
-    let events = sim.step_player_action(ActionAst::Sacrifice(amulet_idx));
-    assert!(events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("Offering rejected!"))
-    ));
-    assert!(!events.iter().any(|e| matches!(e, GameEvent::Victory)));
-    assert!(sim.arena.actors.get(sim.player_id).unwrap().hp < hp_before);
-}
-
-#[test]
 fn test_prayer_timeout_and_divine_smite() {
     let mut sim = SimulationWorld::new_with_seed(42);
 

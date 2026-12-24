@@ -250,7 +250,6 @@ impl SimulationWorld {
     }
 
     /// The command `<` after `doup`'s question: up the stairway under the hero.
-    // C goes on to the Planes with the Amulet; the engine's game is won there.
     // C: do.c doup
     pub(crate) fn handle_ascend(&mut self) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -258,9 +257,6 @@ impl SimulationWorld {
         if !up {
             say(&mut events, Messages::no_stairs_up(self.locale));
         } else if self.doup_too_heavy(&mut events) {
-        } else if self.on_first_level() && self.hero_has_amulet() {
-            self.ascend(&mut events);
-            say(&mut events, Messages::victory_ascend_amulet(self.locale));
         } else {
             self.prev_level(true, &mut events);
             if self.ending.game.is_none() {

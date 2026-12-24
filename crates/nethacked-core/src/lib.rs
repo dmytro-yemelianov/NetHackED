@@ -52,7 +52,7 @@ pub use enchantment::{
     enchant_weapon, weapon_evaporation_draw, weapon_gain_draw, EnchantDraw, EnchantOutcome,
     ARMOR_SAFE_LIMIT, MAX_EROSION, SPECIAL_ARMOR_SAFE_LIMIT, WEAPON_SAFE_LIMIT,
 };
-pub use endgame::{destroy_drawbridge, offer_amulet_on_high_altar, toggle_drawbridge};
+pub use endgame::{destroy_drawbridge, toggle_drawbridge};
 pub use energy::{SchedulerState, StepAction, NORMAL_SPEED};
 pub use engraving::{is_elbereth_ward_active, onscary_exempt, Engraving, EngravingMedium};
 pub use grid::{Alignment, Coord, DoorState, Tile, COLNO, ROWNO};
@@ -77,9 +77,9 @@ pub use mines::{
 };
 pub use monster_abilities::{calculate_summon_count, resolve_breath_damage, resolve_gaze};
 pub use nethacked_types::{
-    ArtifactKind, AscensionOutcome, BonesData, BonesItem, BranchId, BreathType, Deity, DivineState,
-    DrawbridgeState, DrawbridgeTransition, EndgamePlane, GazeEffect, GazeType, Intrinsics,
-    MonsterAbility, MonsterSpell, Pantheon, RechargeResult, SacrificeResult, WandCharges,
+    ArtifactKind, BonesData, BonesItem, BranchId, BreathType, Deity, DivineState, DrawbridgeState,
+    DrawbridgeTransition, EndgamePlane, GazeEffect, GazeType, Intrinsics, MonsterAbility,
+    MonsterSpell, Pantheon, RechargeResult, SacrificeResult, WandCharges,
 };
 pub use nutrition::{hunger_of_nutrition, hunger_tier, metabolic_tick, HungerState};
 pub use pathfinding::MetricState;

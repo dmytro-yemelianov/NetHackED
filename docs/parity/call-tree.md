@@ -10,22 +10,21 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1705 | 523 | 17,959 | 56 | 501 |
+| done | 2228 | 1708 | 520 | 17,853 | 56 | 502 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 390 | 600 | 26,920 | 246 | 195 |
+| M7 | 990 | 399 | 591 | 26,794 | 244 | 191 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 33 |
 | ui | 1185 | 185 | 1000 | 29,480 | 9 | 73 |
-| **all** | 5075 | 2712 | 2363 | 84,780 | 332 | 889 |
+| **all** | 5075 | 2724 | 2351 | 84,548 | 330 | 886 |
 
 ## The plan's tree (M6c)
 
-63 functions on the cards' **Ports** lines, 47 ported; 26 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 11 unported functions they reach (287 C lines), 0 of them without an owner.
+63 functions on the cards' **Ports** lines, 60 ported; 29 calls their Rust does not make and no marker excuses (1 observable, the rest silent; silent ones in italics); 9 unported functions they reach (191 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
-| M6c card E1 | 1 | 8 |
-| M7 | 8 | 184 |
+| M7 | 7 | 96 |
 | M8 | 1 | 66 |
 | interface | 1 | 29 |
 
@@ -47,14 +46,18 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### E1
 
-14 ports, 0 ported, 0 missing calls, 4 unported functions reached.
+14 ports, 13 ported, 3 missing calls, 2 unported functions reached.
+
+| Port | Missing calls |
+|---|---|
+| do.c `final_level` | *`iter_mons`* |
+| mplayer.c `create_mplayers` | *`set_mon_data`* |
+| pray.c `offer_real_amulet` | `useupf` |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
-| potion.c `make_deaf` | 1 | `Hear_again` | 15 | M7 |
 | pray.c `desecrate_altar` | 1 | `offer_negative_valued` | 23 | M7 |
-| pray.c `gods_upset` | 1 | `offer_negative_valued` | 8 | M6c card E1 |
-| pray.c `angrygods` | 2 | `gods_upset` | 81 | M7 |
+| pray.c `gods_upset` | 1 | `offer_negative_valued` | 8 | M7 |
 
 ### R1
 
@@ -122,7 +125,7 @@ Silent calls are in italics.
 | apply.c `use_candle` | *`shop_keeper`* |
 | apply.c `use_lamp` | *`shop_keeper`*, `end_burn` |
 | apply.c `use_magic_whistle` | *`can_blow`*, `wake_nearby` |
-| apply.c `use_unicorn_horn` | *`acurr`*, *`attacktype_fordmg`*, `make_blinded`, `make_confused`, `make_hallucinated`, `make_sick`, `make_stunned`, `xname` |
+| apply.c `use_unicorn_horn` | *`acurr`*, *`attacktype_fordmg`*, `make_blinded`, `make_confused`, `make_deaf`, `make_hallucinated`, `make_sick`, `make_stunned`, `xname` |
 | artifact.c `artifact_light` | *`is_art`* |
 | artifact.c `has_magic_key` | *`nxtobj`* |
 | artifact.c `is_magic_key` | *`is_art`* |
@@ -191,6 +194,7 @@ Silent calls are in italics.
 | do.c `dodown` | *`assign_level`*, *`is_pool_or_lava`*, *`on_level`*, `goto_level`, `losehp` |
 | do.c `drop` | *`dmgtype_fromattack`* |
 | do.c `engulfer_digests_food` | *`dmgtype_fromattack`* |
+| do.c `final_level` | *`iter_mons`* |
 | do.c `flooreffects` | *`t_at`* |
 | do.c `goto_level` | *`assign_level`*, *`ledger_no`*, *`welded`*, `ok_to_quest` |
 | do.c `hellish_smoke_mesg` | *`olfaction`* |
@@ -454,7 +458,8 @@ Silent calls are in italics.
 | monmove.c `monflee` | *`artifact_light`* |
 | monmove.c `postmov` | *`place_monster`* |
 | monmove.c `set_apparxy` | *`money_cnt`* |
-| mplayer.c `mk_mplayer` | *`christen_monst`*, *`is_art`* |
+| mplayer.c `create_mplayers` | *`set_mon_data`* |
+| mplayer.c `mk_mplayer` | *`is_art`* |
 | mthrowu.c `blocking_terrain` | *`isok`* |
 | mthrowu.c `ohitmon` | `obj_extract_self` |
 | mthrowu.c `return_from_mtoss` | *`is_flammable`*, *`weight`* |
@@ -511,6 +516,7 @@ Silent calls are in italics.
 | potion.c `itimeout_incr` | *`itimeout`* |
 | potion.c `make_blinded` | *`set_itimeout`* |
 | potion.c `make_confused` | *`set_itimeout`* |
+| potion.c `make_deaf` | *`is_fainted`*, *`unconscious`* |
 | potion.c `make_hallucinated` | *`set_itimeout`* |
 | potion.c `make_slimed` | *`find_delayed_killer`* |
 | potion.c `make_stoned` | *`find_delayed_killer`* |
@@ -526,7 +532,7 @@ Silent calls are in italics.
 | potion.c `toggle_blindness` | `vision_recalc` |
 | pray.c `altarmask_at` | *`isok`* |
 | pray.c `bestow_artifact` | *`nartifact_exist`*, *`weapon_type`*, `exercise` |
-| pray.c `offer_different_alignment_altar` | *`In_hell`*, *`adjalign`*, *`change_luck`*, *`findpriest`*, *`p_coaligned`*, *`temple_occupied`*, `adjattrib`, `angry_priest`, `exercise`, `summon_minion`, `uchangealign` |
+| pray.c `offer_real_amulet` | `useupf` |
 | priest.c `intemple` | *`on_level`* |
 | priest.c `priestini` | *`assign_level`*, *`on_level`* |
 | priest.c `priestname` | *`on_level`* |
@@ -637,7 +643,7 @@ Silent calls are in italics.
 | timeout.c `begin_burn` | *`arti_light_radius`*, *`get_obj_location`*, `xname` |
 | timeout.c `end_burn` | `xname` |
 | timeout.c `levitation_dialogue` | *`is_pool_or_lava`*, *`on_level`* |
-| timeout.c `nh_timeout` | *`carrying`*, *`find_delayed_killer`*, *`is_fainted`*, *`on_level`*, `restartcham`, `toggle_displacement`, `useup`, `wielding_corpse` |
+| timeout.c `nh_timeout` | *`carrying`*, *`find_delayed_killer`*, *`is_fainted`*, *`on_level`*, `make_deaf`, `restartcham`, `toggle_displacement`, `useup`, `wielding_corpse` |
 | timeout.c `slip_or_trip` | `x_monnam` |
 | topten.c `topten` | *`deepest_lev_reached`* |
 | topten.c `tt_doppel` | *`christen_monst`* |

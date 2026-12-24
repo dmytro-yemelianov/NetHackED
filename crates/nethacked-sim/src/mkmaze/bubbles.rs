@@ -33,7 +33,7 @@ enum Cons {
 }
 
 /// The squares of bubble `b`, a column after the other.
-fn squares_of(b: &Bubble) -> Vec<(i32, i32)> {
+pub(crate) fn squares_of(b: &Bubble) -> Vec<(i32, i32)> {
     let rows = b.bm[2..].iter().zip(b.y..);
     let cells = |i: i32| {
         rows.clone()

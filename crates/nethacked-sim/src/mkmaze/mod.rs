@@ -2,7 +2,7 @@
 
 mod baalz;
 mod booty;
-mod bubbles;
+pub(crate) mod bubbles;
 mod maze;
 mod region;
 mod special;
