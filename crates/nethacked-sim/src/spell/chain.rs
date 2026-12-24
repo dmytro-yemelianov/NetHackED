@@ -9,6 +9,7 @@ use crate::mdeath::XKILL_GIVEMSG;
 use crate::ray::{exclam, zt_spell};
 use crate::throw::isok;
 use crate::trap::pits::DIRS;
+use crate::vault::typ::DOOR;
 use crate::world::{say, SimulationWorld};
 
 /// C `CHAIN_LIGHTNING_LIMIT` (spell.c): the squares one cast can cover.
@@ -139,11 +140,9 @@ impl SimulationWorld {
 /// C `CHAIN_LIGHTNING_POS(x, y)` of a square of the map.
 // C: spell.c CHAIN_LIGHTNING_POS
 fn chain_lightning_pos(tile: &Tile) -> bool {
-    /// C `DOOR`: `SPACE_POS` is every type after it.
-    const DOOR: u8 = 23;
     match tile {
         Tile::Pool | Tile::Moat | Tile::Lava | Tile::Drawbridge { open: false, .. } => true,
         Tile::Door { .. } => !tile.is_closed_door(),
-        _ => tile.typ() > DOOR,
+        _ => tile.typ() as i8 > DOOR, // SPACE_POS
     }
 }

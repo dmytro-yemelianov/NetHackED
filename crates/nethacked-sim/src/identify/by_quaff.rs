@@ -115,7 +115,7 @@ impl SimulationWorld {
             let n = self.d(dice, 100) as i32 + 100;
             self.incr_itimeout(Prop::Invis, n);
         }
-        // not modelled: newsym (display)
+        // not modelled: newsym (display, M8)
         if otmp.buc == Buc::Cursed {
             say(events, Messages::your_presence_is_known(self.locale));
             self.aggravate(events);

@@ -20,7 +20,7 @@ impl SimulationWorld {
     /// C `zhitm(mon, type, nd, ootmp)` (zap.c:4238): the ray of `kind` and
     /// `nd` dice strikes `mon`; the damage it took, and a worn armor that
     /// a disintegration destroys instead. The caller kills a dead `mon`.
-    // not modelled: shieldeff (display)
+    // not modelled: shieldeff (display, M8)
     // C: zap.c zhitm
     pub fn zhitm(
         &mut self,

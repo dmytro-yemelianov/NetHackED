@@ -22,8 +22,8 @@ pub(crate) const TER_DETECT: u32 = 0x20;
 impl SimulationWorld {
     /// C `unconstrain_map()`: a hero under water or swallowed is put on the
     /// normal map; whether she was.
-    // not modelled: u.uburied (nothing buries the hero alive but dig.c
-    // bury_you, which C never calls)
+    // u.uburied has no field: nothing buries the hero alive but dig.c
+    // bury_you, which C never calls
     // C: detect.c unconstrain_map
     pub(crate) fn unconstrain_map(&mut self) -> bool {
         let u = &mut self.plight;

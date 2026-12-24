@@ -14,12 +14,10 @@ use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::helpless::MultiReason;
 use crate::occupation::Occupation;
+use crate::poly_obj::MAX_SPELL_STUDY;
 use crate::question::MagicAsk;
 use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
-
-/// C `MAX_SPELL_STUDY` (spell.h:28): how often a book can be reread.
-const MAX_SPELL_STUDY: u32 = 3;
 
 /// C `spellet(spell)`: the spell's letter, `a`-`z`, then `A`-`Z`.
 // C: spell.c spellet
