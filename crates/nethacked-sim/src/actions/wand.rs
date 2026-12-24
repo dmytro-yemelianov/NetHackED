@@ -57,7 +57,7 @@ fn message(text: impl Into<String>) -> Vec<GameEvent> {
 }
 
 /// C `WAND_WREST_CHANCE` (hack.h:1411): the zero-charge wrest bound.
-const WAND_WREST_CHANCE: u32 = 121;
+pub(crate) const WAND_WREST_CHANCE: u32 = 121;
 
 #[allow(clippy::too_many_arguments)]
 pub fn try_zap<E>(

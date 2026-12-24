@@ -153,7 +153,7 @@ impl SimulationWorld {
     }
 
     /// The answer: a wrong kind of reply shows the question again.
-    // not ported: what follows each answer (S1, P2, W1, C1, G1)
+    // not ported: what follows each other answer (S1, P2, W1, C1)
     pub(crate) fn answer_magic(&mut self, reply: Reply) -> Vec<GameEvent> {
         let mut events = Vec::new();
         let Some(PendingQuestion::Magic(q)) = self.pending.take() else {
@@ -162,8 +162,16 @@ impl SimulationWorld {
         if !q.ask.takes(&reply) {
             say(&mut events, &q.prompt);
             self.pending = Some(PendingQuestion::Magic(q));
-        } else if q.spent >= NORMAL_SPEED {
-            self.scheduler.hero_act(q.spent);
+            return events;
+        }
+        let mut spent = q.spent;
+        if let MagicAsk::WriteWhat { pen, paper } = q.ask {
+            if self.answer_write((pen, paper), &reply, &mut events) {
+                spent = NORMAL_SPEED;
+            }
+        }
+        if spent >= NORMAL_SPEED {
+            self.scheduler.hero_act(spent);
         }
         events
     }

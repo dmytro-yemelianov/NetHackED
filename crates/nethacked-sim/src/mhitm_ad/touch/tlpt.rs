@@ -43,7 +43,7 @@ impl SimulationWorld {
     }
 
     /// C `Stunned`.
-    fn stunned(&self) -> bool {
+    pub(crate) fn stunned(&self) -> bool {
         self.hero.afflictions.transient.stunned > 0
     }
 

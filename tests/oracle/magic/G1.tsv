@@ -1,175 +1,175 @@
-engrave-altar	stub doengrave	0
-engrave-athame	stub doengrave	0
-engrave-axe	stub doengrave	0
-engrave-dagger	stub doengrave	0
-engrave-dagger-add	stub doengrave	0
-engrave-dagger-dull	stub doengrave	0
-engrave-dagger-over	stub doengrave	0
-engrave-dagger-over-burn	stub doengrave	0
-engrave-dagger-stack	stub doengrave	0
-engrave-diamond-01	stub doengrave	0
-engrave-diamond-02	stub doengrave	0
-engrave-fingers	differs Draw	0
-engrave-fingers-blind	differs Draw	0
-engrave-fingers-confused-01	differs Draw	0
-engrave-fingers-confused-02	differs Draw	0
-engrave-fingers-confused-03	differs Draw	0
-engrave-fingers-empty	stub doengrave	0
-engrave-fingers-long-01	differs Draw	0
-engrave-fingers-long-02	differs Draw	0
-engrave-fingers-long-03	differs Draw	0
-engrave-fingers-over-add	differs Draw	0
-engrave-fingers-over-burn	stub doengrave	0
-engrave-fingers-over-engraved	stub doengrave	0
-engrave-fingers-over-marker	differs Draw	0
-engrave-fingers-over-quit	stub doengrave	0
-engrave-fingers-over-wipe	differs Draw	0
-engrave-flint-01	stub doengrave	0
-engrave-flint-02	stub doengrave	0
-engrave-fountain	stub doengrave	0
-engrave-glass-01	stub doengrave	0
-engrave-glass-02	stub doengrave	0
-engrave-headstone	stub doengrave	0
-engrave-headstone-dagger-01	stub doengrave	0
-engrave-headstone-dagger-02	stub doengrave	0
-engrave-headstone-dagger-03	stub doengrave	0
-engrave-headstone-dagger-04	stub doengrave	0
-engrave-item-amulet	stub doengrave	0
-engrave-item-apple	stub doengrave	0
-engrave-item-armor	stub doengrave	0
-engrave-item-arrow	stub doengrave	0
-engrave-item-ball	stub doengrave	0
-engrave-item-book	stub doengrave	0
-engrave-item-boomerang	stub doengrave	0
-engrave-item-leash	stub doengrave	0
-engrave-item-pickaxe	stub doengrave	0
-engrave-item-potion	stub doengrave	0
-engrave-item-ration	stub doengrave	0
-engrave-item-rock	stub doengrave	0
-engrave-item-scroll	stub doengrave	0
-engrave-item-statue	stub doengrave	0
-engrave-levitating	stub doengrave	0
-engrave-loadstone-01	stub doengrave	0
-engrave-loadstone-02	stub doengrave	0
-engrave-marker	stub doengrave	0
-engrave-marker-dry	stub doengrave	0
-engrave-marker-runs-out	stub doengrave	0
-engrave-nohands	stub doengrave	0
-engrave-opal-01	stub doengrave	0
-engrave-opal-02	stub doengrave	0
-engrave-ring-01	stub doengrave	0
-engrave-ring-02	stub doengrave	0
-engrave-ring-diamond-01	stub doengrave	0
-engrave-ring-diamond-02	stub doengrave	0
-engrave-sword	stub doengrave	0
-engrave-sword-wielded	stub doengrave	0
-engrave-towel-dry	stub doengrave	0
-engrave-towel-wet	stub doengrave	0
-engrave-wand-add-digging	stub doengrave	0
-engrave-wand-add-fire	stub doengrave	0
-engrave-wand-add-lightning	stub doengrave	0
-engrave-wand-blengr	stub doengrave	0
-engrave-wand-cancellation	stub doengrave	0
-engrave-wand-cold	stub doengrave	0
-engrave-wand-create-monster	stub doengrave	0
-engrave-wand-death	stub doengrave	0
-engrave-wand-digging	stub doengrave	0
-engrave-wand-empty-01	stub doengrave	0
-engrave-wand-empty-02	stub doengrave	0
-engrave-wand-empty-03	stub doengrave	0
-engrave-wand-empty-04	stub doengrave	0
-engrave-wand-enlightenment	stub doengrave	0
-engrave-wand-fire	stub doengrave	0
-engrave-wand-light	stub doengrave	0
-engrave-wand-lightning	stub doengrave	0
-engrave-wand-locking	stub doengrave	0
-engrave-wand-magic-missile	stub doengrave	0
-engrave-wand-make-invisible	stub doengrave	0
-engrave-wand-nothing	stub doengrave	0
-engrave-wand-opening	stub doengrave	0
-engrave-wand-over-cancellation	stub doengrave	0
-engrave-wand-over-cold	stub doengrave	0
-engrave-wand-over-make-invisible	stub doengrave	0
-engrave-wand-over-polymorph	stub doengrave	0
-engrave-wand-over-slow-monster	stub doengrave	0
-engrave-wand-over-speed-monster	stub doengrave	0
-engrave-wand-over-striking	stub doengrave	0
-engrave-wand-over-teleportation	stub doengrave	0
-engrave-wand-polymorph	stub doengrave	0
-engrave-wand-probing	stub doengrave	0
-engrave-wand-secret-door-detection	stub doengrave	0
-engrave-wand-sleep	stub doengrave	0
-engrave-wand-slow-monster	stub doengrave	0
-engrave-wand-speed-monster	stub doengrave	0
-engrave-wand-striking	stub doengrave	0
-engrave-wand-teleportation	stub doengrave	0
-engrave-wand-undead-turning	stub doengrave	0
-marker-blank	stub dowrite	0
-marker-blind	stub dowrite	0
-marker-book-dead	stub dowrite	0
-marker-book-known-01	stub dowrite	0
-marker-book-known-02	stub dowrite	0
-marker-book-not-blank	stub dowrite	0
-marker-book-novel	stub dowrite	0
-marker-book-unknown-01	stub dowrite	0
-marker-book-unknown-02	stub dowrite	0
-marker-book-unknown-03	stub dowrite	0
-marker-book-unknown-04	stub dowrite	0
-marker-empty	stub dowrite	0
-marker-known-01	stub dowrite	0
-marker-known-02	stub dowrite	0
-marker-known-blessed	stub dowrite	0
-marker-low-ink	stub dowrite	0
+engrave-altar	stub altar_wrath	0
+engrave-athame	whole	21
+engrave-axe	whole	21
+engrave-dagger	whole	41
+engrave-dagger-add	whole	21
+engrave-dagger-dull	whole	41
+engrave-dagger-over	whole	21
+engrave-dagger-over-burn	whole	21
+engrave-dagger-stack	whole	21
+engrave-diamond-01	whole	21
+engrave-diamond-02	whole	21
+engrave-fingers	whole	13
+engrave-fingers-blind	whole	13
+engrave-fingers-confused-01	whole	13
+engrave-fingers-confused-02	whole	13
+engrave-fingers-confused-03	whole	13
+engrave-fingers-empty	whole	2
+engrave-fingers-long-01	whole	31
+engrave-fingers-long-02	whole	31
+engrave-fingers-long-03	whole	31
+engrave-fingers-over-add	whole	13
+engrave-fingers-over-burn	whole	2
+engrave-fingers-over-engraved	whole	2
+engrave-fingers-over-marker	whole	13
+engrave-fingers-over-quit	differs Message	0
+engrave-fingers-over-wipe	differs Message	0
+engrave-flint-01	whole	21
+engrave-flint-02	whole	21
+engrave-fountain	whole	4
+engrave-glass-01	whole	21
+engrave-glass-02	whole	21
+engrave-headstone	whole	2
+engrave-headstone-dagger-01	whole	3
+engrave-headstone-dagger-02	whole	3
+engrave-headstone-dagger-03	whole	3
+engrave-headstone-dagger-04	whole	3
+engrave-item-amulet	whole	7
+engrave-item-apple	whole	7
+engrave-item-armor	whole	7
+engrave-item-arrow	whole	7
+engrave-item-ball	whole	7
+engrave-item-book	whole	7
+engrave-item-boomerang	whole	7
+engrave-item-leash	whole	7
+engrave-item-pickaxe	whole	7
+engrave-item-potion	whole	7
+engrave-item-ration	whole	7
+engrave-item-rock	whole	7
+engrave-item-scroll	whole	7
+engrave-item-statue	whole	7
+engrave-levitating	whole	3
+engrave-loadstone-01	whole	21
+engrave-loadstone-02	whole	21
+engrave-marker	whole	21
+engrave-marker-dry	whole	7
+engrave-marker-runs-out	whole	41
+engrave-nohands	differs Hero	0
+engrave-opal-01	whole	21
+engrave-opal-02	whole	21
+engrave-ring-01	whole	21
+engrave-ring-02	whole	21
+engrave-ring-diamond-01	whole	21
+engrave-ring-diamond-02	whole	21
+engrave-sword	whole	21
+engrave-sword-wielded	whole	21
+engrave-towel-dry	whole	3
+engrave-towel-wet	differs Message	0
+engrave-wand-add-digging	whole	16
+engrave-wand-add-fire	whole	16
+engrave-wand-add-lightning	whole	16
+engrave-wand-blengr	whole	13
+engrave-wand-cancellation	whole	16
+engrave-wand-cold	whole	16
+engrave-wand-create-monster	stub zapnodir	0
+engrave-wand-death	whole	16
+engrave-wand-digging	whole	16
+engrave-wand-empty-01	whole	3
+engrave-wand-empty-02	whole	3
+engrave-wand-empty-03	whole	3
+engrave-wand-empty-04	whole	3
+engrave-wand-enlightenment	stub zapnodir	0
+engrave-wand-fire	whole	16
+engrave-wand-light	stub zapnodir	0
+engrave-wand-lightning	whole	16
+engrave-wand-locking	whole	16
+engrave-wand-magic-missile	whole	16
+engrave-wand-make-invisible	whole	16
+engrave-wand-nothing	whole	16
+engrave-wand-opening	whole	16
+engrave-wand-over-cancellation	whole	16
+engrave-wand-over-cold	differs Message	0
+engrave-wand-over-make-invisible	whole	16
+engrave-wand-over-polymorph	whole	16
+engrave-wand-over-slow-monster	differs Draw	0
+engrave-wand-over-speed-monster	differs Draw	0
+engrave-wand-over-striking	differs Message	0
+engrave-wand-over-teleportation	whole	16
+engrave-wand-polymorph	whole	16
+engrave-wand-probing	whole	16
+engrave-wand-secret-door-detection	stub zapnodir	0
+engrave-wand-sleep	whole	16
+engrave-wand-slow-monster	whole	16
+engrave-wand-speed-monster	whole	16
+engrave-wand-striking	whole	16
+engrave-wand-teleportation	whole	16
+engrave-wand-undead-turning	whole	16
+marker-blank	differs Hero	0
+marker-blind	differs Hero	0
+marker-book-dead	differs Hero	0
+marker-book-known-01	differs Hero	0
+marker-book-known-02	differs Hero	0
+marker-book-not-blank	differs Hero	0
+marker-book-novel	differs Hero	0
+marker-book-unknown-01	differs Hero	0
+marker-book-unknown-02	differs Hero	0
+marker-book-unknown-03	differs Hero	0
+marker-book-unknown-04	differs Hero	0
+marker-empty	differs Hero	0
+marker-known-01	differs Hero	0
+marker-known-02	differs Hero	0
+marker-known-blessed	differs Hero	0
+marker-low-ink	differs Hero	0
 marker-nohands	stub doapply	0
-marker-nonsense	stub dowrite	0
-marker-not-blank	stub dowrite	0
-marker-slippery	stub dowrite	0
-marker-sp-armour	stub dowrite	0
-marker-sp-blankpaper	stub dowrite	0
-marker-sp-book-braille	stub dowrite	0
-marker-sp-book-descr-01	stub dowrite	0
-marker-sp-book-descr-02	stub dowrite	0
-marker-sp-book-descr-03	stub dowrite	0
-marker-sp-book-dries-01	stub dowrite	0
-marker-sp-book-dries-02	stub dowrite	0
-marker-sp-book-dries-03	stub dowrite	0
-marker-sp-book-dries-04	stub dowrite	0
-marker-sp-book-of-01	stub dowrite	0
-marker-sp-book-of-02	stub dowrite	0
-marker-sp-book-of-03	stub dowrite	0
-marker-sp-dead	stub dowrite	0
-marker-sp-descr-01	stub dowrite	0
-marker-sp-descr-02	stub dowrite	0
-marker-sp-descr-03	stub dowrite	0
-marker-sp-empty	stub dowrite	0
-marker-sp-mail	stub dowrite	0
-marker-sp-nosuch	stub dowrite	0
-marker-sp-notblank	stub dowrite	0
-marker-sp-novel-01	stub dowrite	0
-marker-sp-novel-02	stub dowrite	0
-marker-sp-novel-03	stub dowrite	0
-marker-sp-novel-04	stub dowrite	0
-marker-sp-novel-05	stub dowrite	0
-marker-sp-novel-06	stub dowrite	0
-marker-sp-novel-07	stub dowrite	0
-marker-sp-novel-08	stub dowrite	0
-marker-sp-of	stub dowrite	0
-marker-sp-scroll	stub dowrite	0
-marker-sp-scroll-of	stub dowrite	0
-marker-sp-toodry	stub dowrite	0
-marker-sp-unidentified-01	stub dowrite	0
-marker-sp-unidentified-02	stub dowrite	0
-marker-sp-unidentified-03	stub dowrite	0
-marker-sp-unidentified-book-01	stub dowrite	0
-marker-sp-unidentified-book-02	stub dowrite	0
-marker-sp-unidentified-book-03	stub dowrite	0
-marker-unknown-01	stub dowrite	0
-marker-unknown-02	stub dowrite	0
-marker-unknown-03	stub dowrite	0
-marker-unknown-04	stub dowrite	0
-marker-unknown-05	stub dowrite	0
-marker-unknown-06	stub dowrite	0
-marker-unknown-wiz-01	stub dowrite	0
-marker-unknown-wiz-02	stub dowrite	0
-marker-unknown-wiz-03	stub dowrite	0
-marker-unknown-wiz-04	stub dowrite	0
+marker-nonsense	differs Hero	0
+marker-not-blank	differs Hero	0
+marker-slippery	differs Hero	0
+marker-sp-armour	differs Hero	0
+marker-sp-blankpaper	differs Hero	0
+marker-sp-book-braille	differs Hero	1
+marker-sp-book-descr-01	differs Hero	0
+marker-sp-book-descr-02	differs Hero	0
+marker-sp-book-descr-03	differs Hero	0
+marker-sp-book-dries-01	differs Hero	0
+marker-sp-book-dries-02	differs Hero	0
+marker-sp-book-dries-03	differs Hero	0
+marker-sp-book-dries-04	differs Hero	0
+marker-sp-book-of-01	differs Hero	0
+marker-sp-book-of-02	differs Hero	0
+marker-sp-book-of-03	differs Hero	0
+marker-sp-dead	differs Hero	0
+marker-sp-descr-01	differs Hero	0
+marker-sp-descr-02	differs Hero	0
+marker-sp-descr-03	differs Hero	0
+marker-sp-empty	differs Hero	0
+marker-sp-mail	differs Hero	0
+marker-sp-nosuch	differs Hero	0
+marker-sp-notblank	differs Hero	0
+marker-sp-novel-01	differs Hero	0
+marker-sp-novel-02	differs Hero	0
+marker-sp-novel-03	differs Hero	0
+marker-sp-novel-04	differs Hero	0
+marker-sp-novel-05	differs Hero	0
+marker-sp-novel-06	differs Hero	0
+marker-sp-novel-07	differs Hero	0
+marker-sp-novel-08	differs Hero	0
+marker-sp-of	differs Draw	0
+marker-sp-scroll	differs Hero	0
+marker-sp-scroll-of	differs Hero	0
+marker-sp-toodry	differs Hero	0
+marker-sp-unidentified-01	differs Draw	0
+marker-sp-unidentified-02	differs Hero	0
+marker-sp-unidentified-03	differs Hero	0
+marker-sp-unidentified-book-01	differs Hero	0
+marker-sp-unidentified-book-02	differs Hero	0
+marker-sp-unidentified-book-03	differs Hero	0
+marker-unknown-01	differs Hero	0
+marker-unknown-02	differs Hero	0
+marker-unknown-03	differs Hero	0
+marker-unknown-04	differs Hero	0
+marker-unknown-05	differs Hero	0
+marker-unknown-06	differs Hero	0
+marker-unknown-wiz-01	differs Hero	0
+marker-unknown-wiz-02	differs Hero	0
+marker-unknown-wiz-03	differs Hero	0
+marker-unknown-wiz-04	differs Hero	0

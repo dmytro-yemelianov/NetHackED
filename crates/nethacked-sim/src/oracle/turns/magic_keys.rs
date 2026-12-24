@@ -41,7 +41,7 @@ pub(super) fn magic_command(
         "+" => not_ported("dovspell", "S1"),
         "^E" => not_ported("wiz_detect", "W1"),
         "a" => return applied(answers, world),
-        "E" => return engraving(answers),
+        "E" => return engraving(answers, world),
         "#" => return extended_magic(answers, world),
         "i" => return dipped_into(answers, world),
         _ => return None,
@@ -81,17 +81,25 @@ fn applied(answers: &[&str], world: &SimulationWorld) -> Option<Command> {
     }
     match world.otyp(id)? {
         K::MIRROR => Some(not_ported("use_mirror", "W1")),
-        K::MAGIC_MARKER => Some(not_ported("dowrite", "G1")),
         _ => None,
     }
 }
 
-/// `E` with an object, or with the fingers and no text.
+/// `E` with the fingers or an object, and the text C was given, if it asked
+/// for one.
 // C: engrave.c doengrave
-fn engraving(answers: &[&str]) -> Option<Command> {
-    let fingers = answers.first() == Some(&"yn -");
-    let text = answers.iter().any(|a| a.starts_with("line "));
-    (!fingers || !text).then(|| not_ported("doengrave", "G1"))
+fn engraving(answers: &[&str], world: &SimulationWorld) -> Option<Command> {
+    let text = answers.iter().find_map(|a| a.strip_prefix("line "));
+    let text = text.unwrap_or_default().to_string();
+    let medium = nethacked_core::EngravingMedium::Dust;
+    Some(Command::Act(match answers.first() {
+        // with no answer she was refused before the question
+        Some(&"yn -") | None => ActionAst::Engrave { text, medium },
+        letter => ActionAst::EngraveWith {
+            item_index: index_of(letter, world)?,
+            text,
+        },
+    }))
 }
 
 /// The commands of `#`.

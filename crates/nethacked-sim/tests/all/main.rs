@@ -45,6 +45,7 @@ mod elements_tests;
 mod encumbrance_tests;
 mod end_tests;
 mod ending_tests;
+mod engrave_tests;
 mod engulf_inside_tests;
 mod engulf_tests;
 mod eq02_amulet_slot_tests;

@@ -815,7 +815,7 @@ offer_real_amulet = { rust = "self.offer_real_amulet({0}, {1}, events)", seen = 
 charge_ok = { rust = "self.charge_ok({0})", seen = "crates/nethacked-sim/src/actions/items/charging.rs charge_ok" }
 recharge = { rust = "self.recharge({0}, scroll, events)", seen = "crates/nethacked-sim/src/actions/items/charging.rs recharge" }
 stripspe = { rust = "self.stripspe({0}, events)", seen = "crates/nethacked-sim/src/actions/items/charging.rs stripspe" }
-wand_explode = { rust = "self.overcharged_wand({0}, lim, events)", seen = "crates/nethacked-sim/src/actions/items/charging.rs overcharged_wand" }
+wand_explode = { rust = "self.wand_explode({0}, chg, events)", seen = "crates/nethacked-sim/src/actions/items/charging.rs wand_explode" }
 # From the `map:` lines of report X1X2
 known_spell = { rust = "SimulationWorld::known_spell({0})", seen = "crates/nethacked-sim/src/spell.rs known_spell" }
 spell_skilltype = { rust = "spell::spell_skilltype({0})", seen = "crates/nethacked-sim/src/spell.rs spell_skilltype" }

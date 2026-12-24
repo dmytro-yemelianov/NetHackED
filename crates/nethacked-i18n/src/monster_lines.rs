@@ -15,6 +15,7 @@ mod dig; // digging (M6a D1)
 mod dip; // dipping (M7a Q1)
 mod dungeon; // the ground under the hero (M6b D1)
 mod ending; // the guardian angel and the offering (M6c E1)
+mod engrave; // engraving (M7a G1)
 mod engulf; // engulfing, gazes and passive answers
 mod fight; // monsters against monsters; what the hero finds when she attacks or searches
 mod fix; // the findings carried to the attacks' last wave (Q1, Q2)
@@ -27,6 +28,7 @@ mod left; // the lines the last card of the shops found missing (Q4)
 mod level; // the words a new level is made with (L3)
 mod lock; // locks and boxes: picking, forcing, doors (M6a L1)
 mod lock_doors; // doors held shut or blocked (M6a L1)
+mod marker; // writing with a marker (M7a G1)
 mod meal; // what monsters pick up and eat
 mod minion; // demons and minions
 mod misc; // a monster's other items and its cures
@@ -70,6 +72,7 @@ pub use dig::{next_boulder, BarSound, BoulderPlug, GateStr, Muffled, PastBoulder
 pub use dig::{AdjPit, DigDone, DigFail, DigTarget, Fumble, GraveFind, Swing};
 pub use dip::{LessWorn, PotionDipLine};
 pub use ending::{AngelVoice, SmokeColor, TooSoon};
+pub use engrave::{EngraveLine, Script, WandWrites};
 pub use engulf::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
 pub use fight::{Futile, MimicLook};
 pub(crate) use fix::named_killer_uk;
@@ -80,6 +83,7 @@ pub use gear::{ArtiLight, MonGender, MonHand, Shines, Welded};
 pub use hit::{GrabTarget, HiddenUnder, HitVerb, Lunge, MmVerb, Smile, SwingVerb, WildMiss};
 pub use lock::{BoxVerb, Forcing, LockAct, LockWork, NoForce, NoLock, NoLonger};
 pub use lock_doors::DoorHands;
+pub use marker::{MarkerLine, Paper};
 pub use meal::{Fading, MealGift, MealSound};
 pub use minion::Environ;
 pub use muse::{Escape, Healed, MuseSound};

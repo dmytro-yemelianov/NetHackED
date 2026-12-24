@@ -40,15 +40,20 @@ impl SimulationWorld {
             ActionAst::Apply(_) if self.check_capacity(events) => {}
             ActionAst::Apply(idx) => events.extend(self.handle_apply(idx)),
             ActionAst::Dip { item_index, potion } => self.dodip(item_index, potion, menu, events),
+            ActionAst::EngraveWith { item_index, text } => {
+                let Some(&stylus) = self.invent().get(item_index) else {
+                    return;
+                };
+                let took = self.doengrave(Some(stylus), &text, events);
+                self.command_time(took);
+            }
             // not ported: spelleffects, dojump, dovspell (S1), doturn,
-            // dosacrifice's floorfood (P2), doengrave with an object (G1),
-            // do_break_wand (W1)
+            // dosacrifice's floorfood (P2), do_break_wand (W1)
             ActionAst::CastAt { .. }
             | ActionAst::Jump
             | ActionAst::KnownSpells
             | ActionAst::TurnUndead
             | ActionAst::OfferHere
-            | ActionAst::EngraveWith { .. }
             | ActionAst::BreakWand(_) => {}
             other => debug_assert!(false, "{other:?} is not a magic command"),
         }

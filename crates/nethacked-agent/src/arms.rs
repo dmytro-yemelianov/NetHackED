@@ -225,30 +225,38 @@ impl AgentSession {
         Ok(Plan::Act(ActionAst::Sacrifice(index)))
     }
 
-    // C: engrave.c doengrave. Every stylus writes in the dust: the medium of
-    // the item (doengrave_sfx_item) is not ported.
+    /// The text is asked before the command, by what is known of the stylus.
+    // C: engrave.c doengrave
     fn engrave(&self, answers: &mut Answers) -> Arm {
-        let loc = self.world().locale;
         self.load_allows()?;
-        ask_item(self, "engrave", &filters::STYLUS, answers)?;
+        let stylus = match ask_item(self, "engrave", &filters::STYLUS, answers)? {
+            ItemPick::Hands => None,
+            ItemPick::Index(index) | ItemPick::Count(index, _) => Some(index),
+            // not modelled: coins, which are no object of the pack here (M8)
+            ItemPick::Purse(_) => return Err(refuse("")),
+        };
         let text = match answers.take() {
             None => {
+                let w = self.world();
+                let otmp = stylus.and_then(|i| carried_ids(w).get(i).copied());
                 return Err(Reply::Ask(Prompt {
                     id: "getlin:engrave".into(),
-                    text: Messages::write_in_dust(loc).into(),
+                    text: w.engrave_prompt(otmp),
                     kind: PromptKind::Text,
-                }))
+                }));
             }
-            // C mungspaces
-            Some(Answer::Text(text)) => text.split_whitespace().collect::<Vec<_>>().join(" "),
+            Some(Answer::Text(text)) => text.clone(),
+            // C goes on with no text: a wand has spent its charge
             Some(Answer::Cancel) => String::new(),
             Some(_) => return Err(refuse("")),
         };
-        if text.is_empty() {
-            return Err(refuse(Messages::never_mind(loc)));
-        }
-        let medium = EngravingMedium::Dust;
-        Ok(Plan::Act(ActionAst::Engrave { text, medium }))
+        Ok(Plan::Act(match stylus {
+            Some(item_index) => ActionAst::EngraveWith { item_index, text },
+            None => {
+                let medium = EngravingMedium::Dust;
+                ActionAst::Engrave { text, medium }
+            }
+        }))
     }
 }
 

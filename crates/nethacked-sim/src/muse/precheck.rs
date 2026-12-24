@@ -20,7 +20,7 @@ use crate::seduce::sex_of;
 use crate::world::{say, SimulationWorld};
 
 /// C `WAND_BACKFIRE_CHANCE` (hack.h:1410).
-const WAND_BACKFIRE_CHANCE: u32 = 100;
+pub(crate) const WAND_BACKFIRE_CHANCE: u32 = 100;
 
 impl SimulationWorld {
     /// C `precheck(mon, obj)`: what may happen as `mon` takes up `obj`: a

@@ -7,6 +7,7 @@
 use nethacked_arena::{ItemId, ItemRecord};
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{item_skill, ItemDef, ItemKindId as K, Prop, WornMask};
+use nethacked_sim::question::GetobjOk;
 use nethacked_sim::SimulationWorld;
 use nethacked_types::ItemClass as C;
 
@@ -470,12 +471,8 @@ fn call_ok(w: &SimulationWorld, index: usize) -> Fit {
 
 // C: engrave.c stylus_ok
 fn stylus_ok(w: &SimulationWorld, index: usize) -> Fit {
-    let Some(o) = obj(w, index) else {
-        return Fit::Exclude;
-    };
-    match o.item.class {
-        C::Weapon | C::Wand | C::Gem | C::Ring => Fit::Suggest,
-        C::Tool if o.is(&[K::TOWEL, K::MAGIC_MARKER]) => Fit::Suggest,
+    match w.stylus_ok(carried_ids(w).get(index).copied()) {
+        GetobjOk::Suggest => Fit::Suggest,
         _ => Fit::Downplay,
     }
 }

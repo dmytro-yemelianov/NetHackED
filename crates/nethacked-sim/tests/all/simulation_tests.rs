@@ -1,7 +1,7 @@
 //! Integration test suite for NetHackED simulation engine.
 
 use nethacked_arena::{ActorRecord, ItemLocation, ItemRecord};
-use nethacked_core::engraving::EngravingMedium;
+use nethacked_core::engraving::{Engraving, EngravingMedium};
 use nethacked_core::Reply;
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{
@@ -884,10 +884,8 @@ fn test_elbereth_repels_monsters() {
     let mut sim = SimulationWorld::new_with_seed(112);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
 
-    sim.step_player_action(ActionAst::Engrave {
-        text: "Elbereth".into(),
-        medium: EngravingMedium::Burned,
-    });
+    let burned = Engraving::new("Elbereth", EngravingMedium::Burned);
+    sim.level.set_engraving(p_coord, burned);
 
     let mut m_coord = None;
     for d in Direction::all_compass() {

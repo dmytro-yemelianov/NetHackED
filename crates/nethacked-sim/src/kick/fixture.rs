@@ -171,7 +171,7 @@ impl SimulationWorld {
 
     /// C `disturb_grave(x, y)`: the ghoul of the grave at `at`, once.
     // C: engrave.c disturb_grave
-    fn disturb_grave(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
+    pub(crate) fn disturb_grave(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
         self.kick_says(KickLine::DisturbsUndead, events);
         if let Tile::Grave { disturbed, .. } = self.level.get_tile_mut(at) {
             *disturbed = true;

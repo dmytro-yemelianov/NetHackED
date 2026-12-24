@@ -187,7 +187,7 @@ fn apply_skills(w: &mut SimulationWorld, list: &Value) {
 /// The lists as the engine has them, written like the C line.
 pub(super) fn fields(w: &SimulationWorld, f: &mut Fields) {
     let spells: Vec<Value> = (w.spells.spl_book.iter())
-        .map(|s| json!([s.sp_id.0, s.sp_lev, s.sp_know]))
+        .map(|s| json!([s.sp_id.obj_index().c_otyp(), s.sp_lev, s.sp_know]))
         .collect();
     let tree = &w.hero.skills;
     let restricted = SkillLevel::Restricted;

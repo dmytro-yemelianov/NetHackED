@@ -16,6 +16,7 @@ pub mod dungeon;
 pub mod eat;
 pub mod elements;
 pub mod end;
+mod engrave;
 mod engulf;
 pub mod events;
 mod exercise;
@@ -127,6 +128,7 @@ mod wizard;
 pub mod world;
 pub mod worm;
 pub mod worn;
+mod write;
 
 pub use actions::items::{is_fake_amulet, is_real_amulet, normalize_wish_name};
 pub use attributes::{attr_text, Attr};

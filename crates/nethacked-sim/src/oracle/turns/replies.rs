@@ -1,12 +1,14 @@
 //! The answers C was given, as the engine's replies to its pending questions.
 
+use nethacked_arena::ItemId;
 use nethacked_core::Reply;
 use nethacked_data::object_tables::DEF_INV_ORDER;
 use nethacked_types::Coord;
 
 use crate::question::{
-    LootQuestion, LootStage, LootStep, MonsterQuestion, MusicStage, PendingQuestion, QuestionKind,
-    QuestionRow, TeleportQuestion, TeleportStage, TipQuestion, TipStage, UntrapStage,
+    LootQuestion, LootStage, LootStep, MagicAsk, MagicQuestion, MonsterQuestion, MusicStage,
+    PendingQuestion, QuestionKind, QuestionRow, TeleportQuestion, TeleportStage, TipQuestion,
+    TipStage, UntrapStage,
 };
 use crate::world::SimulationWorld;
 
@@ -20,17 +22,6 @@ pub(super) fn shop_reply<'a>(
         Some(PendingQuestion::Pay(q)) => q,
         Some(PendingQuestion::Loot(q)) => return Some(loot_reply(q, world, answers)),
         Some(PendingQuestion::Tip(q)) => return Some(tip_reply(q, answers)),
-        Some(
-            PendingQuestion::Trap(_)
-            | PendingQuestion::Feature(_)
-            | PendingQuestion::Candle(_)
-            | PendingQuestion::Climb(_),
-        ) => {
-            return Some(match answers.next().map(String::as_str) {
-                Some("yn y") => Reply::Yes,
-                _ => Reply::No,
-            });
-        }
         // C takes `a` only where it offers "all"
         Some(q) if asks_ynq(q) => return yes_no_quit(answers),
         Some(PendingQuestion::Monster(MonsterQuestion {
@@ -55,10 +46,22 @@ pub(super) fn shop_reply<'a>(
             let key = answers.next().and_then(|a| a.strip_prefix("yn "));
             return Some(key.map_or(Reply::Quit, |k| Reply::Text(k.into())));
         }
-        Some(PendingQuestion::Teleport(_)) => {
-            let yes = answers.next().is_some_and(|a| a == "yn y");
-            return Some(if yes { Reply::Yes } else { Reply::No });
+        Some(
+            PendingQuestion::Trap(_)
+            | PendingQuestion::Feature(_)
+            | PendingQuestion::Candle(_)
+            | PendingQuestion::Climb(_)
+            | PendingQuestion::Teleport(_),
+        ) => {
+            return Some(match answers.next().map(String::as_str) {
+                Some("yn y") => Reply::Yes,
+                _ => Reply::No,
+            });
         }
+        Some(PendingQuestion::Magic(MagicQuestion {
+            ask: MagicAsk::WriteWhat { paper, .. },
+            ..
+        })) => return Some(write_reply(*paper == ItemId::default(), answers)),
         Some(PendingQuestion::Position(_)) => return Some(position_reply(answers)),
         _ => return None,
     };
@@ -68,6 +71,13 @@ pub(super) fn shop_reply<'a>(
     let picked = |(_, r): &(usize, &QuestionRow)| letters.contains(r.letter);
     let rows = q.rows.iter().enumerate().filter(picked);
     Some(Reply::Picks(rows.map(|(i, _)| (i, 0)).collect()))
+}
+
+/// The paper by its letter, then what to write on it.
+fn write_reply<'a>(paper: bool, answers: &mut impl Iterator<Item = &'a String>) -> Reply {
+    let prefix = if paper { "yn " } else { "line " };
+    let typed = answers.next().and_then(|a| a.strip_prefix(prefix));
+    typed.map_or(Reply::Quit, |t| Reply::Text(t.into()))
 }
 
 /// C's getpos: the place it was given.
