@@ -4430,6 +4430,7 @@ fn test_player_nutrition_json_compat_and_negative() {
 fn quest_nemesis_kill_completes_for(role: &str, nemesis: &str, line: &str) {
     let mut sim = SimulationWorld::new_with_seed(889);
     sim.role_name = role.to_string();
+    sim.role_init();
     sim.quest_state.progress = nethacked_core::QuestProgress::Assigned;
     support_made::stand_at(&mut sim, "x-goal");
     let _ = sim.unpack_or_generate_level(sim.current_branch, sim.depth);

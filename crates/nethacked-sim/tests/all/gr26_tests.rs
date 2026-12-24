@@ -1,7 +1,10 @@
 //! Card Q1 of M6c: the repairs of the review of its first wave (GR26).
 
-use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
-use nethacked_sim::{ActionAst, EndHow, GameEvent, Killer, SimulationWorld, WornMask};
+use nethacked_data::mondata::{always_hostile, always_peaceful};
+use nethacked_data::{
+    CharacterConfig, ItemKindId as K, MonsterSound, MonsterSpeciesId as M, Prop, RoleId,
+};
+use nethacked_sim::{ActionAst, EndHow, GameEvent, Killer, Ruleset, SimulationWorld, WornMask};
 use nethacked_types::{Alignment, Coord, Direction, DoorState, MountState, Tile};
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
@@ -167,4 +170,32 @@ fn a_blind_hero_sees_what_the_opening_ground_takes() {
     let said = act(&mut w, ActionAst::Read(index));
     assert!(!w.arena.actors.contains_key(gnome), "{said:?}");
     assert!(said.iter().any(|l| l == "You drown the gnome."), "{said:?}");
+}
+
+/// GR26-9. Her role makes the species of her quest its own, in her world only, and a load again.
+// C: role.c role_init; restore.c restgamestate
+#[test]
+fn a_role_changes_her_quest_and_a_loaded_game_has_it_too() {
+    let config = |role, alignment| CharacterConfig {
+        role,
+        alignment,
+        ..Default::default()
+    };
+    let w = one_hero::with(1, config(RoleId::Tourist, Alignment::Neutral));
+    let rogue = one_hero::with(1, config(RoleId::Rogue, Alignment::Chaotic));
+    let saved = rogue.to_save_json().unwrap();
+    let rules = Ruleset::vanilla();
+    let loaded = SimulationWorld::from_save_json(&saved, rules, &rogue.ruleset_ref).unwrap();
+    let of = |w: &SimulationWorld, name: &str| w.ruleset.monster(name).unwrap().clone();
+    let thief = of(&w, "Master of Thieves");
+    assert_eq!(thief.msound, MonsterSound::Nemesis);
+    assert!(always_hostile(&thief) && thief.always_hostile && !always_peaceful(&thief));
+    assert!(thief.has_flag("wantsarti") && !thief.has_flag("close"));
+    for w in [&rogue, &loaded] {
+        let thief = of(w, "Master of Thieves");
+        assert_eq!((thief.msound, thief.maligntyp), (MonsterSound::Leader, -3));
+        assert!(always_peaceful(&thief) && thief.has_flag("close"));
+        assert_eq!(of(w, "thug").maligntyp, -3);
+    }
+    assert_eq!(rogue.ruleset, loaded.ruleset);
 }

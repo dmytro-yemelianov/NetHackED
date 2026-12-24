@@ -108,6 +108,7 @@ fn load(
     let mut world = base.clone();
     if let Some(role) = role {
         world.role_name = role.name.clone();
+        world.role_init(); // her nemesis, who brings the Bell
     }
     world.current_branch = BranchId::ALL[dnum as usize];
     world.depth = dlevel as usize;

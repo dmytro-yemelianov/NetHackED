@@ -87,15 +87,10 @@ impl SimulationWorld {
         // not modelled: dismount_steed (M7)
     }
 
-    /// C `mtmp->data->msound == MS_NEMESIS`; the engine also knows the
-    /// quest's nemesis by name (the Tourist's is an `MS_LEADER`).
+    /// C `mtmp->data->msound == MS_NEMESIS`: [`Self::role_init`] gives it to hers.
     fn is_nemesis(&self, mon: ActorId) -> bool {
-        let quest = nethacked_core::get_role_quest_config_or_default(&self.role_name);
-        let m = &self.arena.actors[mon];
-        m.name.eq_ignore_ascii_case(quest.nemesis_name)
-            || self
-                .mon_data(mon)
-                .is_some_and(|d| d.msound == MonsterSound::Nemesis)
+        let def = self.mon_data(mon);
+        def.is_some_and(|d| d.msound == MonsterSound::Nemesis)
     }
 
     /// C `nemdead()`: the first time her nemesis dies she is told.

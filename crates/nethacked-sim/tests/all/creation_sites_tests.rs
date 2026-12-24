@@ -206,9 +206,7 @@ fn a_wands_kill_leaves_the_same_corpse() {
 fn a_dead_nemesis_makes_no_artifact_of_the_quest() {
     let mut w = world(16);
     w.quest_state.progress = nethacked_core::QuestProgress::Assigned;
-    let id = dead(&mut w, M::JACKAL);
-    let nemesis = nethacked_core::get_role_quest_config_or_default(&w.role_name).nemesis_name;
-    w.arena.actors[id].name = nemesis.to_owned();
+    let id = dead(&mut w, M::LORD_SURTUR); // a Valkyrie's
     w.on_actor_killed(w.player_id, id, &mut Vec::new());
     let progress = w.quest_state.progress;
     assert_eq!(progress, nethacked_core::QuestProgress::NemesisDefeated);
