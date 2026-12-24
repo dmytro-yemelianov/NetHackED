@@ -17,8 +17,8 @@ The board of M6c is in the git history (`9fa47842`); its reports are in `~/.cach
 | P1 | gods | Opus | done | 80981add | wave 1 |
 | P2 | gods | Opus | done | 99dc2f58 | wave 1, after P1 |
 | W1 | wands | Opus | done | 47b689f4 | wave 1 |
-| Q1 | potions | Opus | running | | wave 1 |
-| G1 | potions | Opus | waits | | wave 1, after Q1 |
+| Q1 | potions | Opus | done | 35e15f1f | wave 1 |
+| G1 | potions | Opus | done | 77103c86 | wave 1, after Q1 |
 | C1 | form | Opus | done | 48a6454b | wave 1 |
 | B1 | form | Opus | running | | wave 1, after C1 and W1; the ball follows her, the clock, the last fields |
 | F1 | surface | Sonnet | waits | | wave 2 |

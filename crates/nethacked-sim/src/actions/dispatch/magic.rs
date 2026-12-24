@@ -40,12 +40,15 @@ impl SimulationWorld {
             ActionAst::Apply(_) if self.check_capacity(events) => {}
             ActionAst::Apply(idx) => events.extend(self.handle_apply(idx)),
             ActionAst::Dip { item_index, potion } => self.dodip(item_index, potion, menu, events),
-            // not ported: spelleffects, dojump, dovspell (S1), doengrave
-            // with an object (G1)
-            ActionAst::CastAt { .. }
-            | ActionAst::Jump
-            | ActionAst::KnownSpells
-            | ActionAst::EngraveWith { .. } => {}
+            ActionAst::EngraveWith { item_index, text } => {
+                let Some(&stylus) = self.invent().get(item_index) else {
+                    return;
+                };
+                let took = self.doengrave(Some(stylus), &text, events);
+                self.command_time(took);
+            }
+            // not ported: spelleffects, dojump, dovspell (S1)
+            ActionAst::CastAt { .. } | ActionAst::Jump | ActionAst::KnownSpells => {}
             ActionAst::BreakWand(index) => {
                 if let Some(&wand) = self.invent().get(index) {
                     self.do_break_wand(wand, events);

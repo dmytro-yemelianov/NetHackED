@@ -4,14 +4,13 @@
 //! still wanted.
 
 use nethacked_core::Reply as Said;
-use nethacked_i18n::Messages;
+use nethacked_sim::question::GetobjOk;
 use nethacked_sim::{ActionAst, SimulationWorld};
-use nethacked_types::ItemClass;
 
 use super::Arm;
 use crate::command::{refuse, Answer, Plan, Prompt, PromptKind, Reply};
 use crate::filters;
-use crate::getobj::{carried, Answers, Fit, ItemQuery};
+use crate::getobj::{ask_item, carried_ids, Answers, Fit, ItemPick, ItemQuery};
 use crate::messages::step_messages;
 use crate::session::AgentSession;
 
@@ -20,17 +19,22 @@ const DIP: ItemQuery = ItemQuery {
     fit: dip_ok,
     gold: Fit::Exclude,
     prompt_always: true,
-    // not modelled: `-`, the hands (dip_hands_ok, M7)
-    hands: Fit::Exclude,
+    hands: Fit::Downplay, // offered when slippery, by `dip`
     allow_count: false,
 };
 
 // C: potion.c dip_ok
 fn dip_ok(w: &SimulationWorld, index: usize) -> Fit {
-    match carried(w, index) {
-        Some(item) if item.class == ItemClass::Coin => Fit::Exclude,
-        // not modelled: inaccessible_equipment (M7)
-        _ => Fit::Suggest,
+    fit(w.dip_ok(carried_ids(w).get(index).copied()))
+}
+
+/// The engine's answer of `dip_ok` and `dip_hands_ok`.
+fn fit(ok: GetobjOk) -> Fit {
+    match ok {
+        GetobjOk::Suggest => Fit::Suggest,
+        GetobjOk::Downplay => Fit::Downplay,
+        GetobjOk::ExcludeSelectable => Fit::Inaccess,
+        GetobjOk::Exclude => Fit::Exclude,
     }
 }
 
@@ -48,16 +52,24 @@ impl AgentSession {
 
     // C: potion.c dodip
     pub(super) fn dip(&self, answers: &mut Answers) -> Arm {
-        let item_index = self.pick("dip", &DIP, answers)?;
-        let probe = ActionAst::Dip {
-            item_index: Some(item_index),
-            potion: None,
+        let hands = fit(self.world().dip_hands_ok(None));
+        let item_index = match ask_item(self, "dip", &ItemQuery { hands, ..DIP }, answers)? {
+            ItemPick::Index(index) | ItemPick::Count(index, _) => Some(index),
+            ItemPick::Hands => None,
+            ItemPick::Purse(_) => return Err(refuse("")),
         };
-        match self.at_feature("dip", probe, answers)? {
-            Some(steps) => Ok(queue(steps)),
-            // not modelled: the potion to dip into, `getobj` of dodip (M7)
-            None => Err(refuse(Messages::not_yet(self.world().locale))),
+        let probe = |potion| ActionAst::Dip { item_index, potion };
+        if let Some(steps) = self.at_feature("dip", probe(None), answers)? {
+            return Ok(queue(steps));
         }
+        // asked of a copy: C has her look at the object as it names it
+        let verb = self.world().clone().dip_into_verb(item_index);
+        let into = ItemQuery {
+            verb: &verb,
+            ..filters::DRINK
+        };
+        let potion = self.pick("dip_into", &into, answers)?;
+        Ok(Plan::Act(probe(Some(potion))))
     }
 
     /// The engine's questions that `probe` raises, each asked as a yes or no.

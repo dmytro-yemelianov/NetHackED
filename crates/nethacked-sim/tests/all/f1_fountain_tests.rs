@@ -22,7 +22,7 @@ use rand_chacha::ChaCha8Rng;
 use walk::{at, drop_at, give, grant, room, set_trap, spawn, HERO};
 
 /// The traces that agree to their end; "dig-fountain" is in `dig_tests`.
-const AGREE: [&str; 10] = [
+const AGREE: [&str; 12] = [
     "fountain-kick",
     "sink-kick",
     "fountain-dip",
@@ -32,18 +32,18 @@ const AGREE: [&str; 10] = [
     "fountain-drink-4",
     "fountain-drink-5",
     "fountain-levitate",
+    "sink-dip",
+    "sink-wash",
     "sink-drink-3",
 ];
 
 /// A trace that stops: the commands that agree, a word of the difference, its owner.
 type Stop = (&'static str, usize, &'static str, &'static str);
 
-const STOPS: [Stop; 5] = [
-    ("sink-dip", 0, "exercise attrib.c:509", "M7: potionbreathe"),
+const STOPS: [Stop; 3] = [
     ("sink-drink-1", 0, "C made 2 draws", "M7: vomit"),
     ("sink-drink-2", 2, "C made 1 draws", "M8: can_make_bones"),
     ("sink-ring", 0, "dosinkring do.c:649", "M7: dosinkring"),
-    ("sink-wash", 0, "C made 3 draws", "M7: dip_ok, her hands"),
 ];
 
 #[test]

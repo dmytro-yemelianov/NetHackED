@@ -45,9 +45,11 @@ impl SimulationWorld {
     // C: monmove.c onscary
     fn elbereth_guards(&self, c: Coord, m: &ActorRecord) -> bool {
         // sengr_at is strict here: the whole text, in any letter case
-        // not modelled: an engraving not finished yet (engr_time, M7)
+        let moves = self.scheduler.turn as i64;
         let ep = self.level.get_engraving(c).filter(|e| {
-            e.medium != EngravingMedium::Headstone && e.text.eq_ignore_ascii_case("Elbereth")
+            e.medium != EngravingMedium::Headstone
+                && e.engr_time <= moves
+                && e.text.eq_ignore_ascii_case("Elbereth")
         });
         let Some(ep) = ep else {
             return false;

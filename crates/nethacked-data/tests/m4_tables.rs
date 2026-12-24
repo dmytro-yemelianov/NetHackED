@@ -217,32 +217,9 @@ fn light_and_meat_are_cs_kinds_not_words_in_a_name() {
 }
 
 #[test]
-fn alchemy_and_wand_explosions_ask_the_kind() {
-    use nethacked_data::{mix_alchemy, wand_explode_die_size};
+fn wand_explosions_ask_the_kind() {
+    use nethacked_data::wand_explode_die_size;
     use ItemKindId as K;
-    // potion.c mixtype: only POT_HEALING with POT_SPEED makes extra healing, in either order;
-    // the old word test took "extra healing" and "full healing" for "healing" too
-    assert_eq!(
-        mix_alchemy(Some(K::POT_HEALING), Some(K::POT_SPEED)),
-        Some(K::POT_EXTRA_HEALING)
-    );
-    assert_eq!(
-        mix_alchemy(Some(K::POT_SPEED), Some(K::POT_HEALING)),
-        Some(K::POT_EXTRA_HEALING)
-    );
-    assert_eq!(
-        mix_alchemy(Some(K::POT_EXTRA_HEALING), Some(K::POT_SPEED)),
-        None
-    );
-    assert_eq!(
-        mix_alchemy(Some(K::POT_FULL_HEALING), Some(K::POT_SPEED)),
-        None
-    );
-    assert_eq!(
-        mix_alchemy(Some(K::POT_SPEED), Some(K::POT_WATER)),
-        Some(K::POT_WATER)
-    );
-    assert_eq!(mix_alchemy(None, Some(K::POT_WATER)), None);
     // read.c wand_explode: the die size by otyp
     assert_eq!(wand_explode_die_size(Some(K::WAN_WISHING)), 12);
     assert_eq!(wand_explode_die_size(Some(K::WAN_DEATH)), 10);

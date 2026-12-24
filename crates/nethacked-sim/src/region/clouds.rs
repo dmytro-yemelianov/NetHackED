@@ -189,7 +189,7 @@ impl SimulationWorld {
 
     /// C `Half_gas_damage`: a damp or wet towel round her head.
     // C: youprop.h Half_gas_damage
-    fn half_gas_damage(&self) -> bool {
+    pub(crate) fn half_gas_damage(&self) -> bool {
         let ublindf = self.worn.ublindf;
         ublindf
             .is_some_and(|o| self.otyp(o) == Some(K::TOWEL) && self.arena.items[o].enchantment > 0)

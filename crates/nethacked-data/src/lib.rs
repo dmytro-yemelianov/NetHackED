@@ -60,9 +60,8 @@ pub mod u_init;
 pub use engrave_tables::RUBOUTS;
 pub use items::{
     create_item_record, get_item_archetype, initial_wand_charges, item_archetype_by_name,
-    item_descr, item_skill, item_skill_id, mix_alchemy, objclass, objclass_of,
-    wand_explode_die_size, ItemArchetype, ItemKindId, Material, ObjClass, ObjIdx, WandDir,
-    ITEM_CATALOG,
+    item_descr, item_skill, item_skill_id, objclass, objclass_of, wand_explode_die_size,
+    ItemArchetype, ItemKindId, Material, ObjClass, ObjIdx, WandDir, ITEM_CATALOG,
 };
 pub use monsters::{
     create_ghost_record, create_monster_record, get_monster_species, monster_archetype_by_name,

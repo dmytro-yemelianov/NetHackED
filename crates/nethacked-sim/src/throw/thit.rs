@@ -11,6 +11,7 @@ use crate::actions::equipment::resolve_item_def;
 use crate::events::GameEvent;
 use crate::makemon::STRAT_WAITMASK;
 use crate::mon_types::DogFood;
+use crate::potion::POTHIT_HERO_THROW;
 use crate::uhitm::Hmon;
 use crate::weapon::{ammo_and_launcher, is_ammo, is_missile, is_weptool, Target, WeaponObj};
 use crate::world::{say, SimulationWorld};
@@ -33,8 +34,7 @@ impl SimulationWorld {
     /// the hero is inside is hit for sure. Returns whether the object is
     /// gone. Not modelled: the quest leader catching the quest artifact
     /// (M7); the heavy iron ball and a boulder (`hmon_hitmon_misc_obj`, M7); eggs, cream pies
-    /// and venom (`hmon_hitmon_misc_obj` on a non-weapon: objects, M7); a potion's
-    /// `potionhit` (M7); `passive_obj` (U-20); `cutworm` (U-08).
+    /// and venom (`hmon_hitmon_misc_obj` on a non-weapon: objects, M7); `passive_obj` (U-20); `cutworm` (U-08).
     // C: dothrow.c thitmonst
     pub(crate) fn thitmonst(
         &mut self,
@@ -87,8 +87,7 @@ impl SimulationWorld {
             self.arena.destroy_item(obj);
             return true;
         } else if wobj.class == ItemClass::Potion && (guaranteed_hit || dex > self.rnd(25) as i32) {
-            // not modelled: potionhit (M7); the potion is used up
-            self.arena.destroy_item(obj);
+            self.potionhit(mon, obj, POTHIT_HERO_THROW, events);
             return true;
         } else {
             return self.thrown_treat(mon, &wobj, &defender, guaranteed_hit, shot, events);

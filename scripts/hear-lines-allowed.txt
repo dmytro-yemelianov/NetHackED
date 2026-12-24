@@ -6,3 +6,4 @@ crates/nethacked-sim/src/shk/bill/stolen.rs | stolen_value | thief_scream  # C: 
 crates/nethacked-sim/src/mkmaze/bubbles.rs | fumaroles | hear_a_whoosh  # C's Norep("You hear a %swhoosh!") after its own test of Deaf alone (mkmaze.c fumaroles)
 crates/nethacked-sim/src/identify/openit.rs | opens_door | explosion_of_a_door  # C openone tests Deaf alone: "You %s an explosion!" is no You_hear (R1)
 crates/nethacked-sim/src/actions/religion/prayer.rs | prayer_done | diabolical_laughter  # C: pray.c:2283 tests Deaf alone: You("%s diabolical laughter") is no You_hear
+crates/nethacked-sim/src/lock/work.rs | chest_shatter_msg | box_bottle_shatters  # Q1: C prints it by You("hear %s shatter!"), lock.c:1283, which no deafness stops

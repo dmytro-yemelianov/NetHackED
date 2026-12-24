@@ -163,7 +163,7 @@ impl SimulationWorld {
 
     /// C `fingers_or_gloves(TRUE)`: "gloves" or "gauntlets", else "fingers".
     // C: do_wear.c fingers_or_gloves
-    pub(super) fn fingers_or_gloves(&self) -> String {
+    pub(crate) fn fingers_or_gloves(&self) -> String {
         match self.worn.uarmg {
             Some(uarmg) => self.gloves_simple_name(Some(uarmg)).into(),
             None => makeplural(self.body_part(self.player_id, Part::Finger)),

@@ -6,7 +6,6 @@ use crate::world::SimulationWorld;
 
 // The stubs of M7, by the card that ports them.
 mod c1;
-mod g1;
 mod q1;
 mod s1;
 mod w1;

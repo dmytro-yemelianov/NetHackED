@@ -64,6 +64,12 @@ fn magic_traces() -> Vec<String> {
 
 /// The lines of the trace's script.
 fn script(name: &str) -> Vec<String> {
+    let script = scenario(name, "script");
+    script.lines().map(|l| l.trim().to_string()).collect()
+}
+
+/// The scenario's file `ext`; "" if there is none.
+fn scenario(name: &str, ext: &str) -> String {
     let scripts = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../scripts/oracle/scenarios"
@@ -72,9 +78,23 @@ fn script(name: &str) -> Vec<String> {
         Some((stem, run)) if run.bytes().all(|b| b.is_ascii_digit()) => stem,
         _ => name,
     };
-    let script = std::fs::read_to_string(format!("{scripts}/{stem}.script"));
-    let script = script.unwrap_or_default();
-    script.lines().map(|l| l.trim().to_string()).collect()
+    std::fs::read_to_string(format!("{scripts}/{stem}.{ext}")).unwrap_or_default()
+}
+
+/// `gl.lastinvnr`, which no line tells: the letter of the last object that
+/// the setup gave her, or the new game's if it gave none.
+// C: invent.c assigninvlet
+fn last_letter(name: &str, w: &mut SimulationWorld) {
+    let pack = w.invent().into_iter();
+    let last = pack.max_by_key(|id| w.arena.items[*id].obj.o_id);
+    let letter = last.map(|id| w.inv_letter(id));
+    if let Some(l) = letter.filter(|_| scenario(name, "lua").contains("giveobj")) {
+        match l {
+            'a'..='z' => w.lastinvnr = l as u8 - b'a',
+            'A'..='Z' => w.lastinvnr = l as u8 - b'A' + 26,
+            _ => {}
+        }
+    }
 }
 
 /// The types of what she carries, known without the exercise C gave before
@@ -120,6 +140,7 @@ fn before_the_log(name: &str, w: &mut SimulationWorld) {
         w.progress.last_reported_encumbrance = w.hero_encumbrance();
     }
     discover_worn(w);
+    last_letter(name, w);
 }
 
 /// The trace of a priest, whose gods are those of a role that C drew before the log: no line

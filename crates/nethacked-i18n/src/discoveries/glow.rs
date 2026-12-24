@@ -1,11 +1,11 @@
 //! The texts of an object that glows, vibrates or evaporates: C `wield.c`
 //! `chwepon`, `read.c` `seffect_enchant_armor`, `recharge` and
-//! `wand_explode`, `potion.c` `H2Opotion_dip` and `strange_feeling`. `who` is
+//! `wand_explode`, `potion.c` `strange_feeling`. `who` is
 //! C's `Yobjnam2` or `Yname2` without its verb, `plural` C's `is_plural`.
 //!
 //! Not modelled: `hcolor`'s random color when hallucinating (M7).
 
-use nethacked_types::{Buc, Locale};
+use nethacked_types::Locale;
 
 use crate::grammar::otense;
 use crate::Messages;
@@ -329,26 +329,5 @@ impl Messages {
             Locale::En => format!("{who} vibrates violently and explodes!"),
             Locale::Uk => format!("{who} шалено вібрує й вибухає!"),
         }
-    }
-
-    /// C `H2Opotion_dip` (potion.c): the glow of an object whose
-    /// curse or blessing changes from `old` to `new`.
-    pub fn dipped_glows(
-        who: &str,
-        plural: bool,
-        old: Buc,
-        new: Buc,
-        locale: Locale,
-    ) -> Option<String> {
-        let (en, uk) = match (old, new) {
-            (_, Buc::Blessed) => ("with a light blue aura", "блакитною аурою"),
-            (_, Buc::Cursed) => ("with a black aura", "чорною аурою"),
-            (Buc::Cursed, Buc::Uncursed) => ("amber", "бурштиновим"),
-            (_, Buc::Uncursed) => ("brown", "коричневим"),
-        };
-        (old != new).then(|| match locale {
-            Locale::En => format!("{who} {} {en}.", otense(plural, "glow")),
-            Locale::Uk => format!("{who} світиться {uk}."),
-        })
     }
 }

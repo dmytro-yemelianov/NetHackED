@@ -66,6 +66,7 @@ pub use monster_lines::{
 };
 pub use monster_lines::{BridgeFate, BridgeSound}; // the drawbridge (M6c B1)
 pub use monster_lines::{CastLine, InsectsSeen, SpellAim};
+pub use monster_lines::{CrashOn, DipGlow, PotionLine, PotionOnMon}; // potions (M7a Q1)
 pub use monster_lines::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
 pub use monster_lines::{DipLine, FountainLine}; // fountains (F1)
 pub use monster_lines::{DoorChange, Draft, Hearing, InLava, Locks, Sense, Stop};
@@ -73,11 +74,13 @@ pub use monster_lines::{DoorLoss, Escape, Healed, MuseSound, ZhituLine};
 pub use monster_lines::{DoorMagic, Fleshier, LitField, Revealed, Shatters}; // zaps (M7a W1)
 pub use monster_lines::{Element, Erosion, Holder, OnFire};
 pub use monster_lines::{Endearment, Environ, NightLine, TakeOffWhy};
+pub use monster_lines::{EngraveLine, MarkerLine, Paper, Script, WandWrites}; // engraving (M7a G1)
 pub use monster_lines::{ForYou, Honorific, PriceFor, UsageFee};
 pub use monster_lines::{
     Futile, GrabTarget, HiddenUnder, HitVerb, Lunge, MimicLook, MmVerb, Smile, SwingVerb, WildMiss,
 };
 pub use monster_lines::{GodRoar, GuardSays, PriestThanks, VaultLine};
+pub use monster_lines::{LessWorn, PotionDipLine}; // dipping (M7a Q1)
 pub use monster_lines::{LevelSound, MonDoes, MonSays, VaultSound};
 pub use monster_lines::{MonLeavesBy, SurfaceBy, TeleLack};
 pub use monster_lines::{MonSelfTouch, SelfTouch, Warmth};

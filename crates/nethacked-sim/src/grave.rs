@@ -4,13 +4,11 @@
 use nethacked_data::epitaphs::{EPITAPHS, FILECHUNKSIZE};
 use nethacked_types::{Coord, Tile};
 
+use crate::engrave::HEADSTONE;
 use crate::world::SimulationWorld;
 
 /// C `MD_PAD_RUMORS` (global.h).
 pub(crate) const MD_PAD_RUMORS: usize = 60;
-
-/// C `HEADSTONE` (engrave.h).
-const HEADSTONE: i32 = 6;
 
 /// C `get_rnd_line(fh, buf, bufsiz, rng, startpos, endpos, padlength)`: the
 /// line after the one `rng` lands in, without its padding. `lines` are the

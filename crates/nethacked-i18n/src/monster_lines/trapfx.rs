@@ -38,7 +38,7 @@ fn a_your_cap(madeby_u: bool) -> &'static str {
 
 /// The Ukrainian name of a part of `mbodypart`'s that the traps speak of, in
 /// the accusative.
-fn part_uk(part: &str) -> &str {
+pub(super) fn part_uk(part: &str) -> &str {
     match part {
         "head" => "голову",
         "arm" => "руку",

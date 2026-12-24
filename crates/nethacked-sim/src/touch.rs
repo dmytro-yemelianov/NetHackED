@@ -59,7 +59,7 @@ impl SimulationWorld {
     }
 
     /// C `mdef->data` as a species: the hero's form or the monster's.
-    fn form_of(&self, mon: ActorId) -> Option<usize> {
+    pub(crate) fn form_of(&self, mon: ActorId) -> Option<usize> {
         if mon == self.player_id {
             return self
                 .youmonst_data()

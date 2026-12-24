@@ -1,7 +1,7 @@
 //! Integration test suite for NetHackED simulation engine.
 
 use nethacked_arena::{ActorRecord, ItemLocation, ItemRecord};
-use nethacked_core::engraving::EngravingMedium;
+use nethacked_core::engraving::{Engraving, EngravingMedium};
 use nethacked_core::Reply;
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{
@@ -742,15 +742,14 @@ fn test_boh_explosion_leaves_no_orphaned_contents() {
 
 #[test]
 fn test_water_dipping() {
-    use nethacked_types::WaterType;
     let mut sim = SimulationWorld::new_with_seed(107);
     let weapon = sim.arena.spawn_item(create_item_record(
         ItemKindId::LONG_SWORD,
         ItemLocation::CarriedBy(sim.player_id),
-        Buc::Cursed,
+        Buc::Uncursed,
     ));
 
-    let holy = water_potion(&mut sim, WaterType::Holy);
+    let holy = water_potion(&mut sim, Buc::Blessed);
     let carried = sim.arena.items_carried_by(sim.player_id);
     let idx = carried.iter().position(|&id| id == weapon).unwrap();
     let into = carried.iter().position(|&id| id == holy).unwrap();
@@ -882,10 +881,8 @@ fn test_elbereth_repels_monsters() {
     let mut sim = SimulationWorld::new_with_seed(112);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
 
-    sim.step_player_action(ActionAst::Engrave {
-        text: "Elbereth".into(),
-        medium: EngravingMedium::Burned,
-    });
+    let burned = Engraving::new("Elbereth", EngravingMedium::Burned);
+    sim.level.set_engraving(p_coord, burned);
 
     let mut m_coord = None;
     for d in Direction::all_compass() {
@@ -1659,39 +1656,6 @@ fn enchant_at_safe_limit_never_evaporates() {
         assert_eq!(armor.enchantment, 4);
         assert_eq!(armor.buc, Buc::Uncursed);
     }
-}
-
-#[test]
-fn test_alchemy_potion_mixing() {
-    let mut sim = SimulationWorld::new_with_seed(42);
-
-    let pot_heal = sim.arena.spawn_item(create_item_record(
-        ItemKindId::POT_HEALING,
-        ItemLocation::CarriedBy(sim.player_id),
-        Buc::Uncursed,
-    ));
-    let pot_speed = sim.arena.spawn_item(create_item_record(
-        ItemKindId::POT_SPEED,
-        ItemLocation::CarriedBy(sim.player_id),
-        Buc::Uncursed,
-    ));
-
-    let carried = sim.arena.items_carried_by(sim.player_id);
-    let heal_idx = carried.iter().position(|&id| id == pot_heal).unwrap();
-    let speed_idx = carried.iter().position(|&id| id == pot_speed).unwrap();
-
-    let events = sim.handle_dip_potion(speed_idx, heal_idx);
-    assert!(events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.starts_with("The mixture looks "))
-    ));
-    assert_eq!(
-        sim.arena.items.get(pot_heal).unwrap().name,
-        "potion of extra healing"
-    );
-    assert!(
-        sim.arena.items.get(pot_speed).is_none(),
-        "Reagent potion must be consumed"
-    );
 }
 
 #[test]
@@ -2573,7 +2537,6 @@ fn test_bones_file_generation_and_ghost_encounter() {
 
 #[test]
 fn test_potion_dilution_and_water_transformation() {
-    use nethacked_types::WaterType;
     let mut sim = SimulationWorld::new_with_seed(42);
     let potion = sim.arena.spawn_item(create_item_record(
         ItemKindId::POT_EXTRA_HEALING,
@@ -2581,44 +2544,42 @@ fn test_potion_dilution_and_water_transformation() {
         Buc::Uncursed,
     ));
 
-    let plain = water_potion(&mut sim, WaterType::Plain);
-    let holy = water_potion(&mut sim, WaterType::Holy);
-    let carried = sim.arena.items_carried_by(sim.player_id);
-    let idx = carried.iter().position(|&id| id == potion).unwrap();
-    let into = |want| carried.iter().position(|&id| id == want);
-    let (into_plain, into_holy) = (into(plain), into(holy));
-
-    // Dilute Extra Healing -> Healing
-    let events1 = sim.step_player_action(ActionAst::Dip {
-        item_index: Some(idx),
-        potion: into_plain,
-    });
-    assert!(events1.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.ends_with(" potion dilutes."))
-    ));
-    assert_eq!(
-        sim.arena.items.get(potion).unwrap().name,
-        "potion of healing"
-    );
-
-    // Dilute Healing -> Water
-    let events2 = sim.step_player_action(ActionAst::Dip {
-        item_index: Some(idx),
-        potion: into_plain,
-    });
-    assert!(events2
-        .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.ends_with(" dilutes."))));
-    assert_eq!(sim.arena.items.get(potion).unwrap().name, "potion of water");
-
-    // Dip Water into Holy Water -> Holy Water (Blessed)
-    let _events3 = sim.step_player_action(ActionAst::Dip {
-        item_index: Some(idx),
-        potion: into_holy,
-    });
-    // C's otyp stays POT_WATER
-    assert_eq!(sim.arena.items.get(potion).unwrap().name, "potion of water");
-    assert_eq!(sim.arena.items.get(potion).unwrap().buc, Buc::Blessed);
+    // C trap.c water_damage: diluted, then water; and each dip uses up its potion
+    for (water, line, name, buc) in [
+        (
+            Buc::Uncursed,
+            " potion dilutes.",
+            "potion of extra healing",
+            Buc::Uncursed,
+        ),
+        (
+            Buc::Uncursed,
+            " dilutes further.",
+            "potion of water",
+            Buc::Uncursed,
+        ),
+        (
+            Buc::Blessed,
+            " with a light blue aura.",
+            "potion of water",
+            Buc::Blessed,
+        ),
+    ] {
+        let into = water_potion(&mut sim, water);
+        let index = |id| sim.invent().iter().position(|&i| i == id);
+        let (item_index, potion_index) = (index(potion), index(into));
+        let events = sim.step_player_action(ActionAst::Dip {
+            item_index,
+            potion: potion_index,
+        });
+        let said =
+            |e: &GameEvent| matches!(e, GameEvent::LogMessage { text } if text.ends_with(line));
+        assert!(events.iter().any(said), "{line}: {events:?}");
+        let item = &sim.arena.items[potion];
+        assert_eq!((item.name.as_str(), item.buc), (name, buc));
+        assert!(!sim.arena.items.contains_key(into));
+        sim.step_player_action(ActionAst::Answer(Reply::Quit)); // "Call a clear potion:"
+    }
 }
 
 #[test]
@@ -3209,6 +3170,8 @@ fn test_quest_nemesis_boss_fight_and_completion() {
         .filter_map(|(from, to)| Some((to, portal.step(from)?)));
     let (to, beside) = ways.find(|&(_, c)| sim.level.is_passable(c)).unwrap();
     sim.arena.actors[hero].coord = beside;
+    // the look of the potion that a giant's throw broke on her: "Call a fizzy potion:"
+    sim.step_player_action(ActionAst::Answer(Reply::Quit));
 
     let ascend_events = sim.step_player_action(ActionAst::Move(to));
     assert!(ascend_events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == "As you approach, the Norn rises and touches the Orb of Fate.")));
@@ -5235,16 +5198,8 @@ fn test_shop_buy_price_c_get_cost() {
     assert_eq!(cost(&tourist), scaled(4, 3));
 }
 
-/// A carried potion of `water`, to dip into.
-fn water_potion(
-    w: &mut SimulationWorld,
-    water: nethacked_types::WaterType,
-) -> nethacked_arena::ItemId {
-    let buc = match water {
-        nethacked_types::WaterType::Holy => nethacked_types::Buc::Blessed,
-        nethacked_types::WaterType::Unholy => nethacked_types::Buc::Cursed,
-        nethacked_types::WaterType::Plain => nethacked_types::Buc::Uncursed,
-    };
+/// A carried potion of water, `buc`, to dip into.
+fn water_potion(w: &mut SimulationWorld, buc: nethacked_types::Buc) -> nethacked_arena::ItemId {
     w.arena.spawn_item(nethacked_data::create_item_record(
         nethacked_data::ItemKindId::POT_WATER,
         nethacked_arena::ItemLocation::CarriedBy(w.player_id),

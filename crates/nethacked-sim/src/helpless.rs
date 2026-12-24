@@ -112,6 +112,8 @@ pub enum MultiReason {
     ParalyzedByAMonster,
     /// potion.c peffect_paralysis and potionbreathe, a potion of paralysis.
     FrozenByAPotion,
+    /// potion.c potionbreathe and peffect_sleeping: the vapors of sleep.
+    SleepingOffADraught,
     /// trap.c chest_trap, a trapped box's paralysis.
     FrozenByATrap,
     /// pickup.c use_container, a trapped box.
@@ -159,6 +161,7 @@ impl MultiReason {
             MultiReason::TakingOffClothes => "taking off clothes",
             MultiReason::ParalyzedByAMonster => "paralyzed by a monster",
             MultiReason::FrozenByAPotion => "frozen by a potion",
+            MultiReason::SleepingOffADraught => "sleeping off a magical draught",
             MultiReason::FrozenByATrap => "frozen by a trap",
             MultiReason::OpeningAContainer => "opening a container",
             MultiReason::TippingAContainer => "tipping a container",

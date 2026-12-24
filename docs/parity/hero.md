@@ -143,12 +143,12 @@ Context: player actions are represented by `ActionAst` (`core/ast.rs`). Hero sta
 | Traps on entry | hack.c:spoteffects (3312) | ✅ PRESENT | `sim/trap/dotrap.rs` `dotrap` | See the traps audit |
 | Engraving wipe on movement | hack.c:u_wipe_engr / engrave.c:wipe_engr_at (272) | 🟡 PARTIAL | `sim/run/squares.rs` `maybe_smudge_engr`: a step wears the engravings of both its squares, as in domove (R1) | the other callers of u_wipe_engr (a hit taken, a blow struck) |
 | **Engraving and Elbereth (engrave.c)** | | | | |
-| Engrave command with media (dust, burn, carve) | engrave.c:doengrave (962), make_engr_at (409) | 🟡 PARTIAL | sim/actions/engrave.rs:9-38: medium chosen freely by the caller; no wand/athame/tool requirement, always 1 action | Burned Elbereth for free with no wand |
+| Engrave command with media (dust, burn, carve) | engrave.c:doengrave (962), make_engr_at (409) | 🟡 PARTIAL | `sim/engrave.rs` `doengrave`; `sim/engrave/work.rs` `engrave`; `engrave_tests` | The medium follows from the stylus; it takes C's turns, dulls weapons, and a monster interrupts it. open: "Do you want to add to the current engraving?" is not asked, she always adds |
 | Elbereth scaring rules | monmove.c:onscary (240-302) | 🟡 PARTIAL | core/engraving.rs:68-110; sim/monsters.rs:324; Gehennom/endgame suppression and minion immunity not modelled (doc comment) | Elbereth works in Gehennom, where it should not |
 | Elbereth erased when the hero attacks on it | engrave.c / uhitm.c (5.0 erase on attack) | ❌ MISSING | sim/combat.rs: no engraving wipe (only a comment at 347) | Fight forever from an Elbereth square |
 | Reading engravings | engrave.c:read_engr_at (319) | ✅ PRESENT | `sim/pickup/here.rs` `read_engr_at`, called where C's `look_here` and `pickup` call it (`sim/invent/here.rs`) | Works |
 | Random engravings / headstones | engrave.c:random_engraving (52) | ❔ UNSURE | headstone in agent/bones only | Minor |
-| Engraving degradation on engrave with fingers | engrave.c wipeout_text | 🟡 PARTIAL | `sim/actions/wipeout.rs` `wipeout_text` | A text wears by its characters, as C's wipeout_text does; an engraving's medium holds no counter. open: not compared with C for engraving with fingers in this card |
+| Engraving degradation on engrave with fingers | engrave.c wipeout_text | ✅ PRESENT | `sim/engrave/work.rs` `mix_up_engraving`; `tests/oracle/magic/G1.tsv` | Letters written in dust or blood go wrong one time in 25, and an impaired hero spoils more. |
 | **Artifacts (artifact.c)** | | | | |
 | Artifact damage bonus (spec_dbon) | artifact.c:spec_dbon (1091), spec_applies (1009) | 🟡 PARTIAL | core/artifacts_wands.rs:11-38 flat bonuses (e.g. Mjollnir +12, Tsurugi +16) instead of d(n) vs a target type | Artifacts are generically strong; not target-specific |
 | Artifact to-hit (spec_abon) | artifact.c:spec_abon (1076) | ❌ MISSING | no match | n/a |

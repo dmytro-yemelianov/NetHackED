@@ -7,26 +7,25 @@ use nethacked_core::{
     calculate_damage, calculate_encumbrance, calculate_malign, calculate_summon_count,
     calculate_tournament_score, can_detect_monster, cast_spell, choose_pet_goal, consult_leader,
     corrupt_buc_on_death, create_ghost_hp, decide_tactical_action, destroy_drawbridge,
-    dilute_potion, dip_water, dmgval, enchant_armor, enchant_weapon, feed_pet, find_ac,
-    hero_damage_after_ac, hunger_of_nutrition, hunger_tier, interact_with_occupant,
-    is_elbereth_ward_active, is_hero_eligible_for_quest, is_hp_critical, is_valid_bones_level,
-    luck_decay_period, mana_cost, mattacku_die, mbag_explodes, melee_damage, mhitm_to_hit,
-    monster_attack_damage, monster_attack_hits, monster_hit_damage, monster_to_hit_value,
-    onscary_exempt, peace_minded, pet_tile_steppable, pick_up_quest_artifact,
-    priest_donation_outcome, priest_donation_quan, priest_suggested_donation, priest_uncurse,
-    promote_pet, protection_purchase_count, protection_purchase_step, quest_progress_rank,
-    recharge_wand, reflect, resisted, resolve_breath_damage, resolve_gaze,
-    return_to_leader_with_artifact, sell_price, step_luck_decay, step_ray, swap_displacement,
-    tick_light_fuel, tick_prayer_timeout, to_hit_value, toggle_drawbridge, uncurse,
-    weapon_damage_die, zap_hit, zap_wand, Alignment, ArtifactLocation, BagCheckItem, BagCheckKind,
-    BeamRay, BreathType, Buc, Combatant, Coord, DilutionState, DonationOutcome, DoorState,
-    DrawbridgeState, DrawbridgeTransition, DungeonDepth, EnchantOutcome, EncumbranceTier,
-    Engraving, EngravingMedium, FormStats, GazeEffect, GazeType, HeroInteraction,
-    HeroQuestEligibility, Intrinsics, LightSource, MetricState, PeaceMindedInput, PetFamily,
-    PetGoal, PetSpeciesTier, PolyEntity, QuestProgress, QuestState, RechargeResult, SchedulerState,
-    SpellKind, StepAction, StepResult, SurfaceOrientation, TacticalAction, TacticalContext, Tile,
-    Velocity, WandCharges, WaterType, MAX_DIVINE_PROTECTION, NORMAL_SPEED, QUEST_MIN_ALIGNMENT,
-    QUEST_MIN_LEVEL,
+    dilute_potion, dmgval, enchant_armor, enchant_weapon, feed_pet, find_ac, hero_damage_after_ac,
+    hunger_of_nutrition, hunger_tier, interact_with_occupant, is_elbereth_ward_active,
+    is_hero_eligible_for_quest, is_hp_critical, is_valid_bones_level, luck_decay_period, mana_cost,
+    mattacku_die, mbag_explodes, melee_damage, mhitm_to_hit, monster_attack_damage,
+    monster_attack_hits, monster_hit_damage, monster_to_hit_value, onscary_exempt, peace_minded,
+    pet_tile_steppable, pick_up_quest_artifact, priest_donation_outcome, priest_donation_quan,
+    priest_suggested_donation, priest_uncurse, promote_pet, protection_purchase_count,
+    protection_purchase_step, quest_progress_rank, recharge_wand, reflect, resisted,
+    resolve_breath_damage, resolve_gaze, return_to_leader_with_artifact, sell_price,
+    step_luck_decay, step_ray, swap_displacement, tick_light_fuel, tick_prayer_timeout,
+    to_hit_value, toggle_drawbridge, uncurse, weapon_damage_die, zap_hit, zap_wand, Alignment,
+    ArtifactLocation, BagCheckItem, BagCheckKind, BeamRay, BreathType, Buc, Combatant, Coord,
+    DilutionState, DonationOutcome, DoorState, DrawbridgeState, DrawbridgeTransition, DungeonDepth,
+    EnchantOutcome, EncumbranceTier, Engraving, EngravingMedium, FormStats, GazeEffect, GazeType,
+    HeroInteraction, HeroQuestEligibility, Intrinsics, LightSource, MetricState, PeaceMindedInput,
+    PetFamily, PetGoal, PetSpeciesTier, PolyEntity, QuestProgress, QuestState, RechargeResult,
+    SchedulerState, SpellKind, StepAction, StepResult, SurfaceOrientation, TacticalAction,
+    TacticalContext, Tile, Velocity, WandCharges, MAX_DIVINE_PROTECTION, NORMAL_SPEED,
+    QUEST_MIN_ALIGNMENT, QUEST_MIN_LEVEL,
 };
 use nethacked_types::{Attack, AttackType, DamageType};
 use proptest::prelude::*;
@@ -37,16 +36,6 @@ prop_compose! {
             0 => Buc::Blessed,
             1 => Buc::Uncursed,
             _ => Buc::Cursed,
-        }
-    }
-}
-
-prop_compose! {
-    fn arb_water()(idx in 0..3) -> WaterType {
-        match idx {
-            0 => WaterType::Holy,
-            1 => WaterType::Plain,
-            _ => WaterType::Unholy,
         }
     }
 }
@@ -158,30 +147,6 @@ fn arb_bag_tree(depth: u32) -> BoxedStrategy<BagCheckItem> {
 }
 
 proptest! {
-    // -------------------------------------------------------------
-    // Theorem: dip_holy_idempotent & dip_unholy_idempotent
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_dip_holy_idempotent(buc in arb_buc()) {
-        let once = dip_water(WaterType::Holy, buc);
-        let twice = dip_water(WaterType::Holy, once);
-        prop_assert_eq!(once, twice);
-        prop_assert_eq!(once, Buc::Blessed);
-    }
-
-    #[test]
-    fn prop_dip_unholy_idempotent(buc in arb_buc()) {
-        let once = dip_water(WaterType::Unholy, buc);
-        let twice = dip_water(WaterType::Unholy, once);
-        prop_assert_eq!(once, twice);
-        prop_assert_eq!(once, Buc::Cursed);
-    }
-
-    #[test]
-    fn prop_dip_plain_always_uncursed(buc in arb_buc()) {
-        prop_assert_eq!(dip_water(WaterType::Plain, buc), Buc::Uncursed);
-    }
-
     // -------------------------------------------------------------
     // Theorem: uncurse_idempotent & uncurse_never_cursed
     // -------------------------------------------------------------

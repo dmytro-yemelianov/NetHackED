@@ -153,7 +153,7 @@ impl SimulationWorld {
     }
 
     /// The answer: a wrong kind of reply shows the question again.
-    // not ported: what follows each answer (S1, G1)
+    // not ported: what follows each other answer (S1)
     pub(crate) fn answer_magic(&mut self, reply: Reply) -> Vec<GameEvent> {
         let mut events = Vec::new();
         let Some(PendingQuestion::Magic(q)) = self.pending.take() else {
@@ -184,6 +184,12 @@ impl SimulationWorld {
                 };
                 if let Some(row) = q.rows.first() {
                     self.stinking_cloud_at(row.item, at, &mut events);
+                }
+            }
+            MagicAsk::WriteWhat { pen, paper } => {
+                if self.answer_write((*pen, *paper), &reply, &mut events) {
+                    self.scheduler.hero_act(NORMAL_SPEED);
+                    return events;
                 }
             }
             _ => {}
