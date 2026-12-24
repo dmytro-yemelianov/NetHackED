@@ -1115,5 +1115,5 @@ Wave 3 of M6b (`m6b-gate-2`..`e5a9ccda`), read by one agent a part (the engine, 
 |---|---|---|---|---|
 | GR27-1 | crates/nethacked-sim/src/actions/items/read.rs | A scroll of charging takes the first wand and asks nothing; C's `charge_ok` lets her choose, and `recharge` gives the Bell of Opening its charges back. A Bell at 0 ends the way to the Amulet for good. | medium | open (Y1) |
 | GR27-2 | crates/nethacked-sim/src/end.rs | The end counts no gold in carried containers: the score, the stone, the summary and the dump are too low (`hidden_gold` in C's `really_done`). | medium | open (Y1) |
-| GR27-3 | crates/nethacked-handbook/src/monsters.rs | The handbook gives the corpses of the quantum mechanic, the genetic engineer and three Riders intrinsics that `cpostfx` never gives. | medium | open (Y2) |
-| GR27-4 | crates/nethacked-handbook/src/monsters.rs, web/handbook/model-things.js | Species that leave no corpse have a row of what their corpse gives. | low | open (Y2) |
+| GR27-3 | crates/nethacked-handbook/src/monsters.rs | The handbook gives the corpses of the quantum mechanic, the genetic engineer and three Riders intrinsics that `cpostfx` never gives. | medium | fixed (Y2, 51bbd1b3) |
+| GR27-4 | crates/nethacked-handbook/src/monsters.rs, web/handbook/model-things.js | Species that leave no corpse have a row of what their corpse gives. | low | fixed (Y2, 51bbd1b3) |
