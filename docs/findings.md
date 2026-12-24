@@ -1118,3 +1118,27 @@ Wave 3 of M6b (`m6b-gate-2`..`e5a9ccda`), read by one agent a part (the engine, 
 | GR27-2 | crates/nethacked-sim/src/end.rs | The end counts no gold in carried containers: the score, the stone, the summary and the dump are too low (`hidden_gold` in C's `really_done`). | medium | fixed (Y1, cd19337a) |
 | GR27-3 | crates/nethacked-handbook/src/monsters.rs | The handbook gives the corpses of the quantum mechanic, the genetic engineer and three Riders intrinsics that `cpostfx` never gives. | medium | fixed (Y2, 51bbd1b3) |
 | GR27-4 | crates/nethacked-handbook/src/monsters.rs, web/handbook/model-things.js | Species that leave no corpse have a row of what their corpse gives. | low | fixed (Y2, 51bbd1b3) |
+
+## Gate 1 review of M7a (GR28)
+
+17 findings, all stand, 3 of them in part. Most sit where no trace of C can see them: a question in the middle of a turn, a monster brought back, a wish inside an engraving.
+
+| # | Where | Finding | Severity | Status |
+|---|---|---|---|---|
+| GR28-1 | crates/nethacked-sim/src/experience.rs | Healing and other effects on a polymorphed hero count from a stale copy of her form's hit points and write it over the real ones. | high | open (Y1, M7a) |
+| GR28-2 | crates/nethacked-sim/src/moveloop.rs, crates/nethacked-sim/src/props/effects.rs, crates/nethacked-sim/src/polyself/asks.rs | The questions of polymorph control asked inside a turn do not stop the turn; the rest of it runs in the old form. | medium (in part) | open (Y1, M7a) |
+| GR28-3 | crates/nethacked-sim/src/actions/doors.rs, crates/nethacked-sim/src/actions/wand/cancel.rs | A form that spends itself, or a cancelled clay golem, does not kill an Unchanging hero. | medium | open (Y1, M7a) |
+| GR28-4 | crates/nethacked-sim/src/experience.rs | `losexp` does not ask for drain resistance. | medium | open (Y1, M7a) |
+| GR28-5 | crates/nethacked-sim/src/terrain/drown.rs | An iron golem hero in water never loses maximum hit points. | low | open (Y1, M7a) |
+| GR28-6 | crates/nethacked-sim/src/terrain/lava.rs | Sinking into lava cuts the form's hit points, not the hero's own. | low | open (Y1, M7a) |
+| GR28-7 | crates/nethacked-sim/src/actions/religion/pleased.rs | A prayer that cures lycanthropy goes on past the question "Remain in beast form?". | medium | open (Y1, M7a) |
+| GR28-8 | crates/nethacked-sim/src/corpse_revival.rs | A revived shopkeeper is not the resident of his shop again: its goods are free. | medium | open (Y2, M7a) |
+| GR28-9 | crates/nethacked-sim/src/corpse_revival.rs | `montraits` lacks `restore_cham`: a revived shapechanger keeps its shape. | medium | open (Y2, M7a) |
+| GR28-10 | crates/nethacked-sim/src/corpse_revival.rs | A revived long worm has number 0: no tail, and its slot is lost. | medium | open (Y2, M7a) |
+| GR28-11 | crates/nethacked-sim/src/engrave/ | Engraving with a wand of wishing does not wait for the wish; the question about the old text replaces it. | high | open (Y2, M7a) |
+| GR28-12 | crates/nethacked-sim/src/engrave/ | Wands of fire, lightning, digging and magic missile do not write for a hero who cannot reach the floor. | medium | open (Y2, M7a) |
+| GR28-13 | crates/nethacked-sim/src/actions/engrave.rs | `u_wipe_engr` asks for levitation only, not `can_reach_floor`. | low | open (Y2, M7a) |
+| GR28-14 | crates/nethacked-sim/src/potion/mix.rs | `hold_potion` reads the burden after the potion left the pack, so she can drop what C lets her keep. | low | open (Y2, M7a) |
+| GR28-15 | crates/nethacked-sim/src/gods.rs | The helm of opposite alignment draws rn2(50) on the Astral Plane, where C does not. | low | open (Y2, M7a) |
+| GR28-16 | crates/nethacked-sim/src/throw/hurtle.rs | A punished hero's jump stops where `drag_ball` returns FALSE; C goes on. | medium (in part) | open (Y2, M7a) |
+| GR28-17 | crates/nethacked-sim/src/spell/throw.rs | A placed fireball or cone of cold leaves the stored direction as it was; C puts the target in it. | low (in part) | open (Y2, M7a) |
