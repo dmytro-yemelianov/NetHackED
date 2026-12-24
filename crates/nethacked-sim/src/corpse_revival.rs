@@ -133,6 +133,12 @@ impl SimulationWorld {
         old.is_cancelled &= def.attacks.iter().any(|a| seduces(a.ad));
         old.intrinsics.blind = false;
         self.arena.actors[new] = old;
+        if self.arena.actors[new].mon.isshk {
+            self.replshk(new, new); // C replmon: he is his shop's resident again
+        }
+        // in case protection from shape changers is different now than it was
+        // when the traits were stored
+        self.restore_cham(new, events);
         Some(new)
     }
 }
@@ -147,6 +153,7 @@ fn mon_state_of_revived(old: &MonState, new: &MonState) -> MonState {
         mux: new.mux,
         muy: new.muy,
         mw: new.mw,
+        wormno: new.wormno,
         misc_worn_check: new.misc_worn_check,
         weapon_check: new.weapon_check,
         mtrapseen: new.mtrapseen,

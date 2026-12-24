@@ -228,7 +228,7 @@ impl SimulationWorld {
     ) -> Effect {
         let book = casting.book;
         if !self.spell_is_directed(otyp) {
-            self.weffects(book, Direction::None, events);
+            self.weffects(book, (0, 0, 0), events);
             return Effect::Done;
         }
         if matches!(otyp, K::SPE_HEALING | K::SPE_EXTRA_HEALING) {
@@ -255,15 +255,15 @@ impl SimulationWorld {
 
     /// The directed spell of `book` goes where `u.dx`, `u.dy` and `u.dz`
     /// say; where `getdir` was cancelled (not `aimed`), they are those of
-    /// her last direction.
+    /// her last direction, or what the last ball of fire left there.
     // C: part of spell.c spelleffects
     pub(crate) fn cast_toward(&mut self, book: ItemId, aimed: bool, events: &mut Vec<GameEvent>) {
         if !aimed {
             say(events, Messages::energy_is_released(self.locale));
         }
-        match self.plight.udir() {
-            Direction::None => self.cast_at_herself(book, events),
-            dir => self.weffects(book, dir, events),
+        match self.plight.way() {
+            (0, 0, 0) => self.cast_at_herself(book, events),
+            way => self.weffects(book, way, events),
         }
     }
 

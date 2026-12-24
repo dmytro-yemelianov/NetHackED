@@ -212,8 +212,8 @@ impl SimulationWorld {
 
     /// C `hold_potion(potobj, drop_fmt, drop_arg, hold_msg)`: a transformed
     /// potion goes into the pack anew. `juggle` is of the two `drop_fmt`s.
-    // `hold_another_object` allows her present burden, as C's change of
-    // flags.pickup_burden does
+    // the load she has with the potion still in the pack is allowed, as by C's
+    // change of flags.pickup_burden
     // C: potion.c hold_potion
     pub(super) fn hold_potion(
         &mut self,
@@ -221,9 +221,10 @@ impl SimulationWorld {
         juggle: bool,
         events: &mut Vec<GameEvent>,
     ) {
+        let cap = self.hero_encumbrance();
         let doname = self.doname_observe(potobj);
         let drop_line = Messages::you_drop_potion(&doname, juggle, self.locale);
         self.obj_extract_self(potobj);
-        self.hold_another_object(potobj, Some(drop_line), None, events);
+        self.hold_with_burden(potobj, Some(drop_line), None, cap, events);
     }
 }

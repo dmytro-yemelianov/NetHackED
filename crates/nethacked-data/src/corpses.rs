@@ -46,10 +46,13 @@ fn special_corpse(def: &MonsterDef) -> bool {
     def.corpse_timeout_policy != crate::monsters::CorpseTimeoutPolicy::Ordinary || def.glyph == 'T'
 }
 
-/// Supported C KEEPTRAITS predicates. Shopkeeper mextra and the original
-/// dynamic quest-leader ID are not owned yet; names/sounds cannot substitute.
+/// C `KEEPTRAITS(mon)`: whose corpse remembers who it was.
+// not modelled: the quest leader by his number, leader_m_id, where he is of
+// another form at his death (M7c)
+// C: mon.c KEEPTRAITS
 pub fn keep_monster_traits(actor: &ActorRecord, def: &MonsterDef) -> bool {
-    actor.is_tame
+    actor.mon.isshk
+        || actor.is_tame
         || def.is_unique
         || def.glyph == 'T'
         || def.corpse_timeout_policy == crate::monsters::CorpseTimeoutPolicy::Rider

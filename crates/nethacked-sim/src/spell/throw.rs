@@ -64,7 +64,9 @@ impl SimulationWorld {
                 Messages::throw_line(ThrowLine::CutShort, self.locale),
             );
             self.exercise(Attr::Wis, false, events); // What were you THINKING!
-            self.throw_balls(casting, None, events);
+            let dz = self.plight.udz.into();
+            self.plight.set_udir(0, 0, dz);
+            self.throw_balls(casting, events);
             return;
         } else if !seen(self) || self.level.get_tile(cc).is_stwall() {
             ThrowLine::NoLock
@@ -73,7 +75,9 @@ impl SimulationWorld {
             let step = |w: &mut Self, x, y| w.spell_aim_step(x, y);
             let (_, (x, y)) = self.walk_path(here, dest, step);
             let at = isok(x, y).unwrap_or(here);
-            self.throw_balls(casting, Some(at), events);
+            let dz = self.plight.udz.into();
+            self.plight.set_udir(at.x as i32, at.y as i32, dz);
+            self.throw_balls(casting, events);
             return;
         };
         say(events, Messages::throw_line(refusal, self.locale));
@@ -89,15 +93,11 @@ impl SimulationWorld {
         })
     }
 
-    /// One to eight explosions about `center`; about herself (`None`) where
-    /// an engulfer holds her.
+    /// Two to nine explosions about the square in `u.dx` and `u.dy`, where C
+    /// keeps each blast's square, too. They strike the caster if both are 0,
+    /// where an engulfer holds her, and `u.dz` is no old way up or down.
     // C: spell.c spelleffects
-    fn throw_balls(
-        &mut self,
-        casting: Casting,
-        center: Option<Coord>,
-        events: &mut Vec<GameEvent>,
-    ) {
+    fn throw_balls(&mut self, casting: Casting, events: &mut Vec<GameEvent>) {
         let Some(otyp) = self.otyp(casting.book) else {
             return;
         };
@@ -106,11 +106,12 @@ impl SimulationWorld {
             _ => EXPL_FIERY,
         };
         let kind = i32::from(otyp.0) - i32::from(K::SPE_MAGIC_MISSILE.0) + 10;
-        let mut at = center;
+        let (cx, cy, dz) = self.plight.way();
         for _ in 0..self.rnd(8) + 1 {
-            match at {
-                None => self.cast_at_herself(casting.book, events),
-                Some(at) => {
+            match self.plight.way() {
+                (0, 0, 0) => self.cast_at_herself(casting.book, events),
+                (x, y, _) => {
+                    let at = Coord::new_unchecked(x as usize, y as usize);
                     let dam = self.spell_damage_bonus(self.hero_level() as i32 / 2 + 1);
                     self.explode(at, kind, dam, 0, expltype, events);
                 }
@@ -118,13 +119,14 @@ impl SimulationWorld {
             if self.ending.game.is_some() {
                 return; // C: done() does not come back
             }
-            let (dx, dy) = (self.rnd(3) as isize - 2, self.rnd(3) as isize - 2);
-            let next = center.and_then(|c| isok(c.x as isize + dx, c.y as isize + dy));
-            let free = |c: &Coord| {
-                self.cansee(*c) && !self.level.get_tile(*c).is_stwall() && !self.plight.uswallow
-            };
-            // the spell is reflected back to center
-            at = next.filter(free).or(center);
+            let x = cx + self.rnd(3) as i32 - 2;
+            let y = cy + self.rnd(3) as i32 - 2;
+            let free = isok(x as isize, y as isize).is_some_and(|c| {
+                self.cansee(c) && !self.level.get_tile(c).is_stwall() && !self.plight.uswallow
+            });
+            // else the spell is reflected back to center
+            let (x, y) = if free { (x, y) } else { (cx, cy) };
+            self.plight.set_udir(x, y, dz);
         }
     }
 }

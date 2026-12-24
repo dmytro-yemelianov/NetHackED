@@ -4,6 +4,17 @@ use nethacked_arena::ActorId;
 use nethacked_types::Direction;
 use serde::{Deserialize, Serialize};
 
+/// C's `u.dx`, `u.dy` and `u.dz` of a direction.
+pub(crate) fn way_of(dir: Direction) -> (i32, i32, i32) {
+    let (dx, dy) = dir.delta();
+    let dz = match dir {
+        Direction::Up => -1,
+        Direction::Down => 1,
+        _ => 0,
+    };
+    (dx as i32, dy as i32, dz)
+}
+
 /// C `enum utraptypes` (you.h:345): what kind of trap holds the hero.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum UTrapType {
@@ -147,26 +158,14 @@ impl HeroPlight {
 
     /// `u.dx`, `u.dy` and `u.dz` of the direction `dir`.
     pub(crate) fn face(&mut self, dir: Direction) {
-        let (dx, dy) = dir.delta();
-        let dz = match dir {
-            Direction::Up => -1,
-            Direction::Down => 1,
-            _ => 0,
-        };
-        self.set_udir(dx as i32, dy as i32, dz);
+        let (dx, dy, dz) = way_of(dir);
+        self.set_udir(dx, dy, dz);
     }
 
-    /// C's `u.dx`, `u.dy` and `u.dz` as a direction; `None` is herself.
-    pub(crate) fn udir(&self) -> Direction {
-        let to = (isize::from(self.udx), isize::from(self.udy));
-        match self.udz {
-            _ if to != (0, 0) => (Direction::all_compass().into_iter())
-                .find(|d| d.delta() == to)
-                .unwrap_or(Direction::None),
-            0 => Direction::None,
-            1.. => Direction::Down,
-            _ => Direction::Up,
-        }
+    /// C's `u.dx`, `u.dy` and `u.dz`: a step, or what a ball of fire left
+    /// there, the square of its last blast.
+    pub(crate) fn way(&self) -> (i32, i32, i32) {
+        (self.udx.into(), self.udy.into(), self.udz.into())
     }
 
     /// C `u.utrap && u.utraptype == TT_PIT`.

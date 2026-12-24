@@ -3,7 +3,7 @@
 use nethacked_arena::ItemId;
 use nethacked_data::ItemKindId as K;
 use nethacked_dungeon::room::rtype::SHOPBASE;
-use nethacked_types::{Coord, Direction, DoorState, Tile};
+use nethacked_types::{Coord, DoorState, Tile};
 
 use crate::events::GameEvent;
 use crate::monmove::isok;
@@ -22,11 +22,10 @@ impl SimulationWorld {
     pub(super) fn bhit_zapped(
         &mut self,
         obj: ItemId,
-        dir: Direction,
+        (dx, dy): (i32, i32),
         mut range: i32,
         events: &mut Vec<GameEvent>,
     ) {
-        let (dx, dy) = dir.delta();
         let mut shopdoor = false;
         let (start, mut path) = (events.len(), Vec::new());
         self.attack.bhitpos = Some(self.hero_coord());
@@ -35,7 +34,7 @@ impl SimulationWorld {
             let Some(at) = self.attack.bhitpos else {
                 break;
             };
-            let Some(next) = isok(at.x as i32 + dx as i32, at.y as i32 + dy as i32) else {
+            let Some(next) = isok(at.x as i32 + dx, at.y as i32 + dy) else {
                 break;
             };
             self.attack.bhitpos = Some(next);
@@ -56,7 +55,7 @@ impl SimulationWorld {
                 break;
             }
             if !zap_pos(&tile) || closed_door(self.level.get_tile(next)) {
-                self.bhitpos_back(dx as i32, dy as i32);
+                self.bhitpos_back(dx, dy);
                 break;
             }
         }

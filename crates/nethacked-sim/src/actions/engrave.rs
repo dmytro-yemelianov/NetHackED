@@ -8,13 +8,13 @@ use crate::world::SimulationWorld;
 
 impl SimulationWorld {
     /// C `u_wipe_engr`: the engraving under the hero loses up to `cnt`
-    /// characters, if she can reach the floor (here: is not levitating).
+    /// characters, if she can reach the floor.
     // C: engrave.c u_wipe_engr
     pub(crate) fn u_wipe_engr(&mut self, cnt: u32) -> Vec<GameEvent> {
         let Some(hero) = self.arena.actors.get(self.player_id) else {
             return Vec::new();
         };
-        if self.levitation() {
+        if !self.can_reach_floor(true) {
             return Vec::new();
         }
         self.wipe_engr_at(hero.coord, cnt, false)

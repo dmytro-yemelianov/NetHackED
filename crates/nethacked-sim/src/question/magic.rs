@@ -138,6 +138,7 @@ impl SimulationWorld {
             heads: Vec::new(),
             spent: 0,
         };
+        debug_assert!(self.pending.is_none(), "a question waits already");
         self.pending = Some(PendingQuestion::Magic(q));
     }
 

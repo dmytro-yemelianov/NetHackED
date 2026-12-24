@@ -35,6 +35,7 @@ use crate::attributes::Attr;
 use crate::end::Killer;
 use crate::events::GameEvent;
 use crate::question::PendingQuestion;
+use crate::sight::way_of;
 use crate::world::{maybe_half_phys, say, KillerFormat, SimulationWorld, EXPLODING_WAND_KILLER};
 
 /// C `WAND_BACKFIRE_CHANCE` (hack.h).
@@ -219,7 +220,7 @@ impl SimulationWorld {
     // C: part of zap.c dozap
     fn zap_away(&mut self, obj: ItemId, dir: Direction, events: &mut Vec<GameEvent>) {
         self.attack.current_wand = Some(obj);
-        self.weffects(obj, dir, events);
+        self.weffects(obj, way_of(dir), events);
         self.attack.current_wand = None;
     }
 

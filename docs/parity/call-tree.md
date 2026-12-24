@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1774 | 454 | 14,597 | 87 | 533 |
+| done | 2228 | 1774 | 454 | 14,597 | 88 | 533 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 610 | 380 | 15,400 | 167 | 198 |
+| M7 | 990 | 610 | 380 | 15,400 | 166 | 197 |
 | M8 | 262 | 48 | 214 | 9,747 | 20 | 35 |
 | ui | 1185 | 192 | 993 | 28,898 | 16 | 85 |
-| **all** | 5075 | 3012 | 2063 | 69,279 | 291 | 938 |
+| **all** | 5075 | 3012 | 2063 | 69,279 | 291 | 937 |
 
 ## The plan's tree (M7a)
 
@@ -386,7 +386,7 @@ Silent calls are in italics.
 | dokick.c `ship_object` | *`t_at`* |
 | dothrow.c `dofire` | *`acurr`*, *`is_art`* |
 | dothrow.c `hitfloor` | *`t_at`* |
-| dothrow.c `hurtle_step` | *`on_level`* |
+| dothrow.c `hurtle_step` | *`on_level`*, `drag_ball` |
 | dothrow.c `mhurtle_step` | *`place_monster`* |
 | dothrow.c `swallowit` | *`throwit_return`* |
 | dothrow.c `thitmonst` | *`is_quest_artifact`* |
@@ -447,7 +447,6 @@ Silent calls are in italics.
 | engrave.c `make_grave` | *`t_at`* |
 | engrave.c `read_engr_at` | *`nomul`* |
 | engrave.c `rloc_engr` | *`engr_at`* |
-| engrave.c `u_wipe_engr` | *`can_reach_floor`* |
 | engrave.c `wipe_engr_at` | *`is_ice`* |
 | exper.c `experience` | *`find_mac`* |
 | exper.c `losexp` | *`minuhpmax`* |
@@ -921,7 +920,7 @@ Silent calls are in italics.
 | zap.c `fracture_rock` | *`costly_spot`*, *`get_obj_location`*, `billable`, `obj_extract_self`, `shkname` |
 | zap.c `makewish` | *`on_level`* |
 | zap.c `melt_ice` | *`t_at`* |
-| zap.c `montraits` | *`dmgtype`*, *`get_mtraits`*, *`neweshk`*, `restore_cham` |
+| zap.c `montraits` | *`dmgtype`*, *`get_mtraits`*, *`neweshk`* |
 | zap.c `release_hold` | *`dmgtype_fromattack`*, *`sticks`* |
 | zap.c `zap_map` | *`on_level`*, `force_decor` |
 | zap.c `zap_over_floor` | *`on_level`*, *`t_at`* |

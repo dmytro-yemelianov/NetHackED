@@ -65,7 +65,7 @@ fn knights_move(to: Coord, ball: Coord) -> (Coord, Coord) {
 impl SimulationWorld {
     /// `drag_ball` for a step to `to`, if she is punished: `None` when the
     /// ball holds her back.
-    // C: hack.c domove_core, dothrow.c hurtle_step, trap.c move_into_trap
+    // C: hack.c domove_core, trap.c move_into_trap
     pub(crate) fn drag_along(&mut self, to: Coord, events: &mut Vec<GameEvent>) -> Option<Dragged> {
         if self.punished() {
             return self.drag_ball(to, true, events);
@@ -76,6 +76,21 @@ impl SimulationWorld {
             chain: to,
             cause_delay: false,
         })
+    }
+
+    /// `drag_ball` for a square `to` of her flight, which goes on though the
+    /// ball holds her back: the square she flies from, where a jerk may have
+    /// put her. `None` when it killed her.
+    // C: part of dothrow.c hurtle_step
+    pub(crate) fn drag_in_flight(
+        &mut self,
+        to: Coord,
+        events: &mut Vec<GameEvent>,
+    ) -> Option<Coord> {
+        if let Some(d) = self.drag_along(to, events) {
+            self.put_bc_back(d, events);
+        }
+        (self.ending.game.is_none()).then(|| self.hero_coord())
     }
 
     /// C `if (Punished) move_bc(0, ...)`: put back ball and chain.

@@ -280,6 +280,9 @@ impl SimulationWorld {
         let mut range = u.chebyshev_distance(cc) as i32;
         let step = |w: &mut Self, x, y| w.hurtle_jump(&mut range, x, y, events);
         let (_, (x, y)) = self.walk_path(u, dest, step);
+        if self.ending.game.is_some() {
+            return true; // C: done() does not come back
+        }
         // hurtle_step moved her there, but the effects of landing are left
         self.teleds_by(isok(x, y).unwrap_or(u), false, events);
         self.nomul_wake(1, false);

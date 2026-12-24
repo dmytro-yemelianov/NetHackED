@@ -38,7 +38,7 @@ impl SimulationWorld {
     // C: zap.c makewish
     pub fn wish_for(&mut self, line: &str, wizard: bool) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let Some(PendingQuestion::Wish(WishQuestion { tries, giver, .. })) = self.pending else {
+        let Some(PendingQuestion::Wish(WishQuestion { tries, .. })) = self.pending else {
             return events;
         };
         let locale = self.locale;
@@ -48,7 +48,9 @@ impl SimulationWorld {
             }
             return events; // the question stays, and this was no try
         }
-        self.pending = None;
+        let Some(PendingQuestion::Wish(WishQuestion { giver, .. })) = self.pending.take() else {
+            return events;
+        };
         let mut wished = self.readobjnam(Some(line), wizard);
         if wished == Wished::NoMatch {
             say(&mut events, Messages::nothing_fits(locale));
@@ -110,6 +112,18 @@ impl SimulationWorld {
             WishGiver::Wand(wand) => {
                 self.zapnodir_learns(wand);
                 self.finalize_wand_lifetime(Some(wand), events);
+            }
+            WishGiver::Engraving {
+                wand,
+                writing,
+                text,
+            } => {
+                if self.ending.game.is_some() {
+                    return; // C: done() does not come back
+                }
+                self.zapnodir_learns(wand);
+                let took = self.engrave_on(*writing, &text, events);
+                return self.command_time(took);
             }
             WishGiver::Lamp => self.makeknown(K::MAGIC_LAMP),
             WishGiver::Throne(at) => self.throne_may_vanish(at, events),

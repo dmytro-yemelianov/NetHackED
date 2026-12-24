@@ -132,8 +132,11 @@ impl SimulationWorld {
                 say(events, Messages::helm_mind(true, halluc, loc));
                 let xtime = self.rn1(2, 3) as u32;
                 self.make_confused(xtime, false, events);
-                // not modelled: summon_furies when rn2(50) < u.ualign.abuse (M8)
-                let _ = self.rn2(50);
+                // not modelled: summon_furies, always with limit 0 on the Astral Plane, else
+                // with limit 1 when rn2(50) < u.ualign.abuse (M8)
+                if !self.is_astral_level() {
+                    let _ = self.rn2(50);
+                }
             }
             AlignChange::HelmOff => say(events, Messages::helm_mind(false, halluc, loc)),
         }
