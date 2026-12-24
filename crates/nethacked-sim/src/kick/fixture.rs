@@ -145,7 +145,6 @@ impl SimulationWorld {
     }
 
     /// `kick_nondoor` of a grave: a ghoul, or a broken headstone.
-    // not modelled: a hero who is a Samurai (not an engine role)
     // C: dokick.c kick_nondoor
     fn kick_grave(&mut self, aim: Aim, at: Coord, disturbed: bool, events: &mut Vec<GameEvent>) {
         if self.rn2(4) != 0 {
@@ -158,8 +157,9 @@ impl SimulationWorld {
         // contents
         self.exercise(Attr::Wis, false, events);
         let sign = alignment_type(self.hero_alignment()).signum();
-        let archeologist = self.role_id == Some(nethacked_data::RoleId::Archaeologist);
-        if archeologist || (sign == 1 && self.alignment_record > -10) {
+        let minds = self.role_id == Some(nethacked_data::RoleId::Archaeologist)
+            || self.role_named("Samurai");
+        if minds || (sign == 1 && self.alignment_record > -10) {
             self.adjalign_now(-sign);
         }
         self.level.set_tile(at, Tile::Room);
