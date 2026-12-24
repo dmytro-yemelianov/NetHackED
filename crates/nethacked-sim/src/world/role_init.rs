@@ -21,7 +21,9 @@ impl SimulationWorld {
     // of the nemesis, `quest_status.ldrgend` and `nemgend` (M7)
     // C: part of role.c role_init, "Fix up the quest"
     pub fn role_init(&mut self) {
-        let Some(quest) = nethacked_core::get_role_quest_config(&self.role_name) else {
+        let mut roles = self.ruleset.roles.iter();
+        let role = roles.find(|r| r.name.eq_ignore_ascii_case(&self.role_name));
+        let Some(quest) = role.and_then(|r| r.quest.clone()) else {
             return;
         };
         let alignmnt = self.ualignbase_original() as i8;
@@ -32,18 +34,18 @@ impl SimulationWorld {
                 change(pm);
             }
         };
-        fix_up(quest.leader_name, &|pm| {
+        fix_up(&quest.leader, &|pm| {
             pm.msound = MonsterSound::Leader;
             pm.peaceful_by_default = true;
             change_flags(pm, &[], &["peaceful", "close"]);
             pm.maligntyp = alignmnt * 3;
         });
-        fix_up(quest.guardian_name, &|pm| {
+        fix_up(&quest.guardian, &|pm| {
             pm.peaceful_by_default = true;
             change_flags(pm, &[], &["peaceful"]);
             pm.maligntyp = alignmnt * 3;
         });
-        fix_up(quest.nemesis_name, &|pm| {
+        fix_up(&quest.nemesis, &|pm| {
             pm.msound = MonsterSound::Nemesis;
             (pm.peaceful_by_default, pm.always_hostile) = (false, true);
             let on = ["nasty", "stalk", "hostile", "wantsarti", "waitforu"];
