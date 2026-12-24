@@ -4,13 +4,19 @@
 //   #/item/ARROW            an entry (item, monster, artifact, level)
 //   #/depth/5               what turns up at a depth (listed with the levels)
 //   #/price?p=40&k=sells    the price calculator and what was asked of it
+//   #/spell?role=WIZARD     the spell calculator, likewise
 
 export const KINDS = ['item', 'monster', 'artifact', 'level', 'depth'];
 
-export function priceHref(values = {}) {
+export const CALCULATORS = ['price', 'spell'];
+
+function calcHref(name, values) {
   const s = new URLSearchParams(values).toString();
-  return s ? `#/price?${s}` : '#/price';
+  return s ? `#/${name}?${s}` : `#/${name}`;
 }
+
+export const priceHref = (values = {}) => calcHref('price', values);
+export const spellHref = (values = {}) => calcHref('spell', values);
 
 export function entryHref(kind, id) {
   return `#/${kind}/${encodeURIComponent(id)}`;
@@ -28,7 +34,7 @@ export function parseHash(hash) {
   const text = hash.replace(/^#\/?/, '');
   const [path, query = ''] = text.split('?');
   const [kind, id] = path.split('/');
-  if (path === 'price') return { view: 'price', values: Object.fromEntries(new URLSearchParams(query)) };
+  if (CALCULATORS.includes(path)) return { view: path, values: Object.fromEntries(new URLSearchParams(query)) };
   if (KINDS.includes(kind) && id) {
     try {
       return { view: 'entry', kind, id: decodeURIComponent(id) };

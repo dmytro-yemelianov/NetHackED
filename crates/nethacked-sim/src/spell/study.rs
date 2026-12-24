@@ -27,7 +27,7 @@ pub(crate) fn spellet(spell: usize) -> char {
 }
 
 /// C `objects[otyp].oc_level` of a book.
-pub(super) fn book_level(otyp: K) -> u32 {
+pub fn book_level(otyp: K) -> u32 {
     objclass(otyp.obj_index()).level as u32
 }
 

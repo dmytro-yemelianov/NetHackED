@@ -19,6 +19,7 @@ pub mod pixel;
 mod price;
 mod save;
 mod scene;
+mod spell_calc;
 mod status;
 use command::{action_args_for, INDEX_ACTIONS};
 pub use menu::WasmMenu;

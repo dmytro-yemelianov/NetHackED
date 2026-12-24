@@ -10,6 +10,8 @@ pub(crate) mod study;
 mod throw;
 mod time;
 
+pub use study::book_level;
+
 use nethacked_arena::ItemId;
 use nethacked_data::{item_skill_id, ItemKindId};
 use nethacked_types::Skill;
