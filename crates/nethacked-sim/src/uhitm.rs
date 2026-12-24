@@ -1,13 +1,12 @@
 //! The hero's melee (C `uhitm.c`).
 
 use nethacked_arena::{ActorId, ActorRecord, ItemId};
-use nethacked_core::ac::ArmorSlot;
 use nethacked_core::combat::{
     attack_hits, ordinary_hero_attribute_hit_bonus, ordinary_hero_strength_damage_bonus,
     to_hit_value,
 };
 use nethacked_i18n::BlowVerb;
-use nethacked_types::{ArtifactKind, AttackType as At, ItemClass, Skill};
+use nethacked_types::{ArtifactKind, AttackType as At, ItemClass};
 use rand::RngCore;
 
 use crate::attributes::Attr;
@@ -16,6 +15,7 @@ use crate::weapon::{ammo_and_launcher, is_ammo, is_weptool, weapon_type, Target,
 use crate::world::SimulationWorld;
 use crate::worm::slice_or_chop;
 
+mod bare_hands;
 mod blow_msg;
 mod checks;
 mod hitmon;
@@ -216,21 +216,6 @@ impl SimulationWorld {
         true
     }
 
-    /// Bare hands at Skilled or better strike twice, sometimes.
-    // C: uhitm.c double_punch
-    fn double_punch(&mut self) -> bool {
-        use nethacked_types::SkillLevel;
-        let skl_lvl = self.hero.skills.level(Skill::BareHanded);
-        if self.uwep().is_none()
-            && self.worn_in(ArmorSlot::Shield).is_none()
-            && skl_lvl > SkillLevel::Basic
-        {
-            let over = skl_lvl as i32 - SkillLevel::Basic as i32;
-            return over > self.rn2(5) as i32;
-        }
-        false
-    }
-
     /// The hero's to-hit value against `mon` with `weapon` (`None`: bare
     /// hands): C's base terms the core has (`to_hit_value`, `abon`), the
     /// rings of increase accuracy (`u.uhitinc`), then `hitval` and
@@ -311,16 +296,6 @@ impl SimulationWorld {
             let die = if die == 0 { 2 } else { die };
             hmd.dmg = self.rnd(die) as i32;
         }
-    }
-
-    /// Not modelled: a shade takes no damage (M7); `special_dmgval`,
-    /// blessed gloves' and silver rings' extra damage (M3: K1's list
-    /// leaves it out, and silver needs the material, an extraction).
-    // C: uhitm.c hmon_hitmon_barehands
-    fn hmon_hitmon_barehands(&mut self, hmd: &mut HitData) {
-        hmd.dmg = self.rnd(if self.martial_bonus() { 4 } else { 2 }) as i32;
-        hmd.use_weapon_skill = true;
-        hmd.train_weapon_skill = hmd.dmg > 1;
     }
 
     /// The ring, Str and skill bonuses of a hit, and its practice: every
