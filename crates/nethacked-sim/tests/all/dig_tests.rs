@@ -137,7 +137,7 @@ const CHEW: &str = "still_chewing of a hero in another form (M7)";
 /// replay there, and who owns it.
 const STOPS: [(&str, usize, &str, &str); 3] = [
     ("scatter-landmine", 0, "at exercise attrib.c:509", VAPORS),
-    ("bars-chew", 0, "You start chewing on a bar.", CHEW),
+    ("bars-chew", 0, "monster_generation.rs", CHEW),
     ("bars-zap", 2, "at dobuzz zap.c:4824", ZAP),
 ];
 

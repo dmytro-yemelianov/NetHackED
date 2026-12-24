@@ -43,7 +43,7 @@ const STOPS: [Stop; 5] = [
     ("sink-drink-1", 0, "C made 2 draws", "M7: vomit"),
     ("sink-drink-2", 2, "polyself polyself.c:490", "M7: polyself"),
     ("sink-ring", 0, "dosinkring do.c:649", "M7: dosinkring"),
-    ("sink-wash", 0, "yn -", "M7: dip_ok, her hands"),
+    ("sink-wash", 0, "C made 3 draws", "M7: dip_ok, her hands"),
 ];
 
 #[test]

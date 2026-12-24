@@ -222,14 +222,6 @@ fn set_up(exp: &SimulationWorld, group: &[String], draws: Vec<Draw>) -> Simulati
     w
 }
 
-/// C's draws Rust did not make, with the first of them.
-fn unmade(w: &SimulationWorld) -> String {
-    let first = w.tape_next().map_or(String::new(), |d| {
-        format!(": the first {}{:?} @{}", d.func, d.args, d.site)
-    });
-    format!("C made {} draws Rust did not{first}", w.tape_left())
-}
-
 type Found = Option<(Option<u32>, DiffKind, String, Option<&'static str>)>;
 
 /// The hero's command, after C's `m` prefix when `forced`. C reads no
@@ -321,7 +313,12 @@ fn play(
     };
     let stub = stub(actual);
     if actual.tape_left() > 0 {
-        return Some((None, DiffKind::Draw, unmade(actual), stub));
+        return Some((
+            None,
+            DiffKind::Draw,
+            format!("C made {} draws Rust did not", actual.tape_left()),
+            stub,
+        ));
     }
     let loc = actual.locale;
     let rust: Vec<&str> = events.iter().filter_map(|e| line_of(e, loc)).collect();
