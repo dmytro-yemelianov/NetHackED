@@ -131,7 +131,7 @@ pub enum PolyDamageResult {
 ///
 /// C `hack.c:4256` `losehp`: when `Upolyd`, `u.mh -= n` and `u.mh < 1` calls
 /// `rehumanize()` with no carry-over to `u.uhp`; otherwise `u.uhp -= n` and
-/// `u.uhp < 1` is death. C `polyself.c:1367` `rehumanize`: with `Unchanging`
+/// `u.uhp < 1` is death. C: polyself.c rehumanize. With `Unchanging`
 /// the hero dies instead of reverting; else `polyman()` restores the normal
 /// form with `u.uhp` unchanged (death only if `u.uhp < 1` already).
 ///

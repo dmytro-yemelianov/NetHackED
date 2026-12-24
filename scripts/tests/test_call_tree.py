@@ -49,7 +49,7 @@ GRAPH = {"functions": [
 
 RUST = textwrap.dedent("""\
     /// C `attack(x)` (a.c): the attack.
-    // not modelled: u.uundetected, hiding (M7)
+    // not modelled: u.uundetected, hiding (M8)
     pub fn attack() {
         helper();
     }
@@ -99,7 +99,7 @@ class CallTreeTest(unittest.TestCase):
         self.r = ct.Rust(rust_fns(), d / "crates", self.c)
         plan = d / "plan.md"
         plan.write_text("### Task A1: the attack (Opus)\n\n**Ports:** a.c `attack`\n\nIt calls `grab`.\n")
-        ms = {"files": {"a.c": "done", "b.c": "M7"}, "functions": {}}
+        ms = {"files": {"a.c": "done", "b.c": "M8"}, "functions": {}}
         self.t = ct.Tree(self.c, self.r, ms, plan)
 
     def tearDown(self):
@@ -137,8 +137,8 @@ class CallTreeTest(unittest.TestCase):
         self.assertIn(("a.c", "grab"), clo)
         self.assertIn(("a.c", "hide"), clo)
         self.assertEqual(self.t.owner(("a.c", "grab")), "M5b card A1")  # the plan names it
-        self.assertEqual(self.t.owner(("a.c", "hide")), "M7")           # its marker
-        self.assertEqual(self.t.owner(("b.c", "deep")), "M7")           # its file
+        self.assertEqual(self.t.owner(("a.c", "hide")), "M8")           # its marker
+        self.assertEqual(self.t.owner(("b.c", "deep")), "M8")           # its file
         self.assertEqual(clo[("b.c", "deep")][0], 2)
 
     def test_closure_stops_at_later_milestones(self):
@@ -156,7 +156,7 @@ class CallTreeTest(unittest.TestCase):
         ct._STATUS.clear()
         ct._STATUS.update({"F9": "open; M6 (the regions)", "F8": "fixed (Q2, 9834da71)", "F7": "open; M5b card A1"})
         try:
-            self.assertTrue(self.t.live("M7"))
+            self.assertTrue(self.t.live("M8"))
             self.assertTrue(self.t.live("interface"))
             self.assertTrue(self.t.live("F9"))
             self.assertFalse(self.t.live("F8"))           # fixed: owns nothing
@@ -169,12 +169,12 @@ class CallTreeTest(unittest.TestCase):
 
     def test_closed_owner_does_not_excuse(self):
         d = Path(self.tmp.name)
-        for owner, excused in (("V1", False), ("M7", True)):
+        for owner, excused in (("V1", False), ("M8", True)):
             (d / "crates" / "x" / "src" / "lib.rs").write_text(
-                RUST.replace("// not modelled: u.uundetected, hiding (M7)",
+                RUST.replace("// not modelled: u.uundetected, hiding (M8)",
                              f"// not modelled: sting, the sting ({owner})"))
             r = ct.Rust(rust_fns(), d / "crates", self.c)
-            t = ct.Tree(self.c, r, {"files": {"a.c": "done", "b.c": "M7"}, "functions": {}}, d / "plan.md")
+            t = ct.Tree(self.c, r, {"files": {"a.c": "done", "b.c": "M8"}, "functions": {}}, d / "plan.md")
             miss = {g[1]: e for g, _, e, _ in t.missing_calls(("a.c", "attack"))}
             self.assertEqual(miss["sting"], excused, owner)
 
@@ -198,7 +198,7 @@ class CallTreeTest(unittest.TestCase):
         self.t.card_ports = {"A1": {"attack"}}
         got = [(card, k[1], g[1]) for card, k, g, how in self.t.open_calls()]
         self.assertEqual(got, [("A1", "attack", "sting")])  # observable, ported, never called, no owner
-        self.r.marked_by[next(iter(self.r.ports[("a.c", "attack")]))]["sting"].add("M7")
+        self.r.marked_by[next(iter(self.r.ports[("a.c", "attack")]))]["sting"].add("M8")
         self.assertEqual(self.t.open_calls(), [])           # a live owner excuses it
 
     def test_open_calls_read_the_cards_the_board_marks_done(self):
@@ -255,9 +255,9 @@ class K4Test(unittest.TestCase):
             self.assertEqual(c.guards(("a.c", "walk"), 7), set())  # the line after the guarded statement
 
     def test_doc_comment_and_marker_are_two_blocks(self):
-        lines = ["/// Does the thing.", "// not modelled: x (M7)", "fn f() {}"]
+        lines = ["/// Does the thing.", "// not modelled: x (M8)", "fn f() {}"]
         self.assertEqual(ct.comment_blocks(lines, 1, 3),
-                         [(1, "Does the thing."), (2, "not modelled: x (M7)")])
+                         [(1, "Does the thing."), (2, "not modelled: x (M8)")])
 
     def rust(self, text, fns, graph):
         d = tempfile.TemporaryDirectory()
@@ -353,8 +353,8 @@ class PlanMilestone(unittest.TestCase):
         self.assertEqual(ct.milestone_of(None), "M5b")
 
     def test_the_plans_own_milestone_excuses_nothing(self):
-        self.assertEqual(ct.later_owners("M5b"), ("M6b", "M6c", "M7", "M8", "interface"))
-        self.assertEqual(ct.later_owners("M6a"), ("M6b", "M6c", "M7", "M8", "interface"))
+        self.assertEqual(ct.later_owners("M5b"), ("M7b", "M7c", "M7", "M8", "interface"))
+        self.assertEqual(ct.later_owners("M7a"), ("M7b", "M7c", "M7", "M8", "interface"))
         self.assertEqual(ct.later_owners("M8"), ("interface",))
 
     def test_no_function_is_left_to_a_shipped_m6a(self):
@@ -364,14 +364,14 @@ class PlanMilestone(unittest.TestCase):
         self.assertNotIn("M6a", [*ms["files"].values(), *ms["functions"].values()])
         self.assertNotIn("M6a", ct.MILESTONES_AHEAD)
 
-    def test_a_bare_m6_excuses_no_function_of_a_card(self):
+    def test_a_bare_m7_excuses_no_function_of_a_card(self):
         t = ct.Tree.__new__(ct.Tree)
-        t.plan_label, t.later = "M6a", ct.later_owners("M6a")
+        t.plan_label, t.later = "M7a", ct.later_owners("M7a")
         t.card_ports, t.named, t.ported_by = {"T1": {"dotrap"}}, {}, {"dotrap": "T1"}
-        self.assertFalse(t.excuses("M6", ("trap.c", "dotrap")))
-        self.assertTrue(t.excuses("M6", ("sp_lev.c", "fill_special_room")))
-        self.assertTrue(t.excuses("M7", ("trap.c", "dotrap")))
-        self.assertFalse(t.excuses("M6a", ("sp_lev.c", "fill_special_room")))
+        self.assertFalse(t.excuses("M7", ("trap.c", "dotrap")))
+        self.assertTrue(t.excuses("M7", ("sp_lev.c", "fill_special_room")))
+        self.assertTrue(t.excuses("M8", ("trap.c", "dotrap")))
+        self.assertFalse(t.excuses("M7a", ("sp_lev.c", "fill_special_room")))
 
     def test_a_card_of_another_plan_owns_nothing(self):
         t = ct.Tree.__new__(ct.Tree)
@@ -381,7 +381,8 @@ class PlanMilestone(unittest.TestCase):
         self.assertEqual(t.norm_owner("M5b card H0"), "M5b card H0")  # M5b's H0, not this plan's
         self.assertEqual(t.norm_owner("A1"), "A1")                    # a bare id: an older plan's card
         self.assertFalse(t.live("M5b card H0"))
-        self.assertTrue(t.live("M6"))
+        self.assertTrue(t.live("M7"))
+        self.assertFalse(t.live("M6"))
         self.assertEqual(ct.marker_owner("not modelled: x (M5b card H0)"), "M5b card H0")
 
 
@@ -414,7 +415,7 @@ class StubsAndSeams(unittest.TestCase):
             "### Task G1: the grab (Opus, lane `grab`)\n\n**Ports** `grab`, `hide`\n\n"
             "## Wave 2\n\n### Task S1: the sting (Opus, lane `fight`)\n\n**Ports** `sting`\n\n"
             "### Task F1: fixtures (Sonnet, main checkout)\n")
-        self.t = ct.Tree(self.c, self.r, {"files": {"a.c": "M5c", "b.c": "M7"}, "functions": {}}, self.plan, "M5c")
+        self.t = ct.Tree(self.c, self.r, {"files": {"a.c": "M5c", "b.c": "M8"}, "functions": {}}, self.plan, "M5c")
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -448,13 +449,13 @@ class StubsAndSeams(unittest.TestCase):
         self.assertEqual(self.t.owner(("a.c", "hide")), "M5c card G1")
 
     def test_a_call_into_a_later_milestone_that_draws(self):
-        self.assertEqual(ct.later_draws(self.t)["G1"], [(("a.c", "grab"), ("b.c", "deep"), "M7")])
+        self.assertEqual(ct.later_draws(self.t)["G1"], [(("a.c", "grab"), ("b.c", "deep"), "M8")])
 
     def test_the_calls_lines_and_the_stub_table_are_checked(self):
         self.plan.write_text(self.plan.read_text().replace(
             "**Ports** `attack`\n", "**Ports** `attack`\n\n**Calls into other lanes:** `hide` (G1); `bite` (G1).\n")
             + "\n| Stub | Card | Body until then |\n|---|---|---|\n| `sting` | S1 | nothing |\n")
-        t = ct.Tree(self.c, self.r, {"files": {"a.c": "M5c", "b.c": "M7"}, "functions": {}}, self.plan, "M5c")
+        t = ct.Tree(self.c, self.r, {"files": {"a.c": "M5c", "b.c": "M8"}, "functions": {}}, self.plan, "M5c")
         bad = ct.check_seams(t, ct.card_meta(self.plan), self.plan)
         self.assertIn("card A1: calls `sting` of another lane, and its Calls line does not name it", bad)
         self.assertIn("card A1: its Calls line names `bite`, which its ports do not call", bad)
@@ -480,7 +481,7 @@ class StubsAndSeams(unittest.TestCase):
         r = self.done_rust = ct.Rust(fns, d / "crates", self.c)
         plan = d / "done.md"
         plan.write_text("## Wave 1\n\n### Task G1: the grab (Opus, lane `grab`)\n\n**Ports** `grab`\n" + table)
-        t = ct.Tree(self.c, r, {"files": {"a.c": "M5c", "b.c": "M7"}, "functions": {}}, plan, "M5c")
+        t = ct.Tree(self.c, r, {"files": {"a.c": "M5c", "b.c": "M8"}, "functions": {}}, plan, "M5c")
         if check:
             return [b for b in ct.check_seams(t, ct.card_meta(plan), plan) if b.startswith("done port")]
         if table:
@@ -499,7 +500,7 @@ class StubsAndSeams(unittest.TestCase):
         self.done_caller("")  # writes done.md and done.rs
         plan = Path(self.tmp.name) / "done.md"
         plan.write_text(plan.read_text().replace("## Wave 1", "## Wave 0"))
-        t = ct.Tree(self.c, self.done_rust, {"files": {"a.c": "M5c", "b.c": "M7"}, "functions": {}}, plan, "M5c")
+        t = ct.Tree(self.c, self.done_rust, {"files": {"a.c": "M5c", "b.c": "M8"}, "functions": {}}, plan, "M5c")
         _, stubs, done = ct.seams(t, ct.card_meta(plan))
         self.assertIn(("a.c", "grab"), done)
         self.assertNotIn(("a.c", "grab"), stubs)
@@ -547,7 +548,7 @@ class StubsAndSeams(unittest.TestCase):
         self.assertNotIn(("a.c", "grab"), self.done_caller("    grab();"))
 
     def test_a_later_owners_marker_or_a_caller_that_makes_the_call_drops_the_row(self):
-        self.assertNotIn(("a.c", "grab"), self.done_caller("", marker="// not modelled: grab (M7)\n"))
+        self.assertNotIn(("a.c", "grab"), self.done_caller("", marker="// not modelled: grab (M8)\n"))
         self.assertIn(("a.c", "grab"), self.done_caller("", marker="// not modelled: grab (M5c)\n"))
         self.assertNotIn(("a.c", "grab"), self.done_caller("", caller=True))
 

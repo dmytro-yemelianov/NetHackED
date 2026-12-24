@@ -489,10 +489,10 @@ def card_meta(plan):
     return out
 
 
-MILESTONES_AHEAD = ("M6b", "M6c", "M7", "M8")  # the milestones not shipped, in order
-# A marker of before M6 was cut in three says only `M6`: it stands for the last part, and it excuses
+MILESTONES_AHEAD = ("M7b", "M7c", "M7", "M8")  # the milestones not shipped, in order
+# A marker of before M7 was cut in three says only `M7`: it stands for the last part, and it excuses
 # no call of a function a card of the plan ports (`excuses`).
-WHOLE = {"M6": "M6c"}
+WHOLE = {"M7": "M7c"}
 LATER_OWNERS = MILESTONES_AHEAD + ("interface",)
 
 
@@ -612,7 +612,7 @@ class Tree:
         return False
 
     def excuses(self, own, g):
-        """Whether a marker of owner `own` excuses the call of `g`: its owner is live, and a bare `M6` does not
+        """Whether a marker of owner `own` excuses the call of `g`: its owner is live, and a bare `M7` does not
         name a function that a card of the plan ports."""
         return self.live(own) and not (own in WHOLE and g[1] in self.ported_by)
 
@@ -790,7 +790,7 @@ def render_page(t):
         else:
             r[2] += 1
             r[3] += lines_of(f)
-    order = ["done", "M5b", "M5c", "M6a", "M6b", "M6c", "M7", "M8", "ui"]
+    order = ["done", "M5b", "M5c", "M6a", "M6b", "M6c", "M7a", "M7b", "M7c", "M7", "M8", "ui"]
     for m in order + sorted(set(rows) - set(order)):
         if m in rows:
             r = rows[m]
