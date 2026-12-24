@@ -3,3 +3,20 @@
 # The comment is required. An entry that no longer matches fails the check, so a field that is compared
 # or skipped with an owner is deleted from here.
 mon | mburied | skipped, and the comment of its entry names no owner  # C: dig.c:2191 has bury_monst, the only place that sets it, under #if 0: always 0, no work left
+hero | spells | written by the kit and neither compared nor skipped  # card O2 of M7a loads it (`@magic`); the loader reads these lines after X2
+hero | skills | written by the kit and neither compared nor skipped  # card O2 of M7a loads it (`@magic`); the loader reads these lines after X2
+hero | weaponslots | written by the kit and neither compared nor skipped  # card O2 of M7a loads it (`@magic`); the loader reads these lines after X2
+hero | skillsadvanced | written by the kit and neither compared nor skipped  # card O2 of M7a loads it (`@magic`); the loader reads these lines after X2
+hero | mh | written by the kit and neither compared nor skipped  # card O2 of M7a loads it (`@magic`); the loader reads these lines after X2
+hero | mhmax | written by the kit and neither compared nor skipped  # card O2 of M7a loads it (`@magic`); the loader reads these lines after X2
+hero | mtimedone | written by the kit and neither compared nor skipped  # card O2 of M7a loads it (`@magic`); the loader reads these lines after X2
+hero | ulevelmax | written by the kit and neither compared nor skipped  # card O2 of M7a loads it (`@magic`); the loader reads these lines after X2
+hero | macurr | written by the kit and neither compared nor skipped  # card O2 of M7a loads it (`@magic`); the loader reads these lines after X2
+hero | mamax | written by the kit and neither compared nor skipped  # card O2 of M7a loads it (`@magic`); the loader reads these lines after X2
+hero | amax | written by the kit and neither compared nor skipped  # card O2 of M7a loads it (`@magic`); the loader reads these lines after X2
+hero | uhpinc | written by the kit and neither compared nor skipped  # card O2 of M7a loads it (`@magic`); the loader reads these lines after X2
+hero | ueninc | written by the kit and neither compared nor skipped  # card O2 of M7a loads it (`@magic`); the loader reads these lines after X2
+hero | uspellprot | written by the kit and neither compared nor skipped  # card O2 of M7a loads it (`@magic`); the loader reads these lines after X2
+hero | usptime | written by the kit and neither compared nor skipped  # card O2 of M7a loads it (`@magic`); the loader reads these lines after X2
+hero | uspmtime | written by the kit and neither compared nor skipped  # card O2 of M7a loads it (`@magic`); the loader reads these lines after X2
+hero | ugifts | written by the kit and neither compared nor skipped  # card O2 of M7a loads it (`@magic`); the loader reads these lines after X2
