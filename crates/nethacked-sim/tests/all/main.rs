@@ -170,6 +170,7 @@ mod oracle_endgame;
 mod oracle_experience;
 mod oracle_levels;
 mod oracle_loader;
+mod oracle_magic;
 mod oracle_shops;
 mod oracle_terrain;
 mod oracle_turns;
