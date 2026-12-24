@@ -85,3 +85,20 @@ fn a_hero_wearing_a_ball_is_punished() {
     w.setworn(Some(ball), nethacked_sim::WornMask::W_BALL);
     assert!(loaded(&w).punished());
 }
+
+/// C `make_engr_at`: blood is its own kind, and the record keeps the time and
+/// the pristine text beside the actual one.
+// C: engrave.c make_engr_at
+#[test]
+fn an_engraving_keeps_cs_record() {
+    let mut w = wizard();
+    let at = w.arena.actors[w.player_id].coord;
+    w.make_engr_at(at, "Hel o", "Hello", 7, 5);
+    let e = loaded(&w).level.get_engraving(at).cloned().unwrap();
+    assert_eq!(e.medium, nethacked_core::engraving::EngravingMedium::Blood);
+    assert_eq!(
+        (e.text.as_str(), e.pristine_text.as_str()),
+        ("Hel o", "Hello")
+    );
+    assert_eq!((e.engr_time, e.eread, e.erevealed), (7, false, false));
+}

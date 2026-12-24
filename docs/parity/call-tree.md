@@ -13,10 +13,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | done | 2228 | 1735 | 493 | 15,662 | 86 | 525 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 403 | 587 | 27,196 | 228 | 196 |
+| M7 | 990 | 403 | 587 | 27,196 | 227 | 196 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 34 |
 | ui | 1185 | 186 | 999 | 29,268 | 12 | 74 |
-| **all** | 5075 | 2756 | 2319 | 82,547 | 347 | 916 |
+| **all** | 5075 | 2756 | 2319 | 82,547 | 346 | 916 |
 
 ## The plan's tree (M7a)
 
@@ -1098,7 +1098,7 @@ Silent calls are in italics.
 | zap.c `release_hold` | *`dmgtype_fromattack`*, *`sticks`*, `set_ustuck`, `unstuck` |
 | zap.c `revive` | *`cant_revive`*, *`costly_spot`*, *`free_omid`*, *`get_container_location`*, *`get_obj_location`*, *`shop_keeper`*, `Monnam`, `add_to_minv`, `mon_adjust_speed`, `mongone`, `newcham`, `obj_extract_self`, `seemimic`, `shk_your`, `stolen_value`, `tamedog`, `wary_dog` |
 | zap.c `weffects` | `ubuzz` |
-| zap.c `zap_map` | *`Invocation_lev`*, *`cvt_sdoor_to_door`*, *`db_under_typ`*, *`on_level`*, *`recalc_block_point`*, *`t_at`*, *`unblock_point`*, `draft_message`, `force_decor`, `make_engr_at`, `random_engraving`, `trapname`, `wipe_engr_at` |
+| zap.c `zap_map` | *`Invocation_lev`*, *`cvt_sdoor_to_door`*, *`db_under_typ`*, *`on_level`*, *`recalc_block_point`*, *`t_at`*, *`unblock_point`*, `draft_message`, `force_decor`, `random_engraving`, `trapname`, `wipe_engr_at` |
 | zap.c `zap_over_floor` | *`on_level`*, *`t_at`* |
 | zap.c `zap_updown` | *`db_under_typ`*, *`hard_helmet`*, *`is_ice`*, *`is_lava`*, *`is_pool`*, *`on_level`*, *`t_at`*, *`update_mapseen_for`*, `closeholdingtrap`, `dotrap`, `hideunder`, `losehp`, `mksobj_at`, `ok_to_quest`, `openfallingtrap`, `openholdingtrap`, `stackobj`, `zap_map` |
 | zap.c `zombie_can_dig` | *`isok`*, *`t_at`* |

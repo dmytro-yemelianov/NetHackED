@@ -11,6 +11,8 @@ pub enum EngravingMedium {
     Carved,
     Marked,
     Dust,
+    /// C `ENGR_BLOOD` (engrave.h:30): a message scrawled in blood.
+    Blood,
     /// C `HEADSTONE` (engrave.h): a grave's text; nothing wipes it.
     Headstone,
 }
@@ -25,15 +27,32 @@ pub struct Engraving {
     /// C `nowipeout`: the engraving does not degrade.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub nowipeout: bool,
+    /// C `engr_time`: the move at which it was, or will be, finished.
+    pub engr_time: i64,
+    /// C `eread`: its text has been read or felt.
+    pub eread: bool,
+    /// C `erevealed`: its map symbol is revealed.
+    pub erevealed: bool,
+    /// C `engr_txt[remembered_text]`: the text as she last read it.
+    pub remembered_text: String,
+    /// C `engr_txt[pristine_text]`: the text before it wore.
+    pub pristine_text: String,
 }
 
 impl Engraving {
+    /// C `make_engr_at`'s record: the three texts are one, nothing read.
     pub fn new(text: impl Into<String>, medium: EngravingMedium) -> Self {
+        let text = text.into();
         Self {
-            text: text.into(),
+            remembered_text: text.clone(),
+            pristine_text: text.clone(),
+            text,
             medium,
             guardobjects: false,
             nowipeout: false,
+            engr_time: 0,
+            eread: false,
+            erevealed: false,
         }
     }
 }
