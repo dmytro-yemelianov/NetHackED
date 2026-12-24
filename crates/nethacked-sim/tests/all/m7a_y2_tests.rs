@@ -192,3 +192,83 @@ fn the_ball_jerks_her_but_does_not_end_her_jump() {
     assert!(said.iter().any(jerked), "{said:?}");
     assert_eq!(w.hero_coord(), at(23, 10), "{said:?}");
 }
+
+/// A skilled wizard at (10, 6) who knows a ball of fire and a force bolt.
+fn skilled() -> SimulationWorld {
+    let mut w = room();
+    walk::put_hero(&mut w, at(10, 6));
+    w.role_id = Some(RoleId::Wizard);
+    (w.player_pw, w.player_max_pw) = (100, 100);
+    let pid = w.player_id;
+    let hero = &mut w.arena.actors[pid];
+    (hero.hp, hero.max_hp, hero.level) = (500, 500, 14);
+    let attack = Skill::AttackSpell;
+    w.hero.skills.skills.insert(attack, SkillLevel::Skilled);
+    let known = [(K::SPE_FIREBALL, 4), (K::SPE_FORCE_BOLT, 1)];
+    let spell = |(sp_id, sp_lev)| Spell {
+        sp_id,
+        sp_lev,
+        sp_know: KEEN,
+    };
+    w.spells.spl_book = known.into_iter().map(spell).collect();
+    w
+}
+
+// C: spell.c throwspell and spelleffects leave the last blast in u.dx, u.dy
+#[test]
+fn a_cancelled_direction_after_a_ball_of_fire_is_its_last_square() {
+    let mut w = skilled();
+    // she faces east first
+    act(&mut w, ActionAst::Move(Direction::East));
+    let u = w.hero_coord();
+    let said = act(
+        &mut w,
+        ActionAst::CastAt {
+            spell_index: 0,
+            at: at(u.x + 2, u.y - 1),
+        },
+    );
+    let mut foe = |x, y| {
+        let mon = spawn(&mut w, M::LICHEN, at(x, y));
+        let m = &mut w.arena.actors[mon];
+        (m.hp, m.max_hp, m.mon.mcanmove, m.mon.mfrozen) = (200, 200, false, 100);
+        mon
+    };
+    let east = foe(u.x + 1, u.y);
+    let far: Vec<_> = (0..9)
+        .map(|i| foe(2 * u.x + 1 + i % 3, 2 * u.y - 2 + i / 3))
+        .collect();
+    act(&mut w, ActionAst::CastAsk(1));
+    let said = act(&mut w, ActionAst::Answer(Reply::Quit));
+    assert!(
+        said.iter().any(|l| l == "The magical energy is released!"),
+        "{said:?}"
+    );
+    let hurt = |m: ActorId| w.arena.actors[m].hp < 200;
+    assert!(!hurt(east), "{said:?}");
+    assert_eq!(far.into_iter().filter(|&m| hurt(m)).count(), 1, "{said:?}");
+}
+
+// C: spell.c throwspell clears u.dx and u.dy alone inside an engulfer
+#[test]
+fn a_ball_of_fire_cut_short_strikes_her_only_without_an_old_way_down() {
+    for (udz, burns) in [(0, true), (1, false)] {
+        let mut w = skilled();
+        let u = w.hero_coord();
+        let holder = spawn(&mut w, M::OCHRE_JELLY, u);
+        (w.plight.ustuck, w.plight.uswallow, w.plight.uswldtim) = (Some(holder), true, 50);
+        w.arena.actors[holder].mon.mcanmove = false;
+        w.arena.actors[holder].mon.mfrozen = 100;
+        w.plight.udz = udz;
+        let said = act(
+            &mut w,
+            ActionAst::CastAt {
+                spell_index: 0,
+                at: u,
+            },
+        );
+        assert!(said.iter().any(|l| l.contains("cut short")), "{said:?}");
+        let hp = w.arena.actors[w.player_id].hp;
+        assert_eq!(hp < 500, burns, "{hp} {said:?}");
+    }
+}

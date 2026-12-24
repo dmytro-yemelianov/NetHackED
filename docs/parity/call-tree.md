@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1774 | 454 | 14,597 | 87 | 534 |
+| done | 2228 | 1774 | 454 | 14,597 | 88 | 534 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 610 | 380 | 15,400 | 166 | 198 |
+| M7 | 990 | 610 | 380 | 15,400 | 166 | 197 |
 | M8 | 262 | 48 | 214 | 9,747 | 20 | 35 |
 | ui | 1185 | 191 | 994 | 29,048 | 15 | 84 |
-| **all** | 5075 | 3011 | 2064 | 69,429 | 289 | 938 |
+| **all** | 5075 | 3011 | 2064 | 69,429 | 290 | 937 |
 
 ## The plan's tree (M7a)
 
@@ -385,7 +385,7 @@ Silent calls are in italics.
 | dokick.c `ship_object` | *`t_at`* |
 | dothrow.c `dofire` | *`acurr`*, *`is_art`* |
 | dothrow.c `hitfloor` | *`t_at`* |
-| dothrow.c `hurtle_step` | *`on_level`* |
+| dothrow.c `hurtle_step` | *`on_level`*, `drag_ball` |
 | dothrow.c `mhurtle_step` | *`place_monster`* |
 | dothrow.c `swallowit` | *`throwit_return`* |
 | dothrow.c `thitmonst` | *`is_quest_artifact`* |
@@ -446,7 +446,6 @@ Silent calls are in italics.
 | engrave.c `make_grave` | *`t_at`* |
 | engrave.c `read_engr_at` | *`nomul`* |
 | engrave.c `rloc_engr` | *`engr_at`* |
-| engrave.c `u_wipe_engr` | *`can_reach_floor`* |
 | engrave.c `wipe_engr_at` | *`is_ice`* |
 | exper.c `experience` | *`find_mac`* |
 | exper.c `losexp` | *`minuhpmax`*, *`resists_drli`* |

@@ -5,7 +5,6 @@
 use nethacked_arena::ItemId;
 use nethacked_data::{ItemKindId as K, WandDir};
 use nethacked_i18n::Messages;
-use nethacked_types::Direction;
 
 use crate::attributes::Attr;
 use crate::end::more_experienced;
@@ -36,34 +35,29 @@ impl BridgeMagic {
     }
 }
 
-/// C `u.dz` of a direction.
-pub(super) fn dz(dir: Direction) -> i32 {
-    match dir {
-        Direction::Up => -1,
-        Direction::Down => 1,
-        _ => 0,
-    }
-}
+/// C's `u.dx`, `u.dy` and `u.dz`. The first two can be more than one square
+/// after a ball of fire (spell.c spelleffects).
+pub(crate) type Way = (i32, i32, i32);
 
 impl SimulationWorld {
     /// C `weffects(obj)`: the wand `obj`, or the fake book of a spell, works
-    /// towards `dir`, C's `u.dx`, `u.dy` and `u.dz`.
+    /// towards `way`.
     // not modelled: zap_steed, the zap down at her steed (M7c)
     // C: zap.c weffects
-    pub(crate) fn weffects(&mut self, obj: ItemId, dir: Direction, events: &mut Vec<GameEvent>) {
+    pub(crate) fn weffects(&mut self, obj: ItemId, way: Way, events: &mut Vec<GameEvent>) {
         let Some(otyp) = self.otyp(obj) else {
             return;
         };
         let was_unkn = !self.oc_name_known(otyp);
         self.exercise(Attr::Wis, true, events);
         let disclose = match self.oc_dir(otyp) {
-            Some(WandDir::Immediate) => self.zap_immediate(obj, dir, events),
+            Some(WandDir::Immediate) => self.zap_immediate(obj, way, events),
             Some(WandDir::NoDir) => {
                 self.zapnodir(obj, events);
                 false
             }
             _ => {
-                self.zap_ray(otyp, dir, events);
+                self.zap_ray(otyp, (way.0, way.1), events);
                 true
             }
         };
@@ -78,16 +72,17 @@ impl SimulationWorld {
 
     /// `weffects` of an IMMEDIATE wand: whether it gives itself away.
     // C: part of zap.c weffects
-    fn zap_immediate(&mut self, obj: ItemId, dir: Direction, events: &mut Vec<GameEvent>) -> bool {
+    fn zap_immediate(&mut self, obj: ItemId, way: Way, events: &mut Vec<GameEvent>) -> bool {
+        let (dx, dy, dz) = way;
         self.zapsetup();
         let mut disclose = false;
         if let Some(ustuck) = self.engulfer() {
             self.bhitm(ustuck, obj, events);
-        } else if dz(dir) != 0 {
-            disclose = self.zap_updown(obj, dz(dir), events);
+        } else if dz != 0 {
+            disclose = self.zap_updown(obj, dz, events);
         } else {
             let range = self.rn1(8, 6);
-            self.bhit_zapped(obj, dir, range, events);
+            self.bhit_zapped(obj, (dx, dy), range, events);
         }
         self.zapwrapup(events);
         disclose
@@ -96,12 +91,10 @@ impl SimulationWorld {
     /// `weffects` of a RAY wand or spell.
     // not modelled: zap_dig outside an engulfer (M7b)
     // C: part of zap.c weffects
-    fn zap_ray(&mut self, otyp: K, dir: Direction, events: &mut Vec<GameEvent>) {
+    fn zap_ray(&mut self, otyp: K, way: (i32, i32), events: &mut Vec<GameEvent>) {
         let c = |k: K| i32::from(k.obj_index().c_otyp());
         let spell = c(K::SPE_MAGIC_MISSILE)..=c(K::SPE_FINGER_OF_DEATH);
         let wand = c(K::WAN_MAGIC_MISSILE)..=c(K::WAN_LIGHTNING);
-        let (dx, dy) = dir.delta();
-        let way = (dx as i32, dy as i32);
         if matches!(otyp, K::WAN_DIGGING | K::SPE_DIG) {
             if let Some(ustuck) = self.engulfer() {
                 self.zap_dig_engulfed(ustuck, events);
