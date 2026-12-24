@@ -22,7 +22,7 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nethacked-smoke-'));
 const port = await freePort();
 const gl = process.env.GL === '1';
 const chrome = spawn(exe,
-  ['--headless=new', `--user-data-dir=${dir}`, `--remote-debugging-port=${port}`, '--no-first-run', '--window-size=1280,800',
+  ['--headless=new', '--mute-audio', `--user-data-dir=${dir}`, `--remote-debugging-port=${port}`, '--no-first-run', '--window-size=1280,800',
     ...(gl ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--disable-gpu', '--disable-3d-apis']), 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let code = 0;
