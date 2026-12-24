@@ -325,10 +325,13 @@ impl Messages {
     }
 
     /// C `rescued_from_terrain` (trap.c:5032).
-    pub fn find_yourself_mid_air(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You find yourself in mid air.",
-            Locale::Uk => "Ви опиняєтеся в повітрі.",
+    /// `bubble`: on the Plane of Water.
+    pub fn find_yourself_in_air(bubble: bool, locale: Locale) -> &'static str {
+        match (locale, bubble) {
+            (Locale::En, true) => "You find yourself in an air bubble.",
+            (Locale::En, false) => "You find yourself in mid air.",
+            (Locale::Uk, true) => "Ви опиняєтеся в повітряній бульбашці.",
+            (Locale::Uk, false) => "Ви опиняєтеся в повітрі.",
         }
     }
 

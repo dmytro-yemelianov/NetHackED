@@ -212,8 +212,9 @@ impl SimulationWorld {
         {
             return PoisonGas::Ok;
         }
-        // not modelled: the Plane of Water, where all are under water (M6c)
-        if mdat.glyph == ';' && self.is_pool(self.arena.actors[mon].coord) {
+        // non-fish breathe the air above the water, which the Plane of Water lacks
+        if (mdat.glyph == ';' || self.is_waterlevel()) && self.is_pool(self.arena.actors[mon].coord)
+        {
             return PoisonGas::Ok;
         }
         // a green dragon, the Chromatic Dragon

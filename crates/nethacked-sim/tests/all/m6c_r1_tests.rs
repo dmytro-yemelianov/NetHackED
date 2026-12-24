@@ -402,3 +402,18 @@ fn izchak_says_why_he_takes_no_candelabrum_until_the_invocation() {
         "{after}"
     );
 }
+
+// C: apply.c use_candle, "Attach %s to %s?"
+#[test]
+fn the_ukrainian_question_of_the_candles_needs_no_other_case() {
+    for (n, name) in [(1, "свічка"), (5, "свічка (5 шт.)")] {
+        let (mut w, _) = hero(true, 4);
+        w.locale = nethacked_i18n::Locale::Uk;
+        let stack = candles(&mut w, n);
+        apply(&mut w, stack);
+        let Some(PendingQuestion::Candle(q)) = &w.pending else {
+            panic!("no question")
+        };
+        assert_eq!(q.prompt, format!("Приєднати це: {name} — сюди: свічник?"));
+    }
+}

@@ -166,6 +166,14 @@ impl Messages {
         }
     }
 
+    /// C `dobuzz` (zap.c:5009): the ray on the Plane of Air.
+    pub fn ray_vanishes(zap: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("The {zap} vanishes into the aether!"),
+            Locale::Uk => format!("{} зникає в ефірі!", capitalize_first(&zap_uk(zap))),
+        }
+    }
+
     /// C `dobuzz` (zap.c:4811): the ray of a swallowed hero: "The bolt of
     /// fire rips into the ochre jelly!"
     pub fn ray_rips_into(zap: &str, mon: &str, force: &str, locale: Locale) -> String {

@@ -64,6 +64,18 @@ fn the_mines_are_cs() {
     assert_eq!(ways["seeds"], json!({ "first": 1, "count": 200 }));
 }
 
+// C: role.c role_init's nemesis; makemon.c makemon, MS_NEMESIS
+#[test]
+fn every_goal_of_the_quest_has_the_bell() {
+    let goal = level(&committed("ways.json"), "x-goal");
+    let files = list(&goal["files"]);
+    assert_eq!(files.len(), 13);
+    for file in files {
+        let bells = count(file, "items", "BELL_OF_OPENING");
+        assert_eq!(bells, 1, "{}", file["file"]);
+    }
+}
+
 #[test]
 fn every_code_of_ways_has_its_entry_and_words() {
     let ways = committed("ways.json");

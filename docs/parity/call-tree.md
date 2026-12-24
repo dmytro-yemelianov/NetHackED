@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1719 | 509 | 17,105 | 65 | 508 |
+| done | 2228 | 1719 | 509 | 17,105 | 64 | 508 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 399 | 591 | 26,794 | 242 | 191 |
+| M7 | 990 | 402 | 588 | 26,633 | 246 | 191 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 33 |
-| ui | 1185 | 185 | 1000 | 29,480 | 9 | 73 |
-| **all** | 5075 | 2735 | 2340 | 83,800 | 337 | 892 |
+| ui | 1185 | 186 | 999 | 29,268 | 11 | 74 |
+| **all** | 5075 | 2739 | 2336 | 83,427 | 342 | 893 |
 
 ## The plan's tree (M6c)
 
@@ -131,6 +131,7 @@ Silent calls are in italics.
 |---|---|
 | allmain.c `moveloop_core` | *`on_level`* |
 | allmain.c `moveloop_preamble` | *`change_luck`*, *`initrack`* |
+| allmain.c `newgame` | `role_init` |
 | allmain.c `regen_hp` | *`is_pool`*, *`on_level`* |
 | apply.c `doapply` | *`is_art`*, `Blindf_off`, `Blindf_on`, `cursed`, `flip_coin`, `unbless`, `use_magic_whistle`, `use_unicorn_horn` |
 | apply.c `dorub` | `begin_burn` |
@@ -173,6 +174,7 @@ Silent calls are in italics.
 | dbridge.c `is_waterwall` | *`isok`* |
 | dbridge.c `open_drawbridge` | *`on_level`*, *`t_at`* |
 | detect.c `cvt_sdoor_to_door` | *`on_level`* |
+| detect.c `detecting` | `openone` (callback) |
 | detect.c `dosearch` | `dosearch0` |
 | detect.c `dosearch0` | *`t_at`* |
 | detect.c `find_trap` | *`In_hell`*, *`In_mines`*, *`on_level`* |
@@ -334,7 +336,7 @@ Silent calls are in italics.
 | hack.c `move_out_of_bounds` | `domove_fight_empty` |
 | hack.c `moverock_core` | *`on_level`* |
 | hack.c `pickup_checks` | *`dmgtype_fromattack`*, *`on_level`* |
-| hack.c `pooleffects` | *`has_ceiling`*, *`is_pool_or_lava`*, *`on_level`*, `check_special_room` |
+| hack.c `pooleffects` | *`has_ceiling`*, *`is_pool_or_lava`*, *`on_level`* |
 | hack.c `slippery_ice_fumbling` | *`Resists_Elem`* |
 | hack.c `spoteffects` | *`t_at`* |
 | hack.c `test_move` | *`dmgtype`*, *`is_pool_or_lava`*, *`passes_bars`* |
@@ -583,6 +585,7 @@ Silent calls are in italics.
 | region.c `update_monster_region` | *`mon_in_region`* |
 | restore.c `dorecover` | *`init_oclass_probs`*, *`ledger_no`*, *`on_level`*, `check_special_room`, `setworn` |
 | restore.c `getlev` | *`Is_branchlev`*, *`assign_level`*, *`ledger_no`*, *`on_level`*, *`place_monster`*, *`place_wsegs`*, *`rest_worm`*, *`set_malign`*, *`stairway_add`*, `peace_minded`, `rest_regions`, `set_ustuck` |
+| restore.c `restgamestate` | *`assign_level`*, `setuwep`, `setworn` |
 | restore.c `restmon` | *`new_mgivenname`*, *`newedog`*, *`newegd`*, *`newemin`*, *`newepri`*, *`neweshk`* |
 | restore.c `restmonchn` | `next_ident`, `propagate` |
 | rumors.c `getrumor` | `exercise` |
@@ -632,9 +635,10 @@ Silent calls are in italics.
 | sp_lev.c `lspo_replace_terrain` | *`mapfrag_free`*, *`selection_free`* |
 | sp_lev.c `mapfrag_error` | *`mapfrag_free`* |
 | sp_lev.c `set_wallprop_in_selection` | *`selection_free`* |
+| spell.c `confused_book` | `trycall`, `useup` |
 | spell.c `cursed_book` | `make_confused`, `rndcurse` |
 | spell.c `deadbook` | *`iter_mons`* |
-| spell.c `learn` | *`nomul`*, `cursed_book`, `deadbook`, `useup` |
+| spell.c `learn` | *`nomul`*, `confused_book`, `cursed_book`, `deadbook`, `useup` |
 | spell.c `spelleffects_check` | *`acurr`*, `morehungry` |
 | spell.c `study_book` | *`objdescr_is`*, *`set_occupation`*, `fall_asleep`, `noveltitle` |
 | stairs.c `On_ladder` | *`stairway_at`* |
@@ -671,7 +675,7 @@ Silent calls are in italics.
 | topten.c `tt_doppel` | *`christen_monst`* |
 | trap.c `activate_statue_trap` | *`nxtobj`*, *`sobj_at`* |
 | trap.c `adj_nonconjoined_pit` | *`t_at`* |
-| trap.c `blow_up_landmine` | *`on_level`*, `deltrap` |
+| trap.c `blow_up_landmine` | *`on_level`* |
 | trap.c `clear_conjoined_pits` | *`t_at`* |
 | trap.c `climb_pit` | *`m_easy_escape_pit`* |
 | trap.c `conjoined_pits` | *`isok`* |

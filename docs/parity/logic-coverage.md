@@ -9,17 +9,17 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1164 | 740 |
+| all | 5081 | 1664 | 1167 | 741 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 146 | 99 |
-| hero | 229 | 90 | 35 | 25 |
-| interface | 1616 | 233 | 76 | 40 |
-| items | 1303 | 541 | 353 | 217 |
-| levelgen | 572 | 125 | 115 | 38 |
+| hero | 229 | 90 | 36 | 26 |
+| interface | 1616 | 233 | 77 | 41 |
+| items | 1303 | 541 | 354 | 217 |
+| levelgen | 572 | 125 | 115 | 37 |
 | monsters | 462 | 184 | 168 | 136 |
 | world | 648 | 322 | 271 | 185 |
 
@@ -115,10 +115,10 @@ Referenced is not the same as ported exactly.
 | rect.c | levelgen | 10 | 1 | 1 | 0 |
 | region.c | world | 33 | 6 | 6 | 5 |
 | report.c | interface | 10 | 1 | 0 | 0 |
-| restore.c | interface | 32 | 6 | 1 | 1 |
+| restore.c | interface | 32 | 6 | 2 | 2 |
 | rip.c | interface | 2 | 0 | 0 | 0 |
 | rnd.c | interface | 15 | 4 | 3 | 3 |
-| role.c | hero | 47 | 12 | 0 | 0 |
+| role.c | hero | 47 | 12 | 1 | 1 |
 | rumors.c | interface | 17 | 5 | 1 | 0 |
 | save.c | interface | 26 | 5 | 2 | 1 |
 | selvar.c | interface | 26 | 5 | 5 | 0 |
@@ -128,8 +128,8 @@ Referenced is not the same as ported exactly.
 | shknam.c | items | 17 | 7 | 7 | 3 |
 | sit.c | items | 7 | 7 | 7 | 6 |
 | sounds.c | interface | 28 | 15 | 14 | 6 |
-| sp_lev.c | levelgen | 142 | 28 | 28 | 7 |
-| spell.c | items | 43 | 20 | 8 | 6 |
+| sp_lev.c | levelgen | 142 | 28 | 28 | 6 |
+| spell.c | items | 43 | 20 | 9 | 6 |
 | stairs.c | world | 17 | 0 | 0 | 0 |
 | steal.c | monsters | 16 | 12 | 12 | 8 |
 | steed.c | monsters | 15 | 10 | 2 | 1 |

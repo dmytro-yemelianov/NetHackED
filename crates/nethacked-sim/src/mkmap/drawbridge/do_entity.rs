@@ -2,7 +2,7 @@
 //! missed, crushed, or off to the other of its two squares.
 
 use nethacked_i18n::{BridgeFate, BridgeSound, Messages};
-use nethacked_types::{Coord, Tile};
+use nethacked_types::{Coord, Direction, Tile};
 
 use super::entity::{Entity, Occupants};
 use crate::end::{EndHow, Killer};
@@ -154,7 +154,9 @@ impl SimulationWorld {
     fn other_square(&self, at: Coord) -> Coord {
         match self.find_drawbridge(at) {
             Some(bridge) if bridge != at => bridge,
-            _ => self.wall_for_db(at),
+            Some(bridge) => self.wall_for_db(bridge),
+            // the bridge is gone, and with it its direction: 0 in C, which is DB_NORTH
+            None => at.step(Direction::North).unwrap_or(at),
         }
     }
 

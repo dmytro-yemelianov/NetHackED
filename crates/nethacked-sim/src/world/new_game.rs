@@ -91,6 +91,7 @@ impl SimulationWorld {
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };
+        sim.role_init();
         sim.newgame(player_id, &config);
         sim
     }

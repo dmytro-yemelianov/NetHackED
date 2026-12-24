@@ -264,13 +264,16 @@ fn record_death(w: &SimulationWorld, end: &GameEnd) -> String {
     w.formatkiller(&killer, end.how, DTHSZ + 1, Locale::En)
 }
 
-// C: end.c really_done: " (with the Amulet)", or after an escape " (with a
-// fake Amulet)" (the Astral Plane's " (in celestial disgrace)" waits for it)
+/// The Amulet she has, or after an escape: from the Astral Plane, where she offered it to the
+/// wrong god, or with a fake one.
+// C: end.c really_done
 fn amulet_note(w: &SimulationWorld, how: EndHow) -> &'static str {
     let ids = w.invent();
     let carried: Vec<_> = ids.iter().filter_map(|id| w.arena.items.get(*id)).collect();
     if carried.iter().any(|it| is_real_amulet(it)) {
         " (with the Amulet)"
+    } else if how == EndHow::Escaped && w.u_uz() == w.dungeon.topology.astral_level {
+        " (in celestial disgrace)"
     } else if how == EndHow::Escaped && carried.iter().any(|it| is_fake_amulet(it)) {
         " (with a fake Amulet)"
     } else {

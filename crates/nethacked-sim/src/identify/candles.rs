@@ -104,7 +104,7 @@ impl SimulationWorld {
     fn attach_prompt(&mut self, obj: ItemId, otmp: ItemId) -> String {
         let loc = self.locale;
         let quan = self.arena.items[obj].quantity;
-        let (prefix, to, it) = Messages::attach_question(loc);
+        let (prefix, to, it) = Messages::attach_question(quan, loc);
         // first, a minimal candelabrum suffix for formatting the candles
         let mark = format!("{}\u{1b}", to.trim_end());
         let qsfx = format!("{mark}{}?", self.thesimpleoname(otmp));
@@ -115,7 +115,7 @@ impl SimulationWorld {
         let mut qbuf = self.safe_qbuf_observe(prefix, &qsfx, obj, &yname, simple, last_r);
         // strip the temporary candelabrum suffix
         if let Some(q) = qbuf.find(&mark) {
-            qbuf.replace_range(q.., to);
+            qbuf.replace_range(q.., &to);
         }
         let whose = self.whose(otmp);
         let yname = |v: &ObjView, l| objnam::yname(v, whose, l);

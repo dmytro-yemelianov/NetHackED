@@ -261,14 +261,24 @@ impl SimulationWorld {
             view_from(&blocked.grid, center, range, &mut |c| seen.push(c));
             return seen;
         }
-        // not modelled: detection through water and clouds, on the planes of
-        // water and air (`detecting`, M6c)
         if self.vision.full_recalc {
             self.vision_recalc();
         }
         let couldsee = self.view().couldsee;
         let circle = circle_squares(center, range);
         circle.filter(|c| couldsee.contains(*c)).collect()
+    }
+
+    /// `do_clear_area` round the hero for a `func` that C's `detecting` knows: vision doesn't
+    /// pass through the water and the clouds of the planes, detection should.
+    // C: vision.c do_clear_area; detect.c detecting
+    pub(crate) fn do_clear_area_detecting(&mut self, range: usize) -> Vec<Coord> {
+        let hero = self.hero_coord();
+        let seen = self.do_clear_area(hero, range);
+        match self.is_waterlevel() || self.is_airlevel() {
+            true => circle_squares(hero, range).collect(),
+            false => seen,
+        }
     }
 }
 

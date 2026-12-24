@@ -22,6 +22,7 @@ use crate::events::GameEvent;
 mod hero_ctx;
 mod losehp;
 mod new_game;
+mod role_init;
 mod save;
 mod starting;
 

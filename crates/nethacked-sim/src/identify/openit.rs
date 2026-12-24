@@ -25,7 +25,7 @@ impl SimulationWorld {
             return -1;
         }
         let mut num = 0;
-        for at in self.do_clear_area(self.hero_coord(), BOLT_LIM as usize) {
+        for at in self.do_clear_area_detecting(BOLT_LIM as usize) {
             num += self.openone(at, events);
         }
         num

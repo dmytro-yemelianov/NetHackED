@@ -36,7 +36,7 @@ impl SimulationWorld {
         for x in left..=(u.x + reach).min(COLNO - 1) {
             for y in top..=(u.y + reach).min(ROWNO - 1) {
                 let at = Coord::new_unchecked(x, y);
-                if let Some(mon) = self.m_at(at) {
+                if let Some(mon) = self.mon_at(at) {
                     self.quake_wakes(mon, at, events);
                 }
                 if self.rn2(14 - force as u32) != 0 {
@@ -146,7 +146,7 @@ impl SimulationWorld {
         if let Some(chasm) = self.level.traps.get_mut(&at) {
             chasm.tseen = true;
         }
-        let mtmp = self.m_at(at);
+        let mtmp = self.mon_at(at);
         let below_you = at == self.hero_coord();
         if let Some(boulder) = self.floor_boulder_at(at) {
             if self.cansee(at) {

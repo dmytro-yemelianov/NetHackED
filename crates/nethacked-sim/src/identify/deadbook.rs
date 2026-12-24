@@ -27,10 +27,22 @@ impl SimulationWorld {
         self.set_known(book); // to avoid "_a_ Book of the Dead"
     }
 
+    /// C `confused_book(spellbook)` for this book, which is never torn.
+    // not modelled: "the next line" of `svc.context.spbook.book`, a book she has begun (M7)
+    // C: spell.c confused_book
+    fn confused_book_of_the_dead(&mut self, events: &mut Vec<GameEvent>) {
+        self.rn2(3); // C draws before it asks which book it is
+        say(events, Messages::reading_the_first_line(self.locale));
+    }
+
     /// C `deadbook(book2)`: the last step of the invocation on the vibrating
     /// square; elsewhere the dead rise, or are calmed.
     // C: spell.c deadbook
     pub(crate) fn deadbook(&mut self, book: ItemId, events: &mut Vec<GameEvent>) {
+        if self.confusion() {
+            self.confused_book_of_the_dead(events);
+            return;
+        }
         self.deadbook_opens(book, events);
         let (here, buc) = (self.hero_coord(), self.arena.items[book].buc);
         if self.invocation_pos(here) && !self.on_stairs(here) {

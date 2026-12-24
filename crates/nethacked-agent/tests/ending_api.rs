@@ -627,6 +627,23 @@ fn record_death_notes_the_amulet() {
     );
 }
 
+/// GR26-6. An escape from the Astral Plane is a disgrace, whatever fake she carries.
+// C: end.c really_done
+#[test]
+fn an_escape_from_the_astral_plane_is_recorded_as_a_disgrace() {
+    let mut w = hero(&oracle::load("escape-dl1"));
+    carry(&mut w, ItemKindId::FAKE_AMULET_OF_YENDOR);
+    w.current_branch = BranchId::ElementalPlanes;
+    w.dungeon.topology.astral_level = w.u_uz();
+    w.end_game(EndHow::Escaped, Killer::default());
+    let (_, _, summary) = disclose_all(&mut session(w));
+    let line = summary.record_line;
+    assert!(
+        line.ends_with(",escaped (in celestial disgrace)\n"),
+        "{line}"
+    );
+}
+
 fn d_level(branch: BranchId, level: usize) -> DLevel {
     DLevel {
         dnum: branch as i16,

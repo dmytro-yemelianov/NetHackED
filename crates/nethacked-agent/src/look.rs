@@ -158,7 +158,9 @@ fn lookat(w: &mut SimulationWorld, c: Coord, cell: Cell) -> (String, String) {
         CellKind::Monster | CellKind::Warning | CellKind::Swallow | CellKind::Zap => String::new(),
         CellKind::Object => w.look_at_object(c).unwrap_or_default(),
         CellKind::Trap => trap_lookat(w, c),
-        CellKind::Terrain => mimic_terrain(w, c).unwrap_or_else(|| w.terrain_lookat(c)),
+        CellKind::Terrain => (w.cloud_lookat(c))
+            .or_else(|| mimic_terrain(w, c))
+            .unwrap_or_else(|| w.terrain_lookat(c)),
         CellKind::Remembered => remembered_lookat(w, c, cell),
         CellKind::Blank => t_explain("unexplored area", loc),
     };
