@@ -363,13 +363,6 @@ fn replay_turns_gives_the_first_difference_with_its_turn() {
     assert_eq!((d.command, d.turn), (2, start + 2), "{d:?}");
 }
 
-/// The polymorph trap changes the hero as in C, and her turns go on.
-#[test]
-fn the_polymorph_trap_replays_whole() {
-    let r = replay_turns(&oracle::load("trap-polymorph-hero"));
-    assert!(r.difference.is_none(), "{}", r.summary());
-}
-
 #[test]
 fn load_table_reads_sight_and_names() {
     let t = load_table("sight-room");

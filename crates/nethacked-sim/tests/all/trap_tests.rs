@@ -32,25 +32,13 @@ const TRACES: [&str; 25] = [
     "trap-seen-escape",
 ];
 
-/// Where a replay ends: the trace, its command, a word of the difference and
-/// what owns it.
-const STOPS: [(&str, usize, &str, &str); 1] =
-    [("trap-polymorph-hero", 0, "polyself", "polyself (M7)")];
-
 // C: trap.c dotrap, mintrap, trapeffect_*
 #[test]
 fn the_traces_of_the_traps() {
-    let mut stops = 0;
     for name in TRACES {
         let r = replay_turns(&oracle::load(name));
         assert!(r.stopped.is_none(), "{name}: {:?}", r.stopped);
-        let Some(d) = &r.difference else {
-            assert_eq!(r.agreed, r.commands, "{name}");
-            continue;
-        };
-        let stop = STOPS.iter().find(|s| s.0 == name && s.1 == d.command);
-        assert!(stop.is_some_and(|s| d.text.contains(s.2)), "{name}: {d:?}");
-        stops += 1;
+        assert!(r.difference.is_none(), "{name}: {:?}", r.difference);
+        assert_eq!(r.agreed, r.commands, "{name}");
     }
-    assert_eq!(stops, STOPS.len(), "a stop that is no more");
 }
