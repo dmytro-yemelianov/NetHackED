@@ -67,7 +67,7 @@ Anything else makes that file read-only in form mode, and the user edits it as r
 | Target | Content | Built by | Deployed by |
 |---|---|---|---|
 | GitHub Pages (`dmytro-yemelianov.github.io/NetHackED/`) | the whole `web/` directory | `scripts/build-web.sh --release` | `.github/workflows/pages.yml`: builds on every PR, deploys on `main` |
-| Cloudflare (`nethacked.yemelianov.dev`) | `web/play/`, `pkg/` and `packs/` only | `scripts/build-cf.sh` | `cd deploy/cloudflare && npx wrangler deploy` |
+| Cloudflare (`nethacked.yemelianov.dev`) | `web/play/`, `web/handbook/` (without its tests), `pkg/` and `packs/` only | `scripts/build-cf.sh` | `cd deploy/cloudflare && npx wrangler deploy` |
 
 `scripts/build-web.sh` builds three things:
 - the wasm package;

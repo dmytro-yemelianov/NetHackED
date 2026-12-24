@@ -2,7 +2,7 @@
 
 This article is for contributors and engineers reading the repository. It describes how the NetHackED engine is put together today. It compares each part with the NetHack 5.0 C code it is modelled on, and it explains which choices aim to make the engine fast, reliable, compatible and fail-proof. It also lists where NetHackED falls short of NetHack and where it is known to diverge from it.
 
-All numbers were measured on a clean export of `main` (2026-10-04, Apple Silicon, Rust 1.88.0). References to NetHack C use paths inside the local `NetHack-5.0.0/` reference tree. That tree is git-ignored, so those paths are written as code, not links.
+The content and size figures describe v0.13.0; the timings of §5 were measured on 2026-10-04 (Apple Silicon, Rust 1.88.0). References to NetHack C use paths inside the local `NetHack-5.0.0/` reference tree. That tree is git-ignored, so those paths are written as code, not links.
 
 ---
 
@@ -10,11 +10,9 @@ All numbers were measured on a clean export of `main` (2026-10-04, Apple Silicon
 
 NetHackED is a Rust reimplementation of a subset of NetHack. The game runs as a deterministic, serializable simulation library. Terminal, web, Python and network frontends all drive that library through one shared command parser.
 
-The workspace has 11 crates with about 43,400 lines of Rust in 125 files. A separate Lean 4 project (`NetMechanics/`, 41 modules, 306 theorems, no `sorry`) holds simplified models of selected mechanics. 106 Rust property tests mirror those theorems and compare the engine with reference functions written from the C rules.
+The workspace has 14 crates with about 305,000 lines of Rust in their `src/` folders (tables generated from C included). A separate Lean 4 project (`NetMechanics/`, 44 modules, 518 theorems, no `sorry`) holds simplified models of selected mechanics, and Rust property tests mirror a selection of them.
 
-`cargo test --workspace --exclude nethacked-py --locked` runs 591 tests, all passing. These two counts (591 tests, 306 theorems) are as of 2026-10-04 (after fidelity pass D2); later sections refer back to them. In a single-threaded release build, the benchmark plays 200 full games (about 41,700 game turns) in roughly 2.6 seconds.
-
-The content covers about 12-15% of NetHack: 55 monster species against 394, 66 item kinds against about 452, and 9 roles against 13. Twenty-three divergences from C behaviour are documented in the mechanics spec.
+The content has C's 383 monster species, 440 object types and 33 artifacts as data, its dungeon and level files, and nine of its thirteen roles. Behaviour is partial: of 543 audited features, 179 work as in C, 274 are partial, 88 are missing and 2 are unsure (see [parity/](parity/README.md)). Since v0.13.0 the game can be won. Known divergences are documented in the mechanics spec.
 
 ---
 
@@ -74,22 +72,26 @@ graph TD
     agent --> tui
     agent --> wasm
     agent --> py
+    data --> pack[nethacked-pack<br/>rule pack format and CLI]
+    sim --> handbook[nethacked-handbook<br/>the handbook's data]
 ```
 
 | Crate | Lines | Role |
 |---|---:|---|
-| [nethacked-types](../crates/nethacked-types/src/lib.rs) | 2,762 | `Coord`, `Tile`, shared enums, generational keys `ItemId` / `ActorId` / `LevelId` |
+| [nethacked-types](../crates/nethacked-types/src/lib.rs) | 2,764 | `Coord`, `Tile`, shared enums, generational keys `ItemId` / `ActorId` / `LevelId` |
 | [nethacked-arena](../crates/nethacked-arena/src/lib.rs) | 2,076 | `EntityArena` (slot maps of items and actors), `ItemLocation` |
-| [nethacked-core](../crates/nethacked-core/src/) | 7,299 | 38 modules of pure mechanics (combat, BUC, energy, enchantment, traps, religion, polymorph, ...) plus `ActionAst` |
-| [nethacked-dungeon](../crates/nethacked-dungeon/src/) | 2,094 | `DungeonLevel`, rooms, FOV, raycasting, reachability |
-| [nethacked-data](../crates/nethacked-data/src/) | 41,970 | Static tables: `BESTIARY`, `ITEM_CATALOG`, `ROLES`, `RACES`, pantheons |
-| [nethacked-i18n](../crates/nethacked-i18n/src/lib.rs) | 39,085 | English and Ukrainian strings, `t(key, locale)` |
+| [nethacked-core](../crates/nethacked-core/src/) | 7,134 | 38 modules of pure mechanics (combat, BUC, energy, enchantment, traps, religion, polymorph, ...) plus `ActionAst` |
+| [nethacked-dungeon](../crates/nethacked-dungeon/src/) | 2,194 | `DungeonLevel`, rooms, FOV, raycasting, reachability |
+| [nethacked-data](../crates/nethacked-data/src/) | 42,053 | Static tables: `BESTIARY`, `ITEM_CATALOG`, `ROLES`, `RACES`, pantheons |
+| [nethacked-i18n](../crates/nethacked-i18n/src/lib.rs) | 41,548 | English and Ukrainian strings, `t(key, locale)` |
 | [nethacked-lua](../crates/nethacked-lua/src/lib.rs) | 4,905 | A Lua 5.4 interpreter for C's level files over a host type; no dependencies, no I/O; the engine runs `dungeon.lua` and the level files through it |
-| [nethacked-sim](../crates/nethacked-sim/src/) | 162,999 | `SimulationWorld`, action dispatch, monster AI, turn processing, level persistence, bones |
-| [nethacked-agent](../crates/nethacked-agent/src/) | 18,881 | Shared command parser, sessions, MCP / JSON-RPC / GraphQL servers, bones server and client, benchmark arena, 6 binaries |
-| [nethacked-tui](../crates/nethacked-tui/src/main.rs) | 5,465 | `nethacked` terminal binary (crossterm) |
-| [nethacked-wasm](../crates/nethacked-wasm/src/lib.rs) | 2,408 | `wasm-bindgen` API used by `web/index.html` |
-| [nethacked-py](../crates/nethacked-py/src/lib.rs) | 1,006 | PyO3 extension used by the Gymnasium environment |
+| [nethacked-sim](../crates/nethacked-sim/src/) | 168,711 | `SimulationWorld`, action dispatch, monster AI, turn processing, level persistence, bones |
+| [nethacked-agent](../crates/nethacked-agent/src/) | 19,761 | Shared command parser, sessions, MCP / JSON-RPC / GraphQL servers, bones server and client, benchmark arena, 6 binaries |
+| [nethacked-tui](../crates/nethacked-tui/src/main.rs) | 5,674 | `nethacked` terminal binary (crossterm) |
+| [nethacked-wasm](../crates/nethacked-wasm/src/lib.rs) | 2,998 | `wasm-bindgen` API used by `web/index.html` |
+| [nethacked-py](../crates/nethacked-py/src/lib.rs) | 1,090 | PyO3 extension used by the Gymnasium environment |
+| [nethacked-pack](../crates/nethacked-pack/src/) | 2,925 | The rule pack format and the `nethacked-pack` CLI |
+| [nethacked-handbook](../crates/nethacked-handbook/src/) | 949 | Makes the data of the handbook (`web/handbook/data`) from the engine's tables and generated levels |
 
 ### 3.2 Layering rules
 
@@ -164,7 +166,7 @@ Each subsection follows the same pattern: what C does, what NetHackED does, and 
 ### 4.3 Action AST and event stream instead of direct output
 
 - **C:** `rhack()` handles a keystroke inside `moveloop_core`. Game code prints with `pline()` and calls window procedures as it goes.
-- **Rust:** Input is an [`ActionAst`](../crates/nethacked-core/src/ast.rs) (34 serializable variants: `Move`, `MeleeAttack`, `PickUp`, `Quaff`, `Read`, `ZapWand`, `Pray`, `Cast`, `Wish`, `Fire`, `Mount`, `Untrap`, ...). Output is a list of [`GameEvent`](../crates/nethacked-sim/src/events.rs) values (14 variants: `ActorMoved`, `AttackLanded`, `AttackMissed`, `BeamPropagated`, `DoorToggled`, `ItemPickedUp`, `TurnAdvanced`, `LevelChanged`, `Victory`, `LogMessage`, ...).
+- **Rust:** Input is an [`ActionAst`](../crates/nethacked-core/src/ast.rs) (68 serializable variants: `Move`, `MeleeAttack`, `PickUp`, `Quaff`, `Read`, `ZapWand`, `Pray`, `Cast`, `Wish`, `Fire`, `Mount`, `Untrap`, ...). Output is a list of [`GameEvent`](../crates/nethacked-sim/src/events.rs) values (22 variants: `ActorMoved`, `AttackLanded`, `AttackMissed`, `BeamPropagated`, `DoorToggled`, `ItemPickedUp`, `TurnAdvanced`, `LevelChanged`, `Victory`, `LogMessage`, ...).
 - **Why:** The engine never knows how it is being displayed. A terminal, a browser canvas, a JSON-RPC client and a reinforcement-learning agent all consume the same events. Because actions and events are plain data, they can be logged, replayed and compared.
 
 ### 4.4 Mechanics as pure functions with explicit rolls
@@ -194,14 +196,14 @@ Each subsection follows the same pattern: what C does, what NetHackED does, and 
 ### 4.7 Data tables
 
 - **C:** Large macro tables: `include/monsters.h` (383 species), `include/objects.h` (463 object types), `include/artilist.h` (33 artifacts). `scripts/extract/c_tables.py` expands them with `cc -E` (text only, nothing is compiled or run) into `data/nethack-5.0/*.toml`; `scripts/extract/gen_rust.py` turns that data into the Rust tables in `crates/nethacked-data/src/generated/`. Ids are table indices named exactly as in C (`MonsterSpeciesId::ALIGNED_CLERIC`, `ItemKindId::WAN_WISHING`, `ItemKindId::ART_EXCALIBUR`).
-- **Rust:** `static` slices in [nethacked-data](../crates/nethacked-data/src/): `BESTIARY` (47 `MonsterArchetype`s), `ITEM_CATALOG` (66 `ItemArchetype`s), `ROLES` (9), `RACES` (5) and pantheons. They are keyed by closed enums (`MonsterSpeciesId`, `ItemKindId`). Lookups use `.iter().find()` with an `expect`, and unit tests spawn every enum variant, so a missing table row fails a test rather than a game.
+- **Rust:** `static` slices in [nethacked-data](../crates/nethacked-data/src/): `BESTIARY` (383 `MonsterArchetype`s), `ITEM_CATALOG` (440 object types and 33 artifacts), `ROLES` (9), `RACES` (5) and pantheons. They are keyed by closed enums (`MonsterSpeciesId`, `ItemKindId`). Lookups use `.iter().find()` with an `expect`, and unit tests spawn every enum variant, so a missing table row fails a test rather than a game.
 - **Why:** The tables are declarative, type-checked and exhaustive. Adding content still requires recompiling (see §9). Since fidelity pass D2, every entry carries its C values and attack list (`Attack { at, ad, n, d }`), and invented entries such as "war dog" were replaced by C ones ("large dog").
 
 ### 4.8 Levels from C's own files
 
 - **C:** Random rooms and corridors from `mklev.c`; the dungeon's layout from `dat/dungeon.lua` and the special levels from the other `dat/*.lua` scripts.
 - **Rust:** The `dat` files are copied unchanged to `data/nethack-5.0/dat/` and embedded in [nethacked-data](../crates/nethacked-data/src/). [`splev/lua`](../crates/nethacked-sim/src/splev/lua/mod.rs) runs them on [nethacked-lua](../crates/nethacked-lua/src/lib.rs); a `des.*` call acts on the world at once, as C's does. [`dungeon/make.rs`](../crates/nethacked-sim/src/dungeon/make.rs) lays out the branches, [`mklev/`](../crates/nethacked-sim/src/mklev/) makes ordinary levels with themed and special rooms, [`mkmaze/`](../crates/nethacked-sim/src/mkmaze/) and [`mkmap/`](../crates/nethacked-sim/src/mkmap/) mazes and caves, and [`overview/`](../crates/nethacked-sim/src/overview/) is `^O` and `#annotate`.
-- **Not yet (M6c):** the drawbridge's behaviour, the moving bubbles and clouds, the invocation and the guardian angel.
+- **The endgame:** [`mkmap/drawbridge/`](../crates/nethacked-sim/src/mkmap/drawbridge/) opens, closes and destroys the Castle's bridge, [`music/`](../crates/nethacked-sim/src/music/) plays its passtune, [`mkmaze/bubbles.rs`](../crates/nethacked-sim/src/mkmaze/bubbles.rs) moves the bubbles and clouds of the Planes of Water and Air, [`identify/invocation.rs`](../crates/nethacked-sim/src/identify/invocation.rs) performs the invocation, [`minion/`](../crates/nethacked-sim/src/minion/) has the guardian angel, and [`actions/religion/offer.rs`](../crates/nethacked-sim/src/actions/religion/offer.rs) ends the game on the Astral Plane.
 
 ---
 
@@ -240,7 +242,6 @@ The benchmark's AI policies are weak: the mean depth reached is 1.0-2.8 and no p
 - Floor, carried and container queries (`items_at_floor`, `items_carried_by`, `items_in_container`) are **linear scans over all items** in the arena.
 - Data-table lookups are linear `.iter().find()` calls. `stored_levels` is a `Vec` searched with `.position()`.
 - Monster AI computes a `DijkstraField` from the player's position once per monster step.
-- Every monster shares one energy pool (§7.3), which costs less than per-monster speed but is less faithful.
 - The benchmark is sequential, and **no release profile has been tuned**: there is no `[profile.*]` section, no LTO and no codegen-units setting.
 
 None of these has been a bottleneck at the current content size. They are the first places to look if they become one.
@@ -321,8 +322,8 @@ The [formal mechanics spec](formal-mechanics-spec.md#known-divergences-from-neth
 
 ### 7.3 Structural simplifications
 
-- **Monster speed.** Every monster draws from one shared energy pool ([energy.rs](../crates/nethacked-core/src/energy.rs)). There is no per-monster `mcalcmove`, so no MSLOW/MFAST and no random rounding. As of 2026-10-04, per-monster speed is planned for D3.
-- **RNG streams.** NetHackED does not try to reproduce C's random number stream: it uses ChaCha8 where C uses ISAAC64. Fidelity is at the level of formulas and distributions, and the code aims to draw a random number only where C draws one (for example `rn2(343)` for wand recharging).
+- **Turns.** Each monster has its own movement, set by `mcalcmove` with its random rounding, and the hero's gain follows C's `u_calc_moveamt` ([turns.rs](../crates/nethacked-sim/src/turns.rs)).
+- **RNG streams.** NetHackED does not try to reproduce C's random number stream: it uses ChaCha8 where C uses ISAAC64. Fidelity is at the level of formulas and distributions, and the code aims to draw a random number only where C draws one, with C's bound, and traces recorded from C are replayed against those draws ([oracle/](../crates/nethacked-sim/src/oracle.rs)).
 
 ### 7.4 Determinism, replay and save compatibility
 
@@ -342,11 +343,12 @@ The [formal mechanics spec](formal-mechanics-spec.md#known-divergences-from-neth
 | Frontend | Location | Notes |
 |---|---|---|
 | Terminal (`nethacked`) | [nethacked-tui](../crates/nethacked-tui/src/main.rs) | crossterm; pure key handler in [keys.rs](../crates/nethacked-tui/src/keys.rs); `--seed N`; panic hook restores the terminal |
-| Web | [nethacked-wasm](../crates/nethacked-wasm/src/lib.rs) + [web/index.html](../web/index.html) | `wasm-bindgen` API for stepping, rendering and observations; built with `wasm-pack` (see the README) |
+| Web | [nethacked-wasm](../crates/nethacked-wasm/src/lib.rs) + [web/index.html](../web/index.html), [web/play/](../web/play/) | `wasm-bindgen` API for stepping, rendering and observations; built with `wasm-pack` (see the README) |
 | Python / Gymnasium | [nethacked-py](../crates/nethacked-py/src/lib.rs), [python/nethacked_gym/env.py](../python/nethacked_gym/env.py) | PyO3 environment with action masking; REINFORCE example in [train_reinforce.py](../python/train_reinforce.py) |
 | MCP (stdio) | [mcp.rs](../crates/nethacked-agent/src/mcp.rs) | Tools for observing, stepping and resetting a game |
 | JSON-RPC 2.0 (stdio) | [jsonrpc.rs](../crates/nethacked-agent/src/jsonrpc.rs) | Standard error codes |
 | GraphQL (HTTP) | [graphql.rs](../crates/nethacked-agent/src/graphql.rs) | axum + async-graphql; game state, data tables and step mutations |
+| Handbook (spoilers) | [web/handbook/](../web/handbook/), [mcp/resources.rs](../crates/nethacked-agent/src/mcp/resources.rs) | A page and MCP resources over the same generated data |
 | Bones server | [bones/](../crates/nethacked-agent/src/bones/) | Shares bones between players over HTTP; limits in §6.2 |
 | Benchmark / demo | [benchmark.rs](../crates/nethacked-agent/src/bin/benchmark.rs), [arena.rs](../crates/nethacked-agent/src/arena.rs) | Fixed tournament of 4 policies (§5.1) |
 
@@ -360,39 +362,36 @@ C supports display back ends through one `window_procs` vtable. NetHackED has a 
 
 ## 9. Limitations and roadmap
 
-### 9.1 Scope compared with NetHack 5.0
+### 9.1 Scope of v0.13.0 compared with NetHack 5.0
 
-| | NetHack 5.0 C | NetHackED (`main`) |
+| | NetHack 5.0 C | NetHackED |
 |---|---:|---:|
-| Monster species | 394 | 47 (≈12%) |
-| Object kinds | ≈452 | 66 (≈15%) |
+| Monster species (data) | 383 | 383 |
+| Object types without artifacts (data) | 440 | 440 |
+| Artifacts (data) | 33 | 33; most special powers are not implemented |
 | Roles / races | 13 / 5 | 9 / 5 |
-| Spells | ≈40 spellbooks | 4 (`ForceBolt`, `MagicMissile`, `CureLightWounds`, `ExtraHealing`) |
-| Artifacts | 35 | `ArtifactKind` enum, partial |
-| Special-level engine | Lua (131 scripts) | The same level files, run by `nethacked-lua` |
+| Spells that can be cast | the spellbooks | 4 (`ForceBolt`, `MagicMissile`, `CureLightWounds`, `ExtraHealing`) |
+| Special-level engine | Lua | The same level files, run by `nethacked-lua` |
 | Languages | English | English, Ukrainian |
 
-**Systems that are missing or simplified on `main`:**
+The feature-by-feature status is in [parity/](parity/README.md).
 
-- **Character:** no Str/Dex/Con/Int/Wis/Cha attributes and no `abon()`; no XP or level-up.
-- **Monsters:**
-  - Shared monster energy pool instead of per-monster speed.
-  - Pets don't follow the hero to other levels.
-- **Movement:** encumbrance doesn't slow movement.
-- **Dungeon:** the Castle's bridge, the Planes' bubbles and clouds and the invocation do not behave as in C yet (M6c).
-- **Configuration:** no options or config file. The TUI saves one game per role name, not several.
+**Missing or reduced, among others:**
 
-### 9.2 Next fidelity passes (as of 2026-10-04)
+- **Roles:** no Caveman, Priest, Ranger or Samurai.
+- **Magic:** the wands of opening and locking do nothing to a door, the force bolt breaks a drawbridge but no door (M7).
+- **Religion:** converting or using another god's altar is reduced; a thing that is no corpse can still be offered on a low altar (M7).
+- **Endgame details:** ball and chain are not carried by the bubbles (M7).
+- **Frontends:** the Python environment has no action that applies an instrument, a candle, the Bell or the Book and no way to answer a question, so it cannot win the game.
+- **Configuration:** no options or config file.
 
-- **D2** (merged): C values for the monster, item and pantheon tables, attack lists, weapon dice, armor AC, and peaceful monsters.
-- **D3** (planned): per-role starting alignment record with kill-based alignment, floating-eye paralysis, per-monster speed, XP and level-up, pets following the hero across levels, encumbrance applied to movement, and telepathy while blind.
-- **Later:** the remaining divergences in §7.2.
+### 9.2 Next
 
-### 9.3 Configurability (planned)
+The milestones after v0.13.0, M7 (content breadth) and M8, are in the [roadmap](roadmap.md).
 
-Rule packs are designed (umbrella design on the `feat/rule-packs-p1` branch): data-only packs of TOML files that change monster, item and role data on top of vanilla, built by a `nethacked-pack` tool into a hashed `.nhpack` that every frontend can load, with typed mechanics knobs, a web editor and RL integration in later phases. Phase P1 (the engine reads a `Ruleset` instead of static tables, plus the pack format and CLI) is in progress.
+### 9.3 Rule packs
 
-As of today, all content and rules are compiled-in Rust statics and `match` arms, keyed by closed enums. The only runtime configuration is the seed, the locale and a `CharacterConfig`. Two features of the current code are natural places to attach such tools: the roll-parameterized pure functions in `nethacked-core`, and the serializable boundary from `ActionAst` to `GameEvent`.
+Data-only packs of TOML files change monster, item and role data on top of vanilla. `nethacked-pack` builds them into a hashed `.nhpack` that the CLI and the browser load; see [rule-packs.md](rule-packs.md).
 
 ---
 
