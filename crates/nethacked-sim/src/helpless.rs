@@ -127,6 +127,8 @@ pub enum MultiReason {
     DraggingAnIronBall,
     /// dothrow.c hurtle.
     MovingThroughTheAir,
+    /// apply.c jump.
+    JumpingAround,
     /// timeout.c stoned_dialogue.
     GettingStoned,
     /// end.c fixup_death's word for a death by starving while fainted.
@@ -172,6 +174,7 @@ impl MultiReason {
             MultiReason::TippingAContainer => "tipping a container",
             MultiReason::DraggingAnIronBall => "dragging an iron ball",
             MultiReason::MovingThroughTheAir => "moving through the air",
+            MultiReason::JumpingAround => "jumping around",
             MultiReason::GettingStoned => "getting stoned",
             MultiReason::Fainted => "fainted",
             MultiReason::ScaredByRattling => "scared by rattling",

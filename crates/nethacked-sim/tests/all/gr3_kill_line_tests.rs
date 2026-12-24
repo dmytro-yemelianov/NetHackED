@@ -89,6 +89,10 @@ fn cast(w: &mut SimulationWorld, _: ActorId) -> Vec<String> {
         sp_know: 20_000,
     }];
     (w.player_pw, w.player_max_pw) = (50, 50);
+    w.role_id = Some(nethacked_data::RoleId::Wizard); // whose spell it is
+    w.progress.attr_base[1] = 18; // A_INT
+    let you = w.player_id;
+    w.arena.actors[you].level = 14;
     let dir = Direction::East;
     act(
         w,

@@ -100,6 +100,7 @@ pub const M6A_STEP_ACTIONS: &[&str] = &[
 /// the square `target`.
 pub const M7_STEP_ACTIONS: &[&str] = &[
     "cast_at",
+    "cast_ask",
     "turn",
     "jump",
     "spells",

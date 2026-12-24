@@ -226,6 +226,9 @@ pub struct SimulationWorld {
     /// C `svc.context.startingpet_mid`: the `m_id` of the pet of the start.
     #[serde(default, skip_serializing_if = "is_zero_u32")]
     pub startingpet_mid: u32,
+    /// C `gp.preferred_pet`: the pet she asked for.
+    #[serde(default, skip_serializing_if = "is_any_pet")]
+    pub preferred_pet: nethacked_data::PetType,
     /// C `gi.in_mklev`: a level is being made. `birthplace()` reads it.
     #[serde(skip)]
     pub in_mklev: bool,
@@ -282,6 +285,10 @@ pub struct SimulationWorld {
     #[cfg(feature = "oracle")]
     #[serde(skip)]
     pub(crate) replay: crate::oracle::Replay,
+}
+
+fn is_any_pet(pet: &nethacked_data::PetType) -> bool {
+    *pet == nethacked_data::PetType::Any
 }
 
 fn is_zero_u32(value: &u32) -> bool {

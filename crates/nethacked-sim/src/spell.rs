@@ -1,8 +1,16 @@
 //! The hero's spells: C spell.c's book `spl_book`, its menu order, the book
 //! being read and the clock of the protection spell.
 
+pub mod cast;
+mod chain;
+pub(crate) mod chance;
+mod like;
+mod menu;
+pub(crate) mod study;
+mod throw;
+mod time;
+
 use nethacked_arena::ItemId;
-use nethacked_core::SpellKind;
 use nethacked_data::{item_skill_id, ItemKindId};
 use nethacked_types::Skill;
 use serde::{Deserialize, Serialize};
@@ -32,24 +40,6 @@ pub struct Spell {
     pub sp_know: i32,
 }
 
-impl Spell {
-    /// The engine's spell of this entry, if it casts it (S1 has the rest).
-    pub fn kind(&self) -> Option<SpellKind> {
-        book_spell(self.sp_id)
-    }
-}
-
-/// The engine's spell of a spellbook, if it has one.
-pub(crate) fn book_spell(otyp: ItemKindId) -> Option<SpellKind> {
-    match otyp {
-        ItemKindId::SPE_FORCE_BOLT => Some(SpellKind::ForceBolt),
-        ItemKindId::SPE_MAGIC_MISSILE => Some(SpellKind::MagicMissile),
-        ItemKindId::SPE_HEALING => Some(SpellKind::CureLightWounds),
-        ItemKindId::SPE_EXTRA_HEALING => Some(SpellKind::ExtraHealing),
-        _ => None,
-    }
-}
-
 /// C `struct book_info` (context.h:45-49). C's `o_id` finds the book again
 /// after a save; the id here survives one.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -59,15 +49,9 @@ pub struct BookInfo {
 }
 
 impl HeroSpells {
-    /// The first entry that is one of the engine's spells `kinds`.
-    pub fn position_of(&self, kinds: &[SpellKind]) -> Option<usize> {
-        let wanted = |s: &Spell| s.kind().is_some_and(|k| kinds.contains(&k));
-        self.spl_book.iter().position(wanted)
-    }
-
-    /// The engine's spell of entry `i` of the book.
-    pub(crate) fn castable(&self, i: usize) -> Option<SpellKind> {
-        self.spl_book.get(i).and_then(Spell::kind)
+    /// The first entry that is one of the spells `kinds`.
+    pub fn position_of(&self, kinds: &[ItemKindId]) -> Option<usize> {
+        (self.spl_book.iter()).position(|s| kinds.contains(&s.sp_id))
     }
 }
 
@@ -114,6 +98,12 @@ impl SimulationWorld {
         });
     }
 
+    /// C `spell_idx(otyp)`: where the spell stands in the book.
+    // C: spell.c spell_idx
+    pub(crate) fn spell_idx(&self, otyp: ItemKindId) -> Option<usize> {
+        self.spells.spl_book.iter().position(|s| s.sp_id == otyp)
+    }
+
     /// What the hero knows of the spell of spellbook `otyp`.
     // C: spell.c:2363 known_spell
     pub fn known_spell(&self, otyp: ItemKindId) -> SpellKnowledge {
@@ -145,7 +135,7 @@ impl SimulationWorld {
             Some(i) => book[i] = spell,
             None => book.push(spell),
         }
-        Some(crate::identify::spellet(i.unwrap_or(book.len() - 1)))
+        Some(study::spellet(i.unwrap_or(book.len() - 1)))
     }
 }
 

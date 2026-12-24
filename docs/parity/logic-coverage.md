@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1279 | 753 |
+| all | 5081 | 1664 | 1294 | 754 |
 
 ## By area
 
@@ -17,11 +17,11 @@ Referenced is not the same as ported exactly.
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 150 | 99 |
 | hero | 229 | 90 | 64 | 24 |
-| interface | 1616 | 233 | 78 | 42 |
-| items | 1303 | 541 | 406 | 225 |
+| interface | 1616 | 233 | 79 | 42 |
+| items | 1303 | 541 | 418 | 225 |
 | levelgen | 572 | 125 | 115 | 37 |
-| monsters | 462 | 184 | 173 | 137 |
-| world | 648 | 322 | 293 | 189 |
+| monsters | 462 | 184 | 175 | 137 |
+| world | 648 | 322 | 293 | 190 |
 
 ## By file
 
@@ -29,7 +29,7 @@ Referenced is not the same as ported exactly.
 |---|---:|---:|---:|---:|---:|
 | allmain.c | interface | 16 | 9 | 9 | 7 |
 | alloc.c | interface | 12 | 0 | 0 | 0 |
-| apply.c | items | 76 | 43 | 12 | 8 |
+| apply.c | items | 76 | 43 | 15 | 8 |
 | artifact.c | items | 76 | 23 | 2 | 2 |
 | attrib.c | hero | 34 | 13 | 11 | 9 |
 | ball.c | world | 17 | 7 | 7 | 0 |
@@ -49,7 +49,7 @@ Referenced is not the same as ported exactly.
 | do.c | world | 44 | 33 | 25 | 19 |
 | do_name.c | interface | 55 | 12 | 11 | 5 |
 | do_wear.c | items | 79 | 42 | 39 | 20 |
-| dog.c | monsters | 21 | 9 | 7 | 6 |
+| dog.c | monsters | 21 | 9 | 9 | 6 |
 | dogmove.c | monsters | 20 | 9 | 9 | 8 |
 | dokick.c | world | 22 | 15 | 13 | 9 |
 | dothrow.c | items | 39 | 21 | 20 | 15 |
@@ -58,7 +58,7 @@ Referenced is not the same as ported exactly.
 | earlyarg.c | interface | 12 | 0 | 0 | 0 |
 | eat.c | items | 77 | 41 | 22 | 8 |
 | end.c | interface | 29 | 9 | 8 | 6 |
-| engrave.c | world | 34 | 14 | 14 | 6 |
+| engrave.c | world | 34 | 14 | 14 | 7 |
 | exper.c | hero | 9 | 4 | 4 | 2 |
 | explode.c | combat | 8 | 5 | 5 | 3 |
 | extralev.c | levelgen | 6 | 6 | 6 | 0 |
@@ -129,7 +129,7 @@ Referenced is not the same as ported exactly.
 | sit.c | items | 7 | 7 | 7 | 6 |
 | sounds.c | interface | 28 | 15 | 14 | 6 |
 | sp_lev.c | levelgen | 142 | 28 | 28 | 6 |
-| spell.c | items | 43 | 20 | 11 | 6 |
+| spell.c | items | 43 | 20 | 20 | 6 |
 | stairs.c | world | 17 | 0 | 0 | 0 |
 | steal.c | monsters | 16 | 12 | 12 | 8 |
 | steed.c | monsters | 15 | 10 | 4 | 1 |
@@ -152,7 +152,7 @@ Referenced is not the same as ported exactly.
 | wield.c | items | 26 | 14 | 14 | 8 |
 | windows.c | interface | 73 | 5 | 0 | 0 |
 | wizard.c | monsters | 21 | 10 | 10 | 9 |
-| wizcmds.c | interface | 48 | 22 | 1 | 1 |
+| wizcmds.c | interface | 48 | 22 | 2 | 1 |
 | worm.c | combat | 27 | 3 | 3 | 3 |
 | worn.c | items | 27 | 3 | 3 | 3 |
 | write.c | items | 4 | 1 | 1 | 1 |

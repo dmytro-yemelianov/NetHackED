@@ -62,6 +62,8 @@ pub(super) fn shop_reply<'a>(
         })) => return Some(write_reply(*paper == ItemId::default(), answers)),
         Some(PendingQuestion::Magic(q)) => return Some(magic_reply(q, answers)),
         Some(PendingQuestion::Position(_)) => return Some(position_reply(answers)),
+        // a menu C left with nothing chosen
+        Some(PendingQuestion::Identify(q)) => return Some(picked_rows(&q.rows, answers)),
         _ => return None,
     };
     let Some(letters) = answers.next().and_then(|a| a.strip_prefix("pick ")) else {
@@ -70,6 +72,17 @@ pub(super) fn shop_reply<'a>(
     let picked = |(_, r): &(usize, &QuestionRow)| letters.contains(r.letter);
     let rows = q.rows.iter().enumerate().filter(picked);
     Some(Reply::Picks(rows.map(|(i, _)| (i, 0)).collect()))
+}
+
+/// The rows of a menu whose letters, or words, C was given: none when it was left.
+fn picked_rows<'a>(rows: &[QuestionRow], answers: &mut impl Iterator<Item = &'a String>) -> Reply {
+    let answer = answers.next().map_or("", String::as_str);
+    let words = answer.strip_prefix("pickrow ");
+    let keys = answer.strip_prefix("pick ");
+    let picked = rows.iter().enumerate().filter(|(_, r)| {
+        keys.is_some_and(|k| k.contains(r.letter)) || words.is_some_and(|w| r.text.contains(w))
+    });
+    Reply::Picks(picked.map(|(i, _)| (i, 0)).collect())
 }
 
 /// Whether C's `getlin` asks `q`.
@@ -111,12 +124,7 @@ fn magic_reply<'a>(q: &MagicQuestion, answers: &mut impl Iterator<Item = &'a Str
             let key = key.and_then(|a| a.strip_prefix("yn ").or(a.strip_prefix("line ")));
             key.map_or(Reply::Quit, typed_line)
         }
-        QuestionKind::Menu => {
-            let keys = answers.next().and_then(|a| a.strip_prefix("pick "));
-            let rows = q.rows.iter().enumerate();
-            let picked = rows.filter(|(_, r)| keys.is_some_and(|k| k.contains(r.letter)));
-            Reply::Picks(picked.map(|(i, _)| (i, 0)).collect())
-        }
+        QuestionKind::Menu => picked_rows(&q.rows, answers),
         _ => yes_no_quit(answers).unwrap_or(Reply::Quit),
     }
 }

@@ -205,11 +205,13 @@ const DIRS: [Direction; 8] = [
 // M7a G1: all four move with C's doengrave and engrave (engrave.c): the hurt bot's Elbereth in the
 // dust is an occupation whose letters go wrong by `rn2(25)`, where it was one sure step; with the
 // old writing in the arm of `ActionAst::Engrave` alone the old values pass.
+// M7a S1: seeds 2 to 4 move with `spelleffects` (spell.c), by which the bots' force bolt can fail,
+// has C's range and damage and rolls to hit. With the old `handle_cast` alone back, all pass.
 const EXPECTED_RUNS: [u64; 4] = [
     15_548_301_341_412_510_822,
-    4_974_346_478_128_301_612,
-    9_528_437_690_014_600_309,
-    18_415_121_630_316_163_337,
+    17_617_764_423_235_557_071,
+    6_934_180_607_076_834_149,
+    14_088_514_905_952_182_871,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's

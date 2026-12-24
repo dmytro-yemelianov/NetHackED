@@ -14,13 +14,14 @@ use crate::trap::pits::is_hole;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    /// `hurtle_step`'s trap on the path (dothrow.c:944-966), never stopping
-    /// short: `Some` of its return when the trap ends the step.
+    /// `hurtle_step`'s trap on the path (dothrow.c:944-966), when she does not
+    /// stop short of it: `Some` of its return when the trap ends the step.
     // C: dothrow.c hurtle_step
     pub(super) fn hurtle_trap(
         &mut self,
         at: Coord,
         range: &mut i32,
+        via_jumping: bool,
         ev: &mut Vec<GameEvent>,
     ) -> Option<bool> {
         let ttyp = self.trap_at(at)?;
@@ -33,8 +34,11 @@ impl SimulationWorld {
         } else if ttyp == TrapType::Fire {
             self.dotrap(at, NO_TRAP_FLAGS, ev);
         } else if (is_pit(ttyp) || is_hole(ttyp)) && self.sokoban_rules() {
-            // air currents overcome the recoil in Sokoban
-            self.dotrap(at, NO_TRAP_FLAGS, ev);
+            // air currents overcome the recoil in Sokoban; the caller of a
+            // jump does its last step and enters the trap
+            if !via_jumping {
+                self.dotrap(at, NO_TRAP_FLAGS, ev);
+            }
             *range = 0;
             return Some(true);
         } else {
@@ -49,11 +53,14 @@ impl SimulationWorld {
     }
 
     /// `hurtle_step`'s water and lava on the path: whether the hero fell in,
-    /// which ends her flight.
-    // not modelled: `stopping_short`, the last
-    // step of a jump (M7)
+    /// which ends her flight. `stopping_short` is the last step of a jump.
     // C: dothrow.c hurtle_step
-    pub(super) fn hurtles_over_liquid(&mut self, at: Coord, events: &mut Vec<GameEvent>) -> bool {
+    pub(super) fn hurtles_over_liquid(
+        &mut self,
+        at: Coord,
+        stopping_short: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
         let tile = self.level.get_tile(at).clone();
         if self.is_pool(at) && !self.plight.uinwater {
             let aloft = self.levitation() || self.flying() || self.wwalking();
@@ -69,10 +76,10 @@ impl SimulationWorld {
                 true => LiquidLine::OverMoat,
                 false => LiquidLine::OverPool,
             };
-            if !self.is_waterlevel() {
+            if !self.is_waterlevel() && !stopping_short {
                 self.norep(events, over.text(self.locale));
             }
-        } else if tile.is_lava() {
+        } else if tile.is_lava() && !stopping_short {
             self.norep(events, LiquidLine::OverLava.text(self.locale));
         }
         false

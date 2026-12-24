@@ -13,12 +13,11 @@ use nethacked_types::{Coord, Direction, ItemClass, Tile};
 
 use crate::actions::{corpse_here, suggests};
 use crate::command::{
-    ask_direction, inventory_letter, refuse, Answer, Command, MenuMode, Plan, Prompt, PromptKind,
-    Reply,
+    ask_direction, refuse, Answer, Command, MenuMode, Plan, Prompt, PromptKind, Reply,
 };
 use crate::filters::{self, is_worn, otyp, worn_stuff};
 use crate::getobj::{ask_item, carried, carried_ids, Answers, Fit, ItemPick, ItemQuery};
-use crate::menus::{line, MenuAsk};
+use crate::menus::{heading, line, MenuAsk};
 use crate::session::AgentSession;
 
 mod enhance;
@@ -325,36 +324,32 @@ fn pray(w: &SimulationWorld, answers: &mut Answers) -> Arm {
     }
 }
 
-// C: spell.c docast -> getspell, spelleffects -> getdir. Every spell the core
-// knows is IMMEDIATE or RAY in C, so each asks a direction.
+// C: spell.c docast -> getspell; the engine asks where the spell goes
 fn cast(w: &SimulationWorld, answers: &mut Answers) -> Arm {
     let loc = w.locale;
     if w.spells.spl_book.is_empty() {
         return Err(refuse(Messages::no_spells_known(loc)));
     }
-    let picked = spell_menu(w, answers)?;
-    let Some(spell_index) = picked else {
-        return Err(refuse(""));
-    };
-    match ask_direction("cast", loc, answers)? {
-        Some(dir) => Ok(Plan::Act(ActionAst::Cast { spell_index, dir })),
-        // C releases the energy toward the last direction; the core cannot.
-        None => Err(refuse("")),
+    if let Some(why) = w.casting_refused() {
+        return Err(refuse(Messages::caster_line(why, loc)));
     }
+    let picked = spell_menu(w, answers)?;
+    picked
+        .map(|spell| Plan::Act(ActionAst::CastAsk(spell)))
+        .ok_or_else(|| refuse(""))
 }
 
 /// C `spell.c dospellmenu(SPELLMENU_CAST)`: one line per known spell.
 fn spell_menu(w: &SimulationWorld, answers: &mut Answers) -> Result<Option<usize>, Reply> {
-    let rows = w.spells.spl_book.iter().enumerate().map(|(i, spell)| {
-        let text = Messages::spell_name(w.spell_name(spell.sp_id), w.locale);
-        (Some(i), line(text, inventory_letter(i)))
-    });
+    let mut rows = vec![(None, heading(Messages::spell_menu_heading(w.locale)))];
+    let spells = w.spell_rows().into_iter().enumerate();
+    rows.extend(spells.map(|(i, row)| (Some(i), line(row.text, row.letter))));
     let ask = MenuAsk {
         id: "cast",
         title: Messages::choose_spell(w.locale).into(),
         how: MenuMode::One,
     };
-    let picked = ask.select(rows.collect(), answers)?.unwrap_or_default();
+    let picked = ask.select(rows, answers)?.unwrap_or_default();
     Ok(picked.first().map(|(spell, _)| *spell))
 }
 

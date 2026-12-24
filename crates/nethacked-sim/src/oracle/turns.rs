@@ -11,8 +11,8 @@
 use std::collections::BTreeSet;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
-use nethacked_arena::DLevel;
-use nethacked_core::{ActionAst, Reply};
+use nethacked_core::energy::NORMAL_SPEED;
+use nethacked_core::ActionAst;
 use nethacked_data::MonsterSpeciesId;
 use nethacked_i18n::{Locale, Messages};
 use nethacked_types::DoorState;
@@ -23,16 +23,22 @@ use super::loader::Loader;
 use super::{Draw, Trace, TraceEvent};
 use crate::events::GameEvent;
 use crate::polyself::POLY_CONTROLLED;
-use crate::question::{TeleportAfter, TeleportStage};
 use crate::world::SimulationWorld;
 
 mod keys;
 mod magic_keys;
 mod replies;
 use keys::{
-    asked_replies, cursor_reply, group_action, is_answer, is_prefix, is_setup, picked,
-    travel_action, travel_picking, Command,
+    asked_replies, cursor_moved, cursor_reply, group_action, is_answer, is_prefix, is_setup,
+    picked, travel_action, travel_picking, Command,
 };
+
+/// The lines after which C reads the cursor's keys.
+const ASKS_A_PLACE: [fn(Locale) -> &'static str; 3] = [
+    Messages::where_teleported,
+    Messages::cast_where,
+    Messages::jump_where,
+];
 
 /// The first difference of a replay.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -119,6 +125,36 @@ impl Turns {
         self.cursor.is_some_and(|from| !picked(&self.group[from..]))
     }
 
+    /// What the cursor's `keys` say: the square they pick from where she is,
+    /// or, for a teleport, the one she lands on.
+    fn cursor_answer(&self, keys: &[String]) -> Option<String> {
+        let asked = Messages::where_teleported(Locale::En);
+        let start = self.actual.as_ref().map(|w| w.hero_coord());
+        match start.filter(|_| !self.msgs.iter().any(|m| m == asked)) {
+            Some(start) => cursor_moved(start, keys),
+            None => Some(cursor_reply(&self.exp.world)),
+        }
+    }
+
+    /// Notes a line of the trace, but for those of a cursor, which are the
+    /// frontend's.
+    fn note_line(&mut self, m: &str) {
+        let travel = travel_picking(&self.group) && !self.msgs.is_empty();
+        if travel || self.cursor_moves() || m.starts_with("(For instructions type a '") {
+            return;
+        }
+        let browses = m.starts_with("Move cursor to monster of"); // `browse_map`
+        if self.group.is_empty() && !browses {
+            return;
+        }
+        if browses || ASKS_A_PLACE.iter().any(|asks| m == asks(Locale::En)) {
+            self.cursor = Some(self.group.len());
+        }
+        if !browses {
+            self.msgs.push(m.to_string());
+        }
+    }
+
     /// The group is over: play it and compare.
     fn close(&mut self) -> bool {
         if self.group.is_empty() {
@@ -129,8 +165,8 @@ impl Turns {
         let mut group = std::mem::take(&mut self.group);
         let mut replies = asked_replies(&group);
         if let Some(from) = self.cursor.take() {
-            group.truncate(from);
-            replies.push(cursor_reply(&self.exp.world));
+            let keys = group.split_off(from);
+            replies.extend(self.cursor_answer(&keys));
         }
         let actual = self.actual.get_or_insert_with(|| looked(&self.exp.world));
         let (draws, msgs) = (
@@ -259,7 +295,15 @@ fn step(
             actual.wiz_wish(forced);
             None
         }
-        Command::ToAstral => return to_astral(actual),
+        Command::ToAstral => return magic_keys::to_astral(actual),
+        Command::WizCast(otyp) => {
+            let start = actual.begin_hero_action();
+            if actual.dowizcast(otyp, &mut events) {
+                actual.scheduler.hero_act(NORMAL_SPEED);
+            }
+            actual.end_hero_action(start, false, &mut events);
+            None
+        }
         Command::NotPorted(..) => unreachable!("the replay stops before it"),
     };
     events.extend(match action {
@@ -278,25 +322,6 @@ fn step(
     while actual.hero_helpless() && actual.hero_in_play() {
         events.extend(actual.step_player_action(ActionAst::Wait));
     }
-    events
-}
-
-/// C's debug mode comes to the Astral Plane from the main dungeon, past the Plane of Earth
-/// (do.c goto_level, `if (!wizard)`). The engine's `goto_level` knows no debug mode: for this
-/// one command the number of the endgame's first level is that of the Astral Plane, in a dungeon
-/// that is none, so that no level passes for the Plane of Earth.
-fn to_astral(actual: &mut SimulationWorld) -> Vec<GameEvent> {
-    let top = &mut actual.dungeon.topology;
-    let (astral, earth) = (top.astral_level, top.earth_level);
-    top.earth_level = DLevel {
-        dnum: i16::MIN,
-        ..astral
-    };
-    let post = Messages::materialize_on_level(actual.locale); // flags.verbose
-    actual.schedule_goto((astral.dnum, astral.dlevel), 0, None, Some(post));
-    actual.ask_teleport(TeleportStage::Level { trycnt: 1 }, TeleportAfter::Nothing);
-    let events = actual.step_player_action(ActionAst::Answer(Reply::Quit));
-    actual.dungeon.topology.earth_level = earth;
     events
 }
 
@@ -438,15 +463,7 @@ pub fn replay_turns_from(t: &Trace, prepare: impl Fn(&mut SimulationWorld)) -> T
             Some(line) => s.touched.note(&line),
             None => match e {
                 TraceEvent::Rng(d) if !s.group.is_empty() => s.draws.push(d.clone()),
-                // the cursor's own lines after travel's prompt are the frontend's
-                TraceEvent::Msg(_) if travel_picking(&s.group) && !s.msgs.is_empty() => {}
-                TraceEvent::Msg(_) if s.cursor_moves() => {}
-                TraceEvent::Msg(m) if !s.group.is_empty() => {
-                    if m == Messages::where_teleported(Locale::En) {
-                        s.cursor = Some(s.group.len());
-                    }
-                    s.msgs.push(m.clone());
-                }
+                TraceEvent::Msg(m) => s.note_line(m),
                 _ => {}
             },
         }

@@ -5,7 +5,7 @@ use nethacked_types::Locale;
 
 use crate::equipment::surface_uk;
 use crate::grammar::{cap_the, otense};
-use crate::Messages;
+use crate::{LegWork, Messages};
 
 /// Why the hero cannot kick at all.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -30,6 +30,8 @@ pub enum WoundedLeg {
     Left,
     Right,
     Both,
+    /// Hurt with no side set (C then names none).
+    Unsided,
 }
 
 /// A line of a kick that names nothing.
@@ -219,19 +221,9 @@ impl Messages {
             (C::NothingToBrace, Locale::Uk) => "Вам нема від чого відштовхнутися.",
             (C::Held, Locale::En) => return format!("You can't move your {leg}!"),
             (C::Held, Locale::Uk) => "Ви не можете поворухнути ногою!",
-            (C::Wounded(which), Locale::En) => {
-                let (side, leg, are) = match which {
-                    WoundedLeg::Left => ("left ", leg.to_string(), "is"),
-                    WoundedLeg::Right => ("right ", leg.to_string(), "is"),
-                    WoundedLeg::Both => ("", crate::makeplural(leg), "are"),
-                };
-                return format!("Your {side}{leg} {are} in no shape for kicking.");
+            (C::Wounded(which), _) => {
+                return Self::legs_in_no_shape(which, leg, LegWork::Kicking, locale)
             }
-            (C::Wounded(which), Locale::Uk) => match which {
-                WoundedLeg::Left => "Ваша ліва нога поранена, копати не вийде.",
-                WoundedLeg::Right => "Ваша права нога поранена, копати не вийде.",
-                WoundedLeg::Both => "Ваші ноги поранені, копати не вийде.",
-            },
         };
         text.to_string()
     }

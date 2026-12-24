@@ -10,7 +10,10 @@ pub fn filter_conduct_violations(
         .into_iter()
         .filter(|a| {
             match a {
-                ActionAst::MeleeAttack(_) | ActionAst::Cast { .. } => {
+                ActionAst::MeleeAttack(_)
+                | ActionAst::Cast { .. }
+                | ActionAst::CastAt { .. }
+                | ActionAst::CastAsk(_) => {
                     if conducts.pacifist() {
                         return false;
                     }

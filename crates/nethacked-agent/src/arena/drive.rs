@@ -86,7 +86,9 @@ pub(crate) fn drive<P: AgentPolicy + ?Sized>(
         let action = policy.decide_action(&obs, world);
         match &action {
             ActionAst::Eat(_) => tally.food_eaten += 1,
-            ActionAst::Cast { .. } => tally.spells_cast += 1,
+            ActionAst::Cast { .. } | ActionAst::CastAt { .. } | ActionAst::CastAsk(_) => {
+                tally.spells_cast += 1
+            }
             _ => {}
         }
         for e in stuck.step(world, action) {

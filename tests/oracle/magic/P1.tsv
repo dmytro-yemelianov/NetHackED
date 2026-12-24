@@ -22,11 +22,11 @@ pray-crown-cha	whole	3
 pray-crown-cha-wield	whole	3
 pray-crown-law	whole	3
 pray-crown-law-nosword	whole	3
-pray-crown-monk	differs Hero	0
+pray-crown-monk	whole	3
 pray-crown-neu	whole	3
 pray-crown-neu-wielding	whole	3
-pray-crown-wiz	differs Hero	0
-pray-crown-wiz-cha	differs Hero	0
+pray-crown-wiz	whole	3
+pray-crown-wiz-cha	whole	3
 pray-curse-amulet	whole	3
 pray-curse-boots	whole	3
 pray-curse-gloves	whole	3
@@ -86,14 +86,14 @@ pray-pat-gift	whole	3
 pray-pat-gift-blind	whole	3
 pray-pat-gift-protection	whole	3
 pray-pat-gift-speed	whole	3
-pray-pat-gift-stealth	differs Hero	0
+pray-pat-gift-stealth	whole	3
 pray-pat-glow	whole	3
 pray-pat-glow-drained	whole	3
 pray-pat-glow-form	whole	3
 pray-pat-glow-peckish	whole	3
 pray-pat-nothing	whole	3
-pray-pat-spell	differs Hero	1
-pray-pat-spell-low	differs Hero	1
+pray-pat-spell	whole	3
+pray-pat-spell-low	whole	3
 pray-pat-tune	whole	3
 pray-pat-tune-heard	whole	3
 pray-pat-tune-known	whole	3
@@ -110,7 +110,7 @@ pray-saddle	whole	3
 pray-shrine-all-01	whole	3
 pray-shrine-all-02	whole	3
 pray-shrine-all-03	whole	3
-pray-shrine-all-04	differs Hero	1
+pray-shrine-all-04	whole	3
 pray-sick	whole	3
 pray-slimed	whole	3
 pray-starving	whole	4

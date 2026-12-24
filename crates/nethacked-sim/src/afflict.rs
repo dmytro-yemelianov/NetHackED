@@ -2,6 +2,7 @@
 //! mon.c, mhitm.c, uhitm.c). X1 wrote the seams; D2 filled them.
 
 mod branches;
+mod healup;
 mod stone;
 mod timers;
 

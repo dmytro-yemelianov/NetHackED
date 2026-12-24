@@ -10,16 +10,15 @@ use nethacked_i18n::Messages;
 use nethacked_types::{Skill, SkillLevel};
 
 use crate::events::GameEvent;
+use crate::spell::spell_skilltype;
 use crate::weapon::{is_ammo, weapon_type, WeaponObj};
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// The hero's starting skills over her starting inventory: Basic in each
     /// carried weapon but ammunition, the role's spell schools, then every
-    /// skill of the role's table at least Unskilled with its maximum. The
-    /// school of the role's special spell is in every engine role's table, so
-    /// C's last call changes nothing yet.
-    // not modelled: `unrestrict_weapon_skill` of the `spell_skilltype` of `urole.spelspec` (S1)
+    /// skill of the role's table at least Unskilled with its maximum, and at
+    /// least Basic to be had in the school of the role's special spell.
     // C: weapon.c skill_init
     pub(crate) fn skill_init(&mut self) {
         let Some(role) = self.role_id else {
@@ -45,6 +44,11 @@ impl SimulationWorld {
         }
         self.skill_init_role(role);
         self.skill_init_advance();
+        // each role has a special spell; allow at least basic for its type
+        let special = self.role_spells().spelspec.and_then(spell_skilltype);
+        if let Some(school) = special {
+            self.unrestrict_weapon_skill(school as i32, &mut Vec::new());
+        }
         self.skill_based_spellbook_id();
     }
 

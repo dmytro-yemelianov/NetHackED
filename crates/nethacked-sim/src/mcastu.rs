@@ -297,6 +297,7 @@ impl SimulationWorld {
                     self.buc_of_lit(otmp, Self::unbless, events);
                 } else {
                     self.buc_of_lit(otmp, Self::curse, events);
+                    self.book_cursed(otmp, events);
                 }
             }
             // not modelled: update_inventory, frontends draw every step

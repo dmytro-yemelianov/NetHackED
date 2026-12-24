@@ -240,7 +240,8 @@ impl Loader {
             super::attack_fields::floor_in_fobj_order(&mut self.world, &floor);
             start_revive_timers(&mut self.world, &self.risings);
         }
-        for (id, fields) in std::mem::take(&mut self.fresh).into_iter().rev() {
+        let fresh = std::mem::take(&mut self.fresh);
+        for (id, fields) in fresh.into_iter().rev() {
             self.spawn_mon(id, &fields);
         }
         bind_ball(&mut self.world);

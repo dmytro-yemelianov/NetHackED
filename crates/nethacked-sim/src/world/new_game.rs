@@ -18,8 +18,7 @@ impl SimulationWorld {
         ruleset: Arc<Ruleset>,
         ruleset_ref: RulesetRef,
     ) -> Self {
-        let level = DungeonLevel::default(); // `mklev` below makes the first one
-        let mut arena = EntityArena::new();
+        let (level, mut arena) = (DungeonLevel::default(), EntityArena::new());
         let player_id = ruleset.spawn_player_character(&config, level.stairs_up, &mut arena);
         let mut sim = Self {
             alignment_record: initial_record(&ruleset, &config),
@@ -81,6 +80,7 @@ impl SimulationWorld {
             migrating: Vec::new(),
             kickedloc: None,
             startingpet_mid: 0,
+            preferred_pet: config.pettype,
             in_mklev: false,
             hero_rooms: HeroRooms::default(),
             move_ctx: MoveContext::default(),

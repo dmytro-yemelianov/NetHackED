@@ -98,6 +98,7 @@ impl SimulationWorld {
             ActionAst::Move(_) | ActionAst::Run(..) | ActionAst::Travel(_) | ActionAst::Retravel
         ) || self.step_asks();
         let monster_asked = self.monster_asks() && matches!(action, ActionAst::Answer(_));
+        self.face_command(&action);
         self.dispatch(action, u, &mut events);
         self.hold_time_while_asked(start.0);
         if monster_asked {

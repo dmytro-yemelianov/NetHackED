@@ -626,6 +626,7 @@ fn f_b1_pre_11_uncursed_and_blessed_are_unchanged() {
         // The ray's range, then exactly a Wait's continuation.
         let twin = wait_twin(&pre, |t| {
             t.arena.items[id].enchantment = 1;
+            t.plight.udx = 1; // C getdir
             t.rng.random_range(0..7u32);
         });
         assert_twin(&w, &events, &events[..1], &twin);
@@ -807,6 +808,7 @@ fn f10_zero_cursed_wrest_without_backfire_beams_then_turns_to_dust_once() {
     assert!(w.arena.items.get(id).is_none());
     let twin = wait_twin(&pre, |t| {
         t.arena.items.remove(id);
+        t.plight.udx = 1; // C getdir
         t.rng = zero_advanced(&pre.rng, true, 0, false);
         t.rng.random_range(0..7u32);
     });

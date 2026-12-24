@@ -10,7 +10,7 @@ mod work;
 
 use nethacked_arena::ItemId;
 use nethacked_core::conducts::record_read;
-use nethacked_core::engraving::EngravingMedium;
+use nethacked_core::engraving::{Engraving, EngravingMedium};
 use nethacked_data::mondata::{cantwield, is_animal, is_demon, is_vampire, is_whirly};
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::{EngraveLine, Messages, Script, WandWrites};
@@ -87,6 +87,12 @@ pub struct Doengrave {
 }
 
 impl SimulationWorld {
+    /// C `engr_at(x, y)`: the engraving at `at`.
+    // C: engrave.c engr_at
+    pub(crate) fn engr_at(&self, at: Coord) -> Option<&Engraving> {
+        self.level.get_engraving(at)
+    }
+
     /// C `stylus_ok(obj)`: `getobj`'s callback for what she engraves with.
     // C: engrave.c stylus_ok
     pub fn stylus_ok(&self, obj: Option<ItemId>) -> GetobjOk {
@@ -154,7 +160,7 @@ impl SimulationWorld {
                 Messages::your_fingertip(finger, self.locale)
             }
         };
-        let old = self.level.get_engraving(at);
+        let old = self.engr_at(at);
         Doengrave {
             at,
             otmp,
@@ -363,7 +369,7 @@ impl SimulationWorld {
         if kind == ENGRAVE && matches!(self.level.get_tile(at), Tile::Grave { .. }) {
             kind = HEADSTONE;
         }
-        let old = self.level.get_engraving(at);
+        let old = self.engr_at(at);
         let adding = old.is_some_and(|e| engr_type(e.medium) == kind);
         let (verb, eloc) = self.doengrave_ctx_verb(at, kind, adding);
         Messages::what_to_engrave(verb, eloc, self.locale)

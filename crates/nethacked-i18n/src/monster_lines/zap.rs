@@ -4,14 +4,18 @@
 mod arise;
 mod broken;
 mod found;
+mod jump;
 mod map;
 mod mon;
 mod pile;
 mod scrolls;
+mod spells;
 
 pub use found::{DoorMagic, LitField, Revealed};
+pub use jump::{JumpLine, LegWork};
 pub use map::Shatters;
 pub use mon::Fleshier;
+pub use spells::{CasterLine, ThrowLine};
 
 use nethacked_types::Locale;
 

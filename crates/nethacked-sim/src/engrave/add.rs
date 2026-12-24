@@ -81,7 +81,7 @@ impl SimulationWorld {
         let (blind, loc) = (self.blind(), self.locale);
         let surface = self.surface(de.at);
         if add && !blind {
-            let there = self.level.get_engraving(de.at);
+            let there = self.engr_at(de.at);
             if there.is_some_and(|e| e.text.len() >= BUFSZ - 1) {
                 say(events, EngraveLine::NoRoomToAdd.text(loc));
                 return Err(true);

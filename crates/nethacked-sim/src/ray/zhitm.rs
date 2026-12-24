@@ -2,10 +2,10 @@
 
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::attack_tables::{
-    zaptype, ZT_ACID, ZT_COLD, ZT_DEATH, ZT_FIRE, ZT_LIGHTNING, ZT_MAGIC_MISSILE, ZT_POISON_GAS,
-    ZT_SLEEP,
+    is_hero_spell, zaptype, ZT_ACID, ZT_COLD, ZT_DEATH, ZT_FIRE, ZT_LIGHTNING, ZT_MAGIC_MISSILE,
+    ZT_POISON_GAS, ZT_SLEEP,
 };
-use nethacked_data::{mondata, MonsterSpeciesId as M, Prop, WornMask};
+use nethacked_data::{mondata, MonsterSpeciesId as M, Prop, RoleId, WornMask};
 use nethacked_i18n::Messages;
 use nethacked_types::{DamageType, ItemClass};
 
@@ -20,9 +20,7 @@ impl SimulationWorld {
     /// C `zhitm(mon, type, nd, ootmp)` (zap.c:4238): the ray of `kind` and
     /// `nd` dice strikes `mon`; the damage it took, and a worn armor that
     /// a disintegration destroys instead. The caller kills a dead `mon`.
-    // not modelled: spell_damage_bonus, the hero's Intelligence for her
-    // spells; a Knight's quest artifact that doubles them (M7); shieldeff
-    // (display)
+    // not modelled: shieldeff (display, M8)
     // C: zap.c zhitm
     pub fn zhitm(
         &mut self,
@@ -36,7 +34,7 @@ impl SimulationWorld {
         let mut ootmp = None;
         let nd = nd.max(0) as u32;
         let mut tmp = match damgtype {
-            ZT_MAGIC_MISSILE | ZT_FIRE | ZT_COLD => self.zhitm_element(mon, damgtype, nd, events),
+            ZT_MAGIC_MISSILE | ZT_FIRE | ZT_COLD => self.zhitm_element(mon, kind, nd, events),
             ZT_SLEEP => {
                 // resistance and shield effect are sleep_monst's
                 let amt = self.d(nd, 25) as i32;
@@ -54,8 +52,9 @@ impl SimulationWorld {
             ZT_ACID => self.zhitm_acid(mon, nd, events),
             _ => 0,
         };
-        // not modelled: a Knight with her quest artifact doubles her
-        // spells, is_hero_spell (M7)
+        if is_hero_spell(kind) && self.role_is(RoleId::Knight) && self.has_quest_artifact() {
+            tmp *= 2;
+        }
         if tmp > 0 && kind >= 0 {
             let oclass = if kind < zt_spell(0) {
                 c_oclass(ItemClass::Wand)
@@ -76,10 +75,11 @@ impl SimulationWorld {
     fn zhitm_element(
         &mut self,
         mon: ActorId,
-        damgtype: i32,
+        kind: i32,
         nd: u32,
         events: &mut Vec<GameEvent>,
     ) -> i32 {
+        let damgtype = zaptype(kind) % 10;
         let (prop, adtyp) = match damgtype {
             ZT_FIRE => (Some(Prop::FireRes), DamageType::Fire),
             ZT_COLD => (Some(Prop::ColdRes), DamageType::Cold),
@@ -93,6 +93,9 @@ impl SimulationWorld {
             return 0;
         }
         let mut tmp = self.d(nd, 6) as i32;
+        if is_hero_spell(kind) {
+            tmp = self.spell_damage_bonus(tmp);
+        }
         let orig_dmg = tmp;
         if damgtype == ZT_FIRE {
             if self.resists_elem(mon, Prop::ColdRes) {
@@ -204,6 +207,9 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> i32 {
         let mut tmp = self.d(nd, 6) as i32;
+        if is_hero_spell(kind) {
+            tmp = self.spell_damage_bonus(tmp);
+        }
         let orig_dmg = tmp;
         if self.resists_elem(mon, Prop::ShockRes) || self.defended(mon, DamageType::Elec) {
             tmp = 0; // can still blind the monster

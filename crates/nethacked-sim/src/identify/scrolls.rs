@@ -7,18 +7,13 @@ use nethacked_i18n::Messages;
 use nethacked_types::{Buc, Coord, ItemClass, Tile, COLNO, ROWNO};
 
 use crate::attributes::Attr;
+use crate::detect::{TER_DETECT, TER_MAP, TER_OBJ, TER_TRP};
 use crate::events::GameEvent;
 use crate::mon_types::MmFlags;
 use crate::props::effects::dist2;
 use crate::question::{MagicAsk, QuestionRow};
 use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
-
-/// C `browse_map`'s `ter_typ` (flag.h:291).
-const TER_MAP: u32 = 0x01;
-const TER_TRP: u32 = 0x02;
-const TER_OBJ: u32 = 0x04;
-const TER_DETECT: u32 = 0x20;
 
 /// Every square of the map, column by column as C's loops go.
 fn whole_map() -> impl Iterator<Item = Coord> {
@@ -274,17 +269,17 @@ impl SimulationWorld {
     /// C `do_mapping()`: the hero learns the ground of the whole level.
     // C: detect.c do_mapping
     pub(crate) fn do_mapping(&mut self, events: &mut Vec<GameEvent>) {
-        let unconstrained = self.unconstrain_map(events);
+        let unconstrained = self.unconstrain_map();
         for at in whole_map() {
             let cnf = self.confusion();
-            self.show_map_spot(at, cnf, events);
+            self.show_map_spot(at, cnf);
         }
         if !self.level.flags.hero_memory || unconstrained {
             let what = Messages::anything_of_interest(self.locale);
-            self.browse_map(TER_DETECT | TER_MAP | TER_TRP | TER_OBJ, what, events);
-            self.map_redisplay(events);
+            self.browse_map(TER_DETECT | TER_MAP | TER_TRP | TER_OBJ, what);
+            self.map_redisplay();
         } else {
-            self.reconstrain_map(events);
+            self.reconstrain_map();
         }
         self.exercise(Attr::Wis, true, events);
     }
@@ -293,7 +288,7 @@ impl SimulationWorld {
     // not modelled: docrt, under_water and under_ground, the map is drawn
     // every step (M8)
     // C: detect.c map_redisplay
-    pub(crate) fn map_redisplay(&mut self, events: &mut Vec<GameEvent>) {
-        self.reconstrain_map(events);
+    pub(crate) fn map_redisplay(&mut self) {
+        self.reconstrain_map();
     }
 }

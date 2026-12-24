@@ -37,7 +37,8 @@ impl SimulationWorld {
         if self.uwep() == Some(id) && self.bimanual(Some(id)) {
             self.worn.reset_remarm();
         }
-        // not modelled: drop_uswapwep in two-weapon combat and book_cursed of a book being read (M7)
+        // not modelled: drop_uswapwep in two-weapon combat (M7). book_cursed
+        // is rndcurse's: nothing else curses her pack while she reads
         // some cursed items need immediate updating
         if self.carried_luck_changed(id) {
             return;
