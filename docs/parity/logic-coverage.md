@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1167 | 740 |
+| all | 5081 | 1664 | 1168 | 741 |
 
 ## By area
 
@@ -18,7 +18,7 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 146 | 99 |
 | hero | 229 | 90 | 36 | 26 |
 | interface | 1616 | 233 | 77 | 41 |
-| items | 1303 | 541 | 354 | 216 |
+| items | 1303 | 541 | 355 | 217 |
 | levelgen | 572 | 125 | 115 | 37 |
 | monsters | 462 | 184 | 168 | 136 |
 | world | 648 | 322 | 271 | 185 |
@@ -111,7 +111,7 @@ Referenced is not the same as ported exactly.
 | priest.c | monsters | 23 | 6 | 6 | 5 |
 | quest.c | hero | 22 | 4 | 1 | 0 |
 | questpgr.c | hero | 21 | 3 | 2 | 2 |
-| read.c | items | 62 | 39 | 15 | 9 |
+| read.c | items | 62 | 39 | 16 | 10 |
 | rect.c | levelgen | 10 | 1 | 1 | 0 |
 | region.c | world | 33 | 6 | 6 | 5 |
 | report.c | interface | 10 | 1 | 0 | 0 |

@@ -60,9 +60,14 @@ impl AgentSession {
         out.push(String::new());
         if end.how <= EndHow::Genocided {
             out.push(Messages::dump_heading("game_over", loc).into());
-            let gold = i64::from(w.player_gold);
             let year = self.end_context.year;
-            out.extend(tombstone(&hero_name(w), gold, &death_text(w), year, loc));
+            out.extend(tombstone(
+                &hero_name(w),
+                end.done_money,
+                &death_text(w),
+                year,
+                loc,
+            ));
             out.push(String::new());
         }
         out.extend(summary(w, end));

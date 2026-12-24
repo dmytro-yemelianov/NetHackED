@@ -1,6 +1,6 @@
 //! Item usage: Quaff potions, Read scrolls/spellbooks, Cast spells, Zap wands, Dip in water.
 
-use nethacked_arena::ItemId;
+use nethacked_arena::{ItemId, ItemRecord};
 use nethacked_core::{buc::WaterType, energy::NORMAL_SPEED, SpellKind};
 use nethacked_data::{ItemKindId as K, RoleId};
 use nethacked_dungeon::trace_beam_path;
@@ -12,6 +12,7 @@ use crate::end::Killer;
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
+mod charging;
 mod read;
 
 /// Lowercase, trim and drop a leading article from a wish query.

@@ -20,6 +20,7 @@ mod c1_chat_tests;
 mod cast_branch_tests;
 mod cast_spell_tests;
 mod cast_tests;
+mod charging_tests;
 mod choice_tests;
 mod corpse_birth_tests;
 mod corpse_lifecycle_tests;

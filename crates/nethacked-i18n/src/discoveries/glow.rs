@@ -23,15 +23,42 @@ pub enum ArmorGlow {
     Black,
 }
 
-/// How a wand shows its new charges (C `p_glow1`, `p_glow2`, `p_glow3`).
+/// How an object shows its new charges (C `p_glow1`, `p_glow2`, `p_glow3`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RechargeGlow {
     /// `p_glow1`.
     Briefly,
-    /// `p_glow2`: the wand is full.
-    Blue,
+    /// `p_glow2`, of a color.
+    For(GlowColor),
     /// `p_glow3`: a wand of wishing.
-    FeeblyBlue,
+    Feebly(GlowColor),
+}
+
+/// The colors `recharge` gives a glow (C `NH_BLUE`, ...).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GlowColor {
+    Blue,
+    White,
+    Black,
+    LightBlue,
+    Amber,
+}
+
+impl GlowColor {
+    fn name(self, locale: Locale) -> &'static str {
+        match (locale, self) {
+            (Locale::En, Self::Blue) => "blue",
+            (Locale::En, Self::White) => "white",
+            (Locale::En, Self::Black) => "black",
+            (Locale::En, Self::LightBlue) => "light blue",
+            (Locale::En, Self::Amber) => "amber",
+            (Locale::Uk, Self::Blue) => "синім",
+            (Locale::Uk, Self::White) => "білим",
+            (Locale::Uk, Self::Black) => "чорним",
+            (Locale::Uk, Self::LightBlue) => "блакитним",
+            (Locale::Uk, Self::Amber) => "бурштиновим",
+        }
+    }
 }
 
 /// C's `xtime`.
@@ -202,14 +229,19 @@ impl Messages {
         blind: bool,
         locale: Locale,
     ) -> String {
+        let hue = match glow {
+            RechargeGlow::For(color) | RechargeGlow::Feebly(color) if !blind => {
+                format!(" {}", color.name(locale))
+            }
+            _ => String::new(),
+        };
         match locale {
             Locale::En => {
                 let verb = otense(plural, if blind { "vibrate" } else { "glow" });
-                let blue = if blind { "" } else { " blue" };
                 match glow {
                     RechargeGlow::Briefly => format!("{who} {verb} briefly."),
-                    RechargeGlow::Blue => format!("{who} {verb}{blue} for a moment."),
-                    RechargeGlow::FeeblyBlue => format!("{who} {verb} feebly{blue} for a moment."),
+                    RechargeGlow::For(_) => format!("{who} {verb}{hue} for a moment."),
+                    RechargeGlow::Feebly(_) => format!("{who} {verb} feebly{hue} for a moment."),
                 }
             }
             Locale::Uk => {
@@ -218,11 +250,10 @@ impl Messages {
                 } else {
                     "світиться"
                 };
-                let blue = if blind { "" } else { " синім" };
                 match glow {
                     RechargeGlow::Briefly => format!("{who} коротко {verb}."),
-                    RechargeGlow::Blue => format!("{who} на мить {verb}{blue}."),
-                    RechargeGlow::FeeblyBlue => format!("{who} на мить слабко {verb}{blue}."),
+                    RechargeGlow::For(_) => format!("{who} на мить {verb}{hue}."),
+                    RechargeGlow::Feebly(_) => format!("{who} на мить слабко {verb}{hue}."),
                 }
             }
         }
@@ -233,6 +264,61 @@ impl Messages {
         match locale {
             Locale::En => format!("{who} {} briefly.", otense(plural, "vibrate")),
             Locale::Uk => format!("{who} коротко вібрує."),
+        }
+    }
+
+    /// C `seffect_charging` (read.c:1801) of a confused reader.
+    pub fn you_feel_charged(discharged: bool, locale: Locale) -> &'static str {
+        match (locale, discharged) {
+            (Locale::En, true) => "You feel discharged.",
+            (Locale::En, false) => "You feel charged up!",
+            (Locale::Uk, true) => "Ви відчуваєте, що розрядилися.",
+            (Locale::Uk, false) => "Ви відчуваєте приплив енергії!",
+        }
+    }
+
+    /// C `recharge` (read.c:808): a ring charged once too often.
+    pub fn ring_pulsates(who: &str, plural: bool, locale: Locale) -> String {
+        match locale {
+            Locale::En => {
+                let (beats, bursts) = (otense(plural, "pulsate"), otense(plural, "explode"));
+                format!("{who} {beats} momentarily, then {bursts}!")
+            }
+            Locale::Uk => format!("{who} мить пульсує, а тоді вибухає!"),
+        }
+    }
+
+    /// C `recharge` (read.c:818): a ring gains, or loses (`counter`).
+    pub fn ring_spins(who: &str, counter: bool, locale: Locale) -> String {
+        match (locale, counter) {
+            (Locale::En, false) => format!("{who} spins clockwise for a moment."),
+            (Locale::En, true) => format!("{who} spins counterclockwise for a moment."),
+            (Locale::Uk, false) => format!("{who} мить обертається за годинниковою стрілкою."),
+            (Locale::Uk, true) => format!("{who} мить обертається проти годинникової стрілки."),
+        }
+    }
+
+    /// C `recharge` (read.c:863) of a marker recharged before.
+    pub fn marker_dried_out(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Your marker seems permanently dried out.",
+            Locale::Uk => "Ваш маркер, здається, висох назавжди.",
+        }
+    }
+
+    /// C `recharge` (read.c:901): a cursed scroll puts a lit lamp out.
+    pub fn lamp_goes_out(who: &str, plural: bool, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{who} {} out!", otense(plural, "go")),
+            Locale::Uk => format!("{who} гасне!"),
+        }
+    }
+
+    /// C `recharge` (read.c:1003) of what cannot be charged.
+    pub fn feeling_of_loss(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You have a feeling of loss.",
+            Locale::Uk => "Вас охоплює відчуття втрати.",
         }
     }
 

@@ -101,7 +101,12 @@ pub(crate) fn attributes_page(w: &SimulationWorld, end: &GameEnd) -> Vec<String>
         true,
         loc,
     ));
-    out.extend(Messages::enl_ac_gold(ac, w.player_gold, loc));
+    out.extend(Messages::enl_ac_gold(
+        ac,
+        w.player_gold,
+        w.hidden_gold(true),
+        loc,
+    ));
     out.extend([String::new(), Messages::enl_section("final", loc).into()]);
     let order = [
         Attr::Str,

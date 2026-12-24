@@ -2075,7 +2075,9 @@ fn test_scroll_of_charging_and_explosion() {
 
     // First recharge never explodes (read.c:737). Blessed directional wand:
     // spe = max(2 + 1, rn1(5, 4)) lies in 4..=8; the count is in `recharged`.
-    let events = sim.step_player_action(ActionAst::Read(s_idx));
+    sim.step_player_action(ActionAst::Read(s_idx));
+    let letter = Reply::Text(sim.inv_letter(wand).to_string());
+    let events = sim.step_player_action(ActionAst::Answer(letter.clone()));
     assert!(events
         .iter()
         .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains(" wand glows "))));
@@ -2120,7 +2122,8 @@ fn test_scroll_of_charging_and_explosion() {
     let carried2 = sim.arena.items_carried_by(sim.player_id);
     let s2_idx = carried2.iter().position(|&id| id == scroll2).unwrap();
 
-    let explode_events = sim.step_player_action(ActionAst::Read(s2_idx));
+    sim.step_player_action(ActionAst::Read(s2_idx));
+    let explode_events = sim.step_player_action(ActionAst::Answer(letter));
     assert!(explode_events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.ends_with(" vibrates violently and explodes!"))));
     assert!(sim.arena.items.get(wand).is_none());
 }
@@ -2176,6 +2179,8 @@ fn test_wand_recharge_explosion_damage_is_d_n_k() {
             .position(|&id| id == scroll)
             .unwrap();
         sim.step_player_action(ActionAst::Read(idx));
+        let letter = Reply::Text(sim.inv_letter(wid).to_string());
+        sim.step_player_action(ActionAst::Answer(letter));
         assert!(sim.arena.items.get(wid).is_none());
         let lost = 1000 - sim.arena.actors.get(sim.player_id).unwrap().hp;
         // n in 3..=10 dice of d6.

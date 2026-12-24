@@ -14,7 +14,8 @@ impl NetHackEDEnv {
     /// is settled here as for the arena's bots: yes to a heavy load and to the
     /// fountain or sink she chose to use, no to a way out of the dungeon that
     /// she did not choose herself, no name, no menu, and no tune: to improvise
-    /// (C music.c `do_play_instrument`) may spend a charge.
+    /// (C music.c `do_play_instrument`) may spend a charge. A scroll of charging
+    /// she reads is spent, and charges nothing (C read.c `seffect_charging`).
     pub(crate) fn step_and_settle(
         &mut self,
         action: ActionAst,
@@ -78,6 +79,19 @@ mod tests {
             assert!(env.session.pending_question().is_none());
             assert_eq!(of(&env, last), before, "{items}");
         }
+    }
+
+    /// The scroll of charging goes by the reading; no wand is touched.
+    #[test]
+    fn settle_charges_nothing_by_surprise() {
+        let mut env =
+            staged(r#"{"items":[{"name":"wand of light","spe":3},{"name":"scroll of charging"}]}"#);
+        let last = env.session.world().invent().len() - 1;
+        let wand = of(&env, last - 1);
+        env.step_and_settle(ActionAst::Read(last)).expect("read");
+        assert!(env.session.pending_question().is_none());
+        assert_eq!(env.session.world().invent().len(), last);
+        assert_eq!(of(&env, last - 1), wand);
     }
 
     /// The stairs she chose to climb take her out; a plain step asks nothing.

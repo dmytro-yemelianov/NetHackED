@@ -157,21 +157,39 @@ impl Messages {
         }
     }
 
-    /// C `basics_enlightenment`: armor class and gold.
-    pub fn enl_ac_gold(ac: i32, gold: u32, locale: Locale) -> [String; 2] {
-        let wallet = match (gold, locale) {
-            (0, Locale::En) => " Your wallet was empty.".to_string(),
-            (0, Locale::Uk) => " Ваш гаманець був порожній.".to_string(),
-            (_, Locale::En) => {
-                format!(" Your wallet contained {gold} {}.", currency(gold, locale))
-            }
-            (_, Locale::Uk) => format!(" Вміст вашого гаманця: {gold} {}.", currency(gold, locale)),
-        };
-        let ac = match locale {
+    /// C `basics_enlightenment`: armor class, the gold in the purse and, on a
+    /// line of its own that goes on with that one, what the containers hold.
+    pub fn enl_ac_gold(ac: i32, gold: u32, hidden: i64, locale: Locale) -> Vec<String> {
+        let mut out = vec![match locale {
             Locale::En => format!(" Your armor class was {ac}."),
             Locale::Uk => format!(" Ваш клас броні був {ac}."),
+        }];
+        let wallet = match (gold, locale) {
+            (0, Locale::En) => " Your wallet was empty".to_string(),
+            (0, Locale::Uk) => " Ваш гаманець був порожній".to_string(),
+            (_, Locale::En) => format!(" Your wallet contained {gold} {}", currency(gold, locale)),
+            (_, Locale::Uk) => format!(" Вміст вашого гаманця: {gold} {}", currency(gold, locale)),
         };
-        [ac, wallet]
+        let goes_on = match (hidden, gold, locale) {
+            (0, ..) => ".",
+            (_, 0, Locale::En) => ", but",
+            (_, 0, Locale::Uk) => ", але",
+            (_, _, Locale::En) => ", and",
+            (_, _, Locale::Uk) => ", і",
+        };
+        out.push(wallet + goes_on);
+        if hidden != 0 {
+            let unit = match (gold, locale) {
+                (0, _) => currency(hidden, locale),
+                (_, Locale::En) => "more",
+                (_, Locale::Uk) => "зверху",
+            };
+            out.push(match locale {
+                Locale::En => format!(" you had {hidden} {unit} stashed away in your pack."),
+                Locale::Uk => format!(" у ваших речах було сховано {hidden} {unit}."),
+            });
+        }
+        out
     }
 
     /// C `one_characteristic` (final): the value, then in parentheses the

@@ -134,7 +134,8 @@ fn heaviest(world: &SimulationWorld) -> ActionAst {
 /// `lift_object`, about a heavy load) and leaves any other one: it climbs out
 /// of the dungeon (C do.c `doup`) only by its own will, and leaves an
 /// instrument's questions (C music.c `do_play_instrument`): to improvise may
-/// spend a charge it did not mean to.
+/// spend a charge it did not mean to. A scroll of charging (C read.c
+/// `seffect_charging`) is spent by the reading, and charges nothing.
 fn step(tape: &mut Tape, world: &mut SimulationWorld, action: ActionAst) -> Vec<GameEvent> {
     let climbs = action == ActionAst::Ascend;
     let mut events = tape.send(world, action, false);
@@ -209,6 +210,13 @@ mod tests {
             step(&mut Tape::default(), &mut w, ActionAst::Apply(i));
             assert!(w.pending_question().is_none());
         }
+        let scroll = give(&mut w, K::SCR_CHARGING, 1);
+        let wand = give(&mut w, K::WAN_LIGHT, 1);
+        let i = w.invent().iter().position(|at| *at == scroll).unwrap();
+        step(&mut Tape::default(), &mut w, ActionAst::Read(i));
+        assert!(w.pending_question().is_none());
+        assert!(!w.invent().contains(&scroll));
+        assert_eq!(w.arena.items[wand].enchantment, 3);
         assert_eq!(w.arena.items[flute].enchantment, 3);
         assert_eq!(w.arena.items[candles].quantity, 3);
         assert_eq!(w.arena.items[candelabrum].enchantment, 0);

@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1719 | 509 | 17,105 | 64 | 508 |
+| done | 2228 | 1719 | 509 | 17,105 | 64 | 507 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 402 | 588 | 26,633 | 246 | 191 |
+| M7 | 990 | 403 | 587 | 26,597 | 233 | 192 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 33 |
 | ui | 1185 | 186 | 999 | 29,268 | 11 | 74 |
-| **all** | 5075 | 2739 | 2336 | 83,427 | 342 | 893 |
+| **all** | 5075 | 2740 | 2335 | 83,391 | 329 | 893 |
 
 ## The plan's tree (M6c)
 
-70 functions on the cards' **Ports** lines, 66 ported; 40 calls their Rust does not make and no marker excuses (12 observable, the rest silent; silent ones in italics); 10 unported functions they reach (198 C lines), 0 of them without an owner.
+70 functions on the cards' **Ports** lines, 67 ported; 31 calls their Rust does not make and no marker excuses (2 observable, the rest silent; silent ones in italics); 10 unported functions they reach (198 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -121,12 +121,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### Y1
 
-7 ports, 6 ported, 12 missing calls, 1 unported functions reached.
+7 ports, 7 ported, 3 missing calls, 1 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| read.c `recharge` | `Ring_gone`, `Ring_off`, `Ring_on`, `useup`, `bless`, `curse`, `uncurse`, `alter_cost`, `end_burn`, `setworn` |
-| read.c `seffect_charging` | `useup`, `recharge` |
+| read.c `recharge` | `end_burn` |
+| read.c `seffect_charging` | `useup`, *`charge_ok` (callback)* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -322,7 +322,7 @@ Silent calls are in italics.
 | end.c `delayed_killer` | *`find_delayed_killer`* |
 | end.c `disclose` | `container_contents` |
 | end.c `done_in_by` | *`Mgender`*, *`the_unique_pm`*, *`zombie_maker`* |
-| end.c `really_done` | *`adj_lev`*, *`carrying`*, *`dunlev`*, *`free_oname`*, *`hidden_gold`*, *`money_cnt`*, *`night`*, *`on_level`* |
+| end.c `really_done` | *`adj_lev`*, *`carrying`*, *`dunlev`*, *`free_oname`*, *`money_cnt`*, *`night`*, *`on_level`* |
 | end.c `savelife` | *`sticks`* |
 | engrave.c `can_reach_floor` | *`on_level`*, *`sticks`* |
 | engrave.c `cant_reach_floor` | *`can_reach_floor`* |
@@ -369,7 +369,6 @@ Silent calls are in italics.
 | invent.c `doorganize` | *`check_invent_gold`* |
 | invent.c `freeinv` | *`extract_nobj`* |
 | invent.c `freeinv_core` | *`is_quest_artifact`* |
-| invent.c `getobj` | *`compactify`* |
 | invent.c `hold_another_object` | `obj_extract_self` |
 | invent.c `look_here` | *`can_reach_floor`*, *`db_under_typ`*, *`on_level`*, *`t_at`*, `trapname` |
 | invent.c `loot_classify` | *`is_art`* |
@@ -583,8 +582,8 @@ Silent calls are in italics.
 | read.c `do_class_genocide` | *`name_to_mon`*, `done`, `mongone`, `polyself`, `rehumanize` |
 | read.c `do_genocide` | *`adjalign`*, *`delayed_killer`*, *`monster_census`*, *`name_to_mon`*, `done`, `polyself`, `rehumanize`, `rndmonst` |
 | read.c `doread` | *`bcsign`*, *`is_art`*, `seffects`, `shk_your`, `singular`, `study_book`, `trycall` |
-| read.c `recharge` | `Ring_gone`, `Ring_off`, `Ring_on`, `alter_cost`, `bless`, `curse`, `end_burn`, `setworn`, `uncurse`, `useup` |
-| read.c `seffect_charging` | `recharge`, `useup` |
+| read.c `recharge` | `end_burn` |
+| read.c `seffect_charging` | *`charge_ok` (callback)*, `useup` |
 | read.c `seffect_enchant_armor` | *`arti_light_radius`*, *`artifact_light`*, `bless`, `curse`, `setworn`, `uncurse` |
 | read.c `seffect_enchant_weapon` | *`erosion_matters`* |
 | read.c `seffect_genocide` | `do_class_genocide`, `do_genocide` |
@@ -592,7 +591,6 @@ Silent calls are in italics.
 | read.c `seffect_remove_curse` | *`which_armor`* |
 | read.c `seffects` | `seffect_blank_paper`, `seffect_enchant_armor`, `seffect_enchant_weapon`, `seffect_genocide`, `seffect_teleportation` |
 | read.c `valid_cloud_pos` | *`isok`* |
-| read.c `wand_explode` | `exercise`, `losehp`, `useup` |
 | region.c `add_region` | *`isok`* |
 | region.c `clear_regions` | *`free_region`* |
 | region.c `expire_gas_cloud` | *`does_block`*, *`unblock_point`* |
@@ -697,6 +695,7 @@ Silent calls are in italics.
 | trap.c `climb_pit` | *`m_easy_escape_pit`* |
 | trap.c `conjoined_pits` | *`isok`* |
 | trap.c `could_untrap` | *`sticks`* |
+| trap.c `disarm_squeaky_board` | *`unsqueak_ok` (callback)* |
 | trap.c `domagictrap` | *`on_level`* |
 | trap.c `dotrap` | *`isok`*, *`t_at`* |
 | trap.c `drown` | *`on_level`* |

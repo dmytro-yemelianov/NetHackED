@@ -14,7 +14,12 @@ const CALLS: &[&str] = &[
 ];
 
 /// The consts that hold a killer text.
-const CONSTS: &[&str] = &["MAGICAL_EXPLOSION", "EXPLODING_WAND_KILLER", "CHARONS_BOAT"];
+const CONSTS: &[&str] = &[
+    "MAGICAL_EXPLOSION",
+    "EXPLODING_WAND_KILLER",
+    "EXPLODING_RING_KILLER",
+    "CHARONS_BOAT",
+];
 
 fn sources(dir: &Path, out: &mut Vec<String>) {
     for entry in std::fs::read_dir(dir).unwrap() {

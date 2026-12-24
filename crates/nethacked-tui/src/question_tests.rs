@@ -111,6 +111,27 @@ fn view_text(s: &AgentSession) -> String {
     s.pending_question().expect("a question").text
 }
 
+// C: read.c seffect_charging
+#[test]
+fn what_to_charge_is_asked_and_answered_by_one_key() {
+    for locale in [Locale::En, Locale::Uk] {
+        let mut s = session(
+            locale,
+            r#"{"items":[{"name":"wand of light","spe":0},{"name":"scroll of charging"}]}"#,
+        );
+        let last = s.inventory().len() - 1;
+        let [wand, scroll] = [last - 1, last].map(|i| s.inventory()[i].letter);
+        typed(&mut s, 'r', &scroll.to_string());
+        let text = view_text(&s);
+        assert!(text.contains(wand), "{text}");
+        let asked = pending(&mut s, &wand.to_string());
+        assert!(asked.screens[0].starts_with("question:answer |"));
+        assert!(s.pending_question().is_none(), "{asked:?}");
+        let w = s.world();
+        assert!(w.arena.items[w.invent()[last - 1]].enchantment > 0);
+    }
+}
+
 // C: cmd.c getdir
 #[test]
 fn a_direction_and_then_a_lock_are_asked_and_answered_by_one_key_each() {

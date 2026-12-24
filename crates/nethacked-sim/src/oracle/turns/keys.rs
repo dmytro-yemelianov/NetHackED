@@ -61,11 +61,12 @@ pub(super) enum Command {
 /// The answers C was given in the group beside the first `yn`, which picks a command's object
 /// or its direction.
 pub(super) fn asked_replies(group: &[String]) -> Vec<String> {
-    const TAKES_ONE: [&str; 7] = [
+    const TAKES_ONE: [&str; 8] = [
         "key d",
         "key a",
         "key o",
         "key c",
+        "key r",
         "ext dip",
         "ext offer",
         "ext untrap",
@@ -120,7 +121,7 @@ pub(super) fn shop_reply<'a>(
             let typed = answers.find_map(|a| a.strip_prefix("line "));
             return Some(typed.map_or(Reply::Quit, |line| Reply::Text(line.into())));
         }
-        Some(PendingQuestion::Direction(_) | PendingQuestion::Untrap(_)) => {
+        Some(q) if asks_a_key(q) => {
             let key = answers.next().and_then(|a| a.strip_prefix("yn "));
             return Some(key.map_or(Reply::Quit, |k| Reply::Text(k.into())));
         }
@@ -141,6 +142,14 @@ pub(super) fn shop_reply<'a>(
     let picked = |(_, r): &(usize, &QuestionRow)| letters.contains(r.letter);
     let rows = q.rows.iter().enumerate().filter(picked);
     Some(Reply::Picks(rows.map(|(i, _)| (i, 0)).collect()))
+}
+
+/// Whether C reads one key for this: a direction, or a letter of the pack.
+fn asks_a_key(q: &PendingQuestion) -> bool {
+    matches!(
+        q,
+        PendingQuestion::Direction(_) | PendingQuestion::Untrap(_) | PendingQuestion::Charge(_)
+    )
 }
 
 /// Whether C asks this with `ynq` or `ynaq`.

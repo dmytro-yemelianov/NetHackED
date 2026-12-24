@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 1152 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 501 unported functions remain, with 392 calls among them.
+- **Graph.** 1664 mechanics functions. 1153 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 500 unported functions remain, with 392 calls among them.
 - **Clusters.** Strongly connected parts first: 1 with more than one function (2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B, M6B and M6C plans (below): at most 14 functions and 845.5 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6c, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -167,10 +167,10 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | M7 Content breadth | 30 | 185 | 14606 | 327 | 828 | 21 | 7 | 2 |
 | M8 Text, flavor and meta | 9 | 52 | 3294 | 12 | 49 | 3 | 6 | 0 |
 | unassigned, first called from M5 | 1 | 2 | 95 | 0 | 5 | 0 | 0 | 0 |
-| unassigned, first called from M7 | 10 | 87 | 4540 | 69 | 213 | 0 | 0 | 0 |
+| unassigned, first called from M7 | 10 | 86 | 4474 | 68 | 205 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
-| unassigned, first called from no milestone | 32 | 152 | 9123 | 121 | 353 | 0 | 0 | 0 |
-| all | 92 | 501 | 32697 | 547 | 1475 | | | |
+| unassigned, first called from no milestone | 32 | 152 | 9186 | 122 | 360 | 0 | 0 | 0 |
+| all | 92 | 500 | 32694 | 547 | 1474 | | | |
 
 ## Calls against the milestone order
 
@@ -263,7 +263,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## Unassigned
 
-44 clusters, 243 functions, 13877 C lines, 190 draws, 571 messages.
+44 clusters, 242 functions, 13874 C lines, 190 draws, 570 messages.
 
 No parity row, scope file or area places these. *First called from* is the earliest milestone that calls one, directly or through other unassigned clusters; *Callers* are the clusters that call it from there.
 
@@ -277,7 +277,7 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-06 | do.c: doddrop, menu_drop; invent.c: ggetobj, reroll_menu, doperminv, repopulate_perminvent, doprgold, invdisp_nothing, display_cinventory, display_binventory, sync_perminvent | 659 | 0 | 17 | M7 | M7-01 | flow-ui: D droptype; flow-ui: $ showgold |
 | U-07 | potion.c: make_vomiting, self_invis_message, ghost_from_bottle, peffect_hallucination, peffect_water, peffect_booze, peffect_enlightenment, peffect_invisibility, peffect_see_invisible, peffect_sleeping, peffect_sickness, peffect_confusion, peffect_blindness; zap.c: do_enlightenment_effect | 289 | 23 | 34 | M7 | M7-22, M7-24, M7-26 | - |
 | U-08 | uhitm.c: flash_hits_mon, light_hits_gremlin | 101 | 6 | 7 | M7 | U-09 | - |
-| U-09 | read.c: seffect_light, seffect_fire, seffect_earth, seffect_punishment, seffect_stinking_cloud, seffect_blank_paper, seffect_magic_mapping, seffect_mail, litroom, punish, do_stinking_cloud | 486 | 5 | 40 | M7 | M7-03, M7-05, M7-27 | - |
+| U-09 | read.c: seffect_light, seffect_earth, seffect_punishment, seffect_stinking_cloud, seffect_blank_paper, seffect_magic_mapping, seffect_mail, litroom, punish, do_stinking_cloud | 420 | 4 | 32 | M7 | M7-03, M7-05, M7-27 | - |
 | U-10 | mkobj.c: shrink_glob, maybe_adjust_light | 201 | 0 | 4 | M7 | M7-15, M7-19 | - |
 | U-11 | display.c: show_glyph | 195 | 0 | 1 | M7 | M7-30 | - |
 | U-12 | coloratt.c: query_attr, query_color | 119 | 0 | 0 | M8 | M8-02 | - |
@@ -293,7 +293,7 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-22 | cfgfiles.c: do_write_config_file, choose_random_part, handle_config_section, config_erradd, config_error_done | 185 | 1 | 11 | - | - | - |
 | U-23 | botl.c: cond_menu, status_hilite_menu_choose_updownboth | 154 | 0 | 0 | - | - | - |
 | U-24 | teleport.c: control_mon_tele | 35 | 0 | 2 | - | - | - |
-| U-25 | read.c: p_glow1, p_glow2, p_glow3, forget, disintegrate_cursed_armor, seffect_destroy_armor, seffect_confuse_monster, seffect_scare_monster, seffect_create_monster, seffect_taming, seffect_amnesia, create_particular_creation, create_particular; wizcmds.c: wiz_genesis | 440 | 10 | 24 | - | - | - |
+| U-25 | read.c: p_glow2, p_glow3, forget, disintegrate_cursed_armor, seffect_destroy_armor, seffect_confuse_monster, seffect_scare_monster, seffect_create_monster, seffect_taming, seffect_amnesia, seffect_fire, create_particular_creation, create_particular; wizcmds.c: wiz_genesis | 503 | 11 | 31 | - | - | - |
 | U-26 | objnam.c: wizterrainwish, dbterrainmesg | 368 | 2 | 22 | - | - | - |
 | U-27 | cmd.c: do_repeat, handler_rebind_keys_add, handler_rebind_keys, handler_change_autocompletions, randomkey, rnd_extcmd_idx, dotherecmdmenu, there_cmd_menu, yn_function_menu, dosuspend_core | 449 | 12 | 8 | - | - | - |
 | U-28 | symbols.c: do_symset | 190 | 0 | 3 | - | - | - |

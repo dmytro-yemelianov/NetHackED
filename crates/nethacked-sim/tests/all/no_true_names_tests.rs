@@ -336,7 +336,11 @@ const CHANGING: &[Action] = &[
         t.on(ActionAst::Wear);
         t.read_scroll(K::SCR_ENCHANT_ARMOR, Buc::Uncursed);
     }),
-    ("charge", |t| t.read_scroll(K::SCR_CHARGING, Buc::Blessed)),
+    ("charge", |t| {
+        t.read_scroll(K::SCR_CHARGING, Buc::Blessed);
+        let letter = t.w.inv_letter(t.obj).to_string();
+        t.step(ActionAst::Answer(Reply::Text(letter)));
+    }),
 ];
 
 /// The types the hero must recognize by their look, and their true names.

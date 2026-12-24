@@ -23,7 +23,7 @@ use crate::mdeath::sticks;
 use crate::memory::trapname;
 use crate::monmove::isok;
 use crate::mtravel::is_pit;
-use crate::question::untrap::UntrapStage;
+use crate::question::untrap::{UntrapStage, UNSQUEAK};
 use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 
@@ -201,16 +201,7 @@ impl SimulationWorld {
     /// `disarm_squeaky_board`'s getobj: what will she untrap it with?
     // C: trap.c disarm_squeaky_board
     fn ask_board_tool(&mut self, at: Coord) -> i32 {
-        let pack = self.invent();
-        let likely = pack
-            .iter()
-            .filter(|o| self.unsqueak_ok(**o) == GetobjOk::Suggest);
-        let letters: Vec<char> = likely.map(|o| self.inv_letter(*o)).collect();
-        let letters = match letters.len() {
-            0..=5 => letters.iter().collect(),
-            _ => crate::compactify(&letters),
-        };
-        let prompt = Messages::getobj_prompt("untrap with", &letters, self.locale);
+        let prompt = self.getobj_question(&UNSQUEAK);
         self.ask_untrap(prompt, UntrapStage::Tool { at });
         1
     }
