@@ -360,10 +360,13 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // the old values.
 // M5c C1: all three move with dosounds (sounds.c:202): a level with a vault or another
 // special room, as L2 makes them, draws `rn2(200)` each turn. Without it, the old values pass.
+// M7a C1: the Valkyrie's and the Rogue's move with the genetic engineer, whose touch goes on
+// into `polyself` (mhitm.c:1136); the Rogue's also with the werejackal and the wererat, whose
+// lycanthropy draws `rn2(80)` each turn (allmain.c:328). Without the two, the old values pass.
 const EXPECTED_COMBAT: [u64; 3] = [
-    5_865_741_871_890_531_801,
+    5_941_872_723_256_456_387,
     1_739_552_986_578_161_377,
-    3_490_417_587_310_376_797,
+    13_213_241_585_536_025_701,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20
