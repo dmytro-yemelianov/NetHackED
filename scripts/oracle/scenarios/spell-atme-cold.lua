@@ -1,2 +1,0 @@
---@include mgroom
--- spell-atme-cold: an unskilled cone_of_cold at herself by the m prefix (spelleffects atme, zapyourself)
