@@ -37,6 +37,7 @@ pub(crate) fn getobj_verb_uk(verb: &str) -> Option<&'static str> {
         "sacrifice" => "принести в жертву",
         "ready" => "підготувати до стрільби",
         "write with" => "використати для письма",
+        "write on" => "використати під напис",
         "adjust" => "переставити",
         "split" => "розділити",
         "call" => "назвати (тип)",
