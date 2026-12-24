@@ -65,7 +65,7 @@ class RealTree(unittest.TestCase):
 
     def test_counterparts(self):
         for name, path, fn in (("find_ac", "crates/nethacked-sim/src/worn/ac.rs", "find_ac"),
-                               ("setworn", "crates/nethacked-sim/src/worn.rs", "setworn"),
+                               ("setworn", "crates/nethacked-sim/src/worn/access.rs", "setworn"),
                                ("use_skill", "crates/nethacked-sim/src/skills/mod.rs", "use_skill")):
             sec = section(self.text, name)
             self.assertRegex(sec, rf"`{re.escape(path)}:[\d,]+` fn `{fn}`", name)
