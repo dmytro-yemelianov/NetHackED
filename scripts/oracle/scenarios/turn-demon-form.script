@@ -1,0 +1,20 @@
+; turn-demon-form: turning undead: a demon form is ignored
+@turns
+@magic
+@want ignore
+@role Priest
+@align lawful
+@retry 30
+yn-default n
+setup
+set level 14
+key #
+ext polyself
+line incubus
+probe
+log on
+key #
+ext turn
+repeat 4 key s
+log off
+probe

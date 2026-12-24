@@ -1,0 +1,17 @@
+; turn-chaotic: turning undead: a chaotic Priest tames instead of killing
+@turns
+@magic
+@want Calling upon
+@role Priest
+@align chaotic
+@runs 4
+yn-default n
+setup
+set level 14
+probe
+log on
+key #
+ext turn
+repeat 4 key s
+log off
+probe

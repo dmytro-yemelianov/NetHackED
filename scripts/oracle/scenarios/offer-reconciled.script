@@ -1,0 +1,18 @@
+; offer-reconciled: sacrifice: the timeout runs out
+@turns
+@magic
+@want reconciliation
+@nowizard
+@endgame
+yn-default n
+setup
+set blesscnt 10
+set luck -3
+probe
+log on
+key #
+ext offer
+yn y
+repeat 2 key s
+log off
+probe

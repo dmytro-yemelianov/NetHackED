@@ -1,0 +1,21 @@
+; turn-spell: turning undead: a Wizard with turn undead casts it
+@turns
+@magic
+@want turn|chant|undead|flee|cast
+@role Wizard
+@retry 60
+@reseed 1
+yn-default n
+setup
+set level 14
+set forget 1
+set spell turn_undead 100
+set int 25
+probe
+log on
+key #
+ext turn
+yn l
+repeat 3 key s
+log off
+probe

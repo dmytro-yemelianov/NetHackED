@@ -1,0 +1,17 @@
+; offer-acid: sacrifice: an old acid blob corpse still counts
+@turns
+@magic
+@want consumed
+@nowizard
+@endgame
+yn-default n
+setup
+repeat 60 key s
+probe
+log on
+key #
+ext offer
+yn y
+repeat 2 key s
+log off
+probe

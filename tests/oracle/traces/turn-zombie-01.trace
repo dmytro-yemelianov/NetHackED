@@ -1,0 +1,252 @@
+# scenario: turn-zombie-01
+# role: Priest
+# race: human
+# gender: female
+# align: neutral
+# St: 10
+# Dx: 13
+# Co: 17
+# In: 10
+# Wi: 18
+# Ch: 7
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 14
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: turn-zombie.lua
+# debug_flags: mongen=on hunger=off
+# seed: 2124754244
+# now: 1797163200
+# end-St: 10
+# end-Dx: 13
+# end-Co: 17
+# end-In: 10
+# end-Wi: 18
+# end-Ch: 7
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 14
+# end-exp: 11
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 8
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 146:149 147:148 148:147 149:146 160:162 161:160 162:161 166:167 167:172 168:166 169:171 170:168 171:170 172:169 173:193 174:192 175:191 176:198 177:179 178:186 179:181 180:197 181:175 182:188 183:173 184:178 185:176 186:187 187:184 188:180 189:183 190:194 191:174 192:189 193:190 194:182 195:200 196:195 197:196 198:177 199:185 200:199 201:207 202:205 203:201 204:209 205:202 207:208 208:204 209:203 210:211 211:210 297:316 298:307 299:317 300:315 301:309 302:310 304:301 305:306 306:298 307:314 308:299 309:320 310:300 311:312 312:305 313:318 314:308 315:297 316:321 317:313 318:311 319:302 320:304 321:319 323:347 324:356 325:341 326:344 327:346 328:350 329:324 330:323 331:334 332:361 333:326 334:354 335:338 336:330 337:363 338:340 339:362 340:348 341:328 342:329 343:355 344:343 345:360 346:345 347:353 348:337 349:352 350:333 351:325 352:349 353:327 354:331 355:351 356:332 357:335 358:342 359:339 360:359 361:336 362:358 363:357 366:377 367:402 368:366 369:378 370:403 371:379 373:382 374:398 375:389 376:380 377:387 378:401 379:368 380:370 381:397 382:371 383:404 384:381 385:376 386:399 387:391 388:383 389:392 390:394 391:369 392:375 393:373 394:400 395:385 396:406 397:405 398:374 399:384 400:396 401:386 402:390 403:367 404:393 405:388 406:395 410:425 411:420 412:437 414:418 415:411 416:428 417:436 418:415 420:429 421:412 422:426 423:431 425:433 426:417 427:422 428:414 429:421 430:423 431:432 432:427 433:416 434:410 435:434 436:430 437:435 448:443 457:445 479:480 480:479
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+mon 63 mnum=239 species=239 cham=-1 x=14 y=5 mux=0 muy=0 mhp=2 mhpmax=2 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
+mon 62 mnum=244 species=244 cham=-1 x=12 y=5 mux=0 muy=0 mhp=11 mhpmax=11 m_lev=3 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=14 str=10 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=65 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=337 umonster=337 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=337 race=260 gold=0 ux0=55 uy0=12 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=14 ublessed=0 multi=0 mon_moving=0 int=10 wis=18 dex=13 con=17 cha=7 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[] track={"cnt":0,"pnt":0,"sq":[]} spells=[[403,1,20000],[395,3,20000]] skills=[[10,1,4,0],[11,2,4,20],[12,1,4,0],[13,1,4,0],[14,1,4,0],[15,1,4,0],[16,1,3,0],[17,1,3,0],[18,1,3,0],[19,1,2,0],[20,1,2,0],[21,1,2,0],[22,1,2,0],[23,1,2,0],[24,1,2,0],[25,1,2,0],[27,1,3,0],[29,1,4,0],[30,1,4,0],[32,2,4,20],[35,1,2,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[10,10,18,13,17,7] uhpinc=[14,0,0,0,0,0,0,0,0,0,0,0,0,0] ueninc=[6,0,0,0,0,0,0,0,0,0,0,0,0,0] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 pack=[]
+vitals 239 born=1 died=0 flags=16
+vitals 244 born=1 died=0 flags=16
+cmd key #
+cmd ext turn
+msg Calling upon The Lady, you chant an arcane formula.
+rng rn2(19)=13 @exercise attrib.c:509
+rng rn2(113)=71 @resist zap.c:6142
+rng rn2(113)=44 @resist zap.c:6142
+msg You destroy the kobold zombie!
+rng rn2(6)=3 @xkilled mon.c:3600
+rng rn2(3)=0 @corpse_chance mon.c:3261
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(3)=1 @rndmonst_adj makemon.c:1716
+rng rn2(5)=4 @rndmonst_adj makemon.c:1716
+rng rn2(7)=6 @rndmonst_adj makemon.c:1716
+rng rn2(8)=0 @rndmonst_adj makemon.c:1716
+rng rn2(11)=10 @rndmonst_adj makemon.c:1716
+rng rn2(13)=7 @rndmonst_adj makemon.c:1716
+rng rn2(15)=10 @rndmonst_adj makemon.c:1716
+rng rn2(16)=1 @rndmonst_adj makemon.c:1716
+rng rn2(19)=17 @rndmonst_adj makemon.c:1716
+rng rn2(20)=10 @rndmonst_adj makemon.c:1716
+rng rn2(21)=7 @rndmonst_adj makemon.c:1716
+rng rn2(22)=11 @rndmonst_adj makemon.c:1716
+rng rn2(23)=13 @rndmonst_adj makemon.c:1716
+rng rn2(24)=7 @rndmonst_adj makemon.c:1716
+rng rn2(25)=11 @rndmonst_adj makemon.c:1716
+rng rn2(27)=4 @rndmonst_adj makemon.c:1716
+rng rn2(29)=25 @rndmonst_adj makemon.c:1716
+rng rn2(30)=13 @rndmonst_adj makemon.c:1716
+rng rn2(35)=30 @rndmonst_adj makemon.c:1716
+rng rn2(36)=13 @rndmonst_adj makemon.c:1716
+rng rn2(37)=30 @rndmonst_adj makemon.c:1716
+rng rn2(39)=17 @rndmonst_adj makemon.c:1716
+rng rn2(40)=33 @rndmonst_adj makemon.c:1716
+rng rn2(41)=30 @rndmonst_adj makemon.c:1716
+rng rn2(42)=26 @rndmonst_adj makemon.c:1716
+rng rn2(44)=39 @rndmonst_adj makemon.c:1716
+rng rn2(47)=46 @rndmonst_adj makemon.c:1716
+rng rn2(48)=11 @rndmonst_adj makemon.c:1716
+rng rn2(50)=7 @rndmonst_adj makemon.c:1716
+rng rn2(51)=20 @rndmonst_adj makemon.c:1716
+rng rn2(53)=42 @rndmonst_adj makemon.c:1716
+rng rn2(54)=9 @rndmonst_adj makemon.c:1716
+rng rn2(56)=29 @rndmonst_adj makemon.c:1716
+rng rn2(59)=40 @rndmonst_adj makemon.c:1716
+rng rn2(61)=40 @rndmonst_adj makemon.c:1716
+rng rn2(62)=52 @rndmonst_adj makemon.c:1716
+rng rn2(63)=5 @rndmonst_adj makemon.c:1716
+rng rn2(64)=56 @rndmonst_adj makemon.c:1716
+rng rn2(65)=16 @rndmonst_adj makemon.c:1716
+rng rn2(66)=27 @rndmonst_adj makemon.c:1716
+rng rn2(70)=55 @rndmonst_adj makemon.c:1716
+rng rn2(72)=66 @rndmonst_adj makemon.c:1716
+rng rn2(74)=30 @rndmonst_adj makemon.c:1716
+rng rn2(76)=52 @rndmonst_adj makemon.c:1716
+rng rn2(78)=38 @rndmonst_adj makemon.c:1716
+rng rn2(80)=52 @rndmonst_adj makemon.c:1716
+rng rn2(82)=66 @rndmonst_adj makemon.c:1716
+rng rn2(83)=78 @rndmonst_adj makemon.c:1716
+rng rn2(84)=36 @rndmonst_adj makemon.c:1716
+rng rn2(85)=13 @rndmonst_adj makemon.c:1716
+rng rn2(86)=3 @rndmonst_adj makemon.c:1716
+rng rn2(90)=47 @rndmonst_adj makemon.c:1716
+rng rn2(92)=43 @rndmonst_adj makemon.c:1716
+rng rn2(96)=89 @rndmonst_adj makemon.c:1716
+rng rn2(97)=42 @rndmonst_adj makemon.c:1716
+rng rn2(98)=76 @rndmonst_adj makemon.c:1716
+rng rn2(100)=87 @rndmonst_adj makemon.c:1716
+rng rn2(101)=40 @rndmonst_adj makemon.c:1716
+rng rn2(103)=63 @rndmonst_adj makemon.c:1716
+rng rn2(105)=2 @rndmonst_adj makemon.c:1716
+rng rn2(106)=90 @rndmonst_adj makemon.c:1716
+rng rn2(107)=37 @rndmonst_adj makemon.c:1716
+rng rn2(109)=78 @rndmonst_adj makemon.c:1716
+rng rn2(111)=101 @rndmonst_adj makemon.c:1716
+rng rn2(112)=14 @rndmonst_adj makemon.c:1716
+rng rn2(113)=60 @rndmonst_adj makemon.c:1716
+rng rn2(115)=68 @rndmonst_adj makemon.c:1716
+rng rn2(117)=112 @rndmonst_adj makemon.c:1716
+rng rn2(119)=42 @rndmonst_adj makemon.c:1716
+rng rn2(120)=7 @rndmonst_adj makemon.c:1716
+rng rn2(123)=38 @rndmonst_adj makemon.c:1716
+rng rn2(127)=5 @rndmonst_adj makemon.c:1716
+rng rn2(129)=7 @rndmonst_adj makemon.c:1716
+rng rn2(130)=100 @rndmonst_adj makemon.c:1716
+rng rn2(132)=3 @rndmonst_adj makemon.c:1716
+rng rn2(134)=103 @rndmonst_adj makemon.c:1716
+rng rn2(136)=109 @rndmonst_adj makemon.c:1716
+rng rn2(137)=28 @rndmonst_adj makemon.c:1716
+rng rn2(141)=64 @rndmonst_adj makemon.c:1716
+rng rn2(142)=135 @rndmonst_adj makemon.c:1716
+rng rn2(144)=71 @rndmonst_adj makemon.c:1716
+rng rn2(145)=84 @rndmonst_adj makemon.c:1716
+rng rn2(146)=107 @rndmonst_adj makemon.c:1716
+rng rn2(147)=11 @rndmonst_adj makemon.c:1716
+rng rn2(149)=127 @rndmonst_adj makemon.c:1716
+rng rn2(150)=148 @rndmonst_adj makemon.c:1716
+rng rn2(152)=56 @rndmonst_adj makemon.c:1716
+rng rn2(153)=97 @rndmonst_adj makemon.c:1716
+rng rn2(154)=143 @rndmonst_adj makemon.c:1716
+rng rn2(155)=123 @rndmonst_adj makemon.c:1716
+rng rn2(156)=34 @rndmonst_adj makemon.c:1716
+rng rn2(157)=126 @rndmonst_adj makemon.c:1716
+rng rn2(158)=13 @rndmonst_adj makemon.c:1716
+rng rn2(159)=74 @rndmonst_adj makemon.c:1716
+rng rn2(160)=12 @rndmonst_adj makemon.c:1716
+rng rn2(161)=3 @rndmonst_adj makemon.c:1716
+rng rn2(163)=50 @rndmonst_adj makemon.c:1716
+rng rn2(164)=85 @rndmonst_adj makemon.c:1716
+rng rn2(165)=4 @rndmonst_adj makemon.c:1716
+rng rn2(167)=12 @rndmonst_adj makemon.c:1716
+rng rn2(168)=96 @rndmonst_adj makemon.c:1716
+rng rn2(170)=72 @rndmonst_adj makemon.c:1716
+rng rn2(173)=64 @rndmonst_adj makemon.c:1716
+rng rn2(175)=97 @rndmonst_adj makemon.c:1716
+rng rn2(176)=51 @rndmonst_adj makemon.c:1716
+rng rn2(177)=24 @rndmonst_adj makemon.c:1716
+rng rn2(178)=1 @rndmonst_adj makemon.c:1716
+rng rn2(179)=160 @rndmonst_adj makemon.c:1716
+rng rn2(180)=27 @rndmonst_adj makemon.c:1716
+rng rn2(181)=52 @rndmonst_adj makemon.c:1716
+rng rn2(182)=2 @rndmonst_adj makemon.c:1716
+rng rn2(183)=58 @rndmonst_adj makemon.c:1716
+rng rn2(184)=147 @rndmonst_adj makemon.c:1716
+rng rn2(185)=36 @rndmonst_adj makemon.c:1716
+rng rn2(186)=151 @rndmonst_adj makemon.c:1716
+rng rn2(187)=171 @rndmonst_adj makemon.c:1716
+rng rn2(188)=128 @rndmonst_adj makemon.c:1716
+rng rn2(189)=65 @rndmonst_adj makemon.c:1716
+rng rn2(190)=186 @rndmonst_adj makemon.c:1716
+rng rn2(191)=165 @rndmonst_adj makemon.c:1716
+rng rn2(193)=125 @rndmonst_adj makemon.c:1716
+rng rn2(195)=129 @rndmonst_adj makemon.c:1716
+rng rn2(200)=6 @rndmonst_adj makemon.c:1716
+rng rn2(205)=158 @rndmonst_adj makemon.c:1716
+rng rn2(210)=185 @rndmonst_adj makemon.c:1716
+rng rn2(215)=57 @rndmonst_adj makemon.c:1716
+rng rn2(217)=180 @rndmonst_adj makemon.c:1716
+rng rn2(218)=134 @rndmonst_adj makemon.c:1716
+rng rn2(2)=0 @mksobj mkobj.c:1222
+rng rnz(10)=16 @start_corpse_timeout mkobj.c:1413
+rng rn2(111)=77 @resist zap.c:6142
+rng rn2(111)=23 @resist zap.c:6142
+msg You destroy the human zombie!
+rng rn2(6)=0 @xkilled mon.c:3600
+rng rn2(3)=2 @corpse_chance mon.c:3261
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=54 @moveloop_core allmain.c:360
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=58 @moveloop_core allmain.c:360
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=3 @moveloop_core allmain.c:360
+msg You can move again.
+sq 14 5 pile=[{"o_id":65,"otyp":265,"quan":1,"spe":2,"corpsenm":59,"owt":400,"known":1,"age":-100,"timed":1,"timers":[[1,257]]}]
+level timers n=1 list=[{"kind":3,"func":1,"when":257,"o_id":65}]
+mongone 63
+mongone 62
+hero alignrecord=10 moves=4 ident=66 uexp=11 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]} spells=[[403,1,19997],[395,3,19997]]
+vitals 239 born=1 died=1 flags=16
+vitals 244 born=1 died=1 flags=16
+cmd key s
+rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=73 @moveloop_core allmain.c:360
+hero moves=5 track={"cnt":4,"pnt":4,"sq":[[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19996],[395,3,19996]]
+cmd key s
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=34 @moveloop_core allmain.c:360
+hero moves=6 track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19995],[395,3,19995]]
+cmd key s
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=24 @moveloop_core allmain.c:360
+hero moves=7 track={"cnt":6,"pnt":6,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19994],[395,3,19994]]
+cmd key s
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=7 @moveloop_core allmain.c:360
+hero moves=8 track={"cnt":7,"pnt":7,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19993],[395,3,19993]]

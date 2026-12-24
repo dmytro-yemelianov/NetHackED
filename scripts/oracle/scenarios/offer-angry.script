@@ -1,0 +1,18 @@
+; offer-angry: sacrifice: anger 3 lowered in part
+@turns
+@magic
+@want slightly mollified
+@nowizard
+@endgame
+yn-default n
+setup
+set angry 3
+set luck -2
+probe
+log on
+key #
+ext offer
+yn y
+repeat 2 key s
+log off
+probe

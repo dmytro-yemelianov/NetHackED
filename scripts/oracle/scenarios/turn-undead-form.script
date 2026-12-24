@@ -1,0 +1,19 @@
+; turn-undead-form: turning undead: a vampire form is ignored
+@turns
+@magic
+@want ignore
+@role Priest
+@retry 30
+yn-default n
+setup
+set level 14
+key #
+ext polyself
+line vampire
+probe
+log on
+key #
+ext turn
+repeat 4 key s
+log off
+probe

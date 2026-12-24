@@ -1,0 +1,14 @@
+; turn-refuse: turning undead: a Valkyrie without the spell does not know how
+@turns
+@magic
+@want don't know how to turn
+@role Valkyrie
+yn-default n
+setup
+probe
+log on
+key #
+ext turn
+key s
+log off
+probe

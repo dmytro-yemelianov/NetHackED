@@ -1,0 +1,17 @@
+; offer-old: sacrifice: a corpse 60 turns old is worth nothing (sacrifice_value)
+@turns
+@magic
+@want Nothing happens
+@nowizard
+@endgame
+yn-default n
+setup
+repeat 60 key s
+probe
+log on
+key #
+ext offer
+yn y
+repeat 2 key s
+log off
+probe

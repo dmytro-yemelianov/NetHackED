@@ -1,0 +1,282 @@
+# scenario: offer-human-chaos-02
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 15
+# Dx: 16
+# Co: 18
+# In: 11
+# Wi: 7
+# Ch: 8
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: offer-human-chaos.lua
+# debug_flags: mongen=on hunger=off
+# seed: 1764976984
+# now: 1797163200
+# end-St: 15
+# end-Dx: 16
+# end-Co: 18
+# end-In: 11
+# end-Wi: 6
+# end-Ch: 8
+# end-hp: 864
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 4
+# end-luck: -5
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:99 99:100 100:97 146:148 147:146 148:147 159:160 160:162 162:159 166:170 167:172 170:166 172:167 173:191 174:199 175:190 176:174 177:178 178:185 179:196 180:194 181:200 183:186 184:173 185:189 186:176 187:177 188:193 189:187 190:180 191:181 192:175 193:184 194:197 196:179 197:198 198:188 199:183 200:192 201:207 202:209 203:205 204:203 205:204 206:201 207:202 208:211 209:206 211:208 297:299 298:307 299:302 300:310 301:321 302:297 303:320 304:303 305:300 306:308 307:319 308:313 309:304 310:305 311:318 312:314 313:317 314:298 315:312 316:309 317:315 318:301 319:311 320:316 321:306 323:362 324:326 325:343 326:334 327:352 328:330 329:341 330:338 331:332 332:356 333:328 334:353 335:329 336:348 337:354 338:360 339:359 340:350 341:363 342:327 343:325 344:355 345:324 346:361 347:340 348:335 349:342 350:337 351:323 352:358 353:345 354:331 355:344 356:347 357:346 358:351 359:339 360:357 361:336 362:349 363:333 366:370 367:387 368:377 369:375 370:399 371:391 372:400 373:404 374:388 375:376 376:402 377:380 379:390 380:369 381:394 382:398 383:405 384:389 385:367 386:372 387:381 388:386 389:379 390:395 391:368 392:383 393:392 394:396 395:401 396:406 397:373 398:371 399:366 400:384 401:393 402:382 404:374 405:385 406:397 410:420 411:428 412:433 413:412 414:426 415:422 416:437 417:436 418:417 419:410 420:415 421:411 422:423 423:432 424:414 425:418 426:416 427:434 428:421 429:431 430:435 431:430 432:425 433:429 434:427 435:413 436:419 437:424 457:443
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{8}2W2P{68}20 flags=0O0800{8}0100{68}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor 60
+level regions n=0 list=[]
+level timers n=1 list=[{"kind":3,"func":1,"when":259,"o_id":60}]
+level endgame tune=FDAFG uheard=0 uopened=0 ascended=0 alignbase=0,0 ugangr=0 ublesscnt=300 udg_cnt=0 invpos=0,0 gehennom=0 pets=0 conflict=0
+sq 10 5 typ=32 flags=1 lit=1 pile=[{"o_id":60,"otyp":265,"quan":1,"spe":0,"corpsenm":260,"owt":1450,"known":1,"age":1,"timed":1,"timers":[[1,259]]}]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=15 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=61 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=6 uy0=3 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=11 wis=7 dex=16 con=18 cha=8 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[15,11,7,16,18,8] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 pack=[]
+cmd key #
+cmd ext offer
+ask There is a human corpse here; sacrifice it?
+cmd yn y
+msg You'll regret this infamous offense!
+rng rn2(2)=1 @exercise attrib.c:509
+msg The blood floods the altar, which vanishes in a black cloud!
+rng rn2(2)=1 @dlord minion.c:410
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=0 @collect_coords teleport.c:700
+rng rn2(6)=3 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(16)=0 @collect_coords teleport.c:700
+rng rn2(15)=4 @collect_coords teleport.c:700
+rng rn2(14)=2 @collect_coords teleport.c:700
+rng rn2(13)=7 @collect_coords teleport.c:700
+rng rn2(12)=1 @collect_coords teleport.c:700
+rng rn2(11)=9 @collect_coords teleport.c:700
+rng rn2(10)=7 @collect_coords teleport.c:700
+rng rn2(9)=1 @collect_coords teleport.c:700
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=22 @collect_coords teleport.c:700
+rng rn2(23)=17 @collect_coords teleport.c:700
+rng rn2(22)=17 @collect_coords teleport.c:700
+rng rn2(21)=3 @collect_coords teleport.c:700
+rng rn2(20)=1 @collect_coords teleport.c:700
+rng rn2(19)=12 @collect_coords teleport.c:700
+rng rn2(18)=15 @collect_coords teleport.c:700
+rng rn2(17)=1 @collect_coords teleport.c:700
+rng rn2(16)=11 @collect_coords teleport.c:700
+rng rn2(15)=3 @collect_coords teleport.c:700
+rng rn2(14)=7 @collect_coords teleport.c:700
+rng rn2(13)=0 @collect_coords teleport.c:700
+rng rn2(12)=4 @collect_coords teleport.c:700
+rng rn2(11)=1 @collect_coords teleport.c:700
+rng rn2(10)=9 @collect_coords teleport.c:700
+rng rn2(9)=8 @collect_coords teleport.c:700
+rng rn2(8)=1 @collect_coords teleport.c:700
+rng rn2(7)=1 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=0 @mksobj_init mkobj.c:878
+rng rne(3)=1 @mksobj_init mkobj.c:879
+rng rn2(2)=1 @mksobj_init mkobj.c:880
+rng rnd(10)=6 @m_initweap makemon.c:533
+rng rn2(75)=34 @m_initweap makemon.c:570
+rng rn2(50)=11 @m_initinv makemon.c:826
+rng rn2(11)=9 @rnd_defensive_item muse.c:1232
+rng rn2(3)=1 @rnd_defensive_item muse.c:1237
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=2 @blessorcurse mkobj.c:1846
+rng rn2(100)=99 @m_initinv makemon.c:828
+rng rn2(100)=68 @makemon makemon.c:1447
+msg You have summoned Yeenoghu!
+msg You are terrified, and unable to move.
+rng rn2(9)=0 @angrygods pray.c:725
+msg You feel that Odin is displeased.
+rng rnz(300)=202 @angrygods pray.c:780
+rng rn2(100)=90 @obj_resists zap.c:1470
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=69 @moveloop_core allmain.c:360
+rng rn2(5)=2 @tactics wizard.c:414
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(16)=14 @summonmu mhitu.c:972
+msg Yeenoghu wields a flail!
+msg The flail welds itself to Yeenoghu's foreclaw!
+msg Yeenoghu swings his flail.
+rng rnd(21)=13 @mattacku mhitu.c:916
+rng d(2,8)=14 @hitmu mhitu.c:1191
+msg Yeenoghu hits!
+rng rn2(4)=0 @mhitm_ad_conf uhitm.c:3704
+rng rn2(6)=3 @mhitm_ad_conf uhitm.c:3705
+msg You are getting confused.
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=10 @mattacku mhitu.c:810
+rng d(1,6)=1 @hitmu mhitu.c:1191
+msg Yeenoghu hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+msg Yeenoghu points at you, then curses.
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=95 @regen_hp allmain.c:662
+rng rn2(88)=51 @moveloop_core allmain.c:360
+rng rn2(5)=3 @tactics wizard.c:414
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(16)=8 @summonmu mhitu.c:972
+msg Yeenoghu swings his flail.
+rng rnd(20)=16 @mattacku mhitu.c:916
+rng d(3,6)=5 @hitmu mhitu.c:1191
+rng rnd(6)=2 @dmgval weapon.c:265
+msg Yeenoghu hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+msg Yeenoghu swings his flail.
+rng rnd(21)=3 @mattacku mhitu.c:916
+rng d(2,8)=13 @hitmu mhitu.c:1191
+msg Yeenoghu hits again!
+rng rn2(4)=2 @mhitm_ad_conf uhitm.c:3704
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=8 @mattacku mhitu.c:810
+rng d(1,6)=6 @hitmu mhitu.c:1191
+msg Yeenoghu hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+msg Yeenoghu points at you, then curses.
+rng rn2(5)=0 @tactics wizard.c:414
+rng rn2(8)=3 @collect_coords teleport.c:700
+rng rn2(7)=4 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=8 @collect_coords teleport.c:700
+rng rn2(15)=12 @collect_coords teleport.c:700
+rng rn2(14)=5 @collect_coords teleport.c:700
+rng rn2(13)=12 @collect_coords teleport.c:700
+rng rn2(12)=5 @collect_coords teleport.c:700
+rng rn2(11)=8 @collect_coords teleport.c:700
+rng rn2(10)=1 @collect_coords teleport.c:700
+rng rn2(9)=4 @collect_coords teleport.c:700
+rng rn2(8)=0 @collect_coords teleport.c:700
+rng rn2(7)=3 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=12 @collect_coords teleport.c:700
+rng rn2(23)=17 @collect_coords teleport.c:700
+rng rn2(22)=11 @collect_coords teleport.c:700
+rng rn2(21)=14 @collect_coords teleport.c:700
+rng rn2(20)=11 @collect_coords teleport.c:700
+rng rn2(19)=18 @collect_coords teleport.c:700
+rng rn2(18)=0 @collect_coords teleport.c:700
+rng rn2(17)=15 @collect_coords teleport.c:700
+rng rn2(16)=9 @collect_coords teleport.c:700
+rng rn2(15)=10 @collect_coords teleport.c:700
+rng rn2(14)=8 @collect_coords teleport.c:700
+rng rn2(13)=6 @collect_coords teleport.c:700
+rng rn2(12)=7 @collect_coords teleport.c:700
+rng rn2(11)=5 @collect_coords teleport.c:700
+rng rn2(10)=5 @collect_coords teleport.c:700
+rng rn2(9)=0 @collect_coords teleport.c:700
+rng rn2(8)=6 @collect_coords teleport.c:700
+rng rn2(7)=5 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+msg Yeenoghu vanishes and reappears next to you.
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(16)=13 @summonmu mhitu.c:972
+msg Yeenoghu swings his flail.
+rng rnd(20)=19 @mattacku mhitu.c:916
+rng d(3,6)=12 @hitmu mhitu.c:1191
+rng rnd(6)=6 @dmgval weapon.c:265
+msg Yeenoghu hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+msg Yeenoghu swings his flail.
+rng rnd(21)=7 @mattacku mhitu.c:916
+rng d(2,8)=8 @hitmu mhitu.c:1191
+msg Yeenoghu hits again!
+rng rn2(4)=1 @mhitm_ad_conf uhitm.c:3704
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=14 @mattacku mhitu.c:810
+rng d(1,6)=1 @hitmu mhitu.c:1191
+msg Yeenoghu hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+msg Yeenoghu points at you, then curses.
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=5 @regen_hp allmain.c:662
+rng rn2(88)=0 @moveloop_core allmain.c:360
+rng rnd(3)=1 @moveloop_core allmain.c:361
+msg You can move again.
+sq 10 5 typ=25 flags=0 pile=[]
+level timers n=0 list=[]
+level endgame tune=FDAFG uheard=0 uopened=0 ascended=0 alignbase=0,0 ugangr=3 ublesscnt=297 udg_cnt=0 invpos=0,0 gehennom=0 pets=0 conflict=0
+mon 61 mnum=304 species=304 cham=-1 x=9 y=5 mux=10 muy=5 mhp=100 mhpmax=100 m_lev=25 movement=12 mtame=0 mpeaceful=0 malign=15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mspec_used=15 meverseen=1 weapon_check=1 mw=63 minvent=[{"o_id":64,"otyp":333,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1},{"o_id":63,"otyp":81,"quan":1,"spe":1,"corpsenm":-1,"owt":15,"cursed":1,"dknown":1,"bknown":1,"age":1,"owornmask":256}]
+hero hp=864 luck=-5 uluck=-5 alignrecord=-5 alignabuse=5 moves=4 ident=66 wis=6 props=[[2,0,0,352321536],[14,0,0,12]] track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]}
+vitals 304 born=1 died=0 flags=17
+cmd key s
+msg You already found a monster.  Use 'm' prefix to force another search.
+cmd key s

@@ -1,0 +1,17 @@
+; offer-angry-small: sacrifice: a small corpse, not satisfied
+@turns
+@magic
+@want inadequacy
+@nowizard
+@endgame
+yn-default n
+setup
+set angry 3
+probe
+log on
+key #
+ext offer
+yn y
+repeat 2 key s
+log off
+probe

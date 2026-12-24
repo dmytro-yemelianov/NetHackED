@@ -1,0 +1,16 @@
+; offer-unicorn-gray-other: sacrifice: own-aligned unicorn on another altar: record to -1, then conversion
+@turns
+@magic
+@want allegiance|rejects
+@nowizard
+@endgame
+yn-default n
+setup
+probe
+log on
+key #
+ext offer
+yn y
+repeat 2 key s
+log off
+probe

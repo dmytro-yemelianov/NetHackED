@@ -1,0 +1,16 @@
+; offer-human: sacrifice: own race on a neutral altar: stained, anger (sacrifice_your_race)
+@turns
+@magic
+@want stained
+@nowizard
+@endgame
+yn-default n
+setup
+probe
+log on
+key #
+ext offer
+yn y
+repeat 2 key s
+log off
+probe

@@ -1,0 +1,2 @@
+--@include mgroom
+-- offer-noaltar: sacrifice: not on an altar

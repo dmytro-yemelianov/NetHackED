@@ -1,0 +1,25 @@
+; offer-pet: sacrifice: the corpse of a former pet
+@turns
+@magic
+@want repay loyalty
+@nowizard
+@endgame
+@retry 80
+yn-default y
+setup
+probe
+log on
+key t
+yn b
+yn l
+key s
+key z
+yn a
+yn l
+key l
+key :
+key #
+ext offer
+repeat 2 key s
+log off
+probe
