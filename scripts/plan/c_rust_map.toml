@@ -321,6 +321,8 @@ altar_to_glyph = { rust = "altar_color", seen = "crates/nethacked-sim/src/memory
 # From the `map:` lines of report Q1
 is_moat = { rust = "self.is_moat", seen = "crates/nethacked-sim/src/terrain/levltyp.rs is_moat" }
 SURFACE_AT = { rust = "self.surface_at", seen = "crates/nethacked-sim/src/terrain/levltyp.rs surface_at" }
+# From the `map:` lines of report S1
+"gu.urole.spelspec" = { rust = "self.role_spells().spelspec", seen = "crates/nethacked-sim/src/spell/chance.rs role_spells" }
 
 [call]
 # M4 object state (X1)
