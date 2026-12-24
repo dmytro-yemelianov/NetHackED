@@ -23,8 +23,7 @@ impl PolyEntity {
         self.poly_form.is_some()
     }
 
-    /// Resolves damage per C `hack.c:4256` `losehp` / `polyself.c:1367`
-    /// `rehumanize`: the polyform absorbs damage; when its HP would drop below
+    /// Resolves damage as `losehp` does, and the end of a form: the polyform absorbs damage; when its HP would drop below
     /// 1 the entity reverts and the excess is discarded (base HP untouched),
     /// unless `unchanging`, in which case it dies.
     /// Returns `(updated_entity, is_dead)`.
@@ -131,7 +130,7 @@ pub enum PolyDamageResult {
 ///
 /// C `hack.c:4256` `losehp`: when `Upolyd`, `u.mh -= n` and `u.mh < 1` calls
 /// `rehumanize()` with no carry-over to `u.uhp`; otherwise `u.uhp -= n` and
-/// `u.uhp < 1` is death. C: polyself.c rehumanize. With `Unchanging`
+/// `u.uhp < 1` is death. At the end of a form with `Unchanging`
 /// the hero dies instead of reverting; else `polyman()` restores the normal
 /// form with `u.uhp` unchanged (death only if `u.uhp < 1` already).
 ///

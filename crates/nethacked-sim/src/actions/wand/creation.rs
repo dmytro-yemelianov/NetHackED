@@ -33,7 +33,7 @@ impl SimulationWorld {
     /// The zap of a wand of create monster, its charge spent: one monster,
     /// or one time in 23 two to eight. The wand shows itself when the hero
     /// sees one of them come.
-    // C: zap.c zapnodir
+    // C: part of zapnodir (zap.c)
     pub(crate) fn zap_create_monster(&mut self, wand: ItemId, events: &mut Vec<GameEvent>) {
         let cnt = if self.rn2(23) != 0 {
             1

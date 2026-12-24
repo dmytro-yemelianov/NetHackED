@@ -27,9 +27,9 @@ impl SimulationWorld {
         self.set_known(book); // to avoid "_a_ Book of the Dead"
     }
 
-    /// C `confused_book(spellbook)` for this book, which is never torn.
+    /// `confused_book(spellbook)` of C for this book, which is never torn.
     // not modelled: "the next line" of `svc.context.spbook.book`, a book she has begun (M7)
-    // C: spell.c confused_book
+    // C: part of confused_book (spell.c)
     fn confused_book_of_the_dead(&mut self, events: &mut Vec<GameEvent>) {
         self.rn2(3); // C draws before it asks which book it is
         say(events, Messages::reading_the_first_line(self.locale));

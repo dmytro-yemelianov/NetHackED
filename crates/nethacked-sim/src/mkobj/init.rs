@@ -140,7 +140,7 @@ impl SimulationWorld {
     /// `SHRINK_GLOB` timer, whose delay is drawn all the same (M7, with the
     /// globs' shrinking and their merging when picked up or dropped; a dead
     /// pudding's glob merges, mkobj/glob.rs).
-    // C: mkobj.c start_glob_timeout
+    // C: part of start_glob_timeout (mkobj.c)
     fn init_glob(&mut self, id: ItemId, otyp: Option<K>) {
         let pudding = otyp.and_then(|o| self.pudding_of(o));
         self.put_corpsenm(id, pudding);

@@ -157,6 +157,19 @@
 
 # Per function, over its file: owners decided one by one.
 [functions]
+"rnd.c rn2_on_display_rng" = "M8"  # a second random stream for what she only sees
+# M7's parts: what a card of M7a calls and a later part ports
+"artifact.c retouch_equipment" = "M7b"
+"eat.c eating_glob" = "M7b"
+"weapon.c dry_a_towel" = "M7b"
+"apply.c snuff_lit" = "M7b"
+"read.c do_genocide" = "M7b"
+"read.c do_class_genocide" = "M7b"
+"steed.c dismount_steed" = "M7c"
+"steed.c can_ride" = "M7c"
+"steed.c rider_cant_reach" = "M7c"
+"polyself.c steed_vs_stealth" = "M7c"
+"zap.c zap_steed" = "M7c"
 # reached from dodip and moverock (M6a), used by spells and by being sick (M7)
 "dog.c make_familiar" = "M7"
 "dog.c pick_familiar_pm" = "M7"
