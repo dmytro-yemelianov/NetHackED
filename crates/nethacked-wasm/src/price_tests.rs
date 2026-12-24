@@ -173,3 +173,22 @@ fn the_calculators_hero_has_identified_nothing() {
         .collect();
     assert!(known.is_empty(), "{known:?}");
 }
+
+#[test]
+fn the_forms_limits_are_the_ones_the_calculator_keeps() {
+    let limits: Value = serde_json::from_str(&super::limits()).expect("json");
+    assert_eq!(limits["charisma"], json!({ "min": 3, "max": 25 }));
+    // C global.h MAXULEV
+    assert_eq!(limits["level"], json!({ "min": 1, "max": 30 }));
+    let ask = |key: &str, value: i64| {
+        let mut q = json!({ "price": 40, "keeper": "sells", "quantity": 1,
+                            "charisma": 11, "level": 1, "role": "VALKYRIE" });
+        q[key] = json!(value);
+        answer(&q.to_string())
+    };
+    for key in ["quantity", "charisma", "level"] {
+        let max = limits[key]["max"].as_i64().expect("a number");
+        assert!(ask(key, max).is_ok(), "{key} {max}");
+        assert!(ask(key, max + 1).is_err(), "{key} {max} + 1");
+    }
+}

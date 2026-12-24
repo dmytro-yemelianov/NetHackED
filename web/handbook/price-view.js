@@ -4,12 +4,16 @@ import { answerModel, asked, changed, fill, FLAGS, HUNGERS, perShown, toQuery } 
 import { el } from './render.js';
 import { priceHref } from './route.js';
 
+// The deploy's build id, as the game's page takes it (web/play/env.js): a browser never pairs a
+// cached old wasm module with new page code.
+const BUILD = () => document.querySelector('meta[name="nethacked-build"]')?.content ?? 'dev';
+
 let ready = null;
 function loadCalculator() {
-  ready ??= import('../pkg/nethacked_wasm.js')
+  ready ??= import(`../pkg/nethacked_wasm.js?v=${BUILD()}`)
     .then(async (wasm) => {
-      await wasm.default();
-      return wasm.priceCandidates;
+      await wasm.default({ module_or_path: new URL(`../pkg/nethacked_wasm_bg.wasm?v=${BUILD()}`, import.meta.url) });
+      return { candidates: wasm.priceCandidates, limits: JSON.parse(wasm.priceLimits()) };
     })
     .catch((e) => {
       ready = null;
@@ -18,8 +22,8 @@ function loadCalculator() {
   return ready;
 }
 
-function numberField(t, values, name, attrs, hint) {
-  const input = el('input', { id: `p-${name}`, name, type: 'number', step: '1', inputmode: 'numeric', required: '', ...attrs });
+function numberField(t, values, name, hint) {
+  const input = el('input', { id: `p-${name}`, name, type: 'number', step: '1', inputmode: 'numeric', required: '' });
   input.value = values[name];
   return el('p', {}, el('label', { for: input.id }, t.price[name]), input,
     hint ? el('span', { class: 'hint' }, hint) : null);
@@ -51,12 +55,12 @@ function flagField(t, values, name) {
 function formNode(db, t, lang, values) {
   const roles = Object.entries(db.words.role).map(([code, w]) => [code, w[lang]]);
   return el('form', { id: 'price-form', 'aria-labelledby': 'price-title' },
-    numberField(t, values, 'price', { min: '1', max: '1000000' }),
+    numberField(t, values, 'price'),
     radioField(t, values, 'keeper', ['sells', 'buys']),
     el('div', { class: 'pair' },
-      numberField(t, values, 'quantity', { min: '1', max: '10000' }),
-      numberField(t, values, 'charisma', { min: '3', max: '25' }),
-      numberField(t, values, 'level', { min: '1', max: '30' }),
+      numberField(t, values, 'quantity'),
+      numberField(t, values, 'charisma'),
+      numberField(t, values, 'level'),
       selectField(t, values, 'hunger', HUNGERS.map((h) => [h, t.price.hungers[h]]))),
     radioField(t, values, 'per', ['stack', 'each']),
     selectField(t, values, 'role', roles, t.price.roleHint),
@@ -126,7 +130,10 @@ export async function showPrice({ db, t, lang, view, moved }, routeValues) {
   button.disabled = true;
   status(t.price.loading);
   try {
-    calculate = await loadCalculator();
+    const loaded = await loadCalculator();
+    // the form's limits are the engine's
+    for (const [name, range] of Object.entries(loaded.limits)) Object.assign(form.elements[name], range);
+    calculate = loaded.candidates;
   } catch (e) {
     console.error(e);
     if (here()) status(t.price.failed);

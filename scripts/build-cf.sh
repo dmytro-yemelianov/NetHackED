@@ -20,6 +20,8 @@ cp -R web/view "$dist/view"
 # The handbook is a page of its own beside the game, without its tests.
 cp -R web/handbook "$dist/handbook"
 rm "$dist/handbook/"*.test.mjs
+sed -i.bak "s|<meta name=\"nethacked-build\" content=\"dev\">|<meta name=\"nethacked-build\" content=\"$build_id\">|" "$dist/handbook/index.html" && rm "$dist/handbook/index.html.bak"
+grep -q "content=\"$build_id\"" "$dist/handbook/index.html"
 rm -f "$dist/pkg/.gitignore" "$dist/pkg/package.json" "$dist/pkg/"*.d.ts
 cp -R web/packs "$dist/packs"
 cat > "$dist/_headers" <<'HDR'
