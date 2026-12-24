@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+import json
 from typing import Any, Dict, List, Optional, Tuple
 
 # Dynamically locate nethacked_py binary if not installed via pip
@@ -62,6 +63,7 @@ ACTION_NAMES = [
     "FORCE",
     "QUAFF_HERE",
     "DIP_HERE",
+    "APPLY",
 ]
 
 
@@ -196,6 +198,20 @@ class NetHackEDGymEnv(gym.Env):
         """Enable or disable strict voluntary conduct filtering in action masks."""
         self.conduct_masking = enabled
         self._env.set_conduct_masking(enabled)
+
+    def act(
+        self,
+        name: str,
+        index: Optional[int] = None,
+        direction: Optional[str] = None,
+        text: Optional[str] = None,
+        target: Optional[Tuple[int, int]] = None,
+    ) -> Tuple[List[str], Optional[Dict[str, Any]]]:
+        """A text action outside the discrete ones (``cast_ask``, ``pray``,
+        ``engrave_with``, ``answer``, ...): the lines said and the question
+        the game now asks, or ``None``."""
+        lines, question = self._env.act(name, index, direction, text, target)
+        return lines, None if question is None else json.loads(question)
 
     def overview(self) -> List[str]:
         """The levels the hero remembers, one line each (NetHack's ``^O``)."""

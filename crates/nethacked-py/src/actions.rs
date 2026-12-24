@@ -94,22 +94,8 @@ impl NetHackEDEnv {
                     .unwrap_or(0);
                 ActionAst::Quaff(Some(pot_idx))
             }
-            21 => {
-                // Read first scroll
-                let scroll_idx = carried
-                    .iter()
-                    .position(|&id| {
-                        self.session
-                            .world()
-                            .arena
-                            .items
-                            .get(id)
-                            .map(|i| i.class == ItemClass::Scroll)
-                            .unwrap_or(false)
-                    })
-                    .unwrap_or(0);
-                ActionAst::Read(scroll_idx)
-            }
+            // Read the first scroll, else the first spellbook
+            21 => ActionAst::Read(self.first_read().unwrap_or(0)),
             22 => ActionAst::ZapWand {
                 dir: Direction::East,
                 energy: nethacked_agent::commands::ZAP_ENERGY,
@@ -185,16 +171,8 @@ impl NetHackEDEnv {
         });
         mask[20] = has_potion;
 
-        // Read: only valid if carried has scroll
-        let has_scroll = carried.iter().any(|&id| {
-            world
-                .arena
-                .items
-                .get(id)
-                .map(|i| i.class == ItemClass::Scroll)
-                .unwrap_or(false)
-        });
-        mask[21] = has_scroll;
+        // Read: only valid if carried has a scroll or a spellbook
+        mask[21] = self.first_read().is_some();
 
         // Zap wand: only valid if carried has wand
         let has_wand = carried.iter().any(|&id| {
@@ -265,5 +243,10 @@ impl NetHackEDEnv {
         }
 
         mask
+    }
+
+    fn first_read(&self) -> Option<usize> {
+        self.first_of(ItemClass::Scroll)
+            .or_else(|| self.first_of(ItemClass::Spellbook))
     }
 }

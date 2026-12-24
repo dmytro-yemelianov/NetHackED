@@ -8,6 +8,7 @@ use pyo3::types::{PyDict, PyList};
 mod actions;
 mod inventory;
 mod levels;
+mod named;
 mod progress;
 mod settle;
 mod underfoot;
@@ -114,12 +115,12 @@ impl NetHackEDEnv {
         self.conduct_masking = enabled;
     }
 
-    /// Get current action mask as a list of booleans (size 30).
+    /// Get current action mask as a list of booleans (size 31).
     pub fn get_action_mask(&self) -> Vec<bool> {
         self.compute_action_mask()
     }
 
-    /// Step the environment with a discrete action index (0..29).
+    /// Step the environment with a discrete action index (0..30).
     /// Returns: (observation, reward, terminated, truncated, info)
     pub fn step<'py>(&mut self, py: Python<'py>, action: usize) -> PyResult<StepOutput<'py>> {
         self.step_count += 1;
@@ -213,6 +214,29 @@ impl NetHackEDEnv {
     /// asked. Takes no time.
     pub fn annotate(&mut self, name: &str) -> PyResult<String> {
         levels::annotate(&mut self.session, name).map_err(pyo3::exceptions::PyRuntimeError::new_err)
+    }
+
+    /// A text action (`cast_ask`, `pray`, `turn`, `jump`, `spells`,
+    /// `engrave_with`, `break_wand`, `apply`, `answer`, ...). Returns the
+    /// lines said and the question now asked, as JSON, or `None`.
+    #[pyo3(signature = (name, index=None, direction=None, text=None, target=None))]
+    pub fn act(
+        &mut self,
+        name: &str,
+        index: Option<usize>,
+        direction: Option<String>,
+        text: Option<String>,
+        target: Option<(usize, usize)>,
+    ) -> PyResult<(Vec<String>, Option<String>)> {
+        let args = nethacked_agent::commands::ActionArgs {
+            index,
+            direction,
+            text,
+            target,
+            ..Default::default()
+        };
+        named::act(&mut self.session, name, &args)
+            .map_err(pyo3::exceptions::PyRuntimeError::new_err)
     }
 
     /// Render current dungeon floor as ASCII string.
