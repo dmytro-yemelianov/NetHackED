@@ -64,3 +64,44 @@ fn a_chasm_takes_the_rider_not_the_steed() {
     }
     assert!(fell > 0);
 }
+
+/// GR26-3. One who lives on where the broken bridge was goes north, for the square has lost the
+/// direction of its bridge.
+// C: dbridge.c do_entity, get_wall_for_db
+#[test]
+fn a_hero_saved_under_the_broken_bridge_goes_north() {
+    let span = HERE;
+    let gate = span.step(Direction::East).unwrap();
+    let north = span.step(Direction::North).unwrap();
+    let mut went = 0;
+    for seed in 0..60 {
+        let mut w = quiet(seed);
+        let state = DoorState::NoDoor;
+        let trapped = false;
+        w.level.set_tile(span, Tile::drawbridge_of(true, 2)); // DB_EAST
+        w.level.set_tile(gate, Tile::Door { state, trapped });
+        grant(&mut w, Prop::Levitation);
+        let pid = w.player_id;
+        w.arena.actors[pid].hp = 1;
+        let wand = give(&mut w, pid, K::WAN_STRIKING);
+        w.arena.items[wand].enchantment = 4;
+        let amulet = give(&mut w, pid, K::AMULET_OF_LIFE_SAVING);
+        w.setworn(Some(amulet), WornMask::W_AMUL);
+        let item_index = w.invent().iter().position(|i| *i == wand).unwrap() as u32;
+        let said = act(
+            &mut w,
+            ActionAst::ZapSelectedWand {
+                item_index,
+                expected_item: Some(wand),
+                dir: Direction::Down,
+                energy: 6,
+            },
+        );
+        assert_eq!(*w.level.get_tile(span), Tile::Moat, "{said:?}");
+        let saved = said.iter().any(|l| l.contains("medallion crumbles"));
+        let now = w.hero_coord();
+        assert!(now == span || (saved && now == north), "{now:?} {said:?}");
+        went += usize::from(now == north);
+    }
+    assert!(went > 0);
+}
