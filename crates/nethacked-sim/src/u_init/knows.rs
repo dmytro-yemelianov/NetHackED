@@ -9,6 +9,7 @@ use nethacked_data::{item_skill_id, objclass, ItemKindId as K, ObjIdx, RaceId, R
 use nethacked_types::{ItemClass, Skill, SkillLevel};
 
 use crate::o_init::class_range;
+use crate::spell::spell_skilltype;
 use crate::world::SimulationWorld;
 
 /// The elvish objects `u_init_race` lists (u_init.c:816-826).
@@ -177,7 +178,7 @@ impl SimulationWorld {
             return;
         };
         for booktype in (first.0..=last.0).map(ObjIdx) {
-            let Some(skill) = oc_skill(booktype) else {
+            let Some(skill) = booktype.kind().and_then(spell_skilltype) else {
                 continue;
             };
             let known_up_to_level = match self.hero.skills.level(skill) {

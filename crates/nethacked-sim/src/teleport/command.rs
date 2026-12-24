@@ -1,6 +1,7 @@
 //! The command `^T` (C teleport.c `dotelecmd`, `dotele`), the vault
 //! teleporter's jump and the way to a pet.
 
+use crate::spell::SpellKnowledge;
 use nethacked_data::mondata::can_teleport;
 use nethacked_data::{ItemKindId as K, RoleId};
 use nethacked_dungeon::room::rtype::VAULT;
@@ -161,8 +162,8 @@ impl SimulationWorld {
     }
 
     /// `dotele` without a trap: teleportitis at a level that masters it.
-    // not modelled: known_spell, `exercise` and spelleffects of the spell of
-    // teleport away, which the engine's heroes cannot learn (M7)
+    // not ported: `exercise` and spelleffects of the spell of teleport away,
+    // for a hero who can cast it (S1)
     // not modelled: next_to_u, a pet on a leash (M7)
     // C: teleport.c dotele
     fn dotele_at_will(&mut self, break_the_rules: bool, events: &mut Vec<GameEvent>) -> i32 {
@@ -171,7 +172,7 @@ impl SimulationWorld {
             let able = self.teleportation();
             let form = self.youmonst_data().is_some_and(can_teleport);
             if !able || (self.hero_level() < least && !form) {
-                say(events, Messages::cannot_teleport_at_will(able, self.locale));
+                self.teleport_by_spell(able, events);
                 return 0;
             }
             if let Some(took) = self.dotele_cost(events) {
@@ -183,6 +184,21 @@ impl SimulationWorld {
             self.more_hungry(100, events);
         }
         1
+    }
+
+    /// The hero without the knack: a spell of teleport away, or the line that
+    /// says why not.
+    // C: part of teleport.c dotele
+    fn teleport_by_spell(&mut self, able: bool, events: &mut Vec<GameEvent>) {
+        let known = self.known_spell(K::SPE_TELEPORT_AWAY);
+        let fresh = matches!(known, SpellKnowledge::Fresh | SpellKnowledge::GoingStale);
+        if !fresh || self.confusion() {
+            let knows = known != SpellKnowledge::Unknown;
+            say(
+                events,
+                Messages::cannot_teleport_at_will(able, knows, self.locale),
+            );
+        }
     }
 
     /// `dotele`'s energy: `None` once it is paid, else what the refused

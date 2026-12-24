@@ -19,6 +19,7 @@ use nethacked_data::{
 use nethacked_types::{Alignment, Buc, ItemClass};
 
 use crate::actions::equipment::resolve_item_def;
+use crate::spell::spell_skilltype;
 use crate::weapon::{is_ammo, is_missile};
 use crate::world::SimulationWorld;
 use crate::worn::armor_mask;
@@ -310,8 +311,8 @@ impl SimulationWorld {
     /// Whether the role's skill table lacks the spellbook's school.
     // C: u_init.c restricted_spell_discipline
     fn restricted_spell_discipline(&self, otyp: K) -> bool {
-        match (self.role_id, item_skill_id(otyp)) {
-            (Some(role), Some((skill, _))) => role_skill_max(role, skill) == SkillLevel::Restricted,
+        match (self.role_id, spell_skilltype(otyp)) {
+            (Some(role), Some(skill)) => role_skill_max(role, skill) == SkillLevel::Restricted,
             _ => true,
         }
     }

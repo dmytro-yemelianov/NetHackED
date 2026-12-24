@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1735 | 493 | 15,662 | 86 | 525 |
+| done | 2228 | 1735 | 493 | 15,662 | 87 | 524 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 404 | 586 | 27,163 | 226 | 197 |
+| M7 | 990 | 404 | 586 | 27,163 | 226 | 196 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 34 |
 | ui | 1185 | 186 | 999 | 29,268 | 12 | 74 |
-| **all** | 5075 | 2757 | 2318 | 82,514 | 345 | 917 |
+| **all** | 5075 | 2757 | 2318 | 82,514 | 346 | 915 |
 
 ## The plan's tree (M7a)
 
@@ -978,7 +978,7 @@ Silent calls are in italics.
 | steal.c `stealgold` | *`findgold`*, *`g_at`*, *`money_cnt`*, `obj_extract_self` |
 | steed.c `place_monster` | *`isok`* |
 | teleport.c `domagicportal` | *`on_level`* |
-| teleport.c `dotele` | *`known_spell`*, *`t_at`* |
+| teleport.c `dotele` | *`t_at`*, `exercise` |
 | teleport.c `enexto_core` | *`set_mon_data`* |
 | teleport.c `goodpos` | *`on_level`* |
 | teleport.c `level_tele` | *`assign_level`*, *`dunlevs_in_dungeon`*, *`on_level`* |
@@ -1031,7 +1031,6 @@ Silent calls are in italics.
 | trap.c `untrap` | *`t_at`* |
 | u_init.c `ini_inv` | *`dealloc_obj`* |
 | u_init.c `knows_class` | *`is_art`*, `knows_object` |
-| u_init.c `restricted_spell_discipline` | *`spell_skilltype`* |
 | u_init.c `u_init_inventory_attrs` | *`hidden_gold`*, `useupall` |
 | u_init.c `u_init_misc` | `init_uhunger` |
 | u_init.c `u_init_skills_discoveries` | *`find_ac`*, `ini_inv_use_obj`, `skill_init` |
