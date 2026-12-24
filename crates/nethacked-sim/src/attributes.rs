@@ -289,13 +289,13 @@ impl SimulationWorld {
     /// unless the damage ended the polymorph.
     // C: attrib.c losestr
     fn lower_max_hp_after_losestr(&mut self, dmg: i32, waspolyd: bool) {
-        let Some(p) = self.arena.actors.get_mut(self.player_id) else {
+        let Some(p) = self.arena.actors.get(self.player_id) else {
             return;
         };
         if self.hero.upolyd() {
-            self.hero.mhmax = (self.hero.mhmax - dmg).max(1);
-            self.hero.mh = self.hero.mh.min(self.hero.mhmax);
-            (p.max_hp, p.hp) = (self.hero.mhmax as u32, self.hero.mh.max(0) as u32);
+            let (mh, mhmax) = self.form_hp();
+            let mhmax = (mhmax - dmg).max(1);
+            self.set_form_hp(mh.min(mhmax), mhmax);
         } else if !waspolyd {
             let (uhpmin, uhpmax) = (p.level.max(1) as i32, p.max_hp as i32);
             if uhpmax > uhpmin {

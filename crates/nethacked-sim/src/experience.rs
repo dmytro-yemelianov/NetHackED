@@ -155,6 +155,21 @@ impl SimulationWorld {
         }
     }
 
+    /// C `u.mh`, `u.mhmax` of a polymorphed hero: the player actor's hit
+    /// points, which `hero.mh` and `hero.mhmax` only copy.
+    pub(crate) fn form_hp(&self) -> (i32, i32) {
+        let p = self.arena.actors.get(self.player_id);
+        p.map_or((0, 0), |p| (p.hp as i32, p.max_hp as i32))
+    }
+
+    /// Sets `u.mh` and `u.mhmax` of a polymorphed hero.
+    pub(crate) fn set_form_hp(&mut self, mh: i32, mhmax: i32) {
+        (self.hero.mh, self.hero.mhmax) = (mh, mhmax);
+        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
+            (p.hp, p.max_hp) = (mh.max(0) as u32, mhmax.max(0) as u32);
+        }
+    }
+
     pub(crate) fn set_hero_level(&mut self, level: u32) {
         if let Some(p) = self.arena.actors.get_mut(self.player_id) {
             p.level = level;
