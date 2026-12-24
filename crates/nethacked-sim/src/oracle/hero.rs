@@ -6,6 +6,7 @@ use nethacked_data::{ItemKindId, MonsterSpeciesId};
 use nethacked_types::Coord;
 use serde_json::{json, Value};
 
+use super::hero_magic;
 use super::hero_state::{apply_held, compare_held, held_fields, rebuild_worn};
 use super::loader::{int, merge, Loader};
 use super::objects::{compare_chain, kind_of, object_fields, spawn_chain, sync_corpse_ages};
@@ -195,7 +196,8 @@ const NUMS2: [(&str, Get, Set); 13] = [
 /// Fields of the `hero` line the engine cannot hold yet: neither applied nor
 /// compared, and every report names them. Each has a note: who needs it
 /// (the C reader) and what the engine lacks.
-pub const SKIPPED_HERO_FIELDS: [&str; 10] = [
+#[rustfmt::skip] // check-oracle-fields.py reads a key a line
+pub const SKIPPED_HERO_FIELDS: [&str; 6] = [
     // u.uz: the engine has `depth` (applied from `level begin`) and a
     // `BranchId`, its number is the dungeon's; not compared yet (M7)
     "dnum",
@@ -205,22 +207,12 @@ pub const SKIPPED_HERO_FIELDS: [&str; 10] = [
     // (timeout.c), compared once that is ported (M7)
     "uluck",
     "moreluck",
-    // u.ualign.abuse: held in `gods`, not compared (F24); peace_minded makemon.c:2281, adj_erinys mon.c:5964
-    "alignabuse",
     // u.uhave: no flags; makemon.c:1332, :1389, peace_minded :2294, levl_follower
     // mondata.c:1225 (C1 `makemon`) need `amulet`; derivable from the pack (M7)
     "uhave",
-    // u.uinvulnerable: held in `gods`, not compared (M7); m_poisongas_ok mon.c:353, mattacku
-    "uinvulnerable",
     // u.uz0: the level before the last move; no state; mon_arrive dog.c:565
     // (P), goto_level (M7)
     "uz0",
-    // u.ulycn: `Hero.lycanthropy.species` is the engine's own id, with no map to
-    // C's PM_ numbers; resists_drli mondata.c:207 (M7)
-    "ulycn",
-    // u.mfemale: the sex of a polymorphed hero (not flags.female); Mgender
-    // do_name.c:1294, namefloorobj :724 (N1 reads it only when Upolyd, M7)
-    "mfemale",
 ];
 
 /// More of them: C's flags that are not the hero's.
@@ -240,6 +232,7 @@ fn all_nums() -> impl Iterator<Item = &'static (&'static str, Get, Set)> {
     NUMS.iter()
         .chain(NUMS2.iter())
         .chain(super::shop_state::NUMS3.iter())
+        .chain(hero_magic::NUMS4.iter())
 }
 
 fn is_known(key: &str) -> bool {
@@ -248,6 +241,8 @@ fn is_known(key: &str) -> bool {
         || SKIPPED_HERO_FLAGS.contains(&key)
         || super::shop_state::ROOM_LISTS.contains(&key)
         || super::hero_state::HELD.contains(&key)
+        || hero_magic::LISTS.contains(&key)
+        || key == hero_magic::ADVANCED
         || ["track", "pack"].contains(&key)
 }
 
@@ -277,8 +272,13 @@ impl Loader {
                 self.skip("hero", key);
             }
         }
-        for left in apply_held(&mut self.world, &line.fields) {
+        let mut left = apply_held(&mut self.world, &line.fields);
+        left.extend(hero_magic::apply(&mut self.world, &line.fields));
+        for left in left {
             self.skip("hero", &left);
+        }
+        if let Some(base) = self.alignbase {
+            self.world.gods.ualignbase = base; // the `align` above is only the current
         }
         if let Some(list) = line.fields.get("pack").and_then(Value::as_array) {
             let pid = self.world.player_id;
@@ -374,6 +374,7 @@ pub fn hero_fields(w: &SimulationWorld) -> Fields {
     }
     super::shop_state::room_list_fields(w, &mut f);
     f.extend(held_fields(w));
+    hero_magic::fields(w, &mut f);
     // C keeps its chain in the order of the letters (invent.c `reorder_invent`)
     let pack: Vec<Value> = (w.invent().into_iter())
         .map(|id| object_fields(w, id))
@@ -424,7 +425,8 @@ pub(super) fn compare_hero(got: &Fields, want: &Fields) -> Vec<String> {
             "travel",
             "goldoid",
         ]
-        .contains(field);
+        .contains(field)
+            || hero_magic::NUMS4.iter().any(|n| n.0 == *field);
         if new && !want.contains_key(*field) {
             continue;
         }
@@ -438,6 +440,7 @@ pub(super) fn compare_hero(got: &Fields, want: &Fields) -> Vec<String> {
         }
     }
     out.extend(compare_held(got, want));
+    out.extend(hero_magic::compare(got, want));
     if got.get("track") != want.get("track") && want.contains_key("track") {
         out.push("track".into());
     }
