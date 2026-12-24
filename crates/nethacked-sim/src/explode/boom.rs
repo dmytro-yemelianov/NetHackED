@@ -58,6 +58,12 @@ pub(super) struct Boom {
 }
 
 impl Boom {
+    /// The square `i`, `j` of the mask; the middle can be one off the map (-1 wraps).
+    fn square(&self, i: usize, j: usize) -> Coord {
+        let near = |c: usize, i: usize| c.wrapping_add(i).wrapping_sub(1);
+        Coord::new_unchecked(near(self.at.x, i), near(self.at.y, j))
+    }
+
     /// C `unmorphed_str ? s_suffix(unmorphed_str) : str` and its suffix.
     pub(super) fn told(&self) -> &str {
         self.unmorphed.as_deref().unwrap_or(&self.str)
@@ -285,9 +291,8 @@ impl SimulationWorld {
                 if m == EXPL_SKIP {
                     continue;
                 }
-                let (xx, yy) = (b.at.x + i - 1, b.at.y + j - 1);
                 let part = glyph - cmap::S_expl_tl;
-                squares.push((Coord::new_unchecked(xx, yy), part as u8));
+                squares.push((b.square(i, j), part as u8));
             }
         }
         GameEvent::ExplosionDrawn {
@@ -327,7 +332,7 @@ impl SimulationWorld {
         if mask == EXPL_SKIP {
             return;
         }
-        let c = Coord::new_unchecked(b.at.x + i - 1, b.at.y + j - 1);
+        let c = b.square(i, j);
         if self.hero_coord() == c {
             b.uhurt = if mask & EXPL_HERO != 0 { 1 } else { 2 };
             // a hero who explodes in a polyform leaves her gear unharmed

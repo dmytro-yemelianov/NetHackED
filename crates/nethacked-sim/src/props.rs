@@ -194,8 +194,6 @@ impl SimulationWorld {
         Teleportation teleportation => Teleport;
         // C: youprop.h Teleport_control
         Teleport_control teleport_control => TeleportControl;
-        // C: youprop.h Wwalking (the Plane of Water is not modelled)
-        Wwalking wwalking => Wwalking;
         // C: youprop.h Passes_walls
         Passes_walls passes_walls => PassesWalls;
         // C: youprop.h Slow_digestion
@@ -220,6 +218,12 @@ impl SimulationWorld {
         Fast fast => Fast;
         // C: youprop.h Reflecting
         Reflecting reflecting => Reflecting;
+    }
+
+    /// C `Wwalking`: from any source, but not on the Plane of Water, whose water has no surface.
+    // C: youprop.h Wwalking
+    pub fn wwalking(&self) -> bool {
+        self.h_or_e(Prop::Wwalking) && !self.is_waterlevel()
     }
 
     /// C `Fire_resistance`.

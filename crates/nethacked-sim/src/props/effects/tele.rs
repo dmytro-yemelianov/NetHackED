@@ -191,12 +191,12 @@ impl SimulationWorld {
         let tile = self.level.get_tile(c).clone();
         let form = self.youmonst_data().cloned();
         let is = |test: fn(&MonsterDef) -> bool| form.as_ref().is_some_and(test);
-        // not modelled: the Plane of Water (M6c)
         if tile.is_pool() {
             // C keeps Swimming up to date with the form (polyself.c PROPSET)
             let swims = self.swimming() || is(is_swimmer) || self.hero_amphibious();
             let over = self.levitation() || self.flying() || self.wwalking();
-            return swims || (!tile.is_waterwall() && over);
+            // water on the Plane of Water has no surface to be on or above
+            return swims || (!self.is_waterlevel() && !tile.is_waterwall() && over);
         }
         if is(|d| d.glyph == ';') && self.rn2(13) != 0 {
             return false; // S_EEL

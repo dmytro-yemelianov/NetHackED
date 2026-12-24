@@ -51,6 +51,60 @@ impl Messages {
         }
     }
 
+    // C: trap.c float_up
+    pub fn gain_control_of_movements(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You gain control over your movements.",
+            Locale::Uk => "Ви опановуєте свої рухи.",
+        }
+    }
+
+    // C: trap.c float_down
+    pub fn begin_to_tumble(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You begin to tumble in place.",
+            Locale::Uk => "Ви починаєте перекидатися на місці.",
+        }
+    }
+
+    /// `you_feel` is what `You_feel` begins with.
+    // C: trap.c float_down
+    pub fn feel_heavier(you_feel: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{you_feel} heavier."),
+            Locale::Uk => format!("{you_feel}, що стали важчими."),
+        }
+    }
+
+    /// `place` is C's `surface` on the Plane of Air, "water" or "bubble of air" on that of Water.
+    // C: do.c dodown
+    pub fn floating_in(place: &str, locale: Locale) -> String {
+        match (locale, place) {
+            (Locale::En, "bubble of air") => "You are floating in a bubble of air.".into(),
+            (Locale::En, _) => format!("You are floating in the {place}."),
+            (Locale::Uk, "water") => "Ви ширяєте у воді.".into(),
+            (Locale::Uk, "cloud") => "Ви ширяєте в хмарі.".into(),
+            (Locale::Uk, "bubble of air") => "Ви ширяєте в бульбашці повітря.".into(),
+            (Locale::Uk, _) => "Ви ширяєте в повітрі.".into(),
+        }
+    }
+
+    // C: hack.c pooleffects
+    pub fn pop_into_a_bubble(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You pop into an air bubble.",
+            Locale::Uk => "Ви випірнаєте в повітряну бульбашку.",
+        }
+    }
+
+    // C: zap.c zap_over_floor
+    pub fn some_water_boils(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Some water boils.",
+            Locale::Uk => "Частина води закипає.",
+        }
+    }
+
     // C: timeout.c do_storms
     pub fn kaboom(locale: Locale) -> &'static str {
         match locale {

@@ -41,8 +41,7 @@ impl SimulationWorld {
     /// C `drown()`: the hero is in the water of her square. True when she is
     /// elsewhere after it, and when she died; also when it waits for the
     /// answer where to teleport, as nothing after that question returns false.
-    // not modelled: feel_newsym, the water a blind hero feels (M7); the
-    // Plane of Water (M6c); a leash that slips loose, the ball and chain and
+    // not modelled: feel_newsym, the water a blind hero feels (M7); a leash that slips loose, the ball and chain and
     // the steed that throws her (M7)
     // C: trap.c drown
     pub(crate) fn drown(&mut self, events: &mut Vec<GameEvent>) -> bool {
@@ -133,7 +132,9 @@ impl SimulationWorld {
                 true => LiquidLine::KeelHitsBottom,
                 false => LiquidLine::TouchBottom,
             };
-            self.liquid_line(line, events);
+            if !self.is_waterlevel() {
+                self.liquid_line(line, events);
+            }
         }
         // C's vision_recalc(2) clears what she saw from the shore before the
         // map of the water; the one full recalculation does both
@@ -185,7 +186,7 @@ impl SimulationWorld {
         // time to do some strip-tease...
         let mut lost = false;
         let mut stripped = Vec::new();
-        let succ = self.emergency_disrobe(&mut lost, &mut stripped);
+        let succ = self.is_waterlevel() || self.emergency_disrobe(&mut lost, &mut stripped);
         events.append(&mut stripped);
         self.liquid_line(LiquidLine::TryCrawl, events);
         if lost {
