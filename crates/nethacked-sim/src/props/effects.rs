@@ -14,6 +14,7 @@ use crate::events::GameEvent;
 use crate::helpless::NoMoveMsg;
 use crate::moveloop::FormChange;
 use crate::polyself::POLY_NOFLAGS;
+use crate::turn_rest::TurnStage;
 use crate::world::{say, SimulationWorld};
 
 mod tele;
@@ -136,29 +137,37 @@ impl SimulationWorld {
         }
     }
 
-    /// C `moveloop_core`'s random changes once per turn (allmain.c:307-340):
-    /// teleportitis (`Teleportation && !rn2(85)`), then a ring of
-    /// polymorph's `!rn2(100)`.
+    /// C `moveloop_core`'s teleportitis once per turn (allmain.c:307-314):
+    /// `Teleportation && !rn2(85)`. Whether the turn stops in its question.
     // C: allmain.c moveloop_core
-    pub(crate) fn teleportitis_and_polymorph(&mut self, events: &mut Vec<GameEvent>) {
-        if self.gods.uinvulnerable {
-            return;
+    pub(crate) fn teleportitis(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        if self.gods.uinvulnerable || !self.teleportation() || self.rn2(85) != 0 {
+            return false;
         }
-        if self.teleportation() && self.rn2(85) == 0 {
-            let old = self.hero_coord();
-            self.tele(events);
-            // not modelled: check_leash when the hero moved (leashes, M7)
-            if self.hero_coord() != old {
-                self.moveloop.canned_rub = None; // cmdq_clear
-            }
+        let from = self.hero_coord();
+        self.tele(events);
+        if self.turn_stops(TurnStage::Teleported { from }) {
+            return true;
         }
-        self.change_form(events);
+        self.teleported_from(from);
+        false
+    }
+
+    // not modelled: check_leash when the hero moved (leashes, M7)
+    // C: part of allmain.c moveloop_core
+    pub(crate) fn teleported_from(&mut self, from: Coord) {
+        if self.hero_coord() != from {
+            self.moveloop.canned_rub = None; // cmdq_clear
+        }
     }
 
     /// The change of polymorphitis or of lycanthropy, C's static
     /// `mvl_change`: it waits until a helpless hero can act.
     // C: part of allmain.c moveloop_core
-    fn change_form(&mut self, events: &mut Vec<GameEvent>) {
+    pub(crate) fn change_form(&mut self, events: &mut Vec<GameEvent>) {
+        if self.gods.uinvulnerable {
+            return;
+        }
         let were = self.plight.ulycn.is_some();
         // delayed change may not be valid anymore
         self.moveloop.mvl_change = match self.moveloop.mvl_change {

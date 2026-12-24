@@ -75,6 +75,14 @@ pub struct MoveLoop {
     /// C `ga.afternmv` when it is none of the armor's, `unfaint` and the
     /// thief's, which the engine tells by their own state.
     pub afternmv: Option<crate::helpless::AfterNmv>,
+    /// The rest of the turn while a question asked in it waits.
+    pub turn_rest: Option<crate::turn_rest::TurnRest>,
+    /// The rest of a prayer while a question asked in it waits.
+    pub prayer_rest: Option<crate::turn_rest::PrayerRest>,
+    /// A question of the hero's own command waited when the turn began: it
+    /// does not stop the turn.
+    #[serde(skip)]
+    pub asked_before: bool,
     /// `stop_occupation` or `nomul(0)` ran during the last step.
     pub interrupted: bool,
     /// C `gn.nomovemsg` is `You_can_move_again` for the helplessness under
@@ -165,7 +173,14 @@ impl SimulationWorld {
             }
         }
         self.regen_pw(wtcap, events);
-        self.teleportitis_and_polymorph(events);
+        if !self.teleportitis(events) {
+            self.hero_turn_after_tele(events);
+        }
+    }
+
+    /// The rest of `hero_turn` after the change of form.
+    // C: allmain.c moveloop_core
+    pub(crate) fn hero_turn_after_form(&mut self, events: &mut Vec<GameEvent>) {
         self.autosearch(events);
         if self.warning() {
             self.warnreveal(events);
@@ -186,7 +201,7 @@ impl SimulationWorld {
         self.age_spells(); // allmain.c:355
         events.extend(self.exerchk());
         self.invault(events); // allmain.c:357
-        if !self.monster_asks() {
+        if !self.turn_waits() {
             self.hero_turn_after_invault(events);
         }
     }

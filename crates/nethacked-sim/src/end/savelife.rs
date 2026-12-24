@@ -59,9 +59,8 @@ impl SimulationWorld {
         self.set_uhp(uhpmax.min(givehp), uhpmax);
         if self.hero.upolyd() {
             // Unchanging, or death which bypasses losing hit points
-            self.hero.mh = self.hero.mhmax.min(givehp);
-            let mh = self.hero.mh.max(0) as u32;
-            self.arena.actors[self.player_id].hp = mh;
+            let (_, mhmax) = self.form_hp();
+            self.set_form_hp(mhmax.min(givehp), mhmax);
         }
         if self.player_nutrition < 500 || how == EndHow::Choking {
             self.init_uhunger(events);

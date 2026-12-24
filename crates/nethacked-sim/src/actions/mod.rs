@@ -98,12 +98,12 @@ impl SimulationWorld {
             action,
             ActionAst::Move(_) | ActionAst::Run(..) | ActionAst::Travel(_) | ActionAst::Retravel
         ) || self.step_asks();
-        let monster_asked = self.monster_asks() && matches!(action, ActionAst::Answer(_));
+        let turn_asked = self.turn_waits() && matches!(action, ActionAst::Answer(_));
         self.face_command(&action);
         self.dispatch(action, u, &mut events);
         self.hold_time_while_asked(start.0);
-        if monster_asked {
-            // the answer ran the rest of the monsters' loop, which C was in
+        if turn_asked {
+            // the answer ran the rest of the turn's loop, which C was in
             start = (
                 self.scheduler.hero_energy,
                 start.1,

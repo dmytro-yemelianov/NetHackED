@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1774 | 454 | 14,597 | 87 | 534 |
+| done | 2228 | 1774 | 454 | 14,597 | 87 | 533 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
 | M7 | 990 | 610 | 380 | 15,400 | 167 | 198 |
 | M8 | 262 | 48 | 214 | 9,747 | 20 | 35 |
 | ui | 1185 | 192 | 993 | 28,898 | 16 | 85 |
-| **all** | 5075 | 3012 | 2063 | 69,279 | 291 | 939 |
+| **all** | 5075 | 3012 | 2063 | 69,279 | 291 | 938 |
 
 ## The plan's tree (M7a)
 
@@ -450,7 +450,7 @@ Silent calls are in italics.
 | engrave.c `u_wipe_engr` | *`can_reach_floor`* |
 | engrave.c `wipe_engr_at` | *`is_ice`* |
 | exper.c `experience` | *`find_mac`* |
-| exper.c `losexp` | *`minuhpmax`*, *`resists_drli`* |
+| exper.c `losexp` | *`minuhpmax`* |
 | explode.c `explode` | *`In_hell`*, *`In_mines`*, *`on_level`* |
 | explode.c `mon_explodes` | *`Mgender`* |
 | fountain.c `dipfountain` | *`exist_artifact`*, *`money_cnt`* |

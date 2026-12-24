@@ -149,6 +149,9 @@ impl SimulationWorld {
 
     // C: part of were.c you_unwere
     fn beast_form_ends(&mut self, remains: bool, events: &mut Vec<GameEvent>) {
+        if !self.youmonst_data().is_some_and(is_were) {
+            return;
+        }
         if !remains {
             self.rehumanize(events);
         } else if self.hero.mtimedone == 0 {

@@ -113,8 +113,9 @@ impl SimulationWorld {
             self.liquid_line(LiquidLine::YouRust, events);
             let dam = self.d(2, 6) as i32;
             let dam = maybe_half_phys(dam, self.half_physical_damage());
-            if self.hero.upolyd() && self.hero.mhmax > dam {
-                self.hero.mhmax -= dam;
+            let (mh, mhmax) = self.form_hp();
+            if mhmax > dam {
+                self.set_form_hp(mh, mhmax - dam);
             }
             return self.losehp(dam, Killer::by("rusting away"), events);
         }

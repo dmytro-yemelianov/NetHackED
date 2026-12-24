@@ -97,9 +97,10 @@ impl SimulationWorld {
                     Messages::light_headed(self.you_feel(), self.hallucination(), self.locale);
                 say(events, &line);
             }
-            self.hero.mh = 0; // fatal; death handled by rehumanize()
+            self.form_dies(events); // fatal; death handled by rehumanize()
+            return;
         }
-        if self.unchanging() && self.hero.mh > 0 {
+        if self.unchanging() && self.form_hp().0 > 0 {
             say(events, Messages::amulet_hot_then_cools(self.locale));
         } else {
             self.rehumanize(events);

@@ -116,6 +116,7 @@ mod throw;
 mod touch;
 mod trap;
 mod travel;
+pub mod turn_rest;
 pub mod turns;
 mod u_init;
 mod uhitm;

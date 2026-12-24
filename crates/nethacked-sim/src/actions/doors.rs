@@ -131,8 +131,7 @@ impl SimulationWorld {
         // same radius as explum()
         self.wake_nearto(self.hero_coord(), 7 * 7, ev);
         // not modelled: explum(NULL, attk) (hmonas, M7b)
-        self.hero.mh = -1; // dead in the current form
-        self.rehumanize(ev);
+        self.form_dies(ev); // dead in the current form
     }
 
     /// C `domove_fight_empty(x, y)`: with `F`, or onto an 'I' where no

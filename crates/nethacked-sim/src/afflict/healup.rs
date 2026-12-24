@@ -17,15 +17,11 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         if nhp != 0 && self.hero.upolyd() {
-            let u = &mut self.hero;
-            u.mh += nhp;
-            if u.mh > u.mhmax {
-                u.mhmax += nxtra;
-                u.mh = u.mhmax;
-            }
-            let (mh, mhmax) = (u.mh.max(0) as u32, u.mhmax.max(0) as u32);
-            if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                (p.hp, p.max_hp) = (mh, mhmax);
+            let (mh, mhmax) = self.form_hp();
+            if mh + nhp > mhmax {
+                self.set_form_hp(mhmax + nxtra, mhmax + nxtra);
+            } else {
+                self.set_form_hp(mh + nhp, mhmax);
             }
         } else if nhp != 0 {
             let (hp, max) = self.uhp();

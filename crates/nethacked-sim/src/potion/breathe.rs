@@ -148,8 +148,9 @@ impl SimulationWorld {
             _ => (1, buc == Buc::Blessed),
         };
         for _ in 0..grades {
-            if self.hero.upolyd() && self.hero.mh < self.hero.mhmax {
-                self.set_mh(self.hero.mh + 1);
+            let (mh, mhmax) = self.form_hp();
+            if self.hero.upolyd() && mh < mhmax {
+                self.set_form_hp(mh + 1, mhmax);
             }
             let (hp, max) = self.uhp();
             if hp < max {
@@ -164,14 +165,6 @@ impl SimulationWorld {
         self.exercise(Attr::Con, true, events);
     }
 
-    /// C `u.mh = mh`: the points of the form, which are the player actor's.
-    fn set_mh(&mut self, mh: i32) {
-        self.hero.mh = mh;
-        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-            p.hp = mh.max(0) as u32;
-        }
-    }
-
     /// Sickness: five points, but it cannot kill, nor harm a Healer.
     // C: potion.c potionbreathe
     fn breathe_sickness(&mut self, events: &mut Vec<GameEvent>) {
@@ -180,7 +173,8 @@ impl SimulationWorld {
         }
         let less = |hp: i32| if hp <= 5 { 1 } else { hp - 5 };
         if self.hero.upolyd() {
-            self.set_mh(less(self.hero.mh));
+            let (mh, mhmax) = self.form_hp();
+            self.set_form_hp(less(mh), mhmax);
         } else {
             let (hp, max) = self.uhp();
             self.set_uhp(less(hp), max);
@@ -251,19 +245,18 @@ impl SimulationWorld {
     /// the clone takes half of her maximum.
     // C: potion.c split_mon
     fn split_hero(&mut self, events: &mut Vec<GameEvent>) {
-        self.hero.mh = self.hero.mh.min(self.hero.mhmax); // sanity precaution
-        if self.hero.mh <= 1 {
+        let (mh, mhmax) = self.form_hp();
+        self.set_form_hp(mh.min(mhmax), mhmax); // sanity precaution
+        if mh.min(mhmax) <= 1 {
             return;
         }
         let Some(clone) = self.cloneu(events) else {
             return;
         };
-        let half = self.hero.mhmax / 2;
+        let (mh, mhmax) = self.form_hp(); // cloneu took half of u.mh
+        let half = mhmax / 2;
         self.arena.actors[clone].max_hp = half as u32;
-        self.hero.mhmax -= half;
-        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-            p.max_hp = self.hero.mhmax as u32;
-        }
+        self.set_form_hp(mh, mhmax - half);
         say(events, Messages::you_multiply(self.locale));
     }
 }

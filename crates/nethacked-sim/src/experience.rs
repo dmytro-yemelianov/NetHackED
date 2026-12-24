@@ -155,6 +155,21 @@ impl SimulationWorld {
         }
     }
 
+    /// C `u.mh`, `u.mhmax` of a polymorphed hero: the player actor's hit
+    /// points, which `hero.mh` and `hero.mhmax` only copy.
+    pub(crate) fn form_hp(&self) -> (i32, i32) {
+        let p = self.arena.actors.get(self.player_id);
+        p.map_or((0, 0), |p| (p.hp as i32, p.max_hp as i32))
+    }
+
+    /// Sets `u.mh` and `u.mhmax` of a polymorphed hero.
+    pub(crate) fn set_form_hp(&mut self, mh: i32, mhmax: i32) {
+        (self.hero.mh, self.hero.mhmax) = (mh, mhmax);
+        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
+            (p.hp, p.max_hp) = (mh.max(0) as u32, mhmax.max(0) as u32);
+        }
+    }
+
     pub(crate) fn set_hero_level(&mut self, level: u32) {
         if let Some(p) = self.arena.actors.get_mut(self.player_id) {
             p.level = level;
@@ -207,11 +222,18 @@ impl SimulationWorld {
         self.adjabil_into(level, level + 1, events);
     }
 
-    /// C `losexp(drainer)`; `None` is C's null drainer (divine anger,
-    /// `#levelchange`), never fatal. Drain resistance is not modelled.
-    /// Returns `true` when the drain killed a level-1 hero.
+    /// C `losexp(drainer)`; `None` is C's null drainer (divine anger),
+    /// never fatal. Nothing drains a hero who resists it. Returns `true`
+    /// when the drain killed a level-1 hero.
     // C: exper.c losexp
     pub(crate) fn losexp(&mut self, drainer: Option<&str>, events: &mut Vec<GameEvent>) -> bool {
+        !self.resists_drli(self.player_id) && self.lose_level(drainer, events)
+    }
+
+    /// The rest of `losexp`, which `#levelchange` reaches whatever she
+    /// resists.
+    // C: exper.c losexp
+    fn lose_level(&mut self, drainer: Option<&str>, events: &mut Vec<GameEvent>) -> bool {
         let level = self.hero_level();
         if level > 1 || drainer.is_some() {
             let text = Messages::goodbye_level(&self.role_name, level, self.locale);
@@ -347,7 +369,7 @@ impl SimulationWorld {
         let mut events = Vec::new();
         let target = newlevel.clamp(1, MAXULEV);
         while self.hero_level() > target {
-            self.losexp(None, &mut events);
+            self.lose_level(None, &mut events); // C "#levelchange"
         }
         while self.hero_level() < target {
             self.pluslvl(false, &mut events);

@@ -162,13 +162,11 @@ impl SimulationWorld {
     fn much_better(&mut self, events: &mut Vec<GameEvent>) {
         say(events, Line::MuchBetter.text(self.locale));
         if self.hero.upolyd() {
-            if self.hero.mh >= self.hero.mhmax - 5 {
-                self.hero.mhmax += 4;
+            let (mh, mut mhmax) = self.form_hp();
+            if mh >= mhmax - 5 {
+                mhmax += 4;
             }
-            self.hero.mh = self.hero.mhmax;
-            let hp = self.hero.mh.max(0) as u32;
-            let hero = &mut self.arena.actors[self.player_id];
-            (hero.hp, hero.max_hp) = (hp, hp);
+            self.set_form_hp(mhmax, mhmax);
         }
         let (uhp, mut uhpmax) = self.uhp();
         if uhp >= uhpmax - 5 {

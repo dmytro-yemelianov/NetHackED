@@ -10,6 +10,7 @@ use serde::Serialize;
 use crate::attack_state::PlnMsg;
 use crate::attributes::Attr;
 use crate::events::GameEvent;
+use crate::turn_rest::PrayerRest;
 use crate::world::{say, SimulationWorld};
 
 /// C's bounds of `u.ualign.record`.
@@ -74,14 +75,20 @@ impl SimulationWorld {
         } else if self.alignment_record < 2 && trouble <= 0 {
             self.adjalign_now(1);
         }
-        let pat_on_head = match self.favor_without_mending(trouble) {
-            Some(pat) => pat,
-            None => self.mend_troubles(trouble, events),
-        };
-        if pat_on_head {
-            self.pat_on_head(g_align, events);
+        if let Some(pat) = self.favor_without_mending(trouble) {
+            self.prayer_ends(g_align, pat, events);
+            return;
         }
-        self.sate_the_god();
+        let rest = PrayerRest {
+            god: g_align,
+            action: self.prayer_action(),
+            tryct: 0,
+        };
+        let first = match Self::mend_of(rest.action, trouble) {
+            Mend::All | Mend::WorstAndMajor | Mend::Worst => Some(trouble),
+            Mend::Major | Mend::Nothing => None,
+        };
+        self.mend_troubles(rest, first, events);
     }
 
     /// Whether a favor follows with nothing mended; `None` when the god looks
@@ -133,42 +140,64 @@ impl SimulationWorld {
         }
     }
 
-    /// Depending on your luck & align level, the god mends the worst trouble
-    /// if it is major, all major ones, the worst if it is minor, or all of
-    /// them; true when a gratuitous favor follows.
+    /// C `action`: how much the god mends, by your luck & align level.
     // C: part of `pleased` (pray.c)
-    fn mend_troubles(&mut self, mut trouble: i32, events: &mut Vec<GameEvent>) -> bool {
+    fn prayer_action(&mut self) -> i32 {
         let rolled = self.rn1(self.action_bound(), 1);
-        let mut action = self.capped_action(rolled);
         match self.low_standing() {
-            Some(LowStanding::Worst) => action = 1,
-            Some(LowStanding::LuckDecides) => action = i32::from(self.rnl(2) == 0),
-            None => {}
+            Some(LowStanding::Worst) => 1,
+            Some(LowStanding::LuckDecides) => i32::from(self.rnl(2) == 0),
+            None => self.capped_action(rolled),
         }
-        match Self::mend_of(action, trouble) {
-            Mend::All => loop {
+    }
+
+    /// The god mends trouble `next`, then what the `action` has left: the
+    /// worst trouble if it is major (1), all major ones (2), the worst and
+    /// all major ones (3), or all of them. A question asked by one stops the
+    /// prayer until its answer.
+    // C: part of `pleased` (pray.c)
+    pub(crate) fn mend_troubles(
+        &mut self,
+        mut rest: PrayerRest,
+        mut next: Option<i32>,
+        events: &mut Vec<GameEvent>,
+    ) {
+        loop {
+            if let Some(trouble) = next {
                 self.fix_worst_trouble(trouble, events);
-                trouble = self.in_trouble();
-                if trouble == 0 {
-                    break;
-                }
-            },
-            mend @ (Mend::Major | Mend::WorstAndMajor) => {
-                if mend == Mend::WorstAndMajor {
-                    self.fix_worst_trouble(trouble, events); // up to 10 troubles
-                }
-                for _ in 0..9 {
-                    trouble = self.in_trouble(); // up to 9 troubles
-                    if trouble <= 0 {
-                        break;
-                    }
-                    self.fix_worst_trouble(trouble, events);
+                if self.pending.is_some() {
+                    self.moveloop.prayer_rest = Some(rest);
+                    return;
                 }
             }
-            Mend::Worst => self.fix_worst_trouble(trouble, events),
-            Mend::Nothing => {}
+            next = self.next_trouble(&mut rest);
+            if next.is_none() {
+                break;
+            }
         }
-        Self::favor_follows(action)
+        self.prayer_ends(rest.god, Self::favor_follows(rest.action), events);
+    }
+
+    /// The condition of `pleased`'s loops: the trouble to mend next.
+    // C: part of `pleased` (pray.c)
+    fn next_trouble(&mut self, rest: &mut PrayerRest) -> Option<i32> {
+        match rest.action {
+            4.. => Some(self.in_trouble()).filter(|t| *t != 0),
+            2 | 3 => {
+                let trouble = self.in_trouble();
+                rest.tryct += i32::from(trouble > 0);
+                (trouble > 0 && rest.tryct < 10).then_some(trouble)
+            }
+            _ => None,
+        }
+    }
+
+    // C: part of `pleased` (pray.c)
+    fn prayer_ends(&mut self, god: Alignment, pat_on_head: bool, events: &mut Vec<GameEvent>) {
+        if pat_on_head {
+            self.pat_on_head(god, events);
+        }
+        self.sate_the_god();
     }
 
     // C: part of `pleased` (pray.c)
