@@ -10,7 +10,6 @@ mod g1;
 mod p1;
 mod p2;
 mod q1;
-mod s1;
 mod w1;
 
 /// The names of the stubs entered, in order, each with the draws the tape had

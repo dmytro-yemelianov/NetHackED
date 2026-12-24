@@ -1,53 +1,53 @@
-jump-by-key	stub dojump	0
-jump-held	stub dojump	8
-jump-knight	stub dojump	0
-jump-none	stub dojump	0
-jump-obstacle	stub spelleffects	0
-jump-refuse-legs	stub dojump	0
-jump-refuse-levitating	stub dojump	0
-jump-refuse-load	stub dojump	0
-jump-refuse-strength	stub dojump	0
-jump-spell	stub spelleffects	0
-jump-steed	stub dojump	0
-jump-trapped-bear	stub spelleffects	0
-jump-trapped-down	stub spelleffects	0
-jump-trapped-inplace-01	stub spelleffects	1
-jump-trapped-inplace-02	stub spelleffects	1
-jump-trapped-pit	stub spelleffects	0
-jump-trapped-web	stub spelleffects	0
-spell-amulet	differs Draw	0
-spell-backfire-01	differs Draw	0
-spell-backfire-02	differs Draw	0
-spell-backfire-03	differs Draw	0
-spell-backfire-04	differs Draw	0
-spell-backfire-05	differs Draw	0
-spell-backfire-06	differs Draw	0
-spell-backfire-07	differs Draw	0
-spell-backfire-08	differs Draw	0
-spell-backfire-09	differs Draw	0
-spell-backfire-10	differs Draw	0
-spell-backfire-11	differs Draw	0
-spell-backfire-12	differs Draw	0
-spell-beams	stub spelleffects	0
-spell-bolt	differs Draw	0
-spell-chain	stub spelleffects	0
-spell-chain-alone	stub spelleffects	0
-spell-chain-engulfed	stub spelleffects	2
-spell-clairvoyance	stub spelleffects	0
-spell-clairvoyance-confused	stub spelleffects	0
-spell-clairvoyance-hat	stub spelleffects	0
-spell-clairvoyance-skilled	stub spelleffects	0
-spell-cure-sickness	stub spelleffects	0
-spell-cure-slime	stub spelleffects	0
-spell-doors	stub spelleffects	0
-spell-fading	differs Draw	0
-spell-fail	differs Draw	0
-spell-fail-confused	differs Message	0
-spell-fireball	stub spelleffects	0
-spell-fireball-self	stub spelleffects	0
-spell-fireball-skilled	stub spelleffects	0
-spell-healing-skilled	differs Draw	0
-spell-hungry-cast	stub spelleffects	0
+jump-by-key	whole	2
+jump-held	whole	11
+jump-knight	whole	5
+jump-none	whole	2
+jump-obstacle	whole	3
+jump-refuse-legs	whole	2
+jump-refuse-levitating	whole	3
+jump-refuse-load	whole	2
+jump-refuse-strength	whole	2
+jump-spell	whole	6
+jump-steed	whole	2
+jump-trapped-bear	whole	2
+jump-trapped-down	whole	3
+jump-trapped-inplace-01	whole	3
+jump-trapped-inplace-02	whole	3
+jump-trapped-pit	whole	2
+jump-trapped-web	whole	2
+spell-amulet	whole	6
+spell-backfire-01	whole	3
+spell-backfire-02	whole	3
+spell-backfire-03	whole	3
+spell-backfire-04	whole	3
+spell-backfire-05	whole	3
+spell-backfire-06	whole	3
+spell-backfire-07	whole	3
+spell-backfire-08	whole	3
+spell-backfire-09	whole	3
+spell-backfire-10	whole	3
+spell-backfire-11	whole	3
+spell-backfire-12	whole	3
+spell-beams	stub obj_unpolyable	3
+spell-bolt	whole	12
+spell-chain	whole	4
+spell-chain-alone	whole	2
+spell-chain-engulfed	whole	6
+spell-clairvoyance	whole	2
+spell-clairvoyance-confused	whole	2
+spell-clairvoyance-hat	whole	2
+spell-clairvoyance-skilled	whole	3
+spell-cure-sickness	whole	3
+spell-cure-slime	whole	2
+spell-doors	differs Draw	3
+spell-fading	whole	8
+spell-fail	whole	12
+spell-fail-confused	whole	4
+spell-fireball	whole	4
+spell-fireball-self	whole	4
+spell-fireball-skilled	whole	4
+spell-healing-skilled	whole	4
+spell-hungry-cast	differs Message	0
 spell-learn	whole	13
 spell-learn-blank	whole	2
 spell-learn-confused	whole	18
@@ -58,21 +58,21 @@ spell-learn-faint-new	whole	4
 spell-learn-hard	whole	7
 spell-learn-lenses	whole	9
 spell-learn-novel	stub read_tribute	0
-spell-menu	stub dovspell	0
-spell-nodir	stub spelleffects	0
-spell-nodir-skilled	stub spelleffects	0
-spell-protection	stub spelleffects	0
-spell-protection-expert	stub spelleffects	0
-spell-refuse-energy	stub spelleffects	0
-spell-refuse-hungry	differs Draw	0
+spell-menu	whole	4
+spell-nodir	differs Draw	2
+spell-nodir-skilled	stub seffect_confuse_monster	2
+spell-protection	whole	9
+spell-protection-expert	whole	43
+spell-refuse-energy	whole	4
+spell-refuse-hungry	differs Hero	1
 spell-refuse-load	whole	2
-spell-refuse-strength	differs Draw	0
-spell-reject-mute	stub docast	0
-spell-reject-stunned	stub docast	0
-spell-reject-welded	stub docast	0
-spell-self-cold-01	stub spelleffects	0
-spell-self-cold-02	stub spelleffects	0
-spell-self-fireball-01	stub spelleffects	0
-spell-self-fireball-02	stub spelleffects	0
-spell-throw-refuse	stub spelleffects	0
-spell-wizcast	stub spelleffects	0
+spell-refuse-strength	whole	2
+spell-reject-mute	whole	2
+spell-reject-stunned	whole	2
+spell-reject-welded	whole	2
+spell-self-cold-01	whole	3
+spell-self-cold-02	whole	3
+spell-self-fireball-01	whole	3
+spell-self-fireball-02	whole	3
+spell-throw-refuse	whole	5
+spell-wizcast	whole	2

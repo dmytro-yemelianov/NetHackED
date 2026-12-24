@@ -53,6 +53,13 @@ pub(super) fn shop_reply<'a>(
         }
         Some(PendingQuestion::Magic(q)) => return Some(magic_reply(q, answers)),
         Some(PendingQuestion::Position(_)) => return Some(position_reply(answers)),
+        // a menu C left with nothing chosen
+        Some(PendingQuestion::Identify(q)) => {
+            let letters = answers.next().and_then(|a| a.strip_prefix("pick "));
+            let rows = q.rows.iter().enumerate();
+            let rows = rows.filter(|(_, r)| letters.is_some_and(|l| l.contains(r.letter)));
+            return Some(Reply::Picks(rows.map(|(i, _)| (i, 0)).collect()));
+        }
         _ => return None,
     };
     let Some(letters) = answers.next().and_then(|a| a.strip_prefix("pick ")) else {
@@ -94,9 +101,14 @@ fn magic_reply<'a>(q: &MagicQuestion, answers: &mut impl Iterator<Item = &'a Str
             key.map_or(Reply::Quit, |k| Reply::Text(k.into()))
         }
         QuestionKind::Menu => {
-            let keys = answers.next().and_then(|a| a.strip_prefix("pick "));
+            let answer = answers.next().map_or("", String::as_str);
+            let words = answer.strip_prefix("pickrow ");
+            let keys = answer.strip_prefix("pick ");
             let rows = q.rows.iter().enumerate();
-            let picked = rows.filter(|(_, r)| keys.is_some_and(|k| k.contains(r.letter)));
+            let picked = rows.filter(|(_, r)| {
+                keys.is_some_and(|k| k.contains(r.letter))
+                    || words.is_some_and(|w| r.text.contains(w))
+            });
             Reply::Picks(picked.map(|(i, _)| (i, 0)).collect())
         }
         _ => yes_no_quit(answers).unwrap_or(Reply::Quit),

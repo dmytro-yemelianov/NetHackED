@@ -1,6 +1,7 @@
 //! What C's `struct you` says of how far the hero sees and what holds her.
 
 use nethacked_arena::ActorId;
+use nethacked_types::Direction;
 use serde::{Deserialize, Serialize};
 
 /// C `enum utraptypes` (you.h:345): what kind of trap holds the hero.
@@ -88,6 +89,10 @@ pub struct HeroPlight {
     // #untrap (M7)
     pub ux0: i16,
     pub uy0: i16,
+    /// C `u.dx`, `u.dy`, `u.dz`: her last direction.
+    pub udx: i8,
+    pub udy: i8,
+    pub udz: i8,
 }
 
 /// A new hero (C u_init.c:1019).
@@ -114,6 +119,9 @@ impl Default for HeroPlight {
             uevent: UEvent::default(),
             ux0: 0,
             uy0: 0,
+            udx: 0,
+            udy: 0,
+            udz: 0,
         }
     }
 }
@@ -132,6 +140,35 @@ impl HeroPlight {
     /// C `u.ux0 = u.ux, u.uy0 = u.uy`.
     pub(crate) fn set_u0(&mut self, here: nethacked_types::Coord) {
         (self.ux0, self.uy0) = (here.x as i16, here.y as i16);
+    }
+
+    /// C `u.dx = dx, u.dy = dy, u.dz = dz`.
+    pub(crate) fn set_udir(&mut self, dx: i32, dy: i32, dz: i32) {
+        (self.udx, self.udy, self.udz) = (dx as i8, dy as i8, dz as i8);
+    }
+
+    /// `u.dx`, `u.dy` and `u.dz` of the direction `dir`.
+    pub(crate) fn face(&mut self, dir: Direction) {
+        let (dx, dy) = dir.delta();
+        let dz = match dir {
+            Direction::Up => -1,
+            Direction::Down => 1,
+            _ => 0,
+        };
+        self.set_udir(dx as i32, dy as i32, dz);
+    }
+
+    /// C's `u.dx`, `u.dy` and `u.dz` as a direction; `None` is herself.
+    pub(crate) fn udir(&self) -> Direction {
+        let to = (isize::from(self.udx), isize::from(self.udy));
+        match self.udz {
+            _ if to != (0, 0) => (Direction::all_compass().into_iter())
+                .find(|d| d.delta() == to)
+                .unwrap_or(Direction::None),
+            0 => Direction::None,
+            1.. => Direction::Down,
+            _ => Direction::Up,
+        }
     }
 
     /// C `u.utrap && u.utraptype == TT_PIT`.

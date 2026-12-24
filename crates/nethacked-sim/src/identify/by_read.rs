@@ -3,7 +3,9 @@
 
 use nethacked_arena::{ItemId, ItemRecord};
 use nethacked_core::conducts::record_read;
-use nethacked_data::{objclass, ItemKindId as K, Skill, WornMask};
+use nethacked_data::{
+    mondata, objclass, ItemKindId as K, MonsterDef, MonsterSound, Skill, WornMask,
+};
 use nethacked_i18n::{Messages, Unreadable};
 use nethacked_types::{Buc, ItemClass};
 
@@ -38,10 +40,15 @@ impl SimulationWorld {
         true
     }
 
-    /// `can_chant` of the hero. Not modelled: a form without a voice (M7).
+    /// `can_chant` of the hero.
     // C: mondata.c can_chant
-    fn can_chant(&self) -> bool {
-        !self.strangled()
+    pub(crate) fn can_chant(&self) -> bool {
+        let voiceless = |d: &MonsterDef| {
+            mondata::is_silent(d)
+                || !mondata::has_head(d)
+                || matches!(d.msound, MonsterSound::Buzz | MonsterSound::Burble)
+        };
+        !self.strangled() && !self.youmonst_data().is_some_and(voiceless)
     }
 
     /// The command `r`: refused under too great a load; what she reads is no

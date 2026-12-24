@@ -10,7 +10,6 @@ mod break_wand;
 mod bypass;
 mod cancel;
 mod flesh;
-mod force_bolt;
 mod light;
 mod mimics;
 mod nodir;

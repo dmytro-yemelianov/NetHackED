@@ -135,6 +135,9 @@ pub enum ActionAst {
         spell_index: usize,
         at: Coord,
     },
+    /// A spell picked from the menu (C `docast`), which asks for the direction
+    /// or the square where it needs one.
+    CastAsk(usize),
     /// `#turn` (C `doturn`).
     TurnUndead,
     /// `#jump` (C `dojump`).

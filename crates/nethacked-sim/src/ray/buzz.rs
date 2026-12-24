@@ -6,7 +6,7 @@ use nethacked_data::attack_tables::{
     is_hero_spell, zaptype, EXPL_FIERY, ZT_ACID, ZT_COLD, ZT_DEATH, ZT_FIRE, ZT_LIGHTNING,
     ZT_POISON_GAS, ZT_SLEEP,
 };
-use nethacked_data::{mondata, MonsterSpeciesId as M, Prop};
+use nethacked_data::{mondata, ItemKindId as K, MonsterSpeciesId as M, Prop};
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Tile};
 
@@ -32,7 +32,7 @@ pub(super) struct Ray {
     pub(super) fltyp: i32,
     pub(super) damgtype: i32,
     pub(super) hdmgtype: i32,
-    pub(super) spell: bool,
+    pub(super) spell: Option<K>,
     pub(super) fireball: bool,
     pub(super) sx: i32,
     pub(super) sy: i32,
@@ -74,7 +74,7 @@ impl Ray {
             fltyp,
             damgtype: fltyp % 10,
             hdmgtype,
-            spell: is_hero_spell(kind),
+            spell: is_hero_spell(kind).then(|| K(K::SPE_MAGIC_MISSILE.0 + (fltyp % 10) as u16)),
             fireball: kind == zt_spell(ZT_FIRE),
             sx,
             sy,
@@ -415,7 +415,7 @@ impl SimulationWorld {
     fn buzz_hero(&mut self, r: &mut Ray, c: Coord, events: &mut Vec<GameEvent>) -> Flow {
         self.nomul();
         let uac = self.arena.actors[self.player_id].ac; // C u.uac
-        if !r.forcemiss && self.zap_hit(uac, false) {
+        if !r.forcemiss && self.zap_hit(uac, None) {
             r.range -= 2;
             let fltxt = self.flash_str(r.fltyp, false);
             say(events, &Messages::ray_hits_you(&fltxt, self.locale));

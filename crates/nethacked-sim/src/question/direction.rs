@@ -2,7 +2,7 @@
 //! `use_pick_axe` and lock.c `pick_lock`): its state, its prompt and its answer, a movement key as text.
 
 use nethacked_arena::ItemId;
-use nethacked_core::{energy::NORMAL_SPEED, Reply};
+use nethacked_core::{energy::NORMAL_SPEED, ActionAst, Reply};
 use nethacked_i18n::Messages;
 use nethacked_types::Direction;
 use serde::{Deserialize, Serialize};
@@ -63,6 +63,24 @@ fn direction_of(key: &str) -> Option<(i32, i32, i32)> {
 }
 
 impl SimulationWorld {
+    /// The way a command takes with its key leaves `u.dx`, `u.dy` and `u.dz`,
+    /// which a later spell may use.
+    // C: cmd.c set_move_cmd; lock.c, dokick.c getdir
+    pub(crate) fn face_command(&mut self, action: &ActionAst) {
+        match action {
+            ActionAst::Move(dir) | ActionAst::Run(dir, _) => self.plight.face(*dir),
+            ActionAst::MeleeAttack(at)
+            | ActionAst::OpenDoor(at)
+            | ActionAst::CloseDoor(at)
+            | ActionAst::Kick(at) => {
+                let u = self.hero_coord();
+                let way = |to: usize, from: usize| (to as i64 - from as i64).signum() as i32;
+                self.plight.set_udir(way(at.x, u.x), way(at.y, u.y), 0);
+            }
+            _ => {}
+        }
+    }
+
     /// Asks for a direction; [`Self::answer_direction`] goes on.
     pub(crate) fn ask_direction(&mut self, prompt: String, obj: ItemId, aim: Aim) {
         let q = DirectionQuestion { prompt, obj, aim };
@@ -78,9 +96,13 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> Option<(i32, i32, i32)> {
         let Reply::Text(key) = reply else {
+            self.plight.udz = 0;
             return None;
         };
-        let (dx, dy, dz) = direction_of(&key)?;
+        let Some((dx, dy, dz)) = direction_of(&key) else {
+            self.plight.udz = 0;
+            return None;
+        };
         let dir = match dz {
             0 => Direction::all_compass()
                 .into_iter()
@@ -104,13 +126,16 @@ impl SimulationWorld {
     ) -> Option<Direction> {
         let (dx, dy) = dir.delta();
         if dx != 0 && dy != 0 && self.youmonst_data().is_some_and(nodiag) {
+            self.plight.set_udir(0, 0, 0);
             say(events, Messages::cant_orient_yourself(self.locale));
             return None;
         }
         let level = !matches!(dir, Direction::Up | Direction::Down);
-        if level && self.hero_moves_at_random() {
-            return Some(self.confdir());
-        }
+        let dir = match level && self.hero_moves_at_random() {
+            true => self.confdir(),
+            false => dir,
+        };
+        self.plight.face(dir);
         Some(dir)
     }
 

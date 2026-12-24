@@ -312,16 +312,11 @@ fn cast_picks_a_known_spell_then_a_direction() {
     let PromptKind::Menu { items, .. } = p.kind else {
         panic!("menu expected");
     };
-    assert_eq!(items[1].text, "extra healing");
-    assert_eq!(items[1].keys, "b");
-    let p = ask(s.command(Command::Cast, &[Answer::Menu(vec![0])]));
-    assert_eq!(p.id, "getdir:cast");
-    let dir = [Answer::Menu(vec![0]), Answer::Direction(Direction::East)];
-    let cast = ActionAst::Cast {
-        spell_index: 0,
-        dir: Direction::East,
-    };
-    assert_done_like(w, Command::Cast, &dir, cast);
+    assert!(items[0].heading);
+    assert!(items[2].text.starts_with("extra healing"));
+    assert_eq!(items[2].keys, "b");
+    let bolt = [Answer::Menu(vec![1])];
+    assert_done_like(w, Command::Cast, &bolt, ActionAst::CastAsk(0));
 }
 
 #[test]

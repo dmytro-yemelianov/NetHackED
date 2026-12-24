@@ -20,7 +20,6 @@ pub mod inventory;
 pub mod inventory_interaction;
 pub mod item_init;
 pub mod lighting;
-pub mod magic;
 pub mod mines;
 pub mod monster_abilities;
 pub mod nutrition;
@@ -68,7 +67,6 @@ pub use lighting::{
     can_detect_monster, tick_light_fuel, LightSource, CANDLE_RADIUS, DEFAULT_LAMP_FUEL,
     LANTERN_RADIUS, OIL_LAMP_RADIUS,
 };
-pub use magic::{can_cast, cast_spell, decay_retention, mana_cost, SpellKind};
 pub use mines::{
     clamp_luck, luck_decay_period, priest_donation_outcome, priest_donation_quan,
     priest_suggested_donation, priest_uncurse, protection_purchase_count, protection_purchase_step,

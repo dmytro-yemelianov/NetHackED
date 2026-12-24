@@ -24,7 +24,9 @@ impl SimulationWorld {
     /// Returns whether it stopped her.
     // C: do.c doup
     pub(crate) fn doup_too_heavy(&mut self, events: &mut Vec<GameEvent>) -> bool {
-        // not modelled: stucksteed (M7)
+        if self.stucksteed(true, events) {
+            return true; // no time
+        }
         if self.u_stuck_cannot_go(true, events) {
             self.scheduler.hero_act(NORMAL_SPEED);
             return true;

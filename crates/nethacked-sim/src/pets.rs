@@ -10,6 +10,7 @@
 
 mod dogmove;
 mod eat;
+mod familiar;
 mod fight;
 mod food;
 mod goal;

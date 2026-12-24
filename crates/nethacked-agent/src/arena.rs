@@ -138,6 +138,14 @@ pub struct TrajectoryRecording {
     pub end_reason: String,
 }
 
+/// Whether `action` casts a spell.
+fn is_cast(action: &ActionAst) -> bool {
+    matches!(
+        action,
+        ActionAst::Cast { .. } | ActionAst::CastAt { .. } | ActionAst::CastAsk(_)
+    )
+}
+
 /// Runs a single game and records the complete decision trajectory for replay.
 pub fn run_game_with_trajectory<P: AgentPolicy>(
     mut policy: P,
@@ -171,7 +179,7 @@ pub fn run_game_with_trajectory<P: AgentPolicy>(
 
         match &action {
             ActionAst::Eat(_) => food_eaten += 1,
-            ActionAst::Cast { .. } => spells_cast += 1,
+            cast if is_cast(cast) => spells_cast += 1,
             _ => {}
         }
 

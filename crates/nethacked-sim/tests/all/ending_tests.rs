@@ -260,6 +260,10 @@ fn from_the_vibrating_square_to_her_own_altar() {
         }
     }
     act(&mut w, ActionAst::Move(dir));
+    // a temple without its priest may frighten her out of moving
+    while w.hero.afflictions.transient.helpless > 0 {
+        act(&mut w, ActionAst::Wait);
+    }
     let offer = ActionAst::Sacrifice(index(&w, amulet));
     let mut again = saved_and_loaded(&w);
     let events = act(&mut w, offer.clone());

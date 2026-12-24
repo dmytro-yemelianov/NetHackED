@@ -238,8 +238,15 @@ impl Loader {
             super::attack_fields::floor_in_fobj_order(&mut self.world, &floor);
             start_revive_timers(&mut self.world, &self.risings);
         }
-        for (id, fields) in std::mem::take(&mut self.fresh).into_iter().rev() {
+        let fresh = std::mem::take(&mut self.fresh);
+        let made = !fresh.is_empty();
+        for (id, fields) in fresh.into_iter().rev() {
             self.spawn_mon(id, &fields);
+        }
+        // the hero's line comes before the steed she names is made
+        let steed = self.hero.get("usteed").and_then(|v| v.as_i64());
+        if let Some(steed) = steed.filter(|_| made) {
+            super::hero_state::apply_steed(&mut self.world, steed);
         }
         self.set_residents();
     }

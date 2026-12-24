@@ -1,8 +1,10 @@
 //! Potions, scrolls, spells, wands, wishes, prayer and the tools that act.
 
+use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::ActionAst;
 
 use crate::events::GameEvent;
+use crate::spell::cast::SpellAim;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
@@ -18,8 +20,12 @@ impl SimulationWorld {
             ActionAst::Quaff(None) => self.dodrink_here(menu, events),
             ActionAst::Read(idx) => self.doread(idx, events),
             ActionAst::Cast { spell_index, dir } => {
-                events.extend(self.handle_cast(spell_index, dir))
+                self.docast(spell_index, SpellAim::Toward(dir), events)
             }
+            ActionAst::CastAt { spell_index, at } => {
+                self.docast(spell_index, SpellAim::At(at), events)
+            }
+            ActionAst::CastAsk(spell_index) => self.docast(spell_index, SpellAim::Ask, events),
             ActionAst::ZapWand { dir, .. } => events.extend(self.handle_zap_wand(dir)),
             ActionAst::ZapSelectedWand {
                 item_index,
@@ -38,14 +44,15 @@ impl SimulationWorld {
             ActionAst::Apply(_) if self.check_capacity(events) => {}
             ActionAst::Apply(idx) => events.extend(self.handle_apply(idx)),
             ActionAst::Dip { item_index, potion } => self.dodip(item_index, potion, menu, events),
-            // not ported: spelleffects, dojump, dovspell (S1), doturn,
+            ActionAst::KnownSpells => self.dovspell(events),
+            ActionAst::Jump => {
+                if self.dojump(events) {
+                    self.scheduler.hero_act(NORMAL_SPEED);
+                }
+            }
+            // not ported: doturn,
             // dosacrifice's floorfood (P2), doengrave with an object (G1),
-            ActionAst::CastAt { .. }
-            | ActionAst::Jump
-            | ActionAst::KnownSpells
-            | ActionAst::TurnUndead
-            | ActionAst::OfferHere
-            | ActionAst::EngraveWith { .. } => {}
+            ActionAst::TurnUndead | ActionAst::OfferHere | ActionAst::EngraveWith { .. } => {}
             ActionAst::BreakWand(index) => {
                 if let Some(&wand) = self.invent().get(index) {
                     self.do_break_wand(wand, events);

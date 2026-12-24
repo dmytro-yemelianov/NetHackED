@@ -29,6 +29,7 @@ pub mod helpless;
 mod hunger;
 mod identify;
 mod invent;
+mod jump;
 #[cfg(all(test, feature = "oracle"))]
 mod k1_closeout_tests;
 mod kick;
@@ -149,7 +150,7 @@ pub use worn::{Worn, ALL_WORN};
 
 // Re-exports from related crates for convenient downstream consumption
 pub use nethacked_core::nutrition::hunger_of_nutrition;
-pub use nethacked_core::{ActionAst, GoldUse, HungerState, RunMode, SpellKind};
+pub use nethacked_core::{ActionAst, GoldUse, HungerState, RunMode};
 pub use nethacked_data::ruleset::{Ruleset, RulesetRef};
 pub use nethacked_data::{
     CharacterConfig, Gender, ItemKindId, MonsterSpeciesId, RaceId, RoleId, WornMask,

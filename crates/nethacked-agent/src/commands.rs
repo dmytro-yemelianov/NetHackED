@@ -116,6 +116,7 @@ fn magic_action(name: &str, args: &ActionArgs) -> Option<Result<ActionAst, Strin
             spell_index: args.index.unwrap_or(0),
             at,
         }),
+        "cast_ask" => index().map(ActionAst::CastAsk),
         "turn" => Ok(ActionAst::TurnUndead),
         "jump" => Ok(ActionAst::Jump),
         "spells" => Ok(ActionAst::KnownSpells),

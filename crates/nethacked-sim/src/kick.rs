@@ -12,7 +12,7 @@ use nethacked_data::mondata::{digests, is_giant, is_watch, nolimbs, passes_walls
 use nethacked_data::mondata::{slithy, verysmall};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop, WornMask};
 use nethacked_dungeon::room::rtype::SHOPBASE;
-use nethacked_i18n::{CannotKick, KickLine, Messages, WoundedLeg};
+use nethacked_i18n::{CannotKick, KickLine, Messages};
 use nethacked_types::{Coord, Direction, DoorState, Tile};
 
 use crate::attributes::Attr;
@@ -145,7 +145,7 @@ impl SimulationWorld {
     }
 
     /// C `Passes_walls`.
-    fn hero_passes_walls(&self) -> bool {
+    pub(crate) fn hero_passes_walls(&self) -> bool {
         self.h_or_e(Prop::PassesWalls) || self.youmonst_data().is_some_and(passes_walls)
     }
 
@@ -161,14 +161,7 @@ impl SimulationWorld {
             return Some(CannotKick::TooSmall);
         }
         if self.wounded_legs() {
-            let legs = self.uprop(Prop::WoundedLegs).extrinsic;
-            let left = legs & WornMask::W_RINGL.bits() != 0;
-            let right = legs & WornMask::W_RINGR.bits() != 0;
-            return Some(CannotKick::Wounded(match (left, right) {
-                (true, true) => WoundedLeg::Both,
-                (true, false) => WoundedLeg::Left,
-                _ => WoundedLeg::Right,
-            }));
+            return Some(CannotKick::Wounded(self.wounded_side()));
         } else if self.calc_capacity(0) > EncumbranceTier::Burdened {
             return Some(CannotKick::Loaded);
         } else if form(|d| d.glyph == ':') {

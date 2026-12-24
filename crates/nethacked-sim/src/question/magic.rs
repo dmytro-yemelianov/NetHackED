@@ -4,22 +4,26 @@
 
 use nethacked_arena::ItemId;
 use nethacked_core::{energy::NORMAL_SPEED, Reply};
-use nethacked_i18n::Messages;
 use serde::{Deserialize, Serialize};
 
 use super::{PendingQuestion, QuestionKind, QuestionRow, QuestionView};
 use crate::events::GameEvent;
+use crate::spell::cast::Casting;
 use crate::world::{say, SimulationWorld};
 
 /// What is asked, with what its answer needs.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum MagicAsk {
-    /// spell.c `spelleffects` -> `getdir`, of the spell at `spell`.
-    CastDirection { spell: usize },
+    /// spell.c `spelleffects` -> `getdir`.
+    CastDirection { casting: Casting },
     /// spell.c `throwspell` -> `getpos`.
-    CastWhere { spell: usize },
-    /// apply.c `jump` -> `getpos`; `magic` is C `jumping_is_magic`.
-    JumpWhere { magic: bool },
+    CastWhere { casting: Casting },
+    /// apply.c `jump` -> `getpos`; `magic` is C `jumping_is_magic`, with
+    /// the spell it belongs to.
+    JumpWhere {
+        magic: i32,
+        casting: Option<Casting>,
+    },
     /// detect.c `browse_map` -> `getpos`: a look about the map.
     Browse { ter_typ: u32 },
     /// read.c `do_stinking_cloud` -> `getpos`.
@@ -62,6 +66,9 @@ pub struct MagicQuestion {
     pub prompt: String,
     /// A menu's rows; empty for the other kinds.
     pub rows: Vec<QuestionRow>,
+    /// A menu's headings, each with the row it stands before.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub heads: Vec<(usize, String)>,
     /// Energy the command spent before it asked.
     #[serde(default)]
     pub spent: u32,
@@ -109,7 +116,7 @@ impl MagicQuestion {
             text: self.prompt.clone(),
             kind: self.ask.kind(),
             rows: self.rows.clone(),
-            heads: Vec::new(),
+            heads: self.heads.clone(),
         }
     }
 }
@@ -121,6 +128,7 @@ impl SimulationWorld {
             ask,
             prompt,
             rows,
+            heads: Vec::new(),
             spent: 0,
         };
         self.pending = Some(PendingQuestion::Magic(q));
@@ -137,25 +145,15 @@ impl SimulationWorld {
         rows.collect()
     }
 
-    /// C `dovspell`'s menu: the spells, and "[sort spells]" where there are two.
-    // C: part of spell.c dospellmenu
-    pub fn ask_spell_list(&mut self) {
-        let loc = self.locale;
-        let name = |s: &crate::spell::Spell| Messages::spell_name(self.spell_name(s.sp_id), loc);
-        let mut rows = Self::text_rows(self.spells.spl_book.iter().map(name));
-        if rows.len() > 1 {
-            rows.push(QuestionRow {
-                item: ItemId::default(),
-                letter: '+',
-                text: Messages::sort_spells_row(loc).into(),
-            });
+    /// Puts `heading` over the rows of the menu just asked.
+    pub(crate) fn head_magic(&mut self, heading: String) {
+        if let Some(PendingQuestion::Magic(q)) = &mut self.pending {
+            q.heads = vec![(0, heading)];
         }
-        let title = Messages::known_spells_title(loc).into();
-        self.ask_magic(MagicAsk::SpellList, title, rows);
     }
 
     /// The answer: a wrong kind of reply shows the question again.
-    // not ported: what follows each answer (S1, P2, G1)
+    // not ported: what follows each answer (P2, G1)
     pub(crate) fn answer_magic(&mut self, reply: Reply) -> Vec<GameEvent> {
         let mut events = Vec::new();
         let Some(PendingQuestion::Magic(q)) = self.pending.take() else {
@@ -175,6 +173,12 @@ impl SimulationWorld {
                     self.scheduler.hero_act(NORMAL_SPEED);
                 }
             }
+            MagicAsk::CastDirection { .. }
+            | MagicAsk::CastWhere { .. }
+            | MagicAsk::JumpWhere { .. } => self.answer_aim(&q.ask, reply, &mut events),
+            MagicAsk::SpellList | MagicAsk::SwapSpell { .. } | MagicAsk::SortSpells => {
+                self.answer_spell_menu(&q.ask, &reply);
+            }
             MagicAsk::CloudWhere { .. } => {
                 let at = match reply {
                     Reply::Position(at) => Some(at),
@@ -193,5 +197,39 @@ impl SimulationWorld {
             self.scheduler.hero_act(q.spent);
         }
         events
+    }
+
+    /// The answer to where a spell, or a jump, goes.
+    fn answer_aim(&mut self, ask: &MagicAsk, reply: Reply, events: &mut Vec<GameEvent>) {
+        let (casting, took) = match (ask, reply) {
+            (MagicAsk::CastDirection { casting }, reply) => {
+                let dir = self.getdir_reply(reply, events);
+                self.cast_toward(casting.book, dir.is_some(), events);
+                (Some(*casting), true)
+            }
+            (MagicAsk::CastWhere { casting }, reply) => {
+                if let Reply::Position(at) = reply {
+                    self.throwspell_at(*casting, at, events);
+                }
+                (Some(*casting), true)
+            }
+            (MagicAsk::JumpWhere { magic, casting }, reply) => {
+                let took = match reply {
+                    Reply::Position(at) => self.jump_to(at, *magic, events),
+                    _ => false,
+                };
+                if casting.is_some() {
+                    self.jump_is_cast(took, events);
+                }
+                (*casting, took)
+            }
+            _ => return,
+        };
+        if let Some(casting) = casting {
+            self.spell_is_cast(casting, events);
+        }
+        if took || casting.is_some() {
+            self.scheduler.hero_act(NORMAL_SPEED);
+        }
     }
 }

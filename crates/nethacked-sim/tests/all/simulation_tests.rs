@@ -10,7 +10,7 @@ use nethacked_data::{
 };
 use nethacked_sim::{
     ActionAst, Alignment, Buc, Coord, Direction, DoorState, GameEvent, Intrinsics, ItemClass,
-    SimulationWorld, SpellKind, Tile,
+    SimulationWorld, Tile,
 };
 use rand::SeedableRng;
 
@@ -1084,7 +1084,7 @@ fn test_magic_spellcasting_and_mana() {
     // C u_init newpw(): Wizard 4 + rnd(3), elf 2. Two casts follow.
     assert!((7..=9).contains(&sim.player_pw), "{}", sim.player_pw);
     (sim.player_pw, sim.player_max_pw) = (25, 25);
-    assert_eq!(sim.spells.spl_book[0].kind(), Some(SpellKind::ForceBolt));
+    assert_eq!(sim.spells.spl_book[0].sp_id, ItemKindId::SPE_FORCE_BOLT);
 
     let cast_events = sim.step_player_action(ActionAst::Cast {
         spell_index: 0,
@@ -1110,7 +1110,7 @@ fn test_magic_spellcasting_and_mana() {
         .spells
         .spl_book
         .iter()
-        .any(|s| s.kind() == Some(SpellKind::CureLightWounds)));
+        .any(|s| s.sp_id == ItemKindId::SPE_HEALING));
 
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.hp = 5;
@@ -1119,7 +1119,7 @@ fn test_magic_spellcasting_and_mana() {
         .spells
         .spl_book
         .iter()
-        .position(|s| s.kind() == Some(SpellKind::CureLightWounds))
+        .position(|s| s.sp_id == ItemKindId::SPE_HEALING)
         .unwrap();
     let heal_events = sim.step_player_action(ActionAst::Cast {
         spell_index: heal_idx,
@@ -1127,7 +1127,7 @@ fn test_magic_spellcasting_and_mana() {
     });
     assert!(heal_events
         .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("wounds close"))));
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text == "You feel better.")));
     // Healed up to the elf Wizard's C starting maximum, 10 + 1.
     assert_eq!(sim.arena.actors.get(sim.player_id).unwrap().hp, 11);
     assert_eq!(sim.player_pw, 15);

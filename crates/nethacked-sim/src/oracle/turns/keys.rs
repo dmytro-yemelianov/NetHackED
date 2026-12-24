@@ -2,7 +2,8 @@
 //! answers C was given, as the engine's action.
 
 use nethacked_core::{ActionAst, GoldUse, RunMode};
-use nethacked_types::{Coord, Direction, RingHand, Tile};
+use nethacked_data::ItemKindId;
+use nethacked_types::{Coord, Direction, RingHand, Tile, COLNO, ROWNO};
 
 use super::magic_keys::{magic_command, zap_direction};
 use crate::world::SimulationWorld;
@@ -62,6 +63,8 @@ pub(super) enum Command {
     ToAstral,
     /// `#polyself` of the debug mode, which takes no time.
     Polyself,
+    /// `#wizcast` (C `dowizcast`) of the spell picked in its menu.
+    WizCast(ItemKindId),
     /// A command the engine does not have: C's function and the card that
     /// calls it ([`super::magic_keys`]).
     NotPorted(&'static str, &'static str),
@@ -70,7 +73,9 @@ pub(super) enum Command {
 /// The answers C was given in the group beside the first `yn`, which picks a command's object
 /// or its direction.
 pub(super) fn asked_replies(group: &[String]) -> Vec<String> {
-    const TAKES_ONE: [&str; 8] = [
+    const TAKES_ONE: [&str; 10] = [
+        "ext wizcast",
+        "key Z",
         "key d",
         "key a",
         "key o",
@@ -84,9 +89,12 @@ pub(super) fn asked_replies(group: &[String]) -> Vec<String> {
         true => 2, // the wand and its direction
         false => usize::from(group.iter().any(|g| TAKES_ONE.contains(&g.as_str()))),
     };
-    let answers = group
-        .iter()
-        .filter(|g| ["yn ", "pick ", "line "].iter().any(|p| g.starts_with(p)));
+    // the rows of `+`'s menus are picked by their words
+    let by_row = group.iter().any(|g| g == "key +" || g == "ext wizcast");
+    let answers = group.iter().filter(|g| {
+        let answers = ["yn ", "pick ", "line "].iter().any(|p| g.starts_with(p));
+        answers || by_row && g.starts_with("pickrow ")
+    });
     answers.skip(object).cloned().collect()
 }
 
@@ -141,7 +149,7 @@ fn action_of(
         "#" if !aimed(answers) => extended(answers)?,
         "o" | "c" | "#" | "^D" => at_direction(key, answers, hero)?,
         "q" if drinks_here(answers, world) => ActionAst::Quaff(None),
-        "E" | "w" | "t" | "a" | "q" | "r" | "e" | "d" | "z" | "P" => {
+        "E" | "w" | "t" | "a" | "q" | "r" | "e" | "d" | "z" | "P" | "W" => {
             item_action(key, answers, world)?
         }
         other => return Err(format!("key {other:?} has no action in replay_turns")),
@@ -209,7 +217,9 @@ pub(super) fn travel_picking(group: &[String]) -> bool {
 
 /// One of the cursor's keys in `group` picked its square.
 pub(super) fn picked(group: &[String]) -> bool {
-    group.iter().any(|g| PICK_KEYS.contains(&g.as_str()))
+    group
+        .iter()
+        .any(|g| g == "key \\e" || PICK_KEYS.contains(&g.as_str()))
 }
 
 /// The square C's cursor picked to teleport to, as an answer: the hero's after the command (the
@@ -217,6 +227,24 @@ pub(super) fn picked(group: &[String]) -> bool {
 pub(super) fn cursor_reply(exp: &SimulationWorld) -> String {
     let at = exp.hero_coord();
     format!("at {} {}", at.x, at.y)
+}
+
+/// The square the cursor's `keys` bring it to from `from`: a letter is a step, a capital eight.
+/// `None` when she gave it up.
+// C: getpos.c getpos
+pub(super) fn cursor_moved(from: Coord, keys: &[String]) -> Option<String> {
+    let (mut x, mut y) = (from.x as i64, from.y as i64);
+    for key in keys.iter().filter_map(|g| g.strip_prefix("key ")) {
+        let far = if key == key.to_lowercase() { 1 } else { 8 };
+        if key == "\\e" {
+            return None;
+        }
+        if let Some((_, (dx, dy))) = direction(&key.to_lowercase()) {
+            x = (x + dx * far).clamp(1, COLNO as i64 - 1);
+            y = (y + dy * far).clamp(0, ROWNO as i64 - 1);
+        }
+    }
+    Some(format!("at {x} {y}"))
 }
 
 /// The action of a group of `_`: travel to the square C's cursor picked, the hero's `u.tx`,
@@ -285,6 +313,7 @@ fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<A
     Ok(match key {
         "w" if letter(answers.first()) == Some('-') => ActionAst::WieldHands,
         "w" => ActionAst::Wield(item(letter(answers.first()))?),
+        "W" => ActionAst::Wear(item(letter(answers.first()))?),
         "a" => ActionAst::Apply(item(letter(answers.first()))?),
         "q" => ActionAst::Quaff(Some(item(letter(answers.first()))?)),
         "r" => ActionAst::Read(item(letter(answers.first()))?),

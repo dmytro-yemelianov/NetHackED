@@ -1,7 +1,7 @@
 //! The words of the questions of magic (spell.c, apply.c, read.c, pray.c,
 //! polyself.c, were.c, write.c, zap.c). The sim lane's (M7a).
 use crate::Messages;
-use nethacked_types::Locale;
+use nethacked_types::{Locale, Skill};
 
 impl Messages {
     /// C `spelleffects`: the line before `getpos` of a skilled ball.
@@ -73,6 +73,40 @@ impl Messages {
         match locale {
             Locale::En => "[sort spells]",
             Locale::Uk => "[сортувати закляття]",
+        }
+    }
+
+    /// C `dospellmenu`'s heading; four blanks stand for the letters.
+    pub fn spell_menu_heading(locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("    {:<20} Level {:<12} Fail Retention", "Name", "Category"),
+            Locale::Uk => format!("    {:<20} Рівень {:<11} Невд. Пам'ять", "Назва", "Школа"),
+        }
+    }
+
+    /// C `spelltypemnemonic`.
+    pub fn spell_type(skill: Skill, locale: Locale) -> &'static str {
+        let (en, uk) = match skill {
+            Skill::AttackSpell => ("attack", "напад"),
+            Skill::HealingSpell => ("healing", "зцілення"),
+            Skill::DivinationSpell => ("divination", "віщування"),
+            Skill::EnchantmentSpell => ("enchantment", "чари"),
+            Skill::ClericSpell => ("clerical", "жрецька"),
+            Skill::EscapeSpell => ("escape", "утеча"),
+            Skill::MatterSpell => ("matter", "матерія"),
+            _ => ("", ""),
+        };
+        match locale {
+            Locale::En => en,
+            Locale::Uk => uk,
+        }
+    }
+
+    /// C `spellretention` of a spell she forgot.
+    pub fn spell_gone(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "(gone)",
+            Locale::Uk => "(забуто)",
         }
     }
 

@@ -1,6 +1,7 @@
 //! The tactical policy: pet testing, Elbereth, lamps and the way down.
 
-use nethacked_core::{ActionAst, Direction, SpellKind};
+use nethacked_core::{ActionAst, Direction};
+use nethacked_data::ItemKindId;
 use nethacked_sim::{DoorState, SimulationWorld, Tile};
 use nethacked_types::ItemClass;
 
@@ -159,7 +160,7 @@ impl AgentPolicy for PetTesterTacticalPolicy {
 
         // 7. Tactical Combat: attack adjacent hostiles
         if let Some((dir, _)) = adj_hostile_dir {
-            if let Some(idx) = world.spells.position_of(&[SpellKind::ForceBolt]) {
+            if let Some(idx) = world.spells.position_of(&[ItemKindId::SPE_FORCE_BOLT]) {
                 if world.player_pw >= 7 {
                     return ActionAst::Cast {
                         spell_index: idx,
