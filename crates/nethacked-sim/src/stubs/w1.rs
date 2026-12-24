@@ -41,6 +41,12 @@ impl SimulationWorld {
         self.entered_stub("clear_bypasses");
     }
 
+    // C: zap.c:3431 weffects
+    // not ported: weffects (W1)
+    pub(crate) fn weffects(&mut self, _obj: ItemId, _events: &mut Vec<GameEvent>) {
+        self.entered_stub("weffects");
+    }
+
     // C: zap.c:1546 create_polymon
     // not ported: create_polymon (W1)
     pub(crate) fn create_polymon(

@@ -20,12 +20,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ## The plan's tree (M7a)
 
-243 functions on the cards' **Ports** lines, 14 ported; 47 calls their Rust does not make and no marker excuses (30 observable, the rest silent; silent ones in italics); 34 unported functions they reach (1,372 C lines), 0 of them without an owner.
+245 functions on the cards' **Ports** lines, 15 ported; 48 calls their Rust does not make and no marker excuses (31 observable, the rest silent; silent ones in italics); 34 unported functions they reach (1,372 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
 | M7 | 2 | 16 |
-| M7a card S1 | 1 | 207 |
+| M7a card W1 | 1 | 207 |
 | M7a card X2 | 6 | 154 |
 | M7b | 4 | 110 |
 | M7c | 4 | 312 |
@@ -307,70 +307,43 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### S1
 
-49 ports, 5 ported, 7 missing calls, 92 unported functions reached.
+48 ports, 4 ported, 6 missing calls, 73 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | spell.c `learn` | `useup`, `cursed_book`, `deadbook`, *`nomul`* |
 | spell.c `spelleffects_check` | `morehungry`, *`acurr`* |
-| zap.c `weffects` | `ubuzz` |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
 | cmd.c `cmdq_add_key` | 1 | `docast` | 17 | interface |
-| dig.c `zap_dig` | 1 | `weffects` | 207 | M7a card S1 |
 | invent.c `update_inventory` | 1 | `learn` | 29 | interface |
 | minion.c `free_emin` | 1 | `make_familiar` | 8 | M7 |
 | potion.c `make_deaf` | 1 | `healup` | 15 | M7a card Q1 |
 | potion.c `make_vomiting` | 1 | `healup` | 13 | M7a card Q1 |
 | rnd.c `rn2_on_display_rng` | 1 | `map_monst` | 4 | M8 |
-| zap.c `bhito` | 1 | `weffects` (callback) | 306 | M7a card W1 |
-| zap.c `zap_steed` | 1 | `weffects` | 55 | M7c |
-| zap.c `zapnodir` | 1 | `weffects` | 64 | M7a card W1 |
-| zap.c `zapsetup` | 1 | `weffects` | 4 | M7a card W1 |
-| zap.c `zapwrapup` | 1 | `weffects` | 7 | M7a card W1 |
 | zap.c `zapyourself` | 1 | `spelleffects` | 309 | M7a card W1 |
-| detect.c `findit` | 2 | `zapnodir` | 107 | M7a card W1 |
 | insight.c `ustatusline` | 2 | `zapyourself` | 88 | M8 |
-| invent.c `display_cinventory` | 2 | `bhito` | 28 | M7a card W1 |
-| mkobj.c `corpse_revive_type` | 2 | `bhito` | 12 | M7a card W1 |
 | polyself.c `polymon` | 2 | `zapyourself` | 337 | M7a card C1 |
 | polyself.c `polyself` | 2 | `zapyourself` | 263 | M7a card C1 |
 | polyself.c `ugolemeffects` | 2 | `zapyourself` | 29 | M7a card C1 |
 | potion.c `self_invis_message` | 2 | `zapyourself` | 8 | M7a card W1 |
-| read.c `litroom` | 2 | `zapnodir` | 145 | M7a card W1 |
 | read.c `unpunish` | 2 | `zapyourself` | 12 | M7a card W1 |
+| zap.c `bhito` | 2 | `zapyourself` | 306 | M7a card W1 |
 | zap.c `boxlock_invent` | 2 | `zapyourself` | 16 | M7a card W1 |
-| zap.c `cancel_item` | 2 | `bhito` | 124 | M7a card W1 |
 | zap.c `cancel_monst` | 2 | `zapyourself` | 66 | M7a card W1 |
-| zap.c `do_enlightenment_effect` | 2 | `zapnodir` | 8 | M7a card W1 |
-| zap.c `do_osshock` | 2 | `bhito` | 38 | M7a card W1 |
 | zap.c `lightdamage` | 2 | `zapyourself` | 31 | M7a card W1 |
-| zap.c `obj_shudders` | 2 | `bhito` | 22 | M7a card W1 |
-| zap.c `obj_unpolyable` | 2 | `bhito` | 6 | M7a card Q1 |
-| zap.c `poly_obj` | 2 | `bhito` | 288 | M7a card Q1 |
 | zap.c `probe_objchain` | 2 | `zapyourself` | 12 | M7a card W1 |
-| zap.c `revive_egg` | 2 | `bhito` | 10 | M7a card W1 |
-| zap.c `stone_to_flesh_obj` | 2 | `bhito` | 120 | M7a card W1 |
 | zap.c `unturn_you` | 2 | `zapyourself` | 11 | M7a card W1 |
-| apply.c `o_unleash` | 3 | `poly_obj` | 12 | M7a card Q1 |
-| apply.c `snuff_lit` | 3 | `litroom` | 18 | M7b |
-| artifact.c `permapoisoned` | 3 | `poly_obj` | 4 | M7a card P2 |
 | artifact.c `retouch_equipment` | 3 | `polymon` | 66 | M7b |
-| ball.c `move_bc` | 3 | `litroom` | 120 | M7a card W1 |
-| detect.c `findone` | 3 | `findit` (callback) | 88 | M7a card W1 |
 | hack.c `monst_to_any` | 3 | `polyself` | 6 | interface |
-| hack.c `obj_to_any` | 3 | `cancel_item` | 6 | interface |
-| insight.c `enlightenment` | 3 | `do_enlightenment_effect` | 81 | M8 |
-| invent.c `cinv_doname` | 3 | `display_cinventory` (callback) | 29 | M7a card W1 |
-| invent.c `invdisp_nothing` | 3 | `display_cinventory` | 16 | M7a card W1 |
+| invent.c `display_cinventory` | 3 | `bhito` | 28 | M7a card W1 |
 | light.c `del_light_source` | 3 | `polyself` | 40 | M7a card X2 |
 | light.c `new_light_source` | 3 | `polyself` | 4 | M7a card X2 |
 | makemon.c `mkclass_poly` | 3 | `polyself` | 30 | M7a card C1 |
+| mkobj.c `corpse_revive_type` | 3 | `bhito` | 12 | M7a card W1 |
 | mkobj.c `maybe_adjust_light` | 3 | `polyself` | 33 | M7 |
-| mkobj.c `replace_object` | 3 | `poly_obj` | 39 | M7a card Q1 |
 | mondata.c `name_to_monclass` | 3 | `polyself` | 87 | M7a card C1 |
-| pickup.c `allow_all` | 3 | `display_cinventory` (callback) | 4 | interface |
 | polyself.c `armor_to_dragon` | 3 | `polymon` | 42 | M7a card C1 |
 | polyself.c `break_armor` | 3 | `polymon` | 146 | M7a card C1 |
 | polyself.c `check_strangling` | 3 | `polymon` | 27 | M7a card C1 |
@@ -381,42 +354,51 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | polyself.c `skinback` | 3 | `polymon` | 16 | M7a card C1 |
 | polyself.c `uasmon_maxStr` | 3 | `polymon` | 43 | M7a card C1 |
 | polyself.c `uunstick` | 3 | `polymon` | 11 | M7a card C1 |
-| potion.c `impact_arti_light` | 3 | `litroom` | 27 | M7a card W1 |
 | potion.c `make_glib` | 3 | `polymon` | 8 | M7a card P1 |
 | steed.c `can_ride` | 3 | `polymon` | 6 | M7c |
 | steed.c `dismount_steed` | 3 | `polymon` | 247 | M7c |
-| timeout.c `kill_egg` | 3 | `poly_obj` | 5 | M7a card Q1 |
 | timeout.c `learn_egg_type` | 3 | `polymon` | 8 | M7a card C1 |
-| timeout.c `start_timer` | 3 | `cancel_item` | 46 | M7a card X2 |
-| uhitm.c `light_hits_gremlin` | 3 | `litroom` | 21 | M7a card W1 |
-| worn.c `bypass_obj` | 3 | `stone_to_flesh_obj` | 5 | M7a card W1 |
-| worn.c `wearmask_to_obj` | 3 | `poly_obj` | 9 | M7a card Q1 |
-| zap.c `blank_novel` | 3 | `cancel_item` | 10 | M7a card W1 |
+| zap.c `cancel_item` | 3 | `bhito` | 124 | M7a card W1 |
+| zap.c `do_osshock` | 3 | `bhito` | 38 | M7a card W1 |
+| zap.c `obj_shudders` | 3 | `bhito` | 22 | M7a card W1 |
+| zap.c `obj_unpolyable` | 3 | `bhito` | 6 | M7a card Q1 |
+| zap.c `poly_obj` | 3 | `bhito` | 288 | M7a card Q1 |
+| zap.c `revive_egg` | 3 | `bhito` | 10 | M7a card W1 |
+| zap.c `stone_to_flesh_obj` | 3 | `bhito` | 120 | M7a card W1 |
 | zap.c `unturn_dead` | 3 | `unturn_you` | 67 | M7a card W1 |
+| apply.c `o_unleash` | 4 | `poly_obj` | 12 | M7a card Q1 |
+| artifact.c `permapoisoned` | 4 | `poly_obj` | 4 | M7a card P2 |
 | attrib.c `redist_attr` | 4 | `newman` | 21 | M7a card C1 |
-| ball.c `bc_order` | 4 | `move_bc` | 18 | M7a card W1 |
-| detect.c `detect_obj_traps` | 4 | `findone` | 47 | M7a card W1 |
-| detect.c `foundone` | 4 | `findone` | 25 | M7a card W1 |
-| detect.c `sense_trap` | 4 | `findone` | 33 | M7a card W1 |
 | do_wear.c `Armor_gone` | 4 | `break_armor` | 22 | M7a card C1 |
+| hack.c `obj_to_any` | 4 | `cancel_item` | 6 | interface |
+| invent.c `cinv_doname` | 4 | `display_cinventory` (callback) | 29 | M7a card W1 |
+| invent.c `invdisp_nothing` | 4 | `display_cinventory` | 16 | M7a card W1 |
 | light.c `delete_ls` | 4 | `del_light_source` | 24 | M7a card X2 |
 | light.c `new_light_core` | 4 | `new_light_source` | 26 | M7a card X2 |
-| mkobj.c `extract_nexthere` | 4 | `replace_object` | 18 | interface |
+| mkobj.c `replace_object` | 4 | `poly_obj` | 39 | M7a card Q1 |
 | mondata.c `can_be_strangled` | 4 | `check_strangling` | 29 | M7a card C1 |
+| pickup.c `allow_all` | 4 | `display_cinventory` (callback) | 4 | interface |
 | polyself.c `dropp` | 4 | `break_armor` | 32 | M7a card C1 |
 | polyself.c `livelog_newform` | 4 | `newman` | 27 | M8 |
 | polyself.c `polysense` | 4 | `set_uasmon` | 26 | M7a card C1 |
-| potion.c `H2Opotion_dip` | 4 | `impact_arti_light` | 92 | M7a card Q1 |
 | role.c `character_race` | 4 | `uasmon_maxStr` | 9 | M7a card C1 |
-| timeout.c `insert_timer` | 4 | `start_timer` | 14 | M7a card X2 |
+| timeout.c `kill_egg` | 4 | `poly_obj` | 5 | M7a card Q1 |
+| timeout.c `start_timer` | 4 | `cancel_item` | 46 | M7a card X2 |
+| worn.c `bypass_obj` | 4 | `stone_to_flesh_obj` | 5 | M7a card W1 |
+| worn.c `wearmask_to_obj` | 4 | `poly_obj` | 9 | M7a card Q1 |
+| zap.c `blank_novel` | 4 | `cancel_item` | 10 | M7a card W1 |
+| mkobj.c `extract_nexthere` | 5 | `replace_object` | 18 | interface |
+| timeout.c `insert_timer` | 5 | `start_timer` | 14 | M7a card X2 |
 
 ### W1
 
-69 ports, 2 ported, 17 missing calls, 64 unported functions reached.
+72 ports, 4 ported, 19 missing calls, 66 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
+| zap.c `dozap` | `check_unpaid` |
 | zap.c `revive` | `Monnam`, `tamedog`, `wary_dog`, `add_to_minv`, `obj_extract_self`, `mongone`, `newcham`, `seemimic`, `shk_your`, `stolen_value`, `mon_adjust_speed`, *`free_omid`*, *`cant_revive`*, *`costly_spot`*, *`shop_keeper`*, *`get_container_location`*, *`get_obj_location`* |
+| zap.c `weffects` | `ubuzz` |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -425,6 +407,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | detect.c `reconstrain_map` | 1 | `do_mapping` | 7 | M7a card S1 |
 | detect.c `show_map_spot` | 1 | `do_mapping` | 48 | M7a card S1 |
 | detect.c `unconstrain_map` | 1 | `do_mapping` | 12 | M7a card S1 |
+| dig.c `zap_dig` | 1 | `weffects` | 207 | M7a card W1 |
 | hack.c `obj_to_any` | 1 | `cancel_item` | 6 | interface |
 | insight.c `enlightenment` | 1 | `do_enlightenment_effect` | 81 | M8 |
 | insight.c `mstatusline` | 1 | `probe_monster` | 124 | M8 |
@@ -445,6 +428,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | worn.c `clear_bypass` | 1 | `clear_bypasses` | 10 | interface |
 | zap.c `obj_unpolyable` | 1 | `bhito` | 6 | M7a card Q1 |
 | zap.c `poly_obj` | 1 | `bhito` | 288 | M7a card Q1 |
+| zap.c `zap_steed` | 1 | `weffects` | 55 | M7c |
 | apply.c `o_unleash` | 2 | `poly_obj` | 12 | M7a card Q1 |
 | artifact.c `permapoisoned` | 2 | `poly_obj` | 4 | M7a card P2 |
 | artifact.c `retouch_equipment` | 2 | `rehumanize` | 66 | M7b |
