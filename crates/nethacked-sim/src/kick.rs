@@ -79,11 +79,14 @@ impl SimulationWorld {
         let at = isok(u.x as i32 + dir.0, u.y as i32 + dir.1);
         // C dokick.c: gk.kickedloc, so that pets avoid the place
         (self.kickedloc, self.moveloop.kicked_now) = (at, true);
+        let swung = at.map(|at| GameEvent::KickSwung { at });
         if self.plight.uswallow {
+            events.extend(swung);
             self.kick_inside(events);
             return true;
         } else if self.plight.utrap != 0 && self.plight.utraptype == UTrapType::Pit {
             // must be Passes_walls
+            events.extend(swung);
             self.kick_says(KickLine::SideOfPit, events);
             return true;
         }
@@ -110,6 +113,7 @@ impl SimulationWorld {
             }
             return true; // a refusal gives the time back
         }
+        events.extend(swung);
         self.wake_nearby(false, events);
         events.extend(self.u_wipe_engr(2));
         self.kick_at(Aim { at, dir }, events);
