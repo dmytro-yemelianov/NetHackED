@@ -55,6 +55,12 @@ fn every_mcp_step_action_parses() {
             "STEP_ACTIONS entry {n} rejected"
         );
     }
+    for n in crate::mcp::TOOL_STEP_ACTIONS {
+        assert!(
+            parse_action(n, &p).is_ok(),
+            "TOOL_STEP_ACTIONS entry {n} rejected"
+        );
+    }
 }
 
 fn a() -> ActionArgs {

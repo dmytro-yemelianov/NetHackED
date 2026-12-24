@@ -96,6 +96,15 @@ pub const M6A_STEP_ACTIONS: &[&str] = &[
     "sit", "force", "loot", "quaff", "dip", "teleport", "overview", "annotate",
 ];
 
+/// The tools, scrolls, wands and doors, also in the schema enum: without
+/// `apply` and `read` a client that keeps to the schema cannot do the
+/// invocation. The item is `index`; the doors and `untrap` take a `direction`.
+#[rustfmt::skip]
+pub const TOOL_STEP_ACTIONS: &[&str] = &[
+    "apply", "read", "zap_selected", "rub", "drop", "engrave", "search",
+    "open_door", "close_door", "untrap",
+];
+
 /// The protocol versions `initialize` agrees to, the latest first; the last
 /// one is served over stdio only.
 pub const PROTOCOL_VERSIONS: &[&str] = &["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
@@ -237,13 +246,13 @@ fn tools_list() -> Value {
 fn step_tool() -> Value {
     json!({
         "name": "nethacked_step",
-        "description": "Execute a game action and return the next observation. 'sacrifice'/'eat'/'cast' and the equipment actions take an optional 'index' (the item); 'cast', 'throw' and 'fire' take a 'direction' (8 compass names). 'text' carries the rest: 'puton' left|right, 'takeoffall' item indices, 'wieldcount'/'quivercount' the count, 'throw' the shot limit, 'enhance' the skill (C name, e.g. 'long sword'). The M4 actions: 'drop_count' (index, text count), 'pickup_some' (text 'index:count ...'), 'call_type'/'name_item' (index, text name), 'call_floor' (text name; optional x and y together, the map square, else the hero's own), 'rename_discovery' (text 'row name': 'row' is the 'number' a row of nethacked_get_discoveries carries (the `\\` command's list), the type's place in C's disco[]: its class's base and the order in which you met it), 'adjust' (text 'from to [count]'). 'quiver' and 'quivercount' take 'index' or the 'expected_item' token. When the observation carries a 'question' (text, kind YesNo|YesNoQuit|Text|Menu|Position, rows, and heads: titles that stand before the row of their number, shown and never chosen; rows keep their order), nothing else is accepted: 'answer' takes 'text' (yesno: y or n, and q for YesNoQuit; text: the line; menu: row numbers from 0, each 'row' or 'row:count', empty for none; position: 'x,y') and 'answer_quit' leaves it (Escape). Dropping a thing in a shop asks the shopkeeper's offer (YesNoQuit): y sells it. The shop, travel and talk actions: 'chat' (direction), 'run' (direction), 'rush' (direction), 'runwest' and the other 'run<dir>' (shifted walk), 'travel' (x and y, the goal), 'retravel' (the last goal), 'inventorybill', and 'pay'. The terrain actions: 'sit', 'force' and 'teleport' take nothing; 'quaff' takes an optional 'index', and without it drinks from the fountain or sink underfoot; 'dip' takes 'index' (or 'text', an index with or without ':here', as in 'index:here') and dips that item into the feature underfoot. Dev mode only (NETHACKED_DEV=1) and not in the enum: 'stage' sets up a game state from a JSON object in 'stage' (see docs/workflow.md).",
+        "description": "Execute a game action and return the next observation. 'sacrifice'/'eat'/'cast' and the equipment actions take an optional 'index' (the item); 'cast', 'throw' and 'fire' take a 'direction' (8 compass names). 'text' carries the rest: 'puton' left|right, 'takeoffall' item indices, 'wieldcount'/'quivercount' the count, 'throw' the shot limit, 'enhance' the skill (C name, e.g. 'long sword'). The M4 actions: 'drop_count' (index, text count), 'pickup_some' (text 'index:count ...'), 'call_type'/'name_item' (index, text name), 'call_floor' (text name; optional x and y together, the map square, else the hero's own), 'rename_discovery' (text 'row name': 'row' is the 'number' a row of nethacked_get_discoveries carries (the `\\` command's list), the type's place in C's disco[]: its class's base and the order in which you met it), 'adjust' (text 'from to [count]'). 'quiver' and 'quivercount' take 'index' or the 'expected_item' token. When the observation carries a 'question' (text, kind YesNo|YesNoQuit|Text|Menu|Position, rows, and heads: titles that stand before the row of their number, shown and never chosen; rows keep their order), nothing else is accepted: 'answer' takes 'text' (yesno: y or n, and q for YesNoQuit; text: the line; menu: row numbers from 0, each 'row' or 'row:count', empty for none; position: 'x,y') and 'answer_quit' leaves it (Escape). Dropping a thing in a shop asks the shopkeeper's offer (YesNoQuit): y sells it. The shop, travel and talk actions: 'chat' (direction), 'run' (direction), 'rush' (direction), 'runwest' and the other 'run<dir>' (shifted walk), 'travel' (x and y, the goal), 'retravel' (the last goal), 'inventorybill', and 'pay'. The terrain actions: 'sit', 'force' and 'teleport' take nothing; 'quaff' takes an optional 'index', and without it drinks from the fountain or sink underfoot; 'dip' takes 'index' (or 'text', an index with or without ':here', as in 'index:here') and dips that item into the feature underfoot. The tools and doors: 'apply', 'read', 'rub' and 'drop' take 'index'; 'zap_selected' takes 'index' (the wand) and 'direction'; 'engrave' takes 'text' and writes it in the dust; 'search' takes nothing; 'open_door', 'close_door' and 'untrap' take a 'direction'. Dev mode only (NETHACKED_DEV=1) and not in the enum: 'stage' sets up a game state from a JSON object in 'stage' (see docs/workflow.md).",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "action": {
                     "type": "string",
-                    "enum": STEP_ACTIONS.iter().chain(M3_STEP_ACTIONS).chain(M4_STEP_ACTIONS).chain(M5C_STEP_ACTIONS).chain(M6A_STEP_ACTIONS).chain(crate::QUESTION_STEP_ACTIONS).collect::<Vec<_>>()
+                    "enum": STEP_ACTIONS.iter().chain(M3_STEP_ACTIONS).chain(M4_STEP_ACTIONS).chain(M5C_STEP_ACTIONS).chain(M6A_STEP_ACTIONS).chain(TOOL_STEP_ACTIONS).chain(crate::QUESTION_STEP_ACTIONS).collect::<Vec<_>>()
                 },
                 "index": { "type": "integer" },
                 "direction": { "type": "string" },
