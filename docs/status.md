@@ -13,7 +13,7 @@ The board of M6c is in the git history (`9fa47842`); its reports are in `~/.cach
 | X2 | sim | Sonnet | done | aa29f532 | wave 0, after X1; the rest of the state, the stubs |
 | O1 | oracle | Sonnet | done | a7df44f0 | wave 0; the kit and the scenes |
 | O2 | oracle | Sonnet | done | ba318bad | wave 0, after X2; the replay |
-| S1 | spells | Opus | running | | wave 1 |
+| S1 | spells | Opus | waits | | wave 1 |
 | P1 | gods | Opus | running | | wave 1 |
 | P2 | gods | Opus | waits | | wave 1, after P1 |
 | W1 | wands | Opus | running | | wave 1 |
