@@ -1,0 +1,16 @@
+; offer-fake-high: sacrifice: the plastic imitation on the own high altar (offer_fake_amulet)
+@turns
+@magic
+@want urge to return|thunderclap|mistake
+@nowizard
+@endgame
+yn-default n
+setup
+probe
+log on
+key #
+ext offer
+yn a
+repeat 2 key s
+log off
+probe
