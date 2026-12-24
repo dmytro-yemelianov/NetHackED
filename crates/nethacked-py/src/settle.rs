@@ -22,12 +22,7 @@ impl NetHackEDEnv {
     ) -> Result<(GameObservation, Vec<GameEvent>), String> {
         let chosen = matches!(
             action,
-            ActionAst::Ascend
-                | ActionAst::Quaff(None)
-                | ActionAst::Dip {
-                    into_water: None,
-                    ..
-                }
+            ActionAst::Ascend | ActionAst::Quaff(None) | ActionAst::Dip { potion: None, .. }
         );
         let mut observation = self.session.step(action)?;
         let mut events = self.session.last_events.clone();

@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 1216 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 437 unported functions remain, with 279 calls among them.
+- **Graph.** 1664 mechanics functions. 1217 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 436 unported functions remain, with 279 calls among them.
 - **Clusters.** Strongly connected parts first: 0 with more than one function ( functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B, M6B, M6C and M7A plans (below): at most 15 functions and 867 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6c, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -170,12 +170,12 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | Milestone | Clusters | Functions | C lines | Draws | Messages | by rows | by file | by area |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | M5 Living monsters | 3 | 7 | 257 | 6 | 9 | 0 | 2 | 1 |
-| M7 Content breadth | 20 | 143 | 10503 | 203 | 583 | 13 | 5 | 2 |
+| M7 Content breadth | 20 | 142 | 10430 | 203 | 578 | 13 | 5 | 2 |
 | M8 Text, flavor and meta | 9 | 52 | 3294 | 12 | 49 | 3 | 6 | 0 |
 | unassigned, first called from M7 | 4 | 40 | 2482 | 49 | 135 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 43 | 193 | 11123 | 137 | 445 | 0 | 0 | 0 |
-| all | 80 | 437 | 27778 | 407 | 1221 | | | |
+| all | 80 | 436 | 27705 | 407 | 1216 | | | |
 
 ## Calls against the milestone order
 
@@ -199,7 +199,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M7 — Content breadth
 
-20 clusters, 143 functions, 10503 C lines, 203 draws, 583 messages.
+20 clusters, 142 functions, 10430 C lines, 203 draws, 578 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
@@ -208,7 +208,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M7-03 | artifact.c: spec_applies, spec_abon, spec_dbon, Mb_hit, artifact_hit, arti_speak, Sting_effects, retouch_object, mkot_trap_warn | 692 | 18 | 39 | rows | hero: Magicbane special effects; hero: Artifact light / speaking; hero: Vorpal Blade / Tsurugi beheading; monsters-combat: Artifact special damage (Excalibur, Vorpal beheading, etc.); hero: Artifact to-hit (spec_abon); hero: Artifact damage bonus (spec_dbon) | U-01 |
 | M7-04 | artifact.c: doinvoke, nothing_special, invoke_healing, invoke_energy_boost, invoke_charge_obj, invoke_create_portal, invoke_create_ammo, invoke_banish, invoke_fling_poison, invoke_blinding_ray, arti_invoke_cost, arti_invoke; detect.c: furniture_detect, use_crystal_ball; read.c: litroom | 747 | 21 | 53 | rows | hero: #invoke; flow-ui: #invoke (M-i) | M8-01, U-01, U-02, U-03, U-04 |
 | M7-05 | timeout.c: vomiting_dialogue, hatch_egg, see_lamp_flicker, lantern_message, burn_object | 564 | 5 | 31 | rows | hero: Vomiting | U-01 |
-| M7-06 | attrib.c: uchangealign; pray.c: god_zaps_you, consume_offering, offer_different_alignment_altar, sacrifice_your_race, eval_offering, offer_corpse, can_pray, maybe_turn_mon_iter, doturn | 699 | 9 | 62 | rows | hero: Prayer timeout value and decay; hero: Prayer success depends on luck/alignment/anger; flow-ui: #turn (M-t); hero: Praying too soon: smiting / god anger; hero: Sacrifice value by corpse difficulty and age; hero: Cross-altar conversion; hero: Sacrifice reducing prayer timeout / luck gain; hero: Unicorn sacrifice; hero: Same-race sacrifice | - |
+| M7-06 | attrib.c: uchangealign; pray.c: god_zaps_you, consume_offering, offer_different_alignment_altar, sacrifice_your_race, eval_offering, offer_corpse, can_pray, maybe_turn_mon_iter | 626 | 9 | 57 | rows | hero: Prayer timeout value and decay; hero: Prayer success depends on luck/alignment/anger; hero: Praying too soon: smiting / god anger; hero: Sacrifice value by corpse difficulty and age; hero: Cross-altar conversion; hero: Sacrifice reducing prayer timeout / luck gain; hero: Unicorn sacrifice; hero: Same-race sacrifice | - |
 | M7-07 | spell.c: learn, rejectcasting, dowizcast, cast_chain_lightning, cast_protection, spell_backfire, throwspell, spellsortmenu, dovspell | 482 | 4 | 20 | rows | flow-ui: + showspells; hero: Learning from spellbooks (study time, difficulty, failure) | M8-01, U-01 |
 | M7-08 | apply.c: use_unicorn_horn; cmd.c: domonability; insight.c: youhiding; polyself.c: check_strangling, dobreathe, dospit, doremove, dospinweb, dosummon, dogaze, dohide, dopoly, domindblast; rnd.c: shuffle_int_array | 775 | 13 | 60 | rows | hero: Polyform abilities (#monster: breathe, spit, gaze, hide, summon, web, mind blast); flow-ui: #monster (M-m) | U-01 |
 | M7-09 | apply.c: use_tinning_kit; eat.c: cprefx, consume_tin, opentin, start_tin, edibility_prompts, use_tin_opener, floorfood | 698 | 9 | 33 | rows | hero: Tins (opening, contents, tinning kit); hero: Special corpse effects (lizard, acidic, newt Pw, wraith, nurse, mimic, stalker invis, cockatrice stoning, were) | U-01 |

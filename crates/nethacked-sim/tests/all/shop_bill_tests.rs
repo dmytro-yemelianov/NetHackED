@@ -441,8 +441,8 @@ fn excalibur_costs_more_than_the_sword_it_was() {
     let before = eshk(&base, shk).bill[0].price;
     let pack = base.arena.items_carried_by(hero);
     let dip = ActionAst::Dip {
-        item_index: pack.iter().position(|i| *i == sword).unwrap(),
-        into_water: None, // she is asked
+        item_index: Some(pack.iter().position(|i| *i == sword).unwrap()),
+        potion: None, // she is asked
     };
     let after = (0..400).find_map(|seed| {
         let mut w = base.clone();

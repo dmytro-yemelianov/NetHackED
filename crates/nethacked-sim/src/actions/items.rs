@@ -37,6 +37,42 @@ impl SimulationWorld {
         }
     }
 
+    /// The dip of a named object or of her hands (`item_index` `None`) into a
+    /// carried potion or, with no potion, what is underfoot.
+    // not ported: potion_dip but for water, and dipping her hands (Q1)
+    // C: part of potion.c dodip
+    pub(crate) fn dodip(
+        &mut self,
+        item_index: Option<usize>,
+        potion: Option<usize>,
+        menu: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let Some(item_index) = item_index else {
+            return;
+        };
+        let Some(potion) = potion else {
+            return self.dodip_here(item_index, menu, events);
+        };
+        if let Some(water) = self.water_of(potion) {
+            events.extend(self.handle_dip(item_index, water));
+        }
+    }
+
+    /// The water the carried potion at `index` holds, if it is water.
+    fn water_of(&self, index: usize) -> Option<WaterType> {
+        let id = *self.invent().get(index)?;
+        if self.otyp(id) != Some(K::POT_WATER) {
+            return None;
+        }
+        Some(match self.arena.items[id].buc {
+            Buc::Blessed => WaterType::Holy,
+            Buc::Cursed => WaterType::Unholy,
+            Buc::Uncursed => WaterType::Plain,
+        })
+    }
+
+    // not ported: H2Opotion_dip's useup of the potion (Q1)
     pub(crate) fn handle_dip(
         &mut self,
         item_index: usize,

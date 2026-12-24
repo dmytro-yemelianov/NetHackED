@@ -13,14 +13,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | done | 2228 | 1735 | 493 | 15,662 | 86 | 525 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 403 | 587 | 27,196 | 227 | 196 |
+| M7 | 990 | 404 | 586 | 27,163 | 226 | 197 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 34 |
 | ui | 1185 | 186 | 999 | 29,268 | 12 | 74 |
-| **all** | 5075 | 2756 | 2319 | 82,547 | 346 | 916 |
+| **all** | 5075 | 2757 | 2318 | 82,514 | 345 | 917 |
 
 ## The plan's tree (M7a)
 
-243 functions on the cards' **Ports** lines, 14 ported; 73 calls their Rust does not make and no marker excuses (46 observable, the rest silent; silent ones in italics); 34 unported functions they reach (1,372 C lines), 0 of them without an owner.
+243 functions on the cards' **Ports** lines, 15 ported; 72 calls their Rust does not make and no marker excuses (45 observable, the rest silent; silent ones in italics); 34 unported functions they reach (1,372 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -241,11 +241,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### Q1
 
-27 ports, 1 ported, 6 missing calls, 26 unported functions reached.
+27 ports, 1 ported, 5 missing calls, 26 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| potion.c `dodip` | `dipfountain`, `dipsink`, `floating_above`, `wash_hands`, `useup`, `water_damage` |
+| potion.c `dodip` | `dipfountain`, `dipsink`, `floating_above`, `wash_hands`, `useup` |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -278,7 +278,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### S1
 
-49 ports, 4 ported, 7 missing calls, 77 unported functions reached.
+49 ports, 5 ported, 7 missing calls, 77 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -452,7 +452,7 @@ Silent calls are in italics.
 | allmain.c `moveloop_preamble` | *`change_luck`*, *`initrack`* |
 | allmain.c `newgame` | `role_init` |
 | allmain.c `regen_hp` | *`is_pool`*, *`on_level`* |
-| apply.c `doapply` | *`is_art`*, `Blindf_off`, `Blindf_on`, `bagotricks`, `cursed`, `flip_coin`, `hornoplenty`, `unbless`, `use_magic_whistle`, `use_unicorn_horn` |
+| apply.c `doapply` | *`is_art`*, *`set_bknown`*, `Blindf_off`, `Blindf_on`, `bagotricks`, `cursed`, `flip_coin`, `hornoplenty`, `unbless`, `use_magic_whistle`, `use_unicorn_horn` |
 | apply.c `dorub` | `begin_burn` |
 | apply.c `flip_coin` | `splitobj` |
 | apply.c `use_bell` | *`On_stairs`*, *`nomul`*, `a_monnam`, `makemon`, `mkclass`, `mon_adjust_speed`, `obj_resists`, `useup` |
@@ -867,7 +867,7 @@ Silent calls are in italics.
 | pline.c `vpline` | *`isok`* |
 | polyself.c `polyman` | *`find_ac`*, *`find_delayed_killer`*, *`is_pool_or_lava`*, *`set_itimeout`*, *`set_utrap`*, *`sticks`*, `dealloc_killer`, `done`, `make_blinded`, `spoteffects`, `unmul`, `untwoweapon` |
 | polyself.c `polymon` | *`Mgender`*, *`attacktype`*, *`defended`*, *`find_ac`*, *`golemhp`*, *`is_home_elemental`*, *`is_pool_or_lava`*, *`poly_when_stoned`*, *`set_itimeout`*, *`sticks`*, `Monnam`, `Some_Monnam`, `encumber_msg`, `exercise`, `expels`, `hideunder`, `instapetrify`, `make_blinded`, `make_sick`, `make_slimed`, `make_stoned`, `mon_nam`, `set_ustuck`, `spoteffects`, `unmul` |
-| potion.c `dodip` | `dipfountain`, `dipsink`, `floating_above`, `useup`, `wash_hands`, `water_damage` |
+| potion.c `dodip` | `dipfountain`, `dipsink`, `floating_above`, `useup`, `wash_hands` |
 | potion.c `dodrink` | *`objdescr_is`*, `djinni_from_bottle`, `remove_worn_item`, `splitobj` |
 | potion.c `dopotion` | `trycall`, `useup` |
 | potion.c `itimeout_incr` | *`itimeout`* |

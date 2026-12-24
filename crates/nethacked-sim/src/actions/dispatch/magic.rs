@@ -39,14 +39,17 @@ impl SimulationWorld {
             // C apply.c doapply
             ActionAst::Apply(_) if self.check_capacity(events) => {}
             ActionAst::Apply(idx) => events.extend(self.handle_apply(idx)),
-            ActionAst::Dip {
-                item_index,
-                into_water: Some(water),
-            } => events.extend(self.handle_dip(item_index, water)),
-            ActionAst::Dip {
-                item_index,
-                into_water: None,
-            } => self.dodip_here(item_index, menu, events),
+            ActionAst::Dip { item_index, potion } => self.dodip(item_index, potion, menu, events),
+            // not ported: spelleffects, dojump, dovspell (S1), doturn,
+            // dosacrifice's floorfood (P2), doengrave with an object (G1),
+            // do_break_wand (W1)
+            ActionAst::CastAt { .. }
+            | ActionAst::Jump
+            | ActionAst::KnownSpells
+            | ActionAst::TurnUndead
+            | ActionAst::OfferHere
+            | ActionAst::EngraveWith { .. }
+            | ActionAst::BreakWand(_) => {}
             other => debug_assert!(false, "{other:?} is not a magic command"),
         }
     }

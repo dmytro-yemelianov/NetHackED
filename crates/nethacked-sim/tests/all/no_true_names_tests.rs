@@ -172,9 +172,16 @@ fn put_on(item: usize) -> ActionAst {
 }
 
 fn dip(t: &mut Trial, into_water: WaterType) {
-    t.on(|item_index| ActionAst::Dip {
-        item_index,
-        into_water: Some(into_water),
+    let buc = match into_water {
+        WaterType::Holy => Buc::Blessed,
+        WaterType::Unholy => Buc::Cursed,
+        WaterType::Plain => Buc::Uncursed,
+    };
+    let water = t.carry(K::POT_WATER, buc);
+    let potion = Some(index(&t.w, water));
+    t.on(|item| ActionAst::Dip {
+        item_index: Some(item),
+        potion,
     });
 }
 

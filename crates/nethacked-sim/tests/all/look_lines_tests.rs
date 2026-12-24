@@ -32,14 +32,17 @@ fn apply(w: &mut SimulationWorld, id: ItemId) -> Vec<String> {
 }
 
 fn dip(w: &mut SimulationWorld, id: ItemId, into_water: WaterType) -> Vec<String> {
-    let item_index = index(w, id);
-    act(
+    let source = water_potion(w, into_water);
+    let (item_index, potion) = (index(w, id), index(w, source));
+    let said = act(
         w,
         ActionAst::Dip {
-            item_index,
-            into_water: Some(into_water),
+            item_index: Some(item_index),
+            potion: Some(potion),
         },
-    )
+    );
+    w.arena.destroy_item(source);
+    said
 }
 
 #[test]
@@ -354,4 +357,18 @@ fn the_lines_are_ukrainian_too() {
     };
     let who = w.tobjnam_observe(lamp, None);
     assert_eq!(act(&mut w, put), [format!("{who}: це не контейнер.")]);
+}
+
+/// A carried potion of `water`, to dip into.
+fn water_potion(w: &mut SimulationWorld, water: nethacked_types::WaterType) -> ItemId {
+    let buc = match water {
+        nethacked_types::WaterType::Holy => nethacked_types::Buc::Blessed,
+        nethacked_types::WaterType::Unholy => nethacked_types::Buc::Cursed,
+        nethacked_types::WaterType::Plain => nethacked_types::Buc::Uncursed,
+    };
+    w.arena.spawn_item(nethacked_data::create_item_record(
+        nethacked_data::ItemKindId::POT_WATER,
+        nethacked_arena::ItemLocation::CarriedBy(w.player_id),
+        buc,
+    ))
 }

@@ -4,7 +4,7 @@
 //! (`tests/fixtures/t19/*.jsonl`, written before the move).
 
 use nethacked_arena::ItemId;
-use nethacked_core::{ActionAst as A, EngravingMedium, GoldUse, Reply, WaterType};
+use nethacked_core::{ActionAst as A, EngravingMedium, GoldUse, Reply};
 use nethacked_sim::question::PendingQuestion;
 use nethacked_sim::SimulationWorld;
 use nethacked_types::{Coord, Direction as D, RingHand, Skill};
@@ -27,8 +27,8 @@ fn every_action(world: &SimulationWorld, item: ItemId) -> Vec<A> {
         A::Wear(5),
         A::Remove(6),
         A::Dip {
-            item_index: 1,
-            into_water: Some(WaterType::Holy),
+            item_index: Some(1),
+            potion: Some(2),
         },
         A::PutInContainer {
             item_index: 2,
@@ -179,6 +179,17 @@ fn every_action(world: &SimulationWorld, item: ItemId) -> Vec<A> {
         A::Annotate,
         A::Loot,
         A::Tip,
+        // M7a
+        A::CastAt { spell_index: 1, at },
+        A::TurnUndead,
+        A::Jump,
+        A::KnownSpells,
+        A::OfferHere,
+        A::EngraveWith {
+            item_index: 2,
+            text: "Elbereth".into(),
+        },
+        A::BreakWand(3),
     ]
 }
 
@@ -255,6 +266,13 @@ fn variant(action: &A) -> usize {
         A::Annotate => 66,
         A::Loot => 67,
         A::Tip => 68,
+        A::CastAt { .. } => 69,
+        A::TurnUndead => 70,
+        A::Jump => 71,
+        A::KnownSpells => 72,
+        A::OfferHere => 73,
+        A::EngraveWith { .. } => 74,
+        A::BreakWand(_) => 75,
     }
 }
 
@@ -286,6 +304,7 @@ fn question(q: &PendingQuestion) -> usize {
         PendingQuestion::Loot(_) => 21,
         PendingQuestion::Charge(_) => 22,
         PendingQuestion::Tip(_) => 23,
+        PendingQuestion::Magic(_) => 24,
     }
 }
 
@@ -308,8 +327,8 @@ fn the_json_of_every_action_is_what_it_was() {
     let item = serde_json::from_str(r#"{"idx":10,"version":1}"#).unwrap();
     let actions = every_action(&world, item);
     let seen: std::collections::BTreeSet<_> = actions.iter().map(variant).collect();
-    assert_eq!(seen.len(), 69, "an action is missing from the list");
-    assert_eq!(seen.last(), Some(&68));
+    assert_eq!(seen.len(), 76, "an action is missing from the list");
+    assert_eq!(seen.last(), Some(&75));
     let want: Vec<&str> = ACTIONS.lines().collect();
     assert_eq!(actions.len(), want.len());
     for (action, line) in actions.iter().zip(&want) {
@@ -325,11 +344,11 @@ fn the_json_of_every_pending_question_is_what_it_was_alone_and_in_a_save() {
     let lines: Vec<&str> = QUESTIONS.lines().collect();
     assert_eq!(
         lines.len(),
-        29,
+        30,
         "lift, identify (two), wish (two), call (two), climb, attack, monster (three), \
          pay for damage, pay, sell, priest, position, \
          trap, fountain, lock, untrap, direction, teleport, music (two), candle, loot, \
-         charge, tip"
+         charge, tip, magic"
     );
     let mut seen = std::collections::BTreeSet::new();
     for line in lines {
@@ -345,7 +364,7 @@ fn the_json_of_every_pending_question_is_what_it_was_alone_and_in_a_save() {
         let back: SimulationWorld = serde_json::from_str(&save).unwrap();
         assert_eq!(back.pending, world.pending);
     }
-    assert_eq!(seen.len(), 23, "a question is missing from the fixture");
+    assert_eq!(seen.len(), 24, "a question is missing from the fixture");
     world.pending = None;
     assert!(serde_json::to_string(&world)
         .unwrap()

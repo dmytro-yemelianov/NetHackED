@@ -4,6 +4,7 @@
 #[path = "support/one_hero.rs"]
 mod one_hero;
 
+use nethacked_core::{ActionAst, Reply};
 use nethacked_data::{ItemKindId, RoleId, Ruleset};
 use nethacked_sim::spell::{SpellKnowledge, KEEN};
 use nethacked_sim::{CharacterConfig, ObjectTimerKind, ObjectTimerTarget, SimulationWorld};
@@ -101,4 +102,24 @@ fn an_engraving_keeps_cs_record() {
         ("Hel o", "Hello")
     );
     assert_eq!((e.engr_time, e.eread, e.erevealed), (7, false, false));
+}
+
+/// A question of magic shows C's words, takes only its kind of answer, and the
+/// dip takes a potion's index.
+// C: spell.c study_book
+#[test]
+fn a_question_of_magic_waits_for_its_kind_of_answer() {
+    use nethacked_sim::question::{MagicAsk, QuestionKind};
+    let mut w = wizard();
+    let text = "Refresh your memory anyway?";
+    let book = nethacked_arena::ItemId::default();
+    w.ask_magic(MagicAsk::RefreshSpell { book }, text.into(), Vec::new());
+    assert_eq!(w.pending_question().unwrap().kind, QuestionKind::YesNo);
+    w.step_player_action(ActionAst::Answer(Reply::Text("x".into())));
+    assert_eq!(loaded(&w).pending_question().unwrap().text, text);
+    w.step_player_action(ActionAst::Answer(Reply::No));
+    assert!(w.pending_question().is_none());
+    w.ask_spell_list();
+    let menu = w.pending_question().unwrap();
+    assert_eq!(menu.rows.last().unwrap().text, "[sort spells]");
 }
