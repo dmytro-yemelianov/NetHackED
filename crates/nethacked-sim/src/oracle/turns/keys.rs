@@ -58,7 +58,10 @@ pub(super) enum Command {
 /// or its direction.
 pub(super) fn asked_replies(group: &[String]) -> Vec<String> {
     const TAKES_ONE: [&str; 6] = ["key d", "key a", "key o", "key c", "ext dip", "ext untrap"];
-    let object = usize::from(group.iter().any(|g| TAKES_ONE.contains(&g.as_str())));
+    let object = match group.iter().any(|g| g == "key z") {
+        true => 2, // the wand and its direction
+        false => usize::from(group.iter().any(|g| TAKES_ONE.contains(&g.as_str()))),
+    };
     let answers = group
         .iter()
         .filter(|g| ["yn ", "pick ", "line "].iter().any(|p| g.starts_with(p)));
@@ -80,13 +83,7 @@ pub(super) fn shop_reply<'a>(
             });
         }
         // C takes `a` only where it offers "all"
-        Some(PendingQuestion::Lock(_) | PendingQuestion::Sell(_)) => return yes_no_quit(answers),
-        Some(PendingQuestion::Music(q)) if q.stage != MusicStage::Tune => {
-            return yes_no_quit(answers)
-        }
-        Some(PendingQuestion::Untrap(q)) if !matches!(q.stage, UntrapStage::Tool { .. }) => {
-            return yes_no_quit(answers)
-        }
+        Some(q) if asks_ynq(q) => return yes_no_quit(answers),
         Some(PendingQuestion::Monster(MonsterQuestion {
             kind: QuestionKind::Text,
             ..
@@ -126,6 +123,16 @@ pub(super) fn shop_reply<'a>(
     let picked = |(_, r): &(usize, &QuestionRow)| letters.contains(r.letter);
     let rows = q.rows.iter().enumerate().filter(picked);
     Some(Reply::Picks(rows.map(|(i, _)| (i, 0)).collect()))
+}
+
+/// Whether C asks this with `ynq` or `ynaq`.
+fn asks_ynq(q: &PendingQuestion) -> bool {
+    match q {
+        PendingQuestion::Lock(_) | PendingQuestion::Sell(_) | PendingQuestion::PayDamage(_) => true,
+        PendingQuestion::Music(q) => q.stage != MusicStage::Tune,
+        PendingQuestion::Untrap(q) => !matches!(q.stage, UntrapStage::Tool { .. }),
+        _ => false,
+    }
 }
 
 /// C `ynq`'s answer, where `a` is "all".
@@ -355,16 +362,17 @@ fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<A
             hand: ring_finger(letter(answers.get(1))),
         },
         "d" => ActionAst::Drop(item(letter(answers.first()))?),
-        // C `getdir`'s up and down have no action
         "z" => ActionAst::ZapSelectedWand {
             item_index: item(letter(answers.first()))? as u32,
             expected_item: None,
             dir: (answers.get(1).and_then(|a| a.strip_prefix("yn ")))
                 .and_then(|key| match key {
                     "." => Some(Direction::None), // at herself
+                    "<" => Some(Direction::Up),
+                    ">" => Some(Direction::Down),
                     key => direction(key).map(|(dir, _)| dir),
                 })
-                .ok_or("key \"z\" up or down has no action in replay_turns")?,
+                .ok_or("key \"z\" without a direction")?,
             energy: nethacked_core::energy::NORMAL_SPEED,
         },
         "t" => ActionAst::Throw {

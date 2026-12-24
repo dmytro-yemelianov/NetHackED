@@ -4,6 +4,7 @@
 
 mod arrival; // what the hero is told when she comes to a level (M6b C3)
 mod bill; // the shop bill and its prices (B1)
+mod bridge; // the drawbridge and who stands there (M6c B1)
 mod cast; // a monster's spells
 mod chat; // the hero's running and travel, #chat and the level's sounds (R1, C1)
 mod chest_trap; // a trapped box (M6a T4)
@@ -53,6 +54,7 @@ mod wizard; // the Wizard of Yendor and those who curse the hero
 
 pub use bill::pay::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
 pub use bill::{ForYou, Honorific, PriceFor, UsageFee};
+pub use bridge::{BridgeFate, BridgeSound};
 pub use cast::{CastLine, InsectsSeen, SpellAim};
 pub use chat::{LevelSound, MonDoes, MonSays, VaultSound};
 pub use chest_trap::{ChestLine, GasLook, LuckyTrap};

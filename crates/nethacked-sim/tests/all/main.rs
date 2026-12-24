@@ -37,6 +37,7 @@ mod discoveries_tests;
 mod dochug_tests;
 mod dogmove_tests;
 mod door_diagonal_tests;
+mod drawbridge_tests;
 mod drop_line_tests;
 mod e1_teleport_tests;
 mod elements_tests;

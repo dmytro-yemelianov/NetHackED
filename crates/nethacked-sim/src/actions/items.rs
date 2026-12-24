@@ -163,8 +163,8 @@ impl SimulationWorld {
         }
     }
 
-    // not modelled: what the force bolt spell breaks on its way, `destroy_drawbridge` in zap_map and
-    // `doorlock` in bhit (M7)
+    // not modelled: the rest of what the force bolt spell does on its way: the range and the damage
+    // of C's weffects, `doorlock` in bhit and the pile it flies over (M7)
     pub(crate) fn handle_cast(&mut self, spell_index: usize, dir: Direction) -> Vec<GameEvent> {
         let mut events = Vec::new();
         let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
@@ -188,13 +188,12 @@ impl SimulationWorld {
                 self.player_pw -= cost;
                 match spell {
                     SpellKind::ForceBolt | SpellKind::MagicMissile => {
-                        let path = trace_beam_path(&self.level, player.coord, dir, 6);
-                        events.push(GameEvent::BeamPropagated { path: path.clone() });
-                        let spell_damage = if spell == SpellKind::ForceBolt {
-                            18
+                        let (path, spell_damage) = if spell == SpellKind::ForceBolt {
+                            (self.force_bolt_path(dir, &mut events), 18)
                         } else {
-                            14
+                            (trace_beam_path(&self.level, player.coord, dir, 6), 14)
                         };
+                        events.push(GameEvent::BeamPropagated { path: path.clone() });
                         for coord in path {
                             if let Some(target_id) = self.actor_at(coord) {
                                 if target_id != self.player_id {

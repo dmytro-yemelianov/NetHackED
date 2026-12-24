@@ -18,20 +18,14 @@ pub enum Disclosure {
     /// A wand of create monster was zapped (`zapnodir`): the caller makes
     /// the monsters and spends the hero's time.
     CreateMonster,
-    /// A wand of striking hit the monster here (`bhitm`).
-    Struck(Coord),
     /// The monster here took another form (`bhitm`).
     Polymorphed(Coord),
-    /// A wand of opening or locking hit the monster here (`bhitm`): the
-    /// caller does what it does to the trap there.
-    OpensOrLocks(Coord),
-    /// A wand of striking broke the closed door here (`bhit`).
-    DoorBroken(Coord),
-    /// A wand of striking destroyed a drawbridge, whose span or portcullis this is (`zap_map`).
-    DrawbridgeDestroyed(Coord),
     /// A ray of cold passed the water, the lava or the ice here: the caller
     /// does what `zap_over_floor` does to it.
     Froze(Coord),
+    /// The hero's wand of opening, locking or striking flies, or goes up or
+    /// down (`weffects`): the caller does all of it.
+    Immediate,
     /// The hero zapped inside an engulfer (`weffects` with `u.uswallow`):
     /// the caller does what the wand does to it.
     Engulfer,

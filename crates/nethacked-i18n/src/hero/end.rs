@@ -252,4 +252,13 @@ const KILLERS: &[(&str, &str)] = &[
     ("sitting on an iron spike", "сидіння на залізному шипі"),
     ("sitting in lava", "сидіння в лаві"),
     ("sitting on lava", "сидіння на лаві"),
+    ("falling drawbridge", "підйомний міст, що падає"),
+    ("closing drawbridge", "підйомний міст, що зачиняється"),
+    ("exploding drawbridge", "вибух підйомного мосту"),
+    ("collapsing drawbridge", "підйомний міст, що валиться"),
+    (
+        "crushed to death underneath a drawbridge",
+        "розчавлений підйомним мостом",
+    ),
+    ("fell from a drawbridge", "падіння з підйомного мосту"),
 ];

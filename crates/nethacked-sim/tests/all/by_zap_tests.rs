@@ -15,14 +15,13 @@ mod one_hero;
 #[path = "support/turn.rs"]
 mod turn;
 
-const HERO: Coord = Coord::new_unchecked(20, 10);
-const NEXT: Coord = Coord::new_unchecked(21, 10);
-/// One square past the path of `zap`, the last that striking comes to.
-/// not modelled: bhit's own range (M7)
+pub(super) const HERO: Coord = Coord::new_unchecked(20, 10);
+pub(super) const NEXT: Coord = Coord::new_unchecked(21, 10);
+/// The nearest range of `bhit`, 6, does not reach it; the seed of `hero` does.
 const DOOR: Coord = Coord::new_unchecked(27, 10);
 
 /// A Valkyrie, who knows no wand, alone in an open room with an empty pack.
-fn hero() -> SimulationWorld {
+pub(super) fn hero() -> SimulationWorld {
     let config = CharacterConfig {
         role: RoleId::Valkyrie,
         ..Default::default()
@@ -41,7 +40,7 @@ fn hero() -> SimulationWorld {
 }
 
 /// A carried wand of four charges; the hero has looked at it or not.
-fn wand(w: &mut SimulationWorld, kind: K, dknown: bool) -> ItemId {
+pub(super) fn wand(w: &mut SimulationWorld, kind: K, dknown: bool) -> ItemId {
     let at = ItemLocation::CarriedBy(w.player_id);
     let mut item = w
         .ruleset
@@ -52,7 +51,7 @@ fn wand(w: &mut SimulationWorld, kind: K, dknown: bool) -> ItemId {
     w.arena.spawn_item(item)
 }
 
-fn zap(w: &mut SimulationWorld, id: ItemId, dir: Direction) -> Vec<GameEvent> {
+pub(super) fn zap(w: &mut SimulationWorld, id: ItemId, dir: Direction) -> Vec<GameEvent> {
     let carried = w.arena.items_carried_by(w.player_id);
     let index = carried.iter().position(|c| *c == id).unwrap();
     w.step_player_action(ActionAst::ZapSelectedWand {
@@ -202,7 +201,7 @@ fn a_breaking_door_is_seen_or_heard() {
 fn a_destroyed_drawbridge_teaches_even_the_blind() {
     let mut w = hero();
     let id = wand(&mut w, K::WAN_STRIKING, true);
-    w.level.set_tile(NEXT, Tile::drawbridge_of(true, 3));
+    drawbridge(&mut w, NEXT, true);
     blind(&mut w);
     let urexp = w.progress.urexp;
     zap(&mut w, id, Direction::East);
@@ -212,7 +211,7 @@ fn a_destroyed_drawbridge_teaches_even_the_blind() {
 }
 
 /// The bridge on `span`, down if `open`, with its portcullis `gate` to the east of it.
-fn drawbridge(w: &mut SimulationWorld, span: Coord, open: bool) -> Coord {
+pub(super) fn drawbridge(w: &mut SimulationWorld, span: Coord, open: bool) -> Coord {
     let gate = span.step(Direction::East).unwrap();
     let state = DoorState::NoDoor;
     let wall = match open {
@@ -269,17 +268,23 @@ fn a_bolt_breaks_a_drawbridge_at_its_span_or_its_portcullis() {
             Direction::NorthEast,
         ),
     ] {
-        let mut w = hero();
-        let id = wand(&mut w, K::WAN_STRIKING, true);
-        let gate = drawbridge(&mut w, span, open);
-        let mon = target(&mut w);
-        let past = gate.step(dir).unwrap();
-        w.arena.actors[mon].coord = past;
-        zap(&mut w, id, dir);
-        assert_eq!(*w.level.get_tile(span), Tile::Moat, "{open} {span:?}");
-        assert!(matches!(w.level.get_tile(gate), Tile::Door { .. }));
-        assert!(w.oc_name_known(K::WAN_STRIKING));
-        assert!(w.arena.actors[mon].hp < 500, "{open} {span:?}");
+        // the debris takes the bolt with it (explode.c scatter moves bhitpos), and it may miss
+        let mut struck = 0;
+        for seed in 0..40 {
+            let mut w = hero();
+            w.rng = ChaCha8Rng::seed_from_u64(seed);
+            let id = wand(&mut w, K::WAN_STRIKING, true);
+            let gate = drawbridge(&mut w, span, open);
+            let mon = target(&mut w);
+            let past = gate.step(dir).unwrap();
+            w.arena.actors[mon].coord = past;
+            zap(&mut w, id, dir);
+            assert_eq!(*w.level.get_tile(span), Tile::Moat, "{open} {span:?}");
+            assert!(matches!(w.level.get_tile(gate), Tile::Door { .. }));
+            assert!(w.oc_name_known(K::WAN_STRIKING));
+            struck += u32::from(w.arena.actors[mon].hp < 500);
+        }
+        assert!(struck > 0, "{open} {span:?}");
     }
 }
 
@@ -327,7 +332,7 @@ fn a_bolt_flies_on_through_the_doors_it_breaks() {
 fn a_boulder_goes_down_with_the_drawbridge() {
     let mut w = hero();
     let id = wand(&mut w, K::WAN_STRIKING, true);
-    w.level.set_tile(NEXT, Tile::drawbridge_of(true, 3));
+    drawbridge(&mut w, NEXT, true);
     let floor = ItemLocation::Floor(NEXT);
     let boulder = w
         .ruleset

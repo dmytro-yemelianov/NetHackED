@@ -139,7 +139,7 @@ fn every_new_trace_replays_without_a_panic() {
 
 /// The traces that agree with C to their end, and how many commands that is.
 #[rustfmt::skip]
-const WHOLE: [(&str, usize); 33] = [
+const WHOLE: [(&str, usize); 34] = [
     ("run-bigG", 8),
     ("run-shift", 8),
     ("shop-dwarf", 40),
@@ -161,6 +161,7 @@ const WHOLE: [(&str, usize); 33] = [
     ("shop-potion", 11),
     ("shop-ring", 11),
     ("shop-scroll", 11),
+    ("shop-striking", 16),
     ("shop-sell", 13),
     ("shop-tool", 11),
     ("shop-useup-break", 10),
@@ -178,7 +179,7 @@ const WHOLE: [(&str, usize); 33] = [
 /// Of each other trace: the commands that agree with C, what is at the first that does not (the
 /// stub it entered, or a part of the difference's text), and who owns it.
 #[rustfmt::skip]
-const STOPS: [(&str, usize, &str, &str); 13] = [
+const STOPS: [(&str, usize, &str, &str); 12] = [
     ("level-door-01", 0, "\"^V\"", "M8: the debug mode, whose key ^V asks for a level"),
     ("level-door-02", 0, "\"^V\"", "M8: the debug mode, whose key ^V asks for a level"),
     ("level-door-03", 0, "\"^V\"", "M8: the debug mode, whose key ^V asks for a level"),
@@ -186,10 +187,9 @@ const STOPS: [(&str, usize, &str, &str); 13] = [
     ("level-plain-02", 0, "\"^V\"", "M8: the debug mode, whose key ^V asks for a level"),
     ("level-plain-03", 0, "\"^V\"", "M8: the debug mode, whose key ^V asks for a level"),
     ("shop-pay-leave", 8, "effects/tele.rs", "M8: the debug mode, in which every scroll of teleportation asks where"),
-    ("shop-striking", 7, "weffects", "M7: the wand of striking at a door"),
     ("shop-teleport", 8, "effects/tele.rs", "M8: the debug mode, in which every scroll of teleportation asks where"),
     ("shop-useup-quaff", 8, "peffect_healing", "M7: the potion of healing"),
-    ("shop-useup-zap", 8, "up or down", "M7: a zap downwards"),
+    ("shop-useup-zap", 8, "check_unpaid_usage shk.c:5721", "M7: a ray, whose route draws outside the tape"),
     ("temple-cross", 8, "13 draws", "M8: the bones of the hero"),
     ("vault-fred", 39, "newsym", "M8: the impossible() of C for a square off the map"),
 ];

@@ -21,7 +21,7 @@ mod walk;
 use walk::{at, drop_at, give, room, spawn, HERO};
 
 /// The traces that agree with C to the end.
-const WHOLE: [&str; 32] = [
+const WHOLE: [&str; 36] = [
     "mu-bugle",
     "mu-confused-flute",
     "mu-confused-horn",
@@ -47,21 +47,17 @@ const WHOLE: [&str; 32] = [
     "mu-horn-tooled",
     "mu-unchanging-twice",
     "tune-deaf",
+    "tune-known",
     "tune-long",
+    "tune-lowercase",
+    "tune-right-close",
     "tune-right-far",
+    "tune-right-open",
     "tune-wrong-both",
     "tune-wrong-far",
     "tune-wrong-gears",
     "tune-wrong-none",
     "tune-wrong-tumblers",
-];
-
-/// The right tune by the bridge: compared up to the bridge's own card.
-const TO_THE_BRIDGE: [(&str, &str); 4] = [
-    ("tune-known", "open_drawbridge"),
-    ("tune-lowercase", "open_drawbridge"),
-    ("tune-right-close", "close_drawbridge"),
-    ("tune-right-open", "open_drawbridge"),
 ];
 
 /// The scenes ran without hunger (`lib/band.lua`'s `nh.debug_flags`); their
@@ -79,13 +75,6 @@ fn the_traces_of_music_replay_whole() {
         let end = (r.difference.as_ref().map(|d| d.text.clone())).or(r.stopped.clone());
         if end.is_some() || r.agreed != r.played {
             bad.push(format!("{name}: {} agreed, {end:?}", r.agreed));
-        }
-    }
-    for (name, stub) in TO_THE_BRIDGE {
-        let r = replay(name);
-        let d = r.difference.as_ref();
-        if d.and_then(|d| d.stub) != Some(stub) {
-            bad.push(format!("{name}: {} agreed, {:?}", r.agreed, d));
         }
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));

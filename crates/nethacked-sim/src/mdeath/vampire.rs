@@ -246,8 +246,9 @@ impl SimulationWorld {
     }
 
     /// C `is_pool_or_lava(x, y)`.
+    // C: dbridge.c is_pool_or_lava
     pub(crate) fn is_pool_or_lava(&self, at: Coord) -> bool {
-        self.is_pool(at) || matches!(self.level.get_tile(at), Tile::Lava)
+        self.is_pool(at) || self.level.get_tile(at).is_lava()
     }
 
     /// C `valid_vampshiftform(base, form)`: `form` is a shape a vampire of

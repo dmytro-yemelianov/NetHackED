@@ -186,6 +186,7 @@ impl SimulationWorld {
         let hpinc = self.newhp_at(level);
         let (hp, max) = self.uhp();
         self.set_uhp(hp + hpinc, max + hpinc);
+        self.plight.uhppeak = self.plight.uhppeak.max(max + hpinc); // setuhpmax
         let eninc = self.newpw_at(level) as u32;
         self.player_max_pw += eninc;
         self.player_pw += eninc;

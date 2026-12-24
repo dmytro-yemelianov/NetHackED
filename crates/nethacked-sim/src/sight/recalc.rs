@@ -52,6 +52,18 @@ impl SimulationWorld {
         };
     }
 
+    /// C's `viz_array` as it is now, for [`Self::viz_array_stands`].
+    pub(crate) fn viz_array(&self) -> Vision {
+        (*self.view()).clone()
+    }
+
+    /// The terrain changed, or the hero moved, but C has not looked round:
+    /// `view`, from before, stays what `cansee` and `canseemon` read.
+    pub(crate) fn viz_array_stands(&mut self, view: Vision) {
+        self.vision = view;
+        self.vision.computed_for = Some(self.view_key());
+    }
+
     /// A restored game's view: a full recalculation is due (restore.c
     /// `dorecover`), and until it comes the readers have the view as it is.
     // C: restore.c dorecover

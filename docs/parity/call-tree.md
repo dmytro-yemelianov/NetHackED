@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1700 | 528 | 18,190 | 58 | 504 |
+| done | 2228 | 1701 | 527 | 18,176 | 55 | 503 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
-| M6c | 72 | 55 | 17 | 608 | 2 | 25 |
-| M7 | 990 | 386 | 604 | 26,986 | 262 | 189 |
+| M6c | 72 | 69 | 3 | 79 | 1 | 28 |
+| M7 | 990 | 387 | 603 | 27,020 | 251 | 195 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 34 |
 | ui | 1185 | 185 | 1000 | 29,480 | 9 | 73 |
-| **all** | 5075 | 2689 | 2386 | 85,606 | 352 | 884 |
+| **all** | 5075 | 2705 | 2370 | 85,097 | 337 | 892 |
 
 ## The plan's tree (M6c)
 
-63 functions on the cards' **Ports** lines, 26 ported; 29 calls their Rust does not make and no marker excuses (7 observable, the rest silent; silent ones in italics); 11 unported functions they reach (287 C lines), 0 of them without an owner.
+63 functions on the cards' **Ports** lines, 41 ported; 30 calls their Rust does not make and no marker excuses (6 observable, the rest silent; silent ones in italics); 11 unported functions they reach (287 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -31,12 +31,15 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### B1
 
-18 ports, 2 ported, 8 missing calls, 2 unported functions reached.
+18 ports, 17 ported, 9 missing calls, 2 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| dbridge.c `destroy_drawbridge` | `spoteffects`, `minliquid`, *`is_pool`*, *`on_level`*, *`t_at`*, *`does_block`*, *`unblock_point`* |
-| dbridge.c `is_pool_or_lava` | *`is_lava`* |
+| dbridge.c `close_drawbridge` | *`t_at`* |
+| dbridge.c `destroy_drawbridge` | *`on_level`*, *`t_at`*, *`does_block`*, *`unblock_point`* |
+| dbridge.c `e_jumps` | `E_phrase` |
+| dbridge.c `e_survives_at` | *`on_level`* |
+| dbridge.c `open_drawbridge` | *`on_level`*, *`t_at`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -56,7 +59,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### R1
 
-8 ports, 2 ported, 8 missing calls, 19 unported functions reached.
+8 ports, 2 ported, 8 missing calls, 2 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -65,29 +68,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
-| dbridge.c `open_drawbridge` | 1 | `openone` | 43 | M6c card B1 |
 | invent.c `update_inventory` | 1 | `use_candle` | 29 | interface |
 | light.c `obj_merge_light_sources` | 1 | `use_candle` | 15 | M7 |
-| dbridge.c `do_entity` | 2 | `open_drawbridge` | 206 | M6c card B1 |
-| dbridge.c `nokiller` | 2 | `open_drawbridge` | 7 | M6c card B1 |
-| dbridge.c `set_entity` | 2 | `open_drawbridge` | 9 | M6c card B1 |
-| engrave.c `del_engr_at` | 2 | `open_drawbridge` | 7 | M7 |
-| invent.c `delallobj` | 2 | `open_drawbridge` | 14 | M6c card B1 |
-| dbridge.c `E_phrase` | 3 | `do_entity` | 14 | M6c card B1 |
-| dbridge.c `automiss` | 3 | `do_entity` | 5 | M6c card B1 |
-| dbridge.c `e_at` | 3 | `do_entity` | 16 | M6c card B1 |
-| dbridge.c `e_died` | 3 | `do_entity` | 79 | M6c card B1 |
-| dbridge.c `e_jumps` | 3 | `do_entity` | 21 | M6c card B1 |
-| dbridge.c `e_missed` | 3 | `do_entity` | 30 | M6c card B1 |
-| dbridge.c `e_nam` | 3 | `do_entity` | 4 | M6c card B1 |
-| dbridge.c `e_survives_at` | 3 | `do_entity` | 20 | M6c card B1 |
-| dbridge.c `m_to_e` | 3 | `nokiller` | 15 | M6c card B1 |
-| dbridge.c `u_to_e` | 3 | `set_entity` | 7 | M6c card B1 |
-| read.c `unpunish` | 3 | `delallobj` | 12 | M7 |
 
 ### U1
 
-13 ports, 12 ported, 5 missing calls, 20 unported functions reached.
+13 ports, 12 ported, 5 missing calls, 2 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -97,26 +83,8 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
-| dbridge.c `close_drawbridge` | 1 | `do_play_instrument` | 60 | M6c card B1 |
-| dbridge.c `open_drawbridge` | 1 | `do_play_instrument` | 43 | M6c card B1 |
 | insight.c `record_achievement` | 1 | `do_play_instrument` | 66 | M8 |
 | pray.c `desecrate_altar` | 1 | `do_earthquake` | 23 | M7 |
-| dbridge.c `do_entity` | 2 | `close_drawbridge` | 206 | M6c card B1 |
-| dbridge.c `nokiller` | 2 | `close_drawbridge` | 7 | M6c card B1 |
-| dbridge.c `set_entity` | 2 | `close_drawbridge` | 9 | M6c card B1 |
-| engrave.c `del_engr_at` | 2 | `close_drawbridge` | 7 | M7 |
-| invent.c `delallobj` | 2 | `close_drawbridge` | 14 | M6c card B1 |
-| dbridge.c `E_phrase` | 3 | `do_entity` | 14 | M6c card B1 |
-| dbridge.c `automiss` | 3 | `do_entity` | 5 | M6c card B1 |
-| dbridge.c `e_at` | 3 | `do_entity` | 16 | M6c card B1 |
-| dbridge.c `e_died` | 3 | `do_entity` | 79 | M6c card B1 |
-| dbridge.c `e_jumps` | 3 | `do_entity` | 21 | M6c card B1 |
-| dbridge.c `e_missed` | 3 | `do_entity` | 30 | M6c card B1 |
-| dbridge.c `e_nam` | 3 | `do_entity` | 4 | M6c card B1 |
-| dbridge.c `e_survives_at` | 3 | `do_entity` | 20 | M6c card B1 |
-| dbridge.c `m_to_e` | 3 | `nokiller` | 15 | M6c card B1 |
-| dbridge.c `u_to_e` | 3 | `set_entity` | 7 | M6c card B1 |
-| read.c `unpunish` | 3 | `delallobj` | 12 | M7 |
 
 ### W1
 
@@ -175,13 +143,17 @@ Silent calls are in italics.
 | cmd.c `movecmd` | `dodown` (table), `doup` (table) |
 | cmd.c `rhack` | *`set_occupation`* |
 | cmd.c `set_occupation` | *`timed_occupation` (callback)* |
-| dbridge.c `destroy_drawbridge` | *`does_block`*, *`is_pool`*, *`on_level`*, *`t_at`*, *`unblock_point`*, `minliquid`, `spoteffects` |
+| dbridge.c `close_drawbridge` | *`t_at`* |
+| dbridge.c `destroy_drawbridge` | *`does_block`*, *`on_level`*, *`t_at`*, *`unblock_point`* |
+| dbridge.c `e_jumps` | `E_phrase` |
+| dbridge.c `e_survives_at` | *`on_level`* |
+| dbridge.c `is_drawbridge_wall` | *`isok`* |
 | dbridge.c `is_ice` | *`isok`* |
 | dbridge.c `is_lava` | *`isok`* |
 | dbridge.c `is_moat` | *`isok`*, *`on_level`* |
 | dbridge.c `is_pool` | *`isok`* |
-| dbridge.c `is_pool_or_lava` | *`is_lava`* |
 | dbridge.c `is_waterwall` | *`isok`* |
+| dbridge.c `open_drawbridge` | *`on_level`*, *`t_at`* |
 | detect.c `cvt_sdoor_to_door` | *`on_level`* |
 | detect.c `dosearch` | `dosearch0` |
 | detect.c `dosearch0` | *`t_at`* |
@@ -491,16 +463,13 @@ Silent calls are in italics.
 | muse.c `find_defensive` | *`on_level`* |
 | muse.c `find_offensive` | *`mon_knows_traps`*, *`noteleport_level`*, *`on_level`* |
 | muse.c `hero_behind_chokepoint` | *`xytodir`* |
-| muse.c `mbhit` | *`find_drawbridge`*, `destroy_drawbridge` |
 | muse.c `mloot_container` | *`weight`* |
 | muse.c `mon_likes_objpile_at` | *`isok`* |
 | muse.c `munslime` | *`attacktype_fordmg`* |
 | muse.c `rnd_defensive_item` | *`attacktype`* |
 | muse.c `rnd_misc_item` | *`attacktype`* |
 | muse.c `rnd_offensive_item` | *`attacktype`* |
-| muse.c `use_defensive` | `bhito` (callback) |
 | muse.c `use_misc` | *`ledger_no`*, *`on_level`* |
-| muse.c `use_offensive` | `bhito` (callback) |
 | muse.c `you_aggravate` | *`In_hell`*, *`In_mines`*, *`on_level`* |
 | music.c `do_earthquake` | *`altarmask_at`* |
 | music.c `do_play_instrument` | *`can_blow`*, *`is_drawbridge_wall`*, *`on_level`* |
@@ -744,9 +713,9 @@ Silent calls are in italics.
 | worn.c `setnotworn` | *`is_art`* |
 | worn.c `setworn` | *`is_art`* |
 | worn.c `update_mon_extrinsics` | *`is_art`* |
-| zap.c `bhit` | *`In_hell`*, *`In_mines`*, *`costly_spot`*, *`is_pool_or_lava`*, *`on_level`*, *`sobj_at`*, *`t_at`*, `doorlock`, `ship_object`, `test_move` |
-| zap.c `bhitm` | *`adjalign`*, *`find_mac`*, *`m_is_steadfast`*, *`resists_drli`*, *`which_armor`*, `abuse_dog`, `healmon`, `killed`, `mcureblindness`, `mdrop_obj`, `mhurtle`, `miss`, `mon_set_minvis`, `monflee`, `monhp_per_lvl`, `newcham`, `newexplevel`, `seemimic`, `set_mimic_sym`, `sleep_monst`, `slept_monst`, `that_is_a_mimic`, `u_teleport_mon` |
-| zap.c `bhito` | *`get_obj_location`*, *`set_cknown_lknown`*, `Monnam`, `Tobjnam`, `break_statue`, `breaks`, `cxname_singular`, `drain_item`, `exercise`, `fracture_rock`, `hero_breaks`, `hideunder`, `learnwand`, `maybe_unhide_at`, `noname_monnam`, `observe_object`, `revive`, `rloco`, `xname` |
+| zap.c `bhit` | *`In_hell`*, *`In_mines`*, *`costly_spot`*, *`is_pool_or_lava`*, *`on_level`*, *`sobj_at`*, *`t_at`*, `ship_object`, `test_move` |
+| zap.c `bhitm` | *`adjalign`*, *`m_is_steadfast`*, *`resists_drli`*, *`which_armor`*, `abuse_dog`, `healmon`, `killed`, `mcureblindness`, `mdrop_obj`, `mhurtle`, `mon_set_minvis`, `monflee`, `monhp_per_lvl`, `newcham`, `newexplevel`, `set_mimic_sym`, `sleep_monst`, `slept_monst`, `that_is_a_mimic`, `u_teleport_mon` |
+| zap.c `bhitpile` | `maybe_unhide_at` |
 | zap.c `boomhit` | *`In_hell`*, *`In_mines`*, *`on_level`*, *`xytodir`*, `throwit_mon_hit` |
 | zap.c `break_statue` | *`adjalign`*, `activate_statue_trap` |
 | zap.c `dobuzz` | *`on_level`*, *`xytodir`* |
@@ -757,8 +726,9 @@ Silent calls are in italics.
 | zap.c `montraits` | *`dmgtype`*, *`get_mtraits`*, *`neweshk`*, `restore_cham` |
 | zap.c `release_hold` | *`dmgtype_fromattack`*, *`sticks`*, `set_ustuck`, `unstuck` |
 | zap.c `revive` | *`cant_revive`*, *`free_omid`*, *`get_container_location`*, *`get_obj_location`*, `Monnam`, `add_to_minv`, `mon_adjust_speed`, `mongone`, `newcham`, `obj_extract_self`, `seemimic`, `tamedog`, `wary_dog` |
-| zap.c `weffects` | `bhito` (callback), `ubuzz` |
-| zap.c `zap_map` | *`Invocation_lev`*, *`cvt_sdoor_to_door`*, *`on_level`*, *`recalc_block_point`*, *`t_at`*, *`unblock_point`*, `draft_message`, `force_decor`, `make_engr_at`, `random_engraving`, `trapname`, `wipe_engr_at` |
+| zap.c `weffects` | `ubuzz` |
+| zap.c `zap_map` | *`Invocation_lev`*, *`cvt_sdoor_to_door`*, *`db_under_typ`*, *`on_level`*, *`recalc_block_point`*, *`t_at`*, *`unblock_point`*, `draft_message`, `force_decor`, `make_engr_at`, `random_engraving`, `trapname`, `wipe_engr_at` |
 | zap.c `zap_over_floor` | *`on_level`*, *`t_at`* |
-| zap.c `zapyourself` | *`incr_itimeout`*, `bhito`, `done`, `exercise`, `explode`, `fall_asleep`, `fix_petrification`, `flashburn`, `losexp`, `merged`, `polyself`, `speed_up`, `tele`, `u_slow_down`, `yname` |
+| zap.c `zap_updown` | *`db_under_typ`*, *`hard_helmet`*, *`is_ice`*, *`is_lava`*, *`is_pool`*, *`on_level`*, *`t_at`*, *`update_mapseen_for`*, `closeholdingtrap`, `dotrap`, `hideunder`, `losehp`, `mksobj_at`, `ok_to_quest`, `openfallingtrap`, `openholdingtrap`, `stackobj`, `zap_map` |
+| zap.c `zapyourself` | *`incr_itimeout`*, `done`, `exercise`, `explode`, `fall_asleep`, `fix_petrification`, `flashburn`, `losexp`, `merged`, `polyself`, `speed_up`, `tele`, `u_slow_down`, `yname` |
 | zap.c `zombie_can_dig` | *`isok`*, *`t_at`* |
