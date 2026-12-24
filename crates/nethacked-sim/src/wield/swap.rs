@@ -171,6 +171,12 @@ impl SimulationWorld {
         self.uprop(Prop::Glib).intrinsic & TIMEOUT != 0
     }
 
+    /// C `make_glib(xtime)`: "slippery fingers" for so many turns, or no more.
+    // C: potion.c make_glib
+    pub(crate) fn make_glib(&mut self, xtime: i32, _events: &mut [GameEvent]) {
+        self.set_itimeout(Prop::Glib, i64::from(xtime));
+    }
+
     fn item_buc(&self, id: ItemId) -> Buc {
         self.arena.items.get(id).map_or(Buc::Uncursed, |i| i.buc)
     }

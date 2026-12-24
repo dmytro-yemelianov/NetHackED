@@ -1,7 +1,7 @@
 //! The stubs that card P2 of M7 ports (the plan's Stubs table).
 
 use nethacked_arena::ItemId;
-use nethacked_types::Coord;
+use nethacked_types::{Alignment, Coord};
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
@@ -16,7 +16,7 @@ impl SimulationWorld {
 
     // C: pray.c:704 angrygods
     // not ported: angrygods (P2)
-    pub(crate) fn angrygods(&mut self, _resp_god: i8, _events: &mut Vec<GameEvent>) {
+    pub(crate) fn angrygods(&mut self, _resp_god: Alignment, _events: &mut Vec<GameEvent>) {
         self.entered_stub("angrygods");
     }
 
@@ -56,7 +56,7 @@ impl SimulationWorld {
 
     // C: pray.c:1436 gods_upset
     // not ported: gods_upset (P2)
-    pub(crate) fn gods_upset(&mut self, _g_align: i8, _events: &mut Vec<GameEvent>) {
+    pub(crate) fn gods_upset(&mut self, _g_align: Alignment, _events: &mut Vec<GameEvent>) {
         self.entered_stub("gods_upset");
     }
 

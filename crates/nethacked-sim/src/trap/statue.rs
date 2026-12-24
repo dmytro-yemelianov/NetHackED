@@ -25,7 +25,6 @@ pub(crate) enum Animate {
     /// Somebody tries to destroy the statue.
     Shatter,
     /// The stone to flesh spell hits it.
-    #[allow(dead_code)] // zap.c stone_to_flesh_obj's (M7)
     Spell,
 }
 

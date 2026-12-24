@@ -20,6 +20,8 @@ pub mod monnam;
 mod monster_lines;
 pub mod naming;
 pub use naming::NameWhat;
+pub use religion::glow::{AltarWater, GlowingRing, HeroGlow};
+pub use religion::prayer::{Contentment, PrayerLine, ProgressGift};
 pub mod objnam;
 mod pager;
 mod religion;
@@ -715,72 +717,6 @@ impl Messages {
         match locale {
             Locale::En => "Nothing happens. The wand is empty!",
             Locale::Uk => "Нічого не відбувається. Жезл порожній!",
-        }
-    }
-
-    pub fn holy_water_consecrated(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "A flash of divine light consecrates your water into Holy Water!",
-            Locale::Uk => {
-                "Спалах божественного світла освячує вашу воду, перетворюючи її на Святу Воду!"
-            }
-        }
-    }
-
-    pub fn prayer_timeout(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You pray too soon! A cloud of brimstone appears, and you are struck by celestial lightning!",
-            Locale::Uk => "Ви молитеся занадто рано! З'являється хмара сірки, і вас вражає небесна блискавка!",
-        }
-    }
-
-    pub fn prayer_coaligned(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You feel devoutly reconciled with your god! You are fully healed.",
-            Locale::Uk => {
-                "Ви відчуваєте благоговійне примирення зі своїм божеством! Ви повністю зцілені."
-            }
-        }
-    }
-
-    pub fn prayer_neutral(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You feel a soothing warmth envelop you. You recover health.",
-            Locale::Uk => {
-                "Ви відчуваєте, як вас огортає заспокійливе тепло. Здоров'я відновлюється."
-            }
-        }
-    }
-
-    pub fn prayer_wrath(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "The altar shudders violently! A voice thunders: 'Infidel!' Divine lightning strikes you!",
-            Locale::Uk => "Вівтар шалено здригається! Громовий голос гукає: «Невірний!» Вас вражає божественна блискавка!",
-        }
-    }
-
-    pub fn prayer_high_altar_coaligned(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You kneel before the High Altar of your deity on the Astral Plane. The presence of divinity hums with eternal power.",
-            Locale::Uk => "Ви стаєте на коліна перед Високим Вівтарем вашого божества на Астральному Плані. Присутність божества пульсує вічною силою.",
-        }
-    }
-
-    pub fn prayer_high_altar_foreign(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You sense intense celestial fury radiating from this foreign High Altar!",
-            Locale::Uk => "Ви відчуваєте шалену небесну лють, що випромінюється від цього чужого Високого Вівтаря!",
-        }
-    }
-
-    pub fn prayer_general(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => {
-                "You pray to the gods of the dungeon. A harmonious chime echoes in the distance."
-            }
-            Locale::Uk => {
-                "Ви молитеся до богів підземелля. Вдалині відлунює гармонійний передзвін."
-            }
         }
     }
 
@@ -1561,8 +1497,6 @@ mod tests {
         assert!(Messages::attack_hit("Варвар", "гоблін", 12, Locale::Uk).contains("12 шкоди"));
         assert!(Messages::drawbridge_falls(false, None, Locale::Uk).contains("ідйомний міст"));
         assert!(Messages::vorpal_decapitate("Дракон", Locale::Uk).contains("Гостросічний меч"));
-        assert!(Messages::prayer_timeout(Locale::Uk).contains("блискавка"));
-        assert!(Messages::prayer_coaligned(Locale::Uk).contains("примирення"));
         assert_eq!(
             Messages::nothing_to_pickup(Locale::Uk),
             "Тут немає нічого, що можна підібрати."

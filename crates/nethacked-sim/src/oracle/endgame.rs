@@ -36,8 +36,8 @@ pub(super) fn endgame_line(w: &mut SimulationWorld, line: &StateLine) -> Option<
     Some(base)
 }
 
-/// `level begin` of a Plane: the hero is there, and not on a level of the main dungeon as the
-/// other levels of a trace are.
+/// `level begin` of a Plane or of Gehennom: the hero is there, and not on a level of the main
+/// dungeon as the other levels of a trace are.
 pub(super) fn on_a_plane(w: &mut SimulationWorld, begin: &StateLine) {
     let (dnum, dlevel) = (int(&begin.fields, "dnum"), int(&begin.fields, "dlevel"));
     let endgame = i64::from(w.dungeon.topology.astral_level.dnum);
@@ -46,6 +46,9 @@ pub(super) fn on_a_plane(w: &mut SimulationWorld, begin: &StateLine) {
         w.depth = dlevel as usize;
         // C: mkmaze.c fixup_special; no line of these traces tells it
         w.level.flags.hero_memory = !(w.is_waterlevel() || w.is_airlevel());
+    } else if dnum == BranchId::Gehennom as i64 {
+        w.current_branch = BranchId::Gehennom;
+        w.depth = dlevel as usize;
     }
 }
 

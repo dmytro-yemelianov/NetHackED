@@ -336,8 +336,7 @@ impl SimulationWorld {
 
     /// C `region_safety()`: a prayer takes the hero out of the gas, or the gas
     /// from her.
-    #[allow(dead_code)] // prayer calls it (M7)
-                        // C: region.c region_safety
+    // C: region.c region_safety
     pub(crate) fn region_safety(&mut self, events: &mut Vec<GameEvent>) {
         let (mut n, mut r) = (0, None);
         for (i, reg) in self.gas_round_hero() {

@@ -168,8 +168,10 @@ impl SimulationWorld {
             let Some(item) = w.arena.items.get(id) else {
                 return true;
             };
-            if mask.intersects(WornMask::W_WEAPONS) {
-                // The weapon slots leave through their own drop paths.
+            let dragged = WornMask::W_BALL.0 | WornMask::W_CHAIN.0;
+            if mask.intersects(WornMask(WornMask::W_WEAPONS.0 | dragged)) {
+                // The weapon slots leave through their own drop paths, and the
+                // ball and chain lie on the floor.
                 return false;
             }
             item.location != ItemLocation::CarriedBy(player) || !w.wearslot(id).intersects(mask)

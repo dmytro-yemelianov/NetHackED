@@ -33,7 +33,7 @@ impl SimulationWorld {
                 text: nethacked_i18n::Messages::never_mind(self.locale).into(),
             }),
             ActionAst::Wish(wish_str) => events.extend(self.handle_wish(wish_str)),
-            ActionAst::Pray => events.extend(self.handle_pray()),
+            ActionAst::Pray => self.dopray(events),
             ActionAst::Sacrifice(idx) => events.extend(self.handle_sacrifice(idx)),
             ActionAst::Rub(idx) => events.extend(self.handle_rub(idx)),
             // C apply.c doapply

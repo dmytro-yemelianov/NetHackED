@@ -9,7 +9,7 @@ use nethacked_i18n::monnam::{
     x_monnam, Article, SUPPRESS_HALLUCINATION, SUPPRESS_INVISIBLE, SUPPRESS_IT, SUPPRESS_NAME,
     SUPPRESS_SADDLE,
 };
-use nethacked_i18n::Messages;
+use nethacked_i18n::{Messages, PrayerLine};
 use nethacked_types::Locale;
 use serde::{Deserialize, Serialize};
 
@@ -42,6 +42,8 @@ pub enum NoMoveMsg {
     PullFree,
     /// trap.c trapeffect_landmine: "The explosion awakens you!"
     ExplosionAwakens,
+    /// pray.c dopray: "You finish your prayer."
+    FinishPrayer,
 }
 
 /// What C's one `ga.afternmv` runs when the helplessness ends, beside the
@@ -70,6 +72,7 @@ impl NoMoveMsg {
             NoMoveMsg::RegainComposure => Messages::regain_composure(locale),
             NoMoveMsg::PullFree => Messages::pull_free(locale),
             NoMoveMsg::ExplosionAwakens => Messages::explosion_awakens(locale),
+            NoMoveMsg::FinishPrayer => PrayerLine::FinishPrayer.text(locale),
         }
     }
 }
@@ -127,6 +130,8 @@ pub enum MultiReason {
     StuckInAWeb,
     /// timeout.c do_storms.
     HidingFromThunderstorm,
+    /// pray.c dopray.
+    Praying,
     /// uhitm.c dynamic_multi_reason: the text names the monster.
     Dynamic(DynamicReason),
 }
@@ -155,6 +160,7 @@ impl MultiReason {
             MultiReason::ScaredByRattling => "scared by rattling",
             MultiReason::StuckInAWeb => "stuck in a spider web",
             MultiReason::HidingFromThunderstorm => "hiding from thunderstorm",
+            MultiReason::Praying => "praying",
             MultiReason::Dynamic(why) => &why.text,
         }
     }
@@ -233,6 +239,7 @@ impl SimulationWorld {
     /// C `nomul(-turns)` with its `nomovemsg` and `multi_reason`: the
     /// helplessness replaces the one under way.
     pub(crate) fn nomul_helpless(&mut self, turns: u32, msg: NoMoveMsg, why: MultiReason) {
+        self.gods.uinvulnerable = false;
         self.hero.afflictions.transient.helpless = turns;
         self.moveloop.multi = 0;
         self.moveloop.can_move_again = false;
@@ -252,6 +259,7 @@ impl SimulationWorld {
         let helpless = &mut self.hero.afflictions.transient.helpless;
         if *helpless <= turns {
             *helpless = turns;
+            self.gods.uinvulnerable = false;
             (ml.multi, ml.interrupted, ml.usleep) = (0, true, 0);
             if turns == 0 {
                 ml.multi_reason = None;
@@ -338,12 +346,12 @@ impl SimulationWorld {
         }
     }
 
-    fn run_after(&mut self, after: AfterNmv, events: &mut [GameEvent]) {
+    fn run_after(&mut self, after: AfterNmv, events: &mut Vec<GameEvent>) {
         match after {
             AfterNmv::HearAgain => self.hear_again(events),
-            // not ported: prayer_done (P1), eatmdone and Finish_digestion (M7);
-            // none is set
-            AfterNmv::PrayerDone | AfterNmv::Eatmdone | AfterNmv::FinishDigestion => {}
+            AfterNmv::PrayerDone => self.prayer_done(events),
+            // not ported: eatmdone and Finish_digestion (M7); neither is set
+            AfterNmv::Eatmdone | AfterNmv::FinishDigestion => {}
         }
     }
 

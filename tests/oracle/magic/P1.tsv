@@ -1,133 +1,133 @@
-angry-black	differs Draw	0
-angry-die	differs Draw	0
-angry-displeased	differs Draw	0
-angry-lesson	differs Draw	0
-angry-other-altar	differs Draw	0
-angry-punish	differs Draw	0
-angry-zap	differs Draw	0
-angry-zap-armor	differs Draw	0
-angry-zap-disint	differs Draw	0
-angry-zap-engulfed	differs Draw	0
-angry-zap-reflect	differs Draw	0
-angry-zap-shirt	differs Draw	0
-angry-zap-shock	differs Draw	0
-pray-blind	differs Draw	0
-pray-collapsing	differs Draw	0
-pray-confused	differs Draw	0
-pray-cross-altar-01	differs Draw	0
-pray-cross-altar-02	differs Draw	0
-pray-cross-altar-03	differs Draw	0
-pray-cross-altar-04	differs Draw	0
-pray-crown-cha	differs Draw	0
-pray-crown-cha-wield	differs Draw	0
-pray-crown-law	differs Draw	0
-pray-crown-law-nosword	differs Draw	0
-pray-crown-monk	differs Draw	0
-pray-crown-neu	differs Draw	0
-pray-crown-neu-wielding	differs Draw	0
-pray-crown-wiz	differs Draw	0
-pray-crown-wiz-cha	differs Draw	0
-pray-curse-amulet	differs Draw	0
-pray-curse-boots	differs Draw	0
-pray-curse-gloves	differs Draw	0
-pray-curse-helmet	differs Draw	0
-pray-curse-left	differs Draw	0
-pray-curse-lenses	differs Draw	0
-pray-curse-loadstone	differs Draw	0
-pray-curse-luckstone	differs Draw	0
-pray-curse-right	differs Draw	0
-pray-curse-shield	differs Draw	0
-pray-curse-shirt	differs Draw	0
-pray-curse-suit	differs Draw	0
-pray-curse-swapwep	differs Draw	0
-pray-curse-weapon	differs Draw	0
-pray-curse-weapon-ring	differs Draw	0
-pray-cursed-blindfold	differs Draw	0
-pray-cursed-items-01	differs Draw	0
-pray-cursed-items-02	differs Draw	0
-pray-cursed-items-03	differs Draw	0
-pray-cursed-items-04	differs Draw	0
-pray-cursed-lev	differs Draw	0
-pray-deaf	differs Draw	0
+angry-black	stub angrygods	0
+angry-die	stub angrygods	0
+angry-displeased	stub angrygods	0
+angry-lesson	stub angrygods	0
+angry-other-altar	stub angrygods	0
+angry-punish	stub angrygods	0
+angry-zap	stub angrygods	0
+angry-zap-armor	stub angrygods	0
+angry-zap-disint	stub angrygods	0
+angry-zap-engulfed	stub angrygods	0
+angry-zap-reflect	stub angrygods	0
+angry-zap-shirt	stub angrygods	0
+angry-zap-shock	stub angrygods	0
+pray-blind	whole	3
+pray-collapsing	whole	3
+pray-confused	whole	3
+pray-cross-altar-01	whole	3
+pray-cross-altar-02	whole	3
+pray-cross-altar-03	whole	3
+pray-cross-altar-04	whole	3
+pray-crown-cha	whole	3
+pray-crown-cha-wield	whole	3
+pray-crown-law	whole	3
+pray-crown-law-nosword	whole	3
+pray-crown-monk	stub unrestrict_weapon_skill	0
+pray-crown-neu	whole	3
+pray-crown-neu-wielding	whole	3
+pray-crown-wiz	differs Hero	0
+pray-crown-wiz-cha	stub unrestrict_weapon_skill	0
+pray-curse-amulet	whole	3
+pray-curse-boots	whole	3
+pray-curse-gloves	whole	3
+pray-curse-helmet	whole	3
+pray-curse-left	whole	3
+pray-curse-lenses	whole	3
+pray-curse-loadstone	whole	3
+pray-curse-luckstone	whole	3
+pray-curse-right	whole	3
+pray-curse-shield	whole	3
+pray-curse-shirt	whole	3
+pray-curse-suit	whole	3
+pray-curse-swapwep	whole	3
+pray-curse-weapon	whole	3
+pray-curse-weapon-ring	whole	3
+pray-cursed-blindfold	whole	3
+pray-cursed-items-01	whole	3
+pray-cursed-items-02	whole	3
+pray-cursed-items-03	whole	3
+pray-cursed-items-04	whole	3
+pray-cursed-lev	whole	3
+pray-deaf	stub make_deaf	0
 pray-declined	whole	2
-pray-demon	differs Draw	0
-pray-fumbling	differs Draw	0
-pray-gehennom	differs Draw	0
-pray-hallucinating	differs Draw	0
-pray-hungry-01	differs Draw	0
-pray-hungry-02	differs Draw	0
-pray-hungry-03	differs Draw	0
-pray-hungry-04	differs Draw	0
-pray-kinds-major-late	differs Draw	0
-pray-kinds-major-soon	differs Draw	0
-pray-kinds-minor-late	differs Draw	0
+pray-demon	differs Hero	0
+pray-fumbling	whole	3
+pray-gehennom	stub angrygods	0
+pray-hallucinating	whole	3
+pray-hungry-01	differs Message	0
+pray-hungry-02	differs Message	0
+pray-hungry-03	differs Message	0
+pray-hungry-04	differs Message	0
+pray-kinds-major-late	stub gods_upset	0
+pray-kinds-major-soon	whole	3
+pray-kinds-minor-late	stub gods_upset	0
 pray-kinds-minor-soon	differs Draw	0
-pray-lava	differs Draw	0
-pray-legs	differs Draw	0
-pray-lev-boots	differs Draw	0
-pray-lev-right	differs Draw	0
-pray-lowhp-01	differs Draw	0
-pray-lowhp-02	differs Draw	0
-pray-lowhp-03	differs Draw	0
-pray-lowhp-04	differs Draw	0
-pray-lowhp-poly-01	differs Draw	0
-pray-lowhp-poly-02	differs Draw	0
-pray-lowhp-poly-03	differs Draw	0
-pray-lowhp-small-01	differs Draw	0
-pray-lowhp-small-02	differs Draw	0
-pray-lycan	differs Draw	0
-pray-moloch	differs Draw	0
-pray-naughty-01	differs Draw	0
-pray-naughty-02	differs Draw	0
-pray-naughty-03	differs Draw	0
-pray-nohands	differs Draw	0
-pray-nohands-unchanging	differs Draw	0
-pray-pat-gift	differs Draw	0
-pray-pat-gift-blind	differs Draw	0
-pray-pat-gift-protection	differs Draw	0
-pray-pat-gift-speed	differs Draw	0
-pray-pat-gift-stealth	differs Draw	0
-pray-pat-glow	differs Draw	0
-pray-pat-glow-drained	differs Draw	0
-pray-pat-glow-form	differs Draw	0
-pray-pat-glow-peckish	differs Draw	0
-pray-pat-nothing	differs Draw	0
-pray-pat-spell	differs Draw	0
-pray-pat-spell-low	differs Draw	0
-pray-pat-tune	differs Draw	0
-pray-pat-tune-heard	differs Draw	0
-pray-pat-tune-known	differs Draw	0
-pray-pat-uncurse	differs Draw	0
-pray-pat-uncurse-blind	differs Draw	0
-pray-pat-weapon-blind	differs Draw	0
-pray-pat-weapon-cursed	differs Draw	0
-pray-pat-weapon-plain	differs Draw	0
-pray-pat-weapon-repair	differs Draw	0
-pray-poisoned	differs Draw	0
-pray-punished	differs Draw	0
-pray-region	differs Draw	0
-pray-saddle	differs Draw	0
-pray-shrine-all-01	differs Draw	0
-pray-shrine-all-02	differs Draw	0
-pray-shrine-all-03	differs Draw	0
-pray-shrine-all-04	differs Draw	0
-pray-sick	differs Draw	0
-pray-slimed	differs Draw	0
-pray-starving	differs Draw	0
-pray-stoned	differs Draw	0
-pray-strangled	differs Draw	0
-pray-strangled-intrinsic	differs Draw	0
-pray-stunned	differs Draw	0
-pray-sustain	differs Draw	0
-pray-sustain-right	differs Draw	0
-pray-toosoon-01	differs Draw	0
-pray-toosoon-02	differs Draw	0
-pray-toosoon-03	differs Draw	0
-pray-toosoon-04	differs Draw	0
-pray-toosoon-other	differs Draw	0
-pray-undead	differs Draw	0
-pray-walled	differs Draw	0
-pray-water	differs Draw	0
-pray-water-cursed	differs Draw	0
-pray-water-none	differs Draw	0
-pray-welded	differs Draw	0
+pray-lava	whole	3
+pray-legs	whole	3
+pray-lev-boots	whole	3
+pray-lev-right	whole	3
+pray-lowhp-01	whole	3
+pray-lowhp-02	whole	3
+pray-lowhp-03	whole	3
+pray-lowhp-04	whole	3
+pray-lowhp-poly-01	differs Hero	0
+pray-lowhp-poly-02	differs Hero	0
+pray-lowhp-poly-03	differs Hero	0
+pray-lowhp-small-01	whole	3
+pray-lowhp-small-02	whole	3
+pray-lycan	stub you_unwere	0
+pray-moloch	whole	3
+pray-naughty-01	stub angrygods	0
+pray-naughty-02	stub angrygods	0
+pray-naughty-03	stub angrygods	0
+pray-nohands	stub rehumanize	0
+pray-nohands-unchanging	differs Hero	0
+pray-pat-gift	whole	3
+pray-pat-gift-blind	whole	3
+pray-pat-gift-protection	whole	3
+pray-pat-gift-speed	whole	3
+pray-pat-gift-stealth	differs Hero	0
+pray-pat-glow	whole	3
+pray-pat-glow-drained	whole	3
+pray-pat-glow-form	differs Hero	0
+pray-pat-glow-peckish	whole	3
+pray-pat-nothing	stub give_spell	0
+pray-pat-spell	stub give_spell	0
+pray-pat-spell-low	stub give_spell	0
+pray-pat-tune	whole	3
+pray-pat-tune-heard	whole	3
+pray-pat-tune-known	whole	3
+pray-pat-uncurse	whole	3
+pray-pat-uncurse-blind	whole	3
+pray-pat-weapon-blind	whole	3
+pray-pat-weapon-cursed	whole	3
+pray-pat-weapon-plain	whole	3
+pray-pat-weapon-repair	whole	3
+pray-poisoned	whole	3
+pray-punished	stub unpunish	0
+pray-region	whole	3
+pray-saddle	whole	3
+pray-shrine-all-01	stub give_spell	0
+pray-shrine-all-02	differs Message	0
+pray-shrine-all-03	differs Hero	0
+pray-shrine-all-04	stub give_spell	0
+pray-sick	whole	3
+pray-slimed	whole	3
+pray-starving	differs Message	0
+pray-stoned	whole	3
+pray-strangled	whole	3
+pray-strangled-intrinsic	whole	3
+pray-stunned	whole	3
+pray-sustain	whole	3
+pray-sustain-right	whole	3
+pray-toosoon-01	stub gods_upset	0
+pray-toosoon-02	stub gods_upset	0
+pray-toosoon-03	stub gods_upset	0
+pray-toosoon-04	stub gods_upset	0
+pray-toosoon-other	stub gods_upset	0
+pray-undead	stub rehumanize	0
+pray-walled	whole	3
+pray-water	whole	3
+pray-water-cursed	stub gods_upset	0
+pray-water-none	whole	3
+pray-welded	whole	3

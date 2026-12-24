@@ -1,7 +1,11 @@
 //! Texts of the gods (C pray.c): the gift that lands at the hero's feet and
 //! the voice that comes with it.
 
+use crate::grammar::vtense;
 use crate::{capitalize_first, Locale, Messages};
+
+pub mod glow;
+pub mod prayer;
 
 /// C `godvoices[]` (pray.c:60).
 const GODVOICES: [(&str, &str); 4] = [
@@ -23,15 +27,21 @@ impl Messages {
         format!("{} {word} {named}", simple.unwrap_or(doodad))
     }
 
-    /// C `at_your_feet(str)`; `what` is `None` for a blind hero.
+    /// C `at_your_feet(str)`; `what` is `None` for a blind hero, `feet` her `body_part(FOOT)`s.
     // C: pray.c at_your_feet
-    pub fn at_your_feet(what: Option<&str>, levitating: bool, locale: Locale) -> String {
+    pub fn at_your_feet(
+        what: Option<&str>,
+        levitating: bool,
+        feet: &str,
+        locale: Locale,
+    ) -> String {
         match (locale, what) {
             (Locale::En, what) => {
-                let verb = if what.is_some() { "appears" } else { "lands" };
+                let verb = if what.is_some() { "appear" } else { "land" };
                 let place = if levitating { "beneath" } else { "at" };
                 let what = capitalize_first(what.unwrap_or("something"));
-                format!("{what} {verb} {place} your feet!")
+                let verb = vtense(Some(&what), verb);
+                format!("{what} {verb} {place} your {feet}!")
             }
             (Locale::Uk, what) => {
                 let place = if levitating {

@@ -1,9 +1,9 @@
-//! Religion, Divine Favor, Altar Sacrifices, and Water Consecration.
+//! Religion, Divine Favor, and Altar Sacrifices.
 //!
 //! Modeled in Lean 4 (`NetMechanics.Religion`).
-//! Models piety calculus, prayer cooldowns, altar conversions, and holy water consecration.
+//! Models piety calculus, prayer cooldowns, and altar conversions.
 
-use nethacked_types::{Alignment, Buc, SacrificeResult};
+use nethacked_types::{Alignment, SacrificeResult};
 
 /// Clamps divine favor within canonical NetHack bounds [-20, 20].
 pub const fn clamp_favor(f: i32) -> i32 {
@@ -49,17 +49,6 @@ pub fn resolve_sacrifice(
     }
 }
 
-/// Consecrates water into Holy Water on a co-aligned altar with positive divine favor (> 5).
-///
-/// Matches Lean theorem `consecrate_water_yields_blessed`.
-pub fn consecrate_water(water_buc: Buc, is_coaligned: bool, favor: i32) -> Buc {
-    if is_coaligned && favor > 5 {
-        Buc::Blessed
-    } else {
-        water_buc
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -98,12 +87,5 @@ mod tests {
         assert_eq!(res, SacrificeResult::DivineGift("Excalibur".into()));
         assert_eq!(gifts, 1);
         assert_eq!(favor, 17);
-    }
-
-    #[test]
-    fn test_consecrate_water_blesses_at_high_favor() {
-        assert_eq!(consecrate_water(Buc::Uncursed, true, 8), Buc::Blessed);
-        assert_eq!(consecrate_water(Buc::Uncursed, false, 8), Buc::Uncursed);
-        assert_eq!(consecrate_water(Buc::Uncursed, true, 2), Buc::Uncursed);
     }
 }

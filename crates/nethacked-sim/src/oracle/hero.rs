@@ -18,7 +18,7 @@ type Get = fn(&SimulationWorld) -> i64;
 type Set = fn(&mut SimulationWorld, i64);
 
 /// The numbers of the `hero` line that the engine holds: (name, get, set).
-const NUMS: [(&str, Get, Set); 19] = [
+const NUMS: [(&str, Get, Set); 20] = [
     (
         "invoked",
         |w| w.plight.uevent.invoked.into(),
@@ -51,12 +51,12 @@ const NUMS: [(&str, Get, Set); 19] = [
     ),
     (
         "hp",
-        |w| w.arena.actors[w.player_id].hp as i64,
+        |w| w.uhp().0.into(),
         |w, v| w.arena.actors[w.player_id].hp = v as u32,
     ),
     (
         "hpmax",
-        |w| w.arena.actors[w.player_id].max_hp as i64,
+        |w| w.uhp().1.into(),
         |w, v| w.arena.actors[w.player_id].max_hp = v as u32,
     ),
     (
@@ -68,6 +68,12 @@ const NUMS: [(&str, Get, Set); 19] = [
         "str",
         |w| w.progress.attr_base[A_STR] as i64,
         |w, v| w.progress.attr_base[A_STR] = v as i32,
+    ),
+    // before `luck`, which is the sum
+    (
+        "moreluck",
+        |w| w.gods.moreluck.into(),
+        |w, v| w.gods.moreluck = v as i32,
     ),
     (
         "luck",
@@ -197,16 +203,15 @@ const NUMS2: [(&str, Get, Set); 13] = [
 /// compared, and every report names them. Each has a note: who needs it
 /// (the C reader) and what the engine lacks.
 #[rustfmt::skip] // check-oracle-fields.py reads a key a line
-pub const SKIPPED_HERO_FIELDS: [&str; 6] = [
+pub const SKIPPED_HERO_FIELDS: [&str; 5] = [
     // u.uz: the engine has `depth` (applied from `level begin`) and a
     // `BranchId`, its number is the dungeon's; not compared yet (M7)
     "dnum",
     "dlevel",
-    // u.uluck vs u.moreluck: held apart, only Luck (`luck`) is compared;
+    // u.uluck: Luck (`luck`) and `moreluck` are compared, and tell it;
     // clone_mon makemon.c:912 reads u.uluck; luck changes over time in nh_timeout
     // (timeout.c), compared once that is ported (M7)
     "uluck",
-    "moreluck",
     // u.uhave: no flags; makemon.c:1332, :1389, peace_minded :2294, levl_follower
     // mondata.c:1225 (C1 `makemon`) need `amulet`; derivable from the pack (M7)
     "uhave",
@@ -274,6 +279,7 @@ impl Loader {
         }
         let mut left = apply_held(&mut self.world, &line.fields);
         left.extend(hero_magic::apply(&mut self.world, &line.fields));
+        hero_magic::settle_form(&mut self.world, &self.hero);
         for left in left {
             self.skip("hero", &left);
         }

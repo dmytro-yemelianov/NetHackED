@@ -920,27 +920,42 @@ fn test_elbereth_repels_monsters() {
     assert!(goblin_coord_after.chebyshev_distance(p_coord) >= 1);
 }
 
+/// The lines of one action, and whatever helpless turns it takes.
+fn lines_of(sim: &mut SimulationWorld, action: ActionAst) -> Vec<String> {
+    let mut events = sim.step_player_action(action);
+    while sim.hero.afflictions.transient.helpless > 0 {
+        events.extend(sim.step_player_action(ActionAst::Wait));
+    }
+    let lines = events.into_iter().filter_map(|e| match e {
+        GameEvent::LogMessage { text } => Some(text),
+        _ => None,
+    });
+    lines.collect()
+}
+
+/// C `can_pray`, `pleased`: a hero near death with her god's patience is
+/// healed, and what she says to her god takes three turns.
 #[test]
-fn test_altar_prayer_and_sacrifice() {
+fn a_prayer_of_a_dying_hero_heals_her() {
+    let mut sim = SimulationWorld::new_with_seed(42);
+    sim.arena.actors[sim.player_id].hp = 1;
+    (sim.gods.ublesscnt, sim.alignment_record) = (200, 5);
+    let turn = sim.scheduler.turn;
+    let lines = lines_of(&mut sim, ActionAst::Pray);
+    let at = |what: &str| lines.iter().position(|l| l.contains(what)).expect(what);
+    assert!(at("You begin praying to ") < at("shimmering light"));
+    assert!(at("shimmering light") < at("You finish your prayer."));
+    assert!(at("You finish your prayer.") < at("You feel much better."));
+    assert!(sim.scheduler.turn >= turn + 3);
+    let you = &sim.arena.actors[sim.player_id];
+    assert_eq!(you.hp, you.max_hp);
+    assert!(!sim.gods.uinvulnerable);
+}
+
+#[test]
+fn test_altar_sacrifice_converts() {
     let mut sim = SimulationWorld::new_with_seed(42);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
-
-    sim.level.set_tile(p_coord, Tile::altar(Alignment::Neutral));
-
-    if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
-        p.hp = 5;
-        p.alignment = Alignment::Neutral;
-    }
-    sim.gods.ublesscnt = 0;
-
-    let pray_events = sim.step_player_action(ActionAst::Pray);
-    assert!(pray_events
-        .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("fully healed"))));
-    assert_eq!(
-        sim.arena.actors.get(sim.player_id).unwrap().hp,
-        sim.arena.actors.get(sim.player_id).unwrap().max_hp
-    );
 
     sim.level
         .set_tile(p_coord, Tile::shrine(Alignment::Chaotic));
@@ -1735,27 +1750,16 @@ fn test_drawbridge_lowering_and_crossing() {
     );
 }
 
+/// C `prayer_done`: a prayer too soon, without trouble, costs 3 of luck.
 #[test]
-fn test_prayer_timeout_and_divine_smite() {
+fn a_prayer_too_soon_costs_luck() {
     let mut sim = SimulationWorld::new_with_seed(42);
     // C u_init_misc: no prayers just yet
     assert_eq!(sim.gods.ublesscnt, 300);
-    sim.gods.ublesscnt = 0;
-
-    // Initial safe prayer
-    let events1 = sim.step_player_action(ActionAst::Pray);
-    assert!(!events1
-        .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("pray too soon"))));
-    assert_eq!(sim.gods.ublesscnt, 299); // 300 - 1 turn step
-
-    // Praying again immediately -> triggers smite!
-    let hp_before = sim.arena.actors.get(sim.player_id).unwrap().hp;
-    let events2 = sim.step_player_action(ActionAst::Pray);
-    assert!(events2
-        .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("pray too soon"))));
-    assert!(sim.arena.actors.get(sim.player_id).unwrap().hp < hp_before);
+    let lines = lines_of(&mut sim, ActionAst::Pray);
+    assert!(!lines.iter().any(|l| l.contains("shimmering light")));
+    assert_eq!(sim.player_luck, -3);
+    assert!(sim.gods.ublesscnt >= 297);
 }
 
 #[test]
@@ -1833,7 +1837,7 @@ fn test_altar_holy_water_consecration() {
         enchantment: 0,
         erosion: 0,
         proofed: false,
-        location: ItemLocation::CarriedBy(sim.player_id),
+        location: ItemLocation::Floor(p_coord),
         corpse_no_revive: false,
         corpse_species: None,
         is_ice_box: false,
@@ -1849,8 +1853,9 @@ fn test_altar_holy_water_consecration() {
         obj: Default::default(),
     });
 
-    let events = sim.step_player_action(ActionAst::Pray);
-    assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("consecrates your water into Holy Water"))));
+    let lines = lines_of(&mut sim, ActionAst::Pray);
+    let glows = "The potion on the altar glows light blue for a moment.";
+    assert!(lines.iter().any(|l| l == glows), "{lines:?}");
     assert_eq!(sim.arena.items.get(water).unwrap().buc, Buc::Blessed);
 }
 

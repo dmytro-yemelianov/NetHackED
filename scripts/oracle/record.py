@@ -189,11 +189,11 @@ def check_calls(meta, name):
 
 
 def debug_flags(lua_text):
-    """mongen and hunger as the scenario's nh.debug_flags call sets them."""
+    """mongen and hunger as the last nh.debug_flags call that names them sets them."""
     out = []
     for flag in ("mongen", "hunger"):
-        m = re.search(rf"\b{flag}\s*=\s*(true|false)", lua_text)
-        out.append(f"{flag}={'off' if m and m.group(1) == 'false' else 'on'}")
+        m = re.findall(rf"\b{flag}\s*=\s*(true|false)", lua_text)
+        out.append(f"{flag}={'off' if m and m[-1] == 'false' else 'on'}")
     return " ".join(out)
 
 

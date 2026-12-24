@@ -323,7 +323,7 @@ fn apply_role(w: &mut SimulationWorld, mnum: i64) {
     w.role_init();
 }
 
-fn apply_steed(w: &mut SimulationWorld, m_id: i64) -> bool {
+pub(super) fn apply_steed(w: &mut SimulationWorld, m_id: i64) -> bool {
     if m_id == 0 {
         w.hero.mount = None;
         return true;
@@ -373,8 +373,9 @@ pub(super) fn apply_held(w: &mut SimulationWorld, f: &Fields) -> Vec<String> {
     if let Some(v) = int("in_mklev") {
         w.in_mklev = v != 0;
     }
-    if int("usteed").is_some_and(|v| !apply_steed(w, v)) {
-        left.push("usteed (the steed is not in the world yet)".to_string());
+    if let Some(steed) = int("usteed") {
+        w.hero.mount = None; // one that is not in the world yet: `end_group`
+        apply_steed(w, steed);
     }
     if !apply_plight(w, int) {
         left.push("ustuck (the monster is not in the world yet)".to_string());
@@ -436,6 +437,18 @@ fn compare_props(got: &Value, want: &Value) -> Vec<String> {
         .filter(|k| g.get(k) != w.get(k))
         .map(|k| format!("props[{k}]"))
         .collect()
+}
+
+/// The ball and the chain she drags, wherever they lie.
+pub(super) fn bind_ball(w: &mut SimulationWorld) {
+    use nethacked_data::WornMask as W;
+    for (id, item) in &w.arena.items {
+        match item.obj.owornmask {
+            m if m & W::W_BALL.0 != 0 => w.worn.uball = Some(id),
+            m if m & W::W_CHAIN.0 != 0 => w.worn.uchain = Some(id),
+            _ => {}
+        }
+    }
 }
 
 /// The hero's slots (`uwep`, `uquiver`, `uarm`, ...) from the `owornmask` of

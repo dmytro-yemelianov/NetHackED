@@ -15,12 +15,8 @@ type Set = fn(&mut SimulationWorld, i64);
 
 /// The numbers among them, and those of `struct you` that X1 gave a field.
 pub(super) const NUMS4: [(&str, Get, Set); 12] = [
-    ("mh", |w| w.hero.mh.into(), |w, v| w.hero.mh = v as i32),
-    (
-        "mhmax",
-        |w| w.hero.mhmax.into(),
-        |w, v| w.hero.mhmax = v as i32,
-    ),
+    ("mh", |w| form_hp(w).0, |w, v| w.hero.mh = v as i32),
+    ("mhmax", |w| form_hp(w).1, |w, v| w.hero.mhmax = v as i32),
     (
         "mtimedone",
         |w| w.hero.mtimedone.into(),
@@ -73,6 +69,27 @@ pub(super) const NUMS4: [(&str, Get, Set); 12] = [
         |w, v| w.gods.uinvulnerable = v != 0,
     ),
 ];
+
+/// `u.mh` and `u.mhmax`: the player actor's points while she has a form.
+fn form_hp(w: &SimulationWorld) -> (i64, i64) {
+    if !w.hero.upolyd() {
+        return (w.hero.mh.into(), w.hero.mhmax.into());
+    }
+    let you = &w.arena.actors[w.player_id];
+    (you.hp.into(), you.max_hp.into())
+}
+
+/// The points of a hero with a form where the engine keeps them: the form's
+/// on the player actor, her own (`hp`, `hpmax` of the merged `line`) aside.
+pub(super) fn settle_form(w: &mut SimulationWorld, line: &Fields) {
+    if !w.hero.upolyd() || !line.contains_key("mh") {
+        return;
+    }
+    let int = |k: &str| line.get(k).and_then(Value::as_i64).unwrap_or(0);
+    (w.hero.base_hp, w.hero.base_max_hp) = (int("hp") as i32, int("hpmax") as i32);
+    let you = &mut w.arena.actors[w.player_id];
+    (you.hp, you.max_hp) = (int("mh") as u32, int("mhmax") as u32);
+}
 
 /// The keys that are lists.
 pub(super) const LISTS: [&str; 8] = [

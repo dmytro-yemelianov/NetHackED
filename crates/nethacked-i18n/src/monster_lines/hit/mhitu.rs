@@ -81,6 +81,26 @@ pub(super) fn his_en(his: MonGender) -> &'static str {
 }
 
 impl Messages {
+    /// C `mattacku` (mhitu.c:746): the hero's holder while a god hears her.
+    pub fn loosens_its_grip(mon: &MonsterView, locale: Locale) -> String {
+        let who = monnam_cap(mon, locale);
+        match locale {
+            Locale::En => format!("{who} loosens its grip slightly."),
+            Locale::Uk => format!("{who} трохи послаблює хватку."),
+        }
+    }
+
+    /// C `mattacku` (mhitu.c:749-752): an attack on a hero at prayer; `None`
+    /// when she does not notice whose.
+    pub fn pulls_back_from_prayer(mon: Option<&MonsterView>, locale: Locale) -> String {
+        match (locale, mon.map(|m| monnam_cap(m, locale))) {
+            (Locale::En, Some(who)) => format!("{who} starts to attack you, but pulls back."),
+            (Locale::Uk, Some(who)) => format!("{who} починає атаку на вас, але відступає."),
+            (Locale::En, None) => "You feel something move nearby.".into(),
+            (Locale::Uk, None) => "Ви відчуваєте, як щось ворухнулося поруч.".into(),
+        }
+    }
+
     /// C `missmu` (mhitu.c:96): "The jackal misses!"; `near` is C's
     /// `nearmiss && flags.verbose` ("just ").
     pub fn monster_misses(mon: &MonsterView, near: bool, locale: Locale) -> String {

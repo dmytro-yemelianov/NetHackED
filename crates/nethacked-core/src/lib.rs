@@ -99,7 +99,7 @@ pub use quest::{
     QuestState, RoleQuestConfig, QUEST_MIN_ALIGNMENT, QUEST_MIN_LEVEL,
 };
 pub use raycast::{reflect, step_ray, BeamRay, StepResult, SurfaceOrientation, Velocity};
-pub use religion::{clamp_favor, consecrate_water, resolve_sacrifice, tick_prayer_timeout};
+pub use religion::{clamp_favor, resolve_sacrifice, tick_prayer_timeout};
 pub use tournament::{
     calculate_tournament_score, decide_tactical_action, is_hp_critical, TacticalAction,
     TacticalContext,

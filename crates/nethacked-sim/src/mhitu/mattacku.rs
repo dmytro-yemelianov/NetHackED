@@ -56,7 +56,9 @@ impl SimulationWorld {
             let hero = self.hero_coord();
             let m = &mut self.arena.actors[mon].mon;
             (m.mux, m.muy) = (hero.x as i16, hero.y as i16);
-            // not modelled: u.uinvulnerable, a prayer under way (M7)
+            if self.gods.uinvulnerable {
+                return false; // stomachs can't hurt you!
+            }
             v.range2 = false;
             v.foundyou = true;
         }
@@ -69,7 +71,10 @@ impl SimulationWorld {
         if self.mattacku_summons(mon, v, events) {
             return false;
         }
-        // not modelled: u.uinvulnerable, a prayer under way (M7)
+        if self.gods.uinvulnerable {
+            self.attacks_a_prayer(mon, v, events);
+            return false;
+        }
         // Unlike defensive stuff, don't let them use item _and_ attack.
         if self.find_offensive(mon) {
             let offended = self.use_offensive(mon, events);
@@ -92,6 +97,19 @@ impl SimulationWorld {
         let gone = self.mattacku_slots(&mut r, events);
         self.attack.hitmsg_cur = None;
         gone
+    }
+
+    /// C mattacku: in the midst of successful prayer monsters won't attack.
+    // C: part of `mattacku` (mhitu.c)
+    fn attacks_a_prayer(&self, mon: ActorId, v: UVars, events: &mut Vec<GameEvent>) {
+        let seen = v.youseeit || self.sensemon(&self.arena.actors[mon]);
+        let view = self.monster_view(mon);
+        if self.plight.ustuck == Some(mon) {
+            say(events, &Messages::loosens_its_grip(&view, self.locale));
+        } else if !v.range2 {
+            let who = seen.then_some(&view);
+            say(events, &Messages::pulls_back_from_prayer(who, self.locale));
+        }
     }
 
     /// C mattacku: the armor class differential, and an eel unhides.

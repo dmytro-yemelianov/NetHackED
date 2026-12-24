@@ -121,7 +121,11 @@ impl SimulationWorld {
     /// The side effects of `obj` once it is in the pack.
     // C: invent.c addinv_core2
     pub(crate) fn addinv_core2(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
-        // not modelled: confers_luck, set_moreluck (M7)
+        if self.confers_luck(obj) {
+            // new luckstone must be in inventory by this point for correct
+            // calculation
+            self.set_moreluck();
+        }
         // Archeologists can decipher the writing on a scroll label to work
         // out what they are (exception: unlabeled scrolls don't have a label
         // to decipher)
@@ -327,12 +331,14 @@ impl SimulationWorld {
     }
 
     /// What the hero loses with `obj`. `u.uhave` is read from the pack.
-    // not modelled: an artifact's `set_artifact_intrinsic`, `confers_luck`,
+    // not modelled: an artifact's `set_artifact_intrinsic`,
     // the figurine's timer and the tin being opened (M7)
     // C: invent.c freeinv_core
     fn freeinv_core(&mut self, obj: ItemId) {
         if self.otyp(obj) == Some(K::LOADSTONE) {
             self.curse(obj);
+        } else if self.confers_luck(obj) {
+            self.set_moreluck();
         }
     }
 
