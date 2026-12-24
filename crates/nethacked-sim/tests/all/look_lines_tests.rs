@@ -201,20 +201,29 @@ fn the_candelabrum_takes_candles_by_its_look() {
         apply(&mut w, holder),
         ["This candelabrum has no candles.", tip]
     );
+    let attach = |w: &mut SimulationWorld, id| {
+        assert_eq!(apply(w, id), [""; 0]); // she is asked
+        act(w, ActionAst::Answer(nethacked_core::Reply::Yes))
+    };
     assert_eq!(
-        apply(&mut w, candles[0]),
+        attach(&mut w, candles[0]),
         ["You attach 1 candle to the candelabrum."]
     );
     assert_eq!(
         apply(&mut w, holder),
-        ["There is only 1 candle in the candelabrum."]
+        [
+            "There is only 1 candle in the candelabrum.",
+            "It is lit.  The candelabrum shines dimly.",
+            "The candle is being rapidly consumed!",
+        ]
     );
+    assert_eq!(apply(&mut w, holder), ["You snuff the candle."]);
     for candle in &candles[1..6] {
         let more = "You attach 1 more candle to the candelabrum.";
-        assert_eq!(apply(&mut w, *candle), [more]);
+        assert_eq!(attach(&mut w, *candle), [more]);
     }
     assert_eq!(
-        apply(&mut w, candles[6]),
+        attach(&mut w, candles[6]),
         [
             "You attach 1 more candle to the candelabrum.",
             "The candelabrum now has seven candles attached.",

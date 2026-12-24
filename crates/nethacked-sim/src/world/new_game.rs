@@ -45,7 +45,6 @@ impl SimulationWorld {
             arena,
             bones_storage: Vec::new(),
             water: Default::default(),
-            ritual_progress: nethacked_core::RitualProgress::Uninitiated,
             vibrating_square: None,
             quest_state: nethacked_core::QuestState::default(),
             alignment_record: init_align,

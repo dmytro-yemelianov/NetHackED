@@ -1,5 +1,5 @@
 //! The question whether to attach candles to the Candelabrum (apply.c
-//! `use_candle`): its state and who asks. `identify/by_apply.rs` takes the
+//! `use_candle`): its state and who asks. `identify/candles.rs` takes the
 //! answer.
 
 use nethacked_arena::ItemId;
@@ -32,7 +32,6 @@ impl SimulationWorld {
     /// Asks "Attach ... to ...?" about `candle` and `candelabrum`; the caller
     /// builds `prompt`.
     // C: apply.c use_candle
-    #[allow(dead_code)] // no caller until use_candle is ported
     pub(crate) fn ask_candle(&mut self, candle: ItemId, candelabrum: ItemId, prompt: String) {
         self.pending = Some(PendingQuestion::Candle(CandleQuestion {
             candle,

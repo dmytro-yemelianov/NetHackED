@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 1134 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 519 unported functions remain, with 416 calls among them.
+- **Graph.** 1664 mechanics functions. 1137 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 516 unported functions remain, with 415 calls among them.
 - **Clusters.** Strongly connected parts first: 1 with more than one function (2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B, M6B and M6C plans (below): at most 14 functions and 850 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6c, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -163,13 +163,13 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | M5 Living monsters | 6 | 16 | 723 | 28 | 29 | 0 | 3 | 3 |
 | M6c Dungeon breadth | 4 | 10 | 355 | 7 | 6 | 0 | 1 | 3 |
-| M7 Content breadth | 32 | 198 | 15716 | 336 | 871 | 22 | 8 | 2 |
+| M7 Content breadth | 32 | 196 | 15630 | 336 | 858 | 22 | 8 | 2 |
 | M8 Text, flavor and meta | 9 | 52 | 3294 | 12 | 49 | 3 | 6 | 0 |
 | unassigned, first called from M5 | 1 | 2 | 95 | 0 | 5 | 0 | 0 | 0 |
-| unassigned, first called from M7 | 11 | 90 | 4973 | 68 | 218 | 0 | 0 | 0 |
+| unassigned, first called from M7 | 11 | 89 | 4914 | 68 | 217 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 32 | 149 | 8887 | 119 | 347 | 0 | 0 | 0 |
-| all | 96 | 519 | 34162 | 570 | 1525 | | | |
+| all | 96 | 516 | 34017 | 570 | 1511 | | | |
 
 ## Calls against the milestone order
 
@@ -181,7 +181,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M6c | M8 | 1 | 1 | 1 |
 | M6c | unassigned | 1 | 1 | 1 |
 | M7 | M8 | 6 | 5 | 2 |
-| M7 | unassigned | 45 | 20 | 10 |
+| M7 | unassigned | 44 | 20 | 10 |
 | M8 | unassigned | 3 | 2 | 2 |
 
 ## M5 — Living monsters
@@ -210,14 +210,14 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M7 — Content breadth
 
-32 clusters, 198 functions, 15716 C lines, 336 draws, 871 messages.
+32 clusters, 196 functions, 15630 C lines, 336 draws, 858 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
 | M7-01 | artifact.c: spec_applies, spec_abon, spec_dbon, Mb_hit, artifact_hit, arti_speak, Sting_effects, retouch_object, mkot_trap_warn; invent.c: display_minventory; zap.c: probe_monster, cancel_monst | 816 | 18 | 44 | rows | hero: Magicbane special effects; hero: Artifact light / speaking; hero: Vorpal Blade / Tsurugi beheading; monsters-combat: Artifact special damage (Excalibur, Vorpal beheading, etc.); hero: Artifact to-hit (spec_abon); hero: Artifact damage bonus (spec_dbon) | U-01, U-05 |
 | M7-02 | pickup.c: able_to_loot, choose_tip_container_menu, dotip; sounds.c: tiphat; steed.c: rider_cant_reach | 309 | 4 | 20 | file | objects-dungeon: #loot floor containers, #tip, cursed BoH item loss | M8-01 |
 | M7-03 | artifact.c: doinvoke, nothing_special, invoke_healing, invoke_energy_boost, invoke_charge_obj, invoke_create_portal, invoke_create_ammo, invoke_banish, invoke_fling_poison, invoke_blinding_ray, arti_invoke_cost, arti_invoke; detect.c: furniture_detect, use_crystal_ball | 603 | 20 | 46 | rows | hero: #invoke; flow-ui: #invoke (M-i) | M8-01, U-01, U-02, U-04, U-08 |
-| M7-04 | apply.c: use_mirror, use_candelabrum, do_break_wand; zap.c: zapwrapup | 489 | 12 | 52 | rows | objects-dungeon: Breaking wands (apply) / item destruction by rays; objects-dungeon: Invocation tools (Bell, Candelabrum, candles); objects-dungeon: Mirror | U-01, U-08 |
+| M7-04 | apply.c: use_mirror, do_break_wand; zap.c: zapwrapup | 424 | 12 | 41 | rows | objects-dungeon: Breaking wands (apply) / item destruction by rays; objects-dungeon: Mirror | U-08 |
 | M7-05 | zap.c: do_osshock | 37 | 3 | 0 | rows | objects-dungeon: Polypiling | - |
 | M7-06 | write.c: dowrite | 311 | 6 | 23 | rows | objects-dungeon: Magic marker writing | - |
 | M7-07 | weapon.c: special_dmgval, dry_a_towel | 91 | 4 | 2 | file | - | - |
@@ -225,7 +225,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M7-09 | detect.c: findit; wizcmds.c: wiz_detect | 113 | 0 | 5 | rows | objects-dungeon: Wand of secret door detection | - |
 | M7-10 | quest.c: finish_quest, nemesis_speaks, prisoner_speaks | 91 | 2 | 4 | area | monsters-combat: Nemesis speech, nemesis artifact drop | - |
 | M7-11 | role.c: randrole, randrace, randgend, randalign, pick_role, pick_race, pick_gend, pick_align, genl_player_setup, reset_role_filtering | 722 | 11 | 4 | file | - | M8-01 |
-| M7-12 | hack.c: still_chewing, invocation_message, maybe_wail, showdamage | 234 | 1 | 12 | file | - | - |
+| M7-12 | hack.c: still_chewing, maybe_wail, showdamage | 213 | 1 | 10 | file | - | - |
 | M7-13 | restore.c: restgamestate, restore_msghistory; role.c: randrole_filtered, role_init | 387 | 3 | 3 | file | - | - |
 | M7-14 | attrib.c: rnd_attr, vary_init_attr | 22 | 3 | 0 | area | - | - |
 | M7-15 | do_wear.c: Armor_gone; polyself.c: check_strangling, polymon, break_armor, drop_weapon, uunstick, skinback, ugolemeffects | 638 | 7 | 52 | rows | hero: Polymorph breaking armor; hero: Polyself into a real monster form | U-01, U-09 |
@@ -265,14 +265,14 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## Unassigned
 
-45 clusters, 243 functions, 14074 C lines, 187 draws, 570 messages.
+45 clusters, 242 functions, 14015 C lines, 187 draws, 569 messages.
 
 No parity row, scope file or area places these. *First called from* is the earliest milestone that calls one, directly or through other unassigned clusters; *Callers* are the clusters that call it from there.
 
 | # | Functions | Lines | Draws | Msgs | First called from | Callers | Parity rows |
 |---|---|---:|---:|---:|---|---|---|
 | U-01 | pline.c: impossible, execplinehandler | 95 | 0 | 5 | M5 | M5-01 | - |
-| U-02 | detect.c: browse_map, trapped_chest_at, trapped_door_at, gold_detect, food_detect, object_detect, sense_trap, display_trap_map, trap_detect, level_distance, openone; pager.c: doidtrap | 817 | 8 | 17 | M7 | M7-03, M7-31 | - |
+| U-02 | detect.c: browse_map, trapped_chest_at, trapped_door_at, gold_detect, food_detect, object_detect, sense_trap, display_trap_map, trap_detect, level_distance; pager.c: doidtrap | 758 | 8 | 16 | M7 | M7-03, M7-31 | - |
 | U-03 | apply.c: use_camera, use_towel, magic_whistled, use_leash, use_leash_core, mleashed_next2u, snuff_candle, snuff_lit, catch_lit, light_cocktail, fig_transform, figurine_location_checks, use_figurine, use_grease | 780 | 10 | 56 | M7 | M7-16, U-08 | - |
 | U-04 | zap.c: unturn_dead, unturn_you, obj_shudders, polyuse, create_polymon, lightdamage, maybe_explode_trap, wish_history_menu | 311 | 7 | 6 | M7 | M7-03, U-08 | - |
 | U-05 | do.c: doddrop, menu_drop; invent.c: ggetobj, reroll_menu, doperminv, repopulate_perminvent, doprgold, invdisp_nothing, display_cinventory, display_binventory, sync_perminvent | 659 | 0 | 17 | M7 | M7-01 | flow-ui: D droptype; flow-ui: $ showgold |

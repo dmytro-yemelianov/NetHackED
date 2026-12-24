@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1148 | 720 |
+| all | 5081 | 1664 | 1151 | 726 |
 
 ## By area
 
@@ -18,10 +18,10 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 145 | 98 |
 | hero | 229 | 90 | 34 | 21 |
 | interface | 1616 | 233 | 75 | 39 |
-| items | 1303 | 541 | 347 | 208 |
-| levelgen | 572 | 125 | 115 | 37 |
+| items | 1303 | 541 | 348 | 211 |
+| levelgen | 572 | 125 | 115 | 38 |
 | monsters | 462 | 184 | 163 | 134 |
-| world | 648 | 322 | 269 | 183 |
+| world | 648 | 322 | 271 | 185 |
 
 ## By file
 
@@ -29,7 +29,7 @@ Referenced is not the same as ported exactly.
 |---|---:|---:|---:|---:|---:|
 | allmain.c | interface | 16 | 9 | 9 | 7 |
 | alloc.c | interface | 12 | 0 | 0 | 0 |
-| apply.c | items | 76 | 43 | 9 | 6 |
+| apply.c | items | 76 | 43 | 10 | 8 |
 | artifact.c | items | 76 | 23 | 2 | 1 |
 | attrib.c | hero | 34 | 13 | 10 | 9 |
 | ball.c | world | 17 | 7 | 1 | 0 |
@@ -42,7 +42,7 @@ Referenced is not the same as ported exactly.
 | date.c | interface | 2 | 0 | 0 | 0 |
 | dbridge.c | world | 28 | 8 | 8 | 3 |
 | decl.c | interface | 3 | 0 | 0 | 0 |
-| detect.c | world | 42 | 22 | 6 | 2 |
+| detect.c | world | 42 | 22 | 7 | 3 |
 | dig.c | world | 34 | 19 | 18 | 13 |
 | display.c | interface | 71 | 1 | 0 | 0 |
 | dlb.c | interface | 0 | 0 | 0 | 0 |
@@ -66,7 +66,7 @@ Referenced is not the same as ported exactly.
 | fountain.c | world | 16 | 16 | 16 | 9 |
 | getpos.c | interface | 22 | 3 | 1 | 1 |
 | glyphs.c | interface | 27 | 0 | 0 | 0 |
-| hack.c | world | 95 | 45 | 42 | 29 |
+| hack.c | world | 95 | 45 | 43 | 30 |
 | hacklib.c | interface | 48 | 0 | 0 | 0 |
 | iactions.c | interface | 5 | 1 | 0 | 0 |
 | insight.c | interface | 46 | 8 | 4 | 0 |
@@ -81,7 +81,7 @@ Referenced is not the same as ported exactly.
 | mhitm.c | combat | 22 | 17 | 17 | 8 |
 | mhitu.c | combat | 30 | 19 | 19 | 13 |
 | minion.c | monsters | 14 | 8 | 7 | 5 |
-| mklev.c | levelgen | 57 | 22 | 22 | 13 |
+| mklev.c | levelgen | 57 | 22 | 22 | 14 |
 | mkmap.c | levelgen | 14 | 3 | 3 | 0 |
 | mkmaze.c | levelgen | 44 | 23 | 22 | 4 |
 | mkobj.c | items | 99 | 23 | 20 | 10 |
@@ -124,7 +124,7 @@ Referenced is not the same as ported exactly.
 | selvar.c | interface | 26 | 5 | 5 | 0 |
 | sfbase.c | interface | 111 | 0 | 0 | 0 |
 | sfstruct.c | interface | 17 | 1 | 0 | 0 |
-| shk.c | items | 137 | 47 | 47 | 29 |
+| shk.c | items | 137 | 47 | 47 | 30 |
 | shknam.c | items | 17 | 7 | 7 | 3 |
 | sit.c | items | 7 | 7 | 7 | 6 |
 | sounds.c | interface | 28 | 15 | 14 | 6 |

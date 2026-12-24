@@ -187,6 +187,7 @@ impl SimulationWorld {
                 self.tread_disturbs_zombies();
                 if swapped {
                     self.update_memory(); // hack.c:2972, vision_recalc(1)
+                    self.invocation_message(&mut events);
                     self.spoteffects(from, to, &mut events);
                 }
                 self.scheduler.hero_act(move_cost);

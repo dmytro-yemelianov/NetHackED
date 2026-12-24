@@ -9,26 +9,24 @@ use nethacked_core::{
     consecrate_water, consult_leader, corrupt_buc_on_death, create_ghost_hp,
     decide_tactical_action, destroy_drawbridge, dilute_potion, dip_water, dmgval, enchant_armor,
     enchant_weapon, feed_pet, find_ac, hero_damage_after_ac, hunger_of_nutrition, hunger_tier,
-    interact_with_occupant, is_candelabrum_ready, is_elbereth_ward_active,
-    is_hero_eligible_for_quest, is_hp_critical, is_sanctum_accessible, is_valid_bones_level,
-    luck_decay_period, mana_cost, mattacku_die, mbag_explodes, melee_damage, mhitm_to_hit,
-    monster_attack_damage, monster_attack_hits, monster_hit_damage, monster_to_hit_value,
-    offer_amulet_on_high_altar, onscary_exempt, peace_minded, pet_tile_steppable,
-    pick_up_quest_artifact, priest_donation_outcome, priest_donation_quan,
+    interact_with_occupant, is_elbereth_ward_active, is_hero_eligible_for_quest, is_hp_critical,
+    is_valid_bones_level, luck_decay_period, mana_cost, mattacku_die, mbag_explodes, melee_damage,
+    mhitm_to_hit, monster_attack_damage, monster_attack_hits, monster_hit_damage,
+    monster_to_hit_value, offer_amulet_on_high_altar, onscary_exempt, peace_minded,
+    pet_tile_steppable, pick_up_quest_artifact, priest_donation_outcome, priest_donation_quan,
     priest_suggested_donation, priest_uncurse, promote_pet, protection_purchase_count,
     protection_purchase_step, quest_progress_rank, recharge_wand, reflect, resisted,
     resolve_breath_damage, resolve_gaze, resolve_sacrifice, return_to_leader_with_artifact,
-    sell_price, step_luck_decay, step_ray, step_ritual, swap_displacement, tick_light_fuel,
-    tick_prayer_timeout, to_hit_value, toggle_drawbridge, uncurse, weapon_damage_die, zap_hit,
-    zap_wand, Alignment, ArtifactLocation, AscensionOutcome, BagCheckItem, BagCheckKind, BeamRay,
-    BreathType, Buc, CandelabrumState, Combatant, Coord, DilutionState, DivineState,
-    DonationOutcome, DoorState, DrawbridgeState, DrawbridgeTransition, DungeonDepth,
-    EnchantOutcome, EncumbranceTier, Engraving, EngravingMedium, FormStats, GazeEffect, GazeType,
-    HeroInteraction, HeroQuestEligibility, Intrinsics, InvocationStep, LightSource, MetricState,
-    PeaceMindedInput, PetFamily, PetGoal, PetSpeciesTier, PolyEntity, QuestProgress, QuestState,
-    RechargeResult, RitualProgress, SchedulerState, SpellKind, StepAction, StepResult,
-    SurfaceOrientation, TacticalAction, TacticalContext, Tile, Velocity, WandCharges, WaterType,
-    MAX_DIVINE_PROTECTION, NORMAL_SPEED, QUEST_MIN_ALIGNMENT, QUEST_MIN_LEVEL, REQUIRED_CANDLES,
+    sell_price, step_luck_decay, step_ray, swap_displacement, tick_light_fuel, tick_prayer_timeout,
+    to_hit_value, toggle_drawbridge, uncurse, weapon_damage_die, zap_hit, zap_wand, Alignment,
+    ArtifactLocation, AscensionOutcome, BagCheckItem, BagCheckKind, BeamRay, BreathType, Buc,
+    Combatant, Coord, DilutionState, DivineState, DonationOutcome, DoorState, DrawbridgeState,
+    DrawbridgeTransition, DungeonDepth, EnchantOutcome, EncumbranceTier, Engraving,
+    EngravingMedium, FormStats, GazeEffect, GazeType, HeroInteraction, HeroQuestEligibility,
+    Intrinsics, LightSource, MetricState, PeaceMindedInput, PetFamily, PetGoal, PetSpeciesTier,
+    PolyEntity, QuestProgress, QuestState, RechargeResult, SchedulerState, SpellKind, StepAction,
+    StepResult, SurfaceOrientation, TacticalAction, TacticalContext, Tile, Velocity, WandCharges,
+    WaterType, MAX_DIVINE_PROTECTION, NORMAL_SPEED, QUEST_MIN_ALIGNMENT, QUEST_MIN_LEVEL,
 };
 use nethacked_types::{Attack, AttackType, DamageType};
 use proptest::prelude::*;
@@ -1703,70 +1701,6 @@ proptest! {
         let s_kills1 = calculate_tournament_score(turns, depth1, kills1.min(kills2), gold);
         let s_kills2 = calculate_tournament_score(turns, depth1, kills1.max(kills2), gold);
         prop_assert!(s_kills1 <= s_kills2);
-    }
-
-    // -------------------------------------------------------------
-    // Theorems: candelabrum_requires_seven_candles & unlit_candelabrum_not_ready
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_candelabrum_ready_theorems(
-        candle_count in 0u32..20,
-        is_lit in any::<bool>(),
-    ) {
-        let cand = CandelabrumState { candle_count, is_lit };
-        let ready = is_candelabrum_ready(&cand);
-
-        // Theorem: candelabrum_requires_seven_candles
-        if candle_count != REQUIRED_CANDLES {
-            prop_assert!(!ready);
-        }
-
-        // Theorem: unlit_candelabrum_not_ready
-        if !is_lit {
-            prop_assert!(!ready);
-        }
-
-        if candle_count == REQUIRED_CANDLES && is_lit {
-            prop_assert!(ready);
-        }
-    }
-
-    // -------------------------------------------------------------
-    // Theorems: reading_book_off_vibrating_square_fails,
-    //           full_ritual_unlocks_sanctum, sanctum_opening_is_permanent
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_invocation_ritual_theorems(
-        on_vibrating_square in any::<bool>(),
-        is_lit in any::<bool>(),
-        candle_count in 0u32..10,
-    ) {
-        let cand = CandelabrumState { candle_count, is_lit };
-
-        // Theorem: full_ritual_unlocks_sanctum
-        if is_candelabrum_ready(&cand) {
-            let s1 = step_ritual(RitualProgress::Uninitiated, InvocationStep::RingBell, true, &cand);
-            prop_assert_eq!(s1, RitualProgress::BellResounding);
-
-            let s2 = step_ritual(s1, InvocationStep::LightCandelabrum, true, &cand);
-            prop_assert_eq!(s2, RitualProgress::CandlesBurning);
-
-            let s3 = step_ritual(s2, InvocationStep::ReadBook, true, &cand);
-            prop_assert_eq!(s3, RitualProgress::SanctumOpened);
-            prop_assert!(is_sanctum_accessible(s3));
-        }
-
-        // Theorem: reading_book_off_vibrating_square_fails
-        let s_off = step_ritual(RitualProgress::CandlesBurning, InvocationStep::ReadBook, false, &cand);
-        prop_assert_ne!(s_off, RitualProgress::SanctumOpened);
-        prop_assert!(!is_sanctum_accessible(s_off));
-
-        // Theorem: sanctum_opening_is_permanent
-        for step in [InvocationStep::RingBell, InvocationStep::LightCandelabrum, InvocationStep::ReadBook] {
-            let next = step_ritual(RitualProgress::SanctumOpened, step, on_vibrating_square, &cand);
-            prop_assert_eq!(next, RitualProgress::SanctumOpened);
-            prop_assert!(is_sanctum_accessible(next));
-        }
     }
 
     // -------------------------------------------------------------

@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1701 | 527 | 18,176 | 55 | 503 |
+| done | 2228 | 1705 | 523 | 17,959 | 56 | 504 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 1 | 28 |
-| M7 | 990 | 387 | 603 | 27,020 | 251 | 195 |
+| M7 | 990 | 390 | 600 | 26,920 | 247 | 195 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 34 |
 | ui | 1185 | 185 | 1000 | 29,480 | 9 | 73 |
-| **all** | 5075 | 2705 | 2370 | 85,097 | 337 | 892 |
+| **all** | 5075 | 2712 | 2363 | 84,780 | 334 | 893 |
 
 ## The plan's tree (M6c)
 
-63 functions on the cards' **Ports** lines, 41 ported; 30 calls their Rust does not make and no marker excuses (6 observable, the rest silent; silent ones in italics); 11 unported functions they reach (287 C lines), 0 of them without an owner.
+63 functions on the cards' **Ports** lines, 47 ported; 28 calls their Rust does not make and no marker excuses (2 observable, the rest silent; silent ones in italics); 11 unported functions they reach (287 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -59,12 +59,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### R1
 
-8 ports, 2 ported, 8 missing calls, 2 unported functions reached.
+8 ports, 8 ported, 6 missing calls, 2 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| apply.c `use_candelabrum` | `begin_burn`, `end_burn`, *`invocation_pos`*, *`On_stairs`* |
-| apply.c `use_candle` | `useupall`, `splitobj`, `end_burn`, *`shop_keeper`* |
+| apply.c `use_candelabrum` | *`invocation_pos`*, *`On_stairs`* |
+| apply.c `use_candle` | `end_burn`, *`shop_keeper`* |
+| detect.c `openit` | *`dmgtype_fromattack`* |
+| mklev.c `mkinvpos` | *`isok`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -117,8 +119,8 @@ Silent calls are in italics.
 | apply.c `dorub` | `begin_burn` |
 | apply.c `flip_coin` | `splitobj` |
 | apply.c `use_bell` | *`On_stairs`*, *`nomul`*, `a_monnam`, `makemon`, `mkclass`, `mon_adjust_speed`, `obj_resists`, `useup` |
-| apply.c `use_candelabrum` | *`On_stairs`*, *`invocation_pos`*, `begin_burn`, `end_burn` |
-| apply.c `use_candle` | *`shop_keeper`*, `end_burn`, `splitobj`, `useupall` |
+| apply.c `use_candelabrum` | *`On_stairs`*, *`invocation_pos`* |
+| apply.c `use_candle` | *`shop_keeper`*, `end_burn` |
 | apply.c `use_lamp` | *`shop_keeper`*, `end_burn` |
 | apply.c `use_magic_whistle` | *`can_blow`*, `wake_nearby` |
 | apply.c `use_unicorn_horn` | *`acurr`*, *`attacktype_fordmg`*, `make_blinded`, `make_confused`, `make_hallucinated`, `make_sick`, `make_stunned`, `xname` |
@@ -158,6 +160,7 @@ Silent calls are in italics.
 | detect.c `dosearch` | `dosearch0` |
 | detect.c `dosearch0` | *`t_at`* |
 | detect.c `find_trap` | *`In_hell`*, *`In_mines`*, *`on_level`* |
+| detect.c `openit` | *`dmgtype_fromattack`* |
 | dig.c `adj_pit_checks` | *`On_stairs`*, *`isok`* |
 | dig.c `dig_check` | *`altarmask_at`*, *`is_pool_or_lava`*, *`on_level`*, *`stairway_at`* |
 | dig.c `dig_typ` | *`isok`* |
@@ -187,7 +190,7 @@ Silent calls are in italics.
 | display.c `unmap_object` | *`In_hell`*, *`In_mines`*, *`on_level`*, *`t_at`* |
 | do.c `boulder_hits_pool` | *`is_pool_or_lava`*, *`on_level`*, *`t_at`* |
 | do.c `deferred_goto` | *`assign_level`*, *`on_level`*, *`t_at`* |
-| do.c `dodown` | *`assign_level`*, *`is_pool_or_lava`*, *`on_level`*, `losehp` |
+| do.c `dodown` | *`assign_level`*, *`is_pool_or_lava`*, *`on_level`*, `goto_level`, `losehp` |
 | do.c `drop` | *`dmgtype_fromattack`* |
 | do.c `engulfer_digests_food` | *`dmgtype_fromattack`* |
 | do.c `flooreffects` | *`t_at`* |
@@ -368,6 +371,7 @@ Silent calls are in italics.
 | mklev.c `makelevel` | *`In_hell`*, *`on_level`* |
 | mklev.c `mineralize` | *`on_level`* |
 | mklev.c `mk_knox_portal` | *`on_level`* |
+| mklev.c `mkinvpos` | *`isok`* |
 | mklev.c `mktrap` | *`assign_level`*, *`is_pool_or_lava`*, *`on_level`* |
 | mklev.c `place_branch` | *`on_level`* |
 | mklev.c `water_has_kelp` | *`on_level`* |
@@ -604,7 +608,7 @@ Silent calls are in italics.
 | sp_lev.c `mapfrag_error` | *`mapfrag_free`* |
 | sp_lev.c `set_wallprop_in_selection` | *`selection_free`* |
 | spell.c `cursed_book` | `make_confused`, `rndcurse` |
-| spell.c `deadbook` | *`On_stairs`*, *`iter_mons`* |
+| spell.c `deadbook` | *`iter_mons`* |
 | spell.c `learn` | *`nomul`*, `cursed_book`, `deadbook`, `useup` |
 | spell.c `spelleffects_check` | *`acurr`*, `morehungry` |
 | spell.c `study_book` | *`objdescr_is`*, *`set_occupation`*, `fall_asleep`, `noveltitle` |

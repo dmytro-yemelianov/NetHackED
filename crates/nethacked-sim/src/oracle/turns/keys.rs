@@ -76,7 +76,9 @@ pub(super) fn shop_reply<'a>(
 ) -> Option<Reply> {
     let q = match &world.pending {
         Some(PendingQuestion::Pay(q)) => q,
-        Some(PendingQuestion::Trap(_) | PendingQuestion::Feature(_)) => {
+        Some(
+            PendingQuestion::Trap(_) | PendingQuestion::Feature(_) | PendingQuestion::Candle(_),
+        ) => {
             return Some(match answers.next().map(String::as_str) {
                 Some("yn y") => Reply::Yes,
                 _ => Reply::No,

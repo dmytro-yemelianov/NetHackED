@@ -8,7 +8,6 @@ mod one_hero;
 mod walk;
 
 use nethacked_arena::{ActorId, MApType};
-use nethacked_core::RitualProgress;
 use nethacked_data::attack_tables::{RANDOM_INSULT, RANDOM_MALEDICTION};
 use nethacked_data::mflags::{
     M3_WANTSAMUL, M3_WANTSARTI, M3_WANTSBELL, M3_WANTSBOOK, M3_WANTSCAND,
@@ -337,9 +336,7 @@ fn strategy_order_before_and_after_the_invocation() {
         (false, &[K::ART_ORB_OF_DETECTION][..], M3_WANTSARTI),
     ] {
         let mut w = room();
-        if invoked {
-            w.ritual_progress = RitualProgress::SanctumOpened;
-        }
+        w.plight.uevent.invoked = invoked;
         let wiz = wizard(&mut w, at(25, 12), 100);
         for (i, &k) in kinds.iter().enumerate() {
             drop_at(&mut w, at(8 + i, 8), k);
