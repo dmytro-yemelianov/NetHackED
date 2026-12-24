@@ -1,0 +1,16 @@
+; spell-wizcast: the wizard mode casts without cost or failure (dowizcast)
+@turns
+@magic
+@want force bolt|bolt
+@role Wizard
+yn-default n
+setup
+probe
+log on
+key #
+ext wizcast
+pickrow force bolt
+yn l
+key s
+log off
+probe

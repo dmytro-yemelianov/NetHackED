@@ -1,0 +1,25 @@
+; spell-menu: the spell menu: sort, then swap two letters (dovspell, spellsortmenu)
+@turns
+@magic
+@want Reordering|sort|Name
+@role Wizard
+yn-default n
+setup
+set forget 1
+set spell force_bolt 20000
+set spell finger_of_death 20000
+set spell sleep 20000
+probe
+log on
+key +
+pickrow sort spells
+pickrow by level
+pick a
+pick b
+key +
+pick a
+pick c
+key +
+key s
+log off
+probe

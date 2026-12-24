@@ -1,0 +1,2 @@
+--@include mgroom
+-- spell-cure-sickness: cure sickness when ill, when slimed and when well (spelleffects: SPE_CURE_SICKNESS)

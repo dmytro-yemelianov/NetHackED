@@ -1,0 +1,273 @@
+# scenario: spell-protection-expert
+# role: Wizard
+# race: human
+# gender: female
+# align: neutral
+# St: 11
+# Dx: 13
+# Co: 9
+# In: 25
+# Wi: 13
+# Ch: 14
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 30
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: spell-protection-expert.lua
+# debug_flags: mongen=on hunger=off
+# seed: 3787065205
+# now: 1797163200
+# end-St: 11
+# end-Dx: 13
+# end-Co: 9
+# end-In: 25
+# end-Wi: 13
+# end-Ch: 14
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 30
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 44
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 98:97 100:98 146:148 147:149 148:146 149:147 159:161 161:159 166:170 167:171 168:167 169:172 170:168 171:169 172:166 173:184 174:182 175:174 176:173 177:191 178:195 179:189 180:187 181:192 182:179 183:186 184:198 185:196 186:188 187:181 188:176 189:177 190:185 191:180 192:193 193:197 194:190 195:199 196:200 197:178 198:175 199:194 200:183 201:209 202:211 203:210 204:203 207:202 208:207 209:201 210:204 211:208 297:301 298:300 299:314 300:319 301:304 302:299 303:309 304:320 305:297 306:317 308:298 309:316 310:306 311:310 312:311 313:321 314:318 315:312 316:313 317:305 318:302 319:315 320:303 321:308 323:361 324:357 325:350 326:353 327:332 328:335 329:327 330:346 331:358 332:342 333:349 334:330 335:329 336:352 337:324 338:331 339:336 340:337 341:345 342:348 343:362 344:363 345:355 346:340 347:333 348:356 349:339 350:326 351:344 352:343 353:360 354:323 355:347 356:354 357:334 358:341 359:338 360:328 361:325 362:359 363:351 366:370 367:402 368:393 369:400 370:396 371:391 372:401 373:379 374:389 375:377 376:368 377:404 378:387 379:369 380:405 381:397 382:372 383:406 384:378 385:399 386:375 387:366 388:390 389:384 390:398 391:380 392:383 393:376 394:382 395:371 396:395 397:381 398:385 399:388 400:367 401:403 402:374 403:394 404:386 405:392 406:373 410:431 411:417 412:410 413:422 414:415 415:424 416:419 417:421 418:411 419:412 420:418 421:425 422:432 423:416 424:433 425:429 426:436 427:428 428:437 429:413 430:414 431:435 432:420 433:423 434:427 435:430 436:434 437:426 457:440 479:480 480:479
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=30 str=11 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=77 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=343 umonster=343 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=343 race=260 gold=0 ux0=27 uy0=2 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=12 ublessed=0 multi=0 mon_moving=0 int=25 wis=13 dex=13 con=9 cha=14 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[15,0,0,30]] track={"cnt":0,"pnt":0,"sq":[]} spells=[[403,1,20000]] skills=[[1,1,4,0],[2,1,3,0],[3,1,3,0],[5,1,2,0],[10,1,3,0],[11,1,2,0],[15,2,4,20],[16,1,3,0],[17,1,2,0],[18,1,2,0],[21,1,3,0],[23,1,4,0],[24,1,2,0],[28,2,4,20],[29,1,3,0],[30,1,4,0],[31,2,3,20],[32,5,5,0],[33,1,4,0],[34,1,4,0],[35,1,2,0],[37,1,2,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[11,25,13,13,9,14] uhpinc=[12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] ueninc=[7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 pack=[]
+cmd key Z
+menu     Name                 Level Category     Fail Retention  turns
+menu protection             1   clerical       0%      100%  20000
+ask Choose which spell to cast
+cmd pick a
+rng rnd(100)=76 @spelleffects_check spell.c:1372
+rng rn2(19)=13 @exercise attrib.c:509
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=56 @moveloop_core allmain.c:360
+hero moves=2 ident=79 ac=5 uen=495 props=[[15,0,0,29]] track={"cnt":1,"pnt":1,"sq":[[10,5]]} spells=[[403,1,19999]] skills=[[1,1,4,0],[2,1,3,0],[3,1,3,0],[5,1,2,0],[10,1,3,0],[11,1,2,0],[15,2,4,20],[16,1,3,0],[17,1,2,0],[18,1,2,0],[21,1,3,0],[23,1,4,0],[24,1,2,0],[28,2,4,20],[29,1,3,0],[30,1,4,0],[31,2,3,20],[32,5,5,1],[33,1,4,0],[34,1,4,0],[35,1,2,0],[37,1,2,0]] uspellprot=5 usptime=9 uspmtime=10
+cmd key s
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=0 @moveloop_core allmain.c:360
+rng rnd(3)=2 @moveloop_core allmain.c:361
+hero moves=3 props=[[15,0,0,28]] track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]} spells=[[403,1,19998]] usptime=8
+cmd key Z
+menu     Name                 Level Category     Fail Retention  turns
+menu protection             1   clerical       0%  76%-100%  19998
+ask Choose which spell to cast
+cmd pick a
+rng rnd(100)=19 @spelleffects_check spell.c:1372
+rng rn2(19)=13 @exercise attrib.c:509
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(3)=0 @regen_pw allmain.c:615
+rng rn2(79)=34 @moveloop_core allmain.c:360
+hero moves=4 ident=80 ac=1 uen=491 props=[[15,0,0,27]] track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]} spells=[[403,1,19997]] skills=[[1,1,4,0],[2,1,3,0],[3,1,3,0],[5,1,2,0],[10,1,3,0],[11,1,2,0],[15,2,4,20],[16,1,3,0],[17,1,2,0],[18,1,2,0],[21,1,3,0],[23,1,4,0],[24,1,2,0],[28,2,4,20],[29,1,3,0],[30,1,4,0],[31,2,3,20],[32,5,5,2],[33,1,4,0],[34,1,4,0],[35,1,2,0],[37,1,2,0]] uspellprot=9 usptime=7
+cmd key s
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=2 @moveloop_core allmain.c:360
+hero moves=5 props=[[15,0,0,26]] track={"cnt":4,"pnt":4,"sq":[[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19996]] usptime=6
+cmd key s
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=31 @moveloop_core allmain.c:360
+hero moves=6 props=[[15,0,0,25]] track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19995]] usptime=5
+cmd key s
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=48 @moveloop_core allmain.c:360
+rng rn2(31)=22 @moveloop_core allmain.c:415
+hero moves=7 props=[[15,0,0,24]] track={"cnt":6,"pnt":6,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19994]] usptime=4
+cmd key s
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(3)=2 @regen_pw allmain.c:615
+rng rn2(79)=60 @moveloop_core allmain.c:360
+hero moves=8 uen=494 props=[[15,0,0,23]] track={"cnt":7,"pnt":7,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19993]] usptime=3
+cmd key s
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=44 @moveloop_core allmain.c:360
+hero moves=9 props=[[15,0,0,22]] track={"cnt":8,"pnt":8,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19992]] usptime=2
+cmd key s
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=11 @exercise attrib.c:509
+rng rn2(79)=46 @moveloop_core allmain.c:360
+hero moves=10 props=[[15,0,0,21]] track={"cnt":9,"pnt":9,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19991]] usptime=1
+cmd key s
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=59 @moveloop_core allmain.c:360
+hero moves=11 ac=2 props=[[15,0,0,20]] track={"cnt":10,"pnt":10,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19990]] uspellprot=8 usptime=10
+cmd key s
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(3)=2 @regen_pw allmain.c:615
+rng rn2(79)=21 @moveloop_core allmain.c:360
+hero moves=12 uen=497 props=[[15,0,0,19]] track={"cnt":11,"pnt":11,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19989]] usptime=9
+cmd key s
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=22 @moveloop_core allmain.c:360
+hero moves=13 props=[[15,0,0,18]] track={"cnt":12,"pnt":12,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19988]] usptime=8
+cmd key s
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=19 @moveloop_core allmain.c:360
+hero moves=14 props=[[15,0,0,17]] track={"cnt":13,"pnt":13,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19987]] usptime=7
+cmd key s
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=8 @moveloop_core allmain.c:360
+hero moves=15 props=[[15,0,0,16]] track={"cnt":14,"pnt":14,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19986]] usptime=6
+cmd key s
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(3)=1 @regen_pw allmain.c:615
+rng rn2(79)=32 @moveloop_core allmain.c:360
+hero moves=16 uen=499 props=[[15,0,0,15]] track={"cnt":15,"pnt":15,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19985]] usptime=5
+cmd key s
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=46 @moveloop_core allmain.c:360
+hero moves=17 props=[[15,0,0,14]] track={"cnt":16,"pnt":16,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19984]] usptime=4
+cmd key s
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=29 @moveloop_core allmain.c:360
+hero moves=18 props=[[15,0,0,13]] track={"cnt":17,"pnt":17,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19983]] usptime=3
+cmd key s
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=63 @moveloop_core allmain.c:360
+hero moves=19 props=[[15,0,0,12]] track={"cnt":18,"pnt":18,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19982]] usptime=2
+cmd key s
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(3)=2 @regen_pw allmain.c:615
+rng rn2(19)=7 @exercise attrib.c:509
+rng rn2(79)=55 @moveloop_core allmain.c:360
+hero moves=20 uen=500 props=[[15,0,0,11]] track={"cnt":19,"pnt":19,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19981]] usptime=1
+cmd key s
+rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=3 @moveloop_core allmain.c:360
+hero moves=21 ac=3 props=[[15,0,0,10]] track={"cnt":20,"pnt":20,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19980]] uspellprot=7 usptime=10
+cmd key s
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=76 @moveloop_core allmain.c:360
+hero moves=22 props=[[15,0,0,9]] track={"cnt":21,"pnt":21,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19979]] usptime=9
+cmd key s
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=45 @moveloop_core allmain.c:360
+hero moves=23 props=[[15,0,0,8]] track={"cnt":22,"pnt":22,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19978]] usptime=8
+cmd key s
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=56 @moveloop_core allmain.c:360
+hero moves=24 props=[[15,0,0,7]] track={"cnt":23,"pnt":23,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19977]] usptime=7
+cmd key s
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=63 @moveloop_core allmain.c:360
+hero moves=25 props=[[15,0,0,6]] track={"cnt":24,"pnt":24,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19976]] usptime=6
+cmd key s
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=2 @moveloop_core allmain.c:360
+hero moves=26 props=[[15,0,0,5]] track={"cnt":25,"pnt":25,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19975]] usptime=5
+cmd key s
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=26 @moveloop_core allmain.c:360
+hero moves=27 props=[[15,0,0,4]] track={"cnt":26,"pnt":26,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19974]] usptime=4
+cmd key s
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=63 @moveloop_core allmain.c:360
+hero moves=28 props=[[15,0,0,3]] track={"cnt":27,"pnt":27,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19973]] usptime=3
+cmd key s
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=6 @moveloop_core allmain.c:360
+hero moves=29 props=[[15,0,0,2]] track={"cnt":28,"pnt":28,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19972]] usptime=2
+cmd key s
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=7 @exercise attrib.c:509
+rng rn2(79)=2 @moveloop_core allmain.c:360
+hero moves=30 props=[[15,0,0,1]] track={"cnt":29,"pnt":29,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19971]] usptime=1
+cmd key s
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+msg You can see again.
+rng rn2(79)=59 @moveloop_core allmain.c:360
+hero moves=31 ac=4 props=[] track={"cnt":30,"pnt":30,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19970]] uspellprot=6 usptime=10
+cmd key s
+rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=13 @moveloop_core allmain.c:360
+hero moves=32 track={"cnt":31,"pnt":31,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19969]] usptime=9
+cmd key s
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=70 @moveloop_core allmain.c:360
+hero moves=33 track={"cnt":32,"pnt":32,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19968]] usptime=8
+cmd key s
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=32 @moveloop_core allmain.c:360
+hero moves=34 track={"cnt":33,"pnt":33,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19967]] usptime=7
+cmd key s
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=78 @moveloop_core allmain.c:360
+hero moves=35 track={"cnt":34,"pnt":34,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19966]] usptime=6
+cmd key s
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=5 @moveloop_core allmain.c:360
+hero moves=36 track={"cnt":35,"pnt":35,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19965]] usptime=5
+cmd key s
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=69 @moveloop_core allmain.c:360
+hero moves=37 track={"cnt":36,"pnt":36,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19964]] usptime=4
+cmd key s
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=6 @moveloop_core allmain.c:360
+hero moves=38 track={"cnt":37,"pnt":37,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19963]] usptime=3
+cmd key s
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=76 @moveloop_core allmain.c:360
+hero moves=39 track={"cnt":38,"pnt":38,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19962]] usptime=2
+cmd key s
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=5 @exercise attrib.c:509
+rng rn2(79)=60 @moveloop_core allmain.c:360
+hero moves=40 track={"cnt":39,"pnt":39,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19961]] usptime=1
+cmd key s
+rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
+msg The golden haze around you becomes less dense.
+rng rn2(79)=71 @moveloop_core allmain.c:360
+hero moves=41 ac=5 track={"cnt":40,"pnt":40,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19960]] uspellprot=5 usptime=10
+cmd key s
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=62 @moveloop_core allmain.c:360
+hero moves=42 track={"cnt":41,"pnt":41,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19959]] usptime=9
+cmd key s
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=58 @moveloop_core allmain.c:360
+hero moves=43 track={"cnt":42,"pnt":42,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19958]] usptime=8
+cmd key s
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=39 @moveloop_core allmain.c:360
+rng rn2(31)=2 @moveloop_core allmain.c:415
+hero moves=44 track={"cnt":43,"pnt":43,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19957]] usptime=7

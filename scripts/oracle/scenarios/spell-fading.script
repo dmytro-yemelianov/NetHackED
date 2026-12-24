@@ -1,0 +1,35 @@
+; spell-fading: memory of 100, 500, 1000 and 2000 turns: the four warnings (spelleffects_check)
+@turns
+@magic
+@want gradually fading
+@role Wizard
+@retry 30
+yn-default n
+setup
+set forget 1
+set spell force_bolt 100
+set spell sleep 500
+set spell slow_monster 1000
+set spell magic_missile 2000
+set level 30
+set int 25
+probe
+log on
+key Z
+pick a
+yn l
+key s
+key Z
+pick b
+yn l
+key s
+key Z
+pick c
+yn l
+key s
+key Z
+pick d
+yn l
+key s
+log off
+probe

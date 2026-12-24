@@ -1,0 +1,20 @@
+; spell-learn-hard: a Wizard with little intelligence and a level 7 book: declines, then reads (study_book, cursed_book)
+@turns
+@magic
+@want difficult to comprehend
+@role Wizard
+yn-default n
+setup
+set forget 1
+set int 6
+probe
+log on
+key r
+yn a
+yn n
+key r
+yn a
+yn y
+repeat 5 key s
+log off
+probe

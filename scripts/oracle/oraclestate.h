@@ -747,6 +747,10 @@ orc_set_magic(const char *key, const char *val, const char *val2)
         if (mndx < LOW_PM && strcmp(name, "none"))
             return 0;
         set_ulycn(mndx);
+    } else if (!strcmp(key, "forget")) {
+        /* the role's starting spells hold the first letters */
+        for (i = 0; i < MAXSPELL; i++)
+            svs.spl_book[i].sp_id = NO_SPELL, svs.spl_book[i].sp_know = 0;
     } else if (!strcmp(key, "spell"))
         return val2 && orc_set_spell(name, n);
     else if (!strcmp(key, "skill"))

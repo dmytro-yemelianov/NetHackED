@@ -1,0 +1,22 @@
+; jump-trapped-pit: jumping out of a pit trap (jump: utraptype)
+@turns
+@magic
+@want leap from the pit
+@role Wizard
+@retry 30
+yn-default n
+setup
+set forget 1
+set spell jumping 20000
+set level 30
+set int 25
+key l
+probe
+log on
+key Z
+pick a
+key k
+key .
+key s
+log off
+probe

@@ -1,0 +1,20 @@
+; spell-learn-cursed: a cursed book (study_book too_hard, cursed_book)
+@turns
+@magic
+@want spellbook|wrenching|threatened|runes|poison|explodes
+@role Wizard
+yn-default n
+setup
+probe
+log on
+key r
+yn a
+repeat 5 key s
+key r
+yn b
+repeat 5 key s
+key r
+yn c
+repeat 5 key s
+log off
+probe

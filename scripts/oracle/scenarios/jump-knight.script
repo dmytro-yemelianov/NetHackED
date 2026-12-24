@@ -1,0 +1,27 @@
+; jump-knight: a Knight's move, an illegal one and a jump in place (jump physical)
+@turns
+@magic
+@want Illegal move
+@role Knight
+yn-default n
+setup
+probe
+log on
+key #
+ext jump
+key l
+key l
+key j
+key .
+key s
+key #
+ext jump
+key l
+key l
+key .
+key #
+ext jump
+key .
+key s
+log off
+probe

@@ -1,0 +1,2 @@
+--@include mgroom
+-- spell-refuse-strength: strength below 4 (spelleffects_check)

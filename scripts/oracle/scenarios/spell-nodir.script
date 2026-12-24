@@ -1,0 +1,81 @@
+; spell-nodir: remove curse, identify, detect monsters, detect food, detect treasure, haste, levitation, restore ability, invisibility, cause fear, confuse monster, charm monster, magic mapping, create monster, create familiar, cure blindness (the undirected arms)
+@turns
+@magic
+@want You
+@role Wizard
+@nowizard
+yn-default n
+setup
+set forget 1
+set spell remove_curse 20000
+set spell identify 20000
+set spell detect_monsters 20000
+set spell detect_food 20000
+set spell detect_treasure 20000
+set spell haste_self 20000
+set spell levitation 20000
+set spell restore_ability 20000
+set spell invisibility 20000
+set spell cause_fear 20000
+set spell confuse_monster 20000
+set spell charm_monster 20000
+set spell magic_mapping 20000
+set spell create_monster 20000
+set spell create_familiar 20000
+set spell cure_blindness 20000
+set level 30
+set int 25
+probe
+log on
+key Z
+pick a
+pick? a
+key Z
+pick b
+pick? a
+key Z
+pick c
+pick? a
+key \e
+key Z
+pick d
+pick? a
+key Z
+pick e
+pick? a
+key Z
+pick f
+pick? a
+key Z
+pick g
+pick? a
+key Z
+pick h
+pick? a
+key Z
+pick i
+pick? a
+key Z
+pick j
+pick? a
+key Z
+pick k
+pick? a
+key Z
+pick l
+pick? a
+key Z
+pick m
+pick? a
+key Z
+pick n
+pick? a
+key Z
+pick o
+pick? a
+key Z
+pick p
+pick? a
+key s
+log off
+probe

@@ -1,0 +1,2 @@
+--@include mgroom
+-- spell-cure-slime: cure sickness cures slime (spelleffects)

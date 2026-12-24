@@ -1,0 +1,23 @@
+; jump-trapped-down: a jump onto herself while trapped, and down onto a trap (jump: u_at)
+@turns
+@magic
+@want back down|not to jump
+@role Wizard
+yn-default n
+setup
+set forget 1
+set spell jumping 20000
+set level 30
+set int 25
+probe
+log on
+key Z
+pick a
+key .
+key Z
+pick a
+key l
+key .
+key s
+log off
+probe

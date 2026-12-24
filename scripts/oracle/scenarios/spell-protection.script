@@ -1,0 +1,25 @@
+; spell-protection: protection cast three times, then blind (cast_protection)
+@turns
+@magic
+@want haze|shimmering|golden
+@role Wizard
+yn-default n
+setup
+set forget 1
+set spell protection 20000
+set level 30
+set int 25
+probe
+log on
+key Z
+pick a
+key s
+key Z
+pick a
+key s
+key Z
+pick a
+key s
+repeat 3 key s
+log off
+probe

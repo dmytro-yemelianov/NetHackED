@@ -1,0 +1,34 @@
+; spell-throw-refuse: too far, into a wall, into the dark, and ESC (throwspell refusals)
+@turns
+@magic
+@want dissipates
+@role Wizard
+yn-default n
+setup
+set forget 1
+set spell fireball 20000
+set spell cone_of_cold 20000
+set level 30
+set int 25
+set skill attack_spells 4
+probe
+log on
+key Z
+pick a
+key L
+key L
+key .
+key Z
+pick a
+key j
+key .
+key Z
+pick a
+key L
+key .
+key Z
+pick a
+key \e
+key s
+log off
+probe

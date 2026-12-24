@@ -1,0 +1,2 @@
+--@include mgroom
+-- spell-reject-stunned: stunned: too impaired (rejectcasting)

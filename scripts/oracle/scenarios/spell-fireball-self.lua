@@ -1,0 +1,2 @@
+--@include mgroom
+-- spell-fireball-self: a Skilled fireball and cone of cold on herself (zapyourself)

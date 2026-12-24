@@ -1,0 +1,33 @@
+; spell-fail: a Valkyrie in plate mail fails to cast (percent_success, the failure draw)
+@turns
+@magic
+@want fail to cast
+@nowizard
+yn-default n
+setup
+set forget 1
+set spell force_bolt 20000
+key W
+yn a
+probe
+log on
+key Z
+pick a
+key s
+key Z
+pick a
+key s
+key Z
+pick a
+key s
+key Z
+pick a
+key s
+key Z
+pick a
+key s
+key Z
+pick a
+key s
+log off
+probe

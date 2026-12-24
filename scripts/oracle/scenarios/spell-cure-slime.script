@@ -1,0 +1,21 @@
+; spell-cure-slime: cure sickness cures slime (spelleffects)
+@turns
+@magic
+@want slime disappears
+@role Wizard
+yn-default n
+setup
+set forget 1
+set spell cure_sickness 20000
+set level 30
+set int 25
+key #
+ext wizintrinsic
+pickrow becoming slime
+probe
+log on
+key Z
+pick a
+key s
+log off
+probe

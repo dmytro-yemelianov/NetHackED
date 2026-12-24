@@ -1,0 +1,13 @@
+; jump-none: a Valkyrie cannot jump far (jump: !Jumping)
+@turns
+@magic
+@want can't jump very far
+yn-default n
+setup
+probe
+log on
+key #
+ext jump
+key s
+log off
+probe

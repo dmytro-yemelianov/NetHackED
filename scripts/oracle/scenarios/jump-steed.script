@@ -1,0 +1,21 @@
+; jump-steed: mounted on a sleeping steed: it will not move (jump: stucksteed)
+@turns
+@magic
+@want won't move|steed
+@role Knight
+@retry 30
+yn-default n
+setup
+monset pony tame 1
+key #
+ext ride
+yn l
+yn n
+monset pony asleep 1
+probe
+log on
+key #
+ext jump
+key s
+log off
+probe

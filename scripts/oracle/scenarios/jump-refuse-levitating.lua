@@ -1,0 +1,2 @@
+--@include mgroom
+-- jump-refuse-levitating: no traction while levitating (jump refusals, physical and magic)

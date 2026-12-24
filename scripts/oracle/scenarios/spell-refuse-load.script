@@ -1,0 +1,17 @@
+; spell-refuse-load: carrying too much to concentrate (check_capacity)
+@turns
+@magic
+@want concentration falters
+@role Wizard
+yn-default n
+setup
+set forget 1
+set spell force_bolt 20000
+set str 6
+probe
+log on
+key Z
+pick a
+key s
+log off
+probe

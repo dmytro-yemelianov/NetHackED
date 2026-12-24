@@ -1,0 +1,17 @@
+; spell-reject-welded: a cursed two-handed sword welded: arms not free (rejectcasting)
+@turns
+@magic
+@want arms are not free
+@role Wizard
+yn-default n
+setup
+set forget 1
+set spell force_bolt 20000
+key w
+yn a
+probe
+log on
+key Z
+key s
+log off
+probe
