@@ -15,11 +15,11 @@ The board of M6c is in the git history (`9fa47842`); its reports are in `~/.cach
 | O2 | oracle | Sonnet | done | ba318bad | wave 0, after X2; the replay |
 | S1 | spells | Opus | waits | | wave 1 |
 | P1 | gods | Opus | running | | wave 1 |
-| P2 | gods | Opus | waits | | wave 1, after P1 |
-| W1 | wands | Opus | running | | wave 1 |
+| P2 | gods | Opus | running | | wave 1, after P1 |
+| W1 | wands | Opus | done | 47b689f4 | wave 1 |
 | Q1 | potions | Opus | running | | wave 1 |
 | G1 | potions | Opus | waits | | wave 1, after Q1 |
-| C1 | form | Opus | running | | wave 1 |
+| C1 | form | Opus | done | 48a6454b | wave 1 |
 | F1 | surface | Sonnet | waits | | wave 2 |
 | H1 | book | Sonnet | waits | | wave 2 |
 | Z1 | sim | Sonnet | waits | | wave 2, after F1 and H1 |

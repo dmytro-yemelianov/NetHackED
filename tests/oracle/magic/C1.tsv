@@ -1,21 +1,21 @@
-golem-heal-clay-cold-01	differs Draw	0
-golem-heal-clay-cold-02	differs Draw	0
-golem-heal-clay-cold-03	differs Draw	0
-golem-heal-flesh-cold-01	differs Draw	0
-golem-heal-flesh-cold-02	differs Draw	0
-golem-heal-flesh-cold-03	differs Draw	0
-golem-heal-flesh-fire-01	differs Draw	0
-golem-heal-flesh-fire-02	differs Draw	0
-golem-heal-flesh-fire-03	differs Draw	0
-golem-heal-flesh-lightning-01	differs Draw	0
-golem-heal-flesh-lightning-02	differs Draw	0
-golem-heal-flesh-lightning-03	differs Draw	0
-golem-heal-iron-fire-01	differs Draw	0
-golem-heal-iron-fire-02	differs Draw	0
-golem-heal-iron-fire-03	differs Draw	0
-golem-heal-iron-lightning-01	differs Draw	0
-golem-heal-iron-lightning-02	differs Draw	0
-golem-heal-iron-lightning-03	differs Draw	0
+golem-heal-clay-cold-01	whole	3
+golem-heal-clay-cold-02	whole	3
+golem-heal-clay-cold-03	whole	3
+golem-heal-flesh-cold-01	whole	3
+golem-heal-flesh-cold-02	whole	3
+golem-heal-flesh-cold-03	whole	3
+golem-heal-flesh-fire-01	whole	3
+golem-heal-flesh-fire-02	whole	3
+golem-heal-flesh-fire-03	whole	3
+golem-heal-flesh-lightning-01	whole	3
+golem-heal-flesh-lightning-02	whole	3
+golem-heal-flesh-lightning-03	whole	3
+golem-heal-iron-fire-01	whole	3
+golem-heal-iron-fire-02	whole	3
+golem-heal-iron-fire-03	whole	3
+golem-heal-iron-lightning-01	whole	3
+golem-heal-iron-lightning-02	whole	3
+golem-heal-iron-lightning-03	whole	3
 poly-break-black-pudding	whole	3
 poly-break-fire-elemental	whole	3
 poly-break-gargoyle	whole	3
@@ -91,7 +91,7 @@ poly-states-held	stub make_glib	4
 poly-states-lev	whole	6
 poly-states-mounted	whole	3
 poly-states-pit	whole	5
-poly-states-punished	differs Draw	0
+poly-states-punished	stub make_glib	2
 poly-states-sick	whole	3
 poly-states-slimed-fire	whole	3
 poly-states-stick	whole	3

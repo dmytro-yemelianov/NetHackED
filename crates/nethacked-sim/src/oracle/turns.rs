@@ -250,6 +250,10 @@ fn step(
             return events;
         }
         Command::Inventory => return events, // its window is the frontend's
+        Command::WizDetect => {
+            actual.findit(&mut events);
+            return events;
+        }
         Command::ToAstral => return to_astral(actual),
         Command::NotPorted(..) => unreachable!("the replay stops before it"),
     };

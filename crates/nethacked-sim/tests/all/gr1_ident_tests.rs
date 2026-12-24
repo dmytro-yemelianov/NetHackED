@@ -39,7 +39,7 @@ fn gone(w: &SimulationWorld, id: ItemId) -> bool {
 
 #[test]
 fn a_scroll_without_an_effect_only_disappears() {
-    for kind in [K::SCR_LIGHT, K::SCR_FOOD_DETECTION] {
+    for kind in [K::SCR_AMNESIA, K::SCR_FOOD_DETECTION] {
         let mut w = hero();
         let scroll = carry(&mut w, kind, Buc::Uncursed);
         assert_eq!(read(&mut w, scroll), [DISAPPEARS], "{kind:?}");

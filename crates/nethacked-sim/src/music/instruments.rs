@@ -94,7 +94,7 @@ impl SimulationWorld {
             return;
         };
         if (dx, dy, dz) == (0, 0, 0) {
-            let damage = self.zap_horn_at_hero(instr, events);
+            let damage = self.zapyourself(instr, true, events);
             let uhim = match self.poly_gender() {
                 0 => "him",
                 1 => "her",
@@ -267,7 +267,7 @@ impl SimulationWorld {
     }
 
     /// `Tobjnam` with its verb; bare in Ukrainian, whose lines have their own.
-    fn tobjnam_en(&mut self, id: ItemId, verb: &str) -> String {
+    pub(crate) fn tobjnam_en(&mut self, id: ItemId, verb: &str) -> String {
         let verb = (self.locale == nethacked_types::Locale::En).then_some(verb);
         self.tobjnam_observe(id, verb)
     }

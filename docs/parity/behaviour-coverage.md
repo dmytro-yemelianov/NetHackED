@@ -9,10 +9,10 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 |---|---|---|---|
 | Attack types (AT_*) | 17 | 17 | 100% |
 | Damage types (AD_*) | 47 | 36 | 76% |
-| Objects: wands | 25 | 23 | 92% |
+| Objects: wands | 25 | 25 | 100% |
 | Objects: potions | 26 | 26 | 100% |
-| Objects: scrolls | 23 | 15 | 65% |
-| Objects: spellbooks | 44 | 14 | 31% |
+| Objects: scrolls | 23 | 19 | 82% |
+| Objects: spellbooks | 44 | 24 | 54% |
 | Objects: rings | 28 | 28 | 100% |
 | Objects: amulets | 13 | 13 | 100% |
 | Objects: tools | 50 | 50 | 100% |
@@ -97,7 +97,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 |---|---|---|
 | `WAN_LIGHT` | wand of light | ✅ |
 | `WAN_SECRET_DOOR_DETECTION` | wand of secret door detection | ✅ |
-| `WAN_ENLIGHTENMENT` | wand of enlightenment | ❌ |
+| `WAN_ENLIGHTENMENT` | wand of enlightenment | ✅ |
 | `WAN_CREATE_MONSTER` | wand of create monster | ✅ |
 | `WAN_WISHING` | wand of wishing | ✅ |
 | `WAN_STASIS` | wand of stasis | ✅ |
@@ -112,7 +112,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `WAN_TELEPORTATION` | wand of teleportation | ✅ |
 | `WAN_OPENING` | wand of opening | ✅ |
 | `WAN_LOCKING` | wand of locking | ✅ |
-| `WAN_PROBING` | wand of probing | ❌ |
+| `WAN_PROBING` | wand of probing | ✅ |
 | `WAN_DIGGING` | wand of digging | ✅ |
 | `WAN_MAGIC_MISSILE` | wand of magic missile | ✅ |
 | `WAN_FIRE` | wand of fire | ✅ |
@@ -165,18 +165,18 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `SCR_CREATE_MONSTER` | scroll of create monster | ✅ |
 | `SCR_TAMING` | scroll of taming | ❌ |
 | `SCR_GENOCIDE` | scroll of genocide | ✅ |
-| `SCR_LIGHT` | scroll of light | ❌ |
+| `SCR_LIGHT` | scroll of light | ✅ |
 | `SCR_TELEPORTATION` | scroll of teleportation | ✅ |
 | `SCR_GOLD_DETECTION` | scroll of gold detection | ❌ |
 | `SCR_FOOD_DETECTION` | scroll of food detection | ❌ |
 | `SCR_IDENTIFY` | scroll of identify | ✅ |
-| `SCR_MAGIC_MAPPING` | scroll of magic mapping | ❌ |
+| `SCR_MAGIC_MAPPING` | scroll of magic mapping | ✅ |
 | `SCR_AMNESIA` | scroll of amnesia | ✅ |
 | `SCR_FIRE` | scroll of fire | ✅ |
 | `SCR_EARTH` | scroll of earth | ✅ |
-| `SCR_PUNISHMENT` | scroll of punishment | ❌ |
+| `SCR_PUNISHMENT` | scroll of punishment | ✅ |
 | `SCR_CHARGING` | scroll of charging | ✅ |
-| `SCR_STINKING_CLOUD` | scroll of stinking cloud | ❌ |
+| `SCR_STINKING_CLOUD` | scroll of stinking cloud | ✅ |
 | `SCR_MAIL` | scroll of mail | ✅ |
 | `SCR_BLANK_PAPER` | scroll of blank paper | ✅ |
 
@@ -187,18 +187,18 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `SPE_DIG` | spellbook of dig | ✅ |
 | `SPE_MAGIC_MISSILE` | spellbook of magic missile | ✅ |
 | `SPE_FIREBALL` | spellbook of fireball | ✅ |
-| `SPE_CONE_OF_COLD` | spellbook of cone of cold | ❌ |
-| `SPE_SLEEP` | spellbook of sleep | ❌ |
-| `SPE_FINGER_OF_DEATH` | spellbook of finger of death | ❌ |
-| `SPE_LIGHT` | spellbook of light | ❌ |
+| `SPE_CONE_OF_COLD` | spellbook of cone of cold | ✅ |
+| `SPE_SLEEP` | spellbook of sleep | ✅ |
+| `SPE_FINGER_OF_DEATH` | spellbook of finger of death | ✅ |
+| `SPE_LIGHT` | spellbook of light | ✅ |
 | `SPE_DETECT_MONSTERS` | spellbook of detect monsters | ❌ |
 | `SPE_HEALING` | spellbook of healing | ✅ |
 | `SPE_KNOCK` | spellbook of knock | ✅ |
 | `SPE_FORCE_BOLT` | spellbook of force bolt | ✅ |
 | `SPE_CONFUSE_MONSTER` | spellbook of confuse monster | ❌ |
 | `SPE_CURE_BLINDNESS` | spellbook of cure blindness | ❌ |
-| `SPE_DRAIN_LIFE` | spellbook of drain life | ❌ |
-| `SPE_SLOW_MONSTER` | spellbook of slow monster | ❌ |
+| `SPE_DRAIN_LIFE` | spellbook of drain life | ✅ |
+| `SPE_SLOW_MONSTER` | spellbook of slow monster | ✅ |
 | `SPE_WIZARD_LOCK` | spellbook of wizard lock | ✅ |
 | `SPE_CREATE_MONSTER` | spellbook of create monster | ❌ |
 | `SPE_DETECT_FOOD` | spellbook of detect food | ❌ |
@@ -207,7 +207,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `SPE_CURE_SICKNESS` | spellbook of cure sickness | ❌ |
 | `SPE_CHARM_MONSTER` | spellbook of charm monster | ❌ |
 | `SPE_HASTE_SELF` | spellbook of haste self | ❌ |
-| `SPE_DETECT_UNSEEN` | spellbook of detect unseen | ❌ |
+| `SPE_DETECT_UNSEEN` | spellbook of detect unseen | ✅ |
 | `SPE_LEVITATION` | spellbook of levitation | ❌ |
 | `SPE_EXTRA_HEALING` | spellbook of extra healing | ✅ |
 | `SPE_RESTORE_ABILITY` | spellbook of restore ability | ❌ |
@@ -216,14 +216,14 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `SPE_REMOVE_CURSE` | spellbook of remove curse | ✅ |
 | `SPE_MAGIC_MAPPING` | spellbook of magic mapping | ❌ |
 | `SPE_IDENTIFY` | spellbook of identify | ❌ |
-| `SPE_TURN_UNDEAD` | spellbook of turn undead | ❌ |
+| `SPE_TURN_UNDEAD` | spellbook of turn undead | ✅ |
 | `SPE_POLYMORPH` | spellbook of polymorph | ✅ |
 | `SPE_TELEPORT_AWAY` | spellbook of teleport away | ✅ |
 | `SPE_CREATE_FAMILIAR` | spellbook of create familiar | ❌ |
-| `SPE_CANCELLATION` | spellbook of cancellation | ❌ |
+| `SPE_CANCELLATION` | spellbook of cancellation | ✅ |
 | `SPE_PROTECTION` | spellbook of protection | ❌ |
 | `SPE_JUMPING` | spellbook of jumping | ❌ |
-| `SPE_STONE_TO_FLESH` | spellbook of stone to flesh | ❌ |
+| `SPE_STONE_TO_FLESH` | spellbook of stone to flesh | ✅ |
 | `SPE_CHAIN_LIGHTNING` | spellbook of chain lightning | ❌ |
 | `SPE_BLANK_PAPER` | spellbook of blank paper | ✅ |
 | `SPE_NOVEL` | novel | ✅ |

@@ -6,8 +6,6 @@ use nethacked_core::energy::SchedulerState;
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId};
 use nethacked_dungeon::DungeonLevel;
-#[cfg(test)]
-use nethacked_types::Buc;
 use nethacked_types::{Coord, ItemClass};
 /// Constitution used for starvation thresholds (`eat.c:3437`); the sim has no
 /// Con attribute yet, so every hero uses this documented default.
@@ -39,9 +37,6 @@ pub struct StoredLevel {
     /// from which `rest_regions` ages the level's regions.
     pub tmstamp: u64,
 }
-
-pub use crate::exercise::StrExerciseOutcome;
-pub(crate) use crate::exercise::{exercise_str_abuse_parts, hero_encumbrance_parts};
 
 fn default_ruleset() -> Arc<Ruleset> {
     Ruleset::vanilla()
@@ -457,10 +452,3 @@ pub(crate) fn say(events: &mut Vec<GameEvent>, text: &str) {
         text: text.to_string(),
     });
 }
-
-/// F-B1PRE-14: the split-borrow HE02 parts form and tier helper used by the
-/// wand-backfire tail match the accepted World methods (outcome, progress,
-/// RNG, events) on every path, incl. every `encumber_msg` newcap arm in both
-/// directions.
-#[cfg(test)]
-mod b1_pre_exercise_parts_tests;

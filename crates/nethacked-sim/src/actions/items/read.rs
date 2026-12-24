@@ -131,10 +131,10 @@ impl SimulationWorld {
                             }
                         }
                     }
-                    // not modelled: the seffect_* of the other scrolls (M7)
+                    known |= self.seffects_last(item_id, &item, &mut events);
                     if self.pending.is_none() {
-                        // or the answer to the question makes the type known
-                        self.doread_learns(&item, known);
+                        self.doread_learns(&item, known); // or the answer does
+                        self.useup_read(item_id);
                     }
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else if item.class == ItemClass::Spellbook {

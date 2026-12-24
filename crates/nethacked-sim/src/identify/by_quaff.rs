@@ -190,10 +190,15 @@ impl SimulationWorld {
             say(events, Messages::acid_burns(buc, loc));
         }
         if self.hero.afflictions.petrification.is_some() {
-            // C: eat.c fix_petrification
-            let fine = self.acurr(Attr::Cha) > 15;
-            let line = Messages::no_longer_stoned(halluc, fine, loc);
-            self.make_stoned(0, Some(line), 0, None, events);
+            self.fix_petrification(events);
         }
+    }
+
+    /// C `fix_petrification()`: she is no longer turning to stone.
+    // C: eat.c fix_petrification
+    pub(crate) fn fix_petrification(&mut self, events: &mut Vec<GameEvent>) {
+        let fine = self.acurr(Attr::Cha) > 15;
+        let line = Messages::no_longer_stoned(self.hallucination(), fine, self.locale);
+        self.make_stoned(0, Some(line), 0, None, events);
     }
 }

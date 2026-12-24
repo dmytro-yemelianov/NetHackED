@@ -51,6 +51,7 @@ pub(super) fn shop_reply<'a>(
             let yes = answers.next().is_some_and(|a| a == "yn y");
             return Some(if yes { Reply::Yes } else { Reply::No });
         }
+        Some(PendingQuestion::Magic(q)) => return Some(magic_reply(q, answers)),
         Some(PendingQuestion::Position(_)) => return Some(position_reply(answers)),
         _ => return None,
     };
@@ -81,6 +82,25 @@ fn asks_a_line(q: &PendingQuestion) -> bool {
                 ..
             })
     )
+}
+
+/// The answer to a question of magic, by its kind.
+fn magic_reply<'a>(q: &MagicQuestion, answers: &mut impl Iterator<Item = &'a String>) -> Reply {
+    match q.view().kind {
+        QuestionKind::Position => position_reply(answers),
+        QuestionKind::Text => {
+            let key = answers.next();
+            let key = key.and_then(|a| a.strip_prefix("yn ").or(a.strip_prefix("line ")));
+            key.map_or(Reply::Quit, |k| Reply::Text(k.into()))
+        }
+        QuestionKind::Menu => {
+            let keys = answers.next().and_then(|a| a.strip_prefix("pick "));
+            let rows = q.rows.iter().enumerate();
+            let picked = rows.filter(|(_, r)| keys.is_some_and(|k| k.contains(r.letter)));
+            Reply::Picks(picked.map(|(i, _)| (i, 0)).collect())
+        }
+        _ => yes_no_quit(answers).unwrap_or(Reply::Quit),
+    }
 }
 
 /// C's getpos: the place it was given.

@@ -125,8 +125,6 @@ impl SimulationWorld {
     /// the effect gave away.
     // C: read.c doread
     pub(crate) fn doread_learns(&mut self, scroll: &ItemRecord, known: bool) {
-        // not modelled: the gk.known of the seffect_* the engine has no
-        // effect for (M7)
         if known {
             self.learnscroll(scroll);
         } else {

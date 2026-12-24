@@ -121,6 +121,7 @@ impl SimulationWorld {
         } else {
             self.minvent(mon)
         };
+        self.clear_marks_of(&chain);
         let mut chosen: Vec<Option<(ItemId, u32, bool)>> = vec![None; limit as usize];
         let mut elig_stacks = 0;
         for obj in chain {
@@ -157,6 +158,16 @@ impl SimulationWorld {
             }
         }
         dmg_out
+    }
+
+    /// C's `bypass_objlist` clears the marks; `nxt_unbypassed_obj` then marks
+    /// each object in turn, and the last clearing leaves the flag up.
+    // C: part of zap.c destroy_items
+    fn clear_marks_of(&mut self, chain: &[ItemId]) {
+        for &obj in chain {
+            self.arena.items[obj].obj.bypass = false;
+            self.zapping.bypasses = true;
+        }
     }
 
     /// C destroy_items (zap.c:6063-6071): a worn levitation or flying item,

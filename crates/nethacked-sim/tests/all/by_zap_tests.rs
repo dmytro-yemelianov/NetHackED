@@ -140,14 +140,11 @@ fn a_ray_from_a_wand_never_seen_names_nothing() {
 fn zapping_herself_is_not_weffects() {
     let mut w = hero();
     let id = wand(&mut w, K::WAN_FIRE, true);
-    let (urexp, t0) = (w.progress.urexp, w.scheduler.turn);
-    let mut rng = w.rng.clone();
+    let urexp = w.progress.urexp;
     zap(&mut w, id, Direction::None);
-    // not modelled: zapyourself (M7); no ray flew and nothing was exercised
-    assert!(!w.oc_name_known(K::WAN_FIRE));
+    // C zapyourself: the wand is known, but weffects alone gives the points
+    assert!(w.oc_name_known(K::WAN_FIRE));
     assert_eq!(w.progress.urexp, urexp);
-    turn::hero_turns(&mut rng, &w, t0, w.scheduler.turn - t0);
-    assert_eq!(w.rng, rng);
 }
 
 #[test]

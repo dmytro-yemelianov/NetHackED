@@ -10,13 +10,13 @@ mod hero_step;
 pub(crate) mod impaired;
 pub mod inventory;
 pub mod items;
+mod mirror; // the mirror (apply.c)
 pub mod movement;
 pub mod ranged;
 pub mod religion;
 mod spot_monster;
 pub mod stairs;
 pub mod wand;
-pub(crate) mod wand_legacy;
 mod wipeout;
 mod wish;
 
@@ -179,6 +179,9 @@ impl SimulationWorld {
             self.kickedloc = None;
         }
         let umoved = self.umoved_now(moved, spent_time);
+        if self.zapping.bypasses {
+            self.clear_bypasses(events);
+        }
         if spent_time {
             self.turn_loop(None, umoved, owed, events);
         }

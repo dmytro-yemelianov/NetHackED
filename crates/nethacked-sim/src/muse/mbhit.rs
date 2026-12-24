@@ -122,7 +122,6 @@ impl SimulationWorld {
 
     /// C `mbhitm(mtmp, otmp)`: the wand `otmp` hits `target`, the hero for
     /// `None`.
-    // not modelled: cancel_monst of a wand of cancellation (M7)
     // C: muse.c mbhitm
     pub(super) fn mbhitm(
         &mut self,
@@ -144,6 +143,11 @@ impl SimulationWorld {
             }
             Some(K::WAN_TELEPORTATION) => {
                 self.mbhitm_teleport(target, events);
+                false
+            }
+            Some(K::WAN_CANCELLATION | K::SPE_CANCELLATION) => {
+                let who = target.unwrap_or(self.player_id);
+                self.cancel_monst(who, obj, false, true, false, events);
                 false
             }
             Some(K::WAN_UNDEAD_TURNING) => self.mbhitm_undead(target, events),
@@ -247,20 +251,25 @@ impl SimulationWorld {
 
     /// `mbhitm`'s wand of undead turning (muse.c:1670-1695): true when it
     /// reveals an invisible monster.
-    // not modelled: unturn_you and unturn_dead, the corpses that rise;
-    // context.bypasses (M7)
     // C: muse.c mbhitm
     fn mbhitm_undead(&mut self, target: Option<ActorId>, events: &mut Vec<GameEvent>) -> bool {
         let (mut learnit, mut reveal_invis) = (false, false);
         match target {
-            None => learnit = self.attack.zap_oseen,
+            None => {
+                self.unturn_you(events);
+                learnit = self.attack.zap_oseen;
+            }
             Some(m) => {
-                let undead = self.mdat(m).is_some_and(is_undead);
-                let wake = undead || self.is_vampshifter(m);
-                if wake {
-                    reveal_invis = true;
+                let mut wake = self.unturn_dead(m, events) != 0; // its pack, not it
+                if self.mdat(m).is_some_and(is_undead) || self.is_vampshifter(m) {
+                    (wake, reveal_invis) = (true, true);
+                    // if resist() happens to be fatal, mbhito() will skip
+                    // the new corpse instead of reviving it
+                    self.zapping.bypasses = true;
                     let dmg = self.rnd(8) as i32;
                     self.resist(m, c_oclass(ItemClass::Wand), dmg, NOTELL, events);
+                }
+                if wake {
                     if !self.deadmonster(m) {
                         self.wakeup(m, false, events);
                     }

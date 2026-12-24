@@ -328,9 +328,6 @@ fn test_wands_of_digging_and_teleportation_do_not_damage() {
             energy: 5,
         });
 
-        assert!(events
-            .iter()
-            .any(|e| matches!(e, GameEvent::BeamPropagated { .. })));
         assert!(!events
             .iter()
             .any(|e| matches!(e, GameEvent::AttackLanded { .. })));

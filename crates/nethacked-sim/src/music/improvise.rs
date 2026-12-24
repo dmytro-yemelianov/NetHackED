@@ -67,7 +67,7 @@ impl SimulationWorld {
     }
 
     /// The opening of C `You_feel`.
-    pub(super) fn you_feel(&self) -> &'static str {
+    pub(crate) fn you_feel(&self) -> &'static str {
         Messages::you_sense(Sense::Feel, self.unaware(), false, self.locale)
     }
 

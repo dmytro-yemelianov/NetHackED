@@ -11,6 +11,7 @@ use nethacked_i18n::objnam;
 use nethacked_i18n::{Messages, MuseSound};
 use nethacked_types::{Buc, DamageType, BOLT_LIM};
 
+use crate::actions::wand::WAND_BACKFIRE_CHANCE;
 use crate::events::GameEvent;
 use crate::mdeath::KilledHow;
 use crate::mon_types::MmFlags;
@@ -18,9 +19,6 @@ use crate::pets::same_race;
 use crate::props::effects::dist2;
 use crate::seduce::sex_of;
 use crate::world::{say, SimulationWorld};
-
-/// C `WAND_BACKFIRE_CHANCE` (hack.h:1410).
-const WAND_BACKFIRE_CHANCE: u32 = 100;
 
 impl SimulationWorld {
     /// C `precheck(mon, obj)`: what may happen as `mon` takes up `obj`: a

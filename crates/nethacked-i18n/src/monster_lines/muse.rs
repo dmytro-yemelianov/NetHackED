@@ -5,6 +5,8 @@ use nethacked_types::Locale;
 
 mod offense;
 
+pub(super) use offense::ceiling_uk;
+
 use super::turn::Hearing;
 use crate::grammar::{an, s_suffix};
 use crate::monnam::{a_monnam, mon_nam, monnam_cap, monverbself, pronoun_gender, MonsterView, Sex};

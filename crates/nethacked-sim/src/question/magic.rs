@@ -102,7 +102,7 @@ impl MagicAsk {
 }
 
 impl MagicQuestion {
-    pub(super) fn view(&self) -> QuestionView {
+    pub(crate) fn view(&self) -> QuestionView {
         QuestionView {
             text: self.prompt.clone(),
             kind: self.ask.kind(),
@@ -153,7 +153,7 @@ impl SimulationWorld {
     }
 
     /// The answer: a wrong kind of reply shows the question again.
-    // not ported: what follows each answer (S1, P2, W1, G1)
+    // not ported: what follows each answer (S1, P2, G1)
     pub(crate) fn answer_magic(&mut self, reply: Reply) -> Vec<GameEvent> {
         let mut events = Vec::new();
         let Some(PendingQuestion::Magic(q)) = self.pending.take() else {
@@ -165,6 +165,25 @@ impl SimulationWorld {
             return events;
         }
         self.answer_form(&q.ask, &reply, q.spent, &mut events);
+        match &q.ask {
+            MagicAsk::BreakWand { wand } => self.answer_break_wand(*wand, &reply, &mut events),
+            MagicAsk::MirrorDirection { mirror } => {
+                if let Some(dir) = self.getdir_reply(reply, &mut events) {
+                    self.mirror_towards(*mirror, dir, &mut events);
+                    self.scheduler.hero_act(NORMAL_SPEED);
+                }
+            }
+            MagicAsk::CloudWhere { .. } => {
+                let at = match reply {
+                    Reply::Position(at) => Some(at),
+                    _ => None,
+                };
+                if let Some(row) = q.rows.first() {
+                    self.stinking_cloud_at(row.item, at, &mut events);
+                }
+            }
+            _ => {}
+        }
         if q.spent >= NORMAL_SPEED {
             self.scheduler.hero_act(q.spent);
         }

@@ -1,18 +1,15 @@
 //! The traps that a magic opening or locking works on (trap.c), card T4.
 
-use nethacked_arena::{ActorId, ItemId};
-use nethacked_data::{DamageType, ItemKindId as K};
+use nethacked_arena::ActorId;
 use nethacked_i18n::monnam::{monnam_cap, noit_monnam_cap, y_monnam};
-use nethacked_i18n::{LetGoBy, Messages, Sense};
+use nethacked_i18n::{LetGoBy, Messages};
 use nethacked_types::{Coord, TrapType};
 
 use crate::events::GameEvent;
 use crate::memory::trapname;
 use crate::mon_types::MTrap;
-use crate::monmove::lined::{M_SEEN_COLD, M_SEEN_FIRE};
 use crate::mtrap::mintrapflags::{FORCETRAP, NOWEBMSG};
 use crate::mtravel::is_pit;
-use crate::polyself::{AD_COLD, AD_FIRE};
 use crate::sight::UTrapType;
 use crate::world::{say, SimulationWorld};
 
@@ -22,102 +19,6 @@ fn is_holding(ttyp: TrapType) -> bool {
 }
 
 impl SimulationWorld {
-    /// `zapyourself` with a wand of opening or locking: the trap that holds
-    /// her lets go, or the one under her closes on her.
-    // not modelled: release_hold, unpunish and boxlock_invent (M7)
-    // C: part of zapyourself (zap.c)
-    pub(crate) fn zap_opens_or_locks_hero(&mut self, wand: ItemId, events: &mut Vec<GameEvent>) {
-        let (me, held) = (self.player_id, self.plight.utrap != 0);
-        let mut learn_it = false;
-        match self.otyp(wand) {
-            Some(K::WAN_OPENING) => {
-                if !held || !self.openholdingtrap(me, &mut learn_it, events) {
-                    // trigger previously escaped trapdoor
-                    self.openfallingtrap(me, true, &mut learn_it, events);
-                }
-            }
-            Some(K::WAN_LOCKING) if !held => {
-                self.closeholdingtrap(me, &mut learn_it, events);
-            }
-            _ => {}
-        }
-        if learn_it {
-            self.learnwand(wand);
-        }
-    }
-
-    /// `zapyourself` with a fire or a frost horn: the damage she takes, not
-    /// dealt yet.
-    // not modelled: shieldeff, a display effect (M8)
-    // C: part of zapyourself (zap.c)
-    pub(crate) fn zap_horn_at_hero(&mut self, horn: ItemId, events: &mut Vec<GameEvent>) -> i32 {
-        let (me, cold) = (self.player_id, self.otyp(horn) == Some(K::FROST_HORN));
-        let orig_dmg = self.d(12, 6) as i32;
-        let (resists, seen) = match cold {
-            true => (self.cold_resistance(), M_SEEN_COLD),
-            false => (self.fire_resistance(), M_SEEN_FIRE),
-        };
-        let feels = Messages::you_sense(Sense::Feel, self.unaware(), false, self.locale);
-        let line = Messages::horn_on_herself(cold, resists, feels, self.locale);
-        say(events, &line);
-        if resists {
-            self.monstseesu(seen);
-            let adtyp = if cold { AD_COLD } else { AD_FIRE };
-            self.ugolemeffects(adtyp, orig_dmg, events);
-        } else {
-            self.monstunseesu(seen);
-        }
-        if cold {
-            self.destroy_items(me, DamageType::Cold, orig_dmg, events);
-        } else {
-            self.burn_away_slime(events);
-            self.burnarmor(me, events);
-            self.destroy_items(me, DamageType::Fire, orig_dmg, events);
-            let chain = self.invent();
-            self.ignite_items(&chain, events);
-        }
-        self.learnwand(horn);
-        if resists {
-            0
-        } else {
-            orig_dmg
-        }
-    }
-
-    /// `bhitm` with a wand of opening or locking: the trap under the monster
-    /// at `at` lets it go, or closes on it.
-    // not modelled: the box or door that a mimic plays, release_hold outside
-    // an engulfer, the saddle that falls off (M7)
-    // C: zap.c bhitm (opening, locking)
-    pub(crate) fn zap_opens_or_locks_mon(
-        &mut self,
-        at: Coord,
-        wand: ItemId,
-        events: &mut Vec<GameEvent>,
-    ) {
-        let Some(mon) = self.actor_at(at) else {
-            return;
-        };
-        let (mut wake, mut learn_it) = (false, false);
-        if self.otyp(wand) == Some(K::WAN_LOCKING) {
-            wake = self.closeholdingtrap(mon, &mut learn_it, events);
-        } else if self.plight.ustuck != Some(mon)
-            && !self.openholdingtrap(mon, &mut learn_it, events)
-        {
-            self.openfallingtrap(mon, true, &mut learn_it, events);
-        }
-        if wake && !self.deadmonster(mon) {
-            self.wakeup(mon, true, events);
-            self.m_respond(mon, events);
-            if self.hero_rooms.ushops[0] == 0 {
-                self.hot_pursuit(mon, events); // only a shopkeeper pursues
-            }
-        }
-        if learn_it {
-            self.learnwand(wand);
-        }
-    }
-
     /// The hero stands for her steed (C `ishero`); and the square of `mon`.
     fn trap_target(&self, mon: ActorId) -> (bool, Coord) {
         let ishero = mon == self.player_id || self.is_usteed(mon);

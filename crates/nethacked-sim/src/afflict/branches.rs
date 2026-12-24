@@ -411,7 +411,10 @@ impl SimulationWorld {
         if talk {
             self.make_blinded_line(old, xtime, (u_could_see, can_see_now), events);
         }
-        // not modelled: set_bc(0) of a Punished hero who goes blind (M7)
+        // before the hero goes blind, set the ball and chain variables
+        if u_could_see && !can_see_now && self.punished() {
+            self.set_bc(false);
+        }
         self.hero.afflictions.transient.blinded = xtime;
         if u_could_see != can_see_now {
             self.toggle_blindness(events);

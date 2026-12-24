@@ -96,7 +96,7 @@ fn has(said: &[String], text: &str) -> bool {
 }
 
 /// The traces C and Rust agree on to the end.
-const TRACES: [&str; 30] = [
+const TRACES: [&str; 31] = [
     "bars-walk",
     "dig-down",
     "dig-rock",
@@ -127,18 +127,17 @@ const TRACES: [&str; 30] = [
     "push-trapdoor",
     "push-wall",
     "push-web",
+    "bars-zap",
 ];
 
-const ZAP: &str = "the hero's own ray: dobuzz of a wand (M7)";
 const VAPORS: &str = "the vapors of the broken potion, potionbreathe (M7)";
 const CHEW: &str = "still_chewing of a hero in another form (M7)";
 
 /// The other traces: exactly the commands that agree, a word of what ends the
 /// replay there, and who owns it.
-const STOPS: [(&str, usize, &str, &str); 3] = [
+const STOPS: [(&str, usize, &str, &str); 2] = [
     ("scatter-landmine", 0, "at exercise attrib.c:509", VAPORS),
     ("bars-chew", 0, "monster_generation.rs", CHEW),
-    ("bars-zap", 2, "at dobuzz zap.c:4824", ZAP),
 ];
 
 // C: dig.c use_pick_axe, use_pick_axe2, dig, dighole, digactualhole; mthrowu.c

@@ -58,7 +58,7 @@ impl SimulationWorld {
 
     /// The hero remembers the seen trap at the square, and nothing on top of it.
     // C: display.c map_trap
-    fn map_trap(&mut self, c: Coord) {
+    pub(crate) fn map_trap(&mut self, c: Coord) {
         let Some(glyph) = self.trap_glyph(c) else {
             return;
         };

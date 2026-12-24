@@ -127,6 +127,8 @@ pub enum MultiReason {
     StuckInAWeb,
     /// timeout.c do_storms.
     HidingFromThunderstorm,
+    /// apply.c use_mirror, a floating eye's form.
+    GazingIntoAMirror,
     /// uhitm.c dynamic_multi_reason: the text names the monster.
     Dynamic(DynamicReason),
 }
@@ -155,6 +157,7 @@ impl MultiReason {
             MultiReason::ScaredByRattling => "scared by rattling",
             MultiReason::StuckInAWeb => "stuck in a spider web",
             MultiReason::HidingFromThunderstorm => "hiding from thunderstorm",
+            MultiReason::GazingIntoAMirror => "gazing into a mirror",
             MultiReason::Dynamic(why) => &why.text,
         }
     }

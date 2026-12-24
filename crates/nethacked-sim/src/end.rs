@@ -11,9 +11,8 @@ use nethacked_i18n::Messages;
 use nethacked_types::Locale;
 use serde::{Deserialize, Serialize};
 
-use crate::actions::wand_legacy::BackfireEnd;
 use crate::progress::HeroProgress;
-use crate::world::{KillerFormat, LoseHpOutcome, SimulationWorld};
+use crate::world::{KillerFormat, SimulationWorld};
 use crate::GameEvent;
 
 pub(crate) mod delayed;
@@ -363,17 +362,6 @@ impl SimulationWorld {
     pub(crate) fn ascend(&mut self, events: &mut Vec<GameEvent>) {
         events.push(GameEvent::Victory);
         events.extend(self.end_game(EndHow::Ascended, Killer::default()));
-    }
-
-    /// zap.c `backfire`: `losehp` killed the hero ("You die..." was said).
-    pub(crate) fn end_after_backfire(&mut self, end: &BackfireEnd, events: &mut Vec<GameEvent>) {
-        if let BackfireEnd::Terminal(LoseHpOutcome::Died { killer, format }) = end {
-            let killer = Killer {
-                format: *format,
-                name: killer.clone(),
-            };
-            events.extend(self.end_game(EndHow::Died, killer));
-        }
     }
 
     /// C `done`: `u.uhp = u.mh = 0` for a death.

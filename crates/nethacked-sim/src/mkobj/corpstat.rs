@@ -161,7 +161,6 @@ impl SimulationWorld {
 
     /// [`Self::make_corpse`] with C's `CORPSTAT_BURIED`: a plain corpse goes
     /// under the ground.
-    // not modelled: bypass_obj of context.bypasses (M7)
     // C: mon.c make_corpse
     pub(crate) fn make_corpse_as(
         &mut self,
@@ -200,6 +199,11 @@ impl SimulationWorld {
         };
         // All special cases should precede the G_NOCORPSE check
         let obj = obj?;
+        // if polymorph or undead turning has killed this monster, prevent
+        // the same attack beam from hitting its corpse
+        if self.zapping.bypasses {
+            self.bypass_obj(obj, events);
+        }
         if let Some(name) = mtmp.mon.mgivenname.as_deref().filter(|_| christen) {
             self.oname(obj, name);
         }
@@ -259,24 +263,6 @@ impl SimulationWorld {
             item.corpse_age += TAINT_AGE as u32 + 1;
         }
         Some(id)
-    }
-
-    /// A kill that a wand made, after the zap: C's `xkilled`, without its
-    /// line, which the zap gave. The monster is the one of the same birth.
-    // C: zap.c bhitm (killed)
-    pub(crate) fn leave_kill_drop(
-        &mut self,
-        drop: crate::actions::wand::ports::KillDrop,
-        events: &mut Vec<crate::events::GameEvent>,
-    ) {
-        let birth = drop.defender.mon.birth;
-        let mon = self
-            .fmon()
-            .into_iter()
-            .find(|id| self.arena.actors[*id].mon.birth == birth);
-        if let Some(mon) = mon {
-            self.xkilled(mon, crate::mdeath::XKILL_NOMSG, events);
-        }
     }
 
     /// The species its caller wants instead of the drawn one; a corpse that

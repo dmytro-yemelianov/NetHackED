@@ -39,7 +39,7 @@ pub(super) fn magic_command(
     Some(match key {
         "Z" => cast(answers, world),
         "+" => not_ported("dovspell", "S1"),
-        "^E" => not_ported("wiz_detect", "W1"),
+        "^E" => Command::WizDetect,
         "a" => return applied(answers, world),
         "E" => return engraving(answers),
         "#" => return extended_magic(answers, world),
@@ -76,10 +76,12 @@ fn applied(answers: &[&str], world: &SimulationWorld) -> Option<Command> {
     let id = world.invent()[index_of(answers.first(), world)?];
     let item = world.arena.items.get(id)?;
     if item.class == ItemClass::Wand {
-        return Some(not_ported("do_break_wand", "W1"));
+        return Some(Command::Act(ActionAst::Apply(index_of(
+            answers.first(),
+            world,
+        )?)));
     }
     match world.otyp(id)? {
-        K::MIRROR => Some(not_ported("use_mirror", "W1")),
         K::MAGIC_MARKER => Some(not_ported("dowrite", "G1")),
         _ => None,
     }

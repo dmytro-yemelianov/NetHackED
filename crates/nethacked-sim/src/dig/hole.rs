@@ -460,7 +460,7 @@ impl SimulationWorld {
 
 /// C `is_magical_trap(ttyp)` (trap.h).
 // C: trap.h is_magical_trap
-fn is_magical_trap(typ: TrapType) -> bool {
+pub(crate) fn is_magical_trap(typ: TrapType) -> bool {
     use TrapType::*;
     matches!(
         typ,

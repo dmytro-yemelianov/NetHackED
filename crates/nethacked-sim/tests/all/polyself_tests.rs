@@ -88,8 +88,7 @@ fn lines(events: &[GameEvent]) -> Vec<&str> {
 fn a_form_that_dies_gives_the_hero_back() {
     let mut w = polymorphed(M::STALKER, 5);
     let own = w.hero.macurr;
-    let mut events = Vec::new();
-    w.hero_exploding_wand_losehp(30, &mut events);
+    let events = w.damage_player(30, "a test");
     assert_eq!(lines(&events), ["You return to human form!"]);
     let you = &w.arena.actors[w.player_id];
     assert_eq!((you.hp, you.max_hp, you.is_dead), (14, 16, false));
@@ -103,8 +102,7 @@ fn a_form_that_dies_gives_the_hero_back() {
 fn a_form_that_dies_unchanging_kills() {
     let mut w = polymorphed(M::STALKER, 5);
     w.hero_props.get_mut(Prop::Unchanging).intrinsic = FROMOUTSIDE;
-    let mut events = Vec::new();
-    w.hero_exploding_wand_losehp(5, &mut events);
+    let events = w.damage_player(5, "a test");
     assert!(w.hero.upolyd() && w.ending.game.is_some());
     assert!(!lines(&events).contains(&"You return to human form!"));
 }
@@ -114,8 +112,7 @@ fn a_form_that_dies_unchanging_kills() {
 fn an_unhealthy_old_form_does_not_survive() {
     let mut w = polymorphed(M::STALKER, 5);
     w.hero.base_hp = 0;
-    let mut events = Vec::new();
-    w.hero_exploding_wand_losehp(5, &mut events);
+    let events = w.damage_player(5, "a test");
     let said = lines(&events);
     assert_eq!(said[1], "Your old form was not healthy enough to survive.");
     assert!(w.ending.game.is_some());

@@ -11,7 +11,6 @@
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::{CharacterConfig, ItemKindId as I, MonsterSpeciesId};
-use nethacked_sim::actions::wand::ports::WandDraw;
 use nethacked_sim::progress::{A_CON, A_STR};
 use nethacked_sim::{ActionAst, GameEvent, ObjectTimerKind, ObjectTimerTarget, SimulationWorld};
 use nethacked_types::{Buc, Coord, Direction, Locale, Tile};
@@ -131,10 +130,8 @@ fn explosion(q: u32) -> GameEvent {
 /// Action-owned draws from `rng`: the gate, `dice` faces, then the exercise roll.
 fn script(rng: &ChaCha8Rng, dice: usize) -> (u32, Vec<u32>, u32) {
     let mut rng = rng.clone();
-    let gate = WandDraw::Below(100).sample(&mut rng);
-    let faces = (0..dice)
-        .map(|_| WandDraw::SignedDie(6).sample(&mut rng))
-        .collect();
+    let gate = rng.random_range(0..100u32);
+    let faces = (0..dice).map(|_| rng.random_range(1..=6u32)).collect();
     let roll = rng.random_range(0..2u32);
     (gate, faces, roll)
 }
@@ -163,9 +160,9 @@ const FACES_1_2_6_ROLL1: u64 = 165_475;
 /// `rng` advanced by the gate, `dice` faces and (optionally) the exercise roll.
 fn advanced(rng: &ChaCha8Rng, dice: usize, exercise: bool) -> ChaCha8Rng {
     let mut rng = rng.clone();
-    WandDraw::Below(100).sample(&mut rng);
+    rng.random_range(0..100u32);
     for _ in 0..dice {
-        WandDraw::SignedDie(6).sample(&mut rng);
+        rng.random_range(1..=6u32);
     }
     if exercise {
         let _ = rng.random_range(0..2u32);
@@ -213,7 +210,7 @@ fn assert_twin(
 fn no_beam_or_dust(events: &[GameEvent]) {
     assert!(!events.iter().any(|e| matches!(
         e,
-        GameEvent::BeamPropagated { .. } | GameEvent::AttackLanded { .. }
+        GameEvent::RayDrawn { .. } | GameEvent::AttackLanded { .. }
     )));
     assert!(!events.iter().any(|e| matches!(
         e,
@@ -604,11 +601,11 @@ fn f_b1_pre_10_cursed_non_backfire_equals_uncursed_after_one_gate_draw() {
     cursed.rng = seeded(0, |gate, _, _| gate != 0);
     let mut uncursed = cursed.clone();
     uncursed.arena.items[id].buc = Buc::Uncursed;
-    WandDraw::Below(100).sample(&mut uncursed.rng);
+    uncursed.rng.random_range(0..100u32);
 
     let events = cursed.step_player_action(zap());
     assert_eq!(events, uncursed.step_player_action(zap()));
-    assert!(matches!(events[0], GameEvent::BeamPropagated { .. }));
+    assert!(matches!(events[0], GameEvent::RayDrawn { .. }));
     assert_eq!(cursed.arena.items[id].enchantment, 1);
     uncursed.arena.items[id].buc = Buc::Cursed;
     assert_eq!(cursed.rng, uncursed.rng);
@@ -625,10 +622,13 @@ fn f_b1_pre_11_uncursed_and_blessed_are_unchanged() {
         w.rng = seeded(0, |gate, _, _| gate == 0);
         let pre = w.clone();
         let events = w.step_player_action(zap());
-        // No action-owned draw: the beam, then exactly a Wait's continuation.
-        let twin = wait_twin(&pre, |t| t.arena.items[id].enchantment = 1);
+        // The ray's range, then exactly a Wait's continuation.
+        let twin = wait_twin(&pre, |t| {
+            t.arena.items[id].enchantment = 1;
+            t.rng.random_range(0..7u32);
+        });
         assert_twin(&w, &events, &events[..1], &twin);
-        assert!(matches!(events[0], GameEvent::BeamPropagated { .. }));
+        assert!(matches!(events[0], GameEvent::RayDrawn { .. }));
         w.arena.items[id].buc = Buc::Uncursed;
         runs.push((events, state(&w), w.rng.clone()));
     }
@@ -793,7 +793,7 @@ fn f10_zero_cursed_wrest_without_backfire_beams_then_turns_to_dust_once() {
     let events = w.step_player_action(zap());
 
     assert_eq!(events[0], log(WREST));
-    assert!(matches!(events[1], GameEvent::BeamPropagated { .. }));
+    assert!(matches!(events[1], GameEvent::RayDrawn { .. }));
     assert_eq!(events[2], log("The wand of fire turns to dust."));
     assert_eq!(
         events
@@ -806,6 +806,7 @@ fn f10_zero_cursed_wrest_without_backfire_beams_then_turns_to_dust_once() {
     let twin = wait_twin(&pre, |t| {
         t.arena.items.remove(id);
         t.rng = zero_advanced(&pre.rng, true, 0, false);
+        t.rng.random_range(0..7u32);
     });
     assert_twin(&w, &events, &events[..3], &twin);
 }

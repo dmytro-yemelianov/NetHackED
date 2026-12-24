@@ -6,7 +6,7 @@ use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
 /// The liquid of a C terrain number; `None` for any other.
-pub(super) fn liquid_tile(typ: i32) -> Option<Tile> {
+pub(crate) fn liquid_tile(typ: i32) -> Option<Tile> {
     [Tile::Lava, Tile::Moat, Tile::Pool]
         .into_iter()
         .find(|t| i32::from(t.typ()) == typ)

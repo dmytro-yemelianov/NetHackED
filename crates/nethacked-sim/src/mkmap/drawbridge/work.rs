@@ -136,10 +136,16 @@ impl SimulationWorld {
     }
 
     /// C `delallobj(x, y)`: the bridge destroys all objects at `at`.
-    // not modelled: `unpunish` of the ball, and the chain that stays (uball, uchain; M7)
     // C: invent.c delallobj
     pub(crate) fn delallobj(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
         for otmp in self.arena.items_at_floor(at) {
+            if self.worn.uball == Some(otmp) {
+                self.unpunish(events);
+            }
+            // the chain may be gone with it, or stays
+            if self.worn.uchain == Some(otmp) || !self.arena.items.contains_key(otmp) {
+                continue;
+            }
             self.delobj(otmp, events);
         }
     }

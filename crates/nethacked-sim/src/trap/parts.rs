@@ -21,13 +21,14 @@ pub(crate) enum Part {
     Leg,
     Neck,
     Spine,
+    Stomach,
 }
 
 /// The columns of [`Part`] of one of `mbodypart`'s tables.
-type Parts = [&'static str; 10];
+type Parts = [&'static str; 11];
 
 const HUMANOID: Parts = [
-    "arm", "eye", "face", "finger", "foot", "hand", "head", "leg", "neck", "spine",
+    "arm", "eye", "face", "finger", "foot", "hand", "head", "leg", "neck", "spine", "stomach",
 ];
 const JELLY: Parts = [
     "pseudopod",
@@ -40,6 +41,7 @@ const JELLY: Parts = [
     "lower pseudopod",
     "middle",
     "surface",
+    "stomach",
 ];
 const ANIMAL: Parts = [
     "forelimb",
@@ -52,9 +54,10 @@ const ANIMAL: Parts = [
     "rear limb",
     "neck",
     "spine",
+    "stomach",
 ];
 const BIRD: Parts = [
-    "wing", "eye", "face", "wing", "foot", "wing", "head", "leg", "neck", "spine",
+    "wing", "eye", "face", "wing", "foot", "wing", "head", "leg", "neck", "spine", "stomach",
 ];
 const HORSE: Parts = [
     "foreleg",
@@ -67,6 +70,7 @@ const HORSE: Parts = [
     "rear leg",
     "neck",
     "backbone",
+    "stomach",
 ];
 const SPHERE: Parts = [
     "appendage",
@@ -79,6 +83,7 @@ const SPHERE: Parts = [
     "lower tentacle",
     "equator",
     "body",
+    "interior",
 ];
 const FUNGUS: Parts = [
     "mycelium",
@@ -91,6 +96,7 @@ const FUNGUS: Parts = [
     "rhizome",
     "stalk",
     "root",
+    "interior",
 ];
 const VORTEX: Parts = [
     "region",
@@ -103,6 +109,7 @@ const VORTEX: Parts = [
     "lower current",
     "center",
     "currents",
+    "interior",
 ];
 const SNAKE: Parts = [
     "vestigial limb",
@@ -115,6 +122,7 @@ const SNAKE: Parts = [
     "rear region",
     "neck",
     "length",
+    "stomach",
 ];
 const WORM: Parts = [
     "anterior segment",
@@ -127,6 +135,7 @@ const WORM: Parts = [
     "posterior",
     "clitellum",
     "length",
+    "stomach",
 ];
 const SPIDER: Parts = [
     "pedipalp",
@@ -139,6 +148,7 @@ const SPIDER: Parts = [
     "leg",
     "cephalothorax",
     "abdomen",
+    "digestive tract",
 ];
 const FISH: Parts = [
     "fin",
@@ -151,6 +161,7 @@ const FISH: Parts = [
     "peduncle",
     "gills",
     "dorsal fin",
+    "stomach",
 ];
 
 /// The table of `ptr`'s kind of body.

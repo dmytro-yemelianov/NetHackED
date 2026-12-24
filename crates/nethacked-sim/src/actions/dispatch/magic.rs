@@ -20,15 +20,13 @@ impl SimulationWorld {
             ActionAst::Cast { spell_index, dir } => {
                 events.extend(self.handle_cast(spell_index, dir))
             }
-            ActionAst::ZapWand { dir, energy } => events.extend(self.handle_zap_wand(dir, energy)),
+            ActionAst::ZapWand { dir, .. } => events.extend(self.handle_zap_wand(dir)),
             ActionAst::ZapSelectedWand {
                 item_index,
                 expected_item,
                 dir,
-                energy,
-            } => {
-                events.extend(self.handle_zap_selected_wand(item_index, expected_item, dir, energy))
-            }
+                ..
+            } => events.extend(self.handle_zap_selected_wand(item_index, expected_item, dir)),
             ActionAst::CancelZapSelection => events.push(GameEvent::LogMessage {
                 text: nethacked_i18n::Messages::never_mind(self.locale).into(),
             }),
@@ -42,14 +40,17 @@ impl SimulationWorld {
             ActionAst::Dip { item_index, potion } => self.dodip(item_index, potion, menu, events),
             // not ported: spelleffects, dojump, dovspell (S1), doturn,
             // dosacrifice's floorfood (P2), doengrave with an object (G1),
-            // do_break_wand (W1)
             ActionAst::CastAt { .. }
             | ActionAst::Jump
             | ActionAst::KnownSpells
             | ActionAst::TurnUndead
             | ActionAst::OfferHere
-            | ActionAst::EngraveWith { .. }
-            | ActionAst::BreakWand(_) => {}
+            | ActionAst::EngraveWith { .. } => {}
+            ActionAst::BreakWand(index) => {
+                if let Some(&wand) = self.invent().get(index) {
+                    self.do_break_wand(wand, events);
+                }
+            }
             other => debug_assert!(false, "{other:?} is not a magic command"),
         }
     }
