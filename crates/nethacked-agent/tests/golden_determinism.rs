@@ -197,11 +197,14 @@ const DIRS: [Direction; 8] = [
 // its draws come before the first level, whose rooms have C's themes. The commit before, 6e86602e, with that
 // one call put into `newgame_level` gives all nine new logs, combat[1] and combat[2]; combat[0] has a
 // further cause in the rest of the commit, not found, and the runs were not tried there.
+// M6c W1: all four runs and logs 5 and 7 (the Monk's and the Tourist's) move with the `rnd(100)` of
+// hmon_hitmon_stagger (uhitm.c:1576), which a blow of bare hands draws; with that one draw taken out
+// the old values pass.
 const EXPECTED_RUNS: [u64; 4] = [
-    7_237_053_875_265_762_858,
-    545_028_066_635_569_363,
-    16_140_428_886_646_117_569,
-    11_875_492_275_279_537_762,
+    14_859_183_490_165_251_871,
+    8_787_752_654_910_434_633,
+    6_812_122_757_883_075_283,
+    1_634_350_844_359_667_272,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -233,9 +236,9 @@ const EXPECTED_LOGS: [u64; 9] = [
     12_477_683_706_606_020_754,
     3_830_806_780_111_858_828,
     4_904_734_653_950_345_090,
-    8_093_117_399_786_365_386,
+    4_529_812_255_995_001_405,
     3_098_794_622_935_229_501,
-    16_159_021_755_723_373_486,
+    5_391_117_580_392_397_830,
     15_632_612_168_855_684_182,
 ];
 

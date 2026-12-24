@@ -1,9 +1,9 @@
-//! The music that wakes monsters (C music.c): a bugle wakes the soldiers.
-//! The hero's instruments are not ported yet.
+//! Music (C music.c): what wakes monsters, a bugle for the soldiers, is here;
+//! the hero's instruments are in the modules below.
 
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::{is_mercenary, mindless, unique_corpstat};
-use nethacked_data::{ItemClass, MonsterSpeciesId as Pm};
+use nethacked_data::{ItemClass, ItemKindId as K, MonsterSpeciesId as Pm};
 use nethacked_i18n::{Hearing, Messages};
 use nethacked_types::Coord;
 
@@ -13,6 +13,30 @@ use crate::mtravel::STRAT_WAITMASK;
 use crate::props::effects::dist2;
 use crate::ray::c_oclass;
 use crate::world::{say, SimulationWorld};
+
+mod charm;
+mod improvise;
+mod instruments;
+mod play;
+mod quake;
+
+/// The kinds `doapply` sends to `do_play_instrument`; a horn of plenty is none.
+// C: apply.c doapply
+pub(crate) fn is_instrument(kind: K) -> bool {
+    matches!(
+        kind,
+        K::WOODEN_FLUTE
+            | K::MAGIC_FLUTE
+            | K::TOOLED_HORN
+            | K::FROST_HORN
+            | K::FIRE_HORN
+            | K::WOODEN_HARP
+            | K::MAGIC_HARP
+            | K::BUGLE
+            | K::LEATHER_DRUM
+            | K::DRUM_OF_EARTHQUAKE
+    )
+}
 
 impl SimulationWorld {
     /// C `awaken_scare(mtmp, scary)`: wake `mon`, and perhaps scare it;

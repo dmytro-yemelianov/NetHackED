@@ -20,7 +20,7 @@ const HERE: Coord = Coord::new_unchecked(HERO.0, HERO.1);
 const EAST: Coord = Coord::new_unchecked(HERO.0 + 1, HERO.1);
 
 /// The traces that agree with C to the end; three more are in `m6a_gate1`.
-const WHOLE: [&str; 18] = [
+const WHOLE: [&str; 19] = [
     "untrap-arrow",
     "untrap-arrow-ok",
     "untrap-bear",
@@ -39,6 +39,7 @@ const WHOLE: [&str; 18] = [
     "unt-help-pit",
     "unt-help-web",
     "box-trapped",
+    "unt-open-falling",
 ];
 
 // C: trap.c dountrap to chest_trap, openholdingtrap, closeholdingtrap
@@ -53,9 +54,6 @@ fn the_traces_of_untrap_replay_whole() {
         }
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
-    // C draws the range of the zap (zap.c:3449, bhit, M7)
-    let r = replay_turns(&oracle::load("unt-open-falling"));
-    assert!(r.difference.unwrap().text.contains("weffects"));
 }
 
 fn act(w: &mut SimulationWorld, action: ActionAst) -> Vec<String> {

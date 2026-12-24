@@ -254,7 +254,9 @@ fn a_charging_scroll_bills_only_the_charges_it_strips() {
     ] {
         let (mut w, shk) = shop();
         let wand = unpaid(&mut w, shk, K::WAN_SLEEP, Buc::Uncursed, spe);
-        let said = read(&mut w, K::SCR_CHARGING, scroll);
+        read(&mut w, K::SCR_CHARGING, scroll);
+        let letter = nethacked_core::Reply::Text(w.inv_letter(wand).to_string());
+        let said = act(&mut w, ActionAst::Answer(letter));
         assert_eq!(entries(&w, shk), [(1, billed)], "{scroll:?} {said:?}");
         assert_eq!(paid_for(&said).len(), usize::from(billed), "{said:?}");
         if billed {

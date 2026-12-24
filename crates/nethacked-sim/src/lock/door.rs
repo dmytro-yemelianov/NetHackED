@@ -352,7 +352,6 @@ impl SimulationWorld {
     /// C `boxlock(obj, otmp)`: the box is hit by the wand or the spell `otmp`;
     /// true if something happened.
     // C: lock.c boxlock
-    #[allow(dead_code)] // zap.c bhito, which calls it, is M7's
     pub(crate) fn boxlock(&mut self, b: ItemId, otmp: ItemId, events: &mut Vec<GameEvent>) -> bool {
         let wizard = self.role_is(RoleId::Wizard);
         let locks = match self.otyp(otmp) {

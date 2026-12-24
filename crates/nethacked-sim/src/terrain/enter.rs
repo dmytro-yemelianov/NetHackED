@@ -8,6 +8,7 @@ use nethacked_data::{ItemKindId, Prop};
 use nethacked_i18n::{ing_suffix, LiquidLine, Messages, WaterPlace};
 use nethacked_types::{Coord, Tile};
 
+use crate::attack_state::PlnMsg;
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
@@ -27,8 +28,7 @@ impl SimulationWorld {
 
     /// C `waterbody_name(x, y)`: what the liquid or the ice at `at` is
     /// called.
-    // not modelled: hliquid's hallucinated liquids, "frozen" and "deep" (M7);
-    // "limitless water" of the Plane of Water (M6c)
+    // not modelled: hliquid's hallucinated liquids, "frozen" and "deep" (M7)
     // C: pager.c waterbody_name
     pub(crate) fn waterbody_name(&self, at: Coord) -> WaterPlace {
         let top = &self.dungeon.topology;
@@ -40,6 +40,7 @@ impl SimulationWorld {
             Tile::Moat if self.at_level(top.juiblex_level) => WaterPlace::Swamp,
             Tile::Moat if self.role_named("Samurai") && self.is_qstart() => WaterPlace::Pond,
             Tile::Moat => WaterPlace::Moat,
+            Tile::Water if self.is_waterlevel() => WaterPlace::LimitlessWater,
             Tile::Water => WaterPlace::WallOfWater,
             Tile::LavaWall => WaterPlace::WallOfLava,
             _ => WaterPlace::Water,
@@ -89,7 +90,7 @@ impl SimulationWorld {
     /// C `pooleffects(newspot)`: the hero leaves the water, or enters water
     /// or lava. `newspot` when she just came there. True to skip the rest of
     /// `spoteffects`.
-    // not modelled: the Plane of Water (M6c); the steed over or in the pool
+    // not modelled: the steed over or in the pool
     // (`check_special_room` after it, M7); docrt, the frontends draw each step (M8)
     // C: hack.c pooleffects
     pub(crate) fn pooleffects(&mut self, newspot: bool, events: &mut Vec<GameEvent>) -> bool {
@@ -120,11 +121,16 @@ impl SimulationWorld {
     /// `pooleffects`: whether, and how, the hero gets out of the water.
     // C: hack.c pooleffects
     fn leaves_water(&mut self, here: Coord, events: &mut Vec<GameEvent>) {
-        if !self.is_pool(here) {
+        if !self.is_pool(here) && self.is_waterlevel() {
+            let line = Messages::pop_into_a_bubble(self.locale);
+            self.say_flagged(events, line, PlnMsg::BackOnGround);
+        } else if !self.is_pool(here) {
             match self.level.get_tile(here).is_lava() {
                 true => self.liquid_line(LiquidLine::LeaveWater, events), // oops!
                 false => self.back_on_ground(false, events),
             }
+        } else if self.is_waterlevel() {
+            return; // still in the water
         } else if self.levitation() {
             self.liquid_line(LiquidLine::PopOut, events);
         } else if self.flying() {
@@ -135,7 +141,9 @@ impl SimulationWorld {
             return; // still in the water
         }
         self.set_uinwater(false, events); // leave the water
-        self.vision.full_recalc = true; // restore vision
+        if !self.is_waterlevel() {
+            self.vision.full_recalc = true; // restore vision
+        }
     }
 
     /// C `u_simple_floortyp(x, y)`: the liquid the hero would meet at `at`,

@@ -17,6 +17,11 @@ grep -q "content=\"$build_id\"" "$dist/index.html"
 cp web/play/*.js "$dist/"
 cp -R web/pkg "$dist/pkg"
 cp -R web/view "$dist/view"
+# The handbook is a page of its own beside the game, without its tests.
+cp -R web/handbook "$dist/handbook"
+rm "$dist/handbook/"*.test.mjs
+sed -i.bak "s|<meta name=\"nethacked-build\" content=\"dev\">|<meta name=\"nethacked-build\" content=\"$build_id\">|" "$dist/handbook/index.html" && rm "$dist/handbook/index.html.bak"
+grep -q "content=\"$build_id\"" "$dist/handbook/index.html"
 rm -f "$dist/pkg/.gitignore" "$dist/pkg/package.json" "$dist/pkg/"*.d.ts
 cp -R web/packs "$dist/packs"
 cat > "$dist/_headers" <<'HDR'
@@ -31,6 +36,8 @@ cat > "$dist/_headers" <<'HDR'
 /packs/*
   Cache-Control: no-cache
 /view/*
+  Cache-Control: no-cache
+/handbook/*
   Cache-Control: no-cache
 HDR
 echo "dist: $(du -sh "$dist" | cut -f1) in $dist"

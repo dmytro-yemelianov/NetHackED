@@ -223,6 +223,56 @@ fn the_tool_for_a_squeaky_board_is_asked_as_an_item() {
     assert!(s.pending_question().is_none());
 }
 
+// C: read.c seffect_charging, charge_ok, invent.c getobj
+#[test]
+fn what_to_charge_is_asked_as_an_item() {
+    for locale in [Locale::En, Locale::Uk] {
+        let mut s = staged(json!({"items": [
+            {"name": "wand of light", "spe": 0},
+            {"name": "apple", "qty": 3},
+            {"name": "scroll of charging", "buc": "uncursed"},
+        ]}));
+        s.world_mut().locale = locale;
+        let letters: Vec<char> = s.inventory().iter().map(|i| i.letter).collect();
+        let [.., wand, apples, scroll] = letters[..] else {
+            panic!("{letters:?}");
+        };
+        s.command(Command::Read, &[Answer::Item(scroll)]);
+        let p = asked(s.command(Command::Answer, &[]));
+        let PromptKind::Item { candidates, .. } = &p.kind else {
+            panic!("{p:?}");
+        };
+        let offered: Vec<char> = candidates.iter().map(|c| c.letter).collect();
+        assert!(offered.contains(&wand) && !offered.contains(&apples));
+        assert!(!offered.contains(&scroll), "it is used up");
+        let word = if locale == Locale::En {
+            "charge"
+        } else {
+            "зарядити"
+        };
+        assert!(p.text.contains(word), "{}", p.text);
+
+        // C splits the counted ones off, and they are a loss
+        let picks = match locale {
+            Locale::En => Answer::Item(wand),
+            Locale::Uk => Answer::ItemCount(apples, 2),
+        };
+        let Reply::Done { messages, .. } = s.command(Command::Answer, &[picks]) else {
+            panic!("asked again");
+        };
+        assert!(s.pending_question().is_none());
+        let w = s.world();
+        let light = w.invent()[letters.len() - 3];
+        let charged = w.arena.items[light].enchantment > 0;
+        assert_eq!(charged, locale == Locale::En, "{messages:?}");
+        if locale == Locale::Uk {
+            let loss = Messages::feeling_of_loss(locale).to_string();
+            assert!(messages.contains(&loss), "{messages:?}");
+            assert_eq!(s.inventory().len(), letters.len());
+        }
+    }
+}
+
 #[test]
 fn escape_leaves_the_question_for_a_square() {
     let scroll = json!({"name": "scroll of teleportation", "buc": "uncursed"});

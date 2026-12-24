@@ -2,7 +2,7 @@
 //! the invocation on the level C's code makes.
 
 use nethacked_arena::{ItemId, ItemLocation};
-use nethacked_core::{ActionAst, RitualProgress};
+use nethacked_core::ActionAst;
 use nethacked_data::{create_item_record, ItemKindId as K, MonsterSpeciesId as Pm};
 use nethacked_sim::oracle::{self, Draw, TraceEvent};
 use nethacked_sim::world::SimulationWorld;
@@ -111,7 +111,7 @@ fn place_in_pack(w: &SimulationWorld, item: ItemId) -> usize {
 
 /// The bell, the candelabrum and the book on the vibrating square of a new game's level, or a
 /// step beside it; then the way down.
-fn ritual(seed: u64, on_the_square: bool) -> (RitualProgress, usize) {
+fn ritual(seed: u64, on_the_square: bool) -> (bool, usize) {
     let mut w = SimulationWorld::new_with_seed(seed);
     let above = w.dungeon.topology.sanctum_level.dlevel as usize - 1;
     (w.current_branch, w.depth) = (BranchId::Gehennom, above);
@@ -132,7 +132,7 @@ fn ritual(seed: u64, on_the_square: bool) -> (RitualProgress, usize) {
     let candelabrum = carries(&mut w, K::CANDELABRUM_OF_INVOCATION);
     let book = carries(&mut w, K::SPE_BOOK_OF_THE_DEAD);
     w.arena.items[bell].enchantment = 3;
-    w.candelabrum_state.candle_count = 7;
+    w.arena.items[candelabrum].enchantment = 7;
     let stands = |w: &mut SimulationWorld| {
         w.arena.actors.retain(|id, _| id == hero);
         w.arena.actors[hero].coord = here;
@@ -146,17 +146,16 @@ fn ritual(seed: u64, on_the_square: bool) -> (RitualProgress, usize) {
     let i = place_in_pack(&w, book);
     w.step_player_action(ActionAst::Read(i));
     stands(&mut w);
-    let progress = w.ritual_progress;
+    let invoked = w.plight.uevent.invoked;
     w.step_player_action(ActionAst::Descend);
-    (progress, w.depth - above)
+    (invoked, w.depth - above)
 }
 
 // C: mkmaze.c pick_vibrasquare_location; hack.c invocation_pos; spell.c deadbook
 #[test]
 fn the_ritual_is_done_on_the_square_that_the_level_chose() {
     for seed in [1, 2, 3] {
-        assert_eq!(ritual(seed, true), (RitualProgress::SanctumOpened, 1));
-        let (progress, down) = ritual(seed, false);
-        assert!(progress != RitualProgress::SanctumOpened && down == 0);
+        assert_eq!(ritual(seed, true), (true, 1));
+        assert_eq!(ritual(seed, false), (false, 0));
     }
 }

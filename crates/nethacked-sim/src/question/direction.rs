@@ -21,14 +21,16 @@ pub enum Aim {
     Dig,
     /// lock.c `pick_lock`.
     PickLock,
+    /// music.c `do_improvisation`: a fire or a frost horn.
+    Horn,
 }
 
-/// In what direction does the hero dig, or pick a lock?
+/// In what direction does the hero dig, pick a lock or blow a horn?
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DirectionQuestion {
     /// C's `qbuf`, with the keys of the likely directions.
     pub prompt: String,
-    /// The pick or the axe; the key, the lock pick or the card.
+    /// The pick or the axe; the key, the lock pick or the card; the horn.
     pub obj: ItemId,
     #[serde(default)]
     pub aim: Aim,
@@ -90,8 +92,9 @@ impl SimulationWorld {
     }
 
     /// The answer to where she digs or picks a lock: a key that is no
-    /// direction, or no answer, ends the command and takes no time.
-    // C: dig.c use_pick_axe; lock.c pick_lock
+    /// direction, or no answer, ends the command and takes no time; a horn
+    /// takes its time all the same.
+    // C: dig.c use_pick_axe; lock.c pick_lock; music.c do_improvisation
     pub(crate) fn answer_direction(&mut self, reply: Reply) -> Vec<GameEvent> {
         let mut events = Vec::new();
         let Some(PendingQuestion::Direction(q)) = self.pending.take() else {
@@ -108,6 +111,10 @@ impl SimulationWorld {
                 let dz = dir.map_or(0, |d| d.2);
                 self.get_adjacent_loc(to, None, here, &mut events)
                     .is_some_and(|at| self.pick_lock_at(q.obj, (at, dz), None, &mut events) != 0)
+            }
+            (Aim::Horn, dir) => {
+                self.horn_aimed(q.obj, dir, &mut events);
+                true
             }
         };
         if took {

@@ -365,44 +365,44 @@ fn main() {
             })
             .unwrap();
         let _ = sim.step_player_action(ActionAst::Apply(candle_idx));
+        let _ = sim.step_player_action(ActionAst::Answer(nethacked_core::Reply::Yes));
     }
     println!(
         "  Candelabrum State: {}/7 candles attached",
-        sim.candelabrum_state.candle_count
+        sim.arena.items[cand].enchantment
     );
 
-    println!("\nExecuting Step 1: Ring Bell of Opening");
-    let carried = sim.invent();
-    let bell_idx = carried.iter().position(|&id| id == bell).unwrap();
-    let ev_step1 = sim.step_player_action(ActionAst::Apply(bell_idx));
-    print_events(&ev_step1);
-    println!("  Ritual Progress: {:?}", sim.ritual_progress);
-
-    println!("\nExecuting Step 2: Light Candelabrum of Invocation");
+    println!("\nExecuting Step 1: Light Candelabrum of Invocation");
     let carried = sim.invent();
     let cand_idx = carried.iter().position(|&id| id == cand).unwrap();
-    let ev_step2 = sim.step_player_action(ActionAst::Apply(cand_idx));
-    print_events(&ev_step2);
-    println!("  Ritual Progress: {:?}", sim.ritual_progress);
+    let ev_step1 = sim.step_player_action(ActionAst::Apply(cand_idx));
+    print_events(&ev_step1);
 
     println!("\nReciting Book of the Dead away from Vibrating Square (Negative Test):");
     let carried = sim.invent();
     let book_idx = carried.iter().position(|&id| id == book).unwrap();
     let ev_fail = sim.step_player_action(ActionAst::Read(book_idx));
     print_events(&ev_fail);
-    println!("  Ritual Progress remains: {:?}", sim.ritual_progress);
+    println!("  Invoked: {}", sim.plight.uevent.invoked);
 
     println!("\nStepping onto the Vibrating Square {vs_coord:?}");
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.coord = vs_coord;
     }
 
+    println!("Executing Step 2: Ring Bell of Opening");
+    sim.arena.items[bell].enchantment = 3; // its charges
+    let carried = sim.invent();
+    let bell_idx = carried.iter().position(|&id| id == bell).unwrap();
+    let ev_step2 = sim.step_player_action(ActionAst::Apply(bell_idx));
+    print_events(&ev_step2);
+
     println!("Executing Step 3: Reciting Book of the Dead while standing on the Vibrating Square!");
     let carried = sim.invent();
     let book_idx = carried.iter().position(|&id| id == book).unwrap();
     let ev_step3 = sim.step_player_action(ActionAst::Read(book_idx));
     print_events(&ev_step3);
-    println!("  Ritual Progress: {:?}", sim.ritual_progress);
+    println!("  Invoked: {}", sim.plight.uevent.invoked);
 
     println!("\nDescending through the subterranean abyss into Moloch's Sanctum:");
     let ev_desc = sim.step_player_action(ActionAst::Descend);

@@ -84,11 +84,18 @@ impl SimulationWorld {
         0
     }
 
-    /// `zap_over_floor` of fire over water: steam, and a pool becomes a pit.
-    // not modelled: the Plane of Water, "Some water boils." (M6c)
+    /// `zap_over_floor` of fire over water: steam, and a pool becomes a pit;
+    /// on the Plane of Water some of it boils.
     // C: zap.c zap_over_floor
     fn fire_over_water(&mut self, at: Coord, kind: i32, events: &mut Vec<GameEvent>) -> i32 {
         let see_it = self.cansee(at);
+        if self.is_waterlevel() {
+            // no steam cloud: air bubble movement and gas regions don't understand each other
+            if see_it || !self.deaf() {
+                self.norep(events, Messages::some_water_boils(self.locale));
+            }
+            return 0; // it is never a POOL
+        }
         let size = self.rnd(5) as i32;
         self.create_gas_cloud(at, size, 0, events); // 1..5, no damage
         let msggiven = self.last_msg(events) == PlnMsg::EnvelopedInGas;

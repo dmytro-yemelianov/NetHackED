@@ -1,0 +1,20 @@
+; tune-known: the hero knows the tune: Play the passtune?
+@turns
+@endgame
+@want drawbridge (coming|going) down
+yn-default n
+key ^V
+line castle
+setup
+jump 10 5
+set tune ABCDE
+set uheard 2
+probe
+log on
+key a
+yn $
+yn n
+yn y
+key s
+log off
+probe

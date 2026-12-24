@@ -191,12 +191,12 @@ impl SimulationWorld {
         let tile = self.level.get_tile(c).clone();
         let form = self.youmonst_data().cloned();
         let is = |test: fn(&MonsterDef) -> bool| form.as_ref().is_some_and(test);
-        // not modelled: the Plane of Water (M6c)
         if tile.is_pool() {
             // C keeps Swimming up to date with the form (polyself.c PROPSET)
             let swims = self.swimming() || is(is_swimmer) || self.hero_amphibious();
             let over = self.levitation() || self.flying() || self.wwalking();
-            return swims || (!tile.is_waterwall() && over);
+            // water on the Plane of Water has no surface to be on or above
+            return swims || (!self.is_waterlevel() && !tile.is_waterwall() && over);
         }
         if is(|d| d.glyph == ';') && self.rn2(13) != 0 {
             return false; // S_EEL
@@ -233,7 +233,6 @@ impl SimulationWorld {
     /// `flags.verbose` being on).
     // not modelled: the ball and chain, dragged or taken along (M7)
     // not modelled: hideunder and a mimic's disguise of a polymorphed hero (M7)
-    // not modelled: invocation_message (M7)
     // C: teleport.c teleds
     fn teleds_by(&mut self, c: Coord, is_teleport: bool, events: &mut Vec<GameEvent>) {
         let in_vault = self.vault_occupied(cstr(&self.hero_rooms.urooms)) != 0;
@@ -266,6 +265,7 @@ impl SimulationWorld {
         // the shop's greeting comes after the guard's shrill whistle
         self.spoteffects(old, c, events);
         if self.ending.game.is_none() {
+            self.invocation_message(events);
             self.notice_all_mons(true, events);
         }
     }

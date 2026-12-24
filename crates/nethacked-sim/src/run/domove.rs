@@ -3,14 +3,18 @@
 
 use nethacked_arena::MApType;
 use nethacked_core::energy::NORMAL_SPEED;
+use nethacked_core::inventory::EncumbranceTier;
+use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Direction, COLNO};
 
 use super::{UDir, DOMOVE_RUSH, DOMOVE_WALK};
 use crate::actions::doors::is_furniture;
+use crate::attributes::Attr;
 use crate::events::GameEvent;
+use crate::monmove::isok;
 use crate::throw::zap_pos;
 use crate::travel::{TRAVP_GUESS, TRAVP_TRAVEL};
-use crate::world::SimulationWorld;
+use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// The hero's step in `dir`, alone (C `u.dx`, `u.dy` from `dir`).
@@ -24,8 +28,6 @@ impl SimulationWorld {
     /// C `domove`: the step the way of `u` (C `domove_core`); a step the command began
     /// that moved her wears the engravings she left and came to (`maybe_smudge_engr`);
     /// then the command's move is done (`domove_attempting`, `kickedloc`).
-    // not modelled: the hero's air bubble on the Plane of Water,
-    // `maybe_adjust_hero_bubble` (M6c)
     // C: hack.c domove
     pub(crate) fn domove_u(&mut self, u: &mut UDir, events: &mut Vec<GameEvent>) {
         let ux1 = self.hero_coord();
@@ -50,14 +52,15 @@ impl SimulationWorld {
         });
         if moved && self.move_ctx.domove_attempting & (DOMOVE_RUSH | DOMOVE_WALK) != 0 {
             step.extend(self.maybe_smudge_engr((ux1, self.hero_coord())));
+            self.maybe_adjust_hero_bubble(u);
         }
         self.move_ctx.domove_attempting = 0;
         self.kickedloc = None;
     }
 
     /// C `domove_core`'s start: travel's next step (C `findtravelpath`, or its guess),
-    /// then a confused or stunned hero's way (`impaired_movement`), then the step.
-    // not modelled: `air_turbulence` and `water_turbulence` of the Planes (M6c)
+    /// then the turbulence of the Planes and a confused or stunned hero's way
+    /// (`impaired_movement`), then the step.
     // C: hack.c domove_core
     fn domove_core(&mut self, u: &mut UDir, events: &mut Vec<GameEvent>) {
         if self.move_ctx.travel {
@@ -67,26 +70,38 @@ impl SimulationWorld {
             self.move_ctx.travel1 = false;
         }
         let dir = u.dir();
-        if self.too_much_to_move().is_some() || self.plight.uswallow {
-            // C carrying_too_much, first; an engulfed hero's step is at the engulfer
-            events.extend(self.handle_move(dir));
+        if self.too_much_to_move().is_some() {
+            events.extend(self.handle_move(dir)); // C carrying_too_much, first
             return;
         }
-        self.slippery_ice_fumbling(events);
-        match self.impaired_movement(dir) {
-            // C: travel that found no way steps onto her own square, which takes the move
-            Some(Direction::None) => self.scheduler.hero_act(self.hero_move_cost()),
-            Some(d) => {
-                let last_str_turn = u.last_str_turn;
-                *u = UDir {
-                    last_str_turn,
-                    ..UDir::of(d)
-                };
-                events.extend(self.handle_move(d));
-            }
-            // C nomul(0) after 51 draws, and the turn passes
-            None => self.scheduler.hero_act(NORMAL_SPEED),
+        if let Some(st) = self.plight.ustuck.filter(|_| self.plight.uswallow) {
+            // an engulfed hero's step is at the engulfer, whichever way it goes
+            (u.dx, u.dy) = (0, 0);
+            let at = self.arena.actors[st].coord;
+            self.u_on_newpos(at);
+            self.plight.set_u0(at);
+            events.extend(self.move_into_actor(st, at, at, self.hero_move_cost()));
+            return;
         }
+        if self.air_turbulence(events) {
+            return self.scheduler.hero_act(self.hero_move_cost());
+        }
+        self.slippery_ice_fumbling(events);
+        let Some(dir) = self.impaired_movement(dir) else {
+            // C nomul(0) after 51 draws, and the turn passes
+            return self.scheduler.hero_act(NORMAL_SPEED);
+        };
+        let last_str_turn = u.last_str_turn;
+        *u = UDir {
+            last_str_turn,
+            ..UDir::of(dir)
+        };
+        // turbulence may alter where she goes
+        if self.water_turbulence(u, events) || u.dir() == Direction::None {
+            // C: travel that found no way steps onto her own square, which takes the move
+            return self.scheduler.hero_act(self.hero_move_cost());
+        }
+        events.extend(self.handle_move(u.dir()));
     }
 
     /// `domove_core`'s monster in the way of a runner: one she sees (not as furniture
@@ -169,6 +184,81 @@ impl SimulationWorld {
             }
             self.end_hero_action(start, true, &mut turn);
             events.append(&mut turn);
+        }
+    }
+}
+
+impl SimulationWorld {
+    /// C `air_turbulence()`: whether the Plane of Air keeps the hero from moving.
+    // C: hack.c air_turbulence
+    fn air_turbulence(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        if !self.is_airlevel() || self.rn2(4) == 0 || self.levitation() || self.flying() {
+            return false;
+        }
+        let case = self.rn2(3);
+        say(events, Messages::air_turbulence(case, self.locale));
+        if case != 1 {
+            self.exercise(Attr::Dex, case == 2, events);
+        }
+        true
+    }
+
+    /// C `water_turbulence()`: under water the step `u` may go another way; whether the move
+    /// ends here, for a hero who goes nowhere or carries too much to climb out.
+    // C: hack.c water_turbulence
+    fn water_turbulence(&mut self, u: &mut UDir, events: &mut Vec<GameEvent>) -> bool {
+        if !self.plight.uinwater {
+            return false;
+        }
+        self.water_friction(u, events);
+        if u.dx == 0 && u.dy == 0 {
+            self.nomul();
+            return true;
+        }
+        let wtmod = match self.swimming() {
+            true => EncumbranceTier::Stressed,  // MOD_ENCUMBER
+            false => EncumbranceTier::Burdened, // SLT_ENCUMBER
+        };
+        let here = self.hero_coord();
+        let climbs = isok(here.x as i32 + u.dx, here.y as i32 + u.dy)
+            .is_some_and(|to| !self.is_pool(to) && !self.is_waterlevel());
+        if climbs && self.hero_encumbrance() > wtmod {
+            say(events, Messages::too_much_to_climb_out(self.locale));
+            self.nomul();
+            return true;
+        }
+        false
+    }
+
+    /// C `water_friction()`: natural turbulence turns the step `u` of a hero under water.
+    // C: hack.c water_friction
+    fn water_friction(&mut self, u: &mut UDir, events: &mut Vec<GameEvent>) {
+        if self.swimming() && self.rn2(4) != 0 {
+            return; // natural swimmers have an advantage
+        }
+        if u.dx != 0 && self.rn2(if u.dy == 0 { 3 } else { 6 }) == 0 {
+            // 1/3 chance or half that
+            (u.dx, u.dy) = (0, self.drifts(|d| (0, d)));
+        } else if u.dy != 0 && self.rn2(if u.dx == 0 { 3 } else { 5 }) == 0 {
+            // 1/3 or 1/5, not 1/6, for the odds of the one above count in
+            (u.dx, u.dy) = (self.drifts(|d| (d, 0)), 0);
+        } else {
+            return;
+        }
+        say(events, Messages::water_turbulence(self.locale));
+    }
+
+    /// `water_friction`'s new way along one axis: none, or one that stays in the water.
+    // C: hack.c water_friction
+    fn drifts(&mut self, way: impl Fn(i32) -> (i32, i32)) -> i32 {
+        let here = self.hero_coord();
+        loop {
+            let d = self.rn2(3) as i32 - 1;
+            let (dx, dy) = way(d);
+            let to = isok(here.x as i32 + dx, here.y as i32 + dy);
+            if d == 0 || to.is_some_and(|c| self.is_pool(c)) {
+                return d;
+            }
         }
     }
 }

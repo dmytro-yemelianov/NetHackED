@@ -8,7 +8,7 @@ use nethacked_data::mondata::is_animal;
 use nethacked_data::props::intrinsic::{I_SPECIAL, TIMEOUT};
 use nethacked_data::symbols::cmap::{S_dnladder, S_dnstair};
 use nethacked_data::Prop;
-use nethacked_i18n::{LiquidLine, Messages, SelfTouch};
+use nethacked_i18n::{LiquidLine, Messages, SelfTouch, Sense};
 use nethacked_types::TrapType;
 
 use crate::end::Killer;
@@ -25,13 +25,14 @@ impl SimulationWorld {
     // C: trap.c float_up
     pub(crate) fn float_up(&mut self, events: &mut Vec<GameEvent>) {
         // not modelled: disp.botl (the frontends draw each step)
-        // not modelled: the Plane of Air's "You gain control over your movements." (M6c)
         if self.plight.utrap != 0 {
             self.float_up_held(events);
         } else if self.plight.uinwater {
             self.spoteffects_here(true, events);
         } else if let Some(mon) = self.engulfer() {
             self.float_up_inside(mon, events);
+        } else if !self.hallucination() && self.is_airlevel() {
+            say(events, Messages::gain_control_of_movements(self.locale));
         } else {
             let text = Messages::start_to_float(self.hallucination(), self.locale);
             say(events, text);
@@ -125,7 +126,12 @@ impl SimulationWorld {
             self.float_down_lets_go(events);
             no_msg = self.float_down_into_liquid(events);
         }
-        if !self.plight.uinwater && !no_msg {
+        if self.is_airlevel() {
+            say(events, Messages::begin_to_tumble(self.locale));
+        } else if self.is_waterlevel() && !no_msg {
+            let you = Messages::you_sense(Sense::Feel, self.unaware(), false, self.locale);
+            say(events, &Messages::feel_heavier(you, self.locale));
+        } else if !self.plight.uinwater && !no_msg {
             self.float_down_landing(emask, events);
         }
         self.encumber_msg(events);
@@ -181,8 +187,8 @@ impl SimulationWorld {
         if springs && self.plight.utrap == 0 {
             self.dotrap(here, NO_TRAP_FLAGS, events);
         }
-        // not modelled: the Planes of Air and Water (M6c)
-        if !self.plight.uswallow && level == (self.current_branch, self.depth) {
+        let floor = !self.is_airlevel() && !self.is_waterlevel();
+        if floor && !self.plight.uswallow && level == (self.current_branch, self.depth) {
             self.autopickup(events);
         }
     }
@@ -204,7 +210,6 @@ impl SimulationWorld {
 
     /// `float_down`'s landing line.
     fn float_down_landing(&mut self, emask: u32, events: &mut Vec<GameEvent>) {
-        // not modelled: the Planes of Air and Water (M6c)
         if emask & nethacked_data::WornMask::W_SADDLE.bits() != 0 {
             return;
         }
@@ -261,8 +266,15 @@ impl SimulationWorld {
                 remembered == Some(self.cmap_glyph(sym))
             });
         }
-        // not modelled: the Planes of Air and Water, "You are floating in
-        // the %s." (M6c)
+        if self.is_airlevel() || self.is_waterlevel() {
+            let place = match self.is_airlevel() {
+                true => self.surface(here),
+                false if self.is_pool(here) => "water",
+                false => "bubble of air",
+            };
+            say(events, &Messages::floating_in(place, self.locale));
+            return true;
+        }
         let what = match stway {
             Some(s) if s.isladder => "ladder",
             Some(_) => "stairs",

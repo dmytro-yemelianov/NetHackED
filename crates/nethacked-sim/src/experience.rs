@@ -186,6 +186,7 @@ impl SimulationWorld {
         let hpinc = self.newhp_at(level);
         let (hp, max) = self.uhp();
         self.set_uhp(hp + hpinc, max + hpinc);
+        self.plight.uhppeak = self.plight.uhppeak.max(max + hpinc); // setuhpmax
         let eninc = self.newpw_at(level) as u32;
         self.player_max_pw += eninc;
         self.player_pw += eninc;
@@ -375,14 +376,13 @@ impl SimulationWorld {
     }
 
     /// The cursed potion of gain level: through C's `ceiling()` to the level above, where one can
-    /// rise. With the Amulet C rises from the first level to the Plane of Earth; here, as on the
-    /// up stairs, the game is won.
+    /// rise; from the first level, with the Amulet alone, to the Plane of Earth.
     // C: potion.c peffect_gain_level
     fn rise_through_ceiling(&mut self, events: &mut Vec<GameEvent>) {
         let on_lvl_1 = self.on_first_level();
         let here = self.hero_coord();
         let rises = match on_lvl_1 {
-            true => self.carries_real_amulet(),
+            true => self.hero_has_amulet(),
             false => self.can_rise_up(here),
         };
         if !rises {
@@ -390,7 +390,7 @@ impl SimulationWorld {
         }
         let uz = self.u_uz();
         let newlevel = match on_lvl_1 {
-            true => uz,
+            true => self.dungeon.topology.earth_level,
             false => self.dungeon.get_level(uz, self.cur_depth() - 1),
         };
         if !on_lvl_1 && newlevel == uz {
@@ -398,17 +398,8 @@ impl SimulationWorld {
         }
         let what = self.ceiling(here);
         say(events, &Messages::rise_through_ceiling(what, self.locale));
-        if on_lvl_1 {
-            return self.ascend(events);
-        }
         let (branch, depth) = branch_level(newlevel);
         self.goto_level_by(branch, depth, Arrival::default(), events);
-    }
-
-    fn carries_real_amulet(&self) -> bool {
-        let items = self.invent();
-        let mut items = items.iter().filter_map(|&id| self.arena.items.get(id));
-        items.any(crate::actions::items::is_real_amulet)
     }
 }
 

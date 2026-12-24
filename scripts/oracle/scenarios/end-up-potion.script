@@ -1,0 +1,18 @@
+; end-up-potion: a cursed potion of gain level on level 1 with the Amulet
+@turns
+@endgame
+@want ^level begin .*depth=-1 
+@retry 20
+@reseed
+@cap 900
+yn-default n
+setup
+line nothing
+probe
+log on
+key q
+yn b
+key m
+key s
+log off
+probe

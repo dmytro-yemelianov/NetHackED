@@ -29,14 +29,18 @@ use crate::world::SimulationWorld;
 mod annotate;
 mod attack;
 mod call;
+mod candle;
+mod charge;
 mod climb;
 mod direction;
 mod feature;
+mod getobj;
 mod identify;
 mod lift;
 mod lock;
 mod loot;
 mod monster;
+mod music;
 mod pay;
 mod pay_damage;
 mod position;
@@ -52,15 +56,20 @@ pub use crate::untrap::GetobjOk;
 pub use annotate::AnnotateQuestion;
 pub use attack::AttackQuestion;
 pub use call::CallQuestion;
+pub use candle::CandleQuestion;
+pub use charge::ChargeQuestion;
+pub(crate) use charge::CHARGE;
 pub use climb::ClimbQuestion;
 pub use direction::{Aim, DirectionQuestion};
 pub use feature::{FeatureAsked, FeatureQuestion};
+pub(crate) use getobj::Chosen;
 pub use identify::IdentifyQuestion;
 pub(crate) use identify::Identifying;
 pub use lift::LiftQuestion;
 pub use lock::{LockQuestion, LockStage};
 pub use loot::{LootQuestion, LootRun, LootStage, LootStep, StashRest};
 pub use monster::{MonsterQuestion, MonsterStage, Resume, Seduction, Undress};
+pub use music::{MusicQuestion, MusicStage};
 pub use pay::PayQuestion;
 pub(crate) use pay::{BillStatus, SortBillItem};
 pub use pay_damage::PayDamageQuestion;
@@ -128,8 +137,14 @@ pub enum PendingQuestion {
     Untrap(UntrapQuestion),
     /// dungeon.c `query_annotation`.
     Annotate(AnnotateQuestion),
+    /// music.c `do_play_instrument`.
+    Music(MusicQuestion),
+    /// apply.c `use_candle`.
+    Candle(CandleQuestion),
     /// pickup.c `doloot`, `use_container`, `menu_loot`.
     Loot(LootQuestion),
+    /// read.c `seffect_charging`.
+    Charge(ChargeQuestion),
     /// pickup.c `dotip`, `tipcontainer_gettarget`.
     Tip(TipQuestion),
 }
@@ -185,7 +200,10 @@ impl SimulationWorld {
             PendingQuestion::Lock(q) => q.view(),
             PendingQuestion::Untrap(q) => q.view(),
             PendingQuestion::Annotate(q) => q.view(),
+            PendingQuestion::Music(q) => q.view(),
+            PendingQuestion::Candle(q) => q.view(),
             PendingQuestion::Loot(q) => q.view(),
+            PendingQuestion::Charge(q) => q.view(),
             PendingQuestion::Tip(q) => q.view(),
         })
     }
@@ -227,6 +245,7 @@ impl SimulationWorld {
         | Some(PendingQuestion::Teleport(TeleportQuestion { spent, .. }))
         | Some(PendingQuestion::Lock(LockQuestion { spent, .. }))
         | Some(PendingQuestion::Untrap(UntrapQuestion { spent, .. }))
+        | Some(PendingQuestion::Charge(ChargeQuestion { spent, .. }))
         | Some(PendingQuestion::Sell(SellQuestion { spent, .. }))) = &mut self.pending
         else {
             return;
@@ -262,7 +281,10 @@ impl SimulationWorld {
             Some(PendingQuestion::Lock(_)) => self.answer_lock(reply),
             Some(PendingQuestion::Untrap(_)) => self.answer_untrap(reply),
             Some(PendingQuestion::Annotate(_)) => self.answer_annotate(reply),
+            Some(PendingQuestion::Music(_)) => self.answer_music(reply),
+            Some(PendingQuestion::Candle(_)) => self.answer_candle(reply),
             Some(PendingQuestion::Loot(_)) => self.answer_loot(reply),
+            Some(PendingQuestion::Charge(_)) => self.answer_charge(reply),
             Some(PendingQuestion::Tip(_)) => self.answer_tip(reply),
         }
     }

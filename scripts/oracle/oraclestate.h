@@ -585,6 +585,155 @@ orc_lists(OSB *b, int force)
 /* set while `stash` writes a level block for later (oracle_stash) */
 static int orc_stashing;
 
+/* O1 (M6c): `@endgame` (NH_ORACLE_ENDGAME): what the end of the game reads
+   and no other line holds, and the bubbles of the Planes of Water and Air in
+   C's list order (svb.bbubbles). A line is written when it changed. */
+boolean oracle_bubble_up = FALSE; /* mkmaze.c movebubbles: which way the list
+                                     was walked last */
+
+static void
+orc_end_emit(OSB *b, char **last, int force)
+{
+    if (force || !*last || strcmp(*last, b->p)) {
+        free(*last);
+        *last = strdup(b->p);
+        orc_emit(b->p);
+    }
+}
+
+static void
+orc_endgame(int force)
+{
+    static char *last_end = 0, *last_bub = 0;
+    static int on = -1;
+    OSB *b = &orc_line;
+    struct bubble *bb;
+    int i, n = 0;
+
+    if (on < 0)
+        on = getenv("NH_ORACLE_ENDGAME") != 0;
+    if (!on)
+        return;
+    osb_clear(b);
+    osb_f(b, "level endgame tune=%.5s uheard=%d uopened=%d ascended=%d "
+             "alignbase=%d,%d ugangr=%d ublesscnt=%d udg_cnt=%u "
+             "invpos=%d,%d gehennom=%d pets=%ld conflict=%d",
+          svt.tune, (int) u.uevent.uheard_tune,
+          (int) u.uevent.uopened_dbridge, (int) u.uevent.ascended,
+          (int) u.ualignbase[0], (int) u.ualignbase[1], u.ugangr,
+          u.ublesscnt, u.udg_cnt, (int) svi.inv_pos.x, (int) svi.inv_pos.y,
+          (int) u.uevent.gehennom_entered, u.uconduct.pets, !!Conflict);
+    orc_end_emit(b, &last_end, force);
+    if (!svb.bbubbles)
+        return;
+    osb_clear(b);
+    osb_f(b, "level bubbles up=%d list=[", (int) oracle_bubble_up);
+    for (bb = svb.bbubbles; bb; bb = bb->next) {
+        /* [x, y, dx, dy, width, height, row masks] */
+        osb_f(b, "%s[%d,%d,%d,%d,%d,%d", n++ ? "," : "", (int) bb->x,
+              (int) bb->y, (int) bb->dx, (int) bb->dy, (int) bb->bm[0],
+              (int) bb->bm[1]);
+        for (i = 0; i < (int) bb->bm[1]; i++)
+            osb_f(b, ",%d", (int) bb->bm[i + 2]);
+        osb_put(b, "]");
+    }
+    osb_put(b, "]");
+    orc_end_emit(b, &last_bub, force);
+}
+
+/* O1 (M6c): the script's staging that no des.* call or command does:
+   `set KEY VALUE`, `jump inv`, `jump X Y`, `beside portal`, `crowd NAME`,
+   `identify`; 0 when it could not be done */
+static int
+orc_free_spot(int x, int y)
+{
+    struct monst *m;
+
+    if (!isok(x, y))
+        return 0;
+    if ((m = m_at(x, y)) != 0)
+        mongone(m);
+    if (!SPACE_POS(levl[x][y].typ) && !IS_DOOR(levl[x][y].typ))
+        levl[x][y].typ = ROOM;
+    teleds(x, y, TELEDS_NO_FLAGS);
+    return 1;
+}
+
+int
+oracle_stage(const char *item)
+{
+    char key[32], val[64];
+    struct trap *t;
+    int x, y, n, mndx;
+
+    if (sscanf(item, "set %31s %63s", key, val) == 2) {
+        n = atoi(val);
+        if (!strcmp(key, "tune"))
+            Sprintf(svt.tune, "%.5s", val);
+        else if (!strcmp(key, "uheard"))
+            u.uevent.uheard_tune = n;
+        else if (!strcmp(key, "record"))
+            u.ualign.record = n;
+        else if (!strcmp(key, "level"))
+            u.ulevel = n; /* the number alone: resist_conflict() reads it */
+        else if (!strcmp(key, "luck"))
+            u.uluck = n;
+        else if (!strcmp(key, "confused"))
+            make_confused((long) n, FALSE);
+        else if (!strcmp(key, "deaf"))
+            make_deaf((long) n, FALSE);
+        else if (!strcmp(key, "sanctum")) {
+            /* every altar of the level becomes a high altar: des.altar makes
+               one only inside a temple */
+            for (x = 1; x < COLNO; x++)
+                for (y = 0; y < ROWNO; y++)
+                    if (IS_ALTAR(levl[x][y].typ))
+                        levl[x][y].altarmask |= AM_SHRINE | AM_SANCTUM;
+        } else
+            return 0;
+        return 1;
+    }
+    if (!strcmp(item, "identify")) {
+        identify_pack(0, FALSE);
+        return 1;
+    }
+    if (!strcmp(item, "jump inv"))
+        return orc_free_spot(svi.inv_pos.x, svi.inv_pos.y);
+    if (sscanf(item, "jump %d %d", &x, &y) == 2)
+        return orc_free_spot(x, y);
+    if (!strcmp(item, "alone")) {
+        /* only the angels stay: no other monster to read a scroll or to die
+           first */
+        struct monst *mtmp, *next;
+
+        for (mtmp = fmon; mtmp; mtmp = next) {
+            next = mtmp->nmon;
+            if (!DEADMONSTER(mtmp) && mtmp->data != &mons[PM_ANGEL])
+                mongone(mtmp);
+        }
+        dmonsfree();
+        return 1;
+    }
+    if (!strcmp(item, "beside portal")) {
+        for (t = gf.ftrap; t; t = t->ntrap)
+            if (t->ttyp == MAGIC_PORTAL)
+                return orc_free_spot(t->tx - 1, t->ty);
+        return 0;
+    }
+    if (sscanf(item, "crowd %63[^\n]", val) == 1) {
+        if ((mndx = name_to_mon(val, (int *) 0)) < LOW_PM)
+            return 0;
+        /* every air square of the level: the bubbles of the Water level */
+        for (n = 0, x = 1; x < COLNO; x++)
+            for (y = 0; y < ROWNO; y++)
+                if (levl[x][y].typ == AIR && !MON_AT(x, y) && !u_at(x, y)
+                    && makemon(&mons[mndx], x, y, MM_NOGRP))
+                    n++;
+        return n > 0;
+    }
+    return 0;
+}
+
 static void
 orc_level_block(void)
 {
@@ -669,6 +818,7 @@ orc_level_block(void)
         orc_emit(b->p);
     }
     orc_lists(b, 1);
+    orc_endgame(1);
     orc_dnum = u.uz.dnum;
     orc_dlevel = u.uz.dlevel;
 }
@@ -1025,6 +1175,7 @@ orc_diff(int all)
     if (!all) {
         orc_doors_line(b, 0);
         orc_lists(b, 0);
+        orc_endgame(0);
     }
     for (i = 0; i < orc_nmons; i++)
         orc_mons[i].seen = 0;

@@ -21,6 +21,17 @@ pub enum UTrapType {
 pub struct UEvent {
     /// C `u.uevent.udemigod`: she carried the Amulet out of the Valley of the Dead and a god has taken notice.
     pub udemigod: bool,
+    /// C `u.uevent.invoked`: she did the invocation ritual.
+    pub invoked: bool,
+    /// C `u.uevent.uheard_tune`: 1 she knows of the passtune, 2 she heard
+    /// it, 3 the bridge is gone.
+    pub uheard_tune: u8,
+    /// C `u.uevent.uopened_dbridge`: she opened the drawbridge.
+    pub uopened_dbridge: bool,
+    /// C `u.uevent.uvibrated`: she stepped on the vibrating square.
+    pub uvibrated: bool,
+    /// C `u.uevent.ascended`: she has offered the Amulet.
+    pub ascended: bool,
 }
 
 /// C `struct you`'s words for the view and for who holds the hero. The

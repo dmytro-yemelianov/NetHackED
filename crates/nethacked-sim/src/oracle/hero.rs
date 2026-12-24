@@ -17,7 +17,12 @@ type Get = fn(&SimulationWorld) -> i64;
 type Set = fn(&mut SimulationWorld, i64);
 
 /// The numbers of the `hero` line that the engine holds: (name, get, set).
-const NUMS: [(&str, Get, Set); 18] = [
+const NUMS: [(&str, Get, Set); 19] = [
+    (
+        "invoked",
+        |w| w.plight.uevent.invoked.into(),
+        |w, v| w.plight.uevent.invoked = v != 0,
+    ),
     (
         "ublessed",
         |w| w.divine_protection.into(),
@@ -219,12 +224,11 @@ pub const SKIPPED_HERO_FIELDS: [&str; 10] = [
 ];
 
 /// More of them: C's flags that are not the hero's.
-const SKIPPED_HERO_FLAGS: [&str; 3] = [
-    // u.uevent.qexpelled, udemigod, invoked: the engine's QuestState and
-    // RitualProgress are other shapes; mon_arrive dog.c:564 (P), M7 quest, M8
+const SKIPPED_HERO_FLAGS: [&str; 2] = [
+    // u.uevent.qexpelled, udemigod: the engine's QuestState is another shape
+    // and udemigod is not loaded yet; mon_arrive dog.c:564 (P), M7 quest, M8
     "qexpelled",
     "udemigod",
-    "invoked",
 ];
 
 fn set_xy(w: &mut SimulationWorld, x: Option<i64>, y: Option<i64>) {
@@ -260,6 +264,10 @@ impl Loader {
             }
         }
         super::shop_state::apply_room_lists(&mut self.world, &line.fields);
+        super::endgame::hero_in_bubble(&mut self.world);
+        if int(&line.fields, "uhave") & 1 != 0 {
+            self.world.attack.made_amulet = true; // C: mkobj.c mksobj made the one she has
+        }
         if line.fields.contains_key("moves") {
             sync_corpse_ages(&mut self.world);
         }

@@ -103,7 +103,12 @@ impl Messages {
         if let Some(who) = name.strip_prefix("the ghost of ") {
             return format!("привид {who}");
         }
-        for (en, uk) in [("priest of ", "жрець "), ("priestess of ", "жриця ")] {
+        let gods = [
+            ("priest of ", "жрець "),
+            ("priestess of ", "жриця "),
+            ("the wrath of ", "гнів божества "),
+        ];
+        for (en, uk) in gods {
             if let Some(god) = name.strip_prefix(en) {
                 return format!("{uk}{god}");
             }
@@ -175,6 +180,7 @@ const KILLERS: &[(&str, &str)] = &[
     ),
     ("carnivorous bag", "зубаста торба"),
     ("exploding wand", "вибух чарівної палички"),
+    ("exploding ring", "вибух персня"),
     ("wand", "чарівна паличка"),
     ("psychic blast", "психічний удар"),
     ("magical explosion", "магічний вибух"),
@@ -185,6 +191,7 @@ const KILLERS: &[(&str, &str)] = &[
     ("boiling water", "окріп"),
     ("rusting away", "іржавіння"),
     ("explosion", "вибух"),
+    ("Moloch's indifference", "байдужість Молоха"),
     ("life drainage", "висмоктування життя"),
     ("terminal frailty", "смертельна кволість"),
     ("the touch of death", "дотик смерті"),
@@ -253,4 +260,13 @@ const KILLERS: &[(&str, &str)] = &[
     ("sitting on an iron spike", "сидіння на залізному шипі"),
     ("sitting in lava", "сидіння в лаві"),
     ("sitting on lava", "сидіння на лаві"),
+    ("falling drawbridge", "підйомний міст, що падає"),
+    ("closing drawbridge", "підйомний міст, що зачиняється"),
+    ("exploding drawbridge", "вибух підйомного мосту"),
+    ("collapsing drawbridge", "підйомний міст, що валиться"),
+    (
+        "crushed to death underneath a drawbridge",
+        "розчавлений підйомним мостом",
+    ),
+    ("fell from a drawbridge", "падіння з підйомного мосту"),
 ];

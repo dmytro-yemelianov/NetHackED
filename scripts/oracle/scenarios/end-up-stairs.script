@@ -1,0 +1,18 @@
+; end-up-stairs: up the stairs of level 1 with the Amulet, to the Plane of Earth
+@turns
+@endgame
+@want ^level begin .*dlevel.*depth=-1 
+@retry 20
+@reseed
+@cap 900
+yn-default n
+setup
+line nothing
+probe
+log on
+key <
+yn y
+key m
+key s
+log off
+probe

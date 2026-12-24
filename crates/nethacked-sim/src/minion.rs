@@ -2,10 +2,7 @@
 //! minion's kin (`msummon`, `summonmu` of mhitu.c) and of a god's minion
 //! (`summon_minion`), a demon's blackmail (`demon_talk`, `bribe`) and the
 //! picks of a demon or an Angel (`dprince`, `dlord`, `llord`, `lminion`,
-//! `ndemon`).
-//!
-//! not modelled: the guardian angel of the Astral Plane, lose_guardian_angel
-//! and gain_guardian_angel (minion.c:468, 498; M6c)
+//! `ndemon`), and the guardian angel of the Astral Plane (`guardian`).
 
 use nethacked_arena::ActorRecord;
 use nethacked_core::peace::A_NONE;
@@ -13,6 +10,7 @@ use nethacked_core::peace::A_NONE;
 use crate::world::SimulationWorld;
 
 mod dlords;
+mod guardian;
 mod summon;
 mod talk;
 

@@ -4,3 +4,5 @@
 crates/nethacked-sim/src/actions/wand/effects.rs | kill_alignment | distant_thunder  # T16 (the session path of no hero world, F125); the hero world's is mdeath/xkilled.rs kill_alignment
 crates/nethacked-sim/src/music.rs | ready_for_battle | you_hear_battle_gear  # C: music.c:182-184 tests !Deaf and says a Norep of a literal "You hear", no You_hear and no dream form
 crates/nethacked-sim/src/shk/bill/stolen.rs | stolen_value | thief_scream  # C: shk.c:3864-3865 tests !Deaf and says a Norep of a literal "You hear", no You_hear and no dream form
+crates/nethacked-sim/src/mkmaze/bubbles.rs | fumaroles | hear_a_whoosh  # C's Norep("You hear a %swhoosh!") after its own test of Deaf alone (mkmaze.c fumaroles)
+crates/nethacked-sim/src/identify/openit.rs | opens_door | explosion_of_a_door  # C openone tests Deaf alone: "You %s an explosion!" is no You_hear (R1)

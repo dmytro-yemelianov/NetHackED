@@ -291,6 +291,15 @@ object on the floor of the level in the order of `fobj` (the newest placed first
 order. A replay that puts the objects down by `o_id` gets the order wrong for an
 object C placed again (a deep one brought up); this line is the order to use.
 
+**`level endgame`** (M6c, `@endgame` only): `level endgame tune= uheard= uopened=
+ascended= alignbase=current,original ugangr= ublesscnt= udg_cnt= invpos=x,y
+gehennom= pets= conflict=`, at each level's start and after a command that
+changed one of them.
+
+**`level bubbles`** (M6c, `@endgame` only, a level with bubbles): `level bubbles
+up=N list=[[x,y,dx,dy,w,h,mask...],...]`: `movebubbles`' static `up` and every
+bubble in the order of `svb.bbubbles`, the masks one per row of `bm`.
+
 **`level looks`** (O6; old traces have none): `level looks <otyp>:<descr_idx> ...`,
 each kind whose `oc_descr_idx` is not its own, in `otyp` order, as `init_objects`
 (o_init.c `shuffle_all`, `randomize_gem_colors`) left them. A line with no word

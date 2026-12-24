@@ -45,7 +45,7 @@ impl SimulationWorld {
     }
 
     /// The object's enchantment or charges (C `spe`).
-    fn set_spe(&mut self, id: ItemId, spe: i32) {
+    pub(crate) fn set_spe(&mut self, id: ItemId, spe: i32) {
         self.arena.items[id].enchantment = spe as i8;
     }
 
@@ -91,14 +91,14 @@ impl SimulationWorld {
         self.register_existing_artifacts();
         let exist = self.arena.artifact_history.len() as u32;
         if self.rn2(base + 10 * exist) == 0 {
-            self.mk_artifact(id);
+            self.mk_artifact(id, true);
         }
     }
 
-    /// C `mk_artifact(otmp, A_NONE, 99, TRUE)`. Not modelled:
+    /// C `mk_artifact(otmp, A_NONE, 99, adjust_spe)`. Not modelled:
     /// `artifact_origin` (the artifact's history, M7).
     // C: artifact.c mk_artifact
-    pub(super) fn mk_artifact(&mut self, id: ItemId) {
+    pub(crate) fn mk_artifact(&mut self, id: ItemId, adjust_spe: bool) {
         let Some(base) = self.otyp(id) else {
             return;
         };
@@ -107,6 +107,9 @@ impl SimulationWorld {
         let mut history = std::mem::take(&mut self.arena.artifact_history);
         let mut item = self.arena.items[id].clone();
         rules.make_existing_artifact(&mut item, base, &role, &mut history, |n| self.rn2(n));
+        if !adjust_spe {
+            item.enchantment = self.arena.items[id].enchantment;
+        }
         self.arena.items[id] = item;
         self.arena.artifact_history = history;
     }

@@ -1,11 +1,14 @@
 use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_core::religion::{clamp_favor, consecrate_water, resolve_sacrifice};
+use nethacked_core::religion::{clamp_favor, consecrate_water};
+use nethacked_data::Prop;
 use nethacked_i18n::Messages;
-use nethacked_types::{Alignment, Buc, SacrificeResult, Tile};
+use nethacked_types::{Alignment, Buc, Tile};
 
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
+
+mod offer;
 
 impl SimulationWorld {
     pub(crate) fn handle_pray(&mut self) -> Vec<GameEvent> {
@@ -125,10 +128,8 @@ impl SimulationWorld {
         self.set_own_weight(id);
         self.gift_lands(id, events);
         self.dropy(id, events);
-        let god = self.align_gname(Some(self.hero_alignment()));
-        let voice = self.rn2(4) as usize; // C ROLL_FROM(godvoices)
         let words = Messages::use_my_gift_wisely(self.locale);
-        say(events, &Messages::godvoice(&god, voice, words, self.locale));
+        self.godvoice(self.hero_alignment(), Some(words), events);
         // a hero who sees learns the object and its type
         if !self.hallucination() && !self.blind() {
             self.observe_object(id);
@@ -157,122 +158,34 @@ impl SimulationWorld {
     }
 
     /// The altar at `at` is `new_align`'s, and a shrine if it was one.
-    // C: pray.c offer_different_alignment_altar
+    // not modelled: the rest of offer_different_alignment_altar (M7)
+    // part of C `offer_different_alignment_altar` (pray.c)
     fn convert_altar(&mut self, at: nethacked_types::Coord, new_align: Alignment) {
         if let Tile::Altar { align, .. } = self.level.get_tile_mut(at) {
             *align = new_align;
         }
     }
 
-    pub(crate) fn handle_sacrifice(&mut self, idx: usize) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        nethacked_core::conducts::record_altar_action(&mut self.conducts);
-        let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
-            return events;
-        };
-
-        let p_coord = player.coord;
-        let current_tile = self.level.get_tile(p_coord).clone();
-        match current_tile.altar_of() {
-            Some((align, false)) => {
-                let carried = self.invent();
-                if idx < carried.len() {
-                    let item_id = carried[idx];
-                    let corpse = self.otyp(item_id) == Some(nethacked_data::ItemKindId::CORPSE);
-                    let item_name = self.cxname_observe(item_id);
-                    self.useup(item_id); // C pray.c dosacrifice
-
-                    let corpse_nutrition = if corpse { 250 } else { 100 };
-                    let (new_div, sac_res) = resolve_sacrifice(
-                        self.divine_state,
-                        player.alignment,
-                        align,
-                        corpse_nutrition,
-                    );
-                    self.divine_state = new_div;
-
-                    match sac_res {
-                        SacrificeResult::AltarConverted(new_align) => {
-                            self.convert_altar(p_coord, new_align);
-                            events.push(GameEvent::LogMessage {
-                                text: Messages::altar_converted(&item_name, new_align, self.locale),
-                            });
-                        }
-                        SacrificeResult::FavorIncreased(fav) => {
-                            if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                                p.max_hp += 1;
-                                p.hp += 1;
-                            }
-                            events.push(GameEvent::LogMessage {
-                                text: Messages::sacrifice_favor_increased(
-                                    &item_name,
-                                    fav,
-                                    self.locale,
-                                ),
-                            });
-                        }
-                        SacrificeResult::DivineGift(artifact_name) => {
-                            self.bestow_gift(&artifact_name, &mut events);
-                        }
-                    }
-                    self.scheduler.hero_act(NORMAL_SPEED);
-                } else {
-                    events.push(GameEvent::LogMessage {
-                        text: Messages::no_sacrifice_item(self.locale).into(),
-                    });
-                }
-            }
-            Some((align, true)) => {
-                let carried = self.invent();
-                if idx < carried.len() {
-                    let item_id = carried[idx];
-                    let is_amulet = self
-                        .arena
-                        .items
-                        .get(item_id)
-                        .is_some_and(crate::actions::items::is_real_amulet);
-                    if is_amulet {
-                        let outcome = nethacked_core::endgame::offer_amulet_on_high_altar(
-                            true,
-                            player.alignment,
-                            align,
-                        );
-                        match outcome {
-                            nethacked_types::AscensionOutcome::Ascended(god_align) => {
-                                self.setnotworn(item_id);
-                                self.arena.destroy_item(item_id);
-                                events.push(GameEvent::LogMessage {
-                                    text: Messages::ascension_victory(god_align, self.locale),
-                                });
-                                self.ascend(&mut events);
-                            }
-                            nethacked_types::AscensionOutcome::Rejected(reason) => {
-                                events.push(GameEvent::LogMessage {
-                                    text: Messages::ascension_rejected(&reason, self.locale),
-                                });
-                                if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                                    p.hp = p.hp.saturating_sub(15).max(1);
-                                }
-                            }
-                        }
-                    } else {
-                        events.push(GameEvent::LogMessage {
-                            text: Messages::high_altar_demands_amulet(self.locale).into(),
-                        });
-                    }
-                    self.scheduler.hero_act(NORMAL_SPEED);
-                } else {
-                    events.push(GameEvent::LogMessage {
-                        text: Messages::no_sacrifice_item(self.locale).into(),
-                    });
-                }
-            }
-            _ => {
-                events.push(GameEvent::LogMessage {
-                    text: Messages::no_altar(self.locale).into(),
-                });
-            }
+    /// The hero may hear again after a god has spoken or she fainted.
+    /// Chance of deafness going away while she was fainted, or if not then.
+    // C: eat.c Hear_again
+    pub(crate) fn hear_again(&mut self, _events: &mut [GameEvent]) {
+        if self.rn2(2) == 0 {
+            // C `make_deaf(0L, FALSE)` says nothing
+            self.set_itimeout(Prop::Deaf, 0);
         }
-        events
+    }
+
+    /// A god of `g_align` says `words`, or a line of C's own.
+    // C: pray.c godvoice
+    pub(crate) fn godvoice(
+        &mut self,
+        g_align: Alignment,
+        words: Option<&str>,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let god = self.align_gname(Some(g_align));
+        let voice = self.rn2(4) as usize; // C ROLL_FROM(godvoices)
+        say(events, &Messages::godvoice(&god, voice, words, self.locale));
     }
 }

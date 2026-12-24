@@ -158,7 +158,16 @@ fn mcp_step_enum_matches_accepted_actions() {
         .iter()
         .map(|v| v.as_str().unwrap().to_string())
         .collect();
-    for a in ["descend", "ascend", "eat", "cast", "kick_east"] {
+    // `apply` and `read`: the invocation needs them
+    for a in [
+        "descend",
+        "ascend",
+        "eat",
+        "cast",
+        "kick_east",
+        "apply",
+        "read",
+    ] {
         assert!(actions.contains(&a.to_string()), "enum missing {a}");
     }
     for a in &actions {
@@ -172,6 +181,8 @@ fn mcp_step_enum_matches_accepted_actions() {
             "quivercount" => json!({"text": "1", "expected_item": token}),
             "quiver" => json!({"index": 1}),
             "throw" | "fire" | "chat" | "run" | "rush" => json!({"direction": "east"}),
+            "open_door" | "close_door" | "untrap" => json!({"direction": "east"}),
+            "zap_selected" => json!({"index": 0, "direction": "east"}),
             "travel" => json!({"x": 3, "y": 3}),
             "enhance" => json!({"text": "dagger"}),
             "dip" => json!({"index": 0}),

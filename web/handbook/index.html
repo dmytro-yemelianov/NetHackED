@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="nethacked-build" content="dev">
+  <title>NetHackED handbook</title>
+  <meta name="description" content="What NetHackED's items, monsters, artifacts and levels are. Spoilers.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='14' font-family='monospace' fill='%23888'>?</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1><a id="home" href="#/">NetHackED handbook</a></h1>
+    <nav id="lang-nav" aria-label="Language">
+      <a id="lang-en" href="?lang=en" lang="en" hreflang="en">English</a>
+      <a id="lang-uk" href="?lang=uk" lang="uk" hreflang="uk">Українська</a>
+    </nav>
+    <p id="spoiler"></p>
+    <p id="tools"><a id="price-link" href="#/price">Price calculator</a></p>
+  </header>
+  <form id="search" role="search">
+    <label id="q-label" for="q">Search by name</label>
+    <input id="q" type="search" autocomplete="off" spellcheck="false">
+    <fieldset>
+      <legend id="kind-label">Kind</legend>
+      <label><input type="radio" name="kind" value="" checked> <span id="k-all">All</span></label>
+      <label><input type="radio" name="kind" value="item"> <span id="k-item">Items</span></label>
+      <label><input type="radio" name="kind" value="monster"> <span id="k-monster">Monsters</span></label>
+      <label><input type="radio" name="kind" value="artifact"> <span id="k-artifact">Artifacts</span></label>
+      <label><input type="radio" name="kind" value="level"> <span id="k-level">Levels</span></label>
+    </fieldset>
+  </form>
+  <main>
+    <p id="status" role="status"></p>
+    <div id="view"></div>
+  </main>
+  <noscript><p>This page needs JavaScript.</p></noscript>
+  <script type="module" src="handbook.js"></script>
+</body>
+</html>

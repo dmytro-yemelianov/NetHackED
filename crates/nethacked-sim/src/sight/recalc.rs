@@ -41,6 +41,29 @@ impl SimulationWorld {
         self.notice_all_mons(true, &mut Vec::new()); // vision.c:856
     }
 
+    /// C `vision_recalc(2)`: she sees nothing, and nothing sees her, until the next
+    /// recalculation or the next change of what a view depends on.
+    // C: vision.c vision_recalc
+    pub(crate) fn vision_blank(&mut self) {
+        self.vision = Vision {
+            computed_for: Some(self.view_key()),
+            glowing: self.moving_lights(),
+            ..Vision::default()
+        };
+    }
+
+    /// C's `viz_array` as it is now, for [`Self::viz_array_stands`].
+    pub(crate) fn viz_array(&self) -> Vision {
+        (*self.view()).clone()
+    }
+
+    /// The terrain changed, or the hero moved, but C has not looked round:
+    /// `view`, from before, stays what `cansee` and `canseemon` read.
+    pub(crate) fn viz_array_stands(&mut self, view: Vision) {
+        self.vision = view;
+        self.vision.computed_for = Some(self.view_key());
+    }
+
     /// A restored game's view: a full recalculation is due (restore.c
     /// `dorecover`), and until it comes the readers have the view as it is.
     // C: restore.c dorecover
@@ -238,14 +261,24 @@ impl SimulationWorld {
             view_from(&blocked.grid, center, range, &mut |c| seen.push(c));
             return seen;
         }
-        // not modelled: detection through water and clouds, on the planes of
-        // water and air (`detecting`, M6c)
         if self.vision.full_recalc {
             self.vision_recalc();
         }
         let couldsee = self.view().couldsee;
         let circle = circle_squares(center, range);
         circle.filter(|c| couldsee.contains(*c)).collect()
+    }
+
+    /// `do_clear_area` round the hero for a `func` that C's `detecting` knows: vision doesn't
+    /// pass through the water and the clouds of the planes, detection should.
+    // C: vision.c do_clear_area; detect.c detecting
+    pub(crate) fn do_clear_area_detecting(&mut self, range: usize) -> Vec<Coord> {
+        let hero = self.hero_coord();
+        let seen = self.do_clear_area(hero, range);
+        match self.is_waterlevel() || self.is_airlevel() {
+            true => circle_squares(hero, range).collect(),
+            false => seen,
+        }
     }
 }
 

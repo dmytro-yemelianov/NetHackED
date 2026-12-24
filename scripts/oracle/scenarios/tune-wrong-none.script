@@ -1,0 +1,19 @@
+; tune-wrong-none: a wrong tune with no note of the right one
+@turns
+@endgame
+@want ^cmd line FFFFF
+yn-default n
+key ^V
+line castle
+setup
+jump 10 5
+set tune ABCDE
+probe
+log on
+key a
+yn $
+yn n
+line FFFFF
+key s
+log off
+probe

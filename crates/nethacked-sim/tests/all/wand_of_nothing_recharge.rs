@@ -34,6 +34,8 @@ fn recharged_charges(dir: u8, seed: u64) -> i8 {
         .position(|&i| i == sid)
         .unwrap();
     w.step_player_action(ActionAst::Read(idx));
+    let letter = nethacked_core::Reply::Text(w.inv_letter(wid).to_string());
+    w.step_player_action(ActionAst::Answer(letter));
     w.arena.items.get(wid).unwrap().enchantment
 }
 

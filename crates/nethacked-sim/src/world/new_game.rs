@@ -44,8 +44,7 @@ impl SimulationWorld {
             locale: nethacked_types::Locale::En,
             arena,
             bones_storage: Vec::new(),
-            candelabrum_state: nethacked_core::CandelabrumState::empty(),
-            ritual_progress: nethacked_core::RitualProgress::Uninitiated,
+            water: Default::default(),
             vibrating_square: None,
             quest_state: nethacked_core::QuestState::default(),
             alignment_record: init_align,
@@ -92,6 +91,7 @@ impl SimulationWorld {
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };
+        sim.role_init();
         sim.newgame(player_id, &config);
         sim
     }

@@ -104,6 +104,65 @@ pub(crate) fn is_pole(obj: &WeaponObj) -> bool {
         || obj.artifact.as_deref() == Some("ART_SNICKERSNEE")
 }
 
+/// What `dmgval` adds to the object's own die: `n` dice of `d` sides and `plus`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ExtraDice {
+    pub n: u32,
+    pub d: u32,
+    pub plus: i32,
+}
+
+/// The extra dice of C `dmgval`'s two switches: `large` is its `bigmonst`.
+// C: weapon.c dmgval
+pub fn dmgval_extra(otyp: K, large: bool) -> Option<ExtraDice> {
+    let dice = |n, d| Some(ExtraDice { n, d, plus: 0 });
+    let one = Some(ExtraDice {
+        n: 0,
+        d: 0,
+        plus: 1,
+    });
+    if large {
+        match otyp {
+            K::IRON_CHAIN
+            | K::CROSSBOW_BOLT
+            | K::MORNING_STAR
+            | K::PARTISAN
+            | K::RUNESWORD
+            | K::ELVEN_BROADSWORD
+            | K::BROADSWORD => one,
+            K::FLAIL | K::RANSEUR | K::VOULGE => dice(1, 4),
+            K::ACID_VENOM | K::HALBERD | K::SPETUM => dice(1, 6),
+            K::BATTLE_AXE | K::BARDICHE | K::TRIDENT => dice(2, 4),
+            K::TSURUGI | K::DWARVISH_MATTOCK | K::TWO_HANDED_SWORD => dice(2, 6),
+            _ => None,
+        }
+    } else {
+        match otyp {
+            K::IRON_CHAIN
+            | K::CROSSBOW_BOLT
+            | K::MACE
+            | K::SILVER_MACE
+            | K::WAR_HAMMER
+            | K::FLAIL
+            | K::SPETUM
+            | K::TRIDENT => one,
+            K::BATTLE_AXE
+            | K::BARDICHE
+            | K::BILL_GUISARME
+            | K::GUISARME
+            | K::LUCERN_HAMMER
+            | K::MORNING_STAR
+            | K::RANSEUR
+            | K::BROADSWORD
+            | K::ELVEN_BROADSWORD
+            | K::RUNESWORD
+            | K::VOULGE => dice(1, 4),
+            K::ACID_VENOM => dice(1, 6),
+            _ => None,
+        }
+    }
+}
+
 /// C `Is_weapon` in `hitval` and `dmgval`: a weapon or a weapon-tool.
 fn is_weapon(obj: &WeaponObj) -> bool {
     obj.class == ItemClass::Weapon || is_weptool(obj.class, obj.skill)
@@ -267,65 +326,28 @@ impl SimulationWorld {
 
     /// `dmgval` against a large monster: `rnd(oc_wldam)` and C's extra dice.
     fn dmgval_large(&mut self, otmp: &WeaponObj) -> i32 {
-        let mut tmp = 0;
-        if otmp.ldam > 0 {
-            tmp = self.rnd(otmp.ldam) as i32;
-        }
-        match otmp.otyp {
-            Some(
-                K::IRON_CHAIN
-                | K::CROSSBOW_BOLT
-                | K::MORNING_STAR
-                | K::PARTISAN
-                | K::RUNESWORD
-                | K::ELVEN_BROADSWORD
-                | K::BROADSWORD,
-            ) => tmp += 1,
-            Some(K::FLAIL | K::RANSEUR | K::VOULGE) => tmp += self.rnd(4) as i32,
-            Some(K::ACID_VENOM | K::HALBERD | K::SPETUM) => tmp += self.rnd(6) as i32,
-            Some(K::BATTLE_AXE | K::BARDICHE | K::TRIDENT) => tmp += self.d(2, 4) as i32,
-            Some(K::TSURUGI | K::DWARVISH_MATTOCK | K::TWO_HANDED_SWORD) => {
-                tmp += self.d(2, 6) as i32
-            }
-            _ => {}
-        }
-        tmp
+        self.dmgval_dice(otmp.ldam, otmp.otyp, true)
     }
 
     /// `dmgval` against a small monster: `rnd(oc_wsdam)` and C's extra dice.
     fn dmgval_small(&mut self, otmp: &WeaponObj) -> i32 {
+        self.dmgval_dice(otmp.sdam, otmp.otyp, false)
+    }
+
+    fn dmgval_dice(&mut self, sides: u32, otyp: Option<K>, large: bool) -> i32 {
         let mut tmp = 0;
-        if otmp.sdam > 0 {
-            tmp = self.rnd(otmp.sdam) as i32;
+        if sides > 0 {
+            tmp = self.rnd(sides) as i32;
         }
-        match otmp.otyp {
-            Some(
-                K::IRON_CHAIN
-                | K::CROSSBOW_BOLT
-                | K::MACE
-                | K::SILVER_MACE
-                | K::WAR_HAMMER
-                | K::FLAIL
-                | K::SPETUM
-                | K::TRIDENT,
-            ) => tmp += 1,
-            Some(
-                K::BATTLE_AXE
-                | K::BARDICHE
-                | K::BILL_GUISARME
-                | K::GUISARME
-                | K::LUCERN_HAMMER
-                | K::MORNING_STAR
-                | K::RANSEUR
-                | K::BROADSWORD
-                | K::ELVEN_BROADSWORD
-                | K::RUNESWORD
-                | K::VOULGE,
-            ) => tmp += self.rnd(4) as i32,
-            Some(K::ACID_VENOM) => tmp += self.rnd(6) as i32,
-            _ => {}
-        }
-        tmp
+        let Some(extra) = otyp.and_then(|otyp| dmgval_extra(otyp, large)) else {
+            return tmp;
+        };
+        tmp += match extra.n {
+            0 => 0,
+            1 => self.rnd(extra.d) as i32,
+            n => self.d(n, extra.d) as i32,
+        };
+        tmp + extra.plus
     }
 
     /// "very heavy iron ball": `rnd(4 * wt)` more per `WT_IRON_BALL_INCR`

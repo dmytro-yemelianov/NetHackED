@@ -1,0 +1,26 @@
+; rit-unlit: the Book with the Candelabrum not lit
+@turns
+@endgame
+@seed 1001
+@retry 1
+@want something is amiss
+@cap 900
+yn-default n
+setup
+key ^V
+line 47
+key ^V
+line 47
+jump inv
+probe
+log on
+key a
+yn d
+yn y
+key a
+yn a
+key r
+yn c
+key s
+log off
+probe

@@ -172,6 +172,11 @@ fn the_bridge_of_the_castle_falls_to_a_wand_of_striking() {
         };
         assert_eq!(*w.level.get_tile(wall), doorway);
         chains += holders(&w, K::IRON_CHAIN).len();
+        let event = &w.plight.uevent;
+        assert!(
+            event.uopened_dbridge && event.uheard_tune == 3,
+            "no use for the tune"
+        );
     }
     assert!(chains > 0, "the debris");
 }

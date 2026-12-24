@@ -8,7 +8,7 @@
 use nethacked_arena::ActorRecord;
 use nethacked_core::engraving::EngravingMedium;
 use nethacked_core::ActionAst;
-use nethacked_data::{create_monster_record, MonsterSpeciesId};
+use nethacked_data::{create_monster_record, ItemKindId, MonsterSpeciesId};
 use nethacked_sim::{GameEvent, SimulationWorld};
 use nethacked_types::{BranchId, Coord, Direction, Tile};
 
@@ -482,7 +482,10 @@ fn test_amulet_makes_chaotic_spawns_hostile() {
 #[test]
 fn test_tourist_nemesis_master_of_thieves_is_hostile() {
     let mut sim = SimulationWorld::new_with_seed(42);
+    let ours = sim.arena.actors[sim.player_id].alignment;
+    assert_ne!(ours, Alignment::Chaotic);
     sim.role_name = "Tourist".to_string();
+    sim.role_init();
     support_made::stand_at(&mut sim, "x-goal");
     let _ = sim.unpack_or_generate_level(BranchId::Quest, sim.depth);
     let nemesis = sim
@@ -492,9 +495,11 @@ fn test_tourist_nemesis_master_of_thieves_is_hostile() {
         .find(|a| a.name == "Master of Thieves")
         .expect("nemesis");
     assert!(!nemesis.is_peaceful);
-    // sp_lev.c:2130 re-runs set_malign, but the Master of Thieves is MS_LEADER
-    // (the Rogue quest leader), so makemon.c:2338 gives -20 either way.
-    assert_eq!(nemesis.malign, -20);
+    // role_init made the Rogue's leader the Tourist's nemesis: MS_NEMESIS and always hostile.
+    // His alignment is -20 (monsters.h) and hers is not chaotic: makemon.c set_malign gives 20.
+    assert_eq!(nemesis.malign, 20);
+    let bell = |i: &nethacked_arena::ItemId| sim.otyp(*i) == Some(ItemKindId::BELL_OF_OPENING);
+    assert_eq!(sim.arena.items.keys().filter(bell).count(), 1);
 }
 
 fn place_east(sim: &mut SimulationWorld, mut rec: ActorRecord) -> nethacked_arena::ActorId {

@@ -800,6 +800,22 @@ formatkiller = { rust = "self.formatkiller(&killer, how, {1}, locale)", seen = "
 In_endgame = { rust = "self.lev_in_endgame({0})", seen = "crates/nethacked-sim/src/overview/chain.rs lev_in_endgame" }
 # From the `map:` lines of report Q1
 artitouch = { rust = "self.artitouch({0}, events)", seen = "crates/nethacked-sim/src/questpgr/onquest.rs artitouch" }
+# From the `map:` lines of report B1
+do_entity = { rust = "self.do_entity({0})", seen = "crates/nethacked-sim/src/mkmap/drawbridge/do_entity.rs do_entity" }
+weffects = { rust = "self.zap_immediate({0})", seen = "crates/nethacked-sim/src/actions/wand/weffects.rs zap_immediate" }
+bhitm = { rust = "self.bhitm({0}, {1})", seen = "crates/nethacked-sim/src/actions/wand/struck.rs bhitm" }
+# From the `map:` lines of report E1
+Hear_again = { rust = "self.hear_again(events)", seen = "crates/nethacked-sim/src/actions/religion.rs hear_again" }
+final_level = { rust = "self.final_level(events)", seen = "crates/nethacked-sim/src/actions/stairs/news.rs final_level" }
+gain_guardian_angel = { rust = "self.gain_guardian_angel(events)", seen = "crates/nethacked-sim/src/minion/guardian.rs gain_guardian_angel" }
+lose_guardian_angel = { rust = "self.lose_guardian_angel({0}, events)", seen = "crates/nethacked-sim/src/minion/guardian.rs lose_guardian_angel" }
+create_mplayers = { rust = "self.create_mplayers({0}, {1}, events)", seen = "crates/nethacked-sim/src/splev/being/mplayer/special.rs create_mplayers" }
+offer_real_amulet = { rust = "self.offer_real_amulet({0}, {1}, events)", seen = "crates/nethacked-sim/src/actions/religion/offer.rs offer_real_amulet" }
+# From the `map:` lines of report Y1
+charge_ok = { rust = "self.charge_ok({0})", seen = "crates/nethacked-sim/src/actions/items/charging.rs charge_ok" }
+recharge = { rust = "self.recharge({0}, scroll, events)", seen = "crates/nethacked-sim/src/actions/items/charging.rs recharge" }
+stripspe = { rust = "self.stripspe({0}, events)", seen = "crates/nethacked-sim/src/actions/items/charging.rs stripspe" }
+wand_explode = { rust = "self.overcharged_wand({0}, lim, events)", seen = "crates/nethacked-sim/src/actions/items/charging.rs overcharged_wand" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle

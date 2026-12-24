@@ -1,0 +1,17 @@
+; end-offer-own: the Amulet offered on her own god's high altar: she ascends
+@turns
+@endgame
+@want ascend to the status
+@nowizard
+yn-default n
+setup
+line nothing
+set sanctum 1
+key l
+probe
+log on
+key #
+ext offer
+yn a
+log off
+probe

@@ -1,0 +1,16 @@
+; mu-deaf-drum: a deaf hero beats a leather drum
+@turns
+@want ^cmd key a
+yn-default n
+setup
+set deaf 40
+probe
+log on
+key a
+yn $
+key m
+key s
+key m
+key s
+log off
+probe

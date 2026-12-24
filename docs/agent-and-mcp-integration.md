@@ -85,7 +85,12 @@ With `NETHACKED_DEV=1` the server also accepts `stage`, which sets up a game sta
 * **Depth.** The `depth` of an observation is the number C shows for the level: `dunlev`, the number within the branch, in the Quest; else `depth`, the distance below the surface, so Mines 1 reads as 3 or more and the planes of the endgame are negative. The arena scores a run by the deepest level reached.
 * **Status line.** The level reads `Dlvl:n`, `Home n` (the Quest), the element or `Astral Plane`, or `Fort Ludios`, in the session's language.
 * **Overview.** `overview` (`^O`) puts its lines into `last_events` (`LogMessage`).
+* **Tools and doors** (`TOOL_STEP_ACTIONS`): `apply`, `read`, `rub` and `drop` take `index`; `zap_selected` takes `index` (the wand) and a `direction`; `engrave` takes `text` and writes it in the dust; `search` takes nothing; `open_door`, `close_door` and `untrap` take a `direction`.
 * **A level's name.** `annotate` (M-A) leaves a `Text` question ("What do you want to call this dungeon level?"); answer with `answer`. An empty line changes nothing, spaces alone take the name away. Over GraphQL the question is `questionJson` and the overview's lines are in `events`.
+
+### Handbook resources
+
+The server also offers the handbook's data (spoilers) as MCP resources, read-only and apart from the tools that play: `resources/list` and `resources/read` with the URIs `nethacked://handbook/items.json`, `monsters.json`, `artifacts.json`, `words.json` (the English and Ukrainian words for the codes), `ways.json` (branches and special levels) and `counts.json` (how often monsters and items turned up, by depth).
 
 ### Questions
 

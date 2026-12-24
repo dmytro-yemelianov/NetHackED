@@ -3,10 +3,10 @@
 
 use nethacked_arena::ItemId;
 use nethacked_core::{energy::NORMAL_SPEED, Reply};
-use nethacked_i18n::Messages;
 use nethacked_types::Coord;
 use serde::{Deserialize, Serialize};
 
+use super::getobj::{Chosen, Getobj};
 use super::{PendingQuestion, QuestionKind, QuestionView};
 use crate::events::GameEvent;
 use crate::untrap::GetobjOk;
@@ -35,6 +35,14 @@ pub enum UntrapStage {
     /// `disarm_squeaky_board`'s getobj, an inventory letter as text.
     Tool { at: Coord },
 }
+
+/// C `getobj("untrap with", unsqueak_ok, GETOBJ_PROMPT)`.
+pub(crate) const UNSQUEAK: Getobj = Getobj {
+    word: "untrap with",
+    ok: SimulationWorld::unsqueak_ok,
+    gold: GetobjOk::Exclude,
+    allowcnt: false,
+};
 
 impl UntrapQuestion {
     /// Yes, no or quit, or the letter of an object.
@@ -133,9 +141,7 @@ impl SimulationWorld {
 
     /// getobj's answer: the letter of what she quiets the board with. A
     /// letter she has not is asked again.
-    // not modelled: `?` and `*`, the lists of getobj, and `-`, her hands,
-    // with mime_action's line (M8)
-    // C: invent.c getobj; trap.c disarm_squeaky_board
+    // C: trap.c disarm_squeaky_board
     fn answer_board_tool(
         &mut self,
         at: Coord,
@@ -143,30 +149,13 @@ impl SimulationWorld {
         reply: Reply,
         events: &mut Vec<GameEvent>,
     ) -> i32 {
-        let loc = self.locale;
-        let key = match &reply {
-            Reply::Text(text) => text.trim().chars().next(),
-            _ => None,
-        };
-        let Some(key) = key.filter(|k| *k != '\u{1b}') else {
-            say(events, Messages::never_mind(loc));
-            return 0;
-        };
-        if key == '$' && self.player_gold > 0 {
-            say(events, &Messages::cannot_verb_gold("untrap with", loc));
-            return 0;
+        match self.getobj_answer(&UNSQUEAK, &reply, events) {
+            Chosen::Object(obj) => self.disarm_squeaky_board(at, obj, events),
+            Chosen::Again => {
+                self.pending = Some(PendingQuestion::Untrap(q));
+                0
+            }
+            Chosen::Gold | Chosen::Nothing => 0,
         }
-        let mut pack = self.invent().into_iter();
-        let Some(obj) = pack.find(|o| self.inv_letter(*o) == key) else {
-            say(events, Messages::no_such_object(loc));
-            self.pending = Some(PendingQuestion::Untrap(q));
-            return 0;
-        };
-        if self.unsqueak_ok(obj) == GetobjOk::Exclude {
-            let line = self.silly_thing("untrap with", obj);
-            say(events, &line);
-            return 0;
-        }
-        self.disarm_squeaky_board(at, obj, events)
     }
 }

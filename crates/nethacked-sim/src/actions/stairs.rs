@@ -196,33 +196,13 @@ impl SimulationWorld {
         }
         let here = self.hero_coord();
         let down = self.stairway_at(here).is_some_and(|s| !s.up);
-        if !down && self.invocation_pos(here) {
-            self.way_to_the_sanctum(&mut events);
-        } else if !down {
+        if !down {
             self.dodown_no_stairs(&mut events);
         } else if !self.leader_refuses(&mut events) {
             self.next_level(true, &mut events);
             self.scheduler.hero_act(NORMAL_SPEED);
         }
         events
-    }
-
-    /// `>` on the vibrating square: down to the sanctum, once the ritual is done.
-    // not modelled: the stairs that the invocation makes there, mkinvokearea (M6c)
-    fn way_to_the_sanctum(&mut self, events: &mut Vec<GameEvent>) {
-        if !nethacked_core::is_sanctum_accessible(self.ritual_progress) {
-            return say(events, Messages::portal_sealed_need_ritual(self.locale));
-        }
-        let how = Arrival {
-            at_stairs: true,
-            ..Arrival::default()
-        };
-        self.goto_level_by(self.current_branch, self.depth + 1, how, events);
-        if self.ending.game.is_some() {
-            return; // C: done() does not come back
-        }
-        say(events, Messages::portal_moloch_sanctum(self.locale));
-        self.scheduler.hero_act(NORMAL_SPEED);
     }
 
     /// The leader's word on the stairs down from the Quest's home, which C has her ask for:
@@ -270,7 +250,6 @@ impl SimulationWorld {
     }
 
     /// The command `<` after `doup`'s question: up the stairway under the hero.
-    // C goes on to the Planes with the Amulet; the engine's game is won there.
     // C: do.c doup
     pub(crate) fn handle_ascend(&mut self) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -278,9 +257,6 @@ impl SimulationWorld {
         if !up {
             say(&mut events, Messages::no_stairs_up(self.locale));
         } else if self.doup_too_heavy(&mut events) {
-        } else if self.on_first_level() && self.hero_has_amulet() {
-            self.ascend(&mut events);
-            say(&mut events, Messages::victory_ascend_amulet(self.locale));
         } else {
             self.prev_level(true, &mut events);
             if self.ending.game.is_none() {

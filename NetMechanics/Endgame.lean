@@ -1,7 +1,7 @@
 /-
-  NetMechanics.Endgame: Formalized Castle Drawbridge and Astral Plane Ascension.
-  Models the Castle drawbridge mechanics (raising, lowering, crushing),
-  the five elemental and astral planes, and the High Altar ascension theorem.
+  NetMechanics.Endgame: Formalized Castle Drawbridge and the Planes.
+  Models the Castle drawbridge mechanics (raising, lowering, crushing)
+  and the five elemental and astral planes.
 -/
 
 import NetMechanics.Grid
@@ -72,53 +72,5 @@ def nextPlane : EndgamePlane → Option EndgamePlane
   | EndgamePlane.Fire => some EndgamePlane.Water
   | EndgamePlane.Water => some EndgamePlane.Astral
   | EndgamePlane.Astral => none
-
-/-- Outcome of offering the Amulet of Yendor on a High Altar -/
-inductive AscensionOutcome where
-  | Ascended (godAlign : Alignment)
-  | Rejected (reason : String)
-deriving Repr, DecidableEq
-
-/-- Offering the Amulet on a High Altar -/
-def offerAmuletOnHighAltar (hasRealAmulet : Bool) (heroAlign : Alignment) (altarAlign : Alignment) : AscensionOutcome :=
-  if ¬hasRealAmulet then
-    AscensionOutcome.Rejected "An imitation Amulet cannot grant immortality!"
-  else if heroAlign = altarAlign then
-    AscensionOutcome.Ascended altarAlign
-  else
-    AscensionOutcome.Rejected "The deity furiously rejects your cross-aligned offering!"
-
-/-- Theorem: Ascension is impossible without the genuine Amulet of Yendor -/
-theorem ascension_requires_real_amulet (heroAlign altarAlign : Alignment) (godAlign : Alignment) :
-  offerAmuletOnHighAltar false heroAlign altarAlign = AscensionOutcome.Ascended godAlign → False := by
-  intro h
-  dsimp [offerAmuletOnHighAltar] at h
-  contradiction
-
-/-- Theorem: Ascension succeeds if and only if the altar alignment matches the hero's alignment -/
-theorem ascension_iff_aligned (heroAlign altarAlign : Alignment) :
-  (offerAmuletOnHighAltar true heroAlign altarAlign = AscensionOutcome.Ascended altarAlign) ↔
-  (heroAlign = altarAlign) := by
-  dsimp [offerAmuletOnHighAltar]
-  by_cases h : heroAlign = altarAlign
-  · rw [if_pos h]
-    constructor
-    · intro _
-      exact h
-    · intro _
-      rfl
-  · rw [if_neg h]
-    constructor
-    · intro hcontra
-      contradiction
-    · intro heq
-      contradiction
-
-/-- Theorem: Cross-aligned offering is strictly rejected -/
-theorem cross_aligned_offering_rejected (heroAlign altarAlign : Alignment) (h : heroAlign ≠ altarAlign) :
-  ∃ reason, offerAmuletOnHighAltar true heroAlign altarAlign = AscensionOutcome.Rejected reason := by
-  dsimp [offerAmuletOnHighAltar]
-  rw [if_neg h]
-  refine ⟨"The deity furiously rejects your cross-aligned offering!", rfl⟩
 
 end NetMechanics

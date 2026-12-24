@@ -1,6 +1,7 @@
 //! C zap.c `dobuzz`'s bounce (`make_bounce`, `bounce_dir`) and the
 //! symbol C draws a ray with.
 
+use nethacked_data::attack_tables::ZT_FIRE;
 use nethacked_i18n::Messages;
 use nethacked_types::Tile;
 
@@ -29,8 +30,7 @@ pub(super) fn zapdir_to_glyph(dx: i32, dy: i32, beam_type: i32) -> u8 {
 
 impl SimulationWorld {
     /// C `dobuzz`'s `make_bounce` (zap.c:4999-5022): the ray turns at a
-    /// wall, or a fireball stops before it.
-    // not modelled: Is_airlevel, where the ray vanishes into the aether (M6c)
+    /// wall, or a fireball stops before it; on the Plane of Air it vanishes.
     // C: zap.c dobuzz
     pub(super) fn buzz_bounce(
         &mut self,
@@ -49,6 +49,17 @@ impl SimulationWorld {
         r.range -= 1;
         let last_seen = isok(r.lsx, r.lsy).is_some_and(|l| self.cansee(l));
         if (r.range > 0 && last_seen) || r.fireball {
+            if self.is_airlevel() {
+                // nothing to bounce off of
+                let fltxt = self.flash_str(r.fltyp, false);
+                say(events, &Messages::ray_vanishes(&fltxt, self.locale));
+                if r.fireball {
+                    // C means to skip the pending fireball, but its flag stays: it
+                    // explodes where the ray left the map, as a wand's
+                    r.kind = ZT_FIRE;
+                }
+                return Flow::Stop;
+            }
             if r.fireball {
                 // fireballs explode before the obstacle
                 r.sx = r.lsx;

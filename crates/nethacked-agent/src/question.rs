@@ -49,10 +49,32 @@ const UNSQUEAK: ItemQuery = ItemQuery {
     allow_count: false,
 };
 
+/// The scroll of charging's getobj.
+// C: read.c seffect_charging
+const CHARGE: ItemQuery = ItemQuery {
+    verb: "charge",
+    fit: charge_ok,
+    gold: Fit::ExcludeSelectable,
+    prompt_always: true,
+    hands: Fit::Exclude,
+    allow_count: true,
+};
+
 fn unsqueak_ok(w: &SimulationWorld, index: usize) -> Fit {
-    match carried_ids(w).get(index).map(|&id| w.unsqueak_ok(id)) {
+    let id = carried_ids(w).get(index).copied();
+    fit_of(id.map(|id| w.unsqueak_ok(id)))
+}
+
+fn charge_ok(w: &SimulationWorld, index: usize) -> Fit {
+    let id = carried_ids(w).get(index).copied();
+    fit_of(id.map(|id| w.charge_ok(id)))
+}
+
+fn fit_of(ok: Option<GetobjOk>) -> Fit {
+    match ok {
         Some(GetobjOk::Suggest) => Fit::Suggest,
         Some(GetobjOk::Downplay) => Fit::Downplay,
+        Some(GetobjOk::ExcludeSelectable) => Fit::ExcludeSelectable,
         Some(GetobjOk::Exclude) | None => Fit::Exclude,
     }
 }
@@ -136,28 +158,33 @@ fn reply_from_text(kind: QuestionKind, text: &str) -> Result<nethacked_core::Rep
 }
 
 impl AgentSession {
-    /// The prompt for the tool of a squeaky board, where that is the question:
-    /// C reads it with `getobj`. The engine checks the letter.
-    // C: trap.c disarm_squeaky_board
-    #[allow(clippy::result_large_err)]
-    fn tool_prompt(&self) -> Result<Option<Prompt>, CommandReply> {
-        let w = self.world();
-        let Some(PendingQuestion::Untrap(q)) = &w.pending else {
-            return Ok(None);
-        };
-        if !matches!(q.stage, UntrapStage::Tool { .. }) {
-            return Ok(None);
+    /// The question that C reads with `getobj`, if it is one: the tool for a
+    /// squeaky board, what to charge. The engine checks the letter.
+    // C: trap.c disarm_squeaky_board, read.c seffect_charging
+    fn item_question(&self) -> Option<&'static ItemQuery> {
+        match &self.world().pending {
+            Some(PendingQuestion::Untrap(q)) => {
+                matches!(q.stage, UntrapStage::Tool { .. }).then_some(&UNSQUEAK)
+            }
+            Some(PendingQuestion::Charge(_)) => Some(&CHARGE),
+            _ => None,
         }
+    }
+
+    /// The prompt of [`item_question`](Self::item_question).
+    #[allow(clippy::result_large_err)]
+    fn getobj_question(&self, query: &ItemQuery) -> Result<Prompt, CommandReply> {
+        let w = self.world();
         let all = self.pack_choices();
         let fits: Vec<Fit> = all
             .iter()
-            .map(|c| c.index.map_or(UNSQUEAK.gold, |i| unsqueak_ok(w, i)))
+            .map(|c| c.index.map_or(query.gold, |i| (query.fit)(w, i)))
             .collect();
-        let prompt = item_prompt("untrap", &UNSQUEAK, all, &fits, w.locale)?;
-        Ok(Some(Prompt {
+        let prompt = item_prompt("question", query, all, &fits, w.locale)?;
+        Ok(Prompt {
             id: "question:answer".into(),
             ..prompt
-        }))
+        })
     }
 
     /// The question the hero must answer before anything else, if any.
@@ -222,9 +249,10 @@ impl AgentSession {
             }
         }
         let direction = matches!(self.world().pending, Some(PendingQuestion::Direction(_)));
-        let (prompt, tool) = match self.tool_prompt()? {
-            Some(tool) => (Some(tool), true),
-            None => (prompt_of(&q, direction), false),
+        let query = self.item_question();
+        let prompt = match query {
+            Some(query) => Some(self.getobj_question(query)?),
+            None => prompt_of(&q, direction),
         };
         let Some(prompt) = prompt else {
             let menu = MenuAsk {
@@ -236,7 +264,7 @@ impl AgentSession {
             let reply = picks.map_or(nethacked_core::Reply::Quit, nethacked_core::Reply::Picks);
             return Ok(Plan::Act(ActionAst::Answer(reply)));
         };
-        match self.take_answer(tool, answers) {
+        match self.take_answer(query, answers) {
             None => {
                 let said: String = answers.said().iter().map(|l| format!("{l}  ")).collect();
                 let text = format!("{said}{}", prompt.text);
@@ -246,6 +274,9 @@ impl AgentSession {
                 let typed = match a {
                     Answer::Direction(d) if direction => direction_text(*d),
                     Answer::Item(letter) => Some(Answer::Text(letter.to_string())),
+                    Answer::ItemCount(letter, count) if query.is_some() => {
+                        Some(Answer::Text(format!("{count}{letter}")))
+                    }
                     _ => None,
                 };
                 match reply_of(q.kind, typed.as_ref().unwrap_or(a)) {
@@ -256,13 +287,18 @@ impl AgentSession {
         }
     }
 
-    /// The next answer. At the tool's prompt, which takes no count, one typed
-    /// with a count is told so and passed over.
-    // C: invent.c getobj, `disarm_squeaky_board`'s without GETOBJ_ALLOWCNT
-    fn take_answer<'a>(&self, tool: bool, answers: &mut Answers<'a>) -> Option<&'a Answer> {
+    /// The next answer. At an item prompt that takes no count, one typed with
+    /// a count is told so and passed over.
+    // C: invent.c getobj, without GETOBJ_ALLOWCNT
+    fn take_answer<'a>(
+        &self,
+        query: Option<&ItemQuery>,
+        answers: &mut Answers<'a>,
+    ) -> Option<&'a Answer> {
+        let countless = query.is_some_and(|q| !q.allow_count);
         loop {
             match answers.take()? {
-                Answer::ItemCount(_, count) if tool && *count > 0 => {
+                Answer::ItemCount(_, count) if countless && *count > 0 => {
                     answers.say(Messages::no_count_allowed(self.world().locale));
                 }
                 answer => return Some(answer),

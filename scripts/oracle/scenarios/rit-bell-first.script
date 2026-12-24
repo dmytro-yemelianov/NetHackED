@@ -1,0 +1,28 @@
+; rit-bell-first: the Bell rung, then the Candelabrum lit, then the Book
+@turns
+@endgame
+@seed 1001
+@retry 1
+@want walls around you|standing at the top
+@cap 900
+yn-default n
+setup
+key ^V
+line 47
+key ^V
+line 47
+jump inv
+probe
+log on
+key a
+yn a
+key a
+yn d
+yn y
+key a
+yn b
+key r
+yn c
+key s
+log off
+probe

@@ -4,7 +4,7 @@
 use nethacked_arena::ItemId;
 use nethacked_core::Reply;
 use nethacked_data::WornMask;
-use nethacked_sim::question::QuestionKind;
+use nethacked_sim::question::{PendingQuestion, QuestionKind};
 use nethacked_sim::{ActionAst, GameEvent, GoldUse, SimulationWorld};
 use serde::{Deserialize, Serialize};
 
@@ -132,12 +132,17 @@ fn heaviest(world: &SimulationWorld) -> ActionAst {
 
 /// Runs `action`. A bot says yes to the question it may lead to (C pickup.c
 /// `lift_object`, about a heavy load) and leaves any other one: it climbs out
-/// of the dungeon (C do.c `doup`) only by its own will.
+/// of the dungeon (C do.c `doup`) only by its own will, and leaves an
+/// instrument's questions (C music.c `do_play_instrument`): to improvise may
+/// spend a charge it did not mean to. A scroll of charging (C read.c
+/// `seffect_charging`) is spent by the reading, and charges nothing.
 fn step(tape: &mut Tape, world: &mut SimulationWorld, action: ActionAst) -> Vec<GameEvent> {
     let climbs = action == ActionAst::Ascend;
     let mut events = tape.send(world, action, false);
     if let Some(question) = world.pending_question() {
+        let music = matches!(world.pending, Some(PendingQuestion::Music(_)));
         let reply = match question.kind {
+            _ if music => Reply::Quit,
             QuestionKind::YesNoQuit => Reply::Yes,
             QuestionKind::YesNo if climbs => Reply::Yes,
             QuestionKind::YesNo => Reply::No,
@@ -184,6 +189,39 @@ mod tests {
         }
         assert!(w.scheduler.turn > turn);
     }
+    /// The endgame's questions spend nothing: no charge of a magic flute, no
+    /// candle of the pack.
+    #[test]
+    fn a_bot_spends_no_item_by_surprise() {
+        let mut w = SimulationWorld::new_with_seed(42);
+        let give = |w: &mut SimulationWorld, kind, quantity| {
+            let at = ItemLocation::CarriedBy(w.player_id);
+            let mut item = create_item_record(kind, at, Buc::Uncursed);
+            item.enchantment = 3;
+            item.quantity = quantity;
+            w.arena.spawn_item(item)
+        };
+        let flute = give(&mut w, K::MAGIC_FLUTE, 1);
+        let candelabrum = give(&mut w, K::CANDELABRUM_OF_INVOCATION, 1);
+        w.arena.items.get_mut(candelabrum).unwrap().enchantment = 0;
+        let candles = give(&mut w, K::WAX_CANDLE, 3);
+        for id in [flute, candles] {
+            let i = w.invent().iter().position(|at| *at == id).unwrap();
+            step(&mut Tape::default(), &mut w, ActionAst::Apply(i));
+            assert!(w.pending_question().is_none());
+        }
+        let scroll = give(&mut w, K::SCR_CHARGING, 1);
+        let wand = give(&mut w, K::WAN_LIGHT, 1);
+        let i = w.invent().iter().position(|at| *at == scroll).unwrap();
+        step(&mut Tape::default(), &mut w, ActionAst::Read(i));
+        assert!(w.pending_question().is_none());
+        assert!(!w.invent().contains(&scroll));
+        assert_eq!(w.arena.items[wand].enchantment, 3);
+        assert_eq!(w.arena.items[flute].enchantment, 3);
+        assert_eq!(w.arena.items[candles].quantity, 3);
+        assert_eq!(w.arena.items[candelabrum].enchantment, 0);
+    }
+
     /// A recording holds what the bot did not choose: the answer to the
     /// question, and the rest that gets it out of commands that take no time.
     #[test]

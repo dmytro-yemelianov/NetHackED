@@ -8,7 +8,7 @@ use super::{TinContents, WishData};
 use crate::world::SimulationWorld;
 
 /// C `SPE_LIM` (obj.h:49).
-const SPE_LIM: i32 = 99;
+pub(crate) const SPE_LIM: i32 = 99;
 /// C `recharge_limit` (objnam.c:4236).
 const RECHARGE_LIMIT: i32 = 7;
 

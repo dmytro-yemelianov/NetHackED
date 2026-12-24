@@ -1,9 +1,9 @@
-//! Castle Drawbridge and Astral Plane Ascension Mechanics.
+//! Castle Drawbridge Mechanics.
 //!
 //! Modeled in Lean 4 (`NetMechanics.Endgame`).
-//! Models drawbridge raising/lowering, crushing damage, and the High Altar ascension theorem.
+//! Models drawbridge raising/lowering and crushing damage.
 
-use nethacked_types::{Alignment, AscensionOutcome, DrawbridgeState, DrawbridgeTransition};
+use nethacked_types::{DrawbridgeState, DrawbridgeTransition};
 
 /// Toggles drawbridge state between Open (lowered) and Closed (raised portcullis).
 ///
@@ -36,25 +36,6 @@ pub fn destroy_drawbridge() -> (DrawbridgeState, DrawbridgeTransition) {
     )
 }
 
-/// Offers the Amulet of Yendor on a High Altar on the Astral Plane.
-///
-/// Matches Lean theorem `ascension_iff_aligned`.
-pub fn offer_amulet_on_high_altar(
-    has_real_amulet: bool,
-    hero_align: Alignment,
-    altar_align: Alignment,
-) -> AscensionOutcome {
-    if !has_real_amulet {
-        AscensionOutcome::Rejected("An imitation Amulet cannot grant immortality!".into())
-    } else if hero_align == altar_align {
-        AscensionOutcome::Ascended(altar_align)
-    } else {
-        AscensionOutcome::Rejected(
-            "The deity furiously rejects your cross-aligned offering!".into(),
-        )
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -83,23 +64,5 @@ mod tests {
         let (state, trans) = toggle_drawbridge(DrawbridgeState::Open, false);
         assert_eq!(state, DrawbridgeState::Closed);
         assert_eq!(trans, DrawbridgeTransition::Raised { crushed_damage: 0 });
-    }
-
-    #[test]
-    fn test_ascension_matching_alignment_succeeds() {
-        let outcome = offer_amulet_on_high_altar(true, Alignment::Lawful, Alignment::Lawful);
-        assert_eq!(outcome, AscensionOutcome::Ascended(Alignment::Lawful));
-    }
-
-    #[test]
-    fn test_ascension_cross_aligned_rejected() {
-        let outcome = offer_amulet_on_high_altar(true, Alignment::Lawful, Alignment::Chaotic);
-        assert!(matches!(outcome, AscensionOutcome::Rejected(_)));
-    }
-
-    #[test]
-    fn test_ascension_fake_amulet_rejected() {
-        let outcome = offer_amulet_on_high_altar(false, Alignment::Neutral, Alignment::Neutral);
-        assert!(matches!(outcome, AscensionOutcome::Rejected(_)));
     }
 }

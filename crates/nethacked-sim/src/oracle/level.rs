@@ -7,6 +7,7 @@ use nethacked_types::{Alignment, Coord, DoorState, Tile, WallType};
 use nethacked_types::{COLNO, ROWNO};
 use serde_json::Value;
 
+use super::endgame::{bubbles_line, endgame_line};
 use super::loader::{int, merge, Loader};
 use super::objects::{chain_fields, compare_chain, spawn_chain};
 use super::shop_state::{dest_of, doors_of};
@@ -179,6 +180,9 @@ impl Loader {
                 "mark" | "drawhash" | "dgn" | "flags2" | "exclusion" | "roomx" | "subroom"
                 | "bridge" | "buried",
             ) => {}
+            // M6c: a trace under `@endgame`
+            Some("endgame") => endgame_line(&mut self.world, line),
+            Some("bubbles") => bubbles_line(&mut self.world, line),
             other => panic!("unknown level line {other:?}"),
         }
     }
@@ -205,6 +209,7 @@ impl Loader {
         level.flags = level_flags(line);
         self.world.level = level;
         self.world.depth = int(&line.fields, "depth") as usize;
+        super::endgame::on_a_plane(&mut self.world, line);
         (self.sq, self.mons, self.rows) = Default::default();
         self.off.clear();
         self.world.migrating.clear();

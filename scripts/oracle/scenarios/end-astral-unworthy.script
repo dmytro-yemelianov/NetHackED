@@ -1,0 +1,19 @@
+; end-astral-unworthy: arrival on the Astral Plane, not fervent
+@turns
+@endgame
+@want ^level begin .*"astral":1
+@cap 3000
+@timeout 60
+yn-default n
+setup
+line nothing
+set record 0
+probe
+log on
+key ^V
+line ?
+pickrow  astral:
+key m
+key s
+log off
+probe

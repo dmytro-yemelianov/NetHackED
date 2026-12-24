@@ -22,6 +22,7 @@ use crate::events::GameEvent;
 mod hero_ctx;
 mod losehp;
 mod new_game;
+mod role_init;
 mod save;
 mod starting;
 
@@ -130,10 +131,9 @@ pub struct SimulationWorld {
     pub hero: nethacked_types::Hero,
     pub locale: nethacked_types::Locale,
     pub bones_storage: Vec<nethacked_types::BonesData>,
-    #[serde(default)]
-    pub candelabrum_state: nethacked_core::CandelabrumState,
-    #[serde(default)]
-    pub ritual_progress: nethacked_core::RitualProgress,
+    /// What C keeps beside the level's bubbles (mkmaze.c).
+    #[serde(default, skip_serializing_if = "crate::mkmaze::WaterState::is_default")]
+    pub water: crate::mkmaze::WaterState,
     #[serde(default)]
     pub vibrating_square: Option<Coord>,
     #[serde(default)]

@@ -3,7 +3,6 @@
 //! them.
 
 use nethacked_arena::ItemId;
-use nethacked_dungeon::room::rtype::SHOPBASE;
 
 use crate::actions::wand::ports::Disclosure;
 use crate::end::more_experienced;
@@ -11,18 +10,12 @@ use crate::world::SimulationWorld;
 
 impl SimulationWorld {
     /// The hero zapped `obj` and it did what `shown` lists. Called after the
-    /// whole zap: the engine's zap ends at the first monster, and a door
-    /// broken before it draws nothing, so C draws nothing between its `learnwand` and this one.
-    // not modelled: the debris of a bridge, drawn before the bolt strikes who is beyond it (M7)
-    // not modelled: zap_map's `find_drawbridge` and `is_db_wall` for a wand of
-    // opening or locking, and probing's `db_under_typ` (M7)
-    // C: zap.c weffects, zapnodir, bhitm, bhit, zap_map
-    pub(crate) fn zap_discloses(
-        &mut self,
-        obj: ItemId,
-        shown: &[Disclosure],
-        events: &mut Vec<crate::GameEvent>,
-    ) {
+    /// whole zap: the engine's zap ends at the first monster, so C draws
+    /// nothing between its `learnwand` and this one. The wands of opening,
+    /// locking and striking teach as they fly (`zap_immediate`).
+    // not modelled: probing's `db_under_typ` (M7)
+    // C: zap.c weffects, zapnodir, bhitm
+    pub(crate) fn zap_discloses(&mut self, obj: ItemId, shown: &[Disclosure]) {
         if shown.is_empty() {
             return;
         }
@@ -36,13 +29,6 @@ impl SimulationWorld {
             }
             return;
         }
-        for effect in shown {
-            if let Disclosure::DrawbridgeDestroyed(at) = effect {
-                if let Some(bridge) = self.find_drawbridge(*at) {
-                    self.destroy_drawbridge(bridge, events);
-                }
-            }
-        }
         let known = shown.iter().any(|effect| match effect {
             // findit gives sufficient feedback even when it finds nothing
             Disclosure::SecretDoors => true,
@@ -52,28 +38,12 @@ impl SimulationWorld {
             self.zapnodir_learns(obj);
         }
         let learn_it = shown.iter().any(|effect| match effect {
-            Disclosure::Struck(at) => cansee.contains(at),
             // no monster is invisible yet: canseemon before is canspotmon after
             Disclosure::Polymorphed(at) => !self.hallucination() && cansee.contains(at),
-            Disclosure::DoorBroken(at) => cansee.contains(at) || !self.deaf(),
-            Disclosure::DrawbridgeDestroyed(_) => true,
             _ => false,
         });
         if learn_it {
             self.learnwand(obj);
-        }
-        // zap.c bhit: a broken door of a shop is damage the hero pays for once the bolt has flown
-        let mut shopdoor = false;
-        for effect in shown {
-            if let Disclosure::DoorBroken(at) = effect {
-                if !self.in_rooms(*at, SHOPBASE).is_empty() {
-                    shopdoor = true;
-                    self.add_damage(*at, crate::shk::SHOP_DOOR_COST);
-                }
-            }
-        }
-        if shopdoor {
-            self.pay_for_damage("destroy", false, events);
         }
     }
 

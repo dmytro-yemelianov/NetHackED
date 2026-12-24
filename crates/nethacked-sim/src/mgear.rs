@@ -5,7 +5,7 @@
 mod eat;
 mod light;
 mod meal;
-pub(crate) use meal::intrinsic_possible;
+pub use meal::intrinsic_possible;
 mod mimic;
 mod pack;
 mod pickup;

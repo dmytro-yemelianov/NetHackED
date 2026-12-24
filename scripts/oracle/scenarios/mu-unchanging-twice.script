@@ -1,0 +1,21 @@
+; mu-unchanging-twice: a hero with an amulet of unchanging plays twice: the same song
+@turns
+@want familiar
+yn-default n
+setup
+key P
+yn $
+probe
+log on
+key a
+yn a
+yn y
+key a
+yn a
+yn y
+key m
+key s
+key m
+key s
+log off
+probe

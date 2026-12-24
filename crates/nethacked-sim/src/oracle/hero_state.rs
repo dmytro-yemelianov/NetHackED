@@ -316,6 +316,7 @@ fn apply_role(w: &mut SimulationWorld, mnum: i64) {
     let (_, name, id) = row.unwrap_or_else(|| panic!("hero role {mnum} is not a role of C"));
     w.role_name = (*name).to_string();
     w.role_id = *id;
+    w.role_init();
 }
 
 fn apply_steed(w: &mut SimulationWorld, m_id: i64) -> bool {

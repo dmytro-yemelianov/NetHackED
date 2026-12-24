@@ -237,4 +237,7 @@ splashStart(draw);
 draw();
 fpStart(draw, newGame);
 helpStart(draw);
+const handbook = document.getElementById('handbook-link');
+handbook.textContent = STR.handbook;
+if (LANG === 'uk') handbook.search = '?lang=uk';
 term.focus();

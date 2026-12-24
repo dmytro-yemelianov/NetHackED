@@ -399,6 +399,13 @@ fn tripping_over_an_object_names_its_look() {
 
 // ---- GR1-11: a charged wand glows by its look ----
 
+/// The letter of `obj` for the question of a scroll of charging.
+fn charge_it(w: &mut SimulationWorld, obj: ItemId) -> Vec<String> {
+    let letter = w.inv_letter(obj).to_string();
+    let answer = nethacked_core::Reply::Text(letter);
+    act(w, ActionAst::Answer(answer))
+}
+
 #[test]
 fn a_charged_wand_glows_by_its_look() {
     let charge = |kind, spe, buc, blind: bool| {
@@ -409,15 +416,16 @@ fn a_charged_wand_glows_by_its_look() {
         if blind {
             w.hero.afflictions.transient.blinded = 50;
         }
-        let lines = read(&mut w, scroll);
+        let mut lines = read(&mut w, scroll);
+        lines.extend(charge_it(&mut w, wand));
         let item = &w.arena.items[wand];
         assert!(!item.obj.known && !w.oc_name_known(kind));
         let last = lines.last().unwrap();
         assert!(lines.contains(&"This is a charging scroll.".to_string()));
         (last.replace(&name, "X wand"), item.enchantment)
     };
-    let (line, spe) = charge(K::WAN_SLEEP, 1, Buc::Uncursed, false);
-    assert!(spe < 8, "{spe}");
+    let (line, spe) = charge(K::WAN_LIGHT, 1, Buc::Uncursed, false);
+    assert!(spe < 15, "{spe}");
     assert_eq!(line, "Your X wand glows briefly.");
     let (line, spe) = charge(K::WAN_SLEEP, 8, Buc::Uncursed, false);
     assert_eq!(
@@ -442,7 +450,8 @@ fn an_overcharged_wand_explodes_by_its_look() {
     w.arena.items[wand].recharged = 7; // n^3 is above every rn2(343)
     let name = w.cxname_observe(wand);
     let scroll = carry(&mut w, K::SCR_CHARGING, Buc::Uncursed);
-    let lines = read(&mut w, scroll);
+    read(&mut w, scroll);
+    let lines = charge_it(&mut w, wand);
     let boom = format!("Your {name} vibrates violently and explodes!");
     assert!(lines.contains(&boom), "{lines:?}");
     assert!(gone(&w, wand) && !w.oc_name_known(K::WAN_SLEEP));

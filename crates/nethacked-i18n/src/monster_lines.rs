@@ -4,6 +4,7 @@
 
 mod arrival; // what the hero is told when she comes to a level (M6b C3)
 mod bill; // the shop bill and its prices (B1)
+mod bridge; // the drawbridge and who stands there (M6c B1)
 mod cast; // a monster's spells
 mod chat; // the hero's running and travel, #chat and the level's sounds (R1, C1)
 mod chest_trap; // a trapped box (M6a T4)
@@ -12,6 +13,7 @@ mod damage; // the elements, erosion and afflictions of attacks
 mod death; // a monster that dies
 mod dig; // digging (M6a D1)
 mod dungeon; // the ground under the hero (M6b D1)
+mod ending; // the guardian angel and the offering (M6c E1)
 mod engulf; // engulfing, gazes and passive answers
 mod fight; // monsters against monsters; what the hero finds when she attacks or searches
 mod fix; // the findings carried to the attacks' last wave (Q1, Q2)
@@ -28,11 +30,14 @@ mod meal; // what monsters pick up and eat
 mod minion; // demons and minions
 mod misc; // a monster's other items and its cures
 mod muse; // the items monsters use
+mod music; // the hero's instruments (M6c U1)
 mod overview; // the dungeon overview and the levels' names (M6b V1)
 mod pets; // pets
 mod pit; // pits, holes, webs, mines and boulders, and what holds the hero (M6a T2)
+mod planes; // the Planes of Air, Fire and Water (M6c W1)
 mod query; // the shop and town questions (H0)
 mod ray; // the ray, the breath and explosions
+mod ritual; // the invocation (M6c R1)
 mod seduce; // a foocubus's seduction
 mod shk; // the shopkeeper (S1)
 mod sink; // sinks, and what she may drink from or dip into (M6a F1)
@@ -51,6 +56,7 @@ mod wizard; // the Wizard of Yendor and those who curse the hero
 
 pub use bill::pay::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
 pub use bill::{ForYou, Honorific, PriceFor, UsageFee};
+pub use bridge::{BridgeFate, BridgeSound};
 pub use cast::{CastLine, InsectsSeen, SpellAim};
 pub use chat::{LevelSound, MonDoes, MonSays, VaultSound};
 pub use chest_trap::{ChestLine, GasLook, LuckyTrap};
@@ -60,6 +66,7 @@ pub use death::{Burst, BurstSound, DoorSmash, GolemEnd, Growth};
 pub(crate) use dig::dig_killer_uk;
 pub use dig::{next_boulder, BarSound, BoulderPlug, GateStr, Muffled, PastBoulder};
 pub use dig::{AdjPit, DigDone, DigFail, DigTarget, Fumble, GraveFind, Swing};
+pub use ending::{AngelVoice, SmokeColor, TooSoon};
 pub use engulf::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
 pub use fight::{Futile, MimicLook};
 pub(crate) use fix::named_killer_uk;
@@ -73,6 +80,7 @@ pub use lock_doors::DoorHands;
 pub use meal::{Fading, MealGift, MealSound};
 pub use minion::Environ;
 pub use muse::{Escape, Healed, MuseSound};
+pub use music::{PlayMode, Riff, ShakenPlace, Topples};
 pub use overview::{AskName, BranchWay, DungeonSpan, EntranceAt, HereMark, LevelPlace};
 pub use overview::{OverviewFeatures, OverviewNote, OverviewWay};
 pub use pets::{AnimalNoise, Reflector, HALLU_SOUNDS};

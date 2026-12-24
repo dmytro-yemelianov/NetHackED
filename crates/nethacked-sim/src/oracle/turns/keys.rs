@@ -7,8 +7,8 @@ use nethacked_types::{Coord, Direction, RingHand, Tile};
 use nethacked_data::object_tables::DEF_INV_ORDER;
 
 use crate::question::{
-    LootQuestion, LootStage, LootStep, MonsterQuestion, PendingQuestion, QuestionKind, QuestionRow,
-    TeleportQuestion, TeleportStage, TipQuestion, TipStage, UntrapStage,
+    LootQuestion, LootStage, LootStep, MonsterQuestion, MusicStage, PendingQuestion, QuestionKind,
+    QuestionRow, TeleportQuestion, TeleportStage, TipQuestion, TipStage, UntrapStage,
 };
 use crate::world::SimulationWorld;
 
@@ -36,13 +36,13 @@ pub(super) fn is_prefix(key: &str) -> bool {
 /// The commands of the driver, not of the hero: the world takes the lines.
 pub(super) fn is_setup(cmd: &str) -> bool {
     // ^F is the debug mode's map of the level
-    ["mkmon ", "monset ", "hungry ", "key ^F"]
+    ["mkmon ", "monset ", "hungry ", "alone", "key ^F"]
         .iter()
         .any(|p| cmd.starts_with(p))
 }
 
 pub(super) fn is_answer(cmd: &str) -> bool {
-    ["yn ", "pick ", "line ", "ext "]
+    ["yn ", "pick ", "pickrow ", "line ", "ext "]
         .iter()
         .any(|p| cmd.starts_with(p))
 }
@@ -54,13 +54,27 @@ pub(super) enum Command {
     Look,
     /// `i` (C `ddoinv`): a window and no time.
     Inventory,
+    /// `^V` to the Astral Plane, picked in the debug mode's menu of levels.
+    ToAstral,
 }
 
 /// The answers C was given in the group beside the first `yn`, which picks a command's object
 /// or its direction.
 pub(super) fn asked_replies(group: &[String]) -> Vec<String> {
-    const TAKES_ONE: [&str; 6] = ["key d", "key a", "key o", "key c", "ext dip", "ext untrap"];
-    let object = usize::from(group.iter().any(|g| TAKES_ONE.contains(&g.as_str())));
+    const TAKES_ONE: [&str; 8] = [
+        "key d",
+        "key a",
+        "key o",
+        "key c",
+        "key r",
+        "ext dip",
+        "ext offer",
+        "ext untrap",
+    ];
+    let object = match group.iter().any(|g| g == "key z") {
+        true => 2, // the wand and its direction
+        false => usize::from(group.iter().any(|g| TAKES_ONE.contains(&g.as_str()))),
+    };
     let answers = group
         .iter()
         .filter(|g| ["yn ", "pick ", "line "].iter().any(|p| g.starts_with(p)));
@@ -77,23 +91,28 @@ pub(super) fn shop_reply<'a>(
         Some(PendingQuestion::Pay(q)) => q,
         Some(PendingQuestion::Loot(q)) => return Some(loot_reply(q, world, answers)),
         Some(PendingQuestion::Tip(q)) => return Some(tip_reply(q, answers)),
-        Some(PendingQuestion::Trap(_) | PendingQuestion::Feature(_)) => {
+        Some(
+            PendingQuestion::Trap(_)
+            | PendingQuestion::Feature(_)
+            | PendingQuestion::Candle(_)
+            | PendingQuestion::Climb(_),
+        ) => {
             return Some(match answers.next().map(String::as_str) {
                 Some("yn y") => Reply::Yes,
                 _ => Reply::No,
             });
         }
         // C takes `a` only where it offers "all"
-        Some(PendingQuestion::Lock(_) | PendingQuestion::Sell(_)) => return yes_no_quit(answers),
-        Some(PendingQuestion::Untrap(q)) if !matches!(q.stage, UntrapStage::Tool { .. }) => {
-            return yes_no_quit(answers)
-        }
+        Some(q) if asks_ynq(q) => return yes_no_quit(answers),
         Some(PendingQuestion::Monster(MonsterQuestion {
             kind: QuestionKind::Text,
             ..
         }))
         | Some(
-            PendingQuestion::Priest(_) | PendingQuestion::Call(_) | PendingQuestion::Annotate(_),
+            PendingQuestion::Priest(_)
+            | PendingQuestion::Call(_)
+            | PendingQuestion::Annotate(_)
+            | PendingQuestion::Music(_),
         )
         | Some(PendingQuestion::Teleport(TeleportQuestion {
             stage: TeleportStage::Level { .. },
@@ -103,7 +122,7 @@ pub(super) fn shop_reply<'a>(
             let typed = answers.find_map(|a| a.strip_prefix("line "));
             return Some(typed.map_or(Reply::Quit, |line| Reply::Text(line.into())));
         }
-        Some(PendingQuestion::Direction(_) | PendingQuestion::Untrap(_)) => {
+        Some(q) if asks_a_key(q) => {
             let key = answers.next().and_then(|a| a.strip_prefix("yn "));
             return Some(key.map_or(Reply::Quit, |k| Reply::Text(k.into())));
         }
@@ -111,11 +130,7 @@ pub(super) fn shop_reply<'a>(
             let yes = answers.next().is_some_and(|a| a == "yn y");
             return Some(if yes { Reply::Yes } else { Reply::No });
         }
-        Some(PendingQuestion::Position(_)) => {
-            let at = answers.find_map(|a| a.strip_prefix("at ")?.split_once(' '));
-            let at = at.and_then(|(x, y)| Coord::new(x.parse().ok()?, y.parse().ok()?));
-            return Some(at.map_or(Reply::Quit, Reply::Position));
-        }
+        Some(PendingQuestion::Position(_)) => return Some(position_reply(answers)),
         _ => return None,
     };
     let Some(letters) = answers.next().and_then(|a| a.strip_prefix("pick ")) else {
@@ -124,6 +139,31 @@ pub(super) fn shop_reply<'a>(
     let picked = |(_, r): &(usize, &QuestionRow)| letters.contains(r.letter);
     let rows = q.rows.iter().enumerate().filter(picked);
     Some(Reply::Picks(rows.map(|(i, _)| (i, 0)).collect()))
+}
+
+/// C's getpos: the place it was given.
+fn position_reply<'a>(answers: &mut impl Iterator<Item = &'a String>) -> Reply {
+    let at = answers.find_map(|a| a.strip_prefix("at ")?.split_once(' '));
+    let at = at.and_then(|(x, y)| Coord::new(x.parse().ok()?, y.parse().ok()?));
+    at.map_or(Reply::Quit, Reply::Position)
+}
+
+/// Whether C reads one key for this: a direction, or a letter of the pack.
+fn asks_a_key(q: &PendingQuestion) -> bool {
+    matches!(
+        q,
+        PendingQuestion::Direction(_) | PendingQuestion::Untrap(_) | PendingQuestion::Charge(_)
+    )
+}
+
+/// Whether C asks this with `ynq` or `ynaq`.
+fn asks_ynq(q: &PendingQuestion) -> bool {
+    match q {
+        PendingQuestion::Lock(_) | PendingQuestion::Sell(_) | PendingQuestion::PayDamage(_) => true,
+        PendingQuestion::Music(q) => q.stage != MusicStage::Tune,
+        PendingQuestion::Untrap(q) => !matches!(q.stage, UntrapStage::Tool { .. }),
+        _ => false,
+    }
 }
 
 /// C's answers to a container's menu. A step's are two menus: of the kinds,
@@ -202,16 +242,9 @@ fn action_of(
     world: &SimulationWorld,
 ) -> Result<(Command, u32), String> {
     let hero = world.hero_coord();
-    let count: String = keys
-        .iter()
-        .take_while(|k| k.len() == 1 && k.as_bytes()[0].is_ascii_digit())
-        .copied()
-        .collect();
-    let rest: Vec<&str> = keys
-        .iter()
-        .copied()
-        .skip_while(|k| k.len() == 1 && k.as_bytes()[0].is_ascii_digit())
-        .collect();
+    let digit = |k: &&&str| k.len() == 1 && k.as_bytes()[0].is_ascii_digit();
+    let count: String = keys.iter().take_while(digit).copied().collect();
+    let rest: Vec<&str> = keys.iter().skip_while(digit).copied().collect();
     let count = count.parse().unwrap_or(0);
     let (prefix, rest) = match rest.split_first() {
         Some((&p, r)) if ["F", "m", "G", "g"].contains(&p) => (p, r),
@@ -237,6 +270,7 @@ fn action_of(
     let action = match key {
         ":" => return Ok((Command::Look, count)),
         "i" => return Ok((Command::Inventory, count)),
+        "^V" if answers == ["line ?", "pickrow  astral:"] => return Ok((Command::ToAstral, count)),
         "s" => ActionAst::Search,
         "." => ActionAst::Wait,
         ">" => ActionAst::Descend,
@@ -271,23 +305,24 @@ fn aimed(answers: &[&str]) -> bool {
 }
 
 /// The commands of `#` that ask for no direction.
-// C: sit.c dosit; potion.c dodip; lock.c doforce
+// C: sit.c dosit; potion.c dodip; lock.c doforce; pray.c dosacrifice
 fn extended(answers: &[&str], world: &SimulationWorld) -> Result<ActionAst, String> {
+    let index = |object: &str| {
+        let of = |id: &_| object.strip_prefix("yn ") == Some(&world.inv_letter(*id).to_string());
+        let index = world.invent().iter().position(of);
+        index.ok_or(format!("no item {object:?}"))
+    };
     match answers {
         ["ext sit", ..] => Ok(ActionAst::Sit),
         ["ext force", ..] => Ok(ActionAst::Force),
         ["ext loot", ..] => Ok(ActionAst::Loot),
         ["ext tip", ..] => Ok(ActionAst::Tip),
         // her hands, `-`, have no index
-        ["ext dip", object, ..] if *object != "yn -" => {
-            let of =
-                |id: &_| object.strip_prefix("yn ") == Some(&world.inv_letter(*id).to_string());
-            let item_index = world.invent().iter().position(of);
-            Ok(ActionAst::Dip {
-                item_index: item_index.ok_or(format!("no item {object:?}"))?,
-                into_water: None,
-            })
-        }
+        ["ext dip", object, ..] if *object != "yn -" => Ok(ActionAst::Dip {
+            item_index: index(object)?,
+            into_water: None,
+        }),
+        ["ext offer", object, ..] => Ok(ActionAst::Sacrifice(index(object)?)),
         other => Err(format!("key \"#\" {other:?} has no action in replay_turns")),
     }
 }
@@ -415,16 +450,17 @@ fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<A
             hand: ring_finger(letter(answers.get(1))),
         },
         "d" => ActionAst::Drop(item(letter(answers.first()))?),
-        // C `getdir`'s up and down have no action
         "z" => ActionAst::ZapSelectedWand {
             item_index: item(letter(answers.first()))? as u32,
             expected_item: None,
             dir: (answers.get(1).and_then(|a| a.strip_prefix("yn ")))
                 .and_then(|key| match key {
                     "." => Some(Direction::None), // at herself
+                    "<" => Some(Direction::Up),
+                    ">" => Some(Direction::Down),
                     key => direction(key).map(|(dir, _)| dir),
                 })
-                .ok_or("key \"z\" up or down has no action in replay_turns")?,
+                .ok_or("key \"z\" without a direction")?,
             energy: nethacked_core::energy::NORMAL_SPEED,
         },
         "t" => ActionAst::Throw {

@@ -1,0 +1,16 @@
+; mu-flute-magic: the hero improvises on uncursed magic flute (0:5)
+@turns
+@want ^cmd key a
+yn-default n
+setup
+probe
+log on
+key a
+yn $
+yn y
+key m
+key s
+key m
+key s
+log off
+probe

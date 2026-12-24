@@ -277,8 +277,8 @@ impl SimulationWorld {
         self.float_vs_flight();
         if was_flying && !self.flying() {
             let tile = self.level.get_tile(self.hero_coord());
-            // not modelled: the Planes of Water and Air (M6c)
-            let over = tile.is_pool() || tile.is_lava();
+            let liquid = tile.is_pool() || tile.is_lava();
+            let over = liquid || self.is_waterlevel() || self.is_airlevel();
             say(events, Messages::stop_flying(over, self.locale));
             *mkn = true;
             self.spoteffects_here(true, events);

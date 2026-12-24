@@ -6,12 +6,14 @@ NetHackED is a Rust reimplementation of selected **NetHack** mechanics (derived 
 
 **Play now:** [nethacked.yemelianov.dev](https://nethacked.yemelianov.dev/) (clean keyboard terminal) · [developer web client](https://dmytro-yemelianov.github.io/NetHackED/) · [pack manager](https://dmytro-yemelianov.github.io/NetHackED/packs.html) · terminal and SSH: see [Playing NetHackED](docs/playing-nethacked.md)
 
+**Handbook (spoilers):** [items, monsters, levels and shop prices](https://nethacked.yemelianov.dev/handbook/) · [Ukrainian](https://nethacked.yemelianov.dev/handbook/?lang=uk) — it tells what the game leaves you to find out.
+
 ![NetHackED in the browser](docs/images/play-pixel.png)
 
 
-**Status: work in progress.** Of 543 player-visible NetHack 5.0 features audited against the C source, 177 work as in C, 270 are partial, 94 are missing and 2 are unsure. It has all 383 NetHack monster species as data (generated from the C source) all 440 object types and 33 artifacts. See the [parity tables](docs/parity/README.md) and the [roadmap](docs/roadmap.md).
+**Status: work in progress.** Of 543 player-visible NetHack 5.0 features audited against the C source, 183 work as in C, 270 are partial, 88 are missing and 2 are unsure. It has all 383 NetHack monster species as data (generated from the C source), all 440 object types and 33 artifacts. See the [parity tables](docs/parity/README.md) and the [roadmap](docs/roadmap.md).
 
-**v0.12.0 (M6b, levels).** C's own `dungeon.lua` and level files, read as they are by our own Lua interpreter (`nethacked-lua`): the branches and their entries, themed rooms, the special levels, Gehennom and the planes, the Quest's levels and texts, the dungeon overview (`^O`) and level annotations. It keeps v0.11.0's traps and terrain. Still open: the Castle's drawbridge, the bubbles and clouds of the Planes of Water and Air, the invocation and the guardian angel (M6c). The engine has nine of C's thirteen roles: no Caveman, Priest, Ranger or Samurai.
+**v0.13.0 (M6c, the endgame).** The game can now be won: the Castle's drawbridge and passtune, the invocation at the vibrating square, the Elemental Planes with their fumaroles, bubbles and clouds, the Astral Plane, and the offering of the Amulet on your own high altar, with the guardian angel and the other players there. `#loot` opens containers, and a handbook tells items, monsters, levels and shop prices, on a [page](https://nethacked.yemelianov.dev/handbook/) and as MCP resources. Still open (M7 and later): the wands of opening and locking do nothing to a door, the force bolt breaks a drawbridge but no door, and an offering on another god's altar is reduced. The engine has nine of C's thirteen roles: no Caveman, Priest, Ranger or Samurai.
 
 It follows NetHack 5.0.0 with 30 later upstream fixes, six of them for bugs we reported (`upstream/patches/`).
 
@@ -41,7 +43,7 @@ The repository includes a comprehensive, formal architectural reference suite in
 
 3. **[docs/c-to-rust-migration-architecture.md](docs/c-to-rust-migration-architecture.md)**:
    * **Architectural Blueprint**: Eliminating global ambient state (`ga`..`gz`, `sv*`, `u`), transitioning from intrusive pointers (`union vptrs`) to generational handle arenas (`slotmap`), event-driven presentation decoupling, and a single seeded ChaCha8 RNG (cross-platform replay not yet tested).
-   * **Crate Graph**: Multi-crate workspace organization (`nethacked-types`, `nethacked-core`, `nethacked-arena`, `nethacked-data`, `nethacked-dungeon`, `nethacked-lua`, `nethacked-sim`, `nethacked-agent`, `nethacked-tui`, `nethacked-wasm`, plus `nethacked-py` and `nethacked-i18n`).
+   * **Crate Graph**: Multi-crate workspace organization (`nethacked-types`, `nethacked-core`, `nethacked-arena`, `nethacked-data`, `nethacked-dungeon`, `nethacked-lua`, `nethacked-sim`, `nethacked-agent`, `nethacked-tui`, `nethacked-wasm`, plus `nethacked-py`, `nethacked-i18n`, `nethacked-pack` and `nethacked-handbook`).
 
 4. **[docs/lean4-verification-guide.md](docs/lean4-verification-guide.md)**:
    * **Verification Reference**: Formal catalog of machine-checked theorems in Lean 4.
@@ -49,7 +51,7 @@ The repository includes a comprehensive, formal architectural reference suite in
 
 5. **[docs/agent-and-mcp-integration.md](docs/agent-and-mcp-integration.md)**:
    * **AI Agent & LLM Guide**: Connecting autonomous agents and subagents via the Model Context Protocol (MCP), JSON line streaming, and GraphQL.
-   * **Tool Catalog**: `nethacked_get_observation`, `nethacked_step`, `nethacked_inspect_tile`, `nethacked_render_map`, `nethacked_reset_game`, `nethacked_get_roles`, `nethacked_reset_with_character`.
+   * **Tool Catalog**: `nethacked_get_observation`, `nethacked_step`, `nethacked_inspect_tile`, `nethacked_render_map`, `nethacked_reset_game`, `nethacked_get_roles`, `nethacked_reset_with_character`, `nethacked_get_inventory`, `nethacked_get_discoveries`; the handbook's data as resources.
 
 6. **[docs/architecture.md](docs/architecture.md)**:
    * **Architecture Article**: How NetHackED is built today compared with the original NetHack 5.0 C architecture: crate layering, entity arenas, action/event model, deterministic RNG, level persistence, measured performance, reliability measures, NetHack fidelity status, and known limitations.
@@ -82,7 +84,7 @@ NetHackED/
 │   ├── roadmap.md                         # Milestones toward NetHack 5.0 parity
 │   ├── parity/                            # Feature-by-feature comparison with NetHack C
 │   └── superpowers/                       # Design specs and implementation plans
-├── NetMechanics/                          # 40 Lean modules (BUC, Inventory, Combat, FOV, Raycast, Polymorph, Nutrition, Religion, Traps, ...)
+├── NetMechanics/                          # 44 Lean modules (BUC, Inventory, Combat, FOV, Raycast, Polymorph, Nutrition, Religion, Traps, ...)
 ├── NetMechanics.lean                      # Lean 4 root module
 ├── Main.lean                              # Demo executable (prints example evaluations; not a verification harness)
 ├── lakefile.toml                          # Lake build definition
@@ -100,10 +102,13 @@ NetHackED/
 │   ├── nethacked-tui/                       # Terminal UI (binary: nethacked)
 │   ├── nethacked-wasm/                      # WebAssembly bindings and browser simulation runner
 │   ├── nethacked-py/                        # PyO3 bindings used by the Gym environment
+│   ├── nethacked-pack/                      # Rule pack format and CLI
+│   ├── nethacked-handbook/                  # Makes the handbook's data from the engine's tables
 │   └── nethacked-i18n/                      # Localized strings (English, Ukrainian)
 ├── python/                                # Gymnasium environment (nethacked_gym), train_reinforce.py, demo_rl.py
 ├── web/                                   # Browser client
 │   ├── index.html                         # Playable client + agent telemetry inspector
+│   ├── handbook/                          # The handbook page and its generated data
 │   ├── benchmark_report.json              # Generated by nethacked-benchmark
 │   ├── policy_weights.json                # Generated by python/train_reinforce.py
 │   └── pkg/                               # wasm-pack output (generated; see below)
@@ -168,7 +173,7 @@ scripts/serve-web.py 8080
 Then visit **`http://localhost:8080`** in your browser:
 * Retro CRT terminal aesthetic with green glow and scanlines.
 * Interactive Character Creator modal (`Valkyrie`, `Wizard`, `Barbarian`, `Rogue`, `Knight`, `Monk`, `Healer`, `Tourist`, `Archaeologist`).
-* Keyboard controls (Vi-keys `h/j/k/l/y/u/b/n`, arrows, `.`, `,`, `p` to pay, `P` to pray, `S` to sacrifice).
+* Keyboard controls (Vi-keys `h/j/k/l/y/u/b/n`, arrows, `.`, `,`, `p` to pay, `M-p` to pray, `M-o` to sacrifice).
 * Live JSON Telemetry pane for autonomous agent inspection.
 
 **Rule packs in the browser.** Pick a ruleset (vanilla, a bundled example pack, or one you uploaded) in the character dialog. The pack manager (`packs.html`) lists packs; shows monsters, items and roles, validation diagnostics and a diff against vanilla; accepts `.nhpack` files, pack `.toml` files or a pack folder; and edits patches in a form or as raw TOML, then downloads the built `.nhpack`. Uploaded packs stay in your browser (IndexedDB).
@@ -188,14 +193,15 @@ cargo run --bin nethacked
 cargo run --bin nethacked -- --pack packs/examples/hard-mode
 ```
 * Character selection prompt upon boot.
-* Standard NetHack keyboard controls: Vi-keys, arrows, `o` (open), `c` (close), `Ctrl+D` (kick), `z` (zap wand), `,` (pick up), `p` (pay shopkeeper), `P` (put on a ring or an amulet), `M-p` (pray), `M-o` (sacrifice), `M-c` (chat), `_` (travel), a capital walk key (run that way), `S` (save and quit), `d` (drop), `w` (wield), `<` (ascend), `>` (descend), `.` (wait), `Esc` (quit), `q` (quaff).
+* Standard NetHack keyboard controls: Vi-keys, arrows, `o` (open), `c` (close), `Ctrl+D` (kick), `z` (zap wand), `,` (pick up), `p` (pay shopkeeper), `P` (put on a ring or an amulet), `M-p` (pray), `M-o` (sacrifice), `M-c` (chat), `_` (travel), a capital walk key (run that way), `S` (save and quit), `d` (drop), `w` (wield), `<` (ascend), `>` (descend), `.` (wait), `Esc` (quit), `q` (quaff), `a` (apply), `r` (read), `M-l` (loot a box).
 
 ### 3. Model Context Protocol (MCP) Server for LLMs
 For LLM pair programming and autonomous game agents (compatible with Claude Desktop, Cursor, and Antigravity):
 ```bash
 cargo run --bin nethacked-mcp
 ```
-* Discover and call tools: `nethacked_get_observation`, `nethacked_step`, `nethacked_inspect_tile`, `nethacked_render_map`, `nethacked_reset_game`, `nethacked_get_roles`, `nethacked_reset_with_character`.
+* Discover and call tools: `nethacked_get_observation`, `nethacked_step`, `nethacked_inspect_tile`, `nethacked_render_map`, `nethacked_reset_game`, `nethacked_get_roles`, `nethacked_reset_with_character`, `nethacked_get_inventory`, `nethacked_get_discoveries`.
+* The handbook's data (spoilers) are MCP resources, `nethacked://handbook/...`.
 * JSON-RPC 2.0 compliant: standard error codes, no reply to notifications, `ping` supported.
 * `--seed <n>` or `NETHACKED_SEED` sets the first game's seed (default 42).
 

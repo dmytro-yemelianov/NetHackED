@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runShopFlows } from './shop-flows.mjs';
 import { runTerrainFlows } from './terrain-flows.mjs';
 import { runLevelFlows } from './level-flows.mjs';
+import { runEndFlows } from './end-flows.mjs';
 
 export async function setup(lang) {
   const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -105,6 +106,7 @@ export async function runFlows(lang) {
   runShopFlows(t, lang);
   runTerrainFlows(t, lang);
   runLevelFlows(t, lang);
+  runEndFlows(t, lang);
   const { wasm, state, hero, keys, id, seen, menuLines, menuHeadings, through } = t;
   const carried = () => JSON.parse(state.session.get_inventory_json());
   const names = () => carried().map((r) => r.name || r.display_name || '').join('\n');

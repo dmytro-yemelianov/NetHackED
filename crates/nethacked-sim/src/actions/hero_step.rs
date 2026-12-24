@@ -63,7 +63,7 @@ impl SimulationWorld {
     /// move.
     // not modelled: a displacer beast that swaps places with the hero, with
     // `minliquid` and `mintrap` (M7); `hideunder` of a hero polymorphed
-    // into a hider (M7); `invocation_message` on the vibrating square (M7)
+    // into a hider (M7)
     // C: hack.c domove_core
     pub(crate) fn step_hero_onto(
         &mut self,
@@ -83,6 +83,7 @@ impl SimulationWorld {
         self.run_stops_on(to);
         self.tread_disturbs_zombies();
         self.update_memory(); // vision_recalc(1): the view from here, before what happens here
+        self.invocation_message(&mut events);
         self.spoteffects(from, to, &mut events);
         self.scheduler.hero_act(move_cost);
         events

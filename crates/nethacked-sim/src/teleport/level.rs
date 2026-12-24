@@ -1,7 +1,6 @@
 //! The hero's teleport to another level (C teleport.c `level_tele`).
 
 use nethacked_arena::DLevel;
-use nethacked_core::is_sanctum_accessible;
 use nethacked_data::mondata::is_silent;
 use nethacked_i18n::{Messages, SurfaceBy};
 use nethacked_types::BranchId;
@@ -247,7 +246,7 @@ impl SimulationWorld {
         };
         // if invocation did not yet occur, teleporting into the last level
         // of Gehennom is forbidden
-        if self.inhell() && !is_sanctum_accessible(self.ritual_progress) && newlev >= deepest {
+        if self.inhell() && !self.plight.uevent.invoked && newlev >= deepest {
             newlev = deepest - 1;
             say(events, Messages::tele_sorry(self.locale));
         }

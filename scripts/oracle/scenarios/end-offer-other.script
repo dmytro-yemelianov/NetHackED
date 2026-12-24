@@ -1,0 +1,17 @@
+; end-offer-other: the Amulet offered on another god's high altar
+@turns
+@endgame
+@want accepts your gift
+@nowizard
+yn-default n
+setup
+line nothing
+set sanctum 1
+key l
+probe
+log on
+key #
+ext offer
+yn a
+log off
+probe

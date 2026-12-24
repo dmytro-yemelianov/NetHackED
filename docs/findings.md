@@ -327,6 +327,7 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F203 | win/tty/getline.c `tty_getlin` (a typed answer) | crates/nethacked-py/src/lib.rs | The Python environment has numbered actions and no text reply, so a player there cannot type an offer to the priest or a name to the vault's guard, only refuse. Report Z2 | tool | later M8 (the interfaces) | open |
 | F204 | trap.c:578 `maketrap` (a new trap goes to the head of `gf.ftrap`), restore.c:1159 (each visit turns the chain round) | crates/nethacked-dungeon/src/level.rs `DungeonLevel::traps`, crates/nethacked-sim/src/oracle/terrain.rs | A trace does not say the order of C's trap chain, and the loader fills `traps` in the order of the squares. Only a walk of the whole chain that stops at the first match or draws for each trap could answer otherwise; the walks read in trap.c:3090 and :7067 do not depend on the order. Report X2 (a3eff97d, 2026-12-22) | tool | later M8 | open |
 | F205 | allmain.c:764-838 `newgame` | crates/nethacked-sim/src/world/starting.rs `spawn_starting_floor_items` | Every new game has a silver saber, a blessed potion of healing and a bag of holding by the up stairs. C places nothing there. Report Q1 | port | M6a (Z1) | fixed (65b12458) |
+| F206 | dungeon.c:1764 `surface`; hack.c:59 `known_wwalking`; pager.c:752 and :775 `lookat` | crates/nethacked-sim/src/lregion.rs `surface`, crates/nethacked-sim/src/run/squares.rs `known_wwalking`, crates/nethacked-agent/src/look.rs `mimic_terrain`, crates/nethacked-sim/src/pager/terrain.rs | Four small words and rules are not C's: no "bottom" for a hero under water; water walking counts for a rider; a mimic that poses as a high altar on the Astral Plane is not "aligned" from afar; "unexplored", "land" and "unknown" are not told apart. Report Q1 of M6c | port | M7 (riding) and M8 (the words) | open |
 | A26 | dothrow.c dofire (refill time passes after the throw) | crates/nethacked-agent/src/queue.rs `ahead` | With fire-assist, an unwielding refill may show monster turns before "In what direction?"; C passes that time after the throw | api | later M4 (A3 wiring) |
 | A27 | crates/nethacked-tui menu modal | `MenuItem.heading` rows (A0, 38d6c4f) are drawn and selected like ordinary rows; a heading should be drawn apart and skipped | api | fixed (T1) |
 
@@ -1085,3 +1086,34 @@ Wave 3 of M6b (`m6b-gate-2`..`e5a9ccda`), read by one agent a part (the engine, 
 | GR25-9 | crates/nethacked-agent/src/stage.rs | A stage with `goto` can be refused after it has changed the game. | low (in part) | fixed (R6, ea666f37) |
 | GR25-10 | crates/nethacked-sim/src/bones.rs | Bones bring back a quest artifact, or one that exists in this game, as the real one; C's `resetobjs` makes it an ordinary object. No frontend loads bones yet. | low (in part) | open (M8, bones) |
 | GR25-11 | crates/nethacked-sim/src/sight/recalc.rs | `rogue_vision` took the walls of a room for its floor: on the Rogue level she saw one square beyond the walls, and with a room at the last row the arrival panicked. Missed by the review; found by a probe of the arrival after it. | high | fixed (5ba9acb0) |
+
+## Gate 1 review of M6c (GR26)
+
+14 findings, 13 stand (9 whole, 4 in part) and one is refuted: the killer's pronoun of a horn, which nobody can see.
+
+| # | Where | Finding | Severity | Status |
+|---|---|---|---|---|
+| GR26-1 | crates/nethacked-sim/src/mturn/liquid.rs | `minliquid_core` lacks C's `waterwall`: a clinging monster in the water of the Plane of Water never drowns, nor a flyer inside a wall of water elsewhere. | low | fixed (Q1, e81968f6) |
+| GR26-2 | crates/nethacked-sim/src/music/quake.rs | An earthquake under a riding hero takes her steed for the monster of the square: the steed is hurt and she is not. | medium | fixed (Q1, bb5c9aab) |
+| GR26-3 | crates/nethacked-sim/src/mkmap/drawbridge/do_entity.rs | A hero saved from the chunks of a destroyed bridge stays where C puts her one square north. | low | fixed (Q1, 776e7331) |
+| GR26-4 | crates/nethacked-sim/src/identify/deadbook.rs | A confused hero can read the Book of the Dead: the invocation succeeds where C reads the first line over and over. | medium (in part) | fixed (Q1, 03c0a8ba) |
+| GR26-5 | crates/nethacked-sim/src/end.rs | Every ascension doubles the score; C doubles it only when her alignment is the one she began with. | medium | fixed (Q1, 3ef10786) |
+| GR26-6 | crates/nethacked-sim/src/end.rs | The record of a hero who offered to the wrong god lacks "(in celestial disgrace)", and may say "(with a fake Amulet)". | low | fixed (Q1, 0bddd7be) |
+| GR26-7 | crates/nethacked-sim/src/identify/invocation.rs | `mkinvpos` does not put a changed square into a blind hero's view before the monster on it burns or drowns. | low (in part) | fixed (Q1, 69990cca) |
+| GR26-8 | crates/nethacked-handbook/src/items.rs | The handbook's weapon damage leaves out the extra dice of `dmgval` for about 25 weapons. | medium | fixed (H2, 82019ccc) |
+| GR26-9 | crates/nethacked-sim/src/world/new_game.rs | `role_init`'s changes to the quest's leader, guardians and nemesis are not made, so the Tourist's goal level has no Bell in the handbook. | medium | fixed (Q1, 52907dba) |
+| GR26-10 | crates/nethacked-i18n/src/handbook.rs | The handbook calls the 14 artifacts of SPFX_NOGEN gifts of the gods; the gods never give them. | medium | fixed (H2, ca7b29d1) |
+| GR26-11 | web/handbook/price-model.js | The price calculator does not say that the keeper names the price of one of a stack. | medium (in part) | fixed (H2, 3572a306) |
+| GR26-12 | crates/nethacked-handbook/src/items.rs | A spellbook's time is the raw `oc_delay`, up to 8 times too short. | low (in part) | fixed (H2, 1e6e4144) |
+| GR26-13 | crates/nethacked-handbook/src/monsters.rs | What a corpse can give leaves out telepathy, teleportitis, teleport control and strength. | low (in part) | fixed (H2, ca8c46cc) |
+
+## Final review of M6c (GR27)
+
+4 findings, all stand. One reviewer walked the whole way to the victory: the Bell without charges is the one place where a hero was stopped for good.
+
+| # | Where | Finding | Severity | Status |
+|---|---|---|---|---|
+| GR27-1 | crates/nethacked-sim/src/actions/items/read.rs | A scroll of charging takes the first wand and asks nothing; C's `charge_ok` lets her choose, and `recharge` gives the Bell of Opening its charges back. A Bell at 0 ends the way to the Amulet for good. | medium | fixed (Y1, d61f5801) |
+| GR27-2 | crates/nethacked-sim/src/end.rs | The end counts no gold in carried containers: the score, the stone, the summary and the dump are too low (`hidden_gold` in C's `really_done`). | medium | fixed (Y1, cd19337a) |
+| GR27-3 | crates/nethacked-handbook/src/monsters.rs | The handbook gives the corpses of the quantum mechanic, the genetic engineer and three Riders intrinsics that `cpostfx` never gives. | medium | fixed (Y2, 51bbd1b3) |
+| GR27-4 | crates/nethacked-handbook/src/monsters.rs, web/handbook/model-things.js | Species that leave no corpse have a row of what their corpse gives. | low | fixed (Y2, 51bbd1b3) |

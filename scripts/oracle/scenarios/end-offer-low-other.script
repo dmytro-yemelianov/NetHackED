@@ -1,0 +1,15 @@
+; end-offer-low-other: the Amulet offered on another god's low altar
+@turns
+@endgame
+@want ^cmd yn a
+yn-default n
+setup
+line nothing
+key l
+probe
+log on
+key #
+ext offer
+yn a
+log off
+probe

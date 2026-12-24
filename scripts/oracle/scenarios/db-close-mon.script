@@ -1,0 +1,13 @@
+; db-close-mon: a jackal on the span
+@turns
+@want drawbridge (coming|going) up
+yn-default n
+setup
+probe
+log on
+key z
+yn $
+yn l
+key s
+log off
+probe

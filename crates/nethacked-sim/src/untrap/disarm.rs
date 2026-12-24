@@ -17,6 +17,8 @@ use crate::world::{say, SimulationWorld};
 pub enum GetobjOk {
     Suggest,
     Downplay,
+    /// Chosen by its letter, though it is never offered.
+    ExcludeSelectable,
     Exclude,
 }
 

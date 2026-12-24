@@ -50,7 +50,7 @@ impl SimulationWorld {
 
     /// `hurtle_step`'s water and lava on the path: whether the hero fell in,
     /// which ends her flight.
-    // not modelled: the Plane of Water (M6c); `stopping_short`, the last
+    // not modelled: `stopping_short`, the last
     // step of a jump (M7)
     // C: dothrow.c hurtle_step
     pub(super) fn hurtles_over_liquid(&mut self, at: Coord, events: &mut Vec<GameEvent>) -> bool {
@@ -69,7 +69,9 @@ impl SimulationWorld {
                 true => LiquidLine::OverMoat,
                 false => LiquidLine::OverPool,
             };
-            self.norep(events, over.text(self.locale));
+            if !self.is_waterlevel() {
+                self.norep(events, over.text(self.locale));
+            }
         } else if tile.is_lava() {
             self.norep(events, LiquidLine::OverLava.text(self.locale));
         }

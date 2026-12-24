@@ -11,6 +11,7 @@ mod endpages;
 mod equipment;
 mod gait;
 pub mod grammar;
+pub mod handbook;
 mod hero;
 mod identifying;
 mod invent;
@@ -30,7 +31,7 @@ mod wish;
 mod worn_menus;
 
 pub use counts::{currency, hallucinated_currency, CURRENCIES};
-pub use discoveries::{ArmorGlow, DiscoClass, RechargeGlow, Unreadable};
+pub use discoveries::{ArmorGlow, DiscoClass, GlowColor, RechargeGlow, Unreadable};
 pub(crate) use equipment::surface_uk;
 pub use equipment::{CannotLoot, Fixture, HornGift, LootRow, SpillEnd, Spillage};
 pub use gait::Gait;
@@ -39,6 +40,7 @@ pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
 pub use monster_lines::{next_boulder, BarSound, BoulderPlug, GateStr, Muffled, PastBoulder};
 pub use monster_lines::{AdjPit, DigDone, DigFail, DigTarget, Fumble, GraveFind, Swing};
+pub use monster_lines::{AngelVoice, SmokeColor, TooSoon}; // the end of the game (M6c E1)
 pub use monster_lines::{
     AnimalNoise, ArtiLight, Burst, BurstSound, DoorSmash, Fading, GolemEnd, Growth, MealGift,
     MealSound, MonGender, MonHand, Near, Reflector, Shines, Welded, HALLU_SOUNDS,
@@ -56,6 +58,7 @@ pub use monster_lines::{
     BoxVerb, CantUntrap, ChestLine, Disarmed, DoorHands, Forcing, GasLook, LetGoBy, LockAct,
     LockWork, LuckyTrap, NoForce, NoLock, NoLonger, UntrapLine, WebCut,
 };
+pub use monster_lines::{BridgeFate, BridgeSound}; // the drawbridge (M6c B1)
 pub use monster_lines::{CastLine, InsectsSeen, SpellAim};
 pub use monster_lines::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
 pub use monster_lines::{DipLine, FountainLine}; // fountains (F1)
@@ -72,6 +75,7 @@ pub use monster_lines::{LevelSound, MonDoes, MonSays, VaultSound};
 pub use monster_lines::{MonLeavesBy, SurfaceBy, TeleLack};
 pub use monster_lines::{MonSelfTouch, SelfTouch, Warmth};
 pub use monster_lines::{OverviewFeatures, OverviewNote, OverviewWay}; // the overview (V1)
+pub use monster_lines::{PlayMode, Riff, ShakenPlace, Topples}; // music (U1)
 pub use monster_lines::{SitLine, ThroneLine}; // sitting (F2)
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId};
@@ -699,13 +703,6 @@ impl Messages {
         }
     }
 
-    pub fn door_splinters(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "The door splinters apart violently!",
-            Locale::Uk => "Двері розлітаються на друзки!",
-        }
-    }
-
     pub fn secret_doors_found(count: usize, locale: Locale) -> String {
         match locale {
             Locale::En => format!("The wand tingles! {count} hidden door(s) are revealed!"),
@@ -800,28 +797,6 @@ impl Messages {
         match locale {
             Locale::En => format!("You sacrifice the {item_name}. An aura of divine light envelops the altar. You feel favored by your god (Favor: {favor}, +1 Max HP)!"),
             Locale::Uk => format!("Ви приносите в жертву {item_name}. Аура божественного сяйва огортає вівтар. Ви відчуваєте милість свого бога (Милість: {favor}, +1 Макс Здоров'я)!"),
-        }
-    }
-
-    pub fn ascension_victory(god_align: Alignment, locale: Locale) -> String {
-        let align_str = t_align(god_align, locale);
-        match locale {
-            Locale::En => format!("An astral choir erupts! You offer the Amulet of Yendor on your co-aligned {align_str} High Altar and ascend to immortality as a demigod!"),
-            Locale::Uk => format!("Астральний хор вибухає співом! Ви підносите Амулет Єндора на свій {align_str} Високий Вівтар і підноситеся до безсмертя напівбогом!"),
-        }
-    }
-
-    pub fn ascension_rejected(reason: &str, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("Offering rejected! {reason}"),
-            Locale::Uk => format!("Жертвопринесення відхилено! {reason}"),
-        }
-    }
-
-    pub fn high_altar_demands_amulet(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "The High Altar demands nothing less than the genuine Amulet of Yendor!",
-            Locale::Uk => "Високий Вівтар вимагає лише справжній Амулет Єндора!",
         }
     }
 
@@ -967,31 +942,10 @@ impl Messages {
         }
     }
 
-    pub fn portal_moloch_sanctum(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You step through the subterranean portal into Moloch's Sanctum!",
-            Locale::Uk => "Ви робите крок крізь підземний портал до Святилища Молоха!",
-        }
-    }
-
-    pub fn portal_sealed_need_ritual(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You feel a strange vibration beneath your feet, but the subterranean way remains sealed. Perform the Invocation Ritual!",
-            Locale::Uk => "Ви відчуваєте дивну вібрацію під ногами, але підземний шлях лишається запечатаним. Здійсніть Ритуал Заклинання!",
-        }
-    }
-
     pub fn mysterious_force_surrounds(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "A mysterious force momentarily surrounds you...",
             Locale::Uk => "Таємнича сила на мить огортає вас...",
-        }
-    }
-
-    pub fn victory_ascend_amulet(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You ascend from the dungeon carrying the Amulet of Yendor! An astral chorus welcomes you into immortality! You have won NetHackED!",
-            Locale::Uk => "Ви виходите з підземелля з Амулетом Єндора! Астральний хор вітає вас у безсмерті! Ви перемогли в NetHackED!",
         }
     }
 
@@ -1498,7 +1452,7 @@ pub fn t_monster(name: &str, locale: Locale) -> String {
         "wizard of yendor" => "Чарівник Єндора".into(),
         "croesus" => "Крез".into(),
         "hobgoblin" => "гобгоблін".into(),
-        "giant ant" => "гігантський мураха".into(),
+        "giant ant" => "гігантська мураха".into(),
         "skeleton" => "скелет".into(),
         "vampire" => "вампір".into(),
         "silver dragon" => "срібний дракон".into(),
@@ -1604,7 +1558,6 @@ mod tests {
         assert!(Messages::attack_hit("Варвар", "гоблін", 12, Locale::Uk).contains("12 шкоди"));
         assert!(Messages::drawbridge_falls(false, None, Locale::Uk).contains("ідйомний міст"));
         assert!(Messages::vorpal_decapitate("Дракон", Locale::Uk).contains("Гостросічний меч"));
-        assert!(Messages::ascension_victory(Alignment::Neutral, Locale::Uk).contains("безсмертя"));
         assert!(Messages::prayer_timeout(Locale::Uk).contains("блискавка"));
         assert!(Messages::prayer_coaligned(Locale::Uk).contains("примирення"));
         assert_eq!(
