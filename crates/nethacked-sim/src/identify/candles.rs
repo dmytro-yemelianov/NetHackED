@@ -124,6 +124,7 @@ impl SimulationWorld {
 
     /// The answer to `use_candle`'s question whether to attach: anything but
     /// yes burns the candle by itself.
+    // not modelled: the fuel and the timers of `end_burn` as a candle joins (M7)
     // C: apply.c use_candle
     pub(crate) fn answer_candle(&mut self, reply: Reply) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -141,7 +142,7 @@ impl SimulationWorld {
 
     /// `use_candle` once she agreed: as many candles as there is room for
     /// join the candelabrum `otmp`.
-    // not modelled: the fuel and the timers of end_burn, obj_merge_light_sources (M7)
+    // not modelled: `obj_merge_light_sources` (M7)
     // C: part of `use_candle` (apply.c)
     fn attach_candles(&mut self, stack: ItemId, otmp: ItemId, events: &mut Vec<GameEvent>) {
         let loc = self.locale;

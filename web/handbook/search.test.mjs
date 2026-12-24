@@ -13,7 +13,7 @@ test('a name is found in either language, whatever the page speaks', () => {
   for (const lang of ['en', 'uk']) {
     assert.equal(ids('long sword', '', lang)[0], 'LONG_SWORD');
     assert.equal(ids('Екскалібур', '', lang)[0], 'EXCALIBUR');
-    assert.ok(ids('гігантський мураха', '', lang).includes('GIANT_ANT'));
+    assert.ok(ids('гігантська мураха', '', lang).includes('GIANT_ANT'));
   }
 });
 

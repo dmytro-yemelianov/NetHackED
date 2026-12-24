@@ -12,15 +12,15 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 |---|---:|---:|---:|---:|---:|---:|
 | done | 2228 | 1705 | 523 | 17,959 | 56 | 501 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
-| M6c | 72 | 69 | 3 | 79 | 1 | 28 |
-| M7 | 990 | 390 | 600 | 26,920 | 247 | 195 |
+| M6c | 72 | 69 | 3 | 79 | 0 | 28 |
+| M7 | 990 | 390 | 600 | 26,920 | 246 | 195 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 33 |
 | ui | 1185 | 185 | 1000 | 29,480 | 9 | 73 |
-| **all** | 5075 | 2712 | 2363 | 84,780 | 334 | 889 |
+| **all** | 5075 | 2712 | 2363 | 84,780 | 332 | 889 |
 
 ## The plan's tree (M6c)
 
-63 functions on the cards' **Ports** lines, 47 ported; 28 calls their Rust does not make and no marker excuses (2 observable, the rest silent; silent ones in italics); 11 unported functions they reach (287 C lines), 0 of them without an owner.
+63 functions on the cards' **Ports** lines, 47 ported; 26 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 11 unported functions they reach (287 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -31,13 +31,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### B1
 
-18 ports, 17 ported, 9 missing calls, 2 unported functions reached.
+18 ports, 17 ported, 8 missing calls, 2 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | dbridge.c `close_drawbridge` | *`t_at`* |
 | dbridge.c `destroy_drawbridge` | *`on_level`*, *`t_at`*, *`does_block`*, *`unblock_point`* |
-| dbridge.c `e_jumps` | `E_phrase` |
 | dbridge.c `e_survives_at` | *`on_level`* |
 | dbridge.c `open_drawbridge` | *`on_level`*, *`t_at`* |
 
@@ -59,12 +58,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### R1
 
-8 ports, 8 ported, 6 missing calls, 2 unported functions reached.
+8 ports, 8 ported, 5 missing calls, 2 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | apply.c `use_candelabrum` | *`invocation_pos`*, *`On_stairs`* |
-| apply.c `use_candle` | `end_burn`, *`shop_keeper`* |
+| apply.c `use_candle` | *`shop_keeper`* |
 | detect.c `openit` | *`dmgtype_fromattack`* |
 | mklev.c `mkinvpos` | *`isok`* |
 
@@ -120,7 +119,7 @@ Silent calls are in italics.
 | apply.c `flip_coin` | `splitobj` |
 | apply.c `use_bell` | *`On_stairs`*, *`nomul`*, `a_monnam`, `makemon`, `mkclass`, `mon_adjust_speed`, `obj_resists`, `useup` |
 | apply.c `use_candelabrum` | *`On_stairs`*, *`invocation_pos`* |
-| apply.c `use_candle` | *`shop_keeper`*, `end_burn` |
+| apply.c `use_candle` | *`shop_keeper`* |
 | apply.c `use_lamp` | *`shop_keeper`*, `end_burn` |
 | apply.c `use_magic_whistle` | *`can_blow`*, `wake_nearby` |
 | apply.c `use_unicorn_horn` | *`acurr`*, *`attacktype_fordmg`*, `make_blinded`, `make_confused`, `make_hallucinated`, `make_sick`, `make_stunned`, `xname` |
@@ -147,7 +146,6 @@ Silent calls are in italics.
 | cmd.c `set_occupation` | *`timed_occupation` (callback)* |
 | dbridge.c `close_drawbridge` | *`t_at`* |
 | dbridge.c `destroy_drawbridge` | *`does_block`*, *`on_level`*, *`t_at`*, *`unblock_point`* |
-| dbridge.c `e_jumps` | `E_phrase` |
 | dbridge.c `e_survives_at` | *`on_level`* |
 | dbridge.c `is_drawbridge_wall` | *`isok`* |
 | dbridge.c `is_ice` | *`isok`* |

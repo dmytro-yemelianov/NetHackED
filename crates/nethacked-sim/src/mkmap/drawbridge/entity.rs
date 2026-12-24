@@ -194,6 +194,7 @@ impl SimulationWorld {
     }
 
     /// C `e_jumps(etmp)`: whether it jumps from death.
+    // not modelled: the debug line's `E_phrase` (M8)
     // C: dbridge.c e_jumps
     pub(super) fn e_jumps(&mut self, e: &Entity) -> bool {
         let (stuck, confused, stunned) = if self.is_u(e) {

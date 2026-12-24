@@ -1487,7 +1487,7 @@ pub fn t_monster(name: &str, locale: Locale) -> String {
         "wizard of yendor" => "Чарівник Єндора".into(),
         "croesus" => "Крез".into(),
         "hobgoblin" => "гобгоблін".into(),
-        "giant ant" => "гігантський мураха".into(),
+        "giant ant" => "гігантська мураха".into(),
         "skeleton" => "скелет".into(),
         "vampire" => "вампір".into(),
         "silver dragon" => "срібний дракон".into(),
