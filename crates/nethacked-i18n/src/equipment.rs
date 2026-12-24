@@ -317,9 +317,11 @@ mod loot;
 mod stacks;
 mod stash;
 mod theft;
+mod tip;
 mod wear;
 pub(crate) use wear::wear_word_uk;
 mod wear_effects;
 
 pub use loot::{CannotLoot, LootRow};
 pub use stacks::Fixture;
+pub use tip::{HornGift, SpillEnd, Spillage};

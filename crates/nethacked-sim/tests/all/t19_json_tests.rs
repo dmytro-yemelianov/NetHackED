@@ -178,6 +178,7 @@ fn every_action(world: &SimulationWorld, item: ItemId) -> Vec<A> {
         A::Overview,
         A::Annotate,
         A::Loot,
+        A::Tip,
     ]
 }
 
@@ -253,6 +254,7 @@ fn variant(action: &A) -> usize {
         A::Overview => 65,
         A::Annotate => 66,
         A::Loot => 67,
+        A::Tip => 68,
     }
 }
 
@@ -280,6 +282,7 @@ fn question(q: &PendingQuestion) -> usize {
         PendingQuestion::Untrap(_) => 17,
         PendingQuestion::Annotate(_) => 18,
         PendingQuestion::Loot(_) => 19,
+        PendingQuestion::Tip(_) => 20,
     }
 }
 
@@ -302,8 +305,8 @@ fn the_json_of_every_action_is_what_it_was() {
     let item = serde_json::from_str(r#"{"idx":10,"version":1}"#).unwrap();
     let actions = every_action(&world, item);
     let seen: std::collections::BTreeSet<_> = actions.iter().map(variant).collect();
-    assert_eq!(seen.len(), 68, "an action is missing from the list");
-    assert_eq!(seen.last(), Some(&67));
+    assert_eq!(seen.len(), 69, "an action is missing from the list");
+    assert_eq!(seen.last(), Some(&68));
     let want: Vec<&str> = ACTIONS.lines().collect();
     assert_eq!(actions.len(), want.len());
     for (action, line) in actions.iter().zip(&want) {
@@ -319,10 +322,10 @@ fn the_json_of_every_pending_question_is_what_it_was_alone_and_in_a_save() {
     let lines: Vec<&str> = QUESTIONS.lines().collect();
     assert_eq!(
         lines.len(),
-        24,
+        25,
         "lift, identify (two), wish (two), call (two), climb, attack, monster (three), \
          pay for damage, pay, sell, priest, position, \
-         trap, fountain, lock, untrap, direction, teleport, loot"
+         trap, fountain, lock, untrap, direction, teleport, loot, tip"
     );
     let mut seen = std::collections::BTreeSet::new();
     for line in lines {
@@ -338,7 +341,7 @@ fn the_json_of_every_pending_question_is_what_it_was_alone_and_in_a_save() {
         let back: SimulationWorld = serde_json::from_str(&save).unwrap();
         assert_eq!(back.pending, world.pending);
     }
-    assert_eq!(seen.len(), 19, "a question is missing from the fixture");
+    assert_eq!(seen.len(), 20, "a question is missing from the fixture");
     world.pending = None;
     assert!(serde_json::to_string(&world)
         .unwrap()

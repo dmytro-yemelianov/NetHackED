@@ -206,6 +206,7 @@ fn plain(name: &str) -> Option<ActionAst> {
         "sit" => ActionAst::Sit,
         "force" => ActionAst::Force,
         "loot" => ActionAst::Loot,
+        "tip" => ActionAst::Tip,
         "teleport" => ActionAst::Teleport,
         "overview" => ActionAst::Overview,
         "annotate" => ActionAst::Annotate,

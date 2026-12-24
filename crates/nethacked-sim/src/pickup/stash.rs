@@ -158,7 +158,7 @@ impl SimulationWorld {
     /// C `mbag_explodes(obj, 0)` of the core's form, its rolls the taped
     /// `rn2`.
     // C: pickup.c mbag_explodes
-    fn bag_explodes(&mut self, obj: ItemId) -> bool {
+    pub(super) fn bag_explodes(&mut self, obj: ItemId) -> bool {
         let tree = self.bag_check_tree(obj);
         nethacked_core::mbag_explodes(&tree, 0, &mut |bound| self.rn2(bound))
     }

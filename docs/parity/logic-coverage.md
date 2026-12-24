@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1125 | 714 |
+| all | 5081 | 1664 | 1133 | 720 |
 
 ## By area
 
@@ -18,9 +18,9 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 145 | 98 |
 | hero | 229 | 90 | 31 | 21 |
 | interface | 1616 | 233 | 76 | 40 |
-| items | 1303 | 541 | 342 | 207 |
+| items | 1303 | 541 | 349 | 212 |
 | levelgen | 572 | 125 | 112 | 36 |
-| monsters | 462 | 184 | 162 | 133 |
+| monsters | 462 | 184 | 163 | 134 |
 | world | 648 | 322 | 257 | 179 |
 
 ## By file
@@ -75,7 +75,7 @@ Referenced is not the same as ported exactly.
 | light.c | items | 29 | 0 | 0 | 0 |
 | lock.c | world | 20 | 11 | 11 | 8 |
 | mail.c | interface | 9 | 4 | 0 | 0 |
-| makemon.c | monsters | 41 | 18 | 16 | 14 |
+| makemon.c | monsters | 41 | 18 | 17 | 15 |
 | mcastu.c | combat | 26 | 24 | 24 | 19 |
 | mdlib.c | interface | 13 | 0 | 0 | 0 |
 | mhitm.c | combat | 22 | 17 | 17 | 8 |
@@ -84,7 +84,7 @@ Referenced is not the same as ported exactly.
 | mklev.c | levelgen | 57 | 22 | 21 | 13 |
 | mkmap.c | levelgen | 14 | 3 | 3 | 0 |
 | mkmaze.c | levelgen | 44 | 23 | 20 | 3 |
-| mkobj.c | items | 99 | 23 | 20 | 10 |
+| mkobj.c | items | 99 | 23 | 21 | 11 |
 | mkroom.c | levelgen | 30 | 12 | 12 | 4 |
 | mon.c | monsters | 129 | 47 | 43 | 38 |
 | mondata.c | monsters | 59 | 3 | 3 | 3 |
@@ -103,7 +103,7 @@ Referenced is not the same as ported exactly.
 | objnam.c | items | 87 | 9 | 7 | 2 |
 | options.c | interface | 224 | 34 | 0 | 0 |
 | pager.c | interface | 46 | 10 | 1 | 1 |
-| pickup.c | items | 66 | 32 | 17 | 14 |
+| pickup.c | items | 66 | 32 | 23 | 18 |
 | pline.c | interface | 31 | 11 | 2 | 1 |
 | polyself.c | hero | 34 | 20 | 2 | 2 |
 | potion.c | items | 66 | 50 | 26 | 17 |

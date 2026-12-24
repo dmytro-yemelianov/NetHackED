@@ -260,6 +260,7 @@ fn apply_multi_reason(w: &mut SimulationWorld, text: &str) {
         R::FrozenByAPotion,
         R::FrozenByATrap,
         R::OpeningAContainer,
+        R::TippingAContainer,
     ];
     let text = text.to_string();
     let why = named.into_iter().find(|r| r.text() == text);

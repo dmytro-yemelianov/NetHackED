@@ -58,7 +58,12 @@ impl AgentSession {
 
     /// A menu whose rows are the engine's.
     #[allow(clippy::result_large_err)]
-    fn loot_menu(&self, id: &str, how: MenuMode, answers: &mut Answers) -> Result<Told, Reply> {
+    pub(super) fn loot_menu(
+        &self,
+        id: &str,
+        how: MenuMode,
+        answers: &mut Answers,
+    ) -> Result<Told, Reply> {
         let Some(q) = self.pending_question() else {
             return Ok(Told::Quit);
         };

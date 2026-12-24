@@ -218,3 +218,13 @@ fn attack_lines_are_translated_whole() {
         assert!(!uk.contains(|c: char| c.is_ascii_alphabetic()), "{uk}");
     }
 }
+
+/// No English word is left in the Ukrainian question for an item.
+// C: invent.c getobj
+#[test]
+fn the_words_of_item_questions_are_ukrainian() {
+    for verb in ["zap", "untrap with", "dip", "throw", "stash", "tip"] {
+        let v = Messages::getobj_verb(verb, Locale::Uk);
+        assert!(!v.chars().any(|c| c.is_ascii_alphabetic()), "{verb}: {v}");
+    }
+}

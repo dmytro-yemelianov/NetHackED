@@ -46,7 +46,7 @@ fn here(s: &AgentSession) -> (usize, usize) {
     (at.x, at.y)
 }
 
-pub const CASES: [Asked; 7] = [
+pub const CASES: [Asked; 8] = [
     Asked {
         name: "Direction",
         stage: r#"{"items":[{"name":"lock pick"}]}"#,
@@ -96,5 +96,12 @@ pub const CASES: [Asked; 7] = [
         action: ("loot", None, None),
         text: Text("Do what with"),
         answer: "1",
+    },
+    Asked {
+        name: "Tip",
+        stage: r#"{"terrain":[{"kind":"box","unlocked":true}]}"#,
+        action: ("tip", None, None),
+        text: Text("here, tip it?"),
+        answer: "q",
     },
 ];

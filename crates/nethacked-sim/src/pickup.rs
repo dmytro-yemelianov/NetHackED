@@ -6,6 +6,8 @@ mod lift;
 mod loot;
 mod loot_moves;
 mod stash;
+mod tip;
+mod tip_out;
 
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::energy::NORMAL_SPEED;
