@@ -213,8 +213,7 @@ impl SimulationWorld {
         if self.gods.uinvulnerable || self.moveloop.debug_hunger {
             return;
         }
-        let old = self.player_nutrition;
-        let mut uhunger = old;
+        let mut uhunger = self.player_nutrition;
         // C: asleep or fainted, a point only one turn in ten.
         // not modelled: carnivorous/herbivorous/metallivorous forms (M7)
         if (!self.unaware() || self.rn2(10) == 0) && !self.slow_digestion() {
@@ -241,7 +240,7 @@ impl SimulationWorld {
             uhunger -= i32::from(self.accessory_hunger(accessorytime));
         }
         self.player_nutrition = uhunger;
-        self.newuhs(old, true, events);
+        self.newuhs(true, events);
     }
 }
 

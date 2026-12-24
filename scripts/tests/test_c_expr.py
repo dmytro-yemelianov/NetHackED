@@ -80,7 +80,7 @@ class Operators(unittest.TestCase):
 
 class Types(unittest.TestCase):
     def test_unordered_enum_allows_only_equality(self):
-        self.assertEqual(tr("u.uhs == HUNGRY"), "self.hunger_state() == HungerState::Hungry")
+        self.assertEqual(tr("u.uhs == HUNGRY"), "self.uhs == HungerState::Hungry")
         self.assertIsNone(tr("u.uhs <= WEAK"))
 
     def test_ordered_enum_compares(self):

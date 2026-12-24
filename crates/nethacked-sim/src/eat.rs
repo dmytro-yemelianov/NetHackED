@@ -302,13 +302,13 @@ impl SimulationWorld {
     /// not modelled.
     // C: eat.c lesshungry
     fn lesshungry(&mut self, num: i32, events: &mut Vec<GameEvent>) {
-        self.save_hs(self.player_nutrition);
         self.player_nutrition += num;
         let v = &mut self.moveloop.victual;
         if (1500..2000).contains(&self.player_nutrition) && v.eating && !v.fullwarn {
             say(events, Messages::hard_time_getting_it_down(self.locale));
             (v.finally, v.fullwarn) = (true, true);
         }
+        self.newuhs_of_meal();
     }
 
     /// C `reset_eat`: the next bite stops the meal.
@@ -358,7 +358,7 @@ impl SimulationWorld {
             piece.obj.in_use = true;
         }
         self.moveloop.occupation = None;
-        self.newuhs(self.player_nutrition, false, events);
+        self.newuhs(false, events);
         let v = std::mem::take(&mut self.moveloop.victual);
         let Some((id, item)) = v
             .piece

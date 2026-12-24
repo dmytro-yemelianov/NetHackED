@@ -87,6 +87,7 @@ fn conditions_in_c_order() {
     let mut s = valkyrie();
     let w = s.world_mut();
     w.player_nutrition = 100;
+    w.uhs = nethacked_sim::HungerState::Hungry;
     w.hero.afflictions.transient.hallucinating = 5;
     w.hero.afflictions.transient.confused = 5;
     w.set_intrinsic(Prop::Blinded, FROMOUTSIDE);

@@ -63,7 +63,7 @@ impl SimulationWorld {
                         self.exercise(Attr::Wis, true, &mut ev);
                     }
                 }
-                HungerState::Fainting | HungerState::Starved => {
+                HungerState::Fainting | HungerState::Fainted | HungerState::Starved => {
                     self.exercise(Attr::Con, false, &mut ev);
                 }
             }

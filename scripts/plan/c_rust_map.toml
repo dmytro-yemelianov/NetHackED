@@ -33,7 +33,7 @@
 "u.uen" = { rust = "self.player_pw", place = true, seen = "crates/nethacked-sim/src/experience.rs player_pw" }
 "u.uenmax" = { rust = "self.player_max_pw", place = true, seen = "crates/nethacked-sim/src/experience.rs player_max_pw" }
 "u.uhunger" = { rust = "self.player_nutrition", place = true, seen = "crates/nethacked-sim/src/hunger.rs player_nutrition" }
-"u.uhs" = { rust = "self.hunger_state()", type = "hunger", seen = "crates/nethacked-sim/src/hunger.rs hunger_state" }
+"u.uhs" = { rust = "self.uhs", place = true, type = "hunger", seen = "crates/nethacked-sim/src/world.rs uhs" }
 "u.ualign.record" = { rust = "self.alignment_record", place = true, seen = "crates/nethacked-sim/src/peace.rs alignment_record" }
 "u.ualign.type" = { rust = "alignment_type(self.hero_alignment())", seen = "crates/nethacked-sim/src/peace.rs alignment_type" }
 "u.ublessed" = { rust = "self.divine_protection", place = true, seen = "crates/nethacked-sim/src/world.rs divine_protection" }
@@ -1054,12 +1054,11 @@ values = { ARTICLE_NONE = "Article::None", ARTICLE_THE = "Article::The", ARTICLE
 
 [enum.hunger]
 # C u.uhs values (include/hack.h:565-571). HungerState runs Starved..Satiated, the
-# other way from C, so only == and != translate. FAINTED has no HungerState
-# (hunger_state() says Fainting while fainted; moveloop.fainted keeps it).
+# other way from C, so only == and != translate.
 rust_type = "HungerState"
 ordered = false
 seen = "crates/nethacked-core/src/nutrition.rs HungerState"
-values = { SATIATED = "HungerState::Satiated", NOT_HUNGRY = "HungerState::Normal", HUNGRY = "HungerState::Hungry", WEAK = "HungerState::Weak", FAINTING = "HungerState::Fainting", STARVED = "HungerState::Starved" }
+values = { SATIATED = "HungerState::Satiated", NOT_HUNGRY = "HungerState::Normal", HUNGRY = "HungerState::Hungry", WEAK = "HungerState::Weak", FAINTING = "HungerState::Fainting", FAINTED = "HungerState::Fainted", STARVED = "HungerState::Starved" }
 
 [enum.encumbrance]
 # C near_capacity() values (include/hack.h:458-463), in the same order as EncumbranceTier

@@ -37,6 +37,7 @@ impl SimulationWorld {
             object_timers: crate::object_timers::ObjectTimerQueue::default(),
             player_gold: 0,
             player_nutrition: 900,
+            uhs: nethacked_core::HungerState::Normal,
             player_pw: 0,
             player_max_pw: 0,
             spells: Default::default(),

@@ -114,6 +114,8 @@ pub struct SimulationWorld {
     pub object_timers: crate::object_timers::ObjectTimerQueue,
     pub player_gold: u32,
     pub player_nutrition: i32,
+    /// C `u.uhs`: what `newuhs` last made of the nutrition.
+    pub uhs: nethacked_core::HungerState,
     pub player_pw: u32,
     pub player_max_pw: u32,
     pub spells: crate::spell::HeroSpells,

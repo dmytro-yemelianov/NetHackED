@@ -7,6 +7,9 @@ use serde_json::{json, Value};
 
 use super::objects::kind_of;
 use super::state::Fields;
+use crate::helpless::AfterNmv;
+use crate::hunger::C_UHS;
+use crate::progress::A_STR;
 use crate::spell::Spell;
 use crate::world::SimulationWorld;
 
@@ -124,6 +127,20 @@ fn ints(v: &Value) -> Vec<i64> {
 fn six(place: &mut [i32; 6], v: &Value) {
     for (p, v) in place.iter_mut().zip(ints(v)) {
         *p = v as i32;
+    }
+}
+
+/// `u.uhs`, and what goes with it: the lines record no `u.atemp`, and C's
+/// ATEMP(A_STR) is -1 while she is WEAK or worse (eat.c newuhs). `str` was
+/// read with it.
+pub(super) fn apply_uhs(w: &mut SimulationWorld, v: Option<i64>) {
+    let Some(v) = v else { return };
+    w.uhs = C_UHS[v as usize];
+    let weak = i32::from(w.hero_is_weak());
+    w.progress.attr_base[A_STR] += weak + w.progress.atemp[A_STR];
+    w.progress.atemp[A_STR] = -weak;
+    if w.fainted() {
+        w.moveloop.afternmv = Some(AfterNmv::Unfaint);
     }
 }
 

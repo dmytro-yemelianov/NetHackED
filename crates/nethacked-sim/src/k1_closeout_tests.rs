@@ -6,7 +6,7 @@
 //! (mcastu.c castmu). The draws are C's, from a tape.
 
 use nethacked_arena::{ActorId, ActorSex, Epri, ItemLocation};
-use nethacked_core::peace::A_NONE;
+use nethacked_core::{peace::A_NONE, HungerState};
 use nethacked_data::{create_monster_record, ItemKindId, MonsterSpeciesId, RoleId};
 use nethacked_types::{Attack, AttackType, Buc, Coord, DamageType, Locale, Tile};
 
@@ -179,7 +179,7 @@ fn famine_shrivels_abuses_con_and_starves_unless_fainted() {
     assert_eq!((effect.damage, exe(&w, Attr::Con)), (4, -1));
     assert_eq!(w.player_nutrition, 900 - 47);
     // Fainted: no more hunger.
-    w.moveloop.fainted = true;
+    w.uhs = HungerState::Fainted;
     w.attach_tape(tape("rng rn2(2)=0 @exercise attrib.c:509"));
     hit(&mut w, m, DamageType::Famine);
     assert_eq!((w.tape_left(), w.player_nutrition), (0, 853));

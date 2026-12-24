@@ -1,17 +1,15 @@
 //! The hero's hunger state (C eat.c newuhs, morehungry, init_uhunger),
 //! with fainting and Weak's Str loss. The per-turn hunger is `turns.rs`
-//! gethungry. C keeps `u.uhs`; here it is the state of the nutrition
-//! (before a meal, `save_hs`), FAINTED is [`SimulationWorld::fainted`] and
-//! STARVED `moveloop.starved`.
+//! gethungry.
 
 use nethacked_core::nutrition::HungerState;
-use nethacked_data::{RaceId, RoleId};
+use nethacked_data::{Prop, RaceId, RoleId};
 use nethacked_i18n::{Messages, SelfTouch};
 
 use crate::attributes::Attr;
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
-use crate::helpless::{MultiReason, NoMoveMsg};
+use crate::helpless::{AfterNmv, MultiReason, NoMoveMsg};
 use crate::occupation::Occupation;
 use crate::world::{say, SimulationWorld};
 
@@ -26,64 +24,63 @@ pub(crate) fn newhs(h: i32) -> HungerState {
     }
 }
 
+/// The states in the order of C's numbers: SATIATED 0 ... STARVED 6.
+// C: hack.h hunger_state_types
+pub(crate) const C_UHS: [HungerState; 7] = [
+    HungerState::Satiated,
+    HungerState::Normal,
+    HungerState::Hungry,
+    HungerState::Weak,
+    HungerState::Fainting,
+    HungerState::Fainted,
+    HungerState::Starved,
+];
+
 impl SimulationWorld {
-    /// C `u.uhs`: Starved only once she starved to death, otherwise the
-    /// state of her nutrition; while she lies fainted (C FAINTED, see
-    /// [`Self::fainted`]) it is Fainting.
+    /// C `u.uhs`.
     pub fn hunger_state(&self) -> HungerState {
-        if self.moveloop.starved {
-            return HungerState::Starved;
-        }
-        newhs(self.player_nutrition)
+        self.uhs
     }
 
-    /// C `u.uhs` as its number: SATIATED 0, NOT_HUNGRY 1, HUNGRY 2, WEAK 3,
-    /// FAINTING 4, FAINTED 5, STARVED 6 (hack.h).
+    /// C `u.uhs` as its number.
     // C: hack.h u.uhs
     pub(crate) fn u_uhs(&self) -> i64 {
-        if self.moveloop.fainted {
-            return 5;
-        }
-        match self.hunger_state() {
-            HungerState::Satiated => 0,
-            HungerState::Normal => 1,
-            HungerState::Hungry => 2,
-            HungerState::Weak => 3,
-            HungerState::Fainting => 4,
-            HungerState::Starved => 6,
-        }
+        let at = C_UHS.iter().position(|s| *s == self.uhs);
+        at.map_or(0, |i| i as i64)
     }
 
     /// C `morehungry(num)`: nutrition down by `num`, then `newuhs(TRUE)`.
     // C: eat.c morehungry
     pub(crate) fn more_hungry(&mut self, num: i32, events: &mut Vec<GameEvent>) {
-        let old = self.player_nutrition;
-        self.player_nutrition = old.saturating_sub(num);
-        self.newuhs(old, true, events);
+        self.player_nutrition = self.player_nutrition.saturating_sub(num);
+        self.newuhs(true, events);
     }
 
-    /// C `newuhs(incr)` after nutrition changed from `old` (after a meal,
-    /// from the state it began in): fainting or starving below 1, Weak's
-    /// Str loss, the hungry and weak lines, and a hero left without hit
-    /// points dies "from hunger and exhaustion". During a meal only the
-    /// state it began in is kept.
+    /// C `newuhs(incr)`: `u.uhs` follows the nutrition: fainting or starving
+    /// below 1, Weak's Str loss, the hungry and weak lines, and a hero left
+    /// without hit points dies "from hunger and exhaustion". During a meal
+    /// the state it began in is kept, and compared at its end.
     // C: eat.c newuhs
-    pub(crate) fn newuhs(&mut self, old: i32, incr: bool, events: &mut Vec<GameEvent>) {
+    pub(crate) fn newuhs(&mut self, incr: bool, events: &mut Vec<GameEvent>) {
         if matches!(self.moveloop.occupation, Some(Occupation::Eating(_))) {
-            self.save_hs(old);
+            return self.newuhs_of_meal();
+        }
+        if let Some(began) = self.moveloop.save_hs.take() {
+            self.uhs = began;
+        }
+        let mut now = newhs(self.player_nutrition);
+        if now == HungerState::Fainting {
+            match self.faint_or_starve(events) {
+                Some(state) => now = state,
+                None => return,
+            }
+        }
+        if now == self.uhs {
             return;
         }
-        let was = self.moveloop.save_hs.take().unwrap_or(newhs(old));
-        let was_fainted = self.moveloop.fainted;
-        let now = newhs(self.player_nutrition);
-        if now == HungerState::Fainting && self.faint_or_starve(was, events) {
-            return;
-        }
-        if now == was && self.moveloop.fainted == was_fainted {
-            return;
-        }
-        self.weak_str_loss(was, now);
+        self.weak_str_loss(self.uhs, now);
         self.hunger_line(now, incr, events);
+        self.uhs = now;
         let hp = self.arena.actors.get(self.player_id).map_or(1, |p| p.hp);
         if hp < 1 && self.ending.game.is_none() {
             say(events, Messages::die_from_exhaustion(self.locale));
@@ -93,41 +90,46 @@ impl SimulationWorld {
 
     /// C `newuhs` at FAINTING: from Weak or better, or by a high
     /// `rn2(20 - h/10)`, a hero who is not helpless faints for `10 - h/10` turns;
-    /// otherwise below `-(100 + 10 * Con)` she starves. Returns whether she
-    /// starved.
-    // not modelled: the deafness of the faint (M7)
+    /// otherwise below `-(100 + 10 * Con)` she starves. Returns the new state,
+    /// none when she starved.
     // C: eat.c newuhs
-    fn faint_or_starve(&mut self, was: HungerState, events: &mut Vec<GameEvent>) -> bool {
+    fn faint_or_starve(&mut self, events: &mut Vec<GameEvent>) -> Option<HungerState> {
         let h = self.player_nutrition;
         let div = h.signum() * ((h.abs() + 5) / 10);
-        if was >= HungerState::Weak || self.rn2((20 - div) as u32) >= 19 {
-            if !self.moveloop.fainted && !self.hero_helpless() {
+        let mut now = match self.fainted() {
+            true => HungerState::Fainted,
+            false => HungerState::Fainting,
+        };
+        if self.uhs >= HungerState::Weak || self.rn2((20 - div) as u32) >= 19 {
+            if !self.fainted() && !self.hero_helpless() {
+                let duration = 10 - div;
                 self.stop_occupation(events);
                 say(events, Messages::faint_from_hunger(self.locale));
+                self.incr_itimeout(Prop::Deaf, duration);
                 let why = MultiReason::FaintedFromHunger;
-                self.nomul_helpless((10 - div) as u32, NoMoveMsg::RegainConsciousness, why);
-                self.moveloop.fainted = true;
+                self.nomul_helpless(duration as u32, NoMoveMsg::RegainConsciousness, why);
+                self.moveloop.afternmv = Some(AfterNmv::Unfaint);
+                now = HungerState::Fainted;
                 if !self.levitation() {
                     self.selftouch(SelfTouch::Falling, events);
                 }
             }
-            return false;
+        } else if h < -(100 + 10 * self.acurr(Attr::Con)) {
+            self.uhs = HungerState::Starved;
+            say(events, nethacked_i18n::t("starved", self.locale));
+            events.extend(self.end_game(EndHow::Starving, Killer::by("starvation")));
+            return None;
         }
-        if h >= -(100 + 10 * self.acurr(Attr::Con)) {
-            return false;
-        }
-        (self.moveloop.fainted, self.moveloop.starved) = (false, true);
-        say(events, nethacked_i18n::t("starved", self.locale));
-        events.extend(self.end_game(EndHow::Starving, Killer::by("starvation")));
-        true
+        Some(now)
     }
 
     /// C `newuhs` during a meal (`occupation == eatfood`, or the first
-    /// bite's `force_save_hs`): the state before nutrition left `old` is
-    /// kept, once, for the meal's end.
+    /// bite's `force_save_hs`): the state the meal began in is kept, once,
+    /// for its end.
     // C: eat.c newuhs
-    pub(crate) fn save_hs(&mut self, old: i32) {
-        self.moveloop.save_hs.get_or_insert(newhs(old));
+    pub(crate) fn newuhs_of_meal(&mut self) {
+        self.moveloop.save_hs.get_or_insert(self.uhs);
+        self.uhs = newhs(self.player_nutrition);
     }
 
     /// C `newuhs`: becoming Weak or worse from better takes a point of Str
@@ -146,7 +148,7 @@ impl SimulationWorld {
     // C: eat.c init_uhunger
     pub(crate) fn init_uhunger(&mut self, events: &mut Vec<GameEvent>) {
         self.player_nutrition = 900;
-        (self.moveloop.fainted, self.moveloop.starved) = (false, false);
+        self.uhs = HungerState::Normal;
         let str_loss = &mut self.progress.atemp[Attr::Str.index()];
         if *str_loss < 0 {
             *str_loss = 0;

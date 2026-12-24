@@ -11,6 +11,7 @@ use super::hero_state::{apply_held, compare_held, held_fields, rebuild_worn};
 use super::loader::{int, merge, Loader};
 use super::objects::{compare_chain, kind_of, object_fields, spawn_chain, sync_corpse_ages};
 use super::state::{Fields, StateLine};
+use crate::attributes::Attr;
 use crate::progress::{A_CHA, A_CON, A_DEX, A_INT, A_STR, A_WIS};
 use crate::world::SimulationWorld;
 
@@ -62,8 +63,8 @@ const NUMS: [(&str, Get, Set); 20] = [
     ),
     (
         "str",
-        |w| w.progress.attr_base[A_STR] as i64,
-        |w, v| w.progress.attr_base[A_STR] = v as i32,
+        |w| w.acurr(Attr::Str).into(), // the others are C's ABASE
+        |w, v| w.progress.attr_base[A_STR] += v as i32 - w.acurr(Attr::Str),
     ),
     // before `luck`, which is the sum
     (

@@ -85,7 +85,7 @@ impl SimulationWorld {
             say(events, &Messages::stop_eating(&food, self.locale));
         }
         self.nomul(); // the rest of stop_occupation()
-        self.newuhs(self.player_nutrition, false, events);
+        self.newuhs(false, events);
     }
 
     /// `revive`: the monster itself, a zombie or a doppelganger for one that

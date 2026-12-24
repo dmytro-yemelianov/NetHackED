@@ -25,9 +25,8 @@ impl SimulationWorld {
     ) -> Quaffed {
         if otmp.buc == Buc::Uncursed {
             say(events, Messages::tastes_like_water(self.locale));
-            let old = self.player_nutrition;
             self.player_nutrition += self.rnd(10) as i32;
-            self.newuhs(old, false, events);
+            self.newuhs(false, events);
             return Quaffed::Shown;
         }
         let blessed = otmp.buc == Buc::Blessed;

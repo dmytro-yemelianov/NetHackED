@@ -31,9 +31,8 @@ impl SimulationWorld {
         }
         if fate < 10 {
             say(events, Line::CoolDraught.text(self.locale));
-            let old = self.player_nutrition;
             self.player_nutrition += self.rnd(10) as i32; // don't choke on water
-            self.newuhs(old, false, events);
+            self.newuhs(false, events);
             if mgkftn {
                 return;
             }
