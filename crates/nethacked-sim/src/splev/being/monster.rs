@@ -128,7 +128,7 @@ impl SimulationWorld {
         let mtmp = if m.sp_amask != AM_SPLEV_RANDOM {
             self.file_roamer(pm, amask2align(amask), at, m.peaceful != 0, events)
         } else if m.id.is_some_and(|id| self.is_mplayer_species(id)) {
-            self.mk_mplayer(pm, at, events)
+            self.mk_mplayer(pm, at, false, events)
         } else {
             self.makemon(pm, Some(at), m.mm_flags, events)
         };

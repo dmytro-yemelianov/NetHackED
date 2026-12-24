@@ -142,7 +142,7 @@ impl SimulationWorld {
         // eligible one for it and changes nothing.
         let unique = self.otyp(id).is_some_and(|o| objclass_of(o).unique);
         if unique && self.arena.items[id].artifact_id.is_none() {
-            self.mk_artifact(id);
+            self.mk_artifact(id, false);
         }
         self.set_own_weight(id);
         id

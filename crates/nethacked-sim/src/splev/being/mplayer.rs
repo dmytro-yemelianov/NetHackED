@@ -10,6 +10,8 @@ use crate::mon_types::MmFlags;
 use crate::mtravel::RLOC_NOMSG;
 use crate::world::SimulationWorld;
 
+mod special;
+
 /// What a monster player may wear. Only the special ones of the Astral Plane get the armor;
 /// the draws that choose it are everyone's.
 struct Outfit {
@@ -21,36 +23,45 @@ struct Outfit {
 }
 
 impl SimulationWorld {
-    /// A monster player at `at`, C's `special` being false: a level file is the only caller
-    /// here. `None` when the species is no role's.
+    /// A monster player at `at`, a `special` one with the outfit of a hero who came to the
+    /// end of the game (in the endgame alone). `None` when the species is no role's.
     // C: mplayer.c mk_mplayer
     pub(super) fn mk_mplayer(
         &mut self,
         ptr: Option<Mndx>,
         at: Coord,
+        special: bool,
         events: &mut Vec<GameEvent>,
     ) -> Option<ActorId> {
         let ptr = ptr.filter(|ptr| mondata::is_mplayer(&self.ruleset.monsters[*ptr]))?;
         if let Some(there) = self.mon_at(at) {
             self.rloc(there, RLOC_NOMSG, events); // insurance
         }
-        let mtmp = self.makemon(Some(ptr), Some(at), MmFlags::NONE, events)?;
-        let level = self.rnd(16);
-        let hp = self.d(level, 10) + 30;
-        let m = &mut self.arena.actors[mtmp];
-        (m.level, m.hp, m.max_hp) = (level, hp, hp);
-        // not modelled: a special one's name, get_mplname, and its fake Amulet (M7)
+        let special = special && self.in_endgame();
+        let flags = if special {
+            MmFlags::NOMSG
+        } else {
+            MmFlags::NONE
+        };
+        let mtmp = self.makemon(Some(ptr), Some(at), flags, events)?;
+        self.mplayer_level(mtmp, special);
+        if special {
+            let name = self.get_mplname(mtmp);
+            self.christen_monst(mtmp, &name);
+            // that's why they are "stuck" in the endgame :-)
+            self.mongets(mtmp, K::FAKE_AMULET_OF_YENDOR, events);
+        }
         self.arena.actors[mtmp].is_peaceful = false;
         self.set_malign(mtmp); // peaceful may have changed again
 
         let mut outfit = self.mplayer_default_outfit();
         self.mplayer_role_outfit(ptr, &mut outfit);
         if let Some(weapon) = outfit.weapon {
-            self.mplayer_weapon(mtmp, weapon, events);
+            self.mplayer_weapon(mtmp, weapon, special, events);
         }
-        // not modelled: a special one's artifact, `mk_artifact` (M7)
-        // not modelled: a special one's armor, `mk_mplayer_armor`, and `m_dowear` (M7)
-        // not modelled: a special one's gems, gold of `mkmonmoney`, objects of `mkobj` (M7)
+        if special {
+            self.mplayer_special_outfit(mtmp, &outfit, events);
+        }
         for item in [
             Self::rnd_offensive_item,
             Self::rnd_defensive_item,
@@ -63,6 +74,18 @@ impl SimulationWorld {
             }
         }
         Some(mtmp)
+    }
+
+    // C: part of mk_mplayer (mplayer.c)
+    fn mplayer_level(&mut self, mtmp: ActorId, special: bool) {
+        let level = match special {
+            true => self.rn1(16, 15) as u32,
+            false => self.rnd(16),
+        };
+        let hp = self.d(level, 10) + 30;
+        let hp = hp + if special { self.rnd(30) } else { 0 };
+        let m = &mut self.arena.actors[mtmp];
+        (m.level, m.hp, m.max_hp) = (level, hp, hp);
     }
 
     // C: part of mk_mplayer (mplayer.c)
@@ -210,9 +233,18 @@ impl SimulationWorld {
     }
 
     // C: part of mk_mplayer (mplayer.c)
-    fn mplayer_weapon(&mut self, mtmp: ActorId, weapon: K, events: &mut Vec<GameEvent>) {
+    fn mplayer_weapon(
+        &mut self,
+        mtmp: ActorId,
+        weapon: K,
+        special: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
         let otmp = self.mksobj(weapon, true, false);
-        let spe = self.rn2(4) as i8;
+        let spe = match special {
+            true => self.rn1(5, 4) as i8,
+            false => self.rn2(4) as i8,
+        };
         let (proofed, greased) = match self.rn2(3) {
             0 => (true, false),
             _ => (false, self.rn2(2) == 0),
@@ -221,8 +253,9 @@ impl SimulationWorld {
         (item.erosion, item.obj.oeroded2, item.enchantment) = (0, 0, spe);
         item.proofed |= proofed;
         item.obj.greased |= greased;
-        // not modelled: a special one's artifact, mk_artifact(otmp, A_NONE, 99, FALSE), and
-        // the enchantment of a Magicbane (M7)
+        if special && self.rn2(2) != 0 {
+            self.mk_artifact(otmp, false);
+        }
         if self.merges(otmp)
             && self.arena.items[otmp].artifact_id.is_none()
             && self.monmightthrowwep(otmp)
@@ -232,6 +265,10 @@ impl SimulationWorld {
             self.arena.items[otmp].quantity += more;
         }
         self.set_own_weight(otmp);
+        // mplayers knew better than to overenchant Magicbane
+        if self.arena.items[otmp].artifact_id.as_deref() == Some("ART_MAGICBANE") {
+            self.arena.items[otmp].enchantment = self.rnd(4) as i8;
+        }
         self.mpickobj(mtmp, otmp, events);
     }
 }
