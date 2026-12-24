@@ -1,0 +1,19 @@
+; polypile-mat-gold: a pile of gold may make its golem (create_polymon)
+@turns
+@magic
+@want shudder|golem|skeleton
+@retry 40
+@runs 6
+yn-default n
+setup
+set luck -13
+probe
+log on
+key z
+yn a
+yn >
+key s
+key :
+key s
+log off
+probe

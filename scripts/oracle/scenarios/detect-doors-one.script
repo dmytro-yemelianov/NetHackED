@@ -1,0 +1,13 @@
+; detect-doors-one: one secret door
+@turns
+@magic
+@want secret door
+yn-default n
+setup
+probe
+log on
+key z
+yn a
+key s
+log off
+probe

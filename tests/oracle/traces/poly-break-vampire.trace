@@ -1,0 +1,93 @@
+# scenario: poly-break-vampire
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/02
+# Dx: 11
+# Co: 14
+# In: 10
+# Wi: 8
+# Ch: 10
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 14
+# luck: 0
+# encumbrance: Unencumbered
+# setup: poly-break-vampire.lua
+# debug_flags: mongen=on hunger=off
+# seed: 252497870
+# now: 1797163200
+# end-St: 18/100
+# end-Dx: 11
+# end-Co: 14
+# end-In: 10
+# end-Wi: 8
+# end-Ch: 10
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 16
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 99:97 100:99 146:147 147:148 148:149 149:146 160:161 161:160 166:170 167:171 168:167 169:172 170:166 171:168 172:169 173:183 174:177 175:186 176:197 177:182 178:187 179:184 180:194 181:196 182:188 183:181 184:175 185:174 186:180 187:190 188:178 189:198 190:185 191:189 192:199 194:200 195:179 196:192 197:173 198:191 199:176 200:195 201:211 202:205 204:210 205:201 206:209 207:208 208:202 209:206 210:204 211:207 297:306 298:302 299:312 301:321 302:305 303:301 304:299 305:320 306:309 307:308 308:307 309:319 310:297 311:314 312:303 313:318 314:311 315:316 316:317 317:310 318:298 319:313 320:304 321:315 323:343 324:346 325:353 326:325 327:334 328:330 329:344 330:351 331:345 332:324 333:361 334:341 335:337 336:333 337:360 338:328 339:355 340:335 341:348 342:349 343:329 344:323 345:357 346:326 347:338 348:336 349:332 350:363 351:331 352:358 353:342 354:362 355:339 356:340 357:352 358:354 359:347 360:356 361:359 362:327 363:350 366:381 367:389 368:397 369:366 370:398 371:400 372:387 373:372 374:379 375:406 376:385 377:384 378:401 379:377 380:383 381:403 382:375 383:386 384:370 385:371 386:402 387:380 388:378 389:392 390:388 391:374 392:395 393:369 394:368 395:390 396:405 397:373 398:367 399:391 400:382 401:399 402:396 403:394 404:393 405:404 406:376 410:436 411:415 412:429 413:420 414:418 415:419 416:411 417:410 418:426 419:414 420:424 421:432 422:434 423:433 424:425 425:417 426:435 427:423 428:412 429:422 430:427 431:413 432:437 433:430 434:416 435:421 436:431 437:428 448:443 479:480 480:479
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=20 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=14 ident=67 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=-3 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=55 uy0=10 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=10 wis=8 dex=11 con=14 cha=10 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536],[41,2,0,0]] track={"cnt":13,"pnt":13,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[20,10,8,11,14,10] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 pack=[{"o_id":54,"otyp":121,"quan":1,"spe":0,"corpsenm":-1,"owt":450,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1,"invlet":97},{"o_id":55,"otyp":149,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":2,"invlet":98},{"o_id":57,"otyp":137,"quan":1,"spe":1,"corpsenm":-1,"owt":5,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":64,"invlet":99},{"o_id":58,"otyp":97,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":4,"invlet":100},{"o_id":60,"otyp":159,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":16,"invlet":101},{"o_id":61,"otyp":150,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":102},{"o_id":63,"otyp":163,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":32,"invlet":103},{"o_id":65,"otyp":54,"quan":1,"spe":0,"corpsenm":-1,"owt":40,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":104}]
+cmd key #
+cmd ext polyself
+ask Become what kind of monster? [type the name]
+cmd line vampire
+rng rn2(2)=0 @exercise attrib.c:509
+rng rn2(19)=7 @exercise attrib.c:509
+rng rn2(10)=1 @polymon polyself.c:792
+msg You turn into a vampire!
+rng rn2(500)=83 @polymon polyself.c:813
+rng d(10,8)=39 @polymon polyself.c:868
+msg Use the command #monster to change shape.
+hero str=118 umonnum=226 ac=-12 mfemale=1 props=[[2,0,0,83886080],[3,0,0,268435456],[6,0,0,268435456],[9,0,0,268435456],[32,0,0,33554432],[41,2,0,0],[49,0,0,268435456],[57,0,0,268435456]] mh=39 mhmax=39 mtimedone=58 macurr=[20,10,8,11,14,10] mamax=[20,10,8,11,14,10] amax=[118,10,8,11,14,10]
+cmd key s
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=33 @moveloop_core allmain.c:360
+hero moves=15 track={"cnt":14,"pnt":14,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=57
+cmd key s
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=53 @moveloop_core allmain.c:360
+hero moves=16 track={"cnt":15,"pnt":15,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=56

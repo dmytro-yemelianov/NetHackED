@@ -1,0 +1,804 @@
+# scenario: polypile-mat-leather-06
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/02
+# Dx: 13
+# Co: 17
+# In: 11
+# Wi: 7
+# Ch: 7
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: -13
+# encumbrance: Unencumbered
+# setup: polypile-mat-leather.lua
+# debug_flags: mongen=on hunger=off
+# seed: 3026155174
+# now: 1797163200
+# end-St: 18/02
+# end-Dx: 13
+# end-Co: 17
+# end-In: 11
+# end-Wi: 7
+# end-Ch: 7
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 2
+# end-luck: -13
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:99 98:97 99:100 100:98 146:147 147:146 159:162 160:159 161:160 162:161 166:168 168:166 169:170 170:171 171:169 173:188 174:185 175:198 176:186 177:184 178:173 179:181 180:195 181:199 182:190 183:196 184:193 185:194 186:182 187:200 188:176 189:183 190:178 192:175 193:177 194:179 195:174 196:197 197:189 198:192 199:187 200:180 202:203 203:210 204:205 205:204 206:211 210:202 211:206 297:306 298:310 299:307 300:304 301:315 302:298 303:301 304:309 305:317 306:299 307:321 308:320 309:302 310:314 311:300 312:313 313:303 314:297 315:318 316:319 317:308 318:305 319:316 320:311 321:312 323:353 324:337 325:328 326:346 327:351 328:327 329:352 330:329 331:357 332:341 333:355 334:332 335:325 336:339 337:343 338:345 339:334 340:344 341:358 342:323 343:356 344:333 345:348 346:324 347:363 348:359 349:354 350:326 351:331 352:350 353:360 354:347 355:361 356:336 357:362 358:342 359:338 360:340 361:349 362:330 363:335 366:371 367:400 368:375 369:406 370:402 371:380 372:384 373:397 374:395 375:388 376:385 377:401 379:382 380:372 381:389 382:369 383:390 384:403 385:393 386:404 387:370 388:405 389:386 390:374 391:383 392:379 393:387 395:399 396:392 397:381 398:391 399:398 400:376 401:396 402:373 403:366 404:377 405:368 406:367 410:412 411:417 412:433 413:420 414:434 415:430 416:410 417:418 418:425 419:423 420:413 421:424 422:421 423:431 424:437 425:422 426:427 427:416 428:432 429:435 430:428 431:415 432:414 433:419 434:436 435:426 436:411 437:429 446:443 448:443 457:443 479:480 480:479
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor 136 135 134 132 130 128 126 124 123 122 120 119 118 116 114 112 110 109 108 106 104 102 101 100 98 97 96 94 93 91 90 89 87 85 84 83 82 81 80 78 76 74 73 71 70 68 66 64 63 61 60 59 58 57 56 55 53 51 49 48
+level regions n=0 list=[]
+level timers n=0 list=[]
+sq 10 5 typ=25 flags=0 lit=1 pile=[{"o_id":136,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":135,"otyp":134,"quan":1,"spe":-2,"corpsenm":-1,"owt":150,"cursed":1,"dknown":1,"age":1},{"o_id":134,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":132,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":130,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":128,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"cursed":1,"dknown":1,"age":1},{"o_id":126,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":124,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":123,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"cursed":1,"dknown":1,"age":1},{"o_id":122,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":120,"otyp":134,"quan":1,"spe":4,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":119,"otyp":134,"quan":1,"spe":-1,"corpsenm":-1,"owt":150,"cursed":1,"dknown":1,"age":1},{"o_id":118,"otyp":134,"quan":1,"spe":-1,"corpsenm":-1,"owt":150,"cursed":1,"dknown":1,"age":1},{"o_id":116,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":114,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":112,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":110,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":109,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":108,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":106,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":104,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":102,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":101,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":100,"otyp":134,"quan":1,"spe":1,"corpsenm":-1,"owt":150,"blessed":1,"dknown":1,"age":1},{"o_id":98,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":97,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":96,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":94,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"cursed":1,"dknown":1,"age":1},{"o_id":93,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":91,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":90,"otyp":134,"quan":1,"spe":1,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":89,"otyp":134,"quan":1,"spe":1,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":87,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"blessed":1,"dknown":1,"age":1},{"o_id":85,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":84,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":83,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":82,"otyp":134,"quan":1,"spe":-1,"corpsenm":-1,"owt":150,"cursed":1,"dknown":1,"age":1},{"o_id":81,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":80,"otyp":134,"quan":1,"spe":1,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":78,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":76,"otyp":134,"quan":1,"spe":-1,"corpsenm":-1,"owt":150,"cursed":1,"dknown":1,"age":1},{"o_id":74,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":73,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":71,"otyp":134,"quan":1,"spe":2,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":70,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"cursed":1,"dknown":1,"age":1},{"o_id":68,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":66,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":64,"otyp":134,"quan":1,"spe":-2,"corpsenm":-1,"owt":150,"cursed":1,"dknown":1,"age":1},{"o_id":63,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":61,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":60,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":59,"otyp":134,"quan":1,"spe":2,"corpsenm":-1,"owt":150,"blessed":1,"dknown":1,"age":1},{"o_id":58,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":57,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":56,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":55,"otyp":134,"quan":1,"spe":-1,"corpsenm":-1,"owt":150,"cursed":1,"dknown":1,"age":1},{"o_id":53,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":51,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":49,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1},{"o_id":48,"otyp":134,"quan":1,"spe":0,"corpsenm":-1,"owt":150,"dknown":1,"age":1}]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=20 luck=-13 uluck=-13 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=137 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=21 uy0=14 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=11 wis=7 dex=13 con=17 cha=7 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[20,11,7,13,17,7] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 pack=[{"o_id":47,"otyp":422,"quan":1,"spe":8,"corpsenm":-1,"owt":7,"age":1,"invlet":97}]
+cmd key z
+ask What do you want to zap? [a or ?*]
+cmd yn a
+ask In what direction?
+cmd yn >
+rng rn2(19)=9 @exercise attrib.c:509
+rng rn2(100)=75 @obj_resists zap.c:1470
+rng rn2(8)=1 @obj_shudders zap.c:1497
+rng rnd(1000)=508 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=4 @mksobj_init mkobj.c:1086
+rng rn2(11)=5 @mksobj_init mkobj.c:1090
+rng rn2(10)=6 @mksobj_init mkobj.c:1093
+rng rn2(10)=3 @blessorcurse mkobj.c:1846
+rng rn2(100)=74 @obj_resists zap.c:1470
+rng rn2(100)=1 @obj_resists zap.c:1470
+rng rn2(100)=28 @obj_resists zap.c:1470
+rng rn2(8)=0 @obj_shudders zap.c:1497
+rng rn2(32)=24 @do_osshock zap.c:1651
+rng rn2(100)=21 @obj_resists zap.c:1470
+rng rn2(19)=16 @exercise attrib.c:509
+rng rn2(100)=94 @obj_resists zap.c:1470
+rng rn2(8)=7 @obj_shudders zap.c:1497
+rng rnd(1000)=1000 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1086
+rng rne(3)=2 @mksobj_init mkobj.c:1092
+rng rn2(100)=71 @obj_resists zap.c:1470
+rng rnd(1000)=427 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1086
+rng rn2(11)=10 @mksobj_init mkobj.c:1090
+rng rn2(10)=8 @mksobj_init mkobj.c:1093
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+rng rn2(100)=17 @obj_resists zap.c:1470
+rng rn2(100)=16 @obj_resists zap.c:1470
+rng rn2(8)=3 @obj_shudders zap.c:1497
+rng rnd(1000)=339 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1086
+rng rn2(11)=4 @mksobj_init mkobj.c:1090
+rng rn2(10)=5 @mksobj_init mkobj.c:1093
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+rng rn2(100)=18 @obj_resists zap.c:1470
+rng rn2(100)=38 @obj_resists zap.c:1470
+rng rn2(3)=0 @obj_shudders zap.c:1497
+rng rn2(32)=8 @do_osshock zap.c:1651
+rng rn2(100)=88 @obj_resists zap.c:1470
+rng rn2(100)=78 @obj_resists zap.c:1470
+rng rn2(8)=4 @obj_shudders zap.c:1497
+rng rnd(1000)=526 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=4 @mksobj_init mkobj.c:1086
+rng rn2(11)=0 @mksobj_init mkobj.c:1090
+rng rne(3)=1 @mksobj_init mkobj.c:1092
+rng rn2(100)=22 @obj_resists zap.c:1470
+rng rn2(100)=54 @obj_resists zap.c:1470
+rng rn2(8)=6 @obj_shudders zap.c:1497
+rng rnd(1000)=154 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1086
+rng rn2(11)=5 @mksobj_init mkobj.c:1090
+rng rn2(10)=5 @mksobj_init mkobj.c:1093
+rng rn2(10)=3 @blessorcurse mkobj.c:1846
+rng rn2(100)=24 @obj_resists zap.c:1470
+rng rn2(100)=79 @obj_resists zap.c:1470
+rng rn2(3)=1 @obj_shudders zap.c:1497
+rng rnd(1000)=944 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1086
+rng rn2(11)=9 @mksobj_init mkobj.c:1090
+rng rn2(10)=4 @mksobj_init mkobj.c:1093
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+rng rn2(100)=11 @obj_resists zap.c:1470
+rng rnd(1000)=361 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1086
+rng rn2(11)=0 @mksobj_init mkobj.c:1090
+rng rne(3)=1 @mksobj_init mkobj.c:1092
+rng rn2(100)=53 @obj_resists zap.c:1470
+rng rn2(100)=16 @obj_resists zap.c:1470
+rng rn2(8)=3 @obj_shudders zap.c:1497
+rng rnd(1000)=716 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1086
+rng rn2(11)=0 @mksobj_init mkobj.c:1090
+rng rne(3)=1 @mksobj_init mkobj.c:1092
+rng rn2(100)=42 @obj_resists zap.c:1470
+rng rn2(100)=5 @obj_resists zap.c:1470
+rng rn2(8)=0 @obj_shudders zap.c:1497
+rng rn2(32)=9 @do_osshock zap.c:1651
+rng rn2(100)=31 @obj_resists zap.c:1470
+rng rn2(100)=84 @obj_resists zap.c:1470
+rng rn2(3)=0 @obj_shudders zap.c:1497
+rng rn2(32)=0 @do_osshock zap.c:1651
+rng rn2(100)=50 @obj_resists zap.c:1470
+rng rn2(100)=86 @obj_resists zap.c:1470
+rng rn2(3)=0 @obj_shudders zap.c:1497
+rng rn2(100)=53 @obj_resists zap.c:1470
+rng rn2(100)=5 @obj_resists zap.c:1470
+rng rn2(8)=0 @obj_shudders zap.c:1497
+rng rn2(100)=48 @obj_resists zap.c:1470
+rng rn2(100)=46 @obj_resists zap.c:1470
+rng rn2(8)=1 @obj_shudders zap.c:1497
+rng rnd(1000)=716 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=0 @mksobj_init mkobj.c:1086
+rng rn2(10)=5 @mksobj_init mkobj.c:1093
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+rng rn2(100)=50 @obj_resists zap.c:1470
+rng rn2(100)=7 @obj_resists zap.c:1470
+rng rn2(8)=6 @obj_shudders zap.c:1497
+rng rnd(1000)=247 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=3 @mksobj_init mkobj.c:1086
+rng rn2(11)=4 @mksobj_init mkobj.c:1090
+rng rn2(10)=9 @mksobj_init mkobj.c:1093
+rng rn2(10)=6 @blessorcurse mkobj.c:1846
+rng rn2(100)=70 @obj_resists zap.c:1470
+rng rn2(100)=10 @obj_resists zap.c:1470
+rng rn2(8)=5 @obj_shudders zap.c:1497
+rng rnd(1000)=659 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=3 @mksobj_init mkobj.c:1086
+rng rn2(11)=4 @mksobj_init mkobj.c:1090
+rng rn2(10)=3 @mksobj_init mkobj.c:1093
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+rng rn2(100)=49 @obj_resists zap.c:1470
+rng rn2(100)=61 @obj_resists zap.c:1470
+rng rn2(8)=3 @obj_shudders zap.c:1497
+rng rnd(1000)=541 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1086
+rng rn2(11)=1 @mksobj_init mkobj.c:1090
+rng rn2(10)=2 @mksobj_init mkobj.c:1093
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+rng rn2(100)=67 @obj_resists zap.c:1470
+rng rn2(100)=27 @obj_resists zap.c:1470
+rng rn2(8)=0 @obj_shudders zap.c:1497
+rng rn2(100)=40 @obj_resists zap.c:1470
+rng rn2(100)=85 @obj_resists zap.c:1470
+rng rn2(8)=2 @obj_shudders zap.c:1497
+rng rnd(1000)=514 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1086
+rng rn2(11)=0 @mksobj_init mkobj.c:1090
+rng rne(3)=3 @mksobj_init mkobj.c:1092
+rng rn2(100)=11 @obj_resists zap.c:1470
+rng rn2(100)=87 @obj_resists zap.c:1470
+rng rn2(8)=6 @obj_shudders zap.c:1497
+rng rnd(1000)=588 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=0 @mksobj_init mkobj.c:1086
+rng rn2(10)=0 @mksobj_init mkobj.c:1093
+rng rn2(2)=1 @mksobj_init mkobj.c:1094
+rng rne(3)=1 @mksobj_init mkobj.c:1095
+rng rn2(100)=5 @obj_resists zap.c:1470
+rng rn2(100)=6 @obj_resists zap.c:1470
+rng rn2(8)=5 @obj_shudders zap.c:1497
+rng rnd(1000)=637 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1086
+rng rn2(11)=5 @mksobj_init mkobj.c:1090
+rng rn2(10)=2 @mksobj_init mkobj.c:1093
+rng rn2(10)=1 @blessorcurse mkobj.c:1846
+rng rn2(100)=47 @obj_resists zap.c:1470
+rng rn2(100)=21 @obj_resists zap.c:1470
+rng rn2(8)=6 @obj_shudders zap.c:1497
+rng rnd(1000)=622 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=1 @mksobj_init mkobj.c:1086
+rng rn2(11)=9 @mksobj_init mkobj.c:1090
+rng rn2(10)=0 @mksobj_init mkobj.c:1093
+rng rn2(2)=1 @mksobj_init mkobj.c:1094
+rng rne(3)=2 @mksobj_init mkobj.c:1095
+rng rn2(100)=5 @obj_resists zap.c:1470
+rng rn2(100)=70 @obj_resists zap.c:1470
+rng rn2(12)=7 @obj_shudders zap.c:1497
+rng rnd(1000)=466 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=3 @mksobj_init mkobj.c:1086
+rng rn2(11)=3 @mksobj_init mkobj.c:1090
+rng rn2(10)=4 @mksobj_init mkobj.c:1093
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+rng rn2(100)=55 @obj_resists zap.c:1470
+rng rn2(100)=28 @obj_resists zap.c:1470
+rng rn2(8)=5 @obj_shudders zap.c:1497
+rng rnd(1000)=677 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1086
+rng rn2(11)=9 @mksobj_init mkobj.c:1090
+rng rn2(10)=1 @mksobj_init mkobj.c:1093
+rng rn2(10)=4 @blessorcurse mkobj.c:1846
+rng rn2(100)=1 @obj_resists zap.c:1470
+rng rn2(100)=20 @obj_resists zap.c:1470
+rng rn2(8)=1 @obj_shudders zap.c:1497
+rng rnd(1000)=901 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1086
+rng rn2(11)=10 @mksobj_init mkobj.c:1090
+rng rn2(10)=4 @mksobj_init mkobj.c:1093
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+rng rn2(100)=97 @obj_resists zap.c:1470
+rng rn2(100)=94 @obj_resists zap.c:1470
+rng rn2(8)=3 @obj_shudders zap.c:1497
+rng rnd(1000)=595 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1086
+rng rn2(11)=2 @mksobj_init mkobj.c:1090
+rng rn2(10)=5 @mksobj_init mkobj.c:1093
+rng rn2(10)=6 @blessorcurse mkobj.c:1846
+rng rn2(100)=75 @obj_resists zap.c:1470
+rng rn2(100)=2 @obj_resists zap.c:1470
+rng rn2(100)=88 @obj_resists zap.c:1470
+rng rn2(8)=2 @obj_shudders zap.c:1497
+rng rnd(1000)=484 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1086
+rng rn2(11)=3 @mksobj_init mkobj.c:1090
+rng rn2(10)=5 @mksobj_init mkobj.c:1093
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+rng rn2(100)=40 @obj_resists zap.c:1470
+rng rn2(100)=84 @obj_resists zap.c:1470
+rng rn2(8)=7 @obj_shudders zap.c:1497
+rng rnd(1000)=105 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1086
+rng rn2(11)=1 @mksobj_init mkobj.c:1090
+rng rn2(10)=0 @mksobj_init mkobj.c:1093
+rng rn2(2)=1 @mksobj_init mkobj.c:1094
+rng rne(3)=1 @mksobj_init mkobj.c:1095
+rng rn2(100)=83 @obj_resists zap.c:1470
+rng rn2(100)=24 @obj_resists zap.c:1470
+rng rn2(8)=4 @obj_shudders zap.c:1497
+rng rnd(1000)=82 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=4 @mksobj_init mkobj.c:1086
+rng rn2(11)=2 @mksobj_init mkobj.c:1090
+rng rn2(10)=2 @mksobj_init mkobj.c:1093
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+rng rn2(100)=76 @obj_resists zap.c:1470
+rng rn2(100)=55 @obj_resists zap.c:1470
+rng rn2(8)=4 @obj_shudders zap.c:1497
+rng rnd(1000)=420 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=6 @mksobj_init mkobj.c:1086
+rng rn2(11)=0 @mksobj_init mkobj.c:1090
+rng rne(3)=1 @mksobj_init mkobj.c:1092
+rng rn2(100)=41 @obj_resists zap.c:1470
+rng rn2(100)=21 @obj_resists zap.c:1470
+rng rn2(12)=6 @obj_shudders zap.c:1497
+rng rnd(1000)=924 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1086
+rng rn2(11)=6 @mksobj_init mkobj.c:1090
+rng rn2(10)=2 @mksobj_init mkobj.c:1093
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+rng rn2(100)=87 @obj_resists zap.c:1470
+rng rnd(1000)=188 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1086
+rng rn2(11)=2 @mksobj_init mkobj.c:1090
+rng rn2(10)=1 @mksobj_init mkobj.c:1093
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+rng rn2(100)=80 @obj_resists zap.c:1470
+rng rn2(100)=35 @obj_resists zap.c:1470
+rng rn2(8)=0 @obj_shudders zap.c:1497
+rng rn2(100)=66 @obj_resists zap.c:1470
+rng rn2(100)=20 @obj_resists zap.c:1470
+rng rn2(8)=3 @obj_shudders zap.c:1497
+rng rnd(1000)=166 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1086
+rng rn2(11)=1 @mksobj_init mkobj.c:1090
+rng rn2(10)=0 @mksobj_init mkobj.c:1093
+rng rn2(2)=1 @mksobj_init mkobj.c:1094
+rng rne(3)=2 @mksobj_init mkobj.c:1095
+rng rn2(100)=6 @obj_resists zap.c:1470
+rng rn2(100)=18 @obj_resists zap.c:1470
+rng rn2(8)=0 @obj_shudders zap.c:1497
+rng rn2(100)=41 @obj_resists zap.c:1470
+rng rn2(100)=80 @obj_resists zap.c:1470
+rng rn2(3)=1 @obj_shudders zap.c:1497
+rng rnd(1000)=300 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1086
+rng rn2(11)=3 @mksobj_init mkobj.c:1090
+rng rn2(10)=5 @mksobj_init mkobj.c:1093
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+rng rn2(100)=34 @obj_resists zap.c:1470
+rng rn2(100)=96 @obj_resists zap.c:1470
+rng rn2(8)=1 @obj_shudders zap.c:1497
+rng rnd(1000)=407 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1086
+rng rn2(11)=10 @mksobj_init mkobj.c:1090
+rng rn2(10)=1 @mksobj_init mkobj.c:1093
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+rng rn2(100)=64 @obj_resists zap.c:1470
+rng rn2(100)=57 @obj_resists zap.c:1470
+rng rn2(8)=1 @obj_shudders zap.c:1497
+rng rnd(1000)=721 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1086
+rng rn2(11)=7 @mksobj_init mkobj.c:1090
+rng rn2(10)=5 @mksobj_init mkobj.c:1093
+rng rn2(10)=4 @blessorcurse mkobj.c:1846
+rng rn2(100)=83 @obj_resists zap.c:1470
+rng rnd(1000)=296 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=6 @mksobj_init mkobj.c:1086
+rng rn2(11)=4 @mksobj_init mkobj.c:1090
+rng rn2(10)=8 @mksobj_init mkobj.c:1093
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+rng rn2(100)=34 @obj_resists zap.c:1470
+rng rn2(100)=9 @obj_resists zap.c:1470
+rng rn2(8)=1 @obj_shudders zap.c:1497
+rng rnd(1000)=767 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=1 @mksobj_init mkobj.c:1086
+rng rn2(11)=6 @mksobj_init mkobj.c:1090
+rng rn2(10)=3 @mksobj_init mkobj.c:1093
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+rng rn2(100)=1 @obj_resists zap.c:1470
+rng rnd(1000)=842 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1086
+rng rn2(11)=8 @mksobj_init mkobj.c:1090
+rng rn2(10)=3 @mksobj_init mkobj.c:1093
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+rng rn2(100)=3 @obj_resists zap.c:1470
+rng rn2(100)=53 @obj_resists zap.c:1470
+rng rn2(3)=2 @obj_shudders zap.c:1497
+rng rnd(1000)=581 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=3 @mksobj_init mkobj.c:1086
+rng rn2(11)=6 @mksobj_init mkobj.c:1090
+rng rn2(10)=1 @mksobj_init mkobj.c:1093
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+rng rn2(100)=93 @obj_resists zap.c:1470
+rng rn2(100)=21 @obj_resists zap.c:1470
+rng rn2(8)=6 @obj_shudders zap.c:1497
+rng rnd(1000)=996 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=0 @mksobj_init mkobj.c:1086
+rng rn2(10)=9 @mksobj_init mkobj.c:1093
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+rng rn2(100)=53 @obj_resists zap.c:1470
+rng rnd(1000)=731 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1086
+rng rn2(11)=0 @mksobj_init mkobj.c:1090
+rng rne(3)=4 @mksobj_init mkobj.c:1092
+rng rn2(100)=6 @obj_resists zap.c:1470
+rng rnd(1000)=187 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=9 @mksobj_init mkobj.c:1086
+rng rn2(11)=9 @mksobj_init mkobj.c:1090
+rng rn2(10)=1 @mksobj_init mkobj.c:1093
+rng rn2(10)=4 @blessorcurse mkobj.c:1846
+rng rn2(100)=80 @obj_resists zap.c:1470
+rng rn2(100)=50 @obj_resists zap.c:1470
+rng rn2(8)=5 @obj_shudders zap.c:1497
+rng rnd(1000)=698 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1086
+rng rn2(11)=1 @mksobj_init mkobj.c:1090
+rng rn2(10)=9 @mksobj_init mkobj.c:1093
+rng rn2(10)=6 @blessorcurse mkobj.c:1846
+rng rn2(100)=63 @obj_resists zap.c:1470
+rng rn2(100)=13 @obj_resists zap.c:1470
+rng rn2(8)=3 @obj_shudders zap.c:1497
+rng rnd(1000)=904 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1086
+rng rn2(11)=3 @mksobj_init mkobj.c:1090
+rng rn2(10)=2 @mksobj_init mkobj.c:1093
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @blessorcurse mkobj.c:1847
+rng rn2(100)=88 @obj_resists zap.c:1470
+rng rn2(100)=92 @obj_resists zap.c:1470
+rng rn2(3)=0 @obj_shudders zap.c:1497
+rng rn2(100)=10 @obj_resists zap.c:1470
+rng rn2(100)=54 @obj_resists zap.c:1470
+rng rn2(8)=2 @obj_shudders zap.c:1497
+rng rnd(1000)=171 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1086
+rng rn2(11)=5 @mksobj_init mkobj.c:1090
+rng rn2(10)=2 @mksobj_init mkobj.c:1093
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+rng rn2(100)=71 @obj_resists zap.c:1470
+rng rn2(100)=83 @obj_resists zap.c:1470
+rng rn2(8)=4 @obj_shudders zap.c:1497
+rng rnd(1000)=570 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1086
+rng rn2(11)=6 @mksobj_init mkobj.c:1090
+rng rn2(10)=8 @mksobj_init mkobj.c:1093
+rng rn2(10)=3 @blessorcurse mkobj.c:1846
+rng rn2(100)=87 @obj_resists zap.c:1470
+rng rn2(100)=77 @obj_resists zap.c:1470
+rng rn2(3)=2 @obj_shudders zap.c:1497
+rng rnd(1000)=960 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1086
+rng rn2(11)=5 @mksobj_init mkobj.c:1090
+rng rn2(10)=0 @mksobj_init mkobj.c:1093
+rng rn2(2)=0 @mksobj_init mkobj.c:1094
+rng rne(3)=3 @mksobj_init mkobj.c:1095
+rng rn2(100)=15 @obj_resists zap.c:1470
+rng rnd(1000)=207 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1086
+rng rn2(11)=8 @mksobj_init mkobj.c:1090
+rng rn2(10)=7 @mksobj_init mkobj.c:1093
+rng rn2(10)=5 @blessorcurse mkobj.c:1846
+rng rn2(100)=1 @obj_resists zap.c:1470
+rng rn2(100)=57 @obj_resists zap.c:1470
+rng rn2(8)=4 @obj_shudders zap.c:1497
+rng rnd(1000)=966 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=7 @mksobj_init mkobj.c:1086
+rng rn2(11)=6 @mksobj_init mkobj.c:1090
+rng rn2(10)=4 @mksobj_init mkobj.c:1093
+rng rn2(10)=3 @blessorcurse mkobj.c:1846
+rng rn2(100)=2 @obj_resists zap.c:1470
+rng rnd(1000)=771 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1086
+rng rn2(11)=6 @mksobj_init mkobj.c:1090
+rng rn2(10)=4 @mksobj_init mkobj.c:1093
+rng rn2(10)=4 @blessorcurse mkobj.c:1846
+rng rn2(100)=62 @obj_resists zap.c:1470
+rng rnd(1000)=992 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=5 @mksobj_init mkobj.c:1086
+rng rne(3)=1 @mksobj_init mkobj.c:1092
+rng rn2(100)=81 @obj_resists zap.c:1470
+rng rn2(100)=12 @obj_resists zap.c:1470
+rng rn2(8)=5 @obj_shudders zap.c:1497
+rng rnd(1000)=522 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=6 @mksobj_init mkobj.c:1086
+rng rn2(11)=5 @mksobj_init mkobj.c:1090
+rng rn2(10)=3 @mksobj_init mkobj.c:1093
+rng rn2(10)=2 @blessorcurse mkobj.c:1846
+rng rn2(100)=91 @obj_resists zap.c:1470
+rng rn2(100)=19 @obj_resists zap.c:1470
+rng rn2(8)=0 @obj_shudders zap.c:1497
+rng rn2(100)=1 @obj_resists zap.c:1470
+rng rn2(100)=44 @obj_resists zap.c:1470
+rng rn2(12)=1 @obj_shudders zap.c:1497
+rng rnd(1000)=542 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=0 @mksobj_init mkobj.c:1086
+rng rn2(10)=5 @mksobj_init mkobj.c:1093
+rng rn2(10)=4 @blessorcurse mkobj.c:1846
+rng rn2(100)=50 @obj_resists zap.c:1470
+rng rn2(100)=61 @obj_resists zap.c:1470
+rng rn2(8)=0 @obj_shudders zap.c:1497
+rng rn2(100)=14 @obj_resists zap.c:1470
+rng rn2(100)=70 @obj_resists zap.c:1470
+rng rn2(8)=1 @obj_shudders zap.c:1497
+rng rnd(1000)=56 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=6 @mksobj_init mkobj.c:1086
+rng rne(3)=1 @mksobj_init mkobj.c:1092
+rng rn2(100)=0 @obj_resists zap.c:1470
+rng rnd(1000)=899 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=0 @mksobj_init mkobj.c:1086
+rng rn2(10)=6 @mksobj_init mkobj.c:1093
+rng rn2(10)=4 @blessorcurse mkobj.c:1846
+rng rn2(100)=52 @obj_resists zap.c:1470
+rng rn2(100)=39 @obj_resists zap.c:1470
+rng rn2(8)=1 @obj_shudders zap.c:1497
+rng rnd(1000)=495 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=4 @mksobj_init mkobj.c:1086
+rng rn2(11)=1 @mksobj_init mkobj.c:1090
+rng rn2(10)=4 @mksobj_init mkobj.c:1093
+rng rn2(10)=7 @blessorcurse mkobj.c:1846
+rng rn2(100)=39 @obj_resists zap.c:1470
+rng rn2(100)=46 @obj_resists zap.c:1470
+rng rn2(3)=0 @obj_shudders zap.c:1497
+rng rn2(100)=71 @obj_resists zap.c:1470
+rng rn2(100)=47 @obj_resists zap.c:1470
+rng rn2(8)=5 @obj_shudders zap.c:1497
+rng rnd(1000)=172 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=2 @mksobj_init mkobj.c:1086
+rng rn2(11)=9 @mksobj_init mkobj.c:1090
+rng rn2(10)=6 @mksobj_init mkobj.c:1093
+rng rn2(10)=6 @blessorcurse mkobj.c:1846
+rng rn2(100)=25 @obj_resists zap.c:1470
+rng rn2(100)=56 @obj_resists zap.c:1470
+rng rn2(8)=3 @obj_shudders zap.c:1497
+rng rnd(1000)=583 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=0 @mksobj_init mkobj.c:1086
+rng rn2(10)=6 @mksobj_init mkobj.c:1093
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+rng rn2(100)=79 @obj_resists zap.c:1470
+rng rn2(100)=66 @obj_resists zap.c:1470
+rng rn2(8)=3 @obj_shudders zap.c:1497
+rng rnd(1000)=103 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(10)=3 @mksobj_init mkobj.c:1086
+rng rn2(11)=5 @mksobj_init mkobj.c:1090
+rng rn2(10)=6 @mksobj_init mkobj.c:1093
+rng rn2(10)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+rng rn2(100)=19 @obj_resists zap.c:1470
+rng rn2(100)=29 @obj_resists zap.c:1470
+rng rn2(8)=1 @obj_shudders zap.c:1497
+rng rnd(1000)=76 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(10)=8 @mksobj_init mkobj.c:1086
+rng rn2(11)=10 @mksobj_init mkobj.c:1090
+rng rn2(10)=8 @mksobj_init mkobj.c:1093
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+rng rn2(100)=66 @obj_resists zap.c:1470
+rng rn2(8)=1 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=3 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(16)=2 @collect_coords teleport.c:700
+rng rn2(15)=7 @collect_coords teleport.c:700
+rng rn2(14)=6 @collect_coords teleport.c:700
+rng rn2(13)=12 @collect_coords teleport.c:700
+rng rn2(12)=0 @collect_coords teleport.c:700
+rng rn2(11)=10 @collect_coords teleport.c:700
+rng rn2(10)=9 @collect_coords teleport.c:700
+rng rn2(9)=4 @collect_coords teleport.c:700
+rng rn2(8)=1 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=13 @collect_coords teleport.c:700
+rng rn2(23)=0 @collect_coords teleport.c:700
+rng rn2(22)=16 @collect_coords teleport.c:700
+rng rn2(21)=20 @collect_coords teleport.c:700
+rng rn2(20)=16 @collect_coords teleport.c:700
+rng rn2(19)=12 @collect_coords teleport.c:700
+rng rn2(18)=15 @collect_coords teleport.c:700
+rng rn2(17)=4 @collect_coords teleport.c:700
+rng rn2(16)=10 @collect_coords teleport.c:700
+rng rn2(15)=6 @collect_coords teleport.c:700
+rng rn2(14)=13 @collect_coords teleport.c:700
+rng rn2(13)=8 @collect_coords teleport.c:700
+rng rn2(12)=6 @collect_coords teleport.c:700
+rng rn2(11)=4 @collect_coords teleport.c:700
+rng rn2(10)=3 @collect_coords teleport.c:700
+rng rn2(9)=8 @collect_coords teleport.c:700
+rng rn2(8)=5 @collect_coords teleport.c:700
+rng rn2(7)=0 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(50)=43 @m_initinv makemon.c:826
+rng rn2(100)=25 @m_initinv makemon.c:828
+rng rn2(100)=78 @makemon makemon.c:1447
+rng rn2(100)=40 @obj_resists zap.c:1470
+rng rn2(801)=392 @polyuse zap.c:1524
+rng rn2(100)=93 @obj_resists zap.c:1470
+rng rn2(801)=613 @polyuse zap.c:1524
+rng rn2(100)=21 @obj_resists zap.c:1470
+rng rn2(100)=2 @obj_resists zap.c:1470
+rng rn2(800)=127 @polyuse zap.c:1524
+rng rn2(100)=42 @obj_resists zap.c:1470
+rng rn2(800)=480 @polyuse zap.c:1524
+rng rn2(100)=85 @obj_resists zap.c:1470
+rng rn2(800)=604 @polyuse zap.c:1524
+rng rn2(100)=26 @obj_resists zap.c:1470
+rng rn2(800)=139 @polyuse zap.c:1524
+rng rn2(100)=1 @obj_resists zap.c:1470
+rng rn2(800)=1 @polyuse zap.c:1524
+rng rn2(100)=92 @obj_resists zap.c:1470
+rng rn2(800)=704 @polyuse zap.c:1524
+rng rn2(100)=55 @obj_resists zap.c:1470
+rng rn2(800)=574 @polyuse zap.c:1524
+rng rn2(100)=93 @obj_resists zap.c:1470
+rng rn2(800)=516 @polyuse zap.c:1524
+rng rn2(100)=82 @obj_resists zap.c:1470
+rng rn2(800)=379 @polyuse zap.c:1524
+rng rn2(100)=0 @obj_resists zap.c:1470
+rng rn2(100)=85 @obj_resists zap.c:1470
+rng rn2(799)=633 @polyuse zap.c:1524
+rng rn2(100)=92 @obj_resists zap.c:1470
+rng rn2(799)=696 @polyuse zap.c:1524
+rng rn2(100)=96 @obj_resists zap.c:1470
+rng rn2(799)=794 @polyuse zap.c:1524
+rng rn2(100)=33 @obj_resists zap.c:1470
+rng rn2(799)=703 @polyuse zap.c:1524
+rng rn2(100)=34 @obj_resists zap.c:1470
+rng rn2(100)=13 @obj_resists zap.c:1470
+rng rn2(798)=291 @polyuse zap.c:1524
+rng rn2(100)=80 @obj_resists zap.c:1470
+rng rn2(100)=1 @obj_resists zap.c:1470
+rng rn2(797)=778 @polyuse zap.c:1524
+rng rn2(100)=54 @obj_resists zap.c:1470
+rng rn2(100)=54 @obj_resists zap.c:1470
+rng rn2(796)=642 @polyuse zap.c:1524
+rng rn2(100)=7 @obj_resists zap.c:1470
+rng rn2(796)=495 @polyuse zap.c:1524
+rng rn2(100)=33 @obj_resists zap.c:1470
+rng rn2(796)=417 @polyuse zap.c:1524
+rng rn2(100)=58 @obj_resists zap.c:1470
+rng rn2(100)=68 @obj_resists zap.c:1470
+rng rn2(795)=341 @polyuse zap.c:1524
+rng rn2(100)=82 @obj_resists zap.c:1470
+rng rn2(100)=41 @obj_resists zap.c:1470
+rng rn2(794)=729 @polyuse zap.c:1524
+rng rn2(100)=93 @obj_resists zap.c:1470
+rng rn2(100)=81 @obj_resists zap.c:1470
+rng rn2(793)=772 @polyuse zap.c:1524
+rng rn2(100)=82 @obj_resists zap.c:1470
+rng rn2(793)=374 @polyuse zap.c:1524
+rng rn2(100)=42 @obj_resists zap.c:1470
+rng rn2(793)=738 @polyuse zap.c:1524
+rng rn2(100)=25 @obj_resists zap.c:1470
+rng rn2(793)=37 @polyuse zap.c:1524
+rng rn2(100)=41 @obj_resists zap.c:1470
+rng rn2(793)=135 @polyuse zap.c:1524
+rng rn2(100)=48 @obj_resists zap.c:1470
+rng rn2(793)=237 @polyuse zap.c:1524
+rng rn2(100)=73 @obj_resists zap.c:1470
+rng rn2(793)=211 @polyuse zap.c:1524
+rng rn2(100)=3 @obj_resists zap.c:1470
+rng rn2(793)=780 @polyuse zap.c:1524
+rng rn2(100)=31 @obj_resists zap.c:1470
+rng rn2(793)=270 @polyuse zap.c:1524
+rng rn2(100)=23 @obj_resists zap.c:1470
+rng rn2(100)=66 @obj_resists zap.c:1470
+rng rn2(792)=151 @polyuse zap.c:1524
+rng rn2(100)=65 @obj_resists zap.c:1470
+rng rn2(792)=475 @polyuse zap.c:1524
+rng rn2(100)=47 @obj_resists zap.c:1470
+rng rn2(792)=509 @polyuse zap.c:1524
+rng rn2(100)=22 @obj_resists zap.c:1470
+rng rn2(792)=731 @polyuse zap.c:1524
+rng rn2(100)=72 @obj_resists zap.c:1470
+rng rn2(100)=89 @obj_resists zap.c:1470
+rng rn2(791)=435 @polyuse zap.c:1524
+rng rn2(100)=26 @obj_resists zap.c:1470
+rng rn2(791)=623 @polyuse zap.c:1524
+rng rn2(100)=80 @obj_resists zap.c:1470
+rng rn2(791)=148 @polyuse zap.c:1524
+rng rn2(100)=1 @obj_resists zap.c:1470
+rng rn2(791)=507 @polyuse zap.c:1524
+rng rn2(100)=56 @obj_resists zap.c:1470
+rng rn2(100)=44 @obj_resists zap.c:1470
+rng rn2(790)=288 @polyuse zap.c:1524
+rng rn2(100)=89 @obj_resists zap.c:1470
+rng rn2(790)=374 @polyuse zap.c:1524
+rng rn2(100)=15 @obj_resists zap.c:1470
+rng rn2(790)=708 @polyuse zap.c:1524
+rng rn2(100)=20 @obj_resists zap.c:1470
+rng rn2(790)=380 @polyuse zap.c:1524
+rng rn2(100)=62 @obj_resists zap.c:1470
+rng rn2(100)=60 @obj_resists zap.c:1470
+rng rn2(789)=185 @polyuse zap.c:1524
+rng rn2(100)=59 @obj_resists zap.c:1470
+rng rn2(789)=166 @polyuse zap.c:1524
+rng rn2(100)=61 @obj_resists zap.c:1470
+rng rn2(789)=607 @polyuse zap.c:1524
+rng rn2(100)=99 @obj_resists zap.c:1470
+rng rn2(789)=364 @polyuse zap.c:1524
+msg Some leather objects meld, and a leather golem arises from the pile!
+msg You feel shuddering vibrations.
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=62 @moveloop_core allmain.c:360
+sq 10 5 pile=[{"o_id":137,"otyp":132,"quan":1,"spe":0,"corpsenm":-1,"owt":250,"dknown":1,"age":1},{"o_id":141,"otyp":130,"quan":1,"spe":0,"corpsenm":-1,"owt":250,"dknown":1,"age":1},{"o_id":142,"otyp":128,"quan":1,"spe":0,"corpsenm":-1,"owt":300,"dknown":1,"age":1},{"o_id":144,"otyp":132,"quan":1,"spe":0,"corpsenm":-1,"owt":250,"dknown":1,"age":1},{"o_id":146,"otyp":124,"quan":1,"spe":0,"corpsenm":-1,"owt":400,"dknown":1,"age":1},{"o_id":150,"otyp":129,"quan":1,"spe":0,"corpsenm":-1,"owt":300,"cursed":1,"dknown":1,"age":1},{"o_id":152,"otyp":142,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1},{"o_id":154,"otyp":142,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1},{"o_id":156,"otyp":125,"quan":1,"spe":0,"corpsenm":-1,"owt":350,"dknown":1,"age":1},{"o_id":159,"otyp":132,"quan":1,"spe":0,"corpsenm":-1,"owt":250,"dknown":1,"age":1},{"o_id":160,"otyp":132,"quan":1,"spe":0,"corpsenm":-1,"owt":250,"dknown":1,"age":1},{"o_id":161,"otyp":133,"quan":1,"spe":0,"corpsenm":-1,"owt":250,"dknown":1,"age":1},{"o_id":167,"otyp":136,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"dknown":1,"age":1},{"o_id":169,"otyp":164,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1},{"o_id":174,"otyp":121,"quan":1,"spe":0,"corpsenm":-1,"owt":450,"dknown":1,"age":1},{"o_id":175,"otyp":121,"quan":1,"spe":1,"corpsenm":-1,"owt":450,"dknown":1,"age":1},{"o_id":177,"otyp":130,"quan":1,"spe":1,"corpsenm":-1,"owt":250,"dknown":1,"age":1},{"o_id":180,"otyp":124,"quan":1,"spe":0,"corpsenm":-1,"owt":400,"blessed":1,"dknown":1,"age":1},{"o_id":182,"otyp":124,"quan":1,"spe":0,"corpsenm":-1,"owt":400,"dknown":1,"age":1},{"o_id":184,"otyp":128,"quan":1,"spe":-1,"corpsenm":-1,"owt":300,"cursed":1,"dknown":1,"age":1},{"o_id":185,"otyp":130,"quan":1,"spe":0,"corpsenm":-1,"owt":250,"dknown":1,"age":1},{"o_id":188,"otyp":128,"quan":1,"spe":1,"corpsenm":-1,"owt":300,"dknown":1,"age":1},{"o_id":193,"otyp":133,"quan":1,"spe":-1,"corpsenm":-1,"owt":250,"cursed":1,"dknown":1,"age":1},{"o_id":196,"otyp":124,"quan":1,"spe":0,"corpsenm":-1,"owt":400,"dknown":1,"age":1},{"o_id":198,"otyp":140,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"dknown":1,"age":1},{"o_id":201,"otyp":124,"quan":1,"spe":0,"corpsenm":-1,"owt":400,"dknown":1,"age":1},{"o_id":203,"otyp":132,"quan":1,"spe":0,"corpsenm":-1,"owt":250,"dknown":1,"age":1},{"o_id":207,"otyp":125,"quan":1,"spe":-2,"corpsenm":-1,"owt":350,"cursed":1,"dknown":1,"age":1},{"o_id":211,"otyp":132,"quan":1,"spe":0,"corpsenm":-1,"owt":250,"dknown":1,"age":1},{"o_id":213,"otyp":132,"quan":1,"spe":2,"corpsenm":-1,"owt":250,"blessed":1,"dknown":1,"age":1},{"o_id":217,"otyp":164,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1},{"o_id":219,"otyp":124,"quan":1,"spe":0,"corpsenm":-1,"owt":400,"dknown":1,"age":1},{"o_id":221,"otyp":133,"quan":1,"spe":0,"corpsenm":-1,"owt":250,"dknown":1,"age":1},{"o_id":223,"otyp":121,"quan":1,"spe":0,"corpsenm":-1,"owt":450,"dknown":1,"age":1},{"o_id":225,"otyp":121,"quan":1,"spe":0,"corpsenm":-1,"owt":450,"dknown":1,"age":1}]
+mon 226 mnum=253 species=253 cham=-1 x=10 y=4 mux=10 muy=5 mhp=40 mhpmax=40 m_lev=5 movement=12 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
+hero moves=2 ident=227 track={"cnt":1,"pnt":1,"sq":[[10,5]]} pack=[{"o_id":47,"otyp":422,"quan":1,"spe":7,"corpsenm":-1,"owt":7,"dknown":1,"age":1,"invlet":97}]
+vitals 253 born=1 died=0 flags=16
+cmd key s
+msg You already found a monster.  Use 'm' prefix to force another search.
+cmd key :
+win Things that are here:
+win a ring mail
+win a scale mail
+win a chain mail
+win a ring mail
+win a splint mail
+win an orcish chain mail
+win an oilskin cloak
+win an oilskin cloak
+win a banded mail
+win a ring mail
+win a ring mail
+win an orcish ring mail
+win a Hawaiian shirt
+win a pair of iron shoes
+win a plate mail
+win a plate mail
+win a scale mail
+win a splint mail
+win a splint mail
+win a chain mail
+win a scale mail
+win a chain mail
+win an orcish ring mail
+win a splint mail
+win an orcish cloak
+win a splint mail
+win a ring mail
+win a banded mail
+win a ring mail
+win a ring mail
+win a pair of iron shoes
+win a splint mail
+win an orcish ring mail
+win a plate mail
+win a plate mail
+cmd key s

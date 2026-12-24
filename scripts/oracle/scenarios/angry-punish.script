@@ -1,0 +1,20 @@
+; angry-punish: an angry god: punish (angrygods)
+@turns
+@magic
+@want punished|chain
+@nowizard
+@endgame
+@retry 120
+yn-default n
+setup
+set blesscnt 0
+set angry 8
+set luck -5
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

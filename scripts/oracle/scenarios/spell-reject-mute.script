@@ -1,0 +1,17 @@
+; spell-reject-mute: strangled: unable to chant (rejectcasting, can_chant)
+@turns
+@magic
+@want unable to chant
+@role Wizard
+yn-default n
+setup
+set forget 1
+set spell force_bolt 20000
+key P
+yn a
+probe
+log on
+key Z
+key s
+log off
+probe

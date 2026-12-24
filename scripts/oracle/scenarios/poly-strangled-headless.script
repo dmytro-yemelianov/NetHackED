@@ -1,0 +1,21 @@
+; poly-strangled-headless: headless then back
+@turns
+@magic
+@want turn|constrict|breathe
+yn-default n
+setup
+identify
+key P
+yn a
+probe
+log on
+key #
+ext polyself
+line gelatinous cube
+repeat 2 key s
+key #
+ext polyself
+line human
+repeat 2 key s
+log off
+probe

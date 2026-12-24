@@ -1,0 +1,17 @@
+; marker-blank: writing blank paper (dowrite)
+@turns
+@magic
+@want write|obscene|blank
+@role Wizard
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn b
+line blank paper
+repeat 2 key s
+log off
+probe

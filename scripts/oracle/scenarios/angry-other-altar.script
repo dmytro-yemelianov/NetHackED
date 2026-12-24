@@ -1,0 +1,20 @@
+; angry-other-altar: an angry god: other-altar (angrygods)
+@turns
+@magic
+@want scorn|displeased
+@nowizard
+@endgame
+@retry 120
+yn-default n
+setup
+set blesscnt 0
+set blesscnt 0
+set record -5
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

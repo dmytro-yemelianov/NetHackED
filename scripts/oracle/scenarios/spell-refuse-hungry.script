@@ -1,0 +1,16 @@
+; spell-refuse-hungry: fainting from hunger: too hungry to cast (spelleffects_check)
+@turns
+@magic
+@want too hungry
+@role Wizard
+yn-default n
+setup
+set forget 1
+set spell force_bolt 20000
+probe
+log on
+key Z
+pick a
+key s
+log off
+probe

@@ -1,0 +1,18 @@
+; poly-control-orc: controlled polymorph, typed orc (polyself)
+@turns
+@magic
+@want turn|new
+@runs 3
+yn-default n
+setup
+identify
+key P
+yn a
+yn l
+probe
+log on
+key l
+line orc
+repeat 3 key s
+log off
+probe

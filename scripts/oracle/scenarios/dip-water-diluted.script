@@ -1,0 +1,16 @@
+; dip-water-diluted: a diluted potion becomes water
+@turns
+@magic
+@want dilute|water|clear
+yn-default n
+setup
+identify
+probe
+log on
+key #
+ext dip
+yn a
+yn b
+repeat 2 key s
+log off
+probe

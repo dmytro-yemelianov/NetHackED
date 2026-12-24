@@ -1,0 +1,2 @@
+--@include mgroom
+-- pray-crown-monk: the crowning, Monk lawful (gcrownu)

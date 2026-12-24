@@ -1,0 +1,14 @@
+; engrave-wand-undead-turning: a wand of undead turning (doengrave_sfx_item_WAN)
+@turns
+@magic
+@want write|engrave|burn|vanish|wand|You|The
+yn-default n
+setup
+probe
+log on
+key E
+yn a
+line Elbereth
+repeat 15 key s
+log off
+probe

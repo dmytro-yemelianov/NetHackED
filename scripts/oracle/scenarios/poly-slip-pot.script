@@ -1,0 +1,16 @@
+; poly-slip-pot: a dented pot and a cornuthaum on a horned form
+@turns
+@magic
+@want turn into
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key #
+ext polyself
+line minotaur
+repeat 2 key s
+log off
+probe

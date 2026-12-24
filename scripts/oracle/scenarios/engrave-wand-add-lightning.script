@@ -1,0 +1,15 @@
+; engrave-wand-add-lightning: a wand of lightning adds to a like engraving
+@turns
+@magic
+@want add|burn|engrave|wipe
+yn-default n
+setup
+probe
+log on
+key E
+yn a
+yn y
+line Elbereth
+repeat 15 key s
+log off
+probe

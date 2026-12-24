@@ -1,0 +1,27 @@
+; spell-learn-faint-new: a book read four times, forgotten, read again: too faint even once (learn)
+@turns
+@magic
+@want too faint to read even once
+@role Wizard
+yn-default n
+setup
+set forget 1
+key r
+yn a
+key r
+yn a
+yn y
+key r
+yn a
+yn y
+key r
+yn a
+yn y
+set forget 1
+probe
+log on
+key r
+yn a
+repeat 3 key s
+log off
+probe

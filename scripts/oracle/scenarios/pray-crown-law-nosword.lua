@@ -1,0 +1,2 @@
+--@include mgroom
+-- pray-crown-law-nosword: the crowning, Valkyrie lawful (gcrownu)

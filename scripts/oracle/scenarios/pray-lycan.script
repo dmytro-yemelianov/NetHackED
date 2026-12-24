@@ -1,0 +1,19 @@
+; pray-lycan: a lycanthrope (TROUBLE_LYCANTHROPE)
+@turns
+@magic
+@want feel purified|feel
+@nowizard
+@endgame
+yn-default n
+setup
+set blesscnt 0
+set lycn werejackal
+set luck 10
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

@@ -1,0 +1,16 @@
+; poly-states-web: out of a web as a big form (polymon)
+@turns
+@magic
+@want web|turn
+yn-default n
+setup
+probe
+log on
+key l
+repeat 4 key s
+key #
+ext polyself
+line owlbear
+repeat 2 key s
+log off
+probe

@@ -1,0 +1,2 @@
+--@include mgroom
+-- spell-protection: protection cast three times, then blind (cast_protection)

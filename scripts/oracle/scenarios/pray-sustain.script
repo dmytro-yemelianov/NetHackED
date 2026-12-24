@@ -1,0 +1,24 @@
+; pray-sustain: strength drained under load with a cursed ring of sustain ability (stuck_ring)
+@turns
+@magic
+@want stronger
+@nowizard
+@endgame
+@retry 60
+yn-default n
+setup
+set blesscnt 0
+set str 5
+key P
+yn a
+yn l
+set record 10
+set luck 10
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

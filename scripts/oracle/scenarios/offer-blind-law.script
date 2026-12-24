@@ -1,0 +1,21 @@
+; offer-blind-law: sacrifice: blind and lawful: the sacrifice disappears
+@turns
+@magic
+@want disappears
+@nowizard
+@endgame
+yn-default n
+setup
+key #
+ext wizintrinsic
+pickrow blinded
+set alignbase 1
+set blesscnt 500
+probe
+log on
+key #
+ext offer
+yn y
+repeat 2 key s
+log off
+probe

@@ -1,0 +1,25 @@
+; spell-learn: blessed books: a new spell, a second added, a refresh by prompt (spell.c study_book, learn)
+@turns
+@magic
+@want add .*sleep.*repertoire|add "sleep"|repertoire
+@role Wizard
+yn-default n
+setup
+set forget 1
+probe
+log on
+key r
+yn a
+repeat 3 key s
+key r
+yn b
+repeat 3 key s
+key r
+yn a
+yn n
+key r
+yn a
+yn y
+repeat 3 key s
+log off
+probe

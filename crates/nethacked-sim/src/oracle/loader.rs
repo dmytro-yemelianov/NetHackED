@@ -28,6 +28,8 @@ pub struct Loader {
     pub(super) sq: HashMap<(usize, usize), Fields>,
     pub(super) mons: HashMap<u32, Fields>,
     pub(super) hero: Fields,
+    /// `u.ualignbase` of the `level endgame` line, which `align` must not undo.
+    pub(super) alignbase: Option<[nethacked_types::Alignment; 2]>,
     /// A level block is being read: its new monsters are spawned in the end,
     /// last line first, because the block lists `fmon` head first.
     pub(super) block: bool,
@@ -161,6 +163,7 @@ impl Loader {
             sq: HashMap::new(),
             mons: HashMap::new(),
             hero: Fields::new(),
+            alignbase: None,
             block: false,
             fresh: Vec::new(),
             off: HashMap::new(),

@@ -1,0 +1,17 @@
+; marker-book-novel: writing novel (dowrite)
+@turns
+@magic
+@want spellbook|novel|write
+@role Wizard
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn b
+line novel
+repeat 2 key s
+log off
+probe

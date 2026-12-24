@@ -1,0 +1,16 @@
+; poly-states-engulfed: engulfed, then a huge form
+@turns
+@magic
+@want turn|expel
+@retry 40
+yn-default n
+setup
+probe
+log on
+repeat 2 key s
+key #
+ext polyself
+line titan
+repeat 2 key s
+log off
+probe

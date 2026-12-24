@@ -1,0 +1,15 @@
+; poly-revert-time: the form ends by time (polyman)
+@turns
+@magic
+@want return to human
+yn-default n
+setup
+key #
+ext polyself
+line kobold
+set mtimedone 1
+probe
+log on
+repeat 4 key s
+log off
+probe

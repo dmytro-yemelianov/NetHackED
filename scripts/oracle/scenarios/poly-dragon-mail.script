@@ -1,0 +1,15 @@
+; poly-dragon-mail: dragon scale mail reverts to scales
+@turns
+@magic
+@want reverts to scales
+yn-default n
+setup
+identify
+key W
+yn a
+probe
+log on
+key l
+repeat 3 key s
+log off
+probe

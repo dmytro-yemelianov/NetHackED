@@ -1,0 +1,2 @@
+--@include mgroom
+-- spell-fail-confused: confusion fails every spell (spelleffects_check: confused)

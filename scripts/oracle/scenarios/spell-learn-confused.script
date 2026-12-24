@@ -1,0 +1,21 @@
+; spell-learn-confused: a confused reader (study_book, confused_book)
+@turns
+@magic
+@want over and over|accidentally tear
+@role Wizard
+yn-default n
+setup
+set confused 200
+probe
+log on
+key r
+yn a
+repeat 5 key s
+key r
+yn b
+repeat 5 key s
+key r
+yn c
+repeat 5 key s
+log off
+probe

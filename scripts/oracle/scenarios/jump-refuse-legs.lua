@@ -1,0 +1,2 @@
+--@include mgroom
+-- jump-refuse-legs: wounded legs (jump: legs_in_no_shape)

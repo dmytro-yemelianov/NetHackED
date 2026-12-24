@@ -1,0 +1,18 @@
+; offer-convert-reject: sacrifice: already converted and angry: rejected
+@turns
+@magic
+@want rejects
+@nowizard
+@endgame
+yn-default n
+setup
+set alignbase 1
+set record -5
+probe
+log on
+key #
+ext offer
+yn y
+repeat 2 key s
+log off
+probe

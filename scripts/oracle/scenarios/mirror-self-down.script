@@ -1,0 +1,14 @@
+; mirror-self-down: aimed at the floor
+@turns
+@magic
+@want reflect|floor|mirror|see
+yn-default n
+setup
+probe
+log on
+key a
+yn a
+yn >
+repeat 2 key s
+log off
+probe

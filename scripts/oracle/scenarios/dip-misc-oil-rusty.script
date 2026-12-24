@@ -1,0 +1,16 @@
+; dip-misc-oil-rusty: oil cleans a rusty dagger
+@turns
+@magic
+@want less|good|rust|gleam|squeak
+yn-default n
+setup
+identify
+probe
+log on
+key #
+ext dip
+yn a
+yn b
+repeat 2 key s
+log off
+probe

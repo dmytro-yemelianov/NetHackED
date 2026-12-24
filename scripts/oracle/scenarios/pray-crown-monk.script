@@ -1,0 +1,22 @@
+; pray-crown-monk: the crowning, Monk lawful (gcrownu)
+@turns
+@magic
+@want I crown thee
+@nowizard
+@endgame
+@role Monk
+@align lawful
+@retry 120
+yn-default n
+setup
+set blesscnt 0
+set record 20
+set luck 13
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

@@ -1,0 +1,2 @@
+--@include mgroom
+-- poly-states-slimed-fire: slimed, then a fire form

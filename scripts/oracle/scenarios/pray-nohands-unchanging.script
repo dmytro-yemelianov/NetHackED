@@ -1,0 +1,25 @@
+; pray-nohands-unchanging: the same under a cursed amulet of unchanging
+@turns
+@magic
+@want glow|amulet
+@nowizard
+@endgame
+@retry 60
+yn-default n
+setup
+set blesscnt 0
+key #
+ext polyself
+line little dog
+key P
+yn a
+set record 10
+set luck 10
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

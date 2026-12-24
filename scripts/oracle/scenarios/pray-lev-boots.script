@@ -1,0 +1,22 @@
+; pray-lev-boots: cursed levitation boots (TROUBLE_CURSED_LEVITATION)
+@turns
+@magic
+@want glow
+@nowizard
+@endgame
+@retry 60
+yn-default n
+setup
+set blesscnt 0
+key W
+yn a
+set record 10
+set luck 10
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

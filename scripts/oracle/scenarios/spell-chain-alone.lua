@@ -1,0 +1,2 @@
+--@include mgroom
+-- spell-chain-alone: chain lightning with nothing near (cast_chain_lightning)

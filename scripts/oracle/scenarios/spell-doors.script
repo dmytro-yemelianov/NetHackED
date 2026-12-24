@@ -1,0 +1,38 @@
+; spell-doors: knock, wizard lock and dig at a door and a wall, and a release without direction (spelleffects)
+@turns
+@magic
+@want door|energy
+@role Wizard
+yn-default n
+setup
+set forget 1
+set spell knock 20000
+set spell wizard_lock 20000
+set spell dig 20000
+set level 30
+set int 25
+probe
+log on
+key #
+ext wizcast
+pickrow knock
+yn l
+key #
+ext wizcast
+pickrow wizard lock
+yn l
+key #
+ext wizcast
+pickrow knock
+yn l
+key #
+ext wizcast
+pickrow dig
+yn l
+key #
+ext wizcast
+pickrow knock
+yn \e
+key s
+log off
+probe

@@ -1,0 +1,174 @@
+# scenario: spell-throw-refuse
+# role: Wizard
+# race: human
+# gender: female
+# align: neutral
+# St: 10
+# Dx: 14
+# Co: 11
+# In: 25
+# Wi: 12
+# Ch: 10
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 30
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: spell-throw-refuse.lua
+# debug_flags: mongen=on hunger=off
+# seed: 1351335963
+# now: 1797163200
+# end-St: 10
+# end-Dx: 14
+# end-Co: 11
+# end-In: 25
+# end-Wi: 12
+# end-Ch: 10
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 423
+# end-pwmax: 500
+# end-xl: 30
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 6
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:99 98:97 99:98 146:147 147:148 148:149 149:146 159:160 160:161 161:159 166:172 168:169 169:166 170:171 171:170 172:168 173:187 174:184 175:194 176:173 177:195 178:175 179:193 180:174 181:179 182:177 183:185 184:189 185:186 186:178 187:183 188:190 189:181 190:182 191:192 192:197 193:199 194:180 195:191 196:188 197:198 198:176 199:200 200:196 201:206 202:201 203:208 204:205 205:203 206:209 207:210 208:211 209:204 210:207 211:202 297:299 298:320 299:298 300:308 301:297 302:319 303:310 304:317 305:311 306:314 307:306 308:309 309:302 310:313 311:305 312:318 313:321 314:301 316:300 317:303 318:304 319:316 320:312 321:307 323:339 324:357 325:336 326:329 327:341 328:353 329:345 330:354 331:325 332:352 333:342 334:328 335:337 336:330 337:331 338:359 339:343 340:351 341:363 342:333 343:334 344:361 345:324 346:347 347:350 348:338 350:355 351:344 352:358 353:340 354:348 355:326 357:362 358:360 359:332 360:327 361:335 362:346 363:323 366:369 367:404 368:390 369:387 370:381 371:378 372:368 373:380 374:377 376:392 377:384 378:372 379:400 380:391 381:366 382:388 383:382 384:389 385:403 386:383 387:379 388:399 389:370 390:386 391:397 392:396 393:401 395:373 396:385 397:398 398:374 399:405 400:376 401:395 402:406 403:371 404:402 405:367 406:393 410:433 411:436 412:410 413:427 414:423 415:420 416:428 417:415 418:416 419:424 420:418 421:411 422:432 423:412 424:413 425:417 426:435 427:421 428:422 429:434 430:419 431:437 432:425 433:429 434:426 435:414 436:430 437:431 446:443 448:443 457:443
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{8}202P{68}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=30 str=10 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=79 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=343 umonster=343 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=343 race=260 gold=0 ux0=72 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=12 ublessed=0 multi=0 mon_moving=0 int=25 wis=12 dex=14 con=11 cha=10 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[] track={"cnt":0,"pnt":0,"sq":[]} spells=[[368,4,20000],[369,4,20000]] skills=[[1,1,4,0],[2,1,3,0],[3,1,3,0],[5,1,2,0],[10,1,3,0],[11,1,2,0],[15,2,4,20],[16,1,3,0],[17,1,2,0],[18,1,2,0],[21,1,3,0],[23,1,4,0],[24,1,2,0],[28,4,4,20],[29,1,3,0],[30,1,4,0],[31,2,3,20],[32,1,3,0],[33,1,4,0],[34,1,4,0],[35,1,2,0],[37,1,2,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[10,25,12,14,11,10] uhpinc=[12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] ueninc=[6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 pack=[]
+cmd key Z
+menu     Name                 Level Category     Fail Retention  turns
+menu fireball               4   attack         0%      100%  20000
+menu cone of cold           4   attack         0%      100%  20000
+ask Choose which spell to cast
+cmd pick a
+rng rnd(100)=29 @spelleffects_check spell.c:1372
+rng rn2(19)=11 @exercise attrib.c:509
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg Where do you want to cast the spell?
+menu Tip: Farlooking or selecting a map location
+menu
+menu You are now in a "farlook" mode - the movement keys move the cursor,
+menu not your character.  Game time does not advance.  This mode is used
+menu to look around the map, or to select a location on it.
+menu
+menu When in this mode, you can press ESC to return to normal game mode,
+menu and pressing ? will show the key help.
+msg (For instructions type a '?')
+msg Move cursor to the desired position:
+cmd key L
+msg floor of a room
+cmd key L
+msg floor of a room (invalid target)
+cmd key .
+msg The spell dissipates over the distance!
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=65 @moveloop_core allmain.c:360
+hero moves=2 ident=81 uen=480 track={"cnt":1,"pnt":1,"sq":[[10,5]]} spells=[[368,4,19999],[369,4,19999]] skills=[[1,1,4,0],[2,1,3,0],[3,1,3,0],[5,1,2,0],[10,1,3,0],[11,1,2,0],[15,2,4,20],[16,1,3,0],[17,1,2,0],[18,1,2,0],[21,1,3,0],[23,1,4,0],[24,1,2,0],[28,4,4,24],[29,1,3,0],[30,1,4,0],[31,2,3,20],[32,1,3,0],[33,1,4,0],[34,1,4,0],[35,1,2,0],[37,1,2,0]]
+cmd key Z
+menu     Name                 Level Category     Fail Retention  turns
+menu fireball               4   attack         0%  99%-100%  19999
+menu cone of cold           4   attack         0%  99%-100%  19999
+ask Choose which spell to cast
+cmd pick a
+rng rnd(100)=7 @spelleffects_check spell.c:1372
+rng rn2(19)=18 @exercise attrib.c:509
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg Where do you want to cast the spell?
+msg (For instructions type a '?')
+cmd key j
+msg stone (invalid target)
+cmd key .
+msg Your mind fails to lock onto that location!
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=14 @moveloop_core allmain.c:360
+rng rn2(31)=5 @moveloop_core allmain.c:415
+hero moves=3 ident=83 uen=460 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]} spells=[[368,4,19998],[369,4,19998]] skills=[[1,1,4,0],[2,1,3,0],[3,1,3,0],[5,1,2,0],[10,1,3,0],[11,1,2,0],[15,2,4,20],[16,1,3,0],[17,1,2,0],[18,1,2,0],[21,1,3,0],[23,1,4,0],[24,1,2,0],[28,4,4,28],[29,1,3,0],[30,1,4,0],[31,2,3,20],[32,1,3,0],[33,1,4,0],[34,1,4,0],[35,1,2,0],[37,1,2,0]]
+cmd key Z
+menu     Name                 Level Category     Fail Retention  turns
+menu fireball               4   attack         0%  99%-100%  19998
+menu cone of cold           4   attack         0%  99%-100%  19998
+ask Choose which spell to cast
+cmd pick a
+rng rnd(100)=75 @spelleffects_check spell.c:1372
+rng rn2(19)=11 @exercise attrib.c:509
+rng rnd(2)=1 @next_ident mkobj.c:521
+msg Where do you want to cast the spell?
+msg (For instructions type a '?')
+cmd key L
+msg floor of a room
+cmd key .
+rng rnd(8)=4 @spelleffects spell.c:1425
+msg Boom!
+rng rnd(3)=2 @spelleffects spell.c:1442
+rng rnd(3)=3 @spelleffects spell.c:1443
+msg Boom!
+rng rnd(3)=1 @spelleffects spell.c:1442
+rng rnd(3)=2 @spelleffects spell.c:1443
+msg Boom!
+rng rnd(3)=2 @spelleffects spell.c:1442
+rng rnd(3)=1 @spelleffects spell.c:1443
+msg Boom!
+rng rnd(3)=2 @spelleffects spell.c:1442
+rng rnd(3)=2 @spelleffects spell.c:1443
+msg Boom!
+rng rnd(3)=3 @spelleffects spell.c:1442
+rng rnd(3)=3 @spelleffects spell.c:1443
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(3)=2 @regen_pw allmain.c:615
+rng rn2(82)=7 @moveloop_core allmain.c:360
+hero moves=4 ident=84 uen=443 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]} spells=[[368,4,19997],[369,4,19997]] skills=[[1,1,4,0],[2,1,3,0],[3,1,3,0],[5,1,2,0],[10,1,3,0],[11,1,2,0],[15,2,4,20],[16,1,3,0],[17,1,2,0],[18,1,2,0],[21,1,3,0],[23,1,4,0],[24,1,2,0],[28,4,4,32],[29,1,3,0],[30,1,4,0],[31,2,3,20],[32,1,3,0],[33,1,4,0],[34,1,4,0],[35,1,2,0],[37,1,2,0]]
+cmd key Z
+menu     Name                 Level Category     Fail Retention  turns
+menu fireball               4   attack         0%  99%-100%  19997
+menu cone of cold           4   attack         0%  99%-100%  19997
+ask Choose which spell to cast
+cmd pick a
+rng rnd(100)=23 @spelleffects_check spell.c:1372
+rng rn2(19)=2 @exercise attrib.c:509
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg Where do you want to cast the spell?
+msg (For instructions type a '?')
+cmd key \e
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=23 @moveloop_core allmain.c:360
+hero moves=5 ident=86 uen=423 track={"cnt":4,"pnt":4,"sq":[[10,5],[10,5],[10,5],[10,5]]} spells=[[368,4,19996],[369,4,19996]] skills=[[1,1,4,0],[2,1,3,0],[3,1,3,0],[5,1,2,0],[10,1,3,0],[11,1,2,0],[15,2,4,20],[16,1,3,0],[17,1,2,0],[18,1,2,0],[21,1,3,0],[23,1,4,0],[24,1,2,0],[28,4,4,36],[29,1,3,0],[30,1,4,0],[31,2,3,20],[32,1,3,0],[33,1,4,0],[34,1,4,0],[35,1,2,0],[37,1,2,0]]
+cmd key s
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=4 @moveloop_core allmain.c:360
+hero moves=6 track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[368,4,19995],[369,4,19995]]

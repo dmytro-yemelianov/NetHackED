@@ -1,0 +1,24 @@
+; pray-pat-weapon-blind: no trouble, well pleased: pat on the head, weapon-blind (pleased)
+@turns
+@magic
+@want feel the blessing of
+@nowizard
+@endgame
+@retry 80
+yn-default n
+setup
+set blesscnt 0
+set record 20
+set luck 13
+key w
+yn a
+key P
+yn b
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

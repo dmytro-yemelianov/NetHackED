@@ -1,0 +1,18 @@
+; offer-luck: sacrifice: no anger, no timeout: luck (bestow_artifact refused at level 1)
+@turns
+@magic
+@want four-leaf
+@nowizard
+@endgame
+yn-default n
+setup
+set blesscnt 0
+set luck 0
+probe
+log on
+key #
+ext offer
+yn y
+repeat 2 key s
+log off
+probe

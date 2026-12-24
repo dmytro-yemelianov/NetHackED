@@ -1,0 +1,17 @@
+; turn-hell: turning undead: in Gehennom
+@turns
+@magic
+@want Gehennom
+@role Priest
+yn-default n
+setup
+set level 14
+key ^V
+line 30
+probe
+log on
+key #
+ext turn
+repeat 4 key s
+log off
+probe

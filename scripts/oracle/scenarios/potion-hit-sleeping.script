@@ -1,0 +1,16 @@
+; potion-hit-sleeping: sleeping thrown at an adjacent monster (potionhit, potionbreathe)
+@turns
+@magic
+@want crash|shatter|evaporat|Crash
+@runs 2
+yn-default n
+setup
+identify
+probe
+log on
+key t
+yn a
+yn l
+repeat 2 key s
+log off
+probe

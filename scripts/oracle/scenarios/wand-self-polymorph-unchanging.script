@@ -1,0 +1,17 @@
+; wand-self-polymorph-unchanging: unchanging resists
+@turns
+@magic
+@want change|nothing|seem|feel
+yn-default n
+setup
+key #
+ext wizintrinsic
+pickrow unchanging
+probe
+log on
+key z
+yn a
+yn .
+key s
+log off
+probe

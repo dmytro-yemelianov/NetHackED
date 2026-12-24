@@ -1,0 +1,17 @@
+; offer-badalign: sacrifice: negative record repaired (ugod_is_angry)
+@turns
+@magic
+@want partially absolved
+@nowizard
+@endgame
+yn-default n
+setup
+set record -5
+probe
+log on
+key #
+ext offer
+yn y
+repeat 2 key s
+log off
+probe

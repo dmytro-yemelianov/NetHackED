@@ -1,0 +1,19 @@
+; pray-naughty: negative luck (p_type 1, angrygods)
+@turns
+@magic
+@want finish your prayer
+@nowizard
+@endgame
+@runs 3
+yn-default n
+setup
+set blesscnt 0
+set luck -3
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

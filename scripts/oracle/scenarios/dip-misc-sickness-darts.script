@@ -1,0 +1,16 @@
+; dip-misc-sickness-darts: sickness poisons darts
+@turns
+@magic
+@want poison|coat|nothing
+yn-default n
+setup
+identify
+probe
+log on
+key #
+ext dip
+yn a
+yn b
+repeat 2 key s
+log off
+probe

@@ -1,0 +1,16 @@
+; dip-water-cursed-blessed-potion: cursed water on a blessed potion (H2Opotion_dip)
+@turns
+@magic
+@want glows|aura|fades|nothing|dilute|blank|Interesting
+yn-default n
+setup
+identify
+probe
+log on
+key #
+ext dip
+yn a
+yn b
+repeat 2 key s
+log off
+probe

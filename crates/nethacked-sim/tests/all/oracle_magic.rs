@@ -1,0 +1,155 @@
+//! M7a's traces (those with the `@magic` fields), each replayed by
+//! `replay_turns_from`: how far it goes and what stops it, against
+//! `tests/oracle/magic/<card>.tsv`, a file a card so that the lanes of wave 1
+//! change their own. A row is the trace, then `whole`, `stub <C function>`
+//! (a stub it entered, or a command the engine does not have) or
+//! `differs <kind>` (before any stub: a finding), then the command, from 0.
+//!
+//! A port that changes a row writes the tables anew:
+//! `BLESS_MAGIC_REPLAYS=1 cargo test -p nethacked-sim --test all oracle_magic`
+
+use std::collections::BTreeMap;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Mutex;
+
+use nethacked_sim::oracle::{self, replay_turns_from, TurnReport};
+use nethacked_sim::world::SimulationWorld;
+
+const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/oracle");
+
+/// The card of a trace, by the first word of its name.
+fn card_of(name: &str) -> &'static str {
+    let first = name.split('-').next().unwrap_or(name);
+    let cards: [(&str, &[&str]); 7] = [
+        ("S1", &["spell", "jump"]),
+        ("P1", &["pray", "angry"]),
+        ("P2", &["offer", "turn"]),
+        ("W1", &["wand", "mirror", "polypile", "detect"]),
+        ("Q1", &["potion", "dip"]),
+        ("G1", &["engrave", "marker"]),
+        ("C1", &["poly", "golem", "were"]),
+    ];
+    let found = cards.iter().find(|c| c.1.contains(&first));
+    found
+        .unwrap_or_else(|| panic!("{name}: no card for its name"))
+        .0
+}
+
+fn outcome(r: &TurnReport) -> String {
+    if let Some(d) = &r.difference {
+        return match d.stub {
+            Some(stub) => format!("stub {stub}\t{}", d.command),
+            None => format!("differs {:?}\t{}", d.kind, d.command),
+        };
+    }
+    match (r.not_ported, &r.stopped) {
+        (Some(function), _) => format!("stub {function}\t{}", r.commands - 1),
+        (None, Some(why)) => format!("unplayed {why}"),
+        (None, None) => format!("whole\t{}", r.commands),
+    }
+}
+
+/// The traces whose hero's line has the `@magic` fields.
+fn magic_traces() -> Vec<String> {
+    let files = std::fs::read_dir(format!("{ROOT}/traces")).expect("the traces");
+    let mut names: Vec<String> = files
+        .map(|e| e.expect("a file").path())
+        .filter(|p| std::fs::read_to_string(p).is_ok_and(|t| t.contains(" spells=[")))
+        .filter_map(|p| p.file_stem().map(|s| s.to_string_lossy().into_owned()))
+        .collect();
+    names.sort();
+    names
+}
+
+/// Whether the trace's script has `identify`: the debug mode's ^I before the
+/// log, whose discoveries no line of the trace tells.
+fn identifies(name: &str) -> bool {
+    let scripts = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../scripts/oracle/scenarios"
+    );
+    let stem = match name.rsplit_once('-') {
+        Some((stem, run)) if run.bytes().all(|b| b.is_ascii_digit()) => stem,
+        _ => name,
+    };
+    let script = std::fs::read_to_string(format!("{scripts}/{stem}.script"));
+    script.is_ok_and(|s| s.lines().any(|l| l.trim() == "identify"))
+}
+
+/// The types of what she carries, known without the exercise C gave before
+/// the log.
+// C: invent.c fully_identify_obj
+fn discover_pack(w: &mut SimulationWorld) {
+    for id in w.invent() {
+        if let Some(kind) = w.otyp(id) {
+            w.discover_object(kind, true, true, false);
+        }
+    }
+}
+
+fn replay(name: &str) -> TurnReport {
+    let identified = identifies(name);
+    replay_turns_from(&oracle::load(name), |w| {
+        if identified {
+            discover_pack(w);
+        }
+    })
+}
+
+/// The row of each trace, by card.
+fn replay_all(names: &[String]) -> BTreeMap<&'static str, BTreeMap<String, String>> {
+    let next = AtomicUsize::new(0);
+    let rows = Mutex::new(BTreeMap::<_, BTreeMap<_, _>>::new());
+    std::thread::scope(|s| {
+        for _ in 0..4 {
+            s.spawn(|| {
+                while let Some(name) = names.get(next.fetch_add(1, Ordering::SeqCst)) {
+                    let row = outcome(&replay(name));
+                    let mut rows = rows.lock().expect("no panic held it");
+                    rows.entry(card_of(name))
+                        .or_default()
+                        .insert(name.clone(), row);
+                }
+            });
+        }
+    });
+    rows.into_inner().expect("no panic held it")
+}
+
+#[test]
+fn every_magic_trace_replays_up_to_the_stub_its_table_names() {
+    let names = magic_traces();
+    assert!(!names.is_empty(), "no trace with the @magic fields");
+    let bless = std::env::var_os("BLESS_MAGIC_REPLAYS").is_some();
+    let mut wrong = Vec::new();
+    for (card, rows) in replay_all(&names) {
+        let path = format!("{ROOT}/magic/{card}.tsv");
+        let text: String = (rows.iter())
+            .map(|(name, row)| format!("{name}\t{row}\n"))
+            .collect();
+        if bless {
+            std::fs::write(&path, &text).expect("the table");
+            continue;
+        }
+        let want = std::fs::read_to_string(&path).unwrap_or_default();
+        let want: Vec<&str> = want.lines().collect();
+        let got: Vec<&str> = text.lines().collect();
+        wrong.extend(
+            got.iter()
+                .filter(|l| !want.contains(l))
+                .map(|l| format!("{card} now: {l}")),
+        );
+        wrong.extend(
+            want.iter()
+                .filter(|l| !got.contains(l))
+                .map(|l| format!("{card} was: {l}")),
+        );
+    }
+    let count = wrong.len();
+    wrong.truncate(40);
+    assert!(
+        wrong.is_empty(),
+        "{count} rows differ:\n{}",
+        wrong.join("\n")
+    );
+}

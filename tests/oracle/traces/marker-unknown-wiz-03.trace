@@ -1,0 +1,97 @@
+# scenario: marker-unknown-wiz-03
+# role: Wizard
+# race: human
+# gender: female
+# align: neutral
+# St: 11
+# Dx: 18
+# Co: 10
+# In: 18
+# Wi: 11
+# Ch: 7
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: marker-unknown-wiz.lua
+# debug_flags: mongen=on hunger=off
+# seed: 158452769
+# now: 1797163200
+# end-St: 11
+# end-Dx: 18
+# end-Co: 10
+# end-In: 18
+# end-Wi: 11
+# end-Ch: 7
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 4
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 100:97 159:162 161:159 162:161 166:167 167:168 168:169 169:170 170:172 172:166 173:200 174:195 175:186 176:178 177:183 178:184 179:189 180:188 181:177 182:199 183:187 184:175 185:180 186:196 187:176 188:174 189:190 190:173 191:193 192:182 193:185 194:179 195:192 196:194 199:191 200:181 201:204 202:208 203:201 204:211 205:210 207:209 208:203 209:207 210:202 211:205 297:302 298:320 299:310 300:317 301:307 302:314 303:321 304:313 305:319 306:304 307:306 308:316 309:305 310:318 312:308 313:309 314:301 315:303 316:300 317:312 318:297 319:299 320:315 321:298 323:359 324:363 325:345 326:354 327:323 328:336 329:355 330:360 332:344 334:325 335:362 336:338 337:350 338:348 339:342 341:339 342:341 343:358 344:346 345:347 346:329 347:357 348:327 349:361 350:353 351:330 352:335 353:332 354:343 355:326 356:324 357:334 358:349 359:328 360:356 361:351 362:337 363:352 366:405 367:372 368:381 369:400 370:395 371:369 372:396 373:402 374:378 375:384 376:394 377:385 378:403 379:386 380:367 381:406 382:388 384:392 385:389 386:404 387:376 388:379 389:398 390:393 391:401 392:399 393:391 394:373 395:375 396:370 397:371 398:397 399:368 400:366 401:390 402:380 403:374 404:377 405:387 406:382 410:411 411:433 412:425 413:418 414:423 415:419 416:426 417:435 418:431 419:422 420:415 421:430 422:417 423:410 424:420 425:427 426:414 427:434 428:416 429:424 430:412 431:432 432:437 433:429 434:428 435:421 437:413 446:443 457:445 479:480 480:479
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=11 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=83 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=343 umonster=343 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=343 race=260 gold=0 ux0=47 uy0=2 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=12 ublessed=0 multi=0 mon_moving=0 int=18 wis=11 dex=18 con=10 cha=7 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[] track={"cnt":0,"pnt":0,"sq":[]} spells=[[376,1,20000],[377,1,20000]] skills=[[1,1,4,0],[2,1,3,0],[3,1,3,0],[5,1,2,0],[10,1,3,0],[11,1,2,0],[15,2,4,20],[16,1,3,0],[17,1,2,0],[18,1,2,0],[21,1,3,0],[23,1,4,0],[24,1,2,0],[28,2,4,20],[29,1,3,0],[30,1,4,0],[31,2,3,20],[32,1,3,0],[33,1,4,0],[34,1,4,0],[35,1,2,0],[37,1,2,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[11,18,11,18,10,7] uhpinc=[12] ueninc=[7] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 pack=[{"o_id":80,"otyp":242,"quan":1,"spe":90,"corpsenm":-1,"owt":2,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97},{"o_id":81,"otyp":365,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":98}]
+cmd key a
+ask What do you want to use or apply? [a or ?*]
+cmd yn a
+ask What do you want to write on? [b or ?*]
+cmd yn b
+ask What type of scroll do you want to write?
+cmd line remove curse
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(8)=0 @dowrite write.c:265
+rng rn2(19)=7 @exercise attrib.c:509
+rng rnl(5)=3 @dowrite write.c:321
+msg You don't know how to write that.
+msg You write "wizard was here!" and the scroll disappears.
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=82 @moveloop_core allmain.c:360
+hero moves=2 ident=85 track={"cnt":1,"pnt":1,"sq":[[10,5]]} spells=[[376,1,19999],[377,1,19999]] pack=[{"o_id":80,"otyp":242,"quan":1,"spe":82,"corpsenm":-1,"owt":2,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97}]
+cmd key s
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=61 @moveloop_core allmain.c:360
+hero moves=3 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]} spells=[[376,1,19998],[377,1,19998]]
+cmd key s
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=89 @moveloop_core allmain.c:360
+hero moves=4 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]} spells=[[376,1,19997],[377,1,19997]]

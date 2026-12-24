@@ -1,0 +1,18 @@
+; poly-states-punished: punished, then an amorphous form
+@turns
+@magic
+@want turn|slip
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+key s
+key #
+ext polyself
+line fog cloud
+repeat 2 key s
+log off
+probe

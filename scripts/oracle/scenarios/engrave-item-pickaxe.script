@@ -1,0 +1,14 @@
+; engrave-item-pickaxe: writing with uncursed pick-axe (doengrave_sfx_item)
+@turns
+@magic
+@want write|engrave|silly|cannot|can't|scratch
+yn-default n
+setup
+probe
+log on
+key E
+yn a
+line Elbereth
+repeat 6 key s
+log off
+probe

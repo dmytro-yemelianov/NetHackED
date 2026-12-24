@@ -1,0 +1,21 @@
+; jump-by-key: #jump by a Wizard who knows the spell casts it (jump: known_spell)
+@turns
+@magic
+@want Where do you want to jump
+@role Wizard
+yn-default n
+setup
+set forget 1
+set spell jumping 20000
+set level 30
+set int 25
+probe
+log on
+key #
+ext jump
+key l
+key l
+key .
+key s
+log off
+probe

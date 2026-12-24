@@ -1,0 +1,22 @@
+; angry-zap-reflect: an angry god: zap-reflect (angrygods)
+@turns
+@magic
+@want reflects from
+@nowizard
+@endgame
+@retry 120
+yn-default n
+setup
+set blesscnt 0
+set angry 8
+set luck -5
+key W
+yn a
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

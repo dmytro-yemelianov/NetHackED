@@ -1,0 +1,18 @@
+; offer-convert-minion: sacrifice: record high: a minion may come
+@turns
+@magic
+@want conflict
+@nowizard
+@endgame
+@runs 8
+yn-default n
+setup
+set record 30
+probe
+log on
+key #
+ext offer
+yn y
+repeat 2 key s
+log off
+probe

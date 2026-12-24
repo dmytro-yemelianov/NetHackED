@@ -1,0 +1,18 @@
+; poly-control-nonsense: controlled polymorph, typed xyzzy kobold (polyself)
+@turns
+@magic
+@want never heard
+yn-default n
+setup
+identify
+key P
+yn a
+yn l
+probe
+log on
+key l
+line xyzzy
+line kobold
+repeat 3 key s
+log off
+probe

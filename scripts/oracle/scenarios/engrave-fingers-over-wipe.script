@@ -1,0 +1,15 @@
+; engrave-fingers-over-wipe: over an existing dust text, wiped out
+@turns
+@magic
+@want wipe out
+yn-default n
+setup
+probe
+log on
+key E
+yn -
+yn n
+line Elbereth
+repeat 12 key s
+log off
+probe

@@ -1,0 +1,22 @@
+; pray-pat-gift-blind: no trouble, well pleased: pat on the head, gift-blind (pleased)
+@turns
+@magic
+@want Thou hast pleased me
+@nowizard
+@endgame
+@retry 80
+yn-default n
+setup
+set blesscnt 0
+set record 20
+set luck 13
+key P
+yn a
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

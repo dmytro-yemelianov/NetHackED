@@ -1,0 +1,2 @@
+--@include mgroom
+-- were-summon: a beast form calls its kind with #monster

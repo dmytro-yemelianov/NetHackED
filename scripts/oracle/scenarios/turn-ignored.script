@@ -1,0 +1,16 @@
+; turn-ignored: turning undead: anger above 6: the god ignores
+@turns
+@magic
+@want ignore
+@role Priest
+yn-default n
+setup
+set level 14
+set angry 7
+probe
+log on
+key #
+ext turn
+repeat 4 key s
+log off
+probe

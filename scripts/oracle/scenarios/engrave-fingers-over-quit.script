@@ -1,0 +1,14 @@
+; engrave-fingers-over-quit: the add question quit
+@turns
+@magic
+@want Never mind
+yn-default n
+setup
+probe
+log on
+key E
+yn -
+yn q
+key s
+log off
+probe

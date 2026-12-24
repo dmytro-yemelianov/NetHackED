@@ -1,0 +1,2 @@
+--@include mgroom
+-- were-turn-wolf: a lycanthrope at night turns (werewolf) (you_were)

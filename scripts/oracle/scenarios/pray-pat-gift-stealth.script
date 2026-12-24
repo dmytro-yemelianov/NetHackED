@@ -1,0 +1,23 @@
+; pray-pat-gift-stealth: no trouble, well pleased: the gift of Stealth (a monk with telepathy)
+@turns
+@magic
+@want gift of Stealth
+@nowizard
+@endgame
+@role Monk
+@retry 250
+yn-default n
+setup
+set blesscnt 0
+set record 20
+set luck 13
+key e
+yn y
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

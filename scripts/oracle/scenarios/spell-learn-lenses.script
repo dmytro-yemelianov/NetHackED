@@ -1,0 +1,17 @@
+; spell-learn-lenses: a slow level 5 book read with lenses (learn: the rn2(2) of lenses)
+@turns
+@magic
+@want learn|add
+@role Wizard
+yn-default n
+setup
+set forget 1
+key P
+yn a
+probe
+log on
+key r
+yn b
+repeat 8 key s
+log off
+probe

@@ -1,0 +1,18 @@
+; potion-oil-lit: lit oil explodes (potionhit POT_OIL)
+@turns
+@magic
+@want boils|explode|flame|blaze|burn
+@runs 2
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+key t
+yn a
+yn l
+repeat 2 key s
+log off
+probe

@@ -1,0 +1,2 @@
+--@include mgroom
+-- jump-by-key: #jump by a Wizard who knows the spell casts it (jump: known_spell)

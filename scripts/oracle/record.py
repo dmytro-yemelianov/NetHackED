@@ -47,7 +47,7 @@ META = {"role": "Valkyrie", "race": "human", "gender": "female",
         "until": "", "lua": "", "cap": "200", "retry": "12", "want": "", "table": "",
         "from": "", "min": "1", "state": "", "turns": "", "calls": "",
         "pet": "none", "seed": "", "now": "", "plainlevel": "", "nowizard": "", "keep": "", "reseed": "",
-        "levels": "", "nodebug": "", "splevtype": "", "themerm": "", "themermfill": "", "endgame": ""}
+        "levels": "", "nodebug": "", "splevtype": "", "themerm": "", "themermfill": "", "endgame": "", "magic": ""}
 # the clock of every recording (`@now` chooses another): 2026-12-13 12:00 UTC.
 # Phase of the moon 1 (calendar.c phase_of_the_moon: 0 new, 4 full), not a
 # Friday 13th, day (night() is hour < 6 or > 21): the clock is fixed, so none of
@@ -126,7 +126,7 @@ def expand(name, path):
         if line.startswith("@"):
             key, _, value = line[1:].partition(" ")
             meta[key] = value.strip() or ("1" if key in ("state", "turns", "plainlevel", "nowizard", "reseed",
-                                                      "levels", "nodebug", "endgame") else "")
+                                                      "levels", "nodebug", "endgame", "magic") else "")
         else:
             items += expand_line(meta["lua"] or name, line)
     return meta, items
@@ -302,6 +302,8 @@ def run_driver(name, trace, meta, items, seed=None):
         env["NH_ORACLE_NOWIZARD"] = "1"
     if meta["endgame"]:  # O1 (M6c): the `level endgame` and `level bubbles` lines
         env["NH_ORACLE_ENDGAME"] = "1"
+    if meta["magic"]:  # O1 (M7a): spells, skills and the form in the hero's line
+        env["NH_ORACLE_MAGIC"] = "1"
     if meta["calls"]:
         env["NH_ORACLE_CALLS"] = ",".join(meta["calls"].split())
     env.update(levels.env(meta))
@@ -390,6 +392,8 @@ def read_probe(lines):
         if m := re.search(r"You are (\w+) <", text):
             if m.group(1).capitalize() in ENCUMBRANCE:
                 state["encumbrance"] = m.group(1).capitalize()
+    if any(re.search(r"hit di(ce|e)\b", ln) for ln in lines):
+        state.setdefault("exp", "0")  # a polymorphed hero's ^X tells no experience
     missing = [k for k in STATE if k not in state]
     if missing:
         raise RecordError(f"probe did not give {', '.join(missing)}")

@@ -1,0 +1,17 @@
+; dip-poly-blessed-stack: blessed polymorph into a stack of darts
+@turns
+@magic
+@want change|Nothing|nothing|form| - 
+@runs 3
+yn-default n
+setup
+identify
+probe
+log on
+key #
+ext dip
+yn a
+yn b
+repeat 2 key s
+log off
+probe

@@ -1,0 +1,22 @@
+; pray-curse-shield: the worst cursed item is a shield (worst_cursed_item)
+@turns
+@magic
+@want glow|amber|aura
+@nowizard
+@endgame
+@retry 60
+yn-default n
+setup
+set blesscnt 0
+key W
+yn a
+set record 10
+set luck 10
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

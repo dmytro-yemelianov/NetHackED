@@ -1,0 +1,17 @@
+; marker-sp-book-descr: writing "parchment" (dowrite)
+@turns
+@magic
+@want information|such
+@role Wizard
+@runs 3
+yn-default n
+setup
+probe
+log on
+key a
+yn a
+yn b
+line parchment
+repeat 2 key s
+log off
+probe

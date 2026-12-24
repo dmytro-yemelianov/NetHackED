@@ -1,0 +1,2 @@
+--@include mgroom
+-- pray-strangled-intrinsic: praying while strangling (fix_worst_trouble)

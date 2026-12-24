@@ -3,9 +3,10 @@
 //! (scripts/oracle/oraclestate.h `orc_endgame`).
 
 use nethacked_dungeon::Bubble;
-use nethacked_types::BranchId;
+use nethacked_types::{Alignment, BranchId};
 use serde_json::Value;
 
+use super::hero_state::align_of;
 use super::loader::int;
 use super::state::StateLine;
 use crate::mkmaze::bubbles::squares_of;
@@ -13,9 +14,9 @@ use crate::world::SimulationWorld;
 
 /// `level endgame`: the tune, `u.uevent`, `u.udg_cnt`, `u.ublesscnt` and the
 /// pets of the conduct.
-// not modelled: a converted hero's `u.ualignbase` (M7). The
-// loader leaves `Conflict` to the hero's line and `inv_pos` to the traps.
-pub(super) fn endgame_line(w: &mut SimulationWorld, line: &StateLine) {
+/// The `u.ualignbase` it tells comes back: the loader keeps it past the
+/// hero's `align`. The loader leaves `Conflict` to the hero's line and `inv_pos` to the traps.
+pub(super) fn endgame_line(w: &mut SimulationWorld, line: &StateLine) -> Option<[Alignment; 2]> {
     let n = |k: &str| int(&line.fields, k);
     if let Some(tune) = line.fields.get("tune").and_then(Value::as_str) {
         w.dungeon.tune = tune.to_string();
@@ -28,6 +29,11 @@ pub(super) fn endgame_line(w: &mut SimulationWorld, line: &StateLine) {
     w.gods.ublesscnt = n("ublesscnt") as i32;
     w.gods.ugangr = n("ugangr") as i32;
     w.conducts.pets = n("pets") as u32;
+    let base = line.fields.get("alignbase").and_then(Value::as_str)?;
+    let (current, original) = base.split_once(',')?;
+    let base = [current, original].map(|a| align_of(a.parse().unwrap_or(0)));
+    w.gods.ualignbase = base;
+    Some(base)
 }
 
 /// `level begin` of a Plane: the hero is there, and not on a level of the main dungeon as the

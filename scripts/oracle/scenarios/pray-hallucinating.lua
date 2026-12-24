@@ -1,0 +1,2 @@
+--@include mgroom
+-- pray-hallucinating: praying while hallucinating (fix_worst_trouble)

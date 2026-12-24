@@ -1,0 +1,16 @@
+; turn-ghost: turning undead: a ghost: flees, is destroyed or resists (maybe_turn_mon_iter)
+@turns
+@magic
+@want Calling upon
+@role Priest
+@runs 4
+yn-default n
+setup
+set level 14
+probe
+log on
+key #
+ext turn
+repeat 4 key s
+log off
+probe

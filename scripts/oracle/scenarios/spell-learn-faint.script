@@ -1,0 +1,27 @@
+; spell-learn-faint: a book read four times is blank at the fifth (learn: faded to blank)
+@turns
+@magic
+@want too faint to be read
+@role Wizard
+yn-default n
+setup
+set forget 1
+key r
+yn a
+key r
+yn a
+yn y
+key r
+yn a
+yn y
+key r
+yn a
+yn y
+set spell force_bolt 100
+probe
+log on
+key r
+yn a
+repeat 3 key s
+log off
+probe

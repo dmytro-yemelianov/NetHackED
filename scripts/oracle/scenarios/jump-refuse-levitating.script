@@ -1,0 +1,23 @@
+; jump-refuse-levitating: no traction while levitating (jump refusals, physical and magic)
+@turns
+@magic
+@want traction|flail
+@role Knight
+yn-default n
+setup
+set forget 1
+set spell jumping 20000
+set level 30
+key #
+ext wizintrinsic
+pickrow levitating
+probe
+log on
+key #
+ext jump
+key #
+ext wizcast
+pickrow jumping
+key s
+log off
+probe

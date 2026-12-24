@@ -1,0 +1,17 @@
+; marker-sp-blankpaper: writing "blank paper" (dowrite)
+@turns
+@magic
+@want obscene
+@role Wizard
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn b
+line blank paper
+repeat 2 key s
+log off
+probe

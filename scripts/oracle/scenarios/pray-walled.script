@@ -1,0 +1,18 @@
+; pray-walled: sealed in rock (TROUBLE_STUCK_IN_WALL)
+@turns
+@magic
+@want walls|surroundings|feel
+@nowizard
+@endgame
+yn-default n
+setup
+set blesscnt 0
+set luck 10
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

@@ -1,0 +1,22 @@
+; pray-pat-weapon-cursed: no trouble, well pleased: pat on the head, weapon-cursed (pleased)
+@turns
+@magic
+@want amber
+@nowizard
+@endgame
+@retry 80
+yn-default n
+setup
+set blesscnt 0
+set record 20
+set luck 13
+key w
+yn a
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

@@ -1,0 +1,2 @@
+--@include mgroom
+-- poly-revert-armor: back to human with a welded or worn thing

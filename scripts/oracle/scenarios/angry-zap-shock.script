@@ -1,0 +1,23 @@
+; angry-zap-shock: an angry god: zap-shock (angrygods)
+@turns
+@magic
+@want seems not to affect
+@nowizard
+@endgame
+@retry 120
+yn-default n
+setup
+set blesscnt 0
+set angry 8
+set luck -5
+key P
+yn a
+yn l
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

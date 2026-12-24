@@ -1,0 +1,14 @@
+; engrave-fingers: the plain E command with fingers (doengrave)
+@turns
+@magic
+@want You write in the dust
+yn-default n
+setup
+probe
+log on
+key E
+yn -
+line Elbereth
+repeat 12 key s
+log off
+probe

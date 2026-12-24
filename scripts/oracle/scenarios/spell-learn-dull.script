@@ -1,0 +1,39 @@
+; spell-learn-dull: dull books put the reader to sleep (study_book: dull); the seed gives a dull appearance
+@turns
+@magic
+@want so dull
+@role Wizard
+@retry 60
+yn-default y
+setup
+set forget 1
+set wis 3
+set int 18
+probe
+log on
+key r
+yn a
+repeat 2 key s
+key r
+yn b
+repeat 2 key s
+key r
+yn c
+repeat 2 key s
+key r
+yn d
+repeat 2 key s
+key r
+yn e
+repeat 2 key s
+key r
+yn f
+repeat 2 key s
+key r
+yn g
+repeat 2 key s
+key r
+yn h
+repeat 2 key s
+log off
+probe

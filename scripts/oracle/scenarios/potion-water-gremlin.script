@@ -1,0 +1,16 @@
+; potion-water-gremlin: water splits a gremlin (potionhit POT_WATER)
+@turns
+@magic
+@want multiplies|split|crash
+@runs 3
+yn-default n
+setup
+identify
+probe
+log on
+key t
+yn a
+yn l
+repeat 2 key s
+log off
+probe

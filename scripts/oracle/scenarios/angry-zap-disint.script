@@ -1,0 +1,28 @@
+; angry-zap-disint: an angry god: zap-disint (angrygods)
+@turns
+@magic
+@want bask in its
+@nowizard
+@endgame
+@retry 120
+yn-default n
+setup
+set blesscnt 0
+set angry 8
+set luck -5
+key W
+yn a
+key #
+ext wizintrinsic
+pickrow shock resistance
+key #
+ext wizintrinsic
+pickrow disintegration resistance
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

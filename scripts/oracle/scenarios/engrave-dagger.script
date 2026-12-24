@@ -1,0 +1,15 @@
+; engrave-dagger: a dagger, long text: dulls the blade (engrave occupation)
+@turns
+@magic
+@want You engrave|engraving
+yn-default n
+setup
+identify
+probe
+log on
+key E
+yn a
+line the quick brown fox jumps over the lazy dog and runs on and on
+repeat 40 key s
+log off
+probe

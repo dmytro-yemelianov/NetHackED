@@ -1,0 +1,20 @@
+; potion-saddle: a potion may strike the saddle
+@turns
+@magic
+@want saddle
+@retry 120
+yn-default n
+setup
+identify
+monset pony tame 1
+key a
+yn b
+yn l
+probe
+log on
+key t
+yn a
+yn l
+repeat 2 key s
+log off
+probe

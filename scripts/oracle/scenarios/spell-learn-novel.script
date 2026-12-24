@@ -1,0 +1,17 @@
+; spell-learn-novel: a novel (study_book: SPE_NOVEL)
+@turns
+@magic
+@want .
+@role Wizard
+yn-default n
+setup
+probe
+log on
+key r
+yn a
+repeat 2 key s
+key r
+yn a
+repeat 2 key s
+log off
+probe

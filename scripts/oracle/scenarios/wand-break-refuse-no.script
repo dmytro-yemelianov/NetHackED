@@ -1,0 +1,14 @@
+; wand-break-refuse-no: declined at the question
+@turns
+@magic
+@want Are you|break
+yn-default n
+setup
+probe
+log on
+key a
+yn a
+yn n
+key s
+log off
+probe

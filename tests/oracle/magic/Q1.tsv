@@ -1,0 +1,437 @@
+dip-floor-fountain-01	whole	3
+dip-floor-fountain-02	differs Draw	0
+dip-floor-fountain-03	whole	3
+dip-floor-fountain-hands-01	differs Draw	0
+dip-floor-fountain-hands-02	differs Draw	0
+dip-floor-fountain-hands-03	differs Draw	0
+dip-floor-fountain-no	differs Message	0
+dip-floor-pool-acid-01	whole	3
+dip-floor-pool-acid-02	whole	3
+dip-floor-pool-acid-03	whole	3
+dip-floor-pool-dagger-01	whole	3
+dip-floor-pool-dagger-02	whole	3
+dip-floor-pool-dagger-03	whole	3
+dip-floor-pool-gloves-01	whole	3
+dip-floor-pool-gloves-02	whole	3
+dip-floor-pool-gloves-03	whole	3
+dip-floor-pool-hands-01	differs Draw	0
+dip-floor-pool-hands-02	differs Draw	0
+dip-floor-pool-hands-03	differs Draw	0
+dip-floor-pool-no	stub potion_dip	0
+dip-floor-sink-01	whole	3
+dip-floor-sink-02	whole	3
+dip-floor-sink-03	whole	3
+dip-floor-sink-hands-01	differs Draw	0
+dip-floor-sink-hands-02	differs Draw	0
+dip-floor-sink-hands-03	differs Draw	0
+dip-floor-sink-no	differs Message	0
+dip-into-dagger	differs Draw	0
+dip-into-darts	differs Draw	0
+dip-into-healing	differs Draw	0
+dip-lit-lamp-into-oil-01	stub potion_dip	0
+dip-lit-lamp-into-oil-02	stub potion_dip	0
+dip-lit-lamp-into-oil-03	stub potion_dip	0
+dip-misc-acid-dagger	stub potion_dip	0
+dip-misc-amethyst-booze	stub potion_dip	0
+dip-misc-blind	differs Message	0
+dip-misc-extra-poisoned	stub potion_dip	0
+dip-misc-healing-poisoned	stub potion_dip	0
+dip-misc-horn-blindness	stub potion_dip	0
+dip-misc-horn-sickness	stub potion_dip	0
+dip-misc-lichen-01	stub potion_dip	0
+dip-misc-lichen-02	stub potion_dip	0
+dip-misc-lichen-03	stub potion_dip	0
+dip-misc-nothing	stub potion_dip	0
+dip-misc-oil-cursed	stub potion_dip	0
+dip-misc-oil-dagger	stub potion_dip	0
+dip-misc-oil-lamp	stub potion_dip	0
+dip-misc-oil-lit-lamp-01	differs Draw	0
+dip-misc-oil-lit-lamp-02	differs Draw	0
+dip-misc-oil-magic-lamp	stub potion_dip	0
+dip-misc-oil-rusty	stub potion_dip	0
+dip-misc-self	stub potion_dip	0
+dip-misc-sickness-darts	stub potion_dip	0
+dip-misc-towel	differs Draw	0
+dip-mix-acid-explode	stub potion_dip	0
+dip-mix-acid-healing-01	stub potion_dip	0
+dip-mix-acid-healing-02	stub potion_dip	0
+dip-mix-acid-healing-03	stub potion_dip	0
+dip-mix-big-01	stub potion_dip	0
+dip-mix-big-02	stub potion_dip	0
+dip-mix-big-03	stub potion_dip	0
+dip-mix-big-04	stub potion_dip	0
+dip-mix-blindness-paralysis-01	stub potion_dip	0
+dip-mix-blindness-paralysis-02	stub potion_dip	0
+dip-mix-blindness-paralysis-03	stub potion_dip	0
+dip-mix-booze-healing-01	stub potion_dip	0
+dip-mix-booze-healing-02	stub potion_dip	0
+dip-mix-booze-healing-03	stub potion_dip	0
+dip-mix-confusion-enlightenment-01	stub potion_dip	0
+dip-mix-confusion-enlightenment-02	stub potion_dip	0
+dip-mix-confusion-enlightenment-03	stub potion_dip	0
+dip-mix-cursed	stub potion_dip	0
+dip-mix-enlightenment-levitation-01	stub potion_dip	0
+dip-mix-enlightenment-levitation-02	stub potion_dip	0
+dip-mix-enlightenment-levitation-03	stub potion_dip	0
+dip-mix-extra-healing-gain-energy-01	stub potion_dip	0
+dip-mix-extra-healing-gain-energy-02	stub potion_dip	0
+dip-mix-extra-healing-gain-energy-03	stub potion_dip	0
+dip-mix-fruit-juice-enlightenment-01	stub potion_dip	0
+dip-mix-fruit-juice-enlightenment-02	stub potion_dip	0
+dip-mix-fruit-juice-enlightenment-03	stub potion_dip	0
+dip-mix-fruit-juice-sickness-01	stub potion_dip	0
+dip-mix-fruit-juice-sickness-02	stub potion_dip	0
+dip-mix-fruit-juice-sickness-03	stub potion_dip	0
+dip-mix-fruit-juice-speed-01	stub potion_dip	0
+dip-mix-fruit-juice-speed-02	stub potion_dip	0
+dip-mix-fruit-juice-speed-03	stub potion_dip	0
+dip-mix-full-healing-gain-level-01	stub potion_dip	0
+dip-mix-full-healing-gain-level-02	stub potion_dip	0
+dip-mix-full-healing-gain-level-03	stub potion_dip	0
+dip-mix-gain-energy-healing-01	stub potion_dip	0
+dip-mix-gain-energy-healing-02	stub potion_dip	0
+dip-mix-gain-energy-healing-03	stub potion_dip	0
+dip-mix-gain-level-confusion-01	stub potion_dip	0
+dip-mix-gain-level-confusion-02	stub potion_dip	0
+dip-mix-gain-level-confusion-03	stub potion_dip	0
+dip-mix-healing-gain-level-01	stub potion_dip	0
+dip-mix-healing-gain-level-02	stub potion_dip	0
+dip-mix-healing-gain-level-03	stub potion_dip	0
+dip-mix-healing-speed-01	stub potion_dip	0
+dip-mix-healing-speed-02	stub potion_dip	0
+dip-mix-healing-speed-03	stub potion_dip	0
+dip-mix-levitation-gain-level-01	stub potion_dip	0
+dip-mix-levitation-gain-level-02	stub potion_dip	0
+dip-mix-levitation-gain-level-03	stub potion_dip	0
+dip-mix-many-01	stub potion_dip	0
+dip-mix-many-02	stub potion_dip	0
+dip-mix-many-03	stub potion_dip	0
+dip-mix-many-04	stub potion_dip	0
+dip-mix-oil-healing-01	stub potion_dip	0
+dip-mix-oil-healing-02	stub potion_dip	0
+dip-mix-oil-healing-03	stub potion_dip	0
+dip-mix-same	stub potion_dip	0
+dip-mix-sickness-full-healing-01	stub potion_dip	0
+dip-mix-sickness-full-healing-02	stub potion_dip	0
+dip-mix-sickness-full-healing-03	stub potion_dip	0
+dip-mix-sleeping-speed-01	stub potion_dip	0
+dip-mix-sleeping-speed-02	stub potion_dip	0
+dip-mix-sleeping-speed-03	stub potion_dip	0
+dip-mix-speed-booze-01	stub potion_dip	0
+dip-mix-speed-booze-02	stub potion_dip	0
+dip-mix-speed-booze-03	stub potion_dip	0
+dip-po-amulet-worn-01	stub potion_dip	0
+dip-po-amulet-worn-02	stub potion_dip	0
+dip-po-amulet-worn-03	stub potion_dip	0
+dip-po-amulet-worn-04	stub potion_dip	0
+dip-po-amulet-worn-05	stub potion_dip	0
+dip-po-bag-01	stub potion_dip	0
+dip-po-bag-02	stub potion_dip	0
+dip-po-bag-03	stub potion_dip	0
+dip-po-bag-04	stub potion_dip	0
+dip-po-bag-05	stub potion_dip	0
+dip-po-book-poly-01	stub potion_dip	0
+dip-po-book-poly-02	stub potion_dip	0
+dip-po-book-poly-03	stub potion_dip	0
+dip-po-book-poly-04	stub potion_dip	0
+dip-po-book-poly-05	stub potion_dip	0
+dip-po-book-studied-01	stub potion_dip	0
+dip-po-book-studied-02	stub potion_dip	0
+dip-po-book-studied-03	stub potion_dip	0
+dip-po-book-studied-04	stub potion_dip	0
+dip-po-book-studied-05	stub potion_dip	0
+dip-po-boulder-01	stub potion_dip	0
+dip-po-boulder-02	stub potion_dip	0
+dip-po-boulder-03	stub potion_dip	0
+dip-po-boulder-04	stub potion_dip	0
+dip-po-boulder-05	stub potion_dip	0
+dip-po-box-01	stub potion_dip	0
+dip-po-box-02	stub potion_dip	0
+dip-po-box-03	stub potion_dip	0
+dip-po-box-04	stub potion_dip	0
+dip-po-box-05	stub potion_dip	0
+dip-po-cloak-worn-01	stub potion_dip	0
+dip-po-cloak-worn-02	stub potion_dip	0
+dip-po-cloak-worn-03	stub potion_dip	0
+dip-po-cloak-worn-04	stub potion_dip	0
+dip-po-cloak-worn-05	stub potion_dip	0
+dip-po-egg-01	stub potion_dip	0
+dip-po-egg-02	stub potion_dip	0
+dip-po-egg-03	stub potion_dip	0
+dip-po-egg-04	stub potion_dip	0
+dip-po-egg-05	stub potion_dip	0
+dip-po-figurine-01	stub potion_dip	0
+dip-po-figurine-02	stub potion_dip	0
+dip-po-figurine-03	stub potion_dip	0
+dip-po-figurine-04	stub potion_dip	0
+dip-po-figurine-05	stub potion_dip	0
+dip-po-gloves-worn-01	stub potion_dip	0
+dip-po-gloves-worn-02	stub potion_dip	0
+dip-po-gloves-worn-03	stub potion_dip	0
+dip-po-gloves-worn-04	stub potion_dip	0
+dip-po-gloves-worn-05	stub potion_dip	0
+dip-po-leash-01	stub potion_dip	0
+dip-po-leash-02	stub potion_dip	0
+dip-po-leash-03	stub potion_dip	0
+dip-po-leash-04	stub potion_dip	0
+dip-po-leash-05	stub potion_dip	0
+dip-po-magic-lamp-01	stub potion_dip	0
+dip-po-magic-lamp-02	stub potion_dip	0
+dip-po-magic-lamp-03	stub potion_dip	0
+dip-po-magic-lamp-04	stub potion_dip	0
+dip-po-magic-lamp-05	stub potion_dip	0
+dip-po-oil-01	stub potion_dip	0
+dip-po-oil-02	stub potion_dip	0
+dip-po-oil-03	stub potion_dip	0
+dip-po-oil-04	stub potion_dip	0
+dip-po-oil-05	stub potion_dip	0
+dip-po-poisoned-01	stub potion_dip	0
+dip-po-poisoned-02	stub potion_dip	0
+dip-po-poisoned-03	stub potion_dip	0
+dip-po-poisoned-04	stub potion_dip	0
+dip-po-poisoned-05	stub potion_dip	0
+dip-po-ring-worn-01	stub potion_dip	0
+dip-po-ring-worn-02	stub potion_dip	0
+dip-po-ring-worn-03	stub potion_dip	0
+dip-po-ring-worn-04	stub potion_dip	0
+dip-po-ring-worn-05	stub potion_dip	0
+dip-po-wand-01	stub potion_dip	0
+dip-po-wand-02	stub potion_dip	0
+dip-po-wand-03	stub potion_dip	0
+dip-po-wand-04	stub potion_dip	0
+dip-po-wand-05	stub potion_dip	0
+dip-po-wielded-01	stub potion_dip	0
+dip-po-wielded-02	stub potion_dip	0
+dip-po-wielded-03	stub potion_dip	0
+dip-po-wielded-04	stub potion_dip	0
+dip-po-wielded-05	stub potion_dip	0
+dip-poly-blessed-potion-01	stub potion_dip	0
+dip-poly-blessed-potion-02	stub potion_dip	0
+dip-poly-blessed-potion-03	stub potion_dip	0
+dip-poly-blessed-ring-01	stub potion_dip	0
+dip-poly-blessed-ring-02	stub potion_dip	0
+dip-poly-blessed-ring-03	stub potion_dip	0
+dip-poly-blessed-stack-01	stub potion_dip	0
+dip-poly-blessed-stack-02	stub potion_dip	0
+dip-poly-blessed-stack-03	stub potion_dip	0
+dip-poly-uncursed-potion-01	stub potion_dip	0
+dip-poly-uncursed-potion-02	stub potion_dip	0
+dip-poly-uncursed-potion-03	stub potion_dip	0
+dip-poly-uncursed-ring-01	stub potion_dip	0
+dip-poly-uncursed-ring-02	stub potion_dip	0
+dip-poly-uncursed-ring-03	stub potion_dip	0
+dip-poly-uncursed-stack-01	stub potion_dip	0
+dip-poly-uncursed-stack-02	stub potion_dip	0
+dip-poly-uncursed-stack-03	stub potion_dip	0
+dip-poly-unpolyable	stub potion_dip	0
+dip-poly-water-01	stub potion_dip	0
+dip-poly-water-02	stub potion_dip	0
+dip-poly-weapon-01	stub potion_dip	0
+dip-poly-weapon-02	stub potion_dip	0
+dip-poly-weapon-03	stub potion_dip	0
+dip-poly-weapon-04	stub potion_dip	0
+dip-water-blessed-blessed-dagger	whole	3
+dip-water-blessed-blessed-potion	whole	3
+dip-water-blessed-blessed-scroll	whole	3
+dip-water-blessed-cursed-dagger	differs Message	0
+dip-water-blessed-cursed-potion	differs Message	0
+dip-water-blessed-cursed-scroll	differs Message	0
+dip-water-blessed-uncursed-dagger	differs Hero	0
+dip-water-blessed-uncursed-potion	differs Hero	0
+dip-water-blessed-uncursed-scroll	differs Hero	0
+dip-water-cursed-blessed-dagger	differs Message	0
+dip-water-cursed-blessed-potion	differs Message	0
+dip-water-cursed-blessed-scroll	differs Message	0
+dip-water-cursed-cursed-dagger	whole	3
+dip-water-cursed-cursed-potion	whole	3
+dip-water-cursed-cursed-scroll	whole	3
+dip-water-cursed-uncursed-dagger	differs Hero	0
+dip-water-cursed-uncursed-potion	differs Hero	0
+dip-water-cursed-uncursed-scroll	differs Hero	0
+dip-water-diluted	differs Message	0
+dip-water-plain-book	differs Message	0
+dip-water-plain-dagger	differs Message	0
+dip-water-plain-potion	differs Hero	0
+dip-water-plain-scroll	differs Message	0
+potion-breathe-gremlin	differs Draw	0
+potion-breathe-restore	differs Draw	0
+potion-breathe-restore-cursed	differs Draw	0
+potion-breathe-were-blessed-werejackal-01	differs Draw	0
+potion-breathe-were-blessed-werejackal-02	differs Draw	0
+potion-breathe-were-blessed-werejackal-03	differs Draw	0
+potion-breathe-were-blessed-werewolf-01	differs Draw	0
+potion-breathe-were-blessed-werewolf-02	differs Draw	0
+potion-breathe-were-blessed-werewolf-03	differs Draw	0
+potion-breathe-were-cursed-werejackal-01	differs Draw	0
+potion-breathe-were-cursed-werejackal-02	differs Draw	0
+potion-breathe-were-cursed-werejackal-03	differs Draw	0
+potion-breathe-were-cursed-werewolf-01	differs Draw	0
+potion-breathe-were-cursed-werewolf-02	differs Draw	0
+potion-breathe-were-cursed-werewolf-03	differs Draw	0
+potion-hit-acid-01	differs Draw	0
+potion-hit-acid-02	differs Draw	0
+potion-hit-blessed-confusion-01	differs Draw	0
+potion-hit-blessed-confusion-02	differs Draw	0
+potion-hit-blessed-healing-01	differs Draw	0
+potion-hit-blessed-healing-02	differs Draw	0
+potion-hit-blessed-polymorph-01	differs Draw	0
+potion-hit-blessed-polymorph-02	differs Draw	0
+potion-hit-blessed-polymorph-far-01	whole	3
+potion-hit-blessed-polymorph-far-02	differs Draw	0
+potion-hit-blindness-01	differs Draw	0
+potion-hit-blindness-02	differs Draw	0
+potion-hit-booze-01	differs Draw	0
+potion-hit-booze-02	differs Draw	0
+potion-hit-confusion-01	differs Draw	0
+potion-hit-confusion-02	differs Draw	0
+potion-hit-cursed-gain-ability-01	differs Message	0
+potion-hit-cursed-gain-ability-02	differs Message	0
+potion-hit-cursed-healing-01	differs Draw	0
+potion-hit-cursed-healing-02	differs Draw	0
+potion-hit-cursed-restore-ability-01	differs Message	0
+potion-hit-cursed-restore-ability-02	differs Draw	0
+potion-hit-cursed-speed-01	differs Draw	0
+potion-hit-cursed-speed-02	differs Draw	0
+potion-hit-down	differs Draw	0
+potion-hit-enlightenment-01	differs Draw	0
+potion-hit-enlightenment-02	differs Draw	0
+potion-hit-extra-healing-01	differs Draw	0
+potion-hit-extra-healing-02	differs Draw	0
+potion-hit-far-acid-01	differs Draw	0
+potion-hit-far-acid-02	differs Draw	0
+potion-hit-far-blindness-01	differs Draw	0
+potion-hit-far-blindness-02	whole	3
+potion-hit-far-booze-01	differs Draw	0
+potion-hit-far-booze-02	differs Draw	0
+potion-hit-far-confusion-01	whole	3
+potion-hit-far-confusion-02	differs Draw	0
+potion-hit-far-enlightenment-01	whole	3
+potion-hit-far-enlightenment-02	differs Draw	0
+potion-hit-far-extra-healing-01	whole	3
+potion-hit-far-extra-healing-02	differs Draw	0
+potion-hit-far-fruit-juice-01	differs Draw	0
+potion-hit-far-fruit-juice-02	differs Draw	0
+potion-hit-far-full-healing-01	differs Draw	0
+potion-hit-far-full-healing-02	whole	3
+potion-hit-far-gain-ability-01	whole	3
+potion-hit-far-gain-ability-02	whole	3
+potion-hit-far-gain-energy-01	differs Draw	0
+potion-hit-far-gain-energy-02	whole	3
+potion-hit-far-gain-level-01	differs Draw	0
+potion-hit-far-gain-level-02	differs Draw	0
+potion-hit-far-hallucination-01	differs Draw	0
+potion-hit-far-hallucination-02	whole	3
+potion-hit-far-healing-01	whole	3
+potion-hit-far-healing-02	differs Draw	0
+potion-hit-far-invisibility-01	differs Draw	0
+potion-hit-far-invisibility-02	whole	3
+potion-hit-far-levitation-01	differs Draw	0
+potion-hit-far-levitation-02	whole	3
+potion-hit-far-monster-detection-01	differs Draw	0
+potion-hit-far-monster-detection-02	whole	3
+potion-hit-far-object-detection-01	differs Draw	0
+potion-hit-far-object-detection-02	differs Draw	0
+potion-hit-far-oil-01	differs Draw	0
+potion-hit-far-oil-02	differs Draw	1
+potion-hit-far-paralysis-01	whole	3
+potion-hit-far-paralysis-02	differs Draw	0
+potion-hit-far-polymorph-01	differs Draw	0
+potion-hit-far-polymorph-02	differs Draw	0
+potion-hit-far-restore-ability-01	differs Draw	0
+potion-hit-far-restore-ability-02	differs Draw	0
+potion-hit-far-see-invisible-01	differs Draw	0
+potion-hit-far-see-invisible-02	whole	3
+potion-hit-far-sickness-01	whole	3
+potion-hit-far-sickness-02	whole	3
+potion-hit-far-sleeping-01	differs Draw	0
+potion-hit-far-sleeping-02	whole	3
+potion-hit-far-speed-01	whole	3
+potion-hit-far-speed-02	whole	3
+potion-hit-fruit-juice-01	differs Draw	0
+potion-hit-fruit-juice-02	differs Draw	0
+potion-hit-full-healing-01	differs Draw	0
+potion-hit-full-healing-02	differs Draw	0
+potion-hit-gain-ability-01	differs Draw	0
+potion-hit-gain-ability-02	differs Draw	0
+potion-hit-gain-energy-01	differs Draw	0
+potion-hit-gain-energy-02	differs Draw	0
+potion-hit-gain-level-01	differs Draw	0
+potion-hit-gain-level-02	whole	3
+potion-hit-hallucination-01	differs Message	0
+potion-hit-hallucination-02	differs Draw	0
+potion-hit-healing-01	differs Draw	0
+potion-hit-healing-02	differs Draw	0
+potion-hit-invisibility-01	differs Draw	0
+potion-hit-invisibility-02	differs Draw	0
+potion-hit-levitation-01	whole	3
+potion-hit-levitation-02	whole	3
+potion-hit-monster-detection-01	differs Draw	0
+potion-hit-monster-detection-02	differs Draw	0
+potion-hit-object-detection-01	whole	3
+potion-hit-object-detection-02	differs Draw	0
+potion-hit-oil-01	differs Draw	0
+potion-hit-oil-02	whole	3
+potion-hit-paralysis-01	differs Draw	0
+potion-hit-paralysis-02	differs Draw	0
+potion-hit-polymorph-01	differs Draw	0
+potion-hit-polymorph-02	differs Draw	0
+potion-hit-restore-ability-01	differs Draw	0
+potion-hit-restore-ability-02	differs Draw	0
+potion-hit-see-invisible-01	whole	3
+potion-hit-see-invisible-02	differs Draw	0
+potion-hit-self-01	differs Draw	0
+potion-hit-self-02	differs Draw	0
+potion-hit-sickness-01	differs Draw	0
+potion-hit-sickness-02	differs Draw	0
+potion-hit-sleeping-01	differs Draw	0
+potion-hit-sleeping-02	differs Draw	0
+potion-hit-speed-01	differs Draw	0
+potion-hit-speed-02	differs Draw	0
+potion-oil-lit-01	differs Draw	0
+potion-oil-lit-02	differs Draw	0
+potion-para-down-01	differs Draw	0
+potion-para-down-02	differs Draw	0
+potion-para-down-03	differs Draw	0
+potion-para-near-01	differs Draw	0
+potion-para-near-02	differs Draw	0
+potion-para-near-03	differs Draw	0
+potion-quaff-polymorph-blessed-01	differs Draw	0
+potion-quaff-polymorph-blessed-02	differs Draw	0
+potion-quaff-polymorph-blessed-03	differs Draw	0
+potion-quaff-polymorph-blessed-04	differs Draw	0
+potion-quaff-polymorph-uncursed-01	differs Draw	0
+potion-quaff-polymorph-uncursed-02	differs Draw	0
+potion-quaff-polymorph-uncursed-03	differs Draw	0
+potion-quaff-polymorph-uncursed-04	differs Draw	0
+potion-saddle	differs Draw	0
+potion-saddle-water	differs Draw	0
+potion-water-golem-01	differs Draw	0
+potion-water-golem-02	differs Draw	0
+potion-water-golem-03	differs Draw	0
+potion-water-gremlin-01	differs Draw	0
+potion-water-gremlin-02	differs Draw	0
+potion-water-gremlin-03	differs Draw	0
+potion-water-holy-demon-01	differs Draw	0
+potion-water-holy-demon-02	differs Draw	0
+potion-water-holy-demon-03	differs Draw	0
+potion-water-holy-peaceful-01	differs Draw	0
+potion-water-holy-peaceful-02	differs Draw	0
+potion-water-holy-peaceful-03	differs Draw	0
+potion-water-holy-vampire-01	differs Draw	0
+potion-water-holy-vampire-02	differs Draw	0
+potion-water-holy-vampire-03	differs Draw	0
+potion-water-holy-were-01	whole	3
+potion-water-holy-were-02	whole	3
+potion-water-holy-were-03	differs Draw	0
+potion-water-holy-zombie-01	differs Draw	0
+potion-water-holy-zombie-02	differs Draw	0
+potion-water-holy-zombie-03	differs Draw	0
+potion-water-plain-01	differs Draw	0
+potion-water-plain-02	differs Draw	0
+potion-water-plain-03	differs Draw	0
+potion-water-unholy-vampire-01	differs Draw	0
+potion-water-unholy-vampire-02	differs Draw	0
+potion-water-unholy-vampire-03	differs Draw	0
+potion-water-unholy-were-01	differs Draw	0
+potion-water-unholy-were-02	differs Draw	0
+potion-water-unholy-were-03	differs Draw	0

@@ -1,0 +1,18 @@
+; marker-book-unknown: writing fireball (dowrite)
+@turns
+@magic
+@want spellbook|fail|know
+@role Wizard
+@runs 4
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn b
+line fireball
+repeat 2 key s
+log off
+probe

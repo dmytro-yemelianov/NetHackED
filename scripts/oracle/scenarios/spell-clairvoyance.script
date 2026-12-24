@@ -1,0 +1,18 @@
+; spell-clairvoyance: clairvoyance, Basic (do_vicinity_map, show_map_spot)
+@turns
+@magic
+@want .
+@role Wizard
+yn-default n
+setup
+set forget 1
+set spell clairvoyance 20000
+set level 30
+set int 25
+probe
+log on
+key Z
+pick a
+key s
+log off
+probe

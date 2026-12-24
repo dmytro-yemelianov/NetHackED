@@ -1,0 +1,121 @@
+# scenario: angry-zap-armor
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18
+# Dx: 14
+# Co: 17
+# In: 9
+# Wi: 8
+# Ch: 9
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 5
+# luck: -5
+# encumbrance: Unencumbered
+# setup: angry-zap-armor.lua
+# debug_flags: mongen=on hunger=off
+# seed: 2718903359
+# now: 1797163200
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 99:100 100:99 146:149 149:146 160:161 161:162 162:160 166:170 167:168 168:166 170:171 171:172 172:167 173:179 174:183 175:181 176:199 177:182 178:176 179:175 180:173 181:187 182:191 183:196 184:189 185:177 186:193 187:190 188:194 189:192 190:195 191:178 192:186 193:185 194:184 195:200 196:198 197:180 198:174 199:197 200:188 201:203 202:211 203:205 204:202 205:204 208:209 209:210 210:208 211:201 297:321 298:318 299:315 300:311 301:302 302:309 303:301 304:308 305:317 306:305 307:319 308:314 309:320 310:297 311:310 312:304 313:299 314:300 315:298 316:306 317:303 318:316 319:312 320:313 321:307 323:351 324:345 325:339 326:333 327:341 328:335 329:357 330:348 331:358 332:334 333:338 334:332 335:349 336:328 337:352 338:361 339:346 340:360 341:337 342:355 343:329 344:323 345:363 346:353 347:340 348:350 349:362 350:344 351:343 352:342 353:331 354:326 355:347 357:324 358:330 359:327 360:325 361:354 362:336 363:359 367:399 368:378 369:388 370:389 371:391 372:403 373:402 374:392 375:368 376:381 377:370 378:374 379:395 380:401 381:376 382:396 383:390 384:377 385:405 386:400 388:373 389:375 390:383 391:404 392:398 393:394 394:369 395:384 396:397 397:379 398:380 399:386 400:385 401:406 402:371 403:382 404:367 405:372 406:393 410:423 411:421 412:413 413:432 414:427 415:410 416:431 417:420 418:416 419:417 420:429 421:428 422:411 423:433 424:415 425:414 426:418 427:412 428:419 429:436 430:435 431:426 432:434 433:425 434:422 435:437 436:430 437:424 446:443 448:443 457:445
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+level endgame tune=FEGBD uheard=0 uopened=0 ascended=0 alignbase=0,0 ugangr=8 ublesscnt=0 udg_cnt=0 invpos=0,0 gehennom=0 pets=0 conflict=0
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=18 luck=-5 uluck=-5 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=5 ident=45 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=7 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=20 uy0=16 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=8 dex=14 con=17 cha=9 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536],[5,131072,0,0],[41,2,0,0]] track={"cnt":4,"pnt":4,"sq":[[10,5],[10,5],[10,5],[10,5]]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[18,9,8,14,17,9] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 pack=[{"o_id":39,"otyp":135,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"age":1,"owornmask":1,"invlet":97},{"o_id":41,"otyp":149,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"age":1,"owornmask":2,"invlet":98},{"o_id":42,"otyp":150,"quan":1,"spe":0,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":44,"otyp":191,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"dknown":1,"age":1,"owornmask":131072,"invlet":100}]
+cmd key #
+cmd ext pray
+ask Are you sure you want to pray?
+cmd yn y
+msg You begin praying to Odin.
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=23 @moveloop_core allmain.c:360
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=55 @moveloop_core allmain.c:360
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=1 @moveloop_core allmain.c:360
+msg You finish your prayer.
+rng rn2(15)=11 @angrygods pray.c:725
+rng rn2(4)=3 @godvoice pray.c:1425
+msg The voice of Odin booms: "Thou hast angered me."
+msg Suddenly, a bolt of lightning strikes you!
+msg It seems not to affect you.
+msg Odin is not deterred...
+msg A wide-angle disintegration beam hits you!
+rng rn2(100)=69 @obj_resists zap.c:1470
+msg Your shield crumbles away!
+rng rn2(100)=6 @obj_resists zap.c:1470
+msg Your cloak crumbles and turns to dust!
+msg You feel that monsters no longer have difficulty pinpointing your location.
+rng rn2(100)=15 @obj_resists zap.c:1470
+msg Your jacket turns to dust and falls to the floor!
+msg You disintegrate into a pile of dust!
+rng rn2(1)=0 @can_make_bones bones.c:377
+ask Do you want your possessions identified?
+cmd yn n
+ask Do you want to see your attributes?
+cmd yn n
+ask Do you want to see your conduct?
+cmd yn n
+ask Do you want to see the dungeon overview?
+cmd yn n
+win
+win                        ----------
+win                       /          \
+win                      /    REST    \
+win                     /      IN      \
+win                    /     PEACE      \
+win                   /                  \
+win                   |      wizard      |
+win                   |       0 Au       |
+win                   |  killed by the   |
+win                   |  wrath of Odin   |
+win                   |                  |
+win                   |                  |
+win                   |       2026       |
+win                  *|     *  *  *      | *
+win         _________)/\\_//(\/(/\)/\//\/|_)_______
+win
+win
+win Farvel wizard the Valkyrie...
+win
+win You died in The Dungeons of Doom on dungeon level 1 with 0 points,
+win and 0 pieces of gold, after 8 moves.
+win You were level 1 with a maximum of 900 hit points when you died.
+win
+win
+win  No  Points     Name                                                   Hp [max]
+win              0  wizard-Val-Hum-Fem-Neu died in The Dungeons of Doom
+win                 on level 1.  Killed by the wrath of Odin.               - [900]

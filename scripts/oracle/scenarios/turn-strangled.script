@@ -1,0 +1,18 @@
+; turn-strangled: turning undead: no voice to call with
+@turns
+@magic
+@want able to call|incapable
+@role Priest
+yn-default n
+setup
+set level 14
+key #
+ext wizintrinsic
+pickrow strangling
+probe
+log on
+key #
+ext turn
+repeat 4 key s
+log off
+probe

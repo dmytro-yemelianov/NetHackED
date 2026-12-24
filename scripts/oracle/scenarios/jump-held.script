@@ -1,0 +1,37 @@
+; jump-held: held by a monster: cannot escape, writhes (jump: ustuck)
+@turns
+@magic
+@want cannot escape|writhe
+@role Knight
+@retry 40
+yn-default n
+setup
+set forget 1
+set spell jumping 20000
+set level 30
+probe
+log on
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key #
+ext jump
+key #
+ext wizcast
+pickrow jumping
+key s
+log off
+probe

@@ -1,0 +1,17 @@
+; pray-moloch: at Moloch's altar (p_type -2: diabolical laughter)
+@turns
+@magic
+@want diabolical
+@nowizard
+@endgame
+yn-default n
+setup
+set blesscnt 0
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

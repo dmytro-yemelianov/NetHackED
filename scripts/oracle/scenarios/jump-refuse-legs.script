@@ -1,0 +1,18 @@
+; jump-refuse-legs: wounded legs (jump: legs_in_no_shape)
+@turns
+@magic
+@want in no shape
+@role Knight
+@retry 30
+yn-default n
+setup
+key #
+ext wizintrinsic
+pickrow wounded
+probe
+log on
+key #
+ext jump
+key s
+log off
+probe

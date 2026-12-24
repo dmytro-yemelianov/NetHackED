@@ -1,0 +1,14 @@
+; wand-break-fire-pool: fire and water around
+@turns
+@magic
+@want break|snap
+yn-default n
+setup
+probe
+log on
+key a
+yn a
+yn y
+repeat 2 key s
+log off
+probe

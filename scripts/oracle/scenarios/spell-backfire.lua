@@ -1,0 +1,2 @@
+--@include mgroom
+-- spell-backfire: a forgotten spell backfires: confusion and stun by rn2(10) (spell_backfire)

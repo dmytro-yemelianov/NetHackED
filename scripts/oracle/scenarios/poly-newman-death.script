@@ -1,0 +1,15 @@
+; poly-newman-death: newman with one hit die: some die
+@turns
+@magic
+@want does not survive|doesn.t survive|survive|die
+@retry 120
+yn-default n
+setup
+set level 1
+set con 3
+probe
+log on
+key l
+repeat 3 key s
+log off
+probe

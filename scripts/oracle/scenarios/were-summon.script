@@ -1,0 +1,18 @@
+; were-summon: a beast form calls its kind with #monster
+@turns
+@magic
+@want call|summon|help|alone
+@runs 3
+yn-default n
+setup
+set lycn werewolf
+key #
+ext polyself
+line werewolf
+probe
+log on
+key #
+ext monster
+repeat 2 key s
+log off
+probe

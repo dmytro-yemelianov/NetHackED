@@ -1,0 +1,2 @@
+--@include mgroom
+-- pray-lycan: a lycanthrope (TROUBLE_LYCANTHROPE)

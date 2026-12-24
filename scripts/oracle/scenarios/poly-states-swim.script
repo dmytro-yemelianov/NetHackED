@@ -1,0 +1,15 @@
+; poly-states-swim: in water terms: a swimmer and a sea form on land
+@turns
+@magic
+@want turn
+yn-default n
+setup
+set mh 40
+probe
+log on
+key #
+ext polyself
+line giant eel
+repeat 2 key s
+log off
+probe

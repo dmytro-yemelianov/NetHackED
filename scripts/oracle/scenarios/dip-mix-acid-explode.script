@@ -1,0 +1,17 @@
+; dip-mix-acid-explode: acid may explode
+@turns
+@magic
+@want explod
+@retry 60
+yn-default n
+setup
+identify
+probe
+log on
+key #
+ext dip
+yn a
+yn b
+repeat 2 key s
+log off
+probe

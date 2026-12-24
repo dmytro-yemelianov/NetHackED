@@ -1,0 +1,18 @@
+; were-cure-beast-wolfsbane: wolfsbane in beast form
+@turns
+@magic
+@want purified|return|feel
+yn-default n
+setup
+identify
+set lycn werewolf
+key #
+ext polyself
+line werewolf
+probe
+log on
+key e
+yn a
+repeat 2 key s
+log off
+probe

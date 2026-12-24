@@ -1,0 +1,18 @@
+; spell-clairvoyance-confused: confused clairvoyance through wizcast (do_vicinity_map: cnf && rn2(7))
+@turns
+@magic
+@want .
+@role Wizard
+yn-default n
+setup
+set forget 1
+set spell clairvoyance 20000
+set confused 100
+probe
+log on
+key #
+ext wizcast
+pickrow clairvoyance
+key s
+log off
+probe

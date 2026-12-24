@@ -1,0 +1,19 @@
+; pray-cross-altar: on a coaligned-opposed altar with a good record (p_type 2, pleased on another altar)
+@turns
+@magic
+@want feel
+@nowizard
+@endgame
+@runs 4
+yn-default n
+setup
+set blesscnt 0
+set record 10
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

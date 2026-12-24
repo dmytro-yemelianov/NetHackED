@@ -1,0 +1,18 @@
+; poly-control-unpolyable: controlled polymorph, typed Medusa kobold (polyself)
+@turns
+@magic
+@want can't polymorph
+yn-default n
+setup
+identify
+key P
+yn a
+yn l
+probe
+log on
+key l
+line Medusa
+line kobold
+repeat 3 key s
+log off
+probe

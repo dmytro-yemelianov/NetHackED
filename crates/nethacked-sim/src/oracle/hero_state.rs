@@ -83,7 +83,7 @@ const C_RACES: [(Pm, RaceId); 5] = [
 ];
 
 /// `u.ualign.type`: A_LAWFUL 1, A_NEUTRAL 0, A_CHAOTIC -1.
-fn align_of(v: i64) -> Alignment {
+pub(super) fn align_of(v: i64) -> Alignment {
     match v {
         1 => Alignment::Lawful,
         -1 => Alignment::Chaotic,
@@ -209,9 +209,13 @@ pub(super) fn held_fields(w: &SimulationWorld) -> Fields {
     f.insert("race".into(), race.into());
     f.insert("ac".into(), hero.ac.into());
     f.insert("uhs".into(), uhs(w).into());
-    // not polymorphed: the form is the role's (a polymorph is M7)
-    f.insert("umonster".into(), role_mnum(w).into());
-    f.insert("umonnum".into(), role_mnum(w).into());
+    // a world no line told its form of has 0: the form is the role's
+    let form = |m: usize| match m {
+        0 => role_mnum(w),
+        m => m as i64,
+    };
+    f.insert("umonster".into(), form(w.hero.umonster).into());
+    f.insert("umonnum".into(), form(w.hero.umonnum).into());
     f.insert("usleep".into(), (w.moveloop.usleep as i64).into());
     let steed = w.hero.mount.as_ref().map(|m| m.steed_id);
     f.insert("usteed".into(), m_id_of(w, steed).into());
@@ -375,10 +379,13 @@ pub(super) fn apply_held(w: &mut SimulationWorld, f: &Fields) -> Vec<String> {
     if !apply_plight(w, int) {
         left.push("ustuck (the monster is not in the world yet)".to_string());
     }
-    // the form of a polymorphed hero and `flags.verbose` off have no place yet
-    if int("umonnum").is_some_and(|v| Some(v) != int("umonster")) {
-        left.push("umonnum (a polymorphed hero, M7)".to_string());
+    if let Some(v) = int("umonster") {
+        w.hero.umonster = v as usize;
     }
+    if let Some(v) = int("umonnum") {
+        w.hero.umonnum = v as usize;
+    }
+    // `flags.verbose` off has no place yet
     if int("verbose").is_some_and(|v| v != 1) {
         left.push("verbose=0 (the engine is always verbose)".to_string());
     }
@@ -404,9 +411,6 @@ pub(super) fn compare_held(got: &Fields, want: &Fields) -> Vec<String> {
         let Some(w) = want.get(*key).and_then(Value::as_i64) else {
             continue;
         };
-        if key == &"umonnum" && Some(w) != want.get("umonster").and_then(Value::as_i64) {
-            continue;
-        }
         if got.get(*key).and_then(Value::as_i64) != Some(w) {
             out.push((*key).to_string());
         }

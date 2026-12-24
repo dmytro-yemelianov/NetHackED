@@ -1,0 +1,25 @@
+; spell-protection-expert: protection as an Expert healer, then blind (cast_protection: usptime, the message while blind)
+@turns
+@magic
+@want haze|skin
+@role Wizard
+yn-default n
+setup
+set forget 1
+set spell protection 20000
+set level 30
+set int 25
+set skill clerical_spells 5
+key #
+ext wizintrinsic
+pickrow blinded
+probe
+log on
+key Z
+pick a
+key s
+key Z
+pick a
+repeat 40 key s
+log off
+probe

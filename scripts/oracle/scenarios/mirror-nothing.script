@@ -1,0 +1,14 @@
+; mirror-nothing: nothing there
+@turns
+@magic
+@want reflect|see|mirror|nothing
+yn-default n
+setup
+probe
+log on
+key a
+yn a
+yn h
+repeat 2 key s
+log off
+probe

@@ -1,0 +1,24 @@
+; spell-fireball: fireball and cone of cold below Skilled are bolts (spelleffects: fallthrough)
+@turns
+@magic
+@want fireball|cone of cold|bolt of
+@role Wizard
+yn-default n
+setup
+set forget 1
+set spell fireball 20000
+set spell cone_of_cold 20000
+set level 30
+set int 25
+probe
+log on
+key Z
+pick a
+yn l
+key s
+key Z
+pick b
+yn l
+key s
+log off
+probe

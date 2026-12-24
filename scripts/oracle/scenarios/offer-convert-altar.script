@@ -1,0 +1,18 @@
+; offer-convert-altar: sacrifice: another altar, not angry: the altar converts or not (offer_different_alignment_altar)
+@turns
+@magic
+@want altar glows|decrease
+@nowizard
+@endgame
+@runs 8
+yn-default n
+setup
+set record 20
+probe
+log on
+key #
+ext offer
+yn y
+repeat 2 key s
+log off
+probe

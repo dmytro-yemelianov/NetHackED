@@ -1,0 +1,25 @@
+; angry-zap-shirt: an angry god: zap-shirt (angrygods)
+@turns
+@magic
+@want disintegration beam
+@nowizard
+@endgame
+@retry 120
+yn-default n
+setup
+set blesscnt 0
+set angry 8
+set luck -5
+key W
+yn a
+key P
+yn b
+yn l
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

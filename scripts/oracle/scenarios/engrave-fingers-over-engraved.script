@@ -1,0 +1,13 @@
+; engrave-fingers-over-engraved: dust over an engraving
+@turns
+@magic
+@want wipe out|cannot|write
+yn-default n
+setup
+probe
+log on
+key E
+yn -
+key s
+log off
+probe

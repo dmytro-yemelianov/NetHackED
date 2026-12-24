@@ -1,0 +1,15 @@
+; engrave-fingers-over-add: over an existing dust text, added to
+@turns
+@magic
+@want add to
+yn-default n
+setup
+probe
+log on
+key E
+yn -
+yn y
+line Elbereth
+repeat 12 key s
+log off
+probe

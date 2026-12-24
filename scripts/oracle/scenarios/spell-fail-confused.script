@@ -1,0 +1,20 @@
+; spell-fail-confused: confusion fails every spell (spelleffects_check: confused)
+@turns
+@magic
+@want fail to cast
+@role Wizard
+yn-default n
+setup
+set forget 1
+set spell force_bolt 20000
+set confused 100
+probe
+log on
+key Z
+pick a
+key s
+key Z
+pick a
+key s
+log off
+probe

@@ -1,0 +1,25 @@
+; spell-fireball-self: a Skilled fireball and cone of cold on herself (zapyourself)
+@turns
+@magic
+@want Where do you want to cast
+@role Wizard
+yn-default n
+setup
+set forget 1
+set spell fireball 20000
+set spell cone_of_cold 20000
+set level 30
+set int 25
+set skill attack_spells 4
+probe
+log on
+key Z
+pick a
+key .
+key s
+key Z
+pick b
+key .
+key s
+log off
+probe

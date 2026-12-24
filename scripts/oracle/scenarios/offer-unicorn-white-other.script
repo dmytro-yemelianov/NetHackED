@@ -1,0 +1,17 @@
+; offer-unicorn-white-other: sacrifice: a third alignment unicorn on another altar
+@turns
+@magic
+@want conflict
+@nowizard
+@endgame
+@runs 4
+yn-default n
+setup
+probe
+log on
+key #
+ext offer
+yn y
+repeat 2 key s
+log off
+probe

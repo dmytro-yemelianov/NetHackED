@@ -1,0 +1,16 @@
+; dip-misc-self: a potion into itself
+@turns
+@magic
+@want Klein
+yn-default n
+setup
+identify
+probe
+log on
+key #
+ext dip
+yn a
+yn a
+key s
+log off
+probe

@@ -1,0 +1,32 @@
+; poly-break-newt: worn armour as a newt (break_armor, drop_weapon)
+@turns
+@magic
+@want turn into
+@retry 10
+yn-default n
+setup
+identify
+key W
+yn c
+key W
+yn a
+key W
+yn b
+key W
+yn d
+key W
+yn e
+key W
+yn f
+key W
+yn g
+key w
+yn h
+probe
+log on
+key #
+ext polyself
+line newt
+repeat 2 key s
+log off
+probe

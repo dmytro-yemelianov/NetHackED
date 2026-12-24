@@ -1,0 +1,2 @@
+--@include mgroom
+-- jump-refuse-strength: too weak to jump (jump refusals)

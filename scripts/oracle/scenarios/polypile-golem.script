@@ -1,0 +1,19 @@
+; polypile-golem: a big pile of one material may make a golem
+@turns
+@magic
+@want shudder
+@retry 40
+@runs 4
+yn-default n
+setup
+set luck -13
+probe
+log on
+key z
+yn a
+yn >
+key s
+key :
+key s
+log off
+probe

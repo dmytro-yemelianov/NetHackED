@@ -1,0 +1,13 @@
+; engrave-fingers-over-burn: over a burnt text: cannot wipe it
+@turns
+@magic
+@want cannot wipe|wipe out|burn|write
+yn-default n
+setup
+probe
+log on
+key E
+yn -
+key s
+log off
+probe

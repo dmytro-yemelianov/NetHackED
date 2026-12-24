@@ -1,0 +1,17 @@
+; poly-control-elf: controlled polymorph, typed elf (polyself)
+@turns
+@magic
+@want turn|new
+yn-default n
+setup
+identify
+key P
+yn a
+yn l
+probe
+log on
+key l
+line elf
+repeat 3 key s
+log off
+probe

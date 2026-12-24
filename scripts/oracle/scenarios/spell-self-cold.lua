@@ -1,0 +1,2 @@
+--@include mgroom
+-- spell-self-cold: an unskilled cone_of_cold at herself by the direction . (zapyourself)

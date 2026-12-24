@@ -1,0 +1,17 @@
+; potion-breathe-were-cursed-werewolf: cursed water vapour on a lycanthrope (you_unwere, you_were)
+@turns
+@magic
+@want crash|feel|purified|turn
+@runs 3
+yn-default n
+setup
+identify
+set lycn werewolf
+probe
+log on
+key t
+yn a
+yn l
+repeat 2 key s
+log off
+probe
