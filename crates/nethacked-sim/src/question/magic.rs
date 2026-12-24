@@ -8,6 +8,7 @@ use nethacked_i18n::Messages;
 use serde::{Deserialize, Serialize};
 
 use super::{PendingQuestion, QuestionKind, QuestionRow, QuestionView};
+use crate::engrave::Doengrave;
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
@@ -48,6 +49,12 @@ pub enum MagicAsk {
     WriteWhat { pen: ItemId, paper: ItemId },
     /// apply.c `do_break_wand`.
     BreakWand { wand: ItemId },
+    /// engrave.c `doengrave`: whether to add to what is there; the text comes
+    /// with the command.
+    AddToEngraving {
+        writing: Box<Doengrave>,
+        text: String,
+    },
     /// zap.c `wish_history_menu`: the wishes, newest first.
     EarlierWishes { wishes: Vec<String> },
 }
@@ -77,7 +84,7 @@ impl MagicAsk {
             A::SpellList | A::SwapSpell { .. } | A::SortSpells | A::EarlierWishes { .. } => {
                 QuestionKind::Menu
             }
-            A::Offer { .. } => QuestionKind::YesNoQuit,
+            A::Offer { .. } | A::AddToEngraving { .. } => QuestionKind::YesNoQuit,
             A::RefreshSpell { .. } | A::DifficultBook { .. } | A::Become { .. } => {
                 QuestionKind::YesNo
             }
@@ -166,6 +173,10 @@ impl SimulationWorld {
         }
         if let MagicAsk::Offer { corpse } = q.ask {
             self.answer_offer(corpse, &reply, &mut events);
+            return events;
+        }
+        if let MagicAsk::AddToEngraving { writing, text } = q.ask {
+            self.answer_add_to_engraving((*writing, &text), &reply, &mut events);
             return events;
         }
         self.answer_form(&q.ask, &reply, &mut events);

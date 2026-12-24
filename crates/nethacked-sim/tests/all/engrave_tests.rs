@@ -41,10 +41,32 @@ fn a_monster_stops_her_after_ten_letters_and_she_adds_the_rest() {
     assert_eq!(text_here(&w).len(), 10, "{said:?}");
     assert!(said.contains(&"You stop engraving.".into()), "{said:?}");
     w.arena.actors.remove(orc);
-    let said = write(&mut w, "klmno");
+    write(&mut w, "klmno");
+    let said = act(&mut w, ActionAst::Answer(Reply::Yes));
     assert_eq!(text_here(&w).len(), 15);
     let adds = "You add to the writing in the dust with your fingertip.";
     assert_eq!(said[0], adds);
+}
+
+// C: engrave.c doengrave, ynq
+#[test]
+fn she_is_asked_whether_to_add_to_the_writing() {
+    let mut w = hero();
+    write(&mut w, "x");
+    let answered = |reply: Reply| {
+        let mut w = w.clone();
+        write(&mut w, "y");
+        let asked = w.pending_question().map(|q| q.text);
+        let text = "Do you want to add to the current engraving?";
+        assert_eq!(asked.as_deref(), Some(text));
+        (act(&mut w, ActionAst::Answer(reply)), text_here(&w))
+    };
+    let (said, text) = answered(Reply::Quit);
+    assert_eq!((said[0].as_str(), text.as_str()), ("Never mind.", "x"));
+    let (said, text) = answered(Reply::No);
+    let wiped = "You wipe out the message that was written in the dust here.";
+    assert_eq!((said[0].as_str(), text.as_str()), (wiped, "y"));
+    assert_eq!(answered(Reply::Yes).1, "xy");
 }
 
 // C: engrave.c doengrave_sfx_item_WAN

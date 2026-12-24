@@ -22,8 +22,8 @@ engrave-fingers-over-add	whole	13
 engrave-fingers-over-burn	whole	2
 engrave-fingers-over-engraved	whole	2
 engrave-fingers-over-marker	whole	13
-engrave-fingers-over-quit	differs Message	0
-engrave-fingers-over-wipe	differs Message	0
+engrave-fingers-over-quit	whole	2
+engrave-fingers-over-wipe	whole	13
 engrave-flint-01	whole	21
 engrave-flint-02	whole	21
 engrave-fountain	whole	4
@@ -88,12 +88,12 @@ engrave-wand-make-invisible	whole	16
 engrave-wand-nothing	whole	16
 engrave-wand-opening	whole	16
 engrave-wand-over-cancellation	whole	16
-engrave-wand-over-cold	differs Message	0
+engrave-wand-over-cold	whole	16
 engrave-wand-over-make-invisible	whole	16
 engrave-wand-over-polymorph	whole	16
-engrave-wand-over-slow-monster	differs Draw	0
-engrave-wand-over-speed-monster	differs Draw	0
-engrave-wand-over-striking	differs Message	0
+engrave-wand-over-slow-monster	whole	16
+engrave-wand-over-speed-monster	whole	16
+engrave-wand-over-striking	whole	16
 engrave-wand-over-teleportation	whole	16
 engrave-wand-polymorph	whole	16
 engrave-wand-probing	whole	16

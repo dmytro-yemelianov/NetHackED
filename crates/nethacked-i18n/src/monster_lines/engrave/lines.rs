@@ -1,6 +1,7 @@
 //! The lines of engraving that name nothing, and what each wand writes.
 
 use nethacked_types::Locale;
+use serde::{Deserialize, Serialize};
 
 use super::tr;
 
@@ -99,7 +100,7 @@ impl EngraveLine {
 }
 
 /// What the wand does as she writes (`post_engr_text`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum WandWrites {
     FightsYou,
     BugsSlowDown,

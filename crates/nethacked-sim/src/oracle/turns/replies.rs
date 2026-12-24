@@ -22,6 +22,13 @@ pub(super) fn shop_reply<'a>(
         Some(PendingQuestion::Pay(q)) => q,
         Some(PendingQuestion::Loot(q)) => return Some(loot_reply(q, world, answers)),
         Some(PendingQuestion::Tip(q)) => return Some(tip_reply(q, answers)),
+        Some(PendingQuestion::Magic(MagicQuestion {
+            ask: MagicAsk::AddToEngraving { .. },
+            ..
+        })) => {
+            answers.next(); // what she writes with
+            return yes_no_quit(answers);
+        }
         // C takes `a` only where it offers "all"
         Some(q) if asks_ynq(q) => return yes_no_quit(answers),
         Some(q) if asks_a_line(q) => {
