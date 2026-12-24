@@ -14,8 +14,8 @@ The board of M6c is in the git history (`9fa47842`); its reports are in `~/.cach
 | O1 | oracle | Sonnet | done | a7df44f0 | wave 0; the kit and the scenes |
 | O2 | oracle | Sonnet | done | ba318bad | wave 0, after X2; the replay |
 | S1 | spells | Opus | running | | wave 1 |
-| P1 | gods | Opus | running | | wave 1 |
-| P2 | gods | Opus | running | | wave 1, after P1 |
+| P1 | gods | Opus | done | 80981add | wave 1 |
+| P2 | gods | Opus | done | 99dc2f58 | wave 1, after P1 |
 | W1 | wands | Opus | done | 47b689f4 | wave 1 |
 | Q1 | potions | Opus | running | | wave 1 |
 | G1 | potions | Opus | waits | | wave 1, after Q1 |

@@ -317,6 +317,15 @@ def artifact_worn_props(a):
     return out
 
 
+# C: include/artifact.h SPFX_*: each `spfx` word's bit
+SPFX_BIT = {"nogen": 0x1, "restr": 0x2, "intel": 0x4, "speak": 0x8, "seek": 0x10, "warn": 0x20, "attk": 0x40,
+            "defn": 0x80, "drli": 0x100, "search": 0x200, "behead": 0x400, "halres": 0x800, "esp": 0x1000,
+            "stlth": 0x2000, "regen": 0x4000, "eregen": 0x8000, "hspdam": 0x10000, "hphdam": 0x20000,
+            "tctrl": 0x40000, "luck": 0x80000, "dmons": 0x100000, "dclas": 0x200000, "dflag1": 0x400000,
+            "dflag2": 0x800000, "dalign": 0x1000000, "xray": 0x2000000, "reflect": 0x4000000, "protect": 0x8000000}
+ARTI_ALIGN = {1: "Lawful", 0: "Neutral", -1: "Chaotic", -128: "Unaligned"}
+
+
 def render_artifacts(arts):
     rows = []
     for a in arts:
@@ -327,7 +336,11 @@ def render_artifacts(arts):
             "pub const ARTIFACT_WORN_PROPS: &[(&str, &[Prop])] = &[\n"
             + "".join(f"    ({rs('ART_' + a['id'])}, &[{', '.join('Prop::' + x for x in props)}]),\n"
                       for a in arts if (props := artifact_worn_props(a))) + "];\n")
-    return HEADER + "pub const ARTIFACT_ROWS: &[ArtifactRow] = &[\n" + "".join(rows) + "];\n" + worn
+    marks = ("\n/// C `artilist[]`'s `spfx`, `alignment` and `race`.\n"
+             "pub const ARTIFACT_MARKS: &[(&str, u64, Alignment, Option<&str>)] = &[\n"
+             + "".join(f"    ({rs('ART_' + a['id'])}, {sum(SPFX_BIT[x] for x in a['spfx']):#x}, "
+                       f"Alignment::{ARTI_ALIGN[a['alignment']]}, {opt(a.get('race'))}),\n" for a in arts) + "];\n")
+    return HEADER + "pub const ARTIFACT_ROWS: &[ArtifactRow] = &[\n" + "".join(rows) + "];\n" + worn + marks
 
 
 def render_class_probs(tables):

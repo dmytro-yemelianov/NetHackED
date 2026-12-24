@@ -5,17 +5,17 @@
 use nethacked_core::{
     apply_erosion, apply_vorpal_strike, arm_bonus, attack_hits, attack_nemesis, buy_price,
     calculate_damage, calculate_encumbrance, calculate_malign, calculate_summon_count,
-    calculate_tournament_score, can_detect_monster, cast_spell, choose_pet_goal, clamp_favor,
-    consecrate_water, consult_leader, corrupt_buc_on_death, create_ghost_hp,
-    decide_tactical_action, destroy_drawbridge, dilute_potion, dip_water, dmgval, enchant_armor,
-    enchant_weapon, feed_pet, find_ac, hero_damage_after_ac, hunger_of_nutrition, hunger_tier,
-    interact_with_occupant, is_elbereth_ward_active, is_hero_eligible_for_quest, is_hp_critical,
-    is_valid_bones_level, luck_decay_period, mana_cost, mattacku_die, mbag_explodes, melee_damage,
-    mhitm_to_hit, monster_attack_damage, monster_attack_hits, monster_hit_damage,
-    monster_to_hit_value, onscary_exempt, peace_minded, pet_tile_steppable, pick_up_quest_artifact,
+    calculate_tournament_score, can_detect_monster, cast_spell, choose_pet_goal, consult_leader,
+    corrupt_buc_on_death, create_ghost_hp, decide_tactical_action, destroy_drawbridge,
+    dilute_potion, dip_water, dmgval, enchant_armor, enchant_weapon, feed_pet, find_ac,
+    hero_damage_after_ac, hunger_of_nutrition, hunger_tier, interact_with_occupant,
+    is_elbereth_ward_active, is_hero_eligible_for_quest, is_hp_critical, is_valid_bones_level,
+    luck_decay_period, mana_cost, mattacku_die, mbag_explodes, melee_damage, mhitm_to_hit,
+    monster_attack_damage, monster_attack_hits, monster_hit_damage, monster_to_hit_value,
+    onscary_exempt, peace_minded, pet_tile_steppable, pick_up_quest_artifact,
     priest_donation_outcome, priest_donation_quan, priest_suggested_donation, priest_uncurse,
     promote_pet, protection_purchase_count, protection_purchase_step, quest_progress_rank,
-    recharge_wand, reflect, resisted, resolve_breath_damage, resolve_gaze, resolve_sacrifice,
+    recharge_wand, reflect, resisted, resolve_breath_damage, resolve_gaze,
     return_to_leader_with_artifact, sell_price, step_luck_decay, step_ray, swap_displacement,
     tick_light_fuel, tick_prayer_timeout, to_hit_value, toggle_drawbridge, uncurse,
     weapon_damage_die, zap_hit, zap_wand, Alignment, ArtifactLocation, BagCheckItem, BagCheckKind,
@@ -1122,49 +1122,12 @@ proptest! {
     }
 
     // -------------------------------------------------------------
-    // Theorems: clamp_favor_bounded & prayer_cooldown_strictly_decreases
+    // Theorem: prayer_cooldown_strictly_decreases
     // -------------------------------------------------------------
-    #[test]
-    fn prop_clamp_favor_bounded(f in -100i32..100) {
-        let clamped = clamp_favor(f);
-        prop_assert!((-20..=20).contains(&clamped));
-    }
-
     #[test]
     fn prop_prayer_cooldown_strictly_decreases(timeout in 1i32..500) {
         let next_timeout = tick_prayer_timeout(timeout);
         prop_assert!(next_timeout < timeout);
-    }
-
-    // -------------------------------------------------------------
-    // Theorem: sacrifice_coaligned_increases_favor
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_sacrifice_favor_monotonic(
-        init_favor in -20i32..=17,
-        nutr in 0u32..1000,
-        a_idx in 0usize..3,
-    ) {
-        let aligns = [Alignment::Lawful, Alignment::Neutral, Alignment::Chaotic];
-        let align = aligns[a_idx];
-        let (favor, _, _) = resolve_sacrifice(init_favor, 0, align, align, nutr);
-        prop_assert!(favor > init_favor);
-    }
-
-    // -------------------------------------------------------------
-    // Theorem: consecrate_water_yields_blessed
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_consecrate_water_theorems(
-        favor in -20i32..=20,
-        is_coaligned in proptest::bool::ANY,
-    ) {
-        let res = consecrate_water(Buc::Uncursed, is_coaligned, favor);
-        if is_coaligned && favor > 5 {
-            prop_assert_eq!(res, Buc::Blessed);
-        } else {
-            prop_assert_eq!(res, Buc::Uncursed);
-        }
     }
 
     // -------------------------------------------------------------

@@ -123,6 +123,7 @@ fn asks_ynq(q: &PendingQuestion) -> bool {
     match q {
         PendingQuestion::Lock(_) | PendingQuestion::Sell(_) | PendingQuestion::PayDamage(_) => true,
         PendingQuestion::Music(q) => q.stage != MusicStage::Tune,
+        PendingQuestion::Magic(MagicQuestion { ask, .. }) => matches!(ask, MagicAsk::Offer { .. }),
         PendingQuestion::Untrap(q) => !matches!(q.stage, UntrapStage::Tool { .. }),
         _ => false,
     }

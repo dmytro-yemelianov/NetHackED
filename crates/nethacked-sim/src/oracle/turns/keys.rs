@@ -70,14 +70,13 @@ pub(super) enum Command {
 /// The answers C was given in the group beside the first `yn`, which picks a command's object
 /// or its direction.
 pub(super) fn asked_replies(group: &[String]) -> Vec<String> {
-    const TAKES_ONE: [&str; 8] = [
+    const TAKES_ONE: [&str; 7] = [
         "key d",
         "key a",
         "key o",
         "key c",
         "key r",
         "ext dip",
-        "ext offer",
         "ext untrap",
     ];
     let object = match group.iter().any(|g| g == "key z") {

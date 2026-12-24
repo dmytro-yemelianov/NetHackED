@@ -29,7 +29,18 @@ impl SimulationWorld {
         if !self.blind() {
             self.observe_object(id);
         }
-        // not modelled: the Cleric's bknown, role not in the engine (M7)
+        self.priest_sees_blessing(id);
+    }
+
+    /// A Priest who names an object, even far away, knows its blessing.
+    // C: part of `xname_flags` (objnam.c)
+    pub(crate) fn priest_sees_blessing(&mut self, id: ItemId) {
+        if !self.role_named("Priest") {
+            return;
+        }
+        if let Some(item) = self.arena.items.get_mut(id) {
+            item.obj.bknown = true;
+        }
     }
 
     /// C `obj_typename(otyp)`: "ring of protection called prot (ruby)".

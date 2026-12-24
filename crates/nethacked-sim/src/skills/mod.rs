@@ -19,7 +19,7 @@ impl SimulationWorld {
     /// skill of the role's table at least Unskilled with its maximum. The
     /// school of the role's special spell is in every engine role's table, so
     /// C's last call changes nothing yet.
-    // not modelled: `unrestrict_weapon_skill` of the `spell_skilltype` of `urole.spelspec` (P2)
+    // not modelled: `unrestrict_weapon_skill` of the `spell_skilltype` of `urole.spelspec` (S1)
     // C: weapon.c skill_init
     pub(crate) fn skill_init(&mut self) {
         let Some(role) = self.role_id else {
@@ -46,6 +46,22 @@ impl SimulationWorld {
         self.skill_init_role(role);
         self.skill_init_advance();
         self.skill_based_spellbook_id();
+    }
+
+    /// C `unrestrict_weapon_skill(skill)`: a restricted skill can be learned to Basic; 0 is
+    /// `P_NONE`.
+    // C: weapon.c unrestrict_weapon_skill
+    #[allow(clippy::ptr_arg)] // the signature of its callers' cards
+    pub(crate) fn unrestrict_weapon_skill(&mut self, skill: i32, _events: &mut Vec<GameEvent>) {
+        let Some(skill) = Skill::ALL.into_iter().find(|s| *s as i32 == skill) else {
+            return;
+        };
+        let tree = &mut self.hero.skills;
+        if tree.restricted(skill) {
+            tree.skills.insert(skill, SkillLevel::Unskilled);
+            tree.max.insert(skill, SkillLevel::Basic);
+            tree.advance.insert(skill, 0);
+        }
     }
 
     /// `skill_init`'s spell schools, the role's maximums and its riders.

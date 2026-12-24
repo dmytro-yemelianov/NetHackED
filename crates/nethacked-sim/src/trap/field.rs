@@ -231,7 +231,7 @@ impl SimulationWorld {
             self.arena.items[shoes].obj.owornmask = WornMask::W_ARMF.bits();
             self.update_mon_extrinsics(mon, shoes, true, true, events);
         } else if self.resists_magm(mon) {
-            // not modelled: shieldeff_mon(mtmp) (M8)
+            self.shieldeff_mon(mon, events);
         } else {
             let changed = self.polymorph_trap_changes(mon, events);
             if changed && in_sight {

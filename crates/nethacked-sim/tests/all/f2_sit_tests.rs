@@ -36,7 +36,7 @@ const TRACES: [(&str, usize, &str, &str); 15] = [
     ("throne-sit-2", 0, "", ""),
     ("throne-sit-3", 0, "", ""),
     ("throne-sit-4", 0, "", ""),
-    ("sit-altar", 0, "pray.c", "M7: altar_wrath"),
+    ("sit-altar", 0, "", ""),
     ("sit-egg", 0, "", ""),
     ("throne-sit-1", 0, "Wiped out all newts.", "M7: do_genocide"),
 ];

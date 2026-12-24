@@ -248,14 +248,6 @@ pub struct Pantheon {
     pub chaotic: Deity,
 }
 
-/// Result of sacrificing a corpse on an altar.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub enum SacrificeResult {
-    AltarConverted(Alignment),
-    FavorIncreased(i32),
-    DivineGift(String),
-}
-
 /// Canonical NetHack signature named artifacts.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ArtifactKind {

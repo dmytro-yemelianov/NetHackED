@@ -59,6 +59,7 @@ mod flight_draw_tests;
 mod gate0_engine_tests;
 mod gate2_i2;
 mod glob_shrink_tests;
+mod gods_tests;
 mod gr1_ident_tests;
 mod gr20_engine_tests;
 mod gr23_engine_tests;

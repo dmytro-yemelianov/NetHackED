@@ -1,6 +1,7 @@
 //! C existing-object artifact generation; divine gifts and hack_artifacts excluded.
 use crate::{ItemKindId, Prop, Ruleset};
 use nethacked_arena::ItemRecord;
+use nethacked_types::Alignment;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
@@ -38,6 +39,15 @@ pub fn canonical_artifact_id(item: ItemKindId) -> Option<&'static str> {
 pub fn artifact_worn_props(id: &str) -> &'static [Prop] {
     let row = ARTIFACT_WORN_PROPS.iter().find(|a| a.0 == id);
     row.map_or(&[], |a| a.1)
+}
+/// C `SPFX_LUCK`: it counts as a luck stone.
+// C: artifact.h
+pub const SPFX_LUCK: u64 = 0x0008_0000;
+/// C `artilist[]`'s `spfx`, `alignment` and `race` (the name of the race's
+/// monster) of the artifact `id`.
+pub fn artifact_marks(id: &str) -> Option<(u64, Alignment, Option<&'static str>)> {
+    let row = ARTIFACT_MARKS.iter().find(|a| a.0 == id);
+    row.map(|a| (a.1, a.2, a.3))
 }
 pub fn vanilla_artifacts() -> Vec<ArtifactDef> {
     ARTIFACT_ROWS
@@ -126,7 +136,7 @@ impl Ruleset {
 }
 
 /// C role monster symbols differ from represented hero role identifiers.
-fn artifact_role_matches(c_role: &str, hero_role: &str) -> bool {
+pub fn artifact_role_matches(c_role: &str, hero_role: &str) -> bool {
     let role = match c_role {
         "ARCHEOLOGIST" => "Archaeologist",
         "CAVE_DWELLER" => "Caveman",

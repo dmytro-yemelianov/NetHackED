@@ -12,7 +12,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | Objects: wands | 25 | 25 | 100% |
 | Objects: potions | 26 | 26 | 100% |
 | Objects: scrolls | 23 | 19 | 82% |
-| Objects: spellbooks | 44 | 24 | 54% |
+| Objects: spellbooks | 44 | 25 | 56% |
 | Objects: rings | 28 | 28 | 100% |
 | Objects: amulets | 13 | 13 | 100% |
 | Objects: tools | 50 | 50 | 100% |
@@ -210,7 +210,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `SPE_DETECT_UNSEEN` | spellbook of detect unseen | ✅ |
 | `SPE_LEVITATION` | spellbook of levitation | ❌ |
 | `SPE_EXTRA_HEALING` | spellbook of extra healing | ✅ |
-| `SPE_RESTORE_ABILITY` | spellbook of restore ability | ❌ |
+| `SPE_RESTORE_ABILITY` | spellbook of restore ability | ✅ |
 | `SPE_INVISIBILITY` | spellbook of invisibility | ❌ |
 | `SPE_DETECT_TREASURE` | spellbook of detect treasure | ❌ |
 | `SPE_REMOVE_CURSE` | spellbook of remove curse | ✅ |

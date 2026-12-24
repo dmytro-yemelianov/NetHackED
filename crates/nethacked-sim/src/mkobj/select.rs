@@ -51,10 +51,16 @@ impl SimulationWorld {
     /// never a novel.
     // C: mkobj.c mkobj
     pub(crate) fn mkobj_no_novel(&mut self, artif: bool, place: Birthplace) -> ItemId {
+        let otyp = self.rnd_spellbook();
+        self.mksobj_in(otyp, true, artif, place)
+    }
+
+    /// C `rnd_class(svb.bases[SPBOOK_CLASS], SPE_BLANK_PAPER)`.
+    // C: part of `mkobj` (mkobj.c)
+    pub(crate) fn rnd_spellbook(&mut self) -> K {
         let first = self.first_of_class(ItemClass::Spellbook);
         let first = first.kind().unwrap_or(K::SPE_BLANK_PAPER);
-        let otyp = self.rnd_class(first, K::SPE_BLANK_PAPER);
-        self.mksobj_in(otyp, true, artif, place)
+        self.rnd_class(first, K::SPE_BLANK_PAPER)
     }
 
     /// The class of C's `mkobjprobs`, or of the Rogue level's or Gehennom's

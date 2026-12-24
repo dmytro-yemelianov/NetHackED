@@ -140,7 +140,9 @@ impl SimulationWorld {
     /// polymorph's `!rn2(100)`.
     // C: allmain.c moveloop_core
     pub(crate) fn teleportitis_and_polymorph(&mut self, events: &mut Vec<GameEvent>) {
-        // not modelled: u.uinvulnerable (prayer, M7)
+        if self.gods.uinvulnerable {
+            return;
+        }
         if self.teleportation() && self.rn2(85) == 0 {
             let old = self.hero_coord();
             self.tele(events);

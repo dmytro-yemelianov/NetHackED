@@ -9,18 +9,18 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1247 | 751 |
+| all | 5081 | 1664 | 1264 | 749 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 149 | 99 |
-| hero | 229 | 90 | 49 | 26 |
-| interface | 1616 | 233 | 77 | 41 |
+| hero | 229 | 90 | 64 | 24 |
+| interface | 1616 | 233 | 78 | 41 |
 | items | 1303 | 541 | 403 | 224 |
 | levelgen | 572 | 125 | 115 | 37 |
-| monsters | 462 | 184 | 171 | 137 |
+| monsters | 462 | 184 | 172 | 137 |
 | world | 648 | 322 | 283 | 187 |
 
 ## By file
@@ -31,7 +31,7 @@ Referenced is not the same as ported exactly.
 | alloc.c | interface | 12 | 0 | 0 | 0 |
 | apply.c | items | 76 | 43 | 12 | 8 |
 | artifact.c | items | 76 | 23 | 2 | 2 |
-| attrib.c | hero | 34 | 13 | 10 | 9 |
+| attrib.c | hero | 34 | 13 | 11 | 9 |
 | ball.c | world | 17 | 7 | 1 | 0 |
 | bones.c | levelgen | 16 | 6 | 2 | 1 |
 | botl.c | interface | 76 | 9 | 0 | 0 |
@@ -86,7 +86,7 @@ Referenced is not the same as ported exactly.
 | mkmaze.c | levelgen | 44 | 23 | 22 | 4 |
 | mkobj.c | items | 99 | 23 | 23 | 12 |
 | mkroom.c | levelgen | 30 | 12 | 12 | 4 |
-| mon.c | monsters | 129 | 47 | 44 | 39 |
+| mon.c | monsters | 129 | 47 | 45 | 39 |
 | mondata.c | monsters | 59 | 3 | 3 | 3 |
 | monmove.c | monsters | 52 | 21 | 21 | 15 |
 | monst.c | monsters | 1 | 0 | 0 | 0 |
@@ -104,10 +104,10 @@ Referenced is not the same as ported exactly.
 | options.c | interface | 224 | 34 | 0 | 0 |
 | pager.c | interface | 46 | 10 | 1 | 1 |
 | pickup.c | items | 66 | 32 | 24 | 18 |
-| pline.c | interface | 31 | 11 | 2 | 1 |
+| pline.c | interface | 31 | 11 | 3 | 1 |
 | polyself.c | hero | 34 | 20 | 11 | 1 |
 | potion.c | items | 66 | 50 | 33 | 17 |
-| pray.c | hero | 45 | 28 | 14 | 5 |
+| pray.c | hero | 45 | 28 | 28 | 3 |
 | priest.c | monsters | 23 | 6 | 6 | 5 |
 | quest.c | hero | 22 | 4 | 1 | 0 |
 | questpgr.c | hero | 21 | 3 | 2 | 2 |

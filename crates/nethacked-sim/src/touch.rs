@@ -104,7 +104,10 @@ impl SimulationWorld {
         let before = monnam_cap(&self.monster_view(mdef), self.locale);
         let vis = self.attack.vis;
         if self.resists_magm(mdef) {
-            // Magic resistance; not modelled: shieldeff_mon, a display effect (M8)
+            // Magic resistance
+            if vis {
+                self.shieldeff_mon(mdef, events);
+            }
         } else if self.resist(mdef, WAND_CLASS, 0, TELL, events) {
             // general resistance to magic...
         } else if self.rn2(25) == 0 && self.system_shock_prone(mdef) {

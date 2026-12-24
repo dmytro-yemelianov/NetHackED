@@ -80,6 +80,7 @@ impl SimulationWorld {
             self.observed_view(id)
         } else {
             // C ++gd.distantname
+            self.priest_sees_blessing(id);
             self.obj_view_unobserved(id)
         };
         // no shirt or apron text in a name on the map (objnam.c:375)
