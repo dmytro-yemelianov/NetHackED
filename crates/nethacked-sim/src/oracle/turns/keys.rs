@@ -45,9 +45,11 @@ pub(super) fn is_setup(cmd: &str) -> bool {
 }
 
 pub(super) fn is_answer(cmd: &str) -> bool {
-    ["yn ", "pick ", "pickrow ", "line ", "ext "]
-        .iter()
-        .any(|p| cmd.starts_with(p))
+    // an empty line is one without a space after it
+    cmd == "line"
+        || ["yn ", "pick ", "pickrow ", "line ", "ext "]
+            .iter()
+            .any(|p| cmd.starts_with(p))
 }
 
 /// What a command of the trace is to the engine.
@@ -73,7 +75,7 @@ pub(super) enum Command {
 /// The answers C was given in the group beside the first `yn`, which picks a command's object
 /// or its direction.
 pub(super) fn asked_replies(group: &[String]) -> Vec<String> {
-    const TAKES_ONE: [&str; 10] = [
+    const TAKES_ONE: [&str; 9] = [
         "ext wizcast",
         "key Z",
         "key d",
@@ -82,7 +84,6 @@ pub(super) fn asked_replies(group: &[String]) -> Vec<String> {
         "key c",
         "key r",
         "ext dip",
-        "ext offer",
         "ext untrap",
     ];
     let object = match group.iter().any(|g| g == "key z") {
@@ -93,7 +94,7 @@ pub(super) fn asked_replies(group: &[String]) -> Vec<String> {
     let by_row = group.iter().any(|g| g == "key +" || g == "ext wizcast");
     let answers = group.iter().filter(|g| {
         let answers = ["yn ", "pick ", "line "].iter().any(|p| g.starts_with(p));
-        answers || by_row && g.starts_with("pickrow ")
+        answers || *g == "line" || by_row && g.starts_with("pickrow ")
     });
     answers.skip(object).cloned().collect()
 }
@@ -285,20 +286,8 @@ fn ring_finger(answer: Option<char>) -> Option<RingHand> {
     }
 }
 
-/// `E-`: the text C was given, written with the fingers.
-// C: engrave.c doengrave
-fn engrave_in_dust(answers: &[&str]) -> Result<ActionAst, String> {
-    let text = (answers.iter())
-        .find_map(|a| a.strip_prefix("line "))
-        .ok_or("no text")?;
-    Ok(ActionAst::Engrave {
-        text: text.to_string(),
-        medium: nethacked_core::EngravingMedium::Dust,
-    })
-}
-
-/// The item commands (`E`, `w`, `t`, `a`, `q`, `r`, `e`, `d`, `z`, `P`) with the answers C was given.
-// C: engrave.c doengrave; wield.c dowield; dothrow.c dothrow; apply.c doapply; potion.c dodrink; zap.c dozap
+/// The item commands (`w`, `t`, `a`, `q`, `r`, `e`, `d`, `z`, `P`) with the answers C was given.
+// C: wield.c dowield; dothrow.c dothrow; apply.c doapply; potion.c dodrink; zap.c dozap
 fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<ActionAst, String> {
     let letter = |a: Option<&&str>| {
         a.and_then(|a| a.strip_prefix("yn "))
@@ -340,10 +329,9 @@ fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<A
             count: None,
             shotlimit: None,
             dir: (answers.get(1).and_then(|a| a.strip_prefix("yn ")))
-                .and_then(direction)
-                .map(|d| d.0),
+                .and_then(zap_direction)
+                .filter(|d| *d != Direction::None),
         },
-        "E" if letter(answers.first()) == Some('-') => engrave_in_dust(answers)?,
         other => {
             return Err(format!(
                 "key {other:?} with these answers has no action in replay_turns"

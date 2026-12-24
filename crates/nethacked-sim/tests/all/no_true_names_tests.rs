@@ -11,7 +11,7 @@ use nethacked_arena::ItemId;
 use nethacked_core::Reply;
 use nethacked_data::ItemKindId as K;
 use nethacked_sim::{ActionAst, Buc, Coord, Direction, SimulationWorld, Tile};
-use nethacked_types::{Alignment, ItemClass, RingHand, WaterType};
+use nethacked_types::{Alignment, ItemClass, RingHand};
 
 #[path = "support/pack_hero.rs"]
 mod pack_hero;
@@ -177,12 +177,7 @@ fn put_on(item: usize) -> ActionAst {
     ActionAst::PutOn { item, hand }
 }
 
-fn dip(t: &mut Trial, into_water: WaterType) {
-    let buc = match into_water {
-        WaterType::Holy => Buc::Blessed,
-        WaterType::Unholy => Buc::Cursed,
-        WaterType::Plain => Buc::Uncursed,
-    };
+fn dip(t: &mut Trial, buc: Buc) {
     let water = t.carry(K::POT_WATER, buc);
     let potion = Some(index(&t.w, water));
     t.on(|item| ActionAst::Dip {
@@ -329,9 +324,9 @@ const HANDLING: &[Action] = &[
 ];
 
 const CHANGING: &[Action] = &[
-    ("dip", |t| dip(t, WaterType::Plain)),
-    ("dip in holy water", |t| dip(t, WaterType::Holy)),
-    ("dip in unholy water", |t| dip(t, WaterType::Unholy)),
+    ("dip", |t| dip(t, Buc::Uncursed)),
+    ("dip in holy water", |t| dip(t, Buc::Blessed)),
+    ("dip in unholy water", |t| dip(t, Buc::Cursed)),
     ("rub", |t| t.on(ActionAst::Rub)),
     ("apply", |t| {
         t.on(ActionAst::Apply);

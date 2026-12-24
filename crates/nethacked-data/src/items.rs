@@ -314,19 +314,3 @@ pub fn wand_explode_die_size(kind: Option<ItemKindId>) -> u32 {
         _ => 6,
     }
 }
-
-/// What dipping a potion into another makes in the engine: healing with speed is extra healing
-/// (the one case of C's `mixtype`, potion.c, that the engine has), and anything with water is
-/// water. The order does not matter. `None` for a pair that makes nothing, and for a kind that has
-/// no C id.
-// C: potion.c mixtype (POT_HEALING with POT_SPEED)
-pub fn mix_alchemy(a: Option<ItemKindId>, b: Option<ItemKindId>) -> Option<ItemKindId> {
-    use ItemKindId as K;
-    match (a?, b?) {
-        (K::POT_HEALING, K::POT_SPEED) | (K::POT_SPEED, K::POT_HEALING) => {
-            Some(K::POT_EXTRA_HEALING)
-        }
-        (K::POT_WATER, _) | (_, K::POT_WATER) => Some(K::POT_WATER),
-        _ => None,
-    }
-}

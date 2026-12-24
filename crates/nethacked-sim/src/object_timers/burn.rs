@@ -1,5 +1,8 @@
 //! What a stopped timer leaves behind: C's cleanup functions of timeout.c.
 
+use nethacked_arena::ItemId;
+use nethacked_data::ItemKindId;
+
 use super::{ObjectTimer, ObjectTimerKind, ObjectTimerTarget};
 use crate::SimulationWorld;
 
@@ -9,6 +12,23 @@ impl SimulationWorld {
         if timer.kind == ObjectTimerKind::BurnObject {
             self.cleanup_burn(timer.target, timer.due);
         }
+    }
+
+    /// C `end_burn(obj, timer_attached)`: a lit object goes out. A magic lamp
+    /// and an artifact that shines have no timer.
+    // C: timeout.c end_burn
+    pub(crate) fn end_burn(&mut self, obj: ItemId, timer_attached: bool) {
+        if !self.arena.items[obj].obj.lamplit {
+            return; // C impossible: not lit
+        }
+        let magic = self.otyp(obj) == Some(ItemKindId::MAGIC_LAMP) || self.artifact_light(obj);
+        if timer_attached && !magic {
+            let target = ObjectTimerTarget::Active(obj);
+            self.stop_object_timer(target, ObjectTimerKind::BurnObject);
+        }
+        // the engine lights some objects without a timer
+        self.arena.items[obj].obj.lamplit = false;
+        self.vision.full_recalc = true;
     }
 
     /// The light goes out and the unused fuel goes back to the object. The

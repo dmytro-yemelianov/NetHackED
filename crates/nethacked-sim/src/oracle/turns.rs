@@ -379,7 +379,9 @@ fn play(
         ));
     }
     let loc = actual.locale;
-    let rust: Vec<&str> = events.iter().filter_map(|e| line_of(e, loc)).collect();
+    // the trace's lines have no space at their end
+    let lines = events.iter().filter_map(|e| line_of(e, loc));
+    let rust: Vec<&str> = lines.map(str::trim_end).collect();
     if rust != msgs.iter().map(|m| without_debug(m)).collect::<Vec<_>>() {
         return Some((
             None,

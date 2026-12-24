@@ -87,7 +87,7 @@ impl SimulationWorld {
 
     /// C `Is_astralevel(&u.uz)`.
     // C: dungeon.h Is_astralevel
-    fn is_astral_level(&self) -> bool {
+    pub(crate) fn is_astral_level(&self) -> bool {
         self.at_level(self.dungeon.topology.astral_level)
     }
 

@@ -153,7 +153,6 @@ impl SimulationWorld {
     }
 
     /// The answer: a wrong kind of reply shows the question again.
-    // not ported: what follows each answer (P2, G1)
     pub(crate) fn answer_magic(&mut self, reply: Reply) -> Vec<GameEvent> {
         let mut events = Vec::new();
         let Some(PendingQuestion::Magic(q)) = self.pending.take() else {
@@ -162,6 +161,10 @@ impl SimulationWorld {
         if !q.ask.takes(&reply) {
             say(&mut events, &q.prompt);
             self.pending = Some(PendingQuestion::Magic(q));
+            return events;
+        }
+        if let MagicAsk::Offer { corpse } = q.ask {
+            self.answer_offer(corpse, &reply, &mut events);
             return events;
         }
         self.answer_form(&q.ask, &reply, q.spent, &mut events);
@@ -190,6 +193,12 @@ impl SimulationWorld {
             }
             MagicAsk::RefreshSpell { .. } | MagicAsk::DifficultBook { .. } => {
                 self.answer_study(&q.ask, reply == Reply::Yes, &mut events);
+            }
+            MagicAsk::WriteWhat { pen, paper } => {
+                if self.answer_write((*pen, *paper), &reply, &mut events) {
+                    self.scheduler.hero_act(NORMAL_SPEED);
+                    return events;
+                }
             }
             _ => {}
         }

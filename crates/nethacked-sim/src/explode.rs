@@ -4,7 +4,7 @@
 mod boom;
 mod hero;
 
-use nethacked_arena::ActorId;
+use nethacked_arena::{ActorId, HowLost, ItemId};
 use nethacked_data::attack_tables::{EXPL_FIERY, EXPL_FROSTY, EXPL_MAGICAL, EXPL_NOXIOUS};
 use nethacked_data::mondata;
 use nethacked_i18n::grammar::{an, s_suffix};
@@ -23,6 +23,8 @@ pub const BURNING_OIL: i32 = MAXOCLASSES + 1;
 pub const MON_EXPLODE: i32 = MAXOCLASSES + 2;
 /// C `TRAP_EXPLODE` (objclass.h:155): a trap explodes.
 pub const TRAP_EXPLODE: i32 = MAXOCLASSES + 3;
+/// C `ZT_SPELL(ZT_FIRE)`: the zap type of burning oil.
+const ZT_SPELL_O_FIRE: i32 = 11;
 
 impl SimulationWorld {
     /// C `explode(x, y, type, dam, olet, expltype)` (explode.c:199): a blast
@@ -43,6 +45,28 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         self.explode_as(at, kind, dam, olet, expltype, "", events);
+    }
+
+    /// C `splatter_burning_oil(x, y, diluted_oil)`: a fiery blast of oil.
+    // C: explode.c splatter_burning_oil
+    pub(crate) fn splatter_burning_oil(
+        &mut self,
+        at: Coord,
+        diluted_oil: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let dmg = self.d(if diluted_oil { 3 } else { 4 }, 4) as i32;
+        self.explode(at, ZT_SPELL_O_FIRE, dmg, BURNING_OIL, EXPL_FIERY, events);
+    }
+
+    /// C `explode_oil(obj, x, y)`: a lit potion of oil explodes; it goes out
+    /// first, before the blast may kill the hero.
+    // C: explode.c explode_oil
+    pub(crate) fn explode_oil(&mut self, obj: ItemId, at: Coord, events: &mut Vec<GameEvent>) {
+        let diluted_oil = self.arena.items[obj].obj.odiluted;
+        self.end_burn(obj, true);
+        self.arena.items[obj].obj.how_lost = HowLost::Exploding;
+        self.splatter_burning_oil(at, diluted_oil, events);
     }
 
     /// C `mon_explodes(mon, mattk)` (explode.c:1019): `mon` dies and

@@ -79,6 +79,23 @@ pub(super) const NUMS4: [(&str, Get, Set); 12] = [
     ),
 ];
 
+/// `u.uhp` and `u.mh`: the player's actor has those of the form she is in.
+/// Her speed is the form's.
+pub(super) fn apply_hit_points(w: &mut SimulationWorld, f: &Fields) {
+    if let Some(speed) = w.youmonst_data().map(|d| d.speed) {
+        w.scheduler.hero_speed = speed;
+    }
+    let h = &w.hero;
+    let (hp, max) = match h.upolyd() && f.contains_key("mh") {
+        true => (h.mh, h.mhmax),
+        false => (h.base_hp, h.base_max_hp),
+    };
+    if f.contains_key("hp") {
+        let you = &mut w.arena.actors[w.player_id];
+        (you.hp, you.max_hp) = (hp.max(0) as u32, max.max(0) as u32);
+    }
+}
+
 /// The keys that are lists.
 pub(super) const LISTS: [&str; 8] = [
     "spells",

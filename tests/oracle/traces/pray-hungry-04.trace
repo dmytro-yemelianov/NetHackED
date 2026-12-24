@@ -21,7 +21,7 @@
 # luck: 10
 # encumbrance: Unencumbered
 # setup: pray-hungry.lua
-# debug_flags: mongen=on hunger=off
+# debug_flags: mongen=on hunger=on
 # seed: 4161204883
 # now: 1797163200
 # end-St: 18/06

@@ -230,8 +230,9 @@ impl SimulationWorld {
             Some(Occupation::PickingLock(_)) => self.picklock(&mut events),
             Some(Occupation::ForcingLock) => self.forcelock(&mut events),
             Some(Occupation::Studying) => self.learn(&mut events),
-            // not ported: opentin (M7), engrave (G1); none is started
-            Some(Occupation::OpeningTin | Occupation::Engraving) => false,
+            Some(Occupation::Engraving) => self.engrave(&mut events),
+            // not ported: opentin (M7); none is started
+            Some(Occupation::OpeningTin) => false,
             None => false,
         };
         if !going {
@@ -292,13 +293,14 @@ impl SimulationWorld {
     /// C `nomul(0)`: a count or a run stops (`end_running`), and the hero wakes; a
     /// helpless hero (C `multi < 0`) is left as she is. The engine's `nomul(-n)` is the
     /// hero's helplessness, set where C calls it.
-    // not modelled: `u.uinvulnerable` (M7); `cmdq_clear` of C's queue of repeated commands, which
-    // the engine does not hold (the interface, M8)
+    // not modelled: `cmdq_clear` of C's queue of repeated commands, which the engine does not
+    // hold (the interface, M8)
     // C: hack.c nomul
     pub(crate) fn nomul(&mut self) {
         if self.hero_helpless() {
             return;
         }
+        self.gods.uinvulnerable = false;
         self.moveloop.usleep = 0;
         self.moveloop.multi = 0;
         self.moveloop.multi_reason = None;

@@ -1,46 +1,12 @@
-//! Floor engraving creation across various media (dust, burn, carve, mark).
+//! The wear of an engraving underfoot (engrave.c).
 
-use nethacked_core::{energy::NORMAL_SPEED, engraving::EngravingMedium};
+use nethacked_core::engraving::EngravingMedium;
 use nethacked_types::{Coord, Tile};
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
-    // not modelled: doengrave's stylus, and learnwand of a wand used as one (M7)
-    pub(crate) fn handle_engrave(
-        &mut self,
-        text: String,
-        medium: EngravingMedium,
-    ) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
-            return events;
-        };
-
-        let p_coord = player.coord;
-        let engraving = nethacked_core::engraving::Engraving::new(text.clone(), medium);
-        self.level.set_engraving(p_coord, engraving);
-        events.push(GameEvent::EngravingAdded {
-            coord: p_coord,
-            text: text.clone(),
-        });
-        let medium_desc = match medium {
-            nethacked_core::engraving::EngravingMedium::Dust => "in the dust",
-            nethacked_core::engraving::EngravingMedium::Burned => "with searing fire",
-            nethacked_core::engraving::EngravingMedium::Carved => "into the stone",
-            nethacked_core::engraving::EngravingMedium::Marked => "with marking ink",
-            nethacked_core::engraving::EngravingMedium::Headstone => "into the stone",
-            nethacked_core::engraving::EngravingMedium::Blood => "in blood",
-        };
-        events.push(GameEvent::LogMessage {
-            text: format!("You write \"{text}\" {medium_desc} on the floor."),
-        });
-        self.scheduler.hero_act(NORMAL_SPEED);
-
-        events
-    }
-
     /// C `u_wipe_engr`: the engraving under the hero loses up to `cnt`
     /// characters, if she can reach the floor (here: is not levitating).
     // C: engrave.c u_wipe_engr

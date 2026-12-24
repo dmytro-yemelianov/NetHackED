@@ -41,6 +41,13 @@ fn oc_name(name: &str, class: ItemClass) -> &str {
 }
 
 impl SimulationWorld {
+    /// C `OBJ_NAME(objects[otyp])`: the name of the type without the word of
+    /// its class.
+    pub(crate) fn oc_name(&self, otyp: ItemKindId) -> &str {
+        let def = self.ruleset.item_by_id(otyp);
+        def.map_or("", |def| oc_name(&def.name, def.class))
+    }
+
     /// The first type of C's order whose `OBJ_NAME` is `s` by `same`.
     pub(super) fn object_named(
         &self,

@@ -133,23 +133,6 @@ fn plight_fields(w: &SimulationWorld) -> [(&'static str, i64); 7] {
     ]
 }
 
-/// `u.uhp` and `u.mh`: the player's actor has those of the form she is in.
-/// Her speed is the form's.
-pub(super) fn apply_hit_points(w: &mut SimulationWorld, f: &Fields) {
-    if let Some(speed) = w.youmonst_data().map(|d| d.speed) {
-        w.scheduler.hero_speed = speed;
-    }
-    let h = &w.hero;
-    let (hp, max) = match h.upolyd() && f.contains_key("mh") {
-        true => (h.mh, h.mhmax),
-        false => (h.base_hp, h.base_max_hp),
-    };
-    if f.contains_key("hp") {
-        let you = &mut w.arena.actors[w.player_id];
-        (you.hp, you.max_hp) = (hp.max(0) as u32, max.max(0) as u32);
-    }
-}
-
 /// Sets them from a line. Returns whether `ustuck` is a monster of the world.
 fn apply_plight(w: &mut SimulationWorld, int: impl Fn(&str) -> Option<i64>) -> bool {
     let set = |place: &mut i32, key| *place = int(key).map_or(*place, |v| v as i32);
@@ -279,6 +262,7 @@ fn apply_multi_reason(w: &mut SimulationWorld, text: &str) {
         R::TakingOffClothes,
         R::ParalyzedByAMonster,
         R::FrozenByAPotion,
+        R::SleepingOffADraught,
         R::FrozenByATrap,
         R::OpeningAContainer,
         R::TippingAContainer,
@@ -392,8 +376,9 @@ pub(super) fn apply_held(w: &mut SimulationWorld, f: &Fields) -> Vec<String> {
     if let Some(v) = int("in_mklev") {
         w.in_mklev = v != 0;
     }
-    if int("usteed").is_some_and(|v| !apply_steed(w, v)) {
-        left.push("usteed (the steed is not in the world yet)".to_string());
+    if let Some(steed) = int("usteed") {
+        w.hero.mount = None; // one that is not in the world yet: `end_group`
+        apply_steed(w, steed);
     }
     if !apply_plight(w, int) {
         left.push("ustuck (the monster is not in the world yet)".to_string());
@@ -455,6 +440,18 @@ fn compare_props(got: &Value, want: &Value) -> Vec<String> {
         .filter(|k| g.get(k) != w.get(k))
         .map(|k| format!("props[{k}]"))
         .collect()
+}
+
+/// The ball and the chain she drags, wherever they lie.
+pub(super) fn bind_ball(w: &mut SimulationWorld) {
+    use nethacked_data::WornMask as W;
+    for (id, item) in &w.arena.items {
+        match item.obj.owornmask {
+            m if m & W::W_BALL.0 != 0 => w.worn.uball = Some(id),
+            m if m & W::W_CHAIN.0 != 0 => w.worn.uchain = Some(id),
+            _ => {}
+        }
+    }
 }
 
 /// The hero's slots (`uwep`, `uquiver`, `uarm`, ...) from the `owornmask` of

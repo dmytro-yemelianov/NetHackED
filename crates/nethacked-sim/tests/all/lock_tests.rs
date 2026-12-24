@@ -22,7 +22,8 @@ use walk::{at, drop_at, give, room, spawn, HERO};
 const EAST: Coord = Coord::new_unchecked(HERO.0 + 1, HERO.1);
 
 /// The traces that agree with C to the end.
-const WHOLE: [&str; 8] = [
+const WHOLE: [&str; 9] = [
+    "force-shatter",
     "lock-box",
     "lock-card",
     "lock-close",
@@ -45,10 +46,6 @@ fn the_traces_of_locks_replay_whole() {
         }
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
-    // the potion that breaks: C draws its bottle's name (potion.c:1493, M7)
-    let r = replay_turns(&oracle::load("force-shatter"));
-    assert_eq!(r.agreed, 1);
-    assert!(r.difference.unwrap().text.contains("bottlename"));
 }
 
 fn said(events: &[GameEvent]) -> Vec<String> {

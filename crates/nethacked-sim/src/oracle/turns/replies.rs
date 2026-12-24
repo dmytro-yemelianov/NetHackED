@@ -1,5 +1,6 @@
 //! The answers C was given, as the engine's replies to its pending questions.
 
+use nethacked_arena::ItemId;
 use nethacked_core::Reply;
 use nethacked_data::object_tables::DEF_INV_ORDER;
 use nethacked_types::Coord;
@@ -21,21 +22,6 @@ pub(super) fn shop_reply<'a>(
         Some(PendingQuestion::Pay(q)) => q,
         Some(PendingQuestion::Loot(q)) => return Some(loot_reply(q, world, answers)),
         Some(PendingQuestion::Tip(q)) => return Some(tip_reply(q, answers)),
-        Some(
-            PendingQuestion::Trap(_)
-            | PendingQuestion::Feature(_)
-            | PendingQuestion::Candle(_)
-            | PendingQuestion::Climb(_)
-            | PendingQuestion::Magic(MagicQuestion {
-                ask: MagicAsk::Become { .. } | MagicAsk::WereChange { .. } | MagicAsk::RemainBeast,
-                ..
-            }),
-        ) => {
-            return Some(match answers.next().map(String::as_str) {
-                Some("yn y") => Reply::Yes,
-                _ => Reply::No,
-            });
-        }
         // C takes `a` only where it offers "all"
         Some(q) if asks_ynq(q) => return yes_no_quit(answers),
         Some(q) if asks_a_line(q) => {
@@ -47,10 +33,26 @@ pub(super) fn shop_reply<'a>(
             let key = answers.next().and_then(|a| a.strip_prefix("yn "));
             return Some(key.map_or(Reply::Quit, |k| Reply::Text(k.into())));
         }
-        Some(PendingQuestion::Teleport(_)) => {
-            let yes = answers.next().is_some_and(|a| a == "yn y");
-            return Some(if yes { Reply::Yes } else { Reply::No });
+        Some(
+            PendingQuestion::Trap(_)
+            | PendingQuestion::Feature(_)
+            | PendingQuestion::Candle(_)
+            | PendingQuestion::Climb(_)
+            | PendingQuestion::Teleport(_)
+            | PendingQuestion::Magic(MagicQuestion {
+                ask: MagicAsk::Become { .. } | MagicAsk::WereChange { .. } | MagicAsk::RemainBeast,
+                ..
+            }),
+        ) => {
+            return Some(match answers.next().map(String::as_str) {
+                Some("yn y") => Reply::Yes,
+                _ => Reply::No,
+            });
         }
+        Some(PendingQuestion::Magic(MagicQuestion {
+            ask: MagicAsk::WriteWhat { paper, .. },
+            ..
+        })) => return Some(write_reply(*paper == ItemId::default(), answers)),
         Some(PendingQuestion::Magic(q)) => return Some(magic_reply(q, answers)),
         Some(PendingQuestion::Position(_)) => return Some(position_reply(answers)),
         // a menu C left with nothing chosen
@@ -115,6 +117,13 @@ fn magic_reply<'a>(q: &MagicQuestion, answers: &mut impl Iterator<Item = &'a Str
     }
 }
 
+/// The paper by its letter, then what to write on it.
+fn write_reply<'a>(paper: bool, answers: &mut impl Iterator<Item = &'a String>) -> Reply {
+    let prefix = if paper { "yn " } else { "line " };
+    let typed = answers.next().and_then(|a| a.strip_prefix(prefix));
+    typed.map_or(Reply::Quit, |t| Reply::Text(t.into()))
+}
+
 /// C's getpos: the place it was given.
 fn position_reply<'a>(answers: &mut impl Iterator<Item = &'a String>) -> Reply {
     let at = answers.find_map(|a| a.strip_prefix("at ")?.split_once(' '));
@@ -135,6 +144,7 @@ fn asks_ynq(q: &PendingQuestion) -> bool {
     match q {
         PendingQuestion::Lock(_) | PendingQuestion::Sell(_) | PendingQuestion::PayDamage(_) => true,
         PendingQuestion::Music(q) => q.stage != MusicStage::Tune,
+        PendingQuestion::Magic(MagicQuestion { ask, .. }) => matches!(ask, MagicAsk::Offer { .. }),
         PendingQuestion::Untrap(q) => !matches!(q.stage, UntrapStage::Tool { .. }),
         _ => false,
     }

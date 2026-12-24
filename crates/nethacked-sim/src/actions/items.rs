@@ -1,7 +1,7 @@
-//! Item usage: Quaff potions, Read scrolls/spellbooks, Cast spells, Zap wands, Dip in water.
+//! Item usage: Quaff potions, Read scrolls/spellbooks, Cast spells, Zap wands.
 
 use nethacked_arena::{ItemId, ItemRecord};
-use nethacked_core::{buc::WaterType, energy::NORMAL_SPEED};
+use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::{ItemKindId as K, RoleId};
 use nethacked_i18n::Messages;
 use nethacked_types::{Buc, Direction, ItemClass};
@@ -34,92 +34,6 @@ impl SimulationWorld {
             nethacked_core::EnchantDraw::Rn2(n) => self.rn2(n.max(1)),
             nethacked_core::EnchantDraw::Rnd(n) => self.rnd(n.max(1)),
         }
-    }
-
-    /// The dip of a named object or of her hands (`item_index` `None`) into a
-    /// carried potion or, with no potion, what is underfoot.
-    // not ported: potion_dip but for water, and dipping her hands (Q1)
-    // C: part of potion.c dodip
-    pub(crate) fn dodip(
-        &mut self,
-        item_index: Option<usize>,
-        potion: Option<usize>,
-        menu: bool,
-        events: &mut Vec<GameEvent>,
-    ) {
-        let Some(item_index) = item_index else {
-            return;
-        };
-        let Some(potion) = potion else {
-            return self.dodip_here(item_index, menu, events);
-        };
-        if let Some(water) = self.water_of(potion) {
-            events.extend(self.handle_dip(item_index, water));
-        }
-    }
-
-    /// The water the carried potion at `index` holds, if it is water.
-    fn water_of(&self, index: usize) -> Option<WaterType> {
-        let id = *self.invent().get(index)?;
-        if self.otyp(id) != Some(K::POT_WATER) {
-            return None;
-        }
-        Some(match self.arena.items[id].buc {
-            Buc::Blessed => WaterType::Holy,
-            Buc::Cursed => WaterType::Unholy,
-            Buc::Uncursed => WaterType::Plain,
-        })
-    }
-
-    // not ported: H2Opotion_dip's useup of the potion (Q1)
-    pub(crate) fn handle_dip(
-        &mut self,
-        item_index: usize,
-        into_water: WaterType,
-    ) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let carried = self.invent();
-        if item_index < carried.len() {
-            let item_id = carried[item_index];
-            if self.arena.items.contains_key(item_id) {
-                self.dip_into_water(item_id, into_water, &mut events);
-                self.scheduler.hero_act(NORMAL_SPEED);
-            }
-        } else {
-            events.push(GameEvent::LogMessage {
-                text: "You don't have that item to dip.".into(),
-            });
-        }
-        events
-    }
-
-    pub fn handle_dip_potion(&mut self, reagent_idx: usize, target_idx: usize) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let carried = self.invent();
-        if reagent_idx < carried.len() && target_idx < carried.len() && reagent_idx != target_idx {
-            let reagent_id = carried[reagent_idx];
-            let target_id = carried[target_idx];
-            let (reagent, target) = (self.otyp(reagent_id), self.otyp(target_id));
-
-            if self.arena.items.get(reagent_id).is_some()
-                && self.arena.items.get(target_id).is_some()
-            {
-                if let Some(result) = nethacked_data::mix_alchemy(reagent, target)
-                    .and_then(|kind| self.ruleset.item_by_id(kind))
-                    .map(|def| def.name.clone())
-                {
-                    self.potions_mix(target_id, reagent_id, &result, &mut events);
-                    self.scheduler.hero_act(NORMAL_SPEED);
-                } else {
-                    say(&mut events, Messages::interesting(self.locale));
-                }
-            }
-        } else {
-            events.push(GameEvent::LogMessage {
-                text: "Invalid items to mix.".into(),
-            });
-        }
-        events
     }
 
     pub(crate) fn handle_quaff(&mut self, idx: usize) -> Vec<GameEvent> {

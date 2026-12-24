@@ -183,6 +183,7 @@ const KILLERS: &[(&str, &str)] = &[
     ("self-genocide", "геноцид самого себе"),
     ("exhaustion", "виснаження"),
     ("overexertion", "перенапруження"),
+    ("jumping out of a bear trap", "стрибок із ведмежого капкана"),
     ("tumbling down a flight of stairs", "падіння сходами вниз"),
     (
         "quit while already on Charon's boat",
@@ -191,6 +192,7 @@ const KILLERS: &[(&str, &str)] = &[
     ("carnivorous bag", "зубаста торба"),
     ("exploding wand", "вибух чарівної палички"),
     ("exploding ring", "вибух персня"),
+    ("alchemic blast", "алхімічний вибух"),
     ("wand", "чарівна паличка"),
     ("psychic blast", "психічний удар"),
     ("magical explosion", "магічний вибух"),

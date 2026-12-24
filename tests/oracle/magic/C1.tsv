@@ -19,18 +19,18 @@ golem-heal-iron-lightning-03	whole	3
 poly-break-black-pudding	whole	3
 poly-break-fire-elemental	whole	3
 poly-break-gargoyle	whole	3
-poly-break-giant-ant	stub make_glib	0
+poly-break-giant-ant	stub learn_egg_type	0
 poly-break-gnome	whole	3
 poly-break-hill-giant	whole	3
 poly-break-horned-devil	whole	3
 poly-break-jabberwock	whole	3
-poly-break-little-dog	stub make_glib	0
+poly-break-little-dog	differs Message	0
 poly-break-marilith	whole	3
 poly-break-mind-flayer	whole	3
 poly-break-minotaur	whole	3
 poly-break-mummy	whole	3
 poly-break-mummy-newt	whole	3
-poly-break-newt	stub make_glib	0
+poly-break-newt	differs Message	0
 poly-break-plains-centaur	whole	3
 poly-break-skeleton	whole	3
 poly-break-smock	whole	3
@@ -82,16 +82,16 @@ poly-shock-02	whole	4
 poly-slip-leather	whole	3
 poly-slip-pot	whole	3
 poly-slip-twohand	whole	3
-poly-slip-welded	stub make_glib	0
-poly-states-beartrap	stub make_glib	2
+poly-slip-welded	differs Message	0
+poly-states-beartrap	differs Draw	2
 poly-states-blind	whole	3
 poly-states-engulfed	whole	5
 poly-states-golem	whole	3
-poly-states-held	stub make_glib	4
+poly-states-held	differs Draw	4
 poly-states-lev	whole	6
 poly-states-mounted	whole	3
 poly-states-pit	whole	5
-poly-states-punished	stub make_glib	2
+poly-states-punished	differs Draw	2
 poly-states-sick	whole	3
 poly-states-slimed-fire	whole	3
 poly-states-stick	whole	3
@@ -100,7 +100,7 @@ poly-states-web	whole	8
 poly-strangled	whole	9
 poly-strangled-headless	differs Message	3
 poly-trap-01	whole	4
-poly-trap-02	stub make_glib	0
+poly-trap-02	stub learn_egg_type	0
 poly-trap-03	whole	4
 poly-trap-04	whole	4
 poly-trap-05	whole	4
@@ -112,9 +112,9 @@ poly-vampire-lord-03	stub domonability	0
 poly-vampire-monster-01	stub domonability	0
 poly-vampire-monster-02	stub domonability	0
 poly-vampire-monster-03	stub domonability	0
-poly-vampire-trap-01	stub make_glib	0
-poly-vampire-trap-02	stub make_glib	0
-poly-vampire-trap-03	stub make_glib	0
+poly-vampire-trap-01	differs Message	0
+poly-vampire-trap-02	differs Message	0
+poly-vampire-trap-03	differs Message	0
 were-cure-beast	whole	3
 were-cure-beast-wolfsbane	whole	3
 were-cure-water	whole	3

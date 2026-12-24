@@ -196,12 +196,12 @@ impl Messages {
         }
     }
 
-    /// C `floorfood("sacrifice", 1)`; `there` is "is a X" or "are N Xs".
-    pub fn sacrifice_it(there: &str, one: bool, locale: Locale) -> String {
-        let it = if one { "it" } else { "one" };
-        match locale {
-            Locale::En => format!("There {there} here; sacrifice {it}?"),
-            Locale::Uk => format!("Тут {there}; принести в жертву?"),
+    /// C `floorfood("sacrifice", 1)`: before and after the name of the corpses, `one` or more.
+    pub fn sacrifice_it(one: bool, locale: Locale) -> [&'static str; 2] {
+        match (locale, one) {
+            (Locale::En, true) => ["There is ", " here; sacrifice it?"],
+            (Locale::En, false) => ["There are ", " here; sacrifice one?"],
+            (Locale::Uk, _) => ["Тут ", "; принести в жертву?"],
         }
     }
 

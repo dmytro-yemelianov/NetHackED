@@ -115,8 +115,10 @@ impl SimulationWorld {
         if self.obj_resists(obj, 0, 0) {
             return (otmp2, false);
         }
-        // not modelled: o_unleash of a leash in use and end_burn of a lit lamp
-        // or candle (M7)
+        // not modelled: o_unleash of a leash in use, which no state tells (M7b)
+        if self.arena.items[obj].obj.lamplit && self.otyp(obj) != Some(K::POT_OIL) {
+            self.end_burn(obj, true);
+        }
         self.obj_extract_self(obj);
         let under_ice = self.level.get_tile(at).is_ice();
         let otyp = self.otyp(obj);

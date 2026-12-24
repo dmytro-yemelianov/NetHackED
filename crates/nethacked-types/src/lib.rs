@@ -248,14 +248,6 @@ pub struct Pantheon {
     pub chaotic: Deity,
 }
 
-/// Result of sacrificing a corpse on an altar.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub enum SacrificeResult {
-    AltarConverted(Alignment),
-    FavorIncreased(i32),
-    DivineGift(String),
-}
-
 /// Canonical NetHack signature named artifacts.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ArtifactKind {
@@ -374,14 +366,6 @@ impl Buc {
     pub fn is_cursed(self) -> bool {
         matches!(self, Buc::Cursed)
     }
-}
-
-/// Types of water used for dipping.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum WaterType {
-    Holy,
-    Plain,
-    Unholy,
 }
 
 /// C attack type (`AT_*`, include/monattk.h). `Passive` is `AT_NONE`.

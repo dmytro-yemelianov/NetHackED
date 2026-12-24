@@ -3,12 +3,13 @@
 //! container.
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
-use nethacked_data::mondata::is_reviver;
-use nethacked_data::MonsterSpeciesId as M;
+use nethacked_data::mondata::{is_reviver, is_rider};
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_i18n::objnam::Cxn;
 use nethacked_i18n::{Messages, RiderRise};
 use nethacked_types::{Coord, TrapType};
 
+use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::monmove::gait::gait;
 use crate::props::effects::dist2;
@@ -29,6 +30,26 @@ struct Corpse {
 }
 
 impl SimulationWorld {
+    /// C `rider_corpse_revival(obj, remotely)`: a Rider's corpse that she handles comes to life.
+    // C: pickup.c rider_corpse_revival
+    pub(crate) fn rider_corpse_revival(
+        &mut self,
+        obj: ItemId,
+        remotely: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let corpse = self.otyp(obj) == Some(K::CORPSE);
+        let of = self.corpsenm(obj).filter(|_| corpse);
+        if !of.is_some_and(|m| is_rider(&self.ruleset.monsters[m])) {
+            return false;
+        }
+        let line = Messages::corpse_suddenly_moves(remotely, self.locale);
+        say(events, line);
+        self.revive_corpse(obj, events);
+        self.exercise(Attr::Wis, false, events);
+        true
+    }
+
     /// C `revive_corpse(corpse)`: the corpse `id` revives, with the line of
     /// where it lay. True when it did.
     // C: do.c revive_corpse

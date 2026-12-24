@@ -34,9 +34,9 @@ pub enum Fit {
 
 /// One command's item prompt.
 #[derive(Debug, Clone, Copy)]
-pub struct ItemQuery {
+pub struct ItemQuery<'v> {
     /// The C `getobj` word ("zap", "drink", ...).
-    pub verb: &'static str,
+    pub verb: &'v str,
     /// The C callback, by carried index, for what is not gold.
     pub fit: fn(&SimulationWorld, usize) -> Fit,
     /// The C callback for gold (`COIN_CLASS`).

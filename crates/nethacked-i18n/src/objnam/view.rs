@@ -209,8 +209,7 @@ pub struct ObjView {
     pub o_id: u32,
     /// C `iflags.override_ID`: the `^I` menu and `stage` show everything.
     pub override_id: bool,
-    /// C `Role_if(PM_CLERIC)`; false for every role of the engine.
-    // not modelled: role not in the engine (M7)
+    /// C `Role_if(PM_CLERIC)`.
     pub cleric: bool,
     /// C `Role_if(PM_SAMURAI)`; false for every role of the engine.
     // not modelled: role not in the engine (M7)

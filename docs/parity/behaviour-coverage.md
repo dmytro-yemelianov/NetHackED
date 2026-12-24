@@ -8,11 +8,11 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | Category | Total | Referenced | % |
 |---|---|---|---|
 | Attack types (AT_*) | 17 | 17 | 100% |
-| Damage types (AD_*) | 47 | 36 | 76% |
+| Damage types (AD_*) | 47 | 37 | 78% |
 | Objects: wands | 25 | 25 | 100% |
 | Objects: potions | 26 | 26 | 100% |
-| Objects: scrolls | 23 | 19 | 82% |
-| Objects: spellbooks | 44 | 24 | 54% |
+| Objects: scrolls | 23 | 23 | 100% |
+| Objects: spellbooks | 44 | 25 | 56% |
 | Objects: rings | 28 | 28 | 100% |
 | Objects: amulets | 13 | 13 | 100% |
 | Objects: tools | 50 | 50 | 100% |
@@ -69,7 +69,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `AD_HEAL` | `DamageType::Heal` | 1 | ✅ |
 | `AD_LEGS` | `DamageType::Legs` | 1 | ❌ |
 | `AD_MAGM` | `DamageType::MagicMissile` | 4 | ✅ |
-| `AD_PEST` | `DamageType::Pestilence` | 1 | ❌ |
+| `AD_PEST` | `DamageType::Pestilence` | 1 | ✅ |
 | `AD_PHYS` | `DamageType::Phys` | 307 | ✅ |
 | `AD_PLYS` | `DamageType::Paralyze` | 6 | ✅ |
 | `AD_POLY` | `DamageType::Polymorph` | 1 | ✅ |
@@ -157,18 +157,18 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | C id | Name | Engine references it |
 |---|---|---|
 | `SCR_ENCHANT_ARMOR` | scroll of enchant armor | ✅ |
-| `SCR_DESTROY_ARMOR` | scroll of destroy armor | ❌ |
+| `SCR_DESTROY_ARMOR` | scroll of destroy armor | ✅ |
 | `SCR_CONFUSE_MONSTER` | scroll of confuse monster | ✅ |
 | `SCR_SCARE_MONSTER` | scroll of scare monster | ✅ |
 | `SCR_REMOVE_CURSE` | scroll of remove curse | ✅ |
 | `SCR_ENCHANT_WEAPON` | scroll of enchant weapon | ✅ |
 | `SCR_CREATE_MONSTER` | scroll of create monster | ✅ |
-| `SCR_TAMING` | scroll of taming | ❌ |
+| `SCR_TAMING` | scroll of taming | ✅ |
 | `SCR_GENOCIDE` | scroll of genocide | ✅ |
 | `SCR_LIGHT` | scroll of light | ✅ |
 | `SCR_TELEPORTATION` | scroll of teleportation | ✅ |
-| `SCR_GOLD_DETECTION` | scroll of gold detection | ❌ |
-| `SCR_FOOD_DETECTION` | scroll of food detection | ❌ |
+| `SCR_GOLD_DETECTION` | scroll of gold detection | ✅ |
+| `SCR_FOOD_DETECTION` | scroll of food detection | ✅ |
 | `SCR_IDENTIFY` | scroll of identify | ✅ |
 | `SCR_MAGIC_MAPPING` | scroll of magic mapping | ✅ |
 | `SCR_AMNESIA` | scroll of amnesia | ✅ |
@@ -210,7 +210,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `SPE_DETECT_UNSEEN` | spellbook of detect unseen | ✅ |
 | `SPE_LEVITATION` | spellbook of levitation | ❌ |
 | `SPE_EXTRA_HEALING` | spellbook of extra healing | ✅ |
-| `SPE_RESTORE_ABILITY` | spellbook of restore ability | ❌ |
+| `SPE_RESTORE_ABILITY` | spellbook of restore ability | ✅ |
 | `SPE_INVISIBILITY` | spellbook of invisibility | ❌ |
 | `SPE_DETECT_TREASURE` | spellbook of detect treasure | ❌ |
 | `SPE_REMOVE_CURSE` | spellbook of remove curse | ✅ |

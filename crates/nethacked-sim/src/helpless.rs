@@ -9,7 +9,7 @@ use nethacked_i18n::monnam::{
     x_monnam, Article, SUPPRESS_HALLUCINATION, SUPPRESS_INVISIBLE, SUPPRESS_IT, SUPPRESS_NAME,
     SUPPRESS_SADDLE,
 };
-use nethacked_i18n::Messages;
+use nethacked_i18n::{Messages, PrayerLine};
 use nethacked_types::Locale;
 use serde::{Deserialize, Serialize};
 
@@ -42,6 +42,8 @@ pub enum NoMoveMsg {
     PullFree,
     /// trap.c trapeffect_landmine: "The explosion awakens you!"
     ExplosionAwakens,
+    /// pray.c dopray: "You finish your prayer."
+    FinishPrayer,
 }
 
 /// What C's one `ga.afternmv` runs when the helplessness ends, beside the
@@ -70,6 +72,7 @@ impl NoMoveMsg {
             NoMoveMsg::RegainComposure => Messages::regain_composure(locale),
             NoMoveMsg::PullFree => Messages::pull_free(locale),
             NoMoveMsg::ExplosionAwakens => Messages::explosion_awakens(locale),
+            NoMoveMsg::FinishPrayer => PrayerLine::FinishPrayer.text(locale),
         }
     }
 }
@@ -109,6 +112,8 @@ pub enum MultiReason {
     ParalyzedByAMonster,
     /// potion.c peffect_paralysis and potionbreathe, a potion of paralysis.
     FrozenByAPotion,
+    /// potion.c potionbreathe and peffect_sleeping: the vapors of sleep.
+    SleepingOffADraught,
     /// trap.c chest_trap, a trapped box's paralysis.
     FrozenByATrap,
     /// pickup.c use_container, a trapped box.
@@ -131,6 +136,12 @@ pub enum MultiReason {
     HidingFromThunderstorm,
     /// apply.c use_mirror, a floating eye's form.
     GazingIntoAMirror,
+    /// pray.c dopray.
+    Praying,
+    /// pray.c sacrifice_your_race.
+    TerrifiedOfDemon,
+    /// pray.c doturn.
+    TurningTheMonsters,
     /// uhitm.c dynamic_multi_reason: the text names the monster.
     Dynamic(DynamicReason),
 }
@@ -140,6 +151,8 @@ impl MultiReason {
     pub fn text(&self) -> &str {
         match self {
             MultiReason::CheatDeath => "attempting to cheat Death",
+            MultiReason::TerrifiedOfDemon => "being terrified of a demon",
+            MultiReason::TurningTheMonsters => "trying to turn the monsters",
             MultiReason::ToyedWithByFate => "being toyed with by Fate",
             MultiReason::FaintedFromHunger => "fainted from lack of food",
             MultiReason::Sleeping => "sleeping",
@@ -150,6 +163,7 @@ impl MultiReason {
             MultiReason::TakingOffClothes => "taking off clothes",
             MultiReason::ParalyzedByAMonster => "paralyzed by a monster",
             MultiReason::FrozenByAPotion => "frozen by a potion",
+            MultiReason::SleepingOffADraught => "sleeping off a magical draught",
             MultiReason::FrozenByATrap => "frozen by a trap",
             MultiReason::OpeningAContainer => "opening a container",
             MultiReason::TippingAContainer => "tipping a container",
@@ -161,6 +175,7 @@ impl MultiReason {
             MultiReason::StuckInAWeb => "stuck in a spider web",
             MultiReason::HidingFromThunderstorm => "hiding from thunderstorm",
             MultiReason::GazingIntoAMirror => "gazing into a mirror",
+            MultiReason::Praying => "praying",
             MultiReason::Dynamic(why) => &why.text,
         }
     }
@@ -239,6 +254,7 @@ impl SimulationWorld {
     /// C `nomul(-turns)` with its `nomovemsg` and `multi_reason`: the
     /// helplessness replaces the one under way.
     pub(crate) fn nomul_helpless(&mut self, turns: u32, msg: NoMoveMsg, why: MultiReason) {
+        self.gods.uinvulnerable = false;
         self.hero.afflictions.transient.helpless = turns;
         self.moveloop.multi = 0;
         self.moveloop.can_move_again = false;
@@ -258,6 +274,7 @@ impl SimulationWorld {
         let helpless = &mut self.hero.afflictions.transient.helpless;
         if *helpless <= turns {
             *helpless = turns;
+            self.gods.uinvulnerable = false;
             (ml.multi, ml.interrupted, ml.usleep) = (0, true, 0);
             if turns == 0 {
                 ml.multi_reason = None;
@@ -344,12 +361,12 @@ impl SimulationWorld {
         }
     }
 
-    fn run_after(&mut self, after: AfterNmv, events: &mut [GameEvent]) {
+    fn run_after(&mut self, after: AfterNmv, events: &mut Vec<GameEvent>) {
         match after {
             AfterNmv::HearAgain => self.hear_again(events),
-            // not ported: prayer_done (P1), eatmdone and Finish_digestion (M7);
-            // none is set
-            AfterNmv::PrayerDone | AfterNmv::Eatmdone | AfterNmv::FinishDigestion => {}
+            AfterNmv::PrayerDone => self.prayer_done(events),
+            // not ported: eatmdone and Finish_digestion (M7); neither is set
+            AfterNmv::Eatmdone | AfterNmv::FinishDigestion => {}
         }
     }
 

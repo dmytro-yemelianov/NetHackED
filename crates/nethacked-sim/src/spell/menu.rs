@@ -6,6 +6,7 @@ use nethacked_data::{ItemKindId as K, ObjIdx};
 use nethacked_i18n::{CasterLine, Messages};
 use nethacked_types::SkillLevel;
 
+use super::study::spellet;
 use super::{spell_skilltype, KEEN};
 use crate::events::GameEvent;
 use crate::question::{MagicAsk, QuestionRow};
@@ -231,11 +232,4 @@ impl SimulationWorld {
     pub(crate) fn dowizcast(&mut self, otyp: K, events: &mut Vec<GameEvent>) -> bool {
         self.spelleffects(otyp, false, true, events) != 0
     }
-}
-
-/// C `spellet(spell)`: the letter of entry `spell`.
-// C: spell.c spellet
-fn spellet(spell: usize) -> char {
-    let letters = ('a'..='z').chain('A'..='Z');
-    letters.into_iter().nth(spell).unwrap_or('?')
 }

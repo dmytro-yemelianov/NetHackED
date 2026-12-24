@@ -162,7 +162,8 @@ impl SimulationWorld {
             state, scroll, lim, is_wishing, blessed, roll_343, rn5, rnd_roll,
         );
         let RechargeResult::Success(now) = result else {
-            self.overcharged_wand(obj, lim, events);
+            let chg = self.rnd(lim);
+            self.wand_explode(obj, chg, events);
             return;
         };
         self.arena.items[obj].recharged = now.recharges.min(u8::MAX.into()) as u8;
@@ -179,14 +180,24 @@ impl SimulationWorld {
         self.recharge_glows(obj, glow, events);
     }
 
-    /// `wand_explode(obj, rnd(lim))`: d(spe + chg, k), at least two dice.
+    /// C `wand_explode(obj, chg)`: d(spe + chg, k), at least two dice. No
+    /// `chg` is a wand zapped or engraved with, that explodes suddenly.
     // C: read.c wand_explode
-    fn overcharged_wand(&mut self, obj: ItemId, lim: u32, events: &mut Vec<GameEvent>) {
-        let chg = self.rnd(lim);
+    pub(crate) fn wand_explode(&mut self, obj: ItemId, chg: u32, events: &mut Vec<GameEvent>) {
+        let suddenly = chg == 0;
+        let chg = if suddenly { 2 } else { chg };
         let dice = nethacked_core::artifacts_wands::wand_explode_dice(self.spe(obj), chg);
         let k = nethacked_data::wand_explode_die_size(self.otyp(obj));
         let dmg = self.d(dice, k) as i32;
-        self.overcharged_explodes(obj, events);
+        if suddenly {
+            let whose = self.yname2_observe(obj);
+            say(
+                events,
+                &Messages::wand_suddenly_explodes(&whose, self.locale),
+            );
+        } else {
+            self.overcharged_explodes(obj, events);
+        }
         self.useup(obj); // C marks it in_use, in case losehp is fatal
         let dmg = crate::world::maybe_half_phys(dmg, self.half_physical_damage());
         let killer = Killer::an(crate::world::EXPLODING_WAND_KILLER);

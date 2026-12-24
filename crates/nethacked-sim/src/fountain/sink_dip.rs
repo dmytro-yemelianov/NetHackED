@@ -89,8 +89,10 @@ impl SimulationWorld {
             _ => {
                 // she can feel the vapor on her skin
                 say(events, Line::VaporRises.text(loc));
-                // not modelled: potionbreathe(obj) of a hero who breathes or has
-                // eyes, which also calls the potion or makes it known (M7)
+                // calls the potion or makes it known as appropriate
+                if self.takes_vapors() {
+                    self.potionbreathe(obj, events);
+                }
                 return false;
             }
         }

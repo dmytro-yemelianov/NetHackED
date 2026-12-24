@@ -9,7 +9,7 @@ fn a_recording_that_goes_down_the_dungeon_replays_to_the_same_world() {
     let spec = GameSpec {
         bot: "tactical".into(),
         role: RoleId::Wizard,
-        seed: 17,
+        seed: 35,
         max_turns: 1000,
     };
     let (text, footer) = batch::record(&spec).unwrap();

@@ -115,8 +115,11 @@ impl SimulationWorld {
             return;
         }
         // C nh_timeout drains object timers after afflictions
-        // (timeout.c:947-948); then the hero's steps up to the wipe.
-        events.extend(self.run_object_timers());
+        // (timeout.c:947-948), but for a hero at prayer; then her steps up
+        // to the wipe.
+        if !self.gods.uinvulnerable {
+            events.extend(self.run_object_timers());
+        }
         self.run_regions(events); // allmain.c:274
         if self.hero_gone() {
             return;
@@ -207,8 +210,7 @@ impl SimulationWorld {
     /// are not modelled (polymorph, M7).
     // C: eat.c gethungry
     pub(crate) fn gethungry(&mut self, events: &mut Vec<GameEvent>) {
-        // not modelled: u.uinvulnerable (prayer, M7)
-        if self.moveloop.debug_hunger {
+        if self.gods.uinvulnerable || self.moveloop.debug_hunger {
             return;
         }
         let old = self.player_nutrition;

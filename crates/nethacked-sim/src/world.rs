@@ -429,20 +429,6 @@ impl SimulationWorld {
         nethacked_core::luck_decay_period(self.hero_has_amulet(), self.gods.ugangr != 0)
     }
 
-    /// Progress one tick of luck decay based on carried luckstone (C `timeout.c:595-620`).
-    ///
-    /// Base luck is 0: moon phase / Friday 13th are not tracked.
-    pub fn tick_luck_decay(&mut self) {
-        let luckstone = self.invent().into_iter().find_map(|iid| {
-            self.arena
-                .items
-                .get(iid)
-                .filter(|it| self.otyp_of(it) == Some(ItemKindId::LUCKSTONE))
-                .map(|it| it.buc)
-        });
-        self.player_luck = nethacked_core::mines::step_luck_decay(self.player_luck, 0, luckstone);
-    }
-
     /// C `losehp(amount, cause, ...)` (hack.c) on the hero: "You die..." and
     /// the end at 0 HP. A cause with its own article is `KILLED_BY`.
     pub fn damage_player(&mut self, amount: u32, cause: &str) -> Vec<GameEvent> {

@@ -117,7 +117,8 @@ type Kill = fn(&mut SimulationWorld, ActorId) -> Vec<String>;
 
 fn told(said: &[String], want: &str) {
     let kills = |l: &&String| {
-        let named = l.contains("unicorn") && !l.contains("hits the gray unicorn");
+        let blow = l.contains("hits the gray unicorn") || l.ends_with("resists!");
+        let named = l.contains("unicorn") && !blow;
         named || l.contains("kill") || l.contains("slain") || l.contains("destroy")
     };
     let got: Vec<&String> = said.iter().filter(kills).collect();

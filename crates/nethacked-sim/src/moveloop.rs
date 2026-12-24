@@ -131,7 +131,7 @@ impl SimulationWorld {
         // svc.context.rndencode: the escape of the window port's glyphs
         // (windows.c:1432), of no use to the engine
         let _ = self.rnd(9000);
-        self.set_wear(&mut Vec::new()); // for the side effects of the kit
+        self.set_wear(None, &mut Vec::new()); // for the side effects of the kit
         self.reset_justpicked();
         self.moveloop.seer_turn = u64::from(self.rnd(30));
     }
@@ -144,8 +144,14 @@ impl SimulationWorld {
     // C: allmain.c moveloop_core
     pub(crate) fn hero_turn(&mut self, wtcap: Cap, moved: bool, events: &mut Vec<GameEvent>) {
         self.gods.ublesscnt = tick_prayer_timeout(self.gods.ublesscnt);
-        // not modelled: u.uinvulnerable (prayer's, M7) setting mvl_wtcap
-        self.regen_hp(wtcap, moved, events);
+        // while she prays she is in tiptop shape, and does not heal
+        let wtcap = match self.gods.uinvulnerable {
+            true => Cap::Unencumbered,
+            false => {
+                self.regen_hp(wtcap, moved, events);
+                wtcap
+            }
+        };
         if wtcap > Cap::Stressed && moved {
             let period = if wtcap < Cap::Overtaxed { 30 } else { 10 };
             if self.scheduler.turn % period == 0 {
@@ -198,10 +204,9 @@ impl SimulationWorld {
 
     /// C `moveloop_core`'s `u.udg_cnt` (allmain.c:362): a demigod's countdown
     /// to `intervene`, which sets it again to `rn1(200, 50)`.
-    // not modelled: u.uinvulnerable (prayer's, M7)
     // C: allmain.c moveloop_core
     fn demigod_intervenes(&mut self, events: &mut Vec<GameEvent>) {
-        if !self.plight.uevent.udemigod {
+        if !self.plight.uevent.udemigod || self.gods.uinvulnerable {
             return;
         }
         self.plight.udg_cnt = self.plight.udg_cnt.saturating_sub(1);
@@ -409,7 +414,6 @@ impl SimulationWorld {
     }
 
     /// C `do_storms()`: lightning strikes from the clouds of a stormy level.
-    // not modelled: u.uinvulnerable (prayer's, M7)
     // C: timeout.c do_storms
     fn do_storms(&mut self, events: &mut Vec<GameEvent>) {
         // no lightning if not stormy level or too often, even then
@@ -430,6 +434,9 @@ impl SimulationWorld {
             say(events, Messages::kaboom(self.locale));
             let deafness = self.rn1(20, 30);
             self.incr_itimeout(Prop::Deaf, deafness);
+            if self.gods.uinvulnerable {
+                return;
+            }
             self.stop_occupation(events);
             self.nomul_wake(3, true);
             self.moveloop.multi_reason = Some(MultiReason::HidingFromThunderstorm);

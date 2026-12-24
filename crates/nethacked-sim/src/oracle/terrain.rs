@@ -226,6 +226,9 @@ fn held_timer(t: &Value) -> Option<Held> {
 fn timers_of(w: &SimulationWorld) -> Vec<Held> {
     let entries = w.object_timers.entries().iter();
     let mut out: Vec<_> = entries
+        // the engine keeps a lamp's timer but no light begins one yet
+        // not modelled: begin_burn's timer (timeout.c, M7b)
+        .filter(|t| t.kind != ObjectTimerKind::BurnObject)
         .filter_map(|t| {
             let on = match t.target {
                 ObjectTimerTarget::Active(id) => On::Object(w.arena.items.get(id)?.obj.o_id),

@@ -326,14 +326,15 @@ fn engrave_asks_for_the_text() {
     let p = ask(s.command(Command::Engrave, &[Answer::Item('-')]));
     assert_eq!(p.id, "getlin:engrave");
     assert_eq!(p.text, "What do you want to write in the dust here?");
-    let empty = [Answer::Item('-'), Answer::Text(String::new())];
-    assert_eq!(refused(s.command(Command::Engrave, &empty)), "Never mind.");
-    let text = [Answer::Item('-'), Answer::Text("Elbereth".into())];
-    let action = ActionAst::Engrave {
-        text: "Elbereth".into(),
-        medium: nethacked_core::engraving::EngravingMedium::Dust,
-    };
-    assert_done_like(w, Command::Engrave, &text, action);
+    // with no text the engine tells what she writes with, then "Never mind."
+    for text in ["", "Elbereth"] {
+        let answers = [Answer::Item('-'), Answer::Text(text.into())];
+        let action = ActionAst::Engrave {
+            text: text.into(),
+            medium: nethacked_core::engraving::EngravingMedium::Dust,
+        };
+        assert_done_like(w.clone(), Command::Engrave, &answers, action);
+    }
 }
 
 #[test]

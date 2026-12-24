@@ -248,6 +248,14 @@ impl SimulationWorld {
         self.uprop(Prop::Stunned).intrinsic != 0 || self.hero.afflictions.transient.stunned > 0
     }
 
+    /// C `Blinded`: blind of herself, whatever she wears over her eyes.
+    // C: youprop.h Blinded
+    pub(crate) fn blinded(&self) -> bool {
+        let w = self.uprop(Prop::Blinded);
+        let timed = self.hero.afflictions.transient.blinded > 0;
+        (w.intrinsic != 0 || timed) && w.blocked == 0
+    }
+
     /// C `Blindfolded`: a worn blindfold or towel.
     // C: youprop.h Blindfolded
     pub fn blindfolded(&self) -> bool {
