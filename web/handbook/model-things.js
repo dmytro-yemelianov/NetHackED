@@ -92,6 +92,15 @@ function monsterRows(c, m) {
   ];
 }
 
+// G_NOCORPSE species whose glob is eaten instead, through cpostfx (eat.c).
+const GLOBS = ['GRAY_OOZE', 'BROWN_PUDDING', 'GREEN_SLIME', 'BLACK_PUDDING'];
+
+// C's mconveys stays in the data; the row is for what can be eaten.
+function corpseGives(c, m) {
+  if ((m.gen ?? []).includes('nocorpse') && !GLOBS.includes(m.id)) return null;
+  return [c.words('resistance', m.conveys), c.words('property', m.corpse_gives)].filter(Boolean).join(', ');
+}
+
 export function monsterSections(c, id) {
   const m = c.db.monster.get(id);
   const f = c.t.f;
@@ -101,7 +110,7 @@ export function monsterSections(c, id) {
     section(c.t.sec.attacks, { list: (m.attacks ?? []).map((a) => [attackText(c, a)]) }),
     section(c.t.sec.traits, { rows: [
       row(f.resists, c.words('resistance', m.resists)),
-      row(f.conveys, [c.words('resistance', m.conveys), c.words('property', m.corpse_gives)].filter(Boolean).join(', ')),
+      row(f.conveys, corpseGives(c, m)),
       row(f.gen, c.words('generation_flag', m.gen)),
       row(f.flags, c.words('monster_flag', flags)),
     ] }),

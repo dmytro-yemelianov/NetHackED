@@ -227,7 +227,7 @@ fn a_spellbooks_study_time_is_by_its_level() {
     }
 }
 
-// C: eat.c intrinsic_possible, corpse_intrinsic (conveys_STR)
+// C: eat.c cpostfx, intrinsic_possible, corpse_intrinsic (conveys_STR)
 #[test]
 fn a_corpse_gives_more_than_its_resistances() {
     let monsters = &made("monsters.json").1["monsters"];
@@ -237,6 +237,15 @@ fn a_corpse_gives_more_than_its_resistances() {
         ("TENGU", json!(["teleport", "teleport_control"])),
         ("STONE_GIANT", json!(["strength"])),
         ("GIANT_ANT", Value::Null),
+        // cpostfx leaves check_intrinsics FALSE
+        ("QUANTUM_MECHANIC", Value::Null),
+        ("GENETIC_ENGINEER", Value::Null),
+        ("DEATH", Value::Null),
+        ("PESTILENCE", Value::Null),
+        ("FAMINE", Value::Null),
+        // G_NOCORPSE
+        ("GIANT_ZOMBIE", Value::Null),
+        ("GIANT_MUMMY", Value::Null),
     ] {
         assert_eq!(entry(monsters, id)["corpse_gives"], gives, "{id}");
     }

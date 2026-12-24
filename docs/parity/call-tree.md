@@ -20,11 +20,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ## The plan's tree (M6c)
 
-63 functions on the cards' **Ports** lines, 60 ported; 28 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 9 unported functions they reach (191 C lines), 0 of them without an owner.
+70 functions on the cards' **Ports** lines, 66 ported; 40 calls their Rust does not make and no marker excuses (12 observable, the rest silent; silent ones in italics); 10 unported functions they reach (198 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
-| M7 | 7 | 96 |
+| M7 | 8 | 103 |
 | M8 | 1 | 66 |
 | interface | 1 | 29 |
 
@@ -118,6 +118,23 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 |---|---:|---|---:|---|
 | ball.c `lift_covet_and_placebc` | 1 | `movebubbles` | 19 | M7 |
 | ball.c `unplacebc_and_covet_placebc` | 1 | `movebubbles` | 12 | M7 |
+
+### Y1
+
+7 ports, 6 ported, 12 missing calls, 1 unported functions reached.
+
+| Port | Missing calls |
+|---|---|
+| read.c `recharge` | `Ring_gone`, `Ring_off`, `Ring_on`, `useup`, `bless`, `curse`, `uncurse`, `alter_cost`, `end_burn`, `setworn` |
+| read.c `seffect_charging` | `useup`, `recharge` |
+
+| Reached | Depth | From | C lines | Owner |
+|---|---:|---|---:|---|
+| read.c `cap_spe` | 1 | `recharge` | 7 | M7 |
+
+### Y2
+
+0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
 ### Z1
 
