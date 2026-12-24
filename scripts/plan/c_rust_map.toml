@@ -816,6 +816,9 @@ charge_ok = { rust = "self.charge_ok({0})", seen = "crates/nethacked-sim/src/act
 recharge = { rust = "self.recharge({0}, scroll, events)", seen = "crates/nethacked-sim/src/actions/items/charging.rs recharge" }
 stripspe = { rust = "self.stripspe({0}, events)", seen = "crates/nethacked-sim/src/actions/items/charging.rs stripspe" }
 wand_explode = { rust = "self.overcharged_wand({0}, lim, events)", seen = "crates/nethacked-sim/src/actions/items/charging.rs overcharged_wand" }
+# From the `map:` lines of report X1X2
+known_spell = { rust = "SimulationWorld::known_spell({0})", seen = "crates/nethacked-sim/src/spell.rs known_spell" }
+spell_skilltype = { rust = "spell::spell_skilltype({0})", seen = "crates/nethacked-sim/src/spell.rs spell_skilltype" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle
