@@ -200,11 +200,13 @@ const DIRS: [Direction; 8] = [
 // M6c W1: all four runs and logs 5 and 7 (the Monk's and the Tourist's) move with the `rnd(100)` of
 // hmon_hitmon_stagger (uhitm.c:1576), which a blow of bare hands draws; with that one draw taken out
 // the old values pass.
+// M7 kick: all four runs move with C's kick_door (dokick.c): the bots kick locked doors, which used to
+// break for sure and now hold unless `rnl(35)` is low; with the old `handle_kick` the old values pass.
 const EXPECTED_RUNS: [u64; 4] = [
-    14_859_183_490_165_251_871,
-    8_787_752_654_910_434_633,
-    6_812_122_757_883_075_283,
-    1_634_350_844_359_667_272,
+    18_279_580_521_991_467_200,
+    1_829_055_264_732_164_042,
+    9_482_486_573_790_058_664,
+    302_111_133_092_340_172,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's

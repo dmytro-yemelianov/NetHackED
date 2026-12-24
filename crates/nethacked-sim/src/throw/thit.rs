@@ -2,7 +2,6 @@
 //! `should_mulch_missile` and the thrown hit (`hmon`).
 
 use nethacked_arena::{ActorId, ActorRecord, ItemId, MApType};
-use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{mondata, ItemKindId as K, Material, MonsterSize, MonsterSpeciesId, RaceId};
 use nethacked_i18n::{Inside, Messages};
 use nethacked_types::{Coord, ItemClass, Skill};
@@ -50,7 +49,7 @@ impl SimulationWorld {
         let Some(wobj) = self.weapon_obj(obj) else {
             return false;
         };
-        // not modelled: HMON_APPLIED (use_pole, M7) and HMON_KICKED (M7)
+        // not modelled: HMON_APPLIED (use_pole, M7)
         let target = self.weapon_target(&defender);
         let guaranteed_hit = self.engulfing_u(mon);
         let mut tmp = self.thitmonst_tmp(mon, &defender, &wobj, &target);
@@ -245,26 +244,18 @@ impl SimulationWorld {
         tmp
     }
 
-    /// Gauntlets on a bow hand (dothrow.c:2057-2071).
-    fn bow_glove_penalty(&self) -> i32 {
-        let bow = self
-            .uwep()
-            .and_then(|w| self.weapon_obj(w))
-            .is_some_and(|w| w.skill == Some((Skill::Bow, false)));
-        let gloves = self
-            .worn_in(ArmorSlot::Gloves)
-            .and_then(|g| self.weapon_obj(g));
-        match gloves.and_then(|g| g.otyp) {
-            Some(K::GAUNTLETS_OF_POWER) if bow => -2,
-            Some(K::GAUNTLETS_OF_FUMBLING) if bow => -3,
-            _ => 0,
-        }
-    }
-
     /// The to-hit terms of a thrown weapon, ammunition or gem
     /// (dothrow.c:2156-2191). Not modelled: an artifact launcher's
     /// `spec_abon` (M7); the Samurai's yumi (not an engine role).
     fn thrown_weapon_hit(&self, wobj: &WeaponObj, shot: &Shot, _mon: &Target) -> i32 {
+        if shot.kicked {
+            // throwing adjustments and weapon skill bonus don't apply
+            return if is_ammo(wobj.class, wobj.skill) {
+                -5
+            } else {
+                -3
+            };
+        }
         let uwep = self.uwep().and_then(|w| self.weapon_obj(w));
         let mut tmp = 0;
         if is_ammo(wobj.class, wobj.skill) {
@@ -437,8 +428,13 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         let anger_guards = self.anger_guards(mon);
+        let hmode = if shot.kicked {
+            Hmon::Kicked
+        } else {
+            Hmon::Thrown
+        };
         // hittxt: thitmonst says the missile's line
-        let (damage, _) = self.hmon_hitmon(Some(wobj), target, Hmon::Thrown, 0, events);
+        let (damage, _) = self.hmon_hitmon(Some(wobj), target, hmode, 0, events);
         let lethal = match self.arena.actors.get_mut(mon) {
             Some(m) => {
                 m.hp = m.hp.saturating_sub(damage);

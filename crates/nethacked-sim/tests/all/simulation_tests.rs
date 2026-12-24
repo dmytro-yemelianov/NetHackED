@@ -134,7 +134,13 @@ fn test_door_open_close_kick_lifecycle() {
     );
 
     // 4. Kick door action -> Broken
-    let events_kick = sim.step_player_action(ActionAst::Kick(door_coord));
+    // of no more than 18, she does not shatter it
+    sim.progress.attr_base[nethacked_sim::progress::A_STR] = 18;
+    // C dokick.c kick_door: it holds when rnl(35) is not under her strength
+    let events_kick = (0..60)
+        .map(|_| sim.step_player_action(ActionAst::Kick(door_coord)))
+        .find(|e| closed(e))
+        .expect("the door breaks in the end");
     assert!(events_kick.iter().any(|e| matches!(e, GameEvent::DoorToggled { coord, new_state: DoorState::Broken } if *coord == door_coord)));
     assert_eq!(
         sim.level.get_tile(door_coord),

@@ -41,15 +41,42 @@ fn doing_uk(head: &str) -> String {
     format!("{verb}: {}", object_uk(what))
 }
 
+/// C `kickstr`'s "kicking <what>": terrain, or an object, which a hero without
+/// boots kicks "barefoot".
+fn kicking_uk(what: &str) -> String {
+    if let Some(corpse) = what.strip_suffix(" barefoot") {
+        return format!("копняк босоніж: {}", object_uk(corpse));
+    }
+    let known = match what {
+        "nothing" => "порожнеча",
+        "a door" => "двері",
+        "a tree" => "дерево",
+        "a wall" => "стіна",
+        "a rock" => "скеля",
+        "a throne" => "трон",
+        "a fountain" => "фонтан",
+        "a headstone" => "надгробок",
+        "a sink" => "раковина",
+        "an altar" => "вівтар",
+        "a drawbridge" => "звідний міст",
+        "the stairs" => "сходи",
+        "a ladder" => "драбина",
+        "an iron bar" => "залізні ґрати",
+        "something weird" => "щось дивне",
+        _ => return format!("копняк: {}", object_uk(what)),
+    };
+    format!("копняк: {known}")
+}
+
 /// A killer name of the forms the sim builds around a name, in Ukrainian;
 /// `None` for any other. No commas: the end line makes them semicolons.
 pub(super) fn composite_uk(name: &str) -> Option<String> {
     // C end.c done_in_by: an invisible, distorted or named monster
-    if let Some(uk) = crate::monster_lines::named_killer_uk(name) {
-        return Some(uk);
-    }
-    if let Some(uk) = crate::monster_lines::dig_killer_uk(name) {
-        return Some(uk);
+    let built = crate::monster_lines::named_killer_uk(name)
+        .or_else(|| crate::monster_lines::dig_killer_uk(name))
+        .or_else(|| name.strip_prefix("kicking ").map(kicking_uk));
+    if built.is_some() {
+        return built;
     }
     // C dothrow.c:146, wield.c:150, invent.c:4357
     for (verb, uk) in [

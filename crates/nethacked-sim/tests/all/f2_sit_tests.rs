@@ -23,7 +23,7 @@ use walk::{at, drop_at, give, grant, room, set_trap, spawn, HERO};
 
 /// The traces, "" or how many commands agree, a word of the difference, its
 /// owner. "sit-trap" and "sit-bear" are in `m6a_gate1`.
-const TRACES: [(&str, usize, &str, &str); 14] = [
+const TRACES: [(&str, usize, &str, &str); 15] = [
     ("sit-corpse", 0, "", ""),
     ("sit-floor", 0, "", ""),
     ("sit-grave", 0, "", ""),
@@ -31,12 +31,13 @@ const TRACES: [(&str, usize, &str, &str); 14] = [
     ("sit-object", 0, "", ""),
     ("sit-sink", 0, "", ""),
     ("sit-water", 0, "", ""),
+    ("grave-kick", 0, "", ""),
+    ("throne-kick", 0, "", ""),
     ("throne-sit-2", 0, "", ""),
     ("throne-sit-3", 0, "", ""),
     ("throne-sit-4", 0, "", ""),
     ("sit-altar", 0, "pray.c", "M7: altar_wrath"),
     ("sit-egg", 0, "polyself", "M7: polyself"),
-    ("throne-kick", 0, "dokick.c:1053", "M7: kick_nondoor"),
     ("throne-sit-1", 0, "Wiped out all newts.", "M7: do_genocide"),
 ];
 

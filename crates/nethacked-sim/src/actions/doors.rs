@@ -1,4 +1,4 @@
-//! Door opening, closing, kicking, and manual melee attack actions.
+//! Door opening, closing, and manual melee attack actions.
 
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::energy::NORMAL_SPEED;
@@ -18,50 +18,6 @@ use crate::uhitm::Shown;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    // not modelled: kick_monster and kickdmg (M7), so no kick
-    // practises martial arts (the use_skill at the end of kickdmg)
-    // not modelled: container_impact_dmg and the lid of a kicked box, whose
-    // trap goes off by chest_trap (M7)
-    // not modelled: add_damage and pay_for_damage for a door the hero kicks in (M7)
-    pub(crate) fn handle_kick(&mut self, target_coord: Coord) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        // C dokick.c: gk.kickedloc, so that pets avoid the place
-        (self.kickedloc, self.moveloop.kicked_now) = (Some(target_coord), true);
-        let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
-            return events;
-        };
-
-        if player.coord.is_adjacent(target_coord) {
-            let tile = self.level.get_tile(target_coord).clone();
-            if let Tile::Door { state, .. } = tile {
-                if state != DoorState::Broken {
-                    self.level.set_tile(
-                        target_coord,
-                        Tile::Door {
-                            state: DoorState::Broken,
-                            trapped: false,
-                        },
-                    );
-                    self.unblock_point(target_coord);
-                    events.push(GameEvent::DoorToggled {
-                        coord: target_coord,
-                        new_state: DoorState::Broken,
-                    });
-                    events.push(GameEvent::LogMessage {
-                        text: "As you kick the door, it shatters into splinters!".into(),
-                    });
-                    self.scheduler.hero_act(NORMAL_SPEED);
-                }
-            } else {
-                events.push(GameEvent::LogMessage {
-                    text: "WHAMMM!!! You kick the wall!".into(),
-                });
-                self.scheduler.hero_act(NORMAL_SPEED);
-            }
-        }
-        events
-    }
-
     /// C `do_attack(mtmp)` once the hero does not pass a safe monster: what
     /// she finds first ([`Self::attack_checks`]), then the blow. `forcefight`
     /// is the `F` command. The caller spends the time, which C's `do_attack`

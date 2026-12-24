@@ -7,6 +7,7 @@ pub(crate) mod drawn;
 pub(crate) mod flight;
 mod gold;
 mod hurtle;
+mod kicked;
 mod liquid;
 mod range;
 mod skip;
@@ -46,6 +47,8 @@ pub(crate) struct Shot {
     pub(crate) bhitpos: Coord,
     /// C `gt.thrownobj`.
     pub(crate) thrown: Option<ItemId>,
+    /// C `HMON_KICKED`: kicked, not thrown.
+    pub(crate) kicked: bool,
     /// C `iflags.returning_missile`.
     pub(crate) returning: bool,
     /// C `context.objsplit`: the last part split off and its stack.
@@ -70,6 +73,7 @@ impl Shot {
             dz,
             bhitpos: at,
             thrown: None,
+            kicked: false,
             returning: false,
             split: None,
         }

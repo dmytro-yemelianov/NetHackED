@@ -30,7 +30,7 @@ impl SimulationWorld {
 
     /// Whether the species has been wiped out or is no more to be made
     /// (`mvitals[mndx].mvflags & G_GONE`).
-    pub(super) fn species_gone(&self, species: M) -> bool {
+    pub(crate) fn species_gone(&self, species: M) -> bool {
         self.species_index(species).is_none_or(|m| self.is_gone(m))
     }
 
