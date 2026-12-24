@@ -437,3 +437,52 @@ fn a_chat_that_is_refused_asks_no_direction() {
         said(&p, line);
     }
 }
+
+/// M6c F1: the endgame's questions by their keys, in both languages: music.c
+/// `do_play_instrument`, apply.c `use_candle`, do.c `doup`.
+#[test]
+fn the_endgames_questions_are_asked_and_answered_by_keys() {
+    for (locale, words) in [
+        (
+            Locale::En,
+            ["Improvise?", "What tune", "Attach", "Still climb?"],
+        ),
+        (
+            Locale::Uk,
+            [
+                "Імпровізувати?",
+                "Яку мелодію",
+                "Приєднати",
+                "Все одно піднятися?",
+            ],
+        ),
+    ] {
+        let [improvise, tune, attach, climb] = words;
+        let flute = r#"{"items":[{"name":"wooden flute"}]}"#;
+        let mut s = session(locale, flute);
+        let letter = s.inventory().last().unwrap().letter.to_string();
+        let played = play(&mut s, "a", &[&letter]);
+        assert!(played.refused.is_none(), "{played:?}");
+        let asked = play_question(&mut s, &["n", "AAAAA"]);
+        asked.finished();
+        let shown = asked.screens.join("\n");
+        assert!(shown.contains(improvise) && shown.contains(tune), "{shown}");
+
+        let candles = r#"{"items":[{"name":"Candelabrum of Invocation","spe":0},
+            {"name":"wax candle","qty":3}]}"#;
+        let mut s = session(locale, candles);
+        let letter = s.inventory().last().unwrap().letter.to_string();
+        play(&mut s, "a", &[&letter]);
+        let asked = play_question(&mut s, &["y"]);
+        asked.finished();
+        assert!(asked.screens[0].contains(attach), "{asked:?}");
+
+        for stage in ["{}", r#"{"items":[{"name":"Amulet of Yendor"}]}"#] {
+            let mut s = session(locale, stage);
+            play(&mut s, "<", &[]);
+            let asked = play_question(&mut s, &["y"]);
+            asked.finished();
+            assert!(asked.screens[0].contains(climb), "{asked:?}");
+        }
+    }
+}
