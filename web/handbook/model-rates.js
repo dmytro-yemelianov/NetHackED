@@ -5,7 +5,8 @@ import { entryHref } from './route.js';
 // A share of 1 and its margin, as percents.
 function percent(c, rate, margin) {
   const n = (x) => (x * 100).toFixed(1);
-  const text = `${n(rate)}% ± ${n(margin)}`;
+  // unbroken, so that a narrow screen never parts a rate from its margin
+  const text = `${n(rate)}%\u00a0±\u00a0${n(margin)}`;
   return c.lang === 'uk' ? text.replace(/\./g, ',') : text;
 }
 

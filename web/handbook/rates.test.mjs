@@ -19,7 +19,7 @@ test('an entry says at which depths it turns up, and a count under ten is rare, 
   const [index, rate, margin] = d.items.rates[0];
   const id = counts.ids.items[index];
   const line = rates('item', id).list.find((p) => p[0].href === `#/depth/${d.depth}`);
-  assert.equal(line.at(-1), ` — ${(rate * 100).toFixed(1)}% ± ${(margin * 100).toFixed(1)}`);
+  assert.equal(line.at(-1), ` — ${(rate * 100).toFixed(1)}%\u00a0±\u00a0${(margin * 100).toFixed(1)}`);
   const rareId = counts.ids.items[d.items.rare[0]];
   const s = rates('item', rareId);
   assert.ok(!s.list.some((p) => p[0].href === `#/depth/${d.depth}`));

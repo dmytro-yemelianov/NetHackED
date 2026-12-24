@@ -42,7 +42,7 @@ async function searchAndEntry(page) {
   await key(page, 'Enter');
   await key(page, 'Enter');
   await page.until(`${text('#view h2')}.includes('long sword')`, 'the entry');
-  check(/depth \d+ — [\d.]+% ± [\d.]+/.test(await page.js(text('#view'))), 'the entry says how often it turns up');
+  check(/depth \d+ — [\d.]+%\s±\s[\d.]+/.test(await page.js(text('#view'))), 'the entry says how often it turns up');
   await noSideScroll(page, 'entry');
   await page.js(`${$('#view a[href^="#/depth/"]')}.click()`);
   await page.until(`${text('#view h2')}.includes('Depth ')`, 'a depth');

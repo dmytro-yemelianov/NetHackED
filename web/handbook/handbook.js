@@ -72,7 +72,8 @@ function setView(price) {
 function openPrice(route, moved) {
   document.title = `${t.priceLink} — ${t.title}`;
   lastList = '#/';
-  showPrice({ db, t, lang, view, status: (s) => { $('status').textContent = s; }, moved: langLinks }, route.values);
+  $('status').textContent = '';
+  showPrice({ db, t, lang, view, moved: langLinks }, route.values);
   if (moved) {
     window.scrollTo(0, 0);
     view.querySelector('h2')?.focus({ preventScroll: true });

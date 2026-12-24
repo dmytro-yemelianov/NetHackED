@@ -161,6 +161,10 @@
       right: max(0.5rem, env(safe-area-inset-right));
       display: flex;
       gap: 0.4rem;
+      /* The links take a second row where one is too narrow for them. */
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      max-width: calc(100vw - 1rem);
       z-index: 1;
       font: 0.75rem/1 ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
     }

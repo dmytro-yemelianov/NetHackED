@@ -79,15 +79,17 @@ function assumedNode(t, max) {
     el('ul', {}, ...t.price.assumptions(max).map((a) => el('li', {}, a))));
 }
 
-// Puts the view into `view`. `status(text)` says where the reader is told what happens;
+// Puts the view into `view`. What happens is said between the form and its answers.
 // `moved()` is called when the address changed.
-export async function showPrice({ db, t, lang, view, status, moved }, routeValues) {
+export async function showPrice({ db, t, lang, view, moved }, routeValues) {
   const values = fill(routeValues);
   const form = formNode(db, t, lang, values);
   const answers = el('ul', { class: 'answers' });
   const assumed = el('div', {}, assumedNode(t));
+  const said = el('p', { class: 'note', role: 'status' });
+  const status = (text) => { said.textContent = text; };
   view.replaceChildren(el('h2', { id: 'price-title', tabindex: '-1' }, t.price.title),
-    el('p', { class: 'note' }, t.price.intro), form, answers, assumed);
+    el('p', { class: 'note' }, t.price.intro), form, said, answers, assumed);
   const here = () => form.isConnected;
   let calculate = null;
   const run = () => {
