@@ -112,6 +112,7 @@ fn other_name(name: &str) -> Option<Command> {
 fn talk_or_travel_name(name: &str) -> Option<Command> {
     // typed: a command name a player or a client gives
     Some(match name {
+        "fight" => Command::Fight,
         "chat" => Command::Chat,
         "run" => Command::Run,
         "rush" => Command::Rush,

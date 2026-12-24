@@ -1,7 +1,6 @@
 //! Door opening, closing, and manual melee attack actions.
 
 use nethacked_arena::{ActorId, ItemId};
-use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::symbols::MAP_SYMS;
 use nethacked_data::ItemKindId as K;
 use nethacked_dungeon::Posed;
@@ -102,25 +101,6 @@ impl SimulationWorld {
         if forcefight && alive && !self.canspotmon(m) && !marked && !self.engulfing_u(target) {
             self.map_invisible(at);
         }
-    }
-
-    /// The `F` command at a square next to the hero: she attacks the monster
-    /// there, or the empty square ([`Self::domove_fight_empty`]).
-    // C: hack.c domove_core
-    pub(crate) fn handle_melee_attack(&mut self, target_coord: Coord) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        if !self.hero_coord().is_adjacent(target_coord) {
-            return events;
-        }
-        self.plight.set_u0(self.hero_coord()); // C hack.c:2780, domove_core
-        match self.m_at(target_coord) {
-            Some(target) => _ = self.do_attack((target, target_coord), true, &mut events),
-            None if self.domove_fight_ironbars(target_coord, &mut events) => {}
-            None if self.domove_fight_web(target_coord, &mut events) => {}
-            None => _ = self.domove_fight_empty(target_coord, true, &mut events),
-        }
-        self.scheduler.hero_act(NORMAL_SPEED);
-        events
     }
 
     /// C `domove_fight_empty(x, y)`: with `F`, or onto an 'I' where no

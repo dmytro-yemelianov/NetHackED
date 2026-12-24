@@ -88,6 +88,7 @@ fn her_speech_is_unintelligible() {
 #[test]
 fn she_attacks_nothing_out_of_the_water() {
     let mut w = submerged();
+    w.rng = rand::SeedableRng::seed_from_u64(1); // no turbulence
     let to = at(HERO.0 + 1, HERO.1);
     w.level.set_tile(to, Tile::Room);
     drop_at(&mut w, to, nethacked_data::ItemKindId::BOULDER);
@@ -110,6 +111,7 @@ fn she_attacks_nothing_out_of_the_water() {
         (fountain, "You harmlessly attack nothing."),
     ] {
         let mut w = submerged();
+        w.rng = rand::SeedableRng::seed_from_u64(1); // no turbulence
         w.level.set_tile(to, tile.clone());
         let said = lines(&w.step_player_action(ActionAst::MeleeAttack(to)));
         assert_eq!(said[0], line, "{tile:?}");
