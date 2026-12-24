@@ -13,6 +13,7 @@ use crate::session::AgentSession;
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod http;
+mod resources;
 
 /// Every action string `nethacked_step` accepts; also used as the schema enum.
 pub const STEP_ACTIONS: &[&str] = &[
@@ -111,7 +112,7 @@ fn initialize_result(params: &Value) -> Value {
         .unwrap_or(&PROTOCOL_VERSIONS[0]);
     json!({
         "protocolVersion": version,
-        "capabilities": { "tools": {} },
+        "capabilities": { "tools": {}, "resources": {} },
         "serverInfo": { "name": "nethacked-mcp", "version": env!("CARGO_PKG_VERSION") }
     })
 }
@@ -145,6 +146,8 @@ fn dispatch(
         "notifications/initialized" => Ok(Value::Null),
         "ping" => Ok(json!({})),
         "tools/list" => Ok(with_list_tools(tools_list())),
+        "resources/list" => Ok(resources::list()),
+        "resources/read" => resources::read(params),
         "tools/call" => {
             let tool_name = params.get("name").and_then(|n| n.as_str()).ok_or((
                 INVALID_PARAMS,

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Tests for scripts/check-lane.py and scripts/ci_steps.py (no cargo, no git needed)."""
+# reads: crates/
 import sys
 import tempfile
 import unittest
@@ -148,6 +149,14 @@ class Plan(unittest.TestCase):
             self.assertEqual(actions(["crates/t/a.rs"]), ["run", "skip"])
             self.assertEqual(actions(["docs/x.md"]), ["skip", "skip"])
             self.assertEqual(actions(["scripts/x.py"]), ["run", "run"])
+
+    def test_the_handbook_data_alone_runs_the_tests_that_compare_it(self):
+        # the real crates: their sources name the folder, which is how it is found
+        ws = {n: {"dir": f"crates/{n}", "deps": set()} for n in ("nethacked-handbook", "nethacked-types")}
+        steps = [{"name": "test", "cmd": "cargo test --workspace --locked"}]
+        for f in ("counts.json", "words.json", "ways.json", "items.json"):
+            step = cl.build_plan([f"web/handbook/data/{f}"], ws, steps)[3][0]
+            self.assertEqual((step["action"], step["cmd"]), ("run", "cargo test -p nethacked-handbook --locked"), f)
 
 
 if __name__ == "__main__":

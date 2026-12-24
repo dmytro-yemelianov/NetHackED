@@ -6,6 +6,8 @@ NetHackED is a Rust reimplementation of selected **NetHack** mechanics (derived 
 
 **Play now:** [nethacked.yemelianov.dev](https://nethacked.yemelianov.dev/) (clean keyboard terminal) · [developer web client](https://dmytro-yemelianov.github.io/NetHackED/) · [pack manager](https://dmytro-yemelianov.github.io/NetHackED/packs.html) · terminal and SSH: see [Playing NetHackED](docs/playing-nethacked.md)
 
+**Handbook (spoilers):** [items, monsters, levels and shop prices](https://nethacked.yemelianov.dev/handbook/) · [Ukrainian](https://nethacked.yemelianov.dev/handbook/?lang=uk) — it tells what the game leaves you to find out.
+
 ![NetHackED in the browser](docs/images/play-pixel.png)
 
 

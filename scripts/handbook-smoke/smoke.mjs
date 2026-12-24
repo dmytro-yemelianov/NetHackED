@@ -1,0 +1,99 @@
+// node smoke.mjs <site dir> : the walk of the built handbook (see scripts/handbook-smoke.sh).
+import { open, serve } from './browser.mjs';
+
+const dir = process.argv[2];
+if (!dir) { console.error('usage: node smoke.mjs <site dir>'); process.exit(2); }
+const exe = process.env.CHROME;
+if (!exe) { console.error('handbook-smoke: set CHROME=<path to the binary>'); process.exit(3); }
+
+const $ = (s) => `document.querySelector(${JSON.stringify(s)})`;
+const text = (s) => `(${$(s)}?.textContent ?? '')`;
+const wasmLoaded = `performance.getEntriesByType('resource').some((r) => r.name.includes('/pkg/'))`;
+
+let failed = 0;
+function check(ok, what) {
+  console.log(ok ? 'ok  ' : 'FAIL', what);
+  if (!ok) failed += 1;
+}
+
+async function key(page, k) {
+  const code = { Enter: 13, Tab: 9 }[k];
+  await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code: k, windowsVirtualKeyCode: code, text: k === 'Enter' ? '\r' : undefined });
+  await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: k, windowsVirtualKeyCode: code });
+}
+
+async function type(page, selector, value) {
+  await page.js(`(() => { const e = ${$(selector)}; e.focus(); e.value = ''; })()`);
+  await page.send('Input.insertText', { text: value });
+}
+
+async function noSideScroll(page, where) {
+  await page.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 800, deviceScaleFactor: 1, mobile: true });
+  const wide = await page.js('document.documentElement.scrollWidth');
+  check(wide <= 360, `${where}: fits 360 px (${wide})`);
+  await page.send('Emulation.clearDeviceMetricsOverride');
+}
+
+async function searchAndEntry(page) {
+  await page.until(`!!${$('.results a')}`, 'the list');
+  await type(page, '#q', 'long sword');
+  await page.until(`${text('.results a .name')} === 'long sword'`, 'the search');
+  await noSideScroll(page, 'search');
+  await key(page, 'Enter');
+  await key(page, 'Enter');
+  await page.until(`${text('#view h2')}.includes('long sword')`, 'the entry');
+  check(/depth \d+ — [\d.]+%\s±\s[\d.]+/.test(await page.js(text('#view'))), 'the entry says how often it turns up');
+  await noSideScroll(page, 'entry');
+  await page.js(`${$('#view a[href^="#/depth/"]')}.click()`);
+  await page.until(`${text('#view h2')}.includes('Depth ')`, 'a depth');
+  check(await page.js(`document.querySelectorAll('#view li a[href^="#/monster/"]').length > 0`), 'the depth lists monsters');
+  await noSideScroll(page, 'depth');
+}
+
+// A stack of two at 40: D3's own example; the C-ration is among the answers.
+async function price(page) {
+  check(!(await page.js(wasmLoaded)), 'the wasm is not loaded before the calculator is opened');
+  await page.js(`${$('#price-link')}.click()`);
+  await page.until(`!!${$('#price-form button:enabled')}`, 'the calculator');
+  await type(page, '#p-price', '40');
+  await type(page, '#p-quantity', '2');
+  await type(page, '#p-charisma', '11');
+  await key(page, 'Enter');
+  await page.until(`!!${$('.answers a[href="#/item/C_RATION"]')}`, 'the answers');
+  check(await page.js(`location.hash.startsWith('#/price?price=40')`), 'the address keeps the question');
+  await noSideScroll(page, 'price');
+}
+
+async function ukrainian(page) {
+  await page.js(`${$('#lang-uk')}.click()`);
+  await page.until(`document.documentElement.lang === 'uk' && !!${$('.answers a[href="#/item/C_RATION"]')}`, 'the same answers in Ukrainian');
+  check((await page.js(text('#view h2'))).includes('Ціни'), 'the calculator is in Ukrainian');
+  await noSideScroll(page, 'price, Ukrainian');
+  await page.js(`${$('.answers a[href="#/item/C_RATION"]')}.click()`);
+  await page.until(`!!${$('#view article h2')}`, 'an answer’s entry');
+  check((await page.js(text('#view'))).includes('Як часто трапляється'), 'the entry has its rates in Ukrainian');
+  await noSideScroll(page, 'entry, Ukrainian');
+}
+
+const site = await serve(dir);
+check(!!site.csp, 'the site’s Content-Security-Policy is sent');
+const link = await fetch(`${site.base}/index.html`).then((r) => r.text());
+check(link.includes('href="../handbook/"'), 'the game page links to the handbook');
+let page;
+try {
+  page = await open(exe);
+  await page.send('Page.navigate', { url: `${site.base}/handbook/index.html` });
+  await searchAndEntry(page);
+  await price(page);
+  await ukrainian(page);
+  check(page.errors.length === 0, `no console error ${page.errors.join(' | ')}`);
+} catch (e) {
+  console.error(e);
+  failed += 1;
+  if (page?.errors.length) console.error('page errors:', page.errors.join(' | '));
+} finally {
+  await page?.close();
+  site.server.close();
+}
+console.log(failed ? `handbook-smoke: ${failed} step(s) failed` : 'handbook-smoke: all steps ok');
+process.exit(failed ? 1 : 0);

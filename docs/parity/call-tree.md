@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1705 | 523 | 17,959 | 56 | 504 |
+| done | 2228 | 1705 | 523 | 17,959 | 56 | 501 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 1 | 28 |
 | M7 | 990 | 390 | 600 | 26,920 | 247 | 195 |
-| M8 | 262 | 44 | 218 | 9,784 | 20 | 34 |
+| M8 | 262 | 44 | 218 | 9,784 | 20 | 33 |
 | ui | 1185 | 185 | 1000 | 29,480 | 9 | 73 |
-| **all** | 5075 | 2712 | 2363 | 84,780 | 334 | 893 |
+| **all** | 5075 | 2712 | 2363 | 84,780 | 334 | 889 |
 
 ## The plan's tree (M6c)
 
@@ -136,7 +136,7 @@ Silent calls are in italics.
 | attrib.c `uchangealign` | *`on_level`* |
 | bones.c `drop_upon_death` | *`artifact_light`*, *`weight`*, `add_to_container`, `add_to_minv`, `curse`, `end_burn`, `obj_extract_self`, `obj_no_longer_held`, `place_object` |
 | bones.c `resetobjs` | *`artifact_exists`*, *`cant_revive`*, *`dealloc_obj`*, *`exist_artifact`*, *`free_oname`*, *`get_obj_location`*, *`inside_shop`*, *`is_quest_artifact`*, *`tended_shop`*, *`weight`*, `curse`, `end_burn`, `obj_extract_self`, `set_corpsenm` |
-| bones.c `savebones` | *`dmonsfree`*, *`formatkiller`*, *`iter_mons`*, *`ledger_no`*, *`m_carrying`*, *`update_mlstmv`*, `drop_upon_death`, `m_dowear`, `mk_named_object`, `resetobjs` |
+| bones.c `savebones` | *`dmonsfree`*, *`iter_mons`*, *`ledger_no`*, *`m_carrying`*, *`update_mlstmv`*, `drop_upon_death`, `m_dowear`, `mk_named_object`, `resetobjs` |
 | botl.c `describe_level` | *`In_quest`*, *`dunlev`*, *`on_level`* |
 | botl.c `do_statusline1` | *`acurr`* |
 | botl.c `get_strength_str` | *`acurr`* |
@@ -283,9 +283,8 @@ Silent calls are in italics.
 | eat.c `tin_details` | `tin_variety` |
 | eat.c `touchfood` | *`obj_nutrition`* |
 | end.c `delayed_killer` | *`find_delayed_killer`* |
-| end.c `done` | *`formatkiller`* |
 | end.c `done_in_by` | *`Mgender`*, *`the_unique_pm`*, *`zombie_maker`* |
-| end.c `really_done` | *`adj_lev`*, *`carrying`*, *`dunlev`*, *`formatkiller`*, *`free_oname`*, *`hidden_gold`*, *`money_cnt`*, *`night`*, *`on_level`*, *`topten`* |
+| end.c `really_done` | *`adj_lev`*, *`carrying`*, *`dunlev`*, *`free_oname`*, *`hidden_gold`*, *`money_cnt`*, *`night`*, *`on_level`* |
 | end.c `savelife` | *`sticks`* |
 | engrave.c `can_reach_floor` | *`on_level`*, *`sticks`* |
 | engrave.c `cant_reach_floor` | *`can_reach_floor`* |

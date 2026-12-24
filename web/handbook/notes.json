@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "shape": {
+    "items": "item id (items.json) -> note",
+    "artifacts": "artifact id (artifacts.json) -> note",
+    "note": {"en": "sentence", "uk": "речення", "checked_by": "who", "checked": "YYYY-MM-DD"}
+  },
+  "items": {},
+  "artifacts": {}
+}

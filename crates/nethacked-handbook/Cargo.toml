@@ -1,0 +1,17 @@
+[package]
+name = "nethacked-handbook"
+license = "NGPL"
+version = "0.12.0"
+authors = ["Dmytro Yemelianov (Emelyanov)"]
+edition = "2021"
+
+[dependencies]
+nethacked-arena = { path = "../nethacked-arena" }
+nethacked-data = { path = "../nethacked-data" }
+nethacked-i18n = { path = "../nethacked-i18n" }
+nethacked-sim = { path = "../nethacked-sim" }
+nethacked-types = { path = "../nethacked-types" }
+rand = "0.9"
+rand_chacha = "0.9"
+serde_json = "1.0"
+toml = "0.8"

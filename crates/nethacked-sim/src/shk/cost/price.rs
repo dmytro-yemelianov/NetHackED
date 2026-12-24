@@ -173,7 +173,7 @@ impl SimulationWorld {
 
     /// C `set_cost(obj, shkp)`: what `shkp` offers for `obj`.
     // C: shk.c set_cost
-    pub(crate) fn set_cost(&self, obj: ItemId, shkp: ActorId) -> i64 {
+    pub fn set_cost(&self, obj: ItemId, shkp: ActorId) -> i64 {
         let unit_price = self.getprice(obj, true);
         let (mut multiplier, mut divisor) = (1, 1);
         let mut tmp = self.get_pricing_units(obj) * unit_price;
