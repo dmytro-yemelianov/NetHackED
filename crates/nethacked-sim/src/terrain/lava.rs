@@ -35,7 +35,7 @@ impl SimulationWorld {
             return false;
         }
         let resists = self.fire_resistance();
-        let survives = resists || (self.wwalking() && dmg < self.hero_hp());
+        let survives = resists || (self.wwalking() && dmg < self.uhp().0);
         // flagged before any message
         let protected = if survives {
             None
@@ -84,12 +84,6 @@ impl SimulationWorld {
             }
         }
         protected
-    }
-
-    /// The hit points of the hero's own form, C `u.uhp`.
-    fn hero_hp(&self) -> i32 {
-        let hero = self.arena.actors.get(self.player_id);
-        hero.map_or(0, |h| h.hp as i32)
     }
 
     /// Whether lava destroys `obj` in the pack of a hero it kills.
@@ -237,7 +231,7 @@ impl SimulationWorld {
             true => self.monstunseesu(M_SEEN_FIRE),
             false => self.monstseesu(M_SEEN_FIRE),
         }
-        let hp = self.hero_hp();
+        let hp = self.uhp().0;
         let dmg = if boil_away { hp / 2 } else { 1 };
         hp > 1 && self.losehp(dmg, Killer::by(LAVA_KILLER), events)
     }
@@ -266,9 +260,8 @@ impl SimulationWorld {
             return;
         }
         if !self.fire_resistance() {
-            if let Some(hero) = self.arena.actors.get_mut(self.player_id) {
-                hero.hp = hero.hp.div_ceil(3);
-            }
+            let (hp, max) = self.uhp();
+            self.set_uhp((hp + 2) / 3, max);
         }
         self.plight.utrap = self.plight.utrap.saturating_sub(1 << 8);
         if self.plight.utrap < 1 << 8 {

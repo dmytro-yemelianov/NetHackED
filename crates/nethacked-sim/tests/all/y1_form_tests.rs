@@ -2,6 +2,7 @@
 
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
+use nethacked_sim::sight::UTrapType;
 use nethacked_sim::{ActionAst, Buc, Coord, Direction, SimulationWorld, Tile};
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
@@ -141,4 +142,14 @@ fn an_iron_golem_rusts_for_good() {
     assert!(lines(&events).contains(&"You rust!".to_string()));
     let (hp, max) = form_hp(&w);
     assert!((68..=78).contains(&hp) && hp == max, "{hp} of {max}");
+}
+
+// C: trap.c sink_into_lava, u.uhp
+#[test]
+fn lava_takes_two_thirds_of_her_own_points_not_of_the_form() {
+    let mut w = in_form(M::TROLL, (60, 60));
+    w.level.set_tile(w.hero_coord(), Tile::Lava);
+    (w.plight.utrap, w.plight.utraptype) = (5 << 8, UTrapType::Lava);
+    act(&mut w, ActionAst::Wait);
+    assert_eq!((w.hero.base_hp, form_hp(&w)), (15, (60, 60)));
 }
