@@ -171,6 +171,7 @@ impl SimulationWorld {
         if self.ending.game.is_some() {
             return;
         }
+        self.age_spells(); // allmain.c:355
         events.extend(self.exerchk());
         self.invault(events); // allmain.c:357
         if !self.monster_asks() {
@@ -211,8 +212,7 @@ impl SimulationWorld {
     }
 
     /// C `moveloop_core` once per hero action, after the turns it took: the
-    /// burden report, the timer of random clairvoyance (its vicinity map
-    /// needs Clairvoyant or the Amulet, which Rust does not have yet), the
+    /// burden report, the random clairvoyance, the
     /// kinds next to her seen close up and her own every-turn effect.
     // not modelled: `done` of ESCAPED at a billion turns (allmain.c:253-256,
     // M8); the Amulet's `makewish` when first picked up (allmain.c:446-451,
@@ -221,6 +221,11 @@ impl SimulationWorld {
     pub(crate) fn after_hero_turns(&mut self, umoved: bool, events: &mut Vec<GameEvent>) {
         self.encumber_msg(events);
         if self.scheduler.turn >= self.moveloop.seer_turn {
+            let sees = self.hero_has_amulet() || self.clairvoyant();
+            let blocked = self.uprop(Prop::Clairvoyant).blocked != 0;
+            if sees && !self.in_endgame() && !blocked {
+                self.do_vicinity_map(None, events);
+            }
             self.moveloop.seer_turn = self.scheduler.turn + self.rn1(31, 15) as u64;
         }
         if self.plight.utrap != 0 && self.plight.utraptype == UTrapType::Lava {

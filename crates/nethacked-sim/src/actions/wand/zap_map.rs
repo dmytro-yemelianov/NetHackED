@@ -186,7 +186,7 @@ impl SimulationWorld {
             )
         };
         let before = shown(self);
-        self.show_map_spot(at, false, events);
+        self.show_map_spot(at, false);
         *learn_it |= shown(self) != before;
         let loc = self.locale;
         match self.surface_at(at) {

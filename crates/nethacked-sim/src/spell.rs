@@ -1,6 +1,8 @@
 //! The hero's spells: C spell.c's book `spl_book`, its menu order, the book
 //! being read and the clock of the protection spell.
 
+mod time;
+
 use nethacked_arena::ItemId;
 use nethacked_core::SpellKind;
 use nethacked_data::{item_skill_id, ItemKindId};

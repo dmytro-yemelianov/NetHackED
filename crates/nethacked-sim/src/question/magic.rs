@@ -20,6 +20,8 @@ pub enum MagicAsk {
     CastWhere { spell: usize },
     /// apply.c `jump` -> `getpos`; `magic` is C `jumping_is_magic`.
     JumpWhere { magic: bool },
+    /// detect.c `browse_map` -> `getpos`: a look about the map.
+    Browse { ter_typ: u32 },
     /// read.c `do_stinking_cloud` -> `getpos`.
     CloudWhere { mention_stinking: bool },
     /// apply.c `use_mirror` -> `getdir`.
@@ -71,7 +73,7 @@ impl MagicAsk {
         match self {
             A::CastDirection { .. } | A::MirrorDirection { .. } => QuestionKind::Text,
             A::BecomeKind | A::WriteWhat { .. } => QuestionKind::Text,
-            A::CastWhere { .. } | A::JumpWhere { .. } | A::CloudWhere { .. } => {
+            A::CastWhere { .. } | A::JumpWhere { .. } | A::CloudWhere { .. } | A::Browse { .. } => {
                 QuestionKind::Position
             }
             A::SpellList | A::SwapSpell { .. } | A::SortSpells | A::EarlierWishes { .. } => {

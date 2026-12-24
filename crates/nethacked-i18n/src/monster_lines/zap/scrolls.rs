@@ -213,6 +213,22 @@ impl Messages {
         pick(locale, "anything of interest", "що-небудь цікаве")
     }
 
+    /// `getpos`'s line for its `goal`.
+    pub fn move_cursor_to(goal: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("Move cursor to {goal}:"),
+            Locale::Uk => format!("Наведіть курсор на {goal}:"),
+        }
+    }
+
+    pub fn sense_surroundings(locale: Locale) -> &'static str {
+        pick(
+            locale,
+            "You sense your surroundings.",
+            "Ви відчуваєте все довкола.",
+        )
+    }
+
     pub fn stamped_scroll(odd: bool, locale: Locale) -> &'static str {
         match (locale, odd) {
             (Locale::En, true) => "This scroll is marked \"Postage Due\".",

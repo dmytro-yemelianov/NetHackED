@@ -8,6 +8,7 @@ mod map;
 mod mon;
 mod pile;
 mod scrolls;
+mod spells;
 
 pub use found::{DoorMagic, LitField, Revealed};
 pub use map::Shatters;

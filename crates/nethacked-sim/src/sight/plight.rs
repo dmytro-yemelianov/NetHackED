@@ -60,6 +60,10 @@ pub struct HeroPlight {
     /// C `u.uinwater`: she is under water.
     #[serde(default)]
     pub uinwater: bool,
+    /// C `iflags.save_uinwater`, `iflags.save_uswallow`: the two while magic
+    /// shows her the map.
+    pub save_uinwater: bool,
+    pub save_uswallow: bool,
     /// C `u.uswldtim`: how long she has been swallowed (you.h:428).
     pub uswldtim: u32,
     /// C `u.ulycn`: the lycanthrope she became, a monster index (`NON_PM` is `None`).
@@ -98,6 +102,8 @@ impl Default for HeroPlight {
             ustuck: None,
             uundetected: false,
             uinwater: false,
+            save_uinwater: false,
+            save_uswallow: false,
             uswldtim: 0,
             ulycn: None,
             usick_type: 0,
