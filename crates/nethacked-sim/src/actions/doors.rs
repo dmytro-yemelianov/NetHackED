@@ -156,6 +156,7 @@ impl SimulationWorld {
                 return self.use_pick_axe2(uwep, (dx, dy, 0), ev);
             }
         }
+        ev.push(GameEvent::BlowSwung { at, off: false });
         // about to become known empty
         self.unmap_object(at);
         let label = boulder.map(|b| {

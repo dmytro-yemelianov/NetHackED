@@ -114,6 +114,10 @@ pub(crate) fn effects_of(events: &[GameEvent], sight: &Sight) -> Vec<Effect> {
                 let look = object.seen().map(sight.look);
                 out.extend(look.iter().flat_map(|look| flights(look, squares)));
             }
+            GameEvent::BlowSwung { at, off } => out.push(Effect::Swing {
+                at: pos(*at),
+                off: *off,
+            }),
             GameEvent::KickSwung { at } => out.push(Effect::Kick {
                 at: pos(*at),
                 boots: sight.boots.clone(),
