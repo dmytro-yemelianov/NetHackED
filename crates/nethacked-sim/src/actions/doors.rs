@@ -139,7 +139,7 @@ impl SimulationWorld {
     /// monster is, the hero attacks the square: thin air, a boulder or a
     /// statue, or solid terrain. The 'I' goes. Whether she did (and spends
     /// the time).
-    // not modelled: the `m` prefix (no card)
+    // not modelled: the `m` prefix (M7c)
     // C: hack.c domove_fight_empty
     pub(crate) fn domove_fight_empty(
         &mut self,

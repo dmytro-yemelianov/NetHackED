@@ -172,7 +172,7 @@ impl SimulationWorld {
     // C: polyself.c uunstick
     pub(crate) fn uunstick(&mut self, events: &mut Vec<GameEvent>) {
         let Some(mtmp) = self.plight.ustuck else {
-            return; // not modelled: impossible("uunstick: no ustuck?") (none)
+            return; // C impossible(): "uunstick: no ustuck?"
         };
         self.set_ustuck(None);
         let line = Messages::no_longer_in_clutches(&self.monster_view(mtmp), self.locale);

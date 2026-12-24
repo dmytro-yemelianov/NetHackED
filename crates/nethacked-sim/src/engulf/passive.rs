@@ -88,7 +88,7 @@ impl SimulationWorld {
 
     /// C `passive`'s first switch, what a passive attack does whether its
     /// owner lives or not. True when the hero turned to stone.
-    // not modelled: shieldeff (display)
+    // shieldeff only animates the display
     // C: part of uhitm.c passive
     fn passive_dead_or_alive(
         &mut self,
@@ -264,7 +264,7 @@ impl SimulationWorld {
 
     /// C `passive`'s second switch, what a living, uncancelled monster's
     /// passive attack does two times in three.
-    // not modelled: shieldeff (display)
+    // shieldeff only animates the display
     // C: part of uhitm.c passive
     fn passive_alive(
         &mut self,

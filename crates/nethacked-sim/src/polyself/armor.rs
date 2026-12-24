@@ -220,7 +220,7 @@ impl SimulationWorld {
     /// C `drop_weapon(alone)`: a form that cannot wield drops what the hero
     /// wields; `alone`, not with its gloves, says so.
     // not modelled: obj->in_use, a weapon that its caller is using up: no
-    // flag here (none)
+    // flag here (M7b)
     // C: polyself.c drop_weapon
     pub(super) fn drop_weapon(&mut self, alone: bool, events: &mut Vec<GameEvent>) {
         let Some(uwep) = self.uwep() else {

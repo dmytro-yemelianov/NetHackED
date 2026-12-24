@@ -69,8 +69,8 @@ impl SimulationWorld {
     /// C `set_uasmon`: the hero's form gives its powers and takes back the
     /// last form's (`FROMFORM`), and she stays the vampire she shifted from
     /// while the form is one it takes.
-    // not modelled: status_initialize(REASSESS_ONLY), the status is drawn
-    // every step (none)
+    // status_initialize(REASSESS_ONLY) has no part here: the status is drawn
+    // every step
     // C: polyself.c set_uasmon
     pub(crate) fn set_uasmon(&mut self, _events: &mut Vec<GameEvent>) {
         let Some(mdat) = self.youmonst_data().cloned() else {

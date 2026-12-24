@@ -259,7 +259,7 @@ impl SimulationWorld {
 
     /// C `gulpmu`'s `AD_ELEC`, `AD_COLD` and `AD_FIRE`: what is left of the
     /// damage `tmp`.
-    // not modelled: shieldeff (display)
+    // shieldeff only animates the display
     // C: part of mhitu.c gulpmu
     fn gulp_element(
         &mut self,

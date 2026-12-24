@@ -22,7 +22,7 @@ use crate::world::{say, SimulationWorld};
 impl SimulationWorld {
     /// C `zhitu(type, nd, fltxt, sx, sy)` (zap.c:4401): the ray of `kind`
     /// and `nd` dice strikes the hero; `fltxt` names it for her death.
-    // not modelled: shieldeff (display)
+    // shieldeff only animates the display
     // C: zap.c zhitu
     pub fn zhitu(
         &mut self,
