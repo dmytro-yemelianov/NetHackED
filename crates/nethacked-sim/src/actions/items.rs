@@ -178,10 +178,10 @@ impl SimulationWorld {
     // not modelled: the shape changers and the eggs of the species (M7)
     // C: part of kill_genocided_monsters (mon.c)
     /// The stand-in form of a quaffed potion of polymorph, until
-    /// `polyself`: 20 hit points under a dummy monster number. C `polymon`
-    /// sets only `u.mh`, so the actor's HP stays on record as `u.uhp`; a
+    /// `polyself`: 20 hit points under a dummy monster number. `polymon`
+    /// of C sets only `u.mh`, so the actor's HP stays on record as `u.uhp`; a
     /// hero in her own form saves `u.macurr`, `u.mamax` and `u.mfemale`.
-    // C: polyself.c polymon
+    // C: part of polymon (polyself.c)
     // not modelled: `egg_type_from_parent`, `selftouch`, `set_utrap`,
     // `reset_utrap`, `buried_ball_to_freedom` (M7)
     fn dummy_polymorph(&mut self) {

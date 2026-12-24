@@ -9,10 +9,10 @@ The board of M6c is in the git history (`9fa47842`); its reports are in `~/.cach
 | P | orchestrator | Opus | done | | 7 port cards, 0 functions without an owner; `--seams-check` 0 |
 | P review | orchestrator | Opus | done | | find-then-refute Workflow: 30 findings, none refuted, all in the plan; a file given to M7 as a whole no longer counts as an owner, which placed 102 more helpers |
 | X0 | tools | Sonnet | done | | wave 0, by the orchestrator; the tools know M7's parts |
-| X1 | sim | Sonnet | running | | wave 0; the hero's form |
-| X2 | sim | Sonnet | waits | | wave 0, after X1; the rest of the state, the stubs |
-| O1 | oracle | Sonnet | running | | wave 0; the kit and the scenes |
-| O2 | oracle | Sonnet | waits | | wave 0, after X2; the replay |
+| X1 | sim | Sonnet | done | 2cd7cab5 | wave 0; the hero's form |
+| X2 | sim | Sonnet | done | aa29f532 | wave 0, after X1; the rest of the state, the stubs |
+| O1 | oracle | Sonnet | done | a7df44f0 | wave 0; the kit and the scenes |
+| O2 | oracle | Sonnet | running | | wave 0, after X2; the replay |
 | S1 | spells | Opus | waits | | wave 1 |
 | P1 | gods | Opus | waits | | wave 1 |
 | P2 | gods | Opus | waits | | wave 1, after P1 |

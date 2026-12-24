@@ -178,7 +178,10 @@ impl SimulationWorld {
             return;
         };
         for booktype in (first.0..=last.0).map(ObjIdx) {
-            let Some(skill) = booktype.kind().and_then(spell_skilltype) else {
+            let Some(kind) = booktype.kind() else {
+                continue;
+            };
+            let Some(skill) = spell_skilltype(kind) else {
                 continue;
             };
             let known_up_to_level = match self.hero.skills.level(skill) {

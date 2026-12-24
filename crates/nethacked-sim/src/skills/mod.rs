@@ -16,10 +16,10 @@ use crate::world::{say, SimulationWorld};
 impl SimulationWorld {
     /// The hero's starting skills over her starting inventory: Basic in each
     /// carried weapon but ammunition, the role's spell schools, then every
-    /// skill of the role's table at least Unskilled with its maximum. Not
-    /// modelled: `unrestrict_weapon_skill(spell_skilltype(urole.spelspec))`
-    /// (none: the role's special spell is not in the data; its school is in every
-    /// engine role's table, so C's call changes nothing).
+    /// skill of the role's table at least Unskilled with its maximum. The
+    /// school of the role's special spell is in every engine role's table, so
+    /// C's last call changes nothing yet.
+    // not modelled: `unrestrict_weapon_skill` of the `spell_skilltype` of `urole.spelspec` (P2)
     // C: weapon.c skill_init
     pub(crate) fn skill_init(&mut self) {
         let Some(role) = self.role_id else {

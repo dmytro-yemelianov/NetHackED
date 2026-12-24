@@ -64,9 +64,9 @@ impl Hero {
         self.umonnum != self.umonster
     }
 
-    /// The form's own fields of C `polymon`: `u.umonnum`, `u.mh = u.mhmax`
+    /// The form's own fields, as `polymon` of C sets them: `u.umonnum`, `u.mh = u.mhmax`
     /// and `u.mtimedone`.
-    // C: polyself.c polymon
+    // C: part of polymon (polyself.c)
     pub fn set_form(&mut self, umonnum: MonsterId, mhmax: i32, mtimedone: i32) {
         self.umonnum = umonnum;
         (self.mh, self.mhmax) = (mhmax, mhmax);
