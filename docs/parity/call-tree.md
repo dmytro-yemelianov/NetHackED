@@ -13,125 +13,291 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | done | 2228 | 1740 | 488 | 15,375 | 80 | 517 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 405 | 585 | 26,511 | 232 | 191 |
+| M7 | 990 | 402 | 588 | 26,798 | 224 | 180 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 33 |
 | ui | 1185 | 186 | 999 | 29,268 | 11 | 74 |
-| **all** | 5075 | 2763 | 2312 | 81,575 | 344 | 902 |
+| **all** | 5075 | 2760 | 2315 | 81,862 | 336 | 891 |
 
-## The plan's tree (M6c)
+## The plan's tree (M7a)
 
-70 functions on the cards' **Ports** lines, 67 ported; 29 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 10 unported functions they reach (198 C lines), 0 of them without an owner.
+147 functions on the cards' **Ports** lines, 2 ported; 5 calls their Rust does not make and no marker excuses (4 observable, the rest silent; silent ones in italics); 68 unported functions they reach (1,651 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
-| M7 | 8 | 103 |
-| M8 | 1 | 66 |
-| interface | 1 | 29 |
+| M7 | 37 | 700 |
+| M7a card C1 | 1 | 4 |
+| M7a card P1 | 1 | 87 |
+| M7c | 21 | 674 |
+| M8 | 3 | 123 |
+| interface | 5 | 63 |
 
-### B1
+### C1
 
-18 ports, 17 ported, 8 missing calls, 2 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| dbridge.c `close_drawbridge` | *`t_at`* |
-| dbridge.c `destroy_drawbridge` | *`on_level`*, *`t_at`*, *`does_block`*, *`unblock_point`* |
-| dbridge.c `e_survives_at` | *`on_level`* |
-| dbridge.c `open_drawbridge` | *`on_level`*, *`t_at`* |
+24 ports, 0 ported, 0 missing calls, 17 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
-| engrave.c `del_engr_at` | 1 | `close_drawbridge` | 7 | M7 |
-| read.c `unpunish` | 1 | `delallobj` | 12 | M7 |
-
-### E1
-
-14 ports, 13 ported, 2 missing calls, 2 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| do.c `final_level` | *`iter_mons`* |
-| mplayer.c `create_mplayers` | *`set_mon_data`* |
-
-| Reached | Depth | From | C lines | Owner |
-|---|---:|---|---:|---|
-| pray.c `desecrate_altar` | 1 | `offer_negative_valued` | 23 | M7 |
-| pray.c `gods_upset` | 1 | `offer_negative_valued` | 8 | M7 |
+| artifact.c `retouch_equipment` | 1 | `newman` | 66 | M7c |
+| eat.c `eating_glob` | 1 | `shrink_glob` | 4 | M7a card C1 |
+| hack.c `monst_to_any` | 1 | `polyself` | 6 | interface |
+| invent.c `update_inventory` | 1 | `shrink_glob` | 29 | interface |
+| light.c `del_light_source` | 1 | `polyself` | 40 | M7c |
+| light.c `new_light_source` | 1 | `polyself` | 4 | M7c |
+| mondata.c `can_be_strangled` | 1 | `check_strangling` | 29 | M7c |
+| polyself.c `armor_to_dragon` | 1 | `polymon` | 42 | M7 |
+| polyself.c `livelog_newform` | 1 | `newman` | 27 | M8 |
+| polyself.c `set_uasmon` | 1 | `polyman` | 90 | M7c |
+| polyself.c `uasmon_maxStr` | 1 | `redist_attr` | 43 | M7 |
+| polyself.c `ugenocided` | 1 | `polyman` | 5 | M7 |
+| potion.c `make_glib` | 1 | `polymon` | 8 | M7 |
+| read.c `unpunish` | 1 | `polymon` | 12 | M7a card W1 |
+| steed.c `can_ride` | 1 | `polymon` | 6 | M7 |
+| steed.c `dismount_steed` | 1 | `polymon` | 247 | M7c |
+| timeout.c `learn_egg_type` | 1 | `polymon` | 8 | M7c |
 
 ### F1
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
-### H2
+### G1
+
+6 ports, 0 ported, 0 missing calls, 6 unported functions reached.
+
+| Reached | Depth | From | C lines | Owner |
+|---|---:|---|---:|---|
+| engrave.c `engr_at` | 1 | `engrave` | 11 | M7 |
+| invent.c `update_inventory` | 1 | `engrave` | 29 | interface |
+| spell.c `known_spell` | 1 | `dowrite` | 13 | M7c |
+| weapon.c `dry_a_towel` | 1 | `doengrave_sfx_item` | 22 | M7c |
+| write.c `cost` | 1 | `dowrite` | 44 | M7 |
+| write.c `write_ok` | 1 | `dowrite` (callback) | 10 | M7 |
+
+### H1
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+
+### O1
+
+0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+
+### O2
+
+0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+
+### P1
+
+9 ports, 0 ported, 0 missing calls, 28 unported functions reached.
+
+| Reached | Depth | From | C lines | Owner |
+|---|---:|---|---:|---|
+| artifact.c `confers_luck` | 1 | `worst_cursed_item` | 8 | M7c |
+| artifact.c `discover_artifact` | 1 | `gcrownu` | 15 | M7c |
+| do_wear.c `stuck_ring` | 1 | `fix_worst_trouble` | 27 | M7 |
+| do_wear.c `unchanger` | 1 | `fix_worst_trouble` | 6 | M7 |
+| insight.c `record_achievement` | 1 | `pleased` | 66 | M8 |
+| invent.c `update_inventory` | 1 | `fix_curse_trouble` | 29 | interface |
+| potion.c `make_deaf` | 1 | `fix_worst_trouble` | 15 | M7a card Q1 |
+| potion.c `make_glib` | 1 | `fix_curse_trouble` | 8 | M7 |
+| pray.c `angrygods` | 1 | `prayer_done` | 81 | M7a card P2 |
+| pray.c `give_spell` | 1 | `pleased` | 70 | M7a card P2 |
+| pray.c `gods_upset` | 1 | `prayer_done` | 8 | M7a card P2 |
+| pray.c `in_trouble` | 1 | `pleased` | 87 | M7a card P1 |
+| read.c `unpunish` | 1 | `fix_worst_trouble` | 12 | M7a card W1 |
+| spell.c `known_spell` | 1 | `gcrownu` | 13 | M7c |
+| weapon.c `unrestrict_weapon_skill` | 1 | `gcrownu` | 8 | M7 |
+| were.c `you_unwere` | 1 | `fix_worst_trouble` | 16 | M7a card C1 |
+| pray.c `critically_low_hp` | 2 | `in_trouble` | 41 | M7 |
+| pray.c `god_zaps_you` | 2 | `angrygods` | 82 | M7a card P2 |
+| pray.c `gods_angry` | 2 | `angrygods` | 4 | M7a card P2 |
+| pray.c `stuck_in_wall` | 2 | `in_trouble` | 21 | M7 |
+| read.c `punish` | 2 | `angrygods` | 44 | M7a card W1 |
+| spell.c `force_learn_spell` | 2 | `give_spell` | 23 | M7 |
+| spell.c `spell_skilltype` | 2 | `give_spell` | 4 | M7 |
+| ball.c `placebc` | 3 | `punish` | 17 | M7a card W1 |
+| ball.c `set_bc` | 3 | `punish` | 45 | M7a card W1 |
+| ball.c `bc_order` | 4 | `set_bc` | 18 | M7 |
+| ball.c `check_restriction` | 4 | `placebc` | 10 | M7 |
+| ball.c `placebc_core` | 4 | `placebc` | 25 | M7a card W1 |
+
+### P2
+
+17 ports, 0 ported, 0 missing calls, 49 unported functions reached.
+
+| Reached | Depth | From | C lines | Owner |
+|---|---:|---|---:|---|
+| pray.c `at_your_feet` | 1 | `give_spell` | 15 | M7a card P1 |
+| pray.c `in_trouble` | 1 | `can_pray` | 87 | M7a card P1 |
+| read.c `punish` | 1 | `angrygods` | 44 | M7a card W1 |
+| spell.c `force_learn_spell` | 1 | `give_spell` | 23 | M7 |
+| spell.c `known_spell` | 1 | `doturn` | 13 | M7c |
+| spell.c `spell_skilltype` | 1 | `give_spell` | 4 | M7 |
+| spell.c `spelleffects` | 1 | `doturn` | 219 | M7a card S1 |
+| apply.c `jump` | 2 | `spelleffects` | 177 | M7a card S1 |
+| ball.c `placebc` | 2 | `punish` | 17 | M7a card W1 |
+| ball.c `set_bc` | 2 | `punish` | 45 | M7a card W1 |
+| detect.c `do_vicinity_map` | 2 | `spelleffects` | 138 | M7a card S1 |
+| do_wear.c `stuck_ring` | 2 | `in_trouble` | 27 | M7 |
+| do_wear.c `unchanger` | 2 | `in_trouble` | 6 | M7 |
+| dog.c `make_familiar` | 2 | `spelleffects` | 78 | M7 |
+| invent.c `update_inventory` | 2 | `spelleffects` | 29 | interface |
+| potion.c `healup` | 2 | `spelleffects` | 31 | M7a card S1 |
+| pray.c `critically_low_hp` | 2 | `in_trouble` | 41 | M7 |
+| pray.c `stuck_in_wall` | 2 | `in_trouble` | 21 | M7 |
+| pray.c `worst_cursed_item` | 2 | `in_trouble` | 59 | M7a card P1 |
+| spell.c `cast_chain_lightning` | 2 | `spelleffects` | 98 | M7a card S1 |
+| spell.c `cast_protection` | 2 | `spelleffects` | 74 | M7a card S1 |
+| spell.c `spell_idx` | 2 | `spelleffects` | 9 | M7 |
+| spell.c `throwspell` | 2 | `spelleffects` | 48 | M7a card S1 |
+| zap.c `spell_damage_bonus` | 2 | `spelleffects` | 23 | M7c |
+| apply.c `display_jump_positions` | 3 | `jump` (callback) | 19 | M7a card S1 |
+| apply.c `get_valid_jump_position` | 3 | `jump` (callback) | 6 | M7 |
+| apply.c `is_valid_jump_pos` | 3 | `jump` | 64 | M7a card S1 |
+| artifact.c `confers_luck` | 3 | `worst_cursed_item` | 8 | M7c |
+| ball.c `bc_order` | 3 | `set_bc` | 18 | M7 |
+| ball.c `check_restriction` | 3 | `placebc` | 10 | M7 |
+| ball.c `placebc_core` | 3 | `placebc` | 25 | M7a card W1 |
+| detect.c `browse_map` | 3 | `do_vicinity_map` | 13 | M7 |
+| detect.c `map_monst` | 3 | `do_vicinity_map` | 13 | M7a card S1 |
+| detect.c `reconstrain_map` | 3 | `do_vicinity_map` | 7 | M7 |
+| detect.c `show_map_spot` | 3 | `do_vicinity_map` | 48 | M7a card S1 |
+| detect.c `unconstrain_map` | 3 | `do_vicinity_map` | 12 | M7 |
+| do.c `legs_in_no_shape` | 3 | `jump` | 16 | M7a card S1 |
+| dothrow.c `hurtle_jump` | 3 | `jump` (callback) | 11 | M7a card S1 |
+| potion.c `make_deaf` | 3 | `healup` | 15 | M7a card Q1 |
+| potion.c `make_vomiting` | 3 | `healup` | 13 | M7c |
+| rnd.c `rn2_on_display_rng` | 3 | `cast_chain_lightning` | 4 | M7c |
+| spell.c `can_center_spell_location` | 3 | `throwspell` (callback) | 6 | M7 |
+| spell.c `display_spell_target_positions` | 3 | `throwspell` (callback) | 25 | M7a card S1 |
+| spell.c `propagate_chain_lightning` | 3 | `cast_chain_lightning` | 49 | M7a card S1 |
+| spell.c `spell_aim_step` | 3 | `throwspell` (callback) | 9 | M7 |
+| steed.c `stucksteed` | 3 | `jump` | 18 | M7a card S1 |
+| apply.c `check_jump` | 4 | `is_valid_jump_pos` (callback) | 29 | M7 |
+| engrave.c `engr_at` | 4 | `show_map_spot` | 11 | M7 |
+| worm.c `detect_wsegs` | 4 | `map_monst` | 17 | M7a card S1 |
 
 ### Q1
 
-0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
-
-### R1
-
-8 ports, 8 ported, 5 missing calls, 2 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| apply.c `use_candelabrum` | *`invocation_pos`*, *`On_stairs`* |
-| apply.c `use_candle` | *`shop_keeper`* |
-| detect.c `openit` | *`dmgtype_fromattack`* |
-| mklev.c `mkinvpos` | *`isok`* |
+18 ports, 0 ported, 0 missing calls, 41 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
-| invent.c `update_inventory` | 1 | `use_candle` | 29 | interface |
-| light.c `obj_merge_light_sources` | 1 | `use_candle` | 15 | M7 |
+| apply.c `o_unleash` | 1 | `poly_obj` | 12 | M7c |
+| artifact.c `permapoisoned` | 1 | `potion_dip` | 4 | M7 |
+| artifact.c `undiscovered_artifact` | 1 | `dip_into` | 13 | M7c |
+| cmd.c `cmdq_peek` | 1 | `dip_into` | 4 | interface |
+| invent.c `update_inventory` | 1 | `hold_potion` | 29 | interface |
+| mkobj.c `extract_nexthere` | 1 | `replace_object` | 18 | interface |
+| mondata.c `mon_hates_blessings` | 1 | `potionhit` | 4 | M7c |
+| polyself.c `polyself` | 1 | `potionhit` | 263 | M7a card C1 |
+| potion.c `drink_ok` | 1 | `dip_into` (callback) | 17 | M7 |
+| potion.c `make_glib` | 1 | `potion_dip` | 8 | M7 |
+| timeout.c `kill_egg` | 1 | `poly_obj` | 5 | M7 |
+| were.c `you_unwere` | 1 | `potionbreathe` | 16 | M7a card C1 |
+| were.c `you_were` | 1 | `potionbreathe` | 19 | M7a card C1 |
+| hack.c `monst_to_any` | 2 | `polyself` | 6 | interface |
+| light.c `del_light_source` | 2 | `polyself` | 40 | M7c |
+| light.c `new_light_source` | 2 | `polyself` | 4 | M7c |
+| makemon.c `mkclass_poly` | 2 | `polyself` | 30 | M7a card C1 |
+| mkobj.c `maybe_adjust_light` | 2 | `polyself` | 33 | M7 |
+| mondata.c `name_to_monclass` | 2 | `polyself` | 87 | M7a card C1 |
+| polyself.c `armor_to_dragon` | 2 | `polyself` | 42 | M7 |
+| polyself.c `newman` | 2 | `polyself` | 131 | M7a card C1 |
+| polyself.c `polymon` | 2 | `you_were` | 337 | M7a card C1 |
+| artifact.c `retouch_equipment` | 3 | `polymon` | 66 | M7c |
+| attrib.c `redist_attr` | 3 | `newman` | 21 | M7a card C1 |
+| polyself.c `break_armor` | 3 | `polymon` | 146 | M7a card C1 |
+| polyself.c `check_strangling` | 3 | `polymon` | 27 | M7a card C1 |
+| polyself.c `drop_weapon` | 3 | `polymon` | 58 | M7a card C1 |
+| polyself.c `livelog_newform` | 3 | `newman` | 27 | M8 |
+| polyself.c `polyman` | 3 | `newman` | 69 | M7a card C1 |
+| polyself.c `set_uasmon` | 3 | `polymon` | 90 | M7c |
+| polyself.c `skinback` | 3 | `polymon` | 16 | M7a card C1 |
+| polyself.c `uasmon_maxStr` | 3 | `polymon` | 43 | M7 |
+| polyself.c `uunstick` | 3 | `polymon` | 11 | M7a card C1 |
+| read.c `unpunish` | 3 | `polymon` | 12 | M7a card W1 |
+| steed.c `can_ride` | 3 | `polymon` | 6 | M7 |
+| steed.c `dismount_steed` | 3 | `polymon` | 247 | M7c |
+| timeout.c `learn_egg_type` | 3 | `polymon` | 8 | M7c |
+| do_wear.c `Armor_gone` | 4 | `break_armor` | 22 | M7a card C1 |
+| mondata.c `can_be_strangled` | 4 | `check_strangling` | 29 | M7c |
+| polyself.c `dropp` | 4 | `break_armor` | 32 | M7a card C1 |
+| polyself.c `ugenocided` | 4 | `polyman` | 5 | M7 |
 
-### U1
+### S1
 
-13 ports, 12 ported, 5 missing calls, 2 unported functions reached.
+26 ports, 1 ported, 5 missing calls, 19 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| music.c `do_earthquake` | *`altarmask_at`* |
-| music.c `do_play_instrument` | *`is_drawbridge_wall`*, *`on_level`*, *`can_blow`* |
-| music.c `generic_lvl_desc` | *`on_level`* |
+| spell.c `learn` | `useup`, `confused_book`, `cursed_book`, `deadbook`, *`nomul`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
-| insight.c `record_achievement` | 1 | `do_play_instrument` | 66 | M8 |
-| pray.c `desecrate_altar` | 1 | `do_earthquake` | 23 | M7 |
+| apply.c `check_jump` | 1 | `is_valid_jump_pos` (callback) | 29 | M7 |
+| apply.c `get_valid_jump_position` | 1 | `display_jump_positions` | 6 | M7 |
+| detect.c `browse_map` | 1 | `do_vicinity_map` | 13 | M7 |
+| detect.c `reconstrain_map` | 1 | `do_vicinity_map` | 7 | M7 |
+| detect.c `unconstrain_map` | 1 | `do_vicinity_map` | 12 | M7 |
+| engrave.c `engr_at` | 1 | `show_map_spot` | 11 | M7 |
+| invent.c `update_inventory` | 1 | `learn` | 29 | interface |
+| minion.c `free_emin` | 1 | `make_familiar` | 8 | M7 |
+| potion.c `make_deaf` | 1 | `healup` | 15 | M7a card Q1 |
+| potion.c `make_vomiting` | 1 | `healup` | 13 | M7c |
+| rnd.c `rn2_on_display_rng` | 1 | `map_monst` | 4 | M7c |
+| spell.c `can_center_spell_location` | 1 | `display_spell_target_positions` | 6 | M7 |
+| spell.c `dospellmenu` | 1 | `dovspell` | 94 | M7 |
+| spell.c `known_spell` | 1 | `jump` | 13 | M7c |
+| spell.c `sortspells` | 1 | `dovspell` | 46 | M7 |
+| spell.c `spell_aim_step` | 1 | `throwspell` (callback) | 9 | M7 |
+| spell.c `spell_idx` | 1 | `spelleffects` | 9 | M7 |
+| spell.c `spell_skilltype` | 1 | `pick_familiar_pm` | 4 | M7 |
+| zap.c `spell_damage_bonus` | 1 | `spelleffects` | 23 | M7c |
 
 ### W1
 
-10 ports, 10 ported, 8 missing calls, 2 unported functions reached.
-
-| Port | Missing calls |
-|---|---|
-| hack.c `air_turbulence` | *`on_level`* |
-| hack.c `water_turbulence` | *`on_level`* |
-| mkmaze.c `fumaroles` | *`on_level`* |
-| mkmaze.c `maybe_adjust_hero_bubble` | *`on_level`* |
-| mkmaze.c `movebubbles` | *`on_level`*, *`t_at`* |
-| mon.c `elemental_clog` | *`ledger_no`*, *`on_level`* |
+47 ports, 1 ported, 0 missing calls, 29 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
-| ball.c `lift_covet_and_placebc` | 1 | `movebubbles` | 19 | M7 |
-| ball.c `unplacebc_and_covet_placebc` | 1 | `movebubbles` | 12 | M7 |
+| apply.c `snuff_lit` | 1 | `litroom` | 18 | M7c |
+| ball.c `bc_order` | 1 | `move_bc` | 18 | M7 |
+| ball.c `check_restriction` | 1 | `placebc` | 10 | M7 |
+| detect.c `browse_map` | 1 | `do_mapping` | 13 | M7 |
+| detect.c `reconstrain_map` | 1 | `do_mapping` | 7 | M7 |
+| detect.c `show_map_spot` | 1 | `do_mapping` | 48 | M7a card S1 |
+| detect.c `unconstrain_map` | 1 | `do_mapping` | 12 | M7 |
+| hack.c `obj_to_any` | 1 | `cancel_item` | 6 | interface |
+| invent.c `display_cinventory` | 1 | `bhito` | 28 | M7c |
+| mail.c `readmail` | 1 | `seffect_mail` | 30 | M8 |
+| mkobj.c `corpse_revive_type` | 1 | `bhito` | 12 | M7c |
+| potion.c `H2Opotion_dip` | 1 | `impact_arti_light` | 92 | M7a card Q1 |
+| read.c `can_center_cloud` | 1 | `display_stinking_cloud_positions` | 6 | M7 |
+| rnd.c `rn2_on_display_rng` | 1 | `findone` | 4 | M7c |
+| timeout.c `obj_stop_timers` | 1 | `stone_to_flesh_obj` | 22 | M7 |
+| timeout.c `start_timer` | 1 | `cancel_item` | 46 | M7 |
+| timeout.c `stop_timer` | 1 | `cancel_item` | 20 | M7 |
+| worn.c `bypass_obj` | 1 | `stone_to_flesh_obj` | 5 | M7c |
+| zap.c `blank_novel` | 1 | `cancel_item` | 10 | M7 |
+| zap.c `obj_unpolyable` | 1 | `bhito` | 6 | M7a card Q1 |
+| zap.c `poly_obj` | 1 | `bhito` | 288 | M7a card Q1 |
+| zap.c `zapsetup` | 1 | `do_break_wand` | 4 | M7 |
+| apply.c `o_unleash` | 2 | `poly_obj` | 12 | M7c |
+| artifact.c `permapoisoned` | 2 | `poly_obj` | 4 | M7 |
+| engrave.c `engr_at` | 2 | `show_map_spot` | 11 | M7 |
+| mkobj.c `replace_object` | 2 | `poly_obj` | 39 | M7a card Q1 |
+| timeout.c `kill_egg` | 2 | `poly_obj` | 5 | M7 |
+| worn.c `wearmask_to_obj` | 2 | `poly_obj` | 9 | M7a card Q1 |
+| mkobj.c `extract_nexthere` | 3 | `replace_object` | 18 | interface |
 
-### Y1
+### X0
 
-7 ports, 7 ported, 1 missing calls, 1 unported functions reached.
+0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
-| Port | Missing calls |
-|---|---|
-| read.c `seffect_charging` | *`charge_ok` (callback)* |
+### X1
 
-| Reached | Depth | From | C lines | Owner |
-|---|---:|---|---:|---|
-| read.c `cap_spe` | 1 | `recharge` | 7 | M7 |
+0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
-### Y2
+### X2
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
 
@@ -157,7 +323,7 @@ Silent calls are in italics.
 | apply.c `use_candle` | *`shop_keeper`* |
 | apply.c `use_lamp` | *`shop_keeper`*, `end_burn` |
 | apply.c `use_magic_whistle` | *`can_blow`*, `wake_nearby` |
-| apply.c `use_unicorn_horn` | *`acurr`*, *`attacktype_fordmg`*, `make_blinded`, `make_confused`, `make_deaf`, `make_hallucinated`, `make_sick`, `make_stunned`, `xname` |
+| apply.c `use_unicorn_horn` | *`acurr`*, *`attacktype_fordmg`*, `make_blinded`, `make_confused`, `make_hallucinated`, `make_sick`, `make_stunned`, `xname` |
 | artifact.c `artifact_light` | *`is_art`* |
 | artifact.c `has_magic_key` | *`nxtobj`* |
 | artifact.c `is_magic_key` | *`is_art`* |
@@ -310,7 +476,7 @@ Silent calls are in italics.
 | dungeon.c `unreachable_level` | *`on_level`* |
 | dungeon.c `update_lastseentyp` | *`db_under_typ`* |
 | eat.c `consume_oeaten` | *`obj_nutrition`* |
-| eat.c `cpostfx` | *`attacktype`*, *`dmgtype`*, *`incr_itimeout`*, *`nomul`*, *`set_itimeout`*, *`set_ulycn`*, `adjattrib`, `attrcurse`, `gainstr`, `lesshungry`, `make_blinded`, `make_confused`, `make_hallucinated`, `make_stunned`, `polyself`, `toggle_displacement` |
+| eat.c `cpostfx` | *`attacktype`*, *`dmgtype`*, *`incr_itimeout`*, *`nomul`*, *`set_itimeout`*, *`set_ulycn`*, `adjattrib`, `attrcurse`, `gainstr`, `lesshungry`, `make_blinded`, `make_confused`, `make_hallucinated`, `make_stunned`, `toggle_displacement` |
 | eat.c `do_reset_eat` | `newuhs`, `touchfood` |
 | eat.c `doeat` | *`consume_oeaten`*, *`obj_nutrition`*, *`set_bknown`*, *`welded`*, `do_reset_eat`, `dropy`, `freeinv`, `make_stunned`, `remove_worn_item`, `splitobj`, `stackobj`, `trycall` |
 | eat.c `done_eating` | `useupf` |
@@ -557,14 +723,12 @@ Silent calls are in italics.
 | pickup.c `tipcontainer_checks` | *`get_obj_location`* |
 | pickup.c `use_container` | `ysimple_name` (callback) |
 | pline.c `vpline` | *`isok`* |
-| polyself.c `polyself` | *`acurr`*, *`arti_light_radius`*, *`artifact_light`*, *`counter_were`*, *`is_fainted`*, *`name_to_mon`*, *`the_unique_pm`*, *`unconscious`*, *`were_beastie`*, `exercise`, `observe_object` |
 | polyself.c `rehumanize` | *`nomul`*, `discover_object`, `done`, `encumber_msg`, `mon_nam`, `observe_object` |
 | potion.c `dodrink` | *`objdescr_is`*, `djinni_from_bottle`, `remove_worn_item`, `splitobj` |
 | potion.c `dopotion` | `trycall`, `useup` |
 | potion.c `itimeout_incr` | *`itimeout`* |
 | potion.c `make_blinded` | *`set_itimeout`* |
 | potion.c `make_confused` | *`set_itimeout`* |
-| potion.c `make_deaf` | *`is_fainted`*, *`unconscious`* |
 | potion.c `make_hallucinated` | *`set_itimeout`* |
 | potion.c `make_slimed` | *`find_delayed_killer`* |
 | potion.c `make_stoned` | *`find_delayed_killer`* |
@@ -586,8 +750,8 @@ Silent calls are in italics.
 | priest.c `restpriest` | *`assign_level`* |
 | quest.c `onquest` | *`Is_special`*, *`on_level`* |
 | questpgr.c `com_pager_core` | *`convert_line`* |
-| read.c `do_class_genocide` | *`name_to_mon`*, `done`, `mongone`, `polyself`, `rehumanize` |
-| read.c `do_genocide` | *`adjalign`*, *`delayed_killer`*, *`monster_census`*, *`name_to_mon`*, `done`, `polyself`, `rehumanize`, `rndmonst` |
+| read.c `do_class_genocide` | *`name_to_mon`*, `done`, `mongone`, `rehumanize` |
+| read.c `do_genocide` | *`adjalign`*, *`delayed_killer`*, *`monster_census`*, *`name_to_mon`*, `done`, `rehumanize`, `rndmonst` |
 | read.c `doread` | *`bcsign`*, *`is_art`*, `seffects`, `shk_your`, `singular`, `study_book`, `trycall` |
 | read.c `seffect_charging` | *`charge_ok` (callback)* |
 | read.c `seffect_enchant_armor` | *`arti_light_radius`*, *`artifact_light`*, `bless`, `curse`, `setworn`, `uncurse` |
@@ -690,7 +854,7 @@ Silent calls are in italics.
 | timeout.c `begin_burn` | *`arti_light_radius`*, *`get_obj_location`*, `xname` |
 | timeout.c `end_burn` | `xname` |
 | timeout.c `levitation_dialogue` | *`is_pool_or_lava`*, *`on_level`* |
-| timeout.c `nh_timeout` | *`carrying`*, *`find_delayed_killer`*, *`is_fainted`*, *`on_level`*, `make_deaf`, `restartcham`, `toggle_displacement`, `useup`, `wielding_corpse` |
+| timeout.c `nh_timeout` | *`carrying`*, *`find_delayed_killer`*, *`is_fainted`*, *`on_level`*, `restartcham`, `toggle_displacement`, `useup`, `wielding_corpse` |
 | timeout.c `slip_or_trip` | `x_monnam` |
 | topten.c `topten` | *`deepest_lev_reached`* |
 | topten.c `tt_doppel` | *`christen_monst`* |
@@ -786,5 +950,5 @@ Silent calls are in italics.
 | zap.c `zap_map` | *`Invocation_lev`*, *`cvt_sdoor_to_door`*, *`db_under_typ`*, *`on_level`*, *`recalc_block_point`*, *`t_at`*, *`unblock_point`*, `draft_message`, `force_decor`, `make_engr_at`, `random_engraving`, `trapname`, `wipe_engr_at` |
 | zap.c `zap_over_floor` | *`on_level`*, *`t_at`* |
 | zap.c `zap_updown` | *`db_under_typ`*, *`hard_helmet`*, *`is_ice`*, *`is_lava`*, *`is_pool`*, *`on_level`*, *`t_at`*, *`update_mapseen_for`*, `closeholdingtrap`, `dotrap`, `hideunder`, `losehp`, `mksobj_at`, `ok_to_quest`, `openfallingtrap`, `openholdingtrap`, `stackobj`, `zap_map` |
-| zap.c `zapyourself` | *`incr_itimeout`*, `done`, `exercise`, `explode`, `fall_asleep`, `fix_petrification`, `flashburn`, `losexp`, `merged`, `polyself`, `speed_up`, `tele`, `u_slow_down`, `yname` |
+| zap.c `zapyourself` | *`incr_itimeout`*, `done`, `exercise`, `explode`, `fall_asleep`, `fix_petrification`, `flashburn`, `losexp`, `merged`, `speed_up`, `tele`, `u_slow_down`, `yname` |
 | zap.c `zombie_can_dig` | *`isok`*, *`t_at`* |
