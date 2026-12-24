@@ -1,6 +1,9 @@
 //! Card R1 of M6c: the ritual at the vibrating square, against C's own games.
 
 #[allow(dead_code)]
+#[path = "support/bill.rs"]
+mod bill;
+#[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
 #[path = "support/made.rs"]
@@ -13,6 +16,7 @@ mod walk;
 use nethacked_arena::ItemId;
 use nethacked_core::{ActionAst, Reply};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
+use nethacked_dungeon::room::rtype::CANDLESHOP;
 use nethacked_sim::oracle::{self, replay_turns_from, Trace, TurnReport};
 use nethacked_sim::question::PendingQuestion;
 use nethacked_sim::{Buc, GameEvent, SimulationWorld};
@@ -350,15 +354,52 @@ fn the_book_away_from_the_square_calms_or_warns() {
     assert!(said.contains("You hear a faint chime..."), "{said}");
 }
 
-// C: hack.c invocation_message, domove_core
+// C: hack.c invocation_message, domove_core; teleport.c teleds
 #[test]
-fn the_square_vibrates_under_her_step() {
-    let mut w = hero(true, 7).0;
+fn the_square_vibrates_under_her_step_and_where_she_is_teleported() {
+    let (mut w, holder) = hero(true, 7);
+    w.arena.items[holder].obj.lamplit = true;
     let hero = w.player_id;
     w.arena.actors[hero].coord = at(HERO.0 - 1, HERO.1);
     let said = act(&mut w, ActionAst::Move(Direction::East)).concat();
+    let feels = "You feel a strange vibration under your ";
+    assert!(said.contains(feels), "{said}");
+    assert!(w.plight.uevent.uvibrated);
+    w.arena.actors[hero].coord = at(HERO.0 - 1, HERO.1);
+    let mut events = Vec::new();
+    w.teleds(HERE, &mut events);
+    let said = format!("{events:?}");
+    assert!(said.contains(feels), "{said}");
+    let answer = "The candelabrum glows with a strange light!";
+    assert!(said.contains(answer), "{said}");
+}
+
+// C: shk.c special_stock, `is_izchak(shkp, TRUE) && !u.uevent.invoked`
+#[test]
+fn izchak_says_why_he_takes_no_candelabrum_until_the_invocation() {
+    let (mut w, holder) = hero(false, 4);
+    let shk = bill::shopkeeper(&mut w, at(HERO.0 + 1, HERO.1));
+    w.level.flags.has_town = true;
+    let eshk = w.arena.actors[shk].mon.eshk.as_mut().unwrap();
+    (eshk.shoptype, eshk.shknam) = (CANDLESHOP.into(), "Izchak".into());
+    let mut refused = |invoked| {
+        w.plight.uevent.invoked = invoked;
+        let mut events = Vec::new();
+        assert!(w.special_stock(holder, shk, false, &mut events));
+        format!("{events:?}")
+    };
+    let before = refused(false);
     assert!(
-        said.contains("You feel a strange vibration under your "),
-        "{said}"
+        before.contains("I'd hang onto that if I were you."),
+        "{before}"
+    );
+    assert!(
+        before.contains("You'll need 3 more candles to go along with it."),
+        "{before}"
+    );
+    let after = refused(true);
+    assert!(
+        after.contains("I won't stock that.  Take it out of here!"),
+        "{after}"
     );
 }

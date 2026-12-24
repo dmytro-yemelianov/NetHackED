@@ -122,7 +122,7 @@ impl SimulationWorld {
     }
 
     /// C `special_stock(obj, shkp, quietly)`: the lighting shop will not
-    /// buy the Candelabrum of Invocation before the invocation.
+    /// buy the Candelabrum of Invocation; until the invocation Izchak says why.
     // C: shk.c special_stock
     pub fn special_stock(
         &mut self,
@@ -132,9 +132,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         let shoptype = self.eshk(shkp).map_or(0, |e| e.shoptype);
-        if self.plight.uevent.invoked
-            || shoptype != i32::from(CANDLESHOP)
-            || self.otyp(obj) != Some(K::CANDELABRUM_OF_INVOCATION)
+        if shoptype != i32::from(CANDLESHOP) || self.otyp(obj) != Some(K::CANDELABRUM_OF_INVOCATION)
         {
             return false;
         }
@@ -143,7 +141,7 @@ impl SimulationWorld {
         }
         let (l, spe) = (self.locale, i32::from(self.arena.items[obj].enchantment));
         let mute = self.deaf() || self.muteshk(shkp);
-        if self.is_izchak(shkp, true) {
+        if self.is_izchak(shkp, true) && !self.plight.uevent.invoked {
             if mute {
                 say(
                     events,
