@@ -129,6 +129,7 @@ mod m6b_q1_quest_tests;
 mod m6c_r1_tests;
 mod m6c_x1_tests;
 mod m7a_state_tests;
+mod m7a_y2_tests;
 mod makemon_tests;
 mod map_object_tests;
 mod mattackm_tests;

@@ -1,0 +1,112 @@
+//! Card Y2 of M7a: what the review of gate 1 found in the ports of revival,
+//! engraving, potions, spells and jumping (GR28-8 to GR28-17), where no trace
+//! goes. The wish of an engraving wand is in `engrave_tests`.
+
+use nethacked_arena::{ActorId, ActorSpecies, ItemId};
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
+use nethacked_sim::{ActionAst, Buc, SimulationWorld};
+use nethacked_types::Direction;
+
+use crate::shk_keeper_tests::{keeper, world_where};
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
+#[allow(dead_code)]
+#[path = "support/pack_hero.rs"]
+mod pack_hero;
+#[path = "support/walk.rs"]
+mod walk;
+
+use pack_hero::{act, carry_spe};
+use walk::{at, room, spawn};
+
+/// Zaps `kind` from her pack towards `dir`.
+fn zap(w: &mut SimulationWorld, kind: K, dir: Direction) -> Vec<String> {
+    let wand = carry_spe(w, kind, Buc::Uncursed, 5);
+    let item_index = w.invent().iter().position(|&o| o == wand).unwrap() as u32;
+    let (expected_item, energy) = (None, 0);
+    let zap = ActionAst::ZapSelectedWand {
+        item_index,
+        expected_item,
+        dir,
+        energy,
+    };
+    act(w, zap)
+}
+
+/// `mon` dies and leaves its corpse with its traits.
+fn dies(w: &mut SimulationWorld, mon: ActorId) -> ItemId {
+    let mut events = Vec::new();
+    w.mondead(mon, &mut events);
+    let corpse = w.make_corpse(mon, &mut events).expect("a corpse");
+    assert!(w.arena.items[corpse].saved_monster_traits.is_some());
+    corpse
+}
+
+/// A tame `species` east of her that died and came back from its corpse.
+fn killed_and_revived(species: M) -> (SimulationWorld, ActorId) {
+    let mut w = room();
+    let there = at(22, 10);
+    let mon = spawn(&mut w, species, there);
+    w.arena.actors[mon].max_hp = 40;
+    w.tamedog(mon, None, false, &mut Vec::new());
+    assert!(w.arena.actors[mon].tameness > 0, "tame ones keep traits");
+    dies(&mut w, mon);
+    zap(&mut w, K::WAN_UNDEAD_TURNING, Direction::East);
+    let pid = w.player_id;
+    let new = w.fmon().into_iter().find(|&m| m != pid && m != mon);
+    let new = new.expect("it lives again");
+    assert!(w.arena.actors[new].mon.mrevived);
+    (w, new)
+}
+
+// C: zap.c montraits; mon.c replmon; shk.c replshk
+#[test]
+fn a_revived_shopkeeper_keeps_his_shop_and_its_bill() {
+    // she stands on one of his goods
+    let mut w = world_where("shop-general", |w| {
+        let here = w.hero_coord();
+        !w.arena.items_at_floor(here).is_empty() && w.clone().costly_spot(here)
+    });
+    let (shk, here) = (keeper(&w), w.hero_coord());
+    let ware = w.arena.items_at_floor(here)[0];
+    let shoproom = w.arena.actors[shk].mon.eshk.as_ref().unwrap().shoproom as u8;
+    let free = |d: &Direction| w.actor_at(here.step(*d).unwrap()).is_none();
+    let dir = Direction::all_compass().into_iter().find(free).unwrap();
+    w.arena.actors[shk].coord = here.step(dir).unwrap();
+    dies(&mut w, shk);
+    assert_eq!(w.shop_keeper(shoproom), None, "C shkgone");
+    let said = zap(&mut w, K::WAN_UNDEAD_TURNING, dir);
+    let back = |m: &ActorId| w.arena.actors[*m].mon.mrevived;
+    let new = w.fmon().into_iter().find(back);
+    let new = new.unwrap_or_else(|| panic!("he lives again: {said:?}"));
+    assert_eq!(w.shop_keeper(shoproom), Some(new));
+    // C shkgone took his shop out of u.ushops; her next step puts it back
+    w.move_update(false);
+    let said = act(&mut w, ActionAst::PickUp);
+    assert!(w.arena.items[ware].obj.unpaid, "{said:?}");
+}
+
+// C: zap.c montraits, mon.c restore_cham: a mimicked shape is taken again
+#[test]
+fn a_revived_shapechanger_changes_its_shape_again() {
+    let (w, new) = killed_and_revived(M::CHAMELEON);
+    assert_eq!(
+        w.arena.actors[new].mon.cham,
+        Some(ActorSpecies::Vanilla("CHAMELEON".into()))
+    );
+}
+
+// C: zap.c montraits, mtmp2->wormno = mtmp->wormno
+#[test]
+fn a_revived_long_worm_has_its_slot_and_grows_a_tail() {
+    let (mut w, new) = killed_and_revived(M::LONG_WORM);
+    let n = usize::from(w.arena.actors[new].mon.wormno);
+    assert_ne!(n, 0);
+    let taken = w.worms.segments.iter().filter(|s| !s.is_empty()).count();
+    assert_eq!(taken, 1, "no slot is lost");
+    for _ in 0..20 {
+        w.worm_move(new);
+    }
+    assert!(w.worms.segments[n].len() > 1, "{:?}", w.worms.segments[n]);
+}
