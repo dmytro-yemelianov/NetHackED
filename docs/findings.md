@@ -1099,9 +1099,9 @@ Wave 3 of M6b (`m6b-gate-2`..`e5a9ccda`), read by one agent a part (the engine, 
 | GR26-5 | crates/nethacked-sim/src/end.rs | Every ascension doubles the score; C doubles it only when her alignment is the one she began with. | medium | open (Q1) |
 | GR26-6 | crates/nethacked-sim/src/end.rs | The record of a hero who offered to the wrong god lacks "(in celestial disgrace)", and may say "(with a fake Amulet)". | low | open (Q1) |
 | GR26-7 | crates/nethacked-sim/src/identify/invocation.rs | `mkinvpos` does not put a changed square into a blind hero's view before the monster on it burns or drowns. | low (in part) | open (Q1) |
-| GR26-8 | crates/nethacked-handbook/src/items.rs | The handbook's weapon damage leaves out the extra dice of `dmgval` for about 25 weapons. | medium | open (H2) |
+| GR26-8 | crates/nethacked-handbook/src/items.rs | The handbook's weapon damage leaves out the extra dice of `dmgval` for about 25 weapons. | medium | fixed (H2, 82019ccc) |
 | GR26-9 | crates/nethacked-sim/src/world/new_game.rs | `role_init`'s changes to the quest's leader, guardians and nemesis are not made, so the Tourist's goal level has no Bell in the handbook. | medium | open (Q1) |
-| GR26-10 | crates/nethacked-i18n/src/handbook.rs | The handbook calls the 14 artifacts of SPFX_NOGEN gifts of the gods; the gods never give them. | medium | open (H2) |
-| GR26-11 | web/handbook/price-model.js | The price calculator does not say that the keeper names the price of one of a stack. | medium (in part) | open (H2) |
-| GR26-12 | crates/nethacked-handbook/src/items.rs | A spellbook's time is the raw `oc_delay`, up to 8 times too short. | low (in part) | open (H2) |
-| GR26-13 | crates/nethacked-handbook/src/monsters.rs | What a corpse can give leaves out telepathy, teleportitis, teleport control and strength. | low (in part) | open (H2) |
+| GR26-10 | crates/nethacked-i18n/src/handbook.rs | The handbook calls the 14 artifacts of SPFX_NOGEN gifts of the gods; the gods never give them. | medium | fixed (H2, ca7b29d1) |
+| GR26-11 | web/handbook/price-model.js | The price calculator does not say that the keeper names the price of one of a stack. | medium (in part) | fixed (H2, 3572a306) |
+| GR26-12 | crates/nethacked-handbook/src/items.rs | A spellbook's time is the raw `oc_delay`, up to 8 times too short. | low (in part) | fixed (H2, 1e6e4144) |
+| GR26-13 | crates/nethacked-handbook/src/monsters.rs | What a corpse can give leaves out telepathy, teleportitis, teleport control and strength. | low (in part) | fixed (H2, ca8c46cc) |
