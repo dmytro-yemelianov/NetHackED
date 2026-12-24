@@ -244,6 +244,7 @@ mod temple_tests;
 mod theft_tests;
 mod throw_slip_tests;
 mod throw_tests;
+mod tip_tests;
 mod touch_tests;
 mod trap_make_tests;
 mod trap_tests;

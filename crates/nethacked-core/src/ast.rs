@@ -104,6 +104,8 @@ pub enum ActionAst {
     Force,
     /// `#loot` (C `doloot`): the containers underfoot.
     Loot,
+    /// `#tip` (C `dotip`): a container underfoot or of the pack.
+    Tip,
     /// `^T` (C `dotelecmd`).
     Teleport,
     Read(usize),

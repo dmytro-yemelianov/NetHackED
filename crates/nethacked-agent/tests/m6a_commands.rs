@@ -400,3 +400,36 @@ fn one_thing_is_stashed_by_its_letter() {
     assert!(s.pending_question().is_none());
     assert_eq!(s.inventory().len(), had - 1);
 }
+
+// C: pickup.c dotip, tipcontainer_gettarget, tip_ok
+#[test]
+fn a_box_is_tipped_into_a_sack_or_a_ration_crumbles() {
+    let mut s = staged(json!({
+        "terrain": [{"kind": "box", "unlocked": true}],
+        "items": [{"name": "sack"}, {"name": "food ration"}],
+    }));
+    let letter = |s: &nethacked_agent::AgentSession, name: &str| {
+        let pack = s.inventory();
+        pack.iter().find(|i| i.name.contains(name)).unwrap().letter
+    };
+    let (sack, ration) = (letter(&s, "sack"), letter(&s, "ration"));
+    s.command(Command::Tip, &[]);
+    s.command(Command::Answer, &[Answer::YesNo('y')]);
+    let (id, rows) = menu(s.command(Command::Answer, &[]));
+    assert_eq!(id, "select_menu:tip_into");
+    assert_eq!(rows[0].0, "-");
+    let row = rows.iter().position(|(keys, _)| *keys == sack.to_string());
+    s.command(Command::Answer, &[Answer::Menu(vec![row.unwrap()])]);
+    assert!(s.pending_question().is_none());
+    // no: something of the pack
+    s.command(Command::Tip, &[]);
+    s.command(Command::Answer, &[Answer::YesNo('n')]);
+    let p = asked(s.command(Command::Answer, &[]));
+    assert_eq!(p.id, "getobj:tip");
+    let r = s.command(Command::Answer, &[Answer::Item(ration)]);
+    assert!(
+        format!("{r:?}").contains("Some crumbs spill onto the"),
+        "{r:?}"
+    );
+    assert!(s.pending_question().is_none());
+}

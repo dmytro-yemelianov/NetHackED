@@ -93,7 +93,7 @@ pub const M4_STEP_ACTIONS: &[&str] = &[
 /// `quaff` without `index` drinks from the fountain or the sink; `dip` takes
 /// `text` "index:here" for the feature underfoot.
 pub const M6A_STEP_ACTIONS: &[&str] = &[
-    "sit", "force", "loot", "quaff", "dip", "teleport", "overview", "annotate",
+    "sit", "force", "loot", "tip", "quaff", "dip", "teleport", "overview", "annotate",
 ];
 
 /// The tools, scrolls, wands and doors, also in the schema enum: without

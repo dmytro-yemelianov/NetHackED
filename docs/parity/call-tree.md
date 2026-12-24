@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1719 | 509 | 17,105 | 64 | 507 |
+| done | 2228 | 1725 | 503 | 16,617 | 67 | 509 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 403 | 587 | 26,597 | 231 | 192 |
+| M7 | 990 | 403 | 587 | 26,597 | 233 | 192 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 33 |
 | ui | 1185 | 186 | 999 | 29,268 | 11 | 74 |
-| **all** | 5075 | 2740 | 2335 | 83,391 | 327 | 893 |
+| **all** | 5075 | 2746 | 2329 | 82,903 | 332 | 895 |
 
 ## The plan's tree (M6c)
 
@@ -149,7 +149,7 @@ Silent calls are in italics.
 | allmain.c `moveloop_preamble` | *`change_luck`*, *`initrack`* |
 | allmain.c `newgame` | `role_init` |
 | allmain.c `regen_hp` | *`is_pool`*, *`on_level`* |
-| apply.c `doapply` | *`is_art`*, `Blindf_off`, `Blindf_on`, `cursed`, `flip_coin`, `unbless`, `use_magic_whistle`, `use_unicorn_horn` |
+| apply.c `doapply` | *`is_art`*, `Blindf_off`, `Blindf_on`, `bagotricks`, `cursed`, `flip_coin`, `hornoplenty`, `unbless`, `use_magic_whistle`, `use_unicorn_horn` |
 | apply.c `dorub` | `begin_burn` |
 | apply.c `flip_coin` | `splitobj` |
 | apply.c `use_bell` | *`On_stairs`*, *`nomul`*, `a_monnam`, `makemon`, `mkclass`, `mon_adjust_speed`, `obj_resists`, `useup` |
@@ -424,6 +424,7 @@ Silent calls are in italics.
 | mkobj.c `bless` | *`arti_light_radius`*, *`weight`* |
 | mkobj.c `curse` | *`arti_light_radius`* |
 | mkobj.c `discard_minvent` | *`artifact_exists`* |
+| mkobj.c `hornoplenty` | *`on_level`*, *`weight`*, `hold_another_object` |
 | mkobj.c `mkobj` | *`In_hell`*, *`on_level`* |
 | mkobj.c `obj_absorb` | `obj_extract_self` |
 | mkobj.c `obj_extract_self` | *`container_weight`*, *`extract_nobj`*, `freeinv` |
@@ -546,7 +547,8 @@ Silent calls are in italics.
 | pickup.c `pick_obj` | `obj_extract_self` |
 | pickup.c `pickup` | *`nomul`*, *`t_at`* |
 | pickup.c `query_objlist` | *`dmgtype_fromattack`* |
-| pickup.c `tipcontainer` | *`costly_spot`*, *`get_obj_location`* |
+| pickup.c `tipcontainer` | *`get_obj_location`*, `obj_extract_self`, `useupf` |
+| pickup.c `tipcontainer_checks` | *`get_obj_location`* |
 | pickup.c `use_container` | `ysimple_name` (callback) |
 | pline.c `vpline` | *`isok`* |
 | polyself.c `polyself` | *`acurr`*, *`arti_light_radius`*, *`artifact_light`*, *`counter_were`*, *`is_fainted`*, *`name_to_mon`*, *`the_unique_pm`*, *`unconscious`*, *`were_beastie`*, `exercise`, `observe_object` |

@@ -41,7 +41,7 @@ pub(crate) fn getobj_verb_uk(verb: &str) -> Option<&'static str> {
         "split" => "розділити",
         "call" => "назвати (тип)",
         "name" => "назвати",
-        _ => return None,
+        _ => return underfoot::getobj_verb_uk_underfoot(verb),
     })
 }
 

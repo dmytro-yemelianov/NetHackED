@@ -11,7 +11,7 @@ NetHackED is a Rust reimplementation of selected **NetHack** mechanics (derived 
 ![NetHackED in the browser](docs/images/play-pixel.png)
 
 
-**Status: work in progress.** Of 543 player-visible NetHack 5.0 features audited against the C source, 179 work as in C, 274 are partial, 88 are missing and 2 are unsure. It has all 383 NetHack monster species as data (generated from the C source), all 440 object types and 33 artifacts. See the [parity tables](docs/parity/README.md) and the [roadmap](docs/roadmap.md).
+**Status: work in progress.** Of 543 player-visible NetHack 5.0 features audited against the C source, 183 work as in C, 270 are partial, 88 are missing and 2 are unsure. It has all 383 NetHack monster species as data (generated from the C source), all 440 object types and 33 artifacts. See the [parity tables](docs/parity/README.md) and the [roadmap](docs/roadmap.md).
 
 **v0.13.0 (M6c, the endgame).** The game can now be won: the Castle's drawbridge and passtune, the invocation at the vibrating square, the Elemental Planes with their fumaroles, bubbles and clouds, the Astral Plane, and the offering of the Amulet on your own high altar, with the guardian angel and the other players there. `#loot` opens containers, and a handbook tells items, monsters, levels and shop prices, on a [page](https://nethacked.yemelianov.dev/handbook/) and as MCP resources. Still open (M7 and later): the wands of opening and locking do nothing to a door, the force bolt breaks a drawbridge but no door, and an offering on another god's altar is reduced. The engine has nine of C's thirteen roles: no Caveman, Priest, Ranger or Samurai.
 

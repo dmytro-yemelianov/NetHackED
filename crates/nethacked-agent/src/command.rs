@@ -49,6 +49,8 @@ pub enum Command {
     Force,
     /// C `doloot` (`#loot`, M-l).
     Loot,
+    /// C `dotip` (`#tip`, M-T).
+    Tip,
     /// C `dotelecmd` (`#teleport`, ^T).
     Teleport,
     Read,

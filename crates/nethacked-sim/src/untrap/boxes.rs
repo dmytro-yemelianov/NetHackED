@@ -107,7 +107,6 @@ impl SimulationWorld {
     /// C `chest_trap(obj, bodypart, disarm)`: the trap of a box that the hero
     /// does something to. True if the box is destroyed. She may be dead
     /// after it, which the caller asks.
-    // not modelled: its calls of doloot and dotip, which the engine has not (M7)
     // not modelled: bot, the status line in the middle of a move (M8)
     // C: trap.c chest_trap
     pub(crate) fn chest_trap(

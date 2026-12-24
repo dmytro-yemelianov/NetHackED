@@ -8,7 +8,7 @@ use nethacked_data::object_tables::DEF_INV_ORDER;
 
 use crate::question::{
     LootQuestion, LootStage, LootStep, MonsterQuestion, MusicStage, PendingQuestion, QuestionKind,
-    QuestionRow, TeleportQuestion, TeleportStage, UntrapStage,
+    QuestionRow, TeleportQuestion, TeleportStage, TipQuestion, TipStage, UntrapStage,
 };
 use crate::world::SimulationWorld;
 
@@ -90,6 +90,7 @@ pub(super) fn shop_reply<'a>(
     let q = match &world.pending {
         Some(PendingQuestion::Pay(q)) => q,
         Some(PendingQuestion::Loot(q)) => return Some(loot_reply(q, world, answers)),
+        Some(PendingQuestion::Tip(q)) => return Some(tip_reply(q, answers)),
         Some(
             PendingQuestion::Trap(_)
             | PendingQuestion::Feature(_)
@@ -129,11 +130,7 @@ pub(super) fn shop_reply<'a>(
             let yes = answers.next().is_some_and(|a| a == "yn y");
             return Some(if yes { Reply::Yes } else { Reply::No });
         }
-        Some(PendingQuestion::Position(_)) => {
-            let at = answers.find_map(|a| a.strip_prefix("at ")?.split_once(' '));
-            let at = at.and_then(|(x, y)| Coord::new(x.parse().ok()?, y.parse().ok()?));
-            return Some(at.map_or(Reply::Quit, Reply::Position));
-        }
+        Some(PendingQuestion::Position(_)) => return Some(position_reply(answers)),
         _ => return None,
     };
     let Some(letters) = answers.next().and_then(|a| a.strip_prefix("pick ")) else {
@@ -142,6 +139,13 @@ pub(super) fn shop_reply<'a>(
     let picked = |(_, r): &(usize, &QuestionRow)| letters.contains(r.letter);
     let rows = q.rows.iter().enumerate().filter(picked);
     Some(Reply::Picks(rows.map(|(i, _)| (i, 0)).collect()))
+}
+
+/// C's getpos: the place it was given.
+fn position_reply<'a>(answers: &mut impl Iterator<Item = &'a String>) -> Reply {
+    let at = answers.find_map(|a| a.strip_prefix("at ")?.split_once(' '));
+    let at = at.and_then(|(x, y)| Coord::new(x.parse().ok()?, y.parse().ok()?));
+    at.map_or(Reply::Quit, Reply::Position)
 }
 
 /// Whether C reads one key for this: a direction, or a letter of the pack.
@@ -197,6 +201,29 @@ fn loot_reply<'a>(
         .zip(&letters)
         .filter(|(_, l)| keys.contains(**l));
     Reply::Picks(chosen.map(|(r, _)| (*r, 0)).collect())
+}
+
+/// C's answers to `#tip`. A menu closed as it was opened keeps the row C marks
+/// beforehand: the floor, or what she carries.
+// C: pickup.c dotip, choose_tip_container_menu, tipcontainer_gettarget
+fn tip_reply<'a>(q: &TipQuestion, answers: &mut impl Iterator<Item = &'a String>) -> Reply {
+    match &q.stage {
+        TipStage::Here(_) => yes_no_quit(answers).unwrap_or(Reply::Quit),
+        TipStage::What => {
+            let key = answers.next().and_then(|a| a.strip_prefix("yn "));
+            let row = q
+                .rows
+                .iter()
+                .position(|r| key == Some(&*r.letter.to_string()));
+            row.map_or(Reply::Quit, |row| Reply::Picks(vec![(row, 0)]))
+        }
+        TipStage::Which(_) | TipStage::Into(_) => {
+            let keys = answers.next().and_then(|a| a.strip_prefix("pick "));
+            let picked = |r: &QuestionRow| keys.is_some_and(|k| k.contains(r.letter));
+            let row = q.rows.iter().position(picked);
+            Reply::Picks(row.map(|row| (row, 0)).into_iter().collect())
+        }
+    }
 }
 
 /// C `ynq`'s answer, where `a` is "all".
@@ -289,6 +316,7 @@ fn extended(answers: &[&str], world: &SimulationWorld) -> Result<ActionAst, Stri
         ["ext sit", ..] => Ok(ActionAst::Sit),
         ["ext force", ..] => Ok(ActionAst::Force),
         ["ext loot", ..] => Ok(ActionAst::Loot),
+        ["ext tip", ..] => Ok(ActionAst::Tip),
         // her hands, `-`, have no index
         ["ext dip", object, ..] if *object != "yn -" => Ok(ActionAst::Dip {
             item_index: index(object)?,

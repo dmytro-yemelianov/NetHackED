@@ -9,7 +9,12 @@ use nethacked_core::energy::NORMAL_SPEED;
 impl SimulationWorld {
     /// The commands of moving about.
     // C: cmd.c rhack
-    pub(super) fn dispatch_travel(&mut self, action: ActionAst, events: &mut Vec<GameEvent>) {
+    pub(super) fn dispatch_travel(
+        &mut self,
+        action: ActionAst,
+        menu_requested: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
         match action {
             ActionAst::OpenDoor(coord) => events.extend(self.handle_open_door(coord)),
             ActionAst::CloseDoor(coord) => events.extend(self.handle_close_door(coord)),
@@ -34,6 +39,7 @@ impl SimulationWorld {
             }
             // the answers spend the time
             ActionAst::Loot => self.doloot(events),
+            ActionAst::Tip => self.dotip(menu_requested, events),
             ActionAst::Teleport => {
                 let took = self.dotelecmd(events);
                 self.command_time(took);

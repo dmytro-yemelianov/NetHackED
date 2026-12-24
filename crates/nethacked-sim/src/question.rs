@@ -47,6 +47,7 @@ mod position;
 mod priest;
 mod sell;
 mod teleport;
+mod tip;
 mod trap;
 pub(crate) mod untrap;
 mod wish;
@@ -77,6 +78,7 @@ pub use priest::PriestQuestion;
 pub(crate) use sell::Sale;
 pub use sell::SellQuestion;
 pub use teleport::{TeleportAfter, TeleportQuestion, TeleportStage};
+pub use tip::{TipQuestion, TipStage};
 pub use trap::{TrapQuestion, TrapStage};
 pub use untrap::{UntrapQuestion, UntrapStage};
 pub use wish::{WishGiver, WishQuestion};
@@ -143,6 +145,8 @@ pub enum PendingQuestion {
     Loot(LootQuestion),
     /// read.c `seffect_charging`.
     Charge(ChargeQuestion),
+    /// pickup.c `dotip`, `tipcontainer_gettarget`.
+    Tip(TipQuestion),
 }
 
 /// How a question is answered.
@@ -200,6 +204,7 @@ impl SimulationWorld {
             PendingQuestion::Candle(q) => q.view(),
             PendingQuestion::Loot(q) => q.view(),
             PendingQuestion::Charge(q) => q.view(),
+            PendingQuestion::Tip(q) => q.view(),
         })
     }
 
@@ -280,6 +285,7 @@ impl SimulationWorld {
             Some(PendingQuestion::Candle(_)) => self.answer_candle(reply),
             Some(PendingQuestion::Loot(_)) => self.answer_loot(reply),
             Some(PendingQuestion::Charge(_)) => self.answer_charge(reply),
+            Some(PendingQuestion::Tip(_)) => self.answer_tip(reply),
         }
     }
 }
