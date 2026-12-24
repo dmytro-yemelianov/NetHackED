@@ -173,6 +173,37 @@ fn a_bell_opens_through_the_clouds() {
     assert!(!w.arena.items[chest].locked);
 }
 
+// C: mon.c minliquid_core
+#[test]
+fn a_wall_of_water_drowns_who_flies() {
+    let mut w = plane(1, Tile::Room); // no plane: one bat in a wall of water
+    w.level.set_tile(EAST, Tile::Water);
+    let bat = spawn(&mut w, M::BAT, EAST);
+    w.arena.actors[bat].is_peaceful = true;
+    let said: Vec<_> = (0..3)
+        .flat_map(|_| act(&mut w, ActionAst::Search))
+        .collect();
+    has(&said, "The bat drowns.");
+    assert!(!w.arena.actors.contains_key(bat));
+}
+
+// C: mon.c minliquid_core
+#[test]
+fn a_flying_rider_keeps_her_steed_out_of_the_water() {
+    let mut w = plane(1, Tile::Pool);
+    grant(&mut w, Prop::Flying);
+    let pony = spawn(&mut w, M::PONY, at(HERO.0, HERO.1));
+    w.arena.actors[pony].is_tame = true;
+    w.hero.mount = Some(MountState {
+        steed_id: pony,
+        saddle_equipped: true,
+    });
+    for _ in 0..3 {
+        act(&mut w, ActionAst::Wait);
+    }
+    assert!(w.arena.actors.contains_key(pony));
+}
+
 // every line of the planes has its Ukrainian text
 #[test]
 fn a_ukrainian_hero_floats_in_no_english() {
