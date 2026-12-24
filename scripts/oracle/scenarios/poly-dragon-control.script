@@ -1,0 +1,19 @@
+; poly-dragon-control: dragon armour with control: the dragon class
+@turns
+@magic
+@want merge|reverts|turn
+yn-default n
+setup
+identify
+key W
+yn a
+key P
+yn b
+yn l
+probe
+log on
+key l
+line dragon
+repeat 3 key s
+log off
+probe

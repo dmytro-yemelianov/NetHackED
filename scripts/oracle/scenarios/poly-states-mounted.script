@@ -1,0 +1,24 @@
+; poly-states-mounted: riding, then polymorphed (dismount)
+@turns
+@magic
+@want turn|dismount|longer
+@retry 120
+yn-default n
+setup
+identify
+monset pony tame 1
+key a
+yn a
+yn l
+key #
+ext ride
+yn n
+yn l
+probe
+log on
+key #
+ext polyself
+line newt
+repeat 2 key s
+log off
+probe

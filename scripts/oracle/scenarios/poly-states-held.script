@@ -1,0 +1,15 @@
+; poly-states-held: held, then an unsolid form (uunstick)
+@turns
+@magic
+@want release|turn|escape
+yn-default n
+setup
+probe
+log on
+repeat 4 key s
+key #
+ext polyself
+line fog cloud
+repeat 2 key s
+log off
+probe

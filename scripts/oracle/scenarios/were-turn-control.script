@@ -1,0 +1,18 @@
+; were-turn-control: with polymorph control: asked first
+@turns
+@magic
+@want change into|turn
+@now 2026-12-13T23:00
+@retry 6
+yn-default n
+setup
+identify
+key P
+yn a
+yn l
+set lycn werewolf
+probe
+log on
+repeat 200 key s
+log off
+probe

@@ -392,7 +392,7 @@ def read_probe(lines):
         if m := re.search(r"You are (\w+) <", text):
             if m.group(1).capitalize() in ENCUMBRANCE:
                 state["encumbrance"] = m.group(1).capitalize()
-    if any("hit dice" in ln for ln in lines):
+    if any(re.search(r"hit di(ce|e)\b", ln) for ln in lines):
         state.setdefault("exp", "0")  # a polymorphed hero's ^X tells no experience
     missing = [k for k in STATE if k not in state]
     if missing:

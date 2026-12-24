@@ -1,0 +1,39 @@
+; poly-revert-hp: the form loses its hit points
+@turns
+@magic
+@want return to human
+@retry 40
+yn-default n
+setup
+key #
+ext polyself
+line newt
+set mh 1
+probe
+log on
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+log off
+probe

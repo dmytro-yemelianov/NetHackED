@@ -1,0 +1,17 @@
+; poly-control-empty-class: controlled polymorph, typed & (polyself)
+@turns
+@magic
+@want turn|polymorph
+yn-default n
+setup
+identify
+key P
+yn a
+yn l
+probe
+log on
+key l
+line &
+repeat 3 key s
+log off
+probe

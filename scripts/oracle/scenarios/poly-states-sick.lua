@@ -1,0 +1,2 @@
+--@include mgroom
+-- poly-states-sick: sick, then a form immune to it

@@ -1,0 +1,26 @@
+; poly-strangled: an amulet of strangulation and a form that need not breathe (check_strangling)
+@turns
+@magic
+@want turn
+@retry 10
+yn-default n
+setup
+identify
+key P
+yn a
+probe
+log on
+key #
+ext polyself
+line clay golem
+repeat 2 key s
+key #
+ext polyself
+line vampire
+repeat 2 key s
+key #
+ext polyself
+line human
+repeat 2 key s
+log off
+probe

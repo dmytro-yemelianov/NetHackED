@@ -1,0 +1,18 @@
+; poly-break-smock: an alchemy smock and dented pot on a titan
+@turns
+@magic
+@want turn into
+@retry 10
+yn-default n
+setup
+identify
+key W
+yn c
+probe
+log on
+key #
+ext polyself
+line titan
+repeat 2 key s
+log off
+probe

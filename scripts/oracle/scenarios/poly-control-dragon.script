@@ -1,0 +1,17 @@
+; poly-control-dragon: controlled polymorph, typed gray dragon (polyself)
+@turns
+@magic
+@want turn
+yn-default n
+setup
+identify
+key P
+yn a
+yn l
+probe
+log on
+key l
+line gray dragon
+repeat 3 key s
+log off
+probe

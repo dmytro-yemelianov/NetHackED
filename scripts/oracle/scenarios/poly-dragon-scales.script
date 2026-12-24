@@ -1,0 +1,19 @@
+; poly-dragon-scales: gray dragon scales merge (polyself draconian, skinback)
+@turns
+@magic
+@want merge
+yn-default n
+setup
+identify
+key W
+yn a
+probe
+log on
+key l
+repeat 3 key s
+key #
+ext polyself
+line human
+repeat 2 key s
+log off
+probe

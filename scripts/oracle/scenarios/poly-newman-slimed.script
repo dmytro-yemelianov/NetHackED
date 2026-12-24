@@ -1,0 +1,17 @@
+; poly-newman-slimed: slimed and then renewed
+@turns
+@magic
+@want new (man|woman)|feel like a new
+@retry 60
+@runs 2
+yn-default n
+setup
+key #
+ext wizintrinsic
+pickrow becoming slime
+probe
+log on
+key l
+repeat 3 key s
+log off
+probe
