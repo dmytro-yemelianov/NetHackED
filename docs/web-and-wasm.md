@@ -88,10 +88,11 @@ The page finds its assets through a single `<meta name="nethacked-base">` tag. I
 | Engine + in-browser pack tooling (v0.3.0) | 1.7 MB | 557 KB |
 | Levels (v0.12.0, `--release`) | 9.8 MB | 3.4 MB |
 | Endgame (v0.13.0, `--release`) | 10.1 MB | 3.5 MB |
+| Magic (v0.14.0, `--release`) | 11.2 MB | 3.9 MB |
 
 The growth up to v0.3.0 comes from `toml` and `toml_edit`, `sha2`, and the `Deserialize` impls for every data table. These are needed to build and verify packs in the browser. If first-load time becomes a problem, the pack tooling can be split into a second, lazily loaded wasm module. The clean game page would then only download the engine.
 
-The handbook page is apart from the game: its data is 771 KB of JSON (120 KB gzip), and only its price calculator loads the game's wasm.
+The handbook page is apart from the game: its data is 771 KB of JSON (120 KB gzip), and only its calculators (shop prices, spell failure and prayer) load the game's wasm.
 
 ---
 

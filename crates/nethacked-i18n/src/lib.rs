@@ -717,13 +717,6 @@ impl Messages {
         }
     }
 
-    pub fn wand_empty(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "Nothing happens. The wand is empty!",
-            Locale::Uk => "Нічого не відбувається. Жезл порожній!",
-        }
-    }
-
     pub fn hunger_fainting(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "You are fainting from starvation!",

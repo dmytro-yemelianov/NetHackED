@@ -64,7 +64,9 @@ The game itself is the Rust engine compiled to WebAssembly, so nothing runs on a
 | `Z` `z` `f` `F` `Ctrl+D` | Cast, zap, fire, fight, kick. You are prompted for a direction |
 | `M-c` | Chat: to a shopkeeper, a priest or anyone else. You are prompted for a direction |
 | `x` | Swap the wielded and the second weapon |
-| `E` | Engrave. Type the text and press Enter |
+| `E` | Engrave. Choose what to write with, then type the text and press Enter. A magic marker writes scrolls and spellbooks: apply it (`a`) |
+| `+` | The spells you know, with their level, school, failure chance and memory; here you can also reorder them |
+| `M-t` `M-j` | Turn the undead, jump (`#turn`, `#jump`) |
 | `o` `c` | Open or close a door |
 | `M-d` `M-f` `M-u` `M-s` `Ctrl+T` | Dip, force a lock, untrap, sit, teleport |
 | `M-l` or `#loot` | Loot a box or a bag |
@@ -78,7 +80,9 @@ The game itself is the Rust engine compiled to WebAssembly, so nothing runs on a
 
 The game can be won: the way down leads through Gehennom to the Amulet of Yendor, the way up through the Elemental Planes to your god's altar on the Astral Plane. Instruments, candles and the Bell are applied (`a`), books are read (`r`), and the Amulet is offered with `M-o`.
 
-The [handbook](https://nethacked.yemelianov.dev/handbook/) (also [in Ukrainian](https://nethacked.yemelianov.dev/handbook/?lang=uk)) has the items, monsters, levels and a shop price calculator. It is all spoilers; the game page links to it.
+The [handbook](https://nethacked.yemelianov.dev/handbook/) (also [in Ukrainian](https://nethacked.yemelianov.dev/handbook/?lang=uk)) has the items, monsters and levels, and calculators for shop prices, spell failure and prayer. It is all spoilers; the game page links to it.
+
+A wand is broken by applying it (`a`). The moon, Friday the 13th and the night come from your computer's clock.
 
 When several messages arrive in one turn, they are shown one line at a time with `--More--`. Press any key to see the next one.
 

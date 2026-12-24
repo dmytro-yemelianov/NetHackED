@@ -212,12 +212,4 @@ impl Messages {
             (Locale::Uk, _) => ["Тут ", "; принести в жертву?"],
         }
     }
-
-    /// C `wish_history_menu`'s title (a debug build's menu).
-    pub fn earlier_wishes(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "Wish what?",
-            Locale::Uk => "Чого побажати?",
-        }
-    }
 }
