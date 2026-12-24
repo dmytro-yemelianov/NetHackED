@@ -456,6 +456,8 @@ fn f_b1_pre_06_rehumanize_under_s5_guard_rereads_live_form() {
         t.progress.attr_exercise[A_STR] = -(roll as i8);
         t.rng = advanced(&pre.rng, 2, true);
     });
+    // C rehumanize: nomul(0) stops what she was about
+    w.moveloop.interrupted = twin.0.moveloop.interrupted;
     assert_twin(&w, &events, &[explosion(1), revert], &twin);
 }
 

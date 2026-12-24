@@ -18,6 +18,15 @@ pub enum ChangeLine<'a> {
     StillSlimed,
 }
 
+/// How holy or unholy water tastes to her.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HolyDrink {
+    Burns,
+    Proud,
+    Awe,
+    Dread,
+}
+
 impl Messages {
     /// The words of `line`.
     // C: polyself.c polyself, newman
@@ -58,12 +67,74 @@ impl Messages {
         }
     }
 
+    /// C `ugolemeffects`.
+    // C: polyself.c ugolemeffects
+    pub fn better_than_before(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Strangely, you feel better than before.",
+            Locale::Uk => "Дивно, але вам краще, ніж було.",
+        }
+    }
+
+    /// C `slimed_to_death`: life-saved, but her kind is gone. The other form,
+    /// "Yes, you do.", answers the debug mode's refusal to die.
+    // C: timeout.c slimed_to_death
+    pub fn slime_genocided(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Unfortunately, green slime has been genocided...",
+            Locale::Uk => "На жаль, зеленого слизу більше не існує...",
+        }
+    }
+
     /// C `you_unwere`.
     // C: were.c you_unwere
     pub fn feel_purified(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "You feel purified.",
             Locale::Uk => "Ви почуваєтеся очищеними.",
+        }
+    }
+
+    /// C `do_wear.c dotakeoff` of a dragon, whose scales are always scales.
+    pub fn scales_merged(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "The dragon scales are merged with your skin!",
+            Locale::Uk => "Драконяча луска зрослася з вашою шкірою!",
+        }
+    }
+
+    /// C `do_wear.c armor_or_accessory_off` of a dragon's own scales.
+    pub fn scales_embedded(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You can't take that off; it's embedded.",
+            Locale::Uk => "Ви не можете зняти це: воно вросло у вас.",
+        }
+    }
+
+    /// C `peffect_water`: holy or unholy water drunk.
+    // C: potion.c peffect_water
+    pub fn holy_drink(line: HolyDrink, locale: Locale) -> &'static str {
+        match (line, locale) {
+            (HolyDrink::Burns, Locale::En) => "This burns like acid!",
+            (HolyDrink::Burns, Locale::Uk) => "Це пече, мов кислота!",
+            (HolyDrink::Proud, Locale::En) => "You feel quite proud of yourself.",
+            (HolyDrink::Proud, Locale::Uk) => "Ви дуже пишаєтеся собою.",
+            (HolyDrink::Awe, Locale::En) => "You feel full of awe.",
+            (HolyDrink::Awe, Locale::Uk) => "Вас сповнює благоговіння.",
+            (HolyDrink::Dread, Locale::En) => "You feel full of dread.",
+            (HolyDrink::Dread, Locale::Uk) => "Вас сповнює жах.",
+        }
+    }
+
+    /// C `peffect_water`: `beast` is the were creature she was.
+    // C: potion.c peffect_water
+    pub fn affinity_disappears(beast: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("Your affinity to {} disappears!", crate::makeplural(beast)),
+            Locale::Uk => {
+                let beast = t_monster(beast, locale);
+                format!("Ваш потяг до подоби «{beast}» зникає!")
+            }
         }
     }
 

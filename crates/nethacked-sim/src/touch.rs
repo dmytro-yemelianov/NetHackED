@@ -23,6 +23,7 @@ use crate::events::GameEvent;
 use crate::makemon::STRAT_WAITFORU;
 use crate::mdeath::{KilledHow, NO_NC_FLAGS, XKILL_GIVEMSG, XKILL_NOCORPSE};
 use crate::mtravel::RLOC_MSG;
+use crate::polyself::POLY_NOFLAGS;
 use crate::world::{say, SimulationWorld};
 
 /// C `WAND_CLASS` (defsym.h:478), `resist`'s argument.
@@ -84,7 +85,11 @@ impl SimulationWorld {
             Some(_) => 2,
         };
         say(events, Messages::hero_metamorphosis(line, self.locale));
-        // not modelled: polyself(POLY_NOFLAGS), you_were and you_unwere (M7)
+        match line {
+            0 => self.polyself(POLY_NOFLAGS, events),
+            1 => self.you_were(events),
+            _ => self.you_unwere(false, events),
+        }
         0
     }
 

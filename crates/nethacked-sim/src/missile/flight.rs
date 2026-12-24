@@ -357,9 +357,7 @@ impl SimulationWorld {
         }
         if otyp == Some(K::EGG) {
             let stoned = self.hero.afflictions.petrification.is_some();
-            // not modelled: a golem form that turns to a stone golem
-            // instead (poly_when_stoned, polymon(), M7)
-            if !stoned && !self.stone_resistance() {
+            if !stoned && !self.stone_resistance() && !self.stone_golem_instead(events) {
                 self.make_stoned(5, None, KILLED_BY, Some(""), events);
             }
         }

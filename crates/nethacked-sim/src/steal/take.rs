@@ -36,8 +36,7 @@ impl SimulationWorld {
     /// C's result: -1 the thief died, 0 she stays (also while armor comes off
     /// over turns), 1 she flees.
     // not modelled: Punished, the ball and chain and a buried ball, whose
-    // chain openholdingtrap() lets go and whose draws need them (M7); uskin,
-    // a polymorphed hero's scales (M7)
+    // chain openholdingtrap() lets go and whose draws need them (M7)
     // C: steal.c steal
     pub fn steal(
         &mut self,
@@ -66,7 +65,8 @@ impl SimulationWorld {
         if let Some(occ) = self.moveloop.occupation.clone() {
             self.maybe_finished_meal(&occ, events);
         }
-        if self.inv_cnt(false) == 0 {
+        let icnt = self.inv_cnt(false); // don't include gold
+        if icnt == 0 || (icnt == 1 && self.worn.uskin.is_some()) {
             return self.nothing_to_steal(&t, events);
         }
         let otmp = match self.steal_target(&t) {
@@ -145,7 +145,9 @@ impl SimulationWorld {
             .invent()
             .into_iter()
             .filter(|&o| {
-                (uarm.is_none() || Some(o) != uarmc) && self.arena.items[o].class != ItemClass::Coin
+                (uarm.is_none() || Some(o) != uarmc)
+                    && self.worn.uskin != Some(o)
+                    && self.arena.items[o].class != ItemClass::Coin
             })
             .map(|o| {
                 (

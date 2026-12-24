@@ -11,6 +11,7 @@ use crate::attributes::Attr;
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
 use crate::monmove::lined::cvt_adtyp_to_mseenres;
+use crate::polyself::{AD_COLD, AD_ELEC, AD_FIRE};
 use crate::ray::c_oclass;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
@@ -45,7 +46,12 @@ impl SimulationWorld {
             // not modelled: ignite_items(invent) (M7)
         }
         self.destroy_items(self.player_id, b.adtyp, b.dam, events);
-        // not modelled: ugolemeffects(adtyp, damu) (M7)
+        let adtyp = match b.adtyp {
+            DamageType::Elec => AD_ELEC,
+            DamageType::Fire => AD_FIRE,
+            _ => AD_COLD, // which heals no golem, nor do the others
+        };
+        self.ugolemeffects(adtyp, damu, events);
         if b.uhurt == 2 {
             // a poly'd hero grabbing another victim takes double damage
             let at = b.at;

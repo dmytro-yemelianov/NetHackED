@@ -11,6 +11,7 @@ use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
 use crate::mon_types::MAttk;
 use crate::monmove::lined::{cvt_adtyp_to_mseenres, M_SEEN_FIRE};
+use crate::polyself::AD_FIRE;
 use crate::props::effects::dist2;
 use crate::world::{say, SimulationWorld};
 
@@ -164,8 +165,9 @@ impl SimulationWorld {
         if seen && self.couldsee(coord) && !self.stone_resistance() && !self.unaware() {
             say(events, &Messages::meet_gaze(&view, self.locale));
             self.stop_occupation(events);
-            // not modelled: `poly_when_stoned` and `polymon`, a golem form that
-            // turns to stone golem instead (M7)
+            if self.stone_golem_instead(events) {
+                return None;
+            }
             say(events, Messages::petrification_death(self.locale)); // urgent_pline
             let ptr = self.mdat(mon);
             let name = crate::monnam::mon_pmname(ptr, &self.arena.actors[mon]);
@@ -260,8 +262,7 @@ impl SimulationWorld {
 
     /// C `gazemu`'s `AD_FIRE` of an uncancelled gazer: a fiery gaze that
     /// burns the hero, her armor and what she carries.
-    // not modelled: ugolemeffects of a golem form (M7), its d(12, 6) drawn;
-    // shieldeff (display); ignite_items (M7)
+    // not modelled: shieldeff (display); ignite_items (M7)
     // C: part of mhitu.c gazemu
     fn gaze_burns(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let mut dmg = self.d(2, 6) as i32;
@@ -276,7 +277,8 @@ impl SimulationWorld {
                 Messages::engulf_line(EngulfLine::FireNotHot, self.locale),
             );
             self.monstseesu(M_SEEN_FIRE);
-            let _ = self.d(12, 6); // C ugolemeffects(AD_FIRE, d(12, 6))
+            let dam = self.d(12, 6) as i32;
+            self.ugolemeffects(AD_FIRE, dam, events);
             dmg = 0;
         } else {
             self.monstunseesu(M_SEEN_FIRE);

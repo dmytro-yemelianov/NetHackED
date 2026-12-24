@@ -66,8 +66,30 @@ impl SimulationWorld {
     // C: part of potion.c peffect_polymorph
     fn short_controlled_form(&mut self) {
         if self.hero.mtimedone != 0 && self.hero.upolyd() {
-            let turns = self.rn2(15) as i32 + 10;
-            self.hero.mtimedone = self.hero.mtimedone.min(turns);
+            // C's `min` is a macro: the lesser of the two is drawn again
+            if self.hero.mtimedone >= self.rn2(15) as i32 + 10 {
+                self.hero.mtimedone = self.rn2(15) as i32 + 10;
+            }
+        }
+    }
+
+    /// `nh_timeout`'s `u.mtimedone`: the form's time runs out.
+    // C: part of timeout.c nh_timeout
+    pub(crate) fn form_time_passes(&mut self, events: &mut Vec<GameEvent>) {
+        if self.hero.mtimedone == 0 {
+            return;
+        }
+        self.hero.mtimedone -= 1;
+        if self.hero.mtimedone != 0 {
+            return;
+        }
+        if self.unchanging() {
+            let level = self.youmonst_data().map_or(0, |d| d.level as i32);
+            self.hero.mtimedone = self.rnd((100 * level + 1) as u32) as i32;
+        } else if self.youmonst_data().is_some_and(is_were) {
+            self.you_unwere(false, events); // if polycontrl, asks whether to rehumanize
+        } else {
+            self.rehumanize(events);
         }
     }
 

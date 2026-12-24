@@ -40,9 +40,8 @@ impl SimulationWorld {
     /// venom's blinding and "You've got it all over your face!" (M7); an
     /// artifact's `artifact_hit` and its `rn1(18, 2)` (M7); a stone
     /// missile through a xorn hero (M7).
-    // not modelled: `poly_when_stoned`, whose `polymon` saves a hero from
-    // the egg and the corpse (M7); the stone missile that does not hurt
-    // a hero in xorn form, named by `thesimpleoname` (M7)
+    // not modelled: the stone missile that does not hurt a hero in xorn form,
+    // named by `thesimpleoname` (M7)
     // C: dothrow.c toss_up
     pub(crate) fn toss_up(
         &mut self,
@@ -104,7 +103,8 @@ impl SimulationWorld {
         };
         self.breakmsg(obj, !self.blind(), events);
         let gone = self.breakobj(obj, here, true, true, events);
-        if petrifier && wobj.otyp == Some(K::EGG) && !self.stone_resistance() {
+        let egg = petrifier && wobj.otyp == Some(K::EGG);
+        if egg && !self.stone_resistance() && !self.stone_golem_instead(events) {
             self.toss_up_petrify(if gone { None } else { Some(obj) }, events);
             return;
         }

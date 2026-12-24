@@ -27,6 +27,8 @@ pub enum WornPhrase {
     Quiver(u8),
     /// Worn armor, amulet or eyewear: "(being worn)".
     BeingWorn,
+    /// A dragon's own scales: (embedded in your skin).
+    Embedded,
     /// Armor being taken off (`doffing`): "(being doffed)".
     BeingDoffed,
     /// Armor being put on (`donning`): "(being donned)".
@@ -71,6 +73,10 @@ fn worn_phrase_en(w: WornPhrase, quan: u32) -> String {
 fn worn_phrase_uk_en(w: WornPhrase, locale: Locale) -> &'static str {
     match w {
         WornPhrase::BeingWorn => Messages::being_worn(locale),
+        WornPhrase::Embedded => match locale {
+            Locale::En => " (embedded in your skin)",
+            Locale::Uk => " (вросло у вашу шкіру)",
+        },
         WornPhrase::BeingDoffed => Messages::being_doffed(locale),
         WornPhrase::BeingDonned => Messages::being_donned(locale),
         WornPhrase::OnHand { left } => Messages::on_hand(left, locale),

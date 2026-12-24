@@ -24,8 +24,11 @@ impl SimulationWorld {
         let w = &self.worn;
         let accessories = [w.uleft, w.uright, w.uamul, w.ublindf];
         if w.armor().next().is_none() && accessories.iter().all(Option::is_none) {
-            // not modelled: uskin, "The dragon scales are merged with your skin!" (M7)
-            say(events, Messages::not_wearing_armor(self.locale));
+            let line = match w.uskin {
+                Some(_) => Messages::scales_merged(self.locale),
+                None => Messages::not_wearing_armor(self.locale),
+            };
+            say(events, line);
             return Ecmd::Ok;
         }
         self.armor_or_accessory_off(obj, events)
@@ -48,7 +51,10 @@ impl SimulationWorld {
             return Ecmd::Ok;
         }
         let is = |slot: Option<ItemId>| slot == Some(obj);
-        // not modelled: uskin, "; it's embedded" (M7)
+        if is(w.uskin) {
+            say(events, Messages::scales_embedded(self.locale));
+            return Ecmd::Ok;
+        }
         if (is(w.uarm) && w.uarmc.is_some())
             || (is(w.uarmu) && (w.uarmc.is_some() || w.uarm.is_some()))
         {

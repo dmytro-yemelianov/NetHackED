@@ -6,11 +6,12 @@ use nethacked_data::symbols::MAP_SYMS;
 use nethacked_data::ItemKindId as K;
 use nethacked_dungeon::Posed;
 use nethacked_i18n::{DoorLoss, Futile, Messages};
-use nethacked_types::{Coord, DoorState, Tile};
+use nethacked_types::{AttackType, Coord, DoorState, Tile};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::makemon::STRAT_WAITMASK;
+use crate::mgear::species::attacktype;
 use crate::mon_types::MMove;
 use crate::props::accessible_at;
 use crate::props::effects::dist2;
@@ -123,12 +124,22 @@ impl SimulationWorld {
         events
     }
 
+    /// `domove_fight_empty`: a form that explodes is spent, victim or none.
+    // C: part of hack.c domove_fight_empty
+    fn explodes_at_nothing(&mut self, ev: &mut Vec<GameEvent>) {
+        self.nomul();
+        // same radius as explum()
+        self.wake_nearto(self.hero_coord(), 7 * 7, ev);
+        // not modelled: explum(NULL, attk) (hmonas, M7b)
+        self.hero.mh = -1; // dead in the current form
+        self.rehumanize(ev);
+    }
+
     /// C `domove_fight_empty(x, y)`: with `F`, or onto an 'I' where no
     /// monster is, the hero attacks the square: thin air, a boulder or a
     /// statue, or solid terrain. The 'I' goes. Whether she did (and spends
     /// the time).
-    // not modelled: a polymorphed hero who explodes, with `wake_nearto`,
-    // `explum` and `rehumanize` (M7), the `m` prefix (no card)
+    // not modelled: the `m` prefix (no card)
     // C: hack.c domove_fight_empty
     pub(crate) fn domove_fight_empty(
         &mut self,
@@ -178,8 +189,14 @@ impl SimulationWorld {
             (None, true) => Futile::Unknown,
             (None, false) => Futile::ThinAir,
         };
-        say(ev, &Messages::attack_empty(what, self.locale));
-        self.nomul();
+        let form = self.youmonst_data().filter(|_| self.hero.upolyd());
+        if form.is_some_and(|d| attacktype(d, AttackType::Explode)) {
+            say(ev, &Messages::explode_at_empty(what, self.locale));
+            self.explodes_at_nothing(ev);
+        } else {
+            say(ev, &Messages::attack_empty(what, self.locale));
+            self.nomul();
+        }
         true
     }
 

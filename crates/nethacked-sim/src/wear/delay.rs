@@ -187,8 +187,10 @@ impl SimulationWorld {
             return;
         }
         if mask.intersects(WornMask::W_ARMOR) {
-            // not modelled: uskin, a polymorphed dragon's scales, and
-            // skinback() (M7)
+            if self.worn.uskin == Some(obj) {
+                // C impossible(): removing embedded scales?
+                self.skinback(true, events); // uarm = uskin; uskin = 0;
+            }
             // C's `obj == uarm`, `uarmc`, `uarmf`, `uarmg`, `uarmh`, `uarms`, `uarmu`
             let held = [Suit, Cloak, Boots, Gloves, Helmet, Shield, Shirt]
                 .into_iter()

@@ -21,7 +21,6 @@ impl SimulationWorld {
     /// C `setworn(obj, mask)`; `setworn(None, ALL_WORN)` empties every slot.
     // C: worn.c setworn
     pub fn setworn(&mut self, obj: Option<ItemId>, mask: WornMask) {
-        // not modelled: (mask & (W_ARM | I_SPECIAL)) restoring uskin, a polymorphed dragon's scales (C1)
         for wp in SLOTS.into_iter().filter(|wp| wp.intersects(mask)) {
             // monstunseesu_prop(p) after the whole removal: only w_blocks and
             // cancel_doff come between in C, and they change no sight

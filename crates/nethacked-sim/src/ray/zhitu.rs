@@ -16,13 +16,13 @@ use crate::events::GameEvent;
 use crate::monmove::lined::{
     M_SEEN_ACID, M_SEEN_COLD, M_SEEN_DISINT, M_SEEN_ELEC, M_SEEN_FIRE, M_SEEN_MAGR, M_SEEN_SLEEP,
 };
+use crate::polyself::{AD_COLD, AD_ELEC, AD_FIRE};
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// C `zhitu(type, nd, fltxt, sx, sy)` (zap.c:4401): the ray of `kind`
     /// and `nd` dice strikes the hero; `fltxt` names it for her death.
-    // not modelled: shieldeff (display); ugolemeffects, a golem hero that
-    // the element heals (M7)
+    // not modelled: shieldeff (display)
     // C: zap.c zhitu
     pub fn zhitu(
         &mut self,
@@ -96,6 +96,7 @@ impl SimulationWorld {
         if self.fire_resistance() {
             self.zhitu_says(ZhituLine::NotHot, events);
             self.monstseesu(M_SEEN_FIRE);
+            self.ugolemeffects(AD_FIRE, orig_dam, events);
         } else {
             dam = orig_dam;
             self.monstunseesu(M_SEEN_FIRE);
@@ -120,6 +121,7 @@ impl SimulationWorld {
         if self.cold_resistance() {
             self.zhitu_says(ZhituLine::NotCold, events);
             self.monstseesu(M_SEEN_COLD);
+            self.ugolemeffects(AD_COLD, orig_dam, events);
         } else {
             dam = orig_dam;
             self.monstunseesu(M_SEEN_COLD);
@@ -188,6 +190,7 @@ impl SimulationWorld {
         if self.shock_resistance() {
             self.zhitu_says(ZhituLine::NotAffected, events);
             self.monstseesu(M_SEEN_ELEC);
+            self.ugolemeffects(AD_ELEC, orig_dam, events);
         } else {
             dam = orig_dam;
             self.exercise(Attr::Con, false, events);
