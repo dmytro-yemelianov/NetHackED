@@ -120,3 +120,24 @@ fn a_confused_hero_does_not_open_the_book_of_the_dead() {
     assert_eq!(said, [line]);
     assert!(w.scheduler.turn > turn && !w.oc_name_known(K::SPE_BOOK_OF_THE_DEAD));
 }
+
+/// GR26-5. Only the god she began with doubles the score, not the one of a helm.
+// C: end.c really_done
+#[test]
+fn an_ascension_to_another_god_doubles_nothing() {
+    let score = |helm: bool| {
+        let mut w = quiet(1);
+        w.arena.actors[w.player_id].alignment = Alignment::Lawful;
+        let pid = w.player_id;
+        give(&mut w, pid, K::HELM_OF_OPPOSITE_ALIGNMENT);
+        if helm {
+            act(&mut w, ActionAst::Wear(0));
+            let now = w.arena.actors[pid].alignment;
+            assert_eq!(now, Alignment::Chaotic);
+        }
+        w.progress.urexp = 1000;
+        w.end_game(EndHow::Ascended, Killer::default());
+        w.game_end().expect("ended").score
+    };
+    assert_eq!(score(false), 2 * score(true));
+}

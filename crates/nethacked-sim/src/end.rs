@@ -179,9 +179,9 @@ pub(crate) fn more_experienced(progress: &mut HeroProgress, exper: u64, rexp: i6
 
 /// C `really_done`'s score (end.c): `u.urexp` plus the gold gained (less a
 /// tenth for a death), 50 per level below the first and 1000 per level below
-/// 20 (at most 10), doubled for an ascension. The sim has no alignment
-/// conversion, so every ascension is to the original god.
-fn final_score(urexp: i64, gold_gain: i64, how: EndHow, deepest: i32) -> i64 {
+/// 20 (at most 10), doubled for one who ascended to her `own_god`, the original one.
+// not modelled: half of the bonus for one who converted and came back by a helm (M7)
+fn final_score(urexp: i64, gold_gain: i64, (how, own_god): (EndHow, bool), deepest: i32) -> i64 {
     let mut tmp = gold_gain.max(0);
     if how < EndHow::Panicked {
         tmp -= tmp / 10;
@@ -192,7 +192,7 @@ fn final_score(urexp: i64, gold_gain: i64, how: EndHow, deepest: i32) -> i64 {
         tmp += 1000 * if deepest > 30 { 10 } else { deepest - 20 };
     }
     let urexp = urexp.saturating_add(tmp);
-    if how == EndHow::Ascended {
+    if how == EndHow::Ascended && own_god {
         urexp.saturating_add(urexp)
     } else {
         urexp
@@ -434,7 +434,9 @@ impl SimulationWorld {
         }
         let deepest = self.deepest_level();
         let gain = i64::from(self.player_gold) - i64::from(self.ending.umoney0);
-        let score = final_score(self.progress.urexp, gain, how, deepest);
+        let own_god =
+            crate::peace::alignment_type(self.hero_alignment()) == self.ualignbase_original();
+        let score = final_score(self.progress.urexp, gain, (how, own_god), deepest);
         self.progress.urexp = score;
         self.ending.game = Some(GameEnd {
             how,
