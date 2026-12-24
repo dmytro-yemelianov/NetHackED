@@ -397,7 +397,7 @@ pub fn t(key: &'static str, locale: Locale) -> &'static str {
             "role.rogue.race" => "Хаотична Людина",
             "role.rogue.desc" => "(Кинджал, Короткий Меч, Мішок)",
             "role.knight" => "Лицар",
-            "role.knight.race" => "Законний Дворф",
+            "role.knight.race" => "Праведний Дворф",
             "role.knight.desc" => "(Важка Броня, Довгий Меч)",
             "role.monk" => "Монах",
             "role.monk.race" => "Нейтральна Людина",
@@ -409,7 +409,7 @@ pub fn t(key: &'static str, locale: Locale) -> &'static str {
             "role.tourist.race" => "Нейтральна Людина",
             "role.tourist.desc" => "(Золото, Бездонна Торба)",
             "role.archaeologist" => "Археолог",
-            "role.archaeologist.race" => "Законна Людина",
+            "role.archaeologist.race" => "Праведна Людина",
             "role.archaeologist.desc" => "(Мішок, Меч, Стародавні Знання)",
             "tui.pick_role" => "Хто ви? Оберіть початковий клас персонажа:",
             "tui.role_prompt" => "Оберіть роль [v/w/b/r/k/m/h/t/a] або [Enter] для Валькірії: ",
@@ -486,7 +486,7 @@ pub fn t(key: &'static str, locale: Locale) -> &'static str {
 pub fn t_align(align: Alignment, locale: Locale) -> &'static str {
     match (align, locale) {
         (Alignment::Lawful, Locale::En) => "Lawful",
-        (Alignment::Lawful, Locale::Uk) => "Законний",
+        (Alignment::Lawful, Locale::Uk) => "Праведний",
         (Alignment::Neutral, Locale::En) => "Neutral",
         (Alignment::Neutral, Locale::Uk) => "Нейтральний",
         (Alignment::Chaotic, Locale::En) => "Chaotic",
@@ -1545,7 +1545,7 @@ mod tests {
     #[test]
     fn test_i18n_align_and_branch() {
         assert_eq!(t_align(Alignment::Lawful, Locale::En), "Lawful");
-        assert_eq!(t_align(Alignment::Lawful, Locale::Uk), "Законний");
+        assert_eq!(t_align(Alignment::Lawful, Locale::Uk), "Праведний");
         assert_eq!(
             t_branch(BranchId::ElementalPlanes, Locale::Uk),
             "Астральний План"
