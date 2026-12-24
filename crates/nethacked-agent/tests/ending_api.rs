@@ -843,6 +843,50 @@ fn escape_counts_and_lists_valuables_as_c() {
     }
 }
 
+/// 500 gold in a sack and 4500 in a bag within it.
+fn stash_5000(w: &mut SimulationWorld) {
+    let sack = put(w, ItemKindId::SACK, 1, ItemLocation::CarriedBy(w.player_id));
+    let bag = put(w, ItemKindId::SACK, 1, ItemLocation::InContainer(sack));
+    for (n, at) in [(500, sack), (4500, bag)] {
+        put(w, ItemKindId::GOLD_PIECE, n, ItemLocation::InContainer(at));
+    }
+}
+
+// C: end.c really_done (umoney += hidden_gold(TRUE), gd.done_money), rip.c
+// genl_outrip, insight.c basics_enlightenment. A death costs a tenth.
+#[test]
+fn the_end_counts_the_gold_in_her_containers() {
+    let mut s = escaped_with(stash_5000);
+    let (_, pages, summary) = disclose_all(&mut s);
+    assert_eq!(summary.score, 5000);
+    assert!(end_window(&pages).contains(&"and 5000 pieces of gold, after 2 moves.".into()));
+
+    for (purse, wallet, stashed) in [
+        (0, "was empty, but", "5000 zorkmids"),
+        (20, "contained 20 zorkmids, and", "5000 more"),
+    ] {
+        let mut s = died_with(|w| {
+            stash_5000(w);
+            w.player_gold = purse;
+        });
+        let (_, pages, summary) = disclose_all(&mut s);
+        let all = 5000 + purse;
+        assert_eq!(summary.score, i64::from(all - all / 10));
+        let shown = [
+            format!("{all} Au"),
+            format!("and {all} pieces of gold, after 3 moves."),
+            format!(" Your wallet {wallet}\n you had {stashed} stashed away in your pack."),
+        ];
+        let window = end_window(&pages).join("\n");
+        for line in &shown[..2] {
+            assert!(window.contains(line), "{line:?} in\n{window}");
+        }
+        for line in &shown {
+            assert!(summary.dumplog.contains(line), "{line:?}");
+        }
+    }
+}
+
 // C: end.c really_done: valuables count only for ESCAPED and ASCENDED.
 #[test]
 fn a_death_counts_no_valuables() {

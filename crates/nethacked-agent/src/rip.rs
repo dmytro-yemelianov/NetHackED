@@ -144,7 +144,7 @@ pub(crate) fn summary(w: &SimulationWorld, end: &GameEnd) -> Vec<String> {
     ];
     lines.extend(valuables_lines(w, end));
     lines.extend([
-        Messages::gold_and_moves(i64::from(w.player_gold), moves, loc),
+        Messages::gold_and_moves(end.done_money, moves, loc),
         Messages::level_and_hp(level, maxhp, how, loc),
         String::new(),
     ]);
@@ -161,11 +161,10 @@ pub(crate) fn death_text(w: &SimulationWorld) -> String {
 pub(crate) fn end_window(w: &SimulationWorld, end: &GameEnd, year: i32) -> Vec<String> {
     let mut lines = Vec::new();
     if end.how < EndHow::Genocided {
-        let gold = i64::from(w.player_gold);
         lines.push(String::new());
         lines.extend(tombstone(
             &hero_name(w),
-            gold,
+            end.done_money,
             &death_text(w),
             year,
             w.locale,

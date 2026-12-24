@@ -132,6 +132,8 @@ pub struct GameEnd {
     pub maxlvl: i32,
     /// The points: C `u.urexp` after `really_done`'s additions.
     pub score: i64,
+    /// C `gd.done_money`: her gold, with what her containers hold.
+    pub done_money: i64,
 }
 
 /// End-of-game bookkeeping. Old saves load as a game in progress with no
@@ -433,7 +435,8 @@ impl SimulationWorld {
             self.force_launch_placement(ev);
         }
         let deepest = self.deepest_level();
-        let gain = i64::from(self.player_gold) - i64::from(self.ending.umoney0);
+        let umoney = i64::from(self.player_gold) + self.hidden_gold(true);
+        let gain = umoney - i64::from(self.ending.umoney0);
         let own_god =
             crate::peace::alignment_type(self.hero_alignment()) == self.ualignbase_original();
         let score = final_score(self.progress.urexp, gain, (how, own_god), deepest);
@@ -446,6 +449,7 @@ impl SimulationWorld {
             deepest,
             maxlvl: self.dungeon.deepest_lev_reached(true),
             score,
+            done_money: umoney,
         });
     }
 }
