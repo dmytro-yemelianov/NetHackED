@@ -46,6 +46,9 @@ def kit_keys(root):
         keys |= set(re.findall(r"\bMF\((\w+)\)", body))
         keys |= set(re.findall(r'osb_put\(b, " (\w+)=', body))
         out[line] = keys
+    # M7a: the `@magic` fields of the hero's line, written by a function of their own
+    if "orc_hero_magic(OSB" in text:
+        out["hero"] |= set(re.findall(r"(?<![\w%\\])([a-z_0-9]+)=", literals(c_function(text, '" spells=['))))
     return out
 
 
