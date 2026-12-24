@@ -3,7 +3,7 @@
 //! grave-kick do not reach.
 
 use nethacked_arena::{ItemId, ItemLocation};
-use nethacked_core::ActionAst;
+use nethacked_core::{ActionAst, Reply};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
 use nethacked_sim::progress::{A_CON, A_DEX, A_STR};
 use nethacked_sim::{GameEvent, SimulationWorld};
@@ -303,14 +303,41 @@ fn some_heroes_cannot_kick() {
     assert_eq!(said, ["You have nothing to brace yourself against."]);
 }
 
-/// A monster, a tree and an altar wait for their rules: no time passes.
+/// A tree and an altar wait for their rules: no time passes.
 #[test]
 fn what_is_not_built_yet_says_so() {
     let mut w = strong(11);
-    spawn(&mut w, M::NEWT, EAST);
+    w.level
+        .set_tile(EAST, Tile::high_altar(nethacked_types::Alignment::Neutral));
     let before = (w.scheduler.turn, w.scheduler.hero_energy);
     assert_eq!(kick(&mut w, EAST), ["That command is not available yet."]);
     assert_eq!((w.scheduler.turn, w.scheduler.hero_energy), before);
+}
+
+/// The recorded games of C in which she kicks a monster.
+#[cfg(feature = "oracle")]
+#[test]
+fn the_traces_of_kicked_monsters() {
+    let mut bad = Vec::new();
+    for name in [
+        "kick-acid",
+        "kick-block",
+        "kick-evade",
+        "kick-float",
+        "kick-kill",
+        "kick-loaded",
+        "kick-monk",
+        "kick-peaceful",
+        "kick-pet",
+        "kick-shade",
+    ] {
+        let r = nethacked_sim::oracle::replay_turns(&nethacked_sim::oracle::load(name));
+        let end = r.difference.map(|d| d.text).or(r.stopped);
+        if end.is_some() || r.agreed != r.played {
+            bad.push(format!("{name}: {} of {}: {end:?}", r.agreed, r.played));
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
 // C: dokick.c really_kick_object: costly, stolen_value
@@ -340,6 +367,117 @@ fn a_shops_goods_kicked_about_in_it_are_not_hers() {
     assert!(end != next && w.costly_spot(end), "{end:?}");
     assert!(!w.arena.items[dagger].obj.unpaid);
     assert!(!has(&said, "stole"), "{said:?}");
+}
+
+fn with_monster(species: M, seed: u64) -> (SimulationWorld, nethacked_arena::ActorId) {
+    let mut w = strong(seed);
+    let mon = spawn(&mut w, species, EAST);
+    (w.arena.actors[mon].hp, w.arena.actors[mon].max_hp) = (90, 90);
+    (w, mon)
+}
+
+// C: dokick.c maybe_kick_monster: a peaceful one is asked about, and no is free
+#[test]
+fn she_is_asked_before_she_kicks_the_peaceful() {
+    let (mut w, dwarf) = with_monster(M::DWARF, 1);
+    w.arena.actors[dwarf].is_peaceful = true;
+    let before = (w.scheduler.turn, w.scheduler.hero_energy);
+    kick(&mut w, EAST);
+    assert!(w.pending.is_some());
+    w.step_player_action(ActionAst::Answer(Reply::No));
+    assert!(w.pending.is_none() && w.arena.actors[dwarf].is_peaceful);
+    assert_eq!((w.scheduler.turn, w.scheduler.hero_energy), before);
+    kick(&mut w, EAST);
+    let said = lines(&w.step_player_action(ActionAst::Answer(Reply::Yes)));
+    assert!(has(&said, "You kick the dwarf."), "{said:?}");
+    assert!(!w.arena.actors[dwarf].is_peaceful);
+    assert_ne!((w.scheduler.turn, w.scheduler.hero_energy), before);
+}
+
+// C: dokick.c kickdmg: thick_skinned
+#[test]
+fn a_dragon_does_not_feel_it() {
+    let (mut w, dragon) = with_monster(M::RED_DRAGON, 2);
+    w.arena.actors[dragon].mon.msleeping = true;
+    let said = kick(&mut w, EAST);
+    assert!(has(&said, "You kick the red dragon."), "{said:?}");
+    assert_eq!(w.arena.actors[dragon].hp, 90);
+}
+
+// C: dokick.c kickdmg: KICKING_BOOTS, uarmf->spe
+#[test]
+fn boots_add_to_the_blow() {
+    let hurt = |kind: Option<K>, spe: i8| -> u32 {
+        let one = |seed| {
+            let (mut w, orc) = with_monster(M::HILL_ORC, seed);
+            w.arena.actors[orc].mon.msleeping = true;
+            if let Some(kind) = kind {
+                let hero = w.player_id;
+                let boots = walk::give(&mut w, hero, kind);
+                w.arena.items[boots].enchantment = spe;
+                w.setworn(Some(boots), nethacked_data::WornMask::W_ARMF);
+            }
+            kick(&mut w, EAST);
+            90 - w.arena.actors[orc].hp
+        };
+        (0..20).map(one).sum()
+    };
+    let bare = hurt(None, 0);
+    let plain = hurt(Some(K::HIGH_BOOTS), 0);
+    assert!(bare > 0 && plain == bare, "{bare} {plain}");
+    assert_eq!(hurt(Some(K::HIGH_BOOTS), 3), bare + 60);
+    assert!(hurt(Some(K::KICKING_BOOTS), 0) > bare);
+}
+
+// C: dokick.c kick_monster: mundetected; what is posing shows itself
+#[test]
+fn a_kick_reveals_what_hides() {
+    let (mut w, snake) = with_monster(M::SNAKE, 3);
+    drop_at(&mut w, EAST, K::DAGGER);
+    w.arena.actors[snake].mon.mundetected = true;
+    let said = kick(&mut w, EAST);
+    assert!(has(&said, "There is a snake here."), "{said:?}");
+    assert!(has(&said, "You kick the snake."), "{said:?}");
+}
+
+// C: uhitm.c check_caitiff
+#[test]
+fn a_knight_is_ashamed_to_kick_the_sleeping() {
+    let (mut w, orc) = with_monster(M::HILL_ORC, 4);
+    w.role_id = Some(nethacked_data::RoleId::Knight);
+    let hero = w.player_id;
+    w.arena.actors[hero].alignment = nethacked_types::Alignment::Lawful;
+    w.arena.actors[orc].mon.msleeping = true;
+    w.arena.actors[orc].mon.mcanmove = false;
+    let said = kick(&mut w, EAST);
+    assert!(has(&said, "You caitiff!"), "{said:?}");
+}
+
+// C: dokick.c dokick: map_invisible
+#[test]
+fn an_unseen_monster_leaves_its_mark() {
+    let (mut w, orc) = with_monster(M::HILL_ORC, 5);
+    w.arena.actors[orc].mon.minvis = true;
+    w.arena.actors[orc].mon.mcanmove = false;
+    let said = kick(&mut w, EAST);
+    assert!(has(&said, "You kick it."), "{said:?}");
+    assert!(w.level.remembered_unseen.contains(&EAST));
+}
+
+// C: dokick.c kickdmg: the reeling target lands on a trap
+#[test]
+fn a_martial_kick_sends_it_into_a_pit() {
+    let (w, said) = some_kick(
+        |w| {
+            w.role_id = Some(nethacked_data::RoleId::Monk);
+            let orc = spawn(w, M::HILL_ORC, EAST);
+            w.arena.actors[orc].hp = 90;
+            set_trap(w, east(2), TrapType::Pit);
+        },
+        |_, said| has(said, "reels from the blow."),
+    );
+    let orc = w.actor_at(east(2)).expect("a square further");
+    assert!(w.arena.actors[orc].mon.mtrapped, "{said:?}");
 }
 
 #[test]

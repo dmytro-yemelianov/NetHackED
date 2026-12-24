@@ -9,19 +9,19 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1180 | 749 |
+| all | 5081 | 1664 | 1184 | 752 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| combat | 251 | 169 | 146 | 99 |
+| combat | 251 | 169 | 147 | 100 |
 | hero | 229 | 90 | 36 | 26 |
 | interface | 1616 | 233 | 77 | 41 |
-| items | 1303 | 541 | 361 | 222 |
+| items | 1303 | 541 | 362 | 222 |
 | levelgen | 572 | 125 | 115 | 37 |
 | monsters | 462 | 184 | 169 | 137 |
-| world | 648 | 322 | 276 | 187 |
+| world | 648 | 322 | 278 | 189 |
 
 ## By file
 
@@ -51,7 +51,7 @@ Referenced is not the same as ported exactly.
 | do_wear.c | items | 79 | 42 | 38 | 19 |
 | dog.c | monsters | 21 | 9 | 7 | 6 |
 | dogmove.c | monsters | 20 | 9 | 9 | 8 |
-| dokick.c | world | 22 | 15 | 13 | 9 |
+| dokick.c | world | 22 | 15 | 15 | 11 |
 | dothrow.c | items | 39 | 21 | 20 | 15 |
 | drawing.c | interface | 3 | 0 | 0 | 0 |
 | dungeon.c | levelgen | 110 | 15 | 15 | 8 |
@@ -142,12 +142,12 @@ Referenced is not the same as ported exactly.
 | track.c | world | 6 | 0 | 0 | 0 |
 | trap.c | world | 124 | 73 | 73 | 51 |
 | u_init.c | hero | 17 | 6 | 6 | 5 |
-| uhitm.c | combat | 102 | 80 | 60 | 38 |
+| uhitm.c | combat | 102 | 80 | 61 | 39 |
 | utf8map.c | interface | 6 | 0 | 0 | 0 |
 | vault.c | world | 25 | 11 | 11 | 6 |
 | version.c | interface | 18 | 2 | 0 | 0 |
 | vision.c | interface | 19 | 0 | 0 | 0 |
-| weapon.c | items | 40 | 13 | 10 | 5 |
+| weapon.c | items | 40 | 13 | 11 | 5 |
 | were.c | combat | 8 | 5 | 3 | 3 |
 | wield.c | items | 26 | 14 | 14 | 8 |
 | windows.c | interface | 73 | 5 | 0 | 0 |

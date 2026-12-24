@@ -1,0 +1,25 @@
+; kick-acid: an acid blob answers a kick
+@turns
+@want splashed|boots|acid|Your
+@retry 40
+@nowizard
+yn-default l
+setup
+monset acid_blob hpmax 90
+monset acid_blob hp 90
+probe
+log on
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+log off
+probe

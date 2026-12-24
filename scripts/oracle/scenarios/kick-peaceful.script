@@ -1,0 +1,21 @@
+; kick-peaceful: the hero is asked about a peaceful dwarf: no, then yes
+@turns
+@want Really attack
+@retry 40
+@nowizard
+yn-default l
+setup
+monset dwarf hpmax 90
+monset dwarf hp 90
+probe
+log on
+key ^D
+yn l
+yn n
+key ^D
+yn l
+yn y
+key ^D
+yn l
+log off
+probe

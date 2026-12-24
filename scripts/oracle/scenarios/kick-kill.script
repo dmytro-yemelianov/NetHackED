@@ -1,0 +1,18 @@
+; kick-kill: a hill orc with few hit points is kicked to death
+@turns
+@want You kill the hill orc
+@retry 40
+@nowizard
+yn-default l
+setup
+monset hill_orc hp 3
+probe
+log on
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+log off
+probe

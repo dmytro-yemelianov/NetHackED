@@ -1,0 +1,15 @@
+; kick-evade: a jackal jumps out of the way of a kick
+@turns
+@want evading your
+@retry 40
+@nowizard
+yn-default l
+setup
+monset jackal hpmax 40
+monset jackal hp 40
+probe
+log on
+key ^D
+yn l
+log off
+probe

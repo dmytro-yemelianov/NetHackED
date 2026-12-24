@@ -1,0 +1,29 @@
+; kick-loaded: a heavily loaded hero kicks clumsily
+@turns
+@want clumsy kick
+@retry 40
+@nowizard
+yn-default l
+setup
+monset hill_orc hpmax 200
+monset hill_orc hp 200
+probe
+log on
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+log off
+probe

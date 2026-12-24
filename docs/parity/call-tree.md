@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1736 | 492 | 15,643 | 77 | 517 |
+| done | 2228 | 1740 | 488 | 15,375 | 80 | 517 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 401 | 589 | 26,869 | 224 | 178 |
+| M7 | 990 | 402 | 588 | 26,798 | 224 | 180 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 33 |
 | ui | 1185 | 186 | 999 | 29,268 | 11 | 74 |
-| **all** | 5075 | 2755 | 2320 | 82,201 | 333 | 889 |
+| **all** | 5075 | 2760 | 2315 | 81,862 | 336 | 891 |
 
 ## The plan's tree (M7a)
 
@@ -432,10 +432,11 @@ Silent calls are in italics.
 | dogmove.c `dog_move` | *`place_monster`*, *`xytodir`* |
 | dogmove.c `quickmimic` | *`Mgender`* |
 | dogmove.c `score_targ` | *`on_level`* |
-| dokick.c `dokick` | *`dmgtype_fromattack`*, *`on_level`*, `inv_weight`, `near_capacity`, `weight_cap` |
+| dokick.c `dokick` | *`dmgtype_fromattack`*, *`on_level`*, `near_capacity`, `weight_cap` |
 | dokick.c `down_gate` | *`t_at`*, `ok_to_quest` |
 | dokick.c `drop_to` | *`on_level`* |
 | dokick.c `kick_dumb` | *`on_level`* |
+| dokick.c `kick_monster` | `find_roll_to_hit`, `missum`, `special_dmgval` |
 | dokick.c `kick_nondoor` | *`dealloc_obj`*, *`weight`*, `enexto`, `mksobj`, `rnd_treefruit_at`, `scatter`, `xname` |
 | dokick.c `kick_ouch` | *`isok`*, *`on_level`* |
 | dokick.c `really_kick_object` | *`on_level`* |
@@ -887,7 +888,7 @@ Silent calls are in italics.
 | u_init.c `u_init_skills_discoveries` | *`find_ac`*, `ini_inv_use_obj`, `skill_init` |
 | uhitm.c `attack_checks` | *`is_art`* |
 | uhitm.c `do_attack` | *`is_art`*, *`noattacks`*, *`tended_shop`* |
-| uhitm.c `find_roll_to_hit` | *`find_mac`* |
+| uhitm.c `find_roll_to_hit` | *`find_mac`*, `check_caitiff` |
 | uhitm.c `hitum` | *`is_art`* |
 | uhitm.c `hmon_hitmon` | *`is_art`* |
 | uhitm.c `hmon_hitmon_do_hit` | *`artifact_light`* |
@@ -918,6 +919,7 @@ Silent calls are in italics.
 | weapon.c `enhance_weapon_skill` | *`could_advance`*, *`peaked_skill`* |
 | weapon.c `possibly_unwield` | `obj_extract_self` |
 | weapon.c `select_rwep` | *`is_art`* |
+| weapon.c `special_dmgval` | *`mon_hates_silver`*, *`which_armor`* |
 | were.c `new_were` | *`Mgender`*, *`counter_were`* |
 | wield.c `chwepon` | *`is_art`*, *`restrict_name`* |
 | wield.c `doquiver_core` | *`inv_cnt`*, *`reset_remarm`*, *`splittable`*, `Shk_Your` |

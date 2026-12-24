@@ -33,7 +33,7 @@ mod worn_menus;
 pub use counts::{currency, hallucinated_currency, CURRENCIES};
 pub use discoveries::{ArmorGlow, DiscoClass, GlowColor, RechargeGlow, Unreadable};
 pub(crate) use equipment::surface_uk;
-pub use equipment::{CannotKick, KickLine, WoundedLeg};
+pub use equipment::{CannotKick, Evasion, KickLine, WoundedLeg};
 pub use equipment::{CannotLoot, Fixture, HornGift, LootRow, SpillEnd, Spillage};
 pub use gait::Gait;
 pub use hero::{StairPassage, StickyEscape};
