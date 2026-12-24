@@ -168,10 +168,10 @@ impl SimulationWorld {
 
     /// The hero may hear again after a god has spoken or she fainted.
     /// Chance of deafness going away while she was fainted, or if not then.
-    // C: eat.c Hear_again
+    // C: part of Hear_again (eat.c)
     pub(crate) fn hear_again(&mut self, _events: &mut [GameEvent]) {
         if self.rn2(2) == 0 {
-            // C `make_deaf(0L, FALSE)` says nothing
+            // C clears the deafness here without a word
             self.set_itimeout(Prop::Deaf, 0);
         }
     }

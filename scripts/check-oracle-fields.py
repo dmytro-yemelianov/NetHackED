@@ -20,7 +20,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-OWNER = re.compile(r"\b(?:F\d+|GR\d+(?:-\d+)?|T\d+|M6[abc]?|M[78])\b")
+OWNER = re.compile(r"\b(?:F\d+|GR\d+(?:-\d+)?|T\d+|M[67][abc]?|M8)\b")
 TASK = re.compile(r"^### Task ([A-Za-z0-9-]+):", re.M)
 ORACLE = "crates/nethacked-sim/src/oracle/"
 

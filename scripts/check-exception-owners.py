@@ -28,7 +28,7 @@ LAST_FIELD = re.compile(r",\s*" + STRING + r"\s*,?\s*\)")
 ARM = re.compile(r"=>\s*(?:Some\(\s*)?" + STRING)
 CARD_REF = re.compile(r"\bcard ([A-Z]\d+)\b|\b([A-Z]\d+)(?:'s\b| \()")
 TASK = re.compile(r"^### Task ([A-Za-z0-9-]+):", re.M)
-OWNER = re.compile(r"\b(?:F\d+|GR\d+(?:-\d+)?|T\d+|M6[abc]?|M[78])\b")
+OWNER = re.compile(r"\b(?:F\d+|GR\d+(?:-\d+)?|T\d+|M[67][abc]?|M8)\b")
 FILTER_FN = re.compile(r"\bfn (\w+)\s*(?:<[^>]*>)?\(([^{;]*?)\)\s*->\s*(bool|Option<&'static str>)\s*\{", re.S)
 FILTER_NAMES = {"known_gap", "purse", "excuse"}
 SOME = re.compile(r"\bSome\(\s*" + STRING + r"\s*\)", re.S)
