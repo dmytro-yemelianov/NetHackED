@@ -174,6 +174,20 @@ impl SimulationWorld {
         hold_msg: Option<&str>,
         events: &mut Vec<GameEvent>,
     ) -> Option<ItemId> {
+        self.hold_with_burden(obj, drop_line, hold_msg, PICKUP_BURDEN, events)
+    }
+
+    /// [`Self::hold_another_object`] with C's `flags.pickup_burden` at
+    /// `burden` or, if that is more, as it is.
+    // C: invent.c hold_another_object
+    pub(crate) fn hold_with_burden(
+        &mut self,
+        obj: ItemId,
+        drop_line: Option<String>,
+        hold_msg: Option<&str>,
+        burden: EncumbranceTier,
+        events: &mut Vec<GameEvent>,
+    ) -> Option<ItemId> {
         if !self.blind() {
             self.observe_object(obj); // maximize mergeability
         }
@@ -198,7 +212,7 @@ impl SimulationWorld {
         }
         let oquan = self.arena.items[obj].quantity;
         // encumbrance limit is max( current_state, pickup_burden )
-        let prev_encumbr = self.hero_encumbrance().max(PICKUP_BURDEN);
+        let prev_encumbr = (self.hero_encumbrance().max(PICKUP_BURDEN)).max(burden);
         let obj = self.addinv_core0(obj, events);
         let cursed = self.arena.items[obj].buc == nethacked_types::Buc::Cursed;
         let stuck = cursed && self.otyp(obj) == Some(K::LOADSTONE);

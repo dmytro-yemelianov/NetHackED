@@ -3,10 +3,15 @@
 //! goes. The wish of an engraving wand is in `engrave_tests`.
 
 use nethacked_arena::{ActorId, ActorSpecies, ItemId};
-use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
+use nethacked_core::inventory::EncumbranceTier;
+use nethacked_core::Reply;
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop, RoleId};
+use nethacked_sim::oracle::TapeMiss;
+use nethacked_sim::spell::{Spell, KEEN};
 use nethacked_sim::{ActionAst, Buc, SimulationWorld};
-use nethacked_types::Direction;
+use nethacked_types::{Direction, Skill, SkillLevel, TrapType};
 
+use crate::elements_tests::draw;
 use crate::shk_keeper_tests::{keeper, world_where};
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
@@ -18,7 +23,7 @@ mod pack_hero;
 mod walk;
 
 use pack_hero::{act, carry_spe};
-use walk::{at, room, spawn};
+use walk::{at, grant, room, set_trap, spawn};
 
 /// Zaps `kind` from her pack towards `dir`.
 fn zap(w: &mut SimulationWorld, kind: K, dir: Direction) -> Vec<String> {
@@ -109,4 +114,24 @@ fn a_revived_long_worm_has_its_slot_and_grows_a_tail() {
         w.worm_move(new);
     }
     assert!(w.worms.segments[n].len() > 1, "{:?}", w.worms.segments[n]);
+}
+
+// C: potion.c hold_potion: the cap is taken before obj_extract_self
+#[test]
+fn a_potion_the_horn_changes_stays_in_a_strained_pack() {
+    let mut w = pack_hero::hero();
+    let horn = carry_spe(&mut w, K::UNICORN_HORN, Buc::Uncursed, 0);
+    let potion = carry_spe(&mut w, K::POT_CONFUSION, Buc::Uncursed, 0);
+    // a load until the potion alone makes her Strained
+    let load = carry_spe(&mut w, K::IRON_CHAIN, Buc::Uncursed, 0);
+    let strained = EncumbranceTier::Strained;
+    while w.hero_encumbrance() < strained {
+        w.arena.items[load].weight += 1;
+    }
+    let (item, into) = (pack_hero::index(&w, horn), pack_hero::index(&w, potion));
+    let (item_index, potion) = (Some(item), Some(into));
+    act(&mut w, ActionAst::Dip { item_index, potion });
+    let water = |id: &ItemId| w.otyp(*id) == Some(K::POT_WATER);
+    assert!(w.invent().iter().any(water), "it was not dropped");
+    assert_eq!(w.hero_encumbrance(), strained);
 }
