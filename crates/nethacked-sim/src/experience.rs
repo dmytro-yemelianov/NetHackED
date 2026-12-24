@@ -79,7 +79,7 @@ impl SimulationWorld {
     /// C `newhp()` for a hero at experience level `level` (0: creation, no
     /// Con bonus); records `u.uhpinc[level]`.
     // C: attrib.c newhp
-    fn newhp_at(&mut self, level: u32) -> i32 {
+    pub(crate) fn newhp_at(&mut self, level: u32) -> i32 {
         let (role, race) = self.stats();
         let mut hp = self.roll_advance(&role.hp, &race.hp, level, role.xlev);
         if level > 0 {
@@ -105,7 +105,7 @@ impl SimulationWorld {
     /// role and race `in*` terms, later `enermod(rn1(Wis / 2 + rnd, fix))`;
     /// records `u.ueninc[level]`.
     // C: exper.c newpw, enermod
-    fn newpw_at(&mut self, level: u32) -> i32 {
+    pub(crate) fn newpw_at(&mut self, level: u32) -> i32 {
         let (role, race) = self.stats();
         let (r, c) = (&role.energy, &race.energy);
         let en = if level == 0 {
@@ -155,7 +155,7 @@ impl SimulationWorld {
         }
     }
 
-    fn set_hero_level(&mut self, level: u32) {
+    pub(crate) fn set_hero_level(&mut self, level: u32) {
         if let Some(p) = self.arena.actors.get_mut(self.player_id) {
             p.level = level;
         }
@@ -274,7 +274,7 @@ impl SimulationWorld {
     }
 
     // C: attrib.c adjabil
-    fn adjabil_into(&mut self, old: u32, new: u32, events: &mut Vec<GameEvent>) {
+    pub(crate) fn adjabil_into(&mut self, old: u32, new: u32, events: &mut Vec<GameEvent>) {
         let (role, race) = self.stats();
         let race = match self.hero_race {
             RaceId::Elf | RaceId::Orc => race.abilities,
@@ -358,7 +358,7 @@ impl SimulationWorld {
 
     /// C `rndexp(gaining)`: points at a random place within the current level.
     // C: exper.c rndexp
-    fn rndexp(&mut self, gaining: bool) -> u64 {
+    pub(crate) fn rndexp(&mut self, gaining: bool) -> u64 {
         let level = self.hero_level();
         let minexp = if level == 1 { 0 } else { newuexp(level - 1) };
         let (mut diff, mut factor) = (newuexp(level) - minexp, 1);

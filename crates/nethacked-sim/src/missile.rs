@@ -5,7 +5,7 @@ mod flight;
 pub(crate) mod hero;
 mod knockback;
 mod ohitmon;
-mod shoot;
+pub(crate) mod shoot;
 mod toss;
 
 use crate::monmove::lined::Boulders;

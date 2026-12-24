@@ -36,7 +36,7 @@ pub(crate) use equipment::surface_uk;
 pub use equipment::{CannotKick, KickLine, WoundedLeg};
 pub use equipment::{CannotLoot, Fixture, HornGift, LootRow, SpillEnd, Spillage};
 pub use gait::Gait;
-pub use hero::{StairPassage, StickyEscape};
+pub use hero::{ChangeLine, FormLine, StairPassage, StickyEscape};
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
 pub use monster_lines::{next_boulder, BarSound, BoulderPlug, GateStr, Muffled, PastBoulder};

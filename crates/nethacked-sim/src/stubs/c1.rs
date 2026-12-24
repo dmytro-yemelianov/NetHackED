@@ -19,13 +19,6 @@ impl SimulationWorld {
         self.entered_stub("peffect_polymorph");
     }
 
-    // C: polyself.c:735 polymon
-    // not ported: polymon (C1)
-    pub(crate) fn polymon(&mut self, _mntmp: i32, _events: &mut Vec<GameEvent>) -> i32 {
-        self.entered_stub("polymon");
-        0
-    }
-
     // C: polyself.c:469 polyself
     // not ported: polyself (C1)
     pub(crate) fn polyself(&mut self, _psflags: i32, _events: &mut Vec<GameEvent>) {
@@ -52,14 +45,6 @@ impl SimulationWorld {
         _events: &mut Vec<GameEvent>,
     ) {
         self.entered_stub("start_glob_timeout");
-    }
-
-    // C: polyself.c:1077 uasmon_maxStr
-    // not ported: uasmon_maxStr (C1)
-    #[allow(non_snake_case)]
-    pub(crate) fn uasmon_maxStr(&self) -> i32 {
-        self.entered_stub("uasmon_maxStr");
-        0
     }
 
     // C: polyself.c:2160 ugolemeffects

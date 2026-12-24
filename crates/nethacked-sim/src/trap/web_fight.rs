@@ -33,7 +33,7 @@ impl SimulationWorld {
     /// C `weapon_descr(obj)`: the word for the kind of weapon `obj` is, in
     /// English.
     // C: weapon.c weapon_descr
-    fn weapon_descr(&self, obj: &WeaponObj) -> String {
+    pub(crate) fn weapon_descr(&self, obj: &WeaponObj) -> String {
         let ammo = is_ammo(obj.class, obj.skill);
         let descr = match (weapon_type(Some(obj)), obj.otyp) {
             // not a weapon or weptool: use item class name; override class
