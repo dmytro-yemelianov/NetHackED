@@ -122,7 +122,6 @@ fn fumbling_legs_and_stun_abuse_dex_once() {
     w.hero_props.get_mut(Prop::WoundedLegs).intrinsic = 10;
     w.hero.mount = Some(MountState {
         steed_id: w.player_id,
-        saddle_equipped: true,
     });
     assert_eq!(exerper(&mut w, ""), [0; 6], "riding");
 

@@ -6,8 +6,8 @@ use crate::{ActorId, AfflictionState, MonsterId, SkillTree};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MountState {
+    /// C `u.usteed`; her saddle is the steed's own worn object (`W_SADDLE`).
     pub steed_id: ActorId,
-    pub saddle_equipped: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -49,6 +49,12 @@ pub struct Hero {
     pub afflictions: AfflictionState,
     pub skills: SkillTree,
     pub mount: Option<MountState>,
+    /// C `u.ugallop`: the turns the steed gallops on.
+    // C: you.h:495
+    pub ugallop: i64,
+    /// C `u.urideturns`: the turns ridden, for the riding skill.
+    // C: you.h:496
+    pub urideturns: i32,
 }
 
 impl Hero {

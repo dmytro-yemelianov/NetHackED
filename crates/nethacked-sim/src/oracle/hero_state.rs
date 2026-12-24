@@ -327,10 +327,7 @@ fn apply_steed(w: &mut SimulationWorld, m_id: i64) -> bool {
     let Some(steed_id) = mon_by_id(w, m_id as u32) else {
         return false;
     };
-    w.hero.mount = Some(MountState {
-        steed_id,
-        saddle_equipped: true,
-    });
+    w.hero.mount = Some(MountState { steed_id });
     true
 }
 

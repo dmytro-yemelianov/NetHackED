@@ -53,10 +53,7 @@ fn a_chasm_takes_the_rider_not_the_steed() {
         let steed = &mut w.arena.actors[pony];
         (steed.is_tame, steed.is_peaceful) = (true, true);
         (steed.hp, steed.max_hp) = (100, 100);
-        w.hero.mount = Some(MountState {
-            steed_id: pony,
-            saddle_equipped: true,
-        });
+        w.hero.mount = Some(MountState { steed_id: pony });
         let pid = w.player_id;
         let drum = give(&mut w, pid, K::DRUM_OF_EARTHQUAKE);
         w.arena.items[drum].enchantment = 3;

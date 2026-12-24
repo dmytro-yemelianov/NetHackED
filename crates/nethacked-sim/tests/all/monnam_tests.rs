@@ -239,10 +239,7 @@ fn some_monsters_are_never_it() {
     let mon = spawn(&mut w, Pm::ICE_VORTEX, at(5, 5));
     hide(&mut w, mon);
     assert_eq!(the(&w, mon), "it");
-    w.hero.mount = Some(nethacked_types::MountState {
-        steed_id: mon,
-        saddle_equipped: true,
-    });
+    w.hero.mount = Some(nethacked_types::MountState { steed_id: mon });
     assert_eq!(the(&w, mon), "the invisible ice vortex");
     w.hero.mount = None;
     w.plight.ustuck = Some(mon);
@@ -445,10 +442,7 @@ fn naming_at_the_heros_own_square() {
     let own = ["This plain creature is called Ann and cannot be renamed."];
     assert_eq!(call(&mut w, at(5, 5), "Bea"), own);
     let pony = spawn(&mut w, Pm::PONY, at(5, 5));
-    w.hero.mount = Some(nethacked_types::MountState {
-        steed_id: pony,
-        saddle_equipped: true,
-    });
+    w.hero.mount = Some(nethacked_types::MountState { steed_id: pony });
     assert!(call(&mut w, at(5, 5), "Star").is_empty());
     assert_eq!(w.arena.actors[pony].mon.mgivenname.as_deref(), Some("Star"));
     let vortex = spawn(&mut w, Pm::ICE_VORTEX, at(5, 5));
