@@ -265,7 +265,7 @@ impl SimulationWorld {
         let line = match sobj.enchantment {
             2 => Messages::stamped_scroll(odd, self.locale),
             1 => Messages::junk_mail(odd, self.locale),
-            _ => Messages::was_a_scroll_of_mail(self.locale),
+            _ => return true,
         };
         say(events, line);
         true

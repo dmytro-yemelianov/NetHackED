@@ -35,6 +35,12 @@ const EXCEPTIONS: &[(&str, K, &str)] = &[
         K::AMBER,
         "stays: \"There is an amber flash as a yellowish brown gem hits the altar.\"",
     ),
+    // C read.c seffect_stinking_cloud: C names it, then asks where, then learns it
+    (
+        "read",
+        K::SCR_STINKING_CLOUD,
+        "stays: \"You have found a scroll of stinking cloud!\"",
+    ),
 ];
 
 /// The types that C itself names in the step that discovers them.

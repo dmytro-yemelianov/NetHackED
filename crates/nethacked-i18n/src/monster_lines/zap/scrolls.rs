@@ -233,14 +233,6 @@ impl Messages {
         }
     }
 
-    pub fn was_a_scroll_of_mail(locale: Locale) -> &'static str {
-        pick(
-            locale,
-            "That was a scroll of mail?",
-            "Це був поштовий сувій?",
-        )
-    }
-
     /// C `probe_monster` of an empty pack.
     pub fn is_not_carrying(who: &str, besides_you: bool, locale: Locale) -> String {
         match (locale, besides_you) {
