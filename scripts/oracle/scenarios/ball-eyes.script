@@ -1,0 +1,26 @@
+; ball-eyes: she walks blindfolded with her ball
+@turns
+@magic
+@want cmd key P
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+key P
+yn $
+key l
+key l
+key j
+key j
+key h
+key h
+key h
+key u
+key R
+key l
+key l
+log off
+probe

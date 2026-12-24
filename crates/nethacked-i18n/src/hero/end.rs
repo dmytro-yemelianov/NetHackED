@@ -186,6 +186,19 @@ const KILLERS: &[(&str, &str)] = &[
     ("jumping out of a bear trap", "стрибок із ведмежого капкана"),
     ("tumbling down a flight of stairs", "падіння сходами вниз"),
     (
+        "crunched in the head by an iron ball",
+        "удар залізною кулею по голові",
+    ),
+    ("iron ball collision", "зіткнення із залізною кулею"),
+    (
+        "dragged downstairs by an iron ball",
+        "залізна куля, що стягла сходами",
+    ),
+    (
+        "leg damage from being pulled out of a bear trap",
+        "ушкодження ноги при вириванні з капкана",
+    ),
+    (
         "quit while already on Charon's boat",
         "вийшов із гри вже в човні Харона",
     ),

@@ -118,7 +118,7 @@ impl SimulationWorld {
     /// C `expels(mtmp, mdat, message)`: the engulfer `mon`, of the form
     /// `mdat` (C passes the old one after a change; `None`: its own), lets
     /// the hero out and steps beside her.
-    // not modelled: the ball and chain (M7); newsym (display)
+    // not modelled: newsym (M8)
     // C: mhitu.c expels
     pub fn expels(
         &mut self,

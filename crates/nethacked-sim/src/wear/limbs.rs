@@ -179,8 +179,7 @@ impl SimulationWorld {
             return;
         };
         let oldprop = self.oldprop(gloves, WornMask::W_ARMG);
-        // not modelled: uarmg->in_use, the engine has no such bit (M7)
-        let on_purpose = !self.attack.mon_moving;
+        let on_purpose = !self.attack.mon_moving && !self.arena.items[gloves].obj.in_use;
         self.worn.takeoff.mask &= !WornMask::W_ARMG.bits();
         match self.otyp(gloves) {
             Some(K::GAUNTLETS_OF_FUMBLING) => {
@@ -200,8 +199,7 @@ impl SimulationWorld {
         self.worn.takeoff.cancelled_don = false;
         self.encumber_msg(events);
         if self.uprop(Prop::Glib).intrinsic != 0 {
-            // C make_glib(0)
-            self.set_itimeout(Prop::Glib, 0);
+            self.make_glib(0, events);
         }
         self.wielding_corpse(self.worn.uwep, Some(gloves), on_purpose, events);
         if self.worn.twoweap {
@@ -448,7 +446,7 @@ impl SimulationWorld {
         let killer = format!("{hbuf} while wielding {}", self.killer_xname_observe(obj));
         self.instapetrify(&killer, events);
         if !self.stone_resistance() {
-            self.remove_worn_item(obj, events);
+            self.remove_worn_item(obj, false, events);
         }
     }
 

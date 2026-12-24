@@ -18,13 +18,11 @@ impl SimulationWorld {
         ruleset: Arc<Ruleset>,
         ruleset_ref: RulesetRef,
     ) -> Self {
-        let level = DungeonLevel::default(); // `mklev` below makes the first one
-        let mut arena = EntityArena::new();
+        let (level, mut arena) = (DungeonLevel::default(), EntityArena::new());
         let player_id = ruleset.spawn_player_character(&config, level.stairs_up, &mut arena);
-
-        let init_align = initial_record(&ruleset, &config);
-        let objects = crate::obj_classes::ObjClasses::new(&ruleset);
         let mut sim = Self {
+            alignment_record: initial_record(&ruleset, &config),
+            objects: crate::obj_classes::ObjClasses::new(&ruleset),
             ruleset,
             ruleset_ref,
             levels: Vec::new(),
@@ -38,10 +36,12 @@ impl SimulationWorld {
             object_timers: crate::object_timers::ObjectTimerQueue::default(),
             player_gold: 0,
             player_nutrition: 900,
+            uhs: nethacked_core::HungerState::Normal,
             player_pw: 0,
             player_max_pw: 0,
             spells: Default::default(),
             ball_chain: Default::default(),
+            clock: Default::default(),
             zapping: Default::default(),
             gods: crate::gods::HeroGods::aligned(config.alignment),
             divine_protection: 0,
@@ -54,7 +54,6 @@ impl SimulationWorld {
             water: Default::default(),
             vibrating_square: None,
             quest_state: nethacked_core::QuestState::default(),
-            alignment_record: init_align,
             hero_race: config.race,
             mysterious_force_count: 0,
             role_name: format!("{:?}", config.role),
@@ -69,7 +68,6 @@ impl SimulationWorld {
             ending: crate::end::EndState::new(0),
             moveloop: Default::default(),
             hero_props: Default::default(),
-            objects,
             ident: default_ident(),
             lastinvnr: default_lastinvnr(),
             pickup_encumbrance: 0,
@@ -77,6 +75,8 @@ impl SimulationWorld {
             discosort: default_discosort(),
             births: Default::default(),
             extinct: Default::default(),
+            known_eggs: Default::default(),
+            wish_history: Default::default(),
             migrating: Vec::new(),
             kickedloc: None,
             startingpet_mid: 0,

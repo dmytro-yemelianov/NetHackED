@@ -114,10 +114,14 @@ pub struct SimulationWorld {
     pub object_timers: crate::object_timers::ObjectTimerQueue,
     pub player_gold: u32,
     pub player_nutrition: i32,
+    /// C `u.uhs`: what `newuhs` last made of the nutrition.
+    pub uhs: nethacked_core::HungerState,
     pub player_pw: u32,
     pub player_max_pw: u32,
     pub spells: crate::spell::HeroSpells,
     pub ball_chain: crate::ball::BallChain,
+    /// The time the host gives, C `flags.moonphase` and `flags.friday13`.
+    pub clock: crate::calendar::Clock,
     pub zapping: crate::zap_state::ZapState,
     pub gods: crate::gods::HeroGods,
     pub divine_protection: u32,
@@ -206,6 +210,12 @@ pub struct SimulationWorld {
     /// a birth that is not counted.
     #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
     pub extinct: std::collections::BTreeSet<MonsterSpeciesId>,
+    /// C `mvitals[].mvflags & MV_KNOWS_EGG`: the eggs she can tell.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub known_eggs: std::collections::BTreeSet<MonsterSpeciesId>,
+    /// C's static `wish_history` (zap.c), the oldest first; the debug mode's.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub wish_history: Vec<String>,
     /// C `migrating_mons`, the newest first (C `relmon` puts it at the head).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub migrating: Vec<crate::mon_types::MigratingMon>,

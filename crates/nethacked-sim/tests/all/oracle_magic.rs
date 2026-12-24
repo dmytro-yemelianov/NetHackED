@@ -21,7 +21,8 @@ const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/oracle");
 /// The card of a trace, by the first word of its name.
 fn card_of(name: &str) -> &'static str {
     let first = name.split('-').next().unwrap_or(name);
-    let cards: [(&str, &[&str]); 7] = [
+    let cards: [(&str, &[&str]); 8] = [
+        ("B1", &["ball", "field", "moon"]),
         ("S1", &["spell", "jump"]),
         ("P1", &["pray", "angry"]),
         ("P2", &["offer", "turn"]),

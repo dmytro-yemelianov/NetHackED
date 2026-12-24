@@ -127,13 +127,12 @@ impl SimulationWorld {
     /// C `get_cost_of_shop_item(obj, &nochrg)`: the price of `obj` in the
     /// shop the hero is in, with its contents'; `nochrg` 1 for no charge,
     /// 0 for the shop's, -1 for an object outside any shop.
-    // not modelled: uball and uchain, the ball and chain (M7)
     // C: shk.c get_cost_of_shop_item
     pub fn get_cost_of_shop_item(&self, obj: ItemId, nochrg: &mut i32) -> i64 {
         *nochrg = -1; // assume 'not applicable'
         let ushops = self.hero_rooms.ushops[0];
         let item = &self.arena.items[obj];
-        if ushops == 0 || item.class == ItemClass::Coin {
+        if ushops == 0 || item.class == ItemClass::Coin || self.is_bc(obj) {
             return 0;
         }
         let Some(at) = self.obj_location_contained(obj) else {

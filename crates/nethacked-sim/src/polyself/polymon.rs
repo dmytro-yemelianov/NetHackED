@@ -60,7 +60,8 @@ impl SimulationWorld {
     }
 
     /// `polymon` with C's `gs.sex_change_ok`, which only `polyself` sets.
-    // not modelled: u.uconduct.polyselfs and its livelog (M8)
+    // not modelled: the livelog of the first form (M8)
+    // not modelled: `instapetrify` by the touch of her steed (M7c)
     // C: polyself.c polymon
     pub(crate) fn polymon_sexed(
         &mut self,
@@ -82,6 +83,7 @@ impl SimulationWorld {
             self.exercise(Attr::Wis, true, events);
             return 0;
         }
+        self.conducts.polyselfs += 1; // KMH, conduct
         self.exercise(Attr::Con, false, events);
         self.exercise(Attr::Wis, true, events);
         let before = self.leave_form(&rules.monsters[mndx], events);
@@ -280,15 +282,15 @@ impl SimulationWorld {
         }
         if lays_eggs(mdat) {
             // you now know what an egg of your type looks like
-            let mnum = self.hero.umonnum as i32;
-            self.learn_egg_type(mnum, events);
+            let mnum = self.hero.umonnum;
+            self.learn_egg_type(mnum);
             // make queen bees recognize killer bee eggs
-            let laid = self.egg_type_from_parent(mnum, true);
-            self.learn_egg_type(laid, events);
+            let laid = self.egg_type_from_parent(mnum as i32, true);
+            self.learn_egg_type(laid as usize);
         }
         let expelled = self.form_changes_hold(mdat, was, events);
         // not modelled: u.usteed, a steed whose touch petrifies and
-        // dismount_steed(DISMOUNT_POLY) (M7c)
+        // `dismount_steed` (M7c)
         self.find_ac();
         let sinks = !self.levitation()
             && self.plight.ustuck.is_none()

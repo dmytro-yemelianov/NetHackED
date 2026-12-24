@@ -85,7 +85,6 @@ impl SimulationWorld {
 
     /// C `impact_drop(missile, x, y, dlev)`: the hero or `missile` hits `at`, and what lies
     /// there falls to the level below, `dlev` with her if not 0; a shop's goods are charged.
-    // not modelled: uball and uchain, which do not fall (M7)
     // C: dokick.c impact_drop
     pub fn impact_drop(
         &mut self,
@@ -119,6 +118,9 @@ impl SimulationWorld {
             }
             let quan = i64::from(self.arena.items[obj].quantity);
             oct += quan; // number of objects in the pile
+            if self.is_bc(obj) {
+                continue;
+            }
 
             // boulders can fall too, but rarely & never due to rocks
             let boulder = self.otyp(obj) == Some(K::BOULDER);

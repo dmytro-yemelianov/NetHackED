@@ -54,6 +54,7 @@ fn mon(name: &str) -> Option<MonView> {
         unique: false,
         vegetarian: false,
         nonrotting: false,
+        knows_egg: false,
     })
 }
 

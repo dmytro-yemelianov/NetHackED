@@ -85,7 +85,7 @@ impl SimulationWorld {
     /// `zap_map` down at an engraving; none of this discloses the wand.
     // C: part of zap.c zap_map
     fn zap_engraving(&mut self, at: Coord, obj: ItemId, events: &mut Vec<GameEvent>) {
-        let medium = self.level.engravings.get(&at).map(|e| e.medium);
+        let medium = self.engr_at(at).map(|e| e.medium);
         let Some(medium) = medium.filter(|m| *m != EngravingMedium::Headstone) else {
             return;
         };

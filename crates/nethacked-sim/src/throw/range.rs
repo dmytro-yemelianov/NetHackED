@@ -1,17 +1,53 @@
 //! How far the hero throws, and how far a throw sends a hero in the air
 //! (C dothrow.c `throwit`).
 
+use nethacked_arena::{ActorId, ActorRecord, ItemId};
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::Messages;
 use nethacked_types::{ItemClass, Skill, BOLT_LIM};
 
 use super::Shot;
+use crate::attributes::Attr;
 use crate::events::GameEvent;
-use crate::weapon::{ammo_and_launcher, is_ammo, weapon_type, WeaponObj};
+use crate::sight::UTrapType;
+use crate::weapon::{ammo_and_launcher, is_ammo, weapon_type, Target, WeaponObj};
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
+    /// `throwit` inside the engulfer `mon`: her own ball stays with her.
+    // C: dothrow.c throwit
+    pub(super) fn thrown_inside(&mut self, obj: ItemId, mon: ActorId, shot: &mut Shot) {
+        if self.worn.uball == Some(obj) {
+            self.bc_go_with_engulfer(self.player_id);
+        }
+        shot.bhitpos = self.arena.actors[mon].coord;
+    }
+
+    /// `thitmonst`'s heavy iron ball and boulder: whether the object is
+    /// already placed, as her own ball is when its hit ends the engulfer.
+    // C: dothrow.c thitmonst
+    pub(super) fn thrown_heavy(
+        &mut self,
+        (mon, wobj): (ActorId, &WeaponObj),
+        (defender, target): (&ActorRecord, &Target),
+        hit: bool,
+        shot: &mut Shot,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        self.exercise(Attr::Str, true, events);
+        if !hit {
+            self.tmiss(wobj, defender, shot, true, events);
+            return false;
+        }
+        let was_swallowed = self.engulfing_u(mon);
+        self.exercise(Attr::Dex, true, events);
+        self.hmon_thrown(mon, wobj, target, shot, events);
+        let killed = self.arena.actors.get(mon).is_none_or(|m| m.is_dead);
+        let own_ball = self.worn.uball == Some(wobj.id);
+        killed && was_swallowed && !self.plight.uswallow && own_ball
+    }
+
     /// Who throws in the air flies `range` squares the other way.
     // C: dothrow.c throwit
     pub(super) fn throw_recoil(&mut self, shot: &Shot, range: i32, events: &mut Vec<GameEvent>) {
@@ -21,7 +57,7 @@ impl SimulationWorld {
     }
 
     /// The missile's range (dothrow.c:1614-1672), and how far a hero in the
-    /// air flies the other way. Not modelled: the ball she is chained to (M7).
+    /// air flies the other way. Her own ball flies five squares at most.
     // C: dothrow.c throwit
     pub(super) fn throw_range(
         &mut self,
@@ -38,7 +74,15 @@ impl SimulationWorld {
         } else {
             40
         };
-        let mut range = (urange - (wobj.owt / per) as i32).max(1);
+        let mut range = urange - (wobj.owt / per) as i32;
+        let own_ball = self.worn.uball == Some(wobj.id);
+        if own_ball {
+            range = match self.plight.ustuck {
+                Some(_) => 1,
+                None => range.min(5),
+            };
+        }
+        range = range.max(1);
         if is_ammo(wobj.class, wobj.skill) {
             if launched {
                 range = if crossbowing { BOLT_LIM } else { range + 1 };
@@ -59,6 +103,7 @@ impl SimulationWorld {
             urange = (urange - range).max(1);
             range = (range - urange).max(1);
         }
+        let infloor = self.plight.utraptype == UTrapType::InFloor;
         if wobj.otyp == Some(K::BOULDER) {
             range = 20; // you must be giant
         } else if self.is_art(Some(wobj.id), "Mjollnir") {
@@ -66,6 +111,8 @@ impl SimulationWorld {
         } else if tethered {
             // C isqrt(AKLYS_LIM * AKLYS_LIM)
             range = range.min(BOLT_LIM / 2);
+        } else if own_ball && self.plight.utrap != 0 && infloor {
+            range = 1;
         }
         if self.plight.uinwater {
             range = 1;

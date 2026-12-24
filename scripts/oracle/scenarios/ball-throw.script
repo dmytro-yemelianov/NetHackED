@@ -1,0 +1,27 @@
+; ball-throw: she throws her own ball
+@turns
+@magic
+@want cmd key t
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+key ,
+pick? a
+key t
+yn b
+yn l
+key s
+key l
+key ,
+pick? a
+key t
+yn b
+yn n
+key l
+key l
+log off
+probe

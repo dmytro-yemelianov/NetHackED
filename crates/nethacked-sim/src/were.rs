@@ -65,7 +65,7 @@ impl SimulationWorld {
     }
 
     /// C `were_change(mon)`: a lycanthrope in human form turns beast with
-    /// one chance in 50 by day (`rn2(50)`), a beast turns human with one in
+    /// one chance in 50 by day, 30 by night, 10 and 3 at full moon, a beast turns human with one in
     /// 30, or always under the hero's protection from shape changers.
     // C: were.c were_change
     pub fn were_change(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
@@ -76,9 +76,12 @@ impl SimulationWorld {
             return;
         }
         if is_human(mdat) {
-            // not modelled: flags.moonphase == FULL_MOON (M7); n is 3 or 10
-            // at full moon
-            let n = if self.night() { 30 } else { 50 };
+            let n = match (self.night(), self.clock.full_moon()) {
+                (true, true) => 3,
+                (true, false) => 30,
+                (false, true) => 10,
+                (false, false) => 50,
+            };
             if !self.protection_from_shape_changers() && self.rn2(n) == 0 {
                 self.new_were(mon, events); // into its beast form
                 self.attack.were_changes += 1;

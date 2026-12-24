@@ -1,0 +1,18 @@
+; ball-pit-out: her ball falls into a pit behind her
+@turns
+@magic
+@want pit
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+key m
+key l
+key m
+key l
+repeat 14 key l
+log off
+probe

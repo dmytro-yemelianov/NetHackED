@@ -40,6 +40,12 @@ pub fn artifact_worn_props(id: &str) -> &'static [Prop] {
     let row = ARTIFACT_WORN_PROPS.iter().find(|a| a.0 == id);
     row.map_or(&[], |a| a.1)
 }
+/// C `SPFX_INTEL`: it has a mind of its own.
+// C: artifact.h
+pub const SPFX_INTEL: u64 = 0x0000_0004;
+/// C `SPFX_SEARCH`: it helps to search.
+// C: artifact.h
+pub const SPFX_SEARCH: u64 = 0x0000_0200;
 /// C `SPFX_LUCK`: it counts as a luck stone.
 // C: artifact.h
 pub const SPFX_LUCK: u64 = 0x0008_0000;

@@ -1,0 +1,20 @@
+; ball-pick-chain: she looks and would lift her chain and ball
+@turns
+@magic
+@want chain
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+key d
+yn $
+key :
+key ,
+pick? a
+key :
+key i
+log off
+probe

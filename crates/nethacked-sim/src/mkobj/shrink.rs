@@ -196,7 +196,7 @@ impl SimulationWorld {
     fn shrinking_glob_gone(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         if self.in_pack(obj) {
             if self.worn.owornmask(obj).bits() != 0 {
-                self.remove_worn_item(obj, events);
+                self.remove_worn_item(obj, false, events);
                 self.stop_occupation(events);
             }
             return self.useupall(obj);

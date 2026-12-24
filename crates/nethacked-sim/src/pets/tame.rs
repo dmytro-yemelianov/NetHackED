@@ -20,8 +20,7 @@ impl SimulationWorld {
     /// fed one (a scroll or a spellbook is the magic, not food). True when it
     /// is tame now, or caught and ate its food; a monster that is not tamed
     /// is still made peaceful and stops fleeing.
-    // not modelled: the full moon at night, when a dog refuses food (the
-    // engine has no clock); the quest leader (M7)
+    // not modelled: the quest leader (M8)
     // C: dog.c tamedog
     pub fn tamedog(
         &mut self,
@@ -41,7 +40,7 @@ impl SimulationWorld {
             blessed_scroll = self.arena.items[o].buc == Buc::Blessed;
             obj = None; // the rest assumes that `obj` is food
         }
-        let Some(givemsg) = self.calm_down(mon, givemsg, events) else {
+        let Some(givemsg) = self.calm_down((mon, obj), givemsg, events) else {
             return false;
         };
         if self.arena.actors[mon].tameness > 0 {
@@ -76,7 +75,7 @@ impl SimulationWorld {
     // C: dog.c tamedog
     fn calm_down(
         &mut self,
-        mon: ActorId,
+        (mon, obj): (ActorId, Option<ItemId>),
         mut givemsg: bool,
         events: &mut Vec<GameEvent>,
     ) -> Option<bool> {
@@ -103,6 +102,11 @@ impl SimulationWorld {
         }
         self.arena.actors[mon].is_peaceful = true;
         self.set_malign(mon);
+        // a dog is wild by night at full moon, whatever it is fed
+        let dog = |w: &Self| w.mdat(mon).is_some_and(|d| d.glyph == 'd');
+        if self.full_moon_night() && self.rn2(6) != 0 && obj.is_some() && dog(self) {
+            return None;
+        }
         // if it cannot be tamed, at least it is no longer afraid
         self.arena.actors[mon].is_fleeing = false;
         self.arena.actors[mon].mon.mfleetim = 0;

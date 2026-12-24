@@ -121,7 +121,7 @@ impl SimulationWorld {
         if o.lit {
             self.light_object(otmp);
         }
-        if o.buried && self.bury_an_obj(otmp).1 {
+        if o.buried && self.bury_an_obj(otmp, &mut Vec::new()).1 {
             let making = self.making_mut();
             if let Some(inner) = making.container_idx.checked_sub(1) {
                 making.container_obj[inner] = None;

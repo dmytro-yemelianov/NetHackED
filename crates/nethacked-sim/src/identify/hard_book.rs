@@ -28,10 +28,7 @@ impl SimulationWorld {
     /// passes all the same, and it may crumble.
     // C: part of `study_book` (spell.c)
     pub(crate) fn book_too_hard(&mut self, book: ItemId, events: &mut Vec<GameEvent>) {
-        let Some(otyp) = self.otyp(book) else {
-            return;
-        };
-        let gone = self.cursed_book(objclass(otyp.obj_index()).level as u32, events);
+        let gone = self.cursed_book(book, events);
         if self.ending.game.is_some() {
             return; // C: done() does not come back
         }
@@ -42,6 +39,8 @@ impl SimulationWorld {
             }
             self.trycall(book);
             self.useup(book);
+        } else {
+            self.arena.items[book].obj.in_use = false;
         }
     }
 
@@ -49,7 +48,10 @@ impl SimulationWorld {
     /// the caller destroys it. C's last case, `rndcurse`, would need a level
     /// above 7.
     // C: spell.c cursed_book
-    pub(crate) fn cursed_book(&mut self, level: u32, events: &mut Vec<GameEvent>) -> bool {
+    pub(crate) fn cursed_book(&mut self, book: ItemId, events: &mut Vec<GameEvent>) -> bool {
+        let level = self
+            .otyp(book)
+            .map_or(1, |k| objclass(k.obj_index()).level as u32);
         match self.rn2(level) {
             0 => {
                 say(events, Messages::you_feel_a_wrench(self.locale));
@@ -71,7 +73,7 @@ impl SimulationWorld {
                 let more = self.rn1(7, 16) as u32;
                 self.make_confused(confused + more, false, events);
             }
-            5 => self.contact_poison(events),
+            5 => self.contact_poison(book, events),
             _ => {
                 self.book_radiates(events);
                 return true;
@@ -95,7 +97,7 @@ impl SimulationWorld {
 
     /// The fifth case of `cursed_book`.
     // C: spell.c cursed_book, attrib.c poison_strdmg
-    fn contact_poison(&mut self, events: &mut Vec<GameEvent>) {
+    fn contact_poison(&mut self, book: ItemId, events: &mut Vec<GameEvent>) {
         say(events, Messages::book_has_contact_poison(self.locale));
         if let Some(uarmg) = self.worn_in(ArmorSlot::Gloves) {
             let flags = EF_GREASE | EF_VERBOSE;
@@ -108,7 +110,10 @@ impl SimulationWorld {
             (self.rn1(4, 3), self.rnd(10))
         };
         let killer = Killer::an("contact-poisoned spellbook");
+        // death should not destroy the book
+        let was_in_use = std::mem::take(&mut self.arena.items[book].obj.in_use);
         self.poison_strdmg(strloss, dmg as i32, killer, events);
+        self.arena.items[book].obj.in_use = was_in_use;
     }
 
     /// The sixth case of `cursed_book`, after which the book is gone.

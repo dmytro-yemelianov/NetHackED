@@ -10,6 +10,16 @@ use nethacked_types::{Alignment, ItemClass, SkillLevel};
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
+/// C `ONAME_WISH`: made by a wish.
+// C: hack.h
+pub(crate) const ONAME_WISH: u32 = 0x0004;
+/// C `ONAME_RANDOM`: made at random, the default origin.
+// C: hack.h
+pub(crate) const ONAME_RANDOM: u32 = 0x0080;
+/// C `ONAME_KNOW_ARTI`: she knows that it is in the game.
+// C: hack.h
+pub(crate) const ONAME_KNOW_ARTI: u32 = 0x0100;
+
 impl SimulationWorld {
     /// C `exist_artifact(otyp, artiname(art))`: the artifact is in the game.
     // C: artifact.c exist_artifact

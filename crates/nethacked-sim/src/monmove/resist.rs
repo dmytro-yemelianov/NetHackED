@@ -31,6 +31,7 @@ pub fn hates_silver(ptr: &MonsterDef) -> bool {
 /// The dragon part of C `defends(adtyp, obj)`: whether scales or scale mail
 /// of kind `armor` protect against `adtyp`. The silver ones protect against
 /// no attack.
+// not modelled: what get_artifact's row defends against (artifact powers, M7b)
 // C: artifact.c defends
 fn dragon_armor_defends(adtyp: DamageType, armor: K) -> bool {
     let scales = if (K::GRAY_DRAGON_SCALE_MAIL..=K::YELLOW_DRAGON_SCALE_MAIL).contains(&armor) {

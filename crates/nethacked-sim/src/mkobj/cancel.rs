@@ -30,8 +30,8 @@ impl SimulationWorld {
             self.cancel_kind(obj, otyp, events);
         }
         self.cancel_revival(obj);
-        self.unbless(obj);
-        self.uncurse(obj);
+        self.buc_of_lit(obj, Self::unbless, events);
+        self.buc_of_lit(obj, Self::uncurse, events);
     }
 
     /// The bonus of a worn ring, of the gauntlets and of the helm.

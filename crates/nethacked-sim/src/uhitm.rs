@@ -26,16 +26,7 @@ mod survived;
 mod weapon_hit;
 
 pub(crate) use checks::Shown;
-
-/// C `hmon`'s attack mode (`enum hmon_atkmode_types`, hack.h:555).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Hmon {
-    /// `HMON_MELEE`: hand-to-hand.
-    Melee,
-    /// `HMON_THROWN`: thrown or fired; `HMON_KICKED`.
-    Thrown,
-    Kicked,
-}
+pub(crate) use hitmon::Hmon;
 
 /// C `struct _hitmon_data`: the fields of a hit the engine has.
 #[derive(Debug, Clone, Copy)]

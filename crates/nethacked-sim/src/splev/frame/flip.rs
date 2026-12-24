@@ -174,7 +174,10 @@ impl SimulationWorld {
             return;
         }
         let flip = self.flip_area(flp);
-        // not modelled: unplacebc of a ball and chain partly outside the area (M7)
+        let ball_moves = extras && self.ball_partly_flipped(&flip);
+        if ball_moves {
+            self.unplacebc(&mut Vec::new()); // display and undetected monsters alone
+        }
         self.flip_stairs(&flip);
         self.level.traps.values_mut().for_each(|t| flip.trap(t));
         self.flip_objects(&flip);
@@ -189,6 +192,9 @@ impl SimulationWorld {
         }
         if extras {
             self.flip_hero(&flip);
+            if ball_moves {
+                self.placebc(&mut Vec::new());
+            }
         }
         self.fix_wall_spines(1, 0, COLNO as i32 - 1, ROWNO as i32 - 1);
         if extras {

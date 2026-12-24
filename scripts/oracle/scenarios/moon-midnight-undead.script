@@ -1,0 +1,35 @@
+; moon-midnight-undead: the undead hit twice as hard at midnight
+@turns
+@magic
+@now 2026-12-13T00:30
+
+yn-default n
+setup
+probe
+log on
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+log off
+probe

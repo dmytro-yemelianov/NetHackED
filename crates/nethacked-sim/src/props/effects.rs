@@ -12,6 +12,7 @@ use nethacked_types::{Coord, BOLT_LIM};
 use crate::actions::equipment::resolve_item_def;
 use crate::events::GameEvent;
 use crate::helpless::NoMoveMsg;
+use crate::moveloop::FormChange;
 use crate::polyself::POLY_NOFLAGS;
 use crate::world::{say, SimulationWorld};
 
@@ -151,20 +152,35 @@ impl SimulationWorld {
                 self.moveloop.canned_rub = None; // cmdq_clear
             }
         }
-        // not modelled: the static mvl_change of a helpless hero, which waits
-        // for her to move again: no field keeps it (C1)
-        let polymorphitis = self.polymorph() && self.rn2(100) == 0;
-        let turns = !polymorphitis
-            && self.plight.ulycn.is_some()
-            && !self.hero.upolyd()
-            && self.rn2(80 - 20 * u32::from(self.night())) == 0;
-        if (polymorphitis || turns) && !self.unchanging() && !self.hero_helpless() {
-            self.stop_occupation(events);
-            if polymorphitis {
-                self.polyself(POLY_NOFLAGS, events);
-            } else {
-                self.you_were(events);
-            }
+        self.change_form(events);
+    }
+
+    /// The change of polymorphitis or of lycanthropy, C's static
+    /// `mvl_change`: it waits until a helpless hero can act.
+    // C: part of allmain.c moveloop_core
+    fn change_form(&mut self, events: &mut Vec<GameEvent>) {
+        let were = self.plight.ulycn.is_some();
+        // delayed change may not be valid anymore
+        self.moveloop.mvl_change = match self.moveloop.mvl_change {
+            Some(FormChange::Polymorph) if !self.polymorph() => None,
+            Some(FormChange::Were) if !were => None,
+            waiting => waiting,
+        };
+        if self.polymorph() && self.rn2(100) == 0 {
+            self.moveloop.mvl_change = Some(FormChange::Polymorph);
+        } else if were && !self.hero.upolyd() && self.rn2(80 - 20 * u32::from(self.night())) == 0 {
+            self.moveloop.mvl_change = Some(FormChange::Were);
+        }
+        if self.unchanging() || self.hero_helpless() {
+            return;
+        }
+        let Some(change) = self.moveloop.mvl_change.take() else {
+            return;
+        };
+        self.stop_occupation(events);
+        match change {
+            FormChange::Polymorph => self.polyself(POLY_NOFLAGS, events),
+            FormChange::Were => self.you_were(events),
         }
     }
 

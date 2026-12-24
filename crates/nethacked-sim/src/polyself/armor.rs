@@ -218,9 +218,8 @@ impl SimulationWorld {
     }
 
     /// C `drop_weapon(alone)`: a form that cannot wield drops what the hero
-    /// wields; `alone`, not with its gloves, says so.
-    // not modelled: obj->in_use, a weapon that its caller is using up: no
-    // flag here (M7b)
+    /// wields; `alone`, not with its gloves, says so. What is `in_use` its
+    /// caller uses up.
     // C: polyself.c drop_weapon
     pub(super) fn drop_weapon(&mut self, alone: bool, events: &mut Vec<GameEvent>) {
         let Some(uwep) = self.uwep() else {
@@ -254,12 +253,12 @@ impl SimulationWorld {
         }
         if let Some(swap) = uswapwep {
             self.uswapwepgone();
-            if candropswapwep {
+            if candropswapwep && !self.arena.items[swap].obj.in_use {
                 self.dropx(swap, events);
             }
         }
         self.uwepgone(events);
-        if candropwep {
+        if candropwep && !self.arena.items[uwep].obj.in_use {
             self.dropx(uwep, events);
         }
     }

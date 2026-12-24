@@ -1,0 +1,25 @@
+; ball-boulder: her thrown ball meets a boulder and a wall
+@turns
+@magic
+@want cmd
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+key ,
+pick? a
+key t
+yn b
+yn l
+key l
+key ,
+pick? a
+key t
+yn b
+yn l
+key s
+log off
+probe

@@ -1,0 +1,20 @@
+; moon-new-hiss: a chickatrice hisses at new moon, and she begins to turn to stone
+@turns
+@magic
+@now 2026-12-09T12:00
+@want slowing down
+@retry 12
+yn-default n
+setup
+probe
+log on
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+log off
+probe

@@ -1,0 +1,35 @@
+; moon-full-were: werecreatures change at full moon by night
+@turns
+@magic
+@now 2026-11-24T23:00
+
+yn-default n
+setup
+probe
+log on
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+log off
+probe

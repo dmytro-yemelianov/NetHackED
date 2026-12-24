@@ -8,6 +8,8 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum HungerState {
     Starved,
+    /// Lying in a faint (C FAINTED); [`hunger_of_nutrition`] never gives it.
+    Fainted,
     Fainting,
     Weak,
     Hungry,
@@ -42,7 +44,7 @@ pub fn hunger_of_nutrition(nutrition: i32, con: i32) -> HungerState {
 pub fn hunger_tier(state: HungerState) -> u32 {
     match state {
         HungerState::Starved => 0,
-        HungerState::Fainting => 1,
+        HungerState::Fainted | HungerState::Fainting => 1,
         HungerState::Weak => 2,
         HungerState::Hungry => 3,
         HungerState::Normal => 4,

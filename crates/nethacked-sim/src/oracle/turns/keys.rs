@@ -2,7 +2,7 @@
 //! answers C was given, as the engine's action.
 
 use nethacked_core::{ActionAst, GoldUse, RunMode};
-use nethacked_data::ItemKindId;
+use nethacked_data::{ItemKindId, WornMask};
 use nethacked_types::{Coord, Direction, RingHand, Tile, COLNO, ROWNO};
 
 use super::magic_keys::{magic_command, zap_direction};
@@ -61,6 +61,8 @@ pub(super) enum Command {
     Inventory,
     /// `^E` (C `wiz_detect`): `findit`, and no time.
     WizDetect,
+    /// `^W` (C `wiz_wish`), which takes no time.
+    WizWish,
     /// `^V` to the Astral Plane, picked in the debug mode's menu of levels.
     ToAstral,
     /// `#polyself` of the debug mode, which takes no time.
@@ -150,7 +152,7 @@ fn action_of(
         "#" if !aimed(answers) => extended(answers)?,
         "o" | "c" | "#" | "^D" => at_direction(key, answers, hero)?,
         "q" if drinks_here(answers, world) => ActionAst::Quaff(None),
-        "E" | "w" | "t" | "a" | "q" | "r" | "e" | "d" | "z" | "P" | "W" => {
+        "E" | "w" | "t" | "a" | "q" | "r" | "e" | "d" | "z" | "P" | "R" | "W" => {
             item_action(key, answers, world)?
         }
         other => return Err(format!("key {other:?} has no action in replay_turns")),
@@ -314,6 +316,13 @@ fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<A
             item: item(letter(answers.first()))?,
             hand: ring_finger(letter(answers.get(1))),
         },
+        // C asks for the accessory only of a hero with more than one on
+        "R" => ActionAst::Remove(match letter(answers.first()) {
+            None => (world.invent().iter())
+                .position(|id| world.worn.owornmask(*id).intersects(WornMask::W_ACCESSORY))
+                .ok_or("she wears no accessory")?,
+            one => item(one)?,
+        }),
         "d" => ActionAst::Drop(item(letter(answers.first()))?),
         "z" => ActionAst::ZapSelectedWand {
             item_index: item(letter(answers.first()))? as u32,

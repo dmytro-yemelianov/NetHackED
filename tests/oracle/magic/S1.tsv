@@ -47,7 +47,7 @@ spell-fireball	whole	4
 spell-fireball-self	whole	4
 spell-fireball-skilled	whole	4
 spell-healing-skilled	whole	4
-spell-hungry-cast	differs Message	0
+spell-hungry-cast	whole	4
 spell-learn	whole	13
 spell-learn-blank	whole	2
 spell-learn-confused	whole	18
@@ -64,7 +64,7 @@ spell-nodir-skilled	stub seffect_confuse_monster	2
 spell-protection	whole	9
 spell-protection-expert	whole	43
 spell-refuse-energy	whole	4
-spell-refuse-hungry	differs Hero	1
+spell-refuse-hungry	whole	2
 spell-refuse-load	whole	2
 spell-refuse-strength	whole	2
 spell-reject-mute	whole	2

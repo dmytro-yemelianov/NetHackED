@@ -106,12 +106,6 @@ fn role_mnum(w: &SimulationWorld) -> i64 {
     by_id.or(by_name).map_or(0, |r| i64::from(r.0 .0))
 }
 
-/// C's `u.uhs`: SATIATED 0, NOT_HUNGRY 1, HUNGRY 2, WEAK 3, FAINTING 4,
-/// FAINTED 5, STARVED 6.
-fn uhs(w: &SimulationWorld) -> i64 {
-    w.u_uhs()
-}
-
 /// The monster the hero rides, as its `m_id` (0 for none).
 /// C's `m_id` of `who`, 0 for nobody.
 fn m_id_of(w: &SimulationWorld, who: Option<ActorId>) -> i64 {
@@ -208,11 +202,13 @@ pub(super) fn held_fields(w: &SimulationWorld) -> Fields {
         .map_or(0, |r| r.0 .0);
     f.insert("race".into(), race.into());
     f.insert("ac".into(), hero.ac.into());
-    f.insert("uhs".into(), uhs(w).into());
-    // a world no line told its form of has 0: the form is the role's
-    let form = |m: usize| match m {
-        0 => role_mnum(w),
-        m => m as i64,
+    f.insert("uhs".into(), w.u_uhs().into());
+    // a world no line told its form of has 0 twice: the form is the role's (0 alone is the
+    // giant ant's)
+    let untold = (w.hero.umonster, w.hero.umonnum) == (0, 0);
+    let form = |m: usize| match untold {
+        true => role_mnum(w),
+        false => m as i64,
     };
     f.insert("umonster".into(), form(w.hero.umonster).into());
     f.insert("umonnum".into(), form(w.hero.umonnum).into());
@@ -364,6 +360,7 @@ pub(super) fn apply_held(w: &mut SimulationWorld, f: &Fields) -> Vec<String> {
             .1;
     }
     super::terrain::apply_hero(w, f);
+    super::hero_magic::apply_uhs(w, int("uhs"));
     if let Some(v) = int("usleep") {
         w.moveloop.usleep = v as u64;
     }
@@ -388,6 +385,10 @@ pub(super) fn apply_held(w: &mut SimulationWorld, f: &Fields) -> Vec<String> {
     }
     if let Some(v) = int("umonnum") {
         w.hero.umonnum = v as usize;
+        // the trace has no field for `u.mcham`
+        if let Some(mdat) = w.youmonst_data().cloned() {
+            w.set_mcham(&mdat);
+        }
     }
     // `flags.verbose` off has no place yet
     if int("verbose").is_some_and(|v| v != 1) {

@@ -11,6 +11,7 @@ use super::hero_state::{apply_held, compare_held, held_fields, rebuild_worn};
 use super::loader::{int, merge, Loader};
 use super::objects::{compare_chain, kind_of, object_fields, spawn_chain, sync_corpse_ages};
 use super::state::{Fields, StateLine};
+use crate::attributes::Attr;
 use crate::progress::{A_CHA, A_CON, A_DEX, A_INT, A_STR, A_WIS};
 use crate::world::SimulationWorld;
 
@@ -62,8 +63,8 @@ const NUMS: [(&str, Get, Set); 20] = [
     ),
     (
         "str",
-        |w| w.progress.attr_base[A_STR] as i64,
-        |w, v| w.progress.attr_base[A_STR] = v as i32,
+        |w| w.acurr(Attr::Str).into(), // the others are C's ABASE
+        |w, v| w.progress.attr_base[A_STR] += v as i32 - w.acurr(Attr::Str),
     ),
     // before `luck`, which is the sum
     (
@@ -316,9 +317,9 @@ impl Loader {
         self.world.births.insert(m, born);
         self.world.ending.died.insert(m, died);
         set_vflags(&mut self.world, m, int(&line.fields, "flags"));
-        // G_KNOWN (4) and MV_KNOWS_EGG (8): no place; mkobj egg naming (eggs, M7), makemon (C1)
-        if int(&line.fields, "flags") & 12 != 0 {
-            self.skip("vitals", "flags G_KNOWN, MV_KNOWS_EGG");
+        // G_KNOWN (4): no place; makemon (C1)
+        if int(&line.fields, "flags") & 4 != 0 {
+            self.skip("vitals", "flags G_KNOWN");
         }
     }
 }
@@ -331,7 +332,10 @@ pub(super) fn vflags(w: &SimulationWorld, m: MonsterSpeciesId) -> i64 {
     };
     let genod = w.actor_is_genocided(&def.name);
     let nocorpse = def.gen_flags.iter().any(|f| f == "nocorpse");
-    i64::from(w.extinct.contains(&m)) | i64::from(genod) << 1 | i64::from(nocorpse) << 4
+    i64::from(w.extinct.contains(&m))
+        | i64::from(w.known_eggs.contains(&m)) << 3
+        | i64::from(genod) << 1
+        | i64::from(nocorpse) << 4
 }
 
 fn set_vflags(w: &mut SimulationWorld, m: MonsterSpeciesId, flags: i64) {
@@ -342,6 +346,11 @@ fn set_vflags(w: &mut SimulationWorld, m: MonsterSpeciesId, flags: i64) {
         w.extinct.insert(m);
     } else {
         w.extinct.remove(&m);
+    }
+    if flags & 8 != 0 {
+        w.known_eggs.insert(m);
+    } else {
+        w.known_eggs.remove(&m);
     }
     if flags & 2 != 0 {
         w.genocide_registry.genocided_species.insert(name);

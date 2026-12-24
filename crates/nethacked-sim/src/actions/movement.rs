@@ -5,6 +5,7 @@ use nethacked_core::grid::{diagonal_door_block, DiagonalDoorBlock};
 use nethacked_i18n::Messages;
 use nethacked_types::{BranchId, Coord, Direction, DoorState, Tile};
 
+use crate::ball::Dragged;
 use crate::events::GameEvent;
 use crate::monmove::flags::passes_bars;
 use crate::question::PendingQuestion;
@@ -181,9 +182,10 @@ impl SimulationWorld {
             |w: &Self, m: &nethacked_arena::ActorId| w.is_safemon(*m) && !w.walks_under(*m, true);
         if let Some(pet) = self.m_at(to).filter(|m| safe(self, m)) {
             // test_move refuses the diagonal, in no time
-            if !self.hero_door_blocked(from, to, &mut events)
-                && self.step_is_free(to, move_cost, &mut events)
-            {
+            if self.hero_door_blocked(from, to, &mut events) {
+                return events;
+            }
+            if let Some(dragged) = self.step_is_free(to, move_cost, &mut events) {
                 let swapped = self.domove_swap_with_pet(pet, from, to, &mut events);
                 if !swapped {
                     self.nomul();
@@ -194,8 +196,12 @@ impl SimulationWorld {
                 if swapped {
                     self.update_memory(); // hack.c:2972, vision_recalc(1)
                     self.invocation_message(&mut events);
+                }
+                self.put_bc_back(dragged, &mut events);
+                if swapped {
                     self.spoteffects(from, to, &mut events);
                 }
+                self.delay_of_dragging(dragged);
                 self.scheduler.hero_act(move_cost);
             }
             return events;
@@ -206,19 +212,29 @@ impl SimulationWorld {
 
     /// The end of `test_move`, a boulder at `to`, and `domove_core` after it:
     /// water or lava she would swim in stops the step, which takes no time,
-    /// and a region may hold her, which does.
-    // not modelled: Punished, drag_ball (M7)
+    /// and the ball she drags or a region may hold her, which does. What
+    /// she drags comes down after the step ([`Self::put_bc_back`]).
     // C: hack.c domove_core
-    fn step_is_free(&mut self, to: Coord, move_cost: u32, events: &mut Vec<GameEvent>) -> bool {
+    fn step_is_free(
+        &mut self,
+        to: Coord,
+        move_cost: u32,
+        events: &mut Vec<GameEvent>,
+    ) -> Option<Dragged> {
         if !self.passes_boulder(to, events) || self.swim_move_danger(to, events) {
             self.nomul();
-            return false;
+            return None;
         }
-        if !self.in_out_region(to, events) {
+        let Some(dragged) = self.drag_along(to, events) else {
             self.scheduler.hero_act(move_cost);
-            return false;
+            return None;
+        };
+        if !self.in_out_region(to, events) {
+            self.undo_drag(dragged, events);
+            self.scheduler.hero_act(move_cost);
+            return None;
         }
-        true
+        Some(dragged)
     }
 
     /// `test_move`'s boulder (hack.c:1217): a runner who sees it stops unless
@@ -345,8 +361,8 @@ impl SimulationWorld {
                 events
             }
             _ if test_move_passes(&tile) => {
-                if self.step_is_free(to, move_cost, &mut events) {
-                    events.extend(self.step_hero_onto(from, to, move_cost));
+                if let Some(dragged) = self.step_is_free(to, move_cost, &mut events) {
+                    events.extend(self.step_hero_onto(from, to, move_cost, dragged));
                 }
                 events
             }
@@ -354,8 +370,8 @@ impl SimulationWorld {
                 if self.passes_obstacle(to, &mut events)
                     && !self.hero_door_blocked(from, to, &mut events)
                 {
-                    if self.step_is_free(to, move_cost, &mut events) {
-                        events.extend(self.step_hero_onto(from, to, move_cost));
+                    if let Some(dragged) = self.step_is_free(to, move_cost, &mut events) {
+                        events.extend(self.step_hero_onto(from, to, move_cost, dragged));
                     }
                 } else {
                     self.nomul(); // C test_move fails: no time

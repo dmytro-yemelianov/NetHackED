@@ -9,11 +9,12 @@ use nethacked_i18n::grammar::makeplural;
 use nethacked_i18n::monnam::y_monnam;
 use nethacked_i18n::objnam::{doname, thesimpleoname};
 use nethacked_i18n::{DipInto, DrinkFrom, Messages, SinkLine};
-use nethacked_types::{ItemClass, Skill, SkillLevel, Tile};
+use nethacked_types::{Skill, SkillLevel, Tile};
 use serde::{Deserialize, Serialize};
 
 use super::{PendingQuestion, QuestionKind, QuestionView};
 use crate::events::GameEvent;
+use crate::question::GetobjOk;
 use crate::terrain::damage::ER_DESTROYED;
 use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
@@ -94,12 +95,12 @@ impl SimulationWorld {
         }
     }
 
-    /// C `getobj("drink", drink_ok)`, or of the word "dip %s into" with the
+    /// `getobj("drink", drink_ok)`, or of the word "dip %s into" with the
     /// name `dip`, of a hero without a potion. With one the frontend asks
     /// which.
-    // C: invent.c getobj
+    // C: potion.c dodrink
     fn no_potion(&mut self, dip: Option<&str>, extra: bool, events: &mut Vec<GameEvent>) {
-        let potion = |id: &ItemId| self.arena.items[*id].class == ItemClass::Potion;
+        let potion = |id: &ItemId| self.drink_ok(Some(*id)) == GetobjOk::Suggest;
         if self.invent().iter().any(potion) {
             return;
         }
@@ -203,7 +204,7 @@ impl SimulationWorld {
     }
 
     /// The hero dips `obj` into the fountain, the sink or the pool.
-    // C: part of `dodip` (potion.c)
+    // C: potion.c dodip
     fn dip_here(&mut self, obj: Option<ItemId>, events: &mut Vec<GameEvent>) {
         if let Some(obj) = obj {
             let Some(item) = self.arena.items.get_mut(obj) else {

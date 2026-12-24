@@ -124,6 +124,7 @@ impl SimulationWorld {
     // C: part of spell.c study_book
     pub(super) fn study_new_book(&mut self, book: ItemId, events: &mut Vec<GameEvent>) -> bool {
         let dead = self.otyp(book) == Some(K::SPE_BOOK_OF_THE_DEAD);
+        self.arena.items[book].obj.in_use = true;
         match self.arena.items[book].buc {
             Buc::Cursed if !dead => self.book_too_hard(book, events),
             Buc::Uncursed if !dead => {
@@ -154,13 +155,16 @@ impl SimulationWorld {
     }
 
     /// `study_book`'s end: a confused hero fails, another begins to read.
-    // C: part of spell.c study_book
+    // C: spell.c study_book
     fn study_begins(&mut self, book: ItemId, events: &mut Vec<GameEvent>) {
         if self.confusion() {
-            self.confused_book(book, events);
+            if !self.confused_book(book, events) {
+                self.arena.items[book].obj.in_use = false;
+            }
             self.rest_of_study_passes();
             return;
         }
+        self.arena.items[book].obj.in_use = false;
         let dead = self.otyp(book) == Some(K::SPE_BOOK_OF_THE_DEAD);
         say(events, Messages::you_begin_the_runes(dead, self.locale));
         self.starts_studying(book);
@@ -185,6 +189,7 @@ impl SimulationWorld {
     pub(crate) fn confused_book(&mut self, book: ItemId, events: &mut Vec<GameEvent>) -> bool {
         let dead = self.otyp(book) == Some(K::SPE_BOOK_OF_THE_DEAD);
         if self.rn2(3) == 0 && !dead {
+            self.arena.items[book].obj.in_use = true; // in case called from learn()
             say(events, Messages::confused_difficulties(self.locale));
             say(events, Messages::tear_the_spellbook(self.locale));
             self.trycall(book);
@@ -243,7 +248,7 @@ impl SimulationWorld {
         self.learn_spell(book, otyp, events);
         // maybe a demon cursed it
         if self.arena.items[book].buc == Buc::Cursed {
-            let gone = self.cursed_book(book_level(otyp), events);
+            let gone = self.cursed_book(book, events);
             if self.ending.game.is_some() {
                 return false; // C: done() does not come back
             }
@@ -322,6 +327,8 @@ impl SimulationWorld {
             MagicAsk::DifficultBook { book, .. } => {
                 if yes {
                     self.study_by_luck(book, ev);
+                } else {
+                    self.arena.items[book].obj.in_use = false;
                 }
                 true
             }

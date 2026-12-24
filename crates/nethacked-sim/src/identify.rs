@@ -63,7 +63,9 @@ impl SimulationWorld {
         if let Some(otyp) = self.otyp(id) {
             self.makeknown(otyp);
         }
-        // not modelled: discover_artifact, the artifacts the hero knows (M7)
+        if let Some(m) = self.get_artifact(id) {
+            self.discover_artifact(m, &mut Vec::new());
+        }
         self.observe_object(id);
         let Some(item) = self.arena.items.get_mut(id) else {
             return;
@@ -72,7 +74,11 @@ impl SimulationWorld {
         item.obj.bknown = true;
         item.obj.rknown = true;
         self.set_cknown_lknown(id);
-        // not modelled: learn_egg_type, the egg types the hero knows (M7)
+        if self.otyp(id) == Some(K::EGG) {
+            if let Some(mnum) = self.corpsenm_of(&self.arena.items[id]) {
+                self.learn_egg_type(mnum);
+            }
+        }
     }
 
     /// Identifies an object and gives immediate feedback.

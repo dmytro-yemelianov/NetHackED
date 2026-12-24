@@ -70,8 +70,8 @@ impl SimulationWorld {
     // C: zap.c destroyable
     fn destroyable(&self, obj: ItemId, adtyp: DamageType) -> bool {
         let item = &self.arena.items[obj];
-        // not modelled: obj->in_use, the engine has no such bit (M7)
-        if item.artifact_id.is_some() {
+        // or not available for destroying
+        if item.artifact_id.is_some() || (item.obj.in_use && item.quantity == 1) {
             return false;
         }
         let otyp = self.otyp(obj);
@@ -284,8 +284,11 @@ impl SimulationWorld {
         } else if r.skip {
             return r.dmg;
         }
-        // not modelled: obj->in_use, the engine has no such bit (M7)
-        let cnt = (0..r.quan).filter(|_| self.rn2(3) == 0).count() as u32;
+        // one of an `in_use` stack will be used up elsewhere
+        let spared = i64::from(self.arena.items[obj].obj.in_use);
+        let cnt = (0..i64::from(r.quan) - spared)
+            .filter(|_| self.rn2(3) == 0)
+            .count() as u32;
         if cnt == 0 {
             return 0;
         }

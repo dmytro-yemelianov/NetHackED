@@ -19,18 +19,18 @@ golem-heal-iron-lightning-03	whole	3
 poly-break-black-pudding	whole	3
 poly-break-fire-elemental	whole	3
 poly-break-gargoyle	whole	3
-poly-break-giant-ant	stub learn_egg_type	0
+poly-break-giant-ant	whole	3
 poly-break-gnome	whole	3
 poly-break-hill-giant	whole	3
 poly-break-horned-devil	whole	3
 poly-break-jabberwock	whole	3
-poly-break-little-dog	differs Message	0
+poly-break-little-dog	whole	3
 poly-break-marilith	whole	3
 poly-break-mind-flayer	whole	3
 poly-break-minotaur	whole	3
 poly-break-mummy	whole	3
 poly-break-mummy-newt	whole	3
-poly-break-newt	differs Message	0
+poly-break-newt	whole	3
 poly-break-plains-centaur	whole	3
 poly-break-skeleton	whole	3
 poly-break-smock	whole	3
@@ -45,7 +45,7 @@ poly-control-class-03	whole	4
 poly-control-dragon	whole	4
 poly-control-elf	whole	4
 poly-control-empty-class	whole	4
-poly-control-five	differs Draw	0
+poly-control-five	whole	4
 poly-control-giant	whole	4
 poly-control-nonsense	whole	4
 poly-control-orc-01	whole	4
@@ -71,7 +71,7 @@ poly-newman-sick-01	whole	4
 poly-newman-sick-02	whole	4
 poly-newman-slimed-01	whole	4
 poly-newman-slimed-02	whole	4
-poly-revert-again	differs Draw	6
+poly-revert-again	whole	9
 poly-revert-armor	whole	3
 poly-revert-hp	whole	12
 poly-revert-pit-01	whole	4
@@ -82,16 +82,16 @@ poly-shock-02	whole	4
 poly-slip-leather	whole	3
 poly-slip-pot	whole	3
 poly-slip-twohand	whole	3
-poly-slip-welded	differs Message	0
-poly-states-beartrap	differs Draw	2
+poly-slip-welded	whole	3
+poly-states-beartrap	whole	5
 poly-states-blind	whole	3
 poly-states-engulfed	whole	5
 poly-states-golem	whole	3
-poly-states-held	differs Draw	4
+poly-states-held	whole	7
 poly-states-lev	whole	6
 poly-states-mounted	whole	3
 poly-states-pit	whole	5
-poly-states-punished	differs Draw	2
+poly-states-punished	whole	5
 poly-states-sick	whole	3
 poly-states-slimed-fire	whole	3
 poly-states-stick	whole	3
@@ -100,7 +100,7 @@ poly-states-web	whole	8
 poly-strangled	whole	9
 poly-strangled-headless	differs Message	3
 poly-trap-01	whole	4
-poly-trap-02	stub learn_egg_type	0
+poly-trap-02	whole	4
 poly-trap-03	whole	4
 poly-trap-04	whole	4
 poly-trap-05	whole	4
@@ -112,9 +112,9 @@ poly-vampire-lord-03	stub domonability	0
 poly-vampire-monster-01	stub domonability	0
 poly-vampire-monster-02	stub domonability	0
 poly-vampire-monster-03	stub domonability	0
-poly-vampire-trap-01	differs Message	0
-poly-vampire-trap-02	differs Message	0
-poly-vampire-trap-03	differs Message	0
+poly-vampire-trap-01	whole	4
+poly-vampire-trap-02	whole	4
+poly-vampire-trap-03	whole	4
 were-cure-beast	whole	3
 were-cure-beast-wolfsbane	whole	3
 were-cure-water	whole	3
@@ -122,8 +122,8 @@ were-cure-wolfsbane	whole	3
 were-summon-01	stub domonability	0
 were-summon-02	stub domonability	0
 were-summon-03	stub domonability	0
-were-turn-control	differs Draw	0
-were-turn-jackal	differs Draw	0
-were-turn-rat	differs Draw	0
-were-turn-wolf	differs Draw	0
+were-turn-control	whole	200
+were-turn-jackal	whole	200
+were-turn-rat	whole	200
+were-turn-wolf	whole	200
 were-water-unholy	whole	3

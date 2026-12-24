@@ -173,9 +173,9 @@ impl SimulationWorld {
 
     /// C `backfire(otmp)`: the cursed wand blows up in her face. Whether the
     /// game ended.
-    // not modelled: `otmp->in_use` for a fatal losehp (bones, M8)
     // C: zap.c backfire
     fn backfire(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) -> bool {
+        self.arena.items[otmp].obj.in_use = true; // in case losehp() is fatal
         let line = self.suddenly_explodes(otmp);
         say(events, &line);
         let dice = i32::from(self.arena.items[otmp].enchantment) + 2;

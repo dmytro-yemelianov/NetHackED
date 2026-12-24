@@ -42,11 +42,13 @@ impl SimulationWorld {
             | Tile::Fountain { .. }
             | Tile::Sink { .. }
             | Tile::Grave { .. }
+            | Tile::Altar { .. }
                 if floats =>
             {
                 self.kick_dumb(aim, events)
             }
             Tile::Throne { looted } => self.kick_throne(aim, at, looted, events),
+            Tile::Altar { .. } => self.kick_altar(aim, at, events),
             Tile::Fountain { .. } => self.kick_fountain(aim, events),
             Tile::Sink {
                 pudding,
@@ -123,6 +125,18 @@ impl SimulationWorld {
         } else {
             self.kick_ouch(aim, None, events);
         }
+    }
+
+    /// `kick_nondoor` of an altar, whose god minds.
+    // C: dokick.c kick_nondoor
+    fn kick_altar(&mut self, aim: Aim, at: Coord, events: &mut Vec<GameEvent>) {
+        let blind = self.blind();
+        self.kick_says(KickLine::Altar { blind }, events);
+        self.altar_wrath(at, events);
+        if self.rn2(3) == 0 {
+            return self.kick_ouch(aim, None, events);
+        }
+        self.exercise(Attr::Dex, true, events);
     }
 
     /// `kick_nondoor` of a fountain.

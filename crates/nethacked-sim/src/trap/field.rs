@@ -30,8 +30,8 @@ impl SimulationWorld {
     /// C `defends_when_carried(AD_MAGM, otmp)`.
     // C: artifact.c defends_when_carried
     fn carried_defends_magm(&self, obj: ItemId) -> bool {
-        let art = self.arena.items[obj].artifact_id.as_deref();
-        art.is_some_and(|a| CARRIED_MAGM.contains(&a))
+        let art = self.get_artifact(obj);
+        art.is_some_and(|a| CARRIED_MAGM.contains(&self.ruleset.artifacts[a].id.as_str()))
     }
 
     /// C `trapeffect_anti_magic(mtmp, trap, trflags)`.

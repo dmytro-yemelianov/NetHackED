@@ -188,6 +188,14 @@ impl Messages {
         }
     }
 
+    /// C `doengrave`'s question of the engraving that is there.
+    pub fn add_to_engraving(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Do you want to add to the current engraving?",
+            Locale::Uk => "Дописати до того, що тут уже написано?",
+        }
+    }
+
     /// C `do_break_wand`'s confirmation; `wand` is `yname`.
     pub fn break_wand(wand: &str, locale: Locale) -> String {
         match locale {

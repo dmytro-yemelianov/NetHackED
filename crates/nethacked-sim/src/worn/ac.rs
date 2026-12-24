@@ -156,7 +156,7 @@ impl SimulationWorld {
     /// Protection.
     // C: artifact.c protects
     fn protects(&self, o: ItemId, being_worn: bool) -> bool {
-        // not modelled: get_artifact's SPFX_PROTECT, the artifacts' powers (M7)
+        // not modelled: get_artifact's SPFX_PROTECT, the artifacts' powers (M7b)
         being_worn && self.oc_oprop(o) == Some(Prop::Protection)
     }
 }

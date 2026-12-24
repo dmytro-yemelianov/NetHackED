@@ -39,7 +39,6 @@ impl SimulationWorld {
         self.new_hit_points(oldlvl as u32, newlvl as u32);
         self.new_power(oldlvl as u32, newlvl as u32);
 
-        let old = self.player_nutrition;
         self.player_nutrition = self.rn1(500, 500);
         if self.sick_left() != 0 {
             self.make_sick(0, None, false, SICK_ALL, events);
@@ -55,7 +54,7 @@ impl SimulationWorld {
             }
             self.set_uhp(1, uhpmax);
         }
-        self.newuhs(old, false, events);
+        self.newuhs(false, events);
         self.same_kind_again(events);
     }
 
@@ -92,7 +91,7 @@ impl SimulationWorld {
         events.extend(self.end_game(EndHow::Died, killer));
         if self.ending.game.is_none() {
             // life-saved
-            self.newuhs(self.player_nutrition, false, events);
+            self.newuhs(false, events);
             self.encumber_msg(events);
         }
     }

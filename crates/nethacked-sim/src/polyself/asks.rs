@@ -15,27 +15,25 @@ use crate::world::{say, SimulationWorld};
 use super::{POLY_CONTROLLED, POLY_LOW_CTRL, POLY_NOFLAGS};
 
 impl SimulationWorld {
-    /// The rest of `polyself`, `you_were` or `you_unwere` from an answer;
-    /// `spent` is the energy the command had spent when it asked.
+    /// The rest of `polyself`, `you_were` or `you_unwere` from an answer.
     pub(crate) fn answer_form(
         &mut self,
         ask: &MagicAsk,
         reply: &Reply,
-        spent: u32,
         events: &mut Vec<GameEvent>,
     ) {
         let yes = *reply == Reply::Yes;
         match *ask {
-            MagicAsk::BecomeKind => {
-                // the blessed potion asks a hero without control of her own;
-                // so does `#polyself`, which takes no time
-                let potion = spent > 0 && !self.controllable_poly();
-                self.become_answer(reply, events);
-                if potion && self.pending.is_none() {
-                    self.short_controlled_form();
-                }
+            MagicAsk::BecomeKind { psflags, tryct } => {
+                self.become_answer(reply, (psflags, tryct), events);
+                self.short_controlled_form(psflags);
             }
-            MagicAsk::Become { mnum } if yes => self.become_special(mnum, events),
+            MagicAsk::Become { mnum, psflags } => {
+                if yes {
+                    self.become_special(mnum, events);
+                }
+                self.short_controlled_form(psflags);
+            }
             MagicAsk::WereChange { mnum } if yes => self.become_beast(mnum, events),
             MagicAsk::RemainBeast => self.beast_form_ends(yes, events),
             _ => {}
@@ -56,15 +54,17 @@ impl SimulationWorld {
             self.polyself(POLY_NOFLAGS, events);
         } else {
             self.polyself(POLY_CONTROLLED | POLY_LOW_CTRL, events);
-            if self.pending.is_none() {
-                self.short_controlled_form();
-            }
+            self.short_controlled_form(POLY_LOW_CTRL);
         }
     }
 
-    /// `peffect_polymorph`: the form that a blessed potion gave is short.
+    /// `peffect_polymorph`: the form that a blessed potion (`POLY_LOW_CTRL`)
+    /// gave is short, once no question is left.
     // C: part of potion.c peffect_polymorph
-    fn short_controlled_form(&mut self) {
+    fn short_controlled_form(&mut self, psflags: i32) {
+        if psflags & POLY_LOW_CTRL == 0 || self.pending.is_some() {
+            return;
+        }
         if self.hero.mtimedone != 0 && self.hero.upolyd() {
             // C's `min` is a macro: the lesser of the two is drawn again
             if self.hero.mtimedone >= self.rn2(15) as i32 + 10 {

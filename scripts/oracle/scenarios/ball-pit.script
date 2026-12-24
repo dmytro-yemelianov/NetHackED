@@ -1,0 +1,18 @@
+; ball-pit: she drags her ball and falls into a pit
+@turns
+@magic
+@want pit
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+key l
+key l
+key l
+key l
+repeat 9 key l
+log off
+probe

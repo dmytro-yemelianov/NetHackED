@@ -292,7 +292,6 @@ impl SimulationWorld {
 
     /// `chest_trap`, 21 to 25: the box at `at` explodes, with all that lies
     /// there. True if the box is destroyed: one she carries is not.
-    // not modelled: unpunish, when the ball or the chain lies there (M7)
     // C: trap.c chest_trap
     fn chest_explodes(&mut self, obj: ItemId, at: Coord, events: &mut Vec<GameEvent>) -> bool {
         let shop = self.chest_shop(at);
@@ -308,6 +307,10 @@ impl SimulationWorld {
             loss += self.stolen_value(obj, at, peaceful, true, events);
         }
         self.delete_contents(obj);
+        // unpunish() in advance if either ball or chain is going to be destroyed
+        if self.bc_lies_at(at) {
+            self.unpunish(events);
+        }
         // destroy everything at the spot (the Amulet, the invocation tools,
         // and Rider corpses will remain intact)
         let chestgone = self.arena.items[obj].location == ItemLocation::Floor(at);

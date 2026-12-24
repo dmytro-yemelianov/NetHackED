@@ -40,8 +40,8 @@ impl SimulationWorld {
             if (dead || !self.in_fcorridor(grd, hero)) && self.egd(grd).is_some_and(|e| e.gddone) {
                 forceshow = true;
             }
-            // not modelled: the ball and chain on the square (Punished, M7)
-            if (hero == fc && !dead) || (!forceshow && self.couldsee(fc)) {
+            let ball = self.ball_on_floor() == Some(fc);
+            if (hero == fc && !dead) || (!forceshow && self.couldsee(fc)) || ball {
                 return false;
             }
             if let Some(mtmp) = self.m_at(fc) {

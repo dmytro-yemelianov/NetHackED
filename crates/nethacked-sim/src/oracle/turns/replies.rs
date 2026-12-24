@@ -22,12 +22,19 @@ pub(super) fn shop_reply<'a>(
         Some(PendingQuestion::Pay(q)) => q,
         Some(PendingQuestion::Loot(q)) => return Some(loot_reply(q, world, answers)),
         Some(PendingQuestion::Tip(q)) => return Some(tip_reply(q, answers)),
+        Some(PendingQuestion::Magic(MagicQuestion {
+            ask: MagicAsk::AddToEngraving { .. },
+            ..
+        })) => {
+            answers.next(); // what she writes with
+            return yes_no_quit(answers);
+        }
         // C takes `a` only where it offers "all"
         Some(q) if asks_ynq(q) => return yes_no_quit(answers),
         Some(q) if asks_a_line(q) => {
             // C's getlin, after the direction of a #chat
             let typed = answers.find_map(|a| a.strip_prefix("line "));
-            return Some(typed.map_or(Reply::Quit, |line| Reply::Text(line.into())));
+            return Some(typed.map_or(Reply::Quit, typed_line));
         }
         Some(q) if asks_a_key(q) => {
             let key = answers.next().and_then(|a| a.strip_prefix("yn "));
@@ -56,12 +63,7 @@ pub(super) fn shop_reply<'a>(
         Some(PendingQuestion::Magic(q)) => return Some(magic_reply(q, answers)),
         Some(PendingQuestion::Position(_)) => return Some(position_reply(answers)),
         // a menu C left with nothing chosen
-        Some(PendingQuestion::Identify(q)) => {
-            let letters = answers.next().and_then(|a| a.strip_prefix("pick "));
-            let rows = q.rows.iter().enumerate();
-            let rows = rows.filter(|(_, r)| letters.is_some_and(|l| l.contains(r.letter)));
-            return Some(Reply::Picks(rows.map(|(i, _)| (i, 0)).collect()));
-        }
+        Some(PendingQuestion::Identify(q)) => return Some(picked_rows(&q.rows, answers)),
         _ => return None,
     };
     let Some(letters) = answers.next().and_then(|a| a.strip_prefix("pick ")) else {
@@ -72,6 +74,17 @@ pub(super) fn shop_reply<'a>(
     Some(Reply::Picks(rows.map(|(i, _)| (i, 0)).collect()))
 }
 
+/// The rows of a menu whose letters, or words, C was given: none when it was left.
+fn picked_rows<'a>(rows: &[QuestionRow], answers: &mut impl Iterator<Item = &'a String>) -> Reply {
+    let answer = answers.next().map_or("", String::as_str);
+    let words = answer.strip_prefix("pickrow ");
+    let keys = answer.strip_prefix("pick ");
+    let picked = rows.iter().enumerate().filter(|(_, r)| {
+        keys.is_some_and(|k| k.contains(r.letter)) || words.is_some_and(|w| r.text.contains(w))
+    });
+    Reply::Picks(picked.map(|(i, _)| (i, 0)).collect())
+}
+
 /// Whether C's `getlin` asks `q`.
 fn asks_a_line(q: &PendingQuestion) -> bool {
     matches!(
@@ -80,10 +93,11 @@ fn asks_a_line(q: &PendingQuestion) -> bool {
             kind: QuestionKind::Text,
             ..
         }) | PendingQuestion::Magic(MagicQuestion {
-            ask: MagicAsk::BecomeKind,
+            ask: MagicAsk::BecomeKind { .. },
             ..
         }) | PendingQuestion::Priest(_)
             | PendingQuestion::Call(_)
+            | PendingQuestion::Wish(_)
             | PendingQuestion::Annotate(_)
             | PendingQuestion::Music(_)
             | PendingQuestion::Teleport(TeleportQuestion {
@@ -93,6 +107,14 @@ fn asks_a_line(q: &PendingQuestion) -> bool {
     )
 }
 
+/// The line C was given; its Escape is one that starts with that character.
+fn typed_line(line: &str) -> Reply {
+    match line.strip_prefix('\u{1b}') {
+        Some(_) => Reply::Quit,
+        None => Reply::Text(line.into()),
+    }
+}
+
 /// The answer to a question of magic, by its kind.
 fn magic_reply<'a>(q: &MagicQuestion, answers: &mut impl Iterator<Item = &'a String>) -> Reply {
     match q.view().kind {
@@ -100,19 +122,9 @@ fn magic_reply<'a>(q: &MagicQuestion, answers: &mut impl Iterator<Item = &'a Str
         QuestionKind::Text => {
             let key = answers.next();
             let key = key.and_then(|a| a.strip_prefix("yn ").or(a.strip_prefix("line ")));
-            key.map_or(Reply::Quit, |k| Reply::Text(k.into()))
+            key.map_or(Reply::Quit, typed_line)
         }
-        QuestionKind::Menu => {
-            let answer = answers.next().map_or("", String::as_str);
-            let words = answer.strip_prefix("pickrow ");
-            let keys = answer.strip_prefix("pick ");
-            let rows = q.rows.iter().enumerate();
-            let picked = rows.filter(|(_, r)| {
-                keys.is_some_and(|k| k.contains(r.letter))
-                    || words.is_some_and(|w| r.text.contains(w))
-            });
-            Reply::Picks(picked.map(|(i, _)| (i, 0)).collect())
-        }
+        QuestionKind::Menu => picked_rows(&q.rows, answers),
         _ => yes_no_quit(answers).unwrap_or(Reply::Quit),
     }
 }

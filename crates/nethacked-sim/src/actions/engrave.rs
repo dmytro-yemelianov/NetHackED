@@ -25,7 +25,7 @@ impl SimulationWorld {
     /// or by magic, half the time. A text with nothing left is gone.
     // C: engrave.c wipe_engr_at
     pub(crate) fn wipe_engr_at(&mut self, at: Coord, cnt: u32, magical: bool) -> Vec<GameEvent> {
-        let Some(ep) = self.level.engravings.get(&at) else {
+        let Some(ep) = self.engr_at(at) else {
             return Vec::new();
         };
         // Headstones and some specially marked engravings are indelible
@@ -48,15 +48,17 @@ impl SimulationWorld {
             return Vec::new();
         }
         let remaining = (!worn.is_empty()).then(|| worn.to_string());
+        let mut events = Vec::new();
         match self.level.engravings.get_mut(&at) {
-            Some(ep) if remaining.is_some() => ep.text = worn.into(),
-            _ => {
-                self.level.remove_engraving(at);
+            Some(ep) if remaining.is_some() => {
+                ep.text = worn.into();
+                events.push(GameEvent::EngravingDegraded {
+                    coord: at,
+                    remaining,
+                });
             }
+            _ => self.del_engr(at, &mut events),
         }
-        vec![GameEvent::EngravingDegraded {
-            coord: at,
-            remaining,
-        }]
+        events
     }
 }

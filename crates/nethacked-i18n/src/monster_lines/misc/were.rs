@@ -30,6 +30,22 @@ impl Messages {
         }
     }
 
+    /// C `domonnoise` (sounds.c:825): "The werewolf throws back his head and lets out a
+    /// blood curdling howl!", or a wererat's shriek.
+    pub fn blood_curdling(mon: &MonsterView, his: &str, shriek: bool, locale: Locale) -> String {
+        let who = monnam_cap(mon, locale);
+        match locale {
+            Locale::En => {
+                let cry = if shriek { "shriek" } else { "howl" };
+                format!("{who} throws back {his} head and lets out a blood curdling {cry}!")
+            }
+            Locale::Uk => {
+                let cry = if shriek { "вереск" } else { "виття" };
+                format!("{who} закидає голову й видає {cry}, від якого холоне кров!")
+            }
+        }
+    }
+
     /// C `new_were` (were.c:114): "The werejackal changes into a jackal."
     /// `form` is "human" or the beast's name without its "were".
     pub fn changes_into(mon: &MonsterView, form: &str, locale: Locale) -> String {

@@ -270,7 +270,7 @@ fn l_obj_bury(lua: &mut State, world: &mut SimulationWorld, args: Vec<Value>) ->
         _ => return Err(nhl_error(lua, "l_obj_bury: Wrong args")),
     };
     let dealloced = match obj.zip(at) {
-        Some((obj, at)) => world.bury_from(obj, at).1,
+        Some((obj, at)) => world.bury_from(obj, at, &mut Vec::new()).1,
         None => false,
     };
     Ok(vec![Value::Bool(dealloced)])

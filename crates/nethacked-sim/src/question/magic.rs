@@ -7,6 +7,7 @@ use nethacked_core::{energy::NORMAL_SPEED, Reply};
 use serde::{Deserialize, Serialize};
 
 use super::{PendingQuestion, QuestionKind, QuestionRow, QuestionView};
+use crate::engrave::Doengrave;
 use crate::events::GameEvent;
 use crate::spell::cast::Casting;
 use crate::world::{say, SimulationWorld};
@@ -42,10 +43,10 @@ pub enum MagicAsk {
     SortSpells,
     /// eat.c `floorfood("sacrifice")`: the corpse underfoot.
     Offer { corpse: ItemId },
-    /// polyself.c `polyself`: the kind, as typed.
-    BecomeKind,
+    /// polyself.c `polyself`: the kind, as typed, with `tryct` tries left.
+    BecomeKind { psflags: i32, tryct: i32 },
     /// polyself.c `polyself`: "Become %s?".
-    Become { mnum: usize },
+    Become { mnum: usize, psflags: i32 },
     /// were.c `you_were`.
     WereChange { mnum: usize },
     /// were.c `you_unwere`.
@@ -54,6 +55,12 @@ pub enum MagicAsk {
     WriteWhat { pen: ItemId, paper: ItemId },
     /// apply.c `do_break_wand`.
     BreakWand { wand: ItemId },
+    /// engrave.c `doengrave`: whether to add to what is there; the text comes
+    /// with the command.
+    AddToEngraving {
+        writing: Box<Doengrave>,
+        text: String,
+    },
     /// zap.c `wish_history_menu`: the wishes, newest first.
     EarlierWishes { wishes: Vec<String> },
 }
@@ -79,14 +86,14 @@ impl MagicAsk {
         use MagicAsk as A;
         match self {
             A::CastDirection { .. } | A::MirrorDirection { .. } => QuestionKind::Text,
-            A::BecomeKind | A::WriteWhat { .. } => QuestionKind::Text,
+            A::BecomeKind { .. } | A::WriteWhat { .. } => QuestionKind::Text,
             A::CastWhere { .. } | A::JumpWhere { .. } | A::CloudWhere { .. } | A::Browse { .. } => {
                 QuestionKind::Position
             }
             A::SpellList | A::SwapSpell { .. } | A::SortSpells | A::EarlierWishes { .. } => {
                 QuestionKind::Menu
             }
-            A::Offer { .. } => QuestionKind::YesNoQuit,
+            A::Offer { .. } | A::AddToEngraving { .. } => QuestionKind::YesNoQuit,
             A::RefreshSpell { .. } | A::DifficultBook { .. } | A::Become { .. } => {
                 QuestionKind::YesNo
             }
@@ -167,7 +174,7 @@ impl SimulationWorld {
             self.answer_offer(corpse, &reply, &mut events);
             return events;
         }
-        self.answer_form(&q.ask, &reply, q.spent, &mut events);
+        self.answer_form(&q.ask, &reply, &mut events);
         match &q.ask {
             MagicAsk::BreakWand { wand } => self.answer_break_wand(*wand, &reply, &mut events),
             MagicAsk::MirrorDirection { mirror } => {
@@ -190,6 +197,12 @@ impl SimulationWorld {
                 if let Some(row) = q.rows.first() {
                     self.stinking_cloud_at(row.item, at, &mut events);
                 }
+            }
+            MagicAsk::AddToEngraving { writing, text } => {
+                self.answer_add_to_engraving(((**writing).clone(), text), &reply, &mut events);
+            }
+            MagicAsk::EarlierWishes { wishes } => {
+                self.answer_earlier_wish(wishes, &reply, &mut events);
             }
             MagicAsk::RefreshSpell { .. } | MagicAsk::DifficultBook { .. } => {
                 self.answer_study(&q.ask, reply == Reply::Yes, &mut events);

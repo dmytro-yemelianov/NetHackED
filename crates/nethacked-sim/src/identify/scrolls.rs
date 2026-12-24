@@ -165,7 +165,7 @@ impl SimulationWorld {
 
     /// `do_stinking_cloud` with the square she gave, `None` if she gave none;
     /// then the end of `doread`.
-    // C: part of read.c do_stinking_cloud
+    // C: read.c do_stinking_cloud
     pub(crate) fn stinking_cloud_at(
         &mut self,
         sobj: ItemId,

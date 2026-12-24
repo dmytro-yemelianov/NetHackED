@@ -2,8 +2,9 @@
 //! pack (C artifact.c `confers_luck`, attrib.c `set_moreluck`).
 
 use nethacked_arena::ItemId;
+use nethacked_core::ac::ArmorSlot;
 use nethacked_data::artifacts::{artifact_marks, SPFX_LUCK};
-use nethacked_data::ItemKindId as K;
+use nethacked_data::{ItemKindId as K, RoleId};
 use nethacked_types::Buc;
 
 use crate::world::SimulationWorld;
@@ -80,9 +81,8 @@ impl SimulationWorld {
         luck
     }
 
-    /// The step luck takes in [`Self::luck_timeout_period`] turns.
-    // not modelled: baseluck, the moon and Friday 13th (M8), the killed quest
-    // leader and an Archeologist's fedora (T row of nh_timeout)
+    /// The step luck takes in [`Self::luck_timeout_period`] turns, to C's
+    /// `baseluck`: the day's, the quest leader's death, an Archeologist's fedora.
     // C: part of `nh_timeout` (timeout.c)
     pub fn tick_luck_decay(&mut self) {
         let nostone = self.carrying(K::LUCKSTONE).is_none() && self.stone_luck(true) == 0;
@@ -92,6 +92,11 @@ impl SimulationWorld {
             0 => Some(Buc::Uncursed),
             _ => Some(Buc::Cursed),
         };
-        self.player_luck = nethacked_core::mines::step_luck_decay(self.player_luck, 0, time_luck);
+        let fedora = self.role_id == Some(RoleId::Archaeologist)
+            && self.worn_in(ArmorSlot::Helmet).and_then(|h| self.otyp(h)) == Some(K::FEDORA);
+        let killed = self.quest_state.killed_leader;
+        let baseluck = self.clock.luck() - 4 * i32::from(killed) + i32::from(fedora);
+        self.player_luck =
+            nethacked_core::mines::step_luck_decay(self.player_luck, baseluck, time_luck);
     }
 }

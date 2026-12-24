@@ -1,0 +1,17 @@
+; field-potion-scales: a blessed potion does not ask a hero in dragon scales
+@turns
+@magic
+@seed 7
+@want merge
+yn-default n
+setup
+identify
+key W
+yn a
+probe
+log on
+key q
+yn b
+repeat 30 key s
+log off
+probe

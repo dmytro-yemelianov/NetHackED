@@ -30,8 +30,10 @@ impl SimulationWorld {
         }
         self.hitmu_unhides(mon, events);
         mhm.damage = self.d(u32::from(mattk.n), u32::from(mattk.d)) as i32;
-        // not modelled: (is_undead || is_vampshifter) && midnight(), an
-        // extra d(damn, damd): the engine keeps no clock (none)
+        let undead = self.mdat(mon).is_some_and(|d| d.is_undead());
+        if (undead || self.is_vampshifter(mon)) && self.midnight() {
+            mhm.damage += self.d(u32::from(mattk.n), u32::from(mattk.d)) as i32;
+        }
         self.mhitm_adtyping(mon, mattk, self.player_id, &mut mhm, events);
         let wielding = self.arena.actors[mon].mon.mw.is_some();
         self.mhitm_knockback(
@@ -82,7 +84,7 @@ impl SimulationWorld {
         }
         if mhm.damage > 0 {
             // not modelled: a Cleric's Mitre of Holiness against a monster
-            // that hates blessings (the engine has no Cleric role, M7)
+            // that hates blessings (mon_hates_blessings; artifact powers, M7b)
             if self.half_physical_damage() {
                 mhm.damage = (mhm.damage + 1) / 2;
             }

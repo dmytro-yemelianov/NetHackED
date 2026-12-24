@@ -224,7 +224,7 @@ impl SimulationWorld {
         seen: Seen,
         events: &mut Vec<GameEvent>,
     ) {
-        // not modelled: otmp->in_use, the engine has no such bit (M7)
+        self.arena.items[otmp].obj.in_use = true;
         if seen.any() {
             let line = |h: Holder| Messages::erodes_away(h, name, words, self.locale);
             self.say_holder(seen, line, events);
@@ -236,7 +236,7 @@ impl SimulationWorld {
         let worn = self.arena.items[otmp].obj.owornmask | self.worn.owornmask(otmp).bits();
         if worn != 0 {
             match seen.victim {
-                Some(v) if v == self.player_id => self.remove_worn_item(otmp, events),
+                Some(v) if v == self.player_id => self.remove_worn_item(otmp, true, events),
                 Some(v) => self.extract_from_minvent(v, otmp, true, false, events),
                 None => self.arena.items[otmp].obj.owornmask = 0,
             }

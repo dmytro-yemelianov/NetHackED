@@ -4338,9 +4338,10 @@ fn test_player_nutrition_json_compat_and_negative() {
     let restored: SimulationWorld = serde_json::from_str(&json).expect("positive loads");
     assert_eq!(restored.player_nutrition, 900);
 
-    // Negative nutrition round-trips and maps to Fainting by C rules.
+    // Negative nutrition and the state of hunger beside it round-trip.
     let mut sim = sim;
     sim.player_nutrition = -50;
+    sim.uhs = nethacked_sim::HungerState::Fainting;
     let restored: SimulationWorld =
         serde_json::from_str(&serde_json::to_string(&sim).unwrap()).unwrap();
     assert_eq!(restored.player_nutrition, -50);

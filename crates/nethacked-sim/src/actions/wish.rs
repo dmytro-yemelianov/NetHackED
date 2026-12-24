@@ -3,6 +3,7 @@
 //! middle of the command; here the question waits in
 //! [`PendingQuestion::Wish`], and the answer goes on from there.
 
+use crate::artifact::{ONAME_KNOW_ARTI, ONAME_WISH};
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::{ActionAst, Reply};
@@ -32,8 +33,8 @@ impl SimulationWorld {
 
     /// One turn of `makewish`'s loop, with the line the player typed.
     /// `wizard` is C's debug mode, where a wish has no limits: the replay of
-    /// a trace has it and the game never does. Not modelled: the livelog and
-    /// the history of wishes (`livelog_printf`, `wish_history_add`, M8).
+    /// a trace has it and the game never does. Not modelled: the livelog
+    /// (`livelog_printf`, M8).
     // C: zap.c makewish
     pub fn wish_for(&mut self, line: &str, wizard: bool) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -58,6 +59,9 @@ impl SimulationWorld {
             say(&mut events, Messages::enough_tries(locale));
             wished = self.readobjnam(None, wizard);
         }
+        if wizard && wished != Wished::Nothing {
+            self.wish_history_add(line);
+        }
         if let Wished::Object(otmp) = wished {
             self.grant_wish(otmp, &mut events);
         }
@@ -66,11 +70,11 @@ impl SimulationWorld {
     }
 
     /// The end of `makewish`: the wish counts, the hero holds the object if
-    /// she can, and the gods take notice. Not modelled: the origin of an
-    /// artifact (`artifact_origin`, M7).
+    /// she can, and the gods take notice.
     // C: zap.c makewish
     fn grant_wish(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
         nethacked_core::conducts::record_wish(&mut self.conducts);
+        self.artifact_origin(otmp, ONAME_WISH | ONAME_KNOW_ARTI, events);
         let deadly = !self.u_safe_from_fatal_corpse(otmp);
         if deadly {
             self.arena.items[otmp].obj.wishedfor = true;
@@ -102,6 +106,7 @@ impl SimulationWorld {
     fn wish_is_over(&mut self, giver: WishGiver, events: &mut Vec<GameEvent>) {
         match giver {
             WishGiver::Other => {}
+            WishGiver::Debug => return self.encumber_msg(events),
             WishGiver::Wand(wand) => {
                 self.zapnodir_learns(wand);
                 self.finalize_wand_lifetime(Some(wand), events);

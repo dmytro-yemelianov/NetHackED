@@ -43,7 +43,7 @@ fn align_word(a: Alignment, loc: Locale) -> String {
 }
 
 // C: insight.c background_enlightenment (final; no rank title, handedness
-// or moon phase)
+// or the hour kept from the moment of the end)
 fn background(w: &SimulationWorld, end: &GameEnd) -> Vec<String> {
     let loc = w.locale;
     let g = Greeting::of(w);
@@ -74,6 +74,15 @@ fn background(w: &SimulationWorld, end: &GameEnd) -> Vec<String> {
     let dungeon = Messages::dungeon_name(dnum(w.current_branch), loc);
     out.push(Messages::enl_location(dungeon, w.shown_level(), loc));
     out.push(Messages::enl_turns(end.turn, loc));
+    if w.midnight() || w.night() {
+        out.push(Messages::enl_night(w.midnight(), loc));
+    }
+    if w.clock.full_moon() || w.clock.new_moon() {
+        out.push(Messages::enl_moon(w.clock.full_moon(), loc));
+    }
+    if w.clock.friday13 {
+        out.push(Messages::enl_friday13(end.how >= EndHow::Panicked, loc));
+    }
     let exp = w.progress.exp;
     let missing = (level < 30).then(|| newuexp(level) as i64 - exp as i64);
     out.push(Messages::enl_experience(exp, level, missing, loc));

@@ -11,9 +11,8 @@
 use std::collections::BTreeSet;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
-use nethacked_arena::DLevel;
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_core::{ActionAst, Reply};
+use nethacked_core::ActionAst;
 use nethacked_data::MonsterSpeciesId;
 use nethacked_i18n::{Locale, Messages};
 use nethacked_types::DoorState;
@@ -24,7 +23,6 @@ use super::loader::Loader;
 use super::{Draw, Trace, TraceEvent};
 use crate::events::GameEvent;
 use crate::polyself::POLY_CONTROLLED;
-use crate::question::{TeleportAfter, TeleportStage};
 use crate::world::SimulationWorld;
 
 mod keys;
@@ -274,6 +272,7 @@ fn step(
     forced: bool,
 ) -> Vec<GameEvent> {
     let mut events = Vec::new();
+    let debug_polyself = matches!(command, Command::Polyself);
     let action = match command {
         Command::Act(action) => Some(action),
         // C: wizcmds.c wiz_polyself
@@ -292,7 +291,11 @@ fn step(
             actual.findit(&mut events);
             return events;
         }
-        Command::ToAstral => return to_astral(actual),
+        Command::WizWish => {
+            actual.wiz_wish(forced);
+            None
+        }
+        Command::ToAstral => return magic_keys::to_astral(actual),
         Command::WizCast(otyp) => {
             let start = actual.begin_hero_action();
             if actual.dowizcast(otyp, &mut events) {
@@ -312,28 +315,13 @@ fn step(
     while let Some(reply) = replies::shop_reply(actual, &mut replies) {
         events.extend(actual.step_player_action(ActionAst::Answer(reply)));
     }
+    if debug_polyself {
+        // it took no time, and the loop comes round to the next key
+        actual.m_everyturn_effect(actual.player_id, &mut events); // C: allmain.c:481
+    }
     while actual.hero_helpless() && actual.hero_in_play() {
         events.extend(actual.step_player_action(ActionAst::Wait));
     }
-    events
-}
-
-/// C's debug mode comes to the Astral Plane from the main dungeon, past the Plane of Earth
-/// (do.c goto_level, `if (!wizard)`). The engine's `goto_level` knows no debug mode: for this
-/// one command the number of the endgame's first level is that of the Astral Plane, in a dungeon
-/// that is none, so that no level passes for the Plane of Earth.
-fn to_astral(actual: &mut SimulationWorld) -> Vec<GameEvent> {
-    let top = &mut actual.dungeon.topology;
-    let (astral, earth) = (top.astral_level, top.earth_level);
-    top.earth_level = DLevel {
-        dnum: i16::MIN,
-        ..astral
-    };
-    let post = Messages::materialize_on_level(actual.locale); // flags.verbose
-    actual.schedule_goto((astral.dnum, astral.dlevel), 0, None, Some(post));
-    actual.ask_teleport(TeleportStage::Level { trycnt: 1 }, TeleportAfter::Nothing);
-    let events = actual.step_player_action(ActionAst::Answer(Reply::Quit));
-    actual.dungeon.topology.earth_level = earth;
     events
 }
 
@@ -421,12 +409,22 @@ pub fn replay_turns(t: &Trace) -> TurnReport {
     replay_turns_from(t, |_| {})
 }
 
+/// The loader of `t`, in debug mode if the player gives a command that only that mode has: no
+/// line of a trace names the mode, and the other replays do without it.
+fn loader_of(t: &Trace) -> Loader {
+    let debug = |c: &str| matches!(c, "key ^W" | "ext polyself");
+    let mut events = t.events.iter();
+    let mut loader = Loader::new(t);
+    loader.world.replay.wizard = events.any(|e| matches!(e, TraceEvent::Cmd(c) if debug(c)));
+    loader
+}
+
 /// [`replay_turns`] of a world that `prepare` completes before the first
 /// command, with what the trace's scenario made and no line of it tells: the
 /// buried objects of the level.
 pub fn replay_turns_from(t: &Trace, prepare: impl Fn(&mut SimulationWorld)) -> TurnReport {
     let mut s = Turns {
-        exp: Loader::new(t),
+        exp: loader_of(t),
         actual: None,
         group: Vec::new(),
         draws: Vec::new(),

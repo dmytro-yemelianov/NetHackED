@@ -2,7 +2,8 @@
 //! writing already there, and the text that [`work`] then writes, a hero's
 //! move at a time.
 
-mod place;
+mod add;
+pub(crate) mod place;
 mod sfx;
 mod wand;
 mod work;
@@ -13,7 +14,8 @@ use nethacked_core::engraving::{Engraving, EngravingMedium};
 use nethacked_data::mondata::{cantwield, is_animal, is_demon, is_vampire, is_whirly};
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::{EngraveLine, Messages, Script, WandWrites};
-use nethacked_types::{Coord, ItemClass, Tile, BUFSZ};
+use nethacked_types::{Coord, ItemClass, Tile};
+use serde::{Deserialize, Serialize};
 
 use crate::events::GameEvent;
 pub(crate) use crate::mklev::DUST;
@@ -61,7 +63,8 @@ fn wipes_out(kind: i32) -> bool {
 }
 
 /// C `struct _doengrave_ctx`.
-struct Doengrave {
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Doengrave {
     at: Coord,
     /// C `otmp`; `None` is C's `hands_obj`, her fingers.
     otmp: Option<ItemId>,
@@ -216,10 +219,12 @@ impl SimulationWorld {
             }
             return true;
         }
-        match self.add_or_wipe_out(&mut de, events) {
-            Ok(eow) => self.engrave_text(de, eow, text, events),
-            Err(took) => took,
+        if self.may_add(&de) {
+            self.ask_to_add(de, text);
+            return false;
         }
+        let add = de.kind == HEADSTONE; // no choice, only append
+        self.engrave_there(de, add, text, events)
     }
 
     /// C `cant_reach_floor(x, y, FALSE, TRUE, wand_engraving)`.
@@ -327,57 +332,6 @@ impl SimulationWorld {
             de.otmp = None; // wand is now gone
             de.ptext = false;
         }
-    }
-
-    /// Whether she adds to the engraving here or writes in its place: `Ok` of
-    /// C's `eow`, or the end of the command and whether it took the move.
-    // not modelled: "Do you want to add to the current engraving?", which has
-    // no question of its own yet; its default, yes, is taken (F1)
-    // C: engrave.c doengrave
-    fn add_or_wipe_out(
-        &mut self,
-        de: &mut Doengrave,
-        events: &mut Vec<GameEvent>,
-    ) -> Result<bool, bool> {
-        let Some(old) = de.oep else {
-            return Ok(false);
-        };
-        let (blind, loc) = (self.blind(), self.locale);
-        let surface = self.surface(de.at);
-        // no choice on a headstone, only append
-        let felt = !blind || matches!(old, BURN | ENGRAVE);
-        let add = de.kind == HEADSTONE || (de.kind == old && felt);
-        if add && !blind {
-            let there = self.engr_at(de.at);
-            if there.is_some_and(|e| e.text.len() >= BUFSZ - 1) {
-                say(events, EngraveLine::NoRoomToAdd.text(loc));
-                return Err(true);
-            }
-            return Ok(false);
-        }
-        if wipes_out(old) {
-            if blind {
-                // defer deletion until after we *know* we're engraving
-                return Ok(true);
-            }
-            let line = Messages::wipe_out_the_message(script(old), de.frosted, loc);
-            say(events, &line);
-            self.del_engr(de.at, events);
-            de.oep = None;
-            return Ok(false);
-        }
-        if wipes_out(de.kind) {
-            let line = Messages::cannot_wipe_out(old == BURN, de.frosted, surface, loc);
-            say(events, &line);
-            return Err(true);
-        }
-        if de.kind != old || !add {
-            if !blind || self.can_reach_floor(true) {
-                say(events, EngraveLine::WillOverwrite.text(loc));
-            }
-            return Ok(true);
-        }
-        Ok(false)
     }
 
     /// C `doengrave_ctx_verb(de)` with the place after the verb: how the

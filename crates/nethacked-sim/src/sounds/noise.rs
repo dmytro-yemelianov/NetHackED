@@ -99,8 +99,7 @@ impl SimulationWorld {
     /// `domonnoise`'s switch: what `mon` does for `msound`; `None` for a chat that takes no
     /// time (C `ECMD_OK`).
     // not modelled: doconsult, the Oracle's consultation, which takes no time here (M8);
-    // quest_chat, the words of the quest's leader, nemesis and guardians (M8); the full
-    // moon a werecreature howls at (`flags.moonphase`, M7)
+    // quest_chat, the words of the quest's leader, nemesis and guardians (M8)
     // C: sounds.c domonnoise
     fn noise_reply(&mut self, mon: ActorId, msound: Ms, ev: &mut Vec<GameEvent>) -> Option<Reply> {
         use MonDoes as D;
@@ -117,7 +116,7 @@ impl SimulationWorld {
             Ms::Leader | Ms::Nemesis | Ms::Guardian => Reply::Nothing,
             Ms::Sell => self.sell_speech(mon, ev),
             Ms::Vampire => self.vampire_speech(mon),
-            Ms::Were => Does(D::WhispersMoon),
+            Ms::Were => self.were_noise(mon, ev),
             Ms::Shriek => {
                 self.aggravate(ev);
                 Does(D::Shrieks)
@@ -155,6 +154,22 @@ impl SimulationWorld {
             },
             _ => Reply::Nothing,
         })
+    }
+
+    /// `MS_WERE`: at full moon it howls, by night but once in 13 and by day once in 13.
+    // C's Soundeffect only plays a sound
+    // C: sounds.c domonnoise
+    fn were_noise(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> Reply {
+        if !self.clock.full_moon() || self.night() == (self.rn2(13) == 0) {
+            return Reply::Does(MonDoes::WhispersMoon);
+        }
+        let shriek = self.mdat(mon).and_then(|d| d.id) == Some(M::HUMAN_WERERAT);
+        let (view, his) = (self.monster_view(mon), self.mhis(mon));
+        let line = Messages::blood_curdling(&view, his, shriek, self.locale);
+        say(events, &line);
+        let at = self.arena.actors[mon].coord;
+        self.wake_nearto(at, 11 * 11, events);
+        Reply::Nothing
     }
 
     /// `MS_BRIBE` of a peaceful demon that is not tame bargains; else, as `MS_CUSS`, a hostile

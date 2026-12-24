@@ -8,13 +8,14 @@ impl Messages {
     /// turned into "your ", " (being worn)" and " (alternate weapon; not
     /// wielded)" dropped, and "(on left hand)" turned into "(from left
     /// hand)".
-    pub fn stolen_worn_name(doname: &str, locale: Locale) -> String {
+    pub fn stolen_worn_name(doname: &str, chain: bool, locale: Locale) -> String {
         match locale {
             Locale::En => {
+                let your = if chain { "the" } else { "your" };
                 let bare = ["the ", "an ", "a "]
                     .iter()
                     .find_map(|a| doname.strip_prefix(a))
-                    .map_or_else(|| doname.to_string(), |rest| format!("your {rest}"));
+                    .map_or_else(|| doname.to_string(), |rest| format!("{your} {rest}"));
                 bare.replace(" (being worn)", "")
                     .replace(" (alternate weapon; not wielded)", "")
                     .replace(" (on left ", " (from left ")

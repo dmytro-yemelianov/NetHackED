@@ -155,17 +155,15 @@ pub(crate) fn condition(word: &str) -> Option<Condition> {
     Condition::ALL.into_iter().find(|c| c.words()[0] == word)
 }
 
-/// C `u.uhs`; `FAINTED` while the hero lies fainted (eat.c `is_fainted`).
+/// C `u.uhs`.
 fn hunger(world: &SimulationWorld) -> Hunger {
-    if world.fainted() {
-        return Hunger::Fainted;
-    }
     match world.hunger_state() {
         HungerState::Satiated => Hunger::Satiated,
         HungerState::Normal => Hunger::NotHungry,
         HungerState::Hungry => Hunger::Hungry,
         HungerState::Weak => Hunger::Weak,
         HungerState::Fainting => Hunger::Fainting,
+        HungerState::Fainted => Hunger::Fainted,
         HungerState::Starved => Hunger::Starved,
     }
 }

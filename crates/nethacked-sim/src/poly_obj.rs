@@ -333,7 +333,7 @@ impl SimulationWorld {
             true => old_wornmask,
             false => WornMask(self.wearslot(otmp).0 & old_wornmask.0),
         };
-        self.remove_worn_item(obj, events);
+        self.remove_worn_item(obj, true, events);
         // if the new form can be worn in the same slot, make it so
         let two_handed = self.bimanual(Some(otmp));
         if new_wornmask.intersects(WornMask::W_WEP) {

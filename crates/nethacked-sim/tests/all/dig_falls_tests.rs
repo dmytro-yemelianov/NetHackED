@@ -99,10 +99,7 @@ fn the_m_prefix_does_not_push() {
     let (mut w, boulder) = pusher();
     assert!(has(&go(&mut w), "There is a boulder in your way."));
     assert_eq!(w.hero_coord(), there(0, 0));
-    let hero = w.player_id;
-    for item in w.arena.items_carried_by(hero) {
-        w.arena.items.remove(item);
-    }
+    empty_pack(&mut w);
     assert!(has(
         &go(&mut w),
         "You squeeze yourself against the boulder."
@@ -119,6 +116,12 @@ fn a_floating_hero_has_no_leverage() {
     let line = "You don't have enough leverage to push the boulder.";
     assert!(has(&east(&mut w), line));
     assert_eq!(floor_of(&w, boulder), Some(there(1, 0)));
+}
+
+fn empty_pack(w: &mut SimulationWorld) {
+    for item in w.arena.items_carried_by(w.player_id) {
+        w.arena.items.remove(item);
+    }
 }
 
 /// The hero in the form of `m`.
@@ -146,6 +149,7 @@ fn a_giant_steps_over_and_a_tiny_one_squeezes() {
     ));
 
     let (mut w, _) = pusher();
+    empty_pack(&mut w); // a newt can carry little
     becomes(&mut w, M::NEWT);
     let said = east(&mut w);
     assert!(has(&said, "You're too small to push that boulder."));

@@ -125,7 +125,7 @@ impl Messages {
     pub fn object_in_transit(
         obj: &str,
         plural: bool,
-        num: i64,
+        (num, chainthere): (i64, bool),
         gate: Option<GateStr>,
         locale: Locale,
     ) -> Option<String> {
@@ -133,10 +133,14 @@ impl Messages {
         let uk_falls = uk_verb(plural, "падає", "падають");
         let gate = gate.map(|g| g.text(locale));
         let line = match (locale, num, gate) {
-            (_, 0, None) => return None,
-            (Locale::En, 0, Some(gate)) => format!("{obj} {} {gate}.", tense("fall")),
+            (_, 0, None) if !chainthere => return None,
+            (Locale::En, 0, Some(gate)) if !chainthere => {
+                format!("{obj} {} {gate}.", tense("fall"))
+            }
             (Locale::En, _, _) => {
-                let what = if num == 1 {
+                let what = if num == 0 {
+                    "your chain"
+                } else if num == 1 {
                     "another object"
                 } else {
                     "other objects"
@@ -144,11 +148,19 @@ impl Messages {
                 let falls = gate.map(|gate| format!(" and {} {gate}", tense("fall")));
                 format!(
                     "{obj} {} {what}{}.",
-                    tense("hit"),
+                    tense(if num == 0 { "rattle" } else { "hit" }),
                     falls.unwrap_or_default()
                 )
             }
-            (Locale::Uk, 0, Some(gate)) => format!("{obj} {uk_falls} {gate}."),
+            (Locale::Uk, 0, Some(gate)) if !chainthere => format!("{obj} {uk_falls} {gate}."),
+            (Locale::Uk, 0, _) => {
+                let shakes = uk_verb(plural, "брязкає", "брязкають");
+                let falls = gate.map(|gate| format!(" і {uk_falls} {gate}"));
+                format!(
+                    "{obj} {shakes} вашим ланцюгом{}.",
+                    falls.unwrap_or_default()
+                )
+            }
             (Locale::Uk, _, _) => {
                 let what = if num == 1 {
                     "інший предмет"

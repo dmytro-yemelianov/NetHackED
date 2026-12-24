@@ -121,11 +121,10 @@ impl SimulationWorld {
         wasinside: bool,
         events: &mut Vec<GameEvent>,
     ) {
-        // not modelled: the heavy iron ball (M7)
         let Some(obj) = self.attack.thrownobj.filter(|_| wasinside) else {
             return;
         };
-        if self.arena.items[obj].class != ItemClass::Potion {
+        if self.arena.items[obj].class != ItemClass::Potion && self.worn.uball != Some(obj) {
             self.mpickobj(mon, obj, events);
             self.attack.thrownobj = None; // let throwing code know
         }

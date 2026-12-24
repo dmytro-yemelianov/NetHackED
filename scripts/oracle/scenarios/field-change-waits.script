@@ -1,0 +1,21 @@
+; field-change-waits: polymorphitis waits until a helpless hero can move
+@turns
+@magic
+yn-default n
+setup
+identify
+key P
+yn a
+yn l
+probe
+log on
+key F
+key l
+key F
+key l
+key F
+key l
+key s
+key s
+log off
+probe

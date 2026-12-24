@@ -53,7 +53,9 @@ impl SimulationWorld {
             if (self.trap_at(c)).is_some_and(|ttyp| !undestroyable_trap(ttyp)) {
                 self.with_events(|world, events| world.deltrap(c, events));
             }
-            self.level.remove_engraving(c);
+            if self.engr_at(c).is_some() {
+                self.with_events(|world, events| world.del_engr(c, events));
+            }
         }
     }
 

@@ -114,7 +114,7 @@ impl SimulationWorld {
 
     /// C `maybe_absorb_item(mon, obj, ochance, achance)`: a mimic poked with
     /// `obj` may keep it (`ochance`, `achance` percent for an artifact).
-    // not modelled: uball and uchain (M7); touch_artifact, an artifact the
+    // not modelled: touch_artifact, an artifact the
     // mimic cannot touch (M7); body_part(HAND) of a polymorphed hero (M7)
     // C: steal.c maybe_absorb_item
     pub fn maybe_absorb_item(
@@ -125,6 +125,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         if self.arena.items[obj].class == ItemClass::Rock
+            || self.is_bc(obj)
             || self.obj_resists(obj, 100 - ochance, 100 - achance)
         {
             return;
@@ -132,7 +133,7 @@ impl SimulationWorld {
         let loc = self.locale;
         if self.arena.items[obj].location == ItemLocation::CarriedBy(self.player_id) {
             if self.owornmask(obj).bits() != 0 {
-                self.remove_worn_item(obj, events);
+                self.remove_worn_item(obj, true, events);
             }
             if self.is_unpaid(obj) {
                 self.subfrombill_ushops(obj, events);

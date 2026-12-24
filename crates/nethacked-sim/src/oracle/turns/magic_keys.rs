@@ -2,10 +2,14 @@
 //! command the engine does not have yet is [`Command::NotPorted`]: C's
 //! function on its path, which no port calls yet, and the card that does.
 
-use nethacked_core::ActionAst;
+use nethacked_arena::DLevel;
+use nethacked_core::{ActionAst, Reply};
+use nethacked_i18n::Messages;
 use nethacked_types::{Direction, ItemClass};
 
 use super::keys::{direction, Command};
+use crate::events::GameEvent;
+use crate::question::{TeleportAfter, TeleportStage};
 use crate::world::SimulationWorld;
 
 /// `u.` of a direction C read: `.`, `<`, `>` or a letter.
@@ -39,6 +43,7 @@ pub(super) fn magic_command(
         "Z" => cast(answers),
         "+" => Command::Act(ActionAst::KnownSpells),
         "^E" => Command::WizDetect,
+        "^W" => Command::WizWish,
         "a" => return applied(answers, world),
         "E" => return engraving(answers, world),
         "#" => return extended_magic(answers, world),
@@ -154,4 +159,23 @@ fn dipped(answers: &[&str], world: &SimulationWorld) -> Option<Command> {
         .find(|a| !["yn y", "yn n"].contains(*a))
         .and_then(|a| index_of(Some(a), world));
     Some(Command::Act(ActionAst::Dip { item_index, potion }))
+}
+
+/// C's debug mode comes to the Astral Plane from the main dungeon, past the Plane of Earth
+/// (do.c goto_level, `if (!wizard)`). The engine's `goto_level` knows no debug mode: for this
+/// one command the number of the endgame's first level is that of the Astral Plane, in a dungeon
+/// that is none, so that no level passes for the Plane of Earth.
+pub(super) fn to_astral(actual: &mut SimulationWorld) -> Vec<GameEvent> {
+    let top = &mut actual.dungeon.topology;
+    let (astral, earth) = (top.astral_level, top.earth_level);
+    top.earth_level = DLevel {
+        dnum: i16::MIN,
+        ..astral
+    };
+    let post = Messages::materialize_on_level(actual.locale); // flags.verbose
+    actual.schedule_goto((astral.dnum, astral.dlevel), 0, None, Some(post));
+    actual.ask_teleport(TeleportStage::Level { trycnt: 1 }, TeleportAfter::Nothing);
+    let events = actual.step_player_action(ActionAst::Answer(Reply::Quit));
+    actual.dungeon.topology.earth_level = earth;
+    events
 }

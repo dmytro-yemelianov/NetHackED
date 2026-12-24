@@ -41,7 +41,7 @@ impl SimulationWorld {
     /// C `drown()`: the hero is in the water of her square. True when she is
     /// elsewhere after it, and when she died; also when it waits for the
     /// answer where to teleport, as nothing after that question returns false.
-    // not modelled: feel_newsym, the water a blind hero feels (M7); a leash that slips loose, the ball and chain and
+    // not modelled: feel_newsym, the water a blind hero feels (M7); a leash that slips loose and
     // the steed that throws her (M7)
     // C: trap.c drown
     pub(crate) fn drown(&mut self, events: &mut Vec<GameEvent>) -> bool {
@@ -133,6 +133,10 @@ impl SimulationWorld {
             if !self.is_waterlevel() {
                 self.liquid_line(line, events);
             }
+        }
+        if self.punished() {
+            self.unplacebc(events);
+            self.placebc(events);
         }
         // C's vision_recalc(2) clears what she saw from the shore before the
         // map of the water; the one full recalculation does both
@@ -244,11 +248,14 @@ impl SimulationWorld {
 
     /// C `emergency_disrobe(&lostsome)`: the hero drops things picked at
     /// random until she is light enough to crawl. Whether she is.
-    // not modelled: Punished, who must be unencumbered (M7)
     // C: trap.c emergency_disrobe
     fn emergency_disrobe(&mut self, lostsome: &mut bool, events: &mut Vec<GameEvent>) -> bool {
         let mut invc = self.inv_cnt(true) as i32;
-        while self.hero_encumbrance() > EncumbranceTier::Burdened {
+        let most = match self.punished() {
+            true => EncumbranceTier::Unencumbered,
+            false => EncumbranceTier::Burdened,
+        };
+        while self.hero_encumbrance() > most {
             let mut otmp = None;
             if invc > 0 {
                 let mut i = self.rn2(invc as u32) as i32;
@@ -267,7 +274,7 @@ impl SimulationWorld {
                 return false; // nothing to drop!
             };
             if self.worn.owornmask(otmp).bits() != 0 {
-                self.remove_worn_item(otmp, events);
+                self.remove_worn_item(otmp, false, events);
             }
             *lostsome = true;
             self.dropx(otmp, events);
@@ -301,6 +308,7 @@ impl SimulationWorld {
             || slow.contains(&Some(obj))
             || held
             || self.welded(Some(obj))
-            || stolen)
+            || stolen
+            || item.obj.in_use)
     }
 }

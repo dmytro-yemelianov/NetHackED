@@ -5,6 +5,14 @@
 use nethacked_arena::{ActorRecord, ActorSex, MApType, MSpeed};
 use nethacked_types::MResist;
 
+use crate::world::SimulationWorld;
+
+/// C `mvitals[].born` and `died`: none is 0.
+pub(super) fn born_and_died(w: &SimulationWorld, m: nethacked_data::MonsterSpeciesId) -> (u8, u8) {
+    let count = |n: Option<&u8>| n.copied().unwrap_or(0);
+    (count(w.births.get(&m)), count(w.ending.died.get(&m)))
+}
+
 pub(super) type Get = fn(&ActorRecord) -> i64;
 pub(super) type Set = fn(&mut ActorRecord, i64);
 

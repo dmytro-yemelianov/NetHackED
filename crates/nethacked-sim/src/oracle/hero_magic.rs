@@ -7,6 +7,9 @@ use serde_json::{json, Value};
 
 use super::objects::kind_of;
 use super::state::Fields;
+use crate::helpless::AfterNmv;
+use crate::hunger::C_UHS;
+use crate::progress::A_STR;
 use crate::spell::Spell;
 use crate::world::SimulationWorld;
 
@@ -23,7 +26,7 @@ fn form_hp(w: &SimulationWorld) -> (i64, i64) {
 }
 
 /// The numbers among them, and those of `struct you` that X1 gave a field.
-pub(super) const NUMS4: [(&str, Get, Set); 12] = [
+pub(super) const NUMS4: [(&str, Get, Set); 13] = [
     ("mh", |w| form_hp(w).0, |w, v| w.hero.mh = v as i32),
     ("mhmax", |w| form_hp(w).1, |w, v| w.hero.mhmax = v as i32),
     (
@@ -55,6 +58,11 @@ pub(super) const NUMS4: [(&str, Get, Set); 12] = [
         "ugifts",
         |w| w.gods.ugifts.into(),
         |w, v| w.gods.ugifts = v as i32,
+    ),
+    (
+        "lastinvnr",
+        |w| w.lastinvnr.into(),
+        |w, v| w.lastinvnr = v as u8,
     ),
     // u.ulycn: a monster number, NON_PM (-1) for none
     (
@@ -119,6 +127,20 @@ fn ints(v: &Value) -> Vec<i64> {
 fn six(place: &mut [i32; 6], v: &Value) {
     for (p, v) in place.iter_mut().zip(ints(v)) {
         *p = v as i32;
+    }
+}
+
+/// `u.uhs`, and what goes with it: the lines record no `u.atemp`, and C's
+/// ATEMP(A_STR) is -1 while she is WEAK or worse (eat.c newuhs). `str` was
+/// read with it.
+pub(super) fn apply_uhs(w: &mut SimulationWorld, v: Option<i64>) {
+    let Some(v) = v else { return };
+    w.uhs = C_UHS[v as usize];
+    let weak = i32::from(w.hero_is_weak());
+    w.progress.attr_base[A_STR] += weak + w.progress.atemp[A_STR];
+    w.progress.atemp[A_STR] = -weak;
+    if w.fainted() {
+        w.moveloop.afternmv = Some(AfterNmv::Unfaint);
     }
 }
 

@@ -4,7 +4,6 @@
 use nethacked_core::inventory::EncumbranceTier as Cap;
 use nethacked_core::nutrition::HungerState;
 use nethacked_data::props::intrinsic::{INTRINSIC, TIMEOUT};
-use nethacked_data::roles::race_stats;
 use nethacked_data::{Prop, RoleId};
 use nethacked_i18n::Messages;
 
@@ -64,7 +63,7 @@ impl SimulationWorld {
                         self.exercise(Attr::Wis, true, &mut ev);
                     }
                 }
-                HungerState::Fainting | HungerState::Starved => {
+                HungerState::Fainting | HungerState::Fainted | HungerState::Starved => {
                     self.exercise(Attr::Con, false, &mut ev);
                 }
             }
@@ -142,8 +141,8 @@ impl SimulationWorld {
     fn exerchk_attr(&mut self, a: Attr, mut ax: i32, events: &mut Vec<GameEvent>) {
         let i = a.index();
         let mod_val = ax.signum();
-        let race = race_stats(self.hero_race);
-        let (lolim, hilim) = (race.attr_min[i], race.attr_max[i].min(18));
+        let (lolim, hilim) = self.attr_limits(i);
+        let hilim = hilim.min(18);
         let base = self.progress.attr_base[i];
         let at_limit = if ax < 0 { base <= lolim } else { base >= hilim };
         let polyd = self.hero.upolyd() && a != Attr::Wis;

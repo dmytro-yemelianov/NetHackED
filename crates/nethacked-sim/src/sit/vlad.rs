@@ -2,7 +2,7 @@
 
 use nethacked_arena::{DLevel, ItemLocation};
 use nethacked_data::mondata::is_vampire;
-use nethacked_data::{ItemKindId as K, Prop};
+use nethacked_data::ItemKindId as K;
 use nethacked_i18n::ThroneLine as Line;
 use nethacked_types::{Buc, Coord, ItemClass, Tile};
 
@@ -118,7 +118,7 @@ impl SimulationWorld {
             }
         }
         let turns = self.rn1(101, 100);
-        self.set_itimeout(Prop::Glib, i64::from(turns)); // C: make_glib
+        self.make_glib(turns, events);
     }
 
     /// The effect of a blessed spell of remove curse on a confused hero.

@@ -129,7 +129,7 @@ fn life_saving_leaves_her_helpless_for_the_turn() {
         let worn_id = w.arena.spawn_item(amulet);
         w.setworn(Some(worn_id), nethacked_sim::WornMask::W_AMUL);
         w.player_nutrition = 100;
-        w.moveloop.fainted = true;
+        w.uhs = HungerState::Fainted;
         let log = lines(&w.end_game(EndHow::Died, Killer::an("jackal")));
         assert_eq!(
             log.last().map(String::as_str),
@@ -181,16 +181,16 @@ fn the_survived_line_follows_the_saved_death() {
 #[test]
 fn a_save_without_the_helplessness_fields_loads() {
     let mut w = alone(5, RoleId::Valkyrie);
-    w.moveloop.fainted = true;
+    w.uhs = HungerState::Fainted;
     let mut json: serde_json::Value = serde_json::from_str(&w.to_save_json().unwrap()).unwrap();
     let ml = json["moveloop"].as_object_mut().expect("moveloop");
-    for key in ["nomovemsg", "multi_reason", "fainted"] {
+    for key in ["nomovemsg", "multi_reason"] {
         assert!(ml.remove(key).is_some(), "{key} is saved");
     }
     let back =
         SimulationWorld::from_save_json(&json.to_string(), w.ruleset.clone(), &w.ruleset_ref);
     let back = back.expect("loads");
-    assert!(!back.fainted() && back.multi_reason().is_none());
+    assert!(back.fainted() && back.multi_reason().is_none());
 }
 
 /// C newuhs: a fainted hero who starves gets `u.uhs = STARVED` (so

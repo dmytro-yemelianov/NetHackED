@@ -213,7 +213,6 @@ impl SimulationWorld {
     }
 
     /// The animal sounds of `domonnoise` (sounds.c:837-955).
-    // not modelled: the full moon at night, when a dog howls (`flags.moonphase`, M7)
     // C: sounds.c domonnoise
     pub(crate) fn animal_noise(&mut self, mon: ActorId, msound: Ms) -> Option<AnimalNoise> {
         use AnimalNoise as N;
@@ -225,6 +224,7 @@ impl SimulationWorld {
         let species = self.mdat(mon).and_then(|d| d.id);
         let pick = |yes: bool, a: N, b: N| if yes { a } else { b };
         Some(match msound {
+            Ms::Bark if self.full_moon_night() => N::Howls,
             Ms::Bark if !peaceful => N::Growls,
             Ms::Bark if tame > 0 && (upset || moves > hungrytime) => N::Whines,
             Ms::Bark if tame > 0 && hungrytime > moves + 1000 => N::Yips,

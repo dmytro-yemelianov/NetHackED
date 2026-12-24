@@ -1,0 +1,34 @@
+ball-beartrap	whole	6
+ball-boulder	whole	7
+ball-engulf	whole	15
+ball-eyes	whole	13
+ball-float	whole	9
+ball-hole	whole	11
+ball-kick	whole	7
+ball-nymph	whole	15
+ball-pick-chain	whole	6
+ball-pit	whole	14
+ball-pit-out	whole	17
+ball-stairs	whole	14
+ball-stairs-carry	whole	7
+ball-swap	whole	9
+ball-teleport	whole	7
+ball-throw	whole	9
+ball-throw-levitate	whole	9
+ball-walk	whole	36
+ball-walk-rocks	whole	33
+ball-water	whole	6
+field-change-waits	whole	5
+field-eat-wielded	differs Draw	0
+field-egg-cockatrice	whole	5
+field-egg-queen-bee	whole	2
+field-potion-control	differs Message	0
+field-potion-escape	whole	4
+field-potion-scales	whole	31
+field-tries-scales	whole	4
+field-wish-again	whole	6
+moon-full-chat	whole	4
+moon-full-dog	whole	4
+moon-full-were	whole	12
+moon-midnight-undead	whole	12
+moon-new-hiss	whole	4

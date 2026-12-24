@@ -79,7 +79,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> Step {
         if let Some(gloves) = self.worn_gloves().filter(|_| yes) {
-            self.remove_worn_item(gloves, events);
+            self.remove_worn_item(gloves, false, events);
         }
         match (self.worn_gloves().is_some(), s.fem) {
             (true, true) => Step::Next,
@@ -164,7 +164,7 @@ impl SimulationWorld {
         self.makeknown(K::RIN_ADORNMENT);
         // might be in left or right ring slot or weapon/alt-wep/quiver
         if self.worn.owornmask(ring).bits() != 0 {
-            self.remove_worn_item(ring, events);
+            self.remove_worn_item(ring, false, events);
         }
         self.freeinv(ring);
         self.mpickobj(mon, ring, events);

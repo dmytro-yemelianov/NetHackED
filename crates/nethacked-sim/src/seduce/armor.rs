@@ -123,7 +123,7 @@ impl SimulationWorld {
                 &Messages::take_off_your(what, why, "hair", self.locale),
             );
         }
-        self.remove_worn_item(obj, events);
+        self.remove_worn_item(obj, true, events);
         false
     }
 

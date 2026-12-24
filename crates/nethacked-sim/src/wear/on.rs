@@ -147,7 +147,7 @@ impl SimulationWorld {
     /// (`nomul(-oc_delay)`), or at once `unmul("")` and `on_msg`.
     fn don_armor(&mut self, obj: ItemId, mask: WornMask, events: &mut Vec<GameEvent>) {
         if self.worn.owornmask(obj).intersects(WornMask::W_WEAPONS) {
-            self.remove_worn_item(obj, events);
+            self.remove_worn_item(obj, false, events);
         }
         // not modelled: gw.wasinwater, water walking boots put on in water (M7)
         self.setworn(Some(obj), mask);

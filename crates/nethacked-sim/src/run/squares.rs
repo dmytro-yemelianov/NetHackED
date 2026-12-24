@@ -141,7 +141,7 @@ impl SimulationWorld {
         let mut events = Vec::new();
         if self.can_reach_floor(true) {
             let wears = |w: &Self, c| {
-                let engr = w.level.engravings.get(&c);
+                let engr = w.engr_at(c);
                 engr.is_some_and(|e| e.medium != EngravingMedium::Headstone)
             };
             if wears(self, x1) {

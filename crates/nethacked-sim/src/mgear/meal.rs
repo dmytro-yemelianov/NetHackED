@@ -80,6 +80,7 @@ impl SimulationWorld {
         // obj_resists(obj,0,0) protects the Amulet, the invocation tools, and
         // Rider corpses
         if !force && self.obj_resists(obj, 0, 0) {
+            self.arena.items[obj].obj.in_use = false; // in case caller has set this
             return;
         }
         if let ItemLocation::Floor(at) = self.arena.items[obj].location {
@@ -105,11 +106,12 @@ impl SimulationWorld {
         // non-pet: Heal up to the object's weight in hp
         if !ispet && m.hp < m.max_hp {
             let def = self.otyp(otmp).and_then(|k| self.ruleset.item_by_id(k));
-            let oc_weight = def.map_or(0, |d| d.weight);
-            self.healmon(mon, oc_weight as i32, 0);
+            self.healmon(mon, def.map_or(0, |d| d.weight) as i32, 0);
         }
         self.meatbox(mon, otmp, events);
-        // not modelled: uball and uchain, which it eats off the hero (M7)
+        if self.is_bc(otmp) {
+            return self.bound_iron_eaten(otmp, events);
+        }
         let vis = self.canseemon(&self.arena.actors[mon]);
         let meal = self.meal_of(otmp);
         self.delobj(otmp, events); // munch
@@ -150,6 +152,16 @@ impl SimulationWorld {
         }
         if let Some(corpse) = meal.corpse {
             self.mon_givit(mon, corpse, events);
+        }
+    }
+
+    /// The monster ate the ball or the chain of a punished hero, which frees her.
+    // C: mon.c m_consume_obj
+    fn bound_iron_eaten(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
+        let ball = self.worn.uball == Some(otmp);
+        self.unpunish(events); // frees uchain
+        if ball {
+            self.delobj(otmp, events);
         }
     }
 

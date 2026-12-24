@@ -148,10 +148,23 @@ pub fn capacity_strength(strength: i32) -> i32 {
 /// `carrcap = 25 * (str + con) + 50`; levitating heroes get `MAX_CARR_CAP`
 /// (1000); otherwise the capacity is clamped to 1000 and reduced by 100 per
 /// wounded leg (`wounded_legs`, clamped to 0..=2). The result is at least 1.
-/// Polymorph size scaling and steeds are not modelled.
 pub fn weight_cap(str_: i32, con: i32, levitating: bool, wounded_legs: u8) -> u32 {
+    form_weight_cap(str_, con, |cap| cap, levitating, wounded_legs)
+}
+
+/// [`weight_cap`] of a polymorphed hero: `form` makes of her strength's
+/// capacity her form's.
+// not modelled: a strong steed (M7c)
+// C: hack.c weight_cap
+pub fn form_weight_cap(
+    str_: i32,
+    con: i32,
+    form: impl FnOnce(i64) -> i64,
+    levitating: bool,
+    wounded_legs: u8,
+) -> u32 {
     const MAX_CARR_CAP: i64 = 1000;
-    let mut cap = 25 * (i64::from(str_) + i64::from(con)) + 50;
+    let mut cap = form(25 * (i64::from(str_) + i64::from(con)) + 50);
     if levitating {
         cap = MAX_CARR_CAP;
     } else {

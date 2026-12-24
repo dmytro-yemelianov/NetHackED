@@ -194,6 +194,16 @@ impl AgentSession {
         vec![line]
     }
 
+    /// The session starts at the host's time `now`, local seconds since
+    /// 1970-01-01 00:00 of its zone, in a new game or a restored one: C's
+    /// lines of the moon and of Friday the 13th. A session without it is at
+    /// noon; [`SimulationWorld::set_time`] moves the clock after it.
+    // C: allmain.c moveloop_preamble
+    pub fn start_clock(&mut self, now: i64) -> Vec<String> {
+        let events = self.world.start_session(now);
+        step_messages(&events, self.world.player_id, self.world.locale)
+    }
+
     /// tty `defmorestr`, localized.
     pub fn more_label(&self) -> String {
         Messages::more_label(self.world.locale).into()

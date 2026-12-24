@@ -6,6 +6,7 @@ use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_i18n::LiquidLine;
 use nethacked_types::Coord;
 
+use crate::ball::Dragged;
 use crate::events::GameEvent;
 use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
 use crate::mtravel::is_pit;
@@ -70,6 +71,7 @@ impl SimulationWorld {
         from: Coord,
         to: Coord,
         move_cost: u32,
+        dragged: Dragged,
     ) -> Vec<GameEvent> {
         self.u_on_newpos(to);
         let mut events = vec![GameEvent::ActorMoved {
@@ -84,7 +86,9 @@ impl SimulationWorld {
         self.tread_disturbs_zombies();
         self.update_memory(); // vision_recalc(1): the view from here, before what happens here
         self.invocation_message(&mut events);
+        self.put_bc_back(dragged, &mut events);
         self.spoteffects(from, to, &mut events);
+        self.delay_of_dragging(dragged);
         self.scheduler.hero_act(move_cost);
         events
     }

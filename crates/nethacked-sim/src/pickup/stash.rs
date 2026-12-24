@@ -3,7 +3,7 @@
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::mondata::bigmonst;
 use nethacked_data::{ItemKindId as K, WornMask};
-use nethacked_i18n::Messages;
+use nethacked_i18n::{BallLine, Messages};
 use nethacked_types::ItemClass;
 
 use crate::end::{Killer, MAGICAL_EXPLOSION};
@@ -27,7 +27,7 @@ pub(crate) enum Stashed {
 impl SimulationWorld {
     /// C `in_container(obj)` with `gc.current_container` the `container`, in
     /// the pack or underfoot.
-    // not modelled: the ball and chain (`uball`, `uchain`), a leash tied to
+    // not modelled: a leash tied to
     // a pet (`leashmon`), a burning object's `snuff_lit` (M7)
     // C: pickup.c in_container
     pub(crate) fn in_container(
@@ -133,7 +133,9 @@ impl SimulationWorld {
         let loc = self.locale;
         let otyp = self.otyp(obj);
         let worn = WornMask(WornMask::W_ARMOR.0 | WornMask::W_ACCESSORY.0);
-        let line = if obj == container {
+        let line = if self.is_bc(obj) {
+            Messages::ball_line(BallLine::MustBeKidding, loc).to_string()
+        } else if obj == container {
             Messages::topological_exercise(loc).to_string()
         } else if self.owornmask(obj).intersects(worn) {
             let icebox = self.otyp(container) == Some(K::ICE_BOX);

@@ -79,6 +79,7 @@ impl SimulationWorld {
             say(events, Messages::scroll_is_blank(blind, self.locale));
             return true;
         }
+        self.arena.items[id].obj.in_use = true; // now being read
         record_read(&mut self.conducts);
         let silently = !self.can_chant();
         // "a few scroll feedback messages describe something happening to the
@@ -140,7 +141,7 @@ impl SimulationWorld {
             let water = self.otyp(obj) == Some(K::POT_WATER);
             let shop_h2o = water && self.arena.items[obj].obj.unpaid;
             if confused {
-                self.blessorcurse(obj, 2);
+                self.buc_of_lit(obj, |w, obj| w.blessorcurse(obj, 2), events);
                 // lose knowledge of this object's curse/bless state
                 self.set_bknown(obj, false);
                 // blessorcurse() only affects uncursed items so no need to
@@ -152,7 +153,7 @@ impl SimulationWorld {
                 if shop_h2o {
                     self.costly_alteration(obj, crate::shk::COST_UNCURS, events);
                 }
-                self.uncurse(obj);
+                self.buc_of_lit(obj, Self::uncurse, events);
                 if self.bknown(obj) {
                     self.learnscrolltyp(K::SCR_REMOVE_CURSE);
                 }

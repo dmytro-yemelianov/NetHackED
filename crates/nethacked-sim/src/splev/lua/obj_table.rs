@@ -197,8 +197,7 @@ fn where_of(world: &SimulationWorld, item: &ItemRecord) -> i64 {
 }
 
 /// The bits of its state.
-// not modelled: globby, usecount, in_use and bypass, which the engine's objects do not have
-// (M7)
+// not modelled: globby and usecount, which the engine's objects do not have (M7)
 // C: nhlobj.c l_obj_to_table
 fn state_fields(lua: &mut State, world: &SimulationWorld, table: &Value, obj: ItemId) {
     let item = &world.arena.items[obj];
@@ -233,6 +232,8 @@ fn state_fields(lua: &mut State, world: &SimulationWorld, table: &Value, obj: It
         ("recharged", item.recharged.into()),
         ("lamplit", o.lamplit.into()),
         ("greased", o.greased.into()),
+        ("in_use", o.in_use.into()),
+        ("bypass", o.bypass.into()),
         ("nomerge", o.nomerge.into()),
         ("how_lost", o.how_lost as i64),
         ("cknown", o.cknown.into()),

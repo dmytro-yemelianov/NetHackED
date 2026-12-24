@@ -1,8 +1,8 @@
 //! Blessing and cursing an object (C `mkobj.c`). The messages about a glow
 //! are the caller's, before the change.
 //!
-//! Not modelled in all of them: a lit artifact's changed light
-//! (`arti_light_radius`, `maybe_adjust_light`, M7). C's new weight of a bag of
+//! A lit artifact shines more or less strongly after: [`SimulationWorld::buc_of_lit`]
+//! is these for an object that may be lit. C's new weight of a bag of
 //! holding needs no write: the record keeps the bag's own weight, and
 //! `weight` reads the blessing.
 
@@ -10,6 +10,7 @@ use nethacked_arena::ItemId;
 use nethacked_data::ItemKindId as K;
 use nethacked_types::{Buc, ItemClass};
 
+use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
@@ -64,7 +65,23 @@ impl SimulationWorld {
             }
         }
     }
-    /// C `unbless(otmp)`. Not modelled: an artifact's light, as in [`Self::bless`] (M7).
+    /// `change`, one of [`Self::bless`], [`Self::unbless`], [`Self::curse`] and
+    /// [`Self::uncurse`], of an object that may shine: its light changes too.
+    // C: mkobj.c bless, unbless, curse, uncurse
+    pub(crate) fn buc_of_lit(
+        &mut self,
+        id: ItemId,
+        change: impl FnOnce(&mut Self, ItemId),
+        events: &mut Vec<GameEvent>,
+    ) {
+        let old_light = self.arti_light_radius(id);
+        change(self, id);
+        if self.arena.items[id].obj.lamplit {
+            self.maybe_adjust_light(id, old_light, events);
+        }
+    }
+
+    /// C `unbless(otmp)`.
     // C: mkobj.c unbless
     pub fn unbless(&mut self, id: ItemId) {
         let item = &mut self.arena.items[id];
@@ -74,7 +91,7 @@ impl SimulationWorld {
         self.carried_luck_changed(id);
     }
 
-    /// C `uncurse(otmp)`. Not modelled: an artifact's light and a figurine's transformation (M7).
+    /// C `uncurse(otmp)`. Not modelled: a figurine's transformation (M7).
     // C: mkobj.c uncurse
     pub fn uncurse(&mut self, id: ItemId) {
         let item = &mut self.arena.items[id];

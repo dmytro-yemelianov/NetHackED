@@ -1,0 +1,26 @@
+; ball-float: she floats over a pit where her ball lies and comes down after it
+@turns
+@magic
+@want float
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+key ,
+pick? a
+key l
+key t
+yn c
+yn l
+key P
+yn b
+yn l
+key k
+key R
+key s
+key s
+log off
+probe

@@ -41,7 +41,7 @@ impl SimulationWorld {
     ) {
         // "shower of missiles" or "acid rain": thoroughly clobber an engraving
         if matches!(adtyp, DamageType::MagicMissile | DamageType::Acid) {
-            if let Some(len) = self.level.engravings.get(&at).map(|e| e.text.len() as u32) {
+            if let Some(len) = self.engr_at(at).map(|e| e.text.len() as u32) {
                 let cnt = len + self.d(6, 6);
                 events.extend(self.wipe_engr_at(at, cnt, true));
             }

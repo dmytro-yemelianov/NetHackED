@@ -183,9 +183,8 @@ impl SimulationWorld {
                 &Messages::cockatrice_face(&view, false, self.locale),
             );
         }
-        // not modelled: `|| flags.moonphase == NEW_MOON`: the engine keeps
-        // no phase of the moon (reported); rn2(10) is drawn either way
-        if self.rn2(10) == 0 && self.do_stone_u(magr, events) != 0 {
+        let hears = self.rn2(10) == 0 || self.clock.new_moon();
+        if hears && self.do_stone_u(magr, events) != 0 {
             mhm.hitflags = MAttk::HIT;
             mhm.done = true;
         }

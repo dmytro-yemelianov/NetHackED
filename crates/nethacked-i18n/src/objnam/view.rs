@@ -4,7 +4,7 @@
 
 use nethacked_types::{Buc, ItemClass};
 
-use super::worn::WornPhrase;
+use super::worn::{Bound, WornPhrase};
 
 /// The objects C's naming code tests by number or by group (`otyp`,
 /// `oc_armcat`, obj.h's `Is_*`). No object is in two of them.
@@ -105,6 +105,8 @@ pub struct MonView {
     pub unique: bool,
     /// C `vegetarian`.
     pub vegetarian: bool,
+    /// C `mvflags & MV_KNOWS_EGG`: she tells its eggs.
+    pub knows_egg: bool,
     /// C `nonrotting_corpse`: a tin of it is never rotten.
     pub nonrotting: bool,
 }
@@ -199,6 +201,8 @@ pub struct ObjView {
     pub lit: bool,
     /// The slot the object fills.
     pub worn: WornPhrase,
+    /// The hero's own ball (`W_BALL`), or her chain (`W_CHAIN`).
+    pub bound: Option<Bound>,
     /// C `obj == uarmg && Glib`: the gloves of slippery fingers.
     pub slippery: bool,
     /// How many stacks a container or statue holds (C `count_contents`).
@@ -284,6 +288,7 @@ impl Default for ObjView {
             partly_used: false,
             lit: false,
             worn: WornPhrase::None,
+            bound: None,
             slippery: false,
             contents: 0,
             gameover: false,

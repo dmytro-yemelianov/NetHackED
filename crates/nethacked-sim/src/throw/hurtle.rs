@@ -10,16 +10,14 @@ use nethacked_data::{MonsterSize, Prop, WornMask};
 use nethacked_i18n::grammar::an;
 use nethacked_i18n::monnam::{a_monnam, x_monnam, Article, AUGMENT_IT, EXACT_NAME};
 use nethacked_i18n::monnam::{SUPPRESS_NAME, SUPPRESS_SADDLE};
-use nethacked_i18n::{LiquidLine, Messages, MonGender};
+use nethacked_i18n::{LiquidLine, Messages, MonGender, Sense};
 use nethacked_types::{Coord, DoorState, Tile};
 
 use super::flight::{closed_door, isok, zap_pos};
 use crate::end::Killer;
 use crate::events::GameEvent;
-use crate::helpless::MultiReason;
-use crate::helpless::NoMoveMsg;
-use crate::mon_types::MTrap;
-use crate::mon_types::MmFlags;
+use crate::helpless::{MultiReason, NoMoveMsg};
+use crate::mon_types::{MTrap, MmFlags};
 use crate::monmove::carry::WT_TOOMUCH_DIAGONAL;
 use crate::monmove::flags::nodiag;
 use crate::mtrap::mintrapflags::{FORCEBUNGLE, HURTLING};
@@ -78,7 +76,13 @@ impl SimulationWorld {
         verbose: bool,
         events: &mut Vec<GameEvent>,
     ) {
-        // not modelled: Punished, the tug of the iron ball (M7)
+        // assume that there is no slack in the chain
+        if self.ball_on_floor().is_some() {
+            let feel = Messages::you_sense(Sense::Feel, self.unaware(), false, self.locale);
+            say(events, &Messages::ball_tug(feel, self.locale));
+            self.nomul();
+            return;
+        }
         if self.anchored_by_trap(events) {
             return;
         }
@@ -152,7 +156,11 @@ impl SimulationWorld {
             say(events, Messages::abrupt_halt(self.locale));
             return false;
         }
-        // not modelled: Punished, drag_ball and move_bc (M7)
+        // C puts the ball and the chain down before she moves
+        let Some(dragged) = self.drag_along(at, events) else {
+            return false;
+        };
+        self.put_bc_back(dragged, events);
         self.u_on_newpos(at);
         self.place_steed_with_hero();
         self.earth_sense(events);
@@ -398,10 +406,8 @@ impl SimulationWorld {
             self.seemimic(mon, events);
         }
         let mc = self.arena.actors[mon].coord;
-        let cc = (
-            mc.x as isize + (dx * range) as isize,
-            mc.y as isize + (dy * range) as isize,
-        );
+        let end = |from, d: i32| from as isize + (d * range) as isize;
+        let cc = (end(mc.x, dx), end(mc.y, dy));
         self.walk_path(mc, cc, |w, x, y| w.mhurtle_step(mon, x, y, events));
         // a trap on the way may have taken it off the level
         let landed = self.arena.actors.get(mon).filter(|m| !m.is_dead);
@@ -477,11 +483,8 @@ impl SimulationWorld {
         let stony = self.mdat(mon).is_some_and(touch_petrifies);
         if stony && !self.hero_body_armored() {
             // "{your,a} hurtling cockatrice" w/o assigned name
-            let article = if self.arena.actors[mon].is_tame {
-                Article::Your
-            } else {
-                Article::A
-            };
+            let tame = self.arena.actors[mon].is_tame;
+            let article = if tame { Article::Your } else { Article::A };
             let suppress = EXACT_NAME | SUPPRESS_NAME;
             let who = x_monnam(
                 &view,

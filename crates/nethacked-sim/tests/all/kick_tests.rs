@@ -7,7 +7,7 @@ use nethacked_core::ActionAst;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
 use nethacked_sim::progress::{A_CON, A_DEX, A_STR};
 use nethacked_sim::{GameEvent, SimulationWorld};
-use nethacked_types::{Coord, DoorState, Locale, Tile, TrapType};
+use nethacked_types::{Alignment, Coord, DoorState, Locale, Tile, TrapType};
 use rand::SeedableRng;
 
 #[path = "support/one_hero.rs"]
@@ -303,7 +303,25 @@ fn some_heroes_cannot_kick() {
     assert_eq!(said, ["You have nothing to brace yourself against."]);
 }
 
-/// A monster, a tree and an altar wait for their rules: no time passes.
+/// C kick_nondoor (dokick.c:1065): the god of an altar minds a kick at it.
+#[test]
+fn a_kicked_altar_has_an_angry_god() {
+    let mut w = strong(11);
+    let (align, shrine, sanctum) = (Alignment::Chaotic, false, false);
+    w.level.set_tile(
+        EAST,
+        Tile::Altar {
+            align,
+            shrine,
+            sanctum,
+        },
+    );
+    let said = kick(&mut w, EAST);
+    assert!(has(&said, "You kick the altar."), "{said:?}");
+    assert!(has(&said, "\"Thou shalt pay, infidel!\""), "{said:?}");
+}
+
+/// A monster and a tree wait for their rules: no time passes.
 #[test]
 fn what_is_not_built_yet_says_so() {
     let mut w = strong(11);

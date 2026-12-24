@@ -140,7 +140,7 @@ fn a_fainting_hero_falls_on_the_corpse_she_wields() {
         w.hero_props.get_mut(Prop::Levitation).intrinsic = 50 * u32::from(levitates);
         w.player_nutrition = -1;
         let mut events = Vec::new();
-        w.newuhs(3, true, &mut events); // from Weak
+        w.newuhs(true, &mut events);
         let touched = "Falling, you touch the cockatrice corpse.";
         assert_eq!(said(&events).contains(&touched), stoned, "{events:?}");
         let how = w.game_end().map(|end| end.how);

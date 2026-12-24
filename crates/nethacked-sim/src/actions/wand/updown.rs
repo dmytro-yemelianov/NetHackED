@@ -49,7 +49,7 @@ impl SimulationWorld {
             let here = self.hero_coord();
             let top = self.arena.items_at_floor(here).first().copied();
             if top.is_some_and(|otmp| self.bhito(otmp, obj, events) != 0) {
-                self.plight.uundetected = !self.arena.items_at_floor(here).is_empty();
+                self.hideunder(self.player_id, events);
                 disclose = true;
             }
         }
@@ -249,7 +249,7 @@ impl SimulationWorld {
             say(events, &Messages::blood_drips(face, loc));
         } else if self.arena.items_at_floor(at).is_empty() {
             // only if there wasn't an engraving affected here
-            let e = self.level.engravings.get(&at);
+            let e = self.engr_at(at);
             if e.is_some_and(|e| e.medium == EngravingMedium::Carved) {
                 return;
             }

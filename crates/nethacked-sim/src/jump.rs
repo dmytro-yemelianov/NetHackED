@@ -64,7 +64,7 @@ enum Start {
 
 impl SimulationWorld {
     /// C `dojump()`, the command: whether it took time.
-    // C: apply.c dojump
+    // C: apply.c dojump, jump
     pub(crate) fn dojump(&mut self, events: &mut Vec<GameEvent>) -> bool {
         // attempt "jumping" spell if hero has no innate jumping ability
         let known = self.known_spell(K::SPE_JUMPING);

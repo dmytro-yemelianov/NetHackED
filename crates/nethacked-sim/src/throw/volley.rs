@@ -171,7 +171,7 @@ impl SimulationWorld {
             part
         } else {
             if self.owornmask(stack).bits() != 0 {
-                self.remove_worn_item(stack, events);
+                self.remove_worn_item(stack, false, events);
             }
             stack
         };

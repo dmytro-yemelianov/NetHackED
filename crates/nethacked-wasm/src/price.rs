@@ -101,15 +101,13 @@ struct Shop {
     keeper: ActorId,
 }
 
-/// A nutrition that makes the engine's hunger state the one named.
+/// Makes the engine's hunger state the one named, with a nutrition of it.
 fn feed(world: &mut SimulationWorld, hunger: &str) -> Result<(), String> {
-    let found = (-1000..=5000).find(|&n| {
-        world.player_nutrition = n;
-        format!("{:?}", world.hunger_state()).eq_ignore_ascii_case(hunger)
-    });
-    found
-        .map(drop)
-        .ok_or_else(|| format!("unknown hunger '{hunger}'"))
+    let state = |n: i32| nethacked_core::hunger_of_nutrition(n, 10);
+    let found = (-1000..=5000).find(|&n| format!("{:?}", state(n)).eq_ignore_ascii_case(hunger));
+    let n = found.ok_or_else(|| format!("unknown hunger '{hunger}'"))?;
+    (world.player_nutrition, world.uhs) = (n, state(n));
+    Ok(())
 }
 
 fn dress(world: &mut SimulationWorld, kind: K, mask: WornMask) {

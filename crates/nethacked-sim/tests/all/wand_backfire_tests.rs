@@ -373,6 +373,7 @@ fn f_b1_pre_04_fatal_backfire_stops_before_retirement_exercise_and_time() {
     // (Rust state before any death processing; C end.c:1157 is held H8).
     let mut charged = pre.arena.items[id].clone();
     charged.enchantment = 0;
+    charged.obj.in_use = true; // backfire, in case losehp() is fatal
     assert_eq!(w.arena.items.get(id), Some(&charged));
     assert_eq!(w.worn(), pre.worn());
     assert_eq!(w.object_timers, pre.object_timers);
@@ -773,6 +774,7 @@ fn f09_zero_cursed_fatal_backfire_stops_before_retirement_exercise_and_time() {
     // The wrested (-1) record is still carried: no retirement or dust.
     let mut wrested = pre.arena.items[id].clone();
     wrested.enchantment = -1;
+    wrested.obj.in_use = true;
     assert_eq!(w.arena.items.get(id), Some(&wrested));
     assert_eq!(w.progress, pre.progress);
     assert_eq!(

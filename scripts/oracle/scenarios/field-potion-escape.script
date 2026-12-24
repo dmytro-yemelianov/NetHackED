@@ -1,0 +1,18 @@
+; field-potion-escape: a blessed potion of polymorph, and she types no kind
+@turns
+@magic
+@want Never mind
+yn-default n
+setup
+identify
+key P
+yn a
+yn l
+probe
+log on
+key q
+yn b
+line 
+repeat 3 key s
+log off
+probe

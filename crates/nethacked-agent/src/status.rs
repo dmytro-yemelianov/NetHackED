@@ -228,18 +228,15 @@ fn grabbed(w: &SimulationWorld) -> bool {
         .is_some_and(|d| d.glyph == ';')
 }
 
-/// C `hu_stat[u.uhs]`, unless not hungry; `FAINTED` while the hero lies
-/// fainted from hunger (C eat.c `is_fainted`).
+/// C `hu_stat[u.uhs]`, unless not hungry.
 fn hunger(w: &SimulationWorld) -> Option<&'static str> {
-    if w.fainted() {
-        return Some("Fainted");
-    }
     Some(match w.hunger_state() {
         HungerState::Satiated => "Satiated",
         HungerState::Normal => return None,
         HungerState::Hungry => "Hungry",
         HungerState::Weak => "Weak",
         HungerState::Fainting => "Fainting",
+        HungerState::Fainted => "Fainted",
         HungerState::Starved => "Starved",
     })
 }

@@ -81,7 +81,7 @@ impl SimulationWorld {
         self.spelleffects_aimed(otyp, aim, force, events)
     }
 
-    // C: part of spell.c spelleffects
+    // C: spell.c spelleffects
     fn spelleffects_aimed(
         &mut self,
         otyp: K,
@@ -268,7 +268,7 @@ impl SimulationWorld {
     }
 
     /// The spell of `book` strikes its caster.
-    // C: part of spell.c spelleffects
+    // C: spell.c spelleffects
     pub(super) fn cast_at_herself(&mut self, book: ItemId, events: &mut Vec<GameEvent>) {
         let physical = self.otyp(book) == Some(K::SPE_FORCE_BOLT);
         let mut damage = self.zapyourself(book, true, events);

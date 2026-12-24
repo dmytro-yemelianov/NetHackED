@@ -56,8 +56,8 @@ pub use energy::{SchedulerState, StepAction, NORMAL_SPEED};
 pub use engraving::{is_elbereth_ward_active, onscary_exempt, Engraving, EngravingMedium};
 pub use grid::{Alignment, Coord, DoorState, Tile, COLNO, ROWNO};
 pub use inventory::{
-    calculate_encumbrance, encumbrance_tier, mbag_explodes, weight_cap, BagCheckItem, BagCheckKind,
-    EncumbranceTier, Item, ItemKind,
+    calculate_encumbrance, encumbrance_tier, form_weight_cap, mbag_explodes, weight_cap,
+    BagCheckItem, BagCheckKind, EncumbranceTier, Item, ItemKind,
 };
 pub use inventory_interaction::{
     buy_factor, buy_price, dilute_potion, dunce_or_tourist_surcharge, oid_price_adjustment,

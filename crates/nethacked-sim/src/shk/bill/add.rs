@@ -276,8 +276,8 @@ impl SimulationWorld {
         self.cancel_object_timers(ObjectTimerTarget::Active(obj));
         self.arena.items[obj].location = ItemLocation::Limbo;
         self.level.billobjs.insert(0, obj);
-        self.arena.items[obj].obj.bypass = false;
-        // not modelled: in_use, which the engine has not (M8)
+        let o = &mut self.arena.items[obj].obj;
+        (o.in_use, o.bypass) = (false, false);
     }
 
     /// C `bill_box_content(obj, ininv, dummy, shkp)`: what is in `obj`

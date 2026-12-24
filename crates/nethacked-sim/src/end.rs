@@ -420,6 +420,7 @@ impl SimulationWorld {
         if how < EndHow::Genocided && self.launch_in_progress() {
             self.force_launch_placement(ev);
         }
+        self.limbo_bc_to_floor(ev);
         let deepest = self.deepest_level();
         let umoney = i64::from(self.player_gold) + self.hidden_gold(true);
         let gain = umoney - i64::from(self.ending.umoney0);

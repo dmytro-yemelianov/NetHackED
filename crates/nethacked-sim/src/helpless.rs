@@ -1,9 +1,10 @@
 //! What C keeps beside a negative `gm.multi`: the line the hero comes round
 //! with (`gn.nomovemsg`), why she is helpless (`gm.multi_reason`) and what
-//! runs when it ends (`ga.afternmv`, here only eat.c `unfaint`). C: hack.c
+//! runs when it ends (`ga.afternmv`, `_on` and `_off` of armor aside). C: hack.c
 //! nomul, unmul; end.c savelife; eat.c newuhs, unfaint, is_fainted.
 
 use nethacked_arena::ActorId;
+use nethacked_core::HungerState;
 use nethacked_i18n::grammar::s_suffix;
 use nethacked_i18n::monnam::{
     x_monnam, Article, SUPPRESS_HALLUCINATION, SUPPRESS_INVISIBLE, SUPPRESS_IT, SUPPRESS_NAME,
@@ -56,6 +57,8 @@ pub enum AfterNmv {
     Eatmdone,
     /// eat.c `Finish_digestion`.
     FinishDigestion,
+    /// eat.c `unfaint`.
+    Unfaint,
     /// timeout.c `Hear_again`.
     HearAgain,
 }
@@ -120,6 +123,8 @@ pub enum MultiReason {
     OpeningAContainer,
     /// pickup.c tipcontainer_checks, a trapped box.
     TippingAContainer,
+    /// hack.c domove_core, the ball coming after her.
+    DraggingAnIronBall,
     /// dothrow.c hurtle.
     MovingThroughTheAir,
     /// apply.c jump.
@@ -167,6 +172,7 @@ impl MultiReason {
             MultiReason::FrozenByATrap => "frozen by a trap",
             MultiReason::OpeningAContainer => "opening a container",
             MultiReason::TippingAContainer => "tipping a container",
+            MultiReason::DraggingAnIronBall => "dragging an iron ball",
             MultiReason::MovingThroughTheAir => "moving through the air",
             MultiReason::JumpingAround => "jumping around",
             MultiReason::GettingStoned => "getting stoned",
@@ -186,7 +192,7 @@ impl SimulationWorld {
     /// FAINTED`) and has not come round yet.
     // C: eat.c is_fainted
     pub fn fainted(&self) -> bool {
-        self.moveloop.fainted
+        self.uhs == HungerState::Fainted
     }
 
     /// C `gm.multi_reason` while the hero is helpless, when the engine
@@ -305,7 +311,7 @@ impl SimulationWorld {
     /// coming to as nomovemsg tells) or fainted.
     // C: trap.c unconscious; eat.c is_fainted
     pub(crate) fn unaware(&self) -> bool {
-        let fainted = self.hero.afflictions.transient.helpless > 0 && self.moveloop.fainted;
+        let fainted = self.hero.afflictions.transient.helpless > 0 && self.fainted();
         self.unconscious() || fainted
     }
 
@@ -354,8 +360,6 @@ impl SimulationWorld {
             self.run_after(after, events);
         } else if self.theft_afternmv(events) {
             // C afternmv = stealarm or unstolenarm (steal.c), the last one set
-        } else if self.moveloop.fainted {
-            self.unfaint(events);
         } else if let Some(d) = dressing {
             self.run_afternmv(d, events);
         }
@@ -363,6 +367,7 @@ impl SimulationWorld {
 
     fn run_after(&mut self, after: AfterNmv, events: &mut Vec<GameEvent>) {
         match after {
+            AfterNmv::Unfaint => self.unfaint(events),
             AfterNmv::HearAgain => self.hear_again(events),
             AfterNmv::PrayerDone => self.prayer_done(events),
             // not ported: eatmdone and Finish_digestion (M7); neither is set
@@ -375,7 +380,7 @@ impl SimulationWorld {
     // C: eat.c unfaint
     fn unfaint(&mut self, events: &mut Vec<GameEvent>) {
         self.hear_again(events);
-        self.moveloop.fainted = false;
+        self.uhs = self.uhs.max(HungerState::Fainting); // C counts the other way
         self.stop_occupation(events);
     }
 

@@ -10,6 +10,7 @@ use nethacked_i18n::Messages;
 use super::sgn;
 use crate::attributes::Attr;
 use crate::events::GameEvent;
+use crate::helpless::AfterNmv;
 use crate::makemon::STRAT_APPEARMSG;
 use crate::monmove::RLOC_MSG;
 use crate::peace::alignment_type;
@@ -227,10 +228,9 @@ impl SimulationWorld {
     }
 
     /// C `reset_faint()`: a fainted hero comes round now.
-    // C's test is afternmv == unfaint, which u.uhs == FAINTED sets
     // C: eat.c reset_faint
     pub(crate) fn reset_faint(&mut self, events: &mut Vec<GameEvent>) {
-        if self.fainted() {
+        if self.moveloop.afternmv == Some(AfterNmv::Unfaint) {
             self.unmul(Messages::you_revive(self.locale), events);
         }
     }
