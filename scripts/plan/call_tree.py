@@ -566,6 +566,8 @@ class Tree:
         for _, own, _ in self.r.markers.get(k, ()):
             if own:
                 o = self.norm_owner(own)
+                if self.unplaced(own):
+                    continue
                 if o.startswith(self.plan_label) or self.live(o):
                     return o  # a closed card's or a fixed row's marker owns nothing
         if k[1] in self.named:
@@ -575,11 +577,16 @@ class Tree:
         m = self.ms.get(k[0])
         if m in ("ui",):
             return "interface"
-        if m and m != "done":
+        if m and m != "done" and not self.unplaced(m):
             return m
         if self.r.markers.get(k):
             return None  # a marker without owner
         return None
+
+    def unplaced(self, own):
+        """A milestone cut in parts, named as a whole while the plan of one part runs, owns nothing: some part's
+        card has to (2026-12-24, M7a's review: `in_trouble` and `dopray` stood under `pray.c` = M7, on no card)."""
+        return own in WHOLE and self.plan_label != own and self.plan_label.startswith(own)
 
     def norm_owner(self, own):
         """A marker's owner as the plan reads it. A card is this plan's only when the marker names the plan's

@@ -337,7 +337,7 @@ impl SimulationWorld {
     }
 
     /// C `uchangealign(newalign, A_CG_HELM_ON or A_CG_HELM_OFF)`.
-    // C: attrib.c uchangealign
+    // C: part of uchangealign (attrib.c)
     fn uchangealign_helm(&mut self, new: Alignment, on: bool, events: &mut Vec<GameEvent>) {
         let old = self.hero_alignment();
         self.divine_protection = 0;

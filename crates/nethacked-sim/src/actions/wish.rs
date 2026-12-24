@@ -115,7 +115,7 @@ impl SimulationWorld {
 
     /// The zap of a wand of wishing, its charge spent: a hero out of luck
     /// gets no wish and learns nothing.
-    // C: zap.c zapnodir
+    // C: part of zapnodir (zap.c)
     pub(super) fn zap_wishing(&mut self, wand: ItemId, events: &mut Vec<GameEvent>) {
         if self.player_luck + (self.rn2(5) as i32) < 0 {
             say(events, Messages::unfortunately_nothing(self.locale));

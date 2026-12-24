@@ -63,7 +63,7 @@ impl Ruleset {
             .and_then(canonical_artifact_id)
     }
 
-    /// C artifact.c:172 mk_artifact(obj,A_NONE,99,TRUE), in extracted C order.
+    /// C: part of mk_artifact (artifact.c:172), for (obj, A_NONE, 99, TRUE), in extracted C order.
     pub fn make_existing_artifact(
         &self,
         item: &mut ItemRecord,

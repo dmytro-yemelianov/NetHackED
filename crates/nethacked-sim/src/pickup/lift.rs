@@ -63,7 +63,7 @@ impl SimulationWorld {
 
     /// The load's part of C `spelleffects_check` (spell.c:1279): too loaded,
     /// her concentration falters, and the turn is spent (`ECMD_TIME`).
-    // C: spell.c spelleffects_check
+    // C: part of spelleffects_check (spell.c)
     pub(crate) fn concentration_falters(&mut self, events: &mut Vec<GameEvent>) -> bool {
         let line = Messages::concentration_falters(self.locale);
         let falters = self.check_capacity_saying(line, events);

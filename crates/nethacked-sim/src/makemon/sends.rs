@@ -9,11 +9,11 @@ use crate::mon_types::MmFlags;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    /// C `do_genocide(0)` after its question: a cursed scroll sends in four
+    /// `do_genocide(0)` of C after its question: a cursed scroll sends in four
     /// to six of `species`, each with its company.
     // not modelled: the question itself, and what a hallucinating hero reads
     // in place of the name (M7)
-    // C: read.c do_genocide
+    // C: part of do_genocide (read.c)
     pub(crate) fn reverse_genocide(&mut self, species: Mndx, events: &mut Vec<GameEvent>) {
         let census = self.fmon().len();
         let def = &self.ruleset.monsters[species];

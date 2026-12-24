@@ -24,7 +24,7 @@ impl SimulationWorld {
     /// `zapyourself` with a wand of opening or locking: the trap that holds
     /// her lets go, or the one under her closes on her.
     // not modelled: release_hold, unpunish and boxlock_invent (M7)
-    // C: zap.c zapyourself
+    // C: part of zapyourself (zap.c)
     pub(crate) fn zap_opens_or_locks_hero(&mut self, wand: ItemId, events: &mut Vec<GameEvent>) {
         let (me, held) = (self.player_id, self.plight.utrap != 0);
         let mut learn_it = false;
@@ -48,7 +48,7 @@ impl SimulationWorld {
     /// `zapyourself` with a fire or a frost horn: the damage she takes, not
     /// dealt yet.
     // not modelled: ugolemeffects (M7); shieldeff, a display effect (M8)
-    // C: zap.c zapyourself
+    // C: part of zapyourself (zap.c)
     pub(crate) fn zap_horn_at_hero(&mut self, horn: ItemId, events: &mut Vec<GameEvent>) -> i32 {
         let (me, cold) = (self.player_id, self.otyp(horn) == Some(K::FROST_HORN));
         let orig_dmg = self.d(12, 6) as i32;
