@@ -1,12 +1,9 @@
 //! M6c W1: the Planes of Water, Air and Fire: the replays of their traces, and a saved bubble.
 
 use nethacked_arena::DLevel;
-use nethacked_dungeon::Bubble;
-use nethacked_sim::oracle::{self, replay_turns_from, world_from_trace, Trace};
+use nethacked_sim::oracle::{self, replay_turns_from, world_from_trace};
 use nethacked_sim::{ActionAst, SimulationWorld};
 use nethacked_types::{BranchId, Tile};
-
-use crate::oracle_endgame::bubbles_of;
 
 /// Puts the world on the plane of the trace, which the loader takes for a level of the main
 /// dungeon.
@@ -22,43 +19,17 @@ fn on_its_plane(w: &mut SimulationWorld, plane: usize) {
     w.moveloop.debug_hunger = true; // the scenes run with hunger=off
 }
 
-/// The world gets the bubbles of the trace's first `level bubbles` line, which the loader skips.
-fn with_bubbles(w: &mut SimulationWorld, t: &Trace) {
-    let Some(first) = bubbles_of(t).into_iter().next() else {
-        return;
-    };
-    w.water.up = first.up;
-    w.level.bubbles = first
-        .list
-        .into_iter()
-        .map(|b| {
-            let rows = b.rows.iter().map(|&r| r as u8);
-            Bubble {
-                x: b.at.0 as i32,
-                y: b.at.1 as i32,
-                dx: b.drift.0 as i32,
-                dy: b.drift.1 as i32,
-                bm: [b.width as u8, b.rows.len() as u8]
-                    .into_iter()
-                    .chain(rows)
-                    .collect(),
-            }
-        })
-        .collect();
-}
-
 fn replayed(name: &str, plane: usize, warned_on_arrival: bool) -> oracle::TurnReport {
     let t = oracle::load(name);
     replay_turns_from(&t, |w| {
         on_its_plane(w, plane);
-        with_bubbles(w, &t);
         if warned_on_arrival {
             w.water.clog_msgmv = w.scheduler.turn; // C's static msgmv
         }
     })
 }
 
-// C: mkmaze.c movebubbles, fumaroles; timeout.c do_storms; hack.c air_turbulence
+// C: mkmaze.c movebubbles, fumaroles; do.c goto_level; timeout.c do_storms; hack.c air_turbulence
 #[test]
 fn the_traces_of_the_planes_agree() {
     for (name, plane, commands) in [
@@ -66,6 +37,7 @@ fn the_traces_of_the_planes_agree() {
         ("pl-fire", 3, 20),
         ("pl-water", 2, 20),
         ("pl-water-full", 2, 4),
+        ("end-portal-air", 4, 2),
     ] {
         let r = replayed(name, plane, name == "pl-water-full");
         let done = (r.agreed, r.played, r.difference, r.stopped);
@@ -87,7 +59,7 @@ fn a_full_plane_feels_besieged_once() {
     );
 }
 
-/// The hero stays in her bubble, whatever way it goes, and nothing on the floor is lost; a game
+/// The hero stays in her bubble, whatever way it goes, and no thing is lost; a game
 /// saved between two moves goes on the same.
 // C: mkmaze.c movebubbles, save_waterlevel, restore_waterlevel
 #[test]
@@ -95,7 +67,6 @@ fn a_bubble_carries_the_hero_and_a_saved_one_goes_on() {
     let t = oracle::load("pl-water");
     let mut w = world_from_trace(&t);
     on_its_plane(&mut w, 2);
-    with_bubbles(&mut w, &t);
     let monsters: Vec<_> = w
         .arena
         .actors
@@ -105,12 +76,13 @@ fn a_bubble_carries_the_hero_and_a_saved_one_goes_on() {
     for m in monsters {
         w.arena.actors.remove(m);
     }
-    let from = w.level.bubbles.clone();
+    let (from, things) = (w.level.bubbles.clone(), w.arena.items.len());
     for _ in 0..10 {
         w.step_player_action(ActionAst::Wait);
         assert_eq!(*w.level.get_tile(w.hero_coord()), Tile::Air);
     }
     assert_ne!(w.level.bubbles, from);
+    assert_eq!(w.arena.items.len(), things);
     let saved = w.to_save_json().unwrap();
     let rules = (w.ruleset.clone(), w.ruleset_ref.clone());
     let mut again = SimulationWorld::from_save_json(&saved, rules.0, &rules.1).unwrap();
