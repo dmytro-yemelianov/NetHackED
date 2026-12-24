@@ -218,6 +218,39 @@ fn a_magic_horn_without_a_direction_spends_its_charge_and_the_turn() {
     assert!(w.scheduler.turn > turn);
 }
 
+// C: zap.c:2752-2792 zapyourself's horns
+#[test]
+fn a_horn_at_herself_hurts_only_who_does_not_resist() {
+    let cases = [
+        (
+            K::FIRE_HORN,
+            Prop::FireRes,
+            "You feel rather warm.",
+            "You've set yourself afire!",
+        ),
+        (
+            K::FROST_HORN,
+            Prop::ColdRes,
+            "You feel a little chill.",
+            "You imitate a popsicle!",
+        ),
+    ];
+    for (kind, prop, warm, hurt) in cases {
+        for (resists, line) in [(true, warm), (false, hurt)] {
+            let (mut w, _) = player(1, 1, kind, 3);
+            // the Valkyrie's own cold resistance is not wanted here
+            w.hero_props.get_mut(prop).intrinsic = 0;
+            if resists {
+                walk::grant(&mut w, prop);
+            }
+            let lines = play(&mut w, &[Reply::Yes, typed(".")]);
+            assert!(lines.iter().any(|l| l == line), "{lines:?}");
+            let hp = w.arena.actors[w.player_id].hp;
+            assert_eq!(hp == 500, resists, "{hp}");
+        }
+    }
+}
+
 // C: music.c charm_snakes, calm_nymphs
 #[test]
 fn wooden_instruments_calm_snakes_and_nymphs() {
@@ -271,6 +304,21 @@ fn an_earthquake_swallows_what_stands_there_but_no_high_altar() {
         state: DoorState::NoDoor,
         trapped: false,
     };
+    let (looted, warned, blessed) = (false, false, false);
+    let (pudding, dishwasher, ring) = (false, false, false);
+    let (disturbed, empty) = (false, false);
+    #[rustfmt::skip]
+    let stands = [
+        (Tile::Fountain { looted, warned, blessed }, "The fountain falls into a chasm."),
+        (Tile::Sink { pudding, dishwasher, ring }, "The kitchen sink falls into a chasm."),
+        (Tile::Grave { disturbed, empty }, "The headstone topples into a chasm."),
+        (Tile::Throne { looted }, "The throne falls into a chasm."),
+    ];
+    for (tile, line) in stands {
+        let (w, lines) = quake(|w| w.level.set_tile(beside, tile.clone())).unwrap();
+        assert!(lines.iter().any(|m| m == line), "{lines:?}");
+        assert_eq!(*w.level.get_tile(beside), Tile::Room);
+    }
     for (tile, line) in [
         (altar(false), Some("The lawful altar falls into a chasm.")),
         (Tile::SecretCorr, Some("A secret corridor is revealed.")),
