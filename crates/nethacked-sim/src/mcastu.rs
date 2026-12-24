@@ -297,6 +297,7 @@ impl SimulationWorld {
                     self.unbless(otmp);
                 } else {
                     self.curse(otmp);
+                    self.book_cursed(otmp, events);
                 }
             }
             // not modelled: update_inventory, frontends draw every step

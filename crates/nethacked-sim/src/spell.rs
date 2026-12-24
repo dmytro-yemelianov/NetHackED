@@ -1,6 +1,7 @@
 //! The hero's spells: C spell.c's book `spl_book`, its menu order, the book
 //! being read and the clock of the protection spell.
 
+pub(crate) mod study;
 mod time;
 
 use nethacked_arena::ItemId;
@@ -114,6 +115,12 @@ impl SimulationWorld {
             sp_lev,
             sp_know: KEEN,
         });
+    }
+
+    /// C `spell_idx(otyp)`: where the spell stands in the book.
+    // C: spell.c spell_idx
+    pub(crate) fn spell_idx(&self, otyp: ItemKindId) -> Option<usize> {
+        self.spells.spl_book.iter().position(|s| s.sp_id == otyp)
     }
 
     /// What the hero knows of the spell of spellbook `otyp`.

@@ -229,8 +229,9 @@ impl SimulationWorld {
             Some(Occupation::Digging { .. }) => self.dig(&mut events),
             Some(Occupation::PickingLock(_)) => self.picklock(&mut events),
             Some(Occupation::ForcingLock) => self.forcelock(&mut events),
-            // not ported: learn (S1), opentin (M7), engrave (G1); none is started
-            Some(Occupation::Studying | Occupation::OpeningTin | Occupation::Engraving) => false,
+            Some(Occupation::Studying) => self.learn(&mut events),
+            // not ported: opentin (M7), engrave (G1); none is started
+            Some(Occupation::OpeningTin | Occupation::Engraving) => false,
             None => false,
         };
         if !going {

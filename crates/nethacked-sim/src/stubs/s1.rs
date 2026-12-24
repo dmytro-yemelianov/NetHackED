@@ -1,6 +1,5 @@
 //! The stubs that card S1 of M7 ports (the plan's Stubs table).
 
-use nethacked_arena::ItemId;
 use nethacked_data::ItemKindId;
 
 use crate::events::GameEvent;
@@ -8,23 +7,6 @@ use crate::world::SimulationWorld;
 
 #[allow(dead_code, clippy::ptr_arg)] // each stub is called by the port of its C caller, and writes lines
 impl SimulationWorld {
-    // C: spell.c:343 book_cursed
-    // not ported: book_cursed (S1)
-    pub(crate) fn book_cursed(&mut self, _book: ItemId, _events: &mut Vec<GameEvent>) {
-        self.entered_stub("book_cursed");
-    }
-
-    // C: spell.c:189 confused_book
-    // not ported: confused_book (S1)
-    pub(crate) fn confused_book(
-        &mut self,
-        _spellbook: ItemId,
-        _events: &mut Vec<GameEvent>,
-    ) -> bool {
-        self.entered_stub("confused_book");
-        false
-    }
-
     // C: do.c:2408 legs_in_no_shape
     // not ported: legs_in_no_shape (S1)
     pub(crate) fn legs_in_no_shape(

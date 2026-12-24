@@ -36,8 +36,9 @@ impl SimulationWorld {
         if self.uwep() == Some(id) && self.bimanual(Some(id)) {
             self.worn.reset_remarm();
         }
-        // not modelled: drop_uswapwep in two-weapon combat, set_moreluck of a
-        // carried luck item and book_cursed of a book being read (M7)
+        // not modelled: drop_uswapwep in two-weapon combat and set_moreluck of
+        // a carried luck item (M7). book_cursed is rndcurse's: nothing else
+        // curses her pack while she reads
         // some cursed items need immediate updating
         match self.otyp(id) {
             Some(K::BAG_OF_HOLDING) => self.set_own_weight(id),

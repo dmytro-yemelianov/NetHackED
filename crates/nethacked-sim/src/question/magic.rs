@@ -184,6 +184,9 @@ impl SimulationWorld {
                     self.stinking_cloud_at(row.item, at, &mut events);
                 }
             }
+            MagicAsk::RefreshSpell { .. } | MagicAsk::DifficultBook { .. } => {
+                self.answer_study(&q.ask, reply == Reply::Yes, &mut events);
+            }
             _ => {}
         }
         if q.spent >= NORMAL_SPEED {

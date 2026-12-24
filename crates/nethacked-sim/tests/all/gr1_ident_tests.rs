@@ -3,6 +3,7 @@
 //! type the hero does not know, and what they teach.
 
 use nethacked_arena::{ItemId, ItemLocation};
+use nethacked_core::Reply;
 use nethacked_data::{ItemKindId as K, Prop};
 use nethacked_sim::{ActionAst, Attr, Buc, Coord, Direction, SimulationWorld, WornMask};
 
@@ -462,6 +463,7 @@ fn an_overcharged_wand_explodes_by_its_look() {
 #[test]
 fn studying_a_spellbook_discovers_it() {
     let mut w = hero();
+    w.moveloop.debug_mongen = true; // nobody comes to stop her
     let begin = "You begin to memorize the runes.";
     // a blessed book is never too hard (hard_book_tests.rs)
     let book = carry(&mut w, K::SPE_FORCE_BOLT, Buc::Blessed);
@@ -477,10 +479,10 @@ fn studying_a_spellbook_discovers_it() {
     assert!(w.oc_name_known(K::SPE_HEALING));
 
     // she knows it, and is told so; the type is known now
-    let lines = read(&mut w, book);
     let known = "You know \"force bolt\" quite well already.";
     let keener = "Your knowledge of \"force bolt\" is keener.";
-    assert_eq!(lines, [known, begin, keener]);
+    assert_eq!(read(&mut w, book), [known]);
+    assert_eq!(act(&mut w, ActionAst::Answer(Reply::Yes)), [begin, keener]);
     w.spells.spl_book[0].sp_know = 0; // long forgotten
     let restored = "Your knowledge of \"force bolt\" is restored.";
     assert_eq!(read(&mut w, book), [begin, restored]);

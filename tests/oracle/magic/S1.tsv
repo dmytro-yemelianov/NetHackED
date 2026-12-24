@@ -1,5 +1,5 @@
 jump-by-key	stub dojump	0
-jump-held	differs Hero	0
+jump-held	stub dojump	8
 jump-knight	stub dojump	0
 jump-none	stub dojump	0
 jump-obstacle	stub spelleffects	0
@@ -11,8 +11,8 @@ jump-spell	stub spelleffects	0
 jump-steed	stub dojump	0
 jump-trapped-bear	stub spelleffects	0
 jump-trapped-down	stub spelleffects	0
-jump-trapped-inplace-01	differs Hero	0
-jump-trapped-inplace-02	differs Hero	0
+jump-trapped-inplace-01	stub spelleffects	1
+jump-trapped-inplace-02	stub spelleffects	1
 jump-trapped-pit	stub spelleffects	0
 jump-trapped-web	stub spelleffects	0
 spell-amulet	differs Draw	0
@@ -48,16 +48,16 @@ spell-fireball-self	stub spelleffects	0
 spell-fireball-skilled	stub spelleffects	0
 spell-healing-skilled	differs Draw	0
 spell-hungry-cast	stub spelleffects	0
-spell-learn	differs Draw	0
-spell-learn-blank	differs Hero	0
-spell-learn-confused	differs Draw	0
-spell-learn-cursed	differs Hero	0
-spell-learn-dull	differs Draw	0
-spell-learn-faint	differs Draw	0
-spell-learn-faint-new	differs Draw	0
-spell-learn-hard	differs Draw	0
-spell-learn-lenses	differs Draw	0
-spell-learn-novel	differs Draw	0
+spell-learn	whole	13
+spell-learn-blank	whole	2
+spell-learn-confused	whole	18
+spell-learn-cursed	whole	18
+spell-learn-dull	whole	24
+spell-learn-faint	whole	4
+spell-learn-faint-new	whole	4
+spell-learn-hard	whole	7
+spell-learn-lenses	whole	9
+spell-learn-novel	stub read_tribute	0
 spell-menu	stub dovspell	0
 spell-nodir	stub spelleffects	0
 spell-nodir-skilled	stub spelleffects	0
@@ -65,7 +65,7 @@ spell-protection	stub spelleffects	0
 spell-protection-expert	stub spelleffects	0
 spell-refuse-energy	stub spelleffects	0
 spell-refuse-hungry	differs Draw	0
-spell-refuse-load	differs Hero	0
+spell-refuse-load	whole	2
 spell-refuse-strength	differs Draw	0
 spell-reject-mute	stub docast	0
 spell-reject-stunned	stub docast	0
