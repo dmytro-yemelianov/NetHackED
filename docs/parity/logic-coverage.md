@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1294 | 754 |
+| all | 5081 | 1664 | 1294 | 755 |
 
 ## By area
 
@@ -18,7 +18,7 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 150 | 99 |
 | hero | 229 | 90 | 64 | 24 |
 | interface | 1616 | 233 | 79 | 42 |
-| items | 1303 | 541 | 418 | 225 |
+| items | 1303 | 541 | 418 | 226 |
 | levelgen | 572 | 125 | 115 | 37 |
 | monsters | 462 | 184 | 175 | 137 |
 | world | 648 | 322 | 293 | 190 |
@@ -156,7 +156,7 @@ Referenced is not the same as ported exactly.
 | worm.c | combat | 27 | 3 | 3 | 3 |
 | worn.c | items | 27 | 3 | 3 | 3 |
 | write.c | items | 4 | 1 | 1 | 1 |
-| zap.c | items | 85 | 53 | 53 | 26 |
+| zap.c | items | 85 | 53 | 53 | 27 |
 
 ## Regex-fallback files
 

@@ -1,7 +1,8 @@
 //! M7a Y1: the hit points of a form, and what ends one (GR28-1, 3 to 6).
 
-use nethacked_data::MonsterSpeciesId as M;
-use nethacked_sim::{ActionAst, SimulationWorld, Tile};
+use nethacked_data::props::intrinsic::FROMOUTSIDE;
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
+use nethacked_sim::{ActionAst, Buc, Coord, Direction, SimulationWorld, Tile};
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
 
@@ -11,7 +12,9 @@ mod one_hero;
 #[allow(dead_code)]
 #[path = "support/pack_hero.rs"]
 mod pack_hero;
-use pack_hero::{act, hero};
+use pack_hero::{act, carry_spe, hero, lines};
+
+use crate::by_zap_tests::zap;
 
 /// A hero of 45 (50) hit points of her own in the form of `pm`, whose `hp`
 /// the player actor holds; she was last hit at 10 of them.
@@ -57,4 +60,38 @@ fn a_throne_heals_a_form_from_the_points_it_has() {
         better.then(|| form_hp(&w))
     });
     assert_eq!(healed, Some((44, 44)));
+}
+
+/// The hero in the form of `pm`, Unchanging.
+fn stuck_in(pm: M) -> SimulationWorld {
+    let mut w = in_form(pm, (30, 40));
+    w.hero_props.get_mut(Prop::Unchanging).intrinsic = FROMOUTSIDE;
+    w
+}
+
+/// She zaps herself with a wand of cancellation.
+fn cancels_herself(w: &mut SimulationWorld) -> Vec<String> {
+    let wand = carry_spe(w, K::WAN_CANCELLATION, Buc::Uncursed, 5);
+    lines(&zap(w, wand, Direction::None))
+}
+
+// C: zap.c cancel_monst, polyself.c rehumanize
+#[test]
+fn a_cancelled_clay_golem_dies_unchanging() {
+    let mut w = stuck_in(M::CLAY_GOLEM);
+    let said = cancels_herself(&mut w);
+    assert!(w.ending.game.is_some() && w.hero.upolyd(), "{said:?}");
+    let mut w = stuck_in(M::TROLL);
+    let said = cancels_herself(&mut w);
+    let cools = "Your amulet grows hot for a moment, then cools.";
+    assert!(said.iter().any(|l| l == cools), "{said:?}");
+    assert!(w.ending.game.is_none() && w.hero.upolyd());
+}
+
+// C: hack.c domove_fight_empty, polyself.c rehumanize
+#[test]
+fn a_form_that_explodes_at_nothing_dies_unchanging() {
+    let mut w = stuck_in(M::YELLOW_LIGHT);
+    let said = act(&mut w, ActionAst::MeleeAttack(Coord::new_unchecked(11, 5)));
+    assert!(w.ending.game.is_some() && w.hero.upolyd(), "{said:?}");
 }
