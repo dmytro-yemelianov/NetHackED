@@ -79,6 +79,13 @@ pub enum GameEvent {
         at: Coord,
         off: bool,
     },
+    /// A monster strikes at `at`, where it takes the hero to be, and she is
+    /// not there (C `wildmiss`, or an engulfer that recoils); she sees it, as
+    /// the line says. C draws nothing for it.
+    BlowWide {
+        attacker: ActorId,
+        at: Coord,
+    },
     /// The hero's kick is on its way to a next square (C `dokick`), before
     /// what it does there. C draws nothing for it.
     KickSwung {

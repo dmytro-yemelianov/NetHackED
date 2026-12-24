@@ -110,6 +110,7 @@ impl SceneTracker {
                     hero: (world.player_id, world.hero_coord()),
                     before: &before,
                     now: &self.stood,
+                    tracks: &self.tracks,
                     sees: &|c| scene.cell(pos(c)).is_some_and(|c| c.seen),
                     boots: boots(world),
                     look: &|o| seen_look(world, o),

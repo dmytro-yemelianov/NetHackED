@@ -311,6 +311,10 @@ impl SimulationWorld {
         if digester {
             say(events, &Messages::gulps_some_air(&view, self.locale));
         } else if r.v.youseeit {
+            events.push(GameEvent::BlowWide {
+                attacker: mon,
+                at: self.mux(mon),
+            });
             say(events, &Messages::lunges_and_recoils(&view, self.locale));
         } else if let Some(opening) = self.you_hear() {
             // not modelled: Soundeffect(se_rushing_wind_noise) (sound)
