@@ -18,14 +18,15 @@ pub(crate) enum Part {
     Foot,
     Hand,
     Head,
+    Leg,
     Spine,
 }
 
 /// The columns of [`Part`] of one of `mbodypart`'s tables.
-type Parts = [&'static str; 8];
+type Parts = [&'static str; 9];
 
 const HUMANOID: Parts = [
-    "arm", "eye", "face", "finger", "foot", "hand", "head", "spine",
+    "arm", "eye", "face", "finger", "foot", "hand", "head", "leg", "spine",
 ];
 const JELLY: Parts = [
     "pseudopod",
@@ -35,6 +36,7 @@ const JELLY: Parts = [
     "pseudopod root",
     "grasp",
     "cerebral area",
+    "lower pseudopod",
     "surface",
 ];
 const ANIMAL: Parts = [
@@ -45,10 +47,11 @@ const ANIMAL: Parts = [
     "rear claw",
     "foreclaw",
     "head",
+    "rear limb",
     "spine",
 ];
 const BIRD: Parts = [
-    "wing", "eye", "face", "wing", "foot", "wing", "head", "spine",
+    "wing", "eye", "face", "wing", "foot", "wing", "head", "leg", "spine",
 ];
 const HORSE: Parts = [
     "foreleg",
@@ -58,6 +61,7 @@ const HORSE: Parts = [
     "rear hoof",
     "forehoof",
     "head",
+    "rear leg",
     "backbone",
 ];
 const SPHERE: Parts = [
@@ -68,6 +72,7 @@ const SPHERE: Parts = [
     "lower appendage",
     "tentacle",
     "body",
+    "lower tentacle",
     "body",
 ];
 const FUNGUS: Parts = [
@@ -78,6 +83,7 @@ const FUNGUS: Parts = [
     "root",
     "strand",
     "cap area",
+    "rhizome",
     "root",
 ];
 const VORTEX: Parts = [
@@ -88,6 +94,7 @@ const VORTEX: Parts = [
     "lower current",
     "swirl",
     "central core",
+    "lower current",
     "currents",
 ];
 const SNAKE: Parts = [
@@ -98,6 +105,7 @@ const SNAKE: Parts = [
     "rear region",
     "scale gap",
     "head",
+    "rear region",
     "length",
 ];
 const WORM: Parts = [
@@ -108,6 +116,7 @@ const WORM: Parts = [
     "posterior segment",
     "segment",
     "anterior segment",
+    "posterior",
     "length",
 ];
 const SPIDER: Parts = [
@@ -118,6 +127,7 @@ const SPIDER: Parts = [
     "claw",
     "pedipalp",
     "cephalothorax",
+    "leg",
     "abdomen",
 ];
 const FISH: Parts = [
@@ -128,6 +138,7 @@ const FISH: Parts = [
     "anal fin",
     "pectoral fin",
     "head",
+    "peduncle",
     "dorsal fin",
 ];
 
@@ -165,7 +176,7 @@ pub(crate) fn mbodypart(ptr: &MonsterDef, part: Part) -> &'static str {
     if matches!(ptr.glyph, 'd' | 'f' | 'r') || is(M::OWLBEAR) {
         match part {
             Part::Foot => return "rear paw",
-            Part::Arm => return HORSE[Part::Arm as usize],
+            Part::Arm | Part::Leg => return HORSE[part as usize], // "foreleg", "rear leg"
             _ => {}
         }
     }

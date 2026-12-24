@@ -212,7 +212,7 @@ pub struct SimulationWorld {
     /// C `migrating_mons`, the newest first (C `relmon` puts it at the head).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub migrating: Vec<crate::mon_types::MigratingMon>,
-    /// C `gk.kickedloc`: set by `handle_kick`, cleared after the hero's step
+    /// C `gk.kickedloc`: set by `dokick`, cleared after the hero's step
     /// (hack.c:2708) and after any other command that takes time (cmd.c:3824).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kickedloc: Option<Coord>,

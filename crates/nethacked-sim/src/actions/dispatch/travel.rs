@@ -18,7 +18,10 @@ impl SimulationWorld {
         match action {
             ActionAst::OpenDoor(coord) => events.extend(self.handle_open_door(coord)),
             ActionAst::CloseDoor(coord) => events.extend(self.handle_close_door(coord)),
-            ActionAst::Kick(coord) => events.extend(self.handle_kick(coord)),
+            ActionAst::Kick(coord) => {
+                let took = self.dokick(coord, events);
+                self.command_time(took);
+            }
             ActionAst::MeleeAttack(coord) => events.extend(self.handle_melee_attack(coord)),
             ActionAst::Descend => events.extend(self.handle_descend()),
             ActionAst::Ascend => self.doup(events),

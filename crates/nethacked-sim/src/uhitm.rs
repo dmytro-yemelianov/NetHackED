@@ -31,8 +31,9 @@ pub(crate) use checks::Shown;
 pub(crate) enum Hmon {
     /// `HMON_MELEE`: hand-to-hand.
     Melee,
-    /// `HMON_THROWN`: thrown or fired.
+    /// `HMON_THROWN`: thrown or fired; `HMON_KICKED`.
     Thrown,
+    Kicked,
 }
 
 /// C `struct _hitmon_data`: the fields of a hit the engine has.
@@ -40,8 +41,7 @@ pub(crate) enum Hmon {
 pub(crate) struct HitData {
     pub(crate) dmg: i32,
     pub(crate) thrown: Hmon,
-    /// C `gt.twohits` of a melee hit: 1 for the first of two, 2 for the
-    /// second, 0 for a single hit.
+    /// C `gt.twohits` of a melee hit: 1 and 2 of two hits, 0 of a single one.
     pub(crate) twohits: u8,
     pub(crate) use_weapon_skill: bool,
     pub(crate) train_weapon_skill: bool,

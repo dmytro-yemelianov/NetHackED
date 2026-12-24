@@ -315,7 +315,7 @@ impl SimulationWorld {
     /// C `find_trap(trap)`: the trap is seen, Wis is exercised, "You find
     /// <a trap>.".
     // C: detect.c find_trap
-    fn find_trap(&mut self, c: Coord, kind: TrapType, events: &mut Vec<GameEvent>) {
+    pub(crate) fn find_trap(&mut self, c: Coord, kind: TrapType, events: &mut Vec<GameEvent>) {
         if let Some(trap) = self.level.traps.get_mut(&c) {
             trap.tseen = true;
         }

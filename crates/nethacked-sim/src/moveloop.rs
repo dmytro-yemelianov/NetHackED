@@ -63,7 +63,7 @@ pub struct MoveLoop {
     /// was just picked up (C never saves it).
     #[serde(skip)]
     pub loot_reset_justpicked: bool,
-    /// `handle_kick` set `kickedloc` during this command (never saved).
+    /// `dokick` set `kickedloc` during this command (never saved).
     #[serde(skip)]
     pub kicked_now: bool,
 }
