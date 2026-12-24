@@ -131,3 +131,14 @@ fn an_angry_god_takes_no_level_of_one_who_resists_the_drain() {
     w.wiz_level_change(3);
     assert_eq!(w.arena.actors[w.player_id].level, 3);
 }
+
+// C: trap.c drown
+#[test]
+fn an_iron_golem_rusts_for_good() {
+    let mut w = in_form(M::IRON_GOLEM, (80, 80));
+    w.level.set_tile(Coord::new_unchecked(11, 5), Tile::Pool);
+    let events = w.step_menu_requested(ActionAst::Move(Direction::East));
+    assert!(lines(&events).contains(&"You rust!".to_string()));
+    let (hp, max) = form_hp(&w);
+    assert!((68..=78).contains(&hp) && hp == max, "{hp} of {max}");
+}
