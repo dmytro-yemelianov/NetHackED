@@ -1,15 +1,14 @@
 //! PyO3 Python bindings exposing NetHackED as an RL Gymnasium environment.
 
 use nethacked_agent::{render_ascii_map, AgentSession, GameObservation};
-use nethacked_core::ast::{ActionAst, Direction};
-use nethacked_core::engraving::EngravingMedium;
 use nethacked_sim::GameEvent;
-use nethacked_types::ItemClass;
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
 
+mod actions;
 mod inventory;
 mod levels;
+mod named;
 mod progress;
 mod settle;
 mod underfoot;
@@ -29,29 +28,41 @@ pub struct NetHackEDEnv {
     step_count: usize,
     max_steps: usize,
     conduct_masking: bool,
+    /// The time every episode starts at; `None`: the host's time of then.
+    host_time: Option<i64>,
     explored: ExplorationTracker,
+}
+
+/// A new game that starts at `host_time`, local seconds since 1970-01-01
+/// 00:00 (C `getlt`), or at the host's time: night and moon are C's. A given
+/// time reproduces an episode.
+fn new_session(seed: u64, host_time: Option<i64>) -> PyResult<AgentSession> {
+    let mut session = AgentSession::new(seed).map_err(pyo3::exceptions::PyRuntimeError::new_err)?;
+    session.start_clock(host_time.unwrap_or_else(nethacked_agent::host_time::local_now));
+    Ok(session)
 }
 
 #[pymethods]
 impl NetHackEDEnv {
     #[new]
-    #[pyo3(signature = (seed=None, max_steps=1000, conduct_masking=true))]
+    #[pyo3(signature = (seed=None, max_steps=1000, conduct_masking=true, host_time=None))]
     pub fn new(
         seed: Option<u64>,
         max_steps: Option<usize>,
         conduct_masking: Option<bool>,
+        host_time: Option<i64>,
     ) -> PyResult<Self> {
         let actual_seed = seed.unwrap_or(42);
         let max_s = max_steps.unwrap_or(1000);
         let mask = conduct_masking.unwrap_or(true);
-        let session =
-            AgentSession::new(actual_seed).map_err(pyo3::exceptions::PyRuntimeError::new_err)?;
+        let session = new_session(actual_seed, host_time)?;
         let mut env = Self {
             session,
             seed: actual_seed,
             step_count: 0,
             max_steps: max_s,
             conduct_masking: mask,
+            host_time,
             explored: ExplorationTracker::default(),
         };
         env.record_exploration();
@@ -69,8 +80,7 @@ impl NetHackEDEnv {
         if let Some(s) = seed {
             self.seed = s;
         }
-        self.session =
-            AgentSession::new(self.seed).map_err(pyo3::exceptions::PyRuntimeError::new_err)?;
+        self.session = new_session(self.seed, self.host_time)?;
         self.step_count = 0;
         self.explored.clear();
         self.record_exploration();
@@ -105,12 +115,12 @@ impl NetHackEDEnv {
         self.conduct_masking = enabled;
     }
 
-    /// Get current action mask as a list of booleans (size 30).
+    /// Get current action mask as a list of booleans (size 31).
     pub fn get_action_mask(&self) -> Vec<bool> {
         self.compute_action_mask()
     }
 
-    /// Step the environment with a discrete action index (0..29).
+    /// Step the environment with a discrete action index (0..30).
     /// Returns: (observation, reward, terminated, truncated, info)
     pub fn step<'py>(&mut self, py: Python<'py>, action: usize) -> PyResult<StepOutput<'py>> {
         self.step_count += 1;
@@ -206,6 +216,29 @@ impl NetHackEDEnv {
         levels::annotate(&mut self.session, name).map_err(pyo3::exceptions::PyRuntimeError::new_err)
     }
 
+    /// A text action (`cast_ask`, `pray`, `turn`, `jump`, `spells`,
+    /// `engrave_with`, `break_wand`, `apply`, `answer`, ...). Returns the
+    /// lines said and the question now asked, as JSON, or `None`.
+    #[pyo3(signature = (name, index=None, direction=None, text=None, target=None))]
+    pub fn act(
+        &mut self,
+        name: &str,
+        index: Option<usize>,
+        direction: Option<String>,
+        text: Option<String>,
+        target: Option<(usize, usize)>,
+    ) -> PyResult<(Vec<String>, Option<String>)> {
+        let args = nethacked_agent::commands::ActionArgs {
+            index,
+            direction,
+            text,
+            target,
+            ..Default::default()
+        };
+        named::act(&mut self.session, name, &args)
+            .map_err(pyo3::exceptions::PyRuntimeError::new_err)
+    }
+
     /// Render current dungeon floor as ASCII string.
     pub fn render(&self) -> String {
         render_ascii_map(self.session.world())
@@ -236,266 +269,6 @@ impl NetHackEDEnv {
 impl NetHackEDEnv {
     fn record_exploration(&mut self) -> usize {
         self.explored.record(self.session.world())
-    }
-
-    fn resolve_action(&self, action: usize) -> ActionAst {
-        let carried = self.session.world().invent();
-        let player_coord = self
-            .session
-            .world()
-            .arena
-            .actors
-            .get(self.session.world().player_id)
-            .map(|a| a.coord)
-            .unwrap_or(nethacked_types::Coord::new_unchecked(0, 0));
-
-        match action {
-            0 => ActionAst::Move(Direction::North),
-            1 => ActionAst::Move(Direction::East),
-            2 => ActionAst::Move(Direction::South),
-            3 => ActionAst::Move(Direction::West),
-            4 => ActionAst::Move(Direction::NorthEast),
-            5 => ActionAst::Move(Direction::SouthEast),
-            6 => ActionAst::Move(Direction::SouthWest),
-            7 => ActionAst::Move(Direction::NorthWest),
-            8 => ActionAst::Wait,
-            9 => ActionAst::Descend,
-            10 => ActionAst::Ascend,
-            11 => ActionAst::PickUp,
-            12 => ActionAst::Search,
-            13 => {
-                let target = untrap::untrap_target(self.session.world());
-                ActionAst::Untrap(target.unwrap_or(player_coord))
-            }
-            14 => ActionAst::Fire(Direction::North),
-            15 => ActionAst::Fire(Direction::East),
-            16 => ActionAst::Fire(Direction::South),
-            17 => ActionAst::Fire(Direction::West),
-            18 => {
-                // Quiver first suitable item (ammo/weapon)
-                let item_to_quiver = carried
-                    .iter()
-                    .find(|&&id| {
-                        if let Some(item) = self.session.world().arena.items.get(id) {
-                            item.class == ItemClass::Weapon
-                                || item.name.contains("arrow")
-                                || item.name.contains("dart")
-                        } else {
-                            false
-                        }
-                    })
-                    .copied();
-                if let Some(id) = item_to_quiver {
-                    ActionAst::Quiver(id)
-                } else if let Some(&id) = carried.first() {
-                    ActionAst::Quiver(id)
-                } else {
-                    ActionAst::Wait
-                }
-            }
-            19 => {
-                // Eat first food or corpse
-                let food_idx = carried
-                    .iter()
-                    .position(|&id| {
-                        if let Some(item) = self.session.world().arena.items.get(id) {
-                            item.class == ItemClass::Food
-                                || item.corpse_race.is_some()
-                                || item.name.contains("corpse")
-                        } else {
-                            false
-                        }
-                    })
-                    .unwrap_or(0);
-                ActionAst::Eat(food_idx)
-            }
-            20 => {
-                // Quaff first potion
-                let pot_idx = carried
-                    .iter()
-                    .position(|&id| {
-                        self.session
-                            .world()
-                            .arena
-                            .items
-                            .get(id)
-                            .map(|i| i.class == ItemClass::Potion)
-                            .unwrap_or(false)
-                    })
-                    .unwrap_or(0);
-                ActionAst::Quaff(Some(pot_idx))
-            }
-            21 => {
-                // Read first scroll
-                let scroll_idx = carried
-                    .iter()
-                    .position(|&id| {
-                        self.session
-                            .world()
-                            .arena
-                            .items
-                            .get(id)
-                            .map(|i| i.class == ItemClass::Scroll)
-                            .unwrap_or(false)
-                    })
-                    .unwrap_or(0);
-                ActionAst::Read(scroll_idx)
-            }
-            22 => ActionAst::ZapWand {
-                dir: Direction::East,
-                energy: nethacked_agent::commands::ZAP_ENERGY,
-            },
-            23 => ActionAst::Pray,
-            24 => ActionAst::Pay,
-            25 => ActionAst::Engrave {
-                text: "Elbereth".into(),
-                medium: EngravingMedium::Dust,
-            },
-            _ => self.resolve_underfoot(action),
-        }
-    }
-
-    fn compute_action_mask(&self) -> Vec<bool> {
-        let mut mask = self.underfoot_mask();
-        let world = self.session.world();
-        let carried = world.invent();
-        let player = world.arena.actors.get(world.player_id);
-        let player_coord = player
-            .map(|p| p.coord)
-            .unwrap_or(nethacked_types::Coord::new_unchecked(0, 0));
-
-        // Descend & Ascend: only valid on stairs
-        (mask[9], mask[10]) = underfoot::stair_moves(world);
-
-        // PickUp: only valid if floor items exist at player coord
-        let floor_has_items = world
-            .arena
-            .items
-            .iter()
-            .any(|(_, it)| it.location == nethacked_arena::ItemLocation::Floor(player_coord));
-        mask[11] = floor_has_items;
-
-        // Untrap: only what the hero can see
-        mask[13] = untrap::untrap_target(world).is_some();
-
-        // Quiver & Fire
-        let has_quiverable = carried.iter().any(|&id| {
-            world
-                .arena
-                .items
-                .get(id)
-                .map(|i| i.class == ItemClass::Weapon || i.name.contains("arrow"))
-                .unwrap_or(false)
-        });
-        mask[18] = has_quiverable;
-        let has_quivered = world.uquiver().is_some();
-        mask[14] = has_quivered;
-        mask[15] = has_quivered;
-        mask[16] = has_quivered;
-        mask[17] = has_quivered;
-
-        // Eat: only valid if carried has food
-        let has_food = carried.iter().any(|&id| {
-            world
-                .arena
-                .items
-                .get(id)
-                .map(|i| i.class == ItemClass::Food || i.corpse_race.is_some())
-                .unwrap_or(false)
-        });
-        mask[19] = has_food;
-
-        // Quaff: only valid if carried has potion
-        let has_potion = carried.iter().any(|&id| {
-            world
-                .arena
-                .items
-                .get(id)
-                .map(|i| i.class == ItemClass::Potion)
-                .unwrap_or(false)
-        });
-        mask[20] = has_potion;
-
-        // Read: only valid if carried has scroll
-        let has_scroll = carried.iter().any(|&id| {
-            world
-                .arena
-                .items
-                .get(id)
-                .map(|i| i.class == ItemClass::Scroll)
-                .unwrap_or(false)
-        });
-        mask[21] = has_scroll;
-
-        // Zap wand: only valid if carried has wand
-        let has_wand = carried.iter().any(|&id| {
-            world
-                .arena
-                .items
-                .get(id)
-                .map(|i| i.class == ItemClass::Wand)
-                .unwrap_or(false)
-        });
-        mask[22] = has_wand;
-
-        // Conduct constraints masking
-        if self.conduct_masking {
-            let c = &world.conducts;
-            if c.illiterate() {
-                mask[21] = false; // Read
-                mask[25] = false; // Engrave
-            }
-            if c.atheist() {
-                mask[23] = false; // Pray
-            }
-            if c.pacifist() {
-                // If pacifist, mask out fire if an enemy is in that direction
-                mask[14] = false;
-                mask[15] = false;
-                mask[16] = false;
-                mask[17] = false;
-
-                // Also check moves into adjacent hostile actors
-                let dirs = [
-                    Direction::North,
-                    Direction::East,
-                    Direction::South,
-                    Direction::West,
-                    Direction::NorthEast,
-                    Direction::SouthEast,
-                    Direction::SouthWest,
-                    Direction::NorthWest,
-                ];
-                for (i, dir) in dirs.iter().enumerate() {
-                    if let Some(target) = player_coord.step(*dir) {
-                        if let Some(actor_id) = world.actor_at(target) {
-                            if actor_id != world.player_id {
-                                mask[i] = false; // Mask out bumping into monster
-                            }
-                        }
-                    }
-                }
-            }
-            if c.vegan() || c.vegetarian() {
-                let only_meat = carried.iter().all(|&id| {
-                    world
-                        .arena
-                        .items
-                        .get(id)
-                        .map(|i| {
-                            i.corpse_race.is_some()
-                                || (i.class == ItemClass::Food
-                                    && (i.name.contains("corpse") || i.name.contains("meat")))
-                        })
-                        .unwrap_or(true)
-                });
-                if only_meat {
-                    mask[19] = false; // Eat
-                }
-            }
-        }
-
-        mask
     }
 
     fn build_observation<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {

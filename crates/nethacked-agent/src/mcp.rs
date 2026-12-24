@@ -1,7 +1,6 @@
 //! JSON-RPC 2.0 message parser and dispatcher for Model Context Protocol (MCP):
 //! the stdio server here, the HTTP one in [`http`].
 
-use nethacked_sim::SimulationWorld;
 use serde_json::{json, Value};
 
 use crate::commands::action_args_from_json;
@@ -281,9 +280,7 @@ fn step_tool() -> Value {
 
 /// A fresh default game; dev mode stays as it was.
 fn reset_keeping_dev(session: &mut AgentSession, seed: u64) -> Result<(), String> {
-    let dev = session.dev();
-    *session = AgentSession::new(seed)?;
-    session.set_dev(dev);
+    *session = AgentSession::new(seed)?.replacing(session);
     Ok(())
 }
 
@@ -349,7 +346,7 @@ fn call_tool(session: &mut AgentSession, name: &str, args: &Value) -> Result<Str
             let field = |k: &str| args.get(k).and_then(|v| v.as_str());
             let config = parse_new_game(Some(name.as_str()), field)?;
 
-            session.reset(SimulationWorld::new_with_character(seed, config))?;
+            *session = AgentSession::new_with_character(seed, config)?.replacing(session);
             let obs = session.get_observation();
             Ok(serde_json::to_string_pretty(&obs).unwrap_or_default())
         }
@@ -361,6 +358,8 @@ fn call_tool(session: &mut AgentSession, name: &str, args: &Value) -> Result<Str
 pub fn run_mcp_server(seed: u64) -> std::io::Result<()> {
     let mut session = AgentSession::new(seed).map_err(std::io::Error::other)?;
     session.set_dev(crate::stage::dev_from_env());
+    #[cfg(not(target_arch = "wasm32"))]
+    session.start_host_clock();
     let stdin = std::io::stdin();
     crate::stdio::serve_lines(stdin.lock(), std::io::stdout(), |line| {
         handle_mcp_line(&mut session, line).map(|v| v.to_string())

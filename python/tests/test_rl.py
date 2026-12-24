@@ -25,6 +25,13 @@ class TestNetHackEDGymEnv(unittest.TestCase):
     def setUp(self):
         self.env = NetHackEDGymEnv(seed=42, max_steps=50, conduct_masking=True)
 
+    def test_a_text_action_asks_and_is_answered(self):
+        self.env.reset()
+        _, question = self.env.act("annotate")
+        self.assertIn("call this dungeon level?", question["text"])
+        _, question = self.env.act("answer", text="home")
+        self.assertIsNone(question)
+
     def test_reset_shape_and_keys(self):
         obs, info = self.env.reset()
         self.assertIn("ascii_map", info)

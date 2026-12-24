@@ -25,6 +25,9 @@ pub(crate) const INDEX_ACTIONS: &[&str] = &[
     "apply",
     "light",
     "sacrifice",
+    "cast_ask",
+    "cast_at",
+    "break_wand",
 ];
 /// Actions whose argument is a direction.
 const DIRECTION_ACTIONS: &[&str] = &[
@@ -78,7 +81,13 @@ pub(crate) fn action_args_for(
         target,
         ..ActionArgs::default()
     };
-    if INDEX_ACTIONS.contains(&a.as_str()) {
+    if a == "engrave_with" {
+        // one string, the item then what to write: "2 Elbereth"
+        let arg = arg.unwrap_or_default();
+        let (item, text) = arg.split_once(' ').unwrap_or((&arg, ""));
+        args.index = item.parse().ok();
+        args.text = Some(text.into());
+    } else if INDEX_ACTIONS.contains(&a.as_str()) {
         args.index = arg.and_then(|s| s.trim().parse::<usize>().ok());
     } else if DIRECTION_ACTIONS.contains(&a.as_str()) {
         args.direction = arg;

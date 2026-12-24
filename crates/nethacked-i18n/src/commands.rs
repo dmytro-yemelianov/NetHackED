@@ -37,6 +37,7 @@ pub(crate) fn getobj_verb_uk(verb: &str) -> Option<&'static str> {
         "sacrifice" => "принести в жертву",
         "ready" => "підготувати до стрільби",
         "write with" => "використати для письма",
+        "write on" => "використати під напис",
         "adjust" => "переставити",
         "split" => "розділити",
         "call" => "назвати (тип)",
@@ -106,10 +107,13 @@ fn command_help_uk(name: &str) -> Option<&'static str> {
     })
 }
 
-/// [`command_help_uk`] for the M4 identification commands.
+/// [`command_help_uk`] for the M4 identification commands and M7a's magic.
 fn command_help_uk_m4(name: &str) -> Option<&'static str> {
     Some(match name {
         "adjust" => "змінити літери інвентаря",
+        "jump" => "стрибнути в інше місце",
+        "showspells" => "переглянути та впорядкувати відомі закляття",
+        "turn" => "відігнати нежить",
         "annotate" => "дати назву цьому рівню",
         "overview" => "показати огляд дослідженого підземелля",
         "call" => "назвати монстра, окремий предмет або тип предметів",

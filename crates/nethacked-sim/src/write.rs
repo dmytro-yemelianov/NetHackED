@@ -54,7 +54,7 @@ fn scroll_cost(otyp: Option<K>) -> i32 {
 impl SimulationWorld {
     /// C `write_ok(obj)`: `getobj`'s callback for what she writes on.
     // C: write.c write_ok
-    fn write_ok(&self, obj: ItemId) -> GetobjOk {
+    pub fn write_ok(&self, obj: ItemId) -> GetobjOk {
         match (self.oclass(obj), self.otyp(obj)) {
             (Some(ItemClass::Scroll | ItemClass::Spellbook), Some(k)) => match k {
                 K::SCR_BLANK_PAPER | K::SPE_BLANK_PAPER => GetobjOk::Suggest,

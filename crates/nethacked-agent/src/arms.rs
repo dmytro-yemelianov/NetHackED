@@ -77,8 +77,8 @@ impl AgentSession {
             }),
             Command::Close => toward(w, "close", "", answers, |c, _| ActionAst::CloseDoor(c)),
             Command::Untrap => toward(w, "untrap", "", answers, |c, _| ActionAst::Untrap(c)),
-            Command::Pray => pray(w, answers),
-            Command::Cast => cast(w, answers),
+            Command::Pray | Command::Cast | Command::Jump => magic_arm(w, cmd, answers),
+            Command::Turn | Command::KnownSpells => magic_arm(w, cmd, answers),
             Command::Ride => ride(w, answers),
             cmd => self.m3_arm(cmd, answers),
         }
@@ -306,6 +306,18 @@ fn at_self(w: &SimulationWorld, cmd: &str, dir: Direction) -> Option<Reply> {
         // C: lock.c doclose
         "close" if level => Some(refuse(Messages::you_are_in_the_way(loc))),
         _ => None,
+    }
+}
+
+/// Prayer and casting ask here; the engine asks the rest.
+// C: cmd.c extcmdlist (`pray`, `cast`, `jump`, `turn`, `showspells`)
+fn magic_arm(w: &SimulationWorld, cmd: Command, answers: &mut Answers) -> Arm {
+    match cmd {
+        Command::Pray => pray(w, answers),
+        Command::Cast => cast(w, answers),
+        Command::Jump => Ok(Plan::Act(ActionAst::Jump)),
+        Command::Turn => Ok(Plan::Act(ActionAst::TurnUndead)),
+        _ => Ok(Plan::Act(ActionAst::KnownSpells)),
     }
 }
 

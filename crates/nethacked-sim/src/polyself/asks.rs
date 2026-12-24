@@ -73,6 +73,14 @@ impl SimulationWorld {
         }
     }
 
+    /// The form's name (`pmname`) and level, while `Upolyd`: what the
+    /// status lines show.
+    // C: botl.c do_statusline1, do_statusline2
+    pub fn form_shown(&self) -> Option<(&'static str, u32)> {
+        let form = self.youmonst_data().filter(|_| self.hero.upolyd())?;
+        Some((self.form_name(form), form.level))
+    }
+
     /// `nh_timeout`'s `u.mtimedone`: the form's time runs out.
     // C: part of timeout.c nh_timeout
     pub(crate) fn form_time_passes(&mut self, events: &mut Vec<GameEvent>) {

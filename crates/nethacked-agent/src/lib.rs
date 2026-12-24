@@ -21,6 +21,7 @@ mod endpages;
 mod filters;
 pub mod getobj;
 mod here;
+pub mod host_time;
 pub mod jsonrpc;
 pub mod keymap;
 mod look;
@@ -57,6 +58,8 @@ mod valuables;
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod graphql;
+#[cfg(not(target_arch = "wasm32"))]
+mod graphql_actor;
 #[cfg(not(target_arch = "wasm32"))]
 mod graphql_types;
 

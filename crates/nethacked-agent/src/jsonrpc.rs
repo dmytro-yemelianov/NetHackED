@@ -81,6 +81,8 @@ fn dispatch(
 /// Run streaming JSON-RPC 2.0 loop over stdin/stdout.
 pub fn run_jsonrpc_server(seed: u64) -> std::io::Result<()> {
     let mut session = AgentSession::new(seed).map_err(std::io::Error::other)?;
+    #[cfg(not(target_arch = "wasm32"))]
+    session.start_host_clock();
     let stdin = std::io::stdin();
     crate::stdio::serve_lines(stdin.lock(), std::io::stdout(), |line| {
         handle_jsonrpc_line(&mut session, line).map(|v| v.to_string())

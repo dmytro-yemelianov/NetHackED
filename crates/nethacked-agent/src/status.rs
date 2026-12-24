@@ -10,7 +10,7 @@
 use nethacked_core::nutrition::HungerState;
 use nethacked_data::roles::role_stats;
 use nethacked_data::Prop;
-use nethacked_i18n::{t_align, LevelPlace, Messages};
+use nethacked_i18n::{t_align, t_monster, LevelPlace, Messages};
 use nethacked_sim::{attr_text, Attr, SimulationWorld};
 use nethacked_types::{Alignment, BranchId, Locale};
 use serde::{Deserialize, Serialize};
@@ -35,6 +35,10 @@ pub struct Status {
     pub pwmax: i32,
     pub ac: i32,
     pub xl: u32,
+    /// C `mons[u.umonnum].mlevel` while she has another form: shown as
+    /// "HD:" instead of "Xp:".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hd: Option<u32>,
     pub exp: i64,
     pub turn: u64,
     /// C `hu_stat[u.uhs]`; empty when not hungry.
@@ -83,6 +87,7 @@ pub(crate) fn status_of(w: &SimulationWorld) -> Status {
         pwmax: i32::try_from(w.player_max_pw).unwrap_or(i32::MAX),
         ac,
         xl,
+        hd: w.form_shown().map(|(_, level)| level),
         exp: i64::try_from(w.progress.exp).unwrap_or(i64::MAX),
         turn: w.scheduler.turn,
         hunger: hunger(w).map_or_else(String::new, word),
@@ -136,7 +141,9 @@ fn line2(w: &SimulationWorld, s: &Status, width: usize, time: bool, exp: bool) -
         "{hp_l}:{hp}({hpmax}) {pw_l}:{pw}({pwmax}) {ac_l}:{:<2}",
         s.ac
     );
-    let expr = if exp {
+    let expr = if let Some(hd) = s.hd {
+        format!("{}:{hd}", label("HD"))
+    } else if exp {
         format!("{}:{}/{}", label("Xp"), s.xl, s.exp)
     } else {
         format!("{}:{}", label("Xp"), s.xl)
@@ -268,8 +275,22 @@ fn title(w: &SimulationWorld) -> String {
         Some(c) if c.is_ascii_lowercase() => c.to_ascii_uppercase().to_string() + chars.as_str(),
         _ => name,
     };
-    let rank = Messages::rank_title(w.rank(), w.locale);
+    let rank = match w.form_shown() {
+        Some((form, _)) => capitalized(&t_monster(form, w.locale)),
+        None => Messages::rank_title(w.rank(), w.locale),
+    };
     Messages::status_title(&name, &rank, w.locale)
+}
+
+/// Each word with a capital, as C writes the form's name.
+// C: botl.c do_statusline1
+fn capitalized(name: &str) -> String {
+    let word = |w: &str| {
+        let mut chars = w.chars();
+        let first = chars.next().map(|c| c.to_uppercase().to_string());
+        first.unwrap_or_default() + chars.as_str()
+    };
+    name.split(' ').map(word).collect::<Vec<_>>().join(" ")
 }
 
 /// C `max_rank_sz`: the longest rank title of the hero's role, either gender.

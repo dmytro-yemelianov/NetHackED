@@ -116,7 +116,7 @@ fn open_session(
         if restored.is_ok() {
             std::fs::remove_file(save_file)?;
         }
-        return Ok(restored);
+        return Ok(restored.map(at_host_time));
     }
     let mut session = AgentSession::new_with_ruleset(args.seed, config, ruleset, ruleset_ref)
         .map_err(io::Error::other)?;
@@ -126,7 +126,17 @@ fn open_session(
         session.stage(json).map_err(io::Error::other)?;
     }
     let greeting = session.welcome();
-    Ok(Ok((session, greeting)))
+    Ok(Ok(at_host_time((session, greeting))))
+}
+
+/// The session starts at the host's time: C says its lines of the moon and of
+/// Friday the 13th after the greeting.
+// C: allmain.c moveloop_preamble
+fn at_host_time(
+    (mut session, mut greeting): (AgentSession, Vec<String>),
+) -> (AgentSession, Vec<String>) {
+    greeting.extend(session.start_host_clock());
+    (session, greeting)
 }
 
 /// `--pet` overrides the pet of the character; without it C's choice stays.
@@ -194,4 +204,16 @@ fn main() -> io::Result<()> {
         println!("{line}");
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_terminal_session_starts_at_the_hosts_time() {
+        let session = AgentSession::new(3).unwrap();
+        let (session, _) = at_host_time((session, Vec::new()));
+        assert!(session.world().clock.now.is_some());
+    }
 }
