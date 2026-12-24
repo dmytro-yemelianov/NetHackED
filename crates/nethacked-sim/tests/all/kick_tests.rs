@@ -1,0 +1,352 @@
+//! The hero's kick: by the lines of C's dokick.c and zap.c that the traces
+//! box-kick, fall-kick, bars-walk, fountain-kick, sink-kick, throne-kick and
+//! grave-kick do not reach.
+
+use nethacked_arena::{ItemId, ItemLocation};
+use nethacked_core::ActionAst;
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
+use nethacked_sim::progress::{A_CON, A_DEX, A_STR};
+use nethacked_sim::{GameEvent, SimulationWorld};
+use nethacked_types::{Coord, DoorState, Locale, Tile, TrapType};
+use rand::SeedableRng;
+
+#[path = "support/one_hero.rs"]
+mod one_hero;
+#[path = "support/walk.rs"]
+mod walk;
+
+use crate::p1_pay_tests::store;
+use walk::{at, drop_at, grant, room, set_trap, spawn, HERO};
+
+const EAST: Coord = Coord::new_unchecked(HERO.0 + 1, HERO.1);
+
+fn east(n: usize) -> Coord {
+    at(HERO.0 + n, HERO.1)
+}
+
+fn strong(seed: u64) -> SimulationWorld {
+    let mut w = room();
+    w.rng = rand_chacha::ChaCha8Rng::seed_from_u64(seed);
+    w.progress.attr_base[A_STR] = 125; // C's encoding of St 25
+    w.progress.attr_base[A_DEX] = 18;
+    w.progress.attr_base[A_CON] = 18;
+    w
+}
+
+fn lines(events: &[GameEvent]) -> Vec<String> {
+    let text = |e: &GameEvent| match e {
+        GameEvent::LogMessage { text } => Some(text.clone()),
+        _ => None,
+    };
+    events.iter().filter_map(text).collect()
+}
+
+fn kick(w: &mut SimulationWorld, at: Coord) -> Vec<String> {
+    lines(&w.step_player_action(ActionAst::Kick(at)))
+}
+
+fn has(lines: &[String], part: &str) -> bool {
+    lines.iter().any(|l| l.contains(part))
+}
+
+fn place(w: &SimulationWorld, id: ItemId) -> Option<Coord> {
+    match w.arena.items.get(id)?.location {
+        ItemLocation::Floor(c) => Some(c),
+        _ => None,
+    }
+}
+
+fn door(w: &mut SimulationWorld, state: DoorState, trapped: bool) {
+    w.level.set_tile(EAST, Tile::Door { state, trapped });
+}
+
+/// The first world of a hundred in which `good` holds after one kick east.
+fn some_kick(
+    set: impl Fn(&mut SimulationWorld),
+    good: impl Fn(&SimulationWorld, &[String]) -> bool,
+) -> (SimulationWorld, Vec<String>) {
+    (0..100)
+        .find_map(|seed| {
+            let mut w = strong(seed);
+            set(&mut w);
+            let said = kick(&mut w, EAST);
+            good(&w, &said).then_some((w, said))
+        })
+        .expect("one kick of a hundred")
+}
+
+// C: dokick.c really_kick_object; zap.c bhit
+#[test]
+fn a_light_thing_flies_and_is_drawn_on_its_way() {
+    let mut w = strong(1);
+    let dagger = drop_at(&mut w, EAST, K::DAGGER);
+    let turn = w.scheduler.turn;
+    let events = w.step_player_action(ActionAst::Kick(EAST));
+    assert!(has(&lines(&events), "You kick a"), "{:?}", lines(&events));
+    // range 25 / 2 - 0 = 12, from the square in front of her; the wall of
+    // the room at column 31 stops it
+    assert_eq!(place(&w, dagger), Some(at(30, HERO.1)));
+    let squares = events.iter().find_map(|e| match e {
+        GameEvent::FlightDrawn { squares, .. } => Some(squares.clone()),
+        _ => None,
+    });
+    let way: Vec<Coord> = (2..=10).map(east).collect();
+    assert_eq!(squares, Some(way));
+    assert!(w.scheduler.turn > turn, "the kick takes a turn");
+    assert_eq!(w.kickedloc, Some(EAST), "pets keep off the square");
+}
+
+// C: dokick.c really_kick_object: one of a stack
+#[test]
+fn one_of_a_stack_goes() {
+    let mut w = strong(2);
+    let pile = drop_at(&mut w, EAST, K::DAGGER);
+    w.arena.items[pile].quantity = 5;
+    kick(&mut w, EAST);
+    assert_eq!(w.arena.items[pile].quantity, 4);
+    assert_eq!(place(&w, pile), Some(EAST));
+    let far = w.arena.items_at_floor(at(30, HERO.1));
+    assert_eq!(far.len(), 1);
+    assert_eq!(w.arena.items[far[0]].quantity, 1);
+}
+
+// C: dokick.c really_kick_object: range < 2
+#[test]
+fn a_heavy_thing_and_a_boulder_do_not_move() {
+    let mut w = strong(3);
+    let anvil = drop_at(&mut w, EAST, K::HEAVY_IRON_BALL);
+    w.arena.items[anvil].weight = 480;
+    let said = kick(&mut w, EAST);
+    assert_eq!(place(&w, anvil), Some(EAST));
+    assert!(has(&said, "Thump!"), "{said:?}");
+    let mut w = strong(3);
+    drop_at(&mut w, EAST, K::BOULDER);
+    let hp = w.arena.actors[w.player_id].hp;
+    let said = kick(&mut w, EAST);
+    assert!(has(&said, "Ouch!  That hurts!"), "{said:?}");
+    assert!(w.arena.actors[w.player_id].hp < hp);
+}
+
+// C: dokick.c really_kick_object: hero_breaks
+#[test]
+fn a_potion_breaks_where_it_lies() {
+    let mut w = strong(4);
+    let potion = drop_at(&mut w, EAST, K::POT_WATER);
+    kick(&mut w, EAST);
+    assert!(!w.arena.items.contains_key(potion));
+}
+
+// C: dokick.c really_kick_object: a pit, a web
+#[test]
+fn what_lies_in_a_pit_is_out_of_reach() {
+    for (trap, word) in [(TrapType::Pit, "in a pit!"), (TrapType::Web, "in a web!")] {
+        let mut w = strong(5);
+        let dagger = drop_at(&mut w, EAST, K::DAGGER);
+        set_trap(&mut w, EAST, trap);
+        let said = kick(&mut w, EAST);
+        assert!(has(&said, word), "{said:?}");
+        assert_eq!(place(&w, dagger), Some(EAST));
+        assert!(w.level.traps[&EAST].tseen);
+    }
+}
+
+// C: dokick.c really_kick_object: breakchestlock, chest_trap
+#[test]
+fn a_locked_box_breaks_open() {
+    let boxed = |w: &mut SimulationWorld| {
+        let b = drop_at(w, EAST, K::LARGE_BOX);
+        w.arena.items[b].locked = true;
+    };
+    let (w, said) = some_kick(boxed, |_, said| has(said, "You break open the lock!"));
+    let b = w.arena.items_at_floor(EAST)[0];
+    assert!(!w.arena.items[b].locked && w.arena.items[b].obj.obroken);
+    assert!(has(&said, "large box."), "{said:?}");
+}
+
+// C: dokick.c really_kick_object: flyingcoinmsg, scatter
+#[test]
+fn a_heap_of_coins_flies_apart() {
+    let mut w = strong(6);
+    let gold = drop_at(&mut w, EAST, K::GOLD_PIECE);
+    w.arena.items[gold].quantity = 50;
+    let said = kick(&mut w, EAST);
+    assert!(has(&said, "Thwwpingg!") && has(&said, "coins"), "{said:?}");
+    let coins = |c: Coord| -> u32 {
+        let pile = w.arena.items_at_floor(c).into_iter();
+        pile.map(|i| w.arena.items[i].quantity).sum()
+    };
+    let all: u32 = (5..=30)
+        .flat_map(|x| (5..=15).map(move |y| at(x, y)))
+        .map(coins)
+        .sum();
+    assert_eq!(all, 50, "no coin is lost");
+    assert!(coins(EAST) < 50);
+}
+
+// C: dothrow.c thitmonst: HMON_KICKED
+#[test]
+fn a_kicked_thing_hits_a_monster_or_falls_by_it() {
+    let far = |w: &mut SimulationWorld| {
+        drop_at(w, EAST, K::DAGGER);
+        let newt = spawn(w, M::NEWT, east(3));
+        w.arena.actors[newt].mon.msleeping = true;
+    };
+    let (_, hit) = some_kick(far, |_, said| has(said, "kill"));
+    assert!(has(&hit, "newt"), "{hit:?}");
+    let (_, miss) = some_kick(far, |_, said| has(said, "misses"));
+    assert!(has(&miss, "newt"), "{miss:?}");
+}
+
+// C: zap.c bhit: a web, a pool
+#[test]
+fn a_web_and_a_pool_stop_the_flight() {
+    let web = |w: &mut SimulationWorld| {
+        drop_at(w, EAST, K::DAGGER);
+        set_trap(w, east(3), TrapType::Web);
+    };
+    let (w, _) = some_kick(web, |_, said| has(said, "gets stuck in a web!"));
+    assert_eq!(w.arena.items_at_floor(east(3)).len(), 1);
+    let mut w = strong(7);
+    let dagger = drop_at(&mut w, EAST, K::DAGGER);
+    w.level.set_tile(east(4), Tile::Pool);
+    kick(&mut w, EAST);
+    assert_eq!(place(&w, dagger), Some(east(4)));
+}
+
+// C: dokick.c kick_door
+#[test]
+fn a_door_holds_or_crashes_open() {
+    let locked = |w: &mut SimulationWorld| door(w, DoorState::Locked, false);
+    let (w, _) = some_kick(locked, |_, said| has(said, "it crashes open!"));
+    let broken = Tile::Door {
+        state: DoorState::Broken,
+        trapped: false,
+    };
+    assert_eq!(*w.level.get_tile(EAST), broken);
+    let (w, _) = some_kick(locked, |_, said| has(said, "it shatters to pieces!"));
+    assert!(matches!(
+        w.level.get_tile(EAST),
+        Tile::Door {
+            state: DoorState::NoDoor,
+            ..
+        }
+    ));
+    let (w, _) = some_kick(locked, |_, said| {
+        has(said, "Whammm!!") || has(said, "Thwack!!")
+    });
+    assert!(w.level.get_tile(EAST).is_closed_door());
+}
+
+// C: dokick.c kick_door: D_TRAPPED
+#[test]
+fn a_trapped_door_explodes() {
+    let trapped = |w: &mut SimulationWorld| door(w, DoorState::Locked, true);
+    let (w, said) = some_kick(trapped, |_, said| has(said, "You kick the door."));
+    assert!(has(&said, "booby-trapped"), "{said:?}");
+    assert!(!w.level.get_tile(EAST).is_closed_door());
+}
+
+// C: dokick.c kick_nondoor, kick_dumb
+#[test]
+fn a_wall_hurts_and_the_air_does_not() {
+    let mut w = strong(8);
+    w.level.set_tile(EAST, Tile::VWALL);
+    assert!(has(&kick(&mut w, EAST), "Ouch!"));
+    let mut w = strong(8);
+    assert_eq!(kick(&mut w, EAST), ["You kick at empty space."]);
+}
+
+// C: dokick.c kickstr
+#[test]
+fn a_wall_can_kill_her() {
+    let mut w = strong(9);
+    w.level.set_tile(EAST, Tile::VWALL);
+    w.arena.actors[w.player_id].hp = 1;
+    kick(&mut w, EAST);
+    let end = w.ending.game.as_ref().expect("she is dead");
+    assert!(format!("{end:?}").contains("kicking a wall"), "{end:?}");
+}
+
+// C: dokick.c kick_nondoor: SDOOR, SCORR
+#[test]
+fn a_kick_finds_what_is_secret() {
+    let sdoor = |w: &mut SimulationWorld| {
+        let (locked, trapped) = (true, false);
+        w.level.set_tile(EAST, Tile::SecretDoor { locked, trapped });
+    };
+    let (w, _) = some_kick(sdoor, |_, s| has(s, "Your kick uncovers a secret door!"));
+    assert!(w.level.get_tile(EAST).is_closed_door());
+    let scorr = |w: &mut SimulationWorld| {
+        w.level.set_tile(EAST, Tile::SecretCorr);
+    };
+    let (w, _) = some_kick(scorr, |_, s| has(s, "You kick open a secret passage!"));
+    assert_eq!(*w.level.get_tile(EAST), Tile::Corr);
+}
+
+// C: dokick.c dokick: no_kick, which takes no time
+#[test]
+fn some_heroes_cannot_kick() {
+    let mut w = strong(10);
+    drop_at(&mut w, at(HERO.0, HERO.1), K::BOULDER);
+    let before = (w.scheduler.turn, w.scheduler.hero_energy);
+    let said = kick(&mut w, EAST);
+    assert_eq!(said, ["There's not enough room to kick in here."]);
+    assert_eq!((w.scheduler.turn, w.scheduler.hero_energy), before);
+    let mut w = strong(10);
+    w.hero_props.get_mut(Prop::WoundedLegs).intrinsic = 20;
+    grant(&mut w, Prop::WoundedLegs);
+    let said = kick(&mut w, EAST);
+    assert_eq!(said, ["Your left leg is in no shape for kicking."]);
+    let mut w = strong(10);
+    grant(&mut w, Prop::Levitation);
+    let said = kick(&mut w, EAST);
+    assert_eq!(said, ["You have nothing to brace yourself against."]);
+}
+
+/// A monster, a tree and an altar wait for their rules: no time passes.
+#[test]
+fn what_is_not_built_yet_says_so() {
+    let mut w = strong(11);
+    spawn(&mut w, M::NEWT, EAST);
+    let before = (w.scheduler.turn, w.scheduler.hero_energy);
+    assert_eq!(kick(&mut w, EAST), ["That command is not available yet."]);
+    assert_eq!((w.scheduler.turn, w.scheduler.hero_energy), before);
+}
+
+// C: dokick.c really_kick_object: costly, stolen_value
+#[test]
+fn a_shops_goods_kicked_about_in_it_are_not_hers() {
+    let (mut w, _) = store(0);
+    // the hero, the dagger and a square for it to fly to, all in the shop
+    let row = |w: &mut SimulationWorld, c: Coord| {
+        (0..3).all(|n| {
+            let c = at(c.x + n, c.y);
+            w.costly_spot(c) && w.actor_at(c).is_none_or(|a| a == w.player_id)
+        })
+    };
+    let squares = (1..77).flat_map(|x| (1..20).map(move |y| at(x, y)));
+    let mut look = w.clone();
+    let here = squares.into_iter().find(|c| row(&mut look, *c));
+    let here = here.expect("three squares of the shop in a row");
+    walk::put_hero(&mut w, here);
+    let next = at(here.x + 1, here.y);
+    for thing in w.arena.items_at_floor(next) {
+        w.arena.items.remove(thing);
+    }
+    let dagger = drop_at(&mut w, next, K::DAGGER);
+    let said = kick(&mut w, next);
+    assert!(has(&said, "You kick"), "{said:?}");
+    let end = place(&w, dagger).expect("on the floor");
+    assert!(end != next && w.costly_spot(end), "{end:?}");
+    assert!(!w.arena.items[dagger].obj.unpaid);
+    assert!(!has(&said, "stole"), "{said:?}");
+}
+
+#[test]
+fn the_kick_speaks_ukrainian() {
+    let mut w = strong(1);
+    w.set_locale(Locale::Uk);
+    drop_at(&mut w, EAST, K::DAGGER);
+    let said = kick(&mut w, EAST);
+    assert!(has(&said, "Ви копаєте: "), "{said:?}");
+}

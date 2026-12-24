@@ -482,6 +482,7 @@ fn messages_for_door_open_close_and_broken() {
     let ev = w.step_player_action(ActionAst::CloseDoor(d));
     assert_eq!(messages_for(&ev, en), ["The door closes."]);
     let ev = w.step_player_action(ActionAst::Kick(d));
+    assert!(!log_texts(&ev).is_empty());
     assert_eq!(
         messages_for(&ev, en),
         log_texts(&ev),

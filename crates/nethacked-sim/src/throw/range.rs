@@ -1,6 +1,7 @@
 //! How far the hero throws, and how far a throw sends a hero in the air
 //! (C dothrow.c `throwit`).
 
+use nethacked_core::ac::ArmorSlot;
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::Messages;
 use nethacked_types::{ItemClass, Skill, BOLT_LIM};
@@ -70,5 +71,21 @@ impl SimulationWorld {
             range = 1;
         }
         (range, urange)
+    }
+
+    /// Gauntlets on a bow hand (dothrow.c:2057-2071).
+    pub(super) fn bow_glove_penalty(&self) -> i32 {
+        let bow = self
+            .uwep()
+            .and_then(|w| self.weapon_obj(w))
+            .is_some_and(|w| w.skill == Some((Skill::Bow, false)));
+        let gloves = self
+            .worn_in(ArmorSlot::Gloves)
+            .and_then(|g| self.weapon_obj(g));
+        match gloves.and_then(|g| g.otyp) {
+            Some(K::GAUNTLETS_OF_POWER) if bow => -2,
+            Some(K::GAUNTLETS_OF_FUMBLING) if bow => -3,
+            _ => 0,
+        }
     }
 }

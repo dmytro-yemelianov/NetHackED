@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1176 | 747 |
+| all | 5081 | 1664 | 1181 | 749 |
 
 ## By area
 
@@ -21,7 +21,7 @@ Referenced is not the same as ported exactly.
 | items | 1303 | 541 | 362 | 222 |
 | levelgen | 572 | 125 | 115 | 37 |
 | monsters | 462 | 184 | 169 | 137 |
-| world | 648 | 322 | 271 | 185 |
+| world | 648 | 322 | 276 | 187 |
 
 ## By file
 
@@ -51,14 +51,14 @@ Referenced is not the same as ported exactly.
 | do_wear.c | items | 79 | 42 | 38 | 19 |
 | dog.c | monsters | 21 | 9 | 7 | 6 |
 | dogmove.c | monsters | 20 | 9 | 9 | 8 |
-| dokick.c | world | 22 | 15 | 9 | 7 |
+| dokick.c | world | 22 | 15 | 13 | 9 |
 | dothrow.c | items | 39 | 21 | 20 | 15 |
 | drawing.c | interface | 3 | 0 | 0 | 0 |
 | dungeon.c | levelgen | 110 | 15 | 15 | 8 |
 | earlyarg.c | interface | 12 | 0 | 0 | 0 |
 | eat.c | items | 77 | 41 | 21 | 8 |
 | end.c | interface | 29 | 9 | 8 | 6 |
-| engrave.c | world | 34 | 14 | 8 | 4 |
+| engrave.c | world | 34 | 14 | 9 | 4 |
 | exper.c | hero | 9 | 4 | 4 | 2 |
 | explode.c | combat | 8 | 5 | 4 | 3 |
 | extralev.c | levelgen | 6 | 6 | 6 | 0 |

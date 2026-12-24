@@ -29,6 +29,7 @@ mod identify;
 mod invent;
 #[cfg(all(test, feature = "oracle"))]
 mod k1_closeout_tests;
+mod kick;
 mod killer;
 mod lregion;
 pub mod makemon;

@@ -124,7 +124,12 @@ impl SimulationWorld {
     /// `gold` reaches the monster `mtmp`; whether it was caught. Who does not
     /// care for gold is angry about it.
     // C: dokick.c ghitm
-    fn ghitm(&mut self, mtmp: ActorId, gold: ItemId, events: &mut Vec<GameEvent>) -> bool {
+    pub(super) fn ghitm(
+        &mut self,
+        mtmp: ActorId,
+        gold: ItemId,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
         let Some(mon) = self.arena.actors.get(mtmp).cloned() else {
             return false;
         };

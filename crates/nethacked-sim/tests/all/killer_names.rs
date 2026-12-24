@@ -76,6 +76,9 @@ fn a_box_and_a_monster_in_a_pit_name_their_death_in_ukrainian() {
         "trying to help a cockatrice out of a pit",
         "poisoned needle",
         "cloud of poison gas",
+        "kicking a wall",
+        "kicking a boulder",
+        "kicking a cockatrice corpse barefoot",
     ] {
         let uk = Messages::killer_name(text, Locale::Uk);
         assert!(!uk.contains(|c: char| c.is_ascii_alphabetic()), "{uk}");
