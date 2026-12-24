@@ -7,7 +7,7 @@ use nethacked_types::Coord;
 use serde_json::{json, Value};
 
 use super::hero_magic;
-use super::hero_state::{apply_held, compare_held, held_fields, rebuild_worn};
+use super::hero_state::{apply_held, apply_hit_points, compare_held, held_fields, rebuild_worn};
 use super::loader::{int, merge, Loader};
 use super::objects::{compare_chain, kind_of, object_fields, spawn_chain, sync_corpse_ages};
 use super::state::{Fields, StateLine};
@@ -49,15 +49,11 @@ const NUMS: [(&str, Get, Set); 19] = [
         |w| w.plight.uy0.into(),
         |w, v| w.plight.uy0 = v as i16,
     ),
-    (
-        "hp",
-        |w| w.arena.actors[w.player_id].hp as i64,
-        |w, v| w.arena.actors[w.player_id].hp = v as u32,
-    ),
+    ("hp", |w| w.uhp().0.into(), |w, v| w.hero.base_hp = v as i32),
     (
         "hpmax",
-        |w| w.arena.actors[w.player_id].max_hp as i64,
-        |w, v| w.arena.actors[w.player_id].max_hp = v as u32,
+        |w| w.uhp().1.into(),
+        |w, v| w.hero.base_max_hp = v as i32,
     ),
     (
         "ulevel",
@@ -274,6 +270,7 @@ impl Loader {
         }
         let mut left = apply_held(&mut self.world, &line.fields);
         left.extend(hero_magic::apply(&mut self.world, &line.fields));
+        apply_hit_points(&mut self.world, &line.fields);
         for left in left {
             self.skip("hero", &left);
         }

@@ -58,6 +58,8 @@ pub(super) enum Command {
     Inventory,
     /// `^V` to the Astral Plane, picked in the debug mode's menu of levels.
     ToAstral,
+    /// `#polyself` of the debug mode, which takes no time.
+    Polyself,
     /// A command the engine does not have: C's function and the card that
     /// calls it ([`super::magic_keys`]).
     NotPorted(&'static str, &'static str),

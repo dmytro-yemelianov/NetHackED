@@ -5,8 +5,9 @@ use nethacked_data::object_tables::DEF_INV_ORDER;
 use nethacked_types::Coord;
 
 use crate::question::{
-    LootQuestion, LootStage, LootStep, MonsterQuestion, MusicStage, PendingQuestion, QuestionKind,
-    QuestionRow, TeleportQuestion, TeleportStage, TipQuestion, TipStage, UntrapStage,
+    LootQuestion, LootStage, LootStep, MagicAsk, MagicQuestion, MonsterQuestion, MusicStage,
+    PendingQuestion, QuestionKind, QuestionRow, TeleportQuestion, TeleportStage, TipQuestion,
+    TipStage, UntrapStage,
 };
 use crate::world::SimulationWorld;
 
@@ -24,7 +25,11 @@ pub(super) fn shop_reply<'a>(
             PendingQuestion::Trap(_)
             | PendingQuestion::Feature(_)
             | PendingQuestion::Candle(_)
-            | PendingQuestion::Climb(_),
+            | PendingQuestion::Climb(_)
+            | PendingQuestion::Magic(MagicQuestion {
+                ask: MagicAsk::Become { .. } | MagicAsk::WereChange { .. } | MagicAsk::RemainBeast,
+                ..
+            }),
         ) => {
             return Some(match answers.next().map(String::as_str) {
                 Some("yn y") => Reply::Yes,
@@ -33,20 +38,7 @@ pub(super) fn shop_reply<'a>(
         }
         // C takes `a` only where it offers "all"
         Some(q) if asks_ynq(q) => return yes_no_quit(answers),
-        Some(PendingQuestion::Monster(MonsterQuestion {
-            kind: QuestionKind::Text,
-            ..
-        }))
-        | Some(
-            PendingQuestion::Priest(_)
-            | PendingQuestion::Call(_)
-            | PendingQuestion::Annotate(_)
-            | PendingQuestion::Music(_),
-        )
-        | Some(PendingQuestion::Teleport(TeleportQuestion {
-            stage: TeleportStage::Level { .. },
-            ..
-        })) => {
+        Some(q) if asks_a_line(q) => {
             // C's getlin, after the direction of a #chat
             let typed = answers.find_map(|a| a.strip_prefix("line "));
             return Some(typed.map_or(Reply::Quit, |line| Reply::Text(line.into())));
@@ -68,6 +60,27 @@ pub(super) fn shop_reply<'a>(
     let picked = |(_, r): &(usize, &QuestionRow)| letters.contains(r.letter);
     let rows = q.rows.iter().enumerate().filter(picked);
     Some(Reply::Picks(rows.map(|(i, _)| (i, 0)).collect()))
+}
+
+/// Whether C's `getlin` asks `q`.
+fn asks_a_line(q: &PendingQuestion) -> bool {
+    matches!(
+        q,
+        PendingQuestion::Monster(MonsterQuestion {
+            kind: QuestionKind::Text,
+            ..
+        }) | PendingQuestion::Magic(MagicQuestion {
+            ask: MagicAsk::BecomeKind,
+            ..
+        }) | PendingQuestion::Priest(_)
+            | PendingQuestion::Call(_)
+            | PendingQuestion::Annotate(_)
+            | PendingQuestion::Music(_)
+            | PendingQuestion::Teleport(TeleportQuestion {
+                stage: TeleportStage::Level { .. },
+                ..
+            })
+    )
 }
 
 /// C's getpos: the place it was given.

@@ -13,14 +13,19 @@ use crate::world::SimulationWorld;
 type Get = fn(&SimulationWorld) -> i64;
 type Set = fn(&mut SimulationWorld, i64);
 
+/// `u.mh` and `u.mhmax`: the player's actor has them while she is changed.
+fn form_hp(w: &SimulationWorld) -> (i64, i64) {
+    let you = &w.arena.actors[w.player_id];
+    match w.hero.upolyd() {
+        true => (you.hp.into(), you.max_hp.into()),
+        false => (w.hero.mh.into(), w.hero.mhmax.into()),
+    }
+}
+
 /// The numbers among them, and those of `struct you` that X1 gave a field.
 pub(super) const NUMS4: [(&str, Get, Set); 12] = [
-    ("mh", |w| w.hero.mh.into(), |w, v| w.hero.mh = v as i32),
-    (
-        "mhmax",
-        |w| w.hero.mhmax.into(),
-        |w, v| w.hero.mhmax = v as i32,
-    ),
+    ("mh", |w| form_hp(w).0, |w, v| w.hero.mh = v as i32),
+    ("mhmax", |w| form_hp(w).1, |w, v| w.hero.mhmax = v as i32),
     (
         "mtimedone",
         |w| w.hero.mtimedone.into(),

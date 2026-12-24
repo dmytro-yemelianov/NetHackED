@@ -16,109 +16,109 @@ golem-heal-iron-fire-03	differs Draw	0
 golem-heal-iron-lightning-01	differs Draw	0
 golem-heal-iron-lightning-02	differs Draw	0
 golem-heal-iron-lightning-03	differs Draw	0
-poly-break-black-pudding	stub polyself	0
-poly-break-fire-elemental	stub polyself	0
-poly-break-gargoyle	stub polyself	0
-poly-break-giant-ant	stub polyself	0
-poly-break-gnome	stub polyself	0
-poly-break-hill-giant	stub polyself	0
-poly-break-horned-devil	stub polyself	0
-poly-break-jabberwock	stub polyself	0
-poly-break-little-dog	stub polyself	0
-poly-break-marilith	stub polyself	0
-poly-break-mind-flayer	stub polyself	0
-poly-break-minotaur	stub polyself	0
-poly-break-mummy	stub polyself	0
-poly-break-mummy-newt	stub polyself	0
-poly-break-newt	stub polyself	0
-poly-break-plains-centaur	stub polyself	0
-poly-break-skeleton	stub polyself	0
-poly-break-smock	stub polyself	0
-poly-break-tiger	stub polyself	0
-poly-break-titan	stub polyself	0
-poly-break-vampire	stub polyself	0
-poly-break-wraith	stub polyself	0
-poly-break-xorn	stub polyself	0
-poly-control-class-01	differs Draw	0
-poly-control-class-02	differs Draw	0
-poly-control-class-03	differs Draw	0
-poly-control-dragon	differs Draw	0
-poly-control-elf	differs Draw	0
-poly-control-empty-class	differs Draw	0
+poly-break-black-pudding	whole	3
+poly-break-fire-elemental	whole	3
+poly-break-gargoyle	whole	3
+poly-break-giant-ant	stub make_glib	0
+poly-break-gnome	whole	3
+poly-break-hill-giant	whole	3
+poly-break-horned-devil	whole	3
+poly-break-jabberwock	whole	3
+poly-break-little-dog	stub make_glib	0
+poly-break-marilith	whole	3
+poly-break-mind-flayer	whole	3
+poly-break-minotaur	whole	3
+poly-break-mummy	whole	3
+poly-break-mummy-newt	whole	3
+poly-break-newt	stub make_glib	0
+poly-break-plains-centaur	whole	3
+poly-break-skeleton	whole	3
+poly-break-smock	whole	3
+poly-break-tiger	whole	3
+poly-break-titan	whole	3
+poly-break-vampire	whole	3
+poly-break-wraith	whole	3
+poly-break-xorn	whole	3
+poly-control-class-01	whole	4
+poly-control-class-02	whole	4
+poly-control-class-03	whole	4
+poly-control-dragon	whole	4
+poly-control-elf	whole	4
+poly-control-empty-class	whole	4
 poly-control-five	differs Draw	0
-poly-control-giant	differs Draw	0
-poly-control-nonsense	differs Draw	0
-poly-control-orc-01	differs Draw	0
-poly-control-orc-02	differs Draw	0
-poly-control-orc-03	differs Draw	0
-poly-control-own	differs Draw	0
-poly-control-rolename	differs Draw	0
-poly-control-star-01	differs Draw	0
-poly-control-star-02	differs Draw	0
-poly-control-star-03	differs Draw	0
-poly-control-unpolyable	differs Draw	0
-poly-dragon-control	differs Draw	0
-poly-dragon-mail	differs Draw	0
-poly-dragon-scales	differs Draw	0
-poly-genocided-u-01	stub polyself	0
-poly-genocided-u-02	stub polyself	0
-poly-newman-01	differs Draw	0
-poly-newman-02	differs Draw	0
-poly-newman-03	differs Draw	0
-poly-newman-04	differs Draw	0
-poly-newman-death	differs Draw	0
-poly-newman-sick-01	differs Draw	0
-poly-newman-sick-02	differs Draw	0
-poly-newman-slimed-01	differs Draw	0
-poly-newman-slimed-02	differs Draw	0
-poly-revert-again	stub polyself	0
-poly-revert-armor	stub polyself	0
-poly-revert-hp	differs Draw	0
-poly-revert-pit-01	differs Draw	0
-poly-revert-pit-02	differs Draw	0
-poly-revert-time	differs Draw	0
-poly-shock-01	differs Draw	0
-poly-shock-02	differs Draw	0
-poly-slip-leather	stub polyself	0
-poly-slip-pot	stub polyself	0
-poly-slip-twohand	stub polyself	0
-poly-slip-welded	stub polyself	0
-poly-states-beartrap	stub polyself	2
-poly-states-blind	stub polyself	0
-poly-states-engulfed	stub polyself	2
-poly-states-golem	stub polyself	0
-poly-states-held	stub polyself	4
-poly-states-lev	stub polyself	0
-poly-states-mounted	stub polyself	0
-poly-states-pit	stub polyself	2
+poly-control-giant	whole	4
+poly-control-nonsense	whole	4
+poly-control-orc-01	whole	4
+poly-control-orc-02	whole	4
+poly-control-orc-03	whole	4
+poly-control-own	whole	4
+poly-control-rolename	whole	4
+poly-control-star-01	whole	4
+poly-control-star-02	whole	4
+poly-control-star-03	whole	4
+poly-control-unpolyable	whole	4
+poly-dragon-control	whole	4
+poly-dragon-mail	whole	4
+poly-dragon-scales	whole	7
+poly-genocided-u-01	whole	3
+poly-genocided-u-02	whole	3
+poly-newman-01	whole	4
+poly-newman-02	whole	4
+poly-newman-03	whole	4
+poly-newman-04	whole	4
+poly-newman-death	whole	4
+poly-newman-sick-01	whole	4
+poly-newman-sick-02	whole	4
+poly-newman-slimed-01	whole	4
+poly-newman-slimed-02	whole	4
+poly-revert-again	differs Draw	6
+poly-revert-armor	whole	3
+poly-revert-hp	whole	12
+poly-revert-pit-01	whole	4
+poly-revert-pit-02	whole	4
+poly-revert-time	whole	4
+poly-shock-01	whole	4
+poly-shock-02	whole	4
+poly-slip-leather	whole	3
+poly-slip-pot	whole	3
+poly-slip-twohand	whole	3
+poly-slip-welded	stub make_glib	0
+poly-states-beartrap	stub make_glib	2
+poly-states-blind	whole	3
+poly-states-engulfed	whole	5
+poly-states-golem	whole	3
+poly-states-held	stub make_glib	4
+poly-states-lev	whole	6
+poly-states-mounted	whole	3
+poly-states-pit	whole	5
 poly-states-punished	differs Draw	0
-poly-states-sick	stub polyself	0
-poly-states-slimed-fire	stub polyself	0
-poly-states-stick	stub polyself	0
-poly-states-swim	stub polyself	0
-poly-states-web	stub polyself	5
-poly-strangled	stub polyself	0
-poly-strangled-headless	stub polyself	0
-poly-trap-01	differs Draw	0
-poly-trap-02	differs Draw	0
-poly-trap-03	differs Draw	0
-poly-trap-04	differs Draw	0
-poly-trap-05	differs Draw	0
-poly-trap-06	differs Draw	0
-poly-unchanging	stub polyself	0
+poly-states-sick	whole	3
+poly-states-slimed-fire	whole	3
+poly-states-stick	whole	3
+poly-states-swim	whole	3
+poly-states-web	whole	8
+poly-strangled	whole	9
+poly-strangled-headless	differs Message	3
+poly-trap-01	whole	4
+poly-trap-02	stub make_glib	0
+poly-trap-03	whole	4
+poly-trap-04	whole	4
+poly-trap-05	whole	4
+poly-trap-06	whole	4
+poly-unchanging	whole	2
 poly-vampire-lord-01	stub domonability	0
 poly-vampire-lord-02	stub domonability	0
 poly-vampire-lord-03	stub domonability	0
 poly-vampire-monster-01	stub domonability	0
 poly-vampire-monster-02	stub domonability	0
 poly-vampire-monster-03	stub domonability	0
-poly-vampire-trap-01	differs Draw	0
-poly-vampire-trap-02	differs Draw	0
-poly-vampire-trap-03	differs Draw	0
-were-cure-beast	differs Draw	0
-were-cure-beast-wolfsbane	differs Message	0
-were-cure-water	differs Draw	0
-were-cure-wolfsbane	differs Message	0
+poly-vampire-trap-01	stub make_glib	0
+poly-vampire-trap-02	stub make_glib	0
+poly-vampire-trap-03	stub make_glib	0
+were-cure-beast	whole	3
+were-cure-beast-wolfsbane	whole	3
+were-cure-water	whole	3
+were-cure-wolfsbane	whole	3
 were-summon-01	stub domonability	0
 were-summon-02	stub domonability	0
 were-summon-03	stub domonability	0
@@ -126,4 +126,4 @@ were-turn-control	differs Draw	0
 were-turn-jackal	differs Draw	0
 were-turn-rat	differs Draw	0
 were-turn-wolf	differs Draw	0
-were-water-unholy	differs Draw	0
+were-water-unholy	whole	3
