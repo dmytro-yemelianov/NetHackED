@@ -20,6 +20,7 @@ pub(crate) use floor::PHYS_EXPL_TYPE;
 
 use nethacked_arena::ActorId;
 use nethacked_data::attack_tables::{zaptype, FLASH_TYPES, ZT_BREATH_BASE, ZT_SPELL_BASE};
+use nethacked_data::ItemKindId;
 use nethacked_data::MonsterSpeciesId as M;
 use nethacked_data::{mondata, ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::{monnam, Messages};
@@ -294,12 +295,10 @@ impl SimulationWorld {
 
     /// C `zap_hit(ac, type)` (zap.c:4705): whether a ray strikes armor
     /// class `ac`; `rn2(20)`, then `rnd(10)` or `AC_VALUE`'s `rnd(-ac)`.
-    // not modelled: spell_hit_bonus, the hero's skill and Dexterity for her
-    // spells (M7)
     // C: zap.c zap_hit
-    pub(crate) fn zap_hit(&mut self, ac: i32, _spell: bool) -> bool {
-        let spell_bonus = 0;
+    pub(crate) fn zap_hit(&mut self, ac: i32, spell: Option<ItemKindId>) -> bool {
         let chance = self.rn2(20);
+        let spell_bonus = spell.map_or(0, |s| self.spell_hit_bonus(s));
         if chance == 0 {
             let rnd10 = self.rnd(10);
             return nethacked_core::combat::zap_hit(ac, spell_bonus, chance, rnd10, 1);

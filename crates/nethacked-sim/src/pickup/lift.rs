@@ -61,19 +61,6 @@ impl SimulationWorld {
         self.check_capacity_saying(Messages::too_much_stuff(self.locale), events)
     }
 
-    /// The load's part of C `spelleffects_check` (spell.c:1279): too loaded,
-    /// her concentration falters, and the turn is spent (`ECMD_TIME`).
-    // C: part of spelleffects_check (spell.c)
-    pub(crate) fn concentration_falters(&mut self, events: &mut Vec<GameEvent>) -> bool {
-        let line = Messages::concentration_falters(self.locale);
-        let falters = self.check_capacity_saying(line, events);
-        if falters {
-            self.scheduler
-                .hero_act(nethacked_core::energy::NORMAL_SPEED);
-        }
-        falters
-    }
-
     /// C `check_capacity(str)`: whether the load refuses the command, with
     /// the caller's line.
     // C: hack.c check_capacity

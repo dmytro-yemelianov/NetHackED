@@ -80,6 +80,7 @@ impl SimulationWorld {
             migrating: Vec::new(),
             kickedloc: None,
             startingpet_mid: 0,
+            preferred_pet: config.pettype,
             in_mklev: false,
             hero_rooms: HeroRooms::default(),
             move_ctx: MoveContext::default(),

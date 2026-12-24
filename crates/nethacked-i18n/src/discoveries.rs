@@ -9,6 +9,7 @@ mod lists;
 mod objects;
 mod potions;
 mod reading;
+mod study;
 
 pub use glow::{ArmorGlow, GlowColor, RechargeGlow};
 pub use lists::DiscoClass;

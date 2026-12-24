@@ -138,12 +138,7 @@ impl SimulationWorld {
                     }
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else if item.class == ItemClass::Spellbook {
-                    if self.otyp_of(&item) == Some(K::SPE_BOOK_OF_THE_DEAD) {
-                        self.deadbook(item_id, &mut events);
-                    } else {
-                        self.study_book(item_id, &mut events);
-                    }
-                    self.scheduler.hero_act(NORMAL_SPEED);
+                    self.doread_book(item_id, &mut events);
                 } else {
                     events.push(GameEvent::LogMessage {
                         text: self.silly_thing("read", item_id),

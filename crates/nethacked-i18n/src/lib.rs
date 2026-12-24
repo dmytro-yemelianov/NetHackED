@@ -66,6 +66,7 @@ pub use monster_lines::{
 };
 pub use monster_lines::{BridgeFate, BridgeSound}; // the drawbridge (M6c B1)
 pub use monster_lines::{CastLine, InsectsSeen, SpellAim};
+pub use monster_lines::{CasterLine, JumpLine, LegWork, ThrowLine}; // spells (M7a S1)
 pub use monster_lines::{CrashOn, DipGlow, PotionLine, PotionOnMon}; // potions (M7a Q1)
 pub use monster_lines::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
 pub use monster_lines::{DipLine, FountainLine}; // fountains (F1)

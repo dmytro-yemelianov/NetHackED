@@ -95,51 +95,51 @@ offer-unicorn-white-other-04	whole	3
 offer-unicorn-white-own	whole	3
 offer-wraith	whole	3
 offer-wraith-cha	whole	3
-turn-chaotic-01	differs Hero	0
-turn-chaotic-02	differs Hero	0
-turn-chaotic-03	differs Hero	0
-turn-chaotic-04	differs Hero	0
-turn-confused	differs Hero	0
+turn-chaotic-01	whole	5
+turn-chaotic-02	whole	5
+turn-chaotic-03	whole	5
+turn-chaotic-04	whole	5
+turn-confused	whole	5
 turn-demon-01	differs Message	0
-turn-demon-02	differs Hero	0
-turn-demon-03	differs Hero	0
-turn-demon-04	differs Hero	0
-turn-demon-form	differs Hero	0
-turn-ghost-01	differs Hero	0
-turn-ghost-02	differs Hero	0
-turn-ghost-03	differs Hero	0
-turn-ghost-04	differs Hero	0
-turn-hell	differs Hero	0
+turn-demon-02	whole	5
+turn-demon-03	whole	5
+turn-demon-04	whole	5
+turn-demon-form	whole	5
+turn-ghost-01	whole	5
+turn-ghost-02	whole	5
+turn-ghost-03	whole	5
+turn-ghost-04	whole	5
+turn-hell	whole	5
 turn-ignored	differs Draw	0
 turn-knight-01	whole	5
 turn-knight-02	whole	5
 turn-knight-03	whole	5
-turn-lich-01	differs Hero	0
-turn-lich-02	differs Hero	0
-turn-lich-03	differs Hero	0
-turn-lich-04	differs Hero	0
-turn-low-01	differs Hero	0
-turn-low-02	differs Hero	0
-turn-low-03	differs Hero	0
-turn-low-04	differs Hero	0
-turn-mummy-01	differs Hero	0
-turn-mummy-02	differs Hero	0
-turn-mummy-03	differs Hero	0
-turn-mummy-04	differs Hero	0
-turn-peaceful	differs Hero	0
+turn-lich-01	whole	5
+turn-lich-02	whole	5
+turn-lich-03	whole	5
+turn-lich-04	whole	5
+turn-low-01	whole	5
+turn-low-02	whole	5
+turn-low-03	whole	5
+turn-low-04	whole	5
+turn-mummy-01	whole	5
+turn-mummy-02	whole	5
+turn-mummy-03	whole	5
+turn-mummy-04	whole	5
+turn-peaceful	whole	5
 turn-refuse	whole	2
-turn-spell	stub spelleffects	0
-turn-strangled	differs Hero	0
-turn-undead-form	differs Hero	0
-turn-vampire-01	differs Hero	0
-turn-vampire-02	differs Hero	0
-turn-vampire-03	differs Hero	0
-turn-vampire-04	differs Hero	0
-turn-wraith-01	differs Hero	0
-turn-wraith-02	differs Hero	0
-turn-wraith-03	differs Hero	0
-turn-wraith-04	differs Hero	0
-turn-zombie-01	differs Hero	0
-turn-zombie-02	differs Hero	0
-turn-zombie-03	differs Hero	0
-turn-zombie-04	differs Hero	0
+turn-spell	whole	4
+turn-strangled	whole	5
+turn-undead-form	whole	5
+turn-vampire-01	whole	5
+turn-vampire-02	whole	5
+turn-vampire-03	whole	5
+turn-vampire-04	whole	5
+turn-wraith-01	whole	5
+turn-wraith-02	whole	5
+turn-wraith-03	whole	5
+turn-wraith-04	whole	5
+turn-zombie-01	whole	5
+turn-zombie-02	whole	5
+turn-zombie-03	whole	5
+turn-zombie-04	whole	5

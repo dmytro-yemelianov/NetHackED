@@ -6,7 +6,6 @@ use nethacked_data::{ItemKindId as K, MonsterSpeciesId as Pm};
 use nethacked_i18n::Messages;
 use nethacked_types::Buc;
 
-use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::mon_types::MmFlags;
 use crate::peace::alignment_type;
@@ -15,35 +14,14 @@ use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    /// The Book of the Dead is opened: `study_book`'s and `learn`'s lines for
-    /// it and the start of `deadbook`, after which the hero knows it.
-    // C: part of `deadbook` (spell.c)
-    fn deadbook_opens(&mut self, book: ItemId, events: &mut Vec<GameEvent>) {
-        say(events, Messages::you_begin_the_runes(true, self.locale));
-        self.exercise(Attr::Wis, true, events); // you're studying
-        say(events, Messages::you_turn_the_dead_pages(self.locale));
-        self.makeknown(K::SPE_BOOK_OF_THE_DEAD);
-        self.observe_object(book); // in case blind now and hasn't been seen yet
-        self.set_known(book); // to avoid "_a_ Book of the Dead"
-    }
-
-    /// `confused_book(spellbook)` of C for this book, which is never torn.
-    // not modelled: "the next line" of `svc.context.spbook.book`, a book she has begun (M7)
-    // C: part of confused_book (spell.c)
-    fn confused_book_of_the_dead(&mut self, events: &mut Vec<GameEvent>) {
-        self.rn2(3); // C draws before it asks which book it is
-        say(events, Messages::reading_the_first_line(self.locale));
-    }
-
     /// C `deadbook(book2)`: the last step of the invocation on the vibrating
     /// square; elsewhere the dead rise, or are calmed.
     // C: spell.c deadbook
     pub(crate) fn deadbook(&mut self, book: ItemId, events: &mut Vec<GameEvent>) {
-        if self.confusion() {
-            self.confused_book_of_the_dead(events);
-            return;
-        }
-        self.deadbook_opens(book, events);
+        say(events, Messages::you_turn_the_dead_pages(self.locale));
+        self.makeknown(K::SPE_BOOK_OF_THE_DEAD);
+        self.observe_object(book); // in case blind now and hasn't been seen yet
+        self.set_known(book); // to avoid "_a_ Book of the Dead"
         let (here, buc) = (self.hero_coord(), self.arena.items[book].buc);
         if self.invocation_pos(here) && !self.on_stairs(here) {
             if buc == Buc::Cursed {

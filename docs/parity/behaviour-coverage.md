@@ -12,7 +12,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | Objects: wands | 25 | 25 | 100% |
 | Objects: potions | 26 | 26 | 100% |
 | Objects: scrolls | 23 | 23 | 100% |
-| Objects: spellbooks | 44 | 25 | 56% |
+| Objects: spellbooks | 44 | 44 | 100% |
 | Objects: rings | 28 | 28 | 100% |
 | Objects: amulets | 13 | 13 | 100% |
 | Objects: tools | 50 | 50 | 100% |
@@ -191,40 +191,40 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `SPE_SLEEP` | spellbook of sleep | ✅ |
 | `SPE_FINGER_OF_DEATH` | spellbook of finger of death | ✅ |
 | `SPE_LIGHT` | spellbook of light | ✅ |
-| `SPE_DETECT_MONSTERS` | spellbook of detect monsters | ❌ |
+| `SPE_DETECT_MONSTERS` | spellbook of detect monsters | ✅ |
 | `SPE_HEALING` | spellbook of healing | ✅ |
 | `SPE_KNOCK` | spellbook of knock | ✅ |
 | `SPE_FORCE_BOLT` | spellbook of force bolt | ✅ |
-| `SPE_CONFUSE_MONSTER` | spellbook of confuse monster | ❌ |
-| `SPE_CURE_BLINDNESS` | spellbook of cure blindness | ❌ |
+| `SPE_CONFUSE_MONSTER` | spellbook of confuse monster | ✅ |
+| `SPE_CURE_BLINDNESS` | spellbook of cure blindness | ✅ |
 | `SPE_DRAIN_LIFE` | spellbook of drain life | ✅ |
 | `SPE_SLOW_MONSTER` | spellbook of slow monster | ✅ |
 | `SPE_WIZARD_LOCK` | spellbook of wizard lock | ✅ |
-| `SPE_CREATE_MONSTER` | spellbook of create monster | ❌ |
-| `SPE_DETECT_FOOD` | spellbook of detect food | ❌ |
-| `SPE_CAUSE_FEAR` | spellbook of cause fear | ❌ |
-| `SPE_CLAIRVOYANCE` | spellbook of clairvoyance | ❌ |
-| `SPE_CURE_SICKNESS` | spellbook of cure sickness | ❌ |
-| `SPE_CHARM_MONSTER` | spellbook of charm monster | ❌ |
-| `SPE_HASTE_SELF` | spellbook of haste self | ❌ |
+| `SPE_CREATE_MONSTER` | spellbook of create monster | ✅ |
+| `SPE_DETECT_FOOD` | spellbook of detect food | ✅ |
+| `SPE_CAUSE_FEAR` | spellbook of cause fear | ✅ |
+| `SPE_CLAIRVOYANCE` | spellbook of clairvoyance | ✅ |
+| `SPE_CURE_SICKNESS` | spellbook of cure sickness | ✅ |
+| `SPE_CHARM_MONSTER` | spellbook of charm monster | ✅ |
+| `SPE_HASTE_SELF` | spellbook of haste self | ✅ |
 | `SPE_DETECT_UNSEEN` | spellbook of detect unseen | ✅ |
-| `SPE_LEVITATION` | spellbook of levitation | ❌ |
+| `SPE_LEVITATION` | spellbook of levitation | ✅ |
 | `SPE_EXTRA_HEALING` | spellbook of extra healing | ✅ |
 | `SPE_RESTORE_ABILITY` | spellbook of restore ability | ✅ |
-| `SPE_INVISIBILITY` | spellbook of invisibility | ❌ |
-| `SPE_DETECT_TREASURE` | spellbook of detect treasure | ❌ |
+| `SPE_INVISIBILITY` | spellbook of invisibility | ✅ |
+| `SPE_DETECT_TREASURE` | spellbook of detect treasure | ✅ |
 | `SPE_REMOVE_CURSE` | spellbook of remove curse | ✅ |
-| `SPE_MAGIC_MAPPING` | spellbook of magic mapping | ❌ |
-| `SPE_IDENTIFY` | spellbook of identify | ❌ |
+| `SPE_MAGIC_MAPPING` | spellbook of magic mapping | ✅ |
+| `SPE_IDENTIFY` | spellbook of identify | ✅ |
 | `SPE_TURN_UNDEAD` | spellbook of turn undead | ✅ |
 | `SPE_POLYMORPH` | spellbook of polymorph | ✅ |
 | `SPE_TELEPORT_AWAY` | spellbook of teleport away | ✅ |
-| `SPE_CREATE_FAMILIAR` | spellbook of create familiar | ❌ |
+| `SPE_CREATE_FAMILIAR` | spellbook of create familiar | ✅ |
 | `SPE_CANCELLATION` | spellbook of cancellation | ✅ |
-| `SPE_PROTECTION` | spellbook of protection | ❌ |
-| `SPE_JUMPING` | spellbook of jumping | ❌ |
+| `SPE_PROTECTION` | spellbook of protection | ✅ |
+| `SPE_JUMPING` | spellbook of jumping | ✅ |
 | `SPE_STONE_TO_FLESH` | spellbook of stone to flesh | ✅ |
-| `SPE_CHAIN_LIGHTNING` | spellbook of chain lightning | ❌ |
+| `SPE_CHAIN_LIGHTNING` | spellbook of chain lightning | ✅ |
 | `SPE_BLANK_PAPER` | spellbook of blank paper | ✅ |
 | `SPE_NOVEL` | novel | ✅ |
 | `SPE_BOOK_OF_THE_DEAD` | Book of the Dead | ✅ |

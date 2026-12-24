@@ -75,9 +75,8 @@ impl SimulationWorld {
         if self.ending.game.is_some() {
             return;
         }
-        // not modelled: u.ucreamed (M7), u.usptime (the
-        // spell's AC; S2 keeps uspellprot at 0), u.ugallop (M7), and
-        // was_flying for the FLYING case (timed Flying is #wizintrinsic only).
+        // not modelled: u.ucreamed (M7), u.ugallop (M7), and was_flying for the FLYING case (timed Flying is #wizintrinsic only).
+        self.spellprot_dissipates(events);
         for p in Prop::ALL {
             if self.tick_prop_timeout(p) == Some(true) {
                 self.prop_timed_out(p, moved, events);

@@ -285,8 +285,10 @@ fn apply_props(w: &mut SimulationWorld, list: &[Value]) {
     }
     stage_timed_props(w);
     // the lines record no u.atemp: C's ATEMP(A_DEX) is -1 while the legs are
-    // wounded and 0 else (do.c set_wounded_legs, heal_legs; attrib.c:465)
-    w.progress.atemp[crate::progress::A_DEX] = -i32::from(w.wounded_legs());
+    // wounded and 0 else (do.c set_wounded_legs, heal_legs; attrib.c:465);
+    // a scenario that hurts them itself names no side
+    let hurt = w.uprop(Prop::WoundedLegs).extrinsic != 0;
+    w.progress.atemp[crate::progress::A_DEX] = -i32::from(hurt);
 }
 
 /// C keeps the timeout of these in the low bits of `u.uprops[p].intrinsic`;

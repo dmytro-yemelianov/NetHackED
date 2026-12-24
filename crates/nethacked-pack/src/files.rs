@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use nethacked_data::ruleset::{MonsterDef, Ruleset};
+use nethacked_data::ruleset::{MonsterDef, RoleDef, Ruleset};
 
 use crate::format::{
     ItemPatch, ItemsToml, MonsterPatch, MonstersToml, PackDir, PackToml, RolePatch, RolesToml,
@@ -282,23 +282,7 @@ pub fn vanilla_pack_files() -> PackFiles {
             .collect(),
     };
     let roles = RolesToml {
-        role: vanilla
-            .roles
-            .iter()
-            .map(|r| RolePatch {
-                name: r.name.clone(),
-                new: None,
-                remove: None,
-                base_hp: Some(r.base_hp),
-                ac: Some(r.ac),
-                speed: Some(r.speed),
-                default_alignment: Some(r.default_alignment),
-                starting_items: Some(r.starting_items.clone()),
-                pantheon: Some(r.pantheon.clone()),
-                quest: r.quest.clone().map(Some),
-                initial_alignment_record: Some(r.initial_alignment_record),
-            })
-            .collect(),
+        role: vanilla.roles.iter().map(role_patch).collect(),
     };
     let mut m = BTreeMap::new();
     m.insert(
@@ -318,4 +302,22 @@ pub fn vanilla_pack_files() -> PackFiles {
         toml::to_string_pretty(&roles).expect("roles toml"),
     );
     PackFiles(m)
+}
+
+/// A role as a pack writes it.
+fn role_patch(r: &RoleDef) -> RolePatch {
+    RolePatch {
+        name: r.name.clone(),
+        new: None,
+        remove: None,
+        base_hp: Some(r.base_hp),
+        ac: Some(r.ac),
+        speed: Some(r.speed),
+        default_alignment: Some(r.default_alignment),
+        starting_items: Some(r.starting_items.clone()),
+        pantheon: Some(r.pantheon.clone()),
+        quest: r.quest.clone().map(Some),
+        initial_alignment_record: Some(r.initial_alignment_record),
+        spells: Some(r.spells),
+    }
 }

@@ -13,7 +13,7 @@ use crate::mkobj::species::Mndx;
 use crate::world::{say, SimulationWorld};
 
 /// C `MAX_SPELL_STUDY` (spell.h).
-const MAX_SPELL_STUDY: u32 = 3;
+pub(crate) const MAX_SPELL_STUDY: u32 = 3;
 
 impl SimulationWorld {
     /// C `obj_unpolyable(obj)`: an object that polymorph does not change.

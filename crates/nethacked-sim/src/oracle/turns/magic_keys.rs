@@ -36,8 +36,8 @@ pub(super) fn magic_command(
     world: &SimulationWorld,
 ) -> Option<Command> {
     Some(match key {
-        "Z" => cast(answers, world),
-        "+" => not_ported("dovspell", "S1"),
+        "Z" => cast(answers),
+        "+" => Command::Act(ActionAst::KnownSpells),
         "^E" => Command::WizDetect,
         "a" => return applied(answers, world),
         "E" => return engraving(answers, world),
@@ -47,24 +47,25 @@ pub(super) fn magic_command(
     })
 }
 
-/// `#cast`: the spell's letter and, if it asks, the direction.
+/// `#cast`: the spell's letter; what it asks is answered later. None is picked where C
+/// refuses before its menu.
 // C: spell.c docast
-fn cast(answers: &[&str], world: &SimulationWorld) -> Command {
+fn cast(answers: &[&str]) -> Command {
     // a menu (`pick`), or a letter typed at the prompt (`yn`)
     let letter =
         (answers.first()).and_then(|a| a.strip_prefix("pick ").or_else(|| a.strip_prefix("yn ")));
     let index = letter
         .and_then(|l| l.chars().next())
         .and_then(|l| ('a'..='z').chain('A'..='Z').position(|c| c == l));
-    let Some(spell_index) = index else {
-        return not_ported("docast", "S1");
-    };
-    if world.spells.castable(spell_index).is_none() {
-        return not_ported("spelleffects", "S1");
-    }
-    let toward = answers.get(1).and_then(|a| a.strip_prefix("yn "));
-    let dir = toward.and_then(zap_direction).unwrap_or(Direction::None);
-    Command::Act(ActionAst::Cast { spell_index, dir })
+    Command::Act(ActionAst::CastAsk(index.unwrap_or(0)))
+}
+
+/// `#wizcast`: the row of its menu.
+// C: spell.c dowizcast
+fn wizcast(answers: &[&str], world: &SimulationWorld) -> Command {
+    let row = answers.get(1).and_then(|a| a.strip_prefix("pickrow "));
+    let spell = world.wizcast_rows().find(|(_, name)| Some(*name) == row);
+    spell.map_or(Command::Inventory, |(otyp, _)| Command::WizCast(otyp))
 }
 
 /// `a` of a tool that acts by magic, or of a hero who was asked for none.
@@ -104,10 +105,10 @@ fn extended_magic(answers: &[&str], world: &SimulationWorld) -> Option<Command> 
             _ => Command::Inventory,
         },
         "ext turn" => Command::Act(ActionAst::TurnUndead),
-        "ext jump" => not_ported("dojump", "S1"),
+        "ext jump" => Command::Act(ActionAst::Jump),
         "ext polyself" => Command::Polyself,
         "ext monster" => not_ported("domonability", "C1"),
-        "ext wizcast" => not_ported("spelleffects", "S1"),
+        "ext wizcast" => wizcast(answers, world),
         "ext offer" => return offered(answers, world),
         "ext dip" => return dipped(answers, world),
         _ => return None,

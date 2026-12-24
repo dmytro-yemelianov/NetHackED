@@ -53,8 +53,7 @@ impl SimulationWorld {
     /// C's `moveloop_preamble` for a new game.
     // C: u_init.c u_init_skills_discoveries
     pub(crate) fn u_init(&mut self) {
-        // C `num_spells()`
-        if !self.spells.spl_book.is_empty() {
+        if self.num_spells() != 0 {
             let pw = self.player_max_pw.max(SPELL_LEV_PW_1);
             (self.player_pw, self.player_max_pw) = (pw, pw);
         }

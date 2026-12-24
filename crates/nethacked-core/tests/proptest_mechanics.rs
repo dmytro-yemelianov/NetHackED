@@ -5,11 +5,11 @@
 use nethacked_core::{
     apply_erosion, apply_vorpal_strike, arm_bonus, attack_hits, attack_nemesis, buy_price,
     calculate_damage, calculate_encumbrance, calculate_malign, calculate_summon_count,
-    calculate_tournament_score, can_detect_monster, cast_spell, choose_pet_goal, consult_leader,
+    calculate_tournament_score, can_detect_monster, choose_pet_goal, consult_leader,
     corrupt_buc_on_death, create_ghost_hp, decide_tactical_action, destroy_drawbridge,
     dilute_potion, dmgval, enchant_armor, enchant_weapon, feed_pet, find_ac, hero_damage_after_ac,
     hunger_of_nutrition, hunger_tier, interact_with_occupant, is_elbereth_ward_active,
-    is_hero_eligible_for_quest, is_hp_critical, is_valid_bones_level, luck_decay_period, mana_cost,
+    is_hero_eligible_for_quest, is_hp_critical, is_valid_bones_level, luck_decay_period,
     mattacku_die, mbag_explodes, melee_damage, mhitm_to_hit, monster_attack_damage,
     monster_attack_hits, monster_hit_damage, monster_to_hit_value, onscary_exempt, peace_minded,
     pet_tile_steppable, pick_up_quest_artifact, priest_donation_outcome, priest_donation_quan,
@@ -23,9 +23,9 @@ use nethacked_core::{
     EnchantOutcome, EncumbranceTier, Engraving, EngravingMedium, FormStats, GazeEffect, GazeType,
     HeroInteraction, HeroQuestEligibility, Intrinsics, LightSource, MetricState, PeaceMindedInput,
     PetFamily, PetGoal, PetSpeciesTier, PolyEntity, QuestProgress, QuestState, RechargeResult,
-    SchedulerState, SpellKind, StepAction, StepResult, SurfaceOrientation, TacticalAction,
-    TacticalContext, Tile, Velocity, WandCharges, MAX_DIVINE_PROTECTION, NORMAL_SPEED,
-    QUEST_MIN_ALIGNMENT, QUEST_MIN_LEVEL,
+    SchedulerState, StepAction, StepResult, SurfaceOrientation, TacticalAction, TacticalContext,
+    Tile, Velocity, WandCharges, MAX_DIVINE_PROTECTION, NORMAL_SPEED, QUEST_MIN_ALIGNMENT,
+    QUEST_MIN_LEVEL,
 };
 use nethacked_types::{Attack, AttackType, DamageType};
 use proptest::prelude::*;
@@ -909,25 +909,6 @@ proptest! {
             else if h < -(100 + 10 * con) { nethacked_core::HungerState::Starved }
             else { nethacked_core::HungerState::Fainting };
         prop_assert_eq!(hunger_of_nutrition(h, con), want);
-    }
-
-    // -------------------------------------------------------------
-    // Theorem: cast_preserves_non_negative_mana
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_cast_preserves_mana(pw in 0u32..100, spell_idx in 0usize..4) {
-        let spell = match spell_idx {
-            0 => SpellKind::ForceBolt,
-            1 => SpellKind::MagicMissile,
-            2 => SpellKind::CureLightWounds,
-            _ => SpellKind::ExtraHealing,
-        };
-        if let Some(remaining) = cast_spell(pw, spell) {
-            prop_assert!(remaining <= pw);
-            prop_assert_eq!(remaining, pw - mana_cost(spell));
-        } else {
-            prop_assert!(pw < mana_cost(spell));
-        }
     }
 
     // -------------------------------------------------------------

@@ -1,7 +1,10 @@
 //! C role and race tables (`roles[]`, `races[]` in src/role.c), generated
 //! by scripts/extract/gen_rust.py.
 
+use crate::items::ItemKindId;
 use crate::monsters::MonsterSpeciesId;
+use serde::{Deserialize, Serialize};
+
 use crate::roles::{RaceId, RoleId};
 
 /// C `struct RoleAdvance` (you.h:23): HP or energy gained at creation
@@ -14,6 +17,44 @@ pub struct Advance {
     pub lornd: i32,
     pub hifix: i32,
     pub hirnd: i32,
+}
+
+/// The attribute a role casts with: C `A_INT` or `A_WIS`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub enum SpellStat {
+    #[default]
+    Int,
+    Wis,
+}
+
+/// C `struct Role`'s spell statistics (you.h:224-231).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(deny_unknown_fields)]
+pub struct RoleSpells {
+    /// Base spellcasting penalty.
+    pub spelbase: i32,
+    /// Penalty (-bonus) for healing spells.
+    pub spelheal: i32,
+    /// Penalty for wearing any shield.
+    pub spelshld: i32,
+    /// Penalty for wearing metal armour.
+    pub spelarmr: i32,
+    /// The attribute used.
+    pub spelstat: SpellStat,
+    /// The spell the role excels at.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spelspec: Option<ItemKindId>,
+    /// Penalty (-bonus) for that spell.
+    pub spelsbon: i32,
+}
+
+impl RoleSpells {
+    /// No penalty and no spell of its own: a pack's role that says nothing.
+    pub fn is_none(&self) -> bool {
+        *self == Self::default()
+    }
 }
 
 /// Per-role attribute and advancement data from C `roles[]`.
@@ -37,6 +78,7 @@ pub struct RoleStats {
     /// Experience level where advancement switches from `lo*` to `hi*`.
     pub xlev: u32,
     pub initial_record: i32,
+    pub spells: RoleSpells,
     /// C `petnum`: the pet the role always starts with; `None` is `NON_PM`,
     /// the player's choice or chance.
     pub pet: Option<MonsterSpeciesId>,

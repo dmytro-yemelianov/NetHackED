@@ -109,15 +109,33 @@ impl Messages {
         }
     }
 
-    /// C `dotele` (teleport.c): "You %s to teleport."
-    pub fn lacks_to_teleport(what: TeleLack, locale: Locale) -> &'static str {
-        match (locale, what) {
-            (Locale::En, TeleLack::Hunger) => "You are too weak from hunger to teleport.",
-            (Locale::En, TeleLack::Strength) => "You lack the strength to teleport.",
-            (Locale::En, TeleLack::Energy) => "You lack the energy to teleport.",
-            (Locale::Uk, TeleLack::Hunger) => "Ви надто ослабли від голоду, щоб телепортуватися.",
-            (Locale::Uk, TeleLack::Strength) => "Вам бракує сили, щоб телепортуватися.",
-            (Locale::Uk, TeleLack::Energy) => "Вам бракує енергії, щоб телепортуватися.",
+    /// C `dotele` (teleport.c): "You %s %s.", for the spell or to teleport.
+    pub fn lacks_to_teleport(what: TeleLack, spell: bool, locale: Locale) -> String {
+        match locale {
+            Locale::En => {
+                let lack = match what {
+                    TeleLack::Hunger => "are too weak from hunger",
+                    TeleLack::Strength => "lack the strength",
+                    TeleLack::Energy => "lack the energy",
+                };
+                let work = match spell {
+                    true => "for a teleport spell",
+                    false => "to teleport",
+                };
+                format!("You {lack} {work}.")
+            }
+            Locale::Uk => {
+                let lack = match what {
+                    TeleLack::Hunger => "Ви надто ослабли від голоду",
+                    TeleLack::Strength => "Вам бракує сили",
+                    TeleLack::Energy => "Вам бракує енергії",
+                };
+                let work = match spell {
+                    true => "для закляття телепортації",
+                    false => "щоб телепортуватися",
+                };
+                format!("{lack}, {work}.").replace(", для", " для")
+            }
         }
     }
 

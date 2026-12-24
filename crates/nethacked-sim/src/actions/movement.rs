@@ -132,12 +132,18 @@ impl SimulationWorld {
         events
     }
 
-    /// `domove_core` once no monster stops the hero: she may be rooted
+    /// `domove_core` once no monster stops the hero: her steed may be stuck
+    /// (`stucksteed`, hack.c:2815), she may be rooted
     /// (`u_rooted`, hack.c:2820; the move takes its time) or be asked first
     /// ([`Self::avoid_trap_andor_region`]), else she goes on.
     // C: hack.c domove_core
     fn rooted_or_onto_tile(&mut self, from: Coord, to: Coord, move_cost: u32) -> Vec<GameEvent> {
         let mut events = Vec::new();
+        if self.stucksteed(false, &mut events) {
+            self.nomul();
+            self.scheduler.hero_act(move_cost);
+            return events;
+        }
         if self.u_rooted(&mut events) {
             self.scheduler.hero_act(move_cost);
             return events;

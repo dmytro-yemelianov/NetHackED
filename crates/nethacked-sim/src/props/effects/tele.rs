@@ -234,7 +234,7 @@ impl SimulationWorld {
     // not modelled: the ball and chain, dragged or taken along (M7)
     // not modelled: hideunder and a mimic's disguise of a polymorphed hero (M7)
     // C: teleport.c teleds
-    fn teleds_by(&mut self, c: Coord, is_teleport: bool, events: &mut Vec<GameEvent>) {
+    pub(crate) fn teleds_by(&mut self, c: Coord, is_teleport: bool, events: &mut Vec<GameEvent>) {
         let in_vault = self.vault_occupied(cstr(&self.hero_rooms.urooms)) != 0;
         let vault_guard = if in_vault { self.findgd() } else { None };
         if self.plight.utraptype == UTrapType::BuriedBall {

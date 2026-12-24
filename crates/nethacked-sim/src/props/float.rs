@@ -239,7 +239,9 @@ impl SimulationWorld {
     /// stops here (C's `ECMD_TIME` spends the move).
     // C: do.c dodown
     pub(crate) fn dodown_levitation(&mut self, events: &mut Vec<GameEvent>) -> bool {
-        // not modelled: stucksteed (M7)
+        if self.stucksteed(true, events) {
+            return true; // no time
+        }
         let w = self.uprop(Prop::Levitation);
         if w.intrinsic == 0 && w.extrinsic == 0 {
             return false;

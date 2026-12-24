@@ -65,8 +65,8 @@ pub struct HeroProgress {
     /// C `svc.context.next_attrib_check`, the turn of the next `exerchk` test.
     #[serde(default = "crate::attributes::first_attrib_check")]
     pub next_attrib_check: u64,
-    /// C `u.uspellprot`, the protection spell's AC bonus. Nothing casts it
-    /// yet (M7); `find_ac` and `magic_negation` read it.
+    /// C `u.uspellprot`, the protection spell's AC bonus;
+    /// `find_ac` and `magic_negation` read it.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub uspellprot: u32,
     /// C `u.uhitinc`: the rings of increase accuracy's to-hit bonus

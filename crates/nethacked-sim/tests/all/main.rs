@@ -237,6 +237,7 @@ mod sight_tests;
 mod simulation_tests;
 mod skills_tests;
 mod sortloot_tests;
+mod spell_menu_tests;
 mod splev_lua_host_tests;
 mod splev_lua_tests;
 mod splev_map_tests;

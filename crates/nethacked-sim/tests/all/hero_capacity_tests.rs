@@ -395,6 +395,7 @@ fn overloaded_impaired_move_matches_wait_without_direction_rng() {
         // C carrying_too_much's nomul(0) (hack.c:2631) stops what the hero does
         assert!(world.moveloop.interrupted);
         wait.moveloop.interrupted = true;
+        wait.plight.udx = 1; // C set_move_cmd, before domove_core stops her
         assert_eq!(world.arena.actors.get(hero).unwrap().coord, HERE);
         assert_eq!(world.scheduler.turn, wait.scheduler.turn);
         assert_eq!(world.scheduler.hero_energy, wait.scheduler.hero_energy);

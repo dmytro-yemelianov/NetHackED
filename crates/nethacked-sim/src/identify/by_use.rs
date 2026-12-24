@@ -185,7 +185,7 @@ impl SimulationWorld {
     fn peffects(&mut self, otyp: K, otmp: &ItemRecord, events: &mut Vec<GameEvent>) -> Quaffed {
         let cursed = otmp.buc == Buc::Cursed;
         if otyp == K::POT_SPEED {
-            self.peffect_speed(otmp.buc, events);
+            self.peffect_speed(otmp.buc, true, events);
             return Quaffed::Shown;
         }
         if otyp == K::POT_POLYMORPH {
@@ -205,10 +205,32 @@ impl SimulationWorld {
         }
     }
 
+    /// `peffects` of the false book of a spell, whose effect is a potion's.
+    // C: potion.c peffects
+    pub(crate) fn peffects_of_spell(&mut self, otmp: &ItemRecord, events: &mut Vec<GameEvent>) {
+        match self.kind_of(otmp) {
+            Some(K::SPE_HASTE_SELF) => self.peffect_speed(otmp.buc, false, events),
+            Some(K::SPE_RESTORE_ABILITY) => self.peffect_restore_ability(otmp.buc, false, events),
+            Some(K::SPE_INVISIBILITY) => {
+                self.peffect_invisibility(otmp, events);
+            }
+            Some(K::SPE_LEVITATION) => {
+                self.peffect_levitation(otmp, events);
+            }
+            Some(K::SPE_DETECT_MONSTERS) => {
+                self.peffect_monster_detection(otmp, events);
+            }
+            Some(K::SPE_DETECT_TREASURE) => {
+                self.peffect_object_detection(otmp, events);
+            }
+            _ => {}
+        }
+    }
+
     /// A potion of speed: fast for a while, and a little faster for good
-    /// unless it is cursed.
+    /// unless it is cursed; the spell (not `is_speed`) for a while only.
     // C: potion.c peffect_speed
-    fn peffect_speed(&mut self, buc: Buc, events: &mut Vec<GameEvent>) {
+    fn peffect_speed(&mut self, buc: Buc, is_speed: bool, events: &mut Vec<GameEvent>) {
         // not modelled: Wounded_legs, the potion heals them instead (M7)
         let bcsign = match buc {
             Buc::Blessed => 1,
@@ -218,7 +240,7 @@ impl SimulationWorld {
         let duration = self.rn1(10, 100 + 60 * bcsign);
         self.speed_up(duration, events);
         let intrinsic = self.uprop(Prop::Fast).intrinsic & INTRINSIC != 0;
-        if buc != Buc::Cursed && !intrinsic {
+        if is_speed && buc != Buc::Cursed && !intrinsic {
             say(events, Messages::quickness_feels_natural(self.locale));
             self.set_intrinsic(Prop::Fast, FROMOUTSIDE);
         }

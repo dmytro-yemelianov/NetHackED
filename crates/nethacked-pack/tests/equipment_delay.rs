@@ -31,6 +31,7 @@ fn absent_delay_preserves_pre_p06_canonical_hash_and_the_old_bundle_is_refused()
     }
     for role in json["roles"].as_array_mut().unwrap() {
         role.as_object_mut().unwrap().remove("original_monster");
+        role.as_object_mut().unwrap().remove("spells"); // M7a S1: new field
     }
     // The vanilla manifest carries the crate version; the pre-P06 ruleset was 0.3.0.
     json["manifest"]["version"] = "0.3.0".into();

@@ -1,12 +1,11 @@
-//! Reading (C `read.c` `doread`, `spell.c` `study_book` and `learn`): what
-//! the hero is told as she reads, the scroll of remove curse, and what a
-//! spellbook teaches.
+//! Reading (C `read.c` `doread`): what the hero is told as she reads and the
+//! scroll of remove curse.
 
 use nethacked_arena::{ItemId, ItemRecord};
 use nethacked_core::conducts::record_read;
-use nethacked_data::mondata::{has_head, is_silent};
-use nethacked_data::ruleset::MonsterDef;
-use nethacked_data::{objclass, ItemKindId as K, MonsterSound, Skill, WornMask};
+use nethacked_data::{
+    mondata, objclass, ItemKindId as K, MonsterDef, MonsterSound, Skill, WornMask,
+};
 use nethacked_i18n::{Messages, Unreadable};
 use nethacked_types::{Buc, ItemClass};
 
@@ -14,15 +13,7 @@ use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::question::{PositionPurpose, TeleportAfter};
 use crate::sight::UTrapType;
-use crate::spell::{Spell, SpellKnowledge, KEEN};
 use crate::world::{say, SimulationWorld};
-
-/// C `spellet(spell)`: the spell's letter, `a`-`z`, then `A`-`Z`.
-// C: spell.c spellet
-pub(crate) fn spellet(spell: usize) -> char {
-    let letters = ('a'..='z').chain('A'..='Z');
-    letters.into_iter().nth(spell).unwrap_or('?')
-}
 
 impl SimulationWorld {
     /// C `Confusion`.
@@ -49,16 +40,15 @@ impl SimulationWorld {
         true
     }
 
-    /// `can_chant` of the hero: not strangled, in a form with a voice and a head.
+    /// `can_chant` of the hero.
     // C: mondata.c can_chant
     pub(crate) fn can_chant(&self) -> bool {
-        let mute = |d: &MonsterDef| {
-            let sound = d.msound;
-            is_silent(d)
-                || !has_head(d)
-                || matches!(sound, MonsterSound::Buzz | MonsterSound::Burble)
+        let voiceless = |d: &MonsterDef| {
+            mondata::is_silent(d)
+                || !mondata::has_head(d)
+                || matches!(d.msound, MonsterSound::Buzz | MonsterSound::Burble)
         };
-        !self.strangled() && !self.youmonst_data().is_some_and(mute)
+        !self.strangled() && !self.youmonst_data().is_some_and(voiceless)
     }
 
     /// The command `r`: refused under too great a load; what she reads is no
@@ -211,81 +201,5 @@ impl SimulationWorld {
     pub(crate) fn uslinging(&self) -> bool {
         let uwep = self.uwep().and_then(|id| self.weapon_obj(id));
         uwep.is_some_and(|w| w.skill == Some((Skill::Sling, false)))
-    }
-
-    /// `study_book`, with `learn` at once: the engine has no study time.
-    // C: part of `study_book` (spell.c)
-    pub(crate) fn study_book(&mut self, book: ItemId, events: &mut Vec<GameEvent>) {
-        // not modelled: a dull book (M7)
-        let otyp = self.otyp(book);
-        match otyp {
-            Some(K::SPE_BLANK_PAPER) => {
-                say(events, Messages::spellbook_is_blank(self.locale));
-                self.makeknown(K::SPE_BLANK_PAPER);
-                return;
-            }
-            // not modelled: read_tribute, whose passage teaches a novel,
-            // and its check_unpaid (M7)
-            Some(K::SPE_NOVEL) => return,
-            _ => {}
-        }
-        record_read(&mut self.conducts);
-        let Some(otyp) = otyp else {
-            return;
-        };
-        if self.known_spell(otyp) == SpellKnowledge::Fresh {
-            let name = self.spell_of_book(book);
-            say(events, &Messages::you_know_spell_well(&name, self.locale));
-            self.makeknown_obj(book);
-            // not modelled: y_n("Refresh your memory anyway?"), taken as yes
-        }
-        if self.book_too_hard(book) {
-            return self.study_fails(book, events);
-        }
-        // not modelled: confused_book, for a confused reader (M7)
-        say(events, Messages::you_begin_the_runes(false, self.locale));
-        self.learn(book, otyp, events);
-    }
-
-    /// C `OBJ_NAME(objects[booktype])`: "force bolt".
-    fn spell_of_book(&self, book: ItemId) -> String {
-        let actual = self.obj_view_unobserved(book).typ.actual;
-        actual.unwrap_or_else(|| self.arena.items[book].name.clone())
-    }
-
-    /// `learn`: the studied book's spell is known, or known better, and so is
-    /// the book's type.
-    // C: part of `learn` (spell.c)
-    fn learn(&mut self, book: ItemId, otyp: K, events: &mut Vec<GameEvent>) {
-        self.exercise(Attr::Wis, true, events); // you're studying
-        let name = self.spell_of_book(book);
-        let known = self.otyp(book).is_none_or(|otyp| self.oc_name_known(otyp));
-        // not modelled: a book too faint to read, past spestudied (S1)
-        match self.spells.spl_book.iter().position(|s| s.sp_id == otyp) {
-            Some(i) => {
-                let keener = self.spells.spl_book[i].sp_know > 0;
-                let line = Messages::your_knowledge_of_spell(&name, known, keener, self.locale);
-                say(events, &line);
-                self.spells.spl_book[i].sp_know = KEEN + 1;
-                self.arena.items[book].obj.spestudied += 1;
-                self.exercise(Attr::Wis, true, events); // extra study
-            }
-            None => {
-                // first is always 'a', so no need to mention the letter
-                let i = self.spells.spl_book.len();
-                let letter = (i > 0).then(|| spellet(i));
-                let line = Messages::you_learn_spell(&name, known, letter, self.locale);
-                say(events, &line);
-                let def = self.ruleset.item_by_id(otyp);
-                self.spells.spl_book.push(Spell {
-                    sp_id: otyp,
-                    sp_lev: def.map_or(0, crate::u_init::spell_level),
-                    sp_know: KEEN + 1,
-                });
-                self.arena.items[book].obj.spestudied += 1;
-            }
-        }
-        self.makeknown_obj(book);
-        self.check_unpaid(book, events); // C costly
     }
 }
