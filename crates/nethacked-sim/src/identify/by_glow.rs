@@ -217,41 +217,26 @@ impl SimulationWorld {
         self.exercise(Attr::Str, good, events);
     }
 
-    /// `recharge`'s line for the wand `obj`, which had `spe` charges before;
-    /// `lim` is C's. It tells neither the type nor the charges.
-    // C: read.c recharge, stripspe, p_glow1, p_glow2, p_glow3
+    /// The line of `p_glow1`, `p_glow2` or `p_glow3`, by `glow`. It tells
+    /// neither the type nor the charges of `obj`.
+    // C: read.c p_glow1, p_glow2, p_glow3
     pub(crate) fn recharge_glows(
         &mut self,
-        sobj: &ItemRecord,
         obj: ItemId,
-        spe: u32,
-        lim: u32,
+        glow: RechargeGlow,
         events: &mut Vec<GameEvent>,
     ) {
-        let loc = self.locale;
         let who = self.yobjnam2_observe(obj, None);
         let plural = self.is_plural(obj);
-        let wand = &self.arena.items[obj];
-        if sobj.buc == Buc::Cursed {
-            if wand.buc == Buc::Blessed || spe == 0 {
-                say(events, Messages::nothing_happens(loc));
-            } else {
-                say(events, &Messages::vibrates_briefly(&who, plural, loc));
-                // the bill keeps the wand as it was charged
-                let left = std::mem::replace(&mut self.arena.items[obj].enchantment, spe as i8);
-                self.costly_alteration(obj, crate::shk::COST_UNCHRG, events);
-                self.arena.items[obj].enchantment = left;
-            }
-            return;
-        }
-        let glow = if lim == 1 {
-            RechargeGlow::FeeblyBlue
-        } else if i64::from(wand.enchantment) >= i64::from(lim) {
-            RechargeGlow::Blue
-        } else {
-            RechargeGlow::Briefly
-        };
-        let line = Messages::recharge_glows(&who, plural, glow, self.blind(), loc);
+        let line = Messages::recharge_glows(&who, plural, glow, self.blind(), self.locale);
+        say(events, &line);
+    }
+
+    /// "Your wand vibrates briefly.", as `stripspe` and a crystal ball say it.
+    // C: read.c stripspe, recharge
+    pub(crate) fn vibrates_briefly(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        let who = self.yobjnam2_observe(obj, None);
+        let line = Messages::vibrates_briefly(&who, self.is_plural(obj), self.locale);
         say(events, &line);
     }
 

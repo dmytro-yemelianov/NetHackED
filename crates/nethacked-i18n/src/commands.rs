@@ -29,6 +29,7 @@ pub(crate) fn getobj_verb_uk(verb: &str) -> Option<&'static str> {
         "take off" | "remove" => "зняти",
         "drink" => "випити",
         "read" => "прочитати",
+        "charge" => "зарядити",
         "eat" => "з'їсти",
         "use or apply" => "використати",
         "rub" => "потерти",

@@ -10,7 +10,7 @@ mod objects;
 mod potions;
 mod reading;
 
-pub use glow::{ArmorGlow, RechargeGlow};
+pub use glow::{ArmorGlow, GlowColor, RechargeGlow};
 pub use lists::DiscoClass;
 pub(crate) use objects::candles;
 pub use reading::Unreadable;

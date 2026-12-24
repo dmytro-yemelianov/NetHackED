@@ -26,6 +26,9 @@ pub enum KillerFormat {
 /// C `backfire` killer name (`zap.c:2612`).
 pub const EXPLODING_WAND_KILLER: &str = "exploding wand";
 
+/// C `recharge` killer name (`read.c:814`).
+pub const EXPLODING_RING_KILLER: &str = "exploding ring";
+
 /// Typed result of [`exploding_wand_losehp`], derived from the pre-damage
 /// polymorph state and [`nethacked_core::polymorph::PolyDamageResult`].
 #[must_use]

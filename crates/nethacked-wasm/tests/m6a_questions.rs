@@ -35,6 +35,24 @@ fn asked_and_answered(mut s: WasmGameSession, text: &str, answer: &str) {
     assert_ne!(question(&s), asked, "asked again");
 }
 
+/// The page asks what to charge as an item, by `command_json`, and its letter answers.
+#[test]
+fn what_to_charge_is_an_item_of_the_page() {
+    let mut s = staged(
+        r#"{"items":[{"name":"wand of light","spe":0},
+            {"name":"scroll of charging","buc":"uncursed"}]}"#,
+    );
+    let scroll = last(&s);
+    step(&mut s, "read", Some(&scroll));
+    let asked: Value = serde_json::from_str(&s.command_json(r#""answer""#, "[]", 80)).unwrap();
+    let wand = &asked["reply"]["Ask"]["kind"]["Item"]["candidates"][0]["letter"];
+    let letter = wand.as_str().unwrap_or_else(|| panic!("{asked}"));
+    let answer = format!(r#"[{{"Item":"{letter}"}}]"#);
+    let said = s.command_json(r#""answer""#, &answer, 80);
+    assert!(said.contains("Done"), "{said}");
+    assert_eq!(question(&s), Value::Null);
+}
+
 #[test]
 fn each_question_is_asked_and_answered_through_step() {
     let mut s = staged(r#"{"items":[{"name":"lock pick"}]}"#);

@@ -30,9 +30,11 @@ mod annotate;
 mod attack;
 mod call;
 mod candle;
+mod charge;
 mod climb;
 mod direction;
 mod feature;
+mod getobj;
 mod identify;
 mod lift;
 mod lock;
@@ -54,9 +56,12 @@ pub use annotate::AnnotateQuestion;
 pub use attack::AttackQuestion;
 pub use call::CallQuestion;
 pub use candle::CandleQuestion;
+pub use charge::ChargeQuestion;
+pub(crate) use charge::CHARGE;
 pub use climb::ClimbQuestion;
 pub use direction::{Aim, DirectionQuestion};
 pub use feature::{FeatureAsked, FeatureQuestion};
+pub(crate) use getobj::Chosen;
 pub use identify::IdentifyQuestion;
 pub(crate) use identify::Identifying;
 pub use lift::LiftQuestion;
@@ -136,6 +141,8 @@ pub enum PendingQuestion {
     Candle(CandleQuestion),
     /// pickup.c `doloot`, `use_container`, `menu_loot`.
     Loot(LootQuestion),
+    /// read.c `seffect_charging`.
+    Charge(ChargeQuestion),
 }
 
 /// How a question is answered.
@@ -192,6 +199,7 @@ impl SimulationWorld {
             PendingQuestion::Music(q) => q.view(),
             PendingQuestion::Candle(q) => q.view(),
             PendingQuestion::Loot(q) => q.view(),
+            PendingQuestion::Charge(q) => q.view(),
         })
     }
 
@@ -232,6 +240,7 @@ impl SimulationWorld {
         | Some(PendingQuestion::Teleport(TeleportQuestion { spent, .. }))
         | Some(PendingQuestion::Lock(LockQuestion { spent, .. }))
         | Some(PendingQuestion::Untrap(UntrapQuestion { spent, .. }))
+        | Some(PendingQuestion::Charge(ChargeQuestion { spent, .. }))
         | Some(PendingQuestion::Sell(SellQuestion { spent, .. }))) = &mut self.pending
         else {
             return;
@@ -270,6 +279,7 @@ impl SimulationWorld {
             Some(PendingQuestion::Music(_)) => self.answer_music(reply),
             Some(PendingQuestion::Candle(_)) => self.answer_candle(reply),
             Some(PendingQuestion::Loot(_)) => self.answer_loot(reply),
+            Some(PendingQuestion::Charge(_)) => self.answer_charge(reply),
         }
     }
 }

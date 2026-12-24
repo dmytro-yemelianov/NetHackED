@@ -16,6 +16,8 @@ const LOCALES: [Locale; 2] = [Locale::En, Locale::Uk];
 const HORN: &str = r#"{"items":[{"name":"wooden flute"}]}"#;
 const CANDLES: &str = r#"{"items":[{"name":"Candelabrum of Invocation","spe":0},
     {"name":"wax candle","qty":3}]}"#;
+const CHARGING: &str = r#"{"items":[{"name":"wand of light","spe":0},
+    {"name":"scroll of charging","buc":"uncursed"}]}"#;
 const CLIMB: &str = r#"{}"#;
 const CLIMB_WITH_IT: &str = r#"{"items":[{"name":"Amulet of Yendor"}]}"#;
 
@@ -34,7 +36,7 @@ struct Case {
     answers: &'static [&'static str],
 }
 
-const CASES: [Case; 5] = [
+const CASES: [Case; 6] = [
     // "Improvise?" n, then the five notes
     Case {
         stage: HORN,
@@ -51,6 +53,12 @@ const CASES: [Case; 5] = [
         stage: CANDLES,
         action: "apply",
         answers: &["y"],
+    },
+    // "What do you want to charge?", the letter of the wand
+    Case {
+        stage: CHARGING,
+        action: "read",
+        answers: &["e"],
     },
     // "Beware, there will be no return!  Still climb?"
     Case {
@@ -109,7 +117,7 @@ fn the_text_transports_answer_each_question() {
         for case in &CASES {
             let mut s = staged(case.stage, locale);
             let args = match case.action {
-                "apply" => json!({ "index": index_of(&s) }),
+                "apply" | "read" => json!({ "index": index_of(&s) }),
                 _ => json!({}),
             };
             let mut obs = step(&mut s, case.action, args);
@@ -129,7 +137,9 @@ fn the_command_api_answers_each_question() {
         for case in &CASES {
             let mut s = staged(case.stage, locale);
             let args = ActionArgs {
-                index: (case.action == "apply").then(|| index_of(&s)).flatten(),
+                index: matches!(case.action, "apply" | "read")
+                    .then(|| index_of(&s))
+                    .flatten(),
                 ..Default::default()
             };
             s.step_named(case.action, &args).unwrap();
@@ -140,6 +150,7 @@ fn the_command_api_answers_each_question() {
                 let answer = match p.kind {
                     PromptKind::YesNo { .. } => Answer::YesNo(answer.chars().next().unwrap()),
                     PromptKind::Text => Answer::Text(answer.to_string()),
+                    PromptKind::Item { .. } => Answer::Item(answer.chars().next().unwrap()),
                     other => panic!("{other:?}"),
                 };
                 let r = s.command(Command::Answer, &[answer]);
@@ -177,7 +188,7 @@ async fn graphql_answers_each_question() {
         let schema = create_schema(AppState::new(19).unwrap());
         gql(&schema, json!({"action": "stage", "text": case.stage})).await;
         let args = match case.action {
-            "apply" => json!({"action": "apply", "index": index}),
+            "apply" | "read" => json!({"action": case.action, "index": index}),
             other => json!({ "action": other }),
         };
         let mut said = gql(&schema, args).await;

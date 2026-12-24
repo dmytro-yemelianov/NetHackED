@@ -139,18 +139,19 @@ fn squares() -> impl Iterator<Item = Coord> {
 
 /// She does the ritual on the vibrating square; the stairs to the sanctum are under her.
 fn ritual(w: &mut SimulationWorld) {
+    let bell = give(w, w.player_id, K::BELL_OF_OPENING);
+    w.arena.items[bell].enchantment = 3;
+    ritual_with(w, bell);
+}
+
+fn ritual_with(w: &mut SimulationWorld, bell: ItemId) {
     let here = Coord::new_unchecked(HERO.0, HERO.1);
     w.vibrating_square = Some(here);
     let pid = w.player_id;
-    let [holder, bell, book] = [
-        K::CANDELABRUM_OF_INVOCATION,
-        K::BELL_OF_OPENING,
-        K::SPE_BOOK_OF_THE_DEAD,
-    ]
-    .map(|kind| give(w, pid, kind));
+    let [holder, book] =
+        [K::CANDELABRUM_OF_INVOCATION, K::SPE_BOOK_OF_THE_DEAD].map(|kind| give(w, pid, kind));
     let item = &mut w.arena.items[holder];
     (item.enchantment, item.obj.age) = (7, 400);
-    w.arena.items[bell].enchantment = 3;
     act(w, ActionAst::Apply(index(w, holder)));
     act(w, ActionAst::Apply(index(w, bell)));
     act(w, ActionAst::Read(index(w, book)));
@@ -170,6 +171,28 @@ fn takes_the_amulet(w: &mut SimulationWorld) -> ItemId {
     w.arena.items[amulet].location = ItemLocation::CarriedBy(w.player_id);
     w.attack.made_amulet = true;
     amulet
+}
+
+/// GR27-1: a Bell with no charge left opens no way; a scroll of charging gives it one.
+// C: read.c seffect_charging, recharge; apply.c use_bell; spell.c deadbook
+#[test]
+fn a_charged_bell_opens_the_way_to_the_sanctum() {
+    let mut w = room();
+    w.moveloop.debug_hunger = true;
+    support_made::stand_at_invocation(&mut w);
+    let pid = w.player_id;
+    let bell = give(&mut w, pid, K::BELL_OF_OPENING);
+    w.arena.items[bell].enchantment = 0;
+    let scroll = give(&mut w, pid, K::SCR_CHARGING);
+    let read = ActionAst::Read(index(&w, scroll));
+    act(&mut w, read);
+    let mut w = saved_and_loaded(&w);
+    let letter = w.inv_letter(bell).to_string();
+    act(&mut w, ActionAst::Answer(Reply::Text(letter)));
+    assert_eq!(w.arena.items[bell].enchantment, 1);
+    ritual_with(&mut w, bell);
+    act(&mut w, ActionAst::Descend);
+    stands_on(&w, "sanctum");
 }
 
 fn saved_and_loaded(w: &SimulationWorld) -> SimulationWorld {

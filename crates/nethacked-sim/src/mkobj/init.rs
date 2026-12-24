@@ -45,7 +45,7 @@ impl SimulationWorld {
     }
 
     /// The object's enchantment or charges (C `spe`).
-    fn set_spe(&mut self, id: ItemId, spe: i32) {
+    pub(crate) fn set_spe(&mut self, id: ItemId, spe: i32) {
         self.arena.items[id].enchantment = spe as i8;
     }
 
