@@ -3,7 +3,6 @@
 //! function on its path, which no port calls yet, and the card that does.
 
 use nethacked_core::ActionAst;
-use nethacked_data::ItemKindId as K;
 use nethacked_types::{Direction, ItemClass};
 
 use super::keys::{direction, Command};
@@ -41,8 +40,9 @@ pub(super) fn magic_command(
         "+" => not_ported("dovspell", "S1"),
         "^E" => Command::WizDetect,
         "a" => return applied(answers, world),
-        "E" => return engraving(answers),
+        "E" => return engraving(answers, world),
         "#" => return extended_magic(answers, world),
+        "i" => return dipped_into(answers, world),
         _ => return None,
     })
 }
@@ -73,26 +73,26 @@ fn applied(answers: &[&str], world: &SimulationWorld) -> Option<Command> {
     if !answers.iter().any(|a| a.starts_with("yn ")) {
         return Some(not_ported("doapply", "C1"));
     }
-    let id = world.invent()[index_of(answers.first(), world)?];
-    let item = world.arena.items.get(id)?;
-    if item.class == ItemClass::Wand {
-        return Some(Command::Act(ActionAst::Apply(index_of(
-            answers.first(),
-            world,
-        )?)));
-    }
-    match world.otyp(id)? {
-        K::MAGIC_MARKER => Some(not_ported("dowrite", "G1")),
-        _ => None,
-    }
+    let index = index_of(answers.first(), world)?;
+    let item = world.arena.items.get(world.invent()[index])?;
+    (item.class == ItemClass::Wand).then_some(Command::Act(ActionAst::Apply(index)))
 }
 
-/// `E` with an object, or with the fingers and no text.
+/// `E` with the fingers or an object, and the text C was given, if it asked
+/// for one.
 // C: engrave.c doengrave
-fn engraving(answers: &[&str]) -> Option<Command> {
-    let fingers = answers.first() == Some(&"yn -");
-    let text = answers.iter().any(|a| a.starts_with("line "));
-    (!fingers || !text).then(|| not_ported("doengrave", "G1"))
+fn engraving(answers: &[&str], world: &SimulationWorld) -> Option<Command> {
+    let text = answers.iter().find_map(|a| a.strip_prefix("line "));
+    let text = text.unwrap_or_default().to_string();
+    let medium = nethacked_core::EngravingMedium::Dust;
+    Some(Command::Act(match answers.first() {
+        // with no answer she was refused before the question
+        Some(&"yn -") | None => ActionAst::Engrave { text, medium },
+        letter => ActionAst::EngraveWith {
+            item_index: index_of(letter, world)?,
+            text,
+        },
+    }))
 }
 
 /// The commands of `#`.
@@ -103,7 +103,7 @@ fn extended_magic(answers: &[&str], world: &SimulationWorld) -> Option<Command> 
             Some(&"yn y") => Command::Act(ActionAst::Pray),
             _ => Command::Inventory,
         },
-        "ext turn" => not_ported("doturn", "P2"),
+        "ext turn" => Command::Act(ActionAst::TurnUndead),
         "ext jump" => not_ported("dojump", "S1"),
         "ext polyself" => Command::Polyself,
         "ext monster" => not_ported("domonability", "C1"),
@@ -119,10 +119,26 @@ fn extended_magic(answers: &[&str], world: &SimulationWorld) -> Option<Command> 
 fn offered(answers: &[&str], world: &SimulationWorld) -> Option<Command> {
     let mut given = answers[1..].iter().filter(|a| **a != "yn n");
     match given.next() {
-        None => Some(not_ported("dosacrifice", "P2")),
-        Some(&"yn y") => Some(not_ported("floorfood", "P2")),
+        None | Some(&"yn y") => Some(Command::Act(ActionAst::OfferHere)),
         letter => index_of(letter, world).map(|i| Command::Act(ActionAst::Sacrifice(i))),
     }
+}
+
+/// `i`, a potion and `a` of its menu, "Dip something into this potion": the
+/// object is asked last.
+// C: potion.c dip_into
+fn dipped_into(answers: &[&str], world: &SimulationWorld) -> Option<Command> {
+    let ["pick", letter] = answers.first()?.split(' ').collect::<Vec<_>>()[..] else {
+        return None;
+    };
+    let potion = index_of(Some(&format!("yn {letter}").as_str()), world)?;
+    let class = world.arena.items[world.invent()[potion]].class;
+    if answers.get(1) != Some(&"pick a") || class != ItemClass::Potion {
+        return None;
+    }
+    let item_index = Some(index_of(answers.get(2), world)?);
+    let potion = Some(potion);
+    Some(Command::Act(ActionAst::Dip { item_index, potion }))
 }
 
 /// `#dip`: into what lies here (`yn y`) or into a carried potion.
@@ -136,10 +152,5 @@ fn dipped(answers: &[&str], world: &SimulationWorld) -> Option<Command> {
     let potion = (answers.iter().skip(2))
         .find(|a| !["yn y", "yn n"].contains(*a))
         .and_then(|a| index_of(Some(a), world));
-    if let Some(p) = potion {
-        if world.otyp(world.invent()[p]) != Some(K::POT_WATER) {
-            return Some(not_ported("potion_dip", "Q1"));
-        }
-    }
     Some(Command::Act(ActionAst::Dip { item_index, potion }))
 }

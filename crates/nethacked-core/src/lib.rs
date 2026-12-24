@@ -39,7 +39,7 @@ pub use ac::{arm_bonus, armor_base_ac, armor_slot, find_ac, ArmorSlot, AC_MAX};
 pub use artifacts_wands::{apply_vorpal_strike, recharge_wand, resolve_artifact_damage, zap_wand};
 pub use ast::{ActionAst, Direction, EffectAst, GoldUse, Reply, RunMode, WorldState};
 pub use bones::{corrupt_buc_on_death, create_ghost_hp, is_valid_bones_level};
-pub use buc::{dip_water, uncurse, Buc, WaterType};
+pub use buc::{uncurse, Buc};
 pub use combat::{
     ac_value, attack_hits, calculate_damage, dmgval, hero_damage_after_ac, is_melee_attack,
     luck_to_hit_bonus, mattacku_die, melee_damage, mhitm_to_hit, monster_attack_damage,
@@ -79,7 +79,7 @@ pub use monster_abilities::{calculate_summon_count, resolve_breath_damage, resol
 pub use nethacked_types::{
     ArtifactKind, BonesData, BonesItem, BranchId, BreathType, Deity, DrawbridgeState,
     DrawbridgeTransition, EndgamePlane, GazeEffect, GazeType, Intrinsics, MonsterAbility,
-    MonsterSpell, Pantheon, RechargeResult, SacrificeResult, WandCharges,
+    MonsterSpell, Pantheon, RechargeResult, WandCharges,
 };
 pub use nutrition::{hunger_of_nutrition, hunger_tier, metabolic_tick, HungerState};
 pub use pathfinding::MetricState;
@@ -99,7 +99,7 @@ pub use quest::{
     QuestState, RoleQuestConfig, QUEST_MIN_ALIGNMENT, QUEST_MIN_LEVEL,
 };
 pub use raycast::{reflect, step_ray, BeamRay, StepResult, SurfaceOrientation, Velocity};
-pub use religion::{clamp_favor, consecrate_water, resolve_sacrifice, tick_prayer_timeout};
+pub use religion::tick_prayer_timeout;
 pub use tournament::{
     calculate_tournament_score, decide_tactical_action, is_hp_critical, TacticalAction,
     TacticalContext,

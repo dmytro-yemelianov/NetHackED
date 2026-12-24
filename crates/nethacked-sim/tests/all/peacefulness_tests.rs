@@ -6,7 +6,7 @@
 //! - `dogmove.c:1119-1128` (pet skipping peaceful monsters)
 
 use nethacked_arena::ActorRecord;
-use nethacked_core::engraving::EngravingMedium;
+use nethacked_core::engraving::{Engraving, EngravingMedium};
 use nethacked_core::ActionAst;
 use nethacked_data::{create_monster_record, ItemKindId, MonsterSpeciesId};
 use nethacked_sim::{GameEvent, SimulationWorld};
@@ -186,10 +186,8 @@ fn test_elbereth_exemptions_and_repulsion() {
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
 
     // Engrave Elbereth on hero tile
-    sim.step_player_action(ActionAst::Engrave {
-        text: "Elbereth".into(),
-        medium: EngravingMedium::Burned,
-    });
+    let burned = Engraving::new("Elbereth", EngravingMedium::Burned);
+    sim.level.set_engraving(p_coord, burned);
 
     let c_east = p_coord.step(Direction::East).unwrap();
     sim.level.set_tile(c_east, Tile::Room);
@@ -314,7 +312,6 @@ fn test_serde_default_actor_record_is_peaceful() {
 // D2 fix wave C: peace_minded at spawn, setmangry, bumping peacefuls.
 // ---------------------------------------------------------------------------
 
-use nethacked_core::engraving::Engraving;
 use nethacked_data::{CharacterConfig, Gender, RaceId, RoleId};
 use nethacked_types::Alignment;
 use rand::Rng;

@@ -5,6 +5,7 @@ use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_types::ItemClass;
 
 use super::{armor_mask, def_of, is_weptool};
+use crate::mkobj::kinds::oc_merge;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
@@ -24,7 +25,7 @@ impl SimulationWorld {
             ItemClass::Armor => def
                 .and_then(|d| d.armor.as_ref())
                 .map_or(WornMask(0), |a| armor_mask(a.slot)),
-            // not modelled: objects[otyp].oc_merge adds W_QUIVER; the data has no merge flag (M7, poly_obj)
+            ItemClass::Weapon if oc_merge(item.class, otyp) => weapon | WornMask::W_QUIVER,
             ItemClass::Weapon => weapon,
             ItemClass::Tool => match otyp {
                 Some(K::BLINDFOLD | K::TOWEL | K::LENSES) => WornMask::W_TOOL,

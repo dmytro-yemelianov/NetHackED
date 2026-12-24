@@ -1,10 +1,13 @@
 //! The hero's standing with the gods: C `struct you`'s fields and the
 //! globals of a prayer, with C's names.
 
+use nethacked_data::ItemKindId as K;
+use nethacked_i18n::{Messages, OfferLine};
 use nethacked_types::Alignment;
 use serde::{Deserialize, Serialize};
 
-use crate::world::SimulationWorld;
+use crate::events::GameEvent;
+use crate::world::{say, SimulationWorld};
 
 /// C `u.ualignbase[]`'s indexes.
 // C: you.h:457
@@ -76,10 +79,67 @@ impl HeroGods {
     }
 }
 
+/// Why her alignment changes (C `A_CG_*`).
+// C: hack.h
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum AlignChange {
+    Convert,
+    HelmOn,
+    HelmOff,
+}
+
 impl SimulationWorld {
     /// C `Luck`: `u.uluck` and `u.moreluck`.
     // C: you.h:464
     pub(crate) fn luck(&self) -> i32 {
         self.player_luck + self.gods.moreluck
+    }
+
+    /// C `uchangealign(newalign, reason)`: her alignment changes, for good at an altar or while
+    /// she wears a helm of opposite alignment.
+    // not modelled: the livelog (M8)
+    // C: attrib.c uchangealign
+    pub(crate) fn uchangealign(
+        &mut self,
+        newalign: Alignment,
+        reason: AlignChange,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let old = self.hero_alignment();
+        self.divine_protection = 0; // lose divine protection
+        if reason == AlignChange::Convert {
+            self.gods.ualignbase[A_CURRENT] = newalign;
+        }
+        // a worn helm of opposite alignment blocks a conversion's change
+        let helm = self.otyp(self.worn.uarmh) == Some(K::HELM_OF_OPPOSITE_ALIGNMENT);
+        if reason != AlignChange::Convert || !helm {
+            if let Some(hero) = self.arena.actors.get_mut(self.player_id) {
+                hero.alignment = newalign;
+            }
+        }
+        let new = self.hero_alignment();
+        let (halluc, loc) = (self.hallucination(), self.locale);
+        match reason {
+            AlignChange::Convert => {
+                let line = match new != old {
+                    true => OfferLine::SuddenNewDirection,
+                    false => OfferLine::NewDirection,
+                };
+                say(events, line.text(loc));
+            }
+            AlignChange::HelmOn => {
+                self.adjalign_now(-7); // for abuse -- record will be cleared shortly
+                say(events, Messages::helm_mind(true, halluc, loc));
+                let xtime = self.rn1(2, 3) as u32;
+                self.make_confused(xtime, false, events);
+                // not modelled: summon_furies when rn2(50) < u.ualign.abuse (M8)
+                let _ = self.rn2(50);
+            }
+            AlignChange::HelmOff => say(events, Messages::helm_mind(false, halluc, loc)),
+        }
+        if new != old {
+            self.alignment_record = 0; // slate is wiped clean
+                                       // not modelled: retouch_equipment (M7)
+        }
     }
 }

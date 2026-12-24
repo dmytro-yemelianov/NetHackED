@@ -234,7 +234,6 @@ impl SimulationWorld {
 
     /// C `sink_into_lava()`: each turn the hero is stuck in lava; `umoved`
     /// is C's `u.umoved`: she tried to pull herself out this turn.
-    // not modelled: u.uinvulnerable, the hero at prayer (M7)
     // C: trap.c sink_into_lava
     pub(crate) fn sink_into_lava(&mut self, umoved: bool, events: &mut Vec<GameEvent>) {
         if self.plight.utrap == 0 || self.plight.utraptype != UTrapType::Lava {
@@ -242,6 +241,9 @@ impl SimulationWorld {
         }
         if !self.level.get_tile(self.hero_coord()).is_lava() {
             self.reset_utrap(false, events); // this shouldn't happen either
+            return;
+        }
+        if self.gods.uinvulnerable {
             return;
         }
         if !self.fire_resistance() {

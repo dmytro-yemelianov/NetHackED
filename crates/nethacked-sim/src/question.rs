@@ -63,7 +63,7 @@ pub(crate) use charge::CHARGE;
 pub use climb::ClimbQuestion;
 pub use direction::{Aim, DirectionQuestion};
 pub use feature::{FeatureAsked, FeatureQuestion};
-pub(crate) use getobj::Chosen;
+pub(crate) use getobj::{Chosen, Getobj};
 pub use identify::IdentifyQuestion;
 pub(crate) use identify::Identifying;
 pub use lift::LiftQuestion;

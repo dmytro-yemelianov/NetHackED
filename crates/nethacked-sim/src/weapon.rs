@@ -8,6 +8,8 @@ use nethacked_data::{
 use nethacked_types::{Buc, Coord, ItemClass, Skill};
 
 use crate::actions::equipment::resolve_item_def;
+use crate::monmove::resist::vampshifter;
+use crate::potion::hates_blessings;
 use crate::world::SimulationWorld;
 
 /// What C's weapon code reads of an object (`otmp`, `objects[otmp->otyp]`).
@@ -48,7 +50,7 @@ pub(crate) struct Target {
     pub(crate) big: bool,
     /// C `mlet`, as the class symbol.
     pub(crate) mlet: char,
-    /// C `hates_blessings`: undead or a demon.
+    /// C `mon_hates_blessings`: undead, a demon, or a vampire in another form.
     pub(crate) hates_blessings: bool,
     pub(crate) swimmer: bool,
     pub(crate) passes_walls: bool,
@@ -210,7 +212,11 @@ impl SimulationWorld {
 
     /// The target `mon` as C's weapon code reads it.
     pub(crate) fn weapon_target(&self, mon: &ActorRecord) -> Target {
-        target_of(self.ruleset.monster_for_actor(mon), mon.coord)
+        let ptr = self.ruleset.monster_for_actor(mon);
+        Target {
+            hates_blessings: vampshifter(mon) || ptr.is_some_and(hates_blessings),
+            ..target_of(ptr, mon.coord)
+        }
     }
 
     /// The hero as a weapon's target (C `&gy.youmonst`).
@@ -235,7 +241,7 @@ fn target_of(def: Option<&MonsterDef>, at: Coord) -> Target {
             species,
             big: def.is_some_and(|d| d.size >= MonsterSize::Large),
             mlet,
-            hates_blessings: flag("undead") || flag("demon"),
+            hates_blessings: def.is_some_and(hates_blessings),
             swimmer: flag("swim"),
             passes_walls: flag("wallwalk"),
             thick_skinned: flag("thick_hide"),
@@ -247,8 +253,7 @@ fn target_of(def: Option<&MonsterDef>, at: Coord) -> Target {
 }
 
 impl SimulationWorld {
-    /// The to-hit bonus of `otmp` against `mon`. Not modelled: C
-    /// `mon_hates_blessings`' vampire shapeshifters (M7).
+    /// The to-hit bonus of `otmp` against `mon`.
     // C: weapon.c hitval
     pub(crate) fn hitval(&self, otmp: &WeaponObj, mon: &Target) -> i32 {
         let mut tmp = 0;

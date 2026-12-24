@@ -11,6 +11,7 @@ use nethacked_i18n::Messages;
 use nethacked_sim::{ActionAst, GoldUse, SimulationWorld};
 use nethacked_types::{Coord, Direction, ItemClass, Tile};
 
+use crate::actions::{corpse_here, suggests};
 use crate::command::{
     ask_direction, inventory_letter, refuse, Answer, Command, MenuMode, Plan, Prompt, PromptKind,
     Reply,
@@ -214,41 +215,54 @@ impl AgentSession {
         }
     }
 
-    // C: pray.c dosacrifice (floor corpses are not offered)
+    // not modelled: with an offering in the pack too, C asks of the corpse at her feet first
+    // (`floorfood`); here she picks from the pack (M8)
+    // C: pray.c dosacrifice
     fn offer(&self, answers: &mut Answers) -> Arm {
         let w = self.world();
         let altar = matches!(w.level.get_tile(hero(w)), Tile::Altar { .. });
         if !altar {
             return Err(refuse(Messages::not_on_altar(w.locale)));
         }
+        if corpse_here(w) && !suggests(w, &filters::OFFER) {
+            return Ok(Plan::Act(ActionAst::OfferHere));
+        }
         let index = self.pick("offer", &filters::OFFER, answers)?;
         Ok(Plan::Act(ActionAst::Sacrifice(index)))
     }
 
-    // C: engrave.c doengrave. Every stylus writes in the dust: the medium of
-    // the item (doengrave_sfx_item) is not ported.
+    /// The text is asked before the command, by what is known of the stylus.
+    // C: engrave.c doengrave
     fn engrave(&self, answers: &mut Answers) -> Arm {
-        let loc = self.world().locale;
         self.load_allows()?;
-        ask_item(self, "engrave", &filters::STYLUS, answers)?;
+        let stylus = match ask_item(self, "engrave", &filters::STYLUS, answers)? {
+            ItemPick::Hands => None,
+            ItemPick::Index(index) | ItemPick::Count(index, _) => Some(index),
+            // not modelled: coins, which are no object of the pack here (M8)
+            ItemPick::Purse(_) => return Err(refuse("")),
+        };
         let text = match answers.take() {
             None => {
+                let w = self.world();
+                let otmp = stylus.and_then(|i| carried_ids(w).get(i).copied());
                 return Err(Reply::Ask(Prompt {
                     id: "getlin:engrave".into(),
-                    text: Messages::write_in_dust(loc).into(),
+                    text: w.engrave_prompt(otmp),
                     kind: PromptKind::Text,
-                }))
+                }));
             }
-            // C mungspaces
-            Some(Answer::Text(text)) => text.split_whitespace().collect::<Vec<_>>().join(" "),
+            Some(Answer::Text(text)) => text.clone(),
+            // C goes on with no text: a wand has spent its charge
             Some(Answer::Cancel) => String::new(),
             Some(_) => return Err(refuse("")),
         };
-        if text.is_empty() {
-            return Err(refuse(Messages::never_mind(loc)));
-        }
-        let medium = EngravingMedium::Dust;
-        Ok(Plan::Act(ActionAst::Engrave { text, medium }))
+        Ok(Plan::Act(match stylus {
+            Some(item_index) => ActionAst::EngraveWith { item_index, text },
+            None => {
+                let medium = EngravingMedium::Dust;
+                ActionAst::Engrave { text, medium }
+            }
+        }))
     }
 }
 

@@ -3,9 +3,8 @@
 //! `toggle_stealth`, `toggle_displacement` and `wielding_corpse`; polyself.c
 //! `float_vs_flight`; attrib.c `uchangealign` for the helm.
 
-use crate::gods::A_CURRENT;
+use crate::gods::{AlignChange, A_CURRENT};
 use nethacked_arena::ItemId;
-use nethacked_core::peace::alignlim;
 use nethacked_data::props::intrinsic::{FROMOUTSIDE, I_SPECIAL, TIMEOUT};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId, Prop, RoleId, WornMask};
 use nethacked_i18n::objnam::Cxn;
@@ -260,7 +259,7 @@ impl SimulationWorld {
                     // not modelled: uarmh->o_id % 2; a neutral hero turns lawful
                     _ => Alignment::Lawful,
                 };
-                self.uchangealign_helm(new, true, events);
+                self.uchangealign(new, AlignChange::HelmOn, events);
                 // C falls through into DUNCE_CAP
                 self.dunce_cap_on(uarmh, events);
             }
@@ -328,38 +327,12 @@ impl SimulationWorld {
             }
             Some(K::HELM_OF_OPPOSITE_ALIGNMENT) => {
                 let base = self.gods.ualignbase[A_CURRENT];
-                self.uchangealign_helm(base, false, events);
+                self.uchangealign(base, AlignChange::HelmOff, events);
             }
             _ => {}
         }
         self.setworn(None, WornMask::W_ARMH);
         self.worn.takeoff.cancelled_don = false;
-    }
-
-    /// C `uchangealign(newalign, A_CG_HELM_ON or A_CG_HELM_OFF)`.
-    // C: part of uchangealign (attrib.c)
-    fn uchangealign_helm(&mut self, new: Alignment, on: bool, events: &mut Vec<GameEvent>) {
-        let old = self.hero_alignment();
-        self.divine_protection = 0;
-        if let Some(hero) = self.arena.actors.get_mut(self.player_id) {
-            hero.alignment = new;
-        }
-        let halluc = self.hallucination();
-        if on {
-            let lim = alignlim(self.scheduler.turn);
-            self.adjalign_with(-7, lim);
-            say(events, Messages::helm_mind(true, halluc, self.locale));
-            let xtime = self.rn1(2, 3) as u32;
-            self.make_confused(xtime, false, events);
-            // not modelled: summon_furies when rn2(50) < u.ualign.abuse (M8)
-            let _ = self.rn2(50);
-        } else {
-            say(events, Messages::helm_mind(false, halluc, self.locale));
-        }
-        if new != old {
-            self.alignment_record = 0;
-            // not modelled: retouch_equipment (M7)
-        }
     }
 
     /// C `change_luck(n)`.

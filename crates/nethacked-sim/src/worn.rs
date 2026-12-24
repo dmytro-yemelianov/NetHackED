@@ -22,7 +22,7 @@ mod takeoff;
 
 pub(crate) use takeoff::Takeoff;
 
-/// C's worn slots (worn.c `worn[]`; the ball and chain are not modelled),
+/// C's worn slots (worn.c `worn[]`),
 /// `u.twoweap`, and the armor being put on or taken off.
 #[derive(Debug, Default, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]

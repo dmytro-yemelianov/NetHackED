@@ -63,79 +63,79 @@ mirror-self-sick	whole	3
 mirror-self-up	whole	3
 mirror-self-vampire-01	whole	3
 mirror-self-vampire-02	whole	3
-polypile-01	stub obj_unpolyable	0
-polypile-02	stub obj_unpolyable	0
-polypile-03	stub obj_unpolyable	0
-polypile-golem-01	stub obj_unpolyable	0
-polypile-golem-02	stub obj_unpolyable	0
-polypile-golem-03	stub obj_unpolyable	0
-polypile-golem-04	stub obj_unpolyable	0
-polypile-lucky-01	stub obj_unpolyable	0
-polypile-lucky-02	stub obj_unpolyable	0
-polypile-lucky-03	stub obj_unpolyable	0
-polypile-mat-bone-01	stub obj_unpolyable	0
-polypile-mat-bone-02	stub obj_unpolyable	0
-polypile-mat-bone-03	stub obj_unpolyable	0
-polypile-mat-bone-04	stub obj_unpolyable	0
-polypile-mat-bone-05	stub obj_unpolyable	0
-polypile-mat-bone-06	stub obj_unpolyable	0
-polypile-mat-cloth-01	stub obj_unpolyable	0
-polypile-mat-cloth-02	stub obj_unpolyable	0
-polypile-mat-cloth-03	stub obj_unpolyable	0
-polypile-mat-cloth-04	stub obj_unpolyable	0
-polypile-mat-cloth-05	stub obj_unpolyable	0
-polypile-mat-cloth-06	stub obj_unpolyable	0
-polypile-mat-flesh-01	stub obj_unpolyable	0
-polypile-mat-flesh-02	stub obj_unpolyable	0
-polypile-mat-flesh-03	stub obj_unpolyable	0
-polypile-mat-flesh-04	stub obj_unpolyable	0
-polypile-mat-flesh-05	stub obj_unpolyable	0
-polypile-mat-flesh-06	stub obj_unpolyable	0
-polypile-mat-glass-01	stub obj_unpolyable	0
-polypile-mat-glass-02	stub obj_unpolyable	0
-polypile-mat-glass-03	stub obj_unpolyable	0
-polypile-mat-glass-04	stub obj_unpolyable	0
-polypile-mat-glass-05	stub obj_unpolyable	0
-polypile-mat-glass-06	stub obj_unpolyable	0
-polypile-mat-gold-01	stub obj_unpolyable	0
-polypile-mat-gold-02	stub obj_unpolyable	0
-polypile-mat-gold-03	stub obj_unpolyable	0
-polypile-mat-gold-04	stub obj_unpolyable	0
-polypile-mat-gold-05	stub obj_unpolyable	0
-polypile-mat-gold-06	stub obj_unpolyable	0
-polypile-mat-leather-01	stub obj_unpolyable	0
-polypile-mat-leather-02	stub obj_unpolyable	0
-polypile-mat-leather-03	stub obj_unpolyable	0
-polypile-mat-leather-04	stub obj_unpolyable	0
-polypile-mat-leather-05	stub obj_unpolyable	0
-polypile-mat-leather-06	stub obj_unpolyable	0
-polypile-mat-metal-01	stub obj_unpolyable	0
-polypile-mat-metal-02	stub obj_unpolyable	0
-polypile-mat-metal-03	stub obj_unpolyable	0
-polypile-mat-metal-04	stub obj_unpolyable	0
-polypile-mat-metal-05	stub obj_unpolyable	0
-polypile-mat-metal-06	stub obj_unpolyable	0
-polypile-mat-paper-01	stub obj_unpolyable	0
-polypile-mat-paper-02	stub obj_unpolyable	0
-polypile-mat-paper-03	stub obj_unpolyable	0
-polypile-mat-paper-04	stub obj_unpolyable	0
-polypile-mat-paper-05	stub obj_unpolyable	0
-polypile-mat-paper-06	stub obj_unpolyable	0
-polypile-mat-wax-01	stub obj_unpolyable	0
-polypile-mat-wax-02	stub obj_unpolyable	0
-polypile-mat-wax-03	stub obj_unpolyable	0
-polypile-mat-wax-04	stub obj_unpolyable	0
-polypile-mat-wax-05	stub obj_unpolyable	0
-polypile-mat-wax-06	stub obj_unpolyable	0
-polypile-mat-wood-01	stub obj_unpolyable	0
-polypile-mat-wood-02	stub obj_unpolyable	0
-polypile-mat-wood-03	stub obj_unpolyable	0
-polypile-mat-wood-04	stub obj_unpolyable	0
-polypile-mat-wood-05	stub obj_unpolyable	0
-polypile-mat-wood-06	stub obj_unpolyable	0
-polypile-stacks-01	stub obj_unpolyable	0
-polypile-stacks-02	stub obj_unpolyable	0
-polypile-stacks-03	stub obj_unpolyable	0
+polypile-01	whole	4
+polypile-02	whole	4
+polypile-03	whole	4
+polypile-golem-01	whole	4
+polypile-golem-02	whole	4
+polypile-golem-03	whole	4
+polypile-golem-04	whole	4
+polypile-lucky-01	whole	4
+polypile-lucky-02	whole	4
+polypile-lucky-03	whole	4
+polypile-mat-bone-01	whole	4
+polypile-mat-bone-02	whole	4
+polypile-mat-bone-03	whole	4
+polypile-mat-bone-04	whole	4
+polypile-mat-bone-05	whole	4
+polypile-mat-bone-06	whole	4
+polypile-mat-cloth-01	whole	4
+polypile-mat-cloth-02	whole	4
+polypile-mat-cloth-03	whole	4
+polypile-mat-cloth-04	whole	4
+polypile-mat-cloth-05	whole	4
+polypile-mat-cloth-06	whole	4
+polypile-mat-flesh-01	whole	4
+polypile-mat-flesh-02	whole	4
+polypile-mat-flesh-03	whole	4
+polypile-mat-flesh-04	whole	4
+polypile-mat-flesh-05	whole	4
+polypile-mat-flesh-06	whole	4
+polypile-mat-glass-01	whole	4
+polypile-mat-glass-02	whole	4
+polypile-mat-glass-03	whole	4
+polypile-mat-glass-04	whole	4
+polypile-mat-glass-05	differs Message	3
+polypile-mat-glass-06	whole	4
+polypile-mat-gold-01	differs Message	3
+polypile-mat-gold-02	differs Message	3
+polypile-mat-gold-03	differs Message	3
+polypile-mat-gold-04	whole	4
+polypile-mat-gold-05	whole	4
+polypile-mat-gold-06	whole	4
+polypile-mat-leather-01	whole	4
+polypile-mat-leather-02	whole	4
+polypile-mat-leather-03	whole	4
+polypile-mat-leather-04	whole	4
+polypile-mat-leather-05	whole	4
+polypile-mat-leather-06	whole	4
+polypile-mat-metal-01	whole	4
+polypile-mat-metal-02	differs Message	3
+polypile-mat-metal-03	differs Message	3
+polypile-mat-metal-04	differs Message	3
+polypile-mat-metal-05	whole	4
+polypile-mat-metal-06	whole	4
+polypile-mat-paper-01	differs Message	3
+polypile-mat-paper-02	whole	4
+polypile-mat-paper-03	differs Message	3
+polypile-mat-paper-04	differs Message	3
+polypile-mat-paper-05	differs Message	3
+polypile-mat-paper-06	differs Message	3
+polypile-mat-wax-01	differs Message	3
+polypile-mat-wax-02	whole	4
+polypile-mat-wax-03	whole	4
+polypile-mat-wax-04	whole	4
+polypile-mat-wax-05	whole	4
+polypile-mat-wax-06	whole	4
+polypile-mat-wood-01	whole	4
+polypile-mat-wood-02	whole	4
+polypile-mat-wood-03	whole	4
+polypile-mat-wood-04	whole	4
+polypile-mat-wood-05	whole	4
+polypile-mat-wood-06	whole	4
+polypile-stacks-01	whole	4
+polypile-stacks-02	whole	4
+polypile-stacks-03	whole	4
 wand-break-cancellation-01	whole	3
 wand-break-cancellation-02	whole	3
 wand-break-cold-01	whole	3
@@ -182,8 +182,8 @@ wand-break-opening-stuck-01	whole	6
 wand-break-opening-stuck-02	whole	6
 wand-break-opening-stuck-03	whole	6
 wand-break-opening-stuck-04	whole	6
-wand-break-polymorph-01	stub obj_unpolyable	0
-wand-break-polymorph-02	stub obj_unpolyable	0
+wand-break-polymorph-01	whole	3
+wand-break-polymorph-02	whole	3
 wand-break-probing-01	whole	3
 wand-break-probing-02	whole	3
 wand-break-refuse-no	whole	2

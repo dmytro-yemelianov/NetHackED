@@ -10,6 +10,7 @@ use super::flight::is_soft;
 use super::Shot;
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
+use crate::potion::POTHIT_HERO_THROW;
 use crate::weapon::WeaponObj;
 use crate::world::{say, SimulationWorld};
 
@@ -73,8 +74,7 @@ impl SimulationWorld {
         };
         shot.thrown = None;
         if wobj.class == ItemClass::Potion {
-            // not modelled: potionhit (M7); the potion is used up
-            self.arena.destroy_item(obj);
+            self.potionhit(self.player_id, obj, POTHIT_HERO_THROW, events);
         } else if self.breaktest(obj) {
             self.toss_up_breaks(obj, &wobj, events);
         } else if self.harmless_missile(obj) {

@@ -1,11 +1,9 @@
 //! Fire, lava and water on things (C trap.c `fire_damage` to
-//! `water_damage_chain`, weapon.c `wet_a_towel`), card W1.
+//! `water_damage_chain`), card W1.
 
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::attack_tables::DESTROY_STRINGS;
 use nethacked_data::{ItemKindId as K, Material, Prop};
-use nethacked_i18n::grammar::s_suffix;
-use nethacked_i18n::monnam::monnam_cap;
 use nethacked_i18n::{FloorLine, Messages};
 use nethacked_types::{Buc, Coord, ItemClass};
 
@@ -30,6 +28,8 @@ struct AcidCtx {
     dkn_boom: u32,
     unk_boom: u32,
     ctx_valid: bool,
+    /// C `gm.mentioned_water`: a line spoke of the water of a dip.
+    mentioned_water: bool,
 }
 
 /// C `Waterproof_container(o)` (obj.h:343).
@@ -265,6 +265,19 @@ impl SimulationWorld {
         }
     }
 
+    /// `water_damage(obj, 0, TRUE)` of what the hero dips, with C's
+    /// `gm.mentioned_water`: whether a line spoke of the water.
+    // C: trap.c water_damage
+    pub(crate) fn water_damage_dipped(
+        &mut self,
+        obj: ItemId,
+        events: &mut Vec<GameEvent>,
+    ) -> (i32, bool) {
+        let mut ctx = AcidCtx::default();
+        let er = self.water_damage_in(obj, None, true, &mut ctx, events);
+        (er, ctx.mentioned_water)
+    }
+
     /// [`Self::water_damage`] in a chain, whose potions of acid `ctx` counts.
     // C: trap.c water_damage
     fn water_damage_in(
@@ -295,18 +308,22 @@ impl SimulationWorld {
         let proof = otyp.is_some_and(waterproof_container);
         if otyp.is_some_and(is_container) && (!proof || (cursed && self.rn2(3) == 0)) {
             if in_invent {
-                // not modelled: gm.mentioned_water, dipping's (M7)
+                ctx.mentioned_water = true;
                 say(events, &Messages::water_gets_into(&ostr, true, self.locale));
             }
             let contents = self.arena.items_in_container(obj);
             // C resets acid_ctx for the inner chain, but only if there is one
             if !contents.is_empty() {
                 self.water_damage_chain(&contents, false, events);
-                *ctx = AcidCtx::default();
+                *ctx = AcidCtx {
+                    mentioned_water: in_invent,
+                    ..AcidCtx::default()
+                };
             }
             return ER_DAMAGED; // contents were damaged
         } else if proof {
             if in_invent && !self.blind() && !self.plight.uinwater {
+                ctx.mentioned_water = true;
                 say(
                     events,
                     &Messages::water_gets_into(&ostr, false, self.locale),
@@ -457,40 +474,6 @@ impl SimulationWorld {
             obj = outer;
         }
         self.get_obj_location(obj)
-    }
-
-    /// C `wet_a_towel(obj, amt, verbose)`: a towel's wetness becomes `amt`,
-    /// or grows by `-amt`.
-    // C: weapon.c wet_a_towel
-    pub(crate) fn wet_a_towel(
-        &mut self,
-        obj: ItemId,
-        amt: i32,
-        verbose: bool,
-        events: &mut Vec<GameEvent>,
-    ) {
-        let spe = i32::from(self.arena.items[obj].enchantment);
-        let newspe = if amt <= 0 { spe - amt } else { amt };
-        // new state is only reported if it's an increase
-        if newspe > spe && verbose {
-            let who = match self.arena.items[obj].location {
-                ItemLocation::CarriedBy(m) if m == self.player_id => {
-                    Some(self.yobjnam2_observe(obj, None))
-                }
-                ItemLocation::CarriedBy(m) if self.canseemon(&self.arena.actors[m]) => {
-                    let who = s_suffix(&monnam_cap(&self.monster_view(m), self.locale));
-                    Some(format!("{who} {}", self.xname_observe(obj)))
-                }
-                _ => None,
-            };
-            if let Some(who) = who {
-                let line = Messages::towel_gets_wet(&who, newspe, spe == 0, self.locale);
-                say(events, &line);
-            }
-        }
-        // finish_towel_change(): between 0 (dry) and 7
-        // not modelled: gu.unweapon of a towel in hand, "you begin bashing" (M7)
-        self.arena.items[obj].enchantment = newspe.clamp(0, 7) as _;
     }
 
     // not modelled: catch_lit, which lights the lamps of `chain` (M7)

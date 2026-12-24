@@ -18,10 +18,11 @@ impl SimulationWorld {
             ActionAst::Adjust { from, to, count } => {
                 events.extend(self.doorganize(from, to, count))
             }
-            // C engrave.c u_can_engrave
-            // not modelled: its tests of the place, lava, water and the span of a drawbridge (M7)
-            ActionAst::Engrave { .. } if self.check_capacity(events) => {}
-            ActionAst::Engrave { text, medium } => events.extend(self.handle_engrave(text, medium)),
+            // with her fingers; what they write in is C's to say
+            ActionAst::Engrave { text, .. } => {
+                let took = self.doengrave(None, &text, events);
+                self.command_time(took);
+            }
             ActionAst::Answer(reply) => events.extend(self.handle_answer(reply)),
             ActionAst::Overview => {
                 let took = self.dooverview(events);

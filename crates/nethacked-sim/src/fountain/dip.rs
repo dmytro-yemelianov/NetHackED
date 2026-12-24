@@ -1,9 +1,7 @@
 //! A dip into a fountain (fountain.c `dipfountain`, `wash_hands`).
 
-use std::sync::Arc;
-
 use nethacked_arena::ItemId;
-use nethacked_data::{ItemKindId as K, Prop, WornMask};
+use nethacked_data::{ItemKindId as K, Prop};
 use nethacked_i18n::{makeplural, DipLine as Line, Messages, MonHand};
 use nethacked_types::{Alignment, Buc, Tile};
 
@@ -68,24 +66,7 @@ impl SimulationWorld {
             // Be *REAL* nice
             say(events, Line::HandReaches.text(self.locale));
             say(events, Line::HandRetreats.text(self.locale));
-            let rules = Arc::clone(&self.ruleset);
-            let excalibur = rules.artifacts.iter().find(|a| a.id == "ART_EXCALIBUR");
-            if let Some(a) = excalibur {
-                let history = &mut self.arena.artifact_history;
-                rules.christen_artifact(&mut self.arena.items[obj], a, history);
-            }
-            // oname: can't dual-wield with artifact as secondary weapon
-            if self.uswapwep() == Some(obj) {
-                self.untwoweapon(events);
-            }
-            if self.uwep() == Some(obj) {
-                let mut worn = self.worn_parts();
-                worn.set_artifact_intrinsic(obj, true, WornMask::W_WEP);
-            }
-            // if obj is owned by a shop, increase your bill
-            if self.arena.items[obj].obj.unpaid {
-                self.alter_cost(obj, 0);
-            }
+            self.oname_artifact(obj, "ART_EXCALIBUR", events);
             // not modelled: discover_artifact(ART_EXCALIBUR), the list of the
             // artifacts she knows (M7)
             self.bless(obj);
@@ -182,7 +163,7 @@ impl SimulationWorld {
 
     /// C `fingers_or_gloves(TRUE)`: "gloves" or "gauntlets", else "fingers".
     // C: do_wear.c fingers_or_gloves
-    pub(super) fn fingers_or_gloves(&self) -> String {
+    pub(crate) fn fingers_or_gloves(&self) -> String {
         match self.worn.uarmg {
             Some(uarmg) => self.gloves_simple_name(Some(uarmg)).into(),
             None => makeplural(self.body_part(self.player_id, Part::Finger)),

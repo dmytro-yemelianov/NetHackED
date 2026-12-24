@@ -99,7 +99,9 @@ impl SimulationWorld {
             Some(K::WAN_CANCELLATION | K::SPE_CANCELLATION | K::WAN_MAKE_INVISIBLE) => {
                 self.del_engr(at, events)
             }
-            Some(K::WAN_TELEPORTATION | K::SPE_TELEPORT_AWAY) => self.rloc_engr(at, events),
+            Some(K::WAN_TELEPORTATION | K::SPE_TELEPORT_AWAY) => {
+                self.rloc_engr(at, events);
+            }
             // only affects things in stone
             Some(K::SPE_STONE_TO_FLESH) if medium == EngravingMedium::Carved => {
                 let line = Messages::floor_smoother(self.hallucination(), self.locale);

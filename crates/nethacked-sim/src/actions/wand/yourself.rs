@@ -13,7 +13,7 @@ use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
 use crate::identify::{is_box, is_container};
 use crate::monmove::lined::{M_SEEN_COLD, M_SEEN_ELEC, M_SEEN_FIRE, M_SEEN_MAGR, M_SEEN_SLEEP};
-use crate::polyself::golem::{AD_COLD, AD_ELEC, AD_FIRE};
+use crate::polyself::{AD_COLD, AD_ELEC, AD_FIRE};
 use crate::ray::c_oclass;
 use crate::world::{say, KillerFormat, SimulationWorld};
 

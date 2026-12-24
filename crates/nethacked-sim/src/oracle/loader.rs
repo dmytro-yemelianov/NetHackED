@@ -11,6 +11,7 @@ use nethacked_dungeon::region::NhRegion;
 use nethacked_types::{Alignment, Locale};
 use serde_json::Value;
 
+use super::hero_state::{apply_steed, bind_ball};
 use super::isaac64::{splitmix, Isaac64};
 use super::risings::{risings, start_revive_timers, Rising};
 use super::state::{Fields, StateLine};
@@ -241,6 +242,13 @@ impl Loader {
         }
         for (id, fields) in std::mem::take(&mut self.fresh).into_iter().rev() {
             self.spawn_mon(id, &fields);
+        }
+        bind_ball(&mut self.world);
+        // the hero's line names her steed, which only now is in the world
+        if let Some(steed) = self.hero.get("usteed").and_then(Value::as_i64) {
+            if self.world.hero.mount.is_none() && !apply_steed(&mut self.world, steed) {
+                self.skip("hero", "usteed (no such monster)");
+            }
         }
         self.set_residents();
     }

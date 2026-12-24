@@ -34,8 +34,14 @@ impl AgentSession {
 }
 
 /// Whether the command's prompt would list something.
-fn suggests(w: &SimulationWorld, q: &ItemQuery) -> bool {
+pub(crate) fn suggests(w: &SimulationWorld, q: &ItemQuery) -> bool {
     (0..carried_ids(w).len()).any(|i| (q.fit)(w, i) == Fit::Suggest)
+}
+
+/// Whether a corpse lies at her feet.
+pub(crate) fn corpse_here(w: &SimulationWorld) -> bool {
+    let pile = w.arena.items_at_floor(w.hero_coord());
+    pile.iter().any(|id| w.arena.items[*id].is_corpse())
 }
 
 fn offer_here(w: &SimulationWorld, scene: &Scene, out: &mut Vec<&'static str>) {
@@ -46,7 +52,9 @@ fn offer_here(w: &SimulationWorld, scene: &Scene, out: &mut Vec<&'static str>) {
         Some(Feature::Stairs { up, .. } | Feature::Ladder { up, .. }) => {
             out.push(if up { "up" } else { "down" });
         }
-        Some(Feature::Altar { .. }) if suggests(w, &filters::OFFER) => out.push("offer"),
+        Some(Feature::Altar { .. }) if suggests(w, &filters::OFFER) || corpse_here(w) => {
+            out.push("offer");
+        }
         _ => {}
     }
     if cell.objects.is_some() {
@@ -142,7 +150,7 @@ fn offer_pack(w: &SimulationWorld, scene: &Scene, out: &mut Vec<&'static str>) {
     }
     // The blind read nothing but what they know by heart.
     let sighted = !scene.hero.blind;
-    let asks: [(&'static str, &ItemQuery, bool); 6] = [
+    let asks: [(&'static str, &ItemQuery<'static>, bool); 6] = [
         ("eat", &filters::EAT, true),
         ("quaff", &filters::DRINK, true),
         ("read", &filters::READ, sighted),

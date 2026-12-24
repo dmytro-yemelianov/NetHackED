@@ -97,6 +97,17 @@ impl SimulationWorld {
         self.dobuzz_ray(kind, nd, at, (dx, dy), flags, events);
     }
 
+    /// C `shieldeff_mon(mtmp)`: magic does nothing to `mon`, on a square she sees.
+    // not modelled: shieldeff, a display effect (M8)
+    // C: mon.c shieldeff_mon
+    pub(crate) fn shieldeff_mon(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        // does not depend on seeing the monster; the shield effect is visible
+        if self.cansee(self.arena.actors[mon].coord) {
+            let view = self.monster_view(mon);
+            say(events, &Messages::mon_resists(&view, self.locale));
+        }
+    }
+
     /// C `resist(mtmp, oclass, damage, tell)` (zap.c:6100): whether `mon`
     /// resists magic of the class `oclass` (an `ItemClass` as C's number; 0
     /// is a spell); half of `damage` when it does. It dies of the damage.
@@ -134,7 +145,9 @@ impl SimulationWorld {
         let resisted = (self.rn2((100 + alev - dlev) as u32) as i32) < mr;
         let mut damage = damage;
         if resisted {
-            // not modelled: shieldeff_mon when `tell` (display, M8)
+            if tell != 0 {
+                self.shieldeff_mon(mon, events);
+            }
             damage = (damage + 1) / 2;
         }
         if damage != 0 {

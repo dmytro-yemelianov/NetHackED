@@ -7,7 +7,7 @@
 mod armor;
 mod asks;
 mod class;
-pub(crate) mod golem;
+mod golem;
 mod newman;
 mod polymon;
 mod rehumanize;

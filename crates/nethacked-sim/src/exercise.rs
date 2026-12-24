@@ -99,7 +99,7 @@ impl SimulationWorld {
         if self.uprop(Prop::Regeneration).intrinsic != 0 {
             self.exercise(Attr::Str, true, ev);
         }
-        // not modelled: make_sick and make_vomiting setting these words (M7)
+        // not modelled: make_sick setting its word (M7)
         let intrinsic = |p| self.uprop(p).intrinsic != 0;
         if intrinsic(Prop::Sick) || intrinsic(Prop::Vomiting) {
             self.exercise(Attr::Con, false, ev);

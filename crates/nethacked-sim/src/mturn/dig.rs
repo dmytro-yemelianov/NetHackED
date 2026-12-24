@@ -6,14 +6,12 @@ use nethacked_data::ItemKindId as K;
 use nethacked_i18n::{Draft, Messages, Sense};
 use nethacked_types::{Coord, DoorState, Tile};
 
+use crate::actions::religion::STRIDENT;
 use crate::events::GameEvent;
 use crate::peace::alignment_type;
 use crate::props::effects::dist2;
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
-
-/// C `STRIDENT` (dig.c:1499, from pray.c): a record below it wavers.
-const STRIDENT: i32 = 4;
 
 impl SimulationWorld {
     /// C `mdig_tunnel(mon)` (dig.c): `mon` digs through the square it

@@ -42,7 +42,10 @@ impl SimulationWorld {
     /// one that runs out takes its case. `moved` is C `u.umoved`.
     // C: timeout.c nh_timeout
     pub(crate) fn nh_timeout_props(&mut self, moved: bool, events: &mut Vec<GameEvent>) {
-        // not modelled: the luck timeout (tick_luck_decay), u.uinvulnerable.
+        // C's luck timeout, the first thing here, is `tick_luck_decay`
+        if self.gods.uinvulnerable {
+            return; // things past this point could kill you
+        }
         if self.stoned_left() != 0 {
             self.stoned_dialogue(events);
         }

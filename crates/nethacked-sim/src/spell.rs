@@ -124,6 +124,29 @@ impl SimulationWorld {
             None => SpellKnowledge::Unknown,
         }
     }
+
+    /// Learn or refresh the spell of `otyp`, if feasible: its casting letter.
+    // C: spell.c force_learn_spell
+    pub(crate) fn force_learn_spell(&mut self, otyp: ItemKindId) -> Option<char> {
+        use ItemKindId as K;
+        let spelless = matches!(otyp, K::SPE_BLANK_PAPER | K::SPE_BOOK_OF_THE_DEAD);
+        if spelless || self.known_spell(otyp) == SpellKnowledge::Fresh {
+            return None;
+        }
+        let sp_lev = crate::u_init::spell_level(self.ruleset.item_by_id(otyp)?);
+        let spell = Spell {
+            sp_id: otyp,
+            sp_lev,
+            sp_know: KEEN,
+        };
+        let book = &mut self.spells.spl_book;
+        let i = book.iter().position(|s| s.sp_id == otyp);
+        match i {
+            Some(i) => book[i] = spell,
+            None => book.push(spell),
+        }
+        Some(crate::identify::spellet(i.unwrap_or(book.len() - 1)))
+    }
 }
 
 /// The skill of the spells of spellbook `booktype` (`objects[].oc_skill`).

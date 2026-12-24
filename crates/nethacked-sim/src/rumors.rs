@@ -4,6 +4,7 @@ use nethacked_data::rumors::{
     ENGRAVINGS, ENGRAVINGS_SIZE, FALSE_RUMORS, FALSE_RUMORS_SIZE, TRUE_RUMORS, TRUE_RUMORS_SIZE,
 };
 
+use crate::attributes::Attr;
 use crate::grave::{get_rnd_line, MD_PAD_RUMORS};
 use crate::world::SimulationWorld;
 
@@ -19,7 +20,8 @@ impl SimulationWorld {
         let mut count = 0;
         loop {
             // input 1, 0, -1; 1 or 2 is a true one, 0 or -1 a false one
-            let (lines, size) = match truth + self.rn2(2) as i32 {
+            let adjtruth = truth + self.rn2(2) as i32;
+            let (lines, size) = match adjtruth {
                 1.. => (TRUE_RUMORS, TRUE_RUMORS_SIZE),
                 _ => (FALSE_RUMORS, FALSE_RUMORS_SIZE),
             };
@@ -27,6 +29,10 @@ impl SimulationWorld {
             let again = count < 50 && exclude_cookie && rumor.starts_with(COOKIE_MARKER);
             count += 1;
             if !again {
+                // graffiti of a new level exercise no wisdom
+                if !self.in_mklev {
+                    self.exercise(Attr::Wis, adjtruth > 0, &mut Vec::new());
+                }
                 return match exclude_cookie {
                     true => rumor,
                     false => rumor.strip_prefix(COOKIE_MARKER).unwrap_or(rumor),

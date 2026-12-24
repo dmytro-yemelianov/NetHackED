@@ -4,7 +4,9 @@
 
 use nethacked_arena::{ItemId, ItemRecord};
 use nethacked_core::conducts::record_read;
-use nethacked_data::{objclass, ItemKindId as K, Skill, WornMask};
+use nethacked_data::mondata::{has_head, is_silent};
+use nethacked_data::ruleset::MonsterDef;
+use nethacked_data::{objclass, ItemKindId as K, MonsterSound, Skill, WornMask};
 use nethacked_i18n::{Messages, Unreadable};
 use nethacked_types::{Buc, ItemClass};
 
@@ -17,7 +19,7 @@ use crate::world::{say, SimulationWorld};
 
 /// C `spellet(spell)`: the spell's letter, `a`-`z`, then `A`-`Z`.
 // C: spell.c spellet
-fn spellet(spell: usize) -> char {
+pub(crate) fn spellet(spell: usize) -> char {
     let letters = ('a'..='z').chain('A'..='Z');
     letters.into_iter().nth(spell).unwrap_or('?')
 }
@@ -47,10 +49,16 @@ impl SimulationWorld {
         true
     }
 
-    /// `can_chant` of the hero. Not modelled: a form without a voice (M7).
+    /// `can_chant` of the hero: not strangled, in a form with a voice and a head.
     // C: mondata.c can_chant
-    fn can_chant(&self) -> bool {
-        !self.strangled()
+    pub(crate) fn can_chant(&self) -> bool {
+        let mute = |d: &MonsterDef| {
+            let sound = d.msound;
+            is_silent(d)
+                || !has_head(d)
+                || matches!(sound, MonsterSound::Buzz | MonsterSound::Burble)
+        };
+        !self.strangled() && !self.youmonst_data().is_some_and(mute)
     }
 
     /// The command `r`: refused under too great a load; what she reads is no

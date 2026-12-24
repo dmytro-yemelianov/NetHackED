@@ -42,7 +42,6 @@ impl SimulationWorld {
         if blessed || (!cursed && self.rn2(5) == 0) {
             cval = self.rn2(5);
             // note: if cval==0, identify all items
-            // not modelled: u.moreluck, a luckstone's part of Luck (M7)
             if cval == 1 && blessed && self.luck() > 0 {
                 cval += 1;
             }

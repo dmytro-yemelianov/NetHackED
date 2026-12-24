@@ -286,14 +286,6 @@ impl Messages {
         }
     }
 
-    /// C `engrave.c doengrave` question for writing in the dust.
-    pub fn write_in_dust(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "What do you want to write in the dust here?",
-            Locale::Uk => "Що ви хочете написати в пилу тут?",
-        }
-    }
-
     /// A C spell name (`force bolt`) in the locale, from `data/spells.uk.tsv`.
     pub fn spell_name(name: &str, locale: Locale) -> String {
         match locale {

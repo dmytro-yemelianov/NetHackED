@@ -2,7 +2,6 @@ use std::collections::VecDeque;
 use std::sync::Arc;
 
 use nethacked_arena::{ActorId, EntityArena, ItemId};
-use nethacked_core::ac::ArmorSlot;
 use nethacked_core::energy::SchedulerState;
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId};
@@ -423,26 +422,6 @@ impl SimulationWorld {
     /// The Amulet of Yendor carried or an angry god halves it.
     pub fn luck_timeout_period(&self) -> u64 {
         nethacked_core::luck_decay_period(self.hero_has_amulet(), self.gods.ugangr != 0)
-    }
-
-    /// Progress one tick of luck decay based on carried luckstone (C `timeout.c:595-620`).
-    ///
-    /// It goes to C's `baseluck`: the day's, her leader's death, her fedora.
-    pub fn tick_luck_decay(&mut self) {
-        let luckstone = self.invent().into_iter().find_map(|iid| {
-            self.arena
-                .items
-                .get(iid)
-                .filter(|it| self.otyp_of(it) == Some(ItemKindId::LUCKSTONE))
-                .map(|it| it.buc)
-        });
-        let fedora = self.role_id == Some(RoleId::Archaeologist)
-            && self.worn_in(ArmorSlot::Helmet).and_then(|h| self.otyp(h))
-                == Some(ItemKindId::FEDORA);
-        let killed = self.quest_state.killed_leader;
-        let baseluck = self.clock.luck() - 4 * i32::from(killed) + i32::from(fedora);
-        self.player_luck =
-            nethacked_core::mines::step_luck_decay(self.player_luck, baseluck, luckstone);
     }
 
     /// C `losehp(amount, cause, ...)` (hack.c) on the hero: "You die..." and

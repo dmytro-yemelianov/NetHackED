@@ -23,7 +23,7 @@ pub(super) const ALGN_SINNED: i32 = -4;
 
 /// C `Amask2align(mask)` of an altar: its god's alignment, `A_NONE` for
 /// Moloch's.
-pub(super) fn amask2align(align: Alignment) -> i32 {
+pub(crate) fn amask2align(align: Alignment) -> i32 {
     match align {
         Alignment::Unaligned => i32::from(A_NONE),
         a => alignment_type(a),

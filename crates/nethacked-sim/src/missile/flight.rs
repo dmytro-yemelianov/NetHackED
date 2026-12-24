@@ -7,6 +7,7 @@ use nethacked_types::{Buc, Coord, ItemClass, Locale, Skill, Tile};
 
 use crate::end::delayed::KILLED_BY;
 use crate::events::GameEvent;
+use crate::potion::POTHIT_MONST_THROW;
 use crate::throw::{closed_door, isok, zap_pos};
 use crate::weapon::is_ammo;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
@@ -227,8 +228,7 @@ impl SimulationWorld {
             return Some(false);
         }
         if class == ItemClass::Potion {
-            // not modelled: potionhit (M7); the potion is used up there
-            self.delobj(single, events);
+            self.potionhit(self.player_id, single, POTHIT_MONST_THROW, events);
             return Some(false);
         }
         let oldumort = self.ending.umortality;

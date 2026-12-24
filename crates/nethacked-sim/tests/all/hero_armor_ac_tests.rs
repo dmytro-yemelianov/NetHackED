@@ -426,10 +426,9 @@ fn test_container_transfer_updates_ac() {
 }
 
 #[test]
-fn test_sacrificing_worn_armor_raises_ac_immediately() {
-    // Hero AC is recomputed at the end of every player action, so destroying
-    // the worn leather armor on an altar (C find_ac, do_wear.c:2473) takes effect
-    // within the same step.
+fn test_worn_armor_is_no_offering() {
+    // C offer_ok (eat.c): only a corpse or an amulet is an offering; the armor
+    // stays on her and counts.
     let mut sim = SimulationWorld::new_with_character(
         42,
         CharacterConfig {
@@ -452,12 +451,8 @@ fn test_sacrificing_worn_armor_raises_ac_immediately() {
         .arena
         .items_carried_by(sim.player_id)
         .into_iter()
-        .all(|id| sim.arena.items.get(id).unwrap().class != ItemClass::Armor));
-    assert_eq!(
-        sim.arena.actors.get(sim.player_id).unwrap().ac,
-        10,
-        "Sacrificed armor no longer counts toward AC"
-    );
+        .any(|id| sim.arena.items.get(id).unwrap().class == ItemClass::Armor));
+    assert_eq!(sim.arena.actors.get(sim.player_id).unwrap().ac, 7);
 }
 
 #[test]

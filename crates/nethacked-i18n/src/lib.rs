@@ -21,6 +21,10 @@ mod monster_lines;
 mod moon;
 pub mod naming;
 pub use naming::NameWhat;
+pub use religion::glow::{AltarWater, GlowingRing, HeroGlow};
+pub use religion::offering::{OfferLine, Rite, Turning};
+pub use religion::prayer::{Contentment, PrayerLine, ProgressGift};
+pub use religion::wrath::{EngulferStruck, WrathLine};
 pub mod objnam;
 mod pager;
 mod religion;
@@ -65,6 +69,7 @@ pub use monster_lines::{
 };
 pub use monster_lines::{BridgeFate, BridgeSound}; // the drawbridge (M6c B1)
 pub use monster_lines::{CastLine, InsectsSeen, SpellAim};
+pub use monster_lines::{CrashOn, DipGlow, PotionLine, PotionOnMon}; // potions (M7a Q1)
 pub use monster_lines::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
 pub use monster_lines::{DipLine, FountainLine}; // fountains (F1)
 pub use monster_lines::{DoorChange, Draft, Hearing, InLava, Locks, Sense, Stop};
@@ -72,11 +77,13 @@ pub use monster_lines::{DoorLoss, Escape, Healed, MuseSound, ZhituLine};
 pub use monster_lines::{DoorMagic, Fleshier, LitField, Revealed, Shatters}; // zaps (M7a W1)
 pub use monster_lines::{Element, Erosion, Holder, OnFire};
 pub use monster_lines::{Endearment, Environ, NightLine, TakeOffWhy};
+pub use monster_lines::{EngraveLine, MarkerLine, Paper, Script, WandWrites}; // engraving (M7a G1)
 pub use monster_lines::{ForYou, Honorific, PriceFor, UsageFee};
 pub use monster_lines::{
     Futile, GrabTarget, HiddenUnder, HitVerb, Lunge, MimicLook, MmVerb, Smile, SwingVerb, WildMiss,
 };
 pub use monster_lines::{GodRoar, GuardSays, PriestThanks, VaultLine};
+pub use monster_lines::{LessWorn, PotionDipLine}; // dipping (M7a Q1)
 pub use monster_lines::{LevelSound, MonDoes, MonSays, VaultSound};
 pub use monster_lines::{MonLeavesBy, SurfaceBy, TeleLack};
 pub use monster_lines::{MonSelfTouch, SelfTouch, Warmth};
@@ -713,103 +720,6 @@ impl Messages {
         match locale {
             Locale::En => "Nothing happens. The wand is empty!",
             Locale::Uk => "Нічого не відбувається. Жезл порожній!",
-        }
-    }
-
-    pub fn holy_water_consecrated(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "A flash of divine light consecrates your water into Holy Water!",
-            Locale::Uk => {
-                "Спалах божественного світла освячує вашу воду, перетворюючи її на Святу Воду!"
-            }
-        }
-    }
-
-    pub fn prayer_timeout(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You pray too soon! A cloud of brimstone appears, and you are struck by celestial lightning!",
-            Locale::Uk => "Ви молитеся занадто рано! З'являється хмара сірки, і вас вражає небесна блискавка!",
-        }
-    }
-
-    pub fn prayer_coaligned(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You feel devoutly reconciled with your god! You are fully healed.",
-            Locale::Uk => {
-                "Ви відчуваєте благоговійне примирення зі своїм божеством! Ви повністю зцілені."
-            }
-        }
-    }
-
-    pub fn prayer_neutral(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You feel a soothing warmth envelop you. You recover health.",
-            Locale::Uk => {
-                "Ви відчуваєте, як вас огортає заспокійливе тепло. Здоров'я відновлюється."
-            }
-        }
-    }
-
-    pub fn prayer_wrath(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "The altar shudders violently! A voice thunders: 'Infidel!' Divine lightning strikes you!",
-            Locale::Uk => "Вівтар шалено здригається! Громовий голос гукає: «Невірний!» Вас вражає божественна блискавка!",
-        }
-    }
-
-    pub fn prayer_high_altar_coaligned(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You kneel before the High Altar of your deity on the Astral Plane. The presence of divinity hums with eternal power.",
-            Locale::Uk => "Ви стаєте на коліна перед Високим Вівтарем вашого божества на Астральному Плані. Присутність божества пульсує вічною силою.",
-        }
-    }
-
-    pub fn prayer_high_altar_foreign(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You sense intense celestial fury radiating from this foreign High Altar!",
-            Locale::Uk => "Ви відчуваєте шалену небесну лють, що випромінюється від цього чужого Високого Вівтаря!",
-        }
-    }
-
-    pub fn prayer_general(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => {
-                "You pray to the gods of the dungeon. A harmonious chime echoes in the distance."
-            }
-            Locale::Uk => {
-                "Ви молитеся до богів підземелля. Вдалині відлунює гармонійний передзвін."
-            }
-        }
-    }
-
-    pub fn altar_converted(item_name: &str, new_align: Alignment, locale: Locale) -> String {
-        let item_name = tn(item_name, locale);
-        let align_name = t_align(new_align, locale);
-        match locale {
-            Locale::En => format!("You sacrifice the {item_name}. An astral flash erupts and the altar converts to {align_name}!"),
-            Locale::Uk => format!("Ви приносите в жертву {item_name}. Спалахує астральний спалах, і вівтар навертається у {align_name}!"),
-        }
-    }
-
-    pub fn sacrifice_favor_increased(item_name: &str, favor: i32, locale: Locale) -> String {
-        let item_name = tn(item_name, locale);
-        match locale {
-            Locale::En => format!("You sacrifice the {item_name}. An aura of divine light envelops the altar. You feel favored by your god (Favor: {favor}, +1 Max HP)!"),
-            Locale::Uk => format!("Ви приносите в жертву {item_name}. Аура божественного сяйва огортає вівтар. Ви відчуваєте милість свого бога (Милість: {favor}, +1 Макс Здоров'я)!"),
-        }
-    }
-
-    pub fn no_altar(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "There is no altar here to sacrifice upon.",
-            Locale::Uk => "Тут немає вівтаря для жертвопринесення.",
-        }
-    }
-
-    pub fn no_sacrifice_item(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You don't have that item in your pack to sacrifice.",
-            Locale::Uk => "У вас немає цього предмета в наплічнику для жертвопринесення.",
         }
     }
 
@@ -1552,8 +1462,6 @@ mod tests {
         assert!(Messages::attack_hit("Варвар", "гоблін", 12, Locale::Uk).contains("12 шкоди"));
         assert!(Messages::drawbridge_falls(false, None, Locale::Uk).contains("ідйомний міст"));
         assert!(Messages::vorpal_decapitate("Дракон", Locale::Uk).contains("Гостросічний меч"));
-        assert!(Messages::prayer_timeout(Locale::Uk).contains("блискавка"));
-        assert!(Messages::prayer_coaligned(Locale::Uk).contains("примирення"));
         assert_eq!(
             Messages::nothing_to_pickup(Locale::Uk),
             "Тут немає нічого, що можна підібрати."

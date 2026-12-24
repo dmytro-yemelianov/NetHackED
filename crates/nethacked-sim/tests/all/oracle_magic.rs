@@ -12,6 +12,7 @@ use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 
+use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_sim::oracle::{self, replay_turns_from, TurnReport};
 use nethacked_sim::world::SimulationWorld;
 
@@ -62,9 +63,14 @@ fn magic_traces() -> Vec<String> {
     names
 }
 
-/// Whether the trace's script has `identify`: the debug mode's ^I before the
-/// log, whose discoveries no line of the trace tells.
-fn identifies(name: &str) -> bool {
+/// The lines of the trace's script.
+fn script(name: &str) -> Vec<String> {
+    let script = scenario(name, "script");
+    script.lines().map(|l| l.trim().to_string()).collect()
+}
+
+/// The scenario's file `ext`; "" if there is none.
+fn scenario(name: &str, ext: &str) -> String {
     let scripts = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../scripts/oracle/scenarios"
@@ -73,8 +79,23 @@ fn identifies(name: &str) -> bool {
         Some((stem, run)) if run.bytes().all(|b| b.is_ascii_digit()) => stem,
         _ => name,
     };
-    let script = std::fs::read_to_string(format!("{scripts}/{stem}.script"));
-    script.is_ok_and(|s| s.lines().any(|l| l.trim() == "identify"))
+    std::fs::read_to_string(format!("{scripts}/{stem}.{ext}")).unwrap_or_default()
+}
+
+/// `gl.lastinvnr`, which no line tells: the letter of the last object that
+/// the setup gave her, or the new game's if it gave none.
+// C: invent.c assigninvlet
+fn last_letter(name: &str, w: &mut SimulationWorld) {
+    let pack = w.invent().into_iter();
+    let last = pack.max_by_key(|id| w.arena.items[*id].obj.o_id);
+    let letter = last.map(|id| w.inv_letter(id));
+    if let Some(l) = letter.filter(|_| scenario(name, "lua").contains("giveobj")) {
+        match l {
+            'a'..='z' => w.lastinvnr = l as u8 - b'a',
+            'A'..='Z' => w.lastinvnr = l as u8 - b'A' + 26,
+            _ => {}
+        }
+    }
 }
 
 /// The types of what she carries, known without the exercise C gave before
@@ -88,13 +109,72 @@ fn discover_pack(w: &mut SimulationWorld) {
     }
 }
 
-fn replay(name: &str) -> TurnReport {
-    let identified = identifies(name);
-    replay_turns_from(&oracle::load(name), |w| {
-        if identified {
-            discover_pack(w);
+/// The types that C names as they are put on, which she wears since before
+/// the log.
+// C: do_wear.c Cloak_on, Boots_on
+fn discover_worn(w: &mut SimulationWorld) {
+    for slot in [WornMask::W_ARMC, WornMask::W_ARMF] {
+        let Some(kind) = w.worn().slot(slot).and_then(|id| w.otyp(id)) else {
+            continue;
+        };
+        if [K::CLOAK_OF_PROTECTION, K::LEVITATION_BOOTS].contains(&kind) {
+            w.discover_object(kind, true, true, false);
         }
-    })
+    }
+}
+
+/// What the script did before the log and no line of the trace tells:
+/// `identify`, the debug mode's ^I; the wounded legs of `wizintrinsic`, a
+/// property without `u.atemp`; and the load that C has told her of.
+fn before_the_log(name: &str, w: &mut SimulationWorld) {
+    let script = script(name);
+    let has = |line: &str| script.iter().any(|l| l == line);
+    if has("identify") {
+        discover_pack(w);
+    }
+    if has("pickrow wounded legs") {
+        w.progress.atemp[nethacked_sim::progress::A_DEX] = 0;
+    }
+    // her load was told if she had a turn before the log, or by set_wounded_legs (do.c)
+    let mut before = script.iter().take_while(|l| *l != "log on");
+    if before.any(|l| l.starts_with("key ") || l == "pickrow wounded legs") {
+        w.progress.last_reported_encumbrance = w.hero_encumbrance();
+    }
+    discover_worn(w);
+    last_letter(name, w);
+}
+
+/// The trace of a priest, whose gods are those of a role that C drew before the log: no line
+/// tells which, so in her messages each god goes by the name the engine has for want of one.
+// C: role.c role_init
+fn nameless_gods(trace: String) -> String {
+    if !trace.contains("# role: Priest\n") {
+        return trace;
+    }
+    let roles = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../data/nethack-5.0/roles.toml"
+    );
+    let roles = std::fs::read_to_string(roles).expect("the roles");
+    let gods = roles.lines().filter_map(|l| l.strip_prefix("gods = "));
+    let gods: Vec<&str> = gods
+        .flat_map(|l| l.split('"').skip(1).step_by(2))
+        .map(|god| god.trim_start_matches('_'))
+        .filter(|god| !god.is_empty())
+        .collect();
+    let nameless = |line: &str| match line.starts_with("msg ") {
+        true => gods
+            .iter()
+            .fold(line.to_string(), |l, god| l.replace(god, "Moloch")),
+        false => line.to_string(),
+    };
+    trace.lines().map(|l| nameless(l) + "\n").collect()
+}
+
+fn replay(name: &str) -> TurnReport {
+    let trace = std::fs::read_to_string(format!("{ROOT}/traces/{name}.trace")).expect("the trace");
+    let trace = oracle::parse(&nameless_gods(trace)).expect("a trace");
+    replay_turns_from(&trace, |w| before_the_log(name, w))
 }
 
 /// The row of each trace, by card.

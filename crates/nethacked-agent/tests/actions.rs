@@ -3,9 +3,10 @@
 
 use nethacked_agent::keymap::command_for_name;
 use nethacked_agent::scene::SceneTracker;
-use nethacked_agent::AgentSession;
-use nethacked_data::{CharacterConfig, RoleId};
-use nethacked_types::{Coord, DoorState, Tile, TrapRecord, TrapType};
+use nethacked_agent::{AgentSession, Command, Reply};
+use nethacked_arena::ItemLocation;
+use nethacked_data::{CharacterConfig, ItemKindId as K, RoleId};
+use nethacked_types::{Alignment, Buc, Coord, DoorState, Tile, TrapRecord, TrapType};
 
 fn valkyrie(stage: &str) -> AgentSession {
     let config = CharacterConfig {
@@ -108,4 +109,27 @@ fn asking_changes_nothing() {
     let before = serde_json::to_string(&s.get_observation()).unwrap();
     assert_eq!(s.actions(), s.actions());
     assert_eq!(serde_json::to_string(&s.get_observation()).unwrap(), before);
+}
+
+/// C `floorfood("sacrifice", 1)`: the corpse on the altar is asked about.
+#[test]
+fn a_corpse_on_the_altar_is_offered() {
+    let mut s = valkyrie("{}");
+    let here = s.world().hero_coord();
+    s.world_mut()
+        .level
+        .set_tile(here, Tile::altar(Alignment::Lawful));
+    assert!(!has(&s, "offer"));
+    let at = ItemLocation::Floor(here);
+    let w = s.world_mut();
+    let corpse = w
+        .ruleset
+        .create_item_record_by_id(K::CORPSE, at, Buc::Uncursed);
+    w.arena.spawn_item(corpse.unwrap());
+    assert!(has(&s, "offer"));
+    s.command(Command::Offer, &[]);
+    let Reply::Ask(p) = s.command(Command::Answer, &[]) else {
+        panic!("not asked");
+    };
+    assert!(p.text.contains("sacrifice it?"), "{}", p.text);
 }

@@ -363,8 +363,8 @@ impl SimulationWorld {
         dmgtyp: DamageType,
         events: &mut Vec<GameEvent>,
     ) {
-        if osym == ItemClass::Potion && dmgtyp != DamageType::Cold {
-            // not modelled: potionbreathe(obj), potion.c, the vapors of a boiled potion (M7)
+        if osym == ItemClass::Potion && dmgtyp != DamageType::Cold && self.takes_vapors() {
+            self.potionbreathe(obj, events);
         }
         let mask = self.arena.items[obj].obj.owornmask;
         if mask != 0 {

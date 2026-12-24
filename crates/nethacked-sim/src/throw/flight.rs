@@ -10,6 +10,7 @@ use super::drawn::FlightDraw;
 use super::Shot;
 use crate::end::Killer;
 use crate::events::GameEvent;
+use crate::potion::POTHIT_HERO_THROW;
 use crate::weapon::{ammo_and_launcher, WeaponObj};
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
@@ -257,9 +258,22 @@ impl SimulationWorld {
         } else if shot.dz < 0 {
             let hitsroof = self.rn2(5) != 0 && !self.plight.uinwater;
             self.toss_up(obj, hitsroof, shot, events);
+        } else if let Some(steed) = self.steed_under_potion(obj) {
+            // alternative to prayer or wand of opening/spell of knock for
+            // dealing with a cursed saddle: throw holy water down
+            self.potionhit(steed, obj, POTHIT_HERO_THROW, events);
         } else {
             self.hitfloor(obj, true, events);
         }
+    }
+
+    /// `throwit`'s steed, which a potion that is thrown down hits, five times
+    /// of six.
+    // C: dothrow.c throwit
+    fn steed_under_potion(&mut self, obj: ItemId) -> Option<ActorId> {
+        let steed = self.hero.mount.as_ref()?.steed_id;
+        let potion = self.arena.items[obj].class == ItemClass::Potion;
+        (potion && self.rn2(6) != 0).then_some(steed)
     }
 
     /// C `bhit(u.dx, u.dy, range, THROWN_WEAPON, ...)`, or
