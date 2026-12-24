@@ -218,8 +218,8 @@ impl SimulationWorld {
     }
 
     /// Picks up `count` of `obj` from the floor or the engulfer, 0 for all of
-    /// it. Not modelled: `touch_artifact` (M7),
-    /// `rider_corpse_revival` (M7), `fix_ghostly_obj` (M8).
+    /// it. Not modelled: `touch_artifact` (M7b),
+    /// `fix_ghostly_obj` (M8).
     // C: pickup.c pickup_object
     pub(crate) fn pickup_object(
         &mut self,
@@ -243,7 +243,7 @@ impl SimulationWorld {
         if self.worn_by_engulfer(obj, events) {
             return Pickup::Nothing;
         }
-        if self.fatal_corpse_mistake(obj, events) {
+        if self.fatal_corpse_mistake(obj, events) || self.rider_corpse_revival(obj, false, events) {
             return Pickup::Stop;
         }
         if self.otyp(obj) == Some(K::SCR_SCARE_MONSTER) {

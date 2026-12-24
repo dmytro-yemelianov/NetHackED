@@ -356,6 +356,27 @@ impl Messages {
         }
     }
 
+    /// C `use_lamp` (apply.c): a cursed lamp; `what` is `fingers_or_gloves(TRUE)`.
+    pub fn lamp_spills(what: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("The lamp spills and covers your {what} with oil."),
+            Locale::Uk => format!(
+                "Лампа проливається, і олія вкриває ваші {}.",
+                fingers_uk(what)
+            ),
+        }
+    }
+
+    /// C `use_lamp` (apply.c): `it` is `Tobjnam(obj, "flicker")`, a cursed light.
+    pub fn flickers_and_dies(it: &str, plural: bool, locale: Locale) -> String {
+        match (locale, plural) {
+            (Locale::En, false) => format!("{it} for a moment, then dies."),
+            (Locale::En, true) => format!("{it} for a moment, then die."),
+            (Locale::Uk, false) => format!("{it} на мить блимає й гасне."),
+            (Locale::Uk, true) => format!("{it} на мить блимають і гаснуть."),
+        }
+    }
+
     /// `wash_hands` and `dipsink`: `what` is `fingers_or_gloves(TRUE)`,
     /// which are `still` slippery or no longer.
     pub fn slippery(what: &str, still: bool, locale: Locale) -> String {

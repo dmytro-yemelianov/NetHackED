@@ -8,6 +8,7 @@ mod insects;
 mod spells;
 
 use nethacked_arena::ActorId;
+use nethacked_data::artifacts::SPFX_INTEL;
 use nethacked_data::attack_tables::MCAST_PSI_BOLT;
 use nethacked_data::mondata::type_is_pname;
 use nethacked_i18n::monnam::monnam_cap;
@@ -291,8 +292,11 @@ impl SimulationWorld {
                 if self.arena.items[otmp].buc == Buc::Cursed {
                     continue; // next target
                 }
-                // not modelled: an intelligent artifact resists, spec_ability
-                // SPFX_INTEL and rn2(10) < 8 (artifact powers, M7)
+                if self.spec_ability(otmp, SPFX_INTEL) && self.rn2(10) < 8 {
+                    let it = self.tobjnam_en(otmp, "resist");
+                    say(events, &Messages::it_resists(&it, self.locale));
+                    continue;
+                }
                 if self.arena.items[otmp].buc == Buc::Blessed {
                     self.buc_of_lit(otmp, Self::unbless, events);
                 } else {

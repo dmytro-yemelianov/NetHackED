@@ -3,7 +3,7 @@
 //! move at a time.
 
 mod add;
-mod place;
+pub(crate) mod place;
 mod sfx;
 mod wand;
 mod work;

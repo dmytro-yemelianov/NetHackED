@@ -378,8 +378,8 @@ impl SimulationWorld {
         self.useup(id);
     }
 
-    /// C `fprefx`: the food's first line. Eggs, tripe, the fruit and the
-    /// race lines of lembas are not modelled.
+    /// C `fprefx`: the food's first line. Not modelled: eggs, tripe and garlic, which
+    /// make_vomiting (M7b), the fruit and the race lines of lembas (M7b).
     // C: eat.c fprefx
     fn fprefx(&mut self, item: &ItemRecord, events: &mut Vec<GameEvent>) {
         let hallu = self.hero.afflictions.transient.hallucinating > 0;

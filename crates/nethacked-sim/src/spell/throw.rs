@@ -91,7 +91,7 @@ impl SimulationWorld {
 
     /// One to eight explosions about `center`; about herself (`None`) where
     /// an engulfer holds her.
-    // C: part of spell.c spelleffects
+    // C: spell.c spelleffects
     fn throw_balls(
         &mut self,
         casting: Casting,

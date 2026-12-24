@@ -157,7 +157,7 @@ impl SimulationWorld {
     }
 
     /// `MS_WERE`: at full moon it howls, by night but once in 13 and by day once in 13.
-    // not modelled: Soundeffect (sound, no milestone)
+    // C's Soundeffect only plays a sound
     // C: sounds.c domonnoise
     fn were_noise(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> Reply {
         if !self.clock.full_moon() || self.night() == (self.rn2(13) == 0) {

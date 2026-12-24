@@ -98,20 +98,20 @@ impl SimulationWorld {
     }
 
     /// The ground at `c` as it is.
-    // C: display.c back_to_glyph
+    // C: part of `back_to_glyph` (display.c)
     pub(crate) fn ground_at(&self, c: Coord) -> SeenGround {
         self.ground_from(c, self.level.seenv(c))
     }
 
     /// [`Self::ground_at`] of a square seen from the sides `seenv`.
-    // C: display.c back_to_glyph
+    // C: part of `back_to_glyph` (display.c)
     fn ground_from(&self, c: Coord, seenv: u8) -> SeenGround {
         let altar = self.level.get_tile(c).altar_of();
         SeenGround {
             sym: self.terrain_sym_from(c, seenv) as u32,
             altar,
             lit: self.level.lit_at(c),
-            engraving: self.level.engravings.contains_key(&c),
+            engraving: self.engr_at(c).is_some(),
         }
     }
 

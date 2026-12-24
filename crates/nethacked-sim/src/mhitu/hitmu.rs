@@ -84,7 +84,7 @@ impl SimulationWorld {
         }
         if mhm.damage > 0 {
             // not modelled: a Cleric's Mitre of Holiness against a monster
-            // that hates blessings (the engine has no Cleric role, M7)
+            // that hates blessings (mon_hates_blessings; artifact powers, M7b)
             if self.half_physical_damage() {
                 mhm.damage = (mhm.damage + 1) / 2;
             }

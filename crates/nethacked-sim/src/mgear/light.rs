@@ -23,7 +23,9 @@ impl SimulationWorld {
             Some(K::GOLD_DRAGON_SCALE_MAIL | K::GOLD_DRAGON_SCALES)
         );
         (scales && item.obj.owornmask & WornMask::W_ARM.bits() != 0)
-            || item.artifact_id.as_deref() == Some("ART_SUNSWORD")
+            || self
+                .get_artifact(obj)
+                .is_some_and(|a| self.ruleset.artifacts[a].id == "ART_SUNSWORD")
     }
 
     /// The branch of C `begin_burn(obj, FALSE)` for an artifact light: no

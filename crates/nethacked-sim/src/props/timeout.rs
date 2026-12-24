@@ -171,12 +171,34 @@ impl SimulationWorld {
                     say(events, line);
                 }
             }
-            // not modelled: VOMITING, DEAF,
-            // INVIS, FLYING, ACID_RES, STONE_RES, FIRE_RES,
-            // WWALKING, DISPLACED, WARN_OF_MON, PASSES_WALLS,
-            // DETECT_MONSTERS, GLIB and PROT_FROM_SHAPE_CHANGERS (M4-M7).
+            Prop::Vomiting => self.make_vomiting(0, true, events),
+            Prop::Glib => self.make_glib(0, events),
+            Prop::Deaf => {
+                self.set_itimeout(Prop::Deaf, 1); // so that make_deaf works properly
+                self.make_deaf(0, true, events);
+                if !self.deaf() {
+                    self.stop_occupation(events);
+                }
+            }
+            Prop::PassesWalls => self.walls_are_solid(events),
+            // not modelled: INVIS, FLYING, ACID_RES, STONE_RES, FIRE_RES,
+            // WWALKING, DISPLACED, WARN_OF_MON, DETECT_MONSTERS and
+            // PROT_FROM_SHAPE_CHANGERS (M8).
             _ => {}
         }
+    }
+
+    /// `nh_timeout`'s PASSES_WALLS: she walks through walls no longer.
+    // C: timeout.c nh_timeout
+    fn walls_are_solid(&mut self, events: &mut Vec<GameEvent>) {
+        if self.hero_passes_walls() {
+            return;
+        }
+        let line = match self.stuck_in_wall() {
+            true => Messages::hemmed_in_again(self.locale),
+            false => Messages::back_to_your_self(self.hero.upolyd(), self.locale),
+        };
+        say(events, line);
     }
 
     /// `nh_timeout`'s CONFUSION, STUNNED, BLINDED and HALLUC: the timer is

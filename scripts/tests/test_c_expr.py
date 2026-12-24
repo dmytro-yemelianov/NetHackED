@@ -113,7 +113,7 @@ class Types(unittest.TestCase):
         t = {"i": "int"}
         sc = c_expr.Scope(t, (), CMAP)
         self.assertEqual(c_expr.place("AEXE(i)", sc)[0], "self.progress.attr_exercise[i]")
-        self.assertIsNone(c_expr.place("u.uhs", sc))  # a computed value, not assignable
+        self.assertEqual(c_expr.place("u.uhs", sc), ("self.uhs", "hunger"))  # stored since M7a B1
         self.assertIsNone(c_expr.place("u.nosuchfield", sc))
 
     def test_case_label_follows_head_type(self):

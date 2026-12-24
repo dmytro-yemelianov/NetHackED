@@ -60,7 +60,7 @@ impl SimulationWorld {
     /// The `#kick` command toward `target`, next to the hero; whether it took
     /// her turn.
     // not modelled: kick_monster and kickdmg, so no kick at a monster (M7);
-    // the kick of a steed (M7); a tree and an altar (M7)
+    // the kick of a steed (M7); a tree (M7b)
     // C: dokick.c dokick
     pub(crate) fn dokick(&mut self, target: Coord, events: &mut Vec<GameEvent>) -> bool {
         if self.hero.mount.is_some() {
@@ -91,7 +91,7 @@ impl SimulationWorld {
             return false;
         }
         let tile = at.map(|c| self.level.get_tile(c).clone());
-        let unported = matches!(tile, Some(Tile::Altar { .. } | Tile::Tree { .. }))
+        let unported = matches!(tile, Some(Tile::Tree { .. }))
             && at.is_some_and(|c| self.arena.items_at_floor(c).is_empty());
         if unported || at.is_some_and(|c| self.m_at(c).is_some()) {
             say(events, Messages::not_yet(self.locale));

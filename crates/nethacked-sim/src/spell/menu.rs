@@ -43,7 +43,7 @@ impl SimulationWorld {
     }
 
     /// The loop of `dovspell`, an answer at a time.
-    // C: part of spell.c dovspell, dospellmenu, spellsortmenu
+    // C: spell.c dovspell, spellsortmenu
     pub(crate) fn answer_spell_menu(&mut self, ask: &MagicAsk, reply: &Reply) {
         let picked = match reply {
             Reply::Picks(picks) => picks.first().map(|p| p.0),

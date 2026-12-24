@@ -272,6 +272,24 @@ impl Messages {
         )
     }
 
+    /// C `nh_timeout` (timeout.c): she stands in rock and walls are solid again.
+    pub fn hemmed_in_again(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You feel hemmed in again.",
+            Locale::Uk => "Вас знову затиснуло зусібіч.",
+        }
+    }
+
+    /// C `nh_timeout` (timeout.c): she passes through walls no longer.
+    pub fn back_to_your_self(unusual: bool, locale: Locale) -> &'static str {
+        match (locale, unusual) {
+            (Locale::En, false) => "You're back to your normal self again.",
+            (Locale::En, true) => "You're back to your unusual self again.",
+            (Locale::Uk, false) => "Ви знову такі, як звичайно.",
+            (Locale::Uk, true) => "Ви знову такі незвичайні, як були.",
+        }
+    }
+
     /// C `summonmu` (mhitu.c:1000, :1016): "You feel hemmed in."
     pub fn hemmed_in(locale: Locale) -> &'static str {
         match locale {

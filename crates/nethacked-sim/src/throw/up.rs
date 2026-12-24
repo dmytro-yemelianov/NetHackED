@@ -188,7 +188,7 @@ impl SimulationWorld {
                 self.rnd(dmg as u32) as i32
             }
             .min(6);
-            if wobj.blessed && me.hates_blessings {
+            if wobj.blessed && self.mon_hates_blessings(self.player_id) {
                 dmg += self.rnd(4) as i32;
             }
             if is_silver && me.hates_silver {

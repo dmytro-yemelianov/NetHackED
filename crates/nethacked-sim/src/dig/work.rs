@@ -204,8 +204,7 @@ impl SimulationWorld {
             }
             _ => {}
         }
-        // not modelled: altar_wrath and angry_priest, which no dig reaches:
-        // `dig_check` refuses the hero an altar (M7)
+        // C's altar_wrath and angry_priest no dig reaches: `dig_check` refuses her an altar
         // make pit at <u.ux,u.uy>
         if self.dighole(true, false, None, events) {
             self.carry.digging.level = (0, -1);

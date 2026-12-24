@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1774 | 454 | 14,597 | 90 | 545 |
-| M6b | 338 | 319 | 19 | 558 | 1 | 62 |
+| done | 2228 | 1774 | 454 | 14,597 | 87 | 534 |
+| M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 609 | 381 | 15,419 | 195 | 227 |
+| M7 | 990 | 610 | 380 | 15,400 | 167 | 198 |
 | M8 | 262 | 48 | 214 | 9,747 | 20 | 35 |
-| ui | 1185 | 191 | 994 | 29,048 | 15 | 86 |
-| **all** | 5075 | 3010 | 2065 | 69,448 | 321 | 983 |
+| ui | 1185 | 191 | 994 | 29,048 | 15 | 84 |
+| **all** | 5075 | 3011 | 2064 | 69,429 | 290 | 938 |
 
 ## The plan's tree (M7a)
 
-251 functions on the cards' **Ports** lines, 239 ported; 79 calls their Rust does not make and no marker excuses (19 observable, the rest silent; silent ones in italics); 34 unported functions they reach (1,374 C lines), 0 of them without an owner.
+251 functions on the cards' **Ports** lines, 239 ported; 55 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 34 unported functions they reach (1,374 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -83,11 +83,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### G1
 
-14 ports, 14 ported, 5 missing calls, 2 unported functions reached.
+14 ports, 14 ported, 4 missing calls, 2 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| engrave.c `doengrave` | `make_blinded`, *`set_occupation`*, *`stylus_ok` (callback)* |
+| engrave.c `doengrave` | *`set_occupation`*, *`stylus_ok` (callback)* |
 | engrave.c `engrave` | *`engr_at`* |
 | engrave.c `rloc_engr` | *`engr_at`* |
 
@@ -110,11 +110,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### P1
 
-22 ports, 22 ported, 4 missing calls, 2 unported functions reached.
+22 ports, 22 ported, 3 missing calls, 2 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| pray.c `dopray` | `prayer_done` (callback) |
 | pray.c `fix_worst_trouble` | *`freehand`* |
 | pray.c `gcrownu` | *`actualoname`*, *`simpleonames`* |
 
@@ -125,11 +124,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### P2
 
-25 ports, 24 ported, 7 missing calls, 2 unported functions reached.
+25 ports, 24 ported, 6 missing calls, 2 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| artifact.c `mk_artifact` | *`artifact_origin`*, *`permapoisoned`* |
+| artifact.c `mk_artifact` | *`permapoisoned`* |
 | attrib.c `uchangealign` | *`on_level`* |
 | pray.c `bestow_artifact` | *`nartifact_exist`* |
 | pray.c `doturn` | *`iter_mons`* |
@@ -143,14 +142,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### Q1
 
-27 ports, 25 ported, 12 missing calls, 4 unported functions reached.
+27 ports, 25 ported, 3 missing calls, 4 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | mkobj.c `replace_object` | *`extract_nobj`* |
 | mondata.c `mon_hates_blessings` | *`hates_blessings`* |
-| potion.c `dodip` | `dipfountain`, `dipsink`, `floating_above`, `wash_hands`, `useup`, `dip_hands_ok` (callback), `rider_cant_reach`, `water_damage` |
-| potion.c `hold_potion` | `near_capacity` |
 | timeout.c `kill_egg` | *`stop_timer`* |
 
 | Reached | Depth | From | C lines | Owner |
@@ -162,19 +159,15 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### S1
 
-48 ports, 41 ported, 18 missing calls, 4 unported functions reached.
+48 ports, 41 ported, 6 missing calls, 4 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| apply.c `jump` | `spelleffects`, *`on_level`*, *`known_spell`* |
+| apply.c `jump` | *`on_level`* |
 | detect.c `show_map_spot` | *`t_at`* |
 | dog.c `make_familiar` | *`christen_monst`* |
 | dog.c `pick_familiar_pm` | *`mbirth_limit`* |
-| spell.c `book_cursed` | `learn` (callback) |
-| spell.c `docast` | `spelleffects` |
-| spell.c `dovspell` | `spellsortmenu`, *`sortspells`* |
-| spell.c `getspell` | `dospellmenu`, *`cmdq_pop`* |
-| spell.c `spelleffects` | `explode`, `losehp`, `zapyourself`, *`isok`*, *`spell_damage_bonus`* |
+| spell.c `getspell` | *`cmdq_pop`* |
 | spell.c `throwspell` | *`on_level`* |
 
 | Reached | Depth | From | C lines | Owner |
@@ -248,22 +241,18 @@ Silent calls are in italics.
 | apply.c `doapply` | *`is_art`*, *`set_bknown`*, `Blindf_off`, `Blindf_on`, `bagotricks`, `cursed`, `flip_coin`, `hornoplenty`, `unbless`, `use_magic_whistle`, `use_unicorn_horn` |
 | apply.c `dorub` | `begin_burn` |
 | apply.c `flip_coin` | `splitobj` |
-| apply.c `jump` | *`known_spell`*, *`on_level`*, `spelleffects` |
+| apply.c `jump` | *`on_level`* |
 | apply.c `use_bell` | *`On_stairs`*, *`nomul`*, `a_monnam`, `makemon`, `mkclass`, `mon_adjust_speed`, `obj_resists`, `useup` |
 | apply.c `use_candelabrum` | *`On_stairs`*, *`invocation_pos`* |
 | apply.c `use_candle` | *`shop_keeper`* |
-| apply.c `use_lamp` | *`make_glib`*, *`shop_keeper`*, `end_burn` |
+| apply.c `use_lamp` | *`shop_keeper`*, `end_burn` |
 | apply.c `use_magic_whistle` | *`can_blow`*, `wake_nearby` |
-| apply.c `use_unicorn_horn` | *`acurr`*, *`attacktype_fordmg`*, `make_blinded`, `make_confused`, `make_deaf`, `make_hallucinated`, `make_sick`, `make_stunned`, `make_vomiting`, `xname` |
-| artifact.c `artifact_exists` | *`artifact_origin`* |
-| artifact.c `artifact_light` | *`get_artifact`*, *`is_art`* |
-| artifact.c `defends` | *`get_artifact`* |
-| artifact.c `defends_when_carried` | *`get_artifact`* |
+| apply.c `use_unicorn_horn` | *`acurr`*, *`attacktype_fordmg`*, `make_blinded`, `make_confused`, `make_hallucinated`, `make_sick`, `make_stunned`, `xname` |
+| artifact.c `artifact_light` | *`is_art`* |
 | artifact.c `has_magic_key` | *`nxtobj`* |
 | artifact.c `is_magic_key` | *`is_art`* |
-| artifact.c `mk_artifact` | *`artifact_origin`*, *`permapoisoned`* |
-| artifact.c `protects` | *`get_artifact`* |
-| artifact.c `set_artifact_intrinsic` | *`get_artifact`*, *`is_art`*, *`recalc_telepat_range`* |
+| artifact.c `mk_artifact` | *`permapoisoned`* |
+| artifact.c `set_artifact_intrinsic` | *`is_art`*, *`recalc_telepat_range`* |
 | attrib.c `acurr` | *`is_art`* |
 | attrib.c `extremeattr` | *`is_art`* |
 | attrib.c `losestr` | *`minuhpmax`* |
@@ -298,13 +287,13 @@ Silent calls are in italics.
 | detect.c `detect_obj_traps` | *`In_hell`*, *`In_mines`*, *`get_obj_location`*, *`isok`*, *`on_level`* |
 | detect.c `detecting` | `findone` (callback), `openone` (callback) |
 | detect.c `dosearch` | `dosearch0` |
-| detect.c `dosearch0` | *`spec_ability`*, *`t_at`* |
+| detect.c `dosearch0` | *`t_at`* |
 | detect.c `find_trap` | *`In_hell`*, *`In_mines`*, *`on_level`* |
 | detect.c `findone` | *`In_hell`*, *`In_mines`*, *`closed_door`*, *`on_level`*, *`t_at`* |
 | detect.c `openit` | *`dmgtype_fromattack`* |
 | detect.c `show_map_spot` | *`t_at`* |
 | dig.c `adj_pit_checks` | *`On_stairs`*, *`isok`* |
-| dig.c `dig` | `altar_wrath` |
+| dig.c `dig` | `angry_priest` |
 | dig.c `dig_check` | *`altarmask_at`*, *`is_pool_or_lava`*, *`on_level`*, *`stairway_at`* |
 | dig.c `dig_typ` | *`isok`* |
 | dig.c `dig_up_grave` | *`isok`* |
@@ -319,19 +308,19 @@ Silent calls are in italics.
 | dig.c `use_pick_axe2` | *`assign_level`*, *`is_pool_or_lava`* |
 | display.c `back_to_glyph` | *`In_hell`*, *`In_mines`*, *`on_level`*, *`stairway_at`* |
 | display.c `display_monster` | *`In_hell`*, *`In_mines`*, *`on_level`* |
-| display.c `feel_location` | *`In_hell`*, *`In_mines`*, *`engr_at`*, *`is_pool_or_lava`*, *`on_level`*, *`sobj_at`*, *`t_at`*, *`visible_region_at`* |
+| display.c `feel_location` | *`In_hell`*, *`In_mines`*, *`engr_can_be_felt`*, *`is_pool_or_lava`*, *`on_level`*, *`sobj_at`*, *`t_at`*, *`visible_region_at`* |
 | display.c `glyph_at` | *`In_hell`*, *`In_mines`*, *`on_level`* |
 | display.c `is_safemon` | *`is_pool`*, *`worm_known`* |
 | display.c `magic_map_background` | *`In_hell`*, *`In_mines`*, *`on_level`* |
 | display.c `map_engraving` | *`In_hell`*, *`In_mines`*, *`on_level`* |
-| display.c `map_location` | *`engr_at`*, *`t_at`*, *`visible_region_at`* |
+| display.c `map_location` | *`t_at`*, *`visible_region_at`* |
 | display.c `map_trap` | *`In_hell`*, *`In_mines`*, *`on_level`* |
 | display.c `mon_overrides_region` | *`is_pool`* |
 | display.c `newsym` | *`In_hell`*, *`In_mines`*, *`engr_at`*, *`is_ice`*, *`is_pool_or_lava`*, *`isok`*, *`on_level`*, *`t_at`*, `show_region` |
 | display.c `reset_glyphmap` | *`on_level`* |
 | display.c `see_nearby_objects` | *`isok`* |
 | display.c `unmap_invisible` | *`isok`* |
-| display.c `unmap_object` | *`In_hell`*, *`In_mines`*, *`engr_at`*, *`on_level`*, *`t_at`* |
+| display.c `unmap_object` | *`In_hell`*, *`In_mines`*, *`on_level`*, *`t_at`* |
 | do.c `boulder_hits_pool` | *`is_pool_or_lava`*, *`on_level`*, *`t_at`*, `y_monnam` |
 | do.c `deferred_goto` | *`assign_level`*, *`on_level`*, *`t_at`* |
 | do.c `dodown` | *`assign_level`*, *`is_pool_or_lava`*, *`on_level`*, `goto_level`, `losehp` |
@@ -357,7 +346,6 @@ Silent calls are in italics.
 | do_wear.c `Amulet_on` | *`poly_gender`*, `useup` |
 | do_wear.c `Armor_off` | *`artifact_light`*, `end_burn` |
 | do_wear.c `Armor_on` | *`artifact_light`*, `Yname2` |
-| do_wear.c `Gloves_off` | *`make_glib`* |
 | do_wear.c `Helmet_on` | `curse` |
 | do_wear.c `accessory_or_armor_on` | *`Shield_on` (callback)*, *`Shirt_on` (callback)*, `Armor_on` (callback), `Boots_on` (callback), `Cloak_on` (callback), `Gloves_on` (callback), `Helmet_on` (callback), `discover_object` |
 | do_wear.c `armor_or_accessory_off` | `remove_worn_item` |
@@ -383,7 +371,7 @@ Silent calls are in italics.
 | dokick.c `down_gate` | *`t_at`*, `ok_to_quest` |
 | dokick.c `drop_to` | *`on_level`* |
 | dokick.c `kick_dumb` | *`on_level`* |
-| dokick.c `kick_nondoor` | *`dealloc_obj`*, *`weight`*, `altar_wrath`, `enexto`, `mksobj`, `rnd_treefruit_at`, `scatter`, `xname` |
+| dokick.c `kick_nondoor` | *`dealloc_obj`*, *`weight`*, `enexto`, `mksobj`, `rnd_treefruit_at`, `scatter`, `xname` |
 | dokick.c `kick_ouch` | *`isok`*, *`on_level`* |
 | dokick.c `really_kick_object` | *`on_level`* |
 | dokick.c `ship_object` | *`t_at`* |
@@ -396,7 +384,6 @@ Silent calls are in italics.
 | dothrow.c `throw_gold` | *`dmgtype_fromattack`*, *`on_level`* |
 | dothrow.c `throw_obj` | *`is_art`*, *`is_quest_artifact`* |
 | dothrow.c `throwit` | *`autoreturn_weapon`*, *`on_level`* |
-| dothrow.c `toss_up` | *`mon_hates_blessings`* |
 | dothrow.c `will_hurtle` | *`isok`* |
 | dungeon.c `Can_fall_thru` | *`on_level`* |
 | dungeon.c `Can_rise_up` | *`on_level`*, *`stairway_find_special_dir`* |
@@ -429,7 +416,7 @@ Silent calls are in italics.
 | eat.c `done_eating` | `useupf` |
 | eat.c `eat_brains` | *`Mgender`* |
 | eat.c `fpostfx` | *`attacktype_fordmg`*, *`bcsign`*, *`poly_when_stoned`*, *`setuhpmax`*, `done`, `fall_asleep`, `gainstr`, `heal_legs`, `make_blinded`, `make_sick`, `make_stoned`, `make_vomiting`, `polymon`, `rehumanize` |
-| eat.c `fprefx` | *`iter_mons`*, *`more_experienced`*, `explode`, `make_vomiting`, `newexplevel`, `singular`, `useup`, `useupf`, `xname` (callback) |
+| eat.c `fprefx` | *`iter_mons`*, *`more_experienced`*, `explode`, `newexplevel`, `singular`, `useup`, `useupf`, `xname` (callback) |
 | eat.c `givit` | *`incr_itimeout`*, `should_givit` |
 | eat.c `lesshungry` | `eatfood` (callback), `reset_eat` |
 | eat.c `newuhs` | `eatfood` (callback), `unfaint` (callback) |
@@ -445,21 +432,20 @@ Silent calls are in italics.
 | end.c `really_done` | *`adj_lev`*, *`carrying`*, *`dunlev`*, *`free_oname`*, *`midnight`*, *`money_cnt`*, *`night`*, *`on_level`* |
 | end.c `savelife` | *`sticks`* |
 | engrave.c `can_reach_floor` | *`on_level`*, *`sticks`* |
-| engrave.c `doengrave` | *`set_occupation`*, *`stylus_ok` (callback)*, `make_blinded` |
+| engrave.c `doengrave` | *`set_occupation`*, *`stylus_ok` (callback)* |
 | engrave.c `engrave` | *`engr_at`* |
 | engrave.c `make_engr_at` | *`del_engr`*, *`engr_at`* |
 | engrave.c `make_grave` | *`t_at`* |
-| engrave.c `read_engr_at` | *`engr_at`*, *`nomul`* |
+| engrave.c `read_engr_at` | *`nomul`* |
 | engrave.c `rloc_engr` | *`engr_at`* |
 | engrave.c `u_wipe_engr` | *`can_reach_floor`* |
-| engrave.c `wipe_engr_at` | *`del_engr`*, *`engr_at`*, *`is_ice`* |
+| engrave.c `wipe_engr_at` | *`is_ice`* |
 | exper.c `experience` | *`find_mac`* |
 | exper.c `losexp` | *`minuhpmax`*, *`resists_drli`* |
 | explode.c `explode` | *`In_hell`*, *`In_mines`*, *`on_level`* |
 | explode.c `mon_explodes` | *`Mgender`* |
-| fountain.c `dipfountain` | *`discover_artifact`*, *`exist_artifact`*, *`money_cnt`* |
+| fountain.c `dipfountain` | *`exist_artifact`*, *`money_cnt`* |
 | fountain.c `dryup` | *`get_iter_mons`* |
-| fountain.c `wash_hands` | *`make_glib`* |
 | hack.c `air_turbulence` | *`on_level`* |
 | hack.c `avoid_moving_on_liquid` | *`is_pool_or_lava`* |
 | hack.c `avoid_trap_andor_region` | *`t_at`* |
@@ -473,7 +459,6 @@ Silent calls are in italics.
 | hack.c `escape_from_sticky_mon` | *`sticks`* |
 | hack.c `is_valid_travelpt` | *`isok`* |
 | hack.c `lookaround` | *`is_pool_or_lava`* |
-| hack.c `maybe_smudge_engr` | *`engr_at`* |
 | hack.c `monster_nearby` | *`isok`* |
 | hack.c `move_out_of_bounds` | `domove_fight_empty` |
 | hack.c `moverock_core` | *`on_level`* |
@@ -494,7 +479,6 @@ Silent calls are in italics.
 | invent.c `doorganize` | *`check_invent_gold`* |
 | invent.c `freeinv` | *`extract_nobj`* |
 | invent.c `freeinv_core` | *`is_quest_artifact`*, *`stop_timer`* |
-| invent.c `fully_identify_obj` | *`discover_artifact`* |
 | invent.c `hold_another_object` | `obj_extract_self` |
 | invent.c `look_here` | *`can_reach_floor`*, *`db_under_typ`*, *`on_level`*, *`t_at`*, `trapname` |
 | invent.c `loot_classify` | *`is_art`* |
@@ -525,7 +509,7 @@ Silent calls are in italics.
 | mhitu.c `gazemu` | *`Mgender`* |
 | mhitu.c `getmattk` | *`is_art`* |
 | mhitu.c `gulpmu` | *`incr_itimeout`* |
-| mhitu.c `hitmu` | *`is_quest_artifact`*, *`minuhpmax`*, *`mon_hates_blessings`* |
+| mhitu.c `hitmu` | *`is_quest_artifact`*, *`minuhpmax`* |
 | mhitu.c `mattacku` | *`dmgtype_fromattack`*, *`is_art`*, *`on_level`*, *`sticks`* |
 | mklev.c `clear_level_structures` | *`stairway_free_all`* |
 | mklev.c `dosdoor` | *`on_level`* |
@@ -557,7 +541,6 @@ Silent calls are in italics.
 | mkobj.c `item_on_ice` | *`get_obj_location`* |
 | mkobj.c `mkbox_cnts` | *`stop_timer`* |
 | mkobj.c `mkobj` | *`In_hell`*, *`on_level`* |
-| mkobj.c `mksobj_init` | *`permapoisoned`* |
 | mkobj.c `obj_absorb` | `obj_extract_self` |
 | mkobj.c `obj_extract_self` | *`container_weight`*, *`extract_nobj`*, `freeinv` |
 | mkobj.c `obj_nexto_xy` | *`nxtobj`*, *`sobj_at`* |
@@ -575,7 +558,6 @@ Silent calls are in italics.
 | mon.c `corpse_chance` | *`Mgender`*, *`on_level`* |
 | mon.c `dead_species` | *`big_to_little`* |
 | mon.c `elemental_clog` | *`ledger_no`*, *`on_level`* |
-| mon.c `healmon` | `healup` |
 | mon.c `hideunder` | *`is_pool_or_lava`*, *`on_level`* |
 | mon.c `m_consume_obj` | *`dmgtype`* |
 | mon.c `m_into_limbo` | *`ledger_no`* |
@@ -686,7 +668,6 @@ Silent calls are in italics.
 | pickup.c `out_container` | `obj_extract_self` |
 | pickup.c `pick_obj` | `obj_extract_self` |
 | pickup.c `pickup` | *`nomul`*, *`t_at`* |
-| pickup.c `pickup_object` | `rider_corpse_revival` |
 | pickup.c `query_objlist` | *`dmgtype_fromattack`* |
 | pickup.c `tipcontainer` | *`get_obj_location`*, `obj_extract_self`, `useupf` |
 | pickup.c `tipcontainer_checks` | *`get_obj_location`* |
@@ -698,10 +679,8 @@ Silent calls are in italics.
 | polyself.c `polyself` | *`artifact_light`*, *`were_beastie`* |
 | polyself.c `set_uasmon` | *`dmgtype_fromattack`*, *`set_mon_data`* |
 | potion.c `djinni_from_bottle` | `Monnam` |
-| potion.c `dodip` | `dip_hands_ok` (callback), `dipfountain`, `dipsink`, `floating_above`, `rider_cant_reach`, `useup`, `wash_hands`, `water_damage` |
-| potion.c `dodrink` | *`drink_ok` (callback)*, *`objdescr_is`*, `djinni_from_bottle`, `remove_worn_item`, `splitobj` |
+| potion.c `dodrink` | *`objdescr_is`*, `djinni_from_bottle`, `remove_worn_item`, `splitobj` |
 | potion.c `dopotion` | `trycall`, `useup` |
-| potion.c `hold_potion` | `near_capacity` |
 | potion.c `impact_arti_light` | *`dealloc_obj`* |
 | potion.c `itimeout_incr` | *`itimeout`* |
 | potion.c `make_blinded` | *`set_itimeout`* |
@@ -720,7 +699,6 @@ Silent calls are in italics.
 | potion.c `toggle_blindness` | `vision_recalc` |
 | pray.c `altarmask_at` | *`isok`* |
 | pray.c `bestow_artifact` | *`nartifact_exist`* |
-| pray.c `dopray` | `prayer_done` (callback) |
 | pray.c `doturn` | *`iter_mons`* |
 | pray.c `fix_worst_trouble` | *`freehand`* |
 | pray.c `gcrownu` | *`actualoname`*, *`simpleonames`* |
@@ -782,8 +760,6 @@ Silent calls are in italics.
 | shknam.c `stock_room` | *`on_level`* |
 | sit.c `dosit` | *`money_cnt`*, *`on_level`*, *`sticks`* |
 | sit.c `lay_an_egg` | *`on_level`* |
-| sit.c `rndcurse` | *`spec_ability`* |
-| sit.c `special_throne_effect` | *`make_glib`* |
 | sit.c `take_gold` | `delobj`, `remove_worn_item` |
 | sounds.c `domonnoise` | *`genus`*, *`t_at`* |
 | sounds.c `dosounds` | *`on_level`* |
@@ -798,22 +774,16 @@ Silent calls are in italics.
 | sp_lev.c `get_table_objtype` | *`get_table_objclass`* |
 | sp_lev.c `is_ok_location` | *`on_level`* |
 | sp_lev.c `l_create_stairway` | *`good_stair_loc` (callback)* |
-| sp_lev.c `lspo_engraving` | *`engr_at`* |
 | sp_lev.c `lspo_map` | *`mapfrag_free`*, *`selection_free`* |
 | sp_lev.c `lspo_object` | *`get_table_objclass`*, *`get_table_objtype`* |
 | sp_lev.c `lspo_region` | *`selection_free`* |
 | sp_lev.c `lspo_replace_terrain` | *`mapfrag_free`*, *`selection_free`* |
-| sp_lev.c `map_cleanup` | *`del_engr`*, *`engr_at`* |
 | sp_lev.c `mapfrag_error` | *`mapfrag_free`* |
 | sp_lev.c `set_wallprop_in_selection` | *`selection_free`* |
-| spell.c `book_cursed` | `learn` (callback) |
 | spell.c `cursed_book` | `rndcurse` |
 | spell.c `deadbook` | *`iter_mons`* |
-| spell.c `docast` | `spelleffects` |
-| spell.c `dovspell` | *`sortspells`*, `spellsortmenu` |
-| spell.c `getspell` | *`cmdq_pop`*, `dospellmenu` |
-| spell.c `spelleffects` | *`isok`*, *`spell_damage_bonus`*, `explode`, `losehp`, `zapyourself` |
-| spell.c `study_book` | *`acurr`*, *`more_experienced`*, *`nomul`*, *`objdescr_is`*, *`set_occupation`*, `check_unpaid`, `confused_book`, `cursed_book`, `discover_object`, `fall_asleep`, `learn` (callback), `newexplevel`, `noveltitle`, `trycall`, `useup` |
+| spell.c `getspell` | *`cmdq_pop`* |
+| spell.c `study_book` | *`acurr`*, *`more_experienced`*, *`objdescr_is`*, *`set_occupation`*, `check_unpaid`, `cursed_book`, `discover_object`, `fall_asleep`, `learn` (callback), `newexplevel`, `noveltitle`, `trycall`, `useup` |
 | spell.c `throwspell` | *`on_level`* |
 | stairs.c `On_ladder` | *`stairway_at`* |
 | stairs.c `stairs_description` | *`dunlev`*, *`on_level`* |
@@ -850,7 +820,7 @@ Silent calls are in italics.
 | timeout.c `kill_egg` | *`stop_timer`* |
 | timeout.c `learn_egg_type` | *`little_to_big`* |
 | timeout.c `levitation_dialogue` | *`is_pool_or_lava`*, *`on_level`* |
-| timeout.c `nh_timeout` | *`carrying`*, *`find_delayed_killer`*, *`is_fainted`*, *`make_glib`*, *`on_level`*, *`stuck_in_wall`*, `make_deaf`, `make_vomiting`, `restartcham`, `toggle_displacement`, `useup`, `wielding_corpse` |
+| timeout.c `nh_timeout` | *`carrying`*, *`find_delayed_killer`*, `useup` |
 | timeout.c `slip_or_trip` | `x_monnam` |
 | timeout.c `spot_stop_timers` | `cleanup_burn` (table) |
 | topten.c `topten` | *`deepest_lev_reached`* |
@@ -892,12 +862,12 @@ Silent calls are in italics.
 | uhitm.c `hmon_hitmon` | *`is_art`* |
 | uhitm.c `hmon_hitmon_do_hit` | *`artifact_light`*, `hmon_hitmon_potion` |
 | uhitm.c `hmon_hitmon_weapon` | *`is_art`* |
-| uhitm.c `hmon_hitmon_weapon_melee` | *`artifact_light`*, *`is_art`*, *`mon_hates_silver`*, *`permapoisoned`*, *`uwep_skill_type`*, *`weapon_type`* |
+| uhitm.c `hmon_hitmon_weapon_melee` | *`artifact_light`*, *`is_art`*, *`mon_hates_silver`*, *`uwep_skill_type`*, *`weapon_type`* |
 | uhitm.c `hmon_hitmon_weapon_ranged` | *`mon_hates_silver`* |
 | uhitm.c `known_hitum` | *`sticks`* |
 | uhitm.c `m_is_steadfast` | *`carrying`*, *`is_pool`*, *`on_level`* |
 | uhitm.c `mhitm_ad_drst` | *`Mgender`* |
-| uhitm.c `mhitm_ad_phys` | *`Mgender`*, *`permapoisoned`*, *`sticks`* |
+| uhitm.c `mhitm_ad_phys` | *`Mgender`*, *`sticks`* |
 | uhitm.c `mhitm_ad_sgld` | `obj_extract_self` |
 | uhitm.c `mhitm_ad_slim` | *`Mgender`* |
 | uhitm.c `mhitm_ad_stck` | *`sticks`* |
@@ -914,9 +884,8 @@ Silent calls are in italics.
 | vision.c `vision_recalc` | *`on_level`* |
 | vision.c `vision_reset` | *`does_block`* |
 | weapon.c `abon` | *`adj_lev`* |
-| weapon.c `dmgval` | *`artifact_light`*, *`mon_hates_blessings`*, *`mon_hates_silver`* |
+| weapon.c `dmgval` | *`artifact_light`*, *`mon_hates_silver`* |
 | weapon.c `enhance_weapon_skill` | *`could_advance`*, *`peaked_skill`* |
-| weapon.c `hitval` | *`mon_hates_blessings`* |
 | weapon.c `possibly_unwield` | `obj_extract_self` |
 | weapon.c `select_rwep` | *`is_art`* |
 | weapon.c `skill_init` | *`spell_skilltype`* |
@@ -941,12 +910,11 @@ Silent calls are in italics.
 | zap.c `boomhit` | *`In_hell`*, *`In_mines`*, *`on_level`*, *`xytodir`*, `throwit_mon_hit` |
 | zap.c `dobuzz` | *`on_level`*, *`xytodir`* |
 | zap.c `fracture_rock` | *`costly_spot`*, *`get_obj_location`*, `billable`, `obj_extract_self`, `shkname` |
-| zap.c `makewish` | *`artifact_origin`*, *`on_level`* |
+| zap.c `makewish` | *`on_level`* |
 | zap.c `melt_ice` | *`t_at`* |
-| zap.c `mon_spell_hits_spot` | *`engr_at`* |
 | zap.c `montraits` | *`dmgtype`*, *`get_mtraits`*, *`neweshk`*, `restore_cham` |
 | zap.c `release_hold` | *`dmgtype_fromattack`*, *`sticks`* |
-| zap.c `zap_map` | *`engr_at`*, *`on_level`*, `force_decor` |
+| zap.c `zap_map` | *`on_level`*, `force_decor` |
 | zap.c `zap_over_floor` | *`on_level`*, *`t_at`* |
-| zap.c `zap_updown` | *`engr_at`*, `ok_to_quest` |
+| zap.c `zap_updown` | `ok_to_quest` |
 | zap.c `zombie_can_dig` | *`isok`*, *`t_at`* |

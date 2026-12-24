@@ -1,7 +1,7 @@
 //! A dip into a fountain (fountain.c `dipfountain`, `wash_hands`).
 
 use nethacked_arena::ItemId;
-use nethacked_data::{ItemKindId as K, Prop};
+use nethacked_data::ItemKindId as K;
 use nethacked_i18n::{makeplural, DipLine as Line, Messages, MonHand};
 use nethacked_types::{Alignment, Buc, Tile};
 
@@ -67,8 +67,9 @@ impl SimulationWorld {
             say(events, Line::HandReaches.text(self.locale));
             say(events, Line::HandRetreats.text(self.locale));
             self.oname_artifact(obj, "ART_EXCALIBUR", events);
-            // not modelled: discover_artifact(ART_EXCALIBUR), the list of the
-            // artifacts she knows (M7)
+            if let Some(m) = self.get_artifact(obj) {
+                self.discover_artifact(m, events);
+            }
             self.buc_of_lit(obj, Self::bless, events);
             let o = &mut self.arena.items[obj];
             (o.erosion, o.obj.oeroded2) = (0, 0);
@@ -179,7 +180,7 @@ impl SimulationWorld {
         let line = Messages::you_wash_hands(uarmg.is_some(), hand, self.locale);
         say(events, &line);
         if was_glib {
-            self.set_itimeout(Prop::Glib, 0);
+            self.make_glib(0, events);
             let line = Messages::slippery(&self.fingers_or_gloves(), false, self.locale);
             say(events, &line);
         }

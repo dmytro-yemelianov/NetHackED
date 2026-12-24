@@ -63,7 +63,9 @@ impl SimulationWorld {
         if let Some(otyp) = self.otyp(id) {
             self.makeknown(otyp);
         }
-        // not modelled: discover_artifact, the artifacts the hero knows (M7)
+        if let Some(m) = self.get_artifact(id) {
+            self.discover_artifact(m, &mut Vec::new());
+        }
         self.observe_object(id);
         let Some(item) = self.arena.items.get_mut(id) else {
             return;

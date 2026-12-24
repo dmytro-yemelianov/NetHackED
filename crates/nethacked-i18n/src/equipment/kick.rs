@@ -72,6 +72,9 @@ pub enum KickLine {
     ThroneLoot {
         blind: bool,
     },
+    Altar {
+        blind: bool,
+    },
     Fountain {
         blind: bool,
     },
@@ -125,7 +128,8 @@ impl KickLine {
             L::ThroneDestroyed { blind: false } => "CRASH!  You destroy the throne.",
             L::ThroneLoot { blind: true } => "You kick something loose!",
             L::ThroneLoot { blind: false } => "You kick loose some ornamental coins and gems!",
-            L::Fountain { blind: true } => "You kick something.",
+            L::Fountain { blind: true } | L::Altar { blind: true } => "You kick something.",
+            L::Altar { blind: false } => "You kick the altar.",
             L::Fountain { blind: false } => "You kick the fountain.",
             L::BootsGetWet => "Your boots get wet.",
             L::DisturbsUndead => "You disturb the undead!",
@@ -174,7 +178,8 @@ impl KickLine {
             L::ThroneDestroyed { blind: false } => "ТРІСЬ! Ви зламали трон.",
             L::ThroneLoot { blind: true } => "Від вашого копняка щось відпадає!",
             L::ThroneLoot { blind: false } => "Ви відбиваєте з трону монети й самоцвіти!",
-            L::Fountain { blind: true } => "Ви щось копнули.",
+            L::Fountain { blind: true } | L::Altar { blind: true } => "Ви щось копнули.",
+            L::Altar { blind: false } => "Ви копаєте вівтар.",
             L::Fountain { blind: false } => "Ви копаєте фонтан.",
             L::BootsGetWet => "Ваше взуття намокає.",
             L::DisturbsUndead => "Ви потривожили нежить!",

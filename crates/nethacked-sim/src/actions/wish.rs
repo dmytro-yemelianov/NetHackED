@@ -3,6 +3,7 @@
 //! middle of the command; here the question waits in
 //! [`PendingQuestion::Wish`], and the answer goes on from there.
 
+use crate::artifact::{ONAME_KNOW_ARTI, ONAME_WISH};
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::{ActionAst, Reply};
@@ -69,11 +70,11 @@ impl SimulationWorld {
     }
 
     /// The end of `makewish`: the wish counts, the hero holds the object if
-    /// she can, and the gods take notice. Not modelled: the origin of an
-    /// artifact (`artifact_origin`, M7).
+    /// she can, and the gods take notice.
     // C: zap.c makewish
     fn grant_wish(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
         nethacked_core::conducts::record_wish(&mut self.conducts);
+        self.artifact_origin(otmp, ONAME_WISH | ONAME_KNOW_ARTI, events);
         let deadly = !self.u_safe_from_fatal_corpse(otmp);
         if deadly {
             self.arena.items[otmp].obj.wishedfor = true;

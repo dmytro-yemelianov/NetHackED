@@ -11,7 +11,7 @@ impl WornParts<'_> {
     /// artifact.
     // not modelled: a carried one (`W_ART`), hallucination resistance
     // (make_hallucinated), `warntype.obj` with `see_monsters`, and X-ray
-    // sight (M7)
+    // sight, and what get_artifact's other rows in her pack still confer (M7b)
     // C: artifact.c set_artifact_intrinsic
     pub(crate) fn set_artifact_intrinsic(&mut self, obj: ItemId, on: bool, mask: WornMask) {
         let art = self.items.get(obj).and_then(|o| o.artifact_id.as_deref());

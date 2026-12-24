@@ -21,6 +21,7 @@ mod wipeout;
 mod wish;
 
 use nethacked_core::{energy::NORMAL_SPEED, ActionAst};
+use nethacked_data::artifacts::SPFX_SEARCH;
 use nethacked_data::ItemKindId;
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Tile, TrapType};
@@ -224,16 +225,19 @@ impl SimulationWorld {
 
     /// C `dosearch0(aflag)`: around the hero, in C's order (columns, then
     /// rows), a hidden door is found on `!rnl(7 - fund)` and a hidden trap
-    /// on `!rnl(8)`. `aflag` is Searching's autosearch. Worn lenses add 2 to
-    /// `fund` while she can see. C has no line for nothing found.
+    /// on `!rnl(8)`. `aflag` is Searching's autosearch. A wielded artifact that searches
+    /// adds its enchantment to `fund`, worn lenses 2 while she can see. C has no line for nothing found.
     // C: detect.c dosearch0
     pub(crate) fn dosearch0(&mut self, aflag: bool, events: &mut Vec<GameEvent>) {
         if self.search_inside(aflag, events) {
             return;
         }
-        // not modelled: a wielded artifact's SPFX_SEARCH (M7)
+        let blade = self.uwep().filter(|&id| self.spec_ability(id, SPFX_SEARCH));
         let lenses = self.otyp(self.worn.ublindf) == Some(ItemKindId::LENSES);
-        let fund = if lenses && !self.blind() { 2 } else { 0 };
+        let help = if lenses && !self.blind() { 2 } else { 0 };
+        // C: `rnl(7 - fund)`, fund at most 5
+        let fund = (blade.map_or(0, |id| self.spe(id)) + help).min(5);
+        let odds = (7 - fund) as u32;
         let here = self.hero_coord();
         for x in here.x.saturating_sub(1)..=here.x + 1 {
             for y in here.y.saturating_sub(1)..=here.y + 1 {
@@ -244,7 +248,7 @@ impl SimulationWorld {
                 if !aflag && (self.blind() || self.visible_region_at(c).is_some()) {
                     self.feel_location(c, events);
                 }
-                if self.search_spot(c, fund, aflag, events) {
+                if self.search_spot(c, odds, aflag, events) {
                     return;
                 }
             }
@@ -258,12 +262,12 @@ impl SimulationWorld {
     fn search_spot(
         &mut self,
         c: Coord,
-        fund: u32,
+        odds: u32,
         aflag: bool,
         events: &mut Vec<GameEvent>,
     ) -> bool {
         if matches!(self.level.get_tile(c), Tile::SecretDoor { .. }) {
-            if self.rnl(7 - fund) != 0 {
+            if self.rnl(odds) != 0 {
                 return false;
             }
             self.cvt_sdoor_to_door(c);
@@ -275,7 +279,7 @@ impl SimulationWorld {
             return false;
         }
         if *self.level.get_tile(c) == Tile::SecretCorr {
-            if self.rnl(7 - fund) == 0 {
+            if self.rnl(odds) == 0 {
                 self.level.set_tile(c, Tile::Corr);
                 self.unblock_point(c);
                 self.exercise(Attr::Wis, true, events);

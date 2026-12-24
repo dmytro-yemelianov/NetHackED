@@ -155,7 +155,7 @@ impl SimulationWorld {
     }
 
     /// `study_book`'s end: a confused hero fails, another begins to read.
-    // C: part of spell.c study_book
+    // C: spell.c study_book
     fn study_begins(&mut self, book: ItemId, events: &mut Vec<GameEvent>) {
         if self.confusion() {
             if !self.confused_book(book, events) {

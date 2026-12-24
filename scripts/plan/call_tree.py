@@ -72,7 +72,18 @@ GLYPH_MINES = {(f, "In_mines") for f in (
 # does the port of the `bhitpile` that `do_break_wand` hands it to (apply.c:4100);
 # a box's record keeps its own weight, and `weight` adds what is in it (mkobj.c:1549);
 # what `restgamestate` has `set_uasmon` make anew of the hero's form, the engine's save holds (restore.c:627)
-NO_CALL = {("picking_lock", "picklock"), ("picking_at", "picklock"), ("dipfountain", "delobj"),
+# (the merged wave) `dopray` and `book_cursed` name a callback: `AfterNmv::PrayerDone` and `Occupation::Studying`
+# stand for prayer_done and learn, and the loop calls them (pray.c:2263, spell.c:346); the frontend asks which spell
+# with `spell_rows` and what to dip with `dip_hands_ok` (spell.c:781, potion.c:2279); `hold_another_object` allows her
+# the burden she has (potion.c:2248); `dig_check` refuses her an altar before `dig` comes to its wrath (dig.c:428);
+# `hitval` and `dmgval` read their Target's `hates_blessings`, which `weapon_target` fills (weapon.c:164, 327);
+# an engraving is a part of the ground she remembers, which `map_background`'s port records (display.c:461);
+# `flashburn` says the words of `doengrave`'s flash and blinds her as it does (engrave.c:1248, zap.c)
+NO_CALL = {("dopray", "prayer_done"), ("book_cursed", "learn"), ("getspell", "dospellmenu"),
+           ("dodip", "dip_hands_ok"), ("hold_potion", "near_capacity"), ("dig", "altar_wrath"),
+           ("hitval", "mon_hates_blessings"), ("dmgval", "mon_hates_blessings"),
+           ("map_location", "engr_at"), ("doengrave", "make_blinded"),
+           ("picking_lock", "picklock"), ("picking_at", "picklock"), ("dipfountain", "delobj"),
            ("l_obj_gc", "obj_extract_self"),
            ("makelevel", "init_dungeons"), ("makelevel", "find_level"),
            ("migrate_to_level", "ledger_to_dnum"), ("migrate_to_level", "ledger_to_dlev"),

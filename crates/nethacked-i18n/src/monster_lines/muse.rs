@@ -447,6 +447,14 @@ impl Messages {
         }
     }
 
+    /// C `rndcurse` (sit.c): `it` is `Tobjnam(otmp, "resist")`, an artifact of a mind.
+    pub fn it_resists(it: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{it}!"),
+            Locale::Uk => format!("{it} опирається!"),
+        }
+    }
+
     /// C `awaken_soldiers` (music.c:181).
     pub fn ready_for_battle(mon: &MonsterView, locale: Locale) -> String {
         let who = monnam_cap(mon, locale);
