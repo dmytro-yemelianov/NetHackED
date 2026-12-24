@@ -104,6 +104,7 @@ impl SimulationWorld {
     }
 
     /// The Amulet of Yendor offered on a high altar of `altaralign`: the final test. Did she win?
+    // not modelled: the Amulet offered from the floor, `useupf` (M7)
     // C: pray.c offer_real_amulet
     pub(crate) fn offer_real_amulet(
         &mut self,

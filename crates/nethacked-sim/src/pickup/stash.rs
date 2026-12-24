@@ -4,6 +4,7 @@ use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::mondata::bigmonst;
 use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_i18n::Messages;
+use nethacked_types::ItemClass;
 
 use crate::end::{Killer, MAGICAL_EXPLOSION};
 use crate::events::GameEvent;
@@ -19,17 +20,15 @@ pub(crate) enum Stashed {
     Kept,
     /// Stop: the container blew up, or the hero touched a cockatrice.
     Stop,
+    /// The shopkeeper asks whether to sell it; [`SimulationWorld::stow`] goes on.
+    Asked,
 }
 
 impl SimulationWorld {
-    /// C `in_container(obj)` with `gc.current_container` the carried
-    /// `container`.
+    /// C `in_container(obj)` with `gc.current_container` the `container`, in
+    /// the pack or underfoot.
     // not modelled: the ball and chain (`uball`, `uchain`), a leash tied to
     // a pet (`leashmon`), a burning object's `snuff_lit` (M7)
-    // not modelled: a floor container's shop sale (`sellobj_state`,
-    // `sellobj`), its bill (`costly_spot`, `addtobill`) and its `obj_here`
-    // and `useupf` when it blows up: the engine puts into carried containers
-    // only (M8)
     // C: pickup.c in_container
     pub(crate) fn in_container(
         &mut self,
@@ -73,9 +72,39 @@ impl SimulationWorld {
             return Stashed::Kept;
         }
         self.freeinv(obj);
+        let was_unpaid = self.arena.items[obj].obj.unpaid;
+        // gold is deferred until after the put-in message
+        if self.shops_container(container) && self.arena.items[obj].class != ItemClass::Coin {
+            // sellobj() will take an unpaid item off the shop bill
+            self.sellobj(obj, self.hero_coord(), events);
+            if self.pending.is_some() {
+                return Stashed::Asked;
+            }
+        }
+        self.stow(obj, container, was_unpaid, events)
+    }
+
+    /// Whether `container` stands on the floor of a shop.
+    pub(super) fn shops_container(&mut self, container: ItemId) -> bool {
+        match self.arena.items[container].location {
+            ItemLocation::Floor(at) => self.costly_spot(at),
+            _ => false,
+        }
+    }
+
+    /// `in_container` once `obj`, out of the pack, is sold or not; `was_unpaid`:
+    /// it was on the bill.
+    // C: pickup.c in_container
+    pub(crate) fn stow(
+        &mut self,
+        obj: ItemId,
+        container: ItemId,
+        was_unpaid: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> Stashed {
         let icebox = self.otyp(container) == Some(K::ICE_BOX);
         if !icebox && self.arena.items[container].is_bag_of_holding && self.bag_explodes(obj) {
-            self.blow_up_bag(obj, container, events);
+            self.blow_up_bag(obj, container, was_unpaid, events);
             return Stashed::Stop;
         }
         // the ice box stops the corpse's timers: the engine's frozen corpse
@@ -86,6 +115,12 @@ impl SimulationWorld {
         self.arena.items[obj].location = ItemLocation::Limbo;
         let (name, into) = (self.doname_observe(obj), self.xname_observe(container));
         say(events, &Messages::you_put_into(&name, &into, self.locale));
+        // gold in a container always needs to be added to credit
+        let gold = self.arena.items[obj].class == ItemClass::Coin;
+        match self.arena.items[container].location {
+            ItemLocation::Floor(at) if gold => self.sellobj(obj, at, events),
+            _ => {}
+        }
         self.add_to_container(container, obj);
         // C's `owt = weight(container)`: the engine's `weight` adds the
         // contents each time it is asked
@@ -131,19 +166,42 @@ impl SimulationWorld {
     /// `in_container`'s bag of holding that blows up with `obj`, which was
     /// never put in.
     // C: pickup.c in_container
-    fn blow_up_bag(&mut self, obj: ItemId, bag: ItemId, events: &mut Vec<GameEvent>) {
+    fn blow_up_bag(
+        &mut self,
+        obj: ItemId,
+        bag: ItemId,
+        was_unpaid: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
         // explicitly mention what item is triggering the explosion
         let name = self.doname_observe(obj);
         say(
             events,
             &Messages::blasted_by_magical_explosion(&name, self.locale),
         );
+        // did not actually insert obj yet
+        if was_unpaid {
+            self.addtobill(obj, false, false, true, events);
+        }
         if self.otyp(obj) == Some(K::BAG_OF_HOLDING) {
             self.do_boh_explosion(obj, events); // one bag of holding into another
         }
         self.obfree(obj);
+        if self.shops_container(bag) {
+            // addtobill() clears no charge; we need to set it back so that
+            // useupf() doesn't double bill
+            let no_charge = self.arena.items[bag].obj.no_charge;
+            self.addtobill(bag, false, false, false, events);
+            self.arena.items[bag].obj.no_charge = no_charge;
+        }
         self.do_boh_explosion(bag, events);
-        self.useup(bag);
+        match self.arena.items[bag].location {
+            ItemLocation::Floor(_) => {
+                let quan = self.arena.items[bag].quantity;
+                self.useupf(bag, quan, events);
+            }
+            _ => self.useup(bag),
+        }
         let dmg = self.d(6, 6) as i32;
         self.losehp(dmg, Killer::an(MAGICAL_EXPLOSION), events);
     }

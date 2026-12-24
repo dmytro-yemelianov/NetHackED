@@ -36,6 +36,7 @@ mod feature;
 mod identify;
 mod lift;
 mod lock;
+mod loot;
 mod monster;
 mod music;
 mod pay;
@@ -60,6 +61,7 @@ pub use identify::IdentifyQuestion;
 pub(crate) use identify::Identifying;
 pub use lift::LiftQuestion;
 pub use lock::{LockQuestion, LockStage};
+pub use loot::{LootQuestion, LootRun, LootStage, LootStep, StashRest};
 pub use monster::{MonsterQuestion, MonsterStage, Resume, Seduction, Undress};
 pub use music::{MusicQuestion, MusicStage};
 pub use pay::PayQuestion;
@@ -132,6 +134,8 @@ pub enum PendingQuestion {
     Music(MusicQuestion),
     /// apply.c `use_candle`.
     Candle(CandleQuestion),
+    /// pickup.c `doloot`, `use_container`, `menu_loot`.
+    Loot(LootQuestion),
 }
 
 /// How a question is answered.
@@ -187,6 +191,7 @@ impl SimulationWorld {
             PendingQuestion::Annotate(q) => q.view(),
             PendingQuestion::Music(q) => q.view(),
             PendingQuestion::Candle(q) => q.view(),
+            PendingQuestion::Loot(q) => q.view(),
         })
     }
 
@@ -264,6 +269,7 @@ impl SimulationWorld {
             Some(PendingQuestion::Annotate(_)) => self.answer_annotate(reply),
             Some(PendingQuestion::Music(_)) => self.answer_music(reply),
             Some(PendingQuestion::Candle(_)) => self.answer_candle(reply),
+            Some(PendingQuestion::Loot(_)) => self.answer_loot(reply),
         }
     }
 }

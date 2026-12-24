@@ -85,6 +85,9 @@ fn offer_beside(w: &SimulationWorld, scene: &Scene, out: &mut Vec<&'static str>)
     if untrap {
         out.push("untrap");
     }
+    if w.container_here() {
+        out.push("loot");
+    }
     let seen = scene.creatures.iter().filter(|c| c.sense == Sense::Seen);
     if seen.clone().any(|c| next(c.at) && !c.pet && peaceful(w, c)) {
         out.push("chat");

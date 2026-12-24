@@ -96,6 +96,7 @@ fn underfoot_name(name: &str) -> Option<Command> {
         "dip" => Command::Dip,
         "sit" => Command::Sit,
         "force" => Command::Force,
+        "loot" => Command::Loot,
         "teleport" => Command::Teleport,
         _ => return None,
     })

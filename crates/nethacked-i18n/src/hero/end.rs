@@ -178,6 +178,7 @@ const KILLERS: &[(&str, &str)] = &[
         "quit while already on Charon's boat",
         "вийшов із гри вже в човні Харона",
     ),
+    ("carnivorous bag", "зубаста торба"),
     ("exploding wand", "вибух чарівної палички"),
     ("wand", "чарівна паличка"),
     ("psychic blast", "психічний удар"),

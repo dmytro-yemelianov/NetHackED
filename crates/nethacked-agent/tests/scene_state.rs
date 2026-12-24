@@ -136,3 +136,20 @@ fn the_hands_and_the_pack_tell_the_state() {
     let none: [Wear; 0] = [];
     assert_eq!(hand.state.wear, none);
 }
+
+// C: pickup.c use_container (`gc.current_container`)
+#[test]
+fn the_box_she_looks_into_has_its_lid_up() {
+    let (mut session, chest, at) = with(K::CHEST);
+    let w = session.world_mut();
+    let here = Coord::new(at.x.into(), at.y.into()).unwrap();
+    let me = w.player_id;
+    w.arena.actors[me].coord = here;
+    assert!(!state(&session, at).open);
+    session.world_mut().step_player_action(ActionAst::Loot);
+    assert_eq!(session.world().looted(), Some(chest));
+    assert!(state(&session, at).open);
+    let quit = ActionAst::Answer(nethacked_core::Reply::Quit);
+    session.world_mut().step_player_action(quit);
+    assert!(!state(&session, at).open);
+}

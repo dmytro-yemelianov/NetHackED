@@ -19,8 +19,7 @@ impl AgentSession {
             CallQuestion, IdentifyQuestion, LiftQuestion, PendingQuestion, QuestionRow,
             WishQuestion,
         };
-        let w = self.world();
-        let pack = crate::getobj::carried_ids(w);
+        let (w, pack) = (self.world(), crate::getobj::carried_ids(self.world()));
         let prompt = q.prompt.clone();
         let first = |pack: &[nethacked_arena::ItemId]| {
             pack.first()
@@ -33,6 +32,7 @@ impl AgentSession {
                 count: 1,
                 prompt,
                 rest: Vec::new(),
+                loot: None,
             }),
             "wish" => PendingQuestion::Wish(WishQuestion {
                 tries: 0,

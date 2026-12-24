@@ -205,6 +205,7 @@ fn plain(name: &str) -> Option<ActionAst> {
     Some(match name {
         "sit" => ActionAst::Sit,
         "force" => ActionAst::Force,
+        "loot" => ActionAst::Loot,
         "teleport" => ActionAst::Teleport,
         "overview" => ActionAst::Overview,
         "annotate" => ActionAst::Annotate,

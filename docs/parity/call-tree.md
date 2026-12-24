@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1708 | 520 | 17,853 | 56 | 502 |
+| done | 2228 | 1719 | 509 | 17,105 | 65 | 508 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 399 | 591 | 26,794 | 244 | 191 |
+| M7 | 990 | 399 | 591 | 26,794 | 243 | 191 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 33 |
 | ui | 1185 | 185 | 1000 | 29,480 | 9 | 73 |
-| **all** | 5075 | 2724 | 2351 | 84,548 | 330 | 886 |
+| **all** | 5075 | 2735 | 2340 | 83,800 | 338 | 892 |
 
 ## The plan's tree (M6c)
 
-63 functions on the cards' **Ports** lines, 60 ported; 29 calls their Rust does not make and no marker excuses (1 observable, the rest silent; silent ones in italics); 9 unported functions they reach (191 C lines), 0 of them without an owner.
+63 functions on the cards' **Ports** lines, 60 ported; 28 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 9 unported functions they reach (191 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -46,13 +46,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### E1
 
-14 ports, 13 ported, 3 missing calls, 2 unported functions reached.
+14 ports, 13 ported, 2 missing calls, 2 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | do.c `final_level` | *`iter_mons`* |
 | mplayer.c `create_mplayers` | *`set_mon_data`* |
-| pray.c `offer_real_amulet` | `useupf` |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -284,7 +283,9 @@ Silent calls are in italics.
 | eat.c `start_eating` | *`set_occupation`* |
 | eat.c `tin_details` | `tin_variety` |
 | eat.c `touchfood` | *`obj_nutrition`* |
+| end.c `container_contents` | `discover_object` |
 | end.c `delayed_killer` | *`find_delayed_killer`* |
+| end.c `disclose` | `container_contents` |
 | end.c `done_in_by` | *`Mgender`*, *`the_unique_pm`*, *`zombie_maker`* |
 | end.c `really_done` | *`adj_lev`*, *`carrying`*, *`dunlev`*, *`free_oname`*, *`hidden_gold`*, *`money_cnt`*, *`night`*, *`on_level`* |
 | end.c `savelife` | *`sticks`* |
@@ -340,7 +341,7 @@ Silent calls are in italics.
 | invent.c `merged` | `obj_absorb`, `obj_extract_self`, `pudding_merge_message` |
 | light.c `do_light_sources` | *`get_obj_location`* |
 | lock.c `doforce` | *`set_occupation`* |
-| lock.c `doopen_indir` | *`recalc_block_point`* |
+| lock.c `doopen_indir` | *`recalc_block_point`*, `doloot` |
 | lock.c `doorlock` | *`block_point`*, *`on_level`*, *`t_at`*, *`unblock_point`* |
 | lock.c `pick_lock` | *`set_occupation`* |
 | makemon.c `clone_mon` | *`place_monster`* |
@@ -500,14 +501,20 @@ Silent calls are in italics.
 | pager.c `self_lookat` | `y_monnam` |
 | pager.c `trap_description` | `trapname` |
 | pager.c `waterbody_name` | *`isok`*, *`on_level`* |
+| pickup.c `able_to_loot` | *`t_at`* |
+| pickup.c `boh_loss` | `obj_extract_self` |
 | pickup.c `carry_count` | *`money_cnt`* |
-| pickup.c `do_boh_explosion` | `obj_extract_self` |
+| pickup.c `do_boh_explosion` | `is_boh_item_gone`, `obj_extract_self` |
+| pickup.c `do_loot_cont` | *`u_have_forceable_weapon`*, `doforce` (callback) |
+| pickup.c `doloot_core` | *`container_at`*, *`nxtobj`*, *`sobj_at`*, `get_adjacent_loc`, `mon_nam` |
+| pickup.c `in_container` | *`sellobj_state`* |
 | pickup.c `lift_object` | *`carrying`* |
 | pickup.c `out_container` | `obj_extract_self` |
 | pickup.c `pick_obj` | `obj_extract_self` |
 | pickup.c `pickup` | *`nomul`*, *`t_at`* |
 | pickup.c `query_objlist` | *`dmgtype_fromattack`* |
 | pickup.c `tipcontainer` | *`costly_spot`*, *`get_obj_location`* |
+| pickup.c `use_container` | `ysimple_name` (callback) |
 | pline.c `vpline` | *`isok`* |
 | polyself.c `polyself` | *`acurr`*, *`arti_light_radius`*, *`artifact_light`*, *`counter_were`*, *`is_fainted`*, *`name_to_mon`*, *`the_unique_pm`*, *`unconscious`*, *`were_beastie`*, `exercise`, `observe_object` |
 | polyself.c `rehumanize` | *`nomul`*, `discover_object`, `done`, `encumber_msg`, `mon_nam`, `observe_object` |
@@ -532,7 +539,6 @@ Silent calls are in italics.
 | potion.c `toggle_blindness` | `vision_recalc` |
 | pray.c `altarmask_at` | *`isok`* |
 | pray.c `bestow_artifact` | *`nartifact_exist`*, *`weapon_type`*, `exercise` |
-| pray.c `offer_real_amulet` | `useupf` |
 | priest.c `intemple` | *`on_level`* |
 | priest.c `priestini` | *`assign_level`*, *`on_level`* |
 | priest.c `priestname` | *`on_level`* |

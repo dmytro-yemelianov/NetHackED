@@ -59,6 +59,10 @@ pub struct MoveLoop {
     /// wielded (C queues its letter). C clears the queue when it saves the game (save.c:1132).
     #[serde(skip)]
     pub canned_rub: Option<nethacked_arena::ItemId>,
+    /// C `gl.loot_reset_justpicked`: the first thing `#loot` takes clears the marks of what
+    /// was just picked up (C never saves it).
+    #[serde(skip)]
+    pub loot_reset_justpicked: bool,
     /// `handle_kick` set `kickedloc` during this command (never saved).
     #[serde(skip)]
     pub kicked_now: bool,

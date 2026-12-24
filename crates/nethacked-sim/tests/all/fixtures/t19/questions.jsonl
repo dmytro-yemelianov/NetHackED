@@ -24,3 +24,4 @@
 {"Music":{"instrument":{"idx":10,"version":1},"stage":"Improvise","prompt":"Improvise?"}}
 {"Music":{"instrument":{"idx":10,"version":1},"stage":"Tune","prompt":"What tune are you playing? [5 notes, A-G]"}}
 {"Candle":{"candle":{"idx":10,"version":1},"candelabrum":{"idx":11,"version":1},"prompt":"Attach your wax candle to the candelabrum?"}}
+{"Loot":{"prompt":"Take out what?","stage":{"Step":{"container":{"idx":10,"version":1},"more":[],"changed":false,"used":false,"took":true,"steps":["Out","In"]}},"rows":[]}}

@@ -93,7 +93,7 @@ pub const M4_STEP_ACTIONS: &[&str] = &[
 /// `quaff` without `index` drinks from the fountain or the sink; `dip` takes
 /// `text` "index:here" for the feature underfoot.
 pub const M6A_STEP_ACTIONS: &[&str] = &[
-    "sit", "force", "quaff", "dip", "teleport", "overview", "annotate",
+    "sit", "force", "loot", "quaff", "dip", "teleport", "overview", "annotate",
 ];
 
 /// The protocol versions `initialize` agrees to, the latest first; the last
