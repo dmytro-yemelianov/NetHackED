@@ -86,7 +86,7 @@ fn offer_beside(w: &SimulationWorld, scene: &Scene, out: &mut Vec<&'static str>)
         out.push("untrap");
     }
     if w.container_here() {
-        out.push("loot");
+        out.extend(["loot", "tip"]);
     }
     let seen = scene.creatures.iter().filter(|c| c.sense == Sense::Seen);
     if seen.clone().any(|c| next(c.at) && !c.pet && peaceful(w, c)) {

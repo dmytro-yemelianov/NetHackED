@@ -215,6 +215,12 @@ impl AgentSession {
             let q = q.clone();
             return self.answer_loot(&q, answers);
         }
+        if let Some(PendingQuestion::Tip(q)) = &self.world().pending {
+            let q = q.clone();
+            if let Some(plan) = self.answer_tip(&q, answers)? {
+                return Ok(plan);
+            }
+        }
         let direction = matches!(self.world().pending, Some(PendingQuestion::Direction(_)));
         let (prompt, tool) = match self.tool_prompt()? {
             Some(tool) => (Some(tool), true),

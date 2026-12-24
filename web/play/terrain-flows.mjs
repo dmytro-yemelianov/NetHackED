@@ -128,6 +128,18 @@ export function runTerrainFlows(t, lang) {
     over();
   });
 
+  test(tag('M-T tips the box underfoot out on the floor (C pickup.c dotip)'), () => {
+    hero(at('box', 0, { unlocked: true }));
+    assert.ok(JSON.parse(state.session.actionsJson()).includes('tip'), 'the bar offers it');
+    keys(meta('T'));
+    asked(/There is an? .*box here, tip it\?/, 'YesNo', 'ynq');
+    keys('y');
+    assert.equal(id(), 'select_menu:tip_into');
+    keys('-');
+    if (lang === 'en') assert.match(seen(), /box is empty\./);
+    over();
+  });
+
   test(tag('#untrap checks the trapped box underfoot (C trap.c untrap)'), () => {
     hero(at('box', 0, { trapped: true }));
     keys('#', 'untrap', '<Enter>');

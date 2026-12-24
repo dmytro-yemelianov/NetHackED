@@ -28,6 +28,7 @@ mod m3;
 mod naming;
 mod remarm;
 mod stacks;
+mod tip;
 mod travel;
 mod typeinv;
 mod weapons;
@@ -56,6 +57,7 @@ impl AgentSession {
             Command::Sit => Ok(Plan::Act(ActionAst::Sit)),
             Command::Force => Ok(Plan::Act(ActionAst::Force)),
             Command::Loot => Ok(Plan::Act(ActionAst::Loot)),
+            Command::Tip => Ok(Plan::Act(ActionAst::Tip)),
             Command::Teleport => Ok(Plan::Act(ActionAst::Teleport)),
             Command::Read => self.read(answers),
             Command::Apply => self.apply(answers),

@@ -58,7 +58,7 @@ impl SimulationWorld {
             }
             return self.cannot_loot(CannotLoot::NothingHere, events);
         }
-        if !self.able_to_loot(here, events) {
+        if !self.able_to_loot(here, true, events) {
             return;
         }
         // if blind and without gloves, attempting to #loot at the location of
@@ -101,21 +101,27 @@ impl SimulationWorld {
         say(events, &Messages::cannot_loot(why, hand, self.locale));
     }
 
-    /// C `able_to_loot(x, y, TRUE)`.
+    /// C `able_to_loot(x, y, looting)`; else she tips.
     // not modelled: an unskilled rider's line (M7)
     // C: pickup.c able_to_loot
-    fn able_to_loot(&mut self, at: Coord, events: &mut Vec<GameEvent>) -> bool {
+    pub(super) fn able_to_loot(
+        &mut self,
+        at: Coord,
+        looting: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
         if !self.can_reach_floor_here() {
             self.cant_reach_floor_line(events);
             return false;
         }
         let tile = self.level.get_tile(at);
-        let why = if tile.is_pool() || tile.is_lava() {
+        let sunk = tile.is_pool() && (looting || !self.plight.uinwater);
+        let why = if sunk || tile.is_lava() {
             let lava = tile.is_lava();
             CannotLoot::Deep { lava }
         } else if self.youmonst_data().is_some_and(nolimbs) {
             CannotLoot::NoLimbs
-        } else if !self.freehand() {
+        } else if looting && !self.freehand() {
             CannotLoot::NoFreeHand
         } else {
             return true;
@@ -229,9 +235,23 @@ impl SimulationWorld {
         }
     }
 
+    /// C `u_handsy()`: she has a hand, and it is free; else her line.
+    // C: pickup.c u_handsy
+    pub(super) fn u_handsy(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        let why = if self.hero_nohands() {
+            CannotLoot::NoHands
+        } else if !self.freehand() {
+            CannotLoot::HandsFull
+        } else {
+            return true;
+        };
+        self.cannot_loot(why, events);
+        false
+    }
+
     /// C `use_container(&obj, held, more_containers)` up to its question.
     // not modelled: observe_quantum_cat and its SchroedingersBox (M7)
-    // C: pickup.c use_container, u_handsy
+    // C: pickup.c use_container
     fn use_container(
         &mut self,
         obj: ItemId,
@@ -241,11 +261,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> Looted {
         let loc = self.locale;
-        if self.hero_nohands() {
-            self.cannot_loot(CannotLoot::NoHands, events);
-            return Looted::Next(false);
-        } else if !self.freehand() {
-            self.cannot_loot(CannotLoot::HandsFull, events);
+        if !self.u_handsy(events) {
             return Looted::Next(false);
         }
         self.arena.items[obj].obj.lknown = true;
@@ -293,7 +309,7 @@ impl SimulationWorld {
 
     /// C `boh_loss(container, held)`: each thing in a cursed bag of holding is
     /// gone one time in thirteen; what the hero owes for them.
-    // C: pickup.c boh_loss, is_boh_item_gone, mbag_item_gone
+    // C: pickup.c boh_loss, is_boh_item_gone
     fn boh_loss(&mut self, bag: ItemId, held: bool, events: &mut Vec<GameEvent>) -> i64 {
         let mut loss = 0;
         for item in self.arena.items_in_container(bag) {
@@ -301,24 +317,37 @@ impl SimulationWorld {
                 continue; // is_boh_item_gone
             }
             self.extract_self(item);
-            let seen = self.arena.items[item].obj.dknown;
-            let (name, plural) = (self.doname_observe(item), self.is_plural(item));
-            let line = Messages::bag_item_gone(&name, plural, seen, self.blind(), self.locale);
-            say(events, &line);
-            let here = self.hero_coord();
-            let shkp = self.shop_keeper(self.hero_rooms.ushops[0]);
-            if let Some(shkp) = shkp.filter(|_| self.hero_rooms.ushops[0] != 0) {
-                let owed = match held {
-                    true => self.arena.items[item].obj.unpaid,
-                    false => self.costly_spot(here),
-                };
-                if owed {
-                    let peaceful = self.arena.actors[shkp].is_peaceful;
-                    loss += self.stolen_value(item, here, peaceful, true, events);
-                }
-            }
-            self.obfree(item);
+            loss += self.mbag_item_gone(held, item, events);
         }
+        loss
+    }
+
+    /// C `mbag_item_gone(held, item, FALSE)`: `item` is gone; what she owes.
+    // C: pickup.c mbag_item_gone
+    pub(super) fn mbag_item_gone(
+        &mut self,
+        held: bool,
+        item: ItemId,
+        events: &mut Vec<GameEvent>,
+    ) -> i64 {
+        let seen = self.arena.items[item].obj.dknown;
+        let (name, plural) = (self.doname_observe(item), self.is_plural(item));
+        let line = Messages::bag_item_gone(&name, plural, seen, self.blind(), self.locale);
+        say(events, &line);
+        let mut loss = 0;
+        let here = self.hero_coord();
+        let shkp = self.shop_keeper(self.hero_rooms.ushops[0]);
+        if let Some(shkp) = shkp.filter(|_| self.hero_rooms.ushops[0] != 0) {
+            let owed = match held {
+                true => self.arena.items[item].obj.unpaid,
+                false => self.costly_spot(here),
+            };
+            if owed {
+                let peaceful = self.arena.actors[shkp].is_peaceful;
+                loss = self.stolen_value(item, here, peaceful, true, events);
+            }
+        }
+        self.obfree(item);
         loss
     }
 }

@@ -8,7 +8,7 @@ use nethacked_data::object_tables::DEF_INV_ORDER;
 
 use crate::question::{
     LootQuestion, LootStage, LootStep, MonsterQuestion, PendingQuestion, QuestionKind, QuestionRow,
-    TeleportQuestion, TeleportStage, UntrapStage,
+    TeleportQuestion, TeleportStage, TipQuestion, TipStage, UntrapStage,
 };
 use crate::world::SimulationWorld;
 
@@ -76,6 +76,7 @@ pub(super) fn shop_reply<'a>(
     let q = match &world.pending {
         Some(PendingQuestion::Pay(q)) => q,
         Some(PendingQuestion::Loot(q)) => return Some(loot_reply(q, world, answers)),
+        Some(PendingQuestion::Tip(q)) => return Some(tip_reply(q, answers)),
         Some(PendingQuestion::Trap(_) | PendingQuestion::Feature(_)) => {
             return Some(match answers.next().map(String::as_str) {
                 Some("yn y") => Reply::Yes,
@@ -160,6 +161,29 @@ fn loot_reply<'a>(
         .zip(&letters)
         .filter(|(_, l)| keys.contains(**l));
     Reply::Picks(chosen.map(|(r, _)| (*r, 0)).collect())
+}
+
+/// C's answers to `#tip`. A menu closed as it was opened keeps the row C marks
+/// beforehand: the floor, or what she carries.
+// C: pickup.c dotip, choose_tip_container_menu, tipcontainer_gettarget
+fn tip_reply<'a>(q: &TipQuestion, answers: &mut impl Iterator<Item = &'a String>) -> Reply {
+    match &q.stage {
+        TipStage::Here(_) => yes_no_quit(answers).unwrap_or(Reply::Quit),
+        TipStage::What => {
+            let key = answers.next().and_then(|a| a.strip_prefix("yn "));
+            let row = q
+                .rows
+                .iter()
+                .position(|r| key == Some(&*r.letter.to_string()));
+            row.map_or(Reply::Quit, |row| Reply::Picks(vec![(row, 0)]))
+        }
+        TipStage::Which(_) | TipStage::Into(_) => {
+            let keys = answers.next().and_then(|a| a.strip_prefix("pick "));
+            let picked = |r: &QuestionRow| keys.is_some_and(|k| k.contains(r.letter));
+            let row = q.rows.iter().position(picked);
+            Reply::Picks(row.map(|row| (row, 0)).into_iter().collect())
+        }
+    }
 }
 
 /// C `ynq`'s answer, where `a` is "all".
@@ -253,6 +277,7 @@ fn extended(answers: &[&str], world: &SimulationWorld) -> Result<ActionAst, Stri
         ["ext sit", ..] => Ok(ActionAst::Sit),
         ["ext force", ..] => Ok(ActionAst::Force),
         ["ext loot", ..] => Ok(ActionAst::Loot),
+        ["ext tip", ..] => Ok(ActionAst::Tip),
         // her hands, `-`, have no index
         ["ext dip", object, ..] if *object != "yn -" => {
             let of =
