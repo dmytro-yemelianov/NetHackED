@@ -158,7 +158,10 @@ impl SimulationWorld {
         if self.warning() {
             self.warnreveal(events);
         }
-        // not modelled: set_uasmon for were_changes (M7), `mkot_trap_warn` (M7)
+        if self.attack.were_changes != 0 {
+            self.set_uasmon(events); // mainly Drain_resistance
+        }
+        // not modelled: `mkot_trap_warn` (M7b)
         self.dosounds(events); // allmain.c:352
         self.do_storms(events);
         if self.hero_gone() {

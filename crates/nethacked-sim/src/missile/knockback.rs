@@ -329,7 +329,7 @@ impl SimulationWorld {
             self.hurtle(dx, dy, knockdistance, false, events);
             *hitflags = *hitflags | MAttk::HIT;
             self.set_apparxy(magr); // update magr's idea of where you are
-            let stunned = self.hero.afflictions.transient.stunned > 0;
+            let stunned = self.stunned();
             if !stunned && self.rn2(4) == 0 {
                 self.make_stunned((knockdistance + 1) as u32, true, events); // 2 or 3
             }

@@ -20,6 +20,8 @@ pub const MONSEEN_TELEPAT: u32 = 0x0008;
 pub const MONSEEN_XRAYVIS: u32 = 0x0010;
 /// C `MONSEEN_DETECT` (vision.h): via extended monster detection.
 pub const MONSEEN_DETECT: u32 = 0x0020;
+/// C `MONSEEN_WARNMON` (vision.h:71): by a warning of its kind.
+pub const MONSEEN_WARNMON: u32 = 0x0040;
 
 impl SimulationWorld {
     /// C `canseemon(mon)`: the hero sees the monster with her eyes; what she
@@ -79,13 +81,13 @@ impl SimulationWorld {
     /// C `sensemon(mon)`: monster detection, or telepathy. Neither asks
     /// whether the monster is invisible, hiding or disguised. An engulfed
     /// hero senses the engulfer only. Under water she
-    /// senses what swims next to her. Not modelled: Warn_of_mon (M7).
+    /// senses what swims next to her.
     // C: display.h _sensemon
     pub(crate) fn sensemon(&self, mon: &ActorRecord) -> bool {
         (!self.plight.uswallow || self.is_stuck_to(mon))
             && (!self.plight.uinwater
                 || (dist2(mon.coord, self.hero_coord()) <= 2 && self.is_pool(mon.coord)))
-            && (self.detect_monsters() || self.tp_sensemon(mon))
+            && (self.detect_monsters() || self.tp_sensemon(mon) || self.match_warn_of_mon(mon))
     }
 
     /// C `mon == u.ustuck`: `mon` holds or has engulfed the hero, or she
@@ -116,7 +118,6 @@ impl SimulationWorld {
         let view = self.view();
         let useemon = self.seen_in(&view, mon);
         let minvis = mon.mon.minvis;
-        // not modelled: MONSEEN_WARNMON (Warn_of_mon, M7)
         let xray = i64::from(self.plight.xray_range.max(0)).pow(2);
         let near = dist2(mon.coord, self.hero_coord()) <= xray;
         let in_view = if mon.mon.wormno != 0 {
@@ -134,6 +135,7 @@ impl SimulationWorld {
             (self.tp_sensemon(mon), MONSEEN_TELEPAT),
             (useemon && xray > 0 && near, MONSEEN_XRAYVIS),
             (self.detect_monsters(), MONSEEN_DETECT),
+            (self.match_warn_of_mon(mon), MONSEEN_WARNMON),
         ];
         ways.iter()
             .filter(|(seen, _)| *seen)

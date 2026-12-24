@@ -50,12 +50,6 @@ impl SimulationWorld {
         self.entered_stub("polyself");
     }
 
-    // C: polyself.c:38 set_uasmon
-    // not ported: set_uasmon (C1)
-    pub(crate) fn set_uasmon(&mut self, _events: &mut Vec<GameEvent>) {
-        self.entered_stub("set_uasmon");
-    }
-
     // C: mkobj.c:1500 shrink_glob
     // not ported: shrink_glob (C1)
     pub(crate) fn shrink_glob(

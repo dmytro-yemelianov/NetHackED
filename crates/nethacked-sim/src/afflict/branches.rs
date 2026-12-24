@@ -22,14 +22,17 @@ use crate::monnam::mon_pmname;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    /// C `resists_drli(mon)` of a monster.
+    /// C `resists_drli(mon)`; the hero also resists as a lycanthrope.
     // C: mondata.c resists_drli
     pub(crate) fn resists_drli(&self, mon: ActorId) -> bool {
         let Some(ptr) = self.mdat(mon) else {
             return false;
         };
         let kind = is_undead(ptr) || is_demon(ptr) || is_were(ptr);
-        kind || ptr.id == Some(Pm::DEATH)
+        // is_were() doesn't handle hero in human form
+        let ulycn = mon == self.player_id && self.plight.ulycn.is_some();
+        kind || ulycn
+            || ptr.id == Some(Pm::DEATH)
             || self.is_vampshifter(mon)
             || self.defended(mon, D::DrainLife)
     }
@@ -459,15 +462,15 @@ impl SimulationWorld {
     /// the stun ends, "You stagger..." when it starts.
     // C: potion.c make_stunned
     pub(crate) fn make_stunned(&mut self, xtime: u32, talk: bool, events: &mut Vec<GameEvent>) {
-        let old = self.hero.afflictions.transient.stunned;
+        let old = self.stunned();
         let talk = talk && !self.unaware();
-        if xtime == 0 && old != 0 && talk {
+        if xtime == 0 && old && talk {
             say(
                 events,
                 Messages::steadier_now(self.hallucination(), self.locale),
             );
         }
-        if xtime > 0 && old == 0 && talk {
+        if xtime > 0 && !old && talk {
             // not modelled: u.usteed's "You wobble in the saddle." (riding, M7)
             let g = self.youmonst_data().map_or(Gait::Walks, gait);
             let verb = Messages::stagger(g, "stagger", Locale::En);

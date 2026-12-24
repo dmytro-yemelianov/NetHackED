@@ -67,6 +67,9 @@ impl SimulationWorld {
 
     /// C `mon->data` of a monster that is in the arena.
     pub(crate) fn mon_data(&self, mon: ActorId) -> Option<&MonsterDef> {
+        if mon == self.player_id {
+            return self.youmonst_data();
+        }
         self.ruleset.monster_for_actor(self.arena.actors.get(mon)?)
     }
 

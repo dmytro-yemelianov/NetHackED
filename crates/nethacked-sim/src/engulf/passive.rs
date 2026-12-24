@@ -293,7 +293,7 @@ impl SimulationWorld {
                 self.exercise(Attr::Dex, false, events);
             }
             DamageType::Cold if near => self.passive_chills(mon, tmp, events),
-            DamageType::Stun if self.hero.afflictions.transient.stunned == 0 => {
+            DamageType::Stun if !self.stunned() => {
                 self.make_stunned(tmp as u32, true, events);
             }
             DamageType::Fire if near => {

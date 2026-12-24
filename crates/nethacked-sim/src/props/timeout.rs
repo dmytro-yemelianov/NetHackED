@@ -188,7 +188,7 @@ impl SimulationWorld {
             Prop::Stunned => {
                 self.hero.afflictions.transient.stunned = 1;
                 self.make_stunned(0, true, events);
-                self.hero.afflictions.transient.stunned == 0
+                !self.stunned()
             }
             Prop::Blinded => {
                 let was_blind = self.blind();

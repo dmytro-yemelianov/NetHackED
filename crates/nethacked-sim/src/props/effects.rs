@@ -196,7 +196,7 @@ impl SimulationWorld {
         }
         let (_, sensed) = self.compute_perception();
         // not modelled: a hallucinating hero's rn2_on_display_rng level and
-        // Warn_of_mon's MATCH_WARN_OF_MON (artifacts, M7)
+        // Warn_of_mon of an artifact (M7b)
         let warned = self.arena.actors.iter().filter(|(id, m)| {
             *id != self.player_id
                 && !m.is_dead

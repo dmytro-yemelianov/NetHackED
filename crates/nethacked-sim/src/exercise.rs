@@ -123,8 +123,7 @@ impl SimulationWorld {
         if self.hero.afflictions.transient.confused > 0 || self.hallucination() {
             self.exercise(Attr::Wis, false, ev);
         }
-        // not modelled: HStun's FROMFORM, a form that is always stunned (M7)
-        let stunned = self.hero.afflictions.transient.stunned > 0;
+        let stunned = self.stunned();
         let on_foot = self.hero.mount.is_none();
         if (self.wounded_legs() && on_foot) || self.fumbling() || stunned {
             self.exercise(Attr::Dex, false, ev);

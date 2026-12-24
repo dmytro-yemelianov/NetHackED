@@ -127,7 +127,7 @@ impl SimulationWorld {
             return; // the engine makes no portal without a destination
         };
         let left = self.hero.afflictions.transient.stunned;
-        let stunmsg = Messages::portal_dizziness(left > 0, self.locale);
+        let stunmsg = Messages::portal_dizziness(self.stunned(), self.locale);
         self.make_stunned(left + 3, false, events);
         self.schedule_goto(dst, utotype::PORTAL, Some(stunmsg), None);
     }
