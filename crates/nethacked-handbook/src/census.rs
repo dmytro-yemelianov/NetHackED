@@ -84,8 +84,13 @@ fn add(count: &mut Count, code: String) {
 }
 
 /// What is on `world`'s level, one count to each of [`KINDS`]. An object is
-/// one however many are in its stack, wherever it lies or whoever has it.
-pub(crate) fn census(world: &SimulationWorld, names: &Names) -> [Count; 5] {
+/// one however many are in its stack; `counted` says where an object is
+/// looked for.
+pub(crate) fn census(
+    world: &SimulationWorld,
+    names: &Names,
+    counted: fn(&ItemLocation) -> bool,
+) -> [Count; 5] {
     let [mut monsters, mut items, mut artifacts, mut features, mut traps]: [Count; 5] =
         Default::default();
     for (id, actor) in world.arena.actors.iter() {
@@ -97,7 +102,7 @@ pub(crate) fn census(world: &SimulationWorld, names: &Names) -> [Count; 5] {
         }
     }
     for (_, item) in world.arena.items.iter() {
-        if item.location == ItemLocation::Limbo {
+        if !counted(&item.location) {
             continue;
         }
         if let Some(artifact) = &item.artifact_id {

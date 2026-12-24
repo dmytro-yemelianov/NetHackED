@@ -4,11 +4,13 @@
 
 mod artifacts;
 mod census;
+mod counts;
 mod items;
 mod monsters;
 mod ways;
 mod words;
 
+pub use counts::counts_file;
 pub use ways::ways_file;
 
 use nethacked_types::Locale;

@@ -16,6 +16,7 @@ mod menu;
 mod newgame;
 mod packs;
 pub mod pixel;
+mod price;
 mod save;
 mod scene;
 mod status;
