@@ -4,6 +4,7 @@
 
 use nethacked_arena::ItemId;
 use nethacked_core::ac::ArmorSlot;
+use nethacked_core::inventory::EncumbranceTier as Cap;
 use nethacked_data::props::intrinsic::{FROMOUTSIDE, I_SPECIAL, TIMEOUT};
 use nethacked_data::{ItemKindId, MonsterSpeciesId, Prop};
 use nethacked_i18n::Messages;
@@ -13,6 +14,7 @@ use crate::attributes::Attr;
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
 use crate::helpless::{MultiReason, NoMoveMsg};
+use crate::turn_rest::TurnStage;
 use crate::world::{say, SimulationWorld};
 
 /// C `WT_NOISY_INV` (include/weight.h:20): past `-WT_NOISY_INV` of
@@ -41,7 +43,12 @@ impl SimulationWorld {
     /// dialogues, then each property's timeout runs down in C's order and
     /// one that runs out takes its case. `moved` is C `u.umoved`.
     // C: timeout.c nh_timeout
-    pub(crate) fn nh_timeout_props(&mut self, moved: bool, events: &mut Vec<GameEvent>) {
+    pub(crate) fn nh_timeout_props(
+        &mut self,
+        wtcap: Cap,
+        moved: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
         // C's luck timeout, the first thing here, is `tick_luck_decay`
         if self.gods.uinvulnerable {
             return; // things past this point could kill you
@@ -72,15 +79,32 @@ impl SimulationWorld {
             self.sleep_dialogue(events);
         }
         self.form_time_passes(events);
-        if self.ending.game.is_some() {
+        if self.ending.game.is_some() || self.turn_stops(TurnStage::Timeouts { next: 0, wtcap }) {
             return;
         }
+        self.props_time_out(0, (wtcap, moved), events);
+    }
+
+    /// `nh_timeout`'s loop over `u.uprops[]` from the property `first`, and
+    /// what comes before it.
+    // C: timeout.c nh_timeout
+    pub(crate) fn props_time_out(
+        &mut self,
+        first: usize,
+        (wtcap, moved): (Cap, bool),
+        events: &mut Vec<GameEvent>,
+    ) {
         // not modelled: u.ucreamed (M7), u.ugallop (M7), and was_flying for the FLYING case (timed Flying is #wizintrinsic only).
-        self.spellprot_dissipates(events);
-        for p in Prop::ALL {
+        if first == 0 {
+            self.spellprot_dissipates(events);
+        }
+        for (i, p) in Prop::ALL.into_iter().enumerate().skip(first) {
             if self.tick_prop_timeout(p) == Some(true) {
                 self.prop_timed_out(p, moved, events);
-                if self.ending.game.is_some() {
+                let next = i + 1;
+                if self.ending.game.is_some()
+                    || self.turn_stops(TurnStage::Timeouts { next, wtcap })
+                {
                     return;
                 }
             }

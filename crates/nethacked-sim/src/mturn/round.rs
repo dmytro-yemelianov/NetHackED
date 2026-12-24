@@ -12,6 +12,7 @@ use super::post::MON_FLOOR;
 use crate::events::GameEvent;
 use crate::mtravel::MON_MIGRATING;
 use crate::props::effects::dist2;
+use crate::turn_rest::TurnStage;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
@@ -44,7 +45,8 @@ impl SimulationWorld {
         mut somebody_can_move: bool,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        for mon in mons {
+        let mut mons = mons.into_iter();
+        while let Some(mon) = mons.next() {
             // end monster movement early if the hero is gone, or about to
             // leave the level
             if !self.hero_in_play() || self.carry.goto.utotype != 0 {
@@ -54,6 +56,13 @@ impl SimulationWorld {
             self.movemon_singlemon(mon, &mut somebody_can_move, events);
             if let Some(r) = self.monster_resume() {
                 r.somebody_can_move = somebody_can_move;
+                return somebody_can_move;
+            }
+            if self.turn_asks() {
+                self.turn_stops(TurnStage::Monsters {
+                    left: mons.collect(),
+                    can_move: somebody_can_move,
+                });
                 return somebody_can_move;
             }
         }

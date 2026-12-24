@@ -12,14 +12,14 @@ use rand_chacha::ChaCha8Rng;
 mod one_hero;
 #[allow(dead_code)]
 #[path = "support/pack_hero.rs"]
-mod pack_hero;
+pub mod pack_hero;
 use pack_hero::{act, carry_spe, hero, lines};
 
 use crate::by_zap_tests::zap;
 
 /// A hero of 45 (50) hit points of her own in the form of `pm`, whose `hp`
 /// the player actor holds; she was last hit at 10 of them.
-fn in_form(pm: M, hp: (u32, u32)) -> SimulationWorld {
+pub fn in_form(pm: M, hp: (u32, u32)) -> SimulationWorld {
     let mut w = hero();
     let mndx = w.ruleset.monsters.iter().position(|d| d.id == Some(pm));
     (w.hero.macurr, w.hero.mamax) = (w.progress.attr_base, w.progress.attr_max);

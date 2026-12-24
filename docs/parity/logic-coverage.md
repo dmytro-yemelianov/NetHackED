@@ -9,14 +9,14 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1294 | 757 |
+| all | 5081 | 1664 | 1294 | 760 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| combat | 251 | 169 | 150 | 99 |
-| hero | 229 | 90 | 64 | 25 |
+| combat | 251 | 169 | 150 | 101 |
+| hero | 229 | 90 | 64 | 26 |
 | interface | 1616 | 233 | 79 | 42 |
 | items | 1303 | 541 | 418 | 226 |
 | levelgen | 572 | 125 | 115 | 37 |
@@ -107,7 +107,7 @@ Referenced is not the same as ported exactly.
 | pline.c | interface | 31 | 11 | 3 | 1 |
 | polyself.c | hero | 34 | 20 | 11 | 1 |
 | potion.c | items | 66 | 50 | 36 | 16 |
-| pray.c | hero | 45 | 28 | 28 | 4 |
+| pray.c | hero | 45 | 28 | 28 | 5 |
 | priest.c | monsters | 23 | 6 | 6 | 5 |
 | quest.c | hero | 22 | 4 | 1 | 0 |
 | questpgr.c | hero | 21 | 3 | 2 | 2 |
@@ -148,7 +148,7 @@ Referenced is not the same as ported exactly.
 | version.c | interface | 18 | 2 | 0 | 0 |
 | vision.c | interface | 19 | 0 | 0 | 0 |
 | weapon.c | items | 40 | 13 | 10 | 5 |
-| were.c | combat | 8 | 5 | 5 | 3 |
+| were.c | combat | 8 | 5 | 5 | 5 |
 | wield.c | items | 26 | 14 | 14 | 8 |
 | windows.c | interface | 73 | 5 | 0 | 0 |
 | wizard.c | monsters | 21 | 10 | 10 | 9 |

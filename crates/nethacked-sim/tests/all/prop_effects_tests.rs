@@ -398,9 +398,11 @@ fn teleport_control_asks_where_and_stays() {
     let mut w = world();
     put_on(&mut w, K::RIN_TELEPORTATION, 0, WornMask::W_RINGL);
     put_on(&mut w, K::RIN_TELEPORT_CONTROL, 0, WornMask::W_RINGR);
-    let log = wait(&mut w, TELEPORTITIS);
+    // the rest of the turn, with its draw for the wipe, follows the answer
+    let asks = format!("{MONGEN}{TELEPORTITIS}");
+    let log = turn(&mut w, ActionAst::Wait, &asks);
     assert_eq!(log, ["Where do you want to be teleported?"]);
-    w.step_player_action(ActionAst::Answer(Reply::Quit));
+    turn(&mut w, ActionAst::Answer(Reply::Quit), WIPE);
     assert_eq!(w.hero_coord(), HERE);
     // On a no-teleport level the force prevents it before any question.
     w.level.no_teleport = true;

@@ -7,7 +7,16 @@ use nethacked_data::props::intrinsic::FROMFORM;
 use nethacked_data::{Prop, WornMask};
 
 use crate::events::GameEvent;
+use crate::turn_rest::TurnStage;
 use crate::world::SimulationWorld;
+
+/// The place after a whole pass of `movemon` that returned `can_move`.
+fn all_moved(can_move: bool) -> TurnStage {
+    TurnStage::Monsters {
+        left: Vec::new(),
+        can_move,
+    }
+}
 
 impl SimulationWorld {
     /// C `moveloop_core` after a hero's action that took time: the
@@ -27,6 +36,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         let mut speed = self.scheduler.hero_speed;
+        self.moveloop.asked_before = self.pending.is_some() && !self.turn_waits();
         // hero can't move this turn loop
         while !self.hero_gone() {
             let mut monscanmove = match resumed.take() {
@@ -42,14 +52,13 @@ impl SimulationWorld {
             while monscanmove
                 && !self.hero_gone()
                 && !self.scheduler.hero_can_act()
-                && !self.monster_asks()
+                && !self.turn_stops(all_moved(true))
             {
                 monscanmove = self.movemon(events);
                 self.prorate_movement(&mut speed);
             }
             self.attack.mon_moving = false; // allmain.c:216
-            if let Some(r) = self.monster_resume() {
-                r.umoved = moved;
+            if self.loop_stops(all_moved(monscanmove), moved, owed) {
                 return;
             }
             if self.hero_gone() || self.scheduler.hero_can_act() {
@@ -58,8 +67,7 @@ impl SimulationWorld {
             // both hero and monsters are out of steam this round
             self.new_turn(moved, std::mem::take(&mut owed), events);
             self.prorate_movement(&mut speed);
-            if let Some(r) = self.monster_resume() {
-                r.umoved = moved; // the vault's guard asks
+            if self.loop_stops(TurnStage::Done, moved, owed) {
                 return;
             }
             if self.scheduler.hero_can_act() {
@@ -75,11 +83,18 @@ impl SimulationWorld {
     /// then the loop goes on.
     // C: allmain.c moveloop_core
     pub(crate) fn turn_after_invault(&mut self, moved: bool, events: &mut Vec<GameEvent>) {
-        let mut speed = self.scheduler.hero_speed;
+        let speed = self.scheduler.hero_speed;
         self.hero_turn_after_invault(events);
         self.end_new_turn(events);
+        self.finish_turn(moved, speed, events);
+    }
+
+    /// The loop goes on after a turn that a question had cut short; `speed`
+    /// is what it was when the answer had been taken.
+    // C: allmain.c moveloop_core
+    pub(crate) fn finish_turn(&mut self, moved: bool, mut speed: u32, events: &mut Vec<GameEvent>) {
         self.prorate_movement(&mut speed);
-        if self.hero_gone() {
+        if self.loop_stops(TurnStage::Done, moved, 0) || self.hero_gone() {
             return;
         }
         if self.scheduler.hero_can_act() {
@@ -110,8 +125,19 @@ impl SimulationWorld {
             turn: self.scheduler.turn,
         });
 
-        self.nh_timeout_props(moved, events);
-        if self.hero_gone() {
+        self.nh_timeout_props(wtcap, moved, events);
+        self.turn_after_timeouts(wtcap, moved, events);
+    }
+
+    /// The rest of a new turn after `nh_timeout`'s properties.
+    // C: allmain.c moveloop_core
+    pub(crate) fn turn_after_timeouts(
+        &mut self,
+        wtcap: EncumbranceTier,
+        moved: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        if self.turn_waits() || self.hero_gone() {
             return;
         }
         // C nh_timeout drains object timers after afflictions
@@ -125,21 +151,28 @@ impl SimulationWorld {
             return;
         }
         self.hero_turn(wtcap, moved, events);
-        if !self.monster_asks() {
-            self.end_new_turn(events);
-        }
+        self.end_new_turn(events);
     }
 
-    /// The last of the once-per-turn things.
+    /// The last of the once-per-turn things, unless the turn has stopped in a
+    /// question.
     // C: allmain.c moveloop_core
-    fn end_new_turn(&mut self, events: &mut Vec<GameEvent>) {
-        if self.hero_gone() {
+    pub(crate) fn end_new_turn(&mut self, events: &mut Vec<GameEvent>) {
+        if self.turn_waits() || self.hero_gone() {
             return;
         }
         // C allmain.c:379-387: negative multi advances last, once per turn.
         let helpless = self.hero_helpless();
         self.advance_multi(events);
-        if helpless && !self.hero_helpless() {
+        let free = helpless && !self.hero_helpless();
+        if !self.turn_stops(TurnStage::Unmul { free }) {
+            self.end_after_unmul(free, events);
+        }
+    }
+
+    // C: part of allmain.c moveloop_core
+    pub(crate) fn end_after_unmul(&mut self, free: bool, events: &mut Vec<GameEvent>) {
+        if free {
             self.goto_if_scheduled(events); // C allmain.c:385, unmul
         }
         self.tick_dressing(events);

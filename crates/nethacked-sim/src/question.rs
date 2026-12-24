@@ -240,6 +240,9 @@ impl SimulationWorld {
     /// The time of a command that C would still be in: the energy it spent
     /// since `energy_before` goes into the question, and no turn passes.
     pub(crate) fn hold_time_while_asked(&mut self, energy_before: u32) {
+        if self.moveloop.turn_rest.is_some() {
+            return; // the turn asks: her command is paid for
+        }
         let (Some(PendingQuestion::Call(CallQuestion { spent, .. }))
         | Some(PendingQuestion::Identify(IdentifyQuestion { spent, .. }))
         | Some(PendingQuestion::Climb(ClimbQuestion { spent, .. }))
@@ -262,7 +265,7 @@ impl SimulationWorld {
     }
 
     /// The answer to the pending question, taken by the card's own file.
-    pub(crate) fn handle_answer(&mut self, reply: Reply) -> Vec<GameEvent> {
+    pub(crate) fn take_answer(&mut self, reply: Reply) -> Vec<GameEvent> {
         match self.pending {
             None => Vec::new(),
             Some(PendingQuestion::Wish(_)) => self.answer_wish(reply),
