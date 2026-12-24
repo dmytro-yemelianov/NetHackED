@@ -20,6 +20,8 @@ pub(crate) struct Sight<'a> {
     pub now: &'a HashMap<ActorId, Coord>,
     /// Whether she sees a square now.
     pub sees: &'a dyn Fn(Coord) -> bool,
+    /// What she wears on her feet, as it looks.
+    pub boots: Option<Look>,
     /// How an object looks to her.
     pub look: &'a dyn Fn(&SeenObject) -> Look,
 }
@@ -112,6 +114,16 @@ pub(crate) fn effects_of(events: &[GameEvent], sight: &Sight) -> Vec<Effect> {
                 let look = object.seen().map(sight.look);
                 out.extend(look.iter().flat_map(|look| flights(look, squares)));
             }
+            GameEvent::KickSwung { at } => out.push(Effect::Kick {
+                at: pos(*at),
+                boots: sight.boots.clone(),
+            }),
+            GameEvent::KickLanded { at, lethal } if (sight.sees)(*at) => {
+                out.push(Effect::Strike {
+                    at: pos(*at),
+                    lethal: *lethal,
+                });
+            }
             GameEvent::AttackLanded { target, lethal, .. } => {
                 let at = if *target == sight.hero.0 {
                     Some(sight.hero.1)
@@ -153,6 +165,7 @@ mod tests {
             before: &before,
             now: &HashMap::new(),
             sees: &|c| c.y < 10,
+            boots: None,
             look: &|o| Look::new(format!("obj:weapon:{}", o.name), ')', 7),
         };
         effects_of(events, &sight)

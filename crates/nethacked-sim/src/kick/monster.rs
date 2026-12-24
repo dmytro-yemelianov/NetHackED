@@ -75,6 +75,7 @@ impl SimulationWorld {
         dir: (i32, i32),
         events: &mut Vec<GameEvent>,
     ) {
+        events.push(GameEvent::KickSwung { at });
         self.wake_nearby(false, events);
         events.extend(self.u_wipe_engr(2));
         let marked = self.level.remembered_unseen.contains(&at);
@@ -327,6 +328,8 @@ impl SimulationWorld {
         if dmg > 0 {
             let m = &mut self.arena.actors[mon];
             m.hp = m.hp.saturating_sub(dmg as u32);
+            let (at, lethal) = (m.coord, m.hp == 0);
+            ev.push(GameEvent::KickLanded { at, lethal });
         }
         let trapkilled = self.kick_reels(mon, dir, ev);
         if self.arena.actors.contains_key(mon) {

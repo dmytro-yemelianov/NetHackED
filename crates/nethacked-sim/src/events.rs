@@ -72,6 +72,17 @@ pub enum GameEvent {
         object: Flown,
         squares: Vec<Coord>,
     },
+    /// The hero's kick is on its way to a next square (C `dokick`), before
+    /// what it does there. C draws nothing for it.
+    KickSwung {
+        at: Coord,
+    },
+    /// The kick hurt the monster on `at` (C `kickdmg`), whose lines say it;
+    /// `lethal` when it has no life left.
+    KickLanded {
+        at: Coord,
+        lethal: bool,
+    },
     DoorToggled {
         coord: Coord,
         new_state: DoorState,
