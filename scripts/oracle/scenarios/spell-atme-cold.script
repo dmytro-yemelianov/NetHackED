@@ -1,0 +1,21 @@
+; spell-atme-cold: an unskilled cone_of_cold at herself by the m prefix (spelleffects atme, zapyourself)
+@turns
+@magic
+@want Where|zap|burn|chill|cold|fire|explode|caught|feel|imitation|shoot
+@role Wizard
+@retry 30
+@runs 2
+yn-default n
+setup
+set forget 1
+set spell cone_of_cold 20000
+set level 30
+set int 25
+probe
+log on
+key m
+key Z
+pick a
+repeat 2 key s
+log off
+probe

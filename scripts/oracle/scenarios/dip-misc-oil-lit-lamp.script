@@ -1,0 +1,19 @@
+; dip-misc-oil-lit-lamp: a lamp dipped into lit oil explodes (potion_dip)
+@turns
+@magic
+@want explode|BOOM|Boom|caught|burn|light
+@runs 2
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+key #
+ext dip
+yn b
+yn a
+repeat 2 key s
+log off
+probe

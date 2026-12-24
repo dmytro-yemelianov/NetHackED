@@ -1,0 +1,2 @@
+--@include mgroom
+-- spell-atme-fireball: an unskilled fireball at herself by the m prefix (spelleffects atme, zapyourself)
