@@ -370,6 +370,7 @@ impl SimulationWorld {
             say(events, &Messages::finish_eating(&food, self.locale));
         }
         self.corpse_postfx(&item, events);
+        self.fpostfx(&item, events);
         self.useup(id);
     }
 

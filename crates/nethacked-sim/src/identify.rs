@@ -15,6 +15,7 @@ mod deadbook;
 mod hard_book;
 mod invocation;
 mod openit;
+mod water;
 
 use nethacked_arena::ItemId;
 use nethacked_data::{item_skill_id, ItemKindId as K};
