@@ -154,7 +154,7 @@ class CallTreeTest(unittest.TestCase):
 
     def test_live_owners(self):
         ct._STATUS.clear()
-        ct._STATUS.update({"F9": "open; M6 (the regions)", "F8": "fixed (Q2, 9834da71)", "F7": "open; M5b card A1"})
+        ct._STATUS.update({"F9": "open; M8 (the regions)", "F8": "fixed (Q2, 9834da71)", "F7": "open; M5b card A1"})
         try:
             self.assertTrue(self.t.live("M8"))
             self.assertTrue(self.t.live("interface"))
