@@ -122,8 +122,37 @@ fn before_the_log(name: &str, w: &mut SimulationWorld) {
     discover_worn(w);
 }
 
+/// The trace of a priest, whose gods are those of a role that C drew before the log: no line
+/// tells which, so in her messages each god goes by the name the engine has for want of one.
+// C: role.c role_init
+fn nameless_gods(trace: String) -> String {
+    if !trace.contains("# role: Priest\n") {
+        return trace;
+    }
+    let roles = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../data/nethack-5.0/roles.toml"
+    );
+    let roles = std::fs::read_to_string(roles).expect("the roles");
+    let gods = roles.lines().filter_map(|l| l.strip_prefix("gods = "));
+    let gods: Vec<&str> = gods
+        .flat_map(|l| l.split('"').skip(1).step_by(2))
+        .map(|god| god.trim_start_matches('_'))
+        .filter(|god| !god.is_empty())
+        .collect();
+    let nameless = |line: &str| match line.starts_with("msg ") {
+        true => gods
+            .iter()
+            .fold(line.to_string(), |l, god| l.replace(god, "Moloch")),
+        false => line.to_string(),
+    };
+    trace.lines().map(|l| nameless(l) + "\n").collect()
+}
+
 fn replay(name: &str) -> TurnReport {
-    replay_turns_from(&oracle::load(name), |w| before_the_log(name, w))
+    let trace = std::fs::read_to_string(format!("{ROOT}/traces/{name}.trace")).expect("the trace");
+    let trace = oracle::parse(&nameless_gods(trace)).expect("a trace");
+    replay_turns_from(&trace, |w| before_the_log(name, w))
 }
 
 /// The row of each trace, by card.

@@ -436,6 +436,15 @@ impl Messages {
         }
     }
 
+    /// C `shieldeff_mon` (mon.c:6058): magic does nothing to it.
+    pub fn mon_resists(mon: &MonsterView, locale: Locale) -> String {
+        let who = monnam_cap(mon, locale);
+        match locale {
+            Locale::En => format!("{who} resists!"),
+            Locale::Uk => format!("{who} опирається!"),
+        }
+    }
+
     /// C `awaken_soldiers` (music.c:181).
     pub fn ready_for_battle(mon: &MonsterView, locale: Locale) -> String {
         let who = monnam_cap(mon, locale);

@@ -16,6 +16,8 @@ mod hard_book;
 mod invocation;
 mod openit;
 
+pub(crate) use by_read::spellet;
+
 use nethacked_arena::ItemId;
 use nethacked_data::{item_skill_id, ItemKindId as K};
 use nethacked_i18n::Messages;

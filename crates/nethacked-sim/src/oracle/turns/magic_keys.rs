@@ -101,7 +101,7 @@ fn extended_magic(answers: &[&str], world: &SimulationWorld) -> Option<Command> 
             Some(&"yn y") => Command::Act(ActionAst::Pray),
             _ => Command::Inventory,
         },
-        "ext turn" => not_ported("doturn", "P2"),
+        "ext turn" => Command::Act(ActionAst::TurnUndead),
         "ext jump" => not_ported("dojump", "S1"),
         "ext polyself" => not_ported("polyself", "C1"),
         "ext monster" => not_ported("domonability", "C1"),
@@ -117,8 +117,7 @@ fn extended_magic(answers: &[&str], world: &SimulationWorld) -> Option<Command> 
 fn offered(answers: &[&str], world: &SimulationWorld) -> Option<Command> {
     let mut given = answers[1..].iter().filter(|a| **a != "yn n");
     match given.next() {
-        None => Some(not_ported("dosacrifice", "P2")),
-        Some(&"yn y") => Some(not_ported("floorfood", "P2")),
+        None | Some(&"yn y") => Some(Command::Act(ActionAst::OfferHere)),
         letter => index_of(letter, world).map(|i| Command::Act(ActionAst::Sacrifice(i))),
     }
 }

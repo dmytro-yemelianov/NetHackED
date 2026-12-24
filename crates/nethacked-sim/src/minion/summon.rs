@@ -385,7 +385,7 @@ fn align_sign(maligntyp: i8) -> i8 {
 }
 
 /// The god of the alignment `a` for `align_gname`: Moloch for `A_NONE`.
-fn god_of(a: i8) -> Alignment {
+pub(crate) fn god_of(a: i8) -> Alignment {
     match a {
         A_LAWFUL => Alignment::Lawful,
         A_NEUTRAL => Alignment::Neutral,

@@ -5,8 +5,9 @@ use nethacked_data::object_tables::DEF_INV_ORDER;
 use nethacked_types::Coord;
 
 use crate::question::{
-    LootQuestion, LootStage, LootStep, MonsterQuestion, MusicStage, PendingQuestion, QuestionKind,
-    QuestionRow, TeleportQuestion, TeleportStage, TipQuestion, TipStage, UntrapStage,
+    LootQuestion, LootStage, LootStep, MagicAsk, MagicQuestion, MonsterQuestion, MusicStage,
+    PendingQuestion, QuestionKind, QuestionRow, TeleportQuestion, TeleportStage, TipQuestion,
+    TipStage, UntrapStage,
 };
 use crate::world::SimulationWorld;
 
@@ -90,6 +91,7 @@ fn asks_ynq(q: &PendingQuestion) -> bool {
     match q {
         PendingQuestion::Lock(_) | PendingQuestion::Sell(_) | PendingQuestion::PayDamage(_) => true,
         PendingQuestion::Music(q) => q.stage != MusicStage::Tune,
+        PendingQuestion::Magic(MagicQuestion { ask, .. }) => matches!(ask, MagicAsk::Offer { .. }),
         PendingQuestion::Untrap(q) => !matches!(q.stage, UntrapStage::Tool { .. }),
         _ => false,
     }

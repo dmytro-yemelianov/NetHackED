@@ -5,7 +5,9 @@ use crate::grammar::vtense;
 use crate::{capitalize_first, Locale, Messages};
 
 pub mod glow;
+pub mod offering;
 pub mod prayer;
+pub mod wrath;
 
 /// C `godvoices[]` (pray.c:60).
 const GODVOICES: [(&str, &str); 4] = [

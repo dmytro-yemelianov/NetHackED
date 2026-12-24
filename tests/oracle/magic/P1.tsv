@@ -1,16 +1,16 @@
-angry-black	stub angrygods	0
-angry-die	stub angrygods	0
-angry-displeased	stub angrygods	0
-angry-lesson	stub angrygods	0
-angry-other-altar	stub angrygods	0
-angry-punish	stub angrygods	0
-angry-zap	stub angrygods	0
-angry-zap-armor	stub angrygods	0
-angry-zap-disint	stub angrygods	0
-angry-zap-engulfed	stub angrygods	0
-angry-zap-reflect	stub angrygods	0
-angry-zap-shirt	stub angrygods	0
-angry-zap-shock	stub angrygods	0
+angry-black	whole	3
+angry-die	whole	3
+angry-displeased	whole	3
+angry-lesson	whole	3
+angry-other-altar	whole	3
+angry-punish	stub punish	0
+angry-zap	differs Draw	0
+angry-zap-armor	differs Draw	0
+angry-zap-disint	whole	3
+angry-zap-engulfed	differs Draw	0
+angry-zap-reflect	differs Draw	0
+angry-zap-shirt	differs Draw	0
+angry-zap-shock	differs Draw	0
 pray-blind	whole	3
 pray-collapsing	whole	3
 pray-confused	whole	3
@@ -22,11 +22,11 @@ pray-crown-cha	whole	3
 pray-crown-cha-wield	whole	3
 pray-crown-law	whole	3
 pray-crown-law-nosword	whole	3
-pray-crown-monk	stub unrestrict_weapon_skill	0
+pray-crown-monk	differs Hero	0
 pray-crown-neu	whole	3
 pray-crown-neu-wielding	whole	3
 pray-crown-wiz	differs Hero	0
-pray-crown-wiz-cha	stub unrestrict_weapon_skill	0
+pray-crown-wiz-cha	differs Hero	0
 pray-curse-amulet	whole	3
 pray-curse-boots	whole	3
 pray-curse-gloves	whole	3
@@ -52,15 +52,15 @@ pray-deaf	stub make_deaf	0
 pray-declined	whole	2
 pray-demon	differs Hero	0
 pray-fumbling	whole	3
-pray-gehennom	stub angrygods	0
+pray-gehennom	whole	3
 pray-hallucinating	whole	3
 pray-hungry-01	differs Message	0
 pray-hungry-02	differs Message	0
 pray-hungry-03	differs Message	0
 pray-hungry-04	differs Message	0
-pray-kinds-major-late	stub gods_upset	0
+pray-kinds-major-late	whole	3
 pray-kinds-major-soon	whole	3
-pray-kinds-minor-late	stub gods_upset	0
+pray-kinds-minor-late	differs Hero	0
 pray-kinds-minor-soon	differs Draw	0
 pray-lava	whole	3
 pray-legs	whole	3
@@ -77,9 +77,9 @@ pray-lowhp-small-01	whole	3
 pray-lowhp-small-02	whole	3
 pray-lycan	stub you_unwere	0
 pray-moloch	whole	3
-pray-naughty-01	stub angrygods	0
-pray-naughty-02	stub angrygods	0
-pray-naughty-03	stub angrygods	0
+pray-naughty-01	whole	3
+pray-naughty-02	whole	3
+pray-naughty-03	whole	3
 pray-nohands	stub rehumanize	0
 pray-nohands-unchanging	differs Hero	0
 pray-pat-gift	whole	3
@@ -91,9 +91,9 @@ pray-pat-glow	whole	3
 pray-pat-glow-drained	whole	3
 pray-pat-glow-form	differs Hero	0
 pray-pat-glow-peckish	whole	3
-pray-pat-nothing	stub give_spell	0
-pray-pat-spell	stub give_spell	0
-pray-pat-spell-low	stub give_spell	0
+pray-pat-nothing	whole	3
+pray-pat-spell	differs Hero	1
+pray-pat-spell-low	differs Hero	1
 pray-pat-tune	whole	3
 pray-pat-tune-heard	whole	3
 pray-pat-tune-known	whole	3
@@ -107,10 +107,10 @@ pray-poisoned	whole	3
 pray-punished	stub unpunish	0
 pray-region	whole	3
 pray-saddle	whole	3
-pray-shrine-all-01	stub give_spell	0
+pray-shrine-all-01	differs Message	0
 pray-shrine-all-02	differs Message	0
 pray-shrine-all-03	differs Hero	0
-pray-shrine-all-04	stub give_spell	0
+pray-shrine-all-04	differs Message	0
 pray-sick	whole	3
 pray-slimed	whole	3
 pray-starving	differs Message	0
@@ -120,14 +120,14 @@ pray-strangled-intrinsic	whole	3
 pray-stunned	whole	3
 pray-sustain	whole	3
 pray-sustain-right	whole	3
-pray-toosoon-01	stub gods_upset	0
-pray-toosoon-02	stub gods_upset	0
-pray-toosoon-03	stub gods_upset	0
-pray-toosoon-04	stub gods_upset	0
-pray-toosoon-other	stub gods_upset	0
+pray-toosoon-01	whole	3
+pray-toosoon-02	whole	3
+pray-toosoon-03	whole	3
+pray-toosoon-04	whole	3
+pray-toosoon-other	whole	3
 pray-undead	stub rehumanize	0
 pray-walled	whole	3
 pray-water	whole	3
-pray-water-cursed	stub gods_upset	0
+pray-water-cursed	whole	3
 pray-water-none	whole	3
 pray-welded	whole	3

@@ -25,7 +25,7 @@ pub fn filter_conduct_violations(
                         return false;
                     }
                 }
-                ActionAst::Pray | ActionAst::Sacrifice(_) => {
+                ActionAst::Pray | ActionAst::Sacrifice(_) | ActionAst::OfferHere => {
                     if conducts.atheist() {
                         return false;
                     }

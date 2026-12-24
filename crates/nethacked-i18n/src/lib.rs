@@ -21,7 +21,9 @@ mod monster_lines;
 pub mod naming;
 pub use naming::NameWhat;
 pub use religion::glow::{AltarWater, GlowingRing, HeroGlow};
+pub use religion::offering::{OfferLine, Rite, Turning};
 pub use religion::prayer::{Contentment, PrayerLine, ProgressGift};
+pub use religion::wrath::{EngulferStruck, WrathLine};
 pub mod objnam;
 mod pager;
 mod religion;
@@ -717,37 +719,6 @@ impl Messages {
         match locale {
             Locale::En => "Nothing happens. The wand is empty!",
             Locale::Uk => "Нічого не відбувається. Жезл порожній!",
-        }
-    }
-
-    pub fn altar_converted(item_name: &str, new_align: Alignment, locale: Locale) -> String {
-        let item_name = tn(item_name, locale);
-        let align_name = t_align(new_align, locale);
-        match locale {
-            Locale::En => format!("You sacrifice the {item_name}. An astral flash erupts and the altar converts to {align_name}!"),
-            Locale::Uk => format!("Ви приносите в жертву {item_name}. Спалахує астральний спалах, і вівтар навертається у {align_name}!"),
-        }
-    }
-
-    pub fn sacrifice_favor_increased(item_name: &str, favor: i32, locale: Locale) -> String {
-        let item_name = tn(item_name, locale);
-        match locale {
-            Locale::En => format!("You sacrifice the {item_name}. An aura of divine light envelops the altar. You feel favored by your god (Favor: {favor}, +1 Max HP)!"),
-            Locale::Uk => format!("Ви приносите в жертву {item_name}. Аура божественного сяйва огортає вівтар. Ви відчуваєте милість свого бога (Милість: {favor}, +1 Макс Здоров'я)!"),
-        }
-    }
-
-    pub fn no_altar(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "There is no altar here to sacrifice upon.",
-            Locale::Uk => "Тут немає вівтаря для жертвопринесення.",
-        }
-    }
-
-    pub fn no_sacrifice_item(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You don't have that item in your pack to sacrifice.",
-            Locale::Uk => "У вас немає цього предмета в наплічнику для жертвопринесення.",
         }
     }
 

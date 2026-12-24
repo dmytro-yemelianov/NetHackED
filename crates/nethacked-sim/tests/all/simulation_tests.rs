@@ -953,28 +953,6 @@ fn a_prayer_of_a_dying_hero_heals_her() {
 }
 
 #[test]
-fn test_altar_sacrifice_converts() {
-    let mut sim = SimulationWorld::new_with_seed(42);
-    let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
-
-    sim.level
-        .set_tile(p_coord, Tile::shrine(Alignment::Chaotic));
-    if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
-        p.alignment = Alignment::Lawful;
-    }
-
-    let carried = sim.arena.items_carried_by(sim.player_id);
-    assert!(!carried.is_empty());
-    let sac_events = sim.step_player_action(ActionAst::Sacrifice(0));
-    assert!(sac_events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("converts to Lawful"))
-    ));
-    // C pray.c: the converted altar of a temple is its shrine still
-    let converted = Tile::shrine(Alignment::Lawful);
-    assert_eq!(sim.level.get_tile(p_coord), &converted);
-}
-
-#[test]
 fn test_multi_floor_persistence_with_items() {
     let mut sim = SimulationWorld::new_with_seed(777);
     let stairs_down_l1 = sim.level.stairs_down;
@@ -1760,57 +1738,6 @@ fn a_prayer_too_soon_costs_luck() {
     assert!(!lines.iter().any(|l| l.contains("shimmering light")));
     assert_eq!(sim.player_luck, -3);
     assert!(sim.gods.ublesscnt >= 297);
-}
-
-#[test]
-fn test_altar_sacrifice_and_divine_crowning() {
-    let mut sim = SimulationWorld::new_with_seed(42);
-    let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
-    let player_align = sim.arena.actors.get(sim.player_id).unwrap().alignment;
-
-    sim.level.set_tile(p_coord, Tile::altar(player_align));
-    sim.alignment_record = 14;
-
-    let corpse = sim.arena.spawn_item(ItemRecord {
-        link: 0,
-        definition: None,
-        saved_monster_traits: None,
-        artifact_id: None,
-        name: "goblin corpse".into(),
-        class: ItemClass::Food,
-        weight: 50,
-        buc: Buc::Uncursed,
-        is_container: false,
-        is_bag_of_holding: false,
-        enchantment: 0,
-        erosion: 0,
-        proofed: false,
-        location: ItemLocation::CarriedBy(sim.player_id),
-        corpse_no_revive: false,
-        corpse_species: None,
-        is_ice_box: false,
-        corpse_race: None,
-        corpse_age: 0,
-        rot_threshold: 50,
-        recharged: 0,
-        quantity: 1,
-        poisoned: false,
-        locked: false,
-        trapped: false,
-        trap_known: false,
-        obj: Default::default(),
-    });
-
-    let carried = sim.arena.items_carried_by(sim.player_id);
-    let corpse_idx = carried.iter().position(|&id| id == corpse).unwrap();
-
-    let events = sim.step_player_action(ActionAst::Sacrifice(corpse_idx));
-    // C bestow_artifact: at_your_feet, dropy
-    assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == "A long sword named Excalibur appears at your feet!")));
-    let floor = sim.arena.items_at_floor(p_coord);
-    assert!(floor
-        .iter()
-        .any(|id| sim.arena.items[*id].name == "Excalibur"));
 }
 
 #[test]

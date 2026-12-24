@@ -218,16 +218,29 @@ fn a_dead_nemesis_makes_no_artifact_of_the_quest() {
 fn at_the_altar(w: &mut SimulationWorld) {
     let pid = w.player_id;
     w.set_oc_name_known(K::LONG_SWORD, false);
-    let align = w.arena.actors[pid].alignment;
+    let hero = &mut w.arena.actors[pid];
+    hero.level = 5; // C bestow_artifact: u.ulevel > 2
+    let align = hero.alignment;
     w.level.set_tile(HERO, Tile::altar(align));
-    w.alignment_record = 14;
-    w.gods.ugifts = 0;
-    let at = ItemLocation::CarriedBy(pid);
-    let corpse = w
-        .ruleset
-        .create_item_record_by_id(K::CORPSE, at, Buc::Uncursed)
-        .unwrap();
-    w.arena.spawn_item(corpse);
+    (w.alignment_record, w.gods.ublesscnt) = (14, 0);
+    let rules = w.ruleset.clone();
+    let name = &rules.monster_by_id(M::SOLDIER_ANT).unwrap().name;
+    let corpse = rules.create_corpse_record(name, ItemLocation::CarriedBy(pid));
+    w.arena.spawn_item(corpse.unwrap());
+}
+
+/// The gift of the first seed whose god gives one, and what is said.
+fn given(change: impl Fn(&mut SimulationWorld)) -> (SimulationWorld, ItemId, Vec<String>) {
+    for seed in 0..100 {
+        let mut w = world(seed);
+        at_the_altar(&mut w);
+        change(&mut w);
+        let lines = said(w.step_player_action(ActionAst::Sacrifice(0)));
+        if let Some(gift) = find_gift(&w) {
+            return (w, gift, lines);
+        }
+    }
+    panic!("no god gives");
 }
 
 /// The gift of the altar, if the sacrifice made one.
@@ -246,34 +259,34 @@ fn find_gift(w: &SimulationWorld) -> Option<ItemId> {
 
 #[test]
 fn a_gift_is_known_to_a_hero_who_sees() {
-    let mut w = world(17);
-    at_the_altar(&mut w);
-    let lines = said(w.step_player_action(ActionAst::Sacrifice(0)));
-    let gift = find_gift(&w).expect("a god's gift");
+    let (w, gift, lines) = given(|_| {});
     let item = &w.arena.items[gift];
+    let otyp = w.obj_idx(gift).and_then(|o| o.kind()).unwrap();
     // C bestow_artifact: at_your_feet, dropy, godvoice
     assert_eq!(item.location, ItemLocation::Floor(w.hero_coord()));
-    assert_eq!(
-        lines[0],
-        "A long sword named Excalibur appears at your feet!"
-    );
-    assert!(lines[1].starts_with("The voice of "), "{lines:?}");
-    assert!(lines[1].ends_with(": \"Use my gift wisely!\""), "{lines:?}");
+    let comes = lines
+        .iter()
+        .position(|l| l.ends_with(" appears at your feet!"));
+    let comes = comes.unwrap_or_else(|| panic!("{lines:?}"));
+    assert!(lines[comes].contains(&item.name), "{lines:?}");
+    let voice = &lines[comes + 1];
+    assert!(voice.starts_with("The voice of "), "{lines:?}");
+    assert!(voice.ends_with(": \"Use my gift wisely!\""), "{lines:?}");
     assert!(item.enchantment >= 0 && item.proofed && item.buc != Buc::Cursed);
     assert_eq!(item.obj.age, 0);
     assert!(item.obj.dknown);
-    assert!(w.oc_name_known(K::LONG_SWORD));
-    assert!(w.doname(gift).contains("Excalibur"), "{}", w.doname(gift));
+    assert!(w.oc_name_known(otyp));
+    assert!(w.doname(gift).contains(&item.name), "{}", w.doname(gift));
 
     // a blind hero learns nothing of it
-    let mut w = world(17);
-    at_the_altar(&mut w);
-    w.hero.afflictions.transient.blinded = 10;
-    let lines = said(w.step_player_action(ActionAst::Sacrifice(0)));
-    assert_eq!(lines[0], "Something lands at your feet!");
-    let gift = find_gift(&w).expect("a god's gift");
+    let (w, gift, lines) = given(|w| w.hero.afflictions.transient.blinded = 10);
+    let lands = |l: &String| l == "Something lands at your feet!";
+    assert!(lines.iter().any(lands), "{lines:?}");
     assert!(!w.arena.items[gift].obj.dknown);
-    assert!(!w.oc_name_known(K::LONG_SWORD));
+    let otyp = w.obj_idx(gift).and_then(|o| o.kind()).unwrap();
+    let mut before = world(0);
+    at_the_altar(&mut before);
+    assert_eq!(w.oc_name_known(otyp), before.oc_name_known(otyp));
 }
 
 #[test]

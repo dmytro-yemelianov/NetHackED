@@ -132,6 +132,10 @@ pub enum MultiReason {
     HidingFromThunderstorm,
     /// pray.c dopray.
     Praying,
+    /// pray.c sacrifice_your_race.
+    TerrifiedOfDemon,
+    /// pray.c doturn.
+    TurningTheMonsters,
     /// uhitm.c dynamic_multi_reason: the text names the monster.
     Dynamic(DynamicReason),
 }
@@ -141,6 +145,8 @@ impl MultiReason {
     pub fn text(&self) -> &str {
         match self {
             MultiReason::CheatDeath => "attempting to cheat Death",
+            MultiReason::TerrifiedOfDemon => "being terrified of a demon",
+            MultiReason::TurningTheMonsters => "trying to turn the monsters",
             MultiReason::ToyedWithByFate => "being toyed with by Fate",
             MultiReason::FaintedFromHunger => "fainted from lack of food",
             MultiReason::Sleeping => "sleeping",

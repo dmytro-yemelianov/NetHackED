@@ -136,7 +136,7 @@ impl Ruleset {
 }
 
 /// C role monster symbols differ from represented hero role identifiers.
-fn artifact_role_matches(c_role: &str, hero_role: &str) -> bool {
+pub fn artifact_role_matches(c_role: &str, hero_role: &str) -> bool {
     let role = match c_role {
         "ARCHEOLOGIST" => "Archaeologist",
         "CAVE_DWELLER" => "Caveman",

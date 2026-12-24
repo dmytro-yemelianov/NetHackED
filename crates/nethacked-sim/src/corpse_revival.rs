@@ -1,7 +1,7 @@
 //! The troll that gets up again (C do.c `revive_mon`, zap.c `revive` and
 //! `montraits`), when its corpse's timer runs out.
 //!
-//! Not modelled: Riders, eels and the corpses of ice; the ghost
+//! Not modelled: the timer of a Rider, eels and the corpses of ice; the ghost
 //! that returns to its body (M7), and C's `wary_dog` for a pet that comes
 //! back (P1).
 
@@ -10,7 +10,9 @@ use std::sync::Arc;
 use nethacked_arena::{ActorId, ItemId, ItemLocation, ItemRecord, MonState};
 use nethacked_data::corpses::CorpseDefinition;
 use nethacked_data::mondata;
-use nethacked_data::monsters::{CorpseThawPolicy, CorpseTimeoutPolicy, DamageType};
+use nethacked_data::monsters::{
+    CorpseThawPolicy, CorpseTimeoutPolicy, DamageType, MonsterSpeciesId,
+};
 use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::ItemKindId;
 use nethacked_types::{Coord, Tile, COLNO, CORPSTAT_FEMALE, CORPSTAT_GENDER, CORPSTAT_MALE, ROWNO};
@@ -123,9 +125,42 @@ impl SimulationWorld {
                 CORPSTAT_MALE => MmFlags::MALE,
                 _ => MmFlags::NONE,
             };
-            self.makemon(Some(species), Some(at), REVIVED | sex, events)?
+            match self.cant_revive(species, id) {
+                Some(instead) => self.revive_as(instead, species, (at, sex), events)?,
+                None => self.makemon(Some(species), Some(at), REVIVED | sex, events)?,
+            }
         };
         self.leave_the_corpse(id, mon, events);
+        Some(mon)
+    }
+
+    /// The zombie or the doppelganger `instead` of a creature that is not made twice, the
+    /// shapechanger in the shape of the corpse.
+    // C: part of `revive` (zap.c)
+    fn revive_as(
+        &mut self,
+        instead: Mndx,
+        body: Mndx,
+        (at, sex): (Coord, MmFlags),
+        events: &mut Vec<GameEvent>,
+    ) -> Option<ActorId> {
+        let flags = MmFlags::NO_MINVENT | MmFlags::NOWAIT | MmFlags::NOMSG | sex;
+        let mon = self.makemon(Some(instead), Some(at), flags, events)?;
+        let changer = self.species_index(MonsterSpeciesId::DOPPELGANGER);
+        if changer.is_some() && self.cham_of(mon) == changer {
+            let mon_moving = self.attack.mon_moving;
+            self.newcham(
+                mon,
+                Some(body),
+                crate::mdeath::NO_NC_FLAGS,
+                mon_moving,
+                events,
+            );
+        } else if self.mdat(mon).is_some_and(|d| d.glyph == 'Z') {
+            let m = &mut self.arena.actors[mon];
+            (m.hp, m.max_hp) = (100, 100);
+            self.mon_adjust_speed(mon, 2, None, events); // MFAST
+        }
         Some(mon)
     }
 

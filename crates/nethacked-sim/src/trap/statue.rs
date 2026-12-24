@@ -98,7 +98,7 @@ impl SimulationWorld {
     /// C `cant_revive(&mnum, TRUE, from_obj)` (read.c): the species that a
     /// statue or a corpse of `mnum` gives instead, `None` for its own.
     // C: read.c cant_revive
-    fn cant_revive(&self, mnum: Mndx, from_obj: ItemId) -> Option<Mndx> {
+    pub(crate) fn cant_revive(&self, mnum: Mndx, from_obj: ItemId) -> Option<Mndx> {
         let def = &self.ruleset.monsters[mnum];
         let instead = match def.id? {
             M::GUARD | M::HIGH_CLERIC | M::ALIGNED_CLERIC | M::ANGEL => M::HUMAN_ZOMBIE,

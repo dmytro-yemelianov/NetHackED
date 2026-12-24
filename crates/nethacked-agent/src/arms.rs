@@ -11,6 +11,7 @@ use nethacked_i18n::Messages;
 use nethacked_sim::{ActionAst, GoldUse, SimulationWorld};
 use nethacked_types::{Coord, Direction, ItemClass, Tile};
 
+use crate::actions::{corpse_here, suggests};
 use crate::command::{
     ask_direction, inventory_letter, refuse, Answer, Command, MenuMode, Plan, Prompt, PromptKind,
     Reply,
@@ -214,12 +215,17 @@ impl AgentSession {
         }
     }
 
-    // C: pray.c dosacrifice (floor corpses are not offered)
+    // not modelled: with an offering in the pack too, C asks of the corpse at her feet first
+    // (`floorfood`); here she picks from the pack (M8)
+    // C: pray.c dosacrifice
     fn offer(&self, answers: &mut Answers) -> Arm {
         let w = self.world();
         let altar = matches!(w.level.get_tile(hero(w)), Tile::Altar { .. });
         if !altar {
             return Err(refuse(Messages::not_on_altar(w.locale)));
+        }
+        if corpse_here(w) && !suggests(w, &filters::OFFER) {
+            return Ok(Plan::Act(ActionAst::OfferHere));
         }
         let index = self.pick("offer", &filters::OFFER, answers)?;
         Ok(Plan::Act(ActionAst::Sacrifice(index)))
