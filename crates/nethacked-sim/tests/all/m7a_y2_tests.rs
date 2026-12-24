@@ -221,7 +221,7 @@ fn a_cancelled_direction_after_a_ball_of_fire_is_its_last_square() {
     // she faces east first
     act(&mut w, ActionAst::Move(Direction::East));
     let u = w.hero_coord();
-    let said = act(
+    act(
         &mut w,
         ActionAst::CastAt {
             spell_index: 0,
