@@ -157,10 +157,9 @@ impl SimulationWorld {
             return false;
         }
         // C puts the ball and the chain down before she moves
-        let Some(dragged) = self.drag_along(at, events) else {
-            return false;
+        let Some(u) = self.drag_in_flight(at, events) else {
+            return false; // C: done() does not come back
         };
-        self.put_bc_back(dragged, events);
         self.u_on_newpos(at);
         self.place_steed_with_hero();
         self.earth_sense(events);

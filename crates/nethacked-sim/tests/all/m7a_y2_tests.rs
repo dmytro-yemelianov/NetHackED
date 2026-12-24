@@ -174,3 +174,21 @@ fn the_helm_draws_no_number_for_the_furies_on_the_astral_plane() {
     );
     assert_eq!((furies(&elsewhere), furies(&on_the_plane)), (true, false));
 }
+
+// C: dothrow.c hurtle_step goes on where drag_ball returns FALSE
+#[test]
+fn the_ball_jerks_her_but_does_not_end_her_jump() {
+    let mut w = room();
+    let scroll = carry_spe(&mut w, K::SCR_PUNISHMENT, Buc::Uncursed, 0);
+    let scroll = pack_hero::index(&w, scroll);
+    act(&mut w, ActionAst::Read(scroll));
+    assert!(w.punished());
+    // the chain comes to lie over the pit at her second square
+    set_trap(&mut w, at(21, 10), TrapType::Pit);
+    grant(&mut w, Prop::Jumping);
+    act(&mut w, ActionAst::Jump);
+    let said = act(&mut w, ActionAst::Answer(Reply::Position(at(23, 10))));
+    let jerked = |l: &String| l.contains("jerked back by the iron ball");
+    assert!(said.iter().any(jerked), "{said:?}");
+    assert_eq!(w.hero_coord(), at(23, 10), "{said:?}");
+}
