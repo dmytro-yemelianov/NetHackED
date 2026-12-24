@@ -26,6 +26,7 @@ use crate::question::{TeleportAfter, TeleportStage};
 use crate::world::SimulationWorld;
 
 mod keys;
+mod replies;
 use keys::{
     asked_replies, cursor_reply, group_action, is_answer, is_prefix, is_setup, picked,
     travel_action, travel_picking, Command,
@@ -229,7 +230,7 @@ fn step(
         actual.step_player_action(action)
     });
     let mut replies = replies.iter();
-    while let Some(reply) = keys::shop_reply(actual, &mut replies) {
+    while let Some(reply) = replies::shop_reply(actual, &mut replies) {
         events.extend(actual.step_player_action(ActionAst::Answer(reply)));
     }
     while actual.hero_helpless() && actual.hero_in_play() {
