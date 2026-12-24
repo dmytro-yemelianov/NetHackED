@@ -11,7 +11,9 @@
 use std::collections::BTreeSet;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
-use nethacked_core::ActionAst;
+use nethacked_arena::DLevel;
+use nethacked_core::{ActionAst, Reply};
+use nethacked_data::MonsterSpeciesId;
 use nethacked_i18n::{Locale, Messages};
 use nethacked_types::DoorState;
 
@@ -20,6 +22,7 @@ use super::compare::compare_state;
 use super::loader::Loader;
 use super::{Draw, Trace, TraceEvent};
 use crate::events::GameEvent;
+use crate::question::{TeleportAfter, TeleportStage};
 use crate::world::SimulationWorld;
 
 mod keys;
@@ -130,7 +133,7 @@ impl Turns {
         );
         if group.iter().any(|g| is_setup(g)) {
             // C's own lines make the world; its draws and messages are not a command's
-            (*actual, self.touched) = (looked(&self.exp.world), Touched::default());
+            (*actual, self.touched) = (set_up(&self.exp.world, &group, draws), Touched::default());
             return true;
         }
         let travel = travel_action(&group, &self.exp.world).map(|a| (Command::Act(a), 0));
@@ -181,6 +184,23 @@ fn looked(world: &SimulationWorld) -> SimulationWorld {
     w
 }
 
+/// The world after a command of the driver. After `alone` only the angels stay: C tells the
+/// monsters it took away only after the next command (scripts/oracle/oraclestate.h).
+fn set_up(exp: &SimulationWorld, group: &[String], draws: Vec<Draw>) -> SimulationWorld {
+    let mut w = looked(exp);
+    if group.iter().any(|g| g == "alone") {
+        w.attach_soft_tape(draws);
+        let angel = w.species_index(MonsterSpeciesId::ANGEL);
+        for mon in w.fmon() {
+            if w.monsndx(mon) != angel {
+                w.mongone(mon, &mut Vec::new());
+            }
+        }
+        w.dmonsfree();
+    }
+    w
+}
+
 type Found = Option<(Option<u32>, DiffKind, String, Option<&'static str>)>;
 
 /// The hero's command, after C's `m` prefix when `forced`. C reads no
@@ -201,6 +221,7 @@ fn step(
             return events;
         }
         Command::Inventory => return events, // its window is the frontend's
+        Command::ToAstral => return to_astral(actual),
     };
     events.extend(if forced {
         actual.step_menu_requested(action)
@@ -214,6 +235,25 @@ fn step(
     while actual.hero_helpless() && actual.hero_in_play() {
         events.extend(actual.step_player_action(ActionAst::Wait));
     }
+    events
+}
+
+/// C's debug mode comes to the Astral Plane from the main dungeon, past the Plane of Earth
+/// (do.c goto_level, `if (!wizard)`). The engine's `goto_level` knows no debug mode: for this
+/// one command the number of the endgame's first level is that of the Astral Plane, in a dungeon
+/// that is none, so that no level passes for the Plane of Earth.
+fn to_astral(actual: &mut SimulationWorld) -> Vec<GameEvent> {
+    let top = &mut actual.dungeon.topology;
+    let (astral, earth) = (top.astral_level, top.earth_level);
+    top.earth_level = DLevel {
+        dnum: i16::MIN,
+        ..astral
+    };
+    let post = Messages::materialize_on_level(actual.locale); // flags.verbose
+    actual.schedule_goto((astral.dnum, astral.dlevel), 0, None, Some(post));
+    actual.ask_teleport(TeleportStage::Level { trycnt: 1 }, TeleportAfter::Nothing);
+    let events = actual.step_player_action(ActionAst::Answer(Reply::Quit));
+    actual.dungeon.topology.earth_level = earth;
     events
 }
 
@@ -268,6 +308,9 @@ fn play(
             stub,
         ));
     }
+    if actual.game_end().is_some() && !touched.hero {
+        return None; // C's `done` writes no state of a game that is over
+    }
     let diffs = compare_state(actual, exp, touched);
     diffs.into_iter().next().map(|d| {
         let id = d
@@ -285,7 +328,7 @@ fn play(
 /// The world follows C's lines for the driver's own commands (`mkmon`,
 /// `monset`, `hungry`). The table of keys has the moves, `F`, `m`, `G` and `g` with a
 /// direction, the shifted directions, `_` with its cursor's keys, `s`, `.`, `<`, `>`, `,`,
-/// `:`, `i`, `#` with `chat`, `force` and `untrap`, `o`, `c`, `p`, `D` with the coins alone and the item commands of
+/// `:`, `i`, `^V` to the Astral Plane, `#` with `chat`, `force`, `offer` and `untrap`, `o`, `c`, `p`, `D` with the coins alone and the item commands of
 /// `item_action`; another key stops the replay (`stopped`).
 ///
 /// # Panics

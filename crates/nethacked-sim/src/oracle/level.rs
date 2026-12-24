@@ -209,6 +209,7 @@ impl Loader {
         level.flags = level_flags(line);
         self.world.level = level;
         self.world.depth = int(&line.fields, "depth") as usize;
+        super::endgame::on_a_plane(&mut self.world, line);
         (self.sq, self.mons, self.rows) = Default::default();
         self.off.clear();
         self.world.migrating.clear();

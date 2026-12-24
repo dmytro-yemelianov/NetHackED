@@ -264,6 +264,10 @@ impl Loader {
             }
         }
         super::shop_state::apply_room_lists(&mut self.world, &line.fields);
+        super::endgame::hero_in_bubble(&mut self.world);
+        if int(&line.fields, "uhave") & 1 != 0 {
+            self.world.attack.made_amulet = true; // C: mkobj.c mksobj made the one she has
+        }
         if line.fields.contains_key("moves") {
             sync_corpse_ages(&mut self.world);
         }

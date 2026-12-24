@@ -3,10 +3,12 @@
 //! (scripts/oracle/oraclestate.h `orc_endgame`).
 
 use nethacked_dungeon::Bubble;
+use nethacked_types::BranchId;
 use serde_json::Value;
 
 use super::loader::int;
 use super::state::StateLine;
+use crate::mkmaze::bubbles::squares_of;
 use crate::world::SimulationWorld;
 
 /// `level endgame`: the tune, `u.uevent`, `u.udg_cnt`, `u.ublesscnt` and the
@@ -25,6 +27,35 @@ pub(super) fn endgame_line(w: &mut SimulationWorld, line: &StateLine) {
     w.plight.udg_cnt = n("udg_cnt") as u32;
     w.divine_state.prayer_timeout = n("ublesscnt") as u32;
     w.conducts.pets = n("pets") as u32;
+}
+
+/// `level begin` of a Plane: the hero is there, and not on a level of the main dungeon as the
+/// other levels of a trace are.
+pub(super) fn on_a_plane(w: &mut SimulationWorld, begin: &StateLine) {
+    let (dnum, dlevel) = (int(&begin.fields, "dnum"), int(&begin.fields, "dlevel"));
+    let endgame = i64::from(w.dungeon.topology.astral_level.dnum);
+    if endgame != 0 && dnum == endgame {
+        w.current_branch = BranchId::ElementalPlanes;
+        w.depth = dlevel as usize;
+        // C: mkmaze.c fixup_special; no line of these traces tells it
+        w.level.flags.hero_memory = !(w.is_waterlevel() || w.is_airlevel());
+    }
+}
+
+/// C's static `hero_bubble` of the last `movebubbles`: the bubble she stands in, the last of
+/// them that it walked where they overlap.
+// C: mkmaze.c movebubbles
+pub(super) fn hero_in_bubble(w: &mut SimulationWorld) {
+    if !w.is_waterlevel() {
+        return;
+    }
+    let at = w.hero_coord();
+    let holds = |b: &Bubble| squares_of(b).contains(&(at.x as i32, at.y as i32));
+    let bubbles = &w.level.bubbles;
+    w.water.hero_bubble = match w.water.up {
+        true => bubbles.iter().rposition(holds),
+        false => bubbles.iter().position(holds),
+    };
 }
 
 /// `level bubbles`: `svb.bbubbles` in list order, each `[x, y, dx, dy, width,

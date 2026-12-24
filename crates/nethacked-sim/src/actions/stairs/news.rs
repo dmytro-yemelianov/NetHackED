@@ -25,6 +25,10 @@ impl SimulationWorld {
         falling: bool,
         events: &mut Vec<GameEvent>,
     ) {
+        // each `u_on_newpos` on the way here, that of a bubble which took her along too, set
+        // `u.ux0`: C's `u.uz0` was still the level she left
+        self.plight.set_u0(self.hero_coord());
+        self.newsym_monsters_in_view(); // docrt
         self.maybe_lvltport_feedback(events);
         self.deliver_splev_message(events); // a special level's own
         self.enters_gehennom(left, events);
