@@ -1,4 +1,5 @@
 ; moon-midnight-undead: the undead hit twice as hard at midnight
+@want @hitmu mhitu\.c:1191\nrng d\([1-9],[0-9]+\)=\d+ @hitmu mhitu\.c:1193
 @turns
 @magic
 @now 2026-12-13T00:30

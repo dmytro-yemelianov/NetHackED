@@ -1,4 +1,5 @@
 ; field-wish-again: the debug mode offers the earlier wishes
+@want ^menu uncursed long sword.*^cmd pick a.*^msg d - a long sword
 @turns
 @magic
 yn-default n

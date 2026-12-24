@@ -1,4 +1,5 @@
 ; field-potion-control: a blessed potion of polymorph for a hero with control
+@want feel a little strange.*turn into a newt.*@peffect_polymorph
 @turns
 @magic
 yn-default n

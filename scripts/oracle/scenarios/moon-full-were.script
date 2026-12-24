@@ -1,4 +1,5 @@
 ; moon-full-were: werecreatures change at full moon by night
+@want @were_change were\.c:41.*summons help
 @turns
 @magic
 @now 2026-11-24T23:00
