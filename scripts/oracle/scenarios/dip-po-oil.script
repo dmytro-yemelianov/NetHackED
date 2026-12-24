@@ -1,0 +1,18 @@
+; dip-po-oil: a potion of oil
+@turns
+@magic
+@want change|nothing|Nothing|form| - |shudder
+@runs 5
+@retry 30
+yn-default n
+setup
+identify
+probe
+log on
+key #
+ext dip
+yn a
+yn b
+repeat 2 key s
+log off
+probe

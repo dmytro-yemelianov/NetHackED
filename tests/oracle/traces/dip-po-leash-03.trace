@@ -1,0 +1,237 @@
+# scenario: dip-po-leash-03
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 14
+# Dx: 16
+# Co: 18
+# In: 8
+# Wi: 8
+# Ch: 11
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: dip-po-leash.lua
+# debug_flags: mongen=on hunger=off
+# seed: 1098856859
+# now: 1797163200
+# end-St: 14
+# end-Dx: 16
+# end-Co: 18
+# end-In: 8
+# end-Wi: 8
+# end-Ch: 11
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 4
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 98:99 99:98 100:97 147:149 149:147 159:160 160:159 166:172 167:169 168:171 169:168 171:167 172:166 173:197 174:200 175:189 176:175 177:181 178:177 179:190 180:193 181:174 182:179 183:185 185:194 186:176 187:180 189:192 190:195 191:183 192:173 193:186 194:199 195:187 196:182 197:196 198:178 199:191 200:198 201:206 202:205 204:211 205:210 206:202 207:201 208:209 209:207 210:204 211:208 297:299 298:301 299:306 300:318 301:311 302:310 303:304 304:297 305:307 306:319 307:298 308:312 309:314 310:316 311:320 312:321 313:308 314:317 315:302 316:313 317:315 318:305 319:300 320:303 321:309 323:353 324:344 325:348 326:337 327:329 329:357 330:347 331:343 332:346 333:336 334:326 335:334 336:324 337:351 338:358 339:345 340:349 342:323 343:335 344:330 345:354 346:332 347:327 348:339 349:340 350:363 351:352 352:362 353:342 354:331 355:360 356:355 357:359 358:361 359:356 360:333 361:325 362:350 363:338 366:376 367:380 368:386 369:397 370:371 371:378 372:369 373:405 374:398 375:394 376:382 377:401 378:389 379:395 380:385 381:377 382:396 383:366 384:379 385:373 386:403 387:384 388:374 389:399 390:402 391:375 392:381 393:388 394:368 395:372 396:390 397:367 398:370 399:392 400:406 401:387 402:393 403:404 404:383 405:400 406:391 411:426 412:430 413:427 414:420 415:423 416:434 417:429 418:412 419:418 420:428 421:417 422:436 423:424 424:416 425:415 426:413 427:419 428:414 429:421 430:433 431:437 432:422 433:425 434:411 435:431 436:435 437:432 448:443 457:445 479:480 480:479
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=14 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=127 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=60 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=8 wis=8 dex=16 con=18 cha=11 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[14,8,8,16,18,11] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 pack=[{"o_id":125,"otyp":236,"quan":1,"spe":0,"corpsenm":0,"owt":12,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97},{"o_id":126,"otyp":316,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":98}]
+cmd key #
+cmd ext dip
+ask What do you want to dip? [ab or ?*]
+cmd yn a
+ask What do you want to dip an uncursed leash into? [b or ?*]
+cmd yn b
+rng rn2(100)=83 @obj_resists zap.c:1470
+rng rnd(1000)=424 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(2)=1 @blessorcurse mkobj.c:1846
+rng rn2(100)=85 @obj_resists zap.c:1470
+rng rnd(1000)=782 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(2)=0 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @rndmonst_adj makemon.c:1716
+rng rn2(5)=3 @rndmonst_adj makemon.c:1716
+rng rn2(8)=6 @rndmonst_adj makemon.c:1716
+rng rn2(10)=4 @rndmonst_adj makemon.c:1716
+rng rn2(12)=1 @rndmonst_adj makemon.c:1716
+rng rn2(13)=3 @rndmonst_adj makemon.c:1716
+rng rn2(18)=4 @rndmonst_adj makemon.c:1716
+rng rn2(19)=0 @rndmonst_adj makemon.c:1716
+rng rn2(20)=4 @rndmonst_adj makemon.c:1716
+rng rn2(21)=5 @rndmonst_adj makemon.c:1716
+rng rn2(22)=20 @rndmonst_adj makemon.c:1716
+rng rn2(24)=14 @rndmonst_adj makemon.c:1716
+rng rn2(26)=9 @rndmonst_adj makemon.c:1716
+rng rn2(28)=26 @rndmonst_adj makemon.c:1716
+rng rn2(29)=19 @rndmonst_adj makemon.c:1716
+rng rn2(31)=3 @rndmonst_adj makemon.c:1716
+rng rn2(33)=2 @rndmonst_adj makemon.c:1716
+rng rn2(35)=11 @rndmonst_adj makemon.c:1716
+rng rn2(36)=28 @rndmonst_adj makemon.c:1716
+rng rn2(38)=13 @rndmonst_adj makemon.c:1716
+rng rn2(39)=35 @rndmonst_adj makemon.c:1716
+rng rn2(40)=22 @rndmonst_adj makemon.c:1716
+rng rn2(41)=21 @rndmonst_adj makemon.c:1716
+rng rn2(43)=6 @rndmonst_adj makemon.c:1716
+rng rn2(45)=16 @rndmonst_adj makemon.c:1716
+rng rn2(47)=6 @rndmonst_adj makemon.c:1716
+rng rn2(48)=22 @rndmonst_adj makemon.c:1716
+rng rn2(49)=14 @rndmonst_adj makemon.c:1716
+rng rn2(51)=6 @rndmonst_adj makemon.c:1716
+rng rn2(52)=30 @rndmonst_adj makemon.c:1716
+rng rn2(54)=1 @rndmonst_adj makemon.c:1716
+rng rn2(57)=31 @rndmonst_adj makemon.c:1716
+rng rn2(59)=45 @rndmonst_adj makemon.c:1716
+rng rn2(60)=45 @rndmonst_adj makemon.c:1716
+rng rn2(62)=47 @rndmonst_adj makemon.c:1716
+rng rn2(64)=51 @rndmonst_adj makemon.c:1716
+rng rn2(65)=48 @rndmonst_adj makemon.c:1716
+rng rn2(66)=18 @rndmonst_adj makemon.c:1716
+rng rn2(68)=7 @rndmonst_adj makemon.c:1716
+rng rn2(70)=38 @rndmonst_adj makemon.c:1716
+rng rn2(72)=10 @rndmonst_adj makemon.c:1716
+rng rn2(73)=14 @rndmonst_adj makemon.c:1716
+rng rn2(74)=39 @rndmonst_adj makemon.c:1716
+rng rn2(75)=50 @rndmonst_adj makemon.c:1716
+rng rn2(76)=0 @rndmonst_adj makemon.c:1716
+rng rn2(78)=70 @rndmonst_adj makemon.c:1716
+rng rn2(79)=64 @rndmonst_adj makemon.c:1716
+rng rn2(80)=54 @rndmonst_adj makemon.c:1716
+rng rn2(82)=4 @rndmonst_adj makemon.c:1716
+rng rn2(83)=19 @rndmonst_adj makemon.c:1716
+rng rn2(84)=80 @rndmonst_adj makemon.c:1716
+rng rn2(86)=61 @rndmonst_adj makemon.c:1716
+rng rn2(88)=7 @rndmonst_adj makemon.c:1716
+rng rn2(89)=13 @rndmonst_adj makemon.c:1716
+rng rn2(90)=27 @rndmonst_adj makemon.c:1716
+rng rn2(92)=36 @rndmonst_adj makemon.c:1716
+rng rn2(94)=73 @rndmonst_adj makemon.c:1716
+rng rn2(96)=20 @rndmonst_adj makemon.c:1716
+rng rn2(97)=43 @rndmonst_adj makemon.c:1716
+rng rn2(98)=73 @rndmonst_adj makemon.c:1716
+rng rn2(100)=15 @rndmonst_adj makemon.c:1716
+rng rn2(103)=72 @rndmonst_adj makemon.c:1716
+rng rn2(107)=88 @rndmonst_adj makemon.c:1716
+rng rn2(109)=16 @rndmonst_adj makemon.c:1716
+rng rn2(111)=67 @rndmonst_adj makemon.c:1716
+rng rn2(112)=90 @rndmonst_adj makemon.c:1716
+rng rn2(114)=110 @rndmonst_adj makemon.c:1716
+rng rn2(116)=17 @rndmonst_adj makemon.c:1716
+rng rn2(117)=92 @rndmonst_adj makemon.c:1716
+rng rn2(118)=47 @rndmonst_adj makemon.c:1716
+rng rn2(119)=31 @rndmonst_adj makemon.c:1716
+rng rn2(122)=32 @rndmonst_adj makemon.c:1716
+rng rn2(123)=82 @rndmonst_adj makemon.c:1716
+rng rn2(124)=118 @rndmonst_adj makemon.c:1716
+rng rn2(125)=40 @rndmonst_adj makemon.c:1716
+rng rn2(126)=57 @rndmonst_adj makemon.c:1716
+rng rn2(128)=12 @rndmonst_adj makemon.c:1716
+rng rn2(129)=81 @rndmonst_adj makemon.c:1716
+rng rn2(130)=101 @rndmonst_adj makemon.c:1716
+rng rn2(131)=84 @rndmonst_adj makemon.c:1716
+rng rn2(132)=103 @rndmonst_adj makemon.c:1716
+rng rn2(133)=11 @rndmonst_adj makemon.c:1716
+rng rn2(134)=84 @rndmonst_adj makemon.c:1716
+rng rn2(135)=96 @rndmonst_adj makemon.c:1716
+rng rn2(136)=64 @rndmonst_adj makemon.c:1716
+rng rn2(137)=12 @rndmonst_adj makemon.c:1716
+rng rn2(138)=116 @rndmonst_adj makemon.c:1716
+rng rn2(139)=78 @rndmonst_adj makemon.c:1716
+rng rn2(140)=103 @rndmonst_adj makemon.c:1716
+rng rn2(141)=66 @rndmonst_adj makemon.c:1716
+rng rn2(142)=44 @rndmonst_adj makemon.c:1716
+rng rn2(143)=42 @rndmonst_adj makemon.c:1716
+rng rn2(145)=2 @rndmonst_adj makemon.c:1716
+rng rn2(147)=16 @rndmonst_adj makemon.c:1716
+rng rn2(148)=11 @rndmonst_adj makemon.c:1716
+rng rn2(151)=112 @rndmonst_adj makemon.c:1716
+rng rn2(153)=23 @rndmonst_adj makemon.c:1716
+rng rn2(155)=16 @rndmonst_adj makemon.c:1716
+rng rn2(156)=136 @rndmonst_adj makemon.c:1716
+rng rn2(157)=17 @rndmonst_adj makemon.c:1716
+rng rn2(158)=141 @rndmonst_adj makemon.c:1716
+rng rn2(160)=70 @rndmonst_adj makemon.c:1716
+rng rn2(161)=52 @rndmonst_adj makemon.c:1716
+rng rn2(163)=26 @rndmonst_adj makemon.c:1716
+rng rn2(164)=21 @rndmonst_adj makemon.c:1716
+rng rn2(166)=123 @rndmonst_adj makemon.c:1716
+rng rn2(169)=105 @rndmonst_adj makemon.c:1716
+rng rn2(171)=71 @rndmonst_adj makemon.c:1716
+rng rn2(172)=35 @rndmonst_adj makemon.c:1716
+rng rn2(173)=91 @rndmonst_adj makemon.c:1716
+rng rn2(174)=56 @rndmonst_adj makemon.c:1716
+rng rn2(175)=99 @rndmonst_adj makemon.c:1716
+rng rn2(176)=62 @rndmonst_adj makemon.c:1716
+rng rn2(177)=48 @rndmonst_adj makemon.c:1716
+rng rn2(178)=24 @rndmonst_adj makemon.c:1716
+rng rn2(179)=139 @rndmonst_adj makemon.c:1716
+rng rn2(180)=74 @rndmonst_adj makemon.c:1716
+rng rn2(181)=105 @rndmonst_adj makemon.c:1716
+rng rn2(182)=44 @rndmonst_adj makemon.c:1716
+rng rn2(183)=172 @rndmonst_adj makemon.c:1716
+rng rn2(185)=115 @rndmonst_adj makemon.c:1716
+rng rn2(187)=78 @rndmonst_adj makemon.c:1716
+rng rn2(189)=38 @rndmonst_adj makemon.c:1716
+rng rn2(191)=165 @rndmonst_adj makemon.c:1716
+rng rn2(192)=98 @rndmonst_adj makemon.c:1716
+rng rn2(193)=144 @rndmonst_adj makemon.c:1716
+rng rn2(194)=96 @rndmonst_adj makemon.c:1716
+rng rn2(195)=52 @rndmonst_adj makemon.c:1716
+rng rn2(196)=118 @rndmonst_adj makemon.c:1716
+rng rn2(201)=17 @rndmonst_adj makemon.c:1716
+rng rn2(203)=106 @rndmonst_adj makemon.c:1716
+rng rn2(204)=166 @rndmonst_adj makemon.c:1716
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+rng rn2(2)=0 @mksobj mkobj.c:1222
+rng rn2(100)=37 @obj_resists zap.c:1470
+rng rnd(1000)=462 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(100)=93 @obj_resists zap.c:1470
+msg a - a looking glass.
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=39 @moveloop_core allmain.c:360
+hero moves=2 ident=132 track={"cnt":1,"pnt":1,"sq":[[10,5]]} pack=[{"o_id":130,"otyp":230,"quan":1,"spe":0,"corpsenm":-1,"owt":13,"known":1,"dknown":1,"age":1,"invlet":97}]
+cmd key s
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=78 @moveloop_core allmain.c:360
+hero moves=3 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]}
+cmd key s
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(88)=35 @moveloop_core allmain.c:360
+hero moves=4 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]}
