@@ -1,8 +1,6 @@
 //! The host's local time, which a frontend gives the session at its start:
-//! C's night, moon and Friday the 13th. The engine reads no clock.
-
-use std::process::Command;
-use std::time::{SystemTime, UNIX_EPOCH};
+//! C's night, moon and Friday the 13th. The engine reads no clock. In the
+//! browser the page reads it (`startClockJson`): there is none to read here.
 
 use crate::session::AgentSession;
 
@@ -11,23 +9,26 @@ use crate::session::AgentSession;
 /// asked, UTC. A harness fixes it with `NETHACKED_TIME`, the same seconds: a
 /// test of a whole program must not change with the moon.
 // C: calendar.c getlt
+#[cfg(not(target_arch = "wasm32"))]
 pub fn local_now() -> i64 {
     let fixed = std::env::var("NETHACKED_TIME").ok();
     if let Some(at) = fixed.and_then(|t| t.parse().ok()) {
         return at;
     }
-    let since = SystemTime::now().duration_since(UNIX_EPOCH);
+    let since = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
     let utc = since.map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0));
     utc + zone_offset()
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn zone_offset() -> i64 {
-    let out = Command::new("date").arg("+%z").output().ok();
+    let out = std::process::Command::new("date").arg("+%z").output().ok();
     let text = out.map(|o| String::from_utf8_lossy(&o.stdout).into_owned());
     text.and_then(|t| offset_of(t.trim())).unwrap_or(0)
 }
 
 /// The seconds of `+hhmm` or `-hhmm`.
+#[cfg(not(target_arch = "wasm32"))]
 fn offset_of(text: &str) -> Option<i64> {
     let (sign, digits) = match text.split_at_checked(1)? {
         ("+", rest) => (1, rest),
@@ -43,16 +44,23 @@ fn offset_of(text: &str) -> Option<i64> {
 
 impl AgentSession {
     /// Starts the session's clock at the host's time: the lines it says.
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn start_host_clock(&mut self) -> Vec<String> {
         self.start_clock(local_now())
     }
 
-    /// A new game for a running client keeps its dev mode, and reads the
-    /// host's clock where the old one did.
+    /// A new game for a running client keeps its dev mode, and starts its
+    /// clock where the old one had: at the host's time, or in the browser at
+    /// the time the page gave the old one.
     pub(crate) fn replacing(mut self, old: &Self) -> Self {
         self.set_dev(old.dev());
-        if old.world().clock.now.is_some() {
-            self.start_host_clock();
+        if let Some(at) = old.world().clock.now {
+            #[cfg(not(target_arch = "wasm32"))]
+            let at = {
+                let _ = at;
+                local_now()
+            };
+            self.start_clock(at);
         }
         self
     }

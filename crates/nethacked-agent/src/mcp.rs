@@ -358,6 +358,7 @@ fn call_tool(session: &mut AgentSession, name: &str, args: &Value) -> Result<Str
 pub fn run_mcp_server(seed: u64) -> std::io::Result<()> {
     let mut session = AgentSession::new(seed).map_err(std::io::Error::other)?;
     session.set_dev(crate::stage::dev_from_env());
+    #[cfg(not(target_arch = "wasm32"))]
     session.start_host_clock();
     let stdin = std::io::stdin();
     crate::stdio::serve_lines(stdin.lock(), std::io::stdout(), |line| {
