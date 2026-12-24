@@ -67,12 +67,18 @@ The game itself is the Rust engine compiled to WebAssembly, so nothing runs on a
 | `E` | Engrave. Type the text and press Enter |
 | `o` `c` | Open or close a door |
 | `M-d` `M-f` `M-u` `M-s` `Ctrl+T` | Dip, force a lock, untrap, sit, teleport |
+| `M-l` or `#loot` | Loot a box or a bag |
 | `p` `M-p` | Pay, pray |
 | `S` | Save and quit |
+| `#` | A command by its name |
 | `?` | Help |
 | `Esc` | Cancel a prompt |
 
 `M-` is Alt: `M-p` is Alt and `p`.
+
+The game can be won: the way down leads through Gehennom to the Amulet of Yendor, the way up through the Elemental Planes to your god's altar on the Astral Plane. Instruments, candles and the Bell are applied (`a`), books are read (`r`), and the Amulet is offered with `M-o`.
+
+The [handbook](https://nethacked.yemelianov.dev/handbook/) (also [in Ukrainian](https://nethacked.yemelianov.dev/handbook/?lang=uk)) has the items, monsters, levels and a shop price calculator. It is all spoilers; the game page links to it.
 
 When several messages arrive in one turn, they are shown one line at a time with `--More--`. Press any key to see the next one.
 

@@ -4273,6 +4273,260 @@ rng d(1,4)=2 @hitmu mhitu.c:1191
 msg The quantum mechanic hits!
 rng rn2(10)=7 @mhitm_mgc_atk_negated uhitm.c:87
 msg Your position suddenly seems very uncertain!
-rng rn2(3)=0 @scrolltele teleport.c:865
-msg You feel disoriented for a moment.
-ask Override?
+msg A mysterious force prevents you from teleporting!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(100)=0 @cuss wizard.c:878
+msg It casts aspersions on your ancestry.
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=0 @dochug monmove.c:984
+rng rn2(100)=17 @cuss wizard.c:878
+rng rn2(3)=1 @nhl_rn2 nhlua.c:930
+rng rn2(2)=0 @nhl_rn2 nhlua.c:930
+rng rn2(27)=1 @com_pager_core questpgr.c:566
+msg "Come here often?"
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(1)=0 @m_move monmove.c:1970
+rng rn2(2)=0 @m_move monmove.c:1970
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(1)=0 @m_move monmove.c:1970
+rng rn2(2)=1 @m_move monmove.c:1970
+rng rn2(3)=2 @m_move monmove.c:1970
+rng rn2(4)=2 @m_move monmove.c:1970
+rng rn2(5)=3 @m_move monmove.c:1970
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(1)=0 @m_move monmove.c:1970
+rng rn2(2)=1 @m_move monmove.c:1970
+rng rn2(3)=0 @m_move monmove.c:1970
+rng rn2(4)=0 @m_move monmove.c:1970
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(1)=0 @m_move monmove.c:1970
+rng rn2(2)=0 @m_move monmove.c:1970
+rng rn2(3)=1 @m_move monmove.c:1970
+rng rn2(4)=0 @m_move monmove.c:1970
+rng rn2(5)=0 @m_move monmove.c:1970
+rng rn2(6)=3 @m_move monmove.c:1970
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(1)=0 @m_move monmove.c:1970
+rng rn2(2)=1 @m_move monmove.c:1970
+rng rn2(3)=1 @m_move monmove.c:1970
+rng rn2(4)=1 @m_move monmove.c:1970
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(3)=0 @m_move monmove.c:1871
+rng rn2(1)=0 @m_move monmove.c:1970
+rng rn2(2)=1 @m_move monmove.c:1970
+rng rn2(3)=0 @m_move monmove.c:1970
+rng rn2(4)=3 @m_move monmove.c:1970
+rng rn2(5)=2 @m_move monmove.c:1970
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(3)=2 @m_move monmove.c:1871
+rng rn2(1)=0 @m_move monmove.c:1970
+rng rn2(2)=1 @m_move monmove.c:1970
+rng rn2(3)=1 @m_move monmove.c:1970
+rng rn2(4)=2 @m_move monmove.c:1970
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(3)=0 @pri_move priest.c:194
+rng rn2(3)=1 @pri_move priest.c:195
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=12 @regen_hp allmain.c:662
+rng rn2(200)=164 @dosounds sounds.c:330
+rng rn2(79)=63 @moveloop_core allmain.c:360
+level endgame tune=GFBAF uheard=0 uopened=0 ascended=0 alignbase=0,0 ugangr=0 ublesscnt=298 udg_cnt=0 invpos=0,0 gehennom=0 pets=0 conflict=0
+mon 837 x=25 mux=48 muy=16 mtrack=[[26,11],[0,0],[0,0],[0,0]]
+mon 810 x=39 y=7 mux=48 muy=16 mtrack=[[40,8],[0,0],[0,0],[0,0]]
+mon 761 x=40 mux=48 muy=16 movement=24 mtrack=[[41,2],[0,0],[0,0],[0,0]]
+mon 731 x=43 mux=48 muy=16 mtrack=[[44,11],[0,0],[0,0],[0,0]] weapon_check=1
+mon 679 x=24 mux=48 muy=16 mtrack=[[25,8],[0,0],[0,0],[0,0]]
+mon 123 y=16 mspec_used=1 mstrategy=16777217 mgoal=[48,16]
+mon 675 x=70 mux=48 muy=16 movement=0 mtrack=[[71,8],[0,0],[0,0],[0,0]]
+mon 673 x=35 mux=48 muy=16 mtrack=[[34,2],[0,0],[0,0],[0,0]]
+mon 672 x=59 mux=48 muy=16 mtrack=[[60,15],[0,0],[0,0],[0,0]]
+mon 671 mux=48 muy=16 movement=12 mtrack=[[44,16],[43,17],[0,0],[0,0]] misc_worn_check=0
+mon 670 x=64 mux=48 muy=16 movement=24 mtrack=[[65,9],[0,0],[0,0],[0,0]] misc_worn_check=0
+mon 668 mux=48 muy=16 mtrack=[[51,8],[50,9],[0,0],[0,0]] misc_worn_check=0
+mon 666 y=17 mux=48 muy=16 movement=0 mtrack=[[31,16],[0,0],[0,0],[0,0]]
+mon 664 x=9 mux=48 muy=16 movement=0 mtrack=[[10,8],[0,0],[0,0],[0,0]]
+mon 659 movement=12
+mon 651 x=67 mux=48 muy=16 mtrack=[[66,14],[0,0],[0,0],[0,0]]
+mon 645 movement=12
+mon 641 y=13 mux=48 muy=16 mtrack=[[64,14],[0,0],[0,0],[0,0]]
+mon 635 x=65 y=7 mux=48 muy=16 mtrack=[[66,6],[0,0],[0,0],[0,0]]
+mon 629 x=64 y=7 mux=48 muy=16 mtrack=[[65,6],[0,0],[0,0],[0,0]]
+mon 623 x=65 mux=48 muy=16 mtrack=[[64,6],[0,0],[0,0],[0,0]]
+mon 613 x=64 y=11 mux=48 muy=16 mtrack=[[65,12],[0,0],[0,0],[0,0]]
+mon 605 x=63 y=11 mux=48 muy=16 mtrack=[[64,12],[0,0],[0,0],[0,0]]
+mon 594 x=64 mux=48 muy=16 mtrack=[[63,12],[0,0],[0,0],[0,0]]
+mon 585 y=9 mux=48 muy=16 mtrack=[[65,8],[0,0],[0,0],[0,0]]
+mon 576 x=63 y=9 mux=48 muy=16 mtrack=[[64,8],[0,0],[0,0],[0,0]]
+mon 571 x=64 mux=48 muy=16 mtrack=[[63,8],[0,0],[0,0],[0,0]]
+mon 565 movement=12
+mon 559 y=8 mux=48 muy=16 mtrack=[[46,9],[0,0],[0,0],[0,0]]
+mon 553 y=8 mux=48 muy=16 mtrack=[[45,9],[0,0],[0,0],[0,0]]
+mon 550 mux=48 muy=16
+mon 544 y=8 mux=48 muy=16 mtrack=[[35,9],[0,0],[0,0],[0,0]]
+mon 537 x=35 mux=48 muy=16 mtrack=[[34,9],[0,0],[0,0],[0,0]]
+mon 529 x=46 y=9 mux=48 muy=16 mtrack=[[45,10],[0,0],[0,0],[0,0]]
+mon 520 x=45 mux=48 muy=16 mtrack=[[44,10],[0,0],[0,0],[0,0]] weapon_check=1
+mon 512 x=44 mux=48 muy=16 mtrack=[[43,10],[0,0],[0,0],[0,0]] weapon_check=1
+mon 501 x=38 y=11 mux=48 muy=16 mtrack=[[37,10],[0,0],[0,0],[0,0]]
+mon 488 x=37 y=11 mux=48 muy=16 mtrack=[[36,10],[0,0],[0,0],[0,0]]
+mon 479 x=36 y=11 mux=48 muy=16 mtrack=[[35,10],[0,0],[0,0],[0,0]]
+mon 474 x=15 y=13 mux=48 muy=16 movement=0 mtrack=[[16,14],[0,0],[0,0],[0,0]]
+mon 469 x=16 mux=48 muy=16 mtrack=[[15,14],[0,0],[0,0],[0,0]]
+mon 463 x=13 mux=48 muy=16 mtrack=[[14,14],[0,0],[0,0],[0,0]]
+mon 460 y=7 mux=48 muy=16 mtrack=[[16,6],[0,0],[0,0],[0,0]]
+mon 454 y=7 mux=48 muy=16 mtrack=[[15,6],[0,0],[0,0],[0,0]]
+mon 447 movement=12
+mon 441 x=16 y=11 mux=48 muy=16 mtrack=[[17,12],[0,0],[0,0],[0,0]]
+mon 432 x=15 y=11 mux=48 muy=16 mtrack=[[16,12],[0,0],[0,0],[0,0]]
+mon 424 x=16 y=13 mux=48 muy=16 mtrack=[[15,12],[0,0],[0,0],[0,0]]
+mon 417 x=18 y=9 mux=48 muy=16 mtrack=[[17,8],[0,0],[0,0],[0,0]]
+mon 408 x=17 y=9 mux=48 muy=16 mtrack=[[16,8],[0,0],[0,0],[0,0]]
+mon 395 y=9 mux=48 muy=16 mtrack=[[15,8],[0,0],[0,0],[0,0]]
+mon 391 y=11 mux=48 muy=16 mtrack=[[54,10],[0,0],[0,0],[0,0]]
+mon 384 x=56 mux=48 muy=16 movement=0 mtrack=[[57,11],[0,0],[0,0],[0,0]]
+mon 378 y=9 mux=48 muy=16 mtrack=[[57,10],[0,0],[0,0],[0,0]]
+mon 368 x=57 y=12 mux=48 muy=16 mtrack=[[58,11],[0,0],[0,0],[0,0]]
+mon 360 x=57 mux=48 muy=16 mtrack=[[58,10],[0,0],[0,0],[0,0]]
+mon 350 y=10 mux=48 muy=16 mtrack=[[58,9],[0,0],[0,0],[0,0]]
+mon 341 x=58 y=9 mux=48 muy=16 mtrack=[[59,10],[0,0],[0,0],[0,0]]
+mon 337 x=41 mux=48 muy=16 mtrack=[[40,15],[0,0],[0,0],[0,0]]
+mon 331 y=15 mux=48 muy=16 mtrack=[[40,14],[0,0],[0,0],[0,0]]
+mon 326 x=40 mux=48 muy=16 mtrack=[[41,14],[0,0],[0,0],[0,0]]
+mon 319 x=38 y=15 mux=48 muy=16 mtrack=[[39,14],[0,0],[0,0],[0,0]]
+mon 310 y=14 mux=48 muy=16 mtrack=[[41,13],[0,0],[0,0],[0,0]] weapon_check=1
+mon 302 x=41 mux=48 muy=16 mtrack=[[40,13],[0,0],[0,0],[0,0]] weapon_check=1
+mon 291 x=38 y=14 mux=48 muy=16 mtrack=[[39,13],[0,0],[0,0],[0,0]]
+mon 287 y=9 mux=48 muy=16 mtrack=[[26,10],[0,0],[0,0],[0,0]]
+mon 283 movement=12
+mon 278 x=24 y=9 mux=48 muy=16 mtrack=[[23,10],[0,0],[0,0],[0,0]]
+mon 268 x=23 y=12 mux=48 muy=16 mtrack=[[22,11],[0,0],[0,0],[0,0]]
+mon 256 x=23 y=9 mux=48 muy=16 mtrack=[[22,10],[0,0],[0,0],[0,0]]
+mon 249 x=23 y=8 mux=48 muy=16 mtrack=[[22,9],[0,0],[0,0],[0,0]]
+mon 238 x=22 y=9 mux=48 muy=16 mtrack=[[21,10],[0,0],[0,0],[0,0]]
+mon 228 y=10 mux=48 muy=16 movement=12
+mon 219 x=40 y=6 mux=48 muy=16
+mon 203 mux=48 muy=16
+mon 202 mux=48 muy=16
+mon 197 mux=48 muy=16 mhp=92 mhpmax=92 m_lev=21 minvent=[{"o_id":199,"otyp":156,"quan":1,"spe":0,"corpsenm":-1,"owt":100,"oerodeproof":1,"dknown":1,"age":1,"owornmask":8},{"o_id":198,"otyp":74,"quan":1,"spe":3,"corpsenm":-1,"owt":36,"blessed":1,"oerodeproof":1,"age":1}]
+mon 196 mux=48 muy=16
+mon 188 x=58 y=17 mux=48 muy=16 mtrack=[[59,18],[0,0],[0,0],[0,0]]
+mon 183 x=52 y=17 mux=48 muy=16 mtrack=[[53,18],[0,0],[0,0],[0,0]] weapon_check=1
+mon 180 movement=12
+mon 172 movement=12
+mon 169 x=58 y=18 mux=48 muy=16 mtrack=[[59,19],[0,0],[0,0],[0,0]]
+mon 165 x=52 mux=48 muy=16 mtrack=[[51,15],[0,0],[0,0],[0,0]] weapon_check=1
+mon 158 movement=12
+mon 152 y=16 mux=48 muy=16 movement=0 mtrack=[[33,15],[0,0],[0,0],[0,0]]
+mon 144 x=20 y=18 mux=48 muy=16 movement=0 mtrack=[[21,19],[0,0],[0,0],[0,0]]
+mon 134 x=35 y=18 mux=48 muy=16 movement=0 mtrack=[[34,17],[0,0],[0,0],[0,0]]
+mon 130 x=33 y=15 mux=48 muy=16 mtrack=[[32,16],[0,0],[0,0],[0,0]]
+mon 126 y=16 mux=48 muy=16 mtrack=[[20,17],[0,0],[0,0],[0,0]]
+hero hp=8952 moves=3 props=[[2,0,0,352321536],[13,0,0,1]] track={"cnt":2,"pnt":2,"sq":[[48,16],[48,16]]}

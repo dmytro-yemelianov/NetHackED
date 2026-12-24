@@ -37,6 +37,7 @@ fn the_traces_of_the_end_agree_whole() {
         ("end-up-potion", 2),
         ("end-portal-air", 2),
         ("end-portal-earth", 2),
+        ("end-portal-water", 2),
         ("end-portal-fire", 2),
         ("end-astral-worthy", 2),
         ("end-astral-worthy-pet", 2),
@@ -85,7 +86,6 @@ fn the_other_traces_of_the_end_stop_at_a_named_call() {
             Some("desecrate_altar"),
             "at godvoice pray.c:1425",
         ),
-        ("end-portal-water", 1, None, "C: no draw left"),
     ] {
         let r = replay(name);
         let d = r.difference.as_ref().expect(name);

@@ -6,6 +6,7 @@
 @reseed
 @cap 2000
 @timeout 60
+@nowizard
 yn-default n
 setup
 line nothing

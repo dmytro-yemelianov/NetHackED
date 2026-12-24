@@ -271,15 +271,6 @@ impl TryGeography<Error> for Port {
             }
         })
     }
-    fn break_door(&mut self, coord: Coord) -> Result<(), Error> {
-        self.enter("geography.break_door")?;
-        self.state
-            .borrow_mut()
-            .level
-            .get_tile_mut(coord)
-            .break_door();
-        Ok(())
-    }
     fn freeze_pool(&mut self, coord: Coord) -> Result<(), Error> {
         self.enter("geography.freeze_pool")?;
         self.state

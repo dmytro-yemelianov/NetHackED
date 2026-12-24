@@ -67,7 +67,7 @@ Anything else makes that file read-only in form mode, and the user edits it as r
 | Target | Content | Built by | Deployed by |
 |---|---|---|---|
 | GitHub Pages (`dmytro-yemelianov.github.io/NetHackED/`) | the whole `web/` directory | `scripts/build-web.sh --release` | `.github/workflows/pages.yml`: builds on every PR, deploys on `main` |
-| Cloudflare (`nethacked.yemelianov.dev`) | `web/play/`, `pkg/` and `packs/` only | `scripts/build-cf.sh` | `cd deploy/cloudflare && npx wrangler deploy` |
+| Cloudflare (`nethacked.yemelianov.dev`) | `web/play/`, `web/handbook/` (without its tests), `pkg/` and `packs/` only | `scripts/build-cf.sh` | `cd deploy/cloudflare && npx wrangler deploy` |
 
 `scripts/build-web.sh` builds three things:
 - the wasm package;
@@ -86,8 +86,12 @@ The page finds its assets through a single `<meta name="nethacked-base">` tag. I
 |---|---|---|
 | Engine only (v0.2.0) | 645 KB | — |
 | Engine + in-browser pack tooling (v0.3.0) | 1.7 MB | 557 KB |
+| Levels (v0.12.0, `--release`) | 9.8 MB | 3.4 MB |
+| Endgame (v0.13.0, `--release`) | 10.1 MB | 3.5 MB |
 
-The growth comes from `toml` and `toml_edit`, `sha2`, and the `Deserialize` impls for every data table. These are needed to build and verify packs in the browser. If first-load time becomes a problem, the pack tooling can be split into a second, lazily loaded wasm module. The clean game page would then only download the engine.
+The growth up to v0.3.0 comes from `toml` and `toml_edit`, `sha2`, and the `Deserialize` impls for every data table. These are needed to build and verify packs in the browser. If first-load time becomes a problem, the pack tooling can be split into a second, lazily loaded wasm module. The clean game page would then only download the engine.
+
+The handbook page is apart from the game: its data is 771 KB of JSON (120 KB gzip), and only its price calculator loads the game's wasm.
 
 ---
 
