@@ -1,17 +1,13 @@
-//! EQ03-zap-halfphys: C `Half_physical_damage` predicate, `Maybe_Half_Phys`
-//! rounding and the exploding-wand `losehp` seam (fixtures F-EQ03-01..11).
-//! F-EQ03-14 (differential vs `damage_hero`) lives in-crate in `world.rs`.
+//! EQ03-zap-halfphys: C `Half_physical_damage` predicate and the
+//! `Maybe_Half_Phys` rounding (fixtures F-EQ03-01..04 and 11).
 
-use nethacked_arena::{ActorRecord, ItemId, ItemLocation};
+use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::{create_monster_record, ItemKindId, MonsterSpeciesId};
 use nethacked_sim::actions::equipment::{
     invent_confers_half_physical_damage, HALF_PHYSICAL_ARTIFACT_IDS,
 };
-use nethacked_sim::progress::A_CON;
-use nethacked_sim::world::{
-    exploding_wand_losehp, maybe_half_phys, KillerFormat, LoseHpOutcome, EXPLODING_WAND_KILLER,
-};
-use nethacked_sim::{Buc, GameEvent, SimulationWorld, Tile};
+use nethacked_sim::world::maybe_half_phys;
+use nethacked_sim::{Buc, SimulationWorld};
 use nethacked_types::Locale;
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
@@ -36,21 +32,6 @@ fn carry(world: &mut SimulationWorld, kind: ItemKindId, buc: Buc) -> ItemId {
     spawn(world, kind, at, buc)
 }
 
-fn player(world: &SimulationWorld) -> &ActorRecord {
-    world.arena.actors.get(world.player_id).unwrap()
-}
-
-/// Unpolymorphed hero whose player actor (the HP authority) is at `hp/max_hp`.
-fn set_hp(world: &mut SimulationWorld, hp: i32, max_hp: i32) {
-    world.hero.end_form();
-    world.hero.base_hp = hp;
-    world.hero.base_max_hp = max_hp;
-    let pid = world.player_id;
-    let actor = world.arena.actors.get_mut(pid).unwrap();
-    actor.hp = hp as u32;
-    actor.max_hp = max_hp as u32;
-}
-
 /// Polymorphed into a goblin (eyed form; never the native dummy id 1); the
 /// player actor mirrors the form HP.
 fn set_polymorphed(world: &mut SimulationWorld, form: (i32, i32), base: (i32, i32)) {
@@ -64,26 +45,6 @@ fn set_polymorphed(world: &mut SimulationWorld, form: (i32, i32), base: (i32, i3
     let actor = world.arena.actors.get_mut(pid).unwrap();
     actor.hp = form.0 as u32;
     actor.max_hp = form.1 as u32;
-}
-
-/// The seam on the world's hero and player actor, under `Locale::En`.
-fn losehp(world: &mut SimulationWorld, raw: i32, half: bool) -> (LoseHpOutcome, Vec<GameEvent>) {
-    let pid = world.player_id;
-    let mut events = Vec::new();
-    let actor = world.arena.actors.get_mut(pid).unwrap();
-    let outcome = exploding_wand_losehp(&mut world.hero, actor, raw, half, Locale::En, &mut events);
-    (outcome, events)
-}
-
-fn died() -> LoseHpOutcome {
-    LoseHpOutcome::Died {
-        killer: "exploding wand".into(),
-        format: KillerFormat::KilledByAn,
-    }
-}
-
-fn log(text: &str) -> GameEvent {
-    GameEvent::LogMessage { text: text.into() }
 }
 
 #[test]
@@ -224,194 +185,6 @@ fn f_eq03_04_non_applicability_and_stacked_removal() {
     assert!(invent_confers_half_physical_damage([&orb]));
     assert!(!invent_confers_half_physical_damage([&renamed]));
     assert!(!invent_confers_half_physical_damage([]));
-}
-
-#[test]
-fn f_eq03_05_nonfatal_unpolymorphed() {
-    let mut w = world();
-    w.scheduler.turn = 1;
-    set_hp(&mut w, 20, 20);
-    let rng = w.rng.clone();
-    let scheduler = w.scheduler;
-
-    let (outcome, events) = losehp(&mut w, 5, false);
-
-    assert_eq!(outcome, LoseHpOutcome::Survived);
-    assert_eq!(events, Vec::<GameEvent>::new());
-    assert_eq!((player(&w).hp, player(&w).max_hp), (15, 20));
-    assert!(!player(&w).is_dead);
-    assert_eq!(w.rng, rng);
-    assert_eq!(w.scheduler.turn, scheduler.turn);
-    assert_eq!(w.scheduler.hero_energy, scheduler.hero_energy);
-}
-
-#[test]
-fn f_eq03_06_fatal_threshold() {
-    // HP 5, n 5: dies; actor record forced to 0 (never asserting hero.base_hp).
-    let mut w = world();
-    set_hp(&mut w, 5, 20);
-    let (outcome, events) = losehp(&mut w, 5, false);
-    assert_eq!(outcome, died());
-    assert_eq!(player(&w).hp, 0);
-    assert!(player(&w).is_dead);
-    assert_eq!(events, vec![log("You die...")]);
-    assert_eq!(
-        outcome,
-        LoseHpOutcome::Died {
-            killer: EXPLODING_WAND_KILLER.into(),
-            format: KillerFormat::KilledByAn,
-        }
-    );
-
-    // HP 6, n 5: survives at 1.
-    let mut w = world();
-    set_hp(&mut w, 6, 20);
-    let (outcome, events) = losehp(&mut w, 5, false);
-    assert_eq!(outcome, LoseHpOutcome::Survived);
-    assert_eq!(player(&w).hp, 1);
-    assert!(!player(&w).is_dead);
-    assert_eq!(events, Vec::<GameEvent>::new());
-
-    // HP 5, n 9: C -4 then forced 0.
-    let mut w = world();
-    set_hp(&mut w, 5, 20);
-    let (outcome, events) = losehp(&mut w, 9, false);
-    assert_eq!(outcome, died());
-    assert_eq!(player(&w).hp, 0);
-    assert!(player(&w).is_dead);
-    assert_eq!(events, vec![log("You die...")]);
-}
-
-#[test]
-fn f_eq03_07_half_physical_applies_before_losehp() {
-    // Orb carried, HP 5, raw 9 -> n 5 -> dies.
-    let mut w = world();
-    carry(&mut w, ItemKindId::ART_ORB_OF_FATE, Buc::Uncursed);
-    set_hp(&mut w, 5, 20);
-    let mut events = Vec::new();
-    let outcome = w.hero_exploding_wand_losehp(9, &mut events).unwrap();
-    assert_eq!(outcome, died());
-    assert_eq!(player(&w).hp, 0);
-    assert!(player(&w).is_dead);
-    assert_eq!(events, vec![log("You die...")]);
-
-    // Orb carried, HP 5, raw 8 -> n 4 -> survives at 1.
-    let mut w = world();
-    carry(&mut w, ItemKindId::ART_ORB_OF_FATE, Buc::Uncursed);
-    set_hp(&mut w, 5, 20);
-    let mut events = Vec::new();
-    let outcome = w.hero_exploding_wand_losehp(8, &mut events).unwrap();
-    assert_eq!(outcome, LoseHpOutcome::Survived);
-    assert_eq!(player(&w).hp, 1);
-    assert!(!player(&w).is_dead);
-    assert_eq!(events, Vec::<GameEvent>::new());
-
-    // No Orb, HP 5, raw 8 -> dies.
-    let mut w = world();
-    set_hp(&mut w, 5, 20);
-    let mut events = Vec::new();
-    let outcome = w.hero_exploding_wand_losehp(8, &mut events).unwrap();
-    assert_eq!(outcome, died());
-    assert_eq!(player(&w).hp, 0);
-    assert!(player(&w).is_dead);
-    assert_eq!(events, vec![log("You die...")]);
-}
-
-#[test]
-fn f_eq03_08_polymorphed_absorbed() {
-    let mut w = world();
-    set_polymorphed(&mut w, (10, 10), (20, 20));
-    let (outcome, events) = losehp(&mut w, 4, false);
-    assert_eq!(outcome, LoseHpOutcome::Survived);
-    assert!(w.hero.upolyd(), "still polymorphed");
-    assert_eq!((w.hero.mh, w.hero.mhmax), (6, 10));
-    assert_eq!(w.hero.base_hp, 20);
-    assert_eq!((player(&w).hp, player(&w).max_hp), (6, 10));
-    assert!(!player(&w).is_dead);
-    assert_eq!(events, Vec::<GameEvent>::new());
-}
-
-#[test]
-fn f_eq03_09_polymorphed_rehumanize_under_s5_guard() {
-    let mut w = world();
-    // S5 guard by construction: nothing carried (no artifact, amulet, silver
-    // or corpse), nothing worn or wielded (M1a no uskin, M1b no two-weapon),
-    // not riding. No carried item records remain; `player_gold` is a separate
-    // counter that `hero_carried_weight` does not count, so the native carried
-    // weight is 0 and `hero_encumbrance` is Unencumbered before and after.
-    let pid = w.player_id;
-    for id in w.arena.items_carried_by(pid) {
-        w.arena.items[id].location = ItemLocation::Limbo;
-    }
-    w.setworn(None, nethacked_sim::ALL_WORN);
-    w.set_dressing(None);
-    w.set_uwep(None);
-    w.hero.mount = None;
-    w.hero.afflictions.transient.blinded = 0;
-    set_polymorphed(&mut w, (3, 10), (20, 20));
-
-    assert!(w.arena.items_carried_by(pid).is_empty());
-    assert!(w.worn().armor().next().is_none() && w.uwep().is_none());
-    assert!(w.hero.mount.is_none());
-    let coord = w.hero_coord();
-    assert!(!matches!(
-        w.level.get_tile(coord),
-        Tile::Pool | Tile::Moat | Tile::Lava
-    ));
-    assert!(!w.level.traps.contains_key(&coord));
-    assert!(w.genocide_registry.genocided_species.is_empty());
-    assert!(w.genocide_registry.genocided_classes.is_empty());
-    // M1c native pin: goblin (id 70) has eyes; hero not blind either way.
-    let mnum = w.hero.umonnum;
-    assert_eq!(mnum, 70);
-    let def = w
-        .ruleset
-        .monsters
-        .iter()
-        .find(|def| def.id.is_some_and(|id| usize::from(id.0) == mnum))
-        .expect("goblin definition");
-    assert!(nethacked_data::mondata::haseyes(def));
-    assert_eq!(w.hero.afflictions.transient.blinded, 0);
-    assert!(!w.blind());
-
-    let rng = w.rng.clone();
-    let (outcome, events) = losehp(&mut w, 5, false);
-
-    assert_eq!(outcome, LoseHpOutcome::Rehumanized);
-    assert!(!w.hero.upolyd());
-    assert_eq!((player(&w).hp, player(&w).max_hp), (20, 20));
-    assert!(!player(&w).is_dead);
-    // Existing revert text, bound as the HE07 known mismatch vs C polyman.
-    assert_eq!(
-        events,
-        vec![log(nethacked_i18n::Messages::revert_form(Locale::En))]
-    );
-    assert!(!events.contains(&log("You die...")));
-    assert_eq!(w.rng, rng);
-}
-
-#[test]
-fn f_eq03_10_no_inferred_lifesave() {
-    let mut w = world();
-    let amulet = carry(&mut w, ItemKindId::AMULET_OF_LIFE_SAVING, Buc::Uncursed);
-    set_hp(&mut w, 3, 20);
-    let amulet_before = w.arena.items[amulet].clone();
-    let con_before = w.progress.attr_base[A_CON];
-    let rng = w.rng.clone();
-
-    let (outcome, events) = losehp(&mut w, 5, false);
-
-    assert_eq!(outcome, died());
-    assert_eq!(events, vec![log("You die...")]);
-    assert!(!events.iter().any(|e| matches!(
-        e,
-        GameEvent::LogMessage { text } if text.contains("But wait") || text.contains("medallion")
-    )));
-    assert_eq!(player(&w).hp, 0);
-    assert!(player(&w).is_dead);
-    assert_eq!(w.arena.items.get(amulet), Some(&amulet_before));
-    assert_eq!(w.progress.attr_base[A_CON], con_before);
-    assert_eq!(w.rng, rng);
 }
 
 /// Remove every `"artifact_id": "ART_ORB_OF_FATE"` key; returns how many.

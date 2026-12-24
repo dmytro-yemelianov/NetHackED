@@ -95,7 +95,7 @@ impl SimulationWorld {
     }
 
     /// C `u.uhave.questart`.
-    fn has_quest_artifact(&self) -> bool {
+    pub(crate) fn has_quest_artifact(&self) -> bool {
         (self.invent().into_iter()).any(|o| self.is_quest_artifact(o))
     }
 

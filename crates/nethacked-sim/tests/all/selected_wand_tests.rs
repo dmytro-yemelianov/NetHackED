@@ -31,7 +31,7 @@ fn api1_positive_boundaries_preserve_selected_generation_recharges_and_no_charge
             let first_record = w.arena.items[first].clone();
             let mut expected_record = w.arena.items[chosen].clone();
             expected_record.enchantment = post;
-            let rng = w.rng.clone(); // An empty beam draws nothing; the turn does.
+            let rng = w.rng.clone(); // The ray draws its range; then the turn draws.
             let t0 = w.scheduler.turn;
             let mut action = selected(&w, chosen, true);
             if let ActionAst::ZapSelectedWand { energy, .. } = &mut action {
@@ -45,18 +45,11 @@ fn api1_positive_boundaries_preserve_selected_generation_recharges_and_no_charge
             .unwrap();
             let events = w.step_player_action(action.clone());
             assert_eq!(events, restored.step_player_action(action));
-            let expected_path: Vec<_> =
-                (4..10).rev().map(|y| Coord::new_unchecked(20, y)).collect();
-            assert_eq!(
-                events,
-                vec![
-                    GameEvent::BeamPropagated {
-                        path: expected_path
-                    },
-                    GameEvent::TurnAdvanced { turn: 1 }
-                ]
-            );
-            assert_eq!(w.rng, after_turns(&rng, &w, t0));
+            // a pack's own wand has no kind in C's table: it does nothing
+            assert_eq!(drew_ray(&events), !custom);
+            assert_eq!(events.last(), Some(&GameEvent::TurnAdvanced { turn: 1 }));
+            let drawn = if custom { rng } else { after_range(&rng) };
+            assert_eq!(w.rng, after_turns(&drawn, &w, t0));
             assert_eq!(w.scheduler.turn, 1);
             assert_eq!(w.scheduler.hero_energy, 12);
             assert_eq!(w.arena.items[first], first_record);
@@ -159,7 +152,7 @@ fn api1_active_cached_signed_oldsave_roundtrip_and_public_continuation() {
             );
             assert_eq!(direct.arena.items[id].enchantment, expected);
             assert_eq!(direct.arena.items[id].recharged, 3);
-            assert_eq!(direct.rng, after_turns(&rng, &direct, t0));
+            assert_eq!(direct.rng, after_turns(&after_range(&rng), &direct, t0));
             assert_eq!(direct.rng, restored.rng);
             assert_eq!(direct.scheduler.turn, turn + 1);
             assert_eq!(direct.scheduler.hero_energy, 12);
@@ -200,6 +193,17 @@ mod support_made;
 mod turn;
 
 /// The model `rng` advanced by the quiet hero turns `w` ran since `t0`.
+fn drew_ray(events: &[GameEvent]) -> bool {
+    (events.iter()).any(|e| matches!(e, GameEvent::RayDrawn { .. }))
+}
+
+/// C `dobuzz` draws its range, `rn1(7, 7)`.
+fn after_range(rng: &ChaCha8Rng) -> ChaCha8Rng {
+    let mut rng = rng.clone();
+    rng.random_range(0..7u32);
+    rng
+}
+
 fn after_turns(rng: &ChaCha8Rng, w: &SimulationWorld, t0: u64) -> ChaCha8Rng {
     let mut rng = rng.clone();
     turn::hero_turns(&mut rng, w, t0, w.scheduler.turn - t0);
@@ -1035,7 +1039,7 @@ mod p1_pre {
         assert_eq!(w.hero_encumbrance(), EncumbranceTier::Strained);
         ready(&mut w);
         let events = w.step_player_action(selected(&w, id, true));
-        assert!(matches!(events[0], GameEvent::BeamPropagated { .. }));
+        assert!(drew_ray(&events));
         assert!(!events.contains(&log(CAPACITY)));
         assert_eq!(w.arena.items[id].enchantment, 1);
     }

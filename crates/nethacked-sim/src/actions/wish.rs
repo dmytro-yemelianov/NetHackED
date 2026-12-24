@@ -10,7 +10,7 @@ use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_i18n::Messages;
 use nethacked_types::{Buc, Direction, ItemClass};
 
-use super::{wand::Selection, wand_legacy};
+use super::wand::Selection;
 use crate::events::GameEvent;
 use crate::mon_types::MmFlags;
 use crate::question::{PendingQuestion, WishGiver, WishQuestion};
@@ -104,26 +104,13 @@ impl SimulationWorld {
             WishGiver::Other => {}
             WishGiver::Wand(wand) => {
                 self.zapnodir_learns(wand);
-                wand_legacy::turn_to_dust(self, wand, events);
+                self.finalize_wand_lifetime(Some(wand), events);
             }
             WishGiver::Lamp => self.makeknown(K::MAGIC_LAMP),
             WishGiver::Throne(at) => self.throne_may_vanish(at, events),
             WishGiver::VladsThrone(at) => self.throne_disintegrates(at, events),
         }
         self.scheduler.hero_act(NORMAL_SPEED);
-    }
-
-    /// The zap of a wand of wishing, its charge spent: a hero out of luck
-    /// gets no wish and learns nothing.
-    // C: part of zapnodir (zap.c)
-    pub(super) fn zap_wishing(&mut self, wand: ItemId, events: &mut Vec<GameEvent>) {
-        if self.luck() + (self.rn2(5) as i32) < 0 {
-            say(events, Messages::unfortunately_nothing(self.locale));
-            wand_legacy::turn_to_dust(self, wand, events);
-            self.scheduler.hero_act(NORMAL_SPEED);
-            return;
-        }
-        self.makewish(WishGiver::Wand(wand), events);
     }
 
     /// The `wish` text action: zaps the hero's wand of wishing and answers the
@@ -139,7 +126,7 @@ impl SimulationWorld {
             index: index as u32,
             expected: None,
         };
-        let mut events = wand_legacy::zap(self, wand, Direction::None, 0);
+        let mut events = self.handle_zap(wand, Direction::None);
         if matches!(self.pending, Some(PendingQuestion::Wish(_))) {
             events.extend(self.answer_wish(Reply::Text(wish)));
         }

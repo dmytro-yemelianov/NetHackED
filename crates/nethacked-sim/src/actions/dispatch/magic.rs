@@ -20,15 +20,13 @@ impl SimulationWorld {
             ActionAst::Cast { spell_index, dir } => {
                 events.extend(self.handle_cast(spell_index, dir))
             }
-            ActionAst::ZapWand { dir, energy } => events.extend(self.handle_zap_wand(dir, energy)),
+            ActionAst::ZapWand { dir, .. } => events.extend(self.handle_zap_wand(dir)),
             ActionAst::ZapSelectedWand {
                 item_index,
                 expected_item,
                 dir,
-                energy,
-            } => {
-                events.extend(self.handle_zap_selected_wand(item_index, expected_item, dir, energy))
-            }
+                ..
+            } => events.extend(self.handle_zap_selected_wand(item_index, expected_item, dir)),
             ActionAst::CancelZapSelection => events.push(GameEvent::LogMessage {
                 text: nethacked_i18n::Messages::never_mind(self.locale).into(),
             }),

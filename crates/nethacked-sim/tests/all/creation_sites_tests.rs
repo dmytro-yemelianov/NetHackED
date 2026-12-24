@@ -193,10 +193,14 @@ fn zapped(seed: u64) -> SimulationWorld {
 
 #[test]
 fn a_wands_kill_leaves_the_same_corpse() {
-    let w = (0..20).map(zapped).find(|w| !corpses(w).is_empty());
+    // no death drop lies beside the corpse
+    let alone = |w: &SimulationWorld| w.arena.items_at_floor(NEXT).len() == 1;
+    let mut worlds = (0..200).map(zapped);
+    let w = worlds.find(|w| corpses(w).len() == 1 && alone(w));
     let w = w.expect("the ant left a corpse");
     let corpse = corpses(&w)[0];
-    assert_eq!(w.arena.items[corpse].obj.o_id, 700);
+    // 700 is a death drop too big for the ant: made and gone (mon.c xkilled)
+    assert_eq!(w.arena.items[corpse].obj.o_id, 701);
     assert!(!w.arena.items[corpse].obj.bknown);
     assert!(!w.doname(corpse).contains("uncursed"));
 }

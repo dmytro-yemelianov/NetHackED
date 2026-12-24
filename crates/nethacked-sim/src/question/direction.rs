@@ -4,6 +4,7 @@
 use nethacked_arena::ItemId;
 use nethacked_core::{energy::NORMAL_SPEED, Reply};
 use nethacked_i18n::Messages;
+use nethacked_types::Direction;
 use serde::{Deserialize, Serialize};
 
 use super::{PendingQuestion, QuestionKind, QuestionView};
@@ -80,15 +81,37 @@ impl SimulationWorld {
             return None;
         };
         let (dx, dy, dz) = direction_of(&key)?;
+        let dir = match dz {
+            0 => Direction::all_compass()
+                .into_iter()
+                .find(|d| d.delta() == (dx as isize, dy as isize))
+                .unwrap_or(Direction::None),
+            1 => Direction::Down,
+            _ => Direction::Up,
+        };
+        let (x, y) = self.getdir(dir, events)?.delta();
+        Some((x as i32, y as i32, dz))
+    }
+
+    /// C `getdir`'s end, with the direction already named by the command:
+    /// `None` where the hero's form cannot go; a stunned or a confused hero
+    /// aims at random.
+    // C: part of cmd.c getdir
+    pub(crate) fn getdir(
+        &mut self,
+        dir: Direction,
+        events: &mut Vec<GameEvent>,
+    ) -> Option<Direction> {
+        let (dx, dy) = dir.delta();
         if dx != 0 && dy != 0 && self.youmonst_data().is_some_and(nodiag) {
             say(events, Messages::cant_orient_yourself(self.locale));
             return None;
         }
-        if dz == 0 && self.hero_moves_at_random() {
-            let (x, y) = self.confdir().delta();
-            return Some((x as i32, y as i32, 0));
+        let level = !matches!(dir, Direction::Up | Direction::Down);
+        if level && self.hero_moves_at_random() {
+            return Some(self.confdir());
         }
-        Some((dx, dy, dz))
+        Some(dir)
     }
 
     /// The answer to where she digs or picks a lock: a key that is no

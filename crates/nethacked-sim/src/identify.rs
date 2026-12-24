@@ -12,6 +12,7 @@ mod by_use;
 mod by_zap;
 mod candles;
 mod deadbook;
+mod findit;
 mod hard_book;
 mod invocation;
 mod openit;

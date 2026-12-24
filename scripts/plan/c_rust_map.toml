@@ -802,8 +802,8 @@ In_endgame = { rust = "self.lev_in_endgame({0})", seen = "crates/nethacked-sim/s
 artitouch = { rust = "self.artitouch({0}, events)", seen = "crates/nethacked-sim/src/questpgr/onquest.rs artitouch" }
 # From the `map:` lines of report B1
 do_entity = { rust = "self.do_entity({0})", seen = "crates/nethacked-sim/src/mkmap/drawbridge/do_entity.rs do_entity" }
-weffects = { rust = "self.zap_immediate({0})", seen = "crates/nethacked-sim/src/actions/wand/weffects.rs zap_immediate" }
-bhitm = { rust = "self.bhitm({0}, {1})", seen = "crates/nethacked-sim/src/actions/wand/struck.rs bhitm" }
+weffects = { rust = "self.weffects({0}, dir, events)", seen = "crates/nethacked-sim/src/actions/wand/weffects.rs weffects" }
+bhitm = { rust = "self.bhitm({0}, {1})", seen = "crates/nethacked-sim/src/actions/wand/bhitm.rs bhitm" }
 # From the `map:` lines of report E1
 Hear_again = { rust = "self.hear_again(events)", seen = "crates/nethacked-sim/src/actions/religion.rs hear_again" }
 final_level = { rust = "self.final_level(events)", seen = "crates/nethacked-sim/src/actions/stairs/news.rs final_level" }

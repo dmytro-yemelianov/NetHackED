@@ -301,8 +301,8 @@ impl SimulationWorld {
         events
     }
 
-    pub(crate) fn handle_zap_wand(&mut self, dir: Direction, energy: u32) -> Vec<GameEvent> {
-        super::wand_legacy::zap(self, super::wand::Selection::First, dir, energy)
+    pub(crate) fn handle_zap_wand(&mut self, dir: Direction) -> Vec<GameEvent> {
+        self.handle_zap(super::wand::Selection::First, dir)
     }
 
     pub(crate) fn handle_zap_selected_wand(
@@ -310,17 +310,10 @@ impl SimulationWorld {
         item_index: u32,
         expected_item: Option<ItemId>,
         dir: Direction,
-        energy: u32,
     ) -> Vec<GameEvent> {
-        super::wand_legacy::zap(
-            self,
-            super::wand::Selection::Selected {
-                index: item_index,
-                expected: expected_item,
-            },
-            dir,
-            energy,
-        )
+        let index = item_index;
+        let expected = expected_item;
+        self.handle_zap(super::wand::Selection::Selected { index, expected }, dir)
     }
 }
 

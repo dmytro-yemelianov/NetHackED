@@ -41,12 +41,6 @@ impl SimulationWorld {
         self.entered_stub("clear_bypasses");
     }
 
-    // C: zap.c:3431 weffects
-    // not ported: weffects (W1)
-    pub(crate) fn weffects(&mut self, _obj: ItemId, _events: &mut Vec<GameEvent>) {
-        self.entered_stub("weffects");
-    }
-
     // C: zap.c:1546 create_polymon
     // not ported: create_polymon (W1)
     pub(crate) fn create_polymon(
@@ -78,48 +72,10 @@ impl SimulationWorld {
         None
     }
 
-    // C: detect.c:1792 findit
-    // not ported: findit (W1)
-    pub(crate) fn findit(&mut self, _events: &mut Vec<GameEvent>) -> i32 {
-        self.entered_stub("findit");
-        0
-    }
-
-    // C: detect.c:1639 findone
-    // not ported: findone (W1)
-    pub(crate) fn findone(&mut self, _at: Coord, _events: &mut Vec<GameEvent>) {
-        self.entered_stub("findone");
-    }
-
-    // C: zap.c:3026 lightdamage
-    // not ported: lightdamage (W1)
-    pub(crate) fn lightdamage(
-        &mut self,
-        _obj: ItemId,
-        _ordinary: bool,
-        _amt: i32,
-        _events: &mut Vec<GameEvent>,
-    ) -> i32 {
-        self.entered_stub("lightdamage");
-        0
-    }
-
     // C: apply.c:3897 maybe_dunk_boulders
     // not ported: maybe_dunk_boulders (W1)
     pub(crate) fn maybe_dunk_boulders(&mut self, _at: Coord, _events: &mut Vec<GameEvent>) {
         self.entered_stub("maybe_dunk_boulders");
-    }
-
-    // C: zap.c:3594 maybe_explode_trap
-    // not ported: maybe_explode_trap (W1)
-    pub(crate) fn maybe_explode_trap(
-        &mut self,
-        _trap: Coord,
-        _otmp: ItemId,
-        _learn_it: &mut bool,
-        _events: &mut Vec<GameEvent>,
-    ) {
-        self.entered_stub("maybe_explode_trap");
     }
 
     // C: ball.c:437 move_bc
@@ -257,33 +213,28 @@ impl SimulationWorld {
         self.entered_stub("wish_history_menu");
     }
 
-    // C: zap.c:2539 zapnodir
-    // not ported: zapnodir (W1)
-    pub(crate) fn zapnodir(&mut self, _obj: ItemId, _events: &mut Vec<GameEvent>) {
-        self.entered_stub("zapnodir");
+    // C: zap.c:1258 cancel_item
+    // not ported: cancel_item (W1)
+    pub(crate) fn cancel_item(&mut self, _obj: ItemId, _events: &mut Vec<GameEvent>) {
+        self.entered_stub("cancel_item");
     }
 
-    // C: zap.c:3415 zapsetup
-    // not ported: zapsetup (W1)
-    pub(crate) fn zapsetup(&mut self, _events: &mut Vec<GameEvent>) {
-        self.entered_stub("zapsetup");
+    // C: invent.c display_cinventory
+    // not ported: display_cinventory (W1)
+    pub(crate) fn display_cinventory(&mut self, _obj: ItemId, _events: &mut Vec<GameEvent>) {
+        self.entered_stub("display_cinventory");
     }
 
-    // C: zap.c:3421 zapwrapup
-    // not ported: zapwrapup (W1)
-    pub(crate) fn zapwrapup(&mut self, _events: &mut Vec<GameEvent>) {
-        self.entered_stub("zapwrapup");
+    // C: zap.c do_osshock
+    // not ported: do_osshock (W1)
+    pub(crate) fn do_osshock(&mut self, _obj: ItemId, _events: &mut Vec<GameEvent>) {
+        self.entered_stub("do_osshock");
     }
 
-    // C: zap.c:2705 zapyourself
-    // not ported: zapyourself (W1)
-    pub(crate) fn zapyourself(
-        &mut self,
-        _obj: ItemId,
-        _ordinary: bool,
-        _events: &mut Vec<GameEvent>,
-    ) -> i32 {
-        self.entered_stub("zapyourself");
+    // C: zap.c stone_to_flesh_obj
+    // not ported: stone_to_flesh_obj (W1)
+    pub(crate) fn stone_to_flesh_obj(&mut self, _obj: ItemId, _events: &mut Vec<GameEvent>) -> i32 {
+        self.entered_stub("stone_to_flesh_obj");
         0
     }
 }

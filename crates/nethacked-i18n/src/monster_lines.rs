@@ -53,6 +53,7 @@ mod untrap; // #untrap (M6a T4)
 mod untrap_help; // out of a pit, let go by magic (M6a T4)
 mod water; // water, lava and ice (M6a W1)
 mod wizard; // the Wizard of Yendor and those who curse the hero
+mod zap; // the hero's wands and what they do (M7a W1)
 
 pub use bill::pay::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
 pub use bill::{ForYou, Honorific, PriceFor, UsageFee};
@@ -102,3 +103,4 @@ pub use untrap::{CantUntrap, Disarmed, UntrapLine, WebCut};
 pub use untrap_help::LetGoBy;
 pub use water::{BoulderPlugs, FloorLine, LiquidLine, WaterPlace, ZapLine};
 pub use wizard::Warmth;
+pub use zap::{DoorMagic, Fleshier, LitField, Revealed, Shatters};

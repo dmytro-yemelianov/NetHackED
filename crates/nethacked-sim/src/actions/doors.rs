@@ -213,31 +213,21 @@ pub(crate) fn is_furniture(tile: &Tile) -> bool {
 }
 
 impl SimulationWorld {
-    /// C `doorlock(otmp, x, y)` for a wand of striking: the closed door at `at` is
-    /// broken, a secret one found first. True when it did something. Not a
-    /// door, or an open one: false.
-    // not modelled: the wands of opening and locking (`obstructed`) with their
-    // spells, force bolt (M7)
-    // C: lock.c doorlock
-    pub fn doorlock(&mut self, otmp: ItemId, at: Coord, events: &mut Vec<GameEvent>) -> bool {
-        if self.otyp(otmp) != Some(K::WAN_STRIKING) {
+    /// `doorlock` of striking: the closed door at `at` is broken, or goes off.
+    /// False for a door that is not closed.
+    // C: part of lock.c doorlock
+    pub(crate) fn door_struck(
+        &mut self,
+        at: Coord,
+        state: DoorState,
+        trapped: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        if !matches!(state, DoorState::Closed | DoorState::Locked) {
             return false;
         }
         // C's sawit and seeit: the view does not change until vision_recalc
         let seen = self.cansee(at);
-        if let Tile::SecretDoor { trapped, .. } = *self.level.get_tile(at) {
-            let state = DoorState::Closed; // whatever its lock was
-            self.level.set_tile(at, Tile::Door { state, trapped });
-            if seen {
-                say(events, Messages::door_appears_in_wall(self.locale));
-            }
-        }
-        let Tile::Door { state, trapped } = *self.level.get_tile(at) else {
-            return false;
-        };
-        if !matches!(state, DoorState::Closed | DoorState::Locked) {
-            return false;
-        }
         let state = if trapped {
             DoorState::NoDoor
         } else {
@@ -257,7 +247,6 @@ impl SimulationWorld {
             (true, Some(m)) => {
                 // mb_trapped() does its own wake_nearto()
                 self.mb_trapped(m, sawit, events);
-                self.lock_was_picked(at, events);
                 return true;
             }
             (true, None) => {
@@ -271,18 +260,7 @@ impl SimulationWorld {
         };
         self.wake_nearto(at, loudness, events);
         self.add_shop_damage(at, 0); // lock.c:1264
-        self.lock_was_picked(at, events);
         true
-    }
-
-    /// The end of `doorlock`: maybe an unseen monster zaps the door she's
-    /// unlocking.
-    // C: lock.c doorlock
-    fn lock_was_picked(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
-        if self.picking_at(at) {
-            self.stop_occupation(events);
-            self.reset_pick();
-        }
     }
 
     /// `doorlock`'s booby-trapped door with nobody in it (lock.c:1211-1224).

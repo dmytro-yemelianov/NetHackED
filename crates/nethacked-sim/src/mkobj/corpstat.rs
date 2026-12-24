@@ -261,24 +261,6 @@ impl SimulationWorld {
         Some(id)
     }
 
-    /// A kill that a wand made, after the zap: C's `xkilled`, without its
-    /// line, which the zap gave. The monster is the one of the same birth.
-    // C: zap.c bhitm (killed)
-    pub(crate) fn leave_kill_drop(
-        &mut self,
-        drop: crate::actions::wand::ports::KillDrop,
-        events: &mut Vec<crate::events::GameEvent>,
-    ) {
-        let birth = drop.defender.mon.birth;
-        let mon = self
-            .fmon()
-            .into_iter()
-            .find(|id| self.arena.actors[*id].mon.birth == birth);
-        if let Some(mon) = mon {
-            self.xkilled(mon, crate::mdeath::XKILL_NOMSG, events);
-        }
-    }
-
     /// The species its caller wants instead of the drawn one; a corpse that
     /// is or was special, or that is to rise as a zombie, gets a new timer.
     // C: mkobj.c mkcorpstat

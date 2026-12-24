@@ -1,6 +1,6 @@
-detect-doors	differs Draw	0
-detect-doors-nothing	differs Draw	0
-detect-doors-one	differs Draw	0
+detect-doors	whole	2
+detect-doors-nothing	whole	2
+detect-doors-one	whole	2
 detect-wiz	stub wiz_detect	0
 mirror-blind	stub use_mirror	0
 mirror-cursed-01	stub use_mirror	0
@@ -63,79 +63,79 @@ mirror-self-sick	stub use_mirror	0
 mirror-self-up	stub use_mirror	0
 mirror-self-vampire-01	stub use_mirror	0
 mirror-self-vampire-02	stub use_mirror	0
-polypile-01	differs Draw	0
-polypile-02	differs Draw	0
-polypile-03	differs Draw	0
-polypile-golem-01	differs Draw	0
-polypile-golem-02	differs Draw	0
-polypile-golem-03	differs Draw	0
-polypile-golem-04	differs Draw	0
-polypile-lucky-01	differs Draw	0
-polypile-lucky-02	differs Draw	0
-polypile-lucky-03	differs Draw	0
-polypile-mat-bone-01	differs Draw	0
-polypile-mat-bone-02	differs Draw	0
-polypile-mat-bone-03	differs Draw	0
-polypile-mat-bone-04	differs Draw	0
-polypile-mat-bone-05	differs Draw	0
-polypile-mat-bone-06	differs Draw	0
-polypile-mat-cloth-01	differs Draw	0
-polypile-mat-cloth-02	differs Draw	0
-polypile-mat-cloth-03	differs Draw	0
-polypile-mat-cloth-04	differs Draw	0
-polypile-mat-cloth-05	differs Draw	0
-polypile-mat-cloth-06	differs Draw	0
-polypile-mat-flesh-01	differs Draw	0
-polypile-mat-flesh-02	differs Draw	0
-polypile-mat-flesh-03	differs Draw	0
-polypile-mat-flesh-04	differs Draw	0
-polypile-mat-flesh-05	differs Draw	0
-polypile-mat-flesh-06	differs Draw	0
-polypile-mat-glass-01	differs Draw	0
-polypile-mat-glass-02	differs Draw	0
-polypile-mat-glass-03	differs Draw	0
-polypile-mat-glass-04	differs Draw	0
-polypile-mat-glass-05	differs Draw	0
-polypile-mat-glass-06	differs Draw	0
-polypile-mat-gold-01	differs Draw	0
-polypile-mat-gold-02	differs Draw	0
-polypile-mat-gold-03	differs Draw	0
-polypile-mat-gold-04	differs Draw	0
-polypile-mat-gold-05	differs Draw	0
-polypile-mat-gold-06	differs Draw	0
-polypile-mat-leather-01	differs Draw	0
-polypile-mat-leather-02	differs Draw	0
-polypile-mat-leather-03	differs Draw	0
-polypile-mat-leather-04	differs Draw	0
-polypile-mat-leather-05	differs Draw	0
-polypile-mat-leather-06	differs Draw	0
-polypile-mat-metal-01	differs Draw	0
-polypile-mat-metal-02	differs Draw	0
-polypile-mat-metal-03	differs Draw	0
-polypile-mat-metal-04	differs Draw	0
-polypile-mat-metal-05	differs Draw	0
-polypile-mat-metal-06	differs Draw	0
-polypile-mat-paper-01	differs Draw	0
-polypile-mat-paper-02	differs Draw	0
-polypile-mat-paper-03	differs Draw	0
-polypile-mat-paper-04	differs Draw	0
-polypile-mat-paper-05	differs Draw	0
-polypile-mat-paper-06	differs Draw	0
-polypile-mat-wax-01	differs Draw	0
-polypile-mat-wax-02	differs Draw	0
-polypile-mat-wax-03	differs Draw	0
-polypile-mat-wax-04	differs Draw	0
-polypile-mat-wax-05	differs Draw	0
-polypile-mat-wax-06	differs Draw	0
-polypile-mat-wood-01	differs Draw	0
-polypile-mat-wood-02	differs Draw	0
-polypile-mat-wood-03	differs Draw	0
-polypile-mat-wood-04	differs Draw	0
-polypile-mat-wood-05	differs Draw	0
-polypile-mat-wood-06	differs Draw	0
-polypile-stacks-01	differs Draw	0
-polypile-stacks-02	differs Draw	0
-polypile-stacks-03	differs Draw	0
+polypile-01	stub obj_unpolyable	0
+polypile-02	stub obj_unpolyable	0
+polypile-03	stub obj_unpolyable	0
+polypile-golem-01	stub obj_unpolyable	0
+polypile-golem-02	stub obj_unpolyable	0
+polypile-golem-03	stub obj_unpolyable	0
+polypile-golem-04	stub obj_unpolyable	0
+polypile-lucky-01	stub obj_unpolyable	0
+polypile-lucky-02	stub obj_unpolyable	0
+polypile-lucky-03	stub obj_unpolyable	0
+polypile-mat-bone-01	stub obj_unpolyable	0
+polypile-mat-bone-02	stub obj_unpolyable	0
+polypile-mat-bone-03	stub obj_unpolyable	0
+polypile-mat-bone-04	stub obj_unpolyable	0
+polypile-mat-bone-05	stub obj_unpolyable	0
+polypile-mat-bone-06	stub obj_unpolyable	0
+polypile-mat-cloth-01	stub obj_unpolyable	0
+polypile-mat-cloth-02	stub obj_unpolyable	0
+polypile-mat-cloth-03	stub obj_unpolyable	0
+polypile-mat-cloth-04	stub obj_unpolyable	0
+polypile-mat-cloth-05	stub obj_unpolyable	0
+polypile-mat-cloth-06	stub obj_unpolyable	0
+polypile-mat-flesh-01	stub obj_unpolyable	0
+polypile-mat-flesh-02	stub obj_unpolyable	0
+polypile-mat-flesh-03	stub obj_unpolyable	0
+polypile-mat-flesh-04	stub obj_unpolyable	0
+polypile-mat-flesh-05	stub obj_unpolyable	0
+polypile-mat-flesh-06	stub obj_unpolyable	0
+polypile-mat-glass-01	stub obj_unpolyable	0
+polypile-mat-glass-02	stub obj_unpolyable	0
+polypile-mat-glass-03	stub obj_unpolyable	0
+polypile-mat-glass-04	stub obj_unpolyable	0
+polypile-mat-glass-05	stub obj_unpolyable	0
+polypile-mat-glass-06	stub obj_unpolyable	0
+polypile-mat-gold-01	stub obj_unpolyable	0
+polypile-mat-gold-02	stub obj_unpolyable	0
+polypile-mat-gold-03	stub obj_unpolyable	0
+polypile-mat-gold-04	stub obj_unpolyable	0
+polypile-mat-gold-05	stub obj_unpolyable	0
+polypile-mat-gold-06	stub obj_unpolyable	0
+polypile-mat-leather-01	stub obj_unpolyable	0
+polypile-mat-leather-02	stub obj_unpolyable	0
+polypile-mat-leather-03	stub obj_unpolyable	0
+polypile-mat-leather-04	stub obj_unpolyable	0
+polypile-mat-leather-05	stub obj_unpolyable	0
+polypile-mat-leather-06	stub obj_unpolyable	0
+polypile-mat-metal-01	stub obj_unpolyable	0
+polypile-mat-metal-02	stub obj_unpolyable	0
+polypile-mat-metal-03	stub obj_unpolyable	0
+polypile-mat-metal-04	stub obj_unpolyable	0
+polypile-mat-metal-05	stub obj_unpolyable	0
+polypile-mat-metal-06	stub obj_unpolyable	0
+polypile-mat-paper-01	stub obj_unpolyable	0
+polypile-mat-paper-02	stub obj_unpolyable	0
+polypile-mat-paper-03	stub obj_unpolyable	0
+polypile-mat-paper-04	stub obj_unpolyable	0
+polypile-mat-paper-05	stub obj_unpolyable	0
+polypile-mat-paper-06	stub obj_unpolyable	0
+polypile-mat-wax-01	stub obj_unpolyable	0
+polypile-mat-wax-02	stub obj_unpolyable	0
+polypile-mat-wax-03	stub obj_unpolyable	0
+polypile-mat-wax-04	stub obj_unpolyable	0
+polypile-mat-wax-05	stub obj_unpolyable	0
+polypile-mat-wax-06	stub obj_unpolyable	0
+polypile-mat-wood-01	stub obj_unpolyable	0
+polypile-mat-wood-02	stub obj_unpolyable	0
+polypile-mat-wood-03	stub obj_unpolyable	0
+polypile-mat-wood-04	stub obj_unpolyable	0
+polypile-mat-wood-05	stub obj_unpolyable	0
+polypile-mat-wood-06	stub obj_unpolyable	0
+polypile-stacks-01	stub obj_unpolyable	0
+polypile-stacks-02	stub obj_unpolyable	0
+polypile-stacks-03	stub obj_unpolyable	0
 wand-break-cancellation-01	stub do_break_wand	0
 wand-break-cancellation-02	stub do_break_wand	0
 wand-break-cold-01	stub do_break_wand	0
@@ -206,43 +206,43 @@ wand-break-undead-turning-01	stub do_break_wand	0
 wand-break-undead-turning-02	stub do_break_wand	0
 wand-self-cancellation-01	whole	3
 wand-self-cancellation-02	whole	3
-wand-self-cold-01	differs Draw	0
-wand-self-cold-02	differs Draw	0
+wand-self-cold-01	whole	3
+wand-self-cold-02	whole	3
 wand-self-death-01	differs Draw	0
 wand-self-death-02	differs Draw	0
-wand-self-death-undead	differs Message	0
+wand-self-death-undead	differs Hero	0
 wand-self-digging-01	whole	3
 wand-self-digging-02	whole	3
-wand-self-fire-01	differs Draw	0
-wand-self-fire-02	differs Draw	0
-wand-self-fire-resist	differs Draw	0
-wand-self-lightning-01	differs Draw	0
-wand-self-lightning-02	differs Draw	0
+wand-self-fire-01	whole	3
+wand-self-fire-02	whole	3
+wand-self-fire-resist	stub ugolemeffects	0
+wand-self-lightning-01	whole	3
+wand-self-lightning-02	whole	3
 wand-self-locking-01	whole	3
 wand-self-locking-02	whole	3
-wand-self-magic-missile-01	differs Draw	0
-wand-self-magic-missile-02	differs Draw	0
-wand-self-make-invisible-01	differs Draw	0
-wand-self-make-invisible-02	differs Draw	0
+wand-self-magic-missile-01	whole	3
+wand-self-magic-missile-02	whole	3
+wand-self-make-invisible-01	stub self_invis_message	0
+wand-self-make-invisible-02	stub self_invis_message	0
 wand-self-nothing-01	whole	3
 wand-self-nothing-02	whole	3
 wand-self-opening-01	whole	3
 wand-self-opening-02	whole	3
-wand-self-polymorph-01	differs Draw	0
-wand-self-polymorph-02	differs Draw	0
-wand-self-polymorph-unchanging	differs Draw	0
-wand-self-probing-01	differs Draw	0
-wand-self-probing-02	differs Draw	0
-wand-self-sleep-01	differs Draw	0
-wand-self-sleep-02	differs Draw	0
+wand-self-polymorph-01	stub polyself	0
+wand-self-polymorph-02	stub polyself	0
+wand-self-polymorph-unchanging	stub polyself	0
+wand-self-probing-01	differs Message	0
+wand-self-probing-02	differs Message	0
+wand-self-sleep-01	whole	3
+wand-self-sleep-02	whole	3
 wand-self-slow-monster-01	whole	3
 wand-self-slow-monster-02	whole	3
-wand-self-speed-monster-01	differs Draw	0
-wand-self-speed-monster-02	differs Draw	0
-wand-self-striking-01	differs Draw	0
-wand-self-striking-02	differs Draw	0
-wand-self-striking-shield	differs Draw	0
-wand-self-teleportation-01	differs Draw	0
-wand-self-teleportation-02	differs Draw	0
-wand-self-undead-turning-01	differs Draw	0
-wand-self-undead-turning-02	differs Draw	0
+wand-self-speed-monster-01	whole	3
+wand-self-speed-monster-02	whole	3
+wand-self-striking-01	whole	3
+wand-self-striking-02	whole	3
+wand-self-striking-shield	whole	2
+wand-self-teleportation-01	whole	3
+wand-self-teleportation-02	whole	3
+wand-self-undead-turning-01	stub unturn_you	0
+wand-self-undead-turning-02	stub unturn_you	0

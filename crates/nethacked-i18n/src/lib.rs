@@ -65,6 +65,7 @@ pub use monster_lines::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes
 pub use monster_lines::{DipLine, FountainLine}; // fountains (F1)
 pub use monster_lines::{DoorChange, Draft, Hearing, InLava, Locks, Sense, Stop};
 pub use monster_lines::{DoorLoss, Escape, Healed, MuseSound, ZhituLine};
+pub use monster_lines::{DoorMagic, Fleshier, LitField, Revealed, Shatters}; // zaps (M7a W1)
 pub use monster_lines::{Element, Erosion, Holder, OnFire};
 pub use monster_lines::{Endearment, Environ, NightLine, TakeOffWhy};
 pub use monster_lines::{ForYou, Honorific, PriceFor, UsageFee};
@@ -701,13 +702,6 @@ impl Messages {
         match locale {
             Locale::En => format!("*SNICKER-SNACK!* Vorpal Blade decapitates {target}!"),
             Locale::Uk => format!("*ХНИК-СНИК!* Гостросічний меч стинає голову {target}!"),
-        }
-    }
-
-    pub fn secret_doors_found(count: usize, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("The wand tingles! {count} hidden door(s) are revealed!"),
-            Locale::Uk => format!("Жезл вібрує! Виявлено {count} потаємних дверей!"),
         }
     }
 
