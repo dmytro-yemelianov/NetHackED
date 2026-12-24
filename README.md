@@ -11,7 +11,7 @@ NetHackED is a Rust reimplementation of selected **NetHack** mechanics (derived 
 ![NetHackED in the browser](docs/images/play-pixel.png)
 
 
-**Status: work in progress.** Of 543 player-visible NetHack 5.0 features audited against the C source, 209 work as in C, 268 are partial, 64 are missing and 2 are unsure. It has all 383 NetHack monster species as data (generated from the C source), all 440 object types and 33 artifacts. See the [parity tables](docs/parity/README.md) and the [roadmap](docs/roadmap.md).
+**Status: work in progress.** Of 543 player-visible NetHack 5.0 features audited against the C source, 212 work as in C, 265 are partial, 64 are missing and 2 are unsure. It has all 383 NetHack monster species as data (generated from the C source), all 440 object types and 33 artifacts. See the [parity tables](docs/parity/README.md) and the [roadmap](docs/roadmap.md).
 
 **v0.14.0 (M7a, magic), not yet released.** The hero learns and casts C's spells, fails them as often as C does and forgets them in time. Prayer and sacrifice follow C's troubles, anger, altars, gifts and crowning. Wands work on monsters, objects, doors and the hero herself, and can be broken. Potions can be dipped into, mixed, thrown and breathed; she engraves with what she holds, and the magic marker writes scrolls and spellbooks. She can change into another form, with its hit points, speed, attributes and armor that no longer fits, and change back. The handbook has calculators for spell failure and for what a prayer will bring. `+` lists the spells, `M-t` turns the undead and `M-j` jumps. The moon, Friday the 13th and the night come from the host's clock.
 

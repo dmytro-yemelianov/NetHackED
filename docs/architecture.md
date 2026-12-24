@@ -12,7 +12,7 @@ NetHackED is a Rust reimplementation of a subset of NetHack. The game runs as a 
 
 The workspace has 14 crates with about 333,000 lines of Rust in their `src/` folders (tables generated from C included). A separate Lean 4 project (`NetMechanics/`, 44 modules, 518 theorems, no `sorry`) holds simplified models of selected mechanics, and Rust property tests mirror a selection of them.
 
-The content has C's 383 monster species, 440 object types and 33 artifacts as data, its dungeon and level files, and nine of its thirteen roles. Behaviour is partial: of 543 audited features, 209 work as in C, 268 are partial, 64 are missing and 2 are unsure (see [parity/](parity/README.md)). Since v0.13.0 the game can be won. Known divergences are documented in the mechanics spec.
+The content has C's 383 monster species, 440 object types and 33 artifacts as data, its dungeon and level files, and nine of its thirteen roles. Behaviour is partial: of 543 audited features, 212 work as in C, 265 are partial, 64 are missing and 2 are unsure (see [parity/](parity/README.md)). Since v0.13.0 the game can be won. Known divergences are documented in the mechanics spec.
 
 ---
 
