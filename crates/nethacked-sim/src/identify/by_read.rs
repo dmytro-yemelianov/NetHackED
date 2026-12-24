@@ -69,7 +69,7 @@ impl SimulationWorld {
     /// `doread` up to the effect of the scroll `id`, whose copy is `scroll`:
     /// the hero is literate, the scroll goes, and she is told so. Blank paper
     /// stays, and is all there is to it. Returns C's `gk.known` so far.
-    // C: read.c doread, seffect_blank_paper
+    // C: read.c doread, seffect_blank_paper, seffect_charging
     pub(crate) fn doread_scroll(
         &mut self,
         id: ItemId,
@@ -94,7 +94,8 @@ impl SimulationWorld {
             let line = Messages::confused_reading(halluc, silently, self.locale);
             say(events, line);
         }
-        // the engine uses the scroll up before its effect, C after it
+        // the engine uses the scroll up before its effect; C after it, but for
+        // seffect_charging, which does so before it asks
         self.useup(id);
         false
     }

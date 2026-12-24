@@ -19,7 +19,7 @@ The board of M6b is in the git history (`50c110a4`); its reports are in `~/.cach
 | F1 | surface | Sonnet | done | df33a978 | wave 2; the APIs, the terminal, the page |
 | H2 | book | Sonnet | done | 21249e66 | wave 2; GR26-8, 10 to 13 |
 | Z1 | sim | Sonnet | running | | after Q1, F1, H2 |
-| Y1 | fix | Opus | running | | GR27-1, 2 of the final review |
+| Y1 | fix | Opus | done | d62bae28 | GR27-1, 2 of the final review |
 | Y2 | book | Sonnet | done | 64bb63b7 | GR27-3, 4 of the final review |
 | H1 | book, bookpage | Sonnet | done | 10d2beb7 | the [handbook](superpowers/plans/2026-12-24-h1-handbook.md), beside M6c; a person checks its Ukrainian before the release |
 

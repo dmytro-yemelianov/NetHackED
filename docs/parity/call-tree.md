@@ -13,14 +13,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | done | 2228 | 1719 | 509 | 17,105 | 64 | 507 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 403 | 587 | 26,597 | 233 | 192 |
+| M7 | 990 | 403 | 587 | 26,597 | 231 | 192 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 33 |
 | ui | 1185 | 186 | 999 | 29,268 | 11 | 74 |
-| **all** | 5075 | 2740 | 2335 | 83,391 | 329 | 893 |
+| **all** | 5075 | 2740 | 2335 | 83,391 | 327 | 893 |
 
 ## The plan's tree (M6c)
 
-70 functions on the cards' **Ports** lines, 67 ported; 31 calls their Rust does not make and no marker excuses (2 observable, the rest silent; silent ones in italics); 10 unported functions they reach (198 C lines), 0 of them without an owner.
+70 functions on the cards' **Ports** lines, 67 ported; 29 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 10 unported functions they reach (198 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -121,12 +121,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### Y1
 
-7 ports, 7 ported, 3 missing calls, 1 unported functions reached.
+7 ports, 7 ported, 1 missing calls, 1 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| read.c `recharge` | `end_burn` |
-| read.c `seffect_charging` | `useup`, *`charge_ok` (callback)* |
+| read.c `seffect_charging` | *`charge_ok` (callback)* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -582,8 +581,7 @@ Silent calls are in italics.
 | read.c `do_class_genocide` | *`name_to_mon`*, `done`, `mongone`, `polyself`, `rehumanize` |
 | read.c `do_genocide` | *`adjalign`*, *`delayed_killer`*, *`monster_census`*, *`name_to_mon`*, `done`, `polyself`, `rehumanize`, `rndmonst` |
 | read.c `doread` | *`bcsign`*, *`is_art`*, `seffects`, `shk_your`, `singular`, `study_book`, `trycall` |
-| read.c `recharge` | `end_burn` |
-| read.c `seffect_charging` | *`charge_ok` (callback)*, `useup` |
+| read.c `seffect_charging` | *`charge_ok` (callback)* |
 | read.c `seffect_enchant_armor` | *`arti_light_radius`*, *`artifact_light`*, `bless`, `curse`, `setworn`, `uncurse` |
 | read.c `seffect_enchant_weapon` | *`erosion_matters`* |
 | read.c `seffect_genocide` | `do_class_genocide`, `do_genocide` |
