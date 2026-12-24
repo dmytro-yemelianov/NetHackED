@@ -28,8 +28,7 @@ use walk::{at, drop_at, give, room, set_trap, spawn, HERO};
 const HERE: Coord = Coord::new_unchecked(HERO.0, HERO.1);
 
 /// C's level above the sanctum with its square, which the loader does not
-/// hold; and the kit's `nh.debug_flags`, which stands in the included
-/// lib/ritual.lua, where record.py does not look for the header's.
+/// hold.
 fn on_the_level(w: &mut SimulationWorld) {
     (w.moveloop.debug_hunger, w.moveloop.debug_mongen) = (true, true);
     w.current_branch = BranchId::Gehennom;

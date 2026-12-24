@@ -21,7 +21,7 @@
 # luck: 0
 # encumbrance: Unencumbered
 # setup: db-span-opening-down.lua
-# debug_flags: mongen=on hunger=on
+# debug_flags: mongen=on hunger=off
 # seed: 1252020820
 # now: 1797163200
 # end-St: 18/02

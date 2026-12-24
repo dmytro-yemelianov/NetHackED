@@ -16,7 +16,6 @@ fn on_its_plane(w: &mut SimulationWorld, plane: usize) {
     w.depth = plane;
     w.attack.made_amulet = true; // her Amulet, which no line of the trace tells
     w.lastinvnr = 2; // she was given a, b and c
-    w.moveloop.debug_hunger = true; // the scenes run with hunger=off
 }
 
 fn replayed(name: &str, plane: usize, warned_on_arrival: bool) -> oracle::TurnReport {

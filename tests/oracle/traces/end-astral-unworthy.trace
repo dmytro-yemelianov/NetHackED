@@ -21,7 +21,7 @@
 # luck: 0
 # encumbrance: Unencumbered
 # setup: end-astral-unworthy.lua
-# debug_flags: mongen=on hunger=on
+# debug_flags: mongen=on hunger=off
 # seed: 3380417832
 # now: 1797163200
 # end-St: 16

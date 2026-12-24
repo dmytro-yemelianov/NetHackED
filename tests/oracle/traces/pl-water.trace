@@ -21,7 +21,7 @@
 # luck: 0
 # encumbrance: Unencumbered
 # setup: pl-water.lua
-# debug_flags: mongen=on hunger=on
+# debug_flags: mongen=on hunger=off
 # seed: 3580755917
 # now: 1797163200
 # end-St: 18/03

@@ -21,7 +21,7 @@
 # luck: 0
 # encumbrance: Unencumbered
 # setup: tune-long.lua
-# debug_flags: mongen=on hunger=on
+# debug_flags: mongen=on hunger=off
 # seed: 2384201649
 # now: 1797163200
 # end-St: 18/03

@@ -21,7 +21,7 @@
 # luck: 0
 # encumbrance: Unencumbered
 # setup: end-up-potion.lua
-# debug_flags: mongen=on hunger=on
+# debug_flags: mongen=on hunger=off
 # seed: 1944655385
 # now: 1797163200
 # end-St: 14

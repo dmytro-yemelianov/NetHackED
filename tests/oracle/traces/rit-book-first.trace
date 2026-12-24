@@ -21,7 +21,7 @@
 # luck: 0
 # encumbrance: Unencumbered
 # setup: rit-book-first.lua
-# debug_flags: mongen=on hunger=on
+# debug_flags: mongen=off hunger=off
 # seed: 1001
 # now: 1797163200
 # end-St: 18/02

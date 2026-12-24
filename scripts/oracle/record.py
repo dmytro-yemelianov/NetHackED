@@ -431,7 +431,7 @@ def build_trace(trace, name, meta, lines, seed=0):
             "gender": meta["gender"], "align": meta["align"],
             "setup": "none" if lua == "-" else f"{lua}.lua",
             "debug_flags": "mongen=on hunger=on" if lua == "-" else
-            debug_flags((SCENARIOS / f"{lua}.lua").read_text())}
+            debug_flags(include_libs((SCENARIOS / f"{lua}.lua").read_text()))}
     head.update(read_probe(starts[-1]))
     header = [f"# {k}: {head[k]}" for k in HEADER]
     # O6: the seed and the clock of the recording, so that it can be made again

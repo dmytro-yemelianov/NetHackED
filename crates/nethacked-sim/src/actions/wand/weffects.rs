@@ -40,7 +40,7 @@ impl BridgeMagic {
 impl SimulationWorld {
     /// `weffects` of the wand `obj` of opening, locking or striking, outside
     /// an engulfer.
-    // not modelled: zap_steed (M7)
+    // not modelled: zap_steed; `ubuzz`, the ray of her wand or spell, still the legacy bolt (M7)
     // C: part of zap.c weffects
     pub(in crate::actions) fn zap_immediate(
         &mut self,

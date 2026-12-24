@@ -800,6 +800,10 @@ formatkiller = { rust = "self.formatkiller(&killer, how, {1}, locale)", seen = "
 In_endgame = { rust = "self.lev_in_endgame({0})", seen = "crates/nethacked-sim/src/overview/chain.rs lev_in_endgame" }
 # From the `map:` lines of report Q1
 artitouch = { rust = "self.artitouch({0}, events)", seen = "crates/nethacked-sim/src/questpgr/onquest.rs artitouch" }
+# From the `map:` lines of report B1
+do_entity = { rust = "self.do_entity({0})", seen = "crates/nethacked-sim/src/mkmap/drawbridge/do_entity.rs do_entity" }
+weffects = { rust = "self.zap_immediate({0})", seen = "crates/nethacked-sim/src/actions/wand/weffects.rs zap_immediate" }
+bhitm = { rust = "self.bhitm({0}, {1})", seen = "crates/nethacked-sim/src/actions/wand/struck.rs bhitm" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle

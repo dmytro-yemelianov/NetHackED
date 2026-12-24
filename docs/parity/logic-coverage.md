@@ -9,13 +9,13 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1151 | 726 |
+| all | 5081 | 1664 | 1152 | 727 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| combat | 251 | 169 | 145 | 98 |
+| combat | 251 | 169 | 146 | 99 |
 | hero | 229 | 90 | 34 | 21 |
 | interface | 1616 | 233 | 75 | 39 |
 | items | 1303 | 541 | 348 | 211 |
@@ -142,7 +142,7 @@ Referenced is not the same as ported exactly.
 | track.c | world | 6 | 0 | 0 | 0 |
 | trap.c | world | 124 | 73 | 73 | 51 |
 | u_init.c | hero | 17 | 6 | 6 | 5 |
-| uhitm.c | combat | 102 | 80 | 59 | 37 |
+| uhitm.c | combat | 102 | 80 | 60 | 38 |
 | utf8map.c | interface | 6 | 0 | 0 | 0 |
 | vault.c | world | 25 | 11 | 11 | 6 |
 | version.c | interface | 18 | 2 | 0 | 0 |

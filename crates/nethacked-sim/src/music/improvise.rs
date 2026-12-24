@@ -31,7 +31,7 @@ impl SimulationWorld {
     /// C `do_improvisation(instr)`: whether it took time; not while a horn
     /// waits for its direction ([`Self::horn_aimed`]).
     // not modelled: Hero_playnotes and obj_to_instr, the sound library's
-    // (interface)
+    // (interface, M8)
     // C: music.c do_improvisation
     pub(super) fn do_improvisation(&mut self, instr: ItemId, events: &mut Vec<GameEvent>) -> bool {
         let Some(mut kind) = self.otyp(instr) else {

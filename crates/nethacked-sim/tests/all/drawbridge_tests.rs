@@ -3,7 +3,7 @@
 use nethacked_arena::ItemLocation;
 use nethacked_data::{create_item_record, create_monster_record};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
-use nethacked_sim::oracle::{load, replay_turns_from, DiffKind, Trace, TraceEvent};
+use nethacked_sim::oracle::{load, replay_turns, DiffKind, Trace, TraceEvent};
 use nethacked_sim::{ActionAst, GameEvent, SpellKind, Tile, WornMask};
 use nethacked_types::{Buc, Coord, Direction};
 use rand::SeedableRng;
@@ -51,8 +51,7 @@ fn every_scene_of_the_bridge_replays() {
     assert_eq!(names.len(), 33);
     let mut wrong = Vec::new();
     for name in &names {
-        // the scenario turns hunger off in a file it includes, which the header does not tell
-        let r = replay_turns_from(&load(name), |w| w.moveloop.debug_hunger = true);
+        let r = replay_turns(&load(name));
         let dies = DIES.iter().find(|(n, _)| n == name);
         let ok = match (&r.difference, dies) {
             (None, None) => r.stopped.is_none() && r.agreed == r.commands,
@@ -83,7 +82,7 @@ fn until_death(mut t: Trace) -> Trace {
 fn a_hero_dies_at_the_bridge_by_cs_draws_and_lines() {
     for (name, _) in DIES {
         let t = until_death(load(name));
-        let r = replay_turns_from(&t, |w| w.moveloop.debug_hunger = true);
+        let r = replay_turns(&t);
         // no line tells the state of that moment, so only the state may differ
         // (C tells of Go after the question)
         let go = ", \"Do not pass Go.  Do not collect 200 zorkmids.\"";

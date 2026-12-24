@@ -5,7 +5,7 @@ use nethacked_arena::ItemId;
 use nethacked_core::{ActionAst, Reply};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
 use nethacked_i18n::Locale;
-use nethacked_sim::oracle::{self, replay_turns_from, TurnReport};
+use nethacked_sim::oracle::{self, replay_turns, TurnReport};
 use nethacked_sim::sight::UTrapType;
 use nethacked_sim::{GameEvent, SimulationWorld};
 use nethacked_types::{Alignment, DbDir, DbUnder, DoorState, Tile, TrapType};
@@ -60,10 +60,8 @@ const WHOLE: [&str; 36] = [
     "tune-wrong-tumblers",
 ];
 
-/// The scenes ran without hunger (`lib/band.lua`'s `nh.debug_flags`); their
-/// headers say `hunger=on`, for the recorder does not look into the library.
 fn replay(name: &str) -> TurnReport {
-    replay_turns_from(&oracle::load(name), |w| w.moveloop.debug_hunger = true)
+    replay_turns(&oracle::load(name))
 }
 
 // C: music.c do_play_instrument, do_improvisation, do_earthquake

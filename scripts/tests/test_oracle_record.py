@@ -163,5 +163,21 @@ class TerrainSubjects(unittest.TestCase):
             self.assertTrue(ln.startswith("ask What do you want to read?"), ln)
 
 
+class HeaderTests(unittest.TestCase):
+    def test_every_header_tells_the_flags_of_the_included_libraries_too(self):
+        wrong = []
+        for trace in sorted((ROOT / "tests" / "oracle" / "traces").glob("*.trace")):
+            with open(trace, errors="replace") as f:
+                head = dict(ln[2:].rstrip("\n").split(": ", 1) for ln in f
+                            if ln.startswith("# ") and ": " in ln)
+            setup = record.SCENARIOS / head.get("setup", "none")
+            if not setup.is_file() or "debug_flags" not in head:
+                continue
+            text = record.include_libs(setup.read_text())
+            if head["debug_flags"] != record.debug_flags(text):
+                wrong.append(trace.name)
+        self.assertEqual(wrong, [])
+
+
 if __name__ == "__main__":
     unittest.main()
