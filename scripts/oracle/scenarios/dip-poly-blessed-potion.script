@@ -1,0 +1,17 @@
+; dip-poly-blessed-potion: blessed polymorph into a potion
+@turns
+@magic
+@want change|nothing|mix|form|boil|clear|dilute
+@runs 3
+yn-default n
+setup
+identify
+probe
+log on
+key #
+ext dip
+yn a
+yn b
+repeat 2 key s
+log off
+probe

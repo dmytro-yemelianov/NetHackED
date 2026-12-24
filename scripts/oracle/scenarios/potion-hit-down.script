@@ -1,0 +1,15 @@
+; potion-hit-down: thrown down at the floor
+@turns
+@magic
+@want crash|shatter|evaporat
+yn-default n
+setup
+identify
+probe
+log on
+key t
+yn a
+yn >
+key s
+log off
+probe

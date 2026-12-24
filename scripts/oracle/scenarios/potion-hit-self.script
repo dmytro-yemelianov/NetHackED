@@ -1,0 +1,16 @@
+; potion-hit-self: a potion thrown upward falls back
+@turns
+@magic
+@want shatters|ceiling
+@runs 2
+yn-default n
+setup
+identify
+probe
+log on
+key t
+yn a
+yn <
+repeat 2 key s
+log off
+probe

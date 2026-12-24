@@ -1,0 +1,16 @@
+; potion-water-holy-vampire: holy water at a vampire (potionhit POT_WATER)
+@turns
+@magic
+@want pain|shriek|burn|crash
+@runs 3
+yn-default n
+setup
+identify
+probe
+log on
+key t
+yn a
+yn l
+repeat 2 key s
+log off
+probe

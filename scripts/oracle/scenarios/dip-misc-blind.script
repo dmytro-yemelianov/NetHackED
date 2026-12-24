@@ -1,0 +1,19 @@
+; dip-misc-blind: blind, dipping
+@turns
+@magic
+@want rusts|mix|nothing|feel|wet
+yn-default n
+setup
+identify
+key #
+ext wizintrinsic
+pickrow blinded
+probe
+log on
+key #
+ext dip
+yn a
+yn b
+repeat 2 key s
+log off
+probe

@@ -1,0 +1,15 @@
+; potion-breathe-restore-cursed: cursed restore ability vapour
+@turns
+@magic
+@want ulch|crash
+yn-default n
+setup
+identify
+probe
+log on
+key t
+yn a
+yn l
+repeat 2 key s
+log off
+probe

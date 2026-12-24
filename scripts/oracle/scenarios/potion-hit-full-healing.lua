@@ -1,0 +1,4 @@
+--@include mgroom
+-- potion-hit-full-healing: full healing thrown at an adjacent monster (potionhit, potionbreathe)
+u.giveobj(obj.new("uncursed potion of full healing"));
+des.monster({ id = "hill giant", x = 11, y = 5, asleep = 1, peaceful = 0 });

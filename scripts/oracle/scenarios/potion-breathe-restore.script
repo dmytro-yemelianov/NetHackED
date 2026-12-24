@@ -1,0 +1,16 @@
+; potion-breathe-restore: restore ability vapour after a lost strength
+@turns
+@magic
+@want crash
+yn-default n
+setup
+identify
+set str 8
+probe
+log on
+key t
+yn a
+yn l
+repeat 2 key s
+log off
+probe

@@ -1,0 +1,16 @@
+; dip-water-plain-dagger: plain water on an iron dagger rusts it
+@turns
+@magic
+@want rust|wet
+yn-default n
+setup
+identify
+probe
+log on
+key #
+ext dip
+yn a
+yn b
+repeat 2 key s
+log off
+probe

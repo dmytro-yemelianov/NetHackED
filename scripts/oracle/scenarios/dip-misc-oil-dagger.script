@@ -1,0 +1,16 @@
+; dip-misc-oil-dagger: oil on a clean dagger
+@turns
+@magic
+@want gleam|oil|squeak|nothing
+yn-default n
+setup
+identify
+probe
+log on
+key #
+ext dip
+yn a
+yn b
+repeat 2 key s
+log off
+probe
