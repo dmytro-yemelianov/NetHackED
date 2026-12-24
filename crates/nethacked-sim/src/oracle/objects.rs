@@ -286,6 +286,7 @@ fn finish_object(
         spawn_chain(w, list, &ItemLocation::InContainer(id), skipped);
     }
     w.set_own_weight(id);
+    bind(w, id);
     let moves = w.scheduler.turn as i64;
     sync_corpse_age(&mut w.arena.items[id], moves);
 }
@@ -309,6 +310,19 @@ pub(super) fn sync_corpse_ages(w: &mut SimulationWorld) {
     for (_, item) in w.arena.items.iter_mut() {
         sync_corpse_age(item, moves);
     }
+}
+
+/// The ball and the chain fill their slots of `worn[]` wherever they lie, and
+/// keep no slot bit, as the pack in `rebuild_worn`.
+fn bind(w: &mut SimulationWorld, id: ItemId) {
+    let mask = &mut w.arena.items[id].obj.owornmask;
+    if *mask & WornMask::W_BALL.0 != 0 {
+        w.worn.uball = Some(id);
+    }
+    if *mask & WornMask::W_CHAIN.0 != 0 {
+        w.worn.uchain = Some(id);
+    }
+    *mask &= !(WornMask::W_BALL.0 | WornMask::W_CHAIN.0);
 }
 
 /// C's `struct obj` of an item as a state line writes it: `o_id otyp quan
@@ -347,6 +361,8 @@ pub(super) fn object_fields(w: &SimulationWorld, id: ItemId) -> Value {
         if mask != 0 {
             o.insert("owornmask".into(), mask.into());
         }
+    } else if [w.worn.uball, w.worn.uchain].contains(&Some(id)) {
+        o.insert("owornmask".into(), w.owornmask(id).0.into());
     }
     let art = artifact_number(item.artifact_id.as_deref());
     if art != 0 {

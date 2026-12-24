@@ -39,7 +39,7 @@ pub(super) fn magic_command(
     Some(match key {
         "Z" => cast(answers, world),
         "+" => not_ported("dovspell", "S1"),
-        "^E" => not_ported("wiz_detect", "W1"),
+        "^E" => Command::WizDetect,
         "a" => return applied(answers, world),
         "E" => return engraving(answers),
         "#" => return extended_magic(answers, world),

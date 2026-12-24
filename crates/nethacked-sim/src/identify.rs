@@ -1,6 +1,7 @@
 //! Identification (C `invent.c` `identify` and its callees, `objnam.c`
 //! `not_fully_identified`, `end.c` `really_done`'s disclosure).
 
+mod boulders;
 mod by_apply;
 mod by_detect;
 mod by_dip;
@@ -16,6 +17,7 @@ mod findit;
 mod hard_book;
 mod invocation;
 mod openit;
+mod scrolls;
 
 use nethacked_arena::ItemId;
 use nethacked_data::{item_skill_id, ItemKindId as K};

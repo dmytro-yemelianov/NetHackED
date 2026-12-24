@@ -270,7 +270,7 @@ impl SimulationWorld {
     /// The broken wand's magic on who and what is at `at`: around her a
     /// monster first, so that undead turning does not raise an undead's corpse
     /// and then attack it; where she stands the objects first.
-    // not modelled: bot(), the status line is drawn every step (engine)
+    // not modelled: bot(), the status line is drawn every step (M8)
     // C: part of apply.c do_break_wand
     fn broken_wand_strikes(
         &mut self,

@@ -26,7 +26,7 @@ impl SimulationWorld {
         let mut res = 0;
         for otmp in pack {
             if !self.arena.items.contains_key(otmp) {
-                continue; // not modelled: C's stale otmp2 after a nested death (engine)
+                continue; // not modelled: C's stale otmp2 after a nested death (M8)
             }
             match self.otyp(otmp) {
                 Some(K::EGG) => self.revive_egg(otmp),

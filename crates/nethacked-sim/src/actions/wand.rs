@@ -15,6 +15,7 @@ mod light;
 mod mimics;
 mod nodir;
 mod polypile;
+mod probe;
 mod struck;
 mod updown;
 mod weffects;

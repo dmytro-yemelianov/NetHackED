@@ -247,7 +247,12 @@ fn the_bell_shows_itself_only_where_it_works() {
     let mut w = hero();
     let bell = carry(&mut w, K::BELL_OF_OPENING, Buc::Uncursed);
     w.arena.items[bell].enchantment = 3; // its charges
-    assert_eq!(apply(&mut w, bell), ["You ring the silver bell."]);
+    let quiet = [
+        "You ring the silver bell.",
+        "You don't find anything.",
+        "Nothing happens.",
+    ];
+    assert_eq!(apply(&mut w, bell), quiet);
     assert!(!w.oc_name_known(K::BELL_OF_OPENING));
     // C invocation_pos: only on Invocation_lev, the last but one of Gehennom
     support_made::stand_at_invocation(&mut w);

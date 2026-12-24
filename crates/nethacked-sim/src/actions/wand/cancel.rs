@@ -16,7 +16,7 @@ impl SimulationWorld {
     /// C `cancel_monst(mdef, obj, youattack, allow_cancel_kill, self_cancel)`:
     /// the magic of the monster or of the hero goes, with that of its pack for
     /// `self_cancel`. False if it resisted.
-    // not modelled: disp.botl, the status line is drawn every step
+    // not modelled: disp.botl, the status line is drawn every step (M8)
     // C: zap.c cancel_monst
     pub(crate) fn cancel_monst(
         &mut self,

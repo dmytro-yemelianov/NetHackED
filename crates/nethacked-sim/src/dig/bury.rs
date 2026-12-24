@@ -74,8 +74,7 @@ impl SimulationWorld {
     pub(crate) fn buried_ball_to_punishment(&mut self, events: &mut Vec<GameEvent>) {
         if let Some((ball, cc)) = self.buried_ball(self.hero_coord()) {
             self.obj_extract_self(ball);
-            // not modelled: punish(ball), which chains the hero to it; until
-            // then the ball is off the map (M7)
+            self.punish(Some(ball), events); // it is the ball she wears
             self.reset_utrap(false, events);
             let _ = self.level.remove_engraving(cc); // del_engr_at
         }

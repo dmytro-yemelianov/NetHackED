@@ -277,7 +277,7 @@ impl SimulationWorld {
         self.arena.items[obj].location = ItemLocation::Limbo;
         self.level.billobjs.insert(0, obj);
         self.arena.items[obj].obj.bypass = false;
-        // not modelled: in_use, which the engine has not (engine)
+        // not modelled: in_use, which the engine has not (M8)
     }
 
     /// C `bill_box_content(obj, ininv, dummy, shkp)`: what is in `obj`

@@ -1,7 +1,7 @@
 detect-doors	whole	2
 detect-doors-nothing	whole	2
 detect-doors-one	whole	2
-detect-wiz	stub wiz_detect	0
+detect-wiz	whole	2
 mirror-blind	whole	3
 mirror-cursed-01	whole	3
 mirror-cursed-02	whole	3
@@ -199,7 +199,7 @@ wand-break-slow-monster-02	whole	3
 wand-break-speed-monster-01	whole	3
 wand-break-speed-monster-02	whole	3
 wand-break-striking-01	whole	3
-wand-break-striking-02	differs Draw	0
+wand-break-striking-02	whole	3
 wand-break-teleportation-01	whole	3
 wand-break-teleportation-02	whole	3
 wand-break-undead-turning-01	whole	3

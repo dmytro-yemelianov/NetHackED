@@ -203,7 +203,7 @@ impl SimulationWorld {
         if polyspot {
             self.bypass_obj(obj, events);
         }
-        // not modelled: newsym, the map is drawn every step (engine)
+        // not modelled: newsym, the map is drawn every step (M8)
     }
 
     /// C `check_gear_next_turn(mon)`: `I_SPECIAL` in `misc_worn_check` tells

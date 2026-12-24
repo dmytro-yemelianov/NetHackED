@@ -56,6 +56,8 @@ pub(super) enum Command {
     Look,
     /// `i` (C `ddoinv`): a window and no time.
     Inventory,
+    /// `^E` (C `wiz_detect`): `findit`, and no time.
+    WizDetect,
     /// `^V` to the Astral Plane, picked in the debug mode's menu of levels.
     ToAstral,
     /// A command the engine does not have: C's function and the card that

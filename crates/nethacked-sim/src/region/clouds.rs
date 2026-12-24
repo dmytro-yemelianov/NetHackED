@@ -319,7 +319,7 @@ impl SimulationWorld {
     }
 
     // C: read.c valid_cloud_pos
-    fn valid_cloud_pos(&self, c: Coord) -> bool {
+    pub(crate) fn valid_cloud_pos(&self, c: Coord) -> bool {
         let tile = self.level.get_tile(c);
         accessible_at(tile) || tile.is_pool() || tile.is_lava()
     }

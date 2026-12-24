@@ -225,7 +225,7 @@ impl SimulationWorld {
                 return;
             }
             say(events, Line::ImageForms.text(self.locale));
-            // not modelled: do_mapping (M7)
+            self.do_mapping(events);
             return;
         }
         // avoid "vision clears" if hero can't see

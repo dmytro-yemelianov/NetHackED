@@ -172,6 +172,15 @@ impl SimulationWorld {
                     self.scheduler.hero_act(NORMAL_SPEED);
                 }
             }
+            MagicAsk::CloudWhere { .. } => {
+                let at = match reply {
+                    Reply::Position(at) => Some(at),
+                    _ => None,
+                };
+                if let Some(row) = q.rows.first() {
+                    self.stinking_cloud_at(row.item, at, &mut events);
+                }
+            }
             _ => {}
         }
         if q.spent >= NORMAL_SPEED {

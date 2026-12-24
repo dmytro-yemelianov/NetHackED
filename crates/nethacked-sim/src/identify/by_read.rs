@@ -94,9 +94,11 @@ impl SimulationWorld {
             let line = Messages::confused_reading(halluc, silently, self.locale);
             say(events, line);
         }
-        // the engine uses the scroll up before its effect; C after it, but for
-        // seffect_charging, which does so before it asks
-        self.useup(id);
+        // the engine uses the scroll up before its effect; C after it, as
+        // useup_read does, but for seffect_charging
+        if !Self::scroll_goes_last(otyp) {
+            self.useup(id);
+        }
         false
     }
 
@@ -158,7 +160,10 @@ impl SimulationWorld {
                 }
             }
         }
-        // not modelled: the steed's saddle (M7), unpunish (M7)
+        // not modelled: the steed's saddle (M7c)
+        if self.punished() && !confused {
+            self.unpunish(events);
+        }
         if self.plight.utrap != 0 && self.plight.utraptype == UTrapType::BuriedBall {
             self.buried_ball_to_freedom(events);
             say(events, Messages::clasp_vanishes(self.locale));

@@ -16,7 +16,7 @@ use crate::{ObjectTimerKind, ObjectTimerTarget};
 impl SimulationWorld {
     /// C `cancel_item(obj)`: the object's magic goes, wherever it is, and
     /// what it gave the hero who wears it.
-    // not modelled: disp.botl, the status line is drawn every step
+    // not modelled: disp.botl, the status line is drawn every step (M8)
     // C: zap.c cancel_item
     pub(crate) fn cancel_item(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         let Some(otyp) = self.otyp(obj) else {

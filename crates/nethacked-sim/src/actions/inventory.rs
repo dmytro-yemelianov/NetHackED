@@ -211,7 +211,7 @@ impl SimulationWorld {
             _ if item.class == ItemClass::Wand => {
                 return self.do_break_wand(item_id, events) != 0;
             }
-            Some(K::MIRROR) => return self.use_mirror(item_id, events) != 0,
+            Some(K::MIRROR) => return self.use_mirror(item_id) != 0,
             Some(K::BELL_OF_OPENING) => self.use_bell(item_id, on_vs, events),
             Some(K::CANDELABRUM_OF_INVOCATION) => self.use_candelabrum(item_id, on_vs, events),
             Some(K::TALLOW_CANDLE | K::WAX_CANDLE) => return self.use_candle(item_id, events),

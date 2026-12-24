@@ -215,6 +215,7 @@ mod s10_tree_tests;
 mod s8_uk_element_lines_tests;
 mod save_load_tests;
 mod saved_monster_traits_tests;
+mod scroll_tests;
 mod seduce_tests;
 mod see_nearby_tests;
 mod seen_state_tests;

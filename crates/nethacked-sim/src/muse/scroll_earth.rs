@@ -35,8 +35,6 @@ impl SimulationWorld {
         // could be fatal to monster, so use up the scroll before there's a
         // chance that monster's inventory will be dropped
         self.m_useup(mon, otmp, events);
-        // not modelled: the boulders themselves; drop_boulder_on_monster and
-        // drop_boulder_on_player are stubs (M7)
         for c in self.earth_squares(mm, is_cursed, is_blessed) {
             self.drop_boulder_on_monster(c, confused, false, events);
         }
@@ -112,35 +110,6 @@ impl SimulationWorld {
         squares
     }
 
-    /// C `drop_boulder_on_monster(x, y, confused, byu)` (read.c:2341). Stub
-    /// (M7; the engine has no falling boulders): false.
-    // C: read.c drop_boulder_on_monster
-    pub fn drop_boulder_on_monster(
-        &mut self,
-        _c: Coord,
-        _confused: bool,
-        _byu: bool,
-        _events: &mut Vec<GameEvent>,
-    ) -> bool {
-        self.entered_stub("drop_boulder_on_monster");
-        false
-    }
-
-    /// C `drop_boulder_on_player(confused, helmet_protects, byu,
-    /// skip_uswallow)` (read.c:2294). Stub (M7; the engine has no falling
-    /// boulders): nothing.
-    // C: read.c drop_boulder_on_player
-    pub fn drop_boulder_on_player(
-        &mut self,
-        _confused: bool,
-        _helmet_protects: bool,
-        _byu: bool,
-        _skip_uswallow: bool,
-        _events: &mut Vec<GameEvent>,
-    ) {
-        self.entered_stub("drop_boulder_on_player");
-    }
-
     /// `use_offensive`'s expensive camera (muse.c:1935-1953): the flash
     /// blinds a hero who sees it; 1, it cannot attack again.
     // C: muse.c use_offensive
@@ -167,8 +136,7 @@ impl SimulationWorld {
             let xtime = self.hero.afflictions.transient.blinded + self.rnd(1 + 50);
             self.make_blinded(xtime, false, events);
         }
-        // not modelled: `lightdamage`, the light that hurts a hero in gremlin
-        // form (M7)
+        self.lightdamage(otmp, true, 5, events);
         self.attack.m_using = false;
         self.arena.items[otmp].enchantment -= 1;
         1

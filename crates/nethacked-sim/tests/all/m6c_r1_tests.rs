@@ -172,15 +172,13 @@ fn the_ritual_replays_as_c_played_it() {
     assert!(agrees(&r) && r.played == 3, "book-off: {}", r.summary());
 }
 
-/// An uncursed Bell off the square is C's `findit` (detect.c, M7): it finds a
-/// trap and teaches the Bell, and the replay stops at that draw.
+/// An uncursed Bell off the square is C's `findit` (detect.c): it finds a trap
+/// and teaches the Bell.
 #[test]
-fn an_uncursed_bell_off_the_square_waits_for_findit() {
-    for (name, before) in [("bell-off", 0), ("book-off", 2)] {
+fn an_uncursed_bell_off_the_square_finds_what_is_hidden() {
+    for name in ["bell-off", "book-off"] {
         let r = replay(&trace(name));
-        let d = r.difference.expect(name);
-        assert_eq!((d.command, r.agreed), (before, before), "{name}");
-        assert!(d.text.ends_with("at exercise attrib.c:509"), "{}", d.text);
+        assert!(agrees(&r), "{name}: {}", r.summary());
     }
 }
 

@@ -228,7 +228,7 @@ impl SimulationWorld {
 
     /// C `find_mid(nid, fmflags)`: the monster of that number.
     // not modelled: FM_MIGRATE and FM_MYDOGS, the ones off the level have no
-    // ActorId (engine)
+    // ActorId (M8)
     // C: light.c find_mid
     pub(crate) fn find_mid(&self, nid: u32, fmflags: u32) -> Option<ActorId> {
         const FM_YOU: u32 = 0x08;

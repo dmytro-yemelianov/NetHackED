@@ -47,8 +47,6 @@ impl SimulationWorld {
     }
 
     /// `use_bell`'s charged Bell of Opening. Whether it wakes those near her.
-    // not modelled: `unpunish` of a hero on a chain; `findit` of an uncursed one, with
-    // "Nothing happens" when it finds nothing (M7)
     // C: apply.c use_bell
     fn charged_bell(
         &mut self,
@@ -77,6 +75,10 @@ impl SimulationWorld {
             self.learns_bell(obj);
         } else if buc == Buc::Blessed {
             self.opens_around_her(obj, events);
+        } else if self.findit(events) != 0 {
+            self.learns_bell(obj);
+        } else {
+            say(events, Messages::nothing_happens(self.locale));
         }
         invoking
     }
@@ -86,7 +88,10 @@ impl SimulationWorld {
     // C: part of `use_bell` (apply.c)
     fn opens_around_her(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         let mut res = 0;
-        if self.plight.utrap != 0 && self.plight.utraptype == UTrapType::BuriedBall {
+        if self.worn.uchain.is_some() {
+            self.unpunish(events);
+            res = 1;
+        } else if self.plight.utrap != 0 && self.plight.utraptype == UTrapType::BuriedBall {
             self.buried_ball_to_freedom(events);
             res = 1;
         }

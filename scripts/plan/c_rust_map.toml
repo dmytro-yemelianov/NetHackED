@@ -723,7 +723,7 @@ dountrap = { rust = "self.dountrap({0}, events)", seen = "crates/nethacked-sim/s
 chest_trap = { rust = "self.chest_trap({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/untrap/boxes.rs chest_trap" }
 # From the `map:` lines of report Y4
 reset_occupations = { rust = "self.reset_occupations()", seen = "crates/nethacked-sim/src/lock/context.rs reset_occupations" }
-zombie_can_dig = { rust = "self.digs_itself_out({0}, {1})", seen = "crates/nethacked-sim/src/corpse_revival.rs digs_itself_out" }
+zombie_can_dig = { rust = "self.digs_itself_out({0}, {1})", seen = "crates/nethacked-sim/src/corpse_revival/revive.rs digs_itself_out" }
 # From the `map:` lines of report Q1
 set_artifact_intrinsic = { rust = "self.set_artifact_intrinsic({0}, {1}, {2})", seen = "crates/nethacked-sim/src/worn/artifact.rs set_artifact_intrinsic" }
 noteleport_level = { rust = "self.noteleport_level({0})", seen = "crates/nethacked-sim/src/makemon/rnd_items.rs noteleport_level" }

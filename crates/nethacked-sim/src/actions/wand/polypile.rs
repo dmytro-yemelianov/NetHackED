@@ -10,14 +10,15 @@ use crate::events::GameEvent;
 use crate::mon_types::MmFlags;
 use crate::world::{say, SimulationWorld};
 
-/// The materials of a pile that becomes a stone golem or a clay one.
-const LITHIC: &[Material] = &[
-    Material::Copper,
-    Material::Silver,
-    Material::Platinum,
-    Material::Gemstone,
-    Material::Mineral,
-];
+/// Whether a pile of `okind` becomes a stone golem or a clay one.
+// C: part of zap.c create_polymon
+fn lithic(okind: i32) -> bool {
+    let metal = Material::Copper as i32..=Material::Platinum as i32;
+    let gold = Material::Gold as i32;
+    (metal.contains(&okind) && okind != gold)
+        || okind == Material::Gemstone as i32
+        || okind == Material::Mineral as i32
+}
 
 /// C's `pm_index` for a pile of `okind`, and the word for its stuff.
 // C: part of zap.c create_polymon
@@ -136,7 +137,7 @@ impl SimulationWorld {
             [one] if self.arena.items[one].quantity == 1 => return,
             _ => {}
         }
-        let (golem, material) = match LITHIC.iter().any(|m| *m as i32 == okind) {
+        let (golem, material) = match lithic(okind) {
             true if self.rn2(2) != 0 => (M::STONE_GOLEM, "lithic "),
             true => (M::CLAY_GOLEM, "lithic "),
             false => golem_of(okind),

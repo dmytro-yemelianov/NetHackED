@@ -28,7 +28,7 @@ impl SimulationWorld {
     /// C `use_mirror(obj)`: she is asked where; [`Self::mirror_towards`]
     /// goes on.
     // C: apply.c use_mirror
-    pub(crate) fn use_mirror(&mut self, obj: ItemId, _events: &mut Vec<GameEvent>) -> i32 {
+    pub(crate) fn use_mirror(&mut self, obj: ItemId) -> i32 {
         let prompt = Messages::in_what_direction(self.locale).into();
         self.ask_magic(
             MagicAsk::MirrorDirection { mirror: obj },
@@ -324,7 +324,7 @@ impl SimulationWorld {
             }
             let turns = self.d(2, 4) as i32;
             self.monflee(mon, turns, false, false, events);
-        } else if !self.blind() && !(minvis && !self.see_invisible()) {
+        } else if !self.blind() && (!minvis || self.see_invisible()) {
             let his = self.mhis(mon);
             // C tests here again what got it this far: eyes, sight, its head
             let line = match minvis && !perceives(&ptr) {

@@ -77,13 +77,13 @@ impl SimulationWorld {
             }
             _ => {}
         }
-        self.find_traps_at(at, found, events);
+        self.find_traps_at(at, found);
         self.find_monster_at(at, found, events);
     }
 
     /// `findone`'s traps: on the ground, of a door, of the boxes there.
     // C: part of detect.c findone
-    fn find_traps_at(&mut self, at: Coord, found: &mut Found, events: &mut Vec<GameEvent>) {
+    fn find_traps_at(&mut self, at: Coord, found: &mut Found) {
         let ttmp = self.level.traps.get_mut(&at);
         let unseen = ttmp.filter(|t| !t.tseen && t.trap_type != TrapType::Statue);
         if let Some(trap) = unseen {
@@ -107,7 +107,7 @@ impl SimulationWorld {
             lists.push(self.invent());
         }
         for list in lists {
-            found.revealed.traps += self.detect_obj_traps(&list, at, true, false, events);
+            found.revealed.traps += self.detect_obj_traps(&list, at, true, false);
         }
     }
 
@@ -160,7 +160,6 @@ impl SimulationWorld {
         at: Coord,
         show_them: bool,
         cursed: bool,
-        events: &mut Vec<GameEvent>,
     ) -> u32 {
         let mut num = 0;
         for &otmp in objlist {
@@ -173,7 +172,7 @@ impl SimulationWorld {
                 num += 1;
             }
             let inside = self.arena.items_in_container(otmp);
-            num += self.detect_obj_traps(&inside, at, show_them, cursed, events);
+            num += self.detect_obj_traps(&inside, at, show_them, cursed);
         }
         num
     }

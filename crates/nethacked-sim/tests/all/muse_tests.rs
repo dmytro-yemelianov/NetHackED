@@ -1444,20 +1444,24 @@ fn a_monster_hurls_a_potion_not_drinks_it() {
 }
 
 /// The boulders a hill orc on `x`, 5 drops by a scroll of earth of `buc`:
-/// on monsters' squares and on the hero.
+/// around it and on it, and on the hero.
 fn earth_drops(x: usize, buc: Buc) -> (usize, usize) {
     let mut w = hero();
     let orc = foe(&mut w, "hill orc", x);
+    w.arena.actors[orc].hp = 200; // the boulder does not kill it
     let scroll = give(&mut w, orc, K::SCR_EARTH, buc, 0);
-    w.take_entered_stubs();
     let (r, _) = attack_with(&mut w, orc, code(K::SCR_EARTH), Some(scroll));
     assert_eq!(r, 2);
-    let stubs = w.take_entered_stubs();
-    let count = |name: &str| stubs.iter().filter(|s| **s == name).count();
-    (
-        count("drop_boulder_on_monster"),
-        count("drop_boulder_on_player"),
-    )
+    let boulders = |w: &SimulationWorld, own: bool| {
+        let here = w.hero_coord();
+        let lies = |id: &ItemId| match w.arena.items[*id].location {
+            ItemLocation::Floor(at) => at.x.abs_diff(x) <= 1 && at.y < 7 && (at == here) == own,
+            _ => false,
+        };
+        let all = w.arena.items.keys().filter(lies);
+        all.filter(|id| w.otyp(*id) == Some(K::BOULDER)).count()
+    };
+    (boulders(&w, false), boulders(&w, true))
 }
 
 #[test]

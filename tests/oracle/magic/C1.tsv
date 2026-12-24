@@ -91,7 +91,7 @@ poly-states-held	stub polyself	4
 poly-states-lev	stub polyself	0
 poly-states-mounted	stub polyself	0
 poly-states-pit	stub polyself	2
-poly-states-punished	differs Draw	0
+poly-states-punished	stub polyself	2
 poly-states-sick	stub polyself	0
 poly-states-slimed-fire	stub polyself	0
 poly-states-stick	stub polyself	0
