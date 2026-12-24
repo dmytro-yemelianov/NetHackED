@@ -271,7 +271,7 @@ fn the_far_look_names_water_clouds_and_the_high_altars() {
         sanctum: true,
         shrine: true,
     };
-    let known = ["lawful high altar", "законний високий вівтар"];
+    let known = ["lawful high altar", "праведний високий вівтар"];
     assert_eq!(look(&mut w, &high, far), known);
     w.dungeon.topology.astral_level = w.dungeon.topology.air_level;
     let aligned = ["aligned high altar", "високий вівтар якогось світогляду"];
