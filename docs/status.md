@@ -23,8 +23,8 @@ The board of M6c is in the git history (`9fa47842`); its reports are in `~/.cach
 | B1 | form | Opus | done | 4be3105a | wave 1, after C1 and W1; the ball follows her, the clock, the last fields |
 | F1 | surface | Sonnet | done | da5bcbd1 | wave 2 |
 | H1 | book | Sonnet | done | 05b32f8d | wave 2 |
-| Y1 | form | Opus | running | | wave 2, GR28-1 to 7 |
-| Y2 | potions | Opus | running | | wave 2, GR28-8 to 17 |
+| Y1 | form | Opus | done | af426dc1 | wave 2, GR28-1 to 7 |
+| Y2 | potions | Opus | done | 6db90b99 | wave 2, GR28-8 to 17 |
 | Z1 | sim | Sonnet | waits | | wave 2, after F1, H1, Y1, Y2 |
 
 ## Open, for later milestones
