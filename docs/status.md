@@ -12,7 +12,7 @@ The board of M6b is in the git history (`50c110a4`); its reports are in `~/.cach
 | O1 | oracle | Sonnet | done | a518d3ee | wave 0 |
 | B1 | bridge | Opus | running | | wave 1 |
 | U1 | music | Opus | running | | wave 1 |
-| W1 | planes | Opus | running | | wave 1 |
+| W1 | planes | Opus | done | ca4f14d9 | wave 1 |
 | R1 | end | Opus | running | | wave 1 |
 | E1 | end | Opus | waits | | wave 1, after R1 |
 | Q1 · F1 · Z1 |  |  | waits | | wave 2, cards at gate 1 |
