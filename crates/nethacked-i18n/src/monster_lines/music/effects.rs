@@ -153,7 +153,7 @@ impl Messages {
         let (en, uk) = match align {
             Alignment::Chaotic => ("chaotic", "Хаотичний"),
             Alignment::Neutral => ("neutral", "Нейтральний"),
-            Alignment::Lawful => ("lawful", "Законний"),
+            Alignment::Lawful => ("lawful", "Праведний"),
             _ => ("unaligned", "Безбожний"),
         };
         pick(

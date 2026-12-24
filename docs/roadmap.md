@@ -56,6 +56,7 @@ The initial counts above are historical. The checked-in parity summary has chang
 | v0.10.0 | M5c shops, temples and vaults ([PR #40](https://github.com/dmytro-yemelianov/NetHackED/pull/40)): C's ordinary level with its doors, corridors and vault; shops by type with their stock, keepers and names; the bill, prices, paying, selling, credit and usage fees; damage and its repair, theft and the Keystone Kops; temple priests, their donations and wrath; the vault's guard and his corridor; `#chat` and the level's sounds; running, travel and `lookaround`; every question of these in the terminal, the browser and the APIs. Parity 145 → 149 ✅ of 543: 6 of the 47 exit rows ✅, 41 🟡 with open items of M6 to M8; 18 of the 41 were planned ✅ and moved on (owner, 2026-12-22) |
 | v0.11.0 | M6a traps and terrain ([PR #49](https://github.com/dmytro-yemelianov/NetHackED/pull/49)): C's traps of every type for the hero, monsters and objects; water, lava and ice; fountains, sinks, thrones and graves; digging; teleport, level teleport and falling; locks, `#force` and `#untrap`; gas clouds; MCP over HTTP. Parity 149 → 150 ✅ of 543: 2 of the 29 exit rows ✅, 27 🟡 with open items of M6b to M8 |
 | v0.12.0 | M6b levels ([PR #63](https://github.com/dmytro-yemelianov/NetHackED/pull/63)): C's `dungeon.lua` and level files read as they are by our own Lua interpreter (`nethacked-lua`), checked against 229 records of the real C game; branches, special and themed rooms, mazes, the special levels, Gehennom and the planes, the Quest's levels and texts. Parity 150 → 177 ✅ of 543. |
+| v0.13.0 | M6c the endgame, and the handbook H1 ([PR #69](https://github.com/dmytro-yemelianov/NetHackED/pull/69)): the drawbridge that opens, closes and falls; all of `music.c` with the passtune; the invocation; the Planes with their fumaroles, bubbles and clouds; the guardian angel, the rival adventurers and the offering of the Amulet, the only way to win; the scroll of charging; `#loot` and `#tip`; the handbook with its price calculator, on a page and as MCP resources. Parity 177 → 183 ✅ of 543. |
 
 ## Milestones
 
@@ -181,7 +182,7 @@ three releases, as M5 was:
 |---|---|---|---:|
 | v0.11.0 | [M6a](superpowers/specs/2026-12-22-m6a-terrain-design.md) | traps and terrain on the levels the engine has: every trap type, water, lava and ice, fountains, sinks, thrones and graves, digging, teleport and falling, locks, `#force` and `#untrap`, gas regions | 14,548 |
 | v0.12.0 | [M6b](superpowers/specs/2026-12-23-m6b-levels-design.md) | C's dungeon from `dungeon.lua` and every level file read as it is, Gehennom, the Castle, Fort Ludios, the towers and the planes among them; special rooms, themed rooms, mazes and caves, the dungeon overview | 13,623 |
-| v0.13.0 | M6c | what happens on those levels: the drawbridge that opens and breaks, the passtune, fumaroles, the moving bubbles and clouds, the invocation, the way into the planes, the guardian angel | measured by its plan |
+| v0.13.0 | [M6c](superpowers/specs/2026-12-24-m6c-endgame-design.md) | what happens on those levels: the drawbridge that opens and breaks, the passtune, fumaroles, the moving bubbles and clouds, the invocation, the way into the planes, the guardian angel | 2,690 |
 
 M6a comes first: the levels of M6b and M6c are full of the traps, doors and
 furniture that it brings.
@@ -192,15 +193,15 @@ furniture that it brings.
 
 **Goal.** A page beside the game that answers what an item, a monster or a level is, and counts what a player would count by hand. It is generated, so it cannot drift from the engine.
 
-- [ ] **The base.** A generator writes the page's data from `data/nethack-5.0/*.toml` and the level files: every item, monster and artifact with C's numbers, and a search. No table is typed by hand.
-- [ ] **The ways.** The branches and special levels with the depths they can lie at, and what a level file always puts on them. How often an item or a monster turns up at a depth is counted over generated levels, with the number of levels and the seeds beside it.
-- [ ] **The price calculator.** From a price that a keeper asks or offers, charisma and what the hero wears: the items it fits. It calls the engine's own formulas (`shk/cost/price.rs`) through wasm; the page holds no copy of one.
+- [x] **The base.** A generator writes the page's data from `data/nethack-5.0/*.toml` and the level files: every item, monster and artifact with C's numbers, and a search. No table is typed by hand.
+- [x] **The ways.** The branches and special levels with the depths they can lie at, and what a level file always puts on them. How often an item or a monster turns up at a depth is counted over generated levels, with the number of levels and the seeds beside it.
+- [x] **The price calculator.** From a price that a keeper asks or offers, charisma and what the hero wears: the items it fits. It calls the engine's own formulas (`shk/cost/price.rs`) through wasm; the page holds no copy of one.
 - [ ] **Two languages,** names from i18n. A sentence on what an item does is written by people or checked by them, and marked where it is missing.
-- [ ] **Not in the game itself:** it is a spoiler. The page links to it, nothing in play opens it.
-- [ ] **For agents:** the same data as MCP resources, apart from the tools that play.
+- [x] **Not in the game itself:** it is a spoiler. The page links to it, nothing in play opens it.
+- [x] **For agents:** the same data as MCP resources, apart from the tools that play.
 - [ ] **With M7, not before:** the chance that a spell fails, by role, armour and level; which effects add up, what resists what, how long an effect lasts; to-hit, damage and armour class in full.
 
-It is a frontend card and holds up neither M6c nor M7. Its plan is written after v0.12.0.
+It is a frontend card and holds up neither M6c nor M7. Released with v0.13.0. Left: the sentences on what an item does, a person's check of the Ukrainian, and the calculators of M7.
 
 ### M7 — Content breadth · XL
 

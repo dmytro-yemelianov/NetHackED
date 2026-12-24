@@ -211,10 +211,10 @@ cloak|cloak|плащ
 shirt|shirt|сорочка";
 
 /// C's `A_*` alignments (align.h).
-const ALIGNMENT: &str = "lawful|lawful|законний
+const ALIGNMENT: &str = "lawful|lawful|праведний
 neutral|neutral|нейтральний
 chaotic|chaotic|хаотичний
-none|unaligned|без світогляду";
+none|unaligned|нейтральний до богів";
 
 /// C's roles (role.c), by `roles.toml`'s id.
 const ROLE: &str = "ARCHEOLOGIST|Archeologist|Археолог
