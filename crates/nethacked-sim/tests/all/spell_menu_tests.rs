@@ -24,9 +24,9 @@ fn wizard(books: &[(K, u8)]) -> SimulationWorld {
     w
 }
 
-fn said(events: &[GameEvent]) -> Vec<&str> {
-    let line = |e| match e {
-        &GameEvent::LogMessage { ref text } => Some(text.as_str()),
+fn said<'a>(events: &'a [GameEvent]) -> Vec<&'a str> {
+    let line = |e: &'a GameEvent| match e {
+        GameEvent::LogMessage { text } => Some(text.as_str()),
         _ => None,
     };
     events.iter().filter_map(line).collect()

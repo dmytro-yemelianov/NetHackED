@@ -394,7 +394,7 @@ impl SimulationWorld {
             return false;
         };
         let stuck = helpless(rec);
-        if !stuck && !(checkfeeding && rec.mon.meating != 0) {
+        if !(stuck || checkfeeding && rec.mon.meating != 0) {
             return false;
         }
         let who = y_monnam_cap(&self.monster_view(steed), self.locale);
