@@ -37,8 +37,10 @@ test('the whole name comes before a part of one', () => {
 test('the filter keeps one kind', () => {
   for (const kind of ['item', 'monster', 'artifact', 'level']) {
     const found = search(db.entries, '', kind);
-    assert.equal(found.length, db[kind].size);
-    assert.ok(found.every((e) => e.kind === kind));
+    // the depths are listed with the levels
+    const depths = kind === 'level' ? db.depth.size : 0;
+    assert.equal(found.length, db[kind].size + depths);
+    assert.ok(found.every((e) => e.kind === kind || e.kind === 'depth'));
   }
   assert.equal(search(db.entries, '').length, db.entries.length);
   assert.deepEqual(ids('excalibur', 'monster'), []);

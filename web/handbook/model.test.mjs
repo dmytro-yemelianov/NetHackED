@@ -51,7 +51,7 @@ test('a level and what is always on it link both ways', () => {
 
 test('depths are seen at, over the stated number of games', () => {
   const m = model('level', 'oracle');
-  assert.match(text(m), /depth 5 — in \d+ of 200 games/);
+  assert.match(text(m), /depth 5\n — in \d+ of 200 games/);
   assert.equal(named(m, UI.en.sec.depth).note, UI.en.seenAt(db.seeds.first, db.seeds.count));
 });
 

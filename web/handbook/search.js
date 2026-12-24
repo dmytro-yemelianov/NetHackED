@@ -30,11 +30,12 @@ export function search(entries, q, kind = '', lang = 'en') {
   const words = query.split(' ');
   const found = [];
   for (const e of entries) {
-    if (kind && e.kind !== kind) continue;
+    // A depth is listed with the levels.
+    if (kind && e.kind !== kind && !(kind === 'level' && e.kind === 'depth')) continue;
     const r = query ? match([...e.text.en, ...e.text.uk], query, words) : 0;
     if (r !== null) found.push([r, e]);
   }
-  const collator = new Intl.Collator(lang);
+  const collator = new Intl.Collator(lang, { numeric: true });
   found.sort((a, b) => a[0] - b[0] || collator.compare(a[1].name[lang], b[1].name[lang]));
   return found.map(([, e]) => e);
 }

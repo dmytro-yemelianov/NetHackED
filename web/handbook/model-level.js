@@ -1,8 +1,12 @@
 // The entry of a level: where it was seen, and what its files always put on it.
 import { row, section, variantName } from './model-base.js';
+import { entryHref } from './route.js';
 
+// A depth that has counts links to them.
+const depthPart = (c, depth) => (c.db.depth.has(String(depth))
+  ? { text: c.t.depth(depth), href: entryHref('depth', String(depth)) } : c.t.depth(depth));
 const depthList = (c, depths) => depths.map((d) => (
-  [`${c.t.depth(d.depth)} — ${c.t.seenIn(d.seeds, c.db.seeds.count)}`]
+  [depthPart(c, d.depth), ` — ${c.t.seenIn(d.seeds, c.db.seeds.count)}`]
 ));
 
 function depthSection(c, level) {
