@@ -72,6 +72,7 @@ pub use monster_lines::{LevelSound, MonDoes, MonSays, VaultSound};
 pub use monster_lines::{MonLeavesBy, SurfaceBy, TeleLack};
 pub use monster_lines::{MonSelfTouch, SelfTouch, Warmth};
 pub use monster_lines::{OverviewFeatures, OverviewNote, OverviewWay}; // the overview (V1)
+pub use monster_lines::{PlayMode, Riff, ShakenPlace, Topples}; // music (U1)
 pub use monster_lines::{SitLine, ThroneLine}; // sitting (F2)
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId};

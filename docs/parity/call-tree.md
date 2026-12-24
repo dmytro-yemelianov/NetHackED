@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1699 | 529 | 18,203 | 58 | 504 |
+| done | 2228 | 1700 | 528 | 18,190 | 58 | 504 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 55 | 17 | 608 | 2 | 25 |
-| M7 | 990 | 375 | 615 | 27,600 | 267 | 190 |
+| M7 | 990 | 386 | 604 | 26,986 | 262 | 189 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 34 |
 | ui | 1185 | 185 | 1000 | 29,480 | 9 | 73 |
-| **all** | 5075 | 2677 | 2398 | 86,233 | 357 | 885 |
+| **all** | 5075 | 2689 | 2386 | 85,606 | 352 | 884 |
 
 ## The plan's tree (M6c)
 
-63 functions on the cards' **Ports** lines, 15 ported; 29 calls their Rust does not make and no marker excuses (8 observable, the rest silent; silent ones in italics); 11 unported functions they reach (287 C lines), 0 of them without an owner.
+63 functions on the cards' **Ports** lines, 26 ported; 29 calls their Rust does not make and no marker excuses (7 observable, the rest silent; silent ones in italics); 11 unported functions they reach (287 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -87,11 +87,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### U1
 
-13 ports, 1 ported, 5 missing calls, 20 unported functions reached.
+13 ports, 12 ported, 5 missing calls, 20 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| music.c `do_play_instrument` | `exercise`, *`find_drawbridge`*, *`is_drawbridge_wall`*, *`on_level`*, *`can_blow`* |
+| music.c `do_earthquake` | *`altarmask_at`* |
+| music.c `do_play_instrument` | *`is_drawbridge_wall`*, *`on_level`*, *`can_blow`* |
+| music.c `generic_lvl_desc` | *`on_level`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -143,7 +145,7 @@ Silent calls are in italics.
 | allmain.c `moveloop_core` | *`on_level`* |
 | allmain.c `moveloop_preamble` | *`change_luck`*, *`initrack`* |
 | allmain.c `regen_hp` | *`is_pool`*, *`on_level`* |
-| apply.c `doapply` | *`is_art`*, `Blindf_off`, `Blindf_on`, `cursed`, `do_play_instrument`, `flip_coin`, `unbless`, `use_magic_whistle`, `use_unicorn_horn` |
+| apply.c `doapply` | *`is_art`*, `Blindf_off`, `Blindf_on`, `cursed`, `flip_coin`, `unbless`, `use_magic_whistle`, `use_unicorn_horn` |
 | apply.c `dorub` | `begin_burn` |
 | apply.c `flip_coin` | `splitobj` |
 | apply.c `use_bell` | *`On_stairs`*, *`nomul`*, `a_monnam`, `makemon`, `mkclass`, `mon_adjust_speed`, `obj_resists`, `useup` |
@@ -500,7 +502,9 @@ Silent calls are in italics.
 | muse.c `use_misc` | *`ledger_no`*, *`on_level`* |
 | muse.c `use_offensive` | `bhito` (callback) |
 | muse.c `you_aggravate` | *`In_hell`*, *`In_mines`*, *`on_level`* |
-| music.c `do_play_instrument` | *`can_blow`*, *`find_drawbridge`*, *`is_drawbridge_wall`*, *`on_level`*, `exercise` |
+| music.c `do_earthquake` | *`altarmask_at`* |
+| music.c `do_play_instrument` | *`can_blow`*, *`is_drawbridge_wall`*, *`on_level`* |
+| music.c `generic_lvl_desc` | *`on_level`* |
 | nhlsel.c `l_selection_fillrect` | *`selection_setpoint`* |
 | nhlsel.c `l_selection_filter_mapchar` | *`selection_free`* |
 | nhlsel.c `l_selection_filter_percent` | *`selection_free`* |
@@ -753,8 +757,8 @@ Silent calls are in italics.
 | zap.c `montraits` | *`dmgtype`*, *`get_mtraits`*, *`neweshk`*, `restore_cham` |
 | zap.c `release_hold` | *`dmgtype_fromattack`*, *`sticks`*, `set_ustuck`, `unstuck` |
 | zap.c `revive` | *`cant_revive`*, *`free_omid`*, *`get_container_location`*, *`get_obj_location`*, `Monnam`, `add_to_minv`, `mon_adjust_speed`, `mongone`, `newcham`, `obj_extract_self`, `seemimic`, `tamedog`, `wary_dog` |
-| zap.c `weffects` | `bhito` (callback) |
+| zap.c `weffects` | `bhito` (callback), `ubuzz` |
 | zap.c `zap_map` | *`Invocation_lev`*, *`cvt_sdoor_to_door`*, *`on_level`*, *`recalc_block_point`*, *`t_at`*, *`unblock_point`*, `draft_message`, `force_decor`, `make_engr_at`, `random_engraving`, `trapname`, `wipe_engr_at` |
 | zap.c `zap_over_floor` | *`on_level`*, *`t_at`* |
-| zap.c `zapyourself` | *`incr_itimeout`*, *`monstseesu`*, *`monstunseesu`*, `bhito`, `burn_away_slime`, `burnarmor`, `destroy_items`, `done`, `exercise`, `explode`, `fall_asleep`, `fix_petrification`, `flashburn`, `ignite_items`, `losexp`, `merged`, `polyself`, `speed_up`, `tele`, `u_slow_down`, `yname` |
+| zap.c `zapyourself` | *`incr_itimeout`*, `bhito`, `done`, `exercise`, `explode`, `fall_asleep`, `fix_petrification`, `flashburn`, `losexp`, `merged`, `polyself`, `speed_up`, `tele`, `u_slow_down`, `yname` |
 | zap.c `zombie_can_dig` | *`isok`*, *`t_at`* |

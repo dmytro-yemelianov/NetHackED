@@ -75,6 +75,7 @@ pub use lock_doors::DoorHands;
 pub use meal::{Fading, MealGift, MealSound};
 pub use minion::Environ;
 pub use muse::{Escape, Healed, MuseSound};
+pub use music::{PlayMode, Riff, ShakenPlace, Topples};
 pub use overview::{AskName, BranchWay, DungeonSpan, EntranceAt, HereMark, LevelPlace};
 pub use overview::{OverviewFeatures, OverviewNote, OverviewWay};
 pub use pets::{AnimalNoise, Reflector, HALLU_SOUNDS};

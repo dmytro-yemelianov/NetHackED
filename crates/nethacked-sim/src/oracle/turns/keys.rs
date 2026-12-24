@@ -5,8 +5,8 @@ use nethacked_core::{ActionAst, GoldUse, Reply, RunMode};
 use nethacked_types::{Coord, Direction, RingHand, Tile};
 
 use crate::question::{
-    MonsterQuestion, PendingQuestion, QuestionKind, QuestionRow, TeleportQuestion, TeleportStage,
-    UntrapStage,
+    MonsterQuestion, MusicStage, PendingQuestion, QuestionKind, QuestionRow, TeleportQuestion,
+    TeleportStage, UntrapStage,
 };
 use crate::world::SimulationWorld;
 
@@ -81,6 +81,9 @@ pub(super) fn shop_reply<'a>(
         }
         // C takes `a` only where it offers "all"
         Some(PendingQuestion::Lock(_) | PendingQuestion::Sell(_)) => return yes_no_quit(answers),
+        Some(PendingQuestion::Music(q)) if q.stage != MusicStage::Tune => {
+            return yes_no_quit(answers)
+        }
         Some(PendingQuestion::Untrap(q)) if !matches!(q.stage, UntrapStage::Tool { .. }) => {
             return yes_no_quit(answers)
         }
@@ -89,7 +92,10 @@ pub(super) fn shop_reply<'a>(
             ..
         }))
         | Some(
-            PendingQuestion::Priest(_) | PendingQuestion::Call(_) | PendingQuestion::Annotate(_),
+            PendingQuestion::Priest(_)
+            | PendingQuestion::Call(_)
+            | PendingQuestion::Annotate(_)
+            | PendingQuestion::Music(_),
         )
         | Some(PendingQuestion::Teleport(TeleportQuestion {
             stage: TeleportStage::Level { .. },

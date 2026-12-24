@@ -44,7 +44,6 @@ impl MusicQuestion {
 impl SimulationWorld {
     /// Asks `stage`'s question about `instrument`.
     // C: music.c do_play_instrument
-    #[allow(dead_code)] // no caller until do_play_instrument is ported
     pub(crate) fn ask_music(&mut self, instrument: ItemId, stage: MusicStage) {
         let prompt = match stage {
             MusicStage::Improvise => Messages::improvise(self.locale),
