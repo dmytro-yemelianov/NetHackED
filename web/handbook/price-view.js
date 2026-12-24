@@ -1,0 +1,132 @@
+// The price calculator's view: the form and its answers. The game's wasm is loaded when this
+// view is first opened, not with the page.
+import { answerModel, asked, changed, fill, FLAGS, HUNGERS, toQuery } from './price-model.js';
+import { el } from './render.js';
+import { priceHref } from './route.js';
+
+let ready = null;
+function loadCalculator() {
+  ready ??= import('../pkg/nethacked_wasm.js')
+    .then(async (wasm) => {
+      await wasm.default();
+      return wasm.priceCandidates;
+    })
+    .catch((e) => {
+      ready = null;
+      throw e;
+    });
+  return ready;
+}
+
+function numberField(t, values, name, attrs, hint) {
+  const input = el('input', { id: `p-${name}`, name, type: 'number', step: '1', inputmode: 'numeric', required: '', ...attrs });
+  input.value = values[name];
+  return el('p', {}, el('label', { for: input.id }, t.price[name]), input,
+    hint ? el('span', { class: 'hint' }, hint) : null);
+}
+
+function selectField(t, values, name, options, hint) {
+  const select = el('select', { id: `p-${name}`, name },
+    ...options.map(([value, text]) => el('option', { value }, text)));
+  select.value = values[name];
+  return el('p', {}, el('label', { for: select.id }, t.price[name]), select,
+    hint ? el('span', { class: 'hint' }, hint) : null);
+}
+
+function keeperField(t, values) {
+  const radio = (value) => {
+    const input = el('input', { type: 'radio', name: 'keeper', value });
+    input.checked = values.keeper === value;
+    return el('label', {}, input, ` ${t.price[value]}`);
+  };
+  return el('fieldset', { class: 'stack' }, el('legend', {}, t.price.keeper), radio('sells'), radio('buys'));
+}
+
+function flagField(t, values, name) {
+  const input = el('input', { type: 'checkbox', name, value: '1' });
+  input.checked = values[name] !== '';
+  return el('label', { class: 'check' }, input, ` ${t.price[name]}`);
+}
+
+function formNode(db, t, lang, values) {
+  const roles = Object.entries(db.words.role).map(([code, w]) => [code, w[lang]]);
+  return el('form', { id: 'price-form', 'aria-labelledby': 'price-title' },
+    numberField(t, values, 'price', { min: '1', max: '1000000' }),
+    keeperField(t, values),
+    el('div', { class: 'pair' },
+      numberField(t, values, 'quantity', { min: '1', max: '10000' }),
+      numberField(t, values, 'charisma', { min: '3', max: '25' }),
+      numberField(t, values, 'level', { min: '1', max: '30' }),
+      selectField(t, values, 'hunger', HUNGERS.map((h) => [h, t.price.hungers[h]]))),
+    selectField(t, values, 'role', roles, t.price.roleHint),
+    ...FLAGS.map((name) => flagField(t, values, name)),
+    el('p', {}, el('button', { type: 'submit' }, t.price.submit)));
+}
+
+function formValues(form) {
+  const data = new FormData(form);
+  return fill(Object.fromEntries([...data].map(([k, v]) => [k, String(v)])));
+}
+
+function answerNodes(model) {
+  return model.matches.map((m) => el('li', {},
+    el('a', { href: m.link.href }, m.link.text),
+    el('ul', {}, ...m.causes.map((c) => el('li', {}, c)))));
+}
+
+function assumedNode(t, max) {
+  return el('section', {}, el('h3', {}, t.price.assumed),
+    el('ul', {}, ...t.price.assumptions(max).map((a) => el('li', {}, a))));
+}
+
+// Puts the view into `view`. `status(text)` says where the reader is told what happens;
+// `moved()` is called when the address changed.
+export async function showPrice({ db, t, lang, view, status, moved }, routeValues) {
+  const values = fill(routeValues);
+  const form = formNode(db, t, lang, values);
+  const answers = el('ul', { class: 'answers' });
+  const assumed = el('div', {}, assumedNode(t));
+  view.replaceChildren(el('h2', { id: 'price-title', tabindex: '-1' }, t.price.title),
+    el('p', { class: 'note' }, t.price.intro), form, answers, assumed);
+  const here = () => form.isConnected;
+  let calculate = null;
+  const run = () => {
+    const now = formValues(form);
+    history.replaceState(null, '', priceHref(changed(now)));
+    moved();
+    try {
+      const answer = JSON.parse(calculate(JSON.stringify(toQuery(now))));
+      const model = answerModel(db, answer, lang);
+      answers.replaceChildren(...answerNodes(model));
+      assumed.replaceChildren(assumedNode(t, answer.max_enchantment));
+      status(model.status);
+    } catch (e) {
+      console.error(e);
+      answers.replaceChildren();
+      status(t.price.error);
+    }
+  };
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (calculate) run();
+  });
+  // An answer that no longer matches the form is taken away.
+  form.addEventListener('input', () => {
+    answers.replaceChildren();
+    if (calculate) status('');
+  });
+  const button = form.querySelector('button');
+  button.disabled = true;
+  status(t.price.loading);
+  try {
+    calculate = await loadCalculator();
+  } catch (e) {
+    console.error(e);
+    if (here()) status(t.price.failed);
+    return;
+  }
+  if (!here()) return;
+  button.disabled = false;
+  status('');
+  if (asked(formValues(form)) && form.checkValidity()) run();
+}

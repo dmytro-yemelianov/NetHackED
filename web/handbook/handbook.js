@@ -1,8 +1,9 @@
 // The handbook: a second page beside the game, a spoiler that nothing in play opens.
 import { buildDb, FILES } from './data.js';
 import { entryModel } from './model.js';
+import { showPrice } from './price-view.js';
 import { el, entryNode, listNode } from './render.js';
-import { entryHref, listHref, parseHash } from './route.js';
+import { entryHref, listHref, parseHash, priceHref } from './route.js';
 import { search } from './search.js';
 import { UI } from './strings.js';
 
@@ -28,6 +29,8 @@ function fillShell() {
   $('k-all').textContent = t.all;
   for (const [kind, name] of Object.entries(t.kinds)) $(`k-${kind}`).textContent = name;
   $(`lang-${lang}`).setAttribute('aria-current', 'true');
+  $('price-link').textContent = t.priceLink;
+  $('price-link').href = priceHref();
 }
 
 function langLinks() {
@@ -59,10 +62,32 @@ function showEntry(route) {
   document.title = `${model.title} — ${t.title}`;
 }
 
+// The calculator has a form of its own, so the search is put away.
+function setView(price) {
+  $('search').hidden = price;
+  if (price) $('price-link').setAttribute('aria-current', 'page');
+  else $('price-link').removeAttribute('aria-current');
+}
+
+function openPrice(route, moved) {
+  document.title = `${t.priceLink} — ${t.title}`;
+  lastList = '#/';
+  showPrice({ db, t, lang, view, status: (s) => { $('status').textContent = s; }, moved: langLinks }, route.values);
+  if (moved) {
+    window.scrollTo(0, 0);
+    view.querySelector('h2')?.focus({ preventScroll: true });
+  }
+}
+
 // `moved`: the address changed under a reader, so the focus goes where they now are.
 function render(moved) {
   const route = parseHash(location.hash);
   langLinks();
+  setView(route.view === 'price');
+  if (route.view === 'price') {
+    openPrice(route, moved);
+    return;
+  }
   if (route.view === 'entry') {
     lastEntry = entryHref(route.kind, route.id);
     showEntry(route);

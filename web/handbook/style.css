@@ -59,6 +59,25 @@ dt { color: var(--dim); }
 dd { margin: 0; }
 ul { margin: 4px 0; padding-left: 20px; }
 li { padding: 2px 0; }
+[hidden] { display: none !important; }
+#tools { flex-basis: 100%; margin: 0 0 12px; }
+#tools a { display: inline-block; padding: 8px 0; }
+#tools a[aria-current] { color: var(--fg); font-weight: 700; }
+#price-form label { display: block; }
+#price-form input[type="number"], #price-form select {
+  width: 100%; min-height: 44px; margin-top: 4px; padding: 8px 10px; font: inherit; color: var(--fg);
+  background: var(--box); border: 1px solid var(--dim); border-radius: 4px;
+}
+#price-form p { margin: 12px 0 0; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; align-items: end; }
+.hint { display: block; color: var(--dim); font-size: 0.85rem; }
+fieldset.stack { display: block; margin-top: 12px; }
+.stack legend { float: none; padding: 0; }
+#price-form .stack label, #price-form label.check { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+button:disabled { opacity: 0.5; cursor: default; }
+.answers { list-style: none; padding: 0; }
+.answers > li { border-top: 1px solid var(--line); padding: 8px 0; }
+.answers ul { color: var(--dim); font-size: 0.9rem; }
 @media (max-width: 420px) {
   dl div { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
