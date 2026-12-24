@@ -202,3 +202,14 @@ fn a_weapons_damage_has_the_dice_that_dmgval_adds() {
                 "damage_large_extra": { "plus": 1 } }),
     );
 }
+
+// C: artifact.c mk_artifact passes over SPFX_NOGEN, for a gift as at random.
+#[test]
+fn nogen_is_said_to_be_no_gift_of_the_gods() {
+    let words = &made("words.json").1["words"]["artifact_power"]["nogen"];
+    assert_eq!(words["en"], "never made at random nor given by the gods");
+    assert_eq!(
+        words["uk"],
+        "не з'являється випадково і не дарується богами"
+    );
+}

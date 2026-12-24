@@ -22,7 +22,7 @@ no_wish|cannot be wished for|не можна побажати
 container|container|вмістище";
 
 /// C's `SPFX_*` (artifact.h).
-const ARTIFACT_POWER: &str = "nogen|only given by the gods|лише дар богів
+const ARTIFACT_POWER: &str = "nogen|never made at random nor given by the gods|не з'являється випадково і не дарується богами
 restr|cannot be made by naming|не створюється називанням
 intel|intelligent|наділений розумом
 speak|can speak|вміє говорити
