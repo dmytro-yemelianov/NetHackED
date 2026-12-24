@@ -56,7 +56,7 @@ impl SimulationWorld {
         let kbuf = self.death_inflicted_by("the touch of death", Some(mtmp));
         let (olduhp, uhpmax) = self.uhp();
         if self.hero.upolyd() {
-            // not modelled: u.mh = 0 and rehumanize() (M7)
+            self.form_dies(events); // fatal iff Unchanging
         } else if drain >= uhpmax {
             events.extend(self.end_game(EndHow::Died, Killer::by(kbuf)));
         } else {

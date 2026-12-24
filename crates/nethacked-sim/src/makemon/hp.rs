@@ -71,8 +71,18 @@ impl SimulationWorld {
     // C: makemon.c monhp_per_lvl
     pub fn monhp_per_lvl(&mut self, mon: ActorId) -> u32 {
         let rules = Arc::clone(&self.ruleset);
-        let m_lev = self.arena.actors[mon].level;
-        let def = rules.monster_for_actor(&self.arena.actors[mon]);
+        // C never sets the hero's own m_lev
+        let is_you = mon == self.player_id;
+        let m_lev = if is_you {
+            0
+        } else {
+            self.arena.actors[mon].level
+        };
+        let def = match is_you {
+            true => self.youmonst_data().cloned(),
+            false => rules.monster_for_actor(&self.arena.actors[mon]).cloned(),
+        };
+        let def = def.as_ref();
         let hp = self.rnd(8);
         let Some(def) = def else {
             return hp;

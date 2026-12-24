@@ -35,20 +35,14 @@ pub(super) fn backfire_world(
     for _ in 0..i32::from(backfire.post_charge) + 2 {
         sum += WandDraw::SignedDie(6).sample(&mut world.rng);
     }
-    let half = world.half_physical_damage();
-    let (player, locale) = (world.player_id, world.locale);
-    let Some(actor) = world.arena.actors.get_mut(player) else {
-        return BackfireEnd::Terminal(LoseHpOutcome::HeldUnhealthyForm);
+    let player = world.player_id;
+    let Some(outcome) = world.hero_exploding_wand_losehp(sum as i32, events) else {
+        return BackfireEnd::Terminal(LoseHpOutcome::Survived);
     };
-    let hero = &mut world.hero;
-    let outcome =
-        crate::world::exploding_wand_losehp(hero, actor, sum as i32, half, locale, events);
-    if matches!(
-        outcome,
-        LoseHpOutcome::Died { .. } | LoseHpOutcome::HeldUnhealthyForm
-    ) {
+    if matches!(outcome, LoseHpOutcome::Died { .. }) || world.ending.game.is_some() {
         return BackfireEnd::Terminal(outcome);
     }
+    let locale = world.locale;
     world.useupall(backfire.wand);
     let load = world.load();
     let items = &world.arena.items;

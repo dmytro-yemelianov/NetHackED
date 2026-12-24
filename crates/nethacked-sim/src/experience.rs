@@ -210,8 +210,6 @@ impl SimulationWorld {
     /// C `losexp(drainer)`; `None` is C's null drainer (divine anger,
     /// `#levelchange`), never fatal. Drain resistance is not modelled.
     /// Returns `true` when the drain killed a level-1 hero.
-    // not modelled: a polymorphed hero's form, with its `monhp_per_lvl`
-    // and `rehumanize` (M7)
     // C: exper.c losexp
     pub(crate) fn losexp(&mut self, drainer: Option<&str>, events: &mut Vec<GameEvent>) -> bool {
         let level = self.hero_level();
@@ -247,7 +245,23 @@ impl SimulationWorld {
         if self.progress.exp > 0 {
             self.progress.exp = newuexp(level) - 1;
         }
-        false
+        if self.hero.upolyd() {
+            self.form_loses_a_level(events);
+        }
+        self.ending.game.is_some()
+    }
+
+    /// `losexp` of a polymorphed hero: the form loses a level's hit points.
+    // C: part of exper.c losexp
+    fn form_loses_a_level(&mut self, events: &mut Vec<GameEvent>) {
+        let num = self.monhp_per_lvl(self.player_id);
+        let p = &mut self.arena.actors[self.player_id];
+        p.max_hp = p.max_hp.saturating_sub(num);
+        p.hp = p.hp.saturating_sub(num);
+        Self::sync_hero_form_from_actor(&mut self.hero, p);
+        if self.hero.mh <= 0 {
+            self.rehumanize(events);
+        }
     }
 
     /// C `adjabil(oldlevel, newlevel)`: the role's (and an elf's or orc's)

@@ -171,6 +171,13 @@ const DEATHS: &[(&str, &str)] = &[
 const KILLERS: &[(&str, &str)] = &[
     ("killed by petrification", "загинув від скам'яніння"),
     ("turned into green slime", "обернувся на зелений слиз"),
+    (
+        "killed while stuck in creature form",
+        "загинув, не змігши вийти з чужої подоби",
+    ),
+    ("system shock", "потрясіння тіла"),
+    ("unsuccessful polymorph", "невдале перетворення"),
+    ("self-genocide", "геноцид самого себе"),
     ("exhaustion", "виснаження"),
     ("overexertion", "перенапруження"),
     ("tumbling down a flight of stairs", "падіння сходами вниз"),

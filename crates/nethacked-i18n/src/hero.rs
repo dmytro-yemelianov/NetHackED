@@ -7,6 +7,7 @@ mod end;
 mod helpless;
 mod killers;
 mod occupation;
+mod polyself;
 mod stairs;
 
 pub use stairs::StairPassage;

@@ -1,34 +1,16 @@
 //! The stubs that card C1 of M7 ports (the plan's Stubs table).
 
-use nethacked_arena::{ActorId, ItemId};
+use nethacked_arena::ItemId;
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 #[allow(dead_code, clippy::ptr_arg)] // each stub is called by the port of its C caller, and writes lines
 impl SimulationWorld {
-    // C: mondata.c:591 can_be_strangled
-    // not ported: can_be_strangled (C1)
-    pub(crate) fn can_be_strangled(&self, _mon: ActorId) -> bool {
-        self.entered_stub("can_be_strangled");
-        false
-    }
-
     // C: timeout.c:1193 learn_egg_type
     // not ported: learn_egg_type (C1)
     pub(crate) fn learn_egg_type(&mut self, _mnum: i32, _events: &mut Vec<GameEvent>) {
         self.entered_stub("learn_egg_type");
-    }
-
-    // C: mkobj.c:1704 maybe_adjust_light
-    // not ported: maybe_adjust_light (C1)
-    pub(crate) fn maybe_adjust_light(
-        &mut self,
-        _obj: ItemId,
-        _old_range: i32,
-        _events: &mut Vec<GameEvent>,
-    ) {
-        self.entered_stub("maybe_adjust_light");
     }
 
     // C: potion.c:1318 peffect_polymorph
@@ -61,12 +43,6 @@ impl SimulationWorld {
         self.entered_stub("shrink_glob");
     }
 
-    // C: polyself.c:1954 skinback
-    // not ported: skinback (C1)
-    pub(crate) fn skinback(&mut self, _silently: bool, _events: &mut Vec<GameEvent>) {
-        self.entered_stub("skinback");
-    }
-
     // C: mkobj.c:1473 start_glob_timeout
     // not ported: start_glob_timeout (C1)
     pub(crate) fn start_glob_timeout(
@@ -90,12 +66,6 @@ impl SimulationWorld {
     // not ported: ugolemeffects (C1)
     pub(crate) fn ugolemeffects(&mut self, _damtype: i32, _dam: i32, _events: &mut Vec<GameEvent>) {
         self.entered_stub("ugolemeffects");
-    }
-
-    // C: polyself.c:1941 uunstick
-    // not ported: uunstick (C1)
-    pub(crate) fn uunstick(&mut self, _events: &mut Vec<GameEvent>) {
-        self.entered_stub("uunstick");
     }
 
     // C: were.c:213 you_unwere

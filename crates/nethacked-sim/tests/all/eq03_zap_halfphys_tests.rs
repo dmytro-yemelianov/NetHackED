@@ -8,9 +8,7 @@ use nethacked_sim::actions::equipment::{
     invent_confers_half_physical_damage, HALF_PHYSICAL_ARTIFACT_IDS,
 };
 use nethacked_sim::progress::A_CON;
-use nethacked_sim::world::{
-    exploding_wand_losehp, maybe_half_phys, KillerFormat, LoseHpOutcome, EXPLODING_WAND_KILLER,
-};
+use nethacked_sim::world::{maybe_half_phys, KillerFormat, LoseHpOutcome, EXPLODING_WAND_KILLER};
 use nethacked_sim::{Buc, GameEvent, SimulationWorld, Tile};
 use nethacked_types::Locale;
 #[allow(dead_code)]
@@ -60,6 +58,8 @@ fn set_polymorphed(world: &mut SimulationWorld, form: (i32, i32), base: (i32, i3
         .hero
         .set_form(usize::from(MonsterSpeciesId::GOBLIN.0), form.1, 100);
     world.hero.mh = form.0;
+    world.hero.macurr = world.progress.attr_base;
+    world.hero.mamax = world.progress.attr_max;
     let pid = world.player_id;
     let actor = world.arena.actors.get_mut(pid).unwrap();
     actor.hp = form.0 as u32;
@@ -67,12 +67,10 @@ fn set_polymorphed(world: &mut SimulationWorld, form: (i32, i32), base: (i32, i3
 }
 
 /// The seam on the world's hero and player actor, under `Locale::En`.
-fn losehp(world: &mut SimulationWorld, raw: i32, half: bool) -> (LoseHpOutcome, Vec<GameEvent>) {
-    let pid = world.player_id;
+fn losehp(world: &mut SimulationWorld, raw: i32) -> (LoseHpOutcome, Vec<GameEvent>) {
     let mut events = Vec::new();
-    let actor = world.arena.actors.get_mut(pid).unwrap();
-    let outcome = exploding_wand_losehp(&mut world.hero, actor, raw, half, Locale::En, &mut events);
-    (outcome, events)
+    let outcome = world.hero_exploding_wand_losehp(raw, &mut events);
+    (outcome.expect("a hero"), events)
 }
 
 fn died() -> LoseHpOutcome {
@@ -234,7 +232,7 @@ fn f_eq03_05_nonfatal_unpolymorphed() {
     let rng = w.rng.clone();
     let scheduler = w.scheduler;
 
-    let (outcome, events) = losehp(&mut w, 5, false);
+    let (outcome, events) = losehp(&mut w, 5);
 
     assert_eq!(outcome, LoseHpOutcome::Survived);
     assert_eq!(events, Vec::<GameEvent>::new());
@@ -250,7 +248,7 @@ fn f_eq03_06_fatal_threshold() {
     // HP 5, n 5: dies; actor record forced to 0 (never asserting hero.base_hp).
     let mut w = world();
     set_hp(&mut w, 5, 20);
-    let (outcome, events) = losehp(&mut w, 5, false);
+    let (outcome, events) = losehp(&mut w, 5);
     assert_eq!(outcome, died());
     assert_eq!(player(&w).hp, 0);
     assert!(player(&w).is_dead);
@@ -266,7 +264,7 @@ fn f_eq03_06_fatal_threshold() {
     // HP 6, n 5: survives at 1.
     let mut w = world();
     set_hp(&mut w, 6, 20);
-    let (outcome, events) = losehp(&mut w, 5, false);
+    let (outcome, events) = losehp(&mut w, 5);
     assert_eq!(outcome, LoseHpOutcome::Survived);
     assert_eq!(player(&w).hp, 1);
     assert!(!player(&w).is_dead);
@@ -275,7 +273,7 @@ fn f_eq03_06_fatal_threshold() {
     // HP 5, n 9: C -4 then forced 0.
     let mut w = world();
     set_hp(&mut w, 5, 20);
-    let (outcome, events) = losehp(&mut w, 9, false);
+    let (outcome, events) = losehp(&mut w, 9);
     assert_eq!(outcome, died());
     assert_eq!(player(&w).hp, 0);
     assert!(player(&w).is_dead);
@@ -321,7 +319,7 @@ fn f_eq03_07_half_physical_applies_before_losehp() {
 fn f_eq03_08_polymorphed_absorbed() {
     let mut w = world();
     set_polymorphed(&mut w, (10, 10), (20, 20));
-    let (outcome, events) = losehp(&mut w, 4, false);
+    let (outcome, events) = losehp(&mut w, 4);
     assert_eq!(outcome, LoseHpOutcome::Survived);
     assert!(w.hero.upolyd(), "still polymorphed");
     assert_eq!((w.hero.mh, w.hero.mhmax), (6, 10));
@@ -375,17 +373,13 @@ fn f_eq03_09_polymorphed_rehumanize_under_s5_guard() {
     assert!(!w.blind());
 
     let rng = w.rng.clone();
-    let (outcome, events) = losehp(&mut w, 5, false);
+    let (outcome, events) = losehp(&mut w, 5);
 
     assert_eq!(outcome, LoseHpOutcome::Rehumanized);
     assert!(!w.hero.upolyd());
     assert_eq!((player(&w).hp, player(&w).max_hp), (20, 20));
     assert!(!player(&w).is_dead);
-    // Existing revert text, bound as the HE07 known mismatch vs C polyman.
-    assert_eq!(
-        events,
-        vec![log(nethacked_i18n::Messages::revert_form(Locale::En))]
-    );
+    assert_eq!(events, vec![log("You return to human form!")]);
     assert!(!events.contains(&log("You die...")));
     assert_eq!(w.rng, rng);
 }
@@ -399,7 +393,7 @@ fn f_eq03_10_no_inferred_lifesave() {
     let con_before = w.progress.attr_base[A_CON];
     let rng = w.rng.clone();
 
-    let (outcome, events) = losehp(&mut w, 5, false);
+    let (outcome, events) = losehp(&mut w, 5);
 
     assert_eq!(outcome, died());
     assert_eq!(events, vec![log("You die...")]);

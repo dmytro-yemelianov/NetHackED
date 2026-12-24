@@ -922,13 +922,6 @@ impl Messages {
         }
     }
 
-    pub fn revert_form(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You revert to your normal form!",
-            Locale::Uk => "Ви повертаєтесь до свого звичайного вигляду!",
-        }
-    }
-
     pub fn projectile_breaks(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "The projectile breaks!",
@@ -1574,10 +1567,6 @@ mod tests {
         assert_eq!(
             Messages::no_stairs_up(Locale::Uk),
             "Тут немає сходів, що ведуть вгору."
-        );
-        assert_eq!(
-            Messages::revert_form(Locale::Uk),
-            "Ви повертаєтесь до свого звичайного вигляду!"
         );
         assert_eq!(
             Messages::bad_idea(true, Locale::Uk),
