@@ -133,11 +133,7 @@ impl SimulationWorld {
         let innate = self.youmonst_data().is_some_and(pm_invisible);
         if !self.invis() {
             if !self.blind() {
-                let hallu = self.hallucination();
-                say(
-                    events,
-                    Messages::self_invis_message(hallu, see_invis, locale),
-                );
+                self.self_invis_message(events);
             }
         } else if word.extrinsic == 0 && !innate {
             if !self.blind() {

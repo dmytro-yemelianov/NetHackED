@@ -20,6 +20,9 @@ impl SimulationWorld {
         moved: bool,
         events: &mut Vec<GameEvent>,
     ) {
+        if self.zapping.bypasses {
+            self.clear_bypasses(events);
+        }
         if spent_time {
             self.turn_loop(None, moved, events);
         }

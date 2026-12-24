@@ -40,14 +40,17 @@ impl SimulationWorld {
             ActionAst::Dip { item_index, potion } => self.dodip(item_index, potion, menu, events),
             // not ported: spelleffects, dojump, dovspell (S1), doturn,
             // dosacrifice's floorfood (P2), doengrave with an object (G1),
-            // do_break_wand (W1)
             ActionAst::CastAt { .. }
             | ActionAst::Jump
             | ActionAst::KnownSpells
             | ActionAst::TurnUndead
             | ActionAst::OfferHere
-            | ActionAst::EngraveWith { .. }
-            | ActionAst::BreakWand(_) => {}
+            | ActionAst::EngraveWith { .. } => {}
+            ActionAst::BreakWand(index) => {
+                if let Some(&wand) = self.invent().get(index) {
+                    self.do_break_wand(wand, events);
+                }
+            }
             other => debug_assert!(false, "{other:?} is not a magic command"),
         }
     }

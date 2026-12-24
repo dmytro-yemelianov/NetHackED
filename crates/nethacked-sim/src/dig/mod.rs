@@ -9,7 +9,7 @@ mod deliver;
 mod flow;
 mod grave;
 mod hole;
-mod liquid;
+pub(crate) mod liquid;
 mod pick;
 mod push;
 mod scatter;

@@ -1,6 +1,8 @@
 //! The lines of the hero's zaps: zap.c `dozap`, `zapyourself` and
 //! `lightdamage`.
 
+mod arise;
+mod broken;
 mod found;
 mod map;
 mod mon;

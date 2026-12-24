@@ -391,7 +391,7 @@ impl SimulationWorld {
 
     /// C `revive_egg(obj)`: an egg that can hatch begins to.
     // C: zap.c revive_egg
-    pub(super) fn revive_egg(&mut self, obj: ItemId) {
+    pub(crate) fn revive_egg(&mut self, obj: ItemId) {
         let alive = |m: &usize| !self.dead_species(*m, true);
         if self.corpsenm(obj).filter(alive).is_some() {
             self.attach_egg_hatch_timeout(obj, 0);

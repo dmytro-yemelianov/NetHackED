@@ -6,10 +6,15 @@
 mod bhit;
 mod bhitm;
 mod bhitm_life;
+mod break_wand;
+mod bypass;
+mod cancel;
+mod flesh;
 mod force_bolt;
 mod light;
 mod mimics;
 mod nodir;
+mod polypile;
 mod struck;
 mod updown;
 mod weffects;

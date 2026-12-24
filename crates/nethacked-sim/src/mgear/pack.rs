@@ -195,13 +195,15 @@ impl SimulationWorld {
         &mut self,
         mon: ActorId,
         obj: ItemId,
-        _polyspot: bool,
+        polyspot: bool,
         events: &mut Vec<GameEvent>,
     ) {
         self.extract_from_minvent(mon, obj, true, false, events);
         self.place_object_with(obj, self.arena.actors[mon].coord, events);
-        // not modelled: bypass_obj of a polymorph that should leave it (M7);
-        // newsym, the map is drawn every step
+        if polyspot {
+            self.bypass_obj(obj, events);
+        }
+        // not modelled: newsym, the map is drawn every step (engine)
     }
 
     /// C `check_gear_next_turn(mon)`: `I_SPECIAL` in `misc_worn_check` tells

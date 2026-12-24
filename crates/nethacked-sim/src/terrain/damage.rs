@@ -371,20 +371,20 @@ impl SimulationWorld {
             return ER_NOTHING;
         }
         if self.is_carried(obj) {
-            let plural = self.is_plural(obj);
-            say(events, &Messages::paper_fades(ostr, plural, self.locale));
+            let line = Messages::paper_fades(ostr, self.is_plural(obj), self.locale);
+            say(events, &line);
         }
         self.set_otyp(obj, blank);
+        if let studied @ 1.. = self.arena.items[obj].obj.spestudied {
+            self.arena.items[obj].obj.spestudied = self.rn2(studied);
+        }
         let item = &mut self.arena.items[obj];
         item.obj.dknown = false;
         if blank == K::SCR_BLANK_PAPER {
             item.enchantment = 0;
         }
-        // not modelled: spestudied, which the engine's books do not count (M7)
         if otyp == Some(K::SPE_NOVEL) {
-            // blank_novel(): the title is gone, and a blank book weighs more
-            self.oname(obj, "");
-            self.container_weight(obj);
+            self.blank_novel(obj, events);
         }
         ER_DAMAGED
     }

@@ -10,6 +10,7 @@ mod hero_step;
 pub(crate) mod impaired;
 pub mod inventory;
 pub mod items;
+mod mirror; // the mirror (apply.c)
 pub mod movement;
 pub mod ranged;
 pub mod religion;

@@ -161,7 +161,6 @@ impl SimulationWorld {
 
     /// [`Self::make_corpse`] with C's `CORPSTAT_BURIED`: a plain corpse goes
     /// under the ground.
-    // not modelled: bypass_obj of context.bypasses (M7)
     // C: mon.c make_corpse
     pub(crate) fn make_corpse_as(
         &mut self,
@@ -200,6 +199,11 @@ impl SimulationWorld {
         };
         // All special cases should precede the G_NOCORPSE check
         let obj = obj?;
+        // if polymorph or undead turning has killed this monster, prevent
+        // the same attack beam from hitting its corpse
+        if self.zapping.bypasses {
+            self.bypass_obj(obj, events);
+        }
         if let Some(name) = mtmp.mon.mgivenname.as_deref().filter(|_| christen) {
             self.oname(obj, name);
         }

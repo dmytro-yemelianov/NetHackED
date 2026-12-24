@@ -4,6 +4,7 @@ use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::{ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::Messages;
+use nethacked_types::ItemClass;
 
 use super::equipment::resolve_item_def;
 use crate::attributes::Attr;
@@ -207,6 +208,10 @@ impl SimulationWorld {
         // C: On_stairs too, for the bell (apply.c:1209) and the candles (:1361)
         let on_vs = self.invocation_pos(here) && self.stairway_at(here).is_none();
         match kind {
+            _ if item.class == ItemClass::Wand => {
+                return self.do_break_wand(item_id, events) != 0;
+            }
+            Some(K::MIRROR) => return self.use_mirror(item_id, events) != 0,
             Some(K::BELL_OF_OPENING) => self.use_bell(item_id, on_vs, events),
             Some(K::CANDELABRUM_OF_INVOCATION) => self.use_candelabrum(item_id, on_vs, events),
             Some(K::TALLOW_CANDLE | K::WAX_CANDLE) => return self.use_candle(item_id, events),

@@ -241,7 +241,9 @@ impl SimulationWorld {
         let stack = &mut self.arena.items[otmp];
         let carried = stack.location == invent;
         stack.obj.pickup_prev |= part.obj.pickup_prev && carried;
-        // not modelled: obj_merge_light_sources, the bypass bit (M7)
+        // the zap under way did its work on a part of the stack
+        stack.obj.bypass |= part.obj.bypass;
+        // not modelled: obj_merge_light_sources (M7)
         // really should merge the timeouts
         self.cancel_object_timers(ObjectTimerTarget::Active(obj));
         let discovered = self.learn_by_comparing(otmp, &part);

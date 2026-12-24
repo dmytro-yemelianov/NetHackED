@@ -104,7 +104,7 @@ impl SimulationWorld {
     /// C `possibly_unwield(mon, polyspot)`: after the monster was polymorphed
     /// or robbed, it may have lost its weapon, or have no use for one now.
     // C: weapon.c possibly_unwield
-    pub fn possibly_unwield(&mut self, mon: ActorId, _polyspot: bool, events: &mut Vec<GameEvent>) {
+    pub fn possibly_unwield(&mut self, mon: ActorId, polyspot: bool, events: &mut Vec<GameEvent>) {
         let Some(mw_tmp) = self.arena.actors[mon].mon.mw else {
             return;
         };
@@ -126,7 +126,9 @@ impl SimulationWorld {
                 say(events, &Messages::mon_drops(&view, &name, self.locale));
             }
             self.arena.set_location(mw_tmp, ItemLocation::Limbo);
-            // not modelled: bypass_obj of a polymorph that should leave it (M7)
+            if polyspot {
+                self.bypass_obj(mw_tmp, events);
+            }
             if !self.flooreffects(mw_tmp, at, "drop", events) {
                 self.place_object_with(mw_tmp, at, events);
                 self.stackobj(mw_tmp, events);

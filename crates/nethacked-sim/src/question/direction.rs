@@ -72,7 +72,7 @@ impl SimulationWorld {
     /// C `getdir(prompt)` once a key is read: `u.dx`, `u.dy` and `u.dz`.
     // not modelled: its help window for a wrong key, and its mouse (M8)
     // C: cmd.c getdir
-    fn getdir_reply(
+    pub(super) fn getdir_reply(
         &mut self,
         reply: Reply,
         events: &mut Vec<GameEvent>,

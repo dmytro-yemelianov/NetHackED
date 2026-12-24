@@ -28,6 +28,7 @@ mod lock; // locks and boxes: picking, forcing, doors (M6a L1)
 mod lock_doors; // doors held shut or blocked (M6a L1)
 mod meal; // what monsters pick up and eat
 mod minion; // demons and minions
+mod mirror; // the mirror (M7a W1)
 mod misc; // a monster's other items and its cures
 mod muse; // the items monsters use
 mod music; // the hero's instruments (M6c U1)
@@ -80,6 +81,7 @@ pub use lock::{BoxVerb, Forcing, LockAct, LockWork, NoForce, NoLock, NoLonger};
 pub use lock_doors::DoorHands;
 pub use meal::{Fading, MealGift, MealSound};
 pub use minion::Environ;
+pub use mirror::MirrorSelf;
 pub use muse::{Escape, Healed, MuseSound};
 pub use music::{PlayMode, Riff, ShakenPlace, Topples};
 pub use overview::{AskName, BranchWay, DungeonSpan, EntranceAt, HereMark, LevelPlace};

@@ -60,6 +60,10 @@ impl SimulationWorld {
         if self.any_light_source() {
             self.vision.full_recalc = true; // in case a mon moved w/ a light source
         }
+        // reset obj bypasses after last monster has moved
+        if self.zapping.bypasses {
+            self.clear_bypasses(events);
+        }
         // remove dead monsters; a dead vault guard stays until his corridor
         // is gone
         self.dmonsfree();
@@ -115,6 +119,10 @@ impl SimulationWorld {
         if self.vision.full_recalc {
             self.vision_recalc(); // vision!
             self.newsym_monsters_in_view(); // before the Planes' clouds move
+        }
+        // reset obj bypasses before next monster moves
+        if self.zapping.bypasses {
+            self.clear_bypasses(events);
         }
         if self.minliquid(mon, true, events) || self.puts_on_gear(mon, events) {
             return;

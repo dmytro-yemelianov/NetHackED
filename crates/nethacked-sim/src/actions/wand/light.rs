@@ -11,6 +11,7 @@ use nethacked_types::{Buc, Coord, ItemClass, Tile};
 use crate::end::Killer;
 use crate::events::GameEvent;
 use crate::mdeath::KilledHow;
+use crate::trap::parts::{mbodypart, Part};
 use crate::world::{maybe_half_phys, say, KillerFormat, SimulationWorld};
 
 impl SimulationWorld {
@@ -80,7 +81,7 @@ impl SimulationWorld {
             let Some(ptr) = self.mdat(mon) else {
                 return;
             };
-            let stomach = digests(ptr).then_some("stomach");
+            let stomach = digests(ptr).then(|| mbodypart(ptr, Part::Stomach));
             let whirly = is_whirly(ptr);
             let who = monnam_cap(&self.monster_view(mon), self.locale);
             let line = Messages::engulfer_lit(&who, stomach, whirly, self.locale);

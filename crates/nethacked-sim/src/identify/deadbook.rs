@@ -177,8 +177,8 @@ impl SimulationWorld {
                 self.make_hostile(mtmp);
             }
         }
-        // not modelled: unturn_dead of what she carries (M7)
-        // last place some monsters around you
+        self.unturn_dead(self.player_id, events); // what she carries
+                                                  // last place some monsters around you
         self.mkundead(here, true, MmFlags::NO_MINVENT, events);
     }
 }

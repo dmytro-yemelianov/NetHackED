@@ -223,7 +223,7 @@ impl SimulationWorld {
             self.mine_leaves_a_hole(trap, events);
         }
         self.fill_pit(trap, events);
-        // not modelled: maybe_dunk_boulders (M7)
+        self.maybe_dunk_boulders(trap, events);
         self.recalc_block_point(trap);
         self.spot_checks(trap, &old);
     }
