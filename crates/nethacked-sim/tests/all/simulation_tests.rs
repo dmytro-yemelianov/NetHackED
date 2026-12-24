@@ -929,6 +929,7 @@ fn test_altar_prayer_and_sacrifice() {
         p.hp = 5;
         p.alignment = Alignment::Neutral;
     }
+    sim.gods.ublesscnt = 0;
 
     let pray_events = sim.step_player_action(ActionAst::Pray);
     assert!(pray_events
@@ -1084,7 +1085,7 @@ fn test_magic_spellcasting_and_mana() {
     // C u_init newpw(): Wizard 4 + rnd(3), elf 2. Two casts follow.
     assert!((7..=9).contains(&sim.player_pw), "{}", sim.player_pw);
     (sim.player_pw, sim.player_max_pw) = (25, 25);
-    assert_eq!(sim.known_spells[0].0, SpellKind::ForceBolt);
+    assert_eq!(sim.spells.spl_book[0].kind(), Some(SpellKind::ForceBolt));
 
     let cast_events = sim.step_player_action(ActionAst::Cast {
         spell_index: 0,
@@ -1105,19 +1106,21 @@ fn test_magic_spellcasting_and_mana() {
     let read_events = sim.step_player_action(ActionAst::Read(book_idx));
     assert!(read_events
         .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.ends_with("to your repertoire, as 'b'."))));
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.ends_with("to your repertoire, as 'c'."))));
     assert!(sim
-        .known_spells
+        .spells
+        .spl_book
         .iter()
-        .any(|(s, _)| *s == SpellKind::CureLightWounds));
+        .any(|s| s.kind() == Some(SpellKind::CureLightWounds)));
 
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.hp = 5;
     }
     let heal_idx = sim
-        .known_spells
+        .spells
+        .spl_book
         .iter()
-        .position(|(s, _)| *s == SpellKind::CureLightWounds)
+        .position(|s| s.kind() == Some(SpellKind::CureLightWounds))
         .unwrap();
     let heal_events = sim.step_player_action(ActionAst::Cast {
         spell_index: heal_idx,
@@ -1733,13 +1736,16 @@ fn test_drawbridge_lowering_and_crossing() {
 #[test]
 fn test_prayer_timeout_and_divine_smite() {
     let mut sim = SimulationWorld::new_with_seed(42);
+    // C u_init_misc: no prayers just yet
+    assert_eq!(sim.gods.ublesscnt, 300);
+    sim.gods.ublesscnt = 0;
 
     // Initial safe prayer
     let events1 = sim.step_player_action(ActionAst::Pray);
     assert!(!events1
         .iter()
         .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("pray too soon"))));
-    assert_eq!(sim.divine_state.prayer_timeout, 299); // 300 - 1 turn step
+    assert_eq!(sim.gods.ublesscnt, 299); // 300 - 1 turn step
 
     // Praying again immediately -> triggers smite!
     let hp_before = sim.arena.actors.get(sim.player_id).unwrap().hp;
@@ -1757,7 +1763,7 @@ fn test_altar_sacrifice_and_divine_crowning() {
     let player_align = sim.arena.actors.get(sim.player_id).unwrap().alignment;
 
     sim.level.set_tile(p_coord, Tile::altar(player_align));
-    sim.divine_state.favor = 14;
+    sim.alignment_record = 14;
 
     let corpse = sim.arena.spawn_item(ItemRecord {
         link: 0,
@@ -1808,7 +1814,8 @@ fn test_altar_holy_water_consecration() {
     let player_align = sim.arena.actors.get(sim.player_id).unwrap().alignment;
 
     sim.level.set_tile(p_coord, Tile::altar(player_align));
-    sim.divine_state.favor = 8;
+    sim.alignment_record = 8;
+    sim.gods.ublesscnt = 0;
 
     let water = sim.arena.spawn_item(ItemRecord {
         link: 0,
@@ -4824,7 +4831,7 @@ fn test_tourist_killing_master_of_thieves_only_applies_malign() {
     let mut sim = SimulationWorld::new_with_seed(42);
     sim.role_name = "Tourist".to_string();
     sim.alignment_record = 5;
-    let favor = sim.divine_state.favor;
+    let ugangr = sim.gods.ugangr;
     let luck = sim.player_luck;
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let rec = make_test_actor(
@@ -4841,7 +4848,7 @@ fn test_tourist_killing_master_of_thieves_only_applies_malign() {
     // 5 + malign(-20) = -15; no leader or nemesis adjustment.
     assert_eq!(sim.alignment_record, -15);
     assert!(!sim.quest_state.killed_leader);
-    assert_eq!(sim.divine_state.favor, favor);
+    assert_eq!(sim.gods.ugangr, ugangr);
     // D1: a human not always hostile with malign <= 0 is a murder (mon.c:3646)
     assert_eq!(sim.player_luck, luck - 2);
     assert!(events.iter().any(
@@ -4865,10 +4872,10 @@ fn test_kill_quest_leader_penalties_and_guardian_anger() {
             pettype: Default::default(),
         },
     );
-    // Archaeologist starts with alignment record 10, favor 5, luck 1 (C
+    // Archaeologist starts with alignment record 10, no anger, luck 1 (C
     // set_wear: Helmet_on, the worn fedora, change_luck(1), do_wear.c:437)
     assert_eq!(sim.alignment_record, 10);
-    assert_eq!(sim.divine_state.favor, 5);
+    assert_eq!(sim.gods.ugangr, 0);
     assert_eq!(sim.player_luck, 1);
 
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
@@ -4898,7 +4905,7 @@ fn test_kill_quest_leader_penalties_and_guardian_anger() {
     // anger_quest_guardians -> setmangry on the peaceful guardian: adjalign(-1) = -6.
     // leader.malign = -20: adjalign(-6, -20, 10) = -26.
     assert_eq!(sim.alignment_record, -26);
-    assert_eq!(sim.divine_state.favor, -2); // 5 - 7 = -2
+    assert_eq!(sim.gods.ugangr, 7);
     assert_eq!(sim.player_luck, -10); // 1 - 20 clamped to -10
     assert!(sim.quest_state.killed_leader);
 
@@ -5022,7 +5029,7 @@ fn test_kill_quest_guardian_penalties() {
     // peaceful human student is a murder (-2, mon.c:3646) and a peaceful one
     // (-1 on rn2(2) == 0, mon.c:3664)
     assert_eq!(sim.player_luck, -6);
-    assert_eq!(sim.divine_state.favor, 4); // 5 - 1 = 4
+    assert_eq!(sim.gods.ugangr, 1);
     assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("That was probably a bad idea..."))));
 }
 

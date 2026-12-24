@@ -186,7 +186,7 @@ fn a_blind_hero_cannot_read_what_she_never_saw() {
     w.hero.afflictions.transient.blinded = 50;
     let refusal = "Being blind, you cannot read the mystic runes.";
     assert_eq!(read(&mut w, book), [refusal]);
-    assert!(w.known_spells.is_empty());
+    assert!(w.spells.spl_book.is_empty());
 }
 
 #[test]
@@ -467,7 +467,7 @@ fn studying_a_spellbook_discovers_it() {
     let book = carry(&mut w, K::SPE_FORCE_BOLT, Buc::Blessed);
     let lines = read(&mut w, book);
     assert_eq!(lines, [begin, "You learn the \"force bolt\" spell."]);
-    assert!(w.oc_name_known(K::SPE_FORCE_BOLT) && w.known_spells.len() == 1);
+    assert!(w.oc_name_known(K::SPE_FORCE_BOLT) && w.spells.spl_book.len() == 1);
     assert_eq!(w.doname(book), "a spellbook of force bolt");
 
     let healing = carry(&mut w, K::SPE_HEALING, Buc::Blessed);
@@ -481,10 +481,10 @@ fn studying_a_spellbook_discovers_it() {
     let known = "You know \"force bolt\" quite well already.";
     let keener = "Your knowledge of \"force bolt\" is keener.";
     assert_eq!(lines, [known, begin, keener]);
-    w.known_spells[0].1 = 0; // long forgotten
+    w.spells.spl_book[0].sp_know = 0; // long forgotten
     let restored = "Your knowledge of \"force bolt\" is restored.";
     assert_eq!(read(&mut w, book), [begin, restored]);
-    assert!(w.known_spells[0].1 > 0);
+    assert!(w.spells.spl_book[0].sp_know > 0);
 }
 
 #[test]
@@ -509,6 +509,6 @@ fn a_blank_spellbook_teaches_no_spell() {
     let mut w = hero();
     let book = carry(&mut w, K::SPE_BLANK_PAPER, Buc::Uncursed);
     assert_eq!(read(&mut w, book), ["This spellbook is all blank."]);
-    assert!(w.known_spells.is_empty() && w.oc_name_known(K::SPE_BLANK_PAPER));
+    assert!(w.spells.spl_book.is_empty() && w.oc_name_known(K::SPE_BLANK_PAPER));
     assert!(w.conducts.illiterate);
 }

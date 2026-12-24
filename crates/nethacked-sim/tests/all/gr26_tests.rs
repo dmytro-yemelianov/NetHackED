@@ -131,6 +131,7 @@ fn an_ascension_to_another_god_doubles_nothing() {
     let score = |helm: bool| {
         let mut w = quiet(1);
         w.arena.actors[w.player_id].alignment = Alignment::Lawful;
+        w.gods.ualignbase = [Alignment::Lawful; 2];
         let pid = w.player_id;
         give(&mut w, pid, K::HELM_OF_OPPOSITE_ALIGNMENT);
         if helm {

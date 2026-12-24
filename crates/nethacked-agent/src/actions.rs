@@ -137,7 +137,7 @@ fn offer_pack(w: &SimulationWorld, scene: &Scene, out: &mut Vec<&'static str>) {
     if class(ItemClass::Wand) {
         out.push("zap");
     }
-    if !w.known_spells.is_empty() {
+    if !w.spells.spl_book.is_empty() {
         out.push("cast");
     }
     // The blind read nothing but what they know by heart.

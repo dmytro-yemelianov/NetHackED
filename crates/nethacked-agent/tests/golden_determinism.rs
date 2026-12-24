@@ -362,7 +362,7 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // special room, as L2 makes them, draws `rn2(200)` each turn. Without it, the old values pass.
 const EXPECTED_COMBAT: [u64; 3] = [
     5_865_741_871_890_531_801,
-    11_675_505_410_937_572_512,
+    1_739_552_986_578_161_377,
     3_490_417_587_310_376_797,
 ];
 

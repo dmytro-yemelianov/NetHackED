@@ -248,24 +248,6 @@ pub struct Pantheon {
     pub chaotic: Deity,
 }
 
-/// Character divine state tracking favor, prayer cooldown, and gifts.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub struct DivineState {
-    pub favor: i32,
-    pub prayer_timeout: u32,
-    pub gift_count: u32,
-}
-
-impl Default for DivineState {
-    fn default() -> Self {
-        Self {
-            favor: 5,
-            prayer_timeout: 0,
-            gift_count: 0,
-        }
-    }
-}
-
 /// Result of sacrificing a corpse on an altar.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SacrificeResult {

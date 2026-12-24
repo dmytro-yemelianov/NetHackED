@@ -40,7 +40,7 @@ impl SimulationWorld {
         // be rewarded, but not too often.
         if self.rn2(3) == 0 && self.rnl(8) == 0 && self.hero_alignment() == Alignment::Lawful {
             let lim = alignlim(self.scheduler.turn);
-            self.alignment_record = nethacked_core::adjalign(self.alignment_record, 1, lim);
+            self.adjalign_with(1, lim);
             let line = Messages::untrap_line(UntrapLine::DidTheRightThing, self.locale);
             say(events, line);
         }

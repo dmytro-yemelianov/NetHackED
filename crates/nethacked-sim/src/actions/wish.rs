@@ -86,7 +86,7 @@ impl SimulationWorld {
         };
         self.hold_another_object(otmp, Some(oops), None, events);
         let notice = self.rn1(100, 50);
-        self.divine_state.prayer_timeout += notice as u32;
+        self.gods.ublesscnt += notice;
     }
 
     /// C's `levl[u.ux][u.uy].typ < IRONBARS || >= ICE`: rock, water, lava,
@@ -117,7 +117,7 @@ impl SimulationWorld {
     /// gets no wish and learns nothing.
     // C: part of zapnodir (zap.c)
     pub(super) fn zap_wishing(&mut self, wand: ItemId, events: &mut Vec<GameEvent>) {
-        if self.player_luck + (self.rn2(5) as i32) < 0 {
+        if self.luck() + (self.rn2(5) as i32) < 0 {
             say(events, Messages::unfortunately_nothing(self.locale));
             wand_legacy::turn_to_dust(self, wand, events);
             self.scheduler.hero_act(NORMAL_SPEED);

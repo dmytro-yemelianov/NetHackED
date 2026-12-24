@@ -3,7 +3,7 @@
 //! fee, and the seducer leaves.
 
 use nethacked_arena::ActorId;
-use nethacked_core::{adjalign, alignlim};
+use nethacked_core::alignlim;
 use nethacked_data::MonsterSpeciesId as M;
 use nethacked_i18n::monnam::{monnam_cap, noit_mon_nam, noit_monnam_cap, pronoun_gender};
 use nethacked_i18n::{Messages, NightLine};
@@ -50,7 +50,7 @@ impl SimulationWorld {
         }
         if self.hero_alignment() == Alignment::Chaotic {
             let lim = alignlim(self.scheduler.turn);
-            self.alignment_record = adjalign(self.alignment_record, 1, lim);
+            self.adjalign_with(1, lim);
         }
         // by this point you have discovered mon's identity, blind or not...
         let who = noit_mon_nam(&self.monster_view(mon), self.locale);

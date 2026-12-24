@@ -1,0 +1,55 @@
+//! M7a X2: the hero's state in C's fields, from a new game through a save.
+
+#[allow(dead_code)]
+#[path = "support/one_hero.rs"]
+mod one_hero;
+
+use nethacked_data::{ItemKindId, RoleId, Ruleset};
+use nethacked_sim::spell::{SpellKnowledge, KEEN};
+use nethacked_sim::{CharacterConfig, SimulationWorld};
+
+fn wizard() -> SimulationWorld {
+    let config = CharacterConfig {
+        role: RoleId::Wizard,
+        ..Default::default()
+    };
+    one_hero::with(1, config)
+}
+
+fn loaded(w: &SimulationWorld) -> SimulationWorld {
+    let saved = w.to_save_json().expect("save");
+    SimulationWorld::from_save_json(&saved, Ruleset::vanilla(), &w.ruleset_ref).expect("load")
+}
+
+/// C u_init_misc: no prayers just yet; initialspell: every book of the kit is
+/// remembered for `KEEN` turns. Both outlive a save.
+// C: u_init.c u_init_misc; spell.c initialspell
+#[test]
+fn a_new_wizard_knows_the_books_of_her_kit_and_the_gods_wait() {
+    let w = wizard();
+    assert_eq!(w.gods.ublesscnt, 300);
+    let book = &w.spells.spl_book;
+    assert!(book.len() >= 2, "force bolt and another: {book:?}");
+    assert_eq!(book[0].sp_id, ItemKindId::SPE_FORCE_BOLT);
+    assert!(book.iter().all(|s| s.sp_know == KEEN));
+    let again = loaded(&w);
+    assert_eq!(again.spells, w.spells);
+    assert_eq!(again.gods, w.gods);
+}
+
+/// C known_spell: fresh above a tenth of `KEEN`, going stale to 0, forgotten.
+// C: spell.c:2363 known_spell
+#[test]
+fn a_spell_goes_stale_and_is_forgotten() {
+    let mut w = wizard();
+    let bolt = ItemKindId::SPE_FORCE_BOLT;
+    let state = |know: i32, w: &mut SimulationWorld| {
+        w.spells.spl_book[0].sp_know = know;
+        w.known_spell(bolt)
+    };
+    assert_eq!(state(KEEN / 10 + 1, &mut w), SpellKnowledge::Fresh);
+    assert_eq!(state(KEEN / 10, &mut w), SpellKnowledge::GoingStale);
+    assert_eq!(state(0, &mut w), SpellKnowledge::Forgotten);
+    let unread = ItemKindId::SPE_FINGER_OF_DEATH;
+    assert_eq!(w.known_spell(unread), SpellKnowledge::Unknown);
+}

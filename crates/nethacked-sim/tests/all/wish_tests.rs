@@ -191,7 +191,7 @@ fn wish_forms_replays() {
             assert_eq!(lines(&events), [MAY_WISH]);
         }
         assert_eq!(question(&w).as_ref(), Some(&a.question), "{}", a.line);
-        let (notice, prayer) = (a.draws.last().cloned(), w.divine_state.prayer_timeout);
+        let (notice, prayer) = (a.draws.last().cloned(), w.gods.ublesscnt);
         w.attach_tape(a.draws);
         let said = lines(&w.wish_for(&a.line, true)).into_iter();
         assert_eq!(w.tape_left(), 0, "{}: C draws Rust did not make", a.line);
@@ -219,7 +219,7 @@ fn wish_forms_replays() {
         }
         if probe != "wish none" {
             let notice = notice.expect("rn2(100) @makewish").result as u32;
-            assert_eq!(w.divine_state.prayer_timeout, prayer + 50 + notice);
+            assert_eq!(w.gods.ublesscnt, prayer + 50 + notice as i32);
         }
     }
     assert_eq!(objects, 48);
@@ -684,13 +684,13 @@ fn a_wish_counts_unless_it_is_for_nothing() {
         (Reply::Quit, true), // C's empty line: an object of any class
     ] {
         let (mut w, wand) = asked();
-        let (things, prayer) = (w.arena.items.len(), w.divine_state.prayer_timeout);
+        let (things, prayer) = (w.arena.items.len(), w.gods.ublesscnt);
         act(&mut w, ActionAst::Answer(reply));
         assert_eq!(w.pending, None);
         assert_eq!(w.conducts.wishless, !counts);
         assert_eq!(w.arena.items.len(), things + usize::from(counts));
         // rn1(100, 50), and one less for the turn
-        let more = w.divine_state.prayer_timeout as i32 - prayer as i32;
+        let more = w.gods.ublesscnt - prayer;
         assert_eq!((49..150).contains(&more), counts, "{more}");
         assert!(w.oc_name_known(K::WAN_WISHING));
         assert!(w.arena.items.contains_key(wand));

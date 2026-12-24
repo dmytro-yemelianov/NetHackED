@@ -1,5 +1,6 @@
 //! The alignment of a level file's monster or altar.
 
+use crate::gods::A_ORIGINAL;
 use nethacked_core::peace::A_NONE;
 use nethacked_lua::Error;
 use nethacked_lua::Value;
@@ -54,12 +55,9 @@ pub fn get_table_align(lua: &mut State, args: &[Value]) -> Result<u32, Error> {
 }
 
 impl SimulationWorld {
-    /// C `u.ualignbase[A_ORIGINAL]`: the engine keeps the alignment under a helm of opposite
-    /// alignment, and no older one.
+    /// C `u.ualignbase[A_ORIGINAL]`, as C's `aligntyp`.
     pub(crate) fn ualignbase_original(&self) -> i32 {
-        // not modelled: the alignment before a conversion (M7)
-        let base = self.worn.takeoff.ualignbase;
-        alignment_type(base.unwrap_or(self.hero_alignment()))
+        alignment_type(self.gods.ualignbase[A_ORIGINAL])
     }
 
     // C: sp_lev.c noncoalignment

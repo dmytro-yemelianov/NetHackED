@@ -25,7 +25,7 @@ impl SimulationWorld {
             self.floating_above("fountain", events);
             return;
         }
-        if mgkftn && self.player_luck >= 0 && fate >= 10 {
+        if mgkftn && self.luck() >= 0 && fate >= 10 {
             self.magic_fountain(events);
             return;
         }
@@ -46,7 +46,7 @@ impl SimulationWorld {
     /// The gift of a blessed fountain, which has one.
     // C: part of `drinkfountain` (fountain.c)
     fn magic_fountain(&mut self, events: &mut Vec<GameEvent>) {
-        let littleluck = self.player_luck < 4;
+        let littleluck = self.luck() < 4;
         say(events, Line::FeelGreat.text(self.locale));
         // blessed restore ability
         let p = &mut self.progress;

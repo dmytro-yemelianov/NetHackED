@@ -2,7 +2,7 @@ use std::collections::VecDeque;
 use std::sync::Arc;
 
 use nethacked_arena::{ActorId, EntityArena, ItemId};
-use nethacked_core::{energy::SchedulerState, SpellKind};
+use nethacked_core::energy::SchedulerState;
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId};
 use nethacked_dungeon::DungeonLevel;
@@ -121,8 +121,8 @@ pub struct SimulationWorld {
     pub player_nutrition: i32,
     pub player_pw: u32,
     pub player_max_pw: u32,
-    pub known_spells: Vec<(SpellKind, u32)>,
-    pub divine_state: nethacked_types::DivineState,
+    pub spells: crate::spell::HeroSpells,
+    pub gods: crate::gods::HeroGods,
     pub divine_protection: u32,
     /// Temple priest `cheapskate_count` (C `priest.c:562`); one counter for all priests.
     #[serde(default)]
@@ -420,10 +420,9 @@ impl SimulationWorld {
 
     /// Luck timeout period in turns for the hero's current state (C `timeout.c:595-620`).
     ///
-    /// The Amulet of Yendor must be carried. `divine_state` has no god-anger field yet,
-    /// so `god_angry` is always false (documented limitation).
+    /// The Amulet of Yendor carried or an angry god halves it.
     pub fn luck_timeout_period(&self) -> u64 {
-        nethacked_core::luck_decay_period(self.hero_has_amulet(), false)
+        nethacked_core::luck_decay_period(self.hero_has_amulet(), self.gods.ugangr != 0)
     }
 
     /// Progress one tick of luck decay based on carried luckstone (C `timeout.c:595-620`).

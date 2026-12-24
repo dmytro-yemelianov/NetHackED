@@ -345,6 +345,7 @@ pub(super) fn apply_held(w: &mut SimulationWorld, f: &Fields) -> Vec<String> {
     let hero: &mut ActorRecord = &mut w.arena.actors[w.player_id];
     if let Some(v) = int("align") {
         hero.alignment = align_of(v);
+        w.gods.ualignbase = [align_of(v); 2];
     }
     if let Some(v) = int("ac") {
         hero.ac = v as i32;

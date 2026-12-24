@@ -8,7 +8,7 @@ use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop, WornMask};
 use nethacked_sim::oracle::{hero_diff, load_mhitm_table, replay_mhitm, MhitmRow};
 use nethacked_sim::progress::{A_CON, A_DEX, A_INT};
-use nethacked_sim::{Buc, SimulationWorld, SpellKind};
+use nethacked_sim::{Buc, SimulationWorld};
 use nethacked_types::{AttackType, DamageType, Skill, SkillLevel};
 
 use crate::theft_tests::{attacker, heroine, wait};
@@ -150,7 +150,11 @@ fn a_mind_flayer_eats_the_brain_and_may_drain_spells_and_skills() {
     let n = 400;
     for _ in 0..n {
         w.progress.attr_base[A_INT] = 18;
-        w.known_spells = vec![(SpellKind::ForceBolt, 20000)];
+        w.spells.spl_book = vec![nethacked_sim::spell::Spell {
+            sp_id: nethacked_data::ItemKindId::SPE_FORCE_BOLT,
+            sp_lev: 1,
+            sp_know: 20_000,
+        }];
         w.hero
             .skills
             .skills
@@ -164,7 +168,7 @@ fn a_mind_flayer_eats_the_brain_and_may_drain_spells_and_skills() {
         assert!(said_has(&said, "Your brain is eaten!"), "{said:?}");
         let lost = 18 - w.progress.attr_base[A_INT];
         assert!((1..=2).contains(&lost), "{lost}");
-        forgot += usize::from(w.known_spells[0].1 == 0);
+        forgot += usize::from(w.spells.spl_book[0].sp_know == 0);
         if w.hero.skills.level(Skill::Dagger) == SkillLevel::Unskilled {
             drained += 1;
             assert!(

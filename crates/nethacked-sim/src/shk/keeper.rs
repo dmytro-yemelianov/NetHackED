@@ -7,7 +7,7 @@ mod moves;
 mod talk;
 
 use nethacked_arena::{ActorId, DLevel};
-use nethacked_core::{adjalign, alignlim};
+use nethacked_core::alignlim;
 use nethacked_data::monster_tables::SHTYPES;
 use nethacked_data::MonsterSpeciesId as M;
 use nethacked_dungeon::room::{rtype::SHOPBASE, ROOMOFFSET};
@@ -77,7 +77,7 @@ impl SimulationWorld {
         let sgn = alignment_type(self.hero_alignment()).signum();
         let lim = alignlim(self.scheduler.turn);
         let n = if toward { sgn } else { -sgn };
-        self.alignment_record = adjalign(self.alignment_record, n, lim);
+        self.adjalign_with(n, lim);
     }
 
     /// C `set_residency(shkp, zero_out)`: the shopkeeper is (or with `zero_out` is no

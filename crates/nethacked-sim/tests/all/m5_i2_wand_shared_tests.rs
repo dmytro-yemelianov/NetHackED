@@ -206,10 +206,7 @@ fn lethal_shared_prefix_matches_existing_death_helper_including_experience_quest
             assert_eq!(actual.alignment_record, reference.alignment_record);
             assert_eq!(actual.player_luck, reference.player_luck);
             assert_eq!(actual.divine_protection, reference.divine_protection);
-            assert_eq!(
-                snapshot(&actual.divine_state),
-                snapshot(&reference.divine_state)
-            );
+            assert_eq!(actual.gods, reference.gods);
             assert_eq!(
                 (actual.player_pw, actual.player_max_pw),
                 (reference.player_pw, reference.player_max_pw)

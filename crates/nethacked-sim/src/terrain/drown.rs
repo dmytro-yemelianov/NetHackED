@@ -151,7 +151,7 @@ impl SimulationWorld {
         if !can || self.unaware() {
             return false;
         }
-        if !self.teleport_control() && self.rn2(3) as i32 >= self.player_luck + 2 {
+        if !self.teleport_control() && self.rn2(3) as i32 >= self.luck() + 2 {
             return false;
         }
         self.liquid_line(LiquidLine::AttemptTeleport, events);

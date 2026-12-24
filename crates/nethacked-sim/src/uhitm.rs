@@ -244,7 +244,7 @@ impl SimulationWorld {
         weapon: Option<&WeaponObj>,
         mon: &Target,
     ) -> i32 {
-        let mut tmp = to_hit_value(level as i32, self.player_luck, 0, 0, target_ac)
+        let mut tmp = to_hit_value(level as i32, self.luck(), 0, 0, target_ac)
             .saturating_add(self.hero_attribute_hit_bonus(level))
             .saturating_add(self.progress.uhitinc)
             .saturating_add(self.roll_to_hit_state(mdef));

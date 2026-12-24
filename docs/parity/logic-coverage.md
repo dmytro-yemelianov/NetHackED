@@ -9,16 +9,16 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1182 | 749 |
+| all | 5081 | 1664 | 1179 | 750 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 146 | 99 |
-| hero | 229 | 90 | 38 | 26 |
+| hero | 229 | 90 | 37 | 27 |
 | interface | 1616 | 233 | 77 | 41 |
-| items | 1303 | 541 | 361 | 222 |
+| items | 1303 | 541 | 359 | 222 |
 | levelgen | 572 | 125 | 115 | 37 |
 | monsters | 462 | 184 | 169 | 137 |
 | world | 648 | 322 | 276 | 187 |
@@ -31,7 +31,7 @@ Referenced is not the same as ported exactly.
 | alloc.c | interface | 12 | 0 | 0 | 0 |
 | apply.c | items | 76 | 43 | 10 | 8 |
 | artifact.c | items | 76 | 23 | 2 | 2 |
-| attrib.c | hero | 34 | 13 | 10 | 9 |
+| attrib.c | hero | 34 | 13 | 9 | 9 |
 | ball.c | world | 17 | 7 | 1 | 0 |
 | bones.c | levelgen | 16 | 6 | 2 | 1 |
 | botl.c | interface | 76 | 9 | 0 | 0 |
@@ -84,7 +84,7 @@ Referenced is not the same as ported exactly.
 | mklev.c | levelgen | 57 | 22 | 22 | 14 |
 | mkmap.c | levelgen | 14 | 3 | 3 | 0 |
 | mkmaze.c | levelgen | 44 | 23 | 22 | 4 |
-| mkobj.c | items | 99 | 23 | 21 | 11 |
+| mkobj.c | items | 99 | 23 | 20 | 11 |
 | mkroom.c | levelgen | 30 | 12 | 12 | 4 |
 | mon.c | monsters | 129 | 47 | 44 | 39 |
 | mondata.c | monsters | 59 | 3 | 3 | 3 |
@@ -111,7 +111,7 @@ Referenced is not the same as ported exactly.
 | priest.c | monsters | 23 | 6 | 6 | 5 |
 | quest.c | hero | 22 | 4 | 1 | 0 |
 | questpgr.c | hero | 21 | 3 | 2 | 2 |
-| read.c | items | 62 | 39 | 16 | 10 |
+| read.c | items | 62 | 39 | 15 | 10 |
 | rect.c | levelgen | 10 | 1 | 1 | 0 |
 | region.c | world | 33 | 6 | 6 | 5 |
 | report.c | interface | 10 | 1 | 0 | 0 |
@@ -141,7 +141,7 @@ Referenced is not the same as ported exactly.
 | topten.c | interface | 24 | 2 | 2 | 0 |
 | track.c | world | 6 | 0 | 0 | 0 |
 | trap.c | world | 124 | 73 | 73 | 51 |
-| u_init.c | hero | 17 | 6 | 6 | 5 |
+| u_init.c | hero | 17 | 6 | 6 | 6 |
 | uhitm.c | combat | 102 | 80 | 60 | 38 |
 | utf8map.c | interface | 6 | 0 | 0 | 0 |
 | vault.c | world | 25 | 11 | 11 | 6 |

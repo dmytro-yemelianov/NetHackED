@@ -4,6 +4,7 @@
 //! in `turns.rs`.
 
 use nethacked_core::inventory::EncumbranceTier as Cap;
+use nethacked_core::religion::tick_prayer_timeout;
 use nethacked_data::{Prop, RoleId};
 use nethacked_i18n::Messages;
 use serde::{Deserialize, Serialize};
@@ -109,8 +110,7 @@ impl SimulationWorld {
     /// monsters moved. Stops when the game ends.
     // C: allmain.c moveloop_core
     pub(crate) fn hero_turn(&mut self, wtcap: Cap, moved: bool, events: &mut Vec<GameEvent>) {
-        let timeout = &mut self.divine_state.prayer_timeout;
-        *timeout = nethacked_core::religion::tick_prayer_timeout(*timeout);
+        self.gods.ublesscnt = tick_prayer_timeout(self.gods.ublesscnt);
         // not modelled: u.uinvulnerable (prayer's, M7) setting mvl_wtcap
         self.regen_hp(wtcap, moved, events);
         if wtcap > Cap::Stressed && moved {

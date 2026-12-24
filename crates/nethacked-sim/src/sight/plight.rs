@@ -32,6 +32,9 @@ pub struct UEvent {
     pub uvibrated: bool,
     /// C `u.uevent.ascended`: she has offered the Amulet.
     pub ascended: bool,
+    /// C `u.uevent.uhand_of_elbereth`: crowned, and as which title (1-3).
+    // C: you.h:51
+    pub uhand_of_elbereth: u8,
 }
 
 /// C `struct you`'s words for the view and for who holds the hero. The

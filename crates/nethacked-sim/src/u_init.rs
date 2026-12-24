@@ -9,7 +9,7 @@
 mod knows;
 
 use nethacked_arena::ItemId;
-use nethacked_core::{ac::ArmorSlot, SpellKind};
+use nethacked_core::ac::ArmorSlot;
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::u_init as kits;
 use nethacked_data::{
@@ -26,9 +26,6 @@ use crate::worn::armor_mask;
 /// C `gn.nocreate`..`gn.nocreate4`: kinds `ini_inv_mkobj_filter` refuses
 /// until `u_init_role` ends.
 type NoCreate = [Option<K>; 4];
-
-/// C `KEEN` (spell.c): the memory of a spell learned at creation.
-pub(crate) const KEEN: u32 = 20_000;
 
 /// The optional extras `u_init_role` may give `role`, in C's order: the
 /// chain `if (!rn2(a)) ini_inv(A); else if (!rn2(b)) ini_inv(B); ...`.
@@ -65,17 +62,6 @@ pub(crate) fn is_graystone(otyp: Option<K>) -> bool {
 /// `level * 100` (objects.h:1280).
 pub(crate) fn spell_level(def: &ItemDef) -> u32 {
     def.cost / 100
-}
-
-/// The engine's spell of a spellbook, if it has one.
-pub(crate) fn book_spell(otyp: K) -> Option<SpellKind> {
-    match otyp {
-        K::SPE_FORCE_BOLT => Some(SpellKind::ForceBolt),
-        K::SPE_MAGIC_MISSILE => Some(SpellKind::MagicMissile),
-        K::SPE_HEALING => Some(SpellKind::CureLightWounds),
-        K::SPE_EXTRA_HEALING => Some(SpellKind::ExtraHealing),
-        _ => None,
-    }
 }
 
 impl SimulationWorld {
@@ -440,18 +426,9 @@ impl SimulationWorld {
             }
         }
         if class == ItemClass::Spellbook && otyp != Some(K::SPE_BLANK_PAPER) {
-            self.initialspell(otyp);
-        }
-    }
-
-    /// The hero knows a starting spellbook's spell, if the engine has it.
-    // C: spell.c initialspell
-    fn initialspell(&mut self, otyp: Option<K>) {
-        let Some(spell) = otyp.and_then(book_spell) else {
-            return;
-        };
-        if !self.known_spells.iter().any(|(s, _)| *s == spell) {
-            self.known_spells.push((spell, KEEN));
+            if let Some(otyp) = otyp {
+                self.initialspell(otyp);
+            }
         }
     }
 }

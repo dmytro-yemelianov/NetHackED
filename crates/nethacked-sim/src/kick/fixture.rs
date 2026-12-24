@@ -100,7 +100,7 @@ impl SimulationWorld {
     /// `kick_nondoor` of a throne.
     // C: dokick.c kick_nondoor
     fn kick_throne(&mut self, aim: Aim, at: Coord, looted: bool, events: &mut Vec<GameEvent>) {
-        let (luck, blind) = (self.player_luck, self.blind());
+        let (luck, blind) = (self.luck(), self.blind());
         if (luck < 0 || looted) && self.rn2(3) == 0 {
             self.level.set_tile(at, Tile::Room);
             let amount = self.rnd(200);

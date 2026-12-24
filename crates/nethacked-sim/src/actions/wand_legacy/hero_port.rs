@@ -9,7 +9,8 @@ pub(super) struct LegacyHero<'a> {
     pub(super) alignment: &'a mut i32,
     pub(super) conducts: &'a mut ConductTracker,
     pub(super) quest: &'a mut QuestState,
-    pub(super) favor: &'a mut i32,
+    /// C `u.ugangr`: a lost favour of `n` is `u.ugangr += n`.
+    pub(super) ugangr: &'a mut i32,
     pub(super) luck: &'a mut i32,
     pub(super) protection: &'a mut u32,
     pub(super) progress: &'a mut HeroProgress,
@@ -47,7 +48,7 @@ impl Hero for LegacyHero<'_> {
         nethacked_core::nemesis_dies(self.quest);
     }
     fn adjust_favor(&mut self, delta: i32) {
-        *self.favor = nethacked_core::religion::clamp_favor(*self.favor + delta);
+        *self.ugangr = (*self.ugangr - delta).max(0);
     }
     fn adjust_luck(&mut self, delta: i32) {
         *self.luck = nethacked_core::mines::clamp_luck(*self.luck + delta);

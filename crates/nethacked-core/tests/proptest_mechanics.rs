@@ -19,9 +19,9 @@ use nethacked_core::{
     return_to_leader_with_artifact, sell_price, step_luck_decay, step_ray, swap_displacement,
     tick_light_fuel, tick_prayer_timeout, to_hit_value, toggle_drawbridge, uncurse,
     weapon_damage_die, zap_hit, zap_wand, Alignment, ArtifactLocation, BagCheckItem, BagCheckKind,
-    BeamRay, BreathType, Buc, Combatant, Coord, DilutionState, DivineState, DonationOutcome,
-    DoorState, DrawbridgeState, DrawbridgeTransition, DungeonDepth, EnchantOutcome,
-    EncumbranceTier, Engraving, EngravingMedium, FormStats, GazeEffect, GazeType, HeroInteraction,
+    BeamRay, BreathType, Buc, Combatant, Coord, DilutionState, DonationOutcome, DoorState,
+    DrawbridgeState, DrawbridgeTransition, DungeonDepth, EnchantOutcome, EncumbranceTier,
+    Engraving, EngravingMedium, FormStats, GazeEffect, GazeType, HeroInteraction,
     HeroQuestEligibility, Intrinsics, LightSource, MetricState, PeaceMindedInput, PetFamily,
     PetGoal, PetSpeciesTier, PolyEntity, QuestProgress, QuestState, RechargeResult, SchedulerState,
     SpellKind, StepAction, StepResult, SurfaceOrientation, TacticalAction, TacticalContext, Tile,
@@ -1131,7 +1131,7 @@ proptest! {
     }
 
     #[test]
-    fn prop_prayer_cooldown_strictly_decreases(timeout in 1u32..500) {
+    fn prop_prayer_cooldown_strictly_decreases(timeout in 1i32..500) {
         let next_timeout = tick_prayer_timeout(timeout);
         prop_assert!(next_timeout < timeout);
     }
@@ -1147,13 +1147,8 @@ proptest! {
     ) {
         let aligns = [Alignment::Lawful, Alignment::Neutral, Alignment::Chaotic];
         let align = aligns[a_idx];
-        let state = DivineState {
-            favor: init_favor,
-            prayer_timeout: 0,
-            gift_count: 0,
-        };
-        let (new_state, _) = resolve_sacrifice(state, align, align, nutr);
-        prop_assert!(new_state.favor > init_favor);
+        let (favor, _, _) = resolve_sacrifice(init_favor, 0, align, align, nutr);
+        prop_assert!(favor > init_favor);
     }
 
     // -------------------------------------------------------------

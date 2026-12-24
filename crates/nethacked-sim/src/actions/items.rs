@@ -181,11 +181,11 @@ impl SimulationWorld {
             return events;
         };
 
-        if spell_index < self.known_spells.len() {
+        // not modelled: spelleffects of the spells without a SpellKind (S1)
+        if let Some(spell) = self.spells.castable(spell_index) {
             if self.concentration_falters(&mut events) {
                 return events;
             }
-            let (spell, _) = self.known_spells[spell_index];
             let cost = nethacked_core::magic::mana_cost(spell);
             if self.player_pw < cost {
                 events.push(GameEvent::LogMessage {
