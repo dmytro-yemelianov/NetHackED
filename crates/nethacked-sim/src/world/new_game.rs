@@ -2,6 +2,14 @@
 
 use super::*;
 
+/// The alignment record the role starts with.
+fn initial_record(ruleset: &Ruleset, config: &CharacterConfig) -> i32 {
+    ruleset
+        .role(config.role)
+        .map(|r| r.initial_alignment_record)
+        .unwrap_or(INITIAL_ALIGNMENT_RECORD)
+}
+
 impl SimulationWorld {
     /// Initialize a new deterministic simulation world with a custom character configuration and ruleset.
     pub fn new_with_character_and_ruleset(
@@ -14,10 +22,7 @@ impl SimulationWorld {
         let mut arena = EntityArena::new();
         let player_id = ruleset.spawn_player_character(&config, level.stairs_up, &mut arena);
 
-        let init_align = ruleset
-            .role(config.role)
-            .map(|r| r.initial_alignment_record)
-            .unwrap_or(INITIAL_ALIGNMENT_RECORD);
+        let init_align = initial_record(&ruleset, &config);
         let objects = crate::obj_classes::ObjClasses::new(&ruleset);
         let mut sim = Self {
             ruleset,
@@ -36,6 +41,7 @@ impl SimulationWorld {
             player_pw: 0,
             player_max_pw: 0,
             spells: Default::default(),
+            ball_chain: Default::default(),
             gods: crate::gods::HeroGods::aligned(config.alignment),
             divine_protection: 0,
             priest_cheapskate: 0,

@@ -45,6 +45,9 @@ pub struct Worn {
     pub(crate) uquiver: Option<ItemId>,
     pub(crate) uamul: Option<ItemId>,
     pub(crate) ublindf: Option<ItemId>,
+    /// C `uball` (`W_BALL`) and `uchain` (`W_CHAIN`): the punished hero's.
+    pub(crate) uball: Option<ItemId>,
+    pub(crate) uchain: Option<ItemId>,
     /// C `u.twoweap`.
     pub(crate) twoweap: bool,
     /// The armor whose `oc_delay` runs (C `afternmv` set to `Armor_on`,
@@ -55,7 +58,7 @@ pub struct Worn {
 }
 
 /// C `worn[]`'s masks, in its order.
-const SLOTS: [WornMask; 14] = [
+const SLOTS: [WornMask; 16] = [
     WornMask::W_ARM,
     WornMask::W_ARMC,
     WornMask::W_ARMH,
@@ -70,11 +73,18 @@ const SLOTS: [WornMask; 14] = [
     WornMask::W_QUIVER,
     WornMask::W_AMUL,
     WornMask::W_TOOL,
+    WornMask::W_BALL,
+    WornMask::W_CHAIN,
 ];
 
 /// Every slot of `worn[]`: `setworn(None, ALL_WORN)` empties them all.
-pub const ALL_WORN: WornMask =
-    WornMask(WornMask::W_ARMOR.0 | WornMask::W_WEAPONS.0 | WornMask::W_ACCESSORY.0);
+pub const ALL_WORN: WornMask = WornMask(
+    WornMask::W_ARMOR.0
+        | WornMask::W_WEAPONS.0
+        | WornMask::W_ACCESSORY.0
+        | WornMask::W_BALL.0
+        | WornMask::W_CHAIN.0,
+);
 
 /// The `W_ARM*` mask of an armor category (C `oc_armcat` to `wearslot`).
 pub fn armor_mask(slot: ArmorSlot) -> WornMask {
@@ -107,6 +117,8 @@ impl Worn {
             WornMask::W_QUIVER => self.uquiver,
             WornMask::W_AMUL => self.uamul,
             WornMask::W_TOOL => self.ublindf,
+            WornMask::W_BALL => self.uball,
+            WornMask::W_CHAIN => self.uchain,
             _ => None,
         }
     }
@@ -126,6 +138,8 @@ impl Worn {
             WornMask::W_SWAPWEP => &mut self.uswapwep,
             WornMask::W_QUIVER => &mut self.uquiver,
             WornMask::W_AMUL => &mut self.uamul,
+            WornMask::W_BALL => &mut self.uball,
+            WornMask::W_CHAIN => &mut self.uchain,
             _ => &mut self.ublindf,
         }
     }

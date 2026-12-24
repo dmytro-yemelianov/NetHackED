@@ -122,6 +122,7 @@ pub struct SimulationWorld {
     pub player_pw: u32,
     pub player_max_pw: u32,
     pub spells: crate::spell::HeroSpells,
+    pub ball_chain: crate::ball::BallChain,
     pub gods: crate::gods::HeroGods,
     pub divine_protection: u32,
     /// Temple priest `cheapskate_count` (C `priest.c:562`); one counter for all priests.

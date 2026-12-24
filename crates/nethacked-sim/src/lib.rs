@@ -87,6 +87,7 @@ mod run;
 mod seduce;
 mod shk;
 pub use shk::{COST_CONTENTS, COST_NOCONTENTS, COST_SINGLEOBJ};
+pub mod ball;
 mod dig;
 mod fountain;
 pub mod gods;

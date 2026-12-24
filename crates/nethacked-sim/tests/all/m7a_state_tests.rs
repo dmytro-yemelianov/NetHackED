@@ -70,3 +70,18 @@ fn stopping_a_burn_timer_puts_the_light_out() {
     let item = &w.arena.items[lamp].obj;
     assert_eq!((item.age, item.lamplit), (140, false));
 }
+
+/// C `Punished` is `uball != 0`: the ball is a worn slot and outlives a save.
+// C: youprop.h Punished; worn.c setworn
+#[test]
+fn a_hero_wearing_a_ball_is_punished() {
+    let mut w = wizard();
+    assert!(!w.punished());
+    let ball = w.arena.spawn_item(nethacked_data::create_item_record(
+        ItemKindId::HEAVY_IRON_BALL,
+        nethacked_arena::ItemLocation::CarriedBy(w.player_id),
+        nethacked_types::Buc::Uncursed,
+    ));
+    w.setworn(Some(ball), nethacked_sim::WornMask::W_BALL);
+    assert!(loaded(&w).punished());
+}
