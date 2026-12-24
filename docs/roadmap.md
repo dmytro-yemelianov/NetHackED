@@ -219,6 +219,8 @@ It is a frontend card and holds up neither M6c nor M7. Released with v0.13.0. Le
 - riding with a saddle;
 - artifacts with their targets and `#invoke`.
 
+**Releases** (owner, 2026-12-24; [design](superpowers/specs/2026-12-24-m7-content-design.md)): v0.14.0 spells, prayer, sacrifice, the rest of wands, potions and engraving; v0.15.0 roles and character choice, food, artifacts and `#invoke` (the kick is on `main` already); v0.16.0 polymorph, lycanthropy, `#monster`, riding. The parts are ported in parallel on one branch.
+
 **Exit criteria.** The content coverage table in [parity/README.md](parity/README.md) shows 100% for monsters, objects and roles, and the remaining [hero.md](parity/hero.md) sections are ✅.
 
 ### M8 — Text, flavor and meta · M
