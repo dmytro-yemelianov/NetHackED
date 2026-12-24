@@ -8,7 +8,7 @@ use nethacked_arena::{ItemId, ItemRecord};
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{item_skill, ItemDef, ItemKindId as K, Prop, WornMask};
 use nethacked_sim::SimulationWorld;
-use nethacked_types::{BranchId, ItemClass as C};
+use nethacked_types::ItemClass as C;
 
 use crate::getobj::{carried_ids, Fit, ItemQuery};
 
@@ -442,7 +442,8 @@ fn offer_ok(w: &SimulationWorld, index: usize) -> Fit {
     if !corpse && !o.is(&[K::AMULET_OF_YENDOR, K::FAKE_AMULET_OF_YENDOR]) {
         return Fit::ExcludeSelectable;
     }
-    if (w.current_branch == BranchId::ElementalPlanes) != amulet {
+    // C Is_astralevel: corpses are downplayed there, amulets everywhere else
+    if (w.u_uz() == w.dungeon.topology.astral_level) != amulet {
         return Fit::Downplay;
     }
     Fit::Suggest

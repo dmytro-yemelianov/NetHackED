@@ -204,6 +204,43 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    /// C `dosacrifice` on the Astral high altar, then the end without a
+    /// terminal: her words and her line in the record.
+    #[test]
+    fn an_ascension_ends_with_her_words_and_her_line() {
+        use nethacked_agent::Answer;
+        use nethacked_types::Locale;
+        for (locale, words) in [
+            (Locale::En, "You went to your reward with"),
+            (Locale::Uk, "Ви отримали свою нагороду з"),
+        ] {
+            let dir = std::env::temp_dir()
+                .join(format!("nh-tui-ascend-{}-{locale:?}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&dir);
+            let mut app = quit_app(&dir);
+            let mut s = AgentSession::new(19).unwrap();
+            s.set_dev(true);
+            s.set_locale(locale).unwrap();
+            // a game of no points is not recorded (C topten): she has gold
+            let stage = r#"{"goto":"astral","items":[{"name":"gold piece","qty":500},
+                {"name":"Amulet of Yendor"}]}"#;
+            s.stage(stage).unwrap();
+            s.stage(r#"{"terrain":[{"kind":"high_altar"}]}"#).unwrap();
+            let amulet = s.inventory().last().unwrap().letter;
+            let offered = s.command(Command::Offer, &[Answer::Item(amulet)]);
+            assert!(matches!(offered, Reply::Done { observation, .. } if observation.is_game_over));
+            app.session = s;
+            crate::app::end_after_hangup(&mut app, &dir).unwrap();
+            assert!(app.done && !app.save_file.exists());
+            let record = std::fs::read_to_string(record_path(&dir)).unwrap();
+            assert!(record.contains(",ascended"), "{record}");
+            let log = std::fs::read_dir(dir.join("dumplog")).unwrap().next();
+            let log = std::fs::read_to_string(log.unwrap().unwrap().path()).unwrap();
+            assert!(log.contains(words), "{log}");
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+    }
+
     #[test]
     fn civil_dates() {
         assert_eq!(civil_date(0), (1970, 19_700_101));

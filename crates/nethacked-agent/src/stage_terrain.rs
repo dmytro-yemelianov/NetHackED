@@ -8,11 +8,13 @@
 //! `fountain`, `sink`, `throne`, `water` (C `POOL`), `lava`, `iron_bars`,
 //! `locked_door`, `hole` and `squeaky_board` (traps, unseen unless `seen`), `box` (a locked large
 //! box on the floor) or `buried_box` (one under the ground); `trapped` traps a
-//! door or a box, and `unlocked` unlocks a box.
+//! door or a box, and `unlocked` unlocks a box; `high_altar` is one of her own
+//! alignment; `raised_bridge` and `lowered_bridge` are the squares of a
+//! drawbridge over a moat.
 
 use nethacked_arena::ItemLocation;
 use nethacked_sim::{GameEvent, SimulationWorld};
-use nethacked_types::{Coord, DoorState, Tile, TrapType};
+use nethacked_types::{Alignment, Coord, DbDir, DbUnder, DoorState, Tile, TrapType};
 use serde::Deserialize;
 
 use crate::stage::{offset, parse_buc};
@@ -47,6 +49,9 @@ enum Kind {
     SqueakyBoard,
     Box,
     BuriedBox,
+    HighAltar,
+    RaisedBridge,
+    LoweredBridge,
 }
 
 /// Every square is on the map, and a trap has a floor to be set in.
@@ -110,7 +115,15 @@ fn lay(
 }
 
 fn set_square(w: &mut SimulationWorld, kind: Kind, at: Coord, trapped: bool) {
+    let own = w.arena.actors.get(w.player_id).map(|p| p.alignment);
     let tile = match kind {
+        Kind::HighAltar => Tile::high_altar(own.unwrap_or(Alignment::Unaligned)),
+        Kind::RaisedBridge => Tile::DrawbridgeWall,
+        Kind::LoweredBridge => Tile::Drawbridge {
+            open: true,
+            dir: DbDir::East,
+            under: DbUnder::Moat,
+        },
         Kind::Fountain => Tile::Fountain {
             looted: false,
             warned: false,
