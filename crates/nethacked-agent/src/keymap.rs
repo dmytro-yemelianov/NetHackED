@@ -105,7 +105,9 @@ fn underfoot_name(name: &str) -> Option<Command> {
 
 /// [`command_for_name`] of the rest.
 fn other_name(name: &str) -> Option<Command> {
-    talk_or_travel_name(name).or_else(|| dir_command(name))
+    talk_or_travel_name(name)
+        .or_else(|| magic_name(name))
+        .or_else(|| dir_command(name))
 }
 
 /// [`command_for_name`] of talk, rush, travel, the bill and the overview.
@@ -120,6 +122,17 @@ fn talk_or_travel_name(name: &str) -> Option<Command> {
         "inventorybill" => Command::InventoryBill,
         "overview" => Command::Overview,
         "annotate" => Command::Annotate,
+        _ => return None,
+    })
+}
+
+/// [`command_for_name`] of magic: the jump, the turning, the spell list.
+fn magic_name(name: &str) -> Option<Command> {
+    // typed: a command name a player or a client gives
+    Some(match name {
+        "jump" => Command::Jump,
+        "turn" => Command::Turn,
+        "showspells" => Command::KnownSpells,
         _ => return None,
     })
 }

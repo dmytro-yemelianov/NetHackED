@@ -1,0 +1,72 @@
+//! M7a F1: the commands of magic and their questions, through the command API
+//! and the text actions.
+
+use nethacked_agent::{
+    command_for_key, command_for_name, parse_new_game, AgentSession, Command, PromptKind, Reply,
+};
+use nethacked_i18n::Locale;
+
+const LOCALES: [Locale; 2] = [Locale::En, Locale::Uk];
+
+fn of_role(role: &'static str, locale: Locale) -> AgentSession {
+    let config = parse_new_game(None, |k| (k == "role").then_some(role)).unwrap();
+    let mut s = AgentSession::new_with_character(19, config).unwrap();
+    s.set_dev(true);
+    s.world_mut().locale = locale;
+    s
+}
+
+/// The reply's prompt, or the lines it said.
+fn lines(reply: &Reply) -> Vec<String> {
+    match reply {
+        Reply::Ask(p) => vec![p.text.clone()],
+        Reply::Done { messages, .. } => messages.clone(),
+        Reply::Refused { message } => vec![message.clone()],
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn magic_keys_are_cs() {
+    for (key, name, command) in [
+        ('\u{ea}', "jump", Command::Jump),
+        ('\u{f4}', "turn", Command::Turn),
+        ('+', "showspells", Command::KnownSpells),
+    ] {
+        assert_eq!(command_for_key(key), Some(command.clone()));
+        assert_eq!(command_for_name(name), Some(command));
+    }
+}
+
+#[test]
+fn a_wizard_lists_her_spells_with_level_school_failure_and_memory() {
+    for locale in LOCALES {
+        let mut s = of_role("wizard", locale);
+        let said = lines(&s.command(Command::KnownSpells, &[]));
+        let q = s.pending_question().expect("menu");
+        assert!(q.rows.len() > 2, "{said:?} {q:?}");
+        assert!(q.rows[0].text.ends_with("100%"), "{q:?}");
+        assert_eq!(q.heads.len(), 1);
+    }
+}
+
+#[test]
+fn a_knight_is_asked_where_to_jump() {
+    for locale in LOCALES {
+        let mut s = of_role("knight", locale);
+        s.command(Command::Jump, &[]);
+        let Reply::Ask(prompt) = s.command(Command::Answer, &[]) else {
+            panic!("no question");
+        };
+        assert!(matches!(prompt.kind, PromptKind::Position), "{prompt:?}");
+    }
+}
+
+#[test]
+fn turning_is_a_command_of_its_own() {
+    let mut s = of_role("knight", Locale::En);
+    let before = s.world().scheduler.turn;
+    let said = lines(&s.command(Command::Turn, &[]));
+    assert!(s.world().scheduler.turn > before, "{said:?}");
+    assert!(!said.is_empty());
+}
