@@ -171,10 +171,10 @@ TUI keys: `crates/nethacked-tui/src/keys.rs:127-180`. Web keys: `web/play/play.j
 | Quest text (leader, nemesis, home messages) | questpgr.c:640 com_pager, :646 qt_pager | 🟡 PARTIAL | `sim/questpgr.rs` `com_pager_core`; `sim/questpgr/onquest.rs` `onquest`, `artitouch`; `sim/questpgr/tests.rs`; `m6b_q1_quest_tests` | The pager reads C's quest.lua: the texts of the arrival, the leader, the nemesis's death, the artifact and the curses of angels and demons are C's. open: the rest of the leader's and the nemesis's talk (M7), the texts in Ukrainian (M8) |
 | Level entry messages (special levels) | questpgr.c:671 deliver_splev_message | ✅ PRESENT | `sim/questpgr.rs` `deliver_splev_message`; `sim/actions/stairs/news.rs` `arrived`; `levels_c3` `the_message_of_a_level_file_waits_for_the_hero` | A level file's own message is said when she arrives, once, with the names of the pager filled in. |
 | Mail daemon / scroll of mail | mail.c:461 ckmailstatus, :763 readmail | ❌ MISSING | no match for grep `mail` outside armor names | Not relevant on most ports; low |
-| Full moon luck (+1) and message | calendar.c:191 phase_of_the_moon; allmain/u_init | ❌ MISSING | comment "moon phase / Friday 13th are not tracked" (sim/world.rs:572) | No full-moon luck |
+| Full moon luck (+1) and message | calendar.c:191 phase_of_the_moon; allmain/u_init | ✅ PRESENT | `sim/calendar.rs` `phase_of_the_moon`, `start_session`; `agent/tests/clock_api.rs` | The host's time gives the moon, its luck and its line |
 | New moon (hearing cockatrice risk) | calendar.c:191 | ❌ MISSING | same | - |
-| Friday 13th luck (-1) | calendar.c:206 friday_13th | ❌ MISSING | same | - |
-| Night / midnight effects (undead, werecreatures) | calendar.c:215/223 night, midnight | ❌ MISSING | no match for grep `midnight\|night()` | - |
+| Friday 13th luck (-1) | calendar.c:206 friday_13th | ✅ PRESENT | `sim/calendar.rs` `friday_13th`; `agent/tests/clock_api.rs` | The host's date gives the day, its luck and its line |
+| Night / midnight effects (undead, werecreatures) | calendar.c:215/223 night, midnight | ✅ PRESENT | `sim/calendar.rs` `night`, `midnight`; `agent/tests/clock_api.rs` `the_night_is_from_ten_to_six_and_midnight_is_its_third_hour` | Undead hit twice as hard at midnight, weres turn more often by night, and the graveyard greets her so |
 
 ## E. Character creation and starting kit (role.c, u_init.c)
 
