@@ -21,6 +21,8 @@ mod endpages;
 mod filters;
 pub mod getobj;
 mod here;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod host_time;
 pub mod jsonrpc;
 pub mod keymap;
 mod look;

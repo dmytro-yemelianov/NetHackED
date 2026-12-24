@@ -963,7 +963,7 @@ async function createSession(seed, role, race, name) {
   hudItem.hidden = key === 'vanilla';
   document.getElementById('statRuleset').textContent =
     key === 'vanilla' ? '' : `${s.rulesetId()} · ${s.rulesetHash().slice(7, 19)}`;
-  return enableDev(s);
+  s.startClockJson(Math.floor(Date.now() / 1000) - new Date().getTimezoneOffset() * 60); return enableDev(s);
 }
 
 async function start() {

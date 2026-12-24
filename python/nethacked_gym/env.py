@@ -112,6 +112,7 @@ class NetHackEDGymEnv(gym.Env):
         max_steps: int = 1000,
         conduct_masking: bool = True,
         render_mode: Optional[str] = None,
+        host_time: Optional[int] = None,
     ):
         super().__init__()
         if render_mode is not None and render_mode not in self.metadata["render_modes"]:
@@ -129,6 +130,8 @@ class NetHackEDGymEnv(gym.Env):
             seed=0 if seed is None else seed,
             max_steps=max_steps,
             conduct_masking=conduct_masking,
+            # local seconds since 1970 (night, moon); None: the host's time
+            host_time=host_time,
         )
 
         self.action_space = spaces.Discrete(len(ACTION_NAMES))

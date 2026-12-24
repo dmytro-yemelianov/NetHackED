@@ -47,7 +47,7 @@ mod tests {
     use super::*;
 
     fn staged(items: &str) -> NetHackEDEnv {
-        let mut env = NetHackEDEnv::new(Some(19), None, None).expect("env");
+        let mut env = NetHackEDEnv::new(Some(19), None, None, Some(0)).expect("env");
         env.session.set_dev(true);
         env.session.stage(items).expect("stage");
         env

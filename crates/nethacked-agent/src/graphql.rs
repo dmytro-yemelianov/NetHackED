@@ -24,6 +24,13 @@ impl AppState {
             actor: Arc::new(SessionActor::spawn(seed)?),
         })
     }
+
+    /// The server's state: its game starts at the host's time.
+    pub fn serving(seed: u64) -> Result<Self, String> {
+        Ok(Self {
+            actor: Arc::new(SessionActor::spawn_with(seed, true)?),
+        })
+    }
 }
 
 #[derive(SimpleObject)]

@@ -27,29 +27,41 @@ pub struct NetHackEDEnv {
     step_count: usize,
     max_steps: usize,
     conduct_masking: bool,
+    /// The time every episode starts at; `None`: the host's time of then.
+    host_time: Option<i64>,
     explored: ExplorationTracker,
+}
+
+/// A new game that starts at `host_time`, local seconds since 1970-01-01
+/// 00:00 (C `getlt`), or at the host's time: night and moon are C's. A given
+/// time reproduces an episode.
+fn new_session(seed: u64, host_time: Option<i64>) -> PyResult<AgentSession> {
+    let mut session = AgentSession::new(seed).map_err(pyo3::exceptions::PyRuntimeError::new_err)?;
+    session.start_clock(host_time.unwrap_or_else(nethacked_agent::host_time::local_now));
+    Ok(session)
 }
 
 #[pymethods]
 impl NetHackEDEnv {
     #[new]
-    #[pyo3(signature = (seed=None, max_steps=1000, conduct_masking=true))]
+    #[pyo3(signature = (seed=None, max_steps=1000, conduct_masking=true, host_time=None))]
     pub fn new(
         seed: Option<u64>,
         max_steps: Option<usize>,
         conduct_masking: Option<bool>,
+        host_time: Option<i64>,
     ) -> PyResult<Self> {
         let actual_seed = seed.unwrap_or(42);
         let max_s = max_steps.unwrap_or(1000);
         let mask = conduct_masking.unwrap_or(true);
-        let session =
-            AgentSession::new(actual_seed).map_err(pyo3::exceptions::PyRuntimeError::new_err)?;
+        let session = new_session(actual_seed, host_time)?;
         let mut env = Self {
             session,
             seed: actual_seed,
             step_count: 0,
             max_steps: max_s,
             conduct_masking: mask,
+            host_time,
             explored: ExplorationTracker::default(),
         };
         env.record_exploration();
@@ -67,8 +79,7 @@ impl NetHackEDEnv {
         if let Some(s) = seed {
             self.seed = s;
         }
-        self.session =
-            AgentSession::new(self.seed).map_err(pyo3::exceptions::PyRuntimeError::new_err)?;
+        self.session = new_session(self.seed, self.host_time)?;
         self.step_count = 0;
         self.explored.clear();
         self.record_exploration();

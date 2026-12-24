@@ -1,7 +1,9 @@
 //! The character of a new game, from the fields the page sends.
 
 use nethacked_data::roles::CharacterConfig;
-use wasm_bindgen::JsValue;
+use wasm_bindgen::prelude::*;
+
+use crate::WasmGameSession;
 
 /// A new game's character: `pet` is `dog`, `cat`, `horse`, `none` or
 /// `random`; empty is C's default. The one parser is the agent's.
@@ -50,5 +52,28 @@ mod tests {
         assert_eq!(pets_of(&dog)[0][0], "d");
         let none = WasmGameSession::new_with_pet(7, "valkyrie", "human", "", "none").unwrap();
         assert!(pets_of(&none).is_empty());
+    }
+
+    /// Noon of 2026-12-24, a full moon (calendar.c `phase_of_the_moon`).
+    const FULL_MOON_NOON: f64 = 1_798_113_600.0;
+
+    #[test]
+    fn the_page_gives_the_time_at_the_start() {
+        let mut s = WasmGameSession::new(12).unwrap();
+        let lines: Vec<String> = serde_json::from_str(&s.start_clock_json(FULL_MOON_NOON)).unwrap();
+        assert_eq!(lines.len(), 1, "{lines:?}");
+        assert!(s.session.world().clock.now.is_some());
+    }
+}
+
+#[wasm_bindgen]
+impl WasmGameSession {
+    /// The session starts at the host's time `now`, local seconds since
+    /// 1970-01-01 00:00 of its zone: a JSON array of the lines C says of the
+    /// moon and of Friday the 13th.
+    #[wasm_bindgen(js_name = startClockJson)]
+    pub fn start_clock_json(&mut self, now: f64) -> String {
+        let lines = self.session.start_clock(now as i64);
+        serde_json::to_string(&lines).unwrap_or_else(|_| "[]".into())
     }
 }

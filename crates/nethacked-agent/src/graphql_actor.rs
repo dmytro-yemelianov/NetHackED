@@ -56,6 +56,11 @@ impl SessionActor {
     ///
     /// The `AgentSession` is made inside the thread: the owner runtime is `!Send`.
     pub fn spawn(seed: u64) -> Result<Self, String> {
+        Self::spawn_with(seed, false)
+    }
+
+    /// [`Self::spawn`]; `live` starts the session at the host's time.
+    pub(crate) fn spawn_with(seed: u64, live: bool) -> Result<Self, String> {
         let (tx, rx) = std::sync::mpsc::channel::<SessionRequest>();
         let (ready_tx, ready_rx) = std::sync::mpsc::channel::<Result<(), String>>();
         let dev = crate::stage::dev_from_env(); // here: the thread would race with the caller
@@ -65,6 +70,9 @@ impl SessionActor {
                 let session = match AgentSession::new(seed) {
                     Ok(mut session) => {
                         session.set_dev(dev); // `stage`, as in MCP
+                        if live {
+                            session.start_host_clock();
+                        }
                         let _ = ready_tx.send(Ok(()));
                         session
                     }
@@ -132,7 +140,7 @@ fn run_session(mut session: AgentSession, rx: std::sync::mpsc::Receiver<SessionR
             SessionRequest::Reset { seed, respond } => {
                 let result = match AgentSession::new(seed) {
                     Ok(fresh) => {
-                        session = fresh.with_dev(session.dev());
+                        session = fresh.replacing(&session);
                         Ok(())
                     }
                     Err(e) => Err(e),
@@ -146,7 +154,7 @@ fn run_session(mut session: AgentSession, rx: std::sync::mpsc::Receiver<SessionR
             } => {
                 let result = match AgentSession::new_with_character(seed, config) {
                     Ok(fresh) => {
-                        session = fresh.with_dev(session.dev());
+                        session = fresh.replacing(&session);
                         Ok((session.get_observation(), render_ascii_map(session.world())))
                     }
                     Err(e) => Err(e),
