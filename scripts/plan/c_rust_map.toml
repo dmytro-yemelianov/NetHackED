@@ -821,6 +821,8 @@ wand_explode = { rust = "self.wand_explode({0}, chg, events)", seen = "crates/ne
 # From the `map:` lines of report X1X2
 known_spell = { rust = "SimulationWorld::known_spell({0})", seen = "crates/nethacked-sim/src/spell.rs known_spell" }
 spell_skilltype = { rust = "spell::spell_skilltype({0})", seen = "crates/nethacked-sim/src/spell.rs spell_skilltype" }
+# From the `map:` lines of report F1
+getlt = { rust = "local_now()", seen = "crates/nethacked-agent/src/host_time.rs local_now" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle
