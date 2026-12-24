@@ -25,6 +25,9 @@ pub(crate) const INDEX_ACTIONS: &[&str] = &[
     "apply",
     "light",
     "sacrifice",
+    "cast_ask",
+    "cast_at",
+    "break_wand",
 ];
 /// Actions whose argument is a direction.
 const DIRECTION_ACTIONS: &[&str] = &[
@@ -78,7 +81,13 @@ pub(crate) fn action_args_for(
         target,
         ..ActionArgs::default()
     };
-    if INDEX_ACTIONS.contains(&a.as_str()) {
+    if a == "engrave_with" {
+        // one string, the item then what to write: "2 Elbereth"
+        let arg = arg.unwrap_or_default();
+        let (item, text) = arg.split_once(' ').unwrap_or((&arg, ""));
+        args.index = item.parse().ok();
+        args.text = Some(text.into());
+    } else if INDEX_ACTIONS.contains(&a.as_str()) {
         args.index = arg.and_then(|s| s.trim().parse::<usize>().ok());
     } else if DIRECTION_ACTIONS.contains(&a.as_str()) {
         args.direction = arg;
@@ -241,3 +250,22 @@ pub fn help_json(locale: &str) -> String {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_magic_actions_take_their_arguments() {
+        let args = action_args_for("engrave_with", Some("2 ad aerarium".into()), None, None);
+        assert_eq!(args.index, Some(2));
+        assert_eq!(args.text.as_deref(), Some("ad aerarium"));
+        for name in ["cast_ask", "cast_at", "break_wand"] {
+            let args = action_args_for(name, Some("1".into()), None, None);
+            assert_eq!(args.index, Some(1), "{name}");
+        }
+        let mut s = WasmGameSession::new(7).unwrap();
+        let said = s.step("spells", None, None, None);
+        assert!(said.contains("know any spells"), "{said}");
+    }
+}
