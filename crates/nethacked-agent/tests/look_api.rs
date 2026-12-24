@@ -10,6 +10,7 @@ use nethacked_arena::{ActorId, ItemLocation};
 use nethacked_core::engraving::{Engraving, EngravingMedium};
 use nethacked_data::symbols::{MAP_SYMS, MONSTER_CLASS_SYMS, OBJECT_CLASS_SYMS};
 use nethacked_data::{create_monster_record, ItemKindId as I, MonsterSpeciesId as M};
+use nethacked_dungeon::region::{NhRect, NhRegion};
 use nethacked_i18n::t_explain;
 use nethacked_sim::{ActionAst, SimulationWorld, COLNO, ROWNO};
 use nethacked_types::{BranchId, Buc, Coord, Direction, DoorState, Locale, Tile};
@@ -490,4 +491,43 @@ fn a_blind_look_at_a_pile_stops_at_the_cockatrice_corpse() {
     let touch = lines.iter().position(|l| l.starts_with("Touching"));
     assert!(felt.is_some() && touch == felt.map(|f| f + 1), "{lines:?}");
     assert!(!lines.iter().any(|l| l.contains("water")), "{lines:?}");
+}
+
+// C: pager.c lookat, S_cloud: the gas and not the floor under it
+#[test]
+fn a_cloud_of_gas_is_named_and_not_what_it_hides() {
+    let mut w = lit_room();
+    let (x, y) = (JACKAL.x as i16, JACKAL.y as i16);
+    let rect = NhRect {
+        lx: x,
+        hx: x,
+        ly: y,
+        hy: y,
+    };
+    w.level.regions.push(NhRegion {
+        bounding_box: rect,
+        rects: vec![rect],
+        attach_2_u: false,
+        attach_2_m: 0,
+        enter_msg: None,
+        leave_msg: None,
+        ttl: 9,
+        expire_f: -1,
+        can_enter_f: -1,
+        enter_f: -1,
+        can_leave_f: -1,
+        leave_f: -1,
+        inside_f: -1,
+        player_flags: 0,
+        monsters: vec![],
+        visible: true,
+        glyph: 0, // no poison's
+        arg: 0,
+    });
+    let look = |w: SimulationWorld| session(w).farlook(JACKAL);
+    let text = look(w.clone());
+    assert!(text.ends_with("(fog/vapor cloud)"), "{text}");
+    w.set_locale(Locale::Uk);
+    let text = look(w);
+    assert!(text.ends_with("(хмара туману чи пари)"), "{text}");
 }

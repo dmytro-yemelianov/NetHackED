@@ -5,7 +5,9 @@ use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
 use nethacked_i18n::Locale;
 use nethacked_sim::mtrap::mintrapflags::FORCETRAP;
 use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
-use nethacked_types::{BranchId, Buc, Coord, Direction, MountState, RingHand, Tile, TrapType};
+use nethacked_types::{
+    Alignment, BranchId, Buc, Coord, Direction, MountState, RingHand, Tile, TrapType,
+};
 
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
@@ -219,4 +221,60 @@ fn a_ukrainian_hero_floats_in_no_english() {
     for line in said {
         assert!(!line.contains("You"), "{line}");
     }
+}
+
+// C: pager.c lookat, waterbody_name
+#[test]
+fn the_far_look_names_water_clouds_and_the_high_altars() {
+    let far = at(HERO.0 + 5, HERO.1);
+    let look = |w: &mut SimulationWorld, tile: &Tile, c: Coord| {
+        w.level.set_tile(c, tile.clone());
+        [Locale::En, Locale::Uk].map(|locale| {
+            w.locale = locale;
+            w.terrain_lookat(c)
+        })
+    };
+    let mut w = plane(0, Tile::Room);
+    for (tile, en, uk) in [
+        (Tile::Pool, "pool of water", "ставок з водою"),
+        (Tile::Moat, "moat", "рів"),
+        (Tile::Water, "wall of water", "стіна води"),
+        (Tile::Lava, "molten lava", "розплавлена лава"),
+        (Tile::LavaWall, "wall of lava", "стіна лави"),
+        (Tile::Cloud, "fog/vapor cloud", "хмара туману чи пари"),
+    ] {
+        assert_eq!(look(&mut w, &tile, far), [en, uk]);
+    }
+    let here = w.u_uz();
+    w.dungeon.topology.medusa_level = here;
+    assert_eq!(
+        look(&mut w, &Tile::Moat, far),
+        ["shallow sea", "мілке море"]
+    );
+    w.dungeon.topology.medusa_level = DLevel::default();
+    w.dungeon.topology.juiblex_level = here;
+    assert_eq!(look(&mut w, &Tile::Moat, far), ["swamp", "болото"]);
+
+    let mut w = plane(WATER, Tile::Water);
+    assert_eq!(
+        look(&mut w, &Tile::Water, far),
+        ["limitless water", "безмежна вода"]
+    );
+    let mut w = plane(AIR, Tile::Air);
+    assert_eq!(
+        look(&mut w, &Tile::Cloud, far),
+        ["cloudy area", "хмарна місцина"]
+    );
+
+    let high = Tile::Altar {
+        align: Alignment::Lawful,
+        sanctum: true,
+        shrine: true,
+    };
+    let known = ["lawful high altar", "законний високий вівтар"];
+    assert_eq!(look(&mut w, &high, far), known);
+    w.dungeon.topology.astral_level = w.dungeon.topology.air_level;
+    let aligned = ["aligned high altar", "високий вівтар якогось світогляду"];
+    assert_eq!(look(&mut w, &high, far), aligned);
+    assert_eq!(look(&mut w, &high, EAST), known);
 }
