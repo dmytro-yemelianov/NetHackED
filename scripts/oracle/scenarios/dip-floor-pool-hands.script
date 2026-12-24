@@ -1,0 +1,22 @@
+; dip-floor-pool-hands: hands into the water she walks on
+@turns
+@magic
+@want water|wash|rust|moat|pool
+@runs 3
+yn-default n
+setup
+key W
+yn a
+key W
+yn b
+key m
+key l
+probe
+log on
+key #
+ext dip
+yn -
+yn y
+repeat 2 key s
+log off
+probe

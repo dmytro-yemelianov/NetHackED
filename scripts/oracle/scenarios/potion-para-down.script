@@ -1,0 +1,17 @@
+; potion-para-down: paralysis vapour, thrown down (potionbreathe)
+@turns
+@magic
+@want holding you
+@retry 60
+@runs 3
+yn-default n
+setup
+identify
+probe
+log on
+key t
+yn a
+yn >
+repeat 8 key s
+log off
+probe
