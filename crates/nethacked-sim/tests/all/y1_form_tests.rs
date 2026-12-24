@@ -95,3 +95,39 @@ fn a_form_that_explodes_at_nothing_dies_unchanging() {
     let said = act(&mut w, ActionAst::MeleeAttack(Coord::new_unchecked(11, 5)));
     assert!(w.ending.game.is_some() && w.hero.upolyd(), "{said:?}");
 }
+
+/// A lycanthrope of experience level 8 in her own form.
+fn lycanthrope() -> SimulationWorld {
+    let mut w = hero();
+    w.wiz_level_change(8);
+    let were = w.ruleset.monsters.iter();
+    let were = were.clone().position(|d| d.id == Some(M::HUMAN_WEREWOLF));
+    w.set_ulycn(were);
+    w
+}
+
+// C: exper.c losexp, pray.c angrygods
+#[test]
+fn an_angry_god_takes_no_level_of_one_who_resists_the_drain() {
+    let base = lycanthrope();
+    let taught = (0..200).find_map(|seed| {
+        let mut w = base.clone();
+        w.rng = ChaCha8Rng::seed_from_u64(seed);
+        w.gods.ublesscnt = 1000; // too soon
+        let mut said = act(&mut w, ActionAst::Pray);
+        while w.hero.afflictions.transient.helpless > 0 {
+            said.extend(act(&mut w, ActionAst::Wait));
+        }
+        let taught = said
+            .iter()
+            .any(|l| l.contains("Thou must relearn thy lessons!"));
+        taught.then(|| (w.arena.actors[w.player_id].level, said))
+    });
+    let (level, said) = taught.expect("a god who teaches her");
+    assert_eq!(level, 8);
+    assert!(!said.iter().any(|l| l.contains("level 8")), "{said:?}");
+    // C "#levelchange" overrides the resistance
+    let mut w = base;
+    w.wiz_level_change(3);
+    assert_eq!(w.arena.actors[w.player_id].level, 3);
+}

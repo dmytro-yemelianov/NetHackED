@@ -222,11 +222,18 @@ impl SimulationWorld {
         self.adjabil_into(level, level + 1, events);
     }
 
-    /// C `losexp(drainer)`; `None` is C's null drainer (divine anger,
-    /// `#levelchange`), never fatal. Drain resistance is not modelled.
-    /// Returns `true` when the drain killed a level-1 hero.
+    /// C `losexp(drainer)`; `None` is C's null drainer (divine anger),
+    /// never fatal. Nothing drains a hero who resists it. Returns `true`
+    /// when the drain killed a level-1 hero.
     // C: exper.c losexp
     pub(crate) fn losexp(&mut self, drainer: Option<&str>, events: &mut Vec<GameEvent>) -> bool {
+        !self.resists_drli(self.player_id) && self.lose_level(drainer, events)
+    }
+
+    /// The rest of `losexp`, which `#levelchange` reaches whatever she
+    /// resists.
+    // C: exper.c losexp
+    fn lose_level(&mut self, drainer: Option<&str>, events: &mut Vec<GameEvent>) -> bool {
         let level = self.hero_level();
         if level > 1 || drainer.is_some() {
             let text = Messages::goodbye_level(&self.role_name, level, self.locale);
@@ -362,7 +369,7 @@ impl SimulationWorld {
         let mut events = Vec::new();
         let target = newlevel.clamp(1, MAXULEV);
         while self.hero_level() > target {
-            self.losexp(None, &mut events);
+            self.lose_level(None, &mut events); // C "#levelchange"
         }
         while self.hero_level() < target {
             self.pluslvl(false, &mut events);

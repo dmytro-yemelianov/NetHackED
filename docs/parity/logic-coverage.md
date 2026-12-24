@@ -9,14 +9,14 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1294 | 755 |
+| all | 5081 | 1664 | 1294 | 756 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 150 | 99 |
-| hero | 229 | 90 | 64 | 24 |
+| hero | 229 | 90 | 64 | 25 |
 | interface | 1616 | 233 | 79 | 42 |
 | items | 1303 | 541 | 418 | 226 |
 | levelgen | 572 | 125 | 115 | 37 |
@@ -107,7 +107,7 @@ Referenced is not the same as ported exactly.
 | pline.c | interface | 31 | 11 | 3 | 1 |
 | polyself.c | hero | 34 | 20 | 11 | 1 |
 | potion.c | items | 66 | 50 | 36 | 16 |
-| pray.c | hero | 45 | 28 | 28 | 3 |
+| pray.c | hero | 45 | 28 | 28 | 4 |
 | priest.c | monsters | 23 | 6 | 6 | 5 |
 | quest.c | hero | 22 | 4 | 1 | 0 |
 | questpgr.c | hero | 21 | 3 | 2 | 2 |
