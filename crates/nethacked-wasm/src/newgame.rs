@@ -25,6 +25,18 @@ pub(crate) fn new_game_config(
     nethacked_agent::parse_new_game(name, field).map_err(|e| JsValue::from_str(&e))
 }
 
+#[wasm_bindgen]
+impl WasmGameSession {
+    /// The session starts at the host's time `now`, local seconds since
+    /// 1970-01-01 00:00 of its zone: a JSON array of the lines C says of the
+    /// moon and of Friday the 13th.
+    #[wasm_bindgen(js_name = startClockJson)]
+    pub fn start_clock_json(&mut self, now: f64) -> String {
+        let lines = self.session.start_clock(now as i64);
+        serde_json::to_string(&lines).unwrap_or_else(|_| "[]".into())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use crate::WasmGameSession;
@@ -63,17 +75,5 @@ mod tests {
         let lines: Vec<String> = serde_json::from_str(&s.start_clock_json(FULL_MOON_NOON)).unwrap();
         assert_eq!(lines.len(), 1, "{lines:?}");
         assert!(s.session.world().clock.now.is_some());
-    }
-}
-
-#[wasm_bindgen]
-impl WasmGameSession {
-    /// The session starts at the host's time `now`, local seconds since
-    /// 1970-01-01 00:00 of its zone: a JSON array of the lines C says of the
-    /// moon and of Friday the 13th.
-    #[wasm_bindgen(js_name = startClockJson)]
-    pub fn start_clock_json(&mut self, now: f64) -> String {
-        let lines = self.session.start_clock(now as i64);
-        serde_json::to_string(&lines).unwrap_or_else(|_| "[]".into())
     }
 }
