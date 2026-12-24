@@ -14,7 +14,7 @@ The board of M6b is in the git history (`50c110a4`); its reports are in `~/.cach
 | U1 | music | Opus | done | 9540e615 | wave 1 |
 | W1 | planes | Opus | done | ca4f14d9 | wave 1 |
 | R1 | end | Opus | done | a4e22770 | wave 1 |
-| E1 | end | Opus | running | | wave 1, after R1 |
+| E1 | end | Opus | done | 7342bad3 | wave 1, after R1 |
 | Q1 · F1 · Z1 |  |  | waits | | wave 2, cards at gate 1 |
 | H1 | book, bookpage | Sonnet | done | 10d2beb7 | the [handbook](superpowers/plans/2026-12-24-h1-handbook.md), beside M6c; a person checks its Ukrainian before the release |
 
