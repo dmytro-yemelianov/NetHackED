@@ -320,6 +320,7 @@ impl SimulationWorld {
     /// what she was doing.
     // C: eat.c unfaint
     fn unfaint(&mut self, events: &mut Vec<GameEvent>) {
+        self.hear_again(events);
         self.moveloop.fainted = false;
         self.stop_occupation(events);
     }

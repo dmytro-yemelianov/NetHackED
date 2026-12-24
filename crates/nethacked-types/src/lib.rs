@@ -221,13 +221,6 @@ pub enum DrawbridgeTransition {
     DestroyedAndFellInMoat,
 }
 
-/// Outcome of offering the Amulet of Yendor on a High Altar.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub enum AscensionOutcome {
-    Ascended(Alignment),
-    Rejected(String),
-}
-
 /// Alignment in NetHack.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]

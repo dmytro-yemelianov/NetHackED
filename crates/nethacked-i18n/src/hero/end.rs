@@ -103,7 +103,12 @@ impl Messages {
         if let Some(who) = name.strip_prefix("the ghost of ") {
             return format!("привид {who}");
         }
-        for (en, uk) in [("priest of ", "жрець "), ("priestess of ", "жриця ")] {
+        let gods = [
+            ("priest of ", "жрець "),
+            ("priestess of ", "жриця "),
+            ("the wrath of ", "гнів божества "),
+        ];
+        for (en, uk) in gods {
             if let Some(god) = name.strip_prefix(en) {
                 return format!("{uk}{god}");
             }
@@ -184,6 +189,7 @@ const KILLERS: &[(&str, &str)] = &[
     ("boiling water", "окріп"),
     ("rusting away", "іржавіння"),
     ("explosion", "вибух"),
+    ("Moloch's indifference", "байдужість Молоха"),
     ("life drainage", "висмоктування життя"),
     ("terminal frailty", "смертельна кволість"),
     ("the touch of death", "дотик смерті"),

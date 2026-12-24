@@ -124,13 +124,9 @@ def main : IO Unit := do
   IO.println s!"[Erosion] Unproofed armor exposed to acid -> {repr erosion0}"
   IO.println s!"[Alchemy] Dipping healing into gain energy -> {repr alchemyRes}"
 
-  -- 18. Castle Drawbridge & Astral Plane Ascension demonstration
+  -- 18. Castle Drawbridge demonstration
   let (bridgeAfterRaise, bridgeTransition) := toggleDrawbridge DrawbridgeState.Open true
-  let ascensionRes := offerAmuletOnHighAltar true Alignment.Neutral Alignment.Neutral
-  let rejectedRes := offerAmuletOnHighAltar true Alignment.Neutral Alignment.Chaotic
   IO.println s!"[Endgame] Open Drawbridge raised with occupant -> {repr bridgeAfterRaise}, Transition: {repr bridgeTransition}"
-  IO.println s!"[Ascension] Amulet offered on co-aligned Neutral High Altar -> {repr ascensionRes}"
-  IO.println s!"[Ascension] Amulet offered on cross-aligned Chaotic High Altar -> {repr rejectedRes}"
 
   -- 19. Religion, Divine Favor & Holy Water demonstration
   let div0 : DivineState := { favor := 5, prayerTimeout := 0, giftCount := 0 }

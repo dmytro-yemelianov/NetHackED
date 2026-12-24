@@ -86,14 +86,14 @@ impl SimulationWorld {
     }
 
     /// The messages and events of a special place.
-    // not modelled: `final_level` of the Astral Plane (M6c)
     // not modelled: the achievements of the endgame, the Mines, Sokoban and the Big Room (M8)
     // C: do.c goto_level
     fn special_arrival(&mut self, new: bool, left: &Left, events: &mut Vec<GameEvent>) {
         let uz = self.u_uz();
         if self.in_endgame() {
-            let astral = new && self.at_level(self.dungeon.topology.astral_level);
-            if !astral && left.newdungeon && self.hero_has_amulet() {
+            if new && self.at_level(self.dungeon.topology.astral_level) {
+                self.final_level(events); // guardian angel, &c
+            } else if left.newdungeon && self.hero_has_amulet() {
                 self.resurrect(events); // force confrontation with Wizard
             }
         } else if self.In_quest(uz) {
@@ -145,12 +145,17 @@ impl SimulationWorld {
 }
 
 impl SimulationWorld {
-    /// What waits for the hero on the Astral Plane.
-    // not ported: final_level (E1)
+    /// What waits for the hero on the Astral Plane: the monsters at peace with her of old, some
+    /// rival adventurers, and a guardian angel if she is worthy.
     // C: do.c final_level
-    #[allow(dead_code)] // no caller until the port of its C caller
     pub(crate) fn final_level(&mut self, events: &mut Vec<GameEvent>) {
-        self.entered_stub("final_level");
-        let _ = events;
+        // reset monster hostility relative to player
+        for mon in self.fmon() {
+            self.reset_hostility(mon);
+        }
+        // create some player-monsters
+        let num = self.rn1(4, 3) as u32;
+        self.create_mplayers(num, true, events);
+        self.gain_guardian_angel(events);
     }
 }

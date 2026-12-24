@@ -13,6 +13,7 @@ mod damage; // the elements, erosion and afflictions of attacks
 mod death; // a monster that dies
 mod dig; // digging (M6a D1)
 mod dungeon; // the ground under the hero (M6b D1)
+mod ending; // the guardian angel and the offering (M6c E1)
 mod engulf; // engulfing, gazes and passive answers
 mod fight; // monsters against monsters; what the hero finds when she attacks or searches
 mod fix; // the findings carried to the attacks' last wave (Q1, Q2)
@@ -65,6 +66,7 @@ pub use death::{Burst, BurstSound, DoorSmash, GolemEnd, Growth};
 pub(crate) use dig::dig_killer_uk;
 pub use dig::{next_boulder, BarSound, BoulderPlug, GateStr, Muffled, PastBoulder};
 pub use dig::{AdjPit, DigDone, DigFail, DigTarget, Fumble, GraveFind, Swing};
+pub use ending::{AngelVoice, SmokeColor, TooSoon};
 pub use engulf::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
 pub use fight::{Futile, MimicLook};
 pub(crate) use fix::named_killer_uk;

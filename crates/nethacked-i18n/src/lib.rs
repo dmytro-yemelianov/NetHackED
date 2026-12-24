@@ -39,6 +39,7 @@ pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
 pub use monster_lines::{next_boulder, BarSound, BoulderPlug, GateStr, Muffled, PastBoulder};
 pub use monster_lines::{AdjPit, DigDone, DigFail, DigTarget, Fumble, GraveFind, Swing};
+pub use monster_lines::{AngelVoice, SmokeColor, TooSoon}; // the end of the game (M6c E1)
 pub use monster_lines::{
     AnimalNoise, ArtiLight, Burst, BurstSound, DoorSmash, Fading, GolemEnd, Growth, MealGift,
     MealSound, MonGender, MonHand, Near, Reflector, Shines, Welded, HALLU_SOUNDS,
@@ -805,28 +806,6 @@ impl Messages {
         }
     }
 
-    pub fn ascension_victory(god_align: Alignment, locale: Locale) -> String {
-        let align_str = t_align(god_align, locale);
-        match locale {
-            Locale::En => format!("An astral choir erupts! You offer the Amulet of Yendor on your co-aligned {align_str} High Altar and ascend to immortality as a demigod!"),
-            Locale::Uk => format!("Астральний хор вибухає співом! Ви підносите Амулет Єндора на свій {align_str} Високий Вівтар і підноситеся до безсмертя напівбогом!"),
-        }
-    }
-
-    pub fn ascension_rejected(reason: &str, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("Offering rejected! {reason}"),
-            Locale::Uk => format!("Жертвопринесення відхилено! {reason}"),
-        }
-    }
-
-    pub fn high_altar_demands_amulet(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "The High Altar demands nothing less than the genuine Amulet of Yendor!",
-            Locale::Uk => "Високий Вівтар вимагає лише справжній Амулет Єндора!",
-        }
-    }
-
     pub fn no_altar(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "There is no altar here to sacrifice upon.",
@@ -973,13 +952,6 @@ impl Messages {
         match locale {
             Locale::En => "A mysterious force momentarily surrounds you...",
             Locale::Uk => "Таємнича сила на мить огортає вас...",
-        }
-    }
-
-    pub fn victory_ascend_amulet(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You ascend from the dungeon carrying the Amulet of Yendor! An astral chorus welcomes you into immortality! You have won NetHackED!",
-            Locale::Uk => "Ви виходите з підземелля з Амулетом Єндора! Астральний хор вітає вас у безсмерті! Ви перемогли в NetHackED!",
         }
     }
 
@@ -1592,7 +1564,6 @@ mod tests {
         assert!(Messages::attack_hit("Варвар", "гоблін", 12, Locale::Uk).contains("12 шкоди"));
         assert!(Messages::drawbridge_falls(false, None, Locale::Uk).contains("ідйомний міст"));
         assert!(Messages::vorpal_decapitate("Дракон", Locale::Uk).contains("Гостросічний меч"));
-        assert!(Messages::ascension_victory(Alignment::Neutral, Locale::Uk).contains("безсмертя"));
         assert!(Messages::prayer_timeout(Locale::Uk).contains("блискавка"));
         assert!(Messages::prayer_coaligned(Locale::Uk).contains("примирення"));
         assert_eq!(
