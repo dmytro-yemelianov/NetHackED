@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1740 | 488 | 15,375 | 80 | 517 |
+| done | 2228 | 1740 | 488 | 15,375 | 79 | 517 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
 | M7 | 990 | 402 | 588 | 26,798 | 224 | 180 |
 | M8 | 262 | 44 | 218 | 9,784 | 20 | 33 |
 | ui | 1185 | 186 | 999 | 29,268 | 11 | 74 |
-| **all** | 5075 | 2760 | 2315 | 81,862 | 336 | 891 |
+| **all** | 5075 | 2760 | 2315 | 81,862 | 335 | 891 |
 
 ## The plan's tree (M7a)
 
@@ -521,7 +521,6 @@ Silent calls are in italics.
 | hack.c `is_valid_travelpt` | *`isok`* |
 | hack.c `lookaround` | *`is_pool_or_lava`* |
 | hack.c `monster_nearby` | *`isok`* |
-| hack.c `move_out_of_bounds` | `domove_fight_empty` |
 | hack.c `moverock_core` | *`on_level`* |
 | hack.c `pickup_checks` | *`dmgtype_fromattack`*, *`on_level`* |
 | hack.c `pooleffects` | *`has_ceiling`*, *`is_pool_or_lava`*, *`on_level`* |

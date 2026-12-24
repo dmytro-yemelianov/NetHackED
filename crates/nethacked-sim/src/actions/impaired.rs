@@ -70,7 +70,7 @@ impl SimulationWorld {
     /// away from it. A sticking hero lets go; else she pulls free, or the
     /// holder keeps her and the turn is lost (true).
     // C: hack.c escape_from_sticky_mon
-    pub(super) fn escape_from_sticky_mon(
+    pub(crate) fn escape_from_sticky_mon(
         &mut self,
         to: Coord,
         events: &mut Vec<GameEvent>,

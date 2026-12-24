@@ -2,6 +2,7 @@
 
 mod cmd;
 mod domove;
+mod fight;
 mod look;
 mod squares;
 

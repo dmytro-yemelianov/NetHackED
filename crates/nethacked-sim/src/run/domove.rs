@@ -191,7 +191,7 @@ impl SimulationWorld {
 impl SimulationWorld {
     /// C `air_turbulence()`: whether the Plane of Air keeps the hero from moving.
     // C: hack.c air_turbulence
-    fn air_turbulence(&mut self, events: &mut Vec<GameEvent>) -> bool {
+    pub(super) fn air_turbulence(&mut self, events: &mut Vec<GameEvent>) -> bool {
         if !self.is_airlevel() || self.rn2(4) == 0 || self.levitation() || self.flying() {
             return false;
         }
@@ -206,7 +206,7 @@ impl SimulationWorld {
     /// C `water_turbulence()`: under water the step `u` may go another way; whether the move
     /// ends here, for a hero who goes nowhere or carries too much to climb out.
     // C: hack.c water_turbulence
-    fn water_turbulence(&mut self, u: &mut UDir, events: &mut Vec<GameEvent>) -> bool {
+    pub(super) fn water_turbulence(&mut self, u: &mut UDir, events: &mut Vec<GameEvent>) -> bool {
         if !self.plight.uinwater {
             return false;
         }

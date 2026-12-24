@@ -3,6 +3,7 @@
 /// [`command_help_uk`] for what is done to or at the square underfoot.
 pub(super) fn command_help_uk_underfoot(name: &str) -> Option<&'static str> {
     Some(match name {
+        "fight" => "префікс: бити, навіть якщо ви не бачите монстра",
         "quaff" => "випити щось",
         "dip" => "занурити предмет у щось",
         "sit" => "сісти",

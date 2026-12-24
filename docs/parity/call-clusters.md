@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 1170 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 483 unported functions remain, with 364 calls among them.
+- **Graph.** 1664 mechanics functions. 1171 are ported (`rust_src` is not empty) and 11 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 482 unported functions remain, with 364 calls among them.
 - **Clusters.** Strongly connected parts first: 1 with more than one function (2 functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B, M6B, M6C and M7A plans (below): at most 15 functions and 865 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6c, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -174,8 +174,8 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | M8 Text, flavor and meta | 9 | 52 | 3294 | 12 | 49 | 3 | 6 | 0 |
 | unassigned, first called from M7 | 11 | 102 | 4993 | 87 | 242 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
-| unassigned, first called from no milestone | 35 | 139 | 8342 | 82 | 301 | 0 | 0 | 0 |
-| all | 88 | 483 | 31200 | 481 | 1398 | | | |
+| unassigned, first called from no milestone | 35 | 138 | 8330 | 82 | 300 | 0 | 0 | 0 |
+| all | 88 | 482 | 31188 | 481 | 1397 | | | |
 
 ## Calls against the milestone order
 
@@ -251,7 +251,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## Unassigned
 
-47 clusters, 243 functions, 13454 C lines, 169 draws, 543 messages.
+47 clusters, 242 functions, 13442 C lines, 169 draws, 542 messages.
 
 No parity row, scope file or area places these. *First called from* is the earliest milestone that calls one, directly or through other unassigned clusters; *Callers* are the clusters that call it from there.
 
@@ -273,7 +273,7 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-14 | getpos.c: auto_describe, getpos_menu | 82 | 0 | 2 | - | - | - |
 | U-15 | ball.c: ballrelease, ballfall, unplacebc_and_covet_placebc, drag_ball, litter, drag_down | 424 | 16 | 12 | - | - | - |
 | U-16 | do.c: teleport_sink, dosinkring, better_not_try_to_drop_that, currentlevel_rewrite, familiar_level_msg, wipeoff, dowipe | 302 | 5 | 36 | - | - | flow-ui: #wipe (M-w) |
-| U-17 | cmd.c: can_do_extcmd, doextcmd, doextlist, extcmd_via_menu, enter_explore_mode, makemap_prepost, doterrain, lookaround_known_room, dolookaround, dotoggleoption, do_reqmenu, do_fight, do_repeat; detect.c: reveal_terrain; wizcmds.c: wiz_makemap | 775 | 0 | 22 | - | - | flow-ui: F fight prefix; flow-ui: # extended command; flow-ui: M-? list extended commands; flow-ui: #terrain; flow-ui: #exploremode (M-X) |
+| U-17 | cmd.c: can_do_extcmd, doextcmd, doextlist, extcmd_via_menu, enter_explore_mode, makemap_prepost, doterrain, lookaround_known_room, dolookaround, dotoggleoption, do_reqmenu, do_repeat, handler_change_autocompletions; detect.c: reveal_terrain; wizcmds.c: wiz_makemap | 829 | 0 | 21 | - | - | flow-ui: # extended command; flow-ui: M-? list extended commands; flow-ui: #terrain; flow-ui: #exploremode (M-X) |
 | U-18 | bones.c: give_to_nearby_mon, can_make_bones, fix_ghostly_obj | 77 | 2 | 1 | - | - | - |
 | U-19 | version.c: doversion, check_version | 58 | 0 | 3 | - | - | - |
 | U-20 | pager.c: checkfile, look_all, look_traps, look_engrs, do_supplemental_info, whatdoes_help, dowhatdoes, dohelp | 721 | 0 | 12 | - | - | flow-ui: ? help; flow-ui: & whatdoes / / whatis |
@@ -285,7 +285,7 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-26 | pickup.c: simple_look, query_classes, describe_decor, reverse_loot, loot_mon, is_boh_item_gone, observe_quantum_cat, traditional_loot | 447 | 7 | 15 | - | - | - |
 | U-27 | symbols.c: do_symset | 190 | 0 | 3 | - | - | - |
 | U-28 | report.c: dobugreport | 10 | 0 | 1 | - | - | - |
-| U-29 | cmd.c: handler_rebind_keys_add, handler_rebind_keys, handler_change_autocompletions, randomkey, rnd_extcmd_idx, dotherecmdmenu, there_cmd_menu, yn_function_menu, dosuspend_core | 427 | 12 | 7 | - | - | - |
+| U-29 | cmd.c: handler_rebind_keys_add, handler_rebind_keys, randomkey, rnd_extcmd_idx, dotherecmdmenu, there_cmd_menu, yn_function_menu, dosuspend_core | 361 | 12 | 7 | - | - | - |
 | U-30 | apply.c: use_stone, use_trap, use_pole, use_cream_pie, use_royal_jelly, use_grapple, flip_through_book | 655 | 12 | 61 | - | - | - |
 | U-31 | end.c: fuzzer_savelife | 71 | 6 | 0 | - | - | - |
 | U-32 | windows.c: genl_message_menu, genl_putmsghistory | 32 | 0 | 2 | - | - | - |

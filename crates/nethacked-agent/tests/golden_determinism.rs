@@ -118,6 +118,11 @@
 //! Event logs and combat were rebaselined on 2026-12-24 for the view's
 //! `BlowSwung` event, one before each of the hero's blows: with it taken out
 //! of the logs, all 12 old values pass.
+//! Combat was rebaselined again the same day: `F` now goes as C's
+//! `domove_core` does. An engulfed hero's blows, which did nothing before,
+//! reach the engulfer (the only species that differ without the next one),
+//! and a confused or stunned hero strikes a random way. With both taken out
+//! the old values pass.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -364,9 +369,9 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // M5c C1: all three move with dosounds (sounds.c:202): a level with a vault or another
 // special room, as L2 makes them, draws `rn2(200)` each turn. Without it, the old values pass.
 const EXPECTED_COMBAT: [u64; 3] = [
-    15_158_421_774_714_957_751,
-    8_679_730_946_843_451_652,
-    12_287_223_071_180_497_753,
+    5_772_085_836_643_937_326,
+    11_796_602_962_934_415_174,
+    6_527_813_319_001_376_795,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20
