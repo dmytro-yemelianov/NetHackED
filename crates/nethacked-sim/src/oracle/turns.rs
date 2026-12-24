@@ -26,6 +26,7 @@ use crate::question::{TeleportAfter, TeleportStage};
 use crate::world::SimulationWorld;
 
 mod keys;
+mod magic_keys;
 mod replies;
 use keys::{
     asked_replies, cursor_reply, group_action, is_answer, is_prefix, is_setup, picked,
@@ -62,6 +63,9 @@ pub struct TurnReport {
     /// Why the replay stopped without a difference: a key the table has no
     /// action for.
     pub stopped: Option<String>,
+    /// The C function of the command it stopped at, when the engine does not
+    /// have it yet (`magic_keys`).
+    pub not_ported: Option<&'static str>,
     /// The fields of the trace the engine cannot hold.
     pub skipped: BTreeSet<String>,
 }
@@ -139,12 +143,9 @@ impl Turns {
         }
         let travel = travel_action(&group, &self.exp.world).map(|a| (Command::Act(a), 0));
         let travels = travel.is_some();
-        let (action, count) = match travel.map_or_else(|| group_action(&group, actual), Ok) {
-            Ok(a) => a,
-            Err(e) => {
-                self.report.stopped = Some(format!("command {command}: {e}"));
-                return false;
-            }
+        let found = travel.map_or_else(|| group_action(&group, actual), Ok);
+        let Some((action, count)) = playable(&mut self.report, command, found) else {
+            return false;
         };
         self.report.played += 1;
         self.exp.end_group(); // the monsters of a new level
@@ -177,6 +178,25 @@ impl Turns {
     }
 }
 
+/// The command to play, or why the replay stops at it: a key with no action,
+/// or a command the engine does not have.
+fn playable(
+    report: &mut TurnReport,
+    command: usize,
+    found: Result<(Command, u32), String>,
+) -> Option<(Command, u32)> {
+    let why = match found {
+        Ok((Command::NotPorted(function, card), _)) => {
+            report.not_ported = Some(function);
+            format!("{function} is not ported ({card})")
+        }
+        Ok(a) => return Some(a),
+        Err(e) => e,
+    };
+    report.stopped = Some(format!("command {command}: {why}"));
+    None
+}
+
 /// The world where C's hero has looked round (its `vision_recalc` before the
 /// first command): what she sees then stays until the next one.
 fn looked(world: &SimulationWorld) -> SimulationWorld {
@@ -202,6 +222,14 @@ fn set_up(exp: &SimulationWorld, group: &[String], draws: Vec<Draw>) -> Simulati
     w
 }
 
+/// C's draws Rust did not make, with the first of them.
+fn unmade(w: &SimulationWorld) -> String {
+    let first = w.tape_next().map_or(String::new(), |d| {
+        format!(": the first {}{:?} @{}", d.func, d.args, d.site)
+    });
+    format!("C made {} draws Rust did not{first}", w.tape_left())
+}
+
 type Found = Option<(Option<u32>, DiffKind, String, Option<&'static str>)>;
 
 /// The hero's command, after C's `m` prefix when `forced`. C reads no
@@ -223,6 +251,7 @@ fn step(
         }
         Command::Inventory => return events, // its window is the frontend's
         Command::ToAstral => return to_astral(actual),
+        Command::NotPorted(..) => unreachable!("the replay stops before it"),
     };
     events.extend(if forced {
         actual.step_menu_requested(action)
@@ -292,12 +321,7 @@ fn play(
     };
     let stub = stub(actual);
     if actual.tape_left() > 0 {
-        return Some((
-            None,
-            DiffKind::Draw,
-            format!("C made {} draws Rust did not", actual.tape_left()),
-            stub,
-        ));
+        return Some((None, DiffKind::Draw, unmade(actual), stub));
     }
     let loc = actual.locale;
     let rust: Vec<&str> = events.iter().filter_map(|e| line_of(e, loc)).collect();
@@ -329,8 +353,8 @@ fn play(
 /// The world follows C's lines for the driver's own commands (`mkmon`,
 /// `monset`, `hungry`). The table of keys has the moves, `F`, `m`, `G` and `g` with a
 /// direction, the shifted directions, `_` with its cursor's keys, `s`, `.`, `<`, `>`, `,`,
-/// `:`, `i`, `^V` to the Astral Plane, `#` with `chat`, `force`, `offer` and `untrap`, `o`, `c`, `p`, `D` with the coins alone and the item commands of
-/// `item_action`; another key stops the replay (`stopped`).
+/// `:`, `i`, `^V` to the Astral Plane, `#` with `chat`, `force` and `untrap`, `o`, `c`, `p`, `D` with the coins alone, the item commands of
+/// `item_action` and the commands of magic (`magic_keys`); another key stops the replay (`stopped`).
 ///
 /// # Panics
 ///

@@ -478,6 +478,11 @@ impl SimulationWorld {
     pub fn tape_left(&self) -> usize {
         self.replay.tape.draws.as_ref().map_or(0, VecDeque::len)
     }
+
+    /// The first of them, with C's function and line.
+    pub(crate) fn tape_next(&self) -> Option<&Draw> {
+        self.replay.tape.draws.as_ref()?.front()
+    }
 }
 
 #[cfg(test)]

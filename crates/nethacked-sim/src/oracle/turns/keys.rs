@@ -4,10 +4,11 @@
 use nethacked_core::{ActionAst, GoldUse, RunMode};
 use nethacked_types::{Coord, Direction, RingHand, Tile};
 
+use super::magic_keys::{magic_command, zap_direction};
 use crate::world::SimulationWorld;
 
 /// The step of the hero's key in C's direction letters.
-fn direction(key: &str) -> Option<(Direction, (i64, i64))> {
+pub(super) fn direction(key: &str) -> Option<(Direction, (i64, i64))> {
     Some(match key {
         "h" => (Direction::West, (-1, 0)),
         "j" => (Direction::South, (0, 1)),
@@ -30,9 +31,16 @@ pub(super) fn is_prefix(key: &str) -> bool {
 /// The commands of the driver, not of the hero: the world takes the lines.
 pub(super) fn is_setup(cmd: &str) -> bool {
     // ^F is the debug mode's map of the level
-    ["mkmon ", "monset ", "hungry ", "alone", "key ^F"]
-        .iter()
-        .any(|p| cmd.starts_with(p))
+    [
+        "mkmon ",
+        "monset ",
+        "maketrap ",
+        "hungry ",
+        "alone",
+        "key ^F",
+    ]
+    .iter()
+    .any(|p| cmd.starts_with(p))
 }
 
 pub(super) fn is_answer(cmd: &str) -> bool {
@@ -50,6 +58,9 @@ pub(super) enum Command {
     Inventory,
     /// `^V` to the Astral Plane, picked in the debug mode's menu of levels.
     ToAstral,
+    /// A command the engine does not have: C's function and the card that
+    /// calls it ([`super::magic_keys`]).
+    NotPorted(&'static str, &'static str),
 }
 
 /// The answers C was given in the group beside the first `yn`, which picks a command's object
@@ -107,6 +118,9 @@ fn action_of(
     if let Some((dir, _)) = direction(&key.to_lowercase()).filter(|_| key != key.to_lowercase()) {
         return Ok((Command::Act(ActionAst::Run(dir, RunMode::Shift)), count));
     }
+    if let Some(command) = magic_command(key, answers, world) {
+        return Ok((command, count));
+    }
     let action = match key {
         ":" => return Ok((Command::Look, count)),
         "i" => return Ok((Command::Inventory, count)),
@@ -120,7 +134,7 @@ fn action_of(
         "D" if answers == ["pick $"] => ActionAst::Gold(GoldUse::Drop { count: None }),
         "p" => ActionAst::Pay,
         "^T" => ActionAst::Teleport,
-        "#" if !aimed(answers) => extended(answers, world)?,
+        "#" if !aimed(answers) => extended(answers)?,
         "o" | "c" | "#" | "^D" => at_direction(key, answers, hero)?,
         "q" if drinks_here(answers, world) => ActionAst::Quaff(None),
         "E" | "w" | "t" | "a" | "q" | "r" | "e" | "d" | "z" | "P" => {
@@ -145,24 +159,13 @@ fn aimed(answers: &[&str]) -> bool {
 }
 
 /// The commands of `#` that ask for no direction.
-// C: sit.c dosit; potion.c dodip; lock.c doforce; pray.c dosacrifice
-fn extended(answers: &[&str], world: &SimulationWorld) -> Result<ActionAst, String> {
-    let index = |object: &str| {
-        let of = |id: &_| object.strip_prefix("yn ") == Some(&world.inv_letter(*id).to_string());
-        let index = world.invent().iter().position(of);
-        index.ok_or(format!("no item {object:?}"))
-    };
+// C: sit.c dosit; lock.c doforce
+fn extended(answers: &[&str]) -> Result<ActionAst, String> {
     match answers {
         ["ext sit", ..] => Ok(ActionAst::Sit),
         ["ext force", ..] => Ok(ActionAst::Force),
         ["ext loot", ..] => Ok(ActionAst::Loot),
         ["ext tip", ..] => Ok(ActionAst::Tip),
-        // her hands, `-`, have no index
-        ["ext dip", object, ..] if *object != "yn -" => Ok(ActionAst::Dip {
-            item_index: Some(index(object)?),
-            potion: None,
-        }),
-        ["ext offer", object, ..] => Ok(ActionAst::Sacrifice(index(object)?)),
         other => Err(format!("key \"#\" {other:?} has no action in replay_turns")),
     }
 }
@@ -293,14 +296,10 @@ fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<A
         "z" => ActionAst::ZapSelectedWand {
             item_index: item(letter(answers.first()))? as u32,
             expected_item: None,
+            // a wand that asks no direction acts where she is
             dir: (answers.get(1).and_then(|a| a.strip_prefix("yn ")))
-                .and_then(|key| match key {
-                    "." => Some(Direction::None), // at herself
-                    "<" => Some(Direction::Up),
-                    ">" => Some(Direction::Down),
-                    key => direction(key).map(|(dir, _)| dir),
-                })
-                .ok_or("key \"z\" without a direction")?,
+                .and_then(zap_direction)
+                .unwrap_or(Direction::None),
             energy: nethacked_core::energy::NORMAL_SPEED,
         },
         "t" => ActionAst::Throw {
