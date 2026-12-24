@@ -2,7 +2,8 @@
 //! and the text actions.
 
 use nethacked_agent::{
-    command_for_key, command_for_name, parse_new_game, AgentSession, Command, PromptKind, Reply,
+    command_for_key, command_for_name, parse_new_game, ActionArgs, AgentSession, Command,
+    PromptKind, Reply,
 };
 use nethacked_i18n::Locale;
 
@@ -69,4 +70,45 @@ fn turning_is_a_command_of_its_own() {
     let said = lines(&s.command(Command::Turn, &[]));
     assert!(s.world().scheduler.turn > before, "{said:?}");
     assert!(!said.is_empty());
+}
+
+/// With polymorph control she is asked what to become (polyself.c
+/// `polyself`), and the status shows the form, its hit points and its HD.
+#[test]
+fn the_status_shows_the_form_she_was_asked_for() {
+    for locale in LOCALES {
+        let mut s = of_role("wizard", locale);
+        s.stage(
+            r#"{"items":[{"name":"potion of polymorph","buc":"uncursed"}],
+                "intrinsics":[{"prop":"PolymorphControl"}]}"#,
+        )
+        .unwrap();
+        let potion = s.world().invent().len() - 1;
+        let args = ActionArgs {
+            index: Some(potion),
+            ..ActionArgs::default()
+        };
+        s.step_named("quaff", &args).unwrap();
+        let q = s.pending_question().expect("become what kind");
+        let answer = ActionArgs {
+            text: Some("jackal".into()),
+            ..ActionArgs::default()
+        };
+        s.step_named("answer", &answer).unwrap();
+        let status = s.status();
+        let w = s.world();
+        assert!(w.hero.upolyd(), "{q:?}");
+        assert_eq!((status.hp, status.hpmax), (w.hero.mh, w.hero.mhmax));
+        let hd = status.hd.expect("HD");
+        let [one, two] = s.status_lines(80, false, false);
+        let name = match locale {
+            Locale::En => "Jackal",
+            Locale::Uk => "Шакал",
+        };
+        assert!(one.contains(name), "{one}");
+        assert!(
+            two.contains(&format!(":{hd} ")) || two.ends_with(&format!(":{hd}")),
+            "{two}"
+        );
+    }
 }

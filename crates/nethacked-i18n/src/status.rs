@@ -27,7 +27,7 @@ impl Messages {
     }
 
     /// A label of C's status lines by its C text: `St`, `Dx`, `Co`, `In`,
-    /// `Wi`, `Ch`, `Dlvl`, `HP`, `Pw`, `AC`, `Xp`, `T`. An unknown one
+    /// `Wi`, `Ch`, `Dlvl`, `HP`, `Pw`, `AC`, `Xp`, `HD`, `T`. An unknown one
     /// keeps C's text.
     pub fn status_label(c: &'static str, locale: Locale) -> &'static str {
         if locale == Locale::En {
@@ -45,6 +45,7 @@ impl Messages {
             "Pw" => "Ен",
             "AC" => "КБ",
             "Xp" => "Дос",
+            "HD" => "КЗ",
             "T" => "Хід",
             _ => c,
         }

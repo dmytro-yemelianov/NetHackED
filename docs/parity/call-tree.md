@@ -15,8 +15,8 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
 | M7 | 990 | 610 | 380 | 15,400 | 167 | 198 |
 | M8 | 262 | 48 | 214 | 9,747 | 20 | 35 |
-| ui | 1185 | 191 | 994 | 29,048 | 15 | 84 |
-| **all** | 5075 | 3011 | 2064 | 69,429 | 290 | 938 |
+| ui | 1185 | 192 | 993 | 28,898 | 16 | 85 |
+| **all** | 5075 | 3012 | 2063 | 69,279 | 291 | 939 |
 
 ## The plan's tree (M7a)
 
@@ -267,6 +267,7 @@ Silent calls are in italics.
 | bones.c `savebones` | *`dmonsfree`*, *`iter_mons`*, *`ledger_no`*, *`m_carrying`*, *`update_mlstmv`*, `drop_upon_death`, `m_dowear`, `mk_named_object`, `resetobjs` |
 | botl.c `describe_level` | *`In_quest`*, *`dunlev`*, *`on_level`* |
 | botl.c `do_statusline1` | *`acurr`* |
+| botl.c `do_statusline2` | *`money_cnt`*, `near_capacity` |
 | botl.c `get_strength_str` | *`acurr`* |
 | cmd.c `confdir` | `u_maybe_impaired` |
 | cmd.c `getdir` | *`cmdq_pop`*, *`dxdy_moveok`*, *`xytodir`* |
