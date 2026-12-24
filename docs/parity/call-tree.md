@@ -10,23 +10,23 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1735 | 493 | 15,662 | 86 | 518 |
+| done | 2228 | 1735 | 493 | 15,662 | 86 | 525 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 400 | 590 | 27,255 | 224 | 191 |
-| M8 | 262 | 44 | 218 | 9,784 | 20 | 33 |
-| ui | 1185 | 186 | 999 | 29,268 | 11 | 74 |
-| **all** | 5075 | 2753 | 2322 | 82,606 | 342 | 903 |
+| M7 | 990 | 403 | 587 | 27,196 | 226 | 194 |
+| M8 | 262 | 44 | 218 | 9,784 | 20 | 34 |
+| ui | 1185 | 186 | 999 | 29,268 | 12 | 74 |
+| **all** | 5075 | 2756 | 2319 | 82,547 | 345 | 914 |
 
 ## The plan's tree (M7a)
 
-243 functions on the cards' **Ports** lines, 14 ported; 69 calls their Rust does not make and no marker excuses (44 observable, the rest silent; silent ones in italics); 38 unported functions they reach (1,451 C lines), 0 of them without an owner.
+243 functions on the cards' **Ports** lines, 14 ported; 69 calls their Rust does not make and no marker excuses (44 observable, the rest silent; silent ones in italics); 34 unported functions they reach (1,372 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
 | M7 | 2 | 16 |
 | M7a card S1 | 1 | 207 |
-| M7a card X2 | 10 | 233 |
+| M7a card X2 | 6 | 154 |
 | M7b | 4 | 110 |
 | M7c | 4 | 312 |
 | M8 | 8 | 466 |
@@ -34,7 +34,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### C1
 
-35 ports, 2 ported, 37 missing calls, 19 unported functions reached.
+35 ports, 2 ported, 37 missing calls, 16 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -56,12 +56,9 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | steed.c `can_ride` | 1 | `polymon` | 6 | M7c |
 | steed.c `dismount_steed` | 1 | `polymon` | 247 | M7c |
 | timeout.c `start_timer` | 1 | `start_glob_timeout` | 46 | M7a card X2 |
-| timeout.c `stop_timer` | 1 | `start_glob_timeout` | 20 | M7a card X2 |
 | light.c `delete_ls` | 2 | `del_light_source` | 24 | M7a card X2 |
 | light.c `new_light_core` | 2 | `new_light_source` | 26 | M7a card X2 |
-| timeout.c `cleanup_burn` | 2 | `stop_timer` (table) | 17 | M7a card X2 |
 | timeout.c `insert_timer` | 2 | `start_timer` | 14 | M7a card X2 |
-| timeout.c `remove_timer` | 2 | `stop_timer` | 20 | M7a card X2 |
 
 ### F1
 
@@ -140,7 +137,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### P2
 
-25 ports, 3 ported, 6 missing calls, 95 unported functions reached.
+25 ports, 3 ported, 6 missing calls, 91 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -233,22 +230,18 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | pickup.c `allow_all` | 5 | `display_cinventory` (callback) | 4 | interface |
 | polyself.c `livelog_newform` | 5 | `newman` | 27 | M8 |
 | timeout.c `kill_egg` | 5 | `poly_obj` | 5 | M7a card Q1 |
-| timeout.c `obj_stop_timers` | 5 | `stone_to_flesh_obj` | 22 | M7a card X2 |
 | timeout.c `start_timer` | 5 | `cancel_item` | 46 | M7a card X2 |
-| timeout.c `stop_timer` | 5 | `cancel_item` | 20 | M7a card X2 |
 | worn.c `bypass_obj` | 5 | `stone_to_flesh_obj` | 5 | M7a card W1 |
 | worn.c `wearmask_to_obj` | 5 | `poly_obj` | 9 | M7a card Q1 |
 | zap.c `blank_novel` | 5 | `cancel_item` | 10 | M7a card W1 |
 | mkobj.c `extract_nexthere` | 6 | `replace_object` | 18 | interface |
 | polyself.c `uasmon_maxStr` | 6 | `redist_attr` | 43 | M7a card C1 |
-| timeout.c `cleanup_burn` | 6 | `stop_timer` (table) | 17 | M7a card X2 |
 | timeout.c `insert_timer` | 6 | `start_timer` | 14 | M7a card X2 |
-| timeout.c `remove_timer` | 6 | `stop_timer` | 20 | M7a card X2 |
 | role.c `character_race` | 7 | `uasmon_maxStr` | 9 | M7a card C1 |
 
 ### Q1
 
-27 ports, 1 ported, 6 missing calls, 29 unported functions reached.
+27 ports, 1 ported, 6 missing calls, 26 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -264,7 +257,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | polyself.c `polyself` | 1 | `potionhit` | 263 | M7a card C1 |
 | potion.c `make_glib` | 1 | `potion_dip` | 8 | M7a card P1 |
 | steed.c `rider_cant_reach` | 1 | `dodip` | 4 | M7c |
-| timeout.c `stop_timer` | 1 | `kill_egg` | 20 | M7a card X2 |
 | were.c `you_unwere` | 1 | `potionbreathe` | 16 | M7a card C1 |
 | were.c `you_were` | 1 | `potionbreathe` | 19 | M7a card C1 |
 | hack.c `monst_to_any` | 2 | `polyself` | 6 | interface |
@@ -276,8 +268,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | polyself.c `armor_to_dragon` | 2 | `polyself` | 42 | M7a card C1 |
 | polyself.c `newman` | 2 | `polyself` | 131 | M7a card C1 |
 | polyself.c `rehumanize` | 2 | `you_unwere` | 52 | M7a card C1 |
-| timeout.c `cleanup_burn` | 2 | `stop_timer` (table) | 17 | M7a card X2 |
-| timeout.c `remove_timer` | 2 | `stop_timer` | 20 | M7a card X2 |
 | artifact.c `retouch_equipment` | 3 | `rehumanize` | 66 | M7b |
 | attrib.c `redist_attr` | 3 | `newman` | 21 | M7a card C1 |
 | light.c `delete_ls` | 3 | `del_light_source` | 24 | M7a card X2 |
@@ -288,7 +278,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### S1
 
-49 ports, 4 ported, 7 missing calls, 81 unported functions reached.
+49 ports, 4 ported, 7 missing calls, 77 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -355,9 +345,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | polyself.c `rehumanize` | 3 | `cancel_monst` | 52 | M7a card C1 |
 | potion.c `impact_arti_light` | 3 | `litroom` | 27 | M7a card W1 |
 | timeout.c `kill_egg` | 3 | `poly_obj` | 5 | M7a card Q1 |
-| timeout.c `obj_stop_timers` | 3 | `stone_to_flesh_obj` | 22 | M7a card X2 |
 | timeout.c `start_timer` | 3 | `cancel_item` | 46 | M7a card X2 |
-| timeout.c `stop_timer` | 3 | `cancel_item` | 20 | M7a card X2 |
 | uhitm.c `light_hits_gremlin` | 3 | `litroom` | 21 | M7a card W1 |
 | worn.c `bypass_obj` | 3 | `stone_to_flesh_obj` | 5 | M7a card W1 |
 | worn.c `wearmask_to_obj` | 3 | `poly_obj` | 9 | M7a card Q1 |
@@ -374,15 +362,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | mkobj.c `extract_nexthere` | 4 | `replace_object` | 18 | interface |
 | polyself.c `livelog_newform` | 4 | `newman` | 27 | M8 |
 | potion.c `H2Opotion_dip` | 4 | `impact_arti_light` | 92 | M7a card Q1 |
-| timeout.c `cleanup_burn` | 4 | `stop_timer` (table) | 17 | M7a card X2 |
 | timeout.c `insert_timer` | 4 | `start_timer` | 14 | M7a card X2 |
-| timeout.c `remove_timer` | 4 | `stop_timer` | 20 | M7a card X2 |
 | polyself.c `uasmon_maxStr` | 5 | `redist_attr` | 43 | M7a card C1 |
 | role.c `character_race` | 6 | `uasmon_maxStr` | 9 | M7a card C1 |
 
 ### W1
 
-69 ports, 2 ported, 13 missing calls, 53 unported functions reached.
+69 ports, 2 ported, 13 missing calls, 49 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -410,9 +396,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | potion.c `H2Opotion_dip` | 1 | `impact_arti_light` | 92 | M7a card Q1 |
 | potion.c `healup` | 1 | `zapyourself` | 31 | M7a card S1 |
 | rnd.c `rn2_on_display_rng` | 1 | `findone` | 4 | M8 |
-| timeout.c `obj_stop_timers` | 1 | `stone_to_flesh_obj` | 22 | M7a card X2 |
 | timeout.c `start_timer` | 1 | `cancel_item` | 46 | M7a card X2 |
-| timeout.c `stop_timer` | 1 | `cancel_item` | 20 | M7a card X2 |
 | worn.c `clear_bypass` | 1 | `clear_bypasses` | 10 | interface |
 | zap.c `obj_unpolyable` | 1 | `bhito` | 6 | M7a card Q1 |
 | zap.c `poly_obj` | 1 | `bhito` | 288 | M7a card Q1 |
@@ -431,10 +415,8 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | polyself.c `newman` | 2 | `polyself` | 131 | M7a card C1 |
 | potion.c `make_deaf` | 2 | `healup` | 15 | M7a card Q1 |
 | potion.c `make_vomiting` | 2 | `healup` | 13 | M7a card Q1 |
-| timeout.c `cleanup_burn` | 2 | `stop_timer` (table) | 17 | M7a card X2 |
 | timeout.c `insert_timer` | 2 | `start_timer` | 14 | M7a card X2 |
 | timeout.c `kill_egg` | 2 | `poly_obj` | 5 | M7a card Q1 |
-| timeout.c `remove_timer` | 2 | `stop_timer` | 20 | M7a card X2 |
 | worn.c `wearmask_to_obj` | 2 | `poly_obj` | 9 | M7a card Q1 |
 | attrib.c `redist_attr` | 3 | `newman` | 21 | M7a card C1 |
 | light.c `delete_ls` | 3 | `del_light_source` | 24 | M7a card X2 |
@@ -707,7 +689,7 @@ Silent calls are in italics.
 | makemon.c `clone_mon` | *`place_monster`* |
 | makemon.c `grow_up` | *`Mgender`*, *`little_to_big`* |
 | makemon.c `is_home_elemental` | *`on_level`* |
-| makemon.c `m_initinv` | *`findgold`*, *`on_level`* |
+| makemon.c `m_initinv` | *`findgold`*, *`on_level`*, *`stop_timer`* |
 | makemon.c `m_initweap` | *`on_level`* |
 | makemon.c `makemon` | *`newedog`*, *`newepri`*, *`neweshk`*, *`on_level`*, *`place_monster`*, *`set_mon_data`* |
 | makemon.c `rndmonst_adj` | *`In_hell`*, *`level_difficulty`*, *`on_level`* |
@@ -748,19 +730,21 @@ Silent calls are in italics.
 | mkmaze.c `set_levltyp_lit` | *`isok`* |
 | mkmaze.c `setup_waterlevel` | *`In_hell`*, *`In_mines`*, *`on_level`* |
 | mkobj.c `bill_dummy_object` | *`free_omid`* |
-| mkobj.c `bless` | *`arti_light_radius`*, *`weight`* |
+| mkobj.c `bless` | *`arti_light_radius`*, *`stop_timer`*, *`weight`* |
 | mkobj.c `curse` | *`arti_light_radius`* |
 | mkobj.c `discard_minvent` | *`artifact_exists`* |
 | mkobj.c `hornoplenty` | *`on_level`*, *`weight`*, `hold_another_object` |
+| mkobj.c `mkbox_cnts` | *`stop_timer`* |
 | mkobj.c `mkobj` | *`In_hell`*, *`on_level`* |
-| mkobj.c `obj_absorb` | `obj_extract_self` |
+| mkobj.c `obj_absorb` | *`stop_timer`*, `obj_extract_self` |
 | mkobj.c `obj_extract_self` | *`container_weight`*, *`extract_nobj`*, `freeinv` |
 | mkobj.c `obj_nexto_xy` | *`nxtobj`*, *`sobj_at`* |
 | mkobj.c `peek_at_iced_corpse_age` | `doname` |
 | mkobj.c `remove_object` | *`extract_nobj`* |
+| mkobj.c `set_corpsenm` | *`stop_timer`* |
 | mkobj.c `splitobj` | *`free_omid`*, `copy_oextra` |
 | mkobj.c `unbless` | *`arti_light_radius`*, *`weight`* |
-| mkobj.c `uncurse` | *`arti_light_radius`*, *`weight`* |
+| mkobj.c `uncurse` | *`arti_light_radius`*, *`stop_timer`*, *`weight`* |
 | mon.c `can_be_hatched` | *`little_to_big`* |
 | mon.c `corpse_chance` | *`Mgender`*, *`on_level`* |
 | mon.c `dead_species` | *`big_to_little`* |
@@ -851,6 +835,7 @@ Silent calls are in italics.
 | nhlsel.c `l_selection_push_new` | *`selection_free`* |
 | nhlsel.c `l_selection_room` | *`selection_free`* |
 | nhlua.c `nhl_deltrap` | *`t_at`* |
+| nhlua.c `nhl_get_timertype` | `cleanup_burn` (table) |
 | nhlua.c `nhl_getmap` | *`t_at`* |
 | nhlua.c `nhl_gettrap` | *`t_at`* |
 | objnam.c `doname_base` | *`artifact_light`*, *`count_contents`* |
@@ -859,7 +844,7 @@ Silent calls are in italics.
 | pager.c `look_at_monster` | *`dmgtype_fromattack`*, *`sticks`* |
 | pager.c `lookat` | *`altarmask_at`*, *`on_level`*, `look_at_object`, `trap_description` |
 | pager.c `mhidden_description` | *`Mgender`*, *`dealloc_obj`*, *`visible_region_at`* |
-| pager.c `object_from_map` | *`costly_spot`*, *`sobj_at`* |
+| pager.c `object_from_map` | *`costly_spot`*, *`obj_stop_timers`*, *`sobj_at`* |
 | pager.c `self_lookat` | `y_monnam` |
 | pager.c `trap_description` | `trapname` |
 | pager.c `waterbody_name` | *`isok`*, *`on_level`* |
@@ -870,7 +855,7 @@ Silent calls are in italics.
 | pickup.c `do_loot_cont` | *`u_have_forceable_weapon`*, `doforce` (callback) |
 | pickup.c `doloot_core` | *`container_at`*, *`nxtobj`*, *`sobj_at`*, `get_adjacent_loc`, `mon_nam` |
 | pickup.c `fatal_corpse_mistake` | `polymon` |
-| pickup.c `in_container` | *`sellobj_state`* |
+| pickup.c `in_container` | *`sellobj_state`*, *`stop_timer`* |
 | pickup.c `lift_object` | *`carrying`* |
 | pickup.c `out_container` | `obj_extract_self` |
 | pickup.c `pick_obj` | `obj_extract_self` |
@@ -1007,12 +992,16 @@ Silent calls are in italics.
 | teleport.c `tele_trap` | *`isok`* |
 | teleport.c `teleds` | `hideunder`, `near_capacity` |
 | teleport.c `teleok` | *`t_at`* |
+| timeout.c `attach_egg_hatch_timeout` | *`stop_timer`* |
+| timeout.c `attach_fig_transform_timeout` | *`stop_timer`* |
 | timeout.c `begin_burn` | *`arti_light_radius`*, *`get_obj_location`*, `xname` |
-| timeout.c `end_burn` | `xname` |
+| timeout.c `cleanup_burn` | `xname` |
+| timeout.c `end_burn` | *`stop_timer`*, `xname` |
 | timeout.c `levitation_dialogue` | *`is_pool_or_lava`*, *`on_level`* |
 | timeout.c `nh_timeout` | *`carrying`*, *`find_delayed_killer`*, *`is_fainted`*, *`on_level`*, `restartcham`, `toggle_displacement`, `useup`, `wielding_corpse` |
 | timeout.c `slimed_to_death` | `polymon` |
 | timeout.c `slip_or_trip` | `x_monnam` |
+| timeout.c `spot_stop_timers` | `cleanup_burn` (table) |
 | topten.c `topten` | *`deepest_lev_reached`* |
 | topten.c `tt_doppel` | *`christen_monst`* |
 | trap.c `activate_statue_trap` | *`nxtobj`*, *`sobj_at`* |

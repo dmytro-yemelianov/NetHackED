@@ -11,6 +11,7 @@ use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_types::BranchId;
 use serde::{Deserialize, Serialize};
 
+mod burn;
 mod queue;
 mod spots;
 pub use queue::*;
@@ -257,7 +258,9 @@ impl SimulationWorld {
         Ok(id)
     }
 
-    /// Cancel without changing the object; overdue timers have zero remaining.
+    /// The time left of the timer it stops; an overdue one has zero. Its
+    /// kind's cleanup runs.
+    // C: timeout.c stop_timer
     pub fn stop_object_timer(
         &mut self,
         target: ObjectTimerTarget,
@@ -268,17 +271,19 @@ impl SimulationWorld {
             .entries
             .iter()
             .position(|t| t.target == target && t.kind == kind)?;
-        Some(
-            self.object_timers
-                .entries
-                .remove(index)
-                .due
-                .saturating_sub(self.scheduler.turn),
-        )
+        let timer = self.object_timers.entries.remove(index);
+        self.cleanup_timer(&timer);
+        Some(timer.due.saturating_sub(self.scheduler.turn))
     }
 
     /// C obj_stop_timers: invalidate every callback on the object.
+    // C: timeout.c obj_stop_timers
     pub fn cancel_object_timers(&mut self, target: ObjectTimerTarget) -> usize {
+        for timer in self.object_timers.entries.clone() {
+            if timer.target == target {
+                self.cleanup_timer(&timer);
+            }
+        }
         self.object_timers.cancel(target)
     }
 

@@ -6,7 +6,7 @@ mod one_hero;
 
 use nethacked_data::{ItemKindId, RoleId, Ruleset};
 use nethacked_sim::spell::{SpellKnowledge, KEEN};
-use nethacked_sim::{CharacterConfig, SimulationWorld};
+use nethacked_sim::{CharacterConfig, ObjectTimerKind, ObjectTimerTarget, SimulationWorld};
 
 fn wizard() -> SimulationWorld {
     let config = CharacterConfig {
@@ -52,4 +52,21 @@ fn a_spell_goes_stale_and_is_forgotten() {
     assert_eq!(state(0, &mut w), SpellKnowledge::Forgotten);
     let unread = ItemKindId::SPE_FINGER_OF_DEATH;
     assert_eq!(w.known_spell(unread), SpellKnowledge::Unknown);
+}
+
+/// C cleanup_burn: a stopped burn timer puts the light out and gives the lamp
+/// back the fuel it did not use.
+// C: timeout.c cleanup_burn
+#[test]
+fn stopping_a_burn_timer_puts_the_light_out() {
+    let mut w = wizard();
+    let lamp = *w.invent().first().expect("a kit");
+    let item = &mut w.arena.items[lamp];
+    (item.obj.age, item.obj.lamplit) = (100, true);
+    let on = ObjectTimerTarget::Active(lamp);
+    let kind = ObjectTimerKind::BurnObject;
+    w.start_object_timer(on, kind, 40).expect("starts");
+    assert_eq!(w.stop_object_timer(on, kind), Some(40));
+    let item = &w.arena.items[lamp].obj;
+    assert_eq!((item.age, item.lamplit), (140, false));
 }
