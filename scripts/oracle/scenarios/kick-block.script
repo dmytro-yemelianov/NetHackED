@@ -1,0 +1,21 @@
+; kick-block: the hero kicks an imp in a cell of two squares
+@turns
+@want blocks your kick
+@retry 40
+@nowizard
+yn-default l
+setup
+monset imp hpmax 90
+monset imp hp 90
+probe
+log on
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+log off
+probe

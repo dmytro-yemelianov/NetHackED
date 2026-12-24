@@ -426,7 +426,7 @@ impl SimulationWorld {
     /// C `carrying_too_much()`: the hero who carries too much does not
     /// move; it takes the move.
     // C: hack.c carrying_too_much
-    fn carrying_too_much(&mut self) -> Option<Vec<GameEvent>> {
+    pub(crate) fn carrying_too_much(&mut self) -> Option<Vec<GameEvent>> {
         let overloaded = self.too_much_to_move()?;
         let mut events = Vec::new();
         say(

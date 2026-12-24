@@ -62,6 +62,8 @@ pub enum Command {
     /// C `dothrow`.
     Throw,
     Kick,
+    /// C `do_fight` (`F`): the way is asked, C takes it as the next key.
+    Fight,
     Open,
     Close,
     Untrap,

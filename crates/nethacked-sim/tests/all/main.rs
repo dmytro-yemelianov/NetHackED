@@ -55,6 +55,7 @@ mod exercise_status_tests;
 mod explode_tests;
 mod f1_fountain_tests;
 mod f2_sit_tests;
+mod fight_command_tests;
 mod find_tests;
 mod flight_draw_tests;
 mod gate0_engine_tests;

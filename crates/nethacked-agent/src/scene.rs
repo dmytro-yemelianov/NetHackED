@@ -21,7 +21,7 @@ use nethacked_sim::{Coord, SimulationWorld, COLNO, ROWNO};
 use nethacked_types::{Alignment, BranchId, TrapType};
 
 use crate::scene_effects::{effects_of, Sight};
-use crate::scene_hero::{build_hero, build_hud};
+use crate::scene_hero::{boots, build_hero, build_hud};
 use crate::scene_look::{creature_from_actor, def_look, seen_look};
 use crate::screen::worm_tails;
 use crate::session::AgentSession;
@@ -110,7 +110,9 @@ impl SceneTracker {
                     hero: (world.player_id, world.hero_coord()),
                     before: &before,
                     now: &self.stood,
+                    tracks: &self.tracks,
                     sees: &|c| scene.cell(pos(c)).is_some_and(|c| c.seen),
+                    boots: boots(world),
                     look: &|o| seen_look(world, o),
                 };
                 scene.effects = effects_of(&session.last_events, &sight);

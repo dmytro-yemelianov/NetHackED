@@ -2,7 +2,8 @@
 //!
 //! The engine gives a ray's and a blast's squares only as far as the hero saw them. A blow is
 //! told when she sees the square and knew who stood there, before the step or after it: the
-//! messages say as much. How much it hurt is never told.
+//! messages say as much. How much it hurt is never told. Who struck is told of a creature she
+//! sees after the step.
 
 use std::collections::HashMap;
 
@@ -18,10 +19,34 @@ pub(crate) struct Sight<'a> {
     pub hero: (ActorId, Coord),
     pub before: &'a HashMap<ActorId, Coord>,
     pub now: &'a HashMap<ActorId, Coord>,
+    /// The track of each she sees now.
+    pub tracks: &'a HashMap<ActorId, u32>,
     /// Whether she sees a square now.
     pub sees: &'a dyn Fn(Coord) -> bool,
+    /// What she wears on her feet, as it looks.
+    pub boots: Option<Look>,
     /// How an object looks to her.
     pub look: &'a dyn Fn(&SeenObject) -> Look,
+}
+
+impl Sight<'_> {
+    /// Where a blow at `target` lands, if she knows of it.
+    fn place(&self, target: ActorId) -> Option<Coord> {
+        if target == self.hero.0 {
+            return Some(self.hero.1);
+        }
+        let seen = self.now.get(&target).or_else(|| self.before.get(&target));
+        seen.copied().filter(|&c| (self.sees)(c))
+    }
+
+    /// `who` strikes at `at`, hit or miss. The hero's own blows have events of their own, and
+    /// what hurts from afar is no blow.
+    fn lunge(&self, who: ActorId, at: Option<Coord>) -> Option<Effect> {
+        let (track, from, at) = (self.tracks.get(&who)?, self.now.get(&who)?, pos(at?));
+        pos(*from)
+            .touches(at)
+            .then_some(Effect::Lunge { track: *track, at })
+    }
 }
 
 /// The kind of ray of C's zap glyph, `(beam << 2) | dir`.
@@ -112,13 +137,32 @@ pub(crate) fn effects_of(events: &[GameEvent], sight: &Sight) -> Vec<Effect> {
                 let look = object.seen().map(sight.look);
                 out.extend(look.iter().flat_map(|look| flights(look, squares)));
             }
-            GameEvent::AttackLanded { target, lethal, .. } => {
-                let at = if *target == sight.hero.0 {
-                    Some(sight.hero.1)
-                } else {
-                    let seen = sight.now.get(target).or_else(|| sight.before.get(target));
-                    seen.copied().filter(|&c| (sight.sees)(c))
-                };
+            GameEvent::BlowSwung { at, off } => out.push(Effect::Swing {
+                at: pos(*at),
+                off: *off,
+            }),
+            GameEvent::KickSwung { at } => out.push(Effect::Kick {
+                at: pos(*at),
+                boots: sight.boots.clone(),
+            }),
+            GameEvent::KickLanded { at, lethal } if (sight.sees)(*at) => {
+                out.push(Effect::Strike {
+                    at: pos(*at),
+                    lethal: *lethal,
+                });
+            }
+            GameEvent::BlowWide { attacker, at } => out.extend(sight.lunge(*attacker, Some(*at))),
+            GameEvent::AttackMissed { attacker, target } => {
+                out.extend(sight.lunge(*attacker, sight.place(*target)));
+            }
+            GameEvent::AttackLanded {
+                attacker,
+                target,
+                lethal,
+                ..
+            } => {
+                let at = sight.place(*target);
+                out.extend(sight.lunge(*attacker, at));
                 out.extend(at.map(|c| Effect::Strike {
                     at: pos(c),
                     lethal: *lethal,
@@ -152,7 +196,9 @@ mod tests {
             hero: (id(1), at(5, 5)),
             before: &before,
             now: &HashMap::new(),
+            tracks: &HashMap::new(),
             sees: &|c| c.y < 10,
+            boots: None,
             look: &|o| Look::new(format!("obj:weapon:{}", o.name), ')', 7),
         };
         effects_of(events, &sight)

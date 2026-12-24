@@ -115,6 +115,13 @@
 //! Event logs were rebaselined on 2026-12-23 where M6b meets the view's
 //! `FlightDrawn` event: the Tourist's step 240 has it for the thing thrown
 //! there, and the other 299 steps and 8 roles are the same line by line.
+//! Event logs were rebaselined on 2026-12-24 for the view's `BlowSwung`
+//! event, one before each of the hero's blows.
+//! Combat was rebaselined the same day for `BlowSwung` and because `F` now
+//! goes as C's `domove_core` does: an engulfed hero's blows reach the
+//! engulfer, and a confused or stunned hero strikes a random way.
+//! Both met M7a on 2026-12-25: with the two taken out of the merge, the
+//! values of M7a pass.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -238,15 +245,15 @@ const EXPECTED_RUNS: [u64; 4] = [
 // M6a Y2: seeds 1 and 2 move with the iron bars a monster may not pass (mon.c:2225 mfndpos): ordinary
 // levels have them (mklev.c:784). Taking the test out restores the old values.
 const EXPECTED_LOGS: [u64; 9] = [
-    9_758_117_041_415_020_057,
-    2_593_632_882_112_862_600,
-    12_477_683_706_606_020_754,
-    3_830_806_780_111_858_828,
-    4_904_734_653_950_345_090,
-    4_529_812_255_995_001_405,
-    3_098_794_622_935_229_501,
-    5_391_117_580_392_397_830,
-    15_632_612_168_855_684_182,
+    9_949_225_318_503_062_439,
+    14_057_165_875_814_901_454,
+    5_439_145_815_663_882_110,
+    5_087_278_956_627_497_500,
+    12_949_382_488_596_931_054,
+    12_608_433_078_545_254_295,
+    5_509_719_703_259_927_543,
+    3_544_023_993_206_437_386,
+    15_589_567_759_924_691_020,
 ];
 
 #[test]
@@ -369,9 +376,9 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // into `polyself` (mhitm.c:1136); the Rogue's also with the werejackal and the wererat, whose
 // lycanthropy draws `rn2(80)` each turn (allmain.c:328). Without the two, the old values pass.
 const EXPECTED_COMBAT: [u64; 3] = [
-    5_941_872_723_256_456_387,
-    1_739_552_986_578_161_377,
-    13_213_241_585_536_025_701,
+    8_921_292_865_910_917_170,
+    17_953_093_023_016_208_343,
+    16_444_057_998_601_827_018,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

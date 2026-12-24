@@ -149,6 +149,9 @@ impl SimulationWorld {
         let Some(defender) = self.arena.actors.get(mon).cloned() else {
             return (false, false);
         };
+        let at = self.attack.bhitpos.unwrap_or(defender.coord);
+        let off = twohits == 2;
+        events.push(GameEvent::BlowSwung { at, off });
         let roll = roll.and_then(|id| self.weapon_obj(id));
         let weapon = weapon.and_then(|id| self.weapon_obj(id));
         let target = self.weapon_target(&defender);

@@ -1,0 +1,32 @@
+; kick-float: a floating hero, her back to the wall, kicks a newt
+@turns
+@want miss wildly
+@retry 40
+@nowizard
+yn-default l
+setup
+monset newt hpmax 90
+monset newt hp 90
+key P
+yn $
+yn r
+probe
+log on
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+log off
+probe

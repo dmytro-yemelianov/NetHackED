@@ -72,6 +72,31 @@ pub enum GameEvent {
         object: Flown,
         squares: Vec<Coord>,
     },
+    /// The hero strikes at a next square (C `hitum`'s attack, or
+    /// `domove_fight_empty`), before what it does there; `off` for the second
+    /// weapon's or the second punch. C draws nothing for it.
+    BlowSwung {
+        at: Coord,
+        off: bool,
+    },
+    /// A monster strikes at `at`, where it takes the hero to be, and she is
+    /// not there (C `wildmiss`, or an engulfer that recoils); she sees it, as
+    /// the line says. C draws nothing for it.
+    BlowWide {
+        attacker: ActorId,
+        at: Coord,
+    },
+    /// The hero's kick is on its way to a next square (C `dokick`), before
+    /// what it does there. C draws nothing for it.
+    KickSwung {
+        at: Coord,
+    },
+    /// The kick hurt the monster on `at` (C `kickdmg`), whose lines say it;
+    /// `lethal` when it has no life left.
+    KickLanded {
+        at: Coord,
+        lethal: bool,
+    },
     DoorToggled {
         coord: Coord,
         new_state: DoorState,

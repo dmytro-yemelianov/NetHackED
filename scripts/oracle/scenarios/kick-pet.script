@@ -1,0 +1,22 @@
+; kick-pet: the hero kicks her little dog in a cell of two squares
+@turns
+@want yelps|growls
+@retry 40
+@nowizard
+@pet dog
+setup
+monset little_dog hpmax 90
+monset little_dog hp 90
+probe
+log on
+key ^D
+yn l
+yn y
+key ^D
+yn l
+yn y
+key ^D
+yn l
+yn y
+log off
+probe

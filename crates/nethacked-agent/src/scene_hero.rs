@@ -61,6 +61,13 @@ fn hands(world: &SimulationWorld) -> Option<Hands> {
     })
 }
 
+/// What is on her feet (C `uarmf`).
+pub(crate) fn boots(world: &SimulationWorld) -> Option<Look> {
+    let id = world.worn_in(ArmorSlot::Boots)?;
+    let there = world.arena.items.contains_key(id);
+    there.then(|| held_look(world, id))
+}
+
 /// The look of a thing in the pack or in hand. The contract wants an object
 /// there, and a corpse's or a statue's look is not one: they go by the
 /// object's own name.

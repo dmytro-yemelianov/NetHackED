@@ -71,6 +71,8 @@ impl AgentSession {
             Command::Engrave => self.engrave(answers),
             Command::Fire => self.fire(answers),
             Command::Throw => self.throw(answers),
+            // C: cmd.c do_fight
+            Command::Fight => toward(w, "fight", "", answers, |c, _| ActionAst::MeleeAttack(c)),
             Command::Kick => toward(w, "kick", "", answers, |c, _| ActionAst::Kick(c)),
             Command::Open => toward(w, "open", never_mind, answers, |c, _| {
                 ActionAst::OpenDoor(c)
@@ -295,14 +297,14 @@ fn toward(
 }
 
 /// C's answer when the direction leaves the hero where she is (`.`, `s`, and
-/// for kick and close also `<` and `>`). C's close spends the turn; here it
+/// for fight, kick and close also `<` and `>`). C's close spends the turn; here it
 /// passes none. Open (C switches to `#loot`) and untrap go on to the core.
 fn at_self(w: &SimulationWorld, cmd: &str, dir: Direction) -> Option<Reply> {
     let loc = w.locale;
     let level = matches!(dir, Direction::None | Direction::Up | Direction::Down);
     match cmd {
-        // C: dokick.c dokick
-        "kick" if level => Some(refuse("")),
+        // C: dokick.c dokick; cmd.c rhack
+        "fight" | "kick" if level => Some(refuse("")),
         // C: lock.c doclose
         "close" if level => Some(refuse(Messages::you_are_in_the_way(loc))),
         _ => None,

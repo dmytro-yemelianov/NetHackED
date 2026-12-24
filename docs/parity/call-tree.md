@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1774 | 454 | 14,597 | 88 | 533 |
+| done | 2228 | 1778 | 450 | 14,329 | 90 | 533 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 610 | 380 | 15,400 | 166 | 197 |
+| M7 | 990 | 611 | 379 | 15,329 | 166 | 200 |
 | M8 | 262 | 48 | 214 | 9,747 | 20 | 35 |
 | ui | 1185 | 192 | 993 | 28,898 | 16 | 85 |
-| **all** | 5075 | 3012 | 2063 | 69,279 | 291 | 937 |
+| **all** | 5075 | 3017 | 2058 | 68,940 | 293 | 940 |
 
 ## The plan's tree (M7a)
 
@@ -376,10 +376,11 @@ Silent calls are in italics.
 | dogmove.c `dog_move` | *`place_monster`*, *`xytodir`* |
 | dogmove.c `quickmimic` | *`Mgender`* |
 | dogmove.c `score_targ` | *`on_level`* |
-| dokick.c `dokick` | *`dmgtype_fromattack`*, *`on_level`*, `inv_weight`, `near_capacity`, `weight_cap` |
+| dokick.c `dokick` | *`dmgtype_fromattack`*, *`on_level`*, `near_capacity`, `weight_cap` |
 | dokick.c `down_gate` | *`t_at`*, `ok_to_quest` |
 | dokick.c `drop_to` | *`on_level`* |
 | dokick.c `kick_dumb` | *`on_level`* |
+| dokick.c `kick_monster` | `find_roll_to_hit`, `missum`, `special_dmgval` |
 | dokick.c `kick_nondoor` | *`dealloc_obj`*, *`weight`*, `enexto`, `mksobj`, `rnd_treefruit_at`, `scatter`, `xname` |
 | dokick.c `kick_ouch` | *`isok`*, *`on_level`* |
 | dokick.c `really_kick_object` | *`on_level`* |
@@ -468,7 +469,6 @@ Silent calls are in italics.
 | hack.c `is_valid_travelpt` | *`isok`* |
 | hack.c `lookaround` | *`is_pool_or_lava`* |
 | hack.c `monster_nearby` | *`isok`* |
-| hack.c `move_out_of_bounds` | `domove_fight_empty` |
 | hack.c `moverock_core` | *`on_level`* |
 | hack.c `pickup_checks` | *`dmgtype_fromattack`*, *`on_level`*, `rider_cant_reach` |
 | hack.c `pooleffects` | *`has_ceiling`*, *`is_pool_or_lava`*, *`on_level`* |
@@ -865,7 +865,7 @@ Silent calls are in italics.
 | uhitm.c `attack_checks` | *`is_art`* |
 | uhitm.c `do_attack` | *`is_art`*, *`noattacks`*, *`tended_shop`* |
 | uhitm.c `do_stone_u` | *`Mgender`* |
-| uhitm.c `find_roll_to_hit` | *`find_mac`* |
+| uhitm.c `find_roll_to_hit` | *`find_mac`*, `check_caitiff` |
 | uhitm.c `hitum` | *`is_art`* |
 | uhitm.c `hmon_hitmon` | *`is_art`* |
 | uhitm.c `hmon_hitmon_do_hit` | *`artifact_light`*, `hmon_hitmon_potion` |
@@ -897,6 +897,7 @@ Silent calls are in italics.
 | weapon.c `possibly_unwield` | `obj_extract_self` |
 | weapon.c `select_rwep` | *`is_art`* |
 | weapon.c `skill_init` | *`spell_skilltype`* |
+| weapon.c `special_dmgval` | *`mon_hates_blessings`*, *`mon_hates_silver`*, *`which_armor`* |
 | were.c `new_were` | *`Mgender`*, *`counter_were`* |
 | wield.c `chwepon` | *`is_art`*, *`restrict_name`* |
 | wield.c `doquiver_core` | *`inv_cnt`*, *`reset_remarm`*, *`simpleonames`*, *`splittable`*, `Shk_Your` |

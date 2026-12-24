@@ -100,7 +100,7 @@ impl SimulationWorld {
     /// before a blow, because she finds what she did not know was there or
     /// is asked first about a peaceful one. `forcefight` is C's
     /// `context.forcefight` (the `F` command). `flags.confirm` is on, C's
-    /// default. Kicks and polearms, which call it too, are not modelled.
+    /// default. A kick calls it too; a polearm is not modelled.
     // not modelled: Stormbringer's override_confirmation (artifacts, M7)
     // C: uhitm.c attack_checks
     pub fn attack_checks(
@@ -241,6 +241,7 @@ impl SimulationWorld {
             prompt,
             target,
             spent: 0,
+            kick: None,
         }));
         true
     }

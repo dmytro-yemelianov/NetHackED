@@ -45,6 +45,7 @@ pub(super) fn shop_reply<'a>(
             | PendingQuestion::Feature(_)
             | PendingQuestion::Candle(_)
             | PendingQuestion::Climb(_)
+            | PendingQuestion::Attack(_)
             | PendingQuestion::Teleport(_)
             | PendingQuestion::Magic(MagicQuestion {
                 ask: MagicAsk::Become { .. } | MagicAsk::WereChange { .. } | MagicAsk::RemainBeast,

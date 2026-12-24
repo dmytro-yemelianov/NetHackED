@@ -1,0 +1,15 @@
+; kick-shade: a kick passes through a shade
+@turns
+@want passes harmlessly through
+@retry 40
+@nowizard
+yn-default l
+setup
+probe
+log on
+key ^D
+yn l
+key ^D
+yn l
+log off
+probe

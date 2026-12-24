@@ -89,6 +89,10 @@ impl SimulationWorld {
         if !self.cansee(rec.coord) {
             return;
         }
+        events.push(GameEvent::BlowWide {
+            attacker: mon,
+            at: self.mux(mon),
+        });
         let lunge = match mattk.at {
             At::Bite => Lunge::Snaps,
             At::Kick => Lunge::Kicks,
