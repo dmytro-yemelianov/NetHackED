@@ -1,0 +1,17 @@
+; marker-sp-empty: writing " " (dowrite)
+@turns
+@magic
+@want .
+@role Wizard
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn b
+line  
+repeat 2 key s
+log off
+probe

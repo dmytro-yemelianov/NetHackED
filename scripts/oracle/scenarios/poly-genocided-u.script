@@ -1,0 +1,19 @@
+; poly-genocided-u: the same after an uncursed scroll of genocide
+@turns
+@magic
+@want rather|cannot|feel
+@runs 2
+yn-default n
+setup
+identify
+key r
+yn a
+line giant ant
+probe
+log on
+key #
+ext polyself
+line giant ant
+repeat 2 key s
+log off
+probe
