@@ -1085,3 +1085,23 @@ Wave 3 of M6b (`m6b-gate-2`..`e5a9ccda`), read by one agent a part (the engine, 
 | GR25-9 | crates/nethacked-agent/src/stage.rs | A stage with `goto` can be refused after it has changed the game. | low (in part) | fixed (R6, ea666f37) |
 | GR25-10 | crates/nethacked-sim/src/bones.rs | Bones bring back a quest artifact, or one that exists in this game, as the real one; C's `resetobjs` makes it an ordinary object. No frontend loads bones yet. | low (in part) | open (M8, bones) |
 | GR25-11 | crates/nethacked-sim/src/sight/recalc.rs | `rogue_vision` took the walls of a room for its floor: on the Rogue level she saw one square beyond the walls, and with a room at the last row the arrival panicked. Missed by the review; found by a probe of the arrival after it. | high | fixed (5ba9acb0) |
+
+## Gate 1 review of M6c (GR26)
+
+14 findings, 13 stand (9 whole, 4 in part) and one is refuted: the killer's pronoun of a horn, which nobody can see.
+
+| # | Where | Finding | Severity | Status |
+|---|---|---|---|---|
+| GR26-1 | crates/nethacked-sim/src/mturn/liquid.rs | `minliquid_core` lacks C's `waterwall`: a clinging monster in the water of the Plane of Water never drowns, nor a flyer inside a wall of water elsewhere. | low | open (Q1) |
+| GR26-2 | crates/nethacked-sim/src/music/quake.rs | An earthquake under a riding hero takes her steed for the monster of the square: the steed is hurt and she is not. | medium | open (Q1) |
+| GR26-3 | crates/nethacked-sim/src/mkmap/drawbridge/do_entity.rs | A hero saved from the chunks of a destroyed bridge stays where C puts her one square north. | low | open (Q1) |
+| GR26-4 | crates/nethacked-sim/src/identify/deadbook.rs | A confused hero can read the Book of the Dead: the invocation succeeds where C reads the first line over and over. | medium (in part) | open (Q1) |
+| GR26-5 | crates/nethacked-sim/src/end.rs | Every ascension doubles the score; C doubles it only when her alignment is the one she began with. | medium | open (Q1) |
+| GR26-6 | crates/nethacked-sim/src/end.rs | The record of a hero who offered to the wrong god lacks "(in celestial disgrace)", and may say "(with a fake Amulet)". | low | open (Q1) |
+| GR26-7 | crates/nethacked-sim/src/identify/invocation.rs | `mkinvpos` does not put a changed square into a blind hero's view before the monster on it burns or drowns. | low (in part) | open (Q1) |
+| GR26-8 | crates/nethacked-handbook/src/items.rs | The handbook's weapon damage leaves out the extra dice of `dmgval` for about 25 weapons. | medium | open (H2) |
+| GR26-9 | crates/nethacked-sim/src/world/new_game.rs | `role_init`'s changes to the quest's leader, guardians and nemesis are not made, so the Tourist's goal level has no Bell in the handbook. | medium | open (Q1) |
+| GR26-10 | crates/nethacked-i18n/src/handbook.rs | The handbook calls the 14 artifacts of SPFX_NOGEN gifts of the gods; the gods never give them. | medium | open (H2) |
+| GR26-11 | web/handbook/price-model.js | The price calculator does not say that the keeper names the price of one of a stack. | medium (in part) | open (H2) |
+| GR26-12 | crates/nethacked-handbook/src/items.rs | A spellbook's time is the raw `oc_delay`, up to 8 times too short. | low (in part) | open (H2) |
+| GR26-13 | crates/nethacked-handbook/src/monsters.rs | What a corpse can give leaves out telepathy, teleportitis, teleport control and strength. | low (in part) | open (H2) |
