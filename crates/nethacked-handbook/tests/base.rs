@@ -213,3 +213,16 @@ fn nogen_is_said_to_be_no_gift_of_the_gods() {
         "не з'являється випадково і не дарується богами"
     );
 }
+
+// C: spell.c study_book, delay = -8 * oc_delay at level 7
+#[test]
+fn a_spellbooks_study_time_is_by_its_level() {
+    let items = &made("items.json").1["items"];
+    assert_fields(
+        &entry(items, "SPE_FINGER_OF_DEATH"),
+        json!({ "spell_level": 7, "study_turns": 80, "delay": 10 }),
+    );
+    for id in ["SPE_BLANK_PAPER", "SPE_NOVEL", "SPE_BOOK_OF_THE_DEAD"] {
+        assert_fields(&entry(items, id), json!({ "study_turns": null }));
+    }
+}

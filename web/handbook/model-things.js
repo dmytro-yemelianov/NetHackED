@@ -12,7 +12,10 @@ function itemRows(c, it) {
     row(f.cost, f.zorkmids(it.cost)),
     row(f.weight, it.weight),
     row(f.prob, it.prob),
-    row(f.delay, it.delay || null),
+    // a spellbook's delay is multiplied by its level before it is a time
+    row(f.spellLevel, it.spell_level),
+    row(f.studyTurns, it.study_turns),
+    row(f.delay, it.class === 'spbook' ? null : it.delay || null),
     row(f.nutrition, it.class === 'food' ? it.nutrition : null),
     row(it.skill_is_ammo ? f.ammo : f.skill, it.skill && c.word('skill', it.skill)),
     row(f.direction, c.words('direction', it.dir)),

@@ -23,6 +23,8 @@ Every file is `{"schema": 1, ...}`, one entry to a line. A name or a word is
   of the dice), `oc1`, `oc2`, `nutrition`.
 - `damage_small_extra`, `damage_large_extra`: what C's `dmgval` adds to that
   die, `{"n", "d"}` dice or `{"plus"}`; absent where it adds nothing.
+- `spell_level` (C's `oc2`) and `study_turns` (spellbooks that are studied):
+  `delay` multiplied as `study_book` does by the spell's level.
 - `to_hit` (weapons and weapon-tools), `ac_bonus` and `magic_cancellation`
   (armor): C's names for `oc1` and `oc2`.
 - Codes: `color`, `material`, `flags` (`object_flag`), `skill`,

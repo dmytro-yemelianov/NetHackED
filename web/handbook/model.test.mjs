@@ -88,3 +88,11 @@ test('a weapon is shown with the dice that dmgval adds', () => {
   assert.match(text(model('item', 'TWO_HANDED_SWORD')), /d12 against small monsters, d6\+2d6 against large ones/);
   assert.match(text(model('item', 'MORNING_STAR')), /d4\+d4 against small monsters, d6\+1 against large ones/);
 });
+
+// C spell.c study_book: 8 * oc_delay for a spell of level 7.
+test('a spellbook shows its spell’s level and the turns of study', () => {
+  const rows = model('item', 'SPE_FINGER_OF_DEATH').sections[1].rows.map((r) => `${r.label}: ${r.parts}`);
+  assert.ok(rows.includes('Level of the spell: 7'), rows.join(', '));
+  assert.ok(rows.includes('Turns to study it: 80'), rows.join(', '));
+  assert.ok(!rows.some((r) => r.startsWith(UI.en.f.delay)));
+});
