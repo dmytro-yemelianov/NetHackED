@@ -6,7 +6,6 @@
 #![allow(clippy::result_large_err)]
 
 use nethacked_core::engraving::EngravingMedium;
-use nethacked_core::magic::SpellKind;
 use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_i18n::Messages;
 use nethacked_sim::{ActionAst, GoldUse, SimulationWorld};
@@ -316,7 +315,7 @@ fn pray(w: &SimulationWorld, answers: &mut Answers) -> Arm {
 // knows is IMMEDIATE or RAY in C, so each asks a direction.
 fn cast(w: &SimulationWorld, answers: &mut Answers) -> Arm {
     let loc = w.locale;
-    if w.known_spells.is_empty() {
+    if w.spells.spl_book.is_empty() {
         return Err(refuse(Messages::no_spells_known(loc)));
     }
     let picked = spell_menu(w, answers)?;
@@ -332,8 +331,8 @@ fn cast(w: &SimulationWorld, answers: &mut Answers) -> Arm {
 
 /// C `spell.c dospellmenu(SPELLMENU_CAST)`: one line per known spell.
 fn spell_menu(w: &SimulationWorld, answers: &mut Answers) -> Result<Option<usize>, Reply> {
-    let rows = w.known_spells.iter().enumerate().map(|(i, (kind, _))| {
-        let text = Messages::spell_name(spell_name(*kind), w.locale);
+    let rows = w.spells.spl_book.iter().enumerate().map(|(i, spell)| {
+        let text = Messages::spell_name(w.spell_name(spell.sp_id), w.locale);
         (Some(i), line(text, inventory_letter(i)))
     });
     let ask = MenuAsk {
@@ -343,16 +342,6 @@ fn spell_menu(w: &SimulationWorld, answers: &mut Answers) -> Result<Option<usize
     };
     let picked = ask.select(rows.collect(), answers)?.unwrap_or_default();
     Ok(picked.first().map(|(spell, _)| *spell))
-}
-
-/// The C spell a core spell kind stands for.
-fn spell_name(kind: SpellKind) -> &'static str {
-    match kind {
-        SpellKind::ForceBolt => "force bolt",
-        SpellKind::MagicMissile => "magic missile",
-        SpellKind::CureLightWounds => "healing",
-        SpellKind::ExtraHealing => "extra healing",
-    }
 }
 
 // C: steed.c doride

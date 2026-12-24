@@ -116,10 +116,10 @@ impl NetHackEDEnv {
         self.step_count += 1;
         let prev_deepest = self.session.world().deepest_level();
         let prev_gold = self.session.world().player_gold;
-        let prev_pacifist = self.session.world().conducts.pacifist;
-        let prev_vegan = self.session.world().conducts.vegan;
-        let prev_illiterate = self.session.world().conducts.illiterate;
-        let prev_atheist = self.session.world().conducts.atheist;
+        let prev_pacifist = self.session.world().conducts.pacifist();
+        let prev_vegan = self.session.world().conducts.vegan();
+        let prev_illiterate = self.session.world().conducts.illiterate();
+        let prev_atheist = self.session.world().conducts.atheist();
 
         let action_ast = self.resolve_action(action);
         let (obs_state, events) = self
@@ -158,16 +158,16 @@ impl NetHackEDEnv {
         }
 
         // Conduct preservation bonus or violation penalty
-        if prev_pacifist && !self.session.world().conducts.pacifist {
+        if prev_pacifist && !self.session.world().conducts.pacifist() {
             reward -= 50.0;
         }
-        if prev_vegan && !self.session.world().conducts.vegan {
+        if prev_vegan && !self.session.world().conducts.vegan() {
             reward -= 20.0;
         }
-        if prev_illiterate && !self.session.world().conducts.illiterate {
+        if prev_illiterate && !self.session.world().conducts.illiterate() {
             reward -= 20.0;
         }
-        if prev_atheist && !self.session.world().conducts.atheist {
+        if prev_atheist && !self.session.world().conducts.atheist() {
             reward -= 20.0;
         }
 
@@ -215,14 +215,14 @@ impl NetHackEDEnv {
     pub fn get_active_conducts<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
         let conducts = PyDict::new(py);
         let c = &self.session.world().conducts;
-        conducts.set_item("pacifist", c.pacifist)?;
-        conducts.set_item("vegan", c.vegan)?;
-        conducts.set_item("vegetarian", c.vegetarian)?;
-        conducts.set_item("atheist", c.atheist)?;
-        conducts.set_item("illiterate", c.illiterate)?;
-        conducts.set_item("genocideless", c.genocideless)?;
-        conducts.set_item("polypileless", c.polypileless)?;
-        conducts.set_item("wishless", c.wishless)?;
+        conducts.set_item("pacifist", c.pacifist())?;
+        conducts.set_item("vegan", c.vegan())?;
+        conducts.set_item("vegetarian", c.vegetarian())?;
+        conducts.set_item("atheist", c.atheist())?;
+        conducts.set_item("illiterate", c.illiterate())?;
+        conducts.set_item("genocideless", c.genocideless())?;
+        conducts.set_item("polypileless", c.polypileless())?;
+        conducts.set_item("wishless", c.wishless())?;
         Ok(conducts)
     }
 
@@ -441,14 +441,14 @@ impl NetHackEDEnv {
         // Conduct constraints masking
         if self.conduct_masking {
             let c = &world.conducts;
-            if c.illiterate {
+            if c.illiterate() {
                 mask[21] = false; // Read
                 mask[25] = false; // Engrave
             }
-            if c.atheist {
+            if c.atheist() {
                 mask[23] = false; // Pray
             }
-            if c.pacifist {
+            if c.pacifist() {
                 // If pacifist, mask out fire if an enemy is in that direction
                 mask[14] = false;
                 mask[15] = false;
@@ -476,7 +476,7 @@ impl NetHackEDEnv {
                     }
                 }
             }
-            if c.vegan || c.vegetarian {
+            if c.vegan() || c.vegetarian() {
                 let only_meat = carried.iter().all(|&id| {
                     world
                         .arena
@@ -563,20 +563,20 @@ impl NetHackEDEnv {
             "hallucinating",
             world.hero.afflictions.transient.hallucinating,
         )?;
-        aff_dict.set_item("polymorphed", world.hero.polymorph.is_some())?;
+        aff_dict.set_item("polymorphed", world.hero.upolyd())?;
         aff_dict.set_item("mounted", world.hero.mount.is_some())?;
         obs_dict.set_item("afflictions", aff_dict)?;
 
         // Conducts
         let conducts_dict = PyDict::new(py);
-        conducts_dict.set_item("pacifist", world.conducts.pacifist)?;
-        conducts_dict.set_item("vegan", world.conducts.vegan)?;
-        conducts_dict.set_item("vegetarian", world.conducts.vegetarian)?;
-        conducts_dict.set_item("atheist", world.conducts.atheist)?;
-        conducts_dict.set_item("illiterate", world.conducts.illiterate)?;
-        conducts_dict.set_item("genocideless", world.conducts.genocideless)?;
-        conducts_dict.set_item("polypileless", world.conducts.polypileless)?;
-        conducts_dict.set_item("wishless", world.conducts.wishless)?;
+        conducts_dict.set_item("pacifist", world.conducts.pacifist())?;
+        conducts_dict.set_item("vegan", world.conducts.vegan())?;
+        conducts_dict.set_item("vegetarian", world.conducts.vegetarian())?;
+        conducts_dict.set_item("atheist", world.conducts.atheist())?;
+        conducts_dict.set_item("illiterate", world.conducts.illiterate())?;
+        conducts_dict.set_item("genocideless", world.conducts.genocideless())?;
+        conducts_dict.set_item("polypileless", world.conducts.polypileless())?;
+        conducts_dict.set_item("wishless", world.conducts.wishless())?;
         obs_dict.set_item("conducts", conducts_dict)?;
 
         // Action mask

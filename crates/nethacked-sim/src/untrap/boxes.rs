@@ -128,7 +128,7 @@ impl SimulationWorld {
                 false => Messages::chest_line(ChestLine::TriggerATrap, loc),
             },
         );
-        let luck = self.player_luck;
+        let luck = self.luck();
         if luck > -13 && self.rn2((13 + luck) as u32) > 7 {
             // trap went off, but good luck prevents damage
             let what = match self.rn2(13) {
@@ -158,7 +158,7 @@ impl SimulationWorld {
         bodypart: Part,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        let luck = self.player_luck;
+        let luck = self.luck();
         let roll = match self.rn2(20) {
             0 => self.rn2(26),
             _ if luck >= 13 => 0,

@@ -16,9 +16,9 @@ impl SimulationWorld {
     /// becomes zero and abuses Wisdom.
     // C: spell.c losespells
     pub(crate) fn losespells(&mut self, events: &mut Vec<GameEvent>) {
-        // not modelled: svc.context.spbook, a book being read; the engine
-        // has no study time (identify/by_read.rs study_book)
-        let n = self.known_spells.len() as u32;
+        // in case reading has been interrupted earlier, discard context
+        self.spells.spbook = Default::default();
+        let n = self.spells.spl_book.len() as u32;
         let mut nzap = self.rn2(n + 1);
         // C Confusion
         if self.hero.afflictions.transient.confused > 0 {
@@ -33,7 +33,7 @@ impl SimulationWorld {
             // overall, exactly nzap entries are affected
             if self.rn2(n - i) < nzap {
                 // lose access to spell [i]; forget_single_object is #if 0 in C
-                self.known_spells[i as usize].1 = 0;
+                self.spells.spl_book[i as usize].sp_know = 0;
                 self.exercise(Attr::Wis, false, events); // and abuse wisdom
                 nzap -= 1;
             }

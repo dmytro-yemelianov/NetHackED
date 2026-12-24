@@ -68,7 +68,7 @@ impl SimulationWorld {
             _ => {}
         }
         // These only affect you if you still live
-        if self.hero.polymorph.is_none() {
+        if !self.hero.upolyd() {
             return MAttk::HIT;
         }
         let tmp = if self.rn2(3) != 0 {
@@ -88,7 +88,7 @@ impl SimulationWorld {
     fn passiveum_acid(&mut self, mon: ActorId, mut tmp: i32, events: &mut Vec<GameEvent>) -> MAttk {
         if self.rn2(2) == 0 {
             let view = self.monster_view(mon);
-            let yours = self.hero.polymorph.is_some();
+            let yours = self.hero.upolyd();
             say(
                 events,
                 &Messages::splashed_by_your_acid(&view, yours, self.locale),

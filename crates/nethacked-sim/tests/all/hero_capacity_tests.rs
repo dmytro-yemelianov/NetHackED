@@ -448,7 +448,11 @@ fn a_hero_too_loaded_to_cast_falters() {
     let mut world = world();
     let hero = world.player_id;
     owned_item(&mut world, 2063, ItemLocation::CarriedBy(hero));
-    world.known_spells = vec![(nethacked_core::SpellKind::ForceBolt, 20_000)];
+    world.spells.spl_book = vec![nethacked_sim::spell::Spell {
+        sp_id: nethacked_data::ItemKindId::SPE_FORCE_BOLT,
+        sp_lev: 1,
+        sp_know: 20_000,
+    }];
     (world.player_pw, world.player_max_pw) = (50, 50);
     let t0 = world.scheduler.turn;
     let cast = ActionAst::Cast {

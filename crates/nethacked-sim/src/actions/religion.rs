@@ -1,6 +1,6 @@
 use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_core::religion::{clamp_favor, consecrate_water};
+use nethacked_core::religion::consecrate_water;
 use nethacked_data::Prop;
 use nethacked_i18n::Messages;
 use nethacked_types::{Alignment, Buc, Tile};
@@ -22,8 +22,8 @@ impl SimulationWorld {
         let current_tile = self.level.get_tile(p_coord).clone();
 
         // 1. Prayer timeout check: Did the player pray too soon?
-        if self.divine_state.prayer_timeout > 0 {
-            self.divine_state.favor = clamp_favor(self.divine_state.favor - 3);
+        if self.gods.ublesscnt > 0 {
+            self.gods.ugangr += 3;
             let smite_damage = 8u32;
             if let Some(p) = self.arena.actors.get_mut(self.player_id) {
                 p.hp = p.hp.saturating_sub(smite_damage).max(1);
@@ -36,8 +36,8 @@ impl SimulationWorld {
         }
 
         // Safe prayer sets cooldown
-        self.divine_state.prayer_timeout = 300;
-        self.divine_state.favor = clamp_favor(self.divine_state.favor + 1);
+        self.gods.ublesscnt = 300;
+        self.gods.ugangr = (self.gods.ugangr - 1).max(0);
 
         match current_tile.altar_of() {
             Some((align, false)) => {
@@ -57,8 +57,7 @@ impl SimulationWorld {
                             self.otyp(item_id) == Some(nethacked_data::ItemKindId::POT_WATER);
                         if let Some(item) = self.arena.items.get_mut(item_id) {
                             if is_water && item.buc == Buc::Uncursed {
-                                item.buc =
-                                    consecrate_water(item.buc, true, self.divine_state.favor);
+                                item.buc = consecrate_water(item.buc, true, self.alignment_record);
                                 events.push(GameEvent::LogMessage {
                                     text: Messages::holy_water_consecrated(self.locale).into(),
                                 });

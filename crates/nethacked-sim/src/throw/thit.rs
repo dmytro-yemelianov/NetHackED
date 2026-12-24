@@ -218,7 +218,7 @@ impl SimulationWorld {
             .actors
             .get(self.player_id)
             .map_or(1, |p| p.level as i32);
-        let mut tmp = -1 + self.player_luck + self.find_mac(mon) + self.progress.uhitinc + level;
+        let mut tmp = -1 + self.luck() + self.find_mac(mon) + self.progress.uhitinc + level;
         let dex = self.acurr(Attr::Dex);
         tmp += match dex {
             ..4 => -3,
@@ -265,7 +265,7 @@ impl SimulationWorld {
                     tmp += u.spe - u.erosion;
                     tmp += self.weapon_hit_bonus(Some(u));
                     let bow = u.skill == Some((Skill::Bow, false));
-                    if self.hero_race == RaceId::Elf && bow && self.hero.polymorph.is_none() {
+                    if self.hero_race == RaceId::Elf && bow && !self.hero.upolyd() {
                         tmp += 1;
                         if u.otyp == Some(K::ELVEN_BOW) {
                             tmp += 1;

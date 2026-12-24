@@ -327,10 +327,7 @@ fn apply_steed(w: &mut SimulationWorld, m_id: i64) -> bool {
     let Some(steed_id) = mon_by_id(w, m_id as u32) else {
         return false;
     };
-    w.hero.mount = Some(MountState {
-        steed_id,
-        saddle_equipped: true,
-    });
+    w.hero.mount = Some(MountState { steed_id });
     true
 }
 
@@ -345,6 +342,7 @@ pub(super) fn apply_held(w: &mut SimulationWorld, f: &Fields) -> Vec<String> {
     let hero: &mut ActorRecord = &mut w.arena.actors[w.player_id];
     if let Some(v) = int("align") {
         hero.alignment = align_of(v);
+        w.gods.ualignbase = [align_of(v); 2];
     }
     if let Some(v) = int("ac") {
         hero.ac = v as i32;

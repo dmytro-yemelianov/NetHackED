@@ -30,7 +30,7 @@ impl SimulationWorld {
         let is = |test: fn(&nethacked_data::ruleset::MonsterDef) -> bool| {
             form.as_ref().is_some_and(test)
         };
-        let upolyd = self.hero.polymorph.is_some();
+        let upolyd = self.hero.upolyd();
         let gremlin = upolyd && is(|d| d.id == Some(M::GREMLIN));
         if self.cannot_sit(events) {
             return false;

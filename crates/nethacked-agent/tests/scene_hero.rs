@@ -5,7 +5,7 @@ use nethacked_agent::AgentSession;
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{CharacterConfig, Gender, RaceId, RoleId};
 use nethacked_scene::{Condition, Hunger, Scene, RACES, ROLES};
-use nethacked_types::{Alignment, PolymorphForm};
+use nethacked_types::Alignment;
 
 fn hero(role: RoleId, race: RaceId, gender: Gender, alignment: Alignment) -> AgentSession {
     let config = CharacterConfig {
@@ -100,12 +100,7 @@ fn a_polymorphed_hero_shows_the_form_and_only_a_forms_own_hands() {
     for (name, handed) in [("jackal", false), ("dwarf", true)] {
         let found = s.world().ruleset.monsters.iter().find(|d| d.name == name);
         let id = found.and_then(|d| d.id).expect("a species of C");
-        s.world_mut().hero.polymorph = Some(PolymorphForm {
-            monster_id: usize::from(id.0),
-            hp: 5,
-            max_hp: 5,
-            duration: 100,
-        });
+        s.world_mut().hero.set_form(usize::from(id.0), 5, 100);
         let hero = scene(&s).hero;
         let face = hero.face.expect("a face");
         assert_eq!((face.key, face.female), (format!("mon:{name}"), true));

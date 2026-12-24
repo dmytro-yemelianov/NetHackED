@@ -52,10 +52,8 @@ impl SimulationWorld {
     /// C's `moveloop_preamble` for a new game.
     // C: u_init.c u_init_skills_discoveries
     pub(crate) fn u_init(&mut self) {
-        // C u_init.c: the Monk learns her starting book's spell (ini_inv(
-        // M_spell[rn2(90) / 30])); Rust has no such spell kind yet.
-        let monk = self.role_is(RoleId::Monk);
-        if !self.known_spells.is_empty() || monk {
+        // C `num_spells()`
+        if !self.spells.spl_book.is_empty() {
             let pw = self.player_max_pw.max(SPELL_LEV_PW_1);
             (self.player_pw, self.player_max_pw) = (pw, pw);
         }
@@ -139,7 +137,7 @@ impl SimulationWorld {
     /// C `u.uhp`, `u.uhpmax`: the hero's own form (the player actor's HP
     /// unless polymorphed).
     pub(crate) fn uhp(&self) -> (i32, i32) {
-        if self.hero.polymorph.is_some() {
+        if self.hero.upolyd() {
             return (self.hero.base_hp, self.hero.base_max_hp);
         }
         let p = self.arena.actors.get(self.player_id);
@@ -150,7 +148,7 @@ impl SimulationWorld {
     pub(crate) fn set_uhp(&mut self, hp: i32, max: i32) {
         let hp = hp.min(max);
         (self.hero.base_hp, self.hero.base_max_hp) = (hp, max);
-        if self.hero.polymorph.is_none() {
+        if !self.hero.upolyd() {
             if let Some(p) = self.arena.actors.get_mut(self.player_id) {
                 (p.hp, p.max_hp) = (hp.max(0) as u32, max.max(0) as u32);
             }

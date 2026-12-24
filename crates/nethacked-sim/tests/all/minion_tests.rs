@@ -15,7 +15,7 @@ use nethacked_sim::attributes::Attr;
 use nethacked_sim::oracle::{self, replay_calls, CallOutcome, CallRet, Draw, Trace, TraceEvent};
 use nethacked_sim::question::PendingQuestion;
 use nethacked_sim::SimulationWorld;
-use nethacked_types::{Alignment, Locale, PolymorphForm};
+use nethacked_types::{Alignment, Locale};
 
 use crate::elements_tests::{carry, draw, lines};
 
@@ -254,13 +254,7 @@ fn a_deaf_hero_cannot_pay() {
 #[test]
 fn a_demon_hero_is_greeted_good_hunting() {
     let (mut w, mon) = demon(Pm::ASMODEUS);
-    let form = PolymorphForm {
-        monster_id: usize::from(Pm::HORNED_DEVIL.0),
-        hp: 50,
-        max_hp: 50,
-        duration: 500,
-    };
-    w.hero.polymorph = Some(form);
+    w.hero.set_form(usize::from(Pm::HORNED_DEVIL.0), 50, 500);
     let (ret, said) = talk(&mut w, mon, &[]);
     assert_eq!(ret, 1);
     assert_eq!(said[0], "Asmodeus says, \"Good hunting, Sister.\"");

@@ -159,12 +159,7 @@ impl AgentPolicy for PetTesterTacticalPolicy {
 
         // 7. Tactical Combat: attack adjacent hostiles
         if let Some((dir, _)) = adj_hostile_dir {
-            if let Some((idx, _)) = world
-                .known_spells
-                .iter()
-                .enumerate()
-                .find(|(_, (s, _))| *s == SpellKind::ForceBolt)
-            {
+            if let Some(idx) = world.spells.position_of(&[SpellKind::ForceBolt]) {
                 if world.player_pw >= 7 {
                     return ActionAst::Cast {
                         spell_index: idx,

@@ -8,7 +8,7 @@
 {"Wield":4}
 {"Wear":5}
 {"Remove":6}
-{"Dip":{"item_index":1,"into_water":"Holy"}}
+{"Dip":{"item_index":1,"potion":2}}
 {"PutInContainer":{"item_index":2,"container_index":3}}
 {"TakeFromContainer":{"container_index":4,"item_index":5}}
 {"Quaff":7}
@@ -80,3 +80,10 @@
 "Annotate"
 "Loot"
 "Tip"
+{"CastAt":{"spell_index":1,"at":{"x":5,"y":6}}}
+"TurnUndead"
+"Jump"
+"KnownSpells"
+"OfferHere"
+{"EngraveWith":{"item_index":2,"text":"Elbereth"}}
+{"BreakWand":3}

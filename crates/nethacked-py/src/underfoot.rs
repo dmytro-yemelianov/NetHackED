@@ -47,8 +47,8 @@ impl NetHackEDEnv {
             27 => ActionAst::Force,
             28 => ActionAst::Quaff(None),
             29 => ActionAst::Dip {
-                item_index: self.first_dippable().unwrap_or(0),
-                into_water: None,
+                item_index: Some(self.first_dippable().unwrap_or(0)),
+                potion: None,
             },
             _ => ActionAst::Wait,
         }

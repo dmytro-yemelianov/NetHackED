@@ -33,6 +33,12 @@ pub enum Occupation {
     PickingLock(LockAct),
     /// C `forcelock`, "forcing the lock".
     ForcingLock,
+    /// C `set_occupation(learn, "studying", 0)`: `spells.spbook`.
+    Studying,
+    /// C `set_occupation(opentin, "opening the tin", 0)`: `moveloop.tin`.
+    OpeningTin,
+    /// C `set_occupation(engrave, "engraving", 0)`: `moveloop.engraving`.
+    Engraving,
 }
 
 impl Occupation {
@@ -48,6 +54,9 @@ impl Occupation {
             Occupation::Digging { .. } => "digging",
             Occupation::PickingLock(act) => act.text(Locale::En),
             Occupation::ForcingLock => "forcing the lock",
+            Occupation::Studying => "studying",
+            Occupation::OpeningTin => "opening the tin",
+            Occupation::Engraving => "engraving",
         }
     }
 }
@@ -220,6 +229,8 @@ impl SimulationWorld {
             Some(Occupation::Digging { .. }) => self.dig(&mut events),
             Some(Occupation::PickingLock(_)) => self.picklock(&mut events),
             Some(Occupation::ForcingLock) => self.forcelock(&mut events),
+            // not ported: learn (S1), opentin (M7), engrave (G1); none is started
+            Some(Occupation::Studying | Occupation::OpeningTin | Occupation::Engraving) => false,
             None => false,
         };
         if !going {
@@ -265,6 +276,9 @@ impl SimulationWorld {
                     }
                     Occupation::ForcingLock => {
                         Messages::forcing_lock(Forcing::Stop, self.locale).into()
+                    }
+                    Occupation::Studying | Occupation::OpeningTin | Occupation::Engraving => {
+                        Messages::stop_working(occ.verb(), self.locale)
                     }
                 };
                 say(events, &line);

@@ -146,7 +146,7 @@ impl SimulationWorld {
     // C: objnam.c readobjnam
     fn wished_curse(&mut self, w: &Making) {
         let d = &w.d;
-        let unlucky = self.player_luck < 0 && !w.wizard;
+        let unlucky = self.luck() < 0 && !w.wizard;
         if d.iscursed {
             self.curse(w.otmp);
         } else if d.uncursed || d.blessed {
@@ -169,7 +169,7 @@ impl SimulationWorld {
             return;
         }
         let damage = self.damageable(w.oclass, otyp);
-        let lucky = self.player_luck >= 0 || w.wizard;
+        let lucky = self.luck() >= 0 || w.wizard;
         let d = &w.d;
         let item = &mut self.arena.items[w.otmp];
         item.erosion = if damage.first() { d.eroded as u8 } else { 0 };
@@ -194,7 +194,7 @@ impl SimulationWorld {
         let skill = w.typ.and_then(item_skill_id);
         let moves = self.scheduler.turn;
         if self.is_poisonable(&self.arena.items[w.otmp], skill) {
-            self.arena.items[w.otmp].poisoned = self.player_luck >= 0;
+            self.arena.items[w.otmp].poisoned = self.luck() >= 0;
         } else if w.oclass == ItemClass::Food {
             let item = &mut self.arena.items[w.otmp];
             item.obj.age = 1;

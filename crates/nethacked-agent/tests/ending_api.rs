@@ -20,7 +20,7 @@ use nethacked_sim::helpless::{DynamicReason, MultiReason};
 use nethacked_sim::oracle::{self, Trace, TraceEvent};
 use nethacked_sim::progress::{A_CON, A_DEX, A_STR, A_WIS};
 use nethacked_sim::{
-    CharacterConfig, EndHow, Gender, Killer, RaceId, RoleId, SimulationWorld, SpellKind, Tile,
+    CharacterConfig, EndHow, Gender, Killer, RaceId, RoleId, SimulationWorld, Tile,
 };
 use nethacked_types::{Alignment, BranchId, Buc, Locale};
 
@@ -983,7 +983,13 @@ fn dumplog_says_no_spells_as_c() {
 
     // A caster's lines need the engine's spell failure and retention: no
     // section rather than a wrong one.
-    let mut s = died_with(|w| w.known_spells.push((SpellKind::ForceBolt, 20_000)));
+    let mut s = died_with(|w| {
+        w.spells.spl_book.push(nethacked_sim::spell::Spell {
+            sp_id: nethacked_data::ItemKindId::SPE_FORCE_BOLT,
+            sp_lev: 1,
+            sp_know: 20_000,
+        })
+    });
     let (_, _, summary) = disclose_all(&mut s);
     assert!(!summary.dumplog.contains("know any spells"));
 }

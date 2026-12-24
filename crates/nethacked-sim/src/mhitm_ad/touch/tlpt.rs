@@ -110,9 +110,10 @@ impl SimulationWorld {
             // ++u.mh or ++u.uhp when 1, reduced at once by the caller
             if tmphp == 1 {
                 self.arena.actors[self.player_id].hp += 1;
-                match self.hero.polymorph.as_mut() {
-                    Some(form) => form.hp += 1,
-                    None => self.hero.base_hp += 1,
+                if self.hero.upolyd() {
+                    self.hero.mh += 1;
+                } else {
+                    self.hero.base_hp += 1;
                 }
             }
         }

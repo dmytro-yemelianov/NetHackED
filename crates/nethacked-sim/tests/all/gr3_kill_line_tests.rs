@@ -4,9 +4,7 @@
 
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::{props::intrinsic::FROMOUTSIDE, ItemKindId as K, Prop};
-use nethacked_sim::{
-    ActionAst, Buc, Coord, Direction, GameEvent, SimulationWorld, SpellKind, Tile,
-};
+use nethacked_sim::{ActionAst, Buc, Coord, Direction, GameEvent, SimulationWorld, Tile};
 use nethacked_types::Locale;
 
 #[path = "support/pack_hero.rs"]
@@ -85,7 +83,11 @@ fn zap_striking(w: &mut SimulationWorld, _: ActorId) -> Vec<String> {
 }
 
 fn cast(w: &mut SimulationWorld, _: ActorId) -> Vec<String> {
-    w.known_spells = vec![(SpellKind::MagicMissile, 20_000)];
+    w.spells.spl_book = vec![nethacked_sim::spell::Spell {
+        sp_id: nethacked_data::ItemKindId::SPE_MAGIC_MISSILE,
+        sp_lev: 2,
+        sp_know: 20_000,
+    }];
     (w.player_pw, w.player_max_pw) = (50, 50);
     let dir = Direction::East;
     act(

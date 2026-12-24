@@ -54,7 +54,7 @@ pub(super) fn backfire_world(
     let items = &world.arena.items;
     let tier = crate::world::hero_encumbrance_parts(items, player, load, &world.progress);
     let exercise = crate::world::exercise_str_abuse_parts(
-        world.hero.polymorph.is_some(),
+        world.hero.upolyd(),
         &mut world.progress,
         &mut world.rng,
         tier,

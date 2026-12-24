@@ -320,10 +320,7 @@ impl SimulationWorld {
     pub(crate) fn hero_amphibious(&self) -> bool {
         let magical = self.uprop(nethacked_data::Prop::MagicalBreathing);
         let breathing = magical.intrinsic != 0 || magical.extrinsic != 0;
-        let form = self.hero.polymorph.as_ref().and_then(|f| {
-            let id = nethacked_data::MonsterSpeciesId(u16::try_from(f.monster_id).ok()?);
-            self.ruleset.monster_by_id(id)
-        });
+        let form = self.hero.upolyd().then(|| self.youmonst_data()).flatten();
         breathing || form.is_some_and(nethacked_data::mondata::amphibious)
     }
 }

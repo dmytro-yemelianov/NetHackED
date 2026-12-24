@@ -217,7 +217,7 @@ impl SimulationWorld {
             tmp = (tmp + 1) / 2;
         }
         // u.mh is 0 for a hero in her own form
-        let upolyd = self.hero.polymorph.is_some();
+        let upolyd = self.hero.upolyd();
         let umh = if upolyd {
             self.arena.actors[self.player_id].hp as i32
         } else {

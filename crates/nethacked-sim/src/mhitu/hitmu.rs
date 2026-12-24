@@ -135,7 +135,7 @@ impl SimulationWorld {
     /// C hitmu: Death's touch takes some of the damage off the hero's
     /// maximum hit points, never below one a level.
     fn hitmu_permdmg(&mut self, damage: i32) {
-        let upolyd = self.hero.polymorph.is_some();
+        let upolyd = self.hero.upolyd();
         let ulevel = self.hero_level() as i32;
         let p = &self.arena.actors[self.player_id];
         let uhpmax = if upolyd {

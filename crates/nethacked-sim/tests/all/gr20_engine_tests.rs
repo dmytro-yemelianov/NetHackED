@@ -492,8 +492,8 @@ fn excalibur_in_the_off_hand_ends_two_weapon_combat() {
         act(
             &mut w,
             ActionAst::Dip {
-                item_index,
-                into_water: None,
+                item_index: Some(item_index),
+                potion: None,
             },
         );
         let said = act(&mut w, ActionAst::Answer(Reply::Yes));

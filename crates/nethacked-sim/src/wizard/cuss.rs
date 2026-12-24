@@ -67,7 +67,7 @@ impl SimulationWorld {
 
     /// C `u.uhp`: the hero's own form's hit points.
     fn u_uhp(&self) -> i32 {
-        if self.hero.polymorph.is_some() {
+        if self.hero.upolyd() {
             return self.hero.base_hp;
         }
         self.arena

@@ -34,7 +34,7 @@ impl SimulationWorld {
     // C: do.c revive_corpse
     pub(crate) fn revive_corpse(&mut self, corpse: ItemId, events: &mut Vec<GameEvent>) -> bool {
         let c = self.corpse_before_revival(corpse);
-        let Some(mtmp) = self.revive(corpse, events) else {
+        let Some(mtmp) = self.revive(corpse, false, events) else {
             return false;
         };
         match c.location {

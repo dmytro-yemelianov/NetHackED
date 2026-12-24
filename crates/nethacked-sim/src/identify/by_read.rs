@@ -3,7 +3,7 @@
 //! spellbook teaches.
 
 use nethacked_arena::{ItemId, ItemRecord};
-use nethacked_core::{conducts::record_read, SpellKind};
+use nethacked_core::conducts::record_read;
 use nethacked_data::{objclass, ItemKindId as K, Skill, WornMask};
 use nethacked_i18n::{Messages, Unreadable};
 use nethacked_types::{Buc, ItemClass};
@@ -12,7 +12,7 @@ use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::question::{PositionPurpose, TeleportAfter};
 use crate::sight::UTrapType;
-use crate::u_init::{book_spell, KEEN};
+use crate::spell::{Spell, SpellKnowledge, KEEN};
 use crate::world::{say, SimulationWorld};
 
 /// C `spellet(spell)`: the spell's letter, `a`-`z`, then `A`-`Z`.
@@ -217,11 +217,10 @@ impl SimulationWorld {
             _ => {}
         }
         record_read(&mut self.conducts);
-        // not modelled: the spells the engine lacks; one it has stands in (M7)
-        let spell = otyp.and_then(book_spell);
-        let spell = spell.unwrap_or(SpellKind::CureLightWounds);
-        let known = self.known_spells.iter().find(|(s, _)| *s == spell);
-        if known.is_some_and(|(_, know)| *know > KEEN / 10) {
+        let Some(otyp) = otyp else {
+            return;
+        };
+        if self.known_spell(otyp) == SpellKnowledge::Fresh {
             let name = self.spell_of_book(book);
             say(events, &Messages::you_know_spell_well(&name, self.locale));
             self.makeknown_obj(book);
@@ -232,7 +231,7 @@ impl SimulationWorld {
         }
         // not modelled: confused_book, for a confused reader (M7)
         say(events, Messages::you_begin_the_runes(false, self.locale));
-        self.learn(book, spell, events);
+        self.learn(book, otyp, events);
     }
 
     /// C `OBJ_NAME(objects[booktype])`: "force bolt".
@@ -244,26 +243,33 @@ impl SimulationWorld {
     /// `learn`: the studied book's spell is known, or known better, and so is
     /// the book's type.
     // C: part of `learn` (spell.c)
-    fn learn(&mut self, book: ItemId, spell: SpellKind, events: &mut Vec<GameEvent>) {
+    fn learn(&mut self, book: ItemId, otyp: K, events: &mut Vec<GameEvent>) {
         self.exercise(Attr::Wis, true, events); // you're studying
         let name = self.spell_of_book(book);
         let known = self.otyp(book).is_none_or(|otyp| self.oc_name_known(otyp));
-        // not modelled: a book too faint to read, spestudied (M7)
-        match self.known_spells.iter().position(|(s, _)| *s == spell) {
+        // not modelled: a book too faint to read, past spestudied (S1)
+        match self.spells.spl_book.iter().position(|s| s.sp_id == otyp) {
             Some(i) => {
-                let keener = self.known_spells[i].1 > 0;
+                let keener = self.spells.spl_book[i].sp_know > 0;
                 let line = Messages::your_knowledge_of_spell(&name, known, keener, self.locale);
                 say(events, &line);
-                self.known_spells[i].1 = KEEN;
+                self.spells.spl_book[i].sp_know = KEEN + 1;
+                self.arena.items[book].obj.spestudied += 1;
                 self.exercise(Attr::Wis, true, events); // extra study
             }
             None => {
                 // first is always 'a', so no need to mention the letter
-                let i = self.known_spells.len();
+                let i = self.spells.spl_book.len();
                 let letter = (i > 0).then(|| spellet(i));
                 let line = Messages::you_learn_spell(&name, known, letter, self.locale);
                 say(events, &line);
-                self.known_spells.push((spell, KEEN));
+                let def = self.ruleset.item_by_id(otyp);
+                self.spells.spl_book.push(Spell {
+                    sp_id: otyp,
+                    sp_lev: def.map_or(0, crate::u_init::spell_level),
+                    sp_know: KEEN + 1,
+                });
+                self.arena.items[book].obj.spestudied += 1;
             }
         }
         self.makeknown_obj(book);

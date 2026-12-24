@@ -314,6 +314,7 @@ fn read_engr_at(w: &SimulationWorld, c: Coord) -> Vec<String> {
         EngravingMedium::Carved => ("engrave", true),
         EngravingMedium::Burned => ("burn", true),
         EngravingMedium::Marked => ("mark", false),
+        EngravingMedium::Blood => ("blood", false),
         EngravingMedium::Headstone => ("engrave", true),
     };
     let blind = hero_blind(w);

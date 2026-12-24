@@ -43,7 +43,9 @@ impl SimulationWorld {
             A::Quaff(_) | A::Read(_) | A::Cast { .. } | A::ZapWand { .. }
             | A::ZapSelectedWand { .. } | A::CancelZapSelection | A::Wish(_) | A::Pray
             | A::Sacrifice(_) | A::Rub(_) | A::Apply(_)
-            | A::Dip { .. } => self.dispatch_magic(action, u.menu_requested, events),
+            | A::Dip { .. } | A::CastAt { .. } | A::TurnUndead | A::Jump | A::KnownSpells
+            | A::OfferHere | A::EngraveWith { .. }
+            | A::BreakWand(_) => self.dispatch_magic(action, u.menu_requested, events),
         }
     }
 }

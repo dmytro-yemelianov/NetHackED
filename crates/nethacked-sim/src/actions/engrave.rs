@@ -31,6 +31,7 @@ impl SimulationWorld {
             nethacked_core::engraving::EngravingMedium::Carved => "into the stone",
             nethacked_core::engraving::EngravingMedium::Marked => "with marking ink",
             nethacked_core::engraving::EngravingMedium::Headstone => "into the stone",
+            nethacked_core::engraving::EngravingMedium::Blood => "in blood",
         };
         events.push(GameEvent::LogMessage {
             text: format!("You write \"{text}\" {medium_desc} on the floor."),
@@ -53,7 +54,7 @@ impl SimulationWorld {
         self.wipe_engr_at(hero.coord, cnt, false)
     }
 
-    /// C `wipe_engr_at`: `cnt` characters of a text in dust wear; of an engraved or marked one
+    /// C `wipe_engr_at`: `cnt` characters of a text in dust or blood wear; of an engraved or marked one
     /// a single character with chance `1 / (1 + 50 / (cnt + 1))`; burned text wears only on ice
     /// or by magic, half the time. A text with nothing left is gone.
     // C: engrave.c wipe_engr_at
@@ -72,7 +73,7 @@ impl SimulationWorld {
             return Vec::new();
         }
         let mut cnt = cnt;
-        if !matches!(medium, EngravingMedium::Dust) {
+        if !matches!(medium, EngravingMedium::Dust | EngravingMedium::Blood) {
             cnt = u32::from(self.rn2(1 + 50 / (cnt + 1)) == 0);
         }
         let worn = self.wipeout_text(&text, cnt, 0);

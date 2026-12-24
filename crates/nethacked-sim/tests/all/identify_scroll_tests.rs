@@ -360,10 +360,10 @@ fn an_altar_shows_the_curse_state_and_names_follow() {
         w.observe_object(id); // `i` shows the pack to her
     }
     let [dagger, arrows, spear, bolts, pot, blindfold, gold] = pack;
-    assert!(w.conducts.atheist);
+    assert!(w.conducts.atheist());
     let mut said = Vec::new();
     said.extend(drop(&mut w, dagger));
-    assert!(!w.conducts.atheist, "C's gnostic conduct");
+    assert!(!w.conducts.atheist(), "C's gnostic conduct");
     said.extend(drop(&mut w, arrows));
     said.extend(drop(&mut w, spear));
     said.extend(drop(&mut w, bolts));
@@ -398,7 +398,7 @@ fn a_blind_hero_learns_nothing_at_an_altar() {
     w.hero.afflictions.transient.blinded = 10;
     assert!(drop(&mut w, ring).is_empty());
     assert!(!w.arena.items[ring].obj.bknown);
-    assert!(w.conducts.atheist);
+    assert!(w.conducts.atheist());
     drop(&mut w, gold);
     assert_eq!(w.arena.items[gold].buc, Buc::Cursed);
 }

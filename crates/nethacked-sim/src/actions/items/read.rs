@@ -95,7 +95,7 @@ impl SimulationWorld {
                     } else if kind == Some(K::SCR_CHARGING) {
                         self.seffect_charging(&item, &mut events);
                     } else if kind == Some(K::SCR_GENOCIDE) {
-                        self.conducts.genocideless = false;
+                        self.conducts.genocides += 1;
                         known = self.genocide_scroll_shown(&mut events);
                         match item.buc {
                             Buc::Cursed => {

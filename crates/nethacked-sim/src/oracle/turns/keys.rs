@@ -319,8 +319,8 @@ fn extended(answers: &[&str], world: &SimulationWorld) -> Result<ActionAst, Stri
         ["ext tip", ..] => Ok(ActionAst::Tip),
         // her hands, `-`, have no index
         ["ext dip", object, ..] if *object != "yn -" => Ok(ActionAst::Dip {
-            item_index: index(object)?,
-            into_water: None,
+            item_index: Some(index(object)?),
+            potion: None,
         }),
         ["ext offer", object, ..] => Ok(ActionAst::Sacrifice(index(object)?)),
         other => Err(format!("key \"#\" {other:?} has no action in replay_turns")),

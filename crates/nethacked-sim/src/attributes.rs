@@ -255,7 +255,7 @@ impl SimulationWorld {
             num -= 1;
             dmg += self.rn1(4, 3);
         }
-        let waspolyd = self.hero.polymorph.is_some();
+        let waspolyd = self.hero.upolyd();
         if dmg > 0 {
             let killer = if killer.name.is_empty() {
                 Killer::by("terminal frailty")
@@ -267,7 +267,7 @@ impl SimulationWorld {
             }
             self.lower_max_hp_after_losestr(dmg, waspolyd);
         }
-        if num > 0 && (self.hero.polymorph.is_some() || !waspolyd) {
+        if num > 0 && (self.hero.upolyd() || !waspolyd) {
             self.adjattrib_into(Attr::Str, -num, 1, &mut events);
         }
         events
@@ -281,10 +281,10 @@ impl SimulationWorld {
         let Some(p) = self.arena.actors.get_mut(self.player_id) else {
             return;
         };
-        if let Some(form) = self.hero.polymorph.as_mut() {
-            form.max_hp = (form.max_hp - dmg).max(1);
-            form.hp = form.hp.min(form.max_hp);
-            (p.max_hp, p.hp) = (form.max_hp as u32, form.hp.max(0) as u32);
+        if self.hero.upolyd() {
+            self.hero.mhmax = (self.hero.mhmax - dmg).max(1);
+            self.hero.mh = self.hero.mh.min(self.hero.mhmax);
+            (p.max_hp, p.hp) = (self.hero.mhmax as u32, self.hero.mh.max(0) as u32);
         } else if !waspolyd {
             let (uhpmin, uhpmax) = (p.level.max(1) as i32, p.max_hp as i32);
             if uhpmax > uhpmin {

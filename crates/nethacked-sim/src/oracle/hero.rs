@@ -70,8 +70,8 @@ const NUMS: [(&str, Get, Set); 19] = [
     ),
     (
         "luck",
-        |w| w.player_luck as i64,
-        |w, v| w.player_luck = v as i32,
+        |w| w.luck().into(),
+        |w, v| w.player_luck = v as i32 - w.gods.moreluck,
     ),
     (
         "alignrecord",
@@ -200,17 +200,17 @@ pub const SKIPPED_HERO_FIELDS: [&str; 10] = [
     // `BranchId`, its number is the dungeon's; not compared yet (M7)
     "dnum",
     "dlevel",
-    // u.uluck vs u.moreluck: the engine keeps only Luck (`luck`, held);
+    // u.uluck vs u.moreluck: held apart, only Luck (`luck`) is compared;
     // clone_mon makemon.c:912 reads u.uluck; luck changes over time in nh_timeout
     // (timeout.c), compared once that is ported (M7)
     "uluck",
     "moreluck",
-    // u.ualign.abuse: no place (F24); peace_minded makemon.c:2281, adj_erinys mon.c:5964
+    // u.ualign.abuse: held in `gods`, not compared (F24); peace_minded makemon.c:2281, adj_erinys mon.c:5964
     "alignabuse",
     // u.uhave: no flags; makemon.c:1332, :1389, peace_minded :2294, levl_follower
     // mondata.c:1225 (C1 `makemon`) need `amulet`; derivable from the pack (M7)
     "uhave",
-    // u.uinvulnerable: no state (prayer's, M7); m_poisongas_ok mon.c:353, mattacku
+    // u.uinvulnerable: held in `gods`, not compared (M7); m_poisongas_ok mon.c:353, mattacku
     "uinvulnerable",
     // u.uz0: the level before the last move; no state; mon_arrive dog.c:565
     // (P), goto_level (M7)

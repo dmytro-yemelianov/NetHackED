@@ -92,7 +92,7 @@ impl SimulationWorld {
             "eel" => Messages::fish_smell(l),
             "orc" => {
                 // C maybe_polyd(is_orc(youmonst.data), Race_if(PM_ORC))
-                let orc = match self.hero.polymorph.is_some() {
+                let orc = match self.hero.upolyd() {
                     true => self.youmonst_data().is_some_and(is_orc),
                     false => self.hero_race == RaceId::Orc,
                 };

@@ -3,7 +3,7 @@
 
 use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_core::religion::{clamp_favor, resolve_sacrifice};
+use nethacked_core::religion::resolve_sacrifice;
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::grammar::s_suffix;
 use nethacked_i18n::{Messages, SmokeColor, TooSoon};
@@ -63,8 +63,12 @@ impl SimulationWorld {
         self.useup(item_id);
         let nutrition = if corpse { 250 } else { 100 };
         let ours = self.hero_alignment();
-        let (favor, result) = resolve_sacrifice(self.divine_state, ours, altaralign, nutrition);
-        self.divine_state = favor;
+        // the stand-in's piety is the alignment record, until P2
+        let record = self.alignment_record;
+        let gifts = self.gods.ugifts;
+        let (favor, gifts, result) = resolve_sacrifice(record, gifts, ours, altaralign, nutrition);
+        self.gods.ugifts = gifts;
+        self.adjalign_now((favor - record).max(0));
         match result {
             SacrificeResult::AltarConverted(new_align) => {
                 self.convert_altar(self.hero_coord(), new_align);
@@ -226,7 +230,7 @@ impl SimulationWorld {
         }
         self.change_luck(-3);
         self.adjalign_now(-1);
-        self.divine_state.favor = clamp_favor(self.divine_state.favor - 3); // u.ugangr += 3
+        self.gods.ugangr += 3;
         self.offer_negative_valued(highaltar, altaralign);
     }
 

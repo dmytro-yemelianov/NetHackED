@@ -194,10 +194,7 @@ fn steed_travels_with_hero() {
     );
     pony.is_tame = true;
     let steed = sim.arena.spawn_actor(pony);
-    sim.hero.mount = Some(MountState {
-        steed_id: steed,
-        saddle_equipped: true,
-    });
+    sim.hero.mount = Some(MountState { steed_id: steed });
 
     let down = sim.level.stairs_down;
     sim.arena.actors.get_mut(sim.player_id).unwrap().coord = down;

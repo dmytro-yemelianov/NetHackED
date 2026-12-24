@@ -182,7 +182,7 @@ impl SimulationWorld {
     /// The jaws on the leg of the hero on foot.
     // C: trap.c trapeffect_bear_trap
     fn bear_trap_bites(&mut self, dmg: i32, events: &mut Vec<GameEvent>) {
-        if self.hero.polymorph.is_some() && self.youmonst_data().is_some_and(is_bear) {
+        if self.hero.upolyd() && self.youmonst_data().is_some_and(is_bear) {
             say(events, Messages::howl_in_anger(self.locale));
         }
         if self.wearing_iron_shoes(self.player_id) {

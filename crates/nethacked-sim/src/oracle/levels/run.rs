@@ -175,7 +175,7 @@ fn run(t: &LevelTrace, mark: &Mark, raws: &[u64], ident: u32, engine: &mut Engin
         .map_or(1, |p| p.level);
     world.replay.tape.gen = Some(Box::new(RawGen {
         raws: raws.iter().copied().collect(),
-        luck: world.player_luck,
+        luck: world.luck(),
         level,
         ..RawGen::default()
     }));

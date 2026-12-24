@@ -18,7 +18,7 @@ impl SimulationWorld {
         let m = &self.arena.actors[mdef];
         let mut tmp = 2 * i32::from(m.mon.mstun) + 2 * i32::from(m.is_fleeing);
         tmp += 2 * i32::from(m.mon.msleeping) + 4 * i32::from(!m.mon.mcanmove);
-        let upolyd = self.hero.polymorph.is_some();
+        let upolyd = self.hero.upolyd();
         if self.role_is(RoleId::Monk) && !upolyd {
             let uarm = self.worn().worn_in(ArmorSlot::Suit).is_some();
             let uarms = self.worn().worn_in(ArmorSlot::Shield).is_some();

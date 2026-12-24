@@ -36,7 +36,7 @@ impl SimulationWorld {
         let coaligned = self.p_coaligned(rec);
         let strayed = self.alignment_record < 0;
         // KMH, conduct: !u.uconduct.gnostic++
-        self.conducts.atheist = false;
+        self.conducts.gnostic += 1;
         // not modelled: the livelog of the first consultation (M8)
         let rec = &self.arena.actors[priest];
         if rec.is_fleeing || (!rec.mon.ispriest && coaligned && strayed) {
@@ -190,10 +190,20 @@ impl SimulationWorld {
     }
 
     /// C `adjalign(n)` with the turn's limit.
-    // not modelled: u.ualign.abuse and adj_abuse of a loss (M7)
+    // not modelled: adj_erinys as the abuse grows (M7)
     // C: attrib.c adjalign
     pub(crate) fn adjalign_now(&mut self, n: i32) {
         let lim = alignlim(self.scheduler.turn);
+        self.adjalign_with(n, lim);
+    }
+
+    /// C `adjalign(n)` with the limit `lim`: a loss also adds to
+    /// `u.ualign.abuse`.
+    // C: attrib.c adjalign
+    pub(crate) fn adjalign_with(&mut self, n: i32, lim: i32) {
+        if n < 0 {
+            self.gods.ualign_abuse = self.gods.ualign_abuse.saturating_add(n.unsigned_abs());
+        }
         self.alignment_record = adjalign(self.alignment_record, n, lim);
     }
 

@@ -39,6 +39,7 @@ mod identify;
 mod lift;
 mod lock;
 mod loot;
+mod magic;
 mod monster;
 mod music;
 mod pay;
@@ -68,6 +69,7 @@ pub(crate) use identify::Identifying;
 pub use lift::LiftQuestion;
 pub use lock::{LockQuestion, LockStage};
 pub use loot::{LootQuestion, LootRun, LootStage, LootStep, StashRest};
+pub use magic::{MagicAsk, MagicQuestion};
 pub use monster::{MonsterQuestion, MonsterStage, Resume, Seduction, Undress};
 pub use music::{MusicQuestion, MusicStage};
 pub use pay::PayQuestion;
@@ -147,6 +149,8 @@ pub enum PendingQuestion {
     Charge(ChargeQuestion),
     /// pickup.c `dotip`, `tipcontainer_gettarget`.
     Tip(TipQuestion),
+    /// The questions of M7a's magic.
+    Magic(MagicQuestion),
 }
 
 /// How a question is answered.
@@ -205,6 +209,7 @@ impl SimulationWorld {
             PendingQuestion::Loot(q) => q.view(),
             PendingQuestion::Charge(q) => q.view(),
             PendingQuestion::Tip(q) => q.view(),
+            PendingQuestion::Magic(q) => q.view(),
         })
     }
 
@@ -246,6 +251,7 @@ impl SimulationWorld {
         | Some(PendingQuestion::Lock(LockQuestion { spent, .. }))
         | Some(PendingQuestion::Untrap(UntrapQuestion { spent, .. }))
         | Some(PendingQuestion::Charge(ChargeQuestion { spent, .. }))
+        | Some(PendingQuestion::Magic(MagicQuestion { spent, .. }))
         | Some(PendingQuestion::Sell(SellQuestion { spent, .. }))) = &mut self.pending
         else {
             return;
@@ -286,6 +292,7 @@ impl SimulationWorld {
             Some(PendingQuestion::Loot(_)) => self.answer_loot(reply),
             Some(PendingQuestion::Charge(_)) => self.answer_charge(reply),
             Some(PendingQuestion::Tip(_)) => self.answer_tip(reply),
+            Some(PendingQuestion::Magic(_)) => self.answer_magic(reply),
         }
     }
 }

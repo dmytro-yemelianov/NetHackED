@@ -111,8 +111,8 @@ fn the_text_actions() {
         ..none()
     };
     let want = ActionAst::Dip {
-        item_index: 2,
-        into_water: None,
+        item_index: Some(2),
+        potion: None,
     };
     assert_eq!(parse("dip", here), want);
 }
@@ -317,8 +317,8 @@ fn no_client_names_a_water() {
         ..ActionArgs::default()
     };
     let want = ActionAst::Dip {
-        item_index: index,
-        into_water: None,
+        item_index: Some(index),
+        potion: None,
     };
     assert_eq!(parse_action("dip", &args), Ok(want));
     s.step_named("dip", &args).unwrap();

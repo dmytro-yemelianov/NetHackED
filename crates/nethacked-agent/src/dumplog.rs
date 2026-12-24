@@ -108,7 +108,7 @@ impl AgentSession {
 // spells gets no section yet: C's fail and retention columns need the
 // engine's percent_success, spell skills and spell aging.
 fn spells(w: &SimulationWorld) -> Vec<String> {
-    if !w.known_spells.is_empty() {
+    if !w.spells.spl_book.is_empty() {
         return Vec::new();
     }
     let none = Messages::dump_heading("no_spells", w.locale);

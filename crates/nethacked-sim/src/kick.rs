@@ -311,7 +311,7 @@ impl SimulationWorld {
             return self.kick_ouch(aim, None, events);
         }
         self.exercise(Attr::Dex, true, events);
-        let giant = self.hero.polymorph.is_some() && self.youmonst_data().is_some_and(is_giant);
+        let giant = self.hero.upolyd() && self.youmonst_data().is_some_and(is_giant);
         let martial = if self.martial() {
             self.acurr(Attr::Dex)
         } else {

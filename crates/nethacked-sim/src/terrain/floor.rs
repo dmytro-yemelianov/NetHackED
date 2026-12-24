@@ -413,7 +413,7 @@ impl SimulationWorld {
         let item = &self.arena.items[obj];
         let mut survival = if item.buc == Buc::Blessed { 70 } else { 50 };
         if item.obj.invlet != '\0' {
-            survival += self.player_luck * 2;
+            survival += self.luck() * 2;
         }
         if self.otyp(obj) == Some(K::POT_OIL) {
             survival = 100;

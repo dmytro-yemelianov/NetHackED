@@ -12,8 +12,10 @@ mod skill_tree;
 pub use skill_tree::SkillTree;
 mod branch_id;
 mod conduct;
+mod hero;
 pub use branch_id::BranchId;
 pub use conduct::ConductTracker;
+pub use hero::{Hero, MountState};
 mod coord_iter;
 mod level_region;
 pub use level_region::LevelRegionType;
@@ -244,24 +246,6 @@ pub struct Pantheon {
     pub lawful: Deity,
     pub neutral: Deity,
     pub chaotic: Deity,
-}
-
-/// Character divine state tracking favor, prayer cooldown, and gifts.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub struct DivineState {
-    pub favor: i32,
-    pub prayer_timeout: u32,
-    pub gift_count: u32,
-}
-
-impl Default for DivineState {
-    fn default() -> Self {
-        Self {
-            favor: 5,
-            prayer_timeout: 0,
-            gift_count: 0,
-        }
-    }
 }
 
 /// Result of sacrificing a corpse on an altar.
@@ -764,39 +748,6 @@ pub enum RingHand {
 }
 
 pub type MonsterId = usize;
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct PolymorphForm {
-    pub monster_id: MonsterId,
-    pub hp: i32,
-    pub max_hp: i32,
-    pub duration: u32,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct LycanthropyState {
-    pub species: MonsterId,
-    pub turns_infected: u32,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct MountState {
-    pub steed_id: ActorId,
-    pub saddle_equipped: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Hero {
-    pub base_hp: i32,
-    pub base_max_hp: i32,
-    pub polymorph: Option<PolymorphForm>,
-    pub lycanthropy: Option<LycanthropyState>,
-    #[serde(default)]
-    pub afflictions: AfflictionState,
-    #[serde(default)]
-    pub skills: SkillTree,
-    pub mount: Option<MountState>,
-}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum EquipSlot {

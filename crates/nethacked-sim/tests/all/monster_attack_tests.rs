@@ -43,7 +43,7 @@ fn arena_world(seed: u64) -> SimulationWorld {
     p.hp = HERO_HP as u32;
     p.max_hp = HERO_HP as u32;
     sim.hero_props = Default::default(); // no properties
-    sim.hero.polymorph = None;
+    sim.hero.end_form();
     // No random monster joins the fight (C's debug_mongen).
     sim.moveloop.debug_mongen = true;
     sim
@@ -602,12 +602,8 @@ fn breath_on_a_polymorphed_hero_rehumanizes_instead_of_killing() {
         reset(&mut sim, dragon, east(3));
         sim.hero.base_hp = 40;
         sim.hero.base_max_hp = 40;
-        sim.hero.polymorph = Some(nethacked_types::PolymorphForm {
-            monster_id: 1,
-            hp: 5,
-            max_hp: 20,
-            duration: 100,
-        });
+        sim.hero.set_form(1, 20, 100);
+        sim.hero.mh = 5;
         {
             let p = sim.arena.actors.get_mut(pid).unwrap();
             p.hp = 5;
@@ -623,7 +619,7 @@ fn breath_on_a_polymorphed_hero_rehumanizes_instead_of_killing() {
                 !p.is_dead,
                 "6d6 breath on a 5 HP polyform reverts, not kills"
             );
-            assert!(sim.hero.polymorph.is_none(), "rehumanized");
+            assert!(!sim.hero.upolyd(), "rehumanized");
             assert_eq!(p.hp, 40, "base HP unchanged after rehumanize");
             return;
         }

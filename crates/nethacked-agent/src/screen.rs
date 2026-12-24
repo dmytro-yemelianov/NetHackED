@@ -372,12 +372,13 @@ fn hero_glyph(world: &SimulationWorld) -> Glyph {
 /// The hero's monster: its polymorph form, else its role's (C `u.umonnum`).
 pub(crate) fn hero_form(world: &SimulationWorld) -> Option<&MonsterDef> {
     let rules = &world.ruleset;
-    match &world.hero.polymorph {
-        Some(form) => u16::try_from(form.monster_id)
+    if world.hero.upolyd() {
+        u16::try_from(world.hero.umonnum)
             .ok()
-            .and_then(|i| rules.monster_by_id(MonsterSpeciesId(i))),
-        None => world
+            .and_then(|i| rules.monster_by_id(MonsterSpeciesId(i)))
+    } else {
+        world
             .role_id
-            .and_then(|r| rules.original_monster_for_role(r)),
+            .and_then(|r| rules.original_monster_for_role(r))
     }
 }

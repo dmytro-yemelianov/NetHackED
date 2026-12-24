@@ -13,7 +13,6 @@ use nethacked_agent::{
 };
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_core::ac::ArmorSlot;
-use nethacked_core::magic::SpellKind;
 use nethacked_data::{create_monster_record, ItemKindId as I, MonsterSpeciesId};
 use nethacked_sim::{ActionAst, SimulationWorld};
 use nethacked_types::{Buc, Coord, Direction, DoorState, Locale, Tile};
@@ -289,14 +288,19 @@ fn pray_asks_first() {
 #[test]
 fn cast_picks_a_known_spell_then_a_direction() {
     let mut s = session(world_with(&[]));
-    s.world_mut().known_spells.clear();
+    s.world_mut().spells.spl_book.clear();
     let none = refused(s.command(Command::Cast, &[]));
     assert_eq!(none, "You don't know any spells right now.");
 
     let mut w = world_with(&[]);
-    w.known_spells = vec![
-        (SpellKind::ForceBolt, 20000),
-        (SpellKind::ExtraHealing, 20000),
+    let known = |sp_id, sp_lev| nethacked_sim::spell::Spell {
+        sp_id,
+        sp_lev,
+        sp_know: 20_000,
+    };
+    w.spells.spl_book = vec![
+        known(nethacked_data::ItemKindId::SPE_FORCE_BOLT, 1),
+        known(nethacked_data::ItemKindId::SPE_EXTRA_HEALING, 3),
     ];
     w.player_pw = 50;
     let mut s = session(w.clone());

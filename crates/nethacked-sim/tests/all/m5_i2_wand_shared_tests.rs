@@ -6,7 +6,7 @@ use nethacked_sim::{
     object_timers::{ObjectTimerError, ObjectTimerKind, ObjectTimerTarget},
     GameEvent, SimulationWorld,
 };
-use nethacked_types::{Buc, Coord, Direction, Locale, PolymorphForm, Tile};
+use nethacked_types::{Buc, Coord, Direction, Locale, Tile};
 use rand::{Rng, RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 #[allow(dead_code)]
@@ -206,10 +206,7 @@ fn lethal_shared_prefix_matches_existing_death_helper_including_experience_quest
             assert_eq!(actual.alignment_record, reference.alignment_record);
             assert_eq!(actual.player_luck, reference.player_luck);
             assert_eq!(actual.divine_protection, reference.divine_protection);
-            assert_eq!(
-                snapshot(&actual.divine_state),
-                snapshot(&reference.divine_state)
-            );
+            assert_eq!(actual.gods, reference.gods);
             assert_eq!(
                 (actual.player_pw, actual.player_max_pw),
                 (reference.player_pw, reference.player_max_pw)
@@ -250,12 +247,8 @@ fn empty_locale_draws_nothing_and_a_polymorphed_hero_creates_too() {
     assert_eq!(empty.rng.next_u64(), expected_rng.next_u64());
 
     let (mut polymorphed, wand, _) = fixture("wand of create monster", None);
-    polymorphed.hero.polymorph = Some(PolymorphForm {
-        monster_id: 1,
-        hp: 5,
-        max_hp: 20,
-        duration: 100,
-    });
+    polymorphed.hero.set_form(1, 20, 100);
+    polymorphed.hero.mh = 5;
     // C zap.c zapnodir asks nothing about the hero's form
     polymorphed.step_player_action(selected(wand));
     assert!(polymorphed.arena.actors.len() > 1);

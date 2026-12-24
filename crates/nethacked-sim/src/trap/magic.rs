@@ -159,7 +159,7 @@ impl SimulationWorld {
     fn homesick(&self) -> Homesick {
         let quest = self.In_quest(self.u_uz());
         if self.at_level(self.dungeon.topology.qstart_level) {
-            let polyd = self.hero.polymorph.is_some();
+            let polyd = self.hero.upolyd();
             let neuter = polyd && self.youmonst_data().is_some_and(is_neuter);
             return Homesick::Prodigal {
                 oddly: self.hero_female() || neuter,

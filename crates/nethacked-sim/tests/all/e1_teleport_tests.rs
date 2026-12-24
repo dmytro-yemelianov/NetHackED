@@ -270,6 +270,22 @@ fn she_cannot_teleport_at_will_yet() {
     assert_eq!((w.scheduler.turn, w.hero_coord()), (turn, here));
 }
 
+// C: teleport.c dotele: with no teleportitis she is told what she knows of
+// the spell of teleport away
+#[test]
+fn she_is_told_she_cannot_cast_a_forgotten_teleport() {
+    let mut w = hero();
+    let lines = act(&mut w, ActionAst::Teleport);
+    assert_eq!(lines, ["You don't know that spell."]);
+    w.spells.spl_book.push(nethacked_sim::spell::Spell {
+        sp_id: K::SPE_TELEPORT_AWAY,
+        sp_lev: 6,
+        sp_know: 0,
+    });
+    let lines = act(&mut w, ActionAst::Teleport);
+    assert_eq!(lines, ["You can't cast that spell."]);
+}
+
 // C: mkobj.c mkcorpstat at <0,0>, teleport.c rloco
 #[test]
 fn a_corpse_of_no_place_lands_anywhere_good() {

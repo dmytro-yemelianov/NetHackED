@@ -1153,7 +1153,7 @@ impl Messages {
     }
 
     /// C `read_engr_at`: how an engraving of C type `kind` ("dust",
-    /// "engrave", "burn" or "mark") shows on `surface` (C `surface`); `ice`
+    /// "engrave", "burn", "mark" or "blood") shows on `surface` (C `surface`); `ice`
     /// is C `is_ice`.
     pub fn engraving_here(kind: &str, surface: &str, ice: bool, locale: Locale) -> String {
         let on = match locale {
@@ -1166,12 +1166,14 @@ impl Messages {
             (Locale::En, "engrave") => format!("Something is engraved here on the {on}."),
             (Locale::En, "burn") if ice => format!("Some text has been melted into the {on} here."),
             (Locale::En, "burn") => format!("Some text has been burned into the {on} here."),
+            (Locale::En, "blood") => "You see a message scrawled in blood here.".into(),
             (Locale::En, _) => format!("There's some graffiti on the {on} here."),
             (Locale::Uk, "dust") if ice => "Тут щось написано на інеї.".into(),
             (Locale::Uk, "dust") => "Тут щось написано в пилу.".into(),
             (Locale::Uk, "engrave") => format!("Тут на {on} щось вирізьблено."),
             (Locale::Uk, "burn") if ice => format!("Тут на {on} витоплено якийсь текст."),
             (Locale::Uk, "burn") => format!("Тут на {on} випалено якийсь текст."),
+            (Locale::Uk, "blood") => "Ви бачите тут напис кров'ю.".into(),
             (Locale::Uk, _) => format!("Тут на {on} є якесь графіті."),
         }
     }

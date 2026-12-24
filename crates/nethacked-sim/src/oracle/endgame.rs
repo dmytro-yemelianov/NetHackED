@@ -13,7 +13,7 @@ use crate::world::SimulationWorld;
 
 /// `level endgame`: the tune, `u.uevent`, `u.udg_cnt`, `u.ublesscnt` and the
 /// pets of the conduct.
-// not modelled: `u.ugangr` and a converted hero's `u.ualignbase` (M7). The
+// not modelled: a converted hero's `u.ualignbase` (M7). The
 // loader leaves `Conflict` to the hero's line and `inv_pos` to the traps.
 pub(super) fn endgame_line(w: &mut SimulationWorld, line: &StateLine) {
     let n = |k: &str| int(&line.fields, k);
@@ -25,7 +25,8 @@ pub(super) fn endgame_line(w: &mut SimulationWorld, line: &StateLine) {
     event.uopened_dbridge = n("uopened") != 0;
     event.ascended = n("ascended") != 0;
     w.plight.udg_cnt = n("udg_cnt") as u32;
-    w.divine_state.prayer_timeout = n("ublesscnt") as u32;
+    w.gods.ublesscnt = n("ublesscnt") as i32;
+    w.gods.ugangr = n("ugangr") as i32;
     w.conducts.pets = n("pets") as u32;
 }
 

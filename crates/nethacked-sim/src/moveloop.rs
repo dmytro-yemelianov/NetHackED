@@ -4,6 +4,7 @@
 //! in `turns.rs`.
 
 use nethacked_core::inventory::EncumbranceTier as Cap;
+use nethacked_core::religion::tick_prayer_timeout;
 use nethacked_data::{Prop, RoleId};
 use nethacked_i18n::Messages;
 use serde::{Deserialize, Serialize};
@@ -16,6 +17,32 @@ use crate::ray::bz_ofs_ad;
 use crate::sight::UTrapType;
 use crate::world::{say, SimulationWorld};
 use nethacked_types::{Coord, DamageType, Tile, COLNO, MAXULEV, ROWNO};
+
+/// C `struct tin_info` (context.h:39-43); C's `o_id` finds the tin again
+/// after a save, the id here survives one.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TinInfo {
+    pub tin: Option<nethacked_arena::ItemId>,
+    pub usedtime: i32,
+    pub reqtime: i32,
+}
+
+/// C `struct engrave_info` (context.h:77-85).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EngraveInfo {
+    /// C `text`: what is being engraved.
+    pub text: String,
+    /// C `nextc`: where in `text` the next characters are.
+    pub nextc: usize,
+    /// C `stylus`: the object doing the writing.
+    pub stylus: Option<nethacked_arena::ItemId>,
+    /// C `type`: `DUST`, `MARK` and the like (engrave.h:26-31).
+    pub kind: i8,
+    /// C `pos`.
+    pub pos: Option<Coord>,
+    /// C `actionct`: the turns spent so far.
+    pub actionct: i32,
+}
 
 /// The context of C's turn loop that the hero's steps read.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -34,6 +61,13 @@ pub struct MoveLoop {
     pub occupation: Option<crate::occupation::Occupation>,
     /// C `svc.context.victual`: the meal under way or left off.
     pub victual: crate::eat::Victual,
+    /// C `svc.context.tin`: the tin being opened.
+    pub tin: TinInfo,
+    /// C `svc.context.engraving`: the writing under way.
+    pub engraving: EngraveInfo,
+    /// C `ga.afternmv` when it is none of the armor's, `unfaint` and the
+    /// thief's, which the engine tells by their own state.
+    pub afternmv: Option<crate::helpless::AfterNmv>,
     /// `stop_occupation` or `nomul(0)` ran during the last step.
     pub interrupted: bool,
     /// C `gn.nomovemsg` is `You_can_move_again` for the helplessness under
@@ -109,8 +143,7 @@ impl SimulationWorld {
     /// monsters moved. Stops when the game ends.
     // C: allmain.c moveloop_core
     pub(crate) fn hero_turn(&mut self, wtcap: Cap, moved: bool, events: &mut Vec<GameEvent>) {
-        let timeout = &mut self.divine_state.prayer_timeout;
-        *timeout = nethacked_core::religion::tick_prayer_timeout(*timeout);
+        self.gods.ublesscnt = tick_prayer_timeout(self.gods.ublesscnt);
         // not modelled: u.uinvulnerable (prayer's, M7) setting mvl_wtcap
         self.regen_hp(wtcap, moved, events);
         if wtcap > Cap::Stressed && moved {
@@ -222,7 +255,7 @@ impl SimulationWorld {
         if hero.is_dead || hero.hp == 0 || hero.hp >= hero.max_hp {
             return;
         }
-        let heal = if self.hero.polymorph.is_some() {
+        let heal = if self.hero.upolyd() {
             // not modelled: rehumanize at u.mh < 1 and the eel out of water
             // (polymorph forms, M7)
             u32::from(can_regen || (encumbrance_ok && self.scheduler.turn % 20 == 0))

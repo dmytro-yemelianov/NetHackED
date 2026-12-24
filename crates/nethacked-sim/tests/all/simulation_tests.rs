@@ -2,7 +2,7 @@
 
 use nethacked_arena::{ActorRecord, ItemLocation, ItemRecord};
 use nethacked_core::engraving::EngravingMedium;
-use nethacked_core::{Reply, WaterType};
+use nethacked_core::Reply;
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{
     create_item_record, create_monster_record, CharacterConfig, Gender, ItemKindId,
@@ -753,12 +753,14 @@ fn test_water_dipping() {
         Buc::Cursed,
     ));
 
+    let holy = water_potion(&mut sim, WaterType::Holy);
     let carried = sim.arena.items_carried_by(sim.player_id);
     let idx = carried.iter().position(|&id| id == weapon).unwrap();
+    let into = carried.iter().position(|&id| id == holy).unwrap();
 
     let events = sim.step_player_action(ActionAst::Dip {
-        item_index: idx,
-        into_water: Some(WaterType::Holy),
+        item_index: Some(idx),
+        potion: Some(into),
     });
     assert!(events.iter().any(
         |e| matches!(e, GameEvent::LogMessage { text } if text == "Your long sword glows with a light blue aura.")
@@ -929,6 +931,7 @@ fn test_altar_prayer_and_sacrifice() {
         p.hp = 5;
         p.alignment = Alignment::Neutral;
     }
+    sim.gods.ublesscnt = 0;
 
     let pray_events = sim.step_player_action(ActionAst::Pray);
     assert!(pray_events
@@ -1084,7 +1087,7 @@ fn test_magic_spellcasting_and_mana() {
     // C u_init newpw(): Wizard 4 + rnd(3), elf 2. Two casts follow.
     assert!((7..=9).contains(&sim.player_pw), "{}", sim.player_pw);
     (sim.player_pw, sim.player_max_pw) = (25, 25);
-    assert_eq!(sim.known_spells[0].0, SpellKind::ForceBolt);
+    assert_eq!(sim.spells.spl_book[0].kind(), Some(SpellKind::ForceBolt));
 
     let cast_events = sim.step_player_action(ActionAst::Cast {
         spell_index: 0,
@@ -1105,19 +1108,21 @@ fn test_magic_spellcasting_and_mana() {
     let read_events = sim.step_player_action(ActionAst::Read(book_idx));
     assert!(read_events
         .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.ends_with("to your repertoire, as 'b'."))));
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.ends_with("to your repertoire, as 'c'."))));
     assert!(sim
-        .known_spells
+        .spells
+        .spl_book
         .iter()
-        .any(|(s, _)| *s == SpellKind::CureLightWounds));
+        .any(|s| s.kind() == Some(SpellKind::CureLightWounds)));
 
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.hp = 5;
     }
     let heal_idx = sim
-        .known_spells
+        .spells
+        .spl_book
         .iter()
-        .position(|(s, _)| *s == SpellKind::CureLightWounds)
+        .position(|s| s.kind() == Some(SpellKind::CureLightWounds))
         .unwrap();
     let heal_events = sim.step_player_action(ActionAst::Cast {
         spell_index: heal_idx,
@@ -1733,13 +1738,16 @@ fn test_drawbridge_lowering_and_crossing() {
 #[test]
 fn test_prayer_timeout_and_divine_smite() {
     let mut sim = SimulationWorld::new_with_seed(42);
+    // C u_init_misc: no prayers just yet
+    assert_eq!(sim.gods.ublesscnt, 300);
+    sim.gods.ublesscnt = 0;
 
     // Initial safe prayer
     let events1 = sim.step_player_action(ActionAst::Pray);
     assert!(!events1
         .iter()
         .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("pray too soon"))));
-    assert_eq!(sim.divine_state.prayer_timeout, 299); // 300 - 1 turn step
+    assert_eq!(sim.gods.ublesscnt, 299); // 300 - 1 turn step
 
     // Praying again immediately -> triggers smite!
     let hp_before = sim.arena.actors.get(sim.player_id).unwrap().hp;
@@ -1757,7 +1765,7 @@ fn test_altar_sacrifice_and_divine_crowning() {
     let player_align = sim.arena.actors.get(sim.player_id).unwrap().alignment;
 
     sim.level.set_tile(p_coord, Tile::altar(player_align));
-    sim.divine_state.favor = 14;
+    sim.alignment_record = 14;
 
     let corpse = sim.arena.spawn_item(ItemRecord {
         link: 0,
@@ -1808,7 +1816,8 @@ fn test_altar_holy_water_consecration() {
     let player_align = sim.arena.actors.get(sim.player_id).unwrap().alignment;
 
     sim.level.set_tile(p_coord, Tile::altar(player_align));
-    sim.divine_state.favor = 8;
+    sim.alignment_record = 8;
+    sim.gods.ublesscnt = 0;
 
     let water = sim.arena.spawn_item(ItemRecord {
         link: 0,
@@ -2635,6 +2644,7 @@ fn test_bones_file_generation_and_ghost_encounter() {
 
 #[test]
 fn test_potion_dilution_and_water_transformation() {
+    use nethacked_types::WaterType;
     let mut sim = SimulationWorld::new_with_seed(42);
     let potion = sim.arena.spawn_item(create_item_record(
         ItemKindId::POT_EXTRA_HEALING,
@@ -2642,13 +2652,17 @@ fn test_potion_dilution_and_water_transformation() {
         Buc::Uncursed,
     ));
 
+    let plain = water_potion(&mut sim, WaterType::Plain);
+    let holy = water_potion(&mut sim, WaterType::Holy);
     let carried = sim.arena.items_carried_by(sim.player_id);
     let idx = carried.iter().position(|&id| id == potion).unwrap();
+    let into = |want| carried.iter().position(|&id| id == want);
+    let (into_plain, into_holy) = (into(plain), into(holy));
 
     // Dilute Extra Healing -> Healing
     let events1 = sim.step_player_action(ActionAst::Dip {
-        item_index: idx,
-        into_water: Some(WaterType::Plain),
+        item_index: Some(idx),
+        potion: into_plain,
     });
     assert!(events1.iter().any(
         |e| matches!(e, GameEvent::LogMessage { text } if text.ends_with(" potion dilutes."))
@@ -2660,8 +2674,8 @@ fn test_potion_dilution_and_water_transformation() {
 
     // Dilute Healing -> Water
     let events2 = sim.step_player_action(ActionAst::Dip {
-        item_index: idx,
-        into_water: Some(WaterType::Plain),
+        item_index: Some(idx),
+        potion: into_plain,
     });
     assert!(events2
         .iter()
@@ -2670,8 +2684,8 @@ fn test_potion_dilution_and_water_transformation() {
 
     // Dip Water into Holy Water -> Holy Water (Blessed)
     let _events3 = sim.step_player_action(ActionAst::Dip {
-        item_index: idx,
-        into_water: Some(WaterType::Holy),
+        item_index: Some(idx),
+        potion: into_holy,
     });
     // C's otyp stays POT_WATER
     assert_eq!(sim.arena.items.get(potion).unwrap().name, "potion of water");
@@ -3325,9 +3339,15 @@ fn test_hero_polymorph_potion_and_damage_reversion() {
     let idx = carried.iter().position(|&id| id == potion).unwrap();
 
     sim.step_player_action(ActionAst::Quaff(Some(idx)));
-    assert!(sim.hero.polymorph.is_some());
-    assert_eq!(sim.hero.polymorph.as_ref().unwrap().hp, 20);
+    assert!(sim.hero.upolyd());
+    assert_eq!(sim.hero.mh, 20);
     assert_eq!(sim.arena.actors.get(sim.player_id).unwrap().hp, 20);
+    // C polymon: her own attributes are saved, and a save keeps the form
+    assert_ne!(sim.hero.umonnum, sim.hero.umonster);
+    assert!(sim.hero.macurr.iter().all(|&a| a > 0));
+    let saved = sim.to_save_json().unwrap();
+    let loaded: SimulationWorld = serde_json::from_str(&saved).unwrap();
+    assert_eq!(loaded.hero, sim.hero);
 
     let mon_coord = nethacked_types::Coord::new_unchecked(p_coord.x + 1, p_coord.y);
     let mon = ActorRecord {
@@ -3366,7 +3386,7 @@ fn test_hero_polymorph_potion_and_damage_reversion() {
     let mut poly_dropped = false;
     for _ in 0..20 {
         sim.step_menu_requested(ActionAst::Wait);
-        if sim.hero.polymorph.is_none() {
+        if !sim.hero.upolyd() {
             poly_dropped = true;
             break;
         }
@@ -3602,7 +3622,7 @@ fn test_scroll_of_genocide_conduct_and_level_wipe() {
         obj: Default::default(),
     });
 
-    assert!(sim.conducts.genocideless);
+    assert!(sim.conducts.genocideless());
     assert!(sim.arena.actors.contains_key(goblin_id));
 
     let carried = sim.arena.items_carried_by(sim.player_id);
@@ -3610,7 +3630,7 @@ fn test_scroll_of_genocide_conduct_and_level_wipe() {
 
     let _events = sim.step_player_action(ActionAst::Read(idx));
 
-    assert!(!sim.conducts.genocideless);
+    assert!(!sim.conducts.genocideless());
     assert!(!sim.arena.actors.contains_key(goblin_id));
     assert!(is_genocided(&sim.genocide_registry, "goblin", 'o'));
 }
@@ -3671,7 +3691,7 @@ fn test_cursed_scroll_of_genocide_summons() {
     // C read.c do_genocide: rn1(3, 4) of them
     let came = sim.arena.actors.len() - before_count;
     assert!((4..=6).contains(&came), "{came}");
-    assert!(!sim.conducts.genocideless);
+    assert!(!sim.conducts.genocideless());
 }
 
 #[test]
@@ -4179,8 +4199,8 @@ fn test_corpse_eating_and_conduct_invalidation() {
     let corpse_id = sim.arena.items.insert(corpse);
 
     // Check initial conducts
-    assert!(sim.conducts.vegan);
-    assert!(sim.conducts.vegetarian);
+    assert!(sim.conducts.vegan());
+    assert!(sim.conducts.vegetarian());
 
     let initial_nutrition = sim.player_nutrition;
 
@@ -4194,8 +4214,8 @@ fn test_corpse_eating_and_conduct_invalidation() {
     assert!(sim.player_nutrition > initial_nutrition);
 
     // Verify conducts are invalidated
-    assert!(!sim.conducts.vegan);
-    assert!(!sim.conducts.vegetarian);
+    assert!(!sim.conducts.vegan());
+    assert!(!sim.conducts.vegetarian());
 }
 
 #[test]
@@ -4254,7 +4274,7 @@ fn test_cannibalism_detection() {
 #[test]
 fn test_pacifist_conduct_violation_on_kill() {
     let mut sim = SimulationWorld::new_with_seed(22);
-    assert!(sim.conducts.pacifist);
+    assert!(sim.conducts.pacifist());
 
     let player = sim.arena.actors.get(sim.player_id).unwrap();
     let monster_pos = player.coord.step(Direction::East).unwrap();
@@ -4294,7 +4314,7 @@ fn test_pacifist_conduct_violation_on_kill() {
     let _events = sim.step_player_action(ActionAst::MeleeAttack(monster_pos));
 
     assert!(
-        !sim.conducts.pacifist,
+        !sim.conducts.pacifist(),
         "Pacifist conduct should be violated on kill"
     );
 }
@@ -4818,7 +4838,7 @@ fn test_tourist_killing_master_of_thieves_only_applies_malign() {
     let mut sim = SimulationWorld::new_with_seed(42);
     sim.role_name = "Tourist".to_string();
     sim.alignment_record = 5;
-    let favor = sim.divine_state.favor;
+    let ugangr = sim.gods.ugangr;
     let luck = sim.player_luck;
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let rec = make_test_actor(
@@ -4835,7 +4855,7 @@ fn test_tourist_killing_master_of_thieves_only_applies_malign() {
     // 5 + malign(-20) = -15; no leader or nemesis adjustment.
     assert_eq!(sim.alignment_record, -15);
     assert!(!sim.quest_state.killed_leader);
-    assert_eq!(sim.divine_state.favor, favor);
+    assert_eq!(sim.gods.ugangr, ugangr);
     // D1: a human not always hostile with malign <= 0 is a murder (mon.c:3646)
     assert_eq!(sim.player_luck, luck - 2);
     assert!(events.iter().any(
@@ -4859,10 +4879,10 @@ fn test_kill_quest_leader_penalties_and_guardian_anger() {
             pettype: Default::default(),
         },
     );
-    // Archaeologist starts with alignment record 10, favor 5, luck 1 (C
+    // Archaeologist starts with alignment record 10, no anger, luck 1 (C
     // set_wear: Helmet_on, the worn fedora, change_luck(1), do_wear.c:437)
     assert_eq!(sim.alignment_record, 10);
-    assert_eq!(sim.divine_state.favor, 5);
+    assert_eq!(sim.gods.ugangr, 0);
     assert_eq!(sim.player_luck, 1);
 
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
@@ -4892,7 +4912,7 @@ fn test_kill_quest_leader_penalties_and_guardian_anger() {
     // anger_quest_guardians -> setmangry on the peaceful guardian: adjalign(-1) = -6.
     // leader.malign = -20: adjalign(-6, -20, 10) = -26.
     assert_eq!(sim.alignment_record, -26);
-    assert_eq!(sim.divine_state.favor, -2); // 5 - 7 = -2
+    assert_eq!(sim.gods.ugangr, 7);
     assert_eq!(sim.player_luck, -10); // 1 - 20 clamped to -10
     assert!(sim.quest_state.killed_leader);
 
@@ -5016,7 +5036,7 @@ fn test_kill_quest_guardian_penalties() {
     // peaceful human student is a murder (-2, mon.c:3646) and a peaceful one
     // (-1 on rn2(2) == 0, mon.c:3664)
     assert_eq!(sim.player_luck, -6);
-    assert_eq!(sim.divine_state.favor, 4); // 5 - 1 = 4
+    assert_eq!(sim.gods.ugangr, 1);
     assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("That was probably a bad idea..."))));
 }
 
@@ -5276,4 +5296,21 @@ fn test_shop_buy_price_c_get_cost() {
     let player = tourist.player_id;
     tourist.arena.actors.get_mut(player).unwrap().level = 15;
     assert_eq!(cost(&tourist), scaled(4, 3));
+}
+
+/// A carried potion of `water`, to dip into.
+fn water_potion(
+    w: &mut SimulationWorld,
+    water: nethacked_types::WaterType,
+) -> nethacked_arena::ItemId {
+    let buc = match water {
+        nethacked_types::WaterType::Holy => nethacked_types::Buc::Blessed,
+        nethacked_types::WaterType::Unholy => nethacked_types::Buc::Cursed,
+        nethacked_types::WaterType::Plain => nethacked_types::Buc::Uncursed,
+    };
+    w.arena.spawn_item(nethacked_data::create_item_record(
+        nethacked_data::ItemKindId::POT_WATER,
+        nethacked_arena::ItemLocation::CarriedBy(w.player_id),
+        buc,
+    ))
 }
