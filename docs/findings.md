@@ -1106,3 +1106,14 @@ Wave 3 of M6b (`m6b-gate-2`..`e5a9ccda`), read by one agent a part (the engine, 
 | GR26-11 | web/handbook/price-model.js | The price calculator does not say that the keeper names the price of one of a stack. | medium (in part) | fixed (H2, 3572a306) |
 | GR26-12 | crates/nethacked-handbook/src/items.rs | A spellbook's time is the raw `oc_delay`, up to 8 times too short. | low (in part) | fixed (H2, 1e6e4144) |
 | GR26-13 | crates/nethacked-handbook/src/monsters.rs | What a corpse can give leaves out telepathy, teleportitis, teleport control and strength. | low (in part) | fixed (H2, ca8c46cc) |
+
+## Final review of M6c (GR27)
+
+4 findings, all stand. One reviewer walked the whole way to the victory: the Bell without charges is the one place where a hero was stopped for good.
+
+| # | Where | Finding | Severity | Status |
+|---|---|---|---|---|
+| GR27-1 | crates/nethacked-sim/src/actions/items/read.rs | A scroll of charging takes the first wand and asks nothing; C's `charge_ok` lets her choose, and `recharge` gives the Bell of Opening its charges back. A Bell at 0 ends the way to the Amulet for good. | medium | open (Y1) |
+| GR27-2 | crates/nethacked-sim/src/end.rs | The end counts no gold in carried containers: the score, the stone, the summary and the dump are too low (`hidden_gold` in C's `really_done`). | medium | open (Y1) |
+| GR27-3 | crates/nethacked-handbook/src/monsters.rs | The handbook gives the corpses of the quantum mechanic, the genetic engineer and three Riders intrinsics that `cpostfx` never gives. | medium | open (Y2) |
+| GR27-4 | crates/nethacked-handbook/src/monsters.rs, web/handbook/model-things.js | Species that leave no corpse have a row of what their corpse gives. | low | open (Y2) |
