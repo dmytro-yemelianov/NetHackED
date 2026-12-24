@@ -63,7 +63,7 @@ impl SimulationWorld {
         }
         // chance per item of sustaining damage: max luck 10%, average 75%,
         // awful (Luck < -4) 100%
-        if !force && self.player_luck + 5 > self.rn2(20) as i32 {
+        if !force && self.luck() + 5 > self.rn2(20) as i32 {
             return false;
         }
         let dindx = match self.oclass(obj) {
@@ -117,7 +117,7 @@ impl SimulationWorld {
             Some(K::LARGE_BOX) => 30,
             _ => 20,
         };
-        if !force && self.player_luck + 5 > self.rn2(chance) as i32 {
+        if !force && self.luck() + 5 > self.rn2(chance) as i32 {
             return false;
         }
         // container is burnt up - dump contents out
@@ -315,7 +315,7 @@ impl SimulationWorld {
                 self.makeknown_obj(obj);
             }
             return ER_DAMAGED; // not actually damaged; the water is spent
-        } else if !force && self.player_luck + 5 > self.rn2(20) as i32 {
+        } else if !force && self.luck() + 5 > self.rn2(20) as i32 {
             return ER_NOTHING;
         }
         match self.oclass(obj) {

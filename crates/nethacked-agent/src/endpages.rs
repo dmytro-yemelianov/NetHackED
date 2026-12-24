@@ -229,10 +229,10 @@ pub(crate) fn conduct_page(w: &SimulationWorld) -> Vec<String> {
     let line = |k: &str| Messages::conduct_line(k, loc).to_string();
     let mut out = vec![line("title"), line("reroll")];
     let kept = [
-        (c.vegan, "food"),
-        (c.atheist, "atheist"),
-        (c.pacifist, "pacifist"),
-        (c.illiterate, "illiterate"),
+        (c.vegan(), "food"),
+        (c.atheist(), "atheist"),
+        (c.pacifist(), "pacifist"),
+        (c.illiterate(), "illiterate"),
     ];
     out.extend(kept.iter().filter(|(k, _)| *k).map(|(_, key)| line(key)));
     let genocides = w.genocide_registry.genocided_species.len();
@@ -241,7 +241,10 @@ pub(crate) fn conduct_page(w: &SimulationWorld) -> Vec<String> {
     } else {
         out.push(Messages::genocided_types(genocides as i64, loc));
     }
-    let more = [(c.polypileless, "polypileless"), (c.wishless, "wishless")];
+    let more = [
+        (c.polypileless(), "polypileless"),
+        (c.wishless(), "wishless"),
+    ];
     out.extend(more.iter().filter(|(k, _)| *k).map(|(_, key)| line(key)));
     out
 }

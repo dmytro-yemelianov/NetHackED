@@ -257,10 +257,10 @@ fn dropped_gold_joins_the_gold_on_the_floor_and_an_altar_blesses_none() {
 #[test]
 fn a_coin_is_read_and_flipped_and_may_slip() {
     let mut w = rich(2);
-    assert!(w.conducts.illiterate);
+    assert!(w.conducts.illiterate());
     let words = "\"1 Zorkmid.  857 GUE.  In Frobs We Trust.\"";
     assert_eq!(gold(&mut w, GoldUse::Read), ["You read:", words]);
-    assert!(!w.conducts.illiterate);
+    assert!(!w.conducts.illiterate());
     w.progress.attr_base[A_DEX] = 9;
     w.attach_raw(vec![0]);
     let slips = ["You flip a gold piece.", "It slips between your fingers."];

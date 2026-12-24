@@ -77,7 +77,7 @@ pub use mines::{
 };
 pub use monster_abilities::{calculate_summon_count, resolve_breath_damage, resolve_gaze};
 pub use nethacked_types::{
-    ArtifactKind, BonesData, BonesItem, BranchId, BreathType, Deity, DivineState, DrawbridgeState,
+    ArtifactKind, BonesData, BonesItem, BranchId, BreathType, Deity, DrawbridgeState,
     DrawbridgeTransition, EndgamePlane, GazeEffect, GazeType, Intrinsics, MonsterAbility,
     MonsterSpell, Pantheon, RechargeResult, SacrificeResult, WandCharges,
 };

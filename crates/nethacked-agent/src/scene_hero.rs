@@ -43,7 +43,7 @@ pub(crate) fn build_hero(world: &SimulationWorld, hero_coord: Coord) -> Hero {
 /// C `uwep`, then `uarms` or, while two-weaponing, `uswapwep`, and `uarmg`.
 /// A form without hands (C `nohands`) shows none.
 fn hands(world: &SimulationWorld) -> Option<Hands> {
-    let formed = world.hero.polymorph.is_some();
+    let formed = world.hero.upolyd();
     if formed && hero_form(world).is_some_and(nohands) {
         return None;
     }
@@ -79,7 +79,7 @@ fn held_look(world: &SimulationWorld, id: ItemId) -> Look {
 /// The hero's portrait: the form's look while polymorphed (C `Upolyd`),
 /// else the role and race (C `gu.urole`, `gu.urace`).
 fn face(world: &SimulationWorld) -> Option<Look> {
-    let look = if world.hero.polymorph.is_some() {
+    let look = if world.hero.upolyd() {
         def_look(Some(hero_form(world)?), "monster")
     } else {
         let role = role_key(world.role_id?);

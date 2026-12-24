@@ -1,7 +1,7 @@
 use super::*;
 use nethacked_arena::ItemLocation;
 use nethacked_data::MonsterSpeciesId;
-use nethacked_types::{Locale, PolymorphForm};
+use nethacked_types::Locale;
 
 /// `form` is the polymorphed `(hp, max_hp)`; the player actor mirrors the
 /// current form as everywhere else in the sim.
@@ -10,13 +10,13 @@ fn world_with(form: Option<(i32, i32)>, base_hp: i32, base_max_hp: i32) -> Simul
     world.locale = Locale::En;
     world.hero.base_hp = base_hp;
     world.hero.base_max_hp = base_max_hp;
-    world.hero.polymorph = form.map(|(hp, max_hp)| PolymorphForm {
+    world.hero.end_form();
+    if let Some((hp, max_hp)) = form {
         // MonsterSpeciesId::GOBLIN: has eyes (S5 guard M1c).
-        monster_id: usize::from(MonsterSpeciesId::GOBLIN.0),
-        hp,
-        max_hp,
-        duration: 100,
-    });
+        let goblin = usize::from(MonsterSpeciesId::GOBLIN.0);
+        world.hero.set_form(goblin, max_hp, 100);
+        world.hero.mh = hp;
+    }
     world.hero.afflictions.transient.blinded = 0;
     let (hp, max_hp) = form.unwrap_or((base_hp, base_max_hp));
     let actor = world.arena.actors.get_mut(world.player_id).unwrap();

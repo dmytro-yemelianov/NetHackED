@@ -114,9 +114,10 @@ fn wizard_kit_fixed_items_are_cs() {
         let (_, it) = find(&w, K::SPE_FORCE_BOLT).expect("spellbook of force bolt");
         assert_eq!(it.buc, Buc::Blessed);
         assert!(w
-            .known_spells
+            .spells
+            .spl_book
             .iter()
-            .any(|(s, _)| *s == SpellKind::ForceBolt));
+            .any(|s| s.kind() == Some(SpellKind::ForceBolt)));
         assert_eq!(count(&w, ItemClass::Wand), 1);
         assert_eq!(count(&w, ItemClass::Ring), 2);
         assert_eq!(count(&w, ItemClass::Potion), 3);

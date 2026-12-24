@@ -96,6 +96,18 @@ pub const M6A_STEP_ACTIONS: &[&str] = &[
     "sit", "force", "loot", "tip", "quaff", "dip", "teleport", "overview", "annotate",
 ];
 
+/// M7a: the commands of magic, also in the schema enum. The item is `index`,
+/// the square `target`.
+pub const M7_STEP_ACTIONS: &[&str] = &[
+    "cast_at",
+    "turn",
+    "jump",
+    "spells",
+    "offer",
+    "engrave_with",
+    "break_wand",
+];
+
 /// The tools, scrolls, wands and doors, also in the schema enum: without
 /// `apply` and `read` a client that keeps to the schema cannot do the
 /// invocation. The item is `index`; the doors and `untrap` take a `direction`.
@@ -252,7 +264,7 @@ fn step_tool() -> Value {
             "properties": {
                 "action": {
                     "type": "string",
-                    "enum": STEP_ACTIONS.iter().chain(M3_STEP_ACTIONS).chain(M4_STEP_ACTIONS).chain(M5C_STEP_ACTIONS).chain(M6A_STEP_ACTIONS).chain(TOOL_STEP_ACTIONS).chain(crate::QUESTION_STEP_ACTIONS).collect::<Vec<_>>()
+                    "enum": STEP_ACTIONS.iter().chain(M3_STEP_ACTIONS).chain(M4_STEP_ACTIONS).chain(M5C_STEP_ACTIONS).chain(M6A_STEP_ACTIONS).chain(M7_STEP_ACTIONS).chain(TOOL_STEP_ACTIONS).chain(crate::QUESTION_STEP_ACTIONS).collect::<Vec<_>>()
                 },
                 "index": { "type": "integer" },
                 "direction": { "type": "string" },

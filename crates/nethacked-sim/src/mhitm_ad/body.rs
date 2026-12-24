@@ -31,7 +31,7 @@ impl SimulationWorld {
 
     /// C `Upolyd && touch_petrifies(youmonst.data)`.
     pub(crate) fn hero_touch_petrifies(&self) -> bool {
-        self.hero.polymorph.is_some() && self.youmonst_data().is_some_and(touch_petrifies)
+        self.hero.upolyd() && self.youmonst_data().is_some_and(touch_petrifies)
     }
 }
 

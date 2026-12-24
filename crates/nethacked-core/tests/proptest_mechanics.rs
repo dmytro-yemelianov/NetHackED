@@ -19,9 +19,9 @@ use nethacked_core::{
     return_to_leader_with_artifact, sell_price, step_luck_decay, step_ray, swap_displacement,
     tick_light_fuel, tick_prayer_timeout, to_hit_value, toggle_drawbridge, uncurse,
     weapon_damage_die, zap_hit, zap_wand, Alignment, ArtifactLocation, BagCheckItem, BagCheckKind,
-    BeamRay, BreathType, Buc, Combatant, Coord, DilutionState, DivineState, DonationOutcome,
-    DoorState, DrawbridgeState, DrawbridgeTransition, DungeonDepth, EnchantOutcome,
-    EncumbranceTier, Engraving, EngravingMedium, FormStats, GazeEffect, GazeType, HeroInteraction,
+    BeamRay, BreathType, Buc, Combatant, Coord, DilutionState, DonationOutcome, DoorState,
+    DrawbridgeState, DrawbridgeTransition, DungeonDepth, EnchantOutcome, EncumbranceTier,
+    Engraving, EngravingMedium, FormStats, GazeEffect, GazeType, HeroInteraction,
     HeroQuestEligibility, Intrinsics, LightSource, MetricState, PeaceMindedInput, PetFamily,
     PetGoal, PetSpeciesTier, PolyEntity, QuestProgress, QuestState, RechargeResult, SchedulerState,
     SpellKind, StepAction, StepResult, SurfaceOrientation, TacticalAction, TacticalContext, Tile,
@@ -1131,7 +1131,7 @@ proptest! {
     }
 
     #[test]
-    fn prop_prayer_cooldown_strictly_decreases(timeout in 1u32..500) {
+    fn prop_prayer_cooldown_strictly_decreases(timeout in 1i32..500) {
         let next_timeout = tick_prayer_timeout(timeout);
         prop_assert!(next_timeout < timeout);
     }
@@ -1147,13 +1147,8 @@ proptest! {
     ) {
         let aligns = [Alignment::Lawful, Alignment::Neutral, Alignment::Chaotic];
         let align = aligns[a_idx];
-        let state = DivineState {
-            favor: init_favor,
-            prayer_timeout: 0,
-            gift_count: 0,
-        };
-        let (new_state, _) = resolve_sacrifice(state, align, align, nutr);
-        prop_assert!(new_state.favor > init_favor);
+        let (favor, _, _) = resolve_sacrifice(init_favor, 0, align, align, nutr);
+        prop_assert!(favor > init_favor);
     }
 
     // -------------------------------------------------------------
@@ -1761,20 +1756,17 @@ proptest! {
         polymorphed in any::<bool>(),
         unchanging in any::<bool>(),
     ) {
-        use nethacked_types::{Hero, PolymorphForm};
+        use nethacked_types::Hero;
         use nethacked_core::polymorph::{apply_poly_damage, PolyDamageResult};
 
         let mut hero = Hero { mount: None,
             base_hp,
             base_max_hp: base_hp,
-            polymorph: polymorphed.then_some(PolymorphForm {
-                monster_id: 1,
-                hp: poly_hp,
-                max_hp: poly_hp,
-                duration: 100,
-            }),
-            lycanthropy: None, afflictions: Default::default(), skills: Default::default(),
+            ..Default::default()
         };
+        if polymorphed {
+            hero.set_form(1, poly_hp, 100);
+        }
 
         // Reference: (result, base_hp after, poly hp after)
         let n = damage.max(0);
@@ -1800,7 +1792,7 @@ proptest! {
         prop_assert_eq!(result, exp);
         prop_assert_eq!(hero.base_hp, exp_base);
         prop_assert_eq!(hero.base_max_hp, base_hp);
-        prop_assert_eq!(hero.polymorph.map(|p| p.hp), exp_poly);
+        prop_assert_eq!(hero.upolyd().then_some(hero.mh), exp_poly);
     }
 
     // -------------------------------------------------------------
@@ -1822,26 +1814,6 @@ proptest! {
         }
         let result = polypile_stack(&items, seed);
         prop_assert!(result.len() <= items.len());
-    }
-
-    // -------------------------------------------------------------
-    // Theorem: prop_cure_lycanthropy_restores_clean
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_cure_lycanthropy_restores_clean(
-        infected in any::<bool>(),
-    ) {
-        use nethacked_types::{Hero, LycanthropyState};
-        use nethacked_core::polymorph::cure_lycanthropy;
-        let mut hero = Hero { mount: None,
-            base_hp: 10,
-            base_max_hp: 10,
-            polymorph: None,
-            lycanthropy: if infected { Some(LycanthropyState { species: 2, turns_infected: 5 }) } else { None }, afflictions: Default::default(), skills: Default::default(),
-        };
-        let cured = cure_lycanthropy(&mut hero);
-        prop_assert_eq!(cured, infected);
-        prop_assert!(hero.lycanthropy.is_none());
     }
 
     // -------------------------------------------------------------
@@ -1902,13 +1874,11 @@ proptest! {
         let mut hero = Hero { mount: None,
             base_hp: 10,
             base_max_hp: 10,
-            polymorph: None,
-            lycanthropy: None,
             afflictions: AfflictionState {
                 petrification: Some(PetrificationState { turns_remaining: turns }),
                 ..Default::default()
             },
-            skills: Default::default(),
+            ..Default::default()
         };
 
         // The simulation's nh_timeout counts it down (C timeout.c), not
@@ -1940,13 +1910,11 @@ proptest! {
         let mut hero = Hero { mount: None,
             base_hp: 10,
             base_max_hp: 10,
-            polymorph: None,
-            lycanthropy: None,
             afflictions: AfflictionState {
                 sliming: Some(SlimingState { turns_remaining: turns }),
                 ..Default::default()
             },
-            skills: Default::default(),
+            ..Default::default()
         };
 
         // The simulation's nh_timeout counts it down (C timeout.c), not
@@ -2010,17 +1978,17 @@ proptest! {
 
 prop_compose! {
     fn arb_conduct_tracker()(
-        pacifist in any::<bool>(),
-        vegan in any::<bool>(),
-        vegetarian in any::<bool>(),
-        atheist in any::<bool>(),
-        illiterate in any::<bool>(),
-        genocideless in any::<bool>(),
-        polypileless in any::<bool>(),
-        wishless in any::<bool>(),
+        killer in 0u32..3,
+        unvegan in 0u32..3,
+        unvegetarian in 0u32..3,
+        gnostic in 0u32..3,
+        literate in 0u32..3,
+        genocides in 0u32..3,
+        polypiles in 0u32..3,
+        wishes in 0u32..3,
     ) -> nethacked_types::ConductTracker {
         nethacked_types::ConductTracker {
-            pacifist, vegan, vegetarian, atheist, illiterate, genocideless, polypileless, wishless, pets: 0
+            killer, unvegan, unvegetarian, gnostic, literate, genocides, polypiles, wishes, ..Default::default()
         }
     }
 }
@@ -2056,28 +2024,28 @@ proptest! {
     fn prop_conduct_irreversibility(tracker_base in arb_conduct_tracker()) {
         let mut t1 = tracker_base.clone();
         nethacked_core::conducts::record_kill(&mut t1);
-        if !tracker_base.pacifist { prop_assert_eq!(t1.pacifist, false); }
+        if !tracker_base.pacifist() { prop_assert!(!t1.pacifist()); }
 
         let mut t2 = tracker_base.clone();
         nethacked_core::conducts::record_eat_meat(&mut t2);
-        if !tracker_base.vegan { prop_assert_eq!(t2.vegan, false); }
-        if !tracker_base.vegetarian { prop_assert_eq!(t2.vegetarian, false); }
+        if !tracker_base.vegan() { prop_assert!(!t2.vegan()); }
+        if !tracker_base.vegetarian() { prop_assert!(!t2.vegetarian()); }
 
         let mut t3 = tracker_base.clone();
         nethacked_core::conducts::record_read(&mut t3);
-        if !tracker_base.illiterate { prop_assert_eq!(t3.illiterate, false); }
+        if !tracker_base.illiterate() { prop_assert!(!t3.illiterate()); }
 
         let mut t4 = tracker_base.clone();
         nethacked_core::conducts::record_altar_action(&mut t4);
-        if !tracker_base.atheist { prop_assert_eq!(t4.atheist, false); }
+        if !tracker_base.atheist() { prop_assert!(!t4.atheist()); }
 
         let mut t5 = tracker_base.clone();
         nethacked_core::conducts::record_wish(&mut t5);
-        if !tracker_base.wishless { prop_assert_eq!(t5.wishless, false); }
+        if !tracker_base.wishless() { prop_assert!(!t5.wishless()); }
 
         let mut t6 = tracker_base.clone();
         nethacked_core::conducts::record_polypile(&mut t6);
-        if !tracker_base.polypileless { prop_assert_eq!(t6.polypileless, false); }
+        if !tracker_base.polypileless() { prop_assert!(!t6.polypileless()); }
     }
 }
 

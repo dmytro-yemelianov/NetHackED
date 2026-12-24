@@ -229,7 +229,7 @@ impl SimulationWorld {
             MTrap::Caught | MTrap::Moved => {
                 // there's already been a trap message, reinforce it
                 self.abuse_dog(mon, events);
-                self.alignment_record = nethacked_core::adjalign(self.alignment_record, -3, lim);
+                self.adjalign_with(-3, lim);
             }
             MTrap::Killed => {
                 nethacked_core::conducts::record_kill(&mut self.conducts);

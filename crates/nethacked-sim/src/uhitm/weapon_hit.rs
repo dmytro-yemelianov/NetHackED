@@ -152,7 +152,7 @@ impl SimulationWorld {
         let Some(mid) = mid.filter(|m| self.backstabbable(*m)) else {
             return;
         };
-        if self.role_is(RoleId::Rogue) && self.hero.polymorph.is_none() && hand_to_hand {
+        if self.role_is(RoleId::Rogue) && !self.hero.upolyd() && hand_to_hand {
             let line =
                 Messages::strike_from_behind(&self.mon_nam(&self.arena.actors[mid]), self.locale);
             crate::world::say(events, &line);

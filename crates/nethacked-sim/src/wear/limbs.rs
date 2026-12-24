@@ -3,8 +3,9 @@
 //! `toggle_stealth`, `toggle_displacement` and `wielding_corpse`; polyself.c
 //! `float_vs_flight`; attrib.c `uchangealign` for the helm.
 
+use crate::gods::A_CURRENT;
 use nethacked_arena::ItemId;
-use nethacked_core::peace::{adjalign, alignlim};
+use nethacked_core::peace::alignlim;
 use nethacked_data::props::intrinsic::{FROMOUTSIDE, I_SPECIAL, TIMEOUT};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId, Prop, RoleId, WornMask};
 use nethacked_i18n::objnam::Cxn;
@@ -326,8 +327,7 @@ impl SimulationWorld {
                 self.adj_abon(uarmh, -spe);
             }
             Some(K::HELM_OF_OPPOSITE_ALIGNMENT) => {
-                let base = self.worn.takeoff.ualignbase.take();
-                let base = base.unwrap_or_else(|| self.hero_alignment());
+                let base = self.gods.ualignbase[A_CURRENT];
                 self.uchangealign_helm(base, false, events);
             }
             _ => {}
@@ -337,24 +337,21 @@ impl SimulationWorld {
     }
 
     /// C `uchangealign(newalign, A_CG_HELM_ON or A_CG_HELM_OFF)`.
-    // C: attrib.c uchangealign
+    // C: part of uchangealign (attrib.c)
     fn uchangealign_helm(&mut self, new: Alignment, on: bool, events: &mut Vec<GameEvent>) {
         let old = self.hero_alignment();
         self.divine_protection = 0;
-        if on {
-            self.worn.takeoff.ualignbase = Some(old);
-        }
         if let Some(hero) = self.arena.actors.get_mut(self.player_id) {
             hero.alignment = new;
         }
         let halluc = self.hallucination();
         if on {
             let lim = alignlim(self.scheduler.turn);
-            self.alignment_record = adjalign(self.alignment_record, -7, lim);
+            self.adjalign_with(-7, lim);
             say(events, Messages::helm_mind(true, halluc, self.locale));
             let xtime = self.rn1(2, 3) as u32;
             self.make_confused(xtime, false, events);
-            // C summon_furies when rn2(50) < u.ualign.abuse; abuse is not tracked and reads 0 (M8)
+            // not modelled: summon_furies when rn2(50) < u.ualign.abuse (M8)
             let _ = self.rn2(50);
         } else {
             say(events, Messages::helm_mind(false, halluc, self.locale));

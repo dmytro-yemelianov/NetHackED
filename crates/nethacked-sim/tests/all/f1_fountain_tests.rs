@@ -149,8 +149,8 @@ fn drink(base: &SimulationWorld, text: &str) -> (SimulationWorld, Vec<String>) {
 }
 
 const DIP: ActionAst = ActionAst::Dip {
-    item_index: 0,
-    into_water: None,
+    item_index: Some(0),
+    potion: None,
 };
 
 /// `tile` under a hero with one `kind` in her pack.

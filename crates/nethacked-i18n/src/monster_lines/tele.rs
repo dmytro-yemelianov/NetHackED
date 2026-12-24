@@ -94,7 +94,13 @@ impl Messages {
 
     /// C `dotele` (teleport.c): no teleportitis and no spell, or
     /// (`able`) teleportitis at too low a level.
-    pub fn cannot_teleport_at_will(able: bool, locale: Locale) -> &'static str {
+    pub fn cannot_teleport_at_will(able: bool, knows: bool, locale: Locale) -> &'static str {
+        if !able && knows {
+            return match locale {
+                Locale::En => "You can't cast that spell.",
+                Locale::Uk => "Ви не можете промовити це закляття.",
+            };
+        }
         match (locale, able) {
             (Locale::En, false) => "You don't know that spell.",
             (Locale::En, true) => "You are not able to teleport at will.",

@@ -251,10 +251,7 @@ fn a_teleported_monster_forgets_its_track() {
 fn a_steed_walks_first_down_and_up_again() {
     let mut w = room();
     let pony = pet(&mut w, M::PONY, at(HERO.0, HERO.1), 1201);
-    w.hero.mount = Some(MountState {
-        steed_id: pony,
-        saddle_equipped: true,
-    });
+    w.hero.mount = Some(MountState { steed_id: pony });
     mon(&mut w, M::HILL_ORC, at(28, 14), 1202);
     descend(&mut w);
     assert_eq!(w.fmon().first(), Some(&pony), "first on the new level");

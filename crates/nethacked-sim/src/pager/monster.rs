@@ -146,7 +146,7 @@ impl SimulationWorld {
             return None;
         }
         let def = self.ruleset.monster_for_actor(&self.arena.actors[mon]);
-        let sticky = self.hero.polymorph.is_some() && self.youmonst_data().is_some_and(sticks);
+        let sticky = self.hero.upolyd() && self.youmonst_data().is_some_and(sticks);
         Some(match self.plight.uswallow {
             true if def.is_some_and(digests) => Held::Swallowing,
             true => Held::Engulfing,

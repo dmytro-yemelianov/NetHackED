@@ -90,6 +90,10 @@ pub(super) fn function_of_kind(k: ObjectTimerKind) -> i64 {
         ObjectTimerKind::RotCorpse => 1,
         ObjectTimerKind::ReviveMonster => 2,
         ObjectTimerKind::ZombifyMon => 3,
+        ObjectTimerKind::BurnObject => 4,
+        ObjectTimerKind::HatchEgg => HATCH_EGG,
+        ObjectTimerKind::FigTransform => 6,
+        ObjectTimerKind::ShrinkGlob => 7,
         ObjectTimerKind::MeltIceAway => 8,
     }
 }

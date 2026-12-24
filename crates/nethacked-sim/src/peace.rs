@@ -27,6 +27,7 @@ pub(crate) fn peace_input(
     hero_race: RaceId,
     hero_align_record: i32,
     hero_has_amulet: bool,
+    abuse: u32,
 ) -> PeaceMindedInput {
     PeaceMindedInput {
         always_peaceful: arch.peaceful_by_default,
@@ -34,8 +35,7 @@ pub(crate) fn peace_input(
         leader_or_guardian: matches!(arch.msound, MonsterSound::Leader | MonsterSound::Guardian),
         nemesis: arch.msound == MonsterSound::Nemesis,
         is_erinys: arch.id == Some(MonsterSpeciesId::ERINYS),
-        // not modelled: `u.ualign.abuse` is not tracked, so it reads 0 (unscheduled)
-        hero_align_abuse: 0,
+        hero_align_abuse: i32::try_from(abuse).unwrap_or(i32::MAX),
         race_peaceful: race_peaceful(hero_race, arch.m2_race),
         race_hostile: race_hostile(hero_race, arch.m2_race),
         monster_alignment: i32::from(arch.maligntyp),
@@ -75,6 +75,7 @@ impl SimulationWorld {
             self.hero_race,
             self.alignment_record,
             self.hero_has_amulet(),
+            self.gods.ualign_abuse,
         );
         peace_minded(&input, |n| self.rn2(n))
     }
@@ -120,6 +121,7 @@ mod tests {
             w.hero_race,
             w.alignment_record,
             false,
+            0,
         );
         let mut draws = Vec::new();
         let peaceful = peace_minded(&input, |n| {

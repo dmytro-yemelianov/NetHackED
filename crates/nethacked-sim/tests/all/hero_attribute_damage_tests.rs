@@ -220,12 +220,7 @@ fn polymorphed_hero_does_not_receive_stored_strength_damage() {
     // Unskilled bare hands: no skill bonus either (weapon.c:1698).
     let skills = &mut world.hero.skills.skills;
     skills.insert(Skill::BareHanded, SkillLevel::Unskilled);
-    world.hero.polymorph = Some(nethacked_types::PolymorphForm {
-        monster_id: 1,
-        hp: 20,
-        max_hp: 20,
-        duration: 100,
-    });
+    world.hero.set_form(1, 20, 100);
     // a sure hit as against armor class 30: `find_mac` reads the species' (F1)
     let species = world.ruleset.monster_for_actor(&world.arena.actors[target]);
     world.progress.uhitinc = 30 - species.map_or(0, |d| d.ac);

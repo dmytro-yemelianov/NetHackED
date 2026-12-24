@@ -57,10 +57,10 @@ impl SimulationWorld {
         }
         let uhpmax = self.uhp().1;
         self.set_uhp(uhpmax.min(givehp), uhpmax);
-        if let Some(poly) = &mut self.hero.polymorph {
+        if self.hero.upolyd() {
             // Unchanging, or death which bypasses losing hit points
-            poly.hp = poly.max_hp.min(givehp);
-            let mh = poly.hp.max(0) as u32;
+            self.hero.mh = self.hero.mhmax.min(givehp);
+            let mh = self.hero.mh.max(0) as u32;
             self.arena.actors[self.player_id].hp = mh;
         }
         if self.player_nutrition < 500 || how == EndHow::Choking {
@@ -97,7 +97,7 @@ impl SimulationWorld {
             return;
         }
         let view = self.monster_view(stuck);
-        let line = match self.hero.polymorph.is_some() && self.youmonst_data().is_some_and(sticks) {
+        let line = match self.hero.upolyd() && self.youmonst_data().is_some_and(sticks) {
             true => Messages::you_release(&view, self.locale),
             false => Messages::savelife_releases_you(&view, self.locale),
         };

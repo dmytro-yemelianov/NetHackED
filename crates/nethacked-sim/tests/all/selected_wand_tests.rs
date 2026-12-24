@@ -955,7 +955,7 @@ mod p1_pre {
     /// HP, Wis 10, AEXE 0; RNG reseeded after setup.
     fn shop_world() -> (SimulationWorld, ActorId) {
         let mut w = identity_world(identity_rules());
-        w.hero.polymorph = None;
+        w.hero.end_form();
         w.hero.base_hp = 1000;
         w.hero.base_max_hp = 1000;
         w.progress.attr_base[A_WIS] = 10;

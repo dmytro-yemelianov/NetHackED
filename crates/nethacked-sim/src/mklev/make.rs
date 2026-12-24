@@ -18,12 +18,12 @@ pub(crate) const DUST: i32 = 1;
 const N_ENGRAVE: u32 = 6;
 
 /// The engine's medium of C's `engr_type`.
-// not modelled: an engraving in blood (ENGR_BLOOD) (M7)
 fn engr_medium(e_type: i32) -> EngravingMedium {
     match e_type {
         2 => EngravingMedium::Carved,
         3 => EngravingMedium::Burned,
         4 => EngravingMedium::Marked,
+        5 => EngravingMedium::Blood,
         6 => EngravingMedium::Headstone,
         _ => EngravingMedium::Dust,
     }
@@ -189,16 +189,8 @@ impl SimulationWorld {
 
     /// C `make_engr_at(x, y, s, pristine_s, e_time, e_type)`: engraving `s` at `at` in place
     /// of the one there; of a kind by chance for `e_type` 0.
-    // not modelled: the pristine text and the time of an engraving (M7)
     // C: engrave.c make_engr_at
-    pub fn make_engr_at(
-        &mut self,
-        at: Coord,
-        s: &str,
-        _pristine_s: &str,
-        _e_time: i64,
-        e_type: i32,
-    ) {
+    pub fn make_engr_at(&mut self, at: Coord, s: &str, pristine_s: &str, e_time: i64, e_type: i32) {
         if s == "Elbereth" && !self.in_mklev {
             self.exercise(Attr::Wis, true, &mut Vec::new());
         }
@@ -207,6 +199,10 @@ impl SimulationWorld {
             false => self.rnd(N_ENGRAVE - 1) as i32,
         };
         let mut engraving = Engraving::new(s, engr_medium(e_type));
+        if !pristine_s.is_empty() {
+            engraving.pristine_text = pristine_s.into();
+        }
+        engraving.engr_time = e_time;
         // an old-style Elbereth, that deters monsters when any objects are present
         engraving.guardobjects = s == "Elbereth" && self.in_mklev;
         self.level.set_engraving(at, engraving);

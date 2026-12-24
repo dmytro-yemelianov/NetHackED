@@ -34,7 +34,7 @@ pub struct FeatureQuestion {
 
 /// C `QBUFSZ - sizeof "What do you want to dip into? [...] "`: the room for
 /// the object in the question.
-// C: potion.c dodip
+// C: part of dodip (potion.c)
 const OBJECT_LIMIT: usize =
     128 - (" What do you want to dip into? [abdeghjkmnpqstvwyzBCEFHIKLNOQRTUWXZ#-# or ?*] ".len());
 
@@ -110,7 +110,7 @@ impl SimulationWorld {
     /// of index `item_index` into where she stands.
     // not modelled: inaccessible_equipment (M7); her hands, `-` in dip_ok and
     // dip_hands_ok, which no action names (M7)
-    // C: potion.c dodip
+    // C: part of dodip (potion.c)
     pub(crate) fn dodip_here(
         &mut self,
         item_index: usize,
@@ -149,7 +149,8 @@ impl SimulationWorld {
     }
 
     /// The answer: yes takes a move, no leads to the potion.
-    // C: potion.c dodrink, dodip
+    // C: potion.c dodrink
+    // C: part of dodip (potion.c)
     pub(crate) fn answer_feature(&mut self, reply: Reply) -> Vec<GameEvent> {
         let mut events = Vec::new();
         let Some(PendingQuestion::Feature(q)) = self.pending.take() else {

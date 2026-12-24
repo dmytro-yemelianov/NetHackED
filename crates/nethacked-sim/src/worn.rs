@@ -15,6 +15,7 @@ use crate::props::HeroProps;
 use crate::world::SimulationWorld;
 
 mod ac;
+mod access;
 mod artifact;
 mod slot;
 mod takeoff;
@@ -27,6 +28,10 @@ pub(crate) use takeoff::Takeoff;
 #[serde(default)]
 pub struct Worn {
     pub(crate) uarm: Option<ItemId>,
+    /// C `uskin`: dragon scales merged into a polymorphed hero's skin; no
+    /// slot of `worn[]`, so they confer nothing through `setworn`.
+    // C: decl.h:96
+    pub(crate) uskin: Option<ItemId>,
     pub(crate) uarmc: Option<ItemId>,
     pub(crate) uarmh: Option<ItemId>,
     pub(crate) uarms: Option<ItemId>,
@@ -40,6 +45,9 @@ pub struct Worn {
     pub(crate) uquiver: Option<ItemId>,
     pub(crate) uamul: Option<ItemId>,
     pub(crate) ublindf: Option<ItemId>,
+    /// C `uball` (`W_BALL`) and `uchain` (`W_CHAIN`): the punished hero's.
+    pub(crate) uball: Option<ItemId>,
+    pub(crate) uchain: Option<ItemId>,
     /// C `u.twoweap`.
     pub(crate) twoweap: bool,
     /// The armor whose `oc_delay` runs (C `afternmv` set to `Armor_on`,
@@ -50,7 +58,7 @@ pub struct Worn {
 }
 
 /// C `worn[]`'s masks, in its order.
-const SLOTS: [WornMask; 14] = [
+const SLOTS: [WornMask; 16] = [
     WornMask::W_ARM,
     WornMask::W_ARMC,
     WornMask::W_ARMH,
@@ -65,11 +73,18 @@ const SLOTS: [WornMask; 14] = [
     WornMask::W_QUIVER,
     WornMask::W_AMUL,
     WornMask::W_TOOL,
+    WornMask::W_BALL,
+    WornMask::W_CHAIN,
 ];
 
 /// Every slot of `worn[]`: `setworn(None, ALL_WORN)` empties them all.
-pub const ALL_WORN: WornMask =
-    WornMask(WornMask::W_ARMOR.0 | WornMask::W_WEAPONS.0 | WornMask::W_ACCESSORY.0);
+pub const ALL_WORN: WornMask = WornMask(
+    WornMask::W_ARMOR.0
+        | WornMask::W_WEAPONS.0
+        | WornMask::W_ACCESSORY.0
+        | WornMask::W_BALL.0
+        | WornMask::W_CHAIN.0,
+);
 
 /// The `W_ARM*` mask of an armor category (C `oc_armcat` to `wearslot`).
 pub fn armor_mask(slot: ArmorSlot) -> WornMask {
@@ -102,6 +117,8 @@ impl Worn {
             WornMask::W_QUIVER => self.uquiver,
             WornMask::W_AMUL => self.uamul,
             WornMask::W_TOOL => self.ublindf,
+            WornMask::W_BALL => self.uball,
+            WornMask::W_CHAIN => self.uchain,
             _ => None,
         }
     }
@@ -121,6 +138,8 @@ impl Worn {
             WornMask::W_SWAPWEP => &mut self.uswapwep,
             WornMask::W_QUIVER => &mut self.uquiver,
             WornMask::W_AMUL => &mut self.uamul,
+            WornMask::W_BALL => &mut self.uball,
+            WornMask::W_CHAIN => &mut self.uchain,
             _ => &mut self.ublindf,
         }
     }
@@ -302,191 +321,5 @@ impl WornParts<'_> {
         }
         // not modelled: iflags.tux_penalty (M7); disp.botl, update_inventory (M3); recalc_telepat_range (M7)
         lost
-    }
-}
-
-impl SimulationWorld {
-    /// The hero's worn and wielded things.
-    pub fn worn(&self) -> &Worn {
-        &self.worn
-    }
-
-    pub(crate) fn worn_parts(&mut self) -> WornParts<'_> {
-        WornParts {
-            worn: &mut self.worn,
-            props: &mut self.hero_props,
-            items: &self.arena.items,
-            rules: &self.ruleset,
-            wizard: self.role_id == Some(RoleId::Wizard),
-        }
-    }
-
-    /// C `setworn(obj, mask)`; `setworn(None, ALL_WORN)` empties every slot.
-    // C: worn.c setworn
-    pub fn setworn(&mut self, obj: Option<ItemId>, mask: WornMask) {
-        // not modelled: (mask & (W_ARM | I_SPECIAL)) restoring uskin, a polymorphed dragon's scales (M7)
-        for wp in SLOTS.into_iter().filter(|wp| wp.intersects(mask)) {
-            // monstunseesu_prop(p) after the whole removal: only w_blocks and
-            // cancel_doff come between in C, and they change no sight
-            if let Some(p) = self.worn_parts().unwear_slot(wp, mask) {
-                self.monstunseesu_prop(p);
-            }
-            self.worn_parts().wear_slot(obj, wp, mask);
-        }
-        // not modelled: u.uroleplay.nudist (M8); iflags.tux_penalty, a Monk's spell armor (M7)
-        // not modelled: disp.botl and update_inventory, frontends draw every step (M3)
-        // not modelled: recalc_telepat_range (M7)
-        self.apply_cancel_don();
-    }
-
-    /// C `setnotworn(obj)`.
-    // C: worn.c setnotworn
-    pub fn setnotworn(&mut self, obj: ItemId) {
-        for p in self.worn_parts().setnotworn(obj) {
-            self.monstunseesu_prop(p);
-        }
-        self.apply_cancel_don();
-    }
-
-    /// C `obj->owornmask`.
-    pub fn owornmask(&self, id: ItemId) -> WornMask {
-        self.worn.owornmask(id)
-    }
-
-    /// C `uwep`: the wielded weapon, if any.
-    pub fn uwep(&self) -> Option<ItemId> {
-        self.worn.uwep
-    }
-
-    /// Wields `obj`: C `setuwep`'s `setworn(obj, W_WEP)`.
-    // C: wield.c setuwep
-    pub fn set_uwep(&mut self, obj: Option<ItemId>) {
-        self.setworn(obj, WornMask::W_WEP);
-    }
-
-    /// C `uquiver`: the readied missiles or ammunition, if any.
-    pub fn uquiver(&self) -> Option<ItemId> {
-        self.worn.uquiver
-    }
-
-    /// Sets the quiver.
-    // C: wield.c setuqwep
-    pub fn set_uquiver(&mut self, obj: Option<ItemId>) {
-        self.setworn(obj, WornMask::W_QUIVER);
-    }
-
-    /// C `uswapwep`: the alternate weapon, if any.
-    pub fn uswapwep(&self) -> Option<ItemId> {
-        self.worn.uswapwep
-    }
-
-    /// Sets the alternate weapon.
-    // C: wield.c setuswapwep
-    pub fn set_uswapwep(&mut self, obj: Option<ItemId>) {
-        self.setworn(obj, WornMask::W_SWAPWEP);
-    }
-
-    /// The armor worn in `slot` (C `uarm`, `uarmc`, ..).
-    pub fn worn_in(&self, slot: ArmorSlot) -> Option<ItemId> {
-        self.worn.worn_in(slot)
-    }
-
-    /// C `uamul`.
-    pub fn uamul(&self) -> Option<ItemId> {
-        self.worn.uamul
-    }
-
-    /// The armor being put on or taken off.
-    pub fn dressing(&self) -> Option<&Dressing> {
-        self.worn.dressing()
-    }
-
-    /// Stages the dressing as C's `accessory_or_armor_on` or `armoroff`
-    /// leave it (`afternmv`, `nomul(-turns_left)`, `multi_reason` and
-    /// `nomovemsg`), without its messages or AC; `None` is `cancel_don`.
-    /// For tests and tools.
-    pub fn set_dressing(&mut self, dressing: Option<Dressing>) {
-        match dressing {
-            Some(d) => self.start_dressing(d.item, d.putting_on, d.turns_left),
-            None if self.worn.dressing.is_some() => {
-                self.worn.cancel_don();
-                self.apply_cancel_don();
-            }
-            None => {}
-        }
-    }
-
-    /// C `set_twoweap(on_off)`.
-    // C: wield.c set_twoweap
-    pub fn set_twoweap(&mut self, on_off: bool) {
-        self.worn.set_twoweap(on_off);
-    }
-
-    /// C `bimanual(obj)`: a two-handed weapon or weapon-tool.
-    pub fn bimanual(&self, obj: Option<ItemId>) -> bool {
-        let item = obj.and_then(|id| self.arena.items.get(id));
-        let def = item.and_then(|i| resolve_item_def(i, &self.ruleset));
-        def.is_some_and(ItemDef::bimanual)
-    }
-
-    /// C `welded(obj)` for a command the hero tries: a weld that stops it
-    /// makes the curse known.
-    // C: wield.c welded
-    pub(crate) fn welded_learn(&mut self, obj: Option<ItemId>) -> bool {
-        let welds = self.welded(obj);
-        if let Some(id) = obj.filter(|_| welds) {
-            self.set_bknown(id, true);
-        }
-        welds
-    }
-
-    /// C `welded(obj)`'s answer alone, for queries: the wielded `obj` is
-    /// cursed and welds (C `will_weld`). `Self::welded_learn` also sets
-    /// `bknown`.
-    // C: wield.c welded
-    pub fn welded(&self, obj: Option<ItemId>) -> bool {
-        let Some(id) = obj.filter(|id| Some(*id) == self.worn.uwep) else {
-            return false;
-        };
-        let Some(item) = self.arena.items.get(id) else {
-            return false;
-        };
-        // C will_weld (wield.c:68) and erodeable_wep (wield.c:63)
-        let def = resolve_item_def(item, &self.ruleset);
-        let otyp = def.and_then(|d| d.id);
-        let erodeable = item.class == ItemClass::Weapon
-            || is_weptool(item, def)
-            || matches!(otyp, Some(K::HEAVY_IRON_BALL | K::IRON_CHAIN));
-        item.buc == nethacked_types::Buc::Cursed && (erodeable || otyp == Some(K::TIN_OPENER))
-    }
-
-    /// Takes a vanished item out of its slot, and a worn accessory or armor
-    /// that left the hero's inventory or no longer fits its slot (C
-    /// `setnotworn`, which C's `freeinv` paths call first); drops a dressing
-    /// with no helplessness left to run it.
-    pub(crate) fn reconcile_worn(&mut self) {
-        self.apply_cancel_don();
-        let player = self.player_id;
-        let gone = |w: &Self, mask: WornMask, id: ItemId| {
-            let Some(item) = w.arena.items.get(id) else {
-                return true;
-            };
-            if mask.intersects(WornMask::W_WEAPONS) {
-                // The weapon slots leave through their own drop paths.
-                return false;
-            }
-            item.location != ItemLocation::CarriedBy(player) || !w.wearslot(id).intersects(mask)
-        };
-        let stale: Vec<ItemId> = SLOTS
-            .iter()
-            .filter_map(|m| self.worn.slot(*m).filter(|id| gone(self, *m, *id)))
-            .collect();
-        for id in stale {
-            self.setnotworn(id);
-        }
-        // An `afternmv` outlives its helplessness only when staged so.
-        if self.hero.afflictions.transient.helpless == 0 {
-            self.worn.dressing = None;
-        }
     }
 }

@@ -4,7 +4,7 @@ use nethacked_arena::ItemLocation;
 use nethacked_data::{create_item_record, create_monster_record};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_sim::oracle::{load, replay_turns, DiffKind, Trace, TraceEvent};
-use nethacked_sim::{ActionAst, GameEvent, SpellKind, Tile, WornMask};
+use nethacked_sim::{ActionAst, GameEvent, Tile, WornMask};
 use nethacked_types::{Buc, Coord, Direction};
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
@@ -146,7 +146,11 @@ fn a_force_bolt_breaks_the_raised_bridge() {
     let mut w = hero();
     let span = Coord::new_unchecked(NEXT.x + 1, NEXT.y);
     let gate = drawbridge(&mut w, span, false);
-    w.known_spells.push((SpellKind::ForceBolt, 20_000));
+    w.spells.spl_book.push(nethacked_sim::spell::Spell {
+        sp_id: nethacked_data::ItemKindId::SPE_FORCE_BOLT,
+        sp_lev: 1,
+        sp_know: 20_000,
+    });
     (w.player_pw, w.player_max_pw) = (100, 100);
     for _ in 0..50 {
         w.step_player_action(ActionAst::Cast {

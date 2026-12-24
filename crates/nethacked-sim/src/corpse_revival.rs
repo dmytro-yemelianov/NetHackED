@@ -88,13 +88,17 @@ impl SimulationWorld {
         self.revive_mon(id, events);
     }
 
-    /// C `revive(corpse, FALSE)`: the creature of the corpse `id` lives
+    /// C `revive(corpse, by_hero)`: the creature of the corpse `id` lives
     /// again, where the corpse is or next to it, and the corpse is gone.
-    // not modelled: a corpse that the hero revives, `by_hero` (undead turning,
-    // a prayer): its glow, "A corpse is resuscitated.", the shopkeeper's
-    // `stolen_value` for it (M7)
+    // not modelled: the `by_hero` block (its glow, "A corpse is resuscitated.",
+    // the shopkeeper's `stolen_value`); every caller passes false (W1)
     // C: zap.c revive
-    pub(crate) fn revive(&mut self, id: ItemId, events: &mut Vec<GameEvent>) -> Option<ActorId> {
+    pub(crate) fn revive(
+        &mut self,
+        id: ItemId,
+        _by_hero: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> Option<ActorId> {
         let mut at = self.revival_place(id)?;
         let rules = Arc::clone(&self.ruleset);
         let item = self.arena.items[id].clone();

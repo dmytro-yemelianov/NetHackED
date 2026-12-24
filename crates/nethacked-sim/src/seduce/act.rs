@@ -3,7 +3,7 @@
 //! fee, and the seducer leaves.
 
 use nethacked_arena::ActorId;
-use nethacked_core::{adjalign, alignlim};
+use nethacked_core::alignlim;
 use nethacked_data::MonsterSpeciesId as M;
 use nethacked_i18n::monnam::{monnam_cap, noit_mon_nam, noit_monnam_cap, pronoun_gender};
 use nethacked_i18n::{Messages, NightLine};
@@ -50,7 +50,7 @@ impl SimulationWorld {
         }
         if self.hero_alignment() == Alignment::Chaotic {
             let lim = alignlim(self.scheduler.turn);
-            self.alignment_record = adjalign(self.alignment_record, 1, lim);
+            self.adjalign_with(1, lim);
         }
         // by this point you have discovered mon's identity, blind or not...
         let who = noit_mon_nam(&self.monster_view(mon), self.locale);
@@ -159,7 +159,7 @@ impl SimulationWorld {
                 say(events, line(self, NightLine::RestoredToHealth));
                 let (_, max) = self.uhp();
                 self.set_uhp(max, max);
-                if self.hero.polymorph.is_some() {
+                if self.hero.upolyd() {
                     if let Some(p) = self.arena.actors.get_mut(self.player_id) {
                         p.hp = p.max_hp; // u.mh = u.mhmax
                     }
@@ -181,7 +181,7 @@ impl SimulationWorld {
         } else if (self.rn2(20) as i32) < self.acurr(Attr::Cha) {
             let him = pronoun_gender(&view, true).him(self.locale);
             say(events, &Messages::demands_pay(&who, him, self.locale));
-        } else if self.hero.polymorph.is_some()
+        } else if self.hero.upolyd()
             && self
                 .youmonst_data()
                 .is_some_and(|d| d.id == Some(M::LEPRECHAUN))

@@ -54,6 +54,11 @@ pub struct ObjState {
     pub age: i64,
     /// C `oeaten`: the nutrition left of a partly eaten food.
     pub oeaten: u32,
+    /// C `spestudied` (obj.h:169, `usecount` of a spellbook): the times it
+    /// has been studied.
+    pub spestudied: u32,
+    /// C `bypass` (obj.h:144): `bhito` skips it.
+    pub bypass: bool,
     /// C `odiluted`: a diluted potion.
     pub odiluted: bool,
     /// C `obroken`: a broken lock or box.
@@ -142,6 +147,8 @@ impl Default for ObjState {
             nomerge: false,
             age: 0,
             oeaten: 0,
+            spestudied: 0,
+            bypass: false,
             odiluted: false,
             obroken: false,
             lamplit: false,

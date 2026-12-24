@@ -2,6 +2,14 @@
 
 use super::*;
 
+/// The alignment record the role starts with.
+fn initial_record(ruleset: &Ruleset, config: &CharacterConfig) -> i32 {
+    ruleset
+        .role(config.role)
+        .map(|r| r.initial_alignment_record)
+        .unwrap_or(INITIAL_ALIGNMENT_RECORD)
+}
+
 impl SimulationWorld {
     /// Initialize a new deterministic simulation world with a custom character configuration and ruleset.
     pub fn new_with_character_and_ruleset(
@@ -14,10 +22,7 @@ impl SimulationWorld {
         let mut arena = EntityArena::new();
         let player_id = ruleset.spawn_player_character(&config, level.stairs_up, &mut arena);
 
-        let init_align = ruleset
-            .role(config.role)
-            .map(|r| r.initial_alignment_record)
-            .unwrap_or(INITIAL_ALIGNMENT_RECORD);
+        let init_align = initial_record(&ruleset, &config);
         let objects = crate::obj_classes::ObjClasses::new(&ruleset);
         let mut sim = Self {
             ruleset,
@@ -35,8 +40,10 @@ impl SimulationWorld {
             player_nutrition: 900,
             player_pw: 0,
             player_max_pw: 0,
-            known_spells: Vec::new(),
-            divine_state: nethacked_types::DivineState::default(),
+            spells: Default::default(),
+            ball_chain: Default::default(),
+            zapping: Default::default(),
+            gods: crate::gods::HeroGods::aligned(config.alignment),
             divine_protection: 0,
             priest_cheapskate: 0,
             player_luck: 0,
@@ -96,9 +103,21 @@ impl SimulationWorld {
         sim
     }
 
+    /// C `u_init_misc`: `u.umonnum = u.umonster = gu.urole.mnum`.
+    // C: u_init.c:991
+    fn init_umonster(&mut self) {
+        let role = self.role_id;
+        let def = role.and_then(|r| self.ruleset.original_monster_for_role(r));
+        if let Some(mnum) = def.and_then(|d| d.id) {
+            let mnum = usize::from(mnum.0);
+            (self.hero.umonster, self.hero.umonnum) = (mnum, mnum);
+        }
+    }
+
     /// What follows the empty world: the first level, the pet and the hero's things.
     // C: allmain.c newgame
     fn newgame(&mut self, player_id: ActorId, config: &CharacterConfig) {
+        self.init_umonster();
         self.newgame_level(player_id);
         self.scheduler.turn = 0; // C's moves until u_init_role (u_init.c:645)
         self.makedog(config.pettype, &mut Vec::new()); // C allmain.c:814

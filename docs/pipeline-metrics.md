@@ -659,3 +659,32 @@ At list prices, by `pipeline_metrics.py`, from 2026-12-23T16:11:55 (the time of 
 - **The final review's findings are GR25-1 to GR25-10, and a probe after it found GR25-11.** Ten of the eleven are fixed. GR25-10, bones that bring back a quest artifact, is open for M8.
 - **By model, the total is Opus 39.5, Sonnet 13.0 and Haiku under 0.1.**
 - **The total is $52.5 for 15 agents and 690.7 active minutes.** It is a floor, because the orchestrator's row was still growing. This page's own agent is left out.
+
+## M6c and the handbook, to v0.13.0 (2026-12-24)
+
+At list prices, by `pipeline_metrics.py --since 2026-12-23T22:25 --by-model`, from 22:25 UTC on 2026-12-23, where the window of the M6b section ends, to 09:15 UTC on 2026-12-24, when the first agent of M7 began. The M7 agents and the agent that wrote this section are left out. The script cannot cut a row by time, so the orchestrator's row is cut at 09:15 UTC in a copy of its transcript; the whole row, as the script reports it, is in the note.
+
+| Group | Agents | Dollars | Active minutes | Note |
+|---|---:|---:|---:|---|
+| Chore: M6b's last metrics (Haiku) | 1 | under 0.1 | 4.1 | started at 22:25 UTC, the window's start; kept, since the exclusions do not name it |
+| Plan review of M6c (Opus) | 4 | 3.7 | 11.9 | two finders and two refuters, of the endgame and the world |
+| Plan review of the handbook, h1 (Opus) | 2 | 1.4 | 3.7 | a finder and a refuter |
+| Endgame state and oracle scenes (Sonnet) | 2 | 5.2 | 76.5 | Sim X1 and Oracle O1 on the endgame, started before M7; the M7 agents with the same names are left out |
+| Handbook base, pages and calculator (Sonnet) | 4 | 8.2 | 163.9 | Book D1, Bookpage P1, Book D3 and Book P2 |
+| Batches of cards (Opus) | 5 | 41.3 | 317.0 | Planes W1, End R1, Bridge B1, Music U1 and End E1 |
+| Gate 1 review, find and verify (Opus) | 8 | 10.0 | 25.0 | GR26: the end, the handbook, the bridge and the planes |
+| Fixes (Sonnet and Opus) | 4 | 10.2 | 113.3 | Surface F1, Markers Q1, Handbook repairs H2 and Cleanup Z1 |
+| Final review, find and verify (Opus) | 5 | 6.3 | 12.2 | GR27: the surface, the way and the engine |
+| Repairs Y1 and Y2 | 2 | 5.5 | 38.7 | charging (Opus) and corpses (Sonnet), the GR27 findings |
+| The orchestrator | 1 | 26.6 | 324.4 | cut at 09:15 UTC; the whole row, uncut, is 350.6 minutes and $32.7 |
+| Total | 38 | 118.4 | 1090.7 | the script's total line reads $119 |
+
+- **The release check passed.** The check-all run at 1b2f81c1fb25 passed 75 of 75 steps, and 4,724 Rust tests passed, 0 failed, 3 ignored, in 160 test runs. At the M6b release the count was 4,600.
+- **The tag v0.13.0 is on 9fa47842, the merge of PR #70, at 07:35 UTC.** The web build of that merge was made at 07:37 UTC.
+- **The page-flow tests, the web smoke and the handbook smoke passed.** The node page-flow tests of step 75 ran 169 tests, with 169 passed and 0 failed. The web smoke has 113 ok steps and 0 page errors; the handbook smoke has 19 ok steps, and all steps passed.
+- **The wasm of the release build is 10,200,594 bytes, and the view's wasm is 994,108 bytes.** Both are in `deploy/cloudflare/dist`.
+- **The reviews found 17 things, and all 17 are fixed.** GR26, the gate 1 review of M6c, has 13 rows: 8 fixed by Q1 and 5 by H2, with 7 medium and 6 low, and 5 marked in part. GR27, the final review, has 4: 3 medium and 1 low, fixed by Y1 and Y2.
+- **Parity is 185 present, 270 partial, 86 missing and 2 unsure, of 543 rows.** The M6b section had 177 present and 94 missing, so against that section the difference is 8 rows on each side.
+- **By model, the rows of the cut run come to Opus $100, Sonnet $18 and Haiku under 0.1.**
+- **Not measured: the orchestrator's share of M6c alone.** The cut at 09:15 UTC is the start of M7's first agent. Orchestrator work for M7 before that moment, and any M6c work after it, is in the wrong group. The orchestrator's model is blank in the table, so its share of the by-model line cannot be read off.
+- **Not measured: the wasm against the M6b figure.** The M6b section does not say which file it measured, so no comparison is made.

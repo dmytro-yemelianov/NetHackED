@@ -59,7 +59,7 @@ impl SimulationWorld {
         if x == 0 {
             return 0;
         }
-        let luck = self.player_luck;
+        let luck = self.luck();
         let mut adjustment = luck;
         if x <= 15 {
             adjustment = (luck.abs() + 1) / 3 * luck.signum();

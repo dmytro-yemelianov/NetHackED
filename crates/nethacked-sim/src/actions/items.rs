@@ -37,6 +37,42 @@ impl SimulationWorld {
         }
     }
 
+    /// The dip of a named object or of her hands (`item_index` `None`) into a
+    /// carried potion or, with no potion, what is underfoot.
+    // not ported: potion_dip but for water, and dipping her hands (Q1)
+    // C: part of potion.c dodip
+    pub(crate) fn dodip(
+        &mut self,
+        item_index: Option<usize>,
+        potion: Option<usize>,
+        menu: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let Some(item_index) = item_index else {
+            return;
+        };
+        let Some(potion) = potion else {
+            return self.dodip_here(item_index, menu, events);
+        };
+        if let Some(water) = self.water_of(potion) {
+            events.extend(self.handle_dip(item_index, water));
+        }
+    }
+
+    /// The water the carried potion at `index` holds, if it is water.
+    fn water_of(&self, index: usize) -> Option<WaterType> {
+        let id = *self.invent().get(index)?;
+        if self.otyp(id) != Some(K::POT_WATER) {
+            return None;
+        }
+        Some(match self.arena.items[id].buc {
+            Buc::Blessed => WaterType::Holy,
+            Buc::Cursed => WaterType::Unholy,
+            Buc::Uncursed => WaterType::Plain,
+        })
+    }
+
+    // not ported: H2Opotion_dip's useup of the potion (Q1)
     pub(crate) fn handle_dip(
         &mut self,
         item_index: usize,
@@ -113,21 +149,7 @@ impl SimulationWorld {
                         // C polymon sets only u.mh; keep the actor's HP as the base form.
                         // not modelled: `egg_type_from_parent`, `selftouch`, `set_utrap`,
                         // `reset_utrap`, `buried_ball_to_freedom` (M7)
-                        if let Some(p) = self.arena.actors.get(self.player_id) {
-                            if self.hero.polymorph.is_none() {
-                                Self::sync_hero_form_from_actor(&mut self.hero, p);
-                            }
-                        }
-                        self.hero.polymorph = Some(nethacked_types::PolymorphForm {
-                            monster_id: 1, // Dummy id
-                            hp: 20,
-                            max_hp: 20,
-                            duration: 100,
-                        });
-                        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                            p.hp = 20;
-                            p.max_hp = 20;
-                        }
+                        self.dummy_polymorph();
                         events.push(GameEvent::LogMessage {
                             text: "You feel a change coming over you... you polymorph!".into(),
                         });
@@ -155,6 +177,29 @@ impl SimulationWorld {
     /// they carried falls, and a hero held by one is free.
     // not modelled: the shape changers and the eggs of the species (M7)
     // C: part of kill_genocided_monsters (mon.c)
+    /// The stand-in form of a quaffed potion of polymorph, until
+    /// `polyself`: 20 hit points under a dummy monster number. C `polymon`
+    /// sets only `u.mh`, so the actor's HP stays on record as `u.uhp`; a
+    /// hero in her own form saves `u.macurr`, `u.mamax` and `u.mfemale`.
+    // C: polyself.c polymon
+    // not modelled: `egg_type_from_parent`, `selftouch`, `set_utrap`,
+    // `reset_utrap`, `buried_ball_to_freedom` (M7)
+    fn dummy_polymorph(&mut self) {
+        let female = self.flags_female();
+        if let Some(p) = self.arena.actors.get(self.player_id) {
+            if !self.hero.upolyd() {
+                Self::sync_hero_form_from_actor(&mut self.hero, p);
+                self.hero.macurr = self.progress.attr_base;
+                self.hero.mamax = self.progress.attr_max;
+                self.hero.mfemale = female;
+            }
+        }
+        self.hero.set_form(1, 20, 100);
+        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
+            (p.hp, p.max_hp) = (20, 20);
+        }
+    }
+
     fn wipe_genocided_from_floor(&mut self, events: &mut Vec<GameEvent>) {
         for aid in self.fmon() {
             let m = &self.arena.actors[aid];
@@ -172,11 +217,11 @@ impl SimulationWorld {
             return events;
         };
 
-        if spell_index < self.known_spells.len() {
+        // not modelled: spelleffects of the spells without a SpellKind (S1)
+        if let Some(spell) = self.spells.castable(spell_index) {
             if self.concentration_falters(&mut events) {
                 return events;
             }
-            let (spell, _) = self.known_spells[spell_index];
             let cost = nethacked_core::magic::mana_cost(spell);
             if self.player_pw < cost {
                 events.push(GameEvent::LogMessage {

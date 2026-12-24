@@ -50,8 +50,8 @@ impl AgentSession {
     pub(super) fn dip(&self, answers: &mut Answers) -> Arm {
         let item_index = self.pick("dip", &DIP, answers)?;
         let probe = ActionAst::Dip {
-            item_index,
-            into_water: None,
+            item_index: Some(item_index),
+            potion: None,
         };
         match self.at_feature("dip", probe, answers)? {
             Some(steps) => Ok(queue(steps)),

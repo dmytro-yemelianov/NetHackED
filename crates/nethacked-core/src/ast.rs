@@ -3,7 +3,7 @@
 //! Modelled in Lean 4 in `NetMechanics.AST` (machine-checked model; not formally linked to this code).
 //! Implements deep embedding of actions, atomic state effects, and operational semantics.
 
-use crate::buc::{Buc, WaterType};
+use crate::buc::Buc;
 use crate::combat::Combatant;
 use crate::energy::NORMAL_SPEED;
 use crate::engraving::EngravingMedium;
@@ -81,11 +81,13 @@ pub enum ActionAst {
     Wear(usize),
     /// Take off the selected worn suit of armor.
     Remove(usize),
+    /// `#dip` (C `dodip`).
     Dip {
-        item_index: usize,
-        /// `None`: no potion was named; C asks about the fountain, the sink
-        /// or the pool first.
-        into_water: Option<WaterType>,
+        /// `None`: her hands (`-`).
+        item_index: Option<usize>,
+        /// The carried potion to dip into. `None`: no potion was named; C asks
+        /// about the fountain, the sink or the pool first.
+        potion: Option<usize>,
     },
     PutInContainer {
         item_index: usize,
@@ -128,6 +130,26 @@ pub enum ActionAst {
     CancelZapSelection,
     Wait,
     Pray,
+    /// A spell at a square (C `throwspell`'s `getpos`).
+    CastAt {
+        spell_index: usize,
+        at: Coord,
+    },
+    /// `#turn` (C `doturn`).
+    TurnUndead,
+    /// `#jump` (C `dojump`).
+    Jump,
+    /// `+` (C `dovspell`): the known spells.
+    KnownSpells,
+    /// `#offer` of what lies here (C `floorfood("sacrifice")`).
+    OfferHere,
+    /// Engrave with a carried object (C `doengrave`'s `getobj`).
+    EngraveWith {
+        item_index: usize,
+        text: String,
+    },
+    /// Apply a wand to break it (C `do_break_wand`).
+    BreakWand(usize),
     Pay,
     /// `#chat` in a direction (C `dochat`, talk.c).
     Chat(Direction),

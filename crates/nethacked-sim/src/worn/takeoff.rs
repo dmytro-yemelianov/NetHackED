@@ -29,9 +29,6 @@ pub struct Takeoff {
     /// C `gi.initial_don`: `set_wear` runs the starting gear's `_on`.
     #[serde(skip)]
     pub(crate) initial_don: bool,
-    /// C `u.ualignbase[A_CURRENT]` while the helm of opposite alignment
-    /// turned the hero (the only change of alignment the engine has).
-    pub(crate) ualignbase: Option<nethacked_types::Alignment>,
 }
 
 /// C `donning`'s and `doffing`'s slots, in their order: the armor first.

@@ -100,7 +100,7 @@ impl SimulationWorld {
         if mon_moving || !peaceful {
             return;
         }
-        let stays = self.rn2((2 + self.player_luck).max(2) as u32) != 0;
+        let stays = self.rn2((2 + self.luck()).max(2) as u32) != 0;
         let m = &mut self.arena.actors[clone];
         if !tame {
             m.is_peaceful = stays;

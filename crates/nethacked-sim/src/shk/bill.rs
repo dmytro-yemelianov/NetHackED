@@ -161,7 +161,7 @@ impl SimulationWorld {
         let rank = self.rn2(4) as usize + usize::from(self.plight.uevent.udemigod);
         let female = self.flags_female();
         let youmonst = self.youmonst_data();
-        let elf = match self.hero.polymorph.is_some() {
+        let elf = match self.hero.upolyd() {
             true => youmonst.is_some_and(is_elf),
             false => self.hero_race == RaceId::Elf,
         };

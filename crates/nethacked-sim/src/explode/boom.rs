@@ -171,7 +171,7 @@ impl SimulationWorld {
         let (mut grabbed, mut grabbing) = (false, None);
         if let Some(st) = self.plight.ustuck.filter(|_| !self.plight.uswallow) {
             let sticks = self.youmonst_data().is_some_and(crate::mdeath::sticks);
-            if self.hero.polymorph.is_some() && sticks {
+            if self.hero.upolyd() && sticks {
                 grabbing = Some(self.arena.actors[st].coord);
             } else {
                 grabbed = true;

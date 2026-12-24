@@ -18,9 +18,8 @@ impl SimulationWorld {
     pub(crate) fn sync_hero_form_from_actor(hero: &mut nethacked_types::Hero, actor: &ActorRecord) {
         let hp = i32::try_from(actor.hp).unwrap_or(i32::MAX);
         let max_hp = i32::try_from(actor.max_hp).unwrap_or(i32::MAX);
-        if let Some(poly) = &mut hero.polymorph {
-            poly.hp = hp;
-            poly.max_hp = max_hp;
+        if hero.upolyd() {
+            (hero.mh, hero.mhmax) = (hp, max_hp);
         } else {
             hero.base_hp = hp;
             hero.base_max_hp = max_hp;
@@ -45,9 +44,9 @@ impl SimulationWorld {
         match poly_res {
             nethacked_core::polymorph::PolyDamageResult::Absorbed
             | nethacked_core::polymorph::PolyDamageResult::BaseDamaged => {
-                if let Some(poly) = &self.hero.polymorph {
-                    target.hp = poly.hp.max(0) as u32;
-                    target.max_hp = poly.max_hp.max(0) as u32;
+                if self.hero.upolyd() {
+                    target.hp = self.hero.mh.max(0) as u32;
+                    target.max_hp = self.hero.mhmax.max(0) as u32;
                 } else {
                     target.hp = self.hero.base_hp.max(0) as u32;
                     target.max_hp = self.hero.base_max_hp.max(0) as u32;

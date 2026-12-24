@@ -267,7 +267,7 @@ impl SimulationWorld {
             return;
         }
         let limbless = |d: &_| slithy(d) || nolimbs(d);
-        let polyd = self.hero.polymorph.is_some();
+        let polyd = self.hero.upolyd();
         let how = match polyd && self.youmonst_data().is_some_and(limbless) {
             true => SelfTouch::Shaken,
             false => SelfTouch::FallingDown,

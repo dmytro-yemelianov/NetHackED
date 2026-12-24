@@ -27,15 +27,16 @@ pub(crate) fn show_conducts_modal(stdout: &mut Stdout, world: &SimulationWorld) 
         ResetColor
     )?;
 
+    let c = &world.conducts;
     let conducts = [
-        (t("conduct.pacifist", loc), world.conducts.pacifist),
-        (t("conduct.vegan", loc), world.conducts.vegan),
-        (t("conduct.vegetarian", loc), world.conducts.vegetarian),
-        (t("conduct.atheist", loc), world.conducts.atheist),
-        (t("conduct.illiterate", loc), world.conducts.illiterate),
-        (t("conduct.genocideless", loc), world.conducts.genocideless),
-        (t("conduct.polypileless", loc), world.conducts.polypileless),
-        (t("conduct.wishless", loc), world.conducts.wishless),
+        (t("conduct.pacifist", loc), c.pacifist()),
+        (t("conduct.vegan", loc), c.vegan()),
+        (t("conduct.vegetarian", loc), c.vegetarian()),
+        (t("conduct.atheist", loc), c.atheist()),
+        (t("conduct.illiterate", loc), c.illiterate()),
+        (t("conduct.genocideless", loc), c.genocideless()),
+        (t("conduct.polypileless", loc), c.polypileless()),
+        (t("conduct.wishless", loc), c.wishless()),
     ];
 
     for (idx, (name, active)) in conducts.iter().enumerate() {
@@ -56,12 +57,11 @@ pub(crate) fn show_conducts_modal(stdout: &mut Stdout, world: &SimulationWorld) 
         )?;
     }
 
-    let footer = t("tui.return_prompt", loc);
     execute!(
         stdout,
         MoveTo(ox + 4, oy + 20),
         SetForegroundColor(Color::DarkGrey),
-        Print(footer),
+        Print(t("tui.return_prompt", loc)),
         ResetColor
     )?;
 

@@ -14,7 +14,7 @@ impl SimulationWorld {
     /// nothing between its `learnwand` and this one. The wands of opening,
     /// locking and striking teach as they fly (`zap_immediate`).
     // not modelled: probing's `db_under_typ` (M7)
-    // C: zap.c weffects, zapnodir, bhitm
+    // C: part of weffects, zapnodir, bhitm (zap.c)
     pub(crate) fn zap_discloses(&mut self, obj: ItemId, shown: &[Disclosure]) {
         if shown.is_empty() {
             return;
@@ -48,7 +48,7 @@ impl SimulationWorld {
     }
 
     /// The end of `zapnodir`, after an effect that gives a seen wand away.
-    // C: zap.c zapnodir
+    // C: part of zapnodir (zap.c)
     pub(crate) fn zapnodir_learns(&mut self, obj: ItemId) {
         let Some(otyp) = self.otyp(obj).filter(|_| self.dknown(obj)) else {
             return;

@@ -135,7 +135,7 @@ impl SimulationWorld {
     }
 
     /// C `mvitals[m].mvflags & G_NOCORPSE`: the species' own flag (allmain.c
-    /// copies it in) or a genocide, which sets it (read.c:2748, 2964).
+    /// copies it in) or a genocide, which sets it.
     pub(crate) fn mv_no_corpse(&self, m: Mndx) -> bool {
         self.no_corpse(m) || self.is_genod(m)
     }

@@ -44,6 +44,20 @@ pub enum NoMoveMsg {
     ExplosionAwakens,
 }
 
+/// What C's one `ga.afternmv` runs when the helplessness ends, beside the
+/// armor's `_on` and `_off`, `unfaint` and the thief's two.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum AfterNmv {
+    /// pray.c `prayer_done`.
+    PrayerDone,
+    /// eat.c `eatmdone`: a mimic's disguise ends.
+    Eatmdone,
+    /// eat.c `Finish_digestion`.
+    FinishDigestion,
+    /// timeout.c `Hear_again`.
+    HearAgain,
+}
+
 impl NoMoveMsg {
     pub(crate) fn text(self, locale: Locale) -> &'static str {
         match self {
@@ -313,12 +327,23 @@ impl SimulationWorld {
         }
         // C has one afternmv: fainting set after the armor replaced its _on or _off
         let dressing = self.worn.dressing.take();
-        if self.theft_afternmv(events) {
+        if let Some(after) = self.moveloop.afternmv.take() {
+            self.run_after(after, events);
+        } else if self.theft_afternmv(events) {
             // C afternmv = stealarm or unstolenarm (steal.c), the last one set
         } else if self.moveloop.fainted {
             self.unfaint(events);
         } else if let Some(d) = dressing {
             self.run_afternmv(d, events);
+        }
+    }
+
+    fn run_after(&mut self, after: AfterNmv, events: &mut [GameEvent]) {
+        match after {
+            AfterNmv::HearAgain => self.hear_again(events),
+            // not ported: prayer_done (P1), eatmdone and Finish_digestion (M7);
+            // none is set
+            AfterNmv::PrayerDone | AfterNmv::Eatmdone | AfterNmv::FinishDigestion => {}
         }
     }
 
@@ -332,9 +357,7 @@ impl SimulationWorld {
     }
 
     pub(crate) fn polymorph_name(&self) -> Option<String> {
-        let id = self.hero.polymorph.as_ref()?.monster_id;
-        let mut defs = self.ruleset.monsters.iter();
-        let def = defs.find(|d| d.id.is_some_and(|i| usize::from(i.0) == id))?;
+        let def = self.hero.upolyd().then(|| self.youmonst_data()).flatten()?;
         Some(def.name.clone())
     }
 }

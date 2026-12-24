@@ -167,7 +167,7 @@ impl SimulationWorld {
             && matches!(self.oc_oprop(obj), Some(Prop::Levitation | Prop::Flying));
         let water = self.otyp(obj) == Some(K::POT_WATER)
             && self.plight.ulycn.is_some()
-            && match self.hero.polymorph.is_some() {
+            && match self.hero.upolyd() {
                 true => item.buc == nethacked_types::Buc::Blessed,
                 false => item.buc == nethacked_types::Buc::Cursed,
             };

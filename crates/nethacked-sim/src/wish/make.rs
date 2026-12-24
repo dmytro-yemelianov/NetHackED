@@ -223,7 +223,7 @@ impl SimulationWorld {
             if d.spe > self.rnd(5) as i32 && d.spe > given {
                 d.spe = 0;
             }
-            if d.spe > 2 && self.player_luck < 0 {
+            if d.spe > 2 && self.luck() < 0 {
                 d.spesgn = -1;
             }
             return;

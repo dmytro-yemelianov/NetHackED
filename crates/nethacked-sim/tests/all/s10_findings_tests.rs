@@ -8,7 +8,7 @@ mod one_hero;
 
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
 use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
-use nethacked_types::{AttackType, DamageType, PetrificationState, PolymorphForm, SlimingState};
+use nethacked_types::{AttackType, DamageType, PetrificationState, SlimingState};
 
 use crate::theft_tests::{attacker, carry, heroine};
 
@@ -87,12 +87,7 @@ fn a_nurse_only_hits_a_hero_whose_touch_petrifies() {
         (M::GOBLIN, true),
     ] {
         let mut w = heroine();
-        w.hero.polymorph = Some(PolymorphForm {
-            monster_id: usize::from(form.0),
-            hp: 30,
-            max_hp: 30,
-            duration: 100,
-        });
+        w.hero.set_form(usize::from(form.0), 30, 100);
         let nurse = attacker(&mut w, M::NURSE, AttackType::Claw, DamageType::Heal);
         w.arena.actors[nurse].movement = 12;
         let said = lines(&w.step_menu_requested(ActionAst::Wait)).join("|");

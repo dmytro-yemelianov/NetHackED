@@ -65,8 +65,8 @@ impl SimulationWorld {
     }
 
     /// C `read_engr_at(x, y)`: what is written at `c`. Blind, the hero feels
-    /// only what is engraved or burned, and only on a floor in reach. Not
-    /// modelled: an engraving in blood, the "read" mark (M7).
+    /// only what is engraved or burned, and only on a floor in reach.
+    // not modelled: the read sets eread, erevealed and the remembered text (G1)
     // C: engrave.c read_engr_at
     pub fn read_engr_at(&self, c: Coord, events: &mut Vec<GameEvent>) {
         let Some(e) = self.level.get_engraving(c).filter(|e| !e.text.is_empty()) else {
@@ -77,6 +77,7 @@ impl SimulationWorld {
             EngravingMedium::Carved => ("engrave", true),
             EngravingMedium::Burned => ("burn", true),
             EngravingMedium::Marked => ("mark", false),
+            EngravingMedium::Blood => ("blood", false),
             EngravingMedium::Headstone => ("engrave", true),
         };
         let blind = self.blind();

@@ -128,7 +128,7 @@ impl SimulationWorld {
     /// An iron golem the hero became rusts away; a gremlin divides.
     // C: trap.c trapeffect_rust_trap
     fn rusting_hero(&mut self, events: &mut Vec<GameEvent>) {
-        if self.hero.polymorph.is_none() {
+        if !self.hero.upolyd() {
             return; // u.umonnum is her role's
         }
         let umonnum = self.youmonst_data().and_then(|d| d.id);

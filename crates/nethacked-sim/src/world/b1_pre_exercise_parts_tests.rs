@@ -4,7 +4,7 @@ use nethacked_arena::ItemLocation;
 use nethacked_core::inventory::EncumbranceTier::{self, *};
 use nethacked_data::MonsterSpeciesId;
 use nethacked_data::Prop;
-use nethacked_types::{Locale, PolymorphForm};
+use nethacked_types::Locale;
 
 /// Capacity with Str 16 / Con 16: `25 * (16 + 16) + 50`.
 const CAP: u32 = 850;
@@ -31,7 +31,7 @@ fn weight(tier: EncumbranceTier) -> u32 {
 fn world() -> (SimulationWorld, ItemId) {
     let mut world = SimulationWorld::new_with_seed(2649);
     world.locale = Locale::En;
-    world.hero.polymorph = None;
+    world.hero.end_form();
     world.arena.items.clear();
     world.setworn(None, crate::worn::ALL_WORN);
     world.progress.attr_base[A_STR] = 16;
@@ -104,12 +104,9 @@ fn f_b1_pre_14_exercise_parts_match_world_method() {
                 for newcap in TIERS {
                     let (mut world, load) = world();
                     if polymorphed {
-                        world.hero.polymorph = Some(PolymorphForm {
-                            monster_id: usize::from(MonsterSpeciesId::GOBLIN.0),
-                            hp: 10,
-                            max_hp: 10,
-                            duration: 100,
-                        });
+                        world
+                            .hero
+                            .set_form(usize::from(MonsterSpeciesId::GOBLIN.0), 10, 100);
                     }
                     world.arena.items[load].weight = weight(newcap);
                     assert_eq!(world.hero_encumbrance(), newcap);
@@ -124,7 +121,7 @@ fn f_b1_pre_14_exercise_parts_match_world_method() {
                     let mut events = Vec::new();
                     let tier = tier_parts(&world);
                     let outcome = exercise_str_abuse_parts(
-                        world.hero.polymorph.is_some(),
+                        world.hero.upolyd(),
                         &mut world.progress,
                         &mut world.rng,
                         tier,
