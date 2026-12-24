@@ -72,7 +72,7 @@ fn damage_player_saturates_and_marks_death() {
     let mut sim = SimulationWorld::new_with_seed(5);
     sim.arena.actors.get_mut(sim.player_id).unwrap().hp = 3;
     let ev = sim.damage_player(2, "test");
-    assert!(ev.is_empty());
+    assert_eq!(ev, [nethacked_sim::GameEvent::HeroHurt]);
     assert!(!sim.arena.actors.get(sim.player_id).unwrap().is_dead);
     assert_eq!(sim.arena.actors.get(sim.player_id).unwrap().hp, 1);
     let ev = sim.damage_player(50, "an arrow trap");
