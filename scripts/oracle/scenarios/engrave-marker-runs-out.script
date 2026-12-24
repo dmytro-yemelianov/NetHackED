@@ -1,0 +1,14 @@
+; engrave-marker-runs-out: the marker runs out mid-text
+@turns
+@magic
+@want dries out|marker
+yn-default n
+setup
+probe
+log on
+key E
+yn a
+line the quick brown fox jumps over the lazy dog and runs on and on
+repeat 40 key s
+log off
+probe

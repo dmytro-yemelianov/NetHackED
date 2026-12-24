@@ -1,0 +1,14 @@
+; engrave-fingers-empty: no text given
+@turns
+@magic
+@want Never mind|write
+yn-default n
+setup
+probe
+log on
+key E
+yn -
+line 
+key s
+log off
+probe

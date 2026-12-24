@@ -1,0 +1,17 @@
+; engrave-sword-wielded: the wielded weapon
+@turns
+@magic
+@want engrave
+yn-default n
+setup
+identify
+key w
+yn a
+probe
+log on
+key E
+yn a
+line Elbereth
+repeat 20 key s
+log off
+probe

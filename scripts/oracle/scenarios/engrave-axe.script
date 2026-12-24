@@ -1,0 +1,15 @@
+; engrave-axe: an axe
+@turns
+@magic
+@want engrave|write
+yn-default n
+setup
+identify
+probe
+log on
+key E
+yn a
+line Elbereth
+repeat 20 key s
+log off
+probe

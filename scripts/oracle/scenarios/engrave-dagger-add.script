@@ -1,0 +1,16 @@
+; engrave-dagger-add: adding to an engraving
+@turns
+@magic
+@want add to
+yn-default n
+setup
+identify
+probe
+log on
+key E
+yn a
+yn y
+line Elbereth
+repeat 20 key s
+log off
+probe

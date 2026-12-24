@@ -1,0 +1,18 @@
+; marker-book-known: writing light (dowrite)
+@turns
+@magic
+@want spellbook|write
+@role Wizard
+@runs 2
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn b
+line light
+repeat 2 key s
+log off
+probe

@@ -1,0 +1,13 @@
+; engrave-item-ration: writing with uncursed food ration (doengrave_sfx_item)
+@turns
+@magic
+@want write|engrave|silly|cannot|can't|scratch
+yn-default n
+setup
+probe
+log on
+key E
+yn a
+repeat 6 key s
+log off
+probe

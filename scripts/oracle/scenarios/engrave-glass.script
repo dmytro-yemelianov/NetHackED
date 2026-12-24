@@ -1,0 +1,16 @@
+; engrave-glass: writing with uncursed worthless piece of white glass
+@turns
+@magic
+@want engrave|write|scratch
+@runs 2
+yn-default n
+setup
+identify
+probe
+log on
+key E
+yn a
+line Elbereth
+repeat 20 key s
+log off
+probe

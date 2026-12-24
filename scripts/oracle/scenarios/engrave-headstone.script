@@ -1,0 +1,13 @@
+; engrave-headstone: a headstone
+@turns
+@magic
+@want write|grave|headstone
+yn-default n
+setup
+probe
+log on
+key E
+yn -
+key s
+log off
+probe

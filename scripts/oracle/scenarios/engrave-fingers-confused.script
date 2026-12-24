@@ -1,0 +1,16 @@
+; engrave-fingers-confused: confused: garbled
+@turns
+@magic
+@want write
+@runs 3
+yn-default n
+setup
+set confused 100
+probe
+log on
+key E
+yn -
+line Elbereth
+repeat 12 key s
+log off
+probe

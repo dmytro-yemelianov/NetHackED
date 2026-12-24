@@ -1,0 +1,16 @@
+; engrave-levitating: levitating
+@turns
+@magic
+@want reach|floor
+yn-default n
+setup
+key #
+ext wizintrinsic
+pickrow levitating
+probe
+log on
+key E
+yn -
+repeat 2 key s
+log off
+probe

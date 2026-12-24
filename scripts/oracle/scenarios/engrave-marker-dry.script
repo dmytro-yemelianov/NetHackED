@@ -1,0 +1,14 @@
+; engrave-marker-dry: a dry marker
+@turns
+@magic
+@want dried out|marker|dry
+yn-default n
+setup
+probe
+log on
+key E
+yn a
+line Elbereth
+repeat 6 key s
+log off
+probe
