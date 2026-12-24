@@ -1,10 +1,11 @@
 use nethacked_arena::{EntityArena, ItemLocation};
 use nethacked_core::quest::get_role_quest_config;
+use nethacked_data::roles::{role_stats, SpellStat};
 use nethacked_data::ruleset::Ruleset;
 use nethacked_data::{
     create_item_record, create_monster_record, get_pantheon_for_role, role_kit,
-    spawn_player_character, CharacterConfig, Gender, ItemClass, KitItem, BESTIARY, ITEM_CATALOG,
-    RACES, ROLES,
+    spawn_player_character, CharacterConfig, Gender, ItemClass, KitItem, RoleId, BESTIARY,
+    ITEM_CATALOG, RACES, ROLES,
 };
 use nethacked_types::{Buc, Coord};
 use serde_json::json;
@@ -101,6 +102,14 @@ fn test_ruleset_vanilla_roles_parity() {
         assert_eq!(def.speed, role.speed);
         assert_eq!(def.default_alignment, role.default_alignment);
         assert_eq!(def.initial_alignment_record, role.initial_alignment_record);
+        // role.c roles[]: spelbase, spelheal, spelshld, spelarmr, spelstat, spelspec, spelsbon
+        assert_eq!(def.spells, role_stats(role.name).unwrap().spells);
+        assert_eq!(def.spells.spelsbon, -4);
+        let wise = matches!(
+            role.id,
+            RoleId::Healer | RoleId::Knight | RoleId::Monk | RoleId::Valkyrie
+        );
+        assert_eq!(def.spells.spelstat == SpellStat::Wis, wise, "{}", role.name);
 
         let pantheon = get_pantheon_for_role(role.id);
         assert_eq!(

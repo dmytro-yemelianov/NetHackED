@@ -121,6 +121,8 @@ fn actual_captured_preedit_bundle_hash_and_bytes_remain_exact() {
     }
     for role in &mut old.ruleset.roles {
         role.original_monster = None;
+        // M7a S1: the roles' spell numbers are new
+        role.spells = Default::default();
     }
     // Before M3 only C's FIRE_RES `oc_oprop` was carried.
     for def in &mut old.ruleset.items {

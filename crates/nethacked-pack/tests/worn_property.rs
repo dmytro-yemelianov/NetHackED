@@ -69,6 +69,7 @@ fn absent_property_preserves_captured_pre_p07_export_hash_and_the_old_bundle_is_
     }
     for role in json["roles"].as_array_mut().unwrap() {
         role.as_object_mut().unwrap().remove("original_monster");
+        role.as_object_mut().unwrap().remove("spells"); // M7a S1: new field
     }
     let legacy: Ruleset = serde_json::from_value(json.clone()).unwrap();
     assert_eq!(serde_json::to_value(&legacy).unwrap(), json);

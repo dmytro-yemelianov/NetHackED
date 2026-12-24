@@ -357,6 +357,14 @@ def abilities(r):
                             f"gain: {rs(a['gain'])}, lose: {rs(a['lose'])} }}" for a in r.get("abilities", [])) + "]"
 
 
+def role_spells(r):
+    """C `spelbase` .. `spelsbon` of `struct Role` (include/you.h)."""
+    stat = pick({"int": "Int", "wis": "Wis"}, r["spell_stat"], r["src"])
+    return (f"RoleSpells {{ spelbase: {r['spell_base']}, spelheal: {r['spell_heal']}, spelshld: {r['spell_shield']}, "
+            f"spelarmr: {r['spell_armor']}, spelstat: SpellStat::{stat}, "
+            f"spelspec: Some(ItemKindId::{r['spell_special']}), spelsbon: {r['spell_special_bonus']} }}")
+
+
 def render_roles(roles, races):
     arr = lambda d: "[" + ", ".join(str(d[k]) for k in STATS) + "]"
     out = HEADER + "\n/// C `roles[]` (src/role.c): attribute and advancement tables.\npub static ROLE_STATS: &[RoleStats] = &[\n"
@@ -370,7 +378,7 @@ def render_roles(roles, races):
                 f"both_genders: {str(both).lower()}, ranks: [{ranks}], abilities: {abilities(r)}, "
                 f"attr_base: {arr(r['attr_base'])}, attr_dist: {arr(r['attr_dist'])}, "
                 f"hp: {advance(r['hp_advance'])}, energy: {advance(r['energy_advance'])}, xlev: {r['xlev']}, "
-                f"initial_record: {r['initial_record']}, pet: {pet} }},\n")
+                f"initial_record: {r['initial_record']}, spells: {role_spells(r)}, pet: {pet} }},\n")
     out += "];\n\n/// C `races[]` (src/role.c): attribute limits and advancement.\npub static RACE_STATS: &[RaceStats] = &[\n"
     for r in races:
         out += (f"    RaceStats {{ noun: {rs(r['noun'])}, adjective: {rs(r['adjective'])}, abilities: {abilities(r)}, "

@@ -1,8 +1,8 @@
 //! Rule pack resolution: applying additions, removals, and patches onto a base Ruleset.
 
-use nethacked_data::ruleset::{ItemDef, MonsterDef, PackManifest, Ruleset};
+use nethacked_data::ruleset::{ItemDef, MonsterDef, PackManifest, RoleDef, Ruleset};
 
-use crate::format::PackDir;
+use crate::format::{PackDir, RolePatch};
 use crate::{Diagnostic, PackError};
 
 /// Resolves a parsed PackDir against a base Ruleset to produce a new Ruleset.
@@ -269,30 +269,7 @@ pub fn resolve(pack: &PackDir, base: &Ruleset) -> Result<Ruleset, PackError> {
                 })
             })?;
 
-        if let Some(v) = patch.base_hp {
-            target.base_hp = v;
-        }
-        if let Some(v) = patch.ac {
-            target.ac = v;
-        }
-        if let Some(v) = patch.speed {
-            target.speed = v;
-        }
-        if let Some(v) = patch.default_alignment {
-            target.default_alignment = v;
-        }
-        if let Some(v) = &patch.starting_items {
-            target.starting_items = v.clone();
-        }
-        if let Some(v) = &patch.pantheon {
-            target.pantheon = v.clone();
-        }
-        if let Some(v) = &patch.quest {
-            target.quest = v.clone();
-        }
-        if let Some(v) = patch.initial_alignment_record {
-            target.initial_alignment_record = v;
-        }
+        patch_role(target, patch);
     }
 
     let manifest = PackManifest {
@@ -409,5 +386,36 @@ fn patch_monster_kind(target: &mut MonsterDef, patch: &crate::format::MonsterPat
     }
     if let Some(v) = &patch.flags {
         target.set_flags(v.clone());
+    }
+}
+
+/// What a pack's `[[role]]` entry changes in the role.
+fn patch_role(target: &mut RoleDef, patch: &RolePatch) {
+    if let Some(v) = patch.base_hp {
+        target.base_hp = v;
+    }
+    if let Some(v) = patch.ac {
+        target.ac = v;
+    }
+    if let Some(v) = patch.speed {
+        target.speed = v;
+    }
+    if let Some(v) = patch.default_alignment {
+        target.default_alignment = v;
+    }
+    if let Some(v) = &patch.starting_items {
+        target.starting_items = v.clone();
+    }
+    if let Some(v) = &patch.pantheon {
+        target.pantheon = v.clone();
+    }
+    if let Some(v) = &patch.quest {
+        target.quest = v.clone();
+    }
+    if let Some(v) = patch.initial_alignment_record {
+        target.initial_alignment_record = v;
+    }
+    if let Some(v) = patch.spells {
+        target.spells = v;
     }
 }

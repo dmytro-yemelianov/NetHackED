@@ -206,6 +206,8 @@ pub struct RolePatch {
     pub quest: Option<Option<QuestDef>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub initial_alignment_record: Option<i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spells: Option<nethacked_data::roles::RoleSpells>,
 }
 
 /// Container for `[[role]]` entries in `roles.toml`.

@@ -8,7 +8,6 @@ use nethacked_arena::{
     ActorId, ActorRecord, ActorSex, ActorSpecies, EntityArena, ItemLocation, ItemRecord,
 };
 use nethacked_core::ac::ArmorSlot;
-use nethacked_core::quest::get_role_quest_config;
 use nethacked_types::{Buc, Coord, Intrinsics, ItemClass, ItemDefinition};
 use rand::Rng;
 use serde::{Deserialize, Serialize};
@@ -18,7 +17,7 @@ use crate::items::{get_item_archetype, ItemKindId, Material, WandDir, ITEM_CATAL
 /// C vision.h `MAX_RADIUS`: the largest light radius.
 const MAX_RADIUS: u32 = 15;
 use crate::monsters::{MonsterSpeciesId, BESTIARY};
-use crate::pantheons::get_pantheon_for_role;
+use crate::role_def::vanilla_role;
 pub use crate::role_def::RoleDef;
 use crate::roles::{CharacterConfig, RaceId, RoleId, RACES, ROLES};
 
@@ -729,7 +728,7 @@ impl Ruleset {
 /// The fixed entries of C's kit for `role` ([`role_kit`](crate::role_kit)), with
 /// their `trspe` (`None` for C's `UNDEF_SPE`): a pack's view of the kit. The
 /// game gives C's kit itself (the simulation's `ini_inv`).
-fn vanilla_starting_items(role: RoleId) -> Vec<StartingItem> {
+pub(crate) fn vanilla_starting_items(role: RoleId) -> Vec<StartingItem> {
     crate::role_kit(role)
         .iter()
         .filter_map(|entry| {
@@ -785,41 +784,7 @@ fn build_vanilla_ruleset() -> Ruleset {
         })
         .collect();
 
-    let roles: Vec<RoleDef> = ROLES
-        .iter()
-        .map(|role| {
-            let starting_items = vanilla_starting_items(role.id);
-            let pantheon = get_pantheon_for_role(role.id);
-            let quest = get_role_quest_config(role.name).map(|q| QuestDef {
-                leader: q.leader_name.to_string(),
-                nemesis: q.nemesis_name.to_string(),
-                guardian: q.guardian_name.to_string(),
-                artifact: q.artifact_name.to_string(),
-                home_desc: q.home_desc.to_string(),
-                goal_desc: q.goal_desc.to_string(),
-            });
-
-            RoleDef {
-                id: role.id,
-                original_monster: Some(ActorSpecies::Vanilla(
-                    role_monster(role.id).c_name().to_owned(),
-                )),
-                name: role.name.to_string(),
-                base_hp: role.base_hp,
-                ac: role.ac,
-                speed: role.speed,
-                default_alignment: role.default_alignment,
-                starting_items,
-                pantheon: [
-                    pantheon.lawful.name,
-                    pantheon.neutral.name,
-                    pantheon.chaotic.name,
-                ],
-                quest,
-                initial_alignment_record: role.initial_alignment_record,
-            }
-        })
-        .collect();
+    let roles: Vec<RoleDef> = ROLES.iter().map(vanilla_role).collect();
 
     let races: Vec<RaceDef> = RACES
         .iter()
