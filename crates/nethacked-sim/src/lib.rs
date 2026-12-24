@@ -7,6 +7,7 @@ mod altar;
 pub mod attack_state;
 pub mod attributes;
 pub mod bones;
+pub mod calendar;
 pub mod carry_over;
 pub mod combat;
 mod corpse_revival;

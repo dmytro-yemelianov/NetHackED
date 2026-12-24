@@ -1,0 +1,19 @@
+; moon-full-dog: a dog stays wild by night at full moon, whatever it is fed
+@turns
+@magic
+@now 2026-11-24T23:00
+@want amiable|rn2.6
+yn-default n
+setup
+probe
+log on
+key t
+yn a
+yn k
+key t
+yn a
+yn l
+key s
+key s
+log off
+probe

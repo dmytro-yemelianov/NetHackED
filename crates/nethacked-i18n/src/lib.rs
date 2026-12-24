@@ -18,6 +18,7 @@ mod invent;
 mod monmove;
 pub mod monnam;
 mod monster_lines;
+mod moon;
 pub mod naming;
 pub use naming::NameWhat;
 pub mod objnam;

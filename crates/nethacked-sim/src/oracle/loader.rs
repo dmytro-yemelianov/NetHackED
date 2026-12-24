@@ -132,6 +132,7 @@ pub(super) fn bare_world(t: &Trace) -> SimulationWorld {
     if let Some(now) = t.header.get("now").and_then(|n| n.parse().ok()) {
         // the kit's clock: C's ubirthday, which the engine takes from its seed
         w.seed = now;
+        w.clock = crate::calendar::Clock::starting(now as i64); // the kit's zone is UTC
     }
     if t.header.contains_key("hp") {
         super::hero_from_header(&mut w, t);

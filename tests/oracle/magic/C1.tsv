@@ -122,8 +122,8 @@ were-cure-wolfsbane	whole	3
 were-summon-01	stub domonability	0
 were-summon-02	stub domonability	0
 were-summon-03	stub domonability	0
-were-turn-control	differs Draw	0
-were-turn-jackal	differs Draw	0
-were-turn-rat	differs Draw	0
-were-turn-wolf	differs Draw	0
+were-turn-control	whole	200
+were-turn-jackal	whole	200
+were-turn-rat	whole	200
+were-turn-wolf	whole	200
 were-water-unholy	whole	3

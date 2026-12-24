@@ -1,0 +1,23 @@
+; moon-full-chat: a wererat shrieks and a jackal howls at full moon by night
+@turns
+@magic
+@now 2026-11-24T23:00
+@want blood curdling
+yn-default n
+setup
+probe
+log on
+key #
+ext chat
+yn l
+key #
+ext chat
+yn h
+key #
+ext chat
+yn l
+key #
+ext chat
+yn h
+log off
+probe

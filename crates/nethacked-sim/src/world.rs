@@ -2,6 +2,7 @@ use std::collections::VecDeque;
 use std::sync::Arc;
 
 use nethacked_arena::{ActorId, EntityArena, ItemId};
+use nethacked_core::ac::ArmorSlot;
 use nethacked_core::energy::SchedulerState;
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId};
@@ -118,6 +119,8 @@ pub struct SimulationWorld {
     pub player_max_pw: u32,
     pub spells: crate::spell::HeroSpells,
     pub ball_chain: crate::ball::BallChain,
+    /// The time the host gives, C `flags.moonphase` and `flags.friday13`.
+    pub clock: crate::calendar::Clock,
     pub zapping: crate::zap_state::ZapState,
     pub gods: crate::gods::HeroGods,
     pub divine_protection: u32,
@@ -424,7 +427,7 @@ impl SimulationWorld {
 
     /// Progress one tick of luck decay based on carried luckstone (C `timeout.c:595-620`).
     ///
-    /// Base luck is 0: moon phase / Friday 13th are not tracked.
+    /// It goes to C's `baseluck`: the day's, her leader's death, her fedora.
     pub fn tick_luck_decay(&mut self) {
         let luckstone = self.invent().into_iter().find_map(|iid| {
             self.arena
@@ -433,7 +436,13 @@ impl SimulationWorld {
                 .filter(|it| self.otyp_of(it) == Some(ItemKindId::LUCKSTONE))
                 .map(|it| it.buc)
         });
-        self.player_luck = nethacked_core::mines::step_luck_decay(self.player_luck, 0, luckstone);
+        let fedora = self.role_id == Some(RoleId::Archaeologist)
+            && self.worn_in(ArmorSlot::Helmet).and_then(|h| self.otyp(h))
+                == Some(ItemKindId::FEDORA);
+        let killed = self.quest_state.killed_leader;
+        let baseluck = self.clock.luck() - 4 * i32::from(killed) + i32::from(fedora);
+        self.player_luck =
+            nethacked_core::mines::step_luck_decay(self.player_luck, baseluck, luckstone);
     }
 
     /// C `losehp(amount, cause, ...)` (hack.c) on the hero: "You die..." and
