@@ -11,6 +11,7 @@ use nethacked_types::ItemClass;
 use super::hero::stone_missile;
 use crate::events::GameEvent;
 use crate::mdeath::XKILL_NOMSG;
+use crate::potion::POTHIT_OTHER_THROW;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -59,8 +60,8 @@ impl SimulationWorld {
                 self.seemimic(mtmp, events);
             }
             self.arena.actors[mtmp].mon.msleeping = false;
-            // not modelled: potionhit (M7); the potion is used up there
-            self.delobj(otmp, events);
+            // probably thrown by a monster
+            self.potionhit(mtmp, otmp, POTHIT_OTHER_THROW, events);
             true
         } else {
             self.ohitmon_hits(mtmp, otmp, range, (vis, verbose, ismimic), events)

@@ -28,6 +28,8 @@ struct AcidCtx {
     dkn_boom: u32,
     unk_boom: u32,
     ctx_valid: bool,
+    /// C `gm.mentioned_water`: a line spoke of the water of a dip.
+    mentioned_water: bool,
 }
 
 /// C `Waterproof_container(o)` (obj.h:343).
@@ -263,6 +265,19 @@ impl SimulationWorld {
         }
     }
 
+    /// `water_damage(obj, 0, TRUE)` of what the hero dips, with C's
+    /// `gm.mentioned_water`: whether a line spoke of the water.
+    // C: trap.c water_damage
+    pub(crate) fn water_damage_dipped(
+        &mut self,
+        obj: ItemId,
+        events: &mut Vec<GameEvent>,
+    ) -> (i32, bool) {
+        let mut ctx = AcidCtx::default();
+        let er = self.water_damage_in(obj, None, true, &mut ctx, events);
+        (er, ctx.mentioned_water)
+    }
+
     /// [`Self::water_damage`] in a chain, whose potions of acid `ctx` counts.
     // C: trap.c water_damage
     fn water_damage_in(
@@ -293,18 +308,22 @@ impl SimulationWorld {
         let proof = otyp.is_some_and(waterproof_container);
         if otyp.is_some_and(is_container) && (!proof || (cursed && self.rn2(3) == 0)) {
             if in_invent {
-                // not modelled: gm.mentioned_water, dipping's (M7)
+                ctx.mentioned_water = true;
                 say(events, &Messages::water_gets_into(&ostr, true, self.locale));
             }
             let contents = self.arena.items_in_container(obj);
             // C resets acid_ctx for the inner chain, but only if there is one
             if !contents.is_empty() {
                 self.water_damage_chain(&contents, false, events);
-                *ctx = AcidCtx::default();
+                *ctx = AcidCtx {
+                    mentioned_water: in_invent,
+                    ..AcidCtx::default()
+                };
             }
             return ER_DAMAGED; // contents were damaged
         } else if proof {
             if in_invent && !self.blind() && !self.plight.uinwater {
+                ctx.mentioned_water = true;
                 say(
                     events,
                     &Messages::water_gets_into(&ostr, false, self.locale),

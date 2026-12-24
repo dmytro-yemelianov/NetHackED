@@ -20,6 +20,7 @@ mod blow_msg;
 mod checks;
 mod hitmon;
 mod mimic;
+mod potion;
 mod roll;
 mod survived;
 mod weapon_hit;
@@ -201,6 +202,10 @@ impl SimulationWorld {
         let at = self.attack.bhitpos.unwrap_or(defender.coord);
         self.attack.notonhead = self.arena.actors[defender_id].coord != at;
         let anger_guards = self.anger_guards(defender_id);
+        if self.hmon_hitmon_potion(defender_id, weapon, events) {
+            self.hmon_after(defender_id, anger_guards, events);
+            return false;
+        }
         let (damage, hittxt) = self.hmon_hitmon(weapon, mon, Hmon::Melee, twohits, events);
         let verb = (!hittxt).then(|| self.blow_verb(weapon));
         let artifact = weapon.and_then(|w| self.artifact_of(w.id));
@@ -287,10 +292,12 @@ impl SimulationWorld {
         let weapon_class = matches!(obj.class, ItemClass::Weapon | ItemClass::Gem);
         if weapon_class || is_weptool(obj.class, obj.skill) {
             self.hmon_hitmon_weapon(hmd, obj, mon, events);
+        } else if obj.class == ItemClass::Potion {
+            // it broke in hmon_hitmon_potion
+            (hmd.hittxt, hmd.dmg) = (true, i32::from(!mon.shade));
         } else {
-            // not modelled: hmon_hitmon_potion and hmon_hitmon_misc_obj
-            // (C's weight-based damage of a non-weapon, its eggs, cream pies
-            // and potions: objects, M7); the engine
+            // not modelled: hmon_hitmon_misc_obj (C's weight-based damage of a
+            // non-weapon, its eggs and cream pies: objects, M7b); the engine
             // rolls the item's die, else rnd(2).
             let die = if mon.big { obj.ldam } else { obj.sdam };
             let die = if die == 0 { 2 } else { die };

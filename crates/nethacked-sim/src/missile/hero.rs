@@ -10,6 +10,7 @@ use nethacked_types::{Buc, Coord, ItemClass};
 use crate::end::Killer;
 use crate::events::GameEvent;
 use crate::monmove::lined::M_SEEN_ACID;
+use crate::potion::POTHIT_OTHER_THROW;
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
 
@@ -58,6 +59,8 @@ impl SimulationWorld {
         };
         say(events, &line);
         self.thitu_hits(dam, *obj, name.is_some(), knm, is_acid, events);
+        // potionhit() uses up the potion
+        *obj = obj.filter(|id| self.arena.items.contains_key(*id));
         true
     }
 
@@ -102,6 +105,8 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         let wobj = obj.and_then(|id| self.weapon_obj(id));
+        let is_potion = wobj.as_ref().is_some_and(|o| o.class == ItemClass::Potion);
+        let potion = obj.filter(|_| is_potion);
         let stone = wobj
             .as_ref()
             .is_some_and(|o| stone_missile(o.material, o.class));
@@ -111,9 +116,10 @@ impl SimulationWorld {
             self.monstseesu(M_SEEN_ACID);
         } else if stone && passes {
             say(events, Messages::thitu_passes(named, self.locale));
+        } else if let Some(potion) = potion {
+            // an explosion which scatters objects might hit hero with one
+            self.potionhit(self.player_id, potion, POTHIT_OTHER_THROW, events);
         } else {
-            // not modelled: a potion that hits her (potionhit, M7); only an
-            // explosion's scatter throws one here
             let silver = wobj
                 .as_ref()
                 .is_some_and(|o| o.material == Material::Silver);

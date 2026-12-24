@@ -262,6 +262,7 @@ fn apply_multi_reason(w: &mut SimulationWorld, text: &str) {
         R::TakingOffClothes,
         R::ParalyzedByAMonster,
         R::FrozenByAPotion,
+        R::SleepingOffADraught,
         R::FrozenByATrap,
         R::OpeningAContainer,
         R::TippingAContainer,

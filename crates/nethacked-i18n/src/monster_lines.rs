@@ -12,6 +12,7 @@ mod create; // a monster that comes into being
 mod damage; // the elements, erosion and afflictions of attacks
 mod death; // a monster that dies
 mod dig; // digging (M6a D1)
+mod dip; // dipping (M7a Q1)
 mod dungeon; // the ground under the hero (M6b D1)
 mod ending; // the guardian angel and the offering (M6c E1)
 mod engulf; // engulfing, gazes and passive answers
@@ -35,6 +36,7 @@ mod overview; // the dungeon overview and the levels' names (M6b V1)
 mod pets; // pets
 mod pit; // pits, holes, webs, mines and boulders, and what holds the hero (M6a T2)
 mod planes; // the Planes of Air, Fire and Water (M6c W1)
+mod potion; // potions that hit, are breathed and dipped into (M7a Q1)
 mod query; // the shop and town questions (H0)
 mod ray; // the ray, the breath and explosions
 mod ritual; // the invocation (M6c R1)
@@ -66,6 +68,7 @@ pub use death::{Burst, BurstSound, DoorSmash, GolemEnd, Growth};
 pub(crate) use dig::dig_killer_uk;
 pub use dig::{next_boulder, BarSound, BoulderPlug, GateStr, Muffled, PastBoulder};
 pub use dig::{AdjPit, DigDone, DigFail, DigTarget, Fumble, GraveFind, Swing};
+pub use dip::{LessWorn, PotionDipLine};
 pub use ending::{AngelVoice, SmokeColor, TooSoon};
 pub use engulf::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
 pub use fight::{Futile, MimicLook};
@@ -87,6 +90,7 @@ pub use pets::{AnimalNoise, Reflector, HALLU_SOUNDS};
 pub use pit::{
     Awakes, Crash, DontFall, EdgeWay, FootUnder, HeldIn, MonFoot, PitFall, Rumbling, WebWay,
 };
+pub use potion::{CrashOn, DipGlow, PotionLine, PotionOnMon};
 pub use ray::door::DoorLoss;
 pub use ray::ZhituLine;
 pub use seduce::{Endearment, NightLine, TakeOffWhy};

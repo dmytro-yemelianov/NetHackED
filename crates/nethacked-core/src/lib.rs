@@ -39,7 +39,7 @@ pub use ac::{arm_bonus, armor_base_ac, armor_slot, find_ac, ArmorSlot, AC_MAX};
 pub use artifacts_wands::{apply_vorpal_strike, recharge_wand, resolve_artifact_damage, zap_wand};
 pub use ast::{ActionAst, Direction, EffectAst, GoldUse, Reply, RunMode, WorldState};
 pub use bones::{corrupt_buc_on_death, create_ghost_hp, is_valid_bones_level};
-pub use buc::{dip_water, uncurse, Buc, WaterType};
+pub use buc::{uncurse, Buc};
 pub use combat::{
     ac_value, attack_hits, calculate_damage, dmgval, hero_damage_after_ac, is_melee_attack,
     luck_to_hit_bonus, mattacku_die, melee_damage, mhitm_to_hit, monster_attack_damage,

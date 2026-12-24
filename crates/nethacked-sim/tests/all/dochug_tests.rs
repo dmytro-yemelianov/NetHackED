@@ -341,7 +341,6 @@ const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("items-wear-magic", 76, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (F188, later M8)"),
     ("items-wear-mummy", 45, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (F188, later M8)"),
     ("shape-vampire", 47, DiffKind::Draw, "C made", "the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (F188, later M8)"),
-    ("items-search", 64, DiffKind::Draw, "bottlename", "a thrown potion that breaks on a monster: potionhit (potion.c:1493) is not modelled (M7)"),
     ("pet-nowhere", 5, DiffKind::Draw, "C made", "travel by the map of the debug mode's ^F: no line tells what the hero knows of the level (the debug mode's commands, M8)"),
     ("pet-cat", 257, DiffKind::Square, "pile.len", "the trace is older than the `timers` of an object (F151): when its lichen corpse rots away no line tells before it does (the kit's)"),
     ("shape-burst", 126, DiffKind::Message, "your life force is running out", "losehp's maybe_wail (hack.c:4211) is not modelled (M7-03)"),

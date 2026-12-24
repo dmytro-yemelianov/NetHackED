@@ -161,7 +161,7 @@ impl AgentSession {
     /// The question that C reads with `getobj`, if it is one: the tool for a
     /// squeaky board, what to charge. The engine checks the letter.
     // C: trap.c disarm_squeaky_board, read.c seffect_charging
-    fn item_question(&self) -> Option<&'static ItemQuery> {
+    fn item_question(&self) -> Option<&'static ItemQuery<'static>> {
         match &self.world().pending {
             Some(PendingQuestion::Untrap(q)) => {
                 matches!(q.stage, UntrapStage::Tool { .. }).then_some(&UNSQUEAK)

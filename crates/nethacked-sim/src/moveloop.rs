@@ -131,7 +131,7 @@ impl SimulationWorld {
         // svc.context.rndencode: the escape of the window port's glyphs
         // (windows.c:1432), of no use to the engine
         let _ = self.rnd(9000);
-        self.set_wear(&mut Vec::new()); // for the side effects of the kit
+        self.set_wear(None, &mut Vec::new()); // for the side effects of the kit
         self.reset_justpicked();
         self.moveloop.seer_turn = u64::from(self.rnd(30));
     }

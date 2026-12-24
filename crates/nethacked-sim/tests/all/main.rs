@@ -184,6 +184,7 @@ mod pile_order_tests;
 mod placement_tests;
 mod planes_tests;
 mod postmov_tests;
+mod potion_dip_tests;
 mod prop_effects_tests;
 mod props_tests;
 mod purse_tests;

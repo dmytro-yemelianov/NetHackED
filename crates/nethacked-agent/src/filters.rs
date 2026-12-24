@@ -19,7 +19,7 @@ const fn query(
     fit: fn(&SimulationWorld, usize) -> Fit,
     prompt_always: bool,
     hands: Fit,
-) -> ItemQuery {
+) -> ItemQuery<'static> {
     ItemQuery {
         verb,
         fit,
@@ -31,7 +31,7 @@ const fn query(
 }
 
 /// C `GETOBJ_ALLOWCNT`: a count may come with the letter.
-const fn counted(q: ItemQuery) -> ItemQuery {
+const fn counted(q: ItemQuery<'static>) -> ItemQuery<'static> {
     ItemQuery {
         allow_count: true,
         ..q
@@ -39,7 +39,7 @@ const fn counted(q: ItemQuery) -> ItemQuery {
 }
 
 /// What the C callback says of gold.
-const fn with_gold(gold: Fit, q: ItemQuery) -> ItemQuery {
+const fn with_gold(gold: Fit, q: ItemQuery<'static>) -> ItemQuery<'static> {
     ItemQuery { gold, ..q }
 }
 
@@ -72,7 +72,7 @@ pub(crate) const OFFER: ItemQuery = query("sacrifice", offer_ok, false, Fit::Exc
 /// command suggests it otherwise.
 /// C `doquiver_core(verb)`'s getobj: `-` is suggested while something is
 /// quivered.
-pub(crate) const fn ready_query(verb: &'static str, quivered: bool) -> ItemQuery {
+pub(crate) const fn ready_query(verb: &'static str, quivered: bool) -> ItemQuery<'static> {
     let hands = if quivered {
         Fit::Suggest
     } else {
@@ -186,15 +186,6 @@ pub(crate) fn worn_stuff(w: &SimulationWorld) -> (Vec<ItemId>, Vec<ItemId>) {
     (armor.chain(outer).collect(), accessories.collect())
 }
 
-/// C `do_wear.c inaccessible_equipment` for armor: a suit under a cloak, a
-/// shirt under a suit or cloak.
-fn covered(w: &SimulationWorld, id: ItemId) -> bool {
-    let cloak = w.worn_in(ArmorSlot::Cloak).is_some();
-    let suit = w.worn_in(ArmorSlot::Suit);
-    (suit == Some(id) && cloak)
-        || (w.worn_in(ArmorSlot::Shirt) == Some(id) && (cloak || suit.is_some()))
-}
-
 // C: invent.c any_obj_ok, adjust_ok, adjust_gold_ok
 fn any_obj_ok(_: &SimulationWorld, _: usize) -> Fit {
     Fit::Suggest
@@ -303,7 +294,7 @@ fn equip_ok(w: &SimulationWorld, index: usize, removing: bool, accessory: bool) 
     if armor && !removing && !canwearobj(w, &o) {
         return Fit::Downplay;
     }
-    if removing && covered(w, o.id) {
+    if removing && w.is_inaccessible(o.id, false) {
         return Fit::Inaccess;
     }
     Fit::Suggest

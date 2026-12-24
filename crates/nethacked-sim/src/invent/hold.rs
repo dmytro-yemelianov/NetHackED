@@ -102,7 +102,7 @@ impl SimulationWorld {
     // not modelled: record_achievement, the achievements (M8)
     // not modelled: an artifact's `set_artifact_intrinsic` (M7)
     // C: invent.c addinv_core1
-    fn addinv_core1(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+    pub(crate) fn addinv_core1(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         if self.is_quest_artifact(obj) {
             self.artitouch(obj, events);
         }
@@ -330,7 +330,7 @@ impl SimulationWorld {
     // not modelled: an artifact's `set_artifact_intrinsic`, `confers_luck`,
     // the figurine's timer and the tin being opened (M7)
     // C: invent.c freeinv_core
-    fn freeinv_core(&mut self, obj: ItemId) {
+    pub(crate) fn freeinv_core(&mut self, obj: ItemId) {
         if self.otyp(obj) == Some(K::LOADSTONE) {
             self.curse(obj);
         }

@@ -64,6 +64,12 @@ fn magic_traces() -> Vec<String> {
 /// Whether the trace's script has `identify`: the debug mode's ^I before the
 /// log, whose discoveries no line of the trace tells.
 fn identifies(name: &str) -> bool {
+    let script = scenario(name, "script");
+    script.lines().any(|l| l.trim() == "identify")
+}
+
+/// The scenario's file `ext`; "" if there is none.
+fn scenario(name: &str, ext: &str) -> String {
     let scripts = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../scripts/oracle/scenarios"
@@ -72,8 +78,23 @@ fn identifies(name: &str) -> bool {
         Some((stem, run)) if run.bytes().all(|b| b.is_ascii_digit()) => stem,
         _ => name,
     };
-    let script = std::fs::read_to_string(format!("{scripts}/{stem}.script"));
-    script.is_ok_and(|s| s.lines().any(|l| l.trim() == "identify"))
+    std::fs::read_to_string(format!("{scripts}/{stem}.{ext}")).unwrap_or_default()
+}
+
+/// `gl.lastinvnr`, which no line tells: the letter of the last object that
+/// the setup gave her, or the new game's if it gave none.
+// C: invent.c assigninvlet
+fn last_letter(name: &str, w: &mut SimulationWorld) {
+    let pack = w.invent().into_iter();
+    let last = pack.max_by_key(|id| w.arena.items[*id].obj.o_id);
+    let letter = last.map(|id| w.inv_letter(id));
+    if let Some(l) = letter.filter(|_| scenario(name, "lua").contains("giveobj")) {
+        match l {
+            'a'..='z' => w.lastinvnr = l as u8 - b'a',
+            'A'..='Z' => w.lastinvnr = l as u8 - b'A' + 26,
+            _ => {}
+        }
+    }
 }
 
 /// The types of what she carries, known without the exercise C gave before
@@ -93,6 +114,7 @@ fn replay(name: &str) -> TurnReport {
         if identified {
             discover_pack(w);
         }
+        last_letter(name, w);
     })
 }
 

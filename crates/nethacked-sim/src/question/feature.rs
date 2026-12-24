@@ -2,16 +2,20 @@
 //! the hero drink from, or dip into, the fountain, the sink or the water at
 //! hand?
 
-use nethacked_arena::ItemId;
+use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::{energy::NORMAL_SPEED, Reply};
+use nethacked_data::mondata::is_swimmer;
+use nethacked_i18n::grammar::makeplural;
+use nethacked_i18n::monnam::y_monnam;
 use nethacked_i18n::objnam::{doname, thesimpleoname};
 use nethacked_i18n::{DipInto, DrinkFrom, Messages, SinkLine};
-use nethacked_types::{ItemClass, Tile};
+use nethacked_types::{ItemClass, Skill, SkillLevel, Tile};
 use serde::{Deserialize, Serialize};
 
 use super::{PendingQuestion, QuestionKind, QuestionView};
 use crate::events::GameEvent;
 use crate::terrain::damage::ER_DESTROYED;
+use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 use nethacked_data::ItemKindId as K;
 
@@ -22,8 +26,9 @@ pub enum FeatureAsked {
     Drink,
     /// `y_n("Drink the water around you?")`.
     DrinkWater,
-    /// `y_n("Dip %s into the fountain?")`, the sink or the pool.
-    Dip { item: ItemId },
+    /// `y_n("Dip %s into the fountain?")`, the sink or the pool; no `item`
+    /// is her hands.
+    Dip { item: Option<ItemId> },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -106,20 +111,15 @@ impl SimulationWorld {
         say(events, &line);
     }
 
-    /// C `dodip()` before it asks for the potion: the hero may dip the object
-    /// of index `item_index` into where she stands.
-    // not modelled: inaccessible_equipment (M7); her hands, `-` in dip_ok and
-    // dip_hands_ok, which no action names (M7)
+    /// C `dodip()` before it asks for the potion: the hero may dip `item`,
+    /// or her hands, into where she stands.
     // C: part of dodip (potion.c)
     pub(crate) fn dodip_here(
         &mut self,
-        item_index: usize,
+        item: Option<ItemId>,
         menu_requested: bool,
         events: &mut Vec<GameEvent>,
     ) {
-        let Some(&item) = self.invent().get(item_index) else {
-            return;
-        };
         let obuf = self.dip_name(item);
         let here = self.hero_coord();
         let what = match self.level.get_tile(here) {
@@ -140,8 +140,20 @@ impl SimulationWorld {
 
     /// `short_oname(obj, doname, thesimpleoname, ...)`: the object in the
     /// questions of `dodip`.
-    fn dip_name(&mut self, item: ItemId) -> String {
+    pub(crate) fn dip_name(&mut self, item: Option<ItemId>) -> String {
+        let Some(item) = item else {
+            let hands = makeplural(self.body_part(self.player_id, Part::Hand));
+            return Messages::your_hands(&hands, self.locale);
+        };
         self.short_oname_observe(item, &doname, Some(&thesimpleoname), OBJECT_LIMIT)
+    }
+
+    /// `dodip`'s word for its second `getobj`: "dip a dagger into".
+    // C: part of dodip (potion.c)
+    pub fn dip_into_verb(&mut self, item_index: Option<usize>) -> String {
+        let item = item_index.and_then(|i| self.invent().get(i).copied());
+        let obuf = self.dip_name(item);
+        Messages::dip_what_into(&obuf, self.locale)
     }
 
     fn ask_feature(&mut self, prompt: String, asked: FeatureAsked) {
@@ -192,28 +204,46 @@ impl SimulationWorld {
 
     /// The hero dips `obj` into the fountain, the sink or the pool.
     // C: part of `dodip` (potion.c)
-    fn dip_here(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
-        if !self.arena.items.contains_key(obj) {
-            return;
+    fn dip_here(&mut self, obj: Option<ItemId>, events: &mut Vec<GameEvent>) {
+        if let Some(obj) = obj {
+            let Some(item) = self.arena.items.get_mut(obj) else {
+                return;
+            };
+            item.obj.pickup_prev = false;
         }
-        self.arena.items[obj].obj.pickup_prev = false;
         let here = self.hero_coord();
         match self.level.get_tile(here) {
-            Tile::Fountain { .. } => return self.dipfountain(Some(obj), events),
-            Tile::Sink { .. } => return self.dipsink(Some(obj), events),
+            Tile::Fountain { .. } => return self.dipfountain(obj, events),
+            Tile::Sink { .. } => return self.dipsink(obj, events),
             _ => {}
         }
-        // not modelled: rider_cant_reach, an unskilled rider (M7)
         if self.levitation() {
             let pool = self.waterbody_name(here).en();
-            self.floating_above(pool, events);
-        } else if self.worn.uarmg == Some(obj) {
-            self.wash_hands(events);
-        } else {
-            let acid = self.otyp(obj) == Some(K::POT_ACID);
-            if self.water_damage(Some(obj), None, true, events) != ER_DESTROYED && acid {
-                self.useup(obj);
+            return self.floating_above(pool, events);
+        }
+        let steed = self.usteed().filter(|&steed| {
+            let swims = self.mdat(steed).is_some_and(is_swimmer);
+            !swims && self.hero.skills.level(Skill::Riding) < SkillLevel::Basic
+        });
+        if let Some(steed) = steed {
+            return self.rider_cant_reach(steed, events);
+        }
+        match obj.filter(|_| self.worn.uarmg != obj) {
+            None => {
+                self.wash_hands(events);
+            }
+            Some(obj) => {
+                let acid = self.otyp(obj) == Some(K::POT_ACID);
+                if self.water_damage(Some(obj), None, true, events) != ER_DESTROYED && acid {
+                    self.useup(obj);
+                }
             }
         }
+    }
+
+    // C: steed.c rider_cant_reach
+    fn rider_cant_reach(&mut self, steed: ActorId, events: &mut Vec<GameEvent>) {
+        let steed = y_monnam(&self.monster_view(steed), self.locale);
+        say(events, &Messages::rider_cant_reach(&steed, self.locale));
     }
 }

@@ -307,8 +307,8 @@ fn item_action(key: &str, answers: &[&str], world: &SimulationWorld) -> Result<A
             count: None,
             shotlimit: None,
             dir: (answers.get(1).and_then(|a| a.strip_prefix("yn ")))
-                .and_then(direction)
-                .map(|d| d.0),
+                .and_then(zap_direction)
+                .filter(|d| *d != Direction::None),
         },
         "E" if letter(answers.first()) == Some('-') => engrave_in_dust(answers)?,
         other => {

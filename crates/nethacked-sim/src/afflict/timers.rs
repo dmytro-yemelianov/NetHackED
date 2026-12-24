@@ -106,8 +106,7 @@ impl SimulationWorld {
             }
             2 => {
                 self.hold_deafness();
-                // C make_vomiting(0L, FALSE): the timer only, no line
-                self.set_itimeout(Prop::Vomiting, 0);
+                self.make_vomiting(0, false, events);
                 if self.slimed_left() != 0 {
                     self.make_slimed(0, None, events);
                 }

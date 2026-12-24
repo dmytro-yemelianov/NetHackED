@@ -2,7 +2,7 @@
 //! `defended`, `mon_hates_silver`) and how it is aligned, as the walk needs
 //! them: traps that do not harm it, objects it may touch.
 
-use nethacked_arena::{ActorId, ActorSpecies, ItemRecord};
+use nethacked_arena::{ActorId, ActorRecord, ActorSpecies, ItemRecord};
 use nethacked_data::mondata::*;
 use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop, WornMask};
@@ -60,16 +60,21 @@ fn worn_where(obj: &ItemRecord) -> WornMask {
     WornMask(obj.obj.owornmask)
 }
 
+/// C `is_vampshifter(mon)`: the kind it changes from is a vampire.
+// C: mondata.h is_vampshifter
+pub(crate) fn vampshifter(mon: &ActorRecord) -> bool {
+    matches!(&mon.mon.cham, Some(ActorSpecies::Vanilla(c))
+    if matches!(
+        M::from_c_name(c),
+        Some(M::VAMPIRE | M::VAMPIRE_LEADER | M::VLAD_THE_IMPALER)
+    ))
+}
+
 impl SimulationWorld {
     /// C `is_vampshifter(mon)` (monst.h:217): a vampire in any shape.
     // C: monst.h is_vampshifter
     pub fn is_vampshifter(&self, mon: ActorId) -> bool {
-        let cham = self.arena.actors.get(mon).and_then(|m| m.mon.cham.as_ref());
-        matches!(cham, Some(ActorSpecies::Vanilla(c))
-        if matches!(
-            M::from_c_name(c),
-            Some(M::VAMPIRE | M::VAMPIRE_LEADER | M::VLAD_THE_IMPALER)
-        ))
+        self.arena.actors.get(mon).is_some_and(vampshifter)
     }
 
     /// C `mon_hates_silver(mon)`.

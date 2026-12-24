@@ -9,8 +9,8 @@ mod floor;
 mod ice;
 mod lava;
 mod levltyp;
-mod towel;
 #[cfg(test)]
 mod q1_tests;
+mod towel;
 
 pub(crate) use levltyp::{count_level_features, SetLit};

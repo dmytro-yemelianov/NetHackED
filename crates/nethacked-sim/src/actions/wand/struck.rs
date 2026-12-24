@@ -15,7 +15,7 @@ use crate::world::{say, SimulationWorld};
 impl SimulationWorld {
     /// C `bhitm(mtmp, otmp)` of the wands of opening, locking and striking.
     // C: part of zap.c bhitm
-    pub(super) fn bhitm(&mut self, mtmp: ActorId, otmp: ItemId, events: &mut Vec<GameEvent>) {
+    pub(crate) fn bhitm(&mut self, mtmp: ActorId, otmp: ItemId, events: &mut Vec<GameEvent>) {
         let at = self.arena.actors[mtmp].coord;
         self.attack.notonhead = self.attack.bhitpos != Some(at);
         if self.otyp(otmp) == Some(K::WAN_STRIKING) {

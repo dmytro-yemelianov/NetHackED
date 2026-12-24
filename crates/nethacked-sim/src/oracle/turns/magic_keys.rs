@@ -43,6 +43,7 @@ pub(super) fn magic_command(
         "a" => return applied(answers, world),
         "E" => return engraving(answers),
         "#" => return extended_magic(answers, world),
+        "i" => return dipped_into(answers, world),
         _ => return None,
     })
 }
@@ -123,6 +124,23 @@ fn offered(answers: &[&str], world: &SimulationWorld) -> Option<Command> {
     }
 }
 
+/// `i`, a potion and `a` of its menu, "Dip something into this potion": the
+/// object is asked last.
+// C: potion.c dip_into
+fn dipped_into(answers: &[&str], world: &SimulationWorld) -> Option<Command> {
+    let ["pick", letter] = answers.first()?.split(' ').collect::<Vec<_>>()[..] else {
+        return None;
+    };
+    let potion = index_of(Some(&format!("yn {letter}").as_str()), world)?;
+    let class = world.arena.items[world.invent()[potion]].class;
+    if answers.get(1) != Some(&"pick a") || class != ItemClass::Potion {
+        return None;
+    }
+    let item_index = Some(index_of(answers.get(2), world)?);
+    let potion = Some(potion);
+    Some(Command::Act(ActionAst::Dip { item_index, potion }))
+}
+
 /// `#dip`: into what lies here (`yn y`) or into a carried potion.
 // C: potion.c dodip
 fn dipped(answers: &[&str], world: &SimulationWorld) -> Option<Command> {
@@ -134,10 +152,5 @@ fn dipped(answers: &[&str], world: &SimulationWorld) -> Option<Command> {
     let potion = (answers.iter().skip(2))
         .find(|a| !["yn y", "yn n"].contains(*a))
         .and_then(|a| index_of(Some(a), world));
-    if let Some(p) = potion {
-        if world.otyp(world.invent()[p]) != Some(K::POT_WATER) {
-            return Some(not_ported("potion_dip", "Q1"));
-        }
-    }
     Some(Command::Act(ActionAst::Dip { item_index, potion }))
 }

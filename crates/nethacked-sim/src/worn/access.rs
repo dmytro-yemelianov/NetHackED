@@ -45,6 +45,14 @@ impl SimulationWorld {
         self.apply_cancel_don();
     }
 
+    /// C `wearmask_to_obj(wornmask)`: what fills the first slot of the mask.
+    // C: worn.c wearmask_to_obj
+    pub(crate) fn wearmask_to_obj(&self, wornmask: WornMask) -> Option<ItemId> {
+        let mut slots = SLOTS.into_iter();
+        let wp = slots.find(|wp| wp.intersects(wornmask))?;
+        self.worn.slot(wp)
+    }
+
     /// C `obj->owornmask`.
     pub fn owornmask(&self, id: ItemId) -> WornMask {
         self.worn.owornmask(id)

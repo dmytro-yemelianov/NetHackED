@@ -248,8 +248,12 @@ impl SimulationWorld {
     // C: lock.c chest_shatter_msg
     fn chest_shatter_msg(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
         if self.arena.items[otmp].class == ItemClass::Potion {
-            // not modelled: bottlename, whose draw names the bottle of "You
-            // see a flask shatter!", and potionbreathe, the vapours (M7)
+            let bottle = self.bottlename();
+            let line = Messages::box_bottle_shatters(bottle, self.blind(), self.locale);
+            say(events, &line);
+            if self.takes_vapors() {
+                self.potionbreathe(otmp, events);
+            }
             return;
         }
         // C names it as the hero would without a look: HBlinded for a moment

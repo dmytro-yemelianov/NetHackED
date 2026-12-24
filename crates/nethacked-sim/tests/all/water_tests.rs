@@ -21,7 +21,8 @@ use rand_chacha::ChaCha8Rng;
 use walk::{at, drop_at, give, grant, put_hero, room, set_trap, spawn, HERO};
 
 /// The traces of the card that agree to their end.
-const AGREE: [&str; 11] = [
+const AGREE: [&str; 12] = [
+    "lava-drop",
     "water-acid",
     "water-crawl-out",
     "water-pack-wet",
@@ -47,13 +48,12 @@ const VAPORS: &str = "the vapors of the boiled potion, potionbreathe (M7)";
 /// The other traces: exactly the commands that agree, a word of the difference
 /// that ends the replay, and who owns it.
 #[rustfmt::skip]
-const STOPS: [(&str, usize, &str, &str); 11] = [
+const STOPS: [(&str, usize, &str, &str); 10] = [
     ("lava-boulder", 2, "(Tip: use 'm' prefix", TIP),
     ("water-drown", 3, DRAW_1, BONES),
     ("lava-walk-in", 0, DRAW_1, BONES),
     ("lava-sink", 13, DRAW_1, BONES),
     ("lava-pack", 1, EXERCISE, VAPORS),
-    ("lava-drop", 3, EXERCISE, VAPORS),
     ("water-freeze", 0, EXERCISE, ZAP),
     ("water-pack-burn", 0, DOBUZZ, ZAP),
     ("ice-freeze", 0, EXERCISE, ZAP),

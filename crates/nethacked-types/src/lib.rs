@@ -376,14 +376,6 @@ impl Buc {
     }
 }
 
-/// Types of water used for dipping.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum WaterType {
-    Holy,
-    Plain,
-    Unholy,
-}
-
 /// C attack type (`AT_*`, include/monattk.h). `Passive` is `AT_NONE`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
