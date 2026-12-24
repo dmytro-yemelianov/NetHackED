@@ -277,7 +277,7 @@ impl SimulationWorld {
             hmd.dmg = i32::from(hmd.get_dmg_bonus && !mon.shade);
         }
         let unarmed = [self.worn.uwep, self.worn.uarm, self.worn.uarms] == [None; 3];
-        if unarmed && hmd.dmg > 1 && thrown == Hmon::Melee && self.hero.polymorph.is_none() {
+        if unarmed && hmd.dmg > 1 && thrown == Hmon::Melee && !self.hero.upolyd() {
             self.rnd(100); // hmon_hitmon_stagger
         }
         (hmd.dmg as u32, hmd.hittxt)
@@ -396,7 +396,7 @@ impl SimulationWorld {
     /// separate form-level term; leave that partial path unchanged rather
     /// than applying human bonuses.
     pub(crate) fn hero_attribute_hit_bonus(&self, level: u32) -> i32 {
-        if self.hero.polymorph.is_some() {
+        if self.hero.upolyd() {
             return 0;
         }
         ordinary_hero_attribute_hit_bonus(self.acurr(Attr::Str), self.acurr(Attr::Dex), level)
@@ -404,7 +404,7 @@ impl SimulationWorld {
 
     /// C `dbon()`, which returns zero while polymorphed.
     pub(crate) fn hero_strength_damage_bonus(&self) -> i32 {
-        if self.hero.polymorph.is_some() {
+        if self.hero.upolyd() {
             return 0;
         }
         ordinary_hero_strength_damage_bonus(self.acurr(Attr::Str))

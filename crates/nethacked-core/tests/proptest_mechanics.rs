@@ -1761,20 +1761,17 @@ proptest! {
         polymorphed in any::<bool>(),
         unchanging in any::<bool>(),
     ) {
-        use nethacked_types::{Hero, PolymorphForm};
+        use nethacked_types::Hero;
         use nethacked_core::polymorph::{apply_poly_damage, PolyDamageResult};
 
         let mut hero = Hero { mount: None,
             base_hp,
             base_max_hp: base_hp,
-            polymorph: polymorphed.then_some(PolymorphForm {
-                monster_id: 1,
-                hp: poly_hp,
-                max_hp: poly_hp,
-                duration: 100,
-            }),
-            lycanthropy: None, afflictions: Default::default(), skills: Default::default(),
+            ..Default::default()
         };
+        if polymorphed {
+            hero.set_form(1, poly_hp, 100);
+        }
 
         // Reference: (result, base_hp after, poly hp after)
         let n = damage.max(0);
@@ -1800,7 +1797,7 @@ proptest! {
         prop_assert_eq!(result, exp);
         prop_assert_eq!(hero.base_hp, exp_base);
         prop_assert_eq!(hero.base_max_hp, base_hp);
-        prop_assert_eq!(hero.polymorph.map(|p| p.hp), exp_poly);
+        prop_assert_eq!(hero.upolyd().then_some(hero.mh), exp_poly);
     }
 
     // -------------------------------------------------------------
@@ -1822,26 +1819,6 @@ proptest! {
         }
         let result = polypile_stack(&items, seed);
         prop_assert!(result.len() <= items.len());
-    }
-
-    // -------------------------------------------------------------
-    // Theorem: prop_cure_lycanthropy_restores_clean
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_cure_lycanthropy_restores_clean(
-        infected in any::<bool>(),
-    ) {
-        use nethacked_types::{Hero, LycanthropyState};
-        use nethacked_core::polymorph::cure_lycanthropy;
-        let mut hero = Hero { mount: None,
-            base_hp: 10,
-            base_max_hp: 10,
-            polymorph: None,
-            lycanthropy: if infected { Some(LycanthropyState { species: 2, turns_infected: 5 }) } else { None }, afflictions: Default::default(), skills: Default::default(),
-        };
-        let cured = cure_lycanthropy(&mut hero);
-        prop_assert_eq!(cured, infected);
-        prop_assert!(hero.lycanthropy.is_none());
     }
 
     // -------------------------------------------------------------
@@ -1902,13 +1879,11 @@ proptest! {
         let mut hero = Hero { mount: None,
             base_hp: 10,
             base_max_hp: 10,
-            polymorph: None,
-            lycanthropy: None,
             afflictions: AfflictionState {
                 petrification: Some(PetrificationState { turns_remaining: turns }),
                 ..Default::default()
             },
-            skills: Default::default(),
+            ..Default::default()
         };
 
         // The simulation's nh_timeout counts it down (C timeout.c), not
@@ -1940,13 +1915,11 @@ proptest! {
         let mut hero = Hero { mount: None,
             base_hp: 10,
             base_max_hp: 10,
-            polymorph: None,
-            lycanthropy: None,
             afflictions: AfflictionState {
                 sliming: Some(SlimingState { turns_remaining: turns }),
                 ..Default::default()
             },
-            skills: Default::default(),
+            ..Default::default()
         };
 
         // The simulation's nh_timeout counts it down (C timeout.c), not

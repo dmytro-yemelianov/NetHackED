@@ -39,7 +39,7 @@ impl SimulationWorld {
     // C: attrib.c exercise
     pub fn exercise(&mut self, a: Attr, inc_or_dec: bool, events: &mut Vec<GameEvent>) {
         let i = a.index();
-        let polyd = self.hero.polymorph.is_some() && a != Attr::Wis;
+        let polyd = self.hero.upolyd() && a != Attr::Wis;
         if matches!(a, Attr::Int | Attr::Cha) || polyd {
             return;
         }
@@ -163,7 +163,7 @@ impl SimulationWorld {
         let (lolim, hilim) = (race.attr_min[i], race.attr_max[i].min(18));
         let base = self.progress.attr_base[i];
         let at_limit = if ax < 0 { base <= lolim } else { base >= hilim };
-        let polyd = self.hero.polymorph.is_some() && a != Attr::Wis;
+        let polyd = self.hero.upolyd() && a != Attr::Wis;
         if !at_limit && !polyd {
             let bound = if a == Attr::Wis {
                 ax.abs()
@@ -190,7 +190,7 @@ impl SimulationWorld {
     pub fn exercise_str_abuse(&mut self, events: &mut Vec<GameEvent>) -> StrExerciseOutcome {
         use crate::progress::A_STR;
         // attrib.c:496-497: no physical exercise while polymorphed.
-        if self.hero.polymorph.is_some() {
+        if self.hero.upolyd() {
             return StrExerciseOutcome::Polymorphed;
         }
         let before = self.progress.attr_exercise[A_STR];

@@ -69,14 +69,14 @@ pub fn exploding_wand_losehp(
 ) -> LoseHpOutcome {
     use nethacked_core::polymorph::{apply_poly_damage, PolyDamageResult};
     let n = maybe_half_phys(raw_dmg, half);
-    let was_polymorphed = hero.polymorph.is_some();
+    let was_polymorphed = hero.upolyd();
     SimulationWorld::sync_hero_form_from_actor(hero, actor);
     // Unchanging is not tracked on Hero; `false` also keeps the revert path.
     match apply_poly_damage(hero, n, false) {
         PolyDamageResult::Absorbed | PolyDamageResult::BaseDamaged => {
-            if let Some(poly) = &hero.polymorph {
-                actor.hp = poly.hp.max(0) as u32;
-                actor.max_hp = poly.max_hp.max(0) as u32;
+            if hero.upolyd() {
+                actor.hp = hero.mh.max(0) as u32;
+                actor.max_hp = hero.mhmax.max(0) as u32;
             } else {
                 actor.hp = hero.base_hp.max(0) as u32;
                 actor.max_hp = hero.base_max_hp.max(0) as u32;

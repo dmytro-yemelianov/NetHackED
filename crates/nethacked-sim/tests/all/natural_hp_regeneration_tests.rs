@@ -4,7 +4,7 @@
 use nethacked_arena::ItemLocation;
 use nethacked_data::ItemKindId;
 use nethacked_sim::{ActionAst, Coord, Direction, GameEvent, SimulationWorld, Tile};
-use nethacked_types::{Buc, PetrificationState, PolymorphForm, SlimingState};
+use nethacked_types::{Buc, PetrificationState, SlimingState};
 use rand::{Rng, RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 
@@ -164,12 +164,8 @@ fn public_full_health_polyform_and_zero_hp_skip_draws() {
         match state {
             0 => w.arena.actors.get_mut(w.player_id).unwrap().hp = 100,
             1 => {
-                w.hero.polymorph = Some(PolymorphForm {
-                    monster_id: 0,
-                    hp: 10,
-                    max_hp: 100,
-                    duration: 20,
-                })
+                w.hero.set_form(1, 100, 20);
+                w.hero.mh = 10;
             }
             2 => w.arena.actors.get_mut(w.player_id).unwrap().hp = 0,
             _ => w.arena.actors.get_mut(w.player_id).unwrap().is_dead = true,

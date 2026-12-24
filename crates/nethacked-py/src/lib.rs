@@ -563,7 +563,7 @@ impl NetHackEDEnv {
             "hallucinating",
             world.hero.afflictions.transient.hallucinating,
         )?;
-        aff_dict.set_item("polymorphed", world.hero.polymorph.is_some())?;
+        aff_dict.set_item("polymorphed", world.hero.upolyd())?;
         aff_dict.set_item("mounted", world.hero.mount.is_some())?;
         obs_dict.set_item("afflictions", aff_dict)?;
 

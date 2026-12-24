@@ -12,8 +12,10 @@ mod skill_tree;
 pub use skill_tree::SkillTree;
 mod branch_id;
 mod conduct;
+mod hero;
 pub use branch_id::BranchId;
 pub use conduct::ConductTracker;
+pub use hero::{Hero, MountState};
 mod coord_iter;
 mod level_region;
 pub use level_region::LevelRegionType;
@@ -764,39 +766,6 @@ pub enum RingHand {
 }
 
 pub type MonsterId = usize;
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct PolymorphForm {
-    pub monster_id: MonsterId,
-    pub hp: i32,
-    pub max_hp: i32,
-    pub duration: u32,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct LycanthropyState {
-    pub species: MonsterId,
-    pub turns_infected: u32,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct MountState {
-    pub steed_id: ActorId,
-    pub saddle_equipped: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Hero {
-    pub base_hp: i32,
-    pub base_max_hp: i32,
-    pub polymorph: Option<PolymorphForm>,
-    pub lycanthropy: Option<LycanthropyState>,
-    #[serde(default)]
-    pub afflictions: AfflictionState,
-    #[serde(default)]
-    pub skills: SkillTree,
-    pub mount: Option<MountState>,
-}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum EquipSlot {

@@ -8,7 +8,7 @@ use nethacked_sim::carry_over::{migr, MigratingObj};
 use nethacked_sim::mon_types::MmFlags;
 use nethacked_sim::sight::UTrapType;
 use nethacked_sim::{Buc, GameEvent, ObjectTimerKind, ObjectTimerTarget, SimulationWorld};
-use nethacked_types::{BranchId, Coord, Direction, PolymorphForm, Tile, TrapType};
+use nethacked_types::{BranchId, Coord, Direction, Tile, TrapType};
 
 #[path = "support/bill.rs"]
 #[allow(dead_code)]
@@ -123,12 +123,7 @@ fn a_floating_hero_has_no_leverage() {
 
 /// The hero in the form of `m`.
 fn becomes(w: &mut SimulationWorld, m: M) {
-    w.hero.polymorph = Some(PolymorphForm {
-        monster_id: usize::from(m.0),
-        hp: 50,
-        max_hp: 50,
-        duration: 500,
-    });
+    w.hero.set_form(usize::from(m.0), 50, 500);
 }
 
 // C: hack.c cannot_push; moverock_core, verysmall

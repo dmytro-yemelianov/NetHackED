@@ -75,7 +75,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         let twoweap = self.worn().twoweap();
-        if dmg <= 1 || self.hero.polymorph.is_some() || twoweap || self.uwep().is_none() {
+        if dmg <= 1 || self.hero.upolyd() || twoweap || self.uwep().is_none() {
             return false;
         }
         let Some(mattk) = self

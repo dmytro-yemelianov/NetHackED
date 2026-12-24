@@ -149,11 +149,7 @@ impl SimulationWorld {
 
     /// `can_twoweapon`'s first refusal.
     fn say_cannot_twoweap_form(&self, events: &mut Vec<GameEvent>) {
-        let role = self
-            .hero
-            .polymorph
-            .is_none()
-            .then_some(self.role_name.as_str());
+        let role = (!self.hero.upolyd()).then_some(self.role_name.as_str());
         say(events, &Messages::cannot_twoweapon_form(role, self.locale));
     }
 

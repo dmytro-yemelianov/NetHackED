@@ -332,9 +332,9 @@ fn splittable(w: &SimulationWorld, id: ItemId) -> bool {
 
 /// C `gy.youmonst.data` while polymorphed; the hero's own form has hands.
 fn form(w: &SimulationWorld) -> Option<&MonsterDef> {
-    let form = w.hero.polymorph.as_ref()?;
+    let mnum = w.hero.upolyd().then_some(w.hero.umonnum)?;
     let mut defs = w.ruleset.monsters.iter();
-    defs.find(|d| d.id.is_some_and(|i| usize::from(i.0) == form.monster_id))
+    defs.find(|d| d.id.is_some_and(|i| usize::from(i.0) == mnum))
 }
 
 /// C `cantwield(gy.youmonst.data)`: no hands, or very small.

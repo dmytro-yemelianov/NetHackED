@@ -456,7 +456,7 @@ fn main() {
     let poly_idx = carried.iter().position(|&id| id == poly_pot).unwrap();
     let ev_poly = sim.step_player_action(ActionAst::Quaff(Some(poly_idx)));
     print_events(&ev_poly);
-    println!("  Hero Form: {:?}", sim.hero.polymorph);
+    println!("  Hero Form: {}", sim.hero.umonnum);
 
     println!("\nHero in dragon form absorbs incoming combat damage:");
     let hero_max_hp = sim.arena.actors.get(sim.player_id).unwrap().max_hp;
@@ -465,17 +465,13 @@ fn main() {
     let res_absorb = nethacked_core::polymorph::apply_poly_damage(&mut sim.hero, 15, false);
     println!(
         "  After 15 damage: {:?} | Remaining Poly HP: {:?}",
-        res_absorb,
-        sim.hero.polymorph.as_ref().map(|p| p.hp)
+        res_absorb, sim.hero.mh
     );
 
     println!("\nHero takes fatal damage (30 damage) to polymorph form:");
     let res_lethal = nethacked_core::polymorph::apply_poly_damage(&mut sim.hero, 30, false);
     println!("  Lethal damage result: {res_lethal:?}");
-    println!(
-        "  Polymorph state after reversion: {:?}",
-        sim.hero.polymorph
-    );
+    println!("  Polymorphed after reversion: {}", sim.hero.upolyd());
     println!(
         "  Base HP preserved (excess discarded): {}/{}",
         sim.hero.base_hp, hero_max_hp

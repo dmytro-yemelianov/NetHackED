@@ -105,18 +105,16 @@ impl SimulationWorld {
     /// she died of it.
     // C: trap.c drown
     fn water_and_form(&mut self, events: &mut Vec<GameEvent>) -> bool {
-        let form = self.hero.polymorph.as_ref().map(|_| ());
-        let form = form.and_then(|_| self.youmonst_data()?.id);
+        let form = self.hero.upolyd().then(|| self.youmonst_data()).flatten();
+        let form = form.and_then(|d| d.id);
         if form == Some(M::GREMLIN) {
             let _ = self.rn2(3); // not modelled: split_mon of the hero (M7)
         } else if form == Some(M::IRON_GOLEM) {
             self.liquid_line(LiquidLine::YouRust, events);
             let dam = self.d(2, 6) as i32;
             let dam = maybe_half_phys(dam, self.half_physical_damage());
-            if let Some(form) = self.hero.polymorph.as_mut() {
-                if form.max_hp > dam {
-                    form.max_hp -= dam;
-                }
+            if self.hero.upolyd() && self.hero.mhmax > dam {
+                self.hero.mhmax -= dam;
             }
             return self.losehp(dam, Killer::by("rusting away"), events);
         }

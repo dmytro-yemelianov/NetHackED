@@ -41,7 +41,7 @@ impl SimulationWorld {
         } else if in_water && !(self.plight.uinwater || self.is_waterlevel()) {
             Some(Line::NotSplashTetra)
         } else {
-            let upolyd = self.hero.polymorph.is_some();
+            let upolyd = self.hero.upolyd();
             (in_water && upolyd && eel).then_some(Line::SargassoSea)
         };
         if let Some(line) = refusal {

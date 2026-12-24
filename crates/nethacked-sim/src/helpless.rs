@@ -332,9 +332,7 @@ impl SimulationWorld {
     }
 
     pub(crate) fn polymorph_name(&self) -> Option<String> {
-        let id = self.hero.polymorph.as_ref()?.monster_id;
-        let mut defs = self.ruleset.monsters.iter();
-        let def = defs.find(|d| d.id.is_some_and(|i| usize::from(i.0) == id))?;
+        let def = self.hero.upolyd().then(|| self.youmonst_data()).flatten()?;
         Some(def.name.clone())
     }
 }

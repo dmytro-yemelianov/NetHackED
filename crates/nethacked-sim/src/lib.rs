@@ -75,6 +75,7 @@ mod pets;
 mod pickup;
 mod placement;
 mod pline;
+mod polyself;
 mod priest;
 pub mod progress;
 pub mod props;

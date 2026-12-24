@@ -403,7 +403,7 @@ fn zap_world(
         &mut world.scheduler,
         &mut world.object_timers,
         preflight,
-        world.hero.polymorph.is_some(),
+        world.hero.upolyd(),
         &world.role_name,
         &mut world.alignment_record,
         &mut world.conducts,

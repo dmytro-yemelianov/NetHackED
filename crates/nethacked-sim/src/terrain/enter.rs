@@ -104,7 +104,7 @@ impl SimulationWorld {
             return false;
         }
         // if hiding on the ceiling then don't automatically enter the pool
-        let hides = self.plight.uundetected && self.hero.polymorph.is_some();
+        let hides = self.plight.uundetected && self.hero.upolyd();
         if hides && self.youmonst_data().is_some_and(ceiling_hider) {
             return false;
         }

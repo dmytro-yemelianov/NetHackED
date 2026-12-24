@@ -265,7 +265,7 @@ impl SimulationWorld {
                     tmp += u.spe - u.erosion;
                     tmp += self.weapon_hit_bonus(Some(u));
                     let bow = u.skill == Some((Skill::Bow, false));
-                    if self.hero_race == RaceId::Elf && bow && self.hero.polymorph.is_none() {
+                    if self.hero_race == RaceId::Elf && bow && !self.hero.upolyd() {
                         tmp += 1;
                         if u.otyp == Some(K::ELVEN_BOW) {
                             tmp += 1;

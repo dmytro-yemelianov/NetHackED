@@ -16,7 +16,7 @@ use nethacked_sim::oracle::{self, replay_turns};
 use nethacked_sim::question::PendingQuestion;
 use nethacked_sim::sight::UTrapType;
 use nethacked_sim::{ActionAst, GameEvent, SimulationWorld};
-use nethacked_types::{BranchId, Buc, PolymorphForm, Tile, TrapType};
+use nethacked_types::{BranchId, Buc, Tile, TrapType};
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
 use walk::{at, drop_at, give, grant, room, set_trap, spawn, HERO};
@@ -80,12 +80,7 @@ fn with(mut w: SimulationWorld, change: impl FnOnce(&mut SimulationWorld)) -> Si
 fn form(w: &mut SimulationWorld, species: M) {
     w.hero.base_hp = 200;
     w.hero.base_max_hp = 200;
-    w.hero.polymorph = Some(PolymorphForm {
-        monster_id: usize::from(species.0),
-        hp: 200,
-        max_hp: 200,
-        duration: 500,
-    });
+    w.hero.set_form(usize::from(species.0), 200, 500);
 }
 
 fn sexed(w: &mut SimulationWorld, sex: ActorSex) {

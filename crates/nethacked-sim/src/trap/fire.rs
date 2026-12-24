@@ -198,7 +198,7 @@ impl SimulationWorld {
             self.monstseesu(M_SEEN_FIRE);
             return self.rn2(2) as i32;
         }
-        let num = if self.hero.polymorph.is_some() {
+        let num = if self.hero.upolyd() {
             self.fire_trap_scorches_form(orig_dmg)
         } else {
             self.fire_trap_scorches_hero(events)

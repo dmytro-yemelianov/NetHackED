@@ -256,7 +256,7 @@ impl SimulationWorld {
         self.delobj(statue, events); // statue no longer exists
                                      // avoid hiding under nothing
         if at == self.hero_coord()
-            && self.hero.polymorph.is_some()
+            && self.hero.upolyd()
             && self.youmonst_data().is_some_and(mondata::hides_under)
             && self.arena.items_at_floor(at).is_empty()
         {

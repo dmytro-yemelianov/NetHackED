@@ -12,7 +12,7 @@ use nethacked_sim::world::{
     exploding_wand_losehp, maybe_half_phys, KillerFormat, LoseHpOutcome, EXPLODING_WAND_KILLER,
 };
 use nethacked_sim::{Buc, GameEvent, SimulationWorld, Tile};
-use nethacked_types::{Locale, PolymorphForm};
+use nethacked_types::Locale;
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
@@ -42,7 +42,7 @@ fn player(world: &SimulationWorld) -> &ActorRecord {
 
 /// Unpolymorphed hero whose player actor (the HP authority) is at `hp/max_hp`.
 fn set_hp(world: &mut SimulationWorld, hp: i32, max_hp: i32) {
-    world.hero.polymorph = None;
+    world.hero.end_form();
     world.hero.base_hp = hp;
     world.hero.base_max_hp = max_hp;
     let pid = world.player_id;
@@ -56,12 +56,10 @@ fn set_hp(world: &mut SimulationWorld, hp: i32, max_hp: i32) {
 fn set_polymorphed(world: &mut SimulationWorld, form: (i32, i32), base: (i32, i32)) {
     world.hero.base_hp = base.0;
     world.hero.base_max_hp = base.1;
-    world.hero.polymorph = Some(PolymorphForm {
-        monster_id: usize::from(MonsterSpeciesId::GOBLIN.0),
-        hp: form.0,
-        max_hp: form.1,
-        duration: 100,
-    });
+    world
+        .hero
+        .set_form(usize::from(MonsterSpeciesId::GOBLIN.0), form.1, 100);
+    world.hero.mh = form.0;
     let pid = world.player_id;
     let actor = world.arena.actors.get_mut(pid).unwrap();
     actor.hp = form.0 as u32;
@@ -325,8 +323,8 @@ fn f_eq03_08_polymorphed_absorbed() {
     set_polymorphed(&mut w, (10, 10), (20, 20));
     let (outcome, events) = losehp(&mut w, 4, false);
     assert_eq!(outcome, LoseHpOutcome::Survived);
-    let form = w.hero.polymorph.as_ref().expect("still polymorphed");
-    assert_eq!((form.hp, form.max_hp), (6, 10));
+    assert!(w.hero.upolyd(), "still polymorphed");
+    assert_eq!((w.hero.mh, w.hero.mhmax), (6, 10));
     assert_eq!(w.hero.base_hp, 20);
     assert_eq!((player(&w).hp, player(&w).max_hp), (6, 10));
     assert!(!player(&w).is_dead);
@@ -364,16 +362,13 @@ fn f_eq03_09_polymorphed_rehumanize_under_s5_guard() {
     assert!(w.genocide_registry.genocided_species.is_empty());
     assert!(w.genocide_registry.genocided_classes.is_empty());
     // M1c native pin: goblin (id 70) has eyes; hero not blind either way.
-    let form = w.hero.polymorph.as_ref().unwrap();
-    assert_eq!(form.monster_id, 70);
+    let mnum = w.hero.umonnum;
+    assert_eq!(mnum, 70);
     let def = w
         .ruleset
         .monsters
         .iter()
-        .find(|def| {
-            def.id
-                .is_some_and(|id| usize::from(id.0) == form.monster_id)
-        })
+        .find(|def| def.id.is_some_and(|id| usize::from(id.0) == mnum))
         .expect("goblin definition");
     assert!(nethacked_data::mondata::haseyes(def));
     assert_eq!(w.hero.afflictions.transient.blinded, 0);
@@ -383,7 +378,7 @@ fn f_eq03_09_polymorphed_rehumanize_under_s5_guard() {
     let (outcome, events) = losehp(&mut w, 5, false);
 
     assert_eq!(outcome, LoseHpOutcome::Rehumanized);
-    assert!(w.hero.polymorph.is_none());
+    assert!(!w.hero.upolyd());
     assert_eq!((player(&w).hp, player(&w).max_hp), (20, 20));
     assert!(!player(&w).is_dead);
     // Existing revert text, bound as the HE07 known mismatch vs C polyman.

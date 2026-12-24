@@ -222,7 +222,7 @@ impl SimulationWorld {
         if hero.is_dead || hero.hp == 0 || hero.hp >= hero.max_hp {
             return;
         }
-        let heal = if self.hero.polymorph.is_some() {
+        let heal = if self.hero.upolyd() {
             // not modelled: rehumanize at u.mh < 1 and the eel out of water
             // (polymorph forms, M7)
             u32::from(can_regen || (encumbrance_ok && self.scheduler.turn % 20 == 0))

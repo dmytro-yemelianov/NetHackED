@@ -18,7 +18,9 @@ use crate::world::{say, SimulationWorld};
 impl SimulationWorld {
     /// The hero's polymorphed form (C `u.umonnum` when `Upolyd`).
     pub(super) fn hero_form(&self) -> Option<M> {
-        self.hero.polymorph.as_ref()?;
+        if !self.hero.upolyd() {
+            return None;
+        }
         self.youmonst_data().and_then(|d| d.id)
     }
 

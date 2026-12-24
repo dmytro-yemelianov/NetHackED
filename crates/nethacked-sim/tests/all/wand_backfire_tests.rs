@@ -14,7 +14,7 @@ use nethacked_data::{CharacterConfig, ItemKindId as I, MonsterSpeciesId};
 use nethacked_sim::actions::wand::ports::WandDraw;
 use nethacked_sim::progress::{A_CON, A_STR};
 use nethacked_sim::{ActionAst, GameEvent, ObjectTimerKind, ObjectTimerTarget, SimulationWorld};
-use nethacked_types::{Buc, Coord, Direction, Locale, PolymorphForm, Tile};
+use nethacked_types::{Buc, Coord, Direction, Locale, Tile};
 use rand::{Rng, RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 #[allow(dead_code)]
@@ -62,7 +62,7 @@ fn world() -> SimulationWorld {
 /// Unpolymorphed hero whose player actor (the HP authority) is at `hp/max`.
 fn set_hp(w: &mut SimulationWorld, hp: i32, max_hp: i32) {
     let pid = w.player_id;
-    w.hero.polymorph = None;
+    w.hero.end_form();
     w.hero.base_hp = hp;
     w.hero.base_max_hp = max_hp;
     w.arena.actors[pid].hp = hp as u32;
@@ -74,12 +74,9 @@ fn set_polymorphed(w: &mut SimulationWorld, form: (i32, i32), base: (i32, i32)) 
     let pid = w.player_id;
     w.hero.base_hp = base.0;
     w.hero.base_max_hp = base.1;
-    w.hero.polymorph = Some(PolymorphForm {
-        monster_id: usize::from(MonsterSpeciesId::GOBLIN.0),
-        hp: form.0,
-        max_hp: form.1,
-        duration: 100,
-    });
+    w.hero
+        .set_form(usize::from(MonsterSpeciesId::GOBLIN.0), form.1, 100);
+    w.hero.mh = form.0;
     w.arena.actors[pid].hp = form.0 as u32;
     w.arena.actors[pid].max_hp = form.1 as u32;
 }
@@ -446,7 +443,7 @@ fn f_b1_pre_06_rehumanize_under_s5_guard_rereads_live_form() {
     // HE07-owned known mismatch vs C polyman("You return to %s form!").
     let revert = log(nethacked_i18n::Messages::revert_form(Locale::En));
     assert_eq!(events[..2], [explosion(1), revert.clone()]);
-    assert!(w.hero.polymorph.is_none());
+    assert!(!w.hero.upolyd());
     assert_eq!(w.hero.base_hp, 20);
     assert!(w.arena.items.get(id).is_none());
     assert_eq!(w.progress.attr_exercise[A_STR], -(roll as i8));

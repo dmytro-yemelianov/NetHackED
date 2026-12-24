@@ -117,7 +117,7 @@ impl SimulationWorld {
             && self.usteed().is_none()
             && !self.flying()
             && !self.levitation()
-            && self.hero.polymorph.is_none();
+            && !self.hero.upolyd();
         let at = self.hero_coord();
         if !own_feet || !matches!(self.level.get_tile(at), Tile::Corr | Tile::Room) {
             return;

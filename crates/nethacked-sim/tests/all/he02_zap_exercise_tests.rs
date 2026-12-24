@@ -11,7 +11,7 @@ use nethacked_data::{ItemKindId, MonsterSpeciesId};
 use nethacked_sim::progress::{A_CON, A_DEX, A_STR, A_WIS};
 use nethacked_sim::world::StrExerciseOutcome;
 use nethacked_sim::{Buc, GameEvent, SimulationWorld};
-use nethacked_types::{Locale, PolymorphForm};
+use nethacked_types::Locale;
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 #[allow(dead_code)]
@@ -26,7 +26,7 @@ const CAP: u32 = 850;
 fn world() -> (SimulationWorld, ItemId) {
     let mut world = one_hero::new(2649);
     world.locale = Locale::En;
-    world.hero.polymorph = None;
+    world.hero.end_form();
     world.arena.items.clear();
     world.setworn(None, nethacked_sim::ALL_WORN);
     world.set_dressing(None);
@@ -91,12 +91,9 @@ fn log(text: &str) -> GameEvent {
 }
 
 fn polymorph(world: &mut SimulationWorld) {
-    world.hero.polymorph = Some(PolymorphForm {
-        monster_id: usize::from(MonsterSpeciesId::GOBLIN.0),
-        hp: 10,
-        max_hp: 10,
-        duration: 100,
-    });
+    world
+        .hero
+        .set_form(usize::from(MonsterSpeciesId::GOBLIN.0), 10, 100);
 }
 
 /// One draw path: `AEXE(STR)` from `before` with a forced `roll`, unchanged

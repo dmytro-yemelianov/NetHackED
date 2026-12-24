@@ -159,7 +159,7 @@ impl SimulationWorld {
                 say(events, line(self, NightLine::RestoredToHealth));
                 let (_, max) = self.uhp();
                 self.set_uhp(max, max);
-                if self.hero.polymorph.is_some() {
+                if self.hero.upolyd() {
                     if let Some(p) = self.arena.actors.get_mut(self.player_id) {
                         p.hp = p.max_hp; // u.mh = u.mhmax
                     }
@@ -181,7 +181,7 @@ impl SimulationWorld {
         } else if (self.rn2(20) as i32) < self.acurr(Attr::Cha) {
             let him = pronoun_gender(&view, true).him(self.locale);
             say(events, &Messages::demands_pay(&who, him, self.locale));
-        } else if self.hero.polymorph.is_some()
+        } else if self.hero.upolyd()
             && self
                 .youmonst_data()
                 .is_some_and(|d| d.id == Some(M::LEPRECHAUN))

@@ -139,7 +139,7 @@ impl SimulationWorld {
     /// C `u.uhp`, `u.uhpmax`: the hero's own form (the player actor's HP
     /// unless polymorphed).
     pub(crate) fn uhp(&self) -> (i32, i32) {
-        if self.hero.polymorph.is_some() {
+        if self.hero.upolyd() {
             return (self.hero.base_hp, self.hero.base_max_hp);
         }
         let p = self.arena.actors.get(self.player_id);
@@ -150,7 +150,7 @@ impl SimulationWorld {
     pub(crate) fn set_uhp(&mut self, hp: i32, max: i32) {
         let hp = hp.min(max);
         (self.hero.base_hp, self.hero.base_max_hp) = (hp, max);
-        if self.hero.polymorph.is_none() {
+        if !self.hero.upolyd() {
             if let Some(p) = self.arena.actors.get_mut(self.player_id) {
                 (p.hp, p.max_hp) = (hp.max(0) as u32, max.max(0) as u32);
             }

@@ -27,6 +27,10 @@ pub(crate) use takeoff::Takeoff;
 #[serde(default)]
 pub struct Worn {
     pub(crate) uarm: Option<ItemId>,
+    /// C `uskin`: dragon scales merged into a polymorphed hero's skin; no
+    /// slot of `worn[]`, so they confer nothing through `setworn`.
+    // C: decl.h:96
+    pub(crate) uskin: Option<ItemId>,
     pub(crate) uarmc: Option<ItemId>,
     pub(crate) uarmh: Option<ItemId>,
     pub(crate) uarms: Option<ItemId>,
@@ -324,7 +328,7 @@ impl SimulationWorld {
     /// C `setworn(obj, mask)`; `setworn(None, ALL_WORN)` empties every slot.
     // C: worn.c setworn
     pub fn setworn(&mut self, obj: Option<ItemId>, mask: WornMask) {
-        // not modelled: (mask & (W_ARM | I_SPECIAL)) restoring uskin, a polymorphed dragon's scales (M7)
+        // not modelled: (mask & (W_ARM | I_SPECIAL)) restoring uskin, a polymorphed dragon's scales (C1)
         for wp in SLOTS.into_iter().filter(|wp| wp.intersects(mask)) {
             // monstunseesu_prop(p) after the whole removal: only w_blocks and
             // cancel_doff come between in C, and they change no sight

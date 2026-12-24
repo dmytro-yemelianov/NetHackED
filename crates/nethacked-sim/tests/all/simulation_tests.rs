@@ -3325,9 +3325,15 @@ fn test_hero_polymorph_potion_and_damage_reversion() {
     let idx = carried.iter().position(|&id| id == potion).unwrap();
 
     sim.step_player_action(ActionAst::Quaff(Some(idx)));
-    assert!(sim.hero.polymorph.is_some());
-    assert_eq!(sim.hero.polymorph.as_ref().unwrap().hp, 20);
+    assert!(sim.hero.upolyd());
+    assert_eq!(sim.hero.mh, 20);
     assert_eq!(sim.arena.actors.get(sim.player_id).unwrap().hp, 20);
+    // C polymon: her own attributes are saved, and a save keeps the form
+    assert_ne!(sim.hero.umonnum, sim.hero.umonster);
+    assert!(sim.hero.macurr.iter().all(|&a| a > 0));
+    let saved = sim.to_save_json().unwrap();
+    let loaded: SimulationWorld = serde_json::from_str(&saved).unwrap();
+    assert_eq!(loaded.hero, sim.hero);
 
     let mon_coord = nethacked_types::Coord::new_unchecked(p_coord.x + 1, p_coord.y);
     let mon = ActorRecord {
@@ -3366,7 +3372,7 @@ fn test_hero_polymorph_potion_and_damage_reversion() {
     let mut poly_dropped = false;
     for _ in 0..20 {
         sim.step_menu_requested(ActionAst::Wait);
-        if sim.hero.polymorph.is_none() {
+        if !sim.hero.upolyd() {
             poly_dropped = true;
             break;
         }

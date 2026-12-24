@@ -383,9 +383,7 @@ impl SimulationWorld {
             p.is_dead = true;
         }
         self.hero.base_hp = 0;
-        if let Some(poly) = &mut self.hero.polymorph {
-            poly.hp = 0;
-        }
+        self.hero.mh = 0;
     }
 
     /// C `really_done` (end.c): the quit and escape killer formats, the

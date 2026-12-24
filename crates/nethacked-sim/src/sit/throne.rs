@@ -161,12 +161,12 @@ impl SimulationWorld {
     // C: part of `throne_sit_effect` (sit.c), case 4
     fn much_better(&mut self, events: &mut Vec<GameEvent>) {
         say(events, Line::MuchBetter.text(self.locale));
-        if let Some(form) = self.hero.polymorph.as_mut() {
-            if form.hp >= form.max_hp - 5 {
-                form.max_hp += 4;
+        if self.hero.upolyd() {
+            if self.hero.mh >= self.hero.mhmax - 5 {
+                self.hero.mhmax += 4;
             }
-            form.hp = form.max_hp;
-            let hp = form.hp.max(0) as u32;
+            self.hero.mh = self.hero.mhmax;
+            let hp = self.hero.mh.max(0) as u32;
             let hero = &mut self.arena.actors[self.player_id];
             (hero.hp, hero.max_hp) = (hp, hp);
         }
