@@ -5,7 +5,7 @@
 
 use nethacked_arena::ItemId;
 use nethacked_core::{EngravingMedium, Reply};
-use nethacked_data::{create_monster_record, ItemKindId as K, MonsterSpeciesId as M};
+use nethacked_data::{create_monster_record, ItemKindId as K, MonsterSpeciesId as M, Prop};
 use nethacked_sim::{ActionAst, Buc, SimulationWorld};
 use nethacked_types::{Direction, Locale};
 
@@ -209,4 +209,56 @@ fn the_wish_costs_no_move_and_a_wrested_wand_is_known_before_it_is_dust() {
     assert!(!w.arena.items.contains_key(wand));
     assert!(w.oc_name_known(K::WAN_WISHING));
     assert_eq!(text_here(&w), "");
+}
+
+// C: engrave.c doengrave_sfx_item_WAN: de->ptext = TRUE of four wands
+#[test]
+fn four_wands_write_for_her_who_cannot_reach_the_floor() {
+    for (kind, writes) in [
+        (K::WAN_FIRE, true),
+        (K::WAN_LIGHTNING, true),
+        (K::WAN_DIGGING, true),
+        (K::WAN_MAGIC_MISSILE, true),
+        (K::WAN_STRIKING, false),
+    ] {
+        let mut w = hero();
+        let ring = nethacked_data::WornMask::W_RINGL.bits();
+        w.hero_props.get_mut(Prop::Levitation).extrinsic = ring;
+        let wand = carry_spe(&mut w, kind, Buc::Uncursed, 4);
+        let said = engrave_with(&mut w, wand, "x");
+        assert!(
+            said[0].starts_with("You gesture, with your wand"),
+            "{said:?}"
+        );
+        let refused = said.iter().any(|l| l.contains("can't reach"));
+        assert_eq!(
+            (!text_here(&w).is_empty(), !refused),
+            (writes, writes),
+            "{said:?}"
+        );
+    }
+}
+
+// C: engrave.c u_wipe_engr, can_reach_floor(TRUE)
+#[test]
+fn her_blows_wear_no_writing_while_she_is_held() {
+    let fights = |held: bool| {
+        let mut w = hero();
+        write(&mut w, "x");
+        let at = w.arena.actors[w.player_id].coord;
+        w.level.engravings.get_mut(&at).unwrap().text = "Vlad was here".into();
+        let east = at.step(Direction::East).unwrap();
+        let mut rng = <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(0);
+        let owlbear = create_monster_record(M::OWLBEAR, east, &mut rng);
+        let owlbear = w.arena.spawn_actor(owlbear);
+        for _ in 0..12 {
+            let foe = &mut w.arena.actors[owlbear];
+            (foe.hp, foe.max_hp, foe.mon.mcanmove, foe.mon.mfrozen) = (200, 200, false, 100);
+            w.plight.ustuck = held.then_some(owlbear);
+            act(&mut w, ActionAst::MeleeAttack(east));
+        }
+        text_here(&w)
+    };
+    assert_eq!(fights(true), "Vlad was here");
+    assert_ne!(fights(false), "Vlad was here");
 }

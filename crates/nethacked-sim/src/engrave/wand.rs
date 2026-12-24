@@ -47,6 +47,16 @@ fn seen_on_the_surface(otyp: K) -> Option<WandWrites> {
     }
 }
 
+/// The wands whose `ptext` is TRUE again: they write for her who cannot reach
+/// the floor, too.
+// C: part of `doengrave_sfx_item_WAN` (engrave.c)
+fn writes_out_of_reach(otyp: Option<K>) -> bool {
+    matches!(
+        otyp,
+        Some(K::WAN_MAGIC_MISSILE | K::WAN_DIGGING | K::WAN_FIRE | K::WAN_LIGHTNING)
+    )
+}
+
 impl SimulationWorld {
     /// C `blengr()`.
     // C: engrave.c blengr
@@ -64,6 +74,7 @@ impl SimulationWorld {
     ) {
         let seen = !self.blind();
         let erasable = de.oep.is_some_and(|old| old != HEADSTONE);
+        de.ptext |= writes_out_of_reach(self.otyp(otmp));
         match self.otyp(otmp) {
             // NODIR wands
             Some(
