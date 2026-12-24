@@ -56,7 +56,7 @@ fn assert_answered(s: &AgentSession, kind: &str, lines: &[String]) {
             !lines.is_empty() && !lines.contains(&not_yet(s)),
             "{lines:?}"
         );
-        assert!(s.pending_question().is_none() && !s.world().conducts.wishless);
+        assert!(s.pending_question().is_none() && !s.world().conducts.wishless());
         return;
     }
     assert!(!lines.contains(&not_yet(s)), "{kind}: {lines:?}");

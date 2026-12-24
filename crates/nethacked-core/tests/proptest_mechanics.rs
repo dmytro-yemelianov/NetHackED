@@ -1978,17 +1978,17 @@ proptest! {
 
 prop_compose! {
     fn arb_conduct_tracker()(
-        pacifist in any::<bool>(),
-        vegan in any::<bool>(),
-        vegetarian in any::<bool>(),
-        atheist in any::<bool>(),
-        illiterate in any::<bool>(),
-        genocideless in any::<bool>(),
-        polypileless in any::<bool>(),
-        wishless in any::<bool>(),
+        killer in 0u32..3,
+        unvegan in 0u32..3,
+        unvegetarian in 0u32..3,
+        gnostic in 0u32..3,
+        literate in 0u32..3,
+        genocides in 0u32..3,
+        polypiles in 0u32..3,
+        wishes in 0u32..3,
     ) -> nethacked_types::ConductTracker {
         nethacked_types::ConductTracker {
-            pacifist, vegan, vegetarian, atheist, illiterate, genocideless, polypileless, wishless, pets: 0
+            killer, unvegan, unvegetarian, gnostic, literate, genocides, polypiles, wishes, ..Default::default()
         }
     }
 }
@@ -2024,28 +2024,28 @@ proptest! {
     fn prop_conduct_irreversibility(tracker_base in arb_conduct_tracker()) {
         let mut t1 = tracker_base.clone();
         nethacked_core::conducts::record_kill(&mut t1);
-        if !tracker_base.pacifist { prop_assert_eq!(t1.pacifist, false); }
+        if !tracker_base.pacifist() { prop_assert!(!t1.pacifist()); }
 
         let mut t2 = tracker_base.clone();
         nethacked_core::conducts::record_eat_meat(&mut t2);
-        if !tracker_base.vegan { prop_assert_eq!(t2.vegan, false); }
-        if !tracker_base.vegetarian { prop_assert_eq!(t2.vegetarian, false); }
+        if !tracker_base.vegan() { prop_assert!(!t2.vegan()); }
+        if !tracker_base.vegetarian() { prop_assert!(!t2.vegetarian()); }
 
         let mut t3 = tracker_base.clone();
         nethacked_core::conducts::record_read(&mut t3);
-        if !tracker_base.illiterate { prop_assert_eq!(t3.illiterate, false); }
+        if !tracker_base.illiterate() { prop_assert!(!t3.illiterate()); }
 
         let mut t4 = tracker_base.clone();
         nethacked_core::conducts::record_altar_action(&mut t4);
-        if !tracker_base.atheist { prop_assert_eq!(t4.atheist, false); }
+        if !tracker_base.atheist() { prop_assert!(!t4.atheist()); }
 
         let mut t5 = tracker_base.clone();
         nethacked_core::conducts::record_wish(&mut t5);
-        if !tracker_base.wishless { prop_assert_eq!(t5.wishless, false); }
+        if !tracker_base.wishless() { prop_assert!(!t5.wishless()); }
 
         let mut t6 = tracker_base.clone();
         nethacked_core::conducts::record_polypile(&mut t6);
-        if !tracker_base.polypileless { prop_assert_eq!(t6.polypileless, false); }
+        if !tracker_base.polypileless() { prop_assert!(!t6.polypileless()); }
     }
 }
 

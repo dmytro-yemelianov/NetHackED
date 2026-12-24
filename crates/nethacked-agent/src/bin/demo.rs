@@ -488,7 +488,7 @@ fn main() {
     ));
     println!("Prior to genocide:");
     println!("  Orc on floor: {:?}", sim.arena.actors.get(orc).is_some());
-    println!("  Conduct genocideless: {}", sim.conducts.genocideless);
+    println!("  Conduct genocideless: {}", sim.conducts.genocideless());
 
     let geno_scroll = sim.arena.spawn_item(create_item_record(
         ItemKindId::SCR_GENOCIDE,
@@ -511,7 +511,7 @@ fn main() {
     );
     println!(
         "  Conduct genocideless irreversibly set to: {}",
-        sim.conducts.genocideless
+        sim.conducts.genocideless()
     );
 
     // =========================================================================
@@ -558,7 +558,7 @@ fn main() {
     println!("\nFormal Voluntary Conducts Audit:");
     println!(
         "  - Pacifist:    {}",
-        if sim.conducts.pacifist {
+        if sim.conducts.pacifist() {
             "ACTIVE (Never attacked/killed)"
         } else {
             "BROKEN (Direct kill)"
@@ -566,7 +566,7 @@ fn main() {
     );
     println!(
         "  - Vegan:       {}",
-        if sim.conducts.vegan {
+        if sim.conducts.vegan() {
             "ACTIVE"
         } else {
             "BROKEN (Consumed dragon meat)"
@@ -574,7 +574,7 @@ fn main() {
     );
     println!(
         "  - Vegetarian:  {}",
-        if sim.conducts.vegetarian {
+        if sim.conducts.vegetarian() {
             "ACTIVE"
         } else {
             "BROKEN (Consumed meat)"
@@ -582,7 +582,7 @@ fn main() {
     );
     println!(
         "  - Atheist:     {}",
-        if sim.conducts.atheist {
+        if sim.conducts.atheist() {
             "ACTIVE"
         } else {
             "BROKEN (Offered sacrifice)"
@@ -590,7 +590,7 @@ fn main() {
     );
     println!(
         "  - Illiterate:  {}",
-        if sim.conducts.illiterate {
+        if sim.conducts.illiterate() {
             "ACTIVE"
         } else {
             "BROKEN (Read scrolls)"
@@ -598,7 +598,7 @@ fn main() {
     );
     println!(
         "  - Genocideless:{}",
-        if sim.conducts.genocideless {
+        if sim.conducts.genocideless() {
             "ACTIVE"
         } else {
             "BROKEN (Genocided species)"
@@ -606,7 +606,7 @@ fn main() {
     );
     println!(
         "  - Wishless:    {}",
-        if sim.conducts.wishless {
+        if sim.conducts.wishless() {
             "ACTIVE"
         } else {
             "BROKEN"

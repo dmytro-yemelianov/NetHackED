@@ -42,7 +42,7 @@ impl SimulationWorld {
         };
         let locale = self.locale;
         if mungspaces(line.bytes()).eq_ignore_ascii_case(b"help") {
-            for line in Messages::wish_help(MAXWISHTRY - tries, self.conducts.wishless, locale) {
+            for line in Messages::wish_help(MAXWISHTRY - tries, self.conducts.wishless(), locale) {
                 say(&mut events, &line);
             }
             return events; // the question stays, and this was no try

@@ -3615,7 +3615,7 @@ fn test_scroll_of_genocide_conduct_and_level_wipe() {
         obj: Default::default(),
     });
 
-    assert!(sim.conducts.genocideless);
+    assert!(sim.conducts.genocideless());
     assert!(sim.arena.actors.contains_key(goblin_id));
 
     let carried = sim.arena.items_carried_by(sim.player_id);
@@ -3623,7 +3623,7 @@ fn test_scroll_of_genocide_conduct_and_level_wipe() {
 
     let _events = sim.step_player_action(ActionAst::Read(idx));
 
-    assert!(!sim.conducts.genocideless);
+    assert!(!sim.conducts.genocideless());
     assert!(!sim.arena.actors.contains_key(goblin_id));
     assert!(is_genocided(&sim.genocide_registry, "goblin", 'o'));
 }
@@ -3684,7 +3684,7 @@ fn test_cursed_scroll_of_genocide_summons() {
     // C read.c do_genocide: rn1(3, 4) of them
     let came = sim.arena.actors.len() - before_count;
     assert!((4..=6).contains(&came), "{came}");
-    assert!(!sim.conducts.genocideless);
+    assert!(!sim.conducts.genocideless());
 }
 
 #[test]
@@ -4192,8 +4192,8 @@ fn test_corpse_eating_and_conduct_invalidation() {
     let corpse_id = sim.arena.items.insert(corpse);
 
     // Check initial conducts
-    assert!(sim.conducts.vegan);
-    assert!(sim.conducts.vegetarian);
+    assert!(sim.conducts.vegan());
+    assert!(sim.conducts.vegetarian());
 
     let initial_nutrition = sim.player_nutrition;
 
@@ -4207,8 +4207,8 @@ fn test_corpse_eating_and_conduct_invalidation() {
     assert!(sim.player_nutrition > initial_nutrition);
 
     // Verify conducts are invalidated
-    assert!(!sim.conducts.vegan);
-    assert!(!sim.conducts.vegetarian);
+    assert!(!sim.conducts.vegan());
+    assert!(!sim.conducts.vegetarian());
 }
 
 #[test]
@@ -4267,7 +4267,7 @@ fn test_cannibalism_detection() {
 #[test]
 fn test_pacifist_conduct_violation_on_kill() {
     let mut sim = SimulationWorld::new_with_seed(22);
-    assert!(sim.conducts.pacifist);
+    assert!(sim.conducts.pacifist());
 
     let player = sim.arena.actors.get(sim.player_id).unwrap();
     let monster_pos = player.coord.step(Direction::East).unwrap();
@@ -4307,7 +4307,7 @@ fn test_pacifist_conduct_violation_on_kill() {
     let _events = sim.step_player_action(ActionAst::MeleeAttack(monster_pos));
 
     assert!(
-        !sim.conducts.pacifist,
+        !sim.conducts.pacifist(),
         "Pacifist conduct should be violated on kill"
     );
 }

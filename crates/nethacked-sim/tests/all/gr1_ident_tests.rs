@@ -57,7 +57,7 @@ fn a_blank_scroll_is_seen_to_be_blank() {
     let scroll = carry(&mut w, K::SCR_BLANK_PAPER, Buc::Uncursed);
     assert_eq!(read(&mut w, scroll), ["This scroll seems to be blank."]);
     assert!(!gone(&w, scroll) && w.oc_name_known(K::SCR_BLANK_PAPER));
-    assert!(w.conducts.illiterate, "nothing was read");
+    assert!(w.conducts.illiterate(), "nothing was read");
 
     let mut w = hero();
     let scroll = carry(&mut w, K::SCR_BLANK_PAPER, Buc::Uncursed);
@@ -178,7 +178,7 @@ fn a_blind_hero_cannot_read_what_she_never_saw() {
         assert_eq!(read(&mut w, scroll), [refusal], "{kind:?}");
         assert!(!gone(&w, scroll) && w.scheduler.turn == turn);
         assert!(!w.oc_name_known(kind) && !w.oc_encountered(kind));
-        assert!(w.conducts.illiterate);
+        assert!(w.conducts.illiterate());
     }
     // even a book she has seen
     let mut w = hero();
@@ -510,5 +510,5 @@ fn a_blank_spellbook_teaches_no_spell() {
     let book = carry(&mut w, K::SPE_BLANK_PAPER, Buc::Uncursed);
     assert_eq!(read(&mut w, book), ["This spellbook is all blank."]);
     assert!(w.spells.spl_book.is_empty() && w.oc_name_known(K::SPE_BLANK_PAPER));
-    assert!(w.conducts.illiterate);
+    assert!(w.conducts.illiterate());
 }

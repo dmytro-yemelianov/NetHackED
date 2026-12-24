@@ -618,11 +618,11 @@ fn five_failures_give_a_random_object() {
         assert_eq!(question(&w).as_deref(), Some(WHAT_HELP));
     }
     assert_eq!((w.scheduler.turn, w.arena.items.len()), (turn, things));
-    assert!(w.conducts.wishless);
+    assert!(w.conducts.wishless());
     let said = answer(&mut w, "frobozz");
     assert_eq!(said[..2], [NOTHING_FITS, "That's enough tries!"]);
     assert_eq!((w.arena.items.len(), &w.pending), (things + 1, &None));
-    assert!(!w.conducts.wishless && w.scheduler.turn > turn);
+    assert!(!w.conducts.wishless() && w.scheduler.turn > turn);
 }
 
 #[test]
@@ -687,7 +687,7 @@ fn a_wish_counts_unless_it_is_for_nothing() {
         let (things, prayer) = (w.arena.items.len(), w.gods.ublesscnt);
         act(&mut w, ActionAst::Answer(reply));
         assert_eq!(w.pending, None);
-        assert_eq!(w.conducts.wishless, !counts);
+        assert_eq!(w.conducts.wishless(), !counts);
         assert_eq!(w.arena.items.len(), things + usize::from(counts));
         // rn1(100, 50), and one less for the turn
         let more = w.gods.ublesscnt - prayer;

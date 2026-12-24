@@ -36,7 +36,7 @@ impl SimulationWorld {
         let coaligned = self.p_coaligned(rec);
         let strayed = self.alignment_record < 0;
         // KMH, conduct: !u.uconduct.gnostic++
-        self.conducts.atheist = false;
+        self.conducts.gnostic += 1;
         // not modelled: the livelog of the first consultation (M8)
         let rec = &self.arena.actors[priest];
         if rec.is_fleeing || (!rec.mon.ispriest && coaligned && strayed) {
