@@ -103,3 +103,13 @@ test('what a corpse can give has the properties of its species’ flags', () => 
   assert.match(text(model('monster', 'TENGU')), /^poison, teleportation, teleport control$/m);
   assert.match(text(model('monster', 'STONE_GIANT')), /strength$/m);
 });
+
+// C monsters.h G_NOCORPSE: nothing to eat, but for the globs of eat.c cpostfx.
+test('a species that leaves no corpse has no row of what its corpse gives', () => {
+  const rows = (id) => sections(model('monster', id).sections).flatMap((s) => s.rows ?? []);
+  const gives = (id) => rows(id).some((r) => r.label === UI.en.f.conveys);
+  for (const id of ['LICH', 'ARCH_LICH', 'LEMURE', 'FREEZING_SPHERE', 'GIANT_ZOMBIE', 'GIANT_MUMMY']) {
+    assert.equal(gives(id), false, id);
+  }
+  for (const id of ['BLACK_PUDDING', 'GREEN_SLIME', 'FLOATING_EYE']) assert.equal(gives(id), true, id);
+});
