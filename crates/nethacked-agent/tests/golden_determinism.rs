@@ -115,6 +115,9 @@
 //! Event logs were rebaselined on 2026-12-23 where M6b meets the view's
 //! `FlightDrawn` event: the Tourist's step 240 has it for the thing thrown
 //! there, and the other 299 steps and 8 roles are the same line by line.
+//! Event logs and combat were rebaselined on 2026-12-24 for the view's
+//! `BlowSwung` event, one before each of the hero's blows: with it taken out
+//! of the logs, all 12 old values pass.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -233,15 +236,15 @@ const EXPECTED_RUNS: [u64; 4] = [
 // M6a Y2: seeds 1 and 2 move with the iron bars a monster may not pass (mon.c:2225 mfndpos): ordinary
 // levels have them (mklev.c:784). Taking the test out restores the old values.
 const EXPECTED_LOGS: [u64; 9] = [
-    9_758_117_041_415_020_057,
-    2_593_632_882_112_862_600,
-    12_477_683_706_606_020_754,
-    3_830_806_780_111_858_828,
-    4_904_734_653_950_345_090,
-    4_529_812_255_995_001_405,
-    3_098_794_622_935_229_501,
-    5_391_117_580_392_397_830,
-    15_632_612_168_855_684_182,
+    9_949_225_318_503_062_439,
+    14_057_165_875_814_901_454,
+    5_439_145_815_663_882_110,
+    5_087_278_956_627_497_500,
+    12_949_382_488_596_931_054,
+    12_608_433_078_545_254_295,
+    5_509_719_703_259_927_543,
+    3_544_023_993_206_437_386,
+    15_589_567_759_924_691_020,
 ];
 
 #[test]
@@ -361,9 +364,9 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // M5c C1: all three move with dosounds (sounds.c:202): a level with a vault or another
 // special room, as L2 makes them, draws `rn2(200)` each turn. Without it, the old values pass.
 const EXPECTED_COMBAT: [u64; 3] = [
-    5_865_741_871_890_531_801,
-    11_675_505_410_937_572_512,
-    3_490_417_587_310_376_797,
+    15_158_421_774_714_957_751,
+    8_679_730_946_843_451_652,
+    12_287_223_071_180_497_753,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

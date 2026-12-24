@@ -72,6 +72,13 @@ pub enum GameEvent {
         object: Flown,
         squares: Vec<Coord>,
     },
+    /// The hero strikes at a next square (C `hitum`'s attack, or
+    /// `domove_fight_empty`), before what it does there; `off` for the second
+    /// weapon's or the second punch. C draws nothing for it.
+    BlowSwung {
+        at: Coord,
+        off: bool,
+    },
     /// The hero's kick is on its way to a next square (C `dokick`), before
     /// what it does there. C draws nothing for it.
     KickSwung {

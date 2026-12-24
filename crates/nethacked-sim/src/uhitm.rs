@@ -1,13 +1,12 @@
 //! The hero's melee (C `uhitm.c`).
 
 use nethacked_arena::{ActorId, ActorRecord, ItemId};
-use nethacked_core::ac::ArmorSlot;
 use nethacked_core::combat::{
     attack_hits, ordinary_hero_attribute_hit_bonus, ordinary_hero_strength_damage_bonus,
     to_hit_value,
 };
 use nethacked_i18n::BlowVerb;
-use nethacked_types::{ArtifactKind, AttackType as At, ItemClass, Skill};
+use nethacked_types::{ArtifactKind, AttackType as At, ItemClass};
 use rand::RngCore;
 
 use crate::attributes::Attr;
@@ -157,6 +156,9 @@ impl SimulationWorld {
         let Some(defender) = self.arena.actors.get(mon).cloned() else {
             return (false, false);
         };
+        let at = self.attack.bhitpos.unwrap_or(defender.coord);
+        let off = twohits == 2;
+        events.push(GameEvent::BlowSwung { at, off });
         let roll = roll.and_then(|id| self.weapon_obj(id));
         let weapon = weapon.and_then(|id| self.weapon_obj(id));
         let target = self.weapon_target(&defender);
@@ -214,21 +216,6 @@ impl SimulationWorld {
         }
         self.blow_survived(defender_id, (at, oldhp), chop, mhit, events);
         true
-    }
-
-    /// Bare hands at Skilled or better strike twice, sometimes.
-    // C: uhitm.c double_punch
-    fn double_punch(&mut self) -> bool {
-        use nethacked_types::SkillLevel;
-        let skl_lvl = self.hero.skills.level(Skill::BareHanded);
-        if self.uwep().is_none()
-            && self.worn_in(ArmorSlot::Shield).is_none()
-            && skl_lvl > SkillLevel::Basic
-        {
-            let over = skl_lvl as i32 - SkillLevel::Basic as i32;
-            return over > self.rn2(5) as i32;
-        }
-        false
     }
 
     /// The hero's to-hit value against `mon` with `weapon` (`None`: bare
