@@ -184,10 +184,12 @@ impl Messages {
     /// The words of C `use_candle`'s "Attach %s to %s?": what comes before
     /// the candles, what between them and the candelabrum, and what stands
     /// for a candelabrum whose name is too long.
-    pub fn attach_question(locale: Locale) -> (&'static str, &'static str, &'static str) {
-        match locale {
-            Locale::En => ("Attach ", " to ", "it"),
-            Locale::Uk => ("Приєднати ", " сюди: ", "це"),
+    pub fn attach_question(n: u32, locale: Locale) -> (&'static str, String, &'static str) {
+        match (locale, n) {
+            (Locale::En, _) => ("Attach ", " to ".into(), "it"),
+            // both names stay in the nominative; many are counted as `doname` counts them
+            (Locale::Uk, 1) => ("Приєднати це: ", " — сюди: ".into(), "це"),
+            (Locale::Uk, _) => ("Приєднати це: ", format!(" ({n} шт.) — сюди: "), "це"),
         }
     }
 
