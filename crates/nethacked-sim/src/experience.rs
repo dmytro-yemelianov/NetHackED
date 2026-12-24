@@ -40,6 +40,7 @@ impl SimulationWorld {
     /// `newpw()` at level 0 and the level-1 abilities (`adjabil(0, 1)`).
     // C: u_init.c u_init_misc
     pub(crate) fn u_init_misc(&mut self) {
+        self.set_uasmon(&mut Vec::new());
         let hp = self.newhp_at(0);
         let pw = self.newpw_at(0) as u32;
         self.set_uhp(hp, hp);
