@@ -5,7 +5,7 @@
 
 use nethacked_types::Locale;
 
-use crate::grammar::{cap_the, otense, s_suffix, the, vtense};
+use crate::grammar::{cap_the, otense, s_suffix, the};
 use crate::{capitalize_first, Messages};
 
 /// C's "candles" or "candle".
@@ -19,14 +19,6 @@ pub(crate) fn candles(n: u32, locale: Locale) -> &'static str {
 }
 
 impl Messages {
-    /// C `water_damage` (trap.c): "Your %s %s." (`cxname`, `vtense`).
-    pub fn your_potion_dilutes(cxname: &str, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("Your {cxname} {}.", vtense(Some(cxname), "dilute")),
-            Locale::Uk => format!("{} розбавляється.", capitalize_first(cxname)),
-        }
-    }
-
     /// C `potion_dip`: nothing came of the dip.
     pub fn interesting(locale: Locale) -> &'static str {
         match locale {
