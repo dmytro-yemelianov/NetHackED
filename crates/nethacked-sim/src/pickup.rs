@@ -294,7 +294,9 @@ impl SimulationWorld {
         if self.u_safe_from_fatal_corpse(obj) {
             return false;
         }
-        // not modelled: poly_when_stoned, polymon(PM_STONE_GOLEM) (M7)
+        if self.stone_golem_instead(events) {
+            return false;
+        }
         let one = Cxn {
             singular: true,
             article: true,

@@ -103,7 +103,7 @@ fn extended_magic(answers: &[&str], world: &SimulationWorld) -> Option<Command> 
         },
         "ext turn" => not_ported("doturn", "P2"),
         "ext jump" => not_ported("dojump", "S1"),
-        "ext polyself" => not_ported("polyself", "C1"),
+        "ext polyself" => Command::Polyself,
         "ext monster" => not_ported("domonability", "C1"),
         "ext wizcast" => not_ported("spelleffects", "S1"),
         "ext offer" => return offered(answers, world),

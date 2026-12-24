@@ -192,12 +192,23 @@ impl SimulationWorld {
         true
     }
 
-    /// The `ABASE`/`AMAX` arithmetic of `adjattrib`. `ATTRMAX(A_STR)` of a
-    /// polymorph form (`uasmon_maxStr`) waits for polymorph forms.
+    /// C `ATTRMIN(i)` and `ATTRMAX(i)`: the race's, but for the strength of
+    /// another form.
+    // C: attrib.h ATTRMAX
+    pub(crate) fn attr_limits(&self, i: usize) -> (i32, i32) {
+        let race = race_stats(self.hero_race);
+        let max = if i == Attr::Str as usize && self.hero.upolyd() {
+            self.uasmon_maxStr()
+        } else {
+            race.attr_max[i]
+        };
+        (race.attr_min[i], max)
+    }
+
+    /// The `ABASE`/`AMAX` arithmetic of `adjattrib`.
     // C: attrib.c adjattrib
     fn shift_base(&mut self, i: usize, incr: i32) {
-        let race = race_stats(self.hero_race);
-        let (min, max) = (race.attr_min[i], race.attr_max[i]);
+        let (min, max) = self.attr_limits(i);
         let p = &mut self.progress;
         p.attr_base[i] += incr;
         if incr > 0 {

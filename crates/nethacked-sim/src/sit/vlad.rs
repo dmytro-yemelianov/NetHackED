@@ -8,6 +8,7 @@ use nethacked_types::{Buc, Coord, ItemClass, Tile};
 
 use crate::end::Killer;
 use crate::events::GameEvent;
+use crate::polyself::POLY_NOFLAGS;
 use crate::question::WishGiver;
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
@@ -61,7 +62,7 @@ impl SimulationWorld {
             11 => {
                 say(events, Line::NotMeant.text(loc));
                 say(events, Line::ChangeComing.text(loc));
-                // not modelled: polyself(POLY_NOFLAGS) (M7)
+                self.polyself(POLY_NOFLAGS, events);
             }
             12 => self.acidic_chair(events),
             _ => {

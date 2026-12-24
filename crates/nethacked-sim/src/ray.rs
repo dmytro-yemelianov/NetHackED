@@ -20,6 +20,7 @@ pub(crate) use floor::PHYS_EXPL_TYPE;
 
 use nethacked_arena::ActorId;
 use nethacked_data::attack_tables::{zaptype, FLASH_TYPES, ZT_BREATH_BASE, ZT_SPELL_BASE};
+use nethacked_data::MonsterSpeciesId as M;
 use nethacked_data::{mondata, ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::{monnam, Messages};
 use nethacked_types::{Attack, AttackType, Coord, DamageType, ItemClass};
@@ -168,10 +169,11 @@ impl SimulationWorld {
         } else if ereflecting & WornMask::W_AMUL.bits() != 0 {
             ("medallion", Some(K::AMULET_OF_REFLECTION))
         } else if ereflecting & WornMask::W_ARM.bits() != 0 {
-            // not modelled: uskin, a dragon's own "luster" (polymorph, M7)
-            ("armor", None)
+            let skin = self.worn.uskin.is_some();
+            (if skin { "luster" } else { "armor" }, None)
+        } else if self.youmonst_data().and_then(|d| d.id) == Some(M::SILVER_DRAGON) {
+            ("scales", None)
         } else {
-            // not modelled: a hero who is a silver dragon (polymorph, M7)
             return false;
         };
         if let Some(s) = what {

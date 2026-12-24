@@ -267,4 +267,17 @@ impl Messages {
             (Locale::Uk, Futile::Unknown) => "Ви марно атакуєте невідому перешкоду.".into(),
         }
     }
+
+    /// C `domove_fight_empty` of a form that explodes.
+    pub fn explode_at_empty(what: Futile, locale: Locale) -> String {
+        let attack = Self::attack_empty(what, locale);
+        match locale {
+            Locale::En => {
+                attack
+                    .replacen("harmlessly", "futilely", 1)
+                    .replacen("attack ", "explode at ", 1)
+            }
+            Locale::Uk => attack.replacen("атакуєте", "підриваєте", 1),
+        }
+    }
 }

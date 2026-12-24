@@ -12,6 +12,7 @@ use crate::mon_types::MTrap;
 use crate::monmove::lined::{M_SEEN_COLD, M_SEEN_FIRE};
 use crate::mtrap::mintrapflags::{FORCETRAP, NOWEBMSG};
 use crate::mtravel::is_pit;
+use crate::polyself::{AD_COLD, AD_FIRE};
 use crate::sight::UTrapType;
 use crate::world::{say, SimulationWorld};
 
@@ -47,7 +48,7 @@ impl SimulationWorld {
 
     /// `zapyourself` with a fire or a frost horn: the damage she takes, not
     /// dealt yet.
-    // not modelled: ugolemeffects (M7); shieldeff, a display effect (M8)
+    // not modelled: shieldeff, a display effect (M8)
     // C: part of zapyourself (zap.c)
     pub(crate) fn zap_horn_at_hero(&mut self, horn: ItemId, events: &mut Vec<GameEvent>) -> i32 {
         let (me, cold) = (self.player_id, self.otyp(horn) == Some(K::FROST_HORN));
@@ -61,6 +62,8 @@ impl SimulationWorld {
         say(events, &line);
         if resists {
             self.monstseesu(seen);
+            let adtyp = if cold { AD_COLD } else { AD_FIRE };
+            self.ugolemeffects(adtyp, orig_dmg, events);
         } else {
             self.monstunseesu(seen);
         }

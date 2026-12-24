@@ -30,33 +30,10 @@ fn staged_as_c_left_it(rows: &[MhitmRow], i: usize) -> bool {
 fn as_c_hero(w: &mut SimulationWorld) {
     for (a, v) in [(A_CON, 16), (A_DEX, 9)] {
         w.progress.attr_base[a] += v - w.hero_attr(a);
+        w.progress.attr_max[a] = w.progress.attr_base[a];
     }
-}
-
-/// The row whose call goes on into `polyself` (polyself.c, M7): `mon_poly`
-/// on the hero (mhitm.c:1132) is ported up to its metamorphosis line.
-fn polyself(row: &MhitmRow) -> bool {
-    row.handler == "poly" && row.branch == "mvh" && !row.mc && !row.resist
-}
-
-/// The row up to the first draw of `polyself` (polyself.c:490) and no further
-/// (GR10-4): C's draws, lines and state after it are `polyself`'s own. What
-/// stays is the negation draw (uhitm.c:87), the "hits!" line and the
-/// metamorphosis line (mhitm.c:1135), each compared as for any row.
-fn up_to_polyself(row: &MhitmRow) -> MhitmRow {
-    let mut row = row.clone();
-    let stop = row
-        .draws
-        .iter()
-        .position(|d| d.site.starts_with("polyself polyself.c:490 "));
-    row.draws.truncate(stop.expect("polyself draws"));
-    let last = row
-        .msgs
-        .iter()
-        .position(|m| m.starts_with("You are subjected"));
-    row.msgs.truncate(last.expect("the metamorphosis line") + 1);
-    (row.changed, row.cleaned) = (Vec::new(), Vec::new());
-    row
+    // u.uhpinc[0], which newman takes off: u.uhppeak at her first level
+    w.progress.hp_increments = vec![16];
 }
 
 fn touch_type(handler: &str) -> Option<DamageType> {
@@ -96,9 +73,6 @@ fn the_mhitm_rows_of_the_ten_touches_agree_with_c() {
         }
         // the rows' draws carry C's draw number before the function
         let mut row = row.clone();
-        if polyself(&row) {
-            row = up_to_polyself(&row);
-        }
         for d in &mut row.draws {
             d.func = d.func.rsplit(' ').next().unwrap_or_default().to_string();
         }

@@ -22,6 +22,7 @@ use super::compare::compare_state;
 use super::loader::Loader;
 use super::{Draw, Trace, TraceEvent};
 use crate::events::GameEvent;
+use crate::polyself::POLY_CONTROLLED;
 use crate::question::{TeleportAfter, TeleportStage};
 use crate::world::SimulationWorld;
 
@@ -236,7 +237,14 @@ fn step(
 ) -> Vec<GameEvent> {
     let mut events = Vec::new();
     let action = match command {
-        Command::Act(action) => action,
+        Command::Act(action) => Some(action),
+        // C: wizcmds.c wiz_polyself
+        Command::Polyself => {
+            let mut speed = actual.scheduler.hero_speed;
+            actual.polyself(POLY_CONTROLLED, &mut events);
+            actual.prorate_movement(&mut speed);
+            None
+        }
         Command::Look => {
             actual.look_here(0, false, &mut events); // C: invent.c dolook
             return events;
@@ -245,10 +253,10 @@ fn step(
         Command::ToAstral => return to_astral(actual),
         Command::NotPorted(..) => unreachable!("the replay stops before it"),
     };
-    events.extend(if forced {
-        actual.step_menu_requested(action)
-    } else {
-        actual.step_player_action(action)
+    events.extend(match action {
+        Some(action) if forced => actual.step_menu_requested(action),
+        Some(action) => actual.step_player_action(action),
+        None => Vec::new(),
     });
     let mut replies = replies.iter();
     while let Some(reply) = replies::shop_reply(actual, &mut replies) {

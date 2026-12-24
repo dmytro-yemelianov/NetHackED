@@ -395,14 +395,14 @@ potion-para-down-03	differs Draw	0
 potion-para-near-01	differs Draw	0
 potion-para-near-02	differs Draw	0
 potion-para-near-03	differs Draw	0
-potion-quaff-polymorph-blessed-01	differs Draw	0
-potion-quaff-polymorph-blessed-02	differs Draw	0
-potion-quaff-polymorph-blessed-03	differs Draw	0
-potion-quaff-polymorph-blessed-04	differs Draw	0
-potion-quaff-polymorph-uncursed-01	differs Draw	0
-potion-quaff-polymorph-uncursed-02	differs Draw	0
-potion-quaff-polymorph-uncursed-03	differs Draw	0
-potion-quaff-polymorph-uncursed-04	differs Draw	0
+potion-quaff-polymorph-blessed-01	whole	4
+potion-quaff-polymorph-blessed-02	whole	4
+potion-quaff-polymorph-blessed-03	whole	4
+potion-quaff-polymorph-blessed-04	whole	4
+potion-quaff-polymorph-uncursed-01	whole	4
+potion-quaff-polymorph-uncursed-02	whole	4
+potion-quaff-polymorph-uncursed-03	whole	4
+potion-quaff-polymorph-uncursed-04	whole	4
 potion-saddle	differs Draw	0
 potion-saddle-water	differs Draw	0
 potion-water-golem-01	differs Draw	0

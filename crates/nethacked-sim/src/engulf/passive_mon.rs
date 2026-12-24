@@ -165,8 +165,7 @@ impl SimulationWorld {
                     events,
                     Messages::engulf_line(nethacked_i18n::EngulfLine::YouExplode, self.locale),
                 );
-                // not modelled: `rehumanize`, the hero's form that explodes
-                // ends (M7)
+                self.rehumanize(events);
                 return Ok(tmp);
             }
             DamageType::Paralyze => return Err(self.passiveum_freezes(mon, tmp, events)),

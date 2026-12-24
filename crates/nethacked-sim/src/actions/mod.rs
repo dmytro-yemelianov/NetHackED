@@ -102,7 +102,11 @@ impl SimulationWorld {
         self.hold_time_while_asked(start.0);
         if monster_asked {
             // the answer ran the rest of the monsters' loop, which C was in
-            start.0 = self.scheduler.hero_energy;
+            start = (
+                self.scheduler.hero_energy,
+                start.1,
+                self.scheduler.hero_speed,
+            );
         }
         if self.pending.is_none() {
             self.goto_if_scheduled(&mut events); // C allmain.c:539, after rhack
@@ -125,13 +129,14 @@ impl SimulationWorld {
     }
 
     /// The hero's state before an action: equipment reconciled, then her
-    /// energy and the turn, for [`Self::end_hero_action`].
-    pub(crate) fn begin_hero_action(&mut self) -> (u32, u64) {
+    /// energy, the turn and her speed, for [`Self::end_hero_action`].
+    pub(crate) fn begin_hero_action(&mut self) -> (u32, u64, u32) {
         self.reconcile_worn();
         if self.vision.full_recalc {
             self.vision_recalc(); // C allmain.c:470
         }
-        (self.scheduler.hero_energy, self.scheduler.turn)
+        let now = &self.scheduler;
+        (now.hero_energy, now.turn, now.hero_speed)
     }
 
     /// C `multi < 0`: asleep, paralysed or busy with armour.
@@ -143,11 +148,12 @@ impl SimulationWorld {
     /// when it took time, then the map, luck and the event log.
     pub(crate) fn end_hero_action(
         &mut self,
-        (energy_before, turn_before): (u32, u64),
+        (energy_before, turn_before, speed_before): (u32, u64, u32),
         movement_action: bool,
         events: &mut Vec<GameEvent>,
     ) {
         let spent_time = self.scheduler.hero_energy != energy_before && self.ending.game.is_none();
+        let owed = self.pay_for_command(energy_before, speed_before, spent_time);
 
         // C find_ac is a once-per-player-input thing (allmain.c:453), after
         // the monsters' turns: the attacks that follow this action still
@@ -173,7 +179,9 @@ impl SimulationWorld {
             self.kickedloc = None;
         }
         let umoved = self.umoved_now(moved, spent_time);
-        self.process_turn_ticks(spent_time, umoved, events);
+        if spent_time {
+            self.turn_loop(None, umoved, owed, events);
+        }
 
         if spent_time {
             self.update_memory(); // the map as the hero sees it after the monsters move

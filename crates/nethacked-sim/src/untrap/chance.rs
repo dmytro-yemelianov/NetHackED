@@ -69,7 +69,7 @@ impl SimulationWorld {
         }
         chance += i32::from(self.confusion() || self.hallucination());
         chance += i32::from(self.blind());
-        if self.hero.afflictions.transient.stunned > 0 {
+        if self.stunned() {
             chance += 2;
         }
         if self.fumbling() {

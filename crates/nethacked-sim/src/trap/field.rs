@@ -14,6 +14,7 @@ use crate::mdeath::{KilledHow, NC_SHOW_MSG};
 use crate::mgear::species::attacktype;
 use crate::mon_types::MTrap;
 use crate::mtrap::mintrapflags::VIASITTING;
+use crate::polyself::POLY_NOFLAGS;
 use crate::ray::c_oclass;
 use crate::world::{say, SimulationWorld};
 
@@ -191,7 +192,7 @@ impl SimulationWorld {
             self.steedintrap(trap, None, events);
             self.deltrap(trap, events); // delete trap before polymorph
             say(events, Messages::feel_polymorph_trap(true, self.locale));
-            // not modelled: polyself(POLY_NOFLAGS) (M7)
+            self.polyself(POLY_NOFLAGS, events);
         }
         MTrap::NotCaught
     }

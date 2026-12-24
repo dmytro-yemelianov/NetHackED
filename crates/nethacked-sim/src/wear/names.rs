@@ -264,6 +264,8 @@ impl SimulationWorld {
             WornPhrase::BeingWorn
         } else if !mask.intersects(WornMask::W_ARMOR) {
             self.worn_phrase(id)
+        } else if self.worn.uskin == Some(id) {
+            WornPhrase::Embedded
         } else if self.worn.doffing(id) {
             WornPhrase::BeingDoffed
         } else if self.worn.donning(id) {

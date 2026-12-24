@@ -125,7 +125,7 @@ impl SimulationWorld {
 
     /// C `Shield_off`.
     // C: do_wear.c Shield_off
-    fn shield_off(&mut self) {
+    pub(crate) fn shield_off(&mut self) {
         self.worn.takeoff.mask &= !WornMask::W_ARMS.bits();
         self.setworn(None, WornMask::W_ARMS);
     }

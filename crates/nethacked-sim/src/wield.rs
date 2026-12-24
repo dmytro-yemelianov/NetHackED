@@ -318,7 +318,7 @@ impl SimulationWorld {
     }
 
     /// C `cantwield(gy.youmonst.data)`: no hands, or very small.
-    fn cantwield(&self) -> bool {
+    pub(crate) fn cantwield(&self) -> bool {
         self.youmonst_data()
             .is_some_and(|d| nethacked_data::mondata::nohands(d) || d.size < MonsterSize::Small)
     }

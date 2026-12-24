@@ -190,6 +190,10 @@ impl SimulationWorld {
             self.peffect_speed(otmp.buc, events);
             return Quaffed::Shown;
         }
+        if otyp == K::POT_POLYMORPH {
+            self.peffect_polymorph(otmp, events);
+            return Quaffed::Shown;
+        }
         if otyp == K::POT_GAIN_ABILITY && !cursed && self.fixed_abil() {
             return Quaffed::Nothing;
         }

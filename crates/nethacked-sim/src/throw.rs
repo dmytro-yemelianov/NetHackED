@@ -350,12 +350,16 @@ impl SimulationWorld {
     ) -> bool {
         let worn = WornMask(WornMask::W_ARMOR.0 | WornMask::W_ACCESSORY.0);
         if self.owornmask(obj).intersects(worn) {
-            say(events, &Messages::canletgo(verb, None, self.locale));
+            if !verb.is_empty() {
+                say(events, &Messages::canletgo(verb, None, self.locale));
+            }
             return false;
         }
         if Some(obj) == self.uwep() && self.welded_learn(self.uwep()) {
-            let hands = self.bimanual(self.uwep());
-            say(events, &Messages::canletgo(verb, Some(hands), self.locale));
+            if !verb.is_empty() {
+                let hands = self.bimanual(self.uwep());
+                say(events, &Messages::canletgo(verb, Some(hands), self.locale));
+            }
             return false;
         }
         if self.otyp(obj) == Some(K::LOADSTONE) && self.arena.items[obj].buc == Buc::Cursed {

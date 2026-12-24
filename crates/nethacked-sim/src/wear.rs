@@ -11,6 +11,7 @@ use crate::world::{say, SimulationWorld};
 
 mod accessory;
 mod amulet;
+pub(crate) use amulet::STRANGLE_TURNS;
 mod body;
 mod delay;
 mod dust;

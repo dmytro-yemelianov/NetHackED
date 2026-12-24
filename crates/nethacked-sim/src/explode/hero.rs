@@ -11,6 +11,7 @@ use crate::attributes::Attr;
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
 use crate::monmove::lined::cvt_adtyp_to_mseenres;
+use crate::polyself::{AD_COLD, AD_ELEC, AD_FIRE};
 use crate::ray::c_oclass;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
@@ -45,8 +46,12 @@ impl SimulationWorld {
             // not modelled: ignite_items(invent) (M7)
         }
         self.destroy_items(self.player_id, b.adtyp, b.dam, events);
-        // not modelled: ugolemeffects(adtyp, damu) (M7)
-        let mut dead = false;
+        let adtyp = match b.adtyp {
+            DamageType::Elec => AD_ELEC,
+            DamageType::Fire => AD_FIRE,
+            _ => AD_COLD, // which heals no golem, nor do the others
+        };
+        self.ugolemeffects(adtyp, damu, events);
         if b.uhurt == 2 {
             // a poly'd hero grabbing another victim takes double damage
             let at = b.at;
@@ -55,9 +60,6 @@ impl SimulationWorld {
             {
                 damu *= 2;
             }
-            // u.mh or u.uhp; damage_hero's core rehumanizes a polyform that
-            // dies; not modelled: rehumanize()'s own deaths (Unchanging, M7)
-            dead = self.damage_hero(damu, events);
         }
         // You resisted the damage, lets not keep that to ourselves
         let seen = cvt_adtyp_to_mseenres(b.adtyp);
@@ -66,7 +68,8 @@ impl SimulationWorld {
         } else {
             self.monstunseesu(seen);
         }
-        if dead {
+        // the damage of hurt == 2; a form that dies of it rehumanizes
+        if b.uhurt == 2 && self.damage_hero(damu, events) {
             self.boom_hero_dies(b, caught, events);
         }
         self.exercise(Attr::Str, false, events);

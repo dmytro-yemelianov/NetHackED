@@ -8,6 +8,7 @@ use nethacked_types::{Coord, ItemClass, Tile};
 use crate::end::{more_experienced, Killer};
 use crate::events::GameEvent;
 use crate::monmove::lined::M_SEEN_FIRE;
+use crate::polyself::POLY_NOFLAGS;
 use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
@@ -70,7 +71,7 @@ impl SimulationWorld {
                 say(events, Line::ToxicWastes.text(loc));
                 if !self.unchanging() {
                     say(events, Line::Metamorphosis.text(loc));
-                    // not modelled: polyself(POLY_NOFLAGS) (M7)
+                    self.polyself(POLY_NOFLAGS, events);
                 }
             }
             n @ (11 | 12) => {

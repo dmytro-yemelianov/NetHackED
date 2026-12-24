@@ -150,6 +150,11 @@ impl Worn {
             .iter()
             .filter(|m| self.slot(**m) == Some(id))
             .fold(0, |b, m| b | m.bits());
+        // embedded scales owornmask is W_ARM|I_SPECIAL
+        let bits = match self.uskin == Some(id) {
+            true => bits | WornMask::W_ARM.bits(),
+            false => bits,
+        };
         WornMask(bits)
     }
 

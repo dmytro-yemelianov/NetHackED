@@ -3289,18 +3289,15 @@ fn test_quest_nemesis_boss_fight_and_completion() {
     );
 }
 
-#[test]
-fn test_hero_polymorph_potion_and_damage_reversion() {
-    // no pet: the rolls of this seed are the ones without its draws
+/// A hero without a pet, whose rolls it would move, after a potion of polymorph.
+fn quaffs_polymorph(seed: u64) -> SimulationWorld {
     let mut sim = SimulationWorld::new_with_character(
-        1024,
+        seed,
         nethacked_data::CharacterConfig {
             pettype: nethacked_data::PetType::None,
             ..Default::default()
         },
     );
-    let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
-
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.hp = 100;
         p.max_hp = 100;
@@ -3339,9 +3336,20 @@ fn test_hero_polymorph_potion_and_damage_reversion() {
     let idx = carried.iter().position(|&id| id == potion).unwrap();
 
     sim.step_player_action(ActionAst::Quaff(Some(idx)));
-    assert!(sim.hero.upolyd());
-    assert_eq!(sim.hero.mh, 20);
-    assert_eq!(sim.arena.actors.get(sim.player_id).unwrap().hp, 20);
+    sim
+}
+
+#[test]
+fn test_hero_polymorph_potion_and_damage_reversion() {
+    // C polyself may shock her or make her a new man instead: the first
+    // hero whom the potion gives a form
+    let mut heroes = (1024..1064).map(quaffs_polymorph);
+    let mut sim = heroes.find(|w| w.hero.upolyd()).expect("a form");
+    let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
+    assert_eq!(
+        sim.hero.mh as u32,
+        sim.arena.actors.get(sim.player_id).unwrap().hp
+    );
     // C polymon: her own attributes are saved, and a save keeps the form
     assert_ne!(sim.hero.umonnum, sim.hero.umonster);
     assert!(sim.hero.macurr.iter().all(|&a| a > 0));

@@ -155,7 +155,7 @@ impl SimulationWorld {
 
     /// C `could_twoweap(gy.youmonst.data)`: the form has more than one
     /// weapon attack.
-    fn could_twoweap(&self) -> bool {
+    pub(crate) fn could_twoweap(&self) -> bool {
         self.youmonst_data().is_some_and(|d| {
             d.attacks
                 .iter()

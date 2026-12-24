@@ -36,7 +36,7 @@ pub(crate) use equipment::surface_uk;
 pub use equipment::{CannotKick, KickLine, WoundedLeg};
 pub use equipment::{CannotLoot, Fixture, HornGift, LootRow, SpillEnd, Spillage};
 pub use gait::Gait;
-pub use hero::{StairPassage, StickyEscape};
+pub use hero::{ChangeLine, FormLine, GlobLine, HolyDrink, StairPassage, StickyEscape};
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
 pub use monster_lines::{next_boulder, BarSound, BoulderPlug, GateStr, Muffled, PastBoulder};
@@ -922,13 +922,6 @@ impl Messages {
         }
     }
 
-    pub fn revert_form(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You revert to your normal form!",
-            Locale::Uk => "Ви повертаєтесь до свого звичайного вигляду!",
-        }
-    }
-
     pub fn projectile_breaks(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "The projectile breaks!",
@@ -1574,10 +1567,6 @@ mod tests {
         assert_eq!(
             Messages::no_stairs_up(Locale::Uk),
             "Тут немає сходів, що ведуть вгору."
-        );
-        assert_eq!(
-            Messages::revert_form(Locale::Uk),
-            "Ви повертаєтесь до свого звичайного вигляду!"
         );
         assert_eq!(
             Messages::bad_idea(true, Locale::Uk),

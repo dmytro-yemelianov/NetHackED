@@ -45,10 +45,7 @@ impl SimulationWorld {
             K::POT_LEVITATION => return self.peffect_levitation(otmp, events),
             K::POT_MONSTER_DETECTION => return self.peffect_monster_detection(otmp, events),
             K::POT_OBJECT_DETECTION => return self.peffect_object_detection(otmp, events),
-            K::POT_WATER if otmp.buc == Buc::Uncursed => {
-                // not modelled: its nutrition (M7)
-                (Messages::tastes_like_water(loc).into(), Quaffed::Shown)
-            }
+            K::POT_WATER => return self.peffect_water(otmp, events),
             K::POT_BOOZE => {
                 // not modelled: the confusion and the rest of peffect_booze (M7)
                 let line = Messages::tastes_like_booze(diluted, halluc, loc);
@@ -70,9 +67,8 @@ impl SimulationWorld {
             K::POT_SICKNESS => (Messages::tastes_like_poison(loc).into(), Quaffed::Shown),
             // not modelled: burning oil (M7)
             K::POT_OIL => (Messages::oil_goes_down(cursed, loc).into(), Quaffed::Shown),
-            // not modelled: peffect_enlightenment, peffect_gain_energy, and
-            // peffect_water of holy and unholy water (M7): all C's lines for
-            // them tell the effect
+            // not modelled: peffect_enlightenment and peffect_gain_energy
+            // (M7): all C's lines for them tell the effect
             _ => return Quaffed::Unknown,
         };
         say(events, &line);

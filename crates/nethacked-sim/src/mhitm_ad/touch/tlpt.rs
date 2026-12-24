@@ -42,11 +42,6 @@ impl SimulationWorld {
         }
     }
 
-    /// C `Stunned`.
-    fn stunned(&self) -> bool {
-        self.hero.afflictions.transient.stunned > 0
-    }
-
     /// uhitm.c:2864-2885: the hero's touch.
     fn tlpt_uhitm(
         &mut self,

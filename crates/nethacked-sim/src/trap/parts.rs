@@ -19,14 +19,15 @@ pub(crate) enum Part {
     Hand,
     Head,
     Leg,
+    Neck,
     Spine,
 }
 
 /// The columns of [`Part`] of one of `mbodypart`'s tables.
-type Parts = [&'static str; 9];
+type Parts = [&'static str; 10];
 
 const HUMANOID: Parts = [
-    "arm", "eye", "face", "finger", "foot", "hand", "head", "leg", "spine",
+    "arm", "eye", "face", "finger", "foot", "hand", "head", "leg", "neck", "spine",
 ];
 const JELLY: Parts = [
     "pseudopod",
@@ -37,6 +38,7 @@ const JELLY: Parts = [
     "grasp",
     "cerebral area",
     "lower pseudopod",
+    "middle",
     "surface",
 ];
 const ANIMAL: Parts = [
@@ -48,10 +50,11 @@ const ANIMAL: Parts = [
     "foreclaw",
     "head",
     "rear limb",
+    "neck",
     "spine",
 ];
 const BIRD: Parts = [
-    "wing", "eye", "face", "wing", "foot", "wing", "head", "leg", "spine",
+    "wing", "eye", "face", "wing", "foot", "wing", "head", "leg", "neck", "spine",
 ];
 const HORSE: Parts = [
     "foreleg",
@@ -62,6 +65,7 @@ const HORSE: Parts = [
     "forehoof",
     "head",
     "rear leg",
+    "neck",
     "backbone",
 ];
 const SPHERE: Parts = [
@@ -73,6 +77,7 @@ const SPHERE: Parts = [
     "tentacle",
     "body",
     "lower tentacle",
+    "equator",
     "body",
 ];
 const FUNGUS: Parts = [
@@ -84,6 +89,7 @@ const FUNGUS: Parts = [
     "strand",
     "cap area",
     "rhizome",
+    "stalk",
     "root",
 ];
 const VORTEX: Parts = [
@@ -95,6 +101,7 @@ const VORTEX: Parts = [
     "swirl",
     "central core",
     "lower current",
+    "center",
     "currents",
 ];
 const SNAKE: Parts = [
@@ -106,6 +113,7 @@ const SNAKE: Parts = [
     "scale gap",
     "head",
     "rear region",
+    "neck",
     "length",
 ];
 const WORM: Parts = [
@@ -117,6 +125,7 @@ const WORM: Parts = [
     "segment",
     "anterior segment",
     "posterior",
+    "clitellum",
     "length",
 ];
 const SPIDER: Parts = [
@@ -128,6 +137,7 @@ const SPIDER: Parts = [
     "pedipalp",
     "cephalothorax",
     "leg",
+    "cephalothorax",
     "abdomen",
 ];
 const FISH: Parts = [
@@ -139,6 +149,7 @@ const FISH: Parts = [
     "pectoral fin",
     "head",
     "peduncle",
+    "gills",
     "dorsal fin",
 ];
 

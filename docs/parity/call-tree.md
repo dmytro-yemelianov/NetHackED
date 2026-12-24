@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1735 | 493 | 15,662 | 78 | 524 |
+| done | 2228 | 1748 | 480 | 15,132 | 93 | 526 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 403 | 587 | 27,500 | 210 | 185 |
-| M8 | 262 | 44 | 218 | 9,784 | 20 | 34 |
-| ui | 1185 | 186 | 999 | 29,268 | 12 | 74 |
-| **all** | 5075 | 2756 | 2319 | 82,851 | 321 | 904 |
+| M7 | 990 | 425 | 565 | 25,992 | 220 | 198 |
+| M8 | 262 | 44 | 218 | 9,784 | 20 | 35 |
+| ui | 1185 | 186 | 999 | 29,268 | 13 | 75 |
+| **all** | 5075 | 2791 | 2284 | 80,813 | 347 | 921 |
 
 ## The plan's tree (M7a)
 
-245 functions on the cards' **Ports** lines, 15 ported; 48 calls their Rust does not make and no marker excuses (31 observable, the rest silent; silent ones in italics); 34 unported functions they reach (1,372 C lines), 0 of them without an owner.
+245 functions on the cards' **Ports** lines, 48 ported; 60 calls their Rust does not make and no marker excuses (32 observable, the rest silent; silent ones in italics); 34 unported functions they reach (1,372 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -34,11 +34,20 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### C1
 
-35 ports, 1 ported, 12 missing calls, 16 unported functions reached.
+35 ports, 34 ported, 24 missing calls, 16 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| polyself.c `polyman` | `dealloc_killer`, `done`, `spoteffects`, `unmul`, `make_blinded`, `untwoweapon`, *`is_pool_or_lava`*, *`find_ac`*, *`find_delayed_killer`*, *`sticks`*, *`set_itimeout`*, *`set_utrap`* |
+| light.c `obj_adjust_light_radius` | `xname` |
+| mkobj.c `insane_object` | `x_monnam`, `doname` |
+| mkobj.c `item_on_ice` | *`get_obj_location`* |
+| mkobj.c `shrink_glob` | *`container_weight`*, *`get_obj_location`* |
+| polyself.c `newman` | *`poly_gender`* |
+| polyself.c `polyman` | *`find_delayed_killer`*, *`sticks`*, *`set_itimeout`* |
+| polyself.c `polymon` | `instapetrify`, *`Mgender`*, *`set_itimeout`* |
+| polyself.c `polyself` | `mkclass_poly`, `rehumanize`, *`artifact_light`*, *`name_to_mon`*, *`name_to_monclass`*, *`the_unique_pm`*, *`counter_were`*, *`were_beastie`* |
+| polyself.c `rehumanize` | `mon_nam` |
+| polyself.c `set_uasmon` | *`dmgtype_fromattack`*, *`set_mon_data`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -105,38 +114,32 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### P1
 
-22 ports, 0 ported, 0 missing calls, 24 unported functions reached.
+22 ports, 0 ported, 0 missing calls, 18 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
 | artifact.c `discover_artifact` | 1 | `gcrownu` | 15 | M7a card P2 |
 | insight.c `record_achievement` | 1 | `pleased` | 66 | M8 |
 | invent.c `update_inventory` | 1 | `make_glib` | 29 | interface |
-| polyself.c `rehumanize` | 1 | `fix_worst_trouble` | 52 | M7a card C1 |
 | potion.c `make_deaf` | 1 | `fix_worst_trouble` | 15 | M7a card Q1 |
 | pray.c `angrygods` | 1 | `prayer_done` | 81 | M7a card P2 |
 | pray.c `give_spell` | 1 | `pleased` | 70 | M7a card P2 |
 | pray.c `gods_upset` | 1 | `prayer_done` | 8 | M7a card P2 |
 | read.c `unpunish` | 1 | `fix_worst_trouble` | 12 | M7a card W1 |
 | weapon.c `unrestrict_weapon_skill` | 1 | `gcrownu` | 8 | M7a card P2 |
-| were.c `you_unwere` | 1 | `fix_worst_trouble` | 16 | M7a card C1 |
-| artifact.c `retouch_equipment` | 2 | `rehumanize` | 66 | M7b |
-| hack.c `monst_to_any` | 2 | `rehumanize` | 6 | interface |
-| light.c `del_light_source` | 2 | `rehumanize` | 40 | M7a card X2 |
 | pray.c `god_zaps_you` | 2 | `angrygods` | 82 | M7a card P2 |
 | pray.c `gods_angry` | 2 | `angrygods` | 4 | M7a card P2 |
 | read.c `punish` | 2 | `angrygods` | 44 | M7a card W1 |
 | spell.c `force_learn_spell` | 2 | `give_spell` | 23 | M7a card P2 |
 | ball.c `placebc` | 3 | `punish` | 17 | M7a card W1 |
 | ball.c `set_bc` | 3 | `punish` | 45 | M7a card W1 |
-| light.c `delete_ls` | 3 | `del_light_source` | 24 | M7a card X2 |
 | ball.c `bc_order` | 4 | `set_bc` | 18 | M7a card W1 |
 | ball.c `check_restriction` | 4 | `placebc` | 10 | M7a card W1 |
 | ball.c `placebc_core` | 4 | `placebc` | 25 | M7a card W1 |
 
 ### P2
 
-25 ports, 3 ported, 6 missing calls, 106 unported functions reached.
+25 ports, 3 ported, 6 missing calls, 74 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -178,9 +181,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | do.c `legs_in_no_shape` | 3 | `jump` | 16 | M7a card S1 |
 | dothrow.c `hurtle_jump` | 3 | `jump` (callback) | 11 | M7a card S1 |
 | insight.c `ustatusline` | 3 | `zapyourself` | 88 | M8 |
-| polyself.c `polymon` | 3 | `zapyourself` | 337 | M7a card C1 |
-| polyself.c `polyself` | 3 | `zapyourself` | 263 | M7a card C1 |
-| polyself.c `ugolemeffects` | 3 | `zapyourself` | 29 | M7a card C1 |
 | potion.c `make_deaf` | 3 | `healup` | 15 | M7a card Q1 |
 | potion.c `make_vomiting` | 3 | `healup` | 13 | M7a card Q1 |
 | potion.c `self_invis_message` | 3 | `zapyourself` | 8 | M7a card W1 |
@@ -199,28 +199,8 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | zap.c `unturn_you` | 3 | `zapyourself` | 11 | M7a card W1 |
 | apply.c `check_jump` | 4 | `is_valid_jump_pos` (callback) | 29 | M7a card S1 |
 | engrave.c `engr_at` | 4 | `show_map_spot` | 11 | M7a card S1 |
-| hack.c `monst_to_any` | 4 | `polyself` | 6 | interface |
 | invent.c `display_cinventory` | 4 | `bhito` | 28 | M7a card W1 |
-| light.c `del_light_source` | 4 | `polyself` | 40 | M7a card X2 |
-| light.c `new_light_source` | 4 | `polyself` | 4 | M7a card X2 |
-| makemon.c `mkclass_poly` | 4 | `polyself` | 30 | M7a card C1 |
 | mkobj.c `corpse_revive_type` | 4 | `bhito` | 12 | M7a card W1 |
-| mkobj.c `maybe_adjust_light` | 4 | `polyself` | 33 | M7 |
-| mondata.c `name_to_monclass` | 4 | `polyself` | 87 | M7a card C1 |
-| polyself.c `armor_to_dragon` | 4 | `polymon` | 42 | M7a card C1 |
-| polyself.c `break_armor` | 4 | `polymon` | 146 | M7a card C1 |
-| polyself.c `check_strangling` | 4 | `polymon` | 27 | M7a card C1 |
-| polyself.c `drop_weapon` | 4 | `polymon` | 58 | M7a card C1 |
-| polyself.c `newman` | 4 | `polyself` | 131 | M7a card C1 |
-| polyself.c `rehumanize` | 4 | `cancel_monst` | 52 | M7a card C1 |
-| polyself.c `set_uasmon` | 4 | `polymon` | 90 | M7a card C1 |
-| polyself.c `skinback` | 4 | `polymon` | 16 | M7a card C1 |
-| polyself.c `uasmon_maxStr` | 4 | `polymon` | 43 | M7a card C1 |
-| polyself.c `uunstick` | 4 | `polymon` | 11 | M7a card C1 |
-| potion.c `make_glib` | 4 | `polymon` | 8 | M7a card P1 |
-| steed.c `can_ride` | 4 | `polymon` | 6 | M7c |
-| steed.c `dismount_steed` | 4 | `polymon` | 247 | M7c |
-| timeout.c `learn_egg_type` | 4 | `polymon` | 8 | M7a card C1 |
 | worm.c `detect_wsegs` | 4 | `map_monst` | 17 | M7a card S1 |
 | zap.c `cancel_item` | 4 | `bhito` | 124 | M7a card W1 |
 | zap.c `do_osshock` | 4 | `bhito` | 38 | M7a card W1 |
@@ -231,20 +211,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | zap.c `stone_to_flesh_obj` | 4 | `bhito` | 120 | M7a card W1 |
 | zap.c `unturn_dead` | 4 | `unturn_you` | 67 | M7a card W1 |
 | apply.c `o_unleash` | 5 | `poly_obj` | 12 | M7a card Q1 |
-| attrib.c `redist_attr` | 5 | `newman` | 21 | M7a card C1 |
-| do_wear.c `Armor_gone` | 5 | `break_armor` | 22 | M7a card C1 |
 | hack.c `obj_to_any` | 5 | `cancel_item` | 6 | interface |
 | invent.c `cinv_doname` | 5 | `display_cinventory` (callback) | 29 | M7a card W1 |
 | invent.c `invdisp_nothing` | 5 | `display_cinventory` | 16 | M7a card W1 |
-| light.c `delete_ls` | 5 | `del_light_source` | 24 | M7a card X2 |
-| light.c `new_light_core` | 5 | `new_light_source` | 26 | M7a card X2 |
 | mkobj.c `replace_object` | 5 | `poly_obj` | 39 | M7a card Q1 |
-| mondata.c `can_be_strangled` | 5 | `check_strangling` | 29 | M7a card C1 |
 | pickup.c `allow_all` | 5 | `display_cinventory` (callback) | 4 | interface |
-| polyself.c `dropp` | 5 | `break_armor` | 32 | M7a card C1 |
-| polyself.c `livelog_newform` | 5 | `newman` | 27 | M8 |
-| polyself.c `polysense` | 5 | `set_uasmon` | 26 | M7a card C1 |
-| role.c `character_race` | 5 | `uasmon_maxStr` | 9 | M7a card C1 |
 | timeout.c `kill_egg` | 5 | `poly_obj` | 5 | M7a card Q1 |
 | timeout.c `start_timer` | 5 | `cancel_item` | 46 | M7a card X2 |
 | worn.c `bypass_obj` | 5 | `stone_to_flesh_obj` | 5 | M7a card W1 |
@@ -255,7 +226,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### Q1
 
-27 ports, 1 ported, 5 missing calls, 41 unported functions reached.
+27 ports, 1 ported, 5 missing calls, 7 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -268,46 +239,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | hack.c `obj_to_any` | 1 | `kill_egg` | 6 | interface |
 | invent.c `update_inventory` | 1 | `o_unleash` | 29 | interface |
 | mkobj.c `extract_nexthere` | 1 | `replace_object` | 18 | interface |
-| polyself.c `polyself` | 1 | `potionhit` | 263 | M7a card C1 |
 | potion.c `make_glib` | 1 | `potion_dip` | 8 | M7a card P1 |
 | steed.c `rider_cant_reach` | 1 | `dodip` | 4 | M7c |
-| were.c `you_unwere` | 1 | `potionbreathe` | 16 | M7a card C1 |
-| were.c `you_were` | 1 | `potionbreathe` | 19 | M7a card C1 |
-| hack.c `monst_to_any` | 2 | `polyself` | 6 | interface |
-| light.c `del_light_source` | 2 | `polyself` | 40 | M7a card X2 |
-| light.c `new_light_source` | 2 | `polyself` | 4 | M7a card X2 |
-| makemon.c `mkclass_poly` | 2 | `polyself` | 30 | M7a card C1 |
-| mkobj.c `maybe_adjust_light` | 2 | `polyself` | 33 | M7 |
-| mondata.c `name_to_monclass` | 2 | `polyself` | 87 | M7a card C1 |
-| polyself.c `armor_to_dragon` | 2 | `polyself` | 42 | M7a card C1 |
-| polyself.c `newman` | 2 | `polyself` | 131 | M7a card C1 |
-| polyself.c `polymon` | 2 | `you_were` | 337 | M7a card C1 |
-| polyself.c `rehumanize` | 2 | `you_unwere` | 52 | M7a card C1 |
-| artifact.c `retouch_equipment` | 3 | `rehumanize` | 66 | M7b |
-| attrib.c `redist_attr` | 3 | `newman` | 21 | M7a card C1 |
-| light.c `delete_ls` | 3 | `del_light_source` | 24 | M7a card X2 |
-| light.c `new_light_core` | 3 | `new_light_source` | 26 | M7a card X2 |
-| polyself.c `break_armor` | 3 | `polymon` | 146 | M7a card C1 |
-| polyself.c `check_strangling` | 3 | `polymon` | 27 | M7a card C1 |
-| polyself.c `drop_weapon` | 3 | `polymon` | 58 | M7a card C1 |
-| polyself.c `livelog_newform` | 3 | `newman` | 27 | M8 |
-| polyself.c `set_uasmon` | 3 | `polymon` | 90 | M7a card C1 |
-| polyself.c `skinback` | 3 | `polymon` | 16 | M7a card C1 |
-| polyself.c `uasmon_maxStr` | 3 | `polymon` | 43 | M7a card C1 |
-| polyself.c `uunstick` | 3 | `polymon` | 11 | M7a card C1 |
-| read.c `unpunish` | 3 | `polymon` | 12 | M7a card W1 |
-| steed.c `can_ride` | 3 | `polymon` | 6 | M7c |
-| steed.c `dismount_steed` | 3 | `polymon` | 247 | M7c |
-| timeout.c `learn_egg_type` | 3 | `polymon` | 8 | M7a card C1 |
-| do_wear.c `Armor_gone` | 4 | `break_armor` | 22 | M7a card C1 |
-| mondata.c `can_be_strangled` | 4 | `check_strangling` | 29 | M7a card C1 |
-| polyself.c `dropp` | 4 | `break_armor` | 32 | M7a card C1 |
-| polyself.c `polysense` | 4 | `set_uasmon` | 26 | M7a card C1 |
-| role.c `character_race` | 4 | `uasmon_maxStr` | 9 | M7a card C1 |
 
 ### S1
 
-48 ports, 4 ported, 6 missing calls, 73 unported functions reached.
+48 ports, 4 ported, 6 missing calls, 40 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -324,9 +261,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | rnd.c `rn2_on_display_rng` | 1 | `map_monst` | 4 | M8 |
 | zap.c `zapyourself` | 1 | `spelleffects` | 309 | M7a card W1 |
 | insight.c `ustatusline` | 2 | `zapyourself` | 88 | M8 |
-| polyself.c `polymon` | 2 | `zapyourself` | 337 | M7a card C1 |
-| polyself.c `polyself` | 2 | `zapyourself` | 263 | M7a card C1 |
-| polyself.c `ugolemeffects` | 2 | `zapyourself` | 29 | M7a card C1 |
 | potion.c `self_invis_message` | 2 | `zapyourself` | 8 | M7a card W1 |
 | read.c `unpunish` | 2 | `zapyourself` | 12 | M7a card W1 |
 | zap.c `bhito` | 2 | `zapyourself` | 306 | M7a card W1 |
@@ -335,29 +269,8 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | zap.c `lightdamage` | 2 | `zapyourself` | 31 | M7a card W1 |
 | zap.c `probe_objchain` | 2 | `zapyourself` | 12 | M7a card W1 |
 | zap.c `unturn_you` | 2 | `zapyourself` | 11 | M7a card W1 |
-| artifact.c `retouch_equipment` | 3 | `polymon` | 66 | M7b |
-| hack.c `monst_to_any` | 3 | `polyself` | 6 | interface |
 | invent.c `display_cinventory` | 3 | `bhito` | 28 | M7a card W1 |
-| light.c `del_light_source` | 3 | `polyself` | 40 | M7a card X2 |
-| light.c `new_light_source` | 3 | `polyself` | 4 | M7a card X2 |
-| makemon.c `mkclass_poly` | 3 | `polyself` | 30 | M7a card C1 |
 | mkobj.c `corpse_revive_type` | 3 | `bhito` | 12 | M7a card W1 |
-| mkobj.c `maybe_adjust_light` | 3 | `polyself` | 33 | M7 |
-| mondata.c `name_to_monclass` | 3 | `polyself` | 87 | M7a card C1 |
-| polyself.c `armor_to_dragon` | 3 | `polymon` | 42 | M7a card C1 |
-| polyself.c `break_armor` | 3 | `polymon` | 146 | M7a card C1 |
-| polyself.c `check_strangling` | 3 | `polymon` | 27 | M7a card C1 |
-| polyself.c `drop_weapon` | 3 | `polymon` | 58 | M7a card C1 |
-| polyself.c `newman` | 3 | `polyself` | 131 | M7a card C1 |
-| polyself.c `rehumanize` | 3 | `cancel_monst` | 52 | M7a card C1 |
-| polyself.c `set_uasmon` | 3 | `polymon` | 90 | M7a card C1 |
-| polyself.c `skinback` | 3 | `polymon` | 16 | M7a card C1 |
-| polyself.c `uasmon_maxStr` | 3 | `polymon` | 43 | M7a card C1 |
-| polyself.c `uunstick` | 3 | `polymon` | 11 | M7a card C1 |
-| potion.c `make_glib` | 3 | `polymon` | 8 | M7a card P1 |
-| steed.c `can_ride` | 3 | `polymon` | 6 | M7c |
-| steed.c `dismount_steed` | 3 | `polymon` | 247 | M7c |
-| timeout.c `learn_egg_type` | 3 | `polymon` | 8 | M7a card C1 |
 | zap.c `cancel_item` | 3 | `bhito` | 124 | M7a card W1 |
 | zap.c `do_osshock` | 3 | `bhito` | 38 | M7a card W1 |
 | zap.c `obj_shudders` | 3 | `bhito` | 22 | M7a card W1 |
@@ -368,20 +281,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | zap.c `unturn_dead` | 3 | `unturn_you` | 67 | M7a card W1 |
 | apply.c `o_unleash` | 4 | `poly_obj` | 12 | M7a card Q1 |
 | artifact.c `permapoisoned` | 4 | `poly_obj` | 4 | M7a card P2 |
-| attrib.c `redist_attr` | 4 | `newman` | 21 | M7a card C1 |
-| do_wear.c `Armor_gone` | 4 | `break_armor` | 22 | M7a card C1 |
 | hack.c `obj_to_any` | 4 | `cancel_item` | 6 | interface |
 | invent.c `cinv_doname` | 4 | `display_cinventory` (callback) | 29 | M7a card W1 |
 | invent.c `invdisp_nothing` | 4 | `display_cinventory` | 16 | M7a card W1 |
-| light.c `delete_ls` | 4 | `del_light_source` | 24 | M7a card X2 |
-| light.c `new_light_core` | 4 | `new_light_source` | 26 | M7a card X2 |
 | mkobj.c `replace_object` | 4 | `poly_obj` | 39 | M7a card Q1 |
-| mondata.c `can_be_strangled` | 4 | `check_strangling` | 29 | M7a card C1 |
 | pickup.c `allow_all` | 4 | `display_cinventory` (callback) | 4 | interface |
-| polyself.c `dropp` | 4 | `break_armor` | 32 | M7a card C1 |
-| polyself.c `livelog_newform` | 4 | `newman` | 27 | M8 |
-| polyself.c `polysense` | 4 | `set_uasmon` | 26 | M7a card C1 |
-| role.c `character_race` | 4 | `uasmon_maxStr` | 9 | M7a card C1 |
 | timeout.c `kill_egg` | 4 | `poly_obj` | 5 | M7a card Q1 |
 | timeout.c `start_timer` | 4 | `cancel_item` | 46 | M7a card X2 |
 | worn.c `bypass_obj` | 4 | `stone_to_flesh_obj` | 5 | M7a card W1 |
@@ -392,7 +296,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### W1
 
-72 ports, 4 ported, 19 missing calls, 66 unported functions reached.
+72 ports, 4 ported, 19 missing calls, 33 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -417,10 +321,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | mail.c `readmail` | 1 | `seffect_mail` | 30 | M8 |
 | mkobj.c `free_omonst` | 1 | `revive` | 13 | interface |
 | pickup.c `allow_all` | 1 | `display_cinventory` (callback) | 4 | interface |
-| polyself.c `polymon` | 1 | `zapyourself` | 337 | M7a card C1 |
-| polyself.c `polyself` | 1 | `zapyourself` | 263 | M7a card C1 |
-| polyself.c `rehumanize` | 1 | `cancel_monst` | 52 | M7a card C1 |
-| polyself.c `ugolemeffects` | 1 | `zapyourself` | 29 | M7a card C1 |
 | potion.c `H2Opotion_dip` | 1 | `impact_arti_light` | 92 | M7a card Q1 |
 | potion.c `healup` | 1 | `zapyourself` | 31 | M7a card S1 |
 | rnd.c `rn2_on_display_rng` | 1 | `findone` | 4 | M8 |
@@ -431,43 +331,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | zap.c `zap_steed` | 1 | `weffects` | 55 | M7c |
 | apply.c `o_unleash` | 2 | `poly_obj` | 12 | M7a card Q1 |
 | artifact.c `permapoisoned` | 2 | `poly_obj` | 4 | M7a card P2 |
-| artifact.c `retouch_equipment` | 2 | `rehumanize` | 66 | M7b |
 | engrave.c `engr_at` | 2 | `show_map_spot` | 11 | M7a card S1 |
-| hack.c `monst_to_any` | 2 | `rehumanize` | 6 | interface |
-| light.c `del_light_source` | 2 | `rehumanize` | 40 | M7a card X2 |
-| light.c `new_light_source` | 2 | `polyself` | 4 | M7a card X2 |
-| makemon.c `mkclass_poly` | 2 | `polyself` | 30 | M7a card C1 |
-| mkobj.c `maybe_adjust_light` | 2 | `polyself` | 33 | M7 |
 | mkobj.c `replace_object` | 2 | `poly_obj` | 39 | M7a card Q1 |
-| mondata.c `name_to_monclass` | 2 | `polyself` | 87 | M7a card C1 |
-| polyself.c `armor_to_dragon` | 2 | `polymon` | 42 | M7a card C1 |
-| polyself.c `break_armor` | 2 | `polymon` | 146 | M7a card C1 |
-| polyself.c `check_strangling` | 2 | `polymon` | 27 | M7a card C1 |
-| polyself.c `drop_weapon` | 2 | `polymon` | 58 | M7a card C1 |
-| polyself.c `newman` | 2 | `polyself` | 131 | M7a card C1 |
-| polyself.c `set_uasmon` | 2 | `polymon` | 90 | M7a card C1 |
-| polyself.c `skinback` | 2 | `polymon` | 16 | M7a card C1 |
-| polyself.c `uasmon_maxStr` | 2 | `polymon` | 43 | M7a card C1 |
-| polyself.c `uunstick` | 2 | `polymon` | 11 | M7a card C1 |
 | potion.c `make_deaf` | 2 | `healup` | 15 | M7a card Q1 |
-| potion.c `make_glib` | 2 | `polymon` | 8 | M7a card P1 |
 | potion.c `make_vomiting` | 2 | `healup` | 13 | M7a card Q1 |
-| steed.c `can_ride` | 2 | `polymon` | 6 | M7c |
-| steed.c `dismount_steed` | 2 | `polymon` | 247 | M7c |
 | timeout.c `insert_timer` | 2 | `start_timer` | 14 | M7a card X2 |
 | timeout.c `kill_egg` | 2 | `poly_obj` | 5 | M7a card Q1 |
-| timeout.c `learn_egg_type` | 2 | `polymon` | 8 | M7a card C1 |
 | worn.c `wearmask_to_obj` | 2 | `poly_obj` | 9 | M7a card Q1 |
-| attrib.c `redist_attr` | 3 | `newman` | 21 | M7a card C1 |
-| do_wear.c `Armor_gone` | 3 | `break_armor` | 22 | M7a card C1 |
-| light.c `delete_ls` | 3 | `del_light_source` | 24 | M7a card X2 |
-| light.c `new_light_core` | 3 | `new_light_source` | 26 | M7a card X2 |
 | mkobj.c `extract_nexthere` | 3 | `replace_object` | 18 | interface |
-| mondata.c `can_be_strangled` | 3 | `check_strangling` | 29 | M7a card C1 |
-| polyself.c `dropp` | 3 | `break_armor` | 32 | M7a card C1 |
-| polyself.c `livelog_newform` | 3 | `newman` | 27 | M8 |
-| polyself.c `polysense` | 3 | `set_uasmon` | 26 | M7a card C1 |
-| role.c `character_race` | 3 | `uasmon_maxStr` | 9 | M7a card C1 |
 
 ### X0
 
@@ -494,7 +365,7 @@ Silent calls are in italics.
 | allmain.c `moveloop_core` | *`on_level`* |
 | allmain.c `moveloop_preamble` | *`change_luck`*, *`initrack`* |
 | allmain.c `newgame` | `role_init` |
-| allmain.c `regen_hp` | *`is_pool`*, *`on_level`* |
+| allmain.c `regen_hp` | *`on_level`* |
 | apply.c `doapply` | *`is_art`*, *`set_bknown`*, `Blindf_off`, `Blindf_on`, `bagotricks`, `cursed`, `flip_coin`, `hornoplenty`, `unbless`, `use_magic_whistle`, `use_unicorn_horn` |
 | apply.c `dorub` | `begin_burn` |
 | apply.c `flip_coin` | `splitobj` |
@@ -510,6 +381,7 @@ Silent calls are in italics.
 | artifact.c `mk_artifact` | `mksobj` |
 | artifact.c `set_artifact_intrinsic` | *`is_art`*, *`recalc_telepat_range`* |
 | attrib.c `acurr` | *`is_art`* |
+| attrib.c `exerchk` | *`uasmon_maxStr`* |
 | attrib.c `extremeattr` | *`is_art`* |
 | attrib.c `losestr` | *`minuhpmax`* |
 | attrib.c `poisoned` | *`adjuhploss`*, *`minuhpmax`*, *`name_to_mon`*, *`setuhpmax`* |
@@ -618,7 +490,7 @@ Silent calls are in italics.
 | dokick.c `kick_dumb` | *`on_level`* |
 | dokick.c `kick_nondoor` | *`dealloc_obj`*, *`weight`*, `enexto`, `mksobj`, `rnd_treefruit_at`, `scatter`, `xname` |
 | dokick.c `kick_ouch` | *`isok`*, *`on_level`* |
-| dokick.c `really_kick_object` | *`on_level`* |
+| dokick.c `really_kick_object` | *`on_level`*, `polymon` |
 | dokick.c `ship_object` | *`t_at`* |
 | dothrow.c `dofire` | *`acurr`*, *`is_art`* |
 | dothrow.c `hitfloor` | *`t_at`* |
@@ -629,6 +501,7 @@ Silent calls are in italics.
 | dothrow.c `throw_gold` | *`dmgtype_fromattack`*, *`on_level`* |
 | dothrow.c `throw_obj` | *`is_art`*, *`is_quest_artifact`* |
 | dothrow.c `throwit` | *`autoreturn_weapon`*, *`on_level`* |
+| dothrow.c `toss_up` | `polymon` |
 | dothrow.c `will_hurtle` | *`isok`* |
 | dungeon.c `Can_fall_thru` | *`on_level`* |
 | dungeon.c `Can_rise_up` | *`on_level`*, *`stairway_find_special_dir`* |
@@ -655,11 +528,12 @@ Silent calls are in italics.
 | dungeon.c `unreachable_level` | *`on_level`* |
 | dungeon.c `update_lastseentyp` | *`db_under_typ`* |
 | eat.c `consume_oeaten` | *`obj_nutrition`* |
-| eat.c `cpostfx` | *`attacktype`*, *`dmgtype`*, *`incr_itimeout`*, *`nomul`*, *`set_itimeout`*, *`set_ulycn`*, `adjattrib`, `attrcurse`, `gainstr`, `lesshungry`, `make_blinded`, `make_confused`, `make_hallucinated`, `make_stunned`, `toggle_displacement` |
+| eat.c `cpostfx` | *`attacktype`*, *`dmgtype`*, *`incr_itimeout`*, *`nomul`*, *`set_itimeout`*, *`set_ulycn`*, *`uasmon_maxStr`*, `adjattrib`, `attrcurse`, `gainstr`, `lesshungry`, `make_blinded`, `make_confused`, `make_hallucinated`, `make_stunned`, `polyself`, `toggle_displacement` |
 | eat.c `do_reset_eat` | `newuhs`, `touchfood` |
 | eat.c `doeat` | *`consume_oeaten`*, *`obj_nutrition`*, *`set_bknown`*, *`welded`*, `do_reset_eat`, `dropy`, `freeinv`, `make_stunned`, `remove_worn_item`, `splitobj`, `stackobj`, `trycall` |
 | eat.c `done_eating` | `useupf` |
 | eat.c `eat_brains` | *`Mgender`* |
+| eat.c `fpostfx` | *`attacktype_fordmg`*, *`bcsign`*, *`poly_when_stoned`*, *`setuhpmax`*, `done`, `fall_asleep`, `gainstr`, `heal_legs`, `make_blinded`, `make_sick`, `make_stoned`, `polymon`, `rehumanize` |
 | eat.c `fprefx` | *`iter_mons`*, *`more_experienced`*, `explode`, `newexplevel`, `singular`, `useup`, `useupf`, `xname` (callback) |
 | eat.c `givit` | *`incr_itimeout`*, `should_givit` |
 | eat.c `lesshungry` | `eatfood` (callback), `reset_eat` |
@@ -692,7 +566,7 @@ Silent calls are in italics.
 | hack.c `carrying_too_much` | *`on_level`* |
 | hack.c `domove_attackmon_at` | *`bad_rock`* |
 | hack.c `domove_core` | *`place_monster`* |
-| hack.c `domove_fight_empty` | *`attacktype_fordmg`*, *`attacktype`*, *`on_level`* |
+| hack.c `domove_fight_empty` | *`attacktype_fordmg`*, *`on_level`* |
 | hack.c `domove_fight_web` | *`t_at`* |
 | hack.c `domove_swap_with_pet` | *`experience`*, *`more_experienced`*, *`place_monster`* |
 | hack.c `doorless_door` | *`on_level`* |
@@ -724,6 +598,7 @@ Silent calls are in italics.
 | invent.c `loot_classify` | *`is_art`* |
 | invent.c `merged` | `obj_absorb`, `obj_extract_self`, `pudding_merge_message` |
 | light.c `do_light_sources` | *`get_obj_location`* |
+| light.c `obj_adjust_light_radius` | `xname` |
 | lock.c `doforce` | *`set_occupation`* |
 | lock.c `doopen_indir` | *`recalc_block_point`*, `dokick` (callback), `doloot` |
 | lock.c `doorlock` | *`block_point`*, *`on_level`*, *`t_at`*, *`unblock_point`* |
@@ -746,7 +621,7 @@ Silent calls are in italics.
 | mhitm.c `mswingsm` | *`is_art`* |
 | mhitm.c `slept_monst` | *`sticks`* |
 | mhitu.c `doseduce` | *`Mgender`* |
-| mhitu.c `gazemu` | *`Mgender`* |
+| mhitu.c `gazemu` | *`Mgender`*, `polymon` |
 | mhitu.c `getmattk` | *`is_art`* |
 | mhitu.c `gulpmu` | *`incr_itimeout`* |
 | mhitu.c `hitmu` | *`is_quest_artifact`*, *`minuhpmax`* |
@@ -772,21 +647,24 @@ Silent calls are in italics.
 | mkmaze.c `set_levltyp_lit` | *`isok`* |
 | mkmaze.c `setup_waterlevel` | *`In_hell`*, *`In_mines`*, *`on_level`* |
 | mkobj.c `bill_dummy_object` | *`free_omid`* |
-| mkobj.c `bless` | *`arti_light_radius`*, *`stop_timer`*, *`weight`* |
-| mkobj.c `curse` | *`arti_light_radius`* |
+| mkobj.c `bless` | *`arti_light_radius`*, *`stop_timer`*, *`weight`*, `maybe_adjust_light` |
+| mkobj.c `curse` | *`arti_light_radius`*, `maybe_adjust_light` |
 | mkobj.c `discard_minvent` | *`artifact_exists`* |
 | mkobj.c `hornoplenty` | *`on_level`*, *`weight`*, `hold_another_object` |
+| mkobj.c `insane_object` | `doname`, `x_monnam` |
+| mkobj.c `item_on_ice` | *`get_obj_location`* |
 | mkobj.c `mkbox_cnts` | *`stop_timer`* |
 | mkobj.c `mkobj` | *`In_hell`*, *`on_level`* |
-| mkobj.c `obj_absorb` | *`stop_timer`*, `obj_extract_self` |
+| mkobj.c `obj_absorb` | `obj_extract_self` |
 | mkobj.c `obj_extract_self` | *`container_weight`*, *`extract_nobj`*, `freeinv` |
 | mkobj.c `obj_nexto_xy` | *`nxtobj`*, *`sobj_at`* |
 | mkobj.c `peek_at_iced_corpse_age` | `doname` |
 | mkobj.c `remove_object` | *`extract_nobj`* |
 | mkobj.c `set_corpsenm` | *`stop_timer`* |
+| mkobj.c `shrink_glob` | *`container_weight`*, *`get_obj_location`* |
 | mkobj.c `splitobj` | *`free_omid`*, `copy_oextra` |
-| mkobj.c `unbless` | *`arti_light_radius`*, *`weight`* |
-| mkobj.c `uncurse` | *`arti_light_radius`*, *`stop_timer`*, *`weight`* |
+| mkobj.c `unbless` | *`arti_light_radius`*, *`weight`*, `maybe_adjust_light` |
+| mkobj.c `uncurse` | *`arti_light_radius`*, *`stop_timer`*, *`weight`*, `maybe_adjust_light` |
 | mon.c `can_be_hatched` | *`little_to_big`* |
 | mon.c `corpse_chance` | *`Mgender`*, *`on_level`* |
 | mon.c `dead_species` | *`big_to_little`* |
@@ -849,6 +727,7 @@ Silent calls are in italics.
 | mplayer.c `create_mplayers` | *`set_mon_data`* |
 | mplayer.c `mk_mplayer` | *`is_art`* |
 | mthrowu.c `blocking_terrain` | *`isok`* |
+| mthrowu.c `m_throw` | `polymon` |
 | mthrowu.c `ohitmon` | `obj_extract_self` |
 | mthrowu.c `return_from_mtoss` | *`is_flammable`*, *`weight`* |
 | mthrowu.c `spitmm` | `obj_extract_self` |
@@ -876,13 +755,13 @@ Silent calls are in italics.
 | nhlsel.c `l_selection_push_new` | *`selection_free`* |
 | nhlsel.c `l_selection_room` | *`selection_free`* |
 | nhlua.c `nhl_deltrap` | *`t_at`* |
-| nhlua.c `nhl_get_timertype` | `cleanup_burn` (table) |
+| nhlua.c `nhl_get_timertype` | `cleanup_burn` (table), `shrink_glob` (table) |
 | nhlua.c `nhl_getmap` | *`t_at`* |
 | nhlua.c `nhl_gettrap` | *`t_at`* |
 | objnam.c `doname_base` | *`artifact_light`*, *`count_contents`* |
 | objnam.c `readobjnam` | *`consume_oeaten`*, *`genus`*, *`is_quest_artifact`*, *`nartifact_exist`*, `obj_extract_self` |
 | options.c `initoptions_finish` | *`on_level`* |
-| pager.c `look_at_monster` | *`dmgtype_fromattack`*, *`sticks`* |
+| pager.c `look_at_monster` | *`Mgender`*, *`dmgtype_fromattack`*, *`sticks`* |
 | pager.c `lookat` | *`altarmask_at`*, *`on_level`*, `look_at_object`, `trap_description` |
 | pager.c `mhidden_description` | *`Mgender`*, *`dealloc_obj`*, *`visible_region_at`* |
 | pager.c `object_from_map` | *`costly_spot`*, *`obj_stop_timers`*, *`sobj_at`* |
@@ -895,6 +774,7 @@ Silent calls are in italics.
 | pickup.c `do_boh_explosion` | `is_boh_item_gone`, `obj_extract_self` |
 | pickup.c `do_loot_cont` | *`u_have_forceable_weapon`*, `doforce` (callback) |
 | pickup.c `doloot_core` | *`container_at`*, *`nxtobj`*, *`sobj_at`*, `get_adjacent_loc`, `mon_nam` |
+| pickup.c `fatal_corpse_mistake` | `polymon` |
 | pickup.c `in_container` | *`sellobj_state`*, *`stop_timer`* |
 | pickup.c `lift_object` | *`carrying`* |
 | pickup.c `out_container` | `obj_extract_self` |
@@ -905,7 +785,12 @@ Silent calls are in italics.
 | pickup.c `tipcontainer_checks` | *`get_obj_location`* |
 | pickup.c `use_container` | `ysimple_name` (callback) |
 | pline.c `vpline` | *`isok`* |
-| polyself.c `polyman` | *`find_ac`*, *`find_delayed_killer`*, *`is_pool_or_lava`*, *`set_itimeout`*, *`set_utrap`*, *`sticks`*, `dealloc_killer`, `done`, `make_blinded`, `spoteffects`, `unmul`, `untwoweapon` |
+| polyself.c `newman` | *`poly_gender`* |
+| polyself.c `polyman` | *`find_delayed_killer`*, *`set_itimeout`*, *`sticks`* |
+| polyself.c `polymon` | *`Mgender`*, *`set_itimeout`*, `instapetrify` |
+| polyself.c `polyself` | *`artifact_light`*, *`counter_were`*, *`name_to_mon`*, *`name_to_monclass`*, *`the_unique_pm`*, *`were_beastie`*, `mkclass_poly`, `rehumanize` |
+| polyself.c `rehumanize` | `mon_nam` |
+| polyself.c `set_uasmon` | *`dmgtype_fromattack`*, *`set_mon_data`* |
 | potion.c `dodip` | `dipfountain`, `dipsink`, `floating_above`, `useup`, `wash_hands` |
 | potion.c `dodrink` | *`objdescr_is`*, `djinni_from_bottle`, `remove_worn_item`, `splitobj` |
 | potion.c `dopotion` | `trycall`, `useup` |
@@ -935,7 +820,7 @@ Silent calls are in italics.
 | questpgr.c `com_pager_core` | *`convert_line`* |
 | read.c `doread` | *`bcsign`*, *`is_art`*, `seffects`, `shk_your`, `singular`, `study_book`, `trycall` |
 | read.c `seffect_charging` | *`charge_ok` (callback)* |
-| read.c `seffect_enchant_armor` | *`arti_light_radius`*, *`artifact_light`*, `bless`, `curse`, `setworn`, `uncurse` |
+| read.c `seffect_enchant_armor` | *`arti_light_radius`*, *`artifact_light`*, `bless`, `curse`, `maybe_adjust_light`, `setworn`, `uncurse` |
 | read.c `seffect_enchant_weapon` | *`erosion_matters`* |
 | read.c `seffect_identify` | `useup` |
 | read.c `seffect_remove_curse` | *`which_armor`* |
@@ -950,7 +835,7 @@ Silent calls are in italics.
 | region.c `update_monster_region` | *`mon_in_region`* |
 | restore.c `dorecover` | *`init_oclass_probs`*, *`ledger_no`*, *`on_level`*, `check_special_room`, `setworn` |
 | restore.c `getlev` | *`Is_branchlev`*, *`assign_level`*, *`ledger_no`*, *`on_level`*, *`place_monster`*, *`place_wsegs`*, *`rest_worm`*, *`set_malign`*, *`stairway_add`*, `peace_minded`, `rest_regions`, `set_ustuck` |
-| restore.c `restgamestate` | *`assign_level`*, `setuwep`, `setworn` |
+| restore.c `restgamestate` | *`assign_level`*, *`set_uasmon`*, `setuwep`, `setworn` |
 | restore.c `restmon` | *`new_mgivenname`*, *`newedog`*, *`newegd`*, *`newemin`*, *`newepri`*, *`neweshk`* |
 | restore.c `restmonchn` | `next_ident`, `propagate` |
 | rumors.c `getrumor` | `exercise` |
@@ -1055,6 +940,8 @@ Silent calls are in italics.
 | trap.c `fall_through` | *`assign_level`*, *`depth`*, *`on_level`* |
 | trap.c `float_down` | *`assign_level`*, *`dmgtype_fromattack`*, *`on_level`*, *`sticks`*, *`t_at`* |
 | trap.c `float_up` | *`on_level`*, `trapname` |
+| trap.c `help_monster_out` | `polymon` |
+| trap.c `instapetrify` | `polymon` |
 | trap.c `lava_effects` | *`on_level`* |
 | trap.c `m_harmless_trap` | *`check_in_air`* |
 | trap.c `maketrap` | *`is_pool_or_lava`* |
@@ -1071,6 +958,7 @@ Silent calls are in italics.
 | u_init.c `u_init_skills_discoveries` | *`find_ac`*, `ini_inv_use_obj`, `skill_init` |
 | uhitm.c `attack_checks` | *`is_art`* |
 | uhitm.c `do_attack` | *`is_art`*, *`noattacks`*, *`tended_shop`* |
+| uhitm.c `do_stone_u` | *`Mgender`*, `polymon` |
 | uhitm.c `find_roll_to_hit` | *`find_mac`* |
 | uhitm.c `hitum` | *`is_art`* |
 | uhitm.c `hmon_hitmon` | *`is_art`* |
@@ -1087,6 +975,7 @@ Silent calls are in italics.
 | uhitm.c `mhitm_ad_stck` | *`sticks`* |
 | uhitm.c `mhitm_ad_wrap` | *`sticks`* |
 | uhitm.c `mhitm_knockback` | *`which_armor`* |
+| uhitm.c `passive` | `polymon` |
 | uhitm.c `that_is_a_mimic` | *`dealloc_obj`* |
 | vault.c `clear_fcorr` | *`t_at`* |
 | vault.c `gd_move` | *`sticks`* |

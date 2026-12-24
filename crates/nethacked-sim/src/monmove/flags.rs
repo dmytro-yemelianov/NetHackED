@@ -84,6 +84,9 @@ pub fn passes_bars(mptr: &MonsterDef) -> bool {
 impl SimulationWorld {
     /// C `mon->data`.
     pub(crate) fn mdat(&self, mon: ActorId) -> Option<&MonsterDef> {
+        if mon == self.player_id {
+            return self.youmonst_data();
+        }
         self.ruleset.monster_for_actor(self.arena.actors.get(mon)?)
     }
 

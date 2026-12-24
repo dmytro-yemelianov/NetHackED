@@ -9,18 +9,18 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1228 | 750 |
+| all | 5081 | 1664 | 1237 | 750 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 148 | 99 |
-| hero | 229 | 90 | 44 | 27 |
+| hero | 229 | 90 | 49 | 26 |
 | interface | 1616 | 233 | 77 | 41 |
-| items | 1303 | 541 | 392 | 222 |
+| items | 1303 | 541 | 395 | 223 |
 | levelgen | 572 | 125 | 115 | 37 |
-| monsters | 462 | 184 | 170 | 137 |
+| monsters | 462 | 184 | 171 | 137 |
 | world | 648 | 322 | 282 | 187 |
 
 ## By file
@@ -31,7 +31,7 @@ Referenced is not the same as ported exactly.
 | alloc.c | interface | 12 | 0 | 0 | 0 |
 | apply.c | items | 76 | 43 | 12 | 8 |
 | artifact.c | items | 76 | 23 | 2 | 2 |
-| attrib.c | hero | 34 | 13 | 9 | 9 |
+| attrib.c | hero | 34 | 13 | 10 | 9 |
 | ball.c | world | 17 | 7 | 1 | 0 |
 | bones.c | levelgen | 16 | 6 | 2 | 1 |
 | botl.c | interface | 76 | 9 | 0 | 0 |
@@ -48,7 +48,7 @@ Referenced is not the same as ported exactly.
 | dlb.c | interface | 0 | 0 | 0 | 0 |
 | do.c | world | 44 | 33 | 25 | 19 |
 | do_name.c | interface | 55 | 12 | 11 | 5 |
-| do_wear.c | items | 79 | 42 | 38 | 19 |
+| do_wear.c | items | 79 | 42 | 39 | 19 |
 | dog.c | monsters | 21 | 9 | 7 | 6 |
 | dogmove.c | monsters | 20 | 9 | 9 | 8 |
 | dokick.c | world | 22 | 15 | 13 | 9 |
@@ -56,7 +56,7 @@ Referenced is not the same as ported exactly.
 | drawing.c | interface | 3 | 0 | 0 | 0 |
 | dungeon.c | levelgen | 110 | 15 | 15 | 8 |
 | earlyarg.c | interface | 12 | 0 | 0 | 0 |
-| eat.c | items | 77 | 41 | 21 | 8 |
+| eat.c | items | 77 | 41 | 22 | 8 |
 | end.c | interface | 29 | 9 | 8 | 6 |
 | engrave.c | world | 34 | 14 | 10 | 4 |
 | exper.c | hero | 9 | 4 | 4 | 2 |
@@ -75,7 +75,7 @@ Referenced is not the same as ported exactly.
 | light.c | items | 29 | 0 | 0 | 0 |
 | lock.c | world | 20 | 11 | 11 | 8 |
 | mail.c | interface | 9 | 4 | 0 | 0 |
-| makemon.c | monsters | 41 | 18 | 17 | 15 |
+| makemon.c | monsters | 41 | 18 | 18 | 15 |
 | mcastu.c | combat | 26 | 24 | 24 | 19 |
 | mdlib.c | interface | 13 | 0 | 0 | 0 |
 | mhitm.c | combat | 22 | 17 | 17 | 8 |
@@ -84,7 +84,7 @@ Referenced is not the same as ported exactly.
 | mklev.c | levelgen | 57 | 22 | 22 | 14 |
 | mkmap.c | levelgen | 14 | 3 | 3 | 0 |
 | mkmaze.c | levelgen | 44 | 23 | 22 | 4 |
-| mkobj.c | items | 99 | 23 | 23 | 11 |
+| mkobj.c | items | 99 | 23 | 23 | 12 |
 | mkroom.c | levelgen | 30 | 12 | 12 | 4 |
 | mon.c | monsters | 129 | 47 | 44 | 39 |
 | mondata.c | monsters | 59 | 3 | 3 | 3 |
@@ -105,8 +105,8 @@ Referenced is not the same as ported exactly.
 | pager.c | interface | 46 | 10 | 1 | 1 |
 | pickup.c | items | 66 | 32 | 24 | 18 |
 | pline.c | interface | 31 | 11 | 2 | 1 |
-| polyself.c | hero | 34 | 20 | 7 | 2 |
-| potion.c | items | 66 | 50 | 32 | 17 |
+| polyself.c | hero | 34 | 20 | 11 | 1 |
+| potion.c | items | 66 | 50 | 33 | 17 |
 | pray.c | hero | 45 | 28 | 14 | 5 |
 | priest.c | monsters | 23 | 6 | 6 | 5 |
 | quest.c | hero | 22 | 4 | 1 | 0 |

@@ -2,7 +2,7 @@
 //! the level abilities (attrib.c adjabil), the timeouts of nh_timeout
 //! (timeout.c) and the predicates' extrinsic part.
 
-use nethacked_data::props::intrinsic::{FROMEXPER, FROMOUTSIDE, FROMRACE, TIMEOUT};
+use nethacked_data::props::intrinsic::{FROMEXPER, FROMFORM, FROMOUTSIDE, FROMRACE, TIMEOUT};
 use nethacked_data::{CharacterConfig, Gender, Prop, RaceId, RoleId, WornMask};
 use nethacked_sim::{ActionAst, Alignment, Coord, Direction, GameEvent, SimulationWorld, Tile};
 #[allow(dead_code)]
@@ -66,7 +66,9 @@ fn level_ability_is_fromexper() {
     let mut w = hero(RoleId::Valkyrie, RaceId::Human, Alignment::Neutral);
     assert!(!w.fast());
     // Her level-1 ability is never lost to level loss (FROMOUTSIDE).
-    assert_eq!(w.uprop(Prop::ColdRes).intrinsic, FROMEXPER | FROMOUTSIDE);
+    // Her own species resists cold too (set_uasmon, monsters.h MR_COLD).
+    let cold = w.uprop(Prop::ColdRes).intrinsic;
+    assert_eq!(cold, FROMEXPER | FROMOUTSIDE | FROMFORM);
     let events = w.wiz_level_change(7);
     assert!(w.fast() && !w.very_fast());
     assert_eq!(w.uprop(Prop::Fast).intrinsic, FROMEXPER);

@@ -24,7 +24,7 @@ pub(crate) use fresh::Fresh;
 pub use plight::{HeroPlight, UEvent, UTrapType};
 pub use spot::{
     MONSEEN_DETECT, MONSEEN_INFRAVIS, MONSEEN_NORMAL, MONSEEN_SEEINVIS, MONSEEN_TELEPAT,
-    MONSEEN_XRAYVIS,
+    MONSEEN_WARNMON, MONSEEN_XRAYVIS,
 };
 
 /// What the hero can see for the moment (C `viz_array`, `gv.vision_full_recalc`).

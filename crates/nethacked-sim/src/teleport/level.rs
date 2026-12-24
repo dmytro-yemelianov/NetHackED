@@ -50,7 +50,7 @@ impl SimulationWorld {
             say(events, Messages::very_disoriented(self.locale));
             return false;
         }
-        let stunned = self.hero.afflictions.transient.stunned > 0;
+        let stunned = self.stunned();
         if (self.teleport_control() && !stunned) || self.wizard() {
             return self.ask_teleport(TeleportStage::Level { trycnt: 1 }, after);
         }

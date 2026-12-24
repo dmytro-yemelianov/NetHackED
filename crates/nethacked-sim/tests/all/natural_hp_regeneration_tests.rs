@@ -2,7 +2,7 @@
 //! Natural ordinary-form HP only: one rn2(100) per eligible world turn;
 //! heal one iff level + ACURR(CON) > draw.
 use nethacked_arena::ItemLocation;
-use nethacked_data::ItemKindId;
+use nethacked_data::{ItemKindId, MonsterSpeciesId};
 use nethacked_sim::{ActionAst, Coord, Direction, GameEvent, SimulationWorld, Tile};
 use nethacked_types::{Buc, PetrificationState, SlimingState};
 use rand::{Rng, RngCore, SeedableRng};
@@ -207,7 +207,13 @@ fn public_fatal_afflictions_preserve_early_return_and_do_not_regenerate() {
         // C nh_timeout: CONFUSION (14) counts down before STONED (18) and SLIMED (22)
         assert_eq!(w.hero.afflictions.transient.confused, 1);
         assert_eq!(w.hero.afflictions.transient.helpless, 2);
-        assert_eq!(w.rng.next_u64(), control.next_u64());
+        if stone {
+            assert_eq!(w.rng.next_u64(), control.next_u64());
+        } else {
+            // slimed_to_death's polymon draws the slime's form (timeout.c)
+            let form = w.ruleset.monsters[w.hero.umonnum].id;
+            assert_eq!(form, Some(MonsterSpeciesId::GREEN_SLIME));
+        }
         let turn = w.scheduler.turn;
         assert!(w.step_player_action(ActionAst::Wait).is_empty());
         assert_eq!(w.scheduler.turn, turn);

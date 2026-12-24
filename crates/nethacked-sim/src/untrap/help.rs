@@ -139,7 +139,6 @@ impl SimulationWorld {
 
     /// `help_monster_out`: is it a cockatrice?.. She grabs it, and that ends
     /// it, whether she lives on or not.
-    // not modelled: poly_when_stoned and polymon(PM_STONE_GOLEM): she goes on (M7)
     // C: trap.c help_monster_out
     fn stoned_by_helping(&mut self, mtmp: ActorId, events: &mut Vec<GameEvent>) -> bool {
         let petrifies = self.mdat(mtmp).is_some_and(touch_petrifies);
@@ -150,6 +149,9 @@ impl SimulationWorld {
         let hands = self.her_parts(Part::Hand);
         let line = Messages::grab_trapped_bare(&pmname, &hands, self.locale);
         say(events, &line);
+        if self.stone_golem_instead(events) {
+            return false;
+        }
         let killer = format!("trying to help {} out of a pit", an(&pmname));
         self.instapetrify(&killer, events);
         true

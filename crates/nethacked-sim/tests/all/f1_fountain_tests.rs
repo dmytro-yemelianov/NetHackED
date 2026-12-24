@@ -41,7 +41,7 @@ type Stop = (&'static str, usize, &'static str, &'static str);
 const STOPS: [Stop; 5] = [
     ("sink-dip", 0, "exercise attrib.c:509", "M7: potionbreathe"),
     ("sink-drink-1", 0, "C made 2 draws", "M7: vomit"),
-    ("sink-drink-2", 2, "polyself polyself.c:490", "M7: polyself"),
+    ("sink-drink-2", 2, "C made 1 draws", "M8: can_make_bones"),
     ("sink-ring", 0, "dosinkring do.c:649", "M7: dosinkring"),
     ("sink-wash", 0, "C made 3 draws", "M7: dip_ok, her hands"),
 ];

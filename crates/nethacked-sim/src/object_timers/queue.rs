@@ -17,7 +17,7 @@ pub enum ObjectTimerKind {
     MeltIceAway,
     /// C `BURN_OBJECT`: a lit lamp or candle burns its fuel.
     BurnObject,
-    // not modelled: HATCH_EGG, FIG_TRANSFORM and SHRINK_GLOB have their kinds
+    // not modelled: HATCH_EGG and FIG_TRANSFORM have their kinds
     // and no caller or callback yet: an egg's time is `obj.hatch_at` (M7)
     /// C `HATCH_EGG`.
     HatchEgg,

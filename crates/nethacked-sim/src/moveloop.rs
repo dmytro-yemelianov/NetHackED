@@ -158,7 +158,10 @@ impl SimulationWorld {
         if self.warning() {
             self.warnreveal(events);
         }
-        // not modelled: set_uasmon for were_changes (M7), `mkot_trap_warn` (M7)
+        if self.attack.were_changes != 0 {
+            self.set_uasmon(events); // mainly Drain_resistance
+        }
+        // not modelled: `mkot_trap_warn` (M7b)
         self.dosounds(events); // allmain.c:352
         self.do_storms(events);
         if self.hero_gone() {
@@ -243,23 +246,21 @@ impl SimulationWorld {
     /// worse and cannot regenerate (C `U_CAN_REGEN`: Regeneration, or
     /// Sleepy while asleep), `ulevel + Con > rn2(100)` heals one point,
     /// one more with `U_CAN_REGEN` and one more again asleep while Sleepy.
-    /// A polymorphed hero heals one point each turn she can regenerate,
-    /// else every 20 turns.
+    /// The form of a polymorphed hero: [`Self::regen_form`].
     // C: allmain.c regen_hp
     pub(crate) fn regen_hp(&mut self, wtcap: Cap, moved: bool, events: &mut Vec<GameEvent>) {
         let encumbrance_ok = wtcap < Cap::Stressed || !moved;
         let can_regen = self.u_can_regen();
+        if self.hero.upolyd() {
+            return self.regen_form(can_regen, encumbrance_ok, events);
+        }
         let Some(hero) = self.arena.actors.get(self.player_id) else {
             return;
         };
         if hero.is_dead || hero.hp == 0 || hero.hp >= hero.max_hp {
             return;
         }
-        let heal = if self.hero.upolyd() {
-            // not modelled: rehumanize at u.mh < 1 and the eel out of water
-            // (polymorph forms, M7)
-            u32::from(can_regen || (encumbrance_ok && self.scheduler.turn % 20 == 0))
-        } else if encumbrance_ok || can_regen {
+        let heal = if encumbrance_ok || can_regen {
             let (level, con) = (hero.level, self.acurr(Attr::Con));
             let mut heal = crate::turns::natural_hp_heal(level, con, |bound| self.rn2(bound));
             heal += u32::from(can_regen);
@@ -271,6 +272,41 @@ impl SimulationWorld {
         if heal == 0 {
             return;
         }
+        self.heal_a_turn(heal, events);
+    }
+
+    /// `regen_hp` of a form: one point each turn she can regenerate, else
+    /// every 20 turns; an eel out of water loses one, more slowly the fewer
+    /// it has.
+    // C: part of allmain.c regen_hp
+    fn regen_form(&mut self, can_regen: bool, encumbrance_ok: bool, events: &mut Vec<GameEvent>) {
+        let (hp, max_hp) = {
+            let hero = &self.arena.actors[self.player_id];
+            (hero.hp, hero.max_hp)
+        };
+        let eel = self.youmonst_data().is_some_and(|d| d.glyph == ';');
+        if hp < 1 {
+            self.rehumanize(events); // shouldn't happen...
+        } else if eel
+            && !self.is_pool(self.hero_coord())
+            && !self.is_waterlevel()
+            && !self.breathless()
+        {
+            if hp > 1
+                && !self.h_or_e(Prop::Regeneration)
+                && self.rn2(hp) > self.rn2(8)
+                && (!self.half_physical_damage() || self.scheduler.turn % 2 == 0)
+            {
+                self.arena.actors[self.player_id].hp -= 1;
+            }
+        } else if hp < max_hp && (can_regen || (encumbrance_ok && self.scheduler.turn % 20 == 0)) {
+            self.heal_a_turn(1, events);
+        }
+    }
+
+    /// The end of `regen_hp`: `heal` points, and the count stops at full health.
+    // C: part of allmain.c regen_hp
+    fn heal_a_turn(&mut self, heal: u32, events: &mut Vec<GameEvent>) {
         let hero = &mut self.arena.actors[self.player_id];
         hero.hp = (hero.hp + heal).min(hero.max_hp);
         if hero.hp == hero.max_hp {

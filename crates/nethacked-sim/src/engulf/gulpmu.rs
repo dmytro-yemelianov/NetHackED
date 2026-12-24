@@ -9,6 +9,7 @@ use nethacked_i18n::{EngulfLine, Messages};
 use nethacked_types::{Attack, DamageType};
 
 use crate::attributes::Attr;
+use crate::polyself::{AD_COLD, AD_ELEC, AD_FIRE};
 
 use super::engulfer_kind;
 use crate::events::GameEvent;
@@ -258,7 +259,7 @@ impl SimulationWorld {
 
     /// C `gulpmu`'s `AD_ELEC`, `AD_COLD` and `AD_FIRE`: what is left of the
     /// damage `tmp`.
-    // not modelled: ugolemeffects of a golem form (M7); shieldeff (display)
+    // shieldeff only animates the display
     // C: part of mhitu.c gulpmu
     fn gulp_element(
         &mut self,
@@ -301,6 +302,12 @@ impl SimulationWorld {
         let left = if res {
             say(events, Messages::engulf_line(unhurt, self.locale));
             self.monstseesu(seen);
+            let adtyp = match ad {
+                DamageType::Elec => AD_ELEC,
+                DamageType::Cold => AD_COLD,
+                _ => AD_FIRE,
+            };
+            self.ugolemeffects(adtyp, tmp, events);
             0
         } else {
             if let Some(hurt) = hurt {

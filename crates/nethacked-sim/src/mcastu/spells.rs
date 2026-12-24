@@ -237,7 +237,7 @@ impl SimulationWorld {
     /// C `mcast_stun_you(dmg)` (mcastu.c:503).
     // C: mcastu.c mcast_stun_you
     fn mcast_stun_you(&mut self, events: &mut Vec<GameEvent>) -> i32 {
-        let stunned = self.hero.afflictions.transient.stunned > 0;
+        let stunned = self.stunned();
         if self.antimagic() || self.free_action() {
             // not modelled: shieldeff (M8)
             self.monstseesu(M_SEEN_MAGR);

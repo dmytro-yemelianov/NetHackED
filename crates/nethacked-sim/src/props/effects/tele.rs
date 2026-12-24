@@ -58,7 +58,7 @@ impl SimulationWorld {
             say(events, Messages::disoriented_moment(self.locale));
             return false;
         }
-        let stunned = self.hero.afflictions.transient.stunned > 0;
+        let stunned = self.stunned();
         let blessed = scroll.is_some_and(|s| s.buc == Buc::Blessed);
         if (self.teleport_control() || blessed) && !stunned {
             if !self.unconscious() {

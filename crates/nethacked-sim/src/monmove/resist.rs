@@ -64,6 +64,10 @@ impl SimulationWorld {
     /// C `is_vampshifter(mon)` (monst.h:217): a vampire in any shape.
     // C: monst.h is_vampshifter
     pub fn is_vampshifter(&self, mon: ActorId) -> bool {
+        if mon == self.player_id {
+            let cham = self.hero.mcham.and_then(|c| self.ruleset.monsters.get(c));
+            return cham.is_some_and(is_vampire);
+        }
         let cham = self.arena.actors.get(mon).and_then(|m| m.mon.cham.as_ref());
         matches!(cham, Some(ActorSpecies::Vanilla(c))
         if matches!(

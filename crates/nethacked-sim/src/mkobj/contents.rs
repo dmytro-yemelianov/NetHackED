@@ -39,8 +39,7 @@ impl SimulationWorld {
         }
     }
 
-    /// A corpse frozen from the start: no age and no timer. Not modelled: a
-    /// glob's timer among those stopped (`SHRINK_GLOB`, M7).
+    /// A corpse frozen from the start: no age and no timer.
     // C: mkobj.c mkbox_cnts
     fn mk_ice_box_corpse(&mut self, place: Birthplace) -> ItemId {
         let id = self.mksobj_in(K::CORPSE, true, false, place);

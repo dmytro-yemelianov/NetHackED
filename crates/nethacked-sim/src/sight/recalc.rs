@@ -230,16 +230,22 @@ impl SimulationWorld {
     /// The monsters that glow and how far (C's `LS_MONSTER` sources).
     // C: part of `do_light_sources` (light.c); mondata.h emits_light
     fn glowing_monsters(&self) -> Vec<(Coord, usize)> {
-        // not modelled: the hero in a glowing shape (M7)
+        let you = self.youmonst_data();
+        // C: polyself.c polymon: a form's own light of 1 is too small to see by
+        let glow = you.map_or(0, |d| match nethacked_data::mondata::emits_light(d) {
+            1 => 2,
+            range => range as usize,
+        });
+        let yours = (glow > 0).then(|| (self.hero_coord(), glow));
         let monsters = self.arena.actors.values();
-        monsters
+        let others = monsters
             .filter(|mon| !mon.is_dead && !mon.is_player && !crate::mtravel::is_migrating(mon))
             .filter_map(|mon| {
                 let def = self.ruleset.monster_for_actor(mon)?;
                 let range = nethacked_data::mondata::emits_light(def) as usize;
                 (range > 0).then_some((mon.coord, range))
-            })
-            .collect()
+            });
+        others.chain(yours).collect()
     }
 
     /// C `any_light_source()` (light.c): a lamp burns or a monster glows.

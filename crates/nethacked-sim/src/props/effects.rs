@@ -12,6 +12,7 @@ use nethacked_types::{Coord, BOLT_LIM};
 use crate::actions::equipment::resolve_item_def;
 use crate::events::GameEvent;
 use crate::helpless::NoMoveMsg;
+use crate::polyself::POLY_NOFLAGS;
 use crate::world::{say, SimulationWorld};
 
 mod tele;
@@ -148,10 +149,21 @@ impl SimulationWorld {
                 self.moveloop.canned_rub = None; // cmdq_clear
             }
         }
-        // not modelled: the delayed mvl_change, lycanthropy's rn2(80 - 20 *
-        // night()), and on a change stop_occupation and polyself or
-        // you_were unless Unchanging (M7)
-        let _mvl_change = self.polymorph() && self.rn2(100) == 0;
+        // not modelled: the static mvl_change of a helpless hero, which waits
+        // for her to move again: no field keeps it (C1)
+        let polymorphitis = self.polymorph() && self.rn2(100) == 0;
+        let turns = !polymorphitis
+            && self.plight.ulycn.is_some()
+            && !self.hero.upolyd()
+            && self.rn2(80 - 20 * u32::from(self.night())) == 0;
+        if (polymorphitis || turns) && !self.unchanging() && !self.hero_helpless() {
+            self.stop_occupation(events);
+            if polymorphitis {
+                self.polyself(POLY_NOFLAGS, events);
+            } else {
+                self.you_were(events);
+            }
+        }
     }
 
     /// C `moveloop_core`'s autosearch: a hero with Searching who is not
@@ -196,7 +208,7 @@ impl SimulationWorld {
         }
         let (_, sensed) = self.compute_perception();
         // not modelled: a hallucinating hero's rn2_on_display_rng level and
-        // Warn_of_mon's MATCH_WARN_OF_MON (artifacts, M7)
+        // Warn_of_mon of an artifact (M7b)
         let warned = self.arena.actors.iter().filter(|(id, m)| {
             *id != self.player_id
                 && !m.is_dead

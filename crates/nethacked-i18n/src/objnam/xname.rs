@@ -216,7 +216,6 @@ fn armor(o: &ObjView, actual: &str, dn: &str) -> String {
 fn food(o: &ObjView, actual: &str) -> String {
     match o.typ.kind {
         ObjKind::SlimeMold => fruit_from_indx(o.spe).to_string(),
-        // not modelled: iflags.partly_eaten_hack, shrink_glob's line (M7)
         ObjKind::Glob => {
             let size = match o.owt {
                 0..=100 => "small",
@@ -224,7 +223,10 @@ fn food(o: &ObjView, actual: &str) -> String {
                 301..=500 => "large",
                 _ => "very large",
             };
-            format!("{size} {actual}")
+            match o.partly_eaten_hack {
+                true => format!("partly eaten {size} {actual}"),
+                false => format!("{size} {actual}"),
+            }
         }
         ObjKind::Tin if o.is_known() => tin_details(o, actual),
         _ => actual.to_string(),

@@ -33,7 +33,7 @@ pub(crate) fn cantweararm(ptr: &MonsterDef) -> bool {
 
 /// C `num_horns(ptr)`.
 // C: mondata.c num_horns
-fn num_horns(ptr: &MonsterDef) -> u32 {
+pub(crate) fn num_horns(ptr: &MonsterDef) -> u32 {
     match ptr.id {
         Some(Pm::HORNED_DEVIL | Pm::MINOTAUR | Pm::ASMODEUS | Pm::BALROG) => 2,
         Some(Pm::WHITE_UNICORN | Pm::GRAY_UNICORN | Pm::BLACK_UNICORN | Pm::KI_RIN) => 1,

@@ -99,7 +99,7 @@ impl SimulationWorld {
         if umonnum == Some(MonsterSpeciesId::CLAY_GOLEM) {
             say(events, &Messages::writing_vanishes(None, loc));
             // KMH -- this is okay with unchanging
-            // not modelled: rehumanize(), polyself (M7)
+            self.rehumanize(events);
             return;
         }
         if let Some(prop) = self.attrcurse_prop(events) {

@@ -26,47 +26,35 @@ impl SimulationWorld {
         }
     }
 
-    /// Apply `damage` to the hero through C `losehp` (`hack.c:4256`): the
-    /// player actor's hp/max_hp are authoritative (healing, breath, traps,
-    /// prayer and regeneration change only them), so they are copied into the
-    /// current form first, then [`nethacked_core::polymorph::apply_poly_damage`]
-    /// runs (`u.mh < 1` -> `rehumanize`, else `u.uhp < 1` -> death) and the
-    /// result is written back. Pushes "You revert to your normal form!" on
-    /// rehumanize. Returns `true` when the hero died. Shared by melee
-    /// (`land_hit`), breath and gaze damage.
+    /// Takes `damage` off the hero's form: C's `u.mh -= n`, with
+    /// [`Self::rehumanize`] below 1, else `u.uhp -= n`. The player actor's
+    /// hp/max_hp are authoritative (healing, traps, prayer and regeneration
+    /// change only them). Whether she died of it in her own form, for the
+    /// caller to end the game; a death of `rehumanize` ended it already
+    /// (`ending.game`). Shared by melee (`land_hit`), breath and gaze damage.
+    // C: part of losehp (hack.c), mdamageu (mhitu.c), explode (explode.c)
     pub(crate) fn damage_hero(&mut self, damage: i32, events: &mut Vec<GameEvent>) -> bool {
         let Some(target) = self.arena.actors.get_mut(self.player_id) else {
             return false;
         };
+        target.hp = target.hp.saturating_sub(damage.max(0) as u32);
         Self::sync_hero_form_from_actor(&mut self.hero, target);
-        // Unchanging is not tracked on Hero yet; pass false.
-        let poly_res = nethacked_core::polymorph::apply_poly_damage(&mut self.hero, damage, false);
-        match poly_res {
-            nethacked_core::polymorph::PolyDamageResult::Absorbed
-            | nethacked_core::polymorph::PolyDamageResult::BaseDamaged => {
-                if self.hero.upolyd() {
-                    target.hp = self.hero.mh.max(0) as u32;
-                    target.max_hp = self.hero.mhmax.max(0) as u32;
-                } else {
-                    target.hp = self.hero.base_hp.max(0) as u32;
-                    target.max_hp = self.hero.base_max_hp.max(0) as u32;
-                }
-                false
-            }
-            nethacked_core::polymorph::PolyDamageResult::Reverted => {
-                target.hp = self.hero.base_hp.max(0) as u32;
-                target.max_hp = self.hero.base_max_hp.max(0) as u32;
-                events.push(GameEvent::LogMessage {
-                    text: nethacked_i18n::Messages::revert_form(self.locale).to_string(),
-                });
-                false
-            }
-            nethacked_core::polymorph::PolyDamageResult::Dead => {
-                target.hp = 0;
-                target.is_dead = true;
-                true
-            }
+        if target.hp > 0 {
+            return false;
         }
+        if self.hero.upolyd() {
+            self.rehumanize(events);
+            return false;
+        }
+        target.is_dead = true;
+        true
+    }
+
+    /// C's `u.mh = 0; rehumanize()`: the form dies, whatever it had left.
+    pub(crate) fn form_dies(&mut self, events: &mut Vec<GameEvent>) {
+        self.arena.actors[self.player_id].hp = 0;
+        self.hero.mh = 0;
+        self.rehumanize(events);
     }
 
     /// Apply a landed hit's damage to the defender and emit the hit/kill events

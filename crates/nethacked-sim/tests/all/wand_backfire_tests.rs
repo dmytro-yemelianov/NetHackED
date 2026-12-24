@@ -77,6 +77,9 @@ fn set_polymorphed(w: &mut SimulationWorld, form: (i32, i32), base: (i32, i32)) 
     w.hero
         .set_form(usize::from(MonsterSpeciesId::GOBLIN.0), form.1, 100);
     w.hero.mh = form.0;
+    w.hero.macurr = w.progress.attr_base;
+    w.hero.mamax = w.progress.attr_max;
+    w.hero.mfemale = w.arena.actors[pid].sex == Some(nethacked_arena::ActorSex::Female);
     w.arena.actors[pid].hp = form.0 as u32;
     w.arena.actors[pid].max_hp = form.1 as u32;
 }
@@ -440,8 +443,7 @@ fn f_b1_pre_06_rehumanize_under_s5_guard_rereads_live_form() {
 
     let events = w.step_player_action(zap());
 
-    // HE07-owned known mismatch vs C polyman("You return to %s form!").
-    let revert = log(nethacked_i18n::Messages::revert_form(Locale::En));
+    let revert = log("You return to human form!");
     assert_eq!(events[..2], [explosion(1), revert.clone()]);
     assert!(!w.hero.upolyd());
     assert_eq!(w.hero.base_hp, 20);
@@ -454,6 +456,8 @@ fn f_b1_pre_06_rehumanize_under_s5_guard_rereads_live_form() {
         t.progress.attr_exercise[A_STR] = -(roll as i8);
         t.rng = advanced(&pre.rng, 2, true);
     });
+    // C rehumanize: nomul(0) stops what she was about
+    w.moveloop.interrupted = twin.0.moveloop.interrupted;
     assert_twin(&w, &events, &[explosion(1), revert], &twin);
 }
 

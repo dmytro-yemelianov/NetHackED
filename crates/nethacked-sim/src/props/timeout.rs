@@ -68,7 +68,11 @@ impl SimulationWorld {
         if self.uprop(Prop::Sleepy).intrinsic & TIMEOUT != 0 {
             self.sleep_dialogue(events);
         }
-        // not modelled: u.mtimedone (M7), u.ucreamed (M7), u.usptime (the
+        self.form_time_passes(events);
+        if self.ending.game.is_some() {
+            return;
+        }
+        // not modelled: u.ucreamed (M7), u.usptime (the
         // spell's AC; S2 keeps uspellprot at 0), u.ugallop (M7), and
         // was_flying for the FLYING case (timed Flying is #wizintrinsic only).
         for p in Prop::ALL {
@@ -188,7 +192,7 @@ impl SimulationWorld {
             Prop::Stunned => {
                 self.hero.afflictions.transient.stunned = 1;
                 self.make_stunned(0, true, events);
-                self.hero.afflictions.transient.stunned == 0
+                !self.stunned()
             }
             Prop::Blinded => {
                 let was_blind = self.blind();
@@ -410,7 +414,9 @@ impl SimulationWorld {
         if self.stone_resistance() {
             return;
         }
-        // not modelled: poly_when_stoned (polymon(PM_STONE_GOLEM), M7)
+        if self.stone_golem_instead(events) {
+            return;
+        }
         say(events, Messages::petrification_death(self.locale));
         events.extend(self.end_game(EndHow::Stoning, Killer::by(killer)));
     }

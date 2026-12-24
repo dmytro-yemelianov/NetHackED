@@ -6,8 +6,9 @@
 //! Selected corpse transfers and absence-only legacy scheduling share this
 //! owner. Ordinary rot deletes the body; ordinary Troll revival shares it.
 
+use crate::mkobj::kinds::is_pudding;
 use crate::{GameEvent, SimulationWorld};
-use nethacked_arena::{ItemId, ItemLocation};
+use nethacked_arena::{ItemId, ItemLocation, ItemRecord};
 use nethacked_types::BranchId;
 use serde::{Deserialize, Serialize};
 
@@ -114,13 +115,31 @@ impl SimulationWorld {
     /// C pickup.c:2644–2663,2758–2797 acts on the selected object only.
     /// Moving an enclosing container never changes descendant corpse timers.
     pub(crate) fn corpse_freeze_snapshot(&self, root: ItemId) -> Vec<(ItemId, bool)> {
-        let Some(item) = self.arena.items.get(root).filter(|item| item.is_corpse()) else {
+        let freezes = |item: &&_| ItemRecord::is_corpse(item) || is_pudding(self.otyp(root));
+        let Some(item) = self.arena.items.get(root).filter(freezes) else {
             return Vec::new();
         };
         vec![(
             root,
             nethacked_arena::frozen_in_ice_box(item, |parent| self.arena.items.get(parent)),
         )]
+    }
+
+    /// A glob that goes into an ice box shrinks no more, and one that comes out
+    /// shrinks again. A corpse is returned, for its own timers.
+    // C: part of pickup.c removed_from_icebox, in_container
+    fn corpse_or_glob_froze(&mut self, id: ItemId, was_frozen: bool) -> Option<ItemRecord> {
+        let item = self.arena.items.get(id)?.clone();
+        if !is_pudding(self.otyp(id)) {
+            return Some(item);
+        }
+        let frozen = nethacked_arena::frozen_in_ice_box(&item, |box_| self.arena.items.get(box_));
+        if frozen && !was_frozen {
+            self.cancel_object_timers(ObjectTimerTarget::Active(id));
+        } else if was_frozen && !frozen {
+            self.start_glob_timeout(id, 0);
+        }
+        None
     }
 
     /// C `removed_from_icebox`, and the freezing of an ice box's `in_container`:
@@ -133,7 +152,7 @@ impl SimulationWorld {
         use nethacked_data::monsters::CorpseThawPolicy;
         let rs = std::sync::Arc::clone(&self.ruleset);
         for (id, was_frozen) in before {
-            let Some(item) = self.arena.items.get(id).cloned() else {
+            let Some(item) = self.corpse_or_glob_froze(id, was_frozen) else {
                 continue;
             };
             let frozen =
@@ -383,6 +402,9 @@ impl SimulationWorld {
                 }
                 (ObjectTimerKind::MeltIceAway, ObjectTimerTarget::Spot(at)) => {
                     self.melt_ice_away(at, timer.due as i64, &mut events);
+                }
+                (ObjectTimerKind::ShrinkGlob, ObjectTimerTarget::Active(id)) => {
+                    self.shrink_glob(id, timer.due as i64, &mut events);
                 }
                 _ => {}
             }
