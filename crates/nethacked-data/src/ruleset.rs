@@ -9,7 +9,7 @@ use nethacked_arena::{
 };
 use nethacked_core::ac::ArmorSlot;
 use nethacked_core::quest::get_role_quest_config;
-use nethacked_types::{Alignment, Buc, Coord, Intrinsics, ItemClass, ItemDefinition};
+use nethacked_types::{Buc, Coord, Intrinsics, ItemClass, ItemDefinition};
 use rand::Rng;
 use serde::{Deserialize, Serialize};
 
@@ -19,6 +19,7 @@ use crate::items::{get_item_archetype, ItemKindId, Material, WandDir, ITEM_CATAL
 const MAX_RADIUS: u32 = 15;
 use crate::monsters::{MonsterSpeciesId, BESTIARY};
 use crate::pantheons::get_pantheon_for_role;
+pub use crate::role_def::RoleDef;
 use crate::roles::{CharacterConfig, RaceId, RoleId, RACES, ROLES};
 
 pub use crate::monster_def::MonsterDef;
@@ -245,35 +246,6 @@ pub struct QuestDef {
     pub artifact: String,
     pub home_desc: String,
     pub goal_desc: String,
-}
-
-/// Owned definition of a player character role.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(deny_unknown_fields)]
-pub struct RoleDef {
-    pub id: RoleId,
-    /// Source role.mnum for original, unpolymorphed byhero placement.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(with = "Option<OriginalMonsterSchema>"))]
-    pub original_monster: Option<ActorSpecies>,
-    pub name: String,
-    pub base_hp: u32,
-    pub ac: i32,
-    pub speed: u32,
-    pub default_alignment: Alignment,
-    /// The fixed items of the role's kit, for packs. The game gives C's kit
-    /// ([`role_kit`](crate::role_kit)) through the simulation's `ini_inv`.
-    pub starting_items: Vec<StartingItem>,
-    pub pantheon: [String; 3],
-    pub quest: Option<QuestDef>,
-    /// NetHack 5.0 C `urole.initrecord` (`role.c`, `attrib.c:1094`).
-    #[serde(default = "default_initial_alignment_record")]
-    pub initial_alignment_record: i32,
-}
-
-fn default_initial_alignment_record() -> i32 {
-    10
 }
 
 /// Owned definition of a player character race.
@@ -950,7 +922,7 @@ pub fn role_monster(role: RoleId) -> MonsterSpeciesId {
 #[cfg(feature = "schema")]
 #[derive(schemars::JsonSchema)]
 #[allow(dead_code)]
-enum OriginalMonsterSchema {
+pub(crate) enum OriginalMonsterSchema {
     Vanilla(String),
     Custom(String),
 }
