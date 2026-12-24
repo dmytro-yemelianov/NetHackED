@@ -42,6 +42,14 @@ impl Messages {
         }
     }
 
+    // C: spell.c confused_book
+    pub fn reading_the_first_line(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You find yourself reading the first line over and over again.",
+            Locale::Uk => "Ви помічаєте, що знову й знову читаєте перший рядок.",
+        }
+    }
+
     /// C `mkinvokearea` (mklev.c).
     pub fn floor_shakes_violently(locale: Locale) -> &'static str {
         match locale {

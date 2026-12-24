@@ -105,3 +105,18 @@ fn a_hero_saved_under_the_broken_bridge_goes_north() {
     }
     assert!(went > 0);
 }
+
+/// GR26-4. A confused hero gets no farther than its first line.
+// C: spell.c study_book, confused_book
+#[test]
+fn a_confused_hero_does_not_open_the_book_of_the_dead() {
+    let mut w = quiet(1);
+    let pid = w.player_id;
+    give(&mut w, pid, K::SPE_BOOK_OF_THE_DEAD);
+    w.hero.afflictions.transient.confused = 10;
+    let turn = w.scheduler.turn;
+    let said = act(&mut w, ActionAst::Read(0));
+    let line = "You find yourself reading the first line over and over again.";
+    assert_eq!(said, [line]);
+    assert!(w.scheduler.turn > turn && !w.oc_name_known(K::SPE_BOOK_OF_THE_DEAD));
+}
