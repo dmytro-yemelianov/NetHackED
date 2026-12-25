@@ -1,17 +1,22 @@
 //! Card Y3 of M7c: what the markers of M7 still left out of play.
 
-use nethacked_arena::{ActorId, ActorRecord, ItemId};
-use nethacked_data::MonsterSpeciesId as M;
-use nethacked_sim::{ActionAst, ObjectTimerKind, ObjectTimerTarget, SimulationWorld};
+use nethacked_arena::{ActorId, ActorRecord, ItemId, ItemLocation};
+use nethacked_core::Reply;
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, WornMask};
+use nethacked_sim::{ActionAst, Buc, ObjectTimerKind, ObjectTimerTarget, SimulationWorld};
 use nethacked_types::{Coord, Direction, Tile};
 
+#[allow(dead_code)]
+#[path = "support/asked.rs"]
+mod asked;
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
 #[path = "support/walk.rs"]
 mod walk;
 
-use crate::y1_form_tests::pack_hero::{act, hero, lines};
+use crate::y1_form_tests::pack_hero::{act, carry_spe, hero, lines};
+use asked::answer;
 use walk::{at, spawn};
 
 fn has(said: &[String], line: &str) -> bool {
@@ -168,4 +173,154 @@ fn a_corpse_that_knows_whose_it_is_joins_no_other() {
     assert!(w.mergable(one, other));
     w.arena.items[one].obj.omid = Some(7);
     assert!(!w.mergable(one, other) && !w.mergable(other, one));
+}
+
+/// A glob of black pudding of `weight` at `c`.
+fn glob(w: &mut SimulationWorld, weight: u32, c: Coord) -> ItemId {
+    let id = walk::drop_at(w, c, K::GLOB_OF_BLACK_PUDDING);
+    let item = &mut w.arena.items[id];
+    (item.weight, item.quantity) = (weight, 1);
+    id
+}
+
+// C: invent.c merged: pudding_merge_message, obj_absorb
+#[test]
+fn a_glob_picked_up_melts_into_the_one_in_the_pack() {
+    let mut w = hero();
+    let here = w.hero_coord();
+    let kept = glob(&mut w, 40, here);
+    w.arena
+        .set_location(kept, ItemLocation::CarriedBy(w.player_id));
+    glob(&mut w, 20, here);
+    let said = act(&mut w, ActionAst::PickUp);
+    let line = "The globs of black pudding coalesce inside your pack.";
+    assert!(has(&said, line), "{said:?}");
+    let left = &w.arena.items[kept];
+    assert_eq!((left.weight, left.quantity), (60, 1));
+    assert!(w.arena.items_at_floor(here).is_empty());
+    assert_eq!(w.invent().len(), 1);
+}
+
+// C: invent.c mergable: `obj->globby`, whatever they were bitten or known
+#[test]
+fn a_dropped_glob_melts_into_one_that_was_bitten() {
+    let mut w = hero();
+    let here = w.hero_coord();
+    let bitten = glob(&mut w, 40, here);
+    w.arena.items[bitten].obj.oeaten = 30;
+    let fresh = glob(&mut w, 20, here);
+    w.arena
+        .set_location(fresh, ItemLocation::CarriedBy(w.player_id));
+    let index = w.invent().iter().position(|&i| i == fresh).unwrap();
+    let said = act(&mut w, ActionAst::Drop(index));
+    let pile = w.arena.items_at_floor(here);
+    assert_eq!(pile.len(), 1, "{said:?}");
+    assert_eq!(w.arena.items[pile[0]].obj.oeaten, 50);
+}
+
+/// Schroedinger's box under the hero, with the cat's corpse in it.
+fn cat_box(w: &mut SimulationWorld) -> ItemId {
+    let here = w.hero_coord();
+    let bx = walk::drop_at(w, here, K::LARGE_BOX);
+    let cat = corpse(w, M::HOUSECAT, here);
+    w.cancel_object_timers(ObjectTimerTarget::Active(cat));
+    w.arena.set_location(cat, ItemLocation::InContainer(bx));
+    let item = &mut w.arena.items[bx];
+    (item.enchantment, item.locked, item.trapped) = (1, false, false);
+    bx
+}
+
+// C: pickup.c observe_quantum_cat, by use_container and tipcontainer_checks
+#[test]
+fn the_cat_in_the_box_lives_or_is_dead_once_the_box_is_open() {
+    for action in [ActionAst::Loot, ActionAst::Tip] {
+        let (mut alive, mut dead) = (0, 0);
+        for seed in 0..12 {
+            let mut w = hero();
+            let bx = cat_box(&mut w);
+            one_hero::dice(&mut w, seed);
+            let exp = w.progress.exp;
+            let mut said = act(&mut w, action.clone());
+            if action == ActionAst::Tip {
+                said.extend(answer(&mut w, Reply::Yes)); // "tip it?"
+                let rows = w.pending_question().map(|q| q.rows).unwrap_or_default();
+                if let Some(floor) = rows.iter().position(|r| r.letter == '-') {
+                    said.extend(answer(&mut w, Reply::Picks(vec![(floor, 0)])));
+                }
+            }
+            let gained = w.progress.exp - exp;
+            assert_eq!(w.arena.items[bx].enchantment, 0);
+            if let Some(cat) = living(&w, M::HOUSECAT) {
+                alive += 1;
+                let line = "The housecat inside the box is still alive!";
+                assert!(has(&said, line), "{said:?}");
+                let cat = &w.arena.actors[cat];
+                assert!(cat.is_peaceful);
+                assert_eq!(cat.mon.mgivenname.as_deref(), Some("Schroedinger's Cat"));
+                assert!(w.arena.items_in_container(bx).is_empty());
+                assert_eq!(
+                    said.iter().any(|l| l.ends_with("box is now empty.")),
+                    action == ActionAst::Tip,
+                    "{said:?}"
+                );
+                assert_eq!(gained, 10);
+            } else {
+                dead += 1;
+                let line = "The housecat inside the box is dead!";
+                assert!(has(&said, line), "{said:?}");
+                assert_eq!(gained, 20);
+                let timers = w.object_timers.entries();
+                assert!(timers.iter().any(|t| t.kind == ObjectTimerKind::RotCorpse));
+            }
+        }
+        assert!(alive > 0 && dead > 0, "{alive} {dead}");
+    }
+}
+
+/// The hero wields the burning Sunsword, or wears burning gold scales.
+fn shining(armor: bool) -> SimulationWorld {
+    let mut w = hero();
+    let (kind, slot) = match armor {
+        true => (K::GOLD_DRAGON_SCALES, WornMask::W_ARM),
+        false => (K::ART_SUNSWORD, WornMask::W_WEP),
+    };
+    let light = carry_spe(&mut w, kind, Buc::Uncursed, 0);
+    w.setworn(Some(light), slot);
+    w.arena.items[light].obj.lamplit = true;
+    w
+}
+
+// C: monmove.c flees_light, by distfleeck and monflee
+#[test]
+fn a_gremlin_flees_the_light_of_sunsword_and_of_gold_scales() {
+    for (armor, light) in [
+        (false, "Sunsword"),
+        (true, "your set of gold dragon scales"),
+    ] {
+        let (mut brave, mut said) = (0, Vec::new());
+        for seed in 0..60 {
+            let mut w = shining(armor);
+            let gremlin = spawn(&mut w, M::GREMLIN, at(11, 5));
+            let m = &mut w.arena.actors[gremlin].mon;
+            (m.mux, m.muy) = (10, 5);
+            w.vision_recalc();
+            one_hero::dice(&mut w, seed);
+            let mut events = Vec::new();
+            let reach = w.distfleeck(gremlin, &mut events);
+            assert_eq!(reach.scared, w.arena.actors[gremlin].is_fleeing);
+            brave += usize::from(!reach.scared);
+            said.extend(lines(&events));
+        }
+        assert!((1..30).contains(&brave), "one in five is brave: {brave}");
+        let flees = format!("The gremlin flees from the painful light of {light}.");
+        assert!(
+            has(&said, &flees) && has(&said, "\"Bright light!\""),
+            "{said:?}"
+        );
+        assert!(!said.iter().any(|l| l.contains("turns to flee")));
+    }
+    // a hero without such a light scares none
+    let mut w = hero();
+    let gremlin = spawn(&mut w, M::GREMLIN, at(11, 5));
+    assert!((0..20).all(|_| !w.distfleeck(gremlin, &mut Vec::new()).scared));
 }

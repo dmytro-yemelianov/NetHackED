@@ -180,7 +180,6 @@ impl SimulationWorld {
     }
 
     /// C `tipcontainer_checks(box, targetbox, allowempty) == TIPCHECK_OK`.
-    // not modelled: observe_quantum_cat and its SchroedingersBox (M7)
     // C: pickup.c tipcontainer_checks
     fn tipcontainer_checks(
         &mut self,
@@ -214,6 +213,8 @@ impl SimulationWorld {
                 self.tip_charges(bx, target, events);
             }
             false // done already
+        } else if self.is_schroedingers_box(bx) {
+            self.tip_quantum_box(bx, events) || allowempty
         } else if !allowempty && !self.has_contents(bx) {
             self.arena.items[bx].obj.cknown = true;
             let who = capitalize_first(&self.thesimpleoname(bx));
@@ -222,6 +223,20 @@ impl SimulationWorld {
         } else {
             true
         }
+    }
+
+    /// The box with Schroedinger's cat is tipped: whether the corpse is in it.
+    // C: part of tipcontainer_checks (pickup.c)
+    fn tip_quantum_box(&mut self, bx: ItemId, events: &mut Vec<GameEvent>) -> bool {
+        self.observe_quantum_cat(bx, true, true, events);
+        let dead = self.has_contents(bx);
+        if !dead {
+            // evidently a live cat came out
+            let your = self.shk_your_cap(bx);
+            say(events, &Messages::box_now_empty(&your, self.locale));
+        }
+        self.arena.items[bx].obj.cknown = true;
+        dead
     }
 
     /// A bag of tricks or a horn of plenty is applied until it is empty or

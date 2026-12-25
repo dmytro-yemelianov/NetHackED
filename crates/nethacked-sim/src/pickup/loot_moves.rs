@@ -360,7 +360,7 @@ impl SimulationWorld {
     }
 
     /// C `container_contents(obj, FALSE, FALSE, TRUE)`, its window as lines.
-    // not modelled: the cat of a SchroedingersBox (M7)
+    // The cat of a SchroedingersBox is out, or dead, before she looks.
     // C: end.c container_contents
     fn container_contents(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         self.arena.items[obj].obj.cknown = true; // we're looking at the contents now

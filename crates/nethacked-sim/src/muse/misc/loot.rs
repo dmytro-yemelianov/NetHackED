@@ -100,7 +100,7 @@ impl SimulationWorld {
         }
         // FIXME of C: a cursed bag of holding
         let mbag = matches!(otyp, Some(K::BAG_OF_HOLDING | K::BAG_OF_TRICKS));
-        (mbag && c.buc == Buc::Cursed) || (otyp == Some(K::LARGE_BOX) && c.enchantment == 1)
+        (mbag && c.buc == Buc::Cursed) || self.is_schroedingers_box(container)
     }
 
     /// `mloot_container`'s line for `xobj`: the monster rummages (`Norep`)

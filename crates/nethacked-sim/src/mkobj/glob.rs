@@ -1,13 +1,10 @@
 //! The globs of the puddings run together (C `mkobj.c` `obj_nexto`,
 //! `obj_nexto_xy`, `obj_absorb`, `obj_meld`, `pudding_merge_message`).
-// not modelled: the merging of globs
-// picked up or dropped (M7)
 
-use nethacked_arena::{HowLost, ItemId, ItemLocation};
+use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_i18n::{makeplural, Messages};
 use nethacked_types::Coord;
 
-use super::kinds::is_pudding;
 use crate::events::GameEvent;
 use crate::monmove::isok;
 use crate::object_timers::{ObjectTimerKind, ObjectTimerTarget};
@@ -32,7 +29,7 @@ impl SimulationWorld {
         let otyp = self.otyp(obj);
         // check under our "feet" first; don't be clever and find ourselves
         let mut here = self.arena.items_at_floor(at).into_iter();
-        let found = here.find(|&o| o != obj && self.otyp(o) == otyp && self.glob_mergable(o, obj));
+        let found = here.find(|&o| o != obj && self.otyp(o) == otyp && self.mergable(o, obj));
         if found.is_some() || !recurs {
             return found;
         }
@@ -53,26 +50,6 @@ impl SimulationWorld {
             }
         }
         None
-    }
-
-    /// C `mergable(otmp, obj)`, where a glob merges with any glob of its
-    /// kind: the tests before C's `if (obj->globby) return TRUE`. Any other
-    /// object asks [`Self::mergable`].
-    // C: invent.c mergable
-    fn glob_mergable(&self, otmp: ItemId, obj: ItemId) -> bool {
-        let otyp = self.otyp(obj);
-        if !is_pudding(otyp) {
-            return self.mergable(otmp, obj);
-        }
-        let (a, b) = (&self.arena.items[otmp], &self.arena.items[obj]);
-        if otmp == obj || self.otyp(otmp) != otyp || a.obj.nomerge || b.obj.nomerge {
-            return false;
-        }
-        let exploding = |h: HowLost| h == HowLost::Exploding;
-        if a.buc != b.buc || exploding(a.obj.how_lost) || exploding(b.obj.how_lost) {
-            return false;
-        }
-        a.obj.how_lost == HowLost::None || a.obj.how_lost == b.obj.how_lost
     }
 
     /// C `obj_absorb(&obj1, &obj2)`: `obj1` takes in `obj2`, its weight and

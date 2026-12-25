@@ -9,16 +9,16 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1467 | 819 |
+| all | 5081 | 1664 | 1469 | 820 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 169 | 106 |
-| hero | 229 | 90 | 86 | 32 |
+| hero | 229 | 90 | 87 | 32 |
 | interface | 1616 | 233 | 87 | 44 |
-| items | 1303 | 541 | 516 | 254 |
+| items | 1303 | 541 | 517 | 255 |
 | levelgen | 572 | 125 | 115 | 38 |
 | monsters | 462 | 184 | 183 | 141 |
 | world | 648 | 322 | 311 | 204 |
@@ -103,13 +103,13 @@ Referenced is not the same as ported exactly.
 | objnam.c | items | 87 | 9 | 7 | 2 |
 | options.c | interface | 224 | 34 | 0 | 0 |
 | pager.c | interface | 46 | 10 | 1 | 1 |
-| pickup.c | items | 66 | 32 | 26 | 18 |
+| pickup.c | items | 66 | 32 | 27 | 19 |
 | pline.c | interface | 31 | 11 | 3 | 1 |
 | polyself.c | hero | 34 | 20 | 20 | 1 |
 | potion.c | items | 66 | 50 | 50 | 18 |
 | pray.c | hero | 45 | 28 | 28 | 6 |
 | priest.c | monsters | 23 | 6 | 6 | 5 |
-| quest.c | hero | 22 | 4 | 2 | 1 |
+| quest.c | hero | 22 | 4 | 3 | 1 |
 | questpgr.c | hero | 21 | 3 | 2 | 2 |
 | read.c | items | 62 | 39 | 34 | 12 |
 | rect.c | levelgen | 10 | 1 | 1 | 0 |

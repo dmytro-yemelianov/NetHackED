@@ -272,3 +272,44 @@ impl Messages {
         }
     }
 }
+
+/// What the hero notices of Schroedinger's cat (pickup.c
+/// `observe_quantum_cat`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum QuantumCat<'a> {
+    /// It lives, unseen; `foot` is `body_part(FOOT)`.
+    Brushed { foot: &'a str },
+    /// It lives; `who` is `Monnam`.
+    Alive { who: &'a str },
+    /// It is dead.
+    Dead,
+}
+
+impl Messages {
+    /// C `observe_quantum_cat` (pickup.c:2856): the box with the cat is open.
+    pub fn quantum_cat(what: QuantumCat, locale: Locale) -> String {
+        match (locale, what) {
+            (Locale::En, QuantumCat::Brushed { foot }) => {
+                format!("You think something brushed your {foot}.")
+            }
+            (Locale::En, QuantumCat::Alive { who }) => {
+                format!("{who} inside the box is still alive!")
+            }
+            (Locale::En, QuantumCat::Dead) => "The housecat inside the box is dead!".into(),
+            (Locale::Uk, QuantumCat::Brushed { .. }) => {
+                "Здається, щось торкнулося вашої ноги.".into()
+            }
+            (Locale::Uk, QuantumCat::Alive { who }) => format!("{who} у скрині досі живе!"),
+            (Locale::Uk, QuantumCat::Dead) => "Кішка у скрині мертва!".into(),
+        }
+    }
+
+    /// C `tipcontainer_checks` (pickup.c:4041): the cat came out alive;
+    /// `your` is `Shk_Your`.
+    pub fn box_now_empty(your: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{your}box is now empty."),
+            Locale::Uk => "Скриня тепер порожня.".into(),
+        }
+    }
+}

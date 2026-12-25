@@ -64,8 +64,7 @@ impl SimulationWorld {
     /// C `Has_contents(obj) && !SchroedingersBox(obj)`.
     // C: obj.h SchroedingersBox
     fn has_real_contents(&self, obj: ItemId) -> bool {
-        let cat = self.otyp(obj) == Some(K::LARGE_BOX) && self.arena.items[obj].enchantment == 1;
-        self.has_contents(obj) && !cat
+        self.has_contents(obj) && !self.is_schroedingers_box(obj)
     }
 
     /// `obj`, or the first object in it, of the class.

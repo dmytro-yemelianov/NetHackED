@@ -1,6 +1,7 @@
 //! Picking up (C `pickup.c`): `,`, what comes out of a container, and the
 //! answer to the question that a heavy load asks.
 
+mod cat;
 mod here;
 mod lift;
 mod loot;

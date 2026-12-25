@@ -67,7 +67,11 @@ impl SimulationWorld {
 
     fn loot_class(&self, id: ItemId) -> Option<crate::discoveries::LootClass> {
         let seen = self.arena.items.get(id).is_some_and(|i| i.obj.dknown);
-        Some(self.loot_classify(self.obj_idx(id)?, seen))
+        let mut class = self.loot_classify(self.obj_idx(id)?, seen);
+        if self.is_art(Some(id), "ART_SNICKERSNEE") {
+            class.subclass = 6; // C is_pole
+        }
+        Some(class)
     }
 
     /// The name to sort by, without case: one of the stack, without what

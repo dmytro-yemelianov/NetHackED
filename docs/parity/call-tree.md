@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1823 | 405 | 11,791 | 83 | 518 |
+| done | 2228 | 1824 | 404 | 11,719 | 81 | 514 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
 | M7 | 990 | 884 | 106 | 2,713 | 107 | 258 |
 | M8 | 262 | 61 | 201 | 8,741 | 19 | 47 |
 | ui | 1185 | 195 | 990 | 28,823 | 15 | 84 |
-| **all** | 5075 | 3351 | 1724 | 52,705 | 225 | 994 |
+| **all** | 5075 | 3352 | 1723 | 52,633 | 223 | 990 |
 
 ## The plan's tree (M7c)
 
@@ -465,7 +465,7 @@ Silent calls are in italics.
 | invent.c `freeinv_core` | *`is_quest_artifact`* |
 | invent.c `look_here` | *`can_reach_floor`*, *`db_under_typ`*, *`on_level`*, *`t_at`*, `trapname` |
 | invent.c `loot_classify` | *`is_art`* |
-| invent.c `merged` | `obj_absorb`, `obj_extract_self`, `pudding_merge_message` |
+| invent.c `merged` | `obj_extract_self` |
 | light.c `do_light_sources` | *`get_obj_location`* |
 | light.c `obj_merge_light_sources` | *`candle_light_range`* |
 | light.c `obj_split_light_source` | *`candle_light_range`* |
@@ -586,7 +586,6 @@ Silent calls are in italics.
 | mondata.c `same_race` | *`big_to_little`*, *`little_to_big`* |
 | mondata.c `sticks` | *`dmgtype`* |
 | monmove.c `accessible` | *`db_under_typ`* |
-| monmove.c `distfleeck` | *`artifact_light`* |
 | monmove.c `dochug` | *`monnear`*, *`sobj_at`* |
 | monmove.c `holds_up_web` | *`stairway_at`* |
 | monmove.c `itsstuck` | *`sticks`* |
@@ -597,7 +596,6 @@ Silent calls are in italics.
 | monmove.c `m_break_boulder` | *`sobj_at`* |
 | monmove.c `m_digweapon_check` | *`on_level`* |
 | monmove.c `m_move` | *`noteleport_level`*, *`on_level`*, *`place_monster`* |
-| monmove.c `monflee` | *`artifact_light`*, *`is_fainted`*, *`unconscious`* |
 | monmove.c `postmov` | *`place_monster`* |
 | monmove.c `set_apparxy` | *`money_cnt`* |
 | mplayer.c `create_mplayers` | *`set_mon_data`* |
@@ -651,13 +649,14 @@ Silent calls are in italics.
 | pickup.c `doloot_core` | *`nxtobj`*, *`sobj_at`* |
 | pickup.c `in_container` | *`sellobj_state`*, *`stop_timer`* |
 | pickup.c `lift_object` | *`carrying`* |
+| pickup.c `observe_quantum_cat` | `obj_extract_self` |
 | pickup.c `out_container` | `obj_extract_self` |
 | pickup.c `pick_obj` | `obj_extract_self` |
 | pickup.c `pickup` | *`nomul`*, *`t_at`* |
 | pickup.c `query_objlist` | *`dmgtype_fromattack`* |
 | pickup.c `reverse_loot` | *`g_at`*, *`inv_cnt`* |
 | pickup.c `tipcontainer` | *`get_obj_location`*, `obj_extract_self`, `useupf` |
-| pickup.c `tipcontainer_checks` | *`get_obj_location`*, `Shk_Your` |
+| pickup.c `tipcontainer_checks` | *`get_obj_location`* |
 | pickup.c `use_container` | `ysimple_name` (callback) |
 | pline.c `vpline` | *`isok`* |
 | polyself.c `dobreathe` | *`attacktype_fordmg`* |

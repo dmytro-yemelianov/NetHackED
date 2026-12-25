@@ -134,7 +134,7 @@ impl SimulationWorld {
         }
         if is_container(typ) && typ != Some(K::BAG_OF_TRICKS) && self.rn2(5) == 0 {
             let o = &self.arena.items[obj];
-            let schroedinger = typ == Some(K::LARGE_BOX) && o.enchantment == 1;
+            let schroedinger = self.is_schroedingers_box(obj);
             let full = !self.arena.items_in_container(obj).is_empty();
             if !schroedinger && self.attack.muse.has_misc == 0 && full && !o.locked && !o.trapped {
                 self.choose_misc(obj, MUSE_BAG);

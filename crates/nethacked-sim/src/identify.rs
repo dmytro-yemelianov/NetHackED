@@ -211,10 +211,20 @@ impl SimulationWorld {
             return;
         }
         let pack = self.invent();
+        let mut cat_lives = false; // C Schroedingers_cat
         for &id in &pack {
             self.disclose(id);
             self.set_cknown_lknown(id);
-            // not modelled: SchroedingersBox, the quantum cat (M7)
+            // C observes Schroedinger's cat now: a cat that lives leaves the
+            // box as it is, and every other box holds a dead one
+            if self.is_schroedingers_box(id) {
+                if cat_lives {
+                    self.arena.items[id].enchantment = 0;
+                } else {
+                    self.observe_quantum_cat(id, false, false, &mut Vec::new());
+                    cat_lives = self.is_schroedingers_box(id);
+                }
+            }
         }
         if matches!(how, EndHow::Escaped | EndHow::Ascended) {
             self.artifact_score(&pack);

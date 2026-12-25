@@ -42,6 +42,7 @@ pub use discoveries::{
     DiscoClass, FoodSense, GlowColor, GoldLack, HandGlow, LevelDistance, QuaffLine, RechargeGlow,
     Unreadable,
 };
+pub use equipment::QuantumCat;
 pub(crate) use equipment::{surface_onto_uk, surface_uk};
 pub use equipment::{CannotKick, Evasion, KickLine, WoundedLeg};
 pub use equipment::{CannotLoot, Fixture, HornGift, LiftFrom, LootRow, SpillEnd, Spillage};

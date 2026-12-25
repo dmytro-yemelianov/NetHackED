@@ -406,10 +406,4 @@ impl SimulationWorld {
         let was = def.and_then(|d| d.id.and_then(|id| self.species_index(id)));
         was.or_else(|| self.corpsenm(obj))
     }
-
-    /// C `SchroedingersBox(obj)`.
-    // C: obj.h SchroedingersBox
-    pub(super) fn is_schroedingers_box(&self, obj: ItemId) -> bool {
-        self.otyp(obj) == Some(K::LARGE_BOX) && self.arena.items[obj].enchantment == 1
-    }
 }

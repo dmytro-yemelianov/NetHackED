@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 1461 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 193 unported functions remain, with 98 calls among them.
+- **Graph.** 1664 mechanics functions. 1463 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 191 unported functions remain, with 98 calls among them.
 - **Clusters.** Strongly connected parts first: 0 with more than one function ( functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B, M6B, M6C, M7A, M7B and M7C plans (below): at most 15 functions and 868.5 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6c, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -189,11 +189,11 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | Milestone | Clusters | Functions | C lines | Draws | Messages | by rows | by file | by area |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | M5 Living monsters | 1 | 1 | 76 | 0 | 2 | 0 | 0 | 1 |
-| M7 Content breadth | 4 | 6 | 94 | 4 | 6 | 0 | 2 | 2 |
+| M7 Content breadth | 4 | 5 | 75 | 4 | 4 | 0 | 2 | 2 |
 | M8 Text, flavor and meta | 9 | 51 | 3249 | 9 | 42 | 3 | 6 | 0 |
 | unassigned, first called from M8 | 2 | 4 | 214 | 0 | 5 | 0 | 0 | 0 |
-| unassigned, first called from no milestone | 33 | 131 | 7679 | 39 | 222 | 0 | 0 | 0 |
-| all | 49 | 193 | 11312 | 52 | 277 | | | |
+| unassigned, first called from no milestone | 33 | 130 | 7608 | 38 | 219 | 0 | 0 | 0 |
+| all | 49 | 191 | 11222 | 51 | 272 | | | |
 
 ## Calls against the milestone order
 
@@ -213,13 +213,13 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M7 — Content breadth
 
-4 clusters, 6 functions, 94 C lines, 4 draws, 6 messages.
+4 clusters, 5 functions, 75 C lines, 4 draws, 4 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
 | M7-01 | eat.c: Hear_again | 8 | 1 | 0 | file | - | - |
 | M7-02 | hack.c: maybe_wail, showdamage | 38 | 0 | 4 | file | - | - |
-| M7-03 | quest.c: nemesis_speaks, prisoner_speaks | 38 | 2 | 2 | area | monsters-combat: Nemesis speech, nemesis artifact drop | - |
+| M7-03 | quest.c: nemesis_speaks | 19 | 2 | 0 | area | monsters-combat: Nemesis speech, nemesis artifact drop | - |
 | M7-04 | attrib.c: rnd_attr | 10 | 1 | 0 | area | - | - |
 
 ## M8 — Text, flavor and meta
@@ -240,7 +240,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## Unassigned
 
-35 clusters, 135 functions, 7893 C lines, 39 draws, 227 messages.
+35 clusters, 134 functions, 7822 C lines, 38 draws, 224 messages.
 
 No parity row, scope file or area places these. *First called from* is the earliest milestone that calls one, directly or through other unassigned clusters; *Callers* are the clusters that call it from there.
 
@@ -261,7 +261,7 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-13 | teleport.c: control_mon_tele | 35 | 0 | 2 | - | - | - |
 | U-14 | read.c: p_glow2, p_glow3, seffect_blank_paper, create_particular_creation, create_particular; wizcmds.c: wiz_genesis | 168 | 0 | 8 | - | - | - |
 | U-15 | objnam.c: wizterrainwish, dbterrainmesg | 368 | 2 | 22 | - | - | - |
-| U-16 | pickup.c: simple_look, query_classes, describe_decor, is_boh_item_gone, observe_quantum_cat, traditional_loot | 321 | 2 | 8 | - | - | - |
+| U-16 | pickup.c: simple_look, query_classes, describe_decor, is_boh_item_gone, traditional_loot | 250 | 1 | 5 | - | - | - |
 | U-17 | do.c: doddrop, menu_drop; invent.c: ggetobj, reroll_menu, doperminv, repopulate_perminvent, doprgold, invdisp_nothing, display_minventory, sync_perminvent | 620 | 0 | 16 | - | - | flow-ui: D droptype; flow-ui: $ showgold |
 | U-18 | symbols.c: do_symset | 190 | 0 | 3 | - | - | - |
 | U-19 | report.c: dobugreport | 10 | 0 | 1 | - | - | - |
