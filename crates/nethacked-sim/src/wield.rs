@@ -242,7 +242,7 @@ impl SimulationWorld {
         if !(self.artifact_light(obj) && self.arena.items[obj].obj.lamplit) {
             return;
         }
-        self.end_artifact_light(obj);
+        self.end_burn(obj, false);
         if !self.blind() {
             let tobj = self.tobjnam_observe(obj, Some("stop"));
             say(events, &Messages::stops_shining(&tobj, self.locale));

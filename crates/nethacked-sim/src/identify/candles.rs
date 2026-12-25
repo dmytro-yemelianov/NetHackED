@@ -16,12 +16,11 @@ use crate::world::{say, SimulationWorld};
 impl SimulationWorld {
     /// C `Is_candle(obj)`.
     // C: obj.h Is_candle
-    pub(super) fn is_candle(&self, id: ItemId) -> bool {
+    pub(crate) fn is_candle(&self, id: ItemId) -> bool {
         matches!(self.otyp(id), Some(K::TALLOW_CANDLE | K::WAX_CANDLE))
     }
 
     /// The Candelabrum is lit or snuffed; `invoking` on the vibrating square.
-    // not modelled: the fuel and the timer of begin_burn and end_burn (M7)
     // C: apply.c use_candelabrum
     pub(crate) fn use_candelabrum(
         &mut self,
@@ -34,7 +33,7 @@ impl SimulationWorld {
         let n = spe.max(0) as u32;
         if self.arena.items[obj].obj.lamplit {
             say(events, Messages::you_snuff_the_candles(n, loc));
-            self.arena.items[obj].obj.lamplit = false; // end_burn
+            self.end_burn(obj, true);
             return;
         }
         if spe <= 0 {
@@ -77,7 +76,7 @@ impl SimulationWorld {
             }
             self.set_known(obj);
         }
-        self.arena.items[obj].obj.lamplit = true; // begin_burn
+        self.begin_burn(obj, false, events);
     }
 
     /// A candle burns by itself unless a candelabrum in the pack has room,
@@ -124,7 +123,6 @@ impl SimulationWorld {
 
     /// The answer to `use_candle`'s question whether to attach: anything but
     /// yes burns the candle by itself.
-    // not modelled: the fuel and the timers of `end_burn` as a candle joins (M7)
     // C: apply.c use_candle
     pub(crate) fn answer_candle(&mut self, reply: Reply) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -142,7 +140,6 @@ impl SimulationWorld {
 
     /// `use_candle` once she agreed: as many candles as there is room for
     /// join the candelabrum `otmp`.
-    // not modelled: `obj_merge_light_sources` (M7)
     // C: part of `use_candle` (apply.c)
     fn attach_candles(&mut self, stack: ItemId, otmp: ItemId, events: &mut Vec<GameEvent>) {
         let loc = self.locale;
@@ -151,9 +148,13 @@ impl SimulationWorld {
         if had + self.arena.items[stack].quantity > 7 {
             obj = self.splitobj(stack, 7 - had);
         }
-        let candle = &mut self.arena.items[obj];
+        // a lit candle's fuel is measured by its timer
+        let was_lamplit = self.arena.items[obj].obj.lamplit;
+        if was_lamplit {
+            self.end_burn(obj, true);
+        }
+        let candle = &self.arena.items[obj];
         let (quan, age, unpaid) = (candle.quantity, candle.obj.age, candle.obj.unpaid);
-        let was_lamplit = std::mem::take(&mut candle.obj.lamplit); // end_burn
         let name = self.xname_observe(otmp);
         say(
             events,
@@ -179,6 +180,9 @@ impl SimulationWorld {
                 events,
                 &Messages::now_has_seven_candles(&name, lamplit, loc),
             );
+        }
+        if lamplit {
+            self.obj_merge_light_sources(otmp, otmp); // it may shine farther
         }
         self.useupall(obj); // candles are now gone
         self.set_own_weight(otmp); // candelabrum's weight is changing

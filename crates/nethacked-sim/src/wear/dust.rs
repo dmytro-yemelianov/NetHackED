@@ -48,7 +48,7 @@ impl SimulationWorld {
         };
         if dust == ArmorDust::Suit && self.arena.items[otmp].obj.lamplit {
             // gold dragon scales stop shining before the line: end_burn
-            self.end_artifact_light(otmp);
+            self.end_burn(otmp, false);
         }
         let name = self.armor_simple_name(otmp);
         let surface = self.surface(self.hero_coord());

@@ -362,7 +362,6 @@ impl SimulationWorld {
     }
 
     /// `recharge`'s oil lamp and brass lantern: fuel.
-    // not modelled: the fuel and the timer of `end_burn` as a cursed scroll puts the lamp out (M7)
     // C: read.c recharge
     fn recharge_lamp(&mut self, obj: ItemId, scroll: Buc, events: &mut Vec<GameEvent>) {
         if scroll == Buc::Cursed {
@@ -373,7 +372,7 @@ impl SimulationWorld {
                     let plural = self.is_plural(obj);
                     say(events, &Messages::lamp_goes_out(&who, plural, self.locale));
                 }
-                self.arena.items[obj].obj.lamplit = false;
+                self.end_burn(obj, true);
             }
             return;
         }

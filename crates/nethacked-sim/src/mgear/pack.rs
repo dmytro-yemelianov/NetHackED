@@ -168,7 +168,7 @@ impl SimulationWorld {
         // because artifact_light() expects that to be W_ARM
         let lit = self.arena.items[obj].obj.lamplit && self.artifact_light(obj);
         if unwornmask & WornMask::W_ARM.bits() != 0 && lit {
-            self.end_artifact_light(obj);
+            self.end_burn(obj, false);
         }
         // C: obj_extract_self; owornmask goes with it
         self.arena.set_location(obj, ItemLocation::Limbo);

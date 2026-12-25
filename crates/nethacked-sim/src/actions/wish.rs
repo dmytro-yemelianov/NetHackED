@@ -209,8 +209,7 @@ impl SimulationWorld {
 
     /// The magic lamp's part of C's `dorub`: one time in three the djinni
     /// comes out, and an unpaid lamp costs its fee, else smoke or nothing.
-    /// `_buc` is the lamp's, which the djinni reads himself. Not modelled: a
-    /// lit lamp that burns on as oil (`begin_burn`, M7).
+    /// `_buc` is the lamp's, which the djinni reads himself.
     pub(super) fn rub_magic_lamp(&mut self, lamp: ItemId, _buc: Buc) -> Vec<GameEvent> {
         let mut events = Vec::new();
         if self.arena.items[lamp].enchantment > 0 && self.rn2(3) == 0 {
@@ -221,6 +220,9 @@ impl SimulationWorld {
             let item = &mut self.arena.items[lamp];
             item.enchantment = 0;
             item.obj.age = fuel.into();
+            if item.obj.lamplit {
+                self.begin_burn(lamp, true, &mut events);
+            }
             self.djinni_from_bottle(lamp, WishGiver::Lamp, &mut events);
             if self.pending.is_none() {
                 self.wish_is_over(WishGiver::Lamp, &mut events);

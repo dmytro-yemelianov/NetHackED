@@ -4,26 +4,6 @@ use crate::{Coord, GameEvent, SimulationWorld};
 use nethacked_arena::{ActorId, ItemId};
 
 impl SimulationWorld {
-    // C: timeout.c begin_burn
-    pub(crate) fn begin_burn(
-        &mut self,
-        _obj: ItemId,
-        _already_lit: bool,
-        _events: &mut Vec<GameEvent>,
-    ) {
-        self.entered_stub("begin_burn");
-    }
-
-    // C: timeout.c burn_object
-    pub(crate) fn burn_object(
-        &mut self,
-        _obj: ItemId,
-        _timeout: u64,
-        _events: &mut Vec<GameEvent>,
-    ) {
-        self.entered_stub("burn_object");
-    }
-
     // C: apply.c catch_lit
     pub(crate) fn catch_lit(&mut self, _obj: ItemId, _events: &mut Vec<GameEvent>) -> bool {
         self.entered_stub("catch_lit");
@@ -49,28 +29,6 @@ impl SimulationWorld {
     // C: apply.c light_cocktail
     pub(crate) fn light_cocktail(&mut self, _obj: ItemId, _events: &mut Vec<GameEvent>) {
         self.entered_stub("light_cocktail");
-    }
-
-    // C: light.c obj_is_burning
-    pub(crate) fn obj_is_burning(&mut self, _obj: ItemId) -> bool {
-        self.entered_stub("obj_is_burning");
-        false
-    }
-
-    // C: light.c obj_merge_light_sources
-    pub(crate) fn obj_merge_light_sources(&mut self, _src: ItemId, _dest: ItemId) {
-        self.entered_stub("obj_merge_light_sources");
-    }
-
-    // C: light.c obj_sheds_light
-    pub(crate) fn obj_sheds_light(&mut self, _obj: ItemId) -> bool {
-        self.entered_stub("obj_sheds_light");
-        false
-    }
-
-    // C: light.c obj_split_light_source
-    pub(crate) fn obj_split_light_source(&mut self, _src: ItemId, _dest: ItemId) {
-        self.entered_stub("obj_split_light_source");
     }
 
     // C: potion.c peffect_oil

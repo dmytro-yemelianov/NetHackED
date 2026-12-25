@@ -167,6 +167,12 @@ fn a_container_is_named_by_its_look() {
     assert_eq!(take, [format!("{letter} - {name}.")]);
 }
 
+/// A light as C makes it: with fuel, or with its djinni.
+fn fuel(w: &mut SimulationWorld, id: ItemId) {
+    let item = &mut w.arena.items[id];
+    (item.enchantment, item.obj.age) = (1, 400);
+}
+
 #[test]
 fn a_lamp_does_not_tell_magic_from_oil() {
     // C use_lamp
@@ -190,6 +196,7 @@ fn a_lamp_does_not_tell_magic_from_oil() {
     ] {
         let mut w = hero();
         let id = carry(&mut w, kind, Buc::Uncursed);
+        fuel(&mut w, id);
         assert_eq!(apply(&mut w, id), [on]);
         assert_eq!(apply(&mut w, id), [off]);
     }
@@ -213,6 +220,9 @@ fn the_candelabrum_takes_candles_by_its_look() {
         assert_eq!(apply(w, id), [""; 0]); // she is asked
         act(w, ActionAst::Answer(nethacked_core::Reply::Yes))
     };
+    for &id in &candles {
+        fuel(&mut w, id);
+    }
     assert_eq!(
         attach(&mut w, candles[0]),
         ["You attach 1 candle to the candelabrum."]
@@ -356,8 +366,9 @@ fn a_wand_that_breaks_is_named_by_its_look() {
 fn the_lines_are_ukrainian_too() {
     let mut w = hero();
     let lamp = carry(&mut w, K::MAGIC_LAMP, Buc::Uncursed);
+    fuel(&mut w, lamp);
     w.set_locale(Locale::Uk);
-    assert_eq!(apply(&mut w, lamp), ["Ваша лампа тепер горить."]);
+    assert_eq!(apply(&mut w, lamp), ["Лампа тепер горить."]);
     assert_eq!(dip(&mut w, lamp, Buc::Uncursed), ["Цікаво..."]);
     let ring = carry(&mut w, K::RIN_CONFLICT, Buc::Uncursed);
     let (item_index, container_index) = (index(&w, ring), index(&w, lamp));
