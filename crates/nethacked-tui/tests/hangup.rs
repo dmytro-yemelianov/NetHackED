@@ -256,7 +256,8 @@ fn saved_turn(dir: &Path) -> u64 {
 }
 
 // a seed whose first turns are quiet: no pet's fight stands before the status line
-const BASE: [&str; 3] = ["--seed", "1", "--dev"];
+// Her name's suffixes pick her, so nothing is asked.
+const BASE: [&str; 5] = ["--seed", "1", "--dev", "-u", "Nils-Val-Hum-Fem-Neu"];
 
 /// Play to `setup`, close the terminal, check that the client saved and
 /// ended, then start again: the save is restored at the same turn, and
@@ -269,10 +270,6 @@ fn round_trip(name: &str, hup: Hup, extra: &[&str], setup: &str, wait: &str, aft
         eprintln!("no pseudo terminal: skipped");
         return;
     };
-    first.wait_for("Valkyrie");
-    first.send("v");
-    first.wait_for("--More--");
-    first.send(" ");
     first.wait_for("Dlvl:1");
     first.send(setup);
     first.wait_for(wait);
@@ -282,8 +279,6 @@ fn round_trip(name: &str, hup: Hup, extra: &[&str], setup: &str, wait: &str, aft
 
     // The next start restores it (the saved game is deleted once read).
     let mut second = Client::start(&dir, hup, &BASE).expect("pty");
-    second.wait_for("Valkyrie");
-    second.send("v");
     second.wait_for(after);
     assert!(save_files(&dir).is_empty(), "the save is read once");
     // Close again: the same turn is saved, nothing was played.
@@ -304,10 +299,6 @@ fn in_a_menu(hup: Hup) {
     let Some(mut c) = Client::start(&dir, hup, &BASE) else {
         return;
     };
-    c.wait_for("Valkyrie");
-    c.send("v");
-    c.wait_for("--More--");
-    c.send(" ");
     c.wait_for("Dlvl:1");
     c.send("ss");
     c.wait_for("T:3");
@@ -322,13 +313,12 @@ fn in_a_menu(hup: Hup) {
 fn in_the_wish_line(hup: Hup) {
     let dir = test_dir("wish", hup);
     let stage = r#"{"question":{"kind":"wish","prompt":"For what do you wish?"}}"#;
-    let args = [BASE[0], BASE[1], BASE[2], "--stage", stage];
+    let mut args = BASE.to_vec();
+    args.extend(["--stage", stage]);
     let Some(mut c) = Client::start(&dir, hup, &args) else {
         eprintln!("no pseudo terminal: skipped");
         return;
     };
-    c.wait_for("Valkyrie");
-    c.send("v");
     c.wait_for("--More--");
     // the welcome's pages, then `--More--` before the question (C `hooked_tty_getlin`)
     c.send("  ");
@@ -340,8 +330,8 @@ fn in_the_wish_line(hup: Hup) {
 
     // The question stays in the save: the next start asks it first.
     let mut again = Client::start(&dir, hup, &BASE).expect("pty");
-    again.wait_for("Valkyrie");
-    again.send("v ");
+    again.wait_for("--More--");
+    again.send(" ");
     again.wait_for("For what do you wish?");
     again.send("blessed +2 axe\r");
     again.wait_for("axe");
@@ -353,11 +343,11 @@ fn in_the_wish_line(hup: Hup) {
 
 fn in_character_creation(hup: Hup) {
     let dir = test_dir("chargen", hup);
-    let Some(mut c) = Client::start(&dir, hup, &BASE) else {
+    let Some(mut c) = Client::start(&dir, hup, &[BASE[0], BASE[1], "-u", "Nils"]) else {
         eprintln!("no pseudo terminal: skipped");
         return;
     };
-    c.wait_for("Valkyrie");
+    c.wait_for("Shall I pick");
     let (code, err) = c.hang_up();
     assert_eq!(code, Some(0), "stderr: {err}");
     assert!(save_files(&dir).is_empty(), "nothing to save before a game");
@@ -411,7 +401,7 @@ fn an_idle_client_uses_no_cpu() {
         eprintln!("no pseudo terminal: skipped");
         return;
     };
-    c.wait_for("Valkyrie");
+    c.wait_for("Dlvl:1");
     let before = c.cpu_seconds();
     std::thread::sleep(Duration::from_secs(2));
     let used = c.cpu_seconds() - before;
@@ -426,10 +416,6 @@ fn a_failed_save_says_why_and_ends_with_a_code() {
         eprintln!("no pseudo terminal: skipped");
         return;
     };
-    c.wait_for("Valkyrie");
-    c.send("v");
-    c.wait_for("--More--");
-    c.send(" ");
     c.wait_for("Dlvl:1");
     // `save` is a file where the save folder should be: the write fails.
     std::fs::create_dir_all(dir.join("nethacked")).unwrap();
@@ -449,10 +435,6 @@ fn a_failed_save_exits_1_when_stderr_is_the_closed_terminal_too() {
         eprintln!("no pseudo terminal: skipped");
         return;
     };
-    c.wait_for("Valkyrie");
-    c.send("v");
-    c.wait_for("--More--");
-    c.send(" ");
     c.wait_for("Dlvl:1");
     std::fs::create_dir_all(dir.join("nethacked")).unwrap();
     std::fs::write(dir.join("nethacked/save"), b"in the way").unwrap();

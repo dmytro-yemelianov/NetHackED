@@ -11,6 +11,17 @@ pub struct TuiArgs {
     pub stage: Option<String>,
     /// `--pet dog|cat|horse|none|random`: the starting pet; `None` is C's choice.
     pub pet: Option<nethacked_data::PetType>,
+    /// `-u NAME` or `--name NAME`, with C's suffixes (`Ann-Wiz-Elf-Fem-Cha`, which pick and are
+    /// not asked); else the login name.
+    pub name: String,
+}
+
+/// The login name, which C takes for hers when `-u` gives none.
+fn login_name() -> String {
+    ["USER", "USERNAME"]
+        .iter()
+        .find_map(|key| std::env::var(key).ok().filter(|v| !v.is_empty()))
+        .unwrap_or_else(|| "player".into())
 }
 
 /// A `--pack` value: a path, else an installed pack id.
@@ -30,6 +41,19 @@ fn value<'a>(args: &'a [String], i: usize, missing: &str) -> Result<&'a String, 
     args.get(i + 1).ok_or_else(|| missing.to_string())
 }
 
+fn seed_of(val: &str) -> Result<u64, String> {
+    val.parse::<u64>()
+        .map_err(|_| format!("invalid --seed value: {val}"))
+}
+
+/// The seed of a game that is given none.
+fn time_seed() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos() as u64)
+        .unwrap_or(42)
+}
+
 pub fn parse_args(args: &[String]) -> Result<TuiArgs, String> {
     let mut locale = Locale::En;
     let mut seed = None;
@@ -37,6 +61,7 @@ pub fn parse_args(args: &[String]) -> Result<TuiArgs, String> {
     let mut dev = nethacked_agent::stage::dev_from_env();
     let mut stage = None;
     let mut pet = None;
+    let mut name = None;
 
     let mut i = 1;
     while i < args.len() {
@@ -48,11 +73,7 @@ pub fn parse_args(args: &[String]) -> Result<TuiArgs, String> {
             "--uk" => locale = Locale::Uk,
             "--en" => locale = Locale::En,
             "--seed" | "-s" => {
-                let val = value(args, i, "--seed requires a numeric value")?;
-                seed = Some(
-                    val.parse::<u64>()
-                        .map_err(|_| format!("invalid --seed value: {val}"))?,
-                );
+                seed = Some(seed_of(value(args, i, "--seed requires a numeric value")?)?);
                 i += 1;
             }
             "--pack" => {
@@ -63,6 +84,10 @@ pub fn parse_args(args: &[String]) -> Result<TuiArgs, String> {
             "--pet" => {
                 let val = value(args, i, "--pet requires dog, cat, horse, none or random")?;
                 pet = Some(nethacked_agent::parse_pettype(Some(val))?);
+                i += 1;
+            }
+            "--name" | "-u" => {
+                name = Some(value(args, i, "-u requires a name")?.clone());
                 i += 1;
             }
             "--dev" => dev = true,
@@ -77,20 +102,14 @@ pub fn parse_args(args: &[String]) -> Result<TuiArgs, String> {
         i += 1;
     }
 
-    let resolved_seed = seed.unwrap_or_else(|| {
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_nanos() as u64)
-            .unwrap_or(42)
-    });
-
     Ok(TuiArgs {
         locale,
-        seed: resolved_seed,
+        seed: seed.unwrap_or_else(time_seed),
         pack_path,
         dev,
         stage,
         pet,
+        name: name.unwrap_or_else(login_name),
     })
 }
 
