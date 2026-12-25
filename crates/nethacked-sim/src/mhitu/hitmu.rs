@@ -34,6 +34,7 @@ impl SimulationWorld {
         if (undead || self.is_vampshifter(mon)) && self.midnight() {
             mhm.damage += self.d(u32::from(mattk.n), u32::from(mattk.d)) as i32;
         }
+        let first = events.len();
         self.mhitm_adtyping(mon, mattk, self.player_id, &mut mhm, events);
         let wielding = self.arena.actors[mon].mon.mw.is_some();
         self.mhitm_knockback(
@@ -48,7 +49,13 @@ impl SimulationWorld {
             return mhm.hitflags;
         }
         self.hitmu_damage(mon, &mut mhm, events);
-        // the engine's record of the blow, for its observers (no C line)
+        // the engine's record of the blow, for its observers (no C line); it
+        // tells what the blow's poison or fire took too
+        let did = events.split_off(first);
+        events.extend(
+            did.into_iter()
+                .filter(|e| !matches!(e, GameEvent::HeroHurt)),
+        );
         events.push(GameEvent::AttackLanded {
             attacker: mon,
             target: self.player_id,

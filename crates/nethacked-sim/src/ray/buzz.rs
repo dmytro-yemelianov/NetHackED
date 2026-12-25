@@ -122,11 +122,12 @@ impl SimulationWorld {
         }
         let save_bhitpos = self.attack.bhitpos;
         let mut r = Ray::new((kind, nd, fltyp, hdmgtype), at, (dx, dy), range, flags);
+        // the ray goes before what it did on its way
+        let first = events.len();
         self.buzz_walk(&mut r, events);
         // C tmp_at(DISP_END, 0)
-        events.push(GameEvent::RayDrawn {
-            squares: std::mem::take(&mut r.drawn),
-        });
+        let squares = std::mem::take(&mut r.drawn);
+        events.insert(first, GameEvent::RayDrawn { squares });
         if r.fireball && self.ending.game.is_none() {
             let at = Coord::new_unchecked(r.sx as usize, r.sy as usize);
             let dam = self.d(12, 6) as i32;

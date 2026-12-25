@@ -69,6 +69,9 @@ impl SimulationWorld {
             self.monstunseesu(seen);
         }
         // the damage of hurt == 2; a form that dies of it rehumanizes
+        if b.uhurt == 2 && damu > 0 {
+            events.push(GameEvent::HeroHurt);
+        }
         if b.uhurt == 2 && self.damage_hero(damu, events) {
             self.boom_hero_dies(b, caught, events);
         }

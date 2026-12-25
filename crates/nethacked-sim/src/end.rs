@@ -315,6 +315,9 @@ impl SimulationWorld {
     /// death "You die..." and `done(DIED)`. Returns whether the game ended.
     pub(crate) fn losehp(&mut self, n: i32, killer: Killer, events: &mut Vec<GameEvent>) -> bool {
         self.end_running(true);
+        if n > 0 && self.ending.game.is_none() {
+            events.push(GameEvent::HeroHurt);
+        }
         if self.ending.game.is_none() && self.damage_hero(n, events) {
             say(events, Messages::you_die(self.locale));
             events.extend(self.end_game(EndHow::Died, killer));

@@ -122,6 +122,9 @@
 //! engulfer, and a confused or stunned hero strikes a random way.
 //! Both met M7a on 2026-12-25: with the two taken out of the merge, the
 //! values of M7a pass.
+//! Combat was rebaselined on 2026-12-25 for the view's `HeroHurt` event, and
+//! `RayDrawn` now goes before what the ray did: with the one taken out and
+//! the other put back, all 3 old values pass.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -382,9 +385,9 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // into `polyself` (mhitm.c:1136); the Rogue's also with the werejackal and the wererat, whose
 // lycanthropy draws `rn2(80)` each turn (allmain.c:328). Without the two, the old values pass.
 const EXPECTED_COMBAT: [u64; 3] = [
-    8_921_292_865_910_917_170,
-    17_953_093_023_016_208_343,
-    16_444_057_998_601_827_018,
+    12_031_113_382_750_806_409,
+    11_150_858_912_965_073_409,
+    16_077_776_421_452_521_380,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20
