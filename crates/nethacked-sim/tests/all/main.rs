@@ -169,6 +169,7 @@ mod mkundead_tests;
 mod mon_calls_tests;
 mod monnam_tests;
 mod monster_attack_tests;
+mod monster_command_tests;
 mod monster_creation_wand_tests;
 mod monster_energy_tests;
 mod monster_generation_tests;

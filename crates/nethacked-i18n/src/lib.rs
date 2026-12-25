@@ -52,6 +52,7 @@ pub use hero::{
     Nausea, NoSuchClass, PulledOutOf, Sailor, Seared, Splash, StairPassage, StickyEscape, Taste,
     TinLine, TinMeat, VomitLine, WontBeHeld,
 };
+pub use hero::{CantHide, FoundOut, GazeLine, Hiding, PowerLine}; // #monster (M7c H2)
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
 pub use monster_lines::MirrorSelf; // the mirror (M7a W1)

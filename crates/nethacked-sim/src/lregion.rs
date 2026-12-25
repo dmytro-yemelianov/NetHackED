@@ -97,8 +97,7 @@ impl SimulationWorld {
     /// arrival writes the place itself, and the map does the rest.
     // C: part of `u_on_newpos` (dungeon.c)
     pub(crate) fn u_on_newpos(&mut self, c: Coord) {
-        // not modelled: uundetected (M7); jump (M7), which will come
-        // through here
+        self.plight.uundetected = false;
         let looks =
             self.observes() && !self.plight.uswallow && !self.unseen_objects_near(c).is_empty();
         // C has not looked round yet (`vision_recalc` comes after): `cansee`

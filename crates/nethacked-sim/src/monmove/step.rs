@@ -6,7 +6,7 @@ use nethacked_arena::ActorId;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::mondata::*;
 use nethacked_data::ruleset::MonsterDef;
-use nethacked_data::MonsterSpeciesId as M;
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_types::Coord;
 
 use super::apparxy::isok;
@@ -246,8 +246,7 @@ impl SimulationWorld {
     }
 
     /// Whether it goes nowhere in particular: it is blind, does not see the
-    /// invisible or hidden hero, is peaceful, or flutters.
-    // not modelled: a hero who mimics an object (M7)
+    /// invisible, hidden or mimicking hero, is peaceful, or flutters.
     // C: monmove.c m_move
     fn wanders(&mut self, mon: ActorId, ptr: &MonsterDef, should_see: bool) -> bool {
         let m = &self.arena.actors[mon];
@@ -256,7 +255,9 @@ impl SimulationWorld {
         let flutters = ptr.id == Some(M::STALKER) || ptr.glyph == 'B' || ptr.glyph == 'y';
         blind
             || (should_see && self.invis() && !perceives(ptr) && self.rn2(11) != 0)
+            || self.hero_poses_as(None) // STRANGE_OBJECT
             || self.plight.uundetected
+            || (self.hero_poses_as(Some(K::GOLD_PIECE)) && !likes_gold(ptr))
             || peaceful
             || (flutters && self.rn2(3) == 0)
     }

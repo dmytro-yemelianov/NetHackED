@@ -232,7 +232,6 @@ impl SimulationWorld {
     /// C `teleds(nux, nuy, teleds_flags)`: the hero lands at `c`, with "You
     /// materialize in a different location!" for a teleport (C's
     /// `flags.verbose` being on).
-    // not modelled: hideunder and a mimic's disguise of a polymorphed hero (M7)
     // C: teleport.c teleds
     pub(crate) fn teleds_by(&mut self, c: Coord, is_teleport: bool, events: &mut Vec<GameEvent>) {
         let in_vault = self.vault_occupied(cstr(&self.hero_rooms.urooms)) != 0;
@@ -246,6 +245,10 @@ impl SimulationWorld {
         self.set_ustuck(None); // clears uswallow
         let old = self.hero_coord();
         self.plight.set_u0(old);
+        let mimic = self.youmonst_data().is_some_and(|d| d.glyph == 'm');
+        if !self.hideunder(self.player_id, events) && mimic {
+            self.hero_stops_posing(); // mimics stop being unnoticed
+        }
         if let Some(allow_drag) = bc_moves.filter(|_| !was_swallowed) {
             self.teleds_drag_ball(c, allow_drag, events);
         }

@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 1445 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 209 unported functions remain, with 101 calls among them.
+- **Graph.** 1664 mechanics functions. 1452 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 202 unported functions remain, with 99 calls among them.
 - **Clusters.** Strongly connected parts first: 0 with more than one function ( functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B, M6B, M6C, M7A, M7B and M7C plans (below): at most 15 functions and 868.5 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6c, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -189,12 +189,11 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | Milestone | Clusters | Functions | C lines | Draws | Messages | by rows | by file | by area |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | M5 Living monsters | 1 | 1 | 76 | 0 | 2 | 0 | 0 | 1 |
-| M7 Content breadth | 6 | 15 | 588 | 10 | 40 | 2 | 2 | 2 |
+| M7 Content breadth | 5 | 8 | 227 | 7 | 8 | 1 | 2 | 2 |
 | M8 Text, flavor and meta | 9 | 51 | 3249 | 9 | 42 | 3 | 6 | 0 |
-| unassigned, first called from M7 | 1 | 2 | 95 | 0 | 5 | 0 | 0 | 0 |
-| unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
+| unassigned, first called from M8 | 2 | 4 | 214 | 0 | 5 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 35 | 138 | 8154 | 45 | 245 | 0 | 0 | 0 |
-| all | 53 | 209 | 12281 | 64 | 334 | | | |
+| all | 52 | 202 | 11920 | 61 | 302 | | | |
 
 ## Calls against the milestone order
 
@@ -202,7 +201,6 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 | From | Into | Calls | Calling clusters | Called clusters |
 |---|---|---:|---:|---:|
-| M7 | unassigned | 1 | 1 | 1 |
 | M8 | unassigned | 3 | 2 | 2 |
 
 ## M5 — Living monsters
@@ -215,16 +213,15 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M7 — Content breadth
 
-6 clusters, 15 functions, 588 C lines, 10 draws, 40 messages.
+5 clusters, 8 functions, 227 C lines, 7 draws, 8 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
 | M7-01 | eat.c: Hear_again | 8 | 1 | 0 | file | - | - |
-| M7-02 | insight.c: youhiding; polyself.c: doremove, dospinweb, dosummon, dohide, dopoly, domindblast | 361 | 3 | 32 | rows | hero: Polyform abilities (#monster: breathe, spit, gaze, hide, summon, web, mind blast) | U-01 |
-| M7-03 | steed.c: landing_spot, maybewakesteed | 133 | 3 | 2 | rows | hero: Dismount and landing spot | - |
-| M7-04 | hack.c: maybe_wail, showdamage | 38 | 0 | 4 | file | - | - |
-| M7-05 | quest.c: nemesis_speaks, prisoner_speaks | 38 | 2 | 2 | area | monsters-combat: Nemesis speech, nemesis artifact drop | - |
-| M7-06 | attrib.c: rnd_attr | 10 | 1 | 0 | area | - | - |
+| M7-02 | steed.c: landing_spot, maybewakesteed | 133 | 3 | 2 | rows | hero: Dismount and landing spot | - |
+| M7-03 | hack.c: maybe_wail, showdamage | 38 | 0 | 4 | file | - | - |
+| M7-04 | quest.c: nemesis_speaks, prisoner_speaks | 38 | 2 | 2 | area | monsters-combat: Nemesis speech, nemesis artifact drop | - |
+| M7-05 | attrib.c: rnd_attr | 10 | 1 | 0 | area | - | - |
 
 ## M8 — Text, flavor and meta
 
@@ -250,7 +247,7 @@ No parity row, scope file or area places these. *First called from* is the earli
 
 | # | Functions | Lines | Draws | Msgs | First called from | Callers | Parity rows |
 |---|---|---:|---:|---:|---|---|---|
-| U-01 | pline.c: impossible, execplinehandler | 95 | 0 | 5 | M7 | M7-02 | - |
+| U-01 | pline.c: impossible, execplinehandler | 95 | 0 | 5 | M8 | M8-04 | - |
 | U-02 | coloratt.c: query_attr, query_color | 119 | 0 | 0 | M8 | M8-07 | - |
 | U-03 | do_wear.c: already_wearing2, better_not_take_that_off | 23 | 0 | 1 | - | - | - |
 | U-04 | getpos.c: auto_describe, getpos_menu | 82 | 0 | 2 | - | - | - |

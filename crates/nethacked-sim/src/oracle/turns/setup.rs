@@ -5,6 +5,7 @@ use nethacked_data::MonsterSpeciesId;
 
 use nethacked_core::NORMAL_SPEED;
 
+use super::super::{Trace, TraceEvent};
 use super::Draw;
 use crate::object_timers::{ObjectTimerKind, ObjectTimerTarget};
 use crate::world::SimulationWorld;
@@ -15,6 +16,13 @@ pub(super) fn looked(world: &SimulationWorld) -> SimulationWorld {
     let mut w = world.clone();
     w.vision = w.view_from_here();
     w
+}
+
+/// Whether the log ends at the "Die?" of debug mode: nothing of C's
+/// `really_done` is in it.
+// C: end.c done
+pub(super) fn ends_at_die(t: &Trace) -> bool {
+    matches!(t.events.last(), Some(TraceEvent::Ask(q)) if q == "Die?")
 }
 
 /// The world after a command of the driver. After `alone` only the angels stay: C tells the

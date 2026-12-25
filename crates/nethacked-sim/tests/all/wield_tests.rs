@@ -455,11 +455,9 @@ fn swap_and_twoweapon_trace_replays() {
             .monster_by_id(MonsterSpeciesId::STRAW_GOLEM)
             .unwrap()
             .ac;
-        let held = &mut w.arena.actors[golem].mon;
-        (held.mcanmove, held.mfrozen) = (false, 100);
-        // C's golem was not held (it hits her in the trace): the +4 of
-        // find_roll_to_hit against a helpless target is taken back
-        w.progress.uhitinc -= 4;
+        // C's golem hits her in the trace; here it owes too many moves to
+        // (a paralysed one would draw C's mon_maybe_unparalyze)
+        w.arena.actors[golem].movement = -1000;
         let msgs = oracle::messages(&t);
         w.attach_tape(engine_draws(&t));
         let (said, took) = act(&mut w, ActionAst::Swap);

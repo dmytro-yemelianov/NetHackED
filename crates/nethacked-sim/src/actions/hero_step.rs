@@ -1,7 +1,7 @@
 //! The pieces of the hero's step (C `domove`): its cost, swapping places,
 //! pushing a boulder, and what happens on the square the hero arrives on.
 
-use nethacked_arena::{ActorId, ItemId};
+use nethacked_arena::{ActorId, ItemId, MApType};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_i18n::LiquidLine;
 use nethacked_types::Coord;
@@ -63,8 +63,7 @@ impl SimulationWorld {
     /// after `test_move`): engravings, traps and the shop door; it takes a
     /// move.
     // not modelled: a displacer beast that swaps places with the hero, with
-    // `minliquid` and `mintrap` (M7); `hideunder` of a hero polymorphed
-    // into a hider (M7)
+    // `minliquid` and `mintrap` (M7)
     // C: hack.c domove_core
     pub(crate) fn step_hero_onto(
         &mut self,
@@ -84,6 +83,7 @@ impl SimulationWorld {
         self.reset_occupations();
         self.run_stops_on(to);
         self.tread_disturbs_zombies();
+        self.moved_hero_hides(&mut events);
         self.update_memory(); // vision_recalc(1): the view from here, before what happens here
         self.invocation_message(&mut events);
         self.put_bc_back(dragged, &mut events);
@@ -91,6 +91,16 @@ impl SimulationWorld {
         self.delay_of_dragging(dragged);
         self.scheduler.hero_act(move_cost);
         events
+    }
+
+    /// A hider hides again where she steps, and who poses as an object or a
+    /// piece of furniture becomes noticeable by the move.
+    // C: part of hack.c domove_core
+    pub(crate) fn moved_hero_hides(&mut self, events: &mut Vec<GameEvent>) {
+        self.hideunder(self.player_id, events);
+        if matches!(self.u_ap_type(), MApType::Object | MApType::Furniture) {
+            self.hero_stops_posing();
+        }
     }
 
     /// C `spoteffects(TRUE)` after a step from `from` to `to`: the room is

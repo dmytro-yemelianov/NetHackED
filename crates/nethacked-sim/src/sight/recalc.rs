@@ -6,7 +6,7 @@ use nethacked_dungeon::room::ROOMOFFSET;
 use nethacked_dungeon::{circle_squares, clear_path, view_from, ClearGrid};
 use nethacked_types::{Coord, Tile, COLNO, ROWNO};
 
-use super::{ViewKey, Vision};
+use super::{HeroPlight, ViewKey, Vision};
 use crate::actions::equipment::resolve_item_def;
 use crate::world::SimulationWorld;
 
@@ -25,7 +25,15 @@ impl SimulationWorld {
                 .filter_map(|(id, _)| self.lamp_light(id))
                 .chain(self.moveloop.glow.camera_flash.map(|at| (at, 0)))
                 .collect(),
-            plight: self.plight.clone(),
+            // where she came from and the direction of her command change no view
+            plight: HeroPlight {
+                ux0: 0,
+                uy0: 0,
+                udx: 0,
+                udy: 0,
+                udz: 0,
+                ..self.plight.clone()
+            },
         }
     }
 

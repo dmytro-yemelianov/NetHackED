@@ -29,7 +29,7 @@ impl SimulationWorld {
                     self.wield_opener(*opener, events);
                 }
             }
-            A::HideOrWeb => self.hide_or_web(reply, events),
+            A::HideOrWeb => return self.hide_or_web(reply, events),
             A::GazeAt { target, rest } => self.gaze_answered(*target, rest, yes, events),
             A::RemoveSaddle { mon } => self.loot_mon_answered(*mon, reply, events),
             A::PoleWhere { pole, .. } => self.pole_aimed(*pole, at, events),

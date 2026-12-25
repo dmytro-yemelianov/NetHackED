@@ -9,15 +9,15 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1451 | 812 |
+| all | 5081 | 1664 | 1458 | 812 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 169 | 106 |
-| hero | 229 | 90 | 80 | 31 |
-| interface | 1616 | 233 | 85 | 44 |
+| hero | 229 | 90 | 86 | 31 |
+| interface | 1616 | 233 | 86 | 44 |
 | items | 1303 | 541 | 510 | 249 |
 | levelgen | 572 | 125 | 115 | 38 |
 | monsters | 462 | 184 | 181 | 140 |
@@ -69,7 +69,7 @@ Referenced is not the same as ported exactly.
 | hack.c | world | 95 | 45 | 44 | 30 |
 | hacklib.c | interface | 48 | 0 | 0 | 0 |
 | iactions.c | interface | 5 | 1 | 0 | 0 |
-| insight.c | interface | 46 | 8 | 5 | 0 |
+| insight.c | interface | 46 | 8 | 6 | 0 |
 | invent.c | items | 119 | 37 | 28 | 16 |
 | isaac64.c | interface | 8 | 0 | 0 | 0 |
 | light.c | items | 29 | 0 | 0 | 0 |
@@ -105,7 +105,7 @@ Referenced is not the same as ported exactly.
 | pager.c | interface | 46 | 10 | 1 | 1 |
 | pickup.c | items | 66 | 32 | 25 | 18 |
 | pline.c | interface | 31 | 11 | 3 | 1 |
-| polyself.c | hero | 34 | 20 | 14 | 1 |
+| polyself.c | hero | 34 | 20 | 20 | 1 |
 | potion.c | items | 66 | 50 | 50 | 18 |
 | pray.c | hero | 45 | 28 | 28 | 6 |
 | priest.c | monsters | 23 | 6 | 6 | 5 |

@@ -220,7 +220,10 @@ fn polymorphed_hero_does_not_receive_stored_strength_damage() {
     // Unskilled bare hands: no skill bonus either (weapon.c:1698).
     let skills = &mut world.hero.skills.skills;
     skills.insert(Skill::BareHanded, SkillLevel::Unskilled);
-    world.hero.set_form(1, 20, 100);
+    // a form whose one attack is a weapon's: C hmonas gives it to known_hitum
+    let mut forms = world.ruleset.monsters.iter();
+    let form = forms.position(|d| d.id == Some(MonsterSpeciesId::GNOME));
+    world.hero.set_form(form.unwrap(), 20, 100);
     // a sure hit as against armor class 30: `find_mac` reads the species' (F1)
     let species = world.ruleset.monster_for_actor(&world.arena.actors[target]);
     world.progress.uhitinc = 30 - species.map_or(0, |d| d.ac);
@@ -232,9 +235,11 @@ fn polymorphed_hero_does_not_receive_stored_strength_damage() {
     let damage = expected_rng.random_range(1..=2u32);
     // C known_hitum: the target that lives draws its flight (uhitm.c:625)
     let _ = expected_rng.random_range(0..25u32);
-    // C hitum: the ant's passive answers, the rn2(3) of its empty slot
-    // (uhitm.c:6019)
-    let _ = expected_rng.random_range(0..3u32);
+    // C hmonas: the ant's passive answers, the rn2(3) of its empty slot
+    // (uhitm.c:6019), then mhitm_knockback (uhitm.c:5258, 5269)
+    for sides in [3, 3, 6u32] {
+        let _ = expected_rng.random_range(0..sides);
+    }
     let events = world.step_player_action(ActionAst::MeleeAttack(TARGET));
     assert!(events.iter().any(|event| matches!(event, GameEvent::AttackLanded { attacker, target: id, damage: actual, .. } if *attacker == world.player_id && *id == target && *actual == damage)));
     assert_eq!(world.arena.actors.get(target).unwrap().hp, 51 - damage);

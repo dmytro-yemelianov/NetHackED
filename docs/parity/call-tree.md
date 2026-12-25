@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1813 | 415 | 12,214 | 130 | 537 |
+| done | 2228 | 1815 | 413 | 12,144 | 120 | 532 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 819 | 171 | 6,549 | 103 | 226 |
-| M8 | 262 | 55 | 207 | 9,129 | 19 | 42 |
+| M7 | 990 | 828 | 162 | 6,049 | 109 | 232 |
+| M8 | 262 | 56 | 206 | 9,073 | 19 | 42 |
 | ui | 1185 | 195 | 990 | 28,823 | 16 | 84 |
-| **all** | 5075 | 3270 | 1805 | 57,352 | 269 | 976 |
+| **all** | 5075 | 3282 | 1793 | 56,726 | 265 | 977 |
 
 ## The plan's tree (M7c)
 
-114 functions on the cards' **Ports** lines, 31 ported; 35 calls their Rust does not make and no marker excuses (15 observable, the rest silent; silent ones in italics); 11 unported functions they reach (209 C lines), 1 of them without an owner.
+114 functions on the cards' **Ports** lines, 42 ported; 48 calls their Rust does not make and no marker excuses (22 observable, the rest silent; silent ones in italics); 11 unported functions they reach (209 C lines), 1 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -50,7 +50,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### H2
 
-11 ports, 0 ported, 0 missing calls, 3 unported functions reached.
+11 ports, 11 ported, 13 missing calls, 3 unported functions reached.
+
+| Port | Missing calls |
+|---|---|
+| cmd.c `domonability` | `dospit` |
+| polyself.c `dobreathe` | `ubreatheu`, `ubuzz`, *`attacktype_fordmg`* |
+| polyself.c `dogaze` | `done`, `killed`, `ignite_items`, `destroy_items`, *`nomul`*, *`Resists_Elem`* |
+| polyself.c `dohide` | *`on_level`*, *`dmgtype_fromattack`*, *`sticks`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -215,6 +222,7 @@ Silent calls are in italics.
 | botl.c `do_statusline2` | *`money_cnt`*, `near_capacity` |
 | botl.c `get_strength_str` | *`acurr`* |
 | cmd.c `confdir` | `u_maybe_impaired` |
+| cmd.c `domonability` | `dospit` |
 | cmd.c `getdir` | *`cmdq_pop`*, *`dxdy_moveok`*, *`xytodir`* |
 | cmd.c `movecmd` | `dodown` (table), `doup` (table) |
 | cmd.c `rhack` | *`set_occupation`* |
@@ -253,7 +261,6 @@ Silent calls are in italics.
 | dig.c `mdig_tunnel` | *`closed_door`* |
 | dig.c `pick_can_reach` | *`t_at`* |
 | dig.c `pit_flow` | *`t_at`* |
-| dig.c `rot_corpse` | `hideunder` |
 | dig.c `use_pick_axe` | *`dxdy_moveok`*, *`movecmd`* |
 | dig.c `use_pick_axe2` | *`assign_level`*, *`is_pool_or_lava`* |
 | dig.c `zap_dig` | *`In_hell`*, *`In_mines`*, *`on_level`*, *`stairway_at`* |
@@ -391,7 +398,6 @@ Silent calls are in italics.
 | exper.c `losexp` | *`minuhpmax`* |
 | explode.c `explode` | *`In_hell`*, *`In_mines`*, *`on_level`* |
 | explode.c `mon_explodes` | *`Mgender`* |
-| explode.c `scatter` | `hideunder` |
 | fountain.c `dipfountain` | *`exist_artifact`*, *`money_cnt`* |
 | fountain.c `dryup` | *`get_iter_mons`* |
 | hack.c `air_turbulence` | *`on_level`* |
@@ -399,7 +405,7 @@ Silent calls are in italics.
 | hack.c `avoid_trap_andor_region` | *`t_at`* |
 | hack.c `carrying_too_much` | *`on_level`* |
 | hack.c `domove_attackmon_at` | *`bad_rock`*, `goodpos` |
-| hack.c `domove_core` | *`place_monster`*, `YMonnam`, `hideunder`, `minliquid`, `mintrap` |
+| hack.c `domove_core` | *`place_monster`*, `YMonnam`, `minliquid`, `mintrap` |
 | hack.c `domove_fight_empty` | *`on_level`* |
 | hack.c `domove_fight_web` | *`t_at`* |
 | hack.c `domove_swap_with_pet` | *`experience`*, *`more_experienced`*, *`place_monster`* |
@@ -430,7 +436,6 @@ Silent calls are in italics.
 | invent.c `look_here` | *`can_reach_floor`*, *`db_under_typ`*, *`on_level`*, *`t_at`*, `trapname` |
 | invent.c `loot_classify` | *`is_art`* |
 | invent.c `merged` | `obj_absorb`, `obj_extract_self`, `pudding_merge_message` |
-| invent.c `useupf` | `hideunder` |
 | light.c `do_light_sources` | *`get_obj_location`* |
 | light.c `obj_merge_light_sources` | *`candle_light_range`* |
 | light.c `obj_split_light_source` | *`candle_light_range`* |
@@ -462,7 +467,7 @@ Silent calls are in italics.
 | mhitu.c `getmattk` | *`is_art`* |
 | mhitu.c `gulpmu` | *`incr_itimeout`* |
 | mhitu.c `hitmu` | *`minuhpmax`* |
-| mhitu.c `mattacku` | *`dmgtype_fromattack`*, *`find_mac`*, *`hard_helmet`*, *`is_art`*, *`is_pool`*, *`on_level`*, *`place_monster`*, *`sticks`*, *`which_armor`*, `enexto`, `killed`, `set_apparxy`, `set_ustuck`, `teleds`, `unmul`, `worm_move` |
+| mhitu.c `mattacku` | *`dmgtype_fromattack`*, *`is_art`*, *`on_level`*, *`sticks`*, `killed` |
 | mklev.c `clear_level_structures` | *`stairway_free_all`* |
 | mklev.c `dosdoor` | *`on_level`* |
 | mklev.c `fill_ordinary_room` | *`on_level`* |
@@ -624,6 +629,9 @@ Silent calls are in italics.
 | pickup.c `tipcontainer_checks` | *`get_obj_location`*, `Shk_Your` |
 | pickup.c `use_container` | `ysimple_name` (callback) |
 | pline.c `vpline` | *`isok`* |
+| polyself.c `dobreathe` | *`attacktype_fordmg`*, `ubreatheu`, `ubuzz` |
+| polyself.c `dogaze` | *`Resists_Elem`*, *`nomul`*, `destroy_items`, `done`, `ignite_items`, `killed` |
+| polyself.c `dohide` | *`dmgtype_fromattack`*, *`on_level`*, *`sticks`* |
 | polyself.c `newman` | *`poly_gender`* |
 | polyself.c `polyman` | *`find_delayed_killer`*, *`set_itimeout`*, *`sticks`* |
 | polyself.c `polymon` | *`Mgender`*, *`set_itimeout`* |
@@ -771,7 +779,6 @@ Silent calls are in italics.
 | teleport.c `scrolltele` | `make_blinded`, `mon_nam` |
 | teleport.c `tele_jump_ok` | *`isok`* |
 | teleport.c `tele_trap` | *`isok`* |
-| teleport.c `teleds` | `hideunder` |
 | teleport.c `teleok` | *`t_at`* |
 | teleport.c `teleport_pet` | `Monnam`, `yelp` |
 | timeout.c `begin_burn` | *`arti_light_radius`*, *`candle_light_range`*, *`get_obj_location`* |

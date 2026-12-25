@@ -32,7 +32,7 @@ use keys::{
     asked_replies, cursor_moved, cursor_reply, group_action, is_answer, is_prefix, is_setup,
     picked, travel_action, travel_picking, Command,
 };
-use setup::{looked, set_up};
+use setup::{ends_at_die, looked, set_up};
 
 /// The lines after which C reads the cursor's keys.
 const ASKS_A_PLACE: [fn(Locale) -> &'static str; 4] = [
@@ -181,8 +181,8 @@ impl Turns {
             std::mem::take(&mut self.msgs),
         );
         if group.iter().any(|g| is_setup(g)) {
-            self.exp.end_group(); // the lines that wait for the block's end
-                                  // C's own lines make the world; its draws and messages are not a command's
+            // C's own lines make the world; its draws and messages are not a command's
+            self.exp.end_group();
             (*actual, self.touched) = (set_up(&self.exp.world, &group, draws), Touched::default());
             return true;
         }
@@ -455,6 +455,7 @@ pub fn replay_turns_from(t: &Trace, prepare: impl Fn(&mut SimulationWorld)) -> T
                     // the trace does not name `u.urooms`: they are those of her square
                     s.exp.world.hero_stands_in_rooms();
                     prepare(s.actual.insert(s.exp.world.clone()));
+                    s.actual = s.actual.as_ref().map(looked);
                 }
                 s.start_turn = s.turn();
                 s.touched = Touched::default();
@@ -478,6 +479,7 @@ pub fn replay_turns_from(t: &Trace, prepare: impl Fn(&mut SimulationWorld)) -> T
         }
     }
     if s.report.difference.is_none() && s.report.stopped.is_none() {
+        s.touched.outlived |= ends_at_die(t);
         s.close();
     }
     s.report.skipped = s.exp.skipped.clone();
