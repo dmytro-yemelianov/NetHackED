@@ -8,10 +8,10 @@ The board of M7a is in the git history (`6957be96`); its reports are in `~/.cach
 |---|---|---|---|---|---|
 | P | orchestrator | Opus | done | | 9 port cards, 0 functions without an owner; `--seams-check` 0 |
 | P review | orchestrator | Opus | done | | 42 findings, 1 refuted, 41 in the plan |
-| K0 | tools | Sonnet | running | | wave 0; the metric tools |
-| X1 | sim | Sonnet | waits | | wave 0 |
+| K0 | tools | Sonnet | done | `59b15446` | the metric tools; M7a measured again |
+| X1 | sim | Sonnet | running | | wave 0 |
 | X2 | sim | Sonnet | waits | | wave 0, after X1 |
-| O1 | oracle | Sonnet | waits | | wave 0 |
+| O1 | oracle | Sonnet | running | | wave 0 |
 | O2 | oracle | Sonnet | waits | | wave 0, after X2 |
 | R1 | roles | Opus | waits | | wave 1 |
 | E1 | food | Opus | waits | | wave 1 |
