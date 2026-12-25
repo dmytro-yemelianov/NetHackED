@@ -354,7 +354,7 @@ class PlanMilestone(unittest.TestCase):
 
     def test_the_plans_own_milestone_excuses_nothing(self):
         self.assertEqual(ct.later_owners("M5b"), ("M7c", "M7", "M8", "interface"))
-        self.assertEqual(ct.later_owners("M7a"), ("M7b", "M7c", "M7", "M8", "interface"))
+        self.assertEqual(ct.later_owners("M7a"), ("M7c", "M7", "M8", "interface"))
         self.assertEqual(ct.later_owners("M8"), ("interface",))
 
     def test_no_function_is_left_to_a_shipped_m6a(self):
