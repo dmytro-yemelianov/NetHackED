@@ -1,0 +1,29 @@
+; af-the-sceptre-of-might-2: she hits a water demon with The Sceptre of Might
+@turns
+@magic
+@role Caveman
+@race human
+@gender male
+@align lawful
+@want @spec_abon 
+@retry 10
+yn-default n
+setup
+set artifact a The_Sceptre_of_Might
+identify
+probe
+log on
+key w
+yn a
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

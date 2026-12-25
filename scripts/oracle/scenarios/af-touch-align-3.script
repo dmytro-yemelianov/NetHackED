@@ -1,0 +1,19 @@
+; af-touch-align-3: a lawful saber in a neutral hand, one time in four
+@turns
+@magic
+@want @touch_artifact artifact\.c:945\b
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key ,
+key d
+yn a
+key ,
+key d
+yn a
+key ,
+log off
+probe

@@ -1,0 +1,29 @@
+; af-orcrist-1: she hits a orc-captain with Orcrist
+@turns
+@magic
+@role Ranger
+@race elf
+@gender male
+@align chaotic
+@want Orcrist flickers light blue
+@retry 10
+yn-default n
+setup
+set artifact a Orcrist
+identify
+probe
+log on
+key w
+yn a
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

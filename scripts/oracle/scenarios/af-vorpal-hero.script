@@ -1,0 +1,72 @@
+; af-vorpal-hero: a monster beheads her with the Vorpal Blade
+@turns
+@magic
+@want @artifact_hit artifact\.c:1638\b
+@retry 80
+yn-default n
+setup
+identify
+probe
+log on
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

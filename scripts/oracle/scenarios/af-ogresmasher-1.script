@@ -1,0 +1,25 @@
+; af-ogresmasher-1: she hits a ogre with Ogresmasher
+@turns
+@magic
+@want @spec_abon artifact\.c:1085\b
+@retry 10
+yn-default n
+setup
+set artifact a Ogresmasher
+identify
+probe
+log on
+key w
+yn a
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

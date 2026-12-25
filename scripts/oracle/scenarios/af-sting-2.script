@@ -1,0 +1,29 @@
+; af-sting-2: she hits a orc-captain with Sting
+@turns
+@magic
+@role Ranger
+@race elf
+@gender male
+@align chaotic
+@want Sting flickers light blue
+@retry 10
+yn-default n
+setup
+set artifact a Sting
+identify
+probe
+log on
+key w
+yn a
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

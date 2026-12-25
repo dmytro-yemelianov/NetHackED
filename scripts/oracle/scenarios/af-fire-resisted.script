@@ -1,0 +1,40 @@
+; af-fire-resisted: Fire Brand against a red dragon only hits
+@turns
+@magic
+@want fiery blade hits
+@retry 40
+yn-default n
+setup
+set artifact a Fire_Brand
+identify
+probe
+log on
+key w
+yn a
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

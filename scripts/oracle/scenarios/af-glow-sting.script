@@ -1,0 +1,25 @@
+; af-glow-sting: Sting glows near its kind and stops
+@turns
+@magic
+@want (?i)glow|flicker|quiver|light
+@retry 5
+yn-default n
+setup
+set artifact a Sting
+identify
+probe
+log on
+key w
+yn a
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

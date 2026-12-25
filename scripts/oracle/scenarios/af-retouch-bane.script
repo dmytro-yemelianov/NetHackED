@@ -1,0 +1,22 @@
+; af-retouch-bane: Giantslayer turns on her when she becomes a giant
+@turns
+@magic
+@want @retouch_object artifact\.c:2554\b
+@retry 60
+yn-default n
+setup
+set artifact a Giantslayer
+identify
+probe
+log on
+key w
+yn a
+key #
+ext polyself
+line hill giant
+key m
+key .
+key m
+key .
+log off
+probe
