@@ -230,7 +230,7 @@ impl Messages {
         plural: bool,
         locale: Locale,
     ) -> String {
-        // not modelled: hcolor, another color for a hallucinating hero (M7)
+        // not modelled: hcolor, another color for a hallucinating hero (M8)
         match locale {
             Locale::En => {
                 let whose = s_suffix(&monnam_cap(mon, locale));

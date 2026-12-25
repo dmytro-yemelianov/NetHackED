@@ -13,16 +13,8 @@ use nethacked_types::{Buc, DamageType};
 /// data; the simulation's existing object queue owns installed deadlines.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CorpseTimeoutRecipe {
-    Rot {
-        sampled_at: u64,
-        delay: i64,
-    },
-    Revive {
-        sampled_at: u64,
-        delay: i64,
-    },
-    /// Riders need their separate source replacement; never install generic rot.
-    UnsupportedRider,
+    Rot { sampled_at: u64, delay: i64 },
+    Revive { sampled_at: u64, delay: i64 },
 }
 
 /// Construction instructions only. The simulation queue remains the single
@@ -103,9 +95,37 @@ pub fn try_sample_corpse_timeout<E>(
             sampled_at: context.moves,
             delay,
         },
-        CorpseTimeoutPolicy::Rider => CorpseTimeoutRecipe::UnsupportedRider,
+        CorpseTimeoutPolicy::Rider => CorpseTimeoutRecipe::Revive {
+            sampled_at: context.moves,
+            delay: try_rider_revival_time(species.id == Some(M::DEATH), false, rn2)?,
+        },
         CorpseTimeoutPolicy::Never => unreachable!(),
     }))
+}
+
+/// C `rider_revival_time(body, retry)`: 1 chance in 3 each turn from the 12th
+/// (Death's 6th; a retry's 3rd), and at the latest on the 67th.
+// C: mkobj.c rider_revival_time
+pub fn rider_revival_time(death: bool, retry: bool, mut rn2: impl FnMut(u32) -> u32) -> i64 {
+    try_rider_revival_time(death, retry, |n| Ok::<_, std::convert::Infallible>(rn2(n))).unwrap()
+}
+
+fn try_rider_revival_time<E>(
+    death: bool,
+    retry: bool,
+    mut rn2: impl FnMut(u32) -> Result<u32, E>,
+) -> Result<i64, E> {
+    let minturn = match (retry, death) {
+        (true, _) => 3,
+        (false, true) => 6,
+        (false, false) => 12,
+    };
+    for when in minturn..67 {
+        if rn2(3)? == 0 {
+            return Ok(when);
+        }
+    }
+    Ok(67)
 }
 
 /// C mon.c:417 undead_to_corpse: dispatch by canonical identity, never name.
@@ -145,7 +165,6 @@ impl Ruleset {
     /// C pickup.c:2790–2797 uses saved monster species first for thaw norevive;
     /// mkobj.c:1401–1425 still samples the timeout family from the body's species.
     /// The saved monster is C's `get_mtraits(obj, FALSE)`.
-    // not modelled: a glob, which shrinks again (`start_glob_timeout`) (M7)
     // C: mkobj.c get_mtraits
     pub fn corpse_revival_definition<'a>(&'a self, item: &ItemRecord) -> CorpseDefinition<'a> {
         if let Some(traits) = &item.saved_monster_traits {

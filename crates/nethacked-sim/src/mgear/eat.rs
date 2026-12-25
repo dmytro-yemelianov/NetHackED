@@ -30,6 +30,8 @@ pub enum EatResult {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Fate {
     Left,
+    /// The corpse of a Rider, which rises when it is touched.
+    Rider,
     Engulfed,
     Eaten,
 }
@@ -152,9 +154,10 @@ impl SimulationWorld {
         let resists_ston = self.resists_elem(mon, Prop::StoneRes);
         let of = self.corpsenm(otmp).map(|m| &self.ruleset.monsters[m]);
         if otyp == Some(K::CORPSE) {
-            // not modelled: revive_corpse (do.c:2111): the corpse of a Rider
-            // rises when it is touched (M7)
-            if of.is_some_and(is_rider) || (of.is_some_and(touch_petrifies) && !resists_ston) {
+            if of.is_some_and(is_rider) {
+                return Fate::Rider;
+            }
+            if of.is_some_and(touch_petrifies) && !resists_ston {
                 return Fate::Left;
             }
         }
@@ -184,8 +187,6 @@ impl SimulationWorld {
 
     /// C `meatobj(mon)`: a gelatinous cube eats the organic objects under it
     /// and engulfs the others.
-    // not modelled: the `revive_corpse` of a Rider's corpse it touches
-    // (mon.c:1560, M7), which it leaves
     // C: mon.c meatobj
     pub fn meatobj(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> EatResult {
         let m = &self.arena.actors[mon];
@@ -197,7 +198,9 @@ impl SimulationWorld {
         let (mut count, mut ecount, mut buf) = (0, 0, String::new());
         for otmp in self.arena.items_at_floor(at) {
             match self.fate_under_cube(mon, otmp) {
-                Fate::Left => {}
+                // Rider corpse isn't just inedible; can't engulf it either
+                Fate::Rider if self.revive_corpse(otmp, events) => break,
+                Fate::Left | Fate::Rider => {}
                 Fate::Engulfed => {
                     ecount += 1;
                     // distant_name for its side effects even if it is not shown
@@ -279,10 +282,15 @@ impl SimulationWorld {
             };
             // skip some corpses: ignore veggy corpse even if omnivorous,
             // don't eat harmful corpses.
-            // not modelled: revive_corpse (do.c:2111) of a Rider (M7)
             let harmful = flesh_petrifies(corpse) && !self.resists_elem(mon, Prop::StoneRes);
-            if vegan(corpse) || harmful || is_rider(corpse) {
+            if vegan(corpse) || harmful {
                 continue;
+            }
+            if is_rider(corpse) {
+                if self.revive_corpse(otmp, events) {
+                    break;
+                }
+                continue; // unlike a corpse that did rise
             }
             let otmp = if self.arena.items[otmp].quantity > 1 {
                 self.splitobj(otmp, 1)

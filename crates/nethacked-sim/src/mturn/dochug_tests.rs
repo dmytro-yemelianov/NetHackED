@@ -15,6 +15,7 @@ use crate::mgear::species::attacktype;
 use crate::mgear::{NEED_HTH_WEAPON, NEED_WEAPON};
 use crate::mon_types::{MAttk, MMove};
 use crate::monmove::RLOC_MSG;
+use crate::mtravel::levels::helpless;
 use crate::props::effects::dist2;
 use crate::world::{say, SimulationWorld};
 
@@ -81,10 +82,15 @@ impl SimulationWorld {
         self.arena.actors[mon].is_peaceful
     }
 
-    /// C `dochug`'s extra emotional attack (monmove.c:984): a vile, hostile
-    /// monster in range that she could see insults her.
+    /// The end of C `dochug` (monmove.c:979-987): the special speeches of the
+    /// quest's monsters; then a vile, hostile monster in range that she could
+    /// see insults her.
     // C: monmove.c dochug
     pub(super) fn cuss_at_her(&mut self, mon: ActorId, reach: Reach, events: &mut Vec<GameEvent>) {
+        let hero_lives = self.arena.actors.contains_key(self.player_id);
+        if reach.nearby && hero_lives && !helpless(&self.arena.actors[mon]) {
+            self.quest_talk(mon, events);
+        }
         let m = &self.arena.actors[mon];
         let vile = reach.inrange && !m.is_peaceful && !m.mon.minvis;
         let cussing = self

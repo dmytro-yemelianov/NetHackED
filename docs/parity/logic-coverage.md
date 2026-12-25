@@ -9,19 +9,19 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1467 | 823 |
+| all | 5081 | 1664 | 1471 | 826 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 169 | 107 |
-| hero | 229 | 90 | 86 | 33 |
+| hero | 229 | 90 | 89 | 36 |
 | interface | 1616 | 233 | 87 | 44 |
-| items | 1303 | 541 | 516 | 255 |
-| levelgen | 572 | 125 | 115 | 38 |
+| items | 1303 | 541 | 517 | 257 |
+| levelgen | 572 | 125 | 115 | 37 |
 | monsters | 462 | 184 | 183 | 141 |
-| world | 648 | 322 | 311 | 205 |
+| world | 648 | 322 | 311 | 204 |
 
 ## By file
 
@@ -66,7 +66,7 @@ Referenced is not the same as ported exactly.
 | fountain.c | world | 16 | 16 | 16 | 10 |
 | getpos.c | interface | 22 | 3 | 1 | 1 |
 | glyphs.c | interface | 27 | 0 | 0 | 0 |
-| hack.c | world | 95 | 45 | 44 | 30 |
+| hack.c | world | 95 | 45 | 44 | 29 |
 | hacklib.c | interface | 48 | 0 | 0 | 0 |
 | iactions.c | interface | 5 | 1 | 0 | 0 |
 | insight.c | interface | 46 | 8 | 6 | 0 |
@@ -103,14 +103,14 @@ Referenced is not the same as ported exactly.
 | objnam.c | items | 87 | 9 | 7 | 2 |
 | options.c | interface | 224 | 34 | 0 | 0 |
 | pager.c | interface | 46 | 10 | 1 | 1 |
-| pickup.c | items | 66 | 32 | 26 | 18 |
+| pickup.c | items | 66 | 32 | 27 | 19 |
 | pline.c | interface | 31 | 11 | 3 | 1 |
 | polyself.c | hero | 34 | 20 | 20 | 2 |
-| potion.c | items | 66 | 50 | 50 | 18 |
+| potion.c | items | 66 | 50 | 50 | 19 |
 | pray.c | hero | 45 | 28 | 28 | 6 |
 | priest.c | monsters | 23 | 6 | 6 | 5 |
-| quest.c | hero | 22 | 4 | 2 | 1 |
-| questpgr.c | hero | 21 | 3 | 2 | 2 |
+| quest.c | hero | 22 | 4 | 4 | 4 |
+| questpgr.c | hero | 21 | 3 | 3 | 2 |
 | read.c | items | 62 | 39 | 34 | 12 |
 | rect.c | levelgen | 10 | 1 | 1 | 0 |
 | region.c | world | 33 | 6 | 6 | 5 |
@@ -128,7 +128,7 @@ Referenced is not the same as ported exactly.
 | shknam.c | items | 17 | 7 | 7 | 3 |
 | sit.c | items | 7 | 7 | 7 | 6 |
 | sounds.c | interface | 28 | 15 | 15 | 6 |
-| sp_lev.c | levelgen | 142 | 28 | 28 | 7 |
+| sp_lev.c | levelgen | 142 | 28 | 28 | 6 |
 | spell.c | items | 43 | 20 | 20 | 9 |
 | stairs.c | world | 17 | 0 | 0 | 0 |
 | steal.c | monsters | 16 | 12 | 12 | 8 |

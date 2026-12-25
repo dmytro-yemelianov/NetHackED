@@ -43,10 +43,11 @@ pub use discoveries::{
     Unreadable,
 };
 pub use equipment::FormRefusal; // what a form cannot wear (M7c Y2)
+pub use equipment::QuantumCat;
 pub(crate) use equipment::{surface_onto_uk, surface_uk};
 pub use equipment::{CannotKick, Evasion, KickLine, WoundedLeg};
 pub use equipment::{CannotLoot, Fixture, HornGift, LiftFrom, LootRow, SpillEnd, Spillage};
-pub use equipment::{LootAt, LootBack}; // #loot towards a direction (M7c S1)
+pub use equipment::{LootAt, LootBack}; // #loot towards a direction
 pub use gait::Gait;
 pub use hero::{
     ArtiBlow, BallLine, Brand, Candles, CantSetTrap, ChangeLine, Conveyed, DeadInside, DropsFrom,
@@ -55,10 +56,11 @@ pub use hero::{
     Nausea, NoSuchClass, PulledOutOf, Pushed, Sailor, Seared, Splash, StairPassage, StickyEscape,
     Streak, Taste, TinLine, TinMeat, ToolLine, TrapWork, VomitLine, WontBeHeld,
 };
-pub use hero::{CantHide, GazeLine, HeroFound, Hiding, PowerLine}; // #monster (M7c H2)
+pub use hero::{CantHide, GazeLine, HeroFound, Hiding, PowerLine}; // #monster
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
 pub use monster_lines::MirrorSelf; // the mirror (M7a W1)
+pub use monster_lines::Wail; // what a hero near her death is told (M7c Y3)
 pub use monster_lines::{next_boulder, BarSound, BoulderPlug, GateStr, Muffled, PastBoulder};
 pub use monster_lines::{
     AdjPit, ChewDone, ChewTarget, DigDone, DigFail, DigTarget, Fumble, GraveFind, Swing,
@@ -68,7 +70,7 @@ pub use monster_lines::{
     AnimalNoise, ArtiLight, Burst, BurstSound, DoorSmash, Fading, GolemEnd, Growth, MealGift,
     MealSound, MonGender, MonHand, Near, Reflector, Shines, Welded, HALLU_SOUNDS,
 };
-pub use monster_lines::{ArmorDust, Lapidify, RiderRise, SafeCmd, Squeeze};
+pub use monster_lines::{ArmorDust, Bumped, Lapidify, RiderRise, SafeCmd, Squeeze};
 pub use monster_lines::{AskName, BranchWay, DungeonSpan, EntranceAt, HereMark, LevelPlace};
 pub use monster_lines::{
     Awakes, Crash, DontFall, EdgeWay, FootUnder, HeldIn, MonFoot, PitFall, Rumbling, WebWay,
@@ -76,7 +78,7 @@ pub use monster_lines::{
 pub use monster_lines::{BackUp, DipInto, DrinkFrom, SinkLine, Tap}; // sinks (F1)
 pub use monster_lines::{BearMisses, Gush, Homesick, Lethargy}; // the traps (T1)
 pub use monster_lines::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
-pub use monster_lines::{BodySize, StatusFigures, StatusNote}; // the status lines (M7c L1)
+pub use monster_lines::{BodySize, StatusFigures, StatusNote}; // the status lines
 pub use monster_lines::{BoulderPlugs, FloorLine, LiquidLine, WaterPlace, ZapLine};
 pub use monster_lines::{
     BoxVerb, CantUntrap, ChestLine, Disarmed, DoorHands, Forcing, GasLook, LetGoBy, LockAct,
@@ -89,7 +91,7 @@ pub use monster_lines::{CrashOn, DipGlow, PotionLine, PotionOnMon}; // potions (
 pub use monster_lines::{DeadJim, FoundOut, StatueHealth, SteSound, SteWords, TipLine};
 pub use monster_lines::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
 pub use monster_lines::{DipLine, FountainLine}; // fountains (F1)
-pub use monster_lines::{DismountLine, KickSteed, MountLine, SaddleLine}; // riding (M7c S1)
+pub use monster_lines::{DismountLine, KickSteed, MountLine, SaddleLine}; // riding
 pub use monster_lines::{DoorChange, Draft, Hearing, InLava, Locks, Sense, Stop};
 pub use monster_lines::{DoorLoss, Escape, Healed, MuseSound, ZhituLine};
 pub use monster_lines::{DoorMagic, Fleshier, LitField, Revealed, Shatters}; // zaps (M7a W1)
@@ -111,7 +113,7 @@ pub use monster_lines::{MonLeavesBy, SurfaceBy, TeleLack};
 pub use monster_lines::{MonSelfTouch, SelfTouch, Warmth};
 pub use monster_lines::{OverviewFeatures, OverviewNote, OverviewWay}; // the overview (V1)
 pub use monster_lines::{PlayMode, Riff, ShakenPlace, Topples}; // music (U1)
-pub use monster_lines::{Plucks, RiderLine, SaddleGlow}; // a rider (M7c S1)
+pub use monster_lines::{Plucks, RiderLine, SaddleGlow}; // a rider
 pub use monster_lines::{SitLine, ThroneLine}; // sitting (F2)
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId};

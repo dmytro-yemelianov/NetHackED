@@ -43,7 +43,7 @@ type Stop = (&'static str, usize, &'static str, &'static str);
 
 const STOPS: [Stop; 2] = [
     ("sink-drink-2", 2, "C made 1 draws", "M8: can_make_bones"),
-    ("sink-ring", 0, "dosinkring do.c:649", "M7: dosinkring"),
+    ("sink-ring", 0, "dosinkring do.c:649", "M8: dosinkring"),
 ];
 
 #[test]

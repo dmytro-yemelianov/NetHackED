@@ -7,6 +7,7 @@ use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::mondata::ceiling_hider;
 use nethacked_data::MonsterSize;
+use nethacked_i18n::monnam::y_monnam;
 use nethacked_i18n::{LiquidLine, Messages};
 use nethacked_types::{AttackType, TrapType};
 
@@ -176,7 +177,10 @@ impl SimulationWorld {
             return None;
         }
         let here = self.hero_coord();
-        // not modelled: an unskilled rider's line (M7)
+        if let Some(steed) = self.unskilled_rider() {
+            let steed = y_monnam(&self.monster_view(steed), self.locale);
+            return Some(Messages::rider_cant_reach(&steed, self.locale));
+        }
         // if there's a hole here, any objects here clearly aren't at the
         // bottom, so only check for pits
         Some(if self.uteetering_at_seen_pit(here) {

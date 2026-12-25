@@ -71,10 +71,8 @@ impl SimulationWorld {
         if a.obj.how_lost != HowLost::None && a.obj.how_lost != b.obj.how_lost {
             return false;
         }
-        // not modelled: globs of one kind always merge, by obj_absorb (M7);
-        // until then they lie apart
         if is_pudding(otyp) {
-            return false;
+            return true; // C obj->globby
         }
         self.same_state(otmp, obj, otyp) && self.same_rest(otmp, obj, otyp, split)
     }
@@ -145,8 +143,8 @@ impl SimulationWorld {
             return false;
         }
         // some additional information is always incompatible
-        // not modelled: omid, the ghost of a pet's corpse (M7)
-        if a.saved_monster_traits.is_some() || b.saved_monster_traits.is_some() {
+        let tells = |i: &ItemRecord| i.saved_monster_traits.is_some() || i.obj.omid.is_some();
+        if tells(a) || tells(b) {
             return false;
         }
         // not modelled: omailcmd and the scroll of mail's two kinds (the
@@ -226,19 +224,25 @@ impl SimulationWorld {
     fn merge_into(&mut self, otmp: ItemId, obj: ItemId, events: &mut Vec<GameEvent>) {
         let part = self.arena.items[obj].clone();
         let invent = ItemLocation::CarriedBy(self.player_id);
+        let globby = is_pudding(self.otyp(otmp));
         let stack = &mut self.arena.items[otmp];
         let (q, n) = (i64::from(stack.quantity), i64::from(part.quantity));
-        // Approximate age: the mean by quantity; not while lit
-        if !part.obj.lamplit {
+        // Approximate age: the mean by quantity; not while lit. Of globs, of
+        // which there is always one, obj_absorb makes age and weight.
+        if !part.obj.lamplit && !globby {
             stack.obj.age = (stack.obj.age * q + part.obj.age * n) / (q + n);
             let aged = i64::from(stack.corpse_age) * q + i64::from(part.corpse_age) * n;
             stack.corpse_age = (aged / (q + n)) as u32;
         }
-        stack.quantity += part.quantity;
+        if !globby {
+            stack.quantity += part.quantity;
+        }
         if stack.class == ItemClass::Coin {
             stack.obj.bknown = false;
         }
-        self.set_own_weight(otmp);
+        if !globby {
+            self.set_own_weight(otmp);
+        }
         if let Some(name) = part.obj.oname.as_deref() {
             if self.arena.items[otmp].obj.oname.is_none() {
                 self.oname(otmp, name);
@@ -258,7 +262,13 @@ impl SimulationWorld {
         if carried {
             self.merge_worn(otmp, obj);
         }
-        // not modelled: pudding_merge_message, obj_absorb (M7)
+        // handle puddings a bit differently; absorption frees the other object
+        if globby {
+            self.arena.set_location(obj, ItemLocation::Limbo); // obj_extract_self
+            self.pudding_merge_message(otmp, obj, events);
+            self.obj_absorb(otmp, obj, events);
+            return;
+        }
         let thrown = |how| how == HowLost::Thrown;
         if discovered
             && carried

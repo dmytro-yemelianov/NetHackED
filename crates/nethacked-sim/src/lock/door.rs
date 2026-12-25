@@ -64,9 +64,11 @@ impl SimulationWorld {
         }
         if self.hero_moves_at_random() {
             let (x, y) = self.confdir().delta();
+            self.plight.set_udir(x as i32, y as i32, 0);
             return Some((x as i32, y as i32));
         }
         let (dx, dy) = (at.x as i32 - here.x as i32, at.y as i32 - here.y as i32);
+        self.plight.set_udir(dx, dy, 0);
         Some((dx, dy))
     }
 
@@ -76,7 +78,6 @@ impl SimulationWorld {
     }
 
     /// The `#open` command, C `doopen()`, toward `target`.
-    // not modelled: doloot, for the hero's own square (M7)
     // C: lock.c doopen_indir
     pub(crate) fn handle_open_door(&mut self, target: Coord) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -93,7 +94,12 @@ impl SimulationWorld {
             return events;
         };
         let shut = crate::throw::flight::closed_door(self.level.get_tile(here));
-        if (at != here || shut) && self.doopen_indir(at, &mut events) {
+        if at == here && !shut {
+            // open at yourself: switch to loot
+            self.doloot(&mut events);
+            return events;
+        }
+        if self.doopen_indir(at, &mut events) {
             self.scheduler.hero_act(NORMAL_SPEED);
         }
         events

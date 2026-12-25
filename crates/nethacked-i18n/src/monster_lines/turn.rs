@@ -421,14 +421,13 @@ impl Messages {
     }
 
     /// C `mon_yells` (monmove.c:110-114): "shakes %s head" for a monster
-    /// without limbs, else "waves %s arms" (`mhis`, `mbodypart`).
-    // not modelled: mbodypart, a monster's own head and arms, such as a
-    // blob's "cerebral area" (polyself.c:1983) (M7)
-    pub fn angry_gesture(nolimbs: bool, his: Sex, locale: Locale) -> String {
+    /// without limbs, else "waves %s arms" (`mhis`; `part` is `mbodypart`'s
+    /// head or arm).
+    pub fn angry_gesture(nolimbs: bool, his: Sex, part: &str, locale: Locale) -> String {
         let his = his.his(locale);
         match (locale, nolimbs) {
-            (Locale::En, true) => format!("shakes {his} head"),
-            (Locale::En, false) => format!("waves {his} arms"),
+            (Locale::En, true) => format!("shakes {his} {part}"),
+            (Locale::En, false) => format!("waves {his} {}", crate::makeplural(part)),
             (Locale::Uk, true) => "хитає головою".to_string(),
             (Locale::Uk, false) => "махає руками".to_string(),
         }

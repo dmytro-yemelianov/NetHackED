@@ -26,10 +26,13 @@ impl SimulationWorld {
         };
         let oldprop = self.oldprop(uarmf, WornMask::W_ARMF);
         match self.otyp(uarmf) {
-            // not modelled: gw.wasinwater, by which boots that lifted her out of
-            // the water while she put them on become known (M7)
-            Some(K::WATER_WALKING_BOOTS) if self.plight.uinwater => {
-                self.spoteffects_here(true, events);
+            Some(K::WATER_WALKING_BOOTS) => {
+                if self.plight.uinwater {
+                    self.spoteffects_here(true, events);
+                }
+                if std::mem::take(&mut self.worn.takeoff.wasinwater) && !self.plight.uinwater {
+                    self.makeknown(K::WATER_WALKING_BOOTS);
+                }
             }
             Some(K::SPEED_BOOTS) => {
                 let hfast = self.uprop(Prop::Fast).intrinsic;
@@ -391,9 +394,9 @@ impl SimulationWorld {
             return;
         }
         let w = self.uprop(Prop::Displaced);
-        // not modelled: Detect_monsters and Unblind_telepat sight (M7)
         let sees = (!self.blind() && !self.plight.uswallow && !self.invisible())
             || self.unblind_telepat()
+            || self.detect_monsters()
             || (self.blind_telepat() && self.blind());
         if oldprop == 0 && w.intrinsic == 0 && w.blocked == 0 && sees {
             if let Some(obj) = obj {

@@ -65,8 +65,6 @@ impl SimulationWorld {
 
     /// The start of `picklock`: the box is under her, or the door before her
     /// has a lock to turn.
-    // not modelled: a hero who came back to the door from another side, whose
-    // last direction (`u.dx`, `u.dy`) C reads and the engine does not keep (M7)
     // C: lock.c picklock
     fn lock_still_there(&mut self, events: &mut Vec<GameEvent>) -> bool {
         let here = self.hero_coord();
@@ -74,7 +72,8 @@ impl SimulationWorld {
             let item = self.arena.items.get(b);
             return item.is_some_and(|i| i.location == ItemLocation::Floor(here));
         }
-        let Some(at) = self.carry.xlock.door.filter(|d| here.is_adjacent(*d)) else {
+        let ahead = self.plight.ahead_of(here);
+        let Some(at) = self.carry.xlock.door.filter(|d| ahead == Some(*d)) else {
             return false; // you moved
         };
         let Tile::Door { state, trapped } = *self.level.get_tile(at) else {

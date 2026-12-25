@@ -17,7 +17,7 @@ impl SimulationWorld {
     /// and empty doorways passable diagonally. Monsters use the same rule
     /// (`mfndpos`, mon.c:2250-2257: a door with any `doormask` bit but
     /// `D_BROKEN` blocks; a `D_NODOOR` doorway has none and a closed one is
-    /// impassable anyway). Not modelled: `Passes_walls`, the Rogue level.
+    /// impassable anyway).
     pub(crate) fn diagonal_door_block_between(
         &self,
         from: Coord,
@@ -94,8 +94,6 @@ impl SimulationWorld {
     /// other is attacked ([`Self::do_attack`]) if she knows it is there or it
     /// hides under something or in water. Under a ceiling hider she does not
     /// know of she walks on ([`Self::walks_under`]).
-    // not modelled: a displacer beast that swaps places with the hero
-    // instead, `goodpos` (M7)
     // C: hack.c domove_attackmon_at, domove_swap_with_pet
     pub(crate) fn move_into_actor(
         &mut self,
@@ -116,6 +114,10 @@ impl SimulationWorld {
         if self.walks_under(target_id, safe) {
             self.unmap_invisible(to);
             return self.rooted_or_onto_tile(from, to, move_cost);
+        }
+        if self.displaces_hero(target_id, from, to) {
+            self.swapped_by_monster(target_id, (from, to), move_cost, &mut events);
+            return events;
         }
         if safe && !self.blade_wants(target_id) {
             if self.bump_safemon(target_id, to, &mut events) {
@@ -226,6 +228,17 @@ impl SimulationWorld {
             self.nomul();
             return None;
         }
+        self.drag_and_regions(to, move_cost, events)
+    }
+
+    /// `domove_core`: the ball she drags or a region may hold her.
+    // C: part of hack.c domove_core
+    pub(super) fn drag_and_regions(
+        &mut self,
+        to: Coord,
+        move_cost: u32,
+        events: &mut Vec<GameEvent>,
+    ) -> Option<Dragged> {
         let Some(dragged) = self.drag_along(to, events) else {
             self.scheduler.hero_act(move_cost);
             return None;

@@ -50,8 +50,6 @@ impl SimulationWorld {
     /// The hero steps from `from` onto the free square `to` (C `domove`
     /// after `test_move`): engravings, traps and the shop door; it takes a
     /// move.
-    // not modelled: a displacer beast that swaps places with the hero, with
-    // `minliquid` and `mintrap` (M7)
     // C: hack.c domove_core
     pub(crate) fn step_hero_onto(
         &mut self,

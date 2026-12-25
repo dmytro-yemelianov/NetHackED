@@ -54,6 +54,7 @@ impl SimulationWorld {
         due_to_death: bool,
         events: &mut Vec<GameEvent>,
     ) {
+        let at = self.arena.actors[mon].coord;
         if self.arena.actors[mon].mon.mleashed {
             self.m_unleash(mon, false, events);
         }
@@ -70,8 +71,11 @@ impl SimulationWorld {
         if due_to_death {
             if self.is_nemesis(mon) {
                 self.nemdead(events);
+                self.nemesis_stinks(at, events);
             }
-            // not modelled: leaddead, which the engine does in xkilled (M7)
+            if self.is_quest_leader(self.arena.actors[mon].mon.m_id) {
+                self.quest_state.killed_leader = true; // C leaddead
+            }
             self.relobj(mon, 1, false, events);
         }
         if self.arena.actors[mon].mon.m_id == self.attack.stealmid {

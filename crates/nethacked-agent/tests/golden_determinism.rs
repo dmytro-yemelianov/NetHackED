@@ -422,10 +422,13 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // fights with its attacks (`hmonas`, uhitm.c) and hits at its level (`find_roll_to_hit`; `abon`,
 // weapon.c); the Valkyrie's also with the shade her spear passes through (`shade_miss`, uhitm.c).
 // Without the form's blows and level and the shade's line, the old values pass.
+// M7c Y3: all three move with what a nemesis says who comes to the hero (quest.c nemesis_speaks: the
+// Dark One, Thoth Amon, Ashikaga Takauji, Scorpius). With `nemesis_speaks` left out of `quest_talk`,
+// the old values pass.
 const EXPECTED_COMBAT: [u64; 3] = [
-    16_809_487_519_112_269_593,
-    14_856_194_350_710_616_074,
-    13_645_124_368_558_677_641,
+    1_617_833_127_869_490_031,
+    9_702_590_495_705_280_785,
+    18_184_113_824_736_476_904,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

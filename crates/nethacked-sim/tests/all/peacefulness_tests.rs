@@ -719,6 +719,8 @@ fn test_moving_into_peaceful_leader_does_not_attack() {
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
         p.coord = adj;
     }
+    // the leader has nothing against her, and does not send her away
+    sim.quest_state.progress = nethacked_core::QuestProgress::Assigned;
     let record = sim.alignment_record;
     let hp = sim.arena.actors.get(leader_id).unwrap().hp;
     for _ in 0..10 {

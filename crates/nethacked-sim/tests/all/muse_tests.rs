@@ -127,9 +127,6 @@ const OFFENSIVE: [&str; 5] = [
     "muse-earth-helm",
 ];
 
-/// What other lanes fill: the boulders a scroll of earth drops (M7).
-const OFFENSE_STUBS: [&str; 2] = ["drop_boulder_on_monster", "drop_boulder_on_player"];
-
 /// C's `MUSE_*` of an offensive item (muse.c:1272-1289): the trace keeps
 /// the item, and each kind has one.
 fn offense_of(kind: Option<K>) -> i32 {
@@ -195,23 +192,16 @@ fn use_offensive(w: &mut SimulationWorld, args: &CallArgs) -> CallOutcome {
 #[test]
 fn every_recorded_find_offensive_agrees() {
     let r = replay::replay_with("find_offensive", &OFFENSIVE, find_offensive);
-    r.agrees_but_for(&OFFENSE_STUBS);
+    r.agrees_but_for(&[]);
 }
 
-/// Every `use_offensive` agrees, enters a stub of another card, or throws
-/// a potion that hits the hero: M1's `m_throw` has no `potionhit` (M7), whose
-/// first draw is `bottlename`'s.
+/// Every `use_offensive` agrees.
 #[test]
 fn every_recorded_use_offensive_agrees() {
     for trace in OFFENSIVE {
         LEARNT.with(|l| l.borrow_mut().clear());
         let r = replay::replay_with("use_offensive", &[trace], use_offensive);
-        let potionhit = |d: &String| d.contains("C: rn2([7])=1 at bottlename potion.c");
-        assert!(r.differed.iter().all(potionhit), "{:?}", r.differed);
-        let held = r.held_back.keys();
-        assert!(held
-            .into_iter()
-            .all(|s| OFFENSE_STUBS.contains(&s.as_str())));
+        r.agrees_but_for(&[]);
     }
 }
 

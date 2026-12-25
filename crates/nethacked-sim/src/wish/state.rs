@@ -11,6 +11,7 @@ use nethacked_types::{Buc, ItemClass, ONAME_WISH};
 use super::make::Making;
 use super::TinContents;
 use crate::mkobj::species::{Mndx, TinForce};
+use crate::object_timers::{ObjectTimerKind, ObjectTimerTarget};
 use crate::were::counter_were;
 use crate::world::SimulationWorld;
 
@@ -124,8 +125,7 @@ impl SimulationWorld {
         }
     }
 
-    /// Not modelled: the timer of a corpse that rises as a zombie
-    /// (`ZOMBIFY_MON`, M7).
+    /// The corpse, which may be on its way to rise as a zombie.
     // C: objnam.c readobjnam
     fn wished_corpse(&mut self, w: &Making, mut mndx: Mndx, common: bool) {
         if common && !self.mv_no_corpse(mndx) {
@@ -139,7 +139,10 @@ impl SimulationWorld {
         }
         let zombie = crate::monmove::aggress::zombie_form(&self.ruleset.monsters[mndx]);
         if w.d.zombify && zombie.is_some() {
-            let _when = self.rn1(5, 10);
+            let when = self.rn1(5, 10) as u64;
+            let body = ObjectTimerTarget::Active(w.otmp);
+            self.start_object_timer(body, ObjectTimerKind::ZombifyMon, when)
+                .expect("a wished corpse's deadline fits the world clock");
         }
     }
 

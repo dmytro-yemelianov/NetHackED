@@ -45,7 +45,6 @@ impl Messages {
     }
 
     /// `seffect_identify` (read.c:2096): the scroll was all the hero had.
-    // not modelled: the spell's line, without " else" (M7)
     pub fn nothing_else_to_identify(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "You're not carrying anything else to be identified.",
@@ -91,7 +90,7 @@ impl Messages {
 
     /// `doaltarobj` (do.c:380): "There is an amber flash as a dagger hits the
     /// altar." `what` is the `doname`.
-    // not modelled: hcolor, another color for a hallucinating hero (M7)
+    // not modelled: hcolor, another color for a hallucinating hero (M8)
     pub fn altar_flash(blessed: bool, what: &str, plural: bool, locale: Locale) -> String {
         match locale {
             Locale::En => {

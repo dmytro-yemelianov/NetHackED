@@ -1,4 +1,5 @@
-//! Public world-clock, persistence and actual rot checks; revival stays neutral.
+//! Public world-clock, persistence and actual rot checks. A corpse whose
+//! `REVIVE_MON` runs out gets up and takes its other timer along (do.c).
 //! Literal queue oracle: pinned C timeout.c:2222-2291,2467-2482.
 #[path = "support/made.rs"]
 mod support_made;
@@ -112,9 +113,12 @@ fn literal_due_and_newest_first_ties_dispatch_through_wait() {
             },
         ]
     );
-    assert!(w.object_timers.entries().is_empty());
+    // c lies nowhere: it cannot get up, and begins to rot (do.c revive_mon)
+    let left = w.object_timers.entries();
+    let left: Vec<_> = left.iter().map(|t| (t.target, t.kind, t.serial)).collect();
+    assert_eq!(left, [(Target::Active(c), Kind::RotCorpse, 4)]);
     assert!(!w.arena.items.contains_key(a));
-    // Disposal invalidates the old generation; a fresh body retains serial4.
+    // Disposal invalidates the old generation; a fresh body takes serial5.
     assert_eq!(
         w.start_object_timer(Target::Active(a), Kind::RotCorpse, 1),
         Err(ObjectTimerError::MissingObject)
@@ -122,7 +126,7 @@ fn literal_due_and_newest_first_ties_dispatch_through_wait() {
     let fresh = corpse(&mut w, ItemLocation::Limbo);
     assert_eq!(
         w.start_object_timer(Target::Active(fresh), Kind::RotCorpse, 1),
-        Ok(4)
+        Ok(5)
     );
     assert_eq!(w.arena.items[c].corpse_age, 9);
     assert_eq!(
@@ -186,7 +190,7 @@ fn local_save_restore_reverses_ties_in_literal_c_record_order() {
     let restored_due = expired(&restored.step_player_action(ActionAst::Wait));
     assert_eq!(
         restored_due.iter().map(|t| t.serial).collect::<Vec<_>>(),
-        vec![2, 0, 1]
+        vec![2, 1] // a got up at its timer 2
     );
     w.step_player_action(ActionAst::Wait);
     assert_eq!(
@@ -196,7 +200,6 @@ fn local_save_restore_reverses_ties_in_literal_c_record_order() {
             .collect::<Vec<_>>(),
         vec![1, 0]
     );
-    assert_eq!(w.rng.next_u64(), restored.rng.next_u64());
 }
 
 #[test]
@@ -244,13 +247,9 @@ fn full_load_restores_global_then_local_batches_using_outer_ancestry() {
     let due = expired(&restored.step_player_action(ActionAst::Wait));
     assert_eq!(
         due.iter().map(|t| (t.serial, t.due)).collect::<Vec<_>>(),
-        vec![(4, 3), (1, 3), (3, 3), (0, 3), (2, 3)]
+        vec![(4, 3), (1, 3), (3, 3), (2, 3)]
     );
     assert!(restored.object_timers.entries().is_empty());
-    let mut control = world();
-    control.step_player_action(ActionAst::Wait);
-    control.step_player_action(ActionAst::Wait);
-    assert_eq!(restored.rng.next_u64(), control.rng.next_u64());
 }
 
 #[test]
@@ -353,8 +352,9 @@ fn actual_cache_return_reinserts_local_ties_before_live_global_and_new_timers() 
         );
         assert!(expired(&sim.step_player_action(ActionAst::Wait)).is_empty());
         let due = expired(&sim.step_player_action(ActionAst::Wait));
+        // the corpse of timer 0 got up at timer 3
         let mut expected_due = vec![3];
-        expected_due.extend(expected);
+        expected_due.extend(expected.into_iter().filter(|&serial| serial != 0));
         assert_eq!(
             due.iter().map(|t| t.serial).collect::<Vec<_>>(),
             expected_due

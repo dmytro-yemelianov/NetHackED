@@ -64,8 +64,7 @@ impl SimulationWorld {
     /// C `Has_contents(obj) && !SchroedingersBox(obj)`.
     // C: obj.h SchroedingersBox
     fn has_real_contents(&self, obj: ItemId) -> bool {
-        let cat = self.otyp(obj) == Some(K::LARGE_BOX) && self.arena.items[obj].enchantment == 1;
-        self.has_contents(obj) && !cat
+        self.has_contents(obj) && !self.is_schroedingers_box(obj)
     }
 
     /// `obj`, or the first object in it, of the class.
@@ -172,7 +171,11 @@ impl SimulationWorld {
     // C: display.c map_object
     pub(super) fn map_found(&mut self, at: Coord, obj: ItemId, map: &mut Mapping) {
         let (here, generic) = (self.hero_coord(), self.map_glyph_of(obj).1);
-        if generic && self.cansee(at) && !self.hallucination() && is_near(here, at) {
+        if generic
+            && self.cansee(at)
+            && !self.hallucination()
+            && is_near(here, at, self.plight.xray_range)
+        {
             self.observe_object(obj);
         }
         if self.level.flags.hero_memory {

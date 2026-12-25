@@ -24,7 +24,7 @@ pub enum TurnStage {
     /// mon.c `movemon`: the monsters of its pass that have not moved, and
     /// its `somebody_can_move`.
     // not modelled: the rest of the asking monster's own `dochug`, which
-    // runs before the answer (M7c)
+    // runs before the answer: `mattacku` would need its frames kept (M8)
     Monsters { left: Vec<ActorId>, can_move: bool },
     /// do_wear.c `glibr`: what has still to slide off, then `nh_timeout`.
     Slips { rest: Slips, wtcap: EncumbranceTier },
@@ -93,7 +93,7 @@ impl SimulationWorld {
             return false;
         }
         if let Some(r) = self.monster_resume() {
-            r.umoved = moved;
+            (r.umoved, r.owed) = (moved, owed);
         } else if let Some(r) = &mut self.moveloop.turn_rest {
             (r.moved, r.owed) = (moved, owed);
         }

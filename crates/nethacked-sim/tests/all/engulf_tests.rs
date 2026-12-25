@@ -89,8 +89,8 @@ pub(crate) fn known_gap(d: &CallDiff) -> Option<&'static str> {
         // the traces are played in wizard mode, whose done() asks "Die?"
         return Some("the wizard mode's `Die?` answered no (end.c:1112): C's hero lives on, the engine's game ends (F188, later M8)");
     }
-    if any("catches light!") || texts.iter().all(|t| t.starts_with("hero pack[")) {
-        return Some("ignite_items, the lamp a fiery gaze lights (M7), and its timer");
+    if any("Your oil lamp catches light!") {
+        return Some("the trace does not say that she knows an oil lamp by its name; the engine's hero sees a lamp (M8)");
     }
     None
 }

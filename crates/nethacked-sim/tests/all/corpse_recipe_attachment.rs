@@ -212,7 +212,7 @@ fn ice_children_start_then_cancel_and_next_live_timer_retains_literal_counter() 
 }
 
 #[test]
-fn nested_frozen_attachment_cancels_and_unsupported_rider_installs_nothing() {
+fn nested_frozen_attachment_cancels() {
     let mut world = world();
     let player = world.player_id;
     let ice = world.arena.spawn_item(
@@ -233,19 +233,6 @@ fn nested_frozen_attachment_cancels_and_unsupported_rider_installs_nothing() {
         .unwrap();
     assert!(world.object_timers.entries().is_empty());
     assert_eq!(world.arena.items_in_container(sack).len(), 1);
-    let unsupported = GeneratedItem {
-        item: world
-            .ruleset
-            .create_corpse_record("Death", ItemLocation::Limbo)
-            .unwrap(),
-        contents: vec![],
-        corpse_timeout: Some(Recipe::UnsupportedRider),
-        corpse_timer_operations: Vec::new(),
-    };
-    world
-        .attach_generated_item(unsupported, ItemLocation::Limbo)
-        .unwrap();
-    assert!(world.object_timers.entries().is_empty());
     install_corpse(&mut world, ItemLocation::Limbo, 50);
     assert_eq!(world.object_timers.entries()[0].serial, 1);
 }

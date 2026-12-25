@@ -3,9 +3,12 @@
 //! `newuexp`; levels are in `experience.rs`), over the role/race tables
 //! extracted from `src/role.c`.
 
+use std::collections::BTreeSet;
+
 use nethacked_arena::ActorRecord;
 use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::roles::{race_stats, role_stats, RaceStats, RoleStats};
+use nethacked_data::MonsterSpeciesId;
 use nethacked_types::{AttackType, DamageType};
 use serde::{Deserialize, Serialize};
 
@@ -86,6 +89,22 @@ pub struct HeroProgress {
     /// [`SimulationWorld::player_gold`] here: she just picked gold up.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub purse_picked: bool,
+    /// C `gw.wailmsg`: the turn she was last told that she is near death.
+    #[serde(default, skip_serializing_if = "never")]
+    pub wailmsg: u64,
+    /// C `u.ulevelpeak`: really the highest level reached; it never goes down.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub level_peak: u32,
+    /// C `u.ucleansed`: the turn a priest last cleansed her.
+    #[serde(default, skip_serializing_if = "never")]
+    pub ucleansed: u64,
+    /// C `svm.mvitals[].photographed`: the kinds she has photographed.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub photographed: BTreeSet<MonsterSpeciesId>,
+}
+
+fn never(turn: &u64) -> bool {
+    *turn == 0
 }
 
 fn is_zero_i32(n: &i32) -> bool {
@@ -131,6 +150,10 @@ impl Default for HeroProgress {
             uhitinc: 0,
             udaminc: 0,
             purse_picked: false,
+            wailmsg: 0,
+            level_peak: 0,
+            ucleansed: 0,
+            photographed: BTreeSet::new(),
         }
     }
 }
@@ -286,9 +309,20 @@ impl SimulationWorld {
         nk: u32,
         events: &mut Vec<GameEvent>,
     ) {
-        let rs = std::sync::Arc::clone(&self.ruleset);
-        let Some(def) = rs.monster_for_actor(victim) else {
+        if self.ruleset.monster_for_actor(victim).is_none() {
             return;
+        }
+        let tmp = self.experience_of(victim, nk);
+        crate::end::more_experienced(&mut self.progress, tmp, 0);
+        self.newexplevel(events); // will decide if you go up
+    }
+
+    /// C `experience(mtmp, nk)`: what the hero learns from `victim`, of
+    /// whose kind she has killed `nk`.
+    // C: exper.c experience
+    pub(crate) fn experience_of(&self, victim: &ActorRecord, nk: u32) -> u64 {
+        let Some(def) = self.ruleset.monster_for_actor(victim) else {
+            return 0;
         };
         let exp = experience(
             victim.level,
@@ -308,8 +342,7 @@ impl SimulationWorld {
         if victim.mon.mrevived || victim.mon.mcloned {
             tmp = repeated_kill(tmp, nk);
         }
-        crate::end::more_experienced(&mut self.progress, tmp, 0);
-        self.newexplevel(events); // will decide if you go up
+        tmp
     }
 
     /// C `Amphibious`: magical breathing from any source, or an amphibious

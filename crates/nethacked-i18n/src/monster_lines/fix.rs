@@ -62,7 +62,32 @@ fn revived(mon: &MonsterView, chewed: bool, locale: Locale) -> String {
     }
 }
 
+/// What the hero sees of the monster a displacer's corpse puts out of its way
+/// (C `revive_mon`, do.c:2267).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Bumped {
+    /// She sees it no more.
+    Vanishes,
+    /// She did not see it before.
+    Appears,
+    /// She sees it in another place.
+    Teleports,
+}
+
 impl Messages {
+    /// C `revive_mon` (do.c:2267): "The newt vanishes."
+    pub fn bumped_by_corpse(who: &str, how: Bumped, locale: Locale) -> String {
+        let does = match (locale, how) {
+            (Locale::En, Bumped::Vanishes) => "vanishes",
+            (Locale::En, Bumped::Appears) => "appears",
+            (Locale::En, Bumped::Teleports) => "teleports",
+            (Locale::Uk, Bumped::Vanishes) => "зникає",
+            (Locale::Uk, Bumped::Appears) => "з'являється",
+            (Locale::Uk, Bumped::Teleports) => "телепортується",
+        };
+        format!("{who} {does}.")
+    }
+
     /// C `revive_corpse` (do.c:2131, 2173): the adjective of a corpse that
     /// was eaten from.
     pub fn bite_covered(locale: Locale) -> &'static str {

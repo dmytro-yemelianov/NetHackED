@@ -98,8 +98,7 @@ impl SimulationWorld {
 
     /// `domonnoise`'s switch: what `mon` does for `msound`; `None` for a chat that takes no
     /// time (C `ECMD_OK`).
-    // not modelled: doconsult, the Oracle's consultation, which takes no time here (M8);
-    // quest_chat, the words of the quest's leader, nemesis and guardians (M8)
+    // not modelled: doconsult, the Oracle's consultation, which takes no time here (M8)
     // C: sounds.c domonnoise
     fn noise_reply(&mut self, mon: ActorId, msound: Ms, ev: &mut Vec<GameEvent>) -> Option<Reply> {
         use MonDoes as D;
@@ -113,7 +112,10 @@ impl SimulationWorld {
                 self.priest_talk(mon, ev);
                 Reply::Nothing
             }
-            Ms::Leader | Ms::Nemesis | Ms::Guardian => Reply::Nothing,
+            Ms::Leader | Ms::Nemesis | Ms::Guardian => {
+                self.quest_chat(mon, ev);
+                Reply::Nothing
+            }
             Ms::Sell => self.sell_speech(mon, ev),
             Ms::Vampire => self.vampire_speech(mon),
             Ms::Were => self.were_noise(mon, ev),

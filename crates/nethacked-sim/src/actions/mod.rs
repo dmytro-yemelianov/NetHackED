@@ -3,6 +3,7 @@
 mod apply;
 mod burden;
 mod dispatch;
+mod displaced;
 pub mod doors;
 mod drop;
 pub mod engrave;

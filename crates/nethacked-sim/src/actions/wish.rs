@@ -272,7 +272,7 @@ impl SimulationWorld {
     /// C `djinni_from_bottle(obj)`: a djinni comes out of the lamp `obj` and
     /// grants a wish, is peaceful, leaves or attacks, by a draw and by the
     /// lamp's curse. A wish leaves its question pending, for `giver`. Not
-    /// modelled: a hallucinating hero's name for him (`a_monnam`, M7).
+    /// modelled: a hallucinating hero's name for him (`a_monnam`, M8).
     // C: potion.c djinni_from_bottle
     pub(crate) fn djinni_from_bottle(
         &mut self,

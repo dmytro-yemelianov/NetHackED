@@ -227,7 +227,7 @@ fn back_on_the_ground_she_is_told_where() {
     let was_moat = false;
     for (tile, line) in [
         (Tile::Room, "You are back on solid ground."),
-        (Tile::Ice { was_moat }, "You are back on ice."),
+        (Tile::Ice { was_moat }, "You are back on solid ice."),
         (Tile::drawbridge_of(true, 3), "You are back on a bridge."),
         (Tile::Stairs { up: true }, "You are back on the stairs."),
         (Tile::Air, "You are back in the air."),

@@ -70,7 +70,7 @@ impl SimulationWorld {
         if let Some(mtmp) = self.bhit_flashed(obj, events) {
             self.flash_hits_mon(mtmp, obj, events);
             if self.otyp(obj) == Some(K::EXPENSIVE_CAMERA) {
-                self.see_monster_closeup(mtmp, true);
+                self.see_monster_closeup(mtmp, true, events);
             }
         }
         // deferred until after flash_hits_mon()

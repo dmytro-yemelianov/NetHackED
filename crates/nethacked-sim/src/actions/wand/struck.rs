@@ -259,7 +259,7 @@ impl SimulationWorld {
             }
         }
         if boulder {
-            self.fracture_rock(obj);
+            self.fracture_rock(obj, events);
         }
         (1, learn_it)
     }
@@ -290,7 +290,7 @@ impl SimulationWorld {
             self.adjalign_now(-1);
         }
         self.arena.items[obj].enchantment = 0;
-        self.fracture_rock(obj);
+        self.fracture_rock(obj, events);
         true
     }
 
@@ -405,11 +405,5 @@ impl SimulationWorld {
         let def = traits.and_then(|t| self.ruleset.monster_for_actor(&t.actor));
         let was = def.and_then(|d| d.id.and_then(|id| self.species_index(id)));
         was.or_else(|| self.corpsenm(obj))
-    }
-
-    /// C `SchroedingersBox(obj)`.
-    // C: obj.h SchroedingersBox
-    pub(super) fn is_schroedingers_box(&self, obj: ItemId) -> bool {
-        self.otyp(obj) == Some(K::LARGE_BOX) && self.arena.items[obj].enchantment == 1
     }
 }

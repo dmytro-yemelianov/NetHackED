@@ -42,6 +42,11 @@ pub enum WildMiss {
         /// The hero is invisible too.
         invisible: bool,
     },
+    /// "reaches towards your distorted image.": a seducer, the hero under
+    /// water.
+    ReachesInWater,
+    /// "is fooled by water reflections and misses!".
+    FooledByWater,
     /// "strikes at your displaced image and misses you!".
     StrikesAtImage {
         /// The hero is invisible too.
@@ -389,6 +394,8 @@ fn wild_miss_en(who: &str, how: WildMiss) -> String {
         WildMiss::SpotBeside => format!("{who} attacks a spot beside you."),
         WildMiss::ThinAir => format!("{who} strikes at thin air!"),
         WildMiss::EmptyWater => format!("{who} strikes at empty water!"),
+        WildMiss::ReachesInWater => format!("{who} reaches towards your distorted image."),
+        WildMiss::FooledByWater => format!("{who} is fooled by water reflections and misses!"),
         WildMiss::SmilesAtImage {
             engagingly,
             invisible,
@@ -432,6 +439,10 @@ fn wild_miss_uk(who: &str, how: WildMiss) -> String {
         WildMiss::SpotBeside => format!("{who} атакує місце поруч із вами."),
         WildMiss::ThinAir => format!("{who} б'є в порожнечу!"),
         WildMiss::EmptyWater => format!("{who} б'є в порожню воду!"),
+        WildMiss::ReachesInWater => format!("{who} тягнеться до вашого спотвореного образу."),
+        WildMiss::FooledByWater => {
+            format!("{who} обманюється відблисками у воді й промахується!")
+        }
         WildMiss::SmilesAtImage {
             engagingly,
             invisible,

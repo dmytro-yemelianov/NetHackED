@@ -135,7 +135,7 @@ fn screen_description(w: &mut SimulationWorld, c: Coord) -> String {
     let Some(&cell) = screen.rows.get(c.y).and_then(|r| r.get(c.x)) else {
         return Messages::never_heard(w.locale).into();
     };
-    // the map has the true symbols (M7); the look has the glyph she sees
+    // the map has the true symbols (M8); the look has the glyph she sees
     let sees = w.hallucination().then(|| w.object_symbol_at(c)).flatten();
     let found = Explained::of(w, sees.unwrap_or(cell.ch), true);
     let detail = (found.found > 1 || found.need_to_look).then(|| lookat(w, c, cell));

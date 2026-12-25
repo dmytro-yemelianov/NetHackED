@@ -101,14 +101,16 @@ fn counts(how: EndHow) -> bool {
 }
 
 /// C `really_done`'s points: the sim's `u.urexp`, then after an escape or
-/// an ascension each carried valuable's count times its cost. (The
-/// artifacts' points come with artifacts, M7.)
+/// an ascension each carried valuable's count times its cost, and the points
+/// of the artifacts.
 pub(crate) fn final_points(w: &SimulationWorld, end: &GameEnd) -> i64 {
     if !counts(end.how) {
         return end.score;
     }
     let add = |sum: i64, v: Valuable| sum.saturating_add(v.count.saturating_mul(cost(w, v.typ)));
-    Valuables::of(w).sorted().into_iter().fold(end.score, add)
+    let score = Valuables::of(w).sorted().into_iter().fold(end.score, add);
+    let pack = w.invent();
+    score.saturating_add(w.artifact_points(&pack))
 }
 
 /// C `objnam.c GemStone`: a gem C names with " stone" after it. C tests
@@ -151,6 +153,39 @@ pub(crate) fn valuables_lines(w: &SimulationWorld, end: &GameEnd) -> Vec<String>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // C: end.c really_done and artifact_score: 5/2 of an artifact's price,
+    // also in a bag, for one who got out
+    #[test]
+    fn an_artifact_carried_out_is_worth_points() {
+        use nethacked_arena::ItemLocation;
+        let mut w = SimulationWorld::new_with_seed(1);
+        for id in w.invent() {
+            w.arena.items.remove(id);
+        }
+        let place = ItemLocation::CarriedBy(w.player_id);
+        let mut bell = nethacked_data::create_item_record(
+            K::BELL_OF_OPENING,
+            place,
+            nethacked_types::Buc::Uncursed,
+        );
+        bell.obj.dknown = true;
+        w.arena.spawn_item(bell);
+        let end = |how| GameEnd {
+            how,
+            killer: nethacked_sim::Killer::by("test"),
+            turn: 1,
+            depth: 1,
+            deepest: 1,
+            maxlvl: 1,
+            score: 100,
+            done_money: 0,
+        };
+        let price = cost(&w, K::BELL_OF_OPENING);
+        assert_eq!(price, 5000);
+        assert_eq!(final_points(&w, &end(EndHow::Escaped)), 100 + 12500);
+        assert_eq!(final_points(&w, &end(EndHow::Died)), 100);
+    }
 
     // C objnam.c GemStone: flint and the GEMSTONE gems other than the seven
     // with bare names; glass and gray stones are neither.

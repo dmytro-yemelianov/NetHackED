@@ -399,7 +399,7 @@ def allow_lists(entry):
             f"aligns: {pick_of(ALIGN_ALLOW, 'Alignment')} }}")
 
 
-def render_role_ids(roles, races):
+def render_role_ids(roles, races, monsters):
     """`RoleId` in C's `roles[]` order and each role's and race's `allow` mask."""
     ids = [role_variant(r) for r in roles]
     out = HEADER + "\n/// NetHack's player roles, in C's `roles[]` order.\n"
@@ -418,6 +418,17 @@ def render_role_ids(roles, races):
     out += "pub fn role_monster(role: RoleId) -> crate::monsters::MonsterSpeciesId {\n"
     out += "    use crate::monsters::MonsterSpeciesId as M;\n    match role {\n"
     out += "".join(f"        RoleId::{i} => M::{r['monster']},\n" for i, r in zip(ids, roles))
+    out += "    }\n}\n\n"
+    letters = {m["class"]: m["glyph"] for m in monsters}
+
+    def enemy(r, n):
+        kind = f"Some(M::{r[f'enemy{n}']})" if r.get(f"enemy{n}") else "None"
+        return f"({kind}, '{letters[r[f'enemy{n}_class']]}')"
+
+    out += "/// C `urole.enemy1num`, `enemy1sym` and `enemy2num`, `enemy2sym`: whom she meets on her quest.\n// C: role.c roles\n"
+    out += "pub fn quest_enemies(\n    role: RoleId,\n) -> [(Option<crate::monsters::MonsterSpeciesId>, char); 2] {\n"
+    out += "    use crate::monsters::MonsterSpeciesId as M;\n    match role {\n"
+    out += "".join(f"        RoleId::{i} => [{enemy(r, 1)}, {enemy(r, 2)}],\n" for i, r in zip(ids, roles))
     return out + "    }\n}\n"
 
 
@@ -1078,7 +1089,8 @@ def main():
         "monsters.rs": render_monsters(load("monsters.toml", "monster"), colors),
         "commands.rs": render_commands(load("commands.toml", "command"), load("directions.toml", "direction")),
         "roles.rs": render_roles(load("roles.toml", "role"), load("races.toml", "race")),
-        "role_ids.rs": render_role_ids(load("roles.toml", "role"), load("races.toml", "race")),
+        "role_ids.rs": render_role_ids(load("roles.toml", "role"), load("races.toml", "race"),
+                                         load("monsters.toml", "monster")),
         "pantheons.rs": render_pantheons(load("roles.toml", "role")),
         CORE_OUT / "quest_table.rs": render_quest_table(load("roles.toml", "role"), arts, load("monsters.toml", "monster")),
         "items.rs": render_items(load("objects.toml", "object"), load("artifacts.toml", "artifact"), colors,

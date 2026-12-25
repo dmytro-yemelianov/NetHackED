@@ -61,7 +61,7 @@ impl SimulationWorld {
         } else if already_blind && !self.blind() {
             changed = true;
             // not modelled: u.uroleplay.blind, "For the first time in your
-            // life, you can see!" (M8); the Eyes of the Overworld (M7)
+            // life, you can see!" (M8)
             say(events, Messages::blindf_on_sight(1, loc));
         }
         if changed {

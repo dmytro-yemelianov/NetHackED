@@ -69,7 +69,7 @@ pub(crate) fn reach_uk(what: &str) -> &'static str {
 }
 
 /// "water" or "lava" (C `hliquid`), as the subject of a line.
-// not modelled: hliquid's liquids of a hallucinating hero (M7)
+// not modelled: hliquid's liquids of a hallucinating hero (M8)
 fn liquid(lava: bool, locale: Locale) -> &'static str {
     match (locale, lava) {
         (Locale::En, true) => "lava",

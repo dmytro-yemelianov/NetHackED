@@ -48,12 +48,12 @@ fn mark_list(list: Option<&mut Value>) {
 /// The fields of an object the engine cannot hold: they are neither applied
 /// nor compared, and the report names them.
 pub const SKIPPED_OBJ_FIELDS: [&str; 3] = [
-    // C `globby` (a glob of pudding): no place; mon.c meatobj (G3), M7
+    // C `globby` (a glob of pudding): no place; mon.c meatobj (G3), M8
     "globby",
-    // C `usecount`: a spellbook's is loaded, not compared; no place for the rest, apply.c (M7)
+    // C `usecount`: a spellbook's is loaded, not compared; no place for the rest, apply.c (M8)
     "usecount",
     // C `timed`: `object_timers` holds the timers, but the trace has no expiry to
-    // start one with; mon.c meatcorpse (G3), revive timers (start_corpse_timeout's Riders, M7)
+    // start one with; mon.c meatcorpse (G3), revive timers (start_corpse_timeout's Riders, M8)
     "timed",
 ];
 

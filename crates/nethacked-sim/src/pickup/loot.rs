@@ -257,7 +257,6 @@ impl SimulationWorld {
     }
 
     /// C `use_container(&obj, held, more_containers)` up to its question.
-    // not modelled: observe_quantum_cat and its SchroedingersBox (M7)
     // C: pickup.c use_container
     fn use_container(
         &mut self,
@@ -292,13 +291,17 @@ impl SimulationWorld {
             }
             return Looted::Abort(true);
         }
+        let quantum_cat = self.is_schroedingers_box(obj);
+        if quantum_cat {
+            self.observe_quantum_cat(obj, true, true, events);
+        }
         let item = &self.arena.items[obj];
         let changed = item.is_bag_of_holding && item.buc.is_cursed() && self.has_contents(obj);
         let mut run = LootRun {
             container: obj,
             more,
             changed,
-            used: false,
+            used: quantum_cat,
             took,
             steps: Vec::new(),
         };

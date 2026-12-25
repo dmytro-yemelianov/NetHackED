@@ -176,12 +176,23 @@ impl SimulationWorld {
     /// holy and unholy water can burn like acid too.
     // C: potion.c peffect_acid
     pub(crate) fn peffect_acid(&mut self, buc: Buc, events: &mut Vec<GameEvent>) {
-        // not modelled: the damage and the exercise of the burn (M7)
         let (halluc, loc) = (self.hallucination(), self.locale);
         if self.acid_resistance() {
             say(events, Messages::acid_tastes(halluc, loc));
         } else {
             say(events, Messages::acid_burns(buc, loc));
+            let (n, sides) = match buc {
+                Buc::Blessed => (1, 4),
+                Buc::Uncursed => (1, 8),
+                Buc::Cursed => (2, 8),
+            };
+            let dmg = self.d(n, sides) as i32;
+            self.losehp(
+                maybe_half_phys(dmg, self.half_physical_damage()),
+                Killer::an("potion of acid"),
+                events,
+            );
+            self.exercise(Attr::Con, false, events);
         }
         if self.hero.afflictions.petrification.is_some() {
             self.fix_petrification(events);

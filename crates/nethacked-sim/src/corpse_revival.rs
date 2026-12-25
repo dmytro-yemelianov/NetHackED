@@ -1,22 +1,23 @@
-//! The troll that gets up again (C do.c `revive_mon`, zap.c `revive` and
-//! `montraits`), when its corpse's timer runs out.
-//!
-//! Not modelled: Riders, eels and the corpses of ice (M7).
+//! The troll or the Rider that gets up again (C do.c `revive_mon`, zap.c
+//! `revive` and `montraits`), when its corpse's timer runs out.
 
 use std::sync::Arc;
 
-use nethacked_arena::{ActorId, ItemId, ItemRecord, MonState};
+use nethacked_arena::{ActorId, ItemId, ItemLocation, ItemRecord, MonState};
 use nethacked_data::corpses::CorpseDefinition;
-use nethacked_data::monsters::{CorpseThawPolicy, CorpseTimeoutPolicy, DamageType};
-use nethacked_data::ruleset::MonsterDef;
+use nethacked_data::mondata::{is_displacer, is_rider};
+use nethacked_data::monsters::DamageType;
 use nethacked_types::Coord;
 
-use nethacked_i18n::Messages;
+use nethacked_i18n::monnam::monnam_cap;
+use nethacked_i18n::{Bumped, Messages};
 
 use crate::events::GameEvent;
 use crate::mkobj::species::Mndx;
 use crate::mon_types::MmFlags;
 use crate::monmove::aggress::zombie_form;
+use crate::mtravel::RLOC_NOMSG;
+use crate::props::effects::dist2;
 use crate::world::say;
 use crate::{ObjectTimerKind, ObjectTimerTarget, SimulationWorld};
 
@@ -28,36 +29,39 @@ mod unturn;
 const REVIVED: MmFlags =
     MmFlags(MmFlags::NO_MINVENT.0 | MmFlags::NOWAIT.0 | MmFlags::NOMSG.0 | MmFlags::NOCOUNTBIRTH.0);
 
-/// Whether the corpse is one of a troll that gets up by itself.
-fn is_ordinary_troll(def: &MonsterDef) -> bool {
-    def.glyph == 'T'
-        && def.corpse_timeout_policy == CorpseTimeoutPolicy::Ordinary
-        && def.corpse_thaw_policy == CorpseThawPolicy::Ordinary
-}
-
 impl SimulationWorld {
-    /// C `revive_mon(body)`: the timer of the corpse `id` ran out. The troll
-    /// revives, or else its corpse rots away.
+    /// C `revive_mon(body)`: the timer of the corpse `id` ran out. The dead
+    /// one revives, or else its corpse rots away; a Rider's usually tries
+    /// again.
     // C: do.c revive_mon
     pub(crate) fn revive_mon(&mut self, id: ItemId, events: &mut Vec<GameEvent>) {
         let Some(item) = self.arena.items.get(id).filter(|i| i.is_corpse()) else {
             return;
         };
-        match self.ruleset.corpse_body_definition(item) {
-            CorpseDefinition::Owned(body) if is_ordinary_troll(body) || body.glyph == 'Z' => {}
-            _ => return,
+        let CorpseDefinition::Owned(body) = self.ruleset.corpse_body_definition(item) else {
+            return; // a corpse without a species has no such timer
+        };
+        let (rider, displacer) = (is_rider(body), is_displacer(body));
+        if let (true, &ItemLocation::Floor(at)) = (displacer, &item.location) {
+            self.bump_for_corpse(at, events);
         }
-        // not modelled: a Rider's revival (M7, as in start_corpse_timeout): it
-        // bumps a monster out of its way (`rloc`, `Monnam`) and usually tries
-        // again (`rider_revival_time`)
         // if we succeed, the corpse is gone
         if self.revive_corpse(id, events) {
             return;
         }
-        // rot this corpse away
         let target = ObjectTimerTarget::Active(id);
+        if rider && self.rn2(99) != 0 {
+            // Rider usually tries again
+            let when = self.rider_revival_time(id, true) as u64;
+            if !self.obj_has_timer(id, ObjectTimerKind::ReviveMonster) {
+                self.start_object_timer(target, ObjectTimerKind::ReviveMonster, when)
+                    .expect("a Rider's next try fits the world clock");
+            }
+            return;
+        }
+        // rot this corpse away
         if !self.obj_has_timer(id, ObjectTimerKind::RotCorpse) {
-            say(events, Messages::less_hassled(false, self.locale));
+            say(events, Messages::less_hassled(rider, self.locale));
         }
         let age = i64::from(self.arena.items[id].corpse_age);
         let when = (i64::from(self.d(5, 50)) - age).max(1) as u64;
@@ -65,6 +69,33 @@ impl SimulationWorld {
             self.start_object_timer(target, ObjectTimerKind::RotCorpse, when)
                 .expect("revival rot deadline fits");
         }
+    }
+
+    /// The corpse of a Rider or another displacer at `at` bumps the monster
+    /// there out of its way.
+    // C: part of revive_mon (do.c)
+    fn bump_for_corpse(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
+        let stasis = self.stasis_holds();
+        let Some(mtmp) = self.m_at(at).filter(|_| !stasis) else {
+            return;
+        };
+        let notice_it = self.canseemon(&self.arena.actors[mtmp]); // before rloc()
+        let monname = monnam_cap(&self.monster_view(mtmp), self.locale);
+        if !self.rloc(mtmp, RLOC_NOMSG, events) {
+            return;
+        }
+        let seen = self.canseemon(&self.arena.actors[mtmp]);
+        let far = dist2(self.arena.actors[mtmp].coord, at) > 2;
+        let (who, how) = match (notice_it, seen) {
+            (true, false) => (monname, Bumped::Vanishes),
+            (false, true) => {
+                let view = self.monster_view(mtmp); // not pre-rloc monname
+                (monnam_cap(&view, self.locale), Bumped::Appears)
+            }
+            (true, true) if far => (monname, Bumped::Teleports),
+            _ => return,
+        };
+        say(events, &Messages::bumped_by_corpse(&who, how, self.locale));
     }
 
     /// C `zombify_mon(body)`: the corpse `id` gets up as a zombie, or rots

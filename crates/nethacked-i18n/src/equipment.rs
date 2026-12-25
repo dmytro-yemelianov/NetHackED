@@ -318,7 +318,7 @@ pub(crate) fn surface_to_uk(surface: &str) -> &'static str {
 mod accessories;
 mod kick;
 mod loot;
-mod loot_mon; // #loot towards a direction (M7c S1)
+mod loot_mon; // #loot towards a direction
 mod stacks;
 mod stash;
 mod theft;
@@ -330,7 +330,7 @@ mod wear_form;
 pub use wear_form::FormRefusal;
 
 pub use kick::{CannotKick, Evasion, KickLine, WoundedLeg};
-pub use loot::{CannotLoot, LootRow};
+pub use loot::{CannotLoot, LootRow, QuantumCat};
 pub use loot_mon::{LootAt, LootBack};
 pub use stacks::{Fixture, LiftFrom};
 pub use tip::{HornGift, SpillEnd, Spillage};

@@ -2,7 +2,7 @@
 
 use nethacked_arena::{ActorId, DLevel};
 use nethacked_core::inventory::EncumbranceTier;
-use nethacked_core::{QuestProgress, QUEST_MIN_ALIGNMENT};
+use nethacked_core::QuestProgress;
 use nethacked_i18n::{Messages, SelfTouch, StairPassage};
 use nethacked_types::{BranchId, TrapRecord, TrapType};
 
@@ -123,7 +123,7 @@ impl SimulationWorld {
         how: Arrival,
         events: &mut Vec<GameEvent>,
     ) -> Vec<ActorId> {
-        self.leave_level(left, to.1, how.falling, events);
+        self.leave_level(to.1, how.falling, events);
         let mydogs = self.keepdogs(false, events);
         self.recalc_mapseen(); // before she leaves the level
         let cant_go_back = left.newdungeon && to.0 == BranchId::ElementalPlanes;
@@ -255,15 +255,7 @@ impl SimulationWorld {
     fn ok_to_quest(&self) -> bool {
         let quest = &self.quest_state;
         let got = quest.progress != QuestProgress::Unassigned;
-        (got && self.is_pure()) || quest.killed_leader
-    }
-
-    /// C `is_pure(FALSE) > 0`: her alignment is good and the one she began with.
-    // not modelled: a hero who converted, `u.ualignbase[A_CURRENT]` (M7)
-    // C: quest.c is_pure
-    fn is_pure(&self) -> bool {
-        self.alignment_record >= QUEST_MIN_ALIGNMENT
-            && alignment_type(self.hero_alignment()) == self.ualignbase_original()
+        (got && self.is_pure() > 0) || quest.killed_leader
     }
 
     /// Where the hero comes to the new level: at the portal, by the stairs,

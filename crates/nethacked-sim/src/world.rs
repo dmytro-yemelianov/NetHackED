@@ -296,7 +296,7 @@ fn is_any_pet(pet: &nethacked_data::PetType) -> bool {
     *pet == nethacked_data::PetType::Any
 }
 
-fn is_zero_u32(value: &u32) -> bool {
+pub(crate) fn is_zero_u32(value: &u32) -> bool {
     *value == 0
 }
 

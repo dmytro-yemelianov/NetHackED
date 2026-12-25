@@ -167,8 +167,6 @@ impl SimulationWorld {
             i32::from(m.muy) - at.y as i32,
         );
         let (dx, dy) = (tx.signum(), ty.signum());
-        // not modelled: the potion's effects on what it hits (M1's m_throw,
-        // which has no potionhit, M7)
         let range = tx.abs().max(ty.abs()); // C distmin
         self.m_throw(mon, at, dx, dy, range, otmp, events);
         2

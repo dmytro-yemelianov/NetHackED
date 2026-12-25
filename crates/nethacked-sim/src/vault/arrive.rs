@@ -254,7 +254,7 @@ impl SimulationWorld {
         let mut bcnt = 0;
         loop {
             bcnt += 1;
-            self.fracture_rock(otmp);
+            self.fracture_rock(otmp, events);
             match self.sobj_here(K::BOULDER, at) {
                 Some(next) => otmp = next,
                 None => break,
@@ -427,8 +427,8 @@ impl SimulationWorld {
     /// `invault`: the guard's door, an empty doorway in the wall at `door`,
     /// is the first square of his corridor; a doorway the hero dug is a
     /// wall again first.
-    // not modelled: spot_stop_timers(MELT_ICE_AWAY), a wall or doorway
-    // holding no ice (M7)
+    // C's spot_stop_timers(MELT_ICE_AWAY) has nothing to stop: a wall or a
+    // doorway holds no ice
     // C: vault.c invault
     fn guard_fake_door(&mut self, guard: ActorId, door: Coord, goal: Coord) {
         let mut typ = typ::typ_of(self.level.get_tile(door)).0;

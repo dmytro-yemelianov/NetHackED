@@ -22,7 +22,9 @@ impl SimulationWorld {
             self.otyp(obj),
             Some(K::GOLD_DRAGON_SCALE_MAIL | K::GOLD_DRAGON_SCALES)
         );
-        (scales && item.obj.owornmask & WornMask::W_ARM.bits() != 0)
+        // a monster's mask is on the object, the hero's in her slots
+        let worn = item.obj.owornmask | self.worn.owornmask(obj).bits();
+        (scales && worn & WornMask::W_ARM.bits() != 0)
             || self
                 .get_artifact(obj)
                 .is_some_and(|a| self.ruleset.artifacts[a].id == "ART_SUNSWORD")

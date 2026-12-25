@@ -92,7 +92,7 @@ impl SimulationWorld {
             return false; // still the same monster
         }
         self.mgender_from_permonst(mon, mdat);
-        // not modelled: an endgame player monster's title (M7)
+        // not modelled: an endgame player monster's title (M8)
         if self.arena.actors[mon].mon.wormno != 0 {
             self.wormgone(mon); // throw tail away; the head stays on its square
         }
@@ -392,8 +392,7 @@ impl SimulationWorld {
         if let Some(mcham) = self.cham_of(mon) {
             let mcan = self.arena.actors[mon].is_cancelled;
             // rescham and restore_cham are the hero's (her protection, her
-            // arrival); not modelled: a monster's cancellation, cancel_monst()
-            // of the hero's wand (M7)
+            // arrival)
             self.newcham(mon, Some(mcham), NC_SHOW_MSG, false, events);
             self.arena.actors[mon].mon.cham = None;
             // newcham() may uncancel a polymorphing monster; override that

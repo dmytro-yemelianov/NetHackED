@@ -1,6 +1,5 @@
 //! The lines of a monster's attacks on another monster (card H2): C mhitm.c
-//! `mattackm`, `missmm`, `hitmm`, `noises`, `mswingsm` and `explmm`
-//! (its leash line waits for the leash, M7).
+//! `mattackm`, `missmm`, `hitmm`, `noises`, `mswingsm` and `explmm`.
 
 use nethacked_types::Locale;
 

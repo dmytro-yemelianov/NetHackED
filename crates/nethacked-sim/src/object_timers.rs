@@ -105,8 +105,7 @@ impl SimulationWorld {
                 Some(Recipe::Revive { sampled_at, delay }) => {
                     (ObjectTimerKind::ReviveMonster, sampled_at, delay)
                 }
-                // Rider replacement needs its own source family; never generic rot.
-                Some(Recipe::UnsupportedRider) | None => continue,
+                None => continue,
             };
             self.start_object_timer_at(target, kind, sampled_at.checked_add_signed(delay))?;
         }
@@ -212,7 +211,7 @@ impl SimulationWorld {
                 Some(Recipe::Revive { sampled_at, delay }) => {
                     (ObjectTimerKind::ReviveMonster, sampled_at, delay)
                 }
-                Some(Recipe::UnsupportedRider) | None => continue,
+                None => continue,
             };
             self.start_object_timer_at(target, kind, sampled_at.checked_add_signed(delay))
                 .expect("thawed corpse deadline fits the world clock");

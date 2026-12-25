@@ -135,8 +135,9 @@ impl SimulationWorld {
     /// getobj's split of a counted pick (invent.c:2075-2084): the object
     /// handed on and the split (the part, its stack). `None`: a count of 0,
     /// getobj's cancel. A count of the whole stack splits nothing, nor
-    /// does an unsplittable stack. Not modelled: the cursed loadstone's
-    /// `corpsenm` kludge for `canletgo` (M7).
+    /// does an unsplittable stack. The count of a cursed loadstone (C's
+    /// `corpsenm` kludge for `canletgo`) is that of a throw alone, which
+    /// the line reads from its verb.
     // not modelled here: getobj's prompt, which the interface asks: its
     // lists (`sortloot`) and its refusal of an object the command would not
     // take (`silly_thing`, which the command says, as `drink` does) (M8)

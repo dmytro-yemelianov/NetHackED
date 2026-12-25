@@ -5,7 +5,6 @@
 use nethacked_arena::{ActorId, ItemId, MApType};
 use nethacked_data::mondata::perceives;
 use nethacked_data::MonsterSpeciesId as M;
-use nethacked_i18n::monnam::MonsterView;
 use nethacked_i18n::Messages;
 use nethacked_types::{AttackType, DamageType};
 
@@ -55,17 +54,7 @@ impl SimulationWorld {
             let m = &self.arena.actors[mon];
             let shows = !matches!(m.mon.m_ap_type, MApType::Furniture | MApType::Object);
             if !m.is_fleeing && fleemsg && self.canseemon(m) && shows {
-                // temporary sleep and paralysis get the same line
-                let immobile = !m.mon.mcanmove || self.mdat(mon).is_some_and(|d| d.speed == 0);
-                let view = self.monster_view(mon);
-                let line = if immobile {
-                    Messages::mon_flinches(&view, self.locale)
-                } else if let Some(source) = self.flees_light(mon) {
-                    self.fear_of_light_line(&view, source)
-                } else {
-                    Messages::mon_turns_to_flee(&view, self.locale)
-                };
-                say(events, &line);
+                self.flee_line(mon, events);
             }
             let m = &mut self.arena.actors[mon];
             if self.ruleset.monster_for_actor(m).and_then(|d| d.id) == Some(M::VROCK)
@@ -82,36 +71,47 @@ impl SimulationWorld {
         self.mon_track_clear(mon);
     }
 
-    /// C `flees_light(mon)`: a gremlin that sees the light of the hero's
-    /// Sunsword or gold dragon scales; the item whose light it is.
-    // C: monmove.c flees_light
-    fn flees_light(&self, mon: ActorId) -> Option<ItemId> {
-        let gremlin = self.mdat(mon).is_some_and(|d| d.id == Some(M::GREMLIN));
-        let m = &self.arena.actors[mon];
-        if !gremlin || !m.mon.mcansee || !self.couldsee(m.coord) {
-            return None;
-        }
-        let shines = |id: &ItemId| self.arena.items[*id].obj.lamplit && self.artifact_light(*id);
-        let mut worn = [self.worn.uwep, self.worn.uarm].into_iter().flatten();
-        worn.find(shines)
+    /// What the hero sees of a monster that begins to flee.
+    // C: part of monflee (monmove.c)
+    fn flee_line(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        let loc = self.locale;
+        // temporary sleep and paralysis get the same line
+        let mcanmove = self.arena.actors[mon].mon.mcanmove;
+        let immobile = !mcanmove || self.mdat(mon).is_some_and(|d| d.speed == 0);
+        let view = self.monster_view(mon);
+        let line = if immobile {
+            Messages::mon_flinches(&view, loc)
+        } else if !self.flees_light(mon) {
+            Messages::mon_turns_to_flee(&view, loc)
+        } else if self.unaware() {
+            // tell the player even if the hero is unconscious
+            Messages::gremlin_flees_light(&view, None, loc)
+        } else if self.rn2(10) != 0 || self.deaf() {
+            let sword = self.uwep().filter(|&w| self.artifact_light(w));
+            let light = match (sword, self.worn.uarm) {
+                (Some(sword), _) => self.bare_artifactname_observe(sword),
+                (None, Some(uarm)) => self.yname_observe(uarm),
+                (None, None) => return, // flees_light saw one of them
+            };
+            Messages::gremlin_flees_light(&view, Some(&light), loc)
+        } else {
+            Messages::bright_light(loc).to_string()
+        };
+        say(events, &line);
     }
 
-    /// `monflee`'s line of a gremlin that flees the light of `source`.
-    // not modelled: SetVoice (M8)
-    // C: monmove.c monflee
-    fn fear_of_light_line(&mut self, view: &MonsterView, source: ItemId) -> String {
-        if self.unaware() {
-            // tell the player even if the hero is unconscious
-            return Messages::mon_flees_light(view, None, self.locale);
-        }
-        if self.rn2(10) == 0 && !self.deaf() {
-            return Messages::bright_light(self.locale);
-        }
-        let light = match self.worn.uwep == Some(source) {
-            true => self.bare_artifactname_observe(source),
-            false => self.yname_observe(source),
+    /// C `flees_light(mon)`: a gremlin that sees the light of Sunsword or of
+    /// gold dragon scales.
+    // C: monmove.c flees_light
+    fn flees_light(&self, mon: ActorId) -> bool {
+        let shines = |o: Option<ItemId>| {
+            o.is_some_and(|o| self.arena.items[o].obj.lamplit && self.artifact_light(o))
         };
-        Messages::mon_flees_light(view, Some(&light), self.locale)
+        let m = &self.arena.actors[mon];
+        self.mdat(mon).and_then(|d| d.id) == Some(M::GREMLIN)
+            && (shines(self.uwep()) || shines(self.worn.uarm))
+            && m.mon.mcansee
+            && self.couldsee(m.coord)
     }
 
     /// The time of a flight: none (`fleetime` 0) keeps an untimed scare, else
@@ -159,7 +159,7 @@ impl SimulationWorld {
         let at = self.arena.actors[mon].coord;
         let scared = nearby
             && (sawscary
-                || (!bravegremlin && self.flees_light(mon).is_some())
+                || (self.flees_light(mon) && !bravegremlin)
                 || (!self.arena.actors[mon].is_peaceful && self.in_your_sanctuary(Some(mon), at)));
         if scared {
             let long = self.rn2(7) == 0;

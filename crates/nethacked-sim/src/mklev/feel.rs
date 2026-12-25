@@ -1,6 +1,6 @@
 //! What a hero who cannot see learns of a square by touch (C display.c).
 
-#![allow(clippy::ptr_arg)] // C's `events` vector, for the engraving lines of M7
+#![allow(clippy::ptr_arg)] // C's `events` vector, for the engraving lines
 
 use nethacked_data::symbols::cmap::{S_darkroom, S_room};
 use nethacked_data::{map_glyph, ItemKindId as K};

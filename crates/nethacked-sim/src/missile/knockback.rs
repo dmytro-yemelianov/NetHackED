@@ -42,7 +42,7 @@ impl SimulationWorld {
                 .mdat(mtmp)
                 .is_some_and(|d| is_flyer(d) || is_floater(d)),
         };
-        // not modelled: the Planes of Air and Water (M7)
+        // not modelled: the Planes of Air and Water (M8)
         if airborne {
             return false;
         }

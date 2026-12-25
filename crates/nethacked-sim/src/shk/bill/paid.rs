@@ -11,6 +11,8 @@ use nethacked_dungeon::room::{
 use nethacked_i18n::Messages;
 
 use crate::events::GameEvent;
+use crate::shk::keeper::Pronoun;
+use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -159,11 +161,11 @@ impl SimulationWorld {
         } else if !mute {
             say(events, Messages::wont_stock_that(l));
         } else {
-            // not modelled: noit_mhis and mbodypart, a shopkeeper's "his head" (M7)
-            let his = self.mhis(shkp);
+            let his = self.noit_pronoun(shkp, Pronoun::His);
+            let head = self.body_part(shkp, Part::Head);
             say(
                 events,
-                &Messages::shakes_in_refusal(&self.shknam_cap(shkp), his, "head", l),
+                &Messages::shakes_in_refusal(&self.shknam_cap(shkp), his, head, l),
             );
         }
         true

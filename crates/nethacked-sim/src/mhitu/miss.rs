@@ -81,8 +81,8 @@ impl SimulationWorld {
         let mdat = self.mdat(mon);
         let unotseen = !rec.mon.mcansee || (self.invis() && !mdat.is_some_and(perceives));
         let unotthere = self.displaced();
-        // not modelled: usubmerged, the hero under water (M7)
-        if !unotseen && !unotthere {
+        let usubmerged = self.plight.uinwater;
+        if !unotseen && !unotthere && !usubmerged {
             return; // impossible("%s attacks you without knowing your location?")
         }
         // flags.verbose is on
@@ -115,6 +115,8 @@ impl SimulationWorld {
                 _ => WildMiss::ThinAir,
             },
             (true, _) => WildMiss::TriesToTouch,
+            (false, 0) if !unotthere => WildMiss::FooledByWater,
+            (false, _) if !unotthere => WildMiss::ReachesInWater,
             (false, 0) => WildMiss::StrikesAtImage { invisible },
             (false, c) => WildMiss::SmilesAtImage {
                 engagingly: c == 2,

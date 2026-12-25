@@ -348,7 +348,6 @@ impl SimulationWorld {
         self.adjalign_with(-(self.alignment_record + lim / 2), lim);
         self.gods.ugangr += 7;
         self.player_luck = clamp_luck(self.player_luck - 20);
-        self.quest_state.killed_leader = true; // C leaddead, in m_detach
         let probably = self.quest_state.qcompleted;
         say(events, Messages::bad_idea(probably, self.locale));
         // not modelled: context.mon_moving, the hero kills in her own move

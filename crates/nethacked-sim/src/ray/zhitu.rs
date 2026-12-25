@@ -204,7 +204,7 @@ impl SimulationWorld {
     }
 
     /// `zhitu`'s acid (zap.c:4528).
-    // not modelled: hliquid, a hallucinating hero's other liquid (M7)
+    // not modelled: hliquid, a hallucinating hero's other liquid (M8)
     fn zhitu_acid(&mut self, nd: u32, events: &mut Vec<GameEvent>) -> i32 {
         let mut dam = 0;
         if self.acid_resistance() {

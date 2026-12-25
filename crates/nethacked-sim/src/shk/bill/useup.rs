@@ -24,7 +24,7 @@ impl SimulationWorld {
 
     /// C `obfree(obj, merge)`: `obj` is gone, into `merge` if it merged:
     /// `merge` takes its place on the bill, or its dearer `o_id`.
-    // not modelled: next_boulder, whose state the engine keeps elsewhere (M7)
+    // C's `next_boulder` is an argument here (`moverock`), never on the object
     // C: shk.c obfree
     pub(crate) fn obfree_into(&mut self, obj: ItemId, merge: Option<ItemId>) {
         if self.leash_in_use(obj) {
@@ -106,7 +106,8 @@ impl SimulationWorld {
 
     /// C `bill_dummy_object(otmp)`: a used-up copy of `otmp` takes its place
     /// on the bill; `otmp` itself is no charge.
-    // not modelled: the copy's share of otmp's contents (C copies cobj) (M7)
+    // not modelled: the copy's share of otmp's contents (C copies cobj): only
+    // food, tools and potions used up by one get here, none that holds (M8)
     // C: mkobj.c bill_dummy_object
     pub fn bill_dummy_object(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
         let mut cost = 0;

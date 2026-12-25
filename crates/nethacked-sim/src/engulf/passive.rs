@@ -54,7 +54,8 @@ impl SimulationWorld {
         let mhit = if mhitb { MAttk::HIT } else { MAttk::MISS };
         let answer = (if malive { MAttk::HIT } else { MAttk::MISS } | mhit).0 as i32;
         let rules = Arc::clone(&self.ruleset);
-        // not modelled: the answer of one the blow knocked off the level (M7)
+        // not modelled: the answer of one the blow knocked off the level: its
+        // record is with the travellers by now (M8)
         let rec = self.arena.actors.get(mon);
         let Some(ptr) = rec.and_then(|m| rules.monster_for_actor(m)) else {
             return answer;
@@ -205,7 +206,7 @@ impl SimulationWorld {
     }
 
     /// C `passive`'s `AD_ACID` that splashes the hero.
-    // not modelled: hliquid, a hallucinating hero's liquid (M7)
+    // not modelled: hliquid, a hallucinating hero's liquid (M8)
     // C: part of uhitm.c passive
     fn passive_acid(&mut self, mon: ActorId, tmp: i32, events: &mut Vec<GameEvent>) {
         // flags.verbose is on

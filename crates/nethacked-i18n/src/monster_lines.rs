@@ -25,10 +25,10 @@ mod gas; // gas clouds (M6a R1)
 mod gear; // what monsters wear and wield
 mod grab; // thieves
 mod hit; // the helpers of the monsters' attacks
-mod leash; // the leash and the whistles (M7c L1)
+mod leash; // the leash and the whistles
 mod left; // the lines the last card of the shops found missing (Q4)
 mod level; // the words a new level is made with (L3)
-mod listen; // the stethoscope and the tipped hat (M7c L1)
+mod listen; // the stethoscope and the tipped hat
 mod lock; // locks and boxes: picking, forcing, doors (M6a L1)
 mod lock_doors; // doors held shut or blocked (M6a L1)
 mod marker; // writing with a marker (M7a G1)
@@ -45,15 +45,17 @@ mod planes; // the Planes of Air, Fire and Water (M6c W1)
 mod potion; // potions that hit, are breathed and dipped into (M7a Q1)
 mod query; // the shop and town questions (H0)
 mod ray; // the ray, the breath and explosions
-mod reach; // the whip, the pole-weapons and the hook (M7c T2)
-mod rider; // what happens to a rider (M7c S1)
+mod reach; // the whip, the pole-weapons and the hook
+mod rider; // what happens to a rider
 mod ritual; // the invocation (M6c R1)
 mod seduce; // a foocubus's seduction
 mod shk; // the shopkeeper (S1)
 mod sink; // sinks, and what she may drink from or dip into (M6a F1)
 mod sit; // sitting, thrones and eggs (M6a F2)
-mod status; // the one line about a monster or the hero (M7c L1)
-mod steed; // riding (M7c S1)
+mod speech; // a gremlin in the light, a freed prisoner (M7c Y3)
+pub use speech::Wail;
+mod status; // the one line about a monster or the hero
+mod steed; // riding
 mod tele; // teleports and changes of level (M6a E1)
 mod temple; // the temple's priest and the vault's guard (T1, V1)
 mod throw; // missiles, knockback and hurtling
@@ -87,7 +89,7 @@ pub use engrave::{EngraveLine, Script, WandWrites};
 pub use engulf::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
 pub use fight::{Futile, MimicLook};
 pub(crate) use fix::named_killer_uk;
-pub use fix::{ArmorDust, Lapidify, RiderRise, SafeCmd};
+pub use fix::{ArmorDust, Bumped, Lapidify, RiderRise, SafeCmd};
 pub(crate) use fountain::below_uk;
 pub(crate) use fountain::fingers_uk;
 pub use fountain::{DipLine, FountainLine};

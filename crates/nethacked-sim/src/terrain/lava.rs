@@ -26,10 +26,10 @@ struct Burnt {
 impl SimulationWorld {
     /// C `lava_effects()`: the hero is in the lava of her square. True when
     /// she was saved from it and is elsewhere, and when she died.
-    // not modelled: feel_newsym, the lava a blind hero feels (M7)
     // C: trap.c lava_effects
     pub(crate) fn lava_effects(&mut self, events: &mut Vec<GameEvent>) -> bool {
         let dmg = self.d(6, 6) as i32; // only applicable for water walking
+        self.feel_newsym(self.hero_coord(), events); // in case Blind, map the lava here
         self.burn_away_slime(events);
         if self.youmonst_data().is_some_and(likes_lava) {
             return false;

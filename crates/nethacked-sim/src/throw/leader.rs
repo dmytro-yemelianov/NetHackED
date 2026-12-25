@@ -117,6 +117,7 @@ impl SimulationWorld {
         self.quest_state.got_thanks = true;
         if let Some(obj) = obj {
             self.quest_state.qcompleted = true; // you did it!
+            nethacked_core::return_to_leader_with_artifact(&mut self.quest_state);
             self.fully_identify_obj(obj);
         }
     }

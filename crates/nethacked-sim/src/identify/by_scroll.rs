@@ -16,8 +16,7 @@ impl SimulationWorld {
     /// or the book of the spell.
     // C: read.c seffect_identify
     pub(crate) fn seffect_identify(&mut self, sobj: &ItemRecord, events: &mut Vec<GameEvent>) {
-        // seffects, read.c:2200, just for trying; the other scrolls' draw
-        // comes with their effects (M7)
+        // seffects, read.c:2200, just for trying
         self.exercise(Attr::Wis, true, events);
         let (blessed, cursed) = (sobj.buc == Buc::Blessed, sobj.buc == Buc::Cursed);
         let is_scroll = sobj.class == ItemClass::Scroll;

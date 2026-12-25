@@ -42,7 +42,7 @@ impl LiftFrom<'_> {
 
 impl Messages {
     /// C `pickup_checks` (hack.c:3830-3843) where no object lies.
-    // not modelled: hliquid, a hallucinating hero's liquid (M7)
+    // not modelled: hliquid, a hallucinating hero's liquid (M8)
     pub fn stays_where_it_is(what: Fixture, locale: Locale) -> &'static str {
         let (en, uk) = match what {
             Fixture::Throne { looted: false } => {

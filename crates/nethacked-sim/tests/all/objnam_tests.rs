@@ -488,5 +488,5 @@ fn wield_and_throw_lines_show_the_look() {
     assert!(!sim.owornmask(wand).intersects(WornMask::W_WEP));
 }
 
-// not modelled: the Priest role (M7): the Cleric's bknown of objnam.c:629 has
+// The Cleric's bknown of objnam.c:629 has
 // only its i18n test.

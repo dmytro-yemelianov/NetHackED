@@ -41,11 +41,9 @@ fn gap(name: &str, d: &CallDiff) -> Option<&'static str> {
         x.text == "hero ac"
             // a `hitmu` alone has no `mattacku` before it: hitmsg's " again"
             || x.text.contains(" again!")
-            // ignite_items lights the lamp a fiery gaze reaches (M7)
-            || x.text.starts_with("hero pack[")
     };
     if d.diffs.iter().all(each) {
-        return Some("a gap of the traces' state or of M7's ignite_items");
+        return Some("a gap of the traces' state (M8)");
     }
     known_gap(d).or_else(|| hitmu_alone_gap(name, d))
 }

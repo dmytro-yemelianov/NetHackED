@@ -103,7 +103,6 @@ impl SimulationWorld {
 
     /// C `noteleport_level(mon)`: the demon court in Gehennom keeps others
     /// from teleporting; a no-teleport level keeps all but the covetous.
-    // not modelled: a wand of stasis (M7)
     // C: teleport.c noteleport_level
     pub(crate) fn noteleport_level(&self, mon: ActorId) -> bool {
         let _ = self.get_iter_mons(|_, _| false);
@@ -119,7 +118,14 @@ impl SimulationWorld {
                 return true;
             }
         }
-        self.level.no_teleport && !ptr.is_some_and(mondata::is_covetous)
+        // a wand of stasis holds even the covetous
+        (self.level.no_teleport && !ptr.is_some_and(mondata::is_covetous)) || self.stasis_holds()
+    }
+
+    /// C `svl.level.flags.stasis_until >= svm.moves`: a wand of stasis still
+    /// works on this level.
+    pub(crate) fn stasis_holds(&self) -> bool {
+        self.level.flags.stasis_until >= self.scheduler.turn as i64
     }
 
     /// C `rnd_misc_item(mon)`: a type that makes it stronger; only weak

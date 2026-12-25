@@ -3037,6 +3037,27 @@ fn mysterious_force_count_serde_default() {
     assert_eq!(back.mysterious_force_count, 0);
 }
 
+/// The hero stands beside the Norn, with nobody else on the level.
+fn stand_by_the_norn(sim: &mut SimulationWorld) {
+    let hero = sim.player_id;
+    sim.arena
+        .actors
+        .retain(|id, a| id == hero || a.name == "Norn");
+    let mut others = sim.arena.actors.iter().filter(|&(id, _)| id != hero);
+    let norn = others.next().expect("the Norn is at home").1.coord;
+    drop(others);
+    let mut near = [
+        Direction::East,
+        Direction::West,
+        Direction::North,
+        Direction::South,
+    ]
+    .into_iter()
+    .filter_map(|d| norn.step(d));
+    let near = near.find(|&c| sim.level.is_passable(c)).unwrap();
+    sim.arena.actors[hero].coord = near;
+}
+
 #[test]
 fn test_quest_branch_transition_and_leader_qualification() {
     let mut sim = SimulationWorld::new_with_seed(777);
@@ -3053,9 +3074,9 @@ fn test_quest_branch_transition_and_leader_qualification() {
         p.level = 1; // Underleveled
     }
 
-    // Attempt to descend while underleveled -> rejected by The Norn
+    // Attempt to descend while underleveled: ok_to_quest says no
     let events_rej = sim.step_player_action(ActionAst::Descend);
-    assert!(events_rej.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == "shall die at Lord Surtur's hand if you proceed.  No.  This will not do.")));
+    assert!(events_rej.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == "A mysterious force prevents you from descending.")));
     assert_eq!(sim.depth, 1);
     assert_eq!(
         sim.quest_state.progress,
@@ -3068,14 +3089,21 @@ fn test_quest_branch_transition_and_leader_qualification() {
     }
     sim.alignment_record = 30;
 
-    // Attempt to descend now -> accepted, quest assigned, descent proceeds to depth 2
-    let events_acc = sim.step_player_action(ActionAst::Descend);
+    // Beside the Norn -> accepted, quest assigned
+    stand_by_the_norn(&mut sim);
+    let events_acc = sim.step_player_action(ActionAst::Wait);
     assert!(events_acc.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == "But it is now likely that you can defeat Lord Surtur, and recover")));
-    assert_eq!(sim.depth, 2);
     assert_eq!(
         sim.quest_state.progress,
         nethacked_core::QuestProgress::Assigned
     );
+
+    // Now the stairs let her down
+    if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {
+        p.coord = stairs_down;
+    }
+    sim.step_player_action(ActionAst::Descend);
+    assert_eq!(sim.depth, 2);
 }
 
 #[test]
@@ -3151,28 +3179,13 @@ fn test_quest_nemesis_boss_fight_and_completion() {
     // Return to Quest Home (depth 1) and present artifact to The Norn
     sim.depth = 1;
     let _ = sim.unpack_or_generate_level(nethacked_types::BranchId::Quest, 1);
-    let is_portal =
-        |t: &&nethacked_types::TrapRecord| t.trap_type == nethacked_types::TrapType::MagicPortal;
-    let portal = { sim.level.traps.values().find(is_portal).map(|t| t.coord) };
-    let portal = portal.expect("the way out of the Quest");
-    let hero = sim.player_id;
-    sim.arena.actors.retain(|id, _| id == hero);
-    let ways = [
-        (Direction::East, Direction::West),
-        (Direction::West, Direction::East),
-        (Direction::North, Direction::South),
-        (Direction::South, Direction::North),
-    ];
-    let mut ways = ways
-        .into_iter()
-        .filter_map(|(from, to)| Some((to, portal.step(from)?)));
-    let (to, beside) = ways.find(|&(_, c)| sim.level.is_passable(c)).unwrap();
-    sim.arena.actors[hero].coord = beside;
+    stand_by_the_norn(&mut sim);
     // the look of the potion that a giant's throw broke on her: "Call a fizzy potion:"
     sim.step_player_action(ActionAst::Answer(Reply::Quit));
 
-    let ascend_events = sim.step_player_action(ActionAst::Move(to));
-    assert!(ascend_events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == "As you approach, the Norn rises and touches the Orb of Fate.")));
+    let mut events = sim.step_player_action(ActionAst::Wait);
+    events.extend(sim.step_player_action(ActionAst::Wait));
+    assert!(events.iter().any(|e| matches!(e, GameEvent::LogMessage { text } if text == "As you approach, the Norn rises and touches the Orb of Fate.")));
     assert_eq!(
         sim.quest_state.progress,
         nethacked_core::QuestProgress::Completed

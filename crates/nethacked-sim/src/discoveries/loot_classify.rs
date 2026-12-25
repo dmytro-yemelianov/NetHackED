@@ -5,6 +5,7 @@ use nethacked_data::object_tables::DEF_INV_ORDER;
 use nethacked_data::{item_skill_id, ItemKindId as K, Material, ObjIdx};
 use nethacked_types::{ItemClass, Skill};
 
+use crate::mkobj::kinds::is_pudding;
 use crate::world::SimulationWorld;
 
 /// What C's `loot_classify` stores in a `Loot`: lower numbers come first.
@@ -35,8 +36,7 @@ impl SimulationWorld {
     /// object first unless the hero is blind, which is the caller's here.
     // C: part of `loot_classify` (invent.c)
     pub(crate) fn loot_classify(&self, idx: ObjIdx, seen: bool) -> LootClass {
-        // not modelled: def_srt_order, used without the option sortpack (M8),
-        // and an object's own state: a glob, Snickersnee (M7)
+        // not modelled: def_srt_order, used without the option sortpack (M8)
         let class = self.objects.row(idx).class;
         let discovered = self.oc_name_known_at(idx);
         let kind = (idx.index() < ObjIdx::COUNT).then(|| idx.kind()).flatten();
@@ -143,6 +143,7 @@ fn food_group(kind: Option<K>) -> u8 {
         Some(K::TIN) => 3,
         Some(K::EGG) => 4,
         Some(K::CORPSE) => 5,
+        glob if is_pudding(glob) => 6,
         _ => 2,
     }
 }
@@ -192,6 +193,7 @@ mod tests {
             (K::TIN, true, (5, 3, 4)),
             (K::EGG, true, (5, 4, 4)),
             (K::CORPSE, true, (5, 5, 4)),
+            (K::GLOB_OF_GRAY_OOZE, true, (5, 6, 4)),
             (K::ACID_VENOM, true, (16, 1, 2)),
         ] {
             assert_eq!(group(&w, kind, seen), expected, "{kind:?} {seen}");

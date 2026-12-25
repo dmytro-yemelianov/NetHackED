@@ -215,6 +215,7 @@ impl SimulationWorld {
         };
         let back = p.level_max > level;
         p.level_max = p.level_max.max(level + 1);
+        p.level_peak = p.level_peak.max(level + 1);
         self.set_hero_level(level + 1);
         say(
             events,

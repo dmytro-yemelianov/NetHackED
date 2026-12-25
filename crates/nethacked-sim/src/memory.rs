@@ -28,15 +28,14 @@ use crate::SimulationWorld;
 pub const CLR_GRAY: u8 = 7;
 
 /// Whether what lies at `at` is seen up close from `here`: a small square
-/// with rounded corners.
+/// with rounded corners, wider for one whose C `u.xray_range` (`xray`) is.
 // C: `r` and `neardist` of display.c see_nearby_objects and map_object and of
 // objnam.c distant_name
-pub(crate) fn is_near(here: Coord, at: Coord) -> bool {
-    // not modelled: u.xray_range, 3 with the Eyes of the Overworld (M7)
-    const R: usize = 2;
-    const NEARDIST: usize = R * R * 2 - R;
+pub(crate) fn is_near(here: Coord, at: Coord, xray: i32) -> bool {
+    let r = xray.max(2).unsigned_abs() as usize;
+    let neardist = r * r * 2 - r;
     let (dx, dy) = (at.x.abs_diff(here.x), at.y.abs_diff(here.y));
-    dx * dx + dy * dy <= NEARDIST
+    dx * dx + dy * dy <= neardist
 }
 
 /// The glyph of what `m` poses as: a corpse's and a statue's tell the species, a tengu's when
@@ -112,12 +111,12 @@ impl SimulationWorld {
     /// What a mimic in sight leaves in the hero's memory: its disguise, also
     /// while she senses what it is; nothing where she only detects it (C
     /// `DETECTED`).
-    // not modelled: Warn_of_mon (M7); while she hallucinates, a random
-    // object (M7, as for the objects she remembers)
+    // not modelled: while she hallucinates, a random object (M8, as for the
+    // objects she remembers)
     // C: display.c display_monster (`PHYSICALLY_SEEN`)
     fn disguise_in_sight(&self, mon: ActorId) -> Option<((char, u8), Option<Posed>)> {
         let m = &self.arena.actors[mon];
-        let see_it = self.canseemon(m) || self.tp_sensemon(m);
+        let see_it = self.canseemon(m) || self.tp_sensemon(m) || self.match_warn_of_mon(m);
         let glyph = see_it.then(|| self.disguise_glyph(mon)).flatten()?;
         Some((glyph, posed_as(&m.mon)))
     }
@@ -263,7 +262,7 @@ impl SimulationWorld {
         let unseen = |id: ItemId| !self.arena.items[id].obj.dknown;
         let tops = self.floor_piles().into_iter().map(|(c, (id, _))| (c, id));
         let mut near: Vec<_> = tops
-            .filter(|(c, id)| is_near(here, *c) && unseen(*id))
+            .filter(|(c, id)| is_near(here, *c, self.plight.xray_range) && unseen(*id))
             .collect();
         near.sort_by_key(|(c, _)| (c.y, c.x));
         near

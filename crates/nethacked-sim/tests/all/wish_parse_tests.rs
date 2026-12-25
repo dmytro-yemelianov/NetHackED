@@ -300,7 +300,7 @@ fn longest_monster_name_wins() {
     assert_eq!(monster("figurine of a digger").1, M::ARCHEOLOGIST);
     // names that only start like a monster's
     assert_eq!(kind("samurai sword"), K::KATANA);
-    // an artifact's (M7), and not a "master" with a key
+    // an artifact's, and not a "master" with a key
     assert_eq!(wish(&mut world(), "master key"), Parsed::NoMatch);
     assert_eq!(kind("wand of death"), K::WAN_DEATH);
     assert_eq!(kind("gauntlets of ogre power"), K::GAUNTLETS_OF_POWER);

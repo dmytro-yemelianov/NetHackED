@@ -102,7 +102,9 @@ impl SimulationWorld {
     /// The gold thrown up comes down on the hero's head.
     // C: part of `throw_gold` (dothrow.c)
     fn gold_falls_back(&mut self, events: &mut Vec<GameEvent>) {
-        // not modelled: Underwater (M7), the levels of Air and Water (M8)
+        if self.is_airlevel() || self.plight.uinwater || self.is_waterlevel() {
+            return;
+        }
         let ceiling = self.ceiling(self.hero_coord());
         say(events, &Messages::gold_falls_back(ceiling, self.locale));
         if let Some(uarmh) = self.worn_in(ArmorSlot::Helmet) {

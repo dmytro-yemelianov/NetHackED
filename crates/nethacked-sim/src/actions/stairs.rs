@@ -204,7 +204,8 @@ impl SimulationWorld {
     /// The command `>`: down the stairway under the hero.
     // C's jump through a trap door is never reached: `uescaped_shaft` has sent the hero to
     // `dotrap`
-    // not modelled: `dodown`'s question at the gate to Gehennom and `gehennom_entered` (M7)
+    // not modelled: `dodown`'s question at the gate to Gehennom, a question of
+    // its own, with `gehennom_entered` (M8)
     // C: do.c dodown
     pub(crate) fn handle_descend(&mut self) -> Vec<GameEvent> {
         let mut events = Vec::new();
@@ -216,7 +217,7 @@ impl SimulationWorld {
         if !down {
             self.dodown_no_stairs(&mut events);
         } else if self.pet_holds_back(&mut events) {
-        } else if !self.leader_refuses(&mut events) {
+        } else {
             self.next_level(true, &mut events);
             self.scheduler.hero_act(NORMAL_SPEED);
         }
@@ -231,47 +232,6 @@ impl SimulationWorld {
             say(events, Messages::held_by_pet(HeldByPet::Held, self.locale));
         }
         held
-    }
-
-    /// The leader's word on the stairs down from the Quest's home, which C has her ask for:
-    /// whether she is refused. The texts are those of C's `chat_with_leader`. A dead leader says
-    /// nothing, and `ok_to_quest` lets her go.
-    // not modelled: quest.c's `quest_chat` with the leader, who greets her first and sends the
-    // refused back through the portal (M8)
-    fn leader_refuses(&mut self, events: &mut Vec<GameEvent>) -> bool {
-        let unassigned = self.quest_state.progress == nethacked_core::QuestProgress::Unassigned;
-        let asks = unassigned && !self.quest_state.killed_leader;
-        if !asks || !self.at_level(self.dungeon.topology.qstart_level) {
-            return false;
-        }
-        let hero = nethacked_core::HeroQuestEligibility {
-            experience_level: self.hero_level(),
-            alignment_record: self.alignment_record,
-            is_hostile_to_leader: false,
-        };
-        let refused = nethacked_core::consult_leader(&mut self.quest_state, &hero).is_err();
-        let msgid = match refused {
-            true if hero.experience_level < nethacked_core::QUEST_MIN_LEVEL => "badlevel",
-            true => "badalign",
-            false => "assignquest",
-        };
-        self.qt_pager(msgid, events);
-        refused
-    }
-
-    /// The hero who leaves the Quest's home with its artifact in her pack (C `u.uhave.questart`)
-    /// has done her Quest, if her leader lives to take it.
-    // not modelled: quest.c's chat_with_leader, who calls it before him (M8)
-    fn quest_done(&mut self, events: &mut Vec<GameEvent>) {
-        let has = { self.invent().into_iter() }.find(|&o| self.is_quest_artifact(o));
-        let state = &mut self.quest_state;
-        if has.is_none()
-            || state.killed_leader
-            || !nethacked_core::return_to_leader_with_artifact(state)
-        {
-            return;
-        }
-        self.finish_quest(has, events);
     }
 
     /// The command `<` after `doup`'s question: up the stairway under the hero.

@@ -288,8 +288,12 @@ impl SimulationWorld {
         if !pack.is_empty() {
             while cnt > 0 {
                 let onum = self.rnd(pack.len() as u32) as usize;
-                let otmp = pack[onum - 1];
                 cnt -= 1;
+                // what she has dropped by now is not there any more
+                let mut held = { self.invent().into_iter() }.filter(|&id| !coin(self, id));
+                let Some(otmp) = held.nth(onum - 1) else {
+                    continue;
+                };
                 if self.arena.items[otmp].buc == Buc::Cursed {
                     continue; // next target
                 }
@@ -303,6 +307,9 @@ impl SimulationWorld {
                 } else {
                     self.buc_of_lit(otmp, Self::curse, events);
                     self.book_cursed(otmp, events);
+                    if self.uswapwep() == Some(otmp) && self.worn().twoweap() {
+                        self.drop_uswapwep(events); // C curse
+                    }
                 }
             }
             // not modelled: update_inventory, frontends draw every step

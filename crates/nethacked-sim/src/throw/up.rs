@@ -38,9 +38,7 @@ impl SimulationWorld {
         }
     }
 
-    /// An object thrown upward comes down on the hero's head. Not
-    /// modelled: a potion's `potionhit`, a cream pie's or
-    /// venom's blinding and "You've got it all over your face!" (M7).
+    /// An object thrown upward comes down on the hero's head.
     // C: dothrow.c toss_up
     pub(crate) fn toss_up(
         &mut self,

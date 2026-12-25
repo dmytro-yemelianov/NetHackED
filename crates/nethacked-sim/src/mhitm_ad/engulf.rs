@@ -195,7 +195,6 @@ impl SimulationWorld {
 
     /// C `mhitm_ad_wrap`'s hero in a wrapping form: she swings around her
     /// target, then drowns or crushes it.
-    // not modelled: mbodypart(mdef, LEG) of a body without legs (M7)
     // C: part of uhitm.c mhitm_ad_wrap
     fn wrap_uhitm(
         &mut self,
@@ -238,7 +237,12 @@ impl SimulationWorld {
             let part = (!coil || tailmiss).then_some(tailmiss);
             say(
                 events,
-                &Messages::you_brush_against(&view, part, self.locale),
+                &Messages::you_brush_against(
+                    &view,
+                    part,
+                    self.body_part(mdef, Part::Leg),
+                    self.locale,
+                ),
             );
         }
     }

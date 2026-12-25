@@ -789,7 +789,7 @@ fn escaped_with(f: impl FnOnce(&mut SimulationWorld)) -> AgentSession {
 // u.urexp += count * oc_cost, then sort_valuables (most first) and the
 // "%8ld %s (worth %ld %s)," lines after the points line. The trace's
 // escape has 0 points; ruby 3500, emerald 2500, jacinth 3250, both amulets
-// 150 and glass 0 (objects.h).
+// 150 and glass 0 (objects.h). artifact_score adds 5/2 of the Eye's 4000.
 #[test]
 fn escape_counts_and_lists_valuables_as_c() {
     let mut s = escaped_with(|w| {
@@ -816,9 +816,9 @@ fn escape_counts_and_lists_valuables_as_c() {
         assert!(w.arena.items.get(eye).unwrap().artifact_id.is_some());
     });
     let (_, pages, summary) = disclose_all(&mut s);
-    assert_eq!(summary.score, 15_550);
+    assert_eq!(summary.score, 25_550);
     assert!(
-        summary.record_line.starts_with("5.0.0 15550 "),
+        summary.record_line.starts_with("5.0.0 25550 "),
         "{}",
         summary.record_line
     );
@@ -828,7 +828,7 @@ fn escape_counts_and_lists_valuables_as_c() {
         .position(|l| l.starts_with("You escaped"))
         .unwrap();
     let expected = [
-        "You escaped from the dungeon with 15550 points,",
+        "You escaped from the dungeon with 25550 points,",
         "       4 worthless pieces of colored glass,",
         "       2 rubies (worth 7000 zorkmids),",
         "       2 emeralds (worth 5000 zorkmids),",
