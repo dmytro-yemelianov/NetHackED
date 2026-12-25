@@ -816,6 +816,18 @@ orc_set_hero(const char *key, const char *val, const char *val2)
         newuhs(FALSE);
         return 1;
     }
+    if (!strcmp(key, "hallu") || !strcmp(key, "blind")
+        || !strcmp(key, "sick") || !strcmp(key, "vomiting")) {
+        if (key[0] == 'h')
+            make_hallucinated((long) n, FALSE, 0L);
+        else if (key[0] == 'b')
+            make_blinded((long) n, FALSE);
+        else if (key[0] == 's')
+            make_sick((long) n, "a scene", FALSE, SICK_VOMITABLE);
+        else
+            make_vomiting((long) n, FALSE);
+        return 1;
+    }
     if (!strcmp(key, "genocided")) {
         Strcpy(name, val);
         orc_unscore(name);

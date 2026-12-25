@@ -385,4 +385,5 @@ or `pickrow`. With `random` or `ask` the header names the character C gave her
 
 More `set` items: `set hunger N`, `set fuel LETTER N` (a lamp's or candle's
 light left), `set rot LETTER N` (a corpse N turns old), `set artifact LETTER
-NAME_WITH_UNDERSCORES`, `set genocided KIND_WITH_UNDERSCORES`.
+NAME_WITH_UNDERSCORES`, `set genocided KIND_WITH_UNDERSCORES`,
+`set hallu|blind|sick|vomiting N`.
