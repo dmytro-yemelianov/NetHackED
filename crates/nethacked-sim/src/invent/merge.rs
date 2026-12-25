@@ -93,7 +93,7 @@ impl SimulationWorld {
         {
             return false;
         }
-        // not modelled: orotten (eat.c, M7)
+        // orotten is oeroded, compared below
         if b.class == ItemClass::Food && a.obj.oeaten != b.obj.oeaten {
             return false;
         }
@@ -249,8 +249,10 @@ impl SimulationWorld {
         stack.obj.pickup_prev |= part.obj.pickup_prev && carried;
         // the zap under way did its work on a part of the stack
         stack.obj.bypass |= part.obj.bypass;
-        // not modelled: obj_merge_light_sources (M7)
         // really should merge the timeouts
+        if part.obj.lamplit {
+            self.obj_merge_light_sources(obj, otmp);
+        }
         self.cancel_object_timers(ObjectTimerTarget::Active(obj));
         let discovered = self.learn_by_comparing(otmp, &part);
         if carried {

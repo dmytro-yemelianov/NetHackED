@@ -28,4 +28,4 @@
 {"Charge":{"prompt":"What do you want to charge? [b or ?*]","scroll":"Blessed","spent":12}}
 {"Tip":{"prompt":"Tip which container?","stage":{"Which":[{"idx":10,"version":1}]},"rows":[],"heads":[[1,""]]}}
 {"Magic":{"ask":{"RefreshSpell":{"book":{"idx":10,"version":1}}},"prompt":"Refresh your memory anyway?","rows":[],"spent":0}}
-{"Items":{"ask":{"ExplodeWhere":{"scroll":{"idx":10,"version":1},"dam":35}},"prompt":"Where do you want to center the explosion?","rows":[],"spent":12}}
+{"Items":{"ask":{"ExplodeWhere":{"dam":35}},"prompt":"Where do you want to center the explosion?","rows":[],"spent":12}}

@@ -91,7 +91,6 @@ impl SimulationWorld {
     }
 
     /// `bhitm`'s switch.
-    // not modelled: flash_hits_mon, a wand of light broken beside it (M7b)
     // C: part of zap.c bhitm
     fn bhitm_by_kind(&mut self, z: &mut Zap, events: &mut Vec<GameEvent>) {
         match z.otyp {
@@ -125,6 +124,12 @@ impl SimulationWorld {
             }
             K::WAN_OPENING | K::SPE_KNOCK => self.bhitm_opening(z, events),
             K::SPE_HEALING | K::SPE_EXTRA_HEALING => self.bhitm_healing(z, events),
+            K::WAN_LIGHT => {
+                // (broken wand)
+                if self.flash_hits_mon(z.mtmp, z.otmp, events) != 0 {
+                    (z.learn_it, z.reveal_invis) = (true, true);
+                }
+            }
             K::WAN_SLEEP => self.bhitm_sleep(z, events),
             K::SPE_STONE_TO_FLESH => self.bhitm_stone_to_flesh(z, events),
             K::SPE_DRAIN_LIFE => self.bhitm_drain_life(z, events),

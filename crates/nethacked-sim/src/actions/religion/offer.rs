@@ -5,14 +5,14 @@ use nethacked_arena::ItemId;
 use nethacked_core::{energy::NORMAL_SPEED, Reply};
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::grammar::s_suffix;
-use nethacked_i18n::objnam::{ansimpleoname, doname};
 use nethacked_i18n::{Messages, OfferLine, SmokeColor, TooSoon};
 use nethacked_types::{Alignment, ItemClass};
 
+use crate::eat::FloorFor;
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
 use crate::priest::amask2align;
-use crate::question::MagicAsk;
+use crate::question::FloorStep;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -45,11 +45,7 @@ impl SimulationWorld {
     // C: pray.c dosacrifice
     pub(crate) fn offer_here(&mut self, menu_requested: bool, events: &mut Vec<GameEvent>) {
         if self.altar_for_rite(events).is_some() {
-            // an altar is never under water, so C's test of it says nothing here
-            match menu_requested || !self.can_reach_floor(true) {
-                true => self.nothing_to_offer(false, events),
-                false => self.ask_offering(None, events),
-            }
+            self.floorfood(FloorFor::Offer, menu_requested, events);
         }
     }
 
@@ -90,32 +86,6 @@ impl SimulationWorld {
         self.scheduler.hero_act(NORMAL_SPEED);
     }
 
-    /// "There is a corpse here; sacrifice it?", of the next corpse after `after`.
-    // C: part of `floorfood` (eat.c)
-    fn ask_offering(&mut self, after: Option<ItemId>, events: &mut Vec<GameEvent>) {
-        let pile = self.arena.items_at_floor(self.hero_coord());
-        let from = after.map_or(0, |a| {
-            let at = pile.iter().position(|o| *o == a);
-            at.map_or(pile.len(), |i| i + 1)
-        });
-        let mut rest = pile[from..].iter().copied();
-        let Some(corpse) = rest.find(|o| self.otyp(*o) == Some(K::CORPSE)) else {
-            self.nothing_to_offer(after.is_some(), events);
-            return;
-        };
-        // blind and without gloves, she feels a cockatrice before she is asked
-        if self.will_feel_cockatrice(corpse, false) {
-            self.feel_cockatrice(corpse, false, events);
-            return;
-        }
-        let one = self.arena.items[corpse].quantity == 1;
-        let [before, after] = Messages::sacrifice_it(one, self.locale);
-        let last = if one { "something" } else { "things" };
-        let alt = Some(&ansimpleoname as _);
-        let prompt = self.safe_qbuf_observe(before, after, corpse, &doname, alt, last);
-        self.ask_magic(MagicAsk::Offer { corpse }, prompt, Vec::new());
-    }
-
     /// Her answer of the corpse: yes, no (the next one), or quit.
     // C: part of `floorfood` (eat.c)
     pub(crate) fn answer_offer(
@@ -124,36 +94,20 @@ impl SimulationWorld {
         reply: &Reply,
         events: &mut Vec<GameEvent>,
     ) {
-        match reply {
-            Reply::Yes => {
-                if let Some(altar) = self.altar_for_rite(events) {
-                    self.sacrifice(corpse, altar, events);
-                }
-            }
-            Reply::No => self.ask_offering(Some(corpse), events),
-            _ => {}
-        }
+        let yes = match reply {
+            Reply::Yes => Some(true),
+            Reply::No => Some(false),
+            _ => None,
+        };
+        self.floorfood_answered(FloorFor::Offer, FloorStep::Thing(corpse), yes, events);
     }
 
-    /// `getobj("sacrifice", offer_ok)` of a hero without an offering; `other` is C's
-    /// `getobj_else`. With one, the client names it (`ActionAst::Sacrifice`).
-    // C: part of `floorfood` (eat.c)
-    fn nothing_to_offer(&mut self, other: bool, events: &mut Vec<GameEvent>) {
-        let fits = |o: &ItemId| {
-            let otyp = self.otyp(*o);
-            matches!(
-                otyp,
-                Some(K::CORPSE | K::AMULET_OF_YENDOR | K::FAKE_AMULET_OF_YENDOR)
-            )
-        };
-        if self.invent().iter().any(fits) {
-            return;
+    /// `floorfood` gave the corpse to offer.
+    // C: part of `dosacrifice` (pray.c)
+    pub(crate) fn offering_chosen(&mut self, corpse: ItemId, events: &mut Vec<GameEvent>) {
+        if let Some(altar) = self.altar_for_rite(events) {
+            self.sacrifice(corpse, altar, events);
         }
-        let line = match other {
-            true => Messages::nothing_else_to("sacrifice", self.locale),
-            false => Messages::nothing_to("sacrifice", self.locale),
-        };
-        say(events, &line);
     }
 
     /// An offering of the Amulet before the Astral Plane, on an altar of `altaralign`: she keeps

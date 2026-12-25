@@ -1,8 +1,8 @@
 //! The lines of artifacts and silver that the hero may not touch, and of
-//! artifacts that speak and shine (artifact.c, wield.c).
+//! artifacts that speak (artifact.c, wield.c).
 
 use crate::grammar::s_suffix;
-use crate::{ArtiLight, Messages};
+use crate::Messages;
 use nethacked_types::Locale;
 
 /// Why `touch_artifact` refuses the hero.
@@ -72,24 +72,6 @@ impl Messages {
         match locale {
             Locale::En => format!("{tobj} to the {surface}."),
             Locale::Uk => format!("{tobj} додолу."),
-        }
-    }
-
-    /// The verb of `Tobjnam(obj, "begin")`.
-    pub fn begin_verb(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "begin",
-            Locale::Uk => "починає",
-        }
-    }
-
-    /// C `ready_weapon`: `tobj` is `Tobjnam(wep, "begin")`.
-    // C: wield.c ready_weapon
-    pub fn begins_to_shine(tobj: &str, light: ArtiLight, locale: Locale) -> String {
-        let how = light.word(locale);
-        match locale {
-            Locale::En => format!("{tobj} to shine {how}!"),
-            Locale::Uk => format!("{tobj} {how} сяяти!"),
         }
     }
 

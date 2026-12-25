@@ -22,6 +22,8 @@ use crate::helpless::MultiReason;
 use crate::wish::names::name_to_mon;
 use crate::world::{say, SimulationWorld};
 
+/// C `SICK_VOMITABLE` (you.h:399): food poisoning.
+pub const SICK_VOMITABLE: i32 = 0x01;
 /// C `SICK_NONVOMITABLE` (you.h:400): illness.
 pub const SICK_NONVOMITABLE: i32 = 0x02;
 /// C `SICK_ALL` (you.h:401).
@@ -63,7 +65,7 @@ impl SimulationWorld {
     }
 
     /// C `if (gm.multi > 0) nomul(0);`.
-    fn stop_count(&mut self) {
+    pub(crate) fn stop_count(&mut self) {
         if self.moveloop.multi > 0 {
             self.nomul();
         }
@@ -93,9 +95,9 @@ impl SimulationWorld {
                 self.stop_count();
             }
             4 => {
-                // not modelled: Popeye(STONED), the meal of a lizard or an
-                // acidic corpse or tin that goes on (M7)
-                self.stop_occupation(events);
+                if !self.Popeye(Prop::Stoned) {
+                    self.stop_occupation(events);
+                }
                 self.stop_count();
             }
             3 => {
@@ -138,9 +140,10 @@ impl SimulationWorld {
         }
         match i {
             3 => {
-                // C HFast = 0L; not modelled: Popeye(SLIMED) (M7)
-                self.hero_props.get_mut(Prop::Fast).intrinsic = 0;
-                self.stop_occupation(events);
+                self.hero_props.get_mut(Prop::Fast).intrinsic = 0; // C HFast = 0L
+                if !self.Popeye(Prop::Slimed) {
+                    self.stop_occupation(events);
+                }
                 self.stop_count();
             }
             2 => self.hold_deafness(),

@@ -6,6 +6,7 @@ mod detach;
 mod die;
 mod drop;
 pub(crate) mod form;
+mod genocide;
 mod grow;
 mod save;
 mod shape;

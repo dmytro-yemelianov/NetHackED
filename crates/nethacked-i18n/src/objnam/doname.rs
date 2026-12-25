@@ -197,7 +197,6 @@ fn class_words(o: &ObjView, poisoned: bool, prefix: &mut String, bp: &mut String
         }
     };
     match class {
-        // not modelled: armor embedded in a dragon's skin (M7)
         ItemClass::Armor | ItemClass::Weapon => {
             if poisoned {
                 prefix.push_str("poisoned ");

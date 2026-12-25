@@ -214,6 +214,7 @@ impl SimulationWorld {
             Buc::Uncursed => {}
         }
         arrows.quantity += more;
+        self.set_own_weight(otmp);
         let fall = self.aobjnam_observe(otmp, Some(Messages::fall_verb(self.locale)));
         let line = Messages::suddenly_fall_out(&fall, self.locale);
         self.hold_another_object(otmp, Some(line), None, events);

@@ -13,15 +13,15 @@ The board of M7a is in the git history (`6957be96`); its reports are in `~/.cach
 | X2 | sim | Sonnet | done | `4d984044` | fields, stubs, questions, the choice's object; no golden moved |
 | O1 | oracle | Sonnet | done | `a31a3c57` | 828 scenes; 8 draw lines no scene reaches |
 | O2 | oracle | Sonnet | done | `22c87ed8` | 106 of 828 scenes whole, 60 at a stub, 25 unplayed; the 637 that differ are sorted by card |
-| R1 | roles | Opus | waits | | wave 1 |
-| E1 | food | Opus | waits | | wave 1 |
-| E2 | food | Opus | waits | | wave 1, after E1 |
-| L1 | light | Opus | waits | | wave 1 |
-| K1 | light | Opus | waits | | wave 1, after L1 |
-| A1 | arti | Opus | waits | | wave 1 |
-| A2 | arti | Opus | waits | | wave 1, after A1 |
-| D2 | scrolls | Opus | waits | | wave 1 |
-| D1 | scrolls | Opus | waits | | wave 1, after D2 |
+| R1 | roles | Opus | running | | wave 1 |
+| E1 | food | Opus | done | `d9cf0dcf` | 176 of 186 scenes |
+| E2 | food | Opus | done | `62242d92` | 67 of 74 scenes; five wait for the stub of artifacts |
+| L1 | light | Opus | done | `693c5b04` | 79 of 80 scenes whole; one golden moved (oil's exercise) |
+| K1 | light | Opus | done | `57da93d3` | 35 of 38 scenes whole |
+| A1 | arti | Opus | done | `4d0c9718` | 72 of 94 scenes; handedness waits for R1 |
+| A2 | arti | Opus | done | `4d0c9718` | 36 of 51 scenes; handedness waits for R1 |
+| D2 | scrolls | Opus | done | `a910e775` | 154 of 160 scenes whole; the four golden runs moved with the potions |
+| D1 | scrolls | Opus | done | `6875e115` | 76 of 79 scenes whole; two golden runs moved with detection |
 | F1 | surface | Sonnet | waits | | wave 2 |
 | Z1 | sim | Sonnet | waits | | wave 2, after F1 and the repairs |
 

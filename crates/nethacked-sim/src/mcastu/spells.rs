@@ -306,7 +306,8 @@ impl SimulationWorld {
         self.burnarmor(hero, events);
         // item destruction dmg
         self.destroy_items(hero, DamageType::Fire, orig_dmg, events);
-        // not modelled: ignite_items, lit potions of oil (M7)
+        let invent = self.invent();
+        self.ignite_items(&invent, events);
         // burn up flammable items on the floor, melt ice terrain
         let u = self.hero_coord();
         self.mon_spell_hits_spot(mtmp, DamageType::Fire, u, events);

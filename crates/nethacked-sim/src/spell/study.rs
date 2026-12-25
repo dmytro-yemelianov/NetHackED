@@ -215,12 +215,20 @@ impl SimulationWorld {
         }
     }
 
+    /// C `book_disappears(obj)`: the book she studies is no more.
+    // C: spell.c book_disappears
+    pub(crate) fn book_disappears(&mut self, obj: ItemId) {
+        if self.spells.spbook.book == Some(obj) {
+            self.spells.spbook.book = None;
+        }
+    }
+
     /// C `learn()`, the occupation of study: whether she is still busy.
     // C: spell.c learn
     pub(crate) fn learn(&mut self, events: &mut Vec<GameEvent>) -> bool {
         let known = |id: &ItemId| self.arena.items.contains_key(*id);
         let Some(book) = self.spells.spbook.book.filter(known) else {
-            return false; // C book_disappears
+            return false;
         };
         // lenses give 50% faster reading; 33% smaller read time
         if self.spells.spbook.delay != 0 && self.wears_lenses() && self.rn2(2) != 0 {

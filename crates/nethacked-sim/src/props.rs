@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::world::SimulationWorld;
 
+mod brief;
 pub(crate) mod effects;
 mod float;
 mod timeout;

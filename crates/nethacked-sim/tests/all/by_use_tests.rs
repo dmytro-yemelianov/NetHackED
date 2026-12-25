@@ -362,6 +362,7 @@ fn scrolls_teach_what_they_show() {
         let mut w = hero();
         let helmet = carry(&mut w, K::DWARVISH_IRON_HELM, Buc::Uncursed);
         w.arena.items[helmet].obj.known = known;
+        w.setworn(Some(helmet), nethacked_sim::WornMask::W_ARMH);
         let scroll = carry(&mut w, K::SCR_ENCHANT_ARMOR, Buc::Uncursed);
         read(&mut w, scroll);
         assert_ne!(w.arena.items[helmet].enchantment, 0);

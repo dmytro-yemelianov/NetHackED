@@ -12,6 +12,7 @@ use nethacked_types::ItemClass;
 
 use super::species::{cantweararm, has_horns, wrapping_allowed};
 use crate::events::GameEvent;
+use crate::scroll::is_elven_armor;
 use crate::world::SimulationWorld;
 
 /// The slots C's `m_dowear_type` fills with armor, and the `oc_armcat` of each.
@@ -158,7 +159,7 @@ impl SimulationWorld {
             self.curse(best);
         }
         if self.artifact_light(best) && !self.arena.items[best].obj.lamplit {
-            self.begin_artifact_light(best);
+            self.begin_burn(best, false, events);
             self.vision_recalc();
             if let Some(before) = &before {
                 self.mon_armor_shines(mon, best, before, events);
@@ -184,7 +185,7 @@ impl SimulationWorld {
         // owornmask was cleared above but artifact_light() expects it
         self.arena.items[old].obj.owornmask = oldmask;
         if self.arena.items[old].obj.lamplit && self.artifact_light(old) {
-            self.end_artifact_light(old);
+            self.end_burn(old, false);
         }
         self.arena.items[old].obj.owornmask = 0;
     }
@@ -314,17 +315,7 @@ impl SimulationWorld {
         let ptr = self.ruleset.monster_for_actor(&self.arena.actors[mon]);
         // Acceptable Exceptions: allow hobbits to wear elven armor - LoTR
         let hobbit = ptr.is_some_and(|p| p.id == Some(Pm::HOBBIT));
-        // C: is_elven_armor(obj)
-        let elven = matches!(
-            self.otyp(obj),
-            Some(
-                K::ELVEN_LEATHER_HELM
-                    | K::ELVEN_MITHRIL_COAT
-                    | K::ELVEN_CLOAK
-                    | K::ELVEN_SHIELD
-                    | K::ELVEN_BOOTS
-            )
-        );
+        let elven = is_elven_armor(self.otyp(obj));
         i32::from(hobbit && elven)
     }
 }

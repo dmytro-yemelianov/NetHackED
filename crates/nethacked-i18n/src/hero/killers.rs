@@ -68,6 +68,22 @@ fn kicking_uk(what: &str) -> String {
     format!("копняк: {known}")
 }
 
+/// What turned her to stone at the table: C eat.c `cprefx`'s "tasting <who> meat",
+/// apply.c `use_tinning_kit`'s "trying to tin <corpse> without gloves".
+fn meat_uk(name: &str) -> Option<String> {
+    let tasted = (name.strip_prefix("tasting ")).and_then(|n| n.strip_suffix(" meat"));
+    if let Some(mon) = tasted {
+        let mon = t_monster(&mon.to_lowercase(), Locale::Uk);
+        return Some(format!("проба м'яса: {mon}"));
+    }
+    let tinned = name.strip_prefix("trying to tin ")?;
+    let corpse = tinned.strip_suffix(" without gloves")?;
+    Some(format!(
+        "консервування без рукавичок: {}",
+        object_uk(corpse)
+    ))
+}
+
 /// What it was fatal to touch or hold, in Ukrainian.
 fn holding_uk(name: &str) -> Option<String> {
     // C dothrow.c:146, wield.c:150, invent.c:4357
@@ -100,7 +116,8 @@ pub(super) fn composite_uk(name: &str) -> Option<String> {
         .or_else(|| crate::monster_lines::dig_killer_uk(name))
         .or_else(|| super::polyself::unhealthy_form_uk(name))
         .or_else(|| name.strip_prefix("kicking ").map(kicking_uk))
-        .or_else(|| holding_uk(name));
+        .or_else(|| holding_uk(name))
+        .or_else(|| meat_uk(name));
     if built.is_some() {
         return built;
     }

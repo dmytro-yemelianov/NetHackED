@@ -255,3 +255,26 @@ impl SimulationWorld {
         }
     }
 }
+
+// The counts of what the hero wears.
+impl SimulationWorld {
+    /// C `count_worn_stuff`: the worn pieces of armor, of cloak, suit and shirt
+    /// only the outermost, and the worn accessories.
+    // C: do_wear.c count_worn_stuff
+    pub fn count_worn_stuff(&self) -> (Vec<ItemId>, Vec<ItemId>) {
+        let worn = &self.worn;
+        let outer = worn.uarmc.or(worn.uarm).or(worn.uarmu);
+        let armor = [worn.uarmh, worn.uarms, worn.uarmg, worn.uarmf, outer];
+        let accessories = [worn.uleft, worn.uright, worn.uamul, worn.ublindf];
+        let list = |of: &[Option<ItemId>]| of.iter().copied().flatten().collect();
+        (list(&armor), list(&accessories))
+    }
+
+    /// C `count_worn_armor()`: every worn piece.
+    // C: do_wear.c count_worn_armor
+    pub(crate) fn count_worn_armor(&self) -> usize {
+        let w = &self.worn;
+        let all = [w.uarm, w.uarmc, w.uarmh, w.uarms, w.uarmg, w.uarmf, w.uarmu];
+        all.iter().flatten().count()
+    }
+}

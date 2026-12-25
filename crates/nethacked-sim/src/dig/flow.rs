@@ -1,6 +1,5 @@
 //! Pits a ray of digging opens beside the hero's own (dig.c
-//! `adj_pit_checks`, `pit_flow`), card D1. `zap_dig` calls both (M7).
-#![allow(dead_code)] // zap_dig's (M7)
+//! `adj_pit_checks`, `pit_flow`), card D1. `zap_dig` calls both.
 
 use nethacked_i18n::{AdjPit, Messages};
 use nethacked_types::{Coord, Tile, TrapVl};

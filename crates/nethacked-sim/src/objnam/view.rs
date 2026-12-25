@@ -15,6 +15,7 @@ use nethacked_types::{
 
 use crate::actions::equipment::resolve_item_def;
 use crate::o_init::japanese_item_name;
+use crate::object_timers::{ObjectTimerKind, ObjectTimerTarget};
 use crate::weapon::is_weptool;
 use crate::world::SimulationWorld;
 
@@ -63,8 +64,22 @@ impl SimulationWorld {
             contents: self.arena.items_in_container(id).len() as u32,
             identified: !self.not_fully_identified(id),
             unpaid: self.unpaid_quote(id),
+            partly_used: self.partly_used(id),
             ..self.record_view(item)
         }
+    }
+
+    /// `doname`'s "partly used": a lit candle's fuel is measured by its timer.
+    // C: part of `doname_base` (objnam.c)
+    fn partly_used(&self, id: ItemId) -> bool {
+        let obj = &self.arena.items[id].obj;
+        let mut turns_left = obj.age;
+        if obj.lamplit {
+            let target = ObjectTimerTarget::Active(id);
+            let due = self.peek_timer(ObjectTimerKind::BurnObject, target);
+            turns_left += due as i64 - self.scheduler.turn as i64;
+        }
+        self.burnt_down(self.otyp(id), turns_left)
     }
 
     /// `quan` coins of the purse, which the engine keeps as a number.
@@ -115,12 +130,13 @@ impl SimulationWorld {
             locked: item.locked,
             trapped: item.trapped,
             recharged: item.recharged,
-            // not modelled: candles that burn down (obj->age) (M7)
-            partly_used: false,
+            partly_used: self.burnt_down(otyp, o.age),
             lit: o.lamplit,
             identified: false,
             gameover: self.game_end().is_some(),
             o_id: o.o_id,
+            written: self.written_at_the_end(item),
+            ubirthday: self.ubirthday(),
             override_id: false,
             cleric: self.role_is(nethacked_data::RoleId::Priest),
             samurai: false,

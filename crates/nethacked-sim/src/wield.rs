@@ -216,11 +216,12 @@ impl SimulationWorld {
         if !self.artifact_light(wep) || self.arena.items[wep].obj.lamplit {
             return;
         }
-        self.begin_artifact_light(wep);
+        self.begin_burn(wep, false, events);
         if !self.blind() {
-            let tobj = self.tobjnam_observe(wep, Some(Messages::begin_verb(self.locale)));
-            let how = self.arti_light_description(wep);
-            say(events, &Messages::begins_to_shine(&tobj, how, self.locale));
+            let who = self.tobjnam_observe(wep, None);
+            let (plural, how) = (self.is_plural(wep), self.arti_light_description(wep));
+            let line = Messages::begins_to_shine(&who, plural, how, self.locale);
+            say(events, &line);
         }
     }
 
@@ -268,7 +269,7 @@ impl SimulationWorld {
         if !(self.artifact_light(obj) && self.arena.items[obj].obj.lamplit) {
             return;
         }
-        self.end_artifact_light(obj);
+        self.end_burn(obj, false);
         if !self.blind() {
             let tobj = self.tobjnam_observe(obj, Some("stop"));
             say(events, &Messages::stops_shining(&tobj, self.locale));

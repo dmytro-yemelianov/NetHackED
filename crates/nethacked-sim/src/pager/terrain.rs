@@ -3,21 +3,38 @@
 //! `self_lookat`). `look_here` and the agent's look ask here.
 
 use nethacked_data::symbols::cmap::{
-    S_altar, S_cloud, S_ice, S_lava, S_lavawall, S_ndoor, S_poisoncloud, S_pool, S_water,
+    S_altar, S_cloud, S_ice, S_lava, S_lavawall, S_ndoor, S_poisoncloud, S_pool, S_trapped_chest,
+    S_trapped_door, S_water,
 };
 use nethacked_data::symbols::MAP_SYMS;
 use nethacked_dungeon::Posed;
 use nethacked_i18n::{t_explain, Messages};
 use nethacked_types::{Alignment, Coord, DoorState, Tile};
 
+use crate::detect::ttyp_of;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
-    /// C `trap_description`: the trap the hero has seen at `c`, or "".
+    /// The trap the hero has seen at `c`, or the trapped door or chest that
+    /// the map shows there; "" if none.
+    // not modelled: trapname of a hallucinating hero (display, M8)
     // C: pager.c trap_description
-    pub fn trap_lookat(&self, c: Coord) -> String {
-        self.seen_trap_sym(c)
-            .map_or_else(String::new, |s| t_explain(MAP_SYMS[s].explain, self.locale))
+    pub fn trap_lookat(&mut self, c: Coord) -> String {
+        let marked = self
+            .shown_trap_sym(c)
+            .filter(|_| self.marks_a_trapped_place(c));
+        let Some(sym) = marked.or_else(|| self.seen_trap_sym(c)) else {
+            return String::new();
+        };
+        let tnum = ttyp_of(sym);
+        let sym = if self.trapped_chest_at(tnum, c) {
+            S_trapped_chest // might actually be a large box
+        } else if self.trapped_door_at(tnum, c) {
+            S_trapped_door
+        } else {
+            sym
+        };
+        t_explain(MAP_SYMS[sym].explain, self.locale)
     }
 
     /// C `lookat` for the map symbol of the terrain at `c`.

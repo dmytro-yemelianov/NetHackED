@@ -30,12 +30,4 @@ impl SimulationWorld {
         say(events, &Messages::verbalize(line, self.locale));
         true
     }
-
-    /// The end of `doapply`: the tool `obj` speaks. Whether time passes, which
-    /// it does if the tool `took` some; a question that waits puts both off.
-    // C: apply.c doapply
-    pub(crate) fn applied(&mut self, obj: ItemId, took: bool, events: &mut Vec<GameEvent>) -> bool {
-        let speaks = self.pending.is_none() && self.arena.items.contains_key(obj);
-        (speaks && self.arti_speak(obj, events)) || took
-    }
 }

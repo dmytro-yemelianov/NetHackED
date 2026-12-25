@@ -22,8 +22,6 @@ impl SimulationWorld {
                 container_index,
                 item_index,
             } => events.extend(self.handle_take_from_container(container_index, item_index)),
-            // C eat.c doeat
-            ActionAst::Eat(_) if self.check_capacity(events) => {}
             ActionAst::Eat(idx) => events.extend(self.doeat(idx)),
             ActionAst::Pay => events.extend(self.dopay()),
             other => debug_assert!(false, "{other:?} is not a pack command"),

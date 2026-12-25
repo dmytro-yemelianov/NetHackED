@@ -57,22 +57,6 @@ impl SimulationWorld {
         }
     }
 
-    /// Stands in for C `do_class_genocide` until D2: every species of the
-    /// class that has `G_GENO` is genocided.
-    // C: read.c do_class_genocide
-    pub fn genocide_class(&mut self, glyph: char) {
-        let gone: Vec<String> = self
-            .ruleset
-            .monsters
-            .iter()
-            .filter(|d| d.glyph == glyph && d.gen_flags.iter().any(|f| f == "geno"))
-            .map(|d| d.name.clone())
-            .collect();
-        for name in gone {
-            self.genocide_by_name(&name);
-        }
-    }
-
     /// The names of the genocided species, in C's order, a pack's last.
     pub fn genocided_names(&self) -> Vec<String> {
         let genod = |flags: &u8| flags & G_GENOD != 0;

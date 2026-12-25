@@ -86,12 +86,30 @@ const DESTROY: ItemQuery = ItemQuery {
     allow_count: false,
 };
 
-/// What lies here refused, the pack's food.
+/// What lies here refused, the pack's corpses.
 // C: eat.c floorfood
 const TIN_PICK: ItemQuery = ItemQuery {
     verb: "tin",
+    fit: tin_ok,
     ..crate::filters::EAT
 };
+
+// C: eat.c use_tin_opener
+const OPEN_PICK: ItemQuery = ItemQuery {
+    verb: "open",
+    fit: tinopen_ok,
+    ..crate::filters::EAT
+};
+
+fn tin_ok(w: &SimulationWorld, index: usize) -> Fit {
+    let id = carried_ids(w).get(index).copied();
+    fit_of(id.map(|id| w.tin_ok(id)))
+}
+
+fn tinopen_ok(w: &SimulationWorld, index: usize) -> Fit {
+    let id = carried_ids(w).get(index).copied();
+    fit_of(id.map(|id| w.tinopen_ok(id)))
+}
 
 fn armor_ok(w: &SimulationWorld, index: usize) -> Fit {
     let id = carried_ids(w).get(index).copied();
@@ -214,7 +232,8 @@ impl AgentSession {
             Some(PendingQuestion::Items(q)) => match q.ask {
                 ItemsAsk::InvokeCharge { .. } => Some(&CHARGE),
                 ItemsAsk::DestroyArmor { .. } => Some(&DESTROY),
-                ItemsAsk::FloorPick { kit: None } => Some(&crate::filters::EAT),
+                ItemsAsk::FloorPick { kit: None } => Some(crate::filters::eat_query(self.world())),
+                ItemsAsk::FloorPick { kit } if self.world().is_tin_opener(kit) => Some(&OPEN_PICK),
                 ItemsAsk::FloorPick { kit: Some(_) } => Some(&TIN_PICK),
                 _ => None,
             },

@@ -31,7 +31,10 @@ impl SimulationWorld {
         let power = m.and_then(|m| self.ruleset.artifacts[m].powers.invoke.clone());
         let (Some(m), Some(power)) = (m, power) else {
             match self.otyp(obj) {
-                Some(K::CRYSTAL_BALL) => self.use_crystal_ball(&mut Some(obj), events),
+                Some(K::CRYSTAL_BALL) => {
+                    self.use_crystal_ball(obj, events);
+                    return self.pending.is_none(); // else the answer takes the time
+                }
                 _ => say(events, Messages::nothing_happens(self.locale)),
             }
             return true;

@@ -6,7 +6,7 @@ mod healup;
 mod stone;
 mod timers;
 
-pub(crate) use timers::{SICK_ALL, SICK_NONVOMITABLE};
+pub(crate) use timers::{SICK_ALL, SICK_NONVOMITABLE, SICK_VOMITABLE};
 
 use nethacked_arena::{ActorId, MApType};
 use nethacked_data::mondata::type_is_pname;
@@ -15,7 +15,7 @@ use nethacked_i18n::grammar::the;
 use nethacked_i18n::Messages;
 use nethacked_types::{Attack, DamageType as D};
 
-use crate::end::delayed::{KILLED_BY, KILLED_BY_AN};
+pub(crate) use crate::end::delayed::{KILLED_BY, KILLED_BY_AN};
 use crate::events::GameEvent;
 use crate::makemon::STRAT_WAITFORU;
 use crate::mhitm_ad::MhitmData;

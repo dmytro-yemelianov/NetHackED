@@ -112,6 +112,7 @@ impl SimulationWorld {
     }
 
     /// C `kick_monster(mon, x, y)`, of a hero without a form's kick.
+    // not modelled: `special_dmgval` of a form's kick, with its attacks (M7c)
     // C: dokick.c kick_monster
     fn kick_monster(&mut self, mon: ActorId, aim: Aim, events: &mut Vec<GameEvent>) {
         // anger target even if wild miss will occur

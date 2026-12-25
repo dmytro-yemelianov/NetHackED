@@ -111,7 +111,7 @@ fn the_choice_by_class_never_returns_a_genocided_species() {
         ..none
     };
     assert!(classes(&mut w, ignore).contains(&M::LICH));
-    w.genocide_class('L');
+    crate::cast_tests::genocide_class(&mut w, 'L');
     assert_eq!(classes(&mut w, none), BTreeSet::new());
 }
 

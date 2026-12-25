@@ -36,14 +36,20 @@ mod wish;
 mod worn_menus;
 
 pub use counts::{currency, hallucinated_currency, CURRENCIES};
-pub use discoveries::{ArmorGlow, DiscoClass, GlowColor, RechargeGlow, Unreadable};
+pub use discoveries::{
+    Amnesia, ArmorGlow, BallOops, BallPlace, BallSight, BrowseGoal, Coating, CrystalBallLine,
+    DiscoClass, FoodSense, GlowColor, GoldLack, HandGlow, LevelDistance, QuaffLine, RechargeGlow,
+    Unreadable,
+};
 pub(crate) use equipment::surface_uk;
 pub use equipment::{CannotKick, Evasion, KickLine, WoundedLeg};
 pub use equipment::{CannotLoot, Fixture, HornGift, LootRow, SpillEnd, Spillage};
 pub use gait::Gait;
 pub use hero::{
-    ArtiBlow, BallLine, Brand, ChangeLine, FormLine, GlobLine, Glowing, HolyDrink, InvokeLine,
-    MbVerb, MealRisk, PulledOutOf, Seared, Splash, StairPassage, StickyEscape, WontBeHeld,
+    ArtiBlow, BallLine, Brand, Candles, ChangeLine, Conveyed, DeadInside, FormLine, GlobLine,
+    Glowing, HatchedFrom, HolyDrink, InvokeLine, LightAt, MbVerb, MealLine, MealRisk, Nausea,
+    NoSuchClass, PulledOutOf, Sailor, Seared, Splash, StairPassage, StickyEscape, Taste, TinLine,
+    TinMeat, VomitLine, WontBeHeld,
 };
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;

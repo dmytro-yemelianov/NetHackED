@@ -30,10 +30,10 @@ iv-poison-2	whole	2
 iv-poison-3	whole	2
 iv-poison-4	differs Message	0
 iv-portal	whole	1
-iv-ray-1	stub do_blinding_ray	1
-iv-ray-2	stub do_blinding_ray	1
+iv-ray-1	whole	2
+iv-ray-2	whole	2
 iv-ray-3	differs Message	0
-iv-ray-4	stub do_blinding_ray	1
+iv-ray-4	whole	2
 iv-ray-down	whole	2
 iv-ray-gremlin	differs Message	0
 iv-ray-self	differs Message	0

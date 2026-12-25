@@ -63,6 +63,8 @@ pub(crate) const DRINK: ItemQuery = query("drink", drink_ok, false, Fit::Exclude
 pub(crate) const READ: ItemQuery =
     with_gold(Fit::Downplay, query("read", read_ok, true, Fit::Exclude));
 pub(crate) const EAT: ItemQuery = query("eat", eat_ok, false, Fit::Exclude);
+/// `EAT` of who lives on metal.
+const EAT_GOLD: ItemQuery = with_gold(Fit::Suggest, EAT);
 pub(crate) const APPLY: ItemQuery = with_gold(
     Fit::Downplay,
     query("use or apply", apply_ok, false, Fit::Exclude),
@@ -168,24 +170,6 @@ pub(crate) fn pair_of(w: &SimulationWorld, id: ItemId) -> bool {
 pub(crate) fn is_worn(w: &SimulationWorld, id: ItemId) -> bool {
     let mask = WornMask(WornMask::W_ARMOR.0 | WornMask::W_ACCESSORY.0);
     w.owornmask(id).intersects(mask)
-}
-
-/// C `do_wear.c count_worn_stuff`: the worn armor pieces (cloak, suit and
-/// shirt count as the outermost one) and the worn accessories.
-pub(crate) fn worn_stuff(w: &SimulationWorld) -> (Vec<ItemId>, Vec<ItemId>) {
-    use ArmorSlot::*;
-    let outer = [Cloak, Suit, Shirt].into_iter().find_map(|s| w.worn_in(s));
-    let armor = [Helmet, Shield, Gloves, Boots]
-        .into_iter()
-        .filter_map(|s| w.worn_in(s));
-    let accessories = [
-        WornMask::W_RINGL,
-        WornMask::W_RINGR,
-        WornMask::W_AMUL,
-        WornMask::W_TOOL,
-    ];
-    let accessories = accessories.into_iter().filter_map(|m| w.worn().slot(m));
-    (armor.chain(outer).collect(), accessories.collect())
 }
 
 // C: invent.c any_obj_ok, adjust_ok, adjust_gold_ok
@@ -364,7 +348,8 @@ fn drink_ok(w: &SimulationWorld, index: usize) -> Fit {
 
 // C: read.c read_ok
 fn read_ok(w: &SimulationWorld, index: usize) -> Fit {
-    by_class(w, index, &[C::Scroll, C::Spellbook], Fit::Downplay)
+    let id = crate::getobj::carried_ids(w).get(index).copied();
+    crate::question::fit_of(Some(w.read_ok(id)))
 }
 
 // C: artifact.c invoke_ok
@@ -373,15 +358,18 @@ fn invoke_ok(w: &SimulationWorld, index: usize) -> Fit {
     crate::question::fit_of(id.map(|id| w.invoke_ok(id)))
 }
 
-// C: eat.c eat_ok, is_edible
+// C: eat.c eat_ok
 pub(crate) fn eat_ok(w: &SimulationWorld, index: usize) -> Fit {
-    let Some(o) = obj(w, index) else {
-        return Fit::Exclude;
-    };
-    let unique = o.def.is_some_and(|d| d.unique);
-    match o.item.class {
-        C::Food if !unique => Fit::Suggest,
-        _ => Fit::ExcludeSelectable,
+    let id = crate::getobj::carried_ids(w).get(index).copied();
+    crate::question::fit_of(id.map(|id| w.eat_ok(id)))
+}
+
+/// The query of `e` for what she is now.
+// C: eat.c eat_ok
+pub(crate) fn eat_query(w: &SimulationWorld) -> &'static ItemQuery<'static> {
+    match w.eats_gold() {
+        true => &EAT_GOLD,
+        false => &EAT,
     }
 }
 

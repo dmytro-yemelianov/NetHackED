@@ -510,8 +510,8 @@ fn insects_lines_follow_what_she_sees() {
         "{said:?}"
     );
     let (mut w, mon) = caster(Pm::CLERIC, 10);
-    w.genocide_class('a');
-    w.genocide_class('S');
+    crate::cast_tests::genocide_class(&mut w, 'a');
+    crate::cast_tests::genocide_class(&mut w, 'S');
     let said = insects(&mut w, mon);
     assert!(
         said[1].ends_with(" casts at a clump of sticks, but nothing happens."),

@@ -4,17 +4,25 @@
 //! `ident` lane's. Its parts: reading, drinking, the glows and the lines that
 //! name an object by its look.
 
+mod ball;
+mod detect;
 mod glow;
 mod lists;
 mod objects;
 mod potions;
+mod quaff;
 mod reading;
+mod scrolls;
 mod study;
 
+pub use ball::{BallOops, BallPlace, BallSight, CrystalBallLine, LevelDistance};
+pub use detect::{BrowseGoal, FoodSense, GoldLack};
 pub use glow::{ArmorGlow, GlowColor, RechargeGlow};
 pub use lists::DiscoClass;
 pub(crate) use objects::candles;
+pub use quaff::QuaffLine;
 pub use reading::Unreadable;
+pub use scrolls::{Amnesia, Coating, HandGlow};
 
 use nethacked_types::Locale;
 

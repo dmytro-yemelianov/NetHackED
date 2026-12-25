@@ -189,8 +189,7 @@ impl SimulationWorld {
 
     /// `msummon`'s `cnt` monsters of `dtype` at the hero (minion.c:145-192):
     /// the census difference.
-    // not modelled: the flash of an Angel, show_transient_light and
-    // transient_light_cleanup (M8)
+    // C: part of `msummon` (minion.c)
     fn msummon_make(
         &mut self,
         dtype: Mndx,
@@ -202,6 +201,7 @@ impl SimulationWorld {
         // of non-null makemon() result is not sufficient
         let census = self.monster_census(false);
         let mut result = 0;
+        let mut xlight = false;
         let angel = self.species_index(M::ANGEL);
         while cnt > 0 {
             let at = Some(self.hero_coord());
@@ -213,6 +213,11 @@ impl SimulationWorld {
                 if Some(dtype) == angel {
                     self.make_minion(mtmp, atyp, None);
                 }
+                if self.mdat(mtmp).is_some_and(|d| d.glyph == 'A') && !self.blind() {
+                    let at = self.arena.actors[mtmp].coord;
+                    self.show_transient_light(None, at, events);
+                    xlight = true;
+                }
                 if cnt == 1 && self.canseemon(&self.arena.actors[mtmp]) {
                     let env = self.mdat(mtmp).map_or(Environ::Smoke, msummon_environ);
                     let who = a_monnam_cap(&self.monster_view(mtmp), self.locale);
@@ -220,6 +225,9 @@ impl SimulationWorld {
                 }
             }
             cnt -= 1;
+        }
+        if xlight {
+            self.transient_light_cleanup(events);
         }
         // how many monsters exist now compared to before?
         if result != 0 {

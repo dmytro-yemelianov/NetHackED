@@ -142,6 +142,10 @@ impl SimulationWorld {
             self.dealloc_obj(child);
         }
         self.cancel_object_timers(ObjectTimerTarget::Active(id));
+        self.tin_leaves(id);
+        if self.arena.items.contains_key(id) && self.obj_sheds_light(id) {
+            self.vision.full_recalc = true; // C `del_light_source`
+        }
         self.arena.destroy_item(id);
     }
 }

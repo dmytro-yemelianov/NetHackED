@@ -375,7 +375,7 @@ impl SimulationWorld {
     // C: do_wear.c toggle_displacement
     pub(crate) fn toggle_displacement(
         &mut self,
-        obj: ItemId,
+        obj: Option<ItemId>,
         oldprop: u32,
         on: bool,
         events: &mut Vec<GameEvent>,
@@ -390,7 +390,9 @@ impl SimulationWorld {
             || self.unblind_telepat()
             || (self.blind_telepat() && self.blind());
         if oldprop == 0 && w.intrinsic == 0 && w.blocked == 0 && sees {
-            self.makeknown_obj(obj);
+            if let Some(obj) = obj {
+                self.makeknown_obj(obj);
+            }
             say(events, Messages::displacement_toggled(on, self.locale));
         }
     }

@@ -41,6 +41,11 @@ impl SimulationWorld {
                     false => self.dmgval(obj, mon),
                 };
             }
+            Some(K::EXPENSIVE_CAMERA) => {
+                self.hmon_hitmon_camera(obj.id, events);
+                hmd.doreturn = Some(true);
+                return true;
+            }
             _ => return false,
         }
         if hmd.thrown == Hmon::Melee {

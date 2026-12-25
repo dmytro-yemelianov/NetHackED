@@ -395,6 +395,7 @@ fn names_pack_replays_the_trace() {
         // the lamp is lit through its state, as the hero's own is
         item.obj.lamplit = *kind == K::OIL_LAMP;
         match *kind {
+            K::WAX_CANDLE => item.obj.age = 400, // not used yet
             K::CORPSE => item.corpse_species = name_of("KOBOLD"),
             K::FIGURINE => item.obj.corpsenm = name_of("JACKAL"),
             K::STATUE => item.obj.corpsenm = name_of("GNOME"),

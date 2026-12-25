@@ -67,7 +67,7 @@ pub struct ViewKey {
     /// The squares with a boulder or a mimic that blocks the view.
     pub things: Squares,
     /// The lit objects on the floor or the hero's: where, and how far they
-    /// shine.
+    /// shine; 0 for the square a camera's flash lights.
     pub lamps: Vec<(Coord, usize)>,
     pub plight: HeroPlight,
 }

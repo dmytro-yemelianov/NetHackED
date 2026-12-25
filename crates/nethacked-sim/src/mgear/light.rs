@@ -28,19 +28,60 @@ impl SimulationWorld {
                 .is_some_and(|a| self.ruleset.artifacts[a].id == "ART_SUNSWORD")
     }
 
-    /// The branch of `begin_burn(obj, FALSE)` of C for an artifact light: no
-    /// timer, it only shines.
-    // C: part of `begin_burn` (timeout.c)
-    pub(crate) fn begin_artifact_light(&mut self, obj: ItemId) {
-        self.arena.items[obj].obj.lamplit = true;
-        // not modelled: new_light_source, the monsters' lights (vision, M7)
+    /// C macro `ignitable(obj)`: it can burn; a magic lamp without its
+    /// djinni cannot.
+    // C: obj.h ignitable
+    pub(crate) fn ignitable(&self, obj: ItemId) -> bool {
+        match self.otyp(obj) {
+            Some(K::BRASS_LANTERN | K::OIL_LAMP | K::POT_OIL) => true,
+            Some(K::CANDELABRUM_OF_INVOCATION) => true,
+            Some(K::MAGIC_LAMP) => self.spe(obj) > 0,
+            _ => self.is_candle(obj),
+        }
     }
 
-    /// The branch of C `end_burn(obj, FALSE)`: no timer runs.
-    // C: part of end_burn (timeout.c)
-    pub(crate) fn end_artifact_light(&mut self, obj: ItemId) {
-        // not modelled: del_light_source, the monsters' lights (vision, M7)
-        self.arena.items[obj].obj.lamplit = false;
+    /// C `obj_is_burning(obj)`: it sheds light and `end_burn` darkens it.
+    // C: light.c obj_is_burning
+    pub(crate) fn obj_is_burning(&self, obj: ItemId) -> bool {
+        self.arena.items[obj].obj.lamplit && (self.ignitable(obj) || self.artifact_light(obj))
+    }
+
+    /// C `obj_sheds_light(obj)`: so far, only burning objects shed light.
+    // C: light.c obj_sheds_light
+    pub(crate) fn obj_sheds_light(&self, obj: ItemId) -> bool {
+        self.obj_is_burning(obj)
+    }
+
+    /// C `obj_split_light_source(src, dest)`: the part `dest` of a lit stack
+    /// is lit too. The view is stale: fewer candles may shine less far.
+    // C: light.c obj_split_light_source
+    pub(crate) fn obj_split_light_source(&mut self, _src: ItemId, dest: ItemId) {
+        self.arena.items[dest].obj.lamplit = true;
+        self.vision.full_recalc = true;
+    }
+
+    /// C `obj_merge_light_sources(src, dest)`: the lit `src` goes into the lit
+    /// `dest`; the same object twice is a candelabrum that got candles.
+    // C: light.c obj_merge_light_sources
+    pub(crate) fn obj_merge_light_sources(&mut self, src: ItemId, dest: ItemId) {
+        if src != dest {
+            self.end_burn(src, true); // extinguish candles
+        }
+        self.vision.full_recalc = true;
+    }
+
+    /// `Armor_off` and `Armor_gone`: gold dragon scales that shone until they
+    /// were worn no longer go dark.
+    // C: part of `Armor_off` and `Armor_gone` (do_wear.c)
+    pub(crate) fn shines_no_more(&mut self, was: Option<ItemId>, events: &mut Vec<GameEvent>) {
+        let Some(otmp) = was.filter(|&o| !self.artifact_light(o)) else {
+            return;
+        };
+        self.end_burn(otmp, false);
+        if !self.blind() {
+            let tobj = self.tobjnam_observe(otmp, Some("stop"));
+            say(events, &Messages::stops_shining(&tobj, self.locale));
+        }
     }
 
     /// C `arti_light_radius(obj)`: 0 for what does not shine.

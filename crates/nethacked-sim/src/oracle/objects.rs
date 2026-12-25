@@ -10,6 +10,7 @@ use serde_json::{Map, Value};
 
 use super::state::Fields;
 use super::{Trace, TraceEvent};
+use crate::mkobj::kinds::is_pudding;
 use crate::world::SimulationWorld;
 
 /// Whether the trace comes from the kit of O7, which writes `timers` for every
@@ -178,9 +179,9 @@ pub(super) fn kind_of(otyp: i64) -> K {
 }
 
 /// Whether `corpsenm` of this type is a species (C `obj->corpsenm` of a
-/// corpse, egg, tin, statue or figurine); other types are left out.
+/// corpse, egg, tin, statue, figurine or glob); other types are left out.
 fn has_species(kind: K) -> bool {
-    matches!(kind, K::CORPSE | K::EGG | K::TIN | K::STATUE | K::FIGURINE)
+    is_pudding(Some(kind)) || matches!(kind, K::CORPSE | K::EGG | K::TIN | K::STATUE | K::FIGURINE)
 }
 
 fn num(o: &Map<String, Value>, key: &str) -> i64 {

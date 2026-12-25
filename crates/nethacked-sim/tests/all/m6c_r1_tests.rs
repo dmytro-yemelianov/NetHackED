@@ -36,30 +36,6 @@ fn on_the_level(w: &mut SimulationWorld) {
     w.vibrating_square = Some(Coord::new_unchecked(55, 10));
 }
 
-fn field<'a>(line: &'a str, key: &str) -> &'a str {
-    let at = line.find(key).unwrap() + key.len();
-    line[at..].split(' ').next().unwrap()
-}
-
-/// C's `begin_burn` takes the fuel of a lit Candelabrum from its `age` and
-/// puts it in a timer (timeout.c, M7): here both are its `age`, as when she
-/// lit it.
-fn fuel_unburnt(text: &str) -> String {
-    let burning = r#","timed":1,"timers":[[4,"#;
-    let mut fuel = None;
-    let line = |line: &str| {
-        let Some((before, rest)) = line.split_once(burning) else {
-            return line.to_string();
-        };
-        let (when, after) = rest.split_once("]]").unwrap();
-        let lit: i64 = field(line, "moves=").parse::<i64>().unwrap() - 1;
-        let fuel = *fuel.get_or_insert(75 + when.parse::<i64>().unwrap() - lit);
-        let age = format!(r#""dknown":1,"age":{fuel},"#);
-        before.replace(r#""dknown":1,"age":75,"#, &age) + after
-    };
-    text.lines().map(line).collect::<Vec<_>>().join("\n")
-}
-
 /// The kit writes the level's flags and its stairs once, at the beginning. So
 /// `mkundead`'s `level.flags.graveyard` is there from the start, and the stairs
 /// come with their square, STAIRS (26) and LA_DOWN (2).
@@ -86,7 +62,7 @@ fn from_the_read(text: &str) -> String {
 fn trace(name: &str) -> String {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/oracle/traces");
     let text = std::fs::read_to_string(format!("{dir}/rit-{name}.trace")).unwrap();
-    level_kept(&fuel_unburnt(&text))
+    level_kept(&text)
 }
 
 fn replay(text: &str) -> TurnReport {
@@ -186,13 +162,14 @@ fn a_candelabrum_does_not_burn_everywhere() {
     };
     let (said, burns, age, known) = lit(true, |_, _| {});
     assert!(said.contains("glows with a strange light!"), "{said}");
-    assert!(burns && known && age == 400);
+    // `begin_burn` takes the fuel up to the next warning from the age
+    assert!(burns && known && age == 75);
     let (said, burns, age, known) = lit(false, |w, h| w.arena.items[h].obj.age = 401);
     assert!(
         said.ends_with("The candles are being rapidly consumed!"),
         "{said}"
     );
-    assert!(burns && !known && age == 201);
+    assert!(burns && !known && age == 75);
     let flicker = "The candles flicker for a moment, then die.";
     let (said, burns, ..) = lit(true, |w, h| w.arena.items[h].buc = Buc::Cursed);
     assert_eq!((said.as_str(), burns), (flicker, false));

@@ -55,8 +55,15 @@ impl SimulationWorld {
         if self.hero.afflictions.transient.helpless == 0 {
             return false;
         }
-        // C "You awake" and "You are consci" are not engine lines.
-        self.moveloop.usleep != 0 || self.moveloop.nomovemsg == Some(NoMoveMsg::RegainConsciousness)
+        let coming_to = matches!(
+            self.moveloop.nomovemsg,
+            Some(
+                NoMoveMsg::RegainConsciousness
+                    | NoMoveMsg::AwakeWithHeadache
+                    | NoMoveMsg::ConsciousAgain
+            )
+        );
+        self.moveloop.usleep != 0 || coming_to
     }
 
     /// C `gethungry`'s even `accessorytime` cases (eat.c:3223-3272): 0 a

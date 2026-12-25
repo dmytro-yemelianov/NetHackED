@@ -60,7 +60,7 @@ af-sting-1	whole	11
 af-sting-2	whole	11
 af-stormbringer-1	whole	11
 af-stormbringer-2	whole	11
-af-stormbringer-hero	differs Draw	1
+af-stormbringer-hero	whole	2
 af-sunsword-1	whole	11
 af-sunsword-2	whole	11
 af-sunsword-dark	whole	5
@@ -81,7 +81,7 @@ af-trollsbane-2	differs Message	0
 af-tsurugi-bisect	whole	31
 af-vorpal-amorphous	whole	26
 af-vorpal-headless	whole	26
-af-vorpal-hero	differs Draw	19
+af-vorpal-hero	whole	20
 af-vorpal-hill	whole	26
 af-vorpal-jabberwock	whole	26
 af-vorpal-mind	whole	26

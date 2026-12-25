@@ -46,11 +46,7 @@ pub use combat::{
     to_hit_value, weapon_damage_die, zap_hit, AttackResult, Combatant,
 };
 pub use dungeon_stack::DungeonDepth;
-pub use enchantment::{
-    apply_erosion, armor_evaporates, armor_evaporation_draw, armor_gain_draw, enchant_armor,
-    enchant_weapon, weapon_evaporation_draw, weapon_gain_draw, EnchantDraw, EnchantOutcome,
-    ARMOR_SAFE_LIMIT, MAX_EROSION, SPECIAL_ARMOR_SAFE_LIMIT, WEAPON_SAFE_LIMIT,
-};
+pub use enchantment::{apply_erosion, MAX_EROSION};
 pub use endgame::{destroy_drawbridge, toggle_drawbridge};
 pub use energy::{SchedulerState, StepAction, NORMAL_SPEED};
 pub use engraving::{is_elbereth_ward_active, onscary_exempt, Engraving, EngravingMedium};

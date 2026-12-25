@@ -13,6 +13,7 @@ use nethacked_types::BranchId;
 use serde::{Deserialize, Serialize};
 
 mod burn;
+mod burnt;
 mod queue;
 mod spots;
 pub use queue::*;

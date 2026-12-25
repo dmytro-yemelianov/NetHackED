@@ -31,7 +31,9 @@ fn put(ask: ItemsAsk, kind: QuestionKind, reply: Reply) -> SimulationWorld {
     let view = w.pending_question().expect("asked");
     assert_eq!((view.text.as_str(), view.kind), ("Which?", kind), "{ask:?}");
     w.step_player_action(ActionAst::Answer(reply));
-    assert!(w.pending.is_none(), "{ask:?} was answered");
+    // the ball and `#terrain` go on to a look about the map
+    let again = matches!(w.pending, Some(PendingQuestion::Items(_)));
+    assert!(!again, "{ask:?} was answered");
     w
 }
 
@@ -62,7 +64,7 @@ fn every_question_of_items_survives_a_save_and_takes_its_answer() {
         (A::GenocideClass { tries: 1 }, K::Text, Reply::Quit),
         (A::ContinueEating, K::YesNo, Reply::No),
         (A::MealWarning { food: obj }, K::YesNo, Reply::Yes),
-        (A::TinEat { tin: obj }, K::YesNo, Reply::No),
+        (A::TinEat { tin: obj, way: 0 }, K::YesNo, Reply::No),
         (
             A::Floor {
                 kit: None,
@@ -82,10 +84,7 @@ fn every_question_of_items_survives_a_save_and_takes_its_answer() {
         (A::FloorPick { kit: None }, K::Text, Reply::Quit),
         (A::DestroyArmor { scroll: obj }, K::Text, Reply::Quit),
         (
-            A::ExplodeWhere {
-                scroll: obj,
-                dam: 35,
-            },
+            A::ExplodeWhere { dam: 35 },
             K::Position,
             Reply::Position(at),
         ),

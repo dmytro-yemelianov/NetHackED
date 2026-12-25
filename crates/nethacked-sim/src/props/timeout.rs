@@ -59,7 +59,9 @@ impl SimulationWorld {
         if self.slimed_left() != 0 {
             self.slime_dialogue(events);
         }
-        // not modelled: vomiting_dialogue (M7)
+        if self.uprop(Prop::Vomiting).intrinsic & TIMEOUT != 0 {
+            self.vomiting_dialogue(events);
+        }
         if self.strangled() {
             self.choke_dialogue(events);
         }
@@ -207,9 +209,9 @@ impl SimulationWorld {
             }
             Prop::DetectMonsters => self.see_monsters(events),
             Prop::PassesWalls => self.walls_are_solid(events),
-            // not modelled: INVIS, FLYING, ACID_RES, STONE_RES, FIRE_RES,
-            // WWALKING, DISPLACED, WARN_OF_MON and PROT_FROM_SHAPE_CHANGERS (M8).
-            _ => {}
+            // not modelled: FLYING, FIRE_RES, WWALKING, WARN_OF_MON and
+            // PROT_FROM_SHAPE_CHANGERS (M8).
+            _ => self.brief_gift_timed_out(p, events),
         }
     }
 

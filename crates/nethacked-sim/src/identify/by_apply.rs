@@ -136,37 +136,63 @@ impl SimulationWorld {
         }
     }
 
-    /// `use_lamp`: a lamp, a lantern or a candle goes on or off.
-    // C: part of `use_lamp` (apply.c)
+    /// C `use_lamp(obj)`: a lamp, a lantern or a candle goes on or off.
+    // C: apply.c use_lamp
     pub(crate) fn use_lamp(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
-        // not modelled: fuel (`begin_burn`) and a magic lamp without its djinni (M7b)
         let (candle, loc) = (self.is_candle(obj), self.locale);
-        let lantern = self.otyp(obj) == Some(K::BRASS_LANTERN);
-        let on = !self.arena.items[obj].obj.lamplit;
-        if on && self.plight.uinwater {
+        let otyp = self.otyp(obj);
+        let lantern = otyp == Some(K::BRASS_LANTERN);
+        let item = &self.arena.items[obj];
+        let (lit, cursed) = (item.obj.lamplit, item.buc == Buc::Cursed);
+        // a magic lamp with an spe of 0 (wished for) cannot be lit
+        let empty = (!candle && item.obj.age == 0)
+            || (otyp == Some(K::MAGIC_LAMP) && item.enchantment == 0);
+        if lit {
+            let line = match candle {
+                false => Messages::lamp_is_now(&self.shk_your_cap(obj), lantern, false, loc),
+                true => Messages::you_snuff_out(&self.yname_observe(obj), loc),
+            };
+            say(events, &line);
+            self.end_burn(obj, true);
+        } else if self.plight.uinwater {
             say(events, Messages::no_lamp_under_water(candle, loc));
-            return;
+        } else if empty && lantern && self.blind() {
+            say(events, Messages::nothing_seems_to_happen(loc));
+        } else if empty {
+            let name = match lantern {
+                true => String::new(),
+                false => self.xname_observe(obj),
+            };
+            say(events, &Messages::lamp_is_empty(lantern, &name, loc));
+        } else if cursed && self.rn2(2) == 0 {
+            self.cursed_lamp_fails(obj, events);
+        } else {
+            match candle {
+                true => self.candle_lights(obj, events),
+                false => {
+                    self.check_unpaid(obj, events);
+                    let whose = self.shk_your_cap(obj);
+                    say(events, &Messages::lamp_is_now(&whose, lantern, true, loc));
+                }
+            }
+            self.begin_burn(obj, false, events);
         }
-        if on && self.arena.items[obj].buc == Buc::Cursed && self.rn2(2) == 0 {
-            return self.cursed_lamp_fails(obj, events);
-        }
-        if on && !candle {
-            self.check_unpaid(obj, events);
-        } else if on && self.unburnt_unpaid_candle(obj) {
-            // not modelled: "You burn %s, you bought %s!" (apply.c:1694) (M7)
+    }
+
+    /// `use_lamp`'s candles that begin to burn; unpaid ones that never did
+    /// are the hero's now.
+    // C: part of `use_lamp` (apply.c)
+    fn candle_lights(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        let who = self.yname2_observe(obj);
+        let (plural, loc) = (self.is_plural(obj), self.locale);
+        let line = Messages::candle_flame_burns(&who, plural, self.blind(), loc);
+        say(events, &line);
+        if self.unburnt_unpaid_candle(obj) {
+            let quan = self.arena.items[obj].quantity;
+            // the shopkeeper says it
+            say(events, Messages::you_burn_you_bought(true, quan, loc));
             self.bill_dummy_object(obj, events);
         }
-        let line = match (candle, on) {
-            (false, on) => Messages::your_lamp_is_now(lantern, on, loc).into(),
-            (true, false) => Messages::you_snuff_out(&self.yname_observe(obj), loc),
-            (true, true) => {
-                let who = self.yname2_observe(obj);
-                let plural = self.is_plural(obj);
-                Messages::candle_flame_burns(&who, plural, self.blind(), loc)
-            }
-        };
-        say(events, &line);
-        self.arena.items[obj].obj.lamplit = on;
     }
 
     /// `dozap`'s line for the wand whose last charge was wrested from it.

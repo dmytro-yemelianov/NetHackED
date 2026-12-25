@@ -151,20 +151,6 @@ impl Messages {
         }
     }
 
-    /// C `use_lamp` of a lamp, or of a brass `lantern`: "Your lamp is now on.".
-    pub fn your_lamp_is_now(lantern: bool, on: bool, locale: Locale) -> &'static str {
-        match (locale, lantern, on) {
-            (Locale::En, false, true) => "Your lamp is now on.",
-            (Locale::En, false, false) => "Your lamp is now off.",
-            (Locale::En, true, true) => "Your lantern is now on.",
-            (Locale::En, true, false) => "Your lantern is now off.",
-            (Locale::Uk, false, true) => "Ваша лампа тепер горить.",
-            (Locale::Uk, false, false) => "Ваша лампа тепер погашена.",
-            (Locale::Uk, true, true) => "Ваш ліхтар тепер увімкнено.",
-            (Locale::Uk, true, false) => "Ваш ліхтар тепер вимкнено.",
-        }
-    }
-
     /// C `use_lamp`: "You snuff out %s." (`yname`).
     pub fn you_snuff_out(yname: &str, locale: Locale) -> String {
         match locale {

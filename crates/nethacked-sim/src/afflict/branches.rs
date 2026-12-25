@@ -374,7 +374,6 @@ impl SimulationWorld {
     /// hallucination and whether it changed what the hero sees, with C's
     /// line when `talk`; the worn mask is `make_hallucinated_worn`
     /// (wear/body.rs).
-    // not modelled: eatmupdate of a hero mimicking an orange (M8)
     // C: potion.c make_hallucinated
     pub fn make_hallucinated(
         &mut self,
@@ -398,6 +397,10 @@ impl SimulationWorld {
             say(events, line);
         }
         if changed {
+            // in case we're mimicking an orange, or gold
+            if !self.hallucination() {
+                self.eatmupdate();
+            }
             if !self.plight.uswallow {
                 self.see_monsters(events);
             }

@@ -63,7 +63,7 @@ impl SimulationWorld {
             }
         }
         if notcaught {
-            // not modelled: snuff_candle (no returning candle, M7)
+            self.snuff_candle(otmp, events);
             if !self.ship_object(otmp, at, false, events) {
                 if self.flooreffects(otmp, at, "drop", events) {
                     return;
@@ -72,7 +72,7 @@ impl SimulationWorld {
                 self.stackobj(otmp, events);
             }
             self.mtoss_splashes(otmp, at, events);
-            // not modelled: a light it sheds (M7)
+            self.vision.full_recalc |= self.obj_sheds_light(otmp);
         }
     }
 
