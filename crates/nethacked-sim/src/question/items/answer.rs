@@ -1,6 +1,7 @@
 //! Where the answer of each question of `ItemsAsk` goes: the port card's stub.
 
 use nethacked_arena::ItemId;
+use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::Reply;
 use nethacked_i18n::Messages;
 
@@ -48,7 +49,9 @@ impl SimulationWorld {
             A::MealWarning { food } => self.eat_warned(*food, *reply == Reply::Yes, events),
             A::TinEat { tin, way } => self.tin_eaten(*tin, *way, *reply == Reply::Yes, events),
             A::Floor { kit, step } => self.answer_floor(*kit, *step, reply, events),
-            A::FloorPick { kit } => return self.answer_floor_pick(*kit, reply, events),
+            A::FloorPick { kit } => {
+                return self.answer_floor_pick(*kit, q.spent > 0, reply, events)
+            }
             A::DestroyArmor { scroll } => {
                 let Some(picked) = self.picked(&DESTROY_ARMOR, reply, events) else {
                     return false;
@@ -65,24 +68,28 @@ impl SimulationWorld {
             A::CrystalBall { obj } => {
                 let symbol = text_of(reply).and_then(|t| t.chars().next());
                 self.crystal_ball_looks(*obj, symbol, events);
+                // whatever she looked for; a map that she browses now keeps it
+                self.scheduler.hero_act(NORMAL_SPEED);
             }
             A::Terrain => self.reveal_terrain(terrain_of(reply), events),
         }
         true
     }
 
-    /// What she eats or opens the kit on, of her pack.
+    /// What she eats or opens the kit on, of her pack; `paid`: the question
+    /// keeps the move that wielding a tin opener took.
     // C: part of eat.c floorfood
     fn answer_floor_pick(
         &mut self,
         kit: Option<ItemId>,
+        paid: bool,
         reply: &Reply,
         events: &mut Vec<GameEvent>,
     ) -> bool {
         let q = self.floor_getobj(kit);
         match self.getobj_answer(&q, reply, events) {
             Chosen::Again => return false,
-            chosen if self.is_tin_opener(kit) => self.tin_to_open_picked(chosen, events),
+            chosen if self.is_tin_opener(kit) => self.tin_to_open_picked(chosen, paid, events),
             chosen => self.floorfood_picked(FloorFor::of_kit(kit), chosen, events),
         }
         self.kit_was_used(kit, events);

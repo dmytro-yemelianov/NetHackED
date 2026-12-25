@@ -118,8 +118,6 @@ impl SimulationWorld {
     }
 
     /// The four basic attacks: fire, cold, shock and missiles.
-    // not modelled: `ignite_items` sets nothing alight (the engine's is
-    // empty, M8)
     // C: artifact.c artifact_hit
     fn brand_hit(
         &mut self,
@@ -157,6 +155,10 @@ impl SimulationWorld {
             let itemdmg = self.destroy_items(hit.mdef, ad, *dmg, events);
             if !hit.youdefend {
                 *dmg += itemdmg; // item destruction dmg
+                if ad == DamageType::Fire {
+                    let pack = self.arena.items_carried_by(hit.mdef);
+                    self.ignite_items(&pack, events);
+                }
             }
         }
         if ad == DamageType::Fire && hit.youdefend {

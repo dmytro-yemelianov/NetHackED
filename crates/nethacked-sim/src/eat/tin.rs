@@ -205,11 +205,18 @@ impl SimulationWorld {
     }
 
     /// `use_tin_opener` with the answer. Opening takes the move, unless
-    /// wielding did: `answer_items` then spends that.
+    /// wielding did and `answer_items` spends it (`paid`).
     // C: eat.c use_tin_opener
-    pub(crate) fn tin_to_open_picked(&mut self, chosen: Chosen, events: &mut Vec<GameEvent>) {
+    pub(crate) fn tin_to_open_picked(
+        &mut self,
+        chosen: Chosen,
+        paid: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
         if let Chosen::Object(otmp) = chosen {
-            self.scheduler.hero_act(NORMAL_SPEED);
+            if !paid {
+                self.scheduler.hero_act(NORMAL_SPEED);
+            }
             self.start_tin(otmp, events);
         }
     }

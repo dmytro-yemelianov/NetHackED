@@ -73,8 +73,14 @@ impl SimulationWorld {
                 self.ask_items(ItemsAsk::InvokeDirection { obj }, ask.into(), Vec::new());
                 return false;
             }
-            "snowstorm" => self.invoke_storm_spell(K::SPE_CONE_OF_COLD, events),
-            "firestorm" => self.invoke_storm_spell(K::SPE_FIREBALL, events),
+            "snowstorm" | "firestorm" => {
+                let storm = match power.as_str() {
+                    "snowstorm" => K::SPE_CONE_OF_COLD,
+                    _ => K::SPE_FIREBALL,
+                };
+                self.invoke_storm_spell(storm, events);
+                return self.pending.is_none(); // else `answer_aim` takes the time
+            }
             other => debug_assert!(false, "unknown invoke power {other}"),
         }
         true

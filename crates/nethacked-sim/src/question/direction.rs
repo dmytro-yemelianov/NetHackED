@@ -2,6 +2,7 @@
 //! for dig.c `use_pick_axe`, lock.c `pick_lock` and apply.c `use_camera`): its state, its prompt and its answer, a movement key as text.
 
 use nethacked_arena::ItemId;
+use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::{ActionAst, Reply};
 use nethacked_i18n::Messages;
 use nethacked_types::Direction;
@@ -174,6 +175,11 @@ impl SimulationWorld {
                 true
             }
         };
+        if took && self.pending.is_some() {
+            // "Really attack?" or the shopkeeper's bill for a burnt door: that
+            // question keeps the move, which `applied` leaves to an answer
+            self.scheduler.hero_act(NORMAL_SPEED);
+        }
         self.applied(q.obj, took, &mut events);
         events
     }
