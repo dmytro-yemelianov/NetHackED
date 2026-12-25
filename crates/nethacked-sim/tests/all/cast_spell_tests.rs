@@ -321,7 +321,7 @@ fn curse_items_unblesses_a_blessed_item_before_cursing() {
 #[test]
 fn insects_fall_back_to_snakes() {
     let (mut w, mon) = caster(Pm::CLERIC, 10);
-    w.genocide_registry.genocided_classes.insert('a');
+    w.genocide_class('a');
     let before: Vec<_> = w.fmon();
     w.attach_open_tape(vec![
         draw("rn2", &[10], 8),

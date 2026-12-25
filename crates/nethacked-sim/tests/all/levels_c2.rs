@@ -38,7 +38,7 @@ fn assert_whole(name: &str) {
         let making = w.making_mut();
         (making.themerm, making.themermfill) = (room.clone(), fill.clone());
         if name == ONE_ARTIFACT {
-            w.arena.artifact_history.insert("ART_CLEAVER".into());
+            w.arena.artiexist.insert("ART_CLEAVER");
         }
         w.mklev(events);
     };

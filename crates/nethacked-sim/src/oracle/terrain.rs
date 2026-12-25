@@ -196,8 +196,8 @@ fn region_json(r: &NhRegion) -> Value {
 const TIMER_LEVEL: i64 = 1;
 const TIMER_OBJECT: i64 = 3;
 /// C timeout.h `enum timeout_types`: `ROT_ORGANIC`, `ROT_CORPSE`,
-/// `REVIVE_MON` and `ZOMBIFY_MON` of an object, `MELT_ICE_AWAY` of a square.
-const OBJECT_FUNCTIONS: std::ops::RangeInclusive<i64> = 0..=3;
+/// `REVIVE_MON`, `ZOMBIFY_MON` and `HATCH_EGG` of an object, `MELT_ICE_AWAY` of a square.
+const OBJECT_FUNCTIONS: [i64; 5] = [0, 1, 2, 3, super::attack_fields::HATCH_EGG];
 const MELT_ICE_AWAY: i64 = 8;
 
 /// What a timer the engine can hold is on.

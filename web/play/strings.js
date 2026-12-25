@@ -114,4 +114,8 @@ export const ROLES = [
   ['healer', 'gnome'],
   ['tourist', 'human'],
   ['archaeologist', 'human'],
+  ['caveman', 'human'],
+  ['priest', 'human'],
+  ['ranger', 'human'],
+  ['samurai', 'human'],
 ].map(([role, race]) => [role, race, UI.role[role] || role, UI.race[race] || race]);

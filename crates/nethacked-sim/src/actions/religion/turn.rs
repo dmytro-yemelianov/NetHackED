@@ -23,7 +23,7 @@ impl SimulationWorld {
     /// C `doturn()`.
     // C: pray.c doturn
     pub(crate) fn doturn(&mut self, events: &mut Vec<GameEvent>) {
-        if !self.role_named("Priest") && !self.role_is(RoleId::Knight) {
+        if !self.role_is(nethacked_data::RoleId::Priest) && !self.role_is(RoleId::Knight) {
             // try to use the "turn undead" spell
             if self.known_spell(K::SPE_TURN_UNDEAD) == SpellKnowledge::Unknown {
                 say(events, Messages::cannot_turn_undead(self.locale));

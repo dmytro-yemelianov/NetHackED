@@ -248,10 +248,9 @@ impl SimulationWorld {
         }
     }
 
-    /// C `martial_bonus()`: a Samurai or a Monk (C's Samurai is not an
-    /// engine role).
+    /// C `martial_bonus()`: a Samurai or a Monk.
     pub(crate) fn martial_bonus(&self) -> bool {
-        self.role_id == Some(RoleId::Monk)
+        matches!(self.role_id, Some(RoleId::Samurai | RoleId::Monk))
     }
 
     /// What the skill bonuses of `weapon` read besides the skills: C's

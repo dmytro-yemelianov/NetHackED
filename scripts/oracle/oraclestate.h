@@ -1157,6 +1157,7 @@ orc_hero_magic(OSB *b)
           (int) u.uspellprot, (int) u.usptime, (int) u.uspmtime, u.ugifts);
     /* the letter the pack gave last: the next one follows it (assigninvlet) */
     osb_f(b, " lastinvnr=%d", gl.lastinvnr);
+    osb_f(b, " umconf=%u", u.umconf);
 }
 
 static void

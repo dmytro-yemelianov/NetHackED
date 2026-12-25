@@ -71,7 +71,7 @@ impl SimulationWorld {
 
     /// C `adjalign(sgn)` of the hero's alignment, which a Rogue skips (shk.c:715, 1404).
     fn shk_adjalign(&mut self, toward: bool) {
-        if self.role_named("Rogue") {
+        if self.role_is(nethacked_data::RoleId::Rogue) {
             return;
         }
         let sgn = alignment_type(self.hero_alignment()).signum();

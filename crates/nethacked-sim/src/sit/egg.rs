@@ -30,7 +30,9 @@ impl SimulationWorld {
     // C: timeout.c learn_egg_type
     pub(crate) fn learn_egg_type(&mut self, mnum: Mndx) {
         let species = self.ruleset.monsters[mnum].id.map(little_to_big);
-        self.known_eggs.extend(species);
+        if let Some(species) = species {
+            self.add_mvflags(species, crate::mvitals::MV_KNOWS_EGG);
+        }
     }
 
     /// C `lay_an_egg()`: whether it took a move.

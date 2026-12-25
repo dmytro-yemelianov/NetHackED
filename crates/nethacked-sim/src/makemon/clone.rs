@@ -1,6 +1,7 @@
 //! A monster that becomes two (C makemon.c `clone_mon`): a gremlin in water,
 //! a pudding hit with iron, a long worm cut in two.
 
+use crate::mvitals::G_EXTINCT;
 use std::sync::Arc;
 
 use nethacked_arena::{ActorId, MonState};
@@ -27,7 +28,7 @@ impl SimulationWorld {
         let rules = Arc::clone(&self.ruleset);
         let old = self.arena.actors[mon].clone();
         let def = rules.monster_for_actor(&old)?;
-        if old.hp <= 1 || def.id.is_some_and(|i| self.extinct.contains(&i)) {
+        if old.hp <= 1 || def.id.is_some_and(|i| self.mvflags(i) & G_EXTINCT != 0) {
             return None;
         }
         let mut mm = at.unwrap_or(old.coord);

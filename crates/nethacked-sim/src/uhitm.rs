@@ -241,7 +241,7 @@ impl SimulationWorld {
     /// The damage of a landed hit, with the skill's bonus and practice, and
     /// whether the blow said its own line (C `hmd.hittxt`).
     // not modelled, all M7: poisoned weapons, `hmon_hitmon_poison` and its `xkilled`; `shade_miss`'s
-    // line; jousting; what `hmon_hitmon_stagger` does after its draw; `u.umconf`, `nohandglow` and
+    // line; jousting; what `hmon_hitmon_stagger` does after its draw; `nohandglow` of `u.umconf` (A1) and
     // `resist`; `hmon_hitmon_msg_silver`. `first_weapon_hit`, a livelog line (M8)
     // C: uhitm.c hmon_hitmon (the damage)
     pub(crate) fn hmon_hitmon(

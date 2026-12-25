@@ -654,6 +654,7 @@ fn a_grave_opened_by_a_samurai_who_sees_things() {
         w.level.set_tile(here(), Tile::Grave { disturbed, empty });
         dug_before(w, here(), 49);
         w.role_name = "Samurai".into();
+        w.role_id = Some(RoleId::Samurai);
     };
     let owners = [
         "Dude!  The living dead!",

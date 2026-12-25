@@ -336,9 +336,9 @@ pub fn ui_strings_json(locale: &str) -> String {
         "rogue": t("role.rogue", loc),
         "knight": t("role.knight", loc),
         "monk": t("role.monk", loc),
-        "healer": t("role.healer", loc),
-        "tourist": t("role.tourist", loc),
-        "archaeologist": t("role.archaeologist", loc),
+        "healer": t("role.healer", loc), "tourist": t("role.tourist", loc),
+        "archaeologist": t("role.archaeologist", loc), "caveman": t("role.caveman", loc),
+        "priest": t("role.priest", loc), "ranger": t("role.ranger", loc), "samurai": t("role.samurai", loc),
     });
     let race = |en: &'static str, ua: &'static str| if uk { ua } else { en };
     let races = serde_json::json!({
@@ -490,7 +490,7 @@ mod tests {
     fn test_wasm_get_roles_json_parity() {
         let json = WasmGameSession::get_roles_json();
         let val: serde_json::Value = serde_json::from_str(&json).unwrap();
-        assert_eq!(val["roles"].as_array().unwrap().len(), 9);
+        assert_eq!(val["roles"].as_array().unwrap().len(), 13);
         assert_eq!(val["races"].as_array().unwrap().len(), 5);
         assert_eq!(val["roles"][0]["name"], "Valkyrie");
         assert_eq!(val["races"][0]["name"], "Human");

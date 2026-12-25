@@ -3,13 +3,13 @@
 //! middle of the command; here the question waits in
 //! [`PendingQuestion::Wish`], and the answer goes on from there.
 
-use crate::artifact::{ONAME_KNOW_ARTI, ONAME_WISH};
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::{ActionAst, Reply};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_i18n::Messages;
 use nethacked_types::{Buc, Direction, ItemClass};
+use nethacked_types::{ONAME_KNOW_ARTI, ONAME_WISH};
 
 use super::wand::Selection;
 use crate::events::GameEvent;
@@ -76,6 +76,10 @@ impl SimulationWorld {
     // C: zap.c makewish
     fn grant_wish(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
         nethacked_core::conducts::record_wish(&mut self.conducts);
+        // C: objnam.c readobjnam, the artifact wishes conduct
+        if self.arena.items[otmp].artifact_id.is_some() {
+            self.conducts.wisharti += 1;
+        }
         self.artifact_origin(otmp, ONAME_WISH | ONAME_KNOW_ARTI, events);
         let deadly = !self.u_safe_from_fatal_corpse(otmp);
         if deadly {

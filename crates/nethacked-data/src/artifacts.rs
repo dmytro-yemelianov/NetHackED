@@ -1,9 +1,9 @@
 //! C existing-object artifact generation; divine gifts and hack_artifacts excluded.
 use crate::{ItemKindId, Prop, Ruleset};
 use nethacked_arena::ItemRecord;
-use nethacked_types::Alignment;
+use nethacked_types::ArtiExist;
+use nethacked_types::{Alignment, DamageType};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -16,8 +16,43 @@ pub struct ArtifactDef {
     pub gen_spe: i16,
     pub gift_value: u8,
     pub role: Option<String>,
+    /// C `artilist[]`'s attacks, powers, target, price and colour.
+    #[serde(default, skip_serializing_if = "ArtifactPowers::is_default")]
+    pub powers: ArtifactPowers,
     /// C artifact.c:2838 permapoisoned (canonical Grimtooth predicate).
     pub permanent_poison: bool,
+}
+/// C `struct attack` of an artifact: its damage type and dice.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(deny_unknown_fields)]
+pub struct ArtiAttack {
+    pub ad: DamageType,
+    pub n: u8,
+    pub d: u8,
+}
+
+/// The rest of C `struct artifact`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(deny_unknown_fields)]
+pub struct ArtifactPowers {
+    pub attack: Option<ArtiAttack>,
+    pub defense: Option<ArtiAttack>,
+    pub carried: Option<ArtiAttack>,
+    /// C `cspfx`: the powers it has while carried.
+    pub cspfx: u64,
+    /// C `mtype`: the flag or class of the monsters it is made against.
+    pub targets: Option<String>,
+    /// C `inv_prop`: what invoking it does.
+    pub invoke: Option<String>,
+    pub cost: u32,
+    pub color: Option<String>,
+}
+impl ArtifactPowers {
+    fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
 }
 type ArtifactRow = (
     &'static str,
@@ -67,6 +102,7 @@ pub fn vanilla_artifacts() -> Vec<ArtifactDef> {
             gift_value: a.5,
             role: a.6.map(str::to_owned),
             permanent_poison: a.7,
+            powers: artifact_powers(a.0),
         })
         .collect()
 }
@@ -85,7 +121,7 @@ impl Ruleset {
         item: &mut ItemRecord,
         base: ItemKindId,
         role: &str,
-        history: &mut BTreeSet<String>,
+        history: &mut ArtiExist,
         mut rn2: impl FnMut(u32) -> u32,
     ) {
         if self.item_by_id(base).is_none_or(|d| d.unique) {
@@ -115,13 +151,12 @@ impl Ruleset {
 
     /// The end of C `mk_artifact` once the artifact is chosen: `oname` and the
     /// artifact's history, no erosion, and `gen_spe` added to the charge.
-    /// Not modelled: `artifact_origin`'s reason bits (M7).
     // C: part of `oname` (do_name.c)
     pub fn christen_artifact(
         &self,
         item: &mut ItemRecord,
         a: &ArtifactDef,
-        history: &mut BTreeSet<String>,
+        history: &mut ArtiExist,
     ) {
         if let Some(def) = self.item_by_id(a.item) {
             item.name = def.name.clone();

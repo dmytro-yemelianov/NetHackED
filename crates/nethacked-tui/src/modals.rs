@@ -34,7 +34,7 @@ pub(crate) fn show_conducts_modal(stdout: &mut Stdout, world: &SimulationWorld) 
         (t("conduct.vegetarian", loc), c.vegetarian()),
         (t("conduct.atheist", loc), c.atheist()),
         (t("conduct.illiterate", loc), c.illiterate()),
-        (t("conduct.genocideless", loc), c.genocideless()),
+        (t("conduct.genocideless", loc), world.genocideless()),
         (t("conduct.polypileless", loc), c.polypileless()),
         (t("conduct.wishless", loc), c.wishless()),
     ];

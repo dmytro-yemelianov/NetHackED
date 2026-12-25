@@ -513,7 +513,7 @@ fn a_species_is_given_where_it_can_be() {
 #[test]
 fn a_genocided_species_leaves_no_wished_corpse() {
     let mut w = HERO.clone();
-    w.genocide_registry.genocided_species.insert("newt".into());
+    w.genocide(nethacked_data::MonsterSpeciesId::NEWT);
     for _ in 0..30 {
         let Wished::Object(id) = w.readobjnam(Some("newt corpse"), false) else {
             panic!("a corpse")

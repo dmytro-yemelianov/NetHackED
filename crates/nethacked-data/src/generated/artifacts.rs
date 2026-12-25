@@ -95,3 +95,44 @@ pub const ARTIFACT_MARKS: &[(&str, u64, Alignment, Option<&str>)] = &[
     ("ART_ORB_OF_FATE", 0x80007, Alignment::Neutral, None),
     ("ART_EYE_OF_THE_AETHIOPICA", 0x7, Alignment::Neutral, None),
 ];
+
+/// The rest of C `artilist[]`'s row of the artifact `id`.
+// C: artilist.h artilist
+pub fn artifact_powers(id: &str) -> ArtifactPowers {
+    match id {
+        "ART_EXCALIBUR" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::Phys, n: 5, d: 10 }), defense: Some(ArtiAttack { ad: DamageType::DrainLife, n: 0, d: 0 }), carried: None, cspfx: 0x0, targets: None, invoke: None, cost: 4000, color: None },
+        "ART_STORMBRINGER" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::DrainLife, n: 5, d: 2 }), defense: Some(ArtiAttack { ad: DamageType::DrainLife, n: 0, d: 0 }), carried: None, cspfx: 0x0, targets: None, invoke: None, cost: 8000, color: None },
+        "ART_MJOLLNIR" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::Elec, n: 5, d: 24 }), defense: None, carried: None, cspfx: 0x0, targets: None, invoke: None, cost: 4000, color: None },
+        "ART_CLEAVER" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::Phys, n: 3, d: 6 }), defense: None, carried: None, cspfx: 0x0, targets: None, invoke: None, cost: 1500, color: None },
+        "ART_GRIMTOOTH" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::Phys, n: 2, d: 6 }), defense: Some(ArtiAttack { ad: DamageType::DrainStr, n: 0, d: 0 }), carried: None, cspfx: 0x0, targets: Some("M2_ELF".to_owned()), invoke: Some("fling_poison".to_owned()), cost: 1200, color: Some("red".to_owned()) },
+        "ART_ORCRIST" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::Phys, n: 5, d: 0 }), defense: None, carried: None, cspfx: 0x0, targets: Some("M2_ORC".to_owned()), invoke: None, cost: 2000, color: Some("bright_blue".to_owned()) },
+        "ART_STING" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::Phys, n: 5, d: 0 }), defense: None, carried: None, cspfx: 0x0, targets: Some("M2_ORC".to_owned()), invoke: None, cost: 800, color: Some("bright_blue".to_owned()) },
+        "ART_MAGICBANE" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::Stun, n: 3, d: 4 }), defense: Some(ArtiAttack { ad: DamageType::MagicMissile, n: 0, d: 0 }), carried: None, cspfx: 0x0, targets: None, invoke: None, cost: 3500, color: None },
+        "ART_FROST_BRAND" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::Cold, n: 5, d: 0 }), defense: Some(ArtiAttack { ad: DamageType::Cold, n: 0, d: 0 }), carried: None, cspfx: 0x0, targets: None, invoke: Some("snowstorm".to_owned()), cost: 3000, color: None },
+        "ART_FIRE_BRAND" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::Fire, n: 5, d: 0 }), defense: Some(ArtiAttack { ad: DamageType::Fire, n: 0, d: 0 }), carried: None, cspfx: 0x0, targets: None, invoke: Some("firestorm".to_owned()), cost: 3000, color: None },
+        "ART_DRAGONBANE" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::Phys, n: 5, d: 0 }), defense: None, carried: None, cspfx: 0x0, targets: Some("S_DRAGON".to_owned()), invoke: None, cost: 500, color: None },
+        "ART_DEMONBANE" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::Phys, n: 5, d: 0 }), defense: None, carried: None, cspfx: 0x0, targets: Some("M2_DEMON".to_owned()), invoke: Some("banish".to_owned()), cost: 2500, color: None },
+        "ART_WEREBANE" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::Phys, n: 5, d: 0 }), defense: Some(ArtiAttack { ad: DamageType::Lycanthropy, n: 0, d: 0 }), carried: None, cspfx: 0x0, targets: Some("M2_WERE".to_owned()), invoke: None, cost: 1500, color: None },
+        "ART_GRAYSWANDIR" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::Phys, n: 5, d: 0 }), defense: None, carried: None, cspfx: 0x0, targets: None, invoke: None, cost: 8000, color: None },
+        "ART_GIANTSLAYER" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::Phys, n: 5, d: 0 }), defense: None, carried: None, cspfx: 0x0, targets: Some("M2_GIANT".to_owned()), invoke: None, cost: 200, color: None },
+        "ART_OGRESMASHER" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::Phys, n: 5, d: 0 }), defense: None, carried: None, cspfx: 0x0, targets: Some("S_OGRE".to_owned()), invoke: None, cost: 200, color: None },
+        "ART_TROLLSBANE" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::Phys, n: 5, d: 0 }), defense: None, carried: None, cspfx: 0x0, targets: Some("S_TROLL".to_owned()), invoke: None, cost: 200, color: None },
+        "ART_VORPAL_BLADE" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::Phys, n: 5, d: 1 }), defense: None, carried: None, cspfx: 0x0, targets: None, invoke: None, cost: 4000, color: None },
+        "ART_SNICKERSNEE" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::Phys, n: 0, d: 8 }), defense: None, carried: None, cspfx: 0x0, targets: None, invoke: None, cost: 1200, color: None },
+        "ART_SUNSWORD" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::Phys, n: 5, d: 0 }), defense: Some(ArtiAttack { ad: DamageType::Blind, n: 0, d: 0 }), carried: None, cspfx: 0x0, targets: Some("M2_UNDEAD".to_owned()), invoke: Some("blinding_ray".to_owned()), cost: 1500, color: None },
+        "ART_ORB_OF_DETECTION" => ArtifactPowers { attack: None, defense: None, carried: Some(ArtiAttack { ad: DamageType::MagicMissile, n: 0, d: 0 }), cspfx: 0x11000, targets: None, invoke: Some("invis".to_owned()), cost: 2500, color: None },
+        "ART_HEART_OF_AHRIMAN" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::Phys, n: 5, d: 0 }), defense: None, carried: None, cspfx: 0x2000, targets: None, invoke: Some("levitation".to_owned()), cost: 2500, color: None },
+        "ART_SCEPTRE_OF_MIGHT" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::Phys, n: 5, d: 0 }), defense: Some(ArtiAttack { ad: DamageType::MagicMissile, n: 0, d: 0 }), carried: None, cspfx: 0x0, targets: None, invoke: Some("conflict".to_owned()), cost: 2500, color: None },
+        "ART_STAFF_OF_AESCULAPIUS" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::DrainLife, n: 0, d: 0 }), defense: Some(ArtiAttack { ad: DamageType::DrainLife, n: 0, d: 0 }), carried: None, cspfx: 0x0, targets: None, invoke: Some("healing".to_owned()), cost: 5000, color: None },
+        "ART_MAGIC_MIRROR_OF_MERLIN" => ArtifactPowers { attack: None, defense: None, carried: Some(ArtiAttack { ad: DamageType::MagicMissile, n: 0, d: 0 }), cspfx: 0x1000, targets: None, invoke: None, cost: 1500, color: None },
+        "ART_EYES_OF_THE_OVERWORLD" => ArtifactPowers { attack: None, defense: Some(ArtiAttack { ad: DamageType::MagicMissile, n: 0, d: 0 }), carried: None, cspfx: 0x0, targets: None, invoke: Some("enlightening".to_owned()), cost: 2500, color: None },
+        "ART_MITRE_OF_HOLINESS" => ArtifactPowers { attack: None, defense: None, carried: Some(ArtiAttack { ad: DamageType::Fire, n: 0, d: 0 }), cspfx: 0x0, targets: Some("M2_UNDEAD".to_owned()), invoke: Some("energy_boost".to_owned()), cost: 2000, color: None },
+        "ART_LONGBOW_OF_DIANA" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::Phys, n: 5, d: 0 }), defense: None, carried: None, cspfx: 0x1000, targets: None, invoke: Some("create_ammo".to_owned()), cost: 4000, color: None },
+        "ART_MASTER_KEY_OF_THIEVERY" => ArtifactPowers { attack: None, defense: None, carried: None, cspfx: 0x60020, targets: None, invoke: Some("untrap".to_owned()), cost: 3500, color: None },
+        "ART_TSURUGI_OF_MURAMASA" => ArtifactPowers { attack: Some(ArtiAttack { ad: DamageType::Phys, n: 0, d: 8 }), defense: None, carried: None, cspfx: 0x0, targets: None, invoke: None, cost: 4500, color: None },
+        "ART_YENDORIAN_EXPRESS_CARD" => ArtifactPowers { attack: None, defense: None, carried: Some(ArtiAttack { ad: DamageType::MagicMissile, n: 0, d: 0 }), cspfx: 0x11000, targets: None, invoke: Some("charge_obj".to_owned()), cost: 7000, color: None },
+        "ART_ORB_OF_FATE" => ArtifactPowers { attack: None, defense: None, carried: None, cspfx: 0x30020, targets: None, invoke: Some("lev_tele".to_owned()), cost: 3500, color: None },
+        "ART_EYE_OF_THE_AETHIOPICA" => ArtifactPowers { attack: None, defense: Some(ArtiAttack { ad: DamageType::MagicMissile, n: 0, d: 0 }), carried: None, cspfx: 0x18000, targets: None, invoke: Some("create_portal".to_owned()), cost: 4000, color: None },
+        _ => ArtifactPowers::default(),
+    }
+}

@@ -1,6 +1,7 @@
 //! M5a C2: which monster (C makemon.c `rndmonst`, `mkclass`), what a mimic
 //! looks like and how one becomes two, by the oracle's calls and by the sheet.
 
+use nethacked_sim::mvitals::G_EXTINCT;
 use std::collections::{BTreeMap, BTreeSet};
 
 use nethacked_arena::{ActorId, MApType};
@@ -50,13 +51,17 @@ fn the_random_choice_never_returns_an_extinct_species() {
     let before: Vec<usize> = (0..500).filter_map(|_| w.rndmonst()).collect();
     let before: BTreeSet<M> = before.into_iter().map(|m| id(&w, m)).collect();
     assert!(before.contains(&M::JACKAL) && before.contains(&M::NEWT));
-    w.extinct.extend([M::JACKAL, M::NEWT]);
+    for m in [M::JACKAL, M::NEWT] {
+        w.add_mvflags(m, G_EXTINCT);
+    }
     for _ in 0..500 {
         let m = w.rndmonst().unwrap();
-        assert!(!w.extinct.contains(&id(&w, m)));
+        assert_eq!(w.mvflags(id(&w, m)) & G_EXTINCT, 0);
     }
     let all: Vec<M> = w.ruleset.monsters.iter().filter_map(|d| d.id).collect();
-    w.extinct.extend(all);
+    for m in all {
+        w.add_mvflags(m, G_EXTINCT);
+    }
     assert_eq!(w.rndmonst(), None, "nothing is left");
 }
 
@@ -75,7 +80,7 @@ fn a_random_corpse_is_never_of_an_extinct_species() {
     };
     let has = |of: &BTreeSet<String>, name| of.iter().any(|s| s.contains(name));
     assert!(has(&corpses(&mut w), "JACKAL"));
-    w.extinct.insert(M::JACKAL);
+    w.add_mvflags(M::JACKAL, G_EXTINCT);
     assert!(!has(&corpses(&mut w), "JACKAL"));
 }
 
@@ -94,9 +99,8 @@ fn the_choice_by_class_never_returns_a_genocided_species() {
         classes(&mut w, none),
         BTreeSet::from([M::LICH, M::DEMILICH])
     );
-    let registry = &mut w.genocide_registry.genocided_species;
-    registry.insert("lich".into());
-    w.extinct.insert(M::DEMILICH);
+    w.genocide(nethacked_data::MonsterSpeciesId::LICH);
+    w.add_mvflags(M::DEMILICH, G_EXTINCT);
     let left = classes(&mut w, none);
     assert!(
         !left.contains(&M::LICH) && !left.contains(&M::DEMILICH),
@@ -107,7 +111,7 @@ fn the_choice_by_class_never_returns_a_genocided_species() {
         ..none
     };
     assert!(classes(&mut w, ignore).contains(&M::LICH));
-    w.genocide_registry.genocided_classes.insert('L');
+    w.genocide_class('L');
     assert_eq!(classes(&mut w, none), BTreeSet::new());
 }
 
@@ -367,9 +371,9 @@ fn a_weak_or_extinct_one_has_no_clone() {
     let (mut w, mon) = pudding(1);
     assert_eq!(w.clone_mon(mon, None, true, &mut Vec::new()), None);
     let (mut w, mon) = pudding(10);
-    w.extinct.insert(M::BROWN_PUDDING);
+    w.add_mvflags(M::BROWN_PUDDING, G_EXTINCT);
     assert_eq!(w.clone_mon(mon, None, true, &mut Vec::new()), None);
-    w.extinct.clear();
+    w.mvflags.clear();
     w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Stone);
     assert_eq!(
         w.clone_mon(mon, None, true, &mut Vec::new()),

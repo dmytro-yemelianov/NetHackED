@@ -163,8 +163,6 @@ pub struct SimulationWorld {
     #[serde(default)]
     pub max_event_log_len: Option<usize>,
     #[serde(default)]
-    pub genocide_registry: nethacked_types::GenocideRegistry,
-    #[serde(default)]
     pub conducts: nethacked_types::ConductTracker,
     /// Hero attributes and experience (C `u.acurr`, `u.uexp`, `u.uhpinc`).
     #[serde(default)]
@@ -206,13 +204,12 @@ pub struct SimulationWorld {
     /// C `mvitals[].born` (the species with a C id): how many were made.
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub births: std::collections::BTreeMap<MonsterSpeciesId, u8>,
-    /// C `mvitals[].mvflags & G_EXTINCT`: a unique species gets it also from
-    /// a birth that is not counted.
-    #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
-    pub extinct: std::collections::BTreeSet<MonsterSpeciesId>,
-    /// C `mvitals[].mvflags & MV_KNOWS_EGG`: the eggs she can tell.
-    #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
-    pub known_eggs: std::collections::BTreeSet<MonsterSpeciesId>,
+    /// C `mvitals[].mvflags` ([`crate::mvitals`]).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub mvflags: std::collections::BTreeMap<MonsterSpeciesId, u8>,
+    /// The same for a pack's own species, by lower-case name.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub pack_mvflags: std::collections::BTreeMap<String, u8>,
     /// C's static `wish_history` (zap.c), the oldest first; the debug mode's.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub wish_history: Vec<String>,
@@ -352,15 +349,6 @@ impl SimulationWorld {
 
     /// Default maximum length of the sliding window for `event_log` (prevents unbounded memory growth).
     pub const DEFAULT_MAX_EVENT_LOG_LEN: usize = DEFAULT_MAX_EVENT_LOG_LEN;
-
-    pub(crate) fn actor_is_genocided(&self, name: &str) -> bool {
-        let lower = name.to_lowercase();
-        let class = self.ruleset.monster_class_of(name);
-        self.genocide_registry.genocided_species.contains(&lower)
-            || class
-                .map(|c| self.genocide_registry.genocided_classes.contains(&c))
-                .unwrap_or(false)
-    }
 
     /// Returns the current coordinate of the player character.
     pub fn hero_coord(&self) -> Coord {

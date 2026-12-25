@@ -437,7 +437,7 @@ mod tests {
         let data = res.data.into_json().unwrap();
         assert_eq!(data["playerState"]["hp"], 16); // C u_init: role infix + race infix (Valkyrie 14 + human 2)
         assert!(data["bestiary"].as_array().unwrap().len() >= 10);
-        assert_eq!(data["roles"].as_array().unwrap().len(), 9);
+        assert_eq!(data["roles"].as_array().unwrap().len(), 13);
     }
 
     #[tokio::test]
@@ -488,7 +488,7 @@ mod tests {
             .await;
         assert!(!res.errors.is_empty());
         let res = schema
-            .execute(r#"mutation { resetWithCharacter(role: "samurai") { hp } }"#)
+            .execute(r#"mutation { resetWithCharacter(role: "convict") { hp } }"#)
             .await;
         assert!(!res.errors.is_empty());
     }

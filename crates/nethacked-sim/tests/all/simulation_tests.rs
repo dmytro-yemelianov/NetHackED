@@ -3455,7 +3455,6 @@ fn test_wand_of_polymorph_unique_monster_invariant() {
 #[test]
 fn test_scroll_of_genocide_conduct_and_level_wipe() {
     use nethacked_arena::{ActorRecord, ItemLocation, ItemRecord};
-    use nethacked_core::genocide::is_genocided;
     use nethacked_sim::ActionAst;
     use nethacked_types::{Buc, ItemClass};
 
@@ -3522,7 +3521,7 @@ fn test_scroll_of_genocide_conduct_and_level_wipe() {
         obj: Default::default(),
     });
 
-    assert!(sim.conducts.genocideless());
+    assert!(sim.genocideless());
     assert!(sim.arena.actors.contains_key(goblin_id));
 
     let carried = sim.arena.items_carried_by(sim.player_id);
@@ -3530,9 +3529,12 @@ fn test_scroll_of_genocide_conduct_and_level_wipe() {
 
     let _events = sim.step_player_action(ActionAst::Read(idx));
 
-    assert!(!sim.conducts.genocideless());
+    assert!(!sim.genocideless());
     assert!(!sim.arena.actors.contains_key(goblin_id));
-    assert!(is_genocided(&sim.genocide_registry, "goblin", 'o'));
+    assert!(
+        sim.mvflags(nethacked_data::MonsterSpeciesId::GOBLIN) & nethacked_sim::mvitals::G_GENOD
+            != 0
+    );
 }
 
 #[test]
@@ -3591,7 +3593,8 @@ fn test_cursed_scroll_of_genocide_summons() {
     // C read.c do_genocide: rn1(3, 4) of them
     let came = sim.arena.actors.len() - before_count;
     assert!((4..=6).contains(&came), "{came}");
-    assert!(!sim.conducts.genocideless());
+    // C num_genocides: a reverse genocide wipes out nothing
+    assert!(sim.genocideless());
 }
 
 #[test]

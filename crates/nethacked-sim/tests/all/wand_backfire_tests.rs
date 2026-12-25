@@ -447,8 +447,7 @@ fn f_b1_pre_06_rehumanize_under_s5_guard_rereads_live_form() {
         Tile::Pool | Tile::Moat | Tile::Lava
     ));
     assert!(!w.level.traps.contains_key(&HERO));
-    assert!(w.genocide_registry.genocided_species.is_empty());
-    assert!(w.genocide_registry.genocided_classes.is_empty());
+    assert!(w.genocideless());
     let tier = pin_tier(&mut w);
     // [100, 6, 6, 2]: the revert re-reads the live form, so exercise draws.
     w.rng = seeded(2, |gate, _, _| gate == 0);

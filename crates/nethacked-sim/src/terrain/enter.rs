@@ -38,7 +38,9 @@ impl SimulationWorld {
             Tile::Pool => WaterPlace::Pool,
             Tile::Moat if self.at_level(top.medusa_level) => WaterPlace::ShallowSea,
             Tile::Moat if self.at_level(top.juiblex_level) => WaterPlace::Swamp,
-            Tile::Moat if self.role_named("Samurai") && self.is_qstart() => WaterPlace::Pond,
+            Tile::Moat if self.role_is(nethacked_data::RoleId::Samurai) && self.is_qstart() => {
+                WaterPlace::Pond
+            }
             Tile::Moat => WaterPlace::Moat,
             Tile::Water if self.is_waterlevel() => WaterPlace::LimitlessWater,
             Tile::Water => WaterPlace::WallOfWater,

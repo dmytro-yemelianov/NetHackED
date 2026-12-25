@@ -1623,6 +1623,8 @@ proptest! {
             nemesis_hp,
             killed_leader: false,
             killed_nemesis: false,
+            ldrgend: 0,
+            nemgend: 0,
         };
 
         let rank_before = quest_progress_rank(state.progress);
@@ -1723,34 +1725,6 @@ proptest! {
         }
         let result = polypile_stack(&items, seed);
         prop_assert!(result.len() <= items.len());
-    }
-
-    // -------------------------------------------------------------
-    // Theorem: is_genocided_species_and_class
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_is_genocided_species_and_class(
-        species in ".*",
-        glyph in any::<char>(),
-        other_species in ".*",
-        other_glyph in any::<char>(),
-    ) {
-        use nethacked_types::GenocideRegistry;
-        use nethacked_core::{is_genocided, apply_genocide};
-        use nethacked_types::GenocideTarget;
-
-        let mut registry = GenocideRegistry {
-            genocided_species: std::collections::HashSet::new(),
-            genocided_classes: std::collections::HashSet::new(),
-        };
-        apply_genocide(&mut registry, GenocideTarget::Species(species.clone()));
-        apply_genocide(&mut registry, GenocideTarget::Class(glyph));
-
-        prop_assert!(is_genocided(&registry, &species, glyph));
-
-        if species != other_species && glyph != other_glyph {
-            prop_assert!(!is_genocided(&registry, &other_species, other_glyph));
-        }
     }
 
     // -------------------------------------------------------------
@@ -1892,12 +1866,11 @@ prop_compose! {
         unvegetarian in 0u32..3,
         gnostic in 0u32..3,
         literate in 0u32..3,
-        genocides in 0u32..3,
         polypiles in 0u32..3,
         wishes in 0u32..3,
     ) -> nethacked_types::ConductTracker {
         nethacked_types::ConductTracker {
-            killer, unvegan, unvegetarian, gnostic, literate, genocides, polypiles, wishes, ..Default::default()
+            killer, unvegan, unvegetarian, gnostic, literate, polypiles, wishes, ..Default::default()
         }
     }
 }

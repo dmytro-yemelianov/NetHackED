@@ -10,7 +10,7 @@ use nethacked_types::ItemClass;
 
 use crate::events::GameEvent;
 use crate::mkobj::kinds::{is_pudding, oc_merge};
-use crate::object_timers::ObjectTimerTarget;
+use crate::object_timers::{ObjectTimerKind, ObjectTimerTarget};
 use crate::world::{say, SimulationWorld};
 
 /// C `strcmp(safe_oname(a), safe_oname(b))`'s rule: two names must agree, a
@@ -99,7 +99,9 @@ impl SimulationWorld {
         }
         // C oeroded and oeroded2, whose other names are odiluted and norevive
         if a.obj.dknown != b.obj.dknown
-            || (a.obj.bknown != b.obj.bknown && !self.role_named("Priest") && self.cannot_compare())
+            || (a.obj.bknown != b.obj.bknown
+                && !self.role_is(nethacked_data::RoleId::Priest)
+                && self.cannot_compare())
             || (a.erosion, a.obj.odiluted) != (b.erosion, b.obj.odiluted)
             || (a.obj.oeroded2, a.corpse_no_revive) != (b.obj.oeroded2, b.corpse_no_revive)
             || a.obj.greased != b.obj.greased
@@ -120,7 +122,11 @@ impl SimulationWorld {
         }
         // hatching eggs don't merge, but for the halves of the last split (C
         // splitting_obj_exception); ditto for revivable corpses, split or not
-        if (otyp == Some(K::EGG) && !split && (a.obj.hatch_at != 0 || b.obj.hatch_at != 0))
+        let hatching = |id| {
+            let egg = ObjectTimerTarget::Active(id);
+            self.peek_timer(ObjectTimerKind::HatchEgg, egg) != 0
+        };
+        if (otyp == Some(K::EGG) && !split && (hatching(otmp) || hatching(obj)))
             || (otyp == Some(K::CORPSE) && species.is_some_and(|m| self.is_reviver(m)))
         {
             return false;
@@ -267,7 +273,7 @@ impl SimulationWorld {
     /// them was known).
     // C: invent.c merged
     fn learn_by_comparing(&mut self, otmp: ItemId, part: &ItemRecord) -> bool {
-        let cleric = self.role_named("Priest");
+        let cleric = self.role_is(nethacked_data::RoleId::Priest);
         let stack = &mut self.arena.items[otmp];
         let mut discovered = false;
         if part.obj.known != stack.obj.known {

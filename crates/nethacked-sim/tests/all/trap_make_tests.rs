@@ -307,8 +307,7 @@ fn a_bitten_human_gets_up_as_a_zombie() {
         let body = w.ruleset.create_corpse_record(&name, on).unwrap();
         let body = w.arena.spawn_item(body);
         if genocided {
-            let gone = &mut w.genocide_registry.genocided_species;
-            gone.insert("human zombie".into());
+            w.genocide(nethacked_data::MonsterSpeciesId::HUMAN_ZOMBIE);
         }
         w.start_object_timer(Target::Active(body), Kind::ZombifyMon, 1)
             .unwrap();

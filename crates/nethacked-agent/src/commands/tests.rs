@@ -393,9 +393,9 @@ fn character_parsing() {
     assert_eq!(c.race, nethacked_data::RaceId::Elf);
     assert_eq!(c.gender, nethacked_data::Gender::Male);
     assert_eq!(c.alignment, nethacked_types::Alignment::Chaotic);
-    assert!(parse_character(None, Some("samurai"), None, None, None)
+    assert!(parse_character(None, Some("convict"), None, None, None)
         .unwrap_err()
-        .contains("samurai"));
+        .contains("convict"));
     assert!(parse_character(None, None, Some("hobbit"), None, None).is_err());
     assert!(parse_character(None, None, None, Some("other"), None).is_err());
     assert!(parse_character(None, None, None, None, Some("evil")).is_err());

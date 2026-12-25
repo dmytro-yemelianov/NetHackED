@@ -154,7 +154,9 @@ impl SimulationWorld {
             (None, _) => None,
             (Some(_), Some(id)) => {
                 let def = &self.ruleset.monsters[id];
-                let extinct = def.id.is_some_and(|id| self.extinct.contains(&id));
+                let extinct = def
+                    .id
+                    .is_some_and(|id| self.mvflags(id) & crate::mvitals::G_EXTINCT != 0);
                 if mondata::unique_corpstat(def) && extinct {
                     return None;
                 }

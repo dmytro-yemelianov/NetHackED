@@ -1,6 +1,7 @@
 //! What `m_initweap` and `m_initinv` share: the monster, its species and the
 //! ways it comes by a thing.
 
+use nethacked_types::ONAME_RANDOM;
 use std::sync::Arc;
 
 use nethacked_arena::{ActorId, ItemId};
@@ -119,17 +120,18 @@ impl Outfit<'_> {
     /// C `quest_mon_represents_role(ptr, role)`: the leader or the nemesis
     /// of a hero of that role.
     // C: makemon.c quest_mon_represents_role
-    pub fn represents_role(&self, role: &str) -> bool {
+    pub fn represents_role(&self, role: nethacked_data::RoleId) -> bool {
         let quest = matches!(
             self.def.msound,
             MonsterSound::Leader | MonsterSound::Nemesis
         );
-        self.def.glyph == '@' && self.w.role_named(role) && quest
+        self.def.glyph == '@' && self.w.role_is(role) && quest
     }
 
     /// Whether it has the things of a priest.
     pub fn is_priest(&self) -> bool {
-        self.def.msound == MonsterSound::Priest || self.represents_role("Priest")
+        self.def.msound == MonsterSound::Priest
+            || self.represents_role(nethacked_data::RoleId::Priest)
     }
 
     /// C `mkmonmoney(mtmp, amount)`.
@@ -139,15 +141,15 @@ impl Outfit<'_> {
 
     /// C `oname(otmp, nam, ONAME_RANDOM)` with the name of the artifact `art`:
     /// the weapon becomes it, unless there is one already.
-    // not modelled: the artifact's origin (M7)
     // C: do_name.c oname, artifact.c artifact_exists
     pub fn promote(&mut self, weapon: ItemId, art: K) {
         let rules = Arc::clone(&self.w.ruleset);
         self.w.register_existing_artifacts();
-        let history = &mut self.w.arena.artifact_history;
+        let history = &mut self.w.arena.artiexist;
         let found = rules.artifacts.iter().find(|a| a.item == art);
         if let Some(a) = found.filter(|a| !history.contains(&a.id)) {
             rules.christen_artifact(&mut self.w.arena.items[weapon], a, history);
+            history.origin(&a.id, ONAME_RANDOM);
         }
     }
 }

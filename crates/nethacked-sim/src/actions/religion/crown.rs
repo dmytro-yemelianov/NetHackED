@@ -6,6 +6,7 @@ use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{ItemKindId as K, Prop, RoleId};
 use nethacked_i18n::{makeplural, Messages, PrayerLine, ThroneLine};
 use nethacked_types::{Alignment, ItemClass, Skill};
+use nethacked_types::{ONAME_GIFT, ONAME_KNOW_ARTI};
 
 use crate::events::GameEvent;
 use crate::spell::SpellKnowledge;
@@ -186,7 +187,7 @@ impl SimulationWorld {
         if !self.blind() {
             self.pray_say(PrayerLine::SwordShines, events);
         }
-        self.oname_artifact(obj, "ART_EXCALIBUR", events);
+        self.oname_artifact(obj, "ART_EXCALIBUR", ONAME_GIFT | ONAME_KNOW_ARTI, events);
         if self.is_art(Some(obj), "ART_EXCALIBUR") {
             self.gods.ugifts += 1;
         }
@@ -221,7 +222,7 @@ impl SimulationWorld {
             _ => (K::RUNESWORD, "ART_STORMBRINGER", PrayerLine::BlackSword),
         };
         let obj = self.mksobj(base, false, false);
-        self.oname_artifact(obj, art, events);
+        self.oname_artifact(obj, art, ONAME_GIFT | ONAME_KNOW_ARTI, events);
         self.arena.items[obj].enchantment = 1;
         self.at_your_feet(line.text(self.locale), events);
         self.dropy(obj, events);

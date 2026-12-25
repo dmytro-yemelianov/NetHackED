@@ -1,11 +1,28 @@
 //! The hero's worn slots as the world answers for them.
 
 use super::*;
+use nethacked_types::Handedness;
 
 impl SimulationWorld {
     /// The hero's worn and wielded things.
     pub fn worn(&self) -> &Worn {
         &self.worn
+    }
+
+    /// C `RING_ON_PRIMARY`: `ULEFTY ? uleft : uright`.
+    pub(crate) fn ring_on_primary(&self) -> Option<ItemId> {
+        match self.hero.uhandedness {
+            Handedness::Left => self.worn.uleft,
+            Handedness::Right => self.worn.uright,
+        }
+    }
+
+    /// C `RING_ON_SECONDARY`: the other ring.
+    pub(crate) fn ring_on_secondary(&self) -> Option<ItemId> {
+        match self.hero.uhandedness {
+            Handedness::Left => self.worn.uright,
+            Handedness::Right => self.worn.uleft,
+        }
     }
 
     pub(crate) fn worn_parts(&mut self) -> WornParts<'_> {

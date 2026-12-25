@@ -196,7 +196,7 @@ impl SimulationWorld {
         let role = self.role_id;
         let skill = obj.skill;
         let fumbling = self.uprop(Prop::Fumbling);
-        let weakmultishot = matches!(role, Some(RoleId::Wizard))
+        let weakmultishot = matches!(role, Some(RoleId::Wizard | RoleId::Priest))
             || (role == Some(RoleId::Healer) && skill != Some((Skill::Knife, false)))
             || (role == Some(RoleId::Tourist) && skill != Some((Skill::Dart, true)))
             || fumbling.intrinsic != 0

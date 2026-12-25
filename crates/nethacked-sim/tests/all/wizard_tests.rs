@@ -644,9 +644,16 @@ fn nasty_substitutes_for_the_genocided() {
     for seed in 0..8 {
         let mut w = seeded(seed);
         let classes: Vec<char> = NASTIES.iter().map(|&m| species(&w, m).glyph).collect();
-        w.genocide_registry
-            .genocided_classes
-            .extend(classes.iter().copied());
+        let gone: Vec<String> = w
+            .ruleset
+            .monsters
+            .iter()
+            .filter(|d| classes.contains(&d.glyph))
+            .map(|d| d.name.clone())
+            .collect();
+        for name in gone {
+            w.genocide_by_name(&name);
+        }
         let before = new_monsters(&w, &[]);
         let mut ev = Vec::new();
         w.nasty(None, &mut ev);

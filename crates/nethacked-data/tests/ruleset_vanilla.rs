@@ -107,7 +107,7 @@ fn test_ruleset_vanilla_roles_parity() {
         assert_eq!(def.spells.spelsbon, -4);
         let wise = matches!(
             role.id,
-            RoleId::Healer | RoleId::Knight | RoleId::Monk | RoleId::Valkyrie
+            RoleId::Healer | RoleId::Knight | RoleId::Monk | RoleId::Priest | RoleId::Valkyrie
         );
         assert_eq!(def.spells.spelstat == SpellStat::Wis, wise, "{}", role.name);
 

@@ -241,8 +241,9 @@ fn a_blind_hero_hears_and_feels_what_comes() {
 fn the_species_that_are_gone_do_not_come() {
     let gone = |w: &mut SimulationWorld| {
         let all = [M::WATER_MOCCASIN, M::WATER_DEMON, M::WATER_NYMPH];
-        w.extinct
-            .extend(all.into_iter().chain([M::SEWER_RAT, M::WATER_ELEMENTAL]));
+        for m in all.into_iter().chain([M::SEWER_RAT, M::WATER_ELEMENTAL]) {
+            w.add_mvflags(m, nethacked_sim::mvitals::G_EXTINCT);
+        }
     };
     let base = with(on(FOUNTAIN), gone);
     let calm = "The fountain bubbles furiously for a moment, then calms.";

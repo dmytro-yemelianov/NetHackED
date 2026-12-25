@@ -33,8 +33,6 @@ pub struct ConductTracker {
     pub sokocheat: u32,
     /// C `pets` (you.h:161: obtained a pet).
     pub pets: u32,
-    /// C `genocides` (C counts them from `svm.mvitals` (insight.c num_genocides)).
-    pub genocides: u32,
 }
 
 impl ConductTracker {
@@ -56,10 +54,6 @@ impl ConductTracker {
 
     pub fn illiterate(&self) -> bool {
         self.literate == 0
-    }
-
-    pub fn genocideless(&self) -> bool {
-        self.genocides == 0
     }
 
     pub fn polypileless(&self) -> bool {

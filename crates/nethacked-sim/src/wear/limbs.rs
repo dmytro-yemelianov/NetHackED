@@ -284,7 +284,7 @@ impl SimulationWorld {
             }
             if self.blind() {
                 self.set_bknown(uarmh, false); // lose bknown if previously set
-            } else if self.role_named("Priest") {
+            } else if self.role_is(nethacked_data::RoleId::Priest) {
                 self.set_bknown(uarmh, true);
             }
         }

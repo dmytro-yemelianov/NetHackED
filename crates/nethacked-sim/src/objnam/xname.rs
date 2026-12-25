@@ -35,7 +35,7 @@ impl SimulationWorld {
     /// A Priest who names an object, even far away, knows its blessing.
     // C: part of `xname_flags` (objnam.c)
     pub(crate) fn priest_sees_blessing(&mut self, id: ItemId) {
-        if !self.role_named("Priest") {
+        if !self.role_is(nethacked_data::RoleId::Priest) {
             return;
         }
         if let Some(item) = self.arena.items.get_mut(id) {

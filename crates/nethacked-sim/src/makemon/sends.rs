@@ -1,6 +1,7 @@
 //! The monsters that a scroll sends: the cursed scroll of genocide (C read.c
 //! `do_genocide`).
 
+use crate::mvitals::G_EXTINCT;
 use nethacked_i18n::Messages;
 
 use crate::events::GameEvent;
@@ -28,7 +29,7 @@ impl SimulationWorld {
                     break;
                 }
                 came = true;
-                if id.is_some_and(|id| self.extinct.contains(&id)) {
+                if id.is_some_and(|id| self.mvflags(id) & G_EXTINCT != 0) {
                     break; // just made the last one
                 }
             }

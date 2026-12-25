@@ -58,10 +58,14 @@ pub struct Loader {
     pub(super) new_clouds: Vec<NhRegion>,
 }
 
-/// The role of the header's word, `None` for one the engine has no [`RoleId`] for.
+/// The role of the header's word, `None` if it is not one of C's.
 fn role(word: &str) -> Option<RoleId> {
     Some(match word {
         "Valkyrie" => RoleId::Valkyrie,
+        "Caveman" => RoleId::Caveman,
+        "Priest" => RoleId::Priest,
+        "Ranger" => RoleId::Ranger,
+        "Samurai" => RoleId::Samurai,
         "Wizard" => RoleId::Wizard,
         "Knight" => RoleId::Knight,
         "Rogue" => RoleId::Rogue,
@@ -126,8 +130,8 @@ pub(super) fn bare_world(t: &Trace) -> SimulationWorld {
     w.worn = Default::default();
     // what the new game's first level was made with
     (w.births, w.ending.died) = Default::default();
-    (w.extinct, w.known_eggs) = Default::default();
-    w.arena.artifact_history.clear();
+    (w.mvflags, w.pack_mvflags) = Default::default();
+    w.arena.artiexist.clear();
     w.level = nethacked_dungeon::level::DungeonLevel::new_solid(nethacked_types::Tile::Stone);
     w.lastinvnr = 51; // u_init.c:1375; the new game's pack took letters
     if let Some(now) = t.header.get("now").and_then(|n| n.parse().ok()) {

@@ -158,8 +158,7 @@ impl SimulationWorld {
         }
         // not modelled: nolimbs forms, "The ring is stuck." (M7)
         let glib = self.uprop(Prop::Glib).intrinsic != 0;
-        // not modelled: u.uhandedness; RING_ON_PRIMARY is uright, the hero is right-handed
-        let primary = Some(otmp) == self.worn.uright;
+        let primary = Some(otmp) == self.ring_on_primary();
         let why = if self.welded_learn(uwep) && (primary || self.bimanual(uwep)) {
             "free a weapon hand".to_string() // welded() set its bknown
         } else if let Some(g) = uarmg.filter(|g| self.is_cursed(*g) || glib) {

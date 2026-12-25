@@ -235,7 +235,7 @@ impl SimulationWorld {
             self.obj_extract_self(otmp);
             // C: artifact_exists(otmp, name, FALSE): the artifact can be made again
             if let Some(artifact) = self.arena.items[otmp].artifact_id.take() {
-                self.arena.artifact_history.remove(&artifact);
+                self.arena.artiexist.remove(&artifact);
             }
             self.obfree(otmp);
             return Held::Gone;

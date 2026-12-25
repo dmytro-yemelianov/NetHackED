@@ -103,8 +103,8 @@ pub use tournament::{
     TacticalContext,
 };
 
-pub mod genocide;
-pub mod polypile;
-pub use genocide::*;
 pub mod afflictions;
+pub mod marker;
+pub mod polypile;
 pub mod skills;
+pub use marker::*;

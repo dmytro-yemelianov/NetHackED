@@ -228,9 +228,10 @@ pub type ActorStorage = Slots<ActorId, ActorRecord>;
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]
 #[serde(from = "ArenaWire")]
 pub struct EntityArena {
-    /// All artifacts ever created, including destroyed and cached objects.
-    #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
-    pub artifact_history: std::collections::BTreeSet<String>,
+    /// C `artiexist[]` and `artidisco[]`: all artifacts ever created,
+    /// including destroyed and cached objects.
+    #[serde(default)]
+    pub artiexist: nethacked_types::ArtiExist,
     pub items: ItemStorage,
     pub actors: ActorStorage,
     /// The last chain number given out (`ItemRecord::link`).
@@ -242,7 +243,7 @@ pub struct EntityArena {
 #[derive(Deserialize)]
 struct ArenaWire {
     #[serde(default)]
-    artifact_history: std::collections::BTreeSet<String>,
+    artiexist: nethacked_types::ArtiExist,
     items: ItemStorage,
     actors: ActorStorage,
     #[serde(default)]
@@ -253,7 +254,7 @@ impl From<ArenaWire> for EntityArena {
     fn from(wire: ArenaWire) -> Self {
         let highest = wire.items.iter().map(|(_, item)| item.link).max();
         Self {
-            artifact_history: wire.artifact_history,
+            artiexist: wire.artiexist,
             items: wire.items,
             actors: wire.actors,
             next_link: wire.next_link.max(highest.unwrap_or(0)),
@@ -295,7 +296,7 @@ impl EntityArena {
 
     pub fn register_artifact(&mut self, item: &ItemRecord) {
         if let Some(id) = &item.artifact_id {
-            self.artifact_history.insert(id.clone());
+            self.artiexist.insert(id.clone());
         }
     }
 

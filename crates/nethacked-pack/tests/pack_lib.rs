@@ -165,7 +165,7 @@ fn pack_added_monsters_spawn_in_ordinary_rooms_with_generation_filters() {
             ));
         }
         for (name, frequency, difficulty, flags) in [
-            ("dire jackal", 7, 2, "[]"),
+            ("dire jackal", 7, 2, "[\"geno\"]"),
             ("silent jackal", 0, 2, "[]"),
             ("forbidden jackal", 7, 2, "[\"nogen\"]"),
             ("overpowered jackal", 7, 99, "[]"),
@@ -233,13 +233,10 @@ gen_flags = {flags}
                 }
                 match exclusion {
                     "species" => {
-                        world
-                            .genocide_registry
-                            .genocided_species
-                            .insert("dire jackal".into());
+                        world.genocide_by_name("dire jackal");
                     }
                     "class" => {
-                        world.genocide_registry.genocided_classes.insert('d');
+                        world.genocide_class('d');
                     }
                     _ => {}
                 }

@@ -131,7 +131,9 @@ export function pickScreen() {
     `  ${STR.pick}`,
     '',
   ];
-  ROLES.forEach(([, , label, raceLabel], i) => out.push(`    ${String.fromCharCode(97 + i)} - ${label} (${raceLabel})`));
+  // Two roles a line, so that the thirteen leave room for the saved games.
+  const roles = ROLES.map(([, , label, raceLabel], i) => `${String.fromCharCode(97 + i)} - ${label} (${raceLabel})`);
+  for (let i = 0; i < roles.length; i += 2) out.push(`    ${roles[i].padEnd(36)}${roles[i + 1] ?? ''}`);
   out.push('', `    * - ${STR.random}`, `    p - ${STR.pet}: ${STR.pets[PETS[state.pet]]}`);
   saves().forEach((name, i) => out.push(`    ${i + 1} - ${STR.cont}: ${name}`));
   out.push('', `  ${STR.pickHint}`);
