@@ -16,6 +16,7 @@ mod scatter;
 mod ship;
 mod typ;
 mod work;
+mod zap;
 
 pub(crate) use deliver::{DF_ALL, DF_NONE};
 pub(crate) use hole::is_magical_trap;

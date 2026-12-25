@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1781 | 447 | 13,968 | 112 | 538 |
+| done | 2228 | 1782 | 446 | 13,761 | 112 | 542 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 58 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
 | M7 | 990 | 628 | 362 | 14,636 | 182 | 204 |
 | M8 | 262 | 50 | 212 | 9,585 | 20 | 36 |
 | ui | 1185 | 192 | 993 | 28,898 | 17 | 85 |
-| **all** | 5075 | 3039 | 2036 | 67,724 | 332 | 949 |
+| **all** | 5075 | 3040 | 2035 | 67,517 | 332 | 953 |
 
 ## The plan's tree (M7b)
 
-265 functions on the cards' **Ports** lines, 43 ported; 90 calls their Rust does not make and no marker excuses (51 observable, the rest silent; silent ones in italics); 22 unported functions they reach (1,078 C lines), 0 of them without an owner.
+265 functions on the cards' **Ports** lines, 44 ported; 94 calls their Rust does not make and no marker excuses (51 observable, the rest silent; silent ones in italics); 22 unported functions they reach (1,078 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -231,7 +231,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### K1
 
-1 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+1 ports, 1 ported, 4 missing calls, 0 unported functions reached.
+
+| Port | Missing calls |
+|---|---|
+| dig.c `zap_dig` | *`In_hell`*, *`In_mines`*, *`on_level`*, *`stairway_at`* |
 
 ### L1
 
@@ -375,6 +379,7 @@ Silent calls are in italics.
 | dig.c `rot_corpse` | `hideunder` |
 | dig.c `use_pick_axe` | *`dxdy_moveok`*, *`movecmd`* |
 | dig.c `use_pick_axe2` | *`assign_level`*, *`is_pool_or_lava`* |
+| dig.c `zap_dig` | *`In_hell`*, *`In_mines`*, *`on_level`*, *`stairway_at`* |
 | display.c `back_to_glyph` | *`In_hell`*, *`In_mines`*, *`on_level`*, *`stairway_at`* |
 | display.c `display_monster` | *`In_hell`*, *`In_mines`*, *`on_level`* |
 | display.c `feel_location` | *`In_hell`*, *`In_mines`*, *`engr_can_be_felt`*, *`is_pool_or_lava`*, *`on_level`*, *`sobj_at`*, *`t_at`*, *`visible_region_at`* |

@@ -1,38 +1,38 @@
-zd-altar-down	differs Message	0
-zd-boulder	differs Draw	0
-zd-diagonal	differs Draw	0
-zd-door	differs Draw	0
-zd-door-locked	differs Draw	0
-zd-down	differs Draw	0
-zd-down-pit	differs Draw	0
+zd-altar-down	whole	1
+zd-boulder	whole	1
+zd-diagonal	whole	1
+zd-door	whole	1
+zd-door-locked	whole	1
+zd-down	differs Square	0
+zd-down-pit	whole	1
 zd-engulfed	whole	3
 zd-engulfed-1	whole	5
 zd-engulfed-2	whole	7
 zd-engulfed-3	differs Draw	5
 zd-engulfed-whirly	whole	4
 zd-fountain-down	differs Draw	0
-zd-iron-bars	differs Draw	0
-zd-ladder	differs Draw	0
-zd-maze	differs Draw	0
-zd-monster	differs Draw	0
-zd-pit-adjacent	differs Draw	1
-zd-pit-diagonal	differs Draw	1
-zd-pit-pit	differs Draw	1
-zd-pit-wall	differs Draw	1
-zd-pit-water	differs Draw	1
-zd-rock	differs Draw	0
-zd-room	differs Draw	0
-zd-secret-door	differs Draw	0
-zd-spell-down	differs Draw	0
-zd-spell-up	differs Draw	0
-zd-spell-wall	differs Draw	0
-zd-stairs-down	differs Draw	0
-zd-stairs-up	differs Draw	0
-zd-thick-wall	differs Draw	0
-zd-tree	differs Draw	0
-zd-undiggable	differs Draw	0
-zd-up	differs Draw	0
-zd-up-helm	differs Draw	1
-zd-wall	differs Draw	0
-zd-water	differs Draw	0
-zd-west	differs Draw	0
+zd-iron-bars	whole	1
+zd-ladder	whole	1
+zd-maze	whole	1
+zd-monster	whole	1
+zd-pit-adjacent	whole	2
+zd-pit-diagonal	whole	2
+zd-pit-pit	whole	2
+zd-pit-wall	whole	2
+zd-pit-water	whole	2
+zd-rock	whole	1
+zd-room	whole	1
+zd-secret-door	whole	1
+zd-spell-down	whole	2
+zd-spell-up	whole	1
+zd-spell-wall	whole	1
+zd-stairs-down	whole	1
+zd-stairs-up	whole	1
+zd-thick-wall	whole	1
+zd-tree	whole	1
+zd-undiggable	whole	1
+zd-up	whole	1
+zd-up-helm	whole	2
+zd-wall	whole	1
+zd-water	whole	1
+zd-west	whole	1

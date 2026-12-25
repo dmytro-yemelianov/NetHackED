@@ -33,6 +33,7 @@ mod death_tests;
 mod delayed_killer_tests;
 mod dig_falls_tests;
 mod dig_tests;
+mod dig_zap_tests;
 mod discover_tests;
 mod discoveries_tests;
 mod dochug_tests;
