@@ -223,9 +223,11 @@ const DIRS: [Direction; 8] = [
 // current engraving?" (engrave.c doengrave), and the tactical bot does not write on a square that
 // reads Elbereth. The two repairs together give these values; with Y3's test back, Y4's own pass
 // (2_010_981_335_699_134_668, 18_006_429_631_658_331_365 and the old seeds 3 and 4).
+// M7b E2: seeds 1 and 2 move with `hatch_egg` (timeout.c): an egg whose timer runs out hatches.
+// With that function returning at once the old values pass.
 const EXPECTED_RUNS: [u64; 4] = [
-    9_163_680_775_081_571_297,
-    10_460_426_824_180_720_667,
+    3_184_249_491_401_438_614,
+    14_821_851_724_949_520_402,
     2_283_205_563_905_176_667,
     14_088_514_905_952_182_871,
 ];

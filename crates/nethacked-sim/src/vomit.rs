@@ -47,7 +47,7 @@ impl SimulationWorld {
                 Some(Nausea::Confused(confused))
             }
             6 => {
-                let more = self.hero.afflictions.transient.stunned + self.d(2, 4) as u32;
+                let more = self.hero.afflictions.transient.stunned + self.d(2, 4);
                 self.make_stunned(more, false, events);
                 if !self.Popeye(Prop::Vomiting) {
                     self.stop_occupation(events);
@@ -81,7 +81,7 @@ impl SimulationWorld {
 
     // C: part of timeout.c vomiting_dialogue
     fn nausea_confuses(&mut self, events: &mut Vec<GameEvent>) {
-        let more = self.hero.afflictions.transient.confused + self.d(2, 4) as u32;
+        let more = self.hero.afflictions.transient.confused + self.d(2, 4);
         self.make_confused(more, false, events);
         self.stop_count();
     }

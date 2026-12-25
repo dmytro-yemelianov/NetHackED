@@ -100,11 +100,8 @@ impl SimulationWorld {
             mon = Some(new);
             // tame if your own egg hatches while you're on the same dungeon
             // level, or any dragon egg which hatches in your inventory
-            if ((h.yours && !h.silent) || (carried && dragon))
-                && self.tamedog(new, None, false, events)
-                && carried
-                && !dragon
-            {
+            let tame = (h.yours && !h.silent) || (carried && dragon);
+            if tame && self.tamedog(new, None, false, events) && carried && !dragon {
                 self.arena.actors[new].tameness = 20;
             }
             if self.mv_has(h.mnum, G_EXTINCT) {
