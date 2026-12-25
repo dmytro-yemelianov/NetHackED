@@ -6,9 +6,9 @@ use std::collections::BTreeSet;
 use nethacked_core::inventory::EncumbranceTier;
 use nethacked_core::Reply;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
-
+use nethacked_sim::spell::{Spell, KEEN};
 use nethacked_sim::{ActionAst, Buc, GameEvent, SimulationWorld, Tile};
-use nethacked_types::{Alignment, Coord, Direction};
+use nethacked_types::{Alignment, Coord, Direction, TrapType};
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
 
@@ -21,7 +21,7 @@ mod walk;
 
 use crate::y1_form_tests::in_form;
 use crate::y1_form_tests::pack_hero::{act, carry_spe, hero, lines};
-use walk::{at, spawn};
+use walk::{at, set_trap, spawn};
 
 const EAST: Coord = Coord::new_unchecked(11, 5);
 
@@ -173,4 +173,80 @@ fn a_flaming_sphere_explodes_at_the_edge_of_the_map() {
     let said = act(&mut w, ActionAst::MeleeAttack(at(0, 5)));
     assert_eq!(said[0], "You futilely explode at an unknown obstacle.");
     assert!(!w.hero.upolyd(), "{said:?}");
+}
+
+// C: exper.c pluslvl, makemon.c monhp_per_lvl
+#[test]
+fn a_level_gained_in_a_form_heals_the_form_first() {
+    for hp in [(3, 12), (11, 12)] {
+        let mut w = in_form(M::KITTEN, hp);
+        let you = w.player_id;
+        // the same hero in her own form, after the draws of the form
+        let mut own = w.clone();
+        let gain = own.monhp_per_lvl(you);
+        assert!((1..=4).contains(&gain));
+        own.hero.end_form();
+        let own_hp = (own.hero.base_hp as u32, own.hero.base_max_hp as u32);
+        let actor = &mut own.arena.actors[you];
+        (actor.hp, actor.max_hp) = own_hp;
+        w.wiz_level_change(2);
+        own.wiz_level_change(2);
+        let form = &w.arena.actors[you];
+        assert_eq!((form.hp, form.max_hp), ((hp.0 + gain).min(12), 12));
+        assert_eq!(w.hero.base_max_hp, own.hero.base_max_hp);
+        assert_eq!(w.rng, own.rng);
+    }
+}
+
+fn knows(w: &mut SimulationWorld, sp_id: K, sp_lev: u32) {
+    w.spells.spl_book = vec![Spell {
+        sp_id,
+        sp_lev,
+        sp_know: KEEN,
+    }];
+}
+
+fn cast(w: &mut SimulationWorld, dir: Direction) -> Vec<String> {
+    act(
+        w,
+        ActionAst::Cast {
+            spell_index: 0,
+            dir,
+        },
+    )
+}
+
+// C: spell.c spelleffects_check, u.uenpeak
+#[test]
+fn who_once_had_the_energy_has_it_not_anymore() {
+    let mut w = hero();
+    knows(&mut w, K::SPE_FORCE_BOLT, 1);
+    assert!(w.player_pw == w.player_max_pw && w.player_max_pw < 5);
+    let yet = "You don't have enough energy to cast that spell yet.";
+    assert!(cast(&mut w, Direction::East).iter().any(|l| l == yet));
+    w.wiz_level_change(14);
+    assert!(w.player_max_pw >= 5);
+    w.wiz_level_change(1);
+    w.player_pw = w.player_max_pw;
+    assert!(w.player_max_pw < 5);
+    let anymore = "You don't have enough energy to cast that spell anymore.";
+    let said = cast(&mut w, Direction::East);
+    assert!(said.iter().any(|l| l == anymore), "{said:?}");
+}
+
+// C: trap.c trapeffect_magic_trap, u.uenpeak
+#[test]
+fn a_magic_trap_raises_the_peak_of_her_energy() {
+    let mut base = hero();
+    set_trap(&mut base, EAST, TrapType::Magic);
+    let peak = (0..300).find_map(|seed| {
+        let mut w = base.clone();
+        w.rng = ChaCha8Rng::seed_from_u64(seed);
+        let max = w.player_max_pw;
+        let said = act(&mut w, ActionAst::Move(Direction::East));
+        let blast = said.iter().any(|l| l.contains("magical explosion"));
+        blast.then_some((w.plight.uenpeak, max as i32 + 2))
+    });
+    let (peak, max) = peak.expect("an explosion");
+    assert_eq!(peak, max);
 }

@@ -40,7 +40,7 @@ impl SimulationWorld {
             say(events, Messages::magical_explosion(true, self.locale));
             self.player_max_pw += 2;
             self.player_pw = self.player_max_pw;
-            // not modelled: u.uenpeak, the most energy she ever had (M7)
+            self.raise_uenpeak();
             return MTrap::NotCaught;
         }
         self.domagictrap(events);
