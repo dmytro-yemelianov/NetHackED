@@ -126,6 +126,12 @@ archive. The reasons are in
 7. Two failed attempts to repair the same defect: stop and report.
 8. Tasks that run in the main checkout (C0, Cw) edit the parity tables and
    commit there when their card says so; their card wins over rules 5 and 6.
+9. When you replace a state field, or C's condition behind it (a macro such as
+   `Stunned` or `Upolyd`), find every reader of the old one in the same card
+   (`git grep`), and switch it or name it in the report with the reason it
+   stays. A test sets the new state and goes through one reader of each kind
+   (owner, 2026-12-25: at least 5 of the 29 findings of M7a's two reviews were
+   readers left on the old field).
 
 ## Tests and status marks
 

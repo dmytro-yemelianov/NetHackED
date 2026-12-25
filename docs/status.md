@@ -35,6 +35,8 @@ Each open item is a row of [findings.md](findings.md) with its milestone.
 
 The plans of M7b and M7c are written while M7a's wave 1 runs.
 
+Between v0.14.0 and M7b's wave 0: card K0, the metric tools (Sonnet, lane `tools`, owner, 2026-12-25): cards told apart by milestone, the Mac's sleep as a cause of idle time, dollars per finding and the review that caught it, the share of scenes that replay whole; the column of graph calls goes.
+
 ## Waiting on the owner
 
 Nothing.
