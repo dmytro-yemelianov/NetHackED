@@ -298,6 +298,16 @@ class GateMetrics(unittest.TestCase):
         self.assertNotIn("GR30", out)
         self.assertIn("| n/a | n/a |", gr.reviews_section(FINDINGS, "m7a", None))
 
+    def test_the_share_of_scenes_that_replay_whole_at_both_refs(self):
+        d = Path(self.root) / "tests" / "oracle" / "magic"
+        d.mkdir(parents=True)
+        (d / "W1.tsv").write_text("a\twhole\t2\nb\tstub doapply\t1\n")
+        run(self.root, "add", "-A")
+        run(self.root, "commit", "-qm", "one of two")
+        out = gr.replay_section(self.root, "gate-1", "main")
+        self.assertIn("| W1 | n/a | 1/2 (50.0%) |", out)
+        self.assertIn("| total | n/a | 1/2 (50.0%) |", out)
+
 
 if __name__ == "__main__":
     unittest.main()

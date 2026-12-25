@@ -1,4 +1,4 @@
-"""The reviews of a milestone, for gate_metrics.py (Markdown).
+"""The reviews of a milestone and the replays of its scenes, for gate_metrics.py (Markdown).
 
 The findings come from the sections of docs/findings.md headed `... review of M7a (GR28)`, the dollars
 from the transcripts of the review's workflow, named `m7a-gate1-review` or `m7a-final-review`.
@@ -6,9 +6,11 @@ from the transcripts of the review's workflow, named `m7a-gate1-review` or `m7a-
 
 import collections
 import re
+import subprocess
 
 HEADING = re.compile(r"^## (.*?review.*?) \((GR[\w-]+)\)", re.I)
 SEVERITIES = ("high", "medium", "low")
+TABLES = "tests/oracle/magic"
 
 
 def kind_of(title):
@@ -68,3 +70,32 @@ def row_of(name, n, by, agents, cost):
     money = f"{cost:.1f} | {cost / n:.2f}" if cost is not None and n else "n/a | n/a"
     sev = " | ".join(str(by[s]) for s in SEVERITIES + ("other",))
     return f"| {name} | {n} | {sev} | {agents} | {money} |"
+
+
+def replay_tables(root, ref):
+    """{table name: (scenes that replay whole, recorded scenes)} of tests/oracle/magic at `ref`."""
+    def git(*args):
+        return subprocess.run(["git", "-C", root, *args], capture_output=True, text=True, check=True).stdout
+
+    out = {}
+    for path in git("ls-tree", "-r", "--name-only", ref, "--", TABLES).split():
+        if not path.endswith(".tsv"):
+            continue
+        rows = [ln.split("\t") for ln in git("show", f"{ref}:{path}").splitlines() if ln.strip()]
+        out[path.rsplit("/", 1)[-1][:-len(".tsv")]] = (sum(r[1:2] == ["whole"] for r in rows), len(rows))
+    return out
+
+
+def share(pair):
+    return f"{pair[0]}/{pair[1]} ({pair[0] / pair[1]:.1%})" if pair and pair[1] else "n/a"
+
+
+def replay_section(root, prev, head):
+    old, new = replay_tables(root, prev), replay_tables(root, head)
+    if not (old or new):
+        return ""
+    out = ["## Recorded scenes that replay whole\n", f"| table of `{TABLES}` | {prev} | {head} |", "|---|---:|---:|"]
+    out += [f"| {t} | {share(old.get(t))} | {share(new.get(t))} |" for t in sorted({*old, *new})]
+    sums = [tuple(map(sum, zip(*side.values()))) if side else None for side in (old, new)]
+    out.append(f"| total | {share(sums[0])} | {share(sums[1])} |")
+    return "\n".join(out) + "\n"
