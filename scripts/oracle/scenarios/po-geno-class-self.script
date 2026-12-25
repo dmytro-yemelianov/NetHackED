@@ -1,0 +1,19 @@
+; po-geno-class-self: she genocides her own class and dies
+@turns
+@magic
+@want (?i)die
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+line @
+yn n
+key m
+key .
+key m
+key .
+log off
+probe

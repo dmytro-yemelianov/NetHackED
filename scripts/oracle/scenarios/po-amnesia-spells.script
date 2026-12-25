@@ -1,0 +1,21 @@
+; po-amnesia-spells: she forgets a spell
+@turns
+@magic
+@want @forget read\.c:1031\b
+@retry 3
+yn-default n
+setup
+set spell force_bolt 1000
+set spell light 1000
+set spell healing 1000
+identify
+probe
+log on
+key r
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

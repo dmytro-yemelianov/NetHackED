@@ -1,0 +1,16 @@
+; po-speed-legs: speed heals wounded legs
+@turns
+@magic
+@want (?i)leg
+@retry 60
+yn-default n
+setup
+identify
+probe
+log on
+key ^D
+yn l
+key q
+yn a
+log off
+probe

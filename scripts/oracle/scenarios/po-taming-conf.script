@@ -1,0 +1,19 @@
+; po-taming-conf: confused taming
+@turns
+@magic
+@want (?i)friendly|nothing interesting|sense|seem|neighborhood|attractive
+@retry 3
+yn-default n
+setup
+set confused 100
+identify
+probe
+log on
+key r
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

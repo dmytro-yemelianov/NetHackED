@@ -1,0 +1,21 @@
+; po-sleeping-free: free action keeps her awake
+@turns
+@magic
+@want yawn|You
+@retry 2
+yn-default n
+setup
+identify
+probe
+log on
+key P
+yn a
+yn l
+key q
+yn b
+key m
+key .
+key m
+key .
+log off
+probe

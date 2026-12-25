@@ -1,0 +1,15 @@
+; po-sickness-hallu: the sickness cures her visions
+@turns
+@magic
+@want shocked back
+@retry 2
+yn-default n
+setup
+set hallu 50
+identify
+probe
+log on
+key q
+yn a
+log off
+probe

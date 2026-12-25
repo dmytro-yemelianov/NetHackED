@@ -1,0 +1,21 @@
+; po-confuse-poly: a jackal reads confuse monster
+@turns
+@magic
+@want @seffect_confuse_monster read\.c:1411\b
+@retry 30
+yn-default n
+setup
+key #
+ext polyself
+line jackal
+identify
+probe
+log on
+key r
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

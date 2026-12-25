@@ -1,0 +1,2 @@
+-- the spell of create monster, normal
+--@include mgroom
