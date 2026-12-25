@@ -816,6 +816,10 @@ orc_set_hero(const char *key, const char *val, const char *val2)
         newuhs(FALSE);
         return 1;
     }
+    if (!strcmp(key, "confused")) {
+        make_confused((long) n, FALSE);
+        return 1;
+    }
     if (!strcmp(key, "glib")) {
         make_glib(n);
         return 1;
