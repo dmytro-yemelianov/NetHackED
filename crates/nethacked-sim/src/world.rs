@@ -153,6 +153,9 @@ pub struct SimulationWorld {
     /// Her role; none only in a world that a tool made without a hero of C's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub role_id: Option<RoleId>,
+    /// C `flags.pantheon`: the role whose gods are hers; see [`Self::pantheon_role`].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pantheon: Option<RoleId>,
     #[serde(default = "default_rng")]
     pub rng: ChaCha8Rng,
     pub seed: u64,

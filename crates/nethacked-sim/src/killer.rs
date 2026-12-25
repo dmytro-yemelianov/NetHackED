@@ -123,7 +123,7 @@ impl SimulationWorld {
     /// none (C `A_NONE`).
     // C: pray.c align_gname
     pub(crate) fn align_gname(&self, align: Option<Alignment>) -> String {
-        let (Some(role), Some(align)) = (self.role_id, align) else {
+        let (Some(role), Some(align)) = (self.pantheon_role(), align) else {
             return "Moloch".into();
         };
         let p = get_pantheon_for_role(role);

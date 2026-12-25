@@ -7,8 +7,7 @@ mod gods;
 use gods::{god_names, goddesses};
 
 /// Returns the 3-deity pantheon (Lawful, Neutral, Chaotic) for a character role.
-// not modelled: role_init's draw of another role's gods for a Priest, who has none (M8); until
-// then each of hers is Moloch, the name the engine has for want of one
+/// A Priest has none of her own: her world asks for the role in its `pantheon`.
 pub fn get_pantheon_for_role(role: RoleId) -> Pantheon {
     let [lawful, neutral, chaotic] = god_names(role).unwrap_or(["Moloch"; 3]);
     let deity = |name: &str, align| Deity {

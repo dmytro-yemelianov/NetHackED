@@ -88,17 +88,22 @@ impl SimulationWorld {
         self.species_named(name.strip_prefix("The ").unwrap_or(name))
     }
 
+    /// The role whose gods the hero has: her own, but the one a Priest drew for hers.
+    pub fn pantheon_role(&self) -> Option<RoleId> {
+        self.pantheon.or(self.role_id)
+    }
+
     /// The gods of a role that has none are another role's: `randrole` until one has gods.
-    // not modelled: `flags.pantheon` itself, for which the state has no field, so that hers stay
-    // nameless (M8)
     // C: part of role.c role_init
     fn borrow_gods(&mut self) {
         for _ in 1..100 {
             let role = RoleId::ALL[self.rn2(RoleId::ALL.len() as u32) as usize]; // randrole(FALSE)
             if role != RoleId::Priest {
+                self.pantheon = Some(role);
                 return;
             }
         }
+        self.pantheon = Some(RoleId::ALL[0]); // the first role with gods
     }
 
     /// C `adj_erinys(u.ualign.abuse)`: the erinyes grow with the hero's abuse

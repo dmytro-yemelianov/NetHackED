@@ -169,17 +169,7 @@ fn kit_fixed_entries_every_role() {
         RaceId::Gnome,
         RaceId::Orc,
     ];
-    for role in [
-        RoleId::Archaeologist,
-        RoleId::Barbarian,
-        RoleId::Healer,
-        RoleId::Knight,
-        RoleId::Monk,
-        RoleId::Rogue,
-        RoleId::Tourist,
-        RoleId::Valkyrie,
-        RoleId::Wizard,
-    ] {
+    for role in RoleId::ALL {
         for race in races {
             let w = hero(7, role, race);
             // A Barbarian gets one of her two kits (C: rn2(100) >= 50).
