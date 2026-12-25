@@ -1,11 +1,14 @@
 //! The choice of a character, which waits before there is a world: the four
 //! picks, the filter, the question that is asked, and the random stream that
-//! the new game goes on with. What C's menus ask and which picks they allow
-//! (role.c `genl_player_setup`, `rigid_role_checks`, `ok_role` and the rest) is
-//! card R1's port; this is what it works on.
+//! the new game goes on with. [`CharacterChoice::genl_player_setup`] starts it (role.c);
+//! `nethacked_data::choice_ok` says which picks go together.
 
-use nethacked_core::Reply;
+mod draws;
+mod menu;
+mod setup;
+
 use nethacked_data::choice::{CharacterPicks, Pick};
+use nethacked_data::choice_ok::{str2align, str2gend, str2race, str2role};
 use nethacked_data::{CharacterConfig, PetType};
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
@@ -33,7 +36,8 @@ pub enum ChoiceAsk {
 impl ChoiceAsk {
     fn kind(self) -> QuestionKind {
         match self {
-            ChoiceAsk::PickForMe | ChoiceAsk::Confirm => QuestionKind::YesNoQuit,
+            // "a", all of it without a last question, is the text "a"
+            ChoiceAsk::PickForMe => QuestionKind::YesNoQuit,
             _ => QuestionKind::Menu,
         }
     }
@@ -57,6 +61,10 @@ pub struct CharacterChoice {
     pub seed: u64,
     pub rng: ChaCha8Rng,
     pub question: Option<ChoiceQuestion>,
+    /// C's draws, in a replay.
+    #[cfg(feature = "oracle")]
+    #[serde(skip)]
+    pub(crate) tape: crate::oracle::Tape,
 }
 
 impl CharacterChoice {
@@ -68,6 +76,8 @@ impl CharacterChoice {
             seed,
             rng: ChaCha8Rng::seed_from_u64(seed),
             question: None,
+            #[cfg(feature = "oracle")]
+            tape: Default::default(),
         }
     }
 
@@ -119,21 +129,27 @@ impl CharacterChoice {
         })
     }
 
-    /// The answer to the question asked; a reply of another kind leaves it.
-    // not ported: what the answer picks, genl_player_setup's (R1)
-    pub fn answer(&mut self, reply: &Reply) {
-        let Some(kind) = self.question.as_ref().map(|q| q.ask.kind()) else {
-            return;
-        };
-        let takes = matches!(
-            (kind, reply),
-            (_, Reply::Quit)
-                | (QuestionKind::Menu, Reply::Picks(_))
-                | (QuestionKind::YesNoQuit, Reply::Yes | Reply::No)
-        );
-        if takes {
-            self.question = None;
-            self.randrole(false);
+    /// Takes the role, race, gender and alignment off the end of her name: "Bilbo-Rog-orc".
+    // not modelled: `sysopt.genericusers`, `askname` for a name that is empty, and a login name
+    // with a dash of its own (`gp.plnamelen`), which are the start of the game's (M8)
+    // C: role.c plnamesuffix
+    pub fn plnamesuffix(&mut self) {
+        let whole = std::mem::take(&mut self.name);
+        let mut words = whole.split('-');
+        // commas confuse the record file
+        self.name = words.next().unwrap_or_default().replace(',', " ");
+        for word in words {
+            let (role, race) = (str2role(word), str2race(word));
+            let (gend, align) = (str2gend(word), str2align(word));
+            if role != Pick::None {
+                self.picks.initrole = role;
+            } else if race != Pick::None {
+                self.picks.initrace = race;
+            } else if gend != Pick::None {
+                self.picks.initgend = gend;
+            } else if align != Pick::None {
+                self.picks.initalign = align;
+            }
         }
     }
 

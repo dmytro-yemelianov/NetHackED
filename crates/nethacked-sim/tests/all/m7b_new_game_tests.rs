@@ -26,9 +26,10 @@ fn new_games() -> Vec<String> {
 }
 
 /// The character that the header of the trace tells.
-fn config_of(t: &Trace) -> CharacterConfig {
+pub(crate) fn config_of(t: &Trace) -> CharacterConfig {
     let h = |key: &str| t.header[key].to_lowercase();
     let role = h("role").replace("archeologist", "archaeologist");
+    let role = role.replace("priestess", "priest");
     let role = RoleId::ALL
         .into_iter()
         .find(|r| format!("{r:?}").to_lowercase() == role);

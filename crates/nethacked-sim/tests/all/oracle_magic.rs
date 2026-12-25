@@ -1,6 +1,6 @@
 //! M7a's and M7b's traces (those with the `@magic` fields), each replayed by
 //! `replay_turns_from`: how far it goes and what stops it, against
-//! `tests/oracle/magic/<card>.tsv`, a file a card so that the lanes of wave 1
+//! `tests/oracle/magic/<card>.tsv` (the choice of a hero by `replay_choice`), a file a card so that the lanes of wave 1
 //! change their own. A row is the trace, then `whole`, `stub <C function>`
 //! (a stub it entered, or a command the engine does not have) or
 //! `differs <kind>` (before any stub: a finding), then the command, from 0.
@@ -13,8 +13,11 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 
 use nethacked_data::{ItemKindId as K, WornMask};
-use nethacked_sim::oracle::{self, replay_turns_from, TurnReport};
+use nethacked_sim::oracle::{self, replay_turns_from, Trace, TurnReport};
 use nethacked_sim::world::SimulationWorld;
+
+use crate::m7b_choice_tests::parts;
+use crate::m7b_new_game_tests::config_of;
 
 const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/oracle");
 
@@ -210,14 +213,28 @@ fn nameless_gods(trace: String) -> String {
     trace.lines().map(|l| nameless(l) + "\n").collect()
 }
 
-fn replay(name: &str) -> TurnReport {
+/// The row of a trace whose hero is chosen before there is a world.
+fn choice_row(trace: &Trace) -> Option<String> {
+    Some(match oracle::replay_choice(trace)? {
+        Err(why) => format!("differs Choice {why}"),
+        Ok((c, _)) if parts(&c.config()) != parts(&Some(config_of(trace))) => {
+            format!("differs Choice {:?}", c.picks)
+        }
+        Ok((_, answers)) => format!("whole\t{answers}"),
+    })
+}
+
+fn replay(name: &str) -> String {
     let trace = std::fs::read_to_string(format!("{ROOT}/traces/{name}.trace")).expect("the trace");
     let trace = nameless_gods(trace);
     let parsed = oracle::parse(&trace).expect("a trace");
-    replay_turns_from(&parsed, |w| {
+    if let Some(row) = choice_row(&parsed) {
+        return row;
+    }
+    outcome(&replay_turns_from(&parsed, |w| {
         before_the_log(name, w);
         written_type(name, &trace, w);
-    })
+    }))
 }
 
 /// The row of each trace, by card.
@@ -228,7 +245,7 @@ fn replay_all(names: &[String]) -> BTreeMap<&'static str, BTreeMap<String, Strin
         for _ in 0..4 {
             s.spawn(|| {
                 while let Some(name) = names.get(next.fetch_add(1, Ordering::SeqCst)) {
-                    let row = outcome(&replay(name));
+                    let row = replay(name);
                     let mut rows = rows.lock().expect("no panic held it");
                     rows.entry(card_of(name))
                         .or_default()

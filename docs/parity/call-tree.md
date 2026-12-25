@@ -13,14 +13,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | done | 2228 | 1779 | 449 | 14,316 | 93 | 528 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 58 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 612 | 378 | 15,427 | 172 | 194 |
+| M7 | 990 | 651 | 339 | 13,616 | 174 | 199 |
 | M8 | 262 | 51 | 211 | 9,330 | 20 | 42 |
 | ui | 1185 | 192 | 993 | 28,898 | 16 | 85 |
-| **all** | 5075 | 3022 | 2053 | 68,608 | 302 | 935 |
+| **all** | 5075 | 3061 | 2014 | 66,797 | 304 | 940 |
 
 ## The plan's tree (M7b)
 
-265 functions on the cards' **Ports** lines, 25 ported; 77 calls their Rust does not make and no marker excuses (49 observable, the rest silent; silent ones in italics); 22 unported functions they reach (1,078 C lines), 0 of them without an owner.
+265 functions on the cards' **Ports** lines, 64 ported; 83 calls their Rust does not make and no marker excuses (50 observable, the rest silent; silent ones in italics); 22 unported functions they reach (1,078 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -277,10 +277,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### R1
 
-48 ports, 5 ported, 1 missing calls, 1 unported functions reached.
+48 ports, 44 ported, 7 missing calls, 1 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
+| role.c `genl_player_setup` | *`plnamesuffix`* |
+| role.c `reset_role_filtering` | *`setrolefilter`* |
+| role.c `role_init` | `randrole`, *`plnamesuffix`*, *`str2role`* |
+| role.c `role_menu_extra` | *`gotrolefilter`* |
 | u_init.c `u_init_misc` | `init_uhunger` |
 
 | Reached | Depth | From | C lines | Owner |
@@ -769,6 +773,7 @@ Silent calls are in italics.
 | pray.c `fix_worst_trouble` | *`freehand`* |
 | pray.c `gcrownu` | *`actualoname`*, *`simpleonames`* |
 | pray.c `god_zaps_you` | *`on_level`* |
+| pray.c `halu_gname` | `randrole` |
 | pray.c `offer_corpse` | *`get_mtraits`* |
 | priest.c `intemple` | *`on_level`* |
 | priest.c `priestini` | *`assign_level`*, *`on_level`* |
@@ -801,6 +806,10 @@ Silent calls are in italics.
 | restore.c `restgamestate` | *`assign_level`*, `setuwep`, `setworn` |
 | restore.c `restmon` | *`new_mgivenname`*, *`newedog`*, *`newegd`*, *`newemin`*, *`newepri`*, *`neweshk`* |
 | restore.c `restmonchn` | `next_ident`, `propagate` |
+| role.c `genl_player_setup` | *`plnamesuffix`* |
+| role.c `reset_role_filtering` | *`setrolefilter`* |
+| role.c `role_init` | *`plnamesuffix`*, *`str2role`*, `randrole` |
+| role.c `role_menu_extra` | *`gotrolefilter`* |
 | save.c `dosave0` | *`ledger_no`*, *`maxledgerno`*, `done_object_cleanup`, `done`, `set_ustuck`, `vision_recalc` |
 | selvar.c `selection_do_grow` | *`selection_free`*, *`selection_new`* |
 | selvar.c `selection_filter_mapchar` | *`selection_getbounds`* |

@@ -1,17 +1,17 @@
 r-cave-meat	whole	1
 r-cave-tripe	differs Draw	0
-r-menu-align-first	unplayed command 0: no key
-r-menu-filter	unplayed command 0: no key
-r-menu-gender-first	unplayed command 0: no key
-r-menu-knight	unplayed command 0: no key
-r-menu-race-first	unplayed command 0: no key
-r-menu-random	unplayed command 0: no key
-r-menu-wizard	unplayed command 0: no key
+r-menu-align-first	whole	7
+r-menu-filter	whole	6
+r-menu-gender-first	whole	6
+r-menu-knight	whole	4
+r-menu-race-first	whole	6
+r-menu-random	whole	5
+r-menu-wizard	whole	5
 r-monk-martial	whole	4
-r-pick-again	unplayed command 0: no key
-r-pick-all	unplayed command 0: no key
-r-pick-all-2	unplayed command 0: no key
-r-pick-ynaq-a	unplayed command 0: no key
+r-pick-again	whole	5
+r-pick-all	whole	2
+r-pick-all-2	whole	2
+r-pick-ynaq-a	whole	1
 r-priest-curses	whole	2
 r-random-1	whole	0
 r-random-2	whole	0

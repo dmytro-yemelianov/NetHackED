@@ -11,6 +11,7 @@ mod adapters;
 mod attack_fields;
 mod block;
 mod calls;
+mod choice;
 mod compare;
 mod endgame;
 mod hero;
@@ -40,6 +41,7 @@ pub use block::block_of;
 pub use calls::{
     replay_calls, CallArgs, CallDiff, CallOutcome, CallReport, CallRet, Diff, DiffKind,
 };
+pub use choice::{replay_choice, replay_role_init};
 pub use compare::level_diff;
 pub use hero::{hero_diff, hero_fields, SKIPPED_HERO_FIELDS};
 pub use level::{sq_diff, sq_fields};

@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 1354 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 300 unported functions remain, with 164 calls among them.
+- **Graph.** 1664 mechanics functions. 1364 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 290 unported functions remain, with 155 calls among them.
 - **Clusters.** Strongly connected parts first: 0 with more than one function ( functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B, M6B, M6C, M7A and M7B plans (below): at most 15 functions and 870 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6c, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -180,12 +180,12 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | Milestone | Clusters | Functions | C lines | Draws | Messages | by rows | by file | by area |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | M5 Living monsters | 1 | 2 | 93 | 0 | 3 | 0 | 0 | 1 |
-| M7 Content breadth | 12 | 76 | 5101 | 118 | 272 | 6 | 4 | 2 |
+| M7 Content breadth | 11 | 66 | 4375 | 107 | 268 | 6 | 3 | 2 |
 | M8 Text, flavor and meta | 9 | 51 | 3249 | 9 | 42 | 3 | 6 | 0 |
 | unassigned, first called from M7 | 1 | 2 | 95 | 0 | 5 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 38 | 167 | 10322 | 86 | 376 | 0 | 0 | 0 |
-| all | 62 | 300 | 18979 | 213 | 698 | | | |
+| all | 61 | 290 | 18253 | 202 | 694 | | | |
 
 ## Calls against the milestone order
 
@@ -193,7 +193,6 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 | From | Into | Calls | Calling clusters | Called clusters |
 |---|---|---:|---:|---:|
-| M7 | M8 | 1 | 1 | 1 |
 | M7 | unassigned | 8 | 4 | 1 |
 | M8 | unassigned | 3 | 2 | 2 |
 
@@ -207,7 +206,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M7 — Content breadth
 
-12 clusters, 76 functions, 5101 C lines, 118 draws, 272 messages.
+11 clusters, 66 functions, 4375 C lines, 107 draws, 268 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
@@ -219,10 +218,9 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 | M7-06 | apply.c: use_unicorn_horn; cmd.c: domonability; insight.c: youhiding; polyself.c: dobreathe, dospit, doremove, dospinweb, dosummon, dogaze, dohide, dopoly, domindblast; rnd.c: shuffle_int_array | 749 | 13 | 58 | rows | hero: Polyform abilities (#monster: breathe, spit, gaze, hide, summon, web, mind blast); flow-ui: #monster (M-m) | U-01 |
 | M7-07 | apply.c: use_towel, its_dead, use_stethoscope; insight.c: ustatusline; weapon.c: dry_a_towel | 453 | 7 | 33 | rows | objects-dungeon: Stethoscope | - |
 | M7-08 | quest.c: finish_quest, nemesis_speaks, prisoner_speaks | 91 | 2 | 4 | area | monsters-combat: Nemesis speech, nemesis artifact drop | - |
-| M7-09 | role.c: randrole_filtered, randrace, randgend, randalign, pick_role, pick_race, pick_gend, pick_align, genl_player_setup, reset_role_filtering | 726 | 11 | 4 | file | - | M8-01 |
-| M7-10 | timeout.c: see_lamp_flicker, lantern_message | 27 | 0 | 6 | file | - | - |
-| M7-11 | hack.c: still_chewing, maybe_wail, showdamage | 213 | 1 | 10 | file | - | - |
-| M7-12 | attrib.c: rnd_attr | 10 | 1 | 0 | area | - | - |
+| M7-09 | timeout.c: see_lamp_flicker, lantern_message | 27 | 0 | 6 | file | - | - |
+| M7-10 | hack.c: still_chewing, maybe_wail, showdamage | 213 | 1 | 10 | file | - | - |
+| M7-11 | attrib.c: rnd_attr | 10 | 1 | 0 | area | - | - |
 
 ## M8 — Text, flavor and meta
 

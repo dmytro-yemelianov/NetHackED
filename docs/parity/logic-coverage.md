@@ -9,14 +9,14 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1363 | 776 |
+| all | 5081 | 1664 | 1373 | 776 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 154 | 103 |
-| hero | 229 | 90 | 66 | 29 |
+| hero | 229 | 90 | 76 | 29 |
 | interface | 1616 | 233 | 82 | 43 |
 | items | 1303 | 541 | 467 | 231 |
 | levelgen | 572 | 125 | 115 | 38 |
@@ -118,7 +118,7 @@ Referenced is not the same as ported exactly.
 | restore.c | interface | 32 | 6 | 2 | 2 |
 | rip.c | interface | 2 | 0 | 0 | 0 |
 | rnd.c | interface | 15 | 4 | 3 | 3 |
-| role.c | hero | 47 | 12 | 2 | 1 |
+| role.c | hero | 47 | 12 | 12 | 1 |
 | rumors.c | interface | 17 | 5 | 2 | 0 |
 | save.c | interface | 26 | 5 | 2 | 2 |
 | selvar.c | interface | 26 | 5 | 5 | 0 |

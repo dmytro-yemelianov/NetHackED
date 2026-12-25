@@ -2,9 +2,13 @@
 
 use nethacked_core::Reply;
 use nethacked_data::choice::{CharacterPicks, Pick};
-use nethacked_data::{CharacterConfig, PetType, RoleId};
+use nethacked_data::{CharacterConfig, Gender, PetType, RaceId, RoleId};
+use nethacked_sim::oracle::{parse, replay_role_init};
 use nethacked_sim::{CharacterChoice, ChoiceAsk, SimulationWorld};
+use nethacked_types::{Alignment, Locale};
 use rand::Rng;
+
+use crate::m7b_new_game_tests::config_of;
 
 /// A full character skips the choice and draws nothing: `newgame` is the one a
 /// seed and a config make.
@@ -58,9 +62,49 @@ fn an_open_choice_keeps_its_picks_and_its_question() {
     assert_eq!((&back.picks, &back.question), (&picks, &choice.question));
     let view = back.pending_question().expect("asked");
     assert_eq!((view.text.as_str(), view.rows.len()), ("Pick a race", 1));
-    back.answer(&Reply::Text("h".into()));
+    back.answer(&Reply::Text("h".into()), Locale::En);
     assert!(back.question.is_some(), "another kind of reply");
-    back.answer(&Reply::Picks(vec![(0, 0)]));
-    assert!(back.question.is_none());
+    back.answer(&Reply::Picks(vec![(0, 0)]), Locale::En);
+    assert_ne!(back.question, choice.question, "another question");
     assert!(back.newgame().is_none());
+}
+
+/// What the options leave to chance is drawn with C's numbers, and is what C's hero was.
+// C: role.c role_init, randrole_filtered, randrace, randalign
+#[test]
+fn role_init_draws_what_the_options_leave_open() {
+    let all = CharacterPicks {
+        initrole: Pick::Random,
+        initrace: Pick::Random,
+        initgend: Pick::Random,
+        initalign: Pick::Random,
+        filter: Default::default(),
+    };
+    let wizard = CharacterPicks {
+        initrole: Pick::Is(RoleId::Wizard),
+        ..all.clone()
+    };
+    let monk = CharacterPicks {
+        initrole: Pick::Is(RoleId::Monk),
+        initrace: Pick::Is(RaceId::Human),
+        initgend: Pick::Is(Gender::Female),
+        ..all.clone()
+    };
+    let numbered = (1..=6).map(|n| (n.to_string(), all.clone()));
+    let named = [("race".into(), wizard), ("align".into(), monk)];
+    for (name, picks) in numbered.chain(named) {
+        let path = format!("../../tests/oracle/traces/r-random-{name}.trace");
+        let trace = parse(&std::fs::read_to_string(path).unwrap()).unwrap();
+        let choice = replay_role_init(&trace, picks).unwrap_or_else(|e| panic!("{name}: {e}"));
+        assert_eq!(
+            parts(&choice.config()),
+            parts(&Some(config_of(&trace))),
+            "{name}"
+        );
+    }
+}
+
+pub(crate) fn parts(c: &Option<CharacterConfig>) -> Option<(RoleId, RaceId, Gender, Alignment)> {
+    let c = c.as_ref()?;
+    Some((c.role, c.race, c.gender, c.alignment))
 }

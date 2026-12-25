@@ -28,6 +28,7 @@ pub use religion::wrath::{EngulferStruck, WrathLine};
 pub mod objnam;
 mod pager;
 mod religion;
+pub mod role_choice;
 pub mod stairs;
 mod status;
 mod weapon_prompts;

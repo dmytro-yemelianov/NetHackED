@@ -7,7 +7,8 @@ use std::sync::Arc;
 
 use nethacked_data::roles::{race_stats, role_stats};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
-use nethacked_i18n::{t, t_monster, Messages, ALL_KEYS};
+use nethacked_i18n::role_choice::role_title;
+use nethacked_i18n::{t_monster, Messages};
 use nethacked_sim::{GameEvent, LoadError, SimulationWorld};
 use nethacked_types::{Locale, Tile, COLNO, ROWNO};
 use serde::{Deserialize, Serialize};
@@ -204,13 +205,4 @@ impl<'a> Greeting<'a> {
             female: named.then_some(female),
         }
     }
-}
-
-/// The localized role name; a role with no `role.<name>` key keeps its name.
-fn role_title(role: &str, loc: Locale) -> String {
-    let key = format!("role.{}", role.to_lowercase());
-    ALL_KEYS
-        .iter()
-        .find(|k| **k == key)
-        .map_or_else(|| role.to_string(), |k| t(k, loc).to_string())
 }

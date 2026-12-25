@@ -7,6 +7,7 @@ mod c_id;
 pub mod artifacts;
 pub mod attack_tables;
 pub mod choice;
+pub mod choice_ok;
 pub mod commands;
 pub mod containers;
 pub mod corpses;

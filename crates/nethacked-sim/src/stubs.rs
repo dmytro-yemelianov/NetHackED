@@ -20,8 +20,6 @@ mod e2;
 mod k1;
 #[allow(dead_code, clippy::ptr_arg)] // the card that ports a stub calls it
 mod l1;
-#[allow(dead_code, clippy::ptr_arg)] // the card that ports a stub calls it
-mod r1;
 
 /// The names of the stubs entered, in order, each with the draws the tape had
 /// given when it was entered (feature `oracle`).
@@ -50,17 +48,11 @@ thread_local! {
     static FREE: std::cell::RefCell<FreeStubs> = Default::default();
 }
 
-/// The first line of the body of a stub that has no world to report to (a
-/// reader of a Lua table, a function of a selection or of a map fragment).
-#[cfg(feature = "oracle")]
+/// A stub that has no world to report to says so here. None is left but in the tests.
+#[cfg(all(test, feature = "oracle"))]
 pub(crate) fn entered_stub(name: &'static str) {
     FREE.with_borrow_mut(|f| f.entered.push((name, f.draws)));
 }
-
-/// The first line of the body of a stub that has no world to report to.
-#[cfg(not(feature = "oracle"))]
-#[inline(always)]
-pub(crate) fn entered_stub(_name: &'static str) {}
 
 /// The tape has given `taken` draws (feature `oracle`).
 #[cfg(feature = "oracle")]
