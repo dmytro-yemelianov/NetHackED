@@ -263,7 +263,7 @@ impl SimulationWorld {
         } else {
             N::Fast
         };
-        // not modelled: a hero in disguise (U_AP_TYPE, S3)
+        // not modelled: a hero in disguise (U_AP_TYPE; M7c S3)
         let all = [
             has(self.plight.utrap != 0, N::Trapped),
             has(self.h_or_e(Prop::Fast), fast),

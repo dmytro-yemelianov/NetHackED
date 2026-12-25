@@ -31,9 +31,6 @@ pub(super) enum Looted {
 
 impl SimulationWorld {
     /// C `doloot()`.
-    // not modelled: reverse_loot of a confused hero, which finds nothing here;
-    // loot_mon and the direction it asks for: a saddle, and what an engulfer
-    // holds, which `,` takes (M7)
     // C: pickup.c doloot, doloot_core
     pub(crate) fn doloot(&mut self, events: &mut Vec<GameEvent>) {
         if self.check_capacity(events) {
@@ -43,12 +40,20 @@ impl SimulationWorld {
             return self.cannot_loot(CannotLoot::NoHands, events);
         }
         if self.hero.afflictions.transient.confused > 0 {
-            let _ = self.rn2(6);
+            if self.rn2(6) != 0 && self.reverse_loot(events) {
+                return self.scheduler.hero_act(NORMAL_SPEED);
+            }
             if self.rn2(2) != 0 {
                 self.cannot_loot(CannotLoot::Confused, events);
                 return self.scheduler.hero_act(NORMAL_SPEED);
             }
         }
+        self.loot_containers(events);
+    }
+
+    /// `doloot_core` underfoot, from `lootcont`.
+    // C: pickup.c doloot_core
+    pub(super) fn loot_containers(&mut self, events: &mut Vec<GameEvent>) {
         let here = self.hero_coord();
         let mut conts = self.arena.items_at_floor(here);
         conts.retain(|&o| self.otyp(o).is_some_and(is_container));
@@ -56,7 +61,7 @@ impl SimulationWorld {
             if matches!(self.level.get_tile(here), Tile::Grave { .. }) {
                 self.cannot_loot(CannotLoot::Grave, events);
             }
-            return self.cannot_loot(CannotLoot::NothingHere, events);
+            return self.loot_beside(events);
         }
         if !self.able_to_loot(here, true, events) {
             return;
@@ -96,13 +101,12 @@ impl SimulationWorld {
         }
     }
 
-    fn cannot_loot(&self, why: CannotLoot, events: &mut Vec<GameEvent>) {
+    pub(super) fn cannot_loot(&self, why: CannotLoot, events: &mut Vec<GameEvent>) {
         let hand = self.body_part(self.player_id, Part::Hand);
         say(events, &Messages::cannot_loot(why, hand, self.locale));
     }
 
     /// C `able_to_loot(x, y, looting)`; else she tips.
-    // not modelled: an unskilled rider's line (M7)
     // C: pickup.c able_to_loot
     pub(super) fn able_to_loot(
         &mut self,
@@ -111,7 +115,10 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         if !self.can_reach_floor_here() {
-            self.cant_reach_floor_line(events);
+            match self.unskilled_rider() {
+                Some(steed) => self.rider_cant_reach(steed, events),
+                None => self.cant_reach_floor_line(events),
+            }
             return false;
         }
         let tile = self.level.get_tile(at);
@@ -237,7 +244,7 @@ impl SimulationWorld {
 
     /// C `u_handsy()`: she has a hand, and it is free; else her line.
     // C: pickup.c u_handsy
-    pub(super) fn u_handsy(&mut self, events: &mut Vec<GameEvent>) -> bool {
+    pub(crate) fn u_handsy(&mut self, events: &mut Vec<GameEvent>) -> bool {
         let why = if self.hero_nohands() {
             CannotLoot::NoHands
         } else if !self.freehand() {

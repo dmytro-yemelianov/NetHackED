@@ -2,11 +2,12 @@
 
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::{mondata, ItemKindId as K, MonsterSize, WornMask};
-use nethacked_i18n::monnam::Sex;
-use nethacked_i18n::{Burst, BurstSound, Messages, MonGender};
+use nethacked_i18n::monnam::{mon_nam, Sex};
+use nethacked_i18n::{Burst, BurstSound, DismountLine, Messages, MonGender, SaddleLine};
 
 use crate::events::GameEvent;
 use crate::mgear::species::{breakarm, has_horns, sliparm, wrapping_allowed};
+use crate::steed::Dismount;
 use crate::world::{say, SimulationWorld};
 
 /// C's pronoun of a monster in the words of `nethacked_i18n::monnam`.
@@ -25,8 +26,6 @@ impl SimulationWorld {
     /// is small; then gloves and shield for no hands, the helmet for horns,
     /// boots for no feet, and the saddle. A mummy wrapping stays on where it
     /// fits.
-    // not modelled: the steed that can no longer be ridden, its touch's
-    // `instapetrify` and `dismount_steed` (M7)
     // C: worn.c mon_break_armor
     pub fn mon_break_armor(&mut self, mon: ActorId, polyspot: bool, events: &mut Vec<GameEvent>) {
         let rules = std::sync::Arc::clone(&self.ruleset);
@@ -74,6 +73,27 @@ impl SimulationWorld {
                 self.say_burst(mon, Burst::SaddleFalls, None, ctx, events);
             }
         }
+        if self.is_usteed(mon) && (!self.can_saddle(mon) || !self.can_ride(mon)) {
+            self.no_longer_ridden(mon, events);
+        }
+    }
+
+    /// `mon_break_armor` of a steed whose new shape nobody rides.
+    // C: part of mon_break_armor (worn.c)
+    fn no_longer_ridden(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        let who = mon_nam(&self.monster_view(mon), self.locale);
+        self.dismount_says(DismountLine::NoLongerRide(&who), events);
+        let stony = self.mdat(mon).is_some_and(mondata::touch_petrifies);
+        if stony && !self.stone_resistance() && self.rnl(3) != 0 {
+            let line = SaddleLine::Touch(&who);
+            say(events, &Messages::saddle_line(line, self.locale));
+            let killer = format!("falling off {}", self.a_steed(mon));
+            self.instapetrify(&killer, events);
+            if self.ending.game.is_some() {
+                return;
+            }
+        }
+        self.dismount_steed(Dismount::Fell, events);
     }
 
     /// `mon_break_armor` for a form without hands or very small: the gloves

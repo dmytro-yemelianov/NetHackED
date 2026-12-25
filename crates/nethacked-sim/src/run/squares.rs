@@ -75,7 +75,6 @@ impl SimulationWorld {
     /// carries next to nothing. C reads the step from `u.dx`, `u.dy`: here it is from the
     /// hero to `at`, which is C's for her step and differs for travel's search only for a
     /// giant.
-    // not modelled: a steed (M7)
     // C: hack.c could_move_onto_boulder
     pub fn could_move_onto_boulder(&self, at: Coord) -> bool {
         if self.passes_walls() {

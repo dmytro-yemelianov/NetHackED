@@ -299,8 +299,10 @@ impl SimulationWorld {
                 }
             }
         }
-        // not modelled: poly_steed (M7)
-        let _ = before.olddata;
+        if self.is_usteed(mon) {
+            let oldshape = rules.monsters[before.olddata].id;
+            self.poly_steed(mon, oldshape, events);
+        }
     }
 
     /// C `decide_to_shapeshift(mon)`: a shapeshifter changes on `rn2(6)` and

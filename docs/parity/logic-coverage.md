@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1452 | 810 |
+| all | 5081 | 1664 | 1455 | 811 |
 
 ## By area
 
@@ -18,9 +18,9 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 167 | 106 |
 | hero | 229 | 90 | 80 | 31 |
 | interface | 1616 | 233 | 85 | 44 |
-| items | 1303 | 541 | 513 | 248 |
+| items | 1303 | 541 | 514 | 248 |
 | levelgen | 572 | 125 | 115 | 38 |
-| monsters | 462 | 184 | 181 | 139 |
+| monsters | 462 | 184 | 183 | 140 |
 | world | 648 | 322 | 311 | 204 |
 
 ## By file
@@ -103,7 +103,7 @@ Referenced is not the same as ported exactly.
 | objnam.c | items | 87 | 9 | 7 | 2 |
 | options.c | interface | 224 | 34 | 0 | 0 |
 | pager.c | interface | 46 | 10 | 1 | 1 |
-| pickup.c | items | 66 | 32 | 25 | 18 |
+| pickup.c | items | 66 | 32 | 26 | 18 |
 | pline.c | interface | 31 | 11 | 3 | 1 |
 | polyself.c | hero | 34 | 20 | 14 | 1 |
 | potion.c | items | 66 | 50 | 50 | 18 |
@@ -132,7 +132,7 @@ Referenced is not the same as ported exactly.
 | spell.c | items | 43 | 20 | 20 | 9 |
 | stairs.c | world | 17 | 0 | 0 | 0 |
 | steal.c | monsters | 16 | 12 | 12 | 8 |
-| steed.c | monsters | 15 | 10 | 8 | 2 |
+| steed.c | monsters | 15 | 10 | 10 | 3 |
 | strutil.c | interface | 9 | 0 | 0 | 0 |
 | symbols.c | interface | 27 | 1 | 0 | 0 |
 | sys.c | interface | 3 | 0 | 0 | 0 |

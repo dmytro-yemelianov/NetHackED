@@ -264,8 +264,7 @@ impl SimulationWorld {
                 if self.hero_coord() == c {
                     *cell = self.explosionmask(self.player_id, b.adtyp, b.olet);
                 }
-                // not modelled: u.usteed (M7)
-                let mtmp = self.m_at(c).filter(|&m| self.arena.actors[m].hp > 0);
+                let mtmp = self.boom_target(c).filter(|&m| self.arena.actors[m].hp > 0);
                 if let Some(m) = mtmp {
                     *cell |= self.explosionmask(m, b.adtyp, b.olet);
                     if self.cansee(c) && !self.canspotmon(&self.arena.actors[m]) {
@@ -348,8 +347,7 @@ impl SimulationWorld {
         if !hero_inside {
             self.zap_over_floor(c, b.kind, &mut b.shopdamage, false, b.wand_typ, events);
         }
-        // not modelled: u.usteed (M7)
-        if let Some(mtmp) = self.m_at(c) {
+        if let Some(mtmp) = self.boom_target(c) {
             self.boom_strikes(b, mtmp, c, mask, events);
         }
     }

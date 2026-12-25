@@ -269,6 +269,7 @@ mod splev_map_tests;
 mod splev_selection_tests;
 mod stacks_tests;
 mod state_tests;
+mod steed_tests;
 mod step_calls_tests;
 mod step_tests;
 mod swap_tests;

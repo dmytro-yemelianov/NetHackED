@@ -13,6 +13,7 @@ use crate::mdeath::sticks;
 use crate::mgear::species::attacktype;
 use crate::mgear::NEED_HTH_WEAPON;
 use crate::mon_types::DogFood;
+use crate::steed::Dismount;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -233,7 +234,6 @@ impl SimulationWorld {
     /// comes back wild if its master killed it or abused it more than twice,
     /// peaceful on `rn2(abuse + 1)`; any other keeps `rn2(mtame + 1)` of its
     /// tameness.
-    // not modelled: dismount_steed (S1)
     // C: dog.c wary_dog
     pub fn wary_dog(&mut self, mon: ActorId, was_dead: bool, events: &mut Vec<GameEvent>) {
         let quietly = was_dead;
@@ -277,6 +277,9 @@ impl SimulationWorld {
             // a life-saved monster might be leashed
             if self.arena.actors[mon].mon.mleashed {
                 self.m_unleash(mon, true, events);
+            }
+            if self.is_usteed(mon) {
+                self.dismount_steed(Dismount::Thrown, events);
             }
         } else if has_edog {
             self.clean_pet_slate(mon, was_dead);

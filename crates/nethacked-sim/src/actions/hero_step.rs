@@ -2,7 +2,6 @@
 //! pushing a boulder, and what happens on the square the hero arrives on.
 
 use nethacked_arena::{ActorId, ItemId};
-use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_i18n::LiquidLine;
 use nethacked_types::Coord;
 
@@ -16,18 +15,6 @@ use nethacked_data::props::intrinsic::{I_SPECIAL, TIMEOUT};
 use nethacked_data::Prop;
 
 impl SimulationWorld {
-    /// The energy one hero step costs: a steed's speed sets it, as
-    /// `NORMAL_SPEED * 12 / speed`, when that is cheaper than walking.
-    pub(crate) fn hero_move_cost(&self) -> u32 {
-        let mount_cost = self.hero.mount.as_ref().and_then(|m| {
-            self.arena
-                .actors
-                .get(m.steed_id)
-                .map(|s| (NORMAL_SPEED * 12) / s.speed.max(1))
-        });
-        nethacked_core::ranged::effective_movement_cost(NORMAL_SPEED, mount_cost)
-    }
-
     /// The hero at `hero_from` and `other` at `to` swap places
     /// (C `domove_swap_with_pet`, hack.c:2154-2176).
     pub(crate) fn swap_hero_with(
@@ -81,6 +68,7 @@ impl SimulationWorld {
         }];
         self.earth_sense(&mut events);
         self.m_postmove_effect(self.player_id, &mut events);
+        self.exercise_steed(&mut events);
         self.reset_occupations();
         self.run_stops_on(to);
         self.tread_disturbs_zombies();

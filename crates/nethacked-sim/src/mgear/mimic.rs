@@ -8,6 +8,7 @@ use nethacked_data::Prop;
 use nethacked_i18n::{monnam::y_monnam, t_explain, t_monster, LeashLine, Messages};
 
 use crate::events::GameEvent;
+use crate::steed::Dismount;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -19,7 +20,9 @@ impl SimulationWorld {
         if self.h_or_e(Prop::ProtFromShapeChangers) || !meating {
             return;
         }
-        // not modelled: dismount_steed of u.usteed (M7)
+        if self.is_usteed(mon) {
+            self.dismount_steed(Dismount::Poly, events);
+        }
         let shape = QM[self.pick_shape(mon)].1;
         let view = self.monster_view(mon);
         let buf = y_monnam(&view, self.locale);

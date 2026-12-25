@@ -27,7 +27,7 @@ impl SimulationWorld {
             return events;
         }
         let mut events = Vec::new();
-        let cost = self.hero_move_cost();
+        let cost = NORMAL_SPEED;
         if let Some(st) = self.plight.ustuck.filter(|_| self.plight.uswallow) {
             let at = self.arena.actors[st].coord;
             self.u_on_newpos(at);

@@ -209,7 +209,6 @@ impl SimulationWorld {
 
     /// C `slippery_ice_fumbling()`: the hero on ice may slip on her next
     /// move, unless something keeps her feet.
-    // not modelled: the steed as the skater (M7)
     // C: hack.c slippery_ice_fumbling
     #[allow(clippy::ptr_arg)] // C has a line to come here
     pub(crate) fn slippery_ice_fumbling(&mut self, _events: &mut Vec<GameEvent>) {
@@ -220,12 +219,14 @@ impl SimulationWorld {
                 .worn
                 .uarmf
                 .is_some_and(|b| self.objdescr_is(b, "snow boots"));
+            let steed = self.usteed();
             let cold = self.h_or_e(Prop::ColdRes);
+            let skater_cold = steed.map_or(cold, |s| self.resists_elem(s, Prop::ColdRes));
+            let skater = steed.map_or_else(|| self.youmonst_data(), |s| self.mdat(s));
             let sure = |d: &_| is_floater(d) || is_clinger(d) || is_whirly(d);
-            if snow || cold || self.flying() || self.youmonst_data().is_some_and(sure) {
+            if snow || skater_cold || self.flying() || skater.is_some_and(sure) {
                 on_ice = false;
-            } else if self.rn2(2) == 0 {
-                // C's rn2(3) of the cold resistant is the steed's rider's
+            } else if self.rn2(if cold { 3 } else { 2 }) == 0 {
                 self.set_intrinsic(Prop::Fumbling, FROMOUTSIDE);
                 self.clear_intrinsic(Prop::Fumbling, TIMEOUT);
                 self.incr_itimeout(Prop::Fumbling, 1); // slip on next move

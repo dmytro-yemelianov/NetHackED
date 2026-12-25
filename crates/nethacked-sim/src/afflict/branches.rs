@@ -489,8 +489,7 @@ impl SimulationWorld {
                 Messages::steadier_now(self.hallucination(), self.locale),
             );
         }
-        if xtime > 0 && !old && talk {
-            // not modelled: u.usteed's "You wobble in the saddle." (riding, M7)
+        if xtime > 0 && !old && talk && !self.rider_wobbles(events) {
             let g = self.youmonst_data().map_or(Gait::Walks, gait);
             let verb = Messages::stagger(g, "stagger", Locale::En);
             say(events, &Messages::you_stagger(&verb, self.locale));

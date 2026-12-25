@@ -4,6 +4,7 @@
 mod here;
 mod lift;
 mod loot;
+mod loot_mon;
 mod loot_moves;
 mod stash;
 mod tip;
@@ -121,7 +122,7 @@ impl SimulationWorld {
                 self.nothing_inside_to_pick_up(mon, events);
                 return self.scheduler.hero_act(NORMAL_SPEED);
             }
-            // C loot_mon; not modelled: its saddle question (M7)
+            // C loot_mon: no engulfer bears a saddle, so it asks nothing
         } else if let Some(line) = self.out_of_reach_in_liquid() {
             return say(events, line.text(self.locale));
         } else if picks.is_empty() {

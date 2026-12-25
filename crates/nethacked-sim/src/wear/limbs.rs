@@ -7,8 +7,9 @@ use crate::gods::{AlignChange, A_CURRENT};
 use nethacked_arena::ItemId;
 use nethacked_data::props::intrinsic::{FROMOUTSIDE, I_SPECIAL, TIMEOUT};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId, Prop, RoleId, WornMask};
+use nethacked_i18n::monnam::{x_monnam, Article, SUPPRESS_HALLUCINATION, SUPPRESS_SADDLE};
 use nethacked_i18n::objnam::Cxn;
-use nethacked_i18n::Messages;
+use nethacked_i18n::{Messages, RiderLine};
 use nethacked_types::{Alignment, ItemClass};
 
 use crate::attributes::Attr;
@@ -141,7 +142,7 @@ impl SimulationWorld {
         };
         block(Prop::Flying, levitating || (flying && stuck_in_floor));
         block(Prop::Levitation, levitating && stuck_in_floor);
-        // not modelled: steed_vs_stealth (M7)
+        self.steed_vs_stealth();
     }
 
     /// C `Gloves_on`.
@@ -363,7 +364,12 @@ impl SimulationWorld {
             }
             let boots = self.oclass(obj) == Some(ItemClass::Armor) && self.worn.uarmf == Some(obj);
             let airborne = self.levitation() || self.flying();
-            // not modelled: a steed's "and <steed> are noisy" (M7)
+            if let Some(steed) = self.usteed().filter(|_| !on) {
+                let how = SUPPRESS_SADDLE | SUPPRESS_HALLUCINATION;
+                let view = self.monster_view(steed);
+                let who = x_monnam(&view, Article::Your, None, how, false, self.locale);
+                return self.rider_says(RiderLine::Noisy(&who), events);
+            }
             say(
                 events,
                 Messages::stealth_toggled(on, boots, airborne, self.locale),

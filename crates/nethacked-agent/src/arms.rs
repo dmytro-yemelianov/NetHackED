@@ -7,7 +7,7 @@
 
 use nethacked_core::engraving::EngravingMedium;
 use nethacked_data::{ItemKindId as K, WornMask};
-use nethacked_i18n::Messages;
+use nethacked_i18n::{Locale, Messages};
 use nethacked_sim::{ActionAst, GoldUse, SimulationWorld};
 use nethacked_types::{Coord, Direction, ItemClass, Tile};
 
@@ -81,6 +81,7 @@ impl AgentSession {
             Command::Throw => self.throw(answers),
             // C: cmd.c do_fight
             Command::Fight => toward(w, "fight", "", answers, |c, _| ActionAst::MeleeAttack(c)),
+            Command::Kick if w.hero.mount.is_some() => kick_from_the_saddle(w, answers),
             Command::Kick => toward(w, "kick", "", answers, |c, _| ActionAst::Kick(c)),
             Command::Open => toward(w, "open", never_mind, answers, |c, _| {
                 ActionAst::OpenDoor(c)
@@ -354,15 +355,36 @@ fn magic_arm(w: &SimulationWorld, cmd: Command, answers: &mut Answers) -> Arm {
 
 // C: pray.c dopray (prayconfirm is on by default)
 fn pray(w: &SimulationWorld, answers: &mut Answers) -> Arm {
+    confirmed(w, "pray", Messages::pray_confirm, ActionAst::Pray, answers)
+}
+
+/// A kick needs no direction from the saddle: it is the steed's, if she says so.
+// C: dokick.c dokick
+fn kick_from_the_saddle(w: &SimulationWorld, answers: &mut Answers) -> Arm {
+    let kick = ActionAst::Kick(w.hero_coord());
+    if !w.can_kick_a_steed() {
+        return Ok(Plan::Act(kick)); // the engine says why
+    }
+    confirmed(w, "kick", Messages::kick_your_steed, kick, answers)
+}
+
+/// C `yn_function(query, ynchars, ...) == 'y'` before a command.
+fn confirmed(
+    w: &SimulationWorld,
+    id: &str,
+    query: fn(Locale) -> &'static str,
+    action: ActionAst,
+    answers: &mut Answers,
+) -> Arm {
     match answers.take() {
         None => Err(Reply::Ask(Prompt {
-            id: "yn_function:pray".into(),
-            text: Messages::pray_confirm(w.locale).into(),
+            id: format!("yn_function:{id}"),
+            text: query(w.locale).into(),
             kind: PromptKind::YesNo {
                 choices: "yn".into(),
             },
         })),
-        Some(Answer::YesNo('y')) => Ok(Plan::Act(ActionAst::Pray)),
+        Some(Answer::YesNo('y')) => Ok(Plan::Act(action)),
         Some(_) => Err(refuse("")),
     }
 }

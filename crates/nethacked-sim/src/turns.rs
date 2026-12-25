@@ -119,7 +119,7 @@ impl SimulationWorld {
     fn new_turn(&mut self, moved: bool, owed: u32, events: &mut Vec<GameEvent>) {
         // C mvl_wtcap: the burden after the monsters moved, for the turn.
         let wtcap = self.hero_encumbrance();
-        self.allot_movement(wtcap, owed, events);
+        self.allot_movement(wtcap, moved, owed, events);
         self.scheduler.turn += 1;
         self.marks.hero_seq = (self.scheduler.turn as i64) << 3; // allmain.c:260
         self.age_corpses();
@@ -205,6 +205,7 @@ impl SimulationWorld {
     fn allot_movement(
         &mut self,
         wtcap: nethacked_core::inventory::EncumbranceTier,
+        moved: bool,
         owed: u32,
         events: &mut Vec<GameEvent>,
     ) {
@@ -217,13 +218,21 @@ impl SimulationWorld {
             actor.movement += gain as i32;
         }
         self.maybe_generate_rnd_mon(events);
-        let (fast, very_fast) = (self.fast(), self.very_fast());
-        // C: allmain.c u_calc_moveamt
-        let gain = hero_movement_gain(self.scheduler.hero_speed, fast, very_fast, wtcap, |bound| {
-            self.rn2(bound)
-        });
+        let gain = self.u_calc_moveamt(wtcap, moved);
         self.scheduler.hero_energy = (self.scheduler.hero_energy + gain).saturating_sub(owed);
         self.settrack(); // C allmain.c:242, after u_calc_moveamt
+    }
+
+    /// C `u_calc_moveamt(wtcap)`: the hero's movement of a turn; `moved` is
+    /// C `u.umoved`.
+    // C: allmain.c u_calc_moveamt
+    fn u_calc_moveamt(&mut self, wtcap: EncumbranceTier, moved: bool) -> u32 {
+        // her speed doesn't augment her steed's
+        let (speed, fast, very_fast) = match self.usteed().filter(|_| moved) {
+            Some(steed) => (self.mcalcmove(steed, true), false, false),
+            None => (self.scheduler.hero_speed, self.fast(), self.very_fast()),
+        };
+        hero_movement_gain(speed, fast, very_fast, wtcap, |bound| self.rn2(bound))
     }
 
     /// Corpses age on this level and on the stored ones.

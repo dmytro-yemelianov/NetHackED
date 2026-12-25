@@ -164,7 +164,10 @@ impl SimulationWorld {
         if iquan > 1 && nohands(mdat) && !glomper {
             return 1;
         }
-        // not modelled: the steed, which picks up nothing (u.usteed, M7)
+        // steeds don't pick up stuff (to avoid shop abuse)
+        if self.is_usteed(mon) {
+            return 0;
+        }
         let m = &self.arena.actors[mon];
         if m.mon.isshk {
             return iquan;

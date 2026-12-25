@@ -1,6 +1,4 @@
 //! A pet's turn (P2; C dogmove.c `dog_move`, `finish_meating`).
-//!
-//! Not modelled: the steed (S1).
 
 use nethacked_arena::{ActorId, ItemId, MApType};
 use nethacked_data::mondata::*;
@@ -15,6 +13,7 @@ use crate::monmove::flags::{ALLOW_M, ALLOW_MDISP, ALLOW_TRAPS, ALLOW_U};
 use crate::monmove::gait::gait;
 use crate::monmove::isok;
 use crate::props::effects::dist2;
+use crate::steed::Dismount;
 use crate::trap::pits::{xytodir, DIRS};
 use crate::world::{say, SimulationWorld};
 
@@ -109,8 +108,15 @@ impl SimulationWorld {
         if has_edog && self.dog_hunger(mon, events) {
             return Err(MMove::Died); // starved
         }
-        let udist = dist2(om, self.hero_coord());
-        if udist == 0 {
+        let mut udist = dist2(om, self.hero_coord());
+        // let steeds eat and maybe throw rider during Conflict
+        if self.is_usteed(mon) {
+            if self.conflict() && !self.resist_conflict(mon) {
+                self.dismount_steed(Dismount::Thrown, events);
+                return Err(MMove::Moved);
+            }
+            udist = 1;
+        } else if udist == 0 {
             return Err(MMove::Nothing); // maybe tamed while the hero was swallowed
         }
         if !has_edog {

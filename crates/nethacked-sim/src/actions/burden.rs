@@ -136,17 +136,17 @@ impl SimulationWorld {
     }
 
     /// C `can_reach_floor(check_pit)`: an engulfed hero cannot, nor one held
-    /// in a hug or levitating (but on the Planes of Air and Water), nor, with `check_pit`, one at the edge of a pit
+    /// in a hug, levitating or riding unskilled (but on the Planes of Air and Water), nor, with `check_pit`, one at the edge of a pit
     /// she sees or of a hole that did not take her.
     // C: engrave.c can_reach_floor
     pub fn can_reach_floor(&self, check_pit: bool) -> bool {
-        // not modelled: an unskilled rider (M7), a hiding ceiling clinger (M7)
+        // not modelled: a hiding ceiling clinger (M7)
         let hugged = self.plight.ustuck.is_some_and(|m| {
             !self.youmonst_data().is_some_and(sticks)
                 && self.mdat(m).is_some_and(|d| attacktype(d, AttackType::Hug))
         });
         let floats = self.levitation() && !self.is_airlevel() && !self.is_waterlevel();
-        if self.plight.uswallow || hugged || floats {
+        if self.plight.uswallow || hugged || floats || self.unskilled_rider().is_some() {
             return false;
         }
         let huge = self

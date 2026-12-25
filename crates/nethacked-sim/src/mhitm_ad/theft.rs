@@ -2,7 +2,7 @@
 //! a monster (C's uhitm), on the hero (mhitu) or monster on monster (mhitm).
 
 use nethacked_arena::{ActorId, ItemLocation};
-use nethacked_data::{mondata, Prop};
+use nethacked_data::{mondata, Prop, WornMask};
 use nethacked_i18n::monnam::{adjmonnam_cap, monnam_cap, x_monnam, Article};
 use nethacked_i18n::Messages;
 use nethacked_types::{Attack, Buc, DamageType};
@@ -15,6 +15,7 @@ use crate::mon_types::MAttk;
 use crate::monmove::gait::gait;
 use crate::monmove::resist::dmgtype;
 use crate::mtravel::{RLOC_MSG, RLOC_NOMSG};
+use crate::steed::Dismount;
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
 
@@ -230,8 +231,6 @@ impl SimulationWorld {
 
     /// uhitm.c:4698-4747: a monster takes the first object of another's pack
     /// (not a cursed one for a pet); a nymph then teleports.
-    // not modelled: dismount_steed when a steed's saddle, which_armor(mdef,
-    // W_SADDLE), is taken (M7)
     // C: uhitm.c mhitm_ad_sedu
     fn sedu_mhitm(
         &mut self,
@@ -248,6 +247,9 @@ impl SimulationWorld {
         if let Some(obj) = pack.find(|o| !tame || self.arena.items[*o].buc != Buc::Cursed) {
             let loc = self.locale;
             let mdefnambuf = x_monnam(&self.monster_view(mdef), Article::The, None, 0, false, loc);
+            if self.is_usteed(mdef) && self.which_armor(mdef, WornMask::W_SADDLE) == Some(obj) {
+                self.dismount_steed(Dismount::Poly, events);
+            }
             self.extract_from_minvent(mdef, obj, true, false, events);
             let vis = self.attack.vis;
             let onambuf = if vis {

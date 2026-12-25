@@ -56,7 +56,6 @@ impl SimulationWorld {
 
     /// C `dog_goal(mtmp, edog, after, udist, whappr)`: the pet's goal and
     /// whether it comes to the hero; `None` (C's -2) when it stays.
-    // not modelled: a steed, which does not move of its own will (S1)
     // C: dogmove.c dog_goal
     pub fn dog_goal(
         &mut self,
@@ -65,6 +64,9 @@ impl SimulationWorld {
         udist: i64,
         whappr: bool,
     ) -> Option<DogGoal> {
+        if self.is_usteed(mon) {
+            return None; // steeds don't move on their own will
+        }
         let om = self.arena.actors[mon].coord;
         let in_masters_sight = self.couldsee(om);
         let dog_has_minvent = self.droppables(mon).is_some();

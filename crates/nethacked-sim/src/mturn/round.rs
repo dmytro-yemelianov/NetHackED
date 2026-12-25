@@ -213,7 +213,6 @@ impl SimulationWorld {
     /// C `mcalcmove(mon, m_moving)`: the monster's movement for a turn, from
     /// its species' speed, slowed or hasted; for a new turn (`m_moving`) it
     /// is rounded to a multiple of `NORMAL_SPEED` by `rn2(12)`.
-    // not modelled: a galloping steed (M7)
     // C: mon.c mcalcmove
     pub fn mcalcmove(&mut self, mon: ActorId, m_moving: bool) -> u32 {
         let base = self.mdat(mon).map_or(0, |d| d.speed);
@@ -227,6 +226,13 @@ impl SimulationWorld {
         if !m_moving {
             return mmove;
         }
+        // average movement is 1.50 times normal
+        let gallops = self.is_usteed(mon) && self.hero.ugallop != 0 && self.move_ctx.mv;
+        let mmove = match gallops {
+            true if self.rn2(2) != 0 => 4 * mmove / 3,
+            true => 5 * mmove / 3,
+            false => mmove,
+        };
         let adj = mmove % NORMAL_SPEED;
         let rounded = mmove - adj;
         if self.rn2(NORMAL_SPEED) < adj {

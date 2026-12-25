@@ -13,7 +13,6 @@ pub mod inventory;
 pub mod items;
 mod mirror; // the mirror (apply.c)
 pub mod movement;
-pub mod ranged;
 pub mod religion;
 mod spot_monster;
 pub mod stairs;

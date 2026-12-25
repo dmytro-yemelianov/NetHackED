@@ -60,8 +60,7 @@ pub(crate) fn throwing_weapon(obj: &WeaponObj) -> bool {
 
 impl SimulationWorld {
     /// Throw `obj` (out of the inventory) along `shot`, or into the engulfer
-    /// the hero is inside. Not modelled: a steed's potion and
-    /// shade_miss (M7c).
+    /// the hero is inside. Not modelled: shade_miss (M7c).
     // C: dothrow.c throwit
     pub(crate) fn throwit(
         &mut self,

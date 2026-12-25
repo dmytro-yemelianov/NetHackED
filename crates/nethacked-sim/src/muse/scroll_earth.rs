@@ -16,7 +16,6 @@ impl SimulationWorld {
     /// `use_offensive`'s scroll of earth (muse.c:1888-1934): boulders fall
     /// around `mon` and on the hero next to it; a blessed scroll spares its
     /// reader, a cursed one all but it.
-    // not modelled: steeds (M7)
     // C: muse.c use_offensive
     pub(super) fn use_scr_earth(
         &mut self,

@@ -60,7 +60,7 @@ impl SimulationWorld {
             return events;
         }
 
-        let move_cost = self.hero_move_cost();
+        let move_cost = NORMAL_SPEED;
         let (dx, dy) = dir.delta();
         let nx = player.coord.x as isize + dx;
         let ny = player.coord.y as isize + dy;
@@ -448,7 +448,7 @@ impl SimulationWorld {
     /// || uy != u.uy)`); confused, stunned or fumbling, straight at it, she
     /// bumps into it (and spends the move) if impaired, else is told so.
     // not modelled: the option `autoopen`, on (M8); the forms that pass,
-    // ooze or tunnel through (M7); a steed (M7)
+    // ooze or tunnel through (M7)
     // C: hack.c test_move
     fn closed_door_in_the_way(&mut self, from: Coord, to: Coord, move_cost: u32) -> Vec<GameEvent> {
         let (confused, stunned) = (self.confusion(), self.stunned());
@@ -477,12 +477,8 @@ impl SimulationWorld {
         }
         if from.x == to.x || from.y == to.y {
             let impaired = self.blind() || stunned || self.acurr(Attr::Dex) < 10 || fumbling;
-            say(
-                &mut events,
-                Messages::closed_door_ahead(impaired, self.locale),
-            );
+            self.door_ahead(impaired, &mut events);
             if impaired {
-                self.exercise(Attr::Dex, false, &mut events);
                 self.scheduler.hero_act(move_cost);
             }
         }

@@ -199,11 +199,14 @@ impl Messages {
     }
 
     /// C `scrolltele` (teleport.c:882): "Where do %s want to be
-    /// teleported?" with C's `whobuf` "you".
-    pub fn where_teleported(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "Where do you want to be teleported?",
-            Locale::Uk => "Куди ви хочете телепортуватися?",
+    /// teleported?" with C's `whobuf` "you", " and " the steed's name.
+    pub fn where_teleported(steed: Option<&str>, locale: Locale) -> String {
+        match (locale, steed) {
+            (Locale::En, None) => "Where do you want to be teleported?".into(),
+            (Locale::En, Some(steed)) => {
+                format!("Where do you and {steed} want to be teleported?")
+            }
+            (Locale::Uk, _) => "Куди ви хочете телепортуватися?".into(),
         }
     }
 
@@ -315,6 +318,7 @@ pub(crate) fn surface_to_uk(surface: &str) -> &'static str {
 mod accessories;
 mod kick;
 mod loot;
+mod loot_mon; // #loot towards a direction (M7c S1)
 mod stacks;
 mod stash;
 mod theft;
@@ -325,5 +329,6 @@ mod wear_effects;
 
 pub use kick::{CannotKick, Evasion, KickLine, WoundedLeg};
 pub use loot::{CannotLoot, LootRow};
+pub use loot_mon::{LootAt, LootBack};
 pub use stacks::Fixture;
 pub use tip::{HornGift, SpillEnd, Spillage};

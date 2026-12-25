@@ -12,6 +12,7 @@ use crate::events::GameEvent;
 use crate::mklev::coord_of;
 use crate::peace::alignment_type;
 use crate::splev::themes::LuaThemeGroup;
+use crate::steed::Dismount;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
 /// How the hero comes to the level: C `goto_level`'s arguments.
@@ -326,7 +327,6 @@ impl SimulationWorld {
 
     /// `goto_level`'s line of the stairs the hero went by, and her fall
     /// down them, burdened, punished or fumbling.
-    // not modelled: the steed's `dismount_steed` (M7)
     // C: do.c goto_level
     fn stair_passage(&mut self, up: bool, ladder: bool, events: &mut Vec<GameEvent>) {
         let loc = self.locale;
@@ -358,12 +358,17 @@ impl SimulationWorld {
                     return;
                 }
             }
-            let dmg = maybe_half_phys(self.rnd(3) as i32, self.half_physical_damage());
-            let killer = Killer::by(match ladder {
-                true => "falling off a ladder",
-                false => "tumbling down a flight of stairs",
-            });
-            self.losehp(dmg, killer, events);
+            // falling off steed has its own losehp() call
+            if self.usteed().is_some() {
+                self.dismount_steed(Dismount::Fell, events);
+            } else {
+                let dmg = maybe_half_phys(self.rnd(3) as i32, self.half_physical_damage());
+                let killer = Killer::by(match ladder {
+                    true => "falling off a ladder",
+                    false => "tumbling down a flight of stairs",
+                });
+                self.losehp(dmg, killer, events);
+            }
             if self.ending.game.is_none() {
                 self.selftouch(SelfTouch::Falling, events);
             }

@@ -345,9 +345,9 @@ impl SimulationWorld {
         self.otyp(obj) == Some(K::LEASH) && self.arena.items[obj].obj.leashmon != 0
     }
 
-    /// Whether `obj` may leave the hero's hands to `verb` it. Not
-    /// modelled: the saddle she sits on, which is never in her pack (S1),
-    /// and the count of a dropped cursed loadstone (`corpsenm`) (M8).
+    /// Whether `obj` may leave the hero's hands to `verb` it. The saddle she
+    /// sits on, which C refuses too, is never in her pack. Not modelled: the
+    /// count of a dropped cursed loadstone (`corpsenm`) (M8).
     // C: do.c canletgo
     pub(crate) fn canletgo(
         &mut self,

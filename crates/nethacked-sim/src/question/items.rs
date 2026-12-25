@@ -125,9 +125,10 @@ impl ItemsAsk {
             | A::MealWarning { .. }
             | A::TinEat { .. }
             | A::TrapContinue { .. }
-            | A::GazeAt { .. }
-            | A::RemoveSaddle { .. } => QuestionKind::YesNo,
-            A::Floor { .. } | A::WieldOpener { .. } => QuestionKind::YesNoQuit,
+            | A::GazeAt { .. } => QuestionKind::YesNo,
+            A::Floor { .. } | A::WieldOpener { .. } | A::RemoveSaddle { .. } => {
+                QuestionKind::YesNoQuit
+            }
             A::ExplodeWhere { .. } | A::PoleWhere { .. } | A::GrappleWhere { .. } => {
                 QuestionKind::Position
             }

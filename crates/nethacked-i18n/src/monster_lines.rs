@@ -44,12 +44,14 @@ mod planes; // the Planes of Air, Fire and Water (M6c W1)
 mod potion; // potions that hit, are breathed and dipped into (M7a Q1)
 mod query; // the shop and town questions (H0)
 mod ray; // the ray, the breath and explosions
+mod rider; // what happens to a rider (M7c S1)
 mod ritual; // the invocation (M6c R1)
 mod seduce; // a foocubus's seduction
 mod shk; // the shopkeeper (S1)
 mod sink; // sinks, and what she may drink from or dip into (M6a F1)
 mod sit; // sitting, thrones and eggs (M6a F2)
 mod status; // the one line about a monster or the hero (M7c L1)
+mod steed; // riding (M7c S1)
 mod tele; // teleports and changes of level (M6a E1)
 mod temple; // the temple's priest and the vault's guard (T1, V1)
 mod throw; // missiles, knockback and hurtling
@@ -105,10 +107,13 @@ pub use pit::{
 pub use potion::{CrashOn, DipGlow, PotionLine, PotionOnMon};
 pub use ray::door::DoorLoss;
 pub use ray::ZhituLine;
+pub(crate) use rider::riding_killer_uk;
+pub use rider::{Plucks, RiderLine, SaddleGlow};
 pub use seduce::{Endearment, NightLine, TakeOffWhy};
 pub use sink::{BackUp, DipInto, DrinkFrom, SinkLine, Tap};
 pub use sit::{SitLine, ThroneLine};
 pub use status::{BodySize, StatusFigures, StatusNote};
+pub use steed::{DismountLine, KickSteed, MountLine, SaddleLine};
 pub use tele::{MonLeavesBy, SurfaceBy, TeleLack};
 pub use temple::{GodRoar, GuardSays, PriestThanks, VaultLine};
 pub use trap::{MonSelfTouch, SelfTouch, Squeeze};

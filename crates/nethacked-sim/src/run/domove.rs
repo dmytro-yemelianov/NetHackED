@@ -80,11 +80,11 @@ impl SimulationWorld {
             let at = self.arena.actors[st].coord;
             self.u_on_newpos(at);
             self.plight.set_u0(at);
-            events.extend(self.move_into_actor(st, at, at, self.hero_move_cost()));
+            events.extend(self.move_into_actor(st, at, at, NORMAL_SPEED));
             return;
         }
         if self.air_turbulence(events) {
-            return self.scheduler.hero_act(self.hero_move_cost());
+            return self.scheduler.hero_act(NORMAL_SPEED);
         }
         self.slippery_ice_fumbling(events);
         let Some(dir) = self.impaired_movement(dir) else {
@@ -99,7 +99,7 @@ impl SimulationWorld {
         // turbulence may alter where she goes
         if self.water_turbulence(u, events) || u.dir() == Direction::None {
             // C: travel that found no way steps onto her own square, which takes the move
-            return self.scheduler.hero_act(self.hero_move_cost());
+            return self.scheduler.hero_act(NORMAL_SPEED);
         }
         events.extend(self.handle_move(u.dir()));
     }

@@ -45,6 +45,7 @@ pub use discoveries::{
 pub(crate) use equipment::surface_uk;
 pub use equipment::{CannotKick, Evasion, KickLine, WoundedLeg};
 pub use equipment::{CannotLoot, Fixture, HornGift, LootRow, SpillEnd, Spillage};
+pub use equipment::{LootAt, LootBack}; // #loot towards a direction (M7c S1)
 pub use gait::Gait;
 pub use hero::{
     ArtiBlow, BallLine, Brand, Candles, ChangeLine, Conveyed, DeadInside, EggBlow, FormLine,
@@ -83,6 +84,7 @@ pub use monster_lines::{CrashOn, DipGlow, PotionLine, PotionOnMon}; // potions (
 pub use monster_lines::{DeadJim, FoundOut, StatueHealth, SteSound, SteWords, TipLine};
 pub use monster_lines::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
 pub use monster_lines::{DipLine, FountainLine}; // fountains (F1)
+pub use monster_lines::{DismountLine, KickSteed, MountLine, SaddleLine}; // riding (M7c S1)
 pub use monster_lines::{DoorChange, Draft, Hearing, InLava, Locks, Sense, Stop};
 pub use monster_lines::{DoorLoss, Escape, Healed, MuseSound, ZhituLine};
 pub use monster_lines::{DoorMagic, Fleshier, LitField, Revealed, Shatters}; // zaps (M7a W1)
@@ -103,6 +105,7 @@ pub use monster_lines::{MonLeavesBy, SurfaceBy, TeleLack};
 pub use monster_lines::{MonSelfTouch, SelfTouch, Warmth};
 pub use monster_lines::{OverviewFeatures, OverviewNote, OverviewWay}; // the overview (V1)
 pub use monster_lines::{PlayMode, Riff, ShakenPlace, Topples}; // music (U1)
+pub use monster_lines::{Plucks, RiderLine, SaddleGlow}; // a rider (M7c S1)
 pub use monster_lines::{SitLine, ThroneLine}; // sitting (F2)
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId};
@@ -726,34 +729,6 @@ impl Messages {
         match locale {
             Locale::En => "There are no stairs leading up here.",
             Locale::Uk => "Тут немає сходів, що ведуть вгору.",
-        }
-    }
-
-    pub fn mount_steed(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You mount the steed.",
-            Locale::Uk => "Ви сідаєте на скакуна.",
-        }
-    }
-
-    pub fn cannot_mount(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You cannot mount this monster.",
-            Locale::Uk => "Ви не можете осідлати цю істоту.",
-        }
-    }
-
-    pub fn dismount_steed(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You dismount.",
-            Locale::Uk => "Ви спішуєтесь.",
-        }
-    }
-
-    pub fn not_mounted(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You are not mounted.",
-            Locale::Uk => "Ви не верхи.",
         }
     }
 

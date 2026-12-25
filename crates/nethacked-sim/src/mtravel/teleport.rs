@@ -24,11 +24,12 @@ impl SimulationWorld {
     /// `rnd(COLNO - 1)` and `rn2(ROWNO)`, then every free square in an order
     /// shuffled here, and last a square that only `goodpos` takes. False
     /// when there is none. A monster in column 0 is arriving from elsewhere.
-    // not modelled: the steed, whose teleport takes the hero along (M7); the
-    // debug choice of a place, `control_mon_tele`, which keeps C's `false`
+    // not modelled: the debug choice of a place, `control_mon_tele` (M8), which
+    // keeps C's `false`
     // C: teleport.c rloc
     pub fn rloc(&mut self, mon: ActorId, flags: u32, events: &mut Vec<GameEvent>) -> bool {
         if self.is_usteed(mon) {
+            self.tele(events);
             return true;
         }
         let Some(found) = self.rloc_spot(mon) else {

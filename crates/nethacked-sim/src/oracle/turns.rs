@@ -36,12 +36,18 @@ use replies::without_debug;
 use setup::{looked, set_up};
 
 /// The lines after which C reads the cursor's keys.
-const ASKS_A_PLACE: [fn(Locale) -> &'static str; 4] = [
-    Messages::where_teleported,
+const ASKS_A_PLACE: [fn(Locale) -> &'static str; 3] = [
     Messages::cast_where,
     Messages::jump_where,
     Messages::explosion_where,
 ];
+
+/// Whether `m` asks a teleport's square, of the hero or of her and her steed.
+fn asks_where_to(m: &str) -> bool {
+    let steed = m.strip_prefix("Where do you and ");
+    let steed = steed.and_then(|m| m.strip_suffix(" want to be teleported?"));
+    m == Messages::where_teleported(steed, Locale::En)
+}
 
 /// The first difference of a replay.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -131,9 +137,8 @@ impl Turns {
     /// What the cursor's `keys` say: the square they pick from where she is,
     /// or, for a teleport, the one she lands on.
     fn cursor_answer(&self, keys: &[String]) -> Option<String> {
-        let asked = Messages::where_teleported(Locale::En);
         let start = self.actual.as_ref().map(|w| w.hero_coord());
-        match start.filter(|_| !self.msgs.iter().any(|m| m == asked)) {
+        match start.filter(|_| !self.msgs.iter().any(|m| asks_where_to(m))) {
             Some(start) => cursor_moved(start, keys),
             None => Some(cursor_reply(&self.exp.world)),
         }
@@ -155,7 +160,7 @@ impl Turns {
         if self.group.is_empty() && !browses {
             return;
         }
-        if browses || ASKS_A_PLACE.iter().any(|asks| m == asks(Locale::En)) {
+        if browses || asks_where_to(m) || ASKS_A_PLACE.iter().any(|asks| m == asks(Locale::En)) {
             self.cursor = Some(self.group.len());
         }
         if !browses {
