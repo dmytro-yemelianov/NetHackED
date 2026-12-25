@@ -1,7 +1,7 @@
 # Status
 
 **M7b — characters** (v0.15.0): [design of M7](superpowers/specs/2026-12-24-m7-content-design.md) and [plan](superpowers/plans/2026-12-25-m7b-characters.md).
-Latest release: [v0.14.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.14.0) (M7a, [PR #80](https://github.com/dmytro-yemelianov/NetHackED/pull/80)).
+Latest release: [v0.15.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.15.0) (M7b, [PR #84](https://github.com/dmytro-yemelianov/NetHackED/pull/84)).
 The board of M7a is in the git history (`6957be96`); its reports are in `~/.cache/nethacked-m7/reports/`.
 
 | Task | Lane | Model | State | Commit | Note |
