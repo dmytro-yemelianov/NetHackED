@@ -1,0 +1,22 @@
+; saddle-take: the hero takes the saddle off a pony: no, then yes; then there is none
+@turns
+@want You take
+@retry 40
+@nowizard
+yn-default l
+setup
+probe
+log on
+key #
+ext loot
+yn l
+yn n
+key #
+ext loot
+yn l
+yn y
+key #
+ext loot
+yn l
+log off
+probe

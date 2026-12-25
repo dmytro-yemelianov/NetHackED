@@ -42,7 +42,6 @@ fn kicked_terrain(tile: Option<&Tile>) -> &'static str {
     };
     match tile {
         Tile::Door { .. } => "a door",
-        Tile::Tree { .. } => "a tree",
         t if t.is_stwall() => "a wall",
         t if t.is_obstructed() => "a rock",
         Tile::Throne { .. } => "a throne",
@@ -271,7 +270,10 @@ impl SimulationWorld {
         self.kick_says(KickLine::Ouch, events);
         self.exercise(Attr::Dex, false, events);
         self.exercise(Attr::Str, false, events);
-        let mut what = kicked_terrain(aim.at.map(|c| self.level.get_tile(c)));
+        let mut what = match aim.at {
+            Some(c) if self.is_tree(c) => "a tree", // an arboreal level's stone too
+            at => kicked_terrain(at.map(|c| self.level.get_tile(c))),
+        };
         if let Some(mut at) = aim.at {
             self.feel_newsym(at, events); // we know we hit it
             if self.is_drawbridge_wall(at).is_some() {

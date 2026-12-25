@@ -3,7 +3,7 @@
 
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::{ActionAst, Reply};
-use nethacked_data::ItemKindId as K;
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_sim::question::PendingQuestion;
 use nethacked_sim::{Buc, GameEvent, SimulationWorld};
 
@@ -343,4 +343,104 @@ fn a_save_in_the_middle_goes_on() {
         ActionAst::Answer(Reply::Picks(vec![(0, 0), (1, 0)])),
     );
     assert!(w.arena.items_in_container(chest).is_empty());
+}
+
+/// Loots toward the key `way`.
+fn toward(w: &mut SimulationWorld, way: &str) -> Vec<String> {
+    let asked = act(w, ActionAst::Loot);
+    assert_eq!(asked, Vec::<String>::new());
+    assert!(matches!(w.pending, Some(PendingQuestion::Direction(_))));
+    act(w, ActionAst::Answer(Reply::Text(way.into())))
+}
+
+fn saddled_pony(w: &mut SimulationWorld) -> nethacked_arena::ActorId {
+    let pony = walk::spawn(w, M::PONY, at(HERO.0 + 1, HERO.1));
+    w.put_saddle_on_mon(None, pony, &mut Vec::new());
+    pony
+}
+
+/// The recorded games of C in which she loots a pony.
+#[cfg(feature = "oracle")]
+#[test]
+fn the_traces_of_saddles() {
+    for name in ["saddle-take", "saddle-stuck"] {
+        let r = nethacked_sim::oracle::replay_turns(&nethacked_sim::oracle::load(name));
+        let end = r.difference.map(|d| d.text).or(r.stopped);
+        assert_eq!((end, r.agreed), (None, r.played), "{name}");
+        assert!(r.played > 0, "{name}");
+    }
+}
+
+// C: pickup.c doloot_core, loot_mon
+#[test]
+fn a_saddle_is_asked_about_and_comes_off() {
+    let mut w = room();
+    let pony = saddled_pony(&mut w);
+    let before = turn(&w);
+    assert!(toward(&mut w, "l").is_empty());
+    let q = w.pending_question().expect("asked");
+    assert_eq!(q.text, "Do you want to remove the saddle from the pony?");
+    let said = act(&mut w, ActionAst::Answer(Reply::Yes));
+    assert!(
+        has(&said, "You take the saddle off of the pony."),
+        "{said:?}"
+    );
+    assert!(w
+        .which_armor(pony, nethacked_data::WornMask::W_SADDLE)
+        .is_none());
+    let pack = w.arena.items_carried_by(w.player_id);
+    assert!(pack.iter().any(|&i| w.otyp(i) == Some(K::SADDLE)));
+    assert_eq!(turn(&w), before + 1);
+}
+
+// C: pickup.c doloot_core
+#[test]
+fn a_direction_with_nothing_in_it_takes_no_time() {
+    let mut w = room();
+    saddled_pony(&mut w);
+    let before = turn(&w);
+    for (way, line) in [
+        ("h", "You don't find anything there to loot."),
+        (".", "You don't find anything here to loot."),
+        (">", "You don't find anything here to loot."),
+        ("x", "Never mind."),
+    ] {
+        assert_eq!(toward(&mut w, way), [line], "{way}");
+    }
+    drop_at(&mut w, at(HERO.0 - 1, HERO.1), K::CHEST);
+    let line = "You have to be at a container to loot it.";
+    assert_eq!(toward(&mut w, "h"), [line]);
+    assert_eq!(turn(&w), before);
+    // the ceiling costs a turn, C's way
+    let said = toward(&mut w, "<");
+    assert!(has(&said, "to loot on the ceiling."), "{said:?}");
+    assert_eq!(turn(&w), before + 1);
+}
+
+// C: pickup.c doloot_core: prev_inquiry
+#[test]
+fn a_chest_under_the_pony_is_out_of_reach() {
+    let mut w = room();
+    saddled_pony(&mut w);
+    drop_at(&mut w, at(HERO.0 + 1, HERO.1), K::CHEST);
+    toward(&mut w, "l");
+    let said = act(&mut w, ActionAst::Answer(Reply::No));
+    let line = "You can't loot anything else there with the saddled pony in the way.";
+    assert!(has(&said, line), "{said:?}");
+}
+
+// C: pickup.c doloot_core: select_menu gives 0
+#[test]
+fn a_menu_left_with_nothing_picked_goes_on_to_the_monsters() {
+    let mut w = room();
+    for _ in 0..2 {
+        drop_at(&mut w, at(HERO.0, HERO.1), K::CHEST);
+    }
+    act(&mut w, ActionAst::Loot);
+    let said = pick(&mut w, "");
+    assert_eq!(said, ["You don't find anything here to loot."]);
+    saddled_pony(&mut w);
+    act(&mut w, ActionAst::Loot);
+    pick(&mut w, "");
+    assert!(matches!(w.pending, Some(PendingQuestion::Direction(_))));
 }

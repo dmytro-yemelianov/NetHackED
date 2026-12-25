@@ -327,7 +327,9 @@ impl AgentSession {
         };
         if let Some(PendingQuestion::Loot(q)) = &self.world().pending {
             let q = q.clone();
-            return self.answer_loot(&q, answers);
+            if let Some(plan) = self.answer_loot(&q, answers)? {
+                return Ok(plan);
+            }
         }
         if let Some(PendingQuestion::Tip(q)) = &self.world().pending {
             let q = q.clone();

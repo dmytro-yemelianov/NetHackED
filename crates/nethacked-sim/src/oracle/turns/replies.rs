@@ -201,6 +201,9 @@ fn loot_reply<'a>(
     world: &SimulationWorld,
     answers: &mut impl Iterator<Item = &'a String>,
 ) -> Reply {
+    if !q.is_menu() {
+        return yes_no_quit(answers).unwrap_or(Reply::Quit);
+    }
     let mut picked = || answers.next().and_then(|a| a.strip_prefix("pick "));
     let mut rows: Vec<usize> = (0..q.rows.len()).collect();
     let mut letters: Vec<char> = q.rows.iter().map(|r| r.letter).collect();

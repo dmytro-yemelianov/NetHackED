@@ -61,6 +61,8 @@ impl SimulationWorld {
             | Tile::Stairs { up: true }
             | Tile::BranchStairs { up: true, .. }
             | Tile::Ladder { up: true } => self.kick_ouch(aim, None, events),
+            // the stone of an arboreal level has shed and swarmed nothing yet
+            _ if self.is_tree(at) => self.kick_tree(aim, at, (false, false), events),
             _ if tile.is_stwall() => self.kick_ouch(aim, None, events),
             _ => self.kick_dumb(aim, events),
         }

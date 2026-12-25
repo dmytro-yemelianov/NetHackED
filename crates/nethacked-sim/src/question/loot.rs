@@ -2,7 +2,7 @@
 //! `menu_loot`): their state and their menus. Their answers are in
 //! `pickup/loot.rs`.
 
-use nethacked_arena::ItemId;
+use nethacked_arena::{ActorId, ItemId};
 use serde::{Deserialize, Serialize};
 
 use super::{QuestionKind, QuestionRow, QuestionView};
@@ -53,6 +53,8 @@ pub enum LootStage {
     Do(LootRun),
     /// What to take out, put in or stash.
     Step(LootRun),
+    /// `loot_mon`: whether to take this one's saddle off.
+    Saddle(ActorId),
 }
 
 /// A menu about a container.
@@ -66,11 +68,19 @@ pub struct LootQuestion {
 }
 
 impl LootQuestion {
+    /// Not the yes or no about a saddle.
+    pub(crate) fn is_menu(&self) -> bool {
+        !matches!(self.stage, LootStage::Saddle(_))
+    }
+
     pub(super) fn view(&self) -> QuestionView {
         let last = self.rows.len();
         QuestionView {
             text: self.prompt.clone(),
-            kind: QuestionKind::Menu,
+            kind: match self.is_menu() {
+                true => QuestionKind::Menu,
+                false => QuestionKind::YesNoQuit,
+            },
             rows: self.rows.clone(),
             heads: match self.stage {
                 // the blank line before what ends it
@@ -80,7 +90,7 @@ impl LootQuestion {
                 }
                 // no headings, C's: one after the last row is never shown
                 LootStage::Which(_) => vec![(last, String::new())],
-                LootStage::Step(_) => Vec::new(),
+                LootStage::Step(_) | LootStage::Saddle(_) => Vec::new(),
             },
             browse: None,
         }

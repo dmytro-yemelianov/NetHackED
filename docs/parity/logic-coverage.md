@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1410 | 810 |
+| all | 5081 | 1664 | 1411 | 810 |
 
 ## By area
 
@@ -18,7 +18,7 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 158 | 105 |
 | hero | 229 | 90 | 76 | 31 |
 | interface | 1616 | 233 | 82 | 44 |
-| items | 1303 | 541 | 491 | 249 |
+| items | 1303 | 541 | 492 | 249 |
 | levelgen | 572 | 125 | 115 | 38 |
 | monsters | 462 | 184 | 178 | 139 |
 | world | 648 | 322 | 310 | 204 |
@@ -103,7 +103,7 @@ Referenced is not the same as ported exactly.
 | objnam.c | items | 87 | 9 | 7 | 2 |
 | options.c | interface | 224 | 34 | 0 | 0 |
 | pager.c | interface | 46 | 10 | 1 | 1 |
-| pickup.c | items | 66 | 32 | 24 | 18 |
+| pickup.c | items | 66 | 32 | 25 | 18 |
 | pline.c | interface | 31 | 11 | 3 | 1 |
 | polyself.c | hero | 34 | 20 | 11 | 1 |
 | potion.c | items | 66 | 50 | 50 | 18 |

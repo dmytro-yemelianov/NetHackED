@@ -84,6 +84,10 @@ impl SimulationWorld {
         let Some(PendingQuestion::Loot(q)) = self.pending.take() else {
             return events;
         };
+        if let LootStage::Saddle(mon) = q.stage {
+            self.loot_mon(mon, reply, &mut events);
+            return events;
+        }
         let picks = match reply {
             Reply::Picks(picks) if picks.iter().all(|(row, _)| *row < q.rows.len()) => Some(picks),
             Reply::Quit => None,
@@ -95,6 +99,8 @@ impl SimulationWorld {
             }
         };
         match q.stage {
+            // C: a menu left with nothing picked goes on to the monsters
+            LootStage::Which(_) if picks.as_deref() == Some(&[]) => self.loot_beside(&mut events),
             LootStage::Which(conts) => {
                 let mut picks = picks.unwrap_or_default();
                 picks.dedup_by_key(|(row, _)| *row);
@@ -110,6 +116,7 @@ impl SimulationWorld {
                 self.loot_chosen(run, key, &mut events);
             }
             LootStage::Step(run) => self.loot_step(run, picks, &mut events),
+            LootStage::Saddle(_) => {} // above
         }
         events
     }

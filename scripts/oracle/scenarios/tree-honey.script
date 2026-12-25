@@ -1,0 +1,13 @@
+; tree-honey: nothing lives in the tree she kicks (no monster may be made)
+@turns
+@want stale honey
+@retry 60
+@nowizard
+yn-default y
+setup
+probe
+log on
+key ^D
+yn l
+log off
+probe

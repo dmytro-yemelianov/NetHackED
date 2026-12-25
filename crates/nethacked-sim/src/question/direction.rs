@@ -25,6 +25,8 @@ pub enum Aim {
     PickLock,
     /// music.c `do_improvisation`: a fire or a frost horn.
     Horn,
+    /// pickup.c `doloot_core`: a monster beside her; there is no `obj`.
+    Loot,
     /// apply.c `use_camera`.
     Camera,
 }
@@ -168,6 +170,10 @@ impl SimulationWorld {
             (Aim::Horn, dir) => {
                 self.horn_aimed(q.obj, dir, &mut events);
                 true
+            }
+            (Aim::Loot, dir) => {
+                self.loot_toward(dir, &mut events);
+                return events; // it ends the command itself, and nothing was applied
             }
             (Aim::Camera, None) => false,
             (Aim::Camera, Some(dir)) => {

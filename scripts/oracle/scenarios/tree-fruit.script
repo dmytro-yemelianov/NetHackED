@@ -1,0 +1,13 @@
+; tree-fruit: the fruit falls from a tree she kicks
+@turns
+@want from the tree
+@retry 60
+@nowizard
+yn-default y
+setup
+probe
+log on
+key ^D
+yn l
+log off
+probe

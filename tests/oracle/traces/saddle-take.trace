@@ -1,0 +1,117 @@
+# scenario: saddle-take
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/01
+# Dx: 12
+# Co: 18
+# In: 8
+# Wi: 10
+# Ch: 8
+# hp: 900
+# hpmax: 900
+# pw: 2
+# pwmax: 2
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: saddle-take.lua
+# debug_flags: mongen=on hunger=off
+# seed: 1815538964
+# now: 1797163200
+# end-St: 18/01
+# end-Dx: 12
+# end-Co: 18
+# end-In: 8
+# end-Wi: 10
+# end-Ch: 8
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 2
+# end-pwmax: 2
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 2
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:99 99:100 100:97 160:161 161:162 162:160 166:172 167:166 168:167 169:171 170:169 171:168 172:170 173:175 174:188 175:196 176:185 177:189 178:192 180:199 181:182 182:190 183:187 184:200 185:197 186:180 187:191 188:181 189:195 190:194 191:198 192:177 194:186 195:184 196:174 197:173 198:178 199:183 200:176 201:203 202:209 203:201 204:210 206:211 207:208 208:204 209:206 210:202 211:207 297:319 298:304 299:303 300:297 301:312 303:314 304:299 305:313 306:300 307:310 308:317 309:318 310:308 312:321 313:298 314:316 315:309 316:305 317:315 318:307 319:320 320:301 321:306 323:360 324:344 325:338 326:355 327:353 328:334 329:335 330:328 331:325 332:333 333:357 334:349 335:361 336:354 337:347 338:358 339:342 340:356 341:326 342:341 343:324 344:340 345:352 346:362 347:351 348:327 349:332 351:331 352:346 353:339 354:359 355:337 356:345 357:343 358:336 359:323 360:330 361:348 362:329 366:406 367:393 368:402 369:373 370:367 371:394 372:379 373:384 374:370 375:388 376:390 377:398 378:374 379:386 380:366 381:404 382:396 383:387 384:392 385:368 386:371 387:401 388:400 389:380 390:405 391:399 392:376 393:377 394:395 395:378 396:372 397:389 398:382 399:403 400:385 401:391 402:383 403:375 404:397 405:369 406:381 410:437 411:421 412:436 413:426 414:420 415:424 416:429 417:430 418:435 419:434 420:412 421:416 422:431 423:419 424:413 426:414 427:423 428:417 429:410 430:422 431:432 432:411 433:418 434:427 435:428 436:433 437:415 446:443 448:443
+level row 0 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 1 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level row 2 typ=20{80} flags=0O{4}08{69}0O{7} bits=00{80} seenv=00{80} roomno=00{80}
+level row 3 typ=20{5}2322222420{71} flags=0O{4}0801{4}00{63}080O{7} bits=00{5}07{4}00{71} seenv=00{5}0G0W101000{71} roomno=00{80}
+level row 4 typ=20{5}212P2P2120{71} flags=0O{4}080100000200{63}080O{7} bits=00{5}06{4}00{71} seenv=00{5}083/202000{71} roomno=00{80}
+level row 5 typ=20{5}2522222620{71} flags=0O{4}080102020100{63}080O{7} bits=00{5}07{4}00{71} seenv=00{5}0402010100{71} roomno=00{80}
+level row 6 typ=20{80} flags=0O{4}0800{67}080O{7} bits=00{80} seenv=00{80} roomno=00{80}
+level row 7 typ=20{80} flags=0O{4}0800{67}080O{7} bits=00{80} seenv=00{80} roomno=00{80}
+level row 8 typ=20{80} flags=0O{4}0800{67}080O{7} bits=00{80} seenv=00{80} roomno=00{80}
+level row 9 typ=20{80} flags=0O{4}0800{67}080O{7} bits=00{80} seenv=00{80} roomno=00{80}
+level row 10 typ=20{80} flags=0O{4}0800{67}080O{7} bits=00{80} seenv=00{80} roomno=00{80}
+level row 11 typ=20{80} flags=0O{4}0800{67}080O{7} bits=00{80} seenv=00{80} roomno=00{80}
+level row 12 typ=20{80} flags=0O{4}0800{67}080O{7} bits=00{80} seenv=00{80} roomno=00{80}
+level row 13 typ=20{80} flags=0O{4}0800{67}080O{7} bits=00{80} seenv=00{80} roomno=00{80}
+level row 14 typ=20{80} flags=0O{4}0800{67}080O{7} bits=00{80} seenv=00{80} roomno=00{80}
+level row 15 typ=20{80} flags=0O{4}0800{67}080O{7} bits=00{80} seenv=00{80} roomno=00{80}
+level row 16 typ=20{80} flags=0O{4}0800{67}080O{7} bits=00{80} seenv=00{80} roomno=00{80}
+level row 17 typ=20{80} flags=0O{4}0800{67}080O{7} bits=00{80} seenv=00{80} roomno=00{80}
+level row 18 typ=20{71}2P20{8} flags=0O{4}0800{67}080O{7} bits=00{80} seenv=00{80} roomno=00{80}
+level row 19 typ=20{80} flags=0O{4}08{69}0O{7} bits=00{80} seenv=00{80} roomno=00{80}
+level row 20 typ=20{80} flags=0O{80} bits=00{80} seenv=00{80} roomno=00{80}
+level doors n=0
+level dest updest=[6,4,6,4,-1,-1,-1,-1] dndest=[6,4,6,4,-1,-1,-1,-1]
+level floor 68 67 64 62 61 59 58 57 55 52 47 43 42 40 38 36 35
+level regions n=0 list=[]
+level timers n=0 list=[]
+sq 42 3 typ=0 flags=0 lit=0 pile=[{"o_id":57,"otyp":438,"quan":31,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 49 3 typ=0 flags=0 lit=0 pile=[{"o_id":64,"otyp":464,"quan":1,"spe":0,"corpsenm":0,"owt":1,"known":1,"age":1}]
+sq 52 4 typ=0 flags=0 lit=0 pile=[{"o_id":67,"otyp":438,"quan":20,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 11 5 typ=0 flags=0 lit=0 pile=[{"o_id":38,"otyp":438,"quan":55,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 16 6 typ=0 flags=0 lit=0 pile=[{"o_id":43,"otyp":438,"quan":20,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 36 6 typ=0 flags=0 lit=0 pile=[{"o_id":52,"otyp":438,"quan":53,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 8 7 typ=0 flags=0 lit=0 pile=[{"o_id":35,"otyp":438,"quan":39,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 46 7 typ=0 flags=0 lit=0 pile=[{"o_id":62,"otyp":438,"quan":39,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 8 10 typ=0 flags=0 lit=0 pile=[{"o_id":36,"otyp":438,"quan":13,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 61 11 typ=0 flags=0 lit=0 pile=[{"o_id":68,"otyp":466,"quan":1,"spe":0,"corpsenm":0,"owt":1,"known":1,"age":1}]
+sq 28 12 typ=0 flags=0 lit=0 pile=[{"o_id":47,"otyp":438,"quan":2,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 44 12 typ=0 flags=0 lit=0 pile=[{"o_id":59,"otyp":438,"quan":23,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 12 13 typ=0 flags=0 lit=0 pile=[{"o_id":42,"otyp":438,"quan":13,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 11 15 typ=0 flags=0 lit=0 pile=[{"o_id":40,"otyp":438,"quan":34,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 43 15 typ=0 flags=0 lit=0 pile=[{"o_id":58,"otyp":438,"quan":43,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 44 15 typ=0 flags=0 lit=0 pile=[{"o_id":61,"otyp":438,"quan":12,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+sq 41 16 typ=0 flags=0 lit=0 pile=[{"o_id":55,"otyp":438,"quan":45,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1}]
+mon 72 mnum=100 species=100 cham=-1 x=7 y=4 mux=0 muy=0 mhp=6 mhpmax=6 m_lev=2 movement=0 mtame=0 mpeaceful=1 malign=-9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 misc_worn_check=1048576 minvent=[{"o_id":73,"otyp":235,"quan":1,"spe":0,"corpsenm":72,"owt":200,"known":1,"age":1,"owornmask":1048576}]
+hero x=6 y=4 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=19 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=75 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=24 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=8 wis=10 dex=12 con=18 cha=8 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} pack=[{"o_id":28,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":30,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":31,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":33,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100}]
+vitals 100 born=1 died=0 flags=0
+cmd key #
+cmd ext loot
+ask Loot in what direction?
+cmd yn l
+ask Do you want to remove the saddle from the pony?
+cmd yn n
+msg You don't find anything else there to loot.
+cmd key #
+cmd ext loot
+ask Loot in what direction?
+cmd yn l
+ask Do you want to remove the saddle from the pony?
+cmd yn y
+msg You take the saddle off of the pony.
+msg e - a saddle.
+rng rnd(3)=1 @loot_mon pickup.c:2467
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=32 @moveloop_core allmain.c:360
+mon 72 movement=12 misc_worn_check=536870912 minvent=[]
+hero moves=2 track={"cnt":1,"pnt":1,"sq":[[6,4]]} pack=[{"o_id":28,"otyp":27,"quan":1,"spe":1,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":256,"invlet":97},{"o_id":30,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1024,"invlet":98},{"o_id":31,"otyp":150,"quan":1,"spe":3,"corpsenm":-1,"owt":30,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":8,"invlet":99},{"o_id":33,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":100},{"o_id":73,"otyp":235,"quan":1,"spe":0,"corpsenm":72,"owt":200,"known":1,"dknown":1,"age":1,"invlet":101}]
+cmd key #
+cmd ext loot
+ask Loot in what direction?
+cmd yn l
+msg You don't find anything there to loot.
