@@ -342,6 +342,11 @@ hmon_hitmon_misc_obj = { rust = "SimulationWorld::hmon_hitmon_misc_obj", seen = 
 glibr = { rust = "SimulationWorld::glibr", seen = "crates/nethacked-sim/src/wear/slippery.rs glibr" }
 dry_a_towel = { rust = "SimulationWorld::dry_a_towel", seen = "crates/nethacked-sim/src/terrain/towel.rs dry_a_towel" }
 mimic_hit_msg = { rust = "SimulationWorld::mimic_hit_msg", seen = "crates/nethacked-sim/src/actions/wand/bhitm_life.rs mimic_hit_msg" }
+# From the `map:` lines of report T2
+finish_quest = { rust = "SimulationWorld::finish_quest", seen = "crates/nethacked-sim/src/throw/leader.rs finish_quest" }
+special_obj_hits_leader = { rust = "SimulationWorld::special_obj_hits_leader", seen = "crates/nethacked-sim/src/throw/leader.rs special_obj_hits_leader" }
+calc_pole_range = { rust = "SimulationWorld::calc_pole_range", seen = "crates/nethacked-sim/src/apply_reach/pole.rs calc_pole_range" }
+grapple_range = { rust = "SimulationWorld::reach_max", seen = "crates/nethacked-sim/src/apply_reach/pole.rs reach_max" }
 
 [call]
 # M4 object state (X1)

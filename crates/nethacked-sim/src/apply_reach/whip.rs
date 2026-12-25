@@ -289,7 +289,7 @@ impl SimulationWorld {
 
     /// The whip round the weapon `otmp` of a monster: with some skill it
     /// comes free, but not a cursed one.
-    // C: part of apply.c use_whip
+    // C: apply.c use_whip
     fn whip_disarms_mon(&mut self, mtmp: ActorId, otmp: ItemId, events: &mut Vec<GameEvent>) {
         let proficient = self.whip_proficiency();
         let onambuf = self.cxname_observe(otmp);
@@ -325,7 +325,7 @@ impl SimulationWorld {
 
     /// Where the weapon the whip has pulled free goes: to the monster's
     /// feet, to hers, or into her hand.
-    // C: part of apply.c use_whip
+    // C: apply.c use_whip
     fn whip_pulls_free(
         &mut self,
         mtmp: ActorId,

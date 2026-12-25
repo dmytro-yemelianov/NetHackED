@@ -80,11 +80,12 @@ GLYPH_MINES = {(f, "In_mines") for f in (
 # an engraving is a part of the ground she remembers, which `map_background`'s port records (display.c:461);
 # `flashburn` says the words of `doengrave`'s flash and blinds her as it does (engrave.c:1248, zap.c)
 # the filter of `use_stone`'s question is the agent crate's, in `filters.rs` (apply.c, invent.c)
+# `use_whip` queues itself again by `canned_rub`, where C puts `doapply` in the command queue
 # the question of `use_grease` takes `grease_ok` as a field of its `getobj` table; `set_trap` is run as an occupation
 # (`Occupation`), where C hands over its address; `unsplitobj` finds no stack for a lump that `freeinv` took out, and
 # does nothing (mkobj.c); an item's weight is computed when it is read, `hornoplenty` has no `owt` to set
 NO_CALL = {("use_stone", "any_obj_ok"), ("use_grease", "grease_ok"), ("use_trap", "set_trap"), ("doapply", "set_trap"),
-           ("use_royal_jelly", "unsplitobj"), ("hornoplenty", "weight"), ("dopray", "prayer_done"), ("book_cursed", "learn"), ("getspell", "dospellmenu"),
+           ("use_royal_jelly", "unsplitobj"), ("hornoplenty", "weight"), ("use_whip", "doapply"), ("dopray", "prayer_done"), ("book_cursed", "learn"), ("getspell", "dospellmenu"),
            ("dodip", "dip_hands_ok"), ("hold_potion", "near_capacity"), ("dig", "altar_wrath"),
            ("hitval", "mon_hates_blessings"), ("dmgval", "mon_hates_blessings"),
            ("map_location", "engr_at"), ("doengrave", "make_blinded"),
