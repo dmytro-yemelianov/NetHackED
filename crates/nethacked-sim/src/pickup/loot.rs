@@ -31,9 +31,7 @@ pub(super) enum Looted {
 
 impl SimulationWorld {
     /// C `doloot()`.
-    // not modelled: reverse_loot of a confused hero, which finds nothing here;
-    // loot_mon and the direction it asks for: a saddle, and what an engulfer
-    // holds, which `,` takes (M7)
+    // not modelled: reverse_loot of a confused hero, which finds nothing here (M8)
     // C: pickup.c doloot, doloot_core
     pub(crate) fn doloot(&mut self, events: &mut Vec<GameEvent>) {
         if self.check_capacity(events) {
@@ -50,14 +48,24 @@ impl SimulationWorld {
             }
         }
         let here = self.hero_coord();
-        let mut conts = self.arena.items_at_floor(here);
-        conts.retain(|&o| self.otyp(o).is_some_and(is_container));
+        let conts = self.containers_at(here);
         if conts.is_empty() {
             if matches!(self.level.get_tile(here), Tile::Grave { .. }) {
                 self.cannot_loot(CannotLoot::Grave, events);
             }
-            return self.cannot_loot(CannotLoot::NothingHere, events);
+            return self.loot_beside(events);
         }
+        self.loot_containers(here, conts, events);
+    }
+
+    /// `doloot_core`: `conts` lie on `here`, her square.
+    // C: pickup.c doloot_core
+    pub(super) fn loot_containers(
+        &mut self,
+        here: Coord,
+        conts: Vec<ItemId>,
+        events: &mut Vec<GameEvent>,
+    ) {
         if !self.able_to_loot(here, true, events) {
             return;
         }
@@ -77,6 +85,13 @@ impl SimulationWorld {
         self.loot_next(conts, false, events);
     }
 
+    /// The containers on the floor of `at`.
+    pub(super) fn containers_at(&self, at: Coord) -> Vec<ItemId> {
+        let mut conts = self.arena.items_at_floor(at);
+        conts.retain(|&o| self.otyp(o).is_some_and(is_container));
+        conts
+    }
+
     /// Whether a container lies underfoot that the hero has seen.
     pub fn container_here(&self) -> bool {
         let here = self.arena.items_at_floor(self.hero_coord());
@@ -89,14 +104,14 @@ impl SimulationWorld {
     pub fn looted(&self) -> Option<ItemId> {
         match &self.pending {
             Some(PendingQuestion::Loot(q)) => match &q.stage {
-                LootStage::Which(_) => None,
+                LootStage::Which(_) | LootStage::Saddle(_) => None,
                 LootStage::Do(run) | LootStage::Step(run) => Some(run.container),
             },
             _ => None,
         }
     }
 
-    fn cannot_loot(&self, why: CannotLoot, events: &mut Vec<GameEvent>) {
+    pub(super) fn cannot_loot(&self, why: CannotLoot, events: &mut Vec<GameEvent>) {
         let hand = self.body_part(self.player_id, Part::Hand);
         say(events, &Messages::cannot_loot(why, hand, self.locale));
     }
@@ -174,7 +189,7 @@ impl SimulationWorld {
     }
 
     /// The end of the command.
-    fn loot_done(&mut self, took: bool, events: &mut Vec<GameEvent>) {
+    pub(super) fn loot_done(&mut self, took: bool, events: &mut Vec<GameEvent>) {
         self.moveloop.loot_reset_justpicked = false;
         if self.ending.game.is_some() {
             return;

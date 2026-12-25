@@ -69,7 +69,7 @@ The game itself is the Rust engine compiled to WebAssembly, so nothing runs on a
 | `M-t` `M-j` | Turn the undead, jump (`#turn`, `#jump`) |
 | `o` `c` | Open or close a door |
 | `M-d` `M-f` `M-u` `M-s` `Ctrl+T` | Dip, force a lock, untrap, sit, teleport |
-| `M-l` or `#loot` | Loot a box or a bag |
+| `M-l` or `#loot` | Loot a box or a bag, or take the saddle off an animal beside you |
 | `p` `M-p` | Pay, pray |
 | `S` | Save and quit |
 | `#` | A command by its name |

@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1778 | 450 | 14,329 | 90 | 533 |
+| done | 2228 | 1780 | 448 | 14,264 | 84 | 531 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
 | M7 | 990 | 611 | 379 | 15,329 | 166 | 200 |
 | M8 | 262 | 48 | 214 | 9,747 | 20 | 35 |
 | ui | 1185 | 192 | 993 | 28,898 | 16 | 85 |
-| **all** | 5075 | 3017 | 2058 | 68,940 | 293 | 940 |
+| **all** | 5075 | 3019 | 2056 | 68,875 | 287 | 938 |
 
 ## The plan's tree (M7a)
 
@@ -389,7 +389,6 @@ Silent calls are in italics.
 | dokick.c `drop_to` | *`on_level`* |
 | dokick.c `kick_dumb` | *`on_level`* |
 | dokick.c `kick_monster` | `find_roll_to_hit`, `missum`, `special_dmgval` |
-| dokick.c `kick_nondoor` | *`dealloc_obj`*, *`weight`*, `enexto`, `mksobj`, `rnd_treefruit_at`, `scatter`, `xname` |
 | dokick.c `kick_ouch` | *`isok`*, *`on_level`* |
 | dokick.c `really_kick_object` | *`on_level`* |
 | dokick.c `ship_object` | *`t_at`* |
@@ -678,9 +677,10 @@ Silent calls are in italics.
 | pickup.c `carry_count` | *`money_cnt`* |
 | pickup.c `do_boh_explosion` | `is_boh_item_gone`, `obj_extract_self` |
 | pickup.c `do_loot_cont` | *`u_have_forceable_weapon`*, `doforce` (callback) |
-| pickup.c `doloot_core` | *`container_at`*, *`nxtobj`*, *`sobj_at`*, `get_adjacent_loc`, `mon_nam` |
+| pickup.c `doloot_core` | *`container_at`*, *`nxtobj`*, *`sobj_at`* |
 | pickup.c `in_container` | *`sellobj_state`*, *`stop_timer`* |
 | pickup.c `lift_object` | *`carrying`* |
+| pickup.c `loot_mon` | `pickup` |
 | pickup.c `out_container` | `obj_extract_self` |
 | pickup.c `pick_obj` | `obj_extract_self` |
 | pickup.c `pickup` | *`nomul`*, *`t_at`* |

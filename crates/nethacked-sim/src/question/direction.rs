@@ -24,6 +24,8 @@ pub enum Aim {
     PickLock,
     /// music.c `do_improvisation`: a fire or a frost horn.
     Horn,
+    /// pickup.c `doloot_core`: a monster beside her; there is no `obj`.
+    Loot,
 }
 
 /// In what direction does the hero dig, pick a lock or blow a horn?
@@ -163,6 +165,10 @@ impl SimulationWorld {
             (Aim::Horn, dir) => {
                 self.horn_aimed(q.obj, dir, &mut events);
                 true
+            }
+            (Aim::Loot, dir) => {
+                self.loot_toward(dir, &mut events); // it ends the command itself
+                false
             }
         };
         if took {

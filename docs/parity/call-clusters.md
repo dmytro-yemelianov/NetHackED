@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 1290 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 364 unported functions remain, with 219 calls among them.
+- **Graph.** 1664 mechanics functions. 1291 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 363 unported functions remain, with 219 calls among them.
 - **Clusters.** Strongly connected parts first: 0 with more than one function ( functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B, M6B, M6C and M7A plans (below): at most 15 functions and 862.5 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6c, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -175,8 +175,8 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | M8 Text, flavor and meta | 9 | 52 | 3294 | 12 | 49 | 3 | 6 | 0 |
 | unassigned, first called from M7 | 2 | 10 | 766 | 4 | 21 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
-| unassigned, first called from no milestone | 39 | 192 | 11083 | 121 | 460 | 0 | 0 | 0 |
-| all | 67 | 364 | 22510 | 299 | 927 | | | |
+| unassigned, first called from no milestone | 39 | 191 | 11033 | 120 | 457 | 0 | 0 | 0 |
+| all | 67 | 363 | 22460 | 298 | 924 | | | |
 
 ## Calls against the milestone order
 
@@ -236,7 +236,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## Unassigned
 
-42 clusters, 204 functions, 11968 C lines, 125 draws, 481 messages.
+42 clusters, 203 functions, 11918 C lines, 124 draws, 478 messages.
 
 No parity row, scope file or area places these. *First called from* is the earliest milestone that calls one, directly or through other unassigned clusters; *Callers* are the clusters that call it from there.
 
@@ -259,7 +259,7 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-15 | teleport.c: control_mon_tele | 35 | 0 | 2 | - | - | - |
 | U-16 | read.c: p_glow2, p_glow3, forget, disintegrate_cursed_armor, seffect_destroy_armor, seffect_confuse_monster, seffect_scare_monster, seffect_create_monster, seffect_taming, seffect_amnesia, seffect_fire, seffect_blank_paper, create_particular_creation, create_particular; wizcmds.c: wiz_genesis | 510 | 11 | 33 | - | - | - |
 | U-17 | objnam.c: wizterrainwish, dbterrainmesg | 368 | 2 | 22 | - | - | - |
-| U-18 | pickup.c: simple_look, query_classes, describe_decor, reverse_loot, loot_mon, is_boh_item_gone, observe_quantum_cat, traditional_loot | 447 | 7 | 15 | - | - | - |
+| U-18 | pickup.c: simple_look, query_classes, describe_decor, reverse_loot, is_boh_item_gone, observe_quantum_cat, traditional_loot | 397 | 6 | 12 | - | - | - |
 | U-19 | do.c: doddrop, menu_drop; invent.c: ggetobj, reroll_menu, doperminv, repopulate_perminvent, doprgold, invdisp_nothing, display_minventory, sync_perminvent | 620 | 0 | 16 | - | - | flow-ui: D droptype; flow-ui: $ showgold |
 | U-20 | read.c: do_class_genocide | 182 | 0 | 12 | - | - | - |
 | U-21 | symbols.c: do_symset | 190 | 0 | 3 | - | - | - |

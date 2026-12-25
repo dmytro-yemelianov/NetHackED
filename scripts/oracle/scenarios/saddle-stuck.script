@@ -1,0 +1,15 @@
+; saddle-stuck: a cursed saddle does not come off
+@turns
+@want stuck to
+@retry 40
+@nowizard
+yn-default l
+setup
+probe
+log on
+key #
+ext loot
+yn l
+yn y
+log off
+probe

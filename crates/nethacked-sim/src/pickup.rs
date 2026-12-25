@@ -4,6 +4,7 @@
 mod here;
 mod lift;
 mod loot;
+mod loot_mon;
 mod loot_moves;
 mod stash;
 mod tip;
