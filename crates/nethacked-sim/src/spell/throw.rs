@@ -109,7 +109,7 @@ impl SimulationWorld {
         let (cx, cy, dz) = self.plight.way();
         for _ in 0..self.rnd(8) + 1 {
             match self.plight.way() {
-                (0, 0, 0) => self.cast_at_herself(casting.book, events),
+                (0, 0, 0) => self.cast_at_herself(casting.book, false, events),
                 (x, y, _) => {
                     let at = Coord::new_unchecked(x as usize, y as usize);
                     let dam = self.spell_damage_bonus(self.hero_level() as i32 / 2 + 1);

@@ -255,9 +255,10 @@ impl SimulationWorld {
         say(events, &Messages::gas_billows_from(look, &name, loc));
         let t = &self.hero.afflictions.transient;
         let (stunned, hallucinating) = (t.stunned, t.hallucinating);
-        if stunned == 0 && self.hallucination() {
+        let already = self.stunned(); // the form's, too
+        if !already && self.hallucination() {
             say(events, Messages::chest_line(ChestLine::Groovy, loc));
-        } else if stunned == 0 {
+        } else if !already {
             let gait = self.youmonst_data().map_or(Gait::Walks, gait);
             let verb = Messages::stagger(gait, "stagger", loc);
             let dizzy = (!self.halluc_resistance()).then_some(blind);

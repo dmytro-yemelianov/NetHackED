@@ -2,12 +2,12 @@
 //! whatever is there and never goes to it.
 
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_i18n::{Futile, Messages};
+use nethacked_i18n::Futile;
 use nethacked_types::{Coord, Direction};
 
 use super::UDir;
 use crate::events::GameEvent;
-use crate::world::{say, SimulationWorld};
+use crate::world::SimulationWorld;
 use crate::worm::segs::C_DIRS;
 
 impl SimulationWorld {
@@ -62,11 +62,7 @@ impl SimulationWorld {
         let (dx, dy) = dir.delta();
         let to = (here.x as i32 + dx as i32, here.y as i32 + dy as i32);
         let Some(at) = crate::monmove::isok(to.0, to.1) else {
-            say(
-                events,
-                &Messages::attack_empty(Futile::Unknown, self.locale),
-            );
-            return self.nomul();
+            return self.attack_in_vain(Futile::Unknown, events);
         };
         if self.escape_from_sticky_mon(at, events) {
             return;

@@ -169,6 +169,14 @@ impl SimulationWorld {
             (None, true) => Futile::Unknown,
             (None, false) => Futile::ThinAir,
         };
+        self.attack_in_vain(what, ev);
+        true
+    }
+
+    /// `domove_fight_empty` from its label `futile` on: the line, and the
+    /// end of a form that explodes.
+    // C: part of hack.c domove_fight_empty
+    pub(crate) fn attack_in_vain(&mut self, what: Futile, ev: &mut Vec<GameEvent>) {
         let form = self.youmonst_data().filter(|_| self.hero.upolyd());
         if form.is_some_and(|d| attacktype(d, AttackType::Explode)) {
             say(ev, &Messages::explode_at_empty(what, self.locale));
@@ -177,7 +185,6 @@ impl SimulationWorld {
             say(ev, &Messages::attack_empty(what, self.locale));
             self.nomul();
         }
-        true
     }
 
     /// The boulder or the shown statue that `domove_fight_empty` attacks;

@@ -262,15 +262,27 @@ impl SimulationWorld {
             say(events, Messages::energy_is_released(self.locale));
         }
         match self.plight.way() {
-            (0, 0, 0) => self.cast_at_herself(book, events),
+            (0, 0, 0) => {
+                // the two balls of an unskilled caster fall through to force bolt
+                let physical = matches!(
+                    self.otyp(book),
+                    Some(K::SPE_FORCE_BOLT | K::SPE_CONE_OF_COLD | K::SPE_FIREBALL)
+                );
+                self.cast_at_herself(book, physical, events);
+            }
             way => self.weffects(book, way, events),
         }
     }
 
-    /// The spell of `book` strikes its caster.
+    /// The spell of `book` strikes its caster; `physical` is C's
+    /// `physical_damage`.
     // C: spell.c spelleffects
-    pub(super) fn cast_at_herself(&mut self, book: ItemId, events: &mut Vec<GameEvent>) {
-        let physical = self.otyp(book) == Some(K::SPE_FORCE_BOLT);
+    pub(super) fn cast_at_herself(
+        &mut self,
+        book: ItemId,
+        physical: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
         let mut damage = self.zapyourself(book, true, events);
         if damage == 0 {
             return;

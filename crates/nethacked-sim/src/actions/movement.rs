@@ -411,15 +411,16 @@ impl SimulationWorld {
     }
 
     /// C `carrying_too_much()`'s test: `Some(overloaded)` when the load
-    /// stops the step (an overload, or a strain with the hit points low).
+    /// stops the step (an overload, or more than a burden with the hit points low).
     // C: hack.c carrying_too_much
     pub(crate) fn too_much_to_move(&self) -> Option<bool> {
         use nethacked_core::inventory::EncumbranceTier as E;
         let wtcap = self.hero_encumbrance();
         let p = self.arena.actors.get(self.player_id)?;
-        // not modelled: a polymorphed hero's `u.mh < 5 && u.mh != u.mhmax` (M7)
-        let weak = p.hp < 10 && p.hp != p.max_hp;
-        let heavy = wtcap >= E::Overloaded || (wtcap > E::Stressed && weak);
+        // polymorphed, the actor's points are `u.mh`
+        let few = if self.hero.upolyd() { 5 } else { 10 };
+        let weak = p.hp < few && p.hp != p.max_hp;
+        let heavy = wtcap >= E::Overloaded || (wtcap > E::Burdened && weak);
         (heavy && !self.is_airlevel()).then_some(wtcap >= E::Overloaded)
     }
 
@@ -449,8 +450,7 @@ impl SimulationWorld {
     // ooze or tunnel through (M7); a steed (M7)
     // C: hack.c test_move
     fn closed_door_in_the_way(&mut self, from: Coord, to: Coord, move_cost: u32) -> Vec<GameEvent> {
-        let t = &self.hero.afflictions.transient;
-        let (confused, stunned) = (t.confused > 0, t.stunned > 0);
+        let (confused, stunned) = (self.confusion(), self.stunned());
         let fumble = self.uprop(Prop::Fumbling);
         let fumbling = fumble.intrinsic != 0 || fumble.extrinsic != 0;
         let mut events = Vec::new();

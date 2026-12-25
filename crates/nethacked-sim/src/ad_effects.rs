@@ -15,9 +15,7 @@ mod poison;
 impl SimulationWorld {
     /// C `u_maybe_impaired()` (hack.c:2420): stunned, or confused and `!rn2(5)`.
     pub(crate) fn hero_moves_at_random(&mut self) -> bool {
-        let t = &self.hero.afflictions.transient;
-        let (stunned, confused) = (t.stunned > 0, t.confused > 0);
-        stunned || (confused && self.rn2(5) == 0)
+        self.stunned() || (self.confusion() && self.rn2(5) == 0)
     }
 }
 

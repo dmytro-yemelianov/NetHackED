@@ -92,7 +92,8 @@ impl SimulationWorld {
             return;
         }
         let stunned = self.hero.afflictions.transient.stunned;
-        let line = Messages::frightened_and_stunned(self.you_feel(), stunned != 0, self.locale);
+        let more = self.stunned();
+        let line = Messages::frightened_and_stunned(self.you_feel(), more, self.locale);
         say(events, &line);
         let more = self.rnd(30);
         self.make_stunned(stunned + more, false, events);

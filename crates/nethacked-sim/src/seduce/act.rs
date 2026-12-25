@@ -137,8 +137,7 @@ impl SimulationWorld {
                 self.exercise(Attr::Con, true, events);
                 self.player_max_pw += self.rnd(5);
                 self.player_pw = self.player_max_pw;
-                let peak = &mut self.plight.uenpeak;
-                *peak = (*peak).max(self.player_max_pw as i32);
+                self.raise_uenpeak();
             }
             1 => {
                 say(events, line(self, NightLine::DoItAgain));

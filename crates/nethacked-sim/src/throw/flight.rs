@@ -170,10 +170,9 @@ impl SimulationWorld {
 
     /// C `Confusion || Stunned || Blind || Hallucination || Fumbling`.
     fn throw_impaired(&self) -> bool {
-        let t = &self.hero.afflictions.transient;
         let fumbling = self.uprop(Prop::Fumbling);
-        t.confused > 0
-            || t.stunned > 0
+        self.confusion()
+            || self.stunned()
             || self.blind()
             || self.hallucination()
             || fumbling.intrinsic != 0

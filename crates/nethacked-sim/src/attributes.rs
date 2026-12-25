@@ -402,7 +402,7 @@ impl SimulationWorld {
         let t = &a.transient;
         a.petrification.is_some()
             || a.sliming.is_some()
-            || t.stunned > 0
+            || self.stunned()
             || t.confused > 0
             || t.hallucinating > 0
             || (self.progress.atemp[Attr::Str.index()] < 0 && self.hero_is_weak())

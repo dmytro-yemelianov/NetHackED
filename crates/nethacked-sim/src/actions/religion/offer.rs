@@ -58,11 +58,10 @@ impl SimulationWorld {
     fn altar_for_rite(&self, events: &mut Vec<GameEvent>) -> Option<(Alignment, bool)> {
         let altar = self.level.get_tile(self.hero_coord()).altar_of();
         let altar = altar.filter(|_| self.engulfer().is_none());
-        let t = &self.hero.afflictions.transient;
         if altar.is_none() {
             let over = self.levitation() || self.flying();
             say(events, Messages::not_at_an_altar(over, self.locale));
-        } else if t.confused > 0 || t.stunned > 0 {
+        } else if self.confusion() || self.stunned() {
             say(events, Messages::too_impaired_for_rite(self.locale));
             return None;
         }

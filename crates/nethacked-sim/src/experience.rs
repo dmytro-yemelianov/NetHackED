@@ -45,6 +45,7 @@ impl SimulationWorld {
         let pw = self.newpw_at(0) as u32;
         self.set_uhp(hp, hp);
         (self.player_pw, self.player_max_pw) = (pw, pw);
+        self.plight.uenpeak = pw as i32;
         // C u_init.c:999; at level 1 it says nothing (FROMOUTSIDE is set).
         self.adjabil_into(0, 1, &mut Vec::new());
     }
@@ -56,6 +57,7 @@ impl SimulationWorld {
         if self.num_spells() != 0 {
             let pw = self.player_max_pw.max(SPELL_LEV_PW_1);
             (self.player_pw, self.player_max_pw) = (pw, pw);
+            self.plight.uenpeak = pw as i32;
         }
         self.init_hero_attributes();
         self.moveloop_preamble();
@@ -176,6 +178,13 @@ impl SimulationWorld {
         }
     }
 
+    /// C `u.uenpeak`: the highest `u.uenmax` so far.
+    // C: part of exper.c pluslvl
+    pub(crate) fn raise_uenpeak(&mut self) {
+        let max = self.player_max_pw as i32;
+        self.plight.uenpeak = self.plight.uenpeak.max(max);
+    }
+
     /// C `newexplevel()`: one level once the points reach the next one.
     // C: exper.c newexplevel
     pub(crate) fn newexplevel(&mut self, events: &mut Vec<GameEvent>) {
@@ -186,14 +195,18 @@ impl SimulationWorld {
     }
 
     /// C `pluslvl(incr)`: `incr` for experience points; `false` for a potion
-    /// of gain level, a wraith corpse or `#levelchange`. A polymorphed hero's
-    /// form does not gain `monhp_per_lvl` yet.
-    // not modelled: a polymorphed hero's form, with its `monhp_per_lvl`
-    // (M7)
+    /// of gain level, a wraith corpse or `#levelchange`.
     // C: exper.c pluslvl
     pub(crate) fn pluslvl(&mut self, incr: bool, events: &mut Vec<GameEvent>) {
         if !incr {
             say(events, Messages::more_experienced(self.locale));
+        }
+        // when polymorphed, do monster form first in order to retain normal
+        // human/whatever increase for later
+        if self.hero.upolyd() {
+            let gain = self.monhp_per_lvl(self.player_id) as i32;
+            let (mh, mhmax) = self.form_hp();
+            self.set_form_hp((mh + gain).min(mhmax), mhmax);
         }
         let level = self.hero_level();
         let hpinc = self.newhp_at(level);
@@ -202,6 +215,7 @@ impl SimulationWorld {
         self.plight.uhppeak = self.plight.uhppeak.max(max + hpinc); // setuhpmax
         let eninc = self.newpw_at(level) as u32;
         self.player_max_pw += eninc;
+        self.raise_uenpeak();
         self.player_pw += eninc;
         if level >= MAXULEV {
             return;
