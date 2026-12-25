@@ -270,7 +270,7 @@ pub(super) fn fields(w: &SimulationWorld, f: &mut Fields) {
     super::hero_forms::fields(w, f);
 }
 
-/// Whether an older trace lacks the number `field`: M7a's or M7c's.
+/// Whether an older trace lacks the number `field`, which a later one has.
 pub(super) fn added(field: &str) -> bool {
     let mut late = NUMS4.iter().chain(super::hero_forms::NUMS5.iter());
     late.any(|n| n.0 == field)

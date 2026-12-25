@@ -113,7 +113,7 @@ impl SimulationWorld {
     /// while she senses what it is; nothing where she only detects it (C
     /// `DETECTED`).
     // not modelled: Warn_of_mon (M7); while she hallucinates, a random
-    // object (M7, as for the objects she remembers)
+    // object (M8, as for the objects she remembers)
     // C: display.c display_monster (`PHYSICALLY_SEEN`)
     fn disguise_in_sight(&self, mon: ActorId) -> Option<((char, u8), Option<Posed>)> {
         let m = &self.arena.actors[mon];

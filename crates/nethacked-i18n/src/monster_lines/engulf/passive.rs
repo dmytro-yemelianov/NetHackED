@@ -33,7 +33,7 @@ pub enum Felt {
 
 impl Messages {
     /// C `passive` (uhitm.c:5911): "You are splashed by the acid blob's acid!"
-    // not modelled: hliquid, a hallucinating hero's liquid (M7)
+    // not modelled: hliquid, a hallucinating hero's liquid (M8)
     pub fn splashed_by_acid(mon: &MonsterView, locale: Locale) -> String {
         let whose = mon_nam(mon, locale);
         match locale {

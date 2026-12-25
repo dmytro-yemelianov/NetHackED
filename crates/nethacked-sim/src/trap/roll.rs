@@ -121,7 +121,7 @@ impl SimulationWorld {
     }
 
     /// C `sokoban_guilt()`: she broke the rules of Sokoban.
-    // not modelled: u.uconduct.sokocheat (M7)
+    // not modelled: u.uconduct.sokocheat (M8)
     // C: trap.c sokoban_guilt
     #[allow(clippy::ptr_arg)] // C has a line to come here
     pub(crate) fn sokoban_guilt(&mut self, _events: &mut Vec<GameEvent>) {

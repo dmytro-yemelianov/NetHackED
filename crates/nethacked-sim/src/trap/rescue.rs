@@ -33,7 +33,7 @@ impl SimulationWorld {
     pub(crate) fn rescued_from_terrain(&mut self, how: EndHow, events: &mut Vec<GameEvent>) {
         let tile = self.level.get_tile(self.hero_coord());
         let l = self.locale;
-        // not modelled: hliquid's hallucinated liquids (M7)
+        // not modelled: hliquid's hallucinated liquids (M8)
         let plane = self.is_waterlevel();
         let line = match how {
             EndHow::Drowning if tile.is_pool() => Some(Messages::find_yourself_of_water(

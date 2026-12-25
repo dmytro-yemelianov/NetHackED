@@ -131,7 +131,7 @@ impl SimulationWorld {
             say(events, FloorLine::DryLandAgain.text(self.locale));
         } else if lava && hero.chebyshev_distance(at) <= 1 {
             let resists = self.fire_resistance();
-            // not modelled: hliquid's hallucinated liquids (M7)
+            // not modelled: hliquid's hallucinated liquids (M8)
             let line = Messages::hit_by_molten_lava(resists, self.locale);
             say(events, line);
             self.burn_away_slime(events);

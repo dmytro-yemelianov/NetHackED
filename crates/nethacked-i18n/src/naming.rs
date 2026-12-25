@@ -118,7 +118,7 @@ impl Messages {
     }
 
     /// `docall`'s question (do_name.c:651): "Call a brilliant blue potion:".
-    // not modelled: "Call a stream of %s fluid:", the water of a sink (M7)
+    // not modelled: "Call a stream of %s fluid:", the water of a sink (M8)
     pub fn call_type(o: &ObjView, locale: Locale) -> String {
         let (frame, last_r) = match locale {
             Locale::En => (("Call ", ":"), "thing"),

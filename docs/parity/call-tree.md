@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1823 | 405 | 11,791 | 90 | 518 |
+| done | 2228 | 1823 | 405 | 11,791 | 88 | 518 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 884 | 106 | 2,713 | 108 | 258 |
+| M7 | 990 | 884 | 106 | 2,713 | 107 | 258 |
 | M8 | 262 | 61 | 201 | 8,741 | 19 | 47 |
 | ui | 1185 | 195 | 990 | 28,823 | 15 | 84 |
-| **all** | 5075 | 3351 | 1724 | 52,705 | 233 | 994 |
+| **all** | 5075 | 3351 | 1724 | 52,705 | 230 | 994 |
 
 ## The plan's tree (M7c)
 
@@ -669,7 +669,7 @@ Silent calls are in italics.
 | polyself.c `polyself` | *`artifact_light`*, *`del_light_source`*, *`were_beastie`* |
 | polyself.c `rehumanize` | *`del_light_source`* |
 | polyself.c `set_uasmon` | *`dmgtype_fromattack`*, *`set_mon_data`* |
-| potion.c `djinni_from_bottle` | `Monnam`, `a_monnam` |
+| potion.c `djinni_from_bottle` | `Monnam` |
 | potion.c `dodrink` | `remove_worn_item`, `splitobj` |
 | potion.c `dopotion` | `trycall`, `useup` |
 | potion.c `impact_arti_light` | *`dealloc_obj`* |
@@ -745,7 +745,7 @@ Silent calls are in italics.
 | shk.c `globby_bill_fixup` | *`next_shkp`* |
 | shk.c `litter_scatter` | `obj_extract_self`, `remove_object` |
 | shk.c `make_itemized_bill` | *`sortbill_cmp` (callback)* |
-| shk.c `money2mon` | *`findgold`*, `remove_worn_item` |
+| shk.c `money2mon` | *`findgold`* |
 | shk.c `money2u` | `obj_extract_self` |
 | shk.c `restshk` | *`assign_level`* |
 | shk.c `same_price` | *`next_shkp`* |
@@ -792,7 +792,7 @@ Silent calls are in italics.
 | steal.c `remove_worn_item` | *`simpleonames`* |
 | steal.c `stealamulet` | *`shop_keeper`* |
 | steal.c `stealarm` | *`shop_keeper`* |
-| steal.c `stealgold` | *`findgold`*, *`g_at`*, *`money_cnt`*, `obj_extract_self`, `setnotworn` |
+| steal.c `stealgold` | *`findgold`*, *`g_at`*, *`money_cnt`*, `obj_extract_self` |
 | steed.c `dismount_steed` | *`Mgender`*, *`is_art`* |
 | steed.c `landing_spot` | *`t_at`* |
 | steed.c `mount_steed` | *`Mgender`*, *`is_art`*, *`t_at`* |

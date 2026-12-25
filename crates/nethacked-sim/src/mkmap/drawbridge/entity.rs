@@ -249,7 +249,7 @@ impl SimulationWorld {
     /// `e_died` for the hero. C does not come back from `done` unless she
     /// was saved; here the caller asks whether the game is over.
     // not modelled: a hero who drowns and chooses where to teleport answers after the
-    // bridge is done with the others, C before (M7)
+    // bridge is done with the others, C before (M8)
     // C: part of dbridge.c e_died
     fn hero_died(&mut self, e: &Entity, how: EndHow, killer: Killer, events: &mut Vec<GameEvent>) {
         match how {
@@ -272,7 +272,7 @@ impl SimulationWorld {
                 if let Some(to) = to {
                     let normal = self.hallucination();
                     say(events, Messages::force_teleports_you(normal, self.locale));
-                    self.teleds_drag(to, events); // TELEDS_NO_FLAGS: no ball yet (M7)
+                    self.teleds_drag(to, events); // C TELEDS_NO_FLAGS
                 }
             }
         }

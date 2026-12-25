@@ -29,7 +29,7 @@ impl SimulationWorld {
 
     /// C `waterbody_name(x, y)`: what the liquid or the ice at `at` is
     /// called.
-    // not modelled: hliquid's hallucinated liquids, "frozen" and "deep" (M7)
+    // not modelled: hliquid's hallucinated liquids, "frozen" and "deep" (M8)
     // C: pager.c waterbody_name
     pub(crate) fn waterbody_name(&self, at: Coord) -> WaterPlace {
         let top = &self.dungeon.topology;

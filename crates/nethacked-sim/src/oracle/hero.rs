@@ -224,18 +224,18 @@ const NUMS2: [(&str, Get, Set); 17] = [
 #[rustfmt::skip] // check-oracle-fields.py reads a key a line
 pub const SKIPPED_HERO_FIELDS: [&str; 5] = [
     // u.uz: the engine has `depth` (applied from `level begin`) and a
-    // `BranchId`, its number is the dungeon's; not compared yet (M7)
+    // `BranchId`, its number is the dungeon's; not compared yet (M8)
     "dnum",
     "dlevel",
     // u.uluck: Luck (`luck`) and `moreluck` are compared, and tell it;
     // clone_mon makemon.c:912 reads u.uluck; luck changes over time in nh_timeout
-    // (timeout.c), compared once that is ported (M7)
+    // (timeout.c), compared once that is ported (M8)
     "uluck",
     // u.uhave: no flags; makemon.c:1332, :1389, peace_minded :2294, levl_follower
-    // mondata.c:1225 (C1 `makemon`) need `amulet`; derivable from the pack (M7)
+    // mondata.c:1225 (C1 `makemon`) need `amulet`; derivable from the pack (M8)
     "uhave",
     // u.uz0: the level before the last move; no state; mon_arrive dog.c:565
-    // (P), goto_level (M7)
+    // (P), goto_level (M8)
     "uz0",
 ];
 

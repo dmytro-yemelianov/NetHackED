@@ -22,7 +22,7 @@ impl SimulationWorld {
             return 0;
         }
         // not modelled: `remove_worn_item` of quivered gold, as the purse is
-        // no object that a slot can hold (M7)
+        // no object that a slot can hold (M8)
         let ygold = self.purse_coins(amount as u32);
         self.add_to_minv(mon, ygold, events);
         amount

@@ -55,7 +55,7 @@ impl SimulationWorld {
     /// C `initedog(mtmp, everything)`: a pet, tame 10 if domestic and 5 if
     /// not, never less than it was; `everything` starts its training at the
     /// hero's charisma. It gets hungry in 1000 turns at the earliest.
-    // not modelled: the livelog of the first pet (M7)
+    // not modelled: the livelog of the first pet (M8)
     // C: dog.c initedog
     pub fn initedog(&mut self, mon: ActorId, everything: bool) {
         let minhungry = self.scheduler.turn as i64 + 1000;

@@ -201,7 +201,6 @@ pub struct ObjView {
     /// A candle that has burned for a while (objnam.c:1449-1472).
     pub partly_used: bool,
     /// C `lamplit`.
-    // not modelled: lamps and candles that burn (M7); no object is lit
     pub lit: bool,
     /// The slot the object fills.
     pub worn: WornPhrase,

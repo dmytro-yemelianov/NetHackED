@@ -247,7 +247,7 @@ impl SimulationWorld {
                     say(events, &Messages::ohitmon_unaffected(&view, self.locale));
                 }
             } else if vis {
-                // not modelled: hliquid's hallucinatory liquid (M7)
+                // not modelled: hliquid's hallucinatory liquid (M8)
                 say(events, &Messages::ohitmon_acid_burns(&view, self.locale));
             } else if unseen {
                 say(events, Messages::ohitmon_it_is_burned(self.locale));

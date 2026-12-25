@@ -152,7 +152,7 @@ impl SimulationWorld {
     fn ready_gold(&mut self, count: Option<u32>, events: &mut Vec<GameEvent>) -> bool {
         let line = if count.is_none_or(|n| n >= self.player_gold) {
             // not modelled: all the gold in the quiver, as the purse is no
-            // object that a slot can hold (M7)
+            // object that a slot can hold (M8)
             Messages::not_yet(self.locale)
         } else if let Some(gold) = self.getobj_gold(count) {
             self.fill_purse(gold);

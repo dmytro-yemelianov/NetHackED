@@ -56,7 +56,7 @@ impl SimulationWorld {
             let gold_price = def.map_or(1, |d| d.cost);
             let tmp = self.somegold(self.player_gold).div_ceil(gold_price);
             // splitobj, then freeinv: the purse's part; not modelled:
-            // setnotworn() of quivered gold, the purse being a count (M7)
+            // setnotworn() of quivered gold, the purse being a count (M8)
             let ygold = self.purse_coins(tmp.min(quan));
             self.add_to_minv(mtmp, ygold, events);
             say(events, Messages::purse_lighter(self.locale));

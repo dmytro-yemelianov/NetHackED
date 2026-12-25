@@ -209,7 +209,7 @@ fn mount_en(line: MountLine) -> String {
         Trapped(who, he, trap) => {
             format!("You can't mount {who} while {he}'s trapped in {trap}.")
         }
-        // not modelled: hliquid, a hallucinating hero's liquid (M7)
+        // not modelled: hliquid, a hallucinating hero's liquid (M8)
         UnderWater => "You can't ride that creature while under water.".into(),
         NoSuchCreature => "You can't ride such a creature.".into(),
         CannotReach(who) => format!("You cannot reach {who}."),
@@ -278,7 +278,7 @@ fn dismount_en(line: DismountLine) -> String {
         Dismounted(who) => format!("You dismount {who}."),
         LessNoisy => "You seem less noisy now.".into(),
         FallsInto(who, surface) => format!("{who} falls into the {surface}!"),
-        // not modelled: hliquid, a hallucinating hero's liquid (M7)
+        // not modelled: hliquid, a hallucinating hero's liquid (M8)
         PulledIntoLava(who) => format!("{who} is pulled into the lava!"),
         Adjust { who, new } => {
             let who = match new {

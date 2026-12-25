@@ -1,6 +1,6 @@
 //! The lines of sinks (fountain.c, do.c `polymorph_sink`, hack.c
 //! `dosinkfall`) and the questions of `dodrink` and `dodip`, card F1.
-// not modelled: hliquid, a hallucinating hero's liquid, for "water" (M7)
+// not modelled: hliquid, a hallucinating hero's liquid, for "water" (M8)
 
 use nethacked_types::ItemClass;
 
@@ -271,7 +271,7 @@ impl Messages {
     }
 
     /// `drinksink`: `look` is `OBJ_DESCR` of the potion, `None` when blind.
-    // not modelled: hcolor, a hallucinating hero's colour (M7)
+    // not modelled: hcolor, a hallucinating hero's colour (M8)
     pub fn liquid_from_faucet(look: Option<&str>, locale: Locale) -> String {
         match (locale, look) {
             (Locale::En, look) => {

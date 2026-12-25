@@ -62,7 +62,7 @@ impl SimulationWorld {
             return;
         }
         if !self.blind() {
-            // not modelled: rndmonnam of a hallucinating hero, for "snakes" (M7)
+            // not modelled: rndmonnam of a hallucinating hero, for "snakes" (M8)
             say(events, Line::Snakes.text(self.locale));
         } else if let Some(you_hear) = self.you_hear() {
             say(events, &Messages::something_hissing(you_hear, self.locale));

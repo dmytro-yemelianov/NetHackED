@@ -318,7 +318,7 @@ pub(crate) fn surface_to_uk(surface: &str) -> &'static str {
 mod accessories;
 mod kick;
 mod loot;
-mod loot_mon; // #loot towards a direction (M7c S1)
+mod loot_mon; // #loot towards a direction
 mod stacks;
 mod stash;
 mod theft;

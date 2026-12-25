@@ -205,7 +205,7 @@ impl SimulationWorld {
     }
 
     /// C `passive`'s `AD_ACID` that splashes the hero.
-    // not modelled: hliquid, a hallucinating hero's liquid (M7)
+    // not modelled: hliquid, a hallucinating hero's liquid (M8)
     // C: part of uhitm.c passive
     fn passive_acid(&mut self, mon: ActorId, tmp: i32, events: &mut Vec<GameEvent>) {
         // flags.verbose is on

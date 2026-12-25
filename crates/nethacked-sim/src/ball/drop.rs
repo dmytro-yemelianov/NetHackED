@@ -123,7 +123,7 @@ impl SimulationWorld {
     }
 
     /// `drop_ball`'s hero in a trap, which the ball pulls her out of.
-    // hliquid's liquids of a hallucinating hero (M7)
+    // hliquid's liquids of a hallucinating hero (M8)
     // C: ball.c drop_ball
     fn ball_pulls_out(&mut self, events: &mut Vec<GameEvent>) {
         let out_of = match self.plight.utraptype {

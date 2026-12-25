@@ -71,7 +71,7 @@ impl SimulationWorld {
     /// than the hero: what `;` says of it, and how she perceives it ("" by
     /// sight alone). `None` for any other square, which the caller names.
     // not modelled: `rndmonnam`, a statue that a hallucinating hero takes
-    // for a monster (M7)
+    // for a monster (M8)
     // C: part of `lookat` (pager.c)
     pub fn lookat_creature(&mut self, at: Coord) -> Option<(String, String)> {
         if at == self.hero_coord() && self.canspotself() {
@@ -103,7 +103,7 @@ impl SimulationWorld {
     /// at `at`, and how the hero perceives it ("" by sight alone). She
     /// learns the trap that holds a monster she sees.
     // not modelled: `coyotename`, a coyote's mock Latin name (C `coynames`,
-    // not extracted); `iflags.save_uswallow` (M7)
+    // not extracted); `iflags.save_uswallow` (M8)
     // C: pager.c look_at_monster
     pub fn look_at_monster(&mut self, mon: ActorId, at: Coord) -> (String, String) {
         let accurate = !self.hallucination();
@@ -176,7 +176,7 @@ impl SimulationWorld {
         if let Some(trap) = trap.filter(|t| !t.tseen) {
             trap.tseen = true;
         }
-        // not modelled: a hallucinated trap name (`halu_trapnames`, M7)
+        // not modelled: a hallucinated trap name (`halu_trapnames`, M8)
         Some(trapname(tt))
     }
 

@@ -260,7 +260,7 @@ impl SimulationWorld {
     /// C `passivemm(magr, mdef, mhitb, mdead, mwep)`: `mdef`'s passive
     /// attack answers `magr`'s blow; `mdead` is `M_ATTK_DEF_DIED` when the
     /// blow killed it.
-    // not modelled: hliquid, a hallucinating hero's liquid (M7)
+    // not modelled: hliquid, a hallucinating hero's liquid (M8)
     // C: mhitm.c passivemm
     pub fn passivemm(
         &mut self,

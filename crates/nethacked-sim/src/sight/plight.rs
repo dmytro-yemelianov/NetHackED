@@ -49,9 +49,7 @@ pub struct UEvent {
     pub uhand_of_elbereth: u8,
 }
 
-/// C `struct you`'s words for the view and for who holds the hero. The
-/// Eyes of the Overworld come with M7; until then theirs keeps its first
-/// value.
+/// C `struct you`'s words for the view and for who holds the hero.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct HeroPlight {
@@ -95,7 +93,7 @@ pub struct HeroPlight {
     /// C `u.ux0`, `u.uy0`: her square before her last move (hack.c:2780,
     /// teleport.c:490, monmove.c:1651).
     // not modelled: set also by savebones (bones.c:561), the hero off the map
-    // while bones are saved (M7)
+    // while bones are saved (M8)
     pub ux0: i16,
     pub uy0: i16,
     /// C `u.dx`, `u.dy`, `u.dz`: her last direction.

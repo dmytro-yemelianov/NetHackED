@@ -1,6 +1,6 @@
 //! The lines of fountains (fountain.c), card F1; those of sinks are in
 //! `sink.rs`.
-// not modelled: hliquid, a hallucinating hero's liquid, for "water" (M7)
+// not modelled: hliquid, a hallucinating hero's liquid, for "water" (M8)
 
 use super::dig::surface_nom_uk;
 use super::MonHand;

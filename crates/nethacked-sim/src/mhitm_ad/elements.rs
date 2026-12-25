@@ -244,7 +244,7 @@ impl SimulationWorld {
         } else if mdef == self.player_id {
             self.hitmsg(magr, mattk, None, events);
             if !self.arena.actors[magr].is_cancelled && self.rn2(3) == 0 {
-                // not modelled: hliquid, a hallucinating hero's liquid (M7)
+                // not modelled: hliquid, a hallucinating hero's liquid (M8)
                 let harmless = self.acid_resistance();
                 say(events, Messages::you_covered_in_acid(harmless, self.locale));
                 if harmless {
