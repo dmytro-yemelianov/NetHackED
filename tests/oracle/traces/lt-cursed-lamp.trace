@@ -1,0 +1,98 @@
+# scenario: lt-cursed-lamp
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/02
+# Dx: 15
+# Co: 15
+# In: 8
+# Wi: 10
+# Ch: 7
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: lt-cursed-lamp.lua
+# debug_flags: mongen=on hunger=off
+# seed: 3521679674
+# now: 1797163200
+# end-St: 18/02
+# end-Dx: 15
+# end-Co: 15
+# end-In: 8
+# end-Wi: 10
+# end-Ch: 7
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 5
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:99 98:100 99:97 100:98 146:147 147:146 148:149 149:148 160:162 161:160 162:161 166:171 167:168 168:167 169:166 171:169 173:183 174:191 175:177 176:188 177:189 178:200 179:176 180:186 181:197 182:187 183:174 184:198 185:196 186:185 187:190 188:193 189:178 190:192 191:173 192:179 193:199 194:175 195:194 196:180 197:195 198:184 199:181 200:182 202:210 203:205 204:207 205:208 206:211 207:202 208:209 209:204 210:206 211:203 297:315 298:303 299:307 300:312 301:313 302:309 303:319 304:320 305:308 307:297 308:299 309:311 310:314 311:300 312:318 313:298 314:310 315:321 316:317 317:305 318:301 319:316 320:302 321:304 323:325 324:356 325:351 326:341 327:345 328:339 329:363 330:326 331:323 332:348 333:352 334:354 335:353 336:342 337:333 338:362 339:358 340:331 341:327 342:324 343:336 344:340 345:346 346:335 347:344 348:361 349:329 350:330 351:357 352:350 353:337 354:347 355:360 356:334 357:359 358:349 359:343 360:332 361:355 362:338 363:328 366:371 367:400 368:402 369:381 370:397 371:380 372:386 373:388 374:394 375:401 376:373 377:385 378:383 379:370 380:387 381:367 382:389 383:396 384:368 385:366 386:376 387:395 388:390 389:404 390:382 391:392 392:377 393:406 394:378 395:375 396:372 397:369 398:374 399:405 400:384 401:391 402:399 403:398 404:403 405:393 406:379 410:431 411:421 412:416 413:429 414:420 415:436 416:413 417:428 418:414 419:410 420:427 421:422 422:419 423:415 424:435 425:412 426:418 427:430 428:432 429:433 430:425 431:426 432:417 433:437 434:423 435:424 436:434 437:411 448:443 457:445 479:480 480:479
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=20 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=49 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=27 uy0=3 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=8 wis=10 dex=15 con=15 cha=7 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[20,8,10,15,15,7] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=0 pack=[{"o_id":47,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"cursed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1463,"invlet":97}]
+cmd key a
+ask What do you want to use or apply? [a or ?*]
+cmd yn a
+rng rn2(2)=1 @use_lamp apply.c:1669
+msg Your lamp is now on.
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=10 @moveloop_core allmain.c:360
+level timers n=1 list=[{"kind":3,"func":4,"when":1314,"o_id":47}]
+hero moves=2 track={"cnt":1,"pnt":1,"sq":[[10,5]]} pack=[{"o_id":47,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"cursed":1,"lamplit":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":150,"invlet":97,"timed":1,"timers":[[4,1314]]}]
+cmd key .
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=6 @moveloop_core allmain.c:360
+hero moves=3 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]}
+cmd key .
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=29 @moveloop_core allmain.c:360
+hero moves=4 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]}
+cmd key a
+ask What do you want to use or apply? [a or ?*]
+cmd yn a
+msg Your lamp is now off.
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=59 @moveloop_core allmain.c:360
+level timers n=0 list=[]
+hero moves=5 track={"cnt":4,"pnt":4,"sq":[[10,5],[10,5],[10,5],[10,5]]} pack=[{"o_id":47,"otyp":227,"quan":1,"spe":1,"corpsenm":-1,"owt":20,"cursed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1460,"invlet":97}]

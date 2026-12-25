@@ -1,0 +1,14 @@
+; lt-camera-self: she takes her own picture
+@turns
+@magic
+@want (?i)blind|flash|picture
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn .
+log off
+probe

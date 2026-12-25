@@ -1,0 +1,22 @@
+; lt-oil-burns-away: a potion of oil burns away
+@turns
+@magic
+@want burnt away|go out
+yn-default n
+setup
+set fuel a 3
+identify
+probe
+log on
+key a
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

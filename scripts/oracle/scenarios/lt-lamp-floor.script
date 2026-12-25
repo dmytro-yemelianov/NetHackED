@@ -1,0 +1,24 @@
+; lt-lamp-floor: a lamp burns out on the floor
+@turns
+@magic
+@want You see
+yn-default n
+setup
+set fuel a 3
+identify
+probe
+log on
+key a
+yn a
+key d
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

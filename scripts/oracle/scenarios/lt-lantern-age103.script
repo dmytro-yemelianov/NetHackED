@@ -1,0 +1,22 @@
+; lt-lantern-age103: a brass lantern with 103 turns of light
+@turns
+@magic
+@want msg .*(flickers|getting dim)
+yn-default n
+setup
+set fuel a 103
+identify
+probe
+log on
+key a
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

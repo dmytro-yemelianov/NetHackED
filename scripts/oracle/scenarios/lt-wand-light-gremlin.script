@@ -1,0 +1,13 @@
+; lt-wand-light-gremlin: she zaps a wand of light beside a gremlin
+@turns
+@magic
+@want A lit field
+yn-default n
+setup
+identify
+probe
+log on
+key z
+yn a
+log off
+probe

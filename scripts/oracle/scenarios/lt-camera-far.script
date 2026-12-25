@@ -1,0 +1,15 @@
+; lt-camera-far: a flash from afar
+@turns
+@magic
+@want @flash_hits_mon uhitm\.c:6402\b
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

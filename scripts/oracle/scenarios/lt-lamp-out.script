@@ -1,0 +1,14 @@
+; lt-lamp-out: a lantern out of power cannot be lit
+@turns
+@magic
+@want out of power
+yn-default n
+setup
+set fuel a 0
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

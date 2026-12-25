@@ -1,0 +1,15 @@
+; lt-catch-cursed-rn2: a cursed lamp by fire
+@turns
+@magic
+@want @catch_lit apply\.c:1595\b
+@retry 20
+yn-default n
+setup
+identify
+probe
+log on
+key z
+yn a
+yn .
+log off
+probe

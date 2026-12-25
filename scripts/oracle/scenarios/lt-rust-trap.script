@@ -1,0 +1,21 @@
+; lt-rust-trap: a rust trap splashes her lit lamp
+@turns
+@magic
+@want (?i)gush of water
+@retry 40
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+key a
+yn b
+key l
+key h
+key l
+key h
+key l
+log off
+probe

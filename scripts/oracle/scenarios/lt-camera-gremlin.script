@@ -1,0 +1,15 @@
+; lt-camera-gremlin: the flash burns a gremlin
+@turns
+@magic
+@want @flash_hits_mon uhitm\.c:6393\b
+@retry 30
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

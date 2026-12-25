@@ -1,0 +1,22 @@
+; lt-candles-age78: three tallow candles with 78 turns left
+@turns
+@magic
+@want msg .*(getting short|candles)
+yn-default n
+setup
+set fuel a 78
+identify
+probe
+log on
+key a
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

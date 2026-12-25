@@ -1,0 +1,15 @@
+; lt-camera-thrown-wall: a camera thrown at a wall
+@turns
+@magic
+@want @release_camera_demon dothrow\.c:2460\b
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key t
+yn a
+yn l
+log off
+probe

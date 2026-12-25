@@ -1,0 +1,14 @@
+; lt-camera-up: she takes a picture of the ceiling
+@turns
+@magic
+@want picture of the
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn <
+log off
+probe
