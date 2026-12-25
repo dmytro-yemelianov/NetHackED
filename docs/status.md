@@ -11,7 +11,7 @@ The board of M7b is in the git history (`8f6b8832`); its reports are in `~/.cach
 | X1 | sim | Sonnet | done | `272b32fa` | fields of steed, leash, quest and time; one golden moved, proven; F53, F212 fixed |
 | X2 | sim | Sonnet | done | `9f3dbbb8` | actions, questions, stubs; F210 fixed |
 | O1 | oracle | Sonnet | done | `61a6a660` | 770 scenes; a `@want` that other traces meet is refused; ten older scenes do not show their names |
-| O2 | oracle | Sonnet | runs | | |
+| O2 | oracle | Sonnet | runs | `f161d796` | the replay plays and compares; the traces are recorded again, `@forms` was never on |
 | H1 | form | Opus | waits | | |
 | H2 | form | Opus | waits | | |
 | L1 | ride | Opus | waits | | |
