@@ -450,8 +450,7 @@ impl SimulationWorld {
     // ooze or tunnel through (M7); a steed (M7)
     // C: hack.c test_move
     fn closed_door_in_the_way(&mut self, from: Coord, to: Coord, move_cost: u32) -> Vec<GameEvent> {
-        let t = &self.hero.afflictions.transient;
-        let (confused, stunned) = (t.confused > 0, t.stunned > 0);
+        let (confused, stunned) = (self.confusion(), self.stunned());
         let fumble = self.uprop(Prop::Fumbling);
         let fumbling = fumble.intrinsic != 0 || fumble.extrinsic != 0;
         let mut events = Vec::new();

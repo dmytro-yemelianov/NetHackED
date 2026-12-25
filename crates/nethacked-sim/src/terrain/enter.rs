@@ -181,8 +181,7 @@ impl SimulationWorld {
             return false;
         }
         let here = self.hero_coord();
-        let afflicted = &self.hero.afflictions.transient;
-        let clear_head = afflicted.stunned == 0 && afflicted.confused == 0;
+        let clear_head = !self.stunned() && !self.confusion();
         let seen = self.level.memory.contains_key(&at); // C `seenv`
         if newtyp == self.u_simple_floortyp(here) || !clear_head || !seen || !(pool || lava) {
             return false;

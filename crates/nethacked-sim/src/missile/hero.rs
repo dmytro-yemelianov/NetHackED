@@ -229,9 +229,8 @@ impl SimulationWorld {
     pub(crate) fn u_catch_thrown_obj(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) -> bool {
         let deft = matches!(self.role_id, Some(RoleId::Monk | RoleId::Rogue));
         let catch_chance = 100 - self.acurr(Attr::Dex) - if deft { 20 } else { 0 };
-        let t = &self.hero.afflictions.transient;
         let impaired =
-            self.blind() || t.confused > 0 || t.stunned > 0 || self.fumbling() || self.unaware();
+            self.blind() || self.confusion() || self.stunned() || self.fumbling() || self.unaware();
         let venom = self.arena.items[otmp].class == ItemClass::Venom;
         let nohands = self.youmonst_data().is_some_and(mondata::nohands);
         if impaired || venom || nohands || !self.freehand() {

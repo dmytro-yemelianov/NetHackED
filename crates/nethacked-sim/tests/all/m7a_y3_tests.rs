@@ -1,11 +1,15 @@
 //! Card Y3 of M7a: what the final review found in the hero's steps, blows,
 //! levels and spells (GR29-1 to GR29-8).
 
+use std::collections::BTreeSet;
+
 use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 
-use nethacked_sim::{ActionAst, Buc, GameEvent, SimulationWorld};
-use nethacked_types::{Coord, Direction};
+use nethacked_sim::{ActionAst, Buc, GameEvent, SimulationWorld, Tile};
+use nethacked_types::{Alignment, Coord, Direction};
+use rand::SeedableRng;
+use rand_chacha::ChaCha8Rng;
 
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
@@ -15,7 +19,8 @@ mod one_hero;
 mod walk;
 
 use crate::y1_form_tests::in_form;
-use crate::y1_form_tests::pack_hero::{carry_spe, hero, lines};
+use crate::y1_form_tests::pack_hero::{act, carry_spe, hero, lines};
+use walk::{at, spawn};
 
 const EAST: Coord = Coord::new_unchecked(11, 5);
 
@@ -68,4 +73,67 @@ fn a_wounded_hero_who_is_stressed_has_no_stamina() {
             assert_eq!(moved, !stops, "{tier:?} {hp:?} {said:?}");
         }
     }
+}
+
+// C: hack.c impaired_movement, cmd.c getdir: Stunned is FROMFORM too
+#[test]
+fn a_bat_goes_strikes_and_kicks_a_random_way() {
+    let base = in_form(M::VAMPIRE_BAT, (30, 30));
+    for action in [
+        ActionAst::Move(Direction::East),
+        ActionAst::MeleeAttack(EAST),
+        ActionAst::Kick(EAST),
+    ] {
+        let mut ways = BTreeSet::new();
+        for seed in 0..40 {
+            let mut w = base.clone();
+            w.rng = ChaCha8Rng::seed_from_u64(seed);
+            let events = w.step_player_action(action.clone());
+            let u = w.hero_coord();
+            ways.extend(swings(&events));
+            if matches!(action, ActionAst::Move(_)) {
+                ways.insert((u.x, u.y));
+            }
+        }
+        assert!(ways.len() > 4, "{action:?} {ways:?}");
+    }
+}
+
+// C: uhitm.c attack_checks, display.h is_safemon
+#[test]
+fn a_stalker_is_not_asked_about_the_peaceful() {
+    for action in [
+        ActionAst::Move(Direction::East),
+        ActionAst::MeleeAttack(EAST),
+        ActionAst::Kick(EAST),
+    ] {
+        let mut w = in_form(M::STALKER, (30, 30));
+        let u = w.hero_coord();
+        let mut ring = Vec::new();
+        for (x, y) in (9..=11).flat_map(|x| (4..=6).map(move |y| (x, y))) {
+            if (x, y) != (u.x, u.y) {
+                let mon = spawn(&mut w, M::WATCHMAN, at(x, y));
+                w.arena.actors[mon].is_peaceful = true;
+                ring.push(mon);
+            }
+        }
+        let said = act(&mut w, action.clone());
+        assert!(w.pending.is_none(), "{action:?} {said:?}");
+        let angry = ring.iter().any(|&m| !w.arena.actors[m].is_peaceful);
+        assert!(angry, "{action:?} {said:?}");
+    }
+}
+
+// C: pray.c dosacrifice, Confusion || Stunned
+#[test]
+fn a_stalker_is_too_impaired_for_the_rite() {
+    let mut w = in_form(M::STALKER, (30, 30));
+    let altar = Tile::Altar {
+        align: Alignment::Neutral,
+        shrine: false,
+        sanctum: false,
+    };
+    w.level.set_tile(at(10, 5), altar);
+    let said = act(&mut w, ActionAst::OfferHere);
+    assert_eq!(said, ["You are too impaired to perform the rite."]);
 }

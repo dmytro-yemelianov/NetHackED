@@ -226,10 +226,9 @@ impl SimulationWorld {
     /// it ([`Self::answer_attack`]).
     // C: uhitm.c attack_checks
     fn confirm_attack(&mut self, mtmp: ActorId) -> bool {
-        let t = &self.hero.afflictions.transient;
         let m = &self.arena.actors[mtmp];
         let peaceful = m.is_peaceful || tame(m); // all tame monsters are also peaceful
-        if !peaceful || t.confused != 0 || self.hallucination() || t.stunned != 0 {
+        if !peaceful || self.confusion() || self.hallucination() || self.stunned() {
             return false;
         }
         if !self.canspotmon(m) {

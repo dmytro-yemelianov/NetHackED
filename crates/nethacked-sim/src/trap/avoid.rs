@@ -31,9 +31,8 @@ impl SimulationWorld {
         asked_of_region: bool,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        let t = &self.hero.afflictions.transient;
         // skip if player used 'm' prefix or is moving recklessly
-        if t.stunned != 0 || t.confused != 0 || (self.move_ctx.nopick && self.move_ctx.run == 0) {
+        if self.stunned() || self.confusion() || (self.move_ctx.nopick && self.move_ctx.run == 0) {
             return false;
         }
         let asked = match asked_of_region {

@@ -80,7 +80,7 @@ impl SimulationWorld {
             && self.canspotmon(m)
             && t.confused == 0
             && t.hallucinating == 0
-            && t.stunned == 0
+            && !self.stunned()
     }
 
     /// uhitm.c:481-486: `c` is in a shop whose shopkeeper is inside it.
