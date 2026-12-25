@@ -4,6 +4,7 @@
 use std::collections::BTreeSet;
 
 use nethacked_core::inventory::EncumbranceTier;
+use nethacked_core::Reply;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 
 use nethacked_sim::{ActionAst, Buc, GameEvent, SimulationWorld, Tile};
@@ -136,4 +137,28 @@ fn a_stalker_is_too_impaired_for_the_rite() {
     w.level.set_tile(at(10, 5), altar);
     let said = act(&mut w, ActionAst::OfferHere);
     assert_eq!(said, ["You are too impaired to perform the rite."]);
+}
+
+// C: cmd.c rhack, dokick keeps gk.kickedloc; monmove.c m_avoid_kicked_loc
+#[test]
+fn an_agreed_kick_keeps_its_square_in_mind() {
+    for saved in [false, true] {
+        let mut w = hero();
+        let gnome = spawn(&mut w, M::GNOME, EAST);
+        w.arena.actors[gnome].is_peaceful = true;
+        let dog = spawn(&mut w, M::LITTLE_DOG, at(11, 6));
+        w.tamedog(dog, None, false, &mut Vec::new());
+        act(&mut w, ActionAst::Kick(EAST));
+        assert!(w.pending.is_some());
+        if saved {
+            let json = serde_json::to_string(&w).unwrap();
+            w = serde_json::from_str(&json).unwrap();
+        }
+        let turn = w.scheduler.turn;
+        act(&mut w, ActionAst::Answer(Reply::Yes));
+        assert!(w.scheduler.turn > turn, "the monsters have moved");
+        assert_eq!(w.kickedloc, Some(EAST), "saved: {saved}");
+        act(&mut w, ActionAst::Wait);
+        assert_eq!(w.kickedloc, None);
+    }
 }
