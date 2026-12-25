@@ -162,3 +162,15 @@ fn an_agreed_kick_keeps_its_square_in_mind() {
         assert_eq!(w.kickedloc, None);
     }
 }
+
+// C: hack.c move_out_of_bounds, domove_fight_empty: off_edge and AT_EXPL
+#[test]
+fn a_flaming_sphere_explodes_at_the_edge_of_the_map() {
+    let mut w = in_form(M::FLAMING_SPHERE, (9, 9));
+    let edge = at(1, 5);
+    w.level.set_tile(edge, Tile::Room);
+    walk::put_hero(&mut w, edge);
+    let said = act(&mut w, ActionAst::MeleeAttack(at(0, 5)));
+    assert_eq!(said[0], "You futilely explode at an unknown obstacle.");
+    assert!(!w.hero.upolyd(), "{said:?}");
+}
