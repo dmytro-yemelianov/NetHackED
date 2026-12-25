@@ -270,3 +270,34 @@ fn the_scene_shows_the_monsters_a_detection_found() {
     }
     assert!(scene.creatures.iter().any(|c| c.sense == Sense::Detected));
 }
+
+/// MCP, JSON-RPC and the Python environment's `act` answer by text actions.
+#[test]
+fn a_text_client_answers_the_spider_and_the_hat() {
+    let act = |s: &mut AgentSession, name: &str, text: &str| {
+        let args = ActionArgs {
+            text: Some(text.into()),
+            ..ActionArgs::default()
+        };
+        s.step_named(name, &args).unwrap();
+    };
+    for locale in LOCALES {
+        let mut s = of_role("wizard", locale);
+        polymorph(&mut s, "cave spider");
+        act(&mut s, "monster", "");
+        assert!(s.pending_question().is_some());
+        act(&mut s, "answer", "s");
+        assert!(s.pending_question().is_none());
+
+        let mut s = of_role("wizard", locale);
+        s.stage(r#"{"items":[{"name":"fedora","worn":"armor"}]}"#)
+            .unwrap();
+        act(&mut s, "tip", "");
+        let q = s.pending_question().expect("what to tip");
+        let hat = *s.world().invent().last().unwrap();
+        let row = q.rows.iter().position(|r| r.item == hat).unwrap();
+        act(&mut s, "answer", &row.to_string());
+        act(&mut s, "answer", "l");
+        assert!(s.pending_question().is_none(), "{:?}", s.pending_question());
+    }
+}
