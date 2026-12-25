@@ -1,49 +1,12 @@
 /-
-  NetMechanics.ArtifactsWands: Formalized Signature Artifacts, Wishing, and Wand Mechanics.
-  Models artifact combat bonuses (Excalibur, Vorpal Blade, Mjollnir),
-  wand charge depletion, and recharging explosion bounds.
+  NetMechanics.ArtifactsWands: Formalized Wand Mechanics.
+  Models wand charge depletion, and recharging explosion bounds.
 -/
 
 import NetMechanics.Combat
 import NetMechanics.BUC
 
 namespace NetMechanics
-
-/-- Canonical NetHack signature named artifacts -/
-inductive ArtifactKind where
-  | Excalibur
-  | VorpalBlade
-  | Mjollnir
-  | Magicbane
-  | EyeOfTheAethiopica
-deriving Repr, DecidableEq
-
-/-- Combat resolution incorporating artifact effects -/
-def resolveArtifactDamage (art : ArtifactKind) (baseDamage : Nat) (isDemonOrUndead : Bool) : Nat :=
-  match art with
-  | ArtifactKind.Excalibur =>
-    if isDemonOrUndead then baseDamage + 10 else baseDamage + 5
-  | ArtifactKind.Mjollnir =>
-    baseDamage + 12
-  | ArtifactKind.VorpalBlade =>
-    baseDamage + 6
-  | ArtifactKind.Magicbane =>
-    baseDamage + 4
-  | ArtifactKind.EyeOfTheAethiopica =>
-    baseDamage
-
-/-- Vorpal Blade decapitation effect: instant kill -/
-def applyVorpalStrike (target : Combatant) (decapitates : Bool) : Combatant :=
-  if decapitates then
-    { target with hp := 0, isDead := true }
-  else
-    target
-
-/-- Theorem: Vorpal decapitation is strictly fatal -/
-theorem vorpal_decapitation_fatal (target : Combatant) :
-  (applyVorpalStrike target true).isDead = true ∧ (applyVorpalStrike target true).hp = 0 := by
-  dsimp [applyVorpalStrike]
-  exact ⟨rfl, rfl⟩
 
 /-- Wand charge state: (remainingCharges, timesRecharged) -/
 structure WandCharges where

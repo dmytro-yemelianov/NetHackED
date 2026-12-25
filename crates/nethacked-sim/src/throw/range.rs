@@ -11,7 +11,7 @@ use super::Shot;
 use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::sight::UTrapType;
-use crate::weapon::{ammo_and_launcher, is_ammo, weapon_type, Target, WeaponObj};
+use crate::weapon::{ammo_and_launcher, is_ammo, weapon_type, WeaponObj};
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -30,8 +30,8 @@ impl SimulationWorld {
     pub(super) fn thrown_heavy(
         &mut self,
         (mon, wobj): (ActorId, &WeaponObj),
-        (defender, target): (&ActorRecord, &Target),
-        hit: bool,
+        defender: &ActorRecord,
+        (hit, dieroll): (bool, i32),
         shot: &mut Shot,
         events: &mut Vec<GameEvent>,
     ) -> bool {
@@ -42,7 +42,7 @@ impl SimulationWorld {
         }
         let was_swallowed = self.engulfing_u(mon);
         self.exercise(Attr::Dex, true, events);
-        self.hmon_thrown(mon, wobj, target, shot, events);
+        self.hmon_thrown(mon, wobj, dieroll, shot, events);
         let killed = self.arena.actors.get(mon).is_none_or(|m| m.is_dead);
         let own_ball = self.worn.uball == Some(wobj.id);
         killed && was_swallowed && !self.plight.uswallow && own_ball
@@ -106,7 +106,7 @@ impl SimulationWorld {
         let infloor = self.plight.utraptype == UTrapType::InFloor;
         if wobj.otyp == Some(K::BOULDER) {
             range = 20; // you must be giant
-        } else if self.is_art(Some(wobj.id), "Mjollnir") {
+        } else if self.is_art(Some(wobj.id), "ART_MJOLLNIR") {
             range = (range + 1) / 2; // it's heavy
         } else if tethered {
             // C isqrt(AKLYS_LIM * AKLYS_LIM)

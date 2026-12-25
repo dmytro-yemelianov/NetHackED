@@ -2,23 +2,27 @@
 
 use nethacked_arena::ItemId;
 use nethacked_core::Reply;
+use nethacked_i18n::Messages;
 
-use super::{FloorStep, ItemsAsk, DESTROY_ARMOR, FLOOR_EAT, FLOOR_TIN};
+use super::{FloorStep, ItemsAsk, ItemsQuestion, DESTROY_ARMOR};
 use crate::detect::{TER_MAP, TER_OBJ, TER_TRP};
+use crate::eat::FloorFor;
 use crate::events::GameEvent;
 use crate::question::charge::CHARGE;
 use crate::question::{Chosen, Getobj};
-use crate::world::SimulationWorld;
+use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// `false`: C asks again.
     pub(super) fn give_answer(
         &mut self,
-        ask: &ItemsAsk,
+        q: &ItemsQuestion,
         reply: &Reply,
         events: &mut Vec<GameEvent>,
     ) -> bool {
         use ItemsAsk as A;
+        let ask = &q.ask;
+        let kept = q.rows.first().map(|row| row.item);
         match ask {
             A::InvokePortal { obj, dungeons } => {
                 let row = match reply {
@@ -33,36 +37,30 @@ impl SimulationWorld {
             }
             A::InvokeCharge { obj } => return self.answer_invoke_charge(*obj, reply, events),
             A::GenocideSpecies { how, tries } => {
-                self.do_genocide(*how, *tries, text_of(reply), events);
+                self.do_genocide((*how, *tries), text_of(reply), kept, events);
+                self.genocide_ends(*how, kept, events);
             }
-            A::GenocideClass { tries } => self.do_class_genocide(*tries, text_of(reply), events),
-            A::ContinueEating => self.continue_eating(*reply == Reply::Yes, events),
+            A::GenocideClass { tries } => {
+                self.do_class_genocide(*tries, text_of(reply), kept, events);
+                self.genocide_ends(0, kept, events);
+            }
+            A::ContinueEating => self.continue_eating(*reply == Reply::Yes),
             A::MealWarning { food } => self.eat_warned(*food, *reply == Reply::Yes, events),
-            A::TinEat { tin } => self.tin_eaten(*tin, *reply == Reply::Yes, events),
+            A::TinEat { tin, way } => self.tin_eaten(*tin, *way, *reply == Reply::Yes, events),
             A::Floor { kit, step } => self.answer_floor(*kit, *step, reply, events),
-            A::FloorPick { kit } => {
-                let q = if kit.is_some() {
-                    &FLOOR_TIN
-                } else {
-                    &FLOOR_EAT
-                };
-                let Some(picked) = self.picked(q, reply, events) else {
-                    return false;
-                };
-                self.floorfood_picked(*kit, picked, events);
-            }
+            A::FloorPick { kit } => return self.answer_floor_pick(*kit, reply, events),
             A::DestroyArmor { scroll } => {
                 let Some(picked) = self.picked(&DESTROY_ARMOR, reply, events) else {
                     return false;
                 };
-                self.destroy_chosen_armor(*scroll, picked, events);
+                self.destroy_chosen_armor(*scroll, picked, kept, events);
             }
-            A::ExplodeWhere { scroll, dam } => {
+            A::ExplodeWhere { dam } => {
                 let at = match reply {
                     Reply::Position(at) => Some(*at),
                     _ => None,
                 };
-                self.fire_explodes(*scroll, at, *dam, events);
+                self.fire_explodes(at, *dam, events);
             }
             A::CrystalBall { obj } => {
                 let symbol = text_of(reply).and_then(|t| t.chars().next());
@@ -70,6 +68,24 @@ impl SimulationWorld {
             }
             A::Terrain => self.reveal_terrain(terrain_of(reply), events),
         }
+        true
+    }
+
+    /// What she eats or opens the kit on, of her pack.
+    // C: part of eat.c floorfood
+    fn answer_floor_pick(
+        &mut self,
+        kit: Option<ItemId>,
+        reply: &Reply,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let q = self.floor_getobj(kit);
+        match self.getobj_answer(&q, reply, events) {
+            Chosen::Again => return false,
+            chosen if self.is_tin_opener(kit) => self.tin_to_open_picked(chosen, events),
+            chosen => self.floorfood_picked(FloorFor::of_kit(kit), chosen, events),
+        }
+        self.kit_was_used(kit, events);
         true
     }
 
@@ -89,7 +105,7 @@ impl SimulationWorld {
 
     /// A refused direction: the artifact is charged for (`age` is now), or, for
     /// untrapping, not at all.
-    // C: part of artifact.c arti_invoke
+    // C: artifact.c arti_invoke
     fn answer_invoke_direction(
         &mut self,
         ask: &ItemsAsk,
@@ -105,15 +121,17 @@ impl SimulationWorld {
                 let age = if untrap {
                     0
                 } else {
+                    say(events, Messages::never_mind(self.locale));
                     self.scheduler.turn as i64
                 };
                 self.set_invoke_age(obj, age);
+                self.command_time(!untrap);
             }
         }
     }
 
     /// Nothing to charge costs nothing (`obj->age = 0`).
-    // C: part of artifact.c arti_invoke
+    // C: artifact.c arti_invoke
     fn answer_invoke_charge(
         &mut self,
         obj: ItemId,
@@ -129,7 +147,7 @@ impl SimulationWorld {
         true
     }
 
-    fn set_invoke_age(&mut self, obj: ItemId, age: i64) {
+    pub(crate) fn set_invoke_age(&mut self, obj: ItemId, age: i64) {
         if let Some(item) = self.arena.items.get_mut(obj) {
             item.obj.age = age;
         }
@@ -148,7 +166,17 @@ impl SimulationWorld {
             Reply::No => Some(false),
             _ => None,
         };
-        self.floorfood_answered(kit, step, yes, events);
+        self.floorfood_answered(FloorFor::of_kit(kit), step, yes, events);
+        self.kit_was_used(kit, events);
+    }
+
+    /// `doapply` of a tinning kit takes its time, whatever she tinned; a tin
+    /// opener spends its own.
+    // C: part of `doapply` (apply.c)
+    fn kit_was_used(&mut self, kit: Option<ItemId>, events: &mut Vec<GameEvent>) {
+        if let Some(kit) = kit.filter(|_| !self.is_tin_opener(kit)) {
+            self.applied(kit, true, events);
+        }
     }
 }
 

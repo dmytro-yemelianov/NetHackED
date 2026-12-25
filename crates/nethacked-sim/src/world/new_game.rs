@@ -148,6 +148,7 @@ impl SimulationWorld {
         self.init_objects(); // C allmain.c:783
         self.role_init_draws(); // C allmain.c:788
         self.init_dungeons(); // C allmain.c:789
+        self.init_artifacts();
         self.u_init_misc(); // C allmain.c:794, before mklev
         self.arena.actors[player_id].coord = Coord::new_unchecked(0, 0);
         self.mklev(&mut Vec::new());

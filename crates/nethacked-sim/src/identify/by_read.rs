@@ -53,7 +53,8 @@ impl SimulationWorld {
 
     /// The command `r`: refused under too great a load; what she reads is no
     /// longer just picked up.
-    // C: part of `doread` (read.c)
+    // not modelled: a cookie's `outrumor`, the caps and the credit card (M7c)
+    // C: read.c doread
     pub(crate) fn doread(&mut self, idx: usize, events: &mut Vec<GameEvent>) {
         if self.check_capacity(events) {
             return;

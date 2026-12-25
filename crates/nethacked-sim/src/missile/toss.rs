@@ -51,7 +51,9 @@ impl SimulationWorld {
             notcaught = true;
         }
         if hits_thrower {
-            // not modelled: artifact_hit of an artifact that flies back (M7)
+            if self.oartifact(otmp).is_some() {
+                self.artifact_hit(None, magr, otmp, &mut dmg, 0, events);
+            }
             let m = &mut self.arena.actors[magr];
             m.hp = (m.hp as i32 - dmg).max(0) as u32;
             if m.hp == 0 {
@@ -61,7 +63,7 @@ impl SimulationWorld {
             }
         }
         if notcaught {
-            // not modelled: snuff_candle (no returning candle, M7)
+            self.snuff_candle(otmp, events);
             if !self.ship_object(otmp, at, false, events) {
                 if self.flooreffects(otmp, at, "drop", events) {
                     return;
@@ -70,7 +72,7 @@ impl SimulationWorld {
                 self.stackobj(otmp, events);
             }
             self.mtoss_splashes(otmp, at, events);
-            // not modelled: a light it sheds (M7)
+            self.vision.full_recalc |= self.obj_sheds_light(otmp);
         }
     }
 

@@ -733,10 +733,10 @@ fn a_resistance_shows_once() {
     ] {
         let mut w = hero();
         let orc = monster(&mut w, "hill orc", 11);
-        assert!(!w.mon_resists_elem(orc, prop));
+        assert!(!w.resists_elem(orc, prop));
         let lines = said(&mut w, |w, ev| w.mon_give_prop(orc, prop, ev));
         assert_eq!(lines, [line]);
-        assert!(w.mon_resists_elem(orc, prop));
+        assert!(w.resists_elem(orc, prop));
         let again = said(&mut w, |w, ev| w.mon_give_prop(orc, prop, ev));
         assert!(again.is_empty());
     }
@@ -770,7 +770,7 @@ fn a_corpse_gives_its_resistance_by_the_level_of_the_dead() {
         tape(&mut w, &[("rn2", 1, 0), ("rn2", 15, roll)]);
         w.mon_givit(ghoul, ant.unwrap(), &mut Vec::new());
         assert_eq!(w.tape_left(), 0);
-        assert_eq!(w.mon_resists_elem(ghoul, Prop::FireRes), gets);
+        assert_eq!(w.resists_elem(ghoul, Prop::FireRes), gets);
         // the dead get nothing, but C draws for the property first
         w.arena.actors[ghoul].is_dead = true;
         tape(&mut w, &[("rn2", 1, 0)]);

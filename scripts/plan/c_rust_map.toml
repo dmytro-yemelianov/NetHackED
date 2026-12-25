@@ -327,6 +327,16 @@ SURFACE_AT = { rust = "self.surface_at", seen = "crates/nethacked-sim/src/terrai
 "u.uhandedness" = { rust = "self.hero.uhandedness", seen = "crates/nethacked-types/src/hero.rs uhandedness" }
 "u.uedibility" = { rust = "self.hero.uedibility", seen = "crates/nethacked-types/src/hero.rs uedibility" }
 "u.umconf" = { rust = "self.hero.umconf", seen = "crates/nethacked-types/src/hero.rs umconf" }
+# From the `map:` lines of report L1K1map
+begin_burn = { rust = "SimulationWorld::begin_burn", seen = "crates/nethacked-sim/src/object_timers/burn.rs begin_burn" }
+burn_object = { rust = "SimulationWorld::burn_object", seen = "crates/nethacked-sim/src/object_timers/burnt.rs burn_object" }
+show_transient_light = { rust = "SimulationWorld::show_transient_light", seen = "crates/nethacked-sim/src/lights/transient.rs show_transient_light" }
+zap_dig = { rust = "SimulationWorld::zap_dig", seen = "crates/nethacked-sim/src/dig/zap.rs zap_dig" }
+# From the `map:` lines of report D2D1
+get_mon_location = { rust = "SimulationWorld::get_mon_location", seen = "crates/nethacked-sim/src/detect/objects.rs get_mon_location" }
+trap_description = { rust = "SimulationWorld::trap_lookat", seen = "crates/nethacked-sim/src/pager/terrain.rs trap_lookat" }
+# From the `map:` lines of report R1
+"gu.urole.name.m" = { rust = "self.role_name()", seen = "crates/nethacked-sim/src/o_init.rs role_name" }
 
 [call]
 # M4 object state (X1)
@@ -731,7 +741,7 @@ chest_trap = { rust = "self.chest_trap({0}, {1}, {2}, events)", seen = "crates/n
 reset_occupations = { rust = "self.reset_occupations()", seen = "crates/nethacked-sim/src/lock/context.rs reset_occupations" }
 zombie_can_dig = { rust = "self.digs_itself_out({0}, {1})", seen = "crates/nethacked-sim/src/corpse_revival/revive.rs digs_itself_out" }
 # From the `map:` lines of report Q1
-set_artifact_intrinsic = { rust = "self.set_artifact_intrinsic({0}, {1}, {2})", seen = "crates/nethacked-sim/src/worn/artifact.rs set_artifact_intrinsic" }
+set_artifact_intrinsic = { rust = "self.set_artifact_intrinsic({0}, {1}, {2})", seen = "crates/nethacked-sim/src/artifact/intrinsic.rs set_artifact_intrinsic" }
 noteleport_level = { rust = "self.noteleport_level({0})", seen = "crates/nethacked-sim/src/makemon/rnd_items.rs noteleport_level" }
 canletgo = { rust = "self.canletgo({0}, {1}, events)", seen = "crates/nethacked-sim/src/throw.rs canletgo" }
 may_passwall = { rust = "self.may_passwall({0})", seen = "crates/nethacked-sim/src/monmove/reach.rs may_passwall" }
@@ -829,6 +839,9 @@ spell_skilltype = { rust = "spell::spell_skilltype({0})", seen = "crates/nethack
 getlt = { rust = "local_now()", seen = "crates/nethacked-agent/src/host_time.rs local_now" }
 # From the `map:` lines of report map1
 num_genocides = { rust = "self.num_genocides()", seen = "crates/nethacked-sim/src/mvitals.rs num_genocides" }
+# From the `map:` lines of report R1
+URIGHTY = { rust = "!self.lefty()", seen = "crates/nethacked-sim/src/worn/access.rs lefty" }
+ULEFTY = { rust = "self.lefty()", seen = "crates/nethacked-sim/src/worn/access.rs lefty" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle

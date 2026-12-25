@@ -59,7 +59,7 @@ impl SimulationWorld {
             } else {
                 self.setuwep(None, events);
             }
-            self.freeinv(obj);
+            self.freeinv(obj, events);
         }
         let flags = BreakFlags {
             by_hero: true,

@@ -176,7 +176,6 @@ impl Outfit<'_> {
     }
 
     /// The candle of a gnome, more often in the Mines, lit in the dark.
-    // not modelled: the candle that burns down (begin_burn's timer, M7)
     // C: makemon.c m_initinv, S_GNOME
     pub(super) fn gnome_candle(&mut self) {
         let mines = self.w.In_mines(self.w.u_uz()) && self.w.in_mklev;
@@ -189,7 +188,7 @@ impl Outfit<'_> {
         self.w.set_own_weight(candle);
         let at = self.w.arena.actors[self.mon].coord;
         if !self.take(candle) && !self.w.level.lit_at(at) {
-            self.w.arena.items[candle].obj.lamplit = true;
+            self.w.begin_burn(candle, false, &mut Vec::new());
         }
     }
 

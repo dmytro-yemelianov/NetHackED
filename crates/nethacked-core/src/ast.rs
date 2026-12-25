@@ -51,6 +51,8 @@ pub enum GoldUse {
     Read,
     /// `a` and `$` (C `flip_coin`).
     Flip,
+    /// `e` and `$` (C `doeat`), of who lives on metal.
+    Eat,
 }
 
 /// How the hero runs: C's `context.run` (context.h:146) set by `rhack` (cmd.c:1397, `do_rush`

@@ -2,17 +2,18 @@
 //! `doclassdisco`, `choose_disco_sort`; D1).
 
 use nethacked_types::generated::grammar::DISCO_ORDERS_DESCR;
-use nethacked_types::{ItemClass, Locale};
+use nethacked_types::{Alignment, ItemClass, Locale};
 
 use crate::objnam::look_text_uk;
 use crate::Messages;
 
 /// A row of `doclassdisco`'s class menu.
-// not modelled: the known artifacts, C's row 'a' (M7)
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DiscoClass {
     /// C's 'u' (or 'r'): the unique items.
     Relics,
+    /// C's 'a': the artifacts she knows of.
+    Artifacts,
     Class(ItemClass),
 }
 
@@ -82,6 +83,30 @@ impl Messages {
         }
     }
 
+    /// The heading over the artifacts.
+    // C: artifact.c disp_artifact_discoveries
+    pub fn artifacts_heading(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Artifacts",
+            Locale::Uk => "Артефакти",
+        }
+    }
+
+    /// The alignment of an artifact in the list of the known ones.
+    // C: artifact.c disp_artifact_discoveries
+    pub fn artifact_alignment(alignment: Alignment, locale: Locale) -> &'static str {
+        match (alignment, locale) {
+            (Alignment::Chaotic, Locale::En) => "chaotic",
+            (Alignment::Neutral, Locale::En) => "neutral",
+            (Alignment::Lawful, Locale::En) => "lawful",
+            (Alignment::Unaligned, Locale::En) => "non-aligned",
+            (Alignment::Chaotic, Locale::Uk) => "хаос:",
+            (Alignment::Neutral, Locale::Uk) => "нейтральність:",
+            (Alignment::Lawful, Locale::Uk) => "порядок:",
+            (Alignment::Unaligned, Locale::Uk) => "без світогляду:",
+        }
+    }
+
     /// The heading over the unique items in `dodiscovered` (o_init.c:807).
     pub fn unique_items_or_relics(locale: Locale) -> &'static str {
         match locale {
@@ -141,6 +166,8 @@ impl Messages {
         match (class, locale) {
             (DiscoClass::Relics, Locale::En) => "unique items or relics".into(),
             (DiscoClass::Relics, Locale::Uk) => "унікальні речі або реліквії".into(),
+            (DiscoClass::Artifacts, Locale::En) => "artifacts".into(),
+            (DiscoClass::Artifacts, Locale::Uk) => "артефакти".into(),
             (DiscoClass::Class(class), _) => Messages::class_name(class, locale).to_lowercase(),
         }
     }

@@ -136,15 +136,10 @@ def main : IO Unit := do
   IO.println s!"[Sacrifice] Offered corpse on co-aligned altar -> New Favor: {div1.favor}, Result: {repr sacRes}"
   IO.println s!"[HolyWater] Consecrated water on altar with favor {div1.favor} -> {repr holyWater}"
 
-  -- 20. Signature Artifacts, Wishing & Wand Recharging demonstration
-  let excalDmg := resolveArtifactDamage ArtifactKind.Excalibur 8 true
-  let vorpalDefender : Combatant := { hp := 40, maxHp := 40, ac := 2, level := 5, toHitBonus := 0, damageBonus := 0, isDead := false }
-  let vorpalResult := applyVorpalStrike vorpalDefender true
+  -- 20. Wand Recharging demonstration
   let wand0 : WandCharges := { charges := 3, recharges := 0 }
   let wand1 := zapWand wand0
   let wandRecharged := rechargeWand (wand1.getD wand0) ChargeBuc.Blessed 8 false false 100 1 1
-  IO.println s!"[Artifact] Excalibur damage vs demon: {excalDmg}"
-  IO.println s!"[Artifact] Vorpal Blade decapitation strike -> Defender HP: {vorpalResult.hp}, Dead: {vorpalResult.isDead}"
   -- 21. Class Quest Branch & Nemesis demonstration
   let questHero : HeroQuestEligibility := { experienceLevel := 14, alignmentRecord := 25, isHostileToLeader := false }
   let q0 : QuestState := { progress := QuestProgress.Unassigned, artifactLocation := ArtifactLocation.HeldByNemesis, nemesisHp := 120 }

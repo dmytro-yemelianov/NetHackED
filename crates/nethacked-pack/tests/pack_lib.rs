@@ -236,7 +236,13 @@ gen_flags = {flags}
                         world.genocide_by_name("dire jackal");
                     }
                     "class" => {
-                        world.genocide_class('d');
+                        let dogs = rules
+                            .monsters
+                            .iter()
+                            .filter(|d| d.glyph == 'd' && d.gen_flags.iter().any(|f| f == "geno"));
+                        for dog in dogs {
+                            world.genocide_by_name(&dog.name);
+                        }
                     }
                     _ => {}
                 }

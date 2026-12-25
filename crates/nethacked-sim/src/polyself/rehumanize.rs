@@ -10,6 +10,7 @@ use nethacked_i18n::{grammar::otense, Messages, SelfTouch};
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
 use crate::mdeath::sticks;
+use crate::mkobj::species::Mndx;
 use crate::sight::UTrapType;
 use crate::trap::parts::Part;
 use crate::wear::STRANGLE_TURNS;
@@ -53,7 +54,7 @@ impl SimulationWorld {
         self.encumber_msg(events);
         // not modelled: mon_nam(u.usteed), "You and <steed> return gently to the
         // <surface>." of one who flew (M7c)
-        // not modelled: retouch_equipment(2) (M7b)
+        self.retouch_equipment(2, events);
         if self.worn.uarmg.is_none() {
             self.selftouch(SelfTouch::NoLongerResistant, events);
         }
@@ -156,16 +157,24 @@ impl SimulationWorld {
         {
             self.spoteffects_here(true, events);
         }
+        self.see_monsters(events);
     }
 
     /// C `ugenocided()`: the hero's role or her race is genocided.
     // C: polyself.c ugenocided
     pub(crate) fn ugenocided(&self) -> bool {
+        let own = self.own_kinds().into_iter().flatten();
+        own.into_iter().any(|m| self.is_genod(m))
+    }
+
+    /// C `gu.urole.mnum` and `gu.urace.mnum`: the hero's role and her race as
+    /// species.
+    pub(crate) fn own_kinds(&self) -> [Option<Mndx>; 2] {
         let race = race_stats(self.hero_race).noun;
         let race = self.ruleset.monster(race).and_then(|d| d.id);
         let race = race.map(|id| usize::from(id.0));
         let role = self.role_id.map(|_| self.hero.umonster);
-        [role, race].into_iter().flatten().any(|m| self.is_genod(m))
+        [role, race]
     }
 
     /// C `uunstick`: she no longer holds the monster she held.

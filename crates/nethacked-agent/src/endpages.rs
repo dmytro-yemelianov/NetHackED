@@ -200,32 +200,6 @@ pub(crate) fn vanquished_page(w: &SimulationWorld) -> Vec<String> {
     out
 }
 
-/// The genocided species, as C lists them (`num_gone`, then by level).
-pub(crate) fn genocided(w: &SimulationWorld) -> Vec<String> {
-    let mut list: Vec<(String, u32)> = w.genocided_names().into_iter().map(|n| (n, 0)).collect();
-    by_level(w, &mut list);
-    list.into_iter().map(|(name, _)| name).collect()
-}
-
-// C: insight.c list_genocided (no extinctions: the sim keeps no birth counts)
-pub(crate) fn genocided_page(w: &SimulationWorld) -> Vec<String> {
-    let loc = w.locale;
-    let list = genocided(w);
-    let mut out = vec![Messages::genocided_title(loc).to_string(), String::new()];
-    for name in &list {
-        let shown = t_monster(name, loc);
-        let plural = if loc == Locale::En {
-            makeplural(&shown)
-        } else {
-            shown
-        };
-        out.push(format!(" {plural}"));
-    }
-    let n = i64::try_from(list.len()).unwrap_or(0);
-    out.extend([String::new(), Messages::genocided_total(n, loc)]);
-    out
-}
-
 // C: insight.c show_conduct (final; only the conducts the sim tracks)
 pub(crate) fn conduct_page(w: &SimulationWorld) -> Vec<String> {
     let loc = w.locale;

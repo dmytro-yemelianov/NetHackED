@@ -60,8 +60,8 @@ pub(crate) fn throwing_weapon(obj: &WeaponObj) -> bool {
 
 impl SimulationWorld {
     /// Throw `obj` (out of the inventory) along `shot`, or into the engulfer
-    /// the hero is inside. Not modelled: a steed's potion, shade_miss, light sources
-    /// (M7).
+    /// the hero is inside. Not modelled: a steed's potion and
+    /// shade_miss (M7c).
     // C: dothrow.c throwit
     pub(crate) fn throwit(
         &mut self,
@@ -84,12 +84,11 @@ impl SimulationWorld {
         }
         self.little_stamina(&wobj, shot, events);
         self.mark_thrown(obj, shot);
-        shot.returning = tethered || wobj.otyp == Some(K::BOOMERANG);
+        shot.returning = self.auto_return(obj, wep_mask);
         let mut mon = None;
         if let Some(m) = self.engulfer() {
             self.thrown_inside(obj, m, shot);
             mon = Some(m);
-            shot.returning = tethered;
         } else if shot.dz != 0 {
             self.throw_vertical(obj, wep_mask, twoweap, impaired, shot, events);
             return;
@@ -147,6 +146,7 @@ impl SimulationWorld {
         let Some(m) = mon.filter(|_| shot.thrown.is_some()) else {
             return;
         };
+        self.snuff_candle(obj, events);
         let inside = self.plight.uswallow && !shot.returning;
         self.attack.thrownobj = inside.then_some(obj);
         if self.thitmonst(m, obj, shot, events) {
@@ -236,6 +236,17 @@ impl SimulationWorld {
         }
     }
 
+    /// C `AutoReturn(o, wmsk)`: the wielded aklys, a Valkyrie's wielded
+    /// Mjollnir (whose strength the caller checks) and any boomerang.
+    // C: dothrow.c AutoReturn
+    pub(super) fn auto_return(&self, obj: ItemId, wmsk: WornMask) -> bool {
+        let otyp = self.otyp(obj);
+        let mjollnir = self.is_art(Some(obj), "ART_MJOLLNIR")
+            && self.role_is(nethacked_data::RoleId::Valkyrie);
+        (wmsk.intersects(WornMask::W_WEP) && (otyp == Some(K::AKLYS) || mjollnir))
+            || otyp == Some(K::BOOMERANG)
+    }
+
     /// Up or down (dothrow.c throwit): a returning missile comes back
     /// from the ceiling, anything else goes up and falls, or hits the floor.
     fn throw_vertical(
@@ -289,6 +300,7 @@ impl SimulationWorld {
         let mut draw = self.flight_draw(obj, tethered, events);
         let met = self.bhit_walk(obj, shot, range, &mut draw, events);
         draw.end(events);
+        self.transient_light_cleanup(events);
         met
     }
 
@@ -316,6 +328,7 @@ impl SimulationWorld {
                 shot.thrown = None; // alert shk caught it
                 return Some(m);
             }
+            self.shines_in_flight(obj, next, events);
             if self.bars_stop(obj, shot, events) {
                 break;
             }
@@ -338,6 +351,14 @@ impl SimulationWorld {
             range = self.ball_range(obj, shot, range, events);
         }
         None
+    }
+
+    /// `bhit`: a lit object lights the squares it passes.
+    // C: part of `bhit` (zap.c)
+    pub(super) fn shines_in_flight(&mut self, obj: ItemId, at: Coord, events: &mut Vec<GameEvent>) {
+        if self.arena.items[obj].obj.lamplit && !self.blind() {
+            self.show_transient_light(Some(obj), at, events);
+        }
     }
 
     /// `throwit`: the missile returns to her hand (`caught`), or fails to.
@@ -399,6 +420,18 @@ impl SimulationWorld {
             self.container_impact_dmg(obj, self.hero_coord(), events);
             self.impact_disturbs_zombies(obj, true);
         }
+        self.missile_rests(obj, at, (shot.dx, shot.dy), events);
+    }
+
+    /// The end of `throwit`: the missile lies on the square `at`.
+    // C: dothrow.c throwit
+    fn missile_rests(
+        &mut self,
+        obj: ItemId,
+        at: Coord,
+        dir: (isize, isize),
+        events: &mut Vec<GameEvent>,
+    ) {
         let own_ball = self.worn.uball == Some(obj);
         let shops = self.hero_rooms.ushops[0] != 0 || self.arena.items[obj].obj.unpaid;
         if shops && !own_ball {
@@ -406,8 +439,9 @@ impl SimulationWorld {
         }
         self.stackobj(obj, events);
         if own_ball {
-            self.drop_ball(at, (shot.dx, shot.dy), events);
+            self.drop_ball(at, dir, events);
         }
+        self.vision.full_recalc |= self.obj_sheds_light(obj);
     }
 
     /// A wielded missile returns to the hand it left (dothrow.c:1718-1727).
@@ -438,6 +472,9 @@ impl SimulationWorld {
         let line = Messages::missed_catch(name.obj(), name.whose(), hits, lev, self.locale);
         say(events, &line);
         if hits {
+            if self.oartifact(obj).is_some() {
+                self.artifact_hit(None, self.player_id, obj, &mut dmg, 0, events);
+            }
             if self.half_physical_damage() {
                 dmg = (dmg + 1) / 2;
             }

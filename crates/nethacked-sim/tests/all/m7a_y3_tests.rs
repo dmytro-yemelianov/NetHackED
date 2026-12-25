@@ -266,7 +266,8 @@ fn cone_at_herself(skill: SkillLevel, orb: bool) -> u32 {
     skills.insert(Skill::AttackSpell, skill);
     knows(&mut w, K::SPE_CONE_OF_COLD, 4);
     if orb {
-        carry_spe(&mut w, K::ART_ORB_OF_FATE, Buc::Uncursed, 0);
+        let orb = carry_spe(&mut w, K::ART_ORB_OF_FATE, Buc::Uncursed, 0);
+        w.addinv(orb, &mut Vec::new());
         assert!(w.half_physical_damage());
     }
     let skilled = skill == SkillLevel::Skilled;

@@ -12,7 +12,7 @@ use crate::mtravel::is_pit;
 use crate::props::effects::dist2;
 use crate::throw::closed_door;
 use crate::trap::pits::is_hole;
-use crate::uhitm::Hmon;
+use crate::uhitm::{Blow, Hmon};
 use crate::vault::typ::{is_obstructed, typ_of, POOL};
 use crate::world::{say, SimulationWorld};
 
@@ -338,10 +338,11 @@ impl SimulationWorld {
             return;
         };
         let dieroll = self.rnd(20) as i32;
-        let target = self.weapon_target(&self.arena.actors[victim]);
+        let target = self.weapon_target(victim);
         let tmp = -2 + self.luck() + self.find_mac(victim);
         if tmp + self.omon_adj(victim, &wobj, &target, true) >= dieroll {
-            self.hmon_object(victim, &wobj, &target, Hmon::Dragged, events);
+            let blow = Blow::of_object(Hmon::Dragged, dieroll);
+            self.hmon(victim, Some(&wobj), blow, events);
         } else {
             let name = self.obj_name_observe(wobj.id);
             let who = self.hit_target(victim);

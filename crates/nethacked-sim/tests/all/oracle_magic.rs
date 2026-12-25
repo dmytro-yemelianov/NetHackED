@@ -6,7 +6,8 @@
 //! `differs <kind>` (before any stub: a finding), then the command, from 0.
 //!
 //! A port that changes a row writes the tables anew:
-//! `BLESS_MAGIC_REPLAYS=1 cargo test -p nethacked-sim --test all oracle_magic`
+//! `BLESS_MAGIC_REPLAYS=1 cargo test -p nethacked-sim --test all oracle_magic`.
+//! `SHOW_MAGIC_REPLAY=<trace>,<trace>` prints what stops those traces instead.
 
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -231,10 +232,14 @@ fn replay(name: &str) -> String {
     if let Some(row) = choice_row(&parsed) {
         return row;
     }
-    outcome(&replay_turns_from(&parsed, |w| {
+    let replayed = replay_turns_from(&parsed, |w| {
         before_the_log(name, w);
         written_type(name, &trace, w);
-    }))
+    });
+    if std::env::var_os("SHOW_MAGIC_REPLAY").is_some() {
+        println!("{name}: {:#?}", replayed.difference);
+    }
+    outcome(&replayed)
 }
 
 /// The row of each trace, by card.
@@ -259,6 +264,12 @@ fn replay_all(names: &[String]) -> BTreeMap<&'static str, BTreeMap<String, Strin
 
 #[test]
 fn every_magic_trace_replays_up_to_the_stub_its_table_names() {
+    if let Ok(names) = std::env::var("SHOW_MAGIC_REPLAY") {
+        for name in names.split(',') {
+            println!("{name}: {}", replay(name));
+        }
+        return;
+    }
     let names = magic_traces();
     assert!(!names.is_empty(), "no trace with the @magic fields");
     let bless = std::env::var_os("BLESS_MAGIC_REPLAYS").is_some();

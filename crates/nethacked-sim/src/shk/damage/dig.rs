@@ -116,8 +116,8 @@ impl SimulationWorld {
             {
                 continue;
             }
-            self.setnotworn(obj);
-            self.freeinv(obj);
+            self.setnotworn_said(obj, events);
+            self.freeinv(obj, events);
             self.subfrombill(obj, shkp, events);
             self.add_to_minv(shkp, obj, events); // may free obj
         }

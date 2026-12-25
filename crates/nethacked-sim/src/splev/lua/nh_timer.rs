@@ -20,9 +20,7 @@ pub(super) const NH: HostFns = &[
     ("start_timer_at", nhl_timer_start_at),
 ];
 
-/// The timer a file names, in the order of C's `enum timeout_types` (timeout.h). `None` for one
-/// the engine has no timer of: no object has it, and it is not started.
-// not modelled: the timers burn_object, hatch_egg, fig_transform and shrink_glob (M7)
+/// The timer a file names, in the order of C's `enum timeout_types` (timeout.h).
 // C: nhlua.c nhl_get_timertype
 pub(super) fn nhl_get_timertype(
     lua: &State,
@@ -51,6 +49,10 @@ pub(super) fn nhl_get_timertype(
         1 => Some(ObjectTimerKind::RotCorpse),
         2 => Some(ObjectTimerKind::ReviveMonster),
         3 => Some(ObjectTimerKind::ZombifyMon),
+        4 => Some(ObjectTimerKind::BurnObject),
+        5 => Some(ObjectTimerKind::HatchEgg),
+        6 => Some(ObjectTimerKind::FigTransform),
+        7 => Some(ObjectTimerKind::ShrinkGlob),
         8 => Some(ObjectTimerKind::MeltIceAway),
         _ => None,
     })

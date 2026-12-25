@@ -250,25 +250,6 @@ pub struct Pantheon {
     pub chaotic: Deity,
 }
 
-/// Canonical NetHack signature named artifacts.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum ArtifactKind {
-    Excalibur,
-    VorpalBlade,
-    Mjollnir,
-    Magicbane,
-    EyeOfTheAethiopica,
-    TheOrbOfFate,
-    TheHeartOfAhriman,
-    TheMagicMirrorOfMerlin,
-    TheEyesOfTheOverworld,
-    TheMasterKeyOfThievery,
-    TheTsurugiOfMuramasa,
-    ThePlatinumYendorianExpressCard,
-    TheStaffOfAesculapius,
-    TheOrbOfDetection,
-}
-
 /// Wand charge state tracking current charges and number of recharges.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct WandCharges {

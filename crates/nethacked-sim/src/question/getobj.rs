@@ -36,7 +36,11 @@ impl SimulationWorld {
     pub(crate) fn getobj_question(&self, q: &Getobj) -> String {
         let mut pack = self.invent();
         pack.retain(|&o| (q.ok)(self, o) == GetobjOk::Suggest);
-        let letters: Vec<char> = pack.iter().map(|&o| self.inv_letter(o)).collect();
+        // C's gold is the first of the pack
+        let gold = q.gold == GetobjOk::Suggest && self.player_gold > 0;
+        let letters: Vec<char> = (gold.then_some('$').into_iter())
+            .chain(pack.iter().map(|&o| self.inv_letter(o)))
+            .collect();
         let letters = match letters.len() {
             0..=5 => letters.iter().collect(),
             _ => crate::compactify(&letters),

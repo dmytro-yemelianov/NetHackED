@@ -108,7 +108,8 @@ impl SimulationWorld {
                 self.destroy_items(self.player_id, DamageType::Fire, orig_dam, events);
             }
             if self.rn2(3) == 0 {
-                // not modelled: ignite_items(invent) (M7)
+                let invent = self.invent();
+                self.ignite_items(&invent, events);
             }
         }
         dam

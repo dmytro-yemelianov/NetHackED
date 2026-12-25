@@ -431,7 +431,8 @@ fn healing_persists_through_a_later_melee_hit() {
     sim.arena.actors.get_mut(pid).unwrap().hp = 100;
     quaff_healing(&mut sim);
     let healed = hero_hp(&sim);
-    assert_eq!(healed, 110, "potion of healing restores 10 HP");
+    // C: potion.c peffect_healing, 8 + d(4, 4) of an uncursed one
+    assert!((112..=124).contains(&healed), "{healed}");
     let jackal = spawn(&mut sim, MonsterSpeciesId::JACKAL, east(1));
     let dmg = wait_for_melee_hit(&mut sim, jackal, east(1));
     assert_eq!(hero_hp(&sim), healed - dmg);

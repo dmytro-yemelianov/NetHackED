@@ -373,7 +373,7 @@ impl SimulationWorld {
         if mask != 0 {
             match mask & WornMask::W_RING.bits() != 0 {
                 true => self.ring_gone(obj, events),
-                false => self.setnotworn(obj),
+                false => self.setnotworn_said(obj, events),
             }
         }
         if self.attack.current_wand == Some(obj) {

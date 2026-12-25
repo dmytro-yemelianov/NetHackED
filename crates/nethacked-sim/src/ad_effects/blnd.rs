@@ -93,12 +93,12 @@ impl SimulationWorld {
         let blinder = |a: &&nethacked_types::Attack| {
             a.ad == DamageType::Blind && matches!(a.at, AttackType::Explode | AttackType::Gaze)
         };
-        // not modelled: resists_blnd_by_arti, Sunsword (M7)
         m.mblinded > 0
             || !m.mcansee
             || !haseyes(ptr)
             || m.msleeping
             || ptr.attacks.iter().any(|a| blinder(&a))
+            || self.resists_blnd_by_arti(mon) // Sunsword
     }
 
     /// C `can_blnd(magr, &gy.youmonst, aatyp, NULL)`: whether the attack
@@ -134,7 +134,7 @@ impl SimulationWorld {
     // C: mondata.c resists_blnd
     pub(crate) fn resists_blnd_hero(&self) -> bool {
         // not modelled: a form with a blinding explosion or gaze (polymorph,
-        // M7), Sunsword and other artifacts (resists_blnd_by_arti, M7)
-        self.blind() || self.unaware()
+        // M7)
+        self.blind() || self.unaware() || self.resists_blnd_by_arti(self.player_id)
     }
 }

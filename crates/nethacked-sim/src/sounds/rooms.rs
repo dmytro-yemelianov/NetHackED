@@ -136,7 +136,7 @@ impl SimulationWorld {
     /// C `get_iter_mons(temple_priest_sound)`: one of `temple_msg`, drawn until it fits: a
     /// speechless priest gives none of the spoken ones (`*`), and a sacrifice (`#`) is not
     /// heard while the priest or the altar is in sight; fifty tries.
-    // not modelled: halu_gname's random god of a hallucination (M7)
+    // not modelled: halu_gname's random god of a hallucination (display RNG, M8)
     // C: sounds.c temple_priest_sound
     pub(super) fn temple_priest_sound(&mut self, events: &mut Vec<GameEvent>) -> bool {
         let Some(mon) = self.get_iter_mons(Self::temple_priest) else {

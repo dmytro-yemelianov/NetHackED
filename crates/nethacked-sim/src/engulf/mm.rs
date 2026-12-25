@@ -1,7 +1,7 @@
 //! A monster engulfs or gazes at another (C mhitm.c `gulpmm`, `gazemm`).
 
 use nethacked_arena::{ActorId, MApType};
-use nethacked_data::mondata::perceives;
+use nethacked_data::mondata::{flaming, perceives};
 use nethacked_data::MonsterSpeciesId as Pm;
 use nethacked_i18n::monnam::{x_monnam, Article, MonsterView};
 use nethacked_i18n::monnam::{SUPPRESS_INVISIBLE, SUPPRESS_IT, SUPPRESS_NAME};
@@ -18,7 +18,7 @@ use crate::world::{say, SimulationWorld};
 impl SimulationWorld {
     /// C `gulpmm(magr, mdef, mattk)`: `magr` takes `mdef` in on `mdef`'s
     /// square; it hurts it there, then lets it out or keeps the square.
-    // not modelled: snuff_lit of mdef's lit objects (M7); newsym (display)
+    // not modelled: newsym (display, M8)
     // C: mhitm.c gulpmm
     pub fn gulpmm(
         &mut self,
@@ -35,6 +35,7 @@ impl SimulationWorld {
             let (a, d) = (self.monster_view(magr), self.monster_view(mdef));
             say(events, &Messages::engulfs_mon(&a, &d, how, self.locale));
         }
+        self.gulp_snuffs_lights(magr, mdef, events);
         if self.is_vampshifter(mdef) {
             let cham = self.cham_of(mdef);
             if self.newcham(mdef, cham, NO_NC_FLAGS, true, events) {
@@ -77,6 +78,16 @@ impl SimulationWorld {
             self.place_monster(magr, a);
         }
         status
+    }
+
+    /// C `gulpmm`: the lights of `mdef` go out, but not in a flaming engulfer.
+    // C: part of mhitm.c gulpmm
+    fn gulp_snuffs_lights(&mut self, magr: ActorId, mdef: ActorId, events: &mut Vec<GameEvent>) {
+        if !self.mdat(magr).is_some_and(flaming) {
+            for obj in self.minvent(mdef) {
+                self.snuff_lit(obj, events);
+            }
+        }
     }
 
     /// C `gulpmm`'s vampire that changed back as it was taken in.

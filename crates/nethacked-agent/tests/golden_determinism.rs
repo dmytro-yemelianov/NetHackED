@@ -134,6 +134,8 @@
 //! And once more for the draws of C's `vary_init_attr`, two for each attribute,
 //! between `init_attr` and `u_init_carry_attr_boost`: without them all values
 //! of the step before pass, whatever else that step changed.
+//! The roles met the rest of M7b on 2026-12-25: with these three groups of draws
+//! taken out of the merge, all 16 values of the rest pass.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -232,11 +234,24 @@ const DIRS: [Direction; 8] = [
 // current engraving?" (engrave.c doengrave), and the tactical bot does not write on a square that
 // reads Elbereth. The two repairs together give these values; with Y3's test back, Y4's own pass
 // (2_010_981_335_699_134_668, 18_006_429_631_658_331_365 and the old seeds 3 and 4).
+// M7b L1: seed 2 moves with the `exercise(A_WIS, FALSE)` of peffect_oil (potion.c:1293), which a
+// quaffed potion of oil draws; with that one call taken out the old value passes.
+// M7b D2: all four move with C's peffects (potion.c), above all healing. Game by game against the
+// commit before: 21 of the 144 differ, each after a potion of D2's was drunk (first healing 8,
+// extra healing 9, sickness 2, oil 1, blindness 1); none differs of the 115 which drank none and
+// read no scroll.
+// M7b D1: seeds 3 and 4 move with C's detection (detect.c). Against D2's commit 2 of the 144 games
+// differ, one after a potion of monster detection, one after one of object detection; none differs
+// of the 142 that detected nothing.
+// Both together (light and scrolls): seeds 1, 3 and 4 have the values of D1; seed 2 has L1's draw on
+// top of D2's potions, and with that one call taken out D2's 2_772_385_965_861_657_807 passes.
+// M7b E2: seeds 1 and 2 move with `hatch_egg` (timeout.c): an egg whose timer runs out hatches.
+// With that function returning at once the old values pass.
 const EXPECTED_RUNS: [u64; 4] = [
-    8_416_036_007_211_203_458,
-    14_867_847_847_055_416_222,
-    13_824_563_902_289_356_878,
-    9_084_730_360_595_885_109,
+    508_972_920_829_744_929,
+    14_339_749_232_467_737_944,
+    13_167_661_826_974_223_126,
+    2_112_468_904_488_551_272,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -262,16 +277,18 @@ const EXPECTED_RUNS: [u64; 4] = [
 // move none.
 // M6a Y2: seeds 1 and 2 move with the iron bars a monster may not pass (mon.c:2225 mfndpos): ordinary
 // levels have them (mklev.c:784). Taking the test out restores the old values.
+// M7b A1: six move with the place of `AttackLanded` in the step: it is pushed where C deals the damage
+// (`hmon_hitmon`, uhitm.c), before the pet's yelp. With the events of a step sorted, all are the old.
 const EXPECTED_LOGS: [u64; 9] = [
     17_366_065_504_817_511_739,
-    5_919_853_882_893_028_103,
-    13_151_988_545_022_491_660,
-    16_808_308_911_953_701_075,
+    927_220_254_532_349_711,
+    15_003_084_052_294_243_724,
+    11_586_492_850_141_718_931,
     13_019_126_273_657_662_386,
     13_326_466_896_514_377_009,
     11_472_632_018_158_575_457,
     13_023_278_245_593_762_634,
-    10_238_123_754_374_797_744,
+    3_136_262_561_173_841_144,
 ];
 
 #[test]
@@ -393,10 +410,12 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // M7a C1: the Valkyrie's and the Rogue's move with the genetic engineer, whose touch goes on
 // into `polyself` (mhitm.c:1136); the Rogue's also with the werejackal and the wererat, whose
 // lycanthropy draws `rn2(80)` each turn (allmain.c:328). Without the two, the old values pass.
+// M7b A1: all three move with the place of `AttackLanded` in the step: it is pushed where C deals the damage
+// (`hmon_hitmon`, uhitm.c), before the pet's yelp. With the events of a step sorted, all are the old.
 const EXPECTED_COMBAT: [u64; 3] = [
-    7_806_074_064_588_812_038,
-    1_685_149_326_646_211_861,
-    7_535_474_349_352_716_554,
+    3_072_585_399_164_221_051,
+    15_479_937_881_685_016_927,
+    16_791_381_320_123_596_810,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

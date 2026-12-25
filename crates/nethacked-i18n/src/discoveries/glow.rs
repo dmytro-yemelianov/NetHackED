@@ -42,6 +42,7 @@ pub enum GlowColor {
     Black,
     LightBlue,
     Amber,
+    Purple,
 }
 
 impl GlowColor {
@@ -52,11 +53,13 @@ impl GlowColor {
             (Locale::En, Self::Black) => "black",
             (Locale::En, Self::LightBlue) => "light blue",
             (Locale::En, Self::Amber) => "amber",
+            (Locale::En, Self::Purple) => "purple",
             (Locale::Uk, Self::Blue) => "синім",
             (Locale::Uk, Self::White) => "білим",
             (Locale::Uk, Self::Black) => "чорним",
             (Locale::Uk, Self::LightBlue) => "блакитним",
             (Locale::Uk, Self::Amber) => "бурштиновим",
+            (Locale::Uk, Self::Purple) => "пурпуровим",
         }
     }
 }
@@ -107,21 +110,21 @@ impl Messages {
     }
 
     /// C `chwepon` (wield.c) without a weapon in hand.
-    pub fn your_hands_twitch(itch: bool, locale: Locale) -> &'static str {
+    pub fn your_hands_twitch(hands: &str, itch: bool, locale: Locale) -> String {
         match (locale, itch) {
-            (Locale::En, true) => "Your hands itch.",
-            (Locale::En, false) => "Your hands twitch.",
-            (Locale::Uk, true) => "Ваші руки сверблять.",
-            (Locale::Uk, false) => "Ваші руки посмикуються.",
+            (Locale::En, true) => format!("Your {hands} itch."),
+            (Locale::En, false) => format!("Your {hands} twitch."),
+            (Locale::Uk, true) => "Ваші руки сверблять.".into(),
+            (Locale::Uk, false) => "Ваші руки посмикуються.".into(),
         }
     }
 
     /// C `chwepon` (wield.c): a blind hero frees a cursed tin opener.
     /// C says "right" of a left-handed hero too (wield.c:934).
-    pub fn your_right_hand_tingles(locale: Locale) -> &'static str {
+    pub fn your_right_hand_tingles(hand: &str, locale: Locale) -> String {
         match locale {
-            Locale::En => "Your right hand tingles.",
-            Locale::Uk => "Ваша права рука поколює.",
+            Locale::En => format!("Your right {hand} tingles."),
+            Locale::Uk => "Ваша права рука поколює.".into(),
         }
     }
 

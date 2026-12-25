@@ -96,7 +96,7 @@ impl SimulationWorld {
         if self.is_unpaid(otmp) {
             self.subfrombill_ushops(otmp, events);
         }
-        self.freeinv(otmp);
+        self.freeinv(otmp, events);
         let buf = self.doname_observe(otmp);
         events.push(GameEvent::ItemStolen {
             actor: mtmp,
@@ -114,8 +114,7 @@ impl SimulationWorld {
 
     /// C `maybe_absorb_item(mon, obj, ochance, achance)`: a mimic poked with
     /// `obj` may keep it (`ochance`, `achance` percent for an artifact).
-    // not modelled: touch_artifact, an artifact the
-    // mimic cannot touch (M7); body_part(HAND) of a polymorphed hero (M7)
+    // not modelled: body_part(HAND) of a polymorphed hero (M7)
     // C: steal.c maybe_absorb_item
     pub fn maybe_absorb_item(
         &mut self,
@@ -127,6 +126,7 @@ impl SimulationWorld {
         if self.arena.items[obj].class == ItemClass::Rock
             || self.is_bc(obj)
             || self.obj_resists(obj, 100 - ochance, 100 - achance)
+            || !self.mon_may_touch(obj, mon)
         {
             return;
         }
@@ -148,7 +148,7 @@ impl SimulationWorld {
                 Messages::pulled_from_your(&yname, &are, self.bimanual(Some(obj)), loc)
             };
             say(events, &line);
-            self.freeinv(obj);
+            self.freeinv(obj, events);
             self.encumber_msg(events);
         } else if self.canspotmon(&self.arena.actors[mon]) {
             // not carried; presumably thrown or kicked

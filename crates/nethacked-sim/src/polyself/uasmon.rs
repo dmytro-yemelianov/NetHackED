@@ -180,13 +180,21 @@ impl SimulationWorld {
         matches!(self.form_id(), Some(M::VAMPIRE | M::VAMPIRE_LEADER))
     }
 
+    /// C `context.warntype.obj | context.warntype.polyd`.
+    pub(crate) fn warned_kinds(&self) -> u32 {
+        let polyd = match self.warned_polyd() {
+            true => nethacked_data::mflags::M2_HUMAN | nethacked_data::mflags::M2_ELF,
+            false => 0,
+        };
+        self.moveloop.glow.warntype_obj as u32 | polyd
+    }
+
     /// C `u.umonnum` as a species.
     fn form_id(&self) -> Option<M> {
         self.youmonst_data()?.id
     }
 
     /// C `MATCH_WARN_OF_MON(mon)`: `mon` is of a kind the hero is warned of.
-    // not modelled: context.warntype.obj, an artifact's warning (M7b)
     // C: display.h MATCH_WARN_OF_MON
     pub(crate) fn match_warn_of_mon(&self, mon: &ActorRecord) -> bool {
         if !self.h_or_e(Prop::WarnOfMon) {
@@ -195,7 +203,9 @@ impl SimulationWorld {
         let Some(ptr) = self.ruleset.monster_for_actor(mon) else {
             return false;
         };
-        (self.warned_polyd() && (is_human(ptr) || is_elf(ptr)))
+        let by_artifact = ptr.flags2 & self.moveloop.glow.warntype_obj as u32 != 0;
+        by_artifact
+            || (self.warned_polyd() && (is_human(ptr) || is_elf(ptr)))
             || self.warned_species().is_some_and(|s| ptr.id == Some(s))
     }
 }

@@ -12,9 +12,7 @@ use nethacked_sim::{is_fake_amulet, is_real_amulet, EndHow, GameEnd, Killer, Sim
 use nethacked_types::{Alignment, Locale};
 
 use crate::command::{refuse, Answer, EndSummary, Plan, Prompt, PromptKind, Reply};
-use crate::endpages::{
-    attributes_page, conduct_page, genocided, genocided_page, overview_page, vanquished_page,
-};
+use crate::endpages::{attributes_page, conduct_page, overview_page, vanquished_page};
 use crate::getobj::Answers;
 use crate::messages::step_messages;
 use crate::rip::{death_text, dnum, end_window, hero_name, is_female};
@@ -133,7 +131,12 @@ impl AgentSession {
         for q in self.questions(&end) {
             let c = match answers.take() {
                 None => {
-                    let text = Messages::disclose_question(q.key, loc);
+                    let w = self.world();
+                    let gone = (w.num_genocides() > 0, w.num_extinct() > 0);
+                    let text = match q.key {
+                        'g' => Messages::genocided_question(gone.0, gone.1, loc),
+                        key => Messages::disclose_question(key, loc),
+                    };
                     return Err(yes_no("yn_function:disclose", text, q.choices));
                 }
                 Some(Answer::YesNo(c))
@@ -185,10 +188,10 @@ impl AgentSession {
             let choices = if vanquished.len() > 1 { "ynaq" } else { "ynq" };
             out.push(q('v', choices, vanquished_page(w)));
         }
-        let gone = genocided(w).len();
+        let gone = w.num_genocides() + w.num_extinct();
         if gone > 0 {
             let choices = if gone > 1 { "ynaq" } else { "ynq" };
-            out.push(q('g', choices, genocided_page(w)));
+            out.push(q('g', choices, w.genocided_page(true)));
         }
         out.push(q('c', "ynq", conduct_page(w)));
         let overview = overview_page(self.world_mut(), end);

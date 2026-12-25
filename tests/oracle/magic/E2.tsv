@@ -1,74 +1,74 @@
-tn-barehand	differs Draw	0
-tn-blessed-1	differs Draw	0
-tn-blessed-2	differs Draw	0
-tn-blessed-3	differs Draw	0
-tn-blessed-4	differs Draw	0
-tn-cockatrice-meat	differs Draw	0
-tn-cursed-safe	differs Draw	0
-tn-discard	differs Draw	0
-tn-egg-eat	differs Message	0
+tn-barehand	whole	9
+tn-blessed-1	whole	4
+tn-blessed-2	whole	4
+tn-blessed-3	whole	4
+tn-blessed-4	whole	4
+tn-cockatrice-meat	whole	1
+tn-cursed-safe	whole	9
+tn-discard	whole	9
+tn-egg-eat	whole	4
 tn-egg-laid	whole	4
-tn-egg-laid-hatch	stub hatch_egg	4
-tn-egg-stale	differs Draw	0
-tn-empty	differs Draw	0
-tn-empty-hallu	differs Draw	0
-tn-glib	differs Message	0
-tn-hatch-dragon	stub hatch_egg	2
-tn-hatch-floor	stub hatch_egg	5
-tn-hatch-genocided	stub hatch_egg	2
-tn-hatch-her	stub hatch_egg	2
-tn-hatch-pack-1	stub hatch_egg	2
-tn-hatch-pack-2	stub hatch_egg	2
-tn-hatch-pack-3	stub hatch_egg	2
-tn-hatch-yours	stub hatch_egg	2
-tn-interrupted	differs Draw	0
-tn-kit	differs Draw	0
-tn-kit-blessed-rotten	differs Draw	0
-tn-kit-cursed-rotten	differs Draw	0
-tn-kit-empty	differs Draw	0
-tn-kit-floor	differs Draw	0
-tn-kit-petrify	differs Draw	0
-tn-kit-rider	differs Draw	0
-tn-made-boiled	differs Draw	0
-tn-made-broiled	differs Draw	0
-tn-made-candied	differs Draw	0
-tn-made-deep-fried	differs Draw	0
-tn-made-dried	differs Draw	0
-tn-made-french-fried	differs Draw	0
-tn-made-homemade	differs Draw	0
-tn-made-pickled	differs Draw	0
-tn-made-pureed	differs Draw	0
-tn-made-rotten	differs Draw	0
-tn-made-sauteed	differs Draw	0
-tn-made-smoked	differs Draw	0
-tn-made-soup	differs Draw	0
-tn-made-stir-fried	differs Draw	0
-tn-made-szechuan	differs Draw	0
-tn-metal	differs Draw	0
-tn-metal-spinach	differs Draw	0
-tn-nohands	differs Message	0
-tn-opener-blessed-1	differs Draw	1
-tn-opener-blessed-2	differs Draw	1
-tn-opener-cursed-1	differs Draw	1
-tn-opener-cursed-2	differs Draw	1
-tn-opener-uncursed-1	differs Draw	1
-tn-opener-uncursed-2	differs Draw	1
-tn-spinach-blessed	differs Draw	0
-tn-spinach-cursed	differs Draw	0
-tn-spinach-female	differs Draw	1
-tn-spinach-hallu	differs Draw	0
-tn-spinach-uncursed	differs Draw	0
-tn-trapped-1	differs Draw	0
-tn-trapped-2	differs Draw	0
-tn-trapped-3	differs Draw	0
-tn-vomiting-1	differs Draw	0
-tn-vomiting-2	differs Draw	0
-tn-vomiting-3	differs Draw	0
-tn-vomiting-acid	differs Message	0
-tn-vomiting-cantvomit	differs Draw	0
-tn-vomiting-faint	differs Draw	0
-tn-vomiting-hallu	differs Draw	0
-tn-vomiting-sick	differs Draw	0
-tn-with-dagger	differs Draw	1
-tn-with-mace	differs Draw	1
-tn-with-pickaxe	differs Draw	1
+tn-egg-laid-hatch	whole	15
+tn-egg-stale	whole	3
+tn-empty	whole	9
+tn-empty-hallu	whole	9
+tn-glib	whole	4
+tn-hatch-dragon	whole	12
+tn-hatch-floor	whole	14
+tn-hatch-genocided	whole	12
+tn-hatch-her	whole	12
+tn-hatch-pack-1	whole	12
+tn-hatch-pack-2	whole	12
+tn-hatch-pack-3	whole	12
+tn-hatch-yours	whole	12
+tn-interrupted	whole	17
+tn-kit	whole	3
+tn-kit-blessed-rotten	whole	3
+tn-kit-cursed-rotten	whole	12
+tn-kit-empty	whole	1
+tn-kit-floor	whole	3
+tn-kit-petrify	whole	1
+tn-kit-rider	whole	3
+tn-made-boiled	whole	11
+tn-made-broiled	whole	11
+tn-made-candied	whole	11
+tn-made-deep-fried	whole	11
+tn-made-dried	whole	11
+tn-made-french-fried	whole	11
+tn-made-homemade	whole	11
+tn-made-pickled	whole	11
+tn-made-pureed	whole	11
+tn-made-rotten	whole	11
+tn-made-sauteed	whole	11
+tn-made-smoked	whole	11
+tn-made-soup	whole	11
+tn-made-stir-fried	whole	11
+tn-made-szechuan	whole	11
+tn-metal	whole	4
+tn-metal-spinach	whole	5
+tn-nohands	whole	1
+tn-opener-blessed-1	whole	5
+tn-opener-blessed-2	whole	5
+tn-opener-cursed-1	whole	5
+tn-opener-cursed-2	whole	5
+tn-opener-uncursed-1	differs Message	1
+tn-opener-uncursed-2	whole	5
+tn-spinach-blessed	whole	11
+tn-spinach-cursed	whole	11
+tn-spinach-female	whole	12
+tn-spinach-hallu	whole	11
+tn-spinach-uncursed	whole	11
+tn-trapped-1	whole	9
+tn-trapped-2	whole	9
+tn-trapped-3	whole	9
+tn-vomiting-1	whole	20
+tn-vomiting-2	whole	20
+tn-vomiting-3	whole	20
+tn-vomiting-acid	whole	20
+tn-vomiting-cantvomit	whole	13
+tn-vomiting-faint	whole	20
+tn-vomiting-hallu	whole	20
+tn-vomiting-sick	whole	20
+tn-with-dagger	whole	14
+tn-with-mace	whole	14
+tn-with-pickaxe	whole	14

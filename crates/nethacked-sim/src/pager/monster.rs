@@ -222,7 +222,6 @@ impl SimulationWorld {
 
     /// C `look_at_monster`'s `monbuf`: the ways the hero perceives `mon`,
     /// none when by normal vision alone (pager.c:485-552).
-    // not modelled: the kind of an artifact's `context.warntype` (M7b)
     // C: part of `look_at_monster` (pager.c)
     fn how_seen(&self, mon: ActorId) -> Vec<SeenBy> {
         let mut how = self.howmonseen(&self.arena.actors[mon]);
@@ -247,7 +246,7 @@ impl SimulationWorld {
         if how & MONSEEN_WARNMON != 0 {
             seen.push(match self.hallucination() {
                 true => SeenBy::Paranoid,
-                false => SeenBy::WarnedOf(self.monster_view(mon).name),
+                false => SeenBy::WarnedOf(self.warned_of_whom(mon)),
             });
             how &= !MONSEEN_WARNMON;
         }
@@ -255,5 +254,20 @@ impl SimulationWorld {
             seen.push(SeenBy::Unknown(how)); // C impossible()
         }
         seen
+    }
+
+    /// The kind of monsters that she is warned of when she senses `mon`.
+    // C: part of `look_at_monster` (pager.c)
+    fn warned_of_whom(&self, mon: ActorId) -> String {
+        use nethacked_data::mflags::{M2_DEMON, M2_ELF, M2_HUMAN, M2_ORC};
+        let of = self.mdat(mon).map_or(0, |d| d.flags2 & self.warned_kinds());
+        let kinds = [
+            (M2_HUMAN, "human"),
+            (M2_ELF, "elf"),
+            (M2_ORC, "orc"),
+            (M2_DEMON, "demon"),
+        ];
+        let kind = kinds.into_iter().find(|(m2, _)| of & m2 != 0);
+        kind.map_or_else(|| self.monster_view(mon).name, |(_, who)| who.to_string())
     }
 }

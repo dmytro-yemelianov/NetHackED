@@ -417,7 +417,7 @@ impl SimulationWorld {
         };
         say(events, &Messages::grant_gift(gift, self.locale));
         if gift == ProgressGift::Telepathy && self.blind() {
-            self.newsym_monsters_in_view(); // see_monsters
+            self.see_monsters(events);
         }
         self.god_says(PrayerLine::UseItWisely, events);
     }

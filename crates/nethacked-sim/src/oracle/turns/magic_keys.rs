@@ -4,7 +4,7 @@
 
 use nethacked_arena::DLevel;
 use nethacked_core::{ActionAst, Reply};
-use nethacked_i18n::Messages;
+use nethacked_i18n::{Locale, Messages};
 use nethacked_types::{Direction, ItemClass};
 
 use super::keys::{direction, Command};
@@ -77,7 +77,7 @@ fn wizcast(answers: &[&str], world: &SimulationWorld) -> Command {
 // C: apply.c doapply
 fn applied(answers: &[&str], world: &SimulationWorld) -> Option<Command> {
     if !answers.iter().any(|a| a.starts_with("yn ")) {
-        return Some(not_ported("doapply", "C1"));
+        return Some(Command::Act(ActionAst::Apply(0))); // refused before it asks
     }
     let index = index_of(answers.first(), world)?;
     let item = world.arena.items.get(world.invent()[index])?;
@@ -181,4 +181,25 @@ pub(super) fn to_astral(actual: &mut SimulationWorld) -> Vec<GameEvent> {
     let events = actual.step_player_action(ActionAst::Answer(Reply::Quit));
     actual.dungeon.topology.earth_level = earth;
     events
+}
+
+/// Whether `m` is the prompt of a look about the map, which the engine asks
+/// and which C's trace shows as a message.
+// C: detect.c browse_map
+pub(super) fn browses(m: &str) -> bool {
+    use nethacked_i18n::BrowseGoal as G;
+    let goals = [
+        G::Gold,
+        G::Food,
+        G::Object,
+        G::Monster,
+        G::Trap,
+        G::Location,
+    ];
+    let goals = goals.map(|goal| goal.text(Locale::En));
+    let any = Messages::anything_of_interest(Locale::En);
+    m.strip_prefix("Move cursor to ").is_some_and(|goal| {
+        let mut goals = goals.iter().chain([&any]);
+        goals.any(|known| goal.starts_with(known))
+    })
 }

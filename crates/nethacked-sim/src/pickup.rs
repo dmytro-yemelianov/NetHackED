@@ -218,8 +218,8 @@ impl SimulationWorld {
     }
 
     /// Picks up `count` of `obj` from the floor or the engulfer, 0 for all of
-    /// it. Not modelled: `touch_artifact` (M7b),
-    /// `fix_ghostly_obj` (M8).
+    /// it.
+    // not modelled: `fix_ghostly_obj` (M8)
     // C: pickup.c pickup_object
     pub(crate) fn pickup_object(
         &mut self,
@@ -240,7 +240,7 @@ impl SimulationWorld {
         if self.worn.uchain == Some(obj) {
             return Pickup::Nothing; // do not pick up attached chain
         }
-        if self.worn_by_engulfer(obj, events) {
+        if self.worn_by_engulfer(obj, events) || !self.touch_artifact(obj, events) {
             return Pickup::Nothing;
         }
         if self.fatal_corpse_mistake(obj, events) || self.rider_corpse_revival(obj, false, events) {
@@ -465,9 +465,8 @@ impl SimulationWorld {
     /// time; the answer goes on with it.
     // C: pickup.c out_container
     pub fn lift_out(&mut self, obj: ItemId, container: ItemId, events: &mut Vec<GameEvent>) {
-        // not modelled: touch_artifact (M7)
         self.pickup_encumbrance = 0; // C: use_container
-        if !self.fatal_corpse_mistake(obj, events) {
+        if self.touch_artifact(obj, events) && !self.fatal_corpse_mistake(obj, events) {
             let quan = self.arena.items[obj].quantity;
             let lift = self.lift_object(obj, Some(container), quan, events);
             if self.lift(obj, lift, events) == Pickup::Asked {

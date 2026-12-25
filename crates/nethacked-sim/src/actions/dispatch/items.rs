@@ -4,9 +4,10 @@ use nethacked_core::ActionAst;
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::Messages;
 
+use crate::eat::FloorFor;
 use crate::events::GameEvent;
-use crate::question::ItemsAsk;
-use crate::world::SimulationWorld;
+use crate::question::GetobjOk;
+use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// The commands of M7b's items, which their port cards run.
@@ -19,30 +20,32 @@ impl SimulationWorld {
         match action {
             ActionAst::Invoke(index) => {
                 if let Some(&obj) = self.invent().get(index) {
-                    self.arti_invoke(obj, events);
+                    let ok = self.invoke_ok(obj) != GetobjOk::Exclude;
+                    if !ok {
+                        let line = self.silly_thing("invoke", obj);
+                        say(events, &line);
+                    }
+                    let took = ok && self.doinvoke(obj, events);
+                    self.command_time(took);
                 }
             }
             ActionAst::EatHere => {
-                self.floorfood("eat", 0, events);
-            }
-            ActionAst::TinHere => {
-                let kit = self
-                    .invent()
-                    .into_iter()
-                    .find(|&o| self.otyp(o) == Some(K::TINNING_KIT));
-                if let Some(kit) = kit {
-                    self.use_tinning_kit(kit, events);
+                if !self.too_strangled_to_eat(events) {
+                    self.floorfood(FloorFor::Eat, menu, events);
                 }
             }
-            // not modelled: the maps of explore and debug modes (M8)
-            ActionAst::Terrain => {
-                let rows =
-                    Self::text_rows(Messages::terrain_choices(self.locale).map(str::to_string));
-                let prompt = Messages::view_which(self.locale).into();
-                self.ask_items(ItemsAsk::Terrain, prompt, rows);
+            ActionAst::TinHere => {
+                let is_kit = |&o: &_| self.otyp(o) == Some(K::TINNING_KIT);
+                match self.invent().iter().position(is_kit) {
+                    Some(kit) => self.handle_apply(kit, events),
+                    None => {
+                        say(events, &Messages::nothing_to("use or apply", self.locale));
+                    }
+                }
             }
+            ActionAst::Terrain => self.doterrain(),
             ActionAst::ListGenocided => {
-                self.list_genocided(if menu { 'a' } else { 'y' }, false, events);
+                self.list_genocided(if menu { 'a' } else { 'y' }, events);
             }
             other => debug_assert!(false, "{other:?} is not a command of items"),
         }

@@ -182,12 +182,15 @@ impl SimulationWorld {
 
     /// C `mon_reflects(mon, NULL)`: what of `mon` reflects, if anything.
     /// The caller that tells it makes the shield or amulet known.
-    // not modelled: an artifact weapon that reflects (arti_reflects, M7)
     // C: muse.c mon_reflects
     pub fn mon_reflects(&self, mon: ActorId) -> Option<Reflector> {
         let worn = |slot: WornMask| self.otyp(self.which_armor(mon, slot));
         if worn(WornMask::W_ARMS) == Some(K::SHIELD_OF_REFLECTION) {
             return Some(Reflector::Shield);
+        }
+        // due to wielded artifact weapon
+        if self.wielded_by(mon).is_some_and(|w| self.arti_reflects(w)) {
+            return Some(Reflector::Weapon);
         }
         if worn(WornMask::W_AMUL) == Some(K::AMULET_OF_REFLECTION) {
             return Some(Reflector::Amulet);

@@ -6,9 +6,7 @@ use nethacked_sim::{EndHow, GameEnd, SimulationWorld};
 use nethacked_types::{Alignment, Locale};
 
 use crate::arms::skill_lines;
-use crate::endpages::{
-    attributes_page, conduct_page, genocided, genocided_page, overview_page, vanquished_page,
-};
+use crate::endpages::{attributes_page, conduct_page, overview_page, vanquished_page};
 use crate::rip::{death_text, hero_name, summary, tombstone};
 use crate::save::Greeting;
 use crate::session::AgentSession;
@@ -52,8 +50,8 @@ impl AgentSession {
         ));
         out.push(String::new());
         out.extend(or_none(
-            genocided_page(w),
-            genocided(w).is_empty(),
+            w.genocided_page(true),
+            w.num_genocides() + w.num_extinct() == 0,
             "no_genocided",
             loc,
         ));

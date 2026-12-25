@@ -120,7 +120,7 @@ marker-known-01	whole	3
 marker-known-02	whole	3
 marker-known-blessed	whole	3
 marker-low-ink	whole	3
-marker-nohands	stub doapply	0
+marker-nohands	whole	3
 marker-nonsense	whole	3
 marker-not-blank	whole	3
 marker-slippery	whole	3

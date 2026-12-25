@@ -2,7 +2,6 @@
 
 use nethacked_arena::ItemId;
 use nethacked_data::{objclass_of, ItemKindId as K};
-use nethacked_types::ItemClass;
 
 use crate::WornMask;
 use serde::{Deserialize, Serialize};
@@ -22,15 +21,6 @@ pub enum FloorStep {
 }
 
 impl SimulationWorld {
-    /// Food is suggested, the rest may be named.
-    // not ported: eat_ok's is_edible and tin_ok (E1, E2)
-    fn floor_pick_ok(&self, obj: ItemId) -> GetobjOk {
-        match self.arena.items[obj].class {
-            ItemClass::Food => GetobjOk::Suggest,
-            _ => GetobjOk::ExcludeSelectable,
-        }
-    }
-
     /// C `invoke_ok`: what `#invoke` suggests.
     // C: artifact.c invoke_ok
     pub fn invoke_ok(&self, obj: ItemId) -> GetobjOk {
@@ -53,17 +43,29 @@ impl SimulationWorld {
     }
 }
 
-const fn floor(word: &'static str) -> Getobj {
-    Getobj {
-        word,
-        ok: SimulationWorld::floor_pick_ok,
-        gold: GetobjOk::ExcludeSelectable,
-        allowcnt: false,
-    }
-}
+/// C `getobj("eat", eat_ok, GETOBJ_NOFLAGS)`, of who eats no gold.
+pub(crate) const FLOOR_EAT: Getobj = Getobj {
+    word: "eat",
+    ok: SimulationWorld::eat_ok,
+    gold: GetobjOk::Exclude,
+    allowcnt: false,
+};
 
-pub(crate) const FLOOR_EAT: Getobj = floor("eat");
-pub(crate) const FLOOR_TIN: Getobj = floor("tin");
+/// C `getobj("tin", tin_ok, GETOBJ_NOFLAGS)`.
+pub(crate) const FLOOR_TIN: Getobj = Getobj {
+    word: "tin",
+    ok: SimulationWorld::tin_ok,
+    gold: GetobjOk::Exclude,
+    allowcnt: false,
+};
+
+/// C `getobj("open", tinopen_ok, GETOBJ_NOFLAGS)`.
+pub(crate) const OPEN_TIN: Getobj = Getobj {
+    word: "open",
+    ok: SimulationWorld::tinopen_ok,
+    gold: GetobjOk::Exclude,
+    allowcnt: false,
+};
 
 /// C `getobj("destroy", any_worn_armor_ok, GETOBJ_PROMPT)`.
 pub(crate) const DESTROY_ARMOR: Getobj = Getobj {

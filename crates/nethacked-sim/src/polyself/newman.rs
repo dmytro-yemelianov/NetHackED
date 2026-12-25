@@ -76,8 +76,9 @@ impl SimulationWorld {
             self.change_line(Line::StillSlimed, events);
             self.make_slimed(10, None, events);
         }
+        self.see_monsters(events);
         self.encumber_msg(events);
-        // not modelled: retouch_equipment(2) (M7b)
+        self.retouch_equipment(2, events);
         if self.worn.uarmg.is_none() {
             self.selftouch(SelfTouch::NoLongerResistant, events);
         }

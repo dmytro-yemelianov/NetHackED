@@ -59,7 +59,7 @@ impl SimulationWorld {
             self.unsplit_purse(obj);
             return false;
         }
-        self.freeinv(obj);
+        self.freeinv(obj, events);
         if let Some(mon) = self.engulfer() {
             let into = self.engulfer_entrails(mon);
             say(events, &Messages::gold_disappears_into(&into, self.locale));

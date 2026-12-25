@@ -132,13 +132,22 @@ impl SimulationWorld {
         }
     }
 
+    /// C `mplayer_talk` of a hostile player monster.
+    // C: mplayer.c mplayer_talk
+    fn mplayer_talk(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        let same = self.monsndx(mon) == self.role_monster();
+        let n = self.rn2(3) as usize;
+        let words = Messages::mplayer_talk(same, n, self.locale);
+        say(events, &Messages::verbalize(&words, self.locale));
+    }
+
     /// `MS_HUMANOID`: a threat, or a peaceful one's state, need or interest.
-    // not modelled: mplayer_talk, a player monster's words on the Astral Plane (M7)
     // C: sounds.c domonnoise
-    pub(super) fn humanoid_speech(&mut self, mon: ActorId) -> Reply {
+    pub(super) fn humanoid_speech(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> Reply {
         let m = &self.arena.actors[mon];
         if !m.is_peaceful {
             if self.in_endgame() && self.mdat(mon).is_some_and(is_mplayer) {
+                self.mplayer_talk(mon, events);
                 return Reply::Nothing;
             }
             return Does(D::ThreatensYou);

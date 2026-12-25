@@ -228,8 +228,7 @@ impl SimulationWorld {
         let artifact = self.minvent(mon).into_iter().find(|otmp| {
             self.oclass(*otmp) == Some(ItemClass::Weapon)
                 && self.arena.items[*otmp].artifact_id.is_some()
-                // not modelled: touch_artifact, an artifact that refuses the
-                // monster (artifact.c:908, M7)
+                && self.mon_may_touch(*otmp, mon)
                 && (both_hands || !self.bimanual(Some(*otmp)))
         });
         if artifact.is_some() {
@@ -247,7 +246,7 @@ impl SimulationWorld {
         }
         HWEP.iter().find_map(|&kind| {
             let bare = kind == K::CORPSE && !worn(WornMask::W_ARMG);
-            if bare && !self.mon_resists_elem(mon, Prop::StoneRes) {
+            if bare && !self.resists_elem(mon, Prop::StoneRes) {
                 return None;
             }
             let can = self.can_hold(mon, kind, both_hands);

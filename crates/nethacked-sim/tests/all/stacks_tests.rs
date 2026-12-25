@@ -668,20 +668,23 @@ fn water_potion(w: &mut SimulationWorld, buc: nethacked_types::Buc) -> ItemId {
 
 // C: timeout.c run_timers, hatch_egg, burn_object
 #[test]
-fn the_timer_queue_calls_hatch_egg_and_burn_object() {
+fn the_timer_queue_hatches_an_egg_and_burns_a_lamp_out() {
     let mut w = hero();
     let egg = carry(&mut w, K::EGG, 1);
+    let species = nethacked_arena::CorpseSpecies::Vanilla("CHICKATRICE".into());
+    w.arena.items[egg].obj.corpsenm = Some(species);
     let lamp = carry(&mut w, K::OIL_LAMP, 1);
     set_hatching(&mut w, egg);
+    // lit, with fuel for 10 turns after the timer
+    (w.arena.items[lamp].obj.lamplit, w.arena.items[lamp].obj.age) = (true, 10);
     let target = nethacked_sim::ObjectTimerTarget::Active(lamp);
     let kind = nethacked_sim::ObjectTimerKind::BurnObject;
     w.start_object_timer(target, kind, 1).expect("one timer");
     w.scheduler.turn += 200;
-    w.take_entered_stubs();
     w.step_player_action(ActionAst::Wait);
-    let entered = w.take_entered_stubs();
-    assert!(entered.contains(&"hatch_egg"), "{entered:?}");
-    assert!(entered.contains(&"burn_object"), "{entered:?}");
+    assert!(!w.arena.items.contains_key(egg), "it hatched");
+    let lamp = &w.arena.items[lamp].obj;
+    assert_eq!((lamp.lamplit, lamp.age), (false, 0), "burnt out while away");
     assert!(w.object_timers.entries().is_empty());
 }
 

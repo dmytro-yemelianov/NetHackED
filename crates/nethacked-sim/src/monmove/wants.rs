@@ -14,7 +14,7 @@ use crate::world::SimulationWorld;
 
 /// C `attacktype(ptr, atyp)`: one of its attacks is of this type.
 // C: mondata.c attacktype
-fn attacktype(ptr: &MonsterDef, atyp: AttackType) -> bool {
+pub(crate) fn attacktype(ptr: &MonsterDef, atyp: AttackType) -> bool {
     ptr.attacks.iter().any(|a| a.at == atyp)
 }
 

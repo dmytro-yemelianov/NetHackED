@@ -28,7 +28,7 @@ impl SimulationWorld {
     /// C `in_container(obj)` with `gc.current_container` the `container`, in
     /// the pack or underfoot.
     // not modelled: a leash tied to
-    // a pet (`leashmon`), a burning object's `snuff_lit` (M7)
+    // a pet (`leashmon`) (M7)
     // C: pickup.c in_container
     pub(crate) fn in_container(
         &mut self,
@@ -71,7 +71,10 @@ impl SimulationWorld {
             );
             return Stashed::Kept;
         }
-        self.freeinv(obj);
+        self.freeinv(obj, events);
+        if self.obj_is_burning(obj) {
+            self.snuff_lit(obj, events);
+        }
         let was_unpaid = self.arena.items[obj].obj.unpaid;
         // gold is deferred until after the put-in message
         if self.shops_container(container) && self.arena.items[obj].class != ItemClass::Coin {

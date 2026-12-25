@@ -1,26 +1,51 @@
 //! Hero progression and endings messages. Owned by the sim lane (M2).
 use crate::Messages;
 use nethacked_types::{DoorState, Locale};
+mod artifact;
+mod artifact_hit;
 mod asks;
 mod attacks;
 mod ball;
+mod camera;
 mod end;
+mod genocide;
 mod glob;
 mod helpless;
+mod invoke;
 mod items;
 mod killers;
+mod lights;
+mod meal;
+mod meal_words;
 mod new_form;
 mod occupation;
 mod polymon;
 mod polyself;
+mod sear;
+mod sick;
+mod splash;
 mod stairs;
+mod tins;
+mod touch;
 
+pub use artifact::Glowing;
+pub use artifact_hit::{ArtiBlow, Brand, MbVerb};
 pub use ball::{BallLine, PulledOutOf};
+pub use genocide::{DeadInside, NoSuchClass};
 pub use glob::GlobLine;
+pub use invoke::InvokeLine;
 pub use items::MealRisk;
+pub use lights::{Candles, LightAt};
+pub use meal::MealLine;
+pub use meal_words::{Conveyed, Taste};
 pub use new_form::{ChangeLine, HolyDrink};
 pub use polymon::FormLine;
+pub use sear::Seared;
+pub use sick::{HatchedFrom, Nausea, VomitLine};
+pub use splash::Splash;
 pub use stairs::StairPassage;
+pub use tins::{Sailor, TinLine, TinMeat};
+pub use touch::WontBeHeld;
 
 /// C's `ceiling()` text in Ukrainian, accusative.
 pub(crate) fn ceiling_uk(what: &str) -> &'static str {

@@ -1,6 +1,16 @@
 //! The magic that shows the map (C detect.c): magic mapping, clairvoyance and
 //! the wand of probing.
 
+mod ball;
+mod gold;
+mod objects;
+mod terrain;
+mod things;
+mod traps;
+
+pub(crate) use gold::Detected;
+pub(crate) use traps::ttyp_of;
+
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_dungeon::room::ROOMOFFSET;
 use nethacked_i18n::Messages;
@@ -83,13 +93,7 @@ impl SimulationWorld {
     fn remember_mapped(&mut self, at: Coord, cnf: bool) {
         let old = self.level.last_seen.get(&at).cloned().unwrap_or_default();
         let old_glyph = self.remembered_glyph(at);
-        let kept = old.object.is_some() || self.level.remembered_unseen.contains(&at);
-        if !kept && !matches!(self.glyph_at(at), Shown::Posed(_)) {
-            let mut ground = self.ground_at(at);
-            ground.engraving = false;
-            let glyph = self.terrain_glyph(at);
-            self.remember_ground(at, glyph, ground);
-        }
+        let kept = self.magic_map_background(at);
         if self.level.get_tile(at).is_furniture() {
             return;
         }
@@ -104,9 +108,25 @@ impl SimulationWorld {
         }
     }
 
+    /// The background takes the place of a map symbol in her memory; whether
+    /// an object or an 'I' is there, which stays.
+    // C: display.c magic_map_background
+    fn magic_map_background(&mut self, at: Coord) -> bool {
+        let saw = self.level.last_seen.get(&at);
+        let kept = saw.is_some_and(|saw| saw.object.is_some())
+            || self.level.remembered_unseen.contains(&at);
+        if !kept && !matches!(self.glyph_at(at), Shown::Posed(_)) {
+            let mut ground = self.ground_at(at);
+            ground.engraving = false;
+            let glyph = self.terrain_glyph(at);
+            self.remember_ground(at, glyph, ground);
+        }
+        kept
+    }
+
     /// C `do_vicinity_map(sobj)`, clairvoyance: the hero senses what is around
     /// her. `sobj` is the book of the spell, `None` when it comes by itself.
-    // not modelled: show_glyph, see_monsters and docrt, the map is drawn every
+    // not modelled: show_glyph and docrt, the map is drawn every
     // step; the option quick_farsight (M8)
     // C: detect.c do_vicinity_map
     pub(crate) fn do_vicinity_map(&mut self, sobj: Option<ItemId>, events: &mut Vec<GameEvent>) {
@@ -135,6 +155,7 @@ impl SimulationWorld {
                 self.map_invisible(self.arena.actors[id].coord);
             }
         }
+        self.see_monsters(events);
     }
 
     /// The monsters but the hero within reach of a clairvoyant at `u`.
@@ -151,8 +172,6 @@ impl SimulationWorld {
     /// One square of `do_vicinity_map`: the ground and the top object. Whether
     /// it shows an object under water, or a monster that was not shown
     /// (C `odetected`, `mdetected`).
-    // not modelled: map_monst and worm.c detect_wsegs, the monster on the map
-    // while she browses it (display, M8)
     // C: part of detect.c do_vicinity_map
     fn sense_spot(&mut self, at: Coord, extended: bool, shown: &mut BrowseView) -> bool {
         let old = self.glyph_at(at);
@@ -175,7 +194,7 @@ impl SimulationWorld {
         let head = self.m_at(at);
         let head = head.filter(|&m| self.arena.actors[m].coord == at && m != self.player_id);
         if let Some(m) = head.filter(|_| extended) {
-            shown.monsters.push((at, m));
+            self.map_monst(m, at, shown);
         }
         detected | (extended && head.is_some() && old != Shown::Monster(None))
     }

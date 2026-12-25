@@ -8,7 +8,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | Category | Total | Referenced | % |
 |---|---|---|---|
 | Attack types (AT_*) | 17 | 17 | 100% |
-| Damage types (AD_*) | 47 | 37 | 78% |
+| Damage types (AD_*) | 47 | 38 | 80% |
 | Objects: wands | 25 | 25 | 100% |
 | Objects: potions | 26 | 26 | 100% |
 | Objects: scrolls | 23 | 23 | 100% |
@@ -88,7 +88,7 @@ judged in the other parity tables. Test files and inline `#[cfg(test)]` items do
 | `AD_STON` | `DamageType::Stone` | 3 | ✅ |
 | `AD_STUN` | `DamageType::Stun` | 3 | ✅ |
 | `AD_TLPT` | `DamageType::Teleport` | 1 | ❌ |
-| `AD_WERE` | `DamageType::Lycanthropy` | 3 | ❌ |
+| `AD_WERE` | `DamageType::Lycanthropy` | 3 | ✅ |
 | `AD_WRAP` | `DamageType::Wrap` | 8 | ✅ |
 
 ## Objects: wands

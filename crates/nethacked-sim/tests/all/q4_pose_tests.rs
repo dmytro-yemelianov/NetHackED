@@ -105,7 +105,7 @@ fn a_door_that_left_is_furniture_until_an_unseen_monster_is_felt() {
     assert_eq!(w.look_at_object(NEAR), None);
     let orc = create_monster_record(M::HILL_ORC, NEAR, &mut w.rng.clone());
     let orc = w.arena.spawn_actor(orc);
-    assert!(w.attack_checks(orc, false, &mut Vec::new()));
+    assert!(w.attack_checks(orc, None, false, &mut Vec::new()));
     assert!(w.level.remembered_unseen.contains(&NEAR));
     assert_eq!(w.level.posed.get(&NEAR), None);
 }

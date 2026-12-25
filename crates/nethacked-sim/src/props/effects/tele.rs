@@ -255,6 +255,7 @@ impl SimulationWorld {
         self.fill_pit(old, events);
         self.placebc(events); // if they were taken off the map
         self.update_player_regions();
+        self.see_monsters(events);
         self.nomul();
         self.vision_recalc(); // vision before effects
         if is_teleport {

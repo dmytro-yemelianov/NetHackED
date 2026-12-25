@@ -98,7 +98,7 @@ poly-states-stick	whole	3
 poly-states-swim	whole	3
 poly-states-web	whole	8
 poly-strangled	whole	9
-poly-strangled-headless	differs Message	3
+poly-strangled-headless	whole	4
 poly-trap-01	whole	4
 poly-trap-02	whole	4
 poly-trap-03	whole	4

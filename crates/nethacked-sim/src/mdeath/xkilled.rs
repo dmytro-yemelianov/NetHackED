@@ -268,7 +268,9 @@ impl SimulationWorld {
             self.clear_intrinsic(Prop::Telepat, INTRINSIC);
             self.change_luck(-2);
             say(events, Messages::you_murderer(self.locale));
-            // not modelled: see_monsters, the map is drawn from the world
+            if self.blind() && !self.blind_telepat() {
+                self.see_monsters(events); // can't sense monsters any more
+            }
         }
         if (mon.is_peaceful && self.rn2(2) == 0) || mon.is_tame {
             self.change_luck(-1);

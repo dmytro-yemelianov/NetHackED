@@ -15,7 +15,7 @@ use crate::actions::{corpse_here, suggests};
 use crate::command::{
     ask_direction, refuse, Answer, Command, MenuMode, Plan, Prompt, PromptKind, Reply,
 };
-use crate::filters::{self, is_worn, otyp, worn_stuff};
+use crate::filters::{self, is_worn, otyp};
 use crate::getobj::{ask_item, carried, carried_ids, Answers, Fit, ItemPick, ItemQuery};
 use crate::menus::{heading, line, MenuAsk};
 use crate::session::AgentSession;
@@ -155,7 +155,10 @@ impl AgentSession {
 
     // C: eat.c doeat (floor food is not offered)
     fn eat(&self, answers: &mut Answers) -> Arm {
-        let index = self.pick("eat", &filters::EAT, answers)?;
+        let query = filters::eat_query(self.world());
+        let Some(index) = self.pick_or_gold("eat", query, answers)? else {
+            return Ok(Plan::Act(ActionAst::Gold(GoldUse::Eat)));
+        };
         if filters::eat_ok(self.world(), index) == Fit::ExcludeSelectable {
             return Err(refuse(Messages::cannot_eat_that(self.world().locale)));
         }
@@ -197,7 +200,7 @@ impl AgentSession {
     // worn (count_worn_stuff).
     fn take_off(&self, accessory: bool, answers: &mut Answers) -> Arm {
         let w = self.world();
-        let (armor, accessories) = worn_stuff(w);
+        let (armor, accessories) = w.count_worn_stuff();
         if armor.is_empty() && accessories.is_empty() {
             // not modelled: uskin, "The dragon scales are merged with your skin!" (M7)
             return Err(refuse(if accessory {

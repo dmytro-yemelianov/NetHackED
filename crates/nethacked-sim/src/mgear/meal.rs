@@ -60,7 +60,7 @@ impl SimulationWorld {
 
     /// An egg of a pyrolisk.
     // C: mon.c m_consume_obj, meatobj (pyroegg)
-    pub(super) fn is_pyrolisk_egg(&self, otmp: ItemId) -> bool {
+    pub(crate) fn is_pyrolisk_egg(&self, otmp: ItemId) -> bool {
         let species = self
             .corpsenm(otmp)
             .and_then(|m| self.ruleset.monsters[m].id);
@@ -172,7 +172,7 @@ impl SimulationWorld {
             self.mon_to_stone(mon, events);
             return;
         }
-        if self.mon_resists_elem(mon, Prop::StoneRes) {
+        if self.resists_elem(mon, Prop::StoneRes) {
             return;
         }
         if vis {

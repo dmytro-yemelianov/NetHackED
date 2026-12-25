@@ -36,29 +36,6 @@ pub const ARTIFACT_ROWS: &[ArtifactRow] = &[
     ("ART_EYE_OF_THE_AETHIOPICA", ItemKindId::ART_EYE_OF_THE_AETHIOPICA, ItemKindId::AMULET_OF_ESP, true, 0, 12, Some("WIZARD"), false),
 ];
 
-/// The properties an artifact confers in its slot by `defn` and `spfx`
-/// (C: part of `set_artifact_intrinsic` (artifact.c), a mask other than `W_ART`).
-pub const ARTIFACT_WORN_PROPS: &[(&str, &[Prop])] = &[
-    ("ART_EXCALIBUR", &[Prop::DrainRes, Prop::Searching]),
-    ("ART_STORMBRINGER", &[Prop::DrainRes]),
-    ("ART_GRIMTOOTH", &[Prop::PoisonRes, Prop::WarnOfMon]),
-    ("ART_ORCRIST", &[Prop::WarnOfMon]),
-    ("ART_STING", &[Prop::WarnOfMon]),
-    ("ART_MAGICBANE", &[Prop::Antimagic]),
-    ("ART_FROST_BRAND", &[Prop::ColdRes]),
-    ("ART_FIRE_BRAND", &[Prop::FireRes]),
-    ("ART_DRAGONBANE", &[Prop::Reflecting]),
-    ("ART_TROLLSBANE", &[Prop::Regeneration]),
-    ("ART_SUNSWORD", &[Prop::BlndRes]),
-    ("ART_SCEPTRE_OF_MIGHT", &[Prop::Antimagic]),
-    ("ART_STAFF_OF_AESCULAPIUS", &[Prop::DrainRes, Prop::Regeneration]),
-    ("ART_EYES_OF_THE_OVERWORLD", &[Prop::Antimagic]),
-    ("ART_MITRE_OF_HOLINESS", &[Prop::Protection]),
-    ("ART_LONGBOW_OF_DIANA", &[Prop::Reflecting]),
-    ("ART_TSURUGI_OF_MURAMASA", &[Prop::Protection]),
-    ("ART_EYE_OF_THE_AETHIOPICA", &[Prop::Antimagic]),
-];
-
 /// C `artilist[]`'s `spfx`, `alignment` and `race`.
 pub const ARTIFACT_MARKS: &[(&str, u64, Alignment, Option<&str>)] = &[
     ("ART_EXCALIBUR", 0x297, Alignment::Lawful, None),

@@ -29,6 +29,13 @@ pub fn hero() -> SimulationWorld {
     for id in w.arena.items_carried_by(pid) {
         w.arena.items[id].location = ItemLocation::Limbo;
     }
+    // nor anything on the floor, or in the ground
+    let lies = |at: &ItemLocation| matches!(at, ItemLocation::Floor(_) | ItemLocation::Buried(_));
+    for (_, item) in w.arena.items.iter_mut() {
+        if lies(&item.location) {
+            item.location = ItemLocation::Limbo;
+        }
+    }
     // stone but for her floor, x 8 to 12 and y 3 to 7; without rooms or a
     // grid of light the whole level is lit, unless it `is_dark`
     w.level = nethacked_dungeon::DungeonLevel::new_solid(Tile::Stone);

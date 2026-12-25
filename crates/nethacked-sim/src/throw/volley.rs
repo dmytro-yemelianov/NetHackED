@@ -7,6 +7,7 @@ use nethacked_i18n::Messages;
 use nethacked_types::{Direction, ItemClass, Skill, SkillLevel};
 
 use super::Shot;
+use crate::attributes::STR19_25;
 use crate::events::GameEvent;
 use crate::weapon::{ammo_and_launcher, is_ammo, weapon_type, WeaponObj};
 use crate::world::{say, SimulationWorld};
@@ -51,9 +52,8 @@ impl SimulationWorld {
     /// `unsplit_stack`: what is left of getobj's split-off part (`split`,
     /// the part and its stack, C `save_osplit`) goes back into the stack.
     /// Returns whether time passes (C `ECMD_TIME`). Gold is the purse's and
-    /// never comes here ([`Self::dothrow_gold`]). Not modelled: Mjollnir
-    /// (M7), a boulder (`throws_rocks` forms, M7), a wet towel (M7), the
-    /// quest artifact's bonus (M7).
+    /// never comes here ([`Self::dothrow_gold`]). Not modelled: a wet
+    /// towel (M7).
     // C: dothrow.c throw_obj
     pub(crate) fn throw_obj(
         &mut self,
@@ -90,6 +90,9 @@ impl SimulationWorld {
         if !self.canletgo(obj, "throw", events) {
             return (false, Some(obj));
         }
+        if let Some(time) = self.throw_too_heavy(obj, events) {
+            return (time, Some(obj));
+        }
         if dir == Direction::None {
             say(events, Messages::throw_at_yourself(self.locale));
             return (false, Some(obj));
@@ -117,6 +120,25 @@ impl SimulationWorld {
         }
         (shot.o, shot.n) = (wobj.otyp, multishot);
         (true, self.volley(obj, &mut shot, events))
+    }
+
+    /// Mjollnir out of the hand or too heavy for it, or a boulder: whether
+    /// the refusal takes time.
+    // C: dothrow.c throw_obj
+    fn throw_too_heavy(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> Option<bool> {
+        let mjollnir = self.is_art(Some(obj), "ART_MJOLLNIR");
+        if mjollnir && self.uwep() != Some(obj) {
+            let name = self.the_xname_observe(obj);
+            say(events, &Messages::must_be_wielded(&name, self.locale));
+            return Some(false);
+        }
+        let boulder = self.otyp(obj) == Some(K::BOULDER)
+            && !(self.youmonst_data()).is_some_and(nethacked_data::mondata::throws_rocks);
+        if (mjollnir && self.acurr(Attr::Str) < STR19_25) || boulder {
+            say(events, Messages::its_too_heavy(self.locale));
+            return Some(true);
+        }
+        None
     }
 
     /// C `throw_obj`'s loop: `shot.n` missiles off `obj`, one at a time.
@@ -174,7 +196,7 @@ impl SimulationWorld {
             }
             stack
         };
-        self.freeinv(otmp);
+        self.freeinv(otmp, events);
         (otmp, quan <= 1)
     }
 
@@ -212,6 +234,9 @@ impl SimulationWorld {
         multishot += multishot_class_bonus(role.map(role_monster), obj, uwep.as_ref());
         if !weakmultishot {
             multishot += self.race_multishot(obj, uwep.as_ref());
+            // the hero's own quest artifact shoots one more
+            let own = uwep.as_ref().is_some_and(|u| self.is_quest_artifact(u.id));
+            multishot += u32::from(own && ammo_and_launcher(obj, uwep.as_ref()));
         }
         let crossbow = skill == Some((Skill::Crossbow, true));
         let gnome = self.hero_race == RaceId::Gnome;

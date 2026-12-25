@@ -97,7 +97,46 @@ NO_CALL = {("dopray", "prayer_done"), ("book_cursed", "learn"), ("getspell", "do
            ("create_object", "remove_object"),  # obj_extract_self takes the object off the floor
            ("selection_do_grow", "random_wdir"),  # its caller draws W_RANDOM's direction and hands it over
            *(("nhl_get_timertype", f) for f in ("rot_corpse", "rot_organic", "revive_mon", "zombify_mon",
-                                                "melt_ice_away", "shrink_glob"))}
+                                                "melt_ice_away", "shrink_glob", "burn_object", "hatch_egg",
+                                                "fig_transform")),
+           # M7b L1: an `impossible`'s words (timeout.c:1769); the lamp in flight goes back to where its thrower
+           # holds it, and `bhit` puts it down (light.c:322)
+           ("begin_burn", "xname"), ("show_transient_light", "remove_object"),
+           # M7b D2, D1: the frontend counts the worn things and asks which to take off (do_wear.c:1837) and what to read
+           # (read.c:358), and its end pages show the list of the genocided (end.c:665); the scroll asks for a class and
+           # the answer comes to `do_class_genocide` (read.c:1735); a lit monster stands where the arena has it
+           # (light.c:192)
+           ("dotakeoff", "count_worn_stuff"), ("doremring", "count_worn_stuff"), ("doread", "read_ok"),
+           # M7b E1, E2: a callback again, `Occupation::Eating` and `Occupation::OpeningTin` stand for eatfood and
+           # opentin; `EatHere` asks `floorfood` and its answer comes to `doeat` (eat.c:2829), the offering's to
+           # `answer_offer`, which takes the thing off the floor (eat.c:3624)
+           *((f, "eatfood") for f in ("eating_dangerous_corpse", "eating_glob", "eatspecial", "lesshungry")),
+           *((f, "opentin") for f in ("lesshungry", "Popeye", "start_tin", "newuhs")),
+           ("doeat", "floorfood"), ("floorfood", "obj_extract_self"),
+           # gold she eats comes out of her purse (eat.c:2426), and the food's name is `food_xname`'s (eat.c:2175); a
+           # bag or a meal is asked for its place, which is `obj_here` (pickup.c:2687, eat.c:523)
+           ("eatspecial", "useupall"), ("fprefx", "singular"), ("in_container", "obj_here"), ("eatfood", "obj_here"),
+           ("disclose", "list_genocided"), ("seffect_genocide", "do_class_genocide"),
+           ("do_light_sources", "get_mon_location"),
+           # what found nothing comes back as `Detected::Nothing` with its line, and who read or drank says it with
+           # `strange_feeling`; the letters that erosion took go to `wipeout_text` by the reader (read.c:94)
+           ("gold_detect", "strange_feeling"), ("food_detect", "strange_feeling"),
+           ("object_detect", "strange_feeling"), ("monster_detect", "strange_feeling"),
+           ("trap_detect", "strange_feeling"), ("erode_obj_text", "wipeout_text"),
+           # M7b A1, A2: the engine's mksobj makes the arrows without fail (artifact.c:1938), and taming reads no
+           # scroll but does what the scroll does (artifact.c:1775). An artifact's name in a question is made with the
+           # question: `dip_name` (potion.c:2286,2397), the prompts of a quivered or counted stack (wield.c:428,594); the
+           # fruit of a kicked tree is no artifact (dokick.c:1152)
+           ("invoke_create_ammo", "nothing_special"), ("invoke_taming", "seffects"),
+           *((f, "undiscovered_artifact") for f in ("dodip", "dip_into", "dowield", "doquiver_core", "kick_nondoor")),
+           # M7b R1: `borrow_gods` draws the role itself, for `randrole` belongs to the object of the choice, which is
+           # gone by then (role.c:2069); a new world begins with 900 nutrition (u_init.c:1002); a hallucinated god's
+           # role is drawn for the display only (pray.c:2591, M8); a role's skills are read from the ruleset's table
+           # by `role_skill_max` (u_init.c:1096)
+           ("role_init", "randrole"), ("u_init_misc", "init_uhunger"), ("halu_gname", "randrole"),
+           ("restricted_spell_discipline", "skills_for_role"),
+           # the menu's answer comes to `reveal_terrain` (cmd.c:1170)
+           ("doterrain", "reveal_terrain")}
 # A table of functions for Lua (`const DES: HostFns = &[("level_init", lspo_level_init), ...];`), and an entry
 HOST_FNS = re.compile(r":\s*HostFns\s*=\s*&\[(.*?)\n?\];", re.S)
 HOST_FN = re.compile(r'\(\s*"[^"]*",\s*(?:\w+::)*(\w+),?\s*\)')

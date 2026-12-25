@@ -36,7 +36,7 @@ pub(crate) const TAINT_AGE: i64 = 100;
 /// C `TROLL_REVIVE_CHANCE` (hack.h).
 const TROLL_REVIVE_CHANCE: u32 = 37;
 /// C `SPINACH_TIN` (hack.h).
-const SPINACH_TIN: i8 = -1;
+pub(crate) const SPINACH_TIN: i8 = -1;
 
 /// C `set_tin_variety`'s `forcetype`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -364,7 +364,7 @@ impl SimulationWorld {
 
     /// C `nonrotting_corpse(m)`: a lizard, a lichen, a Rider or an acid blob.
     // C: eat.c nonrotting_corpse
-    pub(super) fn nonrotting_corpse(&self, m: Mndx) -> bool {
+    pub(crate) fn nonrotting_corpse(&self, m: Mndx) -> bool {
         let def = &self.ruleset.monsters[m];
         def.corpse_timeout_policy != CorpseTimeoutPolicy::Ordinary || def.id == Some(M::ACID_BLOB)
     }

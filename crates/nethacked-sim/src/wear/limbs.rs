@@ -81,7 +81,7 @@ impl SimulationWorld {
         let otyp = self.otyp(otmp);
         let oldprop = self.oldprop(otmp, WornMask::W_ARMF);
         self.worn.takeoff.mask &= !WornMask::W_ARMF.bits();
-        self.setworn(None, WornMask::W_ARMF);
+        self.setworn_said(None, WornMask::W_ARMF, events);
         let cancelled = self.worn.takeoff.cancelled_don;
         match otyp {
             Some(K::SPEED_BOOTS) => {
@@ -195,7 +195,7 @@ impl SimulationWorld {
             }
             _ => {}
         }
-        self.setworn(None, WornMask::W_ARMG);
+        self.setworn_said(None, WornMask::W_ARMG, events);
         self.worn.takeoff.cancelled_don = false;
         self.encumber_msg(events);
         if self.uprop(Prop::Glib).intrinsic != 0 {
@@ -262,7 +262,8 @@ impl SimulationWorld {
                 self.dunce_cap_on(uarmh, events);
             }
             Some(K::DUNCE_CAP) => self.dunce_cap_on(uarmh, events),
-            // C HELMET, DENTED_POT, ELVEN_LEATHER_HELM, DWARVISH_IRON_HELM, ORCISH_HELM, HELM_OF_TELEPATHY; HELM_OF_CAUTION's see_monsters (drawn every step)
+            // C HELMET, DENTED_POT, ELVEN_LEATHER_HELM, DWARVISH_IRON_HELM, ORCISH_HELM, HELM_OF_TELEPATHY
+            Some(K::HELM_OF_CAUTION) => self.see_monsters(events),
             _ => {}
         }
         // helmet's +/- evident because of status line AC
@@ -315,8 +316,8 @@ impl SimulationWorld {
                 self.progress.abon[Attr::Cha.index()] += if wizard { -1 } else { 1 };
             }
             Some(K::HELM_OF_TELEPATHY | K::HELM_OF_CAUTION) => {
-                self.setworn(None, WornMask::W_ARMH);
-                // C see_monsters: the frontends draw every step
+                self.setworn_said(None, WornMask::W_ARMH, events);
+                self.see_monsters(events);
                 return;
             }
             Some(K::HELM_OF_BRILLIANCE) if !cancelled => {
@@ -329,7 +330,7 @@ impl SimulationWorld {
             }
             _ => {}
         }
-        self.setworn(None, WornMask::W_ARMH);
+        self.setworn_said(None, WornMask::W_ARMH, events);
         self.worn.takeoff.cancelled_don = false;
     }
 
@@ -374,7 +375,7 @@ impl SimulationWorld {
     // C: do_wear.c toggle_displacement
     pub(crate) fn toggle_displacement(
         &mut self,
-        obj: ItemId,
+        obj: Option<ItemId>,
         oldprop: u32,
         on: bool,
         events: &mut Vec<GameEvent>,
@@ -389,7 +390,9 @@ impl SimulationWorld {
             || self.unblind_telepat()
             || (self.blind_telepat() && self.blind());
         if oldprop == 0 && w.intrinsic == 0 && w.blocked == 0 && sees {
-            self.makeknown_obj(obj);
+            if let Some(obj) = obj {
+                self.makeknown_obj(obj);
+            }
             say(events, Messages::displacement_toggled(on, self.locale));
         }
     }

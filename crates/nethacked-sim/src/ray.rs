@@ -24,7 +24,7 @@ use nethacked_data::ItemKindId;
 use nethacked_data::MonsterSpeciesId as M;
 use nethacked_data::{mondata, ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::{monnam, Messages};
-use nethacked_types::{Attack, AttackType, Coord, DamageType, ItemClass};
+use nethacked_types::{Attack, Coord, DamageType, ItemClass};
 
 use crate::events::GameEvent;
 use crate::mon_types::MAttk;
@@ -329,25 +329,8 @@ impl SimulationWorld {
             }
             return true;
         }
-        // not modelled: the sparkle of resists_blnd_by_arti (display, M7)
+        // not modelled: the sparkle of resists_blnd_by_arti (shieldeff, M8)
         false
-    }
-
-    /// C `resists_blnd(mon)` (mondata.c:248) for a monster.
-    // not modelled: Sunsword, resists_blnd_by_arti (M7)
-    // C: mondata.c resists_blnd
-    pub(crate) fn mon_resists_blnd(&self, mon: ActorId) -> bool {
-        let m = &self.arena.actors[mon].mon;
-        let Some(ptr) = self.mdat(mon) else {
-            return true;
-        };
-        if m.mblinded != 0 || !m.mcansee || !mondata::haseyes(ptr) || m.msleeping {
-            return true;
-        }
-        // yellow light, Archon; !dust vortex, !cobra, !raven
-        ptr.attacks.iter().any(|a| {
-            a.ad == DamageType::Blind && matches!(a.at, AttackType::Explode | AttackType::Gaze)
-        })
     }
 
     /// C `disguised_as_non_mon(mtmp)` (uhitm.c:6300): a mimic that looks

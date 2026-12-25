@@ -55,6 +55,7 @@ impl SimulationWorld {
             GoldUse::Ready { count } => self.ready_gold(count, events),
             GoldUse::Read => self.read_coin(events),
             GoldUse::Flip => self.flip_coin(events),
+            GoldUse::Eat => return self.eat_gold(events),
         };
         if time {
             self.scheduler.hero_act(NORMAL_SPEED);
@@ -180,7 +181,7 @@ impl SimulationWorld {
     /// `a$`: the hero flips a coin, and may lose it.
     // C: apply.c flip_coin
     fn flip_coin(&mut self, events: &mut Vec<GameEvent>) -> bool {
-        if self.check_capacity(events) {
+        if self.cannot_apply(events) {
             return false; // C doapply
         }
         let coin = self.gold_view(1);

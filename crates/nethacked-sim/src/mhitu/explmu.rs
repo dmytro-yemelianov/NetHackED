@@ -93,8 +93,7 @@ impl SimulationWorld {
                 .iter()
                 .any(|a| a.ad == Ad::Blind && matches!(a.at, At::Explode | At::Gaze))
         });
-        // not modelled: resists_blnd_by_arti, Sunsword and the like (M7)
-        self.blind() || self.unaware() || own
+        self.blind() || self.unaware() || own || self.resists_blnd_by_arti(self.player_id)
     }
 
     /// C explmu's AD_BLND: a blast of light, unless the monster was unseen

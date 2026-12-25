@@ -1,52 +1,9 @@
-//! Signature Artifacts, Wishing, and Wand Mechanics.
+//! Wand charges.
 //!
 //! Modeled in Lean 4 (`NetMechanics.ArtifactsWands`).
-//! Models artifact combat bonuses, wand charge depletion, and recharging explosion limits.
+//! Models wand charge depletion and recharging explosion limits.
 
-use nethacked_types::{ArtifactKind, Buc, RechargeResult, WandCharges};
-
-/// Resolves bonus damage dealt by a signature artifact weapon.
-///
-/// Matches Lean theorem `resolveArtifactDamage`.
-pub fn resolve_artifact_damage(
-    art: ArtifactKind,
-    base_damage: u32,
-    is_demon_or_undead: bool,
-) -> u32 {
-    match art {
-        ArtifactKind::Excalibur => {
-            if is_demon_or_undead {
-                base_damage + 10
-            } else {
-                base_damage + 5
-            }
-        }
-        ArtifactKind::Mjollnir => base_damage + 12,
-        ArtifactKind::VorpalBlade => base_damage + 6,
-        ArtifactKind::Magicbane => base_damage + 4,
-        ArtifactKind::EyeOfTheAethiopica => base_damage,
-        ArtifactKind::TheTsurugiOfMuramasa => base_damage + 16,
-        ArtifactKind::TheStaffOfAesculapius => base_damage + 8,
-        ArtifactKind::TheOrbOfFate
-        | ArtifactKind::TheHeartOfAhriman
-        | ArtifactKind::TheMagicMirrorOfMerlin
-        | ArtifactKind::TheEyesOfTheOverworld
-        | ArtifactKind::TheMasterKeyOfThievery
-        | ArtifactKind::ThePlatinumYendorianExpressCard
-        | ArtifactKind::TheOrbOfDetection => base_damage + 5,
-    }
-}
-
-/// Resolves Vorpal Blade decapitation instakill effect.
-///
-/// Returns (new_hp, is_dead). Matches Lean theorem `vorpal_decapitation_fatal`.
-pub fn apply_vorpal_strike(hp: u32, decapitates: bool) -> (u32, bool) {
-    if decapitates {
-        (0, true)
-    } else {
-        (hp, hp == 0)
-    }
-}
+use nethacked_types::{Buc, RechargeResult, WandCharges};
 
 /// Zapping a wand decrements charges by 1 if available.
 ///
@@ -251,29 +208,6 @@ mod tests {
                 );
             }
         }
-    }
-
-    #[test]
-    fn test_excalibur_damage_bonus() {
-        assert_eq!(
-            resolve_artifact_damage(ArtifactKind::Excalibur, 8, true),
-            18
-        );
-        assert_eq!(
-            resolve_artifact_damage(ArtifactKind::Excalibur, 8, false),
-            13
-        );
-    }
-
-    #[test]
-    fn test_vorpal_decapitation() {
-        let (hp, dead) = apply_vorpal_strike(50, true);
-        assert_eq!(hp, 0);
-        assert!(dead);
-
-        let (hp2, dead2) = apply_vorpal_strike(50, false);
-        assert_eq!(hp2, 50);
-        assert!(!dead2);
     }
 
     #[test]

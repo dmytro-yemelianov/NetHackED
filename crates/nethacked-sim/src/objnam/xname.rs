@@ -30,6 +30,10 @@ impl SimulationWorld {
             self.observe_object(id);
         }
         self.priest_sees_blessing(id);
+        let artifact = |o: &nethacked_arena::ItemRecord| o.artifact_id.is_some() && o.obj.dknown;
+        if self.arena.items.get(id).is_some_and(artifact) {
+            self.find_artifact(id);
+        }
     }
 
     /// A Priest who names an object, even far away, knows its blessing.

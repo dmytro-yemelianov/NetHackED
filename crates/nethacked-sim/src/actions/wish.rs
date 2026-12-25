@@ -7,7 +7,7 @@ use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::{ActionAst, Reply};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
-use nethacked_i18n::Messages;
+use nethacked_i18n::{grammar::makeplural, Messages};
 use nethacked_types::{Buc, Direction, ItemClass};
 use nethacked_types::{ONAME_KNOW_ARTI, ONAME_WISH};
 
@@ -15,6 +15,7 @@ use super::wand::Selection;
 use crate::events::GameEvent;
 use crate::mon_types::MmFlags;
 use crate::question::{PendingQuestion, WishGiver, WishQuestion};
+use crate::trap::parts::Part;
 use crate::wish::{mungspaces, Wished};
 use crate::world::{say, SimulationWorld};
 
@@ -61,6 +62,11 @@ impl SimulationWorld {
             say(&mut events, Messages::enough_tries(locale));
             wished = self.readobjnam(None, wizard);
         }
+        if wished == Wished::Refused {
+            let hand = self.body_part(self.player_id, Part::Hand);
+            let line = Messages::wish_disappears(&makeplural(hand), locale);
+            say(&mut events, &line);
+        }
         if wizard && wished != Wished::Nothing {
             self.wish_history_add(line);
         }
@@ -76,10 +82,6 @@ impl SimulationWorld {
     // C: zap.c makewish
     fn grant_wish(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
         nethacked_core::conducts::record_wish(&mut self.conducts);
-        // C: objnam.c readobjnam, the artifact wishes conduct
-        if self.arena.items[otmp].artifact_id.is_some() {
-            self.conducts.wisharti += 1;
-        }
         self.artifact_origin(otmp, ONAME_WISH | ONAME_KNOW_ARTI, events);
         let deadly = !self.u_safe_from_fatal_corpse(otmp);
         if deadly {
@@ -108,6 +110,12 @@ impl SimulationWorld {
         tile.typ() < 22 || tile.typ() >= 33
     }
 
+    /// Whether she is asked for her wish: `wish_is_over` goes on with the
+    /// command and spends its time.
+    pub(crate) fn wish_is_asked(&self) -> bool {
+        matches!(self.pending, Some(PendingQuestion::Wish(_)))
+    }
+
     /// What C does after `makewish` returns, and the time of the command.
     fn wish_is_over(&mut self, giver: WishGiver, events: &mut Vec<GameEvent>) {
         match giver {
@@ -131,6 +139,7 @@ impl SimulationWorld {
             }
             WishGiver::Lamp => self.makeknown(K::MAGIC_LAMP),
             WishGiver::Throne(at) => self.throne_may_vanish(at, events),
+            WishGiver::Fountain(at) => self.dryup(at, true, events),
             WishGiver::VladsThrone(at) => self.throne_disintegrates(at, events),
         }
         self.scheduler.hero_act(NORMAL_SPEED);
@@ -209,8 +218,7 @@ impl SimulationWorld {
 
     /// The magic lamp's part of C's `dorub`: one time in three the djinni
     /// comes out, and an unpaid lamp costs its fee, else smoke or nothing.
-    /// `_buc` is the lamp's, which the djinni reads himself. Not modelled: a
-    /// lit lamp that burns on as oil (`begin_burn`, M7).
+    /// `_buc` is the lamp's, which the djinni reads himself.
     pub(super) fn rub_magic_lamp(&mut self, lamp: ItemId, _buc: Buc) -> Vec<GameEvent> {
         let mut events = Vec::new();
         if self.arena.items[lamp].enchantment > 0 && self.rn2(3) == 0 {
@@ -221,6 +229,9 @@ impl SimulationWorld {
             let item = &mut self.arena.items[lamp];
             item.enchantment = 0;
             item.obj.age = fuel.into();
+            if item.obj.lamplit {
+                self.begin_burn(lamp, true, &mut events);
+            }
             self.djinni_from_bottle(lamp, WishGiver::Lamp, &mut events);
             if self.pending.is_none() {
                 self.wish_is_over(WishGiver::Lamp, &mut events);
@@ -274,9 +285,7 @@ impl SimulationWorld {
         say(events, Messages::djinni_says(chance, locale));
         match chance {
             0 => {
-                // C mongrantswish: he goes first, for the wish may be fatal
-                self.mongone(djinni, events);
-                self.makewish(giver, events);
+                self.mongrantswish(djinni, giver, events);
             }
             1 => {
                 self.tamedog(djinni, None, false, events);
@@ -290,6 +299,19 @@ impl SimulationWorld {
             }
             _ => self.set_djinni_peace(djinni, false),
         }
+    }
+
+    /// The monster grants a wish. It goes first, for the wish may be fatal.
+    // not modelled: its image shown while the prompt is up (display, M8)
+    // C: potion.c mongrantswish
+    pub(crate) fn mongrantswish(
+        &mut self,
+        mon: ActorId,
+        giver: WishGiver,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.mongone(mon, events);
+        self.makewish(giver, events);
     }
 
     /// C `mtmp->mpeaceful = peaceful; set_malign(mtmp)`.

@@ -19,6 +19,9 @@ fn world() -> SimulationWorld {
 fn known(sim: &mut SimulationWorld, kind: K) -> ItemId {
     let at = ItemLocation::CarriedBy(sim.player_id);
     let rec = create_item_record(kind, at, Buc::Uncursed);
+    if let Some(art) = rec.artifact_id.as_deref() {
+        sim.arena.artiexist.discover(art);
+    }
     sim.arena.spawn_item(rec)
 }
 
@@ -362,8 +365,8 @@ fn aobjnam_counts_and_agrees() {
     assert_eq!(sim.aobjnam_observe(newt, Some("rot")), "newt corpse rots");
     assert_eq!(sim.tobjnam_observe(newt, Some("rot")), "The corpse rots");
 
-    // "the Eyes of the Overworld" are plural, a pair of lenses is not
-    // (obj.h:423)
+    // the Eyes of the Overworld are plural once she knows of them, whatever
+    // name they have (obj.h is_plural)
     let eyes = known(&mut sim, K::ART_EYES_OF_THE_OVERWORLD);
     let name = sim.tobjnam_observe(eyes, Some("are"));
     assert_eq!(name, "The Eyes of the Overworld are");
@@ -371,7 +374,7 @@ fn aobjnam_counts_and_agrees() {
     let name = sim.tobjnam_observe(eyes, Some("are"));
     assert_eq!(
         name,
-        "The pair of lenses named the Eyes of the Overworld is"
+        "The pair of lenses named the Eyes of the Overworld are"
     );
 }
 

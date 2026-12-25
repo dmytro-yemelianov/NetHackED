@@ -23,7 +23,7 @@ pub enum ArtiLight {
 }
 
 impl ArtiLight {
-    fn word(self, locale: Locale) -> &'static str {
+    pub(crate) fn word(self, locale: Locale) -> &'static str {
         match (self, locale) {
             (Self::Radiantly, Locale::En) => "radiantly",
             (Self::Brilliantly, Locale::En) => "brilliantly",

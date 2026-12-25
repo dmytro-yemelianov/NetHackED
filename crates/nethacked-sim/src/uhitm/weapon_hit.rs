@@ -4,7 +4,7 @@
 use nethacked_arena::ActorId;
 use nethacked_data::{ItemKindId as K, Material, RaceId, RoleId};
 use nethacked_i18n::Messages;
-use nethacked_types::{Coord, ItemClass, Skill};
+use nethacked_types::{Coord, ItemClass, Skill, SkillLevel};
 
 use super::{HitData, Hmon};
 use crate::events::GameEvent;
@@ -41,7 +41,7 @@ impl SimulationWorld {
     }
 
     /// Only 1-2 points of damage and no skill; none to a shade unless
-    /// silver. Not modelled: an artifact's glare at a shade (M7).
+    /// silver or an artifact that glares at it.
     // C: uhitm.c hmon_hitmon_weapon_ranged
     fn hmon_hitmon_weapon_ranged(
         &mut self,
@@ -51,12 +51,13 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         let silver = obj.material == Material::Silver;
-        hmd.dmg = if mon.shade && !silver {
+        hmd.dmg = if mon.shade && !self.shade_glare(obj.id) {
             0
         } else {
             self.rnd(2) as i32
         };
         if silver && mon.hates_silver {
+            (hmd.silvermsg, hmd.silverobj) = (true, true);
             hmd.dmg += self.rnd(if hmd.dmg != 0 { 20 } else { 10 }) as i32;
         }
         if hmd.thrown == Hmon::Melee
@@ -92,12 +93,8 @@ impl SimulationWorld {
         self.useup(obj.id);
     }
 
-    // not modelled: a two-hander shattering the target's weapon on a
-    // dieroll of 2, with `obj_resists`, `setmnotwielded`, `Yobjnam2`,
-    // `Monnam`, `mon_nam`, `m_useupall` and `monflee` (M7b); poison,
-    // of a weapon and of one that is permapoisoned (M7b);
-    // a lit artifact light on a monster that hates it, `mon_hates_light`
-    // and its line (M7)
+    /// A hit with a weapon used as it should be.
+    // not modelled: `joust` (M7c)
     // C: uhitm.c hmon_hitmon_weapon_melee
     fn hmon_hitmon_weapon_melee(
         &mut self,
@@ -118,7 +115,14 @@ impl SimulationWorld {
             let died = mon.species.and_then(|s| self.ending.died.get(&s).copied());
             hmd.dmg += i32::from(died.unwrap_or(0) / 6).min(3);
         }
-        self.backstab(hmd, obj, mon, events);
+        self.special_attack(hmd, obj, mon, events);
+        if obj.artifact.is_some() && self.hmon_artifact(hmd, obj, mon, events) {
+            return;
+        }
+        if obj.material == Material::Silver && mon.hates_silver {
+            (hmd.silvermsg, hmd.silverobj) = (true, true);
+        }
+        hmd.lightobj = obj.lit && self.weapon_target(mon.id).hates_light;
         let ammo = is_ammo(obj.class, obj.skill);
         if hmd.thrown == Hmon::Thrown && (ammo || is_missile(obj.class, obj.skill)) {
             if let Some(u) = uwep.filter(|u| ammo_and_launcher(obj, Some(u))) {
@@ -129,6 +133,12 @@ impl SimulationWorld {
                 hmd.dmg += i32::from(ya || elven);
                 hmd.train_weapon_skill = hmd.dmg > 0;
             }
+            let item = &self.arena.items[obj.id];
+            hmd.ispoisoned = item.poisoned && self.is_poisonable(item, obj.skill);
+        }
+        // permapoisoned is non-ammo/missile, limit the poison
+        if self.permapoisoned(obj.id) && hmd.dieroll <= 5 {
+            hmd.ispoisoned = true;
         }
     }
 
@@ -148,10 +158,34 @@ impl SimulationWorld {
         1 + i32::from(own_bow)
     }
 
-    /// The special attack of `hmon_hitmon_weapon_melee`: a Rogue strikes a
-    /// fleeing or helpless monster from behind, for `rnd(u.ulevel)` more.
+    /// `artifact_hit` in `hmon_hitmon_weapon_melee`: whether the hit ends
+    /// there (`doreturn`).
     // C: uhitm.c hmon_hitmon_weapon_melee
-    fn backstab(
+    fn hmon_artifact(
+        &mut self,
+        hmd: &mut HitData,
+        obj: &WeaponObj,
+        mon: &Target,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let you = Some(self.player_id);
+        if !self.artifact_hit(you, mon.id, obj.id, &mut hmd.dmg, hmd.dieroll, events) {
+            return false;
+        }
+        if self.deadmonster(mon.id) {
+            hmd.doreturn = Some(false); // artifact killed monster
+        } else if hmd.dmg == 0 {
+            hmd.doreturn = Some(true); // tried to behead a headless monster
+        }
+        hmd.hittxt = true;
+        hmd.doreturn.is_some()
+    }
+
+    /// The special attacks of `hmon_hitmon_weapon_melee`: a Rogue strikes a
+    /// fleeing or helpless monster from behind, for `rnd(u.ulevel)` more, and
+    /// a skilled hero shatters a foe's weapon.
+    // C: uhitm.c hmon_hitmon_weapon_melee
+    fn special_attack(
         &mut self,
         hmd: &mut HitData,
         obj: &WeaponObj,
@@ -159,23 +193,76 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         let hand_to_hand = hmd.thrown == Hmon::Melee;
-        let mid = self.m_at(mon.at);
+        let mid = mon.id;
         // Cleaver can hit up to three targets at once
         let cleaver = hand_to_hand && obj.artifact.as_deref() == Some("ART_CLEAVER");
-        let stuck = mid.is_some() && mid == self.plight.ustuck;
+        let stuck = self.plight.ustuck == Some(mid);
         if !hmd.train_weapon_skill || stuck || self.worn().twoweap() || cleaver {
             return; // no special bonuses
         }
-        let Some(mid) = mid.filter(|m| self.backstabbable(*m)) else {
-            return;
-        };
-        if self.role_is(RoleId::Rogue) && !self.hero.upolyd() && hand_to_hand {
+        let rogue = self.role_is(RoleId::Rogue) && !self.hero.upolyd() && hand_to_hand;
+        if rogue && self.backstabbable(mid) {
             let line =
                 Messages::strike_from_behind(&self.mon_nam(&self.arena.actors[mid]), self.locale);
             crate::world::say(events, &line);
             hmd.dmg += self.rnd(self.hero_level()) as i32;
             hmd.hittxt = true;
+        } else if self.may_shatter(hmd, obj) {
+            self.shatter_weapon(hmd, obj, mid, events);
         }
+    }
+
+    /// Whether the blow is one that may shatter a foe's weapon: the best roll
+    /// but one, with a two-handed weapon (or a Samurai's katana) at Skilled.
+    // C: part of `hmon_hitmon_weapon_melee` (uhitm.c)
+    fn may_shatter(&self, hmd: &HitData, obj: &WeaponObj) -> bool {
+        let katana = self.role_is(RoleId::Samurai)
+            && obj.otyp == Some(K::KATANA)
+            && self.worn.uarms.is_none();
+        let skill = self.uwep_skill_type();
+        hmd.dieroll == 2
+            && self.uwep() == Some(obj.id)
+            && obj.class == ItemClass::Weapon
+            && (obj.bimanual || katana)
+            && skill.is_some_and(|s| self.hero.skills.level(s) >= SkillLevel::Skilled)
+    }
+
+    /// "The orc's scimitar shatters from the force of your blow!"
+    // C: part of `hmon_hitmon_weapon_melee` (uhitm.c)
+    fn shatter_weapon(
+        &mut self,
+        hmd: &mut HitData,
+        obj: &WeaponObj,
+        mon: ActorId,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let Some(monwep) = self.arena.actors[mon].mon.mw else {
+            return;
+        };
+        let worse =
+            i32::from(self.greatest_erosion(obj.id)) - i32::from(self.greatest_erosion(monwep));
+        let ochance = (50 + 15 * worse).max(0) as u32;
+        if self.is_flimsy(monwep) || self.obj_resists(monwep, ochance, 100) {
+            return;
+        }
+        self.setmnotwielded(mon, monwep, events);
+        self.arena.actors[mon].mon.weapon_check = crate::mgear::NEED_WEAPON;
+        let line = if self.canseemon(&self.arena.actors[mon]) {
+            let name = self.yobjnam2_observe(monwep, Some("shatter"));
+            Messages::shatters_from_blow(&name, self.locale)
+        } else {
+            let many = self.arena.items[monwep].quantity > 1;
+            let who = self.monster_view(mon);
+            Messages::its_weapon_shatters(&who, many, self.locale)
+        };
+        crate::world::say(events, &line);
+        self.m_useupall(mon, monwep, events);
+        // If someone just shattered MY weapon, I'd flee!
+        if self.rn2(4) != 0 {
+            let fleetime = self.d(2, 3) as i32;
+            self.monflee(mon, fleetime, true, true, events);
+        }
+        hmd.hittxt = true;
     }
 
     /// C `backstabbable(mon)`: a solid monster the hero sees, fleeing or

@@ -41,7 +41,7 @@ impl SimulationWorld {
     /// C `hmon_hitmon_pet`: a pet the hero hurts is abused, even one the blow
     /// kills (it tells the pet's revival), and one still tame flees.
     // C: uhitm.c hmon_hitmon_pet
-    pub(crate) fn hmon_hitmon_pet(
+    pub(super) fn hmon_hitmon_pet(
         &mut self,
         mon: ActorId,
         dmg: u32,
@@ -64,7 +64,7 @@ impl SimulationWorld {
     /// C `killed(mon)` of the hero's blow, with `gm.mkcorpstat_norevive` set
     /// around it for a troll struck with Trollsbane.
     // C: uhitm.c hmon_hitmon
-    pub(crate) fn hero_blow_kills(
+    pub(super) fn hero_blow_kills(
         &mut self,
         mon: ActorId,
         obj: Option<ItemId>,
@@ -106,7 +106,7 @@ impl SimulationWorld {
     /// missile, divides. Whether it did (C `hmd->hittxt`).
     // not modelled: hmd->offmap, a pudding jousted off the level (M7)
     // C: uhitm.c hmon_hitmon_splitmon
-    pub(crate) fn hmon_hitmon_splitmon(
+    pub(super) fn hmon_hitmon_splitmon(
         &mut self,
         mon: ActorId,
         obj: Option<&WeaponObj>,
