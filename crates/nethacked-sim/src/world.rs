@@ -150,9 +150,7 @@ pub struct SimulationWorld {
     /// (`do.c:1543,1563`); grows by `rn2(diff + 2)` each time it triggers.
     #[serde(default)]
     pub mysterious_force_count: u32,
-    #[serde(default)]
-    pub role_name: String,
-    /// Config identity; old saves retain omission and decode their stored identifier.
+    /// Her role; none only in a world that a tool made without a hero of C's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub role_id: Option<RoleId>,
     #[serde(default = "default_rng")]

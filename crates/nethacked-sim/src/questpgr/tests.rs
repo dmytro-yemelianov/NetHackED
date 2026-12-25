@@ -28,7 +28,7 @@ fn pages(w: &mut SimulationWorld, section: &str, msgid: &str) -> Option<Vec<Stri
 #[test]
 fn a_text_comes_from_the_table_of_the_file() {
     let mut w = SimulationWorld::new_with_seed(1);
-    assert_eq!(w.role_name, "Valkyrie");
+    assert_eq!(w.role_name(), "Valkyrie");
     let call = pages(&mut w, "common", "call").unwrap();
     assert_eq!(
         call,
@@ -87,7 +87,7 @@ fn the_games_file_has_every_text_that_quest_c_asks_for() {
         quest_complete_no_bell quest_portal quest_portal_again quest_portal_demand";
     let mut w = SimulationWorld::new_with_seed(1);
     for role in roles {
-        w.role_name = role.into();
+        w.role_id = nethacked_data::choice_ok::str2role(role).is();
         for msgid in texts.split_whitespace() {
             let mut events = Vec::new();
             w.qt_pager(msgid, &mut events);

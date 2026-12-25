@@ -221,7 +221,7 @@ fn main() {
     // =========================================================================
     print_separator("PHASE 4: The Class Quest Branch, Leader Qualification & Nemesis Defeat");
     println!("Transitioning into Quest branch (Quest Home)...");
-    sim.role_name = "Valkyrie".to_string();
+    sim.role_id = Some(nethacked_data::RoleId::Valkyrie);
     visit(&mut sim, BranchId::Quest, 1);
     let down_stairs = sim.level.stairs_down;
     if let Some(p) = sim.arena.actors.get_mut(sim.player_id) {

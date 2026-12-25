@@ -22,7 +22,7 @@ impl SimulationWorld {
     // C: part of role.c role_init, "Fix up the quest"
     pub fn role_init(&mut self) {
         let mut roles = self.ruleset.roles.iter();
-        let role = roles.find(|r| r.name.eq_ignore_ascii_case(&self.role_name));
+        let role = roles.find(|r| self.role_is(r.id));
         let Some(quest) = role.and_then(|r| r.quest.clone()) else {
             return;
         };
@@ -59,7 +59,7 @@ impl SimulationWorld {
     /// (restore.c:706); the engine's stream is the saved one, so a load draws nothing.
     // C: part of role.c role_init
     pub fn role_init_draws(&mut self) {
-        let quest = nethacked_core::get_role_quest_config_or_default(&self.role_name);
+        let quest = nethacked_core::get_role_quest_config_or_default(self.role_name());
         self.quest_state.ldrgend = self.quest_gender(quest.leader_name);
         self.quest_state.nemgend = self.quest_gender(quest.nemesis_name);
         if self.role_is(RoleId::Priest) {

@@ -23,7 +23,7 @@ impl SimulationWorld {
     /// Role_switch, flags.female)`).
     pub fn rank(&self) -> &'static str {
         let female = self.hero_female();
-        role_stats(&self.role_name).map_or("Player", |r| rank_of(r, self.hero_level(), female))
+        role_stats(self.role_name()).map_or("Player", |r| rank_of(r, self.hero_level(), female))
     }
 
     /// C `flags.female`: a Valkyrie always, otherwise the hero's recorded sex.
@@ -237,7 +237,7 @@ impl SimulationWorld {
     fn lose_level(&mut self, drainer: Option<&str>, events: &mut Vec<GameEvent>) -> bool {
         let level = self.hero_level();
         if level > 1 || drainer.is_some() {
-            let text = Messages::goodbye_level(&self.role_name, level, self.locale);
+            let text = Messages::goodbye_level(self.role_name(), level, self.locale);
             say(events, &text);
         }
         if level > 1 {

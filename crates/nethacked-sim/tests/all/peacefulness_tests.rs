@@ -135,7 +135,7 @@ fn test_hero_attack_makes_peaceful_monster_hostile_permanently() {
 #[test]
 fn test_quest_leader_and_guardians_are_peaceful_not_tame() {
     let mut sim = SimulationWorld::new_with_seed(42);
-    sim.role_name = "Valkyrie".to_string();
+    sim.role_id = Some(nethacked_data::RoleId::Valkyrie);
     sim.current_branch = BranchId::Quest;
     sim.depth = 1;
 
@@ -481,7 +481,7 @@ fn test_tourist_nemesis_master_of_thieves_is_hostile() {
     let mut sim = SimulationWorld::new_with_seed(42);
     let ours = sim.arena.actors[sim.player_id].alignment;
     assert_ne!(ours, Alignment::Chaotic);
-    sim.role_name = "Tourist".to_string();
+    sim.role_id = Some(nethacked_data::RoleId::Tourist);
     sim.role_init();
     support_made::stand_at(&mut sim, "x-goal");
     let _ = sim.unpack_or_generate_level(BranchId::Quest, sim.depth);
@@ -658,7 +658,7 @@ fn test_attacking_unscared_hostile_from_elbereth_is_not_hypocritical() {
 #[test]
 fn test_attacking_quest_leader_angers_guardians() {
     let mut sim = SimulationWorld::new_with_seed(42);
-    sim.role_name = "Valkyrie".to_string();
+    sim.role_id = Some(nethacked_data::RoleId::Valkyrie);
     sim.current_branch = BranchId::Quest;
     sim.depth = 1;
     let _ = sim.unpack_or_generate_level(BranchId::Quest, 1);
@@ -699,7 +699,7 @@ fn test_attacking_quest_leader_angers_guardians() {
 #[test]
 fn test_moving_into_peaceful_leader_does_not_attack() {
     let mut sim = SimulationWorld::new_with_seed(42);
-    sim.role_name = "Valkyrie".to_string();
+    sim.role_id = Some(nethacked_data::RoleId::Valkyrie);
     sim.current_branch = BranchId::Quest;
     sim.depth = 1;
     let _ = sim.unpack_or_generate_level(BranchId::Quest, 1);

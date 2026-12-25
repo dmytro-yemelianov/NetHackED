@@ -87,7 +87,7 @@ impl SimulationWorld {
         // C rn2_on_display_rng: the engine has no second stream, so a copy of
         // the first gives the numbers and the game's draws stay C's
         let mut display = self.rng.clone();
-        let role = role_stats(&self.role_name);
+        let role = role_stats(self.role_name());
         // not modelled: a female role name ("Priestess"), roles not in the
         // engine (M7)
         let role_name = role.map_or("Player", |r| r.name);

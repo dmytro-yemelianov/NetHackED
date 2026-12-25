@@ -538,7 +538,7 @@ function applyLocalization(locale) {
   const roleTour = document.getElementById('roleBtnTourist');
   if (roleTour) roleTour.textContent = isUk ? 'Турист (Людина)' : 'Tourist (Human)';
   const roleArch = document.getElementById('roleBtnArchaeologist');
-  if (roleArch) roleArch.textContent = isUk ? 'Археолог (Людина)' : 'Archaeologist (Human)';
+  if (roleArch) roleArch.textContent = isUk ? 'Археолог (Людина)' : 'Archeologist (Human)';
 
   // Inventory & Engrave modals
   const lblInvHeader = document.getElementById('lblInvHeader');

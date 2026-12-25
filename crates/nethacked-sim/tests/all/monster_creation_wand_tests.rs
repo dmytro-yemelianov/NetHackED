@@ -541,7 +541,6 @@ fn a_hero_without_a_species_makes_the_monster_as_a_human_would() {
         let mut w = world(rules(), seed_for(1));
         if mode == "unknown" {
             w.role_id = None;
-            w.role_name = "Owned profession".into();
         } else {
             let mut rs = (*w.ruleset).clone();
             match mode {

@@ -66,7 +66,7 @@ impl SimulationWorld {
     /// C `Hello(shkp)` of a shopkeeper (role.c:2120).
     pub(super) fn shk_hello(&self, shkp: Option<ActorId>) -> &'static str {
         let is_shk = shkp.and_then(|m| self.mdat(m)).and_then(|d| d.id) == Some(M::SHOPKEEPER);
-        Messages::shk_hello(&self.role_name, is_shk, self.locale)
+        Messages::shk_hello(self.role_name(), is_shk, self.locale)
     }
 
     /// C `adjalign(sgn)` of the hero's alignment, which a Rogue skips (shk.c:715, 1404).

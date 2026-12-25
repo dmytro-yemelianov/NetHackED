@@ -53,7 +53,7 @@ impl SimulationWorld {
     pub(crate) fn role_spells(&self) -> RoleSpells {
         match self.role_id.and_then(|r| self.ruleset.role(r)) {
             Some(role) => role.spells,
-            None => role_stats(&self.role_name).map_or_else(RoleSpells::default, |r| r.spells),
+            None => role_stats(self.role_name()).map_or_else(RoleSpells::default, |r| r.spells),
         }
     }
 

@@ -201,7 +201,7 @@ impl SimulationWorld {
         if self.ruleset.monsters[form.mptr].msound != MonsterSound::Guardian {
             return false;
         }
-        let quest = nethacked_core::get_role_quest_config_or_default(&self.role_name);
+        let quest = nethacked_core::get_role_quest_config_or_default(self.role_name());
         self.species_named(quest.guardian_name) != Some(form.mnum)
     }
 

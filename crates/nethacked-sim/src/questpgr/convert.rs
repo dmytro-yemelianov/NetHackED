@@ -46,8 +46,8 @@ impl SimulationWorld {
     // C: questpgr.c convert_arg
     fn convert_arg(&self, c: char) -> String {
         let female = self.flags_female();
-        let quest = nethacked_core::get_role_quest_config_or_default(&self.role_name);
-        let role = role_stats(&self.role_name);
+        let quest = nethacked_core::get_role_quest_config_or_default(self.role_name());
+        let role = role_stats(self.role_name());
         let rank = |level: u32| role.map_or("Player", |r| rank_of(r, level, female));
         let named = |r: &RoleStats| r.name_female.filter(|_| female).unwrap_or(r.name);
         match c {

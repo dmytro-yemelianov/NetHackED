@@ -52,18 +52,17 @@ struct Answer {
     spells: Vec<Line>,
 }
 
-/// C `roles[]`'s name of the handbook's role code, and the engine's id of it.
-fn role(code: &str) -> (&str, Option<RoleId>) {
+/// The engine's id of the handbook's role code.
+fn role(code: &str) -> Option<RoleId> {
     let name = match code {
         "ARCHEOLOGIST" => "Archaeologist",
         "CAVE_DWELLER" => "Caveman",
         "CLERIC" => "Priest",
         other => other,
     };
-    let id = RoleId::ALL
+    RoleId::ALL
         .into_iter()
-        .find(|r| format!("{r:?}").eq_ignore_ascii_case(name));
-    (name, id)
+        .find(|r| format!("{r:?}").eq_ignore_ascii_case(name))
 }
 
 fn skill_level(name: &str) -> Result<SkillLevel, String> {
@@ -96,11 +95,8 @@ fn hero(q: &Query) -> Result<SimulationWorld, String> {
         return Err(format!("the level is from 1 to {MAXULEV}"));
     }
     let mut world = SimulationWorld::new_with_seed(0);
-    let (name, id) = role(&q.role);
-    if nethacked_data::roles::role_stats(name).is_none() {
-        return Err(format!("unknown role '{}'", q.role));
-    }
-    (world.role_name, world.role_id) = (name.to_owned(), id);
+    let id = role(&q.role).ok_or(format!("unknown role '{}'", q.role))?;
+    world.role_id = Some(id);
     let player = world.player_id;
     world.arena.actors[player].level = q.level;
     for (attr, value) in [(Attr::Int, q.int), (Attr::Wis, q.wis)] {

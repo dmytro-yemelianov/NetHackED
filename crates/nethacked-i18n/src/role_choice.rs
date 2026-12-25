@@ -105,7 +105,8 @@ fn listed(words: &[&str], and: &str) -> String {
 
 /// The localized role name; a role with no `role.<name>` key keeps its name.
 pub fn role_title(role: &str, locale: Locale) -> String {
-    let key = format!("role.{}", role.to_lowercase());
+    // C spells it "Archeologist"
+    let key = format!("role.{}", role.to_lowercase().replace("archeo", "archaeo"));
     ALL_KEYS
         .iter()
         .find(|k| **k == key)

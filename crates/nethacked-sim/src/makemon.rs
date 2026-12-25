@@ -189,7 +189,7 @@ impl SimulationWorld {
     // C: makemon.c makemon
     fn quest_person_gender(&self, def: &MonsterDef) -> Option<ActorSex> {
         use nethacked_data::MonsterSound as Ms;
-        let quest = nethacked_core::get_role_quest_config_or_default(&self.role_name);
+        let quest = nethacked_core::get_role_quest_config_or_default(self.role_name());
         let (name, gend) = match def.msound {
             Ms::Leader => (quest.leader_name, self.quest_state.ldrgend),
             Ms::Nemesis => (quest.nemesis_name, self.quest_state.nemgend),

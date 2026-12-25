@@ -70,7 +70,7 @@ fn unique_nogen_role_value_and_spe_boundaries_use_owned_metadata() {
         rules.make_existing_artifact(
             &mut dagger,
             K::ELVEN_DAGGER,
-            "Archaeologist",
+            "Archeologist",
             &mut ArtiExist::default(),
             |n| {
                 assert_eq!(n, 1);
@@ -89,7 +89,7 @@ fn unique_nogen_role_value_and_spe_boundaries_use_owned_metadata() {
     rules.make_existing_artifact(
         &mut dagger,
         K::ELVEN_DAGGER,
-        "Archaeologist",
+        "Archeologist",
         &mut ArtiExist::default(),
         |_| panic!("unique excluded"),
     );
@@ -108,7 +108,7 @@ fn unique_nogen_role_value_and_spe_boundaries_use_owned_metadata() {
     rules.make_existing_artifact(
         &mut dagger,
         K::ELVEN_DAGGER,
-        "Archaeologist",
+        "Archeologist",
         &mut ArtiExist::default(),
         |_| panic!("nogen excluded"),
     );

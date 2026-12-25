@@ -126,7 +126,7 @@ impl SimulationWorld {
     /// TRUE)`.
     // C: mon.c anger_quest_guardians
     pub fn anger_quest_guardians(&mut self, events: &mut Vec<GameEvent>) {
-        let quest = nethacked_core::get_role_quest_config_or_default(&self.role_name);
+        let quest = nethacked_core::get_role_quest_config_or_default(self.role_name());
         let Some(guardnum) = self.ruleset.monster(quest.guardian_name).and_then(|d| d.id) else {
             return;
         };

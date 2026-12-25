@@ -96,7 +96,7 @@ impl SimulationWorld {
     // C: dog.c pet_type
     pub fn pet_type(&mut self, preferred: PetType) -> M {
         // C `urole.petnum`, of the role table (role.c)
-        if let Some(pet) = role_stats(&self.role_name).and_then(|r| r.pet) {
+        if let Some(pet) = role_stats(self.role_name()).and_then(|r| r.pet) {
             return pet;
         }
         match preferred {

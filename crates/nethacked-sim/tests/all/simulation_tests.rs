@@ -3042,7 +3042,7 @@ fn mysterious_force_count_serde_default() {
 #[test]
 fn test_quest_branch_transition_and_leader_qualification() {
     let mut sim = SimulationWorld::new_with_seed(777);
-    sim.role_name = "Valkyrie".to_string();
+    sim.role_id = Some(nethacked_data::RoleId::Valkyrie);
 
     // Step onto Quest branch stairs
     support_made::stand_at(&mut sim, "x-strt");
@@ -3083,7 +3083,7 @@ fn test_quest_branch_transition_and_leader_qualification() {
 #[test]
 fn test_quest_nemesis_boss_fight_and_completion() {
     let mut sim = SimulationWorld::new_with_seed(894);
-    sim.role_name = "Valkyrie".to_string();
+    sim.role_id = Some(nethacked_data::RoleId::Valkyrie);
     sim.quest_state.progress = nethacked_core::QuestProgress::Assigned;
 
     // Generate Quest Goal level (depth 3)
@@ -4364,7 +4364,7 @@ fn test_player_nutrition_json_compat_and_negative() {
 /// C: role.c urole table (nemesis +4, artifact +9).
 fn quest_nemesis_kill_completes_for(role: &str, nemesis: &str, line: &str) {
     let mut sim = SimulationWorld::new_with_seed(889);
-    sim.role_name = role.to_string();
+    sim.role_id = nethacked_data::choice_ok::str2role(role).is();
     sim.role_init();
     sim.quest_state.progress = nethacked_core::QuestProgress::Assigned;
     support_made::stand_at(&mut sim, "x-goal");
@@ -4450,11 +4450,11 @@ fn test_quest_leader_spawned_per_role_matches_config() {
         "Monk",
         "Healer",
         "Tourist",
-        "Archaeologist",
+        "Archeologist",
     ] {
         let cfg = nethacked_core::get_role_quest_config(role).unwrap();
         let mut sim = SimulationWorld::new_with_seed(5);
-        sim.role_name = role.to_string();
+        sim.role_id = nethacked_data::choice_ok::str2role(role).is();
         support_made::stand_at(&mut sim, "x-strt");
         let _ = sim.unpack_or_generate_level(sim.current_branch, sim.depth);
         assert!(
@@ -4479,11 +4479,11 @@ fn test_quest_guardians_spawned_per_role_use_c_species() {
         "Monk",
         "Healer",
         "Tourist",
-        "Archaeologist",
+        "Archeologist",
     ] {
         let cfg = nethacked_core::get_role_quest_config(role).unwrap();
         let mut sim = SimulationWorld::new_with_seed(5);
-        sim.role_name = role.to_string();
+        sim.role_id = nethacked_data::choice_ok::str2role(role).is();
         support_made::stand_at(&mut sim, "x-strt");
         let _ = sim.unpack_or_generate_level(sim.current_branch, sim.depth);
         assert!(
@@ -4740,7 +4740,7 @@ fn make_test_actor(
 #[test]
 fn test_tourist_killing_master_of_thieves_only_applies_malign() {
     let mut sim = SimulationWorld::new_with_seed(42);
-    sim.role_name = "Tourist".to_string();
+    sim.role_id = Some(nethacked_data::RoleId::Tourist);
     sim.alignment_record = 5;
     let ugangr = sim.gods.ugangr;
     let luck = sim.player_luck;

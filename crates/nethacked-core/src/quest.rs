@@ -189,6 +189,11 @@ pub struct RoleQuestConfig {
 /// names. Matching is case-insensitive. Returns `None` for roles NetHackED has
 /// no quest data for (previously a silent Archaeologist fallback).
 pub fn get_role_quest_config(role_name: &str) -> Option<RoleQuestConfig> {
+    // C spells it "Archeologist"
+    let role_name = match role_name.eq_ignore_ascii_case("archeologist") {
+        true => "archaeologist",
+        false => role_name,
+    };
     let row = QUEST_TABLE
         .iter()
         .find(|r| r[0].eq_ignore_ascii_case(role_name))?;

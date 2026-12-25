@@ -290,7 +290,7 @@ impl SimulationWorld {
     /// engine knows the leader by name (C by `m_id`).
     // C: part of xkilled (mon.c)
     fn kill_alignment(&mut self, mon: &ActorRecord, events: &mut Vec<GameEvent>) {
-        let quest = nethacked_core::get_role_quest_config_or_default(&self.role_name);
+        let quest = nethacked_core::get_role_quest_config_or_default(self.role_name());
         let rules = std::sync::Arc::clone(&self.ruleset);
         let mdat = rules.monster_for_actor(mon);
         let sound = |s| mdat.is_some_and(|m| m.msound == s);

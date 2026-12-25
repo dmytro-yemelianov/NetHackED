@@ -67,7 +67,7 @@ fn a_nemesis_dies_once_for_a_hero_without_the_quest() {
 /// A valkyrie on the first level of the Quest.
 fn at_home() -> SimulationWorld {
     let mut w = one_hero::new(777);
-    w.role_name = "Valkyrie".to_owned();
+    w.role_id = Some(nethacked_data::RoleId::Valkyrie);
     made::stand_at(&mut w, "x-strt");
     w.unpack_or_generate_level(w.current_branch, w.depth);
     w

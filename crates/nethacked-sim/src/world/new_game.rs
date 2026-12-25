@@ -71,7 +71,6 @@ impl SimulationWorld {
             quest_state: nethacked_core::QuestState::default(),
             hero_race: config.race,
             mysterious_force_count: 0,
-            role_name: format!("{:?}", config.role),
             role_id: Some(config.role),
             rng: stream.rng,
             seed: stream.seed,

@@ -327,7 +327,6 @@ fn a_blind_heros_sortloot_list_marks_nothing() {
 #[test]
 fn a_samurai_sees_both_names() {
     let mut w = hero();
-    w.role_name = "Samurai".into();
     w.role_id = Some(nethacked_data::RoleId::Samurai);
     for kind in [K::SHORT_SWORD, K::HELMET, K::MAGIC_HARP, K::WOODEN_HARP] {
         w.discover_object(kind, false, true, false);

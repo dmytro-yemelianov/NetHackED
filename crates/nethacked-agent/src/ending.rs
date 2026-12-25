@@ -243,7 +243,7 @@ impl AgentSession {
             deathdate: date,
             birthdate: date,
             uid: 0,
-            plrole: code(&w.role_name),
+            plrole: code(w.role_name()),
             plrace: code(race_stats(w.hero_race).noun),
             plgend: if is_female(w) { "Fem" } else { "Mal" }.into(),
             plalign: align.into(),

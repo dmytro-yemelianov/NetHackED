@@ -226,7 +226,7 @@ pub fn experience(
 
 impl SimulationWorld {
     pub(crate) fn stats(&self) -> (&'static RoleStats, &'static RaceStats) {
-        let role = role_stats(&self.role_name)
+        let role = role_stats(self.role_name())
             .or_else(|| role_stats("valkyrie"))
             .expect("C role table");
         (role, race_stats(self.hero_race))

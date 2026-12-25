@@ -205,6 +205,12 @@ impl SimulationWorld {
         roles.iter().any(|r| self.role_is(*r))
     }
 
+    /// C `urole.name.m`, the name of her role that a man has; "Player" without a role.
+    pub fn role_name(&self) -> &'static str {
+        let role = self.role_id.map(nethacked_data::choice_ok::stats_of);
+        role.map_or("Player", |r| r.name)
+    }
+
     /// C `Role_if(PM_x)` of an engine role: the id the character was made with.
     pub(crate) fn role_is(&self, role: nethacked_data::RoleId) -> bool {
         self.role_id == Some(role)

@@ -92,10 +92,10 @@ impl SimulationWorld {
         max_giftvalue: u8,
     ) -> Vec<usize> {
         self.register_existing_artifacts();
-        let role = self.role_name.clone();
+        let role = self.role_name();
         let (mut eligible, mut fallback) = (Vec::new(), Vec::new());
         for (m, a) in artilist.iter().enumerate() {
-            let role_if = (a.role.as_deref()).is_some_and(|r| artifact_role_matches(r, &role));
+            let role_if = (a.role.as_deref()).is_some_and(|r| artifact_role_matches(r, role));
             if self.arena.artiexist.contains(&a.id)
                 || a.nogen
                 || (a.gift_value > max_giftvalue && !role_if)

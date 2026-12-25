@@ -306,7 +306,7 @@ pub fn t(key: &'static str, locale: Locale) -> &'static str {
             "role.tourist" => "Tourist",
             "role.tourist.race" => "Neutral Human",
             "role.tourist.desc" => "(Gold, Bag of Holding, Extra Potions)",
-            "role.archaeologist" => "Archaeologist",
+            "role.archaeologist" => "Archeologist",
             "role.archaeologist.race" => "Lawful Human",
             "role.archaeologist.desc" => "(Sack, Short Sword, Ancient Lore)",
             "role.caveman" => "Caveman",

@@ -34,7 +34,7 @@ fn nhl_meta_u_index(lua: &mut State, world: &mut SimulationWorld, args: Vec<Valu
             let first = world.invent().first().copied();
             nhl_push_obj(lua, world, first)
         }
-        b"role" => Value::str(world.role_name.as_str()),
+        b"role" => Value::str(world.role_name()),
         b"uhave_amulet" => Value::Int(world.hero_has_amulet().into()),
         b"invocation_level" => Value::Bool(world.invocation_lev()),
         key => match hero_number(world, key) {

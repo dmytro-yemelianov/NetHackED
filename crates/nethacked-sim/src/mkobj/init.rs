@@ -105,10 +105,10 @@ impl SimulationWorld {
             return;
         };
         let rules = Arc::clone(&self.ruleset);
-        let role = self.role_name.clone();
+        let role = self.role_name();
         let mut history = std::mem::take(&mut self.arena.artiexist);
         let mut item = self.arena.items[id].clone();
-        rules.make_existing_artifact(&mut item, base, &role, &mut history, |n| self.rn2(n));
+        rules.make_existing_artifact(&mut item, base, role, &mut history, |n| self.rn2(n));
         if !adjust_spe {
             item.enchantment = self.arena.items[id].enchantment;
         }
