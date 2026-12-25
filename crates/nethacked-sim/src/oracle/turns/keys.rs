@@ -4,7 +4,7 @@
 use nethacked_core::{ActionAst, GoldUse, RunMode};
 use nethacked_data::object_tables::DEF_INV_ORDER;
 use nethacked_data::{ItemKindId, WornMask};
-use nethacked_types::{Coord, Direction, RingHand, Tile, COLNO, ROWNO};
+use nethacked_types::{Coord, Direction, ItemClass, RingHand, Tile, COLNO, ROWNO};
 
 use super::magic_keys::{magic_command, zap_direction};
 use crate::world::SimulationWorld;
@@ -200,12 +200,15 @@ fn pick_up(answers: &[&str], world: &SimulationWorld) -> ActionAst {
         DEF_INV_ORDER.iter().position(|d| *d == class)
     };
     rows.sort_by_key(place);
-    let picked = rows
-        .iter()
-        .zip('a'..='z')
-        .filter(|(_, l)| letters.contains(*l));
+    // gold is `$` in the menu and takes no other letter
+    let mut others = 'a'..='z';
+    let picked = rows.into_iter().filter(|&i| {
+        let gold = world.arena.items[pile[i]].class == ItemClass::Coin;
+        let letter = if gold { Some('$') } else { others.next() };
+        letter.is_some_and(|l| letters.contains(l))
+    });
     ActionAst::PickUpSome {
-        picks: picked.map(|(&i, _)| (i, 0)).collect(),
+        picks: picked.map(|i| (i, 0)).collect(),
     }
 }
 
