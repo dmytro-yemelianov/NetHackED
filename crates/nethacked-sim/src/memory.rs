@@ -251,7 +251,7 @@ impl SimulationWorld {
     /// The symbol and colour the map has for the object `id` (C `map_object`),
     /// and whether it is only "some potion".
     // C: display.h glyph_is_generic_object of its obj_to_glyph
-    pub(crate) fn map_glyph_of(&self, id: ItemId) -> ((char, u8), bool) {
+    pub fn map_glyph_of(&self, id: ItemId) -> ((char, u8), bool) {
         let item = &self.arena.items[id];
         let glyph = self.obj_to_glyph(item, item.obj.dknown);
         (glyph, !item.obj.dknown && self.obj_is_generic(item))

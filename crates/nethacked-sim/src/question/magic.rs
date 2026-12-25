@@ -77,6 +77,25 @@ pub struct BrowseView {
     pub objects: Vec<(Coord, ItemId)>,
 }
 
+impl BrowseView {
+    /// Magic detection, rather than `#terrain`.
+    // C: flag.h TER_DETECT
+    pub fn detects(&self) -> bool {
+        self.ter_typ & crate::detect::TER_DETECT != 0
+    }
+
+    /// The map stays under what was found; the others begin with a clear screen.
+    // C: flag.h TER_MAP; detect.c cls in the detections without it
+    pub fn keeps_map(&self) -> bool {
+        self.ter_typ & crate::detect::TER_MAP != 0
+    }
+
+    // C: flag.h TER_TRP
+    pub fn keeps_traps(&self) -> bool {
+        self.ter_typ & crate::detect::TER_TRP != 0
+    }
+}
+
 /// A question of magic.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MagicQuestion {

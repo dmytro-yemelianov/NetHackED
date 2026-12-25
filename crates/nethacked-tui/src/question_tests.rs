@@ -8,7 +8,7 @@ use crate::prompts::{answer_for_input, key_char, PromptInput, PromptStep};
 use crate::render::screen_lines;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use nethacked_agent::{
-    command_for_key, AgentSession, Answer, CellKind, Command, PromptKind, Reply,
+    command_for_key, command_for_name, AgentSession, Answer, CellKind, Command, PromptKind, Reply,
 };
 use nethacked_data::symbols::MAP_SYMS;
 use nethacked_sim::question::PendingQuestion;
@@ -403,4 +403,32 @@ fn the_keys_of_magic_reach_the_engine() {
         assert!(played.refused.is_none(), "{key:?}: {:?}", played.refused);
         assert!(!played.messages.is_empty(), "{key:?}");
     }
+}
+
+/// `#terrain` and `#genocided` by their names, and `e` with food at her feet.
+// C: detect.c doterrain, insight.c dogenocided, eat.c doeat
+#[test]
+fn terrain_genocided_and_a_meal_off_the_floor_are_played_by_keys() {
+    let stage = r#"{"items":[{"name":"food ration"}]}"#;
+    let mut s = session(Locale::En, stage);
+    let named = |name| command_for_name(name).expect("an extended command");
+    let listed = run(&mut s, named("genocided"), "");
+    assert!(listed.refused.is_none() && !listed.messages.is_empty());
+
+    run(&mut s, named("terrain"), "");
+    pending(&mut s, "a");
+    let looking = s.pending_question().expect("she looks about");
+    assert!(looking.browse.is_some(), "{}", looking.text);
+    let mut kinds = s.screen().rows.into_iter().flatten().map(|c| c.kind);
+    assert!(kinds.all(|k| k == CellKind::Terrain));
+    pending(&mut s, ".");
+    assert!(s.pending_question().is_none());
+
+    let ration = letter(&s, "food ration").to_string();
+    typed(&mut s, 'd', &ration);
+    typed(&mut s, 'e', "");
+    let asked = s.pending_question().expect("the floor first").text;
+    assert!(asked.contains("food ration"), "{asked}");
+    pending(&mut s, "y");
+    assert!(s.pending_question().is_none());
 }
