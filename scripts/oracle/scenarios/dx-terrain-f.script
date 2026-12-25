@@ -1,7 +1,7 @@
 ; dx-terrain-f: she views the terrain
 @turns
 @magic
-@want @reveal_terrain|(?i)showing|terrain
+@want Showing |levl|legend
 @retry 2
 yn-default n
 setup
