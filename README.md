@@ -6,14 +6,14 @@ NetHackED is a Rust reimplementation of selected **NetHack** mechanics (derived 
 
 **Play now:** [nethacked.yemelianov.dev](https://nethacked.yemelianov.dev/) (clean keyboard terminal) · [developer web client](https://dmytro-yemelianov.github.io/NetHackED/) · [pack manager](https://dmytro-yemelianov.github.io/NetHackED/packs.html) · terminal and SSH: see [Playing NetHackED](docs/playing-nethacked.md)
 
-**Handbook (spoilers):** [items, monsters, levels, shop prices and, from v0.14.0, spell failure and prayer calculators](https://nethacked.yemelianov.dev/handbook/) · [Ukrainian](https://nethacked.yemelianov.dev/handbook/?lang=uk) — it tells what the game leaves you to find out.
+**Handbook (spoilers):** [items, monsters, levels, shop prices, spell failure and prayer calculators](https://nethacked.yemelianov.dev/handbook/) · [Ukrainian](https://nethacked.yemelianov.dev/handbook/?lang=uk) — it tells what the game leaves you to find out.
 
 ![NetHackED in the browser](docs/images/play-pixel.png)
 
 
 **Status: work in progress.** Of 543 player-visible NetHack 5.0 features audited against the C source, 212 work as in C, 265 are partial, 64 are missing and 2 are unsure. It has all 383 NetHack monster species as data (generated from the C source), all 440 object types and 33 artifacts. See the [parity tables](docs/parity/README.md) and the [roadmap](docs/roadmap.md).
 
-**v0.14.0 (M7a, magic), not yet released.** The hero learns and casts C's spells, fails them as often as C does and forgets them in time. Prayer and sacrifice follow C's troubles, anger, altars, gifts and crowning. Wands work on monsters, objects, doors and the hero herself, and can be broken. Potions can be dipped into, mixed, thrown and breathed; she engraves with what she holds, and the magic marker writes scrolls and spellbooks. She can change into another form, with its hit points, speed, attributes and armor that no longer fits, and change back. The handbook has calculators for spell failure and for what a prayer will bring. `+` lists the spells, `M-t` turns the undead and `M-j` jumps. The moon, Friday the 13th and the night come from the host's clock.
+**[v0.14.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.14.0) (M7a, magic).** The hero learns and casts C's spells, fails them as often as C does and forgets them in time. Prayer and sacrifice follow C's troubles, anger, altars, gifts and crowning. Wands work on monsters, objects, doors and the hero herself, and can be broken. Potions can be dipped into, mixed, thrown and breathed; she engraves with what she holds, and the magic marker writes scrolls and spellbooks. She can change into another form, with its hit points, speed, attributes and armor that no longer fits, and change back. The handbook has calculators for spell failure and for what a prayer will bring. `+` lists the spells, `M-t` turns the undead and `M-j` jumps. The moon, Friday the 13th and the night come from the host's clock.
 
 Not in it: fighting and the `#monster` powers in another form, and riding (M7c); the roles Caveman, Priest, Ranger and Samurai, the rest of food, the powers of artifacts, digging with a zap in the open and the effects of some scrolls and of the spells that act like them (M7b). The game can be won since v0.13.0.
 

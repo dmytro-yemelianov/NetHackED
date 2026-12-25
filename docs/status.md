@@ -1,7 +1,7 @@
 # Status
 
 **M7a — magic** (v0.14.0): [design of M7](superpowers/specs/2026-12-24-m7-content-design.md) and [plan](superpowers/plans/2026-12-24-m7a-magic.md).
-Latest release: [v0.13.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.13.0) (M6c and the handbook, [PR #69](https://github.com/dmytro-yemelianov/NetHackED/pull/69)).
+Latest release: [v0.14.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.14.0) (M7a, [PR #80](https://github.com/dmytro-yemelianov/NetHackED/pull/80)).
 The board of M6c is in the git history (`9fa47842`); its reports are in `~/.cache/nethacked-m6c/reports/`.
 
 | Task | Lane | Model | State | Commit | Note |
@@ -33,9 +33,9 @@ The board of M6c is in the git history (`9fa47842`); its reports are in `~/.cach
 
 Each open item is a row of [findings.md](findings.md) with its milestone.
 
-The plans of M7b and M7c are written while M7a's wave 1 runs.
+Next: the plan of M7b (v0.15.0), then its wave 0.
 
-Between v0.14.0 and M7b's wave 0: card K0, the metric tools (Sonnet, lane `tools`, owner, 2026-12-25): cards told apart by milestone, the Mac's sleep as a cause of idle time, dollars per finding and the review that caught it, the share of scenes that replay whole; the column of graph calls goes.
+Running before M7b's wave 0: card K0, the metric tools (Sonnet, lane `tools`, owner, 2026-12-25): cards told apart by milestone, the Mac's sleep as a cause of idle time, dollars per finding and the review that caught it, the share of scenes that replay whole; the column of graph calls goes.
 
 ## Waiting on the owner
 
