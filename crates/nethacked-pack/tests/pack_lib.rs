@@ -249,6 +249,8 @@ gen_flags = {flags}
                     .iter()
                     .filter(|(id, _)| *id != world.player_id)
                     .map(|(_, actor)| actor)
+                    // C's mk_trap_statue makes a model of the statue and lets it go (mongone)
+                    .filter(|a| !a.is_dead)
                     // C's shkinit, priestini and mkshobj_at ask for these: no frequency chooses them
                     .filter(|a| {
                         !["shopkeeper", "aligned cleric"].contains(&a.name.as_str())
