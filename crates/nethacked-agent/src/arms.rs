@@ -155,6 +155,10 @@ impl AgentSession {
 
     // C: eat.c doeat (floor food is not offered)
     fn eat(&self, answers: &mut Answers) -> Arm {
+        // C doeat begins with floorfood: what lies here is asked about first, and then the pack
+        if answers.is_empty() && self.food_underfoot() {
+            return Ok(Plan::Act(ActionAst::EatHere));
+        }
         let query = filters::eat_query(self.world());
         let Some(index) = self.pick_or_gold("eat", query, answers)? else {
             return Ok(Plan::Act(ActionAst::Gold(GoldUse::Eat)));
@@ -163,6 +167,14 @@ impl AgentSession {
             return Err(refuse(Messages::cannot_eat_that(self.world().locale)));
         }
         Ok(Plan::Act(ActionAst::Eat(index)))
+    }
+
+    /// Something at her feet that `floorfood` would ask about.
+    // C: part of eat.c floorfood
+    fn food_underfoot(&self) -> bool {
+        let w = self.world();
+        let pile = w.arena.items_at_floor(w.hero_coord());
+        pile.iter().any(|&o| w.is_edible(o))
     }
 
     // C: do_wear.c dowear, doputon -> accessory_or_armor_on. A ring goes

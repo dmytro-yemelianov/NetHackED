@@ -349,7 +349,7 @@ fn call_tool(session: &mut AgentSession, name: &str, args: &Value) -> Result<Str
                 .unwrap_or("Hero")
                 .to_string();
             let field = |k: &str| args.get(k).and_then(|v| v.as_str());
-            let config = parse_new_game(Some(name.as_str()), field)?;
+            let config = parse_new_game(seed, Some(name.as_str()), field)?;
 
             *session = AgentSession::new_with_character(seed, config)?.replacing(session);
             let obs = session.get_observation();

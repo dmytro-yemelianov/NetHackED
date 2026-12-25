@@ -7,6 +7,7 @@ use nethacked_agent::{render_ascii_map, run_seed_games, summarize, AgentSession,
 use nethacked_data::roles::{CharacterConfig, RoleId};
 use wasm_bindgen::prelude::*;
 
+mod choice;
 mod command;
 mod end;
 mod inventory;
@@ -22,6 +23,7 @@ mod save;
 mod scene;
 mod spell_calc;
 mod status;
+pub use choice::WasmChoice;
 use command::{action_args_for, INDEX_ACTIONS};
 pub use menu::WasmMenu;
 use newgame::new_game_config;
@@ -83,9 +85,7 @@ impl WasmGameSession {
         name: &str,
         pet: &str,
     ) -> Result<WasmGameSession, JsValue> {
-        let mut config = new_game_config(role, race, name, pet)?;
-        // The web UI keeps each role's natural alignment.
-        config.alignment = nethacked_data::roles::get_role(config.role).default_alignment;
+        let config = new_game_config(seed, role, race, name, pet)?;
         let session =
             AgentSession::new_with_character(seed, config).map_err(|e| JsValue::from_str(&e))?;
         Ok(session.into())

@@ -82,6 +82,11 @@ impl<'a> Answers<'a> {
         }
     }
 
+    /// No answer came with the command.
+    pub(crate) fn is_empty(&self) -> bool {
+        self.list.is_empty()
+    }
+
     /// The next answer, consumed.
     pub fn take(&mut self) -> Option<&'a Answer> {
         let answer = self.list.get(self.next)?;

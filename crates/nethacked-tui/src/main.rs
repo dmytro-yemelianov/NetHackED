@@ -6,7 +6,7 @@
 
 use crate::app::{end_after_hangup, run, show_messages, App};
 use crate::args::{parse_args, TuiArgs};
-use crate::chargen::select_character;
+use crate::chargen::choose;
 use crossterm::{
     cursor::{Hide, Show},
     execute,
@@ -15,7 +15,7 @@ use crossterm::{
         LeaveAlternateScreen,
     },
 };
-use nethacked_agent::AgentSession;
+use nethacked_agent::{AgentSession, Chooser};
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use std::io::{self, stdout, Stdout};
 use std::sync::Arc;
@@ -101,32 +101,74 @@ fn install_panic_hook() {
     }));
 }
 
-/// A session for `name`: the saved game if its file exists (deleted once read),
-/// else a new one. `Err` is the engine's message for a save it refused; the
-/// file stays.
-fn open_session(
-    args: &TuiArgs,
-    config: nethacked_sim::CharacterConfig,
+/// A session and the lines it greets with.
+type Greeted = (AgentSession, Vec<String>);
+
+/// The saved game of `save_file`, deleted once read; `None` without one. `Err` is the
+/// engine's message for a save it refused; the file stays.
+fn restore_session(
     ruleset: Arc<Ruleset>,
-    ruleset_ref: RulesetRef,
+    ruleset_ref: &RulesetRef,
     save_file: &std::path::Path,
-) -> io::Result<Result<(AgentSession, Vec<String>), String>> {
-    if let Ok(bytes) = std::fs::read(save_file) {
-        let restored = AgentSession::restore_with_ruleset(&bytes, ruleset, &ruleset_ref);
-        if restored.is_ok() {
-            std::fs::remove_file(save_file)?;
-        }
-        return Ok(restored.map(at_host_time));
+) -> io::Result<Option<Result<Greeted, String>>> {
+    let Ok(bytes) = std::fs::read(save_file) else {
+        return Ok(None);
+    };
+    let restored = AgentSession::restore_with_ruleset(&bytes, ruleset, ruleset_ref);
+    if restored.is_ok() {
+        std::fs::remove_file(save_file)?;
     }
-    let mut session = AgentSession::new_with_ruleset(args.seed, config, ruleset, ruleset_ref)
-        .map_err(io::Error::other)?;
+    Ok(Some(restored.map(at_host_time)))
+}
+
+/// A new game of the character chosen, greeted.
+fn new_session(
+    args: &TuiArgs,
+    mut session: AgentSession,
+) -> io::Result<(AgentSession, Vec<String>)> {
     let _ = session.set_locale(args.locale);
     session.set_dev(args.dev);
     if let Some(json) = args.stage.as_deref().filter(|_| args.dev) {
         session.stage(json).map_err(io::Error::other)?;
     }
     let greeting = session.welcome();
-    Ok(Ok(at_host_time((session, greeting))))
+    Ok(at_host_time((session, greeting)))
+}
+
+/// What comes of the start of the game.
+enum Start {
+    Play(Box<AgentSession>, Vec<String>),
+    /// A saved game the engine refused.
+    Refused(String),
+    /// She left the choice.
+    Left,
+}
+
+/// The saved game of her name, else the game of the character she chooses.
+fn open_session(
+    stdout: &mut Stdout,
+    args: &TuiArgs,
+    ruleset: Arc<Ruleset>,
+    ruleset_ref: RulesetRef,
+    save_file: &std::path::Path,
+) -> io::Result<Start> {
+    if let Some(restored) = restore_session(ruleset.clone(), &ruleset_ref, save_file)? {
+        return Ok(match restored {
+            Ok((session, greeting)) => Start::Play(Box::new(session), greeting),
+            Err(message) => Start::Refused(message),
+        });
+    }
+    let pet = args.pet.unwrap_or_default();
+    let picks = Default::default();
+    let mut chooser = Chooser::new(args.seed, &args.name, pet, picks, args.locale);
+    if !choose(stdout, &mut chooser, args.locale)? {
+        return Ok(Start::Left);
+    }
+    let session = chooser.into_session(ruleset, ruleset_ref);
+    let session = session.ok_or_else(|| io::Error::other("no character"))?;
+    let session = session.map_err(io::Error::other)?;
+    let (session, greeting) = new_session(args, session)?;
+    Ok(Start::Play(Box::new(session), greeting))
 }
 
 /// The session starts at the host's time: C says its lines of the moon and of
@@ -139,15 +181,10 @@ fn at_host_time(
     (session, greeting)
 }
 
-/// `--pet` overrides the pet of the character; without it C's choice stays.
-fn with_pet(
-    mut config: nethacked_sim::CharacterConfig,
-    args: &TuiArgs,
-) -> nethacked_sim::CharacterConfig {
-    if let Some(pet) = args.pet {
-        config.pettype = pet;
-    }
-    config
+/// The part of `-u Name-Rol-rac` that names her and her save.
+// C: role.c plnamesuffix
+fn saved_name(name: &str) -> &str {
+    name.split('-').next().unwrap_or_default()
 }
 
 fn main() -> io::Result<()> {
@@ -163,18 +200,17 @@ fn main() -> io::Result<()> {
     let refused = {
         let mut stdout = stdout();
         let _guard = TerminalGuard::new(&mut stdout)?;
-        let config = match select_character(&mut stdout, tui_args.locale, &ruleset) {
-            Ok(Some(config)) => with_pet(config, &tui_args),
-            Ok(None) => return Ok(()),
+        let save_file = saves::save_path(&saves::data_dir(), saved_name(&tui_args.name));
+        let start = open_session(&mut stdout, &tui_args, ruleset, ruleset_ref, &save_file);
+        match start {
             // The terminal is gone before the game: nothing to save.
             Err(e) if input::is_gone(&e) => return Ok(()),
             Err(e) => return Err(e),
-        };
-        execute!(stdout, Clear(ClearType::All))?;
-        let save_file = saves::save_path(&saves::data_dir(), &config.name);
-        match open_session(&tui_args, config, ruleset, ruleset_ref, &save_file)? {
-            Err(message) => Some(message),
-            Ok((mut session, greeting)) => {
+            Ok(Start::Left) => return Ok(()),
+            Ok(Start::Refused(message)) => Some(message),
+            Ok(Start::Play(session, greeting)) => {
+                let mut session = *session;
+                execute!(stdout, Clear(ClearType::All))?;
                 endgame::set_context(&mut session, &saves::data_dir());
                 let mut app = App {
                     session,

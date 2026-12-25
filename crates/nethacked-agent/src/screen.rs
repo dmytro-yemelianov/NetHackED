@@ -5,8 +5,11 @@ use std::collections::HashSet;
 
 use nethacked_arena::{ActorId, ActorRecord, MApType};
 use nethacked_data::{monster_color, MonsterDef, MonsterSpeciesId, NO_COLOR};
+use nethacked_sim::question::BrowseView;
 use nethacked_sim::{Coord, SimulationWorld, COLNO, ROWNO};
 use serde::{Deserialize, Serialize};
+
+mod browse;
 
 /// What a cell shows, top layer first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -71,12 +74,21 @@ pub(crate) fn screen_of(world: &SimulationWorld) -> Screen {
 
 /// The screen of `world` given its `compute_perception()`, when the caller has it.
 pub(crate) fn screen_with(world: &SimulationWorld, perception: Perception) -> Screen {
-    let mut screen = swallowed(world).unwrap_or_else(|| perceived(world, perception));
+    let mut screen = match browsed(world) {
+        Some(view) => browse::screen(world, &view, perception),
+        None => swallowed(world).unwrap_or_else(|| perceived(world, perception)),
+    };
     if on_rogue_level(world) {
         let cells = screen.rows.iter_mut().flatten();
         cells.for_each(|c| c.color = NO_COLOR);
     }
     screen
+}
+
+/// What a detection or `#terrain` shows while she looks about.
+fn browsed(world: &SimulationWorld) -> Option<BrowseView> {
+    world.pending.as_ref()?;
+    world.pending_question()?.browse
 }
 
 /// Whether the hero is on the Rogue level, which C draws with no colour: the

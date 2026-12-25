@@ -10,6 +10,7 @@ use nethacked_agent::{
     command_for_key, command_for_name, AgentSession, Answer, CellKind, Command, MenuWindow, Prompt,
     PromptKind, Reply,
 };
+use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_data::ItemKindId;
 use nethacked_sim::Coord;
 use nethacked_types::Locale;
@@ -518,8 +519,13 @@ fn the_pet_flag_picks_the_start_and_none_leaves_the_hero_alone() {
         crate::args::parse_args(&v.iter().map(|s| s.to_string()).collect::<Vec<_>>()).unwrap()
     };
     let pets = |v: &[&str]| {
-        let config = crate::with_pet(Default::default(), &args(v));
-        let s = AgentSession::new_with_character(42, config).unwrap();
+        let pet = args(v).pet.unwrap_or_default();
+        let picks = Default::default();
+        let locale = Locale::En;
+        let mut c = nethacked_agent::Chooser::new(42, "Ann-Val", pet, picks, locale);
+        c.key('a');
+        let s = c.into_session(Ruleset::vanilla(), RulesetRef::vanilla());
+        let s = s.expect("chosen").unwrap();
         let w = s.world();
         let tame = |m: &&nethacked_arena::ActorRecord| m.is_tame || m.tameness > 0;
         w.arena.actors.values().filter(tame).count()

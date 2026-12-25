@@ -3,6 +3,7 @@
 // over it (minimap.js), and a game begins in the hall of heroes (hall.js); a game's end stays in
 // the terminal. Off, it can stand small in a corner of the terminal. F7 is for the small
 // window: near or whole for the map, there or not for the picture.
+import { choiceBegun } from './choice.js';
 import { BASE, BUILD, params, canvas, term, pixel } from './env.js';
 import { state } from './state.js';
 import { STR } from './strings.js';
@@ -90,7 +91,7 @@ function placeSmall() {
 }
 
 // The hall is shown: the large view, before a game.
-const inHall = () => on && view && state.mode === 'pick';
+const inHall = () => on && view && state.mode === 'pick' && !choiceBegun();
 
 // What the large view is to show: 'hall', 'game', or null for the terminal.
 export const fpShows = () => (inHall() ? 'hall' : on && view && !terminal() ? 'game' : null);

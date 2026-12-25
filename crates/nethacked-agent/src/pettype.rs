@@ -24,12 +24,15 @@ pub fn parse_pettype(pet: Option<&str>) -> Result<PetType, String> {
 }
 
 /// [`parse_character`] and the pet, from the fields a client sends: `field`
-/// gives the text of `role`, `race`, `gender`, `alignment` and `pettype`.
+/// gives the text of `role`, `race`, `gender`, `alignment` and `pettype`. `seed` draws
+/// what is `random`.
 pub fn parse_new_game<'a>(
+    seed: u64,
     name: Option<&str>,
     field: impl Fn(&str) -> Option<&'a str>,
 ) -> Result<CharacterConfig, String> {
     let mut config = parse_character(
+        seed,
         name,
         field("role"),
         field("race"),

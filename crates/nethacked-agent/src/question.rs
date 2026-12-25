@@ -245,6 +245,19 @@ impl AgentSession {
         }
     }
 
+    /// C `PICK_ONE` for the menus of places and maps: a letter answers at once.
+    // C: cmd.c doterrain, artifact.c invoke_create_portal
+    fn menu_mode(&self) -> MenuMode {
+        match &self.world().pending {
+            Some(PendingQuestion::Items(q))
+                if matches!(q.ask, ItemsAsk::Terrain | ItemsAsk::InvokePortal { .. }) =>
+            {
+                MenuMode::One
+            }
+            _ => MenuMode::Any,
+        }
+    }
+
     /// The prompt of [`item_question`](Self::item_question).
     #[allow(clippy::result_large_err)]
     fn getobj_question(&self, query: &ItemQuery) -> Result<Prompt, CommandReply> {
@@ -336,7 +349,7 @@ impl AgentSession {
             let menu = MenuAsk {
                 id: "question",
                 title: q.text.clone(),
-                how: MenuMode::Any,
+                how: self.menu_mode(),
             };
             let picks = menu.select(menu_rows(self.world(), &q), answers)?;
             let reply = picks.map_or(nethacked_core::Reply::Quit, nethacked_core::Reply::Picks);

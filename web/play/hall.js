@@ -4,7 +4,8 @@
 import { state } from './state.js';
 import { STR, ROLES, PETS } from './strings.js';
 import { saves } from './saves.js';
-import { makeSession, packBytes, seedNow } from './start.js';
+import { packBytes, seedNow } from './start.js';
+import { heroSession } from './choice.js';
 import { hallAct, hallHero, hallHints } from './hall-text.js';
 import { MOUSE } from './env.js';
 
@@ -18,10 +19,10 @@ export async function hallReady() {
 function heroes() {
   const of = `${seedNow()} ${state.pet}`;
   if (made?.of === of) return made.heroes;
-  const list = ROLES.map(([, , role, race], i) => {
-    const s = makeSession(i, bytes);
+  const list = ROLES.map(([role, label]) => {
+    const s = heroSession(role, bytes);
     try {
-      return hallHero(JSON.parse(s.sceneJson(false, false)), `${role} (${race})`);
+      return hallHero(JSON.parse(s.sceneJson(false, false)), label);
     } finally {
       s.free();
     }
@@ -42,7 +43,7 @@ export const hallBarData = () => ({ pet: `${STR.pet}: ${STR.pets[PETS[state.pet]
 
 const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
 
-// The eye goes to hero `i` and into the picture, and their game begins.
+// The eye goes to hero `i` and into the picture, and the questions about them begin.
 async function take(view, i, begin, redraw) {
   taking = true;
   const far = i !== at;

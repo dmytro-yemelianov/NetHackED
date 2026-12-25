@@ -379,9 +379,10 @@ fn every_legacy_name_still_parses() {
 
 #[test]
 fn character_parsing() {
-    let c = parse_character(None, None, None, None, None).unwrap();
+    let c = parse_character(1, None, None, None, None, None).unwrap();
     assert_eq!(c.name, "Hero");
     let c = parse_character(
+        1,
         Some("Ann"),
         Some("WIZARD"),
         Some("elf"),
@@ -393,10 +394,49 @@ fn character_parsing() {
     assert_eq!(c.race, nethacked_data::RaceId::Elf);
     assert_eq!(c.gender, nethacked_data::Gender::Male);
     assert_eq!(c.alignment, nethacked_types::Alignment::Chaotic);
-    assert!(parse_character(None, Some("convict"), None, None, None)
+    assert!(parse_character(1, None, Some("convict"), None, None, None)
         .unwrap_err()
         .contains("convict"));
-    assert!(parse_character(None, None, Some("hobbit"), None, None).is_err());
-    assert!(parse_character(None, None, None, Some("other"), None).is_err());
-    assert!(parse_character(None, None, None, None, Some("evil")).is_err());
+    assert!(parse_character(1, None, None, Some("hobbit"), None, None).is_err());
+    assert!(parse_character(1, None, None, None, Some("other"), None).is_err());
+    assert!(parse_character(1, None, None, None, None, Some("evil")).is_err());
+}
+
+/// What C refuses is refused; `random` draws what fits; an open field keeps the default.
+// C: role.c ok_role, ok_race, ok_gend, ok_align
+#[test]
+fn a_character_c_refuses_is_refused_and_random_fits() {
+    let p = |role, race, gender, align| parse_character(3, None, role, race, gender, align);
+    assert!(p(Some("knight"), Some("dwarf"), None, None).is_err());
+    assert!(p(Some("valkyrie"), None, Some("male"), None).is_err());
+    assert!(p(Some("monk"), None, None, Some("evil")).is_err());
+    let knight = p(Some("knight"), None, None, None).unwrap();
+    assert_eq!(knight.race, nethacked_data::RaceId::Human);
+    assert_eq!(knight.alignment, nethacked_types::Alignment::Lawful);
+    let orc = p(Some("barbarian"), Some("orc"), None, None).unwrap();
+    assert_eq!(orc.alignment, nethacked_types::Alignment::Chaotic);
+    let mut roles = std::collections::HashSet::new();
+    for seed in 0..40 {
+        let c = parse_character(seed, None, Some("random"), None, None, None).unwrap();
+        let (race, gend, align) = (c.race, c.gender, c.alignment);
+        assert!(nethacked_data::choice_ok::validrace(c.role, race));
+        assert!(nethacked_data::choice_ok::validgend(c.role, race, gend));
+        assert!(nethacked_data::choice_ok::validalign(c.role, race, align));
+        roles.insert(format!("{:?}", c.role));
+    }
+    assert!(roles.len() > 5, "{roles:?}");
+}
+
+/// Every role and race of the ruleset is named by its own name.
+#[test]
+fn every_role_and_race_name_is_known() {
+    let rs = nethacked_data::ruleset::Ruleset::vanilla();
+    for role in &rs.roles {
+        let c = parse_character(1, None, Some(&role.name), None, None, None).unwrap();
+        assert_eq!(c.role, role.id);
+    }
+    for race in &rs.races {
+        let c = parse_character(1, None, Some("random"), Some(&race.name), None, None).unwrap();
+        assert_eq!(c.race, race.id);
+    }
 }
