@@ -1,0 +1,19 @@
+; dx-ball-deep-4: from deep in Gehennom she asks of a place far above
+@turns
+@magic
+@reseed
+@want @level_distance detect\.c:1164\b
+@retry 60
+yn-default n
+setup
+set int 25
+key ^V
+line 40
+identify
+probe
+log on
+key a
+yn a
+yn ,
+log off
+probe

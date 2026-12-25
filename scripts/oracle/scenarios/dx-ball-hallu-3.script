@@ -1,0 +1,22 @@
+; dx-ball-hallu-3: gazing into a Magic 8-Ball
+@turns
+@magic
+@want sinister
+@retry 80
+yn-default n
+setup
+set int 25
+set hallu 100
+identify
+probe
+log on
+key a
+yn a
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

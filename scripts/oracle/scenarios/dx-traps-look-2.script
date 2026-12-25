@@ -1,0 +1,26 @@
+; dx-traps-look-2: hallucinating, she looks at a detected trap
+@turns
+@magic
+@want @trapped_chest_at detect\.c:146\b
+@retry 20
+yn-default n
+setup
+set confused 100
+set hallu 200
+identify
+probe
+log on
+key r
+yn a
+key a
+key a
+key a
+key a
+key a
+key .
+key m
+key .
+key m
+key .
+log off
+probe

@@ -1,0 +1,20 @@
+; dx-ball-nervous: nothing of that kind, and she grows nervous
+@turns
+@magic
+@want @use_crystal_ball detect\.c:1361\b
+@retry 20
+yn-default n
+setup
+set int 25
+identify
+probe
+log on
+key a
+yn a
+yn =
+key m
+key .
+key m
+key .
+log off
+probe

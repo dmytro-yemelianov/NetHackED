@@ -1,0 +1,27 @@
+; dx-spell-detect-unseen-2: the spell of detect_unseen
+@turns
+@magic
+@role Wizard
+@race human
+@gender male
+@align neutral
+@want (?i)unseen|feel|trap|secret
+@retry 30
+yn-default n
+setup
+set forget 1
+set spell detect_unseen 20000
+set int 25
+set level 30
+set skill divination_spells 1
+identify
+probe
+log on
+key Z
+pick a
+key m
+key .
+key m
+key .
+log off
+probe
