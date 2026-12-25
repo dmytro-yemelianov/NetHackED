@@ -1,6 +1,7 @@
 //! F1: `#terrain`, `#genocided`, `#invoke`, a detection and the questions of a meal at the
 //! command API, which the terminal and the page drive.
 
+use nethacked_agent::commands::ActionArgs;
 use nethacked_agent::{AgentSession, Answer, CellKind, Command, Prompt, Reply};
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::ItemKindId as K;
@@ -138,4 +139,29 @@ fn object_detection_draws_what_it_found() {
     assert_eq!(shown.rows[at.y][at.x].kind, CellKind::Object);
     let drawn = shown.rows.iter().flatten();
     assert_eq!(drawn.filter(|c| c.kind != CellKind::Blank).count(), 2);
+}
+
+/// The text actions, which MCP and the Python environment play by.
+#[test]
+fn the_text_actions_and_their_answers_play_terrain_and_a_meal() {
+    let mut w = hero();
+    feet(&mut w);
+    let mut s = session(w);
+    let act = |s: &mut AgentSession, name: &str, text: Option<&str>| {
+        let args = ActionArgs {
+            text: text.map(String::from),
+            ..Default::default()
+        };
+        s.step_named(name, &args).unwrap();
+    };
+    act(&mut s, "terrain", None);
+    act(&mut s, "answer", Some("0"));
+    assert!(s.pending_question().is_some_and(|q| q.browse.is_some()));
+    let hero = s.world().hero_coord();
+    act(&mut s, "answer", Some(&format!("{},{}", hero.x, hero.y)));
+    assert!(s.pending_question().is_none());
+    act(&mut s, "genocided", None);
+    act(&mut s, "eat_here", None);
+    act(&mut s, "answer", Some("y"));
+    assert!(s.pending_question().is_none());
 }
