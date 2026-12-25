@@ -3,7 +3,7 @@
 
 /// C `roles[]`: (role, leader, nemesis, artifact, homebase, intermed, guardian).
 pub(super) static QUEST_TABLE: &[[&str; 7]] = &[
-    ["Archaeologist", "Lord Carnarvon", "Minion of Huhetotl", "The Orb of Detection", "the College of Archeology", "the Tomb of the Toltec Kings", "student"],
+    ["Archeologist", "Lord Carnarvon", "Minion of Huhetotl", "The Orb of Detection", "the College of Archeology", "the Tomb of the Toltec Kings", "student"],
     ["Barbarian", "Pelias", "Thoth Amon", "The Heart of Ahriman", "the Camp of the Duali Tribe", "the Duali Oasis", "chieftain"],
     ["Caveman", "Shaman Karnov", "Chromatic Dragon", "The Sceptre of Might", "the Caves of the Ancestors", "the Dragon's Lair", "neanderthal"],
     ["Healer", "Hippocrates", "Cyclops", "The Staff of Aesculapius", "the Temple of Epidaurus", "the Temple of Coeus", "attendant"],

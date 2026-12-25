@@ -452,7 +452,7 @@ def render_quest_table(roles, arts, monsters):
     out = HEADER + "\n/// C `roles[]`: (role, leader, nemesis, artifact, homebase, intermed, guardian).\n"
     out += "pub(super) static QUEST_TABLE: &[[&str; 7]] = &[\n"
     for r in roles:
-        cells = [role_variant(r), mon[r["leader"]], mon[r["nemesis"]], art[r["quest_artifact"]],
+        cells = [r["name"], mon[r["leader"]], mon[r["nemesis"]], art[r["quest_artifact"]],
                  r["homebase"], r["intermed"], mon[r["guardian"]]]
         out += "    [" + ", ".join(rs(c) for c in cells) + "],\n"
     return out + "];\n"
