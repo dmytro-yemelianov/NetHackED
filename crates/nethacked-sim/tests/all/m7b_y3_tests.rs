@@ -4,7 +4,7 @@ use nethacked_core::Reply;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_sim::question::PendingQuestion;
 use nethacked_sim::{ActionAst, Attr, Buc, SimulationWorld, WornMask};
-use nethacked_types::Direction;
+use nethacked_types::{Direction, DoorState, Tile};
 
 #[path = "support/asked.rs"]
 mod asked;
@@ -14,6 +14,7 @@ mod one_hero;
 #[path = "support/walk.rs"]
 mod walk;
 
+use crate::shk_keeper_tests::{keeper_at_post, DOOR, POST};
 use crate::y1_form_tests::pack_hero::{act, carry_spe, hero, index};
 use asked::{answer, clock};
 use walk::{at, spawn};
@@ -139,4 +140,47 @@ fn the_map_a_crystal_ball_shows_keeps_its_one_move() {
     act(&mut w, ActionAst::Apply(ball));
     let said = answer(&mut w, Reply::Text("^".into()));
     assert_eq!(kept(&w), Some(12), "{said:?}");
+}
+
+// C: dig.c use_pick_axe2: ECMD_TIME after `do_attack`
+#[test]
+fn a_pick_swung_at_a_peaceful_dwarf_takes_one_move() {
+    let (mut w, pick, (turn, energy)) = with_two_moves(K::PICK_AXE);
+    w.setworn(Some(w.invent()[pick]), WornMask::W_WEP);
+    let dwarf = spawn(&mut w, M::DWARF, at(11, 5));
+    w.arena.actors[dwarf].is_peaceful = true;
+    (w.arena.actors[dwarf].hp, w.arena.actors[dwarf].max_hp) = (400, 400);
+    act(&mut w, ActionAst::Apply(pick));
+    let said = answer(&mut w, Reply::Text("l".into()));
+    assert!(
+        matches!(&w.pending, Some(PendingQuestion::Attack(q)) if q.spent == 12),
+        "{said:?}"
+    );
+    assert_eq!(clock(&w), (turn, energy));
+    let said = answer(&mut w, Reply::Yes);
+    assert_eq!(clock(&w), (turn, 12), "{said:?}");
+}
+
+// C: music.c do_improvisation, zap.c dobuzz: pay_for_damage asks inside the command
+#[test]
+fn a_fire_horn_that_burns_the_shop_door_takes_one_move() {
+    let (mut w, shk) = keeper_at_post();
+    let hero = w.player_id;
+    (w.arena.actors[hero].coord, w.arena.actors[shk].coord) = (POST, at(22, 5));
+    let door = Tile::Door {
+        state: DoorState::Closed,
+        trapped: false,
+    };
+    w.level.set_tile(DOOR, door);
+    let horn = carry_spe(&mut w, K::FIRE_HORN, Buc::Uncursed, 5);
+    (w.player_gold, w.scheduler.hero_energy) = (1000, 24);
+    let (horn, turn) = (index(&w, horn), w.scheduler.turn);
+    act(&mut w, ActionAst::Apply(horn));
+    act(&mut w, ActionAst::Answer(Reply::Yes)); // Improvise?
+    let said = answer(&mut w, Reply::Text("j".into()));
+    let asked = matches!(&w.pending, Some(PendingQuestion::PayDamage(q)) if q.spent == 12);
+    assert!(asked, "{said:?}");
+    assert_eq!(clock(&w), (turn, 24));
+    let said = answer(&mut w, Reply::Yes);
+    assert_eq!(clock(&w), (turn, 12), "{said:?}");
 }
