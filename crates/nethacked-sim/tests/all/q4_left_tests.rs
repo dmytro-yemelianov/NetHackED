@@ -133,7 +133,8 @@ fn the_watch_that_sees_a_crime_arrests_her() {
 // C: mon.c peacefuls_respond (:4205, :4215)
 #[test]
 fn a_quest_leader_shrugs_and_his_guardians_stand() {
-    let role = |w: &SimulationWorld| nethacked_core::get_role_quest_config_or_default(&w.role_name);
+    let role =
+        |w: &SimulationWorld| nethacked_core::get_role_quest_config_or_default(w.role_name());
     let quest = role(&scene());
     let id = |w: &SimulationWorld, n: &str| w.ruleset.monster(n).unwrap().id.unwrap();
     let level = |w: &SimulationWorld, m: M| w.ruleset.monster_by_id(m).unwrap().level;

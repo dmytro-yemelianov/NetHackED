@@ -1,0 +1,19 @@
+; po-confuse-blessed-conf: a confused blessed confuse monster
+@turns
+@magic
+@want (?i)confus|less|steady|dizzy
+@retry 3
+yn-default n
+setup
+set confused 100
+identify
+probe
+log on
+key r
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

@@ -4,10 +4,11 @@
 
 use nethacked_agent::{AgentSession, Answer, Command};
 use nethacked_arena::ItemLocation;
+use nethacked_core::Reply;
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{ItemKindId as K, Prop};
 use nethacked_sim::oracle::{self, Draw, TraceEvent};
-use nethacked_sim::{Buc, SimulationWorld, Tile};
+use nethacked_sim::{ActionAst, Buc, SimulationWorld, Tile};
 use nethacked_types::{Coord, DoorState, ItemClass, Locale};
 
 #[path = "support/object_menus.rs"]
@@ -209,4 +210,53 @@ fn a_remembered_object_is_what_the_map_kept() {
     let before = json(s.world());
     assert_eq!(glance(&mut s, at(13, 5)), ["!        a potion (a potion)"]);
     assert!(json(s.world())["rng"] != before["rng"], "one next_ident");
+}
+
+// C: pager.c trap_description; detect.c trapped_door_at, trapped_chest_at
+#[test]
+fn the_look_tells_a_trapped_door_and_box_that_detection_found() {
+    let mut w = hero();
+    let (door, floor) = (at(30, 5), at(32, 5));
+    let state = DoorState::Closed;
+    w.level.set_tile(
+        door,
+        Tile::Door {
+            state,
+            trapped: true,
+        },
+    );
+    w.level.doors.push(door);
+    w.level.set_tile(floor, Tile::Room);
+    let chest = new_object(
+        &mut w,
+        K::CHEST,
+        ItemLocation::Floor(floor),
+        Buc::Uncursed,
+        0,
+    );
+    w.arena.items[chest].trapped = true;
+    let pid = w.player_id;
+    let gold = new_object(
+        &mut w,
+        K::SCR_GOLD_DETECTION,
+        ItemLocation::CarriedBy(pid),
+        Buc::Uncursed,
+        0,
+    );
+    w.hero.afflictions.transient.confused = 50;
+    let carried = w.arena.items_carried_by(pid);
+    let read = carried.iter().position(|id| *id == gold).unwrap();
+    w.step_player_action(ActionAst::Read(read));
+    w.step_player_action(ActionAst::Answer(Reply::Quit)); // the map is left
+    let s = session(w);
+    assert!(
+        s.farlook(door).contains("trapped door"),
+        "{}",
+        s.farlook(door)
+    );
+    assert!(
+        s.farlook(floor).contains("trapped chest"),
+        "{}",
+        s.farlook(floor)
+    );
 }

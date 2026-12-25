@@ -187,7 +187,7 @@ fn mcp_step_enum_matches_accepted_actions() {
             "enhance" => json!({"text": "dagger"}),
             "dip" => json!({"index": 0}),
             "cast_at" => json!({"direction": "east"}),
-            "engrave_with" | "break_wand" | "cast_ask" => json!({"index": 0}),
+            "engrave_with" | "break_wand" | "cast_ask" | "invoke" => json!({"index": 0}),
             // M4's text actions (`commands/m4.rs`)
             "drop_count" => json!({"index": 0, "text": "1"}),
             "pickup_some" => json!({"text": "0:1"}),
@@ -347,7 +347,7 @@ fn mcp_cast_accepts_diagonal_and_rejects_garbage() {
 #[test]
 fn mcp_reset_with_unknown_role_is_invalid_params() {
     let mut s = AgentSession::new(42).unwrap();
-    let r = mcp(&mut s, json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"nethacked_reset_with_character","arguments":{"role":"samurai"}}})).unwrap();
+    let r = mcp(&mut s, json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"nethacked_reset_with_character","arguments":{"role":"convict"}}})).unwrap();
     assert_eq!(r["error"]["code"], INVALID_PARAMS);
 }
 
@@ -363,7 +363,7 @@ fn jsonrpc_accepts_move_prefixed_names() {
 }
 
 #[test]
-fn mcp_get_roles_returns_nine_roles_and_five_races() {
+fn mcp_get_roles_returns_thirteen_roles_and_five_races() {
     let mut s = AgentSession::new(42).unwrap();
     let r = mcp(
         &mut s,
@@ -373,7 +373,7 @@ fn mcp_get_roles_returns_nine_roles_and_five_races() {
     assert!(r.get("result").is_some());
     let text = r["result"]["content"][0]["text"].as_str().unwrap();
     let val: serde_json::Value = serde_json::from_str(text).unwrap();
-    assert_eq!(val["roles"].as_array().unwrap().len(), 9);
+    assert_eq!(val["roles"].as_array().unwrap().len(), 13);
     assert_eq!(val["races"].as_array().unwrap().len(), 5);
 }
 

@@ -1,0 +1,39 @@
+; ea-intr-stone-giant: she eats a stone giant corpse
+@turns
+@magic
+@want finish eating the stone giant corpse
+@retry 3
+yn-default n
+setup
+set hunger 200
+identify
+probe
+log on
+key e
+yn y
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

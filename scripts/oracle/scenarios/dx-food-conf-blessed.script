@@ -1,0 +1,19 @@
+; dx-food-conf-blessed: a confused blessed scroll of food detection
+@turns
+@magic
+@want (?i)trap|feel|gold|food|smell|water|nose
+@retry 3
+yn-default n
+setup
+set confused 100
+identify
+probe
+log on
+key r
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

@@ -67,7 +67,7 @@ fn a_nemesis_dies_once_for_a_hero_without_the_quest() {
 /// A valkyrie on the first level of the Quest.
 fn at_home() -> SimulationWorld {
     let mut w = one_hero::new(777);
-    w.role_name = "Valkyrie".to_owned();
+    w.role_id = Some(nethacked_data::RoleId::Valkyrie);
     made::stand_at(&mut w, "x-strt");
     w.unpack_or_generate_level(w.current_branch, w.depth);
     w
@@ -183,5 +183,5 @@ fn an_artifact_too_big_for_the_dead_can_be_made_again() {
     w.xkilled(mon.unwrap(), 0, &mut Vec::new());
     assert_eq!(w.tape_left(), 0);
     assert!(w.arena.items.values().all(|i| i.artifact_id.is_none()));
-    assert!(w.arena.artifact_history.is_empty());
+    assert!(w.arena.artiexist.is_empty());
 }

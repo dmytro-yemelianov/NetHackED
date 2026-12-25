@@ -1,7 +1,7 @@
 use nethacked_arena::ItemLocation;
 use nethacked_data::{ItemKindId as K, Ruleset};
+use nethacked_types::ArtiExist;
 use nethacked_types::Buc;
-use std::collections::BTreeSet;
 
 fn item(rules: &Ruleset, kind: K) -> nethacked_arena::ItemRecord {
     rules
@@ -20,7 +20,7 @@ fn existing_object_candidates_follow_c_order_and_exhaust_without_draw() {
         "ART_VORPAL_BLADE",
         "ART_SUNSWORD",
     ];
-    let mut history = BTreeSet::new();
+    let mut history = ArtiExist::default();
     for (index, id) in expected.iter().enumerate() {
         let mut sword = item(&rules, K::LONG_SWORD);
         let mut calls = 0;
@@ -59,7 +59,7 @@ fn unique_nogen_role_value_and_spe_boundaries_use_owned_metadata() {
         &mut dagger,
         K::ELVEN_DAGGER,
         "Wizard",
-        &mut BTreeSet::new(),
+        &mut ArtiExist::default(),
         |_| panic!("value excluded"),
     );
     assert!(dagger.artifact_id.is_none());
@@ -70,8 +70,8 @@ fn unique_nogen_role_value_and_spe_boundaries_use_owned_metadata() {
         rules.make_existing_artifact(
             &mut dagger,
             K::ELVEN_DAGGER,
-            "Archaeologist",
-            &mut BTreeSet::new(),
+            "Archeologist",
+            &mut ArtiExist::default(),
             |n| {
                 assert_eq!(n, 1);
                 0
@@ -89,8 +89,8 @@ fn unique_nogen_role_value_and_spe_boundaries_use_owned_metadata() {
     rules.make_existing_artifact(
         &mut dagger,
         K::ELVEN_DAGGER,
-        "Archaeologist",
-        &mut BTreeSet::new(),
+        "Archeologist",
+        &mut ArtiExist::default(),
         |_| panic!("unique excluded"),
     );
     rules
@@ -108,8 +108,8 @@ fn unique_nogen_role_value_and_spe_boundaries_use_owned_metadata() {
     rules.make_existing_artifact(
         &mut dagger,
         K::ELVEN_DAGGER,
-        "Archaeologist",
-        &mut BTreeSet::new(),
+        "Archeologist",
+        &mut ArtiExist::default(),
         |_| panic!("nogen excluded"),
     );
 }
@@ -140,7 +140,7 @@ fn renamed_owned_definitions_keep_base_overrides_and_stable_factory_identity() {
         &mut obj,
         K::ORCISH_DAGGER,
         "Wizard",
-        &mut BTreeSet::new(),
+        &mut ArtiExist::default(),
         |n| {
             assert_eq!(n, 1);
             0

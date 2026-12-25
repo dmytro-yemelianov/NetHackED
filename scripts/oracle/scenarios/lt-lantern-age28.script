@@ -1,0 +1,22 @@
+; lt-lantern-age28: a brass lantern with 28 turns of light
+@turns
+@magic
+@want msg .*(about to go out|getting dim)
+yn-default n
+setup
+set fuel a 28
+identify
+probe
+log on
+key a
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

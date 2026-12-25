@@ -80,6 +80,18 @@ pub enum Command {
     Retravel,
     InventoryBill,
     Offer,
+    /// C `doinvoke` (`#invoke`, M-i).
+    Invoke,
+    /// Eat what lies here (C `floorfood`).
+    #[serde(rename = "eat_here")]
+    EatHere,
+    /// Tin what lies here.
+    #[serde(rename = "tin_here")]
+    TinHere,
+    /// C `doterrain` (`#terrain`).
+    Terrain,
+    /// C `dogenocided` (`#genocided`).
+    Genocided,
     Up,
     Down,
     Cast,

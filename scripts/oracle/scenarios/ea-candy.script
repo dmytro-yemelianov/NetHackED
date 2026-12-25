@@ -1,0 +1,25 @@
+; ea-candy: she eats candy bar
+@turns
+@magic
+@want This candy bar is delicious
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

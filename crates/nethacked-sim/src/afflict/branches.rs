@@ -49,7 +49,7 @@ impl SimulationWorld {
     ) {
         let subj = self.mon_poisons_subj(magr, mattk);
         say(events, &Messages::your_attack_poisoned(subj, self.locale));
-        if self.mon_resists_elem(mdef, Prop::PoisonRes) {
+        if self.resists_elem(mdef, Prop::PoisonRes) {
             let text = Messages::poison_doesnt_affect(&self.monster_view(mdef), self.locale);
             say(events, &text);
         } else if self.rn2(10) == 0 {
@@ -373,9 +373,7 @@ impl SimulationWorld {
     /// C `make_hallucinated(xtime, talk, 0L)` (potion.c:369): the timeout of
     /// hallucination and whether it changed what the hero sees, with C's
     /// line when `talk`; the worn mask is `make_hallucinated_worn`
-    /// (wear/body.rs). Not modelled: when `talk` ends a hallucination that
-    /// changed nothing, strange_feeling's or the eyes' line, and eatmupdate of a
-    /// hero mimicking an orange (polyself, M7).
+    /// (wear/body.rs).
     // C: potion.c make_hallucinated
     pub fn make_hallucinated(
         &mut self,
@@ -388,9 +386,28 @@ impl SimulationWorld {
         let resists = self.uprop(Prop::HallucRes).extrinsic != 0;
         let changed = !resists && ((old != 0) != (xtime != 0));
         self.hero.afflictions.transient.hallucinating = xtime;
-        if changed && talk {
-            let line = Messages::halluc_toggled(xtime != 0, self.blind(), self.locale);
+        // clearing temporary hallucination without toggling vision
+        if !changed && xtime == 0 && old != 0 && talk {
+            let eyeless = !self.youmonst_data().is_none_or(haseyes);
+            let line = match (eyeless, self.blind()) {
+                (true, _) => Messages::strange_feeling(self.hallucination(), self.locale),
+                (_, true) => Messages::blinded_timeout(false, true, self.locale), // "itch"
+                (..) => Messages::vision_flattens(self.locale),                   // Grayswandir
+            };
             say(events, line);
+        }
+        if changed {
+            // in case we're mimicking an orange, or gold
+            if !self.hallucination() {
+                self.eatmupdate();
+            }
+            if !self.plight.uswallow {
+                self.see_monsters(events);
+            }
+            if talk {
+                let line = Messages::halluc_toggled(xtime != 0, self.blind(), self.locale);
+                say(events, line);
+            }
         }
         changed
     }

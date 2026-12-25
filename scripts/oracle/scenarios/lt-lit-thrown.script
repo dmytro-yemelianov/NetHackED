@@ -1,0 +1,18 @@
+; lt-lit-thrown: she throws a lit lamp
+@turns
+@magic
+@want oil lamp misses the jackal
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+key t
+yn a
+yn l
+key .
+key .
+log off
+probe

@@ -53,7 +53,6 @@ fn world(t: &Trace) -> SimulationWorld {
 
 fn carry(w: &mut SimulationWorld, name: &str, class: ItemClass, buc: Buc) -> usize {
     let pid = w.player_id;
-    let corpse = name.ends_with("corpse");
     let id = w.arena.spawn_item(ItemRecord {
         link: 0,
         definition: None,
@@ -70,7 +69,7 @@ fn carry(w: &mut SimulationWorld, name: &str, class: ItemClass, buc: Buc) -> usi
         proofed: false,
         location: ItemLocation::CarriedBy(pid),
         corpse_no_revive: false,
-        corpse_species: corpse.then(|| CorpseSpecies::Vanilla("WRAITH".into())),
+        corpse_species: None,
         is_ice_box: false,
         corpse_race: None,
         corpse_age: 0,
@@ -252,13 +251,19 @@ fn a_cursed_potion_of_gain_level_on_dl1_is_an_uneasy_feeling() {
 fn a_wraith_corpse_gives_a_level() {
     let t = oracle::load("eat-wraith");
     let mut w = world(&t);
-    let idx = carry(&mut w, "wraith corpse", ItemClass::Food, Buc::Uncursed);
-    w.attach_tape(own_draws(&t));
+    let at = ItemLocation::CarriedBy(w.player_id);
+    let mut corpse = w
+        .ruleset
+        .create_item_record("corpse", at, Buc::Uncursed)
+        .unwrap();
+    corpse.corpse_species = Some(CorpseSpecies::Vanilla("WRAITH".into()));
+    let corpse = w.arena.spawn_item(corpse);
+    let pack = w.arena.items_carried_by(w.player_id);
+    let idx = pack.iter().position(|&i| i == corpse).unwrap();
+    w.attach_tape(oracle::draws(&t));
     let events = w.step_player_action(ActionAst::Eat(idx));
     assert_eq!(w.tape_left(), 0, "eat-wraith: C draws Rust did not make");
-    // The meal's own lines ("This wraith corpse is gamey.") are not C yet.
-    let c = oracle::messages(&t);
-    assert!(lines(&events).ends_with(&c[1..]), "{:?}", lines(&events));
+    assert_eq!(lines(&events), oracle::messages(&t));
     check_end("eat-wraith", &w, &t);
 }
 

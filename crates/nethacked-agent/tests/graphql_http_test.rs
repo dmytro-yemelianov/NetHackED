@@ -6,7 +6,7 @@ use std::io::{Read, Write};
 use std::net::TcpStream;
 
 async fn spawn(token: Option<&str>) -> String {
-    let schema = create_schema(AppState::new(42).unwrap());
+    let schema = create_schema(AppState::new(43).unwrap());
     let app = create_router(schema, token.map(String::from));
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap().to_string();

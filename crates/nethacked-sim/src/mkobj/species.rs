@@ -5,10 +5,10 @@
 //! `None` is C's `NON_PM`. A corpse keeps it in `corpse_species`, every other
 //! object in `obj.corpsenm`.
 
+use crate::mvitals::{G_EXTINCT, G_GENOD, G_NOCORPSE};
 use std::sync::Arc;
 
 use nethacked_arena::{CorpseSpecies, ItemId, ItemRecord};
-use nethacked_core::genocide::is_genocided;
 use nethacked_data::corpses::{undead_to_corpse, CorpseTimeoutRecipe, CorpseTimerOperation};
 use nethacked_data::mondata::vegetarian;
 use nethacked_data::monsters::CorpseTimeoutPolicy;
@@ -36,7 +36,7 @@ pub(crate) const TAINT_AGE: i64 = 100;
 /// C `TROLL_REVIVE_CHANCE` (hack.h).
 const TROLL_REVIVE_CHANCE: u32 = 37;
 /// C `SPINACH_TIN` (hack.h).
-const SPINACH_TIN: i8 = -1;
+pub(crate) const SPINACH_TIN: i8 = -1;
 
 /// C `set_tin_variety`'s `forcetype`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -137,20 +137,17 @@ impl SimulationWorld {
     /// C `mvitals[m].mvflags & G_NOCORPSE`: the species' own flag (allmain.c
     /// copies it in) or a genocide, which sets it.
     pub(crate) fn mv_no_corpse(&self, m: Mndx) -> bool {
-        self.no_corpse(m) || self.is_genod(m)
+        self.no_corpse(m) || self.mv_has(m, G_NOCORPSE)
     }
 
     /// C `mvitals[m].mvflags & G_GONE`: genocided or extinct.
     pub(crate) fn is_gone(&self, m: Mndx) -> bool {
-        let id = self.ruleset.monsters[m].id;
-        self.is_genod(m) || id.is_some_and(|i| self.extinct.contains(&i))
+        self.mv_has(m, G_GENOD | G_EXTINCT)
     }
 
     /// C `mvitals[m].mvflags & G_GENOD`.
     pub(crate) fn is_genod(&self, m: Mndx) -> bool {
-        let d = &self.ruleset.monsters[m];
-        // the registry keeps names in lower case
-        is_genocided(&self.genocide_registry, &d.name.to_lowercase(), d.glyph)
+        self.mv_has(m, G_GENOD)
     }
 
     /// C `verysmall(&mons[m])`.
@@ -267,11 +264,12 @@ impl SimulationWorld {
     /// timer of a corpse, an egg or a carried figurine.
     // C: mkobj.c set_corpsenm
     pub(crate) fn set_corpsenm(&mut self, id: ItemId, m: Option<Mndx>, place: Birthplace) {
-        self.cancel_object_timers(ObjectTimerTarget::Active(id));
+        let body = ObjectTimerTarget::Active(id);
+        // an egg keeps the time it had left
+        let when = self.stop_object_timer(body, ObjectTimerKind::HatchEgg);
+        let when = when.unwrap_or(0);
+        self.cancel_object_timers(body);
         let otyp = self.otyp(id);
-        // an egg keeps the time it had left (stop_timer)
-        let hatch_at = std::mem::take(&mut self.arena.items[id].obj.hatch_at);
-        let when = hatch_at.saturating_sub(self.scheduler.turn);
         let cnutrit = |w: &Self, m: Option<Mndx>| m.map(|m| w.ruleset.monsters[m].corpse_nutrition);
         let old = cnutrit(self, self.corpsenm(id));
         let new = cnutrit(self, m);
@@ -351,20 +349,22 @@ impl SimulationWorld {
     /// turns, drawn when that is 0. It may never hatch.
     // C: timeout.c attach_egg_hatch_timeout
     pub(crate) fn attach_egg_hatch_timeout(&mut self, egg: ItemId, when: u64) {
+        let body = ObjectTimerTarget::Active(egg);
+        self.stop_object_timer(body, ObjectTimerKind::HatchEgg);
         let first = MAX_EGG_HATCH_TIME - 50 + 1;
         let drawn = (when == 0)
             .then(|| (first..=MAX_EGG_HATCH_TIME).find(|&i| self.rnd(i) > 150))
             .flatten();
         let when = drawn.map_or(when, u64::from);
-        // not modelled: what the HATCH_EGG timer does at its end (M7, with the monster it hatches)
         if when != 0 {
-            self.arena.items[egg].obj.hatch_at = self.scheduler.turn + when;
+            self.start_object_timer(body, ObjectTimerKind::HatchEgg, when)
+                .expect("an egg's deadline fits the world clock");
         }
     }
 
     /// C `nonrotting_corpse(m)`: a lizard, a lichen, a Rider or an acid blob.
     // C: eat.c nonrotting_corpse
-    pub(super) fn nonrotting_corpse(&self, m: Mndx) -> bool {
+    pub(crate) fn nonrotting_corpse(&self, m: Mndx) -> bool {
         let def = &self.ruleset.monsters[m];
         def.corpse_timeout_policy != CorpseTimeoutPolicy::Ordinary || def.id == Some(M::ACID_BLOB)
     }

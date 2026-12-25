@@ -1,0 +1,21 @@
+; po-enchant-special: an elven cloak takes it
+@turns
+@magic
+@want (?i)glows
+yn-default n
+setup
+identify
+probe
+log on
+key W
+yn b
+key m
+key .
+key r
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

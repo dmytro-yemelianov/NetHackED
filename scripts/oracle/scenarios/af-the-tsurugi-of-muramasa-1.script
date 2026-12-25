@@ -1,0 +1,29 @@
+; af-the-tsurugi-of-muramasa-1: she hits a hill giant with The Tsurugi of Muramasa
+@turns
+@magic
+@role Samurai
+@race human
+@gender male
+@align lawful
+@want @spec_dbon 
+@retry 10
+yn-default n
+setup
+set artifact a The_Tsurugi_of_Muramasa
+identify
+probe
+log on
+key w
+yn a
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

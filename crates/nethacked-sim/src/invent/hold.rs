@@ -3,7 +3,7 @@
 
 use nethacked_arena::{HowLost, ItemId, ItemLocation};
 use nethacked_core::inventory::EncumbranceTier;
-use nethacked_data::{ItemKindId as K, MonsterSpeciesId as Species, Prop};
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as Species, Prop, WornMask};
 use nethacked_i18n::Messages;
 use nethacked_types::ItemClass;
 
@@ -91,21 +91,23 @@ impl SimulationWorld {
     /// to be thrown again.
     // C: invent.c addinv_core0
     fn refills_quiver(&self, obj: ItemId) -> bool {
-        // not modelled: ART_MJOLLNIR, which cannot be thrown yet (M7)
-        self.weapon_obj(obj).is_some_and(|o| {
-            o.otyp != Some(K::AKLYS) && (throwing_weapon(&o) || is_ammo(o.class, o.skill))
-        })
+        // if Mjollnir is thrown and fails to return, we want to auto-pick it
+        // up, and that is wielded to be thrown again
+        !self.is_art(Some(obj), "ART_MJOLLNIR")
+            && self.weapon_obj(obj).is_some_and(|o| {
+                o.otyp != Some(K::AKLYS) && (throwing_weapon(&o) || is_ammo(o.class, o.skill))
+            })
     }
 
     /// The side effects of `obj` before it joins the pack. `u.uhave` is read
     /// from the pack itself.
     // not modelled: record_achievement, the achievements (M8)
-    // not modelled: an artifact's `set_artifact_intrinsic` (M7)
     // C: invent.c addinv_core1
     pub(crate) fn addinv_core1(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         if self.is_quest_artifact(obj) {
             self.artitouch(obj, events);
         }
+        self.set_artifact_intrinsic(obj, true, WornMask::W_ART, events);
         if self.is_achievement_prize(obj) {
             let oid = self.arena.items[obj].obj.o_id;
             let prize = &mut self.achieveo;
@@ -191,8 +193,11 @@ impl SimulationWorld {
         if !self.blind() {
             self.observe_object(obj); // maximize mergeability
         }
-        // not modelled: touch_artifact, and the `dropy` of what it refuses or
-        // of a hero who reverts to her form (M7)
+        if self.arena.items[obj].artifact_id.is_some()
+            && !self.artifact_in_hand(obj, drop_line.as_deref(), events)
+        {
+            return Some(obj);
+        }
         let fumbling = self.uprop(Prop::Fumbling);
         let fumbling = fumbling.intrinsic != 0 || fumbling.extrinsic != 0;
         if self.arena.items[obj].class == ItemClass::Coin {
@@ -238,6 +243,37 @@ impl SimulationWorld {
         Some(obj)
     }
 
+    /// `hold_another_object`'s touch of an artifact, on the floor in case it
+    /// turns out to be fatal. `false`: it fell there.
+    // C: invent.c hold_another_object
+    fn artifact_in_hand(
+        &mut self,
+        obj: ItemId,
+        drop_line: Option<&str>,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        // place_object may change these
+        let was = self.arena.items[obj].clone();
+        let was_upolyd = self.hero.upolyd();
+        self.place_object_with(obj, self.hero_coord(), events);
+        let held = self.touch_artifact(obj, events);
+        // lose your grip if you revert your form
+        let reverted = held && was_upolyd && !self.hero.upolyd();
+        if let Some(line) = drop_line.filter(|_| reverted) {
+            say(events, line);
+        }
+        self.obj_extract_self(obj); // remove it from the floor
+        if !held || reverted {
+            self.dropy(obj, events); // now put it back again :-)
+            return false;
+        }
+        if self.otyp_of(&was) == Some(K::CRYSKNIFE) {
+            self.set_otyp(obj, K::CRYSKNIFE);
+            self.arena.items[obj].proofed = was.proofed;
+        }
+        true
+    }
+
     /// [`Self::hold_another_object`] of coins, with its two `lines`. The purse
     /// is no object, so what falls is taken out of it again; fumbling hands
     /// let the coins fall before they are in it (C's `nomerge`).
@@ -281,7 +317,7 @@ impl SimulationWorld {
         if self.can_reach_floor(true) || self.plight.uswallow {
             self.dropx(obj, events);
         } else {
-            self.freeinv(obj);
+            self.freeinv(obj, events);
             self.hitfloor(obj, false, events);
         }
     }
@@ -337,18 +373,19 @@ impl SimulationWorld {
     /// caller places it. It keeps its letter and its slots, which the caller
     /// empties.
     // C: invent.c freeinv
-    pub(crate) fn freeinv(&mut self, obj: ItemId) {
+    pub(crate) fn freeinv(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         let item = &mut self.arena.items[obj];
         item.location = ItemLocation::Limbo;
         item.obj.pickup_prev = false;
-        self.freeinv_core(obj);
+        self.freeinv_core(obj, events);
     }
 
     /// What the hero loses with `obj`. `u.uhave` is read from the pack.
-    // not modelled: an artifact's `set_artifact_intrinsic`,
-    // the figurine's timer and the tin being opened (M7)
+    // not modelled: the figurine's timer (M7)
     // C: invent.c freeinv_core
-    pub(crate) fn freeinv_core(&mut self, obj: ItemId) {
+    pub(crate) fn freeinv_core(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        self.set_artifact_intrinsic(obj, false, WornMask::W_ART, events);
+        self.tin_leaves(obj);
         if self.otyp(obj) == Some(K::LOADSTONE) {
             self.curse(obj);
         } else if self.confers_luck(obj) {
@@ -371,10 +408,23 @@ impl SimulationWorld {
     }
 
     /// Uses up the whole stack.
+    /// Nothing that is used up says anything as it goes.
     // C: invent.c useupall
     pub(crate) fn useupall(&mut self, obj: ItemId) {
         self.setnotworn(obj);
-        self.freeinv(obj);
+        self.freeinv(obj, &mut Vec::new());
         self.obfree(obj); // deletes contents also
+    }
+}
+
+impl SimulationWorld {
+    /// C `u_carried_gloves()`: the gloves she wears, else the first she
+    /// carries.
+    // C: invent.c u_carried_gloves
+    pub(crate) fn u_carried_gloves(&self) -> Option<ItemId> {
+        let gloves = |id: &ItemId| self.armcat(*id) == Some(nethacked_core::ac::ArmorSlot::Gloves);
+        self.worn
+            .uarmg
+            .or_else(|| self.invent().into_iter().find(gloves))
     }
 }

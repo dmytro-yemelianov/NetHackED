@@ -1,0 +1,18 @@
+; po-weapon-none-cursed: a cursed enchant weapon with empty hands
+@turns
+@magic
+@want (?i)strange|hands|twitch|itch|exercise
+@retry 2
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

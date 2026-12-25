@@ -2,7 +2,7 @@
 
 use nethacked_core::EngravingMedium;
 use nethacked_data::{CharacterConfig, Gender};
-use nethacked_sim::{ActionAst, Alignment, Coord, Direction};
+use nethacked_sim::{ActionAst, Coord, Direction};
 use nethacked_types::SlotId;
 mod character;
 pub(crate) mod m3;
@@ -10,7 +10,9 @@ pub(crate) mod m4;
 mod m5c;
 mod target;
 use character::json_number;
-pub use character::{action_args_from_json, parse_character};
+pub use character::{action_args_from_json, parse_character, role_of};
+pub(crate) use character::{choose_character, config_of};
+#[cfg(not(target_arch = "wasm32"))]
 pub(crate) use target::whole_square;
 
 /// Energy used by the `zap` action.
@@ -119,6 +121,11 @@ fn magic_action(name: &str, args: &ActionArgs) -> Option<Result<ActionAst, Strin
         "cast_ask" => index().map(ActionAst::CastAsk),
         "turn" => Ok(ActionAst::TurnUndead),
         "jump" => Ok(ActionAst::Jump),
+        "invoke" => index().map(ActionAst::Invoke),
+        "eat_here" => Ok(ActionAst::EatHere),
+        "tin_here" => Ok(ActionAst::TinHere),
+        "terrain" => Ok(ActionAst::Terrain),
+        "genocided" => Ok(ActionAst::ListGenocided),
         "spells" => Ok(ActionAst::KnownSpells),
         "offer" => Ok(ActionAst::OfferHere),
         "engrave_with" => index().map(|item_index| ActionAst::EngraveWith {

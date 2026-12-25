@@ -5,7 +5,7 @@
 //! she wears is as made, with enchantment +0.
 
 use nethacked_data::{ItemKindId as K, RoleId, WornMask};
-use nethacked_sim::spell::{book_level, spell_skilltype, Spell, KEEN};
+use nethacked_sim::spell::{book_level, Spell, KEEN};
 use nethacked_sim::{Attr, SimulationWorld, ALL_WORN};
 use nethacked_types::{SkillLevel, MAXULEV};
 use serde::{Deserialize, Serialize};
@@ -52,29 +52,17 @@ struct Answer {
     spells: Vec<Line>,
 }
 
-/// C `roles[]`'s name of the handbook's role code, and the engine's id of it.
-fn role(code: &str) -> (&str, Option<RoleId>) {
+/// The engine's id of the handbook's role code.
+fn role(code: &str) -> Option<RoleId> {
     let name = match code {
         "ARCHEOLOGIST" => "Archaeologist",
         "CAVE_DWELLER" => "Caveman",
         "CLERIC" => "Priest",
         other => other,
     };
-    let engine = [
-        RoleId::Valkyrie,
-        RoleId::Wizard,
-        RoleId::Barbarian,
-        RoleId::Rogue,
-        RoleId::Knight,
-        RoleId::Monk,
-        RoleId::Healer,
-        RoleId::Tourist,
-        RoleId::Archaeologist,
-    ];
-    let id = engine
+    RoleId::ALL
         .into_iter()
-        .find(|r| format!("{r:?}").eq_ignore_ascii_case(name));
-    (name, id)
+        .find(|r| format!("{r:?}").eq_ignore_ascii_case(name))
 }
 
 fn skill_level(name: &str) -> Result<SkillLevel, String> {
@@ -107,11 +95,8 @@ fn hero(q: &Query) -> Result<SimulationWorld, String> {
         return Err(format!("the level is from 1 to {MAXULEV}"));
     }
     let mut world = SimulationWorld::new_with_seed(0);
-    let (name, id) = role(&q.role);
-    if nethacked_data::roles::role_stats(name).is_none() {
-        return Err(format!("unknown role '{}'", q.role));
-    }
-    (world.role_name, world.role_id) = (name.to_owned(), id);
+    let id = role(&q.role).ok_or(format!("unknown role '{}'", q.role))?;
+    world.role_id = Some(id);
     let player = world.player_id;
     world.arena.actors[player].level = q.level;
     for (attr, value) in [(Attr::Int, q.int), (Attr::Wis, q.wis)] {
@@ -144,7 +129,7 @@ fn answer(query: &str) -> Result<String, String> {
     let mut spells = Vec::new();
     // only a book that teaches a spell has a school and a level
     for kind in K::all().filter(|k| k.obj_index().kind() == Some(*k)) {
-        let Some(school) = spell_skilltype(kind) else {
+        let Some(school) = world.spell_skilltype(kind) else {
             continue;
         };
         let level = book_level(kind);

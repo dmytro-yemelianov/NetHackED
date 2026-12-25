@@ -201,15 +201,19 @@ impl SimulationWorld {
             .is_some_and(|look| look == descr)
     }
 
+    pub(crate) fn role_is_any(&self, roles: &[nethacked_data::RoleId]) -> bool {
+        roles.iter().any(|r| self.role_is(*r))
+    }
+
+    /// C `urole.name.m`, the name of her role that a man has; "Player" without a role.
+    pub fn role_name(&self) -> &'static str {
+        let role = self.role_id.map(nethacked_data::choice_ok::stats_of);
+        role.map_or("Player", |r| r.name)
+    }
+
     /// C `Role_if(PM_x)` of an engine role: the id the character was made with.
     pub(crate) fn role_is(&self, role: nethacked_data::RoleId) -> bool {
         self.role_id == Some(role)
-    }
-
-    /// C `Role_if` of a role that has no `RoleId` yet (Priest, Samurai): the
-    /// character's role name. An engine role goes by [`Self::role_is`].
-    pub(crate) fn role_named(&self, role: &str) -> bool {
-        self.role_name.eq_ignore_ascii_case(role)
     }
 
     /// The row of the type of `id` in `objects[]`.
@@ -260,7 +264,8 @@ impl SimulationWorld {
     ) {
         let learns = !self.oc_name_known_at(idx) && mark_as_known;
         let meets = !self.oc_encountered_at(idx) && mark_as_encountered;
-        let samurai = self.role_named("Samurai") && japanese_item_name(idx).is_some();
+        let samurai =
+            self.role_is(nethacked_data::RoleId::Samurai) && japanese_item_name(idx).is_some();
         if !(learns || meets || samurai) {
             return;
         }
@@ -315,7 +320,7 @@ impl SimulationWorld {
     /// list shows the type.
     // C: o_init.c interesting_to_discover
     pub fn interesting_to_discover(&self, idx: ObjIdx) -> bool {
-        if self.role_named("Samurai") && japanese_item_name(idx).is_some() {
+        if self.role_is(nethacked_data::RoleId::Samurai) && japanese_item_name(idx).is_some() {
             return true;
         }
         self.oc_uname_at(idx).is_some()

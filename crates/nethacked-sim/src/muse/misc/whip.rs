@@ -92,7 +92,7 @@ impl SimulationWorld {
             where_to = 2;
         }
         self.remove_worn_item(obj, false, events);
-        self.freeinv(obj);
+        self.freeinv(obj, events);
         self.whip_lands(mon, obj, where_to, (&the_weapon, hands), events);
         1
     }

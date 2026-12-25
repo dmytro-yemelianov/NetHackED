@@ -23,6 +23,7 @@ impl AnnotateQuestion {
             kind: QuestionKind::Text,
             rows: Vec::new(),
             heads: Vec::new(),
+            browse: None,
         }
     }
 }

@@ -109,7 +109,7 @@ impl SimulationWorld {
     /// priest's shrine or the minion's.
     // C: priest.c priestname
     fn priest_gname(&self, mon: &ActorRecord) -> String {
-        // not modelled: halu_gname's random god of a hallucination (M7)
+        // not modelled: halu_gname's random god of a hallucination (display RNG, M8)
         let god = match self.mon_aligntyp(mon) {
             A_NONE => None,
             a if a > 0 => Some(Alignment::Lawful),
@@ -123,7 +123,7 @@ impl SimulationWorld {
     /// none (C `A_NONE`).
     // C: pray.c align_gname
     pub(crate) fn align_gname(&self, align: Option<Alignment>) -> String {
-        let (Some(role), Some(align)) = (self.role_id, align) else {
+        let (Some(role), Some(align)) = (self.pantheon_role(), align) else {
             return "Moloch".into();
         };
         let p = get_pantheon_for_role(role);

@@ -4,19 +4,14 @@ use nethacked_arena::{ActorId, ActorRecord, EntityArena};
 use nethacked_types::{Alignment, Coord, Intrinsics};
 use serde::{Deserialize, Serialize};
 
-/// Classic NetHack Player Roles.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub enum RoleId {
-    Valkyrie,
-    Wizard,
-    Barbarian,
-    Rogue,
-    Knight,
-    Monk,
-    Healer,
-    Tourist,
-    Archaeologist,
+include!("generated/role_ids.rs");
+
+/// C `allow` of a role or a race: what may be chosen with it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Allowed {
+    pub races: &'static [RaceId],
+    pub genders: &'static [Gender],
+    pub aligns: &'static [Alignment],
 }
 
 /// Player Character Races.
@@ -127,6 +122,42 @@ pub static ROLES: &[RoleSpec] = &[
         id: RoleId::Archaeologist,
         name: "Archaeologist",
         base_hp: 14,
+        ac: 10,
+        speed: 12,
+        default_alignment: Alignment::Lawful,
+        initial_alignment_record: 10,
+    },
+    RoleSpec {
+        id: RoleId::Caveman,
+        name: "Caveman",
+        base_hp: 16,
+        ac: 10,
+        speed: 12,
+        default_alignment: Alignment::Lawful,
+        initial_alignment_record: 0,
+    },
+    RoleSpec {
+        id: RoleId::Priest,
+        name: "Priest",
+        base_hp: 14,
+        ac: 10,
+        speed: 12,
+        default_alignment: Alignment::Neutral,
+        initial_alignment_record: 0,
+    },
+    RoleSpec {
+        id: RoleId::Ranger,
+        name: "Ranger",
+        base_hp: 15,
+        ac: 10,
+        speed: 12,
+        default_alignment: Alignment::Neutral,
+        initial_alignment_record: 10,
+    },
+    RoleSpec {
+        id: RoleId::Samurai,
+        name: "Samurai",
+        base_hp: 15,
         ac: 10,
         speed: 12,
         default_alignment: Alignment::Lawful,

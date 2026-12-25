@@ -1,11 +1,11 @@
 //! The random state of a new object (C `mksobj_init`): one handler for each
 //! class, in C's draw order.
 
+use nethacked_types::ONAME_RANDOM;
 use std::sync::Arc;
 
-use crate::artifact::ONAME_RANDOM;
 use nethacked_arena::ItemId;
-use nethacked_data::ItemKindId as K;
+use nethacked_data::{ItemKindId as K, RoleId};
 use nethacked_types::generated::grammar::CANDY_WRAPPERS;
 use nethacked_types::{Buc, ItemClass};
 
@@ -92,7 +92,7 @@ impl SimulationWorld {
         }
         // C: artifact.c nartifact_exist
         self.register_existing_artifacts();
-        let exist = self.arena.artifact_history.len() as u32;
+        let exist = self.arena.artiexist.len() as u32;
         if self.rn2(base + 10 * exist) == 0 {
             self.mk_artifact(id, true);
         }
@@ -105,15 +105,15 @@ impl SimulationWorld {
             return;
         };
         let rules = Arc::clone(&self.ruleset);
-        let role = self.role_name.clone();
-        let mut history = std::mem::take(&mut self.arena.artifact_history);
+        let role = self.role_name();
+        let mut history = std::mem::take(&mut self.arena.artiexist);
         let mut item = self.arena.items[id].clone();
-        rules.make_existing_artifact(&mut item, base, &role, &mut history, |n| self.rn2(n));
+        rules.make_existing_artifact(&mut item, base, role, &mut history, |n| self.rn2(n));
         if !adjust_spe {
             item.enchantment = self.arena.items[id].enchantment;
         }
         self.arena.items[id] = item;
-        self.arena.artifact_history = history;
+        self.arena.artiexist = history;
         self.artifact_origin(id, ONAME_RANDOM, &mut Vec::new());
     }
 
@@ -328,7 +328,6 @@ impl SimulationWorld {
 
     // C: mkobj.c mksobj_init
     fn init_armor(&mut self, id: ItemId, otyp: Option<K>, artif: bool) {
-        // not modelled: a Samurai's lacquered splint mail, `In_quest` or the first turn (M7, with the role)
         let bad = matches!(
             otyp,
             Some(
@@ -350,6 +349,12 @@ impl SimulationWorld {
             self.blessorcurse(id, 10);
         }
         self.maybe_artifact(id, artif, 40);
+        // simulate lacquered armor for samurai
+        let early = self.scheduler.turn <= 1 || self.In_quest(self.u_uz());
+        if otyp == Some(K::SPLINT_MAIL) && self.role_is(RoleId::Samurai) && early {
+            let mail = &mut self.arena.items[id];
+            (mail.proofed, mail.obj.rknown) = (true, true);
+        }
     }
 
     // C: mkobj.c mksobj_init

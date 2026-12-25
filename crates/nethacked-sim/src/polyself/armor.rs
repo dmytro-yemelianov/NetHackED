@@ -96,7 +96,7 @@ impl SimulationWorld {
             self.interrupt_donning(uarm);
             // no "stops shining" after we've been told that it is destroyed
             if self.arena.items[uarm].obj.lamplit {
-                self.end_artifact_light(uarm);
+                self.end_burn(uarm, false);
             }
             self.form_line(Line::BreakOut, events);
             self.exercise(Attr::Str, false, events);
@@ -167,7 +167,7 @@ impl SimulationWorld {
                 Line::TooSmallForShirt
             };
             self.form_line(line, events);
-            self.setworn(None, nethacked_data::WornMask::W_ARMU);
+            self.setworn_said(None, nethacked_data::WornMask::W_ARMU, events);
             self.dropp(uarmu, events);
         }
     }
@@ -281,15 +281,9 @@ impl SimulationWorld {
         };
         let was_arti_light = self.arena.items[uarm].obj.lamplit && self.artifact_light(uarm);
         self.worn.takeoff.mask &= !nethacked_data::WornMask::W_ARM.bits();
-        self.setnotworn(uarm);
+        self.setnotworn_said(uarm, events);
         self.worn.takeoff.cancelled_don = false;
-        if was_arti_light && !self.artifact_light(uarm) {
-            self.end_artifact_light(uarm);
-            if !self.blind() {
-                let tobj = self.tobjnam_observe(uarm, Some("stop"));
-                say(events, &Messages::stops_shining(&tobj, self.locale));
-            }
-        }
+        self.shines_no_more(was_arti_light.then_some(uarm), events);
         self.dragon_armor_handling(Some(uarm), false, false, events);
     }
 }

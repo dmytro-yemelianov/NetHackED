@@ -1,0 +1,17 @@
+; ea-floating-eye-raven: she eats a floating eye corpse
+@turns
+@magic
+@want peck the eyeball
+@retry 3
+yn-default n
+setup
+key #
+ext polyself
+line raven
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

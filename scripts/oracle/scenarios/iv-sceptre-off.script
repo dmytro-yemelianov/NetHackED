@@ -1,0 +1,29 @@
+; iv-sceptre-off: The Sceptre of Might on and off again
+@turns
+@magic
+@role Caveman
+@race human
+@gender male
+@align lawful
+@want @arti_invoke artifact\.c:2194\b
+@retry 5
+yn-default n
+setup
+set artifact a The_Sceptre_of_Might
+identify
+probe
+log on
+key w
+yn a
+key #
+ext invoke
+yn a
+key m
+key .
+key m
+key .
+key #
+ext invoke
+yn a
+log off
+probe

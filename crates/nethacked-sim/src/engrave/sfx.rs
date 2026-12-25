@@ -157,8 +157,9 @@ impl SimulationWorld {
             return;
         }
         de.dengr = de.oep.is_some();
-        // not modelled: dry_a_towel(otmp, -1, TRUE) of a wet towel that wipes
-        // out an engraving (weapon.c, M7b)
+        if de.dengr && self.arena.items[otmp].enchantment > 0 {
+            self.dry_a_towel(otmp, -1, true, events); // C is_wet_towel
+        }
         if de.dengr && !self.blind() {
             say(events, EngraveLine::WipeOutHere.text(loc));
         } else {

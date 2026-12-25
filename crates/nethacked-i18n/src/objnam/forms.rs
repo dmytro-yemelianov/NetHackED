@@ -18,7 +18,8 @@ pub struct Whose {
     pub carried: bool,
     /// C `obj->oartifact >= ART_ORB_OF_DETECTION`: a quest artifact.
     pub quest_artifact: bool,
-    /// C `obj->oartifact == ART_EYES_OF_THE_OVERWORLD`.
+    /// C `obj->oartifact == ART_EYES_OF_THE_OVERWORLD`, and she has
+    /// identified them (not `undiscovered_artifact`).
     pub overworld_eyes: bool,
 }
 
@@ -26,9 +27,7 @@ pub struct Whose {
 /// they are called so.
 // C: obj.h is_plural
 pub fn is_plural(o: &ObjView, whose: Whose) -> bool {
-    // not modelled: undiscovered_artifact, the list of artifacts (M7); wholly
-    // identified stands for it, as in the view
-    o.quan != 1 || (whose.overworld_eyes && obj_is_pname(o))
+    o.quan != 1 || whose.overworld_eyes
 }
 
 /// `name`, then C `otense(obj, verb)`. In Ukrainian the verb is the caller's

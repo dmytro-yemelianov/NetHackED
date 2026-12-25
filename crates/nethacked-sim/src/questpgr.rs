@@ -27,8 +27,8 @@ impl SimulationWorld {
     /// C `qt_pager(msgid)`: her role's text, else the one for every role.
     // C: questpgr.c qt_pager
     pub(crate) fn qt_pager(&mut self, msgid: &str, events: &mut Vec<GameEvent>) {
-        // C `urole.filecode`: "Arc" of "Archaeologist"
-        let filecode: String = self.role_name.chars().take(3).collect();
+        // C `urole.filecode`: "Arc" of "Archeologist"
+        let filecode: String = self.role_name().chars().take(3).collect();
         if !self.com_pager_core(&filecode, msgid, None, events) {
             self.com_pager(msgid, events);
         }

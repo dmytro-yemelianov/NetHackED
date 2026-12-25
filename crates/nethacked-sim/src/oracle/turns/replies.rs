@@ -6,9 +6,9 @@ use nethacked_data::object_tables::DEF_INV_ORDER;
 use nethacked_types::Coord;
 
 use crate::question::{
-    LootQuestion, LootStage, LootStep, MagicAsk, MagicQuestion, MonsterQuestion, MusicStage,
-    PendingQuestion, QuestionKind, QuestionRow, TeleportQuestion, TeleportStage, TipQuestion,
-    TipStage, UntrapStage,
+    ItemsAsk, ItemsQuestion, LootQuestion, LootStage, LootStep, MagicAsk, MagicQuestion,
+    MonsterQuestion, MusicStage, PendingQuestion, QuestionKind, QuestionRow, TeleportQuestion,
+    TeleportStage, TipQuestion, TipStage, UntrapStage,
 };
 use crate::world::SimulationWorld;
 
@@ -19,6 +19,7 @@ pub(super) fn shop_reply<'a>(
     answers: &mut impl Iterator<Item = &'a String>,
 ) -> Option<Reply> {
     let q = match &world.pending {
+        Some(PendingQuestion::Items(q)) => return Some(items_reply(q, answers)),
         Some(PendingQuestion::Pay(q)) => q,
         Some(PendingQuestion::Loot(q)) => return Some(loot_reply(q, world, answers)),
         Some(PendingQuestion::Tip(q)) => return Some(tip_reply(q, answers)),
@@ -29,7 +30,6 @@ pub(super) fn shop_reply<'a>(
             answers.next(); // what she writes with
             return yes_no_quit(answers);
         }
-        // C takes `a` only where it offers "all"
         Some(q) if asks_ynq(q) => return yes_no_quit(answers),
         Some(q) if asks_a_line(q) => {
             // C's getlin, after the direction of a #chat
@@ -73,6 +73,31 @@ pub(super) fn shop_reply<'a>(
     let picked = |(_, r): &(usize, &QuestionRow)| letters.contains(r.letter);
     let rows = q.rows.iter().enumerate().filter(picked);
     Some(Reply::Picks(rows.map(|(i, _)| (i, 0)).collect()))
+}
+
+/// The answer to a question of M7b's commands and items, by its kind: C's
+/// `yn`, `getlin`, `getobj`, `getdir`, menu or cursor.
+fn items_reply<'a>(q: &ItemsQuestion, answers: &mut impl Iterator<Item = &'a String>) -> Reply {
+    match q.view().kind {
+        QuestionKind::Menu => match picked_rows(&q.rows, answers) {
+            // a row of explore or debug mode, which the engine does not offer
+            Reply::Picks(none) if none.is_empty() => Reply::Quit,
+            picks => picks,
+        },
+        QuestionKind::Position => position_reply(answers),
+        QuestionKind::Text => {
+            // a symbol of the crystal ball may be typed as a line
+            let typed = answers.next();
+            let typed = typed.and_then(|a| a.strip_prefix("yn ").or(a.strip_prefix("line ")));
+            typed.map_or(Reply::Quit, typed_line)
+        }
+        // "Continue eating?" and the like take no `q`: C reads it as no
+        _ if !matches!(q.ask, ItemsAsk::Floor { .. }) => match answers.next() {
+            Some(a) if a == "yn y" => Reply::Yes,
+            _ => Reply::No,
+        },
+        _ => yes_no_quit(answers).unwrap_or(Reply::Quit),
+    }
 }
 
 /// The rows of a menu whose letters, or words, C was given: none when it was left.
@@ -125,7 +150,11 @@ fn magic_reply<'a>(q: &MagicQuestion, answers: &mut impl Iterator<Item = &'a Str
             let key = key.and_then(|a| a.strip_prefix("yn ").or(a.strip_prefix("line ")));
             key.map_or(Reply::Quit, typed_line)
         }
-        QuestionKind::Menu => picked_rows(&q.rows, answers),
+        QuestionKind::Menu => match picked_rows(&q.rows, answers) {
+            // a row of explore or debug mode, which the engine does not offer
+            Reply::Picks(none) if none.is_empty() => Reply::Quit,
+            picks => picks,
+        },
         _ => yes_no_quit(answers).unwrap_or(Reply::Quit),
     }
 }
@@ -226,7 +255,7 @@ fn tip_reply<'a>(q: &TipQuestion, answers: &mut impl Iterator<Item = &'a String>
     }
 }
 
-/// C `ynq`'s answer, where `a` is "all".
+/// C `ynq`'s answer, where `a` is "all": C takes it only where it offers it.
 fn yes_no_quit<'a>(answers: &mut impl Iterator<Item = &'a String>) -> Option<Reply> {
     Some(match answers.next().map(String::as_str) {
         Some("yn y" | "yn a") => Reply::Yes,

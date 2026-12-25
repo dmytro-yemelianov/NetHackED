@@ -151,9 +151,13 @@ impl SimulationWorld {
         mhm.damage += self.dmgval(&obj, &target);
         mhm.damage += self.gop_bonus(magr);
         mhm.damage = mhm.damage.max(1);
-        // not modelled: artifact_hit, an artifact's own blow and line (M7)
-        self.hitmsg(magr, mattk, None, events);
-        mhm.hitflags = mhm.hitflags | MAttk::HIT;
+        let (you, dieroll) = (self.player_id, self.attack.mhitu_dieroll);
+        let told = obj.artifact.is_some()
+            && self.artifact_hit(Some(magr), you, otmp, &mut mhm.damage, dieroll, events);
+        if !told {
+            self.hitmsg(magr, mattk, None, events);
+            mhm.hitflags = mhm.hitflags | MAttk::HIT;
+        }
         if mhm.damage == 0 {
             return;
         }
@@ -289,20 +293,22 @@ impl SimulationWorld {
         let Some(obj) = self.weapon_obj(mwep) else {
             return;
         };
-        let target = self.weapon_target(&self.arena.actors[mdef]);
+        let target = self.weapon_target(mdef);
         mhm.damage += self.dmgval(&obj, &target);
         mhm.damage += self.gop_bonus(magr);
         mhm.damage = mhm.damage.max(1);
         if obj.artifact.is_some() {
-            // not modelled: artifact_hit (M7); its blow is the plain one
-            if self.attack.vis {
-                let whom = mon_nam_too(&self.monster_view(mdef), mdef == magr, self.locale);
-                say(
-                    events,
-                    &Messages::mon_hits_mon(&self.monster_view(magr), &whom, self.locale),
-                );
+            // the attack's own message if the artifact gave none
+            let dieroll = mhm.dieroll;
+            let told = self.artifact_hit(Some(magr), mdef, mwep, &mut mhm.damage, dieroll, events);
+            if !told {
+                if self.attack.vis {
+                    let whom = mon_nam_too(&self.monster_view(mdef), mdef == magr, self.locale);
+                    let who = self.monster_view(magr);
+                    say(events, &Messages::mon_hits_mon(&who, &whom, self.locale));
+                }
+                mhm.hitflags = mhm.hitflags | MAttk::HIT;
             }
-            mhm.hitflags = mhm.hitflags | MAttk::HIT;
             if self.deadmonster(mdef) {
                 let grew = self.grow_up(magr, Some(mdef), events).is_some();
                 mhm.hitflags = MAttk::DEF_DIED | if grew { MAttk::MISS } else { MAttk::AGR_DIED };

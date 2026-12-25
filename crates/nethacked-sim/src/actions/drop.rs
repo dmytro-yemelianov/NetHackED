@@ -4,6 +4,8 @@
 use nethacked_arena::{ActorId, HowLost, ItemId};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::mondata::digests;
+use nethacked_data::props::intrinsic::{I_SPECIAL, TIMEOUT};
+use nethacked_data::{Prop, WornMask};
 use nethacked_i18n::{Inside, Messages};
 use nethacked_types::Tile;
 
@@ -78,12 +80,9 @@ impl SimulationWorld {
             // barrier between you and the floor; flags.verbose is on
             self.say_drop_into(mon, obj, events);
         } else {
-            // not modelled: dosinkring (M7) and finesse_ahriman, with the
-            // `float_down` of the Heart of Ahriman's levitation (M7)
+            // not modelled: dosinkring (M7)
             if !self.can_reach_floor(true) {
-                self.say_drop(obj, events);
-                self.freeinv(obj);
-                self.hitfloor(obj, true, events);
+                self.drop_from_above(obj, events);
                 return true;
             }
             if !self.on_altar() {
@@ -93,6 +92,23 @@ impl SimulationWorld {
         self.arena.items[obj].obj.how_lost = HowLost::Dropped;
         self.dropx(obj, events);
         true
+    }
+
+    /// `drop` of a hero who cannot reach the floor. If she levitates by the
+    /// artifact's own power, it hits the floor before she comes down.
+    // C: do.c drop
+    fn drop_from_above(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        let (art, arti) = (WornMask::W_ART.bits(), WornMask::W_ARTI.bits());
+        let levhack = self.finesse_ahriman(obj);
+        if levhack {
+            self.hero_props.get_mut(Prop::Levitation).extrinsic = art; // other than W_ARTI
+        }
+        self.say_drop(obj, events);
+        self.freeinv(obj, events);
+        self.hitfloor(obj, true, events);
+        if levhack {
+            self.float_down(I_SPECIAL | TIMEOUT, arti | art, events);
+        }
     }
 
     /// "You drop <doname>.", which observes the object.
@@ -138,7 +154,7 @@ impl SimulationWorld {
     /// Takes a dropped object out of the inventory and onto the floor.
     // C: do.c dropx
     pub(crate) fn dropx(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
-        self.freeinv(obj);
+        self.freeinv(obj, events);
         if !self.plight.uswallow {
             if self.ship_object(obj, self.hero_coord(), false, events) {
                 return;

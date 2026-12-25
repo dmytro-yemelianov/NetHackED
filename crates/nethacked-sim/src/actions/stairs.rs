@@ -1,5 +1,7 @@
 //! Multi-floor dungeon navigation, level caching, persistence, and branch transitions.
 
+use std::collections::HashMap;
+
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::ItemKindId;
@@ -113,7 +115,7 @@ impl SimulationWorld {
         self.rest_regions(self.scheduler.turn as i64 - stored.tmstamp as i64);
 
         let actor_map = self.restore_monsters(stored.monsters);
-        let mut item_map = std::collections::HashMap::new();
+        let mut item_map = HashMap::new();
         let mut spawned = Vec::with_capacity(stored.items.len());
         // oldest first, so that each pile and pack keeps its order
         let mut stored_items = stored.items;
@@ -139,9 +141,25 @@ impl SimulationWorld {
                 };
             }
         }
+        self.food_and_book_are_back(&item_map);
         self.restore_wielded_by_monsters(actor_map.values().copied());
         self.restore_object_timers(branch, depth, |old| item_map.get(&old).copied());
         self.catch_up_restored(actor_map.into_values());
+    }
+
+    /// The meal, the tin and the book she left on the level are hers to go on with: C finds
+    /// them again by `victual.o_id`, `tin.o_id` and `spbook.o_id`.
+    // C: part of restore.c restobjchn, save.c saveobjchn
+    fn food_and_book_are_back(&mut self, item_map: &HashMap<ItemId, ItemId>) {
+        let food = &mut self.moveloop;
+        let left = [
+            &mut food.victual.piece,
+            &mut food.tin.tin,
+            &mut self.spells.spbook.book,
+        ];
+        for obj in left {
+            *obj = obj.map(|old| item_map.get(&old).copied().unwrap_or(old));
+        }
     }
 
     /// Restore an existing cached level or make a new one.

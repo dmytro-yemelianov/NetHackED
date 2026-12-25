@@ -1,0 +1,12 @@
+; r-start-ranger: a new Ranger
+@turns
+@magic
+@role Ranger
+@race human
+@gender male
+@align neutral
+@keep role_init u_init_misc
+@want @u_init_misc u_init\.c:1035\b
+@lua -
+@log start
+probe

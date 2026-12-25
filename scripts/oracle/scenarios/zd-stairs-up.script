@@ -1,0 +1,14 @@
+; zd-stairs-up: she zaps up where the stairs go down
+@turns
+@magic
+@want bounces off
+yn-default n
+setup
+identify
+probe
+log on
+key z
+yn a
+yn <
+log off
+probe

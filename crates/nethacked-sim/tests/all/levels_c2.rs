@@ -20,12 +20,6 @@ fn asked(name: &str, key: &str) -> Option<String> {
     lines.find_map(|l| l.strip_prefix(&key).map(str::to_string))
 }
 
-/// The two traces with a lamp that burns: the oil it has used up is `begin_burn`'s (M7).
-const BURNING: [&str; 2] = [
-    "themed-fill-light-source",
-    "themed-unlit-room-with-themed-fill",
-];
-
 /// The trace whose game had made an artifact on a level before this one, which no line of it
 /// says: the first `rn2(40 + 10 * nartifact_exist())` (mkobj.c mksobj_init) is of 50.
 const ONE_ARTIFACT: &str = "themed-fill-buried-treasure";
@@ -38,16 +32,12 @@ fn assert_whole(name: &str) {
         let making = w.making_mut();
         (making.themerm, making.themermfill) = (room.clone(), fill.clone());
         if name == ONE_ARTIFACT {
-            w.arena.artifact_history.insert("ART_CLEAVER".into());
+            w.arena.artiexist.insert("ART_CLEAVER");
         }
         w.mklev(events);
     };
     for i in 0..t.levels.len() {
-        let mut report = replay_level_with(&t, i, LevelMode::Mklev, &raws(&t, i), &mut engine);
-        if BURNING.contains(&name) {
-            assert_eq!(report.diffs.len(), 1, "{name}: {:?}", report.diffs);
-            report.diffs.retain(|d| !d.contains(" pile[0].age: "));
-        }
+        let report = replay_level_with(&t, i, LevelMode::Mklev, &raws(&t, i), &mut engine);
         assert_eq!(report.verdict(), Ok(Reach::Whole), "{name}");
     }
 }

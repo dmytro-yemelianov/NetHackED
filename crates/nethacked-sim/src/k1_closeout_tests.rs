@@ -473,13 +473,12 @@ fn a_cockatrice_formed_hero_is_petrifying_by_species_not_by_name() {
 }
 
 /// C potion.c strange_feeling: a Wizard is a beginner until 1000 points
-/// (Role_if(PM_WIZARD)), by the id of the role, not its name.
+/// (Role_if(PM_WIZARD)).
 #[test]
-fn a_wizard_is_a_beginner_by_role_id_not_by_name() {
-    let say_it = |role: RoleId, name: &str| {
+fn a_wizard_is_a_beginner_below_1000_points() {
+    let say_it = |role: RoleId| {
         let mut w = world();
         w.role_id = Some(role);
-        w.role_name = name.into();
         w.progress.urexp = 1500;
         let item = w
             .ruleset
@@ -489,6 +488,6 @@ fn a_wizard_is_a_beginner_by_role_id_not_by_name() {
         w.strange_feeling(&item, "it says this", &mut events);
         lines(&events)
     };
-    assert_eq!(say_it(RoleId::Wizard, "someone"), ["it says this"]);
-    assert_ne!(say_it(RoleId::Valkyrie, "Wizard"), ["it says this"]);
+    assert_eq!(say_it(RoleId::Wizard), ["it says this"]);
+    assert_ne!(say_it(RoleId::Valkyrie), ["it says this"]);
 }

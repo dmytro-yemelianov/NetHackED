@@ -1,0 +1,12 @@
+; r-random-align: alignment left to chance
+@turns
+@magic
+@role Monk
+@race human
+@gender female
+@align random
+@keep role_init u_init_misc
+@want @randalign role\.c:928\b
+@lua -
+@log start
+probe

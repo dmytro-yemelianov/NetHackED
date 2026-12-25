@@ -12,29 +12,28 @@ use crate::mon_types::MmFlags;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    /// `kick_nondoor` of a tree: nothing, fruit or trouble, each of the last
-    /// two once a tree.
+    /// `kick_nondoor` of a tree at `at`: nothing, fruit or trouble.
     // C: dokick.c kick_nondoor
-    pub(super) fn kick_tree(&mut self, aim: Aim, at: Coord, events: &mut Vec<GameEvent>) {
+    pub(super) fn kick_tree(
+        &mut self,
+        aim: Aim,
+        at: Coord,
+        (looted, swarm): (bool, bool),
+        events: &mut Vec<GameEvent>,
+    ) {
         if self.rn2(3) != 0 {
             if self.rn2(6) == 0 && !self.species_gone(M::KILLER_BEE) {
                 if let Some(hears) = self.you_hear() {
-                    say(events, &Messages::hears_tree_buzzing(hears, self.locale));
+                    say(events, &Messages::hears_buzzing(hears, self.locale)); // a warning
                 }
             }
-            return self.kick_ouch(aim, None, events);
-        }
-        // the stone of an arboreal level has neither happened to
-        let (looted, swarm) = match *self.level.get_tile(at) {
-            Tile::Tree { looted, swarm } => (looted, swarm),
-            _ => (false, false),
-        };
-        if self.rn2(15) != 0 && !looted {
-            self.fruit_falls(at, events);
+            self.kick_ouch(aim, None, events);
+        } else if self.rn2(15) != 0 && !looted {
+            self.tree_sheds_fruit(at, events);
             let looted = true;
             self.level.set_tile(at, Tile::Tree { looted, swarm });
         } else if !swarm {
-            self.bees_swarm(at, events);
+            self.tree_swarms(at, events);
             let swarm = true;
             self.level.set_tile(at, Tile::Tree { looted, swarm });
         } else {
@@ -42,57 +41,43 @@ impl SimulationWorld {
         }
     }
 
-    /// `kick_nondoor`: the fruit of the tree at `at` flies about.
-    // C: dokick.c kick_nondoor
-    fn fruit_falls(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
-        let fruit = self.rnd_treefruit_at(at);
-        let nfruit = 8 - self.rnl(7);
-        let Some(kind) = self.otyp(fruit) else { return };
-        self.arena.items[fruit].quantity = nfruit;
-        let owt = self.weight(fruit);
-        self.arena.items[fruit].weight = owt;
-        let plural = self.is_plural(fruit);
-        let name = match plural {
-            true => self.xname_observe(fruit),
-            false => self.an_xname(fruit),
-        };
-        say(
-            events,
-            &Messages::falls_from_tree(&name, plural, self.locale),
-        );
-        let fell = self.scatter(at, 2, MAY_HIT, Some(fruit), events);
-        let caught = nfruit.saturating_sub(fell.max(0) as u32);
+    // C: part of dokick.c kick_nondoor
+    fn tree_sheds_fruit(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
+        let treefruit = self.rnd_treefruit_at(at);
+        let nfruit = 8 - self.rnl(7); // two or more: C's "An apple falls" is never told
+        let frtype = self.otyp(treefruit).expect("a fruit");
+        self.arena.items[treefruit].quantity = nfruit;
+        self.set_own_weight(treefruit);
+        let name = self.xname_observe(treefruit);
+        say(events, &Messages::fruit_falls(&name, self.locale));
+        let nfall = self.scatter(at, 2, MAY_HIT, Some(treefruit), events);
+        let caught = i64::from(nfruit) - nfall;
         if caught != 0 {
-            // `fruit` may be another part of the pile by now
-            let left = self.mksobj(kind, true, false);
-            self.arena.items[left].quantity = caught;
-            let name = self.xname_observe(left);
-            say(
-                events,
-                &Messages::caught_in_branches(caught, &name, self.locale),
-            );
-            self.dealloc_obj(left);
+            // scatter left some in the tree, but treefruit may not refer to
+            // the correct object
+            let rest = self.mksobj(frtype, true, false);
+            self.arena.items[rest].quantity = caught as u32;
+            let name = self.xname_observe(rest);
+            let line = Messages::fruit_caught(caught, &name, self.locale);
+            say(events, &line);
+            self.dealloc_obj(rest);
         }
         self.exercise(Attr::Dex, true, events);
-        self.exercise(Attr::Wis, true, events); // a new food source
+        self.exercise(Attr::Wis, true, events); // discovered a new food source!
     }
 
-    /// `kick_nondoor`: the bees of the tree at `at` come, each next to the
-    /// one before.
-    // C: dokick.c kick_nondoor
-    fn bees_swarm(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
-        let count = self.rnl(4) + 2;
+    // C: part of dokick.c kick_nondoor
+    fn tree_swarms(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
+        let cnt = self.rnl(4) + 2;
         let bee = self.species_index(M::KILLER_BEE);
         let rules = std::sync::Arc::clone(&self.ruleset);
-        let mut near = at;
-        let mut made = false;
-        for _ in 0..count {
-            let Some(place) = self.enexto_maybe(near, bee.map(|m| &rules.monsters[m])) else {
-                continue;
-            };
-            near = place;
+        let (mut mm, mut made) = (at, false);
+        for _ in 0..cnt {
+            let place = self.enexto_maybe(mm, bee.map(|b| &rules.monsters[b]));
+            let Some(next) = place else { continue };
+            mm = next;
             let flags = MmFlags::ANGRY | MmFlags::NOMSG;
-            made |= self.makemon(bee, Some(near), flags, events).is_some();
+            made |= self.makemon(bee, Some(mm), flags, events).is_some();
         }
         let line = match made {
             true => KickLine::TreeOccupants,

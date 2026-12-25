@@ -1,0 +1,21 @@
+; r-ranger-elf-multishot: an elf Ranger with elven arrows
+@turns
+@magic
+@role Ranger
+@race elf
+@gender female
+@align chaotic
+@want You shoot [2-9]
+@retry 20
+yn-default n
+setup
+identify
+probe
+log on
+key w
+yn a
+key t
+yn b
+yn l
+log off
+probe

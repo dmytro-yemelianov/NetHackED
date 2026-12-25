@@ -96,7 +96,7 @@ impl SimulationWorld {
     // C: dog.c pet_type
     pub fn pet_type(&mut self, preferred: PetType) -> M {
         // C `urole.petnum`, of the role table (role.c)
-        if let Some(pet) = role_stats(&self.role_name).and_then(|r| r.pet) {
+        if let Some(pet) = role_stats(self.role_name()).and_then(|r| r.pet) {
             return pet;
         }
         match preferred {
@@ -111,7 +111,7 @@ impl SimulationWorld {
     /// its own; a pony wears a saddle and a little dog has the role's name.
     /// No pet (`'n'`) draws nothing.
     // not modelled: the options dogname, catname and horsename, and
-    // petname_used (A2); a pauper hero, whose pony has no saddle (M7)
+    // petname_used (A2); a pauper hero, whose pony has no saddle (M8)
     // C: dog.c makedog
     pub fn makedog(&mut self, preferred: PetType, events: &mut Vec<GameEvent>) -> Option<ActorId> {
         if preferred == PetType::None {

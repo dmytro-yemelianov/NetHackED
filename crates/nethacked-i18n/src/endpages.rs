@@ -99,6 +99,26 @@ impl Messages {
         }
     }
 
+    /// C `background_enlightenment`: which hand she used, "normally" in a form without hands.
+    pub fn enl_handed(normally: bool, lefty: bool, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!(
+                " You were {}{}-handed.",
+                if normally { "normally " } else { "" },
+                if lefty { "left" } else { "right" }
+            ),
+            Locale::Uk => format!(
+                " {} рукою була {}.",
+                if normally {
+                    "Зазвичай вашою провідною"
+                } else {
+                    "Вашою провідною"
+                },
+                if lefty { "ліва" } else { "права" }
+            ),
+        }
+    }
+
     /// C `background_enlightenment`: where the hero was.
     pub fn enl_location(dungeon: &str, level: i32, locale: Locale) -> String {
         let lower = |s: &str| {

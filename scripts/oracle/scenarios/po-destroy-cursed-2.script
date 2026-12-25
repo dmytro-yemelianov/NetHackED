@@ -1,0 +1,42 @@
+; po-destroy-cursed-2: a cursed destroy armor on a full suit
+@turns
+@magic
+@want (?i)smoulder|rusts|rots|corrodes|crumble|falls|skin|vibrat|disintegrat|warm
+@retry 3
+yn-default n
+setup
+identify
+probe
+log on
+key W
+yn b
+key m
+key .
+key W
+yn c
+key m
+key .
+key W
+yn d
+key m
+key .
+key W
+yn e
+key m
+key .
+key W
+yn f
+key m
+key .
+key W
+yn g
+key m
+key .
+key r
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

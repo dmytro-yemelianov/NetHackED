@@ -1,0 +1,22 @@
+; iv-ammo-cursed: a cursed Longbow makes one arrow
+@turns
+@magic
+@role Ranger
+@race human
+@gender male
+@align chaotic
+@want arrow
+@retry 3
+yn-default n
+setup
+set artifact a The_Longbow_of_Diana
+identify
+probe
+log on
+key w
+yn a
+key #
+ext invoke
+yn a
+log off
+probe

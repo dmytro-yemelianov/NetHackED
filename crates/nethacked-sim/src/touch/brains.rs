@@ -150,7 +150,10 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> (MAttk, bool) {
         let loc = self.locale;
-        // not modelled: eating_conducts(pd), the conducts (M7)
+        let species = pd.id.and_then(|id| self.species_index(id));
+        if let Some(pm) = species {
+            self.eating_conducts(pm, events);
+        }
         if mondata::mindless(pd) {
             // (cannibalism not possible here)
             let who = monnam_cap(&self.monster_view(mdef), loc);
@@ -178,8 +181,11 @@ impl SimulationWorld {
         if let Some(d) = dmg_p {
             *d += xtra_dmg; // a Rider takes extra damage too
         }
-        // not modelled: maybe_cannibal(monsndx(pd), TRUE), a flayer eating
-        // its own kind (M7)
+        // targeting another mind flayer or your own underlying species is
+        // cannibalism
+        if let Some(pm) = species.filter(|_| self.ending.game.is_none()) {
+            self.maybe_cannibal(pm, true, events);
+        }
         (MAttk::HIT, false)
     }
 

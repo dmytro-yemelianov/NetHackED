@@ -1,0 +1,16 @@
+; r-sam-names: a Samurai names her things
+@turns
+@magic
+@role Samurai
+@race human
+@gender male
+@align lawful
+@want wakizashi
+yn-default n
+setup
+identify
+probe
+log on
+key i
+log off
+probe

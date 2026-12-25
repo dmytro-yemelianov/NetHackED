@@ -1,0 +1,15 @@
+; lt-wand-break-gremlin: a broken wand of light burns a gremlin
+@turns
+@magic
+@want @flash_hits_mon uhitm\.c:6392\b
+@retry 30
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn y
+log off
+probe

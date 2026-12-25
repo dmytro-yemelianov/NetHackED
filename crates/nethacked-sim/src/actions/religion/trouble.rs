@@ -246,8 +246,7 @@ impl SimulationWorld {
             }
         }
         let (uwep, gloves) = (self.uwep(), self.worn.uarmg);
-        // RING_ON_PRIMARY is the right ring: the hero is right-handed
-        let on_primary = Some(ring) == self.worn.uright;
+        let on_primary = Some(ring) == self.ring_on_primary();
         if self.welded(uwep) && (on_primary || self.bimanual(uwep)) {
             uwep
         } else if self.cursed_slot(gloves) {

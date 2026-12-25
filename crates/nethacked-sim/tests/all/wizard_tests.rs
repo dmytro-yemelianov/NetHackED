@@ -7,7 +7,7 @@ mod one_hero;
 #[path = "support/walk.rs"]
 mod walk;
 
-use nethacked_arena::{ActorId, MApType};
+use nethacked_arena::{ActorId, ItemLocation, MApType};
 use nethacked_data::attack_tables::{RANDOM_INSULT, RANDOM_MALEDICTION};
 use nethacked_data::mflags::{
     M3_WANTSAMUL, M3_WANTSARTI, M3_WANTSBELL, M3_WANTSBOOK, M3_WANTSCAND,
@@ -644,9 +644,16 @@ fn nasty_substitutes_for_the_genocided() {
     for seed in 0..8 {
         let mut w = seeded(seed);
         let classes: Vec<char> = NASTIES.iter().map(|&m| species(&w, m).glyph).collect();
-        w.genocide_registry
-            .genocided_classes
-            .extend(classes.iter().copied());
+        let gone: Vec<String> = w
+            .ruleset
+            .monsters
+            .iter()
+            .filter(|d| classes.contains(&d.glyph))
+            .map(|d| d.name.clone())
+            .collect();
+        for name in gone {
+            w.genocide_by_name(&name);
+        }
         let before = new_monsters(&w, &[]);
         let mut ev = Vec::new();
         w.nasty(None, &mut ev);
@@ -740,8 +747,8 @@ fn resurrect_leaves_a_wizard_who_cannot_come() {
     let wiz = wizard_away(&mut w, 200);
     // migrate_mon drops the Amulet (mon.c mdrop_special_objs): he has it in his pack there
     let amu = give(&mut w, wiz, K::AMULET_OF_YENDOR);
-    let rec = w.arena.destroy_item(amu).expect("the Amulet");
-    w.migrating[0].pack.push((amu, rec));
+    w.arena.items[amu].location = ItemLocation::Migrating;
+    w.migrating[0].pack.push(amu);
     let mut ev = Vec::new();
     w.resurrect(&mut ev);
     assert!(wizards(&w).is_empty() && w.migrating.len() == 1);

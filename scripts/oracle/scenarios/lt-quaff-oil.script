@@ -1,0 +1,13 @@
+; lt-quaff-oil: she drinks a potion of oil
+@turns
+@magic
+@want (?i)smooth|foul|taste
+yn-default n
+setup
+identify
+probe
+log on
+key q
+yn a
+log off
+probe

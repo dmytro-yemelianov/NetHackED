@@ -6,7 +6,7 @@ mod arrive;
 mod corridor;
 mod guard;
 mod leave;
-mod query;
+pub(crate) mod query;
 pub(crate) mod typ;
 mod walk;
 

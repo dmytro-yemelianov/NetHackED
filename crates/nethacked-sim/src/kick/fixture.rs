@@ -47,6 +47,7 @@ impl SimulationWorld {
             {
                 self.kick_dumb(aim, events)
             }
+            Tile::Tree { looted, swarm } => self.kick_tree(aim, at, (looted, swarm), events),
             Tile::Throne { looted } => self.kick_throne(aim, at, looted, events),
             Tile::Altar { .. } => self.kick_altar(aim, at, events),
             Tile::Fountain { .. } => self.kick_fountain(aim, events),
@@ -60,7 +61,8 @@ impl SimulationWorld {
             | Tile::Stairs { up: true }
             | Tile::BranchStairs { up: true, .. }
             | Tile::Ladder { up: true } => self.kick_ouch(aim, None, events),
-            _ if self.is_tree(at) => self.kick_tree(aim, at, events),
+            // the stone of an arboreal level has shed and swarmed nothing yet
+            _ if self.is_tree(at) => self.kick_tree(aim, at, (false, false), events),
             _ if tile.is_stwall() => self.kick_ouch(aim, None, events),
             _ => self.kick_dumb(aim, events),
         }
@@ -173,7 +175,7 @@ impl SimulationWorld {
         self.exercise(Attr::Wis, false, events);
         let sign = alignment_type(self.hero_alignment()).signum();
         let minds = self.role_id == Some(nethacked_data::RoleId::Archaeologist)
-            || self.role_named("Samurai");
+            || self.role_is(nethacked_data::RoleId::Samurai);
         if minds || (sign == 1 && self.alignment_record > -10) {
             self.adjalign_now(-sign);
         }

@@ -1,0 +1,15 @@
+; af-wield-grayswandir: she wields Grayswandir and reads what it gives
+@turns
+@magic
+@want (?i)Grayswandir
+yn-default n
+setup
+set artifact a Grayswandir
+identify
+probe
+log on
+key w
+yn a
+key ^X
+log off
+probe

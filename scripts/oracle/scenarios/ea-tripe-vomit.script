@@ -1,0 +1,26 @@
+; ea-tripe-vomit: she eats tripe ration
+@turns
+@magic
+@want @fprefx eat\.c:2147\b
+@retry 20
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

@@ -34,6 +34,7 @@ impl ClimbQuestion {
             kind: QuestionKind::YesNo,
             rows: Vec::new(),
             heads: Vec::new(),
+            browse: None,
         }
     }
 }

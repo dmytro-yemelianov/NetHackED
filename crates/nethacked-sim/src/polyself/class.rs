@@ -17,7 +17,7 @@ use crate::world::SimulationWorld;
 impl SimulationWorld {
     /// C `your_race(ptr)`: `ptr` is of the hero's race.
     // C: mondata.h your_race
-    pub(super) fn your_race(&self, ptr: &MonsterDef) -> bool {
+    pub(crate) fn your_race(&self, ptr: &MonsterDef) -> bool {
         match self.hero_race {
             RaceId::Human => is_human(ptr),
             RaceId::Elf => is_elf(ptr),
@@ -66,7 +66,7 @@ impl SimulationWorld {
 /// letter or a class's description tells, or the species that is named; the
 /// class of a species is the caller's to look up.
 // C: mondata.c name_to_monclass
-pub(super) fn name_to_monclass(in_str: &str) -> (Option<char>, Option<M>) {
+pub(crate) fn name_to_monclass(in_str: &str) -> (Option<char>, Option<M>) {
     /// What must not match a part of a description.
     const FALSE: [&str; 5] = ["an", "the", "or", "other", "or other"];
     /// C's `truematch[]` of classes; "long worm" is a species.

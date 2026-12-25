@@ -1,0 +1,52 @@
+; af-boots-blessed: she kicks a zombie with blessed boots
+@turns
+@magic
+@want @special_dmgval weapon\.c:396\b
+@retry 20
+yn-default n
+setup
+identify
+probe
+log on
+key W
+yn a
+key W
+yn b
+key m
+key .
+key m
+key .
+key m
+key .
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

@@ -1,0 +1,31 @@
+; po-create-cursed-wizard: a cursed scroll of create monster, wizard
+@turns
+@magic
+@want (?i)appears
+@retry 3
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+line jackal
+line jackal
+line jackal
+line jackal
+line jackal
+line jackal
+line jackal
+line jackal
+line jackal
+line jackal
+line jackal
+line jackal
+line jackal
+key m
+key .
+key m
+key .
+log off
+probe

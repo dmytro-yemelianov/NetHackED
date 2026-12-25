@@ -1,0 +1,228 @@
+# scenario: ea-bounded-protection-high
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/100
+# Dx: 11
+# Co: 17
+# In: 7
+# Wi: 10
+# Ch: 10
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: ea-bounded-protection-high.lua
+# debug_flags: mongen=on hunger=off
+# seed: 3647471088
+# now: 1797163200
+# end-St: 18/100
+# end-Dx: 11
+# end-Co: 17
+# end-In: 7
+# end-Wi: 10
+# end-Ch: 10
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 930
+# end-moves: 42
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:99 98:97 99:100 100:98 147:149 149:147 159:162 160:159 161:160 162:161 166:169 167:171 168:167 169:168 171:166 173:177 174:180 175:188 176:182 177:173 178:191 179:194 180:189 181:193 182:179 183:197 185:190 186:187 187:192 188:175 189:183 190:186 191:200 192:181 193:174 194:198 195:178 196:185 197:176 198:195 200:196 202:205 203:211 204:210 205:204 206:207 207:206 208:209 209:202 210:203 211:208 297:312 298:311 299:319 300:302 301:304 302:300 303:299 304:306 305:314 306:316 307:320 308:309 309:303 310:321 311:310 312:297 313:318 314:308 316:301 317:307 318:313 319:298 320:317 321:305 323:330 324:356 325:333 326:334 327:344 328:339 329:350 330:346 331:324 332:354 333:349 334:353 335:332 336:360 337:341 338:359 339:347 340:352 341:326 342:328 343:331 344:342 345:351 346:325 347:348 348:345 349:363 350:336 351:361 352:335 353:358 354:323 355:338 356:362 357:340 358:343 359:357 360:355 361:327 362:337 363:329 366:401 367:395 368:389 369:402 370:391 371:368 372:383 373:394 374:385 375:396 376:390 377:379 378:384 379:369 380:392 382:370 383:398 384:382 385:366 386:371 387:405 388:376 389:387 390:386 391:380 392:404 393:377 394:375 395:397 396:374 397:403 398:400 399:372 400:378 401:406 402:373 403:393 404:388 405:367 406:399 411:420 412:430 413:434 414:425 415:431 416:422 417:427 419:417 420:435 421:426 422:432 424:413 425:419 426:412 427:428 428:414 429:436 430:411 431:429 432:433 433:424 434:421 435:437 436:415 437:416 448:443 479:480 480:479
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=118 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=62 umovement=9 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=232 umonster=342 ac=-2 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=47 uy0=15 uz0=0,1 uinwater=0 ulycn=-1 mfemale=1 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=7 wis=10 dex=11 con=17 cha=10 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[1,0,0,268435456],[2,0,0,352321536],[8,0,0,268435456],[53,0,0,268435456]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=39 mhmax=39 mtimedone=81 ulevelmax=1 macurr=[20,7,10,11,17,10] mamax=[20,7,10,11,17,10] amax=[118,7,10,11,17,10] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=1 pack=[{"o_id":58,"otyp":178,"quan":1,"spe":12,"corpsenm":-1,"owt":3,"blessed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97},{"o_id":60,"otyp":178,"quan":1,"spe":12,"corpsenm":-1,"owt":3,"cursed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":98}]
+cmd key e
+ask What do you want to eat? [ab or ?*]
+cmd yn a
+msg This ring of protection is delicious!
+rng rn2(3)=0 @eataccessory eat.c:2283
+msg Magic spreads through your body as you digest the ring.
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=35 @moveloop_core allmain.c:360
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=13 @moveloop_core allmain.c:360
+hero moves=3 umovement=15 ac=-14 uhunger=915 ublessed=12 props=[[1,0,0,268435456],[2,0,0,352321536],[8,0,0,268435456],[53,0,0,268435456],[59,0,0,67108864]] track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]} mtimedone=79 pack=[{"o_id":60,"otyp":178,"quan":1,"spe":12,"corpsenm":-1,"owt":3,"cursed":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":98}]
+cmd key .
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=29 @moveloop_core allmain.c:360
+rng rn2(31)=8 @moveloop_core allmain.c:415
+hero moves=4 umovement=12 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]} mtimedone=78
+cmd key .
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=12 @moveloop_core allmain.c:360
+rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=56 @moveloop_core allmain.c:360
+hero moves=6 umovement=18 track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=76
+cmd key .
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=36 @moveloop_core allmain.c:360
+hero moves=7 umovement=15 track={"cnt":6,"pnt":6,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=75
+cmd key .
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=28 @moveloop_core allmain.c:360
+hero moves=8 umovement=12 track={"cnt":7,"pnt":7,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=74
+cmd key .
+rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=58 @moveloop_core allmain.c:360
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=5 @moveloop_core allmain.c:360
+hero moves=10 umovement=18 track={"cnt":9,"pnt":9,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=72
+cmd key .
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=23 @moveloop_core allmain.c:360
+hero moves=11 umovement=15 track={"cnt":10,"pnt":10,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=71
+cmd key .
+rng rn2(70)=59 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=37 @moveloop_core allmain.c:360
+hero moves=12 umovement=12 track={"cnt":11,"pnt":11,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=70
+cmd key .
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=62 @moveloop_core allmain.c:360
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=11 @moveloop_core allmain.c:360
+hero moves=14 umovement=18 track={"cnt":13,"pnt":13,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=68
+cmd key .
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=44 @moveloop_core allmain.c:360
+hero moves=15 umovement=15 track={"cnt":14,"pnt":14,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=67
+cmd key .
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=60 @moveloop_core allmain.c:360
+hero moves=16 umovement=12 track={"cnt":15,"pnt":15,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=66
+cmd key .
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=14 @moveloop_core allmain.c:360
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=21 @moveloop_core allmain.c:360
+hero moves=18 umovement=18 track={"cnt":17,"pnt":17,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=64
+cmd key .
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=30 @moveloop_core allmain.c:360
+hero moves=19 umovement=15 track={"cnt":18,"pnt":18,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=63
+cmd key e
+ask What do you want to eat? [b or ?*]
+cmd yn b
+msg Blecch!  Awful metal!
+rng rn2(4)=3 @rottenfood eat.c:1817
+rng rn2(4)=1 @rottenfood eat.c:1823
+rng rn2(3)=0 @rottenfood eat.c:1830
+rng rnd(10)=7 @rottenfood eat.c:1832
+msg The world spins and goes dark.
+rng rn2(3)=0 @eataccessory eat.c:2283
+msg Magic spreads through your body as you digest the ring.
+rng rn2(12)=3 @bounded_increase eat.c:2245
+rng rnd(8)=8 @bounded_increase eat.c:2247
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=46 @moveloop_core allmain.c:360
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=59 @moveloop_core allmain.c:360
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=24 @moveloop_core allmain.c:360
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=53 @moveloop_core allmain.c:360
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=58 @moveloop_core allmain.c:360
+rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=33 @moveloop_core allmain.c:360
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=63 @moveloop_core allmain.c:360
+msg You are conscious again.
+rng rn2(2)=1 @Hear_again eat.c:1804
+hero moves=26 umovement=18 ac=-22 uhunger=930 ublessed=20 track={"cnt":25,"pnt":25,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=56 pack=[]
+cmd key .
+rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=43 @moveloop_core allmain.c:360
+rng rn2(31)=5 @moveloop_core allmain.c:415
+hero moves=27 umovement=15 track={"cnt":26,"pnt":26,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=55
+cmd key .
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=40 @moveloop_core allmain.c:360
+hero moves=28 umovement=12 track={"cnt":27,"pnt":27,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=54
+cmd key .
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=4 @moveloop_core allmain.c:360
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=25 @moveloop_core allmain.c:360
+hero moves=30 umovement=18 track={"cnt":29,"pnt":29,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=52
+cmd key .
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=56 @moveloop_core allmain.c:360
+hero moves=31 umovement=15 track={"cnt":30,"pnt":30,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=51
+cmd key .
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=40 @moveloop_core allmain.c:360
+hero moves=32 umovement=12 track={"cnt":31,"pnt":31,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=50
+cmd key .
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=12 @moveloop_core allmain.c:360
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=18 @moveloop_core allmain.c:360
+hero moves=34 umovement=18 track={"cnt":33,"pnt":33,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=48
+cmd key .
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=63 @moveloop_core allmain.c:360
+hero moves=35 umovement=15 track={"cnt":34,"pnt":34,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=47
+cmd key .
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=22 @moveloop_core allmain.c:360
+hero moves=36 umovement=12 track={"cnt":35,"pnt":35,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=46
+cmd key .
+rng rn2(70)=55 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=39 @moveloop_core allmain.c:360
+rng rn2(70)=4 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=36 @moveloop_core allmain.c:360
+hero moves=38 umovement=18 track={"cnt":37,"pnt":37,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=44
+cmd key .
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=3 @moveloop_core allmain.c:360
+hero moves=39 umovement=15 track={"cnt":38,"pnt":38,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=43
+cmd key .
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=67 @moveloop_core allmain.c:360
+hero moves=40 umovement=12 track={"cnt":39,"pnt":39,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=42
+cmd key .
+rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=66 @moveloop_core allmain.c:360
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=48 @moveloop_core allmain.c:360
+hero moves=42 umovement=18 track={"cnt":41,"pnt":41,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=40

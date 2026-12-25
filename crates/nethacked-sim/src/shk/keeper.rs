@@ -66,12 +66,12 @@ impl SimulationWorld {
     /// C `Hello(shkp)` of a shopkeeper (role.c:2120).
     pub(super) fn shk_hello(&self, shkp: Option<ActorId>) -> &'static str {
         let is_shk = shkp.and_then(|m| self.mdat(m)).and_then(|d| d.id) == Some(M::SHOPKEEPER);
-        Messages::shk_hello(&self.role_name, is_shk, self.locale)
+        Messages::shk_hello(self.role_name(), is_shk, self.locale)
     }
 
     /// C `adjalign(sgn)` of the hero's alignment, which a Rogue skips (shk.c:715, 1404).
     fn shk_adjalign(&mut self, toward: bool) {
-        if self.role_named("Rogue") {
+        if self.role_is(nethacked_data::RoleId::Rogue) {
             return;
         }
         let sgn = alignment_type(self.hero_alignment()).signum();

@@ -1,7 +1,7 @@
 //! A drink of water, holy or not, and the sprig that cures a lycanthrope.
 
 use nethacked_arena::ItemRecord;
-use nethacked_data::{mondata::is_were, pmname, ItemKindId as K, MonGender};
+use nethacked_data::{pmname, MonGender};
 use nethacked_i18n::{HolyDrink, Messages};
 use nethacked_types::{Alignment, Buc};
 
@@ -15,10 +15,10 @@ use crate::world::{maybe_half_phys, say, SimulationWorld};
 impl SimulationWorld {
     /// C `peffect_water(otmp)`: what holy water does turns on whom the hero
     /// prays to and what she is.
-    // not modelled: hliquid's other liquids for a hallucinating hero (M7b);
-    // the exercise after `you_were` does not wait for its answer (M7b)
+    // not modelled: hliquid's other liquids for a hallucinating hero (M8);
+    // the exercise after `you_were` does not wait for its answer (M7c)
     // C: potion.c peffect_water
-    pub(super) fn peffect_water(
+    pub(crate) fn peffect_water(
         &mut self,
         otmp: &ItemRecord,
         events: &mut Vec<GameEvent>,
@@ -99,16 +99,5 @@ impl SimulationWorld {
 
     fn say_drink(&self, line: HolyDrink, events: &mut Vec<GameEvent>) {
         say(events, Messages::holy_drink(line, self.locale));
-    }
-
-    /// C `fpostfx(otmp)`: what a food that is no corpse does once eaten.
-    // not modelled: the carrot, the cookie, the jelly, the egg, eucalyptus
-    // and the apple (eat.c, M7b)
-    // C: eat.c fpostfx
-    pub(crate) fn fpostfx(&mut self, otmp: &ItemRecord, events: &mut Vec<GameEvent>) {
-        let were = self.plight.ulycn.is_some() || self.youmonst_data().is_some_and(is_were);
-        if self.otyp_of(otmp) == Some(K::SPRIG_OF_WOLFSBANE) && were {
-            self.you_unwere(true, events);
-        }
     }
 }

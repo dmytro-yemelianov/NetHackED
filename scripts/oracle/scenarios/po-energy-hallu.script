@@ -1,0 +1,14 @@
+; po-energy-hallu: gain energy while hallucinating
+@turns
+@magic
+@want @peffect_gain_energy potion\.c:1242\b
+yn-default n
+setup
+set hallu 50
+identify
+probe
+log on
+key q
+yn a
+log off
+probe

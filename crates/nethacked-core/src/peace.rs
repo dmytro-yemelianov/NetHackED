@@ -140,7 +140,7 @@ pub fn try_peace_minded<E>(
 ///
 /// A negative `n` only ever lowers the record; a positive `n` raises it and then
 /// caps it at `alignlim` (C `ALIGNLIM = 10 + moves / 200`, align.h:17). The
-/// `u.ualign.abuse` counter (and `adj_erinys`) is not tracked.
+/// `u.ualign.abuse` counter and `adj_erinys` are the world's `adjalign_with`.
 pub fn adjalign(record: i32, n: i32, alignlim: i32) -> i32 {
     let newalign = record.saturating_add(n);
     if n < 0 {

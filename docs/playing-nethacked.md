@@ -47,6 +47,10 @@ The game itself is the Rust engine compiled to WebAssembly, so nothing runs on a
 
 ![A Valkyrie on dungeon level 1](images/play-dungeon.png)
 
+### Your character
+
+Before a new game the page asks, as C does, for the role (all thirteen), race, gender and alignment. It offers only what fits together, and `*` or a random pick leaves a part to chance. The terminal asks the same.
+
 ### Keys
 
 | Keys | Action |
@@ -55,6 +59,7 @@ The game itself is the Rust engine compiled to WebAssembly, so nothing runs on a
 | `.` | Wait a turn |
 | `s` | Search |
 | `,` | Pick up |
+| `M-i` `M-g` `#terrain` | `#invoke` an artifact or another thing; the genocided and extinct kinds; a look at the map without monsters or objects |
 | `<` `>` | Go up or down stairs |
 | `i` | Inventory |
 | `H J K L Y U B N` | Run that way |
@@ -82,7 +87,7 @@ The game can be won: the way down leads through Gehennom to the Amulet of Yendor
 
 The [handbook](https://nethacked.yemelianov.dev/handbook/) (also [in Ukrainian](https://nethacked.yemelianov.dev/handbook/?lang=uk)) has the items, monsters and levels, and calculators for shop prices, spell failure and prayer. It is all spoilers; the game page links to it.
 
-A wand is broken by applying it (`a`). The moon, Friday the 13th and the night come from your computer's clock.
+`e` asks first about food on the floor. A lamp or a candle is lit and put out by applying it (`a`). A wand is broken by applying it (`a`). The moon, Friday the 13th and the night come from your computer's clock.
 
 When several messages arrive in one turn, they are shown one line at a time with `--More--`. Press any key to see the next one.
 
@@ -131,7 +136,8 @@ Packs you upload stay in your browser, in IndexedDB. They are never sent anywher
 
 ```bash
 cargo install --path crates/nethacked-tui --locked   # installs `nethacked` into ~/.cargo/bin
-nethacked                      # pick a role, then play
+nethacked                      # choose a character, then play
+nethacked -u Ann-Wiz-Elf       # name her; the suffixes pick and are not asked
 nethacked --seed 7             # fixed seed
 nethacked --pack hard-mode     # an installed rule pack (see `nethacked-pack install`)
 nethacked --pack path/to/pack  # or a pack directory / .nhpack file

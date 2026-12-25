@@ -1,10 +1,9 @@
 //! A monster comes to the level, or next to the hero (V1; C dog.c
 //! `losedogs`, `mon_arrive`, mon.c `mnexto`, `maybe_mnexto`, `mnearto`).
 
-use std::collections::HashMap;
 use std::sync::Arc;
 
-use nethacked_arena::{ActorId, ItemId, ItemLocation, ItemRecord, MCoord};
+use nethacked_arena::{ActorId, ItemId, ItemLocation, MCoord};
 use nethacked_types::{BranchId, Coord, COLNO, ROWNO};
 
 use super::levels::off_map;
@@ -120,22 +119,12 @@ impl SimulationWorld {
         mon
     }
 
-    /// `pack`, which left the arena with `mon`, is in it again and `mon` carries it.
-    pub(super) fn gets_back_its_pack(&mut self, mon: ActorId, mut pack: Vec<(ItemId, ItemRecord)>) {
-        pack.sort_by_key(|(_, it)| it.link);
-        let mut ids = HashMap::new();
-        let mut spawned = Vec::new();
-        for (old, item) in pack {
-            let new = self.arena.spawn_item(item);
-            ids.insert(old, new);
-            spawned.push(new);
-        }
-        for new in spawned {
-            let item = &mut self.arena.items[new];
-            item.location = match item.location.clone() {
-                ItemLocation::InContainer(old) => ItemLocation::InContainer(ids[&old]),
-                _ => ItemLocation::CarriedBy(mon),
-            };
+    /// `mon` carries `pack` again, but for what was used up on the way.
+    pub(super) fn gets_back_its_pack(&mut self, mon: ActorId, pack: Vec<ItemId>) {
+        for obj in pack {
+            if let Some(item) = self.arena.items.get_mut(obj) {
+                item.location = ItemLocation::CarriedBy(mon);
+            }
         }
         self.restore_wielded_by_monsters(std::iter::once(mon));
     }

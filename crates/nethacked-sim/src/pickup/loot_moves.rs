@@ -262,7 +262,6 @@ impl SimulationWorld {
     }
 
     /// `out_container` of each of `picks`, then what comes next.
-    // not modelled: touch_artifact (M7)
     // C: pickup.c menu_loot, out_container
     pub(crate) fn loot_out(
         &mut self,
@@ -272,6 +271,9 @@ impl SimulationWorld {
     ) {
         let mut picks = picks.into_iter();
         while let Some((obj, count)) = picks.next() {
+            if !self.touch_artifact(obj, events) {
+                continue;
+            }
             if self.fatal_corpse_mistake(obj, events) {
                 break;
             }

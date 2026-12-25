@@ -5,16 +5,17 @@ use nethacked_arena::ItemId;
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::Messages;
 use nethacked_types::Buc;
+use nethacked_types::{ONAME_GIFT, ONAME_KNOW_ARTI};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
-use crate::spell::{spell_skilltype, SpellKnowledge};
+use crate::spell::SpellKnowledge;
 use crate::weapon::weapon_type;
 use crate::world::{say, SimulationWorld};
 
 /// C `ONAME_GIFT | ONAME_KNOW_ARTI`.
 // C: hack.h
-const GIFT_KNOWN: u32 = 0x0008 | 0x0100;
+const GIFT_KNOWN: u32 = ONAME_GIFT | ONAME_KNOW_ARTI;
 
 impl SimulationWorld {
     /// C `bestow_artifact(max_giftvalue)`: whether an artifact lies at her feet now.
@@ -26,9 +27,9 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         self.register_existing_artifacts();
-        let nartifacts = self.arena.artifact_history.len() as i32; // nartifact_exist()
-                                                                   // you were already in pretty good standing; the chance goes down as
-                                                                   // the number of artifacts goes up
+        let nartifacts = self.arena.artiexist.len() as i32; // nartifact_exist()
+                                                            // you were already in pretty good standing; the chance goes down as
+                                                            // the number of artifacts goes up
         if self.hero_level() <= 2 || self.player_luck < 0 {
             return false;
         }
@@ -125,7 +126,7 @@ impl SimulationWorld {
             Some(otyp) => {
                 let known = self.known_spell(otyp);
                 let new = matches!(known, SpellKnowledge::Unknown | SpellKnowledge::Forgotten);
-                let skill = spell_skilltype(otyp);
+                let skill = self.spell_skilltype(otyp);
                 new && skill.is_some_and(|s| !self.hero.skills.restricted(s))
             }
         }

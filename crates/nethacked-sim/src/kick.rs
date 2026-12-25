@@ -1,6 +1,6 @@
 //! The hero's kick (C dokick.c): `dokick`, a kick at nothing, at something
 //! hard and at a door. A monster is in [`monster`], what lies on the floor in
-//! [`object`], furniture and secret doors in [`fixture`], a tree in [`tree`].
+//! [`object`], furniture and secret doors in [`fixture`].
 
 mod fixture;
 mod monster;

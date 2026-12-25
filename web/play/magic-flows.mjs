@@ -124,7 +124,9 @@ export function runMagicFlows(t, lang) {
   });
 
   test(tag('the marker asks what to write on and what to write'), () => {
-    hero({ items: [{ name: 'magic marker', spe: 90 }, { name: 'scroll of blank paper' }] }, 'wizard');
+    // the scroll she writes is one she knows, so no roll of luck is asked (C write.c dowrite)
+    const light = { name: 'scroll of light', type_known: true };
+    hero({ items: [{ name: 'magic marker', spe: 90 }, light, { name: 'scroll of blank paper' }] }, 'wizard');
     keys('a', letterOf('Tool'));
     asked(words.on);
     keys(letterOf('Scroll'));
@@ -135,12 +137,17 @@ export function runMagicFlows(t, lang) {
   });
 
   test(tag('the status shows the form and its hit dice'), () => {
-    hero({ intrinsics: [{ prop: 'PolymorphControl' }], items: [{ name: 'potion of polymorph' }] });
-    keys('q', letterOf('Potion'));
-    asked(words.monster);
-    keys('jackal', '<Enter>');
-    through();
-    const [title, numbers] = JSON.parse(state.session.statusJson(false, false)).lines;
+    // With control she still is made a new man one time in five (C polyself.c
+    // polyself): such a game is passed over.
+    let title, numbers;
+    for (let skip = 0n; skip < 8n && !title?.includes(words.form); skip++) {
+      hero({ intrinsics: [{ prop: 'PolymorphControl' }], items: [{ name: 'potion of polymorph' }] }, 'valkyrie', { skip });
+      keys('q', letterOf('Potion'));
+      asked(words.monster);
+      keys('jackal', '<Enter>');
+      through();
+      [title, numbers] = JSON.parse(state.session.statusJson(false, false)).lines;
+    }
     assert.ok(title.includes(words.form), title);
     assert.match(numbers, lang === 'uk' ? / КЗ:\d/ : / HD:\d/);
   });

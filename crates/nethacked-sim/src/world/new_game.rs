@@ -10,15 +10,30 @@ fn initial_record(ruleset: &Ruleset, config: &CharacterConfig) -> i32 {
         .unwrap_or(INITIAL_ALIGNMENT_RECORD)
 }
 
+/// A game's seed and its random stream where the world takes it over: from the
+/// start, or where the character's choice left it.
+pub struct Stream {
+    pub seed: u64,
+    pub rng: ChaCha8Rng,
+}
+
+impl From<u64> for Stream {
+    fn from(seed: u64) -> Self {
+        let rng = ChaCha8Rng::seed_from_u64(seed);
+        Stream { seed, rng }
+    }
+}
+
 impl SimulationWorld {
     /// Initialize a new deterministic simulation world with a custom character configuration and ruleset.
     pub fn new_with_character_and_ruleset(
-        seed: u64,
+        stream: impl Into<Stream>,
         config: CharacterConfig,
         ruleset: Arc<Ruleset>,
         ruleset_ref: RulesetRef,
     ) -> Self {
         let (level, mut arena) = (DungeonLevel::default(), EntityArena::new());
+        let stream = stream.into();
         let player_id = ruleset.spawn_player_character(&config, level.stairs_up, &mut arena);
         let mut sim = Self {
             alignment_record: initial_record(&ruleset, &config),
@@ -56,13 +71,12 @@ impl SimulationWorld {
             quest_state: nethacked_core::QuestState::default(),
             hero_race: config.race,
             mysterious_force_count: 0,
-            role_name: format!("{:?}", config.role),
             role_id: Some(config.role),
-            rng: ChaCha8Rng::seed_from_u64(seed),
-            seed,
+            pantheon: None,
+            rng: stream.rng,
+            seed: stream.seed,
             event_log: Default::default(),
             max_event_log_len: Some(DEFAULT_MAX_EVENT_LOG_LEN),
-            genocide_registry: nethacked_types::GenocideRegistry::default(),
             conducts: nethacked_types::ConductTracker::default(),
             progress: crate::progress::HeroProgress::default(),
             ending: crate::end::EndState::new(0),
@@ -74,8 +88,8 @@ impl SimulationWorld {
             pending: None,
             discosort: default_discosort(),
             births: Default::default(),
-            extinct: Default::default(),
-            known_eggs: Default::default(),
+            mvflags: Default::default(),
+            pack_mvflags: Default::default(),
             wish_history: Default::default(),
             migrating: Vec::new(),
             kickedloc: None,
@@ -99,7 +113,6 @@ impl SimulationWorld {
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };
-        sim.role_init();
         sim.newgame(player_id, &config);
         sim
     }
@@ -118,22 +131,25 @@ impl SimulationWorld {
     /// What follows the empty world: the first level, the pet and the hero's things.
     // C: allmain.c newgame
     fn newgame(&mut self, player_id: ActorId, config: &CharacterConfig) {
+        self.role_init();
         self.init_umonster();
         self.newgame_level(player_id);
         self.scheduler.turn = 0; // C's moves until u_init_role (u_init.c:645)
         self.makedog(config.pettype, &mut Vec::new()); // C allmain.c:814
         self.scheduler.turn = 1;
-        self.u_init_inventory();
-        self.skill_init();
-        self.u_init();
+        self.u_init_inventory_attrs();
+        self.u_init_skills_discoveries();
         self.newgame_end();
+        self.moveloop_preamble();
     }
 
     /// The first level: `mklev` with the hero nowhere, then her on the stairs, their monster beside.
     // C: allmain.c newgame
     fn newgame_level(&mut self, player_id: ActorId) {
         self.init_objects(); // C allmain.c:783
+        self.role_init_draws(); // C allmain.c:788
         self.init_dungeons(); // C allmain.c:789
+        self.init_artifacts();
         self.u_init_misc(); // C allmain.c:794, before mklev
         self.arena.actors[player_id].coord = Coord::new_unchecked(0, 0);
         self.mklev(&mut Vec::new());

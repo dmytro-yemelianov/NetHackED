@@ -513,7 +513,7 @@ fn a_species_is_given_where_it_can_be() {
 #[test]
 fn a_genocided_species_leaves_no_wished_corpse() {
     let mut w = HERO.clone();
-    w.genocide_registry.genocided_species.insert("newt".into());
+    w.genocide(nethacked_data::MonsterSpeciesId::NEWT);
     for _ in 0..30 {
         let Wished::Object(id) = w.readobjnam(Some("newt corpse"), false) else {
             panic!("a corpse")
@@ -935,8 +935,10 @@ fn a_wish_never_tells_the_true_name_of_an_unknown_type() {
     let mut wished = 0;
     let rules = HERO.ruleset.clone();
     for (kind, def) in rules.items.iter().filter_map(|d| Some((d.id?, d))) {
-        // the Amulet looks like its name, and so does the imitation
-        if HERO.oc_name_known(kind) || def.name.ends_with("Amulet of Yendor") {
+        // the Amulet looks like its name, and so does the imitation; an
+        // artifact is asked for by its own name
+        let artifact = rules.artifact_id_for_item(&def.name).is_some();
+        if artifact || HERO.oc_name_known(kind) || def.name.ends_with("Amulet of Yendor") {
             continue;
         }
         // in her hands, and on the floor under a hero who carries too much

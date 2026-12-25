@@ -277,8 +277,9 @@ def run_driver(name, trace, meta, items, seed=None):
     script.write_text("\n".join(items) + "\n")
     if meta["pet"] not in ("dog", "cat", "none"):
         raise RecordError(f"@pet {meta['pet']}: dog, cat or none")
-    opts = (f"pettype:{meta['pet']},{OPTIONS},role:{meta['role']},race:{meta['race']},"
-            f"gender:{meta['gender']},align:{meta['align']}")
+    # O1 (M7b): `ask` leaves a part of the character to C's own menus
+    opts = ",".join([f"pettype:{meta['pet']}", OPTIONS]
+                    + [f"{k}:{meta[k]}" for k in CHARACTER if meta[k] != "ask"])
     check_calls(meta, name)
     # a clean environment, a fixed clock in UTC and one seed for both generators
     env = {k: os.environ[k] for k in KEEP_ENV if k in os.environ}
@@ -304,6 +305,8 @@ def run_driver(name, trace, meta, items, seed=None):
         env["NH_ORACLE_ENDGAME"] = "1"
     if meta["magic"]:  # O1 (M7a): spells, skills and the form in the hero's line
         env["NH_ORACLE_MAGIC"] = "1"
+    if any(meta[k] == "ask" for k in CHARACTER):
+        env["NH_ORACLE_CHOOSE"] = "1"
     if meta["calls"]:
         env["NH_ORACLE_CALLS"] = ",".join(meta["calls"].split())
     env.update(levels.env(meta))
@@ -422,6 +425,20 @@ def collapse_steps(body, extra=frozenset()):
     return out
 
 
+CHARACTER = ("role", "race", "gender", "align")
+
+
+def chosen_character(meta, lines):
+    """The header's character where the script left it to C (`random` or
+    `ask`): the one the driver noted."""
+    if not any(meta[k] in ("ask", "random") for k in CHARACTER):
+        return {}
+    for ln in lines:
+        if ln.startswith("=== chosen "):
+            return dict(zip(CHARACTER, ln.split(" ", 2)[2].split("/")))
+    raise RecordError("the driver noted no chosen character")
+
+
 def build_trace(trace, name, meta, lines, seed=0):
     broken = [ln for ln in lines if "Lua error" in ln and ln.startswith("msg")]
     if broken and not meta.get("allow_lua_error"):
@@ -437,6 +454,7 @@ def build_trace(trace, name, meta, lines, seed=0):
             "debug_flags": "mongen=on hunger=on" if lua == "-" else
             debug_flags(include_libs((SCENARIOS / f"{lua}.lua").read_text()))}
     head.update(read_probe(starts[-1]))
+    head.update(chosen_character(meta, lines))
     header = [f"# {k}: {head[k]}" for k in HEADER]
     # O6: the seed and the clock of the recording, so that it can be made again
     header += [f"# seed: {seed}", f"# now: {epoch_of(meta['now'])}"]

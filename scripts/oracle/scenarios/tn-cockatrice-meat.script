@@ -1,0 +1,36 @@
+; tn-cockatrice-meat: the meat turns her to stone
+@turns
+@magic
+@want (?i)stone|slow
+@retry 5
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+yn y
+yn n
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

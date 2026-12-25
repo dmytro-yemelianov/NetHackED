@@ -19,7 +19,7 @@ ball-walk	whole	36
 ball-walk-rocks	whole	33
 ball-water	whole	6
 field-change-waits	whole	5
-field-eat-wielded	differs Draw	0
+field-eat-wielded	differs Message	0
 field-egg-cockatrice	whole	5
 field-egg-queen-bee	whole	2
 field-potion-control	differs Message	0

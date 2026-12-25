@@ -56,7 +56,9 @@ impl SimulationWorld {
     ) -> bool {
         // don't care if it's lit
         let in_sight = !self.blind() && self.couldsee(at);
-        // not modelled: catch_lit, a lamp or candle the fire lights (M7)
+        if self.catch_lit(obj, events) {
+            return false;
+        }
         let otyp = self.otyp(obj);
         if otyp.is_some_and(is_container) || otyp == Some(K::STATUE) {
             return self.fire_burns_box(obj, force, at, in_sight, events);
@@ -95,7 +97,7 @@ impl SimulationWorld {
             let line = Messages::fire_destroys(&name, dindx, how, plural, self.locale);
             say(events, &line);
         }
-        self.setnotworn(obj);
+        self.setnotworn_said(obj, events);
         self.delobj(obj, events);
         true
     }
@@ -135,7 +137,7 @@ impl SimulationWorld {
                 self.place_object_with(otmp, at, events);
             }
         }
-        self.setnotworn(obj);
+        self.setnotworn_said(obj, events);
         self.delobj(obj, events);
         true
     }
@@ -242,7 +244,7 @@ impl SimulationWorld {
             Messages::acid_explodes(&name, exploded, one, self.locale)
         };
         say(events, &line);
-        self.setnotworn(obj);
+        self.setnotworn_said(obj, events);
         self.delobj(obj, events);
         // C calls update_inventory() here; the frontends draw every step
     }
@@ -289,7 +291,9 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> i32 {
         let in_invent = self.is_carried(obj);
-        // not modelled: splash_lit, a lit lamp the water puts out (M7)
+        if self.splash_lit(obj, events) {
+            return ER_DAMAGED;
+        }
         let ostr = ostr.map_or_else(|| self.cxname_observe(obj), str::to_string);
         let otyp = self.otyp(obj);
         let item = &self.arena.items[obj];
@@ -475,9 +479,4 @@ impl SimulationWorld {
         }
         self.get_obj_location(obj)
     }
-
-    // not modelled: catch_lit, which lights the lamps of `chain` (M7)
-    // C: trap.c ignite_items
-    #[allow(clippy::ptr_arg)] // catch_lit's events
-    pub(crate) fn ignite_items(&mut self, _chain: &[ItemId], _events: &mut Vec<GameEvent>) {}
 }

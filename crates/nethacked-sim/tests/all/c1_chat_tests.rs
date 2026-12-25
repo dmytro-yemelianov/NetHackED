@@ -16,7 +16,7 @@ mod one_hero;
 
 /// A hero on a level whose only special room is a vault she is not in, with no guard about.
 fn vault_level() -> SimulationWorld {
-    let mut w = one_hero::new(12);
+    let mut w = one_hero::new(14);
     let hers = usize::from(w.level.roomno(w.hero_coord()));
     let off = usize::from(ROOMOFFSET);
     let vault = (0..w.level.rooms.len())

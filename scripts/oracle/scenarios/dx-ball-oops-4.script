@@ -1,0 +1,21 @@
+; dx-ball-oops-4: the ball bites a fool
+@turns
+@magic
+@want zaps your mind
+@retry 60
+yn-default n
+setup
+set int 3
+identify
+probe
+log on
+key a
+yn a
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

@@ -57,8 +57,6 @@ impl SimulationWorld {
     /// C `shrink_glob(glob, expire_time)`, the callback of `SHRINK_GLOB`: the
     /// glob loses a unit of weight, or what it would have lost while the hero
     /// was on another level.
-    // not modelled: eating_glob, a glob that is being eaten does not shrink
-    // (eat.c, M7b)
     // C: mkobj.c shrink_glob
     pub(crate) fn shrink_glob(
         &mut self,
@@ -72,8 +70,12 @@ impl SimulationWorld {
         if expire_time < moves && globloc != OnIce::BuriedUnder {
             return self.shrink_for_lost_time(obj, moves - expire_time, globloc, events);
         }
-        // when on ice, only shrink every third try
-        if globloc == OnIce::BuriedUnder || (globloc == OnIce::Set && moves % 3 == 1) {
+        // when on ice, only shrink every third try; a glob that is being
+        // eaten does not shrink
+        if self.eating_glob(obj)
+            || globloc == OnIce::BuriedUnder
+            || (globloc == OnIce::Set && moves % 3 == 1)
+        {
             return self.start_glob_timeout(obj, 0); // schedule next shrink attempt
         }
         let name = self.glob_yname2(obj);

@@ -3,7 +3,7 @@
 //! object is told as `prinv`'s line; several are `display_inventory`'s
 //! in-use menu, shown as a page. Not modelled: the `m` prefix and the item
 //! actions a pick in that menu offers (`itemactions`), `uskin` (M7), lit
-//! lamps and leashes (M7), a left-handed hero.
+//! lamps and leashes (M7).
 
 use nethacked_arena::ItemId;
 use nethacked_core::ac::ArmorSlot;
@@ -19,7 +19,8 @@ use crate::naming::{doname, xprname};
 use crate::session::AgentSession;
 
 /// The slots C rates as in use, least to most (C `inuse_classify`), each
-/// with its heading class: 2 armor, 3 weapons, 4 accessories.
+/// with its heading class: 2 armor, 3 weapons, 4 accessories. The rings are a right-handed
+/// hero's: the off hand's first.
 const RATINGS: [(WornMask, u8); 14] = [
     (WornMask::W_ARMU, 2),
     (WornMask::W_ARMF, 2),
@@ -124,7 +125,12 @@ fn in_use(w: &SimulationWorld, id: ItemId) -> bool {
 
 /// C `inuse_classify`: the rating (bigger first) and heading class.
 fn classify(w: &SimulationWorld, id: ItemId) -> (usize, u8) {
-    let mask = w.owornmask(id);
+    let mask = match w.owornmask(id) {
+        // the left hand is her main one
+        WornMask::W_RINGL if w.lefty() => WornMask::W_RINGR,
+        WornMask::W_RINGR if w.lefty() => WornMask::W_RINGL,
+        mask => mask,
+    };
     let found = RATINGS.iter().position(|(m, _)| mask.intersects(*m));
     found.map_or((0, 1), |i| (i + 1, RATINGS[i].1))
 }

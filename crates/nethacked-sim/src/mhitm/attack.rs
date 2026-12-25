@@ -289,7 +289,7 @@ impl SimulationWorld {
         if self.attack.vis {
             self.mswingsm(magr, mdef, mwep, events);
         }
-        let target = self.weapon_target(&self.arena.actors[mdef]);
+        let target = self.weapon_target(mdef);
         let hittmp = self
             .weapon_obj(mwep)
             .map_or(0, |o| self.hitval(&o, &target));

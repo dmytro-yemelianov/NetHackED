@@ -7,13 +7,14 @@
 //! its contents (`EntityArena::calculate_total_weight` adds them, and
 //! [`SimulationWorld::weight`] is C's `owt`).
 
-mod buc;
+pub(crate) mod buc;
 mod cancel;
 mod contents;
 mod corpstat;
 pub use corpstat::CorpstatFlags;
 mod erosion;
 mod glob;
+mod hatch;
 mod init;
 pub(crate) mod kinds;
 pub(crate) mod probs;
@@ -27,12 +28,12 @@ pub(crate) use weight::msize;
 
 use std::sync::Arc;
 
-use crate::artifact::ONAME_RANDOM;
 use nethacked_arena::{CorpseSpecies, ItemId, ItemLocation, ItemRecord, ObjState};
 use nethacked_data::items::create_item_record;
 use nethacked_data::object_tables::DKNOWNS;
 use nethacked_data::{objclass_of, ItemDef, ItemKindId as K, Material};
 use nethacked_types::generated::grammar::SIR_TERRY_NOVELS;
+use nethacked_types::ONAME_RANDOM;
 use nethacked_types::{BranchId, Buc, ItemClass};
 
 use crate::actions::equipment::resolve_item_def;

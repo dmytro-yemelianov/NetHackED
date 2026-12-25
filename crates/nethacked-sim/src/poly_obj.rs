@@ -1,5 +1,6 @@
 //! An object that becomes another (C zap.c `poly_obj`).
 
+use crate::object_timers::{ObjectTimerKind, ObjectTimerTarget};
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::{ItemKindId as K, Material, MonsterSpeciesId as M, WornMask};
 use nethacked_dungeon::room::rtype::SHOPBASE;
@@ -209,7 +210,8 @@ impl SimulationWorld {
     /// C `kill_egg(egg)`: it does not hatch.
     // C: timeout.c kill_egg
     pub(crate) fn kill_egg(&mut self, egg: ItemId) {
-        self.arena.items[egg].obj.hatch_at = 0;
+        let body = ObjectTimerTarget::Active(egg);
+        self.stop_object_timer(body, ObjectTimerKind::HatchEgg);
     }
 
     /// Turns crocodile corpses into shoes.
@@ -320,7 +322,7 @@ impl SimulationWorld {
     fn poly_in_pack(&mut self, obj: ItemId, otmp: ItemId, events: &mut Vec<GameEvent>) -> ItemId {
         let old_wornmask = self.worn.owornmask(obj);
         self.replace_object(obj, otmp);
-        self.freeinv_core(obj);
+        self.freeinv_core(obj, events);
         self.addinv_core1(otmp, events);
         self.addinv_core2(otmp, events);
         if old_wornmask.bits() == 0 {
@@ -353,7 +355,7 @@ impl SimulationWorld {
         } else if new_wornmask.intersects(WornMask::W_QUIVER) {
             self.set_uquiver(Some(otmp));
         } else if new_wornmask.bits() != 0 {
-            self.setworn(Some(otmp), new_wornmask);
+            self.setworn_said(Some(otmp), new_wornmask, events);
             // an amulet that became one of change is used up as it is worn
             self.set_wear(Some(otmp), events);
             return self.wearmask_to_obj(new_wornmask).unwrap_or(otmp);

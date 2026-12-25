@@ -107,7 +107,7 @@ fn a_peaceful_engulfer_lets_her_out_in_its_turn_and_comes_back() {
     w.dochugw(fog, true, &mut events);
     assert!(said(&events).iter().any(|l| l == LAND_HARD), "{events:?}");
     in_limbo(&w, fog);
-    assert!(!w.arena.items.contains_key(dagger), "its pack goes along");
+    assert_eq!(w.migrating[0].pack, [dagger], "its pack goes along");
     // it comes back once, with its pack, when there is room
     w.level.set_tile(at(21, 10), Tile::Room);
     w.losedogs(Vec::new(), &mut Vec::new());
@@ -115,7 +115,7 @@ fn a_peaceful_engulfer_lets_her_out_in_its_turn_and_comes_back() {
     let [back] = w.fmon()[..] else {
         panic!("one monster: {:?}", w.fmon());
     };
-    assert_eq!(w.arena.items_carried_by(back).len(), 1);
+    assert_eq!(w.arena.items_carried_by(back), [dagger]);
     assert_eq!(w.arena.actors.iter().count(), 2, "the hero and the cloud");
 }
 

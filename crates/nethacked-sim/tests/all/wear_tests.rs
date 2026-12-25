@@ -28,6 +28,7 @@ fn naked() -> SimulationWorld {
     w.arena.actors.retain(|id, _| id == pid);
     w.setworn(None, ALL_WORN);
     w.find_ac();
+    one_hero::dice(&mut w, 11);
     w
 }
 

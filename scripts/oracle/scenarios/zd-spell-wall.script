@@ -1,0 +1,24 @@
+; zd-spell-wall: the spell of dig through a wall
+@turns
+@magic
+@role Wizard
+@race human
+@gender male
+@align neutral
+@want @zap_dig
+@retry 3
+yn-default n
+setup
+set forget 1
+set spell dig 20000
+set int 25
+set skill matter_spells 6
+set level 30
+identify
+probe
+log on
+key Z
+pick a
+yn l
+log off
+probe

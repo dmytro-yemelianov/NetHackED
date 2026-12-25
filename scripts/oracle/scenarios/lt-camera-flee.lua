@@ -1,0 +1,4 @@
+-- the flashed monster flees
+--@include mgroom
+u.giveobj(obj.new("expensive camera"));
+des.monster({ id = "jackal", coord = {11,5} });

@@ -10,7 +10,6 @@ use nethacked_i18n::Messages;
 use nethacked_types::{Skill, SkillLevel};
 
 use crate::events::GameEvent;
-use crate::spell::spell_skilltype;
 use crate::weapon::{is_ammo, weapon_type, WeaponObj};
 use crate::world::{say, SimulationWorld};
 
@@ -19,7 +18,7 @@ impl SimulationWorld {
     /// carried weapon but ammunition, the role's spell schools, then every
     /// skill of the role's table at least Unskilled with its maximum, and at
     /// least Basic to be had in the school of the role's special spell.
-    // C: weapon.c skill_init
+    // C: weapon.c skill_init, u_init.c skills_for_role
     pub(crate) fn skill_init(&mut self) {
         let Some(role) = self.role_id else {
             return;
@@ -45,7 +44,10 @@ impl SimulationWorld {
         self.skill_init_role(role);
         self.skill_init_advance();
         // each role has a special spell; allow at least basic for its type
-        let special = self.role_spells().spelspec.and_then(spell_skilltype);
+        let special = self
+            .role_spells()
+            .spelspec
+            .and_then(|s| self.spell_skilltype(s));
         if let Some(school) = special {
             self.unrestrict_weapon_skill(school as i32, &mut Vec::new());
         }
@@ -71,10 +73,13 @@ impl SimulationWorld {
     /// `skill_init`'s spell schools, the role's maximums and its riders.
     fn skill_init_role(&mut self, role: RoleId) {
         let tree = &mut self.hero.skills;
-        // set skills for magic (C's Cleric is not an engine role)
+        // set skills for magic
         match role {
             RoleId::Healer | RoleId::Monk => {
                 tree.skills.insert(Skill::HealingSpell, SkillLevel::Basic);
+            }
+            RoleId::Priest => {
+                tree.skills.insert(Skill::ClericSpell, SkillLevel::Basic);
             }
             RoleId::Wizard => {
                 tree.skills.insert(Skill::AttackSpell, SkillLevel::Basic);
@@ -248,10 +253,9 @@ impl SimulationWorld {
         }
     }
 
-    /// C `martial_bonus()`: a Samurai or a Monk (C's Samurai is not an
-    /// engine role).
+    /// C `martial_bonus()`: a Samurai or a Monk.
     pub(crate) fn martial_bonus(&self) -> bool {
-        self.role_id == Some(RoleId::Monk)
+        matches!(self.role_id, Some(RoleId::Samurai | RoleId::Monk))
     }
 
     /// What the skill bonuses of `weapon` read besides the skills: C's

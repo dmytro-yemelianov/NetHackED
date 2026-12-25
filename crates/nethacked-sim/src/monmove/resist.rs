@@ -28,33 +28,6 @@ pub fn hates_silver(ptr: &MonsterDef) -> bool {
         || (ptr.glyph == 'i' && ptr.id != Some(M::TENGU))
 }
 
-/// The dragon part of C `defends(adtyp, obj)`: whether scales or scale mail
-/// of kind `armor` protect against `adtyp`. The silver ones protect against
-/// no attack.
-// not modelled: what get_artifact's row defends against (artifact powers, M7b)
-// C: artifact.c defends
-fn dragon_armor_defends(adtyp: DamageType, armor: K) -> bool {
-    let scales = if (K::GRAY_DRAGON_SCALE_MAIL..=K::YELLOW_DRAGON_SCALE_MAIL).contains(&armor) {
-        // convert mail to scales
-        K(armor.0 + K::GRAY_DRAGON_SCALES.0 - K::GRAY_DRAGON_SCALE_MAIL.0)
-    } else {
-        armor
-    };
-    scales
-        == match adtyp {
-            DamageType::MagicMissile => K::GRAY_DRAGON_SCALES,
-            DamageType::Hallucinate => K::GOLD_DRAGON_SCALES,
-            DamageType::Fire => K::RED_DRAGON_SCALES,
-            DamageType::Cold => K::WHITE_DRAGON_SCALES,
-            DamageType::DrainStr | DamageType::Disease => K::GREEN_DRAGON_SCALES,
-            DamageType::Sleep | DamageType::Paralyze => K::ORANGE_DRAGON_SCALES,
-            DamageType::Disintegrate | DamageType::DrainLife => K::BLACK_DRAGON_SCALES,
-            DamageType::Elec | DamageType::Slow => K::BLUE_DRAGON_SCALES,
-            DamageType::Acid | DamageType::Stone => K::YELLOW_DRAGON_SCALES,
-            _ => return false,
-        }
-}
-
 /// C `obj->owornmask` of what a monster carries. (`SimulationWorld::owornmask`
 /// is the hero's, from her slots.)
 fn worn_where(obj: &ItemRecord) -> WornMask {
@@ -113,8 +86,19 @@ impl SimulationWorld {
         {
             return true;
         }
-        // not modelled: an artifact that defends when wielded or carried (M7)
-        self.worn_confers(mon, propindx)
+        // DamageType of the element: fire (2) through stone (9)
+        const DAMGTYPE: [DamageType; 8] = [
+            DamageType::Fire,
+            DamageType::Cold,
+            DamageType::Sleep,
+            DamageType::Disintegrate,
+            DamageType::Elec,
+            DamageType::DrainStr,
+            DamageType::Acid,
+            DamageType::Stone,
+        ];
+        self.artifact_defends(mon, DAMGTYPE[propindx as usize - 1])
+            || self.worn_confers(mon, propindx)
             || (matches!(propindx, Prop::PoisonRes | Prop::AcidRes)
                 && self.arena.items_carried_by(mon).into_iter().any(|o| {
                     // an apron confers two; oc_oprop has only one of them
@@ -127,19 +111,32 @@ impl SimulationWorld {
     // C: mondata.c resists_magm
     pub fn resists_magm(&self, mon: ActorId) -> bool {
         // gray dragons, Angels, the Oracle, Yeenoghu; the Chromatic Dragon
-        // not modelled: an artifact that defends when wielded or carried (M7)
         self.mdat(mon).is_some_and(|ptr| {
             dmgtype(ptr, DamageType::MagicMissile)
                 || ptr.id == Some(M::BABY_GRAY_DRAGON)
                 || dmgtype(ptr, DamageType::RandomBreath)
-        }) || self.worn_confers(mon, Prop::Antimagic)
+        }) || self.artifact_defends(mon, DamageType::MagicMissile)
+            || self.worn_confers(mon, Prop::Antimagic)
+    }
+
+    /// Whether an artifact `mon` wields or carries protects it against
+    /// `damgtype`.
+    // C: part of Resists_Elem, resists_magm (mondata.c)
+    fn artifact_defends(&self, mon: ActorId, damgtype: DamageType) -> bool {
+        self.wielded_by(mon)
+            .is_some_and(|o| self.oartifact(o).is_some() && self.defends(damgtype, o))
+            || (self.minvent(mon).into_iter()).any(|o| self.defends_when_carried(damgtype, o))
     }
 
     /// C `defended(mon, adtyp)` for a monster: a grown dragon is its own
     /// suit of scales; others wear them.
     // C: mondata.c defended
     pub fn defended(&self, mon: ActorId, adtyp: DamageType) -> bool {
-        // not modelled: an artifact that defends when wielded (M7)
+        // is 'mon' wielding an artifact that protects against 'adtyp'?
+        let wep = self.wielded_by(mon);
+        if wep.is_some_and(|o| self.oartifact(o).is_some() && self.defends(adtyp, o)) {
+            return true;
+        }
         let species = self.mdat(mon).and_then(|d| d.id);
         let dragon = species.filter(|id| (M::GRAY_DRAGON..=M::YELLOW_DRAGON).contains(id));
         let armor = match dragon {
@@ -149,7 +146,7 @@ impl SimulationWorld {
         // Is_dragon_armor: the scale mails and the scales are neighbours
         armor
             .filter(|k| (K::GRAY_DRAGON_SCALE_MAIL..=K::YELLOW_DRAGON_SCALES).contains(k))
-            .is_some_and(|k| dragon_armor_defends(adtyp, k))
+            .is_some_and(|k| crate::artifact::dragon_armor_defends(adtyp, k))
     }
 
     /// Whether something `mon` wears or wields has `prop` as its `oc_oprop`.

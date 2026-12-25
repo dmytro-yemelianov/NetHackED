@@ -1,0 +1,14 @@
+; ea-floating-eye: she eats a floating eye corpse
+@turns
+@magic
+@want strange mental acuity
+@retry 20
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

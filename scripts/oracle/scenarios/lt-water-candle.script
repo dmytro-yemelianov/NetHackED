@@ -1,0 +1,17 @@
+; lt-water-candle: she steps into water with a lit candle
+@turns
+@magic
+@want (?i)water
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+key l
+key .
+key .
+key .
+log off
+probe

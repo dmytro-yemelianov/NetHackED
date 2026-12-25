@@ -288,8 +288,7 @@ impl SimulationWorld {
         self.curse(otmp);
         self.place_object(otmp, at);
         if !self.level.lit_at(at) {
-            // not modelled: the candle that burns down (begin_burn's timer, M7)
-            self.arena.items[otmp].obj.lamplit = true;
+            self.begin_burn(otmp, false, &mut Vec::new());
         }
     }
 }

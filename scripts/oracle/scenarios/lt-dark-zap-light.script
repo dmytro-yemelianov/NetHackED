@@ -1,0 +1,15 @@
+; lt-dark-zap-light: a ray of digging in a dark room with a lamp
+@turns
+@magic
+@want A lit field surrounds you
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+key z
+yn b
+log off
+probe

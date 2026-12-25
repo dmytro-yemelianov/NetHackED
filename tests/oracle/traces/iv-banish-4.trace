@@ -1,0 +1,100 @@
+# scenario: iv-banish-4
+# role: Priest
+# race: human
+# gender: male
+# align: lawful
+# St: 11
+# Dx: 12
+# Co: 13
+# In: 10
+# Wi: 18
+# Ch: 11
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: iv-banish-4.lua
+# debug_flags: mongen=on hunger=off
+# seed: 3750498027
+# now: 1797163200
+# end-St: 11
+# end-Dx: 12
+# end-Co: 13
+# end-In: 10
+# end-Wi: 18
+# end-Ch: 11
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 3
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:98 98:100 99:97 100:99 146:148 147:149 148:147 149:146 159:161 161:162 162:159 166:168 167:171 168:169 169:166 171:167 173:186 174:182 175:179 176:199 177:180 178:195 179:174 180:190 181:175 182:185 183:194 184:176 185:200 186:177 187:173 188:181 189:198 190:196 191:183 192:184 193:188 194:192 195:189 196:193 197:187 198:197 199:178 200:191 201:209 202:203 203:206 204:201 205:211 206:204 207:208 208:205 209:207 211:202 297:309 298:314 299:318 300:319 301:305 302:306 303:320 304:321 305:310 306:307 307:317 308:301 309:297 310:302 311:303 312:316 313:299 314:312 315:313 316:300 317:311 318:298 319:304 320:308 321:315 323:342 324:334 325:347 326:350 327:359 328:362 330:324 331:356 332:355 333:340 334:354 335:361 336:323 337:335 338:357 339:336 340:330 341:327 342:326 343:363 344:360 345:343 346:337 347:339 349:333 350:341 351:325 352:351 353:332 354:328 355:358 356:353 357:346 358:349 359:345 360:344 361:338 362:331 363:352 366:389 367:401 368:370 369:392 370:390 371:391 373:379 374:402 375:378 376:393 377:375 378:404 379:394 380:396 381:383 382:385 383:398 384:369 385:384 386:399 387:367 388:397 389:380 390:395 391:405 392:406 393:386 394:371 395:377 396:381 397:376 398:374 399:366 400:387 401:373 402:403 403:400 404:388 405:368 406:382 410:421 411:431 412:436 413:425 414:418 415:416 416:426 417:437 418:433 419:410 420:434 421:435 422:423 423:413 424:415 425:417 426:422 427:414 428:420 429:430 430:427 431:412 432:419 433:429 434:432 435:428 436:424 437:411 448:443 457:440 479:480 480:479
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+mon 67 mnum=302 species=302 cham=-1 x=14 y=5 mux=0 muy=0 mhp=55 mhpmax=55 m_lev=15 movement=0 mtame=0 mpeaceful=0 malign=14 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+mon 66 mnum=303 species=303 cham=-1 x=13 y=5 mux=0 muy=0 mhp=88 mhpmax=88 m_lev=22 movement=0 mtame=0 mpeaceful=0 malign=15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 mstrategy=2684354560
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=11 luck=0 uluck=0 moreluck=0 align=1 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=72 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=337 umonster=337 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=337 race=260 gold=0 ux0=68 uy0=4 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=14 ublessed=0 multi=0 mon_moving=0 int=10 wis=18 dex=12 con=13 cha=11 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[] track={"cnt":0,"pnt":0,"sq":[]} spells=[[372,1,20000],[382,2,20000]] skills=[[10,1,4,0],[11,2,4,20],[12,1,4,0],[13,1,4,0],[14,1,4,0],[15,1,4,0],[16,1,3,0],[17,1,3,0],[18,1,3,0],[19,1,2,0],[20,1,2,0],[21,1,2,0],[22,1,2,0],[23,1,2,0],[24,1,2,0],[25,1,2,0],[27,1,3,0],[29,1,4,0],[30,1,4,0],[32,2,4,20],[35,1,2,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[11,10,18,12,13,11] uhpinc=[14] ueninc=[6] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=0 pack=[{"o_id":65,"otyp":74,"quan":1,"spe":1,"corpsenm":-1,"owt":36,"oartifact":12,"known":1,"dknown":1,"bknown":1,"rknown":1,"invlet":97,"oname":"Demonbane"}]
+vitals 302 born=1 died=0 flags=16
+vitals 303 born=1 died=0 flags=17
+cmd key w
+ask What do you want to wield? [- a or ?*]
+cmd yn a
+msg a - the +1 Demonbane (weapon in right hand).
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=29 @moveloop_core allmain.c:360
+mon 67 movement=12
+hero moves=2 track={"cnt":1,"pnt":1,"sq":[[10,5]]} spells=[[372,1,19999],[382,2,19999]] pack=[{"o_id":65,"otyp":74,"quan":1,"spe":1,"corpsenm":-1,"owt":36,"oartifact":12,"known":1,"dknown":1,"bknown":1,"rknown":1,"owornmask":256,"invlet":97,"oname":"Demonbane"}]
+cmd key #
+cmd ext invoke
+ask What do you want to invoke? [a or ?*]
+cmd yn a
+rng rnz(100)=165 @arti_invoke_cost artifact.c:2125
+rng rn2(24)=9 @invoke_banish artifact.c:1996
+rng rn2(2)=1 @invoke_banish artifact.c:1992
+msg Some of the demon disappears in a cloud of brimstone!
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=32 @moveloop_core allmain.c:360
+mongone 67
+hero moves=3 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]} spells=[[372,1,19998],[382,2,19998]] pack=[{"o_id":65,"otyp":74,"quan":1,"spe":1,"corpsenm":-1,"owt":36,"oartifact":12,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":167,"owornmask":256,"invlet":97,"oname":"Demonbane"}]

@@ -55,7 +55,8 @@ impl SimulationWorld {
                 continue;
             };
             if m.hp == 0 || m.is_dead {
-                self.migrating.remove(i); // `dmonsfree` has its actor
+                let mig = self.migrating.remove(i); // `dmonsfree` has its actor
+                self.discard_pack(mig.pack);
                 self.arena.actors[mon].mon.mstate &= !MON_MIGRATING;
                 continue;
             }

@@ -183,11 +183,11 @@ impl AgentSession {
         }
         let shotlimit = (self.prefix > 0).then_some(self.prefix);
         let uwep = w.uwep();
-        let aklys = uwep.is_some_and(|u| otyp(w, u) == Some(K::AKLYS));
-        // C skip_fireassist: the wielded aklys is thrown as is
+        let returns = uwep.is_some_and(|u| w.throw_and_return(u));
+        // C skip_fireassist: the wielded aklys or Mjollnir is thrown as is
         let assist = fired(w).is_none_or(|id| uwep != Some(id));
         let mut steps = Vec::new();
-        if w.uquiver().is_none() && !aklys {
+        if w.uquiver().is_none() && !returns {
             let applied = uwep.is_some_and(|u| applies(w, u));
             if applied {
                 // not modelled: use_pole, use_whip (apply, M7)
@@ -354,24 +354,25 @@ fn engine_refusal() -> ActionAst {
     ActionAst::Fire(Direction::None)
 }
 
-/// A wielded polearm or bullwhip: C's `f` applies it. Not modelled:
-/// Snickersnee (M7).
+/// A wielded polearm or bullwhip: C's `f` applies it.
 // C: dothrow.c dofire (is_pole)
 fn applies(w: &SimulationWorld, id: ItemId) -> bool {
     let kind = otyp(w, id);
     let pole = |s| s == Skill::Polearms || s == Skill::Lance;
     let skill = kind.and_then(item_skill_id);
-    kind == Some(K::BULLWHIP) || matches!(skill, Some((s, false)) if pole(s))
+    let snickersnee = (w.arena.items.get(id))
+        .is_some_and(|i| i.artifact_id.as_deref() == Some("ART_SNICKERSNEE"));
+    kind == Some(K::BULLWHIP) || snickersnee || matches!(skill, Some((s, false)) if pole(s))
 }
 
-/// What `f` throws now: the wielded aklys when the quiver is empty or holds
+/// What `f` throws now: the wielded weapon that returns when the quiver is empty or holds
 /// ammunition, else the quivered item (C `dofire`'s `obj`).
 pub(crate) fn fired(w: &SimulationWorld) -> Option<ItemId> {
     let uwep = w.uwep();
-    let aklys = uwep.is_some_and(|u| otyp(w, u) == Some(K::AKLYS));
+    let returns = uwep.is_some_and(|u| w.throw_and_return(u));
     let quiver = w.uquiver();
     match quiver {
-        _ if aklys && quiver.is_none_or(|q| is_ammo(w, q)) => uwep,
+        _ if returns && quiver.is_none_or(|q| is_ammo(w, q)) => uwep,
         q => q,
     }
 }

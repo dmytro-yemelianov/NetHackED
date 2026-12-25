@@ -1,0 +1,21 @@
+; po-sickness-resisted: poison resistance against sickness
+@turns
+@magic
+@want @peffect_sickness potion\.c:1001\b
+@retry 30
+yn-default n
+setup
+identify
+probe
+log on
+key P
+yn a
+yn l
+key q
+yn b
+key m
+key .
+key m
+key .
+log off
+probe

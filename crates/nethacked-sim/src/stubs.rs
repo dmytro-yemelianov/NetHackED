@@ -31,19 +31,11 @@ thread_local! {
     static FREE: std::cell::RefCell<FreeStubs> = Default::default();
 }
 
-/// The first line of the body of a stub that has no world to report to (a
-/// reader of a Lua table, a function of a selection or of a map fragment).
-#[cfg(feature = "oracle")]
-#[allow(dead_code)] // no such stub is left; a later card may add one
+/// A stub that has no world to report to says so here. None is left but in the tests.
+#[cfg(all(test, feature = "oracle"))]
 pub(crate) fn entered_stub(name: &'static str) {
     FREE.with_borrow_mut(|f| f.entered.push((name, f.draws)));
 }
-
-/// The first line of the body of a stub that has no world to report to.
-#[cfg(not(feature = "oracle"))]
-#[allow(dead_code)] // as above
-#[inline(always)]
-pub(crate) fn entered_stub(_name: &'static str) {}
 
 /// The tape has given `taken` draws (feature `oracle`).
 #[cfg(feature = "oracle")]

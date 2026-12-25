@@ -16,7 +16,7 @@ impl SimulationWorld {
     /// C `make_familiar((struct obj *) 0, x, y, quietly)`: a pet comes to
     /// the caster of the spell.
     // not modelled: the figurine, `otmp`: its own kind, its temper by a
-    // draw and its name (apply.c use_figurine, M7b)
+    // draw and its name (apply.c use_figurine, M7c)
     // C: dog.c make_familiar
     pub(crate) fn make_familiar(
         &mut self,

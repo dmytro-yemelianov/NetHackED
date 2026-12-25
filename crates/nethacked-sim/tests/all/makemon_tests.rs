@@ -1,6 +1,7 @@
 //! M5a C1: making a monster (C makemon.c `makemon`), by the oracle's calls and
 //! by the sheet.
 
+use nethacked_sim::mvitals::G_EXTINCT;
 use std::collections::{BTreeMap, BTreeSet};
 
 use nethacked_arena::ItemLocation;
@@ -284,9 +285,8 @@ fn the_same_seed_makes_the_same_level() {
 #[test]
 fn a_genocided_species_is_not_made() {
     let mut w = hero();
-    let names = &mut w.genocide_registry.genocided_species;
-    names.insert("jackal".into());
-    names.insert("uruk-hai".into());
+    w.genocide(nethacked_data::MonsterSpeciesId::JACKAL);
+    w.genocide(nethacked_data::MonsterSpeciesId::URUK_HAI);
     assert_eq!(make(&mut w, M::JACKAL), None);
     assert_eq!(make(&mut w, M::URUK_HAI), None);
     assert!(make(&mut w, M::FOX).is_some());
@@ -299,7 +299,7 @@ fn a_named_tenth_nazgul_is_still_made() {
     let mut w = hero();
     for nth in 1..=10 {
         assert_eq!(
-            w.extinct.contains(&M::NAZGUL),
+            w.mvflags(M::NAZGUL) & G_EXTINCT != 0,
             nth > 9,
             "before the {nth}th"
         );
@@ -316,17 +316,17 @@ fn a_species_dies_out_at_its_limit_and_a_unique_one_at_once() {
     let erinys = index(&w, M::ERINYS);
     let born: Vec<bool> = (0..4).map(|_| w.propagate(erinys, true, false)).collect();
     assert_eq!(born, [true, true, true, false]);
-    assert!(w.extinct.contains(&M::ERINYS));
+    assert!(w.mvflags(M::ERINYS) & G_EXTINCT != 0);
     let (medusa, cleric) = (index(&w, M::MEDUSA), index(&w, M::HIGH_CLERIC));
     assert!(w.propagate(medusa, false, false)); // not counted, and still
-    assert!(w.extinct.contains(&M::MEDUSA));
+    assert!(w.mvflags(M::MEDUSA) & G_EXTINCT != 0);
     assert!(w.propagate(cleric, true, false));
-    assert!(!w.extinct.contains(&M::HIGH_CLERIC));
+    assert!(!w.mvflags(M::HIGH_CLERIC) & G_EXTINCT != 0);
     // one never made at random does not die out: makemon.c:974 G_NOGEN
     let shopkeeper = index(&w, M::SHOPKEEPER);
     w.births.insert(M::SHOPKEEPER, 254);
     assert!(!w.propagate(shopkeeper, true, false));
-    assert!(!w.extinct.contains(&M::SHOPKEEPER));
+    assert!(!w.mvflags(M::SHOPKEEPER) & G_EXTINCT != 0);
     // and the count stops at 255
     w.propagate(shopkeeper, true, false);
     assert_eq!(w.births[&M::SHOPKEEPER], 255);
@@ -341,7 +341,7 @@ fn a_monster_that_is_taken_back_was_never_born() {
         assert_eq!(w.births[&species], 1);
         w.unmakemon(mon, MmFlags::NONE, &mut Vec::new());
         assert_eq!(w.births[&species], 0);
-        assert!(!w.extinct.contains(&species));
+        assert!(!w.mvflags(species) & G_EXTINCT != 0);
         assert!(w.arena.actors.get(mon).is_none_or(|a| a.is_dead));
     }
     let mon = make(&mut w, M::JACKAL).unwrap();
@@ -359,9 +359,9 @@ fn the_artifact_of_a_monster_taken_back_was_never_made() {
     let mut carried = w.arena.items_carried_by(mon).into_iter();
     let art = carried.find_map(|i| w.arena.items[i].artifact_id.clone());
     let art = art.expect("an artifact");
-    assert!(w.arena.artifact_history.contains(&art));
+    assert!(w.arena.artiexist.contains(&art));
     w.unmakemon(mon, MmFlags::NONE, &mut Vec::new());
-    assert!(!w.arena.artifact_history.contains(&art), "{art}");
+    assert!(!w.arena.artiexist.contains(&art), "{art}");
 }
 
 // C: makemon.c create_critters

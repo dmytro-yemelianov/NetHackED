@@ -1,0 +1,19 @@
+; dx-potion-object-cursed: a cursed potion of object detection
+@turns
+@magic
+@want (?i)object|absence|sense|strange|lack
+@retry 3
+yn-default n
+setup
+identify
+probe
+log on
+key q
+yn a
+key \\n
+key m
+key .
+key m
+key .
+log off
+probe

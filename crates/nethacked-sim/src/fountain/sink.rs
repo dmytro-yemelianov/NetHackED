@@ -65,7 +65,7 @@ impl SimulationWorld {
                 say(events, Line::Sewage.text(loc));
                 let num = self.rn1((30 - self.acurr(Attr::Con)) as u32, 11);
                 self.more_hungry(num, events);
-                // not modelled: vomit (M7)
+                self.vomit(events);
             }
             10 => {
                 say(events, Line::ToxicWastes.text(loc));
@@ -132,8 +132,8 @@ impl SimulationWorld {
     }
 
     /// A potion of any kind but water runs from the faucet, and she drinks it.
-    // not modelled: obj->fromsink, by which docall asks of "a stream of ...
-    // fluid" and the potion of sickness kills by "contaminated tap water" (M7)
+    // not modelled: obj->fromsink of docall, which asks of "a stream of ...
+    // fluid" (M8)
     // C: part of `drinksink` (fountain.c)
     fn potion_from_faucet(&mut self, events: &mut Vec<GameEvent>) {
         let otmp = loop {
@@ -154,7 +154,7 @@ impl SimulationWorld {
             self.observe_object(otmp);
         }
         let drunk = self.arena.items[otmp].clone();
-        self.dopotion(&drunk, events);
+        self.dopotion(&drunk, true, events);
         self.obfree(otmp);
     }
 

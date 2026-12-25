@@ -298,7 +298,7 @@ impl SimulationWorld {
 
     /// C `g_at(x, y)`: the gold on the floor at `c`.
     // C: invent.c g_at
-    pub(super) fn g_at(&self, c: Coord) -> Option<ItemId> {
+    pub(crate) fn g_at(&self, c: Coord) -> Option<ItemId> {
         let mut pile = self.arena.items_at_floor(c).into_iter();
         pile.find(|&id| self.oclass(id) == Some(ItemClass::Coin))
     }

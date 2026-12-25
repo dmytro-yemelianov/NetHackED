@@ -1,0 +1,16 @@
+; r-menu-knight: a role that forces race and alignment
+@turns
+@magic
+@role ask
+@race ask
+@gender ask
+@align ask
+@keep role_init u_init_misc
+@want role forces lawful
+@lua -
+@log start
+yn n
+pickrow Knight
+pickrow male
+pick y
+probe

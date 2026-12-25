@@ -1,0 +1,16 @@
+; af-touch-fine: a lawful Knight takes up Excalibur
+@turns
+@magic
+@role Knight
+@race human
+@gender male
+@align lawful
+@want named Excalibur
+yn-default n
+setup
+identify
+probe
+log on
+key ,
+log off
+probe

@@ -1,0 +1,14 @@
+; ea-lizard-confused: a lizard corpse calms her confusion
+@turns
+@magic
+@want lizard corpse
+yn-default n
+setup
+set confused 40
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

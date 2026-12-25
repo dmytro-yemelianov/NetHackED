@@ -138,7 +138,7 @@ impl SimulationWorld {
         let (resists, form) = if mdef == self.player_id {
             (self.cold_resistance(), self.youmonst_data())
         } else {
-            (self.mon_resists_elem(mdef, Prop::ColdRes), self.mdat(mdef))
+            (self.resists_elem(mdef, Prop::ColdRes), self.mdat(mdef))
         };
         resists && form.is_none_or(|d| d.id != Some(Pm::SHADE))
     }

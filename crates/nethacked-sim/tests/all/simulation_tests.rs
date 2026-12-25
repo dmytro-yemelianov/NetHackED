@@ -17,6 +17,16 @@ use rand::SeedableRng;
 #[path = "support/made.rs"]
 mod support_made;
 
+/// A fresh corpse of the species C calls `pm` in the hero's pack.
+fn corpse_of(sim: &mut SimulationWorld, pm: &str) -> nethacked_arena::ItemId {
+    let at = nethacked_arena::ItemLocation::CarriedBy(sim.player_id);
+    let item = sim.ruleset.create_item_record("corpse", at, Buc::Uncursed);
+    let mut item = item.unwrap();
+    item.corpse_species = Some(nethacked_arena::CorpseSpecies::Vanilla(pm.into()));
+    item.obj.age = sim.scheduler.turn as i64;
+    sim.arena.spawn_item(item)
+}
+
 #[test]
 fn test_simulation_world_init() {
     let world = SimulationWorld::new_with_seed(100);
@@ -66,7 +76,7 @@ fn test_deterministic_replay() {
 /// C test_move refuses a step into a wall silently (without `mention_walls`) and in no time.
 #[test]
 fn test_movement_into_wall_is_silent() {
-    let mut sim = SimulationWorld::new_with_seed(22);
+    let mut sim = SimulationWorld::new_with_seed(23);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let wall_coord = Coord::new(p_coord.x + 1, p_coord.y).unwrap();
     sim.level.set_tile(wall_coord, Tile::HWALL);
@@ -782,7 +792,7 @@ fn test_quaff_healing() {
     let events = sim.step_player_action(ActionAst::Quaff(Some(idx)));
     assert!(events
         .iter()
-        .any(|e| matches!(e, GameEvent::LogMessage { text } if text.contains("much better"))));
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text == "You feel better.")));
     assert!(sim.arena.actors.get(sim.player_id).unwrap().hp > 5);
     assert!(sim.arena.items.get(potion).is_none());
 }
@@ -839,7 +849,7 @@ fn test_floor_engraving_and_smudge() {
     // turn (C monmove.c:734 dochug), and this seed's pet steps on the square
     // the hero leaves
     let mut sim = SimulationWorld::new_with_character(
-        110,
+        113,
         CharacterConfig {
             pettype: nethacked_data::PetType::None,
             ..Default::default()
@@ -1022,41 +1032,20 @@ fn test_nutrition_decay_and_eating() {
     ));
     assert!(sim.player_nutrition > nut_before);
 
-    let corpse = sim.arena.spawn_item(ItemRecord {
-        link: 0,
-        definition: None,
-        saved_monster_traits: None,
-        artifact_id: None,
-        name: "giant ant corpse".into(),
-        class: ItemClass::Food,
-        weight: 50,
-        buc: Buc::Uncursed,
-        is_container: false,
-        is_bag_of_holding: false,
-        enchantment: 0,
-        erosion: 0,
-        proofed: false,
-        location: ItemLocation::CarriedBy(sim.player_id),
-        corpse_no_revive: false,
-        corpse_species: Some(nethacked_arena::CorpseSpecies::Vanilla("GIANT_ANT".into())),
-        is_ice_box: false,
-        corpse_race: None,
-        corpse_age: 0,
-        rot_threshold: 50,
-        recharged: 0,
-        quantity: 1,
-        poisoned: false,
-        locked: false,
-        trapped: false,
-        trap_known: false,
-        obj: Default::default(),
-    });
-    let carried2 = sim.invent();
-    let corpse_idx = carried2.iter().position(|&id| id == corpse).unwrap();
-    let eat_corpse_events = sim.step_player_action(ActionAst::Eat(corpse_idx));
-    assert!(eat_corpse_events.iter().any(
-        |e| matches!(e, GameEvent::LogMessage { text } if text.contains("Poison Resistance"))
-    ));
+    // C should_givit: the level of what she eats against rn2(15)
+    let mut said = Vec::new();
+    for _ in 0..60 {
+        if sim.poison_resistance() {
+            break;
+        }
+        sim.player_nutrition = 500;
+        let corpse = corpse_of(&mut sim, "QUASIT");
+        let idx = sim.invent().iter().position(|&id| id == corpse).unwrap();
+        said = sim.step_player_action(ActionAst::Eat(idx));
+    }
+    assert!(said
+        .iter()
+        .any(|e| matches!(e, GameEvent::LogMessage { text } if text == "You feel healthy.")));
     assert!(sim.poison_resistance());
 }
 
@@ -1070,7 +1059,7 @@ fn test_magic_spellcasting_and_mana() {
         alignment: Alignment::Chaotic,
         pettype: nethacked_data::PetType::None, // the seed's rolls without a pet
     };
-    let mut sim = SimulationWorld::new_with_character(22, config);
+    let mut sim = SimulationWorld::new_with_character(23, config);
     // C u_init newpw(): Wizard 4 + rnd(3), elf 2. Two casts follow.
     assert!((7..=9).contains(&sim.player_pw), "{}", sim.player_pw);
     (sim.player_pw, sim.player_max_pw) = (25, 25);
@@ -1530,7 +1519,12 @@ fn test_scroll_of_enchant_weapon() {
     let mut sim = SimulationWorld::new_with_seed(3);
     sim.rng = (0..32)
         .map(rand_chacha::ChaCha8Rng::seed_from_u64)
-        .find(|rng| rng.clone().random_range(1..=3u32) == 2)
+        .find(|rng| {
+            // `exercise` (attrib.c) draws first
+            let mut rng = rng.clone();
+            rng.random_range(0..19u32);
+            rng.random_range(1..=3u32) == 2
+        })
         .expect("a seeded fixture for rnd(3) = 2");
 
     let sword = sim.arena.spawn_item(create_item_record(
@@ -1574,11 +1568,12 @@ fn test_scroll_of_enchant_armor() {
     // Uncursed +0 leather armor gains rnd(3) (read.c:1115).
     let mut sim = SimulationWorld::new_with_seed(5);
     strip_kit_armor(&mut sim);
-    sim.arena.spawn_item(create_item_record(
+    let armor = sim.arena.spawn_item(create_item_record(
         ItemKindId::LEATHER_ARMOR,
         ItemLocation::CarriedBy(sim.player_id),
         Buc::Uncursed,
     ));
+    sim.setworn(Some(armor), nethacked_sim::WornMask::W_ARM);
 
     let scroll = sim.arena.spawn_item(create_item_record(
         ItemKindId::SCR_ENCHANT_ARMOR,
@@ -1640,6 +1635,7 @@ fn enchant_at_safe_limit_never_evaporates() {
         );
         armor_rec.enchantment = 3;
         let armor_id = sim.arena.spawn_item(armor_rec);
+        sim.setworn(Some(armor_id), nethacked_sim::WornMask::W_ARM);
         let scroll = sim.arena.spawn_item(create_item_record(
             ItemKindId::SCR_ENCHANT_ARMOR,
             ItemLocation::CarriedBy(sim.player_id),
@@ -1660,7 +1656,7 @@ fn enchant_at_safe_limit_never_evaporates() {
 
 #[test]
 fn test_drawbridge_lowering_and_crossing() {
-    let mut sim = SimulationWorld::new_with_seed(22);
+    let mut sim = SimulationWorld::new_with_seed(23);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let bridge_coord = p_coord.step(Direction::East).unwrap();
 
@@ -2769,6 +2765,7 @@ fn test_dynamic_lighting_oil_lamp_and_dark_room() {
     ));
     // C mksobj: a new lamp has spe 1 and lamplit 0 (mkobj.c:989-1009)
     sim.arena.items.get_mut(lamp).unwrap().enchantment = 1;
+    sim.arena.items[lamp].obj.age = 400;
     let carried = sim.arena.items_carried_by(sim.player_id);
     let lamp_idx = carried.iter().position(|&id| id == lamp).unwrap();
     assert_eq!(sim.compute_perception().0.len(), vis_before.len());
@@ -2878,7 +2875,7 @@ fn test_blindness_and_telepathy_perception() {
 
 #[test]
 fn test_invocation_ritual_and_moloch_sanctum_portal() {
-    let mut sim = SimulationWorld::new_with_seed(42);
+    let mut sim = SimulationWorld::new_with_seed(46);
     support_made::stand_at_invocation(&mut sim);
 
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
@@ -2928,6 +2925,7 @@ fn test_invocation_ritual_and_moloch_sanctum_portal() {
         sim.step_player_action(ActionAst::Answer(nethacked_core::Reply::Yes));
     }
     assert_eq!(sim.arena.items[cand].enchantment, 7);
+    sim.arena.items[cand].obj.age = 400; // the fuel of its candles
 
     // Off the vibrating square the bell opens and finds, and no more (C
     // apply.c:1270-1274: only where it shrills does it ring for the ritual)
@@ -3042,7 +3040,7 @@ fn mysterious_force_count_serde_default() {
 #[test]
 fn test_quest_branch_transition_and_leader_qualification() {
     let mut sim = SimulationWorld::new_with_seed(777);
-    sim.role_name = "Valkyrie".to_string();
+    sim.role_id = Some(nethacked_data::RoleId::Valkyrie);
 
     // Step onto Quest branch stairs
     support_made::stand_at(&mut sim, "x-strt");
@@ -3082,8 +3080,8 @@ fn test_quest_branch_transition_and_leader_qualification() {
 
 #[test]
 fn test_quest_nemesis_boss_fight_and_completion() {
-    let mut sim = SimulationWorld::new_with_seed(888);
-    sim.role_name = "Valkyrie".to_string();
+    let mut sim = SimulationWorld::new_with_seed(894);
+    sim.role_id = Some(nethacked_data::RoleId::Valkyrie);
     sim.quest_state.progress = nethacked_core::QuestProgress::Assigned;
 
     // Generate Quest Goal level (depth 3)
@@ -3307,7 +3305,7 @@ fn test_hero_polymorph_potion_and_damage_reversion() {
 #[test]
 fn test_wand_of_polymorph_unique_monster_invariant() {
     // 1. Zap unique boss (Vlad)
-    let mut sim1 = SimulationWorld::new_with_seed(1026);
+    let mut sim1 = SimulationWorld::new_with_seed(1027);
     let p_coord1 = sim1.arena.actors.get(sim1.player_id).unwrap().coord;
     for dx in 1..=4 {
         sim1.level.set_tile(
@@ -3455,7 +3453,6 @@ fn test_wand_of_polymorph_unique_monster_invariant() {
 #[test]
 fn test_scroll_of_genocide_conduct_and_level_wipe() {
     use nethacked_arena::{ActorRecord, ItemLocation, ItemRecord};
-    use nethacked_core::genocide::is_genocided;
     use nethacked_sim::ActionAst;
     use nethacked_types::{Buc, ItemClass};
 
@@ -3522,17 +3519,22 @@ fn test_scroll_of_genocide_conduct_and_level_wipe() {
         obj: Default::default(),
     });
 
-    assert!(sim.conducts.genocideless());
+    assert!(sim.genocideless());
     assert!(sim.arena.actors.contains_key(goblin_id));
 
     let carried = sim.arena.items_carried_by(sim.player_id);
     let idx = carried.iter().position(|&id| id == scroll_id).unwrap();
 
-    let _events = sim.step_player_action(ActionAst::Read(idx));
+    sim.step_player_action(ActionAst::Read(idx));
+    let goblin = nethacked_core::Reply::Text("goblin".into());
+    sim.step_player_action(ActionAst::Answer(goblin));
 
-    assert!(!sim.conducts.genocideless());
+    assert!(!sim.genocideless());
     assert!(!sim.arena.actors.contains_key(goblin_id));
-    assert!(is_genocided(&sim.genocide_registry, "goblin", 'o'));
+    assert!(
+        sim.mvflags(nethacked_data::MonsterSpeciesId::GOBLIN) & nethacked_sim::mvitals::G_GENOD
+            != 0
+    );
 }
 
 #[test]
@@ -3587,19 +3589,18 @@ fn test_cursed_scroll_of_genocide_summons() {
     let idx = carried.iter().position(|&id| id == scroll_id).unwrap();
 
     sim.step_player_action(ActionAst::Read(idx));
+    let newt = nethacked_core::Reply::Text("newt".into());
+    sim.step_player_action(ActionAst::Answer(newt));
 
     // C read.c do_genocide: rn1(3, 4) of them
     let came = sim.arena.actors.len() - before_count;
     assert!((4..=6).contains(&came), "{came}");
-    assert!(!sim.conducts.genocideless());
+    // C num_genocides: a reverse genocide wipes out nothing
+    assert!(sim.genocideless());
 }
 
 #[test]
 fn test_petrification_countdown_and_lizard_cure() {
-    use nethacked_arena::{ItemLocation, ItemRecord};
-    use nethacked_sim::{ActionAst, SimulationWorld};
-    use nethacked_types::Buc;
-    use nethacked_types::ItemClass;
     use nethacked_types::PetrificationState;
 
     let mut sim = SimulationWorld::new_with_seed(2001);
@@ -3632,35 +3633,7 @@ fn test_petrification_countdown_and_lizard_cure() {
     );
 
     // Spawn and eat lizard corpse
-    let lizard = sim.arena.spawn_item(ItemRecord {
-        link: 0,
-        definition: None,
-        saved_monster_traits: None,
-        artifact_id: None,
-        name: "lizard corpse".into(),
-        class: ItemClass::Food,
-        weight: 10,
-        buc: Buc::Uncursed,
-        is_container: false,
-        is_bag_of_holding: false,
-        enchantment: 0,
-        erosion: 0,
-        proofed: false,
-        location: ItemLocation::CarriedBy(sim.player_id),
-        corpse_no_revive: false,
-        corpse_species: Some(nethacked_arena::CorpseSpecies::Vanilla("LIZARD".into())),
-        is_ice_box: false,
-        corpse_race: None,
-        corpse_age: 0,
-        rot_threshold: 50,
-        recharged: 0,
-        quantity: 1,
-        poisoned: false,
-        locked: false,
-        trapped: false,
-        trap_known: false,
-        obj: Default::default(),
-    });
+    let lizard = corpse_of(&mut sim, "LIZARD");
 
     let carried = sim.arena.items_carried_by(sim.player_id);
     let idx = carried.iter().position(|&id| id == lizard).unwrap();
@@ -4066,37 +4039,7 @@ fn test_flying_bypasses_pit_trap() {
 fn test_corpse_eating_and_conduct_invalidation() {
     let mut sim = SimulationWorld::new_with_seed(42);
 
-    let corpse = ItemRecord {
-        link: 0,
-        definition: None,
-        saved_monster_traits: None,
-        artifact_id: None,
-        name: "goblin corpse".into(),
-        class: ItemClass::Food,
-        weight: 10,
-        buc: Buc::Uncursed,
-        is_container: false,
-        is_bag_of_holding: false,
-        enchantment: 0,
-        erosion: 0,
-        proofed: false,
-        location: ItemLocation::CarriedBy(sim.player_id),
-        corpse_no_revive: false,
-        corpse_species: None,
-        is_ice_box: false,
-        corpse_race: Some("goblin".into()),
-        corpse_age: 0,
-        rot_threshold: 50,
-        recharged: 0,
-        quantity: 1,
-        poisoned: false,
-        locked: false,
-        trapped: false,
-        trap_known: false,
-        obj: Default::default(),
-    };
-
-    let corpse_id = sim.arena.items.insert(corpse);
+    let corpse_id = corpse_of(&mut sim, "GOBLIN");
 
     // Check initial conducts
     assert!(sim.conducts.vegan());
@@ -4122,37 +4065,7 @@ fn test_corpse_eating_and_conduct_invalidation() {
 fn test_cannibalism_detection() {
     let mut sim = SimulationWorld::new_with_seed(42);
 
-    let human_corpse = ItemRecord {
-        link: 0,
-        definition: None,
-        saved_monster_traits: None,
-        artifact_id: None,
-        name: "human corpse".into(),
-        class: ItemClass::Food,
-        weight: 10,
-        buc: Buc::Uncursed,
-        is_container: false,
-        is_bag_of_holding: false,
-        enchantment: 0,
-        erosion: 0,
-        proofed: false,
-        location: ItemLocation::CarriedBy(sim.player_id),
-        corpse_no_revive: false,
-        corpse_species: None,
-        is_ice_box: false,
-        corpse_race: Some("human".into()),
-        corpse_age: 0,
-        rot_threshold: 50,
-        recharged: 0,
-        quantity: 1,
-        poisoned: false,
-        locked: false,
-        trapped: false,
-        trap_known: false,
-        obj: Default::default(),
-    };
-
-    let corpse_id = sim.arena.items.insert(human_corpse);
+    let corpse_id = corpse_of(&mut sim, "HUMAN");
 
     let carried = sim.arena.items_carried_by(sim.player_id);
     let corpse_idx = carried.iter().position(|&id| id == corpse_id).unwrap();
@@ -4173,7 +4086,7 @@ fn test_cannibalism_detection() {
 
 #[test]
 fn test_pacifist_conduct_violation_on_kill() {
-    let mut sim = SimulationWorld::new_with_seed(22);
+    let mut sim = SimulationWorld::new_with_seed(23);
     assert!(sim.conducts.pacifist());
 
     let player = sim.arena.actors.get(sim.player_id).unwrap();
@@ -4361,7 +4274,7 @@ fn test_player_nutrition_json_compat_and_negative() {
 /// C: role.c urole table (nemesis +4, artifact +9).
 fn quest_nemesis_kill_completes_for(role: &str, nemesis: &str, line: &str) {
     let mut sim = SimulationWorld::new_with_seed(889);
-    sim.role_name = role.to_string();
+    sim.role_id = nethacked_data::choice_ok::str2role(role).is();
     sim.role_init();
     sim.quest_state.progress = nethacked_core::QuestProgress::Assigned;
     support_made::stand_at(&mut sim, "x-goal");
@@ -4447,11 +4360,11 @@ fn test_quest_leader_spawned_per_role_matches_config() {
         "Monk",
         "Healer",
         "Tourist",
-        "Archaeologist",
+        "Archeologist",
     ] {
         let cfg = nethacked_core::get_role_quest_config(role).unwrap();
         let mut sim = SimulationWorld::new_with_seed(5);
-        sim.role_name = role.to_string();
+        sim.role_id = nethacked_data::choice_ok::str2role(role).is();
         support_made::stand_at(&mut sim, "x-strt");
         let _ = sim.unpack_or_generate_level(sim.current_branch, sim.depth);
         assert!(
@@ -4476,11 +4389,11 @@ fn test_quest_guardians_spawned_per_role_use_c_species() {
         "Monk",
         "Healer",
         "Tourist",
-        "Archaeologist",
+        "Archeologist",
     ] {
         let cfg = nethacked_core::get_role_quest_config(role).unwrap();
         let mut sim = SimulationWorld::new_with_seed(5);
-        sim.role_name = role.to_string();
+        sim.role_id = nethacked_data::choice_ok::str2role(role).is();
         support_made::stand_at(&mut sim, "x-strt");
         let _ = sim.unpack_or_generate_level(sim.current_branch, sim.depth);
         assert!(
@@ -4737,7 +4650,7 @@ fn make_test_actor(
 #[test]
 fn test_tourist_killing_master_of_thieves_only_applies_malign() {
     let mut sim = SimulationWorld::new_with_seed(42);
-    sim.role_name = "Tourist".to_string();
+    sim.role_id = Some(nethacked_data::RoleId::Tourist);
     sim.alignment_record = 5;
     let ugangr = sim.gods.ugangr;
     let luck = sim.player_luck;
@@ -5066,6 +4979,7 @@ fn light_toggles_lamplit(kind: ItemKindId, word: &str, widens: bool) {
         Buc::Uncursed,
     ));
     sim.arena.items.get_mut(it).unwrap().enchantment = 1;
+    sim.arena.items[it].obj.age = 400;
     assert!(!sim.arena.items[it].obj.lamplit);
     assert_eq!(
         sim.compute_perception().0.len(),
@@ -5117,6 +5031,7 @@ fn t22_apply_asks_the_kind_not_the_name() {
         id
     };
     let candle = mk(&mut sim, ItemKindId::WAX_CANDLE, "ye olde light");
+    sim.arena.items[candle].obj.age = 400;
     let apply = |sim: &mut SimulationWorld, id| {
         let i = sim
             .arena

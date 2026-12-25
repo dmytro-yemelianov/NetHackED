@@ -1,0 +1,23 @@
+; iv-ray-down: the ray downward
+@turns
+@magic
+@role Knight
+@race human
+@gender male
+@align lawful
+@want (?i)floor|light|flash|bright|ray
+@retry 2
+yn-default n
+setup
+set artifact a Sunsword
+identify
+probe
+log on
+key w
+yn a
+key #
+ext invoke
+yn a
+yn >
+log off
+probe

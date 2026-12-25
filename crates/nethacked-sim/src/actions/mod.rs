@@ -1,5 +1,6 @@
 //! Action execution and dispatch across modular domain handlers.
 
+mod apply;
 mod burden;
 mod dispatch;
 pub mod doors;
@@ -18,6 +19,7 @@ mod spot_monster;
 pub mod stairs;
 pub mod wand;
 mod wipeout;
+pub(crate) use wipeout::wear_text;
 mod wish;
 
 use nethacked_core::{energy::NORMAL_SPEED, ActionAst};

@@ -3,7 +3,7 @@
 //! before they say a line. And what the hero finds next to her when she
 //! searches or is warned (C `detect.c` `mfind0`, `warnreveal`).
 
-use nethacked_arena::{chain, inv_rank, ActorId, ItemId, ItemLocation, ItemRecord, MApType};
+use nethacked_arena::{ActorId, ItemRecord, MApType};
 use nethacked_data::mondata::{hides_under, is_hider};
 use nethacked_data::{props::intrinsic::TIMEOUT, Prop};
 use nethacked_i18n::{monnam, Messages};
@@ -11,6 +11,7 @@ use nethacked_types::{Buc, Coord, ItemClass};
 
 use super::by_quaff::Quaffed;
 use crate::attributes::Attr;
+use crate::detect::Detected;
 use crate::events::GameEvent;
 use crate::mturn::swap::tame;
 use crate::world::{say, SimulationWorld};
@@ -19,16 +20,14 @@ impl SimulationWorld {
     /// A blessed potion lets the hero detect monsters for a while, and shows
     /// itself by the first one on the level; the others look once.
     // C: potion.c peffect_monster_detection
-    pub(super) fn peffect_monster_detection(
+    pub(crate) fn peffect_monster_detection(
         &mut self,
         otmp: &ItemRecord,
         events: &mut Vec<GameEvent>,
     ) -> Quaffed {
         if otmp.buc != Buc::Blessed {
-            // not modelled: `monster_detect` (detect.c) of a monster (M7)
-            let line = Messages::you_feel_threatened(self.hallucination(), self.locale);
-            self.strange_feeling(otmp, line, events);
-            return Quaffed::Unknown;
+            let detected = self.monster_detect(Some(otmp), None, events);
+            return self.detected_by_drinking(otmp, detected, events);
         }
         let already = self.detect_monsters();
         // after a while, repeated uses become less effective
@@ -50,11 +49,15 @@ impl SimulationWorld {
         });
         // if swallowed or underwater, fall through to uncursed case
         if self.plight.uswallow || self.plight.uinwater {
-            // C monster_detect: the engulfer is there; its map is display
-            say(events, Messages::sense_presence_of_monsters(self.locale));
-            self.exercise(Attr::Wis, true, events);
-        } else if !someone {
-            say(events, Messages::you_feel_lonely(self.locale));
+            let detected = self.monster_detect(Some(otmp), None, events);
+            if self.detected_by_drinking(otmp, detected, events) == Quaffed::Unknown {
+                return Quaffed::Unknown; // C returns 1: no more than its line
+            }
+        } else {
+            self.see_monsters(events);
+            if !someone {
+                say(events, Messages::you_feel_lonely(self.locale));
+            }
         }
         match (already, someone) {
             (true, _) => Quaffed::Nothing,
@@ -154,82 +157,36 @@ impl SimulationWorld {
         }
     }
 
-    /// Object detection: a blessed potion shows the hero every object of the
-    /// level and of the pack, itself too, before it finds one or none.
+    /// Object detection, by the potion or the spell.
     // C: potion.c peffect_object_detection
-    pub(super) fn peffect_object_detection(
+    pub(crate) fn peffect_object_detection(
         &mut self,
         otmp: &ItemRecord,
         events: &mut Vec<GameEvent>,
     ) -> Quaffed {
         let mut detector = otmp.clone();
-        if otmp.buc == Buc::Blessed {
-            self.observe_all_objects(&mut detector);
-        }
-        // not modelled: `object_detect` (detect.c) of an object (M7)
-        self.strange_feeling(&detector, Messages::you_feel_a_lack(self.locale), events);
-        Quaffed::Unknown
+        let detected = self.object_detect(Some(&mut detector), None, events);
+        self.detected_by_drinking(&detector, detected, events)
     }
 
-    /// The `do_dknown` loops of `object_detect`: the pack, the floor, then
-    /// what the monsters carry. The engine has used `detector` up already; in
-    /// C it is still in the pack, at its letter.
-    // C: part of `object_detect` (detect.c)
-    fn observe_all_objects(&mut self, detector: &mut ItemRecord) {
-        let rank = |item: &ItemRecord| inv_rank(item.obj.invlet);
-        let pack = self.invent();
-        let before = |id: &ItemId| rank(&self.arena.items[*id]) < rank(detector);
-        let (before, after) = pack.split_at(pack.partition_point(before));
-        for obj in before {
-            self.observe_recursively(*obj);
-        }
-        self.observe_used(detector);
-        for obj in after {
-            self.observe_recursively(*obj);
-        }
-        for obj in self.floor_chain() {
-            self.observe_recursively(obj);
-        }
-        for (obj, _) in self.buriedobjlist() {
-            self.observe_recursively(obj);
-        }
-        for mon in self.fmon() {
-            if self.arena.actors[mon].is_dead {
-                continue;
+    /// The potion that found nothing says so, `strange_feeling`; one that
+    /// found something exercises her wisdom.
+    // C: part of potion.c peffect_monster_detection, peffect_object_detection
+    fn detected_by_drinking(
+        &mut self,
+        otmp: &ItemRecord,
+        detected: Detected,
+        events: &mut Vec<GameEvent>,
+    ) -> Quaffed {
+        match detected {
+            Detected::Something { .. } => {
+                self.exercise(Attr::Wis, true, events);
+                Quaffed::Shown
             }
-            for obj in chain(&self.arena.items, &ItemLocation::CarriedBy(mon)) {
-                self.observe_recursively(obj);
+            Detected::Nothing(line) | Detected::NothingPlain(line) => {
+                self.strange_feeling(otmp, &line, events);
+                Quaffed::Unknown
             }
         }
-    }
-
-    /// C `observe_object` of an object the engine has used up already.
-    // C: o_init.c observe_object
-    fn observe_used(&mut self, obj: &mut ItemRecord) {
-        if self.hallucination() {
-            return;
-        }
-        obj.obj.dknown = true;
-        if let Some(otyp) = self.kind_of(obj) {
-            self.discover_object(otyp, false, true, false);
-        }
-    }
-
-    /// `obj` is seen, and what is in it.
-    // C: detect.c observe_recursively
-    fn observe_recursively(&mut self, obj: ItemId) {
-        self.observe_object(obj);
-        for inside in self.arena.items_in_container(obj) {
-            self.observe_recursively(inside);
-        }
-    }
-
-    /// C `fobj`: the level's objects, the newest first.
-    fn floor_chain(&self) -> Vec<ItemId> {
-        let floor = self.arena.items.iter();
-        let floor = floor.filter(|(_, item)| matches!(item.location, ItemLocation::Floor(_)));
-        let mut ids: Vec<_> = floor.map(|(id, item)| (item.link, id)).collect();
-        ids.sort_by_key(|(link, _)| std::cmp::Reverse(*link));
-        ids.into_iter().map(|(_, id)| id).collect()
     }
 }

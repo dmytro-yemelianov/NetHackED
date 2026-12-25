@@ -3,35 +3,43 @@
 use std::sync::Arc;
 
 use nethacked_arena::ItemId;
+use nethacked_core::conducts::record_read;
 use nethacked_data::artifacts::{artifact_marks, artifact_role_matches, ArtifactDef};
 use nethacked_data::{item_skill_id, race_hostile, WornMask};
-use nethacked_types::{Alignment, ItemClass, SkillLevel};
+use nethacked_types::{Alignment, ItemClass, SkillLevel, ONAME_VIA_NAMING};
 
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
-/// C `ONAME_WISH`: made by a wish.
-// C: hack.h
-pub(crate) const ONAME_WISH: u32 = 0x0004;
-/// C `ONAME_RANDOM`: made at random, the default origin.
-// C: hack.h
-pub(crate) const ONAME_RANDOM: u32 = 0x0080;
-/// C `ONAME_KNOW_ARTI`: she knows that it is in the game.
-// C: hack.h
-pub(crate) const ONAME_KNOW_ARTI: u32 = 0x0100;
+mod glow;
+mod hit;
+mod intrinsic;
+mod invoke;
+mod magicbane;
+mod power;
+mod power_uses;
+mod speak;
+mod touch;
+pub(crate) use power::dragon_armor_defends;
 
 impl SimulationWorld {
     /// C `exist_artifact(otyp, artiname(art))`: the artifact is in the game.
     // C: artifact.c exist_artifact
     pub(crate) fn exist_artifact(&mut self, art: &str) -> bool {
         self.register_existing_artifacts();
-        self.arena.artifact_history.contains(art)
+        self.arena.artiexist.contains(art)
     }
 
     /// C `oname(obj, artiname(art), ...)`: the object becomes the artifact,
     /// unless it is one or the artifact is in the game already.
     // C: do_name.c oname
-    pub(crate) fn oname_artifact(&mut self, obj: ItemId, art: &str, events: &mut Vec<GameEvent>) {
+    pub(crate) fn oname_artifact(
+        &mut self,
+        obj: ItemId,
+        art: &str,
+        flags: u32,
+        events: &mut Vec<GameEvent>,
+    ) {
         if self.arena.items[obj].artifact_id.is_some() || self.exist_artifact(art) {
             return;
         }
@@ -39,20 +47,49 @@ impl SimulationWorld {
         let Some(a) = rules.artifacts.iter().find(|a| a.id == art) else {
             return;
         };
-        let history = &mut self.arena.artifact_history;
-        rules.christen_artifact(&mut self.arena.items[obj], a, history);
+        // C's oname changes neither the enchantment nor the erosion, as
+        // mk_artifact does
+        let (item, history) = (&mut self.arena.items[obj], &mut self.arena.artiexist);
+        let kept = (item.enchantment, item.erosion);
+        rules.christen_artifact(item, a, history);
+        history.origin(art, flags);
+        (item.enchantment, item.erosion) = kept;
         // can't dual-wield with artifact as secondary weapon
         if self.uswapwep() == Some(obj) {
             self.untwoweapon(events);
         }
         // activate warning if you've just named your weapon "Sting"
         if self.uwep() == Some(obj) {
-            let mut worn = self.worn_parts();
-            worn.set_artifact_intrinsic(obj, true, WornMask::W_WEP);
+            self.set_artifact_intrinsic(obj, true, WornMask::W_WEP, events);
         }
         // if obj is owned by a shop, increase your bill
         if self.arena.items[obj].obj.unpaid {
             self.alter_cost(obj, 0);
+        }
+        // violate illiteracy conduct since successfully wrote arti-name
+        if flags & ONAME_VIA_NAMING != 0 {
+            record_read(&mut self.conducts);
+        }
+    }
+
+    /// C `artiname(artinum)`: the artifact's name, "The Heart of Ahriman".
+    // C: artifact.c artiname
+    pub(crate) fn artiname(&self, a: &ArtifactDef) -> String {
+        let def = self.ruleset.item_by_id(a.item);
+        def.map_or(String::new(), |def| def.name.clone())
+    }
+
+    /// C `find_artifact(otmp)`: she has come by the artifact, or seen it.
+    // not modelled: the livelog, "found Excalibur on the floor" (M8)
+    // C: artifact.c find_artifact, found_artifact
+    pub(crate) fn find_artifact(&mut self, otmp: ItemId) {
+        let art = self
+            .arena
+            .items
+            .get(otmp)
+            .and_then(|o| o.artifact_id.clone());
+        if let Some(art) = art.filter(|art| self.exist_artifact(art)) {
+            self.arena.artiexist.found(&art);
         }
     }
 
@@ -76,7 +113,7 @@ impl SimulationWorld {
         let art = &rules.artifacts[m];
         let id = self.mksobj(art.base, true, false);
         let spe = self.arena.items[id].enchantment;
-        let (item, history) = (&mut self.arena.items[id], &mut self.arena.artifact_history);
+        let (item, history) = (&mut self.arena.items[id], &mut self.arena.artiexist);
         rules.christen_artifact(item, art, history); // no erosion, oname, gen_spe
         item.obj.oeroded2 = 0;
         if !adjust_spe {
@@ -95,19 +132,18 @@ impl SimulationWorld {
         max_giftvalue: u8,
     ) -> Vec<usize> {
         self.register_existing_artifacts();
-        let role = self.role_name.clone();
+        let role = self.role_name();
         let (mut eligible, mut fallback) = (Vec::new(), Vec::new());
         for (m, a) in artilist.iter().enumerate() {
-            let role_if = (a.role.as_deref()).is_some_and(|r| artifact_role_matches(r, &role));
-            if self.arena.artifact_history.contains(&a.id)
+            let role_if = (a.role.as_deref()).is_some_and(|r| artifact_role_matches(r, role));
+            if self.arena.artiexist.contains(&a.id)
                 || a.nogen
                 || (a.gift_value > max_giftvalue && !role_if)
             {
                 continue;
             }
-            let Some((_, align, race)) = artifact_marks(&a.id) else {
-                continue;
-            };
+            let race = artifact_marks(&a.id).and_then(|(_, _, race)| race);
+            let align = self.arti_alignment(a);
             // avoid enemies' equipment
             let hostile = race.and_then(|r| self.ruleset.monster(r)?.m2_race);
             if (align != alignment && align != Alignment::Unaligned)
@@ -149,25 +185,27 @@ impl SimulationWorld {
     }
 
     /// C `artifact_origin(arti, aflags)`: the artifact `arti` is in the game.
-    // not modelled: the flags of how it came, which only the end of the game tells (M8)
     // C: artifact.c artifact_origin
     #[allow(clippy::ptr_arg)] // the signature of its callers' cards
     pub(crate) fn artifact_origin(
         &mut self,
         arti: ItemId,
-        _aflags: u32,
+        aflags: u32,
         _events: &mut Vec<GameEvent>,
     ) {
-        if let Some(art) = self.arena.items[arti].artifact_id.clone() {
-            self.arena.artifact_history.insert(art);
+        if let Some(art) = &self.arena.items[arti].artifact_id {
+            self.arena.artiexist.origin(art, aflags);
         }
     }
 
-    /// C `discover_artifact(m)`.
-    // not modelled: artidisco[], the list of the artifacts she knows, which has no state (M8)
+    /// C `discover_artifact(m)`, `m` the index in the ruleset's artifacts.
     // C: artifact.c discover_artifact
     #[allow(clippy::ptr_arg)] // the signature of its callers' cards
-    pub(crate) fn discover_artifact(&mut self, _m: usize, _events: &mut Vec<GameEvent>) {}
+    pub(crate) fn discover_artifact(&mut self, m: usize, _events: &mut Vec<GameEvent>) {
+        if let Some(a) = self.ruleset.artifacts.get(m) {
+            self.arena.artiexist.discover(&a.id);
+        }
+    }
 
     /// C `permapoisoned(obj)`: Grimtooth is always poisoned.
     // C: artifact.c permapoisoned

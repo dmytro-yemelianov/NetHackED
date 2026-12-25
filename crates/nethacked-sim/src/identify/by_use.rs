@@ -3,10 +3,9 @@
 //! learnscroll`) or drinking a potion (`potion.c dopotion`) teaches.
 
 use nethacked_arena::{ItemId, ItemRecord};
-use nethacked_data::props::intrinsic::{FROMOUTSIDE, INTRINSIC};
 use nethacked_data::{objclass, ItemKindId as K, Prop};
 use nethacked_i18n::Messages;
-use nethacked_types::{Buc, ItemClass};
+use nethacked_types::ItemClass;
 
 use super::by_quaff::Quaffed;
 use crate::actions::equipment::resolve_item_def;
@@ -17,7 +16,7 @@ use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// The C type of a copied object.
-    pub(super) fn kind_of(&self, obj: &ItemRecord) -> Option<K> {
+    pub(crate) fn kind_of(&self, obj: &ItemRecord) -> Option<K> {
         resolve_item_def(obj, &self.ruleset).and_then(|def| def.id)
     }
 
@@ -141,22 +140,21 @@ impl SimulationWorld {
         }
     }
 
-    /// An unknown scroll of genocide says what it is. Returns C's `gk.known`.
-    // C: read.c seffect_genocide
-    pub(crate) fn genocide_scroll_shown(&self, events: &mut Vec<GameEvent>) -> bool {
-        if !self.oc_name_known(K::SCR_GENOCIDE) {
-            say(events, Messages::found_a_scroll_of_genocide(self.locale));
-        }
-        true
-    }
-
     /// `peffects`, then what drinking the potion teaches. `otmp` is a copy:
-    /// the engine uses the potion up first.
+    /// the engine uses the potion up first. `fromsink` is C's
+    /// `otmp->fromsink`.
     // C: potion.c dopotion
-    pub(crate) fn dopotion(&mut self, otmp: &ItemRecord, events: &mut Vec<GameEvent>) {
+    pub(crate) fn dopotion(
+        &mut self,
+        otmp: &ItemRecord,
+        fromsink: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
         let otyp = self.kind_of(otmp);
         // a type of the ruleset's own has no effect
-        let quaffed = otyp.map_or(Quaffed::Nothing, |otyp| self.peffects(otyp, otmp, events));
+        let quaffed = otyp.map_or(Quaffed::Nothing, |otyp| {
+            self.peffects(otyp, otmp, fromsink, events)
+        });
         if quaffed == Quaffed::Asked || self.ending.game.is_some() {
             return; // the answer goes on; C: done() does not come back
         }
@@ -180,36 +178,13 @@ impl SimulationWorld {
         }
     }
 
-    /// The effect of a potion, and what it shows.
-    // C: potion.c peffects
-    fn peffects(&mut self, otyp: K, otmp: &ItemRecord, events: &mut Vec<GameEvent>) -> Quaffed {
-        let cursed = otmp.buc == Buc::Cursed;
-        if otyp == K::POT_SPEED {
-            self.peffect_speed(otmp.buc, true, events);
-            return Quaffed::Shown;
-        }
-        if otyp == K::POT_POLYMORPH {
-            self.peffect_polymorph(otmp, events);
-            return Quaffed::Shown;
-        }
-        if otyp == K::POT_GAIN_ABILITY && !cursed && self.fixed_abil() {
-            return Quaffed::Nothing;
-        }
-        if !self.quaff_attribute_potion(otmp, events) {
-            return self.peffects_unseen(otyp, otmp, events);
-        }
-        match otyp {
-            K::POT_RESTORE_ABILITY => Quaffed::Unknown,
-            K::POT_GAIN_ABILITY | K::POT_GAIN_LEVEL if cursed => Quaffed::Unknown,
-            _ => Quaffed::Shown,
-        }
-    }
-
     /// `peffects` of the false book of a spell, whose effect is a potion's.
     // C: potion.c peffects
     pub(crate) fn peffects_of_spell(&mut self, otmp: &ItemRecord, events: &mut Vec<GameEvent>) {
         match self.kind_of(otmp) {
-            Some(K::SPE_HASTE_SELF) => self.peffect_speed(otmp.buc, false, events),
+            Some(K::SPE_HASTE_SELF) => {
+                self.peffect_speed(false, otmp, events);
+            }
             Some(K::SPE_RESTORE_ABILITY) => self.peffect_restore_ability(otmp.buc, false, events),
             Some(K::SPE_INVISIBILITY) => {
                 self.peffect_invisibility(otmp, events);
@@ -224,25 +199,6 @@ impl SimulationWorld {
                 self.peffect_object_detection(otmp, events);
             }
             _ => {}
-        }
-    }
-
-    /// A potion of speed: fast for a while, and a little faster for good
-    /// unless it is cursed; the spell (not `is_speed`) for a while only.
-    // C: potion.c peffect_speed
-    fn peffect_speed(&mut self, buc: Buc, is_speed: bool, events: &mut Vec<GameEvent>) {
-        // not modelled: Wounded_legs, the potion heals them instead (M7)
-        let bcsign = match buc {
-            Buc::Blessed => 1,
-            Buc::Uncursed => 0,
-            Buc::Cursed => -1,
-        };
-        let duration = self.rn1(10, 100 + 60 * bcsign);
-        self.speed_up(duration, events);
-        let intrinsic = self.uprop(Prop::Fast).intrinsic & INTRINSIC != 0;
-        if is_speed && buc != Buc::Cursed && !intrinsic {
-            say(events, Messages::quickness_feels_natural(self.locale));
-            self.set_intrinsic(Prop::Fast, FROMOUTSIDE);
         }
     }
 

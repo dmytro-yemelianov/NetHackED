@@ -1,0 +1,19 @@
+; po-create-many-3: the scroll that makes several
+@turns
+@magic
+@nowizard
+@want @seffect_create_monster read\.c:1616\b
+@retry 40
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

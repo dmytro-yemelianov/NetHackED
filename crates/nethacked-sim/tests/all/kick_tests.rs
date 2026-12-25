@@ -349,38 +349,6 @@ fn whole(names: &[&str]) {
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
-fn tree(w: &mut SimulationWorld, looted: bool, swarm: bool) {
-    w.level.set_tile(EAST, Tile::Tree { looted, swarm });
-}
-
-// C: dokick.c kick_nondoor
-#[test]
-fn a_tree_gives_its_fruit_once() {
-    let fell = |_: &SimulationWorld, said: &[String]| has(said, "from the tree!");
-    let (mut w, _) = some_kick(|w| tree(w, false, true), fell);
-    let is = |w: &SimulationWorld| w.level.get_tile(EAST).clone();
-    let bare = Tile::Tree {
-        looted: true,
-        swarm: true,
-    };
-    assert_eq!(is(&w), bare);
-    let fruit = [K::APPLE, K::ORANGE, K::PEAR, K::BANANA, K::EUCALYPTUS_LEAF];
-    let lies: u32 = w
-        .arena
-        .items
-        .values()
-        .filter(|i| {
-            let kind = w.otyp_of(i);
-            matches!(i.location, ItemLocation::Floor(_)) && kind.is_some_and(|k| fruit.contains(&k))
-        })
-        .map(|i| i.quantity)
-        .sum();
-    assert!((2..=8).contains(&lies), "{lies}");
-    for _ in 0..20 {
-        assert!(!has(&kick(&mut w, EAST), "from the tree!"));
-    }
-}
-
 /// The stone of an arboreal level is a tree too.
 // C: rm.h IS_TREE
 #[test]

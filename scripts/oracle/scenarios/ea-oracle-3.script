@@ -1,0 +1,15 @@
+; ea-oracle-3: she hears how the Oracle says it
+@turns
+@magic
+@want casually
+@retry 30
+yn-default n
+setup
+probe
+log on
+key #
+ext chat
+yn l
+yn y
+log off
+probe

@@ -23,7 +23,7 @@ use crate::world::{maybe_half_phys, say, SimulationWorld};
 type Opened = (Option<String>, Option<&'static str>);
 
 /// `lev->doormask = D_NODOOR` of a new doorway.
-const DOORWAY: Tile = Tile::Door {
+pub(super) const DOORWAY: Tile = Tile::Door {
     state: DoorState::NoDoor,
     trapped: false,
 };
@@ -31,7 +31,7 @@ const DOORWAY: Tile = Tile::Door {
 impl SimulationWorld {
     /// C `on_level(&digging.level, &u.uz)`'s right side, as the engine keeps
     /// it.
-    pub(super) fn dig_level(&self) -> (i16, i16) {
+    pub(crate) fn dig_level(&self) -> (i16, i16) {
         (self.current_branch as i16, self.depth as i16)
     }
 
@@ -422,7 +422,7 @@ impl SimulationWorld {
         if self.rn2(5) == 0 {
             self.rnd_treefruit_at(at);
         }
-        if self.hero_race == RaceId::Elf || self.role_named("Ranger") {
+        if self.hero_race == RaceId::Elf || self.role_is(nethacked_data::RoleId::Ranger) {
             self.adjalign_now(-1);
         }
     }

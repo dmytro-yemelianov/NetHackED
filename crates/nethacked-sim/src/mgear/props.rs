@@ -1,7 +1,7 @@
 //! The properties a monster's gear or a spell gives it (C worn.c).
 
 use nethacked_arena::{ActorId, ItemId, MSpeed};
-use nethacked_data::{ItemKindId as K, Prop, WornMask};
+use nethacked_data::{ItemKindId as K, Prop};
 use nethacked_i18n::Messages;
 
 use crate::events::GameEvent;
@@ -199,28 +199,6 @@ impl SimulationWorld {
             otmp != obj
                 && self.arena.items[otmp].obj.owornmask != 0
                 && (self.oc_oprop(otmp) == Some(which) || self.altprop(otmp) == Some(which))
-        })
-    }
-
-    /// C `Resists_Elem(mon, propindx)` of a monster: `prop` is one of the
-    /// eight resistances that have a `MR_*` bit.
-    // C: mondata.c Resists_Elem
-    pub fn mon_resists_elem(&self, mon: ActorId, prop: Prop) -> bool {
-        let m = &self.arena.actors[mon];
-        let data = self.ruleset.monster_for_actor(m);
-        // C: mon_resistancebits(mon)
-        let bits = data.map_or(0, |d| d.resists.0) | m.mon.mextrinsics.0 | m.mon.mintrinsics.0;
-        if bits & res_to_mr(prop) != 0 {
-            return true;
-        }
-        // not modelled: defends and defends_when_carried, what an artifact
-        // gives its bearer (M7)
-        let slotmask = WornMask::W_ARMOR | WornMask::W_ACCESSORY | WornMask::W_WEP;
-        self.minvent(mon).into_iter().any(|o| {
-            let worn = self.arena.items[o].obj.owornmask;
-            let smock = worn & WornMask::W_ARMC.bits() != 0 && self.altprop(o).is_some();
-            (worn & slotmask.bits() != 0 && self.oc_oprop(o) == Some(prop))
-                || (smock && matches!(prop, Prop::PoisonRes | Prop::AcidRes))
         })
     }
 }

@@ -5,12 +5,13 @@
 
 use nethacked_arena::ActorId;
 use nethacked_core::HungerState;
+use nethacked_data::role_tables::race_stats;
 use nethacked_i18n::grammar::s_suffix;
 use nethacked_i18n::monnam::{
     x_monnam, Article, SUPPRESS_HALLUCINATION, SUPPRESS_INVISIBLE, SUPPRESS_IT, SUPPRESS_NAME,
     SUPPRESS_SADDLE,
 };
-use nethacked_i18n::{Messages, PrayerLine};
+use nethacked_i18n::{MealLine, Messages, PrayerLine, QuaffLine};
 use nethacked_types::Locale;
 use serde::{Deserialize, Serialize};
 
@@ -43,8 +44,27 @@ pub enum NoMoveMsg {
     PullFree,
     /// trap.c trapeffect_landmine: "The explosion awakens you!"
     ExplosionAwakens,
+    /// potion.c peffect_booze: "You awake with a headache."
+    AwakeWithHeadache,
     /// pray.c dopray: "You finish your prayer."
     FinishPrayer,
+    /// eat.c rottenfood: "You are conscious again."
+    ConsciousAgain,
+    /// eat.c lesshungry: "You're finally finished."
+    FinallyFinished,
+    /// eat.c eatmupdate, the hallucination over: "You now prefer mimicking
+    /// yourself."
+    PreferYourself,
+    /// eat.c eatmupdate, the hallucination begun: "Your rind escaped intact."
+    RindIntact,
+    /// eat.c cpostfx's `ge.eatmbuf`, the end of mimicking: "You now prefer
+    /// mimicking %s again." with the form's name, or the race's when `form`
+    /// is none; `orange` when she hallucinated, so mimics an orange and not
+    /// a pile of gold.
+    PreferMimic {
+        form: Option<nethacked_data::MonsterSpeciesId>,
+        orange: bool,
+    },
 }
 
 /// What C's one `ga.afternmv` runs when the helplessness ends, beside the
@@ -69,13 +89,20 @@ impl NoMoveMsg {
             NoMoveMsg::Survived => Messages::survived_attempt(locale),
             NoMoveMsg::RegainConsciousness => Messages::regain_consciousness(locale),
             NoMoveMsg::Silent | NoMoveMsg::FinishTakingOff => "",
+            // built from its name by `mimic_line`
+            NoMoveMsg::PreferMimic { .. } => "",
             NoMoveMsg::FinishDressing => Messages::finish_dressing(locale),
             NoMoveMsg::CombatAwakens => Messages::combat_awakens(locale),
             NoMoveMsg::Aggravated => Messages::aggravated_jolted(locale),
             NoMoveMsg::RegainComposure => Messages::regain_composure(locale),
             NoMoveMsg::PullFree => Messages::pull_free(locale),
             NoMoveMsg::ExplosionAwakens => Messages::explosion_awakens(locale),
+            NoMoveMsg::AwakeWithHeadache => QuaffLine::AwakeWithHeadache.text(locale),
             NoMoveMsg::FinishPrayer => PrayerLine::FinishPrayer.text(locale),
+            NoMoveMsg::ConsciousAgain => MealLine::ConsciousAgain.text(locale),
+            NoMoveMsg::FinallyFinished => Messages::finally_finished(locale),
+            NoMoveMsg::PreferYourself => MealLine::PreferYourself.text(locale),
+            NoMoveMsg::RindIntact => MealLine::RindIntact.text(locale),
         }
     }
 }
@@ -125,6 +152,8 @@ pub enum MultiReason {
     TippingAContainer,
     /// hack.c domove_core, the ball coming after her.
     DraggingAnIronBall,
+    /// artifact.c Mb_hit.
+    ScaredStiff,
     /// dothrow.c hurtle.
     MovingThroughTheAir,
     /// apply.c jump.
@@ -141,12 +170,24 @@ pub enum MultiReason {
     HidingFromThunderstorm,
     /// apply.c use_mirror, a floating eye's form.
     GazingIntoAMirror,
+    /// detect.c use_crystal_ball, hallucinating.
+    GazingIntoAMagicEightBall,
+    /// detect.c use_crystal_ball.
+    GazingIntoACrystalBall,
+    /// potion.c ghost_from_bottle.
+    BeingFrightened,
     /// pray.c dopray.
     Praying,
     /// pray.c sacrifice_your_race.
     TerrifiedOfDemon,
     /// pray.c doturn.
     TurningTheMonsters,
+    /// eat.c rottenfood.
+    RottenFood,
+    /// eat.c cpostfx, a mimic's corpse.
+    PretendingToBeGold,
+    /// eat.c vomit.
+    Vomiting,
     /// uhitm.c dynamic_multi_reason: the text names the monster.
     Dynamic(DynamicReason),
 }
@@ -173,6 +214,7 @@ impl MultiReason {
             MultiReason::OpeningAContainer => "opening a container",
             MultiReason::TippingAContainer => "tipping a container",
             MultiReason::DraggingAnIronBall => "dragging an iron ball",
+            MultiReason::ScaredStiff => "being scared stiff",
             MultiReason::MovingThroughTheAir => "moving through the air",
             MultiReason::JumpingAround => "jumping around",
             MultiReason::GettingStoned => "getting stoned",
@@ -181,7 +223,13 @@ impl MultiReason {
             MultiReason::StuckInAWeb => "stuck in a spider web",
             MultiReason::HidingFromThunderstorm => "hiding from thunderstorm",
             MultiReason::GazingIntoAMirror => "gazing into a mirror",
+            MultiReason::GazingIntoAMagicEightBall => "gazing into a Magic 8-Ball (tm)",
+            MultiReason::GazingIntoACrystalBall => "gazing into a crystal ball",
+            MultiReason::BeingFrightened => "being frightened to death",
             MultiReason::Praying => "praying",
+            MultiReason::RottenFood => "unconscious from rotten food",
+            MultiReason::PretendingToBeGold => "pretending to be a pile of gold",
+            MultiReason::Vomiting => "vomiting",
             MultiReason::Dynamic(why) => &why.text,
         }
     }
@@ -325,7 +373,8 @@ impl SimulationWorld {
             return;
         }
         let wake = self.wake_line();
-        let wake = self.finish_taking_off_line().unwrap_or_else(|| wake.into());
+        let built = self.finish_taking_off_line().or_else(|| self.mimic_line());
+        let wake = built.unwrap_or_else(|| wake.into());
         let helpless = &mut self.hero.afflictions.transient.helpless;
         *helpless -= 1;
         let left = *helpless;
@@ -370,8 +419,8 @@ impl SimulationWorld {
             AfterNmv::Unfaint => self.unfaint(events),
             AfterNmv::HearAgain => self.hear_again(events),
             AfterNmv::PrayerDone => self.prayer_done(events),
-            // not ported: eatmdone and Finish_digestion (M7); neither is set
-            AfterNmv::Eatmdone | AfterNmv::FinishDigestion => {}
+            AfterNmv::Eatmdone => self.eatmdone(),
+            AfterNmv::FinishDigestion => self.finish_digestion(events),
         }
     }
 
@@ -382,6 +431,19 @@ impl SimulationWorld {
         self.hear_again(events);
         self.uhs = self.uhs.max(HungerState::Fainting); // C counts the other way
         self.stop_occupation(events);
+    }
+
+    /// The line of a [`NoMoveMsg::PreferMimic`].
+    // C: eat.c cpostfx
+    pub(crate) fn mimic_line(&self) -> Option<String> {
+        let Some(NoMoveMsg::PreferMimic { form, orange }) = self.moveloop.nomovemsg else {
+            return None;
+        };
+        let name = match form.and_then(|id| self.ruleset.monster_by_id(id)) {
+            Some(def) => def.name.clone(),
+            None => race_stats(self.hero_race).noun.to_string(),
+        };
+        Some(Messages::prefer_mimicking(&name, orange, self.locale))
     }
 
     pub(crate) fn polymorph_name(&self) -> Option<String> {

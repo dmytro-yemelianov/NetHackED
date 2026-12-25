@@ -1,0 +1,26 @@
+; ea-rotten-nothing: rotten food: nothing
+@turns
+@magic
+@want @rottenfood eat\.c:1830\b
+@retry 80
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

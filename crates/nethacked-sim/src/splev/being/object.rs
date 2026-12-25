@@ -119,7 +119,7 @@ impl SimulationWorld {
         }
         self.stack_where_made(otmp, at, events);
         if o.lit {
-            self.light_object(otmp);
+            self.begin_burn(otmp, false, events);
         }
         if o.buried && self.bury_an_obj(otmp, &mut Vec::new()).1 {
             let making = self.making_mut();
@@ -174,7 +174,12 @@ impl SimulationWorld {
             self.set_corpsenm(otmp, o.corpsenm, place);
         }
         if let Some(name) = &o.name {
-            self.oname_level_def(otmp, name);
+            self.oname_as(
+                otmp,
+                name,
+                nethacked_types::ONAME_LEVEL_DEF,
+                &mut Vec::new(),
+            );
             // not modelled: novelidx, which of the novels a novel is (M8)
         }
     }
@@ -235,7 +240,7 @@ impl SimulationWorld {
             self.obj_extract_self(otmp);
             // C: artifact_exists(otmp, name, FALSE): the artifact can be made again
             if let Some(artifact) = self.arena.items[otmp].artifact_id.take() {
-                self.arena.artifact_history.remove(&artifact);
+                self.arena.artiexist.remove(&artifact);
             }
             self.obfree(otmp);
             return Held::Gone;
@@ -281,30 +286,6 @@ impl SimulationWorld {
             if lying != otmp && self.merged(otmp, lying, events) {
                 break;
             }
-        }
-    }
-
-    /// C `begin_burn(otmp, FALSE)`: a lamp without oil stays dark.
-    // C: part of begin_burn (timeout.c)
-    fn light_object(&mut self, otmp: ItemId) {
-        if self.artifact_light(otmp) {
-            return self.begin_artifact_light(otmp);
-        }
-        let magic = self.otyp(otmp) == Some(K::MAGIC_LAMP);
-        let burns = matches!(
-            self.otyp(otmp),
-            Some(
-                K::POT_OIL
-                    | K::BRASS_LANTERN
-                    | K::OIL_LAMP
-                    | K::CANDELABRUM_OF_INVOCATION
-                    | K::WAX_CANDLE
-                    | K::TALLOW_CANDLE
-            )
-        );
-        if magic || (burns && self.arena.items[otmp].obj.age != 0) {
-            // not modelled: the timer BURN_OBJECT, the age it takes and new_light_source (M7)
-            self.arena.items[otmp].obj.lamplit = true;
         }
     }
 }

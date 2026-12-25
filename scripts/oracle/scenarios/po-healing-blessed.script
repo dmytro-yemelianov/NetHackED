@@ -1,0 +1,19 @@
+; po-healing-blessed: she drinks a blessed potion of healing
+@turns
+@magic
+@want @peffect_healing potion\.c:1122\b
+yn-default n
+setup
+set sick 40
+set blind 50
+identify
+probe
+log on
+key q
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

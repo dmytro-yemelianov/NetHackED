@@ -2,7 +2,7 @@
 //! go; else the night, good or bad by her charisma and intelligence, the
 //! fee, and the seducer leaves.
 
-use nethacked_arena::ActorId;
+use nethacked_arena::{ActorId, ActorSex};
 use nethacked_core::alignlim;
 use nethacked_data::MonsterSpeciesId as M;
 use nethacked_i18n::monnam::{monnam_cap, noit_mon_nam, noit_monnam_cap, pronoun_gender};
@@ -33,10 +33,19 @@ impl SimulationWorld {
             .iter()
             .any(|u| self.undress_piece(*u).is_some());
         if dressed {
-            // not modelled: ld(), February 29, whose glove joke a female
-            // seducer makes with `u_carried_gloves` and `observe_object`
-            // (the wall clock, M7): always "I wish"
-            if !self.deaf() {
+            let female = self.arena.actors[mon].sex == Some(ActorSex::Female);
+            if !self.deaf() && self.leap_day() && female {
+                // have her call your gloves by their correct name, possibly
+                // revealing them to you
+                let gloves = self.u_carried_gloves().map(|g| {
+                    self.observe_object(g);
+                    self.yname_observe(g)
+                });
+                say(
+                    events,
+                    &Messages::you_owe_me(gloves.as_deref(), self.locale),
+                );
+            } else if !self.deaf() {
                 say(
                     events,
                     &Messages::such_a_pity(self.hero_female(), self.locale),

@@ -165,7 +165,7 @@ fn pack_added_monsters_spawn_in_ordinary_rooms_with_generation_filters() {
             ));
         }
         for (name, frequency, difficulty, flags) in [
-            ("dire jackal", 7, 2, "[]"),
+            ("dire jackal", 7, 2, "[\"geno\"]"),
             ("silent jackal", 0, 2, "[]"),
             ("forbidden jackal", 7, 2, "[\"nogen\"]"),
             ("overpowered jackal", 7, 99, "[]"),
@@ -233,13 +233,16 @@ gen_flags = {flags}
                 }
                 match exclusion {
                     "species" => {
-                        world
-                            .genocide_registry
-                            .genocided_species
-                            .insert("dire jackal".into());
+                        world.genocide_by_name("dire jackal");
                     }
                     "class" => {
-                        world.genocide_registry.genocided_classes.insert('d');
+                        let dogs = rules
+                            .monsters
+                            .iter()
+                            .filter(|d| d.glyph == 'd' && d.gen_flags.iter().any(|f| f == "geno"));
+                        for dog in dogs {
+                            world.genocide_by_name(&dog.name);
+                        }
                     }
                     _ => {}
                 }
@@ -252,6 +255,8 @@ gen_flags = {flags}
                     .iter()
                     .filter(|(id, _)| *id != world.player_id)
                     .map(|(_, actor)| actor)
+                    // C's mk_trap_statue makes a model of the statue and lets it go (mongone)
+                    .filter(|a| !a.is_dead)
                     // C's shkinit, priestini and mkshobj_at ask for these: no frequency chooses them
                     .filter(|a| {
                         !["shopkeeper", "aligned cleric"].contains(&a.name.as_str())

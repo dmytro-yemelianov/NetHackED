@@ -37,7 +37,7 @@ impl SimulationWorld {
         if moves_bc {
             self.move_bc_in_place(true, events);
         }
-        let gremlins = self.litroom_area(on, obj, blessed_effect);
+        let gremlins = self.litroom_area(on, obj, blessed_effect, events);
         if moves_bc {
             self.vision_recalc();
             self.move_bc_in_place(false, events);
@@ -96,7 +96,6 @@ impl SimulationWorld {
     }
 
     /// `litroom` that darkens: what the hero carries, and what she sees of it.
-    // not modelled: snuff_lit of the lamps and candles she carries (M7b)
     // C: part of read.c litroom
     fn lights_go_out(&mut self, events: &mut Vec<GameEvent>) {
         let mut still_lit = false;
@@ -104,6 +103,8 @@ impl SimulationWorld {
             if self.arena.items[otmp].obj.lamplit {
                 if self.artifact_light(otmp) {
                     self.impact_arti_light(otmp, true, !self.blind(), events);
+                } else {
+                    self.snuff_lit(otmp, events);
                 }
                 still_lit |= (self.arena.items.get(otmp)).is_some_and(|item| item.obj.lamplit);
             }
@@ -120,7 +121,13 @@ impl SimulationWorld {
 
     /// The area of `litroom`, lit or dark; the gremlins that the light met.
     // C: part of read.c litroom
-    fn litroom_area(&mut self, on: bool, obj: Option<ItemId>, blessed: bool) -> Vec<ActorId> {
+    fn litroom_area(
+        &mut self,
+        on: bool,
+        obj: Option<ItemId>,
+        blessed: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> Vec<ActorId> {
         let here = self.hero_coord();
         let area: Vec<Coord> = if self.is_rogue_level() {
             // must light the entire room; hallways remain dark
@@ -132,28 +139,35 @@ impl SimulationWorld {
             let r = room.rect;
             let square = |x| (r.y1 - 1..=r.y2 + 1).map(move |y| Coord::new_unchecked(x, y));
             (r.x1 - 1..=r.x2 + 1).flat_map(square).collect()
-        } else if self.is_art(obj, "Sunsword") {
+        } else if self.is_art(obj, "ART_SUNSWORD") {
             vec![here]
         } else {
             self.do_clear_area(here, if blessed { 9 } else { 5 })
         };
         let mut gremlins = Vec::new();
         for at in area {
-            self.set_lit(at, on, &mut gremlins);
+            self.set_lit(at, on, &mut gremlins, events);
         }
         gremlins
     }
 
     /// C `set_lit(x, y, val)`.
-    // not modelled: snuff_light_source of what burns on the floor (M7b)
     // C: read.c set_lit
-    fn set_lit(&mut self, at: Coord, on: bool, gremlins: &mut Vec<ActorId>) {
+    fn set_lit(
+        &mut self,
+        at: Coord,
+        on: bool,
+        gremlins: &mut Vec<ActorId>,
+        events: &mut Vec<GameEvent>,
+    ) {
         self.level.set_lit(at, on);
         if on {
             let gremlin = self
                 .m_at(at)
                 .filter(|m| self.monsndx(*m) == self.species_index(M::GREMLIN));
             gremlins.extend(gremlin);
+        } else {
+            self.snuff_light_source(at, events);
         }
     }
 

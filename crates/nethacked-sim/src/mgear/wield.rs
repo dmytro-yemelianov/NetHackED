@@ -44,7 +44,7 @@ impl SimulationWorld {
     // C: weapon.c setmnotwielded
     pub fn setmnotwielded(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) {
         if self.artifact_light(obj) && self.arena.items[obj].obj.lamplit {
-            self.end_artifact_light(obj);
+            self.end_burn(obj, false);
             if self.canseemon(&self.arena.actors[mon]) {
                 let name = self.xname_observe(obj);
                 let plural = self.is_plural(obj);
@@ -220,7 +220,7 @@ impl SimulationWorld {
             self.mon_wields(mon, obj, exclaim, events);
         }
         if self.artifact_light(obj) && !self.arena.items[obj].obj.lamplit {
-            self.begin_artifact_light(obj);
+            self.begin_burn(obj, false, events);
             self.mon_weapon_shines(mon, obj, events);
         }
         self.arena.items[obj].obj.owornmask = WornMask::W_WEP.bits();

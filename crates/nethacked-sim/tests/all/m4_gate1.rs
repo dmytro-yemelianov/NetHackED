@@ -158,19 +158,16 @@ fn the_steps_of_a_startup_trace_run_in_one_world_in_order() {
         // step 4, u_init_inventory_attrs: the kit from C's draws, in this
         // world, with the numbers C gave it
         w.ident = step_ident(&t, "u_init_inventory_attrs");
-        let kit = step_draws(&t, "u_init_inventory_attrs");
-        w.attach_tape(kit.clone());
+        w.attach_tape(step_draws(&t, "u_init_inventory_attrs"));
         w.u_init_inventory_attrs();
-        // what is left is C's vary_init_attr, which the engine has not
-        let left = kit[kit.len() - w.tape_left()..].to_vec();
-        let vary = |d: &&Draw| d.site.starts_with("vary_init_attr ");
-        assert_eq!(left.iter().filter(vary).count(), left.len(), "{name}");
+        assert_eq!(w.tape_left(), 0, "{name}: C draws Rust did not make");
         assert_eq!(
             w.ident,
             step_ident(&t, "u_init_skills_discoveries"),
             "{name}"
         );
 
+        w.u_init_skills_discoveries();
         // step 5, u_init_skills_discoveries: what the hero knows, the types
         // of the trace one by one, and the pack
         for p in oracle::probes(&t) {

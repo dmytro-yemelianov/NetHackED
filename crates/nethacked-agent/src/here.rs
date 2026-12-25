@@ -17,7 +17,7 @@ use nethacked_types::{Alignment, Coord, DoorState, Tile};
 
 use crate::command::Plan;
 use crate::ending::game_over;
-use crate::look::{floor_names, self_lookat, trap_lookat};
+use crate::look::{floor_names, self_lookat};
 use crate::messages::step_messages;
 use crate::session::AgentSession;
 
@@ -108,7 +108,7 @@ fn look_here(
     let loc = w.locale;
     let blind = hero_blind(w);
     let skip_objects = obj_cnt >= PILE_LIMIT;
-    let trap = trap_lookat(w, here);
+    let trap = w.trap_lookat(here);
     let mut lines = Vec::new();
     if !skip_objects && !trap.is_empty() {
         lines.push(Messages::there_is_here(&trap, loc));
@@ -294,7 +294,7 @@ fn dfeature_at(w: &SimulationWorld, c: Coord) -> Option<String> {
 
 /// C `dfeature_at` of an altar, with `a_gname`.
 fn altar_to(w: &SimulationWorld, c: Coord, align: Alignment, high: bool) -> String {
-    let god = match (align, w.role_id) {
+    let god = match (align, w.pantheon_role()) {
         (Alignment::Unaligned, _) => "Moloch".to_string(),
         (_, Some(role)) => get_patron_deity(role, align).name,
         // A save that lost its role: the farlook name.

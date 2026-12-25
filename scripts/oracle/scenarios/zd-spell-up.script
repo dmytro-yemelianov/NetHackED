@@ -1,0 +1,24 @@
+; zd-spell-up: the spell of dig upward
+@turns
+@magic
+@role Wizard
+@race human
+@gender male
+@align neutral
+@want @zap_dig dig\.c:1596\b
+@retry 3
+yn-default n
+setup
+set forget 1
+set spell dig 20000
+set int 25
+set skill matter_spells 6
+set level 30
+identify
+probe
+log on
+key Z
+pick a
+yn <
+log off
+probe

@@ -1,0 +1,27 @@
+; lt-candelabrum-short: the candelabrum with few candles burns out
+@turns
+@magic
+@want candelabrum.*(die|flame)
+yn-default n
+setup
+set fuel b 3
+identify
+probe
+log on
+key a
+yn b
+yn y
+key a
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

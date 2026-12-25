@@ -30,6 +30,7 @@ fn naked_as(role: RoleId, gender: Gender) -> SimulationWorld {
     w.arena.actors.retain(|id, _| id == pid);
     w.setworn(None, ALL_WORN);
     w.find_ac();
+    one_hero::dice(&mut w, 11);
     w
 }
 
@@ -402,4 +403,41 @@ fn amulet_strangulation_replays_the_trace() {
     assert_eq!(w.tape_left(), 0, "C draws Rust did not make");
     assert_eq!(lines(&events), oracle::messages(&t));
     assert_eq!(w.killer_text().unwrap(), "killed by strangulation");
+}
+
+/// C `RING_ON_PRIMARY` (you.h:566): a welded one-handed weapon holds the ring of the hero's
+/// own hand alone.
+#[test]
+fn a_left_handed_heros_welded_weapon_holds_her_left_ring() {
+    let mut w = naked();
+    w.hero.uhandedness = nethacked_types::Handedness::Left;
+    let left = carry(&mut w, K::RIN_SEARCHING, Buc::Uncursed);
+    let right = carry(&mut w, K::RIN_STEALTH, Buc::Uncursed);
+    put_on(&mut w, left, Some(RingHand::Left));
+    put_on(&mut w, right, Some(RingHand::Right));
+    let sword = carry(&mut w, K::LONG_SWORD, Buc::Cursed);
+    w.setworn(Some(sword), WornMask::W_WEP);
+    let said = lines(&remove(&mut w, left));
+    assert!(worn(&w, left), "{said:?}");
+    remove(&mut w, right);
+    assert!(!worn(&w, right));
+}
+
+/// C `u_init_role`: every one of the thirteen roles begins a game and can rest in it.
+#[test]
+fn every_role_of_c_begins_a_game() {
+    for role in RoleId::ALL {
+        let gender = role.allowed().genders[0];
+        let mut w = SimulationWorld::new_with_character(
+            5,
+            CharacterConfig {
+                role,
+                gender,
+                alignment: role.allowed().aligns[0],
+                ..CharacterConfig::default()
+            },
+        );
+        assert!(w.arena.items_carried_by(w.player_id).len() > 1, "{role:?}");
+        w.step_player_action(ActionAst::Wait);
+    }
 }

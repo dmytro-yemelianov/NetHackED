@@ -2,6 +2,7 @@
 
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::hides_under;
+use nethacked_data::RoleId;
 use nethacked_i18n::{HiddenUnder, Messages};
 use nethacked_types::Attack;
 
@@ -90,9 +91,11 @@ impl SimulationWorld {
             mhm.damage = mhm.damage.max(1);
         }
         if mhm.damage > 0 {
-            // not modelled: a Cleric's Mitre of Holiness against a monster
-            // that hates blessings (mon_hates_blessings; artifact powers, M7b)
-            if self.half_physical_damage() {
+            // Mitre of Holiness, even if not currently blessed
+            let mitre = self.role_is(RoleId::Priest)
+                && (self.worn.uarmh).is_some_and(|h| self.is_quest_artifact(h))
+                && self.mon_hates_blessings(mon);
+            if self.half_physical_damage() || mitre {
                 mhm.damage = (mhm.damage + 1) / 2;
             }
             if mhm.permdmg {

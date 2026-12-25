@@ -134,7 +134,8 @@ fn stage_places_a_monster_in_each_state() {
 fn the_first_status_line_fits_80_columns_in_ukrainian() {
     for role in ["Valkyrie", "Archaeologist", "Wizard", "Healer", "Tourist"] {
         let mut s = AgentSession::new(5).unwrap();
-        let config = nethacked_agent::parse_character(None, Some(role), None, None, None).unwrap();
+        let config =
+            nethacked_agent::parse_character(1, None, Some(role), None, None, None).unwrap();
         let mut w = SimulationWorld::new_with_character(5, config);
         w.locale = Locale::Uk;
         s.reset(w).unwrap();

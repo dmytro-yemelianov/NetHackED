@@ -1,0 +1,25 @@
+; iv-healing: the Staff heals her wounds
+@turns
+@magic
+@role Healer
+@race human
+@gender male
+@align neutral
+@want (?i)better|healthier|feel
+@retry 3
+yn-default n
+setup
+set artifact a The_Staff_of_Aesculapius
+set hunger 900
+set sick 40
+set blind 100
+identify
+probe
+log on
+key w
+yn a
+key #
+ext invoke
+yn a
+log off
+probe

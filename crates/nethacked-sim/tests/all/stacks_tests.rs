@@ -329,7 +329,7 @@ fn different_buc_age_or_name_does_not_merge() {
         let (a, b) = (of(&mut w, kind, one), of(&mut w, kind, two));
         if kind == K::EGG {
             assert!(w.mergable(a, b), "eggs that will not hatch");
-            w.arena.items[a].obj.hatch_at = 170;
+            set_hatching(&mut w, a);
         }
         assert_eq!(w.mergable(a, b), merges, "{kind:?} {one:?} {two:?}");
     }
@@ -664,4 +664,33 @@ fn water_potion(w: &mut SimulationWorld, buc: nethacked_types::Buc) -> ItemId {
         nethacked_arena::ItemLocation::CarriedBy(w.player_id),
         buc,
     ))
+}
+
+// C: timeout.c run_timers, hatch_egg, burn_object
+#[test]
+fn the_timer_queue_hatches_an_egg_and_burns_a_lamp_out() {
+    let mut w = hero();
+    let egg = carry(&mut w, K::EGG, 1);
+    let species = nethacked_arena::CorpseSpecies::Vanilla("CHICKATRICE".into());
+    w.arena.items[egg].obj.corpsenm = Some(species);
+    let lamp = carry(&mut w, K::OIL_LAMP, 1);
+    set_hatching(&mut w, egg);
+    // lit, with fuel for 10 turns after the timer
+    (w.arena.items[lamp].obj.lamplit, w.arena.items[lamp].obj.age) = (true, 10);
+    let target = nethacked_sim::ObjectTimerTarget::Active(lamp);
+    let kind = nethacked_sim::ObjectTimerKind::BurnObject;
+    w.start_object_timer(target, kind, 1).expect("one timer");
+    w.scheduler.turn += 200;
+    w.step_player_action(ActionAst::Wait);
+    assert!(!w.arena.items.contains_key(egg), "it hatched");
+    let lamp = &w.arena.items[lamp].obj;
+    assert_eq!((lamp.lamplit, lamp.age), (false, 0), "burnt out while away");
+    assert!(w.object_timers.entries().is_empty());
+}
+
+/// Gives the egg a `HATCH_EGG` timer.
+fn set_hatching(w: &mut SimulationWorld, egg: ItemId) {
+    let egg = nethacked_sim::ObjectTimerTarget::Active(egg);
+    let kind = nethacked_sim::ObjectTimerKind::HatchEgg;
+    w.start_object_timer(egg, kind, 170).expect("one timer");
 }

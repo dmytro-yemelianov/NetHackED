@@ -1,0 +1,29 @@
+; ea-wax: a gelatinous cube eats wax candle
+@turns
+@magic
+@want This wax candle is delicious
+@retry 10
+yn-default n
+setup
+key #
+ext polyself
+line gelatinous cube
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

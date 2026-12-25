@@ -1,0 +1,14 @@
+; lt-camera-at-grid-bug: she takes a picture of a grid bug
+@turns
+@magic
+@want (?i)flash|picture|blind|cries
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

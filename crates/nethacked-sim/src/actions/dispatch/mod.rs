@@ -3,6 +3,7 @@
 //! That the family has an arm for it is the test
 //! `every_action_has_an_arm_in_its_family`.
 
+mod items;
 mod magic;
 mod names;
 mod pack;
@@ -46,6 +47,8 @@ impl SimulationWorld {
             | A::Dip { .. } | A::CastAt { .. } | A::CastAsk(_) | A::TurnUndead | A::Jump | A::KnownSpells
             | A::OfferHere | A::EngraveWith { .. }
             | A::BreakWand(_) => self.dispatch_magic(action, u.menu_requested, events),
+            A::Invoke(_) | A::EatHere | A::TinHere | A::Terrain
+            | A::ListGenocided => self.dispatch_items(action, u.menu_requested, events),
         }
     }
 }

@@ -1,0 +1,12 @@
+; r-start-monk: a new Monk
+@turns
+@magic
+@role Monk
+@race human
+@gender male
+@align neutral
+@keep role_init u_init_misc
+@want @u_init_misc u_init\.c:1035\b
+@lua -
+@log start
+probe

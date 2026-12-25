@@ -14,10 +14,10 @@ fn packing_registers_mutated_legacy_artifacts_and_restores_stable_identity() {
         .unwrap();
     item.artifact_id = None;
     let id = world.arena.spawn_item(item);
-    assert!(!world.arena.artifact_history.contains("ART_EXCALIBUR"));
+    assert!(!world.arena.artiexist.contains("ART_EXCALIBUR"));
     world.pack_current_level(&[]);
     assert!(!world.arena.items.contains_key(id));
-    assert!(world.arena.artifact_history.contains("ART_EXCALIBUR"));
+    assert!(world.arena.artiexist.contains("ART_EXCALIBUR"));
     assert!(world
         .stored_levels
         .iter()

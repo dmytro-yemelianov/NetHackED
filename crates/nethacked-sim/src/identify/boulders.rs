@@ -192,7 +192,7 @@ impl SimulationWorld {
         let loc = self.locale;
         let helmet = self.which_armor(mtmp, WornMask::W_ARMH);
         self.boulder_hits_line(otmp2, mtmp, events);
-        let target = self.weapon_target(&self.arena.actors[mtmp]);
+        let target = self.weapon_target(mtmp);
         let mut mdmg = self.boulder_damage(otmp2, &target);
         if let Some(helmet) = helmet {
             let hard = self.hard_helmet(helmet);

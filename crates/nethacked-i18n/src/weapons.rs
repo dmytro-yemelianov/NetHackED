@@ -10,6 +10,7 @@ mod kill;
 mod letgo;
 mod objnam;
 mod skip;
+mod slippery;
 mod throw;
 mod unseen;
 mod up;
@@ -17,6 +18,7 @@ mod wield;
 
 pub use blow::BlowVerb;
 pub use gold::GoldThanks;
+pub use slippery::Slipping;
 pub use throw::{BreakLine, TossUpHead};
 
 /// Ukrainian skill names, in C order (`P_DAGGER` .. `P_RIDING`); bare hands

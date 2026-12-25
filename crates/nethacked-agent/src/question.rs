@@ -6,7 +6,8 @@
 use nethacked_arena::ItemId;
 use nethacked_i18n::Messages;
 use nethacked_sim::question::{
-    GetobjOk, MagicAsk, MagicQuestion, PendingQuestion, QuestionKind, QuestionView, UntrapStage,
+    GetobjOk, ItemsAsk, MagicAsk, MagicQuestion, PendingQuestion, QuestionKind, QuestionView,
+    UntrapStage,
 };
 use nethacked_sim::{ActionAst, SimulationWorld};
 use nethacked_types::{Coord, Direction};
@@ -74,6 +75,47 @@ const WRITE_ON: ItemQuery = ItemQuery {
     allow_count: false,
 };
 
+/// The armor the blessed scroll of destroy armor lets her choose.
+// C: read.c seffect_destroy_armor
+const DESTROY: ItemQuery = ItemQuery {
+    verb: "destroy",
+    fit: armor_ok,
+    gold: Fit::Exclude,
+    prompt_always: true,
+    hands: Fit::Exclude,
+    allow_count: false,
+};
+
+/// What lies here refused, the pack's corpses.
+// C: eat.c floorfood
+const TIN_PICK: ItemQuery = ItemQuery {
+    verb: "tin",
+    fit: tin_ok,
+    ..crate::filters::EAT
+};
+
+// C: eat.c use_tin_opener
+const OPEN_PICK: ItemQuery = ItemQuery {
+    verb: "open",
+    fit: tinopen_ok,
+    ..crate::filters::EAT
+};
+
+fn tin_ok(w: &SimulationWorld, index: usize) -> Fit {
+    let id = carried_ids(w).get(index).copied();
+    fit_of(id.map(|id| w.tin_ok(id)))
+}
+
+fn tinopen_ok(w: &SimulationWorld, index: usize) -> Fit {
+    let id = carried_ids(w).get(index).copied();
+    fit_of(id.map(|id| w.tinopen_ok(id)))
+}
+
+fn armor_ok(w: &SimulationWorld, index: usize) -> Fit {
+    let id = carried_ids(w).get(index).copied();
+    fit_of(id.map(|id| w.any_worn_armor_ok(id)))
+}
+
 fn write_ok(w: &SimulationWorld, index: usize) -> Fit {
     let id = carried_ids(w).get(index).copied();
     fit_of(id.map(|id| w.write_ok(id)))
@@ -89,7 +131,7 @@ fn charge_ok(w: &SimulationWorld, index: usize) -> Fit {
     fit_of(id.map(|id| w.charge_ok(id)))
 }
 
-fn fit_of(ok: Option<GetobjOk>) -> Fit {
+pub(crate) fn fit_of(ok: Option<GetobjOk>) -> Fit {
     match ok {
         Some(GetobjOk::Suggest) => Fit::Suggest,
         Some(GetobjOk::Downplay) => Fit::Downplay,
@@ -187,11 +229,32 @@ impl AgentSession {
                 matches!(q.stage, UntrapStage::Tool { .. }).then_some(&UNSQUEAK)
             }
             Some(PendingQuestion::Charge(_)) => Some(&CHARGE),
+            Some(PendingQuestion::Items(q)) => match q.ask {
+                ItemsAsk::InvokeCharge { .. } => Some(&CHARGE),
+                ItemsAsk::DestroyArmor { .. } => Some(&DESTROY),
+                ItemsAsk::FloorPick { kit: None } => Some(crate::filters::eat_query(self.world())),
+                ItemsAsk::FloorPick { kit } if self.world().is_tin_opener(kit) => Some(&OPEN_PICK),
+                ItemsAsk::FloorPick { kit: Some(_) } => Some(&TIN_PICK),
+                _ => None,
+            },
             Some(PendingQuestion::Magic(MagicQuestion {
                 ask: MagicAsk::WriteWhat { paper, .. },
                 ..
             })) => (*paper == ItemId::default()).then_some(&WRITE_ON),
             _ => None,
+        }
+    }
+
+    /// C `PICK_ONE` for the menus of places and maps: a letter answers at once.
+    // C: cmd.c doterrain, artifact.c invoke_create_portal
+    fn menu_mode(&self) -> MenuMode {
+        match &self.world().pending {
+            Some(PendingQuestion::Items(q))
+                if matches!(q.ask, ItemsAsk::Terrain | ItemsAsk::InvokePortal { .. }) =>
+            {
+                MenuMode::One
+            }
+            _ => MenuMode::Any,
         }
     }
 
@@ -274,7 +337,11 @@ impl AgentSession {
                 return Ok(plan);
             }
         }
-        let direction = matches!(self.world().pending, Some(PendingQuestion::Direction(_)));
+        let direction = match &self.world().pending {
+            Some(PendingQuestion::Direction(_)) => true,
+            Some(PendingQuestion::Items(q)) => q.ask.asks_direction(),
+            _ => false,
+        };
         let query = self.item_question();
         let prompt = match query {
             Some(query) => Some(self.getobj_question(query)?),
@@ -284,7 +351,7 @@ impl AgentSession {
             let menu = MenuAsk {
                 id: "question",
                 title: q.text.clone(),
-                how: MenuMode::Any,
+                how: self.menu_mode(),
             };
             let picks = menu.select(menu_rows(self.world(), &q), answers)?;
             let reply = picks.map_or(nethacked_core::Reply::Quit, nethacked_core::Reply::Picks);

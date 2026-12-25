@@ -408,7 +408,7 @@ impl SimulationWorld {
             if lacks(self, Prop::Protection) {
                 self.set_intrinsic(Prop::Protection, FROMOUTSIDE);
                 if self.divine_protection == 0 {
-                    self.divine_protection = self.rn1(3, 2) as _;
+                    self.divine_protection = self.rn1(3, 2);
                 }
             } else {
                 self.divine_protection += 1;
@@ -417,7 +417,7 @@ impl SimulationWorld {
         };
         say(events, &Messages::grant_gift(gift, self.locale));
         if gift == ProgressGift::Telepathy && self.blind() {
-            self.newsym_monsters_in_view(); // see_monsters
+            self.see_monsters(events);
         }
         self.god_says(PrayerLine::UseItWisely, events);
     }

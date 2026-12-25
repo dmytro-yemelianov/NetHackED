@@ -111,8 +111,23 @@ impl SimulationWorld {
     /// else the shirt.
     // C: trap.c trapeffect_rust_trap
     fn gush_wets_body(&mut self, who: ActorId, events: &mut Vec<GameEvent>) {
-        // not modelled: splash_lit(otmp) of each object of the pack that is
-        // lit, but the weapons that cases 1 and 2 target (apply.c:1518, M7)
+        // exclude the weapons: cases 1 and 2 target them
+        for otmp in self.arena.items_carried_by(who) {
+            let item = &self.arena.items[otmp];
+            let wielded = match who == self.player_id {
+                true => {
+                    let second = self.uswapwep().filter(|_| self.worn.twoweap);
+                    [self.uwep(), second].contains(&Some(otmp))
+                }
+                false => {
+                    let hands = WornMask::W_WEP.bits() | WornMask::W_SWAPWEP.bits();
+                    self.owornmask(otmp).bits() & hands != 0
+                }
+            };
+            if item.obj.lamplit && !wielded {
+                self.splash_lit(otmp, events);
+            }
+        }
         let (item, name) = if let Some(cloak) = self.which_armor(who, WornMask::W_ARMC) {
             (cloak, self.cloak_simple_name(Some(cloak)))
         } else if let Some(suit) = self.which_armor(who, WornMask::W_ARM) {

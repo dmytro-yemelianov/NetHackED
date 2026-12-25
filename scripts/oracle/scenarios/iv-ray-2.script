@@ -1,0 +1,23 @@
+; iv-ray-2: Sunsword's ray hits a kitten
+@turns
+@magic
+@role Knight
+@race human
+@gender male
+@align lawful
+@want blinded by the flash|cries out|shrieks
+@retry 10
+yn-default n
+setup
+set artifact a Sunsword
+identify
+probe
+log on
+key w
+yn a
+key #
+ext invoke
+yn a
+yn l
+log off
+probe

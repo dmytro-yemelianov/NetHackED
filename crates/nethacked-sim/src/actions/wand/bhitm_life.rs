@@ -1,9 +1,9 @@
 //! Whom a zap heals, puts to sleep, turns to flesh or drains (zap.c
 //! `bhitm`), and `release_hold`.
 
-use nethacked_arena::MApType;
+use nethacked_arena::{ActorId, MApType};
 use nethacked_data::mondata::{digests, nohands};
-use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, RoleId};
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, ObjIdx, RoleId};
 use nethacked_i18n::monnam::{mon_nam, monnam_cap};
 use nethacked_i18n::Messages;
 
@@ -19,8 +19,22 @@ use super::bhitm::Zap;
 use super::mimics::is_stone_shape;
 
 impl SimulationWorld {
+    /// C `mimic_hit_msg(mtmp, otyp)` of a healing: what poses as an object
+    /// looks more vivid.
+    // C: mon.c mimic_hit_msg
+    fn mimic_hit_msg(&mut self, mtmp: ActorId, events: &mut Vec<GameEvent>) {
+        let mon = &self.arena.actors[mtmp].mon;
+        let idx = u16::try_from(mon.mappearance).ok();
+        let idx = idx.and_then(ObjIdx::from_c_otyp);
+        if let Some(ap) = idx.filter(|_| mon.m_ap_type == MApType::Object) {
+            let what = self.simple_typename(ap);
+            let color = u32::from(self.oc_color_at(ap));
+            let line = Messages::mimic_more_vivid(&what, color, self.locale);
+            say(events, &line);
+        }
+    }
+
     /// `bhitm` of healing.
-    // not modelled: mimic_hit_msg, a more vivid shape (M7b)
     // C: part of zap.c bhitm
     pub(super) fn bhitm_healing(&mut self, z: &mut Zap, events: &mut Vec<GameEvent>) {
         let (mtmp, extra) = (z.mtmp, z.otyp == K::SPE_EXTRA_HEALING);
@@ -49,6 +63,8 @@ impl SimulationWorld {
                 );
             } else if mon.m_ap_type == MApType::Object && mon.mappearance == 0 {
                 self.set_mimic_sym(mtmp); // it can do better now
+            } else {
+                self.mimic_hit_msg(mtmp, events);
             }
         }
         let (tame, peaceful) = {

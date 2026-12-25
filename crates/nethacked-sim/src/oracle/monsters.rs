@@ -73,7 +73,11 @@ impl Loader {
             );
             let mut whole = line.fields.clone();
             whole.remove("offlevel");
-            self.world.migrating.retain(|m| m.actor.mon.m_id != id);
+            let away = (self.world.migrating.iter()).position(|m| m.actor.mon.m_id == id);
+            let away = away.map(|i| self.world.migrating.remove(i));
+            for item in away.into_iter().flat_map(|m| m.pack) {
+                self.destroy_with_contents(item);
+            }
             self.spawn_mon(id, &whole);
         } else if let Some((_, f)) = self.fresh.iter_mut().find(|(i, _)| *i == id) {
             merge(f, &line.fields);
@@ -93,12 +97,7 @@ impl Loader {
         self.spawn_mon(id, fields);
         self.mons.remove(&id);
         let aid = self.actor(id).expect("the monster just made");
-        let mut pack = Vec::new();
-        let mut todo = self.world.arena.items_carried_by(aid);
-        while let Some(item) = todo.pop() {
-            todo.extend(self.world.arena.items_in_container(item));
-            pack.push((item, self.world.arena.items.remove(item).expect("an item")));
-        }
+        let pack = self.world.unlink_pack(aid);
         let actor = self.world.arena.destroy_actor(aid).expect("the actor");
         if int(fields, "mux") != 0 {
             self.skip("mon", "offlevel to a dungeon but the Dungeons of Doom");

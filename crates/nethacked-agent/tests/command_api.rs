@@ -402,34 +402,17 @@ fn messages_for_attack_events_pair_only_with_their_own_line() {
         target: p,
     };
     let generic_miss = t("tui.miss", en).to_string();
-    assert_eq!(
-        messages_for(&[hit(7)], en),
-        [Messages::tui_hit(7, false, en)]
-    );
-    assert_eq!(messages_for(&[kill], en), [Messages::tui_hit(3, true, en)]);
+    // the engine says each blow's line
+    assert!(messages_for(&[hit(7), kill], en).is_empty());
     assert_eq!(messages_for(&[miss.clone()], en), [generic_miss.clone()]);
     let turn = GameEvent::TurnAdvanced { turn: 2 };
-    assert_eq!(messages_for(&[hit(7), turn], en).len(), 1);
+    assert!(messages_for(&[turn], en).is_empty());
     // combat.rs's own pair line (any names) hides the generic text.
-    let pair = Messages::attack_hit("jackal", "hero", 7, en);
-    assert_eq!(messages_for(&[hit(7), log(&pair)], en), [pair]);
     let pair = Messages::attack_miss("jackal", "hero", en);
     assert_eq!(messages_for(&[miss.clone(), log(&pair)], en), [pair]);
-    // An unrelated line or another damage is not this exchange.
-    let breaks = Messages::projectile_breaks(en).to_string();
-    assert_eq!(
-        messages_for(&[hit(2), log(&breaks)], en),
-        [Messages::tui_hit(2, false, en), breaks]
-    );
-    let other = Messages::attack_hit("jackal", "hero", 9, en);
-    assert_eq!(
-        messages_for(&[hit(2), log(&other)], en),
-        [Messages::tui_hit(2, false, en), other]
-    );
+    // An unrelated line is not this exchange.
     let yelp = "The goblin yelps.".to_string();
     assert_eq!(messages_for(&[miss, log(&yelp)], en), [generic_miss, yelp]);
-    let pair = Messages::attack_hit("jackal", "hero", 4, Locale::Uk);
-    assert_eq!(messages_for(&[hit(4), log(&pair)], Locale::Uk), [pair]);
 }
 
 #[test]

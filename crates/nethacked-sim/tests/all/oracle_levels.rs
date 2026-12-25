@@ -398,10 +398,7 @@ fn a_field_the_engine_cannot_hold_is_named() {
     let leave = t.levels[0].mark("leave").expect("a leave mark");
     let (w, _) = t.c_world(leave);
     let (_, skipped) = level_diffs(&t, leave, &w);
-    assert!(
-        skipped.iter().any(|s| s.starts_with("header.role Caveman")),
-        "{skipped:?}"
-    );
+    assert!(skipped.iter().any(|s| s == "vitals"), "{skipped:?}");
 }
 
 #[test]

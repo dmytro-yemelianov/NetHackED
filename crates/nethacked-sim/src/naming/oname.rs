@@ -1,13 +1,17 @@
 //! Naming one object (do_name.c `do_oname`, `oname`).
 
 use nethacked_arena::ItemId;
+use nethacked_core::conducts::record_read;
+use nethacked_data::artifacts::{artifact_marks, ArtifactDef, SPFX_RESTR};
 use nethacked_data::{ItemKindId as K, ObjIdx};
 use nethacked_i18n::Messages;
-use nethacked_types::ItemClass;
+use nethacked_types::{ItemClass, ONAME_KNOW_ARTI, ONAME_VIA_NAMING};
+use rand::Rng;
 
 use super::{name_from_player, PL_PSIZ};
 use crate::events::GameEvent;
 use crate::o_init::obj_shuffle_range;
+use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -44,14 +48,45 @@ impl SimulationWorld {
                 events,
                 &Messages::resists_the_attempt(oname.as_deref(), self.locale),
             );
-        } else if self.could_be_artifact(id, &name) {
-            // not modelled: an artifact's name: the slip of the hand
-            // ("While engraving, your hand slips.", wipeout_text), the
-            // literacy conduct, and Sting or Orcrist made by naming (M7)
-            say(events, Messages::not_yet(self.locale));
         } else {
-            self.oname(id, &name);
+            let name = self.engraved_name(id, name, events);
+            self.oname_as(id, &name, ONAME_VIA_NAMING | ONAME_KNOW_ARTI, events);
         }
+    }
+
+    /// What `do_oname` engraves for `name`: an artifact's name in its own
+    /// spelling where the object may become it, and a slip of the hand where
+    /// it may not.
+    // C: do_name.c do_oname
+    fn engraved_name(&mut self, id: ItemId, name: String, events: &mut Vec<GameEvent>) -> String {
+        let Some(a) = self.artifact_name(&name) else {
+            return name;
+        };
+        let same = self.otyp(id) == Some(a.base);
+        if !(self.restrict_name(id, &a) || same && self.exist_artifact(&a.id)) {
+            // the right type: naming will change it into an artifact, so use
+            // canonical capitalization (Sting or Orcrist)
+            return if same { self.artiname(&a) } else { name };
+        }
+        // the hand slip scuffs one or two letters as if the text had been
+        // trodden upon, of "Foo of Bar" only in "the Foo of Bar"
+        let aname = self.artiname(&a);
+        let (the, rest) = aname.split_at(if aname.starts_with("The ") { 4 } else { 0 });
+        // C rnd_on_display_rng: the engine has no second stream, so a copy of
+        // the first gives the numbers and the game's draws stay C's
+        let mut display = self.rng.clone();
+        let mut worn = rest.to_owned();
+        while worn == rest {
+            worn = self.wipeout_text(&worn, display.random_range(0..2) + 1, 0);
+        }
+        let hand = self.body_part(self.player_id, Part::Hand);
+        say(events, &Messages::hand_slips_engraving(hand, self.locale));
+        let name = format!("{the}{worn}");
+        say(events, &Messages::you_engrave_name(&name, self.locale));
+        // violate illiteracy conduct since hero attempted to write a valid
+        // artifact name
+        record_read(&mut self.conducts);
+        name
     }
 
     /// Copies `src`'s extra fields to `dst`: the name through `oname`, the
@@ -72,12 +107,10 @@ impl SimulationWorld {
     }
 
     /// Gives `id` a name of at most `PL_PSIZ - 1` characters; an empty one
-    /// takes the name away. An artifact keeps its own.
+    /// takes the name away. An artifact keeps its own. No artifact's name
+    /// comes here ([`Self::oname_as`]).
     // C: do_name.c oname
     pub fn oname(&mut self, id: ItemId, name: &str) {
-        // not modelled: `exist_artifact`, `artifact_exists` and what a new
-        // artifact changes: `untwoweapon`, `set_artifact_intrinsic`, and the
-        // `alter_cost` of an unpaid one (M7)
         if let Some(obj) = self.arena.items.get_mut(id) {
             if obj.artifact_id.is_none() {
                 let name: String = name.chars().take(PL_PSIZ - 1).collect();
@@ -86,20 +119,43 @@ impl SimulationWorld {
         }
     }
 
-    /// Whether `name` is an artifact's and `id` could be that artifact as far
-    /// as the hero knows. C refuses the name then, or makes the artifact; on
-    /// another object it is a name like any other.
-    // C: part of `artifact_name` (artifact.c); part of `restrict_name` (artifact.c)
-    fn could_be_artifact(&self, id: ItemId, name: &str) -> bool {
-        let Some(otyp) = self.obj_idx(id) else {
-            return false;
-        };
+    /// C `oname(obj, name, flags)`: the name of an artifact makes an object of
+    /// its type that artifact, unless it is in the game already: then the
+    /// object keeps the name it has.
+    // C: do_name.c oname
+    pub(crate) fn oname_as(
+        &mut self,
+        id: ItemId,
+        name: &str,
+        flags: u32,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let otyp = self.otyp(id);
+        let rules = std::sync::Arc::clone(&self.ruleset);
+        let called = |a: &&ArtifactDef| Some(a.base) == otyp && self.artiname(a) == name;
+        match rules.artifacts.iter().find(called) {
+            Some(a) => self.oname_artifact(id, &a.id, flags, events),
+            None => self.oname(id, name),
+        }
+    }
+
+    /// C `artifact_name(name, &otyp, TRUE)`: the artifact that `name` means.
+    // C: artifact.c artifact_name
+    pub(crate) fn artifact_name(&self, name: &str) -> Option<ArtifactDef> {
         let name = fuzzy(name);
-        self.ruleset.artifacts.iter().any(|a| {
-            let called = self.ruleset.item_by_id(a.item);
-            called.is_some_and(|d| fuzzy(&d.name) == name)
-                && self.same_for_the_hero(otyp, a.base.obj_index())
-        })
+        let called = |a: &&ArtifactDef| fuzzy(&self.artiname(a)) == name;
+        self.ruleset.artifacts.iter().find(called).cloned()
+    }
+
+    /// C `restrict_name(otmp, name)` for the name of the artifact `a`: the
+    /// object could be that artifact as far as the hero knows, and she may not
+    /// make it by naming.
+    // C: artifact.c restrict_name
+    fn restrict_name(&self, otmp: ItemId, a: &ArtifactDef) -> bool {
+        let spfx = artifact_marks(&a.id).map_or(0, |(spfx, ..)| spfx);
+        let same = (self.obj_idx(otmp))
+            .is_some_and(|otyp| self.same_for_the_hero(otyp, a.base.obj_index()));
+        same && (a.nogen || spfx & SPFX_RESTR != 0 || self.arena.items[otmp].quantity > 1)
     }
 
     /// C `sametype[]` (artifact.c:592): the same type, or two unknown ones of

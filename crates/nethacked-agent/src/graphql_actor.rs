@@ -2,8 +2,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use nethacked_data::roles::CharacterConfig;
-use nethacked_data::ruleset::Ruleset;
+use nethacked_data::ruleset::{Ruleset, RulesetRef};
+use nethacked_sim::CharacterChoice;
 use tokio::sync::oneshot;
 
 use crate::naming::{DiscoveryRow, InventoryRow};
@@ -40,8 +40,7 @@ pub(crate) enum SessionRequest {
         respond: oneshot::Sender<Result<(), String>>,
     },
     ResetWithCharacter {
-        seed: u64,
-        config: CharacterConfig,
+        choice: Box<CharacterChoice>,
         respond: oneshot::Sender<Result<(GameObservation, String), String>>,
     },
 }
@@ -147,12 +146,9 @@ fn run_session(mut session: AgentSession, rx: std::sync::mpsc::Receiver<SessionR
                 };
                 let _ = respond.send(result);
             }
-            SessionRequest::ResetWithCharacter {
-                seed,
-                config,
-                respond,
-            } => {
-                let result = match AgentSession::new_with_character(seed, config) {
+            SessionRequest::ResetWithCharacter { choice, respond } => {
+                let (rs, rref) = (Ruleset::vanilla(), RulesetRef::vanilla());
+                let result = match AgentSession::new_with_choice(*choice, rs, rref) {
                     Ok(fresh) => {
                         session = fresh.replacing(&session);
                         Ok((session.get_observation(), render_ascii_map(session.world())))

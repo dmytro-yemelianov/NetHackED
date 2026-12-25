@@ -6,7 +6,7 @@ use nethacked_data::symbols::OBJECT_CLASS_SYMS;
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::grammar::{an, makeplural, makesingular};
 use nethacked_i18n::Messages;
-use nethacked_types::{Coord, ItemClass, Locale, Skill, SkillLevel, TrapType};
+use nethacked_types::{Coord, DamageType, ItemClass, Locale, Skill, SkillLevel, TrapType};
 
 use crate::events::GameEvent;
 use crate::mkobj::kinds::is_pudding;
@@ -117,12 +117,10 @@ impl SimulationWorld {
             Some(_) => 20,
             None => (45 - 5 * wskill_minus_2) as u32,
         }) as i32;
-        // C attacks(AD_FIRE, uwep): of artilist.h only Fire Brand has FIRE
-        // for its attack
         let sting = self.u_wield_art("ART_STING");
         if let Some(uwep) = uwep
             .as_ref()
-            .filter(|_| sting || self.u_wield_art("ART_FIRE_BRAND"))
+            .filter(|w| sting || self.attacks(DamageType::Fire, w.id))
         {
             let name = self.bare_artifactname_observe(uwep.id); // guaranteed success
             say(

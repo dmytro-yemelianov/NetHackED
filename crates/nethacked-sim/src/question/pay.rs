@@ -59,6 +59,7 @@ impl PayQuestion {
             kind: QuestionKind::Menu,
             rows: self.rows.clone(),
             heads: self.heads.clone(),
+            browse: None,
         }
     }
 }

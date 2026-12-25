@@ -1,0 +1,42 @@
+; af-horn-silver: a silver helm and a butt
+@turns
+@magic
+@want Your silver ring sears
+@retry 2
+yn-default n
+setup
+identify
+probe
+log on
+key P
+yn a
+yn l
+key #
+ext polyself
+line minotaur
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

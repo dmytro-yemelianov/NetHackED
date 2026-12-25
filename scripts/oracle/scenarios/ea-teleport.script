@@ -1,0 +1,14 @@
+; ea-teleport: she eats a leprechaun corpse
+@turns
+@magic
+@want msg You feel very jumpy|jumpy|diffuse
+@retry 30
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

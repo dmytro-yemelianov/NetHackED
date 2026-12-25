@@ -1,0 +1,17 @@
+; ea-cannibal-caveman: she eats a human corpse
+@turns
+@magic
+@role Caveman
+@race human
+@gender male
+@align lawful
+@want finish eating|Rotten food
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

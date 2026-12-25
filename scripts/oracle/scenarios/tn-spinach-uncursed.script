@@ -1,0 +1,35 @@
+; tn-spinach-uncursed: a uncursed tin of spinach
+@turns
+@magic
+@want @consume_tin eat\.c:1688\b
+@retry 40
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+yn y
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

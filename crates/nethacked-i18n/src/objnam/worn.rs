@@ -13,14 +13,16 @@ pub enum WornPhrase {
     Wielded,
     /// `W_WEP`: "(weapon in right hand)", "(weapon in hands)" for a
     /// two-hander, "(wielded in right hand)" while two-weaponing,
-    /// "(tethered to right hand)" for an aklys.
+    /// "(tethered to right hand)" for an aklys; `left` for a left-handed hero.
     InHand {
         hands: bool,
+        left: bool,
         twoweap: bool,
         tethered: bool,
     },
-    /// `W_SWAPWEP` while two-weaponing: "(wielded in left hand)".
-    LeftHand,
+    /// `W_SWAPWEP` while two-weaponing: "(wielded in left hand)", the right one's for a
+    /// left-handed hero.
+    OffHand { left: bool },
     /// `W_SWAPWEP`: "(alternate weapon; not wielded)".
     Alternate,
     /// `W_QUIVER`: 1 "in quiver", 2 "in quiver pouch", 3 "at the ready".
@@ -60,6 +62,7 @@ fn worn_phrase_en(w: WornPhrase, quan: u32) -> String {
         WornPhrase::Wielded => " (wielded)".into(),
         WornPhrase::InHand {
             hands,
+            left,
             twoweap,
             tethered,
         } => {
@@ -70,10 +73,15 @@ fn worn_phrase_en(w: WornPhrase, quan: u32) -> String {
             } else {
                 "weapon in"
             };
-            let hand = if hands { "hands" } else { "right hand" };
+            let hand = match (hands, left) {
+                (true, _) => "hands",
+                (false, true) => "left hand",
+                (false, false) => "right hand",
+            };
             format!(" ({how} {hand})")
         }
-        WornPhrase::LeftHand => " (wielded in left hand)".into(),
+        WornPhrase::OffHand { left: true } => " (wielded in left hand)".into(),
+        WornPhrase::OffHand { left: false } => " (wielded in right hand)".into(),
         WornPhrase::Alternate => {
             format!(" (alternate weapon{}; not wielded)", plur(quan))
         }
@@ -105,11 +113,26 @@ fn worn_phrase_uk(w: WornPhrase) -> &'static str {
     match w {
         WornPhrase::None => "",
         WornPhrase::Wielded => " (у руці)",
-        WornPhrase::InHand { tethered: true, .. } => " (прив'язано до правої руки)",
+        WornPhrase::InHand {
+            tethered: true,
+            left,
+            ..
+        } => match left {
+            true => " (прив'язано до лівої руки)",
+            false => " (прив'язано до правої руки)",
+        },
         WornPhrase::InHand { hands: true, .. } => " (зброя в обох руках)",
-        WornPhrase::InHand { twoweap: true, .. } => " (у правій руці)",
+        WornPhrase::InHand {
+            twoweap: true,
+            left,
+            ..
+        }
+        | WornPhrase::OffHand { left } => match left {
+            true => " (у лівій руці)",
+            false => " (у правій руці)",
+        },
+        WornPhrase::InHand { left: true, .. } => " (зброя в лівій руці)",
         WornPhrase::InHand { .. } => " (зброя в правій руці)",
-        WornPhrase::LeftHand => " (у лівій руці)",
         WornPhrase::Alternate => " (запасна зброя; не в руках)",
         WornPhrase::Quiver(1) => " (у сагайдаку)",
         WornPhrase::Quiver(2) => " (у підсумку)",

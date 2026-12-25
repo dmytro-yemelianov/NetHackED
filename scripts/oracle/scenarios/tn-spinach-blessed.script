@@ -1,0 +1,35 @@
+; tn-spinach-blessed: a blessed tin of spinach
+@turns
+@magic
+@want like Popeye
+@retry 40
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+yn y
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

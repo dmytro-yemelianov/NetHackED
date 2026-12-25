@@ -66,6 +66,8 @@ pub struct MoveLoop {
     pub debug_hunger: bool,
     /// C `go.occupation` and its `occtxt`.
     pub occupation: Option<crate::occupation::Occupation>,
+    /// What light and warning keep.
+    pub glow: crate::glow::Glow,
     /// C `svc.context.victual`: the meal under way or left off.
     pub victual: crate::eat::Victual,
     /// C `svc.context.tin`: the tin being opened.
@@ -95,6 +97,10 @@ pub struct MoveLoop {
     /// C `newuhs`'s `save_hs` while `saved_hs`: the hunger state a meal
     /// began in, compared at its end.
     pub save_hs: Option<nethacked_core::HungerState>,
+    /// C `gf.force_save_hs`: a bite is being taken, though `occupation` does
+    /// not tell it. Never set between two commands.
+    #[serde(skip)]
+    pub force_save_hs: bool,
     /// C `u.usleep`: the turn she was put to sleep in (`fall_asleep`), 0
     /// when she was not, until `unmul`. A save of a flag reads as turn 1.
     #[serde(deserialize_with = "turn_or_flag")]
@@ -188,7 +194,7 @@ impl SimulationWorld {
         if self.attack.were_changes != 0 {
             self.set_uasmon(events); // mainly Drain_resistance
         }
-        // not modelled: `mkot_trap_warn` (M7b)
+        self.mkot_trap_warn(events);
         self.dosounds(events); // allmain.c:352
         self.do_storms(events);
         if self.hero_gone() {
@@ -264,8 +270,8 @@ impl SimulationWorld {
             return;
         }
         self.see_nearby_monsters(); // allmain.c:436
-        if self.any_visible_region() {
-            self.newsym_monsters_in_view(); // allmain.c:467, see_monsters
+        if self.redoes_monsters() || self.any_visible_region() {
+            self.see_monsters(events); // allmain.c:457, 467
         }
         if self.vision.full_recalc {
             self.vision_recalc(); // allmain.c:470

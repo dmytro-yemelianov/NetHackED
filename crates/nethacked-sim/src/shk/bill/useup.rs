@@ -7,7 +7,7 @@ use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_data::ItemKindId as K;
 use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::Messages;
-use nethacked_types::Coord;
+use nethacked_types::{Coord, ItemClass};
 
 use crate::events::GameEvent;
 use crate::mkobj::kinds::is_pudding;
@@ -24,10 +24,15 @@ impl SimulationWorld {
 
     /// C `obfree(obj, merge)`: `obj` is gone, into `merge` if it merged:
     /// `merge` takes its place on the bill, or its dearer `o_id`.
-    // not modelled: o_unleash, food_disappears, book_disappears and
-    // next_boulder, whose state the engine keeps elsewhere or not at all (M7)
+    // not modelled: o_unleash and next_boulder, whose state the engine
+    // keeps elsewhere or not at all (M7)
     // C: shk.c obfree
     pub(crate) fn obfree_into(&mut self, obj: ItemId, merge: Option<ItemId>) {
+        match self.arena.items[obj].class {
+            ItemClass::Food => self.food_disappears(obj),
+            ItemClass::Spellbook => self.book_disappears(obj),
+            _ => {}
+        }
         if self.has_contents(obj) {
             self.delete_contents(obj);
         }
@@ -46,9 +51,8 @@ impl SimulationWorld {
         if let (Some(bp), Some(shkp)) = (self.onbill(obj, shkp, false), shkp) {
             let Some(merge) = merge else {
                 self.bill_mut(shkp, bp).useup = true;
-                let item = &mut self.arena.items[obj];
-                item.obj.unpaid = false; // only for doinvbill
-                                         // a used up glob gets back its original weight
+                self.arena.items[obj].obj.unpaid = false; // only for doinvbill
+                                                          // a used up glob gets back its original weight
                 if is_pudding(self.otyp(obj)) && self.arena.items[obj].weight == 0 {
                     if let Some(owt) = self.arena.items[obj].obj.omid {
                         self.arena.items[obj].weight = owt;

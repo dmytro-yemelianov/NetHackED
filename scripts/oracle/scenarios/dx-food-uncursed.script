@@ -1,0 +1,19 @@
+; dx-food-uncursed: a uncursed scroll of food detection
+@turns
+@magic
+@want (?i)food|smell|nose|tingle
+@retry 2
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+key \\n
+key m
+key .
+key m
+key .
+log off
+probe

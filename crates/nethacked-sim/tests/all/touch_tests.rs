@@ -7,7 +7,7 @@ use nethacked_arena::{ActorId, ItemLocation};
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop, WornMask};
 use nethacked_sim::oracle::{hero_diff, load_mhitm_table, replay_mhitm, MhitmRow};
-use nethacked_sim::progress::{A_CON, A_DEX, A_INT};
+use nethacked_sim::progress::{A_CON, A_DEX, A_INT, A_WIS};
 use nethacked_sim::{Buc, SimulationWorld};
 use nethacked_types::{AttackType, DamageType, Skill, SkillLevel};
 
@@ -28,7 +28,7 @@ fn staged_as_c_left_it(rows: &[MhitmRow], i: usize) -> bool {
 /// `rn1(ACURR(A_CON), 20)`, `mhitm_ad_legs`'s `rnd(60 - ACURR(A_DEX))`); the
 /// rows record only her `str`.
 fn as_c_hero(w: &mut SimulationWorld) {
-    for (a, v) in [(A_CON, 16), (A_DEX, 9)] {
+    for (a, v) in [(A_CON, 16), (A_DEX, 9), (A_WIS, 9)] {
         w.progress.attr_base[a] += v - w.hero_attr(a);
         w.progress.attr_max[a] = w.progress.attr_base[a];
     }
@@ -208,6 +208,7 @@ fn a_gremlin_takes_an_intrinsic_at_night() {
 #[test]
 fn a_nurse_heals_a_bare_hero() {
     let mut w = heroine();
+    w.rng = nethacked_sim::world::Stream::from(1).rng;
     let pid = w.player_id;
     (w.arena.actors[pid].hp, w.arena.actors[pid].max_hp) = (1, 30);
     attacker(&mut w, M::NURSE, AttackType::Claw, DamageType::Heal);

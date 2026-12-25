@@ -5,11 +5,13 @@
 //! Not modelled: the pauper option (`u.uroleplay.pauper`, M8).
 
 use nethacked_arena::ItemId;
-use nethacked_data::{item_skill_id, objclass, ItemKindId as K, ObjIdx, RaceId, RoleId};
+use nethacked_data::{
+    item_skill_id, objclass, ItemKindId as K, ObjIdx, RaceId, RoleId, NUM_OBJECTS,
+};
 use nethacked_types::{ItemClass, Skill, SkillLevel};
 
-use crate::o_init::class_range;
-use crate::spell::spell_skilltype;
+use crate::o_init::{class_range, japanese_item_name};
+use crate::weapon::{is_ammo, is_launcher};
 use crate::world::SimulationWorld;
 
 /// The elvish objects `u_init_race` lists (u_init.c:816-826).
@@ -59,6 +61,14 @@ fn oc_skill(idx: ObjIdx) -> Option<Skill> {
     Some(skill)
 }
 
+/// C `is_launcher || is_ammo || is_spear` of a weapon.
+fn ranger_knows(idx: ObjIdx) -> bool {
+    let skill = idx.kind().and_then(item_skill_id);
+    is_launcher(ItemClass::Weapon, skill)
+        || is_ammo(ItemClass::Weapon, skill)
+        || matches!(skill, Some((Skill::Spear, _)))
+}
+
 impl SimulationWorld {
     /// Marks a type as known, but not yet encountered.
     // C: u_init.c knows_object
@@ -95,11 +105,13 @@ impl SimulationWorld {
         let skill = oc_skill(idx);
         let pole = matches!(skill, Some(Skill::Polearms | Skill::Lance));
         // arbitrary: only knights and samurai recognize polearms
-        // not modelled: PM_SAMURAI: role not in the engine (M7)
-        if self.role_id != Some(RoleId::Knight) && pole {
+        if !matches!(self.role_id, Some(RoleId::Knight | RoleId::Samurai)) && pole {
             return false;
         }
-        // not modelled: PM_RANGER's launchers, ammo and spears: role not in the engine (M7)
+        // rangers know all launchers, ammo and spears, but not other weapons
+        if self.role_is(RoleId::Ranger) && !ranger_knows(idx) {
+            return false;
+        }
         // rogues know daggers, regardless of racial variations
         self.role_id != Some(RoleId::Rogue) || skill == Some(Skill::Dagger)
     }
@@ -127,13 +139,27 @@ impl SimulationWorld {
                 self.knows_object(K::SACK);
                 self.knows_class(ItemClass::Weapon); // daggers only
             }
-            // C's cases for these two have no such call
-            RoleId::Tourist | RoleId::Wizard => {}
+            RoleId::Priest => self.knows_object(K::POT_WATER),
+            RoleId::Ranger => self.knows_class(ItemClass::Weapon), // bows, arrows, spears only
+            RoleId::Samurai => {
+                self.knows_class(ItemClass::Weapon); // all weapons
+                self.knows_class(ItemClass::Armor);
+                self.knows_japanese_items();
+            }
+            // C's cases for these three have no such call
+            RoleId::Caveman | RoleId::Tourist | RoleId::Wizard => {}
         }
-        // not modelled: PM_CAVE_DWELLER (no call): role not in the engine (M7)
-        // not modelled: PM_CLERIC, knows_object(POT_WATER, TRUE): role not in the engine (M7)
-        // not modelled: PM_RANGER, knows_class(WEAPON_CLASS): role not in the engine (M7)
-        // not modelled: PM_SAMURAI, both classes and the Japanese items: role not in the engine (M7)
+    }
+
+    /// A Samurai pre-discovers the items that switch to Japanese names.
+    // C: u_init.c u_init_role
+    fn knows_japanese_items(&mut self) {
+        let first = 18; // C MAXOCLASSES
+        for idx in (first..NUM_OBJECTS).map(ObjIdx) {
+            if !objclass(idx).magic && japanese_item_name(idx).is_some() {
+                self.discover_object_at(idx, true, false, false);
+            }
+        }
     }
 
     /// The race's starting knowledge: the `knows_object` calls of C
@@ -181,7 +207,7 @@ impl SimulationWorld {
             let Some(kind) = booktype.kind() else {
                 continue;
             };
-            let Some(skill) = spell_skilltype(kind) else {
+            let Some(skill) = self.spell_skilltype(kind) else {
                 continue;
             };
             let known_up_to_level = match self.hero.skills.level(skill) {

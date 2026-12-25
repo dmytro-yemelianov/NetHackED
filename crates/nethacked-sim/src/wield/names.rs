@@ -63,6 +63,7 @@ impl SimulationWorld {
         }
         WornPhrase::InHand {
             hands: obj.bimanual,
+            left: self.lefty(),
             twoweap: twoweap_primary,
             tethered: obj.otyp == Some(K::AKLYS),
         }
@@ -78,7 +79,9 @@ impl SimulationWorld {
             self.wep_phrase(&obj)
         } else if mask.intersects(WornMask::W_SWAPWEP) {
             if self.worn().twoweap() {
-                WornPhrase::LeftHand
+                WornPhrase::OffHand {
+                    left: !self.lefty(),
+                }
             } else {
                 WornPhrase::Alternate
             }

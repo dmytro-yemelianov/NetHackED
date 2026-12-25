@@ -6,6 +6,7 @@ use nethacked_types::Locale;
 use crate::monnam::{monnam_cap, MonsterView};
 use crate::{t_explain, Messages};
 
+mod beam;
 mod fall;
 mod hole;
 mod pick;

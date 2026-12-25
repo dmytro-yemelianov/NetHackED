@@ -1,0 +1,25 @@
+; ea-meatball: she eats meatball
+@turns
+@magic
+@want This meatball is delicious
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

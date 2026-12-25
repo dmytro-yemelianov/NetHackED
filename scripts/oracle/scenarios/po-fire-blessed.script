@@ -1,0 +1,19 @@
+; po-fire-blessed: a blessed scroll of fire is aimed
+@turns
+@magic
+@want @seffect_fire read\.c:1864\b
+@retry 2
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+key .
+key m
+key .
+key m
+key .
+log off
+probe

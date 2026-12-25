@@ -116,7 +116,7 @@ impl SimulationWorld {
         target: &nethacked_arena::ActorRecord,
         events: &mut Vec<GameEvent>,
     ) {
-        let quest_cfg = nethacked_core::get_role_quest_config_or_default(&self.role_name);
+        let quest_cfg = nethacked_core::get_role_quest_config_or_default(self.role_name());
         if !target.name.eq_ignore_ascii_case(quest_cfg.leader_name) {
             return;
         }
@@ -185,7 +185,7 @@ impl SimulationWorld {
             self.angry_guards(self.h_or_e(Prop::Deaf), events);
             return;
         }
-        let quest = nethacked_core::get_role_quest_config_or_default(&self.role_name);
+        let quest = nethacked_core::get_role_quest_config_or_default(self.role_name());
         let guardian = quest.guardian_name;
         // the quest leader is angry only for his own guardians
         let leader = self.is_named(mon, quest.leader_name) && !self.is_named(struck, guardian);

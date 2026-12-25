@@ -1,0 +1,55 @@
+; tn-vomiting-acid: a yellow dragon vomits and breathes on herself
+@turns
+@magic
+@want breathe acid
+@retry 5
+yn-default n
+setup
+key #
+ext polyself
+line yellow dragon
+set vomiting 16
+probe
+log on
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

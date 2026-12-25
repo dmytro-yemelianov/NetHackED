@@ -58,6 +58,8 @@ void rnglog_note(const char *);
 void oracle_log_on(void);
 void oracle_log_off(void);
 void oracle_stash(void);
+void oracle_chosen(void);
+void oracle_choose(void);
 int oracle_trapset(const char *);
 int oracle_maketrap(const char *);
 void oracle_vision_refresh(void);
@@ -209,6 +211,8 @@ static const char *next_item(void) {
         else if (strncmp(it, "mark ", 5)) {
             if (strncmp(it, "pick? ", 6)) return it;
         }
+        if (!strcmp(it, "mark probe"))
+            oracle_chosen(); /* before the mark: not in the probe's lines */
         note("===", it);
         if (!strcmp(it, "log on"))
             oracle_log_on(); /* the first state lines, if the scenario asks */
@@ -346,7 +350,9 @@ static void cb(const char *name, void *ret, const char *fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
     (void) fmt;
-    if (!strcmp(name, "shim_create_nhwindow")) {
+    if (!strcmp(name, "shim_player_selection")) {
+        if (getenv("NH_ORACLE_CHOOSE")) oracle_choose();
+    } else if (!strcmp(name, "shim_create_nhwindow")) {
         int t = va_arg(ap, int);
         if (nwin < 63) wintype[++nwin] = t;
         *(int *) ret = nwin;

@@ -1,0 +1,20 @@
+; r-menu-filter: she filters the choice, then lets chance pick
+@turns
+@magic
+@role ask
+@race ask
+@gender ask
+@align ask
+@keep role_init u_init_misc
+@want @pick_role role\.c:1032\b
+@lua -
+@log start
+yn n
+pickrow Set role/race/&c filtering
+pick? abchkmpr
+pick? *
+pick? *
+pick? *
+pick? *
+pick? y
+probe

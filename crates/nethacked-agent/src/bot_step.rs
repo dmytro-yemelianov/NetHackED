@@ -188,7 +188,7 @@ mod tests {
     /// A second Elbereth on the square replaces the first one (C's 'n').
     #[test]
     fn a_second_elbereth_does_not_add_to_the_first() {
-        let mut w = SimulationWorld::new_with_seed(42);
+        let mut w = SimulationWorld::new_with_seed(45);
         let engrave = || ActionAst::Engrave {
             text: "Elbereth".into(),
             medium: EngravingMedium::Dust,

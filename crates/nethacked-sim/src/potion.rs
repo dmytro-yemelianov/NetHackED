@@ -3,6 +3,8 @@
 
 mod breathe;
 mod dip;
+mod drink;
+mod effects;
 mod hit;
 mod hit_mon;
 mod mix;

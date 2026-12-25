@@ -1,0 +1,29 @@
+; ea-trident: a xorn eats uncursed trident
+@turns
+@magic
+@want chew|delicious|Awful
+@retry 10
+yn-default n
+setup
+key #
+ext polyself
+line xorn
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

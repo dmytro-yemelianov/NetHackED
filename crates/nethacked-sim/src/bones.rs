@@ -3,6 +3,7 @@
 use nethacked_arena::{HowLost, ItemId, ItemLocation, ItemRecord};
 use nethacked_core::{corrupt_buc_on_death, is_valid_bones_level};
 use nethacked_i18n::Messages;
+use nethacked_types::ONAME_BONES;
 use nethacked_types::{BonesData, BonesItem};
 
 use crate::events::GameEvent;
@@ -29,6 +30,7 @@ impl SimulationWorld {
     /// :104, saves it; `getlev`, restore.c:255, numbers it): what the old hero
     /// knew of it is gone, and it takes a new number.
     fn restore_bones_object(&mut self, id: ItemId) {
+        self.artifact_origin(id, ONAME_BONES, &mut Vec::new());
         let uses_known = self.uses_known(id);
         let o_id = self.next_ident();
         let item = &mut self.arena.items[id];

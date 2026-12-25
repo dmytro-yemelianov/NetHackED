@@ -1,0 +1,19 @@
+; dx-potion-monster-uncursed: a uncursed potion of monster detection
+@turns
+@magic
+@want (?i)monster|threaten|lonely
+@retry 3
+yn-default n
+setup
+identify
+probe
+log on
+key q
+yn a
+key \\n
+key m
+key .
+key m
+key .
+log off
+probe

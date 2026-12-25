@@ -2,7 +2,7 @@
 //! of object types.
 
 use nethacked_arena::ItemId;
-use nethacked_data::ObjIdx;
+use nethacked_data::{ObjIdx, RoleId};
 use nethacked_i18n::objnam;
 
 use crate::world::SimulationWorld;
@@ -30,12 +30,16 @@ impl SimulationWorld {
             self.observe_object(id);
         }
         self.priest_sees_blessing(id);
+        let artifact = |o: &nethacked_arena::ItemRecord| o.artifact_id.is_some() && o.obj.dknown;
+        if self.arena.items.get(id).is_some_and(artifact) {
+            self.find_artifact(id);
+        }
     }
 
     /// A Priest who names an object, even far away, knows its blessing.
     // C: part of `xname_flags` (objnam.c)
     pub(crate) fn priest_sees_blessing(&mut self, id: ItemId) {
-        if !self.role_named("Priest") {
+        if !self.role_is(nethacked_data::RoleId::Priest) {
             return;
         }
         if let Some(item) = self.arena.items.get_mut(id) {
@@ -46,14 +50,21 @@ impl SimulationWorld {
     /// C `obj_typename(otyp)`: "ring of protection called prot (ruby)".
     // C: objnam.c obj_typename
     pub fn obj_typename(&self, idx: ObjIdx) -> String {
-        // not modelled: a Samurai's names, role not in the engine (M7)
-        objnam::obj_typename(&self.type_view(idx), false, self.locale)
+        objnam::obj_typename(
+            &self.type_view(idx),
+            self.role_is(RoleId::Samurai),
+            self.locale,
+        )
     }
 
     /// C `simple_typename(otyp)`: the name or the look, and no more.
     // C: objnam.c simple_typename
     pub fn simple_typename(&self, idx: ObjIdx) -> String {
-        objnam::simple_typename(&self.type_view(idx), false, self.locale)
+        objnam::simple_typename(
+            &self.type_view(idx),
+            self.role_is(RoleId::Samurai),
+            self.locale,
+        )
     }
 
     /// C `safe_typename(otyp)`: the type's true name, for a message about
@@ -68,7 +79,7 @@ impl SimulationWorld {
             return glorkum(idx);
         }
         typ.name_known = true;
-        objnam::simple_typename(&typ, false, self.locale)
+        objnam::simple_typename(&typ, self.role_is(RoleId::Samurai), self.locale)
     }
 }
 

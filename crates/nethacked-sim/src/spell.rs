@@ -13,7 +13,7 @@ mod time;
 pub use study::book_level;
 
 use nethacked_arena::ItemId;
-use nethacked_data::{item_skill_id, ItemKindId};
+use nethacked_data::{item_skill_id, ItemKindId, RoleId};
 use nethacked_types::Skill;
 use serde::{Deserialize, Serialize};
 
@@ -141,8 +141,14 @@ impl SimulationWorld {
     }
 }
 
-/// The skill of the spells of spellbook `booktype` (`objects[].oc_skill`).
-// C: spell.c spell_skilltype
-pub fn spell_skilltype(booktype: ItemKindId) -> Option<Skill> {
-    item_skill_id(booktype).map(|(skill, _)| skill)
+impl SimulationWorld {
+    /// The skill of the spells of spellbook `booktype` (`objects[].oc_skill`); light is a
+    /// clerical spell for a Priest.
+    // C: spell.c spell_skilltype, role.c role_init
+    pub fn spell_skilltype(&self, booktype: ItemKindId) -> Option<Skill> {
+        if booktype == ItemKindId::SPE_LIGHT && self.role_is(RoleId::Priest) {
+            return Some(Skill::ClericSpell);
+        }
+        item_skill_id(booktype).map(|(skill, _)| skill)
+    }
 }

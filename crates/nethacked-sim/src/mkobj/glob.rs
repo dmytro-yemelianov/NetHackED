@@ -1,7 +1,7 @@
 //! The globs of the puddings run together (C `mkobj.c` `obj_nexto`,
 //! `obj_nexto_xy`, `obj_absorb`, `obj_meld`, `pudding_merge_message`).
 // not modelled: the merging of globs
-// picked up or dropped (M7); orotten, which the object does not keep (M7)
+// picked up or dropped (M7)
 
 use nethacked_arena::{HowLost, ItemId, ItemLocation};
 use nethacked_i18n::{makeplural, Messages};
@@ -92,10 +92,12 @@ impl SimulationWorld {
         let moves = self.scheduler.turn as i64;
         let b = self.arena.items[obj2].obj.clone();
         let b_wt = self.arena.items[obj2].weight;
+        let rotten = self.arena.items[obj2].erosion;
         let a = &mut self.arena.items[obj1];
         a.obj.bknown &= b.bknown;
         a.obj.rknown &= b.rknown;
         a.obj.greased &= b.greased;
+        a.erosion |= rotten; // C orotten, the other name of oeroded
         let o1wt = if a.obj.oeaten != 0 {
             a.obj.oeaten
         } else {

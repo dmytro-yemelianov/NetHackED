@@ -13,7 +13,7 @@ fn valkyrie(stage: &str) -> AgentSession {
         role: RoleId::Valkyrie,
         ..CharacterConfig::default()
     };
-    let mut s = AgentSession::new_with_character(9, config).unwrap();
+    let mut s = AgentSession::new_with_character(10, config).unwrap();
     s.set_dev(true);
     s.stage(stage).unwrap();
     s

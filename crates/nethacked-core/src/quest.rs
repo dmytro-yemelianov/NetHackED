@@ -4,6 +4,11 @@
 
 use serde::{Deserialize, Serialize};
 
+#[rustfmt::skip]
+#[path = "generated/quest_table.rs"]
+mod quest_table;
+use quest_table::QUEST_TABLE;
+
 /// Minimum experience level required for the Quest Leader to grant the quest.
 pub const QUEST_MIN_LEVEL: u32 = 14;
 
@@ -66,6 +71,10 @@ pub struct QuestState {
     /// C `svq.quest_status.killed_nemesis`: he is dead, whether she had the Quest or not.
     #[serde(default)]
     pub killed_nemesis: bool,
+    /// C `svq.quest_status.ldrgend`: the leader's gender (0 male, 1 female, 2 neuter).
+    pub ldrgend: u8,
+    /// C `svq.quest_status.nemgend`: the nemesis's gender, likewise.
+    pub nemgend: u8,
 }
 
 impl Default for QuestState {
@@ -76,6 +85,8 @@ impl Default for QuestState {
             nemesis_hp: 120,
             killed_leader: false,
             killed_nemesis: false,
+            ldrgend: 0,
+            nemgend: 0,
         }
     }
 }
@@ -178,91 +189,10 @@ pub struct RoleQuestConfig {
 /// names. Matching is case-insensitive. Returns `None` for roles NetHackED has
 /// no quest data for (previously a silent Archaeologist fallback).
 pub fn get_role_quest_config(role_name: &str) -> Option<RoleQuestConfig> {
-    let (role, leader, nemesis, artifact, home, goal, guardian) =
-        match role_name.to_lowercase().as_str() {
-            "valkyrie" => (
-                "Valkyrie",
-                "Norn",
-                "Lord Surtur",
-                "The Orb of Fate",
-                "the Shrine of Destiny",
-                "the cave of Surtur",
-                "warrior",
-            ),
-            "wizard" => (
-                "Wizard",
-                "Neferet the Green",
-                "Dark One",
-                "The Eye of the Aethiopica",
-                "the Lonely Tower",
-                "the Tower of Darkness",
-                "apprentice",
-            ),
-            "barbarian" => (
-                "Barbarian",
-                "Pelias",
-                "Thoth Amon",
-                "The Heart of Ahriman",
-                "the Camp of the Duali Tribe",
-                "the Duali Oasis",
-                "chieftain",
-            ),
-            "knight" => (
-                "Knight",
-                "King Arthur",
-                "Ixoth",
-                "The Magic Mirror of Merlin",
-                "Camelot Castle",
-                "the Isle of Glass",
-                "page",
-            ),
-            "monk" => (
-                "Monk",
-                "Grand Master",
-                "Master Kaen",
-                "The Eyes of the Overworld",
-                "the Monastery of Chan-Sune",
-                "the Monastery of the Earth-Lord",
-                "abbot",
-            ),
-            "rogue" => (
-                "Rogue",
-                "Master of Thieves",
-                "Master Assassin",
-                "The Master Key of Thievery",
-                "the Thieves' Guild Hall",
-                "the Assassins' Guild Hall",
-                "thug",
-            ),
-            "tourist" => (
-                "Tourist",
-                "Twoflower",
-                "Master of Thieves",
-                "The Platinum Yendorian Express Card",
-                "Ankh-Morpork",
-                "the Thieves' Guild Hall",
-                "guide",
-            ),
-            "healer" => (
-                "Healer",
-                "Hippocrates",
-                "Cyclops",
-                "The Staff of Aesculapius",
-                "the Temple of Epidaurus",
-                "the Temple of Coeus",
-                "attendant",
-            ),
-            "archaeologist" => (
-                "Archaeologist",
-                "Lord Carnarvon",
-                "Minion of Huhetotl",
-                "The Orb of Detection",
-                "the College of Archeology",
-                "the Tomb of the Toltec Kings",
-                "student",
-            ),
-            _ => return None,
-        };
+    let row = QUEST_TABLE
+        .iter()
+        .find(|r| r[0].eq_ignore_ascii_case(role_name))?;
+    let [role, leader, nemesis, artifact, home, goal, guardian] = *row;
     Some(RoleQuestConfig {
         role_name: role,
         leader_name: leader,
@@ -278,8 +208,8 @@ pub fn get_role_quest_config(role_name: &str) -> Option<RoleQuestConfig> {
 /// roles without quest data (documented default; keeps quest levels playable).
 pub fn get_role_quest_config_or_default(role_name: &str) -> RoleQuestConfig {
     get_role_quest_config(role_name)
-        .or_else(|| get_role_quest_config("archaeologist"))
-        .expect("archaeologist quest data exists")
+        .or_else(|| get_role_quest_config("archeologist"))
+        .expect("archeologist quest data exists")
 }
 
 #[cfg(test)]
@@ -306,7 +236,7 @@ mod tests {
     /// (role, leader, nemesis, artifact) written from role.c urole table (C ref §15).
     const C_TABLE: [(&str, &str, &str, &str); 9] = [
         (
-            "Archaeologist",
+            "Archeologist",
             "Lord Carnarvon",
             "Minion of Huhetotl",
             "The Orb of Detection",
@@ -367,7 +297,7 @@ mod tests {
     #[test]
     fn guardian_names_match_c() {
         for (role, g) in [
-            ("Archaeologist", "student"),
+            ("Archeologist", "student"),
             ("Barbarian", "chieftain"),
             ("Healer", "attendant"),
             ("Knight", "page"),
@@ -387,7 +317,7 @@ mod tests {
 
     #[test]
     fn unknown_role_is_none() {
-        assert!(get_role_quest_config("Samurai").is_none());
+        assert!(get_role_quest_config("Wanderer").is_none());
         assert!(get_role_quest_config("").is_none());
     }
 
@@ -421,8 +351,7 @@ mod tests {
 
     #[test]
     fn test_quest_state_serde_default_killed_leader() {
-        let legacy_json =
-            r#"{"progress":"Assigned","artifact_location":"HeldByNemesis","nemesis_hp":120}"#;
+        let legacy_json = r#"{"progress":"Assigned","artifact_location":"HeldByNemesis","nemesis_hp":120,"ldrgend":0,"nemgend":0}"#;
         let state: QuestState =
             serde_json::from_str(legacy_json).expect("legacy QuestState should deserialize");
         assert_eq!(state.progress, QuestProgress::Assigned);

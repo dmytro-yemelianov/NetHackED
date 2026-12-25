@@ -1,0 +1,20 @@
+; dx-ball-level-4: she asks of a far place
+@turns
+@magic
+@want You see
+@retry 30
+yn-default n
+setup
+set int 25
+identify
+probe
+log on
+key a
+yn a
+yn ,
+key m
+key .
+key m
+key .
+log off
+probe

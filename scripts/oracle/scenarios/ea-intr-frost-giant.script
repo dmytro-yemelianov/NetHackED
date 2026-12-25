@@ -1,0 +1,38 @@
+; ea-intr-frost-giant: she eats a frost giant corpse
+@turns
+@magic
+@want @givit |@should_givit |You feel 
+@retry 3
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

@@ -1,0 +1,18 @@
+; po-gain-energy-cursed: she drinks a cursed potion of gain energy
+@turns
+@magic
+@want @peffect_gain_energy potion\.c:1242\b
+@retry 2
+yn-default n
+setup
+identify
+probe
+log on
+key q
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

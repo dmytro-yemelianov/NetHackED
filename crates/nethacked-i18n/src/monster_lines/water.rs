@@ -206,4 +206,15 @@ impl Messages {
             Locale::Uk => format!("{who} стає {uk}."),
         }
     }
+
+    /// C `dry_a_towel` tells: "Your towel dries out.", or only dries.
+    // C: weapon.c dry_a_towel
+    pub fn towel_dries(who: &str, out: bool, locale: Locale) -> String {
+        match (locale, out) {
+            (Locale::En, true) => format!("{who} dries out."),
+            (Locale::En, false) => format!("{who} dries."),
+            (Locale::Uk, true) => format!("{who} висихає."),
+            (Locale::Uk, false) => format!("{who} підсихає."),
+        }
+    }
 }

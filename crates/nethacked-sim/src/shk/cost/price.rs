@@ -136,9 +136,14 @@ impl SimulationWorld {
 
     /// C `Is_candle(obj) && obj->age < 20L * objects[obj->otyp].oc_cost`.
     pub(crate) fn partly_used_candle(&self, obj: ItemId) -> bool {
-        let otyp = self.otyp(obj);
+        self.burnt_down(self.otyp(obj), self.arena.items[obj].obj.age)
+    }
+
+    /// A candle with less than its `full_burn_time` left.
+    // C: part of `get_cost` (shk.c) and `doname_base` (objnam.c)
+    pub(crate) fn burnt_down(&self, otyp: Option<K>, turns_left: i64) -> bool {
         let candle = matches!(otyp, Some(K::TALLOW_CANDLE | K::WAX_CANDLE));
-        candle && self.arena.items[obj].obj.age < 20 * self.oc_cost(otyp)
+        candle && turns_left < 20 * self.oc_cost(otyp)
     }
 
     /// C `corpsenm_price_adj(obj)`: what the monster of a tin, an egg or a

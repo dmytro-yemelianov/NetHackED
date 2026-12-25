@@ -68,6 +68,7 @@
 {"Gold":{"Ready":{"count":null}}}
 {"Gold":"Read"}
 {"Gold":"Flip"}
+{"Gold":"Eat"}
 {"Chat":"North"}
 {"Run":["East","Run"]}
 {"Travel":{"x":5,"y":6}}
@@ -88,3 +89,8 @@
 {"EngraveWith":{"item_index":2,"text":"Elbereth"}}
 {"BreakWand":3}
 {"CastAsk":2}
+{"Invoke":3}
+"EatHere"
+"TinHere"
+"Terrain"
+"ListGenocided"

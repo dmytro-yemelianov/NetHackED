@@ -166,7 +166,7 @@ impl SimulationWorld {
         if self.worn.owornmask(ring).bits() != 0 {
             self.remove_worn_item(ring, false, events);
         }
-        self.freeinv(ring);
+        self.freeinv(ring, events);
         self.mpickobj(mon, ring, events);
     }
 
@@ -240,7 +240,7 @@ impl SimulationWorld {
                 return Step::Return(1);
             }
         }
-        self.setworn(Some(ring), mask);
+        self.setworn_said(Some(ring), mask, events);
         self.ring_on(ring, events);
         let line = self.prinv(None, ring, None, 0);
         say(events, &line);

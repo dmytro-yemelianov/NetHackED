@@ -1,0 +1,13 @@
+; ea-dog: she eats a little dog
+@turns
+@magic
+@want eating the little dog was a bad idea
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

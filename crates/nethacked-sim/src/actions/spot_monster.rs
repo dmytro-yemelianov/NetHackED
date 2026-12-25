@@ -27,6 +27,14 @@ impl SimulationWorld {
         !known && (!safe || mondata::is_hider(mdat))
     }
 
+    /// Whether her weapon will not spare the peaceful `mon` that she knows is
+    /// there: intelligent chaotic weapons (Stormbringer) want blood.
+    // C: uhitm.c do_attack
+    pub(crate) fn blade_wants(&self, mon: ActorId) -> bool {
+        let m = &self.arena.actors[mon];
+        self.is_art(self.uwep(), "ART_STORMBRINGER") && (!m.mon.mundetected || self.sensemon(m))
+    }
+
     /// The end of C `spoteffects`: a monster on the hero's square stops
     /// hiding and sleeping; a piercer drops on her, another surprises her (a
     /// peaceful one she surprises turns hostile); then it is moved aside.

@@ -1,0 +1,25 @@
+; iv-talk-same: on the plane of Earth she chats with a valkyrie
+@turns
+@magic
+@role Valkyrie
+@race human
+@gender female
+@align neutral
+@want Talk\? --
+@retry 150
+yn-default n
+setup
+identify
+probe
+log on
+key ^V
+line ?
+pickrow earth
+line nothing
+key ^G
+line valkyrie
+key #
+ext chat
+yn l
+log off
+probe

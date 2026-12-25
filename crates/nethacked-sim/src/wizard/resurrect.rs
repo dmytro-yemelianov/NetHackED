@@ -1,7 +1,7 @@
 //! The Wizard comes back, and the trouble for the one who did him in (C
 //! wizard.c `resurrect`, `intervene`, `wizdeadorgone`).
 
-use nethacked_arena::{ActorId, ItemLocation};
+use nethacked_arena::ActorId;
 use nethacked_data::MonsterSpeciesId as M;
 use nethacked_i18n::Messages;
 use nethacked_types::LARGEST_INT;
@@ -58,7 +58,7 @@ impl SimulationWorld {
             let mm = &self.migrating[i];
             let elapsed = moves - mm.actor.mon.mlstmv;
             // if he has the Amulet, he won't bring it to you
-            if !(mm.actor.mon.iswiz && !migrant_has_amulet(mm) && elapsed > 0) {
+            if !(mm.actor.mon.iswiz && !self.migrant_has_amulet(mm) && elapsed > 0) {
                 i += 1;
                 continue;
             }
@@ -135,16 +135,11 @@ impl SimulationWorld {
             self.plight.udg_cnt = self.rn1(250, 50) as u32;
         }
     }
-}
 
-/// C `mon_has_amulet` of a monster on `migrating_mons`: its own pack, not
-/// what lies in its containers.
-fn migrant_has_amulet(mm: &MigratingMon) -> bool {
-    let carried = mm
-        .pack
-        .iter()
-        .filter(|(_, it)| !matches!(it.location, ItemLocation::InContainer(_)));
-    carried
-        .into_iter()
-        .any(|(_, it)| crate::actions::items::is_real_amulet(it))
+    /// C `mon_has_amulet` of a monster on `migrating_mons`: its own pack, not
+    /// what lies in its containers.
+    fn migrant_has_amulet(&self, mm: &MigratingMon) -> bool {
+        let mut carried = mm.pack.iter().filter_map(|o| self.arena.items.get(*o));
+        carried.any(crate::actions::items::is_real_amulet)
+    }
 }

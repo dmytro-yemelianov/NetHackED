@@ -1,0 +1,13 @@
+; af-touch-selfwilled: Excalibur blasts a Valkyrie
+@turns
+@magic
+@want blasted
+@retry 5
+yn-default n
+setup
+identify
+probe
+log on
+key ,
+log off
+probe

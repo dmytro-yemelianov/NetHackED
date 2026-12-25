@@ -10,7 +10,7 @@ use nethacked_types::{Buc, Coord, Tile};
 
 /// The effects of a kick east from (40, 10), at open floor with `there` on it.
 fn kicked(there: Option<K>, boots: Option<K>, foe: bool) -> Vec<Effect> {
-    let mut session = AgentSession::new(42).unwrap();
+    let mut session = AgentSession::new(45).unwrap();
     let w = session.world_mut();
     let (me, hero) = (w.player_id, Coord::new(40, 10).unwrap());
     w.arena.actors[me].coord = hero;

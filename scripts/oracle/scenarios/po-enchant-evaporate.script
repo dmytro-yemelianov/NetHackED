@@ -1,0 +1,22 @@
+; po-enchant-evaporate: too much enchantment evaporates
+@turns
+@magic
+@want (?i)evaporat
+@retry 40
+yn-default n
+setup
+identify
+probe
+log on
+key W
+yn b
+key m
+key .
+key r
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

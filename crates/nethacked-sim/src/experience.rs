@@ -8,7 +8,7 @@ use nethacked_data::roles::{rank_of, role_stats, Advance, LevelAbility};
 use nethacked_data::Prop;
 use nethacked_data::{RaceId, RoleId};
 use nethacked_i18n::Messages;
-use nethacked_types::{Buc, LARGEST_INT, MAXULEV};
+use nethacked_types::{Buc, Handedness, LARGEST_INT, MAXULEV};
 
 use crate::actions::stairs::goto::Arrival;
 use crate::attributes::Attr;
@@ -18,15 +18,12 @@ use crate::progress::newuexp;
 use crate::props::prop_named;
 use crate::world::{say, SimulationWorld};
 
-/// C `SPELL_LEV_PW(1)` (spell.h).
-const SPELL_LEV_PW_1: u32 = 5;
-
 impl SimulationWorld {
     /// The hero's title at her experience level (C `rank_of(u.ulevel,
     /// Role_switch, flags.female)`).
     pub fn rank(&self) -> &'static str {
         let female = self.hero_female();
-        role_stats(&self.role_name).map_or("Player", |r| rank_of(r, self.hero_level(), female))
+        role_stats(self.role_name()).map_or("Player", |r| rank_of(r, self.hero_level(), female))
     }
 
     /// C `flags.female`: a Valkyrie always, otherwise the hero's recorded sex.
@@ -37,9 +34,9 @@ impl SimulationWorld {
     }
 
     /// C `u_init_misc`, before the first level is made: `newhp()` and
-    /// `newpw()` at level 0 and the level-1 abilities (`adjabil(0, 1)`).
+    /// `newpw()` at level 0, the level-1 abilities (`adjabil(0, 1)`) and the hand she uses.
     // C: u_init.c u_init_misc
-    pub(crate) fn u_init_misc(&mut self) {
+    pub fn u_init_misc(&mut self) {
         self.set_uasmon(&mut Vec::new());
         let hp = self.newhp_at(0);
         let pw = self.newpw_at(0) as u32;
@@ -48,19 +45,11 @@ impl SimulationWorld {
         self.plight.uenpeak = pw as i32;
         // C u_init.c:999; at level 1 it says nothing (FROMOUTSIDE is set).
         self.adjabil_into(0, 1, &mut Vec::new());
-    }
-
-    /// The spell floor of `u_init_skills_discoveries`, then `init_attr`; then
-    /// C's `moveloop_preamble` for a new game.
-    // C: u_init.c u_init_skills_discoveries
-    pub(crate) fn u_init(&mut self) {
-        if self.num_spells() != 0 {
-            let pw = self.player_max_pw.max(SPELL_LEV_PW_1);
-            (self.player_pw, self.player_max_pw) = (pw, pw);
-            self.plight.uenpeak = pw as i32;
-        }
-        self.init_hero_attributes();
-        self.moveloop_preamble();
+        // roughly based on distribution in human population
+        self.hero.uhandedness = match self.rn2(10) {
+            0 => Handedness::Left,
+            _ => Handedness::Right,
+        };
     }
 
     fn roll_advance(&mut self, role: &Advance, race: &Advance, level: u32, xlev: u32) -> i32 {
@@ -119,10 +108,8 @@ impl SimulationWorld {
                 (r.hirnd + c.hirnd, r.hifix + c.hifix)
             };
             let en = self.rn1((self.acurr(Attr::Wis) / 2 + rnd) as u32, fix);
-            // C exper.c enermod; Priest is not an engine role (`RoleId`) yet
             match self.role_id {
-                _ if self.role_named("Priest") => 2 * en,
-                Some(RoleId::Wizard) => 2 * en,
+                Some(RoleId::Priest | RoleId::Wizard) => 2 * en,
                 Some(RoleId::Healer | RoleId::Knight) => (3 * en) / 2,
                 Some(RoleId::Barbarian | RoleId::Valkyrie) => (3 * en) / 4,
                 _ => en,
@@ -250,7 +237,7 @@ impl SimulationWorld {
     fn lose_level(&mut self, drainer: Option<&str>, events: &mut Vec<GameEvent>) -> bool {
         let level = self.hero_level();
         if level > 1 || drainer.is_some() {
-            let text = Messages::goodbye_level(&self.role_name, level, self.locale);
+            let text = Messages::goodbye_level(self.role_name(), level, self.locale);
             say(events, &text);
         }
         if level > 1 {
@@ -326,8 +313,9 @@ impl SimulationWorld {
             } else if old >= a.level && new < a.level {
                 self.lose_level_ability(a, prop, mask, events);
             }
-            // not modelled: postadjabil's see_monsters for HWarning and
-            // HSee_invisible (the frontends draw from the predicates).
+            if matches!(prop, Prop::Warning | Prop::SeeInvis) && old != new {
+                self.see_monsters(events); // postadjabil
+            }
         }
         events.extend(self.adjust_weapon_slots(old, new));
     }
@@ -452,7 +440,7 @@ impl SimulationWorld {
 }
 
 /// `u.uhpinc[level] = v` (or `u.ueninc`).
-fn record(increments: &mut Vec<i32>, level: u32, v: i32) {
+pub(crate) fn record(increments: &mut Vec<i32>, level: u32, v: i32) {
     let i = level as usize;
     if increments.len() <= i {
         increments.resize(i + 1, 0);

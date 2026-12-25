@@ -1,0 +1,37 @@
+; tn-hatch-dragon: a dragon hatchling says Gleep
+@turns
+@magic
+@want Gleep
+@retry 20
+yn-default n
+setup
+set hatch a 3
+identify
+probe
+log on
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

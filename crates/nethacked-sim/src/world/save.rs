@@ -44,6 +44,7 @@ impl SimulationWorld {
         }
         world.ruleset = rs;
         world.role_init(); // C: restore.c restgamestate
+        world.adj_erinys();
         if !legacy_object_timers {
             world.validate_object_timers().map_err(LoadError::Json)?;
         }
@@ -137,7 +138,7 @@ impl SimulationWorld {
     /// Register imported, cached and explicitly mutated records without RNG.
     pub fn register_existing_artifacts(&mut self) {
         let rules = &self.ruleset;
-        let history = &mut self.arena.artifact_history;
+        let history = &mut self.arena.artiexist;
         let mut register = |item: &mut nethacked_arena::ItemRecord| {
             if item.artifact_id.is_none() {
                 item.artifact_id = rules.artifact_id_for_item(&item.name).map(str::to_owned);

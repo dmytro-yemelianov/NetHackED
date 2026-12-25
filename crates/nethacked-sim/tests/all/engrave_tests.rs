@@ -183,6 +183,7 @@ fn the_wish_costs_no_move_and_a_wrested_wand_is_known_before_it_is_dust() {
     let start = |spe| {
         let mut w = hero();
         let wand = carry_spe(&mut w, K::WAN_WISHING, Buc::Uncursed, spe);
+        one_hero::dice(&mut w, 2); // dice that wrest the wand
         (w, wand)
     };
     let (mut w, wand) = start(1);

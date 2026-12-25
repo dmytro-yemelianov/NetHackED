@@ -1,0 +1,21 @@
+; af-retouch-silver: her silver saber sears her when she turns
+@turns
+@magic
+@want @retouch_object artifact\.c:2552\b
+@retry 5
+yn-default n
+setup
+identify
+probe
+log on
+key w
+yn a
+key #
+ext polyself
+line barbed devil
+key m
+key .
+key m
+key .
+log off
+probe

@@ -22,8 +22,8 @@ use crate::world::SimulationWorld;
 pub enum Wished {
     /// The player asked for "nothing" (C's `no_wish`).
     Nothing,
-    /// The wish is spent and nothing comes of it (C's `&hands_obj`). Not
-    /// modelled: the quest artifacts, whose refusal this is (M7).
+    /// The wish is spent and nothing comes of it (C's `&hands_obj`). So an
+    /// artifact is denied.
     Refused,
     /// Nothing in the game fits (C's null object).
     NoMatch,
@@ -74,8 +74,10 @@ impl SimulationWorld {
         self.wished_light(&w);
         self.wished_enchantment(&mut w);
         self.wished_monster(&w);
-        self.wished_state(&w);
-        Wished::Object(otmp)
+        match self.wished_state(&w) {
+            true => Wished::Object(otmp),
+            false => Wished::Refused,
+        }
     }
 
     /// Gold is made as it is, without the prefixes.
@@ -170,8 +172,6 @@ impl SimulationWorld {
     }
 
     /// "lit": a lamp, a candle or burning oil, if there is anything to burn.
-    /// Not modelled: `place_object` at the hero for `begin_burn`'s light
-    /// source on the map, and the timer that uses the fuel up (M7).
     // C: objnam.c readobjnam
     fn wished_light(&mut self, w: &Making) {
         let burns = matches!(
@@ -186,8 +186,8 @@ impl SimulationWorld {
             )
         );
         if w.d.islit && burns {
-            let obj = &mut self.arena.items[w.otmp].obj;
-            obj.lamplit = obj.age != 0 || w.typ == Some(K::MAGIC_LAMP);
+            // C places it at the hero for a while: a light source on the map
+            self.begin_burn(w.otmp, false, &mut Vec::new());
         }
     }
 

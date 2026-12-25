@@ -166,7 +166,7 @@ fn a_blessed_object_detection_shows_every_object() {
         w.arena.items[theirs].location = ItemLocation::CarriedBy(monster);
         w.arena.items[inside].location = ItemLocation::InContainer(sack);
         let (_, known) = drink(&mut w, K::POT_OBJECT_DETECTION, buc);
-        assert!(!known);
+        assert!(known, "the map shows them");
         for id in [mine, sack, theirs, inside] {
             assert_eq!(w.arena.items[id].obj.dknown, shown, "{buc:?}");
         }

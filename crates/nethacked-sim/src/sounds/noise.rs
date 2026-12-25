@@ -128,7 +128,7 @@ impl SimulationWorld {
             Ms::Orc => Does(D::Grunts),
             Ms::Djinni => self.djinni_speech(mon),
             Ms::Boast if !peaceful => self.boast(mon, ev),
-            Ms::Boast | Ms::Humanoid => self.humanoid_speech(mon),
+            Ms::Boast | Ms::Humanoid => self.humanoid_speech(mon, ev),
             Ms::Seduce => self.seduce_speech(mon, ev),
             Ms::Arrest if peaceful => Says(S::JustTheFacts {
                 female: self.hero_female(),

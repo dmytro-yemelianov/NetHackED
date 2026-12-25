@@ -121,13 +121,10 @@ fn artifact_history_survives_destruction_cache_legacy_and_renamed_saves() {
     ));
     assert!(!world.arena.items.contains_key(id));
     world.unpack_or_generate_level(BranchId::DungeonsOfDoom, 2);
-    assert!(world.arena.artifact_history.contains("ART_EXCALIBUR"));
+    assert!(world.arena.artiexist.contains("ART_EXCALIBUR"));
     let mut save =
         serde_json::from_str::<serde_json::Value>(&world.to_save_json().unwrap()).unwrap();
-    save["arena"]
-        .as_object_mut()
-        .unwrap()
-        .remove("artifact_history");
+    save["arena"].as_object_mut().unwrap().remove("artiexist");
     fn strip(value: &mut serde_json::Value) {
         match value {
             serde_json::Value::Object(map) => {
@@ -149,7 +146,7 @@ fn artifact_history_survives_destruction_cache_legacy_and_renamed_saves() {
     let mut loaded =
         SimulationWorld::from_save_json(&legacy, world.ruleset.clone(), &world.ruleset_ref)
             .unwrap();
-    assert!(loaded.arena.artifact_history.contains("ART_EXCALIBUR"));
+    assert!(loaded.arena.artiexist.contains("ART_EXCALIBUR"));
     loaded.unpack_or_generate_level(BranchId::DungeonsOfDoom, 1);
     let restored = loaded
         .arena
@@ -163,7 +160,7 @@ fn artifact_history_survives_destruction_cache_legacy_and_renamed_saves() {
     let loaded =
         SimulationWorld::from_save_json(&save, loaded.ruleset.clone(), &loaded.ruleset_ref)
             .unwrap();
-    assert!(loaded.arena.artifact_history.contains("ART_EXCALIBUR"));
+    assert!(loaded.arena.artiexist.contains("ART_EXCALIBUR"));
     // A bare old non-artifact record has no display-name guessing.
     assert!(!loaded.arena.items.contains_key(id));
 }
@@ -202,9 +199,9 @@ fn bones_preserves_stable_artifact_identity_with_renamed_import_and_destroyed_hi
         .find(|(_, i)| i.artifact_id.as_deref() == Some("ART_GRIMTOOTH"))
         .map(|(id, _)| id)
         .unwrap();
-    assert!(recipient.arena.artifact_history.contains("ART_GRIMTOOTH"));
+    assert!(recipient.arena.artiexist.contains("ART_GRIMTOOTH"));
     recipient.arena.destroy_item(id).unwrap();
-    assert!(recipient.arena.artifact_history.contains("ART_GRIMTOOTH"));
+    assert!(recipient.arena.artiexist.contains("ART_GRIMTOOTH"));
 }
 
 #[test]
@@ -226,8 +223,8 @@ fn explicitly_mutated_and_imported_artifacts_register_without_rng() {
     imported.artifact_id = None;
     world.arena.items.insert(imported);
     world.register_existing_artifacts();
-    assert!(world.arena.artifact_history.contains("ART_FIRE_BRAND"));
-    assert!(world.arena.artifact_history.contains("ART_ORB_OF_FATE"));
+    assert!(world.arena.artiexist.contains("ART_FIRE_BRAND"));
+    assert!(world.arena.artiexist.contains("ART_ORB_OF_FATE"));
     assert_eq!(world.rng.next_u64(), expected_rng.next_u64());
 }
 
@@ -249,13 +246,13 @@ fn public_room_generation_artifact_hook_and_save_continuation() {
         std::sync::Arc::new(rules),
         nethacked_data::ruleset::RulesetRef::vanilla(),
     );
-    assert!(world.arena.artifact_history.is_empty());
+    assert!(world.arena.artiexist.is_empty());
     let initial_ids: Vec<_> = world.arena.items.iter().map(|(id, _)| id).collect();
     let made = |seed| {
         let mut world = world.clone();
         world.rng = rand_chacha::ChaCha8Rng::seed_from_u64(seed);
         world.unpack_or_generate_level(BranchId::DungeonsOfDoom, 4);
-        let one = |w: &SimulationWorld| w.arena.artifact_history.len() == 1;
+        let one = |w: &SimulationWorld| w.arena.artiexist.len() == 1;
         one(&world).then_some(world)
     };
     let mut world = (0..500).find_map(made).expect("an artifact");
@@ -280,10 +277,8 @@ fn public_room_generation_artifact_hook_and_save_continuation() {
         item.location,
         nethacked_arena::ItemLocation::Floor(_)
     ));
-    assert_eq!(
-        world.arena.artifact_history,
-        std::collections::BTreeSet::from([name])
-    );
+    assert!(world.arena.artiexist.contains(&name));
+    assert_eq!(world.arena.artiexist.len(), 1);
 
     let save = world.to_save_json().unwrap();
     let mut loaded =
@@ -292,7 +287,7 @@ fn public_room_generation_artifact_hook_and_save_continuation() {
         world.arena.items.iter().collect::<Vec<_>>(),
         loaded.arena.items.iter().collect::<Vec<_>>()
     );
-    assert_eq!(world.arena.artifact_history, loaded.arena.artifact_history);
+    assert_eq!(world.arena.artiexist, loaded.arena.artiexist);
     assert_eq!(world.rng.next_u64(), loaded.rng.next_u64());
     world.unpack_or_generate_level(BranchId::DungeonsOfDoom, 5);
     loaded.unpack_or_generate_level(BranchId::DungeonsOfDoom, 5);

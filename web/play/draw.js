@@ -1,9 +1,9 @@
 import { term, pixel } from './env.js';
 import { state, loadScreen } from './state.js';
-import { COLS, ROWS, STR, ROLES, ROLE, PETS } from './strings.js';
+import { COLS, ROWS, ROLE } from './strings.js';
+import { choiceBegun, choiceLines } from './choice.js';
 import { esc, pad } from './util.js';
 import { menuLines, menuHeadings } from './prompt.js';
-import { saves } from './saves.js';
 import { panelDraw, touchSync } from './touch.js';
 import { fitTerm } from './fit-math.js';
 import { windowLeft } from './pick-list.js';
@@ -122,24 +122,7 @@ export function draw() {
   panelDraw();
 }
 
-export function pickScreen() {
-  const out = [
-    '',
-    `  ${STR.tagline}`,
-    '  from Yemelianov (Emelyanov Dmytro)',
-    '',
-    `  ${STR.pick}`,
-    '',
-  ];
-  ROLES.forEach(([, , label, raceLabel], i) => out.push(`    ${String.fromCharCode(97 + i)} - ${label} (${raceLabel})`));
-  out.push('', `    * - ${STR.random}`, `    p - ${STR.pet}: ${STR.pets[PETS[state.pet]]}`);
-  saves().forEach((name, i) => out.push(`    ${i + 1} - ${STR.cont}: ${name}`));
-  out.push('', `  ${STR.pickHint}`);
-  if (state.pickMessage) out.push('', `  ${state.pickMessage}`);
-  if (pixel) out.push(`  ${STR.displayKeys}`);
-  if (state.packLabel) out.push('', `  ${STR.pack}: ${state.packLabel}`);
-  return out.map(pad);
-}
+export const pickScreen = () => choiceLines().map(pad);
 
 // Color role per cell for the pixel renderer.
 export function drawPixel(lines, mapShown) {
@@ -151,7 +134,7 @@ export function drawPixel(lines, mapShown) {
       if (headings.has(row) && col >= headings.get(row)) {
         r = ROLE.accent;
       } else if (state.mode === 'pick') {
-        r = row === 1 ? ROLE.message : row === 2 ? ROLE.accent : ROLE.text;
+        r = choiceBegun() ? (row === 0 ? ROLE.message : ROLE.text) : row === 1 ? ROLE.message : row === 2 ? ROLE.accent : ROLE.text;
       } else if (row === 0) {
         r = ROLE.message;
       } else if (row <= 21 && mapShown) {

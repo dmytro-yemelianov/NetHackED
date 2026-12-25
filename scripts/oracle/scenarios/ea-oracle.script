@@ -1,0 +1,14 @@
+; ea-oracle: she buys a minor consultation and hears a rumor
+@turns
+@magic
+@want True to her word
+yn-default n
+setup
+probe
+log on
+key #
+ext chat
+yn l
+yn y
+log off
+probe

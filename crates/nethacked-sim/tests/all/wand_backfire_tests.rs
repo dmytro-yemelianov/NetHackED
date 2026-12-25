@@ -317,6 +317,7 @@ fn f_b1_pre_03_half_physical_survives_where_control_dies() {
     let mut w = world();
     let pid = w.player_id;
     let orb = carry(&mut w, I::ART_ORB_OF_FATE, Buc::Uncursed);
+    w.addinv(orb, &mut Vec::new());
     let id = wand(&mut w, Buc::Cursed, 2, 1);
     set_hp(&mut w, 6, 50);
     pin_tier(&mut w);
@@ -324,8 +325,7 @@ fn f_b1_pre_03_half_physical_survives_where_control_dies() {
     w.rng = rng.clone();
     let pre = w.clone();
     let events = w.step_player_action(zap());
-    assert_eq!(w.arena.actors[pid].hp, 1);
-    assert_eq!(w.hero.base_hp, 1);
+    assert_eq!((w.arena.actors[pid].hp, w.hero.base_hp), (1, 1));
     assert!(!w.arena.actors[pid].is_dead);
     assert!(w.arena.items.get(id).is_none());
     assert!(w.arena.items.get(orb).is_some());
@@ -447,8 +447,7 @@ fn f_b1_pre_06_rehumanize_under_s5_guard_rereads_live_form() {
         Tile::Pool | Tile::Moat | Tile::Lava
     ));
     assert!(!w.level.traps.contains_key(&HERO));
-    assert!(w.genocide_registry.genocided_species.is_empty());
-    assert!(w.genocide_registry.genocided_classes.is_empty());
+    assert!(w.genocideless());
     let tier = pin_tier(&mut w);
     // [100, 6, 6, 2]: the revert re-reads the live form, so exercise draws.
     w.rng = seeded(2, |gate, _, _| gate == 0);

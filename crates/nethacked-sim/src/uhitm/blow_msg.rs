@@ -7,6 +7,7 @@ use nethacked_data::{ItemKindId as K, RoleId};
 use nethacked_i18n::{monnam::unseen_monster, BlowVerb, Messages};
 use nethacked_types::Skill;
 
+use super::{Blow, HitData, Hmon};
 use crate::events::GameEvent;
 use crate::ray::exclam;
 use crate::weapon::WeaponObj;
@@ -16,8 +17,6 @@ impl SimulationWorld {
     /// C `missum(mdef, mattk, wouldhavehit)`: the hero's line of a miss,
     /// then the target wakes unless it is helpless. `mattk` is `hitum`'s
     /// `uattk`, the first attack of her form.
-    // not modelled: "Your armor is rather cumbersome...", of the Monk's suit
-    // penalty that find_roll_to_hit does not take (roles, M7)
     // C: uhitm.c missum
     pub(crate) fn missum(&mut self, mdef: ActorId, events: &mut Vec<GameEvent>) {
         let uattk = self
@@ -44,7 +43,7 @@ impl SimulationWorld {
     /// How the hero strikes with `obj` (`None`: bare hands) in
     /// `hmon_hitmon_msg_hit` (uhitm.c:1651-1656).
     // C: uhitm.c hmon_hitmon_msg_hit
-    pub(crate) fn blow_verb(&self, obj: Option<&WeaponObj>) -> BlowVerb {
+    fn blow_verb(&self, obj: Option<&WeaponObj>) -> BlowVerb {
         let bash = |o: &WeaponObj| {
             self.armcat(o.id) == Some(ArmorSlot::Shield) || o.otyp == Some(K::HEAVY_IRON_BALL)
         };
@@ -60,28 +59,38 @@ impl SimulationWorld {
         }
     }
 
-    /// C `hmon_hitmon_msg_hit` of a blow in melee that left `mon` alive (not
-    /// `hmd->destroyed`): "You hit the jackal!". `verb` is `None` when the
-    /// blow said its own line (C `hmd->hittxt`).
-    // The thrown branch's line is hmon_thrown's (throw/thit.rs).
+    /// C `hmon_hitmon_msg_hit`: "You hit the jackal!", or "The dart hits the
+    /// jackal." of what flew, unless the blow said its own line or killed;
+    /// each missile of a volley tells its hit.
     // not modelled: "You hit it." without the option `verbose`, on (M8)
     // C: uhitm.c hmon_hitmon_msg_hit
-    pub(crate) fn hmon_hitmon_msg_hit(
+    pub(super) fn hmon_hitmon_msg_hit(
         &mut self,
+        hmd: &HitData,
         mon: ActorId,
-        verb: Option<BlowVerb>,
-        dmg: u32,
+        obj: Option<&WeaponObj>,
+        blow: Blow<'_>,
         events: &mut Vec<GameEvent>,
     ) {
-        let Some(verb) = verb else {
+        let shot = blow.shot.zip(obj);
+        let ordinal = shot.and_then(|(shot, obj)| shot.ordinal(obj.otyp));
+        if hmd.hittxt || (hmd.destroyed && ordinal.is_none()) {
             return;
+        }
+        let line = if let Some(obj) = obj.filter(|_| hmd.thrown != Hmon::Melee) {
+            let name = self.obj_name_observe(obj.id);
+            let who = self.hit_target(mon);
+            let it = who == Messages::ray_it(self.locale);
+            let force = if it { "." } else { exclam(hmd.dmg) };
+            Messages::missile_hits(name.obj(), ordinal, &who, force, self.locale)
+        } else {
+            let m = &self.arena.actors[mon];
+            let end = match self.canseemon(m) {
+                true => exclam(hmd.dmg),
+                false => ".",
+            };
+            Messages::you_strike(self.blow_verb(obj), &self.mon_nam(m), end, self.locale)
         };
-        let m = &self.arena.actors[mon];
-        let end = match self.canseemon(m) {
-            true => exclam(i32::try_from(dmg).unwrap_or(i32::MAX)),
-            false => ".",
-        };
-        let line = Messages::you_strike(verb, &self.mon_nam(m), end, self.locale);
         say(events, &line);
     }
 }

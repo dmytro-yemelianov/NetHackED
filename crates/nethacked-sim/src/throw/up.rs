@@ -38,8 +38,7 @@ impl SimulationWorld {
 
     /// An object thrown upward comes down on the hero's head. Not
     /// modelled: a potion's `potionhit`, a cream pie's or
-    /// venom's blinding and "You've got it all over your face!" (M7); an
-    /// artifact's `artifact_hit` and its `rn1(18, 2)` (M7); a stone
+    /// venom's blinding and "You've got it all over your face!" (M7); a stone
     /// missile through a xorn hero (M7).
     // not modelled: the stone missile that does not hurt a hero in xorn form,
     // named by `thesimpleoname` (M7)
@@ -180,6 +179,12 @@ impl SimulationWorld {
         let hard = helmet.is_some_and(|h| self.hard_helmet(h));
         let less_damage = hard && (!is_silver || !me.hates_silver);
         let mut dmg = self.dmgval(wobj, &me);
+        let mut artimsg = false;
+        if wobj.artifact.is_some() {
+            // need a fake die roll here; rn1(18,2) avoids 1 and 20
+            let (you, dieroll) = (self.player_id, self.rn1(18, 2));
+            artimsg = self.artifact_hit(None, you, obj, &mut dmg, dieroll, events);
+        }
         if dmg == 0 {
             dmg = (wobj.owt as i32 + 99) / 100;
             dmg = if dmg <= 1 {
@@ -208,7 +213,8 @@ impl SimulationWorld {
         }
         let petrifier = self.toss_up_petrifier(obj);
         if helmet.is_some() {
-            self.toss_up_helmet_line(hard, !petrifier, less_damage, dmg, events);
+            let quiet = (artimsg, !petrifier);
+            self.toss_up_helmet_line(hard, quiet, less_damage, dmg, events);
         } else if petrifier && !self.stone_resistance() {
             self.toss_up_petrify(Some(obj), events);
             return;
@@ -227,7 +233,7 @@ impl SimulationWorld {
     fn toss_up_helmet_line(
         &mut self,
         hard: bool,
-        not_petrifier: bool,
+        (artimsg, not_petrifier): (bool, bool),
         less_damage: bool,
         dmg: i32,
         events: &mut Vec<GameEvent>,
@@ -238,10 +244,10 @@ impl SimulationWorld {
             .get(self.player_id)
             .map_or(0, |p| p.hp as i32);
         if less_damage && dmg < hp {
-            say(
-                events,
-                &Messages::toss_up_head(TossUpHead::HardHelmet, self.locale),
-            );
+            if !artimsg {
+                let line = Messages::toss_up_head(TossUpHead::HardHelmet, self.locale);
+                say(events, &line);
+            }
         } else if not_petrifier {
             let helm = if hard { "helm" } else { "hat" };
             say(

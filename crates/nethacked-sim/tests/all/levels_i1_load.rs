@@ -117,7 +117,15 @@ fn assert_way(w: &SimulationWorld, file: &str, what: &str) {
     let caves = ["-fila.lua", "-filb.lua", "minefill.lua"];
     if caves.iter().any(|g| file.ends_with(g)) {
         let (Some(up), Some(down)) = (stair(w, true), stair(w, false)) else {
-            panic!("{what}: a stair is missing");
+            // a stair stands in the contents of a room, which C does not run for a room it
+            // found no place for (sp_lev.c build_room, create_room)
+            let rooms = LEVEL_FILES
+                .iter()
+                .find(|f| f.0 == file)
+                .expect("a level file");
+            let asked = rooms.1.matches("des.room(").count();
+            assert!(w.level.rooms.len() < asked, "{what}: a stair is missing");
+            return;
         };
         assert!(reached(w, &[up]).contains(&down), "{what}: no way down");
     }

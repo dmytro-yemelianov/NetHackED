@@ -1,0 +1,14 @@
+; lt-camera-down: she takes a picture of the floor
+@turns
+@magic
+@want picture of the floor
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn >
+log off
+probe

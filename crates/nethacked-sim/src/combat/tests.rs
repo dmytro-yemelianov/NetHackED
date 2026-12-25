@@ -44,7 +44,8 @@ fn hero_miss_does_not_draw_the_damage_roll() {
     for _ in 0..20 {
         let mut expected = sim.rng.clone();
         let _d20: u32 = expected.random_range(1..=20u32);
-        let events = sim.resolve_combat(pid, dummy);
+        let mut events = Vec::new();
+        sim.hero_attacks(dummy, false, &mut events);
         assert!(events
             .iter()
             .any(|e| matches!(e, GameEvent::AttackMissed { .. })));

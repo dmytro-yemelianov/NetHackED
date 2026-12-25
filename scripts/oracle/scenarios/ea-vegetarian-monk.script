@@ -1,0 +1,18 @@
+; ea-vegetarian-monk: she eats a jackal corpse
+@turns
+@magic
+@role Monk
+@race human
+@gender male
+@align neutral
+@want guilty
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

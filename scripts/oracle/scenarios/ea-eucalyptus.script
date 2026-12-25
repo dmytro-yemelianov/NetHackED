@@ -1,0 +1,25 @@
+; ea-eucalyptus: she eats eucalyptus leaf
+@turns
+@magic
+@want This eucalyptus leaf is delicious
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

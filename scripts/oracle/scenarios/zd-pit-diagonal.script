@@ -1,0 +1,15 @@
+; zd-pit-diagonal: from a pit she digs diagonally
+@turns
+@magic
+@want @zap_dig|pit
+yn-default n
+setup
+identify
+probe
+log on
+key l
+key z
+yn a
+yn n
+log off
+probe

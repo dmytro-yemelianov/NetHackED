@@ -41,13 +41,18 @@ const EXCEPTIONS: &[(&str, K, &str)] = &[
         K::SCR_STINKING_CLOUD,
         "stays: \"You have found a scroll of stinking cloud!\"",
     ),
+    // C read.c seffect_genocide: C names it, then asks what to wipe out, then learns it
+    (
+        "read",
+        K::SCR_GENOCIDE,
+        "stays: \"You have found a scroll of genocide!\"",
+    ),
 ];
 
 /// The types that C itself names in the step that discovers them.
 const TAUGHT: &[K] = &[
-    // read.c seffect_genocide: "You have found a scroll of genocide!"; the
-    // engine's own lines after it go in M7
-    K::SCR_GENOCIDE,
+    // read.c seffect_fire: learnscrolltyp, then "This is a scroll of fire!"
+    K::SCR_FIRE,
     // spell.c deadbook: "You turn the pages of the Book of the Dead...",
     // then makeknown
     K::SPE_BOOK_OF_THE_DEAD,

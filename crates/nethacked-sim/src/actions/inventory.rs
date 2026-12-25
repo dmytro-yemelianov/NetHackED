@@ -3,16 +3,12 @@
 use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::{ItemKindId as K, Prop, WornMask};
-use nethacked_i18n::Messages;
-use nethacked_types::ItemClass;
 
 use super::equipment::resolve_item_def;
 use crate::attributes::Attr;
 use crate::dig::{MAY_DESTROY, MAY_HIT};
 use crate::events::GameEvent;
-use crate::identify::is_container;
 use crate::monmove::carry::form_load;
-use crate::music::is_instrument;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -184,63 +180,5 @@ impl SimulationWorld {
                     | K::CANDELABRUM_OF_INVOCATION
             )
         )
-    }
-
-    pub(crate) fn handle_apply(&mut self, idx: usize) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let Some(&item_id) = self.invent().get(idx) else {
-            events.push(GameEvent::LogMessage {
-                text: "You don't have that item in your pack.".into(),
-            });
-            return events;
-        };
-        if self.apply_tool(item_id, &mut events) {
-            self.scheduler.hero_act(NORMAL_SPEED);
-        }
-        events
-    }
-
-    /// `doapply`'s switch on `obj->otyp`: whether the time is spent now. It is
-    /// not while she is asked: the answer spends it.
-    // part of C `doapply` (apply.c)
-    fn apply_tool(&mut self, item_id: ItemId, events: &mut Vec<GameEvent>) -> bool {
-        let Some(item) = self.arena.items.get(item_id) else {
-            return false;
-        };
-        let kind = resolve_item_def(item, &self.ruleset).and_then(|def| def.id);
-        let here = self.hero_coord();
-        // C: On_stairs too, for the bell (apply.c:1209) and the candles (:1361)
-        let on_vs = self.invocation_pos(here) && self.stairway_at(here).is_none();
-        match kind {
-            _ if item.class == ItemClass::Wand => {
-                return self.do_break_wand(item_id, events) != 0;
-            }
-            Some(K::MIRROR) => return self.use_mirror(item_id) != 0,
-            Some(K::BELL_OF_OPENING) => self.use_bell(item_id, on_vs, events),
-            Some(K::CANDELABRUM_OF_INVOCATION) => self.use_candelabrum(item_id, on_vs, events),
-            Some(K::TALLOW_CANDLE | K::WAX_CANDLE) => return self.use_candle(item_id, events),
-            Some(k) if is_instrument(k) => return self.do_play_instrument(item_id, events),
-            Some(K::OIL_LAMP | K::MAGIC_LAMP | K::BRASS_LANTERN) => self.use_lamp(item_id, events),
-            Some(K::MAGIC_MARKER) => return self.dowrite(item_id, events),
-            _ if self.is_pick(item_id) || self.is_axe(item_id) => {
-                return self.use_pick_axe(item_id, events);
-            }
-            Some(K::SKELETON_KEY | K::LOCK_PICK | K::CREDIT_CARD) => {
-                // she is asked for a direction
-                let at = nethacked_types::Coord::new_unchecked(0, 0);
-                return self.pick_lock(item_id, at, None, events) != 0;
-            }
-            Some(k) if k != K::BAG_OF_TRICKS && is_container(k) => {
-                self.apply_container(item_id, events);
-                return false;
-            }
-            _ => {
-                // C: the last line of `doapply` (apply.c); not modelled:
-                // the other tools (M7)
-                say(events, Messages::dont_know_how_to_use_that(self.locale));
-                return false;
-            }
-        }
-        true
     }
 }

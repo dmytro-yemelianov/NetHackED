@@ -1,6 +1,7 @@
 //! `hero` and `vitals` lines: the hero's numbers, pack and track, and the
 //! counts of births and deaths of each species.
 
+use crate::mvitals::{G_EXTINCT, G_GENOD, G_NOCORPSE, MV_KNOWS_EGG};
 use nethacked_arena::ItemLocation;
 use nethacked_data::{ItemKindId, MonsterSpeciesId};
 use nethacked_types::Coord;
@@ -28,7 +29,7 @@ const NUMS: [(&str, Get, Set); 20] = [
     (
         "ublessed",
         |w| w.divine_protection.into(),
-        |w, v| w.divine_protection = v as u32,
+        |w, v| w.divine_protection = v as i32,
     ),
     (
         "x",
@@ -324,38 +325,22 @@ impl Loader {
     }
 }
 
-/// C `mvitals[m].mvflags` as the engine holds it: G_EXTINCT 1, G_GENOD 2 and
-/// G_NOCORPSE 16 (the last is the species' own, `mons[].geno`).
+/// C `mvitals[m].mvflags` as C holds it: with the species' own G_NOCORPSE
+/// (`mons[].geno`).
 pub(super) fn vflags(w: &SimulationWorld, m: MonsterSpeciesId) -> i64 {
     let Some(def) = w.ruleset.monster_by_id(m) else {
         return 0;
     };
-    let genod = w.actor_is_genocided(&def.name);
     let nocorpse = def.gen_flags.iter().any(|f| f == "nocorpse");
-    i64::from(w.extinct.contains(&m))
-        | i64::from(w.known_eggs.contains(&m)) << 3
-        | i64::from(genod) << 1
-        | i64::from(nocorpse) << 4
+    i64::from(w.mvflags(m)) | if nocorpse { i64::from(G_NOCORPSE) } else { 0 }
 }
 
 fn set_vflags(w: &mut SimulationWorld, m: MonsterSpeciesId, flags: i64) {
-    let Some(name) = w.ruleset.monster_by_id(m).map(|d| d.name.to_lowercase()) else {
-        return;
-    };
-    if flags & 1 != 0 {
-        w.extinct.insert(m);
-    } else {
-        w.extinct.remove(&m);
-    }
-    if flags & 8 != 0 {
-        w.known_eggs.insert(m);
-    } else {
-        w.known_eggs.remove(&m);
-    }
-    if flags & 2 != 0 {
-        w.genocide_registry.genocided_species.insert(name);
-    } else {
-        w.genocide_registry.genocided_species.remove(&name);
+    let bits = G_EXTINCT | G_GENOD | MV_KNOWS_EGG;
+    w.clear_mvflags(m, bits | G_NOCORPSE);
+    let set = u8::try_from(flags & i64::from(bits | G_NOCORPSE)).unwrap_or(0);
+    if set != 0 {
+        w.add_mvflags(m, set);
     }
 }
 

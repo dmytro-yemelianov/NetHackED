@@ -2,6 +2,7 @@
 // benchmark panels (they share the session and renderer).
 import { loadWasm, enableDev } from './wasm.js';
 import { pickRow, actionIndex } from './inv-select.js';
+import { roleButtons, showRoles } from './role-grid.js';
 import { createQuestionDialog } from './question-dialog.js';
 import { listPacks, openPack, ACTIVE_KEY } from './pack-store.js'; import { withEffects } from '../play/effects.js';
 
@@ -521,24 +522,7 @@ function applyLocalization(locale) {
   const btnStartGame = document.getElementById('btnStartGame');
   if (btnStartGame) btnStartGame.textContent = isUk ? 'Вирушити в підземелля' : 'Embark Into Dungeon';
 
-  const roleValk = document.getElementById('roleBtnValkyrie');
-  if (roleValk) roleValk.textContent = isUk ? 'Валькірія (Людина)' : 'Valkyrie (Human)';
-  const roleWiz = document.getElementById('roleBtnWizard');
-  if (roleWiz) roleWiz.textContent = isUk ? 'Маг (Людина)' : 'Wizard (Human)';
-  const roleBarb = document.getElementById('roleBtnBarbarian');
-  if (roleBarb) roleBarb.textContent = isUk ? 'Варвар (Орк)' : 'Barbarian (Orc)';
-  const roleRog = document.getElementById('roleBtnRogue');
-  if (roleRog) roleRog.textContent = isUk ? 'Розбійник (Людина)' : 'Rogue (Human)';
-  const roleKni = document.getElementById('roleBtnKnight');
-  if (roleKni) roleKni.textContent = isUk ? 'Лицар (Дворф)' : 'Knight (Dwarf)';
-  const roleMonk = document.getElementById('roleBtnMonk');
-  if (roleMonk) roleMonk.textContent = isUk ? 'Монах (Людина)' : 'Monk (Human)';
-  const roleHeal = document.getElementById('roleBtnHealer');
-  if (roleHeal) roleHeal.textContent = isUk ? 'Цілитель (Гном)' : 'Healer (Gnome)';
-  const roleTour = document.getElementById('roleBtnTourist');
-  if (roleTour) roleTour.textContent = isUk ? 'Турист (Людина)' : 'Tourist (Human)';
-  const roleArch = document.getElementById('roleBtnArchaeologist');
-  if (roleArch) roleArch.textContent = isUk ? 'Археолог (Людина)' : 'Archaeologist (Human)';
+  showCreator(isUk);
 
   // Inventory & Engrave modals
   const lblInvHeader = document.getElementById('lblInvHeader');
@@ -966,7 +950,13 @@ async function createSession(seed, role, race, name) {
   s.startClockJson(Math.floor(Date.now() / 1000) - new Date().getTimezoneOffset() * 60); return enableDev(s);
 }
 
+function showCreator(isUk) {
+  const buttons = roleButtons(JSON.parse(WasmGameSession.get_roles_json()), isUk);
+  showRoles(document.getElementById('roleGrid'), buttons, selectedRole, (role, race) => { selectedRole = role; selectedRace = race; });
+}
+
 async function start() {
+  showCreator(false);
   await populateRulesetSelect();
   session = new WasmGameSession(42n);
   if (activeRulesetKey() !== 'vanilla') {
@@ -1201,15 +1191,6 @@ document.getElementById('btnReplayTrajectory').addEventListener('click', () => {
     console.error(e);
     document.getElementById('arenaDecision').textContent = `Replay error: ${e.message}`;
   }
-});
-
-document.querySelectorAll('.role-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    selectedRole = btn.dataset.role;
-    selectedRace = btn.dataset.race;
-  });
 });
 
 document.getElementById('btnStartGame').addEventListener('click', async () => {

@@ -1,0 +1,46 @@
+; lt-engulfed: an engulfer puts her lamp out
+@turns
+@magic
+@want extinguished|goes out|gone out
+@retry 20
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+key a
+yn b
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

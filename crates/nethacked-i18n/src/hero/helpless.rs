@@ -20,6 +20,25 @@ impl Messages {
         }
     }
 
+    /// C `cpostfx`'s `ge.eatmbuf`; `name` is the C name of the form or race.
+    pub fn prefer_mimicking(name: &str, orange: bool, locale: Locale) -> String {
+        match (locale, orange) {
+            (Locale::En, false) => format!("You now prefer mimicking {} again.", an(name)),
+            (Locale::En, true) => format!(
+                "You suddenly dread being peeled and mimic {} again!",
+                an(name)
+            ),
+            (Locale::Uk, false) => {
+                let name = t_monster(name, locale);
+                format!("Тепер вам знову більше подобається вдавати: {name}.")
+            }
+            (Locale::Uk, true) => {
+                let name = t_monster(name, locale);
+                format!("Вам раптом страшно, що вас обчистять, і ви знову вдаєте: {name}!")
+            }
+        }
+    }
+
     /// C `unmul` after life saving in a polymorphed form: `You("are %s.",
     /// an(pmname(...)))`; `form` is the C monster name.
     pub fn you_are_form(form: &str, locale: Locale) -> String {

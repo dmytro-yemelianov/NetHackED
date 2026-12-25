@@ -2,8 +2,9 @@
 //! answers C was given, as the engine's action.
 
 use nethacked_core::{ActionAst, GoldUse, RunMode};
+use nethacked_data::object_tables::DEF_INV_ORDER;
 use nethacked_data::{ItemKindId, WornMask};
-use nethacked_types::{Coord, Direction, RingHand, Tile, COLNO, ROWNO};
+use nethacked_types::{Coord, Direction, ItemClass, RingHand, Tile, COLNO, ROWNO};
 
 use super::magic_keys::{magic_command, zap_direction};
 use crate::world::SimulationWorld;
@@ -35,6 +36,7 @@ pub(super) fn is_setup(cmd: &str) -> bool {
     [
         "mkmon ",
         "monset ",
+        "set ",
         "maketrap ",
         "hungry ",
         "alone",
@@ -45,8 +47,9 @@ pub(super) fn is_setup(cmd: &str) -> bool {
 }
 
 pub(super) fn is_answer(cmd: &str) -> bool {
-    // an empty line is one without a space after it
+    // an empty line is one without a space after it; Return ends a `--More--`
     cmd == "line"
+        || cmd == "key \\\\n"
         || ["yn ", "pick ", "pickrow ", "line ", "ext "]
             .iter()
             .any(|p| cmd.starts_with(p))
@@ -89,6 +92,8 @@ pub(super) fn asked_replies(group: &[String]) -> Vec<String> {
         "ext dip",
         "ext untrap",
     ];
+    // `#invoke`'s object comes after the command's name
+    let invoke = usize::from(group.iter().any(|g| g == "ext invoke"));
     let object = match group.iter().any(|g| g == "key z") {
         true => 2, // the wand and its direction
         false => usize::from(group.iter().any(|g| TAKES_ONE.contains(&g.as_str()))),
@@ -99,7 +104,7 @@ pub(super) fn asked_replies(group: &[String]) -> Vec<String> {
         let answers = ["yn ", "pick ", "line "].iter().any(|p| g.starts_with(p));
         answers || *g == "line" || by_row && g.starts_with("pickrow ")
     });
-    answers.skip(object).cloned().collect()
+    answers.skip(object + invoke).cloned().collect()
 }
 
 /// The recorded keys of one command as the engine's action; the count (digits) is returned too.
@@ -145,7 +150,7 @@ fn action_of(
         "." => ActionAst::Wait,
         ">" => ActionAst::Descend,
         "<" => ActionAst::Ascend,
-        "," => ActionAst::PickUp,
+        "," => pick_up(answers, world),
         // C `doddrop`: her coins alone from its menu are `d` and `$`
         "D" if answers == ["pick $"] => ActionAst::Gold(GoldUse::Drop { count: None }),
         "p" => ActionAst::Pay,
@@ -153,6 +158,7 @@ fn action_of(
         "#" if !aimed(answers) => extended(answers)?,
         "o" | "c" | "#" | "^D" => at_direction(key, answers, hero)?,
         "q" if drinks_here(answers, world) => ActionAst::Quaff(None),
+        "e" if eats_here(answers, world) => ActionAst::EatHere,
         "E" | "w" | "t" | "a" | "q" | "r" | "e" | "d" | "z" | "P" | "R" | "W" => {
             item_action(key, answers, world)?
         }
@@ -167,6 +173,43 @@ fn drinks_here(answers: &[&str], world: &SimulationWorld) -> bool {
     let here = world.level.get_tile(world.hero_coord());
     let feature = matches!(here, Tile::Fountain { .. } | Tile::Sink { .. });
     answers.is_empty() || (feature && answers[0] == "yn y")
+}
+
+/// `e` of a hero who was asked about what lies here, or was asked nothing.
+// C: eat.c doeat, floorfood
+fn eats_here(answers: &[&str], world: &SimulationWorld) -> bool {
+    let here = !world.arena.items_at_floor(world.hero_coord()).is_empty();
+    match answers.first() {
+        Some(&"yn y") | Some(&"yn n") | Some(&"yn q") => here,
+        Some(&"yn $") => true,
+        _ => answers.is_empty(),
+    }
+}
+
+/// `,`, with the letters of its menu if C showed one, which go by the classes' order
+/// (`sortloot`).
+// C: pickup.c query_objlist
+fn pick_up(answers: &[&str], world: &SimulationWorld) -> ActionAst {
+    let Some(letters) = answers.iter().find_map(|a| a.strip_prefix("pick ")) else {
+        return ActionAst::PickUp;
+    };
+    let pile = world.arena.items_at_floor(world.hero_coord());
+    let mut rows: Vec<usize> = (0..pile.len()).collect();
+    let place = |&i: &usize| {
+        let class = world.arena.items[pile[i]].class;
+        DEF_INV_ORDER.iter().position(|d| *d == class)
+    };
+    rows.sort_by_key(place);
+    // gold is `$` in the menu and takes no other letter
+    let mut others = 'a'..='z';
+    let picked = rows.into_iter().filter(|&i| {
+        let gold = world.arena.items[pile[i]].class == ItemClass::Coin;
+        let letter = if gold { Some('$') } else { others.next() };
+        letter.is_some_and(|l| letters.contains(l))
+    });
+    ActionAst::PickUpSome {
+        picks: picked.map(|i| (i, 0)).collect(),
+    }
 }
 
 /// The commands of `#` that ask for a direction.
@@ -270,6 +313,7 @@ pub(super) fn group_action(
     world: &SimulationWorld,
 ) -> Result<(Command, u32), String> {
     let keys: Vec<&str> = (group.iter())
+        .filter(|g| !is_answer(g))
         .filter_map(|g| g.strip_prefix("key "))
         .collect();
     let answers: Vec<&str> = (group.iter())
