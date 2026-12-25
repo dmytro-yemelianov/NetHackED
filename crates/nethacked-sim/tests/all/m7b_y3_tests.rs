@@ -91,3 +91,18 @@ fn a_tin_opened_with_an_opener_takes_one_move() {
         assert_eq!(clock(&w), (turn, left), "{wielded} {reply:?} {said:?}");
     }
 }
+
+// C: artifact.c invoke_storm_spell: ECMD_TIME
+#[test]
+fn a_storm_of_a_brand_takes_one_move() {
+    for kind in [K::ART_FIRE_BRAND, K::ART_FROST_BRAND] {
+        for reply in [Reply::Position(at(12, 3)), Reply::Quit] {
+            let (mut w, sword, (turn, energy)) = with_two_moves(kind);
+            act(&mut w, ActionAst::Invoke(sword));
+            assert!(w.pending.is_some());
+            assert_eq!(clock(&w), (turn, energy));
+            let said = answer(&mut w, reply);
+            assert_eq!(clock(&w), (turn, 12), "{said:?}");
+        }
+    }
+}
