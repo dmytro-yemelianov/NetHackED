@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 1400 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 254 unported functions remain, with 140 calls among them.
+- **Graph.** 1664 mechanics functions. 1401 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 253 unported functions remain, with 140 calls among them.
 - **Clusters.** Strongly connected parts first: 0 with more than one function ( functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B, M6B, M6C, M7A and M7B plans (below): at most 15 functions and 867 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6c, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -186,8 +186,8 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | M8 Text, flavor and meta | 9 | 51 | 3249 | 9 | 42 | 3 | 6 | 0 |
 | unassigned, first called from M7 | 1 | 2 | 95 | 0 | 5 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
-| unassigned, first called from no milestone | 37 | 157 | 9564 | 74 | 357 | 0 | 0 | 0 |
-| all | 57 | 254 | 16292 | 139 | 599 | | | |
+| unassigned, first called from no milestone | 37 | 156 | 9465 | 74 | 354 | 0 | 0 | 0 |
+| all | 57 | 253 | 16193 | 139 | 596 | | | |
 
 ## Calls against the milestone order
 
@@ -239,7 +239,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## Unassigned
 
-39 clusters, 161 functions, 9778 C lines, 74 draws, 362 messages.
+39 clusters, 160 functions, 9679 C lines, 74 draws, 359 messages.
 
 No parity row, scope file or area places these. *First called from* is the earliest milestone that calls one, directly or through other unassigned clusters; *Callers* are the clusters that call it from there.
 
@@ -247,7 +247,7 @@ No parity row, scope file or area places these. *First called from* is the earli
 |---|---|---:|---:|---:|---|---|---|
 | U-01 | pline.c: impossible, execplinehandler | 95 | 0 | 5 | M7 | M7-02, M7-04, M7-05 | - |
 | U-02 | coloratt.c: query_attr, query_color | 119 | 0 | 0 | M8 | M8-07 | - |
-| U-03 | do_wear.c: already_wearing2, glibr, better_not_take_that_off | 122 | 0 | 4 | - | - | - |
+| U-03 | do_wear.c: already_wearing2, better_not_take_that_off | 23 | 0 | 1 | - | - | - |
 | U-04 | getpos.c: auto_describe, getpos_menu | 82 | 0 | 2 | - | - | - |
 | U-05 | do.c: teleport_sink, dosinkring, better_not_try_to_drop_that, currentlevel_rewrite, familiar_level_msg, wipeoff, dowipe | 302 | 5 | 36 | - | - | flow-ui: #wipe (M-w) |
 | U-06 | cmd.c: can_do_extcmd, doextcmd, doextlist, extcmd_via_menu, enter_explore_mode, makemap_prepost, lookaround_known_room, dolookaround, dotoggleoption, do_reqmenu, do_repeat, handler_rebind_keys_add, handler_rebind_keys, handler_change_autocompletions; wizcmds.c: wiz_makemap | 830 | 0 | 24 | - | - | flow-ui: # extended command; flow-ui: M-? list extended commands; flow-ui: #exploremode (M-X) |

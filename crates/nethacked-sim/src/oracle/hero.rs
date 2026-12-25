@@ -29,7 +29,7 @@ const NUMS: [(&str, Get, Set); 20] = [
     (
         "ublessed",
         |w| w.divine_protection.into(),
-        |w, v| w.divine_protection = v as u32,
+        |w, v| w.divine_protection = v as i32,
     ),
     (
         "x",

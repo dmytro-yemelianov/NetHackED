@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1409 | 799 |
+| all | 5081 | 1664 | 1410 | 806 |
 
 ## By area
 
@@ -18,10 +18,10 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 158 | 105 |
 | hero | 229 | 90 | 76 | 29 |
 | interface | 1616 | 233 | 82 | 44 |
-| items | 1303 | 541 | 490 | 242 |
+| items | 1303 | 541 | 491 | 247 |
 | levelgen | 572 | 125 | 115 | 38 |
 | monsters | 462 | 184 | 178 | 139 |
-| world | 648 | 322 | 310 | 202 |
+| world | 648 | 322 | 310 | 204 |
 
 ## By file
 
@@ -48,7 +48,7 @@ Referenced is not the same as ported exactly.
 | dlb.c | interface | 0 | 0 | 0 | 0 |
 | do.c | world | 44 | 33 | 25 | 19 |
 | do_name.c | interface | 55 | 12 | 11 | 6 |
-| do_wear.c | items | 79 | 42 | 39 | 20 |
+| do_wear.c | items | 79 | 42 | 40 | 21 |
 | dog.c | monsters | 21 | 9 | 9 | 6 |
 | dogmove.c | monsters | 20 | 9 | 9 | 8 |
 | dokick.c | world | 22 | 15 | 15 | 11 |
@@ -56,7 +56,7 @@ Referenced is not the same as ported exactly.
 | drawing.c | interface | 3 | 0 | 0 | 0 |
 | dungeon.c | levelgen | 110 | 15 | 15 | 8 |
 | earlyarg.c | interface | 12 | 0 | 0 | 0 |
-| eat.c | items | 77 | 41 | 40 | 9 |
+| eat.c | items | 77 | 41 | 40 | 13 |
 | end.c | interface | 29 | 9 | 8 | 6 |
 | engrave.c | world | 34 | 14 | 14 | 8 |
 | exper.c | hero | 9 | 4 | 4 | 2 |
@@ -137,7 +137,7 @@ Referenced is not the same as ported exactly.
 | symbols.c | interface | 27 | 1 | 0 | 0 |
 | sys.c | interface | 3 | 0 | 0 | 0 |
 | teleport.c | world | 37 | 23 | 22 | 20 |
-| timeout.c | world | 54 | 19 | 19 | 7 |
+| timeout.c | world | 54 | 19 | 19 | 9 |
 | topten.c | interface | 24 | 2 | 2 | 0 |
 | track.c | world | 6 | 0 | 0 | 0 |
 | trap.c | world | 124 | 73 | 73 | 52 |

@@ -125,7 +125,7 @@ pub struct SimulationWorld {
     pub clock: crate::calendar::Clock,
     pub zapping: crate::zap_state::ZapState,
     pub gods: crate::gods::HeroGods,
-    pub divine_protection: u32,
+    pub divine_protection: i32,
     /// Temple priest `cheapskate_count` (C `priest.c:562`); one counter for all priests.
     #[serde(default)]
     pub priest_cheapskate: u32,

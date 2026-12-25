@@ -25,7 +25,6 @@ impl SimulationWorld {
         self.clear_unpaid(shkp, &fobj);
         let buried: Vec<ItemId> = self.buriedobjlist().into_iter().map(|(o, _)| o).collect();
         self.clear_unpaid(shkp, &buried);
-        // not modelled: the packs of `migrating_mons`, kept as records (M7)
         if let Some(thrown) = self.attack.thrownobj {
             self.clear_unpaid_obj(shkp, thrown);
         }
@@ -36,6 +35,10 @@ impl SimulationWorld {
             let minvent = self.arena.items_carried_by(mtmp);
             self.clear_unpaid(shkp, &minvent);
         }
+        let away: Vec<ItemId> = (self.migrating.iter())
+            .flat_map(|m| m.pack.clone())
+            .collect();
+        self.clear_unpaid(shkp, &away);
         // clear obj->no_charge for all obj in shkp's shop
         let fobj: Vec<ItemId> = self.fobj().into_iter().map(|(o, _)| o).collect();
         self.clear_no_charge_of(Some(shkp), &fobj);

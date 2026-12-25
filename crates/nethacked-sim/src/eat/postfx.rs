@@ -217,7 +217,7 @@ impl SimulationWorld {
         }
         // polyself() is potentially fatal; if food is a tin, use it up early
         // to keep it out of bones
-        if let Some(tin) = self.moveloop.tin.tin {
+        if let Some(tin) = self.opened_tin() {
             self.use_up_tin(tin, events);
             // most tin effects end up being skipped
             let metal = self.youmonst_data().is_some_and(metallivorous);

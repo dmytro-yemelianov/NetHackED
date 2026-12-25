@@ -143,15 +143,10 @@ impl SimulationWorld {
         if let Some(obj) = self.o_on(id, &away.collect::<Vec<_>>()) {
             return Some(obj);
         }
-        // not modelled: the packs of the monsters on their way to another
-        // level (`migrating_mons`, `mydogs`), kept as records (M7)
-        for mon in self.fmon() {
-            let minvent = self.arena.items_carried_by(mon);
-            if let Some(obj) = self.o_on(id, &minvent) {
-                return Some(obj);
-            }
-        }
-        None
+        // the engine's `mydogs` are on `fmon` until the hero has left
+        let packs = (self.fmon().into_iter()).map(|m| self.arena.items_carried_by(m));
+        let away = self.migrating.iter().map(|m| m.pack.clone());
+        packs.chain(away).find_map(|pack| self.o_on(id, &pack))
     }
 
     /// C `append_honorific(buf)`: how a shopkeeper addresses the hero, by

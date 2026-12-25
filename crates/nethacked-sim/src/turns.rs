@@ -8,6 +8,7 @@ use nethacked_data::{Prop, WornMask};
 
 use crate::events::GameEvent;
 use crate::turn_rest::TurnStage;
+use crate::wear::Slips;
 use crate::world::SimulationWorld;
 
 /// The place after a whole pass of `movemon` that returned `can_move`.
@@ -125,8 +126,26 @@ impl SimulationWorld {
             turn: self.scheduler.turn,
         });
 
-        self.nh_timeout_props(wtcap, moved, events);
-        self.turn_after_timeouts(wtcap, moved, events);
+        let slips = match self.glib() {
+            true => self.glibr(events),
+            false => Slips::default(),
+        };
+        self.turn_from_slips(slips, wtcap, moved, events);
+    }
+
+    /// The rest of a new turn from what slides out of slippery fingers.
+    // C: allmain.c moveloop_core
+    pub(crate) fn turn_from_slips(
+        &mut self,
+        slips: Slips,
+        wtcap: EncumbranceTier,
+        moved: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        if self.slide_off(slips, wtcap, events) {
+            self.nh_timeout_props(wtcap, moved, events);
+            self.turn_after_timeouts(wtcap, moved, events);
+        }
     }
 
     /// The rest of a new turn after `nh_timeout`'s properties.

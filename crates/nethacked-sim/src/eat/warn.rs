@@ -3,7 +3,7 @@
 
 use nethacked_arena::ItemId;
 use nethacked_data::items::Material;
-use nethacked_data::mondata::{acidic, poisonous, vegan, vegetarian};
+use nethacked_data::mondata::{acidic, poisonous, slimeproof, vegan, vegetarian};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, RoleId};
 use nethacked_i18n::{MealRisk, Messages};
 use nethacked_types::Buc;
@@ -41,7 +41,8 @@ impl SimulationWorld {
         let deadly = if !(cadaver || slime || matches!(otyp, Some(K::EGG | K::TIN))) {
             false
         } else if slime || def.is_some_and(|d| d.id == Some(M::GREEN_SLIME)) {
-            self.meal_slimes()
+            // she is warned though she turns into slime already
+            !self.unchanging() && !self.youmonst_data().is_some_and(slimeproof)
         } else {
             mnum.is_some_and(|m| self.meal_petrifies(m))
         };

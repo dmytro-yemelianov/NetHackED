@@ -408,7 +408,7 @@ impl SimulationWorld {
             if lacks(self, Prop::Protection) {
                 self.set_intrinsic(Prop::Protection, FROMOUTSIDE);
                 if self.divine_protection == 0 {
-                    self.divine_protection = self.rn1(3, 2) as _;
+                    self.divine_protection = self.rn1(3, 2);
                 }
             } else {
                 self.divine_protection += 1;

@@ -137,13 +137,13 @@ impl SimulationWorld {
     // C: part of eat.c cprefx
     fn stoned_by_meal(&mut self, pm: Mndx, events: &mut Vec<GameEvent>) {
         // if food was a tin, use it up early to keep it out of bones
-        if let Some(tin) = self.moveloop.tin.tin {
+        if let Some(tin) = self.opened_tin() {
             self.use_up_tin(tin, events);
         }
         let killer = Killer::by(format!("tasting {} meat", self.ruleset.monsters[pm].name));
         say(events, Messages::toss_up_stoned(self.locale));
         events.extend(self.end_game(EndHow::Stoning, killer));
-        if self.moveloop.victual.piece.is_some() {
+        if self.meal_piece().is_some() {
             self.moveloop.victual.eating = false;
         }
     }
@@ -160,8 +160,9 @@ impl SimulationWorld {
         }
         // life-saving needed to reach here
         self.exercise(Attr::Wis, false, events);
-        let piece = self.moveloop.victual.piece;
-        let corpse = piece.filter(|p| self.otyp(*p) == Some(K::CORPSE));
+        let corpse = self
+            .meal_piece()
+            .filter(|p| self.otyp(*p) == Some(K::CORPSE));
         if corpse.is_some_and(|c| self.revive_corpse(c, events)) {
             self.moveloop.victual = Victual::default();
         }

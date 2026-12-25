@@ -1,7 +1,7 @@
 //! The types the monster cards of M5a pass between lanes (C hack.h, monattk.h,
 //! mfndpos.h, trap.h, mextra.h). X1 defines them once; no lane changes them.
 
-use nethacked_arena::{ActorId, ActorRecord, ItemId, ItemRecord, MCoord};
+use nethacked_arena::{ActorId, ActorRecord, ItemId, MCoord};
 use nethacked_types::{BranchId, Coord};
 use serde::{Deserialize, Serialize};
 
@@ -205,7 +205,11 @@ pub struct MonSquare {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MigratingMon {
     pub actor: ActorRecord,
-    pub pack: Vec<(ItemId, ItemRecord)>,
+    /// C `minvent`: what it carries itself. The objects stay in the arena, at
+    /// `ItemLocation::Migrating`, so that their timers go on (timeout.c
+    /// mon_is_local) and what lies in them stays there. One that is used up
+    /// on the way, a burnt candle, is no more in it.
+    pub pack: Vec<ItemId>,
     /// C `mux`: the dungeon of the level it goes to.
     pub mux: BranchId,
     /// C `muy`: the level it goes to, in that dungeon.

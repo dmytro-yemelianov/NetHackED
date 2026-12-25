@@ -129,9 +129,7 @@ impl SimulationWorld {
         if rots && (self.arena.items[otmp].erosion != 0 || self.rn2(7) == 0) {
             return self.rotten_corpse(otmp, mnum, events);
         }
-        if !ill {
-            self.taste_of_corpse(otmp, mnum, rotted, events);
-        }
+        self.taste_of_corpse(otmp, mnum, rotted, ill, events);
         Begun::Start
     }
 
@@ -238,13 +236,15 @@ impl SimulationWorld {
         begun
     }
 
-    /// How good flesh tastes to what she is.
+    /// How good flesh tastes to what she is; `ill` of it (C `tp`), she is
+    /// told only of the two that taste of something of their own.
     // C: part of eat.c eatcorpse
     fn taste_of_corpse(
         &mut self,
         otmp: ItemId,
         mnum: Mndx,
         rotted: i64,
+        ill: bool,
         events: &mut Vec<GameEvent>,
     ) {
         let hallu = self.hallucination();
@@ -256,6 +256,9 @@ impl SimulationWorld {
         }
         if id == Some(M::FLOATING_EYE) && form == Some(M::RAVEN) {
             return say(events, MealLine::PeckEyeball.text(self.locale));
+        }
+        if ill {
+            return; // she was told so; don't add "it tastes okay"
         }
         let def = &self.ruleset.monsters[mnum];
         let (veggy, vegan) = (vegetarian(def), vegan(def));

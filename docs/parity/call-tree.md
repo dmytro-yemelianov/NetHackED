@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1799 | 429 | 13,284 | 84 | 521 |
+| done | 2228 | 1799 | 429 | 13,284 | 85 | 521 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 820 | 170 | 6,629 | 102 | 230 |
+| M7 | 990 | 821 | 169 | 6,529 | 103 | 230 |
 | M8 | 262 | 55 | 207 | 9,129 | 19 | 42 |
 | ui | 1185 | 195 | 990 | 28,823 | 17 | 85 |
-| **all** | 5075 | 3257 | 1818 | 58,502 | 223 | 965 |
+| **all** | 5075 | 3258 | 1817 | 58,402 | 225 | 965 |
 
 ## The plan's tree (M7b)
 
-267 functions on the cards' **Ports** lines, 248 ported; 73 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 23 unported functions they reach (1,090 C lines), 0 of them without an owner.
+267 functions on the cards' **Ports** lines, 249 ported; 74 calls their Rust does not make and no marker excuses (1 observable, the rest silent; silent ones in italics); 23 unported functions they reach (1,090 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -218,7 +218,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### Y1
 
-1 ports, 0 ported, 0 missing calls, 1 unported functions reached.
+1 ports, 1 ported, 1 missing calls, 1 unported functions reached.
+
+| Port | Missing calls |
+|---|---|
+| do_wear.c `glibr` | `setuswapwep` |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -381,7 +385,9 @@ Silent calls are in italics.
 | do_wear.c `canwearobj` | *`breakarm`*, *`num_horns`*, *`racial_exception`*, *`sliparm`*, `silly_thing` |
 | do_wear.c `doffing` | `Armor_off` (callback), `Boots_off` (callback), `Cloak_off` (callback), `Gloves_off` (callback), `Helmet_off` (callback), `Shield_off` (callback), `Shirt_off` (callback) |
 | do_wear.c `donning` | *`Shield_on` (callback)*, *`Shirt_on` (callback)*, `Armor_on` (callback), `Boots_on` (callback), `Cloak_on` (callback), `Gloves_on` (callback), `Helmet_on` (callback) |
+| do_wear.c `glibr` | `setuswapwep` |
 | do_wear.c `toggle_stealth` | `x_monnam` |
+| dog.c `discard_migrations` | `discard_minvent` |
 | dog.c `keepdogs` | *`ledger_no`* |
 | dog.c `make_familiar` | *`christen_monst`* |
 | dog.c `mon_arrive` | *`builds_up`*, *`on_level`*, *`stairway_find_dir`* |

@@ -439,7 +439,7 @@ fn a_monster_runs_for_fleetim_turns_unless_it_is_the_wizard() {
     assert_eq!(m.mon.mfleetim, 23);
     let pack = &w.migrating[0].pack;
     assert_eq!(
-        (pack[0].0, pack[0].1.enchantment),
+        (pack[0], w.arena.items[wand].enchantment),
         (wand, 2),
         "a charge is spent"
     );

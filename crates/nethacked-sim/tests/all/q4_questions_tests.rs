@@ -86,6 +86,18 @@ fn a_priest_takes_the_gold_and_protects() {
     assert_eq!(prompt(&w), None);
 }
 
+// C: priest.c priest_talk: only no protection at all is replaced; less than none grows by one
+#[test]
+fn a_priest_betters_a_protection_below_none() {
+    let (mut w, _, _, high) = chat(5000, Locale::En);
+    let outside = nethacked_data::props::intrinsic::FROMOUTSIDE;
+    w.set_intrinsic(nethacked_data::Prop::Protection, outside);
+    w.divine_protection = -50;
+    let lines = answer(&mut w, text(&high.to_string()));
+    assert_eq!(lines[1], "\"Thou hast been rewarded for thy devotion.\"");
+    assert_eq!(w.divine_protection, -41, "nine points");
+}
+
 // C: priest.c priest_talk: "Cheapskate" with more than twice the offer left; no offer
 #[test]
 fn a_priest_scorns_too_little_and_escape() {
