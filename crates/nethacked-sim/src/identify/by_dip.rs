@@ -12,7 +12,6 @@ impl SimulationWorld {
     /// `dorub` of anything but a magic lamp.
     // C: part of `dorub` (apply.c)
     pub(crate) fn rub_in_vain(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
-        // not modelled: royal jelly (T3)
         let loc = self.locale;
         match (self.oclass(obj), self.otyp(obj)) {
             (Some(ItemClass::Gem | ItemClass::Food), _) => {

@@ -3,7 +3,7 @@
 //! handlers of the elements share in `effects`.
 
 use crate::events::GameEvent;
-use crate::shk::{COST_BURN, COST_CORRODE, COST_ROT, COST_RUST};
+use crate::shk::{COST_BURN, COST_CORRODE, COST_CRACK, COST_ROT, COST_RUST};
 use crate::world::SimulationWorld;
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::{ItemKindId as K, WornMask};
@@ -38,8 +38,9 @@ pub enum ErodeType {
     Rot,
     /// `ERODE_CORRODE`.
     Corrode,
+    /// `ERODE_CRACK`.
+    Crack,
 }
-// not modelled: ERODE_CRACK, the crystal plate mail of a hurtle (M7)
 
 impl ErodeType {
     /// The words of `erode_obj`'s lines.
@@ -49,6 +50,7 @@ impl ErodeType {
             ErodeType::Rust => Erosion::Rust,
             ErodeType::Rot => Erosion::Rot,
             ErodeType::Corrode => Erosion::Corrode,
+            ErodeType::Crack => Erosion::Crack,
         }
     }
 
@@ -59,6 +61,7 @@ impl ErodeType {
             ErodeType::Rust => COST_RUST,
             ErodeType::Rot => COST_ROT,
             ErodeType::Corrode => COST_CORRODE,
+            ErodeType::Crack => COST_CRACK,
         }
     }
 }

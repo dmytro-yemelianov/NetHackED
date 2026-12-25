@@ -22,7 +22,7 @@ const WT_SPLASH_THRESHOLD: u32 = 9;
 impl SimulationWorld {
     /// Says `line` with the opening of `You_hear`, if the hero can hear.
     // C: pline.c You_hear
-    pub(super) fn hear_line(
+    pub(crate) fn hear_line(
         &self,
         line: impl FnOnce(&'static str) -> String,
         events: &mut Vec<GameEvent>,

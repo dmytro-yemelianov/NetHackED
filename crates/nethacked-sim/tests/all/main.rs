@@ -281,6 +281,7 @@ mod throw_tests;
 mod tip_tests;
 mod tool_question_tests;
 mod tools_t1_tests;
+mod tools_t3_tests;
 mod touch_tests;
 mod trap_make_tests;
 mod trap_tests;

@@ -63,31 +63,24 @@ pub enum Erosion {
     Rot,
     /// `ERODE_CORRODE`.
     Corrode,
+    /// `ERODE_CRACK`.
+    Crack,
 }
 
 impl Erosion {
     /// C `action[type]`.
     fn action(self) -> &'static str {
-        ["smoulder", "rust", "rot", "corrode"][self as usize]
+        ["smoulder", "rust", "rot", "corrode", "crack"][self as usize]
     }
 
     /// C `msg[type]`.
     fn msg(self) -> &'static str {
-        ["burnt", "rusted", "rotten", "corroded"][self as usize]
+        ["burnt", "rusted", "rotten", "corroded", "cracked"][self as usize]
     }
 
     /// C `bythe[type]`.
     fn bythe(self) -> &'static str {
-        ["heat", "oxidation", "decay", "corrosion"][self as usize]
-    }
-
-    fn uk(self) -> (&'static str, &'static str) {
-        [
-            ("тліє", "спалене"),
-            ("іржавіє", "іржаве"),
-            ("гниє", "гниле"),
-            ("роз'їдається", "роз'їдене"),
-        ][self as usize]
+        ["heat", "oxidation", "decay", "corrosion", "impact"][self as usize]
     }
 }
 
@@ -190,8 +183,15 @@ impl Messages {
         }
     }
 
-    /// C erode_obj (trap.c:310): "Your cloak smoulders away!"
+    /// C erode_obj (trap.c:310): "Your cloak smoulders away!"; glass armor
+    /// "shatters".
     pub fn erodes_away(h: Holder, ostr: &str, e: Erosion, locale: Locale) -> String {
+        if e == Erosion::Crack {
+            return match locale {
+                Locale::En => format!("{} {ostr} shatters!", h.cap(locale)),
+                Locale::Uk => format!("{}{ostr} розлітається на друзки!", h.uk()),
+            };
+        }
         match locale {
             Locale::En => format!(
                 "{} {ostr} {} away!",

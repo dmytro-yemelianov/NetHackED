@@ -1,113 +1,113 @@
 t3-bell	whole	1
-t3-bell-cursed-nymph	differs Draw	0
-t3-bell-cursed-quiet	differs Draw	0
-t3-bell-nymph-1	differs Draw	0
-t3-bell-nymph-2	differs Draw	0
-t3-bell-nymph-3	differs Draw	0
-t3-bell-nymph-4	differs Draw	0
+t3-bell-cursed-nymph	whole	1
+t3-bell-cursed-quiet	whole	1
+t3-bell-nymph-1	whole	2
+t3-bell-nymph-2	whole	2
+t3-bell-nymph-3	whole	2
+t3-bell-nymph-4	whole	2
 t3-bell-opening	whole	1
 t3-bell-opening-blessed	whole	1
 t3-bell-opening-cursed	differs Square	0
 t3-bell-opening-ring	whole	1
 t3-bell-wake	whole	1
-t3-book-0	stub flip_through_book	0
-t3-book-1	stub flip_through_book	0
-t3-book-2	stub flip_through_book	0
-t3-book-3	stub flip_through_book	0
-t3-book-4	stub flip_through_book	0
-t3-book-5	stub flip_through_book	0
-t3-book-blind	stub flip_through_book	0
-t3-book-dead	stub flip_through_book	0
-t3-book-dead-deaf	stub flip_through_book	0
-t3-book-dead-deaf-blind	stub flip_through_book	0
-t3-book-dead-hallu	stub flip_through_book	0
-t3-book-dull	stub flip_through_book	0
+t3-book-0	whole	1
+t3-book-1	whole	1
+t3-book-2	whole	1
+t3-book-3	whole	1
+t3-book-4	whole	1
+t3-book-5	whole	1
+t3-book-blind	whole	1
+t3-book-dead	whole	1
+t3-book-dead-deaf	whole	1
+t3-book-dead-deaf-blind	whole	1
+t3-book-dead-hallu	whole	1
+t3-book-dull	whole	1
 t3-brains-1	differs Draw	0
 t3-brains-2	differs Draw	0
 t3-cannibal-human	whole	1
 t3-cannibal-lizard	whole	1
-t3-glass-destroy	differs Draw	9
+t3-glass-destroy	whole	10
 t3-glass-fire-ray	whole	1
 t3-glass-helm	whole	1
 t3-glass-lenses	whole	1
-t3-glass-plate-monster	differs Draw	0
-t3-glass-plate-wall	differs Draw	0
-t3-glass-strike	differs Draw	0
-t3-horn-blessed-blind	stub use_unicorn_horn	0
-t3-horn-blessed-confused	stub use_unicorn_horn	0
-t3-horn-blessed-deaf	stub use_unicorn_horn	0
-t3-horn-blessed-hallu	stub use_unicorn_horn	0
-t3-horn-blessed-sick	stub use_unicorn_horn	0
-t3-horn-blessed-stunned	stub use_unicorn_horn	0
-t3-horn-blessed-vomiting	stub use_unicorn_horn	0
-t3-horn-blind	stub use_unicorn_horn	0
-t3-horn-confused	stub use_unicorn_horn	0
-t3-horn-cured	stub use_unicorn_horn	0
-t3-horn-cursed-blind	stub use_unicorn_horn	0
-t3-horn-cursed-confused	stub use_unicorn_horn	0
-t3-horn-cursed-confused-hallu	stub use_unicorn_horn	0
-t3-horn-cursed-deaf	stub use_unicorn_horn	0
-t3-horn-cursed-hallu	stub use_unicorn_horn	0
-t3-horn-cursed-sick	stub use_unicorn_horn	0
-t3-horn-cursed-stunned	stub use_unicorn_horn	0
-t3-horn-cursed-vomit	stub use_unicorn_horn	0
-t3-horn-deaf	stub use_unicorn_horn	0
-t3-horn-hallu	stub use_unicorn_horn	0
-t3-horn-many	stub use_unicorn_horn	0
-t3-horn-nothing	stub use_unicorn_horn	0
-t3-horn-sick	stub use_unicorn_horn	0
-t3-horn-stunned	stub use_unicorn_horn	0
-t3-horn-vomiting	stub use_unicorn_horn	0
-t3-jelly-cancel	stub use_royal_jelly	0
-t3-jelly-egg	stub use_royal_jelly	0
-t3-jelly-egg-blessed	stub use_royal_jelly	0
-t3-jelly-egg-cursed	stub use_royal_jelly	0
-t3-jelly-egg-generic	stub use_royal_jelly	0
-t3-jelly-egg-other	stub use_royal_jelly	0
-t3-jelly-egg-other-cursed	stub use_royal_jelly	0
-t3-jelly-egg-queen	stub use_royal_jelly	0
-t3-jelly-not-egg	stub use_royal_jelly	0
-t3-jelly-rub-egg	differs Draw	0
-t3-jelly-rub-egg-blessed	differs Draw	0
-t3-jelly-rub-egg-cursed	differs Draw	0
-t3-jelly-rub-egg-generic	differs Draw	0
-t3-jelly-rub-egg-other	differs Draw	0
-t3-jelly-rub-egg-other-cursed	differs Draw	0
-t3-jelly-rub-egg-queen	differs Draw	0
-t3-jelly-rub-not-egg	differs Message	0
-t3-jelly-stack	stub use_royal_jelly	0
-t3-jelly-stack-cancel	stub use_royal_jelly	0
-t3-pie	stub use_cream_pie	0
-t3-pie-blind	stub use_cream_pie	0
-t3-pie-blindfold	stub use_cream_pie	1
+t3-glass-plate-monster	whole	1
+t3-glass-plate-wall	whole	1
+t3-glass-strike	whole	1
+t3-horn-blessed-blind	whole	1
+t3-horn-blessed-confused	whole	1
+t3-horn-blessed-deaf	whole	1
+t3-horn-blessed-hallu	whole	1
+t3-horn-blessed-sick	whole	1
+t3-horn-blessed-stunned	whole	1
+t3-horn-blessed-vomiting	whole	1
+t3-horn-blind	whole	1
+t3-horn-confused	whole	1
+t3-horn-cured	whole	1
+t3-horn-cursed-blind	whole	1
+t3-horn-cursed-confused	whole	1
+t3-horn-cursed-confused-hallu	whole	1
+t3-horn-cursed-deaf	whole	1
+t3-horn-cursed-hallu	whole	1
+t3-horn-cursed-sick	whole	1
+t3-horn-cursed-stunned	whole	1
+t3-horn-cursed-vomit	whole	1
+t3-horn-deaf	whole	1
+t3-horn-hallu	whole	1
+t3-horn-many	whole	1
+t3-horn-nothing	whole	1
+t3-horn-sick	whole	1
+t3-horn-stunned	whole	1
+t3-horn-vomiting	whole	1
+t3-jelly-cancel	whole	1
+t3-jelly-egg	whole	1
+t3-jelly-egg-blessed	whole	1
+t3-jelly-egg-cursed	whole	1
+t3-jelly-egg-generic	whole	1
+t3-jelly-egg-other	whole	1
+t3-jelly-egg-other-cursed	whole	1
+t3-jelly-egg-queen	whole	1
+t3-jelly-not-egg	whole	1
+t3-jelly-rub-egg	whole	1
+t3-jelly-rub-egg-blessed	whole	1
+t3-jelly-rub-egg-cursed	whole	1
+t3-jelly-rub-egg-generic	whole	1
+t3-jelly-rub-egg-other	whole	1
+t3-jelly-rub-egg-other-cursed	whole	1
+t3-jelly-rub-egg-queen	whole	1
+t3-jelly-rub-not-egg	whole	1
+t3-jelly-stack	whole	1
+t3-jelly-stack-cancel	whole	1
+t3-pie	whole	1
+t3-pie-blind	whole	1
+t3-pie-blindfold	whole	2
 t3-pie-hands	whole	1
-t3-pie-split	stub use_cream_pie	0
-t3-pie-twice	stub use_cream_pie	0
-t3-plenty-1	differs Message	0
-t3-plenty-2	differs Message	0
-t3-plenty-3	differs Message	0
-t3-plenty-4	differs Message	0
-t3-plenty-5	differs Message	0
-t3-plenty-6	differs Message	0
-t3-plenty-7	differs Message	0
-t3-plenty-8	differs Message	0
-t3-plenty-blessed	differs Message	0
-t3-plenty-cursed	differs Message	0
+t3-pie-split	whole	1
+t3-pie-twice	whole	2
+t3-plenty-1	whole	1
+t3-plenty-2	whole	1
+t3-plenty-3	whole	1
+t3-plenty-4	whole	1
+t3-plenty-5	whole	1
+t3-plenty-6	whole	1
+t3-plenty-7	whole	1
+t3-plenty-8	whole	1
+t3-plenty-blessed	whole	1
+t3-plenty-cursed	whole	1
 t3-plenty-empty	whole	1
-t3-plenty-potion	differs Message	0
-t3-read-card	differs Draw	0
-t3-read-card-blind	differs Draw	0
-t3-read-cookie	differs Draw	0
-t3-read-cookie-blessed	differs Draw	0
-t3-read-cookie-blind	differs Draw	0
-t3-read-cookie-cursed	differs Draw	0
-t3-read-cornuthaum	differs Draw	0
-t3-read-dunce	differs Draw	0
-t3-read-dunce-blind	differs Draw	0
-t3-read-grease-can	differs Message	0
+t3-plenty-potion	whole	6
+t3-read-card	whole	1
+t3-read-card-blind	whole	1
+t3-read-cookie	whole	1
+t3-read-cookie-blessed	whole	1
+t3-read-cookie-blind	whole	1
+t3-read-cookie-cursed	whole	1
+t3-read-cornuthaum	whole	1
+t3-read-dunce	whole	1
+t3-read-dunce-blind	whole	1
+t3-read-grease-can	whole	1
 t3-read-hawaiian	whole	1
-t3-read-marker	differs Draw	0
-t3-read-marker-blind	differs Message	0
+t3-read-marker	whole	1
+t3-read-marker-blind	whole	1
 t3-read-smock	whole	1
 t3-read-tshirt	whole	1
 t3-read-tshirt-blind	whole	1

@@ -63,7 +63,7 @@ pub enum ItemsAsk {
     StoneWhat { stone: ItemId },
     /// apply.c `use_royal_jelly` -> `getobj("rub the royal jelly on")`. The
     /// one lump `jelly` is out of the pack while she is asked; `split_from`
-    /// is the stack it was split off, which a refusal joins it back to.
+    /// is the stack it was split off: such a lump a refusal loses, as C does.
     JellyWhat {
         jelly: ItemId,
         split_from: Option<ItemId>,

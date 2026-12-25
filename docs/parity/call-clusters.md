@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 1442 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 212 unported functions remain, with 101 calls among them.
+- **Graph.** 1664 mechanics functions. 1443 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 211 unported functions remain, with 101 calls among them.
 - **Clusters.** Strongly connected parts first: 0 with more than one function ( functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B, M6B, M6C, M7A, M7B and M7C plans (below): at most 15 functions and 868.5 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6c, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -193,8 +193,8 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | M8 Text, flavor and meta | 9 | 51 | 3249 | 9 | 42 | 3 | 6 | 0 |
 | unassigned, first called from M7 | 1 | 2 | 95 | 0 | 5 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
-| unassigned, first called from no milestone | 36 | 140 | 8188 | 47 | 245 | 0 | 0 | 0 |
-| all | 55 | 212 | 12345 | 66 | 335 | | | |
+| unassigned, first called from no milestone | 35 | 139 | 8177 | 46 | 245 | 0 | 0 | 0 |
+| all | 54 | 211 | 12334 | 65 | 335 | | | |
 
 ## Calls against the milestone order
 
@@ -245,7 +245,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## Unassigned
 
-38 clusters, 144 functions, 8402 C lines, 47 draws, 250 messages.
+37 clusters, 143 functions, 8391 C lines, 46 draws, 250 messages.
 
 No parity row, scope file or area places these. *First called from* is the earliest milestone that calls one, directly or through other unassigned clusters; *Callers* are the clusters that call it from there.
 
@@ -285,7 +285,6 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-32 | do_name.c: rndcolor | 7 | 1 | 0 | - | - | - |
 | U-33 | save.c: tricked_fileremoved, savestateinlock, save_msghistory | 110 | 0 | 4 | - | - | - |
 | U-34 | display.c: show_glyph | 195 | 0 | 1 | - | - | - |
-| U-35 | rnd.c: shuffle_int_array | 11 | 1 | 0 | - | - | - |
-| U-36 | mkmaze.c: water_friction | 31 | 5 | 1 | - | - | - |
-| U-37 | dig.c: wiz_debug_cmd_bury | 32 | 0 | 3 | - | - | - |
-| U-38 | wizcmds.c: wiz_identify, wiz_map, wiz_where, wiz_detect, wiz_kill, wiz_load_lua, wiz_load_splua, wiz_level_tele, wiz_flip_level, wiz_telekinesis, wiz_panic, wiz_fuzzer, wiz_smell, wiz_intrinsic, wiz_show_nhuuid | 497 | 1 | 25 | - | - | - |
+| U-35 | mkmaze.c: water_friction | 31 | 5 | 1 | - | - | - |
+| U-36 | dig.c: wiz_debug_cmd_bury | 32 | 0 | 3 | - | - | - |
+| U-37 | wizcmds.c: wiz_identify, wiz_map, wiz_where, wiz_detect, wiz_kill, wiz_load_lua, wiz_load_splua, wiz_level_tele, wiz_flip_level, wiz_telekinesis, wiz_panic, wiz_fuzzer, wiz_smell, wiz_intrinsic, wiz_show_nhuuid | 497 | 1 | 25 | - | - | - |

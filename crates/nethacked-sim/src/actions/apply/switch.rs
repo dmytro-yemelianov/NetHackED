@@ -79,7 +79,7 @@ impl SimulationWorld {
             Some(K::FIGURINE) => return Some(self.use_figurine(id, events)),
             Some(K::UNICORN_HORN) => self.use_unicorn_horn(Some(id), events),
             Some(k) if is_instrument(k) => return Some(self.do_play_instrument(id, events)),
-            Some(K::HORN_OF_PLENTY) => _ = self.hornoplenty(id, None, events),
+            Some(K::HORN_OF_PLENTY) => _ = self.hornoplenty(id, false, None, events),
             Some(K::LAND_MINE | K::BEARTRAP) => self.use_trap(id, events),
             Some(K::FLINT | K::LUCKSTONE | K::LOADSTONE | K::TOUCHSTONE) => {
                 return Some(self.use_stone(id))

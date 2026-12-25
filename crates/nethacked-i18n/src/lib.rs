@@ -48,10 +48,10 @@ pub use equipment::{CannotLoot, Fixture, HornGift, LootRow, SpillEnd, Spillage};
 pub use gait::Gait;
 pub use hero::{
     ArtiBlow, BallLine, Brand, Candles, CantSetTrap, ChangeLine, Conveyed, DeadInside, DropsFrom,
-    EggBlow, Eyewear, FigurineLine, FigurineSet, FormLine, GlobLine, Glowing, HatchedFrom, Hides,
-    HolyDrink, InvokeLine, LightAt, MbVerb, MealLine, MealRisk, Nausea, NoSuchClass, PulledOutOf,
-    Pushed, Sailor, Seared, Splash, StairPassage, StickyEscape, Streak, Taste, TinLine, TinMeat,
-    ToolLine, TrapWork, VomitLine, WontBeHeld,
+    EggBlow, Eyewear, FigurineLine, FigurineSet, FoodToolLine, FormLine, GlobLine, Glowing,
+    HatchedFrom, Hides, HolyDrink, InvokeLine, LightAt, MarkedLine, MbVerb, MealLine, MealRisk,
+    Nausea, NoSuchClass, PulledOutOf, Pushed, Sailor, Seared, Splash, StairPassage, StickyEscape,
+    Streak, Taste, TinLine, TinMeat, ToolLine, TrapWork, VomitLine, WontBeHeld,
 };
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;

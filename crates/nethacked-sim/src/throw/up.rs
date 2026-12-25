@@ -60,8 +60,11 @@ impl SimulationWorld {
                 &Messages::toss_up_breaks(name.obj(), ceiling, self.locale),
             );
             self.breakmsg(obj, !self.blind(), events);
-            self.breakobj(obj, here, true, true, events);
             shot.thrown = None;
+            // crackable armor will usually stay whole
+            if !self.breakobj(obj, here, true, true, events) {
+                self.hitfloor(obj, false, events);
+            }
             return;
         }
         say(

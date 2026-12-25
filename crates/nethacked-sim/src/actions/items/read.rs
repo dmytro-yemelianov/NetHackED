@@ -18,10 +18,9 @@ impl SimulationWorld {
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else if item.class == ItemClass::Spellbook {
                     self.doread_book(item_id, &mut events);
-                } else if !self.read_garment(item_id, &mut events) {
-                    // not modelled: the other things C reads: fortune cookies, conical
-                    // caps, credit cards, cans of grease, markers, coins, the Orb of
-                    // Fate, candy bars (M8)
+                } else if !self.read_garment(item_id, &mut events)
+                    && !self.read_marked(item_id, &mut events)
+                {
                     events.push(GameEvent::LogMessage {
                         text: self.silly_thing("read", item_id),
                     });

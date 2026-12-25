@@ -18,6 +18,7 @@ mod hard_book;
 mod invocation;
 mod openit;
 mod read_garment;
+mod read_marked;
 mod scrolls;
 mod water;
 

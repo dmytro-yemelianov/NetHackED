@@ -97,6 +97,17 @@ const GREASE: ItemQuery = ItemQuery {
     allow_count: false,
 };
 
+/// What the royal jelly is rubbed on: an egg.
+// C: apply.c use_royal_jelly
+const RUB_JELLY: ItemQuery = ItemQuery {
+    verb: "rub the royal jelly on",
+    fit: jelly_ok,
+    gold: Fit::Exclude,
+    prompt_always: true,
+    hands: Fit::Exclude,
+    allow_count: false,
+};
+
 /// What is rubbed on one gray stone.
 // C: apply.c use_stone
 const RUB_ON: ItemQuery = ItemQuery {
@@ -127,6 +138,11 @@ const RUB_ON_TOUCHSTONES: ItemQuery = ItemQuery {
 fn grease_ok(w: &SimulationWorld, index: usize) -> Fit {
     let id = carried_ids(w).get(index).copied();
     fit_of(id.map(|id| w.grease_ok(id)))
+}
+
+fn jelly_ok(w: &SimulationWorld, index: usize) -> Fit {
+    let id = carried_ids(w).get(index).copied();
+    fit_of(id.map(|id| w.jelly_ok(id)))
 }
 
 fn touchstone_ok(w: &SimulationWorld, index: usize) -> Fit {
@@ -292,6 +308,7 @@ impl AgentSession {
                 ItemsAsk::InvokeCharge { .. } => Some(&CHARGE),
                 ItemsAsk::DestroyArmor { .. } => Some(&DESTROY),
                 ItemsAsk::GreaseWhat { .. } => Some(&GREASE),
+                ItemsAsk::JellyWhat { .. } => Some(&RUB_JELLY),
                 ItemsAsk::StoneWhat { stone } => Some(stone_query(self.world(), stone)),
                 ItemsAsk::FloorPick { kit: None } => Some(crate::filters::eat_query(self.world())),
                 ItemsAsk::FloorPick { kit } if self.world().is_tin_opener(kit) => Some(&OPEN_PICK),

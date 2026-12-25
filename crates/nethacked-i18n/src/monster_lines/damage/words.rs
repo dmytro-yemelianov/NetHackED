@@ -9,9 +9,19 @@ use super::Erosion;
 use crate::Messages;
 
 impl Erosion {
+    pub(super) fn uk(self) -> (&'static str, &'static str) {
+        [
+            ("тліє", "спалене"),
+            ("іржавіє", "іржаве"),
+            ("гниє", "гниле"),
+            ("роз'їдається", "роз'їдене"),
+            ("тріскається", "потріскане"),
+        ][self as usize]
+    }
+
     /// C `bythe[type]` (trap.c:177-181) in Ukrainian, as "від ...".
     pub(super) fn bythe_uk(self) -> &'static str {
-        ["нагрівання", "окиснення", "гниття", "роз'їдання"][self as usize]
+        ["нагрівання", "окиснення", "гниття", "роз'їдання", "удару"][self as usize]
     }
 }
 
