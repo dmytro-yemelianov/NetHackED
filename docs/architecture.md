@@ -381,7 +381,7 @@ The feature-by-feature status is in [parity/](parity/README.md).
 - **The hero in another form:** she changes form, but the fight in that form and the `#monster` powers are not there (M7c).
 - **Riding and things:** no riding or leash, no crackable glass armor, no figurines (M7c).
 - **Interface parts:** the window of enlightenment, the maps and questions of debug mode, hallucinated names in several places (M8).
-- **Frontends:** the page asks for no name and its first-person view draws no detection; the developer client's creator offers nine roles. In the Python environment a character cannot be chosen, the discrete APPLY action applies the first tool only and READ a spellbook only when there is no scroll; `env.act` takes the rest, counts no step and gives no reward.
+- **Frontends:** the page asks for no name and its first-person view draws no detection. In the Python environment a character cannot be chosen, the discrete APPLY action applies the first tool only and READ a spellbook only when there is no scroll; `env.act` takes the rest, counts no step and gives no reward.
 - **Configuration:** no options or config file.
 
 ### 9.2 Next

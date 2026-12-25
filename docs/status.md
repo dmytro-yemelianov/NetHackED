@@ -29,7 +29,7 @@ The board of M7a is in the git history (`6957be96`); its reports are in `~/.cach
 | F1 | surface | Sonnet | done | `12f478cd` | both frontends ask who the hero is; 295 node tests pass |
 | Z1 | sim | Sonnet | done | `7aab9ed8` | wasm +6.1%, save -2.0%, a bot's game as long as before |
 | Y3 | arti | Opus | done | `a9e79a61` | GR31-1 to GR31-5; the time of every question, two more openers repaired; F210 open |
-| Y4 | surface | Sonnet | running | | GR31-6 to GR31-8 |
+| Y4 | surface | Sonnet | done | `58f43880` | GR31-6 to GR31-8; the developer page offers thirteen roles |
 
 ## Open, for later milestones
 

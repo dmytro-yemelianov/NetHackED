@@ -535,11 +535,11 @@ The claims with their evidence and fixes are in `Y3-findings.md` beside the brie
 
 The claims with their evidence and fixes are in `Y4-findings.md` beside the brief.
 
-- [ ] GR31-6: A random character of the APIs starts the seed's stream again for its world.
-- [ ] GR31-7: In the hall of heroes a key answers a question that is not shown.
-- [ ] GR31-8: The capital letter of a race, a gender or an alignment does not pick it.
-- [ ] The developer page offers the thirteen roles; the text that nothing calls, C's `role_selection_prolog` included, goes.
-- [ ] A test each that fails on the old code.
+- [x] GR31-6: A random character of the APIs starts the seed's stream again for its world.
+- [x] GR31-7: In the hall of heroes a key answers a question that is not shown.
+- [x] GR31-8: The capital letter of a race, a gender or an alignment does not pick it.
+- [x] The developer page offers the thirteen roles; the text that nothing calls, C's `role_selection_prolog` included, goes.
+- [x] A test each that fails on the old code.
 
 ### Task Z1: Cleanup (Sonnet, lane `sim`, after F1 and the repairs)
 
