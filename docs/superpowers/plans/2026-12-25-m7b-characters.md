@@ -507,11 +507,11 @@ The claims with their evidence and fixes are in `Y2-findings.md` beside the brie
 
 **Ports** none.
 
-- [ ] A new game asks for role, race, gender and alignment in both frontends and in both languages, offers only what C allows, and can leave any of them to chance.
-- [ ] `#invoke`, `#terrain`, genocide and the questions of a meal work in the terminal, on the page, in the Python environment and over MCP.
-- [ ] The rows of the handbook for food, artifacts and lamps say what the engine now does.
-- [ ] The fixed table of `select_character` (`crates/nethacked-tui/src/chargen.rs`) goes. `parse_character` (nethacked-agent) refuses what R1's `ok_role`, `ok_race`, `ok_gend` and `ok_align` refuse, and takes "random" for each field.
-- [ ] Both frontends draw what a detection or `#terrain` shows.
+- [x] A new game asks for role, race, gender and alignment in both frontends and in both languages, offers only what C allows, and can leave any of them to chance.
+- [x] `#invoke`, `#terrain`, genocide and the questions of a meal work in the terminal, on the page, in the Python environment and over MCP.
+- [x] The rows of the handbook for food, artifacts and lamps say what the engine now does. (No row speaks of the engine: its tables are C's data, and remade they are the same.)
+- [x] The fixed table of `select_character` (`crates/nethacked-tui/src/chargen.rs`) goes. `parse_character` (nethacked-agent) refuses what R1's `ok_role`, `ok_race`, `ok_gend` and `ok_align` refuse, and takes "random" for each field.
+- [x] Both frontends draw what a detection or `#terrain` shows.
 
 ### Task Z1: Cleanup (Sonnet, lane `sim`, after F1 and the repairs)
 
