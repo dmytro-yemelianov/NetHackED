@@ -172,9 +172,8 @@ impl SimulationWorld {
         match kind {
             Some(K::SCR_GOLD_DETECTION) => self.seffect_gold_detection(id, events),
             Some(K::SCR_FOOD_DETECTION) => self.seffect_food_detection(id, events),
-            _ => {}
+            _ => false.into(),
         }
-        false.into()
     }
 
     /// C `strange_feeling` of a scroll still in the pack, which uses it up.

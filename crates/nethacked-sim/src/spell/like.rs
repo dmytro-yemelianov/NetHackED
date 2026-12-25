@@ -28,7 +28,9 @@ impl SimulationWorld {
                 self.seffect_create_monster(book, events);
             }
             Some(K::SPE_CONFUSE_MONSTER) => self.seffect_confuse_monster(book, events),
-            Some(K::SPE_DETECT_FOOD) => self.seffect_food_detection(book, events),
+            Some(K::SPE_DETECT_FOOD) => {
+                self.seffect_food_detection(book, events);
+            }
             Some(K::SPE_CAUSE_FEAR) => self.seffect_scare_monster(book, events),
             Some(K::SPE_CHARM_MONSTER) => {
                 self.seffect_taming(book, events);

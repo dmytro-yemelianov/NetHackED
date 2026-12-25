@@ -155,6 +155,10 @@ pub enum MultiReason {
     HidingFromThunderstorm,
     /// apply.c use_mirror, a floating eye's form.
     GazingIntoAMirror,
+    /// detect.c use_crystal_ball, hallucinating.
+    GazingIntoAMagicEightBall,
+    /// detect.c use_crystal_ball.
+    GazingIntoACrystalBall,
     /// potion.c ghost_from_bottle.
     BeingFrightened,
     /// pray.c dopray.
@@ -197,6 +201,8 @@ impl MultiReason {
             MultiReason::StuckInAWeb => "stuck in a spider web",
             MultiReason::HidingFromThunderstorm => "hiding from thunderstorm",
             MultiReason::GazingIntoAMirror => "gazing into a mirror",
+            MultiReason::GazingIntoAMagicEightBall => "gazing into a Magic 8-Ball (tm)",
+            MultiReason::GazingIntoACrystalBall => "gazing into a crystal ball",
             MultiReason::BeingFrightened => "being frightened to death",
             MultiReason::Praying => "praying",
             MultiReason::Dynamic(why) => &why.text,

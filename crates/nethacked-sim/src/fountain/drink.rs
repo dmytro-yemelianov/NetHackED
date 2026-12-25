@@ -6,6 +6,7 @@ use nethacked_i18n::objnam::fruitname;
 use nethacked_i18n::{FountainLine as Line, Messages};
 use nethacked_types::{Buc, ItemClass, Tile};
 
+use crate::detect::Detected;
 use crate::end::Killer;
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
@@ -94,8 +95,10 @@ impl SimulationWorld {
             24 => self.no_good(events),
             25 => self.image_of_someone(events),
             26 => {
-                // not modelled: monster_detect(0, 0), and "The water tastes
-                // like nothing." when it finds none (M7)
+                let detected = self.monster_detect(None, None, events);
+                if !matches!(detected, Detected::Something { .. }) {
+                    say(events, Line::LikeNothing.text(loc));
+                }
                 self.exercise(Attr::Wis, true, events);
             }
             27 if !self.fountain_is_looted() => self.dofindgem(events),

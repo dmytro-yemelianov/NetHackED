@@ -150,10 +150,7 @@ impl Turns {
         if travel || self.cursor_moves() || m.starts_with("(For instructions type a '") {
             return;
         }
-        // C: detect.c browse_map
-        let browses = ["Move cursor to monster of", "Move cursor to anything of"]
-            .iter()
-            .any(|p| m.starts_with(p));
+        let browses = magic_keys::browses(m);
         if self.group.is_empty() && !browses {
             return;
         }

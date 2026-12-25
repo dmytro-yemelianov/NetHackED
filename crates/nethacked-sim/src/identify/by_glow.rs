@@ -23,6 +23,13 @@ impl SimulationWorld {
         txt: &str,
         events: &mut Vec<GameEvent>,
     ) {
+        self.strange_line(txt, events);
+        self.trycall_used(obj);
+    }
+
+    /// The line of [`Self::strange_feeling`], all there is without an object.
+    // C: part of potion.c strange_feeling
+    pub(crate) fn strange_line(&mut self, txt: &str, events: &mut Vec<GameEvent>) {
         // C: exper.c more_experienced, which clears flags.beginner
         let wizard = self.role_is(nethacked_data::RoleId::Wizard);
         let beginner = self.progress.urexp < if wizard { 1000 } else { 2000 };
@@ -32,7 +39,6 @@ impl SimulationWorld {
         } else {
             say(events, txt);
         }
-        self.trycall_used(obj);
     }
 
     /// The line of `p_glow1`, `p_glow2` or `p_glow3`, by `glow`. It tells

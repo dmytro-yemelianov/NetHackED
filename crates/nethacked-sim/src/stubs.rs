@@ -9,8 +9,6 @@ mod a1;
 #[allow(dead_code, clippy::ptr_arg)] // the card that ports a stub calls it
 mod a2;
 #[allow(dead_code, clippy::ptr_arg)] // the card that ports a stub calls it
-mod d1;
-#[allow(dead_code, clippy::ptr_arg)] // the card that ports a stub calls it
 mod e1;
 #[allow(dead_code, clippy::ptr_arg)] // the card that ports a stub calls it
 mod e2;

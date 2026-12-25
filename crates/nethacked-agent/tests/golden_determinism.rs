@@ -227,11 +227,14 @@ const DIRS: [Direction; 8] = [
 // commit before: 21 of the 144 differ, each after a potion of D2's was drunk (first healing 8,
 // extra healing 9, sickness 2, oil 1, blindness 1); none differs of the 115 which drank none and
 // read no scroll.
+// M7b D1: seeds 3 and 4 move with C's detection (detect.c). Against D2's commit 2 of the 144 games
+// differ, one after a potion of monster detection, one after one of object detection; none differs
+// of the 142 that detected nothing.
 const EXPECTED_RUNS: [u64; 4] = [
     6_244_916_405_668_059_185,
     2_772_385_965_861_657_807,
-    1_060_210_359_645_904_067,
-    16_325_486_872_633_946_255,
+    14_195_193_466_738_297_238,
+    5_946_506_296_919_317_665,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's

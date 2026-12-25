@@ -70,17 +70,19 @@ fn a_blank_scroll_is_seen_to_be_blank() {
 #[test]
 fn a_confused_reader_gets_the_words_wrong() {
     let confused = "Being confused, you mispronounce the magic words...";
+    let strange = "You have a strange feeling for a moment, then it passes.";
     let mut w = hero();
     let scroll = carry(&mut w, K::SCR_FOOD_DETECTION, Buc::Uncursed);
     w.hero.afflictions.transient.confused = 50;
-    assert_eq!(read(&mut w, scroll), [DISAPPEARS, confused]);
+    assert_eq!(read(&mut w, scroll), [DISAPPEARS, confused, strange]);
 
     let mut w = hero();
     let scroll = carry(&mut w, K::SCR_FOOD_DETECTION, Buc::Uncursed);
     w.hero.afflictions.transient.confused = 50;
     w.hero.afflictions.transient.hallucinating = 50;
+    let normal = "You have a normal feeling for a moment, then it passes.";
     let trippy = "Being so trippy, you screw up...";
-    assert_eq!(read(&mut w, scroll), [DISAPPEARS, trippy]);
+    assert_eq!(read(&mut w, scroll), [DISAPPEARS, trippy, normal]);
 }
 
 #[test]
@@ -181,7 +183,8 @@ fn a_blind_hero_pronounces_the_formula_of_a_scroll_she_saw() {
         lines
     };
     let gone = "As you pronounce the formula on it, the scroll disappears.";
-    assert_eq!(blind_read(K::SCR_FOOD_DETECTION), [gone]);
+    let strange = "You have a strange feeling for a moment, then it passes.";
+    assert_eq!(blind_read(K::SCR_FOOD_DETECTION), [gone, strange]);
     let fire = "You pronounce the formula on the scroll.";
     assert_eq!(blind_read(K::SCR_FIRE)[0], fire);
 }

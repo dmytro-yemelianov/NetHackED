@@ -16,7 +16,7 @@ use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// The C type of a copied object.
-    pub(super) fn kind_of(&self, obj: &ItemRecord) -> Option<K> {
+    pub(crate) fn kind_of(&self, obj: &ItemRecord) -> Option<K> {
         resolve_item_def(obj, &self.ruleset).and_then(|def| def.id)
     }
 

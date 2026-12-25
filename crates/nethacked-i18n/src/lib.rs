@@ -37,7 +37,8 @@ mod worn_menus;
 
 pub use counts::{currency, hallucinated_currency, CURRENCIES};
 pub use discoveries::{
-    Amnesia, ArmorGlow, Coating, DiscoClass, GlowColor, HandGlow, QuaffLine, RechargeGlow,
+    Amnesia, ArmorGlow, BallOops, BallPlace, BallSight, BrowseGoal, Coating, CrystalBallLine,
+    DiscoClass, FoodSense, GlowColor, GoldLack, HandGlow, LevelDistance, QuaffLine, RechargeGlow,
     Unreadable,
 };
 pub(crate) use equipment::surface_uk;

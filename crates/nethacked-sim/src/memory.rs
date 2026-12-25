@@ -144,17 +144,22 @@ impl SimulationWorld {
             MApType::Furniture => MAP_SYMS
                 .get(look as usize)
                 .map(|_| self.disguise_cmap(mon, look as usize)),
-            MApType::Object => {
-                let idx = u16::try_from(look).ok().and_then(ObjIdx::from_c_otyp);
-                Some(match idx.filter(|idx| idx.kind().is_some()) {
-                    Some(idx) => {
-                        let class = self.objects.row(idx).class;
-                        (self.class_symbol(class), self.oc_color_at(idx))
-                    }
-                    None => (self.class_symbol(ItemClass::Illegal), 0),
-                })
-            }
+            MApType::Object => Some(self.otyp_glyph(look)),
             MApType::Monster | MApType::Nothing => None,
+        }
+    }
+
+    /// The symbol and colour of an object of the type `otyp`, the strange
+    /// object's for a number that is none.
+    // C: display.h obj_to_glyph
+    pub(crate) fn otyp_glyph(&self, otyp: u32) -> (char, u8) {
+        let idx = u16::try_from(otyp).ok().and_then(ObjIdx::from_c_otyp);
+        match idx.filter(|idx| idx.kind().is_some()) {
+            Some(idx) => {
+                let class = self.objects.row(idx).class;
+                (self.class_symbol(class), self.oc_color_at(idx))
+            }
+            None => (self.class_symbol(ItemClass::Illegal), 0),
         }
     }
 

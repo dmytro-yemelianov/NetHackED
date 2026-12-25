@@ -214,6 +214,7 @@ const KILLERS: &[(&str, &str)] = &[
     ("carnivorous bag", "зубаста торба"),
     ("exploding wand", "вибух чарівної палички"),
     ("exploding ring", "вибух персня"),
+    ("exploding crystal ball", "вибух кришталевої кулі"),
     ("alchemic blast", "алхімічний вибух"),
     ("wand", "чарівна паличка"),
     ("psychic blast", "психічний удар"),

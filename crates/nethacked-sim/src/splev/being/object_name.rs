@@ -16,7 +16,7 @@ const CLASS_PREFIXES: [(&str, ItemClass); 5] = [
 
 /// The class with the symbol `c`; `None` is C's `MAXOCLASSES`.
 // C: drawing.c def_char_to_objclass
-pub(super) fn def_char_to_objclass(c: char) -> Option<ItemClass> {
+pub(crate) fn def_char_to_objclass(c: char) -> Option<ItemClass> {
     let found = OBJECT_CLASS_SYMS.iter().find(|sym| sym.symbol == c);
     found.map(|sym| sym.class)
 }
