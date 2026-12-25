@@ -19,7 +19,7 @@ impl SimulationWorld {
     /// A blessed potion lets the hero detect monsters for a while, and shows
     /// itself by the first one on the level; the others look once.
     // C: potion.c peffect_monster_detection
-    pub(super) fn peffect_monster_detection(
+    pub(crate) fn peffect_monster_detection(
         &mut self,
         otmp: &ItemRecord,
         events: &mut Vec<GameEvent>,
@@ -157,7 +157,7 @@ impl SimulationWorld {
     /// Object detection: a blessed potion shows the hero every object of the
     /// level and of the pack, itself too, before it finds one or none.
     // C: potion.c peffect_object_detection
-    pub(super) fn peffect_object_detection(
+    pub(crate) fn peffect_object_detection(
         &mut self,
         otmp: &ItemRecord,
         events: &mut Vec<GameEvent>,

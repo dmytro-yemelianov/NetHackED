@@ -274,9 +274,7 @@ impl SimulationWorld {
         say(events, Messages::djinni_says(chance, locale));
         match chance {
             0 => {
-                // C mongrantswish: he goes first, for the wish may be fatal
-                self.mongone(djinni, events);
-                self.makewish(giver, events);
+                self.mongrantswish(djinni, giver, events);
             }
             1 => {
                 self.tamedog(djinni, None, false, events);
@@ -290,6 +288,14 @@ impl SimulationWorld {
             }
             _ => self.set_djinni_peace(djinni, false),
         }
+    }
+
+    /// The monster grants a wish. It goes first, for the wish may be fatal.
+    // not modelled: its image shown while the prompt is up (display, M8)
+    // C: potion.c mongrantswish
+    fn mongrantswish(&mut self, mon: ActorId, giver: WishGiver, events: &mut Vec<GameEvent>) {
+        self.mongone(mon, events);
+        self.makewish(giver, events);
     }
 
     /// C `mtmp->mpeaceful = peaceful; set_malign(mtmp)`.

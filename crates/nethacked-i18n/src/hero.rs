@@ -5,6 +5,7 @@ mod asks;
 mod attacks;
 mod ball;
 mod end;
+mod genocide;
 mod glob;
 mod helpless;
 mod items;
@@ -16,6 +17,7 @@ mod polyself;
 mod stairs;
 
 pub use ball::{BallLine, PulledOutOf};
+pub use genocide::{DeadInside, NoSuchClass};
 pub use glob::GlobLine;
 pub use items::MealRisk;
 pub use new_form::{ChangeLine, HolyDrink};

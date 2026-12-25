@@ -15,7 +15,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         match action {
-            ActionAst::Quaff(Some(idx)) => events.extend(self.handle_quaff(idx)),
+            ActionAst::Quaff(Some(idx)) => self.dodrink(idx, events),
             ActionAst::Quaff(None) => self.dodrink_here(menu, events),
             ActionAst::Read(idx) => self.doread(idx, events),
             ActionAst::Cast { spell_index, dir } => {

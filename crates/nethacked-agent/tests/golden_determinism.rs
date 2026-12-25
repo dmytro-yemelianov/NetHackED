@@ -223,11 +223,15 @@ const DIRS: [Direction; 8] = [
 // current engraving?" (engrave.c doengrave), and the tactical bot does not write on a square that
 // reads Elbereth. The two repairs together give these values; with Y3's test back, Y4's own pass
 // (2_010_981_335_699_134_668, 18_006_429_631_658_331_365 and the old seeds 3 and 4).
+// M7b D2: all four move with C's peffects (potion.c), above all healing. Game by game against the
+// commit before: 21 of the 144 differ, each after a potion of D2's was drunk (first healing 8,
+// extra healing 9, sickness 2, oil 1, blindness 1); none differs of the 115 which drank none and
+// read no scroll.
 const EXPECTED_RUNS: [u64; 4] = [
-    9_163_680_775_081_571_297,
-    10_460_426_824_180_720_667,
-    2_283_205_563_905_176_667,
-    14_088_514_905_952_182_871,
+    6_244_916_405_668_059_185,
+    2_772_385_965_861_657_807,
+    1_060_210_359_645_904_067,
+    16_325_486_872_633_946_255,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's

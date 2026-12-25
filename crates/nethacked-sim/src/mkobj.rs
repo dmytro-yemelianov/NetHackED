@@ -7,7 +7,7 @@
 //! its contents (`EntityArena::calculate_total_weight` adds them, and
 //! [`SimulationWorld::weight`] is C's `owt`).
 
-mod buc;
+pub(crate) mod buc;
 mod cancel;
 mod contents;
 mod corpstat;

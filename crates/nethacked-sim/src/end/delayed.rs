@@ -10,6 +10,8 @@ use crate::world::{KillerFormat, SimulationWorld};
 pub(crate) const KILLED_BY_AN: i32 = 0;
 /// C `KILLED_BY` (hack.h:603).
 pub(crate) const KILLED_BY: i32 = 1;
+/// C `NO_KILLER_PREFIX` (hack.h:604).
+const NO_KILLER_PREFIX: i32 = 2;
 
 impl KillerFormat {
     /// C's number of a killer format (hack.h:602-604).
@@ -18,6 +20,15 @@ impl KillerFormat {
             KILLED_BY_AN => Self::KilledByAn,
             KILLED_BY => Self::KilledBy,
             _ => Self::NoKillerPrefix,
+        }
+    }
+
+    /// C's number of this format, as `delayed_killer` takes it.
+    pub(crate) fn to_c(self) -> i32 {
+        match self {
+            Self::KilledByAn => KILLED_BY_AN,
+            Self::KilledBy => KILLED_BY,
+            Self::NoKillerPrefix => NO_KILLER_PREFIX,
         }
     }
 }

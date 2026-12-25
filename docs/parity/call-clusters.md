@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 1354 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 300 unported functions remain, with 164 calls among them.
+- **Graph.** 1664 mechanics functions. 1356 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 298 unported functions remain, with 164 calls among them.
 - **Clusters.** Strongly connected parts first: 0 with more than one function ( functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B, M6B, M6C, M7A and M7B plans (below): at most 15 functions and 870 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6c, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -184,8 +184,8 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | M8 Text, flavor and meta | 9 | 51 | 3249 | 9 | 42 | 3 | 6 | 0 |
 | unassigned, first called from M7 | 1 | 2 | 95 | 0 | 5 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
-| unassigned, first called from no milestone | 38 | 167 | 10322 | 86 | 376 | 0 | 0 | 0 |
-| all | 62 | 300 | 18979 | 213 | 698 | | | |
+| unassigned, first called from no milestone | 38 | 165 | 10275 | 84 | 376 | 0 | 0 | 0 |
+| all | 62 | 298 | 18932 | 211 | 698 | | | |
 
 ## Calls against the milestone order
 
@@ -242,7 +242,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## Unassigned
 
-40 clusters, 171 functions, 10536 C lines, 86 draws, 381 messages.
+40 clusters, 169 functions, 10489 C lines, 84 draws, 381 messages.
 
 No parity row, scope file or area places these. *First called from* is the earliest milestone that calls one, directly or through other unassigned clusters; *Callers* are the clusters that call it from there.
 
@@ -261,7 +261,7 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-11 | cfgfiles.c: do_write_config_file, choose_random_part, handle_config_section, config_erradd, config_error_done | 185 | 1 | 11 | - | - | - |
 | U-12 | botl.c: cond_menu | 78 | 0 | 0 | - | - | - |
 | U-13 | teleport.c: control_mon_tele | 35 | 0 | 2 | - | - | - |
-| U-14 | read.c: p_glow2, p_glow3, forget, disintegrate_cursed_armor, seffect_blank_paper, create_particular_creation, create_particular; wizcmds.c: wiz_genesis | 215 | 2 | 8 | - | - | - |
+| U-14 | read.c: p_glow2, p_glow3, seffect_blank_paper, create_particular_creation, create_particular; wizcmds.c: wiz_genesis | 168 | 0 | 8 | - | - | - |
 | U-15 | objnam.c: wizterrainwish, dbterrainmesg | 368 | 2 | 22 | - | - | - |
 | U-16 | pickup.c: simple_look, query_classes, describe_decor, reverse_loot, loot_mon, is_boh_item_gone, observe_quantum_cat, traditional_loot | 447 | 7 | 15 | - | - | - |
 | U-17 | do.c: doddrop, menu_drop; invent.c: ggetobj, reroll_menu, doperminv, repopulate_perminvent, doprgold, invdisp_nothing, display_minventory, sync_perminvent | 620 | 0 | 16 | - | - | flow-ui: D droptype; flow-ui: $ showgold |

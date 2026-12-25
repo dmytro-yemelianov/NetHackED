@@ -35,10 +35,11 @@ use keys::{
 use setup::{looked, set_up};
 
 /// The lines after which C reads the cursor's keys.
-const ASKS_A_PLACE: [fn(Locale) -> &'static str; 3] = [
+const ASKS_A_PLACE: [fn(Locale) -> &'static str; 4] = [
     Messages::where_teleported,
     Messages::cast_where,
     Messages::jump_where,
+    Messages::explosion_where,
 ];
 
 /// The first difference of a replay.
@@ -140,6 +141,11 @@ impl Turns {
     /// Notes a line of the trace, but for those of a cursor, which are the
     /// frontend's.
     fn note_line(&mut self, m: &str) {
+        // C: end.c done, whose "Die?" only debug mode asks
+        if self.touched.outlived || m == "OK, so you don't die." {
+            self.touched.outlived = true;
+            return;
+        }
         let travel = travel_picking(&self.group) && !self.msgs.is_empty();
         if travel || self.cursor_moves() || m.starts_with("(For instructions type a '") {
             return;
@@ -204,10 +210,10 @@ impl Turns {
             &self.exp,
             &self.touched,
         );
-        self.touched = Touched::default();
+        let outlived = std::mem::take(&mut self.touched).outlived;
         let Some((monster, kind, text, stub)) = found else {
             self.report.agreed += 1;
-            return true;
+            return !outlived;
         };
         self.report.difference = Some(TurnDiff {
             command,
@@ -347,7 +353,9 @@ fn play(
         Ok(e) => e,
         Err(p) => {
             let d = super::compare::unwound(p);
-            return Some((None, d.kind, d.text, stub(actual)));
+            // C's draws after its `Die?` were dropped, the engine's stay
+            let over = d.text.ends_with("C: no draw left") && actual.game_end().is_some();
+            return (!over || !touched.outlived).then(|| (None, d.kind, d.text, stub(actual)));
         }
     };
     let stub = stub(actual);
@@ -362,7 +370,11 @@ fn play(
     let loc = actual.locale;
     // the trace's lines have no space at their end
     let lines = events.iter().filter_map(|e| line_of(e, loc));
-    let rust: Vec<&str> = lines.map(str::trim_end).collect();
+    let mut rust: Vec<&str> = lines.map(str::trim_end).collect();
+    let dead = actual.game_end().is_some();
+    if dead && touched.outlived {
+        rust.truncate(msgs.len()); // C's `really_done` did not run
+    }
     if rust != msgs.iter().map(|m| without_debug(m)).collect::<Vec<_>>() {
         return Some((
             None,
@@ -371,7 +383,7 @@ fn play(
             stub,
         ));
     }
-    if actual.game_end().is_some() && !touched.hero {
+    if dead && (touched.outlived || !touched.hero) {
         return None; // C's `done` writes no state of a game that is over
     }
     let diffs = compare_state(actual, exp, touched);
@@ -455,7 +467,13 @@ pub fn replay_turns_from(t: &Trace, prepare: impl Fn(&mut SimulationWorld)) -> T
         match s.exp.apply_event(e) {
             Some(line) => s.touched.note(&line),
             None => match e {
-                TraceEvent::Rng(d) if !s.group.is_empty() => s.draws.push(d.clone()),
+                TraceEvent::Rng(d) if !s.group.is_empty() && !s.touched.outlived => {
+                    s.draws.push(d.clone())
+                }
+                // the window of `#genocided`, which the engine says line by line
+                TraceEvent::Win(m) if s.group.iter().any(|g| g == "ext genocided") => {
+                    s.msgs.push(m.trim_end().to_string());
+                }
                 TraceEvent::Msg(m) => s.note_line(m),
                 _ => {}
             },

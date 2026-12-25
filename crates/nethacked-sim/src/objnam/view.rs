@@ -120,6 +120,8 @@ impl SimulationWorld {
             identified: false,
             gameover: self.game_end().is_some(),
             o_id: o.o_id,
+            written: self.written_at_the_end(item),
+            ubirthday: self.ubirthday(),
             override_id: false,
             cleric: self.role_is(nethacked_data::RoleId::Priest),
             samurai: false,

@@ -95,6 +95,7 @@ mod questpgr;
 mod ray;
 mod rng;
 mod run;
+mod scroll;
 mod seduce;
 mod shk;
 pub use shk::{COST_CONTENTS, COST_NOCONTENTS, COST_SINGLEOBJ};

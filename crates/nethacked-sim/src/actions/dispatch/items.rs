@@ -42,7 +42,7 @@ impl SimulationWorld {
                 self.ask_items(ItemsAsk::Terrain, prompt, rows);
             }
             ActionAst::ListGenocided => {
-                self.list_genocided(if menu { 'a' } else { 'y' }, false, events);
+                self.list_genocided(if menu { 'a' } else { 'y' }, events);
             }
             other => debug_assert!(false, "{other:?} is not a command of items"),
         }

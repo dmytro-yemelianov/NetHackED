@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1363 | 774 |
+| all | 5081 | 1664 | 1365 | 775 |
 
 ## By area
 
@@ -18,9 +18,9 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 154 | 103 |
 | hero | 229 | 90 | 66 | 28 |
 | interface | 1616 | 233 | 82 | 43 |
-| items | 1303 | 541 | 467 | 231 |
+| items | 1303 | 541 | 469 | 233 |
 | levelgen | 572 | 125 | 115 | 37 |
-| monsters | 462 | 184 | 177 | 138 |
+| monsters | 462 | 184 | 177 | 137 |
 | world | 648 | 322 | 302 | 194 |
 
 ## By file
@@ -86,7 +86,7 @@ Referenced is not the same as ported exactly.
 | mkmaze.c | levelgen | 44 | 23 | 22 | 4 |
 | mkobj.c | items | 99 | 23 | 23 | 12 |
 | mkroom.c | levelgen | 30 | 12 | 12 | 4 |
-| mon.c | monsters | 129 | 47 | 45 | 39 |
+| mon.c | monsters | 129 | 47 | 45 | 38 |
 | mondata.c | monsters | 59 | 3 | 3 | 3 |
 | monmove.c | monsters | 52 | 21 | 21 | 15 |
 | monst.c | monsters | 1 | 0 | 0 | 0 |
@@ -106,12 +106,12 @@ Referenced is not the same as ported exactly.
 | pickup.c | items | 66 | 32 | 24 | 18 |
 | pline.c | interface | 31 | 11 | 3 | 1 |
 | polyself.c | hero | 34 | 20 | 11 | 1 |
-| potion.c | items | 66 | 50 | 50 | 16 |
+| potion.c | items | 66 | 50 | 50 | 17 |
 | pray.c | hero | 45 | 28 | 28 | 6 |
 | priest.c | monsters | 23 | 6 | 6 | 5 |
 | quest.c | hero | 22 | 4 | 1 | 0 |
 | questpgr.c | hero | 21 | 3 | 2 | 2 |
-| read.c | items | 62 | 39 | 32 | 11 |
+| read.c | items | 62 | 39 | 34 | 12 |
 | rect.c | levelgen | 10 | 1 | 1 | 0 |
 | region.c | world | 33 | 6 | 6 | 5 |
 | report.c | interface | 10 | 1 | 0 | 0 |

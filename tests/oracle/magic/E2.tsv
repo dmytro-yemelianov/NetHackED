@@ -27,7 +27,7 @@ tn-kit-blessed-rotten	differs Draw	0
 tn-kit-cursed-rotten	differs Draw	0
 tn-kit-empty	differs Draw	0
 tn-kit-floor	differs Draw	0
-tn-kit-petrify	differs Draw	0
+tn-kit-petrify	differs Message	0
 tn-kit-rider	differs Draw	0
 tn-made-boiled	differs Draw	0
 tn-made-broiled	differs Draw	0

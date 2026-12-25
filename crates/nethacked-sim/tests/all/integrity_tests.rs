@@ -1,6 +1,7 @@
 //! Simulation integrity regressions: damage, genocide, wands/wishes, melee variance, timers.
 
 use nethacked_arena::ItemLocation;
+use nethacked_core::Reply;
 use nethacked_data::{create_item_record, create_monster_record, ItemKindId, MonsterSpeciesId};
 use nethacked_sim::{ActionAst, Buc, Coord, Direction, SimulationWorld, Tile};
 use nethacked_types::{TrapRecord, TrapType};
@@ -121,6 +122,7 @@ fn blessed_genocide_spares_non_lich_actors_and_drops_items() {
 
     let idx = genocide_scroll(&mut sim, Buc::Blessed);
     sim.step_player_action(ActionAst::Read(idx));
+    sim.step_player_action(ActionAst::Answer(Reply::Text("L".into())));
 
     assert!(!sim.arena.actors.contains_key(lich));
     assert!(sim.arena.actors.contains_key(dog));
@@ -144,6 +146,7 @@ fn a_hero_held_by_a_genocided_monster_is_free() {
     sim.set_ustuck(Some(lich));
     let idx = genocide_scroll(&mut sim, Buc::Blessed);
     sim.step_player_action(ActionAst::Read(idx));
+    sim.step_player_action(ActionAst::Answer(Reply::Text("L".into())));
     assert!(!sim.arena.actors.contains_key(lich));
     assert_eq!(sim.plight.ustuck, None);
 }
@@ -159,6 +162,7 @@ fn uncursed_genocide_hits_bestiary_goblins() {
     ));
     let idx = genocide_scroll(&mut sim, Buc::Uncursed);
     sim.step_player_action(ActionAst::Read(idx));
+    sim.step_player_action(ActionAst::Answer(Reply::Text("goblin".into())));
     assert!(!sim.arena.actors.contains_key(gob));
     assert!(
         sim.mvflags(nethacked_data::MonsterSpeciesId::GOBLIN) & nethacked_sim::mvitals::G_GENOD

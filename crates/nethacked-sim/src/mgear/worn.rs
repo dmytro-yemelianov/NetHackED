@@ -12,6 +12,7 @@ use nethacked_types::ItemClass;
 
 use super::species::{cantweararm, has_horns, wrapping_allowed};
 use crate::events::GameEvent;
+use crate::scroll::is_elven_armor;
 use crate::world::SimulationWorld;
 
 /// The slots C's `m_dowear_type` fills with armor, and the `oc_armcat` of each.
@@ -314,17 +315,7 @@ impl SimulationWorld {
         let ptr = self.ruleset.monster_for_actor(&self.arena.actors[mon]);
         // Acceptable Exceptions: allow hobbits to wear elven armor - LoTR
         let hobbit = ptr.is_some_and(|p| p.id == Some(Pm::HOBBIT));
-        // C: is_elven_armor(obj)
-        let elven = matches!(
-            self.otyp(obj),
-            Some(
-                K::ELVEN_LEATHER_HELM
-                    | K::ELVEN_MITHRIL_COAT
-                    | K::ELVEN_CLOAK
-                    | K::ELVEN_SHIELD
-                    | K::ELVEN_BOOTS
-            )
-        );
+        let elven = is_elven_armor(self.otyp(obj));
         i32::from(hobbit && elven)
     }
 }

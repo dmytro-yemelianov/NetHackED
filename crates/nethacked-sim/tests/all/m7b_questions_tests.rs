@@ -82,10 +82,7 @@ fn every_question_of_items_survives_a_save_and_takes_its_answer() {
         (A::FloorPick { kit: None }, K::Text, Reply::Quit),
         (A::DestroyArmor { scroll: obj }, K::Text, Reply::Quit),
         (
-            A::ExplodeWhere {
-                scroll: obj,
-                dam: 35,
-            },
+            A::ExplodeWhere { dam: 35 },
             K::Position,
             Reply::Position(at),
         ),

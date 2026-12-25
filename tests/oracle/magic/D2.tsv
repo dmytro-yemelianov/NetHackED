@@ -1,160 +1,160 @@
-po-amnesia-blessed-1	differs Draw	0
-po-amnesia-blessed-2	differs Draw	0
-po-amnesia-cursed-1	differs Draw	0
-po-amnesia-cursed-2	differs Draw	0
-po-amnesia-spells	differs Draw	0
-po-amnesia-uncursed-1	differs Draw	0
-po-amnesia-uncursed-2	differs Draw	0
-po-blindness-blessed	differs Draw	0
-po-blindness-cursed	differs Draw	0
-po-blindness-uncursed	differs Draw	0
-po-booze-blessed	differs Draw	0
-po-booze-cursed	differs Draw	0
-po-booze-uncursed	differs Draw	0
-po-confuse-again	differs Draw	0
-po-confuse-blessed-1	differs Draw	0
-po-confuse-blessed-2	differs Draw	0
-po-confuse-blessed-conf	differs Draw	0
-po-confuse-cursed-1	differs Draw	0
-po-confuse-cursed-2	differs Draw	0
-po-confuse-cursed-conf	differs Draw	0
-po-confuse-poly	differs Draw	0
-po-confuse-uncursed-1	differs Draw	0
-po-confuse-uncursed-2	differs Draw	0
-po-confuse-uncursed-conf	differs Draw	0
-po-confusion-blessed	differs Draw	0
-po-confusion-cursed	differs Draw	0
-po-confusion-uncursed	differs Draw	0
-po-create-blessed-normal	differs Draw	0
+po-amnesia-blessed-1	whole	3
+po-amnesia-blessed-2	whole	3
+po-amnesia-cursed-1	whole	3
+po-amnesia-cursed-2	whole	3
+po-amnesia-spells	whole	3
+po-amnesia-uncursed-1	whole	3
+po-amnesia-uncursed-2	whole	3
+po-blindness-blessed	whole	3
+po-blindness-cursed	whole	3
+po-blindness-uncursed	whole	3
+po-booze-blessed	whole	3
+po-booze-cursed	whole	21
+po-booze-uncursed	whole	3
+po-confuse-again	whole	4
+po-confuse-blessed-1	whole	3
+po-confuse-blessed-2	whole	3
+po-confuse-blessed-conf	whole	3
+po-confuse-cursed-1	whole	3
+po-confuse-cursed-2	whole	3
+po-confuse-cursed-conf	whole	3
+po-confuse-poly	whole	3
+po-confuse-uncursed-1	whole	3
+po-confuse-uncursed-2	whole	3
+po-confuse-uncursed-conf	whole	3
+po-confusion-blessed	whole	3
+po-confusion-cursed	whole	3
+po-confusion-uncursed	whole	3
+po-create-blessed-normal	whole	3
 po-create-blessed-wizard	differs Draw	0
-po-create-conf	differs Draw	0
-po-create-cursed-normal	differs Draw	0
+po-create-conf	whole	3
+po-create-cursed-normal	whole	3
 po-create-cursed-wizard	differs Draw	0
-po-create-many-1	differs Draw	0
-po-create-many-2	differs Draw	0
-po-create-many-3	differs Draw	0
-po-create-spell-normal-1	stub seffect_create_monster	0
-po-create-spell-normal-2	stub seffect_create_monster	0
-po-create-spell-wizard-1	stub seffect_create_monster	0
-po-create-spell-wizard-2	stub seffect_create_monster	0
-po-create-uncursed-normal	differs Draw	0
+po-create-many-1	whole	3
+po-create-many-2	whole	3
+po-create-many-3	whole	3
+po-create-spell-normal-1	whole	3
+po-create-spell-normal-2	whole	3
+po-create-spell-wizard-1	differs Draw	0
+po-create-spell-wizard-2	differs Draw	0
+po-create-uncursed-normal	whole	3
 po-create-uncursed-wizard	differs Draw	0
-po-destroy-blessed-1	differs Draw	12
-po-destroy-blessed-2	differs Draw	12
-po-destroy-conf	differs Draw	2
-po-destroy-conf-cursed	differs Draw	2
-po-destroy-cursed-1	differs Draw	12
-po-destroy-cursed-2	differs Draw	12
-po-destroy-cursed-armor	differs Draw	2
-po-destroy-none-blessed	differs Draw	0
-po-destroy-none-cursed	differs Draw	0
-po-destroy-none-uncursed	differs Draw	0
-po-destroy-uncursed-1	differs Draw	12
-po-destroy-uncursed-2	differs Draw	12
-po-disintegrate-cursed	differs Draw	2
-po-enchant-blessed-1	differs Draw	12
-po-enchant-blessed-2	differs Draw	12
-po-enchant-blessed-3	differs Draw	12
-po-enchant-conf-blessed	differs Draw	2
-po-enchant-conf-cursed	differs Draw	2
-po-enchant-conf-uncursed	differs Draw	2
-po-enchant-cursed-1	differs Draw	12
-po-enchant-cursed-2	differs Draw	12
-po-enchant-cursed-3	differs Draw	12
-po-enchant-evaporate	differs Draw	2
-po-enchant-high	differs Draw	2
-po-enchant-none-blessed	differs Draw	0
-po-enchant-none-cursed	differs Draw	0
-po-enchant-none-uncursed	differs Draw	0
-po-enchant-scales	differs Draw	2
-po-enchant-scales-blessed	differs Draw	2
-po-enchant-special	differs Draw	2
-po-enchant-uncursed-1	differs Draw	12
-po-enchant-uncursed-2	differs Draw	12
-po-enchant-uncursed-3	differs Draw	12
-po-enchant-vibrate	differs Draw	2
-po-energy-hallu	differs Draw	0
-po-enlightenment-blessed	differs Draw	0
-po-enlightenment-cursed	differs Draw	0
-po-enlightenment-uncursed	differs Draw	0
-po-extra-healing-blessed	differs Draw	0
-po-extra-healing-cursed	differs Draw	0
-po-extra-healing-uncursed	differs Draw	0
-po-fire	differs Draw	0
-po-fire-blessed	differs Draw	0
-po-fire-confused	differs Draw	0
-po-fire-cursed	differs Draw	0
-po-fire-resist	differs Draw	1
-po-full-healing-blessed	differs Draw	0
-po-full-healing-cursed	differs Draw	0
-po-full-healing-uncursed	differs Draw	0
-po-gain-energy-blessed	differs Draw	0
-po-gain-energy-cursed	differs Draw	0
-po-gain-energy-uncursed	differs Draw	0
-po-geno-bad	differs Draw	0
-po-geno-chameleon	differs Draw	0
-po-geno-class	differs Draw	0
-po-geno-class-none	differs Draw	0
-po-geno-class-self	differs Draw	0
-po-geno-conf	differs Draw	0
-po-geno-eggs	differs Draw	0
-po-geno-kobold	differs Draw	0
-po-geno-list	differs Draw	0
-po-geno-none	differs Draw	0
-po-geno-poly	differs Draw	0
-po-geno-reverse	differs Draw	0
-po-geno-self	differs Draw	0
-po-geno-uniq	differs Draw	0
-po-geno-vampire	differs Draw	0
-po-hallucination-blessed	differs Draw	0
-po-hallucination-cursed	differs Draw	0
-po-hallucination-uncursed	differs Draw	0
-po-healing-blessed	differs Draw	0
-po-healing-cursed	differs Draw	0
-po-healing-uncursed	differs Draw	0
-po-paralysis-blessed	differs Draw	0
-po-paralysis-cursed	differs Draw	0
-po-paralysis-uncursed	differs Draw	0
-po-scare-blessed	differs Draw	0
-po-scare-conf	differs Draw	0
-po-scare-cursed	differs Draw	0
-po-scare-uncursed	differs Draw	0
-po-see-invisible-blessed	differs Draw	0
-po-see-invisible-cursed	differs Draw	0
-po-see-invisible-uncursed	differs Draw	0
-po-sickness-blessed	differs Draw	0
-po-sickness-cursed	differs Draw	0
-po-sickness-hallu	differs Draw	0
-po-sickness-healer	differs Message	0
-po-sickness-resisted	differs Draw	1
-po-sickness-sink	differs Draw	0
-po-sickness-uncursed	differs Draw	0
-po-sleeping-blessed	differs Draw	0
-po-sleeping-cursed	differs Draw	0
+po-destroy-blessed-1	whole	15
+po-destroy-blessed-2	whole	15
+po-destroy-conf	whole	5
+po-destroy-conf-cursed	whole	5
+po-destroy-cursed-1	whole	15
+po-destroy-cursed-2	whole	15
+po-destroy-cursed-armor	whole	5
+po-destroy-none-blessed	whole	3
+po-destroy-none-cursed	whole	3
+po-destroy-none-uncursed	whole	3
+po-destroy-uncursed-1	whole	15
+po-destroy-uncursed-2	whole	15
+po-disintegrate-cursed	whole	5
+po-enchant-blessed-1	whole	15
+po-enchant-blessed-2	whole	15
+po-enchant-blessed-3	whole	15
+po-enchant-conf-blessed	whole	5
+po-enchant-conf-cursed	whole	5
+po-enchant-conf-uncursed	whole	5
+po-enchant-cursed-1	whole	15
+po-enchant-cursed-2	whole	15
+po-enchant-cursed-3	whole	15
+po-enchant-evaporate	whole	5
+po-enchant-high	whole	5
+po-enchant-none-blessed	whole	3
+po-enchant-none-cursed	whole	3
+po-enchant-none-uncursed	whole	3
+po-enchant-scales	whole	5
+po-enchant-scales-blessed	whole	5
+po-enchant-special	whole	5
+po-enchant-uncursed-1	whole	15
+po-enchant-uncursed-2	whole	15
+po-enchant-uncursed-3	whole	15
+po-enchant-vibrate	whole	5
+po-energy-hallu	whole	1
+po-enlightenment-blessed	whole	3
+po-enlightenment-cursed	whole	3
+po-enlightenment-uncursed	whole	3
+po-extra-healing-blessed	whole	3
+po-extra-healing-cursed	whole	3
+po-extra-healing-uncursed	whole	3
+po-fire	whole	3
+po-fire-blessed	whole	3
+po-fire-confused	whole	3
+po-fire-cursed	whole	3
+po-fire-resist	whole	4
+po-full-healing-blessed	whole	3
+po-full-healing-cursed	whole	3
+po-full-healing-uncursed	whole	3
+po-gain-energy-blessed	whole	3
+po-gain-energy-cursed	whole	3
+po-gain-energy-uncursed	whole	3
+po-geno-bad	whole	3
+po-geno-chameleon	whole	3
+po-geno-class	whole	3
+po-geno-class-none	whole	3
+po-geno-class-self	whole	1
+po-geno-conf	whole	1
+po-geno-eggs	whole	3
+po-geno-kobold	whole	3
+po-geno-list	whole	3
+po-geno-none	whole	3
+po-geno-poly	whole	3
+po-geno-reverse	whole	3
+po-geno-self	whole	1
+po-geno-uniq	whole	3
+po-geno-vampire	whole	3
+po-hallucination-blessed	whole	3
+po-hallucination-cursed	whole	3
+po-hallucination-uncursed	whole	3
+po-healing-blessed	whole	3
+po-healing-cursed	whole	3
+po-healing-uncursed	whole	3
+po-paralysis-blessed	whole	3
+po-paralysis-cursed	whole	3
+po-paralysis-uncursed	whole	3
+po-scare-blessed	whole	3
+po-scare-conf	whole	3
+po-scare-cursed	whole	3
+po-scare-uncursed	whole	3
+po-see-invisible-blessed	whole	3
+po-see-invisible-cursed	whole	3
+po-see-invisible-uncursed	whole	3
+po-sickness-blessed	whole	3
+po-sickness-cursed	whole	3
+po-sickness-hallu	whole	1
+po-sickness-healer	whole	1
+po-sickness-resisted	whole	4
+po-sickness-sink	whole	3
+po-sickness-uncursed	whole	3
+po-sleeping-blessed	whole	3
+po-sleeping-cursed	whole	3
 po-sleeping-free	whole	4
-po-sleeping-uncursed	differs Draw	0
+po-sleeping-uncursed	whole	3
 po-speed-blessed	whole	3
 po-speed-cursed	whole	3
-po-speed-legs	differs Draw	1
+po-speed-legs	whole	2
 po-speed-uncursed	whole	3
-po-taming-blessed	differs Draw	0
-po-taming-conf	differs Draw	0
-po-taming-cursed	differs Draw	0
-po-taming-uncursed	differs Draw	0
-po-weapon-blessed	differs Draw	1
+po-taming-blessed	whole	3
+po-taming-conf	whole	3
+po-taming-cursed	whole	3
+po-taming-uncursed	whole	3
+po-weapon-blessed	whole	4
 po-weapon-blessed-low	differs Message	0
-po-weapon-conf-blessed	differs Draw	1
-po-weapon-conf-cursed	differs Draw	1
-po-weapon-conf-uncursed	differs Draw	1
-po-weapon-cursed	differs Draw	1
-po-weapon-evaporate	differs Draw	1
-po-weapon-high-1	differs Draw	1
-po-weapon-high-2	differs Draw	1
-po-weapon-high-3	differs Draw	1
-po-weapon-mid	differs Draw	1
-po-weapon-none-blessed	differs Draw	0
-po-weapon-none-cursed	differs Draw	0
-po-weapon-none-uncursed	differs Draw	0
-po-weapon-uncursed	differs Draw	1
-po-weapon-vibrate	differs Draw	1
-po-weapon-weld-uncursed	differs Draw	1
+po-weapon-conf-blessed	whole	4
+po-weapon-conf-cursed	whole	4
+po-weapon-conf-uncursed	whole	4
+po-weapon-cursed	whole	4
+po-weapon-evaporate	whole	4
+po-weapon-high-1	whole	4
+po-weapon-high-2	whole	4
+po-weapon-high-3	whole	4
+po-weapon-mid	whole	4
+po-weapon-none-blessed	whole	3
+po-weapon-none-cursed	whole	3
+po-weapon-none-uncursed	whole	3
+po-weapon-uncursed	whole	4
+po-weapon-vibrate	whole	4
+po-weapon-weld-uncursed	whole	4
