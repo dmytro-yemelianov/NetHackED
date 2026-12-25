@@ -226,27 +226,6 @@ impl WasmGameSession {
         map.insert("welcome", nethacked_i18n::Messages::welcome(loc));
         serde_json::to_string(&map).unwrap_or_default()
     }
-
-    /// Return catalog of available roles and races in JSON format.
-    #[wasm_bindgen]
-    pub fn get_roles_json() -> String {
-        let rs = nethacked_data::ruleset::Ruleset::vanilla();
-        let data = serde_json::json!({
-            "roles": rs.roles.iter().map(|r| serde_json::json!({
-                "id": format!("{:?}", r.id),
-                "name": r.name,
-                "base_hp": r.base_hp,
-                "ac": r.ac,
-                "speed": r.speed,
-                "default_alignment": format!("{:?}", r.default_alignment),
-            })).collect::<Vec<_>>(),
-            "races": rs.races.iter().map(|r| serde_json::json!({
-                "id": format!("{:?}", r.id),
-                "name": r.name,
-            })).collect::<Vec<_>>()
-        });
-        serde_json::to_string(&data).unwrap_or_default()
-    }
 }
 
 /// Incremental tournament runner so the UI can show progress between seeds.

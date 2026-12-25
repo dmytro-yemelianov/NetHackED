@@ -1,6 +1,11 @@
 //! The character of a new game, from the fields the page sends.
 
+use nethacked_data::choice::Pick;
+use nethacked_data::ruleset::Ruleset;
+use nethacked_data::RaceId;
+use nethacked_i18n::Messages;
 use nethacked_sim::CharacterChoice;
+use nethacked_types::Locale;
 use wasm_bindgen::prelude::*;
 
 use crate::WasmGameSession;
@@ -35,6 +40,37 @@ impl WasmGameSession {
     pub fn start_clock_json(&mut self, now: f64) -> String {
         let lines = self.session.start_clock(now as i64);
         serde_json::to_string(&lines).unwrap_or_else(|_| "[]".into())
+    }
+}
+
+#[wasm_bindgen]
+impl WasmGameSession {
+    /// The roles and races in JSON: each role with the races C allows it, and the
+    /// Ukrainian names.
+    #[wasm_bindgen]
+    pub fn get_roles_json() -> String {
+        let rs = Ruleset::vanilla();
+        let race = |id: RaceId| {
+            serde_json::json!({
+                "id": format!("{id:?}"),
+                "name": rs.races.iter().find(|r| r.id == id).map(|r| &r.name),
+                "name_uk": Messages::race_row(id, Locale::Uk),
+            })
+        };
+        let data = serde_json::json!({
+            "roles": rs.roles.iter().map(|r| serde_json::json!({
+                "id": format!("{:?}", r.id),
+                "name": r.name,
+                "name_uk": Messages::role_name(r.id, Pick::None, Locale::Uk),
+                "races": r.id.allowed().races.iter().map(|&id| race(id)).collect::<Vec<_>>(),
+                "base_hp": r.base_hp,
+                "ac": r.ac,
+                "speed": r.speed,
+                "default_alignment": format!("{:?}", r.default_alignment),
+            })).collect::<Vec<_>>(),
+            "races": rs.races.iter().map(|r| race(r.id)).collect::<Vec<_>>()
+        });
+        serde_json::to_string(&data).unwrap_or_default()
     }
 }
 

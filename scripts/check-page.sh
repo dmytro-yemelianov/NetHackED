@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The page tests, as the Pages workflow runs them: build web/pkg (scripts/build-web.sh),
-# then `node --test` of the two flow files, the hall's keys and the handbook's. A step of
+# then `node --test` of the two flow files, the hall's keys, the creator's roles and the handbook's. A step of
 # scripts/check-all.sh.
 #
 # Exit 0: passed. Exit 77: skipped, with the reason on stdout, because `node` or `wasm-pack`
@@ -14,4 +14,4 @@ for tool in node wasm-pack; do
   fi
 done
 bash scripts/build-web.sh
-node --test web/play/flows.en.test.mjs web/play/flows.uk.test.mjs web/play/hall-keys.test.mjs web/handbook/*.test.mjs
+node --test web/play/flows.en.test.mjs web/play/flows.uk.test.mjs web/play/hall-keys.test.mjs web/js/role-grid.test.mjs web/handbook/*.test.mjs

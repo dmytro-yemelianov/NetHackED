@@ -15,7 +15,7 @@ NetHackED is a Rust reimplementation of selected **NetHack** mechanics (derived 
 
 **v0.15.0 (M7b, characters; not yet released).** All thirteen roles of NetHack are there. The terminal and the page ask for role, race, gender and alignment as C does, offering only what fits, and any of them can be left to chance. Food is eaten as in C, off the floor first: corpses give what their species conveys, rotten and tainted food harms, a sated hero can choke, and tins are opened by hand, tool or opener, or made with a tinning kit. Lamps, lanterns and candles burn their fuel and go out, and a potion of oil can be lit. A wand of digging digs walls, rock, trees and doors, a hole or a pit downward and a falling rock upward. Artifacts strike by C's rules, give what they give when carried, refuse who may not hold them, and `#invoke` (`M-i`) runs their powers. Every scroll does what C's does, genocide included (`M-g` lists the dead kinds), and detection and `#terrain` are drawn on the map.
 
-Not in it: the fight and the `#monster` powers in another form, riding and the leash, crackable glass armor and figurines (planned for v0.16.0, M7c). Also: the page asks for no name, its first-person view draws no detection, the Python environment cannot choose a character, and the developer client's creator offers only nine roles.
+Not in it: the fight and the `#monster` powers in another form, riding and the leash, crackable glass armor and figurines (planned for v0.16.0, M7c). Also: the page asks for no name, its first-person view draws no detection and the Python environment cannot choose a character.
 
 **Before it, [v0.14.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.14.0) (M7a)** brought magic: spells, prayer and sacrifice, wands, potions, engraving and the change of form, with spell failure and prayer calculators in the handbook. The game can be won since v0.13.0.
 
@@ -178,7 +178,7 @@ scripts/serve-web.py 8080
 ```
 Then visit **`http://localhost:8080`** in your browser:
 * Retro CRT terminal aesthetic with green glow and scanlines.
-* The clean terminal (`web/play/`) asks for role, race, gender and alignment, with all thirteen roles. The developer client (`web/index.html`) has a creator with nine of them (`Valkyrie`, `Wizard`, `Barbarian`, `Rogue`, `Knight`, `Monk`, `Healer`, `Tourist`, `Archaeologist`).
+* The clean terminal (`web/play/`) asks for role, race, gender and alignment, with all thirteen roles. The developer client (`web/index.html`) has a creator with a button for each of the thirteen, each with one race.
 * Keyboard controls (Vi-keys `h/j/k/l/y/u/b/n`, arrows, `.`, `,`, `p` to pay, `P` to pray, `S` to sacrifice, `x` to cast). The clean terminal (`web/play/`) has C's keys, among them `Z` to cast, `+` for the spell list, `M-p` to pray, `M-t` to turn the undead and `M-j` to jump.
 * Live JSON Telemetry pane for autonomous agent inspection.
 
