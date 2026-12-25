@@ -1,0 +1,16 @@
+; tn-nohands: a form without hands cannot handle a tin
+@turns
+@magic
+@want cannot handle
+yn-default n
+setup
+key #
+ext polyself
+line jackal
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

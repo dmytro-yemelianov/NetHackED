@@ -1,0 +1,14 @@
+; ea-tainted-fungus: she eats a yellow mold corpse
+@turns
+@magic
+@want fungoid
+yn-default n
+setup
+set rot a 800
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

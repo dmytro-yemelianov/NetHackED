@@ -1,0 +1,100 @@
+# scenario: ea-cannibal-caveman
+# role: Caveman
+# race: human
+# gender: male
+# align: lawful
+# St: 18/02
+# Dx: 12
+# Co: 18
+# In: 9
+# Wi: 8
+# Ch: 8
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Burdened
+# setup: ea-cannibal-caveman.lua
+# debug_flags: mongen=on hunger=off
+# seed: 1040114473
+# now: 1797163200
+# end-St: 18/02
+# end-Dx: 12
+# end-Co: 18
+# end-In: 9
+# end-Wi: 8
+# end-Ch: 8
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 7
+# end-luck: 0
+# end-encumbrance: Burdened
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 99:97 100:99 146:148 148:149 149:146 159:162 162:159 166:167 167:171 168:170 170:168 171:172 172:166 173:183 174:175 175:190 176:200 177:180 178:184 179:178 180:197 181:193 182:185 183:177 184:188 185:191 186:182 187:173 188:189 189:181 190:179 191:194 192:198 193:176 194:199 195:196 196:187 197:195 198:192 199:186 200:174 201:203 202:205 203:201 204:206 205:207 206:204 207:209 208:211 209:208 210:202 211:210 297:318 298:313 299:305 300:298 301:299 302:319 303:310 304:309 305:320 306:311 307:306 309:301 310:317 311:300 312:303 313:315 314:316 315:304 316:297 317:312 318:321 319:302 320:307 321:314 323:363 324:335 325:342 327:339 328:340 329:356 330:355 333:329 334:343 335:358 336:344 337:347 338:362 339:349 340:352 341:354 342:325 343:336 344:333 345:341 347:334 348:338 349:330 350:345 351:359 352:348 353:327 354:337 355:324 356:350 357:351 358:360 359:328 360:361 361:357 362:353 363:323 366:390 367:371 369:405 370:384 371:396 372:366 373:403 374:397 375:382 376:373 377:380 378:386 379:383 380:399 381:375 382:388 383:372 384:387 385:401 386:406 387:385 388:374 389:395 390:389 391:402 392:404 393:394 394:379 395:398 396:393 397:392 398:400 399:369 400:377 401:381 402:370 403:376 404:367 405:378 406:391 410:415 411:429 412:410 413:434 414:425 415:418 416:437 417:431 418:414 419:411 420:432 421:424 422:433 423:436 424:430 425:420 426:413 427:428 428:435 429:421 430:423 431:419 432:422 433:426 434:417 435:427 436:412 437:416 446:443 448:443 457:445
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=1 list=[{"kind":3,"func":1,"when":246,"o_id":80}]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=20 luck=0 uluck=0 moreluck=0 align=1 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=81 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=333 umonster=333 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=333 race=260 gold=0 ux0=34 uy0=14 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=8 dex=12 con=18 cha=8 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,1,2,0],[2,1,3,0],[3,1,3,0],[4,1,2,0],[10,2,4,20],[11,1,4,0],[12,1,2,0],[13,1,3,0],[14,1,3,0],[15,1,4,0],[16,1,3,0],[17,1,4,0],[18,1,3,0],[20,1,3,0],[21,2,4,20],[25,1,4,0],[27,1,2,0],[28,1,2,0],[34,1,3,0],[35,2,5,20]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[20,9,8,12,18,8] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=0 pack=[{"o_id":80,"otyp":265,"quan":1,"spe":1,"corpsenm":260,"owt":1450,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97,"timed":1,"timers":[[1,246]]}]
+cmd key e
+ask What do you want to eat? [a or ?*]
+cmd yn a
+rng rn2(20)=3 @eatcorpse eat.c:1888
+rng rn2(7)=0 @eatcorpse eat.c:1952
+msg Blecch!  Rotten food!
+rng rn2(4)=3 @rottenfood eat.c:1817
+rng rn2(4)=2 @rottenfood eat.c:1823
+rng rn2(3)=0 @rottenfood eat.c:1830
+rng rnd(10)=6 @rottenfood eat.c:1832
+msg The world spins and goes dark.
+msg Your movements are slowed slightly because of your load.
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=73 @moveloop_core allmain.c:360
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=36 @moveloop_core allmain.c:360
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=41 @moveloop_core allmain.c:360
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=59 @moveloop_core allmain.c:360
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=22 @moveloop_core allmain.c:360
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(76)=64 @moveloop_core allmain.c:360
+msg You are conscious again.
+rng rn2(2)=1 @Hear_again eat.c:1804
+hero moves=7 umovement=18 track={"cnt":6,"pnt":6,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} pack=[{"o_id":80,"otyp":265,"quan":1,"spe":1,"corpsenm":260,"owt":1450,"oeroded":1,"known":1,"dknown":1,"bknown":1,"rknown":1,"oeaten":400,"age":1,"invlet":97,"timed":1,"timers":[[1,246]]}]

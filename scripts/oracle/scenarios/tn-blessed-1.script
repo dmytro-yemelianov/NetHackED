@@ -1,0 +1,21 @@
+; tn-blessed-1: a blessed tin opens at once or nearly
+@turns
+@magic
+@want @start_tin eat\.c:1741\b
+@retry 3
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+yn y
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

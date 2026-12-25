@@ -1,0 +1,20 @@
+; af-carry-orb-of-detection: she carries the Orb of Detection and reads what it gives
+@turns
+@magic
+@role Archeologist
+@race human
+@gender male
+@align lawful
+@want (?i)Orb
+yn-default n
+setup
+set artifact a The_Orb_of_Detection
+identify
+probe
+log on
+key ^X
+key d
+yn a
+key ^X
+log off
+probe

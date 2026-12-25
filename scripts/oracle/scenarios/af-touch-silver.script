@@ -1,0 +1,16 @@
+; af-touch-silver: a silver artifact blasts a werewolf
+@turns
+@magic
+@want @touch_artifact artifact\.c:956\b
+@retry 80
+yn-default n
+setup
+key #
+ext polyself
+line imp
+identify
+probe
+log on
+key ,
+log off
+probe

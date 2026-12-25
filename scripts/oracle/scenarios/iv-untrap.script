@@ -1,0 +1,20 @@
+; iv-untrap: the Master Key disarms
+@turns
+@magic
+@role Rogue
+@race human
+@gender male
+@align chaotic
+@want @doinvoke|trap|direction|Nothing|nothing
+yn-default n
+setup
+set artifact a The_Master_Key_of_Thievery
+identify
+probe
+log on
+key #
+ext invoke
+yn a
+yn .
+log off
+probe

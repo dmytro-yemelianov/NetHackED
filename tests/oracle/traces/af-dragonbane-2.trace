@@ -1,0 +1,298 @@
+# scenario: af-dragonbane-2
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/04
+# Dx: 11
+# Co: 15
+# In: 9
+# Wi: 9
+# Ch: 9
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: af-dragonbane-2.lua
+# debug_flags: mongen=on hunger=off
+# seed: 162707863
+# now: 1797163200
+# end-St: 18/04
+# end-Dx: 11
+# end-Co: 15
+# end-In: 9
+# end-Wi: 9
+# end-Ch: 9
+# end-hp: 799
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 12
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:98 98:100 100:97 146:147 147:149 148:146 149:148 159:161 160:162 161:160 162:159 166:169 168:166 169:168 170:172 171:170 172:171 173:183 174:173 175:181 176:175 177:199 178:180 179:192 180:188 181:182 182:174 183:196 184:178 185:186 186:185 187:193 188:195 189:200 190:189 191:179 192:191 193:184 194:197 195:194 196:187 197:176 198:190 199:198 200:177 201:208 202:206 203:201 204:205 205:202 206:204 207:203 208:209 209:207 210:211 211:210 297:314 298:313 299:297 300:317 301:298 303:306 304:307 305:310 306:308 307:312 308:304 309:319 310:305 311:321 312:318 313:299 314:303 315:300 317:309 318:320 319:315 320:311 321:301 323:327 324:353 325:362 326:355 327:332 328:359 329:354 330:335 331:360 332:347 333:337 334:343 335:326 336:361 337:340 338:324 339:333 340:348 341:338 342:356 343:339 344:346 345:358 346:330 347:328 348:341 349:350 350:351 351:345 352:323 353:329 354:325 355:334 356:344 357:331 358:363 359:352 360:349 361:342 362:336 363:357 366:367 367:373 368:397 369:405 370:372 371:391 372:386 373:369 374:390 375:382 376:370 377:375 378:395 379:389 380:404 381:383 382:384 383:371 384:381 386:379 387:366 388:406 389:393 390:401 391:377 392:378 393:402 394:398 395:368 396:392 397:403 398:374 399:400 400:387 401:394 402:396 403:388 404:399 405:376 406:380 410:435 411:425 412:411 413:434 414:433 415:423 416:413 417:421 418:437 419:412 420:422 421:431 422:432 423:430 424:415 425:414 426:428 427:416 428:410 429:426 430:429 431:424 432:419 433:420 434:417 435:418 436:427 437:436 446:443 448:443 457:445 479:480 480:479
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+mon 53 mnum=146 species=146 cham=-1 x=11 y=5 mux=0 muy=0 mhp=84 mhpmax=84 m_lev=14 movement=0 mtame=0 mpeaceful=0 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=22 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=55 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=74 uy0=5 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=9 dex=11 con=15 cha=9 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[22,9,9,11,15,9] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=0 pack=[{"o_id":51,"otyp":52,"quan":1,"spe":0,"corpsenm":-1,"owt":70,"oartifact":11,"known":1,"dknown":1,"bknown":1,"rknown":1,"invlet":97,"oname":"Dragonbane"}]
+vitals 146 born=1 died=0 flags=0
+cmd key w
+ask What do you want to wield? [- a or ?*]
+cmd yn a
+msg a - the +0 Dragonbane (weapon in right hand).
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=27 @moveloop_core allmain.c:360
+mon 53 movement=12
+hero moves=2 props=[[2,0,0,352321536],[65,256,0,0]] track={"cnt":1,"pnt":1,"sq":[[10,5]]} pack=[{"o_id":51,"otyp":52,"quan":1,"spe":0,"corpsenm":-1,"owt":70,"oartifact":11,"known":1,"dknown":1,"bknown":1,"rknown":1,"owornmask":256,"invlet":97,"oname":"Dragonbane"}]
+cmd key l
+rng rn2(19)=5 @exercise attrib.c:509
+rng rnd(5)=1 @spec_abon artifact.c:1085
+rng rnd(20)=6 @hitum uhitm.c:780
+msg You miss the red dragon.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(21)=6 @mattacku mhitu.c:810
+rng d(3,8)=15 @hitmu mhitu.c:1191
+msg The red dragon bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=6 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
+msg The red dragon hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=4 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The red dragon hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=71 @regen_hp allmain.c:662
+rng rn2(73)=4 @moveloop_core allmain.c:360
+mon 53 mux=10 muy=5
+hero hp=880 moves=3 ux0=10 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=2 @exercise attrib.c:509
+rng rnd(5)=4 @spec_abon artifact.c:1085
+rng rnd(20)=20 @hitum uhitm.c:780
+msg You miss the red dragon.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(21)=16 @mattacku mhitu.c:810
+rng d(3,8)=11 @hitmu mhitu.c:1191
+msg The red dragon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=8 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The red dragon hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=3 @mattacku mhitu.c:810
+rng d(1,4)=2 @hitmu mhitu.c:1191
+msg The red dragon hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=79 @regen_hp allmain.c:662
+rng rn2(73)=34 @moveloop_core allmain.c:360
+hero hp=866 moves=4 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=15 @exercise attrib.c:509
+rng rnd(5)=4 @spec_abon artifact.c:1085
+rng rnd(20)=5 @hitum uhitm.c:780
+msg You miss the red dragon.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(21)=20 @mattacku mhitu.c:810
+rng d(3,8)=13 @hitmu mhitu.c:1191
+msg The red dragon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=1 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The red dragon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=1 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The red dragon hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=18 @regen_hp allmain.c:662
+rng rn2(73)=18 @moveloop_core allmain.c:360
+mon 53 movement=0
+hero hp=851 moves=5 track={"cnt":4,"pnt":4,"sq":[[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=5 @exercise attrib.c:509
+rng rnd(5)=2 @spec_abon artifact.c:1085
+rng rnd(20)=18 @hitum uhitm.c:780
+msg You miss the red dragon.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=30 @regen_hp allmain.c:662
+rng rn2(73)=28 @moveloop_core allmain.c:360
+mon 53 movement=12
+hero moves=6 track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=9 @exercise attrib.c:509
+rng rnd(5)=3 @spec_abon artifact.c:1085
+rng rnd(20)=4 @hitum uhitm.c:780
+msg You miss the red dragon.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(21)=21 @mattacku mhitu.c:810
+rng d(3,8)=18 @hitmu mhitu.c:1191
+msg The red dragon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=11 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
+msg The red dragon hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=6 @mattacku mhitu.c:810
+rng d(1,4)=3 @hitmu mhitu.c:1191
+msg The red dragon hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=29 @regen_hp allmain.c:662
+rng rn2(73)=26 @moveloop_core allmain.c:360
+mon 53 movement=0
+hero hp=827 moves=7 track={"cnt":6,"pnt":6,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=12 @exercise attrib.c:509
+rng rnd(5)=2 @spec_abon artifact.c:1085
+rng rnd(20)=10 @hitum uhitm.c:780
+msg You miss the red dragon.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=42 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=53 @regen_hp allmain.c:662
+rng rn2(73)=2 @moveloop_core allmain.c:360
+mon 53 movement=12
+hero moves=8 track={"cnt":7,"pnt":7,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=18 @exercise attrib.c:509
+rng rnd(5)=4 @spec_abon artifact.c:1085
+rng rnd(20)=16 @hitum uhitm.c:780
+msg You miss the red dragon.
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(21)=1 @mattacku mhitu.c:810
+rng d(3,8)=14 @hitmu mhitu.c:1191
+msg The red dragon bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=11 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The red dragon hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(23)=9 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The red dragon hits again!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=30 @regen_hp allmain.c:662
+rng rn2(73)=27 @moveloop_core allmain.c:360
+mon 53 movement=0
+hero hp=811 moves=9 track={"cnt":8,"pnt":8,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=16 @exercise attrib.c:509
+rng rnd(5)=2 @spec_abon artifact.c:1085
+rng rnd(20)=7 @hitum uhitm.c:780
+msg You miss the red dragon.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=99 @regen_hp allmain.c:662
+rng rn2(19)=8 @exercise attrib.c:509
+rng rn2(73)=67 @moveloop_core allmain.c:360
+hero moves=10 track={"cnt":9,"pnt":9,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=11 @exercise attrib.c:509
+rng rnd(5)=1 @spec_abon artifact.c:1085
+rng rnd(20)=13 @hitum uhitm.c:780
+msg You miss the red dragon.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=10 @regen_hp allmain.c:662
+rng rn2(73)=8 @moveloop_core allmain.c:360
+mon 53 movement=12
+hero hp=812 moves=11 track={"cnt":10,"pnt":10,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key l
+rng rn2(19)=8 @exercise attrib.c:509
+rng rnd(5)=5 @spec_abon artifact.c:1085
+rng rnd(20)=11 @hitum uhitm.c:780
+msg You miss the red dragon.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(21)=20 @mattacku mhitu.c:810
+rng d(3,8)=12 @hitmu mhitu.c:1191
+msg The red dragon bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rnd(22)=5 @mattacku mhitu.c:810
+rng d(1,4)=1 @hitmu mhitu.c:1191
+msg The red dragon hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(2)=1 @mhitm_knockback uhitm.c:5374
+rng rn2(2)=0 @mhitm_knockback uhitm.c:5374
+msg The red dragon knocks you backward with a forceful strike!
+rng rn2(4)=1 @mhitm_knockback uhitm.c:5397
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=48 @regen_hp allmain.c:662
+rng rn2(73)=35 @moveloop_core allmain.c:360
+mon 53 mux=9
+hero x=9 hp=799 moves=12 track={"cnt":11,"pnt":11,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[9,5]]}

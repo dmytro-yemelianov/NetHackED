@@ -1,0 +1,17 @@
+; r-cave-meat: a Caveman eats a meatball
+@turns
+@magic
+@role Caveman
+@race human
+@gender female
+@align lawful
+@want cmd key e.*msg 
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

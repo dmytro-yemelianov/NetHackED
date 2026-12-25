@@ -1,0 +1,29 @@
+; af-excalibur-2: she hits a hill giant with Excalibur
+@turns
+@magic
+@role Knight
+@race human
+@gender male
+@align lawful
+@want @spec_abon artifact\.c:1085\b
+@retry 10
+yn-default n
+setup
+set artifact a Excalibur
+identify
+probe
+log on
+key w
+yn a
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

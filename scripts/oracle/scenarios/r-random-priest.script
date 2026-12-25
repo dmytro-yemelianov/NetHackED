@@ -1,0 +1,12 @@
+; r-random-priest: a Priest of no god of her own draws a pantheon
+@turns
+@magic
+@role Priest
+@race human
+@gender female
+@align neutral
+@keep role_init u_init_misc
+@want @randrole role\.c:726\b
+@lua -
+@log start
+probe

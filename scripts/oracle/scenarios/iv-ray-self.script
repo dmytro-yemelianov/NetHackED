@@ -1,0 +1,23 @@
+; iv-ray-self: the ray at herself
+@turns
+@magic
+@role Knight
+@race human
+@gender male
+@align lawful
+@want (?i)blind|flash|light|bright
+@retry 2
+yn-default n
+setup
+set artifact a Sunsword
+identify
+probe
+log on
+key w
+yn a
+key #
+ext invoke
+yn a
+yn .
+log off
+probe

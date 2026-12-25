@@ -1,0 +1,14 @@
+; ea-brain-food: she eats a mind flayer corpse
+@turns
+@magic
+@want real brain food
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

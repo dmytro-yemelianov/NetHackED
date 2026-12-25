@@ -1,0 +1,17 @@
+; po-enlightenment-cursed: she drinks a cursed potion of enlightenment
+@turns
+@magic
+@want (?i)enlightened|self-knowledgeable|uneasy
+yn-default n
+setup
+identify
+probe
+log on
+key q
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

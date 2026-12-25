@@ -1,0 +1,51 @@
+; ea-egg-stale: she eats a stale egg
+@turns
+@magic
+@want @fprefx eat\.c:2118\b
+@retry 1
+yn-default n
+setup
+set rot a 500
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

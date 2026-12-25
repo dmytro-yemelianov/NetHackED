@@ -1,0 +1,23 @@
+; zd-engulfed-whirly: she zaps inside a whirly engulfer
+@turns
+@magic
+@reseed
+@want engulfs you!(?:(?!regurgitated|expel).)*yn l\n(?:(?!@zap_dig|expel).)*pummeled
+@retry 120
+@retry 80
+yn-default n
+setup
+identify
+probe
+log on
+key m
+key .
+key m
+key .
+key m
+key .
+key z
+yn a
+yn l
+log off
+probe

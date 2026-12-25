@@ -1,0 +1,21 @@
+; iv-charge: the Express Card charges a wand
+@turns
+@magic
+@role Tourist
+@race human
+@gender male
+@align neutral
+@want (?i)glows|charge
+@retry 3
+yn-default n
+setup
+set artifact a The_Platinum_Yendorian_Express_Card
+identify
+probe
+log on
+key #
+ext invoke
+yn a
+yn b
+log off
+probe

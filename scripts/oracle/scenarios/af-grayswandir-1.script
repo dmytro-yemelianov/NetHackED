@@ -1,0 +1,29 @@
+; af-grayswandir-1: she hits a vampire with Grayswandir
+@turns
+@magic
+@role Knight
+@race human
+@gender male
+@align lawful
+@want Grayswandir sears
+@retry 10
+yn-default n
+setup
+set artifact a Grayswandir
+identify
+probe
+log on
+key w
+yn a
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

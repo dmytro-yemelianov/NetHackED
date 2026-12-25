@@ -1,0 +1,19 @@
+; tn-egg-eat: she eats an egg
+@turns
+@magic
+@want (?i)delicious|taste|egg
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

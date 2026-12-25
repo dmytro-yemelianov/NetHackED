@@ -1,0 +1,21 @@
+; iv-banish-nobody: no demon to banish
+@turns
+@magic
+@role Priest
+@race human
+@gender male
+@align lawful
+@want @arti_invoke_cost 
+yn-default n
+setup
+set artifact a Demonbane
+identify
+probe
+log on
+key w
+yn a
+key #
+ext invoke
+yn a
+log off
+probe

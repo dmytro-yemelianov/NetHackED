@@ -1,0 +1,18 @@
+; po-scare-cursed: a cursed scare monster
+@turns
+@magic
+@want (?i)laughter|wailing|sound
+@retry 3
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

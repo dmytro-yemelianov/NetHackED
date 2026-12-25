@@ -1,0 +1,23 @@
+; zd-engulfed-1: she zaps from inside a purple worm
+@turns
+@magic
+@want pierce
+@retry 60
+yn-default n
+setup
+identify
+probe
+log on
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key z
+yn a
+yn l
+log off
+probe

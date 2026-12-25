@@ -1,0 +1,14 @@
+; lt-camera-empty: a camera with no film
+@turns
+@magic
+@want Nothing
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

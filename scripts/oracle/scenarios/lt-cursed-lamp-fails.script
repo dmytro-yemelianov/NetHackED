@@ -1,0 +1,14 @@
+; lt-cursed-lamp-fails: a cursed lamp fails to light
+@turns
+@magic
+@want spills|flickers|Nothing
+@retry 40
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

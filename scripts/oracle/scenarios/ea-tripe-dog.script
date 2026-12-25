@@ -1,0 +1,29 @@
+; ea-tripe-dog: she eats tripe ration
+@turns
+@magic
+@want surprisingly good
+@retry 3
+yn-default n
+setup
+key #
+ext polyself
+line jackal
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

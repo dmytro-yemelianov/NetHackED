@@ -1,0 +1,24 @@
+; lt-candle-floor-age18: a burning candle left on the floor with 18 turns
+@turns
+@magic
+@want You see .*candle|msg .*candle
+yn-default n
+setup
+set fuel a 18
+identify
+probe
+log on
+key a
+yn a
+key d
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

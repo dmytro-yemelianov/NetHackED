@@ -1,0 +1,19 @@
+; po-fire-confused: confused fire burns her hands
+@turns
+@magic
+@want (?i)burn|flames|catches
+@retry 3
+yn-default n
+setup
+set confused 100
+identify
+probe
+log on
+key r
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

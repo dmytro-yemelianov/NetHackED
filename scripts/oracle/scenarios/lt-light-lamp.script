@@ -1,0 +1,18 @@
+; lt-light-lamp: she lights a oil lamp and puts it out
+@turns
+@magic
+@want msg .*(is now on|burns|flame|lit|light)
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+key .
+key .
+key .
+key a
+yn a
+log off
+probe

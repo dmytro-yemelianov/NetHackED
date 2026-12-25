@@ -1,0 +1,20 @@
+; af-carry-eye-of-the-aethiopica: she carries the Eye of the Aethiopica and reads what it gives
+@turns
+@magic
+@role Wizard
+@race human
+@gender male
+@align neutral
+@want (?i)Eye
+yn-default n
+setup
+set artifact a The_Eye_of_the_Aethiopica
+identify
+probe
+log on
+key ^X
+key d
+yn a
+key ^X
+log off
+probe

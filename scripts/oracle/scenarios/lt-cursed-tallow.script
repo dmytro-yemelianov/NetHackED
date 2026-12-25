@@ -1,0 +1,18 @@
+; lt-cursed-tallow: she lights a cursed tallow candle
+@turns
+@magic
+@want tallow candle flickers for a moment
+@retry 5
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+key .
+key .
+key a
+yn a
+log off
+probe

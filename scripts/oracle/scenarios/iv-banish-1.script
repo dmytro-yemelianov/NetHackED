@@ -1,0 +1,22 @@
+; iv-banish-1: Demonbane banishes water demon
+@turns
+@magic
+@role Priest
+@race human
+@gender male
+@align lawful
+@want @invoke_banish artifact\.c:1996\b
+@retry 20
+yn-default n
+setup
+set artifact a Demonbane
+identify
+probe
+log on
+key w
+yn a
+key #
+ext invoke
+yn a
+log off
+probe

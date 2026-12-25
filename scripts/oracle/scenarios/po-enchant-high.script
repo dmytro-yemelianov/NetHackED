@@ -1,0 +1,22 @@
+; po-enchant-high: a +4 suit resists
+@turns
+@magic
+@want @seffect_enchant_armor read\.c:1214\b
+@retry 3
+yn-default n
+setup
+identify
+probe
+log on
+key W
+yn b
+key m
+key .
+key r
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

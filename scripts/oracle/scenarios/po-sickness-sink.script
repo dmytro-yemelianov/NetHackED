@@ -1,0 +1,19 @@
+; po-sickness-sink: sickness from a sink
+@turns
+@magic
+@reseed
+@want @peffect_sickness potion\.c:994\b
+@retry 300
+yn-default n
+setup
+identify
+probe
+log on
+key q
+yn y
+key m
+key .
+key m
+key .
+log off
+probe

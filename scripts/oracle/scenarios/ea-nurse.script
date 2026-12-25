@@ -1,0 +1,13 @@
+; ea-nurse: she eats a nurse corpse
+@turns
+@magic
+@want You cannibal
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

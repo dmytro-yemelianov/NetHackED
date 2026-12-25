@@ -1,0 +1,36 @@
+; tn-spinach-hallu: Swee'pea
+@turns
+@magic
+@want Swee
+@retry 10
+yn-default n
+setup
+set hallu 100
+identify
+probe
+log on
+key e
+yn a
+yn y
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

@@ -1,0 +1,40 @@
+; tn-hatch-floor: an egg hatches on the floor
+@turns
+@magic
+@want hatch
+@retry 20
+yn-default n
+setup
+set hatch a 6
+identify
+probe
+log on
+key d
+yn a
+key l
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

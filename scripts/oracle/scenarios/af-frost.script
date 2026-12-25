@@ -1,0 +1,25 @@
+; af-frost: Frost Brand freezes a hill giant
+@turns
+@magic
+@want @artifact_hit artifact\.c:1506\b
+@retry 10
+yn-default n
+setup
+set artifact a Frost_Brand
+identify
+probe
+log on
+key w
+yn a
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

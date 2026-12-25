@@ -1,0 +1,19 @@
+; po-geno-conf: a confused genocide takes her own role
+@turns
+@magic
+@want (?i)wiped|die|dead
+yn-default n
+setup
+set confused 100
+identify
+probe
+log on
+key r
+yn a
+yn n
+key m
+key .
+key m
+key .
+log off
+probe

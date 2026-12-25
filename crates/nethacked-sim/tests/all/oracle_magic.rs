@@ -1,4 +1,4 @@
-//! M7a's traces (those with the `@magic` fields), each replayed by
+//! M7a's and M7b's traces (those with the `@magic` fields), each replayed by
 //! `replay_turns_from`: how far it goes and what stops it, against
 //! `tests/oracle/magic/<card>.tsv`, a file a card so that the lanes of wave 1
 //! change their own. A row is the trace, then `whole`, `stub <C function>`
@@ -21,7 +21,7 @@ const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/oracle");
 /// The card of a trace, by the first word of its name.
 fn card_of(name: &str) -> &'static str {
     let first = name.split('-').next().unwrap_or(name);
-    let cards: [(&str, &[&str]); 8] = [
+    let cards: [(&str, &[&str]); 17] = [
         ("B1", &["ball", "field", "moon"]),
         ("S1", &["spell", "jump"]),
         ("P1", &["pray", "angry"]),
@@ -30,6 +30,16 @@ fn card_of(name: &str) -> &'static str {
         ("Q1", &["potion", "dip"]),
         ("G1", &["engrave", "marker"]),
         ("C1", &["poly", "golem", "were"]),
+        // M7b's, by the card of wave 1 that owns the scenes
+        ("R1", &["r"]),
+        ("E1", &["ea"]),
+        ("E2", &["tn"]),
+        ("L1", &["lt"]),
+        ("K1", &["zd"]),
+        ("A1", &["af"]),
+        ("A2", &["iv"]),
+        ("D2", &["po"]),
+        ("D1", &["dx"]),
     ];
     let found = cards.iter().find(|c| c.1.contains(&first));
     found

@@ -1,0 +1,37 @@
+; tn-hatch-her: an egg hatches from her pack
+@turns
+@magic
+@want @hatch_egg timeout\.c:1042\b
+@retry 20
+yn-default n
+setup
+set hatch a 3
+identify
+probe
+log on
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

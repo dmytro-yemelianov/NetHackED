@@ -1,0 +1,27 @@
+; ea-choke-die: she chokes over her food
+@turns
+@magic
+@want You choke over your food
+@retry 80
+yn-default n
+setup
+set hunger 1990
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

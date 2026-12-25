@@ -1,0 +1,21 @@
+; iv-levtele: the Orb of Fate teleports her between levels
+@turns
+@magic
+@role Valkyrie
+@race human
+@gender female
+@align neutral
+@want (?i)level|You|teleport
+@retry 2
+yn-default n
+setup
+set artifact a The_Orb_of_Fate
+identify
+probe
+log on
+key #
+ext invoke
+yn a
+line 2
+log off
+probe

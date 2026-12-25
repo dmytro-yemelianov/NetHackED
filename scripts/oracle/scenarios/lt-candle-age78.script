@@ -1,0 +1,22 @@
+; lt-candle-age78: a wax candle with 78 turns left
+@turns
+@magic
+@want msg .*(getting short)
+yn-default n
+setup
+set fuel a 78
+identify
+probe
+log on
+key a
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

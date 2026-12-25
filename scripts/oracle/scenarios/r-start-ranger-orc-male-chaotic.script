@@ -1,0 +1,12 @@
+; r-start-ranger-orc-male-chaotic: a new chaotic male orc Ranger
+@turns
+@magic
+@role Ranger
+@race orc
+@gender male
+@align chaotic
+@keep role_init u_init_misc
+@want @u_init_misc u_init\.c:1035\b
+@lua -
+@log start
+probe

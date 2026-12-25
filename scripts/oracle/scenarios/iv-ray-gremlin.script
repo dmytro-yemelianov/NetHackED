@@ -1,0 +1,26 @@
+; iv-ray-gremlin: a gremlin turns the ray on herself
+@turns
+@magic
+@role Knight
+@race human
+@gender male
+@align lawful
+@want @invoke_blinding_ray artifact\.c:2075\b
+@retry 5
+yn-default n
+setup
+set artifact a Sunsword
+key #
+ext polyself
+line gremlin
+identify
+probe
+log on
+key w
+yn a
+key #
+ext invoke
+yn a
+yn .
+log off
+probe

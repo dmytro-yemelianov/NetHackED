@@ -1,0 +1,21 @@
+; iv-healing-nothing: nothing to heal
+@turns
+@magic
+@role Healer
+@race human
+@gender male
+@align neutral
+@want Nothing|nothing
+yn-default n
+setup
+set artifact a The_Staff_of_Aesculapius
+identify
+probe
+log on
+key w
+yn a
+key #
+ext invoke
+yn a
+log off
+probe

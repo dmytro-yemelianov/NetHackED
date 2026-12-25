@@ -1,0 +1,41 @@
+; tn-with-dagger: she opens a tin with a dagger
+@turns
+@magic
+@want (?i)open
+@retry 3
+yn-default n
+setup
+identify
+probe
+log on
+key w
+yn b
+key e
+yn a
+yn y
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

@@ -1,0 +1,13 @@
+; af-touch-align-blast: the saber blasts her
+@turns
+@magic
+@want blasted
+@retry 80
+yn-default n
+setup
+identify
+probe
+log on
+key ,
+log off
+probe

@@ -1,0 +1,18 @@
+; po-booze-uncursed: she drinks a uncursed potion of booze
+@turns
+@magic
+@want @peffect_booze potion\.c:779\b
+@retry 5
+yn-default n
+setup
+identify
+probe
+log on
+key q
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

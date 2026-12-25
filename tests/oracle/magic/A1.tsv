@@ -1,0 +1,94 @@
+af-boots-blessed	whole	32
+af-carry-eye-of-the-aethiopica	unplayed command 0: key "^X" has no action in replay_turns
+af-carry-eyes-of-the-overworld	unplayed command 0: key "^X" has no action in replay_turns
+af-carry-heart-of-ahriman	unplayed command 0: key "^X" has no action in replay_turns
+af-carry-magic-mirror-of-merlin	unplayed command 0: key "^X" has no action in replay_turns
+af-carry-mitre-of-holiness	unplayed command 0: key "^X" has no action in replay_turns
+af-carry-orb-of-detection	unplayed command 0: key "^X" has no action in replay_turns
+af-carry-orb-of-fate	unplayed command 0: key "^X" has no action in replay_turns
+af-carry-sceptre-of-might	unplayed command 0: key "^X" has no action in replay_turns
+af-claw-silver	differs Draw	2
+af-cleaver-1	differs Draw	1
+af-cleaver-2	differs Draw	1
+af-demonbane-1	differs Draw	1
+af-demonbane-2	differs Draw	1
+af-dragonbane-1	differs Draw	1
+af-dragonbane-2	differs Draw	1
+af-elec	differs Draw	1
+af-excalibur-1	differs Draw	1
+af-excalibur-2	differs Message	0
+af-fire	differs Draw	1
+af-fire-resisted	differs Draw	6
+af-fire-water	differs Draw	1
+af-frost	differs Draw	1
+af-giantslayer-1	differs Draw	1
+af-giantslayer-2	differs Draw	1
+af-gloves-blessed	differs Draw	11
+af-glow-grimtooth	differs Draw	0
+af-glow-orcrist	differs Message	0
+af-glow-sting	differs Message	0
+af-grayswandir-1	differs Hero	0
+af-grayswandir-2	differs Hero	0
+af-grimtooth-1	differs Message	0
+af-grimtooth-2	differs Message	0
+af-horn-silver	differs Draw	2
+af-magicbane-1	differs Draw	1
+af-magicbane-2	differs Draw	1
+af-magicbane-3	differs Draw	1
+af-magicbane-4	differs Draw	1
+af-magicbane-5	differs Draw	1
+af-magicbane-6	differs Draw	1
+af-magicbane-7	differs Draw	1
+af-magicbane-8	differs Draw	1
+af-magicbane-hero	differs Draw	1
+af-magm	differs Message	0
+af-ogresmasher-1	differs Draw	1
+af-ogresmasher-2	differs Draw	1
+af-orcrist-1	differs Message	0
+af-orcrist-2	differs Message	0
+af-retouch-artifact	differs Draw	0
+af-retouch-bane	differs Draw	1
+af-retouch-helm	differs Draw	1
+af-retouch-ring	differs Draw	1
+af-retouch-silver	differs Draw	1
+af-ring-left	differs Draw	1
+af-ring-right	differs Draw	1
+af-rings-both	differs Draw	2
+af-snickersnee-1	differs Draw	1
+af-snickersnee-2	differs Draw	2
+af-sting-1	differs Message	0
+af-sting-2	differs Message	0
+af-stormbringer-1	differs Message	0
+af-stormbringer-2	differs Message	0
+af-stormbringer-hero	differs Draw	1
+af-sunsword-1	differs Message	0
+af-sunsword-2	differs Message	0
+af-sunsword-dark	differs Message	0
+af-the-sceptre-of-might-1	differs Draw	1
+af-the-sceptre-of-might-2	differs Draw	1
+af-the-tsurugi-of-muramasa-1	differs Draw	1
+af-the-tsurugi-of-muramasa-2	differs Draw	5
+af-touch-align-1	differs Draw	0
+af-touch-align-2	differs Draw	0
+af-touch-align-3	differs Draw	0
+af-touch-align-blast	differs Draw	0
+af-touch-fine	whole	1
+af-touch-quest	differs Draw	0
+af-touch-selfwilled	differs Draw	0
+af-touch-silver	differs Draw	0
+af-trollsbane-1	differs Draw	1
+af-trollsbane-2	differs Message	0
+af-tsurugi-bisect	differs Draw	1
+af-vorpal-amorphous	differs Draw	1
+af-vorpal-headless	differs Draw	1
+af-vorpal-hero	differs Draw	1
+af-vorpal-hill	differs Draw	1
+af-vorpal-jabberwock	differs Draw	1
+af-vorpal-mind	differs Draw	1
+af-vorpal-orc-captain	differs Message	0
+af-werebane-1	differs Draw	1
+af-werebane-2	differs Draw	1
+af-wield-dragonbane	unplayed command 1: key "^X" has no action in replay_turns
+af-wield-excalibur	unplayed command 1: key "^X" has no action in replay_turns
+af-wield-grayswandir	differs Draw	0
+af-wield-magicbane	differs Message	0

@@ -1,0 +1,29 @@
+; ea-amulet-sleep: a xorn eats amulet of restful sleep
+@turns
+@magic
+@want @eataccessory eat\.c:2393\b
+@retry 150
+yn-default n
+setup
+key #
+ext polyself
+line xorn
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

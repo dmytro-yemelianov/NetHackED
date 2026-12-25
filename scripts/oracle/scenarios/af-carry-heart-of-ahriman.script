@@ -1,0 +1,20 @@
+; af-carry-heart-of-ahriman: she carries the Heart of Ahriman and reads what it gives
+@turns
+@magic
+@role Barbarian
+@race human
+@gender male
+@align neutral
+@want (?i)Heart
+yn-default n
+setup
+set artifact a The_Heart_of_Ahriman
+identify
+probe
+log on
+key ^X
+key d
+yn a
+key ^X
+log off
+probe

@@ -1,0 +1,13 @@
+; ea-wraith: she eats a wraith corpse
+@turns
+@magic
+@want msg Welcome to experience level
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

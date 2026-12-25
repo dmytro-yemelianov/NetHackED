@@ -1,0 +1,23 @@
+; iv-poison-4: Grimtooth flings poison at a troll
+@turns
+@magic
+@role Rogue
+@race orc
+@gender male
+@align chaotic
+@want @invoke_fling_poison artifact\.c:2025\b
+@retry 10
+yn-default n
+setup
+set artifact a Grimtooth
+identify
+probe
+log on
+key w
+yn a
+key #
+ext invoke
+yn a
+yn l
+log off
+probe

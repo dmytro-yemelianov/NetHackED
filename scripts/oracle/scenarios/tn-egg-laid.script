@@ -1,0 +1,22 @@
+; tn-egg-laid: a female dragon lays an egg
+@turns
+@magic
+@want lay an egg
+@retry 5
+yn-default n
+setup
+key #
+ext polyself
+line red dragon
+probe
+log on
+key #
+ext sit
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

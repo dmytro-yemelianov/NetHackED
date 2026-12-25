@@ -1,0 +1,26 @@
+; ea-jelly-hpmax: she eats lump of royal jelly
+@turns
+@magic
+@want @fpostfx eat\.c:2551\b
+@retry 5
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

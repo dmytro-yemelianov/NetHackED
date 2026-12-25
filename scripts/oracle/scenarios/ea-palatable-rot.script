@@ -1,0 +1,15 @@
+; ea-palatable-rot: she eats a jackal corpse
+@turns
+@magic
+@want @eatcorpse eat\.c:1992\b
+@retry 60
+yn-default n
+setup
+set rot a 35
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

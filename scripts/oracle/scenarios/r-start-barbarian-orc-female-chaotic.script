@@ -1,0 +1,12 @@
+; r-start-barbarian-orc-female-chaotic: a new chaotic female orc Barbarian
+@turns
+@magic
+@role Barbarian
+@race orc
+@gender female
+@align chaotic
+@keep role_init u_init_misc
+@want @u_init_misc u_init\.c:1035\b
+@lua -
+@log start
+probe

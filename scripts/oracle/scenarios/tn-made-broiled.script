@@ -1,0 +1,35 @@
+; tn-made-broiled: a tin of broiled newt
+@turns
+@magic
+@want (?i)broiled
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+yn y
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

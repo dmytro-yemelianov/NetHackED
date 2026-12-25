@@ -1,0 +1,19 @@
+; po-create-blessed-normal: a blessed scroll of create monster, normal
+@turns
+@magic
+@nowizard
+@want (?i)appears
+@retry 3
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

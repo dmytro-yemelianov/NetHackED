@@ -1,0 +1,21 @@
+; iv-enlighten: the Eyes show her to herself
+@turns
+@magic
+@role Monk
+@race human
+@gender male
+@align neutral
+@want Current Attributes|You are
+yn-default n
+setup
+set artifact a The_Eyes_of_the_Overworld
+identify
+probe
+log on
+key P
+yn a
+key #
+ext invoke
+yn a
+log off
+probe

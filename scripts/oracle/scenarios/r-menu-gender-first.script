@@ -1,0 +1,18 @@
+; r-menu-gender-first: she picks her gender first
+@turns
+@magic
+@role ask
+@race ask
+@gender ask
+@align ask
+@keep role_init u_init_misc
+@want Pick gender first
+@lua -
+@log start
+yn n
+pickrow Pick gender first
+pickrow female
+pickrow Monk
+pickrow lawful
+pick y
+probe

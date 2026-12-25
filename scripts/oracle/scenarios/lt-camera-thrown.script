@@ -1,0 +1,15 @@
+; lt-camera-thrown: a thrown camera breaks and lets the demon out
+@turns
+@magic
+@want @release_camera_demon dothrow\.c:2461\b
+@retry 80
+yn-default n
+setup
+identify
+probe
+log on
+key t
+yn a
+yn l
+log off
+probe

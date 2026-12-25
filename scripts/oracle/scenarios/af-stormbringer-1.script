@@ -1,0 +1,29 @@
+; af-stormbringer-1: she hits a hill giant with Stormbringer
+@turns
+@magic
+@role Rogue
+@race human
+@gender male
+@align chaotic
+@want draws? (the )?life|life
+@retry 10
+yn-default n
+setup
+set artifact a Stormbringer
+identify
+probe
+log on
+key w
+yn a
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

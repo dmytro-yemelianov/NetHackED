@@ -1,0 +1,12 @@
+; r-random-race: race, gender and alignment left to chance
+@turns
+@magic
+@role Wizard
+@race random
+@gender random
+@align random
+@keep role_init u_init_misc
+@want @randrace role\.c:799\b
+@lua -
+@log start
+probe

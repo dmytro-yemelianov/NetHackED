@@ -1,0 +1,186 @@
+ea-acid	differs Draw	0
+ea-acidres-1	differs Draw	0
+ea-acidres-2	differs Draw	0
+ea-acidres-3	differs Draw	0
+ea-amulet-esp	differs Draw	0
+ea-amulet-sleep	differs Draw	0
+ea-amulet-unchanging	differs Draw	0
+ea-apple	differs Message	0
+ea-apple-cursed	differs Draw	0
+ea-banana	whole	13
+ea-bat	differs Draw	0
+ea-bounded-damage-top	differs Draw	0
+ea-bounded-increase-accuracy-high	differs Draw	0
+ea-bounded-increase-accuracy-mid	differs Draw	0
+ea-bounded-increase-damage-high	differs Draw	0
+ea-bounded-increase-damage-mid	differs Draw	0
+ea-bounded-protection-high	differs Draw	0
+ea-bounded-protection-mid	differs Draw	0
+ea-brain-food	differs Draw	0
+ea-candy	whole	13
+ea-cannibal-1	differs Draw	0
+ea-cannibal-2	differs Draw	0
+ea-cannibal-caveman	differs Draw	0
+ea-cannibal-dwarf	differs Draw	0
+ea-cannibal-orc	differs Draw	0
+ea-carrot	whole	13
+ea-carrot-blind	differs Message	0
+ea-chameleon	differs Draw	0
+ea-choke-die	differs Draw	0
+ea-choke-glutton	differs Draw	0
+ea-choke-strangle	differs Draw	0
+ea-choke-vomit	differs Draw	0
+ea-cockatrice-chicken	differs Draw	0
+ea-cockatrice-die	differs Draw	0
+ea-coins	unplayed command 0: no item '$'
+ea-continue-no	differs Draw	0
+ea-continue-yes	differs Draw	0
+ea-cookie	differs Draw	0
+ea-cookie-blessed	differs Draw	0
+ea-cookie-cursed	differs Draw	0
+ea-cram	whole	13
+ea-crations	whole	13
+ea-cream-pie	whole	13
+ea-cursed-nonfood	differs Draw	0
+ea-disenchanter	differs Draw	0
+ea-displacer	differs Draw	0
+ea-dog	differs Draw	0
+ea-doppelganger	differs Draw	0
+ea-egg	differs Message	0
+ea-egg-pyrolisk	differs Draw	0
+ea-egg-stale	differs Draw	0
+ea-egg-stone	differs Draw	0
+ea-eucalyptus	whole	13
+ea-eucalyptus-sick	differs Draw	0
+ea-eucalyptus-vomit	differs Message	0
+ea-floating-eye	differs Draw	0
+ea-floating-eye-raven	differs Draw	0
+ea-floor	unplayed command 0: no item 'y'
+ea-floor-no	unplayed command 0: no item 'n'
+ea-garlic	differs Mon	0
+ea-garlic-undead	differs Draw	0
+ea-genetic-engineer	differs Draw	0
+ea-giant-bat	differs Draw	0
+ea-giant-mimic	differs Draw	0
+ea-glob	differs Draw	0
+ea-glove	differs Draw	0
+ea-green-slime	differs Draw	0
+ea-huge-meatball	whole	37
+ea-interrupted	whole	13
+ea-intr-black-dragon	unplayed command 0: no item 'y'
+ea-intr-blue-dragon	unplayed command 0: no item 'y'
+ea-intr-fire-giant	differs Draw	0
+ea-intr-frost-giant	differs Draw	0
+ea-intr-green-dragon	unplayed command 0: no item 'y'
+ea-intr-hill-giant	differs Draw	0
+ea-intr-leprechaun	differs Draw	0
+ea-intr-red-dragon	unplayed command 0: no item 'y'
+ea-intr-shocking-sphere	unplayed command 0: no item 'y'
+ea-intr-stone-giant	unplayed command 0: no item 'y'
+ea-intr-storm-giant	differs Draw	0
+ea-intr-tengu	differs Draw	0
+ea-intr-white-dragon	unplayed command 0: no item 'y'
+ea-jelly	differs Draw	0
+ea-jelly-cursed	differs Draw	0
+ea-jelly-hpmax	differs Draw	0
+ea-jelly-poly	differs Draw	0
+ea-jelly-poly-full	differs Draw	0
+ea-kitten	differs Draw	0
+ea-krations	whole	13
+ea-large-mimic	differs Draw	0
+ea-leash	differs Draw	0
+ea-lembas	whole	13
+ea-lembas-elf	differs Message	0
+ea-lembas-orc	differs Message	0
+ea-lichen	differs Draw	0
+ea-lizard	differs Draw	0
+ea-lizard-confused	differs Draw	0
+ea-meat-ring	whole	13
+ea-meat-stick	whole	13
+ea-meatball	whole	13
+ea-melon	whole	13
+ea-metal	differs Draw	0
+ea-mind-flayer	differs Draw	0
+ea-mind-flayer-bland	differs Draw	0
+ea-newt-buzz	differs Draw	0
+ea-newt-none	differs Draw	0
+ea-newt-peak	differs Draw	0
+ea-nurse	differs Draw	0
+ea-old-1	differs Draw	0
+ea-old-2	differs Draw	0
+ea-old-3	differs Draw	0
+ea-oracle	differs Draw	0
+ea-oracle-2	differs Draw	0
+ea-oracle-3	differs Draw	0
+ea-oracle-4	differs Draw	0
+ea-oracle-5	differs Draw	0
+ea-oracle-6	differs Draw	0
+ea-orange	whole	13
+ea-palatable	differs Draw	0
+ea-palatable-rot	differs Draw	0
+ea-pancake	whole	13
+ea-pear	whole	13
+ea-pear-hallu-1	whole	13
+ea-pear-hallu-2	whole	13
+ea-pear-hallu-3	whole	13
+ea-poisoned	differs Draw	0
+ea-poisoned-xorn	differs Draw	0
+ea-poisonous	differs Draw	0
+ea-poisonous-resisted	differs Draw	0
+ea-poisonous-rn2	differs Draw	0
+ea-quantum	differs Draw	0
+ea-ration-hungry	whole	13
+ea-ration-plain	whole	13
+ea-ration-satiates	whole	13
+ea-ring-1	differs Draw	0
+ea-ring-2	differs Draw	0
+ea-ring-3	differs Draw	0
+ea-ring-adornment	differs Draw	0
+ea-ring-gain-str	differs Draw	0
+ea-ring-invisibility	differs Draw	0
+ea-ring-levitation	differs Draw	0
+ea-ring-protection	differs Draw	0
+ea-ring-protection-shape	differs Draw	0
+ea-ring-see-invisible	differs Draw	0
+ea-ring-sustain	differs Draw	0
+ea-rotten	differs Draw	0
+ea-rotten-confused	differs Draw	0
+ea-rotten-dark	differs Draw	0
+ea-rotten-faint	differs Draw	0
+ea-rotten-hear-again	differs Draw	0
+ea-rotten-nothing	differs Draw	0
+ea-rotten-old-blessed	differs Draw	0
+ea-rotten-old-rn2	differs Draw	0
+ea-rotten-trippy	differs Draw	0
+ea-rustproof	differs Draw	0
+ea-scroll-mail	differs Draw	0
+ea-scroll-paper	differs Draw	0
+ea-scroll-scare	differs Draw	0
+ea-scroll-yumyum	differs Draw	0
+ea-slime-mold	differs Message	0
+ea-small-mimic	differs Draw	0
+ea-stalker	differs Draw	0
+ea-stoneres	differs Draw	0
+ea-tainted-1	differs Draw	0
+ea-tainted-2	differs Draw	0
+ea-tainted-fungus	differs Draw	0
+ea-tainted-veg	differs Draw	0
+ea-taste-1	differs Draw	0
+ea-taste-2	differs Draw	0
+ea-taste-3	differs Draw	0
+ea-taste-4	differs Draw	0
+ea-teleport	differs Draw	0
+ea-temp-givit	differs Draw	0
+ea-trident	differs Draw	0
+ea-tripe	differs Draw	0
+ea-tripe-dog	differs Message	0
+ea-tripe-orc	differs Message	0
+ea-tripe-vomit	differs Draw	0
+ea-vegetarian-monk	differs Draw	0
+ea-wax	differs Draw	0
+ea-werejackal	differs Draw	0
+ea-wererat	differs Draw	0
+ea-werewolf	differs Draw	0
+ea-wolfsbane	whole	13
+ea-wolfsbane-lycan	whole	13
+ea-wraith	differs Draw	0

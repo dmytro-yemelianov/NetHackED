@@ -1,0 +1,25 @@
+; iv-talk-other: on the plane of Earth she chats with a wizard
+@turns
+@magic
+@role Valkyrie
+@race human
+@gender female
+@align neutral
+@want Talk\? --
+@retry 150
+yn-default n
+setup
+identify
+probe
+log on
+key ^V
+line ?
+pickrow earth
+line nothing
+key ^G
+line wizard
+key #
+ext chat
+yn l
+log off
+probe

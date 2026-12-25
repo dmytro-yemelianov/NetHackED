@@ -1,0 +1,18 @@
+; ea-cannibal-dwarf: she eats a dwarf corpse
+@turns
+@magic
+@role Valkyrie
+@race dwarf
+@gender female
+@align lawful
+@want cannibal
+@retry 5
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

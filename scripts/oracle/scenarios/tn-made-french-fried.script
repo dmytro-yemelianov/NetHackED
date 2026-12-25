@@ -1,0 +1,35 @@
+; tn-made-french-fried: a tin of french fried newt
+@turns
+@magic
+@want @consume_tin eat\.c:1641\b
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+yn y
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

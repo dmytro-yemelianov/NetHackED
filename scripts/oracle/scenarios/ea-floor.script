@@ -1,0 +1,25 @@
+; ea-floor: she eats what lies on the floor
+@turns
+@magic
+@want eat it|real
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn y
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

@@ -1,0 +1,39 @@
+; af-magicbane-4: a +2 Magicbane against a titan
+@turns
+@magic
+@role Wizard
+@race human
+@gender male
+@align neutral
+@want (?i)magic-absorbing|blade
+@retry 30
+yn-default n
+setup
+set artifact a Magicbane
+identify
+probe
+log on
+key w
+yn a
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

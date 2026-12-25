@@ -1,0 +1,22 @@
+; lt-candles-age18: three tallow candles with 18 turns left
+@turns
+@magic
+@want msg .*(flickers? low|candles)
+yn-default n
+setup
+set fuel a 18
+identify
+probe
+log on
+key a
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

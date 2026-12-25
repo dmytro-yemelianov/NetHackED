@@ -1,0 +1,17 @@
+; lt-catch-lamp: fire at herself lights her cursed oil lamp
+@turns
+@magic
+@want msg .*(catch|burn|lit|light|flame)
+@retry 60
+yn-default n
+setup
+identify
+probe
+log on
+key z
+yn a
+yn .
+key .
+key .
+log off
+probe

@@ -1,0 +1,17 @@
+; po-sickness-healer: a healer is immune
+@turns
+@magic
+@role Healer
+@race human
+@gender male
+@align neutral
+@want immune|biologically|potion
+yn-default n
+setup
+identify
+probe
+log on
+key q
+yn a
+log off
+probe

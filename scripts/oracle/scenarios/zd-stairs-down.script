@@ -1,0 +1,14 @@
+; zd-stairs-down: she zaps down on the stairs
+@turns
+@magic
+@want bounces off the stairs
+yn-default n
+setup
+identify
+probe
+log on
+key z
+yn a
+yn >
+log off
+probe

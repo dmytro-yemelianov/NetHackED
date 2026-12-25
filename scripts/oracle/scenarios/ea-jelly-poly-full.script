@@ -1,0 +1,29 @@
+; ea-jelly-poly-full: she eats lump of royal jelly
+@turns
+@magic
+@want @fpostfx eat\.c:2542\b
+@retry 20
+yn-default n
+setup
+key #
+ext polyself
+line hill giant
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

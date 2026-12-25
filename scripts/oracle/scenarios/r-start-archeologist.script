@@ -1,0 +1,12 @@
+; r-start-archeologist: a new Archeologist
+@turns
+@magic
+@role Archeologist
+@race human
+@gender male
+@align lawful
+@keep role_init u_init_misc
+@want @u_init_misc u_init\.c:1035\b
+@lua -
+@log start
+probe

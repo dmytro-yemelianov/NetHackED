@@ -1,0 +1,21 @@
+; po-weapon-conf-cursed: a confused cursed enchant weapon
+@turns
+@magic
+@want (?i)glows|covered|purple|rust|feels
+@retry 2
+yn-default n
+setup
+set confused 100
+identify
+probe
+log on
+key w
+yn b
+key r
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

@@ -1,0 +1,27 @@
+; ea-coins: a xorn eats her gold
+@turns
+@magic
+@want gold|meal
+yn-default n
+setup
+key #
+ext polyself
+line xorn
+probe
+log on
+key e
+yn $
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

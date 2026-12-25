@@ -1,0 +1,120 @@
+# scenario: ea-green-slime
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 14
+# Dx: 12
+# Co: 18
+# In: 12
+# Wi: 9
+# Ch: 10
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: ea-green-slime.lua
+# debug_flags: mongen=on hunger=off
+# seed: 2890101930
+# now: 1797163200
+# end-St: 14
+# end-Dx: 12
+# end-Co: 18
+# end-In: 12
+# end-Wi: 9
+# end-Ch: 10
+# end-hp: 897
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 918
+# end-moves: 5
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:98 98:97 99:100 100:99 146:149 147:146 148:147 149:148 161:162 162:161 166:172 167:171 168:170 170:166 171:167 172:168 173:184 174:200 175:185 176:196 177:193 178:194 179:187 180:198 181:174 182:176 183:175 184:192 185:173 186:199 187:183 188:197 189:179 190:188 191:180 192:177 193:181 194:178 195:190 196:182 197:189 198:195 199:191 200:186 201:205 202:201 203:202 204:208 205:203 206:211 207:206 208:207 211:204 297:301 298:303 299:306 300:319 301:320 302:315 303:321 304:317 305:314 306:309 307:308 308:305 309:313 310:299 311:316 312:302 313:300 314:298 315:307 316:297 317:304 318:310 319:311 320:318 321:312 323:359 324:338 325:353 326:344 327:328 328:346 329:348 330:323 331:356 332:343 333:361 334:354 335:334 336:345 337:339 338:341 339:342 340:347 341:349 342:357 343:333 344:358 345:325 346:363 347:331 348:337 349:340 350:326 351:335 352:332 353:360 354:324 355:362 356:330 357:350 358:329 359:327 360:336 361:355 362:351 363:352 366:395 367:401 368:385 369:402 370:403 371:380 372:389 373:406 374:390 375:378 376:371 377:366 378:398 379:393 380:404 381:377 382:386 383:391 384:392 385:374 386:375 387:400 388:381 389:372 390:367 391:397 392:394 393:396 394:376 395:384 396:405 397:370 398:388 399:383 400:387 401:382 402:379 403:399 404:369 405:368 406:373 410:431 411:414 412:435 413:437 414:412 415:418 416:410 417:430 418:434 419:427 420:421 421:420 422:429 423:425 424:413 425:432 426:415 427:436 428:411 429:426 430:422 431:419 432:416 433:428 434:433 435:423 436:424 437:417 448:443 457:445 479:480 480:479
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=1 list=[{"kind":3,"func":7,"when":25,"o_id":46}]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=14 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=47 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=22 uy0=2 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=12 wis=9 dex=12 con=18 cha=10 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[14,12,9,12,18,10] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=0 pack=[{"o_id":46,"otyp":273,"quan":1,"spe":0,"corpsenm":208,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"globby":1,"age":1,"invlet":97,"timed":1,"timers":[[7,25]]}]
+cmd key e
+ask What do you want to eat? [a or ?*]
+cmd yn a
+rng rn2(20)=4 @eatcorpse eat.c:1888
+msg You have a very bad case of stomach acid.
+rng rnd(15)=3 @eatcorpse eat.c:1929
+msg You don't feel very well.
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(2)=0 @exercise attrib.c:509
+rng rn2(100)=95 @regen_hp allmain.c:662
+rng rn2(76)=45 @moveloop_core allmain.c:360
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+msg You are turning a little green.
+rng rn2(2)=0 @exercise attrib.c:509
+rng rn2(100)=66 @regen_hp allmain.c:662
+rng rn2(76)=59 @moveloop_core allmain.c:360
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(2)=1 @exercise attrib.c:509
+rng rn2(100)=86 @regen_hp allmain.c:662
+rng rn2(76)=68 @moveloop_core allmain.c:360
+msg You finish eating the small glob of green slime.
+rng rn2(1)=0 @corpse_intrinsic eat.c:1363
+rng rn2(2)=1 @corpse_intrinsic eat.c:1363
+rng rn2(15)=10 @should_givit eat.c:988
+rng rn2(3)=1 @temp_givit eat.c:996
+msg You feel less concerned about being harmed by acid.
+rng d(3,6)=14 @givit eat.c:1087
+rng rn2(70)=62 @maybe_generate_rnd_mon allmain.c:166
+msg Your limbs are getting oozy.
+rng rn2(2)=0 @exercise attrib.c:509
+rng rn2(100)=77 @regen_hp allmain.c:662
+rng rn2(76)=10 @moveloop_core allmain.c:360
+level timers n=0 list=[]
+hero hp=897 moves=5 uhunger=918 dkillers=[[22,0,""]] props=[[2,0,0,352321536],[7,0,0,13],[22,0,0,6]] track={"cnt":4,"pnt":4,"sq":[[10,5],[10,5],[10,5],[10,5]]} pack=[]
+cmd key .
+msg Waiting doesn't feel like a good idea right now.
+cmd key .
+cmd key .
+cmd key .
+cmd key .
+cmd key .
+cmd key .
+cmd key .
+cmd key .
+cmd key .
+cmd key .
+cmd key .

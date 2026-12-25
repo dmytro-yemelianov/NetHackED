@@ -1,0 +1,17 @@
+; po-sleeping-cursed: she drinks a cursed potion of sleeping
+@turns
+@magic
+@want @peffect_sleeping potion\.c:909\b
+yn-default n
+setup
+identify
+probe
+log on
+key q
+yn a
+key m
+key .
+key m
+key .
+log off
+probe

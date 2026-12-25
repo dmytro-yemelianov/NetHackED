@@ -1,0 +1,18 @@
+; ea-poisonous-resisted: she eats a killer bee corpse
+@turns
+@magic
+@role Healer
+@race human
+@gender female
+@align neutral
+@want seem unaffected by the poison
+@retry 60
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

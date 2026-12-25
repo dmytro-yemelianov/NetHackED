@@ -1,0 +1,21 @@
+; po-geno-poly: she genocides the shape she wears
+@turns
+@magic
+@want (?i)wiped|dead|return|die
+yn-default n
+setup
+key #
+ext polyself
+line jackal
+identify
+probe
+log on
+key r
+yn a
+line jackal
+key m
+key .
+key m
+key .
+log off
+probe

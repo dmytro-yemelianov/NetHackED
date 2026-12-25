@@ -1,0 +1,14 @@
+; zd-ladder: she zaps down on a ladder
+@turns
+@magic
+@want bounces off the ladder
+yn-default n
+setup
+identify
+probe
+log on
+key z
+yn a
+yn >
+log off
+probe

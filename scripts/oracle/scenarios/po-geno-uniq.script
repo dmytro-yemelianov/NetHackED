@@ -1,0 +1,19 @@
+; po-geno-uniq: the unkillable
+@turns
+@magic
+@want Wiped out
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+line wizard of yendor
+line nurse
+key m
+key .
+key m
+key .
+log off
+probe

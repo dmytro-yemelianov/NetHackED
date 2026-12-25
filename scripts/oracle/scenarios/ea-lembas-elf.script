@@ -1,0 +1,29 @@
+; ea-lembas-elf: she eats lembas wafer
+@turns
+@magic
+@role Ranger
+@race elf
+@gender female
+@align chaotic
+@want A little goes a long way
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

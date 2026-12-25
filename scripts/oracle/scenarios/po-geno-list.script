@@ -1,0 +1,18 @@
+; po-geno-list: the genocided are listed
+@turns
+@magic
+@want (?i)kobold
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+line kobold
+key #
+ext genocided
+key m
+key .
+log off
+probe

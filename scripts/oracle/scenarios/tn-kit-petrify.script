@@ -1,0 +1,16 @@
+; tn-kit-petrify: tinning a cockatrice bare-handed
+@turns
+@magic
+@want fatal mistake
+@retry 3
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn b
+yn n
+log off
+probe

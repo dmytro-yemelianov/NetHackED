@@ -1,0 +1,29 @@
+; af-snickersnee-1: she hits a hill giant with Snickersnee
+@turns
+@magic
+@role Samurai
+@race human
+@gender male
+@align lawful
+@want @spec_dbon 
+@retry 10
+yn-default n
+setup
+set artifact a Snickersnee
+identify
+probe
+log on
+key w
+yn a
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe
