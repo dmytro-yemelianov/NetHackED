@@ -10,12 +10,10 @@ use nethacked_i18n::Messages;
 use nethacked_types::{ItemClass, Locale};
 
 use crate::actions::wear_text;
+use crate::elements::MAX_ERODE;
 use crate::events::GameEvent;
 use crate::untrap::GetobjOk;
 use crate::world::{say, SimulationWorld};
-
-/// C `MAX_ERODE` (obj.h).
-const MAX_ERODE: u32 = 3;
 
 impl SimulationWorld {
     /// C `ubirthday`, which the engine has not: its own number of a game is
@@ -36,7 +34,7 @@ impl SimulationWorld {
             _ => return None,
         };
         let erosion = u32::from(item.erosion.max(item.obj.oeroded2));
-        let cnt = text.len() as u32 * erosion / (2 * MAX_ERODE);
+        let cnt = text.len() as u32 * erosion / (2 * u32::from(MAX_ERODE));
         Some((text, cnt, o_id ^ self.ubirthday()))
     }
 

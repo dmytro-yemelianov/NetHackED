@@ -6,6 +6,7 @@ use nethacked_data::MonsterSpeciesId as M;
 use nethacked_i18n::{Amnesia, HandGlow, Messages};
 use nethacked_types::{Buc, ItemClass};
 
+use crate::afflict::NOTELL;
 use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::monmove::isok;
@@ -13,9 +14,6 @@ use crate::ray::c_oclass;
 use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 use nethacked_i18n::grammar::makeplural;
-
-/// C `NOTELL` (hack.h), of `resist`.
-const NOTELL: i32 = 0;
 
 impl SimulationWorld {
     /// Her touch confuses for a while; who is not human, or reads a cursed

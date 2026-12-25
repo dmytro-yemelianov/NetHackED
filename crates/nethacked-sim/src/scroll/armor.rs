@@ -13,10 +13,8 @@ use crate::events::GameEvent;
 use crate::question::{ItemsAsk, QuestionRow, DESTROY_ARMOR};
 use crate::shk::{COST_DECHNT, COST_DEGRD};
 use crate::untrap::GetobjOk;
+use crate::wish::SPE_LIM;
 use crate::world::{say, SimulationWorld};
-
-/// C `SPE_LIM` (obj.h).
-const SPE_LIM: i8 = 99;
 
 /// C `is_elven_armor(otmp)`.
 // C: obj.h is_elven_armor
@@ -38,7 +36,8 @@ impl SimulationWorld {
     // C: read.c cap_spe
     pub(crate) fn cap_spe(&mut self, obj: ItemId) {
         let spe = &mut self.arena.items[obj].enchantment;
-        *spe = (*spe).clamp(-SPE_LIM, SPE_LIM);
+        let lim = SPE_LIM as i8;
+        *spe = (*spe).clamp(-lim, lim);
     }
 
     // C: read.c seffect_enchant_armor

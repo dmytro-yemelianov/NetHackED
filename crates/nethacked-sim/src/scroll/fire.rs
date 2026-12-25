@@ -11,14 +11,12 @@ use super::Reading;
 use crate::attack_state::PlnMsg;
 use crate::end::Killer;
 use crate::events::GameEvent;
+use crate::explode::ZT_SPELL_O_FIRE;
 use crate::monmove::lined::M_SEEN_FIRE;
 use crate::question::ItemsAsk;
 use crate::ray::c_oclass;
 use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
-
-/// C `ZT_SPELL_O_FIRE`: the zap type of the blast.
-const ZT_SPELL_O_FIRE: i32 = 11;
 
 impl SimulationWorld {
     /// The scroll burns, or a tower of flame explodes round her, or where a
