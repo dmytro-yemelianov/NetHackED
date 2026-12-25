@@ -308,6 +308,13 @@ class GateMetrics(unittest.TestCase):
         self.assertIn("| W1 | n/a | 1/2 (50.0%) |", out)
         self.assertIn("| total | n/a | 1/2 (50.0%) |", out)
 
+    def test_a_defect_with_a_review_row_and_a_tracker_row_is_counted_once(self):
+        (Path(self.root) / "docs").mkdir(exist_ok=True)
+        (Path(self.root) / "docs" / "findings.md").write_text(
+            "| F1 | a | b | c | port | fixed (Y3) |\n| F2 | a | b | c | port | fixed (Y3) |\n"
+            "| GR29-5 | a.rs | heals no form (F1). | medium | fixed (Y3) |\n")
+        self.assertEqual(gm.closed_findings(self.root)["Y3"], ["F2", "GR29-5"])
+
 
 if __name__ == "__main__":
     unittest.main()

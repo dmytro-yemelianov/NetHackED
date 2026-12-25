@@ -345,6 +345,7 @@ def closed_findings(root, prev=None, head=None):
     except OSError:
         return out
     other = outside(root, prev, head)
+    named = collections.defaultdict(set)  # {card: F ids that a GR row it closed names}
     for line in text.splitlines():
         m = re.match(r"\|\s*(F\d+|GR\d+(?:-\d+)?|T\d+)\s*\|", line)
         if not m:
@@ -354,6 +355,10 @@ def closed_findings(root, prev=None, head=None):
                 continue
             for card in dict.fromkeys(re.findall(CARD_ID, grp)):
                 out[card].append(m.group(1))
+                if m.group(1).startswith("GR"):
+                    named[card].update(re.findall(r"\((F\d+)\)", line))
+    for card, same in named.items():  # one defect with two rows is counted once
+        out[card] = [f for f in out[card] if f not in same]
     return out
 
 
