@@ -221,6 +221,52 @@ class GateMetrics(unittest.TestCase):
             out = gm.outcome_section(d, str(plan), str(sub))
         self.assertIn("| M5B repair tools S3 | S3 | 4 | 0.1 | 0.03 |", out)
 
+    def test_only_the_card_of_the_plan_s_milestone_is_priced(self):
+        with tempfile.TemporaryDirectory() as d:
+            sub = Path(d) / "s" / "subagents"
+            sub.mkdir(parents=True)
+            for n, desc in (("a", "M5B batch Walk: W1"), ("b", "M7A batch Wands W1"), ("c", "Sim W1")):
+                line = {"type": "assistant", "timestamp": "2026-12-12T08:00:00Z", "message": {
+                    "id": "m" + n, "model": "claude-sonnet-5-5", "content": [{"type": "text", "text": "ok"}],
+                    "usage": {"input_tokens": 0, "cache_read_input_tokens": 1_000_000, "output_tokens": 0}}}
+                (sub / f"agent-{n}.jsonl").write_text(json.dumps(line))
+                (sub / f"agent-{n}.meta.json").write_text(json.dumps({"description": desc}))
+            plan = Path(d) / "2026-12-24-m7a-magic.md"
+            plan.write_text("### Task W1: walk\n")
+            gm.card_lines = lambda root, plan, card: 500
+            gm.stubs_left = lambda root, plan: {}
+            span = (gm.dt.datetime.fromisoformat("2026-12-13T00:00+00:00"),
+                    gm.dt.datetime.fromisoformat("2026-12-14T00:00+00:00"))
+            old, gm.window = gm.window, lambda root, prev, head: span
+            try:
+                out = gm.outcome_section(d, str(plan), str(sub))
+            finally:
+                gm.window = old
+        self.assertIn("| M7A batch Wands W1 | W1 | 500 |", out)
+        self.assertNotIn("M5B batch", out)
+        self.assertNotIn("Sim W1", out)  # no prefix, and it started before the previous gate
+
+    def test_a_port_card_with_the_id_s_or_i_is_not_a_repair(self):
+        rows = [{"desc": "M7A batch Spells S1", "start": "2026-12-24T16:00+00:00", "output_tokens": 1000,
+                 "dollars": 2.0}]
+        out = "\n".join(gm.agent_tables(rows, {"S1": 100}, {"S1": " Spells (Opus)"}, {"S1": ["F1"]}))
+        self.assertIn("| M7A batch Spells S1 | S1 | 100 | 1 | 10 | 2.0 | 20.0 |", out)
+        self.assertNotIn("Repair and meet", out)
+
+    def test_a_finding_that_an_earlier_milestone_s_card_fixed_is_not_counted(self):
+        r = self.root
+        old = subprocess.run(["git", "-C", r, "rev-parse", "--short", "gate-1"], capture_output=True,
+                             text=True, check=True).stdout.strip()
+        (Path(r) / "b.rs").write_text(AFTER_B)
+        run(r, "add", "-A")
+        run(r, "commit", "-qm", "next")
+        new = subprocess.run(["git", "-C", r, "rev-parse", "--short", "main"], capture_output=True,
+                             text=True, check=True).stdout.strip()
+        (Path(r) / "docs").mkdir(exist_ok=True)
+        (Path(r) / "docs" / "findings.md").write_text(
+            f"| F1 | a | b | c | port | fixed (Y1, {old}) |\n| F2 | a | b | c | port | fixed (Y1, {new}) |\n")
+        self.assertEqual(gm.closed_findings(r, "gate-1", "main")["Y1"], ["F2"])
+
 
 if __name__ == "__main__":
     unittest.main()

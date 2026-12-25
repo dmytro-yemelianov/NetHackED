@@ -17,6 +17,10 @@ Usage:
   their merge base, and the files that recur in more than half of the merges.
 - With --plan: the C lines of each card (`engine_map.py --size --card`) and the stubs left per card
   (`stubs.py`); with --subagents too, the output tokens and the dollars (list prices of pipeline_metrics.py) of each agent per C line of the cards in its name.
+  An agent counts only in the plan's milestone (`m7a` of the plan's file name): its description starts with
+  that name (`M7A batch ...`), or has none and it started between the two refs' commits. A repair or meet
+  card (its title says repair, meet, review or findings; or it ports no C and a finding says it fixed it)
+  is priced per closed finding, a finding counting when the commit its status names lies between the refs.
 """
 
 import argparse
@@ -283,10 +287,51 @@ def stubs_left(root, plan):
     return left
 
 
-REPAIR_CARD = re.compile(r"^[SI]\d")
+REPAIR_TITLE = re.compile(r"repair|\bmeets?\b|review|findings", re.I)
+CARD_ID = r"\b[A-Z][A-Za-z0-9]*\d[a-z]?\b"
 
 
-def closed_findings(root):
+def card_titles(plan_text):
+    return dict(re.findall(r"^### Task ([A-Za-z0-9-]+):(.*)$", plan_text, re.M))
+
+
+def milestone_of(plan):
+    """`m7a` of `2026-12-24-m7a-magic.md`; "" for a plan whose name tells none."""
+    m = re.search(r"(?<![A-Za-z0-9])(m\d+[a-z]?)(?![A-Za-z0-9])", os.path.basename(plan), re.I)
+    return m.group(1).lower() if m else ""
+
+
+def window(root, prev, head):
+    """(commit time of prev, commit time of head), or None without them."""
+    if not (prev and head):
+        return None
+    return tuple(dt.datetime.fromisoformat(git(root, "log", "-1", "--format=%cI", r).strip()) for r in (prev, head))
+
+
+def in_milestone(row, milestone, span):
+    """Is this agent of the milestone? By its `M7A ...` prefix; without one (or with a bare `M5`), by a start
+    between the two refs."""
+    if not milestone:
+        return True
+    m = re.match(r"\s*(M\d+[a-z]?)\b", row["desc"], re.I)
+    name = m.group(1).lower() if m else ""
+    if name == milestone:
+        return True
+    if name and not milestone.startswith(name):
+        return False
+    return span is None or span[0] <= dt.datetime.fromisoformat(row["start"]) <= span[1]
+
+
+def outside(root, prev, head):
+    """A test of a commit's short sha: is it a commit of the repository that is not one of prev..head?"""
+    if not (prev and head):
+        return lambda sha: False
+    mine = git(root, "rev-list", f"{prev}..{head}").split()
+    known = git(root, "rev-list", "--all").split()
+    return lambda sha: any(c.startswith(sha) for c in known) and not any(c.startswith(sha) for c in mine)
+
+
+def closed_findings(root, prev=None, head=None):
     """{card: [finding ids]} from the `fixed (<card>, ...)` statuses of docs/findings.md:
     the F rows, and the GR and T rows a repair closes too."""
     path = os.path.join(root, "docs", "findings.md")
@@ -296,56 +341,82 @@ def closed_findings(root):
             text = f.read()
     except OSError:
         return out
+    other = outside(root, prev, head)
     for line in text.splitlines():
         m = re.match(r"\|\s*(F\d+|GR\d+(?:-\d+)?|T\d+)\s*\|", line)
         if not m:
             continue
         for grp in re.findall(r"fixed \(([^)]*)\)", line):
-            for card in dict.fromkeys(re.findall(r"\b[A-Z][A-Za-z0-9]*\d[a-z]?\b", grp)):
-                if REPAIR_CARD.match(card):
-                    out[card].append(m.group(1))
+            if any(other(sha) for sha in re.findall(r"\b[0-9a-f]{7,40}\b", grp)):
+                continue
+            for card in dict.fromkeys(re.findall(CARD_ID, grp)):
+                out[card].append(m.group(1))
     return out
 
 
-def outcome_section(root, plan, subdir):
+def agent_tables(rows, lines, titles, closed):
+    """The two tables of the agents: port cards per C line, repair and meet cards per closed finding."""
+    out = ["### Tokens per C line, by agent\n", "| agent | cards | C lines | output k | tokens per C line | $ | $ per 1,000 C lines |",
+           "|---|---|---:|---:|---:|---:|---:|"]
+
+    def repair(c):
+        return bool(REPAIR_TITLE.search(titles[c]) or (not lines[c] and closed.get(c)))
+
+    repairs, ported, spent = [], set(), 0.0
+    for r in sorted(rows, key=lambda r: r["start"]):
+        ids = list(dict.fromkeys(c for c in re.findall(CARD_ID, r["desc"]) if c in titles))
+        rep = [c for c in ids if repair(c)]
+        if rep:  # a repair or a meet card is priced per closed finding, below
+            repairs.append((r, rep))
+            continue
+        n = sum(lines[c] for c in ids)
+        if not n:
+            continue
+        ported.update(ids)
+        spent += r["dollars"]
+        out.append(f"| {r['desc']} | {','.join(ids)} | {n} | {r['output_tokens'] / 1e3:.0f} | "
+                   f"{r['output_tokens'] / n:.0f} | {r['dollars']:.1f} | {1000 * r['dollars'] / n:.1f} |")
+    total = sum(lines[c] for c in ported)
+    if total:
+        out.append(f"| total | | {total} | | | {spent:.1f} | {1000 * spent / total:.1f} |")
+    out.append("")
+    if repairs:
+        out += ["### Repair and meet cards, per closed finding\n",
+                "| agent | cards | findings closed | $ | $ per finding |", "|---|---|---:|---:|---:|"]
+        found, cost = set(), 0.0
+        for r, rep in repairs:
+            mine = [f for c in rep for f in closed.get(c, [])]
+            found.update(mine)
+            cost += r["dollars"]
+            per = f"{r['dollars'] / len(mine):.2f}" if mine else "n/a"
+            out.append(f"| {r['desc']} | {','.join(rep)} | {len(mine)} | {r['dollars']:.1f} | {per} |")
+        per = f"{cost / len(found):.2f}" if found else "n/a"
+        out += [f"| total | | {len(found)} | {cost:.1f} | {per} |", ""]
+    return out
+
+
+def outcome_section(root, plan, subdir, prev=None, head=None, rows=None):
     path = plan if os.path.isabs(plan) else os.path.join(root, plan)
     with open(path) as f:
-        cards = card_ids(f.read())
-    lines = {c: card_lines(root, plan, c) for c in cards}
+        titles = card_titles(f.read())
+    lines = {c: card_lines(root, plan, c) for c in titles}
     stubs = stubs_left(root, plan)
     out = ["## Outcome per card\n", "| card | C lines | stubs left |", "|---|---:|---:|"]
-    out += [f"| {c} | {lines[c]} | {stubs.get(c, 0)} |" for c in cards if lines[c] or stubs.get(c)]
+    out += [f"| {c} | {lines[c]} | {stubs.get(c, 0)} |" for c in titles if lines[c] or stubs.get(c)]
     out.append("")
     if subdir:
-        spec = importlib.util.spec_from_file_location("pipeline_metrics", os.path.join(HERE, "pipeline_metrics.py"))
-        pm = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(pm)
-        out += ["### Tokens per C line, by agent\n", "| agent | cards | C lines | output k | tokens per C line | $ | $ per 1,000 C lines |",
-                "|---|---|---:|---:|---:|---:|---:|"]
-        known = set(cards)
-        closed = closed_findings(root)
-        repairs = []
-        for r in sorted(pm.collect(subdir, main=False), key=lambda r: r["start"]):
-            ids = [c for c in re.findall(r"\b[A-Z][A-Za-z0-9]*\d[a-z]?\b", r["desc"]) if c in known]
-            rep = [c for c in dict.fromkeys(ids) if REPAIR_CARD.match(c)]
-            if rep:  # a repair or a meet card is priced per closed finding, below
-                repairs.append((r, rep))
-                continue
-            n = sum(lines[c] for c in dict.fromkeys(ids))
-            if not ids or not n:
-                continue
-            out.append(f"| {r['desc']} | {','.join(dict.fromkeys(ids))} | {n} | {r['output_tokens'] / 1e3:.0f} | "
-                       f"{r['output_tokens'] / n:.0f} | {r['dollars']:.1f} | {1000 * r['dollars'] / n:.1f} |")
-        out.append("")
-        if repairs:
-            out += ["### Repair and meet cards, per closed finding\n",
-                    "| agent | cards | findings closed | $ | $ per finding |", "|---|---|---:|---:|---:|"]
-            for r, rep in repairs:
-                n = sum(len(closed.get(c, [])) for c in rep)
-                per = f"{r['dollars'] / n:.2f}" if n else "n/a"
-                out.append(f"| {r['desc']} | {','.join(rep)} | {n} | {r['dollars']:.1f} | {per} |")
-            out.append("")
+        span = window(root, prev, head)
+        rows = sibling("pipeline_metrics").collect(subdir, main=False) if rows is None else rows
+        rows = [r for r in rows if in_milestone(r, milestone_of(plan), span)]
+        out += agent_tables(rows, lines, titles, closed_findings(root, prev, head))
     return "\n".join(out)
+
+
+def sibling(name):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(HERE, name + ".py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def main():
@@ -389,7 +460,8 @@ def main():
     if st:
         print(st)
     if a.plan:
-        print(outcome_section(root, a.plan, a.subagents))
+        rows = sibling("pipeline_metrics").collect(a.subagents, main=False) if a.subagents else None
+        print(outcome_section(root, a.plan, a.subagents, a.prev, a.head, rows))
 
 
 if __name__ == "__main__":
