@@ -1,0 +1,19 @@
+; h2-remove: a nymph unchains herself
+@turns
+@magic
+@forms
+@want cmd ext monster
+@retry 6
+yn-default n
+setup
+identify
+set form water_nymph
+set mh 600
+set mtimedone 900
+set punished 1
+probe
+log on
+key #
+ext monster
+log off
+probe

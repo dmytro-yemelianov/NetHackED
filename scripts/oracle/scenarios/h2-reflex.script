@@ -1,0 +1,18 @@
+; h2-reflex: a form with no power of its own
+@turns
+@magic
+@forms
+@want purely reflexive
+@retry 6
+yn-default n
+setup
+identify
+set form newt
+set mh 600
+set mtimedone 900
+probe
+log on
+key #
+ext monster
+log off
+probe

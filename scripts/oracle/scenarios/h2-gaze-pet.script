@@ -1,0 +1,19 @@
+; h2-gaze-pet: a pet is not gazed at
+@turns
+@magic
+@forms
+@want avoid gazing
+@retry 6
+yn-default n
+setup
+identify
+set form umber_hulk
+set mh 600
+set mtimedone 900
+monset little_dog tame 1
+probe
+log on
+key #
+ext monster
+log off
+probe

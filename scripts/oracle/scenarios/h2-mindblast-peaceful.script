@@ -1,0 +1,19 @@
+; h2-mindblast-peaceful: a mind blast spares the peaceful
+@turns
+@magic
+@forms
+@want You concentrate
+@retry 6
+yn-default n
+setup
+identify
+set form mind_flayer
+set mh 600
+set mtimedone 900
+monset little_dog tame 1
+probe
+log on
+key #
+ext monster
+log off
+probe

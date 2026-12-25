@@ -1,0 +1,18 @@
+; h2-gaze-mimic: a mimicked object is passed over
+@turns
+@magic
+@forms
+@want cmd ext monster
+@retry 4
+yn-default n
+setup
+identify
+set form umber_hulk
+set mh 600
+set mtimedone 900
+probe
+log on
+key #
+ext monster
+log off
+probe

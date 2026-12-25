@@ -1,0 +1,21 @@
+; h2-gaze-invis-hero: an invisible gazer
+@turns
+@magic
+@forms
+@want seems not to notice
+@retry 6
+yn-default n
+setup
+identify
+set form umber_hulk
+set mh 600
+set mtimedone 900
+probe
+log on
+key P
+yn a
+yn r
+key #
+ext monster
+log off
+probe

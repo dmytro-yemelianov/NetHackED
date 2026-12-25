@@ -1,0 +1,18 @@
+; h2-mindblast-none: a mind blast with no one to hear
+@turns
+@magic
+@forms
+@want You concentrate
+@retry 6
+yn-default n
+setup
+identify
+set form mind_flayer
+set mh 600
+set mtimedone 900
+probe
+log on
+key #
+ext monster
+log off
+probe

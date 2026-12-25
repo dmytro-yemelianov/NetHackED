@@ -1,0 +1,19 @@
+; h2-spit-acid: a black naga spits
+@turns
+@magic
+@forms
+@want @throwit|You|msg 
+@retry 10
+yn-default n
+setup
+identify
+set form black_naga
+set mh 600
+set mtimedone 900
+probe
+log on
+key #
+ext monster
+yn l
+log off
+probe

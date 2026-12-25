@@ -1,0 +1,18 @@
+; h2-hide-trapper: a trapper hides on the floor
+@turns
+@magic
+@forms
+@want hid
+@retry 6
+yn-default n
+setup
+identify
+set form trapper
+set mh 600
+set mtimedone 900
+probe
+log on
+key #
+ext monster
+log off
+probe

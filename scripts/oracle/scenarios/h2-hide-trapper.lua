@@ -1,0 +1,2 @@
+-- a trapper hides on the floor
+--@include mgroom

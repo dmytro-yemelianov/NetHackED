@@ -1,0 +1,19 @@
+; h2-gaze-blind: blind, nothing to gaze at
+@turns
+@magic
+@forms
+@want see anything to gaze
+@retry 6
+yn-default n
+setup
+identify
+set form umber_hulk
+set mh 600
+set mtimedone 900
+set blind 100
+probe
+log on
+key #
+ext monster
+log off
+probe
