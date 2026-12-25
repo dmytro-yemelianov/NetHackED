@@ -9,6 +9,7 @@ use crate::WasmGameSession;
 /// `random`; empty is C's default. The one parser is the agent's.
 // C: options.c optfn_pettype
 pub(crate) fn new_game_config(
+    seed: u64,
     role: &str,
     race: &str,
     name: &str,
@@ -17,12 +18,12 @@ pub(crate) fn new_game_config(
     let field = |key: &str| match key {
         "role" => Some(role),
         "race" => Some(race),
-        "gender" => Some("female"),
+
         "pettype" => Some(pet).filter(|p| !p.is_empty()),
         _ => None,
     };
     let name = Some(name).filter(|n| !n.is_empty());
-    nethacked_agent::parse_new_game(name, field).map_err(|e| JsValue::from_str(&e))
+    nethacked_agent::parse_new_game(seed, name, field).map_err(|e| JsValue::from_str(&e))
 }
 
 #[wasm_bindgen]

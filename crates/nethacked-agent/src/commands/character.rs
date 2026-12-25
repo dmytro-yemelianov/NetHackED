@@ -1,9 +1,17 @@
 //! A character and an action's arguments as text and JSON give them.
 
 use super::*;
+use nethacked_data::choice::{CharacterPicks, Pick};
+use nethacked_data::choice_ok::{str2align, str2gend, str2race, str2role, RACE_IDS};
+use nethacked_sim::CharacterChoice;
+use nethacked_types::Locale;
 
-/// Build a [`CharacterConfig`] from optional string fields; `None` keeps the default.
+/// Build a [`CharacterConfig`] from optional string fields. A field that is `random` or `*` is
+/// drawn as C draws it, from `seed`. An open field keeps the default where that goes with the
+/// others, else takes one that does; with a random role it is drawn too. A combination that
+/// C's `ok_role`, `ok_race`, `ok_gend` or `ok_align` refuses is an error.
 pub fn parse_character(
+    seed: u64,
     name: Option<&str>,
     role: Option<&str>,
     race: Option<&str>,
@@ -14,53 +22,105 @@ pub fn parse_character(
     if let Some(n) = name {
         c.name = n.to_string();
     }
-    let rs = nethacked_data::ruleset::Ruleset::vanilla();
-    if let Some(r) = role {
-        c.role = rs
-            .roles
-            .iter()
-            .find(|s| s.name.eq_ignore_ascii_case(r))
-            .map(|s| s.id)
-            .ok_or_else(|| {
-                let names: Vec<&str> = rs.roles.iter().map(|s| s.name.as_str()).collect();
-                format!("unknown role '{r}'; expected one of: {}", names.join(", "))
-            })?;
+    let mut picks = CharacterPicks {
+        initrole: field("role", role, str2role)?,
+        initrace: field("race", race, str2race)?,
+        initgend: field("gender", gender, str2gend)?,
+        initalign: field("alignment", alignment, str2align)?,
+        ..Default::default()
+    };
+    if !picks.filter.ok(picks.parts()) {
+        let said: Vec<&str> = [alignment, gender, race, role]
+            .into_iter()
+            .flatten()
+            .collect();
+        return Err(format!("there is no {} character", said.join(" ")));
     }
-    if let Some(r) = race {
-        c.race = rs
-            .races
-            .iter()
-            .find(|s| s.name.eq_ignore_ascii_case(r))
-            .map(|s| s.id)
-            .ok_or_else(|| {
-                let names: Vec<&str> = rs.races.iter().map(|s| s.name.as_str()).collect();
-                format!("unknown race '{r}'; expected one of: {}", names.join(", "))
-            })?;
+    keep_defaults(&mut picks, &c);
+    let mut choice = CharacterChoice::new(seed, c.name.clone(), c.pettype, picks);
+    choice.genl_player_setup(Locale::En);
+    choice
+        .config()
+        .ok_or_else(|| "the character could not be chosen".into())
+}
+
+/// The pick that `text` asks for: none, random, or the one it names. The word must be C's
+/// name in full.
+fn field<T: Copy>(
+    what: &str,
+    text: Option<&str>,
+    parse: fn(&str) -> Pick<T>,
+) -> Result<Pick<T>, String> {
+    let Some(text) = text else {
+        return Ok(Pick::None);
+    };
+    if text.eq_ignore_ascii_case("random") || text == "*" {
+        return Ok(Pick::Random);
     }
-    if let Some(g) = gender {
-        c.gender = match g.to_lowercase().as_str() {
-            "male" => Gender::Male,
-            "female" => Gender::Female,
-            _ => {
-                return Err(format!(
-                    "unknown gender '{g}'; expected one of: male, female"
-                ))
+    match parse(text) {
+        Pick::Is(x) if text.len() >= 3 => Ok(Pick::Is(x)),
+        _ => Err(format!("unknown {what} '{text}'")),
+    }
+}
+
+/// Fills the open picks: the default of `c` where it goes with the rest, else the role's
+/// alignment or, where nothing fits, chance.
+fn keep_defaults(picks: &mut CharacterPicks, c: &CharacterConfig) {
+    let random_role = matches!(picks.initrole, Pick::Random);
+    fill(
+        picks,
+        random_role,
+        |p, v| p.initrole = v,
+        |p| p.initrole,
+        [c.role],
+    );
+    fill(
+        picks,
+        random_role,
+        |p, v| p.initrace = v,
+        |p| p.initrace,
+        RACE_IDS,
+    );
+    fill(
+        picks,
+        random_role,
+        |p, v| p.initgend = v,
+        |p| p.initgend,
+        [c.gender, Gender::Male],
+    );
+    let of_role = picks
+        .initrole
+        .is()
+        .map(|r| nethacked_data::roles::get_role(r).default_alignment);
+    let aligns = [of_role.unwrap_or(c.alignment), c.alignment];
+    fill(
+        picks,
+        random_role,
+        |p, v| p.initalign = v,
+        |p| p.initalign,
+        aligns,
+    );
+}
+
+fn fill<T: Copy, const N: usize>(
+    picks: &mut CharacterPicks,
+    by_chance: bool,
+    set: impl Fn(&mut CharacterPicks, Pick<T>),
+    get: impl Fn(&CharacterPicks) -> Pick<T>,
+    preferred: [T; N],
+) {
+    if !matches!(get(picks), Pick::None) {
+        return;
+    }
+    if !by_chance {
+        for value in preferred {
+            set(picks, Pick::Is(value));
+            if picks.filter.ok(picks.parts()) {
+                return;
             }
-        };
+        }
     }
-    if let Some(a) = alignment {
-        c.alignment = match a.to_lowercase().as_str() {
-            "lawful" => Alignment::Lawful,
-            "neutral" => Alignment::Neutral,
-            "chaotic" => Alignment::Chaotic,
-            _ => {
-                return Err(format!(
-                    "unknown alignment '{a}'; expected one of: lawful, neutral, chaotic"
-                ))
-            }
-        };
-    }
-    Ok(c)
+    set(picks, Pick::Random);
 }
 
 /// Read an optional non-negative integer; a present non-number is an error.

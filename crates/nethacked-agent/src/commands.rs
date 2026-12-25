@@ -2,7 +2,7 @@
 
 use nethacked_core::EngravingMedium;
 use nethacked_data::{CharacterConfig, Gender};
-use nethacked_sim::{ActionAst, Alignment, Coord, Direction};
+use nethacked_sim::{ActionAst, Coord, Direction};
 use nethacked_types::SlotId;
 mod character;
 pub(crate) mod m3;

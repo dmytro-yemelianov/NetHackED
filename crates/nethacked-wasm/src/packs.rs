@@ -226,12 +226,13 @@ impl WasmGameSession {
         pet: &str,
         pack: &WasmPack,
     ) -> Result<WasmGameSession, JsValue> {
-        let mut config = new_game_config(role, race, name, pet)?;
-        config.alignment = pack
-            .ruleset
-            .role(config.role)
-            .map(|r| r.default_alignment)
-            .unwrap_or_else(|| nethacked_data::roles::get_role(config.role).default_alignment);
+        let mut config = new_game_config(seed, role, race, name, pet)?;
+        // a pack may give a role another alignment: the hero takes it where C would let her
+        if let Some(own) = pack.ruleset.role(config.role).map(|r| r.default_alignment) {
+            if nethacked_data::choice_ok::validalign(config.role, config.race, own) {
+                config.alignment = own;
+            }
+        }
         let session = AgentSession::new_with_ruleset(
             seed,
             config,

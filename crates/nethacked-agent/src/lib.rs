@@ -51,6 +51,7 @@ mod stage_question;
 mod stage_rooms;
 mod stage_terrain;
 pub use pettype::{parse_new_game, parse_pettype};
+pub mod chooser;
 pub mod status;
 pub mod stdio;
 mod topten;
@@ -73,6 +74,7 @@ pub use arena::{
     SurvivalPolicy, TrajectoryRecording, TrajectoryStep,
 };
 pub use ascii::render_ascii_map;
+pub use chooser::{Chooser, ChooserLine, ChooserStep, ChooserView};
 pub use command::{
     inventory_letter, Answer, Command, EndSummary, ItemChoice, MenuItem, MenuMode, Prompt,
     PromptKind, Reply,

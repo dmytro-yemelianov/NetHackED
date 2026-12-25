@@ -83,9 +83,7 @@ impl WasmGameSession {
         name: &str,
         pet: &str,
     ) -> Result<WasmGameSession, JsValue> {
-        let mut config = new_game_config(role, race, name, pet)?;
-        // The web UI keeps each role's natural alignment.
-        config.alignment = nethacked_data::roles::get_role(config.role).default_alignment;
+        let config = new_game_config(seed, role, race, name, pet)?;
         let session =
             AgentSession::new_with_character(seed, config).map_err(|e| JsValue::from_str(&e))?;
         Ok(session.into())

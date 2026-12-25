@@ -342,12 +342,13 @@ impl MutationRoot {
             "alignment" => alignment.as_deref(),
             _ => pettype.as_deref(),
         };
-        let config = parse_new_game(Some(name.as_deref().unwrap_or("Hero")), field)
+        let seed = seed.unwrap_or(42);
+        let config = parse_new_game(seed, Some(name.as_deref().unwrap_or("Hero")), field)
             .map_err(async_graphql::Error::new)?;
         let (obs, ascii_map) = state
             .actor
             .call(|respond| SessionRequest::ResetWithCharacter {
-                seed: seed.unwrap_or(42),
+                seed,
                 config,
                 respond,
             })
