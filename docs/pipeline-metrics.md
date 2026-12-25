@@ -720,3 +720,31 @@ At list prices, by `pipeline_metrics.py --since 2026-12-24T09:15 --until 2026-12
 - **Parity is 212 present, 265 partial, 64 missing and 2 unsure, of 543 rows.** At v0.13.0 it was 183, 270, 88 and 2.
 - **Not measured: the orchestrator's share of M7a alone.** Its row is one transcript for all the work in the window, the view's pull requests included if it worked on them.
 
+## M7b, characters, to v0.15.0 (2026-12-25)
+
+At list prices, for the window `--since 2026-12-25T02:22:33` of `pipeline_metrics.py`, from 02:22:33 UTC on 2026-12-25, where the window of the M7a section ends, to 13:29:05 UTC, the merge of pull request #84. The findings, cards and replays are by `gate_metrics.py v0.14.0 v0.15.0`.
+
+| Group | Agents | Dollars | Active minutes | Note |
+|---|---:|---:|---:|---|
+| K0 and other tools (Sonnet) | 1 | 1.2 | 13.5 | the metric tools |
+| Plan review (Opus) | 6 | 7.2 | 50.8 | |
+| State and oracle, wave 0 (Sonnet) | 4 | 17.0 | 251.0 | Sim X1, X2 and Oracle O1, O2 |
+| Port batches (Opus) | 5 | 110.7 | 761.1 | R1, E1 and E2, L1 and K1, A1 and A2, D2 and D1 |
+| Gate 1 review (Opus) | 9 | 13.5 | 29.7 | GR30, 17 findings |
+| Repairs Y1 and Y2 (Opus) | 2 | 14.1 | 105.8 | the GR30 findings |
+| Frontends, F0 page flow tests and F1 (Sonnet) | 2 | 4.9 | 63.6 | |
+| Final review (Fable finders, Opus refuters) | 6 | 33.7 | 77.2 | GR31, 8 findings |
+| Repair Y3 (Opus) | 1 | 4.9 | 32.9 | the GR31-1 to GR31-5 findings |
+| Repair Y4 (Sonnet) | 1 | 1.7 | 34.2 | the GR31-6 to GR31-8 findings |
+| Cleanup Z1 (Sonnet) | 1 | 1.6 | 29.7 | |
+| Inventories for M7c (Sonnet) | 2 | 2.6 | 9.2 | |
+| The orchestrator | 1 | 37.2 | 372.5 | wall 668 minutes, of which 296 idle |
+| Total | 41 | 250.3 | 1831.2 | Opus $188.8, Fable $32.5, Sonnet $29.0; cache write 45%, cache read 27%, output 27%, input 0% |
+
+- **The five port batches cost $110.7 for 11,864 C lines, $9.3 per 1,000 lines.** By batch: Food (E1, E2) $7.5 per 1,000 lines on 2,987 lines, Scrolls (D2, D1) $7.4 on 3,206 lines, Roles (R1) $10.8 on 2,249 lines, Light (L1, K1) $11.3 on 1,196 lines, and Arti (A1, A2) $12.0 on 2,226 lines. The batch dollars in gate_metrics add to $110.7, while its own total for the batches is $110.6; the difference is rounding.
+- **Cost per finding.** The gate 1 review found 17 (GR30-1 to GR30-17) for $13.5, $0.79 each. The final review found 8 (GR31-1 to GR31-8) for $33.7, $4.21 each. The repairs for gate 1 (Y1 and Y2) cost $14.1 together, $0.83 each over the 17; the fix commits for GR30-1 to GR30-17 are ancestors of the Y1 and Y2 merges. The repairs for the final review (Y3 and Y4) cost $6.6 together, $0.83 each over the 8; the commit messages put GR31-1 to GR31-5 on Y3 and GR31-6 to GR31-8 on Y4. The cleanup Z1 closed 1 finding for $1.6. The split between Y1 and Y2, and per repair for Y3 and Y4, is not measured: the repair table in gate_metrics gives closed counts only for Z1, with none for Y3 and Y4. No refuted finding is recorded in the sources, so refutations are not measured.
+- **Of the recorded scenes, 2112 of 2207 replay whole (95.7%).** At v0.14.0 it was 1312 of 1379 (95.1%). By table at v0.15.0: A1 76 of 94, A2 44 of 51, B1 32 of 34, C1 120 of 129, D1 76 of 79, D2 155 of 160, E1 176 of 186, E2 74 of 74, G1 173 of 175, K1 36 of 38, L1 79 of 80, P1 127 of 133, P2 137 of 145, Q1 434 of 437, R1 66 of 66, S1 77 of 78, W1 230 of 248. A1, A2, D1, D2, E1, E2, K1, L1 and R1 have no count at v0.14.0.
+- **The `#[test]` count went from 4586 to 4710, and `#[ignore` stayed at 3.** gate_metrics lists 24 tests removed by name, each with its commit. The v0.15.0 test run had 4977 tests in 171 binaries: 4974 passed, none failed and 3 were ignored. The window had 17 whole-workspace test runs.
+- **Idle time was 306 minutes of 2137 wall minutes across the 41 agents, by cause:** 191 unexplained, 92 in background work, 23 waiting for a message, 0 at a usage limit and 0 asleep. There was no sleep in this window.
+- **Parity is 234 present, 265 partial, 42 missing and 2 unsure, of 543 rows.** At v0.14.0 it was 212, 265, 64 and 2.
+- **Not measured:** the refuted count of each review, the split of the Y1 and Y2 closed findings between the two repairs, and the split of the plan review between finders and refuters.
