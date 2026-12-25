@@ -22,13 +22,13 @@ r-random-6	whole	0
 r-random-align	whole	0
 r-random-priest	whole	0
 r-random-race	whole	0
-r-ranger-elf-multishot	differs Draw	1
-r-ranger-multishot-1	differs Draw	1
-r-ranger-multishot-2	differs Draw	1
-r-ranger-multishot-3	differs Draw	1
-r-sam-martial-1	differs Draw	1
-r-sam-martial-2	differs Draw	0
-r-sam-martial-3	differs Draw	0
+r-ranger-elf-multishot	whole	2
+r-ranger-multishot-1	whole	2
+r-ranger-multishot-2	whole	2
+r-ranger-multishot-3	whole	2
+r-sam-martial-1	whole	3
+r-sam-martial-2	whole	3
+r-sam-martial-3	whole	3
 r-sam-names	whole	1
 r-start-archeologist	whole	0
 r-start-archeologist-dwarf-female-lawful	whole	0
