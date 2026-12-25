@@ -5,7 +5,7 @@
 @race human
 @gender male
 @align lawful
-@want @summon_furies|appear|fury
+@want [Aa]n erinys (suddenly )?appears
 @retry 150
 yn-default n
 setup
