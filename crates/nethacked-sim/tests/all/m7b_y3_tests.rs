@@ -2,7 +2,8 @@
 
 use nethacked_core::Reply;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
-use nethacked_sim::{ActionAst, Buc, SimulationWorld, WornMask};
+use nethacked_sim::question::PendingQuestion;
+use nethacked_sim::{ActionAst, Attr, Buc, SimulationWorld, WornMask};
 use nethacked_types::Direction;
 
 #[path = "support/asked.rs"]
@@ -105,4 +106,37 @@ fn a_storm_of_a_brand_takes_one_move() {
             assert_eq!(clock(&w), (turn, 12), "{said:?}");
         }
     }
+}
+
+// C: apply.c doapply, artifact.c arti_invoke: use_crystal_ball gives ECMD_TIME
+#[test]
+fn a_crystal_ball_takes_a_move_even_if_she_looks_for_nothing() {
+    for use_it in [ActionAst::Apply, ActionAst::Invoke] {
+        let (mut w, ball, (turn, energy)) = with_two_moves(K::CRYSTAL_BALL);
+        act(&mut w, use_it(ball));
+        assert_eq!(clock(&w), (turn, energy));
+        let said = answer(&mut w, Reply::Quit);
+        assert_eq!(said, ["Never mind."]);
+        assert_eq!(clock(&w), (turn, 12));
+    }
+}
+
+/// The energy that the open question keeps.
+fn kept(w: &SimulationWorld) -> Option<u32> {
+    match &w.pending {
+        Some(PendingQuestion::Magic(q)) => Some(q.spent),
+        _ => None,
+    }
+}
+
+#[test]
+fn the_map_a_crystal_ball_shows_keeps_its_one_move() {
+    let (mut w, ball, _) = with_two_moves(K::CRYSTAL_BALL);
+    let id = w.invent()[ball];
+    w.arena.items[id].enchantment = 5;
+    walk::set_trap(&mut w, at(8, 3), nethacked_types::TrapType::Pit);
+    w.progress.attr_base[Attr::Int.index()] = 25;
+    act(&mut w, ActionAst::Apply(ball));
+    let said = answer(&mut w, Reply::Text("^".into()));
+    assert_eq!(kept(&w), Some(12), "{said:?}");
 }

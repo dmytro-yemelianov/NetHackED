@@ -1,6 +1,7 @@
 //! Where the answer of each question of `ItemsAsk` goes: the port card's stub.
 
 use nethacked_arena::ItemId;
+use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::Reply;
 use nethacked_i18n::Messages;
 
@@ -67,6 +68,8 @@ impl SimulationWorld {
             A::CrystalBall { obj } => {
                 let symbol = text_of(reply).and_then(|t| t.chars().next());
                 self.crystal_ball_looks(*obj, symbol, events);
+                // whatever she looked for; a map that she browses now keeps it
+                self.scheduler.hero_act(NORMAL_SPEED);
             }
             A::Terrain => self.reveal_terrain(terrain_of(reply), events),
         }
