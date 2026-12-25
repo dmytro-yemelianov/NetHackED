@@ -20,7 +20,7 @@ The board of M7b is in the git history (`8f6b8832`); its reports are in `~/.cach
 | T3 | tools1 | Opus | done | `7a02356b` | 113 of 114 whole |
 | T2 | tools2 | Opus | done | `780911c5` | 92 of 92 whole after S1; F211 fixed; log 9 moved, proven |
 | Y1 | form | Opus | done | `e1debede` | the 11 findings GR32 fixed, a test each; no golden moved |
-| Y2 | tools2 | Opus | running | | markers of M7: her form |
+| Y2 | tools2 | Opus | done | `e5b257bc` | 74 markers: 66 ported, 8 were no gap; no golden moved |
 | Y3 | ride | Opus | running | | markers of M7: the rest |
 | F1 | surface | Sonnet | done | `39643dc9` | three gaps closed; `#terrain` in first person still draws what C hides |
 | Z1 | sim | Sonnet | waits | | |
