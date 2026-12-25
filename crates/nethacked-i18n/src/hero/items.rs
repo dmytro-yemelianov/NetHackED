@@ -171,14 +171,6 @@ impl Messages {
         }
     }
 
-    /// C `use_crystal_ball`.
-    pub fn look_for_what(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "What do you look for?",
-            Locale::Uk => "Що ви шукаєте?",
-        }
-    }
-
     /// C `doterrain`: the menu's title.
     pub fn view_which(locale: Locale) -> &'static str {
         match locale {
