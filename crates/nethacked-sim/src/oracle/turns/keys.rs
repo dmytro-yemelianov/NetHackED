@@ -110,6 +110,20 @@ pub(super) fn asked_replies(group: &[String]) -> Vec<String> {
     answers.skip(object + invoke).cloned().collect()
 }
 
+/// "Kick your steed?": a rider who says no takes no time.
+// C: dokick.c dokick
+fn kick_from_the_saddle(key: &str, answers: &[&str], world: &SimulationWorld) -> Option<Command> {
+    let kick = Command::Act(ActionAst::Kick(world.hero_coord()));
+    let asked = key == "^D" && world.hero.mount.is_some();
+    asked.then(|| {
+        if answers == ["yn y"] {
+            kick
+        } else {
+            Command::Inventory
+        }
+    })
+}
+
 /// The recorded keys of one command as the engine's action; the count (digits) is returned too.
 fn action_of(
     keys: &[&str],
@@ -142,7 +156,8 @@ fn action_of(
     if let Some((dir, _)) = direction(&key.to_lowercase()).filter(|_| key != key.to_lowercase()) {
         return Ok((Command::Act(ActionAst::Run(dir, RunMode::Shift)), count));
     }
-    if let Some(command) = magic_command(key, answers, world) {
+    let steed = kick_from_the_saddle(key, answers, world);
+    if let Some(command) = steed.or_else(|| magic_command(key, answers, world)) {
         return Ok((command, count));
     }
     let action = match key {

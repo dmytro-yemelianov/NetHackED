@@ -186,7 +186,7 @@ impl SimulationWorld {
     // not modelled: "something" for an object mimic on a square not remembered as an
     // object: the memory keeps no mimic's object (display, M8)
     // C: pager.c mhidden_description
-    fn mhidden_description(&mut self, mon: ActorId) -> Option<Hidden> {
+    pub(crate) fn mhidden_description(&mut self, mon: ActorId) -> Option<Hidden> {
         let m = &self.arena.actors[mon];
         let at = m.coord;
         match m.mon.m_ap_type {

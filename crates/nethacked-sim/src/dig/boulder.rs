@@ -2,12 +2,13 @@
 //! her, and what she does instead. The push itself is in `push.rs`.
 
 use nethacked_arena::{ActorId, HowLost, ItemId, ItemLocation};
+use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::mondata::{is_rider, noncorporeal, throws_rocks, verysmall};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId};
 use nethacked_dungeon::room::rtype::SHOPBASE;
 use nethacked_i18n::monnam::{a_monnam, y_monnam};
 use nethacked_i18n::{next_boulder, Messages, PastBoulder};
-use nethacked_types::{Coord, Skill, SkillLevel, Tile};
+use nethacked_types::{Coord, Tile};
 
 use crate::events::GameEvent;
 use crate::invent::INVLET_BASIC;
@@ -114,7 +115,7 @@ impl SimulationWorld {
             say(events, Messages::boulder_in_your_way(locale));
             if self.glyph_at(from) != oldglyph {
                 // context.door_opened = context.move = TRUE
-                self.scheduler.hero_act(self.hero_move_cost());
+                self.scheduler.hero_act(NORMAL_SPEED);
             }
             return -1;
         }
@@ -249,8 +250,10 @@ impl SimulationWorld {
         let pickup = false;
         let willpickup =
             canpickup && pickup && !self.move_ctx.nopick && self.autopick_testobj(p.obj, true);
-        let unskilled = self.hero.skills.level(Skill::Riding) < SkillLevel::Basic;
-        if let Some(steed) = self.steed_who_pushes().filter(|_| unskilled) {
+        if let Some(steed) = self
+            .steed_who_pushes()
+            .filter(|_| self.unskilled_rider().is_some())
+        {
             let what = self.pushed_name(p);
             let line = Messages::unskilled_from_steed(willpickup, &what, &steed, locale);
             say(events, &line);

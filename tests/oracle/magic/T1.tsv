@@ -100,6 +100,6 @@ t1-trap-stairs	whole	1
 t1-trap-steed-bear	whole	9
 t1-trap-steed-bear-drop	whole	1
 t1-trap-steed-bear-no	whole	1
-t1-trap-steed-mine	differs Draw	0
+t1-trap-steed-mine	whole	9
 t1-trap-stunned	whole	1
 t1-trap-weak	whole	25

@@ -3,7 +3,9 @@
 //! slot of the monster's form.
 
 use nethacked_arena::ActorId;
-use nethacked_data::mondata::{digests, is_demon, is_were, is_whirly, perceives, thick_skinned};
+use nethacked_data::mondata::{
+    digests, is_demon, is_orc, is_were, is_whirly, perceives, thick_skinned,
+};
 use nethacked_data::mondata::{touch_petrifies, unsolid};
 use nethacked_data::monsters::MonsterSpeciesId as Pm;
 use nethacked_i18n::Messages;
@@ -61,8 +63,9 @@ impl SimulationWorld {
             }
             v.range2 = false;
             v.foundyou = true;
+        } else if let Some(done) = self.mattacku_rider(mon, events) {
+            return done;
         }
-        // not modelled: u.usteed, riding (M7)
         // not modelled: u.uundetected and a hero posing as an object or a
         // monster, which the attack finds out: the ceiling hider's fall and
         // its `enexto` (mhitu.c:565, :590), place_monster, killed(),
@@ -97,6 +100,39 @@ impl SimulationWorld {
         let gone = self.mattacku_slots(&mut r, events);
         self.attack.hitmsg_cur = None;
         gone
+    }
+
+    /// C mattacku against a rider: her own steed never strikes her, and
+    /// another may strike the steed instead, which strikes back. `Some` when
+    /// the attack is over: whether `mon` is gone.
+    // C: part of `mattacku` (mhitu.c)
+    fn mattacku_rider(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> Option<bool> {
+        let steed = self.usteed()?;
+        if mon == steed {
+            return Some(false);
+        }
+        // Orcs like to steal and eat horses and the like
+        let odds = if self.mdat(mon).is_some_and(is_orc) {
+            2
+        } else {
+            4
+        };
+        if self.rn2(odds) != 0 || !self.m_next2u(mon) {
+            return None;
+        }
+        // attack your steed instead
+        self.attack.bhitpos = Some(self.hero_coord());
+        let i = self.mattackm(mon, steed, events);
+        if i.contains(MAttk::AGR_DIED) {
+            return Some(true);
+        }
+        // make sure steed is still alive and within range
+        if i.contains(MAttk::DEF_DIED) || self.usteed() != Some(steed) || !self.m_next2u(mon) {
+            return Some(false);
+        }
+        // let your steed retaliate
+        self.attack.bhitpos = Some(self.arena.actors[mon].coord);
+        Some(self.mattackm(steed, mon, events).contains(MAttk::DEF_DIED))
     }
 
     /// C mattacku: in the midst of successful prayer monsters won't attack.

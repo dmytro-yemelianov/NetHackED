@@ -1680,21 +1680,9 @@ proptest! {
     }
 }
 
-use nethacked_core::ranged::{can_mount, effective_movement_cost, resolve_projectile_impact};
+use nethacked_core::ranged::resolve_projectile_impact;
 
 proptest! {
-    #[test]
-    fn prop_effective_movement_cost_monotonic(unmounted_cost in 1u32..1000, mount_cost in proptest::option::of(1u32..1000)) {
-        let cost = effective_movement_cost(unmounted_cost, mount_cost);
-        prop_assert!(cost <= unmounted_cost);
-    }
-
-    #[test]
-    fn prop_can_mount_requires_both_tame_and_saddle(is_tame in any::<bool>(), has_saddle in any::<bool>()) {
-        let result = can_mount(is_tame, has_saddle);
-        prop_assert_eq!(result, is_tame && has_saddle);
-    }
-
     #[test]
     fn prop_projectile_impact_breakage(break_prob in 0u8..=100, roll in 0u8..100) {
         let result = resolve_projectile_impact(break_prob, roll);

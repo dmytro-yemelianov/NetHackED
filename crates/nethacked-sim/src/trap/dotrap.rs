@@ -17,6 +17,7 @@ use crate::mtrap::mintrapflags::{
     FAILEDUNTRAP, FORCEBUNGLE, FORCETRAP, HURTLING, TOOKPLUNGE, VIASITTING,
 };
 use crate::mtravel::is_pit;
+use crate::steed::Dismount;
 use crate::world::{say, SimulationWorld};
 
 /// The result of a `trapeffect_*` that returns C's number (hack.h
@@ -307,7 +308,7 @@ impl SimulationWorld {
             }
             TrapType::Landmine => hit.d_override = self.rnd(16) as i32,
             TrapType::Pit | TrapType::SpikedPit if self.deadmonster(steed) => {
-                return self.steed_dies_in_trap();
+                return self.steed_dies_in_trap(events);
             }
             TrapType::Pit => hit.d_override = self.rnd(6) as i32,
             TrapType::SpikedPit => hit.d_override = self.rnd(10) as i32,
@@ -321,15 +322,15 @@ impl SimulationWorld {
             _ => return 0,
         }
         if self.thitm(steed, obj, hit, events) {
-            return self.steed_dies_in_trap();
+            return self.steed_dies_in_trap(events);
         }
         1
     }
 
     /// `Trap_Killed_Mon` of `steedintrap`.
     // C: trap.c steedintrap
-    fn steed_dies_in_trap(&mut self) -> i32 {
-        // not modelled: dismount_steed(DISMOUNT_POLY) (M7)
+    fn steed_dies_in_trap(&mut self, events: &mut Vec<GameEvent>) -> i32 {
+        self.dismount_steed(Dismount::Poly, events);
         2
     }
 }

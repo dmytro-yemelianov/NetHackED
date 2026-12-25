@@ -285,6 +285,28 @@ fn pray_asks_first() {
     assert_done_like(w, Command::Pray, &[Answer::YesNo('y')], ActionAst::Pray);
 }
 
+// C: dokick.c dokick
+#[test]
+fn a_rider_is_asked_whether_she_kicks_her_steed() {
+    let ride = || {
+        let mut w = world_with(&[]);
+        let pony = create_monster_record(MonsterSpeciesId::PONY, HERO, &mut w.rng.clone());
+        let steed_id = w.arena.spawn_actor(pony);
+        w.hero.mount = Some(nethacked_types::MountState { steed_id });
+        w.update_memory(); // the session draws the map before the kick too
+        w
+    };
+    let mut s = session(ride());
+    let p = ask(s.command(Command::Kick, &[]));
+    assert_eq!(
+        (p.id.as_str(), p.text.as_str()),
+        ("yn_function:kick", "Kick your steed?")
+    );
+    assert_eq!(refused(s.command(Command::Kick, &[Answer::YesNo('n')])), "");
+    let kick = ActionAst::Kick(HERO);
+    assert_done_like(ride(), Command::Kick, &[Answer::YesNo('y')], kick);
+}
+
 #[test]
 fn cast_picks_a_known_spell_then_a_direction() {
     let mut s = session(world_with(&[]));

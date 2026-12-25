@@ -6,7 +6,7 @@ use nethacked_core::conducts::record_read;
 use nethacked_data::{
     mondata, objclass, ItemKindId as K, MonsterDef, MonsterSound, Skill, WornMask,
 };
-use nethacked_i18n::{Messages, Unreadable};
+use nethacked_i18n::{Messages, SaddleGlow, Unreadable};
 use nethacked_types::{Buc, ItemClass};
 
 use crate::attributes::Attr;
@@ -159,13 +159,29 @@ impl SimulationWorld {
                 }
             }
         }
-        // not modelled: the steed's saddle (M7c)
+        self.uncurse_saddle(confused, events);
         if self.punished() && !confused {
             self.unpunish(events);
         }
         if self.plight.utrap != 0 && self.plight.utraptype == UTrapType::BuriedBall {
             self.buried_ball_to_freedom(events);
             say(events, Messages::clasp_vanishes(self.locale));
+        }
+    }
+
+    /// A rider's saddle is treated as part of her pack; its glow shows.
+    // C: part of read.c seffect_remove_curse
+    fn uncurse_saddle(&mut self, confused: bool, events: &mut Vec<GameEvent>) {
+        let steed = self.usteed();
+        let Some(saddle) = steed.and_then(|s| self.which_armor(s, WornMask::W_SADDLE)) else {
+            return;
+        };
+        if confused {
+            self.blessorcurse(saddle, 2);
+            self.arena.items[saddle].obj.bknown = false; // skip set_bknown()
+        } else if self.is_cursed(saddle) {
+            self.uncurse(saddle);
+            self.saddle_glows(saddle, SaddleGlow::Amber, events);
         }
     }
 

@@ -61,17 +61,16 @@ fn kicked_terrain(tile: Option<&Tile>) -> &'static str {
 impl SimulationWorld {
     /// The `#kick` command toward `target`, next to the hero; whether it took
     /// her turn.
-    // not modelled: a form's kick attacks, `damageum` (M7c); the kick of a
-    // steed (M7c)
+    // not modelled: a form's kick attacks, `damageum` (M7c).
+    // The session asks "Kick your steed?" before it sends the command.
     // C: dokick.c dokick
     pub(crate) fn dokick(&mut self, target: Coord, events: &mut Vec<GameEvent>) -> bool {
-        if self.hero.mount.is_some() {
-            say(events, Messages::not_yet(self.locale));
-            return false;
-        }
         if let Some(why) = self.cannot_kick() {
             self.say_cannot_kick(why, events);
             return false;
+        }
+        if self.kicks_the_steed(events) {
+            return true;
         }
         let Some(dir) = self.getdir_toward(target).filter(|d| *d != (0, 0)) else {
             return false;
@@ -169,6 +168,8 @@ impl SimulationWorld {
             return Some(CannotKick::NoLegs);
         } else if form(verysmall) {
             return Some(CannotKick::TooSmall);
+        } else if self.usteed().is_some() {
+            return None; // what follows is of her own feet
         }
         if self.wounded_legs() {
             return Some(CannotKick::Wounded(self.wounded_side()));

@@ -15,6 +15,7 @@ use crate::mkobj::species::Mndx;
 use crate::monmove::resist::dmgtype;
 use crate::monmove::wants::attacktype;
 use crate::polyself::POLY_NOFLAGS;
+use crate::steed::Dismount;
 use crate::world::{say, SimulationWorld};
 
 /// The species whose corpse is more than its properties.
@@ -185,7 +186,9 @@ impl SimulationWorld {
         self.conducts.polyselfs += 1; // you're changing form
         let orange = self.hallucination();
         say(events, MealLine::TemptedToMimic(orange).text(self.locale));
-        // not modelled: dismount_steed, a pile of gold can't ride (M7c)
+        if self.usteed().is_some() {
+            self.dismount_steed(Dismount::Fell, events); // a pile of gold can't ride
+        }
         let form = self.hero.upolyd().then(|| self.youmonst_data()?.id);
         let msg = NoMoveMsg::PreferMimic {
             form: form.flatten(),

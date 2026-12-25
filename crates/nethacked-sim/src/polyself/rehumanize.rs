@@ -5,7 +5,8 @@ use nethacked_data::mondata::{has_head, mindless};
 use nethacked_data::props::intrinsic::TIMEOUT;
 use nethacked_data::roles::race_stats;
 use nethacked_data::{ItemKindId as K, Prop, WornMask};
-use nethacked_i18n::{grammar::otense, Messages, SelfTouch};
+use nethacked_i18n::monnam::mon_nam;
+use nethacked_i18n::{grammar::otense, Messages, RiderLine, SelfTouch};
 
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
@@ -22,6 +23,7 @@ impl SimulationWorld {
     /// `ending.game`.
     // C: polyself.c rehumanize
     pub(crate) fn rehumanize(&mut self, events: &mut Vec<GameEvent>) {
+        let was_flying = self.flying();
         // You can't revert back while unchanging
         if self.unchanging() {
             if self.arena.actors[self.player_id].hp < 1 {
@@ -52,8 +54,11 @@ impl SimulationWorld {
         self.nomul();
         self.vision.full_recalc = true;
         self.encumber_msg(events);
-        // not modelled: mon_nam(u.usteed), "You and <steed> return gently to the
-        // <surface>." of one who flew (M7c)
+        if let Some(steed) = self.usteed().filter(|_| was_flying && !self.flying()) {
+            let who = mon_nam(&self.monster_view(steed), self.locale);
+            let surface = self.surface(self.hero_coord());
+            self.rider_says(RiderLine::ReturnGently(&who, surface), events);
+        }
         self.retouch_equipment(2, events);
         if self.worn.uarmg.is_none() {
             self.selftouch(SelfTouch::NoLongerResistant, events);

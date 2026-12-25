@@ -32,16 +32,23 @@ use keys::{
     answers_after, asked_replies, cursor_moved, cursor_reply, group_action, is_answer, is_prefix,
     is_setup, picked, travel_action, travel_picking, Command,
 };
+use replies::without_debug;
 use setup::{looked, set_up, told_of_her_load};
 
 /// The lines after which C reads the cursor's keys.
-const ASKS_A_PLACE: [fn(Locale) -> &'static str; 5] = [
-    Messages::where_teleported,
+const ASKS_A_PLACE: [fn(Locale) -> &'static str; 4] = [
     Messages::cast_where,
     Messages::jump_where,
     Messages::explosion_where,
     Messages::where_to_hit,
 ];
+
+/// Whether `m` asks a teleport's square, of the hero or of her and her steed.
+fn asks_where_to(m: &str) -> bool {
+    let steed = m.strip_prefix("Where do you and ");
+    let steed = steed.and_then(|m| m.strip_suffix(" want to be teleported?"));
+    m == Messages::where_teleported(steed, Locale::En)
+}
 
 /// The first difference of a replay.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -131,9 +138,8 @@ impl Turns {
     /// What the cursor's `keys` say: the square they pick from where she is,
     /// or, for a teleport, the one she lands on.
     fn cursor_answer(&self, keys: &[String]) -> Option<String> {
-        let asked = Messages::where_teleported(Locale::En);
         let start = { self.actual.as_ref() }.map(|w| magic_keys::cursor_start(w, &self.msgs));
-        match start.filter(|_| !self.msgs.iter().any(|m| m == asked)) {
+        match start.filter(|_| !self.msgs.iter().any(|m| asks_where_to(m))) {
             Some(start) => cursor_moved(start, keys),
             None => Some(cursor_reply(&self.exp.world)),
         }
@@ -155,7 +161,7 @@ impl Turns {
         if self.group.is_empty() && !browses {
             return;
         }
-        if browses || ASKS_A_PLACE.iter().any(|asks| m == asks(Locale::En)) {
+        if browses || asks_where_to(m) || ASKS_A_PLACE.iter().any(|asks| m == asks(Locale::En)) {
             self.cursor = Some(self.group.len());
         }
         if !browses {
@@ -316,20 +322,6 @@ fn step(
         events.extend(actual.step_player_action(ActionAst::Wait));
     }
     events
-}
-
-/// C's line without what its debug mode adds to it (the kit runs in debug mode, the
-/// engine has none): priest.c:649's " (base %ld)" in the priest's request. And the line of
-/// eat.c:2184, which the kit's C (a macOS build) says of an apple where the engine, as C's
-/// UNIX build, says "Core dumped.".
-fn without_debug(msg: &str) -> String {
-    if msg == "Delicious!  Must be a Macintosh!" {
-        return "Core dumped.".into();
-    }
-    match msg.split_once(" (base ") {
-        Some((line, _)) if msg.ends_with(").") => format!("{line}."),
-        _ => msg.to_string(),
-    }
 }
 
 /// Plays one action on `actual` (after C's `m` prefix when `forced`) and

@@ -54,7 +54,6 @@ impl SimulationWorld {
     /// `mdef`; the `M_ATTK_*` bits say what happened. The caller sets
     /// `bhitpos` to the square aimed at: a slot after the first is skipped
     /// when `mdef` is no longer there.
-    // not modelled: a steed as the defender (u.usteed, M7)
     // C: mhitm.c mattackm
     pub fn mattackm(&mut self, magr: ActorId, mdef: ActorId, events: &mut Vec<GameEvent>) -> MAttk {
         if self.arena.actors.get(magr).is_none() || self.arena.actors.get(mdef).is_none() {

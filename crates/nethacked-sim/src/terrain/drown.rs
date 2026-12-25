@@ -2,23 +2,24 @@
 
 use nethacked_arena::ItemId;
 use nethacked_core::inventory::EncumbranceTier;
-use nethacked_data::mondata::can_teleport;
+use nethacked_data::mondata::{can_teleport, is_swimmer};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
-use nethacked_i18n::{LiquidLine, Messages, WaterPlace};
+use nethacked_i18n::{LeashLine, LiquidLine, Messages, WaterPlace};
 use nethacked_types::{Buc, Coord};
 
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
 use crate::question::{PendingQuestion, PositionPurpose};
+use crate::steed::Dismount;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 use crate::worm::segs::C_DIRS;
 
 impl SimulationWorld {
     /// C `Swimming`.
-    // not modelled: a steed that swims (M7)
     // C: youprop.h Swimming
     pub(crate) fn swimming(&self) -> bool {
-        self.h_or_e(Prop::Swimming)
+        let steed = self.usteed().and_then(|s| self.mdat(s));
+        self.h_or_e(Prop::Swimming) || steed.is_some_and(is_swimmer)
     }
 
     /// C `Swimming || Amphibious || Breathless`.
@@ -41,8 +42,7 @@ impl SimulationWorld {
     /// C `drown()`: the hero is in the water of her square. True when she is
     /// elsewhere after it, and when she died; also when it waits for the
     /// answer where to teleport, as nothing after that question returns false.
-    // not modelled: feel_newsym, the water a blind hero feels (M7); a leash that slips loose and
-    // the steed that throws her (M7)
+    // not modelled: feel_newsym, the water a blind hero feels (M7)
     // C: trap.c drown
     pub(crate) fn drown(&mut self, events: &mut Vec<GameEvent>) -> bool {
         if self.drown_waits() {
@@ -80,6 +80,11 @@ impl SimulationWorld {
         if inpool_ok {
             return false;
         }
+        let leashed = self.number_leashed();
+        if leashed > 0 {
+            self.leash_says(LeashLine::AllSlip { more: leashed > 1 }, events);
+            self.unleash_all();
+        }
         if self.safe_in_water() {
             self.goes_under(events);
             return false;
@@ -90,6 +95,12 @@ impl SimulationWorld {
     /// `drown` after the spell, of a hero still in the water: always true.
     // C: trap.c drown
     pub(crate) fn drown_after_teleport(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        if self.usteed().is_some() {
+            self.dismount_steed(Dismount::Generic, events);
+            if self.ending.game.is_some() || !self.is_pool(self.hero_coord()) {
+                return true;
+            }
+        }
         let here = self.hero_coord();
         // if sleeping, wake up now so that we don't crawl out of water while
         // still asleep

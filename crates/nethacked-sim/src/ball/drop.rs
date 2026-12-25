@@ -123,7 +123,6 @@ impl SimulationWorld {
     }
 
     /// `drop_ball`'s hero in a trap, which the ball pulls her out of.
-    // not modelled: the steed, whose legs are the ones hurt (M7);
     // hliquid's liquids of a hallucinating hero (M7)
     // C: ball.c drop_ball
     fn ball_pulls_out(&mut self, events: &mut Vec<GameEvent>) {
@@ -149,6 +148,9 @@ impl SimulationWorld {
                 };
                 let timex = self.rn1(1000, 500) as u32;
                 self.set_wounded_legs(side, timex, events);
+                if self.usteed().is_some() {
+                    return; // the steed's legs are the ones hurt
+                }
                 let leg = self.body_part(self.player_id, Part::Leg);
                 let line = Messages::leg_severely_damaged(left, leg, self.locale);
                 say(events, &line);

@@ -164,7 +164,6 @@ impl SimulationWorld {
         if forced.is_some() {
             m.sex = forced; // gender might be changing
         }
-        // not modelled: update_inventory of a leash (M7)
         Some(newtype)
     }
 

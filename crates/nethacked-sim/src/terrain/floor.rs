@@ -59,9 +59,7 @@ impl SimulationWorld {
         if fills_up {
             self.boulder_fills_pool(at, events);
             if pushing {
-                // not modelled: the steed that pushes (M7)
-                let name = self.the_xname_observe(otmp);
-                say(events, &Messages::you_push_into(&name, what, self.locale));
+                self.pushes_into(otmp, what, events);
                 if !self.blind() {
                     say(events, FloorLine::NowCross.text(self.locale));
                 }

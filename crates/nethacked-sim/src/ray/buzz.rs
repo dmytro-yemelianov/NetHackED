@@ -411,10 +411,14 @@ impl SimulationWorld {
 
     /// C `dobuzz` at the hero's square (zap.c:4958-4993). Stop when the ray
     /// killed her: C's `done` does not return.
-    // not modelled: the steed, u.usteed, that the ray may hit instead (M7)
     // C: zap.c dobuzz
     fn buzz_hero(&mut self, r: &mut Ray, c: Coord, events: &mut Vec<GameEvent>) -> Flow {
         self.nomul();
+        if let Some(steed) = self.usteed() {
+            if self.rn2(3) == 0 && self.mon_reflects(steed).is_none() {
+                return self.buzz_monster(r, steed, events);
+            }
+        }
         let uac = self.arena.actors[self.player_id].ac; // C u.uac
         if !r.forcemiss && self.zap_hit(uac, None) {
             r.range -= 2;

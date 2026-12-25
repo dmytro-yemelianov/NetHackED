@@ -234,7 +234,7 @@ impl SimulationWorld {
             }
             self.m_useup(mon, obj, events);
             if let Some(to) = above {
-                self.migrate_to_level(mon, to, 0 /* C MIGR_RANDOM */, None);
+                self.migrate_to_level(mon, to, (0 /* C MIGR_RANDOM */, None), events);
             }
             return 2;
         }

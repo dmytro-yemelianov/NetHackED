@@ -6,7 +6,7 @@ use nethacked_types::Locale;
 
 use crate::hero::ceiling_uk;
 use crate::monnam::{a_monnam_cap, mon_nam, monnam_cap, MonsterView};
-use crate::{capitalize_first, Messages};
+use crate::{capitalize_first, HeldByPet, Messages};
 
 mod boulder;
 mod held;
@@ -59,6 +59,7 @@ pub enum PitFall<'a> {
 pub enum DontFall {
     FallIn,
     FitThrough,
+    JerkedBack,
 }
 
 impl Messages {
@@ -108,6 +109,7 @@ impl Messages {
         match (locale, why) {
             (Locale::En, DontFall::FallIn) => "You don't fall in.",
             (Locale::En, DontFall::FitThrough) => "You don't fit through.",
+            (_, DontFall::JerkedBack) => Messages::held_by_pet(HeldByPet::Jerked, locale),
             (Locale::Uk, DontFall::FallIn) => "Ви не падаєте.",
             (Locale::Uk, DontFall::FitThrough) => "Ви не пролазите.",
         }

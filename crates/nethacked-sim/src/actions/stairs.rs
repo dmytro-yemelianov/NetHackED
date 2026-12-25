@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_i18n::Messages;
+use nethacked_i18n::{HeldByPet, Messages};
 use nethacked_types::BranchId;
 
 use crate::events::GameEvent;
@@ -215,11 +215,22 @@ impl SimulationWorld {
         let down = self.stairway_at(here).is_some_and(|s| !s.up);
         if !down {
             self.dodown_no_stairs(&mut events);
+        } else if self.pet_holds_back(&mut events) {
         } else if !self.leader_refuses(&mut events) {
             self.next_level(true, &mut events);
             self.scheduler.hero_act(NORMAL_SPEED);
         }
         events
+    }
+
+    /// `dodown` and `doup`: her leashed pet cannot come along; no time.
+    // C: do.c dodown; do.c doup
+    fn pet_holds_back(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        let held = !self.next_to_u(events);
+        if held {
+            say(events, Messages::held_by_pet(HeldByPet::Held, self.locale));
+        }
+        held
     }
 
     /// The leader's word on the stairs down from the Quest's home, which C has her ask for:
@@ -270,7 +281,7 @@ impl SimulationWorld {
         let up = (self.stairway_at(self.hero_coord())).is_some_and(|s| s.up);
         if !up {
             say(&mut events, Messages::no_stairs_up(self.locale));
-        } else if self.doup_too_heavy(&mut events) {
+        } else if self.doup_too_heavy(&mut events) || self.pet_holds_back(&mut events) {
         } else {
             self.prev_level(true, &mut events);
             if self.ending.game.is_none() {

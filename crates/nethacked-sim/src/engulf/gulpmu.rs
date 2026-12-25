@@ -2,10 +2,14 @@
 //! by what holds her each turn, and let out when its time runs out.
 
 use nethacked_arena::ActorId;
-use nethacked_data::mondata::{amphibious, digests, enfolds, flaming, touch_petrifies};
+use nethacked_data::mondata::{
+    amorphous, amphibious, digests, enfolds, flaming, is_animal, is_whirly, touch_petrifies,
+    unsolid,
+};
 use nethacked_data::Prop;
 use nethacked_data::{ItemKindId as K, MonsterSize, MonsterSpeciesId as Pm};
-use nethacked_i18n::{EngulfLine, Messages};
+use nethacked_i18n::monnam::{mon_nam, some_monnam_cap};
+use nethacked_i18n::{EngulfLine, LeashLine, Messages, Plucks};
 use nethacked_types::{Attack, DamageType};
 
 use crate::attributes::Attr;
@@ -17,6 +21,7 @@ use crate::mon_types::MAttk;
 use crate::monmove::lined::{M_SEEN_ACID, M_SEEN_COLD, M_SEEN_ELEC, M_SEEN_FIRE};
 use crate::mtravel::is_pit;
 use crate::sight::UTrapType;
+use crate::steed::Dismount;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
 impl SimulationWorld {
@@ -61,8 +66,7 @@ impl SimulationWorld {
 
     /// The first part of C `gulpmu`, for a hero not yet swallowed: `Some`
     /// of what `gulpmu` answers when she is not, `None` when she is.
-    // not modelled: u.usteed's "plucks you off" (M7);
-    // number_leashed and unleash_all (M7); swallowed(1), newsym (display)
+    // not modelled: swallowed(1), newsym (M8)
     // C: part of mhitu.c gulpmu
     fn gulp_swallow(
         &mut self,
@@ -75,10 +79,9 @@ impl SimulationWorld {
         if !self.engulf_target(mon, self.player_id) {
             return Some(MAttk::MISS);
         }
-        if self.trap_at(here).is_some_and(is_pit) && self.sobj_at(K::BOULDER, here) {
-            return Some(MAttk::MISS);
-        }
-        if self.failed_grab(mon, self.player_id, mattk, events) {
+        if (self.trap_at(here).is_some_and(is_pit) && self.sobj_at(K::BOULDER, here))
+            || self.failed_grab(mon, self.player_id, mattk, events)
+        {
             return Some(MAttk::MISS);
         }
         self.unplacebc(events); // ball&chain go away
@@ -87,8 +90,11 @@ impl SimulationWorld {
         self.set_ustuck(Some(mon));
         let ptr = self.mdat(mon).expect("an engulfer has a form");
         let (kind, lit) = (engulfer_kind(ptr), flaming(ptr));
-        let line = Messages::engulfs_you(&self.monster_view(mon), kind, self.locale);
-        say(events, &line); // urgent_pline
+        // dismount for all engulfers, not just for purple worms
+        if !self.plucked_off(mon, events) {
+            let line = Messages::engulfs_you(&self.monster_view(mon), kind, self.locale);
+            say(events, &line); // urgent_pline
+        }
         self.stop_occupation(events);
         self.reset_occupations(); // behave as if you had moved
         if self.plight.utrap > 0 {
@@ -97,6 +103,11 @@ impl SimulationWorld {
                 [EngulfLine::ReleasedFromTrap, EngulfLine::ReleasedFromWeb][usize::from(web)];
             say(events, Messages::engulf_line(line, self.locale));
             self.reset_utrap(false, events);
+        }
+        let leashed = self.number_leashed();
+        if leashed > 0 {
+            self.leash_says(LeashLine::AllSnap { more: leashed > 1 }, events);
+            self.unleash_all();
         }
         let you_petrify = self.youmonst_data().is_some_and(touch_petrifies);
         if you_petrify && !self.resists_elem(mon, Prop::StoneRes) {
@@ -116,6 +127,27 @@ impl SimulationWorld {
             }
         }
         None
+    }
+
+    /// C `gulpmu`: the engulfer takes the hero from her saddle.
+    // C: part of mhitu.c gulpmu
+    fn plucked_off(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
+        let Some(steed) = self.usteed() else {
+            return false;
+        };
+        let how = match self.mdat(mon) {
+            Some(d) if is_animal(d) => Plucks::Lunges,
+            Some(d) if is_whirly(d) => Plucks::Whirls,
+            Some(d) if unsolid(d) => Plucks::Flows,
+            Some(d) if amorphous(d) => Plucks::Oozes,
+            _ => Plucks::Surges,
+        };
+        let whom = mon_nam(&self.monster_view(steed), self.locale);
+        let who = some_monnam_cap(&self.augmented_view(mon), self.locale);
+        let line = Messages::plucks_you_off(&who, how, &whom, self.locale);
+        say(events, &line); // urgent_pline
+        self.dismount_steed(Dismount::Engulfed, events);
+        true
     }
 
     /// C `gulpmu`'s `u.uswldtim` of a hero just swallowed.
@@ -328,8 +360,10 @@ impl SimulationWorld {
     /// one whose time is up, or too big to hold, is let out.
     // C: part of mhitu.c gulpmu
     fn gulp_let_out(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
-        if !self.plight.uswallow {
-            return; // life-saving has already expelled swallowed hero
+        // life-saving has already expelled swallowed hero; C's done() does
+        // not come back from a death
+        if !self.plight.uswallow || self.ending.game.is_some() {
+            return;
         }
         let Some(ptr) = self.mdat(mon) else {
             return;

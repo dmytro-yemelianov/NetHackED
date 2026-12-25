@@ -3,12 +3,13 @@
 
 use nethacked_arena::{ActorId, ItemLocation};
 use nethacked_data::{mondata, ItemKindId as K};
-use nethacked_i18n::monnam::monnam_cap;
-use nethacked_i18n::Messages;
+use nethacked_i18n::monnam::{monnam_cap, y_monnam};
+use nethacked_i18n::{makeplural, Messages};
 use nethacked_types::LARGEST_INT;
 
 use crate::events::GameEvent;
 use crate::mtravel::RLOC_MSG;
+use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -32,7 +33,6 @@ impl SimulationWorld {
     /// C `stealgold(mtmp)`: gold on the hero's square goes first (when it is
     /// more than hers, or 1 in 5), else some of her purse; the thief may
     /// teleport and flees.
-    // not modelled: u.usteed, the steed's feet (M7)
     // C: steal.c stealgold
     pub fn stealgold(&mut self, mtmp: ActorId, events: &mut Vec<GameEvent>) {
         let here = self.arena.items_at_floor(self.hero_coord());
@@ -70,6 +70,9 @@ impl SimulationWorld {
     /// slithy one).
     // not modelled: body_part(FOOT) of a polymorphed hero, her form's feet (M7)
     fn snatch_line(&mut self, mtmp: ActorId, events: &mut Vec<GameEvent>) {
+        if let Some(steed) = self.usteed() {
+            return self.snatch_from_steed(mtmp, steed, events);
+        }
         let coils = self.youmonst_data().is_some_and(mondata::slithy);
         let beneath = self.levitation() || self.flying();
         let who = monnam_cap(&self.monster_view(mtmp), self.locale);
@@ -77,6 +80,21 @@ impl SimulationWorld {
             events,
             &Messages::snatches_gold(&who, beneath, coils, self.locale),
         );
+    }
+
+    /// The gold lay between the feet of her steed.
+    // C: part of steal.c stealgold
+    fn snatch_from_steed(&mut self, mtmp: ActorId, steed: ActorId, events: &mut Vec<GameEvent>) {
+        let feet = makeplural(self.body_part(steed, Part::Foot));
+        let what = match self.mdat(steed).is_some_and(mondata::slithy) {
+            true => "coils",
+            false => feet.strip_prefix("rear ").unwrap_or(&feet),
+        };
+        let whose = y_monnam(&self.monster_view(steed), self.locale);
+        let who = monnam_cap(&self.monster_view(mtmp), self.locale);
+        let beneath = self.levitation() || self.flying();
+        let line = Messages::snatches_gold_from_steed(&who, beneath, (&whose, what), self.locale);
+        say(events, &line);
     }
 
     /// steal.c:95-97, 111-113: the thief teleports if she can, and flees.

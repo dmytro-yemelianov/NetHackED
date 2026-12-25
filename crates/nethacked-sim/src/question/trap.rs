@@ -2,6 +2,7 @@
 //! she knows (hack.c `avoid_trap_andor_region`, "Really step into that
 //! pit?"): its state, its prompt and its answer.
 
+use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::Reply;
 use nethacked_types::Coord;
 use serde::{Deserialize, Serialize};
@@ -89,7 +90,7 @@ impl SimulationWorld {
         } else if q.stage == TrapStage::Trap
             || !self.avoid_trap_andor_region(q.at, true, &mut events)
         {
-            let step = self.domove_goes_on(from, q.at, self.hero_move_cost());
+            let step = self.domove_goes_on(from, q.at, NORMAL_SPEED);
             events.extend(step);
         }
         self.domove_ends(from, &u, &mut events);

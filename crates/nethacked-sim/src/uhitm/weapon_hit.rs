@@ -94,7 +94,6 @@ impl SimulationWorld {
     }
 
     /// A hit with a weapon used as it should be.
-    // not modelled: `joust` (M7c)
     // C: uhitm.c hmon_hitmon_weapon_melee
     fn hmon_hitmon_weapon_melee(
         &mut self,
@@ -123,6 +122,7 @@ impl SimulationWorld {
             (hmd.silvermsg, hmd.silverobj) = (true, true);
         }
         hmd.lightobj = obj.lit && self.weapon_target(mon.id).hates_light;
+        self.hmon_jousts(hmd, obj, mon.id);
         let ammo = is_ammo(obj.class, obj.skill);
         if hmd.thrown == Hmon::Thrown && (ammo || is_missile(obj.class, obj.skill)) {
             if let Some(u) = uwep.filter(|u| ammo_and_launcher(obj, Some(u))) {

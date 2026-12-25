@@ -175,8 +175,15 @@ impl SimulationWorld {
         let Some(PendingQuestion::Direction(q)) = self.pending.take() else {
             return events;
         };
+        // C draws it before its getdir
+        let drowned = q.aim == Aim::Stethoscope && self.stethoscope_interferes();
         let dir = self.getdir_reply(reply, &mut events);
-        let took = self.aimed(q.aim, q.obj, dir, &mut events);
+        let took = match (q.aim, q.obj) {
+            (Aim::Stethoscope, Some(obj)) => {
+                self.use_stethoscope_aimed(obj, dir, drowned, &mut events)
+            }
+            _ => self.aimed(q.aim, q.obj, dir, &mut events),
+        };
         if took && (self.pending.is_some() || q.obj.is_none()) {
             // "Really attack?" or the shopkeeper's bill for a burnt door: that
             // question keeps the move, which `applied` leaves to an answer
@@ -198,15 +205,15 @@ impl SimulationWorld {
     ) -> bool {
         match (aim, obj) {
             (Aim::Saddle, _) => self.use_saddle_aimed(obj, dir, events),
-            (Aim::Leash, _) => self.use_leash_aimed(obj, dir, events),
-            (Aim::Stethoscope, _) => self.use_stethoscope_aimed(obj, dir, events),
             (Aim::Figurine, _) => self.use_figurine_aimed(obj, dir, events),
             (Aim::Whip, _) => self.use_whip_aimed(obj, dir, events),
-            (Aim::TipHat, _) => self.tiphat_aimed(obj, dir, events),
+            (Aim::TipHat, _) => self.tiphat_aimed(dir, events),
             (Aim::Breath, _) => self.dobreathe_aimed(obj, dir, events),
             (Aim::Spit, _) => self.dospit_aimed(obj, dir, events),
             (Aim::Loot, _) => self.loot_aimed(dir, events),
-            (Aim::Dig | Aim::PickLock | Aim::Horn | Aim::Camera, None) => false,
+            (Aim::Dig | Aim::PickLock | Aim::Horn | Aim::Camera | Aim::Leash, None) => false,
+            (Aim::Stethoscope, _) => false, // `answer_direction`
+            (Aim::Leash, Some(obj)) => self.use_leash_aimed(obj, dir, events),
             (Aim::Dig, Some(obj)) => dir.is_some_and(|dir| {
                 self.uwep() == Some(obj) && self.use_pick_axe2(obj, dir, events)
             }),

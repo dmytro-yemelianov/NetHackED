@@ -78,8 +78,8 @@ impl SimulationWorld {
     }
 
     /// C `m_at(x, y)`: the monster at `c`, or the long worm with a segment of
-    /// its tail there; never the hero, and never the actor `attack.off_map`
-    /// names (C leaves it at `mx == 0`).
+    /// its tail there; never the hero nor her steed, which is off C's map,
+    /// and never the actor `attack.off_map` names (C leaves it at `mx == 0`).
     // C: rm.h m_at
     pub(crate) fn m_at(&self, c: Coord) -> Option<ActorId> {
         let off_map = |id: ActorId| self.attack.off_map == Some(id);
@@ -87,6 +87,7 @@ impl SimulationWorld {
         let head = actors
             .find(|(id, m)| {
                 *id != self.player_id
+                    && !self.is_usteed(*id)
                     && m.coord == c
                     && !m.is_dead
                     && !off_map(*id)

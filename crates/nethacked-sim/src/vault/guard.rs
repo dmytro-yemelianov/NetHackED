@@ -154,9 +154,6 @@ impl SimulationWorld {
 
     /// C `vault_summon_gd()`: a whistle in a vault with no guard calls one
     /// next turn.
-    // not modelled: its caller, use_whistle of a cursed tin whistle
-    // (apply.c:490), which the engine does not apply: the whistles of the
-    // objects-dungeon row "Horns, whistles, flutes, harps, drums" (M7)
     // C: vault.c vault_summon_gd
     pub fn vault_summon_gd(&mut self) {
         if self.vault_occupied(cstr(&self.hero_rooms.urooms)) != 0 && self.findgd().is_none() {

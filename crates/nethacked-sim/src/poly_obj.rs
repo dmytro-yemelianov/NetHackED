@@ -50,8 +50,9 @@ impl SimulationWorld {
             self.poly_crocodile(obj, otmp);
         }
         // a leash stays tied if it is still a leash
-        // not modelled: o_unleash of one that is not (L1)
-        if self.otyp(obj) == Some(K::LEASH) && self.otyp(otmp) == Some(K::LEASH) {
+        if self.leash_in_use(obj) && self.otyp(otmp) != Some(K::LEASH) {
+            self.o_unleash(obj);
+        } else if self.leash_in_use(obj) {
             let leashmon = std::mem::take(&mut self.arena.items[obj].obj.leashmon);
             self.arena.items[otmp].obj.leashmon = leashmon;
         }

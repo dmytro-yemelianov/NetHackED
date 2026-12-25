@@ -7,6 +7,7 @@ use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::mondata::{amorphous, is_swimmer, likes_lava, passes_walls, throws_rocks};
 use nethacked_data::{ItemKindId as K, MonsterDef};
 use nethacked_dungeon::room::rtype::VAULT;
+use nethacked_i18n::monnam::mon_nam;
 use nethacked_i18n::Messages;
 use nethacked_types::{Buc, Coord, TrapType, COLNO, ROWNO};
 
@@ -39,7 +40,6 @@ impl SimulationWorld {
     /// [`Self::scrolltele_to`] goes on with the answer.
     // not modelled: make_blinded(0L, FALSE) when !Blinded, which only
     // redraws (interface)
-    // not modelled: " and %s" of the steed in the question (M7)
     // C: teleport.c scrolltele, tele
     pub(crate) fn scrolltele(
         &mut self,
@@ -84,8 +84,11 @@ impl SimulationWorld {
         purpose: PositionPurpose,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        let prompt = Messages::where_teleported(self.locale);
-        say(events, prompt);
+        let steed = self
+            .usteed()
+            .map(|s| mon_nam(&self.monster_view(s), self.locale));
+        let prompt = Messages::where_teleported(steed.as_deref(), self.locale);
+        say(events, &prompt);
         if let Some(scroll) = scroll {
             self.learnscroll(scroll);
         }
@@ -95,7 +98,7 @@ impl SimulationWorld {
         let (x, y) = self.move_ctx.travelcc;
         let from = isok(i64::from(x), i64::from(y)).unwrap_or(self.hero_coord());
         self.pending = Some(PendingQuestion::Position(PositionQuestion {
-            prompt: prompt.into(),
+            prompt,
             purpose,
             from,
             spent: 0,

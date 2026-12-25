@@ -44,7 +44,6 @@ pub(crate) type Way = (i32, i32, i32);
 impl SimulationWorld {
     /// C `weffects(obj)`: the wand `obj`, or the fake book of a spell, works
     /// towards `way`.
-    // not modelled: zap_steed, the zap down at her steed (M7c)
     // C: zap.c weffects
     pub(crate) fn weffects(&mut self, obj: ItemId, way: Way, events: &mut Vec<GameEvent>) {
         let Some(otyp) = self.otyp(obj) else {
@@ -52,7 +51,11 @@ impl SimulationWorld {
         };
         let was_unkn = !self.oc_name_known(otyp);
         self.exercise(Attr::Wis, true, events);
-        let disclose = match self.oc_dir(otyp) {
+        let dir = self.oc_dir(otyp);
+        let at_steed = self.usteed().is_some() && dir != Some(WandDir::NoDir);
+        let down = (way.0, way.1) == (0, 0) && way.2 > 0;
+        let disclose = match dir {
+            _ if at_steed && down && self.zap_steed(obj, events) => true,
             Some(WandDir::Immediate) => self.zap_immediate(obj, way, events),
             Some(WandDir::NoDir) => {
                 self.zapnodir(obj, events);

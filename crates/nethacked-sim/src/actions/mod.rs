@@ -14,7 +14,6 @@ pub mod items;
 mod mirror; // the mirror (apply.c)
 pub mod movement;
 mod obstacles;
-pub mod ranged;
 pub mod religion;
 mod spot_monster;
 pub mod stairs;

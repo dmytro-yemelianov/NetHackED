@@ -1,19 +1,20 @@
 //! A pet's turn (P2; C dogmove.c `dog_move`, `finish_meating`).
-//!
-//! Not modelled: the leash and the steed (M7).
 
 use nethacked_arena::{ActorId, ItemId, MApType};
 use nethacked_data::mondata::*;
 use nethacked_dungeon::Posed;
-use nethacked_i18n::{objnam, Messages};
+use nethacked_i18n::{monnam, objnam, LeashLine, Messages};
 use nethacked_types::{Buc, Coord};
 
 use super::goal::{gdist, DogGoal};
 use crate::events::GameEvent;
-use crate::mon_types::{DogFood, MMove, MonSquare};
+use crate::mon_types::{DogFood, MMove, MmFlags, MonSquare};
 use crate::monmove::flags::{ALLOW_M, ALLOW_MDISP, ALLOW_TRAPS, ALLOW_U};
 use crate::monmove::gait::gait;
+use crate::monmove::isok;
 use crate::props::effects::dist2;
+use crate::steed::Dismount;
+use crate::trap::pits::{xytodir, DIRS};
 use crate::world::{say, SimulationWorld};
 
 /// The square a pet chose (C's `nix`, `niy`, `chi`), and what it does there.
@@ -47,10 +48,6 @@ impl SimulationWorld {
     /// the step, the meal. `after` is the extra move of a fast pet.
     // C: dogmove.c dog_move
     pub fn dog_move(&mut self, mon: ActorId, after: bool, events: &mut Vec<GameEvent>) -> MMove {
-        // not modelled: the leash (M7): the `whimper` of a leashed pet at a
-        // trap (dogmove.c:1199-1201), the "breaks loose of %s leash" line
-        // with its `pronoun_gender` (dogmove.c:1282), and the `goodpos` and
-        // `set_apparxy` of the pet the leash drags back (dogmove.c:1322-1354)
         let (has_edog, udist, whappr) = match self.dog_move_head(mon, events) {
             Ok(head) => head,
             Err(done) => return done,
@@ -111,8 +108,15 @@ impl SimulationWorld {
         if has_edog && self.dog_hunger(mon, events) {
             return Err(MMove::Died); // starved
         }
-        let udist = dist2(om, self.hero_coord());
-        if udist == 0 {
+        let mut udist = dist2(om, self.hero_coord());
+        // let steeds eat and maybe throw rider during Conflict
+        if self.is_usteed(mon) {
+            if self.conflict() && !self.resist_conflict(mon) {
+                self.dismount_steed(Dismount::Thrown, events);
+                return Err(MMove::Moved);
+            }
+            udist = 1;
+        } else if udist == 0 {
             return Err(MMove::Nothing); // maybe tamed while the hero was swallowed
         }
         if !has_edog {
@@ -173,7 +177,8 @@ impl SimulationWorld {
                     eat: Some(obj),
                 });
             }
-            if cursed && w.uncursedcnt > 0 && self.rn2(13 * w.uncursedcnt as u32) != 0 {
+            let leashed = self.arena.actors[w.mon].mon.mleashed;
+            if cursed && !leashed && w.uncursedcnt > 0 && self.rn2(13 * w.uncursedcnt as u32) != 0 {
                 continue;
             }
             if self.backtracks(w, n) {
@@ -211,6 +216,10 @@ impl SimulationWorld {
         let n = s.at;
         // a guardian tries to stay close by choice
         let j = dist2(n, self.hero_coord());
+        // leashed, it stays near
+        if self.arena.actors[w.mon].mon.mleashed && j > 4 {
+            return Some(Ok(()));
+        }
         if !w.has_edog && j > 16 && j >= w.udist {
             return Some(Ok(()));
         }
@@ -225,10 +234,18 @@ impl SimulationWorld {
         if self.m_avoid_kicked_loc(w.mon, n) || self.m_avoid_soko_push_loc(w.mon, n) {
             return Some(Ok(()));
         }
-        // it avoids a harmful trap it has seen, but may have to pass one to
+        if s.info & ALLOW_TRAPS == 0 || self.trap_at(n).is_none() {
+            return None;
+        }
+        if self.arena.actors[w.mon].mon.mleashed {
+            if !self.deaf() {
+                self.whimper(w.mon, events);
+            }
+            return None;
+        }
+        // it avoids a harmful trap she has seen, but may have to pass one to
         // follow the hero
-        let trap = s.info & ALLOW_TRAPS != 0 && self.trap_seen_at(n) && self.rn2(40) != 0;
-        trap.then_some(Ok(()))
+        (self.trap_seen_at(n) && self.rn2(40) != 0).then_some(Ok(()))
     }
 
     /// A seen trap at `n` (C `t_at(nx, ny)->tseen`); an open pit of the map
@@ -276,7 +293,7 @@ impl SimulationWorld {
     // C: dogmove.c dog_move
     fn backtracks(&mut self, w: &Weigh, n: Coord) -> bool {
         let m = &self.arena.actors[w.mon];
-        if m.coord.chebyshev_distance(self.hero_coord()) <= 5 {
+        if m.mon.mleashed || m.coord.chebyshev_distance(self.hero_coord()) <= 5 {
             return false;
         }
         let k = if w.has_edog {
@@ -308,10 +325,20 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> MMove {
         if c.to == om {
+            if self.arena.actors[mon].mon.mleashed && dist2(om, self.hero_coord()) > 4 {
+                self.leash_drags(mon, om, events);
+            }
             return MMove::Moved;
         }
         let info = c.chi.map_or(0, |i| data[i].info);
         if info & ALLOW_U != 0 {
+            if self.arena.actors[mon].mon.mleashed {
+                // play it safe
+                let his = self.mhis(mon);
+                let who = monnam::monnam_cap(&self.monster_view(mon), self.locale);
+                self.leash_says(LeashLine::BreaksLoose(&who, his), events);
+                self.m_unleash(mon, false, events);
+            }
             self.mattacku(mon, events);
             return MMove::Done;
         }
@@ -335,6 +362,32 @@ impl SimulationWorld {
             }
         }
         MMove::Moved
+    }
+
+    /// An incredible kludge, but the only way to keep pooch near after it
+    /// spends time eating or in a trap: the leash pulls it next to the hero.
+    // C: dogmove.c dog_move
+    fn leash_drags(&mut self, mon: ActorId, om: Coord, events: &mut Vec<GameEvent>) {
+        let u = self.hero_coord();
+        let step = |to: usize, from: usize| (to as i32 - from as i32).signum();
+        let (dx, dy) = (step(om.x, u.x), step(om.y, u.y));
+        let mut squares = vec![(u.x as i32 + dx, u.y as i32 + dy)];
+        if let Some(i) = xytodir(dx, dy) {
+            // C's dirtocoord() gives the direction alone, so these two loops
+            // try squares at the corner of the map; a range that wraps is empty
+            squares.extend(((i + 7) % 8..(i + 1) % 8).map(|j| DIRS[j]));
+            squares.extend(((i + 6) % 8..(i + 2) % 8).map(|j| DIRS[j]));
+        }
+        let cc = squares.into_iter().find_map(|(x, y)| {
+            let at = isok(x, y)?;
+            self.goodpos_mon(at, mon, MmFlags::NONE).then_some(at)
+        });
+        // C asks for <nix,niy>, where it stands
+        if !self.m_in_out_region(mon, om, events) {
+            return;
+        }
+        self.place_monster(mon, cc.unwrap_or(om));
+        self.set_apparxy(mon);
     }
 
     /// "Your dog steps reluctantly onto a cursed dagger.": the top of the

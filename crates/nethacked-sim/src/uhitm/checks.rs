@@ -1,7 +1,7 @@
 //! What the hero finds when she attacks (C `uhitm.c` `attack_checks`), and
 //! the 'I' that marks a monster she felt and does not see (C `display.c`
 //! `map_invisible`, `unmap_invisible`, `unmap_object`).
-// not modelled: the steed; a hero who hides or is polymorphed (M7). The
+// not modelled: a hero who hides or is polymorphed (M7). The
 // displaced image is the monsters' (mhitu.c `wildmiss`, mhitu/miss.rs).
 
 use nethacked_arena::{ActorId, ItemId, MApType};

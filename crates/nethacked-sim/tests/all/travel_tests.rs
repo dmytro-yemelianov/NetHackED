@@ -297,7 +297,7 @@ fn a_monster_is_never_on_two_lists() {
     assert_eq!((held(&w, 931), held(&w, 932)), (1, 1));
     // C: migrate_to_level: relmon(mtmp, &migrating_mons), then the codes
     let branch = w.current_branch;
-    w.migrate_to_level(orc, (branch, 3), 1, None); // MIGR_APPROX_XY
+    w.migrate_to_level(orc, (branch, 3), (1, None), &mut Vec::new()); // MIGR_APPROX_XY
     assert!(by_mid(&w, 932).is_none(), "it left the arena");
     assert_eq!(w.migrating.len(), 1);
     assert_eq!((held(&w, 931), held(&w, 932)), (1, 1));

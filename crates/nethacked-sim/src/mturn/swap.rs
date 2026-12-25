@@ -126,6 +126,7 @@ impl SimulationWorld {
         }
         self.arena.actors[mon].mon.mtrapped = false;
         events.extend(self.swap_hero_with(mon, from, to));
+        self.exercise_steed(events);
         let peaceful = self.arena.actors[mon].is_peaceful || tame(&self.arena.actors[mon]);
         let who = swapped_nam(&self.monster_view(mon), peaceful, self.locale);
         let line = if peaceful {

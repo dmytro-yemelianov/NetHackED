@@ -231,8 +231,8 @@ wand-self-opening-02	whole	3
 wand-self-polymorph-01	whole	3
 wand-self-polymorph-02	whole	3
 wand-self-polymorph-unchanging	whole	2
-wand-self-probing-01	differs Message	0
-wand-self-probing-02	differs Message	0
+wand-self-probing-01	whole	3
+wand-self-probing-02	whole	3
 wand-self-sleep-01	whole	3
 wand-self-sleep-02	whole	3
 wand-self-slow-monster-01	whole	3

@@ -8,6 +8,7 @@ use nethacked_data::monsters::MonsterSound;
 use crate::events::GameEvent;
 use crate::mkobj::species::Mndx;
 use crate::mon_types::{MigratingMon, MonList};
+use crate::steed::Dismount;
 use crate::world::SimulationWorld;
 
 /// C `MON_ENDGAME_FREE` (monst.h:64).
@@ -53,7 +54,9 @@ impl SimulationWorld {
         due_to_death: bool,
         events: &mut Vec<GameEvent>,
     ) {
-        // not modelled: m_unleash, the leash (M7)
+        if self.arena.actors[mon].mon.mleashed {
+            self.m_unleash(mon, false, events);
+        }
         let lit = mptr.is_some_and(|m| mondata::emits_light(&self.ruleset.monsters[m]) > 0);
         if lit {
             self.vision.full_recalc = true; // C del_light_source
@@ -86,7 +89,10 @@ impl SimulationWorld {
         // C impossible() if it is already detached
         debug_assert_eq!(self.arena.actors[mon].mon.mstate & MON_DETACH, 0);
         self.arena.actors[mon].mon.mstate |= MON_DETACH;
-        // not modelled: dismount_steed (M7)
+        // hero is thrown from his steed when it dies or gets genocided
+        if self.is_usteed(mon) {
+            self.dismount_steed(Dismount::Generic, events);
+        }
     }
 
     /// C `mtmp->data->msound == MS_NEMESIS`: [`Self::role_init`] gives it to hers.

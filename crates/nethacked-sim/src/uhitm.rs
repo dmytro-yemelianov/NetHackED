@@ -20,6 +20,7 @@ mod checks;
 mod forms;
 mod hitmon;
 mod hmon;
+mod lance;
 mod mimic;
 mod misc_obj;
 mod potion;

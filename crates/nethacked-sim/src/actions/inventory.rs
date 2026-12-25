@@ -2,6 +2,7 @@
 
 use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;
+use nethacked_data::mondata::strongmonst;
 use nethacked_data::{ItemKindId as K, Prop, WornMask};
 
 use super::equipment::resolve_item_def;
@@ -13,13 +14,14 @@ use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// C `weight_cap` of her form from `ACURRSTR`, `ACURR(A_CON)`,
-    /// levitation and, unless flying, wounded legs (C `EWounded_legs`'
+    /// levitation, a strong steed and, unless flying, wounded legs (C `EWounded_legs`'
     /// LEFT_SIDE and RIGHT_SIDE).
     // C: hack.c weight_cap
     pub fn hero_weight_capacity(&self) -> u32 {
-        // not modelled: a strong steed (M7c), and
-        // `Boots_on`'s levitation boots while donning (M7)
-        let levitating = self.levitation() || self.is_airlevel();
+        // not modelled: `Boots_on`'s levitation boots while donning (M7)
+        let strong = |s| self.mdat(s).is_some_and(strongmonst);
+        let carried = self.usteed().is_some_and(strong);
+        let levitating = self.levitation() || self.is_airlevel() || carried;
         let legs = self.uprop(Prop::WoundedLegs).extrinsic;
         let sides = [WornMask::W_RINGL, WornMask::W_RINGR];
         let wounded = sides.iter().filter(|s| legs & s.0 != 0).count() as u8;

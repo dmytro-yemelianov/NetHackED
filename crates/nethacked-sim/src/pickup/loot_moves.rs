@@ -96,6 +96,11 @@ impl SimulationWorld {
         };
         match q.stage {
             LootStage::Which(conts) => {
+                let nothing = picks.as_ref().is_some_and(Vec::is_empty);
+                if nothing {
+                    self.loot_beside(&mut events);
+                    return events;
+                }
                 let mut picks = picks.unwrap_or_default();
                 picks.dedup_by_key(|(row, _)| *row);
                 let conts = picks.into_iter().map(|(row, _)| conts[row]).collect();

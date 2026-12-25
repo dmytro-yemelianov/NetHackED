@@ -102,7 +102,7 @@ impl SimulationWorld {
             let surface = self.surface(here);
             say(events, &Messages::surface_opens_up(surface, locale));
         }
-        if let Some(why) = self.why_not_fall(plunge) {
+        if let Some(why) = self.why_not_fall(plunge, events) {
             say(events, Messages::dont_fall(why, locale));
             // hero didn't fall through, but any objects here might
             self.impact_drop(None, here, 0, events);
@@ -124,9 +124,8 @@ impl SimulationWorld {
     }
 
     /// `fall_through`'s `dont_fall`: what keeps the hero up.
-    // not modelled: next_to_u, "You are jerked back by your pet!" (M7)
     // C: trap.c fall_through
-    fn why_not_fall(&self, plunge: bool) -> Option<DontFall> {
+    fn why_not_fall(&mut self, plunge: bool, events: &mut Vec<GameEvent>) -> Option<DontFall> {
         // KMH -- You can't escape the Sokoban level traps
         if self.sokoban_rules() && self.can_fall_thru() {
             return None;
@@ -140,8 +139,10 @@ impl SimulationWorld {
         {
             return Some(DontFall::FallIn);
         }
-        you.is_some_and(|d| d.size >= MonsterSize::Huge)
-            .then_some(DontFall::FitThrough)
+        if you.is_some_and(|d| d.size >= MonsterSize::Huge) {
+            return Some(DontFall::FitThrough);
+        }
+        (!self.next_to_u(events)).then_some(DontFall::JerkedBack)
     }
 
     /// `fall_through`'s destination: the trap's level, or the next one.

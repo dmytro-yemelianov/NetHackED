@@ -205,7 +205,9 @@ impl SimulationWorld {
         let olddata = before.olddata;
         let rules = std::sync::Arc::clone(&self.ruleset);
         let (old, new) = (&rules.monsters[olddata], &rules.monsters[mdat]);
-        // not modelled: the leash (M7)
+        if self.arena.actors[mon].mon.mleashed && !self.leashable(mon) {
+            self.m_unleash(mon, true, events);
+        }
         if mondata::emits_light(old) != mondata::emits_light(new) {
             self.vision.full_recalc = true; // C del_light_source, new_light_source
         }
@@ -297,8 +299,10 @@ impl SimulationWorld {
                 }
             }
         }
-        // not modelled: poly_steed (M7)
-        let _ = before.olddata;
+        if self.is_usteed(mon) {
+            let oldshape = rules.monsters[before.olddata].id;
+            self.poly_steed(mon, oldshape, events);
+        }
     }
 
     /// C `decide_to_shapeshift(mon)`: a shapeshifter changes on `rn2(6)` and

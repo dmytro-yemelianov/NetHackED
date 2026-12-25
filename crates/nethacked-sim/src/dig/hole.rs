@@ -6,7 +6,7 @@ use nethacked_data::attack_tables::EXPL_MAGICAL;
 use nethacked_data::mondata::{is_clinger, is_floater, is_flyer};
 use nethacked_data::{ItemKindId as K, MonsterSize};
 use nethacked_dungeon::room::rtype::SHOPBASE;
-use nethacked_i18n::{DigFail, Messages};
+use nethacked_i18n::{DigFail, HeldByPet, Messages};
 use nethacked_types::{Coord, DbUnder, Locale, Tile, TrapType};
 
 use super::check::{DigBy, DigCheck};
@@ -225,13 +225,20 @@ impl SimulationWorld {
     }
 
     /// `digactualhole`: a hole opens under the hero.
-    // not modelled: next_to_u, a leashed pet that holds her back (M7)
     // C: dig.c digactualhole
     fn hole_under_hero(&mut self, dug: &Dug, events: &mut Vec<GameEvent>) {
         let at = dug.at;
         let aloft = self.levitation() || self.flying();
         self.switch_terrain(events);
-        let wont_fall = aloft || self.levitation() || self.flying();
+        let mut wont_fall = aloft || self.levitation() || self.flying();
+        // check for leashed pet that can't fall right now
+        if self.plight.ustuck.is_none() && !wont_fall && !self.next_to_u(events) {
+            say(
+                events,
+                Messages::held_by_pet(HeldByPet::Jerked, self.locale),
+            );
+            wont_fall = true;
+        }
         // Floor objects get a chance of falling down. The case where the hero
         // does fall down is treated in goto_level().
         if self.plight.ustuck.is_some() || wont_fall {
@@ -302,7 +309,7 @@ impl SimulationWorld {
         if self.arena.actors[mtmp].mon.isshk {
             self.make_angry_shk(mtmp, Coord::new_unchecked(0, 0), events);
         }
-        self.migrate_to_level(mtmp, tolevel, MIGR_RANDOM, None);
+        self.migrate_to_level(mtmp, tolevel, (MIGR_RANDOM, None), events);
     }
 
     /// C `dighole(pit_only, by_magic, cc)`: a pit or a hole is dug at `cc`,

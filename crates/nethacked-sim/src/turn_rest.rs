@@ -157,7 +157,7 @@ impl SimulationWorld {
                 self.turn_after_timeouts(wtcap, moved, events);
             }
             TurnStage::Teleported { from } => {
-                self.teleported_from(from);
+                self.teleported_from(from, events);
                 self.hero_turn_after_tele(events);
                 self.end_new_turn(events);
             }
