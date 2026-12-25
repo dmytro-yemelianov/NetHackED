@@ -86,7 +86,7 @@ pub use engrave::{EngraveLine, Script, WandWrites};
 pub use engulf::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
 pub use fight::{Futile, MimicLook};
 pub(crate) use fix::named_killer_uk;
-pub use fix::{ArmorDust, Lapidify, RiderRise, SafeCmd};
+pub use fix::{ArmorDust, Bumped, Lapidify, RiderRise, SafeCmd};
 pub(crate) use fountain::below_uk;
 pub(crate) use fountain::fingers_uk;
 pub use fountain::{DipLine, FountainLine};

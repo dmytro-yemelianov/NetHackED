@@ -9,7 +9,9 @@ use crate::mvitals::{G_EXTINCT, G_GENOD, G_NOCORPSE};
 use std::sync::Arc;
 
 use nethacked_arena::{CorpseSpecies, ItemId, ItemRecord};
-use nethacked_data::corpses::{undead_to_corpse, CorpseTimeoutRecipe, CorpseTimerOperation};
+use nethacked_data::corpses::{
+    rider_revival_time, undead_to_corpse, CorpseTimeoutRecipe, CorpseTimerOperation,
+};
 use nethacked_data::mondata::vegetarian;
 use nethacked_data::monsters::CorpseTimeoutPolicy;
 use nethacked_data::object_tables::GROWNUPS;
@@ -293,8 +295,7 @@ impl SimulationWorld {
     }
 
     /// C `start_corpse_timeout(body)`: when the corpse rots away, or a
-    /// troll's revives. A zombie's victim rises. Not modelled: the revival
-    /// of a Rider (M7); its delay is drawn.
+    /// troll's or a Rider's revives. A zombie's victim rises.
     // C: mkobj.c start_corpse_timeout
     pub(crate) fn start_corpse_timeout(&mut self, id: ItemId, m: Mndx, place: Birthplace) {
         let def = &self.ruleset.monsters[m];
@@ -303,7 +304,6 @@ impl SimulationWorld {
         if policy == CorpseTimeoutPolicy::Never {
             return; // a lizard or a lichen
         }
-        let death = def.id == Some(M::DEATH);
         let sampled_at = self.scheduler.turn;
         let rot_adjust = if place.in_mklev { 25 } else { 10 };
         let age = i64::from(self.arena.items[id].corpse_age);
@@ -315,8 +315,8 @@ impl SimulationWorld {
         let delay = when + i64::from(self.rnz(rot_adjust) - rot_adjust);
         let mut recipe = CorpseTimeoutRecipe::Rot { sampled_at, delay };
         if policy == CorpseTimeoutPolicy::Rider {
-            self.rider_revival_time(death, false);
-            recipe = CorpseTimeoutRecipe::UnsupportedRider;
+            let delay = self.rider_revival_time(id, false);
+            recipe = CorpseTimeoutRecipe::Revive { sampled_at, delay };
         } else if troll {
             let revives = (2..=TAINT_AGE).find(|_| self.rn2(TROLL_REVIVE_CHANCE) == 0);
             if let Some(delay) = revives {
@@ -333,16 +333,11 @@ impl SimulationWorld {
             .expect("a new corpse's deadline fits the world clock");
     }
 
-    /// C `rider_revival_time(body, retry)`: 1 chance in 3 each turn from the
-    /// 12th (Death's 6th; a retry's 3rd), and at the latest on the 67th.
+    /// C `rider_revival_time(body, retry)`.
     // C: mkobj.c rider_revival_time
-    fn rider_revival_time(&mut self, death: bool, retry: bool) -> i64 {
-        let minturn = match (retry, death) {
-            (true, _) => 3,
-            (false, true) => 6,
-            (false, false) => 12,
-        };
-        (minturn..67).find(|_| self.rn2(3) == 0).unwrap_or(67)
+    pub(crate) fn rider_revival_time(&mut self, body: ItemId, retry: bool) -> i64 {
+        let of = self.corpsenm(body).map(|m| self.ruleset.monsters[m].id);
+        rider_revival_time(of == Some(Some(M::DEATH)), retry, |n| self.rn2(n))
     }
 
     /// C `attach_egg_hatch_timeout(egg, when)`: the egg hatches in `when`

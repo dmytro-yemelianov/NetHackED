@@ -324,7 +324,6 @@ impl SimulationWorld {
                         Recipe::Revive { sampled_at, delay } => {
                             (sampled_at, delay, ObjectTimerKind::ReviveMonster)
                         }
-                        Recipe::UnsupportedRider => continue,
                     };
                     self.start_object_timer_at(target, kind, sampled_at.checked_add_signed(delay))?;
                 }

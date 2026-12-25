@@ -186,11 +186,17 @@ impl SimulationWorld {
         }
         let coin = self.gold_view(1);
         say(events, &Messages::you_flip(&coin, self.locale));
-        // not modelled: Underwater, "It tumbles away." (M7)
         let clumsy = self.h_or_e(Prop::Glib) || self.h_or_e(Prop::Fumbling);
         let dex = self.acurr(Attr::Dex);
-        if clumsy || (dex < 10 && self.rn2(dex as u32) == 0) {
-            say(events, Messages::coin_slips(self.locale));
+        let lost = if self.plight.uinwater {
+            Some(Messages::coin_tumbles_away(self.locale))
+        } else if clumsy || (dex < 10 && self.rn2(dex as u32) == 0) {
+            Some(Messages::coin_slips(self.locale))
+        } else {
+            None
+        };
+        if let Some(line) = lost {
+            say(events, line);
             if let Some(coin) = self.getobj_gold(Some(1)) {
                 self.dropx(coin, events);
             }

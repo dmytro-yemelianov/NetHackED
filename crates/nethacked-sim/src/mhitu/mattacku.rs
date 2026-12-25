@@ -4,7 +4,7 @@
 
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::{
-    digests, is_demon, is_orc, is_were, is_whirly, perceives, thick_skinned,
+    digests, is_demon, is_orc, is_swimmer, is_were, is_whirly, perceives, thick_skinned,
 };
 use nethacked_data::mondata::{touch_petrifies, unsolid};
 use nethacked_data::monsters::MonsterSpeciesId as Pm;
@@ -50,7 +50,9 @@ impl SimulationWorld {
         if self.deadmonster(mon) {
             return true;
         }
-        // not modelled: Underwater, a monster that cannot swim (M7)
+        if self.plight.uinwater && !self.mdat(mon).is_some_and(is_swimmer) {
+            return false;
+        }
         if self.plight.uswallow {
             if self.plight.ustuck != Some(mon) {
                 return false;

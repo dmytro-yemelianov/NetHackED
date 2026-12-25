@@ -80,12 +80,18 @@ fn literal_old_or_final_special_transitions_preserve_every_draw_and_operation() 
                 if initial == 1 {
                     trace.push((37, 0));
                 }
+                if initial == 3 {
+                    trace.extend([(3, 1), (3, 0)]);
+                }
             }
             let replacement = initial != 0 || final_kind != 0;
             if replacement && final_kind != 2 {
                 trace.extend([(1000, 0), (4, 1), (2, 1)]);
                 if final_kind == 1 {
                     trace.extend([(37, 1), (37, 1), (37, 0)]);
+                }
+                if final_kind == 3 {
+                    trace.extend([(3, 1), (3, 0)]);
                 }
             }
             let initial_recipe = match initial {
@@ -98,7 +104,10 @@ fn literal_old_or_final_special_transitions_preserve_every_draw_and_operation() 
                     delay: 2,
                 }),
                 2 => None,
-                _ => Some(Recipe::UnsupportedRider),
+                _ => Some(Recipe::Revive {
+                    sampled_at: 73,
+                    delay: 13,
+                }),
             };
             let final_recipe = if replacement {
                 match final_kind {
@@ -111,7 +120,10 @@ fn literal_old_or_final_special_transitions_preserve_every_draw_and_operation() 
                         delay: 4,
                     }),
                     2 => None,
-                    _ => Some(Recipe::UnsupportedRider),
+                    _ => Some(Recipe::Revive {
+                        sampled_at: 73,
+                        delay: 13,
+                    }),
                 }
             } else {
                 initial_recipe

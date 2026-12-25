@@ -145,8 +145,8 @@ impl SimulationWorld {
             return false;
         }
         // some additional information is always incompatible
-        // not modelled: omid, the ghost of a pet's corpse (M7)
-        if a.saved_monster_traits.is_some() || b.saved_monster_traits.is_some() {
+        let tells = |i: &ItemRecord| i.saved_monster_traits.is_some() || i.obj.omid.is_some();
+        if tells(a) || tells(b) {
             return false;
         }
         // not modelled: omailcmd and the scroll of mail's two kinds (the

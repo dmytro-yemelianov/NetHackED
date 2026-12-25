@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1823 | 405 | 11,791 | 88 | 518 |
+| done | 2228 | 1823 | 405 | 11,791 | 83 | 518 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
 | M7 | 990 | 884 | 106 | 2,713 | 107 | 258 |
 | M8 | 262 | 61 | 201 | 8,741 | 19 | 47 |
 | ui | 1185 | 195 | 990 | 28,823 | 15 | 84 |
-| **all** | 5075 | 3351 | 1724 | 52,705 | 230 | 994 |
+| **all** | 5075 | 3351 | 1724 | 52,705 | 225 | 994 |
 
 ## The plan's tree (M7c)
 
@@ -325,7 +325,7 @@ Silent calls are in italics.
 | do.c `goto_level` | *`assign_level`*, *`ledger_no`*, `ok_to_quest` |
 | do.c `hellish_smoke_mesg` | *`olfaction`* |
 | do.c `revive_corpse` | *`get_obj_location`*, *`t_at`* |
-| do.c `revive_mon` | *`get_obj_location`*, `Monnam`, `rider_revival_time`, `rloc` |
+| do.c `revive_mon` | *`get_obj_location`* |
 | do.c `schedule_goto` | *`assign_level`* |
 | do.c `u_stuck_cannot_go` | *`dmgtype_fromattack`*, *`sticks`* |
 | do_name.c `distant_monnam` | *`on_level`* |
@@ -553,8 +553,8 @@ Silent calls are in italics.
 | mon.c `make_corpse` | *`dmgtype`*, *`free_mgivenname`* |
 | mon.c `mcalcdistress` | *`iter_mons`* |
 | mon.c `meatbox` | *`isok`*, `obj_extract_self` |
-| mon.c `meatcorpse` | *`nxtobj`*, *`sobj_at`*, `revive_corpse` |
-| mon.c `meatobj` | `obj_extract_self`, `revive_corpse` |
+| mon.c `meatcorpse` | *`nxtobj`*, *`sobj_at`* |
+| mon.c `meatobj` | `obj_extract_self` |
 | mon.c `mfndpos` | *`In_hell`*, *`In_mines`*, *`on_level`* |
 | mon.c `minliquid_core` | *`on_level`* |
 | mon.c `mm_2way_aggression` | *`on_level`* |

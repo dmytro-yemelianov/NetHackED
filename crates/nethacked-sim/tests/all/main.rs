@@ -154,6 +154,7 @@ mod m7b_y2_detect_tests;
 mod m7b_y2_invoke_tests;
 mod m7b_y2_rest_tests;
 mod m7b_y3_tests;
+mod m7c_y3_tests;
 mod makemon_tests;
 mod map_object_tests;
 mod mattackm_tests;

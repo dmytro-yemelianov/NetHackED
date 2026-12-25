@@ -126,8 +126,7 @@ impl SimulationWorld {
         };
         let what = if self.blind() && !self.arena.items[obj].obj.dknown {
             None
-        } else if self.is_pool(at) {
-            // not modelled: Underwater, which names the object (M7)
+        } else if self.is_pool(at) && !self.plight.uinwater {
             Some(None)
         } else {
             Some(Some(self.doname_drawn(obj)))
