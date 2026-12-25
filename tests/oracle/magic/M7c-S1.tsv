@@ -2,11 +2,11 @@ s1-antimagic	differs Draw	0
 s1-arrow	differs Draw	0
 s1-beartrap	differs Draw	0
 s1-dart	differs Draw	0
-s1-dismount	unplayed command 0: key "#" ["ext ride"] has no action in replay_turns
-s1-dismount-crowded	unplayed command 0: key "#" ["ext ride"] has no action in replay_turns
-s1-dismount-cursed	unplayed command 0: key "#" ["ext ride"] has no action in replay_turns
-s1-dismount-hallu	unplayed command 0: key "#" ["ext ride"] has no action in replay_turns
-s1-dismount-nowhere	unplayed command 0: key "#" ["ext ride"] has no action in replay_turns
+s1-dismount	stub doride	0
+s1-dismount-crowded	stub doride	0
+s1-dismount-cursed	stub doride	0
+s1-dismount-hallu	stub doride	0
+s1-dismount-nowhere	stub doride	0
 s1-engulf	differs Draw	3
 s1-fall	differs Draw	0
 s1-fire	differs Draw	0
@@ -14,7 +14,7 @@ s1-hole	whole	2
 s1-joust-breaks	differs Draw	1
 s1-joust-jousts	differs Draw	1
 s1-joust-small	differs Draw	1
-s1-joust-unhorsed	differs Message	1
+s1-joust-unhorsed	whole	5
 s1-joust-unskilled	differs Draw	1
 s1-kick	differs Draw	0
 s1-kick-frozen	differs Draw	0
@@ -40,30 +40,30 @@ s1-loot-refuse	differs Message	0
 s1-loot-take	differs Draw	0
 s1-magic-trap	differs Draw	0
 s1-monsters-strike	differs Draw	1
-s1-mount-asleep	unplayed command 0: key "#" ["ext ride", "yn l"] has no action in replay_turns
-s1-mount-bare	unplayed command 0: key "#" ["ext ride", "yn l"] has no action in replay_turns
-s1-mount-blind	unplayed command 0: key "#" ["ext ride", "yn l"] has no action in replay_turns
-s1-mount-cancel	unplayed command 0: key "#" ["ext ride", "yn \u{1b}"] has no action in replay_turns
-s1-mount-confused	unplayed command 0: key "#" ["ext ride", "yn l"] has no action in replay_turns
-s1-mount-dragon	unplayed command 0: key "#" ["ext ride", "yn l"] has no action in replay_turns
-s1-mount-form	unplayed command 0: key "#" ["ext ride", "yn l"] has no action in replay_turns
-s1-mount-form-big	unplayed command 0: key "#" ["ext ride", "yn l"] has no action in replay_turns
-s1-mount-glib	unplayed command 0: key "#" ["ext ride", "yn l"] has no action in replay_turns
-s1-mount-hallu	unplayed command 0: key "#" ["ext ride", "yn l"] has no action in replay_turns
-s1-mount-knight	unplayed command 0: key "#" ["ext ride", "yn l"] has no action in replay_turns
-s1-mount-levitating	unplayed command 1: key "#" ["ext ride", "yn l"] has no action in replay_turns
-s1-mount-load	unplayed command 0: key "#" ["ext ride", "yn l"] has no action in replay_turns
-s1-mount-long-worm	unplayed command 0: key "#" ["ext ride", "yn l"] has no action in replay_turns
-s1-mount-mtrapped	unplayed command 0: key "#" ["ext ride", "yn l"] has no action in replay_turns
-s1-mount-nobody	unplayed command 0: key "#" ["ext ride", "yn l"] has no action in replay_turns
-s1-mount-punished	unplayed command 0: key "#" ["ext ride", "yn l"] has no action in replay_turns
-s1-mount-rusty	unplayed command 7: key "#" ["ext ride", "yn l"] has no action in replay_turns
-s1-mount-slip	unplayed command 0: key "#" ["ext ride", "yn l"] has no action in replay_turns
-s1-mount-success	unplayed command 0: key "#" ["ext ride", "yn l"] has no action in replay_turns
-s1-mount-trapped	unplayed command 0: key "#" ["ext ride", "yn l"] has no action in replay_turns
-s1-mount-wizard-force	unplayed command 0: key "#" ["ext ride", "yn l", "yn y"] has no action in replay_turns
-s1-mount-wizard-legs	unplayed command 0: key "#" ["ext ride", "yn l", "yn y", "yn y"] has no action in replay_turns
-s1-mount-wounded	unplayed command 0: key "#" ["ext ride", "yn l"] has no action in replay_turns
+s1-mount-asleep	stub doride	0
+s1-mount-bare	stub doride	0
+s1-mount-blind	stub doride	0
+s1-mount-cancel	whole	1
+s1-mount-confused	stub doride	0
+s1-mount-dragon	stub doride	0
+s1-mount-form	stub doride	0
+s1-mount-form-big	stub doride	0
+s1-mount-glib	stub doride	0
+s1-mount-hallu	stub doride	0
+s1-mount-knight	stub doride	0
+s1-mount-levitating	stub doride	1
+s1-mount-load	stub doride	0
+s1-mount-long-worm	stub doride	0
+s1-mount-mtrapped	stub doride	0
+s1-mount-nobody	stub doride	0
+s1-mount-punished	stub doride	0
+s1-mount-rusty	stub doride	7
+s1-mount-slip	stub doride	0
+s1-mount-success	stub doride	0
+s1-mount-trapped	stub doride	0
+s1-mount-wizard-force	stub doride	0
+s1-mount-wizard-legs	stub doride	0
+s1-mount-wounded	stub doride	0
 s1-nymph	differs Draw	2
 s1-pit	differs Draw	0
 s1-pit-dismount	differs Draw	0
@@ -73,27 +73,27 @@ s1-poly-hero-human	whole	1
 s1-rock	differs Draw	0
 s1-rolling-boulder	differs Draw	0
 s1-rust	differs Draw	0
-s1-saddle-already	differs Draw	0
-s1-saddle-asleep	differs Draw	0
-s1-saddle-basic	differs Draw	0
-s1-saddle-cancel	differs Message	0
-s1-saddle-cockatrice	differs Draw	0
-s1-saddle-confused	differs Draw	0
-s1-saddle-cursed	differs Draw	0
-s1-saddle-demon	differs Draw	0
-s1-saddle-expert	differs Draw	0
-s1-saddle-fail	differs Draw	0
-s1-saddle-knight	differs Draw	0
-s1-saddle-nobody	differs Draw	0
-s1-saddle-pony	differs Draw	0
-s1-saddle-self	differs Message	0
-s1-saddle-unsaddleable	differs Draw	0
-s1-saddle-wild	differs Draw	0
+s1-saddle-already	stub use_saddle	0
+s1-saddle-asleep	stub use_saddle	0
+s1-saddle-basic	stub use_saddle	0
+s1-saddle-cancel	stub use_saddle	0
+s1-saddle-cockatrice	stub use_saddle	0
+s1-saddle-confused	stub use_saddle	0
+s1-saddle-cursed	stub use_saddle	0
+s1-saddle-demon	stub use_saddle	0
+s1-saddle-expert	stub use_saddle	0
+s1-saddle-fail	stub use_saddle	0
+s1-saddle-knight	stub use_saddle	0
+s1-saddle-nobody	stub use_saddle	0
+s1-saddle-pony	stub use_saddle	0
+s1-saddle-self	stub use_saddle	0
+s1-saddle-unsaddleable	stub use_saddle	0
+s1-saddle-wild	stub use_saddle	0
 s1-sleepgas	differs Draw	0
 s1-squeaky	differs Draw	0
 s1-stairs	whole	1
 s1-statue	differs Draw	0
-s1-stealth	unplayed command 1: key "#" ["ext ride", "yn l"] has no action in replay_turns
+s1-stealth	stub doride	1
 s1-steed-dies	differs Draw	2
 s1-teleds-scroll	differs Draw	0
 s1-teleport	differs Draw	0

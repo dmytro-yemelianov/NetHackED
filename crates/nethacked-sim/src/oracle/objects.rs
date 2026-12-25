@@ -229,6 +229,8 @@ fn spawn_object(
             || FLAGS.iter().any(|f| known(f.0))
             || key == "oartifact"
             || key == "timers"
+            // `#define leashmon corpsenm` (obj.h): the kit writes it twice
+            || key == "leashmon"
             || SKIPPED_OBJ_FIELDS.contains(&key.as_str());
         assert!(ok, "unknown object field {key}");
         if SKIPPED_OBJ_FIELDS.contains(&key.as_str()) {
@@ -466,6 +468,7 @@ fn compare_object(got: &Value, want: &Value, path: &str) -> Vec<String> {
     let timers = w.contains_key("timers");
     keys.retain(|k| !SKIPPED_OBJ_FIELDS.contains(&k.as_str()) && k.as_str() != "contents");
     keys.retain(|k| timers || k.as_str() != "timers");
+    keys.retain(|k| k.as_str() != "leashmon"); // `corpsenm`
     for k in keys {
         let skip = k.as_str() == "corpsenm" && !has_species(kind) && !has_leashmon(kind);
         let none = |o: &Map<String, Value>| match o.get(k) {

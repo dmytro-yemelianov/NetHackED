@@ -109,6 +109,8 @@ fn extended_magic(answers: &[&str], world: &SimulationWorld) -> Option<Command> 
         "ext jump" => Command::Act(ActionAst::Jump),
         "ext polyself" => Command::Polyself,
         "ext monster" => Command::Act(ActionAst::Monster),
+        "ext ride" => ridden(answers),
+        "ext rub" => Command::Act(ActionAst::Rub(index_of(answers.get(1), world)?)),
         "ext wizcast" => wizcast(answers, world),
         "ext offer" => return offered(answers, world),
         "ext dip" => return dipped(answers, world),
@@ -117,6 +119,19 @@ fn extended_magic(answers: &[&str], world: &SimulationWorld) -> Option<Command> 
         "ext genocided" => Command::Act(ActionAst::ListGenocided),
         _ => return None,
     })
+}
+
+/// `#ride`: towards the direction C read, or off the steed when it asked
+/// for none. A further `yn` answers the debug mode's questions.
+// C: steed.c doride
+fn ridden(answers: &[&str]) -> Command {
+    let Some(key) = answers.iter().find_map(|a| a.strip_prefix("yn ")) else {
+        return Command::Act(ActionAst::Ride(None));
+    };
+    match zap_direction(key) {
+        Some(dir) => Command::Act(ActionAst::Ride(Some(dir))),
+        None => Command::Inventory, // the direction was refused: nothing is asked
+    }
 }
 
 /// `#offer`: of what lies here, or of a carried object.

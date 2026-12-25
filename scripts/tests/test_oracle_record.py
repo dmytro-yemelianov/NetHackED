@@ -68,6 +68,17 @@ class SameGameTwice(unittest.TestCase):
         self.assertEqual(outs[0], outs[1])
 
 
+class FlagTests(unittest.TestCase):
+    def test_a_bare_switch_of_the_driver_is_on(self):
+        # M7c O2: `@forms` without a value read as "", so no scene told its fields
+        with tempfile.TemporaryDirectory() as d:
+            script = Path(d) / "s.script"
+            for key in ("magic", "forms", "endgame", "nowizard"):
+                script.write_text(f"@{key}\n")
+                meta, _ = record.expand("s", script)
+                self.assertTrue(meta[key], key)
+
+
 class SubjectTests(unittest.TestCase):
     """GR29-12: the header's words are not the trace's subject."""
 

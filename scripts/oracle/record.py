@@ -126,7 +126,7 @@ def expand(name, path):
         if line.startswith("@"):
             key, _, value = line[1:].partition(" ")
             meta[key] = value.strip() or ("1" if key in ("state", "turns", "plainlevel", "nowizard", "reseed",
-                                                      "levels", "nodebug", "endgame", "magic") else "")
+                                                      "levels", "nodebug", "endgame", "magic", "forms") else "")
         else:
             items += expand_line(meta["lua"] or name, line)
     return meta, items

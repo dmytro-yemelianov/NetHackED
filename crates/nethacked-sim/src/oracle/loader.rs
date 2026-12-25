@@ -293,6 +293,7 @@ impl Loader {
                 self.skip("hero", "usteed (no such monster)");
             }
         }
+        super::hero_forms::bind(&mut self.world, &self.hero);
         self.set_residents();
     }
 

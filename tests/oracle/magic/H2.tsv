@@ -42,7 +42,7 @@ h2-hide-mimic	stub domonability	0
 h2-hide-mimic-twice	stub domonability	0
 h2-hide-piercer	stub domonability	0
 h2-hide-spin	stub domonability	0
-h2-hide-spin-quit	stub domonability	0
+h2-hide-spin-quit	whole	1
 h2-hide-spin-web	stub domonability	0
 h2-hide-trapper	stub domonability	0
 h2-hide-under	stub domonability	0
@@ -62,7 +62,7 @@ h2-remove-none	stub domonability	0
 h2-shriek	stub domonability	0
 h2-spit-acid	stub domonability	0
 h2-spit-blind	stub domonability	0
-h2-spit-cancel	stub domonability	0
+h2-spit-cancel	whole	1
 h2-spit-drst	stub domonability	0
 h2-spit-self	stub domonability	0
 h2-spit-up	stub domonability	0

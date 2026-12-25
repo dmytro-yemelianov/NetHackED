@@ -118,6 +118,12 @@ def compared_hero(root):
         lists = re.search(r"LISTS: \[&str; \d+\] = \[([^\]]*)\]", magic)
         held |= set(re.findall(r'"(\w+)"', lists.group(1))) if lists else set()
         held |= set(re.findall(r'const ADVANCED: &str = "(\w+)"', magic))
+    # M7c: the numbers of NUMS5 and the object TRAPINFO of hero_forms.rs
+    forms = root / ORACLE / "hero_forms.rs"
+    if forms.exists():
+        forms = forms.read_text()
+        nums |= set(re.findall(r'\(\s*"(\w+)",', block(forms, "NUMS5")))
+        held |= set(re.findall(r'const TRAPINFO: &str = "(\w+)"', forms))
     return (nums - skip_loop) | held | {"track", "pack"}, skip_loop
 
 
