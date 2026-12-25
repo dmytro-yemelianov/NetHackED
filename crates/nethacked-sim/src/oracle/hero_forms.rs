@@ -2,7 +2,8 @@
 //! and tools read (scripts/oracle/orcforms.h `orc_hero_forms`, `@forms`). A
 //! trace without them is read as before.
 
-use nethacked_types::{ActorId, ItemId};
+use super::hero_state::m_id_of;
+use nethacked_types::ItemId;
 use serde_json::{json, Value};
 
 use super::loader::mon_by_id;
@@ -32,7 +33,7 @@ pub(super) const NUMS5: [(&str, Get, Set); 8] = [
     // after the line is bound by `bind`
     (
         "hitmon",
-        |w| mid_of(w, w.marks.polearm_hitmon),
+        |w| m_id_of(w, w.marks.polearm_hitmon),
         |w, v| w.marks.polearm_hitmon = mon_by_id(w, v as u32),
     ),
     (
@@ -56,11 +57,6 @@ pub(super) const NUMS5: [(&str, Get, Set); 8] = [
         |w, v| w.marks.bc_restriction = v as i32,
     ),
 ];
-
-fn mid_of(w: &SimulationWorld, who: Option<ActorId>) -> i64 {
-    who.and_then(|id| w.arena.actors.get(id))
-        .map_or(0, |a| i64::from(a.mon.m_id))
-}
 
 fn item_of(w: &SimulationWorld, o_id: i64) -> Option<ItemId> {
     let mut items = w.arena.items.iter();

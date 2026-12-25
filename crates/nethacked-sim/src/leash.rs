@@ -9,6 +9,7 @@ use nethacked_data::{MonsterDef, MonsterSpeciesId as M};
 use nethacked_i18n::{monnam, LeashLine, LeashedTo, Messages, NoLeash};
 use nethacked_types::Coord;
 
+use crate::engulf::um_dist;
 use crate::events::GameEvent;
 use crate::mdeath::XKILL_NOMSG;
 use crate::mtravel::RLOC_NOMSG;
@@ -291,13 +292,6 @@ impl SimulationWorld {
             .is_some_and(|steed| self.mon_has_amulet(steed))
     }
 
-    /// C `um_dist(x, y, n)`: `at` is more than `n` squares from the hero.
-    // C: apply.c um_dist
-    fn um_dist(&self, at: Coord, n: usize) -> bool {
-        let u = self.hero_coord();
-        u.x.abs_diff(at.x) > n || u.y.abs_diff(at.y) > n
-    }
-
     /// C `check_leash(x, y)`: she has moved from `from` and pulls at the
     /// leashes of the pets she went away from.
     // C: apply.c check_leash
@@ -315,12 +309,13 @@ impl SimulationWorld {
                 continue;
             };
             let at = self.arena.actors[mtmp].coord;
-            if dist2(self.hero_coord(), at) <= dist2(from, at) || !self.um_dist(at, 3) {
+            if dist2(self.hero_coord(), at) <= dist2(from, at) || !um_dist(self.hero_coord(), at, 3)
+            {
                 continue; // still close enough
             }
             if cursed && !self.mdat(mtmp).is_some_and(breathless) {
                 self.leash_chokes(mtmp, events);
-            } else if self.um_dist(at, 5) {
+            } else if um_dist(self.hero_coord(), at, 5) {
                 let who = monnam::monnam_cap(&self.monster_view(mtmp), self.locale);
                 self.leash_says(LeashLine::SnapsLoose(&who), events);
                 self.m_unleash(mtmp, false, events);
@@ -347,7 +342,7 @@ impl SimulationWorld {
     // C: part of check_leash (apply.c)
     fn leash_chokes(&mut self, mtmp: ActorId, events: &mut Vec<GameEvent>) {
         let at = self.arena.actors[mtmp].coord;
-        let far = self.um_dist(at, 5);
+        let far = um_dist(self.hero_coord(), at, 5);
         if !far {
             let dmg = self.rnd(2);
             let m = &mut self.arena.actors[mtmp];
