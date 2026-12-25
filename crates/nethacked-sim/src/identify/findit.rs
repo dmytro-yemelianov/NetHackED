@@ -68,12 +68,14 @@ impl SimulationWorld {
             Tile::SecretDoor { .. } => {
                 self.cvt_sdoor_to_door(at);
                 self.recalc_block_point(at);
+                self.remember_found(at);
                 self.foundone(at);
                 found.revealed.sdoors += 1;
             }
             Tile::SecretCorr => {
                 self.level.set_tile(at, Tile::Corr);
                 self.unblock_point(at);
+                self.remember_found(at);
                 self.foundone(at);
                 found.revealed.scorrs += 1;
             }
@@ -81,6 +83,13 @@ impl SimulationWorld {
         }
         self.find_traps_at(at, found);
         self.find_monster_at(at, found, events);
+    }
+
+    /// What she found is on her map, be she blind or not.
+    // C: display.c magic_map_background
+    fn remember_found(&mut self, at: Coord) {
+        self.magic_map_background(at);
+        self.update_lastseentyp(at.x as i32, at.y as i32);
     }
 
     /// `findone`'s traps: on the ground, of a door, of the boxes there.

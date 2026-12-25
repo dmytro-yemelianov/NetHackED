@@ -2,7 +2,7 @@
 //! `should_mulch_missile` and the thrown hit (`hmon`).
 
 use nethacked_arena::{ActorId, ActorRecord, ItemId, MApType};
-use nethacked_data::{mondata, ItemKindId as K, Material, MonsterSize, MonsterSpeciesId, RaceId};
+use nethacked_data::{mondata, ItemKindId as K, Material, MonsterSize, MonsterSpeciesId};
 use nethacked_i18n::{Inside, Messages};
 use nethacked_types::{Coord, ItemClass, Skill};
 
@@ -213,11 +213,10 @@ impl SimulationWorld {
         wobj: &WeaponObj,
         target: &Target,
     ) -> i32 {
-        let level = self
-            .arena
-            .actors
-            .get(self.player_id)
-            .map_or(1, |p| p.level as i32);
+        let level = match self.hero.upolyd() {
+            true => self.youmonst_data().map_or(0, |d| d.level as i32),
+            false => self.hero_level() as i32,
+        };
         let mut tmp = -1 + self.luck() + self.find_mac(mon) + self.progress.uhitinc + level;
         let dex = self.acurr(Attr::Dex);
         tmp += match dex {
@@ -235,7 +234,7 @@ impl SimulationWorld {
             .ruleset
             .monster_for_actor(defender)
             .is_some_and(nethacked_data::mondata::is_orc);
-        if orc && self.hero_race == RaceId::Elf {
+        if orc && self.hero_is_elf() {
             tmp += 1;
         }
         if self.engulfing_u(mon) {

@@ -130,7 +130,7 @@ impl SimulationWorld {
         }
         match trap {
             None => {}
-            Some(ttyp) if boxcnt == 0 => return self.untrap_floor(at, ttyp, events),
+            Some(ttyp) if boxcnt == 0 => return self.untrap_floor(at, ttyp, force, events),
             Some(ttyp) if is_pit(ttyp) => {
                 let stuck = self.plight.utrap != 0;
                 let line = Messages::cant_do_much_about(trapname(ttyp), stuck, loc);
@@ -140,11 +140,11 @@ impl SimulationWorld {
                 let web = ttyp == TrapType::Web;
                 let (many, name) = (boxcnt > 1, trapname(ttyp));
                 let prompt = Messages::trap_and_boxes_question(many, name, web, loc);
-                self.ask_untrap(prompt, UntrapStage::Floor { at });
+                self.ask_untrap(prompt, UntrapStage::Floor { at }, force);
                 return 1;
             }
         }
-        self.untrap_next_box(at, None, events)
+        self.untrap_next_box(at, None, force, events)
     }
 
     /// The next box after `after` where she stands, if `at` is there; one
@@ -166,6 +166,7 @@ impl SimulationWorld {
         &mut self,
         at: Coord,
         ttyp: TrapType,
+        force: bool,
         events: &mut Vec<GameEvent>,
     ) -> i32 {
         let (loc, here) = (self.locale, at == self.hero_coord());
@@ -186,7 +187,7 @@ impl SimulationWorld {
         let line = match (ttyp, mtmp) {
             (TrapType::BearTrap | TrapType::Web, _) => return self.disarm_holdingtrap(at, events),
             (TrapType::Landmine, _) => return self.disarm_landmine(at, events),
-            (TrapType::SqueakyBoard, _) => return self.ask_board_tool(at),
+            (TrapType::SqueakyBoard, _) => return self.ask_board_tool(at, force),
             (TrapType::Dart, _) => return self.disarm_shooting_trap(at, K::DART, events),
             (TrapType::Arrow, _) => return self.disarm_shooting_trap(at, K::ARROW, events),
             (ttyp, _) if !is_pit(ttyp) => Messages::cannot_disable_trap(here, loc),
@@ -200,9 +201,9 @@ impl SimulationWorld {
 
     /// `disarm_squeaky_board`'s getobj: what will she untrap it with?
     // C: trap.c disarm_squeaky_board
-    fn ask_board_tool(&mut self, at: Coord) -> i32 {
+    fn ask_board_tool(&mut self, at: Coord, force: bool) -> i32 {
         let prompt = self.getobj_question(&UNSQUEAK);
-        self.ask_untrap(prompt, UntrapStage::Tool { at });
+        self.ask_untrap(prompt, UntrapStage::Tool { at }, force);
         1
     }
 
@@ -214,6 +215,7 @@ impl SimulationWorld {
         &mut self,
         at: Coord,
         after: Option<ItemId>,
+        force: bool,
         events: &mut Vec<GameEvent>,
     ) -> i32 {
         let loc = self.locale;
@@ -226,7 +228,7 @@ impl SimulationWorld {
             let (prefix, suffix, last_r) = Messages::untrap_box_question(known, loc);
             let simple = Some(&objnam::ansimpleoname as _);
             let prompt = self.safe_qbuf_observe(prefix, suffix, b, func, simple, last_r);
-            self.ask_untrap(prompt, UntrapStage::Box { b, at });
+            self.ask_untrap(prompt, UntrapStage::Box { b, at }, force);
             return 1;
         }
         if after.is_some() {
@@ -235,7 +237,6 @@ impl SimulationWorld {
         if self.stumble_on_door_mimic(at, events) {
             return 1;
         }
-        let force = self.untrap_force(false);
         self.untrap_door(at, force, events)
     }
 
@@ -291,12 +292,12 @@ impl SimulationWorld {
         );
         self.exercise(Attr::Wis, true, events);
         let prompt = Messages::disarm_it_question(loc).to_string();
-        self.ask_untrap(prompt, UntrapStage::Door { at });
+        self.ask_untrap(prompt, UntrapStage::Door { at }, force);
     }
 
     /// `untrap`: she takes the trap of the door at `at` apart, or tries.
     // C: trap.c untrap
-    pub(crate) fn disarm_door(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
+    pub(crate) fn disarm_door(&mut self, at: Coord, force: bool, events: &mut Vec<GameEvent>) {
         let loc = self.locale;
         let Tile::Door {
             state,
@@ -309,7 +310,7 @@ impl SimulationWorld {
         let level = self.hero_level() as i32;
         let skill = if self.role_is(RoleId::Rogue) { 3 } else { 1 };
         self.exercise(Attr::Dex, true, events);
-        let slips = self.untrap_slips(self.untrap_force(false), 15 + level * skill);
+        let slips = self.untrap_slips(force, 15 + level * skill);
         let left = match slips {
             true => DoorState::NoDoor,
             false => state,

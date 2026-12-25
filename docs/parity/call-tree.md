@@ -13,14 +13,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | done | 2228 | 1796 | 432 | 13,360 | 103 | 528 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 818 | 172 | 6,666 | 102 | 231 |
+| M7 | 990 | 818 | 172 | 6,666 | 102 | 230 |
 | M8 | 262 | 55 | 207 | 9,129 | 19 | 42 |
 | ui | 1185 | 195 | 990 | 28,823 | 17 | 85 |
-| **all** | 5075 | 3252 | 1823 | 58,615 | 242 | 973 |
+| **all** | 5075 | 3252 | 1823 | 58,615 | 242 | 972 |
 
 ## The plan's tree (M7b)
 
-267 functions on the cards' **Ports** lines, 248 ported; 94 calls their Rust does not make and no marker excuses (15 observable, the rest silent; silent ones in italics); 23 unported functions they reach (1,090 C lines), 0 of them without an owner.
+267 functions on the cards' **Ports** lines, 248 ported; 93 calls their Rust does not make and no marker excuses (15 observable, the rest silent; silent ones in italics); 23 unported functions they reach (1,090 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -51,14 +51,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### A2
 
-22 ports, 22 ported, 8 missing calls, 3 unported functions reached.
+22 ports, 22 ported, 7 missing calls, 3 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | artifact.c `arti_invoke_cost_pw` | *`get_artifact`* |
 | artifact.c `doinvoke` | *`invoke_ok` (callback)* |
 | artifact.c `finesse_ahriman` | *`get_artifact`* |
-| artifact.c `invoke_banish` | *`isok`*, *`ledger_no`* |
+| artifact.c `invoke_banish` | *`isok`* |
 | artifact.c `invoke_charge_obj` | *`charge_ok` (callback)* |
 | artifact.c `invoke_storm_spell` | *`get_artifact`* |
 | makemon.c `summon_furies` | *`mk_gen_ok`* |
@@ -271,7 +271,7 @@ Silent calls are in italics.
 | artifact.c `finesse_ahriman` | *`get_artifact`* |
 | artifact.c `has_magic_key` | *`nxtobj`* |
 | artifact.c `init_artifacts` | *`hack_artifacts`* |
-| artifact.c `invoke_banish` | *`isok`*, *`ledger_no`* |
+| artifact.c `invoke_banish` | *`isok`* |
 | artifact.c `invoke_charge_obj` | *`charge_ok` (callback)* |
 | artifact.c `invoke_storm_spell` | *`get_artifact`* |
 | artifact.c `is_magic_key` | *`is_art`* |

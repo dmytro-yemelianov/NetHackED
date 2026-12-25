@@ -244,7 +244,7 @@ impl SimulationWorld {
             dmgbonus += self.weapon_dam_bonus(skillwep);
             // [this assumes that `!thrown' implies wielded...]
             if hmd.train_weapon_skill {
-                let wtype = if hmd.thrown == Hmon::Thrown {
+                let wtype = if hmd.thrown != Hmon::Melee {
                     weapon_type(skillwep)
                 } else {
                     self.uwep_skill_type()

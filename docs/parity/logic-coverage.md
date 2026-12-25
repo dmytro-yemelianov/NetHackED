@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1406 | 792 |
+| all | 5081 | 1664 | 1406 | 794 |
 
 ## By area
 
@@ -18,7 +18,7 @@ Referenced is not the same as ported exactly.
 | combat | 251 | 169 | 157 | 104 |
 | hero | 229 | 90 | 76 | 29 |
 | interface | 1616 | 233 | 82 | 44 |
-| items | 1303 | 541 | 489 | 238 |
+| items | 1303 | 541 | 489 | 240 |
 | levelgen | 572 | 125 | 115 | 38 |
 | monsters | 462 | 184 | 177 | 138 |
 | world | 648 | 322 | 310 | 201 |
@@ -30,7 +30,7 @@ Referenced is not the same as ported exactly.
 | allmain.c | interface | 16 | 9 | 9 | 7 |
 | alloc.c | interface | 12 | 0 | 0 | 0 |
 | apply.c | items | 76 | 43 | 21 | 11 |
-| artifact.c | items | 76 | 23 | 23 | 4 |
+| artifact.c | items | 76 | 23 | 23 | 6 |
 | attrib.c | hero | 34 | 13 | 12 | 11 |
 | ball.c | world | 17 | 7 | 7 | 0 |
 | bones.c | levelgen | 16 | 6 | 2 | 1 |

@@ -124,8 +124,7 @@ impl SimulationWorld {
                     say(events, Messages::never_mind(self.locale));
                     self.scheduler.turn as i64
                 };
-                self.set_invoke_age(obj, age);
-                self.command_time(!untrap);
+                self.set_invoke_age(obj, age); // and ECMD_CANCEL: no time
             }
         }
     }

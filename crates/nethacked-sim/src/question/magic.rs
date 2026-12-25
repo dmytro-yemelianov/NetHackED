@@ -7,7 +7,7 @@ use nethacked_core::{energy::NORMAL_SPEED, Reply};
 use nethacked_types::Coord;
 use serde::{Deserialize, Serialize};
 
-use super::{PendingQuestion, QuestionKind, QuestionRow, QuestionView};
+use super::{CallQuestion, PendingQuestion, QuestionKind, QuestionRow, QuestionView};
 use crate::engrave::Doengrave;
 use crate::events::GameEvent;
 use crate::spell::cast::Casting;
@@ -91,6 +91,8 @@ pub struct MagicQuestion {
     /// Energy the command spent before it asked.
     #[serde(default)]
     pub spent: u32,
+    /// `trycall`'s question, which waits for the end of a look about the map.
+    pub then_call: Option<CallQuestion>,
 }
 
 impl MagicAsk {
@@ -153,6 +155,7 @@ impl SimulationWorld {
             rows,
             heads: Vec::new(),
             spent: 0,
+            then_call: None,
         };
         debug_assert!(self.pending.is_none(), "a question waits already");
         self.pending = Some(PendingQuestion::Magic(q));
@@ -229,10 +232,18 @@ impl SimulationWorld {
             }
             _ => {}
         }
-        if q.spent >= NORMAL_SPEED {
-            self.scheduler.hero_act(q.spent);
-        }
+        self.magic_is_answered(q.then_call, q.spent);
         events
+    }
+
+    /// The command goes on with `trycall`'s question, and takes its time when
+    /// that is answered; else it ends here.
+    fn magic_is_answered(&mut self, then_call: Option<CallQuestion>, spent: u32) {
+        if let Some(call) = then_call {
+            self.pending = Some(PendingQuestion::Call(CallQuestion { spent, ..call }));
+        } else if spent >= NORMAL_SPEED {
+            self.scheduler.hero_act(spent);
+        }
     }
 
     /// The answer to where the hero looks with the `mirror`.

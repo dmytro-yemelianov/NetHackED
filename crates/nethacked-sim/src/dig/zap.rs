@@ -63,7 +63,8 @@ impl SimulationWorld {
             if pitdig {
                 let diridx = xytodir(dx, dy);
                 if let Some(diridx) = diridx.filter(|_| !self.conjoined_pits(sq, here, false)) {
-                    flow = self.zap_adjacent_pit(sq, diridx, events);
+                    let before = isok(sq.x as i32 - dx, sq.y as i32 - dy);
+                    flow = self.zap_adjacent_pit((before, sq), diridx, events);
                     break; // limited to the adjacent location only
                 }
             } else if !self.zap_digs_square(sq, &mut beam, events) {
@@ -111,11 +112,12 @@ impl SimulationWorld {
     }
 
     /// `zap_dig` from a pit: a pit at `at`, `diridx` of hers, opens and joins
-    /// it. The pit that a liquid may flow into.
+    /// it. The pit that a liquid may flow into: the square `before` it on the
+    /// beam's way, a joined pit or hers, when `at` is a liquid.
     // C: part of dig.c zap_dig
     fn zap_adjacent_pit(
         &mut self,
-        at: Coord,
+        (before, at): (Option<Coord>, Coord),
         diridx: usize,
         events: &mut Vec<GameEvent>,
     ) -> Option<Coord> {
@@ -138,7 +140,7 @@ impl SimulationWorld {
         }
         let tile = self.level.get_tile(at);
         if tile.is_pool() || tile.is_lava() {
-            flow = Some(here);
+            flow = before;
         }
         flow
     }

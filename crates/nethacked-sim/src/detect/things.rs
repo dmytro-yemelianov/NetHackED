@@ -232,6 +232,9 @@ impl SimulationWorld {
             for obj in chain(&self.arena.items, &ItemLocation::CarriedBy(mon)) {
                 self.observe_recursively(obj);
             }
+            if self.shows_gold(mon, None) {
+                break; // the detector is blessed, no mimic plays a part
+            }
         }
     }
 

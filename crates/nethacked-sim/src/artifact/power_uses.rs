@@ -98,6 +98,7 @@ impl SimulationWorld {
         if !took {
             self.set_invoke_age(obj, 0); // don't charge for changing their mind
         }
+        self.untrap_is_invoked(obj);
         self.command_time(took && !self.asks_to_untrap());
     }
 
@@ -261,7 +262,13 @@ impl SimulationWorld {
                 // banish to a random level in Gehennom
                 let levels = self.dungeon.dunlevs_in_dungeon(dest);
                 dest.dlevel = self.rn2(levels as u32) as i16;
-                self.migrate_mon(mtmp, branch_level(dest), MIGR_RANDOM, events);
+                // level 0 has the number of the last level of the dungeon before
+                let ledger = self.dungeon.ledger_no(dest) as i16;
+                let to = DLevel {
+                    dnum: self.ledger_to_dnum(ledger),
+                    dlevel: self.ledger_to_dlev(ledger),
+                };
+                self.migrate_mon(mtmp, branch_level(to), MIGR_RANDOM, events);
             }
         }
         if nvanished > 0 {

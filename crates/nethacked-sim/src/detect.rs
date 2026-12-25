@@ -111,11 +111,12 @@ impl SimulationWorld {
     /// The background takes the place of a map symbol in her memory; whether
     /// an object or an 'I' is there, which stays.
     // C: display.c magic_map_background
-    fn magic_map_background(&mut self, at: Coord) -> bool {
+    pub(crate) fn magic_map_background(&mut self, at: Coord) -> bool {
         let saw = self.level.last_seen.get(&at);
         let kept = saw.is_some_and(|saw| saw.object.is_some())
             || self.level.remembered_unseen.contains(&at);
-        if !kept && !matches!(self.glyph_at(at), Shown::Posed(_)) {
+        let memory = self.level.flags.hero_memory;
+        if memory && !kept && !matches!(self.glyph_at(at), Shown::Posed(_)) {
             let mut ground = self.ground_at(at);
             ground.engraving = false;
             let glyph = self.terrain_glyph(at);

@@ -17,6 +17,11 @@ use crate::world::{say, SimulationWorld};
 pub struct UntrapQuestion {
     pub prompt: String,
     pub stage: UntrapStage,
+    /// C `untrap`'s `force`, which it keeps across its questions.
+    pub force: bool,
+    /// The artifact whose power asks: she who changes her mind is not charged
+    /// for it.
+    pub invoked: Option<ItemId>,
     /// The energy of the move that asks.
     pub spent: u32,
 }
@@ -62,10 +67,12 @@ impl UntrapQuestion {
 
 impl SimulationWorld {
     /// Asks about a trap; [`Self::answer_untrap`] goes on.
-    pub(crate) fn ask_untrap(&mut self, prompt: String, stage: UntrapStage) {
+    pub(crate) fn ask_untrap(&mut self, prompt: String, stage: UntrapStage, force: bool) {
         self.pending = Some(PendingQuestion::Untrap(UntrapQuestion {
             prompt,
             stage,
+            force,
+            invoked: None,
             spent: 0,
         }));
     }
@@ -75,17 +82,26 @@ impl SimulationWorld {
         matches!(self.pending, Some(PendingQuestion::Untrap(_)))
     }
 
+    /// The question that waits, if one does, is of the invoked artifact `obj`.
+    // C: artifact.c invoke_untrap
+    pub(crate) fn untrap_is_invoked(&mut self, obj: ItemId) {
+        if let Some(PendingQuestion::Untrap(q)) = &mut self.pending {
+            q.invoked = Some(obj);
+        }
+    }
+
     /// The answer about a trap. In a pile of boxes, no goes on to the next.
-    // C: trap.c untrap, untrap_box, disarm_squeaky_board
+    // C: trap.c untrap, untrap_box, disarm_squeaky_board; artifact.c invoke_untrap
     pub(crate) fn answer_untrap(&mut self, reply: Reply) -> Vec<GameEvent> {
         let mut events = Vec::new();
         let Some(PendingQuestion::Untrap(q)) = self.pending.take() else {
             return events;
         };
+        let invoked = q.invoked;
         let took = match (q.stage.clone(), reply) {
             (UntrapStage::Tool { at }, reply) => self.answer_board_tool(at, q, reply, &mut events),
             (stage, reply @ (Reply::Yes | Reply::No | Reply::Quit)) => {
-                self.answer_untrap_ynq(stage, reply, &mut events)
+                self.answer_untrap_ynq(stage, q.force, reply, &mut events)
             }
             _ => {
                 // C yn_function waits for one of its answers
@@ -94,6 +110,11 @@ impl SimulationWorld {
                 0
             }
         };
+        match (invoked, self.asks_to_untrap()) {
+            (Some(obj), true) => self.untrap_is_invoked(obj),
+            (Some(obj), false) if took == 0 => self.set_invoke_age(obj, 0),
+            _ => {}
+        }
         if took != 0 && !self.asks_to_untrap() {
             self.scheduler.hero_act(NORMAL_SPEED);
         }
@@ -105,18 +126,18 @@ impl SimulationWorld {
     fn answer_untrap_ynq(
         &mut self,
         stage: UntrapStage,
+        force: bool,
         reply: Reply,
         events: &mut Vec<GameEvent>,
     ) -> i32 {
         let (yes, quit) = (reply == Reply::Yes, reply == Reply::Quit);
-        let force = self.untrap_force(false);
         match stage {
             UntrapStage::Floor { .. } | UntrapStage::Box { .. } if quit => 0,
             UntrapStage::Floor { at } => match self.seen_trap(at).filter(|_| yes) {
-                Some(ttyp) => self.untrap_floor(at, ttyp, events),
-                None => self.untrap_next_box(at, None, events),
+                Some(ttyp) => self.untrap_floor(at, ttyp, force, events),
+                None => self.untrap_next_box(at, None, force, events),
             },
-            UntrapStage::Box { b, at } if !yes => self.untrap_next_box(at, Some(b), events),
+            UntrapStage::Box { b, at } if !yes => self.untrap_next_box(at, Some(b), force, events),
             UntrapStage::Box { b, .. } => {
                 match self.untrap_knows_trap(b) {
                     true => self.disarm_box(b, force, events),
@@ -132,7 +153,7 @@ impl SimulationWorld {
             }
             UntrapStage::Door { at } => {
                 if yes {
-                    self.disarm_door(at, events);
+                    self.disarm_door(at, force, events);
                 }
                 1
             }
