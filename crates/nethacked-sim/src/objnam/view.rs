@@ -281,7 +281,9 @@ impl SimulationWorld {
             .map(of)
             .or_else(|| self.corpse_def(item))?;
         Some(MonView {
-            knows_egg: m.id.is_some_and(|id| self.known_eggs.contains(&id)),
+            knows_egg: m
+                .id
+                .is_some_and(|id| self.mvflags(id) & crate::mvitals::MV_KNOWS_EGG != 0),
             name: match m.id {
                 Some(id) => obj_pmname(kind, item.enchantment, id).to_string(),
                 None => m.name.clone(),

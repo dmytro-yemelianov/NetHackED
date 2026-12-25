@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1778 | 450 | 14,329 | 93 | 531 |
+| done | 2228 | 1778 | 450 | 14,329 | 95 | 531 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 606 | 384 | 15,720 | 170 | 193 |
-| M8 | 262 | 48 | 214 | 9,747 | 20 | 35 |
+| M7 | 990 | 608 | 382 | 15,346 | 180 | 201 |
+| M8 | 262 | 50 | 212 | 9,585 | 20 | 35 |
 | ui | 1185 | 192 | 993 | 28,898 | 16 | 85 |
-| **all** | 5075 | 3012 | 2063 | 69,331 | 300 | 931 |
+| **all** | 5075 | 3016 | 2059 | 68,795 | 312 | 939 |
 
 ## The plan's tree (M7b)
 
-265 functions on the cards' **Ports** lines, 18 ported; 70 calls their Rust does not make and no marker excuses (45 observable, the rest silent; silent ones in italics); 22 unported functions they reach (1,078 C lines), 0 of them without an owner.
+265 functions on the cards' **Ports** lines, 21 ported; 86 calls their Rust does not make and no marker excuses (53 observable, the rest silent; silent ones in italics); 22 unported functions they reach (1,078 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -127,11 +127,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### D2
 
-48 ports, 5 ported, 11 missing calls, 6 unported functions reached.
+48 ports, 8 ported, 27 missing calls, 6 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | potion.c `peffect_speed` | *`bcsign`* |
+| read.c `do_class_genocide` | `done`, `mongone`, `polyself`, `rehumanize`, *`num_genocides`*, *`name_to_mon`*, *`name_to_monclass`* |
+| read.c `do_genocide` | `done`, `rndmonst`, `polyself`, `rehumanize`, *`adjalign`*, *`delayed_killer`*, *`num_genocides`*, *`monster_census`*, *`name_to_mon`* |
 | read.c `seffect_enchant_armor` | `bless`, `curse`, `maybe_adjust_light`, `uncurse`, `setworn`, *`artifact_light`*, *`arti_light_radius`* |
 | read.c `seffect_enchant_weapon` | *`erosion_matters`* |
 | wield.c `chwepon` | *`is_art`*, *`restrict_name`* |
@@ -498,7 +500,7 @@ Silent calls are in italics.
 | eat.c `touchfood` | *`obj_nutrition`* |
 | end.c `container_contents` | `discover_object` |
 | end.c `delayed_killer` | *`find_delayed_killer`* |
-| end.c `disclose` | `container_contents` |
+| end.c `disclose` | `container_contents`, `show_conduct` |
 | end.c `done_in_by` | *`Mgender`*, *`the_unique_pm`*, *`zombie_maker`* |
 | end.c `done_object_cleanup` | *`accessible`*, *`isok`*, `lift_covet_and_placebc`, `place_object`, `stackobj` |
 | end.c `really_done` | *`adj_lev`*, *`carrying`*, *`dunlev`*, *`free_oname`*, *`midnight`*, *`money_cnt`*, *`night`*, *`on_level`* |
@@ -777,12 +779,15 @@ Silent calls are in italics.
 | priest.c `restpriest` | *`assign_level`* |
 | quest.c `onquest` | *`Is_special`*, *`on_level`* |
 | questpgr.c `com_pager_core` | *`convert_line`* |
+| read.c `do_class_genocide` | *`name_to_mon`*, *`name_to_monclass`*, *`num_genocides`*, `done`, `mongone`, `polyself`, `rehumanize` |
+| read.c `do_genocide` | *`adjalign`*, *`delayed_killer`*, *`monster_census`*, *`name_to_mon`*, *`num_genocides`*, `done`, `polyself`, `rehumanize`, `rndmonst` |
 | read.c `doread` | *`bcsign`*, *`is_art`*, *`simpleonames`*, `seffects`, `shk_your`, `singular`, `study_book`, `trycall` |
 | read.c `litroom` | *`on_level`* |
 | read.c `seffect_charging` | *`charge_ok` (callback)* |
 | read.c `seffect_earth` | *`on_level`* |
 | read.c `seffect_enchant_armor` | *`arti_light_radius`*, *`artifact_light`*, `bless`, `curse`, `maybe_adjust_light`, `setworn`, `uncurse` |
 | read.c `seffect_enchant_weapon` | *`erosion_matters`* |
+| read.c `seffect_genocide` | `do_class_genocide`, `do_genocide` |
 | read.c `seffect_identify` | `useup` |
 | read.c `seffect_magic_mapping` | *`on_level`* |
 | read.c `seffect_remove_curse` | *`which_armor`* |
@@ -828,6 +833,7 @@ Silent calls are in italics.
 | sit.c `dosit` | *`money_cnt`*, *`on_level`*, *`sticks`* |
 | sit.c `lay_an_egg` | *`on_level`* |
 | sit.c `take_gold` | `delobj`, `remove_worn_item` |
+| sit.c `throne_sit_effect` | `do_genocide` |
 | sounds.c `domonnoise` | *`genus`*, *`t_at`* |
 | sounds.c `dosounds` | *`on_level`* |
 | sounds.c `growl` | *`nomul`* |

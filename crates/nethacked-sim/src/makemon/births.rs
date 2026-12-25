@@ -1,6 +1,7 @@
 //! How many of a species were made (C `mvitals[].born`, `G_EXTINCT`;
 //! makemon.c `propagate`, `mbirth_limit`, `unmakemon`).
 
+use crate::mvitals::G_EXTINCT;
 use nethacked_arena::ActorId;
 use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::{mondata, MonsterSpeciesId as M};
@@ -42,17 +43,16 @@ impl SimulationWorld {
         };
         let (unique, nogen) = (mondata::unique_corpstat(def), has(def, "nogen"));
         let lim = mbirth_limit(species);
-        let born = self.births.entry(species).or_insert(0);
-        let result = *born < lim && !gone;
+        let was = self.births.get(&species).copied().unwrap_or(0);
+        let result = was < lim && !gone;
         // if it's unique, don't ever make it again
         if unique && species != M::HIGH_CLERIC {
-            self.extinct.insert(species);
+            self.add_mvflags(species, G_EXTINCT);
         }
-        if *born < 255 && tally && (!ghostly || result) {
-            *born += 1;
-        }
-        if *born >= lim && !nogen {
-            self.extinct.insert(species);
+        let born = was + u8::from(was < 255 && tally && (!ghostly || result));
+        self.births.insert(species, born);
+        if born >= lim && !nogen {
+            self.add_mvflags(species, G_EXTINCT);
         }
         result
     }
@@ -69,7 +69,7 @@ impl SimulationWorld {
                 *born -= 1;
             }
             if unique {
-                self.extinct.remove(&species);
+                self.clear_mvflags(species, G_EXTINCT);
             }
         }
         self.arena.actors[mon].hp = 0;

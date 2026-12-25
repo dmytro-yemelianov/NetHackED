@@ -5,10 +5,10 @@
 //! `None` is C's `NON_PM`. A corpse keeps it in `corpse_species`, every other
 //! object in `obj.corpsenm`.
 
+use crate::mvitals::{G_EXTINCT, G_GENOD, G_NOCORPSE};
 use std::sync::Arc;
 
 use nethacked_arena::{CorpseSpecies, ItemId, ItemRecord};
-use nethacked_core::genocide::is_genocided;
 use nethacked_data::corpses::{undead_to_corpse, CorpseTimeoutRecipe, CorpseTimerOperation};
 use nethacked_data::mondata::vegetarian;
 use nethacked_data::monsters::CorpseTimeoutPolicy;
@@ -137,20 +137,17 @@ impl SimulationWorld {
     /// C `mvitals[m].mvflags & G_NOCORPSE`: the species' own flag (allmain.c
     /// copies it in) or a genocide, which sets it.
     pub(crate) fn mv_no_corpse(&self, m: Mndx) -> bool {
-        self.no_corpse(m) || self.is_genod(m)
+        self.no_corpse(m) || self.mv_has(m, G_NOCORPSE)
     }
 
     /// C `mvitals[m].mvflags & G_GONE`: genocided or extinct.
     pub(crate) fn is_gone(&self, m: Mndx) -> bool {
-        let id = self.ruleset.monsters[m].id;
-        self.is_genod(m) || id.is_some_and(|i| self.extinct.contains(&i))
+        self.mv_has(m, G_GENOD | G_EXTINCT)
     }
 
     /// C `mvitals[m].mvflags & G_GENOD`.
     pub(crate) fn is_genod(&self, m: Mndx) -> bool {
-        let d = &self.ruleset.monsters[m];
-        // the registry keeps names in lower case
-        is_genocided(&self.genocide_registry, &d.name.to_lowercase(), d.glyph)
+        self.mv_has(m, G_GENOD)
     }
 
     /// C `verysmall(&mons[m])`.

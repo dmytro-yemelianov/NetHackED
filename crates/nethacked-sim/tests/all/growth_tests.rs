@@ -134,9 +134,7 @@ fn a_pet_grows_one_level_at_a_time() {
 fn a_genocided_adult_kills_the_young_one() {
     let mut w = hero();
     let kitten = pet(&mut w, "kitten");
-    w.genocide_registry
-        .genocided_species
-        .insert("housecat".into());
+    w.genocide(nethacked_data::MonsterSpeciesId::HOUSECAT);
     let mut last = Some(0);
     let lines = said(&mut w, |w, ev| {
         for _ in 0..40 {
@@ -164,7 +162,7 @@ fn a_young_one_dead_of_a_genocided_adult_leaves_no_corpse() {
     let mut w = hero();
     let pony = pet(&mut w, "pony");
     let at = w.arena.actors[pony].coord;
-    w.genocide_registry.genocided_species.insert("horse".into());
+    w.genocide(nethacked_data::MonsterSpeciesId::HORSE);
     said(&mut w, |w, ev| while w.grow_up(pony, None, ev).is_some() {});
     assert_eq!(w.arena.actors[pony].hp, 0);
     assert_eq!(w.arena.items_at_floor(at), Vec::new(), "no horse corpse");

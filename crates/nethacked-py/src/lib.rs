@@ -253,7 +253,7 @@ impl NetHackEDEnv {
         conducts.set_item("vegetarian", c.vegetarian())?;
         conducts.set_item("atheist", c.atheist())?;
         conducts.set_item("illiterate", c.illiterate())?;
-        conducts.set_item("genocideless", c.genocideless())?;
+        conducts.set_item("genocideless", self.session.world().genocideless())?;
         conducts.set_item("polypileless", c.polypileless())?;
         conducts.set_item("wishless", c.wishless())?;
         Ok(conducts)
@@ -347,7 +347,7 @@ impl NetHackEDEnv {
         conducts_dict.set_item("vegetarian", world.conducts.vegetarian())?;
         conducts_dict.set_item("atheist", world.conducts.atheist())?;
         conducts_dict.set_item("illiterate", world.conducts.illiterate())?;
-        conducts_dict.set_item("genocideless", world.conducts.genocideless())?;
+        conducts_dict.set_item("genocideless", world.genocideless())?;
         conducts_dict.set_item("polypileless", world.conducts.polypileless())?;
         conducts_dict.set_item("wishless", world.conducts.wishless())?;
         obs_dict.set_item("conducts", conducts_dict)?;

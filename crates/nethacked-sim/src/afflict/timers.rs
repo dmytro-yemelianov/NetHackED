@@ -190,9 +190,11 @@ impl SimulationWorld {
         // temporarily ungenocide if necessary; the form's light needs no
         // bookkeeping here
         let genocided = self.is_genod(slime);
-        let kept = std::mem::take(&mut self.genocide_registry);
+        let green = nethacked_data::MonsterSpeciesId::GREEN_SLIME;
+        let kept = self.mvflags(green) & crate::mvitals::G_GENOD;
+        self.clear_mvflags(green, kept);
         self.polymon(slime as i32, events);
-        self.genocide_registry = kept;
+        self.add_mvflags(green, kept);
         events.extend(self.end_game(EndHow::TurnedSlime, killer));
         if genocided && self.ending.game.is_none() {
             // life-saved; even so, hero still has turned into green slime

@@ -160,11 +160,10 @@ fn uncursed_genocide_hits_bestiary_goblins() {
     let idx = genocide_scroll(&mut sim, Buc::Uncursed);
     sim.step_player_action(ActionAst::Read(idx));
     assert!(!sim.arena.actors.contains_key(gob));
-    assert!(nethacked_core::genocide::is_genocided(
-        &sim.genocide_registry,
-        "goblin",
-        'o'
-    ));
+    assert!(
+        sim.mvflags(nethacked_data::MonsterSpeciesId::GOBLIN) & nethacked_sim::mvitals::G_GENOD
+            != 0
+    );
 }
 
 #[test]

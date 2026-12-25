@@ -201,13 +201,7 @@ pub(crate) fn vanquished_page(w: &SimulationWorld) -> Vec<String> {
 
 /// The genocided species, as C lists them (`num_gone`, then by level).
 pub(crate) fn genocided(w: &SimulationWorld) -> Vec<String> {
-    let mut list: Vec<(String, u32)> = w
-        .genocide_registry
-        .genocided_species
-        .iter()
-        .map(|n| (n.clone(), 0))
-        .collect();
-    list.sort_by_key(|(name, _)| w.ruleset.monster(name).and_then(|d| d.id));
+    let mut list: Vec<(String, u32)> = w.genocided_names().into_iter().map(|n| (n, 0)).collect();
     by_level(w, &mut list);
     list.into_iter().map(|(name, _)| name).collect()
 }
@@ -244,7 +238,7 @@ pub(crate) fn conduct_page(w: &SimulationWorld) -> Vec<String> {
         (c.illiterate(), "illiterate"),
     ];
     out.extend(kept.iter().filter(|(k, _)| *k).map(|(_, key)| line(key)));
-    let genocides = w.genocide_registry.genocided_species.len();
+    let genocides = w.num_genocides();
     if genocides == 0 {
         out.push(line("genocideless"));
     } else {

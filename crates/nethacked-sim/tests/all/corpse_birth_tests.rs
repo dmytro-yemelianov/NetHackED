@@ -313,10 +313,7 @@ fn public_generic_wish_uses_gameplay_clock_hero_geography_and_zero_final_gender(
 #[test]
 fn public_wish_passes_actual_genocide_registry_to_initial_selection() {
     let mut world = world(423);
-    world
-        .genocide_registry
-        .genocided_species
-        .insert("jackal".into());
+    world.genocide(nethacked_data::MonsterSpeciesId::JACKAL);
     let wand = world
         .ruleset
         .create_item_record_by_id(

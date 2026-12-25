@@ -485,7 +485,7 @@ fn failure_rot_and_existing_rot_draw_only() {
             w.arena.items[id].corpse_no_revive = true;
         }
         if mode == "genocide" || mode == "hero_genocide" {
-            w.genocide_registry.genocided_species.insert("troll".into());
+            w.genocide(nethacked_data::MonsterSpeciesId::TROLL);
         }
         if mode == "ancient" {
             w.arena.items[id].corpse_age = 300;

@@ -95,7 +95,6 @@ impl SimulationWorld {
                     } else if kind == Some(K::SCR_CHARGING) {
                         self.seffect_charging(&item, &mut events);
                     } else if kind == Some(K::SCR_GENOCIDE) {
-                        self.conducts.genocides += 1;
                         known = self.genocide_scroll_shown(&mut events);
                         match item.buc {
                             Buc::Cursed => {
@@ -107,12 +106,7 @@ impl SimulationWorld {
                                 }
                             }
                             Buc::Uncursed => {
-                                let target =
-                                    nethacked_types::GenocideTarget::Species("goblin".to_string());
-                                nethacked_core::genocide::apply_genocide(
-                                    &mut self.genocide_registry,
-                                    target.clone(),
-                                );
+                                self.genocide(nethacked_data::MonsterSpeciesId::GOBLIN);
                                 self.wipe_genocided_from_floor(&mut events);
                                 events.push(GameEvent::LogMessage {
                                     text:
@@ -121,11 +115,7 @@ impl SimulationWorld {
                                 });
                             }
                             Buc::Blessed => {
-                                let target = nethacked_types::GenocideTarget::Class('L'); // Lich class for example
-                                nethacked_core::genocide::apply_genocide(
-                                    &mut self.genocide_registry,
-                                    target.clone(),
-                                );
+                                self.genocide_class('L'); // until D2: the liches
                                 self.wipe_genocided_from_floor(&mut events);
                                 events.push(GameEvent::LogMessage { text: "You read the blessed scroll of genocide. A whole class of monsters is wiped out!".into() });
                             }

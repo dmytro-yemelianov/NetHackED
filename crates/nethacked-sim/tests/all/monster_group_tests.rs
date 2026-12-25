@@ -688,7 +688,7 @@ fn dungeon_difficulty_selects_species_separately_and_genocide_rejects_before_gro
         assert_eq!(actors(&w).len(), if eligible { 4 } else { 0 });
     }
     let mut w = configured(p, seed);
-    w.genocide_registry.genocided_classes.insert('c');
+    w.genocide_by_name("owned candidate");
     let trace = oracle(
         seed,
         Policy {

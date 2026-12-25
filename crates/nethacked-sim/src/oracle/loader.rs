@@ -130,7 +130,7 @@ pub(super) fn bare_world(t: &Trace) -> SimulationWorld {
     w.worn = Default::default();
     // what the new game's first level was made with
     (w.births, w.ending.died) = Default::default();
-    (w.extinct, w.known_eggs) = Default::default();
+    (w.mvflags, w.pack_mvflags) = Default::default();
     w.arena.artifact_history.clear();
     w.level = nethacked_dungeon::level::DungeonLevel::new_solid(nethacked_types::Tile::Stone);
     w.lastinvnr = 51; // u_init.c:1375; the new game's pack took letters

@@ -66,6 +66,7 @@ mod mtravel;
 pub mod mturn;
 mod muse;
 mod music;
+pub mod mvitals;
 mod naming;
 mod o_init;
 pub mod obj_classes;
