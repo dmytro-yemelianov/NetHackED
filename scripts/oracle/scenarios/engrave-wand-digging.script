@@ -1,7 +1,7 @@
 ; engrave-wand-digging: a wand of digging (doengrave_sfx_item_WAN)
 @turns
 @magic
-@want write|engrave|burn|vanish|wand|You|The
+@want ^msg [^\n]*You engrave in the floor with a wand of digging\.
 yn-default n
 setup
 probe

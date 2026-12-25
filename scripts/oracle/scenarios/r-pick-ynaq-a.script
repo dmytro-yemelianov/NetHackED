@@ -6,7 +6,7 @@
 @gender ask
 @align ask
 @keep role_init u_init_misc
-@want cmd yn a
+@want ^ask Shall I pick character's race, role, gender and alignment for you\?[^\n]*\ncmd yn a\n
 @lua -
 @log start
 yn a

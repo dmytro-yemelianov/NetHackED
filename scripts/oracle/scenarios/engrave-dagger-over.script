@@ -1,7 +1,7 @@
 ; engrave-dagger-over: engraving over dust
 @turns
 @magic
-@want wipe out|add|engrave
+@want \A(?=.*^msg [^\n]*You wipe out the message that was written in the dust here\.)(?=.*^msg [^\n]*You engrave in the floor with a \+1 dagger\.)
 yn-default n
 setup
 identify

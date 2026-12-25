@@ -1,7 +1,7 @@
 ; engrave-headstone: a headstone
 @turns
 @magic
-@want write|grave|headstone
+@want ^msg [^\n]*You would only make a small smudge on the headstone\.
 yn-default n
 setup
 probe

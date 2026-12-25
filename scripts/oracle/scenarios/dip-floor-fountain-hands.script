@@ -1,7 +1,7 @@
 ; dip-floor-fountain-hands: her hands into the fountain
 @turns
 @magic
-@want fountain
+@want ^msg [^\n]*You wash your hands in the water\.
 @runs 3
 yn-default n
 setup

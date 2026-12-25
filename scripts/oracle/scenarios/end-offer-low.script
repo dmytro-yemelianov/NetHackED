@@ -1,7 +1,7 @@
 ; end-offer-low: the Amulet offered on a low altar
 @turns
 @endgame
-@want ^cmd yn a
+@want \A(?=.*"otyp":213,)(?=.*^msg [^\n]*You feel an urge to return to the surface\.)
 yn-default n
 setup
 line nothing

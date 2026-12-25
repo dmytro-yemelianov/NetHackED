@@ -1,0 +1,16 @@
+; t1-towel-dry-throw: a thrown dry towel
+@turns
+@magic
+@forms
+@want \A(?=.*"otyp":234,"quan":1,"spe":0,).*?^cmd key t\n
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key t
+yn a
+yn l
+log off
+probe

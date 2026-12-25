@@ -1,7 +1,7 @@
 ; poly-trap: a polymorph trap: a random form or a new body
 @turns
 @magic
-@want feel|turn|new
+@want ^msg [^\n]*You step onto a polymorph trap!
 @runs 6
 yn-default n
 setup

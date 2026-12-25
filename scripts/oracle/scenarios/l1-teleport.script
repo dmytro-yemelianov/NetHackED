@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want @
+@want "otyp":236,.*?^msg You materialize in a different location!
 @retry 8
 yn-default n
 setup

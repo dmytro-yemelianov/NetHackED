@@ -1,7 +1,7 @@
 ; dx-traps-1: confused gold detection finds the traps
 @turns
 @magic
-@want (?i)trap
+@want \A(?=.*"otyp":334,)(?=.*^msg [^\n]*Being confused, you mispronounce)(?=.*^msg [^\n]*You feel entrapped\.)
 @retry 10
 yn-default n
 setup

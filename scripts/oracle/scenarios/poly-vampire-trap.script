@@ -1,7 +1,7 @@
 ; poly-vampire-trap: a vampire form on a polymorph trap
 @turns
 @magic
-@want turn|feel|new
+@want ^msg [^\n]*You fly onto a polymorph trap!
 @retry 20
 @runs 3
 yn-default n

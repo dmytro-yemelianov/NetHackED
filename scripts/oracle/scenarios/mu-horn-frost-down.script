@@ -1,6 +1,6 @@
 ; mu-horn-frost-down: the hero improvises on uncursed frost horn (0:5)
 @turns
-@want ^cmd key a
+@want \A(?=.*^msg [^\n]*A bolt of cold blasts out of the horn!)(?=.*^msg [^\n]*The bolt of cold hits you!)
 yn-default n
 setup
 probe

@@ -3,7 +3,7 @@
 @magic
 @forms
 @role Samurai
-@want (Shkinng|Snickersnee|msg )
+@want ^msg Shkinng!
 @retry 20
 yn-default n
 setup

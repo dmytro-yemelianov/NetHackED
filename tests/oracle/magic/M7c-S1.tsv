@@ -99,7 +99,6 @@ s1-teleds-scroll	differs Draw	0
 s1-teleport	differs Draw	0
 s1-walk	differs Draw	0
 s1-walk-long	differs Draw	0
-s1-walk-slow	differs Draw	0
 s1-water	differs Draw	0
 s1-web	differs Hero	0
 s1-zap-cancellation	differs Draw	0

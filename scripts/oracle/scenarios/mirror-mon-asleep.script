@@ -1,7 +1,7 @@
 ; mirror-mon-asleep: a sleeping monster
 @turns
 @magic
-@want sleep|tired|mirror
+@want ^msg [^\n]*The hill orc is too tired to look at your looking glass\.
 yn-default n
 setup
 probe

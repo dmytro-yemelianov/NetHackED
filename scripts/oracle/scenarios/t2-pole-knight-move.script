@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want msg 
+@want  x=12 y=6 .*?^msg The halberd (?:hits|misses) the hill giant
 @retry 10
 yn-default n
 setup

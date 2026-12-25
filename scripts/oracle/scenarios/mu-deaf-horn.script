@@ -1,6 +1,6 @@
 ; mu-deaf-horn: a deaf hero blows a tooled horn
 @turns
-@want ^cmd key a
+@want ^msg [^\n]*You blow into the horn\.
 yn-default n
 setup
 set deaf 40

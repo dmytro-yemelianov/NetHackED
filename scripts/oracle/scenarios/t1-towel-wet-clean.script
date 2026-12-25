@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want already clean
+@want \A(?=.*"otyp":234,"quan":1,"spe":[3-5],)(?=.*^msg Your face and hands are already clean\.)
 @retry 10
 yn-default n
 setup

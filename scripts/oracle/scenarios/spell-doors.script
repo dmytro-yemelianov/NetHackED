@@ -1,7 +1,7 @@
 ; spell-doors: knock, wizard lock and dig at a door and a wall, and a release without direction (spelleffects)
 @turns
 @magic
-@want door|energy
+@want \A(?=.*^msg [^\n]*The door locks!)(?=.*^msg [^\n]*The door unlocks!)(?=.*^msg [^\n]*The door is razed!)
 @role Wizard
 yn-default n
 setup

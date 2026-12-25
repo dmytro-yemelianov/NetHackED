@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want \"
+@want ^msg "Leprechaun Gold Tru\$t - Shamrock Card"
 @retry 10
 yn-default n
 setup

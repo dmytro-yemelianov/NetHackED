@@ -3,7 +3,7 @@
 @magic
 @forms
 @nowizard
-@want squeak|note
+@want usteed=[1-9].*?^msg A board beneath you squeaks a D note loudly\.
 @retry 10
 yn-default n
 setup

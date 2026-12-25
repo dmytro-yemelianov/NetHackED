@@ -1,0 +1,14 @@
+; t1-towel-dry-fire: a dry towel in a fire trap
+@turns
+@magic
+@forms
+@want \A(?=.*"otyp":234,"quan":1,"spe":0,)(?=.*^msg A tower of flame erupts from the floor!)
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key l
+log off
+probe

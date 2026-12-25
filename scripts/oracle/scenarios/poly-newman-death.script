@@ -1,7 +1,7 @@
 ; poly-newman-death: newman with one hit die: some die
 @turns
 @magic
-@want does not survive|doesn.t survive|survive|die
+@want ^msg You step onto a polymorph trap!\n.*?^msg (?:You turn into a water moccasin!|You do not survive|You die)
 @retry 120
 yn-default n
 setup

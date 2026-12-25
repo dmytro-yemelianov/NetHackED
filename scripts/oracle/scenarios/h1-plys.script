@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want ^cmd key l\n
+@want umonnum=28 .*?^msg You have no way to attack monsters physically\.
 @retry 6
 yn-default n
 setup

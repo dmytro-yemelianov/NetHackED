@@ -1,7 +1,7 @@
 ; lava-resist: a fire resistant hero steps into lava and sinks slowly, then pulls herself out
 @turns
 @nowizard
-@want (sink|stuck|free|lava)
+@want ^msg [^\n]*You sink into the molten lava, but it only burns slightly!
 yn-default y
 setup
 probe

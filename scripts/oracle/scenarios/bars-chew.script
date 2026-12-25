@@ -3,7 +3,7 @@
 @timeout 6
 @retry 1
 @nowizard
-@want (?i)chew|bars
+@want ^msg [^\n]*You eat through the bars\.
 yn-default y
 setup
 probe

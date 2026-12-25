@@ -1,7 +1,7 @@
 ; wand-self-fire: a wand of fire zapped at oneself (zapyourself)
 @turns
 @magic
-@want zap|yourself|You|Your
+@want \A(?=.*"otyp":430,)(?=.*^msg [^\n]*You've set yourself afire!).*?^ask In what direction\?\ncmd yn \.
 @runs 2
 yn-default n
 setup

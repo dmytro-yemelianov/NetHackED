@@ -1,7 +1,7 @@
 ; po-confuse-again: the glow deepens
 @turns
 @magic
-@want (?i)more|even|hands
+@want ^msg [^\n]*The red glow of your hands intensifies\.
 @retry 3
 yn-default n
 setup

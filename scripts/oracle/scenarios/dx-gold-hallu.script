@@ -1,7 +1,7 @@
 ; dx-gold-hallu: gold detection while hallucinating
 @turns
 @magic
-@want (?i)gold|feel
+@want \A(?=.*props=\[[^ \n]*\[23,0,0,)(?=.*^msg You feel very greedy, and sense gold!)
 @retry 2
 yn-default n
 setup

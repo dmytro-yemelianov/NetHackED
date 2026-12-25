@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want @
+@want ^msg You see here a heavy iron ball \(chained to you\)\.
 @retry 10
 yn-default n
 setup

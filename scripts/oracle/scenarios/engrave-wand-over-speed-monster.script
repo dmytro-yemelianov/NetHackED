@@ -1,7 +1,7 @@
 ; engrave-wand-over-speed-monster: a wand of speed monster over an old text (rloc_engr, wipeout)
 @turns
 @magic
-@want vanish|engraving|write|bugs|fading|now
+@want \A(?=.*"otyp":420,)(?=.*^msg [^\n]*You wipe out the message that was written)(?=.*^msg [^\n]*The bugs on the floor speed up!)
 yn-default n
 setup
 probe

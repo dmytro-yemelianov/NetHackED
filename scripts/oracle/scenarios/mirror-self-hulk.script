@@ -1,7 +1,7 @@
 ; mirror-self-hulk: as a umber hulk
 @turns
 @magic
-@want mirror|look|stiffen|yourself|reflect|freeze|confus|beautiful
+@want ^msg [^\n]*Huh\?  That doesn't look like you!
 @retry 30
 @runs 2
 yn-default n

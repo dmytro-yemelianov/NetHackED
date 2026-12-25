@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want @
+@want ^sq 10 5 pile=\[\]\nsq 11 5 pile=\[\{"o_id":\d+,"otyp":477,
 @retry 2
 yn-default n
 setup

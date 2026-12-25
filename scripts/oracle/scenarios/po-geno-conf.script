@@ -1,7 +1,7 @@
 ; po-geno-conf: a confused genocide takes her own role
 @turns
 @magic
-@want (?i)wiped|die|dead
+@want \A(?=.*^msg [^\n]*Being confused, you mispronounce)(?=.*^msg [^\n]*Wiped out all valkyries\.)
 yn-default n
 setup
 set confused 100

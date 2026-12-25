@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want (You feel|You see|drop|out of)
+@want ^msg You see a jackal drop out of your pack!
 @retry 20
 yn-default n
 setup

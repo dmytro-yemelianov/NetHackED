@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want @tiphat|msg 
+@want ^msg You briefly doff your hat\.\n(?:rng [^\n]*\n)*msg The little dog barks\.
 @retry 8
 yn-default n
 setup

@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want (kill|destroy)
+@want "otyp":236,.*?^msg You kill the poor little dog!
 @retry 10
 yn-default n
 setup

@@ -1,7 +1,7 @@
 ; af-stormbringer-hero: a monster drains her with Stormbringer
 @turns
 @magic
-@want life force|drain|level
+@want ^msg [^\n]*The black blade drains your life!
 @retry 40
 yn-default n
 setup

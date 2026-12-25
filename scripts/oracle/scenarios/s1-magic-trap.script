@@ -3,7 +3,7 @@
 @magic
 @forms
 @nowizard
-@want @
+@want usteed=[1-9].*?^msg You are momentarily blinded by a flash of light!
 @retry 10
 yn-default n
 setup

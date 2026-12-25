@@ -1,7 +1,7 @@
 ; engrave-wand-magic-missile: a wand of magic missile (doengrave_sfx_item_WAN)
 @turns
 @magic
-@want write|engrave|burn|vanish|wand|You|The
+@want \A(?=.*"otyp":429,)(?=.*^msg [^\n]*The floor is riddled by bullet holes!)
 yn-default n
 setup
 probe

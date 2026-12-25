@@ -1,7 +1,7 @@
 ; spell-clairvoyance: clairvoyance, Basic (do_vicinity_map, show_map_spot)
 @turns
 @magic
-@want .
+@want \A(?=.*^menu clairvoyance )(?=.*\[30,1,4,).*?^cmd pick a\n
 @role Wizard
 yn-default n
 setup

@@ -1,7 +1,7 @@
 ; turn-spell: turning undead: a Wizard with turn undead casts it
 @turns
 @magic
-@want turn|chant|undead|flee|cast
+@want ^cmd ext turn\n(?:(?!^cmd ).)*?^msg You strain to recall the spell\.
 @role Wizard
 @retry 60
 @reseed 1

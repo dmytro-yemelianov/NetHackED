@@ -3,7 +3,7 @@
 @magic
 @forms
 @nowizard
-@want can't|cursed
+@want ^msg You can't\.  The saddle seems to be stuck to the pony\.
 @retry 6
 yn-default n
 setup

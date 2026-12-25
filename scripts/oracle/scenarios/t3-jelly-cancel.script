@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want cmd key a
+@want ^cmd yn a\nask What do you want to rub the royal jelly on\? [^\n]*\ncmd yn \x1b\nmsg Never mind\.
 @retry 10
 yn-default n
 setup

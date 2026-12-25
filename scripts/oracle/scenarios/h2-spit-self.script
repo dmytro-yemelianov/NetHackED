@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want msg 
+@want ^cmd yn \.\n.*?^msg Splash!
 @retry 6
 yn-default n
 setup

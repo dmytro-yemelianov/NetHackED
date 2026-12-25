@@ -3,6 +3,7 @@
 The last test records a scenario twice in C and needs the built kit
 (scripts/oracle/build.sh); it is skipped without it."""
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -133,6 +134,59 @@ class StoredTraceTests(unittest.TestCase):
             if not meta["want"]:
                 missing.append(name)
         self.assertEqual(missing, [])
+
+
+class LooseWantTests(unittest.TestCase):
+    """A `@want` that other traces meet too proves nothing about its own."""
+
+    SAMPLE = ROOT / "scripts" / "tests" / "oracle_want_sample.txt"
+    # Scenes whose stored trace does not show what they are named for, so no line can say it.
+    # Each needs a new script and recording; take its entry out with it.
+    NOT_SHOWN = {
+        "poly-states-engulfed": "the hero is never engulfed",
+        "potion-breathe-were-blessed-werejackal": "no run shows the vapour reach her",
+        "potion-breathe-were-blessed-werewolf": "no run shows the vapour reach her",
+        "potion-breathe-were-cursed-werejackal": "the three runs share no event",
+        "tele-T-trap": "^T answers that she does not know the spell",
+        "lt-water": "she stops at the edge and never steps in",
+        "lt-water-candle": "she stops at the edge and never steps in",
+        "tn-trapped-2": "the tin does not explode",
+        "tn-trapped-3": "the tin does not explode",
+        "potion-breathe-gremlin": "the vapour never reaches her",
+    }
+
+    def halves(self):
+        """The sample: traces of the newest kit and earlier ones, each under its own `#` line."""
+        halves = []
+        for line in self.SAMPLE.read_text().splitlines():
+            if line in ("# wave M7c", "# earlier"):
+                halves.append({})
+            elif line and not line.startswith("#"):
+                path = ROOT / "tests" / "oracle" / "traces" / f"{line}.trace"
+                halves[-1][line] = record.body_of(path.read_text())
+        return halves
+
+    def test_no_want_is_met_by_a_quarter_of_the_sample(self):
+        halves = self.halves()
+        self.assertEqual([len(half) for half in halves], [60, 60])
+        loose = {}
+        for script in sorted(record.SCENARIOS.glob("*.script")):
+            want = record.expand(script.stem, script)[0]["want"]
+            if not want:
+                continue
+            pattern = re.compile(want, re.M | re.S)
+            # A pattern of lookaheads holds at the start or nowhere: do not try every position.
+            anchored = want.startswith(("\\A", "(?=.*"))
+            meets = pattern.match if anchored else pattern.search
+            for half in halves:
+                others = [b for s, b in half.items() if record.scenario_of(s) != script.stem]
+                share = sum(1 for body in others if meets(body)) / len(others)
+                if share > 0.25:
+                    loose[script.stem] = f"{share:.0%} of other traces meet {want}"
+                    break
+        new = [f"{name}: {why}" for name, why in loose.items() if name not in self.NOT_SHOWN]
+        self.assertEqual(new, [], "\n".join(new))
+        self.assertEqual(sorted(set(self.NOT_SHOWN) - set(loose)), [], "no longer loose")
 
 
 class CompactTests(unittest.TestCase):

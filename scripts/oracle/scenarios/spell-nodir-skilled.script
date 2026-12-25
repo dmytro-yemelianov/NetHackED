@@ -1,7 +1,7 @@
 ; spell-nodir-skilled: remove curse, identify, confuse monster, detect food, cause fear and charm Skilled: blessed (spelleffects)
 @turns
 @magic
-@want You
+@want \A(?=.*^msg [^\n]*You feel like someone is helping you\.)(?=.*^msg [^\n]*The gnome wakes up!)
 @role Wizard
 @nowizard
 yn-default n

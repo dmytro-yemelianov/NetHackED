@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want msg 
+@want umonnum=103 .*?^cmd ext monster\nmsg Nothing happens\.
 @retry 6
 yn-default n
 setup

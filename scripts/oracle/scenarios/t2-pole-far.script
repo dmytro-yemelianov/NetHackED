@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want @use_pole|msg 
+@want \A(?=.*\[16,2,)(?=.*x=12 y=5 )(?!.*usteed=[1-9]).*?^cmd key \.\n(?:rng [^\n]*\n)*msg The halberd (?:hits|misses) the hill giant
 @retry 10
 yn-default n
 setup

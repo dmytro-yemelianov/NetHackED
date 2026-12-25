@@ -1,7 +1,7 @@
 ; engrave-wand-over-polymorph: a wand of polymorph over an old text (rloc_engr, wipeout)
 @turns
 @magic
-@want vanish|engraving|write|bugs|fading|now
+@want \A(?=.*"otyp":422,)(?=.*^msg [^\n]*The engraving now reads:)
 yn-default n
 setup
 probe

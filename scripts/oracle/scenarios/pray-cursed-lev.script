@@ -1,7 +1,7 @@
 ; pray-cursed-lev: a cursed ring of levitation (TROUBLE_CURSED_LEVITATION)
 @turns
 @magic
-@want glow|feel
+@want ^msg Your left ring softly glows amber\.
 @nowizard
 @endgame
 yn-default n

@@ -1,6 +1,6 @@
 ; mu-horn-fire: the hero improvises on uncursed fire horn (0:5)
 @turns
-@want ^cmd key a
+@want ^msg [^\n]*A bolt of fire blasts out of the horn!
 yn-default n
 setup
 probe

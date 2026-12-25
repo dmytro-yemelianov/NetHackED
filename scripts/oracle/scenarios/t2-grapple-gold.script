@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want (snag|gold)
+@want "otyp":260,.*?^msg 500 gold pieces\n.*?^msg You are yanked toward the floor!
 @retry 40
 yn-default n
 setup

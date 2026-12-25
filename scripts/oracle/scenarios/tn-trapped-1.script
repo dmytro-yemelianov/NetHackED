@@ -1,7 +1,7 @@
 ; tn-trapped-1: a cursed tin explodes
 @turns
 @magic
-@want (?i)kaboom|booby|trap|blow
+@want ^msg [^\n]*KABOOM!!  The tin was booby-trapped!
 @retry 80
 yn-default n
 setup

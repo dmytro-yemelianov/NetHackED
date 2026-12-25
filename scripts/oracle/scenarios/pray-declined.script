@@ -1,7 +1,7 @@
 ; pray-declined: declining the question (dopray)
 @turns
 @magic
-@want .
+@want ^cmd ext pray\nask Are you sure you want to pray\?[^\n]*\ncmd yn n\n
 @nowizard
 @endgame
 yn-default n

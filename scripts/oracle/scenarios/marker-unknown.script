@@ -1,7 +1,7 @@
 ; marker-unknown: writing genocide (dowrite)
 @turns
 @magic
-@want scroll|fail|know
+@want \A(?!.*too dry).*?^ask What type of scroll do you want to write\?\ncmd line genocide\n
 @role Wizard
 @runs 6
 yn-default n

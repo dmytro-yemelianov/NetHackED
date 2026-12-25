@@ -1,7 +1,7 @@
 ; ball-engulf: she is swallowed with her ball
 @turns
 @magic
-@want swallow|engulf
+@want \A(?=.*^msg [^\n]*You are being punished)(?=.*^msg [^\n]*engulfs you!)
 yn-default n
 setup
 identify

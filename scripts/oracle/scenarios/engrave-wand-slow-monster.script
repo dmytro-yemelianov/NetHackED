@@ -1,7 +1,7 @@
 ; engrave-wand-slow-monster: a wand of slow monster (doengrave_sfx_item_WAN)
 @turns
 @magic
-@want write|engrave|burn|vanish|wand|You|The
+@want \A(?=.*"otyp":419,)(?=.*^msg [^\n]*The bugs on the floor slow down!)
 yn-default n
 setup
 probe

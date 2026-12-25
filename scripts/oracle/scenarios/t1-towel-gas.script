@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want (cloud|cough|gas)
+@want \A(?=.*^msg You are now wearing a wet towel \(\d\) around your head\.)(?=.*^msg [^\n]*cloud of noxious gas)
 @retry 40
 yn-default n
 setup

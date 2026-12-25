@@ -1,7 +1,7 @@
 ; dx-food-conf-cursed: a confused cursed scroll of food detection
 @turns
 @magic
-@want (?i)trap|feel|gold|food|smell|water|nose
+@want \A(?=.*"otyp":335,(?=[^{}]*"cursed":1))(?=.*^msg [^\n]*Being confused, you mispronounce)(?=.*^msg [^\n]*You have a strange feeling for a moment, then it passes\.)
 @retry 3
 yn-default n
 setup

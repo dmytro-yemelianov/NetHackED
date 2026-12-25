@@ -1,7 +1,7 @@
 ; ball-beartrap: her thrown ball pulls her out of a bear trap
 @turns
 @magic
-@want trap
+@want \A(?=.*^msg [^\n]*You are being punished)(?=.*^msg [^\n]*A bear trap closes on your foot!)
 yn-default n
 setup
 identify

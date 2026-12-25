@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want (ink|pages|initials|interesting)
+@want ^msg You flip through the pages of the spellbook of sleep\.
 @retry 10
 yn-default n
 setup

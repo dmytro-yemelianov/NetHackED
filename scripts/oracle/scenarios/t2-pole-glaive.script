@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want msg 
+@want glaive \(weapon in hands\)\..*?^msg You kill the jackal!
 @retry 6
 yn-default n
 setup

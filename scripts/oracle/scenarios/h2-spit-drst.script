@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want @throwit|You|msg 
+@want umonnum=202 .*?^msg The venom blinds the hill giant!
 @retry 10
 yn-default n
 setup

@@ -1,6 +1,6 @@
 ; trap-polymorph-mon: a hill orc walks over a polymorph trap to the hero
 @turns
-@want ^mon \d+ mnum=
+@want ^msg [^\n]*The hill orc turns into a gray ooze!
 yn-default y
 setup
 monset hill_orc hpmax 200

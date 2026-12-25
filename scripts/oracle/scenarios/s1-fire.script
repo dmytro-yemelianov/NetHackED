@@ -3,7 +3,7 @@
 @magic
 @forms
 @nowizard
-@want flame|fire
+@want usteed=[1-9].*?^msg A tower of flame erupts from the floor!
 @retry 10
 yn-default n
 setup

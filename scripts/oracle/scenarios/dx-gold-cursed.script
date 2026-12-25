@@ -1,7 +1,7 @@
 ; dx-gold-cursed: a cursed scroll of gold detection
 @turns
 @magic
-@want (?i)gold|coin|trap|feel|materials
+@want \A(?=.*"otyp":334,(?=[^{}]*"cursed":1))(?=.*^msg [^\n]*You feel very greedy\.)(?=.*^msg [^\n]*Move cursor to gold:)
 @retry 2
 yn-default n
 setup

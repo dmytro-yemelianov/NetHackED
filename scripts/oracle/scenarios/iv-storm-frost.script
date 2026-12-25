@@ -1,7 +1,7 @@
 ; iv-storm-frost: Frost Brand calls a storm
 @turns
 @magic
-@want (?i)ball|storm|blizzard|fire|cold|target|Where
+@want ^msg [^\n]*Frost Brand welds itself
 @retry 3
 yn-default n
 setup

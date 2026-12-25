@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want @poisoned
+@want \A(?=.*^msg You are now wearing a wet towel \(\d\) around your head\.)(?=.*^msg The dart was poisoned!)
 @retry 60
 yn-default n
 setup

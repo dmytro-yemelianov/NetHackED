@@ -1,7 +1,7 @@
 ; spell-clairvoyance-confused: confused clairvoyance through wizcast (do_vicinity_map: cnf && rn2(7))
 @turns
 @magic
-@want .
+@want \A(?=.*^cmd pickrow clairvoyance\n).*?@show_map_spot detect\.c:1379\n
 @role Wizard
 yn-default n
 setup

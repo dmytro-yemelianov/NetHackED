@@ -1,7 +1,7 @@
 ; ball-kick: she kicks her ball
 @turns
 @magic
-@want cmd
+@want \A(?=.*^msg [^\n]*You are being punished)(?=.*^msg [^\n]*Ouch!  That hurts!)
 yn-default n
 setup
 identify

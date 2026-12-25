@@ -1,7 +1,7 @@
 ; po-geno-poly: she genocides the shape she wears
 @turns
 @magic
-@want (?i)wiped|dead|return|die
+@want \A(?=.*^msg [^\n]*Wiped out all jackals\.)(?=.*^msg [^\n]*You return to human form!)
 yn-default n
 setup
 key #

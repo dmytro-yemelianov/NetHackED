@@ -1,6 +1,6 @@
 ; mu-horn-frost-self: the hero improvises on uncursed frost horn (0:5)
 @turns
-@want ^cmd key a
+@want \A(?=.*"otyp":250,)(?=.*^msg [^\n]*You start playing your horn\.)(?=.*^msg [^\n]*You feel a little chill\.)
 yn-default n
 setup
 probe

@@ -1,6 +1,6 @@
 ; mu-drum-leather: the hero improvises on uncursed leather drum
 @turns
-@want ^cmd key a
+@want ^msg [^\n]*You beat a deafening row!
 yn-default n
 setup
 probe

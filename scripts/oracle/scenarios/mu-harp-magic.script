@@ -1,6 +1,6 @@
 ; mu-harp-magic: the hero improvises on uncursed magic harp (0:5)
 @turns
-@want ^cmd key a
+@want ^msg [^\n]*The harp produces very attractive music\.
 yn-default n
 setup
 probe

@@ -5,7 +5,7 @@
 @race human
 @gender female
 @align neutral
-@want (?i)level|You|teleport
+@want ^msg [^\n]*You materialize on a different level!
 @retry 2
 yn-default n
 setup

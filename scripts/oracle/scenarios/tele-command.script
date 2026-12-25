@@ -1,6 +1,6 @@
 ; tele-command: a hero of level 14 with a ring of teleportation teleports at will
 @turns
-@want teleport|different location
+@want \A(?=.*^msg [^\n]*You lack the energy to teleport\.)(?=.*^msg [^\n]*You materialize in a different location!)
 @nowizard
 yn-default y
 setup

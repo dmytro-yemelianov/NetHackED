@@ -1,7 +1,7 @@
 ; golem-heal-clay-cold: a clay golem zaps itself with cold (ugolemeffects)
 @turns
 @magic
-@want zap|yourself|You|Your
+@want \A(?=.*"otyp":431,)(?=.*^msg [^\n]*You feel a little chill\.).*?^ask In what direction\?\ncmd yn \.
 @runs 3
 yn-default n
 setup

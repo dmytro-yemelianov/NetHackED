@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want chew
+@want ^msg You chew through the door\.
 @retry 10
 yn-default n
 setup

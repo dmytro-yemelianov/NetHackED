@@ -1,7 +1,7 @@
 ; engrave-wand-death: a wand of death (doengrave_sfx_item_WAN)
 @turns
 @magic
-@want write|engrave|burn|vanish|wand|You|The
+@want \A(?=.*"otyp":433,)(?=.*^msg [^\n]*The bugs on the floor stop moving!)
 yn-default n
 setup
 probe

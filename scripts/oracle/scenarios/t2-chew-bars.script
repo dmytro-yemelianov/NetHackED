@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want chew|bars
+@want umonnum=92 .*?^msg You eat through the bars\.
 @retry 10
 yn-default n
 setup

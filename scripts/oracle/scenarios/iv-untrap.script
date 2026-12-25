@@ -5,7 +5,7 @@
 @race human
 @gender male
 @align chaotic
-@want @doinvoke|trap|direction|Nothing|nothing
+@want ^cmd ext invoke\n.*?^msg You know of no traps there\.
 yn-default n
 setup
 set artifact a The_Master_Key_of_Thievery

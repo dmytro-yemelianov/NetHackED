@@ -1,7 +1,7 @@
 ; dip-misc-blind: blind, dipping
 @turns
 @magic
-@want rusts|mix|nothing|feel|wet
+@want \A(?=.*props=\[[^ \n]*\[15,0,0,)(?=.*^msg Your dagger rusts!)
 yn-default n
 setup
 identify

@@ -1,7 +1,7 @@
 ; marker-low-ink: writing genocide (dowrite)
 @turns
 @magic
-@want dries|ink|marker
+@want ^msg [^\n]*Your marker is too dry to write that!
 @role Wizard
 yn-default n
 setup

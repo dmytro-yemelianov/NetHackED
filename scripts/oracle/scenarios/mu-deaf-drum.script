@@ -1,6 +1,6 @@
 ; mu-deaf-drum: a deaf hero beats a leather drum
 @turns
-@want ^cmd key a
+@want ^msg [^\n]*You pound on the drum\.
 yn-default n
 setup
 set deaf 40

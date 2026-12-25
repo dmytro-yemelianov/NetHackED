@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want cmd key a
+@want "otyp":236,.*?^cmd key a\n(?:(?!^cmd key ).)*?^cmd yn \x1b(?![^\n])
 @retry 8
 yn-default n
 setup

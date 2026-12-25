@@ -3,7 +3,7 @@
 @timeout 6
 @retry 1
 @nowizard
-@want disarm|trap
+@want ^msg [^\n]*You set it off!
 yn-default y
 setup
 probe

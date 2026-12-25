@@ -1,7 +1,7 @@
 ; were-water-unholy: unholy water turns a lycanthrope
 @turns
 @magic
-@want turn|feel
+@want \A(?=.*^msg [^\n]*You feel full of dread\.)(?=.*^msg [^\n]*You turn into a werewolf!)
 yn-default n
 setup
 identify

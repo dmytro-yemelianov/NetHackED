@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want (chew|boulder)
+@want ^msg You eat the boulder\.
 @retry 10
 yn-default n
 setup

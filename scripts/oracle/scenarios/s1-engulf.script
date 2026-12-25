@@ -3,7 +3,7 @@
 @magic
 @forms
 @nowizard
-@want engulf|swallow
+@want ^msg The purple worm lunges forward and plucks you off the saddled pony!
 @retry 30
 yn-default n
 setup

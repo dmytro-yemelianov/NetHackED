@@ -1,7 +1,7 @@
 ; dip-floor-pool-hands: hands into the water she walks on
 @turns
 @magic
-@want water|wash|rust|moat|pool
+@want ^ask [^\n]*hands[^\n]*(?:water|moat|pool)[^\n]*\ncmd yn y\n(?:(?!^cmd ).)*?^msg You wash your gloved hands in the water.
 @runs 3
 yn-default n
 setup

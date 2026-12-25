@@ -1,6 +1,6 @@
 ; mu-confused-flute: a confused hero plays a magic flute
 @turns
-@want ^cmd key a
+@want \A(?=.*^msg [^\n]*You generate a raucous noise\.)(?=.*^msg [^\n]*The flute toots\.)
 yn-default n
 setup
 set confused 40

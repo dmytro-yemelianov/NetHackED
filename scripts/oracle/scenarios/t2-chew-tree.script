@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want chew|tree
+@want ^msg You chew through the tree\.
 @retry 10
 yn-default n
 setup

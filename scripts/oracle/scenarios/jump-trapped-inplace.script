@@ -1,7 +1,7 @@
 ; jump-trapped-inplace: jumping on her own spot out of a bear trap (wastrapped)
 @turns
 @magic
-@want rip yourself free|trap
+@want ^msg You rip yourself free of the bear trap!
 @role Wizard
 @retry 30
 @runs 2
