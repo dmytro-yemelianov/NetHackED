@@ -104,7 +104,7 @@ use nethacked_types::{Alignment, BranchId};
 pub use objnam::WornPhrase;
 pub use pager::StuckIn;
 pub use weapon_prompts::Stack;
-pub use weapons::{BlowVerb, BreakLine, GoldThanks, TossUpHead};
+pub use weapons::{BlowVerb, BreakLine, GoldThanks, Slipping, TossUpHead};
 pub use worn_menus::{Category, InUse};
 
 /// Every key handled by [`t`].

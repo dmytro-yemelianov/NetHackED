@@ -144,6 +144,7 @@ mod m7b_pack_tests;
 mod m7b_questions_tests;
 mod m7b_repair_tests;
 mod m7b_role_tests;
+mod m7b_slippery_tests;
 mod makemon_tests;
 mod map_object_tests;
 mod mattackm_tests;
