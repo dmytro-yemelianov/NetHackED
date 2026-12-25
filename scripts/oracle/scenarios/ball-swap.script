@@ -1,0 +1,22 @@
+; ball-swap: she would swap with her pet, bound
+@turns
+@magic
+@want swap|stop
+yn-default n
+setup
+monset kitten tame 1
+identify
+probe
+log on
+key r
+yn a
+key l
+key l
+key l
+key l
+key h
+key h
+key h
+key h
+log off
+probe

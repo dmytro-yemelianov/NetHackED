@@ -192,12 +192,23 @@ impl SimulationWorld {
         true
     }
 
-    /// The `ABASE`/`AMAX` arithmetic of `adjattrib`. `ATTRMAX(A_STR)` of a
-    /// polymorph form (`uasmon_maxStr`) waits for polymorph forms.
+    /// C `ATTRMIN(i)` and `ATTRMAX(i)`: the race's, but for the strength of
+    /// another form.
+    // C: attrib.h ATTRMAX
+    pub(crate) fn attr_limits(&self, i: usize) -> (i32, i32) {
+        let race = race_stats(self.hero_race);
+        let max = if i == Attr::Str as usize && self.hero.upolyd() {
+            self.uasmon_maxStr()
+        } else {
+            race.attr_max[i]
+        };
+        (race.attr_min[i], max)
+    }
+
+    /// The `ABASE`/`AMAX` arithmetic of `adjattrib`.
     // C: attrib.c adjattrib
     fn shift_base(&mut self, i: usize, incr: i32) {
-        let race = race_stats(self.hero_race);
-        let (min, max) = (race.attr_min[i], race.attr_max[i]);
+        let (min, max) = self.attr_limits(i);
         let p = &mut self.progress;
         p.attr_base[i] += incr;
         if incr > 0 {
@@ -255,7 +266,7 @@ impl SimulationWorld {
             num -= 1;
             dmg += self.rn1(4, 3);
         }
-        let waspolyd = self.hero.polymorph.is_some();
+        let waspolyd = self.hero.upolyd();
         if dmg > 0 {
             let killer = if killer.name.is_empty() {
                 Killer::by("terminal frailty")
@@ -267,7 +278,7 @@ impl SimulationWorld {
             }
             self.lower_max_hp_after_losestr(dmg, waspolyd);
         }
-        if num > 0 && (self.hero.polymorph.is_some() || !waspolyd) {
+        if num > 0 && (self.hero.upolyd() || !waspolyd) {
             self.adjattrib_into(Attr::Str, -num, 1, &mut events);
         }
         events
@@ -278,13 +289,13 @@ impl SimulationWorld {
     /// unless the damage ended the polymorph.
     // C: attrib.c losestr
     fn lower_max_hp_after_losestr(&mut self, dmg: i32, waspolyd: bool) {
-        let Some(p) = self.arena.actors.get_mut(self.player_id) else {
+        let Some(p) = self.arena.actors.get(self.player_id) else {
             return;
         };
-        if let Some(form) = self.hero.polymorph.as_mut() {
-            form.max_hp = (form.max_hp - dmg).max(1);
-            form.hp = form.hp.min(form.max_hp);
-            (p.max_hp, p.hp) = (form.max_hp as u32, form.hp.max(0) as u32);
+        if self.hero.upolyd() {
+            let (mh, mhmax) = self.form_hp();
+            let mhmax = (mhmax - dmg).max(1);
+            self.set_form_hp(mh.min(mhmax), mhmax);
         } else if !waspolyd {
             let (uhpmin, uhpmax) = (p.level.max(1) as i32, p.max_hp as i32);
             if uhpmax > uhpmin {
@@ -310,7 +321,7 @@ impl SimulationWorld {
         if kind == Some(ItemKindId::POT_GAIN_ABILITY) {
             self.peffect_gain_ability(potion.buc, events);
         } else if kind == Some(ItemKindId::POT_RESTORE_ABILITY) {
-            self.peffect_restore_ability(potion.buc, events);
+            self.peffect_restore_ability(potion.buc, true, events);
         } else if kind == Some(ItemKindId::POT_GAIN_LEVEL) {
             self.peffect_gain_level(potion.buc, events);
         } else {
@@ -345,8 +356,14 @@ impl SimulationWorld {
     /// C `peffect_restore_ability`: from a random attribute, raise the first
     /// one below its maximum back to it (every one when blessed), clearing
     /// its abuse; then a lost level comes back (every one when blessed).
+    /// The spell (not `is_potion`) gives no level back.
     // C: potion.c peffect_restore_ability
-    fn peffect_restore_ability(&mut self, buc: Buc, events: &mut Vec<GameEvent>) {
+    pub(crate) fn peffect_restore_ability(
+        &mut self,
+        buc: Buc,
+        is_potion: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
         let (cursed, blessed) = (buc == Buc::Cursed, buc == Buc::Blessed);
         let trouble = blessed && self.unfixable_trouble();
         say(
@@ -368,7 +385,7 @@ impl SimulationWorld {
             }
             i = (i + 1) % 6;
         }
-        while self.hero_level() < self.progress.level_max {
+        while is_potion && self.hero_level() < self.progress.level_max {
             self.pluslvl(false, events);
             if !blessed {
                 break;
@@ -385,9 +402,9 @@ impl SimulationWorld {
         let t = &a.transient;
         a.petrification.is_some()
             || a.sliming.is_some()
-            || t.stunned > 0
+            || self.stunned()
             || t.confused > 0
-            || t.hallucinating > 0
+            || self.hallucination()
             || (self.progress.atemp[Attr::Str.index()] < 0 && self.hero_is_weak())
     }
 }

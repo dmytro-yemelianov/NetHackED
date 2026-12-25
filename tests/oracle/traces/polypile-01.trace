@@ -1,0 +1,191 @@
+# scenario: polypile-01
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 16
+# Dx: 17
+# Co: 18
+# In: 10
+# Wi: 8
+# Ch: 10
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: -13
+# encumbrance: Unencumbered
+# setup: polypile.lua
+# debug_flags: mongen=on hunger=off
+# seed: 3292543063
+# now: 1797163200
+# end-St: 16
+# end-Dx: 17
+# end-Co: 18
+# end-In: 10
+# end-Wi: 8
+# end-Ch: 10
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 4
+# end-luck: -13
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 98:97 100:98 146:147 147:146 159:162 160:159 161:160 162:161 166:172 167:168 168:170 169:171 170:167 171:169 172:166 173:186 174:177 175:187 176:174 177:197 178:183 179:194 180:179 181:192 182:185 183:190 184:193 185:181 186:191 187:199 188:198 189:180 190:184 191:176 192:189 193:178 194:173 195:188 197:175 198:182 199:200 200:195 201:208 202:207 204:201 207:209 208:204 209:202 210:211 211:210 297:316 298:308 299:321 300:307 301:317 302:319 303:311 304:300 305:309 306:302 307:304 308:305 309:301 310:320 311:318 312:299 313:310 314:297 315:312 316:306 317:315 318:303 319:313 320:298 321:314 323:355 324:347 325:329 326:342 327:326 328:363 329:341 330:362 331:325 332:346 333:360 334:349 335:340 336:350 337:348 338:324 340:334 341:361 342:358 343:353 344:351 346:332 347:323 348:354 349:333 350:343 351:331 352:336 353:335 354:357 355:328 356:359 357:356 358:352 359:337 360:327 361:338 362:330 363:344 366:404 367:399 368:386 369:387 370:391 371:392 372:402 373:372 374:394 375:393 376:400 377:376 378:373 379:378 380:385 381:367 382:405 383:374 385:369 386:377 387:390 388:366 389:398 390:371 391:397 392:370 393:375 394:383 395:382 396:379 397:368 398:381 399:396 400:395 401:406 402:389 403:401 404:388 405:380 406:403 410:423 411:410 412:422 413:435 414:430 415:424 417:426 418:414 419:425 420:427 421:419 422:421 423:434 424:417 425:432 426:429 427:420 429:415 430:437 431:413 432:411 434:431 435:412 437:418 446:443 457:445
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor 72 71 70 68 67 65 64 62 60 59
+level regions n=0 list=[]
+level timers n=0 list=[]
+sq 10 5 typ=25 flags=0 lit=1 pile=[{"o_id":72,"otyp":438,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1},{"o_id":71,"otyp":277,"quan":1,"spe":0,"corpsenm":-1,"owt":2,"known":1,"age":1},{"o_id":70,"otyp":18,"quan":7,"spe":0,"corpsenm":-1,"owt":7,"age":1},{"o_id":68,"otyp":474,"quan":7,"spe":0,"corpsenm":0,"owt":70,"known":1,"age":1},{"o_id":67,"otyp":416,"quan":1,"spe":8,"corpsenm":-1,"owt":7,"age":1},{"o_id":65,"otyp":173,"quan":1,"spe":1,"corpsenm":-1,"owt":3,"age":1},{"o_id":64,"otyp":336,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1},{"o_id":62,"otyp":322,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1},{"o_id":60,"otyp":293,"quan":2,"spe":0,"corpsenm":-1,"owt":40,"known":1,"age":1},{"o_id":59,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1}]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=16 luck=-13 uluck=-13 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=74 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=51 uy0=6 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=10 wis=8 dex=17 con=18 cha=10 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[16,10,8,17,18,10] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 pack=[{"o_id":58,"otyp":422,"quan":1,"spe":5,"corpsenm":-1,"owt":7,"age":1,"invlet":97}]
+cmd key z
+ask What do you want to zap? [a or ?*]
+cmd yn a
+ask In what direction?
+cmd yn >
+rng rn2(19)=10 @exercise attrib.c:509
+rng rn2(100)=24 @obj_resists zap.c:1470
+rng rn2(8)=2 @obj_shudders zap.c:1497
+rng rnd(1000)=507 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(100)=76 @obj_resists zap.c:1470
+rng rn2(100)=73 @obj_resists zap.c:1470
+rng rn2(8)=2 @obj_shudders zap.c:1497
+rng rnd(1000)=740 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=1 @mksobj_init mkobj.c:971
+rng rn2(100)=12 @obj_resists zap.c:1470
+rng rn2(100)=6 @obj_resists zap.c:1470
+rng rn2(4)=1 @obj_shudders zap.c:1497
+rng rnd(1002)=571 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(11)=6 @mksobj_init mkobj.c:878
+rng rn2(10)=1 @mksobj_init mkobj.c:881
+rng rn2(10)=3 @blessorcurse mkobj.c:1846
+rng rn2(100)=96 @obj_resists zap.c:1470
+rng rn2(100)=79 @obj_resists zap.c:1470
+rng rn2(4)=1 @obj_shudders zap.c:1497
+rng rnd(1000)=754 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(6)=0 @mksobj_init mkobj.c:982
+rng rn2(1000)=143 @poly_obj zap.c:1834
+rng rnd(4)=3 @poly_obj zap.c:1885
+rng rn2(100)=38 @obj_resists zap.c:1470
+rng rn2(100)=47 @obj_resists zap.c:1470
+rng rn2(3)=1 @obj_shudders zap.c:1497
+rng rnd(1000)=303 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=1 @mksobj_init mkobj.c:1124
+rng rn2(17)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+rng rn2(100)=35 @obj_resists zap.c:1470
+rng rnd(1000)=496 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(5)=4 @mksobj_init mkobj.c:1124
+rng rn2(17)=15 @blessorcurse mkobj.c:1846
+rng rn2(100)=56 @obj_resists zap.c:1470
+rng rnd(1000)=232 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=0 @mksobj_init mkobj.c:1121
+rng rn2(17)=1 @blessorcurse mkobj.c:1846
+rng rn2(7)=1 @poly_obj zap.c:1853
+rng rn2(100)=40 @obj_resists zap.c:1470
+rng rn2(100)=72 @obj_resists zap.c:1470
+rng rn2(8)=0 @obj_shudders zap.c:1497
+rng rn2(32)=4 @do_osshock zap.c:1651
+rng rn2(100)=99 @obj_resists zap.c:1470
+rng rn2(19)=0 @exercise attrib.c:509
+rng rn2(100)=19 @obj_resists zap.c:1470
+rng rn2(8)=2 @obj_shudders zap.c:1497
+rng rnd(1000)=37 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+rng rn2(100)=46 @obj_resists zap.c:1470
+rng rn2(100)=81 @obj_resists zap.c:1470
+rng rn2(8)=2 @obj_shudders zap.c:1497
+rng rnd(1000)=481 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=1 @blessorcurse mkobj.c:1846
+rng rn2(100)=12 @obj_resists zap.c:1470
+rng rnd(1000)=176 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+rng rn2(100)=69 @obj_resists zap.c:1470
+rng rnd(1000)=730 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+rng rn2(100)=8 @obj_resists zap.c:1470
+rng rn2(100)=17 @obj_resists zap.c:1470
+rng rn2(8)=0 @obj_shudders zap.c:1497
+rng rn2(32)=6 @do_osshock zap.c:1651
+rng rn2(32)=17 @do_osshock zap.c:1651
+rng rnd(1)=1 @do_osshock zap.c:1662
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(100)=59 @obj_resists zap.c:1470
+rng rn2(100)=48 @obj_resists zap.c:1470
+rng rn2(8)=7 @obj_shudders zap.c:1497
+rng rnd(1002)=984 @mkobj mkobj.c:289
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(11)=10 @mksobj_init mkobj.c:878
+rng rn2(10)=2 @mksobj_init mkobj.c:881
+rng rn2(10)=9 @blessorcurse mkobj.c:1846
+rng rn2(100)=75 @obj_resists zap.c:1470
+msg You feel shuddering vibrations.
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(91)=4 @moveloop_core allmain.c:360
+sq 10 5 pile=[{"o_id":74,"otyp":438,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"age":1},{"o_id":76,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"age":1},{"o_id":77,"otyp":54,"quan":1,"spe":0,"corpsenm":-1,"owt":40,"age":1},{"o_id":78,"otyp":474,"quan":3,"spe":0,"corpsenm":0,"owt":30,"known":1,"age":1},{"o_id":83,"otyp":415,"quan":1,"spe":8,"corpsenm":-1,"owt":7,"recharged":1,"age":1},{"o_id":85,"otyp":323,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"age":1},{"o_id":88,"otyp":314,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1},{"o_id":60,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"age":1},{"o_id":93,"otyp":88,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"age":1}]
+hero moves=2 ident=95 track={"cnt":1,"pnt":1,"sq":[[10,5]]} pack=[{"o_id":58,"otyp":422,"quan":1,"spe":4,"corpsenm":-1,"owt":7,"dknown":1,"age":1,"invlet":97}]
+cmd key s
+rng rn2(70)=29 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(91)=54 @moveloop_core allmain.c:360
+hero moves=3 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]}
+cmd key :
+win Things that are here:
+win a gold piece
+win a food ration
+win a long sword
+win 3 rocks
+win an iridium wand
+win a scroll labeled GNIK SISI VLE
+win a ruby potion
+win a food ration
+win a crossbow
+sq 10 5 pile=[{"o_id":74,"otyp":438,"quan":1,"spe":0,"corpsenm":-1,"owt":1,"known":1,"dknown":1,"age":1},{"o_id":76,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"age":1},{"o_id":77,"otyp":54,"quan":1,"spe":0,"corpsenm":-1,"owt":40,"dknown":1,"age":1},{"o_id":78,"otyp":474,"quan":3,"spe":0,"corpsenm":0,"owt":30,"known":1,"dknown":1,"age":1},{"o_id":83,"otyp":415,"quan":1,"spe":8,"corpsenm":-1,"owt":7,"dknown":1,"recharged":1,"age":1},{"o_id":85,"otyp":323,"quan":1,"spe":0,"corpsenm":-1,"owt":5,"known":1,"dknown":1,"age":1},{"o_id":88,"otyp":314,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"age":1},{"o_id":60,"otyp":293,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"known":1,"dknown":1,"age":1},{"o_id":93,"otyp":88,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"dknown":1,"age":1}]
+cmd key s
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(91)=4 @moveloop_core allmain.c:360
+hero moves=4 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]}

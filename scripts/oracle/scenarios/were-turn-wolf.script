@@ -1,0 +1,14 @@
+; were-turn-wolf: a lycanthrope at night turns (werewolf) (you_were)
+@turns
+@magic
+@want feel feverish|turn into|You feel
+@now 2026-12-13T23:00
+@retry 6
+yn-default n
+setup
+set lycn werewolf
+probe
+log on
+repeat 200 key s
+log off
+probe

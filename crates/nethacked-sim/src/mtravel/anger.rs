@@ -3,7 +3,7 @@
 
 use crate::attack_state::PlnMsg;
 use nethacked_arena::ActorId;
-use nethacked_core::{adjalign, alignlim};
+use nethacked_core::alignlim;
 use nethacked_data::mondata::{humanoid, is_watch, mindless};
 use nethacked_data::{MonsterSpeciesId as M, Prop};
 use nethacked_i18n::Messages;
@@ -68,7 +68,7 @@ impl SimulationWorld {
         } else {
             -1
         };
-        self.alignment_record = adjalign(self.alignment_record, delta, lim);
+        self.adjalign_with(delta, lim);
         let speaks = self.mdat(mon).is_some_and(humanoid) || target.mon.isshk || target.mon.isgd;
         if speaks {
             if self.couldsee(target.coord) {
@@ -101,7 +101,7 @@ impl SimulationWorld {
         } else {
             -(self.rnd(5) as i32)
         };
-        self.alignment_record = adjalign(self.alignment_record, n, lim);
+        self.adjalign_with(n, lim);
         if !self.blind() {
             say(events, Messages::engraving_fades(self.locale));
         }
@@ -253,7 +253,7 @@ impl SimulationWorld {
         m.is_peaceful = false;
         m.mon.mstrategy &= !STRAT_WAITMASK;
         let lim = alignlim(self.scheduler.turn);
-        self.alignment_record = adjalign(self.alignment_record, -1, lim);
+        self.adjalign_with(-1, lim);
         if !exclaimed {
             let who = self.mon_nam(&self.arena.actors[mon]);
             say(events, &Messages::gets_angry(&who, self.locale));

@@ -15,8 +15,16 @@ pub enum ObjectTimerKind {
     ZombifyMon,
     /// C `MELT_ICE_AWAY`, the one timer of a square.
     MeltIceAway,
-    // not modelled: BURN_OBJECT, HATCH_EGG, FIG_TRANSFORM and SHRINK_GLOB,
-    // which no caller starts (M7)
+    /// C `BURN_OBJECT`: a lit lamp or candle burns its fuel.
+    BurnObject,
+    // not modelled: HATCH_EGG and FIG_TRANSFORM have their kinds
+    // and no caller or callback yet: an egg's time is `obj.hatch_at` (M7)
+    /// C `HATCH_EGG`.
+    HatchEgg,
+    /// C `FIG_TRANSFORM`: a cursed or blessed figurine comes alive.
+    FigTransform,
+    /// C `SHRINK_GLOB`.
+    ShrinkGlob,
 }
 
 /// Cache scope disambiguates historical handles shared by saved levels.

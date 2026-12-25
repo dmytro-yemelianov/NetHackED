@@ -1,0 +1,17 @@
+; offer-human-cha-neu: sacrifice: a chaotic hero on a neutral altar
+@turns
+@magic
+@want stained
+@nowizard
+@endgame
+yn-default n
+setup
+set alignbase -1
+probe
+log on
+key #
+ext offer
+yn y
+repeat 2 key s
+log off
+probe

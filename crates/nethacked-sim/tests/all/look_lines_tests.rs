@@ -4,7 +4,7 @@
 use nethacked_arena::ItemId;
 use nethacked_data::ItemKindId as K;
 use nethacked_sim::{ActionAst, Buc, Coord, Direction, SimulationWorld};
-use nethacked_types::{Locale, WaterType};
+use nethacked_types::Locale;
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
 
@@ -31,15 +31,21 @@ fn apply(w: &mut SimulationWorld, id: ItemId) -> Vec<String> {
     act(w, ActionAst::Apply(item))
 }
 
-fn dip(w: &mut SimulationWorld, id: ItemId, into_water: WaterType) -> Vec<String> {
-    let item_index = index(w, id);
-    act(
+fn dip(w: &mut SimulationWorld, id: ItemId, buc: Buc) -> Vec<String> {
+    let source = water_potion(w, buc);
+    w.arena.items[source].obj.bknown = false;
+    let (item_index, potion) = (index(w, id), index(w, source));
+    let said = act(
         w,
         ActionAst::Dip {
-            item_index,
-            into_water: Some(into_water),
+            item_index: Some(item_index),
+            potion: Some(potion),
         },
-    )
+    );
+    assert!(
+        !w.arena.items.contains_key(source) || said == ["Interesting..."] || said == ["Цікаво..."]
+    );
+    said
 }
 
 #[test]
@@ -47,10 +53,10 @@ fn a_dipped_object_glows_by_its_blessing() {
     // C H2Opotion_dip: the glow, and the hero who sees it knows the blessing
     let dagger = "Your runed dagger glows";
     for (old, water, line) in [
-        (Buc::Uncursed, WaterType::Holy, " with a light blue aura."),
-        (Buc::Uncursed, WaterType::Unholy, " with a black aura."),
-        (Buc::Cursed, WaterType::Plain, " amber."),
-        (Buc::Blessed, WaterType::Plain, " brown."),
+        (Buc::Uncursed, Buc::Blessed, " with a light blue aura."),
+        (Buc::Uncursed, Buc::Cursed, " with a black aura."),
+        (Buc::Cursed, Buc::Blessed, " amber."),
+        (Buc::Blessed, Buc::Cursed, " brown."),
     ] {
         let mut w = hero();
         let id = carry(&mut w, K::ELVEN_DAGGER, old);
@@ -66,7 +72,7 @@ fn a_blind_hero_sees_no_glow() {
     let id = carry(&mut w, K::ELVEN_DAGGER, Buc::Uncursed);
     w.arena.items[id].obj.bknown = true;
     w.hero.afflictions.transient.blinded = 10;
-    assert!(dip(&mut w, id, WaterType::Holy).is_empty());
+    assert!(dip(&mut w, id, Buc::Blessed).is_empty());
     assert!(!w.arena.items[id].obj.bknown);
     assert_eq!(w.arena.items[id].buc, Buc::Blessed);
 }
@@ -76,7 +82,7 @@ fn a_dip_without_an_effect_is_interesting() {
     // C potion_dip's last line
     let mut w = hero();
     let id = carry(&mut w, K::ELVEN_DAGGER, Buc::Uncursed);
-    assert_eq!(dip(&mut w, id, WaterType::Plain), ["Interesting..."]);
+    assert_eq!(dip(&mut w, id, Buc::Uncursed), ["Interesting..."]);
 }
 
 #[test]
@@ -85,7 +91,7 @@ fn a_potion_dilutes_by_its_look() {
     let mut w = hero();
     let id = carry(&mut w, K::POT_SLEEPING, Buc::Uncursed);
     let want = format!("Your {} potion dilutes.", look(&w, K::POT_SLEEPING));
-    assert_eq!(dip(&mut w, id, WaterType::Plain), [want]);
+    assert_eq!(dip(&mut w, id, Buc::Uncursed), [want]);
 }
 
 #[test]
@@ -94,12 +100,14 @@ fn potions_that_mix_show_the_look_of_the_mixture() {
     let mut w = hero();
     let healing = carry(&mut w, K::POT_HEALING, Buc::Uncursed);
     let speed = carry(&mut w, K::POT_SPEED, Buc::Uncursed);
-    let (reagent, target) = (index(&w, speed), index(&w, healing));
-    let got = lines(&w.handle_dip_potion(reagent, target));
+    let (item_index, potion) = (Some(index(&w, healing)), Some(index(&w, speed)));
+    let got = act(&mut w, ActionAst::Dip { item_index, potion });
     let [obj, other, mixture] =
         [K::POT_HEALING, K::POT_SPEED, K::POT_EXTRA_HEALING].map(|kind| look(&w, kind));
     let mix = format!("The {obj} potion mixes with the {other} potion...");
-    assert_eq!(got, [mix, format!("The mixture looks {mixture}.")]);
+    let looks = format!("The mixture looks {mixture}.");
+    let held = format!("e - a diluted {mixture} potion."); // hold_potion's prinv
+    assert_eq!(got, [mix, looks, held]);
 }
 
 #[test]
@@ -244,7 +252,12 @@ fn the_bell_shows_itself_only_where_it_works() {
     let mut w = hero();
     let bell = carry(&mut w, K::BELL_OF_OPENING, Buc::Uncursed);
     w.arena.items[bell].enchantment = 3; // its charges
-    assert_eq!(apply(&mut w, bell), ["You ring the silver bell."]);
+    let quiet = [
+        "You ring the silver bell.",
+        "You don't find anything.",
+        "Nothing happens.",
+    ];
+    assert_eq!(apply(&mut w, bell), quiet);
     assert!(!w.oc_name_known(K::BELL_OF_OPENING));
     // C invocation_pos: only on Invocation_lev, the last but one of Gehennom
     support_made::stand_at_invocation(&mut w);
@@ -345,7 +358,7 @@ fn the_lines_are_ukrainian_too() {
     let lamp = carry(&mut w, K::MAGIC_LAMP, Buc::Uncursed);
     w.set_locale(Locale::Uk);
     assert_eq!(apply(&mut w, lamp), ["Ваша лампа тепер горить."]);
-    assert_eq!(dip(&mut w, lamp, WaterType::Plain), ["Цікаво..."]);
+    assert_eq!(dip(&mut w, lamp, Buc::Uncursed), ["Цікаво..."]);
     let ring = carry(&mut w, K::RIN_CONFLICT, Buc::Uncursed);
     let (item_index, container_index) = (index(&w, ring), index(&w, lamp));
     let put = ActionAst::PutInContainer {
@@ -354,4 +367,13 @@ fn the_lines_are_ukrainian_too() {
     };
     let who = w.tobjnam_observe(lamp, None);
     assert_eq!(act(&mut w, put), [format!("{who}: це не контейнер.")]);
+}
+
+/// A carried potion of water, `buc`, to dip into.
+fn water_potion(w: &mut SimulationWorld, buc: nethacked_types::Buc) -> ItemId {
+    w.arena.spawn_item(nethacked_data::create_item_record(
+        nethacked_data::ItemKindId::POT_WATER,
+        nethacked_arena::ItemLocation::CarriedBy(w.player_id),
+        buc,
+    ))
 }

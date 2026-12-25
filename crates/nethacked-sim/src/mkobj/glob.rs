@@ -1,6 +1,6 @@
 //! The globs of the puddings run together (C `mkobj.c` `obj_nexto`,
 //! `obj_nexto_xy`, `obj_absorb`, `obj_meld`, `pudding_merge_message`).
-// not modelled: the SHRINK_GLOB timers that obj_absorb averages, and the merging of globs
+// not modelled: the merging of globs
 // picked up or dropped (M7); orotten, which the object does not keep (M7)
 
 use nethacked_arena::{HowLost, ItemId, ItemLocation};
@@ -10,6 +10,7 @@ use nethacked_types::Coord;
 use super::kinds::is_pudding;
 use crate::events::GameEvent;
 use crate::monmove::isok;
+use crate::object_timers::{ObjectTimerKind, ObjectTimerTarget};
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -112,10 +113,14 @@ impl SimulationWorld {
             a.obj.oeaten = o1wt + o2wt;
         }
         a.quantity = 1;
-        // not modelled: the average of the two globs' SHRINK_GLOB timers and
-        // start_glob_timeout with it (mkobj.c:3738-3742); the engine keeps no
-        // glob timers (M7, as init_glob). The average is never below 1, so C
-        // draws nothing there.
+        // the average of the two globs' timers, which is never below 1
+        let mut left = |glob| {
+            let glob = ObjectTimerTarget::Active(glob);
+            let tm = self.stop_object_timer(glob, ObjectTimerKind::ShrinkGlob);
+            tm.filter(|tm| *tm != 0).map_or(25, |tm| tm as i64)
+        };
+        let when = (left(obj1) + left(obj2) + 1) / 2;
+        self.start_glob_timeout(obj1, when);
         // get rid of second glob, return augmented first one
         self.dealloc_obj(obj2);
         obj1

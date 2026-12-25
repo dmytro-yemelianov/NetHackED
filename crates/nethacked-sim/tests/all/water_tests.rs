@@ -21,7 +21,8 @@ use rand_chacha::ChaCha8Rng;
 use walk::{at, drop_at, give, grant, put_hero, room, set_trap, spawn, HERO};
 
 /// The traces of the card that agree to their end.
-const AGREE: [&str; 11] = [
+const AGREE: [&str; 16] = [
+    "lava-drop",
     "water-acid",
     "water-crawl-out",
     "water-pack-wet",
@@ -33,32 +34,30 @@ const AGREE: [&str; 11] = [
     "ice-walk",
     "lava-flood",
     "lava-resist",
+    "water-pack-burn",
+    "ice-freeze",
+    "ice-fire",
+    "ice-fire-trap",
 ];
 
 const BONES: &str = "the death's can_make_bones rn2(1) (bones.c, M8)";
 const TIP: &str = "the tip that C gives once, svc.context.tips (M8)";
-const ZAP: &str = "the hero's own zap: exercise and dobuzz of a wand (M7)";
+const CUT: &str = "the trace ends inside the loop of start_melt_ice_timeout";
 
 const DRAW_1: &str = "C made 1 draws Rust did not";
 const EXERCISE: &str = "at exercise attrib.c:509";
-const DOBUZZ: &str = "at dobuzz zap.c:4824";
-const VAPORS: &str = "the vapors of the boiled potion, potionbreathe (M7)";
+const LIT: &str = "the oil that catches fire in the lava, catch_lit (M7)";
 
 /// The other traces: exactly the commands that agree, a word of the difference
 /// that ends the replay, and who owns it.
 #[rustfmt::skip]
-const STOPS: [(&str, usize, &str, &str); 11] = [
+const STOPS: [(&str, usize, &str, &str); 6] = [
     ("lava-boulder", 2, "(Tip: use 'm' prefix", TIP),
     ("water-drown", 3, DRAW_1, BONES),
     ("lava-walk-in", 0, DRAW_1, BONES),
     ("lava-sink", 13, DRAW_1, BONES),
-    ("lava-pack", 1, EXERCISE, VAPORS),
-    ("lava-drop", 3, EXERCISE, VAPORS),
-    ("water-freeze", 0, EXERCISE, ZAP),
-    ("water-pack-burn", 0, DOBUZZ, ZAP),
-    ("ice-freeze", 0, EXERCISE, ZAP),
-    ("ice-fire", 0, DOBUZZ, ZAP),
-    ("ice-fire-trap", 0, DOBUZZ, ZAP),
+    ("lava-pack", 1, EXERCISE, LIT),
+    ("water-freeze", 0, "ice.rs", CUT),
 ];
 
 #[test]

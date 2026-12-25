@@ -40,7 +40,7 @@ pub(super) fn surface_nom_uk(surface: &str) -> &'static str {
 
 /// The genitive ("дістатися до") of what C's `cant_reach_floor` and
 /// `ceiling()` name.
-fn reach_uk(what: &str) -> &'static str {
+pub(super) fn reach_uk(what: &str) -> &'static str {
     match what {
         "boulder" => "валуна",
         "statue" => "статуї",

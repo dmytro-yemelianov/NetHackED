@@ -1,0 +1,17 @@
+; offer-wraith: sacrifice: undead: the wraith bonus
+@turns
+@magic
+@want consumed
+@nowizard
+@endgame
+yn-default n
+setup
+set blesscnt 500
+probe
+log on
+key #
+ext offer
+yn y
+repeat 2 key s
+log off
+probe

@@ -8,6 +8,7 @@
 //! [`SimulationWorld::weight`] is C's `owt`).
 
 mod buc;
+mod cancel;
 mod contents;
 mod corpstat;
 pub use corpstat::CorpstatFlags;
@@ -18,6 +19,7 @@ pub(crate) mod kinds;
 pub(crate) mod probs;
 mod remains;
 mod select;
+mod shrink;
 pub(crate) mod species;
 mod weight;
 
@@ -25,6 +27,7 @@ pub(crate) use weight::msize;
 
 use std::sync::Arc;
 
+use crate::artifact::ONAME_RANDOM;
 use nethacked_arena::{CorpseSpecies, ItemId, ItemLocation, ItemRecord, ObjState};
 use nethacked_data::items::create_item_record;
 use nethacked_data::object_tables::DKNOWNS;
@@ -133,6 +136,9 @@ impl SimulationWorld {
             ..ObjState::default()
         };
         let id = self.arena.spawn_item(rec);
+        if christened {
+            self.artifact_origin(id, ONAME_RANDOM, &mut Vec::new());
+        }
         self.unknow_object(id);
         if init {
             self.mksobj_init(id, artif, place);

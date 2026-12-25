@@ -171,7 +171,7 @@ impl SimulationWorld {
             part
         } else {
             if self.owornmask(stack).bits() != 0 {
-                self.remove_worn_item(stack, events);
+                self.remove_worn_item(stack, false, events);
             }
             stack
         };
@@ -189,10 +189,7 @@ impl SimulationWorld {
         } else {
             obj.class == ItemClass::Weapon
         };
-        let impaired = {
-            let t = &self.hero.afflictions.transient;
-            t.confused > 0 || t.stunned > 0
-        };
+        let impaired = self.confusion() || self.stunned();
         if obj.quan <= 1 || !launcher_ok || impaired {
             return multishot;
         }

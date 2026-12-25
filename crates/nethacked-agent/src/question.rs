@@ -3,8 +3,11 @@
 //! word of the question ([`SimulationWorld::pending_question`]); nothing here
 //! writes one.
 
+use nethacked_arena::ItemId;
 use nethacked_i18n::Messages;
-use nethacked_sim::question::{GetobjOk, PendingQuestion, QuestionKind, QuestionView, UntrapStage};
+use nethacked_sim::question::{
+    GetobjOk, MagicAsk, MagicQuestion, PendingQuestion, QuestionKind, QuestionView, UntrapStage,
+};
 use nethacked_sim::{ActionAst, SimulationWorld};
 use nethacked_types::{Coord, Direction};
 
@@ -59,6 +62,22 @@ const CHARGE: ItemQuery = ItemQuery {
     hands: Fit::Exclude,
     allow_count: true,
 };
+
+/// The paper of the magic marker's getobj.
+// C: write.c dowrite
+const WRITE_ON: ItemQuery = ItemQuery {
+    verb: "write on",
+    fit: write_ok,
+    gold: Fit::Exclude,
+    prompt_always: true,
+    hands: Fit::Exclude,
+    allow_count: false,
+};
+
+fn write_ok(w: &SimulationWorld, index: usize) -> Fit {
+    let id = carried_ids(w).get(index).copied();
+    fit_of(id.map(|id| w.write_ok(id)))
+}
 
 fn unsqueak_ok(w: &SimulationWorld, index: usize) -> Fit {
     let id = carried_ids(w).get(index).copied();
@@ -159,14 +178,19 @@ fn reply_from_text(kind: QuestionKind, text: &str) -> Result<nethacked_core::Rep
 
 impl AgentSession {
     /// The question that C reads with `getobj`, if it is one: the tool for a
-    /// squeaky board, what to charge. The engine checks the letter.
-    // C: trap.c disarm_squeaky_board, read.c seffect_charging
-    fn item_question(&self) -> Option<&'static ItemQuery> {
+    /// squeaky board, what to charge, what to write on. The engine checks
+    /// the letter.
+    // C: trap.c disarm_squeaky_board, read.c seffect_charging, write.c dowrite
+    fn item_question(&self) -> Option<&'static ItemQuery<'static>> {
         match &self.world().pending {
             Some(PendingQuestion::Untrap(q)) => {
                 matches!(q.stage, UntrapStage::Tool { .. }).then_some(&UNSQUEAK)
             }
             Some(PendingQuestion::Charge(_)) => Some(&CHARGE),
+            Some(PendingQuestion::Magic(MagicQuestion {
+                ask: MagicAsk::WriteWhat { paper, .. },
+                ..
+            })) => (*paper == ItemId::default()).then_some(&WRITE_ON),
             _ => None,
         }
     }

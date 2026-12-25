@@ -2,7 +2,7 @@
 //! the level abilities (attrib.c adjabil), the timeouts of nh_timeout
 //! (timeout.c) and the predicates' extrinsic part.
 
-use nethacked_data::props::intrinsic::{FROMEXPER, FROMOUTSIDE, FROMRACE, TIMEOUT};
+use nethacked_data::props::intrinsic::{FROMEXPER, FROMFORM, FROMOUTSIDE, FROMRACE, TIMEOUT};
 use nethacked_data::{CharacterConfig, Gender, Prop, RaceId, RoleId, WornMask};
 use nethacked_sim::{ActionAst, Alignment, Coord, Direction, GameEvent, SimulationWorld, Tile};
 #[allow(dead_code)]
@@ -45,6 +45,23 @@ fn lines(events: &[GameEvent]) -> Vec<String> {
     events.iter().filter_map(text).collect()
 }
 
+/// C nh_timeout (timeout.c:754, 874): hearing comes back, and walls are solid again.
+#[test]
+fn deafness_and_walking_through_walls_end_with_their_lines() {
+    let mut w = hero(RoleId::Valkyrie, RaceId::Human, Alignment::Neutral);
+    for p in [Prop::Deaf, Prop::PassesWalls] {
+        w.hero_props.get_mut(p).intrinsic = 1;
+    }
+    let said = lines(&w.step_player_action(ActionAst::Wait));
+    for line in [
+        "You can hear again.",
+        "You're back to your normal self again.",
+    ] {
+        assert!(said.iter().any(|l| l == line), "{said:?}");
+    }
+    assert!(!w.deaf());
+}
+
 /// C elf_abil (attrib.c:95): sleep resistance at XL4, from the race.
 #[test]
 fn elf_sleep_res_is_fromrace() {
@@ -66,7 +83,9 @@ fn level_ability_is_fromexper() {
     let mut w = hero(RoleId::Valkyrie, RaceId::Human, Alignment::Neutral);
     assert!(!w.fast());
     // Her level-1 ability is never lost to level loss (FROMOUTSIDE).
-    assert_eq!(w.uprop(Prop::ColdRes).intrinsic, FROMEXPER | FROMOUTSIDE);
+    // Her own species resists cold too (set_uasmon, monsters.h MR_COLD).
+    let cold = w.uprop(Prop::ColdRes).intrinsic;
+    assert_eq!(cold, FROMEXPER | FROMOUTSIDE | FROMFORM);
     let events = w.wiz_level_change(7);
     assert!(w.fast() && !w.very_fast());
     assert_eq!(w.uprop(Prop::Fast).intrinsic, FROMEXPER);

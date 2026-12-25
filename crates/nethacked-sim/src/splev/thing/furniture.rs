@@ -179,9 +179,10 @@ pub fn lspo_engraving(
         return Ok(Vec::new()); // C would engrave outside of the level
     };
     world.make_engr_at(at, &txt, "", 0, DUST + etyp as i32);
-    if let Some(ep) = world.level.engravings.get_mut(&at) {
+    if let Some(mut ep) = world.engr_at(at).cloned() {
         ep.guardobjects = guardobjs;
         ep.nowipeout = !wipeout;
+        world.level.set_engraving(at, ep);
     }
     Ok(Vec::new())
 }

@@ -84,6 +84,27 @@ fn dip_picks_the_object_then_asks_about_the_fountain() {
     assert!(matches!(r, Reply::Done { .. }), "{r:?}");
 }
 
+// C: potion.c dodip, its second getobj
+#[test]
+fn past_the_fountain_dip_asks_for_the_potion() {
+    let mut s = staged(json!({
+        "items": [{"name": "long sword"}, {"name": "potion of water"}],
+        "terrain": [{"kind": "fountain"}],
+    }));
+    let letters: Vec<char> = s.inventory().iter().map(|i| i.letter).collect();
+    let [.., sword, potion] = letters[..] else {
+        panic!("{letters:?}");
+    };
+    let mut answers = vec![Answer::Item(sword), Answer::YesNo('n')];
+    let p = asked(s.command(Command::Dip, &answers));
+    assert!(matches!(p.kind, PromptKind::Item { .. }), "{p:?}");
+    assert!(p.text.starts_with("What do you want to dip "), "{p:?}");
+    assert!(p.text.contains(" into? ["), "{p:?}");
+    answers.push(Answer::Item(potion));
+    let r = s.command(Command::Dip, &answers);
+    assert!(matches!(r, Reply::Done { .. }), "{r:?}");
+}
+
 #[test]
 fn sit_and_force_are_commands() {
     assert_eq!(command_for_name("sit"), Some(Command::Sit));
@@ -111,8 +132,8 @@ fn the_text_actions() {
         ..none()
     };
     let want = ActionAst::Dip {
-        item_index: 2,
-        into_water: None,
+        item_index: Some(2),
+        potion: None,
     };
     assert_eq!(parse("dip", here), want);
 }
@@ -317,8 +338,8 @@ fn no_client_names_a_water() {
         ..ActionArgs::default()
     };
     let want = ActionAst::Dip {
-        item_index: index,
-        into_water: None,
+        item_index: Some(index),
+        potion: None,
     };
     assert_eq!(parse_action("dip", &args), Ok(want));
     s.step_named("dip", &args).unwrap();

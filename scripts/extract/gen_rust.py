@@ -317,6 +317,15 @@ def artifact_worn_props(a):
     return out
 
 
+# C: include/artifact.h SPFX_*: each `spfx` word's bit
+SPFX_BIT = {"nogen": 0x1, "restr": 0x2, "intel": 0x4, "speak": 0x8, "seek": 0x10, "warn": 0x20, "attk": 0x40,
+            "defn": 0x80, "drli": 0x100, "search": 0x200, "behead": 0x400, "halres": 0x800, "esp": 0x1000,
+            "stlth": 0x2000, "regen": 0x4000, "eregen": 0x8000, "hspdam": 0x10000, "hphdam": 0x20000,
+            "tctrl": 0x40000, "luck": 0x80000, "dmons": 0x100000, "dclas": 0x200000, "dflag1": 0x400000,
+            "dflag2": 0x800000, "dalign": 0x1000000, "xray": 0x2000000, "reflect": 0x4000000, "protect": 0x8000000}
+ARTI_ALIGN = {1: "Lawful", 0: "Neutral", -1: "Chaotic", -128: "Unaligned"}
+
+
 def render_artifacts(arts):
     rows = []
     for a in arts:
@@ -327,7 +336,11 @@ def render_artifacts(arts):
             "pub const ARTIFACT_WORN_PROPS: &[(&str, &[Prop])] = &[\n"
             + "".join(f"    ({rs('ART_' + a['id'])}, &[{', '.join('Prop::' + x for x in props)}]),\n"
                       for a in arts if (props := artifact_worn_props(a))) + "];\n")
-    return HEADER + "pub const ARTIFACT_ROWS: &[ArtifactRow] = &[\n" + "".join(rows) + "];\n" + worn
+    marks = ("\n/// C `artilist[]`'s `spfx`, `alignment` and `race`.\n"
+             "pub const ARTIFACT_MARKS: &[(&str, u64, Alignment, Option<&str>)] = &[\n"
+             + "".join(f"    ({rs('ART_' + a['id'])}, {sum(SPFX_BIT[x] for x in a['spfx']):#x}, "
+                       f"Alignment::{ARTI_ALIGN[a['alignment']]}, {opt(a.get('race'))}),\n" for a in arts) + "];\n")
+    return HEADER + "pub const ARTIFACT_ROWS: &[ArtifactRow] = &[\n" + "".join(rows) + "];\n" + worn + marks
 
 
 def render_class_probs(tables):
@@ -357,6 +370,14 @@ def abilities(r):
                             f"gain: {rs(a['gain'])}, lose: {rs(a['lose'])} }}" for a in r.get("abilities", [])) + "]"
 
 
+def role_spells(r):
+    """C `spelbase` .. `spelsbon` of `struct Role` (include/you.h)."""
+    stat = pick({"int": "Int", "wis": "Wis"}, r["spell_stat"], r["src"])
+    return (f"RoleSpells {{ spelbase: {r['spell_base']}, spelheal: {r['spell_heal']}, spelshld: {r['spell_shield']}, "
+            f"spelarmr: {r['spell_armor']}, spelstat: SpellStat::{stat}, "
+            f"spelspec: Some(ItemKindId::{r['spell_special']}), spelsbon: {r['spell_special_bonus']} }}")
+
+
 def render_roles(roles, races):
     arr = lambda d: "[" + ", ".join(str(d[k]) for k in STATS) + "]"
     out = HEADER + "\n/// C `roles[]` (src/role.c): attribute and advancement tables.\npub static ROLE_STATS: &[RoleStats] = &[\n"
@@ -370,7 +391,7 @@ def render_roles(roles, races):
                 f"both_genders: {str(both).lower()}, ranks: [{ranks}], abilities: {abilities(r)}, "
                 f"attr_base: {arr(r['attr_base'])}, attr_dist: {arr(r['attr_dist'])}, "
                 f"hp: {advance(r['hp_advance'])}, energy: {advance(r['energy_advance'])}, xlev: {r['xlev']}, "
-                f"initial_record: {r['initial_record']}, pet: {pet} }},\n")
+                f"initial_record: {r['initial_record']}, spells: {role_spells(r)}, pet: {pet} }},\n")
     out += "];\n\n/// C `races[]` (src/role.c): attribute limits and advancement.\npub static RACE_STATS: &[RaceStats] = &[\n"
     for r in races:
         out += (f"    RaceStats {{ noun: {rs(r['noun'])}, adjective: {rs(r['adjective'])}, abilities: {abilities(r)}, "

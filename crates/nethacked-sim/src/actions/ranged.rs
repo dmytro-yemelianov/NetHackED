@@ -14,10 +14,7 @@ impl SimulationWorld {
                 // simplified saddle check
                 if true {
                     let player = &mut self.hero;
-                    player.mount = Some(MountState {
-                        steed_id: actor_id,
-                        saddle_equipped: true,
-                    });
+                    player.mount = Some(MountState { steed_id: actor_id });
                     events.push(GameEvent::LogMessage {
                         text: nethacked_i18n::Messages::mount_steed(self.locale).into(),
                     });

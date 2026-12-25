@@ -11,9 +11,8 @@ use nethacked_i18n::Messages;
 use nethacked_types::Locale;
 use serde::{Deserialize, Serialize};
 
-use crate::actions::wand_legacy::BackfireEnd;
 use crate::progress::HeroProgress;
-use crate::world::{KillerFormat, LoseHpOutcome, SimulationWorld};
+use crate::world::{KillerFormat, SimulationWorld};
 use crate::GameEvent;
 
 pub(crate) mod delayed;
@@ -368,17 +367,6 @@ impl SimulationWorld {
         events.extend(self.end_game(EndHow::Ascended, Killer::default()));
     }
 
-    /// zap.c `backfire`: `losehp` killed the hero ("You die..." was said).
-    pub(crate) fn end_after_backfire(&mut self, end: &BackfireEnd, events: &mut Vec<GameEvent>) {
-        if let BackfireEnd::Terminal(LoseHpOutcome::Died { killer, format }) = end {
-            let killer = Killer {
-                format: *format,
-                name: killer.clone(),
-            };
-            events.extend(self.end_game(EndHow::Died, killer));
-        }
-    }
-
     /// C `done`: `u.uhp = u.mh = 0` for a death.
     fn zero_hero_hp(&mut self) {
         if let Some(p) = self.arena.actors.get_mut(self.player_id) {
@@ -386,9 +374,7 @@ impl SimulationWorld {
             p.is_dead = true;
         }
         self.hero.base_hp = 0;
-        if let Some(poly) = &mut self.hero.polymorph {
-            poly.hp = 0;
-        }
+        self.hero.mh = 0;
     }
 
     /// C `really_done` (end.c): the quit and escape killer formats, the
@@ -437,6 +423,7 @@ impl SimulationWorld {
         if how < EndHow::Genocided && self.launch_in_progress() {
             self.force_launch_placement(ev);
         }
+        self.limbo_bc_to_floor(ev);
         let deepest = self.deepest_level();
         let umoney = i64::from(self.player_gold) + self.hidden_gold(true);
         let gain = umoney - i64::from(self.ending.umoney0);

@@ -1,0 +1,13 @@
+; engrave-altar: an altar (the god objects)
+@turns
+@magic
+@want altar|not|write
+yn-default n
+setup
+probe
+log on
+key E
+yn -
+repeat 3 key s
+log off
+probe

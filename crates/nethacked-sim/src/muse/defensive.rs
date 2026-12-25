@@ -147,6 +147,8 @@ impl SimulationWorld {
     }
 
     /// `use_defensive`'s unicorn horn (muse.c:817-835), carried or its own.
+    // not modelled: a horn the hero applies, `use_unicorn_horn` with its
+    // make_deaf and make_vomiting (apply.c, M7b)
     // C: muse.c use_defensive
     fn use_unicorn_horn(
         &mut self,

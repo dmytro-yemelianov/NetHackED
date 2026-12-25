@@ -6,7 +6,6 @@ use nethacked_data::ItemKindId as K;
 use nethacked_i18n::{Messages, UsageFee};
 use nethacked_types::ItemClass;
 
-use crate::actions::wand::ports::UnpaidUsage;
 use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
@@ -75,31 +74,5 @@ impl SimulationWorld {
         if let Some(e) = self.arena.actors[shkp].mon.eshk.as_mut() {
             e.debit += tmp;
         }
-    }
-
-    /// The usage fee of each unpaid wand the hero carries, for the zap's
-    /// own `check_unpaid_usage` (actions/wand/usage_fee.rs), which runs
-    /// without the world.
-    // C: shk.c check_unpaid_usage
-    pub(crate) fn wand_usages(&mut self) -> Vec<(ItemId, UnpaidUsage)> {
-        let wands = self.invent();
-        let wands = wands
-            .into_iter()
-            .filter(|&id| self.arena.items[id].class == ItemClass::Wand);
-        let mut out = Vec::new();
-        for wand in wands.collect::<Vec<_>>() {
-            let Some(shopkeeper) = self.usage_shk(wand) else {
-                continue;
-            };
-            out.push((
-                wand,
-                UnpaidUsage {
-                    shopkeeper,
-                    fee: self.cost_per_charge(Some(shopkeeper), wand, false),
-                    speaks: !self.deaf() && !self.muteshk(shopkeeper),
-                },
-            ));
-        }
-        out
     }
 }

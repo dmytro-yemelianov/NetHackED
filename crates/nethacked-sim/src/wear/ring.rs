@@ -220,10 +220,16 @@ impl SimulationWorld {
         if oldprop == 0 && w.intrinsic == 0 && w.blocked == 0 && !self.blind() {
             self.learnring(obj, true);
             // not modelled: newsym
-            let halluc = self.hallucination();
-            let text = Messages::self_invis_message(halluc, self.see_invisible(), self.locale);
-            say(events, text);
+            self.self_invis_message(events);
         }
+    }
+
+    /// C `self_invis_message()`.
+    // C: potion.c self_invis_message
+    pub(crate) fn self_invis_message(&mut self, events: &mut Vec<GameEvent>) {
+        let halluc = self.hallucination();
+        let text = Messages::self_invis_message(halluc, self.see_invisible(), self.locale);
+        say(events, text);
     }
 
     /// `Ring_off_or_gone`'s ring of see invisible.

@@ -84,6 +84,9 @@ pub fn passes_bars(mptr: &MonsterDef) -> bool {
 impl SimulationWorld {
     /// C `mon->data`.
     pub(crate) fn mdat(&self, mon: ActorId) -> Option<&MonsterDef> {
+        if mon == self.player_id {
+            return self.youmonst_data();
+        }
         self.ruleset.monster_for_actor(self.arena.actors.get(mon)?)
     }
 
@@ -197,7 +200,6 @@ impl SimulationWorld {
 
     /// C `m_poisongas_ok(mon)`: whether poison gas would trouble a monster
     /// or the hero. The square is not asked for gas.
-    // not modelled: u.uinvulnerable (M7)
     // C: mon.c m_poisongas_ok
     pub fn m_poisongas_ok(&self, mon: ActorId) -> PoisonGas {
         let is_you = mon == self.player_id;
@@ -226,7 +228,9 @@ impl SimulationWorld {
             true => self.poison_resistance(),
             false => self.resists_elem(mon, Prop::PoisonRes),
         };
-        if breathes_gas || (is_you && (self.breathless() || self.plight.uinwater)) {
+        if breathes_gas
+            || (is_you && (self.gods.uinvulnerable || self.breathless() || self.plight.uinwater))
+        {
             PoisonGas::Ok
         } else if resists {
             PoisonGas::Minor

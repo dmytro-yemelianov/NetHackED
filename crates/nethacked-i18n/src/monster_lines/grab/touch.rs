@@ -331,14 +331,14 @@ impl Messages {
         }
     }
 
-    /// C `heal_legs` (do.c:2468): "Your %s %s better.", the legs when both
-    /// were wounded.
-    pub fn legs_feel_better(both: bool, locale: Locale) -> &'static str {
+    /// C `heal_legs` (do.c:2468): "Your %s %s better.", all the `leg`s of
+    /// her form when both were wounded.
+    pub fn legs_feel_better(leg: &str, both: bool, locale: Locale) -> String {
         match (locale, both) {
-            (Locale::En, true) => "Your legs feel better.",
-            (Locale::En, false) => "Your leg feels better.",
-            (Locale::Uk, true) => "Вашим ногам краще.",
-            (Locale::Uk, false) => "Вашій нозі краще.",
+            (Locale::En, true) => format!("Your {} feel better.", crate::makeplural(leg)),
+            (Locale::En, false) => format!("Your {leg} feels better."),
+            (Locale::Uk, true) => "Вашим ногам краще.".to_string(),
+            (Locale::Uk, false) => "Вашій нозі краще.".to_string(),
         }
     }
 

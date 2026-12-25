@@ -10,16 +10,15 @@ use nethacked_i18n::Messages;
 use nethacked_types::{Skill, SkillLevel};
 
 use crate::events::GameEvent;
+use crate::spell::spell_skilltype;
 use crate::weapon::{is_ammo, weapon_type, WeaponObj};
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// The hero's starting skills over her starting inventory: Basic in each
     /// carried weapon but ammunition, the role's spell schools, then every
-    /// skill of the role's table at least Unskilled with its maximum. Not
-    /// modelled: `unrestrict_weapon_skill(spell_skilltype(urole.spelspec))`
-    /// (none: the role's special spell is not in the data; its school is in every
-    /// engine role's table, so C's call changes nothing).
+    /// skill of the role's table at least Unskilled with its maximum, and at
+    /// least Basic to be had in the school of the role's special spell.
     // C: weapon.c skill_init
     pub(crate) fn skill_init(&mut self) {
         let Some(role) = self.role_id else {
@@ -45,7 +44,28 @@ impl SimulationWorld {
         }
         self.skill_init_role(role);
         self.skill_init_advance();
+        // each role has a special spell; allow at least basic for its type
+        let special = self.role_spells().spelspec.and_then(spell_skilltype);
+        if let Some(school) = special {
+            self.unrestrict_weapon_skill(school as i32, &mut Vec::new());
+        }
         self.skill_based_spellbook_id();
+    }
+
+    /// C `unrestrict_weapon_skill(skill)`: a restricted skill can be learned to Basic; 0 is
+    /// `P_NONE`.
+    // C: weapon.c unrestrict_weapon_skill
+    #[allow(clippy::ptr_arg)] // the signature of its callers' cards
+    pub(crate) fn unrestrict_weapon_skill(&mut self, skill: i32, _events: &mut Vec<GameEvent>) {
+        let Some(skill) = Skill::ALL.into_iter().find(|s| *s as i32 == skill) else {
+            return;
+        };
+        let tree = &mut self.hero.skills;
+        if tree.restricted(skill) {
+            tree.skills.insert(skill, SkillLevel::Unskilled);
+            tree.max.insert(skill, SkillLevel::Basic);
+            tree.advance.insert(skill, 0);
+        }
     }
 
     /// `skill_init`'s spell schools, the role's maximums and its riders.

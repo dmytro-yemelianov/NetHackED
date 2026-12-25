@@ -1,0 +1,17 @@
+; offer-amulet-other: sacrifice: the same, another altar
+@turns
+@magic
+@want ashamed
+@nowizard
+@endgame
+yn-default n
+setup
+line nothing
+probe
+log on
+key #
+ext offer
+yn a
+repeat 2 key s
+log off
+probe

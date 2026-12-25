@@ -33,6 +33,7 @@ pub(crate) const SHOP_PIT_COST: i64 = 100;
 pub(crate) const SHOP_BARS_COST: i64 = 300;
 
 // C hack.h:284-303 `cost_alteration_types`, hack.h:308 `unpaid_cost_flags`.
+pub(crate) const COST_CANCEL: i32 = 0;
 pub(crate) const COST_DRAIN: i32 = 1;
 pub(crate) const COST_UNCHRG: i32 = 2;
 pub(crate) const COST_UNBLSS: i32 = 3;
@@ -40,6 +41,8 @@ pub(crate) const COST_UNCURS: i32 = 4;
 pub(crate) const COST_DECHNT: i32 = 5;
 pub(crate) const COST_DEGRD: i32 = 6;
 pub(crate) const COST_BURN: i32 = 9;
+pub(crate) const COST_NUTRLZ: i32 = 10;
+pub(crate) const COST_DSTROY: i32 = 11;
 pub(crate) const COST_BITE: i32 = 13;
 pub(crate) const COST_BRKLCK: i32 = 15;
 pub(crate) const COST_RUST: i32 = 16;

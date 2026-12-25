@@ -27,3 +27,4 @@
 {"Loot":{"prompt":"Take out what?","stage":{"Step":{"container":{"idx":10,"version":1},"more":[],"changed":false,"used":false,"took":true,"steps":["Out","In"]}},"rows":[]}}
 {"Charge":{"prompt":"What do you want to charge? [b or ?*]","scroll":"Blessed","spent":12}}
 {"Tip":{"prompt":"Tip which container?","stage":{"Which":[{"idx":10,"version":1}]},"rows":[],"heads":[[1,""]]}}
+{"Magic":{"ask":{"RefreshSpell":{"book":{"idx":10,"version":1}}},"prompt":"Refresh your memory anyway?","rows":[],"spent":0}}

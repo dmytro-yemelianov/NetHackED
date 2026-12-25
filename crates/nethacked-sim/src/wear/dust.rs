@@ -65,8 +65,7 @@ impl SimulationWorld {
 
     /// C `maybe_destroy_armor(armor, atmp, &resisted)`: the armor worn in
     /// `slot` when it is `atmp` (or any) and fails `obj_resists(armor, 0,
-    /// 90)`, which sets `resisted`.
-    // not modelled: armor->in_use, the engine has no such bit (M7)
+    /// 90)`, which sets `resisted`. It is `in_use` until it is gone.
     // C: do_wear.c maybe_destroy_armor
     fn maybe_destroy_armor(
         &mut self,
@@ -79,7 +78,11 @@ impl SimulationWorld {
             return None;
         }
         *resisted = self.obj_resists(armor, 0, 90);
-        (!*resisted).then_some(armor)
+        if *resisted {
+            return None;
+        }
+        self.arena.items[armor].obj.in_use = true;
+        Some(armor)
     }
 
     /// C `wornarm_destroyed(wornarm)`: its putting on or taking off stops,

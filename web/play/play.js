@@ -10,7 +10,7 @@ import { draw } from './draw.js';
 import { saves, readSave, forgetSave } from './saves.js';
 import { setEndContext, downloadDumplog } from './records.js';
 import { latinKey } from './layout.js';
-import { forgetSeed, makeSession, packBytes } from './start.js';
+import { forgetSeed, makeSession, startClock, packBytes } from './start.js';
 import { fpCommand, fpHallKey, fpHurry, fpKey, fpSmall, fpStart, fpToggle } from './fp.js';
 import { soundKey } from './sound.js';
 import { splashKey, splashStart } from './splash.js';
@@ -33,9 +33,9 @@ async function newGame(roleIdx) {
   state.over = null;
   state.messages = [];
   state.prev = null;
-  if (!state.message) {
-    greet(JSON.parse(state.session.welcomeJson()));
-  }
+  const clock = startClock(state.session);
+  const lines = state.message ? clock : [...JSON.parse(state.session.welcomeJson()), ...clock];
+  if (lines.length) greet(lines);
   state.mode = 'play';
 }
 
@@ -93,7 +93,7 @@ function continueGame(name) {
     state.over = null;
     state.messages = [];
     state.prev = null;
-    greet(JSON.parse(r.greetingJson()));
+    greet([...JSON.parse(r.greetingJson()), ...startClock(state.session)]);
     state.pickMessage = '';
     state.mode = 'play';
     askPending();

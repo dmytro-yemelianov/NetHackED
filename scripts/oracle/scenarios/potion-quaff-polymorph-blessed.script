@@ -1,0 +1,18 @@
+; potion-quaff-polymorph-blessed: drinking a blessed potion of polymorph (peffect_polymorph)
+@turns
+@magic
+@want strange|feel|turn|body|change
+@nowizard
+@endgame
+@runs 4
+yn-default n
+setup
+identify
+probe
+log on
+key q
+yn a
+line *
+repeat 3 key s
+log off
+probe

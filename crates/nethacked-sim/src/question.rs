@@ -39,6 +39,7 @@ mod identify;
 mod lift;
 mod lock;
 mod loot;
+mod magic;
 mod monster;
 mod music;
 mod pay;
@@ -51,6 +52,7 @@ mod tip;
 mod trap;
 pub(crate) mod untrap;
 mod wish;
+mod wish_history;
 
 pub use crate::untrap::GetobjOk;
 pub use annotate::AnnotateQuestion;
@@ -62,12 +64,13 @@ pub(crate) use charge::CHARGE;
 pub use climb::ClimbQuestion;
 pub use direction::{Aim, DirectionQuestion};
 pub use feature::{FeatureAsked, FeatureQuestion};
-pub(crate) use getobj::Chosen;
+pub(crate) use getobj::{Chosen, Getobj};
 pub use identify::IdentifyQuestion;
 pub(crate) use identify::Identifying;
 pub use lift::LiftQuestion;
 pub use lock::{LockQuestion, LockStage};
 pub use loot::{LootQuestion, LootRun, LootStage, LootStep, StashRest};
+pub use magic::{MagicAsk, MagicQuestion};
 pub use monster::{MonsterQuestion, MonsterStage, Resume, Seduction, Undress};
 pub use music::{MusicQuestion, MusicStage};
 pub use pay::PayQuestion;
@@ -147,6 +150,8 @@ pub enum PendingQuestion {
     Charge(ChargeQuestion),
     /// pickup.c `dotip`, `tipcontainer_gettarget`.
     Tip(TipQuestion),
+    /// The questions of M7a's magic.
+    Magic(MagicQuestion),
 }
 
 /// How a question is answered.
@@ -205,6 +210,7 @@ impl SimulationWorld {
             PendingQuestion::Loot(q) => q.view(),
             PendingQuestion::Charge(q) => q.view(),
             PendingQuestion::Tip(q) => q.view(),
+            PendingQuestion::Magic(q) => q.view(),
         })
     }
 
@@ -234,6 +240,9 @@ impl SimulationWorld {
     /// The time of a command that C would still be in: the energy it spent
     /// since `energy_before` goes into the question, and no turn passes.
     pub(crate) fn hold_time_while_asked(&mut self, energy_before: u32) {
+        if self.moveloop.turn_rest.is_some() {
+            return; // the turn asks: her command is paid for
+        }
         let (Some(PendingQuestion::Call(CallQuestion { spent, .. }))
         | Some(PendingQuestion::Identify(IdentifyQuestion { spent, .. }))
         | Some(PendingQuestion::Climb(ClimbQuestion { spent, .. }))
@@ -246,6 +255,7 @@ impl SimulationWorld {
         | Some(PendingQuestion::Lock(LockQuestion { spent, .. }))
         | Some(PendingQuestion::Untrap(UntrapQuestion { spent, .. }))
         | Some(PendingQuestion::Charge(ChargeQuestion { spent, .. }))
+        | Some(PendingQuestion::Magic(MagicQuestion { spent, .. }))
         | Some(PendingQuestion::Sell(SellQuestion { spent, .. }))) = &mut self.pending
         else {
             return;
@@ -255,7 +265,7 @@ impl SimulationWorld {
     }
 
     /// The answer to the pending question, taken by the card's own file.
-    pub(crate) fn handle_answer(&mut self, reply: Reply) -> Vec<GameEvent> {
+    pub(crate) fn take_answer(&mut self, reply: Reply) -> Vec<GameEvent> {
         match self.pending {
             None => Vec::new(),
             Some(PendingQuestion::Wish(_)) => self.answer_wish(reply),
@@ -286,6 +296,7 @@ impl SimulationWorld {
             Some(PendingQuestion::Loot(_)) => self.answer_loot(reply),
             Some(PendingQuestion::Charge(_)) => self.answer_charge(reply),
             Some(PendingQuestion::Tip(_)) => self.answer_tip(reply),
+            Some(PendingQuestion::Magic(_)) => self.answer_magic(reply),
         }
     }
 }

@@ -1,0 +1,17 @@
+; marker-book-dead: writing Book of the Dead (dowrite)
+@turns
+@magic
+@want write|holy|cannot|spellbook
+@role Wizard
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn b
+line Book of the Dead
+repeat 2 key s
+log off
+probe

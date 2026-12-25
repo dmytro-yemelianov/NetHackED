@@ -10,8 +10,11 @@ pub fn filter_conduct_violations(
         .into_iter()
         .filter(|a| {
             match a {
-                ActionAst::MeleeAttack(_) | ActionAst::Cast { .. } => {
-                    if conducts.pacifist {
+                ActionAst::MeleeAttack(_)
+                | ActionAst::Cast { .. }
+                | ActionAst::CastAt { .. }
+                | ActionAst::CastAsk(_) => {
+                    if conducts.pacifist() {
                         return false;
                     }
                 }
@@ -21,17 +24,17 @@ pub fn filter_conduct_violations(
                     // But we can't fully know without item details. We'll leave Eat here but AI should verify.
                 }
                 ActionAst::Read(..) => {
-                    if conducts.illiterate {
+                    if conducts.illiterate() {
                         return false;
                     }
                 }
-                ActionAst::Pray | ActionAst::Sacrifice(_) => {
-                    if conducts.atheist {
+                ActionAst::Pray | ActionAst::Sacrifice(_) | ActionAst::OfferHere => {
+                    if conducts.atheist() {
                         return false;
                     }
                 }
                 ActionAst::Wish(_) => {
-                    if conducts.wishless {
+                    if conducts.wishless() {
                         return false;
                     }
                 }
@@ -61,17 +64,14 @@ mod tests {
             ActionAst::Move(Direction::East),
         ];
 
-        let mut conducts = ConductTracker {
-            pacifist: true,
-            ..Default::default()
-        };
+        let mut conducts = ConductTracker::default();
 
         let filtered = filter_conduct_violations(actions.clone(), &conducts);
         assert_eq!(filtered.len(), 2);
         assert!(filtered.contains(&ActionAst::Wait));
         assert!(filtered.contains(&ActionAst::Move(Direction::East)));
 
-        conducts.pacifist = false;
+        conducts.killer = 1;
         let filtered2 = filter_conduct_violations(actions, &conducts);
         assert_eq!(filtered2.len(), 3);
     }

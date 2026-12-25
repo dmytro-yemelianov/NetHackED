@@ -25,6 +25,20 @@ impl Messages {
         }
     }
 
+    /// C `stop_occupation`: `You("stop %s.", occtxt)` of the study, a tin
+    /// ("opening the tin") or an engraving.
+    pub fn stop_working(occtxt: &str, locale: Locale) -> String {
+        let uk = match occtxt {
+            "studying" => "вчитися",
+            "opening the tin" => "відкривати бляшанку",
+            _ => "гравіювати",
+        };
+        match locale {
+            Locale::En => format!("You stop {occtxt}."),
+            Locale::Uk => format!("Ви перестаєте {uk}."),
+        }
+    }
+
     /// C `done_eating`: `You("finish %s %s.", "eating", food_xname(piece, TRUE))`.
     pub fn finish_eating(food: &str, locale: Locale) -> String {
         match locale {

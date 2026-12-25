@@ -1,13 +1,16 @@
 // The handbook: a second page beside the game, a spoiler that nothing in play opens.
 import { buildDb, FILES } from './data.js';
 import { entryModel } from './model.js';
+import { showPray } from './pray-view.js';
 import { showPrice } from './price-view.js';
 import { el, entryNode, listNode } from './render.js';
-import { entryHref, listHref, parseHash, priceHref } from './route.js';
+import { CALCULATORS, entryHref, listHref, parseHash, prayHref, priceHref, spellHref } from './route.js';
 import { search } from './search.js';
+import { showSpell } from './spell-view.js';
 import { UI } from './strings.js';
 
 const PAGE = 100;
+const CALCS = { price: [showPrice, priceHref], spell: [showSpell, spellHref], pray: [showPray, prayHref] };
 const lang = new URLSearchParams(location.search).get('lang') === 'uk' ? 'uk' : 'en';
 const t = UI[lang];
 const $ = (id) => document.getElementById(id);
@@ -29,8 +32,10 @@ function fillShell() {
   $('k-all').textContent = t.all;
   for (const [kind, name] of Object.entries(t.kinds)) $(`k-${kind}`).textContent = name;
   $(`lang-${lang}`).setAttribute('aria-current', 'true');
-  $('price-link').textContent = t.priceLink;
-  $('price-link').href = priceHref();
+  for (const name of CALCULATORS) {
+    $(`${name}-link`).textContent = t[`${name}Link`];
+    $(`${name}-link`).href = CALCS[name][1]();
+  }
 }
 
 function langLinks() {
@@ -62,18 +67,20 @@ function showEntry(route) {
   document.title = `${model.title} — ${t.title}`;
 }
 
-// The calculator has a form of its own, so the search is put away.
-function setView(price) {
-  $('search').hidden = price;
-  if (price) $('price-link').setAttribute('aria-current', 'page');
-  else $('price-link').removeAttribute('aria-current');
+// A calculator has a form of its own, so the search is put away.
+function setView(shownView) {
+  $('search').hidden = CALCULATORS.includes(shownView);
+  for (const name of CALCULATORS) {
+    if (shownView === name) $(`${name}-link`).setAttribute('aria-current', 'page');
+    else $(`${name}-link`).removeAttribute('aria-current');
+  }
 }
 
-function openPrice(route, moved) {
-  document.title = `${t.priceLink} — ${t.title}`;
+function openCalculator(route, moved) {
+  document.title = `${t[`${route.view}Link`]} — ${t.title}`;
   lastList = '#/';
   $('status').textContent = '';
-  showPrice({ db, t, lang, view, moved: langLinks }, route.values);
+  CALCS[route.view][0]({ db, t, lang, view, moved: langLinks }, route.values);
   if (moved) {
     window.scrollTo(0, 0);
     view.querySelector('h2')?.focus({ preventScroll: true });
@@ -84,9 +91,9 @@ function openPrice(route, moved) {
 function render(moved) {
   const route = parseHash(location.hash);
   langLinks();
-  setView(route.view === 'price');
-  if (route.view === 'price') {
-    openPrice(route, moved);
+  setView(route.view);
+  if (CALCULATORS.includes(route.view)) {
+    openCalculator(route, moved);
     return;
   }
   if (route.view === 'entry') {

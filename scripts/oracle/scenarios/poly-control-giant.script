@@ -1,0 +1,17 @@
+; poly-control-giant: controlled polymorph, typed giant (polyself)
+@turns
+@magic
+@want turn|new
+yn-default n
+setup
+identify
+key P
+yn a
+yn l
+probe
+log on
+key l
+line giant
+repeat 3 key s
+log off
+probe

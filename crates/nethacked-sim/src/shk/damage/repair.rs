@@ -5,7 +5,7 @@
 use nethacked_arena::{ActorId, ItemLocation};
 use nethacked_data::ItemKindId as K;
 use nethacked_dungeon::level::Damage;
-use nethacked_i18n::Messages;
+use nethacked_i18n::{BallLine, Messages};
 use nethacked_types::{Coord, DoorState, Tile, TrapType};
 
 use crate::events::GameEvent;
@@ -58,8 +58,6 @@ impl SimulationWorld {
 
     /// C `litter_scatter(litter, x, y, shkp)`: what lies in the gap goes into the shop;
     /// boulders and rocks merge into the wall.
-    // not modelled: "Get your junk out of my wall!", unplacebc and placebc of a ball or a
-    // chain in the gap (M7)
     // C: shk.c litter_scatter
     fn litter_scatter(
         &mut self,
@@ -68,6 +66,14 @@ impl SimulationWorld {
         shkp: ActorId,
         events: &mut Vec<GameEvent>,
     ) {
+        if !self.plight.uswallow && self.bc_lies_at(at) {
+            // take the easy way out and put ball&chain under hero
+            if !self.deaf() && !self.muteshk(shkp) {
+                say(events, Messages::ball_line(BallLine::JunkOut, self.locale));
+            }
+            self.unplacebc(events);
+            self.placebc(events);
+        }
         while let Some(&otmp) = self.arena.items_at_floor(at).first() {
             // Don't mess w/ boulders -- just merge into wall
             if matches!(self.otyp(otmp), Some(K::BOULDER | K::ROCK)) {

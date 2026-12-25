@@ -1,0 +1,17 @@
+; marker-sp-nosuch: writing "xyzzy" (dowrite)
+@turns
+@magic
+@want no such
+@role Wizard
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn b
+line xyzzy
+repeat 2 key s
+log off
+probe

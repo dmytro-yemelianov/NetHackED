@@ -36,7 +36,8 @@ impl SimulationWorld {
 }
 
 /// C `rounddiv(x, y)`: `x / y` rounded to the nearest, halves away from 0.
-fn rounddiv(x: i32, y: i32) -> i32 {
+// C: hacklib.c rounddiv
+pub(crate) fn rounddiv(x: i32, y: i32) -> i32 {
     let (q, r) = (x.abs() / y, x.abs() % y);
     let q = if 2 * r >= y { q + 1 } else { q };
     if x < 0 {

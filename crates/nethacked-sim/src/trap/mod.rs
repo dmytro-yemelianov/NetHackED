@@ -21,7 +21,7 @@ mod rescue;
 mod roll;
 mod rust;
 mod shoot;
-mod statue;
+pub(crate) mod statue;
 mod web;
 pub(crate) mod web_fight;
 

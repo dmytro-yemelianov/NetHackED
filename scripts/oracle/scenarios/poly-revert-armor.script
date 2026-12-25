@@ -1,0 +1,17 @@
+; poly-revert-armor: back to human with a welded or worn thing
+@turns
+@magic
+@want return|turn|like a new
+yn-default n
+setup
+key #
+ext polyself
+line titan
+probe
+log on
+key #
+ext polyself
+line human
+repeat 2 key s
+log off
+probe

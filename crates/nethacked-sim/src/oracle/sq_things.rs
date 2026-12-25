@@ -68,14 +68,11 @@ impl Loader {
             .unwrap_or("")
             .to_string();
         let kind = e.get("type").and_then(Value::as_i64).unwrap_or(1);
-        if kind == 5 {
-            // C's ENGR_BLOOD: the engine has no such medium
-            self.skip("sq", "engr.type (blood is held as dust)");
-        }
         let medium = match kind {
             2 => EngravingMedium::Carved,
             3 => EngravingMedium::Burned,
             4 => EngravingMedium::Marked,
+            5 => EngravingMedium::Blood,
             6 => EngravingMedium::Headstone,
             _ => EngravingMedium::Dust,
         };
@@ -152,6 +149,7 @@ pub(super) fn engr_json(w: &SimulationWorld, c: Coord) -> Value {
         EngravingMedium::Carved => 2,
         EngravingMedium::Burned => 3,
         EngravingMedium::Marked => 4,
+        EngravingMedium::Blood => 5,
         EngravingMedium::Headstone => 6,
     };
     json!({"text": e.text, "type": ty})

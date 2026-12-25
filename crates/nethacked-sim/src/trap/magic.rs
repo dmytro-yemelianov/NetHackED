@@ -40,7 +40,7 @@ impl SimulationWorld {
             say(events, Messages::magical_explosion(true, self.locale));
             self.player_max_pw += 2;
             self.player_pw = self.player_max_pw;
-            // not modelled: u.uenpeak, the most energy she ever had (M7)
+            self.raise_uenpeak();
             return MTrap::NotCaught;
         }
         self.domagictrap(events);
@@ -133,11 +133,7 @@ impl SimulationWorld {
         let innate = self.youmonst_data().is_some_and(pm_invisible);
         if !self.invis() {
             if !self.blind() {
-                let hallu = self.hallucination();
-                say(
-                    events,
-                    Messages::self_invis_message(hallu, see_invis, locale),
-                );
+                self.self_invis_message(events);
             }
         } else if word.extrinsic == 0 && !innate {
             if !self.blind() {
@@ -159,7 +155,7 @@ impl SimulationWorld {
     fn homesick(&self) -> Homesick {
         let quest = self.In_quest(self.u_uz());
         if self.at_level(self.dungeon.topology.qstart_level) {
-            let polyd = self.hero.polymorph.is_some();
+            let polyd = self.hero.upolyd();
             let neuter = polyd && self.youmonst_data().is_some_and(is_neuter);
             return Homesick::Prodigal {
                 oddly: self.hero_female() || neuter,

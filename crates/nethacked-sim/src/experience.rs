@@ -40,10 +40,12 @@ impl SimulationWorld {
     /// `newpw()` at level 0 and the level-1 abilities (`adjabil(0, 1)`).
     // C: u_init.c u_init_misc
     pub(crate) fn u_init_misc(&mut self) {
+        self.set_uasmon(&mut Vec::new());
         let hp = self.newhp_at(0);
         let pw = self.newpw_at(0) as u32;
         self.set_uhp(hp, hp);
         (self.player_pw, self.player_max_pw) = (pw, pw);
+        self.plight.uenpeak = pw as i32;
         // C u_init.c:999; at level 1 it says nothing (FROMOUTSIDE is set).
         self.adjabil_into(0, 1, &mut Vec::new());
     }
@@ -52,12 +54,10 @@ impl SimulationWorld {
     /// C's `moveloop_preamble` for a new game.
     // C: u_init.c u_init_skills_discoveries
     pub(crate) fn u_init(&mut self) {
-        // C u_init.c: the Monk learns her starting book's spell (ini_inv(
-        // M_spell[rn2(90) / 30])); Rust has no such spell kind yet.
-        let monk = self.role_is(RoleId::Monk);
-        if !self.known_spells.is_empty() || monk {
+        if self.num_spells() != 0 {
             let pw = self.player_max_pw.max(SPELL_LEV_PW_1);
             (self.player_pw, self.player_max_pw) = (pw, pw);
+            self.plight.uenpeak = pw as i32;
         }
         self.init_hero_attributes();
         self.moveloop_preamble();
@@ -81,7 +81,7 @@ impl SimulationWorld {
     /// C `newhp()` for a hero at experience level `level` (0: creation, no
     /// Con bonus); records `u.uhpinc[level]`.
     // C: attrib.c newhp
-    fn newhp_at(&mut self, level: u32) -> i32 {
+    pub(crate) fn newhp_at(&mut self, level: u32) -> i32 {
         let (role, race) = self.stats();
         let mut hp = self.roll_advance(&role.hp, &race.hp, level, role.xlev);
         if level > 0 {
@@ -107,7 +107,7 @@ impl SimulationWorld {
     /// role and race `in*` terms, later `enermod(rn1(Wis / 2 + rnd, fix))`;
     /// records `u.ueninc[level]`.
     // C: exper.c newpw, enermod
-    fn newpw_at(&mut self, level: u32) -> i32 {
+    pub(crate) fn newpw_at(&mut self, level: u32) -> i32 {
         let (role, race) = self.stats();
         let (r, c) = (&role.energy, &race.energy);
         let en = if level == 0 {
@@ -139,7 +139,7 @@ impl SimulationWorld {
     /// C `u.uhp`, `u.uhpmax`: the hero's own form (the player actor's HP
     /// unless polymorphed).
     pub(crate) fn uhp(&self) -> (i32, i32) {
-        if self.hero.polymorph.is_some() {
+        if self.hero.upolyd() {
             return (self.hero.base_hp, self.hero.base_max_hp);
         }
         let p = self.arena.actors.get(self.player_id);
@@ -150,17 +150,39 @@ impl SimulationWorld {
     pub(crate) fn set_uhp(&mut self, hp: i32, max: i32) {
         let hp = hp.min(max);
         (self.hero.base_hp, self.hero.base_max_hp) = (hp, max);
-        if self.hero.polymorph.is_none() {
+        if !self.hero.upolyd() {
             if let Some(p) = self.arena.actors.get_mut(self.player_id) {
                 (p.hp, p.max_hp) = (hp.max(0) as u32, max.max(0) as u32);
             }
         }
     }
 
-    fn set_hero_level(&mut self, level: u32) {
+    /// C `u.mh`, `u.mhmax` of a polymorphed hero: the player actor's hit
+    /// points, which `hero.mh` and `hero.mhmax` only copy.
+    pub(crate) fn form_hp(&self) -> (i32, i32) {
+        let p = self.arena.actors.get(self.player_id);
+        p.map_or((0, 0), |p| (p.hp as i32, p.max_hp as i32))
+    }
+
+    /// Sets `u.mh` and `u.mhmax` of a polymorphed hero.
+    pub(crate) fn set_form_hp(&mut self, mh: i32, mhmax: i32) {
+        (self.hero.mh, self.hero.mhmax) = (mh, mhmax);
+        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
+            (p.hp, p.max_hp) = (mh.max(0) as u32, mhmax.max(0) as u32);
+        }
+    }
+
+    pub(crate) fn set_hero_level(&mut self, level: u32) {
         if let Some(p) = self.arena.actors.get_mut(self.player_id) {
             p.level = level;
         }
+    }
+
+    /// C `u.uenpeak`: the highest `u.uenmax` so far.
+    // C: part of exper.c pluslvl
+    pub(crate) fn raise_uenpeak(&mut self) {
+        let max = self.player_max_pw as i32;
+        self.plight.uenpeak = self.plight.uenpeak.max(max);
     }
 
     /// C `newexplevel()`: one level once the points reach the next one.
@@ -173,14 +195,18 @@ impl SimulationWorld {
     }
 
     /// C `pluslvl(incr)`: `incr` for experience points; `false` for a potion
-    /// of gain level, a wraith corpse or `#levelchange`. A polymorphed hero's
-    /// form does not gain `monhp_per_lvl` yet.
-    // not modelled: a polymorphed hero's form, with its `monhp_per_lvl`
-    // (M7)
+    /// of gain level, a wraith corpse or `#levelchange`.
     // C: exper.c pluslvl
     pub(crate) fn pluslvl(&mut self, incr: bool, events: &mut Vec<GameEvent>) {
         if !incr {
             say(events, Messages::more_experienced(self.locale));
+        }
+        // when polymorphed, do monster form first in order to retain normal
+        // human/whatever increase for later
+        if self.hero.upolyd() {
+            let gain = self.monhp_per_lvl(self.player_id) as i32;
+            let (mh, mhmax) = self.form_hp();
+            self.set_form_hp((mh + gain).min(mhmax), mhmax);
         }
         let level = self.hero_level();
         let hpinc = self.newhp_at(level);
@@ -189,6 +215,7 @@ impl SimulationWorld {
         self.plight.uhppeak = self.plight.uhppeak.max(max + hpinc); // setuhpmax
         let eninc = self.newpw_at(level) as u32;
         self.player_max_pw += eninc;
+        self.raise_uenpeak();
         self.player_pw += eninc;
         if level >= MAXULEV {
             return;
@@ -209,13 +236,18 @@ impl SimulationWorld {
         self.adjabil_into(level, level + 1, events);
     }
 
-    /// C `losexp(drainer)`; `None` is C's null drainer (divine anger,
-    /// `#levelchange`), never fatal. Drain resistance is not modelled.
-    /// Returns `true` when the drain killed a level-1 hero.
-    // not modelled: a polymorphed hero's form, with its `monhp_per_lvl`
-    // and `rehumanize` (M7)
+    /// C `losexp(drainer)`; `None` is C's null drainer (divine anger),
+    /// never fatal. Nothing drains a hero who resists it. Returns `true`
+    /// when the drain killed a level-1 hero.
     // C: exper.c losexp
     pub(crate) fn losexp(&mut self, drainer: Option<&str>, events: &mut Vec<GameEvent>) -> bool {
+        !self.resists_drli(self.player_id) && self.lose_level(drainer, events)
+    }
+
+    /// The rest of `losexp`, which `#levelchange` reaches whatever she
+    /// resists.
+    // C: exper.c losexp
+    fn lose_level(&mut self, drainer: Option<&str>, events: &mut Vec<GameEvent>) -> bool {
         let level = self.hero_level();
         if level > 1 || drainer.is_some() {
             let text = Messages::goodbye_level(&self.role_name, level, self.locale);
@@ -249,7 +281,23 @@ impl SimulationWorld {
         if self.progress.exp > 0 {
             self.progress.exp = newuexp(level) - 1;
         }
-        false
+        if self.hero.upolyd() {
+            self.form_loses_a_level(events);
+        }
+        self.ending.game.is_some()
+    }
+
+    /// `losexp` of a polymorphed hero: the form loses a level's hit points.
+    // C: part of exper.c losexp
+    fn form_loses_a_level(&mut self, events: &mut Vec<GameEvent>) {
+        let num = self.monhp_per_lvl(self.player_id);
+        let p = &mut self.arena.actors[self.player_id];
+        p.max_hp = p.max_hp.saturating_sub(num);
+        p.hp = p.hp.saturating_sub(num);
+        Self::sync_hero_form_from_actor(&mut self.hero, p);
+        if self.hero.mh <= 0 {
+            self.rehumanize(events);
+        }
     }
 
     /// C `adjabil(oldlevel, newlevel)`: the role's (and an elf's or orc's)
@@ -262,7 +310,7 @@ impl SimulationWorld {
     }
 
     // C: attrib.c adjabil
-    fn adjabil_into(&mut self, old: u32, new: u32, events: &mut Vec<GameEvent>) {
+    pub(crate) fn adjabil_into(&mut self, old: u32, new: u32, events: &mut Vec<GameEvent>) {
         let (role, race) = self.stats();
         let race = match self.hero_race {
             RaceId::Elf | RaceId::Orc => race.abilities,
@@ -335,7 +383,7 @@ impl SimulationWorld {
         let mut events = Vec::new();
         let target = newlevel.clamp(1, MAXULEV);
         while self.hero_level() > target {
-            self.losexp(None, &mut events);
+            self.lose_level(None, &mut events); // C "#levelchange"
         }
         while self.hero_level() < target {
             self.pluslvl(false, &mut events);
@@ -346,7 +394,7 @@ impl SimulationWorld {
 
     /// C `rndexp(gaining)`: points at a random place within the current level.
     // C: exper.c rndexp
-    fn rndexp(&mut self, gaining: bool) -> u64 {
+    pub(crate) fn rndexp(&mut self, gaining: bool) -> u64 {
         let level = self.hero_level();
         let minexp = if level == 1 { 0 } else { newuexp(level - 1) };
         let (mut diff, mut factor) = (newuexp(level) - minexp, 1);

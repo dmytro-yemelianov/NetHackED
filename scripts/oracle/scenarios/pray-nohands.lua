@@ -1,0 +1,2 @@
+--@include mgroom
+-- pray-nohands: a form without hands (TROUBLE_UNUSEABLE_HANDS: the form leaves)

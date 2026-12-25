@@ -1,13 +1,23 @@
 //! Hero progression and endings messages. Owned by the sim lane (M2).
 use crate::Messages;
 use nethacked_types::{DoorState, Locale};
+mod asks;
 mod attacks;
+mod ball;
 mod end;
+mod glob;
 mod helpless;
 mod killers;
+mod new_form;
 mod occupation;
+mod polymon;
+mod polyself;
 mod stairs;
 
+pub use ball::{BallLine, PulledOutOf};
+pub use glob::GlobLine;
+pub use new_form::{ChangeLine, HolyDrink};
+pub use polymon::FormLine;
 pub use stairs::StairPassage;
 
 /// C's `ceiling()` text in Ukrainian, accusative.

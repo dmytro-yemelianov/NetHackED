@@ -15,14 +15,6 @@ use crate::mon_types::MAttk;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    /// C `night()` (hacklib.c): whether the local clock reads 22:00 to
-    /// 05:59.
-    pub(crate) fn night(&self) -> bool {
-        // not modelled: the wall clock; the engine has no time of day and
-        // adding one is a field of state (M7). Day, as the oracle records.
-        false
-    }
-
     /// Whether `mon` is a gremlin (C `pa == &mons[PM_GREMLIN]`).
     fn is_gremlin(&self, mon: ActorId) -> bool {
         self.mdat(mon).and_then(|d| d.id) == Some(MonsterSpeciesId::GREMLIN)
@@ -99,7 +91,7 @@ impl SimulationWorld {
         if umonnum == Some(MonsterSpeciesId::CLAY_GOLEM) {
             say(events, &Messages::writing_vanishes(None, loc));
             // KMH -- this is okay with unchanging
-            // not modelled: rehumanize(), polyself (M7)
+            self.rehumanize(events);
             return;
         }
         if let Some(prop) = self.attrcurse_prop(events) {

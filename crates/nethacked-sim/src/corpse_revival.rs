@@ -1,19 +1,15 @@
 //! The troll that gets up again (C do.c `revive_mon`, zap.c `revive` and
 //! `montraits`), when its corpse's timer runs out.
 //!
-//! Not modelled: Riders, eels and the corpses of ice; the ghost
-//! that returns to its body (M7), and C's `wary_dog` for a pet that comes
-//! back (P1).
+//! Not modelled: Riders, eels and the corpses of ice (M7).
 
 use std::sync::Arc;
 
-use nethacked_arena::{ActorId, ItemId, ItemLocation, ItemRecord, MonState};
+use nethacked_arena::{ActorId, ItemId, ItemRecord, MonState};
 use nethacked_data::corpses::CorpseDefinition;
-use nethacked_data::mondata;
 use nethacked_data::monsters::{CorpseThawPolicy, CorpseTimeoutPolicy, DamageType};
 use nethacked_data::ruleset::MonsterDef;
-use nethacked_data::ItemKindId;
-use nethacked_types::{Coord, Tile, COLNO, CORPSTAT_FEMALE, CORPSTAT_GENDER, CORPSTAT_MALE, ROWNO};
+use nethacked_types::Coord;
 
 use nethacked_i18n::Messages;
 
@@ -25,6 +21,8 @@ use crate::world::say;
 use crate::{ObjectTimerKind, ObjectTimerTarget, SimulationWorld};
 
 mod lines;
+pub(crate) mod revive;
+mod unturn;
 
 /// What every creature that returns from the dead is made with.
 const REVIVED: MmFlags =
@@ -88,98 +86,6 @@ impl SimulationWorld {
         self.revive_mon(id, events);
     }
 
-    /// C `revive(corpse, FALSE)`: the creature of the corpse `id` lives
-    /// again, where the corpse is or next to it, and the corpse is gone.
-    // not modelled: a corpse that the hero revives, `by_hero` (undead turning,
-    // a prayer): its glow, "A corpse is resuscitated.", the shopkeeper's
-    // `stolen_value` for it (M7)
-    // C: zap.c revive
-    pub(crate) fn revive(&mut self, id: ItemId, events: &mut Vec<GameEvent>) -> Option<ActorId> {
-        let mut at = self.revival_place(id)?;
-        let rules = Arc::clone(&self.ruleset);
-        let item = self.arena.items[id].clone();
-        let CorpseDefinition::Owned(body) = rules.corpse_body_definition(&item) else {
-            return None;
-        };
-        if self.mon_at(at).is_some() {
-            at = self.enexto(at, body).unwrap_or(at);
-        }
-        if item.corpse_no_revive || !self.arena.items_in_container(id).is_empty() {
-            return None;
-        }
-        let CorpseDefinition::Owned(def) = rules.corpse_revival_definition(&item) else {
-            return None;
-        };
-        let species = rules.monsters.iter().position(|d| std::ptr::eq(d, def))?;
-        let mon = if item.saved_monster_traits.is_some() {
-            self.montraits(&item, species, (at, false), events)?
-        } else {
-            let sex = match item.enchantment & CORPSTAT_GENDER {
-                CORPSTAT_FEMALE => MmFlags::FEMALE,
-                CORPSTAT_MALE => MmFlags::MALE,
-                _ => MmFlags::NONE,
-            };
-            self.makemon(Some(species), Some(at), REVIVED | sex, events)?
-        };
-        self.leave_the_corpse(id, mon, events);
-        Some(mon)
-    }
-
-    /// Where the corpse `id` may give its creature back: on the floor, in a
-    /// pack, or in a container that is open, not deep inside others, no
-    /// statue, and one time in 40 a bag of holding. A zombie, or a buried
-    /// corpse that revives by itself, may dig itself out of the ground, but not
-    /// out of a buried container.
-    // C: zap.c revive
-    fn revival_place(&mut self, id: ItemId) -> Option<Coord> {
-        let mut location = self.arena.items[id].location.clone();
-        let mut parents: Vec<ItemId> = Vec::new();
-        while let ItemLocation::InContainer(parent) = location {
-            if parents.contains(&parent) {
-                return None;
-            }
-            parents.push(parent);
-            location = self.arena.items.get(parent)?.location.clone();
-        }
-        let at = match location {
-            ItemLocation::Floor(at) => at,
-            ItemLocation::CarriedBy(who) => {
-                self.arena.actors.get(who).filter(|a| !a.is_dead)?.coord
-            }
-            ItemLocation::Buried(at) if parents.is_empty() && self.digs_itself_out(id, at) => at,
-            _ => return None,
-        };
-        if at.x == 0 || at.x >= COLNO || at.y >= ROWNO {
-            return None;
-        }
-        if let Some(&holder) = parents.first() {
-            let container = &self.arena.items[holder];
-            let held = container.is_bag_of_holding;
-            // C container_nesting counts the parents of the container itself
-            if container.locked
-                || parents.len() > 3
-                || self.otyp(holder) == Some(ItemKindId::STATUE)
-                || (held && self.rn2(40) != 0)
-            {
-                return None;
-            }
-        }
-        Some(at)
-    }
-
-    /// C `is_zomb` of the buried corpse `id`, and `zombie_can_dig(x, y)`: no
-    /// trap is at `at`, and the ground is soft.
-    // C: zap.c revive, zombie_can_dig
-    fn digs_itself_out(&self, id: ItemId, at: Coord) -> bool {
-        let body = self.corpsenm(id).map(|m| &self.ruleset.monsters[m]);
-        body.is_some_and(|d| d.glyph == 'Z' || mondata::is_reviver(d))
-            && !self.level.traps.contains_key(&at)
-            && matches!(
-                self.level.get_tile(at),
-                Tile::Room | Tile::Corr | Tile::Grave { .. }
-            )
-    }
-
     /// C `montraits(obj, cc, adjacentok)`: the very creature that died, healed
     /// and whole, in the place of a new one of its species at `at`, or next to
     /// it if `adjacentok`.
@@ -227,42 +133,13 @@ impl SimulationWorld {
         old.is_cancelled &= def.attacks.iter().any(|a| seduces(a.ad));
         old.intrinsics.blind = false;
         self.arena.actors[new] = old;
+        if self.arena.actors[new].mon.isshk {
+            self.replshk(new, new); // C replmon: he is his shop's resident again
+        }
+        // in case protection from shape changers is different now than it was
+        // when the traits were stored
+        self.restore_cham(new, events);
         Some(new)
-    }
-
-    /// The end of C `revive`: the creature shows itself, with the wounds of a
-    /// corpse that was eaten from and its name, and the corpse is gone.
-    // C: zap.c revive
-    fn leave_the_corpse(&mut self, id: ItemId, mon: ActorId, events: &mut Vec<GameEvent>) {
-        let one = if self.arena.items[id].quantity > 1 {
-            self.splitobj(id, 1)
-        } else {
-            id
-        };
-        if self.arena.items[one].obj.oeaten > 0 {
-            let hp = self.arena.actors[mon].hp;
-            self.arena.actors[mon].hp = self.eaten_stat(hp, one);
-        }
-        let def = self.ruleset.monster_for_actor(&self.arena.actors[mon]);
-        let unique = def.is_some_and(mondata::unique_corpstat);
-        if let Some(name) = self.arena.items[one].obj.oname.clone().filter(|_| !unique) {
-            self.christen_monst(mon, &name);
-        }
-        let m = &mut self.arena.actors[mon].mon;
-        m.mundetected = false;
-        (m.m_ap_type, m.m_ap_dknown) = Default::default();
-        m.mrevived = true;
-        self.forget_rot_corpse_references(one);
-        match self.arena.items[one].location {
-            ItemLocation::CarriedBy(who) if who == self.player_id => self.useup(one),
-            ItemLocation::CarriedBy(who) => self.m_useup(who, one, events),
-            // not useupf(), which charges; a Rider's corpse goes too
-            ItemLocation::Floor(_) => self.delobj_core(one, true, events),
-            _ => {
-                self.arena.set_location(one, ItemLocation::Limbo);
-                self.obfree(one);
-            }
-        }
     }
 }
 
@@ -276,6 +153,7 @@ fn mon_state_of_revived(old: &MonState, new: &MonState) -> MonState {
         mux: new.mux,
         muy: new.muy,
         mw: new.mw,
+        wormno: new.wormno,
         misc_worn_check: new.misc_worn_check,
         weapon_check: new.weapon_check,
         mtrapseen: new.mtrapseen,

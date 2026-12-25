@@ -233,13 +233,27 @@ impl SimulationWorld {
     }
 
     /// C `Blind`: `(HBlinded || EBlinded) && !BBlinded`. The `TIMEOUT` part
-    /// of `HBlinded` is the affliction timer `blinded` until it moves here;
-    /// a form without eyes (`set_uasmon`) is not modelled (M7).
+    /// of `HBlinded` is the affliction timer `blinded` until it moves here.
     // C: youprop.h Blind
     pub fn blind(&self) -> bool {
         let w = self.uprop(Prop::Blinded);
         let timed = self.hero.afflictions.transient.blinded > 0;
         (w.intrinsic != 0 || timed || w.extrinsic != 0) && w.blocked == 0
+    }
+
+    /// C `Stunned`: `HStun`, whose timeout is the affliction timer
+    /// `stunned`, or a form that always is (`FROMFORM`).
+    // C: youprop.h Stunned
+    pub fn stunned(&self) -> bool {
+        self.uprop(Prop::Stunned).intrinsic != 0 || self.hero.afflictions.transient.stunned > 0
+    }
+
+    /// C `Blinded`: blind of herself, whatever she wears over her eyes.
+    // C: youprop.h Blinded
+    pub(crate) fn blinded(&self) -> bool {
+        let w = self.uprop(Prop::Blinded);
+        let timed = self.hero.afflictions.transient.blinded > 0;
+        (w.intrinsic != 0 || timed) && w.blocked == 0
     }
 
     /// C `Blindfolded`: a worn blindfold or towel.

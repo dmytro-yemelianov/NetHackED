@@ -33,7 +33,7 @@
 "u.uen" = { rust = "self.player_pw", place = true, seen = "crates/nethacked-sim/src/experience.rs player_pw" }
 "u.uenmax" = { rust = "self.player_max_pw", place = true, seen = "crates/nethacked-sim/src/experience.rs player_max_pw" }
 "u.uhunger" = { rust = "self.player_nutrition", place = true, seen = "crates/nethacked-sim/src/hunger.rs player_nutrition" }
-"u.uhs" = { rust = "self.hunger_state()", type = "hunger", seen = "crates/nethacked-sim/src/hunger.rs hunger_state" }
+"u.uhs" = { rust = "self.uhs", place = true, type = "hunger", seen = "crates/nethacked-sim/src/world.rs uhs" }
 "u.ualign.record" = { rust = "self.alignment_record", place = true, seen = "crates/nethacked-sim/src/peace.rs alignment_record" }
 "u.ualign.type" = { rust = "alignment_type(self.hero_alignment())", seen = "crates/nethacked-sim/src/peace.rs alignment_type" }
 "u.ublessed" = { rust = "self.divine_protection", place = true, seen = "crates/nethacked-sim/src/world.rs divine_protection" }
@@ -42,7 +42,7 @@
 "svk.killer.next" = { rust = "self.ending.delayed_killers", place = true, seen = "crates/nethacked-sim/src/end.rs delayed_killers" }
 "gold->o_id" = { rust = "self.ending.gold_oid", type = "option", place = true, seen = "crates/nethacked-sim/src/end.rs gold_oid" }
 "u.uprops[]" = { rust = "self.uprop({0})", type = "PropWords", args = ["prop"], seen = "crates/nethacked-sim/src/props.rs uprop" }
-Upolyd = { rust = "self.hero.polymorph.is_some()", type = "bool", seen = "crates/nethacked-sim/src/experience.rs polymorph" }
+Upolyd = { rust = "self.hero.upolyd()", type = "bool", seen = "crates/nethacked-types/src/hero.rs upolyd" }
 "flags.female" = { rust = "self.hero_female()", type = "bool", seen = "crates/nethacked-sim/src/experience.rs hero_female" }
 "&gy.youmonst" = { rust = "self.player_id", type = "struct monst *", seen = "crates/nethacked-sim/src/world.rs player_id" }
 Confusion = { rust = "self.hero.afflictions.transient.confused > 0", type = "bool", seen = "crates/nethacked-sim/src/exercise.rs confused" }
@@ -321,6 +321,8 @@ altar_to_glyph = { rust = "altar_color", seen = "crates/nethacked-sim/src/memory
 # From the `map:` lines of report Q1
 is_moat = { rust = "self.is_moat", seen = "crates/nethacked-sim/src/terrain/levltyp.rs is_moat" }
 SURFACE_AT = { rust = "self.surface_at", seen = "crates/nethacked-sim/src/terrain/levltyp.rs surface_at" }
+# From the `map:` lines of report S1
+"gu.urole.spelspec" = { rust = "self.role_spells().spelspec", seen = "crates/nethacked-sim/src/spell/chance.rs role_spells" }
 
 [call]
 # M4 object state (X1)
@@ -723,7 +725,7 @@ dountrap = { rust = "self.dountrap({0}, events)", seen = "crates/nethacked-sim/s
 chest_trap = { rust = "self.chest_trap({0}, {1}, {2}, events)", seen = "crates/nethacked-sim/src/untrap/boxes.rs chest_trap" }
 # From the `map:` lines of report Y4
 reset_occupations = { rust = "self.reset_occupations()", seen = "crates/nethacked-sim/src/lock/context.rs reset_occupations" }
-zombie_can_dig = { rust = "self.digs_itself_out({0}, {1})", seen = "crates/nethacked-sim/src/corpse_revival.rs digs_itself_out" }
+zombie_can_dig = { rust = "self.digs_itself_out({0}, {1})", seen = "crates/nethacked-sim/src/corpse_revival/revive.rs digs_itself_out" }
 # From the `map:` lines of report Q1
 set_artifact_intrinsic = { rust = "self.set_artifact_intrinsic({0}, {1}, {2})", seen = "crates/nethacked-sim/src/worn/artifact.rs set_artifact_intrinsic" }
 noteleport_level = { rust = "self.noteleport_level({0})", seen = "crates/nethacked-sim/src/makemon/rnd_items.rs noteleport_level" }
@@ -802,8 +804,8 @@ In_endgame = { rust = "self.lev_in_endgame({0})", seen = "crates/nethacked-sim/s
 artitouch = { rust = "self.artitouch({0}, events)", seen = "crates/nethacked-sim/src/questpgr/onquest.rs artitouch" }
 # From the `map:` lines of report B1
 do_entity = { rust = "self.do_entity({0})", seen = "crates/nethacked-sim/src/mkmap/drawbridge/do_entity.rs do_entity" }
-weffects = { rust = "self.zap_immediate({0})", seen = "crates/nethacked-sim/src/actions/wand/weffects.rs zap_immediate" }
-bhitm = { rust = "self.bhitm({0}, {1})", seen = "crates/nethacked-sim/src/actions/wand/struck.rs bhitm" }
+weffects = { rust = "self.weffects({0}, dir, events)", seen = "crates/nethacked-sim/src/actions/wand/weffects.rs weffects" }
+bhitm = { rust = "self.bhitm({0}, {1})", seen = "crates/nethacked-sim/src/actions/wand/bhitm.rs bhitm" }
 # From the `map:` lines of report E1
 Hear_again = { rust = "self.hear_again(events)", seen = "crates/nethacked-sim/src/actions/religion.rs hear_again" }
 final_level = { rust = "self.final_level(events)", seen = "crates/nethacked-sim/src/actions/stairs/news.rs final_level" }
@@ -815,7 +817,12 @@ offer_real_amulet = { rust = "self.offer_real_amulet({0}, {1}, events)", seen = 
 charge_ok = { rust = "self.charge_ok({0})", seen = "crates/nethacked-sim/src/actions/items/charging.rs charge_ok" }
 recharge = { rust = "self.recharge({0}, scroll, events)", seen = "crates/nethacked-sim/src/actions/items/charging.rs recharge" }
 stripspe = { rust = "self.stripspe({0}, events)", seen = "crates/nethacked-sim/src/actions/items/charging.rs stripspe" }
-wand_explode = { rust = "self.overcharged_wand({0}, lim, events)", seen = "crates/nethacked-sim/src/actions/items/charging.rs overcharged_wand" }
+wand_explode = { rust = "self.wand_explode({0}, chg, events)", seen = "crates/nethacked-sim/src/actions/items/charging.rs wand_explode" }
+# From the `map:` lines of report X1X2
+known_spell = { rust = "SimulationWorld::known_spell({0})", seen = "crates/nethacked-sim/src/spell.rs known_spell" }
+spell_skilltype = { rust = "spell::spell_skilltype({0})", seen = "crates/nethacked-sim/src/spell.rs spell_skilltype" }
+# From the `map:` lines of report F1
+getlt = { rust = "local_now()", seen = "crates/nethacked-agent/src/host_time.rs local_now" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle
@@ -1051,12 +1058,11 @@ values = { ARTICLE_NONE = "Article::None", ARTICLE_THE = "Article::The", ARTICLE
 
 [enum.hunger]
 # C u.uhs values (include/hack.h:565-571). HungerState runs Starved..Satiated, the
-# other way from C, so only == and != translate. FAINTED has no HungerState
-# (hunger_state() says Fainting while fainted; moveloop.fainted keeps it).
+# other way from C, so only == and != translate.
 rust_type = "HungerState"
 ordered = false
 seen = "crates/nethacked-core/src/nutrition.rs HungerState"
-values = { SATIATED = "HungerState::Satiated", NOT_HUNGRY = "HungerState::Normal", HUNGRY = "HungerState::Hungry", WEAK = "HungerState::Weak", FAINTING = "HungerState::Fainting", STARVED = "HungerState::Starved" }
+values = { SATIATED = "HungerState::Satiated", NOT_HUNGRY = "HungerState::Normal", HUNGRY = "HungerState::Hungry", WEAK = "HungerState::Weak", FAINTING = "HungerState::Fainting", FAINTED = "HungerState::Fainted", STARVED = "HungerState::Starved" }
 
 [enum.encumbrance]
 # C near_capacity() values (include/hack.h:458-463), in the same order as EncumbranceTier

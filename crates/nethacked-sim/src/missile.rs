@@ -5,7 +5,7 @@ mod flight;
 pub(crate) mod hero;
 mod knockback;
 mod ohitmon;
-mod shoot;
+pub(crate) mod shoot;
 mod toss;
 
 use crate::monmove::lined::Boulders;
@@ -30,7 +30,7 @@ impl SimulationWorld {
             && (self.mdat(mon).is_some_and(mondata::throws_rocks)
                 || self.m_carrying(mon, K::WAN_STRIKING).is_some());
         // hero concealment usually trumps monst awareness of being lined up
-        if utarget && self.hero.polymorph.is_some() && self.rn2(25) != 0 {
+        if utarget && self.hero.upolyd() && self.rn2(25) != 0 {
             // not modelled: a hero who hides or mimics (u.uundetected,
             // U_AP_TYPE, M7): she is never concealed
         }

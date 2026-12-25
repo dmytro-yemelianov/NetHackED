@@ -149,17 +149,13 @@ impl SimulationWorld {
 
     /// `can_twoweapon`'s first refusal.
     fn say_cannot_twoweap_form(&self, events: &mut Vec<GameEvent>) {
-        let role = self
-            .hero
-            .polymorph
-            .is_none()
-            .then_some(self.role_name.as_str());
+        let role = (!self.hero.upolyd()).then_some(self.role_name.as_str());
         say(events, &Messages::cannot_twoweapon_form(role, self.locale));
     }
 
     /// C `could_twoweap(gy.youmonst.data)`: the form has more than one
     /// weapon attack.
-    fn could_twoweap(&self) -> bool {
+    pub(crate) fn could_twoweap(&self) -> bool {
         self.youmonst_data().is_some_and(|d| {
             d.attacks
                 .iter()
@@ -173,6 +169,12 @@ impl SimulationWorld {
     /// C `Glib`: slippery fingers.
     pub(crate) fn glib(&self) -> bool {
         self.uprop(Prop::Glib).intrinsic & TIMEOUT != 0
+    }
+
+    /// C `make_glib(xtime)`: "slippery fingers" for so many turns, or no more.
+    // C: potion.c make_glib
+    pub(crate) fn make_glib(&mut self, xtime: i32, _events: &mut [GameEvent]) {
+        self.set_itimeout(Prop::Glib, i64::from(xtime));
     }
 
     fn item_buc(&self, id: ItemId) -> Buc {

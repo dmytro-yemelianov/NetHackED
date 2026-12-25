@@ -1,0 +1,18 @@
+; pray-water: praying on her own altar with water on it (water_prayer: bless)
+@turns
+@magic
+@want altar glows? light blue
+@nowizard
+@endgame
+@retry 30
+yn-default n
+setup
+set blesscnt 0
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

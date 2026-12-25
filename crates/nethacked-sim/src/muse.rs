@@ -16,7 +16,7 @@ mod mbhit;
 mod misc;
 mod offense;
 mod offense_use;
-mod precheck;
+pub(crate) mod precheck;
 mod scroll_earth;
 mod tele_level;
 

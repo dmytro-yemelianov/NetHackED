@@ -13,6 +13,7 @@ fn main() -> io::Result<()> {
     let mut session = AgentSession::new(42).map_err(io::Error::other)?;
     session
         .set_dev(std::env::args().any(|a| a == "--dev") || nethacked_agent::stage::dev_from_env());
+    session.start_host_clock();
     let stdin = io::stdin();
     let mut stdout = io::stdout();
 

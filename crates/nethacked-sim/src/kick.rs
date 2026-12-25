@@ -13,7 +13,7 @@ use nethacked_data::mondata::{digests, is_giant, is_watch, nolimbs, passes_walls
 use nethacked_data::mondata::{slithy, verysmall};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop, WornMask};
 use nethacked_dungeon::room::rtype::SHOPBASE;
-use nethacked_i18n::{CannotKick, KickLine, Messages, WoundedLeg};
+use nethacked_i18n::{CannotKick, KickLine, Messages};
 use nethacked_types::{Coord, Direction, DoorState, Tile};
 
 use crate::attributes::Attr;
@@ -60,8 +60,8 @@ fn kicked_terrain(tile: Option<&Tile>) -> &'static str {
 impl SimulationWorld {
     /// The `#kick` command toward `target`, next to the hero; whether it took
     /// her turn.
-    // not modelled: a form's kick attacks, `damageum` (M7); the kick of a
-    // steed (M7); a tree and an altar (M7)
+    // not modelled: a form's kick attacks, `damageum` (M7c); the kick of a
+    // steed (M7c); a tree (M7b)
     // C: dokick.c dokick
     pub(crate) fn dokick(&mut self, target: Coord, events: &mut Vec<GameEvent>) -> bool {
         if self.hero.mount.is_some() {
@@ -99,7 +99,7 @@ impl SimulationWorld {
         let unported = match mtmp {
             Some(_) => self.kicks_as_a_form(),
             None => {
-                matches!(tile, Some(Tile::Altar { .. } | Tile::Tree { .. }))
+                matches!(tile, Some(Tile::Tree { .. }))
                     && at.is_some_and(|c| self.arena.items_at_floor(c).is_empty())
             }
         };
@@ -162,7 +162,7 @@ impl SimulationWorld {
     }
 
     /// C `Passes_walls`.
-    fn hero_passes_walls(&self) -> bool {
+    pub(crate) fn hero_passes_walls(&self) -> bool {
         self.h_or_e(Prop::PassesWalls) || self.youmonst_data().is_some_and(passes_walls)
     }
 
@@ -178,14 +178,7 @@ impl SimulationWorld {
             return Some(CannotKick::TooSmall);
         }
         if self.wounded_legs() {
-            let legs = self.uprop(Prop::WoundedLegs).extrinsic;
-            let left = legs & WornMask::W_RINGL.bits() != 0;
-            let right = legs & WornMask::W_RINGR.bits() != 0;
-            return Some(CannotKick::Wounded(match (left, right) {
-                (true, true) => WoundedLeg::Both,
-                (true, false) => WoundedLeg::Left,
-                _ => WoundedLeg::Right,
-            }));
+            return Some(CannotKick::Wounded(self.wounded_side()));
         } else if self.calc_capacity(0) > EncumbranceTier::Burdened {
             return Some(CannotKick::Loaded);
         } else if form(|d| d.glyph == ':') {
@@ -328,7 +321,7 @@ impl SimulationWorld {
             return self.kick_ouch(aim, None, events);
         }
         self.exercise(Attr::Dex, true, events);
-        let giant = self.hero.polymorph.is_some() && self.youmonst_data().is_some_and(is_giant);
+        let giant = self.hero.upolyd() && self.youmonst_data().is_some_and(is_giant);
         let martial = if self.martial() {
             self.acurr(Attr::Dex)
         } else {

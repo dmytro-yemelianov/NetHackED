@@ -1,0 +1,15 @@
+; were-cure-wolfsbane: wolfsbane cures (you_unwere)
+@turns
+@magic
+@want purified|feel
+yn-default n
+setup
+identify
+set lycn werewolf
+probe
+log on
+key e
+yn a
+repeat 2 key s
+log off
+probe

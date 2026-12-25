@@ -1,0 +1,16 @@
+; poly-unchanging: an amulet of unchanging
+@turns
+@magic
+@want fail to transform
+yn-default n
+setup
+identify
+key P
+yn a
+probe
+log on
+key #
+ext polyself
+key s
+log off
+probe

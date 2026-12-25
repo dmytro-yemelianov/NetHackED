@@ -1,0 +1,18 @@
+; spell-reject-stunned: stunned: too impaired (rejectcasting)
+@turns
+@magic
+@want too impaired to cast
+@role Wizard
+yn-default n
+setup
+set forget 1
+set spell force_bolt 20000
+key #
+ext wizintrinsic
+pickrow stunned
+probe
+log on
+key Z
+key s
+log off
+probe

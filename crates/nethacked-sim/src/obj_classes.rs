@@ -193,6 +193,11 @@ row_accessors! {
 }
 
 impl SimulationWorld {
+    /// C `objects[otyp].oc_magic`: a type that is magical of itself.
+    pub(crate) fn oc_magic(&self, kind: ItemKindId) -> bool {
+        self.ruleset.item_by_id(kind).is_some_and(|d| d.oc_magic)
+    }
+
     /// C `OBJ_DESCR(objects[..])` of the type of `kind`: the look it shows, after
     /// o_init's shuffle; `None` when it has none.
     pub fn oc_descr(&self, kind: ItemKindId) -> Option<&'static str> {

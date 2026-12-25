@@ -55,8 +55,8 @@ impl SimulationWorld {
         say(events, Messages::feel_drained(self.locale));
         let kbuf = self.death_inflicted_by("the touch of death", Some(mtmp));
         let (olduhp, uhpmax) = self.uhp();
-        if self.hero.polymorph.is_some() {
-            // not modelled: u.mh = 0 and rehumanize() (M7)
+        if self.hero.upolyd() {
+            self.form_dies(events); // fatal iff Unchanging
         } else if drain >= uhpmax {
             events.extend(self.end_game(EndHow::Died, Killer::by(kbuf)));
         } else {

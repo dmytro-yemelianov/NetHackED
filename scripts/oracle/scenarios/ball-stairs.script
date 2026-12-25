@@ -1,0 +1,32 @@
+; ball-stairs: she goes down the stairs with her ball and up again
+@turns
+@magic
+@want level begin dnum=0 dlevel=2
+yn-default n
+key ^V
+line 2
+setup
+stash
+key ^V
+line 1
+setup
+identify
+probe
+log on
+key r
+yn a
+key l
+key l
+key l
+key >
+key s
+key s
+key h
+key h
+key l
+key l
+key <
+key s
+key s
+log off
+probe

@@ -55,8 +55,7 @@ impl SimulationWorld {
     }
 
     /// C `really_kick_object(x, y)`: false when the kick hurts her.
-    // not modelled: uball and uchain, the hero's own ball and chain (M7);
-    // poly_when_stoned (M7); snuff_candle, for the engine's candles do not
+    // not modelled: poly_when_stoned (M7); snuff_candle, for the engine's candles do not
     // burn in flight (M7)
     // C: dokick.c really_kick_object
     fn really_kick_object(
@@ -66,7 +65,7 @@ impl SimulationWorld {
         dir: (i32, i32),
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        if self.otyp(obj) == Some(K::BOULDER) {
+        if self.otyp(obj) == Some(K::BOULDER) || self.is_bc(obj) {
             return false;
         }
         if self.kick_into_trap(at, events) {
@@ -148,6 +147,9 @@ impl SimulationWorld {
         let name = self.corpse_xname(obj, "", the);
         let feet = nethacked_i18n::makeplural(self.body_part(self.player_id, Part::Foot));
         say(events, &Messages::kick_barefoot(&name, &feet, self.locale));
+        if self.stone_golem_instead(events) {
+            return; // hero has been transformed but kick continues
+        }
         // normalize body shape here; foot, not body_part(FOOT)
         let killer = format!("kicking {} barefoot", self.killer_xname_observe(obj));
         self.instapetrify(&killer, events);

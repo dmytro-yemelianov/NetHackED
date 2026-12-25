@@ -4,6 +4,7 @@
 //! in `turns.rs`.
 
 use nethacked_core::inventory::EncumbranceTier as Cap;
+use nethacked_core::religion::tick_prayer_timeout;
 use nethacked_data::{Prop, RoleId};
 use nethacked_i18n::Messages;
 use serde::{Deserialize, Serialize};
@@ -16,6 +17,39 @@ use crate::ray::bz_ofs_ad;
 use crate::sight::UTrapType;
 use crate::world::{say, SimulationWorld};
 use nethacked_types::{Coord, DamageType, Tile, COLNO, MAXULEV, ROWNO};
+
+/// C `struct tin_info` (context.h:39-43); C's `o_id` finds the tin again
+/// after a save, the id here survives one.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TinInfo {
+    pub tin: Option<nethacked_arena::ItemId>,
+    pub usedtime: i32,
+    pub reqtime: i32,
+}
+
+/// C `struct engrave_info` (context.h:77-85).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EngraveInfo {
+    /// C `text`: what is being engraved.
+    pub text: String,
+    /// C `nextc`: where in `text` the next characters are.
+    pub nextc: usize,
+    /// C `stylus`: the object doing the writing.
+    pub stylus: Option<nethacked_arena::ItemId>,
+    /// C `type`: `DUST`, `MARK` and the like (engrave.h:26-31).
+    pub kind: i8,
+    /// C `pos`.
+    pub pos: Option<Coord>,
+    /// C `actionct`: the turns spent so far.
+    pub actionct: i32,
+}
+
+/// C's `mvl_change` when it is not 0 (allmain.c `moveloop_core`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FormChange {
+    Polymorph,
+    Were,
+}
 
 /// The context of C's turn loop that the hero's steps read.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -34,6 +68,21 @@ pub struct MoveLoop {
     pub occupation: Option<crate::occupation::Occupation>,
     /// C `svc.context.victual`: the meal under way or left off.
     pub victual: crate::eat::Victual,
+    /// C `svc.context.tin`: the tin being opened.
+    pub tin: TinInfo,
+    /// C `svc.context.engraving`: the writing under way.
+    pub engraving: EngraveInfo,
+    /// C `ga.afternmv` when it is none of the armor's, `unfaint` and the
+    /// thief's, which the engine tells by their own state.
+    pub afternmv: Option<crate::helpless::AfterNmv>,
+    /// The rest of the turn while a question asked in it waits.
+    pub turn_rest: Option<crate::turn_rest::TurnRest>,
+    /// The rest of a prayer while a question asked in it waits.
+    pub prayer_rest: Option<crate::turn_rest::PrayerRest>,
+    /// A question of the hero's own command waited when the turn began: it
+    /// does not stop the turn.
+    #[serde(skip)]
+    pub asked_before: bool,
     /// `stop_occupation` or `nomul(0)` ran during the last step.
     pub interrupted: bool,
     /// C `gn.nomovemsg` is `You_can_move_again` for the helplessness under
@@ -43,11 +92,6 @@ pub struct MoveLoop {
     pub nomovemsg: Option<crate::helpless::NoMoveMsg>,
     /// C `gm.multi_reason` when life saving, fainting or sleep set it.
     pub multi_reason: Option<crate::helpless::MultiReason>,
-    /// C `u.uhs == FAINTED`: fainted from hunger, until `unfaint`.
-    pub fainted: bool,
-    /// C `u.uhs == STARVED`: starved to death, until life saving's
-    /// `init_uhunger`.
-    pub starved: bool,
     /// C `newuhs`'s `save_hs` while `saved_hs`: the hunger state a meal
     /// began in, compared at its end.
     pub save_hs: Option<nethacked_core::HungerState>,
@@ -55,6 +99,10 @@ pub struct MoveLoop {
     /// when she was not, until `unmul`. A save of a flag reads as turn 1.
     #[serde(deserialize_with = "turn_or_flag")]
     pub usleep: u64,
+    /// C's static `mvl_change` (allmain.c): a change of form that waits until
+    /// she can act (C never saves it).
+    #[serde(skip)]
+    pub mvl_change: Option<FormChange>,
     /// C's `CQ_CANNED` queue, as far as `dorub` fills it: the object to rub once it is
     /// wielded (C queues its letter). C clears the queue when it saves the game (save.c:1132).
     #[serde(skip)]
@@ -97,7 +145,7 @@ impl SimulationWorld {
         // svc.context.rndencode: the escape of the window port's glyphs
         // (windows.c:1432), of no use to the engine
         let _ = self.rnd(9000);
-        self.set_wear(&mut Vec::new()); // for the side effects of the kit
+        self.set_wear(None, &mut Vec::new()); // for the side effects of the kit
         self.reset_justpicked();
         self.moveloop.seer_turn = u64::from(self.rnd(30));
     }
@@ -109,10 +157,15 @@ impl SimulationWorld {
     /// monsters moved. Stops when the game ends.
     // C: allmain.c moveloop_core
     pub(crate) fn hero_turn(&mut self, wtcap: Cap, moved: bool, events: &mut Vec<GameEvent>) {
-        let timeout = &mut self.divine_state.prayer_timeout;
-        *timeout = nethacked_core::religion::tick_prayer_timeout(*timeout);
-        // not modelled: u.uinvulnerable (prayer's, M7) setting mvl_wtcap
-        self.regen_hp(wtcap, moved, events);
+        self.gods.ublesscnt = tick_prayer_timeout(self.gods.ublesscnt);
+        // while she prays she is in tiptop shape, and does not heal
+        let wtcap = match self.gods.uinvulnerable {
+            true => Cap::Unencumbered,
+            false => {
+                self.regen_hp(wtcap, moved, events);
+                wtcap
+            }
+        };
         if wtcap > Cap::Stressed && moved {
             let period = if wtcap < Cap::Overtaxed { 30 } else { 10 };
             if self.scheduler.turn % period == 0 {
@@ -120,12 +173,22 @@ impl SimulationWorld {
             }
         }
         self.regen_pw(wtcap, events);
-        self.teleportitis_and_polymorph(events);
+        if !self.teleportitis(events) {
+            self.hero_turn_after_tele(events);
+        }
+    }
+
+    /// The rest of `hero_turn` after the change of form.
+    // C: allmain.c moveloop_core
+    pub(crate) fn hero_turn_after_form(&mut self, events: &mut Vec<GameEvent>) {
         self.autosearch(events);
         if self.warning() {
             self.warnreveal(events);
         }
-        // not modelled: set_uasmon for were_changes (M7), `mkot_trap_warn` (M7)
+        if self.attack.were_changes != 0 {
+            self.set_uasmon(events); // mainly Drain_resistance
+        }
+        // not modelled: `mkot_trap_warn` (M7b)
         self.dosounds(events); // allmain.c:352
         self.do_storms(events);
         if self.hero_gone() {
@@ -135,9 +198,10 @@ impl SimulationWorld {
         if self.ending.game.is_some() {
             return;
         }
+        self.age_spells(); // allmain.c:355
         events.extend(self.exerchk());
         self.invault(events); // allmain.c:357
-        if !self.monster_asks() {
+        if !self.turn_waits() {
             self.hero_turn_after_invault(events);
         }
     }
@@ -161,10 +225,9 @@ impl SimulationWorld {
 
     /// C `moveloop_core`'s `u.udg_cnt` (allmain.c:362): a demigod's countdown
     /// to `intervene`, which sets it again to `rn1(200, 50)`.
-    // not modelled: u.uinvulnerable (prayer's, M7)
     // C: allmain.c moveloop_core
     fn demigod_intervenes(&mut self, events: &mut Vec<GameEvent>) {
-        if !self.plight.uevent.udemigod {
+        if !self.plight.uevent.udemigod || self.gods.uinvulnerable {
             return;
         }
         self.plight.udg_cnt = self.plight.udg_cnt.saturating_sub(1);
@@ -175,8 +238,7 @@ impl SimulationWorld {
     }
 
     /// C `moveloop_core` once per hero action, after the turns it took: the
-    /// burden report, the timer of random clairvoyance (its vicinity map
-    /// needs Clairvoyant or the Amulet, which Rust does not have yet), the
+    /// burden report, the random clairvoyance, the
     /// kinds next to her seen close up and her own every-turn effect.
     // not modelled: `done` of ESCAPED at a billion turns (allmain.c:253-256,
     // M8); the Amulet's `makewish` when first picked up (allmain.c:446-451,
@@ -185,6 +247,11 @@ impl SimulationWorld {
     pub(crate) fn after_hero_turns(&mut self, umoved: bool, events: &mut Vec<GameEvent>) {
         self.encumber_msg(events);
         if self.scheduler.turn >= self.moveloop.seer_turn {
+            let sees = self.hero_has_amulet() || self.clairvoyant();
+            let blocked = self.uprop(Prop::Clairvoyant).blocked != 0;
+            if sees && !self.in_endgame() && !blocked {
+                self.do_vicinity_map(None, events);
+            }
             self.moveloop.seer_turn = self.scheduler.turn + self.rn1(31, 15) as u64;
         }
         if self.plight.utrap != 0 && self.plight.utraptype == UTrapType::Lava {
@@ -210,23 +277,21 @@ impl SimulationWorld {
     /// worse and cannot regenerate (C `U_CAN_REGEN`: Regeneration, or
     /// Sleepy while asleep), `ulevel + Con > rn2(100)` heals one point,
     /// one more with `U_CAN_REGEN` and one more again asleep while Sleepy.
-    /// A polymorphed hero heals one point each turn she can regenerate,
-    /// else every 20 turns.
+    /// The form of a polymorphed hero: [`Self::regen_form`].
     // C: allmain.c regen_hp
     pub(crate) fn regen_hp(&mut self, wtcap: Cap, moved: bool, events: &mut Vec<GameEvent>) {
         let encumbrance_ok = wtcap < Cap::Stressed || !moved;
         let can_regen = self.u_can_regen();
+        if self.hero.upolyd() {
+            return self.regen_form(can_regen, encumbrance_ok, events);
+        }
         let Some(hero) = self.arena.actors.get(self.player_id) else {
             return;
         };
         if hero.is_dead || hero.hp == 0 || hero.hp >= hero.max_hp {
             return;
         }
-        let heal = if self.hero.polymorph.is_some() {
-            // not modelled: rehumanize at u.mh < 1 and the eel out of water
-            // (polymorph forms, M7)
-            u32::from(can_regen || (encumbrance_ok && self.scheduler.turn % 20 == 0))
-        } else if encumbrance_ok || can_regen {
+        let heal = if encumbrance_ok || can_regen {
             let (level, con) = (hero.level, self.acurr(Attr::Con));
             let mut heal = crate::turns::natural_hp_heal(level, con, |bound| self.rn2(bound));
             heal += u32::from(can_regen);
@@ -238,6 +303,41 @@ impl SimulationWorld {
         if heal == 0 {
             return;
         }
+        self.heal_a_turn(heal, events);
+    }
+
+    /// `regen_hp` of a form: one point each turn she can regenerate, else
+    /// every 20 turns; an eel out of water loses one, more slowly the fewer
+    /// it has.
+    // C: part of allmain.c regen_hp
+    fn regen_form(&mut self, can_regen: bool, encumbrance_ok: bool, events: &mut Vec<GameEvent>) {
+        let (hp, max_hp) = {
+            let hero = &self.arena.actors[self.player_id];
+            (hero.hp, hero.max_hp)
+        };
+        let eel = self.youmonst_data().is_some_and(|d| d.glyph == ';');
+        if hp < 1 {
+            self.rehumanize(events); // shouldn't happen...
+        } else if eel
+            && !self.is_pool(self.hero_coord())
+            && !self.is_waterlevel()
+            && !self.breathless()
+        {
+            if hp > 1
+                && !self.h_or_e(Prop::Regeneration)
+                && self.rn2(hp) > self.rn2(8)
+                && (!self.half_physical_damage() || self.scheduler.turn % 2 == 0)
+            {
+                self.arena.actors[self.player_id].hp -= 1;
+            }
+        } else if hp < max_hp && (can_regen || (encumbrance_ok && self.scheduler.turn % 20 == 0)) {
+            self.heal_a_turn(1, events);
+        }
+    }
+
+    /// The end of `regen_hp`: `heal` points, and the count stops at full health.
+    // C: part of allmain.c regen_hp
+    fn heal_a_turn(&mut self, heal: u32, events: &mut Vec<GameEvent>) {
         let hero = &mut self.arena.actors[self.player_id];
         hero.hp = (hero.hp + heal).min(hero.max_hp);
         if hero.hp == hero.max_hp {
@@ -335,7 +435,6 @@ impl SimulationWorld {
     }
 
     /// C `do_storms()`: lightning strikes from the clouds of a stormy level.
-    // not modelled: u.uinvulnerable (prayer's, M7)
     // C: timeout.c do_storms
     fn do_storms(&mut self, events: &mut Vec<GameEvent>) {
         // no lightning if not stormy level or too often, even then
@@ -356,6 +455,9 @@ impl SimulationWorld {
             say(events, Messages::kaboom(self.locale));
             let deafness = self.rn1(20, 30);
             self.incr_itimeout(Prop::Deaf, deafness);
+            if self.gods.uinvulnerable {
+                return;
+            }
             self.stop_occupation(events);
             self.nomul_wake(3, true);
             self.moveloop.multi_reason = Some(MultiReason::HidingFromThunderstorm);

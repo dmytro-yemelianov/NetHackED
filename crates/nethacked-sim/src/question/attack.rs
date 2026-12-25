@@ -55,7 +55,11 @@ impl SimulationWorld {
         }
         if reply == Reply::Yes {
             match q.kick {
-                Some(at) => self.kick_agreed(q.target, at, &mut events),
+                Some(at) => {
+                    // C asks inside dokick, which keeps the square
+                    (self.kickedloc, self.moveloop.kicked_now) = (Some(at), true);
+                    self.kick_agreed(q.target, at, &mut events);
+                }
                 None => _ = self.attack_blow(q.target, false, &mut events),
             }
             self.scheduler.hero_act(q.spent);

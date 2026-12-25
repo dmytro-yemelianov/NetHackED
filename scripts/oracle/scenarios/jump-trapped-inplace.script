@@ -1,0 +1,22 @@
+; jump-trapped-inplace: jumping on her own spot out of a bear trap (wastrapped)
+@turns
+@magic
+@want rip yourself free|trap
+@role Wizard
+@retry 30
+@runs 2
+yn-default n
+setup
+set forget 1
+set spell jumping 20000
+set level 30
+set int 25
+probe
+log on
+key l
+key Z
+pick a
+key .
+key s
+log off
+probe

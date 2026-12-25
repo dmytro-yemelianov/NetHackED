@@ -15,25 +15,18 @@ use crate::weapon::{ammo_and_launcher, is_ammo, is_weptool, weapon_type, Target,
 use crate::world::SimulationWorld;
 use crate::worm::slice_or_chop;
 
+mod bare_hands;
 mod blow_msg;
 mod checks;
 mod hitmon;
 mod mimic;
+mod potion;
 mod roll;
 mod survived;
 mod weapon_hit;
 
 pub(crate) use checks::Shown;
-
-/// C `hmon`'s attack mode (`enum hmon_atkmode_types`, hack.h:555).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Hmon {
-    /// `HMON_MELEE`: hand-to-hand.
-    Melee,
-    /// `HMON_THROWN`: thrown or fired; `HMON_KICKED`.
-    Thrown,
-    Kicked,
-}
+pub(crate) use hitmon::Hmon;
 
 /// C `struct _hitmon_data`: the fields of a hit the engine has.
 #[derive(Debug, Clone, Copy)]
@@ -203,6 +196,10 @@ impl SimulationWorld {
         let at = self.attack.bhitpos.unwrap_or(defender.coord);
         self.attack.notonhead = self.arena.actors[defender_id].coord != at;
         let anger_guards = self.anger_guards(defender_id);
+        if self.hmon_hitmon_potion(defender_id, weapon, events) {
+            self.hmon_after(defender_id, anger_guards, events);
+            return false;
+        }
         let (damage, hittxt) = self.hmon_hitmon(weapon, mon, Hmon::Melee, twohits, events);
         let verb = (!hittxt).then(|| self.blow_verb(weapon));
         let artifact = weapon.and_then(|w| self.artifact_of(w.id));
@@ -231,7 +228,7 @@ impl SimulationWorld {
         weapon: Option<&WeaponObj>,
         mon: &Target,
     ) -> i32 {
-        let mut tmp = to_hit_value(level as i32, self.player_luck, 0, 0, target_ac)
+        let mut tmp = to_hit_value(level as i32, self.luck(), 0, 0, target_ac)
             .saturating_add(self.hero_attribute_hit_bonus(level))
             .saturating_add(self.progress.uhitinc)
             .saturating_add(self.roll_to_hit_state(mdef));
@@ -264,7 +261,7 @@ impl SimulationWorld {
             hmd.dmg = i32::from(hmd.get_dmg_bonus && !mon.shade);
         }
         let unarmed = [self.worn.uwep, self.worn.uarm, self.worn.uarms] == [None; 3];
-        if unarmed && hmd.dmg > 1 && thrown == Hmon::Melee && self.hero.polymorph.is_none() {
+        if unarmed && hmd.dmg > 1 && thrown == Hmon::Melee && !self.hero.upolyd() {
             self.rnd(100); // hmon_hitmon_stagger
         }
         (hmd.dmg as u32, hmd.hittxt)
@@ -289,25 +286,17 @@ impl SimulationWorld {
         let weapon_class = matches!(obj.class, ItemClass::Weapon | ItemClass::Gem);
         if weapon_class || is_weptool(obj.class, obj.skill) {
             self.hmon_hitmon_weapon(hmd, obj, mon, events);
+        } else if obj.class == ItemClass::Potion {
+            // it broke in hmon_hitmon_potion
+            (hmd.hittxt, hmd.dmg) = (true, i32::from(!mon.shade));
         } else {
-            // not modelled: hmon_hitmon_potion and hmon_hitmon_misc_obj
-            // (C's weight-based damage of a non-weapon, its eggs, cream pies
-            // and potions: objects, M7); the engine
+            // not modelled: hmon_hitmon_misc_obj (C's weight-based damage of a
+            // non-weapon, its eggs and cream pies: objects, M7b); the engine
             // rolls the item's die, else rnd(2).
             let die = if mon.big { obj.ldam } else { obj.sdam };
             let die = if die == 0 { 2 } else { die };
             hmd.dmg = self.rnd(die) as i32;
         }
-    }
-
-    /// Not modelled: a shade takes no damage (M7); `special_dmgval`,
-    /// blessed gloves' and silver rings' extra damage (M3: K1's list
-    /// leaves it out, and silver needs the material, an extraction).
-    // C: uhitm.c hmon_hitmon_barehands
-    fn hmon_hitmon_barehands(&mut self, hmd: &mut HitData) {
-        hmd.dmg = self.rnd(if self.martial_bonus() { 4 } else { 2 }) as i32;
-        hmd.use_weapon_skill = true;
-        hmd.train_weapon_skill = hmd.dmg > 1;
     }
 
     /// The ring, Str and skill bonuses of a hit, and its practice: every
@@ -383,7 +372,7 @@ impl SimulationWorld {
     /// separate form-level term; leave that partial path unchanged rather
     /// than applying human bonuses.
     pub(crate) fn hero_attribute_hit_bonus(&self, level: u32) -> i32 {
-        if self.hero.polymorph.is_some() {
+        if self.hero.upolyd() {
             return 0;
         }
         ordinary_hero_attribute_hit_bonus(self.acurr(Attr::Str), self.acurr(Attr::Dex), level)
@@ -391,7 +380,7 @@ impl SimulationWorld {
 
     /// C `dbon()`, which returns zero while polymorphed.
     pub(crate) fn hero_strength_damage_bonus(&self) -> i32 {
-        if self.hero.polymorph.is_some() {
+        if self.hero.upolyd() {
             return 0;
         }
         ordinary_hero_strength_damage_bonus(self.acurr(Attr::Str))

@@ -1,0 +1,19 @@
+; potion-breathe-gremlin: a gremlin form and water vapour
+@turns
+@magic
+@want crash|feel
+@retry 30
+yn-default n
+setup
+identify
+key #
+ext polyself
+line gremlin
+probe
+log on
+key t
+yn a
+yn l
+repeat 2 key s
+log off
+probe

@@ -21,7 +21,7 @@
 # luck: 0
 # encumbrance: Unencumbered
 # setup: fall-unpaid.lua
-# debug_flags: mongen=off hunger=off
+# debug_flags: mongen=on hunger=off
 # seed: 693891936
 # now: 1797163200
 # end-St: 18/02
@@ -133,7 +133,7 @@ ask Really step into that hole?
 cmd yn y
 msg There is a hole here.
 msg You see here 2 eggs (for sale, 24 zorkmids).
-rng rn2(5)=2 @dotrap trap.c:3038
+rng rn2(5)=2 @dotrap trap.c:3041
 msg There's a gaping hole under you!
 rng rn2(3)=0 @impact_drop dokick.c:1569
 msg All the adjacent objects fall through the hole.
@@ -142,7 +142,7 @@ msg You escaped the shop without paying!
 msg You stole 24 zorkmids worth of merchandise.
 msg An alarm sounds!
 msg The Keystone Kops are after you!
-rng rnd(5)=5 @makekops shk.c:5119
+rng rnd(5)=5 @makekops shk.c:5129
 rng rn2(8)=5 @collect_coords teleport.c:700
 rng rn2(7)=3 @collect_coords teleport.c:700
 rng rn2(6)=0 @collect_coords teleport.c:700

@@ -4,31 +4,35 @@ use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::{ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::Messages;
+use nethacked_types::ItemClass;
 
 use super::equipment::resolve_item_def;
 use crate::attributes::Attr;
 use crate::dig::{MAY_DESTROY, MAY_HIT};
 use crate::events::GameEvent;
 use crate::identify::is_container;
+use crate::monmove::carry::form_load;
 use crate::music::is_instrument;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    /// C `weight_cap` for the ordinary form from `ACURRSTR`, `ACURR(A_CON)`,
+    /// C `weight_cap` of her form from `ACURRSTR`, `ACURR(A_CON)`,
     /// levitation and, unless flying, wounded legs (C `EWounded_legs`'
     /// LEFT_SIDE and RIGHT_SIDE).
     // C: hack.c weight_cap
     pub fn hero_weight_capacity(&self) -> u32 {
-        // not modelled: forms (M7), a strong steed (M7), and
+        // not modelled: a strong steed (M7c), and
         // `Boots_on`'s levitation boots while donning (M7)
         let levitating = self.levitation() || self.is_airlevel();
         let legs = self.uprop(Prop::WoundedLegs).extrinsic;
         let sides = [WornMask::W_RINGL, WornMask::W_RINGR];
         let wounded = sides.iter().filter(|s| legs & s.0 != 0).count() as u8;
         let wounded = if self.flying() { 0 } else { wounded };
-        nethacked_core::inventory::weight_cap(
+        let form = self.youmonst_data().filter(|_| self.hero.upolyd());
+        nethacked_core::form_weight_cap(
             self.acurrstr(),
             self.acurr(Attr::Con),
+            |cap| form.map_or(cap, |mdat| form_load(mdat, cap)),
             levitating,
             wounded,
         )
@@ -43,7 +47,7 @@ impl SimulationWorld {
         nethacked_arena::carried_weight(&self.arena.items, self.player_id).saturating_add(gold)
     }
 
-    /// C `near_capacity` for the ordinary-form contexts above.
+    /// C `near_capacity`.
     pub fn hero_encumbrance(&self) -> nethacked_core::inventory::EncumbranceTier {
         nethacked_core::inventory::encumbrance_tier(
             self.hero_carried_weight(),
@@ -98,6 +102,7 @@ impl SimulationWorld {
     // C: pickup.c do_boh_explosion
     pub(crate) fn do_boh_explosion(&mut self, bag: ItemId, events: &mut Vec<GameEvent>) {
         let here = self.hero_coord();
+        self.arena.items[bag].obj.in_use = true;
         for otmp in self.arena.items_in_container(bag) {
             if self.rn2(13) == 0 {
                 self.obfree(otmp); // is_boh_item_gone
@@ -207,11 +212,16 @@ impl SimulationWorld {
         // C: On_stairs too, for the bell (apply.c:1209) and the candles (:1361)
         let on_vs = self.invocation_pos(here) && self.stairway_at(here).is_none();
         match kind {
+            _ if item.class == ItemClass::Wand => {
+                return self.do_break_wand(item_id, events) != 0;
+            }
+            Some(K::MIRROR) => return self.use_mirror(item_id) != 0,
             Some(K::BELL_OF_OPENING) => self.use_bell(item_id, on_vs, events),
             Some(K::CANDELABRUM_OF_INVOCATION) => self.use_candelabrum(item_id, on_vs, events),
             Some(K::TALLOW_CANDLE | K::WAX_CANDLE) => return self.use_candle(item_id, events),
             Some(k) if is_instrument(k) => return self.do_play_instrument(item_id, events),
             Some(K::OIL_LAMP | K::MAGIC_LAMP | K::BRASS_LANTERN) => self.use_lamp(item_id, events),
+            Some(K::MAGIC_MARKER) => return self.dowrite(item_id, events),
             _ if self.is_pick(item_id) || self.is_axe(item_id) => {
                 return self.use_pick_axe(item_id, events);
             }

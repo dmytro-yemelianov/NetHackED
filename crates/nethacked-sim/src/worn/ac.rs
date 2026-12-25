@@ -36,8 +36,8 @@ impl SimulationWorld {
     /// C `find_ac`'s armor class (`u.uac`) without storing it.
     // C: do_wear.c find_ac
     pub fn compute_hero_ac(&self) -> i32 {
-        // not modelled: a polymorphed form's mons[u.umonnum].ac (M7); every form is 10
-        let mut uac = 10;
+        // base armor class for the current form
+        let mut uac = self.youmonst_data().map_or(10, |form| form.ac);
         let order = [
             WornMask::W_ARM,
             WornMask::W_ARMC,
@@ -156,7 +156,7 @@ impl SimulationWorld {
     /// Protection.
     // C: artifact.c protects
     fn protects(&self, o: ItemId, being_worn: bool) -> bool {
-        // not modelled: get_artifact's SPFX_PROTECT, the artifacts' powers (M7)
+        // not modelled: get_artifact's SPFX_PROTECT, the artifacts' powers (M7b)
         being_worn && self.oc_oprop(o) == Some(Prop::Protection)
     }
 }

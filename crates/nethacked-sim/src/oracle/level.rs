@@ -181,7 +181,7 @@ impl Loader {
                 | "bridge" | "buried",
             ) => {}
             // M6c: a trace under `@endgame`
-            Some("endgame") => endgame_line(&mut self.world, line),
+            Some("endgame") => self.alignbase = endgame_line(&mut self.world, line),
             Some("bubbles") => bubbles_line(&mut self.world, line),
             other => panic!("unknown level line {other:?}"),
         }

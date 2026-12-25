@@ -1,0 +1,16 @@
+; poly-states-beartrap: in a bear trap, then an amorphous form
+@turns
+@magic
+@want trap|turn
+yn-default n
+setup
+probe
+log on
+key l
+key s
+key #
+ext polyself
+line fog cloud
+repeat 2 key s
+log off
+probe

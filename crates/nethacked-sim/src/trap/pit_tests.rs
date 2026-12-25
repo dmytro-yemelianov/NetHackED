@@ -3,7 +3,7 @@
 
 use nethacked_arena::ActorId;
 use nethacked_data::{MonsterSpeciesId as M, Prop};
-use nethacked_types::{BranchId, Coord, PolymorphForm, TrapType, TrapVl};
+use nethacked_types::{BranchId, Coord, TrapType, TrapVl};
 
 use super::effects::{TRAP_CAUGHT_MON, TRAP_EFFECT_FINISHED};
 use super::tests::{monster, said, tape, world};
@@ -19,12 +19,7 @@ mod made;
 use nethacked_data::props::intrinsic::FROMFORM;
 
 pub(super) fn turns_into(w: &mut SimulationWorld, m: M) {
-    w.hero.polymorph = Some(PolymorphForm {
-        monster_id: usize::from(m.0),
-        hp: 50,
-        max_hp: 50,
-        duration: 500,
-    });
+    w.hero.set_form(usize::from(m.0), 50, 500);
     // what C's set_uasmon gives with the form
     if m == M::RAVEN || m == M::XORN {
         let prop = if m == M::RAVEN {

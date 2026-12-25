@@ -2,6 +2,8 @@
 
 use nethacked_arena::{ActorRecord, Egd, ItemLocation, MCoord};
 
+use nethacked_types::Coord;
+
 use super::flip::Flip;
 use crate::shk::on_level;
 use crate::world::SimulationWorld;
@@ -51,6 +53,20 @@ impl SimulationWorld {
                 *at = flip.coord(*at);
             }
         }
+    }
+
+    /// Whether some of the hero, her ball and her chain are inside the area
+    /// and some outside: both then go to her new spot.
+    // C: sp_lev.c flip_level, extras
+    pub(super) fn ball_partly_flipped(&self, flip: &Flip) -> bool {
+        if !self.punished() || self.ball_is_free() {
+            return false;
+        }
+        let hero = self.hero_coord();
+        let within = |c: Coord| flip.in_area(c.x as i32, c.y as i32);
+        let chain = self.worn.uchain.and_then(|c| self.floor_of(c));
+        let ball = within(self.ball_on_floor().unwrap_or(hero));
+        ball != within(chain.unwrap_or(hero)) || ball != within(hero)
     }
 
     /// The monsters of the level, and with `extras` those who left it and will come back.
@@ -119,7 +135,6 @@ impl SimulationWorld {
             }
             (self.plight.ux0, self.plight.uy0) = (to.x as i16, to.y as i16);
         }
-        // not modelled: placebc of a ball and chain that was partly outside the area (M7)
         let (x, y) = &mut self.move_ctx.travelcc;
         flip.place(x, y);
         if let Some(pos) = &mut self.carry.digging.pos {

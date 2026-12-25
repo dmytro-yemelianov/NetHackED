@@ -1,0 +1,18 @@
+; poly-slip-welded: a cursed weapon stays or falls
+@turns
+@magic
+@want turn into
+@retry 10
+yn-default n
+setup
+identify
+key w
+yn a
+probe
+log on
+key #
+ext polyself
+line newt
+repeat 2 key s
+log off
+probe

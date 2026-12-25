@@ -11,6 +11,18 @@ use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
 use crate::weapon::{is_ammo, is_missile, WeaponObj};
 use crate::world::{say, SimulationWorld};
 
+/// C `hmon`'s attack mode (`enum hmon_atkmode_types`, hack.h:555).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Hmon {
+    /// `HMON_MELEE`: hand-to-hand.
+    Melee,
+    /// `HMON_THROWN`: thrown or fired; `HMON_KICKED`.
+    Thrown,
+    Kicked,
+    /// `HMON_DRAGGED`: the iron ball a punished hero drags.
+    Dragged,
+}
+
 impl SimulationWorld {
     /// C `troll_baned(m, o)`: a troll struck with Trollsbane, whose corpse
     /// will not revive.
@@ -75,7 +87,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         let twoweap = self.worn().twoweap();
-        if dmg <= 1 || self.hero.polymorph.is_some() || twoweap || self.uwep().is_none() {
+        if dmg <= 1 || self.hero.upolyd() || twoweap || self.uwep().is_none() {
             return false;
         }
         let Some(mattk) = self

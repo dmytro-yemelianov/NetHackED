@@ -3,6 +3,7 @@
 
 use std::sync::Arc;
 
+use crate::artifact::ONAME_RANDOM;
 use nethacked_arena::ItemId;
 use nethacked_data::ItemKindId as K;
 use nethacked_types::generated::grammar::CANDY_WRAPPERS;
@@ -40,8 +41,10 @@ impl SimulationWorld {
             | ItemClass::Coin
             | ItemClass::Illegal => {}
         }
-        // Grimtooth is poisoned for good (C permapoisoned): mk_artifact set it.
         self.mkobj_erosions(id, place);
+        if self.permapoisoned(id) {
+            self.arena.items[id].poisoned = true;
+        }
     }
 
     /// The object's enchantment or charges (C `spe`).
@@ -95,8 +98,7 @@ impl SimulationWorld {
         }
     }
 
-    /// C `mk_artifact(otmp, A_NONE, 99, adjust_spe)`. Not modelled:
-    /// `artifact_origin` (the artifact's history, M7).
+    /// C `mk_artifact(otmp, A_NONE, 99, adjust_spe)`.
     // C: artifact.c mk_artifact
     pub(crate) fn mk_artifact(&mut self, id: ItemId, adjust_spe: bool) {
         let Some(base) = self.otyp(id) else {
@@ -112,6 +114,7 @@ impl SimulationWorld {
         }
         self.arena.items[id] = item;
         self.arena.artifact_history = history;
+        self.artifact_origin(id, ONAME_RANDOM, &mut Vec::new());
     }
 
     // C: mkobj.c mksobj_init
@@ -136,18 +139,15 @@ impl SimulationWorld {
         }
     }
 
-    /// A glob: one unit, known, of its pudding. Not modelled: its
-    /// `SHRINK_GLOB` timer, whose delay is drawn all the same (M7, with the
-    /// globs' shrinking and their merging when picked up or dropped; a dead
-    /// pudding's glob merges, mkobj/glob.rs).
-    // C: mkobj.c start_glob_timeout
+    /// A glob: one unit, known, of its pudding, which begins to shrink.
+    // C: part of mkobj.c mksobj_init
     fn init_glob(&mut self, id: ItemId, otyp: Option<K>) {
         let pudding = otyp.and_then(|o| self.pudding_of(o));
         self.put_corpsenm(id, pudding);
         let item = &mut self.arena.items[id];
         item.quantity = 1;
         (item.obj.known, item.obj.dknown) = (true, true);
-        let _when = 25 + i64::from(self.rn2(5)) - 2;
+        self.start_glob_timeout(id, 0);
     }
 
     /// C `assign_candy_wrapper(obj)`: one of the wrappers, never the first,

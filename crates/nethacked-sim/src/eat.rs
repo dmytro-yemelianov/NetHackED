@@ -302,13 +302,13 @@ impl SimulationWorld {
     /// not modelled.
     // C: eat.c lesshungry
     fn lesshungry(&mut self, num: i32, events: &mut Vec<GameEvent>) {
-        self.save_hs(self.player_nutrition);
         self.player_nutrition += num;
         let v = &mut self.moveloop.victual;
         if (1500..2000).contains(&self.player_nutrition) && v.eating && !v.fullwarn {
             say(events, Messages::hard_time_getting_it_down(self.locale));
             (v.finally, v.fullwarn) = (true, true);
         }
+        self.newuhs_of_meal();
     }
 
     /// C `reset_eat`: the next bite stops the meal.
@@ -353,8 +353,12 @@ impl SimulationWorld {
     /// is used up.
     // C: eat.c done_eating
     fn done_eating(&mut self, message: bool, events: &mut Vec<GameEvent>) {
+        let piece = self.moveloop.victual.piece;
+        if let Some(piece) = piece.and_then(|p| self.arena.items.get_mut(p)) {
+            piece.obj.in_use = true;
+        }
         self.moveloop.occupation = None;
-        self.newuhs(self.player_nutrition, false, events);
+        self.newuhs(false, events);
         let v = std::mem::take(&mut self.moveloop.victual);
         let Some((id, item)) = v
             .piece
@@ -370,11 +374,12 @@ impl SimulationWorld {
             say(events, &Messages::finish_eating(&food, self.locale));
         }
         self.corpse_postfx(&item, events);
+        self.fpostfx(&item, events);
         self.useup(id);
     }
 
-    /// C `fprefx`: the food's first line. Eggs, tripe, the fruit and the
-    /// race lines of lembas are not modelled.
+    /// C `fprefx`: the food's first line. Not modelled: eggs, tripe and garlic, which
+    /// make_vomiting (M7b), the fruit and the race lines of lembas (M7b).
     // C: eat.c fprefx
     fn fprefx(&mut self, item: &ItemRecord, events: &mut Vec<GameEvent>) {
         let hallu = self.hero.afflictions.transient.hallucinating > 0;
@@ -446,6 +451,9 @@ impl SimulationWorld {
 
     /// A corpse's effects at the end of the meal (the old Rust law), and C
     /// `cpostfx`'s level for a wraith.
+    // not modelled: the rest of cpostfx: `polyself` of a mimic or a chameleon,
+    // `self_invis_message` of a stalker, `uasmon_maxStr` of a giant's
+    // strength (M7b)
     // C: eat.c cpostfx (PM_WRAITH)
     fn corpse_postfx(&mut self, item: &ItemRecord, events: &mut Vec<GameEvent>) {
         if !self.is_meat(item) {

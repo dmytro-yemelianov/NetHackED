@@ -1,0 +1,23 @@
+; spell-chain-engulfed: chain lightning inside an engulfer (cast_chain_lightning: uswallow)
+@turns
+@magic
+@want engulf|swallow
+@role Wizard
+@retry 30
+yn-default n
+setup
+set forget 1
+set spell chain_lightning 20000
+set level 30
+set int 25
+probe
+log on
+repeat 2 key s
+key Z
+pick a
+key s
+key Z
+pick a
+key s
+log off
+probe

@@ -105,7 +105,7 @@ impl SimulationWorld {
         }
         let drum = matches!(kind, Some(K::LEATHER_DRUM | K::DRUM_OF_EARTHQUAKE));
         let transient = &self.hero.afflictions.transient;
-        let impaired = transient.stunned > 0 || transient.confused > 0 || self.hallucination();
+        let impaired = self.stunned() || transient.confused > 0 || self.hallucination();
         if drum || impaired {
             return self.do_improvisation(instr, events);
         }

@@ -2,7 +2,7 @@
 
 This article is for contributors and engineers reading the repository. It describes how the NetHackED engine is put together today. It compares each part with the NetHack 5.0 C code it is modelled on, and it explains which choices aim to make the engine fast, reliable, compatible and fail-proof. It also lists where NetHackED falls short of NetHack and where it is known to diverge from it.
 
-The content and size figures describe v0.13.0; the timings of §5 were measured on 2026-10-04 (Apple Silicon, Rust 1.88.0). References to NetHack C use paths inside the local `NetHack-5.0.0/` reference tree. That tree is git-ignored, so those paths are written as code, not links.
+The content and size figures describe v0.14.0; the timings of §5 were measured on 2026-10-04 (Apple Silicon, Rust 1.88.0). References to NetHack C use paths inside the local `NetHack-5.0.0/` reference tree. That tree is git-ignored, so those paths are written as code, not links.
 
 ---
 
@@ -10,9 +10,9 @@ The content and size figures describe v0.13.0; the timings of §5 were measured 
 
 NetHackED is a Rust reimplementation of a subset of NetHack. The game runs as a deterministic, serializable simulation library. Terminal, web, Python and network frontends all drive that library through one shared command parser.
 
-The workspace has 14 crates with about 305,000 lines of Rust in their `src/` folders (tables generated from C included). A separate Lean 4 project (`NetMechanics/`, 44 modules, 518 theorems, no `sorry`) holds simplified models of selected mechanics, and Rust property tests mirror a selection of them.
+The workspace has 14 crates with about 333,000 lines of Rust in their `src/` folders (tables generated from C included). A separate Lean 4 project (`NetMechanics/`, 44 modules, 518 theorems, no `sorry`) holds simplified models of selected mechanics, and Rust property tests mirror a selection of them.
 
-The content has C's 383 monster species, 440 object types and 33 artifacts as data, its dungeon and level files, and nine of its thirteen roles. Behaviour is partial: of 543 audited features, 183 work as in C, 270 are partial, 88 are missing and 2 are unsure (see [parity/](parity/README.md)). Since v0.13.0 the game can be won. Known divergences are documented in the mechanics spec.
+The content has C's 383 monster species, 440 object types and 33 artifacts as data, its dungeon and level files, and nine of its thirteen roles. Behaviour is partial: of 543 audited features, 212 work as in C, 265 are partial, 64 are missing and 2 are unsure (see [parity/](parity/README.md)). Since v0.13.0 the game can be won. Known divergences are documented in the mechanics spec.
 
 ---
 
@@ -362,7 +362,7 @@ C supports display back ends through one `window_procs` vtable. NetHackED has a 
 
 ## 9. Limitations and roadmap
 
-### 9.1 Scope of v0.13.0 compared with NetHack 5.0
+### 9.1 Scope of v0.14.0 compared with NetHack 5.0
 
 | | NetHack 5.0 C | NetHackED |
 |---|---:|---:|
@@ -370,7 +370,7 @@ C supports display back ends through one `window_procs` vtable. NetHackED has a 
 | Object types without artifacts (data) | 440 | 440 |
 | Artifacts (data) | 33 | 33; most special powers are not implemented |
 | Roles / races | 13 / 5 | 9 / 5 |
-| Spells that can be cast | the spellbooks | 4 (`ForceBolt`, `MagicMissile`, `CureLightWounds`, `ExtraHealing`) |
+| Spells that can be cast | the spellbooks | the spellbooks; the effects of some that act like scrolls are not ported |
 | Special-level engine | Lua | The same level files, run by `nethacked-lua` |
 | Languages | English | English, Ukrainian |
 
@@ -379,15 +379,15 @@ The feature-by-feature status is in [parity/](parity/README.md).
 **Missing or reduced, among others:**
 
 - **Roles:** no Caveman, Priest, Ranger or Samurai.
-- **Magic:** the wands of opening and locking do nothing to a door, the force bolt breaks a drawbridge but no door (M7).
-- **Religion:** converting or using another god's altar is reduced; a thing that is no corpse can still be offered on a low altar (M7).
-- **Endgame details:** ball and chain are not carried by the bubbles (M7).
-- **Frontends:** the Python environment has no action that applies an instrument, a candle, the Bell or the Book and no way to answer a question, so it cannot win the game.
+- **Magic:** the effects behind create monster, detect food, confuse monster, cause fear and charm monster, monster detection by a spell that is not blessed, digging with a zap in the open, a lit potion of oil and the burning down of lamps and candles are not ported (M7b and later).
+- **The hero in another form:** she changes form, but the fight in that form and the `#monster` powers are not there, nor is riding (M7c).
+- **Food and artifacts:** much of eating and most artifacts' powers are missing (M7b).
+- **Frontends:** in the Python environment the discrete APPLY action applies the first tool only and READ a spellbook only when there is no scroll; `env.act` takes the rest, counts no step and gives no reward.
 - **Configuration:** no options or config file.
 
 ### 9.2 Next
 
-The milestones after v0.13.0, M7 (content breadth) and M8, are in the [roadmap](roadmap.md).
+What is left of M7 (content breadth), its parts M7b and M7c, and M8 are in the [roadmap](roadmap.md).
 
 ### 9.3 Rule packs
 

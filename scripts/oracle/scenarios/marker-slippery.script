@@ -1,0 +1,18 @@
+; marker-slippery: slippery fingers drop it
+@turns
+@magic
+@want slips|slippery
+@role Wizard
+yn-default n
+setup
+identify
+key #
+ext wizintrinsic
+pickrow slippery fingers
+probe
+log on
+key a
+yn a
+repeat 2 key s
+log off
+probe

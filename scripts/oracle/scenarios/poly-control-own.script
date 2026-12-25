@@ -1,0 +1,17 @@
+; poly-control-own: controlled polymorph, typed human (polyself)
+@turns
+@magic
+@want new|feel
+yn-default n
+setup
+identify
+key P
+yn a
+yn l
+probe
+log on
+key l
+line human
+repeat 3 key s
+log off
+probe

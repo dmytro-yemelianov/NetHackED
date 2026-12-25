@@ -38,7 +38,7 @@ impl SimulationWorld {
         }
         // mhitu: a cancelled nurse is just an ordinary monster, nurses
         // don't heal those that cause petrification
-        let polyd = self.hero.polymorph.is_some();
+        let polyd = self.hero.upolyd();
         // C Upolyd && touch_petrifies(pd), D2's helper (mhitm_ad/body.rs)
         if self.arena.actors[magr].is_cancelled || self.hero_touch_petrifies() {
             self.handler_hitmsg(magr, mattk, events);

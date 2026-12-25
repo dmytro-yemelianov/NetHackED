@@ -95,7 +95,7 @@ impl SimulationWorld {
                     } else if kind == Some(K::SCR_CHARGING) {
                         self.seffect_charging(&item, &mut events);
                     } else if kind == Some(K::SCR_GENOCIDE) {
-                        self.conducts.genocideless = false;
+                        self.conducts.genocides += 1;
                         known = self.genocide_scroll_shown(&mut events);
                         match item.buc {
                             Buc::Cursed => {
@@ -131,19 +131,14 @@ impl SimulationWorld {
                             }
                         }
                     }
-                    // not modelled: the seffect_* of the other scrolls (M7)
+                    known |= self.seffects_last(item_id, &item, &mut events);
                     if self.pending.is_none() {
-                        // or the answer to the question makes the type known
-                        self.doread_learns(&item, known);
+                        self.doread_learns(&item, known); // or the answer does
+                        self.useup_read(item_id);
                     }
                     self.scheduler.hero_act(NORMAL_SPEED);
                 } else if item.class == ItemClass::Spellbook {
-                    if self.otyp_of(&item) == Some(K::SPE_BOOK_OF_THE_DEAD) {
-                        self.deadbook(item_id, &mut events);
-                    } else {
-                        self.study_book(item_id, &mut events);
-                    }
-                    self.scheduler.hero_act(NORMAL_SPEED);
+                    self.doread_book(item_id, &mut events);
                 } else {
                     events.push(GameEvent::LogMessage {
                         text: self.silly_thing("read", item_id),

@@ -1,0 +1,17 @@
+; engrave-fingers-blind: blind
+@turns
+@magic
+@want write
+yn-default n
+setup
+key #
+ext wizintrinsic
+pickrow blinded
+probe
+log on
+key E
+yn -
+line Elbereth
+repeat 12 key s
+log off
+probe

@@ -55,7 +55,7 @@ impl SimulationWorld {
     }
 
     /// C `ECMD_TIME`: the turn of a command that says it took one.
-    pub(super) fn command_time(&mut self, took: bool) {
+    pub(crate) fn command_time(&mut self, took: bool) {
         if took {
             self.scheduler.hero_act(NORMAL_SPEED);
         }

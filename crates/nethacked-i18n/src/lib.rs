@@ -18,8 +18,13 @@ mod invent;
 mod monmove;
 pub mod monnam;
 mod monster_lines;
+mod moon;
 pub mod naming;
 pub use naming::NameWhat;
+pub use religion::glow::{AltarWater, GlowingRing, HeroGlow};
+pub use religion::offering::{OfferLine, Rite, Turning};
+pub use religion::prayer::{Contentment, PrayerLine, ProgressGift};
+pub use religion::wrath::{EngulferStruck, WrathLine};
 pub mod objnam;
 mod pager;
 mod religion;
@@ -36,9 +41,12 @@ pub(crate) use equipment::surface_uk;
 pub use equipment::{CannotKick, Evasion, KickLine, WoundedLeg};
 pub use equipment::{CannotLoot, Fixture, HornGift, LootRow, SpillEnd, Spillage};
 pub use gait::Gait;
-pub use hero::{StairPassage, StickyEscape};
+pub use hero::{
+    BallLine, ChangeLine, FormLine, GlobLine, HolyDrink, PulledOutOf, StairPassage, StickyEscape,
+};
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
+pub use monster_lines::MirrorSelf; // the mirror (M7a W1)
 pub use monster_lines::{next_boulder, BarSound, BoulderPlug, GateStr, Muffled, PastBoulder};
 pub use monster_lines::{AdjPit, DigDone, DigFail, DigTarget, Fumble, GraveFind, Swing};
 pub use monster_lines::{AngelVoice, SmokeColor, TooSoon}; // the end of the game (M6c E1)
@@ -61,17 +69,22 @@ pub use monster_lines::{
 };
 pub use monster_lines::{BridgeFate, BridgeSound}; // the drawbridge (M6c B1)
 pub use monster_lines::{CastLine, InsectsSeen, SpellAim};
+pub use monster_lines::{CasterLine, JumpLine, LegWork, ThrowLine}; // spells (M7a S1)
+pub use monster_lines::{CrashOn, DipGlow, PotionLine, PotionOnMon}; // potions (M7a Q1)
 pub use monster_lines::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
 pub use monster_lines::{DipLine, FountainLine}; // fountains (F1)
 pub use monster_lines::{DoorChange, Draft, Hearing, InLava, Locks, Sense, Stop};
 pub use monster_lines::{DoorLoss, Escape, Healed, MuseSound, ZhituLine};
+pub use monster_lines::{DoorMagic, Fleshier, LitField, Revealed, Shatters}; // zaps (M7a W1)
 pub use monster_lines::{Element, Erosion, Holder, OnFire};
 pub use monster_lines::{Endearment, Environ, NightLine, TakeOffWhy};
+pub use monster_lines::{EngraveLine, MarkerLine, Paper, Script, WandWrites}; // engraving (M7a G1)
 pub use monster_lines::{ForYou, Honorific, PriceFor, UsageFee};
 pub use monster_lines::{
     Futile, GrabTarget, HiddenUnder, HitVerb, Lunge, MimicLook, MmVerb, Smile, SwingVerb, WildMiss,
 };
 pub use monster_lines::{GodRoar, GuardSays, PriestThanks, VaultLine};
+pub use monster_lines::{LessWorn, PotionDipLine}; // dipping (M7a Q1)
 pub use monster_lines::{LevelSound, MonDoes, MonSays, VaultSound};
 pub use monster_lines::{MonLeavesBy, SurfaceBy, TeleLack};
 pub use monster_lines::{MonSelfTouch, SelfTouch, Warmth};
@@ -704,117 +717,6 @@ impl Messages {
         }
     }
 
-    pub fn secret_doors_found(count: usize, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("The wand tingles! {count} hidden door(s) are revealed!"),
-            Locale::Uk => format!("Жезл вібрує! Виявлено {count} потаємних дверей!"),
-        }
-    }
-
-    pub fn wand_empty(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "Nothing happens. The wand is empty!",
-            Locale::Uk => "Нічого не відбувається. Жезл порожній!",
-        }
-    }
-
-    pub fn holy_water_consecrated(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "A flash of divine light consecrates your water into Holy Water!",
-            Locale::Uk => {
-                "Спалах божественного світла освячує вашу воду, перетворюючи її на Святу Воду!"
-            }
-        }
-    }
-
-    pub fn prayer_timeout(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You pray too soon! A cloud of brimstone appears, and you are struck by celestial lightning!",
-            Locale::Uk => "Ви молитеся занадто рано! З'являється хмара сірки, і вас вражає небесна блискавка!",
-        }
-    }
-
-    pub fn prayer_coaligned(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You feel devoutly reconciled with your god! You are fully healed.",
-            Locale::Uk => {
-                "Ви відчуваєте благоговійне примирення зі своїм божеством! Ви повністю зцілені."
-            }
-        }
-    }
-
-    pub fn prayer_neutral(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You feel a soothing warmth envelop you. You recover health.",
-            Locale::Uk => {
-                "Ви відчуваєте, як вас огортає заспокійливе тепло. Здоров'я відновлюється."
-            }
-        }
-    }
-
-    pub fn prayer_wrath(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "The altar shudders violently! A voice thunders: 'Infidel!' Divine lightning strikes you!",
-            Locale::Uk => "Вівтар шалено здригається! Громовий голос гукає: «Невірний!» Вас вражає божественна блискавка!",
-        }
-    }
-
-    pub fn prayer_high_altar_coaligned(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You kneel before the High Altar of your deity on the Astral Plane. The presence of divinity hums with eternal power.",
-            Locale::Uk => "Ви стаєте на коліна перед Високим Вівтарем вашого божества на Астральному Плані. Присутність божества пульсує вічною силою.",
-        }
-    }
-
-    pub fn prayer_high_altar_foreign(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You sense intense celestial fury radiating from this foreign High Altar!",
-            Locale::Uk => "Ви відчуваєте шалену небесну лють, що випромінюється від цього чужого Високого Вівтаря!",
-        }
-    }
-
-    pub fn prayer_general(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => {
-                "You pray to the gods of the dungeon. A harmonious chime echoes in the distance."
-            }
-            Locale::Uk => {
-                "Ви молитеся до богів підземелля. Вдалині відлунює гармонійний передзвін."
-            }
-        }
-    }
-
-    pub fn altar_converted(item_name: &str, new_align: Alignment, locale: Locale) -> String {
-        let item_name = tn(item_name, locale);
-        let align_name = t_align(new_align, locale);
-        match locale {
-            Locale::En => format!("You sacrifice the {item_name}. An astral flash erupts and the altar converts to {align_name}!"),
-            Locale::Uk => format!("Ви приносите в жертву {item_name}. Спалахує астральний спалах, і вівтар навертається у {align_name}!"),
-        }
-    }
-
-    pub fn sacrifice_favor_increased(item_name: &str, favor: i32, locale: Locale) -> String {
-        let item_name = tn(item_name, locale);
-        match locale {
-            Locale::En => format!("You sacrifice the {item_name}. An aura of divine light envelops the altar. You feel favored by your god (Favor: {favor}, +1 Max HP)!"),
-            Locale::Uk => format!("Ви приносите в жертву {item_name}. Аура божественного сяйва огортає вівтар. Ви відчуваєте милість свого бога (Милість: {favor}, +1 Макс Здоров'я)!"),
-        }
-    }
-
-    pub fn no_altar(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "There is no altar here to sacrifice upon.",
-            Locale::Uk => "Тут немає вівтаря для жертвопринесення.",
-        }
-    }
-
-    pub fn no_sacrifice_item(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You don't have that item in your pack to sacrifice.",
-            Locale::Uk => "У вас немає цього предмета в наплічнику для жертвопринесення.",
-        }
-    }
-
     pub fn hunger_fainting(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "You are fainting from starvation!",
@@ -919,13 +821,6 @@ impl Messages {
         match locale {
             Locale::En => "You are not mounted.",
             Locale::Uk => "Ви не верхи.",
-        }
-    }
-
-    pub fn revert_form(locale: Locale) -> &'static str {
-        match locale {
-            Locale::En => "You revert to your normal form!",
-            Locale::Uk => "Ви повертаєтесь до свого звичайного вигляду!",
         }
     }
 
@@ -1153,7 +1048,7 @@ impl Messages {
     }
 
     /// C `read_engr_at`: how an engraving of C type `kind` ("dust",
-    /// "engrave", "burn" or "mark") shows on `surface` (C `surface`); `ice`
+    /// "engrave", "burn", "mark" or "blood") shows on `surface` (C `surface`); `ice`
     /// is C `is_ice`.
     pub fn engraving_here(kind: &str, surface: &str, ice: bool, locale: Locale) -> String {
         let on = match locale {
@@ -1166,12 +1061,14 @@ impl Messages {
             (Locale::En, "engrave") => format!("Something is engraved here on the {on}."),
             (Locale::En, "burn") if ice => format!("Some text has been melted into the {on} here."),
             (Locale::En, "burn") => format!("Some text has been burned into the {on} here."),
+            (Locale::En, "blood") => "You see a message scrawled in blood here.".into(),
             (Locale::En, _) => format!("There's some graffiti on the {on} here."),
             (Locale::Uk, "dust") if ice => "Тут щось написано на інеї.".into(),
             (Locale::Uk, "dust") => "Тут щось написано в пилу.".into(),
             (Locale::Uk, "engrave") => format!("Тут на {on} щось вирізьблено."),
             (Locale::Uk, "burn") if ice => format!("Тут на {on} витоплено якийсь текст."),
             (Locale::Uk, "burn") => format!("Тут на {on} випалено якийсь текст."),
+            (Locale::Uk, "blood") => "Ви бачите тут напис кров'ю.".into(),
             (Locale::Uk, _) => format!("Тут на {on} є якесь графіті."),
         }
     }
@@ -1559,8 +1456,6 @@ mod tests {
         assert!(Messages::attack_hit("Варвар", "гоблін", 12, Locale::Uk).contains("12 шкоди"));
         assert!(Messages::drawbridge_falls(false, None, Locale::Uk).contains("ідйомний міст"));
         assert!(Messages::vorpal_decapitate("Дракон", Locale::Uk).contains("Гостросічний меч"));
-        assert!(Messages::prayer_timeout(Locale::Uk).contains("блискавка"));
-        assert!(Messages::prayer_coaligned(Locale::Uk).contains("примирення"));
         assert_eq!(
             Messages::nothing_to_pickup(Locale::Uk),
             "Тут немає нічого, що можна підібрати."
@@ -1572,10 +1467,6 @@ mod tests {
         assert_eq!(
             Messages::no_stairs_up(Locale::Uk),
             "Тут немає сходів, що ведуть вгору."
-        );
-        assert_eq!(
-            Messages::revert_form(Locale::Uk),
-            "Ви повертаєтесь до свого звичайного вигляду!"
         );
         assert_eq!(
             Messages::bad_idea(true, Locale::Uk),

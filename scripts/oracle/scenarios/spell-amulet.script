@@ -1,0 +1,26 @@
+; spell-amulet: the Amulet drains energy while casting (spelleffects_check)
+@turns
+@magic
+@want amulet draining
+@role Wizard
+yn-default n
+setup
+line nothing
+set forget 1
+set spell force_bolt 20000
+probe
+log on
+key Z
+pick a
+yn l
+key s
+key Z
+pick a
+yn l
+key s
+key Z
+pick a
+yn l
+key s
+log off
+probe

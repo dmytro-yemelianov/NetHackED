@@ -11,7 +11,7 @@ use nethacked_data::{
     race_kit_substitute, role_kits, CharacterConfig, ItemKindId as K, RaceId, RoleId,
 };
 use nethacked_sim::oracle::{self, Draw, Trace, TraceEvent};
-use nethacked_sim::{ActionAst, SimulationWorld, SpellKind};
+use nethacked_sim::{ActionAst, SimulationWorld};
 use nethacked_types::{Buc, ItemClass};
 
 const SEEDS: std::ops::Range<u64> = 1..13;
@@ -114,9 +114,10 @@ fn wizard_kit_fixed_items_are_cs() {
         let (_, it) = find(&w, K::SPE_FORCE_BOLT).expect("spellbook of force bolt");
         assert_eq!(it.buc, Buc::Blessed);
         assert!(w
-            .known_spells
+            .spells
+            .spl_book
             .iter()
-            .any(|(s, _)| *s == SpellKind::ForceBolt));
+            .any(|s| s.sp_id == K::SPE_FORCE_BOLT));
         assert_eq!(count(&w, ItemClass::Wand), 1);
         assert_eq!(count(&w, ItemClass::Ring), 2);
         assert_eq!(count(&w, ItemClass::Potion), 3);

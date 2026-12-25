@@ -1,0 +1,17 @@
+; poly-states-golem: turning to stone, then a stone golem
+@turns
+@magic
+@want turn|limber|solid
+yn-default n
+setup
+key #
+ext wizintrinsic
+pickrow petrifying
+probe
+log on
+key #
+ext polyself
+line stone golem
+repeat 2 key s
+log off
+probe

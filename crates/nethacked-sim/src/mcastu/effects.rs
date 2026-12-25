@@ -41,7 +41,7 @@ impl SimulationWorld {
     ) {
         // "shower of missiles" or "acid rain": thoroughly clobber an engraving
         if matches!(adtyp, DamageType::MagicMissile | DamageType::Acid) {
-            if let Some(len) = self.level.engravings.get(&at).map(|e| e.text.len() as u32) {
+            if let Some(len) = self.engr_at(at).map(|e| e.text.len() as u32) {
                 let cnt = len + self.d(6, 6);
                 events.extend(self.wipe_engr_at(at, cnt, true));
             }
@@ -133,7 +133,7 @@ impl SimulationWorld {
     /// or `u.mhmax` when polymorphed, and the HP within it.
     // C: attrib.c setuhpmax
     pub(crate) fn setuhpmax(&mut self, newmax: i32, even_when_polyd: bool) {
-        if self.hero.polymorph.is_none() || even_when_polyd {
+        if !self.hero.upolyd() || even_when_polyd {
             let (hp, max) = self.uhp();
             if newmax != max && newmax > self.plight.uhppeak {
                 self.plight.uhppeak = newmax;
@@ -149,7 +149,7 @@ impl SimulationWorld {
     /// what a lower maximum already took.
     // C: attrib.c adjuhploss
     pub(crate) fn adjuhploss(&self, mut loss: i32, olduhp: i32) -> i32 {
-        let hp = if self.hero.polymorph.is_none() {
+        let hp = if !self.hero.upolyd() {
             self.uhp().0
         } else {
             self.arena

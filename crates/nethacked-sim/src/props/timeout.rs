@@ -4,6 +4,7 @@
 
 use nethacked_arena::ItemId;
 use nethacked_core::ac::ArmorSlot;
+use nethacked_core::inventory::EncumbranceTier as Cap;
 use nethacked_data::props::intrinsic::{FROMOUTSIDE, I_SPECIAL, TIMEOUT};
 use nethacked_data::{ItemKindId, MonsterSpeciesId, Prop};
 use nethacked_i18n::Messages;
@@ -13,6 +14,7 @@ use crate::attributes::Attr;
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
 use crate::helpless::{MultiReason, NoMoveMsg};
+use crate::turn_rest::TurnStage;
 use crate::world::{say, SimulationWorld};
 
 /// C `WT_NOISY_INV` (include/weight.h:20): past `-WT_NOISY_INV` of
@@ -41,8 +43,16 @@ impl SimulationWorld {
     /// dialogues, then each property's timeout runs down in C's order and
     /// one that runs out takes its case. `moved` is C `u.umoved`.
     // C: timeout.c nh_timeout
-    pub(crate) fn nh_timeout_props(&mut self, moved: bool, events: &mut Vec<GameEvent>) {
-        // not modelled: the luck timeout (tick_luck_decay), u.uinvulnerable.
+    pub(crate) fn nh_timeout_props(
+        &mut self,
+        wtcap: Cap,
+        moved: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        // C's luck timeout, the first thing here, is `tick_luck_decay`
+        if self.gods.uinvulnerable {
+            return; // things past this point could kill you
+        }
         if self.stoned_left() != 0 {
             self.stoned_dialogue(events);
         }
@@ -68,13 +78,33 @@ impl SimulationWorld {
         if self.uprop(Prop::Sleepy).intrinsic & TIMEOUT != 0 {
             self.sleep_dialogue(events);
         }
-        // not modelled: u.mtimedone (M7), u.ucreamed (M7), u.usptime (the
-        // spell's AC; S2 keeps uspellprot at 0), u.ugallop (M7), and
-        // was_flying for the FLYING case (timed Flying is #wizintrinsic only).
-        for p in Prop::ALL {
+        self.form_time_passes(events);
+        if self.ending.game.is_some() || self.turn_stops(TurnStage::Timeouts { next: 0, wtcap }) {
+            return;
+        }
+        self.props_time_out(0, (wtcap, moved), events);
+    }
+
+    /// `nh_timeout`'s loop over `u.uprops[]` from the property `first`, and
+    /// what comes before it.
+    // C: timeout.c nh_timeout
+    pub(crate) fn props_time_out(
+        &mut self,
+        first: usize,
+        (wtcap, moved): (Cap, bool),
+        events: &mut Vec<GameEvent>,
+    ) {
+        // not modelled: u.ucreamed (M7), u.ugallop (M7), and was_flying for the FLYING case (timed Flying is #wizintrinsic only).
+        if first == 0 {
+            self.spellprot_dissipates(events);
+        }
+        for (i, p) in Prop::ALL.into_iter().enumerate().skip(first) {
             if self.tick_prop_timeout(p) == Some(true) {
                 self.prop_timed_out(p, moved, events);
-                if self.ending.game.is_some() {
+                let next = i + 1;
+                if self.ending.game.is_some()
+                    || self.turn_stops(TurnStage::Timeouts { next, wtcap })
+                {
                     return;
                 }
             }
@@ -165,12 +195,34 @@ impl SimulationWorld {
                     say(events, line);
                 }
             }
-            // not modelled: VOMITING, DEAF,
-            // INVIS, FLYING, ACID_RES, STONE_RES, FIRE_RES,
-            // WWALKING, DISPLACED, WARN_OF_MON, PASSES_WALLS,
-            // DETECT_MONSTERS, GLIB and PROT_FROM_SHAPE_CHANGERS (M4-M7).
+            Prop::Vomiting => self.make_vomiting(0, true, events),
+            Prop::Glib => self.make_glib(0, events),
+            Prop::Deaf => {
+                self.set_itimeout(Prop::Deaf, 1); // so that make_deaf works properly
+                self.make_deaf(0, true, events);
+                if !self.deaf() {
+                    self.stop_occupation(events);
+                }
+            }
+            Prop::PassesWalls => self.walls_are_solid(events),
+            // not modelled: INVIS, FLYING, ACID_RES, STONE_RES, FIRE_RES,
+            // WWALKING, DISPLACED, WARN_OF_MON, DETECT_MONSTERS and
+            // PROT_FROM_SHAPE_CHANGERS (M8).
             _ => {}
         }
+    }
+
+    /// `nh_timeout`'s PASSES_WALLS: she walks through walls no longer.
+    // C: timeout.c nh_timeout
+    fn walls_are_solid(&mut self, events: &mut Vec<GameEvent>) {
+        if self.hero_passes_walls() {
+            return;
+        }
+        let line = match self.stuck_in_wall() {
+            true => Messages::hemmed_in_again(self.locale),
+            false => Messages::back_to_your_self(self.hero.upolyd(), self.locale),
+        };
+        say(events, line);
     }
 
     /// `nh_timeout`'s CONFUSION, STUNNED, BLINDED and HALLUC: the timer is
@@ -188,7 +240,7 @@ impl SimulationWorld {
             Prop::Stunned => {
                 self.hero.afflictions.transient.stunned = 1;
                 self.make_stunned(0, true, events);
-                self.hero.afflictions.transient.stunned == 0
+                !self.stunned()
             }
             Prop::Blinded => {
                 let was_blind = self.blind();
@@ -410,7 +462,9 @@ impl SimulationWorld {
         if self.stone_resistance() {
             return;
         }
-        // not modelled: poly_when_stoned (polymon(PM_STONE_GOLEM), M7)
+        if self.stone_golem_instead(events) {
+            return;
+        }
         say(events, Messages::petrification_death(self.locale));
         events.extend(self.end_game(EndHow::Stoning, Killer::by(killer)));
     }

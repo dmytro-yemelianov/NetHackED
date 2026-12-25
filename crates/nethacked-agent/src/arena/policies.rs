@@ -1,7 +1,8 @@
 //! The built-in policies that walk, fight and eat: random, survival and speedrun.
 
 use nethacked_arena::ItemLocation;
-use nethacked_core::{ActionAst, Direction, SpellKind};
+use nethacked_core::{ActionAst, Direction};
+use nethacked_data::ItemKindId;
 use nethacked_sim::{DoorState, SimulationWorld, Tile};
 use nethacked_types::ItemClass;
 use rand::{Rng, SeedableRng};
@@ -23,6 +24,9 @@ impl RandomPolicy {
         }
     }
 }
+
+/// The engine's healing spells.
+const HEALS: [ItemKindId; 2] = [ItemKindId::SPE_HEALING, ItemKindId::SPE_EXTRA_HEALING];
 
 impl AgentPolicy for RandomPolicy {
     fn name(&self) -> &'static str {
@@ -149,9 +153,7 @@ impl AgentPolicy for SurvivalPolicy {
             }
 
             // Check for healing spell
-            if let Some((idx, _)) = world.known_spells.iter().enumerate().find(|(_, (s, _))| {
-                *s == SpellKind::CureLightWounds || *s == SpellKind::ExtraHealing
-            }) {
+            if let Some(idx) = world.spells.position_of(&HEALS) {
                 if world.player_pw >= 5 {
                     return ActionAst::Cast {
                         spell_index: idx,
@@ -181,12 +183,7 @@ impl AgentPolicy for SurvivalPolicy {
                 if let Some(target_id) = world.actor_at(adj) {
                     if target_id != world.player_id {
                         // If spellcaster has offensive spell and mana, cast Force Bolt
-                        if let Some((idx, _)) = world
-                            .known_spells
-                            .iter()
-                            .enumerate()
-                            .find(|(_, (s, _))| *s == SpellKind::ForceBolt)
-                        {
+                        if let Some(idx) = world.spells.position_of(&[ItemKindId::SPE_FORCE_BOLT]) {
                             if world.player_pw >= 7 {
                                 return ActionAst::Cast {
                                     spell_index: idx,
@@ -296,9 +293,7 @@ impl AgentPolicy for SpeedrunPolicy {
             }) {
                 return ActionAst::Quaff(Some(idx));
             }
-            if let Some((idx, _)) = world.known_spells.iter().enumerate().find(|(_, (s, _))| {
-                *s == SpellKind::CureLightWounds || *s == SpellKind::ExtraHealing
-            }) {
+            if let Some(idx) = world.spells.position_of(&HEALS) {
                 if world.player_pw >= 5 {
                     return ActionAst::Cast {
                         spell_index: idx,
@@ -375,12 +370,7 @@ impl AgentPolicy for SpeedrunPolicy {
                         .into_iter()
                         .find(|&d| player.coord.step(d) == Some(next))
                         .unwrap_or(Direction::None);
-                    if let Some((idx, _)) = world
-                        .known_spells
-                        .iter()
-                        .enumerate()
-                        .find(|(_, (s, _))| *s == SpellKind::ForceBolt)
-                    {
+                    if let Some(idx) = world.spells.position_of(&[ItemKindId::SPE_FORCE_BOLT]) {
                         if world.player_pw >= 7 {
                             return ActionAst::Cast {
                                 spell_index: idx,

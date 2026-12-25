@@ -1,0 +1,169 @@
+# scenario: offer-human-cha-04
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/01
+# Dx: 13
+# Co: 16
+# In: 8
+# Wi: 9
+# Ch: 10
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: offer-human-cha.lua
+# debug_flags: mongen=on hunger=off
+# seed: 4221710097
+# now: 1797163200
+# end-St: 18/01
+# end-Dx: 13
+# end-Co: 16
+# end-In: 8
+# end-Wi: 9
+# end-Ch: 10
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 6
+# end-luck: 2
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:99 98:100 99:97 100:98 147:149 148:147 149:148 159:161 161:159 166:169 167:171 168:166 169:170 170:172 171:167 172:168 173:191 174:195 175:197 176:194 177:198 178:185 179:186 180:182 181:188 182:181 183:178 184:183 185:192 186:200 187:196 188:173 189:180 190:179 191:190 192:175 193:199 194:187 195:193 196:176 197:177 198:184 199:174 200:189 201:206 202:211 203:208 204:209 205:207 206:203 207:204 208:202 209:210 210:201 211:205 297:304 298:299 299:316 300:297 301:308 302:312 303:300 304:309 305:317 306:301 307:318 308:311 309:310 310:306 311:315 312:307 313:319 314:320 315:302 316:314 317:305 318:313 319:298 320:321 321:303 323:345 324:340 325:326 326:328 327:324 328:339 329:344 330:335 331:342 332:331 333:353 334:327 335:358 336:352 337:357 338:336 339:363 340:362 341:323 342:354 344:337 345:332 346:348 347:361 348:347 349:346 350:349 351:338 352:325 353:333 354:350 355:329 356:334 357:356 358:351 360:330 361:360 362:355 363:341 366:389 367:387 368:390 369:374 370:392 371:370 372:398 373:393 374:397 375:368 376:379 377:381 378:403 379:395 380:378 381:391 382:404 383:382 384:369 385:405 387:380 388:377 389:375 390:372 391:367 392:406 393:366 394:399 395:373 396:400 397:402 398:383 399:371 400:385 402:384 403:376 404:394 405:388 406:396 410:414 411:426 412:417 413:420 414:413 415:434 417:418 418:427 419:428 420:415 421:419 422:436 423:422 424:412 425:431 426:437 427:432 428:433 430:435 431:430 432:423 433:410 434:421 435:425 436:411 437:424 446:443 457:445 479:480 480:479
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{8}2W2P{68}20 flags=0O0800{8}0100{68}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor 60
+level regions n=0 list=[]
+level timers n=1 list=[{"kind":3,"func":1,"when":246,"o_id":60}]
+level endgame tune=AADEC uheard=0 uopened=0 ascended=0 alignbase=-1,0 ugangr=0 ublesscnt=300 udg_cnt=0 invpos=0,0 gehennom=0 pets=0 conflict=0
+sq 10 5 typ=32 flags=1 lit=1 pile=[{"o_id":60,"otyp":265,"quan":1,"spe":0,"corpsenm":260,"owt":1450,"known":1,"age":1,"timed":1,"timers":[[1,246]]}]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=19 luck=0 uluck=0 moreluck=0 align=-1 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=62 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=56 uy0=6 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=8 wis=9 dex=13 con=16 cha=10 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[19,8,9,13,16,10] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 pack=[]
+cmd key #
+cmd ext offer
+ask There is a human corpse here; sacrifice it?
+cmd yn y
+msg The blood covers the altar!
+rng rn2(2)=0 @dlord minion.c:410
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=5 @collect_coords teleport.c:700
+rng rn2(5)=4 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(16)=15 @collect_coords teleport.c:700
+rng rn2(15)=8 @collect_coords teleport.c:700
+rng rn2(14)=9 @collect_coords teleport.c:700
+rng rn2(13)=1 @collect_coords teleport.c:700
+rng rn2(12)=11 @collect_coords teleport.c:700
+rng rn2(11)=2 @collect_coords teleport.c:700
+rng rn2(10)=8 @collect_coords teleport.c:700
+rng rn2(9)=4 @collect_coords teleport.c:700
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=2 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=15 @collect_coords teleport.c:700
+rng rn2(23)=3 @collect_coords teleport.c:700
+rng rn2(22)=4 @collect_coords teleport.c:700
+rng rn2(21)=7 @collect_coords teleport.c:700
+rng rn2(20)=19 @collect_coords teleport.c:700
+rng rn2(19)=11 @collect_coords teleport.c:700
+rng rn2(18)=5 @collect_coords teleport.c:700
+rng rn2(17)=11 @collect_coords teleport.c:700
+rng rn2(16)=3 @collect_coords teleport.c:700
+rng rn2(15)=12 @collect_coords teleport.c:700
+rng rn2(14)=0 @collect_coords teleport.c:700
+rng rn2(13)=3 @collect_coords teleport.c:700
+rng rn2(12)=10 @collect_coords teleport.c:700
+rng rn2(11)=6 @collect_coords teleport.c:700
+rng rn2(10)=3 @collect_coords teleport.c:700
+rng rn2(9)=6 @collect_coords teleport.c:700
+rng rn2(8)=7 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(50)=4 @m_initinv makemon.c:826
+rng rn2(11)=3 @rnd_defensive_item muse.c:1232
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(4)=0 @blessorcurse mkobj.c:1846
+rng rn2(2)=1 @blessorcurse mkobj.c:1847
+rng rn2(100)=7 @m_initinv makemon.c:828
+rng rn2(40)=7 @rnd_misc_item muse.c:2669
+rng rn2(3)=2 @rnd_misc_item muse.c:2672
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng rn2(4)=3 @blessorcurse mkobj.c:1846
+rng rn2(100)=33 @makemon makemon.c:1447
+msg You have summoned Juiblex!
+msg You are terrified, and unable to move.
+rng rn2(100)=28 @obj_resists zap.c:1470
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=71 @moveloop_core allmain.c:360
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=15 @moveloop_core allmain.c:360
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=43 @moveloop_core allmain.c:360
+msg You can move again.
+sq 10 5 pile=[]
+level timers n=0 list=[]
+level endgame tune=AADEC uheard=0 uopened=0 ascended=0 alignbase=-1,0 ugangr=0 ublesscnt=297 udg_cnt=0 invpos=0,0 gehennom=0 pets=0 conflict=0
+mon 62 mnum=303 species=303 cham=-1 x=11 y=6 mux=10 muy=5 mhp=88 mhpmax=88 m_lev=22 movement=0 mtame=0 mpeaceful=1 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1 mstrategy=536870912 minvent=[{"o_id":65,"otyp":309,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"age":1},{"o_id":64,"otyp":307,"quan":1,"spe":0,"corpsenm":0,"owt":20,"cursed":1,"known":1,"age":1}]
+hero luck=2 uluck=2 alignrecord=5 moves=4 ident=67 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]}
+vitals 303 born=1 died=0 flags=17
+cmd key s
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=39 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=17 @moveloop_core allmain.c:360
+level endgame tune=AADEC uheard=0 uopened=0 ascended=0 alignbase=-1,0 ugangr=0 ublesscnt=296 udg_cnt=0 invpos=0,0 gehennom=0 pets=0 conflict=0
+hero moves=5 track={"cnt":4,"pnt":4,"sq":[[10,5],[10,5],[10,5],[10,5]]}
+cmd key s
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=27 @moveloop_core allmain.c:360
+level endgame tune=AADEC uheard=0 uopened=0 ascended=0 alignbase=-1,0 ugangr=0 ublesscnt=295 udg_cnt=0 invpos=0,0 gehennom=0 pets=0 conflict=0
+hero moves=6 track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]}

@@ -12,14 +12,14 @@ use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
 /// C `Strangled = 6L`: the turns the amulet of strangulation leaves.
-const STRANGLE_TURNS: u32 = 6;
+pub(crate) const STRANGLE_TURNS: u32 = 6;
 
 impl SimulationWorld {
     /// C `Amulet_on(amul)`: off any weapon slot, on the neck, then the
     /// amulet's effect and C's `on_msg` unless the effect said it.
     // C: do_wear.c Amulet_on
     pub(crate) fn amulet_on(&mut self, amul: ItemId, events: &mut Vec<GameEvent>) {
-        self.remove_worn_item(amul, events);
+        self.remove_worn_item(amul, false, events);
         self.setworn(Some(amul), WornMask::W_AMUL);
         let Some(otyp) = self.otyp(amul) else { return };
         let on_msg_done = self.amulet_on_effect(amul, otyp, events);
@@ -68,8 +68,7 @@ impl SimulationWorld {
                 true
             }
             ItemKindId::AMULET_OF_STRANGULATION => {
-                // not modelled: can_be_strangled's headless and mindless forms (M7)
-                if self.strangled() {
+                if self.strangled() || !self.can_be_strangled(self.player_id) {
                     return false;
                 }
                 self.makeknown(otyp);
@@ -105,7 +104,7 @@ impl SimulationWorld {
         // not modelled: poly_gender's neuter and non-humanoid forms (M7)
         let orig_sex = self.flags_female();
         if !self.unchanging() {
-            self.change_sex();
+            self.change_sex(events);
         }
         let new_sex = self.flags_female();
         if new_sex != orig_sex {
@@ -153,12 +152,8 @@ impl SimulationWorld {
         sex.map_or_else(|| self.hero_female(), |s| s == ActorSex::Female)
     }
 
-    /// C `change_sex()` for the hero in her own form: `flags.female`
-    /// flips.
-    // C: polyself.c change_sex
-    fn change_sex(&mut self) {
-        // not modelled: Upolyd, u.mfemale and the amorous demon (M7)
-        let female = !self.flags_female();
+    /// Sets C `flags.female`.
+    pub(crate) fn set_flags_female(&mut self, female: bool) {
         if let Some(hero) = self.arena.actors.get_mut(self.player_id) {
             hero.sex = Some(if female {
                 ActorSex::Female
@@ -166,8 +161,29 @@ impl SimulationWorld {
                 ActorSex::Male
             });
         }
+    }
+
+    /// C `change_sex()`: `flags.female` flips, unless the form has a sex of
+    /// its own; the sex saved while she is polymorphed flips with it.
+    // C: polyself.c change_sex
+    pub(crate) fn change_sex(&mut self, events: &mut Vec<GameEvent>) {
+        use nethacked_data::mondata::{is_female, is_male, is_neuter};
+        let upolyd = self.hero.upolyd();
+        let fixed = |d: &_| is_male(d) || is_female(d) || is_neuter(d);
+        if !upolyd || !self.youmonst_data().is_some_and(fixed) {
+            self.set_flags_female(!self.flags_female());
+        }
         // not modelled: max_rank_sz and svp.pl_character; the rank title
-        // reads hero_female; u.umonnum = u.umonster is the same form
+        // reads hero_female (none)
+        if !upolyd {
+            return; // u.umonnum = u.umonster is the same form
+        }
+        self.hero.mfemale = !self.hero.mfemale;
+        let form = self.youmonst_data().and_then(|d| d.id);
+        if form == Some(nethacked_data::MonsterSpeciesId::AMOROUS_DEMON) {
+            self.set_flags_female(!self.flags_female());
+            self.set_uasmon(events);
+        }
     }
 
     /// C `Amulet_off()`.
@@ -290,7 +306,8 @@ impl SimulationWorld {
     // C: youprop.h Breathless
     pub(crate) fn breathless(&self) -> bool {
         let w = self.uprop(Prop::MagicalBreathing);
-        // not modelled: breathless(youmonst.data), polymorphed forms (M7)
-        w.intrinsic != 0 || w.extrinsic != 0
+        w.intrinsic != 0
+            || w.extrinsic != 0
+            || (self.youmonst_data()).is_some_and(nethacked_data::mondata::breathless)
     }
 }

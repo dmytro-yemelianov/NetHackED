@@ -1,0 +1,17 @@
+; dip-poly-water: water into a potion of polymorph
+@turns
+@magic
+@want mix|dilute|change|polymorph|Nothing
+@runs 2
+yn-default n
+setup
+identify
+probe
+log on
+key #
+ext dip
+yn a
+yn b
+repeat 2 key s
+log off
+probe

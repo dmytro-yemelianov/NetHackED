@@ -1,0 +1,19 @@
+; pray-lowhp: hit points critically low (prayer_done, pleased, TROUBLE_HIT)
+@turns
+@magic
+@want finish your prayer
+@nowizard
+@endgame
+@runs 4
+yn-default n
+setup
+set blesscnt 0
+set luck 10
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

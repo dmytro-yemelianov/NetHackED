@@ -1,0 +1,117 @@
+# scenario: potion-hit-far-polymorph-02
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 16
+# Dx: 9
+# Co: 18
+# In: 10
+# Wi: 11
+# Ch: 11
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: potion-hit-far-polymorph.lua
+# debug_flags: mongen=on hunger=off
+# seed: 1378892970
+# now: 1797163200
+# end-St: 16
+# end-Dx: 9
+# end-Co: 18
+# end-In: 10
+# end-Wi: 11
+# end-Ch: 11
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 4
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 98:100 100:98 146:147 147:149 148:146 149:148 159:161 160:162 161:159 162:160 166:169 167:166 168:167 169:168 170:171 171:172 172:170 173:174 174:191 175:195 176:178 177:186 178:193 179:185 180:183 181:188 182:179 183:192 184:194 185:175 186:184 187:181 188:199 189:196 190:197 191:200 192:173 193:187 194:177 195:189 196:198 197:182 198:180 199:190 200:176 201:203 202:210 203:205 204:207 205:208 206:211 207:202 208:209 209:201 210:206 211:204 298:319 299:320 300:298 301:307 302:321 303:315 304:311 306:318 307:299 308:304 309:310 310:314 311:312 312:309 313:301 314:303 315:317 317:313 318:300 319:302 320:308 321:306 323:342 324:343 325:323 326:327 327:346 328:325 329:338 331:337 332:344 333:350 334:336 335:363 336:326 337:354 338:339 339:331 340:345 341:349 342:361 343:353 344:334 345:355 346:362 348:333 349:357 350:324 351:356 352:332 353:335 354:359 355:348 356:360 357:358 358:329 359:351 360:340 361:341 362:328 363:352 366:375 367:405 368:377 369:386 370:366 371:399 372:400 373:390 374:384 375:385 376:397 377:394 378:379 379:382 380:383 381:396 382:404 383:395 384:401 385:376 386:373 387:388 388:387 389:368 390:370 391:380 392:391 393:392 394:393 395:367 396:402 397:398 398:403 399:372 400:374 401:406 402:371 403:369 404:378 405:381 406:389 410:421 411:436 412:433 413:420 415:435 416:413 417:424 418:432 419:427 420:416 421:415 422:430 423:419 424:411 427:434 428:431 429:418 430:422 431:428 432:429 433:423 434:412 435:437 436:410 437:417 457:445 479:480 480:479
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+mon 73 mnum=171 species=171 cham=-1 x=14 y=5 mux=0 muy=0 mhp=24 mhpmax=24 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=2 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] msleeping=1 meverseen=1 minvent=[{"o_id":79,"otyp":464,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1},{"o_id":77,"otyp":461,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1},{"o_id":75,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=16 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=80 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=5 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=10 wis=11 dex=9 con=18 cha=11 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[16,10,11,9,18,11] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 pack=[{"o_id":71,"otyp":316,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97}]
+vitals 171 born=1 died=0 flags=0
+cmd key t
+ask What do you want to throw? [*]
+cmd yn a
+ask In what direction?
+cmd yn l
+rng rnd(20)=18 @thitmonst dothrow.c:2152
+rng rnd(25)=2 @thitmonst dothrow.c:2263
+rng rn2(7)=6 @bottlename potion.c:1493
+msg The vial crashes on the hill giant's head and breaks into shards.
+rng rn2(5)=3 @potionhit potion.c:1675
+msg The potion of polymorph evaporates.
+rng rn2(99)=35 @resist zap.c:6142
+rng rn2(25)=5 @bhitm zap.c:291
+rng rn2(330)=270 @select_newcham_form mon.c:5230
+rng rn2(330)=238 @select_newcham_form mon.c:5230
+rng rn2(10)=4 @mgender_from_permonst mon.c:5282
+rng d(6,8)=29 @newmonhp makemon.c:1042
+msg The hill giant turns into a sasquatch!
+msg The sasquatch wakes up!
+msg The sasquatch growls!
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(67)=45 @moveloop_core allmain.c:360
+sq 14 5 pile=[{"o_id":75,"otyp":475,"quan":1,"spe":0,"corpsenm":0,"owt":6000,"known":1,"dknown":1,"age":1}]
+mon 73 mnum=238 species=238 mhp=27 mhpmax=29 m_lev=6 movement=12 misc_worn_check=536870912 minvent=[{"o_id":79,"otyp":464,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1},{"o_id":77,"otyp":461,"quan":3,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1}] msleeping=0
+hero moves=2 track={"cnt":1,"pnt":1,"sq":[[10,5]]} pack=[]
+cmd key s
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(67)=54 @moveloop_core allmain.c:360
+mon 73 x=13 mux=10 muy=5 mtrack=[[14,5],[0,0],[0,0],[0,0]] misc_worn_check=0
+hero moves=3 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]}
+cmd key s
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=22 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(67)=44 @moveloop_core allmain.c:360
+mon 73 x=12 mtrack=[[13,5],[14,5],[0,0],[0,0]]
+hero moves=4 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]}

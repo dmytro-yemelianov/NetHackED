@@ -86,7 +86,7 @@ impl SimulationWorld {
             4 => self.much_better(events),
             5 => self.take_gold(events),
             6 => {
-                if self.player_luck + self.rn2(5) as i32 >= 0 {
+                if self.luck() + self.rn2(5) as i32 >= 0 {
                     self.makewish(WishGiver::Throne(at), events);
                     return false;
                 }
@@ -103,7 +103,7 @@ impl SimulationWorld {
             }
             9 => self.throne_curse(events),
             10 => self.throne_vision(events),
-            11 if self.player_luck < 0 => {
+            11 if self.luck() < 0 => {
                 say(events, Line::Threatened.text(loc));
                 self.aggravate(events);
             }
@@ -161,14 +161,12 @@ impl SimulationWorld {
     // C: part of `throne_sit_effect` (sit.c), case 4
     fn much_better(&mut self, events: &mut Vec<GameEvent>) {
         say(events, Line::MuchBetter.text(self.locale));
-        if let Some(form) = self.hero.polymorph.as_mut() {
-            if form.hp >= form.max_hp - 5 {
-                form.max_hp += 4;
+        if self.hero.upolyd() {
+            let (mh, mut mhmax) = self.form_hp();
+            if mh >= mhmax - 5 {
+                mhmax += 4;
             }
-            form.hp = form.max_hp;
-            let hp = form.hp.max(0) as u32;
-            let hero = &mut self.arena.actors[self.player_id];
-            (hero.hp, hero.max_hp) = (hp, hp);
+            self.set_form_hp(mhmax, mhmax);
         }
         let (uhp, mut uhpmax) = self.uhp();
         if uhp >= uhpmax - 5 {
@@ -200,11 +198,11 @@ impl SimulationWorld {
         // Magical voice not affected by deafness
         say(events, Line::VoiceEchoes.text(self.locale));
         say(events, Line::Curse.text(self.locale));
-        if self.player_luck > 0 {
+        if self.luck() > 0 {
             let blinded = self.hero.afflictions.transient.blinded;
             let more = self.rn1(100, 250) as u32;
             self.make_blinded(blinded + more, true, events);
-            let loss = match self.player_luck > 1 {
+            let loss = match self.luck() > 1 {
                 true => self.rnd(2) as i32,
                 false => 1,
             };
@@ -217,7 +215,7 @@ impl SimulationWorld {
     // C: part of `throne_sit_effect` (sit.c), case 10
     fn throne_vision(&mut self, events: &mut Vec<GameEvent>) {
         let see_invisible = self.uprop(Prop::SeeInvis).intrinsic & INTRINSIC != 0;
-        if self.player_luck < 0 || see_invisible {
+        if self.luck() < 0 || see_invisible {
             if self.level.flags.nommap {
                 say(events, Line::TerribleDrone.text(self.locale));
                 let long = self.hero.afflictions.transient.confused + self.rnd(30);
@@ -225,7 +223,7 @@ impl SimulationWorld {
                 return;
             }
             say(events, Line::ImageForms.text(self.locale));
-            // not modelled: do_mapping (M7)
+            self.do_mapping(events);
             return;
         }
         // avoid "vision clears" if hero can't see

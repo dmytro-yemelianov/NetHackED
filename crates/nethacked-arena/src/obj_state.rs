@@ -54,6 +54,11 @@ pub struct ObjState {
     pub age: i64,
     /// C `oeaten`: the nutrition left of a partly eaten food.
     pub oeaten: u32,
+    /// C `spestudied` (obj.h:169, `usecount` of a spellbook): the times it
+    /// has been studied.
+    pub spestudied: u32,
+    /// C `bypass` (obj.h:144): `bhito` skips it.
+    pub bypass: bool,
     /// C `odiluted`: a diluted potion.
     pub odiluted: bool,
     /// C `obroken`: a broken lock or box.
@@ -70,6 +75,9 @@ pub struct ObjState {
     /// C `wishedfor` (obj.h:170, `usecount`): the object came from a wish,
     /// for `hold_another_object`.
     pub wishedfor: bool,
+    /// C `in_use` (obj.h:131): it is being used up, for the messages before
+    /// it goes.
+    pub in_use: bool,
     /// C `ONAME`: the name the hero gave this object.
     pub oname: Option<String>,
     /// C `corpsenm` of an egg, tin, statue or figurine. A corpse keeps the
@@ -142,6 +150,8 @@ impl Default for ObjState {
             nomerge: false,
             age: 0,
             oeaten: 0,
+            spestudied: 0,
+            bypass: false,
             odiluted: false,
             obroken: false,
             lamplit: false,
@@ -149,6 +159,7 @@ impl Default for ObjState {
             how_lost: HowLost::None,
             pickup_prev: false,
             wishedfor: false,
+            in_use: false,
             oname: None,
             corpsenm: None,
             hatch_at: 0,

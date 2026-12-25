@@ -1,0 +1,22 @@
+; pray-undead: a lawful hero in vampire form (p_type -1, rehumanize)
+@turns
+@magic
+@want falling apart
+@nowizard
+@endgame
+@align lawful
+@retry 30
+yn-default n
+setup
+set blesscnt 0
+key #
+ext polyself
+line vampire
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

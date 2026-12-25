@@ -1,86 +1,159 @@
-//! `#offer` (C pray.c `dosacrifice`): the Amulet of Yendor on a high altar, which ends the game,
-//! and the imitation; a corpse goes the engine's own way until M7.
+//! `#offer` (C pray.c `dosacrifice`): what is offered, the Amulet of Yendor on a high altar, which
+//! ends the game, and the imitation.
 
 use nethacked_arena::ItemId;
-use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_core::religion::{clamp_favor, resolve_sacrifice};
+use nethacked_core::{energy::NORMAL_SPEED, Reply};
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::grammar::s_suffix;
-use nethacked_i18n::{Messages, SmokeColor, TooSoon};
-use nethacked_types::{Alignment, SacrificeResult};
+use nethacked_i18n::objnam::{ansimpleoname, doname};
+use nethacked_i18n::{Messages, OfferLine, SmokeColor, TooSoon};
+use nethacked_types::{Alignment, ItemClass};
 
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
+use crate::priest::amask2align;
+use crate::question::MagicAsk;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    /// The hero offers the `idx`th of her things on the altar she stands on.
-    // not modelled: floorfood's corpse on the altar itself (M7)
+    /// C `dosacrifice()` of the `idx`th of her things.
     // C: pray.c dosacrifice
     pub(crate) fn handle_sacrifice(&mut self, idx: usize) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let altar = self.level.get_tile(self.hero_coord()).altar_of();
-        let Some((altaralign, highaltar)) = altar.filter(|_| self.engulfer().is_none()) else {
-            say(&mut events, Messages::no_altar(self.locale));
+        let Some(altar) = self.altar_for_rite(&mut events) else {
             return events;
         };
-        let t = &self.hero.afflictions.transient;
-        if t.confused > 0 || t.stunned > 0 {
-            say(&mut events, Messages::too_impaired_for_rite(self.locale));
-            return events;
-        }
         let Some(&otmp) = self.invent().get(idx) else {
-            say(&mut events, Messages::no_sacrifice_item(self.locale));
+            say(&mut events, Messages::never_mind(self.locale));
             return events;
         };
-        match self.otyp(otmp) {
-            Some(K::AMULET_OF_YENDOR) if highaltar => {
-                self.offer_real_amulet(otmp, altaralign, &mut events);
+        match (self.arena.items[otmp].class, self.otyp(otmp)) {
+            (ItemClass::Amulet, _) | (_, Some(K::CORPSE)) => {
+                self.sacrifice(otmp, altar, &mut events);
             }
-            Some(K::AMULET_OF_YENDOR) => self.offer_too_soon(altaralign, &mut events),
-            Some(K::FAKE_AMULET_OF_YENDOR) => {
-                self.offer_fake_amulet(otmp, highaltar, altaralign, &mut events);
-            }
-            Some(K::CORPSE) if highaltar && altaralign != self.hero_alignment() => {
-                // not modelled: offer_corpse on a high altar of another god (M7)
-                self.entered_stub("offer_corpse");
-            }
-            Some(K::CORPSE) => self.offer_other(otmp, altaralign, &mut events),
-            _ if highaltar => say(&mut events, Messages::nothing_happens(self.locale)),
-            _ => self.offer_other(otmp, altaralign, &mut events),
+            (ItemClass::Food, _) => self.offer_line(OfferLine::CannotSacrificeThat, &mut events),
+            _ => say(
+                &mut events,
+                &Messages::silly_thing("sacrifice", self.locale),
+            ),
         }
-        self.scheduler.hero_act(NORMAL_SPEED);
         events
     }
 
-    /// An offering of anything but an Amulet.
-    // not modelled: offer_corpse, for which only a corpse is an offering (M7)
-    // part of C `offer_corpse` (pray.c)
-    fn offer_other(&mut self, item_id: ItemId, altaralign: Alignment, events: &mut Vec<GameEvent>) {
-        nethacked_core::conducts::record_altar_action(&mut self.conducts);
-        let corpse = self.otyp(item_id) == Some(K::CORPSE);
-        let item_name = self.cxname_observe(item_id);
-        self.useup(item_id);
-        let nutrition = if corpse { 250 } else { 100 };
-        let ours = self.hero_alignment();
-        let (favor, result) = resolve_sacrifice(self.divine_state, ours, altaralign, nutrition);
-        self.divine_state = favor;
-        match result {
-            SacrificeResult::AltarConverted(new_align) => {
-                self.convert_altar(self.hero_coord(), new_align);
-                let line = Messages::altar_converted(&item_name, new_align, self.locale);
-                say(events, &line);
+    /// C `dosacrifice()` of what lies on the altar: `floorfood("sacrifice", 1)` asks of each
+    /// corpse.
+    // C: pray.c dosacrifice
+    pub(crate) fn offer_here(&mut self, menu_requested: bool, events: &mut Vec<GameEvent>) {
+        if self.altar_for_rite(events).is_some() {
+            // an altar is never under water, so C's test of it says nothing here
+            match menu_requested || !self.can_reach_floor(true) {
+                true => self.nothing_to_offer(false, events),
+                false => self.ask_offering(None, events),
             }
-            SacrificeResult::FavorIncreased(fav) => {
-                if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                    p.max_hp += 1;
-                    p.hp += 1;
-                }
-                let line = Messages::sacrifice_favor_increased(&item_name, fav, self.locale);
-                say(events, &line);
-            }
-            SacrificeResult::DivineGift(artifact_name) => self.bestow_gift(&artifact_name, events),
         }
+    }
+
+    /// The altar she can perform the rite on: its god, and whether it is a high altar.
+    // C: part of `dosacrifice` (pray.c)
+    fn altar_for_rite(&self, events: &mut Vec<GameEvent>) -> Option<(Alignment, bool)> {
+        let altar = self.level.get_tile(self.hero_coord()).altar_of();
+        let altar = altar.filter(|_| self.engulfer().is_none());
+        if altar.is_none() {
+            let over = self.levitation() || self.flying();
+            say(events, Messages::not_at_an_altar(over, self.locale));
+        } else if self.confusion() || self.stunned() {
+            say(events, Messages::too_impaired_for_rite(self.locale));
+            return None;
+        }
+        altar
+    }
+
+    /// The rest of `dosacrifice`, once `otmp` is chosen; it takes the move.
+    // C: part of `dosacrifice` (pray.c)
+    fn sacrifice(
+        &mut self,
+        otmp: ItemId,
+        (altaralign, highaltar): (Alignment, bool),
+        events: &mut Vec<GameEvent>,
+    ) {
+        match self.otyp(otmp) {
+            Some(K::AMULET_OF_YENDOR) if highaltar => {
+                self.offer_real_amulet(otmp, altaralign, events);
+            }
+            Some(K::AMULET_OF_YENDOR) => self.offer_too_soon(altaralign, events),
+            Some(K::FAKE_AMULET_OF_YENDOR) => {
+                self.offer_fake_amulet(otmp, highaltar, altaralign, events);
+            }
+            Some(K::CORPSE) => self.offer_corpse(otmp, highaltar, altaralign, events),
+            _ => say(events, Messages::nothing_happens(self.locale)),
+        }
+        self.scheduler.hero_act(NORMAL_SPEED);
+    }
+
+    /// "There is a corpse here; sacrifice it?", of the next corpse after `after`.
+    // C: part of `floorfood` (eat.c)
+    fn ask_offering(&mut self, after: Option<ItemId>, events: &mut Vec<GameEvent>) {
+        let pile = self.arena.items_at_floor(self.hero_coord());
+        let from = after.map_or(0, |a| {
+            let at = pile.iter().position(|o| *o == a);
+            at.map_or(pile.len(), |i| i + 1)
+        });
+        let mut rest = pile[from..].iter().copied();
+        let Some(corpse) = rest.find(|o| self.otyp(*o) == Some(K::CORPSE)) else {
+            self.nothing_to_offer(after.is_some(), events);
+            return;
+        };
+        // blind and without gloves, she feels a cockatrice before she is asked
+        if self.will_feel_cockatrice(corpse, false) {
+            self.feel_cockatrice(corpse, false, events);
+            return;
+        }
+        let one = self.arena.items[corpse].quantity == 1;
+        let [before, after] = Messages::sacrifice_it(one, self.locale);
+        let last = if one { "something" } else { "things" };
+        let alt = Some(&ansimpleoname as _);
+        let prompt = self.safe_qbuf_observe(before, after, corpse, &doname, alt, last);
+        self.ask_magic(MagicAsk::Offer { corpse }, prompt, Vec::new());
+    }
+
+    /// Her answer of the corpse: yes, no (the next one), or quit.
+    // C: part of `floorfood` (eat.c)
+    pub(crate) fn answer_offer(
+        &mut self,
+        corpse: ItemId,
+        reply: &Reply,
+        events: &mut Vec<GameEvent>,
+    ) {
+        match reply {
+            Reply::Yes => {
+                if let Some(altar) = self.altar_for_rite(events) {
+                    self.sacrifice(corpse, altar, events);
+                }
+            }
+            Reply::No => self.ask_offering(Some(corpse), events),
+            _ => {}
+        }
+    }
+
+    /// `getobj("sacrifice", offer_ok)` of a hero without an offering; `other` is C's
+    /// `getobj_else`. With one, the client names it (`ActionAst::Sacrifice`).
+    // C: part of `floorfood` (eat.c)
+    fn nothing_to_offer(&mut self, other: bool, events: &mut Vec<GameEvent>) {
+        let fits = |o: &ItemId| {
+            let otyp = self.otyp(*o);
+            matches!(
+                otyp,
+                Some(K::CORPSE | K::AMULET_OF_YENDOR | K::FAKE_AMULET_OF_YENDOR)
+            )
+        };
+        if self.invent().iter().any(fits) {
+            return;
+        }
+        let line = match other {
+            true => Messages::nothing_else_to("sacrifice", self.locale),
+            false => Messages::nothing_to("sacrifice", self.locale),
+        };
+        say(events, &line);
     }
 
     /// An offering of the Amulet before the Astral Plane, on an altar of `altaralign`: she keeps
@@ -89,8 +162,7 @@ impl SimulationWorld {
     pub(crate) fn offer_too_soon(&mut self, altaralign: Alignment, events: &mut Vec<GameEvent>) {
         if altaralign == Alignment::Unaligned && self.in_hell(self.u_uz()) {
             // she has left Moloch's Sanctum and is getting away with the Amulet
-            // not modelled: gods_upset, Moloch becomes angry (M7)
-            self.entered_stub("gods_upset");
+            self.gods_upset(Alignment::Unaligned, events); // Moloch becomes angry
             return;
         }
         let why = if self.hallucination() {
@@ -104,7 +176,6 @@ impl SimulationWorld {
     }
 
     /// The Amulet of Yendor offered on a high altar of `altaralign`: the final test. Did she win?
-    // not modelled: the Amulet offered from the floor, `useupf` (M7)
     // C: pray.c offer_real_amulet
     pub(crate) fn offer_real_amulet(
         &mut self,
@@ -115,7 +186,7 @@ impl SimulationWorld {
         if self.uamul() == Some(otmp) {
             self.amulet_off(events);
         }
-        self.useup(otmp); // well, it's gone now
+        self.use_offering(otmp, events); // well, it's gone now
         let a_gname = self.align_gname(Some(altaralign));
         say(events, &Messages::offer_amulet_to(&a_gname, self.locale));
         if altaralign == Alignment::Unaligned {
@@ -226,19 +297,23 @@ impl SimulationWorld {
         }
         self.change_luck(-3);
         self.adjalign_now(-1);
-        self.divine_state.favor = clamp_favor(self.divine_state.favor - 3); // u.ugangr += 3
-        self.offer_negative_valued(highaltar, altaralign);
+        self.gods.ugangr += 3;
+        self.offer_negative_valued(highaltar, altaralign, events);
     }
 
     /// An offering that angers: the god of the altar, who strikes at a high altar of another
     /// god than hers.
-    // not modelled: desecrate_altar and gods_upset (M7)
     // C: pray.c offer_negative_valued
-    fn offer_negative_valued(&mut self, highaltar: bool, altaralign: Alignment) {
-        let theirs = altaralign != self.hero_alignment() && highaltar;
-        self.entered_stub(match theirs {
-            true => "desecrate_altar",
-            false => "gods_upset",
-        });
+    pub(super) fn offer_negative_valued(
+        &mut self,
+        highaltar: bool,
+        altaralign: Alignment,
+        events: &mut Vec<GameEvent>,
+    ) {
+        if altaralign != self.hero_alignment() && highaltar {
+            self.desecrate_altar(highaltar, amask2align(altaralign) as i8, events);
+        } else {
+            self.gods_upset(altaralign, events);
+        }
     }
 }

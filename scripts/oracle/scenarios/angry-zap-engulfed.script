@@ -1,0 +1,20 @@
+; angry-zap-engulfed: an angry god: zap-engulfed (angrygods)
+@turns
+@magic
+@want bolt of lightning comes down|It strikes
+@nowizard
+@endgame
+@retry 120
+yn-default n
+setup
+set blesscnt 0
+set angry 8
+set luck -5
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

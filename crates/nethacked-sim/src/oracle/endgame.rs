@@ -3,9 +3,10 @@
 //! (scripts/oracle/oraclestate.h `orc_endgame`).
 
 use nethacked_dungeon::Bubble;
-use nethacked_types::BranchId;
+use nethacked_types::{Alignment, BranchId};
 use serde_json::Value;
 
+use super::hero_state::align_of;
 use super::loader::int;
 use super::state::StateLine;
 use crate::mkmaze::bubbles::squares_of;
@@ -13,9 +14,9 @@ use crate::world::SimulationWorld;
 
 /// `level endgame`: the tune, `u.uevent`, `u.udg_cnt`, `u.ublesscnt` and the
 /// pets of the conduct.
-// not modelled: `u.ugangr` and a converted hero's `u.ualignbase` (M7). The
-// loader leaves `Conflict` to the hero's line and `inv_pos` to the traps.
-pub(super) fn endgame_line(w: &mut SimulationWorld, line: &StateLine) {
+/// The `u.ualignbase` it tells comes back: the loader keeps it past the
+/// hero's `align`. The loader leaves `Conflict` to the hero's line and `inv_pos` to the traps.
+pub(super) fn endgame_line(w: &mut SimulationWorld, line: &StateLine) -> Option<[Alignment; 2]> {
     let n = |k: &str| int(&line.fields, k);
     if let Some(tune) = line.fields.get("tune").and_then(Value::as_str) {
         w.dungeon.tune = tune.to_string();
@@ -25,12 +26,18 @@ pub(super) fn endgame_line(w: &mut SimulationWorld, line: &StateLine) {
     event.uopened_dbridge = n("uopened") != 0;
     event.ascended = n("ascended") != 0;
     w.plight.udg_cnt = n("udg_cnt") as u32;
-    w.divine_state.prayer_timeout = n("ublesscnt") as u32;
+    w.gods.ublesscnt = n("ublesscnt") as i32;
+    w.gods.ugangr = n("ugangr") as i32;
     w.conducts.pets = n("pets") as u32;
+    let base = line.fields.get("alignbase").and_then(Value::as_str)?;
+    let (current, original) = base.split_once(',')?;
+    let base = [current, original].map(|a| align_of(a.parse().unwrap_or(0)));
+    w.gods.ualignbase = base;
+    Some(base)
 }
 
-/// `level begin` of a Plane: the hero is there, and not on a level of the main dungeon as the
-/// other levels of a trace are.
+/// `level begin` of a Plane or of Gehennom: the hero is there, and not on a level of the main
+/// dungeon as the other levels of a trace are.
 pub(super) fn on_a_plane(w: &mut SimulationWorld, begin: &StateLine) {
     let (dnum, dlevel) = (int(&begin.fields, "dnum"), int(&begin.fields, "dlevel"));
     let endgame = i64::from(w.dungeon.topology.astral_level.dnum);
@@ -39,6 +46,9 @@ pub(super) fn on_a_plane(w: &mut SimulationWorld, begin: &StateLine) {
         w.depth = dlevel as usize;
         // C: mkmaze.c fixup_special; no line of these traces tells it
         w.level.flags.hero_memory = !(w.is_waterlevel() || w.is_airlevel());
+    } else if dnum == BranchId::Gehennom as i64 {
+        w.current_branch = BranchId::Gehennom;
+        w.depth = dlevel as usize;
     }
 }
 

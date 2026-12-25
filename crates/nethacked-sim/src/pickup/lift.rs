@@ -5,6 +5,7 @@
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::ItemKindId as K;
+use nethacked_i18n::objnam::Cxn;
 use nethacked_i18n::{grammar, objnam, Messages};
 use nethacked_types::{ItemClass, Locale};
 
@@ -42,6 +43,32 @@ fn gold_capacity(w: i64, n: i64) -> i64 {
 }
 
 impl SimulationWorld {
+    /// Whether the hero touched a cockatrice corpse with bare hands, which
+    /// ends the pick up, if not the game.
+    // C: pickup.c fatal_corpse_mistake
+    pub(crate) fn fatal_corpse_mistake(
+        &mut self,
+        obj: ItemId,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        if self.u_safe_from_fatal_corpse(obj) {
+            return false;
+        }
+        if self.stone_golem_instead(events) {
+            return false;
+        }
+        let one = Cxn {
+            singular: true,
+            article: true,
+            ..Cxn::default()
+        };
+        let what = self.corpse_xname(obj, "", one);
+        say(events, &Messages::touching_is_fatal(&what, self.locale));
+        let killer = self.killer_xname_observe(obj);
+        self.instapetrify(&killer, events);
+        true
+    }
+
     /// C `max_capacity()`: below 0 while the hero can carry more.
     // C: hack.c max_capacity
     fn max_capacity(&self) -> i64 {
@@ -59,19 +86,6 @@ impl SimulationWorld {
     // C: hack.c check_capacity
     pub(crate) fn check_capacity(&self, events: &mut Vec<GameEvent>) -> bool {
         self.check_capacity_saying(Messages::too_much_stuff(self.locale), events)
-    }
-
-    /// The load's part of C `spelleffects_check` (spell.c:1279): too loaded,
-    /// her concentration falters, and the turn is spent (`ECMD_TIME`).
-    // C: spell.c spelleffects_check
-    pub(crate) fn concentration_falters(&mut self, events: &mut Vec<GameEvent>) -> bool {
-        let line = Messages::concentration_falters(self.locale);
-        let falters = self.check_capacity_saying(line, events);
-        if falters {
-            self.scheduler
-                .hero_act(nethacked_core::energy::NORMAL_SPEED);
-        }
-        falters
     }
 
     /// C `check_capacity(str)`: whether the load refuses the command, with

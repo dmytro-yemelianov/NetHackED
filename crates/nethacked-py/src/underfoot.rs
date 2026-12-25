@@ -7,7 +7,7 @@ use nethacked_types::{ItemClass, Tile};
 
 use crate::NetHackEDEnv;
 
-pub const ACTION_NAMES: [&str; 30] = [
+pub const ACTION_NAMES: [&str; 31] = [
     "MOVE_N",
     "MOVE_E",
     "MOVE_S",
@@ -38,6 +38,7 @@ pub const ACTION_NAMES: [&str; 30] = [
     "FORCE",
     "QUAFF_HERE",
     "DIP_HERE",
+    "APPLY",
 ];
 
 impl NetHackEDEnv {
@@ -47,9 +48,10 @@ impl NetHackEDEnv {
             27 => ActionAst::Force,
             28 => ActionAst::Quaff(None),
             29 => ActionAst::Dip {
-                item_index: self.first_dippable().unwrap_or(0),
-                into_water: None,
+                item_index: Some(self.first_dippable().unwrap_or(0)),
+                potion: None,
             },
+            30 => ActionAst::Apply(self.first_of(ItemClass::Tool).unwrap_or(0)),
             _ => ActionAst::Wait,
         }
     }
@@ -65,7 +67,15 @@ impl NetHackEDEnv {
         mask[28] = drinks;
         mask[29] = (drinks || *tile == Tile::Pool || *tile == Tile::Moat)
             && self.first_dippable().is_some();
+        mask[30] = self.first_of(ItemClass::Tool).is_some();
         mask
+    }
+
+    /// The carried index of the first item of `class`.
+    pub(crate) fn first_of(&self, class: ItemClass) -> Option<usize> {
+        let world = self.session.world();
+        let is = |id: &_| world.arena.items.get(*id).is_some_and(|i| i.class == class);
+        world.invent().iter().position(is)
     }
 
     /// The first carried item that is not gold.

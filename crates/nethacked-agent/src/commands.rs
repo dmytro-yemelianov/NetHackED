@@ -80,21 +80,53 @@ fn target_coord(args: &ActionArgs) -> Result<Coord, String> {
     step_from_player(args, dir)
 }
 
-// C: potion.c dodip, the fountain, sink or pool underfoot. A client names no
-// water: `into_water` stays the engine's until M7's potion_dip.
+// C: potion.c dodip. `text` is the object's index, "-" for her hands, or
+// "object:potion" to dip into a carried potion; "object:here" or the index
+// alone is the fountain, sink or pool underfoot.
 fn parse_dip(args: &ActionArgs) -> Result<ActionAst, String> {
-    let item_index = match &args.text {
-        Some(text) => {
-            let idx = text.trim();
-            let idx = idx.strip_suffix(":here").unwrap_or(idx).trim();
-            idx.parse::<usize>()
-                .map_err(|_| format!("invalid dip item index '{idx}'"))?
-        }
-        None => args.index.ok_or("dip requires index or text")?,
+    let index = |s: &str| {
+        s.parse::<usize>()
+            .map_err(|_| format!("invalid dip item index '{s}'"))
     };
-    Ok(ActionAst::Dip {
-        item_index,
-        into_water: None,
+    let (item_index, potion) = match &args.text {
+        Some(text) => {
+            let (item, into) = text.trim().split_once(':').unwrap_or((text.trim(), "here"));
+            let item = match item.trim() {
+                "-" => None,
+                item => Some(index(item)?),
+            };
+            let potion = match into.trim() {
+                "here" => None,
+                potion => Some(index(potion)?),
+            };
+            (item, potion)
+        }
+        None => (Some(args.index.ok_or("dip requires index or text")?), None),
+    };
+    Ok(ActionAst::Dip { item_index, potion })
+}
+
+// C: spell.c spelleffects, apply.c dojump and do_break_wand, pray.c doturn and
+// dosacrifice, engrave.c doengrave
+fn magic_action(name: &str, args: &ActionArgs) -> Option<Result<ActionAst, String>> {
+    let index = || args.index.ok_or_else(|| format!("{name} requires index"));
+    // typed: a command name a client gives
+    Some(match name {
+        "cast_at" => target_coord(args).map(|at| ActionAst::CastAt {
+            spell_index: args.index.unwrap_or(0),
+            at,
+        }),
+        "cast_ask" => index().map(ActionAst::CastAsk),
+        "turn" => Ok(ActionAst::TurnUndead),
+        "jump" => Ok(ActionAst::Jump),
+        "spells" => Ok(ActionAst::KnownSpells),
+        "offer" => Ok(ActionAst::OfferHere),
+        "engrave_with" => index().map(|item_index| ActionAst::EngraveWith {
+            item_index,
+            text: args.text.clone().unwrap_or_default(),
+        }),
+        "break_wand" => index().map(ActionAst::BreakWand),
+        _ => return None,
     })
 }
 
@@ -115,6 +147,18 @@ fn item_action(n: &str, index: Option<usize>) -> Option<ActionAst> {
         "apply" | "light" => ActionAst::Apply(idx),
         _ => return None,
     })
+}
+
+fn cancel_zap_selection(args: &ActionArgs) -> Result<ActionAst, String> {
+    if args.index.is_some()
+        || args.expected_item.is_some()
+        || args.direction.is_some()
+        || args.target.is_some()
+        || args.text.is_some()
+    {
+        return Err("cancel_zap_selection takes no arguments".into());
+    }
+    Ok(ActionAst::CancelZapSelection)
 }
 
 /// Parse an action name plus arguments into an [`ActionAst`].
@@ -154,17 +198,7 @@ pub fn parse_action(name: &str, args: &ActionArgs) -> Result<ActionAst, String> 
             dir: compass_or(args, Direction::East)?,
             energy: ZAP_ENERGY,
         }),
-        "cancel_zap_selection" => {
-            if args.index.is_some()
-                || args.expected_item.is_some()
-                || args.direction.is_some()
-                || args.target.is_some()
-                || args.text.is_some()
-            {
-                return Err("cancel_zap_selection takes no arguments".into());
-            }
-            Ok(ActionAst::CancelZapSelection)
-        }
+        "cancel_zap_selection" => cancel_zap_selection(args),
         "fire" => Ok(ActionAst::Fire(required_dir(args)?)),
         "wish" => {
             let text = args
@@ -181,6 +215,9 @@ pub fn parse_action(name: &str, args: &ActionArgs) -> Result<ActionAst, String> 
             medium: EngravingMedium::Dust,
         }),
         "dip" => parse_dip(args),
+        n if crate::mcp::M7_STEP_ACTIONS.contains(&n) => {
+            magic_action(n, args).unwrap_or_else(|| Err(format!("unknown action '{n}'")))
+        }
         "pickup" => Ok(ActionAst::PickUp),
         "search" => Ok(ActionAst::Search),
         "pay" => Ok(ActionAst::Pay),

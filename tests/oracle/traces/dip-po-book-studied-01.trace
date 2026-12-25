@@ -1,0 +1,97 @@
+# scenario: dip-po-book-studied-01
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/02
+# Dx: 11
+# Co: 18
+# In: 25
+# Wi: 8
+# Ch: 11
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 30
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 6
+# luck: 0
+# encumbrance: Unencumbered
+# setup: dip-po-book-studied.lua
+# debug_flags: mongen=on hunger=off
+# seed: 1835133240
+# now: 1797163200
+# end-St: 18/02
+# end-Dx: 11
+# end-Co: 18
+# end-In: 25
+# end-Wi: 8
+# end-Ch: 11
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 30
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 9
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 98:97 100:98 160:162 161:160 162:161 166:172 168:171 171:166 172:168 173:193 174:191 175:196 176:197 177:178 178:177 179:194 180:189 181:195 182:176 183:186 184:198 185:180 186:182 187:188 188:181 189:179 190:174 191:187 192:173 193:200 194:175 195:185 196:192 197:184 198:190 200:183 201:210 202:201 203:207 205:206 206:203 207:209 209:202 210:205 297:302 298:306 299:310 300:304 301:312 302:316 303:311 304:298 305:301 306:320 307:313 308:300 309:299 310:309 311:317 312:308 313:307 314:318 315:314 316:319 317:321 318:297 319:315 320:305 321:303 323:362 324:363 325:350 326:325 327:354 328:358 329:337 330:346 331:355 332:360 333:326 334:361 335:345 336:338 337:328 338:343 339:333 340:335 341:353 342:324 343:341 344:342 345:334 346:351 347:348 348:359 349:329 350:356 351:331 352:357 353:349 354:340 355:327 356:339 357:347 358:352 359:330 360:336 361:332 362:323 363:344 366:394 367:370 368:402 369:400 370:390 371:387 372:368 373:393 374:371 375:374 376:404 377:386 378:395 379:382 380:381 381:373 382:378 383:375 384:406 385:366 386:377 387:399 388:403 389:392 390:401 391:383 392:372 393:391 394:376 395:384 397:385 398:380 399:389 400:388 401:367 402:379 403:398 404:405 405:397 406:369 410:412 411:437 412:423 413:430 414:431 415:434 416:414 417:416 418:420 419:428 420:436 421:410 422:419 423:418 424:411 425:417 426:422 427:429 428:435 429:413 430:433 431:425 432:424 433:427 434:421 435:432 436:415 437:426 446:443 457:445
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=30 str=20 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=6 ident=60 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=11 uy0=18 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=25 wis=8 dex=11 con=18 cha=11 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[372,1,19998]] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[20,25,8,11,18,11] uhpinc=[16,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] ueninc=[2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 pack=[{"o_id":57,"otyp":372,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"usecount":1,"invlet":97},{"o_id":58,"otyp":316,"quan":1,"spe":0,"corpsenm":0,"owt":20,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":98}]
+cmd key #
+cmd ext dip
+ask What do you want to dip? [ab or ?*]
+cmd yn a
+ask What do you want to dip an uncursed spellbook of light into? [b or ?*]
+cmd yn b
+rng rn2(100)=8 @obj_resists zap.c:1470
+rng rnd(1000)=622 @mkobj mkobj.c:289
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng rn2(17)=8 @blessorcurse mkobj.c:1846
+rng rn2(100)=9 @obj_resists zap.c:1470
+msg a - a dull spellbook.
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=32 @moveloop_core allmain.c:360
+hero moves=7 ident=61 track={"cnt":6,"pnt":6,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[372,1,19997]] pack=[{"o_id":60,"otyp":388,"quan":1,"spe":0,"corpsenm":-1,"owt":50,"known":1,"dknown":1,"age":6,"usecount":2,"invlet":97}]
+cmd key s
+rng rn2(70)=58 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=4 @moveloop_core allmain.c:360
+rng rn2(31)=3 @moveloop_core allmain.c:415
+hero moves=8 track={"cnt":7,"pnt":7,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[372,1,19996]]
+cmd key s
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(73)=65 @moveloop_core allmain.c:360
+hero moves=9 track={"cnt":8,"pnt":8,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[372,1,19995]]

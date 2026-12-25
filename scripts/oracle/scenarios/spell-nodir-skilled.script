@@ -1,0 +1,43 @@
+; spell-nodir-skilled: remove curse, identify, confuse monster, detect food, cause fear and charm Skilled: blessed (spelleffects)
+@turns
+@magic
+@want You
+@role Wizard
+@nowizard
+yn-default n
+setup
+set forget 1
+set spell remove_curse 20000
+set spell identify 20000
+set spell confuse_monster 20000
+set spell detect_food 20000
+set spell cause_fear 20000
+set spell charm_monster 20000
+set level 30
+set int 25
+set skill clerical_spells 4
+set skill divination_spells 4
+set skill enchantment_spells 4
+probe
+log on
+key Z
+pick a
+pick? a
+key Z
+pick b
+pick? a
+key Z
+pick c
+pick? a
+key Z
+pick d
+pick? a
+key Z
+pick e
+pick? a
+key Z
+pick f
+pick? a
+key s
+log off
+probe

@@ -354,17 +354,13 @@ fn replay_turns_runs_on_every_monster_trace_without_a_panic() {
 
 #[test]
 fn replay_turns_gives_the_first_difference_with_its_turn() {
-    let r = replay_turns(&oracle::load("trap-polymorph-hero"));
+    // she dies of the third drink, and the engine leaves no bones (M8)
+    let trace = oracle::load("sink-drink-2");
+    let r = replay_turns(&trace);
     println!("{}", r.summary());
-    let d = r.difference.as_ref().expect("polyself is not in this tree");
-    assert_eq!(
-        d.turn,
-        world_from_trace(&oracle::load("trap-polymorph-hero"))
-            .scheduler
-            .turn as i64,
-        "{d:?}"
-    );
-    assert_eq!(d.command, 0);
+    let d = r.difference.as_ref().expect("no bones in this tree");
+    let start = world_from_trace(&trace).scheduler.turn as i64;
+    assert_eq!((d.command, d.turn), (2, start + 2), "{d:?}");
 }
 
 #[test]
@@ -949,10 +945,7 @@ fn every_field_of_a_hero_and_a_vitals_line_is_compared_or_skipped() {
             let planted = format!("{tag} {}", with_key(head, key, &new));
             let kinds = plant_over(&base, &planted);
             let known_skipped = skipped.contains(&key.as_str())
-                || ["qexpelled", "udemigod", "verbose"]
-                    .contains(&key.as_str())
-                // a polymorphed hero's form is a named gap of the loader (M7)
-                || key == "umonnum";
+                || ["qexpelled", "udemigod", "verbose"].contains(&key.as_str());
             if known_skipped {
                 assert!(!kinds.contains(&kind), "{tag} {key} is skipped");
             } else {

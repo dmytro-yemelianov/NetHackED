@@ -3,6 +3,7 @@
 //! middle of the command; here the question waits in
 //! [`PendingQuestion::Wish`], and the answer goes on from there.
 
+use crate::artifact::{ONAME_KNOW_ARTI, ONAME_WISH};
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::{ActionAst, Reply};
@@ -10,7 +11,7 @@ use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_i18n::Messages;
 use nethacked_types::{Buc, Direction, ItemClass};
 
-use super::{wand::Selection, wand_legacy};
+use super::wand::Selection;
 use crate::events::GameEvent;
 use crate::mon_types::MmFlags;
 use crate::question::{PendingQuestion, WishGiver, WishQuestion};
@@ -32,22 +33,24 @@ impl SimulationWorld {
 
     /// One turn of `makewish`'s loop, with the line the player typed.
     /// `wizard` is C's debug mode, where a wish has no limits: the replay of
-    /// a trace has it and the game never does. Not modelled: the livelog and
-    /// the history of wishes (`livelog_printf`, `wish_history_add`, M8).
+    /// a trace has it and the game never does. Not modelled: the livelog
+    /// (`livelog_printf`, M8).
     // C: zap.c makewish
     pub fn wish_for(&mut self, line: &str, wizard: bool) -> Vec<GameEvent> {
         let mut events = Vec::new();
-        let Some(PendingQuestion::Wish(WishQuestion { tries, giver, .. })) = self.pending else {
+        let Some(PendingQuestion::Wish(WishQuestion { tries, .. })) = self.pending else {
             return events;
         };
         let locale = self.locale;
         if mungspaces(line.bytes()).eq_ignore_ascii_case(b"help") {
-            for line in Messages::wish_help(MAXWISHTRY - tries, self.conducts.wishless, locale) {
+            for line in Messages::wish_help(MAXWISHTRY - tries, self.conducts.wishless(), locale) {
                 say(&mut events, &line);
             }
             return events; // the question stays, and this was no try
         }
-        self.pending = None;
+        let Some(PendingQuestion::Wish(WishQuestion { giver, .. })) = self.pending.take() else {
+            return events;
+        };
         let mut wished = self.readobjnam(Some(line), wizard);
         if wished == Wished::NoMatch {
             say(&mut events, Messages::nothing_fits(locale));
@@ -58,6 +61,9 @@ impl SimulationWorld {
             say(&mut events, Messages::enough_tries(locale));
             wished = self.readobjnam(None, wizard);
         }
+        if wizard && wished != Wished::Nothing {
+            self.wish_history_add(line);
+        }
         if let Wished::Object(otmp) = wished {
             self.grant_wish(otmp, &mut events);
         }
@@ -66,11 +72,11 @@ impl SimulationWorld {
     }
 
     /// The end of `makewish`: the wish counts, the hero holds the object if
-    /// she can, and the gods take notice. Not modelled: the origin of an
-    /// artifact (`artifact_origin`, M7).
+    /// she can, and the gods take notice.
     // C: zap.c makewish
     fn grant_wish(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
         nethacked_core::conducts::record_wish(&mut self.conducts);
+        self.artifact_origin(otmp, ONAME_WISH | ONAME_KNOW_ARTI, events);
         let deadly = !self.u_safe_from_fatal_corpse(otmp);
         if deadly {
             self.arena.items[otmp].obj.wishedfor = true;
@@ -86,7 +92,7 @@ impl SimulationWorld {
         };
         self.hold_another_object(otmp, Some(oops), None, events);
         let notice = self.rn1(100, 50);
-        self.divine_state.prayer_timeout += notice as u32;
+        self.gods.ublesscnt += notice;
     }
 
     /// C's `levl[u.ux][u.uy].typ < IRONBARS || >= ICE`: rock, water, lava,
@@ -102,28 +108,28 @@ impl SimulationWorld {
     fn wish_is_over(&mut self, giver: WishGiver, events: &mut Vec<GameEvent>) {
         match giver {
             WishGiver::Other => {}
+            WishGiver::Debug => return self.encumber_msg(events),
             WishGiver::Wand(wand) => {
                 self.zapnodir_learns(wand);
-                wand_legacy::turn_to_dust(self, wand, events);
+                self.finalize_wand_lifetime(Some(wand), events);
+            }
+            WishGiver::Engraving {
+                wand,
+                writing,
+                text,
+            } => {
+                if self.ending.game.is_some() {
+                    return; // C: done() does not come back
+                }
+                self.zapnodir_learns(wand);
+                let took = self.engrave_on(*writing, &text, events);
+                return self.command_time(took);
             }
             WishGiver::Lamp => self.makeknown(K::MAGIC_LAMP),
             WishGiver::Throne(at) => self.throne_may_vanish(at, events),
             WishGiver::VladsThrone(at) => self.throne_disintegrates(at, events),
         }
         self.scheduler.hero_act(NORMAL_SPEED);
-    }
-
-    /// The zap of a wand of wishing, its charge spent: a hero out of luck
-    /// gets no wish and learns nothing.
-    // C: zap.c zapnodir
-    pub(super) fn zap_wishing(&mut self, wand: ItemId, events: &mut Vec<GameEvent>) {
-        if self.player_luck + (self.rn2(5) as i32) < 0 {
-            say(events, Messages::unfortunately_nothing(self.locale));
-            wand_legacy::turn_to_dust(self, wand, events);
-            self.scheduler.hero_act(NORMAL_SPEED);
-            return;
-        }
-        self.makewish(WishGiver::Wand(wand), events);
     }
 
     /// The `wish` text action: zaps the hero's wand of wishing and answers the
@@ -139,7 +145,7 @@ impl SimulationWorld {
             index: index as u32,
             expected: None,
         };
-        let mut events = wand_legacy::zap(self, wand, Direction::None, 0);
+        let mut events = self.handle_zap(wand, Direction::None);
         if matches!(self.pending, Some(PendingQuestion::Wish(_))) {
             events.extend(self.answer_wish(Reply::Text(wish)));
         }

@@ -4,9 +4,7 @@
 
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::{props::intrinsic::FROMOUTSIDE, ItemKindId as K, Prop};
-use nethacked_sim::{
-    ActionAst, Buc, Coord, Direction, GameEvent, SimulationWorld, SpellKind, Tile,
-};
+use nethacked_sim::{ActionAst, Buc, Coord, Direction, GameEvent, SimulationWorld, Tile};
 use nethacked_types::Locale;
 
 #[path = "support/pack_hero.rs"]
@@ -85,8 +83,16 @@ fn zap_striking(w: &mut SimulationWorld, _: ActorId) -> Vec<String> {
 }
 
 fn cast(w: &mut SimulationWorld, _: ActorId) -> Vec<String> {
-    w.known_spells = vec![(SpellKind::MagicMissile, 20_000)];
+    w.spells.spl_book = vec![nethacked_sim::spell::Spell {
+        sp_id: nethacked_data::ItemKindId::SPE_MAGIC_MISSILE,
+        sp_lev: 2,
+        sp_know: 20_000,
+    }];
     (w.player_pw, w.player_max_pw) = (50, 50);
+    w.role_id = Some(nethacked_data::RoleId::Wizard); // whose spell it is
+    w.progress.attr_base[1] = 18; // A_INT
+    let you = w.player_id;
+    w.arena.actors[you].level = 14;
     let dir = Direction::East;
     act(
         w,
@@ -111,7 +117,8 @@ type Kill = fn(&mut SimulationWorld, ActorId) -> Vec<String>;
 
 fn told(said: &[String], want: &str) {
     let kills = |l: &&String| {
-        let named = l.contains("unicorn") && !l.contains("hits the gray unicorn");
+        let blow = l.contains("hits the gray unicorn") || l.ends_with("resists!");
+        let named = l.contains("unicorn") && !blow;
         named || l.contains("kill") || l.contains("slain") || l.contains("destroy")
     };
     let got: Vec<&String> = said.iter().filter(kills).collect();

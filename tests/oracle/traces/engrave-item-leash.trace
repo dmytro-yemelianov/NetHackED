@@ -1,0 +1,121 @@
+# scenario: engrave-item-leash
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 17
+# Dx: 15
+# Co: 18
+# In: 7
+# Wi: 9
+# Ch: 9
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: engrave-item-leash.lua
+# debug_flags: mongen=on hunger=off
+# seed: 1407881187
+# now: 1797163200
+# end-St: 17
+# end-Dx: 15
+# end-Co: 18
+# end-In: 7
+# end-Wi: 9
+# end-Ch: 9
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 8
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:98 98:100 99:97 100:99 148:149 149:148 159:160 160:159 161:162 162:161 166:171 167:172 168:167 169:166 170:169 171:170 172:168 173:178 174:189 175:186 176:190 177:183 178:187 179:197 180:179 181:188 182:176 183:200 184:174 185:194 186:180 187:175 188:185 189:198 190:182 191:199 192:177 194:191 195:184 196:181 197:195 198:196 199:173 200:192 201:205 202:210 203:211 204:201 205:206 206:204 207:208 208:207 209:203 210:209 211:202 297:305 298:317 299:313 300:297 301:321 302:303 303:300 304:311 305:319 306:316 308:314 309:320 310:312 311:301 312:308 313:318 314:304 315:306 316:298 317:299 318:315 319:310 320:302 321:309 323:342 324:353 325:327 326:325 327:337 328:360 329:347 330:363 331:340 332:333 333:351 334:346 335:336 336:334 337:335 338:350 339:343 340:348 341:332 342:361 343:344 344:355 345:357 346:330 347:328 348:354 349:338 350:349 351:329 352:339 353:326 354:352 355:359 357:345 358:324 359:323 360:331 361:341 362:358 363:362 366:404 367:385 368:377 369:387 370:373 371:402 372:370 373:382 374:405 375:396 376:394 377:398 378:379 379:375 381:376 382:393 383:367 384:386 385:389 386:397 387:403 388:374 389:399 390:391 391:369 392:381 393:366 394:406 395:392 396:371 397:378 398:400 399:388 400:368 401:372 402:401 403:384 404:395 405:390 406:383 410:436 411:424 412:417 413:412 414:410 415:432 416:433 417:423 418:422 419:428 420:426 421:430 422:413 423:416 424:431 425:411 426:425 427:415 428:418 429:414 430:420 431:437 432:427 433:435 435:429 436:421 437:419 457:445
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=17 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=45 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=41 uy0=6 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=7 wis=9 dex=15 con=18 cha=9 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[17,7,9,15,18,9] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 pack=[{"o_id":44,"otyp":236,"quan":1,"spe":0,"corpsenm":0,"owt":12,"known":1,"age":1,"invlet":97}]
+cmd key E
+ask What do you want to write with? [- or ?*]
+cmd yn a
+msg You write in the dust with a leash.
+ask What do you want to write in the dust here?
+cmd line Elbereth
+rng rn2(25)=21 @doengrave engrave.c:1223
+rng rn2(25)=15 @doengrave engrave.c:1223
+rng rn2(25)=19 @doengrave engrave.c:1223
+rng rn2(25)=11 @doengrave engrave.c:1223
+rng rn2(25)=14 @doengrave engrave.c:1223
+rng rn2(25)=17 @doengrave engrave.c:1223
+rng rn2(25)=16 @doengrave engrave.c:1223
+rng rn2(25)=10 @doengrave engrave.c:1223
+rng rn2(19)=2 @exercise attrib.c:509
+rng rn2(70)=34 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=13 @moveloop_core allmain.c:360
+sq 10 5 engr={"text":"Elbereth","type":1,"guardobjects":0,"nowipeout":0,"time":1}
+hero moves=2 track={"cnt":1,"pnt":1,"sq":[[10,5]]} pack=[{"o_id":44,"otyp":236,"quan":1,"spe":0,"corpsenm":0,"owt":12,"known":1,"dknown":1,"age":1,"invlet":97}]
+cmd key s
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=9 @moveloop_core allmain.c:360
+hero moves=3 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]}
+cmd key s
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=37 @moveloop_core allmain.c:360
+hero moves=4 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]}
+cmd key s
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=9 @moveloop_core allmain.c:360
+hero moves=5 track={"cnt":4,"pnt":4,"sq":[[10,5],[10,5],[10,5],[10,5]]}
+cmd key s
+rng rn2(70)=52 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=54 @moveloop_core allmain.c:360
+hero moves=6 track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key s
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=10 @moveloop_core allmain.c:360
+hero moves=7 track={"cnt":6,"pnt":6,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key s
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=0 @moveloop_core allmain.c:360
+rng rnd(3)=1 @moveloop_core allmain.c:361
+rng rn2(8)=2 @wipeout_text engrave.c:134
+rng rn2(4)=1 @wipeout_text engrave.c:135
+rng rn2(1)=0 @wipeout_text engrave.c:164
+sq 10 5 engr={"text":"El|ereth","type":1,"guardobjects":0,"nowipeout":0,"time":1}
+hero moves=8 track={"cnt":7,"pnt":7,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}

@@ -1,0 +1,2 @@
+--@include mgroom
+-- jump-spell: the jumping spell: legal, too far, no sight, onto herself (jump magic, is_valid_jump_pos)

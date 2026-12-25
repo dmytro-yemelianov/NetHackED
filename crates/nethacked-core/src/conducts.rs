@@ -1,26 +1,26 @@
 use nethacked_types::ConductTracker;
 
 pub fn record_kill(tracker: &mut ConductTracker) {
-    tracker.pacifist = false;
+    tracker.killer += 1;
 }
 
 pub fn record_eat_meat(tracker: &mut ConductTracker) {
-    tracker.vegan = false;
-    tracker.vegetarian = false;
+    tracker.unvegan += 1;
+    tracker.unvegetarian += 1;
 }
 
 pub fn record_read(tracker: &mut ConductTracker) {
-    tracker.illiterate = false;
+    tracker.literate += 1;
 }
 
 pub fn record_altar_action(tracker: &mut ConductTracker) {
-    tracker.atheist = false;
+    tracker.gnostic += 1;
 }
 
 pub fn record_wish(tracker: &mut ConductTracker) {
-    tracker.wishless = false;
+    tracker.wishes += 1;
 }
 
 pub fn record_polypile(tracker: &mut ConductTracker) {
-    tracker.polypileless = false;
+    tracker.polypiles += 1;
 }

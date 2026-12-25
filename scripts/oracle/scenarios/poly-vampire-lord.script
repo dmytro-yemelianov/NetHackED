@@ -1,0 +1,18 @@
+; poly-vampire-lord: a vampire lord shifts
+@turns
+@magic
+@want turn|transform
+@retry 20
+@runs 3
+yn-default n
+setup
+key #
+ext polyself
+line vampire leader
+probe
+log on
+key #
+ext monster
+repeat 3 key s
+log off
+probe

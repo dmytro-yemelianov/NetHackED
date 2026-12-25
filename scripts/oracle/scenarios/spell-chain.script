@@ -1,0 +1,21 @@
+; spell-chain: chain lightning at monsters, one resistant, one peaceful (cast_chain_lightning)
+@turns
+@magic
+@want lightning|shocks
+@role Wizard
+yn-default n
+setup
+set forget 1
+set spell chain_lightning 20000
+set level 30
+set int 25
+probe
+log on
+key Z
+pick a
+key s
+key Z
+pick a
+key s
+log off
+probe

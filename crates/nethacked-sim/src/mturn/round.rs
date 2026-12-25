@@ -12,6 +12,7 @@ use super::post::MON_FLOOR;
 use crate::events::GameEvent;
 use crate::mtravel::MON_MIGRATING;
 use crate::props::effects::dist2;
+use crate::turn_rest::TurnStage;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
@@ -44,7 +45,8 @@ impl SimulationWorld {
         mut somebody_can_move: bool,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        for mon in mons {
+        let mut mons = mons.into_iter();
+        while let Some(mon) = mons.next() {
             // end monster movement early if the hero is gone, or about to
             // leave the level
             if !self.hero_in_play() || self.carry.goto.utotype != 0 {
@@ -56,9 +58,20 @@ impl SimulationWorld {
                 r.somebody_can_move = somebody_can_move;
                 return somebody_can_move;
             }
+            if self.turn_asks() {
+                self.turn_stops(TurnStage::Monsters {
+                    left: mons.collect(),
+                    can_move: somebody_can_move,
+                });
+                return somebody_can_move;
+            }
         }
         if self.any_light_source() {
             self.vision.full_recalc = true; // in case a mon moved w/ a light source
+        }
+        // reset obj bypasses after last monster has moved
+        if self.zapping.bypasses {
+            self.clear_bypasses(events);
         }
         // remove dead monsters; a dead vault guard stays until his corridor
         // is gone
@@ -115,6 +128,10 @@ impl SimulationWorld {
         if self.vision.full_recalc {
             self.vision_recalc(); // vision!
             self.newsym_monsters_in_view(); // before the Planes' clouds move
+        }
+        // reset obj bypasses before next monster moves
+        if self.zapping.bypasses {
+            self.clear_bypasses(events);
         }
         if self.minliquid(mon, true, events) || self.puts_on_gear(mon, events) {
             return;

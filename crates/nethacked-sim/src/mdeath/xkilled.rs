@@ -2,8 +2,7 @@
 
 use nethacked_arena::{ActorId, ActorRecord, ItemId, ItemLocation};
 use nethacked_core::mines::clamp_luck;
-use nethacked_core::peace::{adjalign, alignlim, A_NONE};
-use nethacked_core::religion::clamp_favor;
+use nethacked_core::peace::{alignlim, A_NONE};
 use nethacked_core::QuestProgress;
 use nethacked_data::items::ITEM_BIG;
 use nethacked_data::monsters::MonsterSound;
@@ -122,11 +121,10 @@ impl SimulationWorld {
         wasinside: bool,
         events: &mut Vec<GameEvent>,
     ) {
-        // not modelled: the heavy iron ball (M7)
         let Some(obj) = self.attack.thrownobj.filter(|_| wasinside) else {
             return;
         };
-        if self.arena.items[obj].class != ItemClass::Potion {
+        if self.arena.items[obj].class != ItemClass::Potion && self.worn.uball != Some(obj) {
             self.mpickobj(mon, obj, events);
             self.attack.thrownobj = None; // let throwing code know
         }
@@ -302,13 +300,13 @@ impl SimulationWorld {
         } else if sound(MonsterSound::Nemesis) {
             // Real good!
             if !self.quest_state.killed_leader {
-                self.adjalign_by(lim / 4, lim);
+                self.adjalign_with(lim / 4, lim);
             }
         } else if mon.name.eq_ignore_ascii_case(quest.guardian_name)
             || sound(MonsterSound::Guardian)
         {
-            self.adjalign_by(-(lim / 8), lim);
-            self.divine_state.favor = clamp_favor(self.divine_state.favor - 1); // u.ugangr++
+            self.adjalign_with(-(lim / 8), lim);
+            self.gods.ugangr += 1;
             self.change_luck(-4);
             let line = match self.hallucination() {
                 false => Messages::bad_idea(true, self.locale),
@@ -317,16 +315,16 @@ impl SimulationWorld {
             say(events, line);
         } else if is_priest(mdat, mon) {
             let coaligned = mon.alignment == self.hero_alignment();
-            self.adjalign_by(if coaligned { -2 } else { 2 }, lim);
+            self.adjalign_with(if coaligned { -2 } else { 2 }, lim);
             if coaligned {
                 self.divine_protection = 0; // cancel divine protection
             }
             let moloch = mon.name.to_ascii_lowercase().contains("moloch");
             if mdat.is_some_and(|m| m.maligntyp == A_NONE) || moloch {
-                self.adjalign_by(lim / 4, lim); // BIG bonus
+                self.adjalign_with(lim / 4, lim); // BIG bonus
             }
         } else if mon.is_tame {
-            self.adjalign_by(-15, lim); // bad!!
+            self.adjalign_with(-15, lim); // bad!!
             let how = self.hearing();
             let line = match self.hallucination() {
                 false => Messages::distant_thunder(how, self.locale),
@@ -337,28 +335,23 @@ impl SimulationWorld {
             }
             // not modelled: the livelog of a murdered pet
         } else if mon.is_peaceful {
-            self.adjalign_by(-5, lim);
+            self.adjalign_with(-5, lim);
         }
         // malign was already adjusted for u.ualign.type and randomization
-        self.adjalign_by(mon.malign, lim);
+        self.adjalign_with(mon.malign, lim);
     }
 
     /// C `xkilled` for the hero's own quest leader.
     // C: part of xkilled (mon.c)
     fn killed_the_leader(&mut self, lim: i32, events: &mut Vec<GameEvent>) {
-        self.adjalign_by(-(self.alignment_record + lim / 2), lim);
-        self.divine_state.favor = clamp_favor(self.divine_state.favor - 7); // u.ugangr += 7
+        self.adjalign_with(-(self.alignment_record + lim / 2), lim);
+        self.gods.ugangr += 7;
         self.player_luck = clamp_luck(self.player_luck - 20);
         self.quest_state.killed_leader = true; // C leaddead, in m_detach
         let probably = self.quest_state.progress == QuestProgress::Completed;
         say(events, Messages::bad_idea(probably, self.locale));
         // not modelled: context.mon_moving, the hero kills in her own move
         self.anger_quest_guardians(events);
-    }
-
-    /// C `adjalign(n)` with the turn's limit.
-    fn adjalign_by(&mut self, n: i32, lim: i32) {
-        self.alignment_record = adjalign(self.alignment_record, n, lim);
     }
 }
 

@@ -5,6 +5,7 @@
 mod context;
 mod door;
 mod force;
+mod magic;
 mod pick;
 mod work;
 

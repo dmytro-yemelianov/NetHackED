@@ -1,0 +1,20 @@
+; marker-blind: blind
+@turns
+@magic
+@want blank|write|blind|see
+@role Wizard
+yn-default n
+setup
+identify
+key #
+ext wizintrinsic
+pickrow blinded
+probe
+log on
+key a
+yn a
+yn b
+line identify
+repeat 2 key s
+log off
+probe

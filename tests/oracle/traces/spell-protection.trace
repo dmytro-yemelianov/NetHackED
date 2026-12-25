@@ -1,0 +1,137 @@
+# scenario: spell-protection
+# role: Wizard
+# race: human
+# gender: female
+# align: neutral
+# St: 10
+# Dx: 17
+# Co: 11
+# In: 25
+# Wi: 7
+# Ch: 12
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 30
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: spell-protection.lua
+# debug_flags: mongen=on hunger=off
+# seed: 1165989427
+# now: 1797163200
+# end-St: 10
+# end-Dx: 17
+# end-Co: 11
+# end-In: 25
+# end-Wi: 7
+# end-Ch: 12
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 489
+# end-pwmax: 500
+# end-xl: 30
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 10
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:99 98:97 99:98 146:147 147:146 159:161 160:162 161:159 162:160 166:172 167:171 168:169 169:167 171:168 172:166 173:191 174:185 175:187 176:197 177:182 178:194 179:199 180:188 181:184 182:181 183:198 184:175 185:176 186:180 187:200 188:193 189:190 190:192 191:183 192:196 193:189 194:174 195:179 196:178 197:195 198:177 199:186 200:173 201:204 202:206 203:210 204:211 205:207 206:208 207:201 208:202 209:203 210:209 211:205 297:305 298:311 299:303 300:315 301:308 302:310 303:320 304:318 305:316 306:319 307:298 308:321 309:297 310:301 311:306 312:309 313:304 314:300 315:317 316:312 317:307 318:299 319:302 320:313 321:314 323:350 324:352 325:341 326:349 327:324 328:339 329:325 330:337 331:335 332:343 333:342 335:336 336:356 337:347 338:323 339:360 340:328 341:338 342:359 343:326 344:363 345:353 346:327 347:331 348:330 349:355 350:351 351:332 352:340 353:354 354:344 355:361 356:357 357:346 358:362 359:345 360:333 361:348 362:358 363:329 366:389 367:368 368:403 369:397 370:367 371:387 372:374 373:401 374:398 375:372 376:369 377:404 378:373 379:395 380:391 381:370 382:371 384:405 385:406 386:380 387:386 388:399 389:388 390:385 391:390 392:400 393:382 394:393 395:375 396:379 397:381 398:396 399:378 400:376 401:366 402:377 403:384 404:402 405:392 406:394 410:427 411:420 412:433 413:418 414:429 415:412 417:414 418:426 419:411 420:434 421:428 422:425 423:424 424:413 425:437 426:436 427:410 428:430 429:421 430:431 431:422 432:415 433:417 434:432 436:419 437:423 446:443 457:445
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=30 str=10 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=71 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=343 umonster=343 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=343 race=260 gold=0 ux0=55 uy0=3 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=12 ublessed=0 multi=0 mon_moving=0 int=25 wis=7 dex=17 con=11 cha=12 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[] track={"cnt":0,"pnt":0,"sq":[]} spells=[[403,1,20000]] skills=[[1,1,4,0],[2,1,3,0],[3,1,3,0],[5,1,2,0],[10,1,3,0],[11,1,2,0],[15,2,4,20],[16,1,3,0],[17,1,2,0],[18,1,2,0],[21,1,3,0],[23,1,4,0],[24,1,2,0],[28,2,4,20],[29,1,3,0],[30,1,4,0],[31,2,3,20],[32,1,3,0],[33,1,4,0],[34,1,4,0],[35,1,2,0],[37,1,2,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[10,25,7,17,11,12] uhpinc=[12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] ueninc=[6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 pack=[]
+cmd key Z
+menu     Name                 Level Category     Fail Retention  turns
+menu protection             1   clerical       0%      100%  20000
+ask Choose which spell to cast
+cmd pick a
+rng rnd(100)=79 @spelleffects_check spell.c:1372
+rng rn2(19)=13 @exercise attrib.c:509
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg The air around you begins to shimmer with a golden haze.
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(91)=3 @moveloop_core allmain.c:360
+hero moves=2 ident=73 ac=5 uen=495 track={"cnt":1,"pnt":1,"sq":[[10,5]]} spells=[[403,1,19999]] skills=[[1,1,4,0],[2,1,3,0],[3,1,3,0],[5,1,2,0],[10,1,3,0],[11,1,2,0],[15,2,4,20],[16,1,3,0],[17,1,2,0],[18,1,2,0],[21,1,3,0],[23,1,4,0],[24,1,2,0],[28,2,4,20],[29,1,3,0],[30,1,4,0],[31,2,3,20],[32,1,3,1],[33,1,4,0],[34,1,4,0],[35,1,2,0],[37,1,2,0]] uspellprot=5 usptime=9 uspmtime=10
+cmd key s
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(91)=81 @moveloop_core allmain.c:360
+rng rn2(31)=5 @moveloop_core allmain.c:415
+hero moves=3 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]} spells=[[403,1,19998]] usptime=8
+cmd key Z
+menu     Name                 Level Category     Fail Retention  turns
+menu protection             1   clerical       0%  76%-100%  19998
+ask Choose which spell to cast
+cmd pick a
+rng rnd(100)=90 @spelleffects_check spell.c:1372
+rng rn2(19)=8 @exercise attrib.c:509
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg The golden haze around you becomes more dense.
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(3)=1 @regen_pw allmain.c:615
+rng rn2(91)=5 @moveloop_core allmain.c:360
+hero moves=4 ident=75 ac=1 uen=492 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]} spells=[[403,1,19997]] skills=[[1,1,4,0],[2,1,3,0],[3,1,3,0],[5,1,2,0],[10,1,3,0],[11,1,2,0],[15,2,4,20],[16,1,3,0],[17,1,2,0],[18,1,2,0],[21,1,3,0],[23,1,4,0],[24,1,2,0],[28,2,4,20],[29,1,3,0],[30,1,4,0],[31,2,3,20],[32,1,3,2],[33,1,4,0],[34,1,4,0],[35,1,2,0],[37,1,2,0]] uspellprot=9 usptime=7
+cmd key s
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(91)=7 @moveloop_core allmain.c:360
+hero moves=5 track={"cnt":4,"pnt":4,"sq":[[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19996]] usptime=6
+cmd key Z
+menu     Name                 Level Category     Fail Retention  turns
+menu protection             1   clerical       0%  76%-100%  19996
+ask Choose which spell to cast
+cmd pick a
+rng rnd(100)=24 @spelleffects_check spell.c:1372
+rng rn2(19)=17 @exercise attrib.c:509
+rng rnd(2)=2 @next_ident mkobj.c:521
+msg The golden haze around you becomes more dense.
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(91)=23 @moveloop_core allmain.c:360
+hero moves=6 ident=77 ac=-2 uen=487 track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19995]] skills=[[1,1,4,0],[2,1,3,0],[3,1,3,0],[5,1,2,0],[10,1,3,0],[11,1,2,0],[15,2,4,20],[16,1,3,0],[17,1,2,0],[18,1,2,0],[21,1,3,0],[23,1,4,0],[24,1,2,0],[28,2,4,20],[29,1,3,0],[30,1,4,0],[31,2,3,20],[32,1,3,3],[33,1,4,0],[34,1,4,0],[35,1,2,0],[37,1,2,0]] uspellprot=12 usptime=5
+cmd key s
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(91)=30 @moveloop_core allmain.c:360
+hero moves=7 track={"cnt":6,"pnt":6,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19994]] usptime=4
+cmd key s
+rng rn2(70)=62 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(3)=1 @regen_pw allmain.c:615
+rng rn2(91)=74 @moveloop_core allmain.c:360
+hero moves=8 uen=489 track={"cnt":7,"pnt":7,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19993]] usptime=3
+cmd key s
+rng rn2(70)=27 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(91)=35 @moveloop_core allmain.c:360
+hero moves=9 track={"cnt":8,"pnt":8,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19992]] usptime=2
+cmd key s
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(19)=1 @exercise attrib.c:509
+rng rn2(91)=59 @moveloop_core allmain.c:360
+hero moves=10 track={"cnt":9,"pnt":9,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} spells=[[403,1,19991]] usptime=1

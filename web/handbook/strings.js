@@ -1,6 +1,8 @@
 // The page's own words. Everything about the game itself comes from data/words.json.
 
-export const UI = {
+import { CALC } from './strings-calc.js';
+
+const WORDS = {
   en: {
     title: 'NetHackED handbook',
     spoiler: 'Spoiler: this page tells what the game leaves you to find out.',
@@ -224,3 +226,5 @@ export const UI = {
     },
   },
 };
+
+export const UI = { en: { ...WORDS.en, ...CALC.en }, uk: { ...WORDS.uk, ...CALC.uk } };

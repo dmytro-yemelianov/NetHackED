@@ -1,0 +1,23 @@
+; field-tries-scales: five bad answers in dragon scales: she merges
+@turns
+@magic
+@want enough
+yn-default n
+setup
+identify
+key W
+yn a
+key P
+yn b
+yn l
+probe
+log on
+key l
+line Medusa
+line grue
+line Medusa
+line snark
+line Oracle
+repeat 3 key s
+log off
+probe

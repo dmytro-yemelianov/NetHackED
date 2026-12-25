@@ -1,0 +1,2 @@
+--@include mgroom
+-- pray-stunned: praying while stunned (fix_worst_trouble)

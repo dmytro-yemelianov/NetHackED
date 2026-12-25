@@ -1,0 +1,21 @@
+; pray-lowhp-small: low hit points with a small maximum: it grows (TROUBLE_HIT rnd)
+@turns
+@magic
+@want much better
+@nowizard
+@endgame
+@retry 60
+@runs 2
+yn-default n
+setup
+set blesscnt 0
+set record 10
+set luck 10
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

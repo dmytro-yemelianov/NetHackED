@@ -1,0 +1,17 @@
+; poly-control-rolename: controlled polymorph, typed valkyrie (polyself)
+@turns
+@magic
+@want new|feel
+yn-default n
+setup
+identify
+key P
+yn a
+yn l
+probe
+log on
+key l
+line valkyrie
+repeat 3 key s
+log off
+probe

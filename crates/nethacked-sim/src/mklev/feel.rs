@@ -7,6 +7,7 @@ use nethacked_data::{map_glyph, ItemKindId as K};
 use nethacked_dungeon::{LastSeen, SeenGround};
 use nethacked_types::{Coord, ItemDefinition, Tile};
 
+use crate::engrave::place::engr_can_be_felt;
 use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
@@ -14,9 +15,8 @@ impl SimulationWorld {
     /// C `feel_location(x, y)`: the hero remembers what she feels at `at`: with
     /// her hands on the floor what lies there, from the air only the walls,
     /// doors and boulders.
-    // not modelled: show_glyph (M8); a floor or corridor remembered dark (`waslit`, M8); the marks a
-    // hero feels in an engraving (`erevealed`) and the ball and chain
-    // (`bc_felt`) (M7)
+    // not modelled: show_glyph (M8); a floor or corridor remembered dark (`waslit`, M8); that dust
+    // she cannot feel stays out of her map; the ball and chain (`bc_felt`) (M8)
     // C: display.c feel_location
     pub fn feel_location(&mut self, at: Coord, _events: &mut Vec<GameEvent>) {
         // she does not find the same unseen monster again each turn
@@ -30,6 +30,9 @@ impl SimulationWorld {
         }
         self.set_seenv(self.hero_coord(), at);
         if self.can_reach_floor(false) {
+            if self.engr_at(at).is_some_and(engr_can_be_felt) {
+                self.engraving_revealed(at);
+            }
             self.map_location(at);
         } else if tile.is_obstructed() || tile.is_closed_door() {
             self.map_background(at);
@@ -40,6 +43,13 @@ impl SimulationWorld {
             self.map_background(at);
         } else {
             self.feels_no_boulder(at, &tile);
+        }
+    }
+
+    /// C `ep->erevealed = 1`.
+    fn engraving_revealed(&mut self, at: Coord) {
+        if let Some(ep) = self.level.engravings.get_mut(&at) {
+            ep.erevealed = true;
         }
     }
 
@@ -122,7 +132,7 @@ impl SimulationWorld {
     /// is no memory: the frontends draw it (`shown_region`).
     // C: display.c _map_location
     // C: region.c show_region
-    fn map_location(&mut self, at: Coord) {
+    pub(crate) fn map_location(&mut self, at: Coord) {
         let tile = self.level.get_tile(at);
         // C covers_objects
         let covered = (tile.is_pool() && !self.plight.uinwater) || tile.is_lava();

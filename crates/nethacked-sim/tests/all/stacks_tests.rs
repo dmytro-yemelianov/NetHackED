@@ -641,16 +641,27 @@ fn gold_that_cannot_be_held_falls() {
 fn dipped_water_stacks_with_holy_water() {
     let mut w = hero();
     let dipped = carry(&mut w, K::POT_WATER, 1);
-    let into_water = nethacked_types::WaterType::Holy;
-    let item_index = index(&w, dipped);
+    let source = water_potion(&mut w, Buc::Blessed);
+    let (item_index, potion) = (index(&w, dipped), index(&w, source));
     w.step_player_action(ActionAst::Dip {
-        item_index,
-        into_water: Some(into_water),
+        item_index: Some(item_index),
+        potion: Some(potion),
     });
+    assert!(!w.arena.items.contains_key(source));
+    act(&mut w, ActionAst::Answer(nethacked_core::Reply::Quit)); // "Call a clear potion:"
     let holy = floor(&mut w, K::POT_WATER, 1, HERE);
     w.arena.items[holy].buc = Buc::Blessed;
     w.arena.items[holy].obj = w.arena.items[dipped].obj.clone();
     act(&mut w, ActionAst::PickUp);
     assert_eq!(pack(&w).len(), 1);
     assert_eq!(pack(&w)[0].1, 2);
+}
+
+/// A carried potion of water, `buc`, to dip into.
+fn water_potion(w: &mut SimulationWorld, buc: nethacked_types::Buc) -> ItemId {
+    w.arena.spawn_item(nethacked_data::create_item_record(
+        nethacked_data::ItemKindId::POT_WATER,
+        nethacked_arena::ItemLocation::CarriedBy(w.player_id),
+        buc,
+    ))
 }

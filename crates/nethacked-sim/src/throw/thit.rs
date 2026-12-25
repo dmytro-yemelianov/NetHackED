@@ -11,6 +11,7 @@ use crate::actions::equipment::resolve_item_def;
 use crate::events::GameEvent;
 use crate::makemon::STRAT_WAITMASK;
 use crate::mon_types::DogFood;
+use crate::potion::POTHIT_HERO_THROW;
 use crate::uhitm::Hmon;
 use crate::weapon::{ammo_and_launcher, is_ammo, is_missile, is_weptool, Target, WeaponObj};
 use crate::world::{say, SimulationWorld};
@@ -32,9 +33,8 @@ impl SimulationWorld {
     /// `obj` flies at `mon`: to-hit, then the hit or the miss; the engulfer
     /// the hero is inside is hit for sure. Returns whether the object is
     /// gone. Not modelled: the quest leader catching the quest artifact
-    /// (M7); the heavy iron ball and a boulder (`hmon_hitmon_misc_obj`, M7); eggs, cream pies
-    /// and venom (`hmon_hitmon_misc_obj` on a non-weapon: objects, M7); a potion's
-    /// `potionhit` (M7); `passive_obj` (U-20); `cutworm` (U-08).
+    /// (M7); eggs, cream pies and venom (`hmon_hitmon_misc_obj` on a non-weapon:
+    /// objects, M7); `passive_obj` (U-20); `cutworm` (U-08).
     // C: dothrow.c thitmonst
     pub(crate) fn thitmonst(
         &mut self,
@@ -46,17 +46,16 @@ impl SimulationWorld {
         let Some(defender) = self.arena.actors.get(mon).cloned() else {
             return false;
         };
+        // not modelled: HMON_APPLIED (use_pole, M7)
         let Some(wobj) = self.weapon_obj(obj) else {
             return false;
         };
-        // not modelled: HMON_APPLIED (use_pole, M7)
         let target = self.weapon_target(&defender);
-        let guaranteed_hit = self.engulfing_u(mon);
         let mut tmp = self.thitmonst_tmp(mon, &defender, &wobj, &target);
         if self.is_gift_to_unicorn(&defender, &wobj) {
             return self.unicorn_catches((mon, &defender), &wobj, shot, events);
         }
-        let dex = self.acurr(Attr::Dex);
+        let (dex, guaranteed_hit) = (self.acurr(Attr::Dex), self.engulfing_u(mon));
         let dieroll = self.rnd(20) as i32;
         let weaponlike = matches!(wobj.class, ItemClass::Weapon | ItemClass::Gem)
             || is_weptool(wobj.class, wobj.skill);
@@ -64,9 +63,8 @@ impl SimulationWorld {
             tmp += self.thrown_weapon_hit(&wobj, shot, &target);
             if tmp >= dieroll {
                 let wasthrown = shot.thrown.is_some();
-                let chopper = wobj.skill.is_some_and(|(s, _)| s == Skill::Axe);
                 self.hmon_thrown(mon, &wobj, &target, shot, events);
-                self.cut_thrown_worm(mon, shot.bhitpos, chopper, events); // dothrow.c:2207
+                self.cut_thrown_worm(mon, shot.bhitpos, &wobj, events); // dothrow.c:2207
                 self.exercise(Attr::Dex, true, events);
                 if wasthrown && shot.thrown.is_none() {
                     return true;
@@ -87,9 +85,11 @@ impl SimulationWorld {
             self.arena.destroy_item(obj);
             return true;
         } else if wobj.class == ItemClass::Potion && (guaranteed_hit || dex > self.rnd(25) as i32) {
-            // not modelled: potionhit (M7); the potion is used up
-            self.arena.destroy_item(obj);
+            self.potionhit(mon, obj, POTHIT_HERO_THROW, events);
             return true;
+        } else if matches!(wobj.otyp, Some(K::HEAVY_IRON_BALL | K::BOULDER)) {
+            let hit = tmp >= dieroll;
+            return self.thrown_heavy((mon, &wobj), (&defender, &target), hit, shot, events);
         } else {
             return self.thrown_treat(mon, &wobj, &defender, guaranteed_hit, shot, events);
         }
@@ -218,7 +218,7 @@ impl SimulationWorld {
             .actors
             .get(self.player_id)
             .map_or(1, |p| p.level as i32);
-        let mut tmp = -1 + self.player_luck + self.find_mac(mon) + self.progress.uhitinc + level;
+        let mut tmp = -1 + self.luck() + self.find_mac(mon) + self.progress.uhitinc + level;
         let dex = self.acurr(Attr::Dex);
         tmp += match dex {
             ..4 => -3,
@@ -265,7 +265,7 @@ impl SimulationWorld {
                     tmp += u.spe - u.erosion;
                     tmp += self.weapon_hit_bonus(Some(u));
                     let bow = u.skill == Some((Skill::Bow, false));
-                    if self.hero_race == RaceId::Elf && bow && self.hero.polymorph.is_none() {
+                    if self.hero_race == RaceId::Elf && bow && !self.hero.upolyd() {
                         tmp += 1;
                         if u.otyp == Some(K::ELVEN_BOW) {
                             tmp += 1;
@@ -316,8 +316,8 @@ impl SimulationWorld {
         let weaponlike = matches!(obj.class, ItemClass::Weapon | ItemClass::Gem)
             || is_weptool(obj.class, obj.skill);
         match obj.otyp {
-            // not modelled: the hero's own ball, `uball` (M7)
-            Some(K::HEAVY_IRON_BALL) => tmp += 2,
+            Some(K::HEAVY_IRON_BALL) if self.worn.uball != Some(obj.id) => tmp += 2,
+            Some(K::HEAVY_IRON_BALL) => {}
             Some(K::BOULDER) => tmp += 6,
             _ if weaponlike => tmp += self.hitval(obj, target),
             _ => {}
@@ -404,9 +404,10 @@ impl SimulationWorld {
         &mut self,
         mon: ActorId,
         at: Coord,
-        chopper: bool,
+        wobj: &WeaponObj,
         events: &mut Vec<GameEvent>,
     ) {
+        let chopper = wobj.skill.is_some_and(|(s, _)| s == Skill::Axe);
         let Some(m) = self.arena.actors.get(mon).filter(|m| !m.is_dead) else {
             return;
         };
@@ -419,7 +420,7 @@ impl SimulationWorld {
     /// damage, C's hit line (`hit(mshot_xname(obj), mon, exclam(dmg))`),
     /// then the kill or the waking.
     // C: uhitm.c hmon_hitmon_msg_hit
-    fn hmon_thrown(
+    pub(super) fn hmon_thrown(
         &mut self,
         mon: ActorId,
         wobj: &WeaponObj,

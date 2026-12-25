@@ -1,0 +1,23 @@
+; pray-shrine-all: on her own shrine with several troubles: fix all and a pat (pleased action 5)
+@turns
+@magic
+@want much better
+@nowizard
+@endgame
+@retry 80
+@runs 4
+yn-default n
+setup
+set blesscnt 0
+set record 20
+set luck 13
+set confused 100
+set luck 10
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

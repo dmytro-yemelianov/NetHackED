@@ -107,7 +107,7 @@ vitals 322 born=3 died=0 flags=0
 cmd key l
 ask Really step into that hole?
 cmd yn y
-rng rn2(5)=1 @dotrap trap.c:3038
+rng rn2(5)=1 @dotrap trap.c:3041
 msg There's a gaping hole under you!
 rng rn2(1)=0 @place_lregion mkmaze.c:396
 rng rn2(1)=0 @place_lregion mkmaze.c:397

@@ -1,0 +1,2 @@
+--@include mgroom
+-- spell-self-fireball: an unskilled fireball at herself by the direction . (zapyourself)

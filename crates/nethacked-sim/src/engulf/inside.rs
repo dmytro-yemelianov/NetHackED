@@ -88,11 +88,13 @@ impl SimulationWorld {
     /// unless it digests the food at once.
     // C: do.c dropz
     pub(crate) fn dropz_inside(&mut self, mon: ActorId, obj: ItemId, events: &mut Vec<GameEvent>) {
+        if self.worn.uball == Some(obj) {
+            return; // mon doesn't pick up ball
+        }
         // moving shop item into engulfer's inventory treated as theft
         if self.is_unpaid(obj) {
             self.stolen_value(obj, self.hero_coord(), true, false, events);
         }
-        // not modelled: uball, which the engulfer does not take (M7)
         if !self.engulfer_digests_food(mon, obj, events) {
             self.mpickobj(mon, obj, events);
         }

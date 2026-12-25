@@ -8,7 +8,7 @@ use nethacked_sim::carry_over::{migr, MigratingObj};
 use nethacked_sim::mon_types::MmFlags;
 use nethacked_sim::sight::UTrapType;
 use nethacked_sim::{Buc, GameEvent, ObjectTimerKind, ObjectTimerTarget, SimulationWorld};
-use nethacked_types::{BranchId, Coord, Direction, PolymorphForm, Tile, TrapType};
+use nethacked_types::{BranchId, Coord, Direction, Tile, TrapType};
 
 #[path = "support/bill.rs"]
 #[allow(dead_code)]
@@ -99,10 +99,7 @@ fn the_m_prefix_does_not_push() {
     let (mut w, boulder) = pusher();
     assert!(has(&go(&mut w), "There is a boulder in your way."));
     assert_eq!(w.hero_coord(), there(0, 0));
-    let hero = w.player_id;
-    for item in w.arena.items_carried_by(hero) {
-        w.arena.items.remove(item);
-    }
+    empty_pack(&mut w);
     assert!(has(
         &go(&mut w),
         "You squeeze yourself against the boulder."
@@ -121,14 +118,15 @@ fn a_floating_hero_has_no_leverage() {
     assert_eq!(floor_of(&w, boulder), Some(there(1, 0)));
 }
 
+fn empty_pack(w: &mut SimulationWorld) {
+    for item in w.arena.items_carried_by(w.player_id) {
+        w.arena.items.remove(item);
+    }
+}
+
 /// The hero in the form of `m`.
 fn becomes(w: &mut SimulationWorld, m: M) {
-    w.hero.polymorph = Some(PolymorphForm {
-        monster_id: usize::from(m.0),
-        hp: 50,
-        max_hp: 50,
-        duration: 500,
-    });
+    w.hero.set_form(usize::from(m.0), 50, 500);
 }
 
 // C: hack.c cannot_push; moverock_core, verysmall
@@ -151,6 +149,7 @@ fn a_giant_steps_over_and_a_tiny_one_squeezes() {
     ));
 
     let (mut w, _) = pusher();
+    empty_pack(&mut w); // a newt can carry little
     becomes(&mut w, M::NEWT);
     let said = east(&mut w);
     assert!(has(&said, "You're too small to push that boulder."));

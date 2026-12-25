@@ -1,0 +1,15 @@
+; engrave-dagger-over: engraving over dust
+@turns
+@magic
+@want wipe out|add|engrave
+yn-default n
+setup
+identify
+probe
+log on
+key E
+yn a
+line Elbereth
+repeat 20 key s
+log off
+probe

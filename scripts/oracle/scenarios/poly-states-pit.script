@@ -1,0 +1,16 @@
+; poly-states-pit: in a pit, then a flyer
+@turns
+@magic
+@want pit|turn
+yn-default n
+setup
+probe
+log on
+key l
+key s
+key #
+ext polyself
+line raven
+repeat 2 key s
+log off
+probe

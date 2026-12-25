@@ -1,0 +1,13 @@
+; poly-trap: a polymorph trap: a random form or a new body
+@turns
+@magic
+@want feel|turn|new
+@runs 6
+yn-default n
+setup
+probe
+log on
+key l
+repeat 3 key s
+log off
+probe

@@ -6,7 +6,7 @@
 //! (mcastu.c castmu). The draws are C's, from a tape.
 
 use nethacked_arena::{ActorId, ActorSex, Epri, ItemLocation};
-use nethacked_core::peace::A_NONE;
+use nethacked_core::{peace::A_NONE, HungerState};
 use nethacked_data::{create_monster_record, ItemKindId, MonsterSpeciesId, RoleId};
 use nethacked_types::{Attack, AttackType, Buc, Coord, DamageType, Locale, Tile};
 
@@ -45,7 +45,7 @@ fn world() -> SimulationWorld {
     w.setworn(None, crate::ALL_WORN);
     w.set_dressing(None);
     w.set_uwep(None);
-    w.hero.polymorph = None;
+    w.hero.end_form();
     w.role_id = Some(RoleId::Valkyrie);
     let at = w.arena.actors[pid].coord;
     for dx in 0..6 {
@@ -179,7 +179,7 @@ fn famine_shrivels_abuses_con_and_starves_unless_fainted() {
     assert_eq!((effect.damage, exe(&w, Attr::Con)), (4, -1));
     assert_eq!(w.player_nutrition, 900 - 47);
     // Fainted: no more hunger.
-    w.moveloop.fainted = true;
+    w.uhs = HungerState::Fainted;
     w.attach_tape(tape("rng rn2(2)=0 @exercise attrib.c:509"));
     hit(&mut w, m, DamageType::Famine);
     assert_eq!((w.tape_left(), w.player_nutrition), (0, 853));
@@ -452,29 +452,23 @@ fn rec_breath(w: &SimulationWorld, id: ActorId) -> Attack {
 /// species, whatever the pack calls it.
 #[test]
 fn a_cockatrice_formed_hero_is_petrifying_by_species_not_by_name() {
-    use nethacked_types::PolymorphForm;
     let mut w = world();
-    let form = |id: MonsterSpeciesId| PolymorphForm {
-        monster_id: usize::from(id.0),
-        hp: 30,
-        max_hp: 30,
-        duration: 100,
-    };
-    w.hero.polymorph = Some(form(MonsterSpeciesId::COCKATRICE));
+    let form = |id: MonsterSpeciesId| usize::from(id.0);
+    w.hero.set_form(form(MonsterSpeciesId::COCKATRICE), 30, 100);
     for d in &mut std::sync::Arc::make_mut(&mut w.ruleset).monsters {
         if d.id == Some(MonsterSpeciesId::COCKATRICE) {
             d.name = "basilisk".into();
         }
     }
     assert!(w.hero_touch_petrifies());
-    w.hero.polymorph = Some(form(MonsterSpeciesId::GOBLIN));
+    w.hero.set_form(form(MonsterSpeciesId::GOBLIN), 30, 100);
     for d in &mut std::sync::Arc::make_mut(&mut w.ruleset).monsters {
         if d.id == Some(MonsterSpeciesId::GOBLIN) {
             d.name = "cockatrice".into();
         }
     }
     assert!(!w.hero_touch_petrifies());
-    w.hero.polymorph = None;
+    w.hero.end_form();
     assert!(!w.hero_touch_petrifies());
 }
 

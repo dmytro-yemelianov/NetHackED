@@ -6,19 +6,18 @@
 #![allow(clippy::result_large_err)]
 
 use nethacked_core::engraving::EngravingMedium;
-use nethacked_core::magic::SpellKind;
 use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_i18n::Messages;
 use nethacked_sim::{ActionAst, GoldUse, SimulationWorld};
 use nethacked_types::{Coord, Direction, ItemClass, Tile};
 
+use crate::actions::{corpse_here, suggests};
 use crate::command::{
-    ask_direction, inventory_letter, refuse, Answer, Command, MenuMode, Plan, Prompt, PromptKind,
-    Reply,
+    ask_direction, refuse, Answer, Command, MenuMode, Plan, Prompt, PromptKind, Reply,
 };
 use crate::filters::{self, is_worn, otyp, worn_stuff};
 use crate::getobj::{ask_item, carried, carried_ids, Answers, Fit, ItemPick, ItemQuery};
-use crate::menus::{line, MenuAsk};
+use crate::menus::{heading, line, MenuAsk};
 use crate::session::AgentSession;
 
 mod enhance;
@@ -80,8 +79,8 @@ impl AgentSession {
             }),
             Command::Close => toward(w, "close", "", answers, |c, _| ActionAst::CloseDoor(c)),
             Command::Untrap => toward(w, "untrap", "", answers, |c, _| ActionAst::Untrap(c)),
-            Command::Pray => pray(w, answers),
-            Command::Cast => cast(w, answers),
+            Command::Pray | Command::Cast | Command::Jump => magic_arm(w, cmd, answers),
+            Command::Turn | Command::KnownSpells => magic_arm(w, cmd, answers),
             Command::Ride => ride(w, answers),
             cmd => self.m3_arm(cmd, answers),
         }
@@ -217,41 +216,54 @@ impl AgentSession {
         }
     }
 
-    // C: pray.c dosacrifice (floor corpses are not offered)
+    // not modelled: with an offering in the pack too, C asks of the corpse at her feet first
+    // (`floorfood`); here she picks from the pack (M8)
+    // C: pray.c dosacrifice
     fn offer(&self, answers: &mut Answers) -> Arm {
         let w = self.world();
         let altar = matches!(w.level.get_tile(hero(w)), Tile::Altar { .. });
         if !altar {
             return Err(refuse(Messages::not_on_altar(w.locale)));
         }
+        if corpse_here(w) && !suggests(w, &filters::OFFER) {
+            return Ok(Plan::Act(ActionAst::OfferHere));
+        }
         let index = self.pick("offer", &filters::OFFER, answers)?;
         Ok(Plan::Act(ActionAst::Sacrifice(index)))
     }
 
-    // C: engrave.c doengrave. Every stylus writes in the dust: the medium of
-    // the item (doengrave_sfx_item) is not ported.
+    /// The text is asked before the command, by what is known of the stylus.
+    // C: engrave.c doengrave
     fn engrave(&self, answers: &mut Answers) -> Arm {
-        let loc = self.world().locale;
         self.load_allows()?;
-        ask_item(self, "engrave", &filters::STYLUS, answers)?;
+        let stylus = match ask_item(self, "engrave", &filters::STYLUS, answers)? {
+            ItemPick::Hands => None,
+            ItemPick::Index(index) | ItemPick::Count(index, _) => Some(index),
+            // not modelled: coins, which are no object of the pack here (M8)
+            ItemPick::Purse(_) => return Err(refuse("")),
+        };
         let text = match answers.take() {
             None => {
+                let w = self.world();
+                let otmp = stylus.and_then(|i| carried_ids(w).get(i).copied());
                 return Err(Reply::Ask(Prompt {
                     id: "getlin:engrave".into(),
-                    text: Messages::write_in_dust(loc).into(),
+                    text: w.engrave_prompt(otmp),
                     kind: PromptKind::Text,
-                }))
+                }));
             }
-            // C mungspaces
-            Some(Answer::Text(text)) => text.split_whitespace().collect::<Vec<_>>().join(" "),
+            Some(Answer::Text(text)) => text.clone(),
+            // C goes on with no text: a wand has spent its charge
             Some(Answer::Cancel) => String::new(),
             Some(_) => return Err(refuse("")),
         };
-        if text.is_empty() {
-            return Err(refuse(Messages::never_mind(loc)));
-        }
-        let medium = EngravingMedium::Dust;
-        Ok(Plan::Act(ActionAst::Engrave { text, medium }))
+        Ok(Plan::Act(match stylus {
+            Some(item_index) => ActionAst::EngraveWith { item_index, text },
+            None => {
+                let medium = EngravingMedium::Dust;
+                ActionAst::Engrave { text, medium }
+            }
+        }))
     }
 }
 
@@ -291,11 +303,28 @@ fn at_self(w: &SimulationWorld, cmd: &str, dir: Direction) -> Option<Reply> {
     let loc = w.locale;
     let level = matches!(dir, Direction::None | Direction::Up | Direction::Down);
     match cmd {
-        // C: dokick.c dokick; cmd.c rhack
-        "fight" | "kick" if level => Some(refuse("")),
+        // C: cmd.c rhack
+        "fight" if level => {
+            let vertical = matches!(dir, Direction::Up | Direction::Down);
+            Some(refuse(Messages::fight_prefix_needs_move(vertical, loc)))
+        }
+        // C: dokick.c dokick
+        "kick" if level => Some(refuse("")),
         // C: lock.c doclose
         "close" if level => Some(refuse(Messages::you_are_in_the_way(loc))),
         _ => None,
+    }
+}
+
+/// Prayer and casting ask here; the engine asks the rest.
+// C: cmd.c extcmdlist (`pray`, `cast`, `jump`, `turn`, `showspells`)
+fn magic_arm(w: &SimulationWorld, cmd: Command, answers: &mut Answers) -> Arm {
+    match cmd {
+        Command::Pray => pray(w, answers),
+        Command::Cast => cast(w, answers),
+        Command::Jump => Ok(Plan::Act(ActionAst::Jump)),
+        Command::Turn => Ok(Plan::Act(ActionAst::TurnUndead)),
+        _ => Ok(Plan::Act(ActionAst::KnownSpells)),
     }
 }
 
@@ -314,47 +343,33 @@ fn pray(w: &SimulationWorld, answers: &mut Answers) -> Arm {
     }
 }
 
-// C: spell.c docast -> getspell, spelleffects -> getdir. Every spell the core
-// knows is IMMEDIATE or RAY in C, so each asks a direction.
+// C: spell.c docast -> getspell; the engine asks where the spell goes
 fn cast(w: &SimulationWorld, answers: &mut Answers) -> Arm {
     let loc = w.locale;
-    if w.known_spells.is_empty() {
+    if w.spells.spl_book.is_empty() {
         return Err(refuse(Messages::no_spells_known(loc)));
     }
-    let picked = spell_menu(w, answers)?;
-    let Some(spell_index) = picked else {
-        return Err(refuse(""));
-    };
-    match ask_direction("cast", loc, answers)? {
-        Some(dir) => Ok(Plan::Act(ActionAst::Cast { spell_index, dir })),
-        // C releases the energy toward the last direction; the core cannot.
-        None => Err(refuse("")),
+    if let Some(why) = w.casting_refused() {
+        return Err(refuse(Messages::caster_line(why, loc)));
     }
+    let picked = spell_menu(w, answers)?;
+    picked
+        .map(|spell| Plan::Act(ActionAst::CastAsk(spell)))
+        .ok_or_else(|| refuse(""))
 }
 
 /// C `spell.c dospellmenu(SPELLMENU_CAST)`: one line per known spell.
 fn spell_menu(w: &SimulationWorld, answers: &mut Answers) -> Result<Option<usize>, Reply> {
-    let rows = w.known_spells.iter().enumerate().map(|(i, (kind, _))| {
-        let text = Messages::spell_name(spell_name(*kind), w.locale);
-        (Some(i), line(text, inventory_letter(i)))
-    });
+    let mut rows = vec![(None, heading(Messages::spell_menu_heading(w.locale)))];
+    let spells = w.spell_rows().into_iter().enumerate();
+    rows.extend(spells.map(|(i, row)| (Some(i), line(row.text, row.letter))));
     let ask = MenuAsk {
         id: "cast",
         title: Messages::choose_spell(w.locale).into(),
         how: MenuMode::One,
     };
-    let picked = ask.select(rows.collect(), answers)?.unwrap_or_default();
+    let picked = ask.select(rows, answers)?.unwrap_or_default();
     Ok(picked.first().map(|(spell, _)| *spell))
-}
-
-/// The C spell a core spell kind stands for.
-fn spell_name(kind: SpellKind) -> &'static str {
-    match kind {
-        SpellKind::ForceBolt => "force bolt",
-        SpellKind::MagicMissile => "magic missile",
-        SpellKind::CureLightWounds => "healing",
-        SpellKind::ExtraHealing => "extra healing",
-    }
 }
 
 // C: steed.c doride

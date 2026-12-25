@@ -49,7 +49,7 @@ impl SimulationWorld {
     // C: do_wear.c Blindf_on
     pub(crate) fn blindf_on(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) {
         let already_blind = self.blind();
-        self.remove_worn_item(otmp, events);
+        self.remove_worn_item(otmp, false, events);
         self.setworn(Some(otmp), WornMask::W_TOOL);
         self.on_msg(otmp, events);
         let loc = self.locale;
@@ -58,7 +58,8 @@ impl SimulationWorld {
             changed = true;
             // C flags.verbose holds
             say(events, Messages::blindf_on_sight(0, loc));
-            // not modelled: Punished's set_bc (M7)
+            // set ball&chain variables before the hero goes blind
+            self.set_bc(false);
         } else if already_blind && !self.blind() {
             changed = true;
             // not modelled: u.uroleplay.blind, "For the first time in your
@@ -92,7 +93,7 @@ impl SimulationWorld {
             if !was_blind {
                 changed = true;
                 say(events, Messages::blindf_off_sight(1, loc));
-                // not modelled: Punished's set_bc (M7)
+                self.set_bc(false);
             } else if self.otyp(otmp) != Some(K::LENSES) {
                 say(events, Messages::blindf_off_sight(0, loc));
             }

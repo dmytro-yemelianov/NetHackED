@@ -347,13 +347,13 @@ fn bumping_a_wall_does_not_tick_prayer_timeout() {
     assert!(p.x > 0, "seed 12 player position must have x > 0");
     let west = Coord::new(p.x - 1, p.y).unwrap();
     sim.level.set_tile(west, Tile::VWALL);
-    sim.divine_state.prayer_timeout = 100;
+    sim.gods.ublesscnt = 100;
     let turn = sim.scheduler.turn;
     for _ in 0..10 {
         sim.step_player_action(ActionAst::Move(Direction::West));
     }
     assert_eq!(sim.scheduler.turn, turn, "wall bump should take no time");
-    assert_eq!(sim.divine_state.prayer_timeout, 100);
+    assert_eq!(sim.gods.ublesscnt, 100);
 }
 
 #[test]

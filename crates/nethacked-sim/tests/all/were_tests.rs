@@ -14,7 +14,7 @@ use nethacked_sim::oracle::{
     self, load_mhitm_table, replay_mhitm, CallArgs, CallOutcome, CallRet, Draw, TraceEvent,
 };
 use nethacked_sim::{Buc, Coord, SimulationWorld};
-use nethacked_types::{Attack, AttackType, DamageType, PolymorphForm};
+use nethacked_types::{Attack, AttackType, DamageType};
 
 #[path = "support/gear.rs"]
 mod gear;
@@ -573,12 +573,7 @@ fn smells(w: &mut SimulationWorld, pm: M) -> Vec<String> {
 
 /// The hero takes the form of `pm`.
 fn polymorph(w: &mut SimulationWorld, pm: M) {
-    w.hero.polymorph = Some(PolymorphForm {
-        monster_id: usize::from(pm.0),
-        hp: 10,
-        max_hp: 10,
-        duration: 100,
-    });
+    w.hero.set_form(usize::from(pm.0), 10, 100);
 }
 
 // C: mon.c usmellmon

@@ -1,0 +1,16 @@
+; offer-fake-low: sacrifice: the plastic imitation on a low altar (offer_too_soon)
+@turns
+@magic
+@want urge to return|thunderclap|mistake
+@nowizard
+@endgame
+yn-default n
+setup
+probe
+log on
+key #
+ext offer
+yn a
+repeat 2 key s
+log off
+probe

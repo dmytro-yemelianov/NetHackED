@@ -1,0 +1,16 @@
+; offer-high-other: sacrifice: a corpse on another high altar (desecrate_altar)
+@turns
+@magic
+@want desecrate
+@nowizard
+@endgame
+yn-default n
+setup
+probe
+log on
+key #
+ext offer
+yn y
+repeat 2 key s
+log off
+probe

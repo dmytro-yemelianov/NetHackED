@@ -9,7 +9,7 @@ use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::{ac::ArmorSlot, ActionAst};
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId};
 use nethacked_sim::{Buc, Direction, GameEvent, SimulationWorld};
-use nethacked_types::{ItemDefinition, PolymorphForm};
+use nethacked_types::ItemDefinition;
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
 #[allow(dead_code)]
@@ -76,12 +76,10 @@ fn complete(sim: &mut SimulationWorld) {
 fn set_polymorphed(world: &mut SimulationWorld, form: (i32, i32), base: (i32, i32)) {
     world.hero.base_hp = base.0;
     world.hero.base_max_hp = base.1;
-    world.hero.polymorph = Some(PolymorphForm {
-        monster_id: usize::from(MonsterSpeciesId::GOBLIN.0),
-        hp: form.0,
-        max_hp: form.1,
-        duration: 100,
-    });
+    world
+        .hero
+        .set_form(usize::from(MonsterSpeciesId::GOBLIN.0), form.1, 100);
+    world.hero.mh = form.0;
     let pid = world.player_id;
     let actor = world.arena.actors.get_mut(pid).unwrap();
     actor.hp = form.0 as u32;

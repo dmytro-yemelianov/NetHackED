@@ -1,0 +1,27 @@
+; pray-lowhp-poly: the form low on hit points (TROUBLE_HIT while Upolyd)
+@turns
+@magic
+@want much better|finish your prayer
+@nowizard
+@endgame
+@runs 3
+@retry 30
+yn-default n
+setup
+set blesscnt 0
+set luck 10
+set record 10
+key #
+ext polyself
+line hill giant
+key P
+yn a
+set mh 2
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

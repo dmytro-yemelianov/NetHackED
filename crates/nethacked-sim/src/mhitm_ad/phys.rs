@@ -158,7 +158,7 @@ impl SimulationWorld {
             return;
         }
         self.phys_weapon_wounds(magr, otmp, &obj, mhm, events);
-        self.phys_weapon_poisons(magr, mattk, (otmp, &obj), events);
+        self.phys_weapon_poisons(magr, mattk, otmp, events);
     }
 
     /// C mhitm_ad_phys: a poisoned weapon (`was_poisoned`) poisons the hero
@@ -168,11 +168,10 @@ impl SimulationWorld {
         &mut self,
         magr: ActorId,
         mattk: &Attack,
-        (otmp, obj): (ItemId, &WeaponObj),
+        otmp: ItemId,
         events: &mut Vec<GameEvent>,
     ) {
-        let grimtooth = obj.artifact.as_deref() == Some("ART_GRIMTOOTH"); // permapoisoned
-        let was_poisoned = self.arena.items[otmp].poisoned || grimtooth;
+        let was_poisoned = self.arena.items[otmp].poisoned || self.permapoisoned(otmp);
         if !was_poisoned || self.attack.mhitu_dieroll > 5 {
             return;
         }
@@ -217,7 +216,7 @@ impl SimulationWorld {
             tmp = (tmp + 1) / 2;
         }
         // u.mh is 0 for a hero in her own form
-        let upolyd = self.hero.polymorph.is_some();
+        let upolyd = self.hero.upolyd();
         let umh = if upolyd {
             self.arena.actors[self.player_id].hp as i32
         } else {
@@ -314,8 +313,7 @@ impl SimulationWorld {
         if mhm.damage != 0 {
             self.rustm(mdef, mwep, events);
         }
-        let poisoned =
-            self.arena.items[mwep].poisoned || obj.artifact.as_deref() == Some("ART_GRIMTOOTH");
+        let poisoned = self.arena.items[mwep].poisoned || self.permapoisoned(mwep);
         if poisoned && self.rn2(4) == 0 {
             self.mhitm_really_poison(magr, mattk, mdef, mhm, events);
         }

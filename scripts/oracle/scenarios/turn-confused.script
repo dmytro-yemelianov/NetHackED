@@ -1,0 +1,16 @@
+; turn-confused: turning undead: confused: the voice falters
+@turns
+@magic
+@want falters
+@role Priest
+yn-default n
+setup
+set level 14
+set confused 100
+probe
+log on
+key #
+ext turn
+repeat 4 key s
+log off
+probe

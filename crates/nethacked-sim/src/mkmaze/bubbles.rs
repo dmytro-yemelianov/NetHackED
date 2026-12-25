@@ -46,9 +46,7 @@ impl SimulationWorld {
     /// C `movebubbles()`: every bubble or cloud of the level moves, with what it holds. Every
     /// second time it walks the list the other way, or all that changes owners when bubbles
     /// overlap would end up in the last one.
-    // not modelled: a punished hero's ball and chain, `unplacebc_and_covet_placebc` and
-    // `lift_covet_and_placebc` (M7)
-    // C: mkmaze.c movebubbles
+    // C: mkmaze.c movebubbles; ball.c unplacebc_and_covet_placebc, lift_covet_and_placebc
     pub(crate) fn movebubbles(&mut self, events: &mut Vec<GameEvent>) {
         self.set_wportal();
         self.vision_blank();
@@ -58,6 +56,7 @@ impl SimulationWorld {
         let mut held: Vec<Vec<Container>> = Vec::new();
         held.resize_with(n, Vec::new);
         if self.is_waterlevel() {
+            self.unplacebc(events); // keep them separate from bubble objects
             for i in order(self.water.up) {
                 held[i] = self.empty_bubble(i);
             }

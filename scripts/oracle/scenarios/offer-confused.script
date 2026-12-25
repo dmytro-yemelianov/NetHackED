@@ -1,0 +1,16 @@
+; offer-confused: sacrifice: too impaired
+@turns
+@magic
+@want too impaired
+@nowizard
+@endgame
+yn-default n
+setup
+set confused 100
+probe
+log on
+key #
+ext offer
+key s
+log off
+probe

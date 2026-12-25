@@ -27,12 +27,31 @@ pub enum WornPhrase {
     Quiver(u8),
     /// Worn armor, amulet or eyewear: "(being worn)".
     BeingWorn,
+    /// A dragon's own scales: (embedded in your skin).
+    Embedded,
     /// Armor being taken off (`doffing`): "(being doffed)".
     BeingDoffed,
     /// Armor being put on (`donning`): "(being donned)".
     BeingDonned,
     /// A worn ring: "(on left hand)", "(on right hand)".
     OnHand { left: bool },
+}
+
+/// What of her punishment an object is: `doname` tells it (objnam.c:1543).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Bound {
+    Ball,
+    Chain,
+}
+
+/// " (chained to you)", " (attached to you)".
+pub(super) fn bound_words(bound: Bound, locale: Locale) -> &'static str {
+    match (locale, bound) {
+        (Locale::En, Bound::Ball) => " (chained to you)",
+        (Locale::En, Bound::Chain) => " (attached to you)",
+        (Locale::Uk, Bound::Ball) => " (прикуто до вас)",
+        (Locale::Uk, Bound::Chain) => " (закріплено на вас)",
+    }
 }
 
 fn worn_phrase_en(w: WornPhrase, quan: u32) -> String {
@@ -71,6 +90,10 @@ fn worn_phrase_en(w: WornPhrase, quan: u32) -> String {
 fn worn_phrase_uk_en(w: WornPhrase, locale: Locale) -> &'static str {
     match w {
         WornPhrase::BeingWorn => Messages::being_worn(locale),
+        WornPhrase::Embedded => match locale {
+            Locale::En => " (embedded in your skin)",
+            Locale::Uk => " (вросло у вашу шкіру)",
+        },
         WornPhrase::BeingDoffed => Messages::being_doffed(locale),
         WornPhrase::BeingDonned => Messages::being_donned(locale),
         WornPhrase::OnHand { left } => Messages::on_hand(left, locale),

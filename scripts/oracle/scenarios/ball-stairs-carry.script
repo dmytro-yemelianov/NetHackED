@@ -1,0 +1,26 @@
+; ball-stairs-carry: she goes down the stairs with her ball in hand
+@turns
+@magic
+@want level begin dnum=0 dlevel=2
+yn-default n
+key ^V
+line 2
+setup
+stash
+key ^V
+line 1
+setup
+identify
+probe
+log on
+key r
+yn a
+key ,
+pick? a
+key >
+key s
+key s
+key l
+key l
+log off
+probe

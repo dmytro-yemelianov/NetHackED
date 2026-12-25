@@ -1,0 +1,15 @@
+; wand-break-refuse-nohands: a dog cannot break a wand
+@turns
+@magic
+@want hands|tools
+yn-default n
+setup
+key #
+ext polyself
+line little dog
+probe
+log on
+key a
+key s
+log off
+probe

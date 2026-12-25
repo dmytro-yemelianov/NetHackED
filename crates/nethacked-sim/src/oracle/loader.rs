@@ -11,6 +11,7 @@ use nethacked_dungeon::region::NhRegion;
 use nethacked_types::{Alignment, Locale};
 use serde_json::Value;
 
+use super::hero_state::{apply_steed, bind_ball};
 use super::isaac64::{splitmix, Isaac64};
 use super::risings::{risings, start_revive_timers, Rising};
 use super::state::{Fields, StateLine};
@@ -28,6 +29,8 @@ pub struct Loader {
     pub(super) sq: HashMap<(usize, usize), Fields>,
     pub(super) mons: HashMap<u32, Fields>,
     pub(super) hero: Fields,
+    /// `u.ualignbase` of the `level endgame` line, which `align` must not undo.
+    pub(super) alignbase: Option<[nethacked_types::Alignment; 2]>,
     /// A level block is being read: its new monsters are spawned in the end,
     /// last line first, because the block lists `fmon` head first.
     pub(super) block: bool,
@@ -123,13 +126,14 @@ pub(super) fn bare_world(t: &Trace) -> SimulationWorld {
     w.worn = Default::default();
     // what the new game's first level was made with
     (w.births, w.ending.died) = Default::default();
-    w.extinct.clear();
+    (w.extinct, w.known_eggs) = Default::default();
     w.arena.artifact_history.clear();
     w.level = nethacked_dungeon::level::DungeonLevel::new_solid(nethacked_types::Tile::Stone);
     w.lastinvnr = 51; // u_init.c:1375; the new game's pack took letters
     if let Some(now) = t.header.get("now").and_then(|n| n.parse().ok()) {
         // the kit's clock: C's ubirthday, which the engine takes from its seed
         w.seed = now;
+        w.clock = crate::calendar::Clock::starting(now as i64); // the kit's zone is UTC
     }
     if t.header.contains_key("hp") {
         super::hero_from_header(&mut w, t);
@@ -161,6 +165,7 @@ impl Loader {
             sq: HashMap::new(),
             mons: HashMap::new(),
             hero: Fields::new(),
+            alignbase: None,
             block: false,
             fresh: Vec::new(),
             off: HashMap::new(),
@@ -235,8 +240,16 @@ impl Loader {
             super::attack_fields::floor_in_fobj_order(&mut self.world, &floor);
             start_revive_timers(&mut self.world, &self.risings);
         }
-        for (id, fields) in std::mem::take(&mut self.fresh).into_iter().rev() {
+        let fresh = std::mem::take(&mut self.fresh);
+        for (id, fields) in fresh.into_iter().rev() {
             self.spawn_mon(id, &fields);
+        }
+        bind_ball(&mut self.world);
+        // the hero's line names her steed, which only now is in the world
+        if let Some(steed) = self.hero.get("usteed").and_then(Value::as_i64) {
+            if self.world.hero.mount.is_none() && !apply_steed(&mut self.world, steed) {
+                self.skip("hero", "usteed (no such monster)");
+            }
         }
         self.set_residents();
     }

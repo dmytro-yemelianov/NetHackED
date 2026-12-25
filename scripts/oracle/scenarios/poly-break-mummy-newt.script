@@ -1,0 +1,16 @@
+; poly-break-mummy-newt: a mummy wrapping on a newt
+@turns
+@magic
+@want turn into
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key #
+ext polyself
+line newt
+repeat 2 key s
+log off
+probe

@@ -9,15 +9,18 @@ use nethacked_types::Coord;
 use serde::{Deserialize, Serialize};
 
 use super::{PendingQuestion, QuestionKind, QuestionView};
+use crate::engrave::Doengrave;
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
 
 /// What gave the hero a wish: where C's `makewish` returns to.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum WishGiver {
     /// Nothing is left to do.
     #[default]
     Other,
+    /// The debug mode's command (wizcmds.c `wiz_wish`): it takes no time.
+    Debug,
     /// A zapped wand (zap.c `zapnodir`, `dozap`): it is learned, and dust if
     /// this was its last charge.
     Wand(ItemId),
@@ -27,6 +30,13 @@ pub enum WishGiver {
     Throne(Coord),
     /// Vlad's throne (sit.c `special_throne_effect`): its power is spent.
     VladsThrone(Coord),
+    /// A wand she engraves with (engrave.c `doengrave_sfx_item_WAN`): it is
+    /// learned, and she goes on to write `text`.
+    Engraving {
+        wand: ItemId,
+        writing: Box<Doengrave>,
+        text: String,
+    },
 }
 
 /// zap.c `makewish`: the tries so far (`tries` of MAXWISHTRY), and what
@@ -52,8 +62,7 @@ impl WishQuestion {
 }
 
 impl SimulationWorld {
-    /// Not modelled: `resume_wish`, for a terminal that is gone, and the menu
-    /// of earlier wishes (debug mode).
+    /// Not modelled: `resume_wish`, for a terminal that is gone.
     // C: zap.c makewish
     pub(crate) fn ask_wish(&mut self, tries: u8, giver: WishGiver) {
         self.pending = Some(PendingQuestion::Wish(WishQuestion {
@@ -63,12 +72,29 @@ impl SimulationWorld {
         }));
     }
 
+    /// Whether the wand of `writing` left a wish to answer: then the rest of
+    /// the engraving waits with it.
+    // C: part of engrave.c doengrave_sfx_item_WAN
+    pub(crate) fn wish_waits_with(&mut self, writing: &Doengrave, text: &str) -> bool {
+        let Some(PendingQuestion::Wish(q)) = &mut self.pending else {
+            return false;
+        };
+        if let WishGiver::Wand(wand) = q.giver {
+            q.giver = WishGiver::Engraving {
+                wand,
+                writing: Box::new(writing.clone()),
+                text: text.into(),
+            };
+        }
+        true
+    }
+
     /// The answer to the wish's question: Escape is an empty line, which is a
     /// wish for anything. An answer of another kind asks again.
     pub(crate) fn answer_wish(&mut self, reply: Reply) -> Vec<GameEvent> {
         match reply {
-            Reply::Text(line) => self.wish_for(&line, false),
-            Reply::Quit => self.wish_for("", false),
+            Reply::Text(line) => self.wish_for(&line, self.wizard()),
+            Reply::Quit => self.wish_for("", self.wizard()),
             Reply::Yes | Reply::No | Reply::Picks(_) | Reply::Position(_) => {
                 let mut events = Vec::new();
                 if let Some(view) = self.pending_question() {

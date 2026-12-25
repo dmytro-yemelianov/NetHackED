@@ -1,0 +1,20 @@
+; field-eat-wielded: the meal she wields changes her: it is used up, not dropped
+@want turn into a newt.*must drop the corpse
+@turns
+@magic
+yn-default n
+setup
+identify
+key P
+yn a
+yn l
+key w
+yn b
+probe
+log on
+key e
+yn b
+line newt
+repeat 3 key s
+log off
+probe

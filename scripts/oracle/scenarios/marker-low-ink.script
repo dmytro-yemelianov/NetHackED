@@ -1,0 +1,17 @@
+; marker-low-ink: writing genocide (dowrite)
+@turns
+@magic
+@want dries|ink|marker
+@role Wizard
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn b
+line genocide
+repeat 2 key s
+log off
+probe

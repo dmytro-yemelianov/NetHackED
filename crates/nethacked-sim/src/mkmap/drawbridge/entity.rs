@@ -199,7 +199,7 @@ impl SimulationWorld {
     pub(super) fn e_jumps(&mut self, e: &Entity) -> bool {
         let (stuck, confused, stunned) = if self.is_u(e) {
             let fumbling = self.h_or_e(Prop::Fumbling);
-            let stunned = self.hero.afflictions.transient.stunned > 0;
+            let stunned = self.stunned();
             (self.unaware() || fumbling, self.confusion(), stunned)
         } else {
             let m = &self.arena.actors[e.emon];

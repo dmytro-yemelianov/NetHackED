@@ -39,7 +39,7 @@ struct McpApp {
 
 /// The thread that owns the game, as `SessionActor` of `graphql.rs` does.
 /// `dev` is the caller's, read before the thread starts.
-fn spawn_session(seed: u64, dev: bool) -> Result<mpsc::Sender<Job>, String> {
+fn spawn_session(seed: u64, dev: bool, live: bool) -> Result<mpsc::Sender<Job>, String> {
     let (tx, rx) = mpsc::channel::<Job>();
     let (ready_tx, ready_rx) = mpsc::channel::<Result<(), String>>();
     std::thread::Builder::new()
@@ -53,6 +53,9 @@ fn spawn_session(seed: u64, dev: bool) -> Result<mpsc::Sender<Job>, String> {
                 }
             };
             session.set_dev(dev);
+            if live {
+                session.start_host_clock();
+            }
             let _ = ready_tx.send(Ok(()));
             while let Ok(job) = rx.recv() {
                 let line = job.line.as_deref().map_err(|_| ());
@@ -74,9 +77,18 @@ pub fn create_router(
     token: Option<String>,
     bind: &str,
 ) -> Result<Router, String> {
+    router((seed, dev, false), token, bind)
+}
+
+/// [`create_router`]; `live` starts the session at the host's time.
+fn router(
+    (seed, dev, live): (u64, bool, bool),
+    token: Option<String>,
+    bind: &str,
+) -> Result<Router, String> {
     let bound_host = bind.rsplit_once(':').map_or(bind, |(host, _)| host);
     let app = McpApp {
-        session: spawn_session(seed, dev)?,
+        session: spawn_session(seed, dev, live)?,
         token: token.map(Arc::from),
         bound_host: Arc::from(bound_host),
     };
@@ -96,7 +108,7 @@ pub fn run_http_server(
     token: Option<String>,
 ) -> Result<(), String> {
     let addrs = check_bind(bind, token.as_deref())?;
-    let app = create_router(seed, dev, token, bind)?;
+    let app = router((seed, dev, true), token, bind)?;
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()

@@ -28,7 +28,7 @@ const EAST: Coord = Coord::new_unchecked(HERO.0 + 1, HERO.1);
 const TWO_EAST: Coord = Coord::new_unchecked(HERO.0 + 2, HERO.1);
 
 /// The traces of wave 2 that agree to their end.
-const WHOLE: [&str; 9] = [
+const WHOLE: [&str; 10] = [
     "box-kick",
     "fall-kick",
     "box-loot",
@@ -38,23 +38,22 @@ const WHOLE: [&str; 9] = [
     "fall-throw",
     "fall-unpaid",
     "lock-wand-opening",
+    "lock-wand-locking",
 ];
 
-const ZAP: &str = "M7: weffects and zap_dig, the hero's own zap";
-const LOCKS: &str = "M7: doorlock of the wands of opening and locking";
+const ZAP: &str = "M7b: zap_dig, the hero's own zap";
 const STATUE: &str = "M7: break_statue";
 const CAMERA: &str = "M7: use_camera";
 
 /// The other traces: exactly the commands that agree, a word of what ends the
 /// replay there, and who owns it.
 #[rustfmt::skip]
-const STOPS: [(&str, usize, &str, &str); 7] = [
-    ("dig-shop-wall", 1, "exercise attrib.c:509", ZAP),
+const STOPS: [(&str, usize, &str, &str); 6] = [
+    ("dig-shop-wall", 1, "at zap_dig dig.c:1622", ZAP),
     ("dig-statue", 0, "fracture_rock zap.c:5561", STATUE),
-    ("dig-wand", 0, "exercise attrib.c:509", ZAP),
-    ("dig-wand-pit", 1, "exercise attrib.c:509", ZAP),
-    ("dig-zap-pit", 1, "exercise attrib.c:509", ZAP),
-    ("lock-wand-locking", 2, "exercise attrib.c:509", LOCKS),
+    ("dig-wand", 0, "at zap_dig dig.c:1622", ZAP),
+    ("dig-wand-pit", 1, "at zap_dig dig.c:1622", ZAP),
+    ("dig-zap-pit", 1, "at zap_dig dig.c:1622", ZAP),
     ("unt-camera", 0, "C made 2 draws", CAMERA),
 ];
 

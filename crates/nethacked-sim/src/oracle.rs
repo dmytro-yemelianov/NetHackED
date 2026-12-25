@@ -14,6 +14,7 @@ mod calls;
 mod compare;
 mod endgame;
 mod hero;
+mod hero_magic;
 mod hero_state;
 pub mod isaac64;
 mod level;

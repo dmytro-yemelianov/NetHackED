@@ -72,6 +72,15 @@ impl SimulationWorld {
         objnam::yname2(&view, self.whose(id), self.locale)
     }
 
+    /// `Yname2(glob)` of `shrink_glob`, which is told of one partly eaten.
+    // C: part of mkobj.c shrink_glob
+    pub(crate) fn glob_yname2(&mut self, id: ItemId) -> String {
+        let mut view = self.cxname_view(id);
+        view.partly_eaten_hack = view.eaten;
+        let view = self.owned_view(view, id);
+        objnam::yname2(&view, self.whose(id), self.locale)
+    }
+
     /// C `ysimple_name(obj)`: "your potion".
     // C: objnam.c ysimple_name
     pub fn ysimple_name(&mut self, id: ItemId) -> String {

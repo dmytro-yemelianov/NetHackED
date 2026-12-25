@@ -39,7 +39,7 @@ const REPLAYS: [(&str, usize, Option<&str>, &str); 20] = [
     ("trap-teleport-hero", 7, None, ""),
     ("trap-level-teleport-hero", 4, None, ""),
     ("tele-vault-mon", 10, None, ""),
-    ("tele-wand-mon", 0, Some("C: rn2([19])=1 at exercise"), "M7: weffects, the wands of the hero"),
+    ("tele-wand-mon", 4, None, ""),
     ("tele-whistle", 0, Some("C made 3 draws"), "M7: apply.c use_magic_whistle"),
     ("trap-teleport-mon", 10, None, ""),
     ("trap-level-teleport-mon", 10, None, ""),
@@ -268,6 +268,22 @@ fn she_cannot_teleport_at_will_yet() {
     let lines = act(&mut w, ActionAst::Teleport);
     assert_eq!(lines, ["You are not able to teleport at will."]);
     assert_eq!((w.scheduler.turn, w.hero_coord()), (turn, here));
+}
+
+// C: teleport.c dotele: with no teleportitis she is told what she knows of
+// the spell of teleport away
+#[test]
+fn she_is_told_she_cannot_cast_a_forgotten_teleport() {
+    let mut w = hero();
+    let lines = act(&mut w, ActionAst::Teleport);
+    assert_eq!(lines, ["You don't know that spell."]);
+    w.spells.spl_book.push(nethacked_sim::spell::Spell {
+        sp_id: K::SPE_TELEPORT_AWAY,
+        sp_lev: 6,
+        sp_know: 0,
+    });
+    let lines = act(&mut w, ActionAst::Teleport);
+    assert_eq!(lines, ["You can't cast that spell."]);
 }
 
 // C: mkobj.c mkcorpstat at <0,0>, teleport.c rloco

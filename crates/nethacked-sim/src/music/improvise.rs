@@ -38,7 +38,7 @@ impl SimulationWorld {
             return false;
         };
         let transient = &self.hero.afflictions.transient;
-        let do_spec = transient.stunned == 0 && transient.confused == 0;
+        let do_spec = !self.stunned() && transient.confused == 0;
         let mut mundane = false;
         // if won't yield special effect, make sound of mundane counterpart
         if !do_spec || self.arena.items[instr].enchantment <= 0 {
@@ -67,7 +67,7 @@ impl SimulationWorld {
     }
 
     /// The opening of C `You_feel`.
-    pub(super) fn you_feel(&self) -> &'static str {
+    pub(crate) fn you_feel(&self) -> &'static str {
         Messages::you_sense(Sense::Feel, self.unaware(), false, self.locale)
     }
 
@@ -75,7 +75,7 @@ impl SimulationWorld {
     // C: music.c do_improvisation
     fn play_mode(&mut self) -> PlayMode {
         let transient = &self.hero.afflictions.transient;
-        let (stunned, confused) = (transient.stunned > 0, transient.confused > 0);
+        let (stunned, confused) = (self.stunned(), transient.confused > 0);
         let hallu = self.hallucination();
         // for multiple impairments, don't always give the generic message
         if self.rn2(2) == 0 {

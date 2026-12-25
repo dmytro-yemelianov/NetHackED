@@ -1,0 +1,20 @@
+; field-egg-cockatrice: a cockatrice knows the eggs of her kind (MV_KNOWS_EGG)
+@turns
+@magic
+@want cockatrice egg
+yn-default n
+setup
+identify
+key P
+yn a
+yn l
+probe
+log on
+key l
+line cockatrice
+key l
+key :
+key l
+key :
+log off
+probe

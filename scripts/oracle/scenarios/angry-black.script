@@ -1,0 +1,20 @@
+; angry-black: an angry god: black (angrygods)
+@turns
+@magic
+@want black glow
+@nowizard
+@endgame
+@retry 120
+yn-default n
+setup
+set blesscnt 0
+set angry 2
+set luck -1
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

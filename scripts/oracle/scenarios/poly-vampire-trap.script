@@ -1,0 +1,17 @@
+; poly-vampire-trap: a vampire form on a polymorph trap
+@turns
+@magic
+@want turn|feel|new
+@retry 20
+@runs 3
+yn-default n
+setup
+key #
+ext polyself
+line vampire
+probe
+log on
+key l
+repeat 3 key s
+log off
+probe

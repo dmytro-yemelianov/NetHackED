@@ -112,10 +112,8 @@ impl SimulationWorld {
 
     /// Break `obj` at `at`: what breaking it does, the shop's charge for it,
     /// and the object is gone; a boulder or a statue its caller disposes of.
-    // not modelled: crackable glass armor (`erode_obj`) (M7); a lit potion of
-    // oil (`explode_oil`), the vapours (`potionbreathe`) and the eyes a
-    // breathless hero waters (`body_part`), the camera's demon
-    // (`release_camera_demon`) (M7)
+    // not modelled: crackable glass armor (`erode_obj`) and the camera's
+    // demon (`release_camera_demon`) (M7b)
     // C: dothrow.c breakobj
     pub(crate) fn breakobj(
         &mut self,
@@ -129,13 +127,8 @@ impl SimulationWorld {
             return false;
         };
         let potion = o.class == ItemClass::Potion;
-        if potion && self.hero_coord().chebyshev_distance(at) <= 1 {
-            let breathless = self
-                .youmonst_data()
-                .is_some_and(nethacked_data::mondata::breathless);
-            if !breathless && o.otyp != Some(K::POT_WATER) {
-                say(events, Messages::peculiar_odor(self.locale));
-            }
+        if potion {
+            self.potion_breaks(obj, at, events);
         }
         if hero_caused {
             self.breaking_luck(obj, o.otyp);
@@ -155,6 +148,29 @@ impl SimulationWorld {
             self.explode(at, -11, dam, 0, EXPL_FIERY, events);
         }
         true
+    }
+
+    /// `breakobj`'s potions: lit oil explodes, and the hero who is near
+    /// breathes the others.
+    // C: dothrow.c breakobj
+    fn potion_breaks(&mut self, obj: ItemId, at: Coord, events: &mut Vec<GameEvent>) {
+        self.arena.items[obj].obj.in_use = true; // in case it's fatal
+        let otyp = self.otyp(obj);
+        if otyp == Some(K::POT_OIL) && self.arena.items[obj].obj.lamplit {
+            self.explode_oil(obj, at, events);
+        } else if self.hero_coord().chebyshev_distance(at) <= 1 && self.takes_vapors() {
+            // a wet towel protects both eyes and breathing
+            if otyp != Some(K::POT_WATER) && !self.half_gas_damage() {
+                if self.hero_breathless() {
+                    self.eyes_smart(false, events);
+                } else {
+                    // [what about "familiar odor" when known?]
+                    say(events, Messages::peculiar_odor(self.locale));
+                }
+            }
+            self.potionbreathe(obj, events);
+        }
+        // monster breathing isn't handled... [yet?]
     }
 
     /// `breakobj`'s charge: what the hero broke of a shop's.

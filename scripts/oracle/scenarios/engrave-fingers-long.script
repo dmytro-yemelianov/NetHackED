@@ -1,0 +1,15 @@
+; engrave-fingers-long: a long text in the dust is slow and garbled
+@turns
+@magic
+@want You write in the dust
+@runs 3
+yn-default n
+setup
+probe
+log on
+key E
+yn -
+line the quick brown fox jumps over the lazy dog and runs on and on
+repeat 30 key s
+log off
+probe

@@ -1,0 +1,22 @@
+; pray-hungry: praying while hungry (TROUBLE_HUNGRY, minor)
+@turns
+@magic
+@want content
+@nowizard
+@endgame
+@runs 4
+@retry 60
+yn-default n
+setup
+set blesscnt 0
+set luck 10
+set record 10
+probe
+log on
+key s
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

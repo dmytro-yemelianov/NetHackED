@@ -8,7 +8,17 @@ use nethacked_types::{Attack, AttackType as At, DamageType as Ad};
 use crate::events::GameEvent;
 use crate::mon_types::MAttk;
 use crate::monmove::resist::dmgtype;
+use crate::polyself::{AD_COLD, AD_ELEC, AD_FIRE};
 use crate::world::{say, SimulationWorld};
+
+/// The damage of an explosion as `ugolemeffects` has it.
+fn golem_adtyp(ad: Ad) -> i32 {
+    match ad {
+        Ad::Elec => AD_ELEC,
+        Ad::Fire => AD_FIRE,
+        _ => AD_COLD, // which heals no golem, nor do the others
+    }
+}
 
 impl SimulationWorld {
     /// C `explmu(mtmp, mattk, ufound)`: `mon` explodes next to the hero,
@@ -60,7 +70,7 @@ impl SimulationWorld {
         }
         if not_affected {
             say(events, Messages::unaffected_by_it(self.locale));
-            // not modelled: ugolemeffects, a golem form healed by it (M7)
+            self.ugolemeffects(golem_adtyp(mattk.ad), tmp, events);
         }
         if kill_agr && !self.deadmonster(mon) {
             self.mondead(mon, events);

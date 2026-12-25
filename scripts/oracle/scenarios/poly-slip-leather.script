@@ -1,0 +1,18 @@
+; poly-slip-leather: a soft helm on a horned form
+@turns
+@magic
+@want turn into
+@retry 10
+yn-default n
+setup
+identify
+key W
+yn a
+probe
+log on
+key #
+ext polyself
+line horned devil
+repeat 2 key s
+log off
+probe

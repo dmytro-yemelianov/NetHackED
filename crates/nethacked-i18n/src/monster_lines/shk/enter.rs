@@ -236,6 +236,15 @@ impl Messages {
         }
     }
 
+    /// C `check_special_room` (hack.c:3689): "Run away!  Run away!" at midnight, with
+    /// the verb of how the hero moves.
+    pub fn room_morgue_midnight(run: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{run} away!  {run} away!"),
+            Locale::Uk => "Тікайте!  Тікайте!".to_string(),
+        }
+    }
+
     /// C `check_special_room` (hack.c:3694, 3697, 3700): "You enter a giant beehive!",
     /// "You enter a disgusting nest!" (`nest`) or "You enter an anthole!" (`anthole`).
     pub fn room_hive(nest: bool, anthole: bool, locale: Locale) -> &'static str {

@@ -10,6 +10,7 @@ use super::flight::is_soft;
 use super::Shot;
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
+use crate::potion::POTHIT_HERO_THROW;
 use crate::weapon::WeaponObj;
 use crate::world::{say, SimulationWorld};
 
@@ -40,9 +41,8 @@ impl SimulationWorld {
     /// venom's blinding and "You've got it all over your face!" (M7); an
     /// artifact's `artifact_hit` and its `rn1(18, 2)` (M7); a stone
     /// missile through a xorn hero (M7).
-    // not modelled: `poly_when_stoned`, whose `polymon` saves a hero from
-    // the egg and the corpse (M7); the stone missile that does not hurt
-    // a hero in xorn form, named by `thesimpleoname` (M7)
+    // not modelled: the stone missile that does not hurt a hero in xorn form,
+    // named by `thesimpleoname` (M7)
     // C: dothrow.c toss_up
     pub(crate) fn toss_up(
         &mut self,
@@ -74,8 +74,7 @@ impl SimulationWorld {
         };
         shot.thrown = None;
         if wobj.class == ItemClass::Potion {
-            // not modelled: potionhit (M7); the potion is used up
-            self.arena.destroy_item(obj);
+            self.potionhit(self.player_id, obj, POTHIT_HERO_THROW, events);
         } else if self.breaktest(obj) {
             self.toss_up_breaks(obj, &wobj, events);
         } else if self.harmless_missile(obj) {
@@ -104,7 +103,8 @@ impl SimulationWorld {
         };
         self.breakmsg(obj, !self.blind(), events);
         let gone = self.breakobj(obj, here, true, true, events);
-        if petrifier && wobj.otyp == Some(K::EGG) && !self.stone_resistance() {
+        let egg = petrifier && wobj.otyp == Some(K::EGG);
+        if egg && !self.stone_resistance() && !self.stone_golem_instead(events) {
             self.toss_up_petrify(if gone { None } else { Some(obj) }, events);
             return;
         }
@@ -188,7 +188,7 @@ impl SimulationWorld {
                 self.rnd(dmg as u32) as i32
             }
             .min(6);
-            if wobj.blessed && me.hates_blessings {
+            if wobj.blessed && self.mon_hates_blessings(self.player_id) {
                 dmg += self.rnd(4) as i32;
             }
             if is_silver && me.hates_silver {

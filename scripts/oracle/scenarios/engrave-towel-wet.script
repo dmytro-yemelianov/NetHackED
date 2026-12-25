@@ -1,0 +1,13 @@
+; engrave-towel-wet: a wet towel
+@turns
+@magic
+@want wipe|towel
+yn-default n
+setup
+probe
+log on
+key E
+yn a
+repeat 2 key s
+log off
+probe

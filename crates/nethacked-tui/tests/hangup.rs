@@ -89,6 +89,8 @@ impl Client {
             .env("XDG_DATA_HOME", dir)
             .env("TERM", "xterm")
             .env_remove("NETHACKED_DEV")
+            // noon of 2026-12-15: no full or new moon, no Friday the 13th
+            .env("NETHACKED_TIME", "1797336000")
             .stdin(Stdio::from(slave.try_clone().ok()?))
             .stdout(Stdio::from(slave.try_clone().ok()?))
             .stderr(stderr);

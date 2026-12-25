@@ -291,7 +291,7 @@ pub(crate) fn surface_uk(surface: &str) -> &'static str {
 }
 
 /// C `dungeon.c surface` names after "до" (genitive, "to").
-fn surface_to_uk(surface: &str) -> &'static str {
+pub(crate) fn surface_to_uk(surface: &str) -> &'static str {
     match surface {
         "water" => "води",
         "ice" => "льоду",
@@ -319,7 +319,7 @@ mod stacks;
 mod stash;
 mod theft;
 mod tip;
-mod wear;
+pub(crate) mod wear;
 pub(crate) use wear::wear_word_uk;
 mod wear_effects;
 

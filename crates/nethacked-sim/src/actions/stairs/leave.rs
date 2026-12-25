@@ -10,7 +10,7 @@ use crate::world::SimulationWorld;
 impl SimulationWorld {
     /// The level she is on is left: what falls with her, the room, what held
     /// her.
-    // not modelled: the ball and chain, `unplacebc`, a polearm's target (M7)
+    // not modelled: a polearm's target (M7)
     // not modelled: `reset_trapset`, a trap that is being set (M7)
     // C: do.c goto_level
     pub(super) fn leave_level(
@@ -40,6 +40,7 @@ impl SimulationWorld {
         self.update_memory();
         let lines = self.check_special_room(true, here, here);
         events.extend(lines); // probably was a trap door
+        self.unplacebc(events);
         self.reset_utrap(false, events); // needed in level_tele
         self.fill_pit(here, events);
         self.set_ustuck(None); // clear u.ustuck and u.uswallow

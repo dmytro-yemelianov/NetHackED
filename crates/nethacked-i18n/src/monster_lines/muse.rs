@@ -5,6 +5,8 @@ use nethacked_types::Locale;
 
 mod offense;
 
+pub(super) use offense::ceiling_uk;
+
 use super::turn::Hearing;
 use crate::grammar::{an, s_suffix};
 use crate::monnam::{a_monnam, mon_nam, monnam_cap, monverbself, pronoun_gender, MonsterView, Sex};
@@ -433,6 +435,23 @@ impl Messages {
         match locale {
             Locale::En => format!("{who} resists the magic!"),
             Locale::Uk => format!("{who} опирається магії!"),
+        }
+    }
+
+    /// C `shieldeff_mon` (mon.c:6058): magic does nothing to it.
+    pub fn mon_resists(mon: &MonsterView, locale: Locale) -> String {
+        let who = monnam_cap(mon, locale);
+        match locale {
+            Locale::En => format!("{who} resists!"),
+            Locale::Uk => format!("{who} опирається!"),
+        }
+    }
+
+    /// C `rndcurse` (sit.c): `it` is `Tobjnam(otmp, "resist")`, an artifact of a mind.
+    pub fn it_resists(it: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{it}!"),
+            Locale::Uk => format!("{it} опирається!"),
         }
     }
 

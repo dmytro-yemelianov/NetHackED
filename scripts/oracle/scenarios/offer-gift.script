@@ -1,0 +1,20 @@
+; offer-gift: sacrifice: level 14: an artifact gift (bestow_artifact)
+@turns
+@magic
+@want Use my gift
+@nowizard
+@endgame
+@retry 120
+yn-default n
+setup
+set level 14
+set blesscnt 0
+set luck 5
+probe
+log on
+key #
+ext offer
+yn y
+repeat 2 key s
+log off
+probe

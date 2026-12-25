@@ -5,7 +5,7 @@
 
 use nethacked_types::Locale;
 
-use crate::grammar::{cap_the, otense, s_suffix, the, vtense};
+use crate::grammar::{cap_the, otense, s_suffix, the};
 use crate::{capitalize_first, Messages};
 
 /// C's "candles" or "candle".
@@ -19,14 +19,6 @@ pub(crate) fn candles(n: u32, locale: Locale) -> &'static str {
 }
 
 impl Messages {
-    /// C `water_damage` (trap.c): "Your %s %s." (`cxname`, `vtense`).
-    pub fn your_potion_dilutes(cxname: &str, locale: Locale) -> String {
-        match locale {
-            Locale::En => format!("Your {cxname} {}.", vtense(Some(cxname), "dilute")),
-            Locale::Uk => format!("{} розбавляється.", capitalize_first(cxname)),
-        }
-    }
-
     /// C `potion_dip`: nothing came of the dip.
     pub fn interesting(locale: Locale) -> &'static str {
         match locale {
@@ -36,8 +28,10 @@ impl Messages {
     }
 
     /// C `potion_dip`: "The %s %s with %s%s..." (`simpleonames`,
-    /// `thesimpleoname`); `one_of` a stack of the other potion.
+    /// `thesimpleoname`); `part` of a stack dipped, `one_of` a stack of the
+    /// other potion.
     pub fn potions_mix(
+        part: Option<u32>,
         obj: &str,
         plural: bool,
         one_of: bool,
@@ -47,12 +41,16 @@ impl Messages {
         match locale {
             Locale::En => {
                 let one_of = if one_of { "one of " } else { "" };
+                let the = part.map_or("The".into(), |n| format!("{n} of the"));
                 format!(
-                    "The {obj} {} with {one_of}{potion}...",
+                    "{the} {obj} {} with {one_of}{potion}...",
                     otense(plural, "mix")
                 )
             }
-            Locale::Uk => format!("{} і {potion} змішуються...", capitalize_first(obj)),
+            Locale::Uk => {
+                let part = part.map_or(String::new(), |n| format!(" ({n})"));
+                format!("{}{part} і {potion} змішуються...", capitalize_first(obj))
+            }
         }
     }
 

@@ -67,6 +67,9 @@ impl SimulationWorld {
 
     /// C `mon->data` of a monster that is in the arena.
     pub(crate) fn mon_data(&self, mon: ActorId) -> Option<&MonsterDef> {
+        if mon == self.player_id {
+            return self.youmonst_data();
+        }
         self.ruleset.monster_for_actor(self.arena.actors.get(mon)?)
     }
 
@@ -415,15 +418,17 @@ impl SimulationWorld {
     /// the maximum grows by up to `overheal`. Returns the points gained.
     // C: mon.c healmon
     pub fn healmon(&mut self, mon: ActorId, amt: i32, overheal: i32) -> i32 {
+        if mon == self.player_id {
+            let oldhp = self.arena.actors[mon].hp as i32;
+            self.healup(amt, 0, false, false, &mut Vec::new());
+            return self.arena.actors[mon].hp as i32 - oldhp;
+        }
         let Some(m) = self.arena.actors.get_mut(mon) else {
             return 0;
         };
         let (amt, overheal) = (amt.max(0) as u32, overheal.max(0) as u32);
         let oldhp = m.hp;
-        if m.is_player {
-            // C healup(amt, 0, FALSE, FALSE): the actor holds the form's points
-            m.hp = m.hp.saturating_add(amt).min(m.max_hp);
-        } else if m.hp + amt > m.max_hp + overheal {
+        if m.hp + amt > m.max_hp + overheal {
             m.max_hp += overheal;
             m.hp = m.max_hp;
         } else {

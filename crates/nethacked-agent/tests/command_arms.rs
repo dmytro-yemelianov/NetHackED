@@ -13,7 +13,6 @@ use nethacked_agent::{
 };
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_core::ac::ArmorSlot;
-use nethacked_core::magic::SpellKind;
 use nethacked_data::{create_monster_record, ItemKindId as I, MonsterSpeciesId};
 use nethacked_sim::{ActionAst, SimulationWorld};
 use nethacked_types::{Buc, Coord, Direction, DoorState, Locale, Tile};
@@ -289,14 +288,19 @@ fn pray_asks_first() {
 #[test]
 fn cast_picks_a_known_spell_then_a_direction() {
     let mut s = session(world_with(&[]));
-    s.world_mut().known_spells.clear();
+    s.world_mut().spells.spl_book.clear();
     let none = refused(s.command(Command::Cast, &[]));
     assert_eq!(none, "You don't know any spells right now.");
 
     let mut w = world_with(&[]);
-    w.known_spells = vec![
-        (SpellKind::ForceBolt, 20000),
-        (SpellKind::ExtraHealing, 20000),
+    let known = |sp_id, sp_lev| nethacked_sim::spell::Spell {
+        sp_id,
+        sp_lev,
+        sp_know: 20_000,
+    };
+    w.spells.spl_book = vec![
+        known(nethacked_data::ItemKindId::SPE_FORCE_BOLT, 1),
+        known(nethacked_data::ItemKindId::SPE_EXTRA_HEALING, 3),
     ];
     w.player_pw = 50;
     let mut s = session(w.clone());
@@ -308,16 +312,11 @@ fn cast_picks_a_known_spell_then_a_direction() {
     let PromptKind::Menu { items, .. } = p.kind else {
         panic!("menu expected");
     };
-    assert_eq!(items[1].text, "extra healing");
-    assert_eq!(items[1].keys, "b");
-    let p = ask(s.command(Command::Cast, &[Answer::Menu(vec![0])]));
-    assert_eq!(p.id, "getdir:cast");
-    let dir = [Answer::Menu(vec![0]), Answer::Direction(Direction::East)];
-    let cast = ActionAst::Cast {
-        spell_index: 0,
-        dir: Direction::East,
-    };
-    assert_done_like(w, Command::Cast, &dir, cast);
+    assert!(items[0].heading);
+    assert!(items[2].text.starts_with("extra healing"));
+    assert_eq!(items[2].keys, "b");
+    let bolt = [Answer::Menu(vec![1])];
+    assert_done_like(w, Command::Cast, &bolt, ActionAst::CastAsk(0));
 }
 
 #[test]
@@ -327,14 +326,15 @@ fn engrave_asks_for_the_text() {
     let p = ask(s.command(Command::Engrave, &[Answer::Item('-')]));
     assert_eq!(p.id, "getlin:engrave");
     assert_eq!(p.text, "What do you want to write in the dust here?");
-    let empty = [Answer::Item('-'), Answer::Text(String::new())];
-    assert_eq!(refused(s.command(Command::Engrave, &empty)), "Never mind.");
-    let text = [Answer::Item('-'), Answer::Text("Elbereth".into())];
-    let action = ActionAst::Engrave {
-        text: "Elbereth".into(),
-        medium: nethacked_core::engraving::EngravingMedium::Dust,
-    };
-    assert_done_like(w, Command::Engrave, &text, action);
+    // with no text the engine tells what she writes with, then "Never mind."
+    for text in ["", "Elbereth"] {
+        let answers = [Answer::Item('-'), Answer::Text(text.into())];
+        let action = ActionAst::Engrave {
+            text: text.into(),
+            medium: nethacked_core::engraving::EngravingMedium::Dust,
+        };
+        assert_done_like(w.clone(), Command::Engrave, &answers, action);
+    }
 }
 
 #[test]

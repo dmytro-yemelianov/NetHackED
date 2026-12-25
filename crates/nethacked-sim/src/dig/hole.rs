@@ -15,6 +15,7 @@ use crate::explode::TRAP_EXPLODE;
 use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
 use crate::mtravel::is_pit;
 use crate::muse::MIGR_RANDOM;
+use crate::priest::amask2align;
 use crate::shk::SHOP_PIT_COST;
 use crate::sight::UTrapType;
 use crate::trap::undestroyable_trap;
@@ -72,7 +73,6 @@ impl SimulationWorld {
 
     /// C `digactualhole(x, y, madeby, ttyp)`: a pit or a hole at `at`, and
     /// what it does to who is there.
-    // not modelled: desecrate_altar after the altar's line (M7)
     // C: dig.c digactualhole
     pub(crate) fn digactualhole(
         &mut self,
@@ -169,6 +169,12 @@ impl SimulationWorld {
                 events,
                 &Messages::furniture_falls((align.as_deref(), dug.furniture), hole, loc),
             );
+        }
+        // wrath should immediately follow altar destruction message
+        if let Tile::Altar { align, .. } = dug.old {
+            if dug.heros_fault() {
+                self.desecrate_altar(false, amask2align(align) as i8, events);
+            }
         }
     }
 
@@ -460,7 +466,7 @@ impl SimulationWorld {
 
 /// C `is_magical_trap(ttyp)` (trap.h).
 // C: trap.h is_magical_trap
-fn is_magical_trap(typ: TrapType) -> bool {
+pub(crate) fn is_magical_trap(typ: TrapType) -> bool {
     use TrapType::*;
     matches!(
         typ,

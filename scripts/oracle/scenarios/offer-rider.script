@@ -1,0 +1,16 @@
+; offer-rider: sacrifice: a Rider corpse revives (rider_corpse_revival)
+@turns
+@magic
+@want Death|revive|miraculous
+@nowizard
+@endgame
+yn-default n
+setup
+probe
+log on
+key #
+ext offer
+yn y
+repeat 2 key s
+log off
+probe

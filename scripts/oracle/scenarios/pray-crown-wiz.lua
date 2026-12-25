@@ -1,0 +1,2 @@
+--@include mgroom
+-- pray-crown-wiz: the crowning, Wizard neutral (gcrownu)

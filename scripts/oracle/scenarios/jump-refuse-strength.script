@@ -1,0 +1,15 @@
+; jump-refuse-strength: too weak to jump (jump refusals)
+@turns
+@magic
+@want lack the strength to jump
+@role Knight
+yn-default n
+setup
+set str 3
+probe
+log on
+key #
+ext jump
+key s
+log off
+probe

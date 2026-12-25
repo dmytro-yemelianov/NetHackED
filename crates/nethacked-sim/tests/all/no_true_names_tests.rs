@@ -11,7 +11,7 @@ use nethacked_arena::ItemId;
 use nethacked_core::Reply;
 use nethacked_data::ItemKindId as K;
 use nethacked_sim::{ActionAst, Buc, Coord, Direction, SimulationWorld, Tile};
-use nethacked_types::{Alignment, ItemClass, RingHand, WaterType};
+use nethacked_types::{Alignment, ItemClass, RingHand};
 
 #[path = "support/pack_hero.rs"]
 mod pack_hero;
@@ -34,6 +34,12 @@ const EXCEPTIONS: &[(&str, K, &str)] = &[
         "drop on an altar",
         K::AMBER,
         "stays: \"There is an amber flash as a yellowish brown gem hits the altar.\"",
+    ),
+    // C read.c seffect_stinking_cloud: C names it, then asks where, then learns it
+    (
+        "read",
+        K::SCR_STINKING_CLOUD,
+        "stays: \"You have found a scroll of stinking cloud!\"",
     ),
 ];
 
@@ -171,10 +177,12 @@ fn put_on(item: usize) -> ActionAst {
     ActionAst::PutOn { item, hand }
 }
 
-fn dip(t: &mut Trial, into_water: WaterType) {
-    t.on(|item_index| ActionAst::Dip {
-        item_index,
-        into_water: Some(into_water),
+fn dip(t: &mut Trial, buc: Buc) {
+    let water = t.carry(K::POT_WATER, buc);
+    let potion = Some(index(&t.w, water));
+    t.on(|item| ActionAst::Dip {
+        item_index: Some(item),
+        potion,
     });
 }
 
@@ -316,9 +324,9 @@ const HANDLING: &[Action] = &[
 ];
 
 const CHANGING: &[Action] = &[
-    ("dip", |t| dip(t, WaterType::Plain)),
-    ("dip in holy water", |t| dip(t, WaterType::Holy)),
-    ("dip in unholy water", |t| dip(t, WaterType::Unholy)),
+    ("dip", |t| dip(t, Buc::Uncursed)),
+    ("dip in holy water", |t| dip(t, Buc::Blessed)),
+    ("dip in unholy water", |t| dip(t, Buc::Cursed)),
     ("rub", |t| t.on(ActionAst::Rub)),
     ("apply", |t| {
         t.on(ActionAst::Apply);

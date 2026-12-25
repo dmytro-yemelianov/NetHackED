@@ -41,7 +41,7 @@ impl SimulationWorld {
     /// C `drown()`: the hero is in the water of her square. True when she is
     /// elsewhere after it, and when she died; also when it waits for the
     /// answer where to teleport, as nothing after that question returns false.
-    // not modelled: feel_newsym, the water a blind hero feels (M7); a leash that slips loose, the ball and chain and
+    // not modelled: feel_newsym, the water a blind hero feels (M7); a leash that slips loose and
     // the steed that throws her (M7)
     // C: trap.c drown
     pub(crate) fn drown(&mut self, events: &mut Vec<GameEvent>) -> bool {
@@ -105,18 +105,17 @@ impl SimulationWorld {
     /// she died of it.
     // C: trap.c drown
     fn water_and_form(&mut self, events: &mut Vec<GameEvent>) -> bool {
-        let form = self.hero.polymorph.as_ref().map(|_| ());
-        let form = form.and_then(|_| self.youmonst_data()?.id);
+        let form = self.hero.upolyd().then(|| self.youmonst_data()).flatten();
+        let form = form.and_then(|d| d.id);
         if form == Some(M::GREMLIN) {
             let _ = self.rn2(3); // not modelled: split_mon of the hero (M7)
         } else if form == Some(M::IRON_GOLEM) {
             self.liquid_line(LiquidLine::YouRust, events);
             let dam = self.d(2, 6) as i32;
             let dam = maybe_half_phys(dam, self.half_physical_damage());
-            if let Some(form) = self.hero.polymorph.as_mut() {
-                if form.max_hp > dam {
-                    form.max_hp -= dam;
-                }
+            let (mh, mhmax) = self.form_hp();
+            if mhmax > dam {
+                self.set_form_hp(mh, mhmax - dam);
             }
             return self.losehp(dam, Killer::by("rusting away"), events);
         }
@@ -136,6 +135,10 @@ impl SimulationWorld {
                 self.liquid_line(line, events);
             }
         }
+        if self.punished() {
+            self.unplacebc(events);
+            self.placebc(events);
+        }
         // C's vision_recalc(2) clears what she saw from the shore before the
         // map of the water; the one full recalculation does both
         // C: vision.c vision_recalc
@@ -153,7 +156,7 @@ impl SimulationWorld {
         if !can || self.unaware() {
             return false;
         }
-        if !self.teleport_control() && self.rn2(3) as i32 >= self.player_luck + 2 {
+        if !self.teleport_control() && self.rn2(3) as i32 >= self.luck() + 2 {
             return false;
         }
         self.liquid_line(LiquidLine::AttemptTeleport, events);
@@ -246,11 +249,14 @@ impl SimulationWorld {
 
     /// C `emergency_disrobe(&lostsome)`: the hero drops things picked at
     /// random until she is light enough to crawl. Whether she is.
-    // not modelled: Punished, who must be unencumbered (M7)
     // C: trap.c emergency_disrobe
     fn emergency_disrobe(&mut self, lostsome: &mut bool, events: &mut Vec<GameEvent>) -> bool {
         let mut invc = self.inv_cnt(true) as i32;
-        while self.hero_encumbrance() > EncumbranceTier::Burdened {
+        let most = match self.punished() {
+            true => EncumbranceTier::Unencumbered,
+            false => EncumbranceTier::Burdened,
+        };
+        while self.hero_encumbrance() > most {
             let mut otmp = None;
             if invc > 0 {
                 let mut i = self.rn2(invc as u32) as i32;
@@ -269,7 +275,7 @@ impl SimulationWorld {
                 return false; // nothing to drop!
             };
             if self.worn.owornmask(otmp).bits() != 0 {
-                self.remove_worn_item(otmp, events);
+                self.remove_worn_item(otmp, false, events);
             }
             *lostsome = true;
             self.dropx(otmp, events);
@@ -303,6 +309,7 @@ impl SimulationWorld {
             || slow.contains(&Some(obj))
             || held
             || self.welded(Some(obj))
-            || stolen)
+            || stolen
+            || item.obj.in_use)
     }
 }

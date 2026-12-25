@@ -1,0 +1,16 @@
+; marker-sp-notblank: writing "identify" (dowrite)
+@turns
+@magic
+@want not blank
+@role Wizard
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn b
+key s
+log off
+probe

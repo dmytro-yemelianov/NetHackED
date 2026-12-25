@@ -23,6 +23,7 @@ use crate::events::GameEvent;
 use crate::makemon::STRAT_WAITFORU;
 use crate::mdeath::{KilledHow, NO_NC_FLAGS, XKILL_GIVEMSG, XKILL_NOCORPSE};
 use crate::mtravel::RLOC_MSG;
+use crate::polyself::POLY_NOFLAGS;
 use crate::world::{say, SimulationWorld};
 
 /// C `WAND_CLASS` (defsym.h:478), `resist`'s argument.
@@ -58,7 +59,7 @@ impl SimulationWorld {
     }
 
     /// C `mdef->data` as a species: the hero's form or the monster's.
-    fn form_of(&self, mon: ActorId) -> Option<usize> {
+    pub(crate) fn form_of(&self, mon: ActorId) -> Option<usize> {
         if mon == self.player_id {
             return self
                 .youmonst_data()
@@ -84,7 +85,11 @@ impl SimulationWorld {
             Some(_) => 2,
         };
         say(events, Messages::hero_metamorphosis(line, self.locale));
-        // not modelled: polyself(POLY_NOFLAGS), you_were and you_unwere (M7)
+        match line {
+            0 => self.polyself(POLY_NOFLAGS, events),
+            1 => self.you_were(events),
+            _ => self.you_unwere(false, events),
+        }
         0
     }
 
@@ -99,7 +104,10 @@ impl SimulationWorld {
         let before = monnam_cap(&self.monster_view(mdef), self.locale);
         let vis = self.attack.vis;
         if self.resists_magm(mdef) {
-            // Magic resistance; not modelled: shieldeff_mon, a display effect (M8)
+            // Magic resistance
+            if vis {
+                self.shieldeff_mon(mdef, events);
+            }
         } else if self.resist(mdef, WAND_CLASS, 0, TELL, events) {
             // general resistance to magic...
         } else if self.rn2(25) == 0 && self.system_shock_prone(mdef) {

@@ -1,0 +1,22 @@
+; poly-revert-again: a second form and then oneself (wizard)
+@turns
+@magic
+@want turn
+yn-default n
+setup
+probe
+log on
+key #
+ext polyself
+line kobold
+repeat 2 key s
+key #
+ext polyself
+line gnome
+repeat 2 key s
+key #
+ext polyself
+line valkyrie
+repeat 2 key s
+log off
+probe

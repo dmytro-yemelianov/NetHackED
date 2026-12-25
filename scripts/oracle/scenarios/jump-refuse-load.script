@@ -1,0 +1,14 @@
+; jump-refuse-load: burdened: too much to jump (jump refusals)
+@turns
+@magic
+@want carrying too much
+@role Knight
+yn-default n
+setup
+probe
+log on
+key #
+ext jump
+key s
+log off
+probe

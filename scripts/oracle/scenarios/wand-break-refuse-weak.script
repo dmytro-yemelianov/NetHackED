@@ -1,0 +1,14 @@
+; wand-break-refuse-weak: too weak to break it
+@turns
+@magic
+@want don't have the strength
+yn-default n
+setup
+set str 3
+probe
+log on
+key a
+yn a
+key s
+log off
+probe

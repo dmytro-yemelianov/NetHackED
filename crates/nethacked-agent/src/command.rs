@@ -83,6 +83,12 @@ pub enum Command {
     Up,
     Down,
     Cast,
+    /// C `dojump` (`#jump`, M-j): the engine asks where.
+    Jump,
+    /// C `doturn` (`#turn`, M-t).
+    Turn,
+    /// C `dovspell` (`+`, "showspells"): the known spells.
+    KnownSpells,
     Quiver,
     /// C `enhance_weapon_skill`.
     Enhance,

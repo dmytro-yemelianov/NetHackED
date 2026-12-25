@@ -1,0 +1,27 @@
+; spell-healing-skilled: healing and extra healing, Skilled: blessed (spelleffects)
+@turns
+@magic
+@want feel.*better|looks better
+@role Healer
+yn-default n
+setup
+set forget 1
+set spell healing 20000
+set spell extra_healing 20000
+set level 30
+set int 25
+set skill healing_spells 4
+probe
+log on
+key Z
+pick a
+yn .
+key Z
+pick b
+yn .
+key Z
+pick a
+yn l
+key s
+log off
+probe

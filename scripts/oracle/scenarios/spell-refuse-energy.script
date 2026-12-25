@@ -1,0 +1,19 @@
+; spell-refuse-energy: not enough energy: at full power and below it (spelleffects_check)
+@turns
+@magic
+@want don't have enough energy
+@role Wizard
+yn-default n
+setup
+set forget 1
+set spell finger_of_death 20000
+probe
+log on
+key Z
+pick a
+key s
+key Z
+pick a
+key s
+log off
+probe

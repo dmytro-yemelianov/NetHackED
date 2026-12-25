@@ -1,0 +1,17 @@
+; offer-unicorn-path: sacrifice: record at the limit: on the right path
+@turns
+@magic
+@want right path
+@nowizard
+@endgame
+yn-default n
+setup
+set record 100
+probe
+log on
+key #
+ext offer
+yn y
+repeat 2 key s
+log off
+probe

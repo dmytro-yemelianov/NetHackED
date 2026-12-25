@@ -137,7 +137,7 @@ impl SimulationWorld {
             }
             if self.youmonst_data().is_some_and(completely) {
                 say(events, Messages::you_rust_or_rot(rot, self.locale));
-                // rehumanize: see mhitm_ad_rust and mhitm_ad_dcay
+                self.rehumanize(events); // this is okay with unchanging
                 return;
             }
             self.erode_armor(mdef, hurt, events);

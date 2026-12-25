@@ -1,0 +1,16 @@
+; marker-nohands: a dog form cannot
+@turns
+@magic
+@want hands|tools
+@role Wizard
+yn-default n
+setup
+key #
+ext polyself
+line little dog
+probe
+log on
+key a
+repeat 2 key s
+log off
+probe

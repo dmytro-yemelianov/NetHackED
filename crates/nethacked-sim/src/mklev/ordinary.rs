@@ -9,14 +9,12 @@ use nethacked_types::{BranchId, Buc, Coord, ItemClass, Tile, TrapType};
 
 use crate::actions::equipment::resolve_item_def;
 use crate::dungeon::Branch;
+use crate::engrave::MARK;
 use crate::events::GameEvent;
 use crate::mkobj::CorpstatFlags;
 use crate::mon_types::MmFlags;
 use crate::u_init::spell_level;
 use crate::world::SimulationWorld;
-
-/// C `MARK` (engrave.h).
-const MARK: i32 = 4;
 
 /// C `supply_items[]` (mklev.c:1052).
 const SUPPLY_ITEMS: [K; 9] = [

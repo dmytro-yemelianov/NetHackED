@@ -1,0 +1,15 @@
+; wand-break-dig-trap: digging wand over a trap
+@turns
+@magic
+@want break|snap
+@runs 1
+yn-default n
+setup
+probe
+log on
+key a
+yn a
+yn y
+repeat 2 key s
+log off
+probe

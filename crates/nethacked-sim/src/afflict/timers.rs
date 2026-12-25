@@ -9,6 +9,7 @@
 
 use nethacked_data::mondata::{nolimbs, type_is_pname};
 use nethacked_data::props::intrinsic::TIMEOUT;
+use nethacked_data::MonsterSpeciesId as M;
 use nethacked_data::Prop;
 use nethacked_i18n::grammar::the;
 use nethacked_i18n::Messages;
@@ -106,8 +107,7 @@ impl SimulationWorld {
             }
             2 => {
                 self.hold_deafness();
-                // C make_vomiting(0L, FALSE): the timer only, no line
-                self.set_itimeout(Prop::Vomiting, 0);
+                self.make_vomiting(0, false, events);
                 if self.slimed_left() != 0 {
                     self.make_slimed(0, None, events);
                 }
@@ -178,12 +178,28 @@ impl SimulationWorld {
     /// C `slimed_to_death(kptr)`: the hero is a green slime.
     // C: timeout.c slimed_to_death
     pub(crate) fn slimed_to_death(&mut self, events: &mut Vec<GameEvent>) {
-        // not modelled: an Upolyd green slime is spared, polymon(PM_GREEN_SLIME)
-        // and its light, and the "slimicide" of genocided slimes (M7)
         let kptr = self.dealloc_killer(Prop::Slimed);
+        let Some(slime) = self.species_index(M::GREEN_SLIME) else {
+            return;
+        };
+        if self.hero.upolyd() && self.hero.umonnum == slime {
+            return;
+        }
         let killer = kptr.filter(|k| !k.name.is_empty());
         let killer = killer.unwrap_or_else(|| Killer::bare("turned into green slime"));
+        // temporarily ungenocide if necessary; the form's light needs no
+        // bookkeeping here
+        let genocided = self.is_genod(slime);
+        let kept = std::mem::take(&mut self.genocide_registry);
+        self.polymon(slime as i32, events);
+        self.genocide_registry = kept;
         events.extend(self.end_game(EndHow::TurnedSlime, killer));
+        if genocided && self.ending.game.is_none() {
+            // life-saved; even so, hero still has turned into green slime
+            say(events, Messages::slime_genocided(self.locale));
+            // die again; no possibility of amulet this time
+            events.extend(self.end_game(EndHow::Genocided, Killer::by("slimicide")));
+        }
     }
 
     /// nh_timeout's SICK case: food poisoning may pass, illness kills.

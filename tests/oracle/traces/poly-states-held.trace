@@ -1,0 +1,144 @@
+# scenario: poly-states-held
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18
+# Dx: 15
+# Co: 18
+# In: 8
+# Wi: 9
+# Ch: 7
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: poly-states-held.lua
+# debug_flags: mongen=on hunger=off
+# seed: 269366428
+# now: 1797163200
+# end-St: 18
+# end-Dx: 15
+# end-Co: 18
+# end-In: 8
+# end-Wi: 9
+# end-Ch: 7
+# end-hp: 879
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 4
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:98 98:100 100:97 146:149 149:146 166:167 167:169 169:166 171:172 172:171 173:187 174:180 175:173 176:188 177:195 178:185 179:184 180:192 181:200 182:189 183:197 184:176 185:178 186:194 187:190 188:196 189:174 190:186 192:179 194:175 195:181 196:198 197:182 198:177 199:183 200:199 201:207 202:210 203:206 204:201 205:204 206:211 207:202 208:203 209:208 210:209 211:205 297:318 298:297 300:306 301:304 302:298 303:317 304:316 305:312 306:300 307:320 308:303 309:301 310:305 311:308 312:321 313:314 314:307 315:319 316:311 317:313 318:302 319:310 320:309 321:315 323:355 324:358 325:344 326:335 327:343 328:326 329:333 330:359 331:339 332:356 333:348 334:331 335:324 336:332 337:345 338:350 339:340 340:362 341:325 342:346 343:347 344:342 345:330 346:349 347:360 348:336 349:352 350:338 351:354 352:337 353:341 354:328 355:323 356:334 357:363 358:351 359:327 360:329 361:353 362:357 363:361 366:380 367:372 368:393 369:366 370:389 371:386 372:381 373:384 374:387 375:406 376:401 377:374 378:383 379:375 380:391 381:390 382:394 383:402 384:404 385:403 386:388 387:385 388:396 389:405 390:397 391:368 392:400 393:367 394:378 395:373 396:370 397:399 398:369 399:376 400:395 401:392 402:379 403:398 404:382 405:377 406:371 410:415 411:427 412:413 413:429 414:417 415:420 416:422 417:426 418:437 419:414 420:410 422:431 423:425 424:411 425:435 426:419 427:436 429:424 430:418 431:433 432:423 433:434 434:416 435:430 436:432 437:412 448:443 479:480 480:479
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+mon 48 mnum=235 species=235 cham=-1 x=11 y=5 mux=0 muy=0 mhp=22 mhpmax=22 m_lev=4 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=18 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=50 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=59 uy0=2 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=8 wis=9 dex=15 con=18 cha=7 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[18,8,9,15,18,7] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 pack=[]
+vitals 235 born=1 died=0 flags=0
+cmd key s
+msg You already found a monster.  Use 'm' prefix to force another search.
+cmd key s
+cmd key s
+cmd key s
+cmd key #
+cmd ext polyself
+ask Become what kind of monster? [type the name]
+cmd line fog cloud
+rng rn2(2)=0 @exercise attrib.c:509
+rng rn2(19)=13 @exercise attrib.c:509
+msg You turn into a fog cloud!
+rng rn2(500)=53 @polymon polyself.c:813
+rng d(3,8)=12 @polymon polyself.c:868
+rng rn2(3)=1 @create_gas_cloud region.c:1303
+sq 10 5 region={"gas":0,"glyph":4024,"ttl":5}
+level regions n=1 list=[{"box":[10,5,10,5],"rects":[[10,5,10,5]],"attach_2_u":0,"attach_2_m":0,"ttl":5,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":1,"visible":1,"glyph":4024,"arg":0,"monsters":[]}]
+hero umovement=1 umonnum=106 ac=0 mfemale=1 props=[[2,0,0,83886080],[3,0,0,268435456],[6,0,0,268435456],[8,0,0,268435456],[15,0,0,268435456],[49,0,0,268435456]] mh=12 mhmax=12 mtimedone=184 macurr=[18,8,9,15,18,7] mamax=[18,8,9,15,18,7]
+cmd key s
+rng rn2(19)=6 @exercise attrib.c:509
+msg You feel an unseen monster!
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=67 @moveloop_core allmain.c:360
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(1,6)=5 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rnd(21)=3 @mattacku mhitu.c:810
+rng d(1,6)=6 @hitmu mhitu.c:1191
+msg It hits again!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+msg Its grab attempt passes right through you!
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(85)=62 @moveloop_core allmain.c:360
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=8 @mattacku mhitu.c:810
+rng d(1,6)=4 @hitmu mhitu.c:1191
+msg It hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+msg You return to human form!
+msg You can see again.
+rng rnd(21)=3 @mattacku mhitu.c:810
+rng d(1,6)=6 @hitmu mhitu.c:1191
+msg The owlbear hits again!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng d(2,8)=16 @hitmu mhitu.c:1191
+rng rn2(2)=1 @mhitm_ad_phys uhitm.c:4024
+msg The owlbear grabs you!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=18 @regen_hp allmain.c:662
+rng rn2(85)=8 @moveloop_core allmain.c:360
+sq 10 5 region={"gas":0,"glyph":4024,"ttl":12}
+level regions n=1 list=[{"box":[10,5,10,5],"rects":[[10,5,10,5]],"attach_2_u":0,"attach_2_m":0,"ttl":12,"expire_f":1,"can_enter_f":-1,"enter_f":-1,"can_leave_f":-1,"leave_f":-1,"inside_f":0,"player_flags":1,"visible":1,"glyph":4024,"arg":0,"monsters":[]}]
+mon 48 mux=10 muy=5 movement=12
+hero hp=879 moves=4 umovement=13 ustuck=48 umonnum=342 ac=10 props=[[2,0,0,352321536]] track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]} mh=0 mhmax=0 mtimedone=0
+cmd key s
+msg You already found a monster.  Use 'm' prefix to force another search.

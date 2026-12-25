@@ -4,7 +4,8 @@
 //! the two of the invocation teach themselves where it works.
 
 use nethacked_arena::ItemId;
-use nethacked_data::ItemKindId as K;
+use nethacked_data::props::intrinsic::TIMEOUT;
+use nethacked_data::{ItemKindId as K, Prop};
 use nethacked_i18n::Messages;
 use nethacked_types::Buc;
 
@@ -47,8 +48,6 @@ impl SimulationWorld {
     }
 
     /// `use_bell`'s charged Bell of Opening. Whether it wakes those near her.
-    // not modelled: `unpunish` of a hero on a chain; `findit` of an uncursed one, with
-    // "Nothing happens" when it finds nothing (M7)
     // C: apply.c use_bell
     fn charged_bell(
         &mut self,
@@ -77,6 +76,10 @@ impl SimulationWorld {
             self.learns_bell(obj);
         } else if buc == Buc::Blessed {
             self.opens_around_her(obj, events);
+        } else if self.findit(events) != 0 {
+            self.learns_bell(obj);
+        } else {
+            say(events, Messages::nothing_happens(self.locale));
         }
         invoking
     }
@@ -86,7 +89,10 @@ impl SimulationWorld {
     // C: part of `use_bell` (apply.c)
     fn opens_around_her(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         let mut res = 0;
-        if self.plight.utrap != 0 && self.plight.utraptype == UTrapType::BuriedBall {
+        if self.worn.uchain.is_some() {
+            self.unpunish(events);
+            res = 1;
+        } else if self.plight.utrap != 0 && self.plight.utraptype == UTrapType::BuriedBall {
             self.buried_ball_to_freedom(events);
             res = 1;
         }
@@ -111,17 +117,38 @@ impl SimulationWorld {
         unpaid && self.costly_spot(self.hero_coord()) && age == 20 * self.oc_cost(self.otyp(obj))
     }
 
+    /// `use_lamp`'s cursed light, which spills its oil or goes out at once.
+    // C: apply.c use_lamp
+    fn cursed_lamp_fails(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        let oil = matches!(self.otyp(obj), Some(K::OIL_LAMP | K::MAGIC_LAMP));
+        if oil && self.rn2(3) == 0 {
+            let line = Messages::lamp_spills(&self.fingers_or_gloves(), self.locale);
+            say(events, &line);
+            let left = (self.uprop(Prop::Glib).intrinsic & TIMEOUT) as i32;
+            let more = self.d(2, 10) as i32;
+            self.make_glib(left + more, events);
+        } else if !self.blind() {
+            let it = self.tobjnam_en(obj, "flicker");
+            let line = Messages::flickers_and_dies(&it, self.is_plural(obj), self.locale);
+            say(events, &line);
+        } else {
+            say(events, Messages::nothing_seems_to_happen(self.locale));
+        }
+    }
+
     /// `use_lamp`: a lamp, a lantern or a candle goes on or off.
     // C: part of `use_lamp` (apply.c)
     pub(crate) fn use_lamp(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
-        // not modelled: fuel (`begin_burn`), a magic lamp without its djinni,
-        // and a cursed lamp that flickers (M7)
+        // not modelled: fuel (`begin_burn`) and a magic lamp without its djinni (M7b)
         let (candle, loc) = (self.is_candle(obj), self.locale);
         let lantern = self.otyp(obj) == Some(K::BRASS_LANTERN);
         let on = !self.arena.items[obj].obj.lamplit;
         if on && self.plight.uinwater {
             say(events, Messages::no_lamp_under_water(candle, loc));
             return;
+        }
+        if on && self.arena.items[obj].buc == Buc::Cursed && self.rn2(2) == 0 {
+            return self.cursed_lamp_fails(obj, events);
         }
         if on && !candle {
             self.check_unpaid(obj, events);

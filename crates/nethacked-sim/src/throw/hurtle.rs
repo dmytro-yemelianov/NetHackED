@@ -5,20 +5,19 @@
 use nethacked_arena::ActorId;
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::mondata::{bigmonst, touch_petrifies};
+use nethacked_data::props::intrinsic::I_SPECIAL;
 use nethacked_data::{MonsterSize, Prop, WornMask};
 use nethacked_i18n::grammar::an;
 use nethacked_i18n::monnam::{a_monnam, x_monnam, Article, AUGMENT_IT, EXACT_NAME};
 use nethacked_i18n::monnam::{SUPPRESS_NAME, SUPPRESS_SADDLE};
-use nethacked_i18n::{LiquidLine, Messages, MonGender};
+use nethacked_i18n::{LiquidLine, Messages, MonGender, Sense};
 use nethacked_types::{Coord, DoorState, Tile};
 
 use super::flight::{closed_door, isok, zap_pos};
 use crate::end::Killer;
 use crate::events::GameEvent;
-use crate::helpless::MultiReason;
-use crate::helpless::NoMoveMsg;
-use crate::mon_types::MTrap;
-use crate::mon_types::MmFlags;
+use crate::helpless::{MultiReason, NoMoveMsg};
+use crate::mon_types::{MTrap, MmFlags};
 use crate::monmove::carry::WT_TOOMUCH_DIAGONAL;
 use crate::monmove::flags::nodiag;
 use crate::mtrap::mintrapflags::{FORCEBUNGLE, HURTLING};
@@ -28,20 +27,22 @@ use crate::world::{maybe_half_phys, say, SimulationWorld};
 impl SimulationWorld {
     /// C `walk_path(src_cc, dest_cc, check_proc, arg)`: the squares of the
     /// line from `src` to `dest`, each given to `check` until it says stop.
-    /// Returns whether the whole path was walked.
+    /// Returns whether the whole path was walked, and the last good square,
+    /// C's `dest_cc` after the call.
     // C: dothrow.c walk_path
-    fn walk_path(
+    pub(crate) fn walk_path(
         &mut self,
         src: Coord,
         dest: (isize, isize),
         mut check: impl FnMut(&mut Self, isize, isize) -> bool,
-    ) -> bool {
+    ) -> (bool, (isize, isize)) {
         let (mut x, mut y) = (src.x as isize, src.y as isize);
         let (dx, dy) = ((dest.0 - x).abs(), (dest.1 - y).abs());
         let x_change = if dest.0 < x { -1 } else { 1 };
         let y_change = if dest.1 < y { -1 } else { 1 };
         let mut err = 0;
         for _ in 0..dx.max(dy) {
+            let prev = (x, y);
             if dx < dy {
                 y += y_change;
                 err += dx << 1;
@@ -58,10 +59,10 @@ impl SimulationWorld {
                 }
             }
             if !check(self, x, y) {
-                return false;
+                return (false, prev);
             }
         }
-        true
+        (true, dest)
     }
 
     /// C `hurtle(dx, dy, range, verbose)`: the hero moves through the air
@@ -75,7 +76,13 @@ impl SimulationWorld {
         verbose: bool,
         events: &mut Vec<GameEvent>,
     ) {
-        // not modelled: Punished, the tug of the iron ball (M7)
+        // assume that there is no slack in the chain
+        if self.ball_on_floor().is_some() {
+            let feel = Messages::you_sense(Sense::Feel, self.unaware(), false, self.locale);
+            say(events, &Messages::ball_tug(feel, self.locale));
+            self.nomul();
+            return;
+        }
         if self.anchored_by_trap(events) {
             return;
         }
@@ -130,8 +137,8 @@ impl SimulationWorld {
         if !self.in_out_region(at, events) || *range == 0 {
             return false; // previous step wants to stop now
         }
-        // not modelled: via_jumping (EWwalking & I_SPECIAL, M7); it is never
-        // stopping short
+        let via_jumping = self.uprop(Prop::Wwalking).extrinsic & I_SPECIAL != 0;
+        let stopping_short = via_jumping && *range < 2;
         if let Some(why) = self.hurtle_obstacle(at, events) {
             let dmg = self.rnd((2 + *range) as u32) as i32;
             let dmg = maybe_half_phys(dmg, self.half_physical_damage());
@@ -149,7 +156,10 @@ impl SimulationWorld {
             say(events, Messages::abrupt_halt(self.locale));
             return false;
         }
-        // not modelled: Punished, drag_ball and move_bc (M7)
+        // C puts the ball and the chain down before she moves
+        let Some(u) = self.drag_in_flight(at, events) else {
+            return false; // C: done() does not come back
+        };
         self.u_on_newpos(at);
         self.place_steed_with_hero();
         self.earth_sense(events);
@@ -159,14 +169,34 @@ impl SimulationWorld {
         }
         // might be entering a special room, or leaving shop with unpaid goods
         events.extend(self.check_special_room(false, u, at));
-        if self.hurtles_over_liquid(at, events) {
+        if self.hurtles_over_liquid(at, stopping_short, events) {
             return false;
         }
-        if let Some(ret) = self.hurtle_trap(at, range, events) {
-            return ret;
+        if !stopping_short {
+            if let Some(ret) = self.hurtle_trap(at, range, via_jumping, events) {
+                return ret;
+            }
         }
         *range = (*range - 1).max(0); // make sure our range never goes negative
         true
+    }
+
+    /// C `hurtle_jump(arg, x, y)`: one square of the hero's jump. The last
+    /// one is not flown over: the caller of `walk_path` lands her there.
+    // C: dothrow.c hurtle_jump
+    pub(crate) fn hurtle_jump(
+        &mut self,
+        range: &mut i32,
+        x: isize,
+        y: isize,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let save_ewwalking = self.uprop(Prop::Wwalking).extrinsic;
+        // prevent jumping over water from being placed in that water
+        self.hero_props.get_mut(Prop::Wwalking).extrinsic |= I_SPECIAL;
+        let res = self.hurtle_step(range, x, y, events);
+        self.hero_props.get_mut(Prop::Wwalking).extrinsic = save_ewwalking;
+        res
     }
 
     /// Whether the hero's diagonal step `u` -> `at` goes between two rocks
@@ -375,10 +405,8 @@ impl SimulationWorld {
             self.seemimic(mon, events);
         }
         let mc = self.arena.actors[mon].coord;
-        let cc = (
-            mc.x as isize + (dx * range) as isize,
-            mc.y as isize + (dy * range) as isize,
-        );
+        let end = |from, d: i32| from as isize + (d * range) as isize;
+        let cc = (end(mc.x, dx), end(mc.y, dy));
         self.walk_path(mc, cc, |w, x, y| w.mhurtle_step(mon, x, y, events));
         // a trap on the way may have taken it off the level
         let landed = self.arena.actors.get(mon).filter(|m| !m.is_dead);
@@ -454,11 +482,8 @@ impl SimulationWorld {
         let stony = self.mdat(mon).is_some_and(touch_petrifies);
         if stony && !self.hero_body_armored() {
             // "{your,a} hurtling cockatrice" w/o assigned name
-            let article = if self.arena.actors[mon].is_tame {
-                Article::Your
-            } else {
-                Article::A
-            };
+            let tame = self.arena.actors[mon].is_tame;
+            let article = if tame { Article::Your } else { Article::A };
             let suppress = EXACT_NAME | SUPPRESS_NAME;
             let who = x_monnam(
                 &view,

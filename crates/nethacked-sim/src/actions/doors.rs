@@ -5,11 +5,12 @@ use nethacked_data::symbols::MAP_SYMS;
 use nethacked_data::ItemKindId as K;
 use nethacked_dungeon::Posed;
 use nethacked_i18n::{DoorLoss, Futile, Messages};
-use nethacked_types::{Coord, DoorState, Tile};
+use nethacked_types::{AttackType, Coord, DoorState, Tile};
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::makemon::STRAT_WAITMASK;
+use crate::mgear::species::attacktype;
 use crate::mon_types::MMove;
 use crate::props::accessible_at;
 use crate::props::effects::dist2;
@@ -103,12 +104,21 @@ impl SimulationWorld {
         }
     }
 
+    /// `domove_fight_empty`: a form that explodes is spent, victim or none.
+    // C: part of hack.c domove_fight_empty
+    fn explodes_at_nothing(&mut self, ev: &mut Vec<GameEvent>) {
+        self.nomul();
+        // same radius as explum()
+        self.wake_nearto(self.hero_coord(), 7 * 7, ev);
+        // not modelled: explum(NULL, attk) (hmonas, M7b)
+        self.form_dies(ev); // dead in the current form
+    }
+
     /// C `domove_fight_empty(x, y)`: with `F`, or onto an 'I' where no
     /// monster is, the hero attacks the square: thin air, a boulder or a
     /// statue, or solid terrain. The 'I' goes. Whether she did (and spends
     /// the time).
-    // not modelled: a polymorphed hero who explodes, with `wake_nearto`,
-    // `explum` and `rehumanize` (M7), the `m` prefix (no card)
+    // not modelled: the `m` prefix (M7c)
     // C: hack.c domove_fight_empty
     pub(crate) fn domove_fight_empty(
         &mut self,
@@ -159,9 +169,22 @@ impl SimulationWorld {
             (None, true) => Futile::Unknown,
             (None, false) => Futile::ThinAir,
         };
-        say(ev, &Messages::attack_empty(what, self.locale));
-        self.nomul();
+        self.attack_in_vain(what, ev);
         true
+    }
+
+    /// `domove_fight_empty` from its label `futile` on: the line, and the
+    /// end of a form that explodes.
+    // C: part of hack.c domove_fight_empty
+    pub(crate) fn attack_in_vain(&mut self, what: Futile, ev: &mut Vec<GameEvent>) {
+        let form = self.youmonst_data().filter(|_| self.hero.upolyd());
+        if form.is_some_and(|d| attacktype(d, AttackType::Explode)) {
+            say(ev, &Messages::explode_at_empty(what, self.locale));
+            self.explodes_at_nothing(ev);
+        } else {
+            say(ev, &Messages::attack_empty(what, self.locale));
+            self.nomul();
+        }
     }
 
     /// The boulder or the shown statue that `domove_fight_empty` attacks;
@@ -194,31 +217,21 @@ pub(crate) fn is_furniture(tile: &Tile) -> bool {
 }
 
 impl SimulationWorld {
-    /// C `doorlock(otmp, x, y)` for a wand of striking: the closed door at `at` is
-    /// broken, a secret one found first. True when it did something. Not a
-    /// door, or an open one: false.
-    // not modelled: the wands of opening and locking (`obstructed`) with their
-    // spells, force bolt (M7)
-    // C: lock.c doorlock
-    pub fn doorlock(&mut self, otmp: ItemId, at: Coord, events: &mut Vec<GameEvent>) -> bool {
-        if self.otyp(otmp) != Some(K::WAN_STRIKING) {
+    /// `doorlock` of striking: the closed door at `at` is broken, or goes off.
+    /// False for a door that is not closed.
+    // C: part of lock.c doorlock
+    pub(crate) fn door_struck(
+        &mut self,
+        at: Coord,
+        state: DoorState,
+        trapped: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        if !matches!(state, DoorState::Closed | DoorState::Locked) {
             return false;
         }
         // C's sawit and seeit: the view does not change until vision_recalc
         let seen = self.cansee(at);
-        if let Tile::SecretDoor { trapped, .. } = *self.level.get_tile(at) {
-            let state = DoorState::Closed; // whatever its lock was
-            self.level.set_tile(at, Tile::Door { state, trapped });
-            if seen {
-                say(events, Messages::door_appears_in_wall(self.locale));
-            }
-        }
-        let Tile::Door { state, trapped } = *self.level.get_tile(at) else {
-            return false;
-        };
-        if !matches!(state, DoorState::Closed | DoorState::Locked) {
-            return false;
-        }
         let state = if trapped {
             DoorState::NoDoor
         } else {
@@ -238,7 +251,6 @@ impl SimulationWorld {
             (true, Some(m)) => {
                 // mb_trapped() does its own wake_nearto()
                 self.mb_trapped(m, sawit, events);
-                self.lock_was_picked(at, events);
                 return true;
             }
             (true, None) => {
@@ -252,18 +264,7 @@ impl SimulationWorld {
         };
         self.wake_nearto(at, loudness, events);
         self.add_shop_damage(at, 0); // lock.c:1264
-        self.lock_was_picked(at, events);
         true
-    }
-
-    /// The end of `doorlock`: maybe an unseen monster zaps the door she's
-    /// unlocking.
-    // C: lock.c doorlock
-    fn lock_was_picked(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
-        if self.picking_at(at) {
-            self.stop_occupation(events);
-            self.reset_pick();
-        }
     }
 
     /// `doorlock`'s booby-trapped door with nobody in it (lock.c:1211-1224).

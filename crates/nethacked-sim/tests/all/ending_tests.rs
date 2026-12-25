@@ -52,6 +52,9 @@ fn the_traces_of_the_end_agree_whole() {
         ("end-fake-unknown-high", 1),
         ("end-fake-unknown-low", 1),
         ("end-fake-unknown-other", 1),
+        ("end-fake-known-high", 1),
+        ("end-fake-known-low", 1),
+        ("end-fake-known-other", 1),
     ] {
         let r = replay(name);
         let done = (r.agreed, r.played, r.stopped.is_none());
@@ -59,38 +62,16 @@ fn the_traces_of_the_end_agree_whole() {
     }
 }
 
-/// The other six stop where C goes on into what the engine has not: `can_make_bones`' draw
-/// (bones.c, M8), `desecrate_altar` and `gods_upset` (pray.c, M7), and the level teleport of the
-/// debug mode with its question to the wizard (teleport.c `scrolltele`).
+/// The others stop where C goes on into what the engine has not: `can_make_bones`' draw
+/// (bones.c, M8).
 #[test]
 fn the_other_traces_of_the_end_stop_at_a_named_call() {
     let bones = "C made 1 draws Rust did not";
-    for (name, agreed, stub, text) in [
-        ("end-offer-moloch", 0, None, bones),
-        ("end-offer-moloch-life", 0, None, bones),
-        (
-            "end-fake-known-high",
-            0,
-            Some("gods_upset"),
-            "at angrygods pray.c:725",
-        ),
-        (
-            "end-fake-known-low",
-            0,
-            Some("gods_upset"),
-            "at angrygods pray.c:725",
-        ),
-        (
-            "end-fake-known-other",
-            0,
-            Some("desecrate_altar"),
-            "at godvoice pray.c:1425",
-        ),
-    ] {
+    for name in ["end-offer-moloch", "end-offer-moloch-life"] {
         let r = replay(name);
         let d = r.difference.as_ref().expect(name);
-        assert_eq!((r.agreed, d.stub), (agreed, stub), "{name}");
-        assert!(d.text.ends_with(text), "{name}: {}", d.text);
+        assert_eq!((r.agreed, d.stub), (0, None), "{name}");
+        assert!(d.text.ends_with(bones), "{name}: {}", d.text);
     }
     for name in ["end-offer-moloch", "end-offer-moloch-life"] {
         let t = oracle::load(name);
@@ -260,6 +241,10 @@ fn from_the_vibrating_square_to_her_own_altar() {
         }
     }
     act(&mut w, ActionAst::Move(dir));
+    // a temple without its priest may frighten her out of moving
+    while w.hero.afflictions.transient.helpless > 0 {
+        act(&mut w, ActionAst::Wait);
+    }
     let offer = ActionAst::Sacrifice(index(&w, amulet));
     let mut again = saved_and_loaded(&w);
     let events = act(&mut w, offer.clone());

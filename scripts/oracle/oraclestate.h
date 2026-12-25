@@ -659,15 +659,125 @@ orc_free_spot(int x, int y)
     return 1;
 }
 
+/* `ORC_NAME` with `_` for each space */
+static void
+orc_unscore(char *s)
+{
+    for (; *s; s++)
+        if (*s == '_')
+            *s = ' ';
+}
+
+/* `set spell NAME N`: the memory of a spell, learned if she does not know it */
+static int
+orc_set_spell(const char *name, int know)
+{
+    int otyp, i;
+
+    for (otyp = FIRST_SPELL; otyp <= LAST_SPELL; otyp++)
+        if (OBJ_NAME(objects[otyp]) && !strcmpi(OBJ_NAME(objects[otyp]), name))
+            break;
+    if (otyp > LAST_SPELL)
+        return 0;
+    for (i = 0; i < MAXSPELL; i++)
+        if (svs.spl_book[i].sp_id == NO_SPELL
+            || svs.spl_book[i].sp_id == otyp) {
+            svs.spl_book[i].sp_id = otyp;
+            svs.spl_book[i].sp_lev = objects[otyp].oc_level;
+            svs.spl_book[i].sp_know = know;
+            return 1;
+        }
+    return 0;
+}
+
+/* `set skill NAME N`: N is P_UNSKILLED (1) ... P_GRAND_MASTER (6) */
+static int
+orc_set_skill(const char *name, int level)
+{
+    int i;
+
+    for (i = P_FIRST_WEAPON; i < P_NUM_SKILLS; i++)
+        if (!strcmpi(skill_name(i), name)) {
+            P_SKILL(i) = level;
+            if (P_MAX_SKILL(i) < level)
+                P_MAX_SKILL(i) = level;
+            return 1;
+        }
+    return 0;
+}
+
+/* O1 (M7a): the `set` items of magic, prayer and the form; 0 for no such key */
+static int
+orc_set_magic(const char *key, const char *val, const char *val2)
+{
+    static const char *const attr[A_MAX] = { "str", "int", "wis",
+                                             "dex", "con", "cha" };
+    char name[64];
+    struct obj *o;
+    int i, n = atoi(val2 ? val2 : val);
+
+    Strcpy(name, val);
+    orc_unscore(name);
+    for (i = 0; i < A_MAX; i++)
+        if (!strcmp(key, attr[i])) {
+            ABASE(i) = n;
+            if (AMAX(i) < n)
+                AMAX(i) = n;
+            disp.botl = TRUE;
+            return 1;
+        }
+    if (!strcmp(key, "blesscnt"))
+        u.ublesscnt = n;
+    else if (!strcmp(key, "angry"))
+        u.ugangr = n;
+    else if (!strcmp(key, "alignbase")) {
+        /* converted: the current alignment, the original one stays */
+        u.ualign.type = u.ualignbase[A_CURRENT] = n;
+        disp.botl = TRUE;
+    } else if (!strcmp(key, "mtimedone"))
+        u.mtimedone = n;
+    else if (!strcmp(key, "mh")) {
+        u.mh = n;
+        if (u.mhmax < n)
+            u.mhmax = n;
+        disp.botl = TRUE;
+    } else if (!strcmp(key, "lycn")) {
+        int mndx = name_to_mon(name, (int *) 0);
+
+        if (mndx < LOW_PM && strcmp(name, "none"))
+            return 0;
+        set_ulycn(mndx);
+    } else if (!strcmp(key, "forget")) {
+        /* the role's starting spells hold the first letters */
+        for (i = 0; i < MAXSPELL; i++)
+            svs.spl_book[i].sp_id = NO_SPELL, svs.spl_book[i].sp_know = 0;
+    } else if (!strcmp(key, "spell"))
+        return val2 && orc_set_spell(name, n);
+    else if (!strcmp(key, "skill"))
+        return val2 && orc_set_skill(name, n);
+    else if (!strcmp(key, "age")) {
+        for (o = gi.invent; o; o = o->nobj)
+            if (o->invlet == val[0]) {
+                o->age = n;
+                return 1;
+            }
+        return 0;
+    } else
+        return 0;
+    return 1;
+}
+
 int
 oracle_stage(const char *item)
 {
-    char key[32], val[64];
+    char key[32], val[64], val2[64];
     struct trap *t;
-    int x, y, n, mndx;
+    int x, y, n, mndx, got;
 
-    if (sscanf(item, "set %31s %63s", key, val) == 2) {
+    if ((got = sscanf(item, "set %31s %63s %63s", key, val, val2)) >= 2) {
         n = atoi(val);
+        if (orc_set_magic(key, val, got == 3 ? val2 : (char *) 0))
+            return 1;
         if (!strcmp(key, "tune"))
             Sprintf(svt.tune, "%.5s", val);
         else if (!strcmp(key, "uheard"))
@@ -998,6 +1108,57 @@ orc_add_mon(unsigned id)
 }
 
 /* ---- the hero ---------------------------------------------------------- */
+
+/* O1 (M7a, `@magic`): spells, skills, the form and what prayer and magic
+   read; written only for a scenario that asks, so an older trace records the
+   same bytes again */
+static void
+orc_hero_magic(OSB *b)
+{
+    static int on = -1;
+    int i, n;
+
+    if (on < 0)
+        on = getenv("NH_ORACLE_MAGIC") != 0;
+    if (!on)
+        return;
+    /* [otyp, level, memory], in the order of the spell letters */
+    osb_put(b, " spells=[");
+    for (i = 0; i < MAXSPELL && svs.spl_book[i].sp_id != NO_SPELL; i++)
+        osb_f(b, "%s[%d,%d,%d]", i ? "," : "", (int) svs.spl_book[i].sp_id,
+              (int) svs.spl_book[i].sp_lev, svs.spl_book[i].sp_know);
+    /* [skill, level, maximum, advance] of each the role can learn */
+    osb_put(b, "] skills=[");
+    for (i = n = 0; i < P_NUM_SKILLS; i++)
+        if (P_MAX_SKILL(i) > P_ISRESTRICTED || P_SKILL(i) > P_ISRESTRICTED)
+            osb_f(b, "%s[%d,%d,%d,%d]", n++ ? "," : "", i, (int) P_SKILL(i),
+                  (int) P_MAX_SKILL(i), (int) P_ADVANCE(i));
+    osb_f(b, "] weaponslots=%d skillsadvanced=%d", u.weapon_slots,
+          u.skills_advanced);
+    osb_f(b, " mh=%d mhmax=%d mtimedone=%d ulevelmax=%d", u.mh, u.mhmax,
+          u.mtimedone, u.ulevelmax);
+    /* the hero's own attributes and their peaks, saved while polymorphed */
+    osb_put(b, " macurr=[");
+    for (i = 0; i < A_MAX; i++)
+        osb_f(b, "%s%d", i ? "," : "", (int) u.macurr.a[i]);
+    osb_put(b, "] mamax=[");
+    for (i = 0; i < A_MAX; i++)
+        osb_f(b, "%s%d", i ? "," : "", (int) u.mamax.a[i]);
+    osb_put(b, "] amax=[");
+    for (i = 0; i < A_MAX; i++)
+        osb_f(b, "%s%d", i ? "," : "", (int) AMAX(i));
+    osb_put(b, "] uhpinc=[");
+    for (i = 0; i < u.ulevel && i < MAXULEV; i++)
+        osb_f(b, "%s%d", i ? "," : "", (int) u.uhpinc[i]);
+    osb_put(b, "] ueninc=[");
+    for (i = 0; i < u.ulevel && i < MAXULEV; i++)
+        osb_f(b, "%s%d", i ? "," : "", (int) u.ueninc[i]);
+    osb_f(b, "] uspellprot=%d usptime=%d uspmtime=%d ugifts=%d",
+          (int) u.uspellprot, (int) u.usptime, (int) u.uspmtime, u.ugifts);
+    /* the letter the pack gave last: the next one follows it (assigninvlet) */
+    osb_f(b, " lastinvnr=%d", gl.lastinvnr);
+}
+
 static void
 orc_hero_text(OSB *b)
 {
@@ -1101,6 +1262,7 @@ orc_hero_text(OSB *b)
         osb_f(b, "%s[%d,%d]", i ? "," : "", (int) tr[k].x, (int) tr[k].y);
     }
     osb_put(b, "]}");
+    orc_hero_magic(b);
     osb_put(b, " pack=");
     orc_chain(b, gi.invent, FALSE);
 }

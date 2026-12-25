@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+import json
 from typing import Any, Dict, List, Optional, Tuple
 
 # Dynamically locate nethacked_py binary if not installed via pip
@@ -62,6 +63,7 @@ ACTION_NAMES = [
     "FORCE",
     "QUAFF_HERE",
     "DIP_HERE",
+    "APPLY",
 ]
 
 
@@ -112,6 +114,7 @@ class NetHackEDGymEnv(gym.Env):
         max_steps: int = 1000,
         conduct_masking: bool = True,
         render_mode: Optional[str] = None,
+        host_time: Optional[int] = None,
     ):
         super().__init__()
         if render_mode is not None and render_mode not in self.metadata["render_modes"]:
@@ -129,6 +132,8 @@ class NetHackEDGymEnv(gym.Env):
             seed=0 if seed is None else seed,
             max_steps=max_steps,
             conduct_masking=conduct_masking,
+            # local seconds since 1970 (night, moon); None: the host's time
+            host_time=host_time,
         )
 
         self.action_space = spaces.Discrete(len(ACTION_NAMES))
@@ -193,6 +198,20 @@ class NetHackEDGymEnv(gym.Env):
         """Enable or disable strict voluntary conduct filtering in action masks."""
         self.conduct_masking = enabled
         self._env.set_conduct_masking(enabled)
+
+    def act(
+        self,
+        name: str,
+        index: Optional[int] = None,
+        direction: Optional[str] = None,
+        text: Optional[str] = None,
+        target: Optional[Tuple[int, int]] = None,
+    ) -> Tuple[List[str], Optional[Dict[str, Any]]]:
+        """A text action outside the discrete ones (``cast_ask``, ``pray``,
+        ``engrave_with``, ``answer``, ...): the lines said and the question
+        the game now asks, or ``None``."""
+        lines, question = self._env.act(name, index, direction, text, target)
+        return lines, None if question is None else json.loads(question)
 
     def overview(self) -> List[str]:
         """The levels the hero remembers, one line each (NetHack's ``^O``)."""

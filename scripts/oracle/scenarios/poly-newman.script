@@ -1,0 +1,14 @@
+; poly-newman: a new man or woman (newman, redist_attr)
+@turns
+@magic
+@want new (man|woman)|feel like a new
+@retry 60
+@runs 4
+yn-default n
+setup
+probe
+log on
+key l
+repeat 3 key s
+log off
+probe

@@ -2,7 +2,7 @@
 //! `defended`, `mon_hates_silver`) and how it is aligned, as the walk needs
 //! them: traps that do not harm it, objects it may touch.
 
-use nethacked_arena::{ActorId, ActorSpecies, ItemRecord};
+use nethacked_arena::{ActorId, ActorRecord, ActorSpecies, ItemRecord};
 use nethacked_data::mondata::*;
 use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop, WornMask};
@@ -31,6 +31,7 @@ pub fn hates_silver(ptr: &MonsterDef) -> bool {
 /// The dragon part of C `defends(adtyp, obj)`: whether scales or scale mail
 /// of kind `armor` protect against `adtyp`. The silver ones protect against
 /// no attack.
+// not modelled: what get_artifact's row defends against (artifact powers, M7b)
 // C: artifact.c defends
 fn dragon_armor_defends(adtyp: DamageType, armor: K) -> bool {
     let scales = if (K::GRAY_DRAGON_SCALE_MAIL..=K::YELLOW_DRAGON_SCALE_MAIL).contains(&armor) {
@@ -60,16 +61,25 @@ fn worn_where(obj: &ItemRecord) -> WornMask {
     WornMask(obj.obj.owornmask)
 }
 
+/// C `is_vampshifter(mon)`: the kind it changes from is a vampire.
+// C: mondata.h is_vampshifter
+pub(crate) fn vampshifter(mon: &ActorRecord) -> bool {
+    matches!(&mon.mon.cham, Some(ActorSpecies::Vanilla(c))
+    if matches!(
+        M::from_c_name(c),
+        Some(M::VAMPIRE | M::VAMPIRE_LEADER | M::VLAD_THE_IMPALER)
+    ))
+}
+
 impl SimulationWorld {
     /// C `is_vampshifter(mon)` (monst.h:217): a vampire in any shape.
     // C: monst.h is_vampshifter
     pub fn is_vampshifter(&self, mon: ActorId) -> bool {
-        let cham = self.arena.actors.get(mon).and_then(|m| m.mon.cham.as_ref());
-        matches!(cham, Some(ActorSpecies::Vanilla(c))
-        if matches!(
-            M::from_c_name(c),
-            Some(M::VAMPIRE | M::VAMPIRE_LEADER | M::VLAD_THE_IMPALER)
-        ))
+        if mon == self.player_id {
+            let cham = self.hero.mcham.and_then(|c| self.ruleset.monsters.get(c));
+            return cham.is_some_and(is_vampire);
+        }
+        self.arena.actors.get(mon).is_some_and(vampshifter)
     }
 
     /// C `mon_hates_silver(mon)`.

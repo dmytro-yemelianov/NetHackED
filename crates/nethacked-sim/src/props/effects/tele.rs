@@ -3,6 +3,7 @@
 //! says.
 
 use nethacked_arena::{ActorId, ItemRecord};
+use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::mondata::{amorphous, is_swimmer, likes_lava, passes_walls, throws_rocks};
 use nethacked_data::{ItemKindId as K, MonsterDef};
 use nethacked_dungeon::room::rtype::VAULT;
@@ -58,7 +59,7 @@ impl SimulationWorld {
             say(events, Messages::disoriented_moment(self.locale));
             return false;
         }
-        let stunned = self.hero.afflictions.transient.stunned > 0;
+        let stunned = self.stunned();
         let blessed = scroll.is_some_and(|s| s.buc == Buc::Blessed);
         if (self.teleport_control() || blessed) && !stunned {
             if !self.unconscious() {
@@ -231,23 +232,28 @@ impl SimulationWorld {
     /// C `teleds(nux, nuy, teleds_flags)`: the hero lands at `c`, with "You
     /// materialize in a different location!" for a teleport (C's
     /// `flags.verbose` being on).
-    // not modelled: the ball and chain, dragged or taken along (M7)
     // not modelled: hideunder and a mimic's disguise of a polymorphed hero (M7)
     // C: teleport.c teleds
-    fn teleds_by(&mut self, c: Coord, is_teleport: bool, events: &mut Vec<GameEvent>) {
+    pub(crate) fn teleds_by(&mut self, c: Coord, is_teleport: bool, events: &mut Vec<GameEvent>) {
         let in_vault = self.vault_occupied(cstr(&self.hero_rooms.urooms)) != 0;
         let vault_guard = if in_vault { self.findgd() } else { None };
         if self.plight.utraptype == UTrapType::BuriedBall {
             self.buried_ball_to_punishment(events); // unearth it
         }
+        let bc_moves = self.teleds_ball(c, is_teleport, events);
         self.reset_utrap(false, events);
+        let was_swallowed = self.plight.uswallow;
         self.set_ustuck(None); // clears uswallow
         let old = self.hero_coord();
         self.plight.set_u0(old);
+        if let Some(allow_drag) = bc_moves.filter(|_| !was_swallowed) {
+            self.teleds_drag_ball(c, allow_drag, events);
+        }
         self.u_on_newpos(c);
         self.place_steed_with_hero();
         self.earth_sense(events);
         self.fill_pit(old, events);
+        self.placebc(events); // if they were taken off the map
         self.update_player_regions();
         self.nomul();
         self.vision_recalc(); // vision before effects
@@ -267,6 +273,40 @@ impl SimulationWorld {
         if self.ending.game.is_none() {
             self.invocation_message(events);
             self.notice_all_mons(true, events);
+        }
+    }
+
+    /// `teleds`' ball and chain before she goes: `drag_ball` moves them when
+    /// the ball may stay where it is, or when she may drag it (the answer,
+    /// `allow_drag`); else they leave the map.
+    // C: teleport.c teleds
+    fn teleds_ball(
+        &mut self,
+        c: Coord,
+        is_teleport: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> Option<bool> {
+        if !self.punished() || self.ball_is_free() {
+            return None;
+        }
+        let far = self.hero_coord().chebyshev_distance(c) > 1;
+        let loaded = self.hero_encumbrance() > EncumbranceTier::Burdened;
+        let allow_drag = !is_teleport && !loaded && !far;
+        let ball = self.ball_on_floor();
+        if allow_drag || ball.is_some_and(|b| b.chebyshev_distance(c) <= 2) {
+            return Some(allow_drag);
+        }
+        self.unplacebc(events); // have to move the ball
+        None
+    }
+
+    // C: teleport.c teleds
+    fn teleds_drag_ball(&mut self, c: Coord, allow_drag: bool, events: &mut Vec<GameEvent>) {
+        if let Some(dragged) = self.drag_ball(c, allow_drag, events) {
+            self.put_bc_back(dragged, events);
+        } else if self.punished() && !self.ball_is_free() {
+            // a trap she was jerked into may have freed her
+            self.unplacebc(events);
         }
     }
 

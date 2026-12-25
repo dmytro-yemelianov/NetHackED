@@ -1,0 +1,2 @@
+--@include mgroom
+-- jump-none: a Valkyrie cannot jump far (jump: !Jumping)

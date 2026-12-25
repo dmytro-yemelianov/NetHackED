@@ -1,0 +1,41 @@
+; ball-nymph: a nymph would rob her of her chain
+@turns
+@magic
+@want chain
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+key m
+key s
+log off
+probe

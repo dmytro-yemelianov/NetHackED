@@ -1,0 +1,21 @@
+; pray-curse-loadstone: the worst cursed item is a loadstone under a heavy load (worst_cursed_item)
+@turns
+@magic
+@want glow|amber|aura
+@nowizard
+@endgame
+@retry 60
+yn-default n
+setup
+set blesscnt 0
+set str 6
+set record 10
+set luck 10
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

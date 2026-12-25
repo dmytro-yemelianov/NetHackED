@@ -25,7 +25,7 @@ impl SimulationWorld {
     /// step in seven she stops (a shopkeeper she sees is paid instead) and a
     /// pet flees `rnd(6)`; a frozen or sleeping one "doesn't seem to move!";
     /// else she goes on. Whether she stopped, which takes the time.
-    // not modelled: Punished, the hero in a wall (M7)
+    // not modelled: the hero in a wall (M7)
     // C: uhitm.c do_attack
     pub(crate) fn bump_safemon(
         &mut self,
@@ -36,7 +36,7 @@ impl SimulationWorld {
         // C's foo: a pet with a tail does not change places
         let tail =
             self.mdat(mon).is_some_and(is_longworm) && self.arena.actors[mon].mon.wormno != 0;
-        let stop = self.rn2(7) == 0 || tail;
+        let stop = self.punished() || self.rn2(7) == 0 || tail;
         if stop || self.in_tended_shop(to) {
             if !self.move_ctx.travel
                 && self.move_ctx.run == 0
@@ -79,8 +79,8 @@ impl SimulationWorld {
         (m.is_peaceful || tame(m))
             && self.canspotmon(m)
             && t.confused == 0
-            && t.hallucinating == 0
-            && t.stunned == 0
+            && !self.hallucination()
+            && !self.stunned()
     }
 
     /// uhitm.c:481-486: `c` is in a shop whose shopkeeper is inside it.
@@ -214,7 +214,7 @@ impl SimulationWorld {
     /// What the square does to the monster that was put there: water and
     /// lava, then the trap. A death is the hero's kill, with `rn2(4)` for the
     /// guilt (hack.c:2213).
-    // not modelled: u.ugangr (M7); livelog
+    // not modelled: livelog (M8)
     // C: hack.c domove_swap_with_pet
     fn swapped_into_danger(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let victim = self.arena.actors[mon].clone();
@@ -229,7 +229,7 @@ impl SimulationWorld {
             MTrap::Caught | MTrap::Moved => {
                 // there's already been a trap message, reinforce it
                 self.abuse_dog(mon, events);
-                self.alignment_record = nethacked_core::adjalign(self.alignment_record, -3, lim);
+                self.adjalign_with(-3, lim);
             }
             MTrap::Killed => {
                 nethacked_core::conducts::record_kill(&mut self.conducts);
@@ -242,6 +242,7 @@ impl SimulationWorld {
                 self.newexplevel(events);
                 if self.rn2(4) != 0 {
                     say(events, Messages::guilty_about_your_pet(self.locale));
+                    self.gods.ugangr += 1;
                     self.alignment_record =
                         nethacked_core::adjalign(self.alignment_record, -15, lim);
                 }

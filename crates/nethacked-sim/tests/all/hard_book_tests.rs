@@ -80,7 +80,7 @@ fn the_cursed_books_of_the_trace_are_too_hard() {
         assert_eq!(w.arena.items.get(book).is_none(), gone);
     }
     assert_eq!(w.tape_left(), 0, "C draws Rust did not make");
-    assert!(w.known_spells.is_empty() && !w.oc_name_known(K::SPE_FINGER_OF_DEATH));
+    assert!(w.spells.spl_book.is_empty() && !w.oc_name_known(K::SPE_FINGER_OF_DEATH));
     assert_eq!(w.acurr(Attr::Str).to_string(), t.end["St"]);
     assert_eq!(hp(&w).to_string(), t.end["hp"]);
     assert_eq!(w.scheduler.turn.to_string(), t.end["moves"]);
@@ -93,7 +93,7 @@ fn misread(raw: &[u64], set: impl Fn(&mut SimulationWorld)) -> (SimulationWorld,
     let book = carry(&mut w, K::SPE_FINGER_OF_DEATH, Buc::Cursed, false);
     w.attach_raw(raw.to_vec());
     let said = read(&mut w, book);
-    assert!(w.known_spells.is_empty());
+    assert!(w.spells.spl_book.is_empty());
     (w, said)
 }
 
@@ -200,7 +200,7 @@ fn an_uncursed_book_is_too_hard_by_chance() {
                 "{kind:?} {int} {lenses} {roll}: {said:?}"
             );
             assert_eq!(w.oc_name_known(kind), begins, "{kind:?}");
-            assert_eq!(w.known_spells.len(), usize::from(begins));
+            assert_eq!(w.spells.spl_book.len(), usize::from(begins));
         }
     }
     for level in [K::SPE_FORCE_BOLT, K::SPE_FINGER_OF_DEATH] {

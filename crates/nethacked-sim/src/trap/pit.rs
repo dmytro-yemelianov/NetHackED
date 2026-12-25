@@ -195,7 +195,14 @@ impl SimulationWorld {
                 return;
             }
         }
-        // not modelled: Punished, unplacebc, ballfall and placebc (M7)
+        if self.ball_on_floor().is_some() {
+            self.unplacebc(events);
+            self.ballfall(events);
+            self.placebc(events);
+            if self.ending.game.is_some() {
+                return;
+            }
+        }
         if !fall.conj_pit {
             self.selftouch(SelfTouch::Falling, events);
         }

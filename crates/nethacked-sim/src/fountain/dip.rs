@@ -1,9 +1,7 @@
 //! A dip into a fountain (fountain.c `dipfountain`, `wash_hands`).
 
-use std::sync::Arc;
-
 use nethacked_arena::ItemId;
-use nethacked_data::{ItemKindId as K, Prop, WornMask};
+use nethacked_data::ItemKindId as K;
 use nethacked_i18n::{makeplural, DipLine as Line, Messages, MonHand};
 use nethacked_types::{Alignment, Buc, Tile};
 
@@ -68,27 +66,11 @@ impl SimulationWorld {
             // Be *REAL* nice
             say(events, Line::HandReaches.text(self.locale));
             say(events, Line::HandRetreats.text(self.locale));
-            let rules = Arc::clone(&self.ruleset);
-            let excalibur = rules.artifacts.iter().find(|a| a.id == "ART_EXCALIBUR");
-            if let Some(a) = excalibur {
-                let history = &mut self.arena.artifact_history;
-                rules.christen_artifact(&mut self.arena.items[obj], a, history);
+            self.oname_artifact(obj, "ART_EXCALIBUR", events);
+            if let Some(m) = self.get_artifact(obj) {
+                self.discover_artifact(m, events);
             }
-            // oname: can't dual-wield with artifact as secondary weapon
-            if self.uswapwep() == Some(obj) {
-                self.untwoweapon(events);
-            }
-            if self.uwep() == Some(obj) {
-                let mut worn = self.worn_parts();
-                worn.set_artifact_intrinsic(obj, true, WornMask::W_WEP);
-            }
-            // if obj is owned by a shop, increase your bill
-            if self.arena.items[obj].obj.unpaid {
-                self.alter_cost(obj, 0);
-            }
-            // not modelled: discover_artifact(ART_EXCALIBUR), the list of the
-            // artifacts she knows (M7)
-            self.bless(obj);
+            self.buc_of_lit(obj, Self::bless, events);
             let o = &mut self.arena.items[obj];
             (o.erosion, o.obj.oeroded2) = (0, 0);
             o.proofed = true;
@@ -96,7 +78,7 @@ impl SimulationWorld {
             // Ha!  Trying to cheat her.
             say(events, Line::FreezingMist.text(self.locale));
             say(events, Line::FountainDisappears.text(self.locale));
-            self.curse(obj);
+            self.buc_of_lit(obj, Self::curse, events);
             if self.arena.items[obj].enchantment > -6 && self.rn2(3) == 0 {
                 self.arena.items[obj].enchantment -= 1;
             }
@@ -118,7 +100,7 @@ impl SimulationWorld {
         match self.rnd(30) {
             16 => {
                 if let Some(obj) = obj.filter(|_| buc != Some(Buc::Cursed)) {
-                    self.curse(obj); // coins stay as they are
+                    self.buc_of_lit(obj, Self::curse, events); // coins stay as they are
                 }
             }
             17..=20 => match obj.filter(|_| buc == Some(Buc::Cursed)) {
@@ -126,7 +108,7 @@ impl SimulationWorld {
                     if !self.blind() {
                         say(events, Line::Glows.text(loc));
                     }
-                    self.uncurse(obj);
+                    self.buc_of_lit(obj, Self::uncurse, events);
                 }
                 None => say(events, Line::Loss.text(loc)),
             },
@@ -182,7 +164,7 @@ impl SimulationWorld {
 
     /// C `fingers_or_gloves(TRUE)`: "gloves" or "gauntlets", else "fingers".
     // C: do_wear.c fingers_or_gloves
-    pub(super) fn fingers_or_gloves(&self) -> String {
+    pub(crate) fn fingers_or_gloves(&self) -> String {
         match self.worn.uarmg {
             Some(uarmg) => self.gloves_simple_name(Some(uarmg)).into(),
             None => makeplural(self.body_part(self.player_id, Part::Finger)),
@@ -198,7 +180,7 @@ impl SimulationWorld {
         let line = Messages::you_wash_hands(uarmg.is_some(), hand, self.locale);
         say(events, &line);
         if was_glib {
-            self.set_itimeout(Prop::Glib, 0);
+            self.make_glib(0, events);
             let line = Messages::slippery(&self.fingers_or_gloves(), false, self.locale);
             say(events, &line);
         }

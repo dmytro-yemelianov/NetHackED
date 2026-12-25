@@ -95,7 +95,8 @@ impl SimulationWorld {
     /// The Samurai's ya from a yumi is not an engine role.
     // not modelled: a two-hander shattering the target's weapon on a
     // dieroll of 2, with `obj_resists`, `setmnotwielded`, `Yobjnam2`,
-    // `Monnam`, `mon_nam`, `m_useupall` and `monflee` (M7); poison (M7);
+    // `Monnam`, `mon_nam`, `m_useupall` and `monflee` (M7b); poison,
+    // of a weapon and of one that is permapoisoned (M7b);
     // a lit artifact light on a monster that hates it, `mon_hates_light`
     // and its line (M7)
     // C: uhitm.c hmon_hitmon_weapon_melee
@@ -152,7 +153,7 @@ impl SimulationWorld {
         let Some(mid) = mid.filter(|m| self.backstabbable(*m)) else {
             return;
         };
-        if self.role_is(RoleId::Rogue) && self.hero.polymorph.is_none() && hand_to_hand {
+        if self.role_is(RoleId::Rogue) && !self.hero.upolyd() && hand_to_hand {
             let line =
                 Messages::strike_from_behind(&self.mon_nam(&self.arena.actors[mid]), self.locale);
             crate::world::say(events, &line);

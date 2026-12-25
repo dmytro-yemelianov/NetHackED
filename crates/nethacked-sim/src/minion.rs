@@ -14,6 +14,7 @@ mod guardian;
 mod summon;
 mod talk;
 
+pub(crate) use summon::god_of;
 pub(crate) use talk::scan_long;
 
 /// C `A_LAWFUL` (align.h).

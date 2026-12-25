@@ -11,10 +11,9 @@
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::{CharacterConfig, ItemKindId as I, MonsterSpeciesId};
-use nethacked_sim::actions::wand::ports::WandDraw;
 use nethacked_sim::progress::{A_CON, A_STR};
 use nethacked_sim::{ActionAst, GameEvent, ObjectTimerKind, ObjectTimerTarget, SimulationWorld};
-use nethacked_types::{Buc, Coord, Direction, Locale, PolymorphForm, Tile};
+use nethacked_types::{Buc, Coord, Direction, Locale, Tile};
 use rand::{Rng, RngCore, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 #[allow(dead_code)]
@@ -62,7 +61,7 @@ fn world() -> SimulationWorld {
 /// Unpolymorphed hero whose player actor (the HP authority) is at `hp/max`.
 fn set_hp(w: &mut SimulationWorld, hp: i32, max_hp: i32) {
     let pid = w.player_id;
-    w.hero.polymorph = None;
+    w.hero.end_form();
     w.hero.base_hp = hp;
     w.hero.base_max_hp = max_hp;
     w.arena.actors[pid].hp = hp as u32;
@@ -74,12 +73,12 @@ fn set_polymorphed(w: &mut SimulationWorld, form: (i32, i32), base: (i32, i32)) 
     let pid = w.player_id;
     w.hero.base_hp = base.0;
     w.hero.base_max_hp = base.1;
-    w.hero.polymorph = Some(PolymorphForm {
-        monster_id: usize::from(MonsterSpeciesId::GOBLIN.0),
-        hp: form.0,
-        max_hp: form.1,
-        duration: 100,
-    });
+    w.hero
+        .set_form(usize::from(MonsterSpeciesId::GOBLIN.0), form.1, 100);
+    w.hero.mh = form.0;
+    w.hero.macurr = w.progress.attr_base;
+    w.hero.mamax = w.progress.attr_max;
+    w.hero.mfemale = w.arena.actors[pid].sex == Some(nethacked_arena::ActorSex::Female);
     w.arena.actors[pid].hp = form.0 as u32;
     w.arena.actors[pid].max_hp = form.1 as u32;
 }
@@ -131,10 +130,8 @@ fn explosion(q: u32) -> GameEvent {
 /// Action-owned draws from `rng`: the gate, `dice` faces, then the exercise roll.
 fn script(rng: &ChaCha8Rng, dice: usize) -> (u32, Vec<u32>, u32) {
     let mut rng = rng.clone();
-    let gate = WandDraw::Below(100).sample(&mut rng);
-    let faces = (0..dice)
-        .map(|_| WandDraw::SignedDie(6).sample(&mut rng))
-        .collect();
+    let gate = rng.random_range(0..100u32);
+    let faces = (0..dice).map(|_| rng.random_range(1..=6u32)).collect();
     let roll = rng.random_range(0..2u32);
     (gate, faces, roll)
 }
@@ -163,9 +160,9 @@ const FACES_1_2_6_ROLL1: u64 = 165_475;
 /// `rng` advanced by the gate, `dice` faces and (optionally) the exercise roll.
 fn advanced(rng: &ChaCha8Rng, dice: usize, exercise: bool) -> ChaCha8Rng {
     let mut rng = rng.clone();
-    WandDraw::Below(100).sample(&mut rng);
+    rng.random_range(0..100u32);
     for _ in 0..dice {
-        WandDraw::SignedDie(6).sample(&mut rng);
+        rng.random_range(1..=6u32);
     }
     if exercise {
         let _ = rng.random_range(0..2u32);
@@ -213,7 +210,7 @@ fn assert_twin(
 fn no_beam_or_dust(events: &[GameEvent]) {
     assert!(!events.iter().any(|e| matches!(
         e,
-        GameEvent::BeamPropagated { .. } | GameEvent::AttackLanded { .. }
+        GameEvent::RayDrawn { .. } | GameEvent::AttackLanded { .. }
     )));
     assert!(!events.iter().any(|e| matches!(
         e,
@@ -240,7 +237,7 @@ fn f01_case(roll: u32) {
     let events = w.step_player_action(zap());
 
     // No beam, dust, exercise or encumbrance line (and no turn tick).
-    assert_eq!(events, vec![explosion(1)]);
+    assert_eq!(events, vec![explosion(1), GameEvent::HeroHurt]);
     no_beam_or_dust(&events);
     assert_eq!(w.arena.actors[pid].hp, 41);
     assert_eq!(w.hero.base_hp, 41);
@@ -256,7 +253,7 @@ fn f01_case(roll: u32) {
         t.progress.attr_exercise[A_STR] = -(roll as i8);
         t.rng = advanced(&pre.rng, 3, true);
     });
-    assert_twin(&w, &events, &[explosion(1)], &twin);
+    assert_twin(&w, &events, &[explosion(1), GameEvent::HeroHurt], &twin);
 
     // Save/load round trip and the next RNG bytes.
     let json = w.to_save_json().unwrap();
@@ -304,7 +301,7 @@ fn f_b1_pre_02_positive1_rolls_two_dice() {
         // post_spe + 2 = 2 dice.
         t.rng = advanced(&pre.rng, 2, true);
     });
-    assert_twin(&w, &events, &[explosion(1)], &twin);
+    assert_twin(&w, &events, &[explosion(1), GameEvent::HeroHurt], &twin);
 }
 
 #[test]
@@ -339,7 +336,7 @@ fn f_b1_pre_03_half_physical_survives_where_control_dies() {
         t.progress.attr_exercise[A_STR] = -(roll as i8);
         t.rng = advanced(&rng, 3, true);
     });
-    assert_twin(&w, &events, &[explosion(1)], &twin);
+    assert_twin(&w, &events, &[explosion(1), GameEvent::HeroHurt], &twin);
 
     // Control without the Orb: the full 9 kills.
     let mut w = world();
@@ -349,7 +346,15 @@ fn f_b1_pre_03_half_physical_survives_where_control_dies() {
     pin_tier(&mut w);
     w.rng = rng.clone();
     let events = w.step_player_action(zap());
-    assert_eq!(events, vec![explosion(1), log("You die..."), log(GO)]);
+    assert_eq!(
+        events,
+        vec![
+            explosion(1),
+            GameEvent::HeroHurt,
+            log("You die..."),
+            log(GO)
+        ]
+    );
     assert_eq!(w.arena.actors[pid].hp, 0);
     assert!(w.arena.actors[pid].is_dead);
     assert!(w.arena.items.get(id).is_some());
@@ -369,13 +374,22 @@ fn f_b1_pre_04_fatal_backfire_stops_before_retirement_exercise_and_time() {
 
     let events = w.step_player_action(zap());
 
-    assert_eq!(events, vec![explosion(1), log("You die..."), log(GO)]);
+    assert_eq!(
+        events,
+        vec![
+            explosion(1),
+            GameEvent::HeroHurt,
+            log("You die..."),
+            log(GO)
+        ]
+    );
     assert_eq!(w.arena.actors[pid].hp, 0);
     assert!(w.arena.actors[pid].is_dead);
     // B1's retirement did not run: the charged record is still carried
     // (Rust state before any death processing; C end.c:1157 is held H8).
     let mut charged = pre.arena.items[id].clone();
     charged.enchantment = 0;
+    charged.obj.in_use = true; // backfire, in case losehp() is fatal
     assert_eq!(w.arena.items.get(id), Some(&charged));
     assert_eq!(w.worn(), pre.worn());
     assert_eq!(w.object_timers, pre.object_timers);
@@ -411,7 +425,7 @@ fn f_b1_pre_05_polymorphed_absorbs_and_skips_exercise() {
         set_polymorphed(t, (form_hp, 30), (20, 20));
         t.rng = advanced(&pre.rng, 2, false);
     });
-    assert_twin(&w, &events, &[explosion(1)], &twin);
+    assert_twin(&w, &events, &[explosion(1), GameEvent::HeroHurt], &twin);
 }
 
 #[test]
@@ -443,10 +457,12 @@ fn f_b1_pre_06_rehumanize_under_s5_guard_rereads_live_form() {
 
     let events = w.step_player_action(zap());
 
-    // HE07-owned known mismatch vs C polyman("You return to %s form!").
-    let revert = log(nethacked_i18n::Messages::revert_form(Locale::En));
-    assert_eq!(events[..2], [explosion(1), revert.clone()]);
-    assert!(w.hero.polymorph.is_none());
+    let revert = log("You return to human form!");
+    assert_eq!(
+        events[..3],
+        [explosion(1), GameEvent::HeroHurt, revert.clone()]
+    );
+    assert!(!w.hero.upolyd());
     assert_eq!(w.hero.base_hp, 20);
     assert!(w.arena.items.get(id).is_none());
     assert_eq!(w.progress.attr_exercise[A_STR], -(roll as i8));
@@ -457,7 +473,14 @@ fn f_b1_pre_06_rehumanize_under_s5_guard_rereads_live_form() {
         t.progress.attr_exercise[A_STR] = -(roll as i8);
         t.rng = advanced(&pre.rng, 2, true);
     });
-    assert_twin(&w, &events, &[explosion(1), revert], &twin);
+    // C rehumanize: nomul(0) stops what she was about
+    w.moveloop.interrupted = twin.0.moveloop.interrupted;
+    assert_twin(
+        &w,
+        &events,
+        &[explosion(1), GameEvent::HeroHurt, revert],
+        &twin,
+    );
 }
 
 #[test]
@@ -486,7 +509,7 @@ fn f_b1_pre_07_saturated_exercise_skips_draw_but_reaches_callback() {
             t.rng = advanced(&pre.rng, 2, roll.is_some());
         });
         // No exercise or encumbrance line: the tier is unchanged.
-        assert_twin(&w, &events, &[explosion(1)], &twin);
+        assert_twin(&w, &events, &[explosion(1), GameEvent::HeroHurt], &twin);
     }
 
     // Saturated with a tier change caused by the retirement: still no draw,
@@ -512,7 +535,12 @@ fn f_b1_pre_07_saturated_exercise_skips_draw_but_reaches_callback() {
             t.progress.last_reported_encumbrance = EncumbranceTier::Unencumbered;
             t.rng = advanced(&pre.rng, 2, false);
         });
-        assert_twin(&w, &events, &[explosion(1), unencumbered], &twin);
+        assert_twin(
+            &w,
+            &events,
+            &[explosion(1), GameEvent::HeroHurt, unencumbered],
+            &twin,
+        );
     }
 }
 
@@ -535,7 +563,10 @@ fn f_b1_pre_08_retirement_precedes_the_encumbrance_report() {
     let events = w.step_player_action(zap());
 
     let unencumbered = log("Your movements are now unencumbered.");
-    assert_eq!(events[..2], [explosion(1), unencumbered.clone()]);
+    assert_eq!(
+        events[..3],
+        [explosion(1), GameEvent::HeroHurt, unencumbered.clone()]
+    );
     assert_eq!(
         w.progress.last_reported_encumbrance,
         EncumbranceTier::Unencumbered
@@ -547,7 +578,12 @@ fn f_b1_pre_08_retirement_precedes_the_encumbrance_report() {
         t.progress.last_reported_encumbrance = EncumbranceTier::Unencumbered;
         t.rng = advanced(&pre.rng, 2, true);
     });
-    assert_twin(&w, &events, &[explosion(1), unencumbered], &twin);
+    assert_twin(
+        &w,
+        &events,
+        &[explosion(1), GameEvent::HeroHurt, unencumbered],
+        &twin,
+    );
 }
 
 // C: zap.c backfire -> invent.c useupall; shk.c obfree, which keeps a billed
@@ -603,11 +639,11 @@ fn f_b1_pre_10_cursed_non_backfire_equals_uncursed_after_one_gate_draw() {
     cursed.rng = seeded(0, |gate, _, _| gate != 0);
     let mut uncursed = cursed.clone();
     uncursed.arena.items[id].buc = Buc::Uncursed;
-    WandDraw::Below(100).sample(&mut uncursed.rng);
+    uncursed.rng.random_range(0..100u32);
 
     let events = cursed.step_player_action(zap());
     assert_eq!(events, uncursed.step_player_action(zap()));
-    assert!(matches!(events[0], GameEvent::BeamPropagated { .. }));
+    assert!(matches!(events[0], GameEvent::RayDrawn { .. }));
     assert_eq!(cursed.arena.items[id].enchantment, 1);
     uncursed.arena.items[id].buc = Buc::Cursed;
     assert_eq!(cursed.rng, uncursed.rng);
@@ -624,10 +660,14 @@ fn f_b1_pre_11_uncursed_and_blessed_are_unchanged() {
         w.rng = seeded(0, |gate, _, _| gate == 0);
         let pre = w.clone();
         let events = w.step_player_action(zap());
-        // No action-owned draw: the beam, then exactly a Wait's continuation.
-        let twin = wait_twin(&pre, |t| t.arena.items[id].enchantment = 1);
+        // The ray's range, then exactly a Wait's continuation.
+        let twin = wait_twin(&pre, |t| {
+            t.arena.items[id].enchantment = 1;
+            t.plight.udx = 1; // C getdir
+            t.rng.random_range(0..7u32);
+        });
         assert_twin(&w, &events, &events[..1], &twin);
-        assert!(matches!(events[0], GameEvent::BeamPropagated { .. }));
+        assert!(matches!(events[0], GameEvent::RayDrawn { .. }));
         w.arena.items[id].buc = Buc::Uncursed;
         runs.push((events, state(&w), w.rng.clone()));
     }
@@ -652,7 +692,7 @@ fn f_b1_pre_12_a_wand_of_127_charges_rolls_128_dice() {
         t.progress.attr_exercise[A_STR] = -(roll as i8);
         t.rng = advanced(&pre.rng, 128, true);
     });
-    assert_twin(&w, &events, &[explosion(1)], &twin);
+    assert_twin(&w, &events, &[explosion(1), GameEvent::HeroHurt], &twin);
 }
 
 // A cursed wand without a charge wrests one (zap.c:2516-2520), then reaches
@@ -728,8 +768,8 @@ fn f09_zero_cursed_wrest_then_backfire_rolls_one_die_on_the_post_wrest_charge() 
 
         let events = w.step_player_action(zap());
 
-        let prefix = [log(WREST), explosion(1)];
-        assert_eq!(events[..2], prefix);
+        let prefix = [log(WREST), explosion(1), GameEvent::HeroHurt];
+        assert_eq!(events[..3], prefix);
         // No direction, effect or dust; the whole item is retired once.
         no_beam_or_dust(&events);
         assert!(w.arena.items.get(id).is_none());
@@ -765,12 +805,19 @@ fn f09_zero_cursed_fatal_backfire_stops_before_retirement_exercise_and_time() {
 
     assert_eq!(
         events,
-        vec![log(WREST), explosion(1), log("You die..."), log(GO)]
+        vec![
+            log(WREST),
+            explosion(1),
+            GameEvent::HeroHurt,
+            log("You die..."),
+            log(GO)
+        ]
     );
     assert!(w.arena.actors[pid].is_dead);
     // The wrested (-1) record is still carried: no retirement or dust.
     let mut wrested = pre.arena.items[id].clone();
     wrested.enchantment = -1;
+    wrested.obj.in_use = true;
     assert_eq!(w.arena.items.get(id), Some(&wrested));
     assert_eq!(w.progress, pre.progress);
     assert_eq!(
@@ -792,7 +839,7 @@ fn f10_zero_cursed_wrest_without_backfire_beams_then_turns_to_dust_once() {
     let events = w.step_player_action(zap());
 
     assert_eq!(events[0], log(WREST));
-    assert!(matches!(events[1], GameEvent::BeamPropagated { .. }));
+    assert!(matches!(events[1], GameEvent::RayDrawn { .. }));
     assert_eq!(events[2], log("The wand of fire turns to dust."));
     assert_eq!(
         events
@@ -804,7 +851,9 @@ fn f10_zero_cursed_wrest_without_backfire_beams_then_turns_to_dust_once() {
     assert!(w.arena.items.get(id).is_none());
     let twin = wait_twin(&pre, |t| {
         t.arena.items.remove(id);
+        t.plight.udx = 1; // C getdir
         t.rng = zero_advanced(&pre.rng, true, 0, false);
+        t.rng.random_range(0..7u32);
     });
     assert_twin(&w, &events, &events[..3], &twin);
 }

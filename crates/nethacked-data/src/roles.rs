@@ -306,5 +306,5 @@ pub fn spawn_player_character(
 
 pub use crate::role_tables::{
     race_stats, rank_of, rank_title, role_stats, xlev_to_rank, Advance, LevelAbility, RaceStats,
-    Rank, RoleStats,
+    Rank, RoleSpells, RoleStats, SpellStat,
 };

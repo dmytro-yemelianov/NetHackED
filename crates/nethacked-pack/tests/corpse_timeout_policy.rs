@@ -142,6 +142,7 @@ fn captured_preedit_full_bundle_hash_and_bytes_still_load_without_new_facts() {
     }
     for role in &mut old.ruleset.roles {
         role.original_monster = None;
+        role.spells = Default::default(); // M7a S1: new field
     }
     // Before M3 only C's FIRE_RES `oc_oprop` was carried.
     for def in &mut old.ruleset.items {

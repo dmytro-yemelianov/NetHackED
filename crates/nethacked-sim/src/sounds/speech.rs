@@ -18,7 +18,9 @@ use crate::world::{say, SimulationWorld};
 impl SimulationWorld {
     /// The hero's polymorphed form (C `u.umonnum` when `Upolyd`).
     pub(super) fn hero_form(&self) -> Option<M> {
-        self.hero.polymorph.as_ref()?;
+        if !self.hero.upolyd() {
+            return None;
+        }
         self.youmonst_data().and_then(|d| d.id)
     }
 
@@ -35,7 +37,7 @@ impl SimulationWorld {
     }
 
     /// `MS_VAMPIRE`: by tameness, peacefulness, the night, and what the hero is.
-    // not modelled: midnight (M7); `urace.individual`, the word for one of her race, which
+    // not modelled: `urace.individual`, the word for one of her race, which
     // the race noun stands for (M7); body_part(BLOOD) of a polymorphed hero (M7)
     // C: sounds.c domonnoise
     pub(super) fn vampire_speech(&mut self, mon: ActorId) -> Reply {
@@ -50,7 +52,7 @@ impl SimulationWorld {
             } else {
                 S::Craving {
                     child: nightchild,
-                    midnight: false,
+                    midnight: self.midnight(),
                     night: isnight,
                 }
             }

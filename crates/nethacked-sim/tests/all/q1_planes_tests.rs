@@ -196,10 +196,7 @@ fn a_flying_rider_keeps_her_steed_out_of_the_water() {
     grant(&mut w, Prop::Flying);
     let pony = spawn(&mut w, M::PONY, at(HERO.0, HERO.1));
     w.arena.actors[pony].is_tame = true;
-    w.hero.mount = Some(MountState {
-        steed_id: pony,
-        saddle_equipped: true,
-    });
+    w.hero.mount = Some(MountState { steed_id: pony });
     for _ in 0..3 {
         act(&mut w, ActionAst::Wait);
     }

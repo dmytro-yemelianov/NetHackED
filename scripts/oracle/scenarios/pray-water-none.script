@@ -1,0 +1,17 @@
+; pray-water-none: on her own altar with no water (water_prayer: nothing)
+@turns
+@magic
+@want finish your prayer
+@nowizard
+@endgame
+yn-default n
+setup
+set blesscnt 0
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

@@ -21,7 +21,6 @@ use nethacked_sim::oracle::{self, replay_turns_from, Trace, TurnReport};
 use nethacked_sim::question::PendingQuestion;
 use nethacked_sim::{Buc, GameEvent, SimulationWorld};
 use nethacked_types::{BranchId, Coord, Direction, DoorState, Tile, TrapType};
-use serde_json::Value;
 
 use walk::{at, drop_at, give, room, set_trap, spawn, HERO};
 
@@ -40,51 +39,6 @@ fn on_the_level(w: &mut SimulationWorld) {
 fn field<'a>(line: &'a str, key: &str) -> &'a str {
     let at = line.find(key).unwrap() + key.len();
     line[at..].split(' ').next().unwrap()
-}
-
-/// `hero moves=` of the turn after `last`, of a hero who stood still in it.
-fn one_turn_later(last: &str) -> String {
-    let mut track: Value = serde_json::from_str(field(last, " track=")).unwrap();
-    let sq = track["sq"].as_array_mut().unwrap();
-    let here = sq
-        .last()
-        .cloned()
-        .unwrap_or_else(|| serde_json::json!([55, 10]));
-    sq.push(here);
-    let n = sq.len();
-    (track["cnt"], track["pnt"]) = (n.into(), n.into());
-    let moves: i64 = field(last, "moves=").parse().unwrap();
-    format!("hero moves={} track={track}", moves + 1)
-}
-
-/// C reads the Book in two turns: the first is `study_book`'s, the second its
-/// occupation `learn` (spell.c). The engine has no study time (M7), so the
-/// first turn goes before the command, as one of waiting; every draw of C stays.
-fn study_apart(text: &str) -> String {
-    let (mut out, mut last): (Vec<String>, String) = (Vec::new(), String::new());
-    let mut lines = text.lines();
-    while let Some(line) = lines.next() {
-        if line.starts_with("hero ") && line.contains(" track=") {
-            last = line.to_string();
-        }
-        if line != "msg You begin to recite the runes." {
-            out.push(line.to_string());
-            continue;
-        }
-        let read = out.iter().rposition(|l| l == "cmd key r").unwrap();
-        let mut asked = out.split_off(read);
-        out.push("cmd key s".into());
-        for draw in lines.by_ref() {
-            out.push(draw.to_string());
-            if draw.starts_with("rng rn2(79)") {
-                break; // C: u_wipe_engr's, the last draw of a turn
-            }
-        }
-        out.push(one_turn_later(&last));
-        out.append(&mut asked);
-        out.push(line.to_string());
-    }
-    out.join("\n")
 }
 
 /// C's `begin_burn` takes the fuel of a lit Candelabrum from its `age` and
@@ -120,7 +74,7 @@ fn level_kept(text: &str) -> String {
 /// the world the replay begins in.
 fn from_the_read(text: &str) -> String {
     let read = text.find("cmd key r").unwrap();
-    let (before, after) = text.split_at(text[..read].rfind("cmd key s").unwrap());
+    let (before, after) = text.split_at(read);
     let said = |l: &&str| {
         !["cmd ", "ask ", "msg ", "rng "]
             .iter()
@@ -132,7 +86,7 @@ fn from_the_read(text: &str) -> String {
 fn trace(name: &str) -> String {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/oracle/traces");
     let text = std::fs::read_to_string(format!("{dir}/rit-{name}.trace")).unwrap();
-    level_kept(&fuel_unburnt(&study_apart(&text)))
+    level_kept(&fuel_unburnt(&text))
 }
 
 fn replay(text: &str) -> TurnReport {
@@ -148,17 +102,17 @@ fn agrees(r: &TurnReport) -> bool {
 #[test]
 fn the_ritual_replays_as_c_played_it() {
     let whole = [
-        ("bell-first", 6),
-        ("book-first", 6),
+        ("bell-first", 5),
+        ("book-first", 5),
         ("candelabrum-off", 3),
-        ("cursed-bell", 6),
-        ("cursed-candelabrum", 6),
-        ("four-candles", 6),
-        ("invoke", 8),
-        ("no-bell", 11),
-        ("no-candles", 5),
-        ("stale-bell", 12),
-        ("unlit", 5),
+        ("cursed-bell", 5),
+        ("cursed-candelabrum", 5),
+        ("four-candles", 5),
+        ("invoke", 7),
+        ("no-bell", 10),
+        ("no-candles", 4),
+        ("stale-bell", 11),
+        ("unlit", 4),
     ];
     for (name, commands) in whole {
         let r = replay(&trace(name));
@@ -169,18 +123,16 @@ fn the_ritual_replays_as_c_played_it() {
         );
     }
     let r = replay(&from_the_read(&trace("book-off")));
-    assert!(agrees(&r) && r.played == 3, "book-off: {}", r.summary());
+    assert!(agrees(&r) && r.played == 2, "book-off: {}", r.summary());
 }
 
-/// An uncursed Bell off the square is C's `findit` (detect.c, M7): it finds a
-/// trap and teaches the Bell, and the replay stops at that draw.
+/// An uncursed Bell off the square is C's `findit` (detect.c): it finds a trap
+/// and teaches the Bell.
 #[test]
-fn an_uncursed_bell_off_the_square_waits_for_findit() {
-    for (name, before) in [("bell-off", 0), ("book-off", 2)] {
+fn an_uncursed_bell_off_the_square_finds_what_is_hidden() {
+    for name in ["bell-off", "book-off"] {
         let r = replay(&trace(name));
-        let d = r.difference.expect(name);
-        assert_eq!((d.command, r.agreed), (before, before), "{name}");
-        assert!(d.text.ends_with("at exercise attrib.c:509"), "{}", d.text);
+        assert!(agrees(&r), "{name}: {}", r.summary());
     }
 }
 

@@ -1,6 +1,7 @@
 //! The command `^T` (C teleport.c `dotelecmd`, `dotele`), the vault
 //! teleporter's jump and the way to a pet.
 
+use crate::spell::SpellKnowledge;
 use nethacked_data::mondata::can_teleport;
 use nethacked_data::{ItemKindId as K, RoleId};
 use nethacked_dungeon::room::rtype::VAULT;
@@ -161,8 +162,6 @@ impl SimulationWorld {
     }
 
     /// `dotele` without a trap: teleportitis at a level that masters it.
-    // not modelled: known_spell, `exercise` and spelleffects of the spell of
-    // teleport away, which the engine's heroes cannot learn (M7)
     // not modelled: next_to_u, a pet on a leash (M7)
     // C: teleport.c dotele
     fn dotele_at_will(&mut self, break_the_rules: bool, events: &mut Vec<GameEvent>) -> i32 {
@@ -170,12 +169,16 @@ impl SimulationWorld {
             let least = if self.role_is(RoleId::Wizard) { 8 } else { 12 };
             let able = self.teleportation();
             let form = self.youmonst_data().is_some_and(can_teleport);
-            if !able || (self.hero_level() < least && !form) {
-                say(events, Messages::cannot_teleport_at_will(able, self.locale));
+            let castit = !able || (self.hero_level() < least && !form);
+            if castit && !self.teleport_by_spell(able, events) {
                 return 0;
             }
-            if let Some(took) = self.dotele_cost(events) {
+            if let Some(took) = self.dotele_cost(castit, events) {
                 return took;
+            }
+            if castit {
+                self.exercise(Attr::Wis, true, events);
+                return self.spelleffects(K::SPE_TELEPORT_AWAY, true, false, events);
             }
         }
         self.move_ctx.travelcc = (0, 0);
@@ -185,10 +188,27 @@ impl SimulationWorld {
         1
     }
 
-    /// `dotele`'s energy: `None` once it is paid, else what the refused
-    /// command took.
+    /// Whether the hero without the knack has a spell of teleport away to
+    /// cast (C `castit`); if not, the line that says why.
+    // C: part of teleport.c dotele
+    fn teleport_by_spell(&mut self, able: bool, events: &mut Vec<GameEvent>) -> bool {
+        let known = self.known_spell(K::SPE_TELEPORT_AWAY);
+        let fresh = matches!(known, SpellKnowledge::Fresh | SpellKnowledge::GoingStale);
+        let castit = fresh && !self.confusion();
+        if !castit {
+            let knows = known != SpellKnowledge::Unknown;
+            say(
+                events,
+                Messages::cannot_teleport_at_will(able, knows, self.locale),
+            );
+        }
+        castit
+    }
+
+    /// `dotele`'s energy: `None` once it is paid (the spell takes its own),
+    /// else what the refused command took.
     // C: teleport.c dotele
-    fn dotele_cost(&mut self, events: &mut Vec<GameEvent>) -> Option<i32> {
+    fn dotele_cost(&mut self, castit: bool, events: &mut Vec<GameEvent>) -> Option<i32> {
         let def = self.ruleset.item_by_id(K::SPE_TELEPORT_AWAY);
         let energy = 5 * def.map_or(0, spell_level);
         let lack = if self.player_nutrition <= 10 {
@@ -199,14 +219,19 @@ impl SimulationWorld {
             (energy > self.player_pw).then_some(TeleLack::Energy)
         };
         if let Some(what) = lack {
-            say(events, Messages::lacks_to_teleport(what, self.locale));
+            say(
+                events,
+                &Messages::lacks_to_teleport(what, castit, self.locale),
+            );
             return Some(0);
         }
         let line = Messages::falters_from_carrying(self.locale);
         if self.check_capacity_saying(line, events) {
             return Some(1); // this failure in spelleffects() also uses the move
         }
-        self.player_pw -= energy;
+        if !castit {
+            self.player_pw -= energy;
+        }
         None
     }
 }

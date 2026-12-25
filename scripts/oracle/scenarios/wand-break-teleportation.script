@@ -1,0 +1,17 @@
+; wand-break-teleportation: breaking a wand of teleportation (do_break_wand)
+@turns
+@magic
+@want Raising|break|snap
+@nowizard
+@endgame
+@runs 2
+yn-default n
+setup
+probe
+log on
+key a
+yn a
+yn y
+repeat 2 key s
+log off
+probe

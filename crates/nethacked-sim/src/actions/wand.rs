@@ -1,460 +1,236 @@
-//! Shared implementation of the currently supported selected and legacy wands.
-//! Authorities expose bounded domain facts and legal wand operations separately.
-//! Not modelled (M7): `learnwand` for the effects the engine lacks: `zap_dig`,
-//! `zapyourself`, `zap_steed`, and the other wands of `zapnodir`, `zap_updown`,
-//! `bhitm`, `bhitpile`, `bhito` and `zap_map`; their range rn1(8, 6) of `bhit`.
-mod bolt;
-pub(super) mod creation;
-mod effects;
-mod engulfed;
-mod findit;
-mod outcome;
-pub use outcome::*;
-pub mod ports;
+//! The hero's zap (zap.c `dozap`, `zappable`, `backfire`): which wand, its
+//! charge, whether it blows up, and where it is aimed. What it does then is
+//! [`SimulationWorld::weffects`] or, at herself,
+//! [`SimulationWorld::zapyourself`].
+
+mod bhit;
+mod bhitm;
+mod bhitm_life;
+mod break_wand;
+mod bypass;
+mod cancel;
+mod flesh;
+mod light;
+mod mimics;
+mod nodir;
+mod polypile;
+mod probe;
 mod struck;
-mod usage_fee;
-pub(crate) mod weffects;
-use crate::GameEvent;
-use nethacked_arena::{ActorId, ItemId};
-use nethacked_data::{ItemKindId, WandDir};
-use nethacked_types::{Buc, Direction, ItemClass, Tile};
-use ports::*;
-use rand::Rng;
+mod updown;
+mod weffects;
+mod yourself;
+mod zap_map;
 
-/// Whether a ray of cold does something to `tile`: water, lava or ice.
-fn freezes(tile: &Tile) -> bool {
-    tile.is_pool() || tile.is_lava() || tile.is_ice()
-}
+pub(crate) use weffects::BridgeMagic;
 
-#[derive(Debug, PartialEq, Eq)]
-pub enum WandError<E> {
-    Authority(E),
-    Timer(crate::object_timers::ObjectTimerError),
-}
-impl<E> From<E> for WandError<E> {
-    fn from(error: E) -> Self {
-        Self::Authority(error)
-    }
-}
-/// Failure retains only the ordered events already emitted. Applied port
-/// mutations and successful draws are never rolled back or replayed.
-#[derive(Debug)]
-pub struct WandFailure<E> {
-    pub error: WandError<E>,
-    pub events: Vec<GameEvent>,
-}
+use nethacked_arena::ItemId;
+use nethacked_core::energy::NORMAL_SPEED;
+use nethacked_data::mondata::nohands;
+use nethacked_data::{objclass, ItemKindId as K, WandDir};
+use nethacked_i18n::Messages;
+use nethacked_types::{Buc, Direction, ItemClass};
 
-#[derive(Clone, Copy)]
-pub enum Selection {
+use super::equipment::resolve_item_def;
+use crate::attributes::Attr;
+use crate::end::Killer;
+use crate::events::GameEvent;
+use crate::question::PendingQuestion;
+use crate::sight::way_of;
+use crate::world::{maybe_half_phys, say, KillerFormat, SimulationWorld, EXPLODING_WAND_KILLER};
+
+/// C `WAND_BACKFIRE_CHANCE` (hack.h).
+pub(crate) const WAND_BACKFIRE_CHANCE: u32 = 100;
+/// C `WAND_WREST_CHANCE` (hack.h).
+const WAND_WREST_CHANCE: u32 = 121;
+
+/// Which object the command zaps: C's `getobj`, answered beforehand.
+#[derive(Debug, Clone, Copy)]
+pub(super) enum Selection {
+    /// The first wand of the pack.
     First,
+    /// The object at `index` of the pack, still the `expected` one.
     Selected {
         index: u32,
         expected: Option<ItemId>,
     },
 }
-fn message(text: impl Into<String>) -> Vec<GameEvent> {
-    vec![GameEvent::LogMessage { text: text.into() }]
-}
 
-/// C `WAND_WREST_CHANCE` (hack.h:1411): the zero-charge wrest bound.
-const WAND_WREST_CHANCE: u32 = 121;
-
-#[allow(clippy::too_many_arguments)]
-pub fn try_zap<E>(
-    selection: Selection,
-    player_id: ActorId,
-    dir: Direction,
-    energy: u32,
-    objects: &mut impl TryObjects<E>,
-    actors: &mut impl TryActors<E>,
-    geography: &mut impl TryGeography<E>,
-    hero: &mut impl TryHero<E>,
-    clock: &mut impl TryClock<E>,
-    rng: &mut impl Random<E>,
-    session: &Session<'_>,
-) -> Result<Vec<GameEvent>, WandFailure<E>> {
-    try_zap_with_survivor(
-        selection, player_id, dir, energy, objects, actors, geography, hero, clock, rng, session,
-    )
-    .map(|outcome| outcome.events)
-}
-
-#[allow(clippy::too_many_arguments)]
-pub fn try_zap_with_survivor<E>(
-    selection: Selection,
-    player_id: ActorId,
-    dir: Direction,
-    energy: u32,
-    objects: &mut impl TryObjects<E>,
-    actors: &mut impl TryActors<E>,
-    geography: &mut impl TryGeography<E>,
-    hero: &mut impl TryHero<E>,
-    clock: &mut impl TryClock<E>,
-    rng: &mut impl Random<E>,
-    session: &Session<'_>,
-) -> Result<WandOutcome, WandFailure<E>> {
-    let mut events = Vec::new();
-    let mut survivor = None;
-    let mut backfire = None;
-    let result = (|| -> Result<(), WandError<E>> {
-        // C zap.c:2636-2637 `check_capacity` (hack.c:4399-4409), ahead of
-        // the selection: one line, no charge, draw, time or billing.
-        if hero.overtaxed()? {
-            events.extend(message("You can't do that while carrying so much stuff."));
-            return Ok(());
+impl SimulationWorld {
+    /// `z` with the object and the direction of the command.
+    pub(super) fn handle_zap(&mut self, which: Selection, dir: Direction) -> Vec<GameEvent> {
+        let mut events = Vec::new();
+        if self.dozap(which, dir, &mut events) {
+            self.scheduler.hero_act(NORMAL_SPEED); // ECMD_TIME
         }
-        let wid = match selection {
+        events
+    }
+
+    /// C `dozap`: whether the zap took time. A wish asked for by the wand
+    /// takes it with the answer ([`Self::wish_for`]).
+    // C: zap.c dozap
+    fn dozap(&mut self, which: Selection, dir: Direction, events: &mut Vec<GameEvent>) -> bool {
+        if self.youmonst_data().is_some_and(nohands) {
+            say(events, Messages::cannot_zap_in_form(self.locale));
+            return false;
+        }
+        if self.check_capacity(events) {
+            return false;
+        }
+        let Some(obj) = self.wand_to_zap(which, events) else {
+            return false;
+        };
+        self.check_unpaid(obj, events);
+        let need_dir = self.otyp(obj).and_then(|k| self.oc_dir(k)) != Some(WandDir::NoDir);
+        if !self.zappable(obj, events) {
+            say(events, Messages::nothing_happens(self.locale));
+        } else if self.arena.items[obj].buc == Buc::Cursed && self.rn2(WAND_BACKFIRE_CHANCE) == 0 {
+            if self.backfire(obj, events) {
+                return false; // C does not come back from her death
+            }
+            self.exercise(Attr::Str, false, events);
+            return true;
+        } else if need_dir {
+            match self.getdir(dir, events) {
+                None => self.glows_and_fades(obj, events),
+                Some(Direction::None) => self.zap_at_self(obj, events),
+                Some(dir) => self.zap_away(obj, dir, events),
+            }
+        } else {
+            self.zap_away(obj, dir, events);
+        }
+        if matches!(self.pending, Some(PendingQuestion::Wish(_))) {
+            return false; // wish_is_over goes on
+        }
+        // C does not come back from the hero's death
+        if self.ending.game.is_none() {
+            self.finalize_wand_lifetime(Some(obj), events);
+        }
+        true
+    }
+
+    /// The object of the command, with the engine's own refusals. A wand that
+    /// only a data pack knows has its charges and does nothing.
+    // C: zap.c zap_ok
+    fn wand_to_zap(&self, which: Selection, events: &mut Vec<GameEvent>) -> Option<ItemId> {
+        let invent = self.invent();
+        let is_wand = |id: &ItemId| self.arena.items[*id].class == ItemClass::Wand;
+        let (found, refusal) = match which {
             Selection::First => {
-                if actors.actor(player_id)?.is_none() {
-                    return Ok(());
-                }
-                let mut first = None;
-                for id in objects.carried(player_id)? {
-                    if objects
-                        .object(id)?
-                        .is_some_and(|item| item.class == ItemClass::Wand)
-                    {
-                        first = Some(id);
-                        break;
-                    }
-                }
-                let Some(id) = first else {
-                    events.extend(message("You have no wand to zap."));
-                    return Ok(());
-                };
-                id
+                let first = invent.iter().copied().find(is_wand);
+                (first, "You have no wand to zap.")
             }
             Selection::Selected { index, expected } => {
-                let carried = objects.carried(player_id)?;
-                let Some(wid) = usize::try_from(index)
-                    .ok()
-                    .and_then(|i| carried.get(i))
-                    .copied()
-                else {
-                    events.extend(message("You don't have that object."));
-                    return Ok(());
+                let at = invent.get(index as usize).copied();
+                let there = at.filter(|id| expected.is_none_or(|e| e == *id));
+                let refusal = match there {
+                    None => "You don't have that object.",
+                    Some(_) => "That is a silly thing to zap.",
                 };
-                if expected.is_some_and(|id| id != wid) {
-                    events.extend(message("You don't have that object."));
-                    return Ok(());
-                }
-                let Some(item) = objects.object(wid)? else {
-                    events.extend(message("You don't have that object."));
-                    return Ok(());
-                };
-                if item.class != ItemClass::Wand {
-                    events.extend(message("That is a silly thing to zap."));
-                    return Ok(());
-                }
-                wid
+                (there.filter(is_wand), refusal)
             }
         };
-        let Some(player) = actors.actor(player_id)? else {
-            return Ok(());
+        let Some(wand) = found else {
+            say(events, refusal);
+            return None;
         };
-        let Some(wand) = objects.object(wid)? else {
-            return Ok(());
-        };
-        // Explicit identities never fall back to display names or static tables.
-        let definition = match &wand.definition {
-            Some(identity) => {
-                let Some(def) = session.ruleset.item_for_definition(identity) else {
-                    events.extend(message(
-                        "You cannot zap that wand: its definition is unavailable.",
-                    ));
-                    return Ok(());
-                };
-                Some(def)
-            }
-            None => session.ruleset.item(&wand.name),
-        };
-        let resolved_id = definition.and_then(|def| def.id);
-        // The source signed charge law (zap.c:2514-2522) applies to every
-        // valid wand only on the production routes, where the algorithm
-        // samples the wrest draw itself; false on every other port.
-        let prescribed = objects.source_charge_policy() && objects.prescribes_charge_draw();
-        if wand.enchantment > 0 {
-            usage_fee::check_unpaid_usage(wid, objects, hero, rng, session, &mut events)?;
+        // C has a kind for every object; a save may name one its pack lost
+        if resolve_item_def(&self.arena.items[wand], &self.ruleset).is_none() {
+            say(
+                events,
+                "You cannot zap that wand: its definition is unavailable.",
+            );
+            return None;
         }
-        let charge = if prescribed {
-            // C `zappable` (zap.c:2514-2522): `rn2(WAND_WREST_CHANCE)` is
-            // drawn only when spe == 0 (zap.c:2516, hack.h:1411).
-            let wrest = if wand.enchantment == 0 {
-                Some(rng.sample(WandDraw::Below(WAND_WREST_CHANCE))?)
-            } else {
-                None
-            };
-            let attempt =
-                match nethacked_core::artifacts_wands::wand_charge_attempt(wand.enchantment, wrest)
-                {
-                    Ok(attempt) => attempt,
-                    Err(error) => unreachable!("wrest draw matches the charge sign: {error:?}"),
-                };
-            // zap.c:2520 `wand->spe--`, including 0 -> -1 after a wrest.
-            if let nethacked_core::artifacts_wands::WandChargeAttempt::Ready { spe, .. } = attempt {
-                objects.spend_positive_charge(wid, spe)?;
-            }
-            Some(attempt)
-        } else if objects.source_charge_policy() {
-            let supported = wand.buc == Buc::Uncursed
-                && resolved_id == Some(ItemKindId::WAN_FIRE)
-                && !hero.polymorphed()?
-                && !matches!(
-                    geography.tile(player.coord)?,
-                    Tile::Pool | Tile::Moat | Tile::Lava
-                )
-                && matches!(
-                    dir,
-                    Direction::North
-                        | Direction::NorthEast
-                        | Direction::East
-                        | Direction::SouthEast
-                        | Direction::South
-                        | Direction::SouthWest
-                        | Direction::West
-                        | Direction::NorthWest
-                );
-            objects.charge_attempt(wid, wand.enchantment, supported)?
-        } else {
-            None
-        };
-        let post_charge = if let Some(charge) = charge {
-            match charge {
-                nethacked_core::artifacts_wands::WandChargeAttempt::Ready { spe, wrested } => {
-                    survivor = Some(wid);
-                    if wrested {
-                        events.extend(message("You wrest one last charge from the worn-out wand."));
-                    }
-                    spe
-                }
-                nethacked_core::artifacts_wands::WandChargeAttempt::Unzappable { spe } => {
-                    if spe < 0 {
-                        survivor = Some(wid);
-                    }
-                    events.extend(message("Nothing happens."));
-                    clock.hero_act()?;
-                    return Ok(());
-                }
-            }
-        } else if wand.enchantment > 0 {
-            let Ok(nethacked_core::artifacts_wands::WandChargeAttempt::Ready { spe, .. }) =
-                nethacked_core::artifacts_wands::wand_charge_attempt(wand.enchantment, None)
-            else {
-                return Ok(());
-            };
-            objects.spend_positive_charge(wid, spe)?;
-            survivor = Some(wid);
-            spe
-        } else {
-            events.extend(message(nethacked_i18n::Messages::wand_empty(
-                session.locale,
-            )));
-            clock.hero_act()?;
-            return Ok(());
-        };
-        // C zap.c:2647 `obj->cursed && !rn2(WAND_BACKFIRE_CHANCE)`, reached
-        // only after a successful charge. The caller owns the body and time.
-        if objects.backfire_policy()
-            && wand.buc == Buc::Cursed
-            && rng.sample(WandDraw::Below(100))? == 0
-        {
-            survivor = None;
-            backfire = Some(Backfire {
-                wand: wid,
-                post_charge,
-            });
-            return Ok(());
-        }
-        // C dozap: "." with a directional wand is `zapyourself` (M7), every
-        // other zap is `weffects`, which starts with `exercise(A_WIS, TRUE)`
-        // (zap.c:3436). The wand of nothing's direction is drawn per game
-        // (o_init.c:234); the route carries it.
-        let oc_dir = match hero.wand_of_nothing_dir()? {
-            Some(dir) if resolved_id == Some(ItemKindId::WAN_NOTHING) => Some(dir),
-            _ => definition.and_then(|def| def.wand_dir),
-        };
-        if bolt::is_immediate(resolved_id, dir, geography, clock)? {
-            return Ok(());
-        }
-        if oc_dir == Some(WandDir::NoDir) || dir != Direction::None {
-            usage_fee::exercise_wisdom(hero, rng)?;
-        }
-        if resolved_id == Some(ItemKindId::WAN_WISHING) {
-            geography.disclose(Disclosure::Wishing)?;
-            return Ok(());
-        }
-        if resolved_id == Some(ItemKindId::WAN_CREATE_MONSTER) {
-            geography.disclose(Disclosure::CreateMonster)?;
-            return Ok(());
-        }
-        if resolved_id == Some(ItemKindId::WAN_SECRET_DOOR_DETECTION) {
-            let revealed = findit::reveal_secret_doors(player.coord, geography)?;
-            events.extend(message(findit::told(revealed, session.locale)));
-            geography.disclose(Disclosure::SecretDoors)?;
-            clock.hero_act()?;
-            return Ok(());
-        }
-        if engulfed::strikes_engulfer(oc_dir, dir, geography, clock)? {
-            return Ok(());
-        }
-        let path = geography.trajectory(player.coord, dir, energy)?;
-        events.push(GameEvent::BeamPropagated { path: path.clone() });
-        // not modelled: the wand of digging, a ray too, for its zap_dig out of an engulfer (M7)
-        let ray = oc_dir == Some(WandDir::Ray) && resolved_id != Some(ItemKindId::WAN_DIGGING);
-        if ray && dir != Direction::None {
-            geography.disclose(Disclosure::Ray)?;
-        }
-        for coord in bolt::ray_squares(path, player.coord, dir) {
-            let tile = geography.tile(coord)?;
-            if resolved_id == Some(ItemKindId::WAN_COLD) && freezes(&tile) {
-                geography.freeze_pool(coord)?;
-            }
-            if let Some(target_id) = actors.at(coord)? {
-                if target_id != player_id {
-                    let damage = if resolved_id == Some(ItemKindId::WAN_DEATH) {
-                        100
-                    } else if resolved_id == Some(ItemKindId::WAN_COLD) {
-                        18
-                    } else {
-                        12
-                    };
-                    if let Some(target) = actors.actor(target_id)? {
-                        if resolved_id == Some(ItemKindId::WAN_DIGGING)
-                            || resolved_id == Some(ItemKindId::WAN_TELEPORTATION)
-                        {
-                            // not modelled: bhitm of a wand of teleportation,
-                            // u_teleport_mon (M7); zap_dig has no line
-                        } else if resolved_id == Some(ItemKindId::WAN_POLYMORPH) {
-                            if !target.is_unique && !target.is_player && objects.defers_kill_drops()
-                            {
-                                // the hero's world: C's newcham, after the zap
-                                geography.disclose(Disclosure::Polymorphed(coord))?;
-                            } else if !target.is_unique && !target.is_player {
-                                if let Some(def) = session
-                                    .ruleset
-                                    .monster_by_id(nethacked_data::MonsterSpeciesId::GOBLIN)
-                                {
-                                    actors.polymorph(target_id, def)?;
-                                }
-                                let Some(target) = actors.actor(target_id)? else {
-                                    return Ok(());
-                                };
-                                let name = target.name;
-                                events.extend(message(format!("The monster turns into a {name}!")));
-                                geography.disclose(Disclosure::Polymorphed(coord))?;
-                            } else {
-                                events.extend(message("The monster shudders but is unaffected."));
-                            }
-                        } else if let Some(lethal) = actors.damage(target_id, damage)? {
-                            events.push(GameEvent::AttackLanded {
-                                attacker: player_id,
-                                target: target_id,
-                                damage,
-                                lethal,
-                            });
-                        }
-                    }
-                    if actors.actor(target_id)?.is_some_and(|t| t.is_dead) {
-                        effects::killed(
-                            player_id,
-                            target_id,
-                            objects,
-                            actors,
-                            hero,
-                            clock,
-                            rng,
-                            session,
-                            &mut events,
-                        )?;
-                    }
-                    if resolved_id != Some(ItemKindId::WAN_DIGGING)
-                        && actors.actor(target_id)?.is_some_and(|t| !t.is_dead)
-                    {
-                        effects::anger(
-                            player_id,
-                            target_id,
-                            actors,
-                            geography,
-                            hero,
-                            clock,
-                            rng,
-                            session,
-                            &mut events,
-                        )?;
-                    }
-                    break;
-                }
-            }
-        }
-        clock.hero_act()?;
-        Ok(())
-    })();
-    match result {
-        Ok(()) => Ok(WandOutcome {
-            events,
-            survivor,
-            backfire,
-        }),
-        Err(error) => Err(WandFailure { error, events }),
+        found
     }
-}
 
-/// Compatibility entrypoint delegates to the single fallible algorithm.
-#[allow(clippy::too_many_arguments)]
-pub fn zap(
-    selection: Selection,
-    player_id: ActorId,
-    dir: Direction,
-    energy: u32,
-    objects: &mut impl Objects,
-    actors: &mut impl Actors,
-    geography: &mut impl Geography,
-    hero: &mut impl Hero,
-    clock: &mut impl Clock,
-    rng: &mut impl Rng,
-    session: &Session<'_>,
-) -> Vec<GameEvent> {
-    zap_with_survivor(
-        selection, player_id, dir, energy, objects, actors, geography, hero, clock, rng, session,
-    )
-    .events
-}
+    /// C `objects[otyp].oc_dir` of a wand or a spell in this game.
+    // C: objclass.h oc_dir
+    pub(crate) fn oc_dir(&self, otyp: K) -> Option<WandDir> {
+        if otyp == K::WAN_NOTHING {
+            return Some(self.wan_nothing_oc_dir());
+        }
+        match objclass(otyp.obj_index()).dir {
+            1 => Some(WandDir::NoDir),
+            2 => Some(WandDir::Immediate),
+            3 => Some(WandDir::Ray),
+            _ => None,
+        }
+    }
 
-#[allow(clippy::too_many_arguments)]
-pub(crate) fn zap_with_survivor(
-    selection: Selection,
-    player_id: ActorId,
-    dir: Direction,
-    energy: u32,
-    objects: &mut impl Objects,
-    actors: &mut impl Actors,
-    geography: &mut impl Geography,
-    hero: &mut impl Hero,
-    clock: &mut impl Clock,
-    rng: &mut impl Rng,
-    session: &Session<'_>,
-) -> WandOutcome {
-    match try_zap_with_survivor(
-        selection,
-        player_id,
-        dir,
-        energy,
-        &mut InfalliblePort(objects),
-        &mut InfalliblePort(actors),
-        &mut InfalliblePort(geography),
-        &mut InfalliblePort(hero),
-        &mut InfalliblePort(clock),
-        &mut InfalliblePort(rng),
-        session,
-    ) {
-        Ok(outcome) => outcome,
-        Err(WandFailure {
-            error: WandError::Authority(error),
-            ..
-        }) => match error {},
-        Err(WandFailure {
-            error: WandError::Timer(error),
-            ..
-        }) => panic!("death corpse deadline fits the world clock: {error:?}"),
+    /// C `zappable(wand)`: takes a charge, if there is one to take.
+    // C: zap.c zappable
+    pub(crate) fn zappable(&mut self, wand: ItemId, events: &mut Vec<GameEvent>) -> bool {
+        let spe = self.arena.items[wand].enchantment;
+        if spe < 0 || (spe == 0 && self.rn2(WAND_WREST_CHANCE) != 0) {
+            return false;
+        }
+        if spe == 0 {
+            say(events, Messages::wrest_last_charge(self.locale));
+        }
+        self.arena.items[wand].enchantment = spe - 1;
+        true
+    }
+
+    /// C `backfire(otmp)`: the cursed wand blows up in her face. Whether the
+    /// game ended.
+    // C: zap.c backfire
+    fn backfire(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) -> bool {
+        self.arena.items[otmp].obj.in_use = true; // in case losehp() is fatal
+        let line = self.suddenly_explodes(otmp);
+        say(events, &line);
+        let dice = i32::from(self.arena.items[otmp].enchantment) + 2;
+        let dmg = self.d(dice.max(0) as u32, 6) as i32;
+        let dmg = maybe_half_phys(dmg, self.half_physical_damage());
+        if self.losehp(dmg, Killer::an(EXPLODING_WAND_KILLER), events) {
+            return true;
+        }
+        self.useupall(otmp);
+        false
+    }
+
+    /// `dozap` without a direction: she pays for knowing that it wants one.
+    // C: part of zap.c dozap
+    fn glows_and_fades(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        if !self.blind() {
+            let name = self.xname_observe(obj);
+            say(events, &Messages::glows_and_fades(&name, self.locale));
+        }
+    }
+
+    /// `dozap` at herself.
+    // C: part of zap.c dozap
+    fn zap_at_self(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        let damage = self.zapyourself(obj, true, events);
+        if damage == 0 || self.ending.game.is_some() {
+            return;
+        }
+        let name = format!(
+            "zapped {}self with {}",
+            self.uhim(),
+            self.killer_xname_observe(obj)
+        );
+        let format = KillerFormat::NoKillerPrefix;
+        let damage = maybe_half_phys(damage, self.half_physical_damage());
+        self.losehp(damage, Killer { format, name }, events);
+    }
+
+    /// `dozap` anywhere else. A wand that its own ray destroyed is gone from
+    /// `gc.current_wand`, and from the pack with it.
+    // C: part of zap.c dozap
+    fn zap_away(&mut self, obj: ItemId, dir: Direction, events: &mut Vec<GameEvent>) {
+        self.attack.current_wand = Some(obj);
+        self.weffects(obj, way_of(dir), events);
+        self.attack.current_wand = None;
+    }
+
+    /// C `uhim()`: the hero's sex as "zapped himself" says it, in English as
+    /// every name of [`Killer`].
+    // C: you.h uhim
+    pub(crate) fn uhim(&self) -> &'static str {
+        match self.hero_female() {
+            false => "him",
+            true => "her",
+        }
     }
 }

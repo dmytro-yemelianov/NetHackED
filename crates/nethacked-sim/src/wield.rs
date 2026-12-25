@@ -309,15 +309,16 @@ impl SimulationWorld {
 
     /// C `gy.youmonst.data`: the polymorphed form, else the role's monster.
     pub(crate) fn youmonst_data(&self) -> Option<&MonsterDef> {
-        if let Some(form) = &self.hero.polymorph {
+        if self.hero.upolyd() {
+            let mnum = self.hero.umonnum;
             let mut defs = self.ruleset.monsters.iter();
-            return defs.find(|d| d.id.is_some_and(|i| usize::from(i.0) == form.monster_id));
+            return defs.find(|d| d.id.is_some_and(|i| usize::from(i.0) == mnum));
         }
         self.ruleset.original_monster_for_role(self.role_id?)
     }
 
     /// C `cantwield(gy.youmonst.data)`: no hands, or very small.
-    fn cantwield(&self) -> bool {
+    pub(crate) fn cantwield(&self) -> bool {
         self.youmonst_data()
             .is_some_and(|d| nethacked_data::mondata::nohands(d) || d.size < MonsterSize::Small)
     }

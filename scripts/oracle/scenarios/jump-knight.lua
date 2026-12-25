@@ -1,0 +1,2 @@
+--@include mgroom
+-- jump-knight: a Knight's move, an illegal one and a jump in place (jump physical)

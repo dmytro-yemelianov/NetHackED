@@ -93,7 +93,7 @@ impl SimulationWorld {
     /// C `mind_blast(mon)`: a mind flayer's wave of psychic energy, which
     /// locks on to the hero's telepathy or mind (`rnd(15)`) and to the minds
     /// of the monsters on the other side.
-    // not modelled: u.uinvulnerable (M7); a hiding polymorphed hero (M7)
+    // not modelled: a hiding polymorphed hero (M7)
     // C: monmove.c mind_blast
     pub(crate) fn mind_blast(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let locale = self.locale;
@@ -112,7 +112,7 @@ impl SimulationWorld {
         let peaceful = self.arena.actors[mon].is_peaceful;
         if peaceful && (!self.conflict() || self.resist_conflict(mon)) {
             say(events, Messages::psychic_wave(false, true, locale));
-        } else {
+        } else if !self.gods.uinvulnerable {
             self.blast_locks_on_to_you(mon, events);
         }
         self.blast_hits_monsters(mon, events);
@@ -296,7 +296,7 @@ impl SimulationWorld {
         if let Some(gold) = self.findgold(mon) {
             self.mdrop_obj(mon, gold, false, events);
             if let Some(gold) = self.sobj_here(K::GOLD_PIECE, at) {
-                let _ = self.bury_an_obj(gold); // g_at
+                let _ = self.bury_an_obj(gold, events); // g_at
             }
         }
     }

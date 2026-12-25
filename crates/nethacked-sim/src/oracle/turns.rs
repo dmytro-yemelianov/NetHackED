@@ -11,8 +11,8 @@
 use std::collections::BTreeSet;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
-use nethacked_arena::DLevel;
-use nethacked_core::{ActionAst, Reply};
+use nethacked_core::energy::NORMAL_SPEED;
+use nethacked_core::ActionAst;
 use nethacked_data::MonsterSpeciesId;
 use nethacked_i18n::{Locale, Messages};
 use nethacked_types::DoorState;
@@ -22,14 +22,23 @@ use super::compare::compare_state;
 use super::loader::Loader;
 use super::{Draw, Trace, TraceEvent};
 use crate::events::GameEvent;
-use crate::question::{TeleportAfter, TeleportStage};
+use crate::polyself::POLY_CONTROLLED;
 use crate::world::SimulationWorld;
 
 mod keys;
+mod magic_keys;
+mod replies;
 use keys::{
-    asked_replies, cursor_reply, group_action, is_answer, is_prefix, is_setup, picked,
-    travel_action, travel_picking, Command,
+    asked_replies, cursor_moved, cursor_reply, group_action, is_answer, is_prefix, is_setup,
+    picked, travel_action, travel_picking, Command,
 };
+
+/// The lines after which C reads the cursor's keys.
+const ASKS_A_PLACE: [fn(Locale) -> &'static str; 3] = [
+    Messages::where_teleported,
+    Messages::cast_where,
+    Messages::jump_where,
+];
 
 /// The first difference of a replay.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -61,6 +70,9 @@ pub struct TurnReport {
     /// Why the replay stopped without a difference: a key the table has no
     /// action for.
     pub stopped: Option<String>,
+    /// The C function of the command it stopped at, when the engine does not
+    /// have it yet (`magic_keys`).
+    pub not_ported: Option<&'static str>,
     /// The fields of the trace the engine cannot hold.
     pub skipped: BTreeSet<String>,
 }
@@ -113,6 +125,36 @@ impl Turns {
         self.cursor.is_some_and(|from| !picked(&self.group[from..]))
     }
 
+    /// What the cursor's `keys` say: the square they pick from where she is,
+    /// or, for a teleport, the one she lands on.
+    fn cursor_answer(&self, keys: &[String]) -> Option<String> {
+        let asked = Messages::where_teleported(Locale::En);
+        let start = self.actual.as_ref().map(|w| w.hero_coord());
+        match start.filter(|_| !self.msgs.iter().any(|m| m == asked)) {
+            Some(start) => cursor_moved(start, keys),
+            None => Some(cursor_reply(&self.exp.world)),
+        }
+    }
+
+    /// Notes a line of the trace, but for those of a cursor, which are the
+    /// frontend's.
+    fn note_line(&mut self, m: &str) {
+        let travel = travel_picking(&self.group) && !self.msgs.is_empty();
+        if travel || self.cursor_moves() || m.starts_with("(For instructions type a '") {
+            return;
+        }
+        let browses = m.starts_with("Move cursor to monster of"); // `browse_map`
+        if self.group.is_empty() && !browses {
+            return;
+        }
+        if browses || ASKS_A_PLACE.iter().any(|asks| m == asks(Locale::En)) {
+            self.cursor = Some(self.group.len());
+        }
+        if !browses {
+            self.msgs.push(m.to_string());
+        }
+    }
+
     /// The group is over: play it and compare.
     fn close(&mut self) -> bool {
         if self.group.is_empty() {
@@ -123,8 +165,8 @@ impl Turns {
         let mut group = std::mem::take(&mut self.group);
         let mut replies = asked_replies(&group);
         if let Some(from) = self.cursor.take() {
-            group.truncate(from);
-            replies.push(cursor_reply(&self.exp.world));
+            let keys = group.split_off(from);
+            replies.extend(self.cursor_answer(&keys));
         }
         let actual = self.actual.get_or_insert_with(|| looked(&self.exp.world));
         let (draws, msgs) = (
@@ -138,12 +180,9 @@ impl Turns {
         }
         let travel = travel_action(&group, &self.exp.world).map(|a| (Command::Act(a), 0));
         let travels = travel.is_some();
-        let (action, count) = match travel.map_or_else(|| group_action(&group, actual), Ok) {
-            Ok(a) => a,
-            Err(e) => {
-                self.report.stopped = Some(format!("command {command}: {e}"));
-                return false;
-            }
+        let found = travel.map_or_else(|| group_action(&group, actual), Ok);
+        let Some((action, count)) = playable(&mut self.report, command, found) else {
+            return false;
         };
         self.report.played += 1;
         self.exp.end_group(); // the monsters of a new level
@@ -174,6 +213,25 @@ impl Turns {
         });
         false
     }
+}
+
+/// The command to play, or why the replay stops at it: a key with no action,
+/// or a command the engine does not have.
+fn playable(
+    report: &mut TurnReport,
+    command: usize,
+    found: Result<(Command, u32), String>,
+) -> Option<(Command, u32)> {
+    let why = match found {
+        Ok((Command::NotPorted(function, card), _)) => {
+            report.not_ported = Some(function);
+            format!("{function} is not ported ({card})")
+        }
+        Ok(a) => return Some(a),
+        Err(e) => e,
+    };
+    report.stopped = Some(format!("command {command}: {why}"));
+    None
 }
 
 /// The world where C's hero has looked round (its `vision_recalc` before the
@@ -214,46 +272,56 @@ fn step(
     forced: bool,
 ) -> Vec<GameEvent> {
     let mut events = Vec::new();
+    let debug_polyself = matches!(command, Command::Polyself);
     let action = match command {
-        Command::Act(action) => action,
+        Command::Act(action) => Some(action),
+        // C: wizcmds.c wiz_polyself
+        Command::Polyself => {
+            let mut speed = actual.scheduler.hero_speed;
+            actual.polyself(POLY_CONTROLLED, &mut events);
+            actual.prorate_movement(&mut speed);
+            None
+        }
         Command::Look => {
             actual.look_here(0, false, &mut events); // C: invent.c dolook
             return events;
         }
         Command::Inventory => return events, // its window is the frontend's
-        Command::ToAstral => return to_astral(actual),
+        Command::WizDetect => {
+            actual.findit(&mut events);
+            return events;
+        }
+        Command::WizWish => {
+            actual.wiz_wish(forced);
+            None
+        }
+        Command::ToAstral => return magic_keys::to_astral(actual),
+        Command::WizCast(otyp) => {
+            let start = actual.begin_hero_action();
+            if actual.dowizcast(otyp, &mut events) {
+                actual.scheduler.hero_act(NORMAL_SPEED);
+            }
+            actual.end_hero_action(start, false, &mut events);
+            None
+        }
+        Command::NotPorted(..) => unreachable!("the replay stops before it"),
     };
-    events.extend(if forced {
-        actual.step_menu_requested(action)
-    } else {
-        actual.step_player_action(action)
+    events.extend(match action {
+        Some(action) if forced => actual.step_menu_requested(action),
+        Some(action) => actual.step_player_action(action),
+        None => Vec::new(),
     });
     let mut replies = replies.iter();
-    while let Some(reply) = keys::shop_reply(actual, &mut replies) {
+    while let Some(reply) = replies::shop_reply(actual, &mut replies) {
         events.extend(actual.step_player_action(ActionAst::Answer(reply)));
+    }
+    if debug_polyself {
+        // it took no time, and the loop comes round to the next key
+        actual.m_everyturn_effect(actual.player_id, &mut events); // C: allmain.c:481
     }
     while actual.hero_helpless() && actual.hero_in_play() {
         events.extend(actual.step_player_action(ActionAst::Wait));
     }
-    events
-}
-
-/// C's debug mode comes to the Astral Plane from the main dungeon, past the Plane of Earth
-/// (do.c goto_level, `if (!wizard)`). The engine's `goto_level` knows no debug mode: for this
-/// one command the number of the endgame's first level is that of the Astral Plane, in a dungeon
-/// that is none, so that no level passes for the Plane of Earth.
-fn to_astral(actual: &mut SimulationWorld) -> Vec<GameEvent> {
-    let top = &mut actual.dungeon.topology;
-    let (astral, earth) = (top.astral_level, top.earth_level);
-    top.earth_level = DLevel {
-        dnum: i16::MIN,
-        ..astral
-    };
-    let post = Messages::materialize_on_level(actual.locale); // flags.verbose
-    actual.schedule_goto((astral.dnum, astral.dlevel), 0, None, Some(post));
-    actual.ask_teleport(TeleportStage::Level { trycnt: 1 }, TeleportAfter::Nothing);
-    let events = actual.step_player_action(ActionAst::Answer(Reply::Quit));
-    actual.dungeon.topology.earth_level = earth;
     events
 }
 
@@ -299,7 +367,9 @@ fn play(
         ));
     }
     let loc = actual.locale;
-    let rust: Vec<&str> = events.iter().filter_map(|e| line_of(e, loc)).collect();
+    // the trace's lines have no space at their end
+    let lines = events.iter().filter_map(|e| line_of(e, loc));
+    let rust: Vec<&str> = lines.map(str::trim_end).collect();
     if rust != msgs.iter().map(|m| without_debug(m)).collect::<Vec<_>>() {
         return Some((
             None,
@@ -328,8 +398,8 @@ fn play(
 /// The world follows C's lines for the driver's own commands (`mkmon`,
 /// `monset`, `hungry`). The table of keys has the moves, `F`, `m`, `G` and `g` with a
 /// direction, the shifted directions, `_` with its cursor's keys, `s`, `.`, `<`, `>`, `,`,
-/// `:`, `i`, `^V` to the Astral Plane, `#` with `chat`, `force`, `offer` and `untrap`, `o`, `c`, `p`, `D` with the coins alone and the item commands of
-/// `item_action`; another key stops the replay (`stopped`).
+/// `:`, `i`, `^V` to the Astral Plane, `#` with `chat`, `force` and `untrap`, `o`, `c`, `p`, `D` with the coins alone, the item commands of
+/// `item_action` and the commands of magic (`magic_keys`); another key stops the replay (`stopped`).
 ///
 /// # Panics
 ///
@@ -339,12 +409,22 @@ pub fn replay_turns(t: &Trace) -> TurnReport {
     replay_turns_from(t, |_| {})
 }
 
+/// The loader of `t`, in debug mode if the player gives a command that only that mode has: no
+/// line of a trace names the mode, and the other replays do without it.
+fn loader_of(t: &Trace) -> Loader {
+    let debug = |c: &str| matches!(c, "key ^W" | "ext polyself");
+    let mut events = t.events.iter();
+    let mut loader = Loader::new(t);
+    loader.world.replay.wizard = events.any(|e| matches!(e, TraceEvent::Cmd(c) if debug(c)));
+    loader
+}
+
 /// [`replay_turns`] of a world that `prepare` completes before the first
 /// command, with what the trace's scenario made and no line of it tells: the
 /// buried objects of the level.
 pub fn replay_turns_from(t: &Trace, prepare: impl Fn(&mut SimulationWorld)) -> TurnReport {
     let mut s = Turns {
-        exp: Loader::new(t),
+        exp: loader_of(t),
         actual: None,
         group: Vec::new(),
         draws: Vec::new(),
@@ -383,15 +463,7 @@ pub fn replay_turns_from(t: &Trace, prepare: impl Fn(&mut SimulationWorld)) -> T
             Some(line) => s.touched.note(&line),
             None => match e {
                 TraceEvent::Rng(d) if !s.group.is_empty() => s.draws.push(d.clone()),
-                // the cursor's own lines after travel's prompt are the frontend's
-                TraceEvent::Msg(_) if travel_picking(&s.group) && !s.msgs.is_empty() => {}
-                TraceEvent::Msg(_) if s.cursor_moves() => {}
-                TraceEvent::Msg(m) if !s.group.is_empty() => {
-                    if m == Messages::where_teleported(Locale::En) {
-                        s.cursor = Some(s.group.len());
-                    }
-                    s.msgs.push(m.clone());
-                }
+                TraceEvent::Msg(m) => s.note_line(m),
                 _ => {}
             },
         }

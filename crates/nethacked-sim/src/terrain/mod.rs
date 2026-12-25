@@ -11,5 +11,6 @@ mod lava;
 mod levltyp;
 #[cfg(test)]
 mod q1_tests;
+mod towel;
 
 pub(crate) use levltyp::{count_level_features, SetLit};

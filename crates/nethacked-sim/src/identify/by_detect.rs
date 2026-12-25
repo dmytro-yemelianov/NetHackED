@@ -7,7 +7,7 @@ use nethacked_arena::{chain, inv_rank, ActorId, ItemId, ItemLocation, ItemRecord
 use nethacked_data::mondata::{hides_under, is_hider};
 use nethacked_data::{props::intrinsic::TIMEOUT, Prop};
 use nethacked_i18n::{monnam, Messages};
-use nethacked_types::{Buc, Coord};
+use nethacked_types::{Buc, Coord, ItemClass};
 
 use super::by_quaff::Quaffed;
 use crate::attributes::Attr;
@@ -34,6 +34,8 @@ impl SimulationWorld {
         // after a while, repeated uses become less effective
         let i = if self.uprop(Prop::DetectMonsters).intrinsic & TIMEOUT >= 300 {
             1
+        } else if otmp.class == ItemClass::Spellbook {
+            self.rn1(40, 21)
         } else {
             self.rn1(100, 100) // C: rn2(100) + 100
         };

@@ -12,8 +12,10 @@ mod create; // a monster that comes into being
 mod damage; // the elements, erosion and afflictions of attacks
 mod death; // a monster that dies
 mod dig; // digging (M6a D1)
+mod dip; // dipping (M7a Q1)
 mod dungeon; // the ground under the hero (M6b D1)
 mod ending; // the guardian angel and the offering (M6c E1)
+mod engrave; // engraving (M7a G1)
 mod engulf; // engulfing, gazes and passive answers
 mod fight; // monsters against monsters; what the hero finds when she attacks or searches
 mod fix; // the findings carried to the attacks' last wave (Q1, Q2)
@@ -26,8 +28,10 @@ mod left; // the lines the last card of the shops found missing (Q4)
 mod level; // the words a new level is made with (L3)
 mod lock; // locks and boxes: picking, forcing, doors (M6a L1)
 mod lock_doors; // doors held shut or blocked (M6a L1)
+mod marker; // writing with a marker (M7a G1)
 mod meal; // what monsters pick up and eat
 mod minion; // demons and minions
+mod mirror; // the mirror (M7a W1)
 mod misc; // a monster's other items and its cures
 mod muse; // the items monsters use
 mod music; // the hero's instruments (M6c U1)
@@ -35,6 +39,7 @@ mod overview; // the dungeon overview and the levels' names (M6b V1)
 mod pets; // pets
 mod pit; // pits, holes, webs, mines and boulders, and what holds the hero (M6a T2)
 mod planes; // the Planes of Air, Fire and Water (M6c W1)
+mod potion; // potions that hit, are breathed and dipped into (M7a Q1)
 mod query; // the shop and town questions (H0)
 mod ray; // the ray, the breath and explosions
 mod ritual; // the invocation (M6c R1)
@@ -53,6 +58,7 @@ mod untrap; // #untrap (M6a T4)
 mod untrap_help; // out of a pit, let go by magic (M6a T4)
 mod water; // water, lava and ice (M6a W1)
 mod wizard; // the Wizard of Yendor and those who curse the hero
+mod zap; // the hero's wands and what they do (M7a W1)
 
 pub use bill::pay::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
 pub use bill::{ForYou, Honorific, PriceFor, UsageFee};
@@ -66,7 +72,9 @@ pub use death::{Burst, BurstSound, DoorSmash, GolemEnd, Growth};
 pub(crate) use dig::dig_killer_uk;
 pub use dig::{next_boulder, BarSound, BoulderPlug, GateStr, Muffled, PastBoulder};
 pub use dig::{AdjPit, DigDone, DigFail, DigTarget, Fumble, GraveFind, Swing};
+pub use dip::{LessWorn, PotionDipLine};
 pub use ending::{AngelVoice, SmokeColor, TooSoon};
+pub use engrave::{EngraveLine, Script, WandWrites};
 pub use engulf::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
 pub use fight::{Futile, MimicLook};
 pub(crate) use fix::named_killer_uk;
@@ -77,8 +85,10 @@ pub use gear::{ArtiLight, MonGender, MonHand, Shines, Welded};
 pub use hit::{GrabTarget, HiddenUnder, HitVerb, Lunge, MmVerb, Smile, SwingVerb, WildMiss};
 pub use lock::{BoxVerb, Forcing, LockAct, LockWork, NoForce, NoLock, NoLonger};
 pub use lock_doors::DoorHands;
+pub use marker::{MarkerLine, Paper};
 pub use meal::{Fading, MealGift, MealSound};
 pub use minion::Environ;
+pub use mirror::MirrorSelf;
 pub use muse::{Escape, Healed, MuseSound};
 pub use music::{PlayMode, Riff, ShakenPlace, Topples};
 pub use overview::{AskName, BranchWay, DungeonSpan, EntranceAt, HereMark, LevelPlace};
@@ -87,6 +97,7 @@ pub use pets::{AnimalNoise, Reflector, HALLU_SOUNDS};
 pub use pit::{
     Awakes, Crash, DontFall, EdgeWay, FootUnder, HeldIn, MonFoot, PitFall, Rumbling, WebWay,
 };
+pub use potion::{CrashOn, DipGlow, PotionLine, PotionOnMon};
 pub use ray::door::DoorLoss;
 pub use ray::ZhituLine;
 pub use seduce::{Endearment, NightLine, TakeOffWhy};
@@ -102,3 +113,5 @@ pub use untrap::{CantUntrap, Disarmed, UntrapLine, WebCut};
 pub use untrap_help::LetGoBy;
 pub use water::{BoulderPlugs, FloorLine, LiquidLine, WaterPlace, ZapLine};
 pub use wizard::Warmth;
+pub use zap::{CasterLine, JumpLine, LegWork, ThrowLine};
+pub use zap::{DoorMagic, Fleshier, LitField, Revealed, Shatters};

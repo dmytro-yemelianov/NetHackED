@@ -221,10 +221,7 @@ impl SimulationWorld {
         if holds && self.plight.uswallow {
             return self.newcham_expels(mon, (olddata, mdat), &before.l_oldname, events);
         } else if holds {
-            let hero = self.hero.polymorph.as_ref().and_then(|f| {
-                let id = Pm(u16::try_from(f.monster_id).ok()?);
-                rules.monster_by_id(id)
-            });
+            let hero = self.hero.upolyd().then(|| self.youmonst_data()).flatten();
             if (!sticks(new) && !hero.is_some_and(sticks)) || mondata::unsolid(new) {
                 self.unstuck(mon, events);
             }
@@ -290,7 +287,9 @@ impl SimulationWorld {
             let at = self.arena.actors[mon].coord;
             for obj in self.minvent(mon) {
                 if self.otyp(obj) == Some(K::BOULDER) && self.arena.actors[mon].hp > 0 {
-                    // not modelled: bypass_obj of a polymorph zap (M7)
+                    if before.polyspot {
+                        self.bypass_obj(obj, events);
+                    }
                     self.arena.set_location(obj, ItemLocation::Limbo);
                     if !self.flooreffects(obj, at, "", events) {
                         self.place_object_with(obj, at, events);

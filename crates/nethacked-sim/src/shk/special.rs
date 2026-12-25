@@ -86,7 +86,7 @@ impl SimulationWorld {
     /// C `check_special_room`'s switch: the message of the special room `roomno` of type
     /// `rt`; false for the types of C's default (a temple, a shop, a vault), whose `rt`
     /// C sets to 0.
-    // not modelled: midnight() of a morgue (M7); SetVoice of the Oracle (M8)
+    // not modelled: SetVoice of the Oracle (M8)
     // C: hack.c check_special_room
     fn special_room_message(
         &mut self,
@@ -104,6 +104,9 @@ impl SimulationWorld {
             )
             .into(),
             LEPREHALL => Messages::room_leprehall(loc).into(),
+            MORGUE if self.midnight() => {
+                Messages::room_morgue_midnight(&self.u_locomotion("Run"), loc)
+            }
             MORGUE => Messages::room_morgue(loc).into(),
             BEEHIVE | COCKNEST | ANTHOLE => {
                 let (nest, anthole) = (rt == i32::from(COCKNEST), rt == i32::from(ANTHOLE));

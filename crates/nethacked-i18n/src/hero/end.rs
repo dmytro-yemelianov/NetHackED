@@ -171,9 +171,33 @@ const DEATHS: &[(&str, &str)] = &[
 const KILLERS: &[(&str, &str)] = &[
     ("killed by petrification", "загинув від скам'яніння"),
     ("turned into green slime", "обернувся на зелений слиз"),
+    (
+        "killed while stuck in creature form",
+        "загинув, не змігши вийти з чужої подоби",
+    ),
+    ("potion of holy water", "зілля святої води"),
+    ("potion of unholy water", "зілля нечестивої води"),
+    ("slimicide", "винищення слизу"),
+    ("system shock", "потрясіння тіла"),
+    ("unsuccessful polymorph", "невдале перетворення"),
+    ("self-genocide", "геноцид самого себе"),
     ("exhaustion", "виснаження"),
     ("overexertion", "перенапруження"),
+    ("jumping out of a bear trap", "стрибок із ведмежого капкана"),
     ("tumbling down a flight of stairs", "падіння сходами вниз"),
+    (
+        "crunched in the head by an iron ball",
+        "удар залізною кулею по голові",
+    ),
+    ("iron ball collision", "зіткнення із залізною кулею"),
+    (
+        "dragged downstairs by an iron ball",
+        "залізна куля, що стягла сходами",
+    ),
+    (
+        "leg damage from being pulled out of a bear trap",
+        "ушкодження ноги при вириванні з капкана",
+    ),
     (
         "quit while already on Charon's boat",
         "вийшов із гри вже в човні Харона",
@@ -181,6 +205,7 @@ const KILLERS: &[(&str, &str)] = &[
     ("carnivorous bag", "зубаста торба"),
     ("exploding wand", "вибух чарівної палички"),
     ("exploding ring", "вибух персня"),
+    ("alchemic blast", "алхімічний вибух"),
     ("wand", "чарівна паличка"),
     ("psychic blast", "психічний удар"),
     ("magical explosion", "магічний вибух"),

@@ -30,7 +30,7 @@ impl SimulationWorld {
         let is = |test: fn(&nethacked_data::ruleset::MonsterDef) -> bool| {
             form.as_ref().is_some_and(test)
         };
-        let upolyd = self.hero.polymorph.is_some();
+        let upolyd = self.hero.upolyd();
         let gremlin = upolyd && is(|d| d.id == Some(M::GREMLIN));
         if self.cannot_sit(events) {
             return false;
@@ -233,7 +233,7 @@ impl SimulationWorld {
             }
             Tile::Altar { .. } => {
                 say(events, &symbol(cmap::S_altar));
-                // not modelled: altar_wrath(u.ux, u.uy) (M7)
+                self.altar_wrath(here, events);
             }
             Tile::Grave { .. } => say(events, &symbol(cmap::S_grave)),
             Tile::Stairs { .. } | Tile::BranchStairs { .. } => say(events, &on("stairs")),

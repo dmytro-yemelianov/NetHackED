@@ -1,0 +1,21 @@
+; poly-control-five: controlled polymorph, typed Medusa Medusa Medusa Medusa Medusa (polyself)
+@turns
+@magic
+@want enough
+yn-default n
+setup
+identify
+key P
+yn a
+yn l
+probe
+log on
+key l
+line Medusa
+line Medusa
+line Medusa
+line Medusa
+line Medusa
+repeat 3 key s
+log off
+probe

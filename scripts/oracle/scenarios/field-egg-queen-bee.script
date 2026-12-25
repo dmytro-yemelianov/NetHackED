@@ -1,0 +1,17 @@
+; field-egg-queen-bee: a queen bee knows the eggs of killer bees
+@turns
+@magic
+@want killer bee egg
+yn-default n
+setup
+identify
+key P
+yn a
+yn l
+probe
+log on
+key l
+line queen bee
+key :
+log off
+probe

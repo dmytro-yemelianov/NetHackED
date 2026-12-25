@@ -1,0 +1,2 @@
+--@include mgroom
+-- pray-stoned: praying while petrifying (fix_worst_trouble)

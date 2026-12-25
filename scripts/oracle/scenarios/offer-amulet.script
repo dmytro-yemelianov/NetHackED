@@ -1,0 +1,17 @@
+; offer-amulet: sacrifice: the real Amulet on a low altar (offer_too_soon)
+@turns
+@magic
+@want urge to return
+@nowizard
+@endgame
+yn-default n
+setup
+line nothing
+probe
+log on
+key #
+ext offer
+yn a
+repeat 2 key s
+log off
+probe

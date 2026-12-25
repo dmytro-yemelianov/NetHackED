@@ -8,7 +8,7 @@ use crate::monnam::{mon_nam, monnam_cap, MonsterView};
 use crate::Messages;
 
 /// C's `ceiling()` text in Ukrainian, nominative and capitalised.
-fn ceiling_uk(what: &str) -> &'static str {
+pub(in crate::monster_lines) fn ceiling_uk(what: &str) -> &'static str {
     match what {
         "vault's ceiling" => "Стеля сховища",
         "temple's ceiling" => "Стеля храму",

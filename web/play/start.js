@@ -27,6 +27,13 @@ export function packBytes() {
   return pack;
 }
 
+// The session starts at the host's local time (C `getlt`): the engine's lines
+// of the moon and of Friday the 13th.
+export function startClock(session) {
+  const now = Math.floor(Date.now() / 1000) - new Date().getTimezoneOffset() * 60;
+  return JSON.parse(session.startClockJson(now));
+}
+
 export function makeSession(roleIdx, bytes) {
   const [role, race] = ROLES[roleIdx], pet = PETS[state.pet];
   const s = bytes

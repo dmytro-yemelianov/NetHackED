@@ -1,9 +1,8 @@
 //! Blessing and cursing an object (C `mkobj.c`). The messages about a glow
 //! are the caller's, before the change.
 //!
-//! Not modelled in all of them: a lit artifact's changed light
-//! (`arti_light_radius`, `maybe_adjust_light`, M7) and the Luck of a carried
-//! luck item (`confers_luck`, `set_moreluck`, M7). C's new weight of a bag of
+//! A lit artifact shines more or less strongly after: [`SimulationWorld::buc_of_lit`]
+//! is these for an object that may be lit. C's new weight of a bag of
 //! holding needs no write: the record keeps the bag's own weight, and
 //! `weight` reads the blessing.
 
@@ -11,6 +10,7 @@ use nethacked_arena::ItemId;
 use nethacked_data::ItemKindId as K;
 use nethacked_types::{Buc, ItemClass};
 
+use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
@@ -21,6 +21,7 @@ impl SimulationWorld {
         let item = &mut self.arena.items[id];
         if item.class != ItemClass::Coin {
             item.buc = Buc::Blessed;
+            self.carried_luck_changed(id);
         }
     }
 
@@ -36,9 +37,12 @@ impl SimulationWorld {
         if self.uwep() == Some(id) && self.bimanual(Some(id)) {
             self.worn.reset_remarm();
         }
-        // not modelled: drop_uswapwep in two-weapon combat, set_moreluck of a
-        // carried luck item and book_cursed of a book being read (M7)
+        // not modelled: drop_uswapwep in two-weapon combat (M7). book_cursed
+        // is rndcurse's: nothing else curses her pack while she reads
         // some cursed items need immediate updating
+        if self.carried_luck_changed(id) {
+            return;
+        }
         match self.otyp(id) {
             Some(K::BAG_OF_HOLDING) => self.set_own_weight(id),
             Some(K::FIGURINE) => self.held_figurine_transforms(id),
@@ -61,24 +65,40 @@ impl SimulationWorld {
             }
         }
     }
-    /// C `unbless(otmp)`. Not modelled: the Luck of a carried item and an
-    /// artifact's light, as in [`Self::bless`] (M7).
+    /// `change`, one of [`Self::bless`], [`Self::unbless`], [`Self::curse`] and
+    /// [`Self::uncurse`], of an object that may shine: its light changes too.
+    // C: mkobj.c bless, unbless, curse, uncurse
+    pub(crate) fn buc_of_lit(
+        &mut self,
+        id: ItemId,
+        change: impl FnOnce(&mut Self, ItemId),
+        events: &mut Vec<GameEvent>,
+    ) {
+        let old_light = self.arti_light_radius(id);
+        change(self, id);
+        if self.arena.items[id].obj.lamplit {
+            self.maybe_adjust_light(id, old_light, events);
+        }
+    }
+
+    /// C `unbless(otmp)`.
     // C: mkobj.c unbless
     pub fn unbless(&mut self, id: ItemId) {
         let item = &mut self.arena.items[id];
         if item.buc == Buc::Blessed {
             item.buc = Buc::Uncursed;
         }
+        self.carried_luck_changed(id);
     }
 
-    /// C `uncurse(otmp)`. Not modelled: the Luck of a carried item, an
-    /// artifact's light and a figurine's transformation (M7).
+    /// C `uncurse(otmp)`. Not modelled: a figurine's transformation (M7).
     // C: mkobj.c uncurse
     pub fn uncurse(&mut self, id: ItemId) {
         let item = &mut self.arena.items[id];
         if item.buc == Buc::Cursed {
             item.buc = Buc::Uncursed;
         }
+        self.carried_luck_changed(id);
     }
 
     /// C `bcsign(otmp)`: 1 blessed, -1 cursed, else 0.

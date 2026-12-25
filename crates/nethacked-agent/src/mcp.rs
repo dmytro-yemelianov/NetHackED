@@ -1,7 +1,6 @@
 //! JSON-RPC 2.0 message parser and dispatcher for Model Context Protocol (MCP):
 //! the stdio server here, the HTTP one in [`http`].
 
-use nethacked_sim::SimulationWorld;
 use serde_json::{json, Value};
 
 use crate::commands::action_args_from_json;
@@ -94,6 +93,19 @@ pub const M4_STEP_ACTIONS: &[&str] = &[
 /// `text` "index:here" for the feature underfoot.
 pub const M6A_STEP_ACTIONS: &[&str] = &[
     "sit", "force", "loot", "tip", "quaff", "dip", "teleport", "overview", "annotate",
+];
+
+/// M7a: the commands of magic, also in the schema enum. The item is `index`,
+/// the square `target`.
+pub const M7_STEP_ACTIONS: &[&str] = &[
+    "cast_at",
+    "cast_ask",
+    "turn",
+    "jump",
+    "spells",
+    "offer",
+    "engrave_with",
+    "break_wand",
 ];
 
 /// The tools, scrolls, wands and doors, also in the schema enum: without
@@ -252,7 +264,7 @@ fn step_tool() -> Value {
             "properties": {
                 "action": {
                     "type": "string",
-                    "enum": STEP_ACTIONS.iter().chain(M3_STEP_ACTIONS).chain(M4_STEP_ACTIONS).chain(M5C_STEP_ACTIONS).chain(M6A_STEP_ACTIONS).chain(TOOL_STEP_ACTIONS).chain(crate::QUESTION_STEP_ACTIONS).collect::<Vec<_>>()
+                    "enum": STEP_ACTIONS.iter().chain(M3_STEP_ACTIONS).chain(M4_STEP_ACTIONS).chain(M5C_STEP_ACTIONS).chain(M6A_STEP_ACTIONS).chain(M7_STEP_ACTIONS).chain(TOOL_STEP_ACTIONS).chain(crate::QUESTION_STEP_ACTIONS).collect::<Vec<_>>()
                 },
                 "index": { "type": "integer" },
                 "direction": { "type": "string" },
@@ -268,9 +280,7 @@ fn step_tool() -> Value {
 
 /// A fresh default game; dev mode stays as it was.
 fn reset_keeping_dev(session: &mut AgentSession, seed: u64) -> Result<(), String> {
-    let dev = session.dev();
-    *session = AgentSession::new(seed)?;
-    session.set_dev(dev);
+    *session = AgentSession::new(seed)?.replacing(session);
     Ok(())
 }
 
@@ -336,7 +346,7 @@ fn call_tool(session: &mut AgentSession, name: &str, args: &Value) -> Result<Str
             let field = |k: &str| args.get(k).and_then(|v| v.as_str());
             let config = parse_new_game(Some(name.as_str()), field)?;
 
-            session.reset(SimulationWorld::new_with_character(seed, config))?;
+            *session = AgentSession::new_with_character(seed, config)?.replacing(session);
             let obs = session.get_observation();
             Ok(serde_json::to_string_pretty(&obs).unwrap_or_default())
         }
@@ -348,6 +358,8 @@ fn call_tool(session: &mut AgentSession, name: &str, args: &Value) -> Result<Str
 pub fn run_mcp_server(seed: u64) -> std::io::Result<()> {
     let mut session = AgentSession::new(seed).map_err(std::io::Error::other)?;
     session.set_dev(crate::stage::dev_from_env());
+    #[cfg(not(target_arch = "wasm32"))]
+    session.start_host_clock();
     let stdin = std::io::stdin();
     crate::stdio::serve_lines(stdin.lock(), std::io::stdout(), |line| {
         handle_mcp_line(&mut session, line).map(|v| v.to_string())

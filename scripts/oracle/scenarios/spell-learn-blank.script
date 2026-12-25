@@ -1,0 +1,14 @@
+; spell-learn-blank: a spellbook of blank paper (study_book)
+@turns
+@magic
+@want all blank
+@role Wizard
+yn-default n
+setup
+probe
+log on
+key r
+yn a
+key s
+log off
+probe

@@ -1,0 +1,2 @@
+--@include mgroom
+-- were-turn-rat: a lycanthrope at night turns (wererat) (you_were)

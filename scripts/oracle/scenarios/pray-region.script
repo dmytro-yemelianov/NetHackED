@@ -1,0 +1,23 @@
+; pray-region: in a stinking cloud (TROUBLE_REGION, region_safety)
+@turns
+@magic
+@want cloud|safe|feel|surround
+@nowizard
+@endgame
+@retry 60
+yn-default n
+setup
+set blesscnt 0
+key r
+yn a
+key .
+set record 10
+set luck 10
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

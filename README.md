@@ -6,14 +6,16 @@ NetHackED is a Rust reimplementation of selected **NetHack** mechanics (derived 
 
 **Play now:** [nethacked.yemelianov.dev](https://nethacked.yemelianov.dev/) (clean keyboard terminal) · [developer web client](https://dmytro-yemelianov.github.io/NetHackED/) · [pack manager](https://dmytro-yemelianov.github.io/NetHackED/packs.html) · terminal and SSH: see [Playing NetHackED](docs/playing-nethacked.md)
 
-**Handbook (spoilers):** [items, monsters, levels and shop prices](https://nethacked.yemelianov.dev/handbook/) · [Ukrainian](https://nethacked.yemelianov.dev/handbook/?lang=uk) — it tells what the game leaves you to find out.
+**Handbook (spoilers):** [items, monsters, levels, shop prices and, from v0.14.0, spell failure and prayer calculators](https://nethacked.yemelianov.dev/handbook/) · [Ukrainian](https://nethacked.yemelianov.dev/handbook/?lang=uk) — it tells what the game leaves you to find out.
 
 ![NetHackED in the browser](docs/images/play-pixel.png)
 
 
-**Status: work in progress.** Of 543 player-visible NetHack 5.0 features audited against the C source, 183 work as in C, 270 are partial, 88 are missing and 2 are unsure. It has all 383 NetHack monster species as data (generated from the C source), all 440 object types and 33 artifacts. See the [parity tables](docs/parity/README.md) and the [roadmap](docs/roadmap.md).
+**Status: work in progress.** Of 543 player-visible NetHack 5.0 features audited against the C source, 212 work as in C, 265 are partial, 64 are missing and 2 are unsure. It has all 383 NetHack monster species as data (generated from the C source), all 440 object types and 33 artifacts. See the [parity tables](docs/parity/README.md) and the [roadmap](docs/roadmap.md).
 
-**v0.13.0 (M6c, the endgame).** The game can now be won: the Castle's drawbridge and passtune, the invocation at the vibrating square, the Elemental Planes with their fumaroles, bubbles and clouds, the Astral Plane, and the offering of the Amulet on your own high altar, with the guardian angel and the other players there. `#loot` opens containers and `#tip` empties them, and a handbook tells items, monsters, levels and shop prices, on a [page](https://nethacked.yemelianov.dev/handbook/) and as MCP resources. Still open (M7 and later): the wands of opening and locking do nothing to a door, the force bolt breaks a drawbridge but no door, and an offering on another god's altar is reduced. The engine has nine of C's thirteen roles: no Caveman, Priest, Ranger or Samurai.
+**v0.14.0 (M7a, magic), not yet released.** The hero learns and casts C's spells, fails them as often as C does and forgets them in time. Prayer and sacrifice follow C's troubles, anger, altars, gifts and crowning. Wands work on monsters, objects, doors and the hero herself, and can be broken. Potions can be dipped into, mixed, thrown and breathed; she engraves with what she holds, and the magic marker writes scrolls and spellbooks. She can change into another form, with its hit points, speed, attributes and armor that no longer fits, and change back. The handbook has calculators for spell failure and for what a prayer will bring. `+` lists the spells, `M-t` turns the undead and `M-j` jumps. The moon, Friday the 13th and the night come from the host's clock.
+
+Not in it: fighting and the `#monster` powers in another form, and riding (M7c); the roles Caveman, Priest, Ranger and Samurai, the rest of food, the powers of artifacts, digging with a zap in the open and the effects of some scrolls and of the spells that act like them (M7b). The game can be won since v0.13.0.
 
 It follows NetHack 5.0.0 with 30 later upstream fixes, six of them for bugs we reported (`upstream/patches/`).
 
@@ -173,7 +175,7 @@ scripts/serve-web.py 8080
 Then visit **`http://localhost:8080`** in your browser:
 * Retro CRT terminal aesthetic with green glow and scanlines.
 * Interactive Character Creator modal (`Valkyrie`, `Wizard`, `Barbarian`, `Rogue`, `Knight`, `Monk`, `Healer`, `Tourist`, `Archaeologist`).
-* Keyboard controls (Vi-keys `h/j/k/l/y/u/b/n`, arrows, `.`, `,`, `p` to pay, `M-p` to pray, `M-o` to sacrifice).
+* Keyboard controls (Vi-keys `h/j/k/l/y/u/b/n`, arrows, `.`, `,`, `p` to pay, `P` to pray, `S` to sacrifice, `x` to cast). The clean terminal (`web/play/`) has C's keys, among them `Z` to cast, `+` for the spell list, `M-p` to pray, `M-t` to turn the undead and `M-j` to jump.
 * Live JSON Telemetry pane for autonomous agent inspection.
 
 **Rule packs in the browser.** Pick a ruleset (vanilla, a bundled example pack, or one you uploaded) in the character dialog. The pack manager (`packs.html`) lists packs; shows monsters, items and roles, validation diagnostics and a diff against vanilla; accepts `.nhpack` files, pack `.toml` files or a pack folder; and edits patches in a form or as raw TOML, then downloads the built `.nhpack`. Uploaded packs stay in your browser (IndexedDB).
@@ -193,7 +195,7 @@ cargo run --bin nethacked
 cargo run --bin nethacked -- --pack packs/examples/hard-mode
 ```
 * Character selection prompt upon boot.
-* Standard NetHack keyboard controls: Vi-keys, arrows, `o` (open), `c` (close), `Ctrl+D` (kick), `z` (zap wand), `,` (pick up), `p` (pay shopkeeper), `P` (put on a ring or an amulet), `M-p` (pray), `M-o` (sacrifice), `M-c` (chat), `_` (travel), a capital walk key (run that way), `S` (save and quit), `d` (drop), `w` (wield), `<` (ascend), `>` (descend), `.` (wait), `Esc` (quit), `q` (quaff), `a` (apply), `r` (read), `M-l` (loot a box).
+* Standard NetHack keyboard controls: Vi-keys, arrows, `o` (open), `c` (close), `Ctrl+D` (kick), `z` (zap wand), `Z` (cast), `+` (spell list), `E` (engrave), `M-t` (turn the undead), `M-j` (jump), `M-d` (dip), `,` (pick up), `p` (pay shopkeeper), `P` (put on a ring or an amulet), `M-p` (pray), `M-o` (sacrifice), `M-c` (chat), `_` (travel), a capital walk key (run that way), `S` (save and quit), `d` (drop), `w` (wield), `<` (ascend), `>` (descend), `.` (wait), `Esc` (quit), `q` (quaff), `a` (apply), `r` (read), `M-l` (loot a box).
 
 ### 3. Model Context Protocol (MCP) Server for LLMs
 For LLM pair programming and autonomous game agents (compatible with Claude Desktop, Cursor, and Antigravity):

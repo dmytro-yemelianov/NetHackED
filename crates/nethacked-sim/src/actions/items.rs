@@ -1,9 +1,8 @@
-//! Item usage: Quaff potions, Read scrolls/spellbooks, Cast spells, Zap wands, Dip in water.
+//! Item usage: Quaff potions, Read scrolls/spellbooks, Cast spells, Zap wands.
 
 use nethacked_arena::{ItemId, ItemRecord};
-use nethacked_core::{buc::WaterType, energy::NORMAL_SPEED, SpellKind};
+use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::{ItemKindId as K, RoleId};
-use nethacked_dungeon::trace_beam_path;
 use nethacked_i18n::Messages;
 use nethacked_types::{Buc, Direction, ItemClass};
 
@@ -37,56 +36,6 @@ impl SimulationWorld {
         }
     }
 
-    pub(crate) fn handle_dip(
-        &mut self,
-        item_index: usize,
-        into_water: WaterType,
-    ) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let carried = self.invent();
-        if item_index < carried.len() {
-            let item_id = carried[item_index];
-            if self.arena.items.contains_key(item_id) {
-                self.dip_into_water(item_id, into_water, &mut events);
-                self.scheduler.hero_act(NORMAL_SPEED);
-            }
-        } else {
-            events.push(GameEvent::LogMessage {
-                text: "You don't have that item to dip.".into(),
-            });
-        }
-        events
-    }
-
-    pub fn handle_dip_potion(&mut self, reagent_idx: usize, target_idx: usize) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let carried = self.invent();
-        if reagent_idx < carried.len() && target_idx < carried.len() && reagent_idx != target_idx {
-            let reagent_id = carried[reagent_idx];
-            let target_id = carried[target_idx];
-            let (reagent, target) = (self.otyp(reagent_id), self.otyp(target_id));
-
-            if self.arena.items.get(reagent_id).is_some()
-                && self.arena.items.get(target_id).is_some()
-            {
-                if let Some(result) = nethacked_data::mix_alchemy(reagent, target)
-                    .and_then(|kind| self.ruleset.item_by_id(kind))
-                    .map(|def| def.name.clone())
-                {
-                    self.potions_mix(target_id, reagent_id, &result, &mut events);
-                    self.scheduler.hero_act(NORMAL_SPEED);
-                } else {
-                    say(&mut events, Messages::interesting(self.locale));
-                }
-            }
-        } else {
-            events.push(GameEvent::LogMessage {
-                text: "Invalid items to mix.".into(),
-            });
-        }
-        events
-    }
-
     pub(crate) fn handle_quaff(&mut self, idx: usize) -> Vec<GameEvent> {
         let mut events = Vec::new();
         let carried = self.invent();
@@ -108,28 +57,6 @@ impl SimulationWorld {
                         }
                         events.push(GameEvent::LogMessage {
                             text: "You quaff the potion. You feel much better!".into(),
-                        });
-                    } else if kind == Some(K::POT_POLYMORPH) {
-                        // C polymon sets only u.mh; keep the actor's HP as the base form.
-                        // not modelled: `egg_type_from_parent`, `selftouch`, `set_utrap`,
-                        // `reset_utrap`, `buried_ball_to_freedom` (M7)
-                        if let Some(p) = self.arena.actors.get(self.player_id) {
-                            if self.hero.polymorph.is_none() {
-                                Self::sync_hero_form_from_actor(&mut self.hero, p);
-                            }
-                        }
-                        self.hero.polymorph = Some(nethacked_types::PolymorphForm {
-                            monster_id: 1, // Dummy id
-                            hp: 20,
-                            max_hp: 20,
-                            duration: 100,
-                        });
-                        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                            p.hp = 20;
-                            p.max_hp = 20;
-                        }
-                        events.push(GameEvent::LogMessage {
-                            text: "You feel a change coming over you... you polymorph!".into(),
                         });
                     } else if kind == Some(K::POT_ACID) {
                         self.peffect_acid(item.buc, &mut events);
@@ -164,100 +91,8 @@ impl SimulationWorld {
         }
     }
 
-    // not modelled: the rest of what the force bolt spell does on its way: the range and the damage
-    // of C's weffects, `doorlock` in bhit and the pile it flies over (M7)
-    pub(crate) fn handle_cast(&mut self, spell_index: usize, dir: Direction) -> Vec<GameEvent> {
-        let mut events = Vec::new();
-        let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
-            return events;
-        };
-
-        if spell_index < self.known_spells.len() {
-            if self.concentration_falters(&mut events) {
-                return events;
-            }
-            let (spell, _) = self.known_spells[spell_index];
-            let cost = nethacked_core::magic::mana_cost(spell);
-            if self.player_pw < cost {
-                events.push(GameEvent::LogMessage {
-                    text: format!(
-                        "You don't have enough mana! Requires {} Pw, you have {}.",
-                        cost, self.player_pw
-                    ),
-                });
-            } else {
-                self.player_pw -= cost;
-                match spell {
-                    SpellKind::ForceBolt | SpellKind::MagicMissile => {
-                        let (path, spell_damage) = if spell == SpellKind::ForceBolt {
-                            (self.force_bolt_path(dir, &mut events), 18)
-                        } else {
-                            (trace_beam_path(&self.level, player.coord, dir, 6), 14)
-                        };
-                        events.push(GameEvent::BeamPropagated { path: path.clone() });
-                        for coord in path {
-                            if let Some(target_id) = self.actor_at(coord) {
-                                if target_id != self.player_id {
-                                    if let Some(target) = self.arena.actors.get_mut(target_id) {
-                                        target.hp = target.hp.saturating_sub(spell_damage);
-                                        if target.hp == 0 {
-                                            target.is_dead = true;
-                                        }
-                                        events.push(GameEvent::AttackLanded {
-                                            attacker: self.player_id,
-                                            target: target_id,
-                                            damage: spell_damage,
-                                            lethal: target.is_dead,
-                                        });
-                                    }
-                                    if self.arena.actors.get(target_id).is_some_and(|t| t.is_dead) {
-                                        self.on_actor_killed(
-                                            self.player_id,
-                                            target_id,
-                                            &mut events,
-                                        );
-                                    }
-                                    // C bhitm (zap.c:552-554, force bolt) and buzz
-                                    // (zap.c:4948, magic missile): a surviving
-                                    // target is woken with `wakeup(mon, TRUE)`.
-                                    if self.arena.actors.get(target_id).is_some_and(|t| !t.is_dead)
-                                    {
-                                        self.wakeup(target_id, true, &mut events);
-                                    }
-                                    break;
-                                }
-                            }
-                        }
-                        say(&mut events, &format!("You cast {spell:?}!"));
-                    }
-                    SpellKind::CureLightWounds => {
-                        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                            p.hp = (p.hp + 12).min(p.max_hp);
-                        }
-                        events.push(GameEvent::LogMessage {
-                            text: "You cast Cure Light Wounds! Your wounds close.".into(),
-                        });
-                    }
-                    SpellKind::ExtraHealing => {
-                        if let Some(p) = self.arena.actors.get_mut(self.player_id) {
-                            p.hp = (p.hp + 30).min(p.max_hp);
-                        }
-                        events.push(GameEvent::LogMessage {
-                            text: "You cast Extra Healing! Divine vitality surges through you."
-                                .into(),
-                        });
-                    }
-                }
-                self.scheduler.hero_act(NORMAL_SPEED);
-            }
-        } else {
-            say(&mut events, "You do not know that spell.");
-        }
-        events
-    }
-
-    pub(crate) fn handle_zap_wand(&mut self, dir: Direction, energy: u32) -> Vec<GameEvent> {
-        super::wand_legacy::zap(self, super::wand::Selection::First, dir, energy)
+    pub(crate) fn handle_zap_wand(&mut self, dir: Direction) -> Vec<GameEvent> {
+        self.handle_zap(super::wand::Selection::First, dir)
     }
 
     pub(crate) fn handle_zap_selected_wand(
@@ -265,17 +100,10 @@ impl SimulationWorld {
         item_index: u32,
         expected_item: Option<ItemId>,
         dir: Direction,
-        energy: u32,
     ) -> Vec<GameEvent> {
-        super::wand_legacy::zap(
-            self,
-            super::wand::Selection::Selected {
-                index: item_index,
-                expected: expected_item,
-            },
-            dir,
-            energy,
-        )
+        let index = item_index;
+        let expected = expected_item;
+        self.handle_zap(super::wand::Selection::Selected { index, expected }, dir)
     }
 }
 

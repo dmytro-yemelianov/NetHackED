@@ -13,7 +13,7 @@ async fn main() {
         &format!("127.0.0.1:{port}"),
     );
 
-    let state = AppState::new(42).expect("start the game session");
+    let state = AppState::serving(42).expect("start the game session");
     let app = create_router(create_schema(state), token_from_env());
 
     println!("🗡️ NetHackED GraphQL Server listening on http://{addr}");

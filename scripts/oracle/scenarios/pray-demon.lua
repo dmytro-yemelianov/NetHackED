@@ -1,0 +1,2 @@
+--@include mgroom
+-- pray-demon: a demon form may not pray to a lawful god (can_pray)

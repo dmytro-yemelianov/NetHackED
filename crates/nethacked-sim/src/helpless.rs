@@ -1,15 +1,16 @@
 //! What C keeps beside a negative `gm.multi`: the line the hero comes round
 //! with (`gn.nomovemsg`), why she is helpless (`gm.multi_reason`) and what
-//! runs when it ends (`ga.afternmv`, here only eat.c `unfaint`). C: hack.c
+//! runs when it ends (`ga.afternmv`, `_on` and `_off` of armor aside). C: hack.c
 //! nomul, unmul; end.c savelife; eat.c newuhs, unfaint, is_fainted.
 
 use nethacked_arena::ActorId;
+use nethacked_core::HungerState;
 use nethacked_i18n::grammar::s_suffix;
 use nethacked_i18n::monnam::{
     x_monnam, Article, SUPPRESS_HALLUCINATION, SUPPRESS_INVISIBLE, SUPPRESS_IT, SUPPRESS_NAME,
     SUPPRESS_SADDLE,
 };
-use nethacked_i18n::Messages;
+use nethacked_i18n::{Messages, PrayerLine};
 use nethacked_types::Locale;
 use serde::{Deserialize, Serialize};
 
@@ -42,6 +43,24 @@ pub enum NoMoveMsg {
     PullFree,
     /// trap.c trapeffect_landmine: "The explosion awakens you!"
     ExplosionAwakens,
+    /// pray.c dopray: "You finish your prayer."
+    FinishPrayer,
+}
+
+/// What C's one `ga.afternmv` runs when the helplessness ends, beside the
+/// armor's `_on` and `_off`, `unfaint` and the thief's two.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum AfterNmv {
+    /// pray.c `prayer_done`.
+    PrayerDone,
+    /// eat.c `eatmdone`: a mimic's disguise ends.
+    Eatmdone,
+    /// eat.c `Finish_digestion`.
+    FinishDigestion,
+    /// eat.c `unfaint`.
+    Unfaint,
+    /// timeout.c `Hear_again`.
+    HearAgain,
 }
 
 impl NoMoveMsg {
@@ -56,6 +75,7 @@ impl NoMoveMsg {
             NoMoveMsg::RegainComposure => Messages::regain_composure(locale),
             NoMoveMsg::PullFree => Messages::pull_free(locale),
             NoMoveMsg::ExplosionAwakens => Messages::explosion_awakens(locale),
+            NoMoveMsg::FinishPrayer => PrayerLine::FinishPrayer.text(locale),
         }
     }
 }
@@ -95,14 +115,20 @@ pub enum MultiReason {
     ParalyzedByAMonster,
     /// potion.c peffect_paralysis and potionbreathe, a potion of paralysis.
     FrozenByAPotion,
+    /// potion.c potionbreathe and peffect_sleeping: the vapors of sleep.
+    SleepingOffADraught,
     /// trap.c chest_trap, a trapped box's paralysis.
     FrozenByATrap,
     /// pickup.c use_container, a trapped box.
     OpeningAContainer,
     /// pickup.c tipcontainer_checks, a trapped box.
     TippingAContainer,
+    /// hack.c domove_core, the ball coming after her.
+    DraggingAnIronBall,
     /// dothrow.c hurtle.
     MovingThroughTheAir,
+    /// apply.c jump.
+    JumpingAround,
     /// timeout.c stoned_dialogue.
     GettingStoned,
     /// end.c fixup_death's word for a death by starving while fainted.
@@ -113,6 +139,14 @@ pub enum MultiReason {
     StuckInAWeb,
     /// timeout.c do_storms.
     HidingFromThunderstorm,
+    /// apply.c use_mirror, a floating eye's form.
+    GazingIntoAMirror,
+    /// pray.c dopray.
+    Praying,
+    /// pray.c sacrifice_your_race.
+    TerrifiedOfDemon,
+    /// pray.c doturn.
+    TurningTheMonsters,
     /// uhitm.c dynamic_multi_reason: the text names the monster.
     Dynamic(DynamicReason),
 }
@@ -122,6 +156,8 @@ impl MultiReason {
     pub fn text(&self) -> &str {
         match self {
             MultiReason::CheatDeath => "attempting to cheat Death",
+            MultiReason::TerrifiedOfDemon => "being terrified of a demon",
+            MultiReason::TurningTheMonsters => "trying to turn the monsters",
             MultiReason::ToyedWithByFate => "being toyed with by Fate",
             MultiReason::FaintedFromHunger => "fainted from lack of food",
             MultiReason::Sleeping => "sleeping",
@@ -132,15 +168,20 @@ impl MultiReason {
             MultiReason::TakingOffClothes => "taking off clothes",
             MultiReason::ParalyzedByAMonster => "paralyzed by a monster",
             MultiReason::FrozenByAPotion => "frozen by a potion",
+            MultiReason::SleepingOffADraught => "sleeping off a magical draught",
             MultiReason::FrozenByATrap => "frozen by a trap",
             MultiReason::OpeningAContainer => "opening a container",
             MultiReason::TippingAContainer => "tipping a container",
+            MultiReason::DraggingAnIronBall => "dragging an iron ball",
             MultiReason::MovingThroughTheAir => "moving through the air",
+            MultiReason::JumpingAround => "jumping around",
             MultiReason::GettingStoned => "getting stoned",
             MultiReason::Fainted => "fainted",
             MultiReason::ScaredByRattling => "scared by rattling",
             MultiReason::StuckInAWeb => "stuck in a spider web",
             MultiReason::HidingFromThunderstorm => "hiding from thunderstorm",
+            MultiReason::GazingIntoAMirror => "gazing into a mirror",
+            MultiReason::Praying => "praying",
             MultiReason::Dynamic(why) => &why.text,
         }
     }
@@ -151,7 +192,7 @@ impl SimulationWorld {
     /// FAINTED`) and has not come round yet.
     // C: eat.c is_fainted
     pub fn fainted(&self) -> bool {
-        self.moveloop.fainted
+        self.uhs == HungerState::Fainted
     }
 
     /// C `gm.multi_reason` while the hero is helpless, when the engine
@@ -219,6 +260,7 @@ impl SimulationWorld {
     /// C `nomul(-turns)` with its `nomovemsg` and `multi_reason`: the
     /// helplessness replaces the one under way.
     pub(crate) fn nomul_helpless(&mut self, turns: u32, msg: NoMoveMsg, why: MultiReason) {
+        self.gods.uinvulnerable = false;
         self.hero.afflictions.transient.helpless = turns;
         self.moveloop.multi = 0;
         self.moveloop.can_move_again = false;
@@ -238,6 +280,7 @@ impl SimulationWorld {
         let helpless = &mut self.hero.afflictions.transient.helpless;
         if *helpless <= turns {
             *helpless = turns;
+            self.gods.uinvulnerable = false;
             (ml.multi, ml.interrupted, ml.usleep) = (0, true, 0);
             if turns == 0 {
                 ml.multi_reason = None;
@@ -268,7 +311,7 @@ impl SimulationWorld {
     /// coming to as nomovemsg tells) or fainted.
     // C: trap.c unconscious; eat.c is_fainted
     pub(crate) fn unaware(&self) -> bool {
-        let fainted = self.hero.afflictions.transient.helpless > 0 && self.moveloop.fainted;
+        let fainted = self.hero.afflictions.transient.helpless > 0 && self.fainted();
         self.unconscious() || fainted
     }
 
@@ -313,12 +356,22 @@ impl SimulationWorld {
         }
         // C has one afternmv: fainting set after the armor replaced its _on or _off
         let dressing = self.worn.dressing.take();
-        if self.theft_afternmv(events) {
+        if let Some(after) = self.moveloop.afternmv.take() {
+            self.run_after(after, events);
+        } else if self.theft_afternmv(events) {
             // C afternmv = stealarm or unstolenarm (steal.c), the last one set
-        } else if self.moveloop.fainted {
-            self.unfaint(events);
         } else if let Some(d) = dressing {
             self.run_afternmv(d, events);
+        }
+    }
+
+    fn run_after(&mut self, after: AfterNmv, events: &mut Vec<GameEvent>) {
+        match after {
+            AfterNmv::Unfaint => self.unfaint(events),
+            AfterNmv::HearAgain => self.hear_again(events),
+            AfterNmv::PrayerDone => self.prayer_done(events),
+            // not ported: eatmdone and Finish_digestion (M7); neither is set
+            AfterNmv::Eatmdone | AfterNmv::FinishDigestion => {}
         }
     }
 
@@ -327,14 +380,12 @@ impl SimulationWorld {
     // C: eat.c unfaint
     fn unfaint(&mut self, events: &mut Vec<GameEvent>) {
         self.hear_again(events);
-        self.moveloop.fainted = false;
+        self.uhs = self.uhs.max(HungerState::Fainting); // C counts the other way
         self.stop_occupation(events);
     }
 
     pub(crate) fn polymorph_name(&self) -> Option<String> {
-        let id = self.hero.polymorph.as_ref()?.monster_id;
-        let mut defs = self.ruleset.monsters.iter();
-        let def = defs.find(|d| d.id.is_some_and(|i| usize::from(i.0) == id))?;
+        let def = self.hero.upolyd().then(|| self.youmonst_data()).flatten()?;
         Some(def.name.clone())
     }
 }

@@ -214,15 +214,12 @@ impl SimulationWorld {
         // not modelled: disp.botl, the status line is drawn every step (M3)
         // not modelled: showdamage(n), iflags.showdamage is an option the engine has not (M3)
 
-        // u.mh -= n, or u.uhp -= n: damage_hero
-        // not modelled: rehumanize() below 1; damage_hero reverts her form
-        // its own way, and rehumanize comes with polymorph (M7)
+        // u.mh -= n, or u.uhp -= n; the form that dies rehumanizes
         let died = self.damage_hero(n, events);
         let p = &mut self.arena.actors[self.player_id];
         p.hp = p.hp.min(p.max_hp); // u.mh > u.mhmax, u.uhp > u.uhpmax
         Self::sync_hero_form_from_actor(&mut self.hero, p);
         if died {
-            // not modelled: rehumanize's own deaths (Unchanging, an unhealthy old form) (M7)
             let mon = self.arena.actors[mtmp].clone();
             self.done_in_by(&mon, EndHow::Died, events);
         }

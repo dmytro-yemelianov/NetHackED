@@ -102,7 +102,7 @@ impl SimulationWorld {
     // not modelled: record_achievement, the achievements (M8)
     // not modelled: an artifact's `set_artifact_intrinsic` (M7)
     // C: invent.c addinv_core1
-    fn addinv_core1(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+    pub(crate) fn addinv_core1(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
         if self.is_quest_artifact(obj) {
             self.artitouch(obj, events);
         }
@@ -121,7 +121,11 @@ impl SimulationWorld {
     /// The side effects of `obj` once it is in the pack.
     // C: invent.c addinv_core2
     pub(crate) fn addinv_core2(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
-        // not modelled: confers_luck, set_moreluck (M7)
+        if self.confers_luck(obj) {
+            // new luckstone must be in inventory by this point for correct
+            // calculation
+            self.set_moreluck();
+        }
         // Archeologists can decipher the writing on a scroll label to work
         // out what they are (exception: unlabeled scrolls don't have a label
         // to decipher)
@@ -170,6 +174,20 @@ impl SimulationWorld {
         hold_msg: Option<&str>,
         events: &mut Vec<GameEvent>,
     ) -> Option<ItemId> {
+        self.hold_with_burden(obj, drop_line, hold_msg, PICKUP_BURDEN, events)
+    }
+
+    /// [`Self::hold_another_object`] with C's `flags.pickup_burden` at
+    /// `burden` or, if that is more, as it is.
+    // C: invent.c hold_another_object
+    pub(crate) fn hold_with_burden(
+        &mut self,
+        obj: ItemId,
+        drop_line: Option<String>,
+        hold_msg: Option<&str>,
+        burden: EncumbranceTier,
+        events: &mut Vec<GameEvent>,
+    ) -> Option<ItemId> {
         if !self.blind() {
             self.observe_object(obj); // maximize mergeability
         }
@@ -194,7 +212,7 @@ impl SimulationWorld {
         }
         let oquan = self.arena.items[obj].quantity;
         // encumbrance limit is max( current_state, pickup_burden )
-        let prev_encumbr = self.hero_encumbrance().max(PICKUP_BURDEN);
+        let prev_encumbr = (self.hero_encumbrance().max(PICKUP_BURDEN)).max(burden);
         let obj = self.addinv_core0(obj, events);
         let cursed = self.arena.items[obj].buc == nethacked_types::Buc::Cursed;
         let stuck = cursed && self.otyp(obj) == Some(K::LOADSTONE);
@@ -327,12 +345,14 @@ impl SimulationWorld {
     }
 
     /// What the hero loses with `obj`. `u.uhave` is read from the pack.
-    // not modelled: an artifact's `set_artifact_intrinsic`, `confers_luck`,
+    // not modelled: an artifact's `set_artifact_intrinsic`,
     // the figurine's timer and the tin being opened (M7)
     // C: invent.c freeinv_core
-    fn freeinv_core(&mut self, obj: ItemId) {
+    pub(crate) fn freeinv_core(&mut self, obj: ItemId) {
         if self.otyp(obj) == Some(K::LOADSTONE) {
             self.curse(obj);
+        } else if self.confers_luck(obj) {
+            self.set_moreluck();
         }
     }
 
@@ -341,6 +361,7 @@ impl SimulationWorld {
     pub(crate) fn useup(&mut self, obj: ItemId) {
         match self.arena.items.get_mut(obj) {
             Some(item) if item.quantity > 1 => {
+                item.obj.in_use = false; // no longer in use
                 item.quantity -= 1;
                 self.set_own_weight(obj);
             }

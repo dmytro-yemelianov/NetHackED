@@ -388,3 +388,19 @@ fn each_seen_trap_is_drawn_with_cs_symbol_and_colour() {
         assert_drawn(&s, at, sym("S_arrow_trap") + kind.ttyp() as usize - 1);
     }
 }
+
+/// `#pray` asks before it begins; `+`, `#turn` and `#jump` are bound.
+// C: cmd.c extcmdlist
+#[test]
+fn the_keys_of_magic_reach_the_engine() {
+    let mut s = session(Locale::En, "{}");
+    let prayed = typed(&mut s, '\u{f0}', "n");
+    assert!(prayed
+        .screen("yn_function:pray")
+        .contains("Are you sure you want to pray?"));
+    for key in ['+', '\u{f4}', '\u{ea}'] {
+        let played = typed(&mut s, key, "\x1b");
+        assert!(played.refused.is_none(), "{key:?}: {:?}", played.refused);
+        assert!(!played.messages.is_empty(), "{key:?}");
+    }
+}

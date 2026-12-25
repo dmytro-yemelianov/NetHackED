@@ -1,0 +1,68 @@
+; spell-beams: magic missile, slow monster, turn undead, polymorph, teleport away, cancellation, finger of death, healing, stone to flesh, light, detect unseen (the weffects arm)
+@turns
+@magic
+@want magic missile
+@role Wizard
+yn-default n
+setup
+set forget 1
+set spell magic_missile 20000
+set spell slow_monster 20000
+set spell turn_undead 20000
+set spell polymorph 20000
+set spell teleport_away 20000
+set spell cancellation 20000
+set spell finger_of_death 20000
+set spell healing 20000
+set spell stone_to_flesh 20000
+set spell light 20000
+set spell detect_unseen 20000
+set level 30
+set int 25
+probe
+log on
+key #
+ext wizcast
+pickrow magic missile
+yn l
+key #
+ext wizcast
+pickrow slow monster
+yn l
+key #
+ext wizcast
+pickrow turn undead
+yn l
+key #
+ext wizcast
+pickrow polymorph
+yn l
+key #
+ext wizcast
+pickrow teleport away
+yn l
+key #
+ext wizcast
+pickrow cancellation
+yn l
+key #
+ext wizcast
+pickrow finger of death
+yn l
+key #
+ext wizcast
+pickrow healing
+yn l
+key #
+ext wizcast
+pickrow stone to flesh
+yn l
+key #
+ext wizcast
+pickrow light
+key #
+ext wizcast
+pickrow detect unseen
+key s
+log off
+probe

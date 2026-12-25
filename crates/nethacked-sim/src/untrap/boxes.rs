@@ -128,7 +128,7 @@ impl SimulationWorld {
                 false => Messages::chest_line(ChestLine::TriggerATrap, loc),
             },
         );
-        let luck = self.player_luck;
+        let luck = self.luck();
         if luck > -13 && self.rn2((13 + luck) as u32) > 7 {
             // trap went off, but good luck prevents damage
             let what = match self.rn2(13) {
@@ -158,7 +158,7 @@ impl SimulationWorld {
         bodypart: Part,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        let luck = self.player_luck;
+        let luck = self.luck();
         let roll = match self.rn2(20) {
             0 => self.rn2(26),
             _ if luck >= 13 => 0,
@@ -255,9 +255,10 @@ impl SimulationWorld {
         say(events, &Messages::gas_billows_from(look, &name, loc));
         let t = &self.hero.afflictions.transient;
         let (stunned, hallucinating) = (t.stunned, t.hallucinating);
-        if stunned == 0 && self.hallucination() {
+        let already = self.stunned(); // the form's, too
+        if !already && self.hallucination() {
             say(events, Messages::chest_line(ChestLine::Groovy, loc));
-        } else if stunned == 0 {
+        } else if !already {
             let gait = self.youmonst_data().map_or(Gait::Walks, gait);
             let verb = Messages::stagger(gait, "stagger", loc);
             let dizzy = (!self.halluc_resistance()).then_some(blind);
@@ -292,7 +293,6 @@ impl SimulationWorld {
 
     /// `chest_trap`, 21 to 25: the box at `at` explodes, with all that lies
     /// there. True if the box is destroyed: one she carries is not.
-    // not modelled: unpunish, when the ball or the chain lies there (M7)
     // C: trap.c chest_trap
     fn chest_explodes(&mut self, obj: ItemId, at: Coord, events: &mut Vec<GameEvent>) -> bool {
         let shop = self.chest_shop(at);
@@ -308,6 +308,10 @@ impl SimulationWorld {
             loss += self.stolen_value(obj, at, peaceful, true, events);
         }
         self.delete_contents(obj);
+        // unpunish() in advance if either ball or chain is going to be destroyed
+        if self.bc_lies_at(at) {
+            self.unpunish(events);
+        }
         // destroy everything at the spot (the Amulet, the invocation tools,
         // and Rider corpses will remain intact)
         let chestgone = self.arena.items[obj].location == ItemLocation::Floor(at);

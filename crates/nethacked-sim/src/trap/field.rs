@@ -3,7 +3,7 @@
 
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::monsters::AttackType;
-use nethacked_data::{mondata, ItemClass, WornMask};
+use nethacked_data::{mondata, ItemClass, ItemKindId as K, WornMask};
 use nethacked_i18n::{Lethargy, Messages};
 use nethacked_types::{Coord, DamageType};
 
@@ -14,6 +14,7 @@ use crate::mdeath::{KilledHow, NC_SHOW_MSG};
 use crate::mgear::species::attacktype;
 use crate::mon_types::MTrap;
 use crate::mtrap::mintrapflags::VIASITTING;
+use crate::polyself::POLY_NOFLAGS;
 use crate::ray::c_oclass;
 use crate::world::{say, SimulationWorld};
 
@@ -29,8 +30,8 @@ impl SimulationWorld {
     /// C `defends_when_carried(AD_MAGM, otmp)`.
     // C: artifact.c defends_when_carried
     fn carried_defends_magm(&self, obj: ItemId) -> bool {
-        let art = self.arena.items[obj].artifact_id.as_deref();
-        art.is_some_and(|a| CARRIED_MAGM.contains(&a))
+        let art = self.get_artifact(obj);
+        art.is_some_and(|a| CARRIED_MAGM.contains(&self.ruleset.artifacts[a].id.as_str()))
     }
 
     /// C `trapeffect_anti_magic(mtmp, trap, trflags)`.
@@ -180,8 +181,12 @@ impl SimulationWorld {
             if let Some(uarmf) = self.worn.uarmf {
                 let boots = self.yname2_observe(uarmf);
                 say(events, &Messages::boots_warp(&boots, self.locale));
-                // not modelled: poly_obj(uarmf, KICKING_BOOTS or IRON_SHOES),
-                // and `prinv` of what they become (M7)
+                let id = self.other_iron_shoes(uarmf);
+                self.poly_obj(uarmf, Some(id), events);
+                if let Some(uarmf) = self.worn.uarmf {
+                    let line = self.prinv(None, uarmf, None, 0);
+                    say(events, &line);
+                }
             }
         } else if self.antimagic() || self.unchanging() {
             // not modelled: shieldeff(u.ux, u.uy) (M8)
@@ -191,9 +196,18 @@ impl SimulationWorld {
             self.steedintrap(trap, None, events);
             self.deltrap(trap, events); // delete trap before polymorph
             say(events, Messages::feel_polymorph_trap(true, self.locale));
-            // not modelled: polyself(POLY_NOFLAGS) (M7)
+            self.polyself(POLY_NOFLAGS, events);
         }
         MTrap::NotCaught
+    }
+
+    /// What a polymorph trap makes of `shoes` of iron.
+    // C: trap.c trapeffect_poly_trap
+    fn other_iron_shoes(&self, shoes: ItemId) -> K {
+        match self.otyp(shoes) {
+            Some(K::IRON_SHOES) => K::KICKING_BOOTS,
+            _ => K::IRON_SHOES,
+        }
     }
 
     /// How the hero comes onto the polymorph trap.
@@ -224,13 +238,14 @@ impl SimulationWorld {
             if self.mpickobj(mon, shoes, events) {
                 return MTrap::NotCaught; // impossible: destroyed
             }
-            // not modelled: poly_obj(shoes, KICKING_BOOTS or IRON_SHOES) (M7)
+            let id = self.other_iron_shoes(shoes);
+            let shoes = self.poly_obj(shoes, Some(id), events);
             // now equip them again
             self.arena.actors[mon].mon.misc_worn_check |= WornMask::W_ARMF.bits();
             self.arena.items[shoes].obj.owornmask = WornMask::W_ARMF.bits();
             self.update_mon_extrinsics(mon, shoes, true, true, events);
         } else if self.resists_magm(mon) {
-            // not modelled: shieldeff_mon(mtmp) (M8)
+            self.shieldeff_mon(mon, events);
         } else {
             let changed = self.polymorph_trap_changes(mon, events);
             if changed && in_sight {

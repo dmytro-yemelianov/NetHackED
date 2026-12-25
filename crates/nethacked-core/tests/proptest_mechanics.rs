@@ -5,27 +5,26 @@
 use nethacked_core::{
     apply_erosion, apply_vorpal_strike, arm_bonus, attack_hits, attack_nemesis, buy_price,
     calculate_damage, calculate_encumbrance, calculate_malign, calculate_summon_count,
-    calculate_tournament_score, can_detect_monster, cast_spell, choose_pet_goal, clamp_favor,
-    consecrate_water, consult_leader, corrupt_buc_on_death, create_ghost_hp,
-    decide_tactical_action, destroy_drawbridge, dilute_potion, dip_water, dmgval, enchant_armor,
-    enchant_weapon, feed_pet, find_ac, hero_damage_after_ac, hunger_of_nutrition, hunger_tier,
-    interact_with_occupant, is_elbereth_ward_active, is_hero_eligible_for_quest, is_hp_critical,
-    is_valid_bones_level, luck_decay_period, mana_cost, mattacku_die, mbag_explodes, melee_damage,
-    mhitm_to_hit, monster_attack_damage, monster_attack_hits, monster_hit_damage,
-    monster_to_hit_value, onscary_exempt, peace_minded, pet_tile_steppable, pick_up_quest_artifact,
-    priest_donation_outcome, priest_donation_quan, priest_suggested_donation, priest_uncurse,
-    promote_pet, protection_purchase_count, protection_purchase_step, quest_progress_rank,
-    recharge_wand, reflect, resisted, resolve_breath_damage, resolve_gaze, resolve_sacrifice,
-    return_to_leader_with_artifact, sell_price, step_luck_decay, step_ray, swap_displacement,
-    tick_light_fuel, tick_prayer_timeout, to_hit_value, toggle_drawbridge, uncurse,
-    weapon_damage_die, zap_hit, zap_wand, Alignment, ArtifactLocation, BagCheckItem, BagCheckKind,
-    BeamRay, BreathType, Buc, Combatant, Coord, DilutionState, DivineState, DonationOutcome,
-    DoorState, DrawbridgeState, DrawbridgeTransition, DungeonDepth, EnchantOutcome,
-    EncumbranceTier, Engraving, EngravingMedium, FormStats, GazeEffect, GazeType, HeroInteraction,
-    HeroQuestEligibility, Intrinsics, LightSource, MetricState, PeaceMindedInput, PetFamily,
-    PetGoal, PetSpeciesTier, PolyEntity, QuestProgress, QuestState, RechargeResult, SchedulerState,
-    SpellKind, StepAction, StepResult, SurfaceOrientation, TacticalAction, TacticalContext, Tile,
-    Velocity, WandCharges, WaterType, MAX_DIVINE_PROTECTION, NORMAL_SPEED, QUEST_MIN_ALIGNMENT,
+    calculate_tournament_score, can_detect_monster, choose_pet_goal, consult_leader,
+    corrupt_buc_on_death, create_ghost_hp, decide_tactical_action, destroy_drawbridge,
+    dilute_potion, dmgval, enchant_armor, enchant_weapon, feed_pet, find_ac, hero_damage_after_ac,
+    hunger_of_nutrition, hunger_tier, interact_with_occupant, is_elbereth_ward_active,
+    is_hero_eligible_for_quest, is_hp_critical, is_valid_bones_level, luck_decay_period,
+    mattacku_die, mbag_explodes, melee_damage, mhitm_to_hit, monster_attack_damage,
+    monster_attack_hits, monster_hit_damage, monster_to_hit_value, onscary_exempt, peace_minded,
+    pet_tile_steppable, pick_up_quest_artifact, priest_donation_outcome, priest_donation_quan,
+    priest_suggested_donation, priest_uncurse, promote_pet, protection_purchase_count,
+    protection_purchase_step, quest_progress_rank, recharge_wand, reflect, resisted,
+    resolve_breath_damage, resolve_gaze, return_to_leader_with_artifact, sell_price,
+    step_luck_decay, step_ray, swap_displacement, tick_light_fuel, tick_prayer_timeout,
+    to_hit_value, toggle_drawbridge, uncurse, weapon_damage_die, zap_hit, zap_wand, Alignment,
+    ArtifactLocation, BagCheckItem, BagCheckKind, BeamRay, BreathType, Buc, Combatant, Coord,
+    DilutionState, DonationOutcome, DoorState, DrawbridgeState, DrawbridgeTransition, DungeonDepth,
+    EnchantOutcome, EncumbranceTier, Engraving, EngravingMedium, FormStats, GazeEffect, GazeType,
+    HeroInteraction, HeroQuestEligibility, Intrinsics, LightSource, MetricState, PeaceMindedInput,
+    PetFamily, PetGoal, PetSpeciesTier, PolyEntity, QuestProgress, QuestState, RechargeResult,
+    SchedulerState, StepAction, StepResult, SurfaceOrientation, TacticalAction, TacticalContext,
+    Tile, Velocity, WandCharges, MAX_DIVINE_PROTECTION, NORMAL_SPEED, QUEST_MIN_ALIGNMENT,
     QUEST_MIN_LEVEL,
 };
 use nethacked_types::{Attack, AttackType, DamageType};
@@ -37,16 +36,6 @@ prop_compose! {
             0 => Buc::Blessed,
             1 => Buc::Uncursed,
             _ => Buc::Cursed,
-        }
-    }
-}
-
-prop_compose! {
-    fn arb_water()(idx in 0..3) -> WaterType {
-        match idx {
-            0 => WaterType::Holy,
-            1 => WaterType::Plain,
-            _ => WaterType::Unholy,
         }
     }
 }
@@ -158,30 +147,6 @@ fn arb_bag_tree(depth: u32) -> BoxedStrategy<BagCheckItem> {
 }
 
 proptest! {
-    // -------------------------------------------------------------
-    // Theorem: dip_holy_idempotent & dip_unholy_idempotent
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_dip_holy_idempotent(buc in arb_buc()) {
-        let once = dip_water(WaterType::Holy, buc);
-        let twice = dip_water(WaterType::Holy, once);
-        prop_assert_eq!(once, twice);
-        prop_assert_eq!(once, Buc::Blessed);
-    }
-
-    #[test]
-    fn prop_dip_unholy_idempotent(buc in arb_buc()) {
-        let once = dip_water(WaterType::Unholy, buc);
-        let twice = dip_water(WaterType::Unholy, once);
-        prop_assert_eq!(once, twice);
-        prop_assert_eq!(once, Buc::Cursed);
-    }
-
-    #[test]
-    fn prop_dip_plain_always_uncursed(buc in arb_buc()) {
-        prop_assert_eq!(dip_water(WaterType::Plain, buc), Buc::Uncursed);
-    }
-
     // -------------------------------------------------------------
     // Theorem: uncurse_idempotent & uncurse_never_cursed
     // -------------------------------------------------------------
@@ -947,25 +912,6 @@ proptest! {
     }
 
     // -------------------------------------------------------------
-    // Theorem: cast_preserves_non_negative_mana
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_cast_preserves_mana(pw in 0u32..100, spell_idx in 0usize..4) {
-        let spell = match spell_idx {
-            0 => SpellKind::ForceBolt,
-            1 => SpellKind::MagicMissile,
-            2 => SpellKind::CureLightWounds,
-            _ => SpellKind::ExtraHealing,
-        };
-        if let Some(remaining) = cast_spell(pw, spell) {
-            prop_assert!(remaining <= pw);
-            prop_assert_eq!(remaining, pw - mana_cost(spell));
-        } else {
-            prop_assert!(pw < mana_cost(spell));
-        }
-    }
-
-    // -------------------------------------------------------------
     // Theorems: swap_involution & swap_preserves_distance
     // -------------------------------------------------------------
     #[test]
@@ -1122,54 +1068,12 @@ proptest! {
     }
 
     // -------------------------------------------------------------
-    // Theorems: clamp_favor_bounded & prayer_cooldown_strictly_decreases
+    // Theorem: prayer_cooldown_strictly_decreases
     // -------------------------------------------------------------
     #[test]
-    fn prop_clamp_favor_bounded(f in -100i32..100) {
-        let clamped = clamp_favor(f);
-        prop_assert!((-20..=20).contains(&clamped));
-    }
-
-    #[test]
-    fn prop_prayer_cooldown_strictly_decreases(timeout in 1u32..500) {
+    fn prop_prayer_cooldown_strictly_decreases(timeout in 1i32..500) {
         let next_timeout = tick_prayer_timeout(timeout);
         prop_assert!(next_timeout < timeout);
-    }
-
-    // -------------------------------------------------------------
-    // Theorem: sacrifice_coaligned_increases_favor
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_sacrifice_favor_monotonic(
-        init_favor in -20i32..=17,
-        nutr in 0u32..1000,
-        a_idx in 0usize..3,
-    ) {
-        let aligns = [Alignment::Lawful, Alignment::Neutral, Alignment::Chaotic];
-        let align = aligns[a_idx];
-        let state = DivineState {
-            favor: init_favor,
-            prayer_timeout: 0,
-            gift_count: 0,
-        };
-        let (new_state, _) = resolve_sacrifice(state, align, align, nutr);
-        prop_assert!(new_state.favor > init_favor);
-    }
-
-    // -------------------------------------------------------------
-    // Theorem: consecrate_water_yields_blessed
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_consecrate_water_theorems(
-        favor in -20i32..=20,
-        is_coaligned in proptest::bool::ANY,
-    ) {
-        let res = consecrate_water(Buc::Uncursed, is_coaligned, favor);
-        if is_coaligned && favor > 5 {
-            prop_assert_eq!(res, Buc::Blessed);
-        } else {
-            prop_assert_eq!(res, Buc::Uncursed);
-        }
     }
 
     // -------------------------------------------------------------
@@ -1761,20 +1665,17 @@ proptest! {
         polymorphed in any::<bool>(),
         unchanging in any::<bool>(),
     ) {
-        use nethacked_types::{Hero, PolymorphForm};
+        use nethacked_types::Hero;
         use nethacked_core::polymorph::{apply_poly_damage, PolyDamageResult};
 
         let mut hero = Hero { mount: None,
             base_hp,
             base_max_hp: base_hp,
-            polymorph: polymorphed.then_some(PolymorphForm {
-                monster_id: 1,
-                hp: poly_hp,
-                max_hp: poly_hp,
-                duration: 100,
-            }),
-            lycanthropy: None, afflictions: Default::default(), skills: Default::default(),
+            ..Default::default()
         };
+        if polymorphed {
+            hero.set_form(1, poly_hp, 100);
+        }
 
         // Reference: (result, base_hp after, poly hp after)
         let n = damage.max(0);
@@ -1800,7 +1701,7 @@ proptest! {
         prop_assert_eq!(result, exp);
         prop_assert_eq!(hero.base_hp, exp_base);
         prop_assert_eq!(hero.base_max_hp, base_hp);
-        prop_assert_eq!(hero.polymorph.map(|p| p.hp), exp_poly);
+        prop_assert_eq!(hero.upolyd().then_some(hero.mh), exp_poly);
     }
 
     // -------------------------------------------------------------
@@ -1822,26 +1723,6 @@ proptest! {
         }
         let result = polypile_stack(&items, seed);
         prop_assert!(result.len() <= items.len());
-    }
-
-    // -------------------------------------------------------------
-    // Theorem: prop_cure_lycanthropy_restores_clean
-    // -------------------------------------------------------------
-    #[test]
-    fn prop_cure_lycanthropy_restores_clean(
-        infected in any::<bool>(),
-    ) {
-        use nethacked_types::{Hero, LycanthropyState};
-        use nethacked_core::polymorph::cure_lycanthropy;
-        let mut hero = Hero { mount: None,
-            base_hp: 10,
-            base_max_hp: 10,
-            polymorph: None,
-            lycanthropy: if infected { Some(LycanthropyState { species: 2, turns_infected: 5 }) } else { None }, afflictions: Default::default(), skills: Default::default(),
-        };
-        let cured = cure_lycanthropy(&mut hero);
-        prop_assert_eq!(cured, infected);
-        prop_assert!(hero.lycanthropy.is_none());
     }
 
     // -------------------------------------------------------------
@@ -1902,13 +1783,11 @@ proptest! {
         let mut hero = Hero { mount: None,
             base_hp: 10,
             base_max_hp: 10,
-            polymorph: None,
-            lycanthropy: None,
             afflictions: AfflictionState {
                 petrification: Some(PetrificationState { turns_remaining: turns }),
                 ..Default::default()
             },
-            skills: Default::default(),
+            ..Default::default()
         };
 
         // The simulation's nh_timeout counts it down (C timeout.c), not
@@ -1940,13 +1819,11 @@ proptest! {
         let mut hero = Hero { mount: None,
             base_hp: 10,
             base_max_hp: 10,
-            polymorph: None,
-            lycanthropy: None,
             afflictions: AfflictionState {
                 sliming: Some(SlimingState { turns_remaining: turns }),
                 ..Default::default()
             },
-            skills: Default::default(),
+            ..Default::default()
         };
 
         // The simulation's nh_timeout counts it down (C timeout.c), not
@@ -2010,17 +1887,17 @@ proptest! {
 
 prop_compose! {
     fn arb_conduct_tracker()(
-        pacifist in any::<bool>(),
-        vegan in any::<bool>(),
-        vegetarian in any::<bool>(),
-        atheist in any::<bool>(),
-        illiterate in any::<bool>(),
-        genocideless in any::<bool>(),
-        polypileless in any::<bool>(),
-        wishless in any::<bool>(),
+        killer in 0u32..3,
+        unvegan in 0u32..3,
+        unvegetarian in 0u32..3,
+        gnostic in 0u32..3,
+        literate in 0u32..3,
+        genocides in 0u32..3,
+        polypiles in 0u32..3,
+        wishes in 0u32..3,
     ) -> nethacked_types::ConductTracker {
         nethacked_types::ConductTracker {
-            pacifist, vegan, vegetarian, atheist, illiterate, genocideless, polypileless, wishless, pets: 0
+            killer, unvegan, unvegetarian, gnostic, literate, genocides, polypiles, wishes, ..Default::default()
         }
     }
 }
@@ -2056,28 +1933,28 @@ proptest! {
     fn prop_conduct_irreversibility(tracker_base in arb_conduct_tracker()) {
         let mut t1 = tracker_base.clone();
         nethacked_core::conducts::record_kill(&mut t1);
-        if !tracker_base.pacifist { prop_assert_eq!(t1.pacifist, false); }
+        if !tracker_base.pacifist() { prop_assert!(!t1.pacifist()); }
 
         let mut t2 = tracker_base.clone();
         nethacked_core::conducts::record_eat_meat(&mut t2);
-        if !tracker_base.vegan { prop_assert_eq!(t2.vegan, false); }
-        if !tracker_base.vegetarian { prop_assert_eq!(t2.vegetarian, false); }
+        if !tracker_base.vegan() { prop_assert!(!t2.vegan()); }
+        if !tracker_base.vegetarian() { prop_assert!(!t2.vegetarian()); }
 
         let mut t3 = tracker_base.clone();
         nethacked_core::conducts::record_read(&mut t3);
-        if !tracker_base.illiterate { prop_assert_eq!(t3.illiterate, false); }
+        if !tracker_base.illiterate() { prop_assert!(!t3.illiterate()); }
 
         let mut t4 = tracker_base.clone();
         nethacked_core::conducts::record_altar_action(&mut t4);
-        if !tracker_base.atheist { prop_assert_eq!(t4.atheist, false); }
+        if !tracker_base.atheist() { prop_assert!(!t4.atheist()); }
 
         let mut t5 = tracker_base.clone();
         nethacked_core::conducts::record_wish(&mut t5);
-        if !tracker_base.wishless { prop_assert_eq!(t5.wishless, false); }
+        if !tracker_base.wishless() { prop_assert!(!t5.wishless()); }
 
         let mut t6 = tracker_base.clone();
         nethacked_core::conducts::record_polypile(&mut t6);
-        if !tracker_base.polypileless { prop_assert_eq!(t6.polypileless, false); }
+        if !tracker_base.polypileless() { prop_assert!(!t6.polypileless()); }
     }
 }
 

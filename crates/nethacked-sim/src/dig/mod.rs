@@ -9,7 +9,7 @@ mod deliver;
 mod flow;
 mod grave;
 mod hole;
-mod liquid;
+pub(crate) mod liquid;
 mod pick;
 mod push;
 mod scatter;
@@ -18,5 +18,6 @@ mod typ;
 mod work;
 
 pub(crate) use deliver::{DF_ALL, DF_NONE};
+pub(crate) use hole::is_magical_trap;
 pub(crate) use pick::DIR_KEYS;
 pub(crate) use scatter::{MAY_DESTROY, MAY_FRACTURE, MAY_HIT, VIS_EFFECTS};

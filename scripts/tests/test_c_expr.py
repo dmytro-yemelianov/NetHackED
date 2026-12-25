@@ -80,7 +80,7 @@ class Operators(unittest.TestCase):
 
 class Types(unittest.TestCase):
     def test_unordered_enum_allows_only_equality(self):
-        self.assertEqual(tr("u.uhs == HUNGRY"), "self.hunger_state() == HungerState::Hungry")
+        self.assertEqual(tr("u.uhs == HUNGRY"), "self.uhs == HungerState::Hungry")
         self.assertIsNone(tr("u.uhs <= WEAK"))
 
     def test_ordered_enum_compares(self):
@@ -113,7 +113,7 @@ class Types(unittest.TestCase):
         t = {"i": "int"}
         sc = c_expr.Scope(t, (), CMAP)
         self.assertEqual(c_expr.place("AEXE(i)", sc)[0], "self.progress.attr_exercise[i]")
-        self.assertIsNone(c_expr.place("u.uhs", sc))  # a computed value, not assignable
+        self.assertEqual(c_expr.place("u.uhs", sc), ("self.uhs", "hunger"))  # stored since M7a B1
         self.assertIsNone(c_expr.place("u.nosuchfield", sc))
 
     def test_case_label_follows_head_type(self):

@@ -1,0 +1,15 @@
+; were-cure-water: holy water cures
+@turns
+@magic
+@want purified
+yn-default n
+setup
+identify
+set lycn werejackal
+probe
+log on
+key q
+yn a
+repeat 2 key s
+log off
+probe

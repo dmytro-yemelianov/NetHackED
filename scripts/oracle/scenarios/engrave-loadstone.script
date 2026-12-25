@@ -1,0 +1,16 @@
+; engrave-loadstone: writing with uncursed loadstone
+@turns
+@magic
+@want engrave|write|scratch
+@runs 2
+yn-default n
+setup
+identify
+probe
+log on
+key E
+yn a
+line Elbereth
+repeat 20 key s
+log off
+probe

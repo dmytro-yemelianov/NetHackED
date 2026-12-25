@@ -1,0 +1,23 @@
+; jump-trapped-bear: jumping out of a bear trap (jump: utraptype)
+@turns
+@magic
+@want rip yourself free
+@role Wizard
+@retry 30
+yn-default n
+setup
+set forget 1
+set spell jumping 20000
+set level 30
+set int 25
+key l
+probe
+log on
+key Z
+pick a
+key k
+key k
+key .
+key s
+log off
+probe

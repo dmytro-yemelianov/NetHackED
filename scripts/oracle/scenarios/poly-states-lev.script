@@ -1,0 +1,18 @@
+; poly-states-lev: a form that floats
+@turns
+@magic
+@want turn
+yn-default n
+setup
+probe
+log on
+key #
+ext polyself
+line floating eye
+repeat 2 key s
+key #
+ext polyself
+line human
+repeat 2 key s
+log off
+probe

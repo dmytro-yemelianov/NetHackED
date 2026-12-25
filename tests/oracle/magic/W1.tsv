@@ -1,0 +1,248 @@
+detect-doors	whole	2
+detect-doors-nothing	whole	2
+detect-doors-one	whole	2
+detect-wiz	whole	2
+mirror-blind	whole	3
+mirror-cursed-01	whole	3
+mirror-cursed-02	whole	3
+mirror-cursed-03	whole	3
+mirror-cursed-04	whole	3
+mirror-cursed-05	whole	3
+mirror-cursed-06	whole	3
+mirror-cursed-07	whole	3
+mirror-cursed-08	whole	3
+mirror-mon-asleep	whole	3
+mirror-mon-blind	whole	3
+mirror-mon-dog-01	whole	3
+mirror-mon-dog-02	whole	3
+mirror-mon-dog-03	whole	3
+mirror-mon-eye-01	whole	3
+mirror-mon-eye-02	whole	3
+mirror-mon-eye-03	whole	3
+mirror-mon-hulk-01	whole	3
+mirror-mon-hulk-02	whole	3
+mirror-mon-hulk-03	whole	3
+mirror-mon-invisible-01	whole	3
+mirror-mon-invisible-02	whole	3
+mirror-mon-invisible-03	whole	3
+mirror-mon-medusa-01	whole	3
+mirror-mon-medusa-02	whole	3
+mirror-mon-medusa-03	whole	3
+mirror-mon-mimic-01	whole	3
+mirror-mon-mimic-02	whole	3
+mirror-mon-mimic-03	whole	3
+mirror-mon-nymph-01	whole	3
+mirror-mon-nymph-02	whole	3
+mirror-mon-nymph-03	whole	3
+mirror-mon-orc-01	whole	3
+mirror-mon-orc-02	whole	3
+mirror-mon-orc-03	whole	3
+mirror-mon-peaceful-01	whole	3
+mirror-mon-peaceful-02	whole	3
+mirror-mon-peaceful-03	whole	3
+mirror-mon-unicorn-01	whole	3
+mirror-mon-unicorn-02	whole	3
+mirror-mon-unicorn-03	whole	3
+mirror-mon-vampire-01	whole	3
+mirror-mon-vampire-02	whole	3
+mirror-mon-vampire-03	whole	3
+mirror-nothing	whole	3
+mirror-self-01	whole	3
+mirror-self-02	whole	3
+mirror-self-03	whole	3
+mirror-self-blind	whole	3
+mirror-self-down	whole	3
+mirror-self-hallu-01	differs Message	0
+mirror-self-hallu-02	differs Message	0
+mirror-self-hallu-03	differs Message	0
+mirror-self-hulk-01	whole	3
+mirror-self-hulk-02	whole	3
+mirror-self-nymph-01	whole	3
+mirror-self-nymph-02	whole	3
+mirror-self-sick	whole	3
+mirror-self-up	whole	3
+mirror-self-vampire-01	whole	3
+mirror-self-vampire-02	whole	3
+polypile-01	whole	4
+polypile-02	whole	4
+polypile-03	whole	4
+polypile-golem-01	whole	4
+polypile-golem-02	whole	4
+polypile-golem-03	whole	4
+polypile-golem-04	whole	4
+polypile-lucky-01	whole	4
+polypile-lucky-02	whole	4
+polypile-lucky-03	whole	4
+polypile-mat-bone-01	whole	4
+polypile-mat-bone-02	whole	4
+polypile-mat-bone-03	whole	4
+polypile-mat-bone-04	whole	4
+polypile-mat-bone-05	whole	4
+polypile-mat-bone-06	whole	4
+polypile-mat-cloth-01	whole	4
+polypile-mat-cloth-02	whole	4
+polypile-mat-cloth-03	whole	4
+polypile-mat-cloth-04	whole	4
+polypile-mat-cloth-05	whole	4
+polypile-mat-cloth-06	whole	4
+polypile-mat-flesh-01	whole	4
+polypile-mat-flesh-02	whole	4
+polypile-mat-flesh-03	whole	4
+polypile-mat-flesh-04	whole	4
+polypile-mat-flesh-05	whole	4
+polypile-mat-flesh-06	whole	4
+polypile-mat-glass-01	whole	4
+polypile-mat-glass-02	whole	4
+polypile-mat-glass-03	whole	4
+polypile-mat-glass-04	whole	4
+polypile-mat-glass-05	differs Message	3
+polypile-mat-glass-06	whole	4
+polypile-mat-gold-01	differs Message	3
+polypile-mat-gold-02	differs Message	3
+polypile-mat-gold-03	differs Message	3
+polypile-mat-gold-04	whole	4
+polypile-mat-gold-05	whole	4
+polypile-mat-gold-06	whole	4
+polypile-mat-leather-01	whole	4
+polypile-mat-leather-02	whole	4
+polypile-mat-leather-03	whole	4
+polypile-mat-leather-04	whole	4
+polypile-mat-leather-05	whole	4
+polypile-mat-leather-06	whole	4
+polypile-mat-metal-01	whole	4
+polypile-mat-metal-02	differs Message	3
+polypile-mat-metal-03	differs Message	3
+polypile-mat-metal-04	differs Message	3
+polypile-mat-metal-05	whole	4
+polypile-mat-metal-06	whole	4
+polypile-mat-paper-01	differs Message	3
+polypile-mat-paper-02	whole	4
+polypile-mat-paper-03	differs Message	3
+polypile-mat-paper-04	differs Message	3
+polypile-mat-paper-05	differs Message	3
+polypile-mat-paper-06	differs Message	3
+polypile-mat-wax-01	differs Message	3
+polypile-mat-wax-02	whole	4
+polypile-mat-wax-03	whole	4
+polypile-mat-wax-04	whole	4
+polypile-mat-wax-05	whole	4
+polypile-mat-wax-06	whole	4
+polypile-mat-wood-01	whole	4
+polypile-mat-wood-02	whole	4
+polypile-mat-wood-03	whole	4
+polypile-mat-wood-04	whole	4
+polypile-mat-wood-05	whole	4
+polypile-mat-wood-06	whole	4
+polypile-stacks-01	whole	4
+polypile-stacks-02	whole	4
+polypile-stacks-03	whole	4
+wand-break-cancellation-01	whole	3
+wand-break-cancellation-02	whole	3
+wand-break-cold-01	whole	3
+wand-break-cold-02	whole	3
+wand-break-cold-pool	whole	3
+wand-break-create-monster-01	whole	3
+wand-break-create-monster-02	whole	3
+wand-break-death-01	whole	3
+wand-break-death-02	whole	3
+wand-break-dig-floor-01	whole	3
+wand-break-dig-floor-02	whole	3
+wand-break-dig-hard-01	whole	3
+wand-break-dig-hard-02	whole	3
+wand-break-dig-hard-03	whole	3
+wand-break-dig-ice	whole	3
+wand-break-dig-trap	whole	3
+wand-break-dig-wall	whole	3
+wand-break-digging-01	whole	3
+wand-break-digging-02	whole	3
+wand-break-empty-01	whole	3
+wand-break-empty-02	whole	3
+wand-break-empty-03	whole	3
+wand-break-empty-04	whole	3
+wand-break-fire-01	whole	3
+wand-break-fire-02	whole	3
+wand-break-fire-pool	whole	3
+wand-break-last-01	whole	3
+wand-break-last-02	whole	3
+wand-break-light-01	differs Draw	0
+wand-break-light-02	differs Draw	0
+wand-break-lightning-01	whole	3
+wand-break-lightning-02	whole	3
+wand-break-locking-01	whole	3
+wand-break-locking-02	whole	3
+wand-break-magic-missile-01	whole	3
+wand-break-magic-missile-02	whole	3
+wand-break-make-invisible-01	whole	3
+wand-break-make-invisible-02	whole	3
+wand-break-nothing-01	whole	3
+wand-break-nothing-02	whole	3
+wand-break-opening-01	whole	3
+wand-break-opening-02	whole	3
+wand-break-opening-stuck-01	whole	6
+wand-break-opening-stuck-02	whole	6
+wand-break-opening-stuck-03	whole	6
+wand-break-opening-stuck-04	whole	6
+wand-break-polymorph-01	whole	3
+wand-break-polymorph-02	whole	3
+wand-break-probing-01	whole	3
+wand-break-probing-02	whole	3
+wand-break-refuse-no	whole	2
+wand-break-refuse-nohands	stub doapply	0
+wand-break-refuse-weak	whole	2
+wand-break-refuse-welded	whole	2
+wand-break-secret-door-detection-01	whole	3
+wand-break-secret-door-detection-02	whole	3
+wand-break-sleep-01	whole	3
+wand-break-sleep-02	whole	3
+wand-break-slow-monster-01	whole	3
+wand-break-slow-monster-02	whole	3
+wand-break-speed-monster-01	whole	3
+wand-break-speed-monster-02	whole	3
+wand-break-striking-01	whole	3
+wand-break-striking-02	whole	3
+wand-break-teleportation-01	whole	3
+wand-break-teleportation-02	whole	3
+wand-break-undead-turning-01	whole	3
+wand-break-undead-turning-02	whole	3
+wand-self-cancellation-01	whole	3
+wand-self-cancellation-02	whole	3
+wand-self-cold-01	whole	3
+wand-self-cold-02	whole	3
+wand-self-death-01	differs Draw	0
+wand-self-death-02	differs Draw	0
+wand-self-death-undead	whole	2
+wand-self-digging-01	whole	3
+wand-self-digging-02	whole	3
+wand-self-fire-01	whole	3
+wand-self-fire-02	whole	3
+wand-self-fire-resist	differs Draw	0
+wand-self-lightning-01	whole	3
+wand-self-lightning-02	whole	3
+wand-self-locking-01	whole	3
+wand-self-locking-02	whole	3
+wand-self-magic-missile-01	whole	3
+wand-self-magic-missile-02	whole	3
+wand-self-make-invisible-01	whole	3
+wand-self-make-invisible-02	whole	3
+wand-self-nothing-01	whole	3
+wand-self-nothing-02	whole	3
+wand-self-opening-01	whole	3
+wand-self-opening-02	whole	3
+wand-self-polymorph-01	whole	3
+wand-self-polymorph-02	whole	3
+wand-self-polymorph-unchanging	whole	2
+wand-self-probing-01	differs Message	0
+wand-self-probing-02	differs Message	0
+wand-self-sleep-01	whole	3
+wand-self-sleep-02	whole	3
+wand-self-slow-monster-01	whole	3
+wand-self-slow-monster-02	whole	3
+wand-self-speed-monster-01	whole	3
+wand-self-speed-monster-02	whole	3
+wand-self-striking-01	whole	3
+wand-self-striking-02	whole	3
+wand-self-striking-shield	whole	2
+wand-self-teleportation-01	whole	3
+wand-self-teleportation-02	whole	3
+wand-self-undead-turning-01	whole	3
+wand-self-undead-turning-02	whole	3

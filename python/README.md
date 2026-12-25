@@ -23,8 +23,12 @@ A standard [Gymnasium](https://gymnasium.farama.org/) interface for **NetHackED*
    python3 python/demo_rl.py 42
    ```
 
-## Action Space (Discrete 30)
-`nethacked_gym.ACTION_NAMES` lists all 30 actions: 0-7 compass moves, 8 WAIT, 9 DESCEND, 10 ASCEND, 11 PICKUP, 12 SEARCH, 13 UNTRAP, 14-17 FIRE (N/E/S/W), 18 QUIVER, 19 EAT, 20 QUAFF, 21 READ, 22 ZAP_WAND, 23 PRAY, 24 PAY, 25 ENGRAVE_ELBERETH, 26 SIT, 27 FORCE, 28 QUAFF_HERE, 29 DIP_HERE.
+## Action Space (Discrete 31)
+`nethacked_gym.ACTION_NAMES` lists all 31 actions: 0-7 compass moves, 8 WAIT, 9 DESCEND, 10 ASCEND, 11 PICKUP, 12 SEARCH, 13 UNTRAP, 14-17 FIRE (N/E/S/W), 18 QUIVER, 19 EAT, 20 QUAFF, 21 READ (a scroll, else a spellbook), 22 ZAP_WAND, 23 PRAY, 24 PAY, 25 ENGRAVE_ELBERETH, 26 SIT, 27 FORCE, 28 QUAFF_HERE, 29 DIP_HERE, 30 APPLY (the first tool).
+
+What asks a question (casting, turning, engraving with an item, breaking a wand) goes through `env.act(name, ...)`, which returns the lines said and the question, answered by `env.act("answer", text=...)`. The action mask does not cover it, and it counts no step.
+
+`host_time=` (local seconds since 1970) fixes the time every episode starts at; without it the host's clock decides night and moon.
 `env.action_masks()` returns the currently valid actions (including voluntary-conduct filtering).
 
 `env.overview()` returns the lines of NetHack's `^O`, and `env.annotate(name)` calls the current level `name` and returns the question the game asked. Neither is a discrete action, takes game time or counts as a step.

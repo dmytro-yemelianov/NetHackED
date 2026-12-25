@@ -83,7 +83,7 @@ const C_RACES: [(Pm, RaceId); 5] = [
 ];
 
 /// `u.ualign.type`: A_LAWFUL 1, A_NEUTRAL 0, A_CHAOTIC -1.
-fn align_of(v: i64) -> Alignment {
+pub(super) fn align_of(v: i64) -> Alignment {
     match v {
         1 => Alignment::Lawful,
         -1 => Alignment::Chaotic,
@@ -104,12 +104,6 @@ fn role_mnum(w: &SimulationWorld) -> i64 {
     let by_id = C_ROLES.iter().find(|r| r.2.is_some() && r.2 == w.role_id);
     let by_name = C_ROLES.iter().find(|r| r.1 == w.role_name);
     by_id.or(by_name).map_or(0, |r| i64::from(r.0 .0))
-}
-
-/// C's `u.uhs`: SATIATED 0, NOT_HUNGRY 1, HUNGRY 2, WEAK 3, FAINTING 4,
-/// FAINTED 5, STARVED 6.
-fn uhs(w: &SimulationWorld) -> i64 {
-    w.u_uhs()
 }
 
 /// The monster the hero rides, as its `m_id` (0 for none).
@@ -208,10 +202,16 @@ pub(super) fn held_fields(w: &SimulationWorld) -> Fields {
         .map_or(0, |r| r.0 .0);
     f.insert("race".into(), race.into());
     f.insert("ac".into(), hero.ac.into());
-    f.insert("uhs".into(), uhs(w).into());
-    // not polymorphed: the form is the role's (a polymorph is M7)
-    f.insert("umonster".into(), role_mnum(w).into());
-    f.insert("umonnum".into(), role_mnum(w).into());
+    f.insert("uhs".into(), w.u_uhs().into());
+    // a world no line told its form of has 0 twice: the form is the role's (0 alone is the
+    // giant ant's)
+    let untold = (w.hero.umonster, w.hero.umonnum) == (0, 0);
+    let form = |m: usize| match untold {
+        true => role_mnum(w),
+        false => m as i64,
+    };
+    f.insert("umonster".into(), form(w.hero.umonster).into());
+    f.insert("umonnum".into(), form(w.hero.umonnum).into());
     f.insert("usleep".into(), (w.moveloop.usleep as i64).into());
     let steed = w.hero.mount.as_ref().map(|m| m.steed_id);
     f.insert("usteed".into(), m_id_of(w, steed).into());
@@ -258,6 +258,7 @@ fn apply_multi_reason(w: &mut SimulationWorld, text: &str) {
         R::TakingOffClothes,
         R::ParalyzedByAMonster,
         R::FrozenByAPotion,
+        R::SleepingOffADraught,
         R::FrozenByATrap,
         R::OpeningAContainer,
         R::TippingAContainer,
@@ -280,8 +281,10 @@ fn apply_props(w: &mut SimulationWorld, list: &[Value]) {
     }
     stage_timed_props(w);
     // the lines record no u.atemp: C's ATEMP(A_DEX) is -1 while the legs are
-    // wounded and 0 else (do.c set_wounded_legs, heal_legs; attrib.c:465)
-    w.progress.atemp[crate::progress::A_DEX] = -i32::from(w.wounded_legs());
+    // wounded and 0 else (do.c set_wounded_legs, heal_legs; attrib.c:465);
+    // a scenario that hurts them itself names no side
+    let hurt = w.uprop(Prop::WoundedLegs).extrinsic != 0;
+    w.progress.atemp[crate::progress::A_DEX] = -i32::from(hurt);
 }
 
 /// C keeps the timeout of these in the low bits of `u.uprops[p].intrinsic`;
@@ -319,7 +322,7 @@ fn apply_role(w: &mut SimulationWorld, mnum: i64) {
     w.role_init();
 }
 
-fn apply_steed(w: &mut SimulationWorld, m_id: i64) -> bool {
+pub(super) fn apply_steed(w: &mut SimulationWorld, m_id: i64) -> bool {
     if m_id == 0 {
         w.hero.mount = None;
         return true;
@@ -327,10 +330,7 @@ fn apply_steed(w: &mut SimulationWorld, m_id: i64) -> bool {
     let Some(steed_id) = mon_by_id(w, m_id as u32) else {
         return false;
     };
-    w.hero.mount = Some(MountState {
-        steed_id,
-        saddle_equipped: true,
-    });
+    w.hero.mount = Some(MountState { steed_id });
     true
 }
 
@@ -345,6 +345,7 @@ pub(super) fn apply_held(w: &mut SimulationWorld, f: &Fields) -> Vec<String> {
     let hero: &mut ActorRecord = &mut w.arena.actors[w.player_id];
     if let Some(v) = int("align") {
         hero.alignment = align_of(v);
+        w.gods.ualignbase = [align_of(v); 2];
     }
     if let Some(v) = int("ac") {
         hero.ac = v as i32;
@@ -359,6 +360,7 @@ pub(super) fn apply_held(w: &mut SimulationWorld, f: &Fields) -> Vec<String> {
             .1;
     }
     super::terrain::apply_hero(w, f);
+    super::hero_magic::apply_uhs(w, int("uhs"));
     if let Some(v) = int("usleep") {
         w.moveloop.usleep = v as u64;
     }
@@ -371,16 +373,24 @@ pub(super) fn apply_held(w: &mut SimulationWorld, f: &Fields) -> Vec<String> {
     if let Some(v) = int("in_mklev") {
         w.in_mklev = v != 0;
     }
-    if int("usteed").is_some_and(|v| !apply_steed(w, v)) {
-        left.push("usteed (the steed is not in the world yet)".to_string());
+    if let Some(steed) = int("usteed") {
+        w.hero.mount = None; // one that is not in the world yet: `end_group`
+        apply_steed(w, steed);
     }
     if !apply_plight(w, int) {
         left.push("ustuck (the monster is not in the world yet)".to_string());
     }
-    // the form of a polymorphed hero and `flags.verbose` off have no place yet
-    if int("umonnum").is_some_and(|v| Some(v) != int("umonster")) {
-        left.push("umonnum (a polymorphed hero, M7)".to_string());
+    if let Some(v) = int("umonster") {
+        w.hero.umonster = v as usize;
     }
+    if let Some(v) = int("umonnum") {
+        w.hero.umonnum = v as usize;
+        // the trace has no field for `u.mcham`
+        if let Some(mdat) = w.youmonst_data().cloned() {
+            w.set_mcham(&mdat);
+        }
+    }
+    // `flags.verbose` off has no place yet
     if int("verbose").is_some_and(|v| v != 1) {
         left.push("verbose=0 (the engine is always verbose)".to_string());
     }
@@ -406,9 +416,6 @@ pub(super) fn compare_held(got: &Fields, want: &Fields) -> Vec<String> {
         let Some(w) = want.get(*key).and_then(Value::as_i64) else {
             continue;
         };
-        if key == &"umonnum" && Some(w) != want.get("umonster").and_then(Value::as_i64) {
-            continue;
-        }
         if got.get(*key).and_then(Value::as_i64) != Some(w) {
             out.push((*key).to_string());
         }
@@ -434,6 +441,18 @@ fn compare_props(got: &Value, want: &Value) -> Vec<String> {
         .filter(|k| g.get(k) != w.get(k))
         .map(|k| format!("props[{k}]"))
         .collect()
+}
+
+/// The ball and the chain she drags, wherever they lie.
+pub(super) fn bind_ball(w: &mut SimulationWorld) {
+    use nethacked_data::WornMask as W;
+    for (id, item) in &w.arena.items {
+        match item.obj.owornmask {
+            m if m & W::W_BALL.0 != 0 => w.worn.uball = Some(id),
+            m if m & W::W_CHAIN.0 != 0 => w.worn.uchain = Some(id),
+            _ => {}
+        }
+    }
 }
 
 /// The hero's slots (`uwep`, `uquiver`, `uarm`, ...) from the `owornmask` of

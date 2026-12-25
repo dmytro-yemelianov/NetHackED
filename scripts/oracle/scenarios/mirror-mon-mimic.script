@@ -1,0 +1,15 @@
+; mirror-mon-mimic: aimed at a giant mimic, which has no eyes: C says nothing (use_mirror, haseyes)
+@turns
+@magic
+@want find a giant mimic
+@runs 3
+yn-default n
+setup
+probe
+log on
+key a
+yn a
+yn l
+repeat 2 key s
+log off
+probe

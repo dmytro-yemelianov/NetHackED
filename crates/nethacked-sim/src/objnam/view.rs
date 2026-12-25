@@ -7,7 +7,7 @@ use nethacked_data::{
     artifacts::canonical_artifact_id, item_skill_id, objclass, pmname, ItemDef, ItemKindId as K,
     Material, MonGender, MonsterDef, MonsterSpeciesId as Pm, ObjIdx, Prop, RoleId,
 };
-use nethacked_i18n::objnam::{Damageable, MonView, ObjKind, ObjView, TypeView};
+use nethacked_i18n::objnam::{Bound, Damageable, MonView, ObjKind, ObjView, TypeView};
 use nethacked_types::{
     ItemClass, Skill, CORPSTAT_FEMALE, CORPSTAT_GENDER, CORPSTAT_HISTORIC, CORPSTAT_MALE,
     CORPSTAT_RANDOM,
@@ -52,6 +52,11 @@ impl SimulationWorld {
                 _ => "armor",
             },
             worn: self.slot_phrase(id),
+            bound: match () {
+                _ if self.worn.uball == Some(id) => Some(Bound::Ball),
+                _ if self.worn.uchain == Some(id) => Some(Bound::Chain),
+                _ => None,
+            },
             slippery: self.slippery_gloves(id),
             // C count_contents(obj, FALSE, FALSE, TRUE, FALSE)
             contents: self.arena.items_in_container(id).len() as u32,
@@ -116,7 +121,7 @@ impl SimulationWorld {
             gameover: self.game_end().is_some(),
             o_id: o.o_id,
             override_id: false,
-            cleric: false,
+            cleric: self.role_named("Priest"),
             samurai: false,
             typ,
             ..ObjView::default()
@@ -276,6 +281,7 @@ impl SimulationWorld {
             .map(of)
             .or_else(|| self.corpse_def(item))?;
         Some(MonView {
+            knows_egg: m.id.is_some_and(|id| self.known_eggs.contains(&id)),
             name: match m.id {
                 Some(id) => obj_pmname(kind, item.enchantment, id).to_string(),
                 None => m.name.clone(),

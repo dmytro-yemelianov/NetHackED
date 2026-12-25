@@ -226,7 +226,7 @@ fn hands_uk(hand: MonHand) -> &'static str {
 }
 
 /// `fingers_or_gloves(TRUE)`.
-fn fingers_uk(what: &str) -> &'static str {
+pub(super) fn fingers_uk(what: &str) -> &'static str {
     match what {
         "fingers" => "пальці",
         "gloves" => "рукавиці",
@@ -353,6 +353,27 @@ impl Messages {
                 let gloved = if gloved { " в рукавицях" } else { "" };
                 format!("Ви миєте у воді {}{gloved}.", hands_uk(hand))
             }
+        }
+    }
+
+    /// C `use_lamp` (apply.c): a cursed lamp; `what` is `fingers_or_gloves(TRUE)`.
+    pub fn lamp_spills(what: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("The lamp spills and covers your {what} with oil."),
+            Locale::Uk => format!(
+                "Лампа проливається, і олія вкриває ваші {}.",
+                fingers_uk(what)
+            ),
+        }
+    }
+
+    /// C `use_lamp` (apply.c): `it` is `Tobjnam(obj, "flicker")`, a cursed light.
+    pub fn flickers_and_dies(it: &str, plural: bool, locale: Locale) -> String {
+        match (locale, plural) {
+            (Locale::En, false) => format!("{it} for a moment, then dies."),
+            (Locale::En, true) => format!("{it} for a moment, then die."),
+            (Locale::Uk, false) => format!("{it} на мить блимає й гасне."),
+            (Locale::Uk, true) => format!("{it} на мить блимають і гаснуть."),
         }
     }
 

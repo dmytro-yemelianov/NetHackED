@@ -48,7 +48,8 @@ fn mark_list(list: Option<&mut Value>) {
 /// nor compared, and the report names them.
 pub const SKIPPED_OBJ_FIELDS: [&str; 3] = [
     // C `globby` (a glob of pudding): no place; mon.c meatobj (G3), M7
-    "globby", // C `usecount`: no place; apply.c (M7)
+    "globby",
+    // C `usecount`: a spellbook's is loaded, not compared; no place for the rest, apply.c (M7)
     "usecount",
     // C `timed`: `object_timers` holds the timers, but the trace has no expiry to
     // start one with; mon.c meatcorpse (G3), revive timers (start_corpse_timeout's Riders, M7)
@@ -281,11 +282,16 @@ fn finish_object(
         // eggs and corpses have a species, and the engine holds exactly those
         skipped.insert("obj.corpsenm (of a type that has no species)".into());
     }
+    let item = &mut w.arena.items[id];
+    if item.class == ItemClass::Spellbook {
+        item.obj.spestudied = num(o, "usecount") as u32;
+    }
     let contents = o.get("contents").and_then(Value::as_array);
     if let Some(list) = contents {
         spawn_chain(w, list, &ItemLocation::InContainer(id), skipped);
     }
     w.set_own_weight(id);
+    bind(w, id);
     let moves = w.scheduler.turn as i64;
     sync_corpse_age(&mut w.arena.items[id], moves);
 }
@@ -309,6 +315,19 @@ pub(super) fn sync_corpse_ages(w: &mut SimulationWorld) {
     for (_, item) in w.arena.items.iter_mut() {
         sync_corpse_age(item, moves);
     }
+}
+
+/// The ball and the chain fill their slots of `worn[]` wherever they lie, and
+/// keep no slot bit, as the pack in `rebuild_worn`.
+fn bind(w: &mut SimulationWorld, id: ItemId) {
+    let mask = &mut w.arena.items[id].obj.owornmask;
+    if *mask & WornMask::W_BALL.0 != 0 {
+        w.worn.uball = Some(id);
+    }
+    if *mask & WornMask::W_CHAIN.0 != 0 {
+        w.worn.uchain = Some(id);
+    }
+    *mask &= !(WornMask::W_BALL.0 | WornMask::W_CHAIN.0);
 }
 
 /// C's `struct obj` of an item as a state line writes it: `o_id otyp quan
@@ -347,6 +366,8 @@ pub(super) fn object_fields(w: &SimulationWorld, id: ItemId) -> Value {
         if mask != 0 {
             o.insert("owornmask".into(), mask.into());
         }
+    } else if [w.worn.uball, w.worn.uchain].contains(&Some(id)) {
+        o.insert("owornmask".into(), w.owornmask(id).0.into());
     }
     let art = artifact_number(item.artifact_id.as_deref());
     if art != 0 {

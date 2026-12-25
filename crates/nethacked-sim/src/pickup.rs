@@ -14,7 +14,6 @@ use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::mondata::{is_clinger, is_floater, likes_lava};
 use nethacked_data::ItemKindId as K;
 use nethacked_dungeon::room::rtype::SHOPBASE;
-use nethacked_i18n::objnam::Cxn;
 use nethacked_i18n::{Fixture, FloorLine, Messages, WornPhrase};
 use nethacked_types::{Buc, DoorState, ItemClass, Tile};
 
@@ -55,7 +54,11 @@ impl SimulationWorld {
     pub fn pickup_pile(&self) -> Vec<ItemId> {
         match self.engulfer() {
             Some(mon) => self.minvent(mon),
-            None => self.arena.items_at_floor(self.hero_coord()),
+            None => {
+                let mut pile = self.arena.items_at_floor(self.hero_coord());
+                pile.retain(|&o| self.worn.uchain != Some(o)); // all_but_uchain
+                pile
+            }
         }
     }
 
@@ -215,8 +218,8 @@ impl SimulationWorld {
     }
 
     /// Picks up `count` of `obj` from the floor or the engulfer, 0 for all of
-    /// it. Not modelled: `uchain` (M7), `touch_artifact` (M7),
-    /// `rider_corpse_revival` (M7), `fix_ghostly_obj` (M8).
+    /// it. Not modelled: `touch_artifact` (M7b),
+    /// `fix_ghostly_obj` (M8).
     // C: pickup.c pickup_object
     pub(crate) fn pickup_object(
         &mut self,
@@ -234,10 +237,13 @@ impl SimulationWorld {
         if !self.blind() {
             self.observe_object(obj);
         }
+        if self.worn.uchain == Some(obj) {
+            return Pickup::Nothing; // do not pick up attached chain
+        }
         if self.worn_by_engulfer(obj, events) {
             return Pickup::Nothing;
         }
-        if self.fatal_corpse_mistake(obj, events) {
+        if self.fatal_corpse_mistake(obj, events) || self.rider_corpse_revival(obj, false, events) {
             return Pickup::Stop;
         }
         if self.otyp(obj) == Some(K::SCR_SCARE_MONSTER) {
@@ -281,30 +287,6 @@ impl SimulationWorld {
                 true
             }
         }
-    }
-
-    /// Whether the hero touched a cockatrice corpse with bare hands, which
-    /// ends the pick up, if not the game.
-    // C: pickup.c fatal_corpse_mistake
-    pub(crate) fn fatal_corpse_mistake(
-        &mut self,
-        obj: ItemId,
-        events: &mut Vec<GameEvent>,
-    ) -> bool {
-        if self.u_safe_from_fatal_corpse(obj) {
-            return false;
-        }
-        // not modelled: poly_when_stoned, polymon(PM_STONE_GOLEM) (M7)
-        let one = Cxn {
-            singular: true,
-            article: true,
-            ..Cxn::default()
-        };
-        let what = self.corpse_xname(obj, "", one);
-        say(events, &Messages::touching_is_fatal(&what, self.locale));
-        let killer = self.killer_xname_observe(obj);
-        self.instapetrify(&killer, events);
-        true
     }
 
     /// What C does with `lift_object`'s result: on, or not at all. The
@@ -387,12 +369,14 @@ impl SimulationWorld {
     /// C `pick_obj(otmp)`: `otmp` leaves the floor or the engulfer for the
     /// pack, by way of the bill if it lies in a shop; one taken from outside
     /// its shop is a burglary. The object it ended up in.
-    // not modelled: uball, the ball (M7); newsym of its square, which the
+    // not modelled: newsym of its square, which the
     // clients draw from the world (M8)
     // C: pickup.c pick_obj
     pub(crate) fn pick_obj(&mut self, otmp: ItemId, events: &mut Vec<GameEvent>) -> ItemId {
         let at = self.get_obj_location(otmp);
-        let shop = at.filter(|&c| !self.plight.uswallow && self.costly_spot(c));
+        let shop = at.filter(|&c| {
+            !self.plight.uswallow && self.worn.uball != Some(otmp) && self.costly_spot(c)
+        });
         self.extract_self(otmp);
         // addinv() needs to be after addtobill() (so that object merger can
         // take otmp->unpaid into account) but before remote_burglary()

@@ -9,6 +9,7 @@ use nethacked_i18n::{EngulfLine, Messages};
 use nethacked_types::{Attack, DamageType};
 
 use crate::attributes::Attr;
+use crate::polyself::{AD_COLD, AD_ELEC, AD_FIRE};
 
 use super::engulfer_kind;
 use crate::events::GameEvent;
@@ -21,8 +22,6 @@ use crate::world::{maybe_half_phys, say, SimulationWorld};
 impl SimulationWorld {
     /// C `gulpmu(mtmp, mattk)`: `mon` swallows the hero, or hurts her when
     /// it already holds her.
-    // not modelled: the ball and chain of a Punished hero, `unplacebc` and
-    // `placebc` (M7)
     // C: mhitu.c gulpmu
     pub fn gulpmu(&mut self, mon: ActorId, mattk: &Attack, events: &mut Vec<GameEvent>) -> MAttk {
         let tmp = self.d(u32::from(mattk.n), u32::from(mattk.d)) as i32;
@@ -34,6 +33,7 @@ impl SimulationWorld {
         if self.plight.ustuck != Some(mon) {
             return MAttk::MISS;
         }
+        self.bc_go_with_engulfer(mon);
         if self.plight.uswldtim > 0 {
             self.plight.uswldtim -= 1;
         }
@@ -82,6 +82,7 @@ impl SimulationWorld {
         if self.failed_grab(mon, self.player_id, mattk, events) {
             return Some(MAttk::MISS);
         }
+        self.unplacebc(events); // ball&chain go away
         self.arena.actors[mon].mon.mtrapped = false; // no longer on old trap
         self.place_monster(mon, here); // remove_monster
         self.set_ustuck(Some(mon));
@@ -102,6 +103,7 @@ impl SimulationWorld {
         if you_petrify && !self.resists_elem(mon, Prop::StoneRes) {
             self.place_monster(mon, omc); // remove_monster
             self.minstapetrify(mon, true, events);
+            self.placebc(events); // unstuck() would, but she isn't fully swallowed yet
             self.set_ustuck(None);
             let dead = self.deadmonster(mon);
             return Some(if dead { MAttk::AGR_DIED } else { MAttk::MISS });
@@ -258,7 +260,7 @@ impl SimulationWorld {
 
     /// C `gulpmu`'s `AD_ELEC`, `AD_COLD` and `AD_FIRE`: what is left of the
     /// damage `tmp`.
-    // not modelled: ugolemeffects of a golem form (M7); shieldeff (display)
+    // shieldeff only animates the display
     // C: part of mhitu.c gulpmu
     fn gulp_element(
         &mut self,
@@ -301,6 +303,12 @@ impl SimulationWorld {
         let left = if res {
             say(events, Messages::engulf_line(unhurt, self.locale));
             self.monstseesu(seen);
+            let adtyp = match ad {
+                DamageType::Elec => AD_ELEC,
+                DamageType::Cold => AD_COLD,
+                _ => AD_FIRE,
+            };
+            self.ugolemeffects(adtyp, tmp, events);
             0
         } else {
             if let Some(hurt) = hurt {

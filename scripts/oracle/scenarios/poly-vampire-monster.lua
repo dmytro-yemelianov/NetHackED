@@ -1,0 +1,2 @@
+--@include mgroom
+-- poly-vampire-monster: a vampire shifts with #monster

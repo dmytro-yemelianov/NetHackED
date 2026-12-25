@@ -9,8 +9,7 @@ pub(crate) use smell::class_is;
 
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::{is_human, is_were};
-use nethacked_data::props::intrinsic::FROMFORM;
-use nethacked_data::{MonsterSpeciesId as M, Prop};
+use nethacked_data::MonsterSpeciesId as M;
 use nethacked_i18n::Messages;
 
 use crate::events::GameEvent;
@@ -61,18 +60,12 @@ impl SimulationWorld {
     // C: were.c set_ulycn
     pub fn set_ulycn(&mut self, which: Option<Mndx>) {
         self.plight.ulycn = which;
-        // add or remove lycanthrope's innate intrinsics (Drain_resistance):
-        // C set_uasmon's PROPSET(DRAIN_RES, resists_drli(&youmonst)), whose
-        // `u.ulycn >= LOW_PM` is the one part an unpolymorphed hero meets
-        // not modelled: the rest of set_uasmon, a polymorphed form (M7)
-        match which {
-            Some(_) => self.set_intrinsic(Prop::DrainRes, FROMFORM),
-            None => self.clear_intrinsic(Prop::DrainRes, FROMFORM),
-        }
+        // add or remove lycanthrope's innate intrinsics (Drain_resistance)
+        self.set_uasmon(&mut Vec::new());
     }
 
     /// C `were_change(mon)`: a lycanthrope in human form turns beast with
-    /// one chance in 50 by day (`rn2(50)`), a beast turns human with one in
+    /// one chance in 50 by day, 30 by night, 10 and 3 at full moon, a beast turns human with one in
     /// 30, or always under the hero's protection from shape changers.
     // C: were.c were_change
     pub fn were_change(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
@@ -83,9 +76,12 @@ impl SimulationWorld {
             return;
         }
         if is_human(mdat) {
-            // not modelled: flags.moonphase == FULL_MOON (M7); n is 3 or 10
-            // at full moon
-            let n = if self.night() { 30 } else { 50 };
+            let n = match (self.night(), self.clock.full_moon()) {
+                (true, true) => 3,
+                (true, false) => 30,
+                (false, true) => 10,
+                (false, false) => 50,
+            };
             if !self.protection_from_shape_changers() && self.rn2(n) == 0 {
                 self.new_were(mon, events); // into its beast form
                 self.attack.were_changes += 1;

@@ -46,6 +46,14 @@ impl Messages {
         }
     }
 
+    /// C `wish_history_menu`: the title of the earlier wishes.
+    pub fn wish_what(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Wish what?",
+            Locale::Uk => "Яке бажання?",
+        }
+    }
+
     /// C `thats_enough_tries`.
     pub fn enough_tries(locale: Locale) -> &'static str {
         match locale {

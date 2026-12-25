@@ -1,0 +1,15 @@
+; engrave-dagger-stack: a stack of daggers splits one off
+@turns
+@magic
+@want engrave
+yn-default n
+setup
+identify
+probe
+log on
+key E
+yn a
+line Elbereth
+repeat 20 key s
+log off
+probe

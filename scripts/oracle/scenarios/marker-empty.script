@@ -1,0 +1,17 @@
+; marker-empty: a marker with no charges
+@turns
+@magic
+@want too dry|dried
+@role Wizard
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn b
+line identify
+repeat 2 key s
+log off
+probe

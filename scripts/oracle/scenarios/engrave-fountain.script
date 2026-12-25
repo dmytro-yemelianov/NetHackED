@@ -1,0 +1,12 @@
+; engrave-fountain: a fountain
+@turns
+@magic
+@want fountain|write|can't
+yn-default n
+setup
+probe
+log on
+key E
+repeat 3 key s
+log off
+probe

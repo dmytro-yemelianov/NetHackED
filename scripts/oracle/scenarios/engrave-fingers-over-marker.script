@@ -1,0 +1,14 @@
+; engrave-fingers-over-marker: dust over a marker text
+@turns
+@magic
+@want write|wipe out
+yn-default n
+setup
+probe
+log on
+key E
+yn -
+line Elbereth
+repeat 12 key s
+log off
+probe

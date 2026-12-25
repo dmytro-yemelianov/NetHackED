@@ -3,7 +3,7 @@
 //!
 //! C asks in the middle of the monster's move and waits there. The engine
 //! cannot wait inside a call, so the function that asks stores its stage
-//! here and returns; each caller up to `process_turn_ticks` sees
+//! here and returns; each caller up to `turn_loop` sees
 //! [`SimulationWorld::monster_asks`], keeps what its own C frame still needs
 //! in [`Resume`] and returns. The answer finishes the function from its
 //! stage, then the rest of that monster's `dochug` and `dochugw`, the rest of
@@ -231,7 +231,7 @@ impl SimulationWorld {
         }
         let can_move = self.movemon_pass(rest, q.resume.somebody_can_move, &mut events);
         self.attack.mon_moving = false;
-        self.turn_loop(Some(can_move), q.resume.umoved, &mut events);
+        self.turn_loop(Some(can_move), q.resume.umoved, 0, &mut events);
         self.update_memory(); // the map as she sees it after the monsters move
         events
     }

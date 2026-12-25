@@ -7,35 +7,36 @@ use nethacked_data::props::intrinsic::FROMFORM;
 use nethacked_data::{Prop, WornMask};
 
 use crate::events::GameEvent;
+use crate::turn_rest::TurnStage;
 use crate::world::SimulationWorld;
+
+/// The place after a whole pass of `movemon` that returned `can_move`.
+fn all_moved(can_move: bool) -> TurnStage {
+    TurnStage::Monsters {
+        left: Vec::new(),
+        can_move,
+    }
+}
 
 impl SimulationWorld {
     /// C `moveloop_core` after a hero's action that took time: the
     /// monsters move while one of them has a move left and the hero has not;
     /// when nobody has, a new turn. Then what follows each hero's action.
-    // C: allmain.c moveloop_core
-    pub(crate) fn process_turn_ticks(
-        &mut self,
-        spent_time: bool,
-        moved: bool,
-        events: &mut Vec<GameEvent>,
-    ) {
-        if spent_time {
-            self.turn_loop(None, moved, events);
-        }
-    }
-
-    /// The loop of `moveloop_core`. `resumed`: the `somebody_can_move` of
+    /// `owed` is what C's `u.umovement` is below zero. `resumed`: the `somebody_can_move` of
     /// the pass that a monster's question cut short, which its answer has
     /// finished ([`Self::answer_monster`]). A monster's question stops the
     /// loop where C waits in it.
+    // not modelled: what is owed when a monster's question stops the loop (M7c)
     // C: allmain.c moveloop_core
     pub(crate) fn turn_loop(
         &mut self,
         mut resumed: Option<bool>,
         moved: bool,
+        mut owed: u32,
         events: &mut Vec<GameEvent>,
     ) {
+        let mut speed = self.scheduler.hero_speed;
+        self.moveloop.asked_before = self.pending.is_some() && !self.turn_waits();
         // hero can't move this turn loop
         while !self.hero_gone() {
             let mut monscanmove = match resumed.take() {
@@ -46,26 +47,27 @@ impl SimulationWorld {
                     self.movemon(events)
                 }
             };
+            self.prorate_movement(&mut speed);
             self.attack.mon_moving = true;
             while monscanmove
                 && !self.hero_gone()
                 && !self.scheduler.hero_can_act()
-                && !self.monster_asks()
+                && !self.turn_stops(all_moved(true))
             {
                 monscanmove = self.movemon(events);
+                self.prorate_movement(&mut speed);
             }
             self.attack.mon_moving = false; // allmain.c:216
-            if let Some(r) = self.monster_resume() {
-                r.umoved = moved;
+            if self.loop_stops(all_moved(monscanmove), moved, owed) {
                 return;
             }
             if self.hero_gone() || self.scheduler.hero_can_act() {
                 break;
             }
             // both hero and monsters are out of steam this round
-            self.new_turn(moved, events);
-            if let Some(r) = self.monster_resume() {
-                r.umoved = moved; // the vault's guard asks
+            self.new_turn(moved, std::mem::take(&mut owed), events);
+            self.prorate_movement(&mut speed);
+            if self.loop_stops(TurnStage::Done, moved, owed) {
                 return;
             }
             if self.scheduler.hero_can_act() {
@@ -81,15 +83,24 @@ impl SimulationWorld {
     /// then the loop goes on.
     // C: allmain.c moveloop_core
     pub(crate) fn turn_after_invault(&mut self, moved: bool, events: &mut Vec<GameEvent>) {
+        let speed = self.scheduler.hero_speed;
         self.hero_turn_after_invault(events);
         self.end_new_turn(events);
-        if self.hero_gone() {
+        self.finish_turn(moved, speed, events);
+    }
+
+    /// The loop goes on after a turn that a question had cut short; `speed`
+    /// is what it was when the answer had been taken.
+    // C: allmain.c moveloop_core
+    pub(crate) fn finish_turn(&mut self, moved: bool, mut speed: u32, events: &mut Vec<GameEvent>) {
+        self.prorate_movement(&mut speed);
+        if self.loop_stops(TurnStage::Done, moved, 0) || self.hero_gone() {
             return;
         }
         if self.scheduler.hero_can_act() {
             self.after_hero_turns(moved, events);
         } else {
-            self.turn_loop(None, moved, events);
+            self.turn_loop(None, moved, 0, events);
         }
     }
 
@@ -104,43 +115,64 @@ impl SimulationWorld {
 
     /// Both sides are out of movement: allot it again and run the turn
     /// (C allmain.c moveloop_core, "once-per-turn things").
-    fn new_turn(&mut self, moved: bool, events: &mut Vec<GameEvent>) {
+    fn new_turn(&mut self, moved: bool, owed: u32, events: &mut Vec<GameEvent>) {
         // C mvl_wtcap: the burden after the monsters moved, for the turn.
         let wtcap = self.hero_encumbrance();
-        self.allot_movement(wtcap, events);
+        self.allot_movement(wtcap, owed, events);
         self.scheduler.turn += 1;
         self.age_corpses();
         events.push(GameEvent::TurnAdvanced {
             turn: self.scheduler.turn,
         });
 
-        self.nh_timeout_props(moved, events);
-        if self.hero_gone() {
+        self.nh_timeout_props(wtcap, moved, events);
+        self.turn_after_timeouts(wtcap, moved, events);
+    }
+
+    /// The rest of a new turn after `nh_timeout`'s properties.
+    // C: allmain.c moveloop_core
+    pub(crate) fn turn_after_timeouts(
+        &mut self,
+        wtcap: EncumbranceTier,
+        moved: bool,
+        events: &mut Vec<GameEvent>,
+    ) {
+        if self.turn_waits() || self.hero_gone() {
             return;
         }
         // C nh_timeout drains object timers after afflictions
-        // (timeout.c:947-948); then the hero's steps up to the wipe.
-        events.extend(self.run_object_timers());
+        // (timeout.c:947-948), but for a hero at prayer; then her steps up
+        // to the wipe.
+        if !self.gods.uinvulnerable {
+            events.extend(self.run_object_timers());
+        }
         self.run_regions(events); // allmain.c:274
         if self.hero_gone() {
             return;
         }
         self.hero_turn(wtcap, moved, events);
-        if !self.monster_asks() {
-            self.end_new_turn(events);
-        }
+        self.end_new_turn(events);
     }
 
-    /// The last of the once-per-turn things.
+    /// The last of the once-per-turn things, unless the turn has stopped in a
+    /// question.
     // C: allmain.c moveloop_core
-    fn end_new_turn(&mut self, events: &mut Vec<GameEvent>) {
-        if self.hero_gone() {
+    pub(crate) fn end_new_turn(&mut self, events: &mut Vec<GameEvent>) {
+        if self.turn_waits() || self.hero_gone() {
             return;
         }
         // C allmain.c:379-387: negative multi advances last, once per turn.
         let helpless = self.hero_helpless();
         self.advance_multi(events);
-        if helpless && !self.hero_helpless() {
+        let free = helpless && !self.hero_helpless();
+        if !self.turn_stops(TurnStage::Unmul { free }) {
+            self.end_after_unmul(free, events);
+        }
+    }
+
+    // C: part of allmain.c moveloop_core
+    pub(crate) fn end_after_unmul(&mut self, free: bool, events: &mut Vec<GameEvent>) {
+        if free {
             self.goto_if_scheduled(events); // C allmain.c:385, unmul
         }
         self.tick_dressing(events);
@@ -153,6 +185,7 @@ impl SimulationWorld {
     fn allot_movement(
         &mut self,
         wtcap: nethacked_core::inventory::EncumbranceTier,
+        owed: u32,
         events: &mut Vec<GameEvent>,
     ) {
         self.mcalcdistress(events); // adjust monsters' trap, blind, etc
@@ -169,7 +202,7 @@ impl SimulationWorld {
         let gain = hero_movement_gain(self.scheduler.hero_speed, fast, very_fast, wtcap, |bound| {
             self.rn2(bound)
         });
-        self.scheduler.hero_energy = self.scheduler.hero_energy.saturating_add(gain);
+        self.scheduler.hero_energy = (self.scheduler.hero_energy + gain).saturating_sub(owed);
         self.settrack(); // C allmain.c:242, after u_calc_moveamt
     }
 
@@ -210,12 +243,10 @@ impl SimulationWorld {
     /// are not modelled (polymorph, M7).
     // C: eat.c gethungry
     pub(crate) fn gethungry(&mut self, events: &mut Vec<GameEvent>) {
-        // not modelled: u.uinvulnerable (prayer, M7)
-        if self.moveloop.debug_hunger {
+        if self.gods.uinvulnerable || self.moveloop.debug_hunger {
             return;
         }
-        let old = self.player_nutrition;
-        let mut uhunger = old;
+        let mut uhunger = self.player_nutrition;
         // C: asleep or fainted, a point only one turn in ten.
         // not modelled: carnivorous/herbivorous/metallivorous forms (M7)
         if (!self.unaware() || self.rn2(10) == 0) && !self.slow_digestion() {
@@ -242,7 +273,7 @@ impl SimulationWorld {
             uhunger -= i32::from(self.accessory_hunger(accessorytime));
         }
         self.player_nutrition = uhunger;
-        self.newuhs(old, true, events);
+        self.newuhs(true, events);
     }
 }
 

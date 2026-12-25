@@ -56,9 +56,8 @@ impl SimulationWorld {
         (m.mon.mcanmove, m.mon.mfrozen) = (true, 0);
         super::save::set_mon_min_mhpmax(m, 10);
         (m.hp, m.is_dead) = (m.max_hp, false);
-        // not modelled: uunstick, a sticky hero who holds it lets go (M7)
-        if self.plight.ustuck == Some(mon) && self.plight.uswallow {
-            self.expels(mon, self.monsndx(mon), false, events);
+        if self.plight.ustuck == Some(mon) {
+            self.lets_go_of_vampire(mon, events);
             if self.ending.game.is_some() {
                 return (true, false); // C is not back from her death
             }
@@ -83,6 +82,17 @@ impl SimulationWorld {
             self.vampire_smashes_door(mon, at, events);
         }
         (true, told)
+    }
+
+    /// `vamprises`: the vampire that had swallowed the hero spits her out, and
+    /// a sticky hero lets go of it.
+    // C: part of mon.c vamprises
+    fn lets_go_of_vampire(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        if self.plight.uswallow {
+            self.expels(mon, self.monsndx(mon), false, events);
+        } else {
+            self.uunstick(events);
+        }
     }
 
     /// C `vamp_stone(mtmp)`: a shapeshifted vampire about to turn to stone

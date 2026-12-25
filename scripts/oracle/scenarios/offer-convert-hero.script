@@ -1,0 +1,17 @@
+; offer-convert-hero: sacrifice: angry god, another altar: converted
+@turns
+@magic
+@want allegiance
+@nowizard
+@endgame
+yn-default n
+setup
+set record -5
+probe
+log on
+key #
+ext offer
+yn y
+repeat 2 key s
+log off
+probe

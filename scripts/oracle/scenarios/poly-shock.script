@@ -1,0 +1,15 @@
+; poly-shock: a weak constitution: system shock (polyself)
+@turns
+@magic
+@want shudder
+@retry 60
+@runs 2
+yn-default n
+setup
+set con 3
+probe
+log on
+key l
+repeat 3 key s
+log off
+probe

@@ -43,7 +43,7 @@ fn align_word(a: Alignment, loc: Locale) -> String {
 }
 
 // C: insight.c background_enlightenment (final; no rank title, handedness
-// or moon phase)
+// or the hour kept from the moment of the end)
 fn background(w: &SimulationWorld, end: &GameEnd) -> Vec<String> {
     let loc = w.locale;
     let g = Greeting::of(w);
@@ -74,6 +74,15 @@ fn background(w: &SimulationWorld, end: &GameEnd) -> Vec<String> {
     let dungeon = Messages::dungeon_name(dnum(w.current_branch), loc);
     out.push(Messages::enl_location(dungeon, w.shown_level(), loc));
     out.push(Messages::enl_turns(end.turn, loc));
+    if w.midnight() || w.night() {
+        out.push(Messages::enl_night(w.midnight(), loc));
+    }
+    if w.clock.full_moon() || w.clock.new_moon() {
+        out.push(Messages::enl_moon(w.clock.full_moon(), loc));
+    }
+    if w.clock.friday13 {
+        out.push(Messages::enl_friday13(end.how >= EndHow::Panicked, loc));
+    }
     let exp = w.progress.exp;
     let missing = (level < 30).then(|| newuexp(level) as i64 - exp as i64);
     out.push(Messages::enl_experience(exp, level, missing, loc));
@@ -229,10 +238,10 @@ pub(crate) fn conduct_page(w: &SimulationWorld) -> Vec<String> {
     let line = |k: &str| Messages::conduct_line(k, loc).to_string();
     let mut out = vec![line("title"), line("reroll")];
     let kept = [
-        (c.vegan, "food"),
-        (c.atheist, "atheist"),
-        (c.pacifist, "pacifist"),
-        (c.illiterate, "illiterate"),
+        (c.vegan(), "food"),
+        (c.atheist(), "atheist"),
+        (c.pacifist(), "pacifist"),
+        (c.illiterate(), "illiterate"),
     ];
     out.extend(kept.iter().filter(|(k, _)| *k).map(|(_, key)| line(key)));
     let genocides = w.genocide_registry.genocided_species.len();
@@ -241,7 +250,10 @@ pub(crate) fn conduct_page(w: &SimulationWorld) -> Vec<String> {
     } else {
         out.push(Messages::genocided_types(genocides as i64, loc));
     }
-    let more = [(c.polypileless, "polypileless"), (c.wishless, "wishless")];
+    let more = [
+        (c.polypileless(), "polypileless"),
+        (c.wishless(), "wishless"),
+    ];
     out.extend(more.iter().filter(|(k, _)| *k).map(|(_, key)| line(key)));
     out
 }

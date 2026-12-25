@@ -1,0 +1,17 @@
+; dip-mix-many: nine potions of healing dipped into gain level: a part of the stack mixes (amt)
+@turns
+@magic
+@want mix|bubble|potion|smoke|BOOM
+@runs 4
+yn-default n
+setup
+identify
+probe
+log on
+key #
+ext dip
+yn a
+yn b
+repeat 2 key s
+log off
+probe

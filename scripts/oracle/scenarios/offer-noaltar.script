@@ -1,0 +1,15 @@
+; offer-noaltar: sacrifice: not on an altar
+@turns
+@magic
+@want not (on|over) an altar
+@nowizard
+@endgame
+yn-default n
+setup
+probe
+log on
+key #
+ext offer
+key s
+log off
+probe

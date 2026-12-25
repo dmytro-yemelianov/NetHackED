@@ -3,7 +3,7 @@
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::{ItemKindId as K, Material};
 use nethacked_dungeon::room::rtype::SHOPBASE;
-use nethacked_i18n::Messages;
+use nethacked_i18n::{BallLine, Messages};
 use nethacked_types::{Coord, Tile, TrapType};
 
 use crate::events::GameEvent;
@@ -40,7 +40,6 @@ struct Flying {
 impl SimulationWorld {
     /// C `scatter(sx, sy, blastforce, scflags, obj)`: the objects at `at`, or
     /// `obj` alone, fly about. How many land elsewhere.
-    // not modelled: the hero's ball and chain, unpunish (M7)
     // C: explode.c scatter
     pub(crate) fn scatter(
         &mut self,
@@ -50,11 +49,7 @@ impl SimulationWorld {
         obj: Option<ItemId>,
         events: &mut Vec<GameEvent>,
     ) -> i64 {
-        let room = self.in_rooms(at, SHOPBASE).first().copied().unwrap_or(0);
-        let shkp = self.shop_keeper(room).filter(|_| self.costly_spot(at));
-        if let Some(shkp) = shkp {
-            self.credit_report(shkp, false, true, events); // establish baseline
-        }
+        let shkp = self.scatter_shopkeeper(at, events);
         let mut chain: Vec<Flying> = Vec::new();
         let mut left = obj;
         let individual = obj.is_some();
@@ -62,6 +57,9 @@ impl SimulationWorld {
             true => left,
             false => self.arena.items_at_floor(at).first().copied(),
         } {
+            if self.is_bc(pile) && self.chain_shatters(pile, events) {
+                continue;
+            }
             let quan = self.arena.items[pile].quantity;
             let otmp = if quan > 1 {
                 let part = self.rnd((quan - 1).min(i32::MAX as u32));
@@ -99,6 +97,25 @@ impl SimulationWorld {
         }
         self.maybe_unhide_at(at, events);
         total
+    }
+
+    /// `scatter`: the keeper of the shop at `at`, whose credit is noted before the blast.
+    // C: explode.c scatter
+    fn scatter_shopkeeper(&mut self, at: Coord, events: &mut Vec<GameEvent>) -> Option<ActorId> {
+        let room = self.in_rooms(at, SHOPBASE).first().copied().unwrap_or(0);
+        let shkp = self.shop_keeper(room).filter(|_| self.costly_spot(at))?;
+        self.credit_report(shkp, false, true, events); // establish baseline
+        Some(shkp)
+    }
+
+    /// `scatter`: the blast frees a punished hero; whether `pile` was her chain.
+    // C: explode.c scatter
+    fn chain_shatters(&mut self, pile: ItemId, events: &mut Vec<GameEvent>) -> bool {
+        let waschain = self.worn.uchain == Some(pile);
+        let line = Messages::ball_line(BallLine::ChainShatters, self.locale);
+        say(events, line);
+        self.unpunish(events);
+        waschain
     }
 
     /// `scatter`: whether the blast breaks `obj`, which is off the floor.

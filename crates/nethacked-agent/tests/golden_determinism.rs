@@ -115,14 +115,13 @@
 //! Event logs were rebaselined on 2026-12-23 where M6b meets the view's
 //! `FlightDrawn` event: the Tourist's step 240 has it for the thing thrown
 //! there, and the other 299 steps and 8 roles are the same line by line.
-//! Event logs and combat were rebaselined on 2026-12-24 for the view's
-//! `BlowSwung` event, one before each of the hero's blows: with it taken out
-//! of the logs, all 12 old values pass.
-//! Combat was rebaselined again the same day: `F` now goes as C's
-//! `domove_core` does. An engulfed hero's blows, which did nothing before,
-//! reach the engulfer (the only species that differ without the next one),
-//! and a confused or stunned hero strikes a random way. With both taken out
-//! the old values pass.
+//! Event logs were rebaselined on 2026-12-24 for the view's `BlowSwung`
+//! event, one before each of the hero's blows.
+//! Combat was rebaselined the same day for `BlowSwung` and because `F` now
+//! goes as C's `domove_core` does: an engulfed hero's blows reach the
+//! engulfer, and a confused or stunned hero strikes a random way.
+//! Both met M7a on 2026-12-25: with the two taken out of the merge, the
+//! values of M7a pass.
 //! Combat was rebaselined on 2026-12-25 for the view's `HeroHurt` event, and
 //! `RayDrawn` now goes before what the ray did: with the one taken out and
 //! the other put back, all 3 old values pass.
@@ -213,11 +212,22 @@ const DIRS: [Direction; 8] = [
 // the old values pass.
 // M7 kick: all four runs move with C's kick_door (dokick.c): the bots kick locked doors, which used to
 // break for sure and now hold unless `rnl(35)` is low; with the old `handle_kick` the old values pass.
+// M7a G1: all four move with C's doengrave and engrave (engrave.c): the hurt bot's Elbereth in the
+// dust is an occupation whose letters go wrong by `rn2(25)`, where it was one sure step; with the
+// old writing in the arm of `ActionAst::Engrave` alone the old values pass.
+// M7a S1: seeds 2 to 4 move with `spelleffects` (spell.c), by which the bots' force bolt can fail,
+// has C's range and damage and rolls to hit. With the old `handle_cast` alone back, all pass.
+// M7a Y3: seeds 1 to 3 move with GR29-1, a wounded hero who is Stressed and cannot step or strike
+// (hack.c:2620 carrying_too_much). With the old test of `too_much_to_move` alone back, all pass.
+// M7a Y4: seeds 1 and 2 move with the second Elbereth (GR29-9): a bot says no to C's "add to the
+// current engraving?" (engrave.c doengrave), and the tactical bot does not write on a square that
+// reads Elbereth. The two repairs together give these values; with Y3's test back, Y4's own pass
+// (2_010_981_335_699_134_668, 18_006_429_631_658_331_365 and the old seeds 3 and 4).
 const EXPECTED_RUNS: [u64; 4] = [
-    18_279_580_521_991_467_200,
-    1_829_055_264_732_164_042,
-    9_482_486_573_790_058_664,
-    302_111_133_092_340_172,
+    9_163_680_775_081_571_297,
+    10_460_426_824_180_720_667,
+    2_283_205_563_905_176_667,
+    14_088_514_905_952_182_871,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -371,10 +381,13 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // the old values.
 // M5c C1: all three move with dosounds (sounds.c:202): a level with a vault or another
 // special room, as L2 makes them, draws `rn2(200)` each turn. Without it, the old values pass.
+// M7a C1: the Valkyrie's and the Rogue's move with the genetic engineer, whose touch goes on
+// into `polyself` (mhitm.c:1136); the Rogue's also with the werejackal and the wererat, whose
+// lycanthropy draws `rn2(80)` each turn (allmain.c:328). Without the two, the old values pass.
 const EXPECTED_COMBAT: [u64; 3] = [
-    18_082_091_634_194_082_039,
-    11_758_138_026_417_372_584,
-    13_072_924_060_904_064_615,
+    12_031_113_382_750_806_409,
+    11_150_858_912_965_073_409,
+    16_077_776_421_452_521_380,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

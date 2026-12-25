@@ -27,7 +27,7 @@ impl SimulationWorld {
     // C: dokick.c kick_monster
     pub(super) fn kicks_as_a_form(&self) -> bool {
         let form = self.youmonst_data();
-        self.hero.polymorph.is_some() && form.is_some_and(|d| attacktype(d, At::Kick))
+        self.hero.upolyd() && form.is_some_and(|d| attacktype(d, At::Kick))
     }
 
     /// C `maybe_kick_monster(mon, x, y)`: whether the kick goes on. A hidden

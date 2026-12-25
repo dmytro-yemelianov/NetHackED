@@ -1,0 +1,17 @@
+; potion-para-near: paralysis vapour, thrown near (potionbreathe)
+@turns
+@magic
+@want holding you
+@retry 60
+@runs 3
+yn-default n
+setup
+identify
+probe
+log on
+key t
+yn a
+yn l
+repeat 8 key s
+log off
+probe

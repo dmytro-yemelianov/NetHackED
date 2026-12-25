@@ -1,0 +1,17 @@
+; marker-sp-unidentified: writing "identify" (dowrite)
+@turns
+@magic
+@want write|such|obscene|dry|information|Novel|fan-fiction|mere|blank|braille|dries|read|spellbook|scroll
+@role Wizard
+@runs 3
+yn-default n
+setup
+probe
+log on
+key a
+yn a
+yn b
+line identify
+repeat 2 key s
+log off
+probe

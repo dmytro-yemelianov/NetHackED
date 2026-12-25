@@ -2,6 +2,7 @@
 //! mon.c, mhitm.c, uhitm.c). X1 wrote the seams; D2 filled them.
 
 mod branches;
+mod healup;
 mod stone;
 mod timers;
 
@@ -193,8 +194,7 @@ impl SimulationWorld {
     /// turns of petrification start. 1 when they did.
     // C: uhitm.c do_stone_u
     pub fn do_stone_u(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> i32 {
-        // not modelled: poly_when_stoned(youmonst.data) && polymon(PM_STONE_GOLEM) (M7)
-        if self.stoned_left() != 0 || self.stone_resistance() {
+        if self.stoned_left() != 0 || self.stone_resistance() || self.stone_golem_instead(events) {
             return 0;
         }
         let mut kformat = KILLED_BY_AN;

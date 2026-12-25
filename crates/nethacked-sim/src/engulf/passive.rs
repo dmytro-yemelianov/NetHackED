@@ -9,6 +9,7 @@ use nethacked_i18n::{EngulfLine, Messages};
 use nethacked_types::{Attack, AttackType as At, DamageType};
 
 use crate::attributes::Attr;
+use crate::polyself::{AD_COLD, AD_ELEC, AD_FIRE};
 
 use super::first_none_slot;
 use crate::elements::{ErodeType, EF_GREASE, EF_VERBOSE};
@@ -87,7 +88,7 @@ impl SimulationWorld {
 
     /// C `passive`'s first switch, what a passive attack does whether its
     /// owner lives or not. True when the hero turned to stone.
-    // not modelled: shieldeff (display)
+    // shieldeff only animates the display
     // C: part of uhitm.c passive
     fn passive_dead_or_alive(
         &mut self,
@@ -253,9 +254,7 @@ impl SimulationWorld {
             || (protector == WornMask::W_ARMF.bits() && !boots)
             || (protector == WornMask::W_ARMH.bits() && !helm)
             || (protector == (WornMask::W_ARMC | WornMask::W_ARMG).bits() && (!cloak || !gloves));
-        // not modelled: `poly_when_stoned` and `polymon`, a golem form that turns
-        // to stone golem instead (M7)
-        if bare && !self.stone_resistance() {
+        if bare && !self.stone_resistance() && !self.stone_golem_instead(events) {
             let rec = self.arena.actors[mon].clone();
             self.done_in_by(&rec, EndHow::Stoning, events); // "You turn to stone..."
             return true;
@@ -265,7 +264,7 @@ impl SimulationWorld {
 
     /// C `passive`'s second switch, what a living, uncancelled monster's
     /// passive attack does two times in three.
-    // not modelled: ugolemeffects of a golem form (M7); shieldeff (display)
+    // shieldeff only animates the display
     // C: part of uhitm.c passive
     fn passive_alive(
         &mut self,
@@ -293,13 +292,14 @@ impl SimulationWorld {
                 self.exercise(Attr::Dex, false, events);
             }
             DamageType::Cold if near => self.passive_chills(mon, tmp, events),
-            DamageType::Stun if self.hero.afflictions.transient.stunned == 0 => {
+            DamageType::Stun if !self.stunned() => {
                 self.make_stunned(tmp as u32, true, events);
             }
             DamageType::Fire if near => {
                 if self.fire_resistance() {
                     say(events, line(self, EngulfLine::MildlyWarm));
                     self.monstseesu(M_SEEN_FIRE);
+                    self.ugolemeffects(AD_FIRE, tmp, events);
                     return;
                 }
                 self.monstunseesu(M_SEEN_FIRE);
@@ -310,6 +310,7 @@ impl SimulationWorld {
                 if self.shock_resistance() {
                     say(events, line(self, EngulfLine::MildTingle));
                     self.monstseesu(M_SEEN_ELEC);
+                    self.ugolemeffects(AD_ELEC, tmp, events);
                     return;
                 }
                 self.monstunseesu(M_SEEN_ELEC);
@@ -330,6 +331,7 @@ impl SimulationWorld {
                 Messages::engulf_line(EngulfLine::MildChill, self.locale),
             );
             self.monstseesu(M_SEEN_COLD);
+            self.ugolemeffects(AD_COLD, tmp, events);
             return;
         }
         self.monstunseesu(M_SEEN_COLD);

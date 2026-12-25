@@ -1,0 +1,249 @@
+//! M7a's traces (those with the `@magic` fields), each replayed by
+//! `replay_turns_from`: how far it goes and what stops it, against
+//! `tests/oracle/magic/<card>.tsv`, a file a card so that the lanes of wave 1
+//! change their own. A row is the trace, then `whole`, `stub <C function>`
+//! (a stub it entered, or a command the engine does not have) or
+//! `differs <kind>` (before any stub: a finding), then the command, from 0.
+//!
+//! A port that changes a row writes the tables anew:
+//! `BLESS_MAGIC_REPLAYS=1 cargo test -p nethacked-sim --test all oracle_magic`
+
+use std::collections::BTreeMap;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Mutex;
+
+use nethacked_data::{ItemKindId as K, WornMask};
+use nethacked_sim::oracle::{self, replay_turns_from, TurnReport};
+use nethacked_sim::world::SimulationWorld;
+
+const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/oracle");
+
+/// The card of a trace, by the first word of its name.
+fn card_of(name: &str) -> &'static str {
+    let first = name.split('-').next().unwrap_or(name);
+    let cards: [(&str, &[&str]); 8] = [
+        ("B1", &["ball", "field", "moon"]),
+        ("S1", &["spell", "jump"]),
+        ("P1", &["pray", "angry"]),
+        ("P2", &["offer", "turn"]),
+        ("W1", &["wand", "mirror", "polypile", "detect"]),
+        ("Q1", &["potion", "dip"]),
+        ("G1", &["engrave", "marker"]),
+        ("C1", &["poly", "golem", "were"]),
+    ];
+    let found = cards.iter().find(|c| c.1.contains(&first));
+    found
+        .unwrap_or_else(|| panic!("{name}: no card for its name"))
+        .0
+}
+
+fn outcome(r: &TurnReport) -> String {
+    if let Some(d) = &r.difference {
+        return match d.stub {
+            Some(stub) => format!("stub {stub}\t{}", d.command),
+            None => format!("differs {:?}\t{}", d.kind, d.command),
+        };
+    }
+    match (r.not_ported, &r.stopped) {
+        (Some(function), _) => format!("stub {function}\t{}", r.commands - 1),
+        (None, Some(why)) => format!("unplayed {why}"),
+        (None, None) => format!("whole\t{}", r.commands),
+    }
+}
+
+/// The traces whose hero's line has the `@magic` fields.
+fn magic_traces() -> Vec<String> {
+    let files = std::fs::read_dir(format!("{ROOT}/traces")).expect("the traces");
+    let mut names: Vec<String> = files
+        .map(|e| e.expect("a file").path())
+        .filter(|p| std::fs::read_to_string(p).is_ok_and(|t| t.contains(" spells=[")))
+        .filter_map(|p| p.file_stem().map(|s| s.to_string_lossy().into_owned()))
+        .collect();
+    names.sort();
+    names
+}
+
+/// The lines of the trace's script.
+fn script(name: &str) -> Vec<String> {
+    let script = scenario(name, "script");
+    script.lines().map(|l| l.trim().to_string()).collect()
+}
+
+/// The scenario's file `ext`; "" if there is none.
+fn scenario(name: &str, ext: &str) -> String {
+    let scripts = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../scripts/oracle/scenarios"
+    );
+    let stem = match name.rsplit_once('-') {
+        Some((stem, run)) if run.bytes().all(|b| b.is_ascii_digit()) => stem,
+        _ => name,
+    };
+    std::fs::read_to_string(format!("{scripts}/{stem}.{ext}")).unwrap_or_default()
+}
+
+/// `gl.lastinvnr`, which no line tells: the letter of the last object that
+/// the setup gave her, or the new game's if it gave none.
+// C: invent.c assigninvlet
+fn last_letter(name: &str, w: &mut SimulationWorld) {
+    let pack = w.invent().into_iter();
+    let last = pack.max_by_key(|id| w.arena.items[*id].obj.o_id);
+    let letter = last.map(|id| w.inv_letter(id));
+    if let Some(l) = letter.filter(|_| scenario(name, "lua").contains("giveobj")) {
+        match l {
+            'a'..='z' => w.lastinvnr = l as u8 - b'a',
+            'A'..='Z' => w.lastinvnr = l as u8 - b'A' + 26,
+            _ => {}
+        }
+    }
+    saddle_letter(name, w);
+}
+
+/// A saddle that she put on her mount before the log had the last letter, and
+/// left the pack with it: the lua gives it last, into an empty pack.
+// C: steed.c use_saddle
+fn saddle_letter(name: &str, w: &mut SimulationWorld) {
+    let lua = scenario(name, "lua");
+    let given = lua.matches("u.giveobj(").count();
+    let carried = (w.invent().into_iter()).any(|id| w.otyp(id) == Some(K::SADDLE));
+    if lua.contains(r#"obj.new("uncursed saddle")"#) && !carried {
+        w.lastinvnr = given as u8 - 1;
+    }
+}
+
+/// The types of what she carries, known without the exercise C gave before
+/// the log.
+// C: invent.c fully_identify_obj
+fn discover_pack(w: &mut SimulationWorld) {
+    for id in w.invent() {
+        if let Some(kind) = w.otyp(id) {
+            w.discover_object(kind, true, true, false);
+        }
+    }
+}
+
+/// The types that C names as they are put on, which she wears since before
+/// the log.
+// C: do_wear.c Cloak_on, Boots_on
+fn discover_worn(w: &mut SimulationWorld) {
+    for slot in [WornMask::W_ARMC, WornMask::W_ARMF] {
+        let Some(kind) = w.worn().slot(slot).and_then(|id| w.otyp(id)) else {
+            continue;
+        };
+        if [K::CLOAK_OF_PROTECTION, K::LEVITATION_BOOTS].contains(&kind) {
+            w.discover_object(kind, true, true, false);
+        }
+    }
+}
+
+/// What the script did before the log and no line of the trace tells:
+/// `identify`, the debug mode's ^I; the wounded legs of `wizintrinsic`, a
+/// property without `u.atemp`; and the load that C has told her of.
+fn before_the_log(name: &str, w: &mut SimulationWorld) {
+    let script = script(name);
+    let has = |line: &str| script.iter().any(|l| l == line);
+    if has("identify") {
+        discover_pack(w);
+    }
+    if has("pickrow wounded legs") {
+        w.progress.atemp[nethacked_sim::progress::A_DEX] = 0;
+    }
+    // her load was told if she had a turn before the log, or by set_wounded_legs (do.c)
+    let mut before = script.iter().take_while(|l| *l != "log on");
+    if before.any(|l| l.starts_with("key ") || l == "pickrow wounded legs") {
+        w.progress.last_reported_encumbrance = w.hero_encumbrance();
+    }
+    discover_worn(w);
+    last_letter(name, w);
+}
+
+/// The trace of a priest, whose gods are those of a role that C drew before the log: no line
+/// tells which, so in her messages each god goes by the name the engine has for want of one.
+// C: role.c role_init
+fn nameless_gods(trace: String) -> String {
+    if !trace.contains("# role: Priest\n") {
+        return trace;
+    }
+    let roles = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../data/nethack-5.0/roles.toml"
+    );
+    let roles = std::fs::read_to_string(roles).expect("the roles");
+    let gods = roles.lines().filter_map(|l| l.strip_prefix("gods = "));
+    let gods: Vec<&str> = gods
+        .flat_map(|l| l.split('"').skip(1).step_by(2))
+        .map(|god| god.trim_start_matches('_'))
+        .filter(|god| !god.is_empty())
+        .collect();
+    let nameless = |line: &str| match line.starts_with("msg ") {
+        true => gods
+            .iter()
+            .fold(line.to_string(), |l, god| l.replace(god, "Moloch")),
+        false => line.to_string(),
+    };
+    trace.lines().map(|l| nameless(l) + "\n").collect()
+}
+
+fn replay(name: &str) -> TurnReport {
+    let trace = std::fs::read_to_string(format!("{ROOT}/traces/{name}.trace")).expect("the trace");
+    let trace = oracle::parse(&nameless_gods(trace)).expect("a trace");
+    replay_turns_from(&trace, |w| before_the_log(name, w))
+}
+
+/// The row of each trace, by card.
+fn replay_all(names: &[String]) -> BTreeMap<&'static str, BTreeMap<String, String>> {
+    let next = AtomicUsize::new(0);
+    let rows = Mutex::new(BTreeMap::<_, BTreeMap<_, _>>::new());
+    std::thread::scope(|s| {
+        for _ in 0..4 {
+            s.spawn(|| {
+                while let Some(name) = names.get(next.fetch_add(1, Ordering::SeqCst)) {
+                    let row = outcome(&replay(name));
+                    let mut rows = rows.lock().expect("no panic held it");
+                    rows.entry(card_of(name))
+                        .or_default()
+                        .insert(name.clone(), row);
+                }
+            });
+        }
+    });
+    rows.into_inner().expect("no panic held it")
+}
+
+#[test]
+fn every_magic_trace_replays_up_to_the_stub_its_table_names() {
+    let names = magic_traces();
+    assert!(!names.is_empty(), "no trace with the @magic fields");
+    let bless = std::env::var_os("BLESS_MAGIC_REPLAYS").is_some();
+    let mut wrong = Vec::new();
+    for (card, rows) in replay_all(&names) {
+        let path = format!("{ROOT}/magic/{card}.tsv");
+        let text: String = (rows.iter())
+            .map(|(name, row)| format!("{name}\t{row}\n"))
+            .collect();
+        if bless {
+            std::fs::write(&path, &text).expect("the table");
+            continue;
+        }
+        let want = std::fs::read_to_string(&path).unwrap_or_default();
+        let want: Vec<&str> = want.lines().collect();
+        let got: Vec<&str> = text.lines().collect();
+        wrong.extend(
+            got.iter()
+                .filter(|l| !want.contains(l))
+                .map(|l| format!("{card} now: {l}")),
+        );
+        wrong.extend(
+            want.iter()
+                .filter(|l| !got.contains(l))
+                .map(|l| format!("{card} was: {l}")),
+        );
+    }
+    let count = wrong.len();
+    wrong.truncate(40);
+    assert!(
+        wrong.is_empty(),
+        "{count} rows differ:\n{}",
+        wrong.join("\n")
+    );
+}

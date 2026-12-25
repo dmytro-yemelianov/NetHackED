@@ -40,18 +40,22 @@ impl SimulationWorld {
         }
     }
 
-    /// C `set_wear(NULL)` for a new game: the starting gear's `_on` effects
-    /// (`gi.initial_don`), the accessories first.
+    /// C `set_wear(obj)`: the `_on` effects of the worn `obj`, or with `None`
+    /// those of a new game's starting gear (`gi.initial_don`), the
+    /// accessories first.
     // C: do_wear.c set_wear
-    pub(crate) fn set_wear(&mut self, events: &mut Vec<GameEvent>) {
-        self.worn.takeoff.initial_don = true;
-        if let Some(blindf) = self.worn.ublindf {
+    pub(crate) fn set_wear(&mut self, obj: Option<ItemId>, events: &mut Vec<GameEvent>) {
+        self.worn.takeoff.initial_don = obj.is_none();
+        let wanted = |worn: Option<ItemId>| worn.filter(|_| obj.is_none() || worn == obj);
+        if let Some(blindf) = wanted(self.worn.ublindf) {
             self.blindf_on(blindf, events);
         }
-        for ring in [self.worn.uright, self.worn.uleft].into_iter().flatten() {
-            self.ring_on(ring, events);
+        for ring in [self.worn.uright, self.worn.uleft] {
+            if let Some(ring) = wanted(ring) {
+                self.ring_on(ring, events);
+            }
         }
-        if let Some(amulet) = self.worn.uamul {
+        if let Some(amulet) = wanted(self.worn.uamul) {
             self.amulet_on(amulet, events);
         }
         let order = [
@@ -64,7 +68,7 @@ impl SimulationWorld {
             ArmorSlot::Shield,
         ];
         for slot in order {
-            if self.worn.worn_in(slot).is_some() {
+            if wanted(self.worn.worn_in(slot)).is_some() {
                 self.slot_on(slot, events);
             }
         }
@@ -125,7 +129,7 @@ impl SimulationWorld {
 
     /// C `Shield_off`.
     // C: do_wear.c Shield_off
-    fn shield_off(&mut self) {
+    pub(crate) fn shield_off(&mut self) {
         self.worn.takeoff.mask &= !WornMask::W_ARMS.bits();
         self.setworn(None, WornMask::W_ARMS);
     }

@@ -71,6 +71,9 @@ pub(super) fn apply_wtail(w: &mut SimulationWorld, id: ActorId, f: &Fields) {
 
 /// C timeout.h `HATCH_EGG`: the time of an egg is its own field.
 pub(super) const HATCH_EGG: i64 = 5;
+/// C timeout.h `BURN_OBJECT`: the engine runs one a trace gives it, and begins
+/// none itself.
+pub(super) const BURN_OBJECT: i64 = 4;
 
 /// C timeout.h `enum timeout_types`, the timers the engine holds.
 pub(super) fn kind_of_function(function: i64) -> Option<ObjectTimerKind> {
@@ -79,6 +82,7 @@ pub(super) fn kind_of_function(function: i64) -> Option<ObjectTimerKind> {
         1 => Some(ObjectTimerKind::RotCorpse),
         2 => Some(ObjectTimerKind::ReviveMonster),
         3 => Some(ObjectTimerKind::ZombifyMon),
+        BURN_OBJECT => Some(ObjectTimerKind::BurnObject),
         8 => Some(ObjectTimerKind::MeltIceAway),
         _ => None,
     }
@@ -90,6 +94,10 @@ pub(super) fn function_of_kind(k: ObjectTimerKind) -> i64 {
         ObjectTimerKind::RotCorpse => 1,
         ObjectTimerKind::ReviveMonster => 2,
         ObjectTimerKind::ZombifyMon => 3,
+        ObjectTimerKind::BurnObject => 4,
+        ObjectTimerKind::HatchEgg => HATCH_EGG,
+        ObjectTimerKind::FigTransform => 6,
+        ObjectTimerKind::ShrinkGlob => 7,
         ObjectTimerKind::MeltIceAway => 8,
     }
 }

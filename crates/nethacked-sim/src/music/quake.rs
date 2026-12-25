@@ -80,6 +80,10 @@ impl SimulationWorld {
     fn quake_square(&mut self, ground: Ground, events: &mut Vec<GameEvent>) {
         let (at, loc) = (ground.at, self.locale);
         let falls = |what| Some(Messages::falls_into_a_chasm(what, loc).to_string());
+        let altar = match self.level.get_tile(at) {
+            Tile::Altar { align, .. } => Some(crate::priest::amask2align(*align) as i8),
+            _ => None,
+        };
         let line = match *self.level.get_tile(at) {
             Tile::Fountain { .. } => falls(Topples::Fountain),
             Tile::Sink { .. } => falls(Topples::Sink),
@@ -87,7 +91,6 @@ impl SimulationWorld {
             Tile::Throne { .. } => falls(Topples::Throne),
             // always preserve the high altars
             Tile::Altar { sanctum: true, .. } => return,
-            // not modelled: desecrate_altar (M7)
             Tile::Altar { align, .. } => Some(Messages::altar_falls_into_a_chasm(align, loc)),
             Tile::SecretCorr => {
                 self.level.set_tile(at, Tile::Corr);
@@ -102,6 +105,9 @@ impl SimulationWorld {
         };
         if let Some(line) = line.filter(|_| self.cansee(at)) {
             say(events, &line);
+        }
+        if let Some(algn) = altar {
+            self.desecrate_altar(false, algn, events);
         }
         self.do_pit(ground, events);
     }
@@ -267,7 +273,7 @@ impl SimulationWorld {
             return;
         }
         let limbless = |d: &_| slithy(d) || nolimbs(d);
-        let polyd = self.hero.polymorph.is_some();
+        let polyd = self.hero.upolyd();
         let how = match polyd && self.youmonst_data().is_some_and(limbless) {
             true => SelfTouch::Shaken,
             false => SelfTouch::FallingDown,

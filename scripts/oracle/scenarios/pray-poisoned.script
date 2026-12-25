@@ -1,0 +1,24 @@
+; pray-poisoned: an attribute below its peak, with a ring of sustain ability (TROUBLE_POISONED)
+@turns
+@magic
+@want good health|tiger
+@nowizard
+@endgame
+@retry 60
+yn-default n
+setup
+set blesscnt 0
+set str 5
+key P
+yn a
+yn l
+set luck 10
+set record 10
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

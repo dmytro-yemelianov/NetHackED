@@ -144,9 +144,8 @@ impl SimulationWorld {
 
     /// C `beautiful()`: how the hero looks, by her charisma.
     // C: apply.c beautiful
-    fn beautiful(&self) -> &'static str {
-        // not modelled: poly_gender's neuter and non-humanoid forms (M7)
-        let female = self.flags_female();
+    pub(crate) fn beautiful(&self) -> &'static str {
+        let female = self.poly_gender() == 1;
         match self.acurr(Attr::Cha) {
             25.. => "sublime",
             19.. => "splendorous",

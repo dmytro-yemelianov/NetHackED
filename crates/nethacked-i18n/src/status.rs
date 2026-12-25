@@ -27,7 +27,7 @@ impl Messages {
     }
 
     /// A label of C's status lines by its C text: `St`, `Dx`, `Co`, `In`,
-    /// `Wi`, `Ch`, `Dlvl`, `HP`, `Pw`, `AC`, `Xp`, `T`. An unknown one
+    /// `Wi`, `Ch`, `Dlvl`, `HP`, `Pw`, `AC`, `Xp`, `HD`, `T`. An unknown one
     /// keeps C's text.
     pub fn status_label(c: &'static str, locale: Locale) -> &'static str {
         if locale == Locale::En {
@@ -45,6 +45,7 @@ impl Messages {
             "Pw" => "Ен",
             "AC" => "КБ",
             "Xp" => "Дос",
+            "HD" => "КЗ",
             "T" => "Хід",
             _ => c,
         }
@@ -135,6 +136,19 @@ impl Messages {
         match locale {
             Locale::En => "You are in the way!",
             Locale::Uk => "Ви самі заважаєте!",
+        }
+    }
+
+    /// The `F` prefix before a direction that is no step; `vertical` is up or
+    /// down. C: cmd.c rhack.
+    pub fn fight_prefix_needs_move(vertical: bool, locale: Locale) -> &'static str {
+        match (locale, vertical) {
+            (Locale::En, false) => "The 'F' prefix should be followed by a movement command.",
+            (Locale::En, true) => {
+                "The 'F' prefix should be followed by a movement command other than up or down."
+            }
+            (Locale::Uk, false) => "Після префікса 'F' має йти команда руху.",
+            (Locale::Uk, true) => "Після префікса 'F' має йти команда руху, але не вгору чи вниз.",
         }
     }
 }

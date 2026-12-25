@@ -1,0 +1,2 @@
+--@include mgroom
+-- pray-gehennom: praying in Gehennom (prayer_done: Inhell)

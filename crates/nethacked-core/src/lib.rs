@@ -20,7 +20,6 @@ pub mod inventory;
 pub mod inventory_interaction;
 pub mod item_init;
 pub mod lighting;
-pub mod magic;
 pub mod mines;
 pub mod monster_abilities;
 pub mod nutrition;
@@ -39,7 +38,7 @@ pub use ac::{arm_bonus, armor_base_ac, armor_slot, find_ac, ArmorSlot, AC_MAX};
 pub use artifacts_wands::{apply_vorpal_strike, recharge_wand, resolve_artifact_damage, zap_wand};
 pub use ast::{ActionAst, Direction, EffectAst, GoldUse, Reply, RunMode, WorldState};
 pub use bones::{corrupt_buc_on_death, create_ghost_hp, is_valid_bones_level};
-pub use buc::{dip_water, uncurse, Buc, WaterType};
+pub use buc::{uncurse, Buc};
 pub use combat::{
     ac_value, attack_hits, calculate_damage, dmgval, hero_damage_after_ac, is_melee_attack,
     luck_to_hit_bonus, mattacku_die, melee_damage, mhitm_to_hit, monster_attack_damage,
@@ -57,8 +56,8 @@ pub use energy::{SchedulerState, StepAction, NORMAL_SPEED};
 pub use engraving::{is_elbereth_ward_active, onscary_exempt, Engraving, EngravingMedium};
 pub use grid::{Alignment, Coord, DoorState, Tile, COLNO, ROWNO};
 pub use inventory::{
-    calculate_encumbrance, encumbrance_tier, mbag_explodes, weight_cap, BagCheckItem, BagCheckKind,
-    EncumbranceTier, Item, ItemKind,
+    calculate_encumbrance, encumbrance_tier, form_weight_cap, mbag_explodes, weight_cap,
+    BagCheckItem, BagCheckKind, EncumbranceTier, Item, ItemKind,
 };
 pub use inventory_interaction::{
     buy_factor, buy_price, dilute_potion, dunce_or_tourist_surcharge, oid_price_adjustment,
@@ -68,7 +67,6 @@ pub use lighting::{
     can_detect_monster, tick_light_fuel, LightSource, CANDLE_RADIUS, DEFAULT_LAMP_FUEL,
     LANTERN_RADIUS, OIL_LAMP_RADIUS,
 };
-pub use magic::{can_cast, cast_spell, decay_retention, mana_cost, SpellKind};
 pub use mines::{
     clamp_luck, luck_decay_period, priest_donation_outcome, priest_donation_quan,
     priest_suggested_donation, priest_uncurse, protection_purchase_count, protection_purchase_step,
@@ -77,9 +75,9 @@ pub use mines::{
 };
 pub use monster_abilities::{calculate_summon_count, resolve_breath_damage, resolve_gaze};
 pub use nethacked_types::{
-    ArtifactKind, BonesData, BonesItem, BranchId, BreathType, Deity, DivineState, DrawbridgeState,
+    ArtifactKind, BonesData, BonesItem, BranchId, BreathType, Deity, DrawbridgeState,
     DrawbridgeTransition, EndgamePlane, GazeEffect, GazeType, Intrinsics, MonsterAbility,
-    MonsterSpell, Pantheon, RechargeResult, SacrificeResult, WandCharges,
+    MonsterSpell, Pantheon, RechargeResult, WandCharges,
 };
 pub use nutrition::{hunger_of_nutrition, hunger_tier, metabolic_tick, HungerState};
 pub use pathfinding::MetricState;
@@ -99,7 +97,7 @@ pub use quest::{
     QuestState, RoleQuestConfig, QUEST_MIN_ALIGNMENT, QUEST_MIN_LEVEL,
 };
 pub use raycast::{reflect, step_ray, BeamRay, StepResult, SurfaceOrientation, Velocity};
-pub use religion::{clamp_favor, consecrate_water, resolve_sacrifice, tick_prayer_timeout};
+pub use religion::tick_prayer_timeout;
 pub use tournament::{
     calculate_tournament_score, decide_tactical_action, is_hp_critical, TacticalAction,
     TacticalContext,

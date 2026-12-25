@@ -2,12 +2,10 @@ use std::collections::VecDeque;
 use std::sync::Arc;
 
 use nethacked_arena::{ActorId, EntityArena, ItemId};
-use nethacked_core::{energy::SchedulerState, SpellKind};
+use nethacked_core::energy::SchedulerState;
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_data::{CharacterConfig, ItemKindId, MonsterSpeciesId, RoleId};
 use nethacked_dungeon::DungeonLevel;
-#[cfg(test)]
-use nethacked_types::Buc;
 use nethacked_types::{Coord, ItemClass};
 /// Constitution used for starvation thresholds (`eat.c:3437`); the sim has no
 /// Con attribute yet, so every hero uses this documented default.
@@ -39,9 +37,6 @@ pub struct StoredLevel {
     /// from which `rest_regions` ages the level's regions.
     pub tmstamp: u64,
 }
-
-pub use crate::exercise::StrExerciseOutcome;
-pub(crate) use crate::exercise::{exercise_str_abuse_parts, hero_encumbrance_parts};
 
 fn default_ruleset() -> Arc<Ruleset> {
     Ruleset::vanilla()
@@ -119,10 +114,16 @@ pub struct SimulationWorld {
     pub object_timers: crate::object_timers::ObjectTimerQueue,
     pub player_gold: u32,
     pub player_nutrition: i32,
+    /// C `u.uhs`: what `newuhs` last made of the nutrition.
+    pub uhs: nethacked_core::HungerState,
     pub player_pw: u32,
     pub player_max_pw: u32,
-    pub known_spells: Vec<(SpellKind, u32)>,
-    pub divine_state: nethacked_types::DivineState,
+    pub spells: crate::spell::HeroSpells,
+    pub ball_chain: crate::ball::BallChain,
+    /// The time the host gives, C `flags.moonphase` and `flags.friday13`.
+    pub clock: crate::calendar::Clock,
+    pub zapping: crate::zap_state::ZapState,
+    pub gods: crate::gods::HeroGods,
     pub divine_protection: u32,
     /// Temple priest `cheapskate_count` (C `priest.c:562`); one counter for all priests.
     #[serde(default)]
@@ -209,6 +210,12 @@ pub struct SimulationWorld {
     /// a birth that is not counted.
     #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
     pub extinct: std::collections::BTreeSet<MonsterSpeciesId>,
+    /// C `mvitals[].mvflags & MV_KNOWS_EGG`: the eggs she can tell.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
+    pub known_eggs: std::collections::BTreeSet<MonsterSpeciesId>,
+    /// C's static `wish_history` (zap.c), the oldest first; the debug mode's.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub wish_history: Vec<String>,
     /// C `migrating_mons`, the newest first (C `relmon` puts it at the head).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub migrating: Vec<crate::mon_types::MigratingMon>,
@@ -219,6 +226,9 @@ pub struct SimulationWorld {
     /// C `svc.context.startingpet_mid`: the `m_id` of the pet of the start.
     #[serde(default, skip_serializing_if = "is_zero_u32")]
     pub startingpet_mid: u32,
+    /// C `gp.preferred_pet`: the pet she asked for.
+    #[serde(default, skip_serializing_if = "is_any_pet")]
+    pub preferred_pet: nethacked_data::PetType,
     /// C `gi.in_mklev`: a level is being made. `birthplace()` reads it.
     #[serde(skip)]
     pub in_mklev: bool,
@@ -275,6 +285,10 @@ pub struct SimulationWorld {
     #[cfg(feature = "oracle")]
     #[serde(skip)]
     pub(crate) replay: crate::oracle::Replay,
+}
+
+fn is_any_pet(pet: &nethacked_data::PetType) -> bool {
+    *pet == nethacked_data::PetType::Any
 }
 
 fn is_zero_u32(value: &u32) -> bool {
@@ -420,24 +434,9 @@ impl SimulationWorld {
 
     /// Luck timeout period in turns for the hero's current state (C `timeout.c:595-620`).
     ///
-    /// The Amulet of Yendor must be carried. `divine_state` has no god-anger field yet,
-    /// so `god_angry` is always false (documented limitation).
+    /// The Amulet of Yendor carried or an angry god halves it.
     pub fn luck_timeout_period(&self) -> u64 {
-        nethacked_core::luck_decay_period(self.hero_has_amulet(), false)
-    }
-
-    /// Progress one tick of luck decay based on carried luckstone (C `timeout.c:595-620`).
-    ///
-    /// Base luck is 0: moon phase / Friday 13th are not tracked.
-    pub fn tick_luck_decay(&mut self) {
-        let luckstone = self.invent().into_iter().find_map(|iid| {
-            self.arena
-                .items
-                .get(iid)
-                .filter(|it| self.otyp_of(it) == Some(ItemKindId::LUCKSTONE))
-                .map(|it| it.buc)
-        });
-        self.player_luck = nethacked_core::mines::step_luck_decay(self.player_luck, 0, luckstone);
+        nethacked_core::luck_decay_period(self.hero_has_amulet(), self.gods.ugangr != 0)
     }
 
     /// C `losehp(amount, cause, ...)` (hack.c) on the hero: "You die..." and
@@ -456,16 +455,3 @@ pub(crate) fn say(events: &mut Vec<GameEvent>, text: &str) {
         text: text.to_string(),
     });
 }
-
-/// F-EQ03-14 (ruling R4): the free losehp seam must stay state-identical to
-/// `damage_hero` (pub(crate), hence in-crate), events equal except the seam's
-/// English "You die..." on unpolymorphed death.
-#[cfg(test)]
-mod eq03_losehp_differential_tests;
-
-/// F-B1PRE-14: the split-borrow HE02 parts form and tier helper used by the
-/// wand-backfire tail match the accepted World methods (outcome, progress,
-/// RNG, events) on every path, incl. every `encumber_msg` newcap arm in both
-/// directions.
-#[cfg(test)]
-mod b1_pre_exercise_parts_tests;

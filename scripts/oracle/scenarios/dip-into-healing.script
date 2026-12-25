@@ -1,0 +1,16 @@
+; dip-into-healing: dipping from the potion's menu (dip_into)
+@turns
+@magic
+@want mix|boil|glow|explod|clear|dilute|nothing|rust|poison|coat|wet
+yn-default n
+setup
+identify
+probe
+log on
+key i
+pick b
+pick a
+yn a
+repeat 2 key s
+log off
+probe

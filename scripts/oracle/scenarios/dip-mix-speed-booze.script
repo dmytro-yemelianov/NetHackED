@@ -1,0 +1,17 @@
+; dip-mix-speed-booze: speed into booze (mixtype, potion_dip)
+@turns
+@magic
+@want mix|boil|glow|explod|clear|dilute|nothing
+@runs 3
+yn-default n
+setup
+identify
+probe
+log on
+key #
+ext dip
+yn a
+yn b
+repeat 2 key s
+log off
+probe

@@ -1,0 +1,14 @@
+; engrave-wand-over-cold: a wand of cold over an old text (rloc_engr, wipeout)
+@turns
+@magic
+@want vanish|engraving|write|bugs|fading|now
+yn-default n
+setup
+probe
+log on
+key E
+yn a
+line Elbereth
+repeat 15 key s
+log off
+probe

@@ -6,6 +6,7 @@
 scripts/oracle/oraclestate.h writes a `hero` line (orc_hero_text) and a `mon` line (orc_mon_text). Each key
 is compared when the engine's side has it: the hero's by compare_hero (the NUMS and NUMS2 tables of
 crates/nethacked-sim/src/oracle/hero.rs, minus the fields its loop skips, the HELD keys of hero_state.rs,
+the tables of hero_magic.rs,
 `track` and `pack`), the monster's by compare_mon (every key, but SKIPPED_MON_FIELDS of mon_fields.rs). A
 key that is not compared is fine only if the comment above its entry in a skip table names an owner (an F,
 GR or T row of docs/findings.md, a card of the newest plan, M6a to M8). Any other is a finding;
@@ -46,6 +47,9 @@ def kit_keys(root):
         keys |= set(re.findall(r"\bMF\((\w+)\)", body))
         keys |= set(re.findall(r'osb_put\(b, " (\w+)=', body))
         out[line] = keys
+    # M7a: the `@magic` fields of the hero's line, written by a function of their own
+    if "orc_hero_magic(OSB" in text:
+        out["hero"] |= set(re.findall(r"(?<![\w%\\])([a-z_0-9]+)=", literals(c_function(text, '" spells=['))))
     return out
 
 
@@ -101,6 +105,14 @@ def compared_hero(root):
     nums |= set(re.findall(r'\(\s*"(\w+)",', block(shop, "NUMS3")))
     lists = re.search(r"ROOM_LISTS: \[&str; \d+\] = \[([^\]]*)\]", shop)
     held |= set(re.findall(r'"(\w+)"', lists.group(1))) if lists else set()
+    # M7a: the numbers of NUMS4, the lists of LISTS and the count ADVANCED of hero_magic.rs
+    magic = root / ORACLE / "hero_magic.rs"
+    if magic.exists():
+        magic = magic.read_text()
+        nums |= set(re.findall(r'\(\s*"(\w+)",', block(magic, "NUMS4")))
+        lists = re.search(r"LISTS: \[&str; \d+\] = \[([^\]]*)\]", magic)
+        held |= set(re.findall(r'"(\w+)"', lists.group(1))) if lists else set()
+        held |= set(re.findall(r'const ADVANCED: &str = "(\w+)"', magic))
     return (nums - skip_loop) | held | {"track", "pack"}, skip_loop
 
 

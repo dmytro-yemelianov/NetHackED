@@ -1,0 +1,18 @@
+; pray-kinds-minor-late: the timeout 150 with hungry trouble (can_pray)
+@turns
+@magic
+@want finish your prayer
+@nowizard
+@endgame
+yn-default n
+setup
+set blesscnt 0
+set blesscnt 150
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

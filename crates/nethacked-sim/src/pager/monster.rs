@@ -16,13 +16,10 @@ use crate::memory::trapname;
 use crate::mturn::swap::tame;
 use crate::sight::{
     MONSEEN_DETECT, MONSEEN_INFRAVIS, MONSEEN_NORMAL, MONSEEN_SEEINVIS, MONSEEN_TELEPAT,
-    MONSEEN_XRAYVIS,
+    MONSEEN_WARNMON, MONSEEN_XRAYVIS,
 };
 use crate::uhitm::Shown;
 use crate::world::SimulationWorld;
-
-/// C `MONSEEN_WARNMON` (vision.h:71): by a warning of its kind.
-const MONSEEN_WARNMON: u32 = 0x0040;
 
 /// C `AM_CHAOTIC`, `AM_NEUTRAL`, `AM_LAWFUL`, `AM_MASK` and `AM_SANCTUM`
 /// (align.h): the bits of an altar's mask.
@@ -146,7 +143,7 @@ impl SimulationWorld {
             return None;
         }
         let def = self.ruleset.monster_for_actor(&self.arena.actors[mon]);
-        let sticky = self.hero.polymorph.is_some() && self.youmonst_data().is_some_and(sticks);
+        let sticky = self.hero.upolyd() && self.youmonst_data().is_some_and(sticks);
         Some(match self.plight.uswallow {
             true if def.is_some_and(digests) => Held::Swallowing,
             true => Held::Engulfing,
@@ -225,9 +222,7 @@ impl SimulationWorld {
 
     /// C `look_at_monster`'s `monbuf`: the ways the hero perceives `mon`,
     /// none when by normal vision alone (pager.c:485-552).
-    // not modelled: `howmonseen` gives no MONSEEN_WARNMON (Warn_of_mon, M7),
-    // and the engine has no `context.warntype`: C's `whom` is then the
-    // species
+    // not modelled: the kind of an artifact's `context.warntype` (M7b)
     // C: part of `look_at_monster` (pager.c)
     fn how_seen(&self, mon: ActorId) -> Vec<SeenBy> {
         let mut how = self.howmonseen(&self.arena.actors[mon]);

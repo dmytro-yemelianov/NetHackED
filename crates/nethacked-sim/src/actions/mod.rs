@@ -10,17 +10,18 @@ mod hero_step;
 pub(crate) mod impaired;
 pub mod inventory;
 pub mod items;
+mod mirror; // the mirror (apply.c)
 pub mod movement;
 pub mod ranged;
 pub mod religion;
 mod spot_monster;
 pub mod stairs;
 pub mod wand;
-pub(crate) mod wand_legacy;
 mod wipeout;
 mod wish;
 
 use nethacked_core::{energy::NORMAL_SPEED, ActionAst};
+use nethacked_data::artifacts::SPFX_SEARCH;
 use nethacked_data::ItemKindId;
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Tile, TrapType};
@@ -97,12 +98,17 @@ impl SimulationWorld {
             action,
             ActionAst::Move(_) | ActionAst::Run(..) | ActionAst::Travel(_) | ActionAst::Retravel
         ) || self.step_asks();
-        let monster_asked = self.monster_asks() && matches!(action, ActionAst::Answer(_));
+        let turn_asked = self.turn_waits() && matches!(action, ActionAst::Answer(_));
+        self.face_command(&action);
         self.dispatch(action, u, &mut events);
         self.hold_time_while_asked(start.0);
-        if monster_asked {
-            // the answer ran the rest of the monsters' loop, which C was in
-            start.0 = self.scheduler.hero_energy;
+        if turn_asked {
+            // the answer ran the rest of the turn's loop, which C was in
+            start = (
+                self.scheduler.hero_energy,
+                start.1,
+                self.scheduler.hero_speed,
+            );
         }
         if self.pending.is_none() {
             self.goto_if_scheduled(&mut events); // C allmain.c:539, after rhack
@@ -125,13 +131,14 @@ impl SimulationWorld {
     }
 
     /// The hero's state before an action: equipment reconciled, then her
-    /// energy and the turn, for [`Self::end_hero_action`].
-    pub(crate) fn begin_hero_action(&mut self) -> (u32, u64) {
+    /// energy, the turn and her speed, for [`Self::end_hero_action`].
+    pub(crate) fn begin_hero_action(&mut self) -> (u32, u64, u32) {
         self.reconcile_worn();
         if self.vision.full_recalc {
             self.vision_recalc(); // C allmain.c:470
         }
-        (self.scheduler.hero_energy, self.scheduler.turn)
+        let now = &self.scheduler;
+        (now.hero_energy, now.turn, now.hero_speed)
     }
 
     /// C `multi < 0`: asleep, paralysed or busy with armour.
@@ -143,11 +150,12 @@ impl SimulationWorld {
     /// when it took time, then the map, luck and the event log.
     pub(crate) fn end_hero_action(
         &mut self,
-        (energy_before, turn_before): (u32, u64),
+        (energy_before, turn_before, speed_before): (u32, u64, u32),
         movement_action: bool,
         events: &mut Vec<GameEvent>,
     ) {
         let spent_time = self.scheduler.hero_energy != energy_before && self.ending.game.is_none();
+        let owed = self.pay_for_command(energy_before, speed_before, spent_time);
 
         // C find_ac is a once-per-player-input thing (allmain.c:453), after
         // the monsters' turns: the attacks that follow this action still
@@ -173,7 +181,12 @@ impl SimulationWorld {
             self.kickedloc = None;
         }
         let umoved = self.umoved_now(moved, spent_time);
-        self.process_turn_ticks(spent_time, umoved, events);
+        if self.zapping.bypasses {
+            self.clear_bypasses(events);
+        }
+        if spent_time {
+            self.turn_loop(None, umoved, owed, events);
+        }
 
         if spent_time {
             self.update_memory(); // the map as the hero sees it after the monsters move
@@ -212,16 +225,19 @@ impl SimulationWorld {
 
     /// C `dosearch0(aflag)`: around the hero, in C's order (columns, then
     /// rows), a hidden door is found on `!rnl(7 - fund)` and a hidden trap
-    /// on `!rnl(8)`. `aflag` is Searching's autosearch. Worn lenses add 2 to
-    /// `fund` while she can see. C has no line for nothing found.
+    /// on `!rnl(8)`. `aflag` is Searching's autosearch. A wielded artifact that searches
+    /// adds its enchantment to `fund`, worn lenses 2 while she can see. C has no line for nothing found.
     // C: detect.c dosearch0
     pub(crate) fn dosearch0(&mut self, aflag: bool, events: &mut Vec<GameEvent>) {
         if self.search_inside(aflag, events) {
             return;
         }
-        // not modelled: a wielded artifact's SPFX_SEARCH (M7)
+        let blade = self.uwep().filter(|&id| self.spec_ability(id, SPFX_SEARCH));
         let lenses = self.otyp(self.worn.ublindf) == Some(ItemKindId::LENSES);
-        let fund = if lenses && !self.blind() { 2 } else { 0 };
+        let help = if lenses && !self.blind() { 2 } else { 0 };
+        // C: `rnl(7 - fund)`, fund at most 5
+        let fund = (blade.map_or(0, |id| self.spe(id)) + help).min(5);
+        let odds = (7 - fund) as u32;
         let here = self.hero_coord();
         for x in here.x.saturating_sub(1)..=here.x + 1 {
             for y in here.y.saturating_sub(1)..=here.y + 1 {
@@ -232,7 +248,7 @@ impl SimulationWorld {
                 if !aflag && (self.blind() || self.visible_region_at(c).is_some()) {
                     self.feel_location(c, events);
                 }
-                if self.search_spot(c, fund, aflag, events) {
+                if self.search_spot(c, odds, aflag, events) {
                     return;
                 }
             }
@@ -246,12 +262,12 @@ impl SimulationWorld {
     fn search_spot(
         &mut self,
         c: Coord,
-        fund: u32,
+        odds: u32,
         aflag: bool,
         events: &mut Vec<GameEvent>,
     ) -> bool {
         if matches!(self.level.get_tile(c), Tile::SecretDoor { .. }) {
-            if self.rnl(7 - fund) != 0 {
+            if self.rnl(odds) != 0 {
                 return false;
             }
             self.cvt_sdoor_to_door(c);
@@ -263,7 +279,7 @@ impl SimulationWorld {
             return false;
         }
         if *self.level.get_tile(c) == Tile::SecretCorr {
-            if self.rnl(7 - fund) == 0 {
+            if self.rnl(odds) == 0 {
                 self.level.set_tile(c, Tile::Corr);
                 self.unblock_point(c);
                 self.exercise(Attr::Wis, true, events);

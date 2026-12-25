@@ -1,0 +1,21 @@
+; ball-beartrap: her thrown ball pulls her out of a bear trap
+@turns
+@magic
+@want trap
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+key ,
+pick? a
+key l
+key t
+yn b
+yn l
+key s
+key l
+log off
+probe

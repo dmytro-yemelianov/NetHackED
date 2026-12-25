@@ -1,0 +1,17 @@
+; marker-nonsense: writing gibberish (dowrite)
+@turns
+@magic
+@want no such|write
+@role Wizard
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn b
+line gibberish
+repeat 2 key s
+log off
+probe

@@ -1,0 +1,33 @@
+; jump-obstacle: an obstacle in the way, a doorway diagonal, an unseen place (is_valid_jump_pos)
+@turns
+@magic
+@want obstacle
+@role Wizard
+yn-default n
+setup
+set forget 1
+set spell jumping 20000
+set level 30
+set int 25
+probe
+log on
+key Z
+pick a
+key l
+key l
+key .
+key Z
+pick a
+key k
+key k
+key k
+key .
+key Z
+pick a
+key l
+key l
+key j
+key .
+key s
+log off
+probe

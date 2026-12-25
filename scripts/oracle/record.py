@@ -47,7 +47,7 @@ META = {"role": "Valkyrie", "race": "human", "gender": "female",
         "until": "", "lua": "", "cap": "200", "retry": "12", "want": "", "table": "",
         "from": "", "min": "1", "state": "", "turns": "", "calls": "",
         "pet": "none", "seed": "", "now": "", "plainlevel": "", "nowizard": "", "keep": "", "reseed": "",
-        "levels": "", "nodebug": "", "splevtype": "", "themerm": "", "themermfill": "", "endgame": ""}
+        "levels": "", "nodebug": "", "splevtype": "", "themerm": "", "themermfill": "", "endgame": "", "magic": ""}
 # the clock of every recording (`@now` chooses another): 2026-12-13 12:00 UTC.
 # Phase of the moon 1 (calendar.c phase_of_the_moon: 0 new, 4 full), not a
 # Friday 13th, day (night() is hour < 6 or > 21): the clock is fixed, so none of
@@ -126,7 +126,7 @@ def expand(name, path):
         if line.startswith("@"):
             key, _, value = line[1:].partition(" ")
             meta[key] = value.strip() or ("1" if key in ("state", "turns", "plainlevel", "nowizard", "reseed",
-                                                      "levels", "nodebug", "endgame") else "")
+                                                      "levels", "nodebug", "endgame", "magic") else "")
         else:
             items += expand_line(meta["lua"] or name, line)
     return meta, items
@@ -189,11 +189,11 @@ def check_calls(meta, name):
 
 
 def debug_flags(lua_text):
-    """mongen and hunger as the scenario's nh.debug_flags call sets them."""
+    """mongen and hunger as the last nh.debug_flags call that names them sets them."""
     out = []
     for flag in ("mongen", "hunger"):
-        m = re.search(rf"\b{flag}\s*=\s*(true|false)", lua_text)
-        out.append(f"{flag}={'off' if m and m.group(1) == 'false' else 'on'}")
+        m = re.findall(rf"\b{flag}\s*=\s*(true|false)", lua_text)
+        out.append(f"{flag}={'off' if m and m[-1] == 'false' else 'on'}")
     return " ".join(out)
 
 
@@ -302,6 +302,8 @@ def run_driver(name, trace, meta, items, seed=None):
         env["NH_ORACLE_NOWIZARD"] = "1"
     if meta["endgame"]:  # O1 (M6c): the `level endgame` and `level bubbles` lines
         env["NH_ORACLE_ENDGAME"] = "1"
+    if meta["magic"]:  # O1 (M7a): spells, skills and the form in the hero's line
+        env["NH_ORACLE_MAGIC"] = "1"
     if meta["calls"]:
         env["NH_ORACLE_CALLS"] = ",".join(meta["calls"].split())
     env.update(levels.env(meta))
@@ -390,6 +392,8 @@ def read_probe(lines):
         if m := re.search(r"You are (\w+) <", text):
             if m.group(1).capitalize() in ENCUMBRANCE:
                 state["encumbrance"] = m.group(1).capitalize()
+    if any(re.search(r"hit di(ce|e)\b", ln) for ln in lines):
+        state.setdefault("exp", "0")  # a polymorphed hero's ^X tells no experience
     missing = [k for k in STATE if k not in state]
     if missing:
         raise RecordError(f"probe did not give {', '.join(missing)}")
@@ -552,7 +556,7 @@ def record(name):
                 seed = seed_of(meta, trace, i, attempt)
                 text = build_trace(trace, name, meta,
                                    run_driver(name, trace, meta, items, seed), seed)
-                if meta["want"] and not re.search(meta["want"], text, re.M | re.S):
+                if meta["want"] and not re.search(meta["want"], body_of(text), re.M | re.S):
                     raise WantMiss(f"no match for @want {meta['want']}")
                 break
             except RecordError as err:
@@ -564,7 +568,7 @@ def record(name):
                 drop_profiles(profiles_before)
                 if attempt + 1 == int(meta["retry"]):
                     raise
-        matched = bool(until and until.search(text))
+        matched = bool(until and until.search(body_of(text)))
         if not until or legacy:
             texts.append(text)
             hit = text if matched else hit
@@ -589,6 +593,12 @@ def record(name):
             text = levels.compact(text, int(meta["cap"]) * 1024)
         (traces / f"{trace}.trace").write_text(text)
         print(f"{trace}.trace {len(text.encode())} bytes")
+
+
+def body_of(text):
+    """A trace without its header. `@want` is searched here only: the header
+    names the scenario and the race, and a want that matched them never missed."""
+    return "\n".join(ln for ln in text.splitlines() if not ln.startswith("#"))
 
 
 def check(path):
@@ -631,7 +641,8 @@ def check_subject(path):
     if name is None:
         return
     meta, _ = expand(name, SCENARIOS / f"{name}.script")
-    if meta["want"] and not re.search(meta["want"], path.read_text(), re.M | re.S):
+    if meta["want"] and not re.search(meta["want"], body_of(path.read_text()),
+                                      re.M | re.S):
         raise RecordError(f"{path.name}: lacks its subject, @want {meta['want']}")
 
 

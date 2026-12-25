@@ -27,5 +27,5 @@ pub use doname::{
 };
 pub use looks::{look_text_uk, look_uk};
 pub use view::{Damageable, MonView, ObjKind, ObjView, TypeView};
-pub use worn::WornPhrase;
+pub use worn::{Bound, WornPhrase};
 pub use xname::{fruitname, obj_is_pname, obj_typename, simple_typename, the_unique_obj, xname};

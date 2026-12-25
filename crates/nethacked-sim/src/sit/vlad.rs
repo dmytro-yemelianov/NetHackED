@@ -2,12 +2,13 @@
 
 use nethacked_arena::{DLevel, ItemLocation};
 use nethacked_data::mondata::is_vampire;
-use nethacked_data::{ItemKindId as K, Prop};
+use nethacked_data::ItemKindId as K;
 use nethacked_i18n::ThroneLine as Line;
 use nethacked_types::{Buc, Coord, ItemClass, Tile};
 
 use crate::end::Killer;
 use crate::events::GameEvent;
+use crate::polyself::POLY_NOFLAGS;
 use crate::question::WishGiver;
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
@@ -61,7 +62,7 @@ impl SimulationWorld {
             11 => {
                 say(events, Line::NotMeant.text(loc));
                 say(events, Line::ChangeComing.text(loc));
-                // not modelled: polyself(POLY_NOFLAGS) (M7)
+                self.polyself(POLY_NOFLAGS, events);
             }
             12 => self.acidic_chair(events),
             _ => {
@@ -117,7 +118,7 @@ impl SimulationWorld {
             }
         }
         let turns = self.rn1(101, 100);
-        self.set_itimeout(Prop::Glib, i64::from(turns)); // C: make_glib
+        self.make_glib(turns, events);
     }
 
     /// The effect of a blessed spell of remove curse on a confused hero.

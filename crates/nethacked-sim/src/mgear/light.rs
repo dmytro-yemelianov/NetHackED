@@ -3,10 +3,12 @@
 
 use nethacked_arena::ItemId;
 use nethacked_data::{ItemKindId as K, WornMask};
-use nethacked_i18n::ArtiLight;
+use nethacked_i18n::{ArtiLight, Messages};
 use nethacked_types::Buc;
 
-use crate::world::SimulationWorld;
+use crate::attack_state::PlnMsg;
+use crate::events::GameEvent;
+use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// C `artifact_light(obj)`: it gives light without burning. Gold dragon
@@ -21,7 +23,9 @@ impl SimulationWorld {
             Some(K::GOLD_DRAGON_SCALE_MAIL | K::GOLD_DRAGON_SCALES)
         );
         (scales && item.obj.owornmask & WornMask::W_ARM.bits() != 0)
-            || item.artifact_id.as_deref() == Some("ART_SUNSWORD")
+            || self
+                .get_artifact(obj)
+                .is_some_and(|a| self.ruleset.artifacts[a].id == "ART_SUNSWORD")
     }
 
     /// The branch of C `begin_burn(obj, FALSE)` for an artifact light: no
@@ -39,20 +43,70 @@ impl SimulationWorld {
         self.arena.items[obj].obj.lamplit = false;
     }
 
-    /// C `arti_light_description(obj)`: how strongly it shines, by C's
-    /// `arti_light_radius`.
-    // C: light.c arti_light_description, arti_light_radius
-    pub(crate) fn arti_light_description(&self, obj: ItemId) -> ArtiLight {
-        // not modelled: uskin, the scales of a polymorphed hero (M7)
+    /// C `arti_light_radius(obj)`: 0 for what does not shine.
+    // C: light.c arti_light_radius
+    pub(crate) fn arti_light_radius(&self, obj: ItemId) -> i32 {
         if !self.arena.items[obj].obj.lamplit || !self.artifact_light(obj) {
-            return ArtiLight::Strangely;
+            return 0;
+        }
+        if self.worn.uskin == Some(obj) {
+            return 1; // embedded scales have minimum radiance
         }
         let mail = self.otyp(obj) == Some(K::GOLD_DRAGON_SCALE_MAIL);
-        match (self.arena.items[obj].buc, mail) {
-            (Buc::Blessed, true) => ArtiLight::Radiantly, // 4
-            (Buc::Blessed, false) | (Buc::Uncursed, true) => ArtiLight::Brilliantly, // 3
-            (Buc::Uncursed, false) | (Buc::Cursed, true) => ArtiLight::Brightly, // 2
-            (Buc::Cursed, false) => ArtiLight::Dimly,     // 1
+        let res = match self.arena.items[obj].buc {
+            Buc::Blessed => 3,
+            Buc::Uncursed => 2,
+            Buc::Cursed => 1,
+        };
+        res + i32::from(mail)
+    }
+
+    /// C `obj_adjust_light_radius(obj, new_radius)`: the lights are read off
+    /// the objects, so only the view goes stale.
+    // C: light.c obj_adjust_light_radius
+    fn obj_adjust_light_radius(&mut self) {
+        self.vision.full_recalc = true;
+    }
+
+    /// C `maybe_adjust_light(obj, old_range)`: an artifact's light that a
+    /// blessing or a curse made stronger or weaker than `old_range`.
+    // C: mkobj.c maybe_adjust_light
+    pub(crate) fn maybe_adjust_light(
+        &mut self,
+        obj: ItemId,
+        old_range: i32,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let delta = self.arti_light_radius(obj) - old_range;
+        if delta == 0 {
+            return;
+        }
+        self.obj_adjust_light_radius();
+        let Some(at) = self.get_obj_location(obj).filter(|_| !self.blind()) else {
+            return;
+        };
+        let plural = self.is_plural(obj);
+        let what = if self.last_msg(events) == PlnMsg::ObjGlows {
+            let one = self.arena.items[obj].quantity == 1;
+            Messages::it_or_they(one, self.locale).to_string()
+        } else if self.is_carried(obj) || self.cansee(at) {
+            self.yname2_observe(obj)
+        } else {
+            return;
+        };
+        let line = Messages::shines_differently(&what, plural, delta, self.locale);
+        say(events, &line);
+    }
+
+    /// C `arti_light_description(obj)`: how strongly it shines.
+    // C: light.c arti_light_description
+    pub(crate) fn arti_light_description(&self, obj: ItemId) -> ArtiLight {
+        match self.arti_light_radius(obj) {
+            4 => ArtiLight::Radiantly,
+            3 => ArtiLight::Brilliantly,
+            2 => ArtiLight::Brightly,
+            1 => ArtiLight::Dimly,
+            _ => ArtiLight::Strangely,
         }
     }
 }

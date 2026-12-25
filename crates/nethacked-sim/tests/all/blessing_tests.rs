@@ -22,6 +22,7 @@ use pack::{act, floor, hero, set_look, steps, Step, HERE};
 mod one_hero;
 
 const PECULIAR: &str = "You have a peculiar feeling for a moment, then it passes.";
+const UNSEEN: &str = "Gee!  All of a sudden, you can't see yourself.";
 const STRANGE: &str = "You have a strange feeling for a moment, then it passes.";
 const LONELY: &str = "You feel lonely.";
 
@@ -350,15 +351,15 @@ fn a_levitation_lasts_by_its_blessing() {
 
 // C: potion.c peffect_invisibility
 #[test]
-fn a_cursed_invisibility_is_felt_before_it_passes() {
+fn a_cursed_invisibility_is_felt_after_it_hides_her() {
     let presence = "For some reason, you feel your presence is known.";
     for (buc, said) in [
-        (Buc::Cursed, vec![presence, PECULIAR]),
-        (Buc::Uncursed, vec![PECULIAR]),
-        (Buc::Blessed, vec![PECULIAR]),
+        (Buc::Cursed, vec![UNSEEN, presence]),
+        (Buc::Uncursed, vec![UNSEEN]),
+        (Buc::Blessed, vec![UNSEEN]),
     ] {
         let (lines, known) = drink(&mut hero(), K::POT_INVISIBILITY, buc);
         assert_eq!(lines, said, "{buc:?}");
-        assert!(!known);
+        assert!(known);
     }
 }

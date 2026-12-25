@@ -1,0 +1,20 @@
+; spell-clairvoyance-hat: clairvoyance under a cornuthaum (spelleffects: BClairvoyant)
+@turns
+@magic
+@want pointy hat
+@role Healer
+yn-default n
+setup
+set forget 1
+set spell clairvoyance 20000
+set level 30
+set int 25
+key W
+yn a
+probe
+log on
+key Z
+pick a
+key s
+log off
+probe

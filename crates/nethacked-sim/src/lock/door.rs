@@ -72,8 +72,7 @@ impl SimulationWorld {
 
     /// C `Confusion || Stunned`.
     fn dizzy(&self) -> bool {
-        let t = &self.hero.afflictions.transient;
-        t.confused > 0 || t.stunned > 0
+        self.confusion() || self.stunned()
     }
 
     /// The `#open` command, C `doopen()`, toward `target`.

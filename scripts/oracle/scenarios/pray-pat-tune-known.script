@@ -1,0 +1,21 @@
+; pray-pat-tune-known: no trouble, well pleased: pat on the head, tune-known (pleased)
+@turns
+@magic
+@want golden glow
+@nowizard
+@endgame
+@retry 80
+yn-default n
+setup
+set blesscnt 0
+set record 20
+set luck 13
+set uheard 2
+probe
+log on
+key #
+ext pray
+yn y
+repeat 2 key s
+log off
+probe

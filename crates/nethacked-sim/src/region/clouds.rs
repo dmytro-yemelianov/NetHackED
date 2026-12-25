@@ -189,7 +189,7 @@ impl SimulationWorld {
 
     /// C `Half_gas_damage`: a damp or wet towel round her head.
     // C: youprop.h Half_gas_damage
-    fn half_gas_damage(&self) -> bool {
+    pub(crate) fn half_gas_damage(&self) -> bool {
         let ublindf = self.worn.ublindf;
         ublindf
             .is_some_and(|o| self.otyp(o) == Some(K::TOWEL) && self.arena.items[o].enchantment > 0)
@@ -319,7 +319,7 @@ impl SimulationWorld {
     }
 
     // C: read.c valid_cloud_pos
-    fn valid_cloud_pos(&self, c: Coord) -> bool {
+    pub(crate) fn valid_cloud_pos(&self, c: Coord) -> bool {
         let tile = self.level.get_tile(c);
         accessible_at(tile) || tile.is_pool() || tile.is_lava()
     }
@@ -336,8 +336,7 @@ impl SimulationWorld {
 
     /// C `region_safety()`: a prayer takes the hero out of the gas, or the gas
     /// from her.
-    #[allow(dead_code)] // prayer calls it (M7)
-                        // C: region.c region_safety
+    // C: region.c region_safety
     pub(crate) fn region_safety(&mut self, events: &mut Vec<GameEvent>) {
         let (mut n, mut r) = (0, None);
         for (i, reg) in self.gas_round_hero() {

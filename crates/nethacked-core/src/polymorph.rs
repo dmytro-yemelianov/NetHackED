@@ -23,8 +23,7 @@ impl PolyEntity {
         self.poly_form.is_some()
     }
 
-    /// Resolves damage per C `hack.c:4256` `losehp` / `polyself.c:1367`
-    /// `rehumanize`: the polyform absorbs damage; when its HP would drop below
+    /// Resolves damage as `losehp` does, and the end of a form: the polyform absorbs damage; when its HP would drop below
     /// 1 the entity reverts and the excess is discarded (base HP untouched),
     /// unless `unchanging`, in which case it dies.
     /// Returns `(updated_entity, is_dead)`.
@@ -131,7 +130,7 @@ pub enum PolyDamageResult {
 ///
 /// C `hack.c:4256` `losehp`: when `Upolyd`, `u.mh -= n` and `u.mh < 1` calls
 /// `rehumanize()` with no carry-over to `u.uhp`; otherwise `u.uhp -= n` and
-/// `u.uhp < 1` is death. C: polyself.c rehumanize. With `Unchanging`
+/// `u.uhp < 1` is death. At the end of a form with `Unchanging`
 /// the hero dies instead of reverting; else `polyman()` restores the normal
 /// form with `u.uhp` unchanged (death only if `u.uhp < 1` already).
 ///
@@ -140,15 +139,15 @@ pub enum PolyDamageResult {
 // not modelled: `selftouch` of a hero who holds a cockatrice corpse (M7)
 pub fn apply_poly_damage(hero: &mut Hero, damage: i32, unchanging: bool) -> PolyDamageResult {
     let damage = damage.max(0);
-    if let Some(poly) = &mut hero.polymorph {
-        poly.hp = poly.hp.saturating_sub(damage);
-        if poly.hp >= 1 {
+    if hero.upolyd() {
+        hero.mh = hero.mh.saturating_sub(damage);
+        if hero.mh >= 1 {
             return PolyDamageResult::Absorbed;
         }
         if unchanging {
             return PolyDamageResult::Dead;
         }
-        hero.polymorph = None;
+        hero.end_form();
         if hero.base_hp < 1 {
             PolyDamageResult::Dead
         } else {
@@ -164,35 +163,17 @@ pub fn apply_poly_damage(hero: &mut Hero, damage: i32, unchanging: bool) -> Poly
     }
 }
 
-pub fn cure_lycanthropy(hero: &mut Hero) -> bool {
-    if hero.lycanthropy.is_some() {
-        hero.lycanthropy = None;
-        true
-    } else {
-        false
-    }
-}
-
 #[cfg(test)]
 mod hero_tests {
     use super::*;
-    use nethacked_types::PolymorphForm;
-
     fn poly_hero(base: i32, poly: i32) -> Hero {
-        Hero {
+        let mut hero = Hero {
             base_hp: base,
             base_max_hp: base,
-            polymorph: Some(PolymorphForm {
-                monster_id: 1,
-                hp: poly,
-                max_hp: poly,
-                duration: 100,
-            }),
-            mount: None,
-            lycanthropy: None,
-            afflictions: Default::default(),
-            skills: Default::default(),
-        }
+            ..Default::default()
+        };
+        hero.set_form(1, poly, 100);
+        hero
     }
 
     #[test]
@@ -202,7 +183,7 @@ mod hero_tests {
             apply_poly_damage(&mut h, 15, false),
             PolyDamageResult::Reverted
         );
-        assert!(h.polymorph.is_none());
+        assert!(!h.upolyd());
         assert_eq!(h.base_hp, 20);
     }
 
@@ -225,7 +206,7 @@ mod hero_tests {
     #[test]
     fn unpolymorphed_survival_is_base_damaged_and_negative_is_zero() {
         let mut h = poly_hero(20, 10);
-        h.polymorph = None;
+        h.end_form();
         assert_eq!(
             apply_poly_damage(&mut h, 5, false),
             PolyDamageResult::BaseDamaged

@@ -1,0 +1,25 @@
+; offer-fresh: sacrifice: three fresh corpses, a timeout to shorten (offer_corpse, eval_offering, consume_offering)
+@turns
+@magic
+@want hopeful feeling|reconciliation
+@nowizard
+@endgame
+yn-default n
+setup
+set blesscnt 500
+probe
+log on
+key #
+ext offer
+yn y
+key s
+key #
+ext offer
+yn y
+key s
+key #
+ext offer
+yn y
+key s
+log off
+probe

@@ -1,0 +1,20 @@
+; dip-po-gloves-worn: worn gloves
+@turns
+@magic
+@want change|nothing|Nothing|form| - |shudder
+@runs 5
+@retry 30
+yn-default n
+setup
+identify
+key W
+yn a
+probe
+log on
+key #
+ext dip
+yn a
+yn b
+repeat 2 key s
+log off
+probe

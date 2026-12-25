@@ -20,6 +20,8 @@ pub(crate) use floor::PHYS_EXPL_TYPE;
 
 use nethacked_arena::ActorId;
 use nethacked_data::attack_tables::{zaptype, FLASH_TYPES, ZT_BREATH_BASE, ZT_SPELL_BASE};
+use nethacked_data::ItemKindId;
+use nethacked_data::MonsterSpeciesId as M;
 use nethacked_data::{mondata, ItemKindId as K, Prop, WornMask};
 use nethacked_i18n::{monnam, Messages};
 use nethacked_types::{Attack, AttackType, Coord, DamageType, ItemClass};
@@ -96,6 +98,17 @@ impl SimulationWorld {
         self.dobuzz_ray(kind, nd, at, (dx, dy), flags, events);
     }
 
+    /// C `shieldeff_mon(mtmp)`: magic does nothing to `mon`, on a square she sees.
+    // not modelled: shieldeff, a display effect (M8)
+    // C: mon.c shieldeff_mon
+    pub(crate) fn shieldeff_mon(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
+        // does not depend on seeing the monster; the shield effect is visible
+        if self.cansee(self.arena.actors[mon].coord) {
+            let view = self.monster_view(mon);
+            say(events, &Messages::mon_resists(&view, self.locale));
+        }
+    }
+
     /// C `resist(mtmp, oclass, damage, tell)` (zap.c:6100): whether `mon`
     /// resists magic of the class `oclass` (an `ItemClass` as C's number; 0
     /// is a spell); half of `damage` when it does. It dies of the damage.
@@ -133,7 +146,9 @@ impl SimulationWorld {
         let resisted = (self.rn2((100 + alev - dlev) as u32) as i32) < mr;
         let mut damage = damage;
         if resisted {
-            // not modelled: shieldeff_mon when `tell` (display, M8)
+            if tell != 0 {
+                self.shieldeff_mon(mon, events);
+            }
             damage = (damage + 1) / 2;
         }
         if damage != 0 {
@@ -168,10 +183,11 @@ impl SimulationWorld {
         } else if ereflecting & WornMask::W_AMUL.bits() != 0 {
             ("medallion", Some(K::AMULET_OF_REFLECTION))
         } else if ereflecting & WornMask::W_ARM.bits() != 0 {
-            // not modelled: uskin, a dragon's own "luster" (polymorph, M7)
-            ("armor", None)
+            let skin = self.worn.uskin.is_some();
+            (if skin { "luster" } else { "armor" }, None)
+        } else if self.youmonst_data().and_then(|d| d.id) == Some(M::SILVER_DRAGON) {
+            ("scales", None)
         } else {
-            // not modelled: a hero who is a silver dragon (polymorph, M7)
             return false;
         };
         if let Some(s) = what {
@@ -279,12 +295,10 @@ impl SimulationWorld {
 
     /// C `zap_hit(ac, type)` (zap.c:4705): whether a ray strikes armor
     /// class `ac`; `rn2(20)`, then `rnd(10)` or `AC_VALUE`'s `rnd(-ac)`.
-    // not modelled: spell_hit_bonus, the hero's skill and Dexterity for her
-    // spells (M7)
     // C: zap.c zap_hit
-    pub(crate) fn zap_hit(&mut self, ac: i32, _spell: bool) -> bool {
-        let spell_bonus = 0;
+    pub(crate) fn zap_hit(&mut self, ac: i32, spell: Option<ItemKindId>) -> bool {
         let chance = self.rn2(20);
+        let spell_bonus = spell.map_or(0, |s| self.spell_hit_bonus(s));
         if chance == 0 {
             let rnd10 = self.rnd(10);
             return nethacked_core::combat::zap_hit(ac, spell_bonus, chance, rnd10, 1);

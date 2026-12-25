@@ -8,10 +8,10 @@
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::inventory::EncumbranceTier::{self, *};
 use nethacked_data::{ItemKindId, MonsterSpeciesId};
+use nethacked_sim::attributes::Attr;
 use nethacked_sim::progress::{A_CON, A_DEX, A_STR, A_WIS};
-use nethacked_sim::world::StrExerciseOutcome;
 use nethacked_sim::{Buc, GameEvent, SimulationWorld};
-use nethacked_types::{Locale, PolymorphForm};
+use nethacked_types::Locale;
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 #[allow(dead_code)]
@@ -26,7 +26,7 @@ const CAP: u32 = 850;
 fn world() -> (SimulationWorld, ItemId) {
     let mut world = one_hero::new(2649);
     world.locale = Locale::En;
-    world.hero.polymorph = None;
+    world.hero.end_form();
     world.arena.items.clear();
     world.setworn(None, nethacked_sim::ALL_WORN);
     world.set_dressing(None);
@@ -80,10 +80,10 @@ fn after_one_rn2(world: &SimulationWorld) -> ChaCha8Rng {
     rng
 }
 
-fn exercise(world: &mut SimulationWorld) -> (StrExerciseOutcome, Vec<GameEvent>) {
+fn exercise(world: &mut SimulationWorld) -> Vec<GameEvent> {
     let mut events = Vec::new();
-    let outcome = world.exercise_str_abuse(&mut events);
-    (outcome, events)
+    world.exercise(Attr::Str, false, &mut events);
+    events
 }
 
 fn log(text: &str) -> GameEvent {
@@ -91,12 +91,9 @@ fn log(text: &str) -> GameEvent {
 }
 
 fn polymorph(world: &mut SimulationWorld) {
-    world.hero.polymorph = Some(PolymorphForm {
-        monster_id: usize::from(MonsterSpeciesId::GOBLIN.0),
-        hp: 10,
-        max_hp: 10,
-        duration: 100,
-    });
+    world
+        .hero
+        .set_form(usize::from(MonsterSpeciesId::GOBLIN.0), 10, 100);
 }
 
 /// One draw path: `AEXE(STR)` from `before` with a forced `roll`, unchanged
@@ -107,8 +104,7 @@ fn drawn_case(before: i8, roll: u32, after: i8) {
     world.rng = rng_with_first_rn2(roll);
     let expected_rng = after_one_rn2(&world);
     let attrs = (world.progress.attr_base, world.progress.attr_max);
-    let (outcome, events) = exercise(&mut world);
-    assert_eq!(outcome, StrExerciseOutcome::Drawn { roll });
+    let events = exercise(&mut world);
     assert_eq!(world.hero_exercise_counter(A_STR), after);
     assert_eq!(world.rng, expected_rng, "exactly one rn2(2)");
     assert_eq!(
@@ -128,8 +124,7 @@ fn saturated_case(aexe: i8) -> (SimulationWorld, Vec<GameEvent>) {
     world.progress.attr_exercise[A_STR] = aexe;
     set_load(&mut world, load, Burdened);
     let rng = world.rng.clone();
-    let (outcome, events) = exercise(&mut world);
-    assert_eq!(outcome, StrExerciseOutcome::Saturated);
+    let events = exercise(&mut world);
     assert_eq!(world.hero_exercise_counter(A_STR), aexe);
     assert_eq!(world.rng, rng, "no draw when saturated");
     (world, events)
@@ -148,15 +143,14 @@ fn f_he02_02_roll_one_decrements_aexe() {
 #[test]
 fn f_he02_03_polymorphed_no_draw_no_state_no_callback() {
     let (mut world, load) = world();
-    polymorph(&mut world);
     world.progress.attr_exercise[A_STR] = -3;
     // The tier changed since the last report: an unpolymorphed call would
     // report it; the polymorphed return precedes the callback.
     set_load(&mut world, load, Stressed);
+    polymorph(&mut world);
     let rng = world.rng.clone();
     let progress = world.progress.clone();
-    let (outcome, events) = exercise(&mut world);
-    assert_eq!(outcome, StrExerciseOutcome::Polymorphed);
+    let events = exercise(&mut world);
     assert_eq!(world.rng, rng, "no draw");
     assert_eq!(world.progress, progress, "no AEXE or last-reported change");
     assert_eq!(world.progress.last_reported_encumbrance, Unencumbered);
@@ -190,8 +184,7 @@ fn f_he02_06_negative_boundary() {
     assert_eq!(events.len(), 1);
     // Saturation holds on repeated calls from -50.
     let rng = sat.rng.clone();
-    let (outcome, events) = exercise(&mut sat);
-    assert_eq!(outcome, StrExerciseOutcome::Saturated);
+    let events = exercise(&mut sat);
     assert_eq!(sat.hero_exercise_counter(A_STR), -50);
     assert_eq!(sat.rng, rng);
     assert_eq!(events, vec![], "tier unchanged since the last report");
@@ -252,8 +245,7 @@ fn f_he02_07_message_iff_tier_changed_both_directions() {
     ];
     for (tier, text) in steps {
         set_load(&mut world, load, tier);
-        let (outcome, events) = exercise(&mut world);
-        assert!(matches!(outcome, StrExerciseOutcome::Drawn { .. }));
+        let events = exercise(&mut world);
         assert_eq!(
             events,
             text.map(log).into_iter().collect::<Vec<_>>(),
@@ -263,10 +255,10 @@ fn f_he02_07_message_iff_tier_changed_both_directions() {
     }
     // Overloaded -> Overtaxed after a report: silent; then Overtaxed -> Unencumbered.
     set_load(&mut world, load, Overtaxed);
-    assert_eq!(exercise(&mut world).1, vec![]);
+    assert_eq!(exercise(&mut world), vec![]);
     set_load(&mut world, load, Unencumbered);
     assert_eq!(
-        exercise(&mut world).1,
+        exercise(&mut world),
         vec![log("Your movements are now unencumbered.")]
     );
 }
@@ -295,7 +287,7 @@ fn f_he02_09_save_load_persists_aexe_and_last_reported_tier() {
 
     // A reloaded unchanged tier reports nothing.
     let mut reloaded = loaded;
-    assert_eq!(exercise(&mut reloaded).1, vec![]);
+    assert_eq!(exercise(&mut reloaded), vec![]);
 
     // Old saves (fields absent) load as AEXE 0 and unencumbered.
     let mut value: serde_json::Value = serde_json::from_str(&json).unwrap();
@@ -313,7 +305,7 @@ fn f_he02_09_save_load_persists_aexe_and_last_reported_tier() {
     // Known-mismatch pin: pins the sim's stripped-key load (oldcap 0); C
     // re-syncs on restore (allmain.c:91); a sync child changes this assertion.
     assert_eq!(
-        exercise(&mut old).1,
+        exercise(&mut old),
         vec![log("You rebalance your load.  Movement is difficult.")]
     );
 }
@@ -325,14 +317,14 @@ fn f_he02_10_seam_emits_no_exercise_message() {
             let (mut world, _) = world();
             world.progress.attr_exercise[A_STR] = aexe;
             world.rng = rng_with_first_rn2(roll);
-            let (_, events) = exercise(&mut world);
+            let events = exercise(&mut world);
             assert_eq!(events, vec![], "AEXE {aexe} roll {roll}");
             assert!(!events.contains(&log("You feel weaker!")));
         }
     }
     let (mut world, load) = world();
     set_load(&mut world, load, Burdened);
-    let (_, events) = exercise(&mut world);
+    let events = exercise(&mut world);
     assert!(!events.contains(&log("You feel weaker!")));
     assert_eq!(events.len(), 1, "only the encumbrance report");
 }

@@ -3,6 +3,7 @@
 //! type the hero does not know, and what they teach.
 
 use nethacked_arena::{ItemId, ItemLocation};
+use nethacked_core::Reply;
 use nethacked_data::{ItemKindId as K, Prop};
 use nethacked_sim::{ActionAst, Attr, Buc, Coord, Direction, SimulationWorld, WornMask};
 
@@ -39,7 +40,7 @@ fn gone(w: &SimulationWorld, id: ItemId) -> bool {
 
 #[test]
 fn a_scroll_without_an_effect_only_disappears() {
-    for kind in [K::SCR_LIGHT, K::SCR_FOOD_DETECTION] {
+    for kind in [K::SCR_AMNESIA, K::SCR_FOOD_DETECTION] {
         let mut w = hero();
         let scroll = carry(&mut w, kind, Buc::Uncursed);
         assert_eq!(read(&mut w, scroll), [DISAPPEARS], "{kind:?}");
@@ -57,7 +58,7 @@ fn a_blank_scroll_is_seen_to_be_blank() {
     let scroll = carry(&mut w, K::SCR_BLANK_PAPER, Buc::Uncursed);
     assert_eq!(read(&mut w, scroll), ["This scroll seems to be blank."]);
     assert!(!gone(&w, scroll) && w.oc_name_known(K::SCR_BLANK_PAPER));
-    assert!(w.conducts.illiterate, "nothing was read");
+    assert!(w.conducts.illiterate(), "nothing was read");
 
     let mut w = hero();
     let scroll = carry(&mut w, K::SCR_BLANK_PAPER, Buc::Uncursed);
@@ -92,7 +93,12 @@ fn a_potion_without_an_effect_says_what_c_says_of_nothing() {
         (K::POT_BLINDNESS, un, nothing, false),
         (K::POT_CONFUSION, un, nothing, false),
         (K::POT_HALLUCINATION, un, nothing, false),
-        (K::POT_INVISIBILITY, un, nothing, false),
+        (
+            K::POT_INVISIBILITY,
+            un,
+            "Gee!  All of a sudden, you can't see yourself.",
+            true,
+        ),
         (K::POT_MONSTER_DETECTION, un, lacking, false),
         (K::POT_OBJECT_DETECTION, un, lacking, false),
         (K::POT_SLEEPING, un, "You yawn.", true),
@@ -178,7 +184,7 @@ fn a_blind_hero_cannot_read_what_she_never_saw() {
         assert_eq!(read(&mut w, scroll), [refusal], "{kind:?}");
         assert!(!gone(&w, scroll) && w.scheduler.turn == turn);
         assert!(!w.oc_name_known(kind) && !w.oc_encountered(kind));
-        assert!(w.conducts.illiterate);
+        assert!(w.conducts.illiterate());
     }
     // even a book she has seen
     let mut w = hero();
@@ -186,7 +192,7 @@ fn a_blind_hero_cannot_read_what_she_never_saw() {
     w.hero.afflictions.transient.blinded = 50;
     let refusal = "Being blind, you cannot read the mystic runes.";
     assert_eq!(read(&mut w, book), [refusal]);
-    assert!(w.known_spells.is_empty());
+    assert!(w.spells.spl_book.is_empty());
 }
 
 #[test]
@@ -462,12 +468,13 @@ fn an_overcharged_wand_explodes_by_its_look() {
 #[test]
 fn studying_a_spellbook_discovers_it() {
     let mut w = hero();
+    w.moveloop.debug_mongen = true; // nobody comes to stop her
     let begin = "You begin to memorize the runes.";
     // a blessed book is never too hard (hard_book_tests.rs)
     let book = carry(&mut w, K::SPE_FORCE_BOLT, Buc::Blessed);
     let lines = read(&mut w, book);
     assert_eq!(lines, [begin, "You learn the \"force bolt\" spell."]);
-    assert!(w.oc_name_known(K::SPE_FORCE_BOLT) && w.known_spells.len() == 1);
+    assert!(w.oc_name_known(K::SPE_FORCE_BOLT) && w.spells.spl_book.len() == 1);
     assert_eq!(w.doname(book), "a spellbook of force bolt");
 
     let healing = carry(&mut w, K::SPE_HEALING, Buc::Blessed);
@@ -477,14 +484,14 @@ fn studying_a_spellbook_discovers_it() {
     assert!(w.oc_name_known(K::SPE_HEALING));
 
     // she knows it, and is told so; the type is known now
-    let lines = read(&mut w, book);
     let known = "You know \"force bolt\" quite well already.";
     let keener = "Your knowledge of \"force bolt\" is keener.";
-    assert_eq!(lines, [known, begin, keener]);
-    w.known_spells[0].1 = 0; // long forgotten
+    assert_eq!(read(&mut w, book), [known]);
+    assert_eq!(act(&mut w, ActionAst::Answer(Reply::Yes)), [begin, keener]);
+    w.spells.spl_book[0].sp_know = 0; // long forgotten
     let restored = "Your knowledge of \"force bolt\" is restored.";
     assert_eq!(read(&mut w, book), [begin, restored]);
-    assert!(w.known_spells[0].1 > 0);
+    assert!(w.spells.spl_book[0].sp_know > 0);
 }
 
 #[test]
@@ -509,6 +516,6 @@ fn a_blank_spellbook_teaches_no_spell() {
     let mut w = hero();
     let book = carry(&mut w, K::SPE_BLANK_PAPER, Buc::Uncursed);
     assert_eq!(read(&mut w, book), ["This spellbook is all blank."]);
-    assert!(w.known_spells.is_empty() && w.oc_name_known(K::SPE_BLANK_PAPER));
-    assert!(w.conducts.illiterate);
+    assert!(w.spells.spl_book.is_empty() && w.oc_name_known(K::SPE_BLANK_PAPER));
+    assert!(w.conducts.illiterate());
 }

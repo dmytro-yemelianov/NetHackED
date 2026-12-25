@@ -281,8 +281,8 @@ fn text_actions() {
         )
         .unwrap(),
         ActionAst::Dip {
-            item_index: 2,
-            into_water: None
+            item_index: Some(2),
+            potion: None
         }
     ));
 }

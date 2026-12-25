@@ -1,0 +1,2 @@
+--@include mgroom
+-- were-turn-jackal: a lycanthrope at night turns (werejackal) (you_were)

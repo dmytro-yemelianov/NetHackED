@@ -1,0 +1,16 @@
+; potion-hit-far-healing: healing thrown at distance 4: no vapour
+@turns
+@magic
+@want crash|shatter|evaporat|Crash|fall|miss
+@runs 2
+yn-default n
+setup
+identify
+probe
+log on
+key t
+yn a
+yn l
+repeat 2 key s
+log off
+probe

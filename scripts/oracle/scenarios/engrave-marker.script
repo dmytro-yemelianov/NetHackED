@@ -1,0 +1,14 @@
+; engrave-marker: a magic marker writes
+@turns
+@magic
+@want write
+yn-default n
+setup
+probe
+log on
+key E
+yn a
+line Elbereth
+repeat 20 key s
+log off
+probe

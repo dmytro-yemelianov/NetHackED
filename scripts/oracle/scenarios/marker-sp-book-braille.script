@@ -1,0 +1,19 @@
+; marker-sp-book-braille: writing "light" (dowrite)
+@turns
+@magic
+@want braille
+@role Wizard
+yn-default n
+setup
+identify
+key #
+ext wizintrinsic
+pickrow blinded
+probe
+log on
+key a
+yn a
+yn b
+key s
+log off
+probe

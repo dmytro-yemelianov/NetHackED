@@ -1,0 +1,17 @@
+; spell-backfire: a forgotten spell backfires: confusion and stun by rn2(10) (spell_backfire)
+@turns
+@magic
+@want nightmarish images
+@role Wizard
+@runs 12
+yn-default n
+setup
+set forget 1
+set spell force_bolt 0
+probe
+log on
+key Z
+pick a
+repeat 2 key s
+log off
+probe

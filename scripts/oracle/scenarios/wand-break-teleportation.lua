@@ -1,0 +1,8 @@
+--@include mgroom
+-- wand-break-teleportation: breaking a wand of teleportation (do_break_wand)
+u.giveobj(obj.new("uncursed wand of teleportation"));
+des.monster({ id = "hill giant", x = 11, y = 5, asleep = 1, peaceful = 0 });
+des.monster({ id = "kobold", x = 10, y = 4, asleep = 1, peaceful = 0 });
+des.object({ id = "dagger", x = 9, y = 5 });
+des.object({ id = "food ration", x = 10, y = 6 });
+des.object({ id = "rock", x = 10, y = 6 });
