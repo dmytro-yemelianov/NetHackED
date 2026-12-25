@@ -172,7 +172,7 @@ impl KickLine {
     fn uk(self) -> &'static str {
         use KickLine as L;
         match self {
-            L::EmptySpace => "Ви копаєте порожнечу.",
+            L::EmptySpace => "Ви б'єте ногою в порожнечу.",
             L::DumbMove => "Дурна витівка! Ви потягнули м'яз.",
             L::Ouch => "Ой! Боляче!",
             L::DrawbridgeUnaffected => "Звідному мосту байдуже.",
