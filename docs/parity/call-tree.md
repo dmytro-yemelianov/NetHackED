@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1778 | 450 | 14,329 | 93 | 532 |
+| done | 2228 | 1778 | 450 | 14,329 | 93 | 531 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 606 | 384 | 15,720 | 170 | 195 |
+| M7 | 990 | 606 | 384 | 15,720 | 170 | 193 |
 | M8 | 262 | 48 | 214 | 9,747 | 20 | 35 |
 | ui | 1185 | 192 | 993 | 28,898 | 16 | 85 |
-| **all** | 5075 | 3012 | 2063 | 69,331 | 300 | 934 |
+| **all** | 5075 | 3012 | 2063 | 69,331 | 300 | 931 |
 
 ## The plan's tree (M7b)
 
@@ -616,7 +616,6 @@ Silent calls are in italics.
 | mkobj.c `peek_at_iced_corpse_age` | `doname` |
 | mkobj.c `remove_object` | *`extract_nobj`* |
 | mkobj.c `replace_object` | *`extract_nobj`* |
-| mkobj.c `set_corpsenm` | *`stop_timer`* |
 | mkobj.c `shrink_glob` | *`get_obj_location`*, *`simpleonames`* |
 | mkobj.c `splitobj` | *`free_omid`*, `copy_oextra` |
 | mkobj.c `start_glob_timeout` | *`simpleonames`* |
@@ -880,11 +879,9 @@ Silent calls are in italics.
 | teleport.c `tele_trap` | *`isok`* |
 | teleport.c `teleds` | `hideunder` |
 | teleport.c `teleok` | *`t_at`* |
-| timeout.c `attach_egg_hatch_timeout` | *`stop_timer`* |
 | timeout.c `attach_fig_transform_timeout` | *`stop_timer`* |
 | timeout.c `cleanup_burn` | `xname` |
 | timeout.c `end_burn` | `xname` |
-| timeout.c `kill_egg` | *`stop_timer`* |
 | timeout.c `learn_egg_type` | *`little_to_big`* |
 | timeout.c `levitation_dialogue` | *`is_pool_or_lava`*, *`on_level`* |
 | timeout.c `nh_timeout` | *`carrying`*, *`find_delayed_killer`*, `useup` |

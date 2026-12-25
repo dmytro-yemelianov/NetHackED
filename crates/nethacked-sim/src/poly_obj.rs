@@ -1,5 +1,6 @@
 //! An object that becomes another (C zap.c `poly_obj`).
 
+use crate::object_timers::{ObjectTimerKind, ObjectTimerTarget};
 use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_data::{ItemKindId as K, Material, MonsterSpeciesId as M, WornMask};
 use nethacked_dungeon::room::rtype::SHOPBASE;
@@ -209,7 +210,8 @@ impl SimulationWorld {
     /// C `kill_egg(egg)`: it does not hatch.
     // C: timeout.c kill_egg
     pub(crate) fn kill_egg(&mut self, egg: ItemId) {
-        self.arena.items[egg].obj.hatch_at = 0;
+        let body = ObjectTimerTarget::Active(egg);
+        self.stop_object_timer(body, ObjectTimerKind::HatchEgg);
     }
 
     /// Turns crocodile corpses into shoes.

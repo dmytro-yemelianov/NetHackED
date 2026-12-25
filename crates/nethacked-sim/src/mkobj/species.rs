@@ -267,11 +267,12 @@ impl SimulationWorld {
     /// timer of a corpse, an egg or a carried figurine.
     // C: mkobj.c set_corpsenm
     pub(crate) fn set_corpsenm(&mut self, id: ItemId, m: Option<Mndx>, place: Birthplace) {
-        self.cancel_object_timers(ObjectTimerTarget::Active(id));
+        let body = ObjectTimerTarget::Active(id);
+        // an egg keeps the time it had left
+        let when = self.stop_object_timer(body, ObjectTimerKind::HatchEgg);
+        let when = when.unwrap_or(0);
+        self.cancel_object_timers(body);
         let otyp = self.otyp(id);
-        // an egg keeps the time it had left (stop_timer)
-        let hatch_at = std::mem::take(&mut self.arena.items[id].obj.hatch_at);
-        let when = hatch_at.saturating_sub(self.scheduler.turn);
         let cnutrit = |w: &Self, m: Option<Mndx>| m.map(|m| w.ruleset.monsters[m].corpse_nutrition);
         let old = cnutrit(self, self.corpsenm(id));
         let new = cnutrit(self, m);
@@ -351,14 +352,16 @@ impl SimulationWorld {
     /// turns, drawn when that is 0. It may never hatch.
     // C: timeout.c attach_egg_hatch_timeout
     pub(crate) fn attach_egg_hatch_timeout(&mut self, egg: ItemId, when: u64) {
+        let body = ObjectTimerTarget::Active(egg);
+        self.stop_object_timer(body, ObjectTimerKind::HatchEgg);
         let first = MAX_EGG_HATCH_TIME - 50 + 1;
         let drawn = (when == 0)
             .then(|| (first..=MAX_EGG_HATCH_TIME).find(|&i| self.rnd(i) > 150))
             .flatten();
         let when = drawn.map_or(when, u64::from);
-        // not modelled: what the HATCH_EGG timer does at its end (M7, with the monster it hatches)
         if when != 0 {
-            self.arena.items[egg].obj.hatch_at = self.scheduler.turn + when;
+            self.start_object_timer(body, ObjectTimerKind::HatchEgg, when)
+                .expect("an egg's deadline fits the world clock");
         }
     }
 

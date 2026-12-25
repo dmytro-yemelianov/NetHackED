@@ -139,14 +139,17 @@ fn an_egg_given_a_species_twice_draws_its_hatching_once() {
     let due = w.scheduler.turn + 152;
     w.attach_tape(vec![hatch(151, 7), hatch(152, 151)]);
     w.set_corpsenm(egg, Some(chick), place);
-    assert_eq!((w.tape_left(), w.arena.items[egg].obj.hatch_at), (0, due));
+    assert_eq!((w.tape_left(), hatch_at(&w, egg)), (0, due));
     // no draw is left on the tape: another would panic
     w.set_corpsenm(egg, Some(dragon), place);
-    assert_eq!(w.arena.items[egg].obj.hatch_at, due);
+    assert_eq!(hatch_at(&w, egg), due);
     assert_eq!(w.corpsenm(egg), Some(dragon));
     w.set_corpsenm(egg, None, place);
-    assert_eq!(
-        w.arena.items[egg].obj.hatch_at, 0,
-        "an egg of nothing never hatches"
-    );
+    assert_eq!(hatch_at(&w, egg), 0, "an egg of nothing never hatches");
+}
+
+/// The turn the egg's `HATCH_EGG` timer runs out, 0 without one.
+fn hatch_at(w: &SimulationWorld, egg: ItemId) -> u64 {
+    let egg = crate::object_timers::ObjectTimerTarget::Active(egg);
+    w.peek_timer(crate::object_timers::ObjectTimerKind::HatchEgg, egg)
 }

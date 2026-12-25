@@ -69,7 +69,7 @@ pub(super) fn apply_wtail(w: &mut SimulationWorld, id: ActorId, f: &Fields) {
     w.worms.growtime[n] = t.get("grow").and_then(Value::as_i64).unwrap_or(0);
 }
 
-/// C timeout.h `HATCH_EGG`: the time of an egg is its own field.
+/// C timeout.h `HATCH_EGG`.
 pub(super) const HATCH_EGG: i64 = 5;
 /// C timeout.h `BURN_OBJECT`: the engine runs one a trace gives it, and begins
 /// none itself.
@@ -83,6 +83,7 @@ pub(super) fn kind_of_function(function: i64) -> Option<ObjectTimerKind> {
         2 => Some(ObjectTimerKind::ReviveMonster),
         3 => Some(ObjectTimerKind::ZombifyMon),
         BURN_OBJECT => Some(ObjectTimerKind::BurnObject),
+        HATCH_EGG => Some(ObjectTimerKind::HatchEgg),
         8 => Some(ObjectTimerKind::MeltIceAway),
         _ => None,
     }
@@ -114,7 +115,6 @@ pub(super) fn start_timers(
         let (f, turn) = (t[0].as_i64().unwrap_or(0), t[1].as_u64());
         match kind_of_function(f) {
             Some(kind) => drop(w.start_object_timer_at(ObjectTimerTarget::Active(id), kind, turn)),
-            None if f == HATCH_EGG => w.arena.items[id].obj.hatch_at = turn.unwrap_or(0),
             None => drop(skipped.insert(format!("obj.timers (function {f})"))),
         }
     }
@@ -126,8 +126,6 @@ pub(super) fn timers_json(w: &SimulationWorld, id: ItemId) -> Option<Value> {
         .filter(|t| t.target == ObjectTimerTarget::Active(id))
         .map(|t| (function_of_kind(t.kind), t.due))
         .collect();
-    let hatch_at = w.arena.items[id].obj.hatch_at;
-    list.extend((hatch_at != 0).then_some((HATCH_EGG, hatch_at)));
     list.sort();
     (!list.is_empty()).then(|| {
         list.iter()

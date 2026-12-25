@@ -10,7 +10,7 @@ use nethacked_types::ItemClass;
 
 use crate::events::GameEvent;
 use crate::mkobj::kinds::{is_pudding, oc_merge};
-use crate::object_timers::ObjectTimerTarget;
+use crate::object_timers::{ObjectTimerKind, ObjectTimerTarget};
 use crate::world::{say, SimulationWorld};
 
 /// C `strcmp(safe_oname(a), safe_oname(b))`'s rule: two names must agree, a
@@ -122,7 +122,11 @@ impl SimulationWorld {
         }
         // hatching eggs don't merge, but for the halves of the last split (C
         // splitting_obj_exception); ditto for revivable corpses, split or not
-        if (otyp == Some(K::EGG) && !split && (a.obj.hatch_at != 0 || b.obj.hatch_at != 0))
+        let hatching = |id| {
+            let egg = ObjectTimerTarget::Active(id);
+            self.peek_timer(ObjectTimerKind::HatchEgg, egg) != 0
+        };
+        if (otyp == Some(K::EGG) && !split && (hatching(otmp) || hatching(obj)))
             || (otyp == Some(K::CORPSE) && species.is_some_and(|m| self.is_reviver(m)))
         {
             return false;
