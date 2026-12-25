@@ -5,6 +5,7 @@
 
 use nethacked_arena::ActorId;
 use nethacked_core::HungerState;
+use nethacked_data::role_tables::race_stats;
 use nethacked_i18n::grammar::s_suffix;
 use nethacked_i18n::monnam::{
     x_monnam, Article, SUPPRESS_HALLUCINATION, SUPPRESS_INVISIBLE, SUPPRESS_IT, SUPPRESS_NAME,
@@ -45,6 +46,14 @@ pub enum NoMoveMsg {
     ExplosionAwakens,
     /// pray.c dopray: "You finish your prayer."
     FinishPrayer,
+    /// eat.c cpostfx's `ge.eatmbuf`, the end of mimicking: "You now prefer
+    /// mimicking %s again." with the form's name, or the race's when `form`
+    /// is none; `orange` when she hallucinated, so mimics an orange and not
+    /// a pile of gold.
+    PreferMimic {
+        form: Option<nethacked_data::MonsterSpeciesId>,
+        orange: bool,
+    },
 }
 
 /// What C's one `ga.afternmv` runs when the helplessness ends, beside the
@@ -69,6 +78,8 @@ impl NoMoveMsg {
             NoMoveMsg::Survived => Messages::survived_attempt(locale),
             NoMoveMsg::RegainConsciousness => Messages::regain_consciousness(locale),
             NoMoveMsg::Silent | NoMoveMsg::FinishTakingOff => "",
+            // built from its name by `mimic_line`
+            NoMoveMsg::PreferMimic { .. } => "",
             NoMoveMsg::FinishDressing => Messages::finish_dressing(locale),
             NoMoveMsg::CombatAwakens => Messages::combat_awakens(locale),
             NoMoveMsg::Aggravated => Messages::aggravated_jolted(locale),
@@ -325,7 +336,8 @@ impl SimulationWorld {
             return;
         }
         let wake = self.wake_line();
-        let wake = self.finish_taking_off_line().unwrap_or_else(|| wake.into());
+        let built = self.finish_taking_off_line().or_else(|| self.mimic_line());
+        let wake = built.unwrap_or_else(|| wake.into());
         let helpless = &mut self.hero.afflictions.transient.helpless;
         *helpless -= 1;
         let left = *helpless;
@@ -382,6 +394,19 @@ impl SimulationWorld {
         self.hear_again(events);
         self.uhs = self.uhs.max(HungerState::Fainting); // C counts the other way
         self.stop_occupation(events);
+    }
+
+    /// The line of a [`NoMoveMsg::PreferMimic`].
+    // C: eat.c cpostfx
+    fn mimic_line(&self) -> Option<String> {
+        let Some(NoMoveMsg::PreferMimic { form, orange }) = self.moveloop.nomovemsg else {
+            return None;
+        };
+        let name = match form.and_then(|id| self.ruleset.monster_by_id(id)) {
+            Some(def) => def.name.clone(),
+            None => race_stats(self.hero_race).noun.to_string(),
+        };
+        Some(Messages::prefer_mimicking(&name, orange, self.locale))
     }
 
     pub(crate) fn polymorph_name(&self) -> Option<String> {

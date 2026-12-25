@@ -34,6 +34,8 @@ pub struct Victual {
     pub nmod: i32,
     /// C `eating`.
     pub eating: bool,
+    /// C `canchoke`: she was satiated when she began.
+    pub canchoke: bool,
     /// C `doreset`: the next bite stops the meal.
     pub doreset: bool,
     /// C `fullwarn`.

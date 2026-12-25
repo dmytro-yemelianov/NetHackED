@@ -66,6 +66,8 @@ pub struct MoveLoop {
     pub debug_hunger: bool,
     /// C `go.occupation` and its `occtxt`.
     pub occupation: Option<crate::occupation::Occupation>,
+    /// What light and warning keep.
+    pub glow: crate::glow::Glow,
     /// C `svc.context.victual`: the meal under way or left off.
     pub victual: crate::eat::Victual,
     /// C `svc.context.tin`: the tin being opened.

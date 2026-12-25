@@ -4,7 +4,7 @@
 //! The record already has `movement`, `tameness`, `is_peaceful`, `is_fleeing`,
 //! `is_cancelled`, `mspec_used`, `malign` and `sex`: they are not copied here.
 //! Left out on purpose: `mleashed` (M7), `mburied` (`bury_monst`, which C never calls),
-//! `mtemplit` and `mspare1` (not needed); `mnum` is the species.
+//! `mspare1` (not needed); `mnum` is the species.
 //! A default `MonState` is not written to a save. The birth number of a new
 //! monster is one more than the highest of the level ([`spawn_newest`]), so
 //! no counter is saved.
@@ -172,6 +172,8 @@ pub struct MonState {
     pub iswiz: bool,
     /// C `meverseen`.
     pub meverseen: bool,
+    /// C `mtemplit`: seen by a flash, only during `bhit`.
+    pub mtemplit: bool,
     /// C `mspotted`.
     pub mspotted: bool,
     /// C `mwandexp`.
@@ -275,6 +277,7 @@ const BLANK: MonState = MonState {
     eshk: None,
     epri: None,
     egd: None,
+    mtemplit: false,
 };
 
 impl Default for MonState {
