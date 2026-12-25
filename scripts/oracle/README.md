@@ -373,3 +373,16 @@ cards the scenarios reach. A local tool, not a CI step; macOS, needs Xcode's `ll
   `docs/superpowers/plans/2026-12-22-m6a-terrain.md` (read with `scripts/plan/engine_map.py`), their
   ranges those of `data/nethack-5.0/logic-index.json`. The counters are of the patched copy;
   `coverage.py` maps each line to the real tree `NetHack-5.0.0` by a diff of the two files.
+
+## The character and the hero's state (M7b)
+
+`@role`, `@race`, `@gender`, `@align` take any value C's options take. `random`
+leaves the part to C's `role_init`. `ask` leaves the option out, and the driver
+then calls C's own choice (`genl_player_setup`), which the shim alone never
+does: answer "Shall I pick ...?" with `yn` and the menus with `pick`, `pick?`
+or `pickrow`. With `random` or `ask` the header names the character C gave her
+(the driver's `=== chosen` line). Use `@log start` for these.
+
+More `set` items: `set hunger N`, `set fuel LETTER N` (a lamp's or candle's
+light left), `set rot LETTER N` (a corpse N turns old), `set artifact LETTER
+NAME_WITH_UNDERSCORES`, `set genocided KIND_WITH_UNDERSCORES`.
