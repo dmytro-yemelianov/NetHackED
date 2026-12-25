@@ -138,4 +138,17 @@ impl Messages {
             Locale::Uk => "Ви самі заважаєте!",
         }
     }
+
+    /// The `F` prefix before a direction that is no step; `vertical` is up or
+    /// down. C: cmd.c rhack.
+    pub fn fight_prefix_needs_move(vertical: bool, locale: Locale) -> &'static str {
+        match (locale, vertical) {
+            (Locale::En, false) => "The 'F' prefix should be followed by a movement command.",
+            (Locale::En, true) => {
+                "The 'F' prefix should be followed by a movement command other than up or down."
+            }
+            (Locale::Uk, false) => "Після префікса 'F' має йти команда руху.",
+            (Locale::Uk, true) => "Після префікса 'F' має йти команда руху, але не вгору чи вниз.",
+        }
+    }
 }

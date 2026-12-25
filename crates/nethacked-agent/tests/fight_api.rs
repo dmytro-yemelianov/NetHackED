@@ -36,3 +36,30 @@ fn it_asks_the_way_and_strikes_without_a_step() {
     assert_eq!(at(&s), here);
     assert!(s.world().scheduler.turn > turn);
 }
+
+/// A direction that is no step is refused in C's words (cmd.c rhack); the kick
+/// says nothing (dokick.c dokick).
+#[test]
+fn f_without_a_step_says_why() {
+    use Direction::{Down, None as Here, Up};
+    let still = [
+        "The 'F' prefix should be followed by a movement command.",
+        "Після префікса 'F' має йти команда руху.",
+    ];
+    let vertical = [
+        "The 'F' prefix should be followed by a movement command other than up or down.",
+        "Після префікса 'F' має йти команда руху, але не вгору чи вниз.",
+    ];
+    for (i, locale) in [Locale::En, Locale::Uk].into_iter().enumerate() {
+        let mut s = AgentSession::new(5).unwrap();
+        s.set_locale(locale).unwrap();
+        let mut said = |command, dir| match s.command(command, &[Answer::Direction(dir)]) {
+            Reply::Refused { message } => message,
+            other => panic!("{other:?}"),
+        };
+        for (dir, text) in [(Here, still[i]), (Up, vertical[i]), (Down, vertical[i])] {
+            assert_eq!(said(Command::Fight, dir), text);
+        }
+        assert_eq!(said(Command::Kick, Here), "");
+    }
+}
