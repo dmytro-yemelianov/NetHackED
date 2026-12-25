@@ -120,6 +120,29 @@ fn middle((c, part): (Coord, u8)) -> Option<Pos> {
     (x < COLNO && y < ROWNO).then(|| Pos::new(x as u16, y as u16))
 }
 
+/// The hero at `at` is hurt by what is told last, or by nothing drawn. What hurts twice is
+/// felt once.
+fn hurt(out: &mut Vec<Effect>, at: Pos) {
+    let felt = Effect::Strike { at, lethal: false };
+    // A ray is as many beams as she saw parts of it: the first to pass her is the one.
+    let beam = |e: &Effect| matches!(e, Effect::Beam { .. });
+    let ray = out.iter().rposition(|e| !beam(e)).map_or(0, |i| i + 1);
+    let passes = |e: &Effect| e.squares().contains(&at);
+    if let Some(n) = out[ray..].iter().position(passes) {
+        return out.insert(ray + n + 1, felt);
+    }
+    if matches!(out[..ray].last(), Some(Effect::Strike { at: last, .. }) if *last == at) {
+        return;
+    }
+    // C shows a missile no nearer than next to whom it hits.
+    if let Some(Effect::Flight { path, .. }) = out.last_mut() {
+        if path.last().is_some_and(|p| *p != at && p.touches(at)) {
+            path.push(at);
+        }
+    }
+    out.push(felt);
+}
+
 /// The effects of a step's events, in order.
 pub(crate) fn effects_of(events: &[GameEvent], sight: &Sight) -> Vec<Effect> {
     let mut out = Vec::new();
@@ -151,6 +174,7 @@ pub(crate) fn effects_of(events: &[GameEvent], sight: &Sight) -> Vec<Effect> {
                     lethal: *lethal,
                 });
             }
+            GameEvent::HeroHurt => hurt(&mut out, pos(sight.hero.1)),
             GameEvent::BlowWide { attacker, at } => out.extend(sight.lunge(*attacker, Some(*at))),
             GameEvent::AttackMissed { attacker, target } => {
                 out.extend(sight.lunge(*attacker, sight.place(*target)));

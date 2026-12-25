@@ -57,6 +57,9 @@ impl SimulationWorld {
             }
             // u.mh or u.uhp; damage_hero's core rehumanizes a polyform that
             // dies; not modelled: rehumanize()'s own deaths (Unchanging, M7)
+            if damu > 0 {
+                events.push(GameEvent::HeroHurt);
+            }
             dead = self.damage_hero(damu, events);
         }
         // You resisted the damage, lets not keep that to ourselves
