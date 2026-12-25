@@ -94,3 +94,19 @@ fn a_capital_is_an_unseen_accelerator_but_not_of_roles() {
     keys(&mut wizard, "\n");
     assert_eq!(wizard.choice.config().unwrap().gender, Gender::Female);
 }
+
+/// Each row of the filter's menu is the word C gives `setrolefilter`, and each word names it.
+// C: role.c reset_role_filtering
+#[test]
+fn every_row_of_the_filter_is_filtered_out() {
+    let mut c = chooser("Ann");
+    keys(&mut c, "n~.\n");
+    let f = &c.choice.picks.filter;
+    let counts = (
+        f.roles.len(),
+        f.races.len(),
+        f.genders.len(),
+        f.aligns.len(),
+    );
+    assert_eq!(counts, (13, 5, 2, 3));
+}

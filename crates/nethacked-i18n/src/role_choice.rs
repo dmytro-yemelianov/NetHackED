@@ -1,5 +1,5 @@
 //! The words of the choice of a character: C role.c `build_plselection_prompt`,
-//! `genl_player_setup`, `role_menu_extra`, `plsel_startmenu` and `role_selection_prolog`.
+//! `genl_player_setup`, `role_menu_extra`, and `plsel_startmenu`.
 
 use nethacked_data::choice::Pick;
 use nethacked_data::choice_ok::{align_adj, gender_adj, stats_of, Parts};
@@ -350,62 +350,5 @@ impl Messages {
                 "Ні; обрати роль знову",
             ],
         }
-    }
-
-    /// The five lines of what is chosen so far; `now` is chosen next, and a role or a race that
-    /// leaves no choice shows what it forces.
-    // C: role.c role_selection_prolog
-    pub fn role_selection_prolog(
-        name: &str,
-        picks: (Pick<RoleId>, Pick<RaceId>, Pick<Gender>, Pick<Alignment>),
-        now: Option<Facet>,
-        locale: Locale,
-    ) -> [String; 5] {
-        let (role, race, gend, align) = picks;
-        let words = match locale {
-            Locale::En => [" choosing now", " not yet specified", " random"],
-            Locale::Uk => [" обирається", " ще не вказано", " навмання"],
-        };
-        let state = |facet, open: Pick<String>| match open {
-            _ if now == Some(facet) => words[0].to_string(),
-            Pick::None => words[1].to_string(),
-            Pick::Random => words[2].to_string(),
-            Pick::Is(word) => word,
-        };
-        let labels = match locale {
-            Locale::En => ["name:", "role:", "race:", "gender:", "alignment:"],
-            Locale::Uk => ["ім'я:", "роль:", "раса:", "стать:", "світогляд:"],
-        };
-        // a random gender leaves both names of the role, as an open one does
-        let of = if gend.is().is_some() {
-            gend
-        } else {
-            Pick::None
-        };
-        let role = as_word(role, |r| Messages::role_name(r, of, locale));
-        let race = as_word(race, |r| race_word(r, locale).into());
-        let gend = as_word(gend, |g| gender_word(g, locale).into());
-        let align = as_word(align, |a| align_word(a, locale).into());
-        let name = if name.is_empty() { words[1] } else { name };
-        let texts = [
-            name.to_string(),
-            state(Facet::Role, role),
-            state(Facet::Race, race),
-            state(Facet::Gender, gend),
-            state(Facet::Alignment, align),
-        ];
-        let mut lines = labels.into_iter().zip(texts);
-        std::array::from_fn(|_| {
-            let (label, text) = lines.next().expect("five of each");
-            format!("{label:>12} {text}")
-        })
-    }
-}
-
-fn as_word<T>(pick: Pick<T>, word: impl Fn(T) -> String) -> Pick<String> {
-    match pick {
-        Pick::None => Pick::None,
-        Pick::Random => Pick::Random,
-        Pick::Is(x) => Pick::Is(word(x)),
     }
 }

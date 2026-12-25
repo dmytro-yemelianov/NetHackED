@@ -13,14 +13,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | done | 2228 | 1799 | 429 | 13,284 | 85 | 521 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 821 | 169 | 6,529 | 102 | 230 |
+| M7 | 990 | 821 | 169 | 6,529 | 102 | 229 |
 | M8 | 262 | 55 | 207 | 9,129 | 19 | 42 |
 | ui | 1185 | 195 | 990 | 28,823 | 17 | 85 |
-| **all** | 5075 | 3258 | 1817 | 58,402 | 224 | 965 |
+| **all** | 5075 | 3258 | 1817 | 58,402 | 224 | 964 |
 
 ## The plan's tree (M7b)
 
-267 functions on the cards' **Ports** lines, 249 ported; 73 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 23 unported functions they reach (1,090 C lines), 0 of them without an owner.
+267 functions on the cards' **Ports** lines, 249 ported; 72 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 23 unported functions they reach (1,090 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -195,12 +195,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### R1
 
-48 ports, 44 ported, 5 missing calls, 1 unported functions reached.
+48 ports, 44 ported, 4 missing calls, 1 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | role.c `genl_player_setup` | *`plnamesuffix`* |
-| role.c `reset_role_filtering` | *`setrolefilter`* |
 | role.c `role_init` | *`plnamesuffix`*, *`str2role`* |
 | role.c `role_menu_extra` | *`gotrolefilter`* |
 
@@ -771,7 +770,6 @@ Silent calls are in italics.
 | restore.c `restmon` | *`new_mgivenname`*, *`newedog`*, *`newegd`*, *`newemin`*, *`newepri`*, *`neweshk`* |
 | restore.c `restmonchn` | `next_ident`, `propagate` |
 | role.c `genl_player_setup` | *`plnamesuffix`* |
-| role.c `reset_role_filtering` | *`setrolefilter`* |
 | role.c `role_init` | *`plnamesuffix`*, *`str2role`* |
 | role.c `role_menu_extra` | *`gotrolefilter`* |
 | save.c `dosave0` | *`ledger_no`*, *`maxledgerno`*, `done_object_cleanup`, `done`, `set_ustuck`, `vision_recalc` |
