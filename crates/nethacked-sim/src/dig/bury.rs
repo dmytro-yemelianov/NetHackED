@@ -131,7 +131,9 @@ impl SimulationWorld {
         if self.worn.uchain == Some(obj) || self.obj_resists(obj, 0, 0) {
             return (otmp2, false);
         }
-        // not modelled: o_unleash of a leash in use (L1)
+        if self.leash_in_use(obj) {
+            self.o_unleash(obj);
+        }
         if self.arena.items[obj].obj.lamplit && self.otyp(obj) != Some(K::POT_OIL) {
             self.end_burn(obj, true);
         }

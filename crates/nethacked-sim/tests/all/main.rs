@@ -93,6 +93,7 @@ mod kick_tests;
 mod kick_tree_tests;
 mod killer_names;
 mod kit_tests;
+mod leash_tests;
 mod level_persistence_tests;
 mod level_shop_tests;
 mod levels_c2;

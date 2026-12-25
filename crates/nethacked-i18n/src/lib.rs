@@ -70,6 +70,7 @@ pub use monster_lines::{
 pub use monster_lines::{BackUp, DipInto, DrinkFrom, SinkLine, Tap}; // sinks (F1)
 pub use monster_lines::{BearMisses, Gush, Homesick, Lethargy}; // the traps (T1)
 pub use monster_lines::{Blast, BreakTrail, EngulfLine, Engulfer, Felt, Inside, Kept};
+pub use monster_lines::{BodySize, StatusFigures, StatusNote}; // the status lines (M7c L1)
 pub use monster_lines::{BoulderPlugs, FloorLine, LiquidLine, WaterPlace, ZapLine};
 pub use monster_lines::{
     BoxVerb, CantUntrap, ChestLine, Disarmed, DoorHands, Forcing, GasLook, LetGoBy, LockAct,
@@ -79,6 +80,7 @@ pub use monster_lines::{BridgeFate, BridgeSound}; // the drawbridge (M6c B1)
 pub use monster_lines::{CastLine, InsectsSeen, SpellAim};
 pub use monster_lines::{CasterLine, JumpLine, LegWork, ThrowLine}; // spells (M7a S1)
 pub use monster_lines::{CrashOn, DipGlow, PotionLine, PotionOnMon}; // potions (M7a Q1)
+pub use monster_lines::{DeadJim, FoundOut, StatueHealth, SteSound, SteWords, TipLine};
 pub use monster_lines::{Deal, NoGold, NotSold, Offer, PayLine, SoldInside, Takes};
 pub use monster_lines::{DipLine, FountainLine}; // fountains (F1)
 pub use monster_lines::{DoorChange, Draft, Hearing, InLava, Locks, Sense, Stop};
@@ -92,6 +94,9 @@ pub use monster_lines::{
     Futile, GrabTarget, HiddenUnder, HitVerb, Lunge, MimicLook, MmVerb, Smile, SwingVerb, WildMiss,
 };
 pub use monster_lines::{GodRoar, GuardSays, PriestThanks, VaultLine};
+pub use monster_lines::{
+    HeldByPet, LeashLine, LeashedTo, MagicSound, NoLeash, WhistleLine, Whistled,
+};
 pub use monster_lines::{LessWorn, PotionDipLine}; // dipping (M7a Q1)
 pub use monster_lines::{LevelSound, MonDoes, MonSays, VaultSound};
 pub use monster_lines::{MonLeavesBy, SurfaceBy, TeleLack};

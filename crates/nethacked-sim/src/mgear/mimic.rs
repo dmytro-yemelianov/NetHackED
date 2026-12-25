@@ -5,7 +5,7 @@ use nethacked_arena::{ActorId, MApType};
 use nethacked_data::monster_tables::{QuickMimicPet, QuickMimicShape, QM};
 use nethacked_data::symbols::MAP_SYMS;
 use nethacked_data::Prop;
-use nethacked_i18n::{monnam::y_monnam, t_explain, t_monster, Messages};
+use nethacked_i18n::{monnam::y_monnam, t_explain, t_monster, LeashLine, Messages};
 
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
@@ -39,11 +39,21 @@ impl SimulationWorld {
         if !(spotted || seeloc || self.canspotmon(m)) {
             return;
         }
-        // not modelled: "Your leash goes slack." (M7)
         // The glyph on the map changes when she sees it with her eyes and does
         // not sense what it is (display.c display_monster). So C's "You sense
         // that a sink has appeared", for a square out of sight, never comes.
         let shows = seeloc && self.canseemon(m) && !self.sensemon(m) && before != after;
+        let leashable = |w: &Self| match shape {
+            QuickMimicShape::Monster(pm) => w
+                .ruleset
+                .monster_by_id(pm)
+                .is_some_and(SimulationWorld::mnum_leashable),
+            _ => false,
+        };
+        if self.arena.actors[mon].mon.mleashed && !leashable(self) {
+            self.leash_says(LeashLine::GoesSlack, events);
+            self.m_unleash(mon, false, events);
+        }
         let what = self.shape_name(shape);
         let line = if shows {
             Messages::mimic_appears(&what, &buf, self.locale)

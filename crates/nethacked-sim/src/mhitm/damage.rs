@@ -4,7 +4,7 @@
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::mondata::{slimeproof, touch_petrifies};
 use nethacked_data::{MonsterSpeciesId as M, Prop, WornMask};
-use nethacked_i18n::Messages;
+use nethacked_i18n::{LeashLine, Messages};
 use nethacked_types::{Attack, AttackType as At, DamageType as Ad};
 
 use crate::events::GameEvent;
@@ -213,7 +213,6 @@ impl SimulationWorld {
 
     /// C `explmm(magr, mdef, mattk)`: `magr` explodes at `mdef`; a cancelled
     /// one does not. It dies of it unless an amulet saves it.
-    // not modelled: the leash that falls slack (mleashed, M7)
     // C: mhitm.c explmm
     pub fn explmm(
         &mut self,
@@ -250,11 +249,15 @@ impl SimulationWorld {
         };
         // kill off the aggressor if it didn't die
         if !result.contains(MAttk::AGR_DIED) {
+            let was_leashed = self.arena.actors[magr].mon.mleashed;
             self.mondead(magr, events);
             if !self.deadmonster(magr) {
                 return result; // life saved
             }
             result = result | MAttk::AGR_DIED;
+            if was_leashed {
+                self.leash_says(LeashLine::FallsSlack, events);
+            }
         }
         // given even when it was seen
         if self.arena.actors[magr].tameness > 0 {

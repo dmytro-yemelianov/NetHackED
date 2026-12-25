@@ -44,7 +44,8 @@ impl SimulationWorld {
             (nlev + i32::from(nlev == cur_depth)).min(max_depth)
         };
         let dest = self.get_level(nlev);
-        self.migrate_to_level(mtmp, dest, migr::RANDOM as i16, None);
+        // no orc of the gang is on a leash, so nothing is said
+        self.migrate_to_level(mtmp, dest, (migr::RANDOM as i16, None), &mut Vec::new());
     }
 
     /// The gold, a gem and a shiny ring that an orc may have; the captain is richer.

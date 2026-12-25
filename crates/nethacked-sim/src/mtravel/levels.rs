@@ -1,12 +1,12 @@
 //! A monster leaves the level (V1; C dog.c `keepdogs`, `migrate_to_level`,
 //! `update_mlstmv`, mon.c `migrate_mon`).
 
-use nethacked_arena::{ActorId, ActorRecord, DLevel, ItemId, ItemLocation, MCoord};
+use nethacked_arena::{ActorId, ActorRecord, ActorSex, DLevel, ItemId, ItemLocation, MCoord};
 use nethacked_data::attack_tables::MAX_NUM_WORMS;
 use nethacked_data::mflags::M2_STALK;
-use nethacked_data::mondata::{emits_light, is_rider};
+use nethacked_data::mondata::{emits_light, humanoid, is_rider};
 use nethacked_data::MonsterSpeciesId as M;
-use nethacked_i18n::Messages;
+use nethacked_i18n::{monnam::monnam_cap, LeashLine, Messages};
 use nethacked_types::{BranchId, Coord};
 
 use super::{migr, MON_MIGRATING};
@@ -34,7 +34,6 @@ impl SimulationWorld {
     /// noticed her (`pets_only`: every pet, whatever it does). They leave the
     /// map and wait in the list this gives, C's `gm.mydogs`, the first to
     /// arrive first; those that must stay reachable go to `migrating_mons`.
-    // not modelled: a leash that goes slack (M7)
     // C: dog.c keepdogs
     pub fn keepdogs(&mut self, pets_only: bool, events: &mut Vec<GameEvent>) -> Vec<ActorId> {
         let mut mydogs = Vec::new();
@@ -59,10 +58,20 @@ impl SimulationWorld {
             if (near || wiz) && able && m.mon.mstrategy & STRAT_WAITFORU == 0 {
                 if self.keepdog(mon, events) {
                     mydogs.insert(0, mon);
+                } else if self.arena.actors[mon].mon.mleashed {
+                    let humanoid = self.mdat(mon).is_some_and(humanoid);
+                    let female = self.arena.actors[mon].sex == Some(ActorSex::Female);
+                    self.leash_says(LeashLine::ComesLoose { humanoid, female }, events);
+                    self.m_unleash(mon, false, events);
                 }
             } else if self.keep_mon_accessible(mon) {
                 let here = (self.current_branch, self.depth);
-                self.migrate_to_level(mon, here, migr::EXACT_XY, None);
+                self.migrate_to_level(mon, here, (migr::EXACT_XY, None), events);
+            } else if self.arena.actors[mon].mon.mleashed {
+                // the quest leader ejects her while a leashed pet isn't next to her
+                let who = monnam_cap(&self.monster_view(mon), self.locale);
+                self.leash_says(LeashLine::MonGoesSlack(&who), events);
+                self.m_unleash(mon, false, events);
             }
         }
         mydogs
@@ -70,7 +79,6 @@ impl SimulationWorld {
 
     /// One follower of `keepdogs`: whether it comes along. One that eats or
     /// is trapped stays with its line, and one that carries the Amulet.
-    // not modelled: a leash that comes loose (M7)
     // C: dog.c keepdogs
     fn keepdog(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
         if self.arena.actors[mon].mon.mtrapped {
@@ -164,15 +172,14 @@ impl SimulationWorld {
         &mut self,
         mon: ActorId,
         to: (BranchId, usize),
-        xyloc: i16,
-        cc: Option<Coord>,
+        at: (i16, Option<Coord>),
+        events: &mut Vec<GameEvent>,
     ) {
-        self.migrate(mon, to, (xyloc, cc), false);
+        self.migrate(mon, to, at, false, events);
     }
 
     /// [`Self::migrate_to_level`]; with `stays` its actor is still in the arena for a caller
     /// that goes on with it, until [`Self::migrants_leave`].
-    // not modelled: a leash (M7)
     // C: dog.c migrate_to_level
     pub(crate) fn migrate(
         &mut self,
@@ -180,7 +187,12 @@ impl SimulationWorld {
         to: (BranchId, usize),
         (xyloc, cc): (i16, Option<Coord>),
         stays: bool,
+        events: &mut Vec<GameEvent>,
     ) {
+        if self.arena.actors[mon].mon.mleashed {
+            self.arena.actors[mon].tameness -= 1;
+            self.m_unleash(mon, true, events);
+        }
         let at = self.arena.actors[mon].coord;
         let light = self.mdat(mon).is_some_and(|d| emits_light(d) != 0);
         let num_segs = self.mon_leave(mon);
@@ -261,7 +273,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         self.lets_go_before_it_migrates(mon, events);
-        self.migrate_to_level(mon, to, xyloc, None);
+        self.migrate_to_level(mon, to, (xyloc, None), events);
     }
 
     /// The start of `migrate_mon`: one that failed to arrive has done this before.

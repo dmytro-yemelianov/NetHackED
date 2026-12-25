@@ -165,7 +165,6 @@ impl SimulationWorld {
 
     /// C `move_into_trap(ttmp)`: while attempting to disarm an adjacent
     /// trap, she has fallen into it.
-    // not modelled: check_leash (M7)
     // C: trap.c move_into_trap
     fn move_into_trap(&mut self, trap: Coord, events: &mut Vec<GameEvent>) {
         let from = self.hero_coord();
@@ -192,6 +191,7 @@ impl SimulationWorld {
             to: trap,
         });
         self.vision_recalc();
+        self.check_leash(from, events);
         self.put_bc_back(dragged, events);
         // marking the trap unseen forces dotrap() to treat it like a new
         // discovery

@@ -152,8 +152,9 @@ impl SimulationWorld {
             self.dopotion(&potion, false, events);
         } else if matches!(class, ItemClass::Ring | ItemClass::Amulet) {
             self.eataccessory(otmp, events);
+        } else if self.leash_in_use(otmp) {
+            self.o_unleash(otmp);
         }
-        // not modelled: o_unleash of a leash in use (L1)
         if self.ending.game.is_some() || !self.arena.items.contains_key(otmp) {
             return;
         }

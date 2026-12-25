@@ -263,10 +263,12 @@ impl SimulationWorld {
     }
 
     /// C `finish_paybill()`: the shopkeeper who took her things has the gold she has left.
-    // not modelled: unleash_all (M7); drop_upon_death, which puts her things on the shop's floor
+    // not modelled: drop_upon_death, which puts her things on the shop's floor
     // at `repo`, and the end's call before bones (M8)
     // C: shk.c finish_paybill
     pub fn finish_paybill(&mut self, events: &mut Vec<GameEvent>) {
+        // normally done by savebones(), but that's too late in this case
+        self.unleash_all();
         let Some((shkp, _)) = self.hero_rooms.repo else {
             return;
         };

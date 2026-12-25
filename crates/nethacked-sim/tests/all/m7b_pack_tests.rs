@@ -64,7 +64,7 @@ fn lit_candle(w: &mut SimulationWorld, fuel: i64) -> ItemId {
 /// `mon` falls to the level below.
 fn falls(w: &mut SimulationWorld, mon: ActorId) {
     let below = (w.current_branch, w.depth + 1);
-    w.migrate_to_level(mon, below, 0, None);
+    w.migrate_to_level(mon, below, (0, None), &mut Vec::new());
     assert_eq!(w.migrating.len(), 1);
 }
 

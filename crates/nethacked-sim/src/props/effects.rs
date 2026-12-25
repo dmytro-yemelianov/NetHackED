@@ -156,14 +156,16 @@ impl SimulationWorld {
         if self.turn_stops(TurnStage::Teleported { from }) {
             return true;
         }
-        self.teleported_from(from);
+        self.teleported_from(from, events);
         false
     }
 
-    // not modelled: check_leash when the hero moved (leashes, M7)
     // C: part of allmain.c moveloop_core
-    pub(crate) fn teleported_from(&mut self, from: Coord) {
+    pub(crate) fn teleported_from(&mut self, from: Coord, events: &mut Vec<GameEvent>) {
         if self.hero_coord() != from {
+            if !self.next_to_u(events) {
+                self.check_leash(from, events);
+            }
             self.moveloop.canned_rub = None; // cmdq_clear
         }
     }

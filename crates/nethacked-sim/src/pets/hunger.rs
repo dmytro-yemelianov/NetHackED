@@ -3,7 +3,7 @@
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::{carnivorous, herbivorous};
 use nethacked_i18n::monnam::y_monnam;
-use nethacked_i18n::Messages;
+use nethacked_i18n::{LeashLine, Messages};
 
 use crate::events::GameEvent;
 use crate::world::{say, SimulationWorld};
@@ -15,10 +15,11 @@ const DOG_STARVE: i64 = 750;
 
 impl SimulationWorld {
     /// C `dog_starve(mtmp)`: the pet starves to death.
-    // not modelled: a leashed pet's "Your leash goes slack." (M7)
     // C: dogmove.c dog_starve
     pub fn dog_starve(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
-        if self.cansee(self.arena.actors[mon].coord) {
+        if self.arena.actors[mon].mon.mleashed && !self.is_usteed(mon) {
+            self.leash_says(LeashLine::GoesSlack, events);
+        } else if self.cansee(self.arena.actors[mon].coord) {
             let view = self.monster_view(mon);
             say(events, &Messages::mon_starves(&view, self.locale));
         } else {

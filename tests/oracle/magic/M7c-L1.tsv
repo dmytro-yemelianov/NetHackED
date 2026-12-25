@@ -1,141 +1,141 @@
-l1-already	stub use_leash	0
-l1-breathless	differs Draw	2
-l1-cancel	stub use_leash	0
-l1-choke	differs Draw	2
-l1-choke-death	differs Draw	2
-l1-cursed-off	stub use_leash	0
-l1-die-pet	differs Hero	1
-l1-dogmove	differs Draw	1
-l1-dogmove-attack	differs Draw	1
-l1-dogmove-cursed	differs Draw	1
-l1-dogmove-food	differs Draw	1
-l1-dogmove-trap	differs Draw	1
-l1-dogmove-walk	differs Draw	1
+l1-already	whole	1
+l1-breathless	whole	8
+l1-cancel	whole	1
+l1-choke	whole	5
+l1-choke-death	whole	8
+l1-cursed-off	whole	1
+l1-die-pet	whole	3
+l1-dogmove	whole	12
+l1-dogmove-attack	whole	12
+l1-dogmove-cursed	whole	12
+l1-dogmove-food	whole	12
+l1-dogmove-trap	whole	12
+l1-dogmove-walk	whole	24
 l1-drop	whole	1
-l1-far-goal	differs Draw	1
-l1-fog	stub use_leash	0
-l1-follow	differs Draw	1
-l1-leash	stub use_leash	0
+l1-far-goal	whole	8
+l1-fog	whole	1
+l1-follow	whole	8
+l1-leash	whole	1
 l1-levelport-far	unplayed command 0: key "^V" has no action in replay_turns
-l1-long-worm	stub use_leash	0
-l1-magic-appear	stub use_magic_whistle	0
-l1-magic-blind-pet	stub use_magic_whistle	0
-l1-magic-cursed-noise	stub use_magic_whistle	0
-l1-magic-cursed-tele	stub use_magic_whistle	0
-l1-magic-cursed-works	stub use_magic_whistle	0
-l1-magic-deaf	stub use_magic_whistle	0
-l1-magic-hallu	stub use_magic_whistle	0
-l1-magic-many	stub use_magic_whistle	0
-l1-magic-mix	stub use_magic_whistle	0
-l1-magic-none	stub use_magic_whistle	0
-l1-magic-pet	stub use_magic_whistle	0
-l1-magic-pets	stub use_magic_whistle	0
-l1-magic-trap	stub use_magic_whistle	0
-l1-magic-trapped	stub use_magic_whistle	0
-l1-no-limbs	stub use_leash	0
-l1-not-leashed	stub use_leash	0
-l1-nothing	stub use_leash	0
-l1-other-pet	stub use_leash	0
-l1-probe-monster	differs Message	0
-l1-probe-pet	differs Message	0
-l1-probe-self	differs Message	0
-l1-pull	differs Draw	2
-l1-pull-giant_bat	differs Draw	2
-l1-pull-gnome	differs Draw	2
-l1-pull-jackal	differs Draw	2
-l1-pull-kitten	differs Draw	2
-l1-pull-little_dog	differs Draw	2
-l1-pull-newt	differs Message	2
-l1-pull-pony	differs Draw	2
-l1-self	stub use_leash	0
-l1-sleeping	stub use_leash	0
-l1-snap	differs Draw	2
-l1-stairs-far	differs Draw	0
+l1-long-worm	whole	1
+l1-magic-appear	whole	1
+l1-magic-blind-pet	whole	1
+l1-magic-cursed-noise	whole	1
+l1-magic-cursed-tele	whole	1
+l1-magic-cursed-works	whole	1
+l1-magic-deaf	whole	1
+l1-magic-hallu	whole	1
+l1-magic-many	whole	1
+l1-magic-mix	whole	1
+l1-magic-none	whole	1
+l1-magic-pet	whole	1
+l1-magic-pets	whole	1
+l1-magic-trap	whole	1
+l1-magic-trapped	whole	1
+l1-no-limbs	whole	1
+l1-not-leashed	whole	1
+l1-nothing	whole	1
+l1-other-pet	whole	1
+l1-probe-monster	whole	1
+l1-probe-pet	whole	1
+l1-probe-self	whole	1
+l1-pull	whole	8
+l1-pull-giant_bat	whole	8
+l1-pull-gnome	whole	8
+l1-pull-jackal	whole	8
+l1-pull-kitten	whole	8
+l1-pull-little_dog	whole	8
+l1-pull-newt	whole	8
+l1-pull-pony	whole	8
+l1-self	whole	1
+l1-sleeping	whole	1
+l1-snap	whole	8
+l1-stairs-far	whole	1
 l1-stairs-near	whole	1
-l1-starve	differs Message	1
-l1-steth-asleep	stub use_stethoscope	0
-l1-steth-both	stub use_stethoscope	0
-l1-steth-confused	stub use_stethoscope	0
-l1-steth-corpse	stub use_stethoscope	0
-l1-steth-corpse-healer	stub use_stethoscope	0
-l1-steth-corpse-healer-dead	stub use_stethoscope	0
-l1-steth-corpse-here	stub use_stethoscope	0
-l1-steth-corpses	stub use_stethoscope	0
-l1-steth-cursed	stub use_stethoscope	0
-l1-steth-cursed-ok	stub use_stethoscope	0
-l1-steth-deaf	stub use_stethoscope	0
-l1-steth-down	stub use_stethoscope	0
-l1-steth-frozen	stub use_stethoscope	0
-l1-steth-giant	stub use_stethoscope	0
-l1-steth-gigantic	stub use_stethoscope	0
-l1-steth-hallu-corpse	stub use_stethoscope	0
-l1-steth-hallu-corpses	stub use_stethoscope	0
-l1-steth-hallu-statue	stub use_stethoscope	0
-l1-steth-hider	stub use_stethoscope	0
-l1-steth-huge	stub use_stethoscope	0
-l1-steth-inside	stub use_stethoscope	6
-l1-steth-inside-worm	stub use_stethoscope	6
-l1-steth-interfere	stub use_stethoscope	6
-l1-steth-invisible	stub use_stethoscope	0
-l1-steth-large	stub use_stethoscope	0
-l1-steth-leashed	stub use_stethoscope	0
-l1-steth-levitate	stub use_stethoscope	1
-l1-steth-long-worm	stub use_stethoscope	0
-l1-steth-mimic	stub use_stethoscope	0
-l1-steth-mimic-giant	stub use_stethoscope	0
-l1-steth-nofreehand	stub use_stethoscope	1
+l1-starve	whole	12
+l1-steth-asleep	whole	1
+l1-steth-both	whole	1
+l1-steth-confused	whole	1
+l1-steth-corpse	whole	1
+l1-steth-corpse-healer	whole	1
+l1-steth-corpse-healer-dead	whole	1
+l1-steth-corpse-here	whole	1
+l1-steth-corpses	whole	1
+l1-steth-cursed	whole	1
+l1-steth-cursed-ok	whole	1
+l1-steth-deaf	whole	1
+l1-steth-down	whole	1
+l1-steth-frozen	whole	1
+l1-steth-giant	whole	1
+l1-steth-gigantic	whole	1
+l1-steth-hallu-corpse	whole	1
+l1-steth-hallu-corpses	whole	1
+l1-steth-hallu-statue	whole	1
+l1-steth-hider	whole	1
+l1-steth-huge	whole	1
+l1-steth-inside	whole	7
+l1-steth-inside-worm	whole	7
+l1-steth-interfere	whole	7
+l1-steth-invisible	whole	1
+l1-steth-large	whole	1
+l1-steth-leashed	whole	1
+l1-steth-levitate	whole	2
+l1-steth-long-worm	whole	1
+l1-steth-mimic	whole	1
+l1-steth-mimic-giant	whole	1
+l1-steth-nofreehand	whole	2
 l1-steth-nohands	whole	1
-l1-steth-nothing	stub use_stethoscope	0
-l1-steth-peaceful	stub use_stethoscope	0
-l1-steth-pet	stub use_stethoscope	0
-l1-steth-pet-hungry	stub use_stethoscope	0
-l1-steth-sdoor	stub use_stethoscope	0
-l1-steth-self	stub use_stethoscope	0
-l1-steth-self-form	stub use_stethoscope	0
-l1-steth-self-healer	stub use_stethoscope	0
-l1-steth-self-piety	stub use_stethoscope	0
-l1-steth-self-sins	stub use_stethoscope	0
-l1-steth-self-states	stub use_stethoscope	0
-l1-steth-self-wounded	stub use_stethoscope	0
-l1-steth-shifter	stub use_stethoscope	0
-l1-steth-shk	stub use_stethoscope	0
-l1-steth-states	stub use_stethoscope	0
-l1-steth-statue	stub use_stethoscope	0
-l1-steth-statue-blind	stub use_stethoscope	0
-l1-steth-statue-healer	stub use_stethoscope	0
-l1-steth-tiny	stub use_stethoscope	0
-l1-steth-trapped	stub use_stethoscope	0
-l1-steth-twice	stub use_stethoscope	0
-l1-steth-up	stub use_stethoscope	0
-l1-steth-wall	stub use_stethoscope	0
-l1-steth-wild	stub use_stethoscope	0
+l1-steth-nothing	whole	1
+l1-steth-peaceful	whole	1
+l1-steth-pet	whole	1
+l1-steth-pet-hungry	whole	1
+l1-steth-sdoor	whole	1
+l1-steth-self	whole	1
+l1-steth-self-form	whole	1
+l1-steth-self-healer	whole	1
+l1-steth-self-piety	whole	1
+l1-steth-self-sins	whole	1
+l1-steth-self-states	whole	1
+l1-steth-self-wounded	whole	1
+l1-steth-shifter	whole	1
+l1-steth-shk	whole	1
+l1-steth-states	whole	1
+l1-steth-statue	whole	1
+l1-steth-statue-blind	whole	1
+l1-steth-statue-healer	whole	1
+l1-steth-tiny	whole	1
+l1-steth-trapped	whole	1
+l1-steth-twice	whole	2
+l1-steth-up	whole	1
+l1-steth-wall	whole	1
+l1-steth-wild	whole	1
 l1-swallowed	whole	5
 l1-teleport	differs Draw	0
-l1-tip-animal	differs Draw	1
-l1-tip-animal-far	differs Draw	1
-l1-tip-cancel	differs Message	1
-l1-tip-cursed	differs Message	1
-l1-tip-cursed-helm	differs Draw	1
-l1-tip-deaf	differs Draw	1
-l1-tip-hostile-1	differs Draw	1
-l1-tip-hostile-2	differs Draw	1
-l1-tip-hostile-3	differs Draw	1
-l1-tip-hostile-4	differs Draw	1
-l1-tip-none	differs Draw	1
-l1-tip-self	differs Draw	1
-l1-tip-statue-hallu	differs Draw	1
-l1-tip-tips	differs Draw	1
-l1-tip-unresponsive	differs Draw	1
-l1-tip-up	differs Draw	1
-l1-tip-wall	differs Draw	1
-l1-tip-wave	differs Draw	1
-l1-too-many	stub use_leash	0
-l1-unleash	stub use_leash	0
-l1-unseen	stub use_leash	0
-l1-whistle	stub use_whistle	0
-l1-whistle-cursed	stub use_whistle	0
-l1-whistle-deaf	stub use_whistle	0
+l1-tip-animal	whole	2
+l1-tip-animal-far	whole	2
+l1-tip-cancel	whole	2
+l1-tip-cursed	whole	2
+l1-tip-cursed-helm	whole	2
+l1-tip-deaf	whole	2
+l1-tip-hostile-1	whole	2
+l1-tip-hostile-2	whole	2
+l1-tip-hostile-3	whole	2
+l1-tip-hostile-4	whole	2
+l1-tip-none	whole	2
+l1-tip-self	whole	2
+l1-tip-statue-hallu	whole	2
+l1-tip-tips	whole	2
+l1-tip-unresponsive	whole	2
+l1-tip-up	whole	2
+l1-tip-wall	whole	2
+l1-tip-wave	whole	2
+l1-too-many	whole	1
+l1-unleash	whole	2
+l1-unseen	whole	1
+l1-whistle	whole	1
+l1-whistle-cursed	whole	1
+l1-whistle-deaf	whole	1
 l1-whistle-form	whole	1
 l1-whistle-jelly	whole	1
-l1-whistle-pet	stub use_whistle	0
-l1-wild	stub use_leash	0
+l1-whistle-pet	whole	9
+l1-wild	whole	1

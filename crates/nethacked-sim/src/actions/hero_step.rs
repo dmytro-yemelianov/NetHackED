@@ -84,6 +84,7 @@ impl SimulationWorld {
         self.reset_occupations();
         self.run_stops_on(to);
         self.tread_disturbs_zombies();
+        self.check_leash(from, &mut events);
         self.update_memory(); // vision_recalc(1): the view from here, before what happens here
         self.invocation_message(&mut events);
         self.put_bc_back(dragged, &mut events);

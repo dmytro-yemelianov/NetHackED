@@ -183,7 +183,6 @@ impl SimulationWorld {
 
     /// The force that may turn a hero who climbs through Gehennom with the Amulet: the level
     /// it sends her to, her own when she only moves on it.
-    // not modelled: next_to_u, a pet on a leash (M7)
     // C: do.c goto_level
     fn mysterious_force(
         &mut self,
@@ -223,6 +222,7 @@ impl SimulationWorld {
         self.mysterious_force_count += self.rn2(diff as u32 + 2);
         if newlevel == uz {
             self.safe_teleds(false, events);
+            let _ = self.next_to_u(events);
         }
         Some(newlevel.dlevel as usize)
     }

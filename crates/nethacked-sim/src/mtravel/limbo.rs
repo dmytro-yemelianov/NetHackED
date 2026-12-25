@@ -28,7 +28,7 @@ impl SimulationWorld {
         self.arena.actors[mon].mon.mstate |= MON_LIMBO;
         let here = (self.current_branch, self.depth);
         self.lets_go_before_it_migrates(mon, events);
-        self.migrate(mon, here, (migr::APPROX_XY, None), true);
+        self.migrate(mon, here, (migr::APPROX_XY, None), true, events);
     }
 
     /// C `deal_with_overcrowding(mon)` (mon.c:3986): `mon` has no room, so it
@@ -108,7 +108,7 @@ impl SimulationWorld {
             self.arena.actors[mon].mon.mstate |= MON_ENDGAME_MIGR;
             let next = (self.current_branch, self.depth - 1);
             self.lets_go_before_it_migrates(mon, events);
-            self.migrate(mon, next, (migr::RANDOM, None), true);
+            self.migrate(mon, next, (migr::RANDOM, None), true, events);
         }
     }
 

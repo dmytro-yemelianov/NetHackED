@@ -152,11 +152,13 @@ impl SimulationWorld {
 
     /// The rest of `level_tele`: out of the dungeon for a negative `newlev`,
     /// else to the level of that depth.
-    // not modelled: next_to_u, a pet on a leash (M7)
     // C: teleport.c level_tele
     fn level_tele_to(&mut self, newlev: i32, events: &mut Vec<GameEvent>) {
         if self.plight.utrap != 0 && self.plight.utraptype == UTrapType::BuriedBall {
             self.buried_ball_to_punishment(events);
+        }
+        if !self.next_to_u(events) {
+            return say(events, Messages::you_shudder(self.locale));
         }
         let newlevel = if newlev < 0 {
             let Some(how) = self.level_tele_skyward(newlev, events) else {

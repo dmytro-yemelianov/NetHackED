@@ -95,7 +95,6 @@ impl SimulationWorld {
             return events;
         }
         if reply == Reply::Yes {
-            // not modelled: next_to_u, a pet on a leash (M7)
             events.extend(self.handle_ascend());
         }
         if let Some(seen) = q.potion.filter(|_| self.ending.game.is_none()) {

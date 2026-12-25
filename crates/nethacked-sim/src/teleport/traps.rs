@@ -15,7 +15,6 @@ impl SimulationWorld {
     /// C `tele_trap(trap)`: the teleportation trap at `trap` sends the hero
     /// into the vault (`once`), to its fixed place, or anywhere.
     // not modelled: shieldeff (M8)
-    // not modelled: next_to_u, a pet on a leash (M7)
     // C: teleport.c tele_trap
     pub(crate) fn tele_trap(&mut self, trap: Coord, events: &mut Vec<GameEvent>) {
         let Some((once, teledest)) = self.level.traps.get(&trap).map(|t| (t.once, t.launch)) else {
@@ -27,6 +26,8 @@ impl SimulationWorld {
         }
         if self.in_endgame() || self.antimagic() || self.noteleport_level(self.player_id) {
             say(events, Messages::you_feel_a_wrench(self.locale));
+        } else if !self.next_to_u(events) {
+            say(events, Messages::you_shudder(self.locale));
         } else if once {
             self.deltrap(trap, events);
             self.vault_tele(events);
@@ -108,12 +109,14 @@ impl SimulationWorld {
     /// C's `on_level(&u.uz, &u.uz0)` holds outside `goto_level`, so it is
     /// not asked.
     // not modelled: the tutorial's portal, which stuns nobody (M8)
-    // not modelled: next_to_u, a pet on a leash (M7)
     // C: teleport.c domagicportal
     pub(crate) fn domagicportal(&mut self, trap: Coord, events: &mut Vec<GameEvent>) {
         let dst = self.level.traps.get(&trap).and_then(|t| t.dst);
         if self.plight.utrap != 0 && self.plight.utraptype == UTrapType::BuriedBall {
             self.buried_ball_to_punishment(events);
+        }
+        if !self.next_to_u(events) {
+            return say(events, Messages::you_shudder(self.locale));
         }
         say(events, Messages::activated_a_portal(self.locale));
         // prevent the poor shnook, whose amulet was stolen while in the

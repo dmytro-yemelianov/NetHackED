@@ -332,7 +332,6 @@ const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("pet-nowhere", 5, DiffKind::Draw, "C made", "travel by the map of the debug mode's ^F: no line tells what the hero knows of the level (the debug mode's commands, M8)"),
     ("pet-cat", 257, DiffKind::Square, "pile.len", "the trace is older than the `timers` of an object (F151): when its lichen corpse rots away no line tells before it does (the kit's)"),
     ("shape-burst", 126, DiffKind::Message, "your life force is running out", "losehp's maybe_wail (hack.c:4211) is not modelled (M7-03)"),
-    ("sleep-noise", 0, DiffKind::Message, "You produce a high whistling sound.", "`a` of a whistle is the stub `use_whistle`; card L1"),
     ("walk-hallu", 1, DiffKind::Message, "throws 2 darts", "Monnam of a hallucinating hero is a random name off the display generator (do_name.c rndmonnam); the engine says the true one (M8)"),
 ];
 

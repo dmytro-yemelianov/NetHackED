@@ -53,7 +53,9 @@ impl SimulationWorld {
         due_to_death: bool,
         events: &mut Vec<GameEvent>,
     ) {
-        // not modelled: m_unleash, the leash (M7)
+        if self.arena.actors[mon].mon.mleashed {
+            self.m_unleash(mon, false, events);
+        }
         let lit = mptr.is_some_and(|m| mondata::emits_light(&self.ruleset.monsters[m]) > 0);
         if lit {
             self.vision.full_recalc = true; // C del_light_source

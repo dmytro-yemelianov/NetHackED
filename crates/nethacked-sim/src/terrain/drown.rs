@@ -4,7 +4,7 @@ use nethacked_arena::ItemId;
 use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::mondata::can_teleport;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
-use nethacked_i18n::{LiquidLine, Messages, WaterPlace};
+use nethacked_i18n::{LeashLine, LiquidLine, Messages, WaterPlace};
 use nethacked_types::{Buc, Coord};
 
 use crate::end::{EndHow, Killer};
@@ -41,8 +41,8 @@ impl SimulationWorld {
     /// C `drown()`: the hero is in the water of her square. True when she is
     /// elsewhere after it, and when she died; also when it waits for the
     /// answer where to teleport, as nothing after that question returns false.
-    // not modelled: feel_newsym, the water a blind hero feels (M7); a leash that slips loose and
-    // the steed that throws her (M7)
+    // not modelled: feel_newsym, the water a blind hero feels (M7); the steed that
+    // throws her (S1)
     // C: trap.c drown
     pub(crate) fn drown(&mut self, events: &mut Vec<GameEvent>) -> bool {
         if self.drown_waits() {
@@ -79,6 +79,11 @@ impl SimulationWorld {
         }
         if inpool_ok {
             return false;
+        }
+        let leashed = self.number_leashed();
+        if leashed > 0 {
+            self.leash_says(LeashLine::AllSlip { more: leashed > 1 }, events);
+            self.unleash_all();
         }
         if self.safe_in_water() {
             self.goes_under(events);

@@ -5,7 +5,7 @@ use nethacked_arena::ActorId;
 use nethacked_data::mondata::{amphibious, digests, enfolds, flaming, touch_petrifies};
 use nethacked_data::Prop;
 use nethacked_data::{ItemKindId as K, MonsterSize, MonsterSpeciesId as Pm};
-use nethacked_i18n::{EngulfLine, Messages};
+use nethacked_i18n::{EngulfLine, LeashLine, Messages};
 use nethacked_types::{Attack, DamageType};
 
 use crate::attributes::Attr;
@@ -62,7 +62,7 @@ impl SimulationWorld {
     /// The first part of C `gulpmu`, for a hero not yet swallowed: `Some`
     /// of what `gulpmu` answers when she is not, `None` when she is.
     // not modelled: u.usteed's "plucks you off" (M7);
-    // number_leashed and unleash_all (M7); swallowed(1), newsym (display)
+    // swallowed(1), newsym (display)
     // C: part of mhitu.c gulpmu
     fn gulp_swallow(
         &mut self,
@@ -97,6 +97,11 @@ impl SimulationWorld {
                 [EngulfLine::ReleasedFromTrap, EngulfLine::ReleasedFromWeb][usize::from(web)];
             say(events, Messages::engulf_line(line, self.locale));
             self.reset_utrap(false, events);
+        }
+        let leashed = self.number_leashed();
+        if leashed > 0 {
+            self.leash_says(LeashLine::AllSnap { more: leashed > 1 }, events);
+            self.unleash_all();
         }
         let you_petrify = self.youmonst_data().is_some_and(touch_petrifies);
         if you_petrify && !self.resists_elem(mon, Prop::StoneRes) {

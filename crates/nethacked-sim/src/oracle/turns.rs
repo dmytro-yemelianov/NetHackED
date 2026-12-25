@@ -32,6 +32,7 @@ use keys::{
     asked_replies, cursor_moved, cursor_reply, group_action, is_answer, is_prefix, is_setup,
     picked, travel_action, travel_picking, Command,
 };
+use replies::without_debug;
 use setup::{looked, set_up};
 
 /// The lines after which C reads the cursor's keys.
@@ -314,20 +315,6 @@ fn step(
         events.extend(actual.step_player_action(ActionAst::Wait));
     }
     events
-}
-
-/// C's line without what its debug mode adds to it (the kit runs in debug mode, the
-/// engine has none): priest.c:649's " (base %ld)" in the priest's request. And the line of
-/// eat.c:2184, which the kit's C (a macOS build) says of an apple where the engine, as C's
-/// UNIX build, says "Core dumped.".
-fn without_debug(msg: &str) -> String {
-    if msg == "Delicious!  Must be a Macintosh!" {
-        return "Core dumped.".into();
-    }
-    match msg.split_once(" (base ") {
-        Some((line, _)) if msg.ends_with(").") => format!("{line}."),
-        _ => msg.to_string(),
-    }
 }
 
 /// Plays one action on `actual` (after C's `m` prefix when `forced`) and
