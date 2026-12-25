@@ -15,7 +15,9 @@ mod new_form;
 mod occupation;
 mod polymon;
 mod polyself;
+mod sick;
 mod stairs;
+mod tins;
 
 pub use ball::{BallLine, PulledOutOf};
 pub use glob::GlobLine;
@@ -24,7 +26,9 @@ pub use meal::MealLine;
 pub use meal_words::{Conveyed, Taste};
 pub use new_form::{ChangeLine, HolyDrink};
 pub use polymon::FormLine;
+pub use sick::{HatchedFrom, Nausea, VomitLine};
 pub use stairs::StairPassage;
+pub use tins::{Sailor, TinLine, TinMeat};
 
 /// C's `ceiling()` text in Ukrainian, accusative.
 pub(crate) fn ceiling_uk(what: &str) -> &'static str {

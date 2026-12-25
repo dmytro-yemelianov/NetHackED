@@ -36,7 +36,7 @@ pub(crate) const TAINT_AGE: i64 = 100;
 /// C `TROLL_REVIVE_CHANCE` (hack.h).
 const TROLL_REVIVE_CHANCE: u32 = 37;
 /// C `SPINACH_TIN` (hack.h).
-const SPINACH_TIN: i8 = -1;
+pub(crate) const SPINACH_TIN: i8 = -1;
 
 /// C `set_tin_variety`'s `forcetype`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -15,7 +15,7 @@ mod answer;
 mod pick;
 
 pub use pick::FloorStep;
-pub(crate) use pick::{DESTROY_ARMOR, FLOOR_EAT, FLOOR_TIN};
+pub(crate) use pick::{DESTROY_ARMOR, FLOOR_EAT, FLOOR_TIN, OPEN_TIN};
 
 /// What is asked, with what its answer needs.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -37,10 +37,10 @@ pub enum ItemsAsk {
     ContinueEating,
     /// eat.c `edibility_prompts`: whether to eat `food` anyway.
     MealWarning { food: ItemId },
-    /// eat.c `consume_tin`: "Eat it?".
-    TinEat { tin: ItemId },
+    /// eat.c `consume_tin`: "Eat it?" of a tin of variety `way`.
+    TinEat { tin: ItemId, way: i8 },
     /// eat.c `floorfood`: of what is here, `step`; `kit` is the tinning kit,
-    /// `None` to eat.
+    /// or the tin opener, `None` to eat.
     Floor {
         kit: Option<ItemId>,
         step: FloorStep,

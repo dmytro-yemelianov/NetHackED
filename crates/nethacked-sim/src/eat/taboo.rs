@@ -55,7 +55,7 @@ impl SimulationWorld {
     /// C `maybe_cannibal(pm, allowmsg)`: eating a corpse or egg of one's own
     /// species is usually naughty.
     // not modelled: ate_brains, one check a move for the tentacles of a mind
-    // flayer (reported)
+    // flayer: it needs a field of state (M8)
     // C: eat.c maybe_cannibal
     pub(crate) fn maybe_cannibal(
         &mut self,

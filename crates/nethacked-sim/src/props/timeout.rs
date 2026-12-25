@@ -59,7 +59,9 @@ impl SimulationWorld {
         if self.slimed_left() != 0 {
             self.slime_dialogue(events);
         }
-        // not modelled: vomiting_dialogue (M7)
+        if self.uprop(Prop::Vomiting).intrinsic & TIMEOUT != 0 {
+            self.vomiting_dialogue(events);
+        }
         if self.strangled() {
             self.choke_dialogue(events);
         }

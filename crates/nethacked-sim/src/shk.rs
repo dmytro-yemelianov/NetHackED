@@ -44,6 +44,7 @@ pub(crate) const COST_BURN: i32 = 9;
 pub(crate) const COST_NUTRLZ: i32 = 10;
 pub(crate) const COST_DSTROY: i32 = 11;
 pub(crate) const COST_BITE: i32 = 13;
+pub(crate) const COST_OPEN: i32 = 14;
 pub(crate) const COST_BRKLCK: i32 = 15;
 pub(crate) const COST_RUST: i32 = 16;
 pub(crate) const COST_ROT: i32 = 17;

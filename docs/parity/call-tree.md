@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1778 | 450 | 14,329 | 93 | 528 |
+| done | 2228 | 1780 | 448 | 14,308 | 95 | 529 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 58 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 636 | 354 | 14,346 | 150 | 187 |
+| M7 | 990 | 652 | 338 | 13,546 | 164 | 196 |
 | M8 | 262 | 51 | 211 | 9,539 | 20 | 35 |
-| ui | 1185 | 192 | 993 | 28,898 | 16 | 85 |
-| **all** | 5075 | 3045 | 2030 | 67,749 | 280 | 921 |
+| ui | 1185 | 192 | 993 | 28,898 | 17 | 85 |
+| **all** | 5075 | 3063 | 2012 | 66,928 | 297 | 931 |
 
 ## The plan's tree (M7b)
 
-265 functions on the cards' **Ports** lines, 50 ported; 48 calls their Rust does not make and no marker excuses (26 observable, the rest silent; silent ones in italics); 22 unported functions they reach (1,078 C lines), 0 of them without an owner.
+265 functions on the cards' **Ports** lines, 67 ported; 68 calls their Rust does not make and no marker excuses (38 observable, the rest silent; silent ones in italics); 22 unported functions they reach (1,078 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -148,48 +148,37 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### E1
 
-42 ports, 37 ported, 28 missing calls, 62 unported functions reached.
+42 ports, 37 ported, 31 missing calls, 51 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | eat.c `doeat` | `dropy`, `floorfood`, `fprefx`, `violated_vegetarian`, `freeinv`, `stackobj`, `splitobj`, `make_stunned`, `remove_worn_item`, *`consume_oeaten`*, *`obj_nutrition`*, *`rounddiv`*, *`set_bknown`*, *`welded`* |
-| eat.c `eating_dangerous_corpse` | `eatfood` (callback) |
+| eat.c `eating_dangerous_corpse` | `eatfood` (callback), *`obj_here`* |
 | eat.c `eating_glob` | `eatfood` (callback) |
 | eat.c `eatspecial` | `eatfood` (callback), `useupall`, *`set_occupation`* |
-| eat.c `floorfood` | `obj_extract_self`, *`eat_ok` (callback)*, *`t_at`* |
+| eat.c `floorfood` | `obj_extract_self`, *`eat_ok` (callback)*, *`tin_ok` (callback)*, *`t_at`* |
 | eat.c `fprefx` | `singular`, *`iter_mons`* |
 | eat.c `garlic_breath` | *`olfaction`* |
-| eat.c `lesshungry` | `eatfood` (callback) |
+| eat.c `lesshungry` | `eatfood` (callback), `opentin` (callback) |
 | eat.c `maybe_cannibal` | *`were_beastie`* |
 | eat.c `rottenfood` | *`on_level`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
 | apply.c `o_unleash` | 1 | `eatspecial` | 12 | M7b |
-| apply.c `tinnable` | 1 | `floorfood` | 8 | M7b card E2 |
 | artifact.c `retouch_equipment` | 1 | `cpostfx` | 66 | M7b |
 | artifact.c `retouch_object` | 1 | `doeat` | 84 | M7b card A1 |
 | artifact.c `touch_artifact` | 1 | `doeat` | 67 | M7b card A1 |
-| eat.c `opentin` | 1 | `lesshungry` (callback) | 17 | M7b card E2 |
-| eat.c `start_tin` | 1 | `doeat` | 75 | M7b card E2 |
-| eat.c `tin_ok` | 1 | `floorfood` (callback) | 13 | M7b card E2 |
-| eat.c `use_up_tin` | 1 | `cpostfx` | 10 | M7b card E2 |
-| eat.c `vomit` | 1 | `choke` | 50 | M7b card E2 |
 | hack.c `still_chewing` | 1 | `doeat` | 176 | M7 |
-| invent.c `obj_here` | 1 | `eating_dangerous_corpse` | 9 | M7b card E2 |
 | rumors.c `couldnt_open_file` | 1 | `getrumor` | 13 | M8 |
 | rumors.c `init_rumors` | 1 | `getrumor` | 23 | M8 |
 | steed.c `dismount_steed` | 1 | `cpostfx` | 247 | M7c |
 | artifact.c `bane_applies` | 2 | `retouch_object` | 13 | M7b card A1 |
 | artifact.c `untouchable` | 2 | `retouch_equipment` | 39 | M7b card A1 |
-| eat.c `consume_tin` | 2 | `start_tin` | 172 | M7b card E2 |
 | invent.c `update_inventory` | 2 | `o_unleash` | 29 | interface |
-| mondata.c `cantvomit` | 2 | `vomit` | 12 | M7 |
 | worn.c `nxt_unbypassed_obj` | 2 | `retouch_equipment` | 11 | interface |
-| zap.c `ubreatheu` | 2 | `vomit` | 6 | M7b card E2 |
 | artifact.c `arti_invoke` | 3 | `untouchable` | 102 | M7b card A2 |
 | artifact.c `spec_applies` | 3 | `bane_applies` | 52 | M7b card A1 |
-| eat.c `costly_tin` | 3 | `consume_tin` | 14 | M7b card E2 |
 | artifact.c `arti_invoke_cost` | 4 | `arti_invoke` | 23 | M7b card A2 |
 | artifact.c `invoke_banish` | 4 | `arti_invoke` | 57 | M7b card A2 |
 | artifact.c `invoke_blinding_ray` | 4 | `arti_invoke` | 33 | M7b card A2 |
@@ -230,7 +219,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### E2
 
-17 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+17 ports, 17 ported, 17 missing calls, 0 unported functions reached.
+
+| Port | Missing calls |
+|---|---|
+| apply.c `use_tinning_kit` | `revive_corpse`, `set_tin_variety`, `consume_obj_charge`, `hold_another_object`, `useup`, `useupf`, `mksobj`, `instapetrify`, *`poly_when_stoned`*, *`costly_spot`*, *`shop_keeper`* |
+| eat.c `Popeye` | `opentin` (callback) |
+| eat.c `start_tin` | `opentin` (callback), *`set_occupation`* |
+| eat.c `use_tin_opener` | `start_tin`, *`tinopen_ok` (callback)*, *`thesimpleoname` (callback)* |
 
 ### F1
 
@@ -309,7 +305,8 @@ Silent calls are in italics.
 | apply.c `use_candle` | *`shop_keeper`* |
 | apply.c `use_lamp` | *`shop_keeper`*, `end_burn` |
 | apply.c `use_magic_whistle` | *`can_blow`*, `wake_nearby` |
-| apply.c `use_unicorn_horn` | *`acurr`*, *`attacktype_fordmg`*, `make_blinded`, `make_confused`, `make_deaf`, `make_hallucinated`, `make_sick`, `make_stunned`, `make_vomiting`, `xname` |
+| apply.c `use_tinning_kit` | *`costly_spot`*, *`poly_when_stoned`*, *`shop_keeper`*, `consume_obj_charge`, `hold_another_object`, `instapetrify`, `mksobj`, `revive_corpse`, `set_tin_variety`, `useup`, `useupf` |
+| apply.c `use_unicorn_horn` | *`acurr`*, *`attacktype_fordmg`*, `make_blinded`, `make_confused`, `make_deaf`, `make_hallucinated`, `make_sick`, `make_stunned`, `make_vomiting`, `vomit`, `xname` |
 | artifact.c `artifact_light` | *`is_art`* |
 | artifact.c `has_magic_key` | *`nxtobj`* |
 | artifact.c `is_magic_key` | *`is_art`* |
@@ -474,21 +471,25 @@ Silent calls are in italics.
 | dungeon.c `u_on_newpos` | *`on_level`*, `earth_sense` |
 | dungeon.c `unreachable_level` | *`on_level`* |
 | dungeon.c `update_lastseentyp` | *`db_under_typ`* |
+| eat.c `Popeye` | `opentin` (callback) |
 | eat.c `doeat` | *`consume_oeaten`*, *`obj_nutrition`*, *`rounddiv`*, *`set_bknown`*, *`welded`*, `dropy`, `floorfood`, `fprefx`, `freeinv`, `make_stunned`, `remove_worn_item`, `splitobj`, `stackobj`, `violated_vegetarian` |
 | eat.c `eat_brains` | *`Mgender`* |
-| eat.c `eating_dangerous_corpse` | `eatfood` (callback) |
+| eat.c `eatfood` | *`obj_here`* |
+| eat.c `eating_dangerous_corpse` | *`obj_here`*, `eatfood` (callback) |
 | eat.c `eating_glob` | `eatfood` (callback) |
 | eat.c `eatspecial` | *`set_occupation`*, `eatfood` (callback), `useupall` |
-| eat.c `floorfood` | *`eat_ok` (callback)*, *`t_at`*, `obj_extract_self` |
+| eat.c `floorfood` | *`eat_ok` (callback)*, *`t_at`*, *`tin_ok` (callback)*, `obj_extract_self` |
 | eat.c `fprefx` | *`iter_mons`*, `singular` |
 | eat.c `garlic_breath` | *`olfaction`* |
-| eat.c `lesshungry` | `eatfood` (callback) |
+| eat.c `lesshungry` | `eatfood` (callback), `opentin` (callback) |
 | eat.c `maybe_cannibal` | *`were_beastie`* |
-| eat.c `newuhs` | `eatfood` (callback), `unfaint` (callback) |
+| eat.c `newuhs` | `eatfood` (callback), `opentin` (callback), `unfaint` (callback) |
 | eat.c `reset_faint` | `unfaint` (callback) |
 | eat.c `rottenfood` | *`on_level`* |
 | eat.c `start_eating` | *`set_occupation`*, `eatfood` (callback) |
+| eat.c `start_tin` | *`set_occupation`*, `opentin` (callback) |
 | eat.c `tin_details` | `tin_variety` |
+| eat.c `use_tin_opener` | *`thesimpleoname` (callback)*, *`tinopen_ok` (callback)*, `start_tin` |
 | end.c `container_contents` | `discover_object` |
 | end.c `delayed_killer` | *`find_delayed_killer`* |
 | end.c `disclose` | `container_contents`, `show_conduct` |
@@ -509,6 +510,8 @@ Silent calls are in italics.
 | explode.c `explode` | *`In_hell`*, *`In_mines`*, *`on_level`* |
 | explode.c `mon_explodes` | *`Mgender`* |
 | fountain.c `dipfountain` | *`exist_artifact`*, *`money_cnt`* |
+| fountain.c `drinkfountain` | `vomit` |
+| fountain.c `drinksink` | `vomit` |
 | fountain.c `dryup` | *`get_iter_mons`* |
 | hack.c `air_turbulence` | *`on_level`* |
 | hack.c `avoid_moving_on_liquid` | *`is_pool_or_lava`* |
@@ -702,7 +705,7 @@ Silent calls are in italics.
 | nhlsel.c `l_selection_push_new` | *`selection_free`* |
 | nhlsel.c `l_selection_room` | *`selection_free`* |
 | nhlua.c `nhl_deltrap` | *`t_at`* |
-| nhlua.c `nhl_get_timertype` | `cleanup_burn` (table) |
+| nhlua.c `nhl_get_timertype` | `cleanup_burn` (table), `hatch_egg` (table) |
 | nhlua.c `nhl_getmap` | *`t_at`* |
 | nhlua.c `nhl_gettrap` | *`t_at`* |
 | objnam.c `armor_simple_name` | *`simpleonames`* |
@@ -722,7 +725,7 @@ Silent calls are in italics.
 | pickup.c `do_boh_explosion` | `is_boh_item_gone`, `obj_extract_self` |
 | pickup.c `do_loot_cont` | *`u_have_forceable_weapon`*, `doforce` (callback) |
 | pickup.c `doloot_core` | *`container_at`*, *`nxtobj`*, *`sobj_at`*, `get_adjacent_loc`, `mon_nam` |
-| pickup.c `in_container` | *`sellobj_state`*, *`stop_timer`* |
+| pickup.c `in_container` | *`obj_here`*, *`sellobj_state`*, *`stop_timer`* |
 | pickup.c `lift_object` | *`carrying`* |
 | pickup.c `out_container` | `obj_extract_self` |
 | pickup.c `pick_obj` | `obj_extract_self` |

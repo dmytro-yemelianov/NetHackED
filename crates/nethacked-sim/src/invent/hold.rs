@@ -346,9 +346,10 @@ impl SimulationWorld {
 
     /// What the hero loses with `obj`. `u.uhave` is read from the pack.
     // not modelled: an artifact's `set_artifact_intrinsic`,
-    // the figurine's timer and the tin being opened (M7)
+    // the figurine's timer (M7)
     // C: invent.c freeinv_core
     pub(crate) fn freeinv_core(&mut self, obj: ItemId) {
+        self.tin_leaves(obj);
         if self.otyp(obj) == Some(K::LOADSTONE) {
             self.curse(obj);
         } else if self.confers_luck(obj) {

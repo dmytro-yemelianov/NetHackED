@@ -221,6 +221,11 @@ impl SimulationWorld {
             Some(K::TALLOW_CANDLE | K::WAX_CANDLE) => return self.use_candle(item_id, events),
             Some(k) if is_instrument(k) => return self.do_play_instrument(item_id, events),
             Some(K::OIL_LAMP | K::MAGIC_LAMP | K::BRASS_LANTERN) => self.use_lamp(item_id, events),
+            Some(K::TINNING_KIT) => self.use_tinning_kit(item_id, events),
+            Some(K::TIN_OPENER) => {
+                self.use_tin_opener(item_id, events);
+                return false; // it spends its own time
+            }
             Some(K::MAGIC_MARKER) => return self.dowrite(item_id, events),
             _ if self.is_pick(item_id) || self.is_axe(item_id) => {
                 return self.use_pick_axe(item_id, events);

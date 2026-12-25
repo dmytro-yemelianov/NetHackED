@@ -7,7 +7,7 @@ use nethacked_i18n::Messages;
 use crate::eat::FloorFor;
 use crate::events::GameEvent;
 use crate::question::ItemsAsk;
-use crate::world::SimulationWorld;
+use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// The commands of M7b's items, which their port cards run.
@@ -29,12 +29,12 @@ impl SimulationWorld {
                 }
             }
             ActionAst::TinHere => {
-                let kit = self
-                    .invent()
-                    .into_iter()
-                    .find(|&o| self.otyp(o) == Some(K::TINNING_KIT));
-                if let Some(kit) = kit {
-                    self.use_tinning_kit(kit, events);
+                let is_kit = |&o: &_| self.otyp(o) == Some(K::TINNING_KIT);
+                match self.invent().iter().position(is_kit) {
+                    Some(kit) => events.extend(self.handle_apply(kit)),
+                    None => {
+                        say(events, &Messages::nothing_to("use or apply", self.locale));
+                    }
                 }
             }
             // not modelled: the maps of explore and debug modes (M8)

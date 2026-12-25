@@ -39,12 +39,13 @@ impl SimulationWorld {
             A::GenocideClass { tries } => self.do_class_genocide(*tries, text_of(reply), events),
             A::ContinueEating => self.continue_eating(*reply == Reply::Yes),
             A::MealWarning { food } => self.eat_warned(*food, *reply == Reply::Yes, events),
-            A::TinEat { tin } => self.tin_eaten(*tin, *reply == Reply::Yes, events),
+            A::TinEat { tin, way } => self.tin_eaten(*tin, *way, *reply == Reply::Yes, events),
             A::Floor { kit, step } => self.answer_floor(*kit, *step, reply, events),
             A::FloorPick { kit } => {
                 let q = self.floor_getobj(*kit);
                 match self.getobj_answer(&q, reply, events) {
                     Chosen::Again => return false,
+                    chosen if self.is_tin_opener(*kit) => self.tin_to_open_picked(chosen, events),
                     chosen => self.floorfood_picked(FloorFor::of_kit(*kit), chosen, events),
                 }
             }

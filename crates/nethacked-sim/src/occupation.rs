@@ -236,8 +236,7 @@ impl SimulationWorld {
             Some(Occupation::ForcingLock) => self.forcelock(&mut events),
             Some(Occupation::Studying) => self.learn(&mut events),
             Some(Occupation::Engraving) => self.engrave(&mut events),
-            // not ported: opentin (M7); none is started
-            Some(Occupation::OpeningTin) => false,
+            Some(Occupation::OpeningTin) => self.opentin(&mut events),
             None => false,
         };
         if !going {

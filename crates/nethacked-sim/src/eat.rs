@@ -25,6 +25,9 @@ mod nonfood;
 mod postfx;
 mod refuse;
 mod taboo;
+mod tin;
+mod tin_kit;
+mod tin_open;
 mod warn;
 
 pub(crate) use floor::FloorFor;

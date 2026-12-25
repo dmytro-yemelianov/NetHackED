@@ -125,6 +125,7 @@ mod u_init;
 mod uhitm;
 mod untrap;
 mod vault;
+mod vomit;
 pub mod walls;
 mod weapon;
 pub mod zap_state;

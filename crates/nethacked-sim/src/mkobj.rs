@@ -14,6 +14,7 @@ mod corpstat;
 pub use corpstat::CorpstatFlags;
 mod erosion;
 mod glob;
+mod hatch;
 mod init;
 pub(crate) mod kinds;
 pub(crate) mod probs;

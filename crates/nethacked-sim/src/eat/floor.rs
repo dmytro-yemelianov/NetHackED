@@ -9,7 +9,9 @@ use nethacked_i18n::Messages;
 use nethacked_types::{ItemClass, Tile, TrapType};
 
 use crate::events::GameEvent;
-use crate::question::{Chosen, FloorStep, Getobj, ItemsAsk, MagicAsk, FLOOR_EAT, FLOOR_TIN};
+use crate::question::{
+    Chosen, FloorStep, Getobj, ItemsAsk, MagicAsk, FLOOR_EAT, FLOOR_TIN, OPEN_TIN,
+};
 use crate::sight::UTrapType;
 use crate::untrap::GetobjOk;
 use crate::world::{say, SimulationWorld};
@@ -89,9 +91,15 @@ impl SimulationWorld {
         form.is_some_and(|d| metallivorous(d) && d.id != Some(M::RUST_MONSTER))
     }
 
-    /// `getobj("eat", eat_ok)` or `getobj("tin", tin_ok)`.
+    /// Whether the tool of a question is a tin opener, not a kit.
+    pub fn is_tin_opener(&self, kit: Option<ItemId>) -> bool {
+        kit.is_some_and(|k| self.otyp(k) == Some(K::TIN_OPENER))
+    }
+
+    /// `getobj("open", tinopen_ok)`, `getobj("eat", eat_ok)` or `getobj("tin", tin_ok)`.
     pub(crate) fn floor_getobj(&self, kit: Option<ItemId>) -> Getobj {
         match kit {
+            Some(_) if self.is_tin_opener(kit) => OPEN_TIN,
             Some(_) => FLOOR_TIN,
             None if self.eats_gold() => Getobj {
                 gold: GetobjOk::Suggest,

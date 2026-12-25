@@ -48,7 +48,7 @@ ea-dog	whole	1
 ea-doppelganger	whole	1
 ea-egg	whole	13
 ea-egg-pyrolisk	whole	13
-ea-egg-stale	differs Draw	0
+ea-egg-stale	whole	37
 ea-egg-stone	whole	13
 ea-eucalyptus	whole	13
 ea-eucalyptus-sick	whole	13
@@ -58,7 +58,7 @@ ea-floating-eye-raven	whole	1
 ea-floor	whole	13
 ea-floor-no	whole	13
 ea-garlic	whole	13
-ea-garlic-undead	differs Message	2
+ea-garlic-undead	whole	13
 ea-genetic-engineer	whole	1
 ea-giant-bat	whole	1
 ea-giant-mimic	whole	85
@@ -150,7 +150,7 @@ ea-rotten-faint	whole	13
 ea-rotten-hear-again	whole	37
 ea-rotten-nothing	whole	13
 ea-rotten-old-blessed	whole	13
-ea-rotten-old-rn2	differs Draw	0
+ea-rotten-old-rn2	whole	13
 ea-rotten-trippy	whole	13
 ea-rustproof	whole	13
 ea-scroll-mail	whole	13
@@ -172,10 +172,10 @@ ea-taste-4	whole	1
 ea-teleport	whole	1
 ea-temp-givit	whole	1
 ea-trident	whole	13
-ea-tripe	differs Draw	0
+ea-tripe	whole	13
 ea-tripe-dog	whole	13
 ea-tripe-orc	whole	13
-ea-tripe-vomit	differs Draw	0
+ea-tripe-vomit	whole	13
 ea-vegetarian-monk	whole	1
 ea-wax	whole	13
 ea-werejackal	whole	1

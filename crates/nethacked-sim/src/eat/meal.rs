@@ -119,7 +119,7 @@ impl SimulationWorld {
                 // done_eating() must not issue the message of vomit()
                 let kept = (self.moveloop.nomovemsg, self.moveloop.can_move_again);
                 if !had_message {
-                    (self.moveloop.nomovemsg, self.moveloop.can_move_again) = (None, false);
+                    self.forget_nomovemsg();
                 }
                 self.done_eating(false, events);
                 if !had_message {
@@ -285,6 +285,14 @@ impl SimulationWorld {
         true
     }
 
+    /// C `gn.nomovemsg = 0`: who still cannot move then comes round with
+    /// `unmul`'s own "You can move again.".
+    // C: part of hack.c unmul
+    fn forget_nomovemsg(&mut self) {
+        self.moveloop.nomovemsg = None;
+        self.moveloop.can_move_again = self.hero.afflictions.transient.helpless > 0;
+    }
+
     /// C `done_eating`: the meal's hunger line (`newuhs(FALSE)` against the
     /// state it began in), the last line, the food's effects, and the food
     /// is used up.
@@ -303,7 +311,7 @@ impl SimulationWorld {
             if message && !line.is_empty() {
                 say(events, &line);
             }
-            (self.moveloop.nomovemsg, self.moveloop.can_move_again) = (None, false);
+            self.forget_nomovemsg();
         } else if message {
             let food = self.food_xname(piece, true);
             let fire = self.youmonst_data().and_then(|d| d.id) == Some(M::FIRE_ELEMENTAL);

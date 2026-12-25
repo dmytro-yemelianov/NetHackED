@@ -59,6 +59,14 @@ pub(crate) const FLOOR_TIN: Getobj = Getobj {
     allowcnt: false,
 };
 
+/// C `getobj("open", tinopen_ok, GETOBJ_NOFLAGS)`.
+pub(crate) const OPEN_TIN: Getobj = Getobj {
+    word: "open",
+    ok: SimulationWorld::tinopen_ok,
+    gold: GetobjOk::Exclude,
+    allowcnt: false,
+};
+
 /// C `getobj("destroy", any_worn_armor_ok, GETOBJ_PROMPT)`.
 pub(crate) const DESTROY_ARMOR: Getobj = Getobj {
     word: "destroy",

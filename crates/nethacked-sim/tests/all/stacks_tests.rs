@@ -671,6 +671,8 @@ fn water_potion(w: &mut SimulationWorld, buc: nethacked_types::Buc) -> ItemId {
 fn the_timer_queue_calls_hatch_egg_and_burn_object() {
     let mut w = hero();
     let egg = carry(&mut w, K::EGG, 1);
+    let species = nethacked_arena::CorpseSpecies::Vanilla("CHICKATRICE".into());
+    w.arena.items[egg].obj.corpsenm = Some(species);
     let lamp = carry(&mut w, K::OIL_LAMP, 1);
     set_hatching(&mut w, egg);
     let target = nethacked_sim::ObjectTimerTarget::Active(lamp);
@@ -680,7 +682,7 @@ fn the_timer_queue_calls_hatch_egg_and_burn_object() {
     w.take_entered_stubs();
     w.step_player_action(ActionAst::Wait);
     let entered = w.take_entered_stubs();
-    assert!(entered.contains(&"hatch_egg"), "{entered:?}");
+    assert!(!w.arena.items.contains_key(egg), "it hatched");
     assert!(entered.contains(&"burn_object"), "{entered:?}");
     assert!(w.object_timers.entries().is_empty());
 }

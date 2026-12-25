@@ -62,7 +62,7 @@ fn every_question_of_items_survives_a_save_and_takes_its_answer() {
         (A::GenocideClass { tries: 1 }, K::Text, Reply::Quit),
         (A::ContinueEating, K::YesNo, Reply::No),
         (A::MealWarning { food: obj }, K::YesNo, Reply::Yes),
-        (A::TinEat { tin: obj }, K::YesNo, Reply::No),
+        (A::TinEat { tin: obj, way: 0 }, K::YesNo, Reply::No),
         (
             A::Floor {
                 kit: None,
