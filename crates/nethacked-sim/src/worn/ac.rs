@@ -61,7 +61,7 @@ impl SimulationWorld {
             uac -= 2;
         }
         if self.uprop(Prop::Protection).intrinsic & INTRINSIC != 0 {
-            uac -= self.divine_protection as i32;
+            uac -= self.divine_protection;
         }
         uac -= self.progress.uspellprot as i32;
         if uac.abs() > AC_MAX {

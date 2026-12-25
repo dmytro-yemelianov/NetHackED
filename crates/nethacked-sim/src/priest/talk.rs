@@ -240,8 +240,8 @@ impl SimulationWorld {
         while offer >= 2 * suggested {
             let b = self.divine_protection;
             if b == 0 {
-                self.divine_protection = self.rn1(3, 2) as u32;
-            } else if b < 20 && (b < 9 || self.rn2(b) == 0) {
+                self.divine_protection = self.rn1(3, 2);
+            } else if b < 20 && (b < 9 || self.rn2(b as u32) == 0) {
                 self.divine_protection += 1;
             }
             offer -= 2 * suggested;

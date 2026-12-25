@@ -32,7 +32,11 @@ fn leave_her_alone(w: &mut SimulationWorld) {
 }
 
 fn alone() -> SimulationWorld {
-    let mut w = one_hero::new(5);
+    alone_on(5)
+}
+
+fn alone_on(seed: u64) -> SimulationWorld {
+    let mut w = one_hero::new(seed);
     w.set_locale(Locale::En);
     leave_her_alone(&mut w);
     w
@@ -165,4 +169,41 @@ fn corpse_of(w: &mut SimulationWorld, pm: M) -> ItemId {
     item.corpse_species = Some(CorpseSpecies::Vanilla(name.replace(' ', "_")));
     item.obj.age = age;
     w.addinv(corpse, &mut Vec::new())
+}
+
+/// She takes on the shape of `pm`.
+fn become_a(w: &mut SimulationWorld, pm: M) {
+    (w.hero.umonnum, w.hero.mh, w.hero.mhmax) = (mndx(w, pm), 30, 30);
+}
+
+/// eat.c eataccessory, do_wear.c find_ac: a ring of negative protection makes
+/// her armor class worse than none would, and a save keeps it so.
+#[test]
+fn an_eaten_ring_may_take_protection_below_none() {
+    // a game where the ring is of metal
+    let xorn = |seed| {
+        let mut w = alone_on(seed);
+        become_a(&mut w, M::XORN);
+        let ring = w.mksobj(K::RIN_PROTECTION, false, false);
+        w.is_edible(ring).then_some(w)
+    };
+    let mut w = (1..20).find_map(xorn).expect("a metal ring");
+    w.find_ac();
+    let ac = w.arena.actors[w.player_id].ac;
+    assert_eq!(w.divine_protection, 0);
+    for _ in 0..40 {
+        let ring = w.mksobj(K::RIN_PROTECTION, false, false);
+        w.arena.items[ring].enchantment = -3;
+        let ring = w.addinv(ring, &mut Vec::new());
+        w.player_nutrition = 500;
+        let idx = letter(&w, ring);
+        let lines = play(&mut w, ActionAst::Eat(idx));
+        if lines.iter().any(|l| l.starts_with("Magic spreads")) {
+            break; // two of three rings have an effect
+        }
+    }
+    assert_eq!(w.divine_protection, -3);
+    w = loaded(&w);
+    w.find_ac();
+    assert_eq!(w.arena.actors[w.player_id].ac, ac + 3);
 }

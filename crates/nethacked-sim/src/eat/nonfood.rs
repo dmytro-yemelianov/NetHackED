@@ -351,8 +351,7 @@ impl SimulationWorld {
                 self.set_intrinsic(Prop::Protection, FROMOUTSIDE);
                 // fixed amount for amulet
                 let inc = if typ == K::RIN_PROTECTION { spe } else { 2 };
-                let blessed = self.bounded_increase(self.divine_protection as i32, inc, typ);
-                self.divine_protection = blessed.max(0) as u32;
+                self.divine_protection = self.bounded_increase(self.divine_protection, inc, typ);
             }
         }
     }
