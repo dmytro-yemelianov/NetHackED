@@ -16,6 +16,7 @@ use super::Aim;
 use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::mgear::species::attacktype;
+use crate::mhitu::getmattk::NATTK;
 use crate::mon_types::{MAttk, MTrap, MmFlags};
 use crate::monmove::isok;
 use crate::mtravel::levels::helpless;
@@ -117,14 +118,18 @@ impl SimulationWorld {
     fn kicks_of_the_form(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let (tmp, penalty) = self.find_roll_to_hit(mon, At::Kick, None, &mut 0, events);
         self.mon_maybe_unparalyze(mon);
-        let form = self.youmonst_data();
-        let kicks = form.map_or(Vec::new(), |d| d.attacks.to_vec());
-        for uattk in kicks.iter().filter(|a| a.at == At::Kick) {
+        for i in 0..NATTK {
             // first of two kicks might have provoked counterattack that has
             // incapacitated the hero (ie, floating eye)
             if self.hero_helpless() || self.ending.game.is_some() {
                 break;
             }
+            // read again each time: a passive answer may have ended the form
+            let form = self.youmonst_data();
+            let uattk = form.and_then(|d| d.attacks.get(i)).copied();
+            let Some(uattk) = uattk.filter(|a| a.at == At::Kick) else {
+                continue;
+            };
             let kickdieroll = self.rnd(20) as i32;
             let feet = WornMask::W_ARMF;
             let (specialdmg, _) = self.special_dmgval(self.player_id, mon, feet);
@@ -136,12 +141,12 @@ impl SimulationWorld {
                 break; // skip any additional kicks
             }
             if tmp <= kickdieroll {
-                self.missum(mon, uattk, tmp + penalty > kickdieroll, events);
+                self.missum(mon, &uattk, tmp + penalty > kickdieroll, events);
                 self.kick_answered(mon, false, true, events);
                 continue;
             }
             say(events, &Messages::you_kick(&whom, self.locale));
-            let sum = self.damageum(mon, uattk, specialdmg, events);
+            let sum = self.damageum(mon, &uattk, specialdmg, events);
             let died = sum.contains(MAttk::DEF_DIED);
             self.kick_answered(mon, sum != MAttk::MISS, !died, events);
             if died {

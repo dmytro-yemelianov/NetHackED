@@ -29,7 +29,7 @@ impl SimulationWorld {
         let Some(m) = self.arena.actors.get(mon).or(left) else {
             return;
         };
-        let (hp, wormno) = (m.hp, m.mon.wormno);
+        let (hp, wormno, m_id) = (m.hp, m.mon.wormno, m.mon.m_id);
         if flees && hp < m.max_hp / 2 && !self.engulfing_u(mon) {
             // maybe should regurgitate if swallowed?
             let fleetime = if self.rn2(3) == 0 {
@@ -37,8 +37,12 @@ impl SimulationWorld {
             } else {
                 0
             };
-            // not modelled: the flight of one that has left the level (M7)
-            self.monflee(mon, fleetime, false, true, events);
+            match self.arena.actors.contains_key(mon) {
+                true => self.monflee(mon, fleetime, false, true, events),
+                false => self.with_migrant(m_id, |w, mon| {
+                    w.monflee(mon, fleetime, false, true, events);
+                }),
+            }
             let sticky = self.youmonst_data().is_some_and(sticks);
             if self.plight.ustuck == Some(mon) && !self.plight.uswallow && !sticky {
                 self.set_ustuck(None);
