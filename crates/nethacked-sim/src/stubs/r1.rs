@@ -1,14 +1,17 @@
 //! The stubs of card R1 of M7b: the card's port replaces each.
 
-use crate::SimulationWorld;
+use super::entered_stub;
+use crate::{CharacterChoice, SimulationWorld};
 
-impl SimulationWorld {
+impl CharacterChoice {
     // C: role.c randrole
     pub(crate) fn randrole(&mut self, _for_display: bool) -> i32 {
-        self.entered_stub("randrole");
+        entered_stub("randrole");
         0
     }
+}
 
+impl SimulationWorld {
     // C: u_init.c skills_for_role
     pub(crate) fn skills_for_role(&mut self) {
         self.entered_stub("skills_for_role");

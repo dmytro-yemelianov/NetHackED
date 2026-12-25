@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1778 | 450 | 14,329 | 94 | 528 |
+| done | 2228 | 1778 | 450 | 14,329 | 93 | 528 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 58 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
 | M7 | 990 | 609 | 381 | 15,512 | 174 | 195 |
 | M8 | 262 | 50 | 212 | 9,585 | 20 | 35 |
 | ui | 1185 | 192 | 993 | 28,898 | 16 | 85 |
-| **all** | 5075 | 3017 | 2058 | 68,961 | 305 | 929 |
+| **all** | 5075 | 3017 | 2058 | 68,961 | 304 | 929 |
 
 ## The plan's tree (M7b)
 
@@ -307,7 +307,6 @@ Silent calls are in italics.
 |---|---|
 | allmain.c `moveloop_core` | *`on_level`* |
 | allmain.c `moveloop_preamble` | *`initrack`* |
-| allmain.c `newgame` | `role_init` |
 | allmain.c `regen_hp` | *`on_level`* |
 | apply.c `doapply` | *`is_art`*, *`set_bknown`*, `Blindf_off`, `Blindf_on`, `bagotricks`, `cursed`, `flip_coin`, `hornoplenty`, `unbless`, `use_magic_whistle`, `use_unicorn_horn` |
 | apply.c `flip_coin` | `splitobj` |

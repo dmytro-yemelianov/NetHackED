@@ -10,6 +10,7 @@ pub mod attributes;
 pub mod bones;
 pub mod calendar;
 pub mod carry_over;
+mod character_choice;
 pub mod combat;
 mod corpse_revival;
 mod detect;
@@ -140,6 +141,7 @@ mod write;
 
 pub use actions::items::{is_fake_amulet, is_real_amulet, normalize_wish_name};
 pub use attributes::{attr_text, Attr};
+pub use character_choice::{CharacterChoice, ChoiceAsk, ChoiceQuestion};
 pub use discoveries::{DiscoClass, DiscoLine};
 pub use end::{EndHow, EndState, GameEnd, Killer};
 pub use events::{Flown, GameEvent};
