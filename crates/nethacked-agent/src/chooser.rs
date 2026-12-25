@@ -209,9 +209,12 @@ impl Chooser {
         None
     }
 
+    /// The row of `key`: its letter, else its unseen accelerator.
     fn row_of(&self, key: char) -> Option<usize> {
         let rows = self.choice.pending_question()?.rows;
-        rows.iter().position(|row| row.letter == key)
+        let accels = &self.choice.question.as_ref()?.accels;
+        let by_letter = rows.iter().position(|row| row.letter == key);
+        by_letter.or_else(|| accels.iter().position(|&a| a == Some(key)))
     }
 }
 

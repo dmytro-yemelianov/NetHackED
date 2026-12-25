@@ -53,6 +53,9 @@ pub struct ChoiceQuestion {
     /// C's letter of each row; empty: from `a`.
     #[serde(default)]
     pub letters: Vec<char>,
+    /// The unseen second key of each row, if it has one.
+    #[serde(default)]
+    pub accels: Vec<Option<char>>,
     /// The lines of the menu that are no rows, each with the row it stands before.
     #[serde(default)]
     pub heads: Vec<(usize, String)>,
@@ -141,6 +144,7 @@ impl CharacterChoice {
             prompt,
             rows,
             letters: Vec::new(),
+            accels: Vec::new(),
             heads: Vec::new(),
             on: Vec::new(),
         });

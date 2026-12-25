@@ -341,6 +341,7 @@ impl CharacterChoice {
             ChoiceAsk::PickForMe | ChoiceAsk::Confirm => Messages::is_this_ok(locale)[0],
         };
         let (mut rows, mut letters, mut heads, mut on) = (vec![], vec![], vec![], vec![]);
+        let mut accels = vec![];
         for line in self.menu(ask, locale) {
             match line {
                 Line::Text(text) => heads.push((rows.len(), text)),
@@ -348,19 +349,21 @@ impl CharacterChoice {
                     letter,
                     text,
                     on: picked,
+                    accel,
                     ..
                 } => {
                     if picked {
                         on.push(rows.len());
                     }
                     letters.push(letter);
+                    accels.push(accel);
                     rows.push(text);
                 }
             }
         }
         self.ask(ask, prompt.into(), rows);
         if let Some(q) = &mut self.question {
-            (q.letters, q.heads, q.on) = (letters, heads, on);
+            (q.letters, q.accels, q.heads, q.on) = (letters, accels, heads, on);
         }
     }
 

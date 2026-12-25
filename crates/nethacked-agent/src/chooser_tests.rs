@@ -74,3 +74,23 @@ fn the_filter_ticks_rows_and_leaves_them_out() {
     keys(&mut c, "\n");
     assert!(letters(&c).starts_with("bchkm"), "{}", letters(&c));
 }
+
+/// The capital of a race, a gender or an alignment picks its row, unseen; a role has none.
+// C: role.c setup_racemenu, setup_gendmenu, setup_algnmenu
+#[test]
+fn a_capital_is_an_unseen_accelerator_but_not_of_roles() {
+    let mut c = chooser("Ann");
+    keys(&mut c, "nW");
+    assert_eq!(c.view().unwrap().prompt, "Pick a role or profession");
+    keys(&mut c, "vH");
+    assert!(letters(&c).starts_with("ln*"), "{}", letters(&c));
+    keys(&mut c, "N");
+    assert!(c.view().unwrap().prompt.starts_with("Is this ok?"));
+    let mut dwarf = chooser("Ann");
+    keys(&mut dwarf, "nvD");
+    assert!(dwarf.view().unwrap().prompt.starts_with("Is this ok?"));
+    let mut wizard = chooser("Ann");
+    keys(&mut wizard, "nweF");
+    keys(&mut wizard, "\n");
+    assert_eq!(wizard.choice.config().unwrap().gender, Gender::Female);
+}
