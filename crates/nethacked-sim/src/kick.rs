@@ -1,10 +1,11 @@
 //! The hero's kick (C dokick.c): `dokick`, a kick at nothing, at something
 //! hard and at a door. A monster is in [`monster`], what lies on the floor in
-//! [`object`], furniture and secret doors in [`fixture`].
+//! [`object`], furniture and secret doors in [`fixture`], a tree in [`tree`].
 
 mod fixture;
 mod monster;
 mod object;
+mod tree;
 
 use nethacked_arena::ActorId;
 use nethacked_core::ac::ArmorSlot;
@@ -41,7 +42,6 @@ fn kicked_terrain(tile: Option<&Tile>) -> &'static str {
     };
     match tile {
         Tile::Door { .. } => "a door",
-        Tile::Tree { .. } => "a tree",
         t if t.is_stwall() => "a wall",
         t if t.is_obstructed() => "a rock",
         Tile::Throne { .. } => "a throne",
@@ -61,7 +61,7 @@ impl SimulationWorld {
     /// The `#kick` command toward `target`, next to the hero; whether it took
     /// her turn.
     // not modelled: a form's kick attacks, `damageum` (M7c); the kick of a
-    // steed (M7c); a tree (M7b)
+    // steed (M7c)
     // C: dokick.c dokick
     pub(crate) fn dokick(&mut self, target: Coord, events: &mut Vec<GameEvent>) -> bool {
         if self.hero.mount.is_some() {
@@ -94,16 +94,8 @@ impl SimulationWorld {
             self.say_cannot_kick(CannotKick::NothingToBrace, events);
             return false;
         }
-        let tile = at.map(|c| self.level.get_tile(c).clone());
         let mtmp = at.and_then(|c| Some((self.m_at(c)?, c)));
-        let unported = match mtmp {
-            Some(_) => self.kicks_as_a_form(),
-            None => {
-                matches!(tile, Some(Tile::Tree { .. }))
-                    && at.is_some_and(|c| self.arena.items_at_floor(c).is_empty())
-            }
-        };
-        if unported {
+        if mtmp.is_some() && self.kicks_as_a_form() {
             say(events, Messages::not_yet(self.locale));
             return false;
         }
@@ -278,7 +270,10 @@ impl SimulationWorld {
         self.kick_says(KickLine::Ouch, events);
         self.exercise(Attr::Dex, false, events);
         self.exercise(Attr::Str, false, events);
-        let mut what = kicked_terrain(aim.at.map(|c| self.level.get_tile(c)));
+        let mut what = match aim.at {
+            Some(c) if self.is_tree(c) => "a tree", // an arboreal level's stone too
+            at => kicked_terrain(at.map(|c| self.level.get_tile(c))),
+        };
         if let Some(mut at) = aim.at {
             self.feel_newsym(at, events); // we know we hit it
             if self.is_drawbridge_wall(at).is_some() {

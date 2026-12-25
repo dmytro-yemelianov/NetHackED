@@ -1,0 +1,13 @@
+; tree-buzz: she hears the bees in a tree she kicks
+@turns
+@want low buzzing
+@retry 60
+@nowizard
+yn-default y
+setup
+probe
+log on
+key ^D
+yn l
+log off
+probe

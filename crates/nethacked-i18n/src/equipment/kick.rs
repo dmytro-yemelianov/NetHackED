@@ -93,6 +93,9 @@ pub enum KickLine {
     Klunk {
         deaf: bool,
     },
+    /// Of a tree, by what comes out of it.
+    TreeOccupants,
+    StaleHoney,
     OozeGushes,
     DishWasher {
         blind: bool,
@@ -159,6 +162,8 @@ impl KickLine {
             L::HeadstoneBreaks { blind: false } => "The headstone topples over and breaks!",
             L::Klunk { deaf: true } => "Klunk!",
             L::Klunk { deaf: false } => "Klunk!  The pipes vibrate noisily.",
+            L::TreeOccupants => "You've attracted the tree's former occupants!",
+            L::StaleHoney => "You smell stale honey.",
             L::OozeGushes => "A black ooze gushes up from the drain!",
             L::DishWasher { blind: true } => "Something returns!",
             L::DishWasher { blind: false } => "The dish washer returns!",
@@ -214,6 +219,8 @@ impl KickLine {
             L::HeadstoneBreaks { blind: false } => "Надгробок падає й розколюється!",
             L::Klunk { deaf: true } => "Дзеньк!",
             L::Klunk { deaf: false } => "Дзеньк! Труби гучно деренчать.",
+            L::TreeOccupants => "Ви потривожили колишніх мешканців дерева!",
+            L::StaleHoney => "Пахне старим медом.",
             L::OozeGushes => "Зі стоку вихлюпує чорний слиз!",
             L::DishWasher { blind: true } => "Щось повертається!",
             L::DishWasher { blind: false } => "Посудомийка повертається!",
@@ -274,6 +281,35 @@ impl Messages {
         match locale {
             Locale::En => format!("{hears} a gushing sound."),
             Locale::Uk => format!("{hears} якесь булькотіння."),
+        }
+    }
+
+    /// C `kick_nondoor`: `You_hear("a low buzzing.")` in a tree.
+    pub fn hears_tree_buzzing(hears: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{hears} a low buzzing."),
+            Locale::Uk => format!("{hears} тихе дзижчання."),
+        }
+    }
+
+    /// C `kick_nondoor`: `Some %s fall from the tree!`; `fruit` is its
+    /// `xname`, of one with its article.
+    pub fn falls_from_tree(fruit: &str, plural: bool, locale: Locale) -> String {
+        match (locale, plural) {
+            (Locale::En, true) => format!("Some {fruit} fall from the tree!"),
+            (Locale::En, false) => {
+                format!("{} falls from the tree!", crate::capitalize_first(fruit))
+            }
+            (Locale::Uk, true) => format!("З дерева падають: {fruit}!"),
+            (Locale::Uk, false) => format!("З дерева падає: {fruit}!"),
+        }
+    }
+
+    /// C `kick_nondoor`: `%ld %s got caught in the branches.`
+    pub fn caught_in_branches(n: u32, fruit: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{n} {fruit} got caught in the branches."),
+            Locale::Uk => format!("Застрягло в гілках ({n}): {fruit}."),
         }
     }
 
