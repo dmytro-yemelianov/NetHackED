@@ -228,7 +228,7 @@ fn hands_uk(hand: MonHand) -> &'static str {
 }
 
 /// `fingers_or_gloves(TRUE)`.
-pub(super) fn fingers_uk(what: &str) -> &'static str {
+pub(crate) fn fingers_uk(what: &str) -> &'static str {
     match what {
         "fingers" => "пальці",
         "gloves" => "рукавиці",

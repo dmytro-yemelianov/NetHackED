@@ -1,105 +1,105 @@
-t1-figurine-blessed-jackal	stub use_figurine	0
-t1-figurine-blessed-pony	stub use_figurine	0
-t1-figurine-blind	stub use_figurine	0
-t1-figurine-boulder	stub use_figurine	0
+t1-figurine-blessed-jackal	whole	1
+t1-figurine-blessed-pony	whole	1
+t1-figurine-blind	whole	1
+t1-figurine-boulder	whole	1
 t1-figurine-cancel	whole	1
-t1-figurine-cursed-hill-giant	stub use_figurine	0
-t1-figurine-cursed-jackal	stub use_figurine	0
-t1-figurine-cursed-newt	stub use_figurine	0
-t1-figurine-down	stub use_figurine	0
-t1-figurine-hider	stub use_figurine	0
-t1-figurine-invisible	stub use_figurine	0
-t1-figurine-mimic	stub use_figurine	0
-t1-figurine-occupied	stub use_figurine	0
-t1-figurine-pit	stub use_figurine	0
-t1-figurine-self	stub use_figurine	0
+t1-figurine-cursed-hill-giant	whole	1
+t1-figurine-cursed-jackal	whole	1
+t1-figurine-cursed-newt	whole	1
+t1-figurine-down	whole	1
+t1-figurine-hider	whole	1
+t1-figurine-invisible	whole	1
+t1-figurine-mimic	whole	1
+t1-figurine-occupied	whole	1
+t1-figurine-pit	whole	1
+t1-figurine-self	whole	1
 t1-figurine-swallowed	whole	5
-t1-figurine-timer	differs Hero	0
-t1-figurine-timer-blind	differs Hero	0
-t1-figurine-timer-swallowed	differs Hero	0
-t1-figurine-timer-uncursed	differs Hero	0
-t1-figurine-uncursed-giant-eel	stub use_figurine	0
-t1-figurine-uncursed-gnome	stub use_figurine	0
-t1-figurine-uncursed-jackal	stub use_figurine	0
-t1-figurine-wall	stub use_figurine	0
-t1-figurine-water-eel	stub use_figurine	0
-t1-grease-cancel	stub use_grease	0
-t1-grease-cursed-3	stub use_grease	0
-t1-grease-cursed-4	stub use_grease	0
-t1-grease-cursed-5	stub use_grease	0
-t1-grease-cursed-6	stub use_grease	0
-t1-grease-cursed-8	stub use_grease	0
-t1-grease-empty	stub use_grease	0
-t1-grease-glib	stub use_grease	0
-t1-grease-hands	stub use_grease	0
-t1-grease-hands-gloves	stub use_grease	3
-t1-grease-inner	stub use_grease	12
-t1-grease-item	stub use_grease	0
+t1-figurine-timer	whole	6
+t1-figurine-timer-blind	whole	6
+t1-figurine-timer-swallowed	whole	7
+t1-figurine-timer-uncursed	whole	6
+t1-figurine-uncursed-giant-eel	whole	1
+t1-figurine-uncursed-gnome	whole	1
+t1-figurine-uncursed-jackal	whole	1
+t1-figurine-wall	whole	1
+t1-figurine-water-eel	whole	1
+t1-grease-cancel	whole	1
+t1-grease-cursed-3	whole	1
+t1-grease-cursed-4	whole	1
+t1-grease-cursed-5	whole	1
+t1-grease-cursed-6	whole	1
+t1-grease-cursed-8	whole	1
+t1-grease-empty	whole	1
+t1-grease-glib	whole	1
+t1-grease-hands	whole	1
+t1-grease-hands-gloves	whole	4
+t1-grease-inner	whole	13
+t1-grease-item	whole	1
 t1-grease-nohands	whole	1
-t1-grease-worn	stub use_grease	7
-t1-stone-archeologist	stub use_stone	0
-t1-stone-blessed	stub use_stone	0
-t1-stone-blind	stub use_stone	0
-t1-stone-cloth	stub use_stone	0
-t1-stone-cursed	stub use_stone	0
-t1-stone-cursed-blind	stub use_stone	0
-t1-stone-cursed-hallu	stub use_stone	0
-t1-stone-gem	stub use_stone	0
-t1-stone-glass	stub use_stone	0
-t1-stone-gold	stub use_stone	0
-t1-stone-hallu	stub use_stone	0
-t1-stone-iron	stub use_stone	0
-t1-stone-iron-touch	stub use_stone	0
-t1-stone-loadstone	stub use_stone	0
-t1-stone-paper	stub use_stone	0
-t1-stone-potion	stub use_stone	0
-t1-stone-ring	stub use_stone	0
-t1-stone-self	stub use_stone	0
-t1-stone-silver	stub use_stone	0
-t1-stone-wax	stub use_stone	0
-t1-stone-wood	stub use_stone	0
-t1-towel-blast	differs Message	0
-t1-towel-clean	stub use_towel	0
-t1-towel-cream	stub use_towel	0
-t1-towel-cream-blind	stub use_towel	0
-t1-towel-cursed-1	stub use_towel	0
-t1-towel-cursed-2	stub use_towel	0
-t1-towel-cursed-3	stub use_towel	0
-t1-towel-cursed-4	stub use_towel	0
-t1-towel-cursed-5	stub use_towel	0
-t1-towel-cursed-6	stub use_towel	0
-t1-towel-cursed-blindfold	stub use_towel	1
-t1-towel-cursed-stuck	stub use_towel	1
+t1-grease-worn	whole	8
+t1-stone-archeologist	whole	1
+t1-stone-blessed	whole	1
+t1-stone-blind	whole	1
+t1-stone-cloth	whole	1
+t1-stone-cursed	whole	1
+t1-stone-cursed-blind	whole	1
+t1-stone-cursed-hallu	whole	1
+t1-stone-gem	whole	1
+t1-stone-glass	whole	1
+t1-stone-gold	whole	1
+t1-stone-hallu	whole	1
+t1-stone-iron	whole	1
+t1-stone-iron-touch	whole	1
+t1-stone-loadstone	whole	1
+t1-stone-paper	whole	1
+t1-stone-potion	whole	1
+t1-stone-ring	whole	1
+t1-stone-self	whole	1
+t1-stone-silver	whole	1
+t1-stone-wax	whole	1
+t1-stone-wood	whole	1
+t1-towel-blast	whole	9
+t1-towel-clean	whole	1
+t1-towel-cream	whole	1
+t1-towel-cream-blind	whole	1
+t1-towel-cursed-1	whole	1
+t1-towel-cursed-2	whole	1
+t1-towel-cursed-3	whole	1
+t1-towel-cursed-4	whole	1
+t1-towel-cursed-5	whole	1
+t1-towel-cursed-6	whole	1
+t1-towel-cursed-blindfold	whole	2
+t1-towel-cursed-stuck	whole	2
 t1-towel-dry-blast	whole	9
 t1-towel-dry-fire	whole	1
 t1-towel-dry-gas	whole	9
 t1-towel-dry-poisoned	whole	2
 t1-towel-dry-throw	whole	1
-t1-towel-fire	differs Draw	0
-t1-towel-gas	differs Message	0
-t1-towel-glib	stub use_towel	0
-t1-towel-nohand	stub use_towel	1
-t1-towel-poisoned	differs Message	0
-t1-towel-throw	differs Object	0
-t1-towel-wet	stub use_towel	0
-t1-towel-wet-clean	stub use_towel	0
-t1-towel-worn	stub use_towel	1
-t1-trap-altar	stub use_trap	0
-t1-trap-bear	stub use_trap	0
-t1-trap-blind	stub use_trap	0
-t1-trap-cursed-1	stub use_trap	0
-t1-trap-cursed-2	stub use_trap	0
-t1-trap-cursed-3	stub use_trap	0
-t1-trap-fumbling	stub use_trap	0
-t1-trap-interrupted	stub use_trap	0
-t1-trap-levitate	stub use_trap	1
-t1-trap-mine	stub use_trap	0
-t1-trap-mine-cursed	stub use_trap	0
-t1-trap-moved	stub use_trap	0
-t1-trap-stairs	stub use_trap	0
-t1-trap-steed-bear	stub use_trap	0
-t1-trap-steed-bear-drop	stub use_trap	0
-t1-trap-steed-bear-no	stub use_trap	0
-t1-trap-steed-mine	stub use_trap	0
-t1-trap-stunned	stub use_trap	0
-t1-trap-weak	stub use_trap	0
+t1-towel-fire	whole	1
+t1-towel-gas	whole	9
+t1-towel-glib	whole	1
+t1-towel-nohand	whole	2
+t1-towel-poisoned	whole	2
+t1-towel-throw	whole	1
+t1-towel-wet	whole	1
+t1-towel-wet-clean	whole	1
+t1-towel-worn	whole	2
+t1-trap-altar	whole	1
+t1-trap-bear	whole	9
+t1-trap-blind	whole	25
+t1-trap-cursed-1	whole	17
+t1-trap-cursed-2	whole	17
+t1-trap-cursed-3	whole	17
+t1-trap-fumbling	whole	17
+t1-trap-interrupted	whole	18
+t1-trap-levitate	whole	2
+t1-trap-mine	whole	9
+t1-trap-mine-cursed	whole	17
+t1-trap-moved	whole	11
+t1-trap-stairs	whole	1
+t1-trap-steed-bear	whole	9
+t1-trap-steed-bear-drop	whole	1
+t1-trap-steed-bear-no	whole	1
+t1-trap-steed-mine	differs Draw	0
+t1-trap-stunned	whole	1
+t1-trap-weak	whole	25

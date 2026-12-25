@@ -64,7 +64,7 @@ engrave-ring-diamond-02	whole	21
 engrave-sword	whole	21
 engrave-sword-wielded	whole	21
 engrave-towel-dry	whole	3
-engrave-towel-wet	differs Message	0
+engrave-towel-wet	whole	3
 engrave-wand-add-digging	whole	16
 engrave-wand-add-fire	whole	16
 engrave-wand-add-lightning	whole	16

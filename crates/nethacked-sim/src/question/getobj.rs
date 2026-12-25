@@ -16,6 +16,8 @@ pub(crate) struct Getobj {
     pub ok: fn(&SimulationWorld, ItemId) -> GetobjOk,
     /// What the callback says of coins, which are in no slot here.
     pub gold: GetobjOk,
+    /// What it says of `-`, C's null object.
+    pub hands: GetobjOk,
     /// `GETOBJ_ALLOWCNT`.
     pub allowcnt: bool,
 }
@@ -24,6 +26,8 @@ pub(crate) struct Getobj {
 pub(crate) enum Chosen {
     Object(ItemId),
     Gold,
+    /// `-`, C's `hands_obj`.
+    Hands,
     /// Nothing: C returns a null object.
     Nothing,
     /// C asks again.
@@ -44,6 +48,11 @@ impl SimulationWorld {
         let letters = match letters.len() {
             0..=5 => letters.iter().collect(),
             _ => crate::compactify(&letters),
+        };
+        let letters = match (q.hands, letters.is_empty()) {
+            (GetobjOk::Suggest, true) => "-".into(),
+            (GetobjOk::Suggest, false) => format!("- {letters}"),
+            _ => letters,
         };
         Messages::getobj_prompt(q.word, &letters, self.locale)
     }
@@ -80,8 +89,7 @@ impl SimulationWorld {
             return Chosen::Nothing;
         };
         if ilet == '-' {
-            say(events, &Messages::mime(q.word, loc)); // mime_action
-            return Chosen::Nothing;
+            return self.hands_answer(q, events);
         }
         let gold = ilet == '$' && self.player_gold > 0;
         if gold && q.gold == GetobjOk::Exclude {
@@ -111,5 +119,15 @@ impl SimulationWorld {
             true => Chosen::Object(self.splitobj(otmp, cnt)),
             false => Chosen::Object(otmp),
         }
+    }
+
+    /// `-`: her hands, where the caller takes them, else a mime.
+    // C: part of `getobj` (invent.c)
+    fn hands_answer(&self, q: &Getobj, events: &mut Vec<GameEvent>) -> Chosen {
+        if q.hands != GetobjOk::Exclude {
+            return Chosen::Hands;
+        }
+        say(events, &Messages::mime(q.word, self.locale)); // mime_action
+        Chosen::Nothing
     }
 }

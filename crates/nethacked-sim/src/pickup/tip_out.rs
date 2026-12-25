@@ -239,7 +239,7 @@ impl SimulationWorld {
         loop {
             let (came, seen) = match bag {
                 true => self.bagotricks(bx, true, events),
-                false => (self.hornoplenty(bx, target, events), 0),
+                false => (self.hornoplenty(bx, true, target, events), 0),
             };
             totseen += seen;
             if came == 0 || self.arena.items[bx].enchantment <= 0 || self.ending.game.is_some() {
@@ -320,12 +320,13 @@ impl SimulationWorld {
         (moncount, seecount)
     }
 
-    /// C `hornoplenty(horn, TRUE, targetbox)`: how many things came.
-    // not modelled: a horn that is applied, `tipping` FALSE (M7)
+    /// C `hornoplenty(horn, tipping, targetbox)`: how many things came. What
+    /// an applied horn gives goes to her pack.
     // C: mkobj.c hornoplenty
     pub(crate) fn hornoplenty(
         &mut self,
         horn: ItemId,
+        tipping: bool,
         target: Option<ItemId>,
         events: &mut Vec<GameEvent>,
     ) -> u32 {
@@ -335,16 +336,18 @@ impl SimulationWorld {
             self.arena.items[horn].obj.cknown = true;
             return 0;
         }
-        self.consume_obj_charge(horn, false, events);
+        self.consume_obj_charge(horn, !tipping, events);
         let (obj, what) = self.horn_gift();
         say(events, Messages::horn_spills(what, loc));
         self.arena.items[obj].buc = self.arena.items[horn].buc;
         // the use of a shop's horn makes what comes out the shop's
         if self.arena.items[horn].obj.unpaid {
-            self.addtobill(obj, false, false, true, events);
+            self.addtobill(obj, false, false, tipping, events);
         }
         self.move_ctx.suppress_price += 1;
-        if let Some(target) = target {
+        if !tipping {
+            self.hold_horn_gift(obj, events);
+        } else if let Some(target) = target {
             self.add_to_container(target, obj);
             self.encumber_msg(events);
         } else if !self.can_reach_floor(true) {
@@ -361,6 +364,20 @@ impl SimulationWorld {
             self.makeknown(K::HORN_OF_PLENTY);
         }
         1
+    }
+
+    /// What an applied horn gave goes to her pack, or slips from her.
+    // C: part of `hornoplenty` (mkobj.c)
+    fn hold_horn_gift(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        let loc = self.locale;
+        let away = self.is_airlevel() || self.is_waterlevel() || self.no_floor_here();
+        let verb = Messages::wish_falls_verb(away, true, false, loc);
+        let it = self.aobjnam_observe(obj, Some(verb));
+        let oops = match self.plight.uswallow {
+            true => Messages::wish_out_of_reach(&it, loc),
+            false => Messages::wish_falls(&it, away, false, loc),
+        };
+        self.hold_another_object(obj, Some(oops), None, events);
     }
 
     /// What a horn of plenty makes: food, or one time in thirteen a potion

@@ -10,7 +10,6 @@ use crate::world::SimulationWorld;
 impl SimulationWorld {
     /// The level she is on is left: what falls with her, the room, what held
     /// her.
-    // not modelled: `reset_trapset`, a trap that is being set (T1)
     // C: do.c goto_level
     pub(super) fn leave_level(
         &mut self,
@@ -29,6 +28,7 @@ impl SimulationWorld {
         }
         // a box on the floor stays behind, one that is carried goes along
         self.maybe_reset_pick(None);
+        self.reset_trapset(); // even if to-be-armed trap obj is accompanying hero
         self.move_ctx.travelcc = (0, 0); // travel destination cache
         let here = self.hero_coord();
         if falling {

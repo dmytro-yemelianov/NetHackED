@@ -20,6 +20,7 @@ const WRITE_ON: Getobj = Getobj {
     word: "write on",
     ok: SimulationWorld::write_ok,
     gold: GetobjOk::Exclude,
+    hands: GetobjOk::Exclude,
     allowcnt: false,
 };
 
@@ -128,7 +129,7 @@ impl SimulationWorld {
                 false
             }
             Chosen::Object(paper) => self.write_paper(pen, paper, events),
-            Chosen::Gold | Chosen::Nothing => false,
+            Chosen::Hands | Chosen::Gold | Chosen::Nothing => false,
         }
     }
 

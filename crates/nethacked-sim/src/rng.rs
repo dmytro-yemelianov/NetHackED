@@ -72,6 +72,15 @@ impl SimulationWorld {
         i as u32
     }
 
+    /// C `shuffle_int_array(indices, count)`: the troubles in another order.
+    // C: rnd.c shuffle_int_array
+    pub(crate) fn shuffle_int_array<T>(&mut self, indices: &mut [T]) {
+        for i in (1..indices.len()).rev() {
+            let iswap = self.rn2(i as u32 + 1) as usize;
+            indices.swap(i, iswap);
+        }
+    }
+
     /// `d(n, x)`: `n` dice of `x` sides, drawn in order.
     // C: rnd.c d
     #[cfg_attr(feature = "oracle", track_caller)]

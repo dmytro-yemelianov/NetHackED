@@ -63,8 +63,7 @@ impl SimulationWorld {
         } else if d.rustprone {
             Some(ErodeType::Rust)
         } else if d.crackable {
-            // not modelled: ERODE_CRACK, cracked glass armor (M7)
-            None
+            Some(ErodeType::Crack)
         } else if d.rottable {
             Some(ErodeType::Rot)
         } else if d.corrodeable {

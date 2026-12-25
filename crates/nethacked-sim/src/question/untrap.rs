@@ -46,6 +46,7 @@ pub(crate) const UNSQUEAK: Getobj = Getobj {
     word: "untrap with",
     ok: SimulationWorld::unsqueak_ok,
     gold: GetobjOk::Exclude,
+    hands: GetobjOk::Exclude,
     allowcnt: false,
 };
 
@@ -177,7 +178,7 @@ impl SimulationWorld {
                 self.pending = Some(PendingQuestion::Untrap(q));
                 0
             }
-            Chosen::Gold | Chosen::Nothing => 0,
+            Chosen::Hands | Chosen::Gold | Chosen::Nothing => 0,
         }
     }
 }

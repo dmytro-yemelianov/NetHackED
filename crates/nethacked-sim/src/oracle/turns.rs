@@ -411,22 +411,12 @@ pub fn replay_turns(t: &Trace) -> TurnReport {
     replay_turns_from(t, |_| {})
 }
 
-/// The loader of `t`, in debug mode if the player gives a command that only that mode has: no
-/// line of a trace names the mode, and the other replays do without it.
-fn loader_of(t: &Trace) -> Loader {
-    let debug = |c: &str| matches!(c, "key ^W" | "ext polyself");
-    let mut events = t.events.iter();
-    let mut loader = Loader::new(t);
-    loader.world.replay.wizard = events.any(|e| matches!(e, TraceEvent::Cmd(c) if debug(c)));
-    loader
-}
-
 /// [`replay_turns`] of a world that `prepare` completes before the first
 /// command, with what the trace's scenario made and no line of it tells: the
 /// buried objects of the level.
 pub fn replay_turns_from(t: &Trace, prepare: impl Fn(&mut SimulationWorld)) -> TurnReport {
     let mut s = Turns {
-        exp: loader_of(t),
+        exp: Loader::new(t),
         actual: None,
         group: Vec::new(),
         draws: Vec::new(),

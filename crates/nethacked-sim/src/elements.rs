@@ -3,10 +3,10 @@
 //! handlers of the elements share in `effects`.
 
 use crate::events::GameEvent;
-use crate::shk::{COST_BURN, COST_CORRODE, COST_ROT, COST_RUST};
+use crate::shk::{COST_BURN, COST_CORRODE, COST_CRACK, COST_ROT, COST_RUST};
 use crate::world::SimulationWorld;
 use nethacked_arena::{ActorId, ItemId};
-use nethacked_data::WornMask;
+use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_i18n::Erosion;
 
 mod destroy;
@@ -38,8 +38,9 @@ pub enum ErodeType {
     Rot,
     /// `ERODE_CORRODE`.
     Corrode,
+    /// `ERODE_CRACK`.
+    Crack,
 }
-// not modelled: ERODE_CRACK, the crystal plate mail of a hurtle (M7)
 
 impl ErodeType {
     /// The words of `erode_obj`'s lines.
@@ -49,6 +50,7 @@ impl ErodeType {
             ErodeType::Rust => Erosion::Rust,
             ErodeType::Rot => Erosion::Rot,
             ErodeType::Corrode => Erosion::Corrode,
+            ErodeType::Crack => Erosion::Crack,
         }
     }
 
@@ -59,6 +61,7 @@ impl ErodeType {
             ErodeType::Rust => COST_RUST,
             ErodeType::Rot => COST_ROT,
             ErodeType::Corrode => COST_CORRODE,
+            ErodeType::Crack => COST_CRACK,
         }
     }
 }
@@ -81,10 +84,9 @@ impl SimulationWorld {
     /// slot drawn (`rn2(5)`) until one burns: a helmet, shield, gloves or
     /// boots that does not burn sends it round again; the body burns the
     /// cloak, else the suit, else the shirt, and only it returns true.
-    // not modelled: dry_a_towel of a wet towel the victim carries
-    // (`carrying`, `m_carrying`), its rn2(spe + 1) (M7)
     // C: trap.c burnarmor
     pub fn burnarmor(&mut self, victim: ActorId, events: &mut Vec<GameEvent>) -> bool {
+        self.burn_dries_towel(victim, events);
         let slot = |w: &Self, mask| w.which_armor(victim, mask);
         loop {
             let (item, name) = match self.rn2(5) {
@@ -120,6 +122,27 @@ impl SimulationWorld {
             let name = name.unwrap_or_else(|| "helmet".to_string());
             if self.burn_dmg(item, &name, events) != ErodeResult::Nothing {
                 return false;
+            }
+        }
+    }
+
+    /// Burning damage may dry a wet towel: of the first towel and all behind it
+    /// in the pack, each wet one until one has dried.
+    // C: part of `burnarmor` (trap.c)
+    fn burn_dries_towel(&mut self, victim: ActorId, events: &mut Vec<GameEvent>) {
+        let pack = match victim == self.player_id {
+            true => self.invent(),
+            false => self.minvent(victim),
+        };
+        let from = pack.iter().position(|&o| self.otyp(o) == Some(K::TOWEL));
+        for item in pack.into_iter().skip(from.unwrap_or(usize::MAX)) {
+            if self.is_wet_towel(item) {
+                let oldspe = self.arena.items[item].enchantment;
+                let left = self.rn2(oldspe as u32 + 1) as i32;
+                self.dry_a_towel(item, left, true, events);
+                if self.arena.items[item].enchantment != oldspe {
+                    break; // stop once one towel has been affected
+                }
             }
         }
     }

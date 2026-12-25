@@ -27,8 +27,7 @@ impl SimulationWorld {
     /// `reason` is C's, in English, and `told` its line in the hero's
     /// language; `fatal` 0 limits it to the attribute. True if the poison
     /// killed her.
-    // not modelled: Half_gas_damage of a worn towel (M7); the shieldeff of a
-    // resisted blast (display, M8)
+    // not modelled: the shieldeff of a resisted blast (display, M8)
     pub(crate) fn poisoned(
         &mut self,
         (reason, told): (&str, &str),
@@ -66,6 +65,12 @@ impl SimulationWorld {
                 self.rnd(6)
             } else {
                 6 + self.rn2(10) // rn1(10, 6)
+            };
+            // a worn towel filters the gas
+            let gas = matches!(reason, "blast" | "gas cloud");
+            let loss = match gas && self.half_gas_damage() {
+                true => loss.div_ceil(2),
+                false => loss,
             };
             if self.losehp(loss as i32, self.poison_killer(pkiller), events) {
                 return true;

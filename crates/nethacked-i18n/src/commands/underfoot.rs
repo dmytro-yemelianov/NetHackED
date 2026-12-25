@@ -28,6 +28,10 @@ pub(super) fn getobj_verb_uk_underfoot(verb: &str) -> Option<&'static str> {
         "tip" => "висипати",
         "invoke" => "активувати",
         "destroy" => "знищити",
+        "grease" => "змастити",
+        "rub on the stone" => "потерти об камінь",
+        "rub on the stones" => "потерти об камені",
+        "rub the royal jelly on" => "намастити маточним молочком",
         "tin" => "законсервувати",
         _ => return None,
     })

@@ -101,6 +101,7 @@ impl SimulationWorld {
             ErodeType::Rot => (dmg.rottable, false, false),
             ErodeType::Corrode if resisted(self, DamageType::Acid) => return None,
             ErodeType::Corrode => (dmg.corrodeable, false, true),
+            ErodeType::Crack => (dmg.crackable, true, true),
         };
         Some(Kind {
             vulnerable,
@@ -112,7 +113,7 @@ impl SimulationWorld {
     }
 
     /// C `erode_obj(otmp, ostr, type, ef_flags)` (trap.c:171): `otmp` burns,
-    /// rusts, rots or corrodes one step, unless grease, proofing or a blessing
+    /// rusts, rots, corrodes or cracks one step, unless grease, proofing or a blessing
     /// saves it; at the worst it is destroyed with `EF_DESTROY`.
     // C: trap.c erode_obj
     pub fn erode_obj(

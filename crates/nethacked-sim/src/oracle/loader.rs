@@ -140,6 +140,17 @@ fn dungeon_of(seed: u64, mut game: SimulationWorld) -> Dungeon {
     dungeon
 }
 
+/// The kit plays in the debug mode, except where the scenario says `@nowizard`. No line of a
+/// trace tells that, so it is read from the scenario itself.
+fn plays_without_debug_mode(scenario: &str) -> bool {
+    let dir = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../scripts/oracle/scenarios"
+    );
+    std::fs::read_to_string(format!("{dir}/{scenario}.script"))
+        .is_ok_and(|script| script.lines().any(|line| line.trim() == "@nowizard"))
+}
+
 /// The hero of the trace's header on an empty level: no pet, no pack, no
 /// monsters, stone everywhere.
 pub(super) fn bare_world(t: &Trace) -> SimulationWorld {
@@ -160,6 +171,7 @@ pub(super) fn bare_world(t: &Trace) -> SimulationWorld {
     if let Some(seed) = t.header.get("seed").and_then(|s| s.parse().ok()) {
         w.dungeon = dungeon_of(seed, w.clone());
     }
+    w.replay.wizard = !plays_without_debug_mode(h("scenario"));
     w.set_locale(Locale::En);
     w.hero.uhandedness = hand_of(t);
     let pid = w.player_id;

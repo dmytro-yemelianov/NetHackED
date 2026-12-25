@@ -150,6 +150,8 @@ pub struct ObjView {
     pub quan: u32,
     /// C `spe`.
     pub spe: i32,
+    /// C `wizard`: the debug mode counts a towel's wetness.
+    pub wizard: bool,
     pub buc: Buc,
     /// C `known`, `dknown`, `bknown`, `rknown`, `cknown`, `lknown`, `tknown`.
     pub known: bool,
@@ -273,6 +275,7 @@ impl Default for ObjView {
             typ: TypeView::default(),
             quan: 1,
             spe: 0,
+            wizard: false,
             buc: Buc::Uncursed,
             known: true,
             dknown: true,

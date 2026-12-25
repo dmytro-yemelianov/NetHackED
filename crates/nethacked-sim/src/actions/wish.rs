@@ -17,6 +17,7 @@ use crate::events::GameEvent;
 use crate::mon_types::MmFlags;
 use crate::question::{PendingQuestion, WishGiver, WishQuestion};
 use crate::trap::parts::Part;
+use crate::u_init::is_graystone;
 use crate::wish::{mungspaces, Wished};
 use crate::world::{say, SimulationWorld};
 
@@ -105,7 +106,7 @@ impl SimulationWorld {
     /// C's `levl[u.ux][u.uy].typ < IRONBARS || >= ICE`: rock, water, lava,
     /// ice or a drawbridge, where what falls does not stay with the hero.
     // C: zap.c makewish
-    fn no_floor_here(&self) -> bool {
+    pub(crate) fn no_floor_here(&self) -> bool {
         let tile = self.level.get_tile(self.hero_coord());
         // IRONBARS is 22, ICE 33
         tile.typ() < 22 || tile.typ() >= 33
@@ -205,7 +206,13 @@ impl SimulationWorld {
         };
         let class = self.arena.items[obj].class;
         if matches!(class, ItemClass::Gem | ItemClass::Food) {
-            self.rub_in_vain(obj, &mut events);
+            if is_graystone(self.otyp(obj)) {
+                self.use_stone(obj); // the answer takes the move
+            } else if self.otyp(obj) == Some(K::LUMP_OF_ROYAL_JELLY) {
+                self.use_royal_jelly(obj, &mut events); // so here
+            } else {
+                self.rub_in_vain(obj, &mut events);
+            }
             return events;
         }
         if self.uwep() != Some(obj) {
