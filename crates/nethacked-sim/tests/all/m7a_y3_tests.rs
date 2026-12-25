@@ -328,7 +328,8 @@ fn a_stunned_hero_does_not_learn_the_wand_that_leaves_her_there() {
     assert!(!knows_after(in_form(M::STALKER, (30, 30)), 0));
 }
 
-// C: display.h is_safemon, Hallucination: resisted, she still knows her dog
+// C: display.h is_safemon, Hallucination: resisted, she still knows her dog.
+// The dog stays in the way one time in seven (hack.c domove_swap_with_pet).
 #[test]
 fn a_resisted_hallucination_leaves_the_dog_safe() {
     let mut w = hero();
@@ -337,6 +338,12 @@ fn a_resisted_hallucination_leaves_the_dog_safe() {
     w.arena.actors[dog].is_peaceful = true;
     w.hero.afflictions.transient.hallucinating = 50;
     w.set_intrinsic(Prop::HallucRes, FROMOUTSIDE);
-    act(&mut w, ActionAst::Move(Direction::East));
-    assert_eq!(w.hero_coord(), EAST);
+    let swaps = |seed: u64| {
+        let mut w = w.clone();
+        w.rng = ChaCha8Rng::seed_from_u64(seed);
+        let said = act(&mut w, ActionAst::Move(Direction::East));
+        assert!(w.pending.is_none(), "{said:?}");
+        w.hero_coord() == EAST
+    };
+    assert!((0..12).filter(|&seed| swaps(seed)).count() > 6);
 }

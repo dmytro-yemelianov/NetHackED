@@ -568,7 +568,7 @@ def record(name):
                 drop_profiles(profiles_before)
                 if attempt + 1 == int(meta["retry"]):
                     raise
-        matched = bool(until and until.search(text))
+        matched = bool(until and until.search(body_of(text)))
         if not until or legacy:
             texts.append(text)
             hit = text if matched else hit

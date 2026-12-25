@@ -62,8 +62,8 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 
 | ID | C | Rust | Divergence | Kind | Status |
 |---|---|---|---|---|---|
-| F1 | exper.c:319-323 | sim/src/experience.rs:174-181 | Level-up while polymorphed: `monhp_per_lvl` draws and `u.mh`/`u.mhmax` growth missing (#1) | port | later M7 (roadmap: polymorph) |
-| F2 | exper.c:332-333 | sim/src/experience.rs:183-184 | `u.uenpeak` never raised; spell.c:1317's "…yet" wording unreachable (#2) | port | later M7 (roadmap: spells) |
+| F1 | exper.c:319-323 | sim/src/experience.rs:174-181 | Level-up while polymorphed: `monhp_per_lvl` draws and `u.mh`/`u.mhmax` growth missing (#1) | port | fixed (Y3 of M7a, 4f843206) |
+| F2 | exper.c:332-333 | sim/src/experience.rs:183-184 | `u.uenpeak` never raised; spell.c:1317's "…yet" wording unreachable (#2) | port | fixed (Y3 of M7a, 4f843206) |
 | F3 | exper.c:357-367 | sim/src/experience.rs:197-201 | Rank achievement and livelog not recorded (#3) | port | later M8 (roadmap: achievement display) |
 | F4 | exper.c:368-369 | sim/src/experience.rs:195 | `u.ulevelpeak` not tracked; priest donation uses the current level (#4) | port | open (no milestone names it) |
 | F5 | allmain.c:632-633 | sim/src/moveloop.rs:110 | `u.mh < 1` returns instead of `rehumanize()` (#5) | port | later M7 (roadmap: polymorph) |
@@ -330,6 +330,7 @@ and the M3 slices. `#n` is the row in `SKELETON.md`.
 | F206 | dungeon.c:1764 `surface`; hack.c:59 `known_wwalking`; pager.c:752 and :775 `lookat` | crates/nethacked-sim/src/lregion.rs `surface`, crates/nethacked-sim/src/run/squares.rs `known_wwalking`, crates/nethacked-agent/src/look.rs `mimic_terrain`, crates/nethacked-sim/src/pager/terrain.rs | Four small words and rules are not C's: no "bottom" for a hero under water; water walking counts for a rider; a mimic that poses as a high altar on the Astral Plane is not "aligned" from afar; "unexplored", "land" and "unknown" are not told apart. Report Q1 of M6c | port | M7 (riding) and M8 (the words) | open |
 | F207 | pray.c `dopray`, `in_trouble` | scripts/plan/call_tree.py `owner` | `--owners` took a C file given to M7 as a whole for an owner, so a plan of M7a passed with 102 helpers on no card, and 13 tags of partial functions read as whole ports. Found by the review of M7a's plan (2026-12-24) | tool | M7a (P review) | fixed (1b7991ee) |
 | F208 | engrave.c:1120 `doengrave` | crates/nethacked-agent/src/arms.rs `engrave`, crates/nethacked-sim/src/engrave/add.rs `ask_to_add` | C asks "Do you want to add to the current engraving?" before it reads the text; here the text is read first, so a hero who answers q has typed it for nothing. No draw differs. Found by F1 (2026-12-25) | low | M8 | open |
+| F209 | u_init.c:1411 `u_init_misc` | crates/nethacked-sim/src/experience.rs `u_init` | The energy the hero starts with is not kept in `u.ueninc[u.ulevel]`, so the loss of level 2 can take another amount of energy than C. Found by Y3 (2026-12-25) | low | M7b | open |
 | A26 | dothrow.c dofire (refill time passes after the throw) | crates/nethacked-agent/src/queue.rs `ahead` | With fire-assist, an unwielding refill may show monster turns before "In what direction?"; C passes that time after the throw | api | later M4 (A3 wiring) |
 | A27 | crates/nethacked-tui menu modal | `MenuItem.heading` rows (A0, 38d6c4f) are drawn and selected like ordinary rows; a heading should be drawn apart and skipped | api | fixed (T1) |
 
@@ -1150,15 +1151,15 @@ Wave 3 of M6b (`m6b-gate-2`..`e5a9ccda`), read by one agent a part (the engine, 
 
 | # | Where | Finding | Severity | Status |
 |---|---|---|---|---|
-| GR29-1 | crates/nethacked-sim/src/actions/movement.rs | A wounded hero who is Stressed can walk and fight: `too_much_to_move` asks for more than Stressed, C for more than Burdened, and a form's 5 hit points are not asked for. | medium | open (Y3) |
-| GR29-2 | crates/nethacked-sim/src/ad_effects.rs, crates/nethacked-sim/src/uhitm/checks.rs | A bat or a stalker is always Stunned in C; steps, blows and kicks read only the timer, and so does "Really attack?". | medium | open (Y3) |
-| GR29-3 | crates/nethacked-sim/src/question/attack.rs | A kick that went through "Really attack?" forgets the kicked square before the monsters move. | low | open (Y3) |
-| GR29-4 | crates/nethacked-sim/src/run/fight.rs | `F` off the map by a form that explodes does not explode. | low | open (Y3) |
-| GR29-5 | crates/nethacked-sim/src/experience.rs | A level gained in a form draws no `monhp_per_lvl` and does not heal the form (F1). | medium | open (Y3) |
-| GR29-6 | crates/nethacked-sim/src/experience.rs, crates/nethacked-sim/src/trap/magic.rs | `u.uenpeak` is never kept, so a hero without energy reads "yet" where C says "anymore" (F2). | low | open (Y3) |
-| GR29-7 | crates/nethacked-sim/src/spell/cast.rs | An unskilled cone of cold or fireball at herself is not halved by half physical damage. | low | open (Y3) |
-| GR29-8 | crates/nethacked-sim/src/actions/wand/yourself.rs | A stunned hero with teleport control learns the wand of teleportation: the stun is read from a word that never holds it. | low | open (Y3) |
-| GR29-9 | crates/nethacked-agent/src/bot_step.rs, crates/nethacked-py/src/settle.rs | The bot and Python add to an engraving, so a second Elbereth on the square wards nothing. | medium | open (Y4) |
-| GR29-10 | crates/nethacked-wasm/src/prayer_calc.rs | The prayer calculator puts the luckstone's part into `u.uluck`, whose clamp then raises a Luck below -10. | low (in part) | open (Y4) |
-| GR29-11 | crates/nethacked-agent/src/arms.rs | `F` with a direction that is no step is refused without C's words. | low | open (Y4) |
-| GR29-12 | scripts/oracle/record.py | `@want` is searched in the trace's header too, so 18 scenes of M7a and `fall-pet` pass by their own name; several do not show their subject. | low | open (Y4) |
+| GR29-1 | crates/nethacked-sim/src/actions/movement.rs | A wounded hero who is Stressed can walk and fight: `too_much_to_move` asks for more than Stressed, C for more than Burdened, and a form's 5 hit points are not asked for. | medium | fixed (Y3, f9df153b) |
+| GR29-2 | crates/nethacked-sim/src/ad_effects.rs, crates/nethacked-sim/src/uhitm/checks.rs | A bat or a stalker is always Stunned in C; steps, blows and kicks read only the timer, and so does "Really attack?". | medium | fixed (Y3, d3eb836f, 3811ee3d) |
+| GR29-3 | crates/nethacked-sim/src/question/attack.rs | A kick that went through "Really attack?" forgets the kicked square before the monsters move. | low | fixed (Y3, 50839955) |
+| GR29-4 | crates/nethacked-sim/src/run/fight.rs | `F` off the map by a form that explodes does not explode. | low | fixed (Y3, f29e6a3e) |
+| GR29-5 | crates/nethacked-sim/src/experience.rs | A level gained in a form draws no `monhp_per_lvl` and does not heal the form (F1). | medium | fixed (Y3, 4f843206) |
+| GR29-6 | crates/nethacked-sim/src/experience.rs, crates/nethacked-sim/src/trap/magic.rs | `u.uenpeak` is never kept, so a hero without energy reads "yet" where C says "anymore" (F2). | low | fixed (Y3, 4f843206) |
+| GR29-7 | crates/nethacked-sim/src/spell/cast.rs | An unskilled cone of cold or fireball at herself is not halved by half physical damage. | low | fixed (Y3, 14df9e11) |
+| GR29-8 | crates/nethacked-sim/src/actions/wand/yourself.rs | A stunned hero with teleport control learns the wand of teleportation: the stun is read from a word that never holds it. | low | fixed (Y3, 8312c993) |
+| GR29-9 | crates/nethacked-agent/src/bot_step.rs, crates/nethacked-py/src/settle.rs | The bot and Python add to an engraving, so a second Elbereth on the square wards nothing. | medium | fixed (Y4, 2390801c) |
+| GR29-10 | crates/nethacked-wasm/src/prayer_calc.rs | The prayer calculator puts the luckstone's part into `u.uluck`, whose clamp then raises a Luck below -10. | low (in part) | fixed (Y4, b6cb0abb) |
+| GR29-11 | crates/nethacked-agent/src/arms.rs | `F` with a direction that is no step is refused without C's words. | low | fixed (Y4, 0dd7097b) |
+| GR29-12 | scripts/oracle/record.py | `@want` is searched in the trace's header too, so 18 scenes of M7a and `fall-pet` pass by their own name; several do not show their subject. | low | fixed (Y4, a2153132) |

@@ -216,9 +216,13 @@ const DIRS: [Direction; 8] = [
 // has C's range and damage and rolls to hit. With the old `handle_cast` alone back, all pass.
 // M7a Y3: seeds 1 to 3 move with GR29-1, a wounded hero who is Stressed and cannot step or strike
 // (hack.c:2620 carrying_too_much). With the old test of `too_much_to_move` alone back, all pass.
+// M7a Y4: seeds 1 and 2 move with the second Elbereth (GR29-9): a bot says no to C's "add to the
+// current engraving?" (engrave.c doengrave), and the tactical bot does not write on a square that
+// reads Elbereth. The two repairs together give these values; with Y3's test back, Y4's own pass
+// (2_010_981_335_699_134_668, 18_006_429_631_658_331_365 and the old seeds 3 and 4).
 const EXPECTED_RUNS: [u64; 4] = [
-    14_744_037_599_743_015_679,
-    3_412_419_260_361_129_505,
+    9_163_680_775_081_571_297,
+    10_460_426_824_180_720_667,
     2_283_205_563_905_176_667,
     14_088_514_905_952_182_871,
 ];
