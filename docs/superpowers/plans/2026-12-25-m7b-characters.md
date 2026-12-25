@@ -521,13 +521,13 @@ The claims with their evidence and fixes are in `Y2-findings.md` beside the brie
 
 The claims with their evidence and fixes are in `Y3-findings.md` beside the brief.
 
-- [ ] GR31-1: A demon that the hero banished stays a pet by half.
-- [ ] GR31-2: Fire Brand never lights what the struck monster carries.
-- [ ] GR31-3: A tin opener wielded for a tin takes two moves.
-- [ ] GR31-4: The storm of an invoked Fire Brand or Frost Brand takes two moves.
-- [ ] GR31-5: Escape at the question of a crystal ball takes no move.
-- [ ] Every other question that a tool, an artifact, a scroll or a meal opens takes C's time, once: a table in the report of each opener, the time in C and here.
-- [ ] A test each that fails on the old code.
+- [x] GR31-1: A demon that the hero banished stays a pet by half.
+- [x] GR31-2: Fire Brand never lights what the struck monster carries.
+- [x] GR31-3: A tin opener wielded for a tin takes two moves.
+- [x] GR31-4: The storm of an invoked Fire Brand or Frost Brand takes two moves.
+- [x] GR31-5: Escape at the question of a crystal ball takes no move.
+- [x] Every other question that a tool, an artifact, a scroll or a meal opens takes C's time, once: a table in the report of each opener, the time in C and here.
+- [x] A test each that fails on the old code.
 
 ### Task Y4: Repairs of the choice of a character (Sonnet, lane `surface`)
 
