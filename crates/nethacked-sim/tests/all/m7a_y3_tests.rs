@@ -5,10 +5,10 @@ use std::collections::BTreeSet;
 
 use nethacked_core::inventory::EncumbranceTier;
 use nethacked_core::Reply;
-use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
 use nethacked_sim::spell::{Spell, KEEN};
 use nethacked_sim::{ActionAst, Buc, GameEvent, SimulationWorld, Tile};
-use nethacked_types::{Alignment, Coord, Direction, TrapType};
+use nethacked_types::{Alignment, Coord, Direction, Skill, SkillLevel, TrapType};
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
 
@@ -249,4 +249,58 @@ fn a_magic_trap_raises_the_peak_of_her_energy() {
     });
     let (peak, max) = peak.expect("an explosion");
     assert_eq!(peak, max);
+}
+
+/// What a cone of cold at herself costs a hero of `skill`, with the Orb of
+/// Fate in her pack or not; an engulfer holds the skilled one.
+fn cone_at_herself(skill: SkillLevel, orb: bool) -> u32 {
+    let mut w = hero();
+    w.wiz_level_change(14);
+    w.progress.attr_base = [18; 6];
+    // a Valkyrie does not feel the cold
+    w.hero_props.get_mut(Prop::ColdRes).intrinsic = 0;
+    let you = &mut w.arena.actors[w.player_id];
+    (you.hp, you.max_hp) = (900, 900);
+    (w.player_pw, w.player_max_pw) = (100, 100);
+    let skills = &mut w.hero.skills.skills;
+    skills.insert(Skill::AttackSpell, skill);
+    knows(&mut w, K::SPE_CONE_OF_COLD, 4);
+    if orb {
+        carry_spe(&mut w, K::ART_ORB_OF_FATE, Buc::Uncursed, 0);
+        assert!(w.half_physical_damage());
+    }
+    let skilled = skill == SkillLevel::Skilled;
+    if skilled {
+        let u = w.hero_coord();
+        let holder = spawn(&mut w, M::OCHRE_JELLY, u);
+        (w.plight.ustuck, w.plight.uswallow, w.plight.uswldtim) = (Some(holder), true, 50);
+        let holder = &mut w.arena.actors[holder].mon;
+        (holder.mcanmove, holder.mfrozen) = (false, 100);
+    }
+    let base = w;
+    (0..200)
+        .find_map(|seed| {
+            let mut w = base.clone();
+            w.rng = ChaCha8Rng::seed_from_u64(seed);
+            let said = if skilled {
+                let at = w.hero_coord();
+                act(&mut w, ActionAst::CastAt { spell_index: 0, at })
+            } else {
+                cast(&mut w, Direction::None)
+            };
+            let hit = said.iter().any(|l| l.contains("popsicle"));
+            hit.then(|| 900 - w.arena.actors[w.player_id].hp)
+        })
+        .expect("a cast that does not fail")
+}
+
+// C: spell.c spelleffects: the unskilled cone falls through to force bolt
+#[test]
+fn an_unskilled_cone_at_herself_is_physical() {
+    let whole = cone_at_herself(SkillLevel::Basic, false);
+    assert!((12..=72).contains(&whole));
+    assert_eq!(cone_at_herself(SkillLevel::Basic, true), whole.div_ceil(2));
+    // the ball of a skilled one, cut short, takes the whole
+    let ball = cone_at_herself(SkillLevel::Skilled, false);
+    assert_eq!(cone_at_herself(SkillLevel::Skilled, true), ball);
 }
