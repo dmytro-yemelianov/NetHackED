@@ -28,7 +28,7 @@ const EAST: Coord = Coord::new_unchecked(HERO.0 + 1, HERO.1);
 const TWO_EAST: Coord = Coord::new_unchecked(HERO.0 + 2, HERO.1);
 
 /// The traces of wave 2 that agree to their end.
-const WHOLE: [&str; 14] = [
+const WHOLE: [&str; 15] = [
     "box-kick",
     "fall-kick",
     "box-loot",
@@ -43,19 +43,15 @@ const WHOLE: [&str; 14] = [
     "dig-wand",
     "dig-wand-pit",
     "dig-zap-pit",
+    "dig-shop-wall",
 ];
 
-const PAY: &str =
-    "the question of pay_for_damage ends the zap, learnwand comes before the payment (M7c)";
 const STATUE: &str = "M7: break_statue";
 
 /// The other traces: exactly the commands that agree, a word of what ends the
 /// replay there, and who owns it.
-#[rustfmt::skip]
-const STOPS: [(&str, usize, &str, &str); 2] = [
-    ("dig-shop-wall", 1, "at next_ident mkobj.c:521", PAY),
-    ("dig-statue", 0, "fracture_rock zap.c:5561", STATUE),
-];
+const STOPS: [(&str, usize, &str, &str); 1] =
+    [("dig-statue", 0, "fracture_rock zap.c:5561", STATUE)];
 
 // C: dokick.c ship_object, obj_delivery; lock.c, zap.c, trap.c
 #[test]

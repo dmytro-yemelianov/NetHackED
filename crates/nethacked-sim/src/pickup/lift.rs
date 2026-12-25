@@ -6,7 +6,7 @@ use nethacked_arena::{ItemId, ItemLocation};
 use nethacked_core::inventory::EncumbranceTier;
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::objnam::Cxn;
-use nethacked_i18n::{grammar, objnam, Messages};
+use nethacked_i18n::{grammar, objnam, LiftFrom, Messages};
 use nethacked_types::{ItemClass, Locale};
 
 use crate::events::GameEvent;
@@ -22,10 +22,11 @@ pub(super) struct Load {
     after: i64,
 }
 
-/// What C's `lift_object` gives: its -1, its 1 with the count, or the
+/// What C's `lift_object` gives: its -1, its 0, its 1 with the count, or the
 /// question it asks.
 pub(crate) enum Lift {
     Stop,
+    Leave,
     Take(u32),
     Ask { count: u32, prompt: String },
 }
@@ -44,14 +45,15 @@ fn gold_capacity(w: i64, n: i64) -> i64 {
 
 impl SimulationWorld {
     /// Whether the hero touched a cockatrice corpse with bare hands, which
-    /// ends the pick up, if not the game.
+    /// ends the pick up, if not the game. `remotely`: it is a whip that does.
     // C: pickup.c fatal_corpse_mistake
     pub(crate) fn fatal_corpse_mistake(
         &mut self,
         obj: ItemId,
+        remotely: bool,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        if self.u_safe_from_fatal_corpse(obj) {
+        if self.u_safe_from_fatal_corpse(obj) || remotely {
             return false;
         }
         if self.stone_golem_instead(events) {
@@ -128,13 +130,14 @@ impl SimulationWorld {
 
     /// How many of `count` of `obj`, from the floor or out of `container`, the
     /// hero could carry. When it is not all of them, the line that says so.
-    /// Not modelled: telekinesis ("acquire"; nothing picks up from afar).
+    /// `telekinesis`: not directly by hand.
     // C: pickup.c carry_count
     pub(super) fn carry_count(
         &mut self,
         obj: ItemId,
         container: Option<ItemId>,
         count: u32,
+        telekinesis: bool,
         events: &mut Vec<GameEvent>,
     ) -> Load {
         let hers = ItemLocation::CarriedBy(self.player_id);
@@ -165,7 +168,7 @@ impl SimulationWorld {
             false => self.liftable(obj, bag, count, (iw, wt)),
         };
         if qq < count {
-            self.say_cannot_lift(obj, container, qq, events);
+            self.say_cannot_lift(obj, container, qq, telekinesis, events);
         }
         Load {
             count: qq,
@@ -242,6 +245,7 @@ impl SimulationWorld {
         obj: ItemId,
         container: Option<ItemId>,
         qq: u32,
+        telekinesis: bool,
         events: &mut Vec<GameEvent>,
     ) {
         let loc = self.locale;
@@ -253,7 +257,11 @@ impl SimulationWorld {
                 Locale::Uk => name,
             }
         });
-        let from = from.as_deref();
+        let from = match from.as_deref() {
+            Some(bag) => LiftFrom::Bag(bag),
+            None if telekinesis => LiftFrom::Afar,
+            None => LiftFrom::Here,
+        };
         let line = if qq > 0 {
             Messages::can_only_lift(qq == 1, &what, from, loc)
         } else {
@@ -266,13 +274,15 @@ impl SimulationWorld {
 
     /// Whether the hero can and will lift `count` of `obj`, from the floor or
     /// out of `container`. What she cannot lift is a stop. C asks here about a
-    /// heavier load; the engine gives the question back.
+    /// heavier load; the engine gives the question back. With `telekinesis`
+    /// she leaves it without one.
     // C: pickup.c lift_object
     pub(super) fn lift_object(
         &mut self,
         obj: ItemId,
         container: Option<ItemId>,
         count: u32,
+        telekinesis: bool,
         events: &mut Vec<GameEvent>,
     ) -> Lift {
         let otyp = self.otyp(obj);
@@ -300,7 +310,7 @@ impl SimulationWorld {
             );
             return Lift::Stop;
         }
-        let load = self.carry_count(obj, container, count, events);
+        let load = self.carry_count(obj, container, count, telekinesis, events);
         if load.count < 1 {
             return Lift::Stop; // nothing lifted
         }
@@ -312,18 +322,21 @@ impl SimulationWorld {
             say(events, Messages::knapsack_full(gold, self.locale));
             return Lift::Stop;
         }
-        self.ask_to_lift(obj, container.is_some(), load)
+        self.ask_to_lift(obj, container.is_some(), load, telekinesis)
     }
 
     /// `lift_object`'s question, when the load would pass both the hero's
     /// encumbrance and `pickup_burden`.
     // C: pickup.c lift_object
-    fn ask_to_lift(&mut self, obj: ItemId, removing: bool, load: Load) -> Lift {
+    fn ask_to_lift(&mut self, obj: ItemId, removing: bool, load: Load, telekinesis: bool) -> Lift {
         let count = load.count;
         let prev_encumbr = self.hero_encumbrance().max(PICKUP_BURDEN);
         let next_encumbr = self.calc_capacity(load.after - load.before);
         if next_encumbr <= prev_encumbr {
             return Lift::Take(count);
+        }
+        if telekinesis {
+            return Lift::Leave;
         }
         let prefix = Messages::load_prefix(next_encumbr as u8, removing, self.locale);
         let (suffix, something) = Messages::lift_continue(self.locale);

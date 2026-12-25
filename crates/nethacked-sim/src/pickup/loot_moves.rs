@@ -267,10 +267,10 @@ impl SimulationWorld {
             if !self.touch_artifact(obj, events) {
                 continue;
             }
-            if self.fatal_corpse_mistake(obj, events) {
+            if self.fatal_corpse_mistake(obj, false, events) {
                 break;
             }
-            let lift = self.lift_object(obj, Some(run.container), count, events);
+            let lift = self.lift_object(obj, Some(run.container), count, false, events);
             match self.lift(obj, lift, events) {
                 Pickup::Nothing | Pickup::Taken => {}
                 Pickup::Stop => break,

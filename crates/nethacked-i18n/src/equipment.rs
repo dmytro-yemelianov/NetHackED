@@ -325,5 +325,5 @@ mod wear_effects;
 
 pub use kick::{CannotKick, Evasion, KickLine, WoundedLeg};
 pub use loot::{CannotLoot, LootRow};
-pub use stacks::Fixture;
+pub use stacks::{Fixture, LiftFrom};
 pub use tip::{HornGift, SpillEnd, Spillage};

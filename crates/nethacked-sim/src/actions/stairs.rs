@@ -4,7 +4,6 @@ use std::collections::HashMap;
 
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_data::ItemKindId;
 use nethacked_i18n::Messages;
 use nethacked_types::BranchId;
 
@@ -251,23 +250,17 @@ impl SimulationWorld {
 
     /// The hero who leaves the Quest's home with its artifact in her pack (C `u.uhave.questart`)
     /// has done her Quest, if her leader lives to take it.
-    // not modelled: quest.c's `finish_quest` before the leader (M8)
+    // not modelled: quest.c's chat_with_leader, who calls it before him (M8)
     fn quest_done(&mut self, events: &mut Vec<GameEvent>) {
-        let has = { self.invent().into_iter() }.any(|o| self.is_quest_artifact(o));
+        let has = { self.invent().into_iter() }.find(|&o| self.is_quest_artifact(o));
         let state = &mut self.quest_state;
-        if !has || state.killed_leader || !nethacked_core::return_to_leader_with_artifact(state) {
+        if has.is_none()
+            || state.killed_leader
+            || !nethacked_core::return_to_leader_with_artifact(state)
+        {
             return;
         }
-        let thanked = std::mem::replace(&mut self.quest_state.got_thanks, true);
-        self.quest_state.qcompleted = true; // C finish_quest, with the artifact
-        let text = if thanked { "offeredit2" } else { "offeredit" };
-        self.qt_pager(text, events);
-        if self
-            .m_carrying(self.player_id, ItemKindId::BELL_OF_OPENING)
-            .is_none()
-        {
-            self.com_pager("quest_complete_no_bell", events);
-        }
+        self.finish_quest(has, events);
     }
 
     /// The command `<` after `doup`'s question: up the stairway under the hero.

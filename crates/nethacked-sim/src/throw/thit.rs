@@ -32,8 +32,7 @@ pub(crate) fn msize(size: MonsterSize) -> i32 {
 impl SimulationWorld {
     /// `obj` flies at `mon`: to-hit, then the hit or the miss; the engulfer
     /// the hero is inside is hit for sure. Returns whether the object is
-    /// gone. Not modelled: the quest leader catching the quest artifact
-    /// (`finish_quest`, M7c); `passive_obj` (U-20); `cutworm` (U-08).
+    /// gone.
     // C: dothrow.c thitmonst
     pub(crate) fn thitmonst(
         &mut self,
@@ -45,50 +44,77 @@ impl SimulationWorld {
         let Some(defender) = self.arena.actors.get(mon).cloned() else {
             return false;
         };
-        // not modelled: HMON_APPLIED (use_pole, M7)
         let Some(wobj) = self.weapon_obj(obj) else {
             return false;
         };
         let target = self.weapon_target(mon);
-        let mut tmp = self.thitmonst_tmp(mon, &defender, &wobj, &target);
+        let tmp = self.thitmonst_tmp(mon, &defender, &wobj, &target);
         if self.is_gift_to_unicorn(&defender, &wobj) {
             return self.unicorn_catches((mon, &defender), &wobj, shot, events);
+        }
+        if self.uwep() != Some(obj) && self.special_obj_hits_leader(obj, mon) {
+            return self.leader_catches(mon, obj, shot, events);
         }
         let (dex, guaranteed_hit) = (self.acurr(Attr::Dex), self.engulfing_u(mon));
         let dieroll = self.rnd(20) as i32;
         let weaponlike = matches!(wobj.class, ItemClass::Weapon | ItemClass::Gem)
             || is_weptool(wobj.class, wobj.skill);
         if weaponlike {
-            tmp += self.thrown_weapon_hit(&wobj, shot, mon);
-            if tmp >= dieroll {
-                let wasthrown = shot.thrown.is_some();
-                self.hmon_thrown(mon, &wobj, dieroll, shot, events);
-                self.cut_thrown_worm(mon, shot.bhitpos, &wobj, events); // dothrow.c:2207
-                self.exercise(Attr::Dex, true, events);
-                if wasthrown && shot.thrown.is_none() {
-                    return true;
-                }
-                if self.mulch_missile(obj, &wobj, shot, events) {
-                    return true;
-                }
-            } else {
-                self.tmiss(&wobj, &defender, shot, true, events);
-            }
-        } else if matches!(
+            return self.thrown_weaponlike(mon, (&wobj, &defender), (tmp, dieroll), shot, events);
+        }
+        if matches!(
             wobj.otyp,
             Some(K::EGG | K::CREAM_PIE | K::BLINDING_VENOM | K::ACID_VENOM)
         ) && (guaranteed_hit || dex > self.rnd(25) as i32)
         {
             self.hmon_thrown(mon, &wobj, dieroll, shot, events);
-            return true; // hmon used it up
+            true // hmon used it up
         } else if wobj.class == ItemClass::Potion && (guaranteed_hit || dex > self.rnd(25) as i32) {
             self.potionhit(mon, obj, POTHIT_HERO_THROW, events);
-            return true;
+            true
         } else if matches!(wobj.otyp, Some(K::HEAVY_IRON_BALL | K::BOULDER)) {
             let hit = tmp >= dieroll;
-            return self.thrown_heavy((mon, &wobj), &defender, (hit, dieroll), shot, events);
+            self.thrown_heavy((mon, &wobj), &defender, (hit, dieroll), shot, events)
         } else {
-            return self.thrown_treat(mon, &wobj, &defender, guaranteed_hit, shot, events);
+            self.thrown_treat(mon, &wobj, &defender, guaranteed_hit, shot, events)
+        }
+    }
+
+    /// `thitmonst` of a weapon, a gem or a tool used as one: the blow, unless it misses.
+    /// Returns whether the object is gone.
+    // C: part of `thitmonst` (dothrow.c)
+    fn thrown_weaponlike(
+        &mut self,
+        mon: ActorId,
+        (wobj, defender): (&WeaponObj, &ActorRecord),
+        (tmp, dieroll): (i32, i32),
+        shot: &mut Shot,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let obj = wobj.id;
+        let applied = self.uwep() == Some(obj); // C HMON_APPLIED
+        if tmp + self.thrown_weapon_hit(wobj, shot, mon) < dieroll {
+            self.tmiss(wobj, defender, shot, true, events);
+            if applied {
+                self.wakeup(mon, true, events);
+            }
+            return false;
+        }
+        let wasthrown = shot.thrown.is_some();
+        if applied {
+            self.conducts.weaphit += 1; // hmon()'s caller is expected to do this
+        }
+        self.hmon_thrown(mon, wobj, dieroll, shot, events);
+        self.cut_thrown_worm(mon, shot.bhitpos, wobj, events); // dothrow.c:2207
+        self.exercise(Attr::Dex, true, events);
+        if wasthrown && shot.thrown.is_none() {
+            return true;
+        }
+        if self.mulch_missile(obj, wobj, shot, events) {
+            return true;
+        }
+        if self.arena.actors.contains_key(mon) {
+            self.passive_obj(mon, Some(obj), None, events);
         }
         false
     }
@@ -418,6 +444,7 @@ impl SimulationWorld {
     ) {
         let blow = Blow {
             thrown: match shot.kicked {
+                _ if self.uwep() == Some(wobj.id) => Hmon::Applied,
                 true => Hmon::Kicked,
                 false => Hmon::Thrown,
             },

@@ -187,7 +187,7 @@ impl SimulationWorld {
     pub(crate) fn menu_pickup(&mut self, picks: Vec<(ItemId, u32)>, events: &mut Vec<GameEvent>) {
         let mut picks = picks.into_iter();
         while let Some((obj, count)) = picks.next() {
-            match self.pickup_object(obj, count, events) {
+            match self.pickup_object(obj, count, false, events) {
                 Pickup::Nothing | Pickup::Taken => {}
                 Pickup::Stop => break, // can't continue
                 Pickup::Asked => {
@@ -218,13 +218,14 @@ impl SimulationWorld {
     }
 
     /// Picks up `count` of `obj` from the floor or the engulfer, 0 for all of
-    /// it.
+    /// it. `telekinesis`: not directly by hand.
     // not modelled: `fix_ghostly_obj` (M8)
     // C: pickup.c pickup_object
     pub(crate) fn pickup_object(
         &mut self,
         obj: ItemId,
         count: u32,
+        telekinesis: bool,
         events: &mut Vec<GameEvent>,
     ) -> Pickup {
         let quan = self.arena.items[obj].quantity;
@@ -243,24 +244,26 @@ impl SimulationWorld {
         if self.worn_by_engulfer(obj, events) || !self.touch_artifact(obj, events) {
             return Pickup::Nothing;
         }
-        if self.fatal_corpse_mistake(obj, events) || self.rider_corpse_revival(obj, false, events) {
+        if self.fatal_corpse_mistake(obj, telekinesis, events)
+            || self.rider_corpse_revival(obj, telekinesis, events)
+        {
             return Pickup::Stop;
         }
         if self.otyp(obj) == Some(K::SCR_SCARE_MONSTER) {
             // process the count before the scrolls change: what she cannot
             // lift is left as it is
-            count = self.carry_count(obj, None, count, events).count;
+            count = self.carry_count(obj, None, count, false, events).count;
             if count < 1 {
                 return Pickup::Stop;
             }
             if count < quan {
                 obj = self.splitobj(obj, count);
             }
-            if self.scare_monster_crumbles(obj, events) {
+            if self.scare_monster_crumbles(obj, telekinesis, events) {
                 return Pickup::Taken; // tried and failed; the loop goes on
             }
         }
-        let lift = self.lift_object(obj, None, count, events);
+        let lift = self.lift_object(obj, None, count, telekinesis, events);
         self.lift(obj, lift, events)
     }
 
@@ -268,7 +271,12 @@ impl SimulationWorld {
     /// blessing, then its one unspoilt time (`spe`), then turns to dust.
     /// Whether it did.
     // C: pickup.c pickup_object
-    fn scare_monster_crumbles(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) -> bool {
+    fn scare_monster_crumbles(
+        &mut self,
+        obj: ItemId,
+        telekinesis: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
         let scroll = &mut self.arena.items[obj];
         match scroll.buc {
             Buc::Blessed => {
@@ -281,7 +289,10 @@ impl SimulationWorld {
             }
             _ => {
                 let quan = scroll.quantity;
-                say(events, Messages::scroll_turns_to_dust(quan, self.locale));
+                say(
+                    events,
+                    Messages::scroll_turns_to_dust(quan, telekinesis, self.locale),
+                );
                 self.trycall(obj);
                 self.useupf(obj, quan, events);
                 true
@@ -296,6 +307,10 @@ impl SimulationWorld {
             Lift::Stop => {
                 self.not_lifted(obj);
                 Pickup::Stop
+            }
+            Lift::Leave => {
+                self.not_lifted(obj);
+                Pickup::Nothing
             }
             Lift::Take(count) => {
                 self.take_lifted(obj, count, events);
@@ -467,9 +482,9 @@ impl SimulationWorld {
     // C: pickup.c out_container
     pub fn lift_out(&mut self, obj: ItemId, container: ItemId, events: &mut Vec<GameEvent>) {
         self.pickup_encumbrance = 0; // C: use_container
-        if self.touch_artifact(obj, events) && !self.fatal_corpse_mistake(obj, events) {
+        if self.touch_artifact(obj, events) && !self.fatal_corpse_mistake(obj, false, events) {
             let quan = self.arena.items[obj].quantity;
-            let lift = self.lift_object(obj, Some(container), quan, events);
+            let lift = self.lift_object(obj, Some(container), quan, false, events);
             if self.lift(obj, lift, events) == Pickup::Asked {
                 return;
             }

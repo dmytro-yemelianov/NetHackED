@@ -29,17 +29,18 @@ mod magic_keys;
 mod replies;
 mod setup;
 use keys::{
-    asked_replies, cursor_moved, cursor_reply, group_action, is_answer, is_prefix, is_setup,
-    picked, travel_action, travel_picking, Command,
+    answers_after, asked_replies, cursor_moved, cursor_reply, group_action, is_answer, is_prefix,
+    is_setup, picked, travel_action, travel_picking, Command,
 };
-use setup::{looked, set_up};
+use setup::{looked, set_up, told_of_her_load};
 
 /// The lines after which C reads the cursor's keys.
-const ASKS_A_PLACE: [fn(Locale) -> &'static str; 4] = [
+const ASKS_A_PLACE: [fn(Locale) -> &'static str; 5] = [
     Messages::where_teleported,
     Messages::cast_where,
     Messages::jump_where,
     Messages::explosion_where,
+    Messages::where_to_hit,
 ];
 
 /// The first difference of a replay.
@@ -131,7 +132,7 @@ impl Turns {
     /// or, for a teleport, the one she lands on.
     fn cursor_answer(&self, keys: &[String]) -> Option<String> {
         let asked = Messages::where_teleported(Locale::En);
-        let start = self.actual.as_ref().map(|w| w.hero_coord());
+        let start = { self.actual.as_ref() }.map(|w| magic_keys::cursor_start(w, &self.msgs));
         match start.filter(|_| !self.msgs.iter().any(|m| m == asked)) {
             Some(start) => cursor_moved(start, keys),
             None => Some(cursor_reply(&self.exp.world)),
@@ -174,6 +175,7 @@ impl Turns {
         if let Some(from) = self.cursor.take() {
             let keys = group.split_off(from);
             replies.extend(self.cursor_answer(&keys));
+            replies.extend(answers_after(keys));
         }
         let actual = self.actual.get_or_insert_with(|| looked(&self.exp.world));
         let (draws, msgs) = (
@@ -443,6 +445,7 @@ pub fn replay_turns_from(t: &Trace, prepare: impl Fn(&mut SimulationWorld)) -> T
                 if s.actual.is_none() {
                     // the trace does not name `u.urooms`: they are those of her square
                     s.exp.world.hero_stands_in_rooms();
+                    told_of_her_load(&mut s.exp.world);
                     prepare(s.actual.insert(s.exp.world.clone()));
                 }
                 s.start_turn = s.turn();

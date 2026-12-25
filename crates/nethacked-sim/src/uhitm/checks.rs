@@ -100,8 +100,7 @@ impl SimulationWorld {
     /// before a blow, because she finds what she did not know was there or
     /// is asked first about a peaceful one. `forcefight` is C's
     /// `context.forcefight` (the `F` command). `flags.confirm` is on, C's
-    /// default. A kick, which has no `wep`, calls it too; a polearm is not
-    /// modelled.
+    /// default. A kick, which has no `wep`, calls it too.
     // C: uhitm.c attack_checks
     pub fn attack_checks(
         &mut self,

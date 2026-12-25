@@ -7,11 +7,13 @@ use crate::monnam::{monnam_cap, MonsterView};
 use crate::{t_explain, Messages};
 
 mod beam;
+mod chew;
 mod fall;
 mod hole;
 mod pick;
 mod push;
 
+pub use chew::{ChewDone, ChewTarget};
 pub use fall::{BarSound, GateStr, Muffled};
 pub use hole::{AdjPit, DigFail, GraveFind};
 pub(crate) use pick::dig_killer_uk;
@@ -41,7 +43,7 @@ pub(super) fn surface_nom_uk(surface: &str) -> &'static str {
 
 /// The genitive ("дістатися до") of what C's `cant_reach_floor` and
 /// `ceiling()` name.
-pub(super) fn reach_uk(what: &str) -> &'static str {
+pub(crate) fn reach_uk(what: &str) -> &'static str {
     match what {
         "boulder" => "валуна",
         "statue" => "статуї",

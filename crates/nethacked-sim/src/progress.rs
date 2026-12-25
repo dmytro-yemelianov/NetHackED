@@ -79,8 +79,7 @@ pub struct HeroProgress {
     /// Read by `hmon_hitmon_dmg_recalc` (melee and missile hits) and
     /// `toss_up`. Not modelled readers: a polymorphed hero's kick, claw,
     /// touch and hug (`mhitm_ad_phys`, M5-15; `hmonas`, M7-54); kicking a
-    /// monster (`kickdmg`, U-33); digging (`dig`, U-34); chewing through
-    /// rock (`still_chewing`, M7-42); enlightenment's line
+    /// monster (`kickdmg`, U-33); digging (`dig`, U-34); enlightenment's line
     /// (`attributes_enlightenment`, unassigned).
     #[serde(default, skip_serializing_if = "is_zero_i32")]
     pub udaminc: i32,

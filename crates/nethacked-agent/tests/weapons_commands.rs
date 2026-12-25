@@ -441,6 +441,18 @@ fn fire_assist_wields_the_launcher_and_a_count_limits_the_volley() {
     assert_steps(w, 2, Command::Fire, &me, &[throw]);
 }
 
+// C: dothrow.c dofire
+#[test]
+fn fire_applies_a_wielded_whip_or_polearm() {
+    for kind in [I::BULLWHIP, I::HALBERD] {
+        let mut w = valkyrie(0);
+        let held = stack(&mut w, kind, 1);
+        w.setworn(Some(held), nethacked_data::WornMask::W_WEP);
+        let step = ActionAst::Fire(Direction::None);
+        assert_steps(w, 0, Command::Fire, &[], &[step]);
+    }
+}
+
 /// A Barbarian orc with an orcish bow and 20 quivered orcish arrows: her
 /// race's bonus (dothrow.c:204-207) makes a volley of `rnd(2)`.
 fn orc_archer(seed: u64) -> (SimulationWorld, ItemId) {

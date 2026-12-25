@@ -9,6 +9,7 @@ pub(crate) mod flight;
 mod gold;
 mod hurtle;
 mod kicked;
+mod leader;
 mod liquid;
 mod range;
 mod skip;
@@ -172,8 +173,7 @@ impl SimulationWorld {
     /// `f`: fire the quivered item toward `dir`, or the wielded aklys. C's
     /// fire-assist (on by default) queues commands; see [`Self::fireassist`]:
     /// when it has a plan, `f` takes no time and does nothing else.
-    /// Not modelled: `flags.autoquiver` (off by default); a wielded
-    /// polearm's or bullwhip's apply (`use_pole`, `use_whip`, M7). C's
+    /// Not modelled: `flags.autoquiver` (off by default). C's
     /// `doquiver_core("fire")` when the quiver is empty is
     /// [`Self::fire_refill`] (A2 asks its question).
     // not modelled: the option `autoquiver` (off by default), with
@@ -182,6 +182,16 @@ impl SimulationWorld {
     pub(crate) fn fire(&mut self, dir: Direction) -> Vec<GameEvent> {
         let mut events = Vec::new();
         if !self.ok_to_throw(&mut events) {
+            return events;
+        }
+        if let Some(uwep) = self.fire_applies() {
+            let took = match self.otyp(uwep) {
+                Some(K::BULLWHIP) => self.use_whip(uwep, &mut events),
+                _ => self.use_pole(uwep, true, &mut events),
+            };
+            if took {
+                self.scheduler.hero_act(NORMAL_SPEED);
+            }
             return events;
         }
         let uwep_throw_and_return = self.uwep().is_some_and(|w| self.throw_and_return(w));
@@ -194,8 +204,6 @@ impl SimulationWorld {
             obj = self.uwep();
             skip_fireassist = true;
         } else if obj.is_none() {
-            // not modelled: a wielded polearm's or bullwhip's apply
-            // (`use_pole`, `use_whip`, M7)
             if self.fireassist(dir).is_none() {
                 say(&mut events, Messages::have_no_ammunition(self.locale));
             }
@@ -252,6 +260,20 @@ impl SimulationWorld {
         events
     }
 
+    /// The wielded polearm or bullwhip that `f` applies: with nothing
+    /// quivered, or a polearm which reaches a monster while ammunition is.
+    // C: dothrow.c dofire
+    pub fn fire_applies(&self) -> Option<ItemId> {
+        let id = self.uwep().filter(|&w| !self.throw_and_return(w))?;
+        let uwep = self.weapon_obj(id)?;
+        let quiver = self.uquiver().and_then(|q| self.weapon_obj(q));
+        let applied = match quiver {
+            None => is_pole(&uwep) || uwep.otyp == Some(K::BULLWHIP),
+            Some(q) => is_ammo(q.class, q.skill) && is_pole(&uwep) && self.could_pole_mon(),
+        };
+        applied.then_some(id)
+    }
+
     /// C `dofire`'s fire-assist (`iflags.fireassist`, on by default): the
     /// commands C queues for `f` when the quivered ammunition's launcher is
     /// not wielded: `x` to the alternate weapon when it is the launcher,
@@ -276,9 +298,6 @@ impl SimulationWorld {
         };
         if !is_ammo(quiver.class, quiver.skill) {
             return None;
-        }
-        if uwep.as_ref().is_some_and(is_pole) {
-            // not modelled: could_pole_mon -> use_pole (apply, M7)
         }
         if ammo_and_launcher(&quiver, uwep.as_ref()) {
             return None;

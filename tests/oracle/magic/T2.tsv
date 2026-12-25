@@ -1,92 +1,92 @@
 t2-chain-around	whole	18
 t2-chain-drag	whole	8
-t2-chain-water	differs Draw	0
-t2-chain-water-walk	differs Draw	0
-t2-chew-bars	differs Draw	0
-t2-chew-bars-full	differs Message	9
-t2-chew-bars-rust	differs Draw	0
-t2-chew-boulder	differs Draw	0
-t2-chew-boulder-full	differs Draw	0
-t2-chew-door	differs Message	0
-t2-chew-interrupted	differs Message	0
-t2-chew-other	differs Message	0
-t2-chew-rock	differs Message	0
-t2-chew-tree	differs Message	0
-t2-chew-wall	differs Message	0
-t2-grapple-boulder	stub use_grapple	1
-t2-grapple-cancel	stub use_grapple	1
-t2-grapple-corpse	stub use_grapple	1
-t2-grapple-empty-1	stub use_grapple	1
-t2-grapple-empty-2	stub use_grapple	1
-t2-grapple-empty-3	stub use_grapple	1
-t2-grapple-empty-4	stub use_grapple	1
-t2-grapple-empty-5	stub use_grapple	1
-t2-grapple-empty-6	stub use_grapple	1
-t2-grapple-gold	stub use_grapple	1
-t2-grapple-monster-big	stub use_grapple	1
-t2-grapple-monster-dwarf	stub use_grapple	1
-t2-grapple-monster-giant_ant	stub use_grapple	1
-t2-grapple-monster-hill_giant	stub use_grapple	1
-t2-grapple-monster-jackal	stub use_grapple	1
-t2-grapple-monster-kobold	stub use_grapple	1
-t2-grapple-monster-newt	stub use_grapple	1
-t2-grapple-object	stub use_grapple	1
-t2-grapple-pull-in	stub use_grapple	1
-t2-grapple-punished	stub use_grapple	1
-t2-grapple-rider	stub use_grapple	1
-t2-grapple-self	stub use_grapple	1
-t2-grapple-skilled-1	stub use_grapple	1
-t2-grapple-skilled-2	stub use_grapple	1
-t2-grapple-skilled-3	stub use_grapple	1
-t2-grapple-skilled-4	stub use_grapple	1
-t2-grapple-too-far	stub use_grapple	1
-t2-grapple-wall	stub use_grapple	1
-t2-grapple-water	stub use_grapple	1
-t2-grapple-yanked	stub use_grapple	1
-t2-pole-boulder	stub use_pole	1
-t2-pole-cancel	stub use_pole	1
-t2-pole-far	stub use_pole	1
-t2-pole-far-unskilled	stub use_pole	1
-t2-pole-glaive	stub use_pole	1
-t2-pole-knight-move	stub use_pole	1
-t2-pole-lance	stub use_pole	1
-t2-pole-nothing	stub use_pole	1
-t2-pole-peaceful-hit	stub use_pole	1
-t2-pole-self	stub use_pole	1
-t2-pole-snickersnee	stub use_pole	1
-t2-pole-snickersnee-none	stub use_pole	1
-t2-pole-statue	stub use_pole	1
-t2-pole-steed	stub use_pole	1
+t2-chain-water	whole	12
+t2-chain-water-walk	whole	16
+t2-chew-bars	whole	16
+t2-chew-bars-full	whole	10
+t2-chew-bars-rust	whole	16
+t2-chew-boulder	whole	16
+t2-chew-boulder-full	whole	16
+t2-chew-door	whole	16
+t2-chew-interrupted	whole	17
+t2-chew-other	whole	19
+t2-chew-rock	whole	16
+t2-chew-tree	whole	16
+t2-chew-wall	whole	16
+t2-grapple-boulder	whole	2
+t2-grapple-cancel	whole	2
+t2-grapple-corpse	whole	2
+t2-grapple-empty-1	whole	2
+t2-grapple-empty-2	whole	2
+t2-grapple-empty-3	whole	2
+t2-grapple-empty-4	whole	2
+t2-grapple-empty-5	whole	2
+t2-grapple-empty-6	whole	2
+t2-grapple-gold	whole	2
+t2-grapple-monster-big	whole	2
+t2-grapple-monster-dwarf	whole	2
+t2-grapple-monster-giant_ant	whole	2
+t2-grapple-monster-hill_giant	whole	2
+t2-grapple-monster-jackal	whole	2
+t2-grapple-monster-kobold	whole	2
+t2-grapple-monster-newt	whole	2
+t2-grapple-object	whole	2
+t2-grapple-pull-in	whole	2
+t2-grapple-punished	whole	2
+t2-grapple-rider	whole	2
+t2-grapple-self	whole	2
+t2-grapple-skilled-1	whole	2
+t2-grapple-skilled-2	whole	2
+t2-grapple-skilled-3	whole	2
+t2-grapple-skilled-4	whole	2
+t2-grapple-too-far	whole	2
+t2-grapple-wall	whole	2
+t2-grapple-water	whole	2
+t2-grapple-yanked	whole	2
+t2-pole-boulder	whole	2
+t2-pole-cancel	whole	2
+t2-pole-far	whole	2
+t2-pole-far-unskilled	whole	2
+t2-pole-glaive	whole	2
+t2-pole-knight-move	whole	2
+t2-pole-lance	whole	2
+t2-pole-nothing	whole	2
+t2-pole-peaceful-hit	whole	2
+t2-pole-self	whole	2
+t2-pole-snickersnee	whole	2
+t2-pole-snickersnee-none	whole	2
+t2-pole-statue	whole	2
+t2-pole-steed	whole	2
 t2-pole-swallowed	whole	5
-t2-pole-too-close	stub use_pole	1
-t2-pole-too-far	stub use_pole	1
-t2-pole-two-foes	stub use_pole	1
-t2-pole-wall	stub use_pole	1
-t2-pole-wield	stub use_pole	0
-t2-whip-air	stub use_whip	1
+t2-pole-too-close	whole	2
+t2-pole-too-far	whole	2
+t2-pole-two-foes	whole	2
+t2-pole-wall	whole	2
+t2-pole-wield	whole	1
+t2-whip-air	whole	2
 t2-whip-cancel	whole	2
-t2-whip-dead-horse	stub use_whip	2
-t2-whip-disarm-1	stub use_whip	1
-t2-whip-disarm-2	stub use_whip	1
-t2-whip-disarm-3	stub use_whip	1
-t2-whip-disarm-4	stub use_whip	1
-t2-whip-disarm-fumbling	stub use_whip	4
-t2-whip-disarm-unskilled	stub use_whip	1
-t2-whip-disarm-welded	stub use_whip	1
-t2-whip-down	stub use_whip	1
-t2-whip-foot	stub use_whip	1
-t2-whip-fumble	stub use_whip	1
-t2-whip-levitate-snag	stub use_whip	2
-t2-whip-mimic	stub use_whip	1
-t2-whip-monster-1	stub use_whip	1
-t2-whip-monster-2	stub use_whip	1
-t2-whip-monster-3	stub use_whip	1
-t2-whip-peaceful	stub use_whip	1
-t2-whip-pit	stub use_whip	1
-t2-whip-pit-furniture	stub use_whip	1
-t2-whip-pit-slip	stub use_whip	1
-t2-whip-pool	stub use_whip	1
-t2-whip-steed	stub use_whip	1
-t2-whip-swallowed	stub use_whip	7
-t2-whip-up	stub use_whip	1
-t2-whip-wield	stub use_whip	0
+t2-whip-dead-horse	whole	3
+t2-whip-disarm-1	whole	4
+t2-whip-disarm-2	whole	4
+t2-whip-disarm-3	whole	4
+t2-whip-disarm-4	whole	4
+t2-whip-disarm-fumbling	whole	5
+t2-whip-disarm-unskilled	whole	2
+t2-whip-disarm-welded	whole	4
+t2-whip-down	whole	2
+t2-whip-foot	whole	2
+t2-whip-fumble	whole	2
+t2-whip-levitate-snag	whole	3
+t2-whip-mimic	whole	2
+t2-whip-monster-1	whole	2
+t2-whip-monster-2	whole	2
+t2-whip-monster-3	whole	2
+t2-whip-peaceful	whole	2
+t2-whip-pit	whole	2
+t2-whip-pit-furniture	whole	2
+t2-whip-pit-slip	whole	2
+t2-whip-pool	whole	2
+t2-whip-steed	stub kick_steed	1
+t2-whip-swallowed	whole	8
+t2-whip-up	whole	2
+t2-whip-wield	whole	2
