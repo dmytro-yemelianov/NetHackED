@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use nethacked_data::choice::Pick;
 use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use nethacked_pack::{
     build_from_files, diff, load_nhpack_bytes, nhpack_to_bytes, parse_pack_files, resolve,
@@ -10,7 +11,7 @@ use nethacked_pack::{
 };
 use wasm_bindgen::prelude::*;
 
-use crate::newgame::new_game_config;
+use crate::newgame::new_game_choice;
 use nethacked_agent::AgentSession;
 
 use crate::WasmGameSession;
@@ -232,16 +233,16 @@ impl WasmGameSession {
         pet: &str,
         pack: &WasmPack,
     ) -> Result<WasmGameSession, JsValue> {
-        let mut config = new_game_config(seed, role, race, name, pet)?;
+        let mut choice = new_game_choice(seed, role, race, name, pet)?;
+        let config = choice.config().ok_or("the character could not be chosen")?;
         // a pack may give a role another alignment: the hero takes it where C would let her
         if let Some(own) = pack.ruleset.role(config.role).map(|r| r.default_alignment) {
             if nethacked_data::choice_ok::validalign(config.role, config.race, own) {
-                config.alignment = own;
+                choice.picks.initalign = Pick::Is(own);
             }
         }
-        let session = AgentSession::new_with_ruleset(
-            seed,
-            config,
+        let session = AgentSession::new_with_choice(
+            choice,
             std::sync::Arc::clone(&pack.ruleset),
             pack.rref.clone(),
         )

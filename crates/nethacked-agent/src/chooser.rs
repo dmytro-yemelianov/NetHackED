@@ -139,8 +139,12 @@ impl Chooser {
         ruleset: Arc<Ruleset>,
         ruleset_ref: RulesetRef,
     ) -> Option<Result<AgentSession, String>> {
-        let world = self.choice.newgame_with_ruleset(ruleset, ruleset_ref)?;
-        Some(AgentSession::new_with_world(world))
+        self.choice.config()?;
+        Some(AgentSession::new_with_choice(
+            self.choice,
+            ruleset,
+            ruleset_ref,
+        ))
     }
 
     fn asks(&self, ask: ChoiceAsk) -> bool {
@@ -205,9 +209,12 @@ impl Chooser {
         None
     }
 
+    /// The row of `key`: its letter, else its unseen accelerator.
     fn row_of(&self, key: char) -> Option<usize> {
         let rows = self.choice.pending_question()?.rows;
-        rows.iter().position(|row| row.letter == key)
+        let accels = &self.choice.question.as_ref()?.accels;
+        let by_letter = rows.iter().position(|row| row.letter == key);
+        by_letter.or_else(|| accels.iter().position(|&a| a == Some(key)))
     }
 }
 

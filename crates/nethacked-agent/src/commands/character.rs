@@ -18,6 +18,26 @@ pub fn parse_character(
     gender: Option<&str>,
     alignment: Option<&str>,
 ) -> Result<CharacterConfig, String> {
+    let choice = choose_character(seed, name, role, race, gender, alignment)?;
+    config_of(&choice)
+}
+
+pub(crate) fn config_of(choice: &CharacterChoice) -> Result<CharacterConfig, String> {
+    choice
+        .config()
+        .ok_or_else(|| "the character could not be chosen".into())
+}
+
+/// [`parse_character`] as the finished choice, whose stream has made the draws and is the one
+/// the game goes on with.
+pub(crate) fn choose_character(
+    seed: u64,
+    name: Option<&str>,
+    role: Option<&str>,
+    race: Option<&str>,
+    gender: Option<&str>,
+    alignment: Option<&str>,
+) -> Result<CharacterChoice, String> {
     let mut c = CharacterConfig::default();
     if let Some(n) = name {
         c.name = n.to_string();
@@ -39,9 +59,7 @@ pub fn parse_character(
     keep_defaults(&mut picks, &c);
     let mut choice = CharacterChoice::new(seed, c.name.clone(), c.pettype, picks);
     choice.genl_player_setup(Locale::En);
-    choice
-        .config()
-        .ok_or_else(|| "the character could not be chosen".into())
+    Ok(choice)
 }
 
 /// The role that `word` names: C's `str2role`, and the engine's own spelling "Archaeologist".

@@ -5,8 +5,10 @@
 use nethacked_core::Reply;
 use nethacked_data::choice::Pick;
 use nethacked_data::choice_ok::{
-    validalign, validgend, validrace, Parts, ALIGNS, GENDERS, RACE_IDS,
+    align_adj, gender_adj, stats_of, validalign, validgend, validrace, Parts, ALIGNS, GENDERS,
+    RACE_IDS,
 };
+use nethacked_data::role_tables::race_stats;
 use nethacked_i18n::role_choice::{Facet, PickPrompt};
 use nethacked_i18n::Messages;
 use nethacked_types::Locale;
@@ -341,6 +343,7 @@ impl CharacterChoice {
             ChoiceAsk::PickForMe | ChoiceAsk::Confirm => Messages::is_this_ok(locale)[0],
         };
         let (mut rows, mut letters, mut heads, mut on) = (vec![], vec![], vec![], vec![]);
+        let mut accels = vec![];
         for line in self.menu(ask, locale) {
             match line {
                 Line::Text(text) => heads.push((rows.len(), text)),
@@ -348,19 +351,21 @@ impl CharacterChoice {
                     letter,
                     text,
                     on: picked,
+                    accel,
                     ..
                 } => {
                     if picked {
                         on.push(rows.len());
                     }
                     letters.push(letter);
+                    accels.push(accel);
                     rows.push(text);
                 }
             }
         }
         self.ask(ask, prompt.into(), rows);
         if let Some(q) = &mut self.question {
-            (q.letters, q.heads, q.on) = (letters, heads, on);
+            (q.letters, q.accels, q.heads, q.on) = (letters, accels, heads, on);
         }
     }
 
@@ -369,18 +374,19 @@ impl CharacterChoice {
     }
 
     /// The rows picked are what the filter has now; the picks start afresh.
-    // C: role.c reset_role_filtering, clearrolefilter
+    // C: role.c reset_role_filtering, clearrolefilter, setrolefilter
     fn reset_role_filtering(&mut self, rows: &[Choice]) {
         self.picks.filter = Default::default();
-        let filter = &mut self.picks.filter;
         for row in rows {
-            match row {
-                Choice::Role(r) => filter.roles.push(*r),
-                Choice::Race(r) => filter.races.push(*r),
-                Choice::Gender(g) => filter.genders.push(*g),
-                Choice::Align(a) => filter.aligns.push(*a),
-                _ => {}
-            }
+            // C's `a_string` of the row
+            let word = match *row {
+                Choice::Role(r) => stats_of(r).name,
+                Choice::Race(r) => race_stats(r).noun,
+                Choice::Gender(g) => gender_adj(g),
+                Choice::Align(a) => align_adj(a),
+                _ => continue,
+            };
+            self.picks.filter.setrolefilter(word);
         }
         self.open_all();
     }

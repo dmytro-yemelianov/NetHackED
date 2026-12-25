@@ -2,7 +2,7 @@
 
 use crate::graphql_actor::SessionRequest;
 use crate::naming::{DiscoveryRow, InventoryRow};
-use crate::{commands::whole_square, parse_new_game, ActionArgs};
+use crate::{choose_new_game, commands::whole_square, ActionArgs};
 use async_graphql::{Context, EmptySubscription, Object, Schema, SimpleObject};
 use nethacked_data::ruleset::Ruleset;
 use std::sync::Arc;
@@ -342,14 +342,13 @@ impl MutationRoot {
             "alignment" => alignment.as_deref(),
             _ => pettype.as_deref(),
         };
-        let seed = seed.unwrap_or(42);
-        let config = parse_new_game(seed, Some(name.as_deref().unwrap_or("Hero")), field)
-            .map_err(async_graphql::Error::new)?;
+        let name = Some(name.as_deref().unwrap_or("Hero"));
+        let choice =
+            choose_new_game(seed.unwrap_or(42), name, field).map_err(async_graphql::Error::new)?;
         let (obs, ascii_map) = state
             .actor
             .call(|respond| SessionRequest::ResetWithCharacter {
-                seed,
-                config,
+                choice: Box::new(choice),
                 respond,
             })
             .await

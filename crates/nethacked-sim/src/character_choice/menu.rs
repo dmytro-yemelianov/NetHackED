@@ -40,6 +40,8 @@ pub(super) enum Line {
         choice: Choice,
         /// Picked from the start (C `MENU_ITEMFLAGS_SELECTED`).
         on: bool,
+        /// A second key that is not shown (C's group accelerator).
+        accel: Option<char>,
     },
 }
 
@@ -49,6 +51,7 @@ fn row(letter: char, text: impl Into<String>, choice: Choice) -> Line {
         text: text.into(),
         choice,
         on: false,
+        accel: None,
     }
 }
 
@@ -99,6 +102,7 @@ impl CharacterChoice {
             text: Messages::choice_random(locale).into(),
             choice: Choice::Random,
             on: true,
+            accel: None,
         });
         menu.push(Line::Text(String::new()));
         let facets = [Facet::Role, Facet::Race, Facet::Gender, Facet::Alignment];
@@ -131,6 +135,7 @@ impl CharacterChoice {
             text: yes.into(),
             choice: Choice::Yes,
             on: true,
+            accel: None,
         });
         menu.push(row('n', no, Choice::No));
         menu.push(row('q', Messages::choice_quit(locale), Choice::Quit));
@@ -190,6 +195,7 @@ impl CharacterChoice {
                 text: Messages::role_row(role, gend, locale),
                 choice: Choice::Role(role),
                 on: !filtering && !ok,
+                accel: None,
             });
         }
         menu
@@ -332,6 +338,8 @@ fn facet_rows(
         text: text.into(),
         choice,
         on: !filtering && !ok,
+        // the pick's menu, not the filter's, takes the capital too
+        accel: filtering.then(|| letter.to_ascii_uppercase()),
     });
     rows.collect()
 }

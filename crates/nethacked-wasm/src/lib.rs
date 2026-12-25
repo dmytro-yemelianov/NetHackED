@@ -5,6 +5,7 @@
 use nethacked_agent::scene::SceneTracker;
 use nethacked_agent::{render_ascii_map, run_seed_games, summarize, AgentSession, RunResult};
 use nethacked_data::roles::{CharacterConfig, RoleId};
+use nethacked_data::ruleset::{Ruleset, RulesetRef};
 use wasm_bindgen::prelude::*;
 
 mod choice;
@@ -26,7 +27,7 @@ mod status;
 pub use choice::WasmChoice;
 use command::{action_args_for, INDEX_ACTIONS};
 pub use menu::WasmMenu;
-use newgame::new_game_config;
+use newgame::new_game_choice;
 pub use packs::*;
 #[cfg(target_arch = "wasm32")]
 pub use pixel::PixelScreen;
@@ -85,9 +86,10 @@ impl WasmGameSession {
         name: &str,
         pet: &str,
     ) -> Result<WasmGameSession, JsValue> {
-        let config = new_game_config(seed, role, race, name, pet)?;
+        let choice = new_game_choice(seed, role, race, name, pet)?;
+        let (rs, rref) = (Ruleset::vanilla(), RulesetRef::vanilla());
         let session =
-            AgentSession::new_with_character(seed, config).map_err(|e| JsValue::from_str(&e))?;
+            AgentSession::new_with_choice(choice, rs, rref).map_err(|e| JsValue::from_str(&e))?;
         Ok(session.into())
     }
 
@@ -223,27 +225,6 @@ impl WasmGameSession {
         }
         map.insert("welcome", nethacked_i18n::Messages::welcome(loc));
         serde_json::to_string(&map).unwrap_or_default()
-    }
-
-    /// Return catalog of available roles and races in JSON format.
-    #[wasm_bindgen]
-    pub fn get_roles_json() -> String {
-        let rs = nethacked_data::ruleset::Ruleset::vanilla();
-        let data = serde_json::json!({
-            "roles": rs.roles.iter().map(|r| serde_json::json!({
-                "id": format!("{:?}", r.id),
-                "name": r.name,
-                "base_hp": r.base_hp,
-                "ac": r.ac,
-                "speed": r.speed,
-                "default_alignment": format!("{:?}", r.default_alignment),
-            })).collect::<Vec<_>>(),
-            "races": rs.races.iter().map(|r| serde_json::json!({
-                "id": format!("{:?}", r.id),
-                "name": r.name,
-            })).collect::<Vec<_>>()
-        });
-        serde_json::to_string(&data).unwrap_or_default()
     }
 }
 

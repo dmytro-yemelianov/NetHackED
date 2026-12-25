@@ -56,6 +56,16 @@ impl AgentSession {
         ))
     }
 
+    /// The game of a chosen character on the stream the choice has left, on `rs`.
+    pub fn new_with_choice(
+        choice: nethacked_sim::CharacterChoice,
+        rs: std::sync::Arc<nethacked_data::ruleset::Ruleset>,
+        rref: nethacked_data::ruleset::RulesetRef,
+    ) -> Result<Self, String> {
+        let world = choice.newgame_with_ruleset(rs, rref);
+        Self::new_with_world(world.ok_or("the character could not be chosen")?)
+    }
+
     /// Wrap an existing world (e.g. a fixture mutated before construction).
     pub fn new_with_world(world: SimulationWorld) -> Result<Self, String> {
         Self::from_world(world)

@@ -248,8 +248,11 @@ export function fpStart(redraw, begin) {
   if (params.get('view') === 'fp' || kept('nethacked.fp') === '1') fpToggle(redraw);
 }
 
+// The hall covers the screen, and with it the question of the choice.
+export const fpHallShown = () => Boolean(shown === 'full' && inHall());
+
 // A key before the hall's portraits; false when the hall is not shown or the key is not its own.
-export const fpHallKey = (key, begin, redraw) => Boolean(shown === 'full' && inHall()) && hallKey(view, key, begin, redraw);
+export const fpHallKey = (key, begin, redraw) => fpHallShown() && hallKey(view, key, begin, redraw);
 
 // A key that goes by the facing: the command key it stands for, '' when it is done with (a turn,
 // a repeat that came too soon), null when it is not one.
