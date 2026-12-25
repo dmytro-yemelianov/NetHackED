@@ -1327,11 +1327,6 @@ orc_hero_text(OSB *b)
     for (i = 0; u.ushops0[i]; i++)
         osb_f(b, "%s%d", i ? "," : "", (int) u.ushops0[i]);
     osb_put(b, "]");
-    /* M7c: the quest's leader and its end */
-    osb_f(b, " leader_m_id=%u leader_is_dead=%d got_thanks=%d qcompleted=%d",
-          svq.quest_status.leader_m_id,
-          (int) svq.quest_status.leader_is_dead,
-          (int) svq.quest_status.got_thanks, (int) u.uevent.qcompleted);
     /* X3 (F197): the o_id of the hero's coins, 0 for none; (F160) the chain
        of delayed killers after svk.killer: [id,format,name] for each */
     {

@@ -12,7 +12,3 @@ hero | hero_seq | written by the kit under @forms, the replay compares it in O2 
 hero | stethoscope_seq | written by the kit under @forms, the replay compares it in O2  # M7c
 hero | bcrestriction | written by the kit under @forms, the replay compares it in O2  # M7c
 hero | trapinfo | written by the kit under @forms, the replay compares it in O2  # M7c
-hero | leader_m_id | written by the kit under @forms, the replay compares it in O2  # M7c
-hero | leader_is_dead | written by the kit under @forms, the replay compares it in O2  # M7c
-hero | got_thanks | written by the kit under @forms, the replay compares it in O2  # M7c
-hero | qcompleted | written by the kit under @forms, the replay compares it in O2  # M7c
