@@ -49,16 +49,47 @@ if [ "$list" = 1 ]; then
   exit 0
 fi
 
-table=() failed=0
+# One step: its output goes to step-NN.log, its row of the table to step-NN.row.
+run_step() {
+  local b=$1 k label t0=$SECONDS verdict=PASS
+  k=$(basename "$b" | sed 's/step-0*//'); label=$(cat "$b.name")
+  echo "== [$k/$total] $label" > "$b.log"
+  if ! bash "$b.sh" >> "$b.log" 2>&1; then verdict=FAIL; echo "== FAILED: $label" >> "$b.log"; fi
+  echo "$k $label $verdict $((SECONDS - t0))s" > "$b.row"
+  cat "$b.log"
+}
+
+# A worker takes the steps of a list that no other worker has taken.
+worker() {
+  local b
+  while read -r b; do
+    if mkdir "$b.taken" 2>/dev/null; then run_step "$b"; fi
+  done < "$1"
+}
+
+# Two streams. What builds (cargo, wasm, the page) shares target/ and runs one step at a time, in CI's order;
+# the other steps only read the tree and run beside it, three at a time.
+: > "$dir/builds"; : > "$dir/reads"
 for f in "$dir"/step-*.sh; do
   b=${f%.sh}; k=$(basename "$b" | sed 's/step-0*//'); label=$(cat "$b.name")
   if [ "$k" -lt "$from" ]; then continue; fi
   if [ "$fast" = 1 ] && [ "$(cat "$b.slow")" = 1 ]; then
-    table+=("$k $label SKIP"); echo "== [$k/$total] $label: skipped (--fast)"; continue
+    echo "$k $label SKIP" > "$b.row"; echo "== [$k/$total] $label: skipped (--fast)"; continue
   fi
-  echo "== [$k/$total] $label"
-  t0=$SECONDS
-  if bash "$f"; then table+=("$k $label PASS $((SECONDS - t0))s"); else table+=("$k $label FAIL $((SECONDS - t0))s"); failed=$((failed + 1)); echo "== FAILED: $label" >&2; fi
+  if grep -qE 'cargo|wasm|rustc|npm|build' "$f"; then echo "$b" >> "$dir/builds"; else echo "$b" >> "$dir/reads"; fi
+done
+worker "$dir/builds" &
+for _ in 1 2 3; do worker "$dir/reads" & done
+wait
+
+table=() failed=0
+for f in "$dir"/step-*.sh; do
+  b=${f%.sh}; k=$(basename "$b" | sed 's/step-0*//')
+  if [ "$k" -lt "$from" ]; then continue; fi
+  # a step without a row never ended: that is a failure too
+  row=$(cat "$b.row" 2>/dev/null || echo "$k $(cat "$b.name") FAIL")
+  table+=("$row")
+  case "$row" in *" FAIL"|*" FAIL "*) failed=$((failed + 1)) ;; esac
 done
 
 # the page flow tests: not a `run:` of lean_action_ci.yml, a job of pages.yml
