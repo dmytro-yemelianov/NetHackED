@@ -157,7 +157,7 @@ fn lookat(w: &mut SimulationWorld, c: Coord, cell: Cell) -> (String, String) {
         // the interior of an engulfer is `lookat_creature`'s; a ray is never in the map
         CellKind::Monster | CellKind::Warning | CellKind::Swallow | CellKind::Zap => String::new(),
         CellKind::Object => w.look_at_object(c).unwrap_or_default(),
-        CellKind::Trap => trap_lookat(w, c),
+        CellKind::Trap => w.trap_lookat(c),
         CellKind::Terrain => (w.cloud_lookat(c))
             .or_else(|| mimic_terrain(w, c))
             .unwrap_or_else(|| w.terrain_lookat(c)),
@@ -191,12 +191,6 @@ pub(crate) fn self_lookat(w: &SimulationWorld) -> String {
     Messages::called(form, name, w.locale)
 }
 
-/// C `pager.c trap_description`.
-pub(crate) fn trap_lookat(w: &SimulationWorld, c: Coord) -> String {
-    w.seen_trap_sym(c)
-        .map_or_else(String::new, |s| t_explain(MAP_SYMS[s].explain, w.locale))
-}
-
 /// C `lookat` "%s %saltar" with `align_str`.
 fn altar(align: Alignment, high: bool) -> &'static str {
     match (align, high) {
@@ -220,10 +214,12 @@ fn remembered_lookat(w: &mut SimulationWorld, c: Coord, cell: Cell) -> String {
         object
     } else if let Some(furniture) = mimic_terrain(w, c) {
         furniture
+    } else if w.marks_a_trapped_place(c) {
+        w.trap_lookat(c)
     } else if matches!(w.level.posed.get(&c), Some(Posed::Furniture(_))) {
         w.terrain_lookat(c) // furniture that a mimic left
     } else if w.trap_glyph(c) == glyph {
-        trap_lookat(w, c)
+        w.trap_lookat(c)
     } else if Some(w.terrain_glyph(c)) == glyph {
         w.terrain_lookat(c)
     } else {

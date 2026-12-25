@@ -7,6 +7,7 @@ use nethacked_types::{DamageType, ItemClass};
 
 use super::boom::Boom;
 use super::{MON_EXPLODE, TRAP_EXPLODE};
+use crate::attack_state::PlnMsg;
 use crate::attributes::Attr;
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
@@ -103,12 +104,11 @@ impl SimulationWorld {
         } else {
             Killer::by(&b.str)
         };
-        // not modelled: PLNMSG_TOWER_OF_FLAME of seffects, which no message
-        // keeps here
+        let flame = self.last_msg(events) == PlnMsg::TowerOfFlame;
         let last = events
             .iter()
             .rposition(|e| matches!(e, GameEvent::LogMessage { .. }));
-        let it = caught.is_some() && last == caught;
+        let it = flame || (caught.is_some() && last == caught);
         say(
             events,
             &Messages::explosion_is_fatal(it, &b.str, self.locale),

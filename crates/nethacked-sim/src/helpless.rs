@@ -11,7 +11,7 @@ use nethacked_i18n::monnam::{
     x_monnam, Article, SUPPRESS_HALLUCINATION, SUPPRESS_INVISIBLE, SUPPRESS_IT, SUPPRESS_NAME,
     SUPPRESS_SADDLE,
 };
-use nethacked_i18n::{Messages, PrayerLine};
+use nethacked_i18n::{Messages, PrayerLine, QuaffLine};
 use nethacked_types::Locale;
 use serde::{Deserialize, Serialize};
 
@@ -44,6 +44,8 @@ pub enum NoMoveMsg {
     PullFree,
     /// trap.c trapeffect_landmine: "The explosion awakens you!"
     ExplosionAwakens,
+    /// potion.c peffect_booze: "You awake with a headache."
+    AwakeWithHeadache,
     /// pray.c dopray: "You finish your prayer."
     FinishPrayer,
     /// eat.c cpostfx's `ge.eatmbuf`, the end of mimicking: "You now prefer
@@ -86,6 +88,7 @@ impl NoMoveMsg {
             NoMoveMsg::RegainComposure => Messages::regain_composure(locale),
             NoMoveMsg::PullFree => Messages::pull_free(locale),
             NoMoveMsg::ExplosionAwakens => Messages::explosion_awakens(locale),
+            NoMoveMsg::AwakeWithHeadache => QuaffLine::AwakeWithHeadache.text(locale),
             NoMoveMsg::FinishPrayer => PrayerLine::FinishPrayer.text(locale),
         }
     }
@@ -152,6 +155,12 @@ pub enum MultiReason {
     HidingFromThunderstorm,
     /// apply.c use_mirror, a floating eye's form.
     GazingIntoAMirror,
+    /// detect.c use_crystal_ball, hallucinating.
+    GazingIntoAMagicEightBall,
+    /// detect.c use_crystal_ball.
+    GazingIntoACrystalBall,
+    /// potion.c ghost_from_bottle.
+    BeingFrightened,
     /// pray.c dopray.
     Praying,
     /// pray.c sacrifice_your_race.
@@ -192,6 +201,9 @@ impl MultiReason {
             MultiReason::StuckInAWeb => "stuck in a spider web",
             MultiReason::HidingFromThunderstorm => "hiding from thunderstorm",
             MultiReason::GazingIntoAMirror => "gazing into a mirror",
+            MultiReason::GazingIntoAMagicEightBall => "gazing into a Magic 8-Ball (tm)",
+            MultiReason::GazingIntoACrystalBall => "gazing into a crystal ball",
+            MultiReason::BeingFrightened => "being frightened to death",
             MultiReason::Praying => "praying",
             MultiReason::Dynamic(why) => &why.text,
         }

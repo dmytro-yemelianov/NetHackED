@@ -79,7 +79,11 @@ pub(super) fn shop_reply<'a>(
 /// `yn`, `getlin`, `getobj`, `getdir`, menu or cursor.
 fn items_reply<'a>(q: &ItemsQuestion, answers: &mut impl Iterator<Item = &'a String>) -> Reply {
     match q.view().kind {
-        QuestionKind::Menu => picked_rows(&q.rows, answers),
+        QuestionKind::Menu => match picked_rows(&q.rows, answers) {
+            // a row of explore or debug mode, which the engine does not offer
+            Reply::Picks(none) if none.is_empty() => Reply::Quit,
+            picks => picks,
+        },
         QuestionKind::Position => position_reply(answers),
         QuestionKind::Text => {
             // a symbol of the crystal ball may be typed as a line
@@ -146,7 +150,11 @@ fn magic_reply<'a>(q: &MagicQuestion, answers: &mut impl Iterator<Item = &'a Str
             let key = key.and_then(|a| a.strip_prefix("yn ").or(a.strip_prefix("line ")));
             key.map_or(Reply::Quit, typed_line)
         }
-        QuestionKind::Menu => picked_rows(&q.rows, answers),
+        QuestionKind::Menu => match picked_rows(&q.rows, answers) {
+            // a row of explore or debug mode, which the engine does not offer
+            Reply::Picks(none) if none.is_empty() => Reply::Quit,
+            picks => picks,
+        },
         _ => yes_no_quit(answers).unwrap_or(Reply::Quit),
     }
 }

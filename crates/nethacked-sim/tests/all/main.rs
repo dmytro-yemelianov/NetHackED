@@ -31,6 +31,7 @@ mod creation_sites_tests;
 mod cutover_tests;
 mod death_tests;
 mod delayed_killer_tests;
+mod detect_tests;
 mod dig_falls_tests;
 mod dig_tests;
 mod dig_zap_tests;

@@ -68,6 +68,7 @@ pub use feature::{FeatureAsked, FeatureQuestion};
 pub(crate) use getobj::{Chosen, Getobj};
 pub use identify::IdentifyQuestion;
 pub(crate) use identify::Identifying;
+pub(crate) use items::DESTROY_ARMOR;
 pub use items::{FloorStep, ItemsAsk, ItemsQuestion};
 pub use lift::LiftQuestion;
 pub use lock::{LockQuestion, LockStage};

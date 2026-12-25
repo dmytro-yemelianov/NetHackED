@@ -225,11 +225,20 @@ const DIRS: [Direction; 8] = [
 // (2_010_981_335_699_134_668, 18_006_429_631_658_331_365 and the old seeds 3 and 4).
 // M7b L1: seed 2 moves with the `exercise(A_WIS, FALSE)` of peffect_oil (potion.c:1293), which a
 // quaffed potion of oil draws; with that one call taken out the old value passes.
+// M7b D2: all four move with C's peffects (potion.c), above all healing. Game by game against the
+// commit before: 21 of the 144 differ, each after a potion of D2's was drunk (first healing 8,
+// extra healing 9, sickness 2, oil 1, blindness 1); none differs of the 115 which drank none and
+// read no scroll.
+// M7b D1: seeds 3 and 4 move with C's detection (detect.c). Against D2's commit 2 of the 144 games
+// differ, one after a potion of monster detection, one after one of object detection; none differs
+// of the 142 that detected nothing.
+// Both together (light and scrolls): seeds 1, 3 and 4 have the values of D1; seed 2 has L1's draw on
+// top of D2's potions, and with that one call taken out D2's 2_772_385_965_861_657_807 passes.
 const EXPECTED_RUNS: [u64; 4] = [
-    9_163_680_775_081_571_297,
-    6_218_278_730_278_312_764,
-    2_283_205_563_905_176_667,
-    14_088_514_905_952_182_871,
+    6_244_916_405_668_059_185,
+    1_615_114_407_995_743_796,
+    14_195_193_466_738_297_238,
+    5_946_506_296_919_317_665,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's

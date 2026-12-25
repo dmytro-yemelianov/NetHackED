@@ -7,7 +7,6 @@
 //! - `weapons`, `belongings`, `things`: what it carries, by way of its
 //!   `outfit`; `rnd_items`: what it may have to use;
 //! - `rooms`: the monsters a level is made with;
-//! - `sends`: those a cursed scroll of genocide or a spell sends;
 //! - `mimic`: what a mimic looks like; `clone`: one that becomes two;
 //! - `births`: how many of a species there were; `appears`: the line.
 
@@ -39,7 +38,6 @@ mod outfit;
 mod place;
 mod rnd_items;
 mod rooms;
-mod sends;
 mod staging;
 mod things;
 mod weapons;

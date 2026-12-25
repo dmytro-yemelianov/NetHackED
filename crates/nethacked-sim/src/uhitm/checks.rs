@@ -271,7 +271,7 @@ impl SimulationWorld {
 
     /// C `covers_traps(x, y)`: water seen from above, or lava, hides what lies in it.
     // C: display.h covers_traps
-    fn covers_traps(&self, at: Coord) -> bool {
+    pub(crate) fn covers_traps(&self, at: Coord) -> bool {
         let tile = self.level.get_tile(at);
         (tile.is_pool() && !self.plight.uinwater) || tile.is_lava()
     }

@@ -9,6 +9,7 @@ use nethacked_types::{Coord, Tile};
 use crate::events::GameEvent;
 use crate::mon_types::MmFlags;
 use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
+use crate::question::WishGiver;
 use crate::seduce::sex_of;
 use crate::sight::UTrapType;
 
@@ -93,8 +94,9 @@ impl SimulationWorld {
         if self.rnd(100) as i32 > 80 + self.hero_level_difficulty() {
             let who = sex_of(self.mon_gender(mon));
             say(events, &Messages::grateful_for_release(who, self.locale));
-            // not modelled: mongrantswish, the wish, after which the demon
-            // is gone (M7)
+            // give a wish and discard the monster
+            let here = self.hero_coord();
+            self.mongrantswish(mon, WishGiver::Fountain(here), events);
         } else {
             self.lands_on_trap(mon, events);
         }

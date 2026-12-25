@@ -208,8 +208,8 @@ wand-self-cancellation-01	whole	3
 wand-self-cancellation-02	whole	3
 wand-self-cold-01	whole	3
 wand-self-cold-02	whole	3
-wand-self-death-01	differs Draw	0
-wand-self-death-02	differs Draw	0
+wand-self-death-01	whole	1
+wand-self-death-02	whole	1
 wand-self-death-undead	whole	2
 wand-self-digging-01	whole	3
 wand-self-digging-02	whole	3

@@ -2,10 +2,8 @@
 
 use nethacked_core::ActionAst;
 use nethacked_data::ItemKindId as K;
-use nethacked_i18n::Messages;
 
 use crate::events::GameEvent;
-use crate::question::ItemsAsk;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
@@ -34,15 +32,9 @@ impl SimulationWorld {
                     self.use_tinning_kit(kit, events);
                 }
             }
-            // not modelled: the maps of explore and debug modes (M8)
-            ActionAst::Terrain => {
-                let rows =
-                    Self::text_rows(Messages::terrain_choices(self.locale).map(str::to_string));
-                let prompt = Messages::view_which(self.locale).into();
-                self.ask_items(ItemsAsk::Terrain, prompt, rows);
-            }
+            ActionAst::Terrain => self.doterrain(),
             ActionAst::ListGenocided => {
-                self.list_genocided(if menu { 'a' } else { 'y' }, false, events);
+                self.list_genocided(if menu { 'a' } else { 'y' }, events);
             }
             other => debug_assert!(false, "{other:?} is not a command of items"),
         }

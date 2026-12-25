@@ -101,7 +101,21 @@ NO_CALL = {("dopray", "prayer_done"), ("book_cursed", "learn"), ("getspell", "do
                                                 "fig_transform")),
            # M7b L1: an `impossible`'s words (timeout.c:1769); the lamp in flight goes back to where its thrower
            # holds it, and `bhit` puts it down (light.c:322)
-           ("begin_burn", "xname"), ("show_transient_light", "remove_object")}
+           ("begin_burn", "xname"), ("show_transient_light", "remove_object"),
+           # M7b D2, D1: the frontend counts the worn things and asks which to take off (do_wear.c:1837) and what to read
+           # (read.c:358), and its end pages show the list of the genocided (end.c:665); the scroll asks for a class and
+           # the answer comes to `do_class_genocide` (read.c:1735); a lit monster stands where the arena has it
+           # (light.c:192)
+           ("dotakeoff", "count_worn_stuff"), ("doremring", "count_worn_stuff"), ("doread", "read_ok"),
+           ("disclose", "list_genocided"), ("seffect_genocide", "do_class_genocide"),
+           ("do_light_sources", "get_mon_location"),
+           # what found nothing comes back as `Detected::Nothing` with its line, and who read or drank says it with
+           # `strange_feeling`; the letters that erosion took go to `wipeout_text` by the reader (read.c:94)
+           ("gold_detect", "strange_feeling"), ("food_detect", "strange_feeling"),
+           ("object_detect", "strange_feeling"), ("monster_detect", "strange_feeling"),
+           ("trap_detect", "strange_feeling"), ("erode_obj_text", "wipeout_text"),
+           # the menu's answer comes to `reveal_terrain` (cmd.c:1170)
+           ("doterrain", "reveal_terrain")}
 # A table of functions for Lua (`const DES: HostFns = &[("level_init", lspo_level_init), ...];`), and an entry
 HOST_FNS = re.compile(r":\s*HostFns\s*=\s*&\[(.*?)\n?\];", re.S)
 HOST_FN = re.compile(r'\(\s*"[^"]*",\s*(?:\w+::)*(\w+),?\s*\)')

@@ -19,7 +19,7 @@ impl SimulationWorld {
     /// The effect of `sobj`, a scroll of charging the engine has used up: a
     /// confused reader is charged herself, any other is asked what to charge.
     // C: read.c seffect_charging
-    pub(super) fn seffect_charging(&mut self, sobj: &ItemRecord, events: &mut Vec<GameEvent>) {
+    pub(crate) fn seffect_charging(&mut self, sobj: &ItemRecord, events: &mut Vec<GameEvent>) {
         self.exercise(Attr::Wis, true, events); // seffects, just for trying
         if self.confusion() {
             let discharged = sobj.buc == Buc::Cursed;
@@ -106,7 +106,7 @@ impl SimulationWorld {
         }
         // prevent enchantment from getting out of range (cap_spe)
         if self.arena.items.contains_key(obj) {
-            self.set_spe(obj, self.spe(obj).clamp(-SPE_LIM, SPE_LIM));
+            self.cap_spe(obj);
         }
     }
 

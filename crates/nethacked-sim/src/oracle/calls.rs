@@ -221,6 +221,9 @@ pub(super) struct Touched {
     pub(super) sqs: BTreeSet<(usize, usize)>,
     pub(super) hero: bool,
     pub(super) vitals: BTreeSet<i64>,
+    /// She died and C's debug mode let her live on, which the engine has not: the scene is
+    /// over there.
+    pub(super) outlived: bool,
 }
 
 impl Touched {

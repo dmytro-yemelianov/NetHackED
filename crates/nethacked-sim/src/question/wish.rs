@@ -28,6 +28,9 @@ pub enum WishGiver {
     Lamp,
     /// The throne at this place (sit.c `throne_sit_effect`): it may vanish.
     Throne(Coord),
+    /// The demon of the fountain at this place (fountain.c `dowaterdemon`):
+    /// it may dry up.
+    Fountain(Coord),
     /// Vlad's throne (sit.c `special_throne_effect`): its power is spent.
     VladsThrone(Coord),
     /// A wand she engraves with (engrave.c `doengrave_sfx_item_WAN`): it is

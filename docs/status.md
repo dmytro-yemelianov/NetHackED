@@ -20,8 +20,8 @@ The board of M7a is in the git history (`6957be96`); its reports are in `~/.cach
 | K1 | light | Opus | done | `57da93d3` | 35 of 38 scenes whole |
 | A1 | arti | Opus | running | | wave 1 |
 | A2 | arti | Opus | waits | | wave 1, after A1 |
-| D2 | scrolls | Opus | running | | wave 1 |
-| D1 | scrolls | Opus | waits | | wave 1, after D2 |
+| D2 | scrolls | Opus | done | `a910e775` | 154 of 160 scenes whole; the four golden runs moved with the potions |
+| D1 | scrolls | Opus | done | `6875e115` | 76 of 79 scenes whole; two golden runs moved with detection |
 | F1 | surface | Sonnet | waits | | wave 2 |
 | Z1 | sim | Sonnet | waits | | wave 2, after F1 and the repairs |
 

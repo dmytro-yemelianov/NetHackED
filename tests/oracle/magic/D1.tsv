@@ -1,79 +1,79 @@
-dx-ball-blind	stub retouch_object	0
-dx-ball-cancelled	stub retouch_object	3
-dx-ball-deep-1	stub retouch_object	0
-dx-ball-deep-2	stub retouch_object	0
-dx-ball-deep-3	stub retouch_object	0
-dx-ball-deep-4	stub retouch_object	0
-dx-ball-empty	stub retouch_object	0
-dx-ball-for-boulder	stub retouch_object	0
-dx-ball-for-furniture	stub retouch_object	0
-dx-ball-for-mimic	stub retouch_object	0
-dx-ball-for-monster	stub retouch_object	0
-dx-ball-for-object	stub retouch_object	0
-dx-ball-for-trap	stub retouch_object	0
-dx-ball-hallu-1	stub retouch_object	0
-dx-ball-hallu-2	stub retouch_object	0
+dx-ball-blind	whole	3
+dx-ball-cancelled	whole	6
+dx-ball-deep-1	whole	1
+dx-ball-deep-2	whole	1
+dx-ball-deep-3	whole	1
+dx-ball-deep-4	whole	1
+dx-ball-empty	whole	3
+dx-ball-for-boulder	whole	2
+dx-ball-for-furniture	whole	2
+dx-ball-for-mimic	whole	2
+dx-ball-for-monster	whole	2
+dx-ball-for-object	whole	2
+dx-ball-for-trap	whole	2
+dx-ball-hallu-1	whole	4
+dx-ball-hallu-2	whole	4
 dx-ball-hallu-3	stub retouch_object	0
-dx-ball-hallu-4	stub retouch_object	0
-dx-ball-hallu-5	stub retouch_object	0
-dx-ball-hallu-6	stub retouch_object	0
+dx-ball-hallu-4	whole	4
+dx-ball-hallu-5	whole	4
+dx-ball-hallu-6	whole	4
 dx-ball-hallu-empty	stub retouch_object	0
-dx-ball-level-1	stub retouch_object	0
-dx-ball-level-2	stub retouch_object	0
-dx-ball-level-3	stub retouch_object	0
-dx-ball-level-4	stub retouch_object	0
-dx-ball-nervous	stub retouch_object	0
-dx-ball-oops-1	stub retouch_object	0
-dx-ball-oops-2	stub retouch_object	0
-dx-ball-oops-3	stub retouch_object	0
-dx-ball-oops-4	stub retouch_object	0
-dx-ball-oops-5	stub retouch_object	0
-dx-ball-orb	stub retouch_object	0
-dx-food-blessed	differs Draw	0
-dx-food-conf-blessed	differs Draw	0
-dx-food-conf-cursed	differs Draw	0
-dx-food-conf-uncursed	differs Draw	0
-dx-food-cursed	differs Draw	0
-dx-food-nothing-blessed	differs Draw	0
-dx-food-nothing-cursed	differs Draw	0
-dx-food-nothing-uncursed	differs Draw	0
-dx-food-uncursed	differs Draw	0
-dx-gold-blessed	differs Draw	0
-dx-gold-conf-blessed	differs Draw	0
-dx-gold-conf-cursed	differs Draw	0
-dx-gold-conf-uncursed	differs Draw	0
-dx-gold-cursed	differs Draw	0
-dx-gold-hallu	differs Draw	0
-dx-gold-mon-1	differs Draw	0
-dx-gold-mon-2	differs Draw	0
-dx-gold-mon-3	differs Draw	0
-dx-gold-nothing-blessed	differs Draw	0
-dx-gold-nothing-cursed	differs Draw	0
-dx-gold-nothing-uncursed	differs Draw	0
-dx-gold-uncursed	differs Draw	0
-dx-object-mon-1	differs Draw	0
-dx-object-mon-2	differs Draw	0
-dx-object-mon-3	differs Draw	0
+dx-ball-level-1	whole	3
+dx-ball-level-2	whole	3
+dx-ball-level-3	whole	3
+dx-ball-level-4	whole	3
+dx-ball-nervous	whole	3
+dx-ball-oops-1	whole	4
+dx-ball-oops-2	whole	4
+dx-ball-oops-3	whole	4
+dx-ball-oops-4	whole	4
+dx-ball-oops-5	whole	4
+dx-ball-orb	whole	2
+dx-food-blessed	whole	2
+dx-food-conf-blessed	whole	2
+dx-food-conf-cursed	whole	3
+dx-food-conf-uncursed	whole	2
+dx-food-cursed	whole	2
+dx-food-nothing-blessed	whole	3
+dx-food-nothing-cursed	whole	3
+dx-food-nothing-uncursed	whole	3
+dx-food-uncursed	whole	2
+dx-gold-blessed	whole	2
+dx-gold-conf-blessed	whole	2
+dx-gold-conf-cursed	whole	2
+dx-gold-conf-uncursed	whole	2
+dx-gold-cursed	whole	2
+dx-gold-hallu	whole	2
+dx-gold-mon-1	whole	2
+dx-gold-mon-2	whole	2
+dx-gold-mon-3	whole	2
+dx-gold-nothing-blessed	whole	3
+dx-gold-nothing-cursed	whole	3
+dx-gold-nothing-uncursed	whole	3
+dx-gold-uncursed	whole	2
+dx-object-mon-1	whole	2
+dx-object-mon-2	whole	2
+dx-object-mon-3	whole	2
 dx-potion-monster-blessed	whole	3
-dx-potion-monster-cursed	differs Draw	0
-dx-potion-monster-uncursed	differs Draw	0
-dx-potion-object-blessed	differs Draw	0
-dx-potion-object-cursed	differs Draw	0
-dx-potion-object-uncursed	differs Draw	0
-dx-spell-detect-food-1	stub seffect_food_detection	0
-dx-spell-detect-food-2	stub seffect_food_detection	0
+dx-potion-monster-cursed	whole	2
+dx-potion-monster-uncursed	whole	2
+dx-potion-object-blessed	whole	2
+dx-potion-object-cursed	whole	2
+dx-potion-object-uncursed	whole	2
+dx-spell-detect-food-1	whole	2
+dx-spell-detect-food-2	whole	2
 dx-spell-detect-monsters-1	whole	3
-dx-spell-detect-monsters-2	differs Draw	0
-dx-spell-detect-treasure-1	differs Draw	0
-dx-spell-detect-treasure-2	differs Draw	0
+dx-spell-detect-monsters-2	whole	2
+dx-spell-detect-treasure-1	whole	2
+dx-spell-detect-treasure-2	whole	2
 dx-spell-detect-unseen-1	whole	3
 dx-spell-detect-unseen-2	whole	3
-dx-terrain-a	stub reveal_terrain	0
-dx-terrain-b	stub reveal_terrain	0
-dx-terrain-c	stub reveal_terrain	0
-dx-terrain-d	stub reveal_terrain	0
+dx-terrain-a	whole	3
+dx-terrain-b	whole	3
+dx-terrain-c	whole	3
+dx-terrain-d	differs Message	0
 dx-terrain-e	whole	4
 dx-terrain-f	whole	4
-dx-traps-1	differs Draw	0
-dx-traps-2	differs Draw	0
-dx-traps-3	differs Draw	0
+dx-traps-1	whole	3
+dx-traps-2	whole	3
+dx-traps-3	whole	3

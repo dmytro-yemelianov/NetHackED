@@ -17,8 +17,11 @@ mod findit;
 mod hard_book;
 mod invocation;
 mod openit;
+mod read_garment;
 mod scrolls;
 mod water;
+
+pub(crate) use by_quaff::Quaffed;
 
 use nethacked_arena::ItemId;
 use nethacked_data::{item_skill_id, ItemKindId as K};

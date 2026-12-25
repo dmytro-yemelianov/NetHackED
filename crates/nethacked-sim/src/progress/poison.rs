@@ -105,7 +105,7 @@ impl SimulationWorld {
     /// The line of an attribute lost to poison: gear that holds strength or
     /// constitution at its maximum makes it "innately weaker", "sick inside".
     // C: attrib.c poisontell
-    fn poisontell(&self, typ: usize, exclaim: bool) -> String {
+    pub(crate) fn poisontell(&self, typ: usize, exclaim: bool) -> String {
         let fixed = match typ {
             A_STR => self.acurr(Attr::Str) == STR19_25,
             A_CON => self.acurr(Attr::Con) == 25,

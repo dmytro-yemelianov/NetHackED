@@ -108,7 +108,7 @@ impl SimulationWorld {
             Some(K::OIL_LAMP | K::MAGIC_LAMP | K::BRASS_LANTERN) => self.use_lamp(id, events),
             Some(K::POT_OIL) => self.light_cocktail(id, events),
             Some(K::EXPENSIVE_CAMERA) => return Some(self.use_camera(id, events) != 0),
-            Some(K::CRYSTAL_BALL) => self.use_crystal_ball(&mut Some(id), events),
+            Some(K::CRYSTAL_BALL) => self.use_crystal_ball(id, events),
             Some(K::MAGIC_MARKER) => return Some(self.dowrite(id, events)),
             Some(K::TIN_OPENER) => return Some(self.use_tin_opener(id, events) != 0),
             Some(k) if is_instrument(k) => return Some(self.do_play_instrument(id, events)),

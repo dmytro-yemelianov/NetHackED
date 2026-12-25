@@ -430,7 +430,7 @@ As in the [M7a plan](2026-12-24-m7a-magic.md#run-protocol-orchestrator).
 
 **Ports** artifact.c: `disp_artifact_discoveries`, `invoke_ok`, `doinvoke`, `nothing_special`, `invoke_taming`, `invoke_healing`, `invoke_energy_boost`, `invoke_untrap`, `invoke_charge_obj`, `invoke_create_portal`, `invoke_create_ammo`, `invoke_banish`, `invoke_fling_poison`, `invoke_storm_spell`, `invoke_blinding_ray`, `arti_invoke_cost_pw`, `arti_invoke_cost`, `arti_invoke`, `finesse_ahriman`, `artifact_has_invprop`; makemon.c: `summon_furies`; mplayer.c: `mplayer_talk`.
 
-**Calls into other lanes:** `use_crystal_ball` (D1).
+**Calls into other lanes:** none.
 
 - [ ] `#invoke` with each power, its cost and its wait; the crystal ball's artifact and the rest through the same way.
 - [ ] The furies, also from a helm of opposite alignment, and the talk of hostile player monsters in the endgame.
@@ -442,11 +442,11 @@ As in the [M7a plan](2026-12-24-m7a-magic.md#run-protocol-orchestrator).
 
 **Calls into other lanes:** none.
 
-- [ ] The scrolls and potions that are still short of C, blessed, cursed and confused.
-- [ ] Genocide by species and by class, reverse genocide, shapechangers and eggs of the dead kind; the hero who kills her own kind.
-- [ ] Replay the card's scenes, each random number included.
-- [ ] `endpages.rs` of the frontends calls the engine's `list_genocided`: no second count.
-- [ ] `create_particular` and its two helpers are debug mode's and stay with M8.
+- [x] The scrolls and potions that are still short of C, blessed, cursed and confused.
+- [x] Genocide by species and by class, reverse genocide, shapechangers and eggs of the dead kind; the hero who kills her own kind.
+- [x] Replay the card's scenes, each random number included.
+- [x] `endpages.rs` of the frontends calls the engine's `list_genocided`: no second count.
+- [x] `create_particular` and its two helpers are debug mode's and stay with M8.
 
 ### Task D1: Detection and the crystal ball (Opus, lane `scrolls`, after D2)
 
@@ -454,10 +454,10 @@ As in the [M7a plan](2026-12-24-m7a-magic.md#run-protocol-orchestrator).
 
 **Calls into other lanes:** none.
 
-- [ ] Gold, food, objects, monsters, traps and furniture as C maps them, and what stays on the map after.
-- [ ] The crystal ball; `#terrain`.
-- [ ] Replay the card's scenes, each random number included.
-- [ ] C's `trap_description` calls `trapped_chest_at` and `trapped_door_at`, and they draw: both `trap_lookat` (the engine's `pager/terrain.rs`, the agent's `look.rs`) become one that takes `&mut`. `doidtrap` stays with M8.
+- [x] Gold, food, objects, monsters, traps and furniture as C maps them, and what stays on the map after.
+- [x] The crystal ball; `#terrain`.
+- [x] Replay the card's scenes, each random number included.
+- [x] C's `trap_description` calls `trapped_chest_at` and `trapped_door_at`, and they draw: both `trap_lookat` (the engine's `pager/terrain.rs`, the agent's `look.rs`) become one that takes `&mut`. `doidtrap` stays with M8.
 
 **Gate 1:** the whole check, the review of wave 1, `feat/m7` pushed.
 

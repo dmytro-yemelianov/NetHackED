@@ -1,6 +1,5 @@
-//! Levitation, and the potions whose effect the engine lacks (C `potion.c`
-//! `peffects`): the hero is told what C tells one on whom the effect does not
-//! show, and learns what that line teaches.
+//! What drinking a potion leaves C's `dopotion` with, and the potions of
+//! invisibility, levitation and acid (C `potion.c` `peffects`).
 
 use nethacked_arena::ItemRecord;
 use nethacked_core::ac::ArmorSlot;
@@ -16,9 +15,9 @@ use crate::end::Killer;
 use crate::events::GameEvent;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
-/// What an effect that does not show left C's `dopotion` with.
+/// What an effect left C's `dopotion` with.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Quaffed {
+pub(crate) enum Quaffed {
     /// `gp.potion_nothing`: "You have a peculiar feeling for a moment".
     Nothing,
     /// `gp.potion_unkn`, or `strange_feeling`: the type stays unknown.
@@ -30,60 +29,10 @@ pub(super) enum Quaffed {
 }
 
 impl SimulationWorld {
-    /// `peffects` of a potion without an effect in the engine.
-    // C: potion.c peffects
-    pub(super) fn peffects_unseen(
-        &mut self,
-        otyp: K,
-        otmp: &ItemRecord,
-        events: &mut Vec<GameEvent>,
-    ) -> Quaffed {
-        let (cursed, diluted) = (otmp.buc == Buc::Cursed, otmp.obj.odiluted);
-        let (halluc, loc) = (self.hallucination(), self.locale);
-        let (line, quaffed) = match otyp {
-            // not modelled: peffect_hallucination, peffect_confusion,
-            // peffect_blindness (M7)
-            K::POT_HALLUCINATION | K::POT_CONFUSION | K::POT_BLINDNESS => return Quaffed::Nothing,
-            K::POT_INVISIBILITY => return self.peffect_invisibility(otmp, events),
-            K::POT_LEVITATION => return self.peffect_levitation(otmp, events),
-            K::POT_MONSTER_DETECTION => return self.peffect_monster_detection(otmp, events),
-            K::POT_OBJECT_DETECTION => return self.peffect_object_detection(otmp, events),
-            K::POT_WATER => return self.peffect_water(otmp, events),
-            K::POT_BOOZE => {
-                // not modelled: the confusion and the rest of peffect_booze (M7)
-                let line = Messages::tastes_like_booze(diluted, halluc, loc);
-                (line, Quaffed::Unknown)
-            }
-            K::POT_ENLIGHTENMENT if cursed => {
-                let line = Messages::enlightenment_uneasy(loc);
-                (line.into(), Quaffed::Unknown)
-            }
-            K::POT_SEE_INVISIBLE | K::POT_FRUIT_JUICE => {
-                // not modelled: the sight and the nutrition (M7)
-                let line = Messages::tastes_like_juice(cursed, diluted, halluc, loc);
-                (line, Quaffed::Unknown)
-            }
-            // not modelled: the paralysis and the sleep (M7)
-            K::POT_PARALYSIS => (Messages::you_stiffen(loc).into(), Quaffed::Shown),
-            K::POT_SLEEPING => (Messages::you_yawn(loc).into(), Quaffed::Shown),
-            // not modelled: what the poison does, and the rest of the lines (M7)
-            K::POT_SICKNESS => (Messages::tastes_like_poison(loc).into(), Quaffed::Shown),
-            K::POT_OIL => {
-                self.peffect_oil(otmp, events);
-                return Quaffed::Shown;
-            }
-            // not modelled: peffect_enlightenment and peffect_gain_energy
-            // (M7): all C's lines for them tell the effect
-            _ => return Quaffed::Unknown,
-        };
-        say(events, &line);
-        quaffed
-    }
-
     /// Invisibility for a while, or for good; a cursed potion makes her
     /// presence known, and takes the lasting one away.
     // C: potion.c peffect_invisibility
-    pub(super) fn peffect_invisibility(
+    pub(crate) fn peffect_invisibility(
         &mut self,
         otmp: &ItemRecord,
         events: &mut Vec<GameEvent>,
@@ -130,7 +79,7 @@ impl SimulationWorld {
     /// Levitation: the hero floats for a while, the longer the better the
     /// potion; a cursed one lifts her to the ceiling and lets her down.
     // C: potion.c peffect_levitation
-    pub(super) fn peffect_levitation(
+    pub(crate) fn peffect_levitation(
         &mut self,
         otmp: &ItemRecord,
         events: &mut Vec<GameEvent>,

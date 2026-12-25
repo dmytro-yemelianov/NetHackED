@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1782 | 446 | 13,761 | 112 | 543 |
+| done | 2228 | 1785 | 443 | 13,601 | 112 | 541 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 629 | 361 | 14,596 | 180 | 209 |
-| M8 | 262 | 50 | 212 | 9,585 | 19 | 35 |
-| ui | 1185 | 192 | 993 | 28,898 | 16 | 85 |
-| **all** | 5075 | 3041 | 2034 | 67,477 | 328 | 959 |
+| M7 | 990 | 684 | 306 | 12,313 | 154 | 225 |
+| M8 | 262 | 53 | 209 | 9,430 | 19 | 35 |
+| ui | 1185 | 193 | 992 | 28,875 | 16 | 85 |
+| **all** | 5075 | 3103 | 1972 | 64,856 | 302 | 973 |
 
 ## The plan's tree (M7b)
 
-265 functions on the cards' **Ports** lines, 44 ported; 92 calls their Rust does not make and no marker excuses (49 observable, the rest silent; silent ones in italics); 22 unported functions they reach (1,078 C lines), 0 of them without an owner.
+265 functions on the cards' **Ports** lines, 105 ported; 98 calls their Rust does not make and no marker excuses (40 observable, the rest silent; silent ones in italics); 22 unported functions they reach (1,078 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -32,7 +32,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### A1
 
-43 ports, 2 ported, 1 missing calls, 34 unported functions reached.
+43 ports, 2 ported, 1 missing calls, 20 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -56,56 +56,35 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | artifact.c `invoke_taming` | 2 | `arti_invoke` | 9 | M7b card A2 |
 | artifact.c `invoke_untrap` | 2 | `arti_invoke` | 8 | M7b card A2 |
 | artifact.c `nothing_special` | 2 | `arti_invoke` | 5 | M7b card A2 |
-| detect.c `use_crystal_ball` | 2 | `arti_invoke` | 163 | M7b card D1 |
 | insight.c `enlightenment` | 2 | `arti_invoke` | 81 | M8 |
 | apply.c `next_to_u` | 3 | `invoke_create_portal` | 10 | M8 |
 | artifact.c `arti_invoke_cost_pw` | 3 | `arti_invoke_cost` | 12 | M7b card A2 |
-| detect.c `furniture_detect` | 3 | `use_crystal_ball` | 44 | M7b card D1 |
-| detect.c `level_distance` | 3 | `use_crystal_ball` | 44 | M7b card D1 |
-| detect.c `monster_detect` | 3 | `use_crystal_ball` | 65 | M7b card D1 |
-| detect.c `object_detect` | 3 | `use_crystal_ball` | 187 | M7b card D1 |
-| detect.c `trap_detect` | 3 | `use_crystal_ball` | 78 | M7b card D1 |
 | invent.c `update_inventory` | 3 | `invoke_charge_obj` | 29 | interface |
-| detect.c `clear_stale_map` | 4 | `object_detect` | 14 | M7b card D1 |
-| detect.c `display_trap_map` | 4 | `trap_detect` | 48 | M7b card D1 |
-| detect.c `map_monst` | 4 | `monster_detect` | 13 | M7b card D1 |
-| detect.c `o_in` | 4 | `object_detect` | 23 | M7b card D1 |
-| rnd.c `rn2_on_display_rng` | 4 | `monster_detect` | 4 | M8 |
-| detect.c `check_map_spot` | 5 | `clear_stale_map` | 48 | M7b card D1 |
-| worm.c `detect_wsegs` | 5 | `map_monst` | 17 | M8 |
-| detect.c `o_material` | 6 | `check_map_spot` | 18 | M7b card D1 |
 
 ### A2
 
-22 ports, 1 ported, 0 missing calls, 21 unported functions reached.
+22 ports, 1 ported, 0 missing calls, 7 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
 | apply.c `next_to_u` | 1 | `invoke_create_portal` | 10 | M8 |
 | artifact.c `retouch_object` | 1 | `doinvoke` | 84 | M7b card A1 |
-| detect.c `use_crystal_ball` | 1 | `arti_invoke` | 163 | M7b card D1 |
 | insight.c `enlightenment` | 1 | `arti_invoke` | 81 | M8 |
 | invent.c `update_inventory` | 1 | `invoke_charge_obj` | 29 | interface |
 | artifact.c `bane_applies` | 2 | `retouch_object` | 13 | M7b card A1 |
 | artifact.c `touch_artifact` | 2 | `retouch_object` | 67 | M7b card A1 |
-| detect.c `furniture_detect` | 2 | `use_crystal_ball` | 44 | M7b card D1 |
-| detect.c `level_distance` | 2 | `use_crystal_ball` | 44 | M7b card D1 |
-| detect.c `monster_detect` | 2 | `use_crystal_ball` | 65 | M7b card D1 |
-| detect.c `object_detect` | 2 | `use_crystal_ball` | 187 | M7b card D1 |
-| detect.c `trap_detect` | 2 | `use_crystal_ball` | 78 | M7b card D1 |
 | artifact.c `spec_applies` | 3 | `bane_applies` | 52 | M7b card A1 |
-| detect.c `clear_stale_map` | 3 | `object_detect` | 14 | M7b card D1 |
-| detect.c `display_trap_map` | 3 | `trap_detect` | 48 | M7b card D1 |
-| detect.c `map_monst` | 3 | `monster_detect` | 13 | M7b card D1 |
-| detect.c `o_in` | 3 | `object_detect` | 23 | M7b card D1 |
-| rnd.c `rn2_on_display_rng` | 3 | `monster_detect` | 4 | M8 |
-| detect.c `check_map_spot` | 4 | `clear_stale_map` | 48 | M7b card D1 |
-| worm.c `detect_wsegs` | 4 | `map_monst` | 17 | M8 |
-| detect.c `o_material` | 5 | `check_map_spot` | 18 | M7b card D1 |
 
 ### D1
 
-22 ports, 0 ported, 0 missing calls, 4 unported functions reached.
+22 ports, 22 ported, 12 missing calls, 4 unported functions reached.
+
+| Port | Missing calls |
+|---|---|
+| detect.c `monster_detect` | *`In_hell`*, *`In_mines`*, *`on_level`* |
+| detect.c `reveal_terrain` | *`reveal_terrain_getglyph`*, *`In_hell`*, *`In_mines`*, *`on_level`* |
+| detect.c `reveal_terrain_getglyph` | *`In_hell`*, *`In_mines`*, *`on_level`*, *`t_at`* |
+| detect.c `trapped_chest_at` | *`sobj_at`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -116,15 +95,20 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### D2
 
-48 ports, 8 ported, 17 missing calls, 6 unported functions reached.
+48 ports, 47 ported, 11 missing calls, 6 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| potion.c `peffect_speed` | *`bcsign`* |
-| read.c `do_class_genocide` | `done`, `mongone`, `polyself`, `rehumanize`, *`num_genocides`*, *`name_to_mon`*, *`name_to_monclass`* |
-| read.c `seffect_enchant_armor` | `bless`, `curse`, `maybe_adjust_light`, `uncurse`, `setworn`, *`arti_light_radius`* |
-| read.c `seffect_enchant_weapon` | *`erosion_matters`* |
-| wield.c `chwepon` | *`is_art`*, *`restrict_name`* |
+| potion.c `peffect_blindness` | *`itimeout_incr`* |
+| potion.c `peffect_booze` | *`itimeout_incr`* |
+| potion.c `peffect_confusion` | *`itimeout_incr`* |
+| potion.c `peffect_hallucination` | *`itimeout_incr`* |
+| potion.c `peffect_paralysis` | *`on_level`* |
+| read.c `do_class_genocide` | *`num_genocides`*, *`name_to_mon`* |
+| read.c `do_genocide` | *`num_genocides`* |
+| read.c `seffect_destroy_armor` | *`any_worn_armor_ok`* |
+| read.c `seffect_enchant_armor` | *`artifact_light`* |
+| read.c `seffect_fire` | *`can_center_cloud`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -137,7 +121,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### E1
 
-42 ports, 9 ported, 57 missing calls, 55 unported functions reached.
+42 ports, 9 ported, 57 missing calls, 41 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -188,23 +172,9 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | artifact.c `invoke_taming` | 4 | `arti_invoke` | 9 | M7b card A2 |
 | artifact.c `invoke_untrap` | 4 | `arti_invoke` | 8 | M7b card A2 |
 | artifact.c `nothing_special` | 4 | `arti_invoke` | 5 | M7b card A2 |
-| detect.c `use_crystal_ball` | 4 | `arti_invoke` | 163 | M7b card D1 |
 | insight.c `enlightenment` | 4 | `arti_invoke` | 81 | M8 |
 | apply.c `next_to_u` | 5 | `invoke_create_portal` | 10 | M8 |
 | artifact.c `arti_invoke_cost_pw` | 5 | `arti_invoke_cost` | 12 | M7b card A2 |
-| detect.c `furniture_detect` | 5 | `use_crystal_ball` | 44 | M7b card D1 |
-| detect.c `level_distance` | 5 | `use_crystal_ball` | 44 | M7b card D1 |
-| detect.c `monster_detect` | 5 | `use_crystal_ball` | 65 | M7b card D1 |
-| detect.c `object_detect` | 5 | `use_crystal_ball` | 187 | M7b card D1 |
-| detect.c `trap_detect` | 5 | `use_crystal_ball` | 78 | M7b card D1 |
-| detect.c `clear_stale_map` | 6 | `object_detect` | 14 | M7b card D1 |
-| detect.c `display_trap_map` | 6 | `trap_detect` | 48 | M7b card D1 |
-| detect.c `map_monst` | 6 | `monster_detect` | 13 | M7b card D1 |
-| detect.c `o_in` | 6 | `object_detect` | 23 | M7b card D1 |
-| rnd.c `rn2_on_display_rng` | 6 | `monster_detect` | 4 | M8 |
-| detect.c `check_map_spot` | 7 | `clear_stale_map` | 48 | M7b card D1 |
-| worm.c `detect_wsegs` | 7 | `map_monst` | 17 | M8 |
-| detect.c `o_material` | 8 | `check_map_spot` | 18 | M7b card D1 |
 
 ### E2
 
@@ -307,7 +277,7 @@ Silent calls are in italics.
 | allmain.c `moveloop_preamble` | *`initrack`* |
 | allmain.c `regen_hp` | *`on_level`* |
 | apply.c `catch_lit` | *`shop_keeper`* |
-| apply.c `doapply` | *`is_art`*, *`set_bknown`*, `Blindf_off`, `Blindf_on`, `bagotricks`, `cursed`, `do_play_instrument`, `dowrite`, `flip_coin`, `hornoplenty`, `light_cocktail`, `pick_lock`, `unbless`, `use_camera`, `use_candelabrum`, `use_candle`, `use_lamp`, `use_magic_whistle`, `use_mirror`, `use_unicorn_horn` |
+| apply.c `doapply` | *`is_art`*, *`set_bknown`*, `Blindf_off`, `Blindf_on`, `bagotricks`, `cursed`, `do_play_instrument`, `dowrite`, `flip_coin`, `hornoplenty`, `light_cocktail`, `pick_lock`, `unbless`, `use_camera`, `use_candelabrum`, `use_candle`, `use_crystal_ball`, `use_lamp`, `use_magic_whistle`, `use_mirror`, `use_unicorn_horn` |
 | apply.c `flip_coin` | `splitobj` |
 | apply.c `jump` | *`on_level`* |
 | apply.c `light_cocktail` | *`shop_keeper`* |
@@ -363,8 +333,12 @@ Silent calls are in italics.
 | detect.c `dosearch0` | *`t_at`* |
 | detect.c `find_trap` | *`In_hell`*, *`In_mines`*, *`on_level`* |
 | detect.c `findone` | *`In_hell`*, *`In_mines`*, *`closed_door`*, *`on_level`*, *`t_at`* |
+| detect.c `monster_detect` | *`In_hell`*, *`In_mines`*, *`on_level`* |
 | detect.c `openit` | *`dmgtype_fromattack`* |
+| detect.c `reveal_terrain` | *`In_hell`*, *`In_mines`*, *`on_level`*, *`reveal_terrain_getglyph`* |
+| detect.c `reveal_terrain_getglyph` | *`In_hell`*, *`In_mines`*, *`on_level`*, *`t_at`* |
 | detect.c `show_map_spot` | *`t_at`* |
+| detect.c `trapped_chest_at` | *`sobj_at`* |
 | dig.c `adj_pit_checks` | *`On_stairs`*, *`isok`* |
 | dig.c `dig` | `angry_priest` |
 | dig.c `dig_check` | *`altarmask_at`*, *`is_pool_or_lava`*, *`on_level`*, *`stairway_at`* |
@@ -752,7 +726,7 @@ Silent calls are in italics.
 | polyself.c `rehumanize` | *`del_light_source`* |
 | polyself.c `set_uasmon` | *`dmgtype_fromattack`*, *`set_mon_data`* |
 | potion.c `djinni_from_bottle` | `Monnam` |
-| potion.c `dodrink` | *`objdescr_is`*, `djinni_from_bottle`, `remove_worn_item`, `splitobj` |
+| potion.c `dodrink` | `remove_worn_item`, `splitobj` |
 | potion.c `dopotion` | `trycall`, `useup` |
 | potion.c `impact_arti_light` | *`dealloc_obj`* |
 | potion.c `itimeout_incr` | *`itimeout`* |
@@ -763,12 +737,14 @@ Silent calls are in italics.
 | potion.c `make_stoned` | *`find_delayed_killer`* |
 | potion.c `make_stunned` | *`set_itimeout`* |
 | potion.c `peffect_acid` | `exercise`, `losehp` |
+| potion.c `peffect_blindness` | *`itimeout_incr`* |
+| potion.c `peffect_booze` | *`itimeout_incr`* |
+| potion.c `peffect_confusion` | *`itimeout_incr`* |
 | potion.c `peffect_gain_level` | *`assign_level`*, *`on_level`* |
+| potion.c `peffect_hallucination` | *`itimeout_incr`* |
 | potion.c `peffect_invisibility` | *`bcsign`* |
-| potion.c `peffect_object_detection` | `exercise` |
-| potion.c `peffect_speed` | *`bcsign`* |
-| potion.c `peffects` | `peffect_acid` |
-| potion.c `strange_feeling` | `trycall`, `useup` |
+| potion.c `peffect_paralysis` | *`on_level`* |
+| potion.c `strange_feeling` | `trycall` |
 | potion.c `toggle_blindness` | `vision_recalc` |
 | pray.c `altarmask_at` | *`isok`* |
 | pray.c `doturn` | *`iter_mons`* |
@@ -782,18 +758,19 @@ Silent calls are in italics.
 | priest.c `restpriest` | *`assign_level`* |
 | quest.c `onquest` | *`Is_special`*, *`on_level`* |
 | questpgr.c `com_pager_core` | *`convert_line`* |
-| read.c `do_class_genocide` | *`name_to_mon`*, *`name_to_monclass`*, *`num_genocides`*, `done`, `mongone`, `polyself`, `rehumanize` |
-| read.c `doread` | *`bcsign`*, *`is_art`*, *`simpleonames`*, `seffects`, `shk_your`, `singular`, `study_book`, `trycall` |
+| read.c `do_class_genocide` | *`name_to_mon`*, *`num_genocides`* |
+| read.c `do_genocide` | *`num_genocides`* |
+| read.c `doread` | *`bcsign`*, *`is_art`*, *`simpleonames`*, `singular`, `trycall` |
 | read.c `litroom` | *`on_level`* |
 | read.c `seffect_charging` | *`charge_ok` (callback)* |
+| read.c `seffect_destroy_armor` | *`any_worn_armor_ok`* |
 | read.c `seffect_earth` | *`on_level`* |
-| read.c `seffect_enchant_armor` | *`arti_light_radius`*, `bless`, `curse`, `maybe_adjust_light`, `setworn`, `uncurse` |
-| read.c `seffect_enchant_weapon` | *`erosion_matters`* |
-| read.c `seffect_genocide` | `do_class_genocide` |
+| read.c `seffect_enchant_armor` | *`artifact_light`* |
+| read.c `seffect_fire` | *`can_center_cloud`* |
 | read.c `seffect_identify` | `useup` |
 | read.c `seffect_magic_mapping` | *`on_level`* |
 | read.c `seffect_remove_curse` | *`which_armor`* |
-| read.c `seffects` | `seffect_blank_paper`, `seffect_charging`, `seffect_earth`, `seffect_enchant_armor`, `seffect_enchant_weapon`, `seffect_genocide`, `seffect_light`, `seffect_mail`, `seffect_punishment`, `seffect_stinking_cloud`, `seffect_teleportation` |
+| read.c `seffects` | `seffect_blank_paper` |
 | read.c `valid_cloud_pos` | *`isok`* |
 | region.c `add_region` | *`isok`* |
 | region.c `clear_regions` | *`free_region`* |
@@ -965,7 +942,6 @@ Silent calls are in italics.
 | weapon.c `select_rwep` | *`is_art`* |
 | weapon.c `skill_init` | *`spell_skilltype`* |
 | were.c `new_were` | *`Mgender`*, *`counter_were`* |
-| wield.c `chwepon` | *`is_art`*, *`restrict_name`* |
 | wield.c `doquiver_core` | *`inv_cnt`*, *`reset_remarm`*, *`simpleonames`*, *`splittable`*, `Shk_Your` |
 | wield.c `dowield` | *`inv_cnt`*, *`reset_remarm`*, *`splittable`* |
 | wield.c `ready_weapon` | `begin_burn` |

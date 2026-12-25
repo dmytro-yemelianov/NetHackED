@@ -13,6 +13,7 @@ use crate::makemon::ClassPick;
 use crate::mkobj::species::Mndx;
 use crate::mon_types::MmFlags;
 use crate::question::{PendingQuestion, PositionPurpose, WishGiver};
+use crate::scroll::genocide::{ONTHRONE, REALLY};
 use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
@@ -99,7 +100,8 @@ impl SimulationWorld {
                 say(events, Line::VoiceEchoes.text(loc));
                 let female = self.hero_female();
                 say(events, Messages::imperious_order(female, loc));
-                // not modelled: `do_genocide`(5), REALLY|ONTHRONE (M7)
+                self.begin_genocide(REALLY | ONTHRONE, None, events);
+                return self.pending.is_none(); // the answer goes on
             }
             9 => self.throne_curse(events),
             10 => self.throne_vision(events),

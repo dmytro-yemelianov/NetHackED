@@ -108,6 +108,12 @@ impl SimulationWorld {
         tile.typ() < 22 || tile.typ() >= 33
     }
 
+    /// Whether she is asked for her wish: `wish_is_over` goes on with the
+    /// command and spends its time.
+    pub(crate) fn wish_is_asked(&self) -> bool {
+        matches!(self.pending, Some(PendingQuestion::Wish(_)))
+    }
+
     /// What C does after `makewish` returns, and the time of the command.
     fn wish_is_over(&mut self, giver: WishGiver, events: &mut Vec<GameEvent>) {
         match giver {
@@ -131,6 +137,7 @@ impl SimulationWorld {
             }
             WishGiver::Lamp => self.makeknown(K::MAGIC_LAMP),
             WishGiver::Throne(at) => self.throne_may_vanish(at, events),
+            WishGiver::Fountain(at) => self.dryup(at, true, events),
             WishGiver::VladsThrone(at) => self.throne_disintegrates(at, events),
         }
         self.scheduler.hero_act(NORMAL_SPEED);
@@ -276,9 +283,7 @@ impl SimulationWorld {
         say(events, Messages::djinni_says(chance, locale));
         match chance {
             0 => {
-                // C mongrantswish: he goes first, for the wish may be fatal
-                self.mongone(djinni, events);
-                self.makewish(giver, events);
+                self.mongrantswish(djinni, giver, events);
             }
             1 => {
                 self.tamedog(djinni, None, false, events);
@@ -292,6 +297,19 @@ impl SimulationWorld {
             }
             _ => self.set_djinni_peace(djinni, false),
         }
+    }
+
+    /// The monster grants a wish. It goes first, for the wish may be fatal.
+    // not modelled: its image shown while the prompt is up (display, M8)
+    // C: potion.c mongrantswish
+    pub(crate) fn mongrantswish(
+        &mut self,
+        mon: ActorId,
+        giver: WishGiver,
+        events: &mut Vec<GameEvent>,
+    ) {
+        self.mongone(mon, events);
+        self.makewish(giver, events);
     }
 
     /// C `mtmp->mpeaceful = peaceful; set_malign(mtmp)`.
