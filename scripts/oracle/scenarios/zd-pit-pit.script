@@ -1,0 +1,15 @@
+; zd-pit-pit: from a pit toward another pit
+@turns
+@magic
+@want @zap_dig|pit
+yn-default n
+setup
+identify
+probe
+log on
+key l
+key z
+yn a
+yn l
+log off
+probe

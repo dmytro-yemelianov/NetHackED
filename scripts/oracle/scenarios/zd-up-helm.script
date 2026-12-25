@@ -1,0 +1,16 @@
+; zd-up-helm: a rock falls on her helmet
+@turns
+@magic
+@want It falls on your head
+yn-default n
+setup
+identify
+probe
+log on
+key W
+yn b
+key z
+yn a
+yn <
+log off
+probe

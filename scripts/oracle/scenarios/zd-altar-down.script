@@ -1,0 +1,14 @@
+; zd-altar-down: she zaps down on an altar
+@turns
+@magic
+@want @zap_dig|altar
+yn-default n
+setup
+identify
+probe
+log on
+key z
+yn a
+yn >
+log off
+probe

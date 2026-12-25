@@ -1,0 +1,14 @@
+; zd-down-pit: she zaps down where no hole can be
+@turns
+@magic
+@want @zap_dig|pit
+yn-default n
+setup
+identify
+probe
+log on
+key z
+yn a
+yn >
+log off
+probe

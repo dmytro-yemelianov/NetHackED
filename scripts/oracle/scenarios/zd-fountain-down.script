@@ -1,0 +1,14 @@
+; zd-fountain-down: she zaps down on a fountain
+@turns
+@magic
+@want @zap_dig|fountain
+yn-default n
+setup
+identify
+probe
+log on
+key z
+yn a
+yn >
+log off
+probe

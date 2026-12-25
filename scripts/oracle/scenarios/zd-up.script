@@ -1,0 +1,14 @@
+; zd-up: she zaps the ceiling and a rock falls
+@turns
+@magic
+@want @zap_dig dig\.c:1596\b
+yn-default n
+setup
+identify
+probe
+log on
+key z
+yn a
+yn <
+log off
+probe

@@ -1,0 +1,14 @@
+; zd-boulder: a ray past a boulder
+@turns
+@magic
+@want @zap_dig
+yn-default n
+setup
+identify
+probe
+log on
+key z
+yn a
+yn l
+log off
+probe

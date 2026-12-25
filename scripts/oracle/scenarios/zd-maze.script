@@ -1,0 +1,14 @@
+; zd-maze: a ray in a maze level
+@turns
+@magic
+@want @zap_dig
+yn-default n
+setup
+identify
+probe
+log on
+key z
+yn a
+yn l
+log off
+probe

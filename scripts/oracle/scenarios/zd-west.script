@@ -1,0 +1,14 @@
+; zd-west: a ray going west
+@turns
+@magic
+@want @zap_dig dig\.c:1622\b
+yn-default n
+setup
+identify
+probe
+log on
+key z
+yn a
+yn h
+log off
+probe
