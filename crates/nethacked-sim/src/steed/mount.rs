@@ -29,6 +29,7 @@ impl SimulationWorld {
 
     /// C `mount_steed(mtmp, force)`, never forced: she gets on the monster
     /// at `at`; whether she did.
+    // not modelled: the wizard's answer that heals her legs, `heal_legs` (M8)
     // C: steed.c mount_steed
     pub(super) fn mount_steed(
         &mut self,

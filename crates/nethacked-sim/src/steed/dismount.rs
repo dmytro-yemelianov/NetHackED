@@ -130,6 +130,7 @@ impl SimulationWorld {
 
     /// C `dismount_steed(reason)`: she stops riding, unless she chose to and
     /// cannot.
+    // not modelled: for bones the steed goes elsewhere, `rloc` (M8)
     // C: steed.c dismount_steed
     pub(crate) fn dismount_steed(&mut self, reason: Dismount, events: &mut Vec<GameEvent>) {
         let save_utrap = self.plight.utrap != 0;

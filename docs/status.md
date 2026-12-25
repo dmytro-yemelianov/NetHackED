@@ -14,11 +14,11 @@ The board of M7b is in the git history (`8f6b8832`); its reports are in `~/.cach
 | O2 | oracle | Sonnet | done | `f4afc0f6` | the replay plays and compares; all 770 traces recorded again, `@forms` had never been on; 51 replay whole |
 | H1 | form | Opus | runs | | |
 | H2 | form | Opus | waits | | |
-| L1 | ride | Opus | runs | | |
-| S1 | ride | Opus | waits | | |
-| T1 | tools1 | Opus | done | `18819f61` | 104 of 105 scenes whole |
+| L1 | ride | Opus | done | `6ee5a26d` | 139 of 141 whole; the two are the replay's limits |
+| S1 | ride | Opus | done | `25e89c6b` | 106 of 115 whole; three wait for H1; the Wizard's combat golden moved, proven |
+| T1 | tools1 | Opus | done | `18819f61` | 105 of 105 whole after S1 |
 | T3 | tools1 | Opus | done | `7a02356b` | 111 of 114 whole; two wait for H1 |
-| T2 | tools2 | Opus | done | `780911c5` | 91 of 92 whole; F211 fixed; log 9 moved, proven |
+| T2 | tools2 | Opus | done | `780911c5` | 92 of 92 whole after S1; F211 fixed; log 9 moved, proven |
 | F1 | surface | Sonnet | waits | | |
 | Z1 | sim | Sonnet | waits | | |
 
