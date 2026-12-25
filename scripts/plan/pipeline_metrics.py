@@ -489,7 +489,6 @@ def analyse(path, name=None, workflow="", run=None, since="", until="", sleeps=N
     first_rs_edit = None
     tokens = 0
     tool_calls = 0
-    graph_calls = 0
     ws_runs = 0
     for i, ev in enumerate(events):
         kind, when = ev[0], ev[1]
@@ -523,8 +522,6 @@ def analyse(path, name=None, workflow="", run=None, since="", until="", sleeps=N
                 u = uses.get(cid)
                 if u and u[1] == "check:workspace-tests":
                     ws_runs += 1
-                if u and u[1] == "graph":
-                    graph_calls += 1
                 if u and first_rs_edit is None and (
                         u[1] == "edit:code" or (u[2] == "Bash" and bash_edits(u[3].get("command", ""), rs_only=True))):
                     first_rs_edit = when
@@ -590,7 +587,6 @@ def analyse(path, name=None, workflow="", run=None, since="", until="", sleeps=N
         if first_rs_edit else None,
         "workspace_test_runs": ws_runs,
         "tool_calls": tool_calls,
-        "graph_calls": graph_calls,
         "output_tokens": tokens,
         "input_tokens": tot["in"],
         "cache_read_tokens": tot["cr"],
@@ -724,7 +720,7 @@ def main():
     cost_heads = ["$", "in $", "write $", "read $", "out $", "model", "effort", "requests", "calls/req",
                   "first ctx k", "mean ctx k", "compactions", "think %"] + ["rewrite $ " + g for g in GAP_BUCKETS]
     cols = (["agent", "model", "start", "wall", "active"] + heads + cause_heads
-            + ["ws test runs", "to 1st .rs edit", "graph calls", "tool calls"] + tok_heads + cost_heads)
+            + ["ws test runs", "to 1st .rs edit", "tool calls"] + tok_heads + cost_heads)
     print("| " + " | ".join(cols) + " |")
     print("|" + "---|" * len(cols))
     tot = collections.Counter()
@@ -740,7 +736,7 @@ def main():
         print(f"| {r['desc']} | {r['model']} | {r['start'][5:16]} | {r['wall_min']} | {r['active_min']} | "
               + " | ".join(f"{g[h]:.0f}" for h in heads) + " | " + " | ".join(f"{ic[c]:.0f}" for c in CAUSES)
               + f" | {r['workspace_test_runs']} | {r['to_first_rs_edit_min']} | "
-              f"{r['graph_calls']} | {r['tool_calls']} | {r['input_tokens'] / 1e3:.0f} | "
+              f"{r['tool_calls']} | {r['input_tokens'] / 1e3:.0f} | "
               f"{r['cache_read_tokens'] / 1e6:.1f} | {r['cache_write_tokens'] / 1e3:.0f} | "
               f"{r['output_tokens'] / 1e3:.0f} | {r['peak_context'] / 1e3:.0f} | {r['cache_rewrites']} | {gaps} | {cost_cells(r)} |")
     if rows and tot["wall"]:

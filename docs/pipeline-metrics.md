@@ -7,7 +7,7 @@ dated section here.
 
 ## How to read
 
-`python3 scripts/plan/pipeline_metrics.py <session>/subagents [--since T] [--match TEXT] [--json] [--by-model]` prints one row
+`python3 scripts/plan/pipeline_metrics.py <session>/subagents [--since T] [--until T] [--match TEXT] [--json] [--by-model]` prints one row
 per agent: the agents of the session, the agents of workflows (`subagents/workflows/<run>/`, their workflow's
 name in front of the description) and one row `orchestrator` (the main session's own transcript, beside
 `subagents/`; `--no-main` leaves it out). Minutes unless said otherwise. Several session directories may
@@ -19,15 +19,18 @@ transcripts).
 - **model, full checks, crate tests, C logic map, read C, read docs, read code, edit, oracle, other**: where
   the active time went; the model's time before a tool call counts with that call.
 - **idle**: a gap of more than 10 minutes that nothing the agent did explains (a background command or a
-  test run of its own does). It is split by cause, in this order:
+  test run of its own does), and the time the Mac slept in any gap of more than 10 minutes. The sleep is taken
+  out first, as the cause **sleep**: from `Entering Sleep` to a full `Wake` in `pmset -g log` (a DarkWake does
+  not end it; on a machine without `pmset` there is none, and the log reaches only a few days back). The rest
+  of the gap is split by cause, in this order:
   - **limit**: the gap ends at or after a harness line about a usage limit (`rate_limit` or `overloaded`
     errors, "You've hit your ... limit", a resume prompt that says the limit has reset);
   - **bg**: a background command it started is still pending and never reported (also a command that
     someone stopped by hand: this column over-counts for a long session such as the orchestrator);
   - **msg**: the gap ends in a message from the coordinator or the user after the agent had stopped;
-  - **unexpl**: none of these (a machine asleep, a network that dropped).
-- **ws test runs, to 1st .rs edit, graph calls, tool calls**: whole-workspace test runs, active minutes before
-  the first edit of a `.rs` file, code-graph calls, all tool calls.
+  - **unexpl**: none of these (a network that dropped).
+- **ws test runs, to 1st .rs edit, tool calls**: whole-workspace test runs, active minutes before
+  the first edit of a `.rs` file, all tool calls.
 - **in, cache read, cache write, out**: tokens of the requests, each assistant message counted once by its id
   (the transcript writes one message as several lines). **peak ctx**: the largest request, input plus cache
   read plus cache write. **full rewrites**: requests whose cache write is more than half their context (the
