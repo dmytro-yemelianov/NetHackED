@@ -293,6 +293,7 @@ fn a_rider_is_asked_whether_she_kicks_her_steed() {
         let pony = create_monster_record(MonsterSpeciesId::PONY, HERO, &mut w.rng.clone());
         let steed_id = w.arena.spawn_actor(pony);
         w.hero.mount = Some(nethacked_types::MountState { steed_id });
+        w.update_memory(); // the session draws the map before the kick too
         w
     };
     let mut s = session(ride());

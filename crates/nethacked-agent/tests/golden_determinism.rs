@@ -414,9 +414,11 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // (`hmon_hitmon`, uhitm.c), before the pet's yelp. With the events of a step sorted, all are the old.
 // M7c X1: the Rogue's moves with do_attack's "You begin bashing monsters with your bare hands."
 // (uhitm.c:539, gu.unweapon) after her weapon is taken. Without the line, the old value passes.
+// M7c S1: the Wizard's moves with the steam vortex alone: it kills her inside, and C's `done` does
+// not come back to expel her (mhitu.c gulpmu). Without the guard in `gulp_let_out`, the old value passes.
 const EXPECTED_COMBAT: [u64; 3] = [
     3_072_585_399_164_221_051,
-    15_479_937_881_685_016_927,
+    14_856_194_350_710_616_074,
     205_166_601_930_821_742,
 ];
 

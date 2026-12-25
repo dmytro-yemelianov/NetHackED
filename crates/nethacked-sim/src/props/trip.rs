@@ -94,7 +94,7 @@ impl SimulationWorld {
             return;
         };
         // not modelled: iflags.last_msg == PLNMSG_ONE_ITEM_HERE ("it",
-        // "they", "them").
+        // "they", "them"; M8).
         let what = if item.obj.dknown || !self.blind() {
             self.doname_observe(id)
         } else {
