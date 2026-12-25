@@ -165,10 +165,8 @@ fn a_tin_on_another_level_is_not_eaten() {
 fn corpse_of(w: &mut SimulationWorld, pm: M) -> ItemId {
     let name = w.ruleset.monsters[mndx(w, pm)].name.to_uppercase();
     let corpse = w.mksobj(K::CORPSE, false, false);
-    let age = w.scheduler.turn as i64;
     let item = &mut w.arena.items[corpse];
     item.corpse_species = Some(CorpseSpecies::Vanilla(name.replace(' ', "_")));
-    item.obj.age = age;
     w.addinv(corpse, &mut Vec::new())
 }
 
@@ -276,4 +274,30 @@ fn what_is_no_food_comes_up_quietly() {
         }
     }
     panic!("no ring had an effect");
+}
+
+/// eat.c eatcorpse: old cockatrice that made her sick still tastes like
+/// chicken to her, and how other meat tastes she is not told then.
+#[test]
+fn old_cockatrice_tastes_like_chicken_to_the_sick() {
+    for (pm, chicken) in [(M::COCKATRICE, true), (M::JACKAL, false)] {
+        let sick = (0..60).find_map(|seed| {
+            let mut w = alone();
+            w.set_intrinsic(Prop::StoneRes, FROMOUTSIDE);
+            let corpse = corpse_of(&mut w, pm);
+            w.arena.items[corpse].corpse_age = 60;
+            w.player_nutrition = 500;
+            let idx = letter(&w, corpse);
+            one_hero::dice(&mut w, seed);
+            let lines = play(&mut w, ActionAst::Eat(idx));
+            lines.contains(&"You feel sick.".into()).then_some(lines)
+        });
+        let lines = sick.expect("old enough to make her sick");
+        let tastes = |l: &&String| l.contains("tastes") || l.contains("chicken");
+        let tastes: Vec<_> = lines.iter().filter(tastes).collect();
+        match chicken {
+            true => assert_eq!(tastes, ["This tastes just like chicken!"], "{lines:?}"),
+            false => assert!(tastes.is_empty(), "{lines:?}"),
+        }
+    }
 }
