@@ -50,6 +50,10 @@ try {
     return r.result.result.value;
   };
   await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable');
+  // the game asks the clock for the moon, Friday the 13th and the night: the walk runs at noon of a plain day,
+  // else a full moon adds a line with --More-- that takes the first key
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `{ const Real = Date, shift = new Real(2026, 11, 17, 12).getTime() - Real.now();
+    window.Date = class extends Real { constructor(...a) { a.length ? super(...a) : super(Real.now() + shift); } static now() { return Real.now() + shift; } }; }` });
   await send('Page.navigate', { url });
   for (let i = 0; i < 80; i++) { await sleep(250); if (await js(`document.getElementById('term')?.textContent.length > 50`).catch(() => false)) break; }
   const key = async (k) => {
