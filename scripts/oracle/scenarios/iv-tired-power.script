@@ -1,0 +1,27 @@
+; iv-tired-power: an artifact used again is paid for with power
+@turns
+@magic
+@role Rogue
+@race orc
+@gender male
+@align chaotic
+@want drained
+@retry 3
+yn-default n
+setup
+set artifact a Grimtooth
+identify
+probe
+log on
+key w
+yn a
+key #
+ext invoke
+yn a
+yn l
+key #
+ext invoke
+yn a
+yn l
+log off
+probe

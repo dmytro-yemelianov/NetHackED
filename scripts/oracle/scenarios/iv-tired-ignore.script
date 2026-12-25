@@ -1,0 +1,25 @@
+; iv-tired-ignore: no power left and it ignores her
+@turns
+@magic
+@role Healer
+@race human
+@gender male
+@align neutral
+@want @arti_invoke_cost artifact\.c:2116\b
+@retry 3
+yn-default n
+setup
+set artifact a The_Staff_of_Aesculapius
+identify
+probe
+log on
+key w
+yn a
+key #
+ext invoke
+yn a
+key #
+ext invoke
+yn a
+log off
+probe

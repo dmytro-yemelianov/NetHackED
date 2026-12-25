@@ -1,0 +1,19 @@
+; iv-talk-peaceful: she chats with a peaceful player monster
+@turns
+@magic
+@role Valkyrie
+@race human
+@gender female
+@align neutral
+@want You chat|says|talk|"
+@retry 5
+yn-default n
+setup
+identify
+probe
+log on
+key #
+ext chat
+yn l
+log off
+probe

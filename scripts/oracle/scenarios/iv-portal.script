@@ -1,0 +1,22 @@
+; iv-portal: the Eye opens a portal
+@turns
+@magic
+@role Wizard
+@race human
+@gender male
+@align neutral
+@want (?i)portal|nothing|wait|feel
+@retry 2
+yn-default n
+setup
+set artifact a The_Eye_of_the_Aethiopica
+identify
+probe
+log on
+key #
+ext invoke
+yn a
+pick? a
+pick? *
+log off
+probe

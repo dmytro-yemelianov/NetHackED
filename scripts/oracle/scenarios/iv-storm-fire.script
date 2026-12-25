@@ -1,0 +1,21 @@
+; iv-storm-fire: Fire Brand calls a storm
+@turns
+@magic
+@want (?i)ball|storm|blizzard|fire|cold|target|Where
+@retry 3
+yn-default n
+setup
+set artifact a Fire_Brand
+identify
+probe
+log on
+key w
+yn a
+key #
+ext invoke
+yn a
+key l
+key l
+key .
+log off
+probe

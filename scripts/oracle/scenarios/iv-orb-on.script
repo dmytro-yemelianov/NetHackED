@@ -1,0 +1,20 @@
+; iv-orb-on: The Orb of Detection turns its property on
+@turns
+@magic
+@role Archeologist
+@race human
+@gender male
+@align lawful
+@want transparency
+@retry 5
+yn-default n
+setup
+set artifact a The_Orb_of_Detection
+identify
+probe
+log on
+key #
+ext invoke
+yn a
+log off
+probe

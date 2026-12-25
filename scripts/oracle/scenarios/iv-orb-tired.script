@@ -1,0 +1,26 @@
+; iv-orb-tired: The Orb of Detection is tired
+@turns
+@magic
+@role Archeologist
+@race human
+@gender male
+@align lawful
+@want @arti_invoke artifact\.c:2189\b
+@retry 5
+yn-default n
+setup
+set artifact a The_Orb_of_Detection
+identify
+probe
+log on
+key #
+ext invoke
+yn a
+key #
+ext invoke
+yn a
+key #
+ext invoke
+yn a
+log off
+probe
