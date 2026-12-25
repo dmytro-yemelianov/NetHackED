@@ -214,6 +214,9 @@ export function fpCommand(name, run, redraw) {
   return undefined;
 }
 
+// The hero dies in the large view: the words are not there yet, and no key answers them.
+export const fpDying = () => shown === 'full' && view.dying();
+
 // Another key: what waits is done first.
 export function fpHurry() {
   if (!soon) return;

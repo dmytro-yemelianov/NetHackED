@@ -8,7 +8,7 @@ use nethacked_core::nutrition::HungerState;
 use nethacked_data::mondata::nohands;
 use nethacked_data::{RaceId, RoleId, NO_COLOR};
 use nethacked_scene::{Burden, Condition, Hands, Hero, Hud, Hunger, InvItem, Look, Vitals};
-use nethacked_sim::{Coord, InvRow, InvView, SimulationWorld};
+use nethacked_sim::{Coord, EndHow, InvRow, InvView, SimulationWorld};
 
 use crate::getobj::carried_ids;
 use crate::naming::{doname, letter};
@@ -35,6 +35,10 @@ pub(crate) fn build_hero(world: &SimulationWorld, hero_coord: Coord) -> Hero {
         hallucinating: world.hallucination(),
         levitating: world.levitation(),
         riding: world.hero.mount.is_some(),
+        // C `done`: from `GENOCIDED` down the hero dies; the others leave alive.
+        dead: world
+            .game_end()
+            .is_some_and(|end| end.how <= EndHow::Genocided),
         hands: hands(world),
         face: face(world),
     }
