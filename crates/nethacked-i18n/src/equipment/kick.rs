@@ -97,6 +97,8 @@ pub enum KickLine {
     DishWasher {
         blind: bool,
     },
+    TreeOccupants,
+    StaleHoney,
 }
 
 /// How a monster gets out of the way of a kick (`kick_monster`).
@@ -162,6 +164,8 @@ impl KickLine {
             L::OozeGushes => "A black ooze gushes up from the drain!",
             L::DishWasher { blind: true } => "Something returns!",
             L::DishWasher { blind: false } => "The dish washer returns!",
+            L::TreeOccupants => "You've attracted the tree's former occupants!",
+            L::StaleHoney => "You smell stale honey.",
         }
     }
 
@@ -217,6 +221,8 @@ impl KickLine {
             L::OozeGushes => "Зі стоку вихлюпує чорний слиз!",
             L::DishWasher { blind: true } => "Щось повертається!",
             L::DishWasher { blind: false } => "Посудомийка повертається!",
+            L::TreeOccupants => "Ви привабили колишніх мешканців дерева!",
+            L::StaleHoney => "Пахне старим медом.",
         }
     }
 }
@@ -274,6 +280,31 @@ impl Messages {
         match locale {
             Locale::En => format!("{hears} a gushing sound."),
             Locale::Uk => format!("{hears} якесь булькотіння."),
+        }
+    }
+
+    /// C `kick_nondoor`: `You_hear("a low buzzing.")`; `hears` is the opening
+    /// of `You_hear`.
+    pub fn hears_buzzing(hears: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{hears} a low buzzing."),
+            Locale::Uk => format!("{hears} тихе дзижчання."),
+        }
+    }
+
+    /// C `kick_nondoor`: `fruit` is the `xname` of the several that fall.
+    pub fn fruit_falls(fruit: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("Some {fruit} fall from the tree!"),
+            Locale::Uk => format!("З дерева падає: {fruit}!"),
+        }
+    }
+
+    /// C `kick_nondoor`: `cnt` of them stay in the tree.
+    pub fn fruit_caught(cnt: i64, fruit: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{cnt} {fruit} got caught in the branches."),
+            Locale::Uk => format!("Застрягло в гілках: {fruit}, {cnt} шт."),
         }
     }
 

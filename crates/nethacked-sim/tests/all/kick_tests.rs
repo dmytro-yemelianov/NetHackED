@@ -321,20 +321,6 @@ fn a_kicked_altar_has_an_angry_god() {
     assert!(has(&said, "\"Thou shalt pay, infidel!\""), "{said:?}");
 }
 
-/// A tree waits for its rules: no time passes.
-#[test]
-fn what_is_not_built_yet_says_so() {
-    let mut w = strong(11);
-    let tree = Tile::Tree {
-        looted: false,
-        swarm: false,
-    };
-    w.level.set_tile(EAST, tree);
-    let before = (w.scheduler.turn, w.scheduler.hero_energy);
-    assert_eq!(kick(&mut w, EAST), ["That command is not available yet."]);
-    assert_eq!((w.scheduler.turn, w.scheduler.hero_energy), before);
-}
-
 /// The recorded games of C in which she kicks a monster.
 #[cfg(feature = "oracle")]
 #[test]

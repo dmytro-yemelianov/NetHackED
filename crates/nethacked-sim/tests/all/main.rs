@@ -89,6 +89,7 @@ mod item_calls_tests;
 mod item_definition_identity_tests;
 mod item_initialization_tests;
 mod kick_tests;
+mod kick_tree_tests;
 mod killer_names;
 mod kit_tests;
 mod level_persistence_tests;
