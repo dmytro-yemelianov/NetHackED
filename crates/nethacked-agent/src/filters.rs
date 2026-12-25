@@ -173,7 +173,7 @@ pub(crate) fn is_worn(w: &SimulationWorld, id: ItemId) -> bool {
 }
 
 // C: invent.c any_obj_ok, adjust_ok, adjust_gold_ok
-fn any_obj_ok(_: &SimulationWorld, _: usize) -> Fit {
+pub(crate) fn any_obj_ok(_: &SimulationWorld, _: usize) -> Fit {
     Fit::Suggest
 }
 

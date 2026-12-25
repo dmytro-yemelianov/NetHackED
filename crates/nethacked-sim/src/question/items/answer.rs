@@ -106,7 +106,7 @@ impl SimulationWorld {
         match self.getobj_answer(q, reply, events) {
             Chosen::Again => None,
             Chosen::Object(obj) => Some(Some(obj)),
-            Chosen::Gold | Chosen::Nothing => Some(None),
+            Chosen::Hands | Chosen::Gold | Chosen::Nothing => Some(None),
         }
     }
 
@@ -148,7 +148,7 @@ impl SimulationWorld {
             Chosen::Again => return false,
             Chosen::Object(otmp) => self.invoke_charge_obj(obj, Some(otmp), events),
             Chosen::Gold => self.invoke_charge_obj(obj, None, events),
-            Chosen::Nothing => self.set_invoke_age(obj, 0),
+            Chosen::Hands | Chosen::Nothing => self.set_invoke_age(obj, 0),
         }
         true
     }

@@ -160,6 +160,7 @@ pub(super) fn bare_world(t: &Trace) -> SimulationWorld {
     if let Some(seed) = t.header.get("seed").and_then(|s| s.parse().ok()) {
         w.dungeon = dungeon_of(seed, w.clone());
     }
+    w.replay.wizard = true; // the kit plays in the debug mode
     w.set_locale(Locale::En);
     w.hero.uhandedness = hand_of(t);
     let pid = w.player_id;

@@ -116,6 +116,7 @@ impl SimulationWorld {
             monster: self.mon_view(item, typ.kind),
             quan: item.quantity,
             spe: i32::from(item.enchantment),
+            wizard: self.wizard(),
             buc: item.buc,
             known: o.known,
             dknown: o.dknown,
@@ -281,7 +282,7 @@ impl SimulationWorld {
     }
 
     /// C `ONAME(obj)`: the object's name; an artifact's is its own.
-    fn oname_of(&self, item: &ItemRecord) -> Option<String> {
+    pub(crate) fn oname_of(&self, item: &ItemRecord) -> Option<String> {
         if item.obj.oname.is_some() {
             return item.obj.oname.clone();
         }

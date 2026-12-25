@@ -8,7 +8,7 @@ use nethacked_dungeon::{WM_MASK, W_NONDIGGABLE, W_NONPASSWALL};
 use nethacked_types::{Coord, Tile};
 use serde_json::{json, Value};
 
-use super::attack_fields::{BURN_OBJECT, HATCH_EGG};
+use super::attack_fields::{BURN_OBJECT, FIG_TRANSFORM, HATCH_EGG};
 use super::loader::{int, Loader};
 use super::state::{Fields, StateLine};
 use crate::carry_over::DigInfo;
@@ -197,8 +197,8 @@ fn region_json(r: &NhRegion) -> Value {
 const TIMER_LEVEL: i64 = 1;
 const TIMER_OBJECT: i64 = 3;
 /// C timeout.h `enum timeout_types`: `ROT_ORGANIC`, `ROT_CORPSE`,
-/// `REVIVE_MON`, `ZOMBIFY_MON`, `BURN_OBJECT` and `HATCH_EGG` of an object, `MELT_ICE_AWAY` of a square.
-const OBJECT_FUNCTIONS: [i64; 6] = [0, 1, 2, 3, BURN_OBJECT, HATCH_EGG];
+/// `REVIVE_MON`, `ZOMBIFY_MON`, `BURN_OBJECT`, `HATCH_EGG` and `FIG_TRANSFORM` of an object, `MELT_ICE_AWAY` of a square.
+const OBJECT_FUNCTIONS: [i64; 7] = [0, 1, 2, 3, BURN_OBJECT, HATCH_EGG, FIG_TRANSFORM];
 const MELT_ICE_AWAY: i64 = 8;
 
 /// What a timer the engine can hold is on.

@@ -54,7 +54,7 @@ impl SimulationWorld {
             }
             Chosen::Object(obj) => self.recharge(obj, q.scroll, &mut events),
             Chosen::Gold => say(&mut events, Messages::feeling_of_loss(self.locale)),
-            Chosen::Nothing => {}
+            Chosen::Hands | Chosen::Nothing => {}
         }
         self.scheduler.hero_act(q.spent);
         events

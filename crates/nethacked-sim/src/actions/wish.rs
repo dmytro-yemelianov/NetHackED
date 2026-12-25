@@ -17,6 +17,7 @@ use crate::events::GameEvent;
 use crate::mon_types::MmFlags;
 use crate::question::{PendingQuestion, WishGiver, WishQuestion};
 use crate::trap::parts::Part;
+use crate::u_init::is_graystone;
 use crate::wish::{mungspaces, Wished};
 use crate::world::{say, SimulationWorld};
 
@@ -205,7 +206,11 @@ impl SimulationWorld {
         };
         let class = self.arena.items[obj].class;
         if matches!(class, ItemClass::Gem | ItemClass::Food) {
-            self.rub_in_vain(obj, &mut events);
+            if is_graystone(self.otyp(obj)) {
+                self.use_stone(obj); // the answer takes the move
+            } else {
+                self.rub_in_vain(obj, &mut events);
+            }
             return events;
         }
         if self.uwep() != Some(obj) {

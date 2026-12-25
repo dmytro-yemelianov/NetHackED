@@ -52,8 +52,7 @@ impl SimulationWorld {
     /// `unsplit_stack`: what is left of getobj's split-off part (`split`,
     /// the part and its stack, C `save_osplit`) goes back into the stack.
     /// Returns whether time passes (C `ECMD_TIME`). Gold is the purse's and
-    /// never comes here ([`Self::dothrow_gold`]). Not modelled: a wet
-    /// towel (M7).
+    /// never comes here ([`Self::dothrow_gold`]).
     // C: dothrow.c throw_obj
     pub(crate) fn throw_obj(
         &mut self,
@@ -104,6 +103,9 @@ impl SimulationWorld {
         if self.welded_learn(Some(obj)) {
             self.weldmsg(Some(obj), events);
             return (true, Some(obj));
+        }
+        if self.is_wet_towel(obj) {
+            self.dry_a_towel(obj, -1, false, events);
         }
         let Some(wobj) = self.weapon_obj(obj) else {
             return (false, Some(obj));

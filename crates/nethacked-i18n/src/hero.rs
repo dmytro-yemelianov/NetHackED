@@ -23,10 +23,12 @@ mod odd_blow;
 mod polymon;
 mod polyself;
 mod sear;
+mod set_traps;
 mod sick;
 mod splash;
 mod stairs;
 mod tins;
+mod tools;
 mod touch;
 
 pub use artifact::Glowing;
@@ -43,10 +45,12 @@ pub use new_form::{ChangeLine, HolyDrink};
 pub use odd_blow::EggBlow;
 pub use polymon::FormLine;
 pub use sear::Seared;
+pub use set_traps::{CantSetTrap, DropsFrom, FigurineLine, FigurineSet, Hides, TrapWork};
 pub use sick::{HatchedFrom, Nausea, VomitLine};
 pub use splash::Splash;
 pub use stairs::StairPassage;
 pub use tins::{Sailor, TinLine, TinMeat};
+pub use tools::{Eyewear, Pushed, Streak, ToolLine};
 pub use touch::WontBeHeld;
 
 /// C's `ceiling()` text in Ukrainian, accusative.

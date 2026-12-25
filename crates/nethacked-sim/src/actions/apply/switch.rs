@@ -82,7 +82,7 @@ impl SimulationWorld {
             Some(K::HORN_OF_PLENTY) => _ = self.hornoplenty(id, None, events),
             Some(K::LAND_MINE | K::BEARTRAP) => self.use_trap(id, events),
             Some(K::FLINT | K::LUCKSTONE | K::LOADSTONE | K::TOUCHSTONE) => {
-                return Some(self.use_stone(id, events))
+                return Some(self.use_stone(id))
             }
             Some(K::BANANA) if self.hallucination() => {
                 say(events, Messages::banana_rings(self.locale));

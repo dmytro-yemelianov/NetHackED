@@ -190,9 +190,9 @@ fn weapon_or_tool(o: &ObjView, actual: &str, dn: &str) -> String {
         ""
     };
     let name = known_or_called(o, prefix, actual, dn);
-    // not modelled: a wet towel's "(%d)" of wizard mode
     match &o.monster {
         Some(m) if o.typ.kind == ObjKind::Figurine => format!("{name} of {}", an(&m.name)),
+        _ if wet_towel && o.wizard => format!("{name} ({})", o.spe),
         _ => name,
     }
 }

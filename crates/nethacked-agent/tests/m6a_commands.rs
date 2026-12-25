@@ -454,3 +454,30 @@ fn a_box_is_tipped_into_a_sack_or_a_ration_crumbles() {
     );
     assert!(s.pending_question().is_none());
 }
+
+// C: apply.c use_grease, grease_ok, GETOBJ_ALLOWCNT aside; invent.c getobj
+#[test]
+fn what_to_grease_offers_the_pack_and_her_fingers() {
+    let mut s = staged(json!({"items": [
+        {"name": "can of grease", "spe": 5},
+        {"name": "low boots"},
+        {"name": "touchstone", "buc": "uncursed"},
+    ]}));
+    let letters: Vec<char> = s.inventory().iter().map(|i| i.letter).collect();
+    let [.., can, boots, stone] = letters[..] else {
+        panic!("{letters:?}");
+    };
+    s.command(Command::Apply, &[Answer::Item(can)]);
+    let p = asked(s.command(Command::Answer, &[]));
+    let PromptKind::Item { candidates, .. } = &p.kind else {
+        panic!("{p:?}");
+    };
+    assert!(p.text.contains("grease? [-"), "{}", p.text);
+    assert!(candidates.iter().any(|c| c.letter == boots));
+    s.command(Command::Answer, &[Answer::Item(boots)]);
+    assert!(s.pending_question().is_none());
+
+    s.command(Command::Apply, &[Answer::Item(stone)]);
+    let p = asked(s.command(Command::Answer, &[]));
+    assert!(p.text.contains("rub on the stone"), "{}", p.text);
+}
