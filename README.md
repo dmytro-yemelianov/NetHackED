@@ -11,9 +11,13 @@ NetHackED is a Rust reimplementation of selected **NetHack** mechanics (derived 
 ![NetHackED in the browser](docs/images/play-pixel.png)
 
 
-**Status: work in progress.** Of 543 player-visible NetHack 5.0 features audited against the C source, 212 work as in C, 265 are partial, 64 are missing and 2 are unsure. It has all 383 NetHack monster species as data (generated from the C source), all 440 object types and 33 artifacts. See the [parity tables](docs/parity/README.md) and the [roadmap](docs/roadmap.md).
+**Status: work in progress.** Of 543 player-visible NetHack 5.0 features audited against the C source, 232 work as in C, 266 are partial, 43 are missing and 2 are unsure. It has all 383 NetHack monster species as data (generated from the C source), all 440 object types and 33 artifacts. See the [parity tables](docs/parity/README.md) and the [roadmap](docs/roadmap.md).
 
-**[v0.14.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.14.0) (M7a, magic).** The hero learns and casts C's spells, fails them as often as C does and forgets them in time. Prayer and sacrifice follow C's troubles, anger, altars, gifts and crowning. Wands work on monsters, objects, doors and the hero herself, and can be broken. Potions can be dipped into, mixed, thrown and breathed; she engraves with what she holds, and the magic marker writes scrolls and spellbooks. She can change into another form, with its hit points, speed, attributes and armor that no longer fits, and change back. The handbook has calculators for spell failure and for what a prayer will bring. `+` lists the spells, `M-t` turns the undead and `M-j` jumps. The moon, Friday the 13th and the night come from the host's clock.
+**v0.15.0 (M7b, characters; not yet released).** All thirteen roles of NetHack are there. The terminal and the page ask for role, race, gender and alignment as C does, offering only what fits, and any of them can be left to chance. Food is eaten as in C, off the floor first: corpses give what their species conveys, rotten and tainted food harms, a sated hero can choke, and tins are opened by hand, tool or opener, or made with a tinning kit. Lamps, lanterns and candles burn their fuel and go out, and a potion of oil can be lit. A wand of digging digs walls, rock, trees and doors, a hole or a pit downward and a falling rock upward. Artifacts strike by C's rules, give what they give when carried, refuse who may not hold them, and `#invoke` (`M-i`) runs their powers. Every scroll does what C's does, genocide included (`M-g` lists the dead kinds), and detection and `#terrain` are drawn on the map.
+
+Not in it: the fight and the `#monster` powers in another form, riding and the leash, crackable glass armor and figurines (planned for v0.16.0, M7c). Also: the page asks for no name, its first-person view draws no detection, the Python environment cannot choose a character, and the developer client's creator offers only nine roles.
+
+**Before it, [v0.14.0](https://github.com/dmytro-yemelianov/NetHackED/releases/tag/v0.14.0) (M7a)** brought magic: spells, prayer and sacrifice, wands, potions, engraving and the change of form, with spell failure and prayer calculators in the handbook. The game can be won since v0.13.0.
 
 Not in it: fighting and the `#monster` powers in another form, and riding (M7c); the roles Caveman, Priest, Ranger and Samurai, the rest of food, the powers of artifacts, digging with a zap in the open and the effects of some scrolls and of the spells that act like them (M7b). The game can be won since v0.13.0.
 
@@ -174,7 +178,7 @@ scripts/serve-web.py 8080
 ```
 Then visit **`http://localhost:8080`** in your browser:
 * Retro CRT terminal aesthetic with green glow and scanlines.
-* Interactive Character Creator modal (`Valkyrie`, `Wizard`, `Barbarian`, `Rogue`, `Knight`, `Monk`, `Healer`, `Tourist`, `Archaeologist`).
+* The clean terminal (`web/play/`) asks for role, race, gender and alignment, with all thirteen roles. The developer client (`web/index.html`) has a creator with nine of them (`Valkyrie`, `Wizard`, `Barbarian`, `Rogue`, `Knight`, `Monk`, `Healer`, `Tourist`, `Archaeologist`).
 * Keyboard controls (Vi-keys `h/j/k/l/y/u/b/n`, arrows, `.`, `,`, `p` to pay, `P` to pray, `S` to sacrifice, `x` to cast). The clean terminal (`web/play/`) has C's keys, among them `Z` to cast, `+` for the spell list, `M-p` to pray, `M-t` to turn the undead and `M-j` to jump.
 * Live JSON Telemetry pane for autonomous agent inspection.
 
@@ -194,8 +198,8 @@ cargo run --bin nethacked
 # Or load a custom rule pack (.nhpack or directory)
 cargo run --bin nethacked -- --pack packs/examples/hard-mode
 ```
-* Character selection prompt upon boot.
-* Standard NetHack keyboard controls: Vi-keys, arrows, `o` (open), `c` (close), `Ctrl+D` (kick), `z` (zap wand), `Z` (cast), `+` (spell list), `E` (engrave), `M-t` (turn the undead), `M-j` (jump), `M-d` (dip), `,` (pick up), `p` (pay shopkeeper), `P` (put on a ring or an amulet), `M-p` (pray), `M-o` (sacrifice), `M-c` (chat), `_` (travel), a capital walk key (run that way), `S` (save and quit), `d` (drop), `w` (wield), `<` (ascend), `>` (descend), `.` (wait), `Esc` (quit), `q` (quaff), `a` (apply), `r` (read), `M-l` (loot a box).
+* Asks for role, race, gender and alignment upon boot, as C does. The name is the login name or `-u`, which takes C's suffixes (`-u Ann-Wiz-Elf`).
+* Standard NetHack keyboard controls: Vi-keys, arrows, `o` (open), `c` (close), `Ctrl+D` (kick), `z` (zap wand), `Z` (cast), `+` (spell list), `E` (engrave), `M-t` (turn the undead), `M-j` (jump), `M-d` (dip), `,` (pick up), `p` (pay shopkeeper), `P` (put on a ring or an amulet), `M-p` (pray), `M-o` (sacrifice), `M-c` (chat), `e` (eat, the floor first), `M-i` (`#invoke`), `M-g` (`#genocided`), `#terrain`, `_` (travel), a capital walk key (run that way), `S` (save and quit), `d` (drop), `w` (wield), `<` (ascend), `>` (descend), `.` (wait), `Esc` (quit), `q` (quaff), `a` (apply), `r` (read), `M-l` (loot a box).
 
 ### 3. Model Context Protocol (MCP) Server for LLMs
 For LLM pair programming and autonomous game agents (compatible with Claude Desktop, Cursor, and Antigravity):
