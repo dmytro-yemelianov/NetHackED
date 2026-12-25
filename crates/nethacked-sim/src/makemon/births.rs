@@ -88,7 +88,7 @@ impl SimulationWorld {
             // the arena records an artifact it frees as made: unmake it after
             self.obfree(obj); // dealloc_obj() isn't sufficient
             if let Some(id) = artifact.filter(|_| uncreate) {
-                self.arena.artifact_history.remove(&id);
+                self.arena.artiexist.remove(&id);
             }
         }
     }

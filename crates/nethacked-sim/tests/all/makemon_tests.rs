@@ -359,9 +359,9 @@ fn the_artifact_of_a_monster_taken_back_was_never_made() {
     let mut carried = w.arena.items_carried_by(mon).into_iter();
     let art = carried.find_map(|i| w.arena.items[i].artifact_id.clone());
     let art = art.expect("an artifact");
-    assert!(w.arena.artifact_history.contains(&art));
+    assert!(w.arena.artiexist.contains(&art));
     w.unmakemon(mon, MmFlags::NONE, &mut Vec::new());
-    assert!(!w.arena.artifact_history.contains(&art), "{art}");
+    assert!(!w.arena.artiexist.contains(&art), "{art}");
 }
 
 // C: makemon.c create_critters

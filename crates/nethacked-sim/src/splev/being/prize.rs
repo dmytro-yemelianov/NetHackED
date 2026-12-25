@@ -2,6 +2,7 @@
 
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::Prop;
+use nethacked_types::ONAME_LEVEL_DEF;
 
 use crate::events::GameEvent;
 use crate::mkobj::species::Mndx;
@@ -32,7 +33,7 @@ impl SimulationWorld {
             return;
         }
         self.register_existing_artifacts();
-        let history = &mut self.arena.artifact_history;
+        let history = &mut self.arena.artiexist;
         if history.contains(&artifact.id) {
             return;
         }
@@ -40,6 +41,7 @@ impl SimulationWorld {
         let item = &mut self.arena.items[otmp];
         let kept = (item.enchantment, item.erosion);
         rules.christen_artifact(item, artifact, history);
+        history.origin(&artifact.id, ONAME_LEVEL_DEF);
         (item.enchantment, item.erosion) = kept;
     }
 

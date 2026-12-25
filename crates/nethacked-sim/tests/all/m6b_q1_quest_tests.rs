@@ -183,5 +183,5 @@ fn an_artifact_too_big_for_the_dead_can_be_made_again() {
     w.xkilled(mon.unwrap(), 0, &mut Vec::new());
     assert_eq!(w.tape_left(), 0);
     assert!(w.arena.items.values().all(|i| i.artifact_id.is_none()));
-    assert!(w.arena.artifact_history.is_empty());
+    assert!(w.arena.artiexist.is_empty());
 }

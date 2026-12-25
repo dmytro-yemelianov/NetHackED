@@ -1,9 +1,9 @@
 //! The random state of a new object (C `mksobj_init`): one handler for each
 //! class, in C's draw order.
 
+use nethacked_types::ONAME_RANDOM;
 use std::sync::Arc;
 
-use crate::artifact::ONAME_RANDOM;
 use nethacked_arena::ItemId;
 use nethacked_data::ItemKindId as K;
 use nethacked_types::generated::grammar::CANDY_WRAPPERS;
@@ -92,7 +92,7 @@ impl SimulationWorld {
         }
         // C: artifact.c nartifact_exist
         self.register_existing_artifacts();
-        let exist = self.arena.artifact_history.len() as u32;
+        let exist = self.arena.artiexist.len() as u32;
         if self.rn2(base + 10 * exist) == 0 {
             self.mk_artifact(id, true);
         }
@@ -106,14 +106,14 @@ impl SimulationWorld {
         };
         let rules = Arc::clone(&self.ruleset);
         let role = self.role_name.clone();
-        let mut history = std::mem::take(&mut self.arena.artifact_history);
+        let mut history = std::mem::take(&mut self.arena.artiexist);
         let mut item = self.arena.items[id].clone();
         rules.make_existing_artifact(&mut item, base, &role, &mut history, |n| self.rn2(n));
         if !adjust_spe {
             item.enchantment = self.arena.items[id].enchantment;
         }
         self.arena.items[id] = item;
-        self.arena.artifact_history = history;
+        self.arena.artiexist = history;
         self.artifact_origin(id, ONAME_RANDOM, &mut Vec::new());
     }
 

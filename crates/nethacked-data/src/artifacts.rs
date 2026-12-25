@@ -1,9 +1,9 @@
 //! C existing-object artifact generation; divine gifts and hack_artifacts excluded.
 use crate::{ItemKindId, Prop, Ruleset};
 use nethacked_arena::ItemRecord;
+use nethacked_types::ArtiExist;
 use nethacked_types::{Alignment, DamageType};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -121,7 +121,7 @@ impl Ruleset {
         item: &mut ItemRecord,
         base: ItemKindId,
         role: &str,
-        history: &mut BTreeSet<String>,
+        history: &mut ArtiExist,
         mut rn2: impl FnMut(u32) -> u32,
     ) {
         if self.item_by_id(base).is_none_or(|d| d.unique) {
@@ -151,13 +151,12 @@ impl Ruleset {
 
     /// The end of C `mk_artifact` once the artifact is chosen: `oname` and the
     /// artifact's history, no erosion, and `gen_spe` added to the charge.
-    /// Not modelled: `artifact_origin`'s reason bits (M7).
     // C: part of `oname` (do_name.c)
     pub fn christen_artifact(
         &self,
         item: &mut ItemRecord,
         a: &ArtifactDef,
-        history: &mut BTreeSet<String>,
+        history: &mut ArtiExist,
     ) {
         if let Some(def) = self.item_by_id(a.item) {
             item.name = def.name.clone();

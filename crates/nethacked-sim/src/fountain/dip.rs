@@ -4,6 +4,7 @@ use nethacked_arena::ItemId;
 use nethacked_data::ItemKindId as K;
 use nethacked_i18n::{makeplural, DipLine as Line, Messages, MonHand};
 use nethacked_types::{Alignment, Buc, Tile};
+use nethacked_types::{ONAME_KNOW_ARTI, ONAME_VIA_DIP};
 
 use crate::events::GameEvent;
 use crate::mgear::species::mon_hand;
@@ -58,7 +59,7 @@ impl SimulationWorld {
             return false;
         }
         self.register_existing_artifacts();
-        !self.arena.artifact_history.contains("ART_EXCALIBUR")
+        !self.arena.artiexist.contains("ART_EXCALIBUR")
     }
 
     /// The Lady of the Lake blesses the sword of a lawful hero, or curses it.
@@ -70,7 +71,8 @@ impl SimulationWorld {
             // Be *REAL* nice
             say(events, Line::HandReaches.text(self.locale));
             say(events, Line::HandRetreats.text(self.locale));
-            self.oname_artifact(obj, "ART_EXCALIBUR", events);
+            let made = ONAME_VIA_DIP | ONAME_KNOW_ARTI;
+            self.oname_artifact(obj, "ART_EXCALIBUR", made, events);
             if let Some(m) = self.get_artifact(obj) {
                 self.discover_artifact(m, events);
             }

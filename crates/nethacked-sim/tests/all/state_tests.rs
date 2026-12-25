@@ -38,3 +38,26 @@ fn a_genocide_is_a_flag_of_the_species_and_survives_a_save() {
     assert_eq!((w.num_genocides(), w.moveloop.glow.warntype_obj), (1, 0x40));
     assert_eq!(w.genocided_names(), ["newt"]);
 }
+
+// C: artifact.c artifact_origin, discover_artifact
+#[test]
+fn an_artifact_keeps_how_it_came_and_is_discovered_once() {
+    use nethacked_types::{ArtiExist, ArtiInfo, ONAME_KNOW_ARTI, ONAME_WISH};
+    let mut arti = ArtiExist::default();
+    arti.insert("ART_STING");
+    assert_eq!(arti.len(), 1);
+    arti.origin("ART_STING", ONAME_WISH | ONAME_KNOW_ARTI);
+    let wished = ArtiInfo {
+        exists: true,
+        found: true,
+        wish: true,
+        ..Default::default()
+    };
+    arti.insert("ART_STING");
+    assert_eq!(arti.info("ART_STING"), wished);
+    arti.discover("ART_STING");
+    arti.discover("ART_STING");
+    assert_eq!(arti.discovered(), ["ART_STING"]);
+    arti.remove("ART_STING");
+    assert!(!arti.contains("ART_STING"));
+}

@@ -1,6 +1,7 @@
 //! What `m_initweap` and `m_initinv` share: the monster, its species and the
 //! ways it comes by a thing.
 
+use nethacked_types::ONAME_RANDOM;
 use std::sync::Arc;
 
 use nethacked_arena::{ActorId, ItemId};
@@ -140,15 +141,15 @@ impl Outfit<'_> {
 
     /// C `oname(otmp, nam, ONAME_RANDOM)` with the name of the artifact `art`:
     /// the weapon becomes it, unless there is one already.
-    // not modelled: the artifact's origin (M7)
     // C: do_name.c oname, artifact.c artifact_exists
     pub fn promote(&mut self, weapon: ItemId, art: K) {
         let rules = Arc::clone(&self.w.ruleset);
         self.w.register_existing_artifacts();
-        let history = &mut self.w.arena.artifact_history;
+        let history = &mut self.w.arena.artiexist;
         let found = rules.artifacts.iter().find(|a| a.item == art);
         if let Some(a) = found.filter(|a| !history.contains(&a.id)) {
             rules.christen_artifact(&mut self.w.arena.items[weapon], a, history);
+            history.origin(&a.id, ONAME_RANDOM);
         }
     }
 }
