@@ -22,7 +22,7 @@ The board of M7b is in the git history (`8f6b8832`); its reports are in `~/.cach
 | Y1 | form | Opus | running | | the 11 findings GR32 |
 | Y2 | tools2 | Opus | running | | markers of M7: her form |
 | Y3 | ride | Opus | running | | markers of M7: the rest |
-| F1 | surface | Sonnet | running | | |
+| F1 | surface | Sonnet | done | `39643dc9` | three gaps closed; `#terrain` in first person still draws what C hides |
 | Z1 | sim | Sonnet | waits | | |
 
 ## Open, for later milestones
