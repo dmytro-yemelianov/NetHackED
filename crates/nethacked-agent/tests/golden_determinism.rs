@@ -414,10 +414,14 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // (`hmon_hitmon`, uhitm.c), before the pet's yelp. With the events of a step sorted, all are the old.
 // M7c X1: the Rogue's moves with do_attack's "You begin bashing monsters with your bare hands."
 // (uhitm.c:539, gu.unweapon) after her weapon is taken. Without the line, the old value passes.
+// M7c H1: the Valkyrie's and the Rogue's move where the genetic engineer has given her a form: she
+// fights with its attacks (`hmonas`, uhitm.c) and hits at its level (`find_roll_to_hit`; `abon`,
+// weapon.c); the Valkyrie's also with the shade her spear passes through (`shade_miss`, uhitm.c).
+// Without the form's blows and level and the shade's line, the old values pass.
 const EXPECTED_COMBAT: [u64; 3] = [
-    3_072_585_399_164_221_051,
+    16_809_487_519_112_269_593,
     15_479_937_881_685_016_927,
-    205_166_601_930_821_742,
+    13_645_124_368_558_677_641,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20
