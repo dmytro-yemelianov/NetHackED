@@ -5,6 +5,7 @@
 use nethacked_types::{Buc, ItemClass};
 
 use super::worn::{Bound, WornPhrase};
+use crate::monster_lines::ArtiLight;
 
 /// The objects C's naming code tests by number or by group (`otyp`,
 /// `oc_armcat`, obj.h's `Is_*`). No object is in two of them.
@@ -226,6 +227,9 @@ pub struct ObjView {
     /// `unpaid_cost(obj, COST_CONTENTS)` with its `currency()` word (which
     /// the caller draws); `None` when nothing in it is.
     pub unpaid: Option<(bool, i64, String)>,
+    /// How an artifact light in its slot shines (C's ", brightly lit"),
+    /// for a hero who sees it.
+    pub arti_light: Option<ArtiLight>,
 }
 
 impl Default for TypeView {
@@ -298,6 +302,7 @@ impl Default for ObjView {
             samurai: false,
             owner: None,
             unpaid: None,
+            arti_light: None,
         }
     }
 }

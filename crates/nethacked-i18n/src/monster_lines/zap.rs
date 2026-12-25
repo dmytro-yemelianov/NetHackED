@@ -22,7 +22,7 @@ use nethacked_types::Locale;
 use crate::grammar::cap_the;
 use crate::{capitalize_first, Messages};
 
-fn pick(locale: Locale, en: &'static str, uk: &'static str) -> &'static str {
+pub(super) fn pick(locale: Locale, en: &'static str, uk: &'static str) -> &'static str {
     match locale {
         Locale::En => en,
         Locale::Uk => uk,

@@ -84,21 +84,28 @@ impl SimulationWorld {
         // suit's +/- evident because of status line AC
         self.set_known(uarm);
         self.dragon_armor_handling(Some(uarm), true, true, events);
-        // C: do_wear.c Armor_on, artifact_light: worn gold dragon scales or
-        // scale mail (plain armor, artifact.c treats it as one) begin_burn
-        // and "Your <it> begins to shine <how>!". Not modelled: the engine has
-        // no light sources (light.c begin_burn, M7).
+        // gold dragon scales and scale mail shine when worn
+        if self.artifact_light(uarm) && !self.arena.items[uarm].obj.lamplit {
+            self.begin_burn(uarm, false, events);
+            if !self.blind() {
+                let who = self.yname2_observe(uarm);
+                let (plural, how) = (self.is_plural(uarm), self.arti_light_description(uarm));
+                let line = Messages::begins_to_shine(&who, plural, how, self.locale);
+                say(events, &line);
+            }
+        }
     }
 
     /// C `Armor_off`.
     // C: do_wear.c Armor_off
     pub(crate) fn armor_off(&mut self, events: &mut Vec<GameEvent>) {
         let otmp = self.worn.uarm;
-        // C: do_wear.c Armor_off, was_arti_light: end_burn and "The <it>
-        // stops shining." Not modelled: no light sources (light.c, M7).
+        let was_arti_light =
+            otmp.filter(|&o| self.arena.items[o].obj.lamplit && self.artifact_light(o));
         self.worn.takeoff.mask &= !WornMask::W_ARM.bits();
         self.setworn(None, WornMask::W_ARM);
         self.worn.takeoff.cancelled_don = false;
+        self.shines_no_more(was_arti_light, events);
         self.dragon_armor_handling(otmp, false, true, events);
     }
 

@@ -57,7 +57,7 @@ impl SimulationWorld {
                 false
             }
             _ => {
-                self.zap_ray(otyp, (way.0, way.1), events);
+                self.zap_ray(otyp, way, events);
                 true
             }
         };
@@ -89,23 +89,25 @@ impl SimulationWorld {
     }
 
     /// `weffects` of a RAY wand or spell.
-    // not modelled: zap_dig outside an engulfer (M7b)
     // C: part of zap.c weffects
-    fn zap_ray(&mut self, otyp: K, way: (i32, i32), events: &mut Vec<GameEvent>) {
+    fn zap_ray(&mut self, otyp: K, way: Way, events: &mut Vec<GameEvent>) {
         let c = |k: K| i32::from(k.obj_index().c_otyp());
         let spell = c(K::SPE_MAGIC_MISSILE)..=c(K::SPE_FINGER_OF_DEATH);
         let wand = c(K::WAN_MAGIC_MISSILE)..=c(K::WAN_LIGHTNING);
         if matches!(otyp, K::WAN_DIGGING | K::SPE_DIG) {
-            if let Some(ustuck) = self.engulfer() {
-                self.zap_dig_engulfed(ustuck, events);
-            }
+            self.zap_dig(way, events);
         } else if spell.contains(&c(otyp)) {
             let nd = self.hero_level() as i32 / 2 + 1;
             // C BZ_U_SPELL(BZ_OFS_SPE(otyp))
-            self.ubuzz(zt_spell(c(otyp) - c(K::SPE_MAGIC_MISSILE)), nd, way, events);
+            self.ubuzz(
+                zt_spell(c(otyp) - c(K::SPE_MAGIC_MISSILE)),
+                nd,
+                (way.0, way.1),
+                events,
+            );
         } else if wand.contains(&c(otyp)) {
             let nd = if otyp == K::WAN_MAGIC_MISSILE { 2 } else { 6 };
-            self.ubuzz(bz_ofs_wan(otyp), nd, way, events);
+            self.ubuzz(bz_ofs_wan(otyp), nd, (way.0, way.1), events);
         }
     }
 

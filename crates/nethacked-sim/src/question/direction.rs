@@ -1,8 +1,8 @@
-//! The question where to dig or to pick a lock (cmd.c `getdir` for dig.c
-//! `use_pick_axe` and lock.c `pick_lock`): its state, its prompt and its answer, a movement key as text.
+//! The question where to dig, to pick a lock or to aim a camera (cmd.c `getdir`
+//! for dig.c `use_pick_axe`, lock.c `pick_lock` and apply.c `use_camera`): its state, its prompt and its answer, a movement key as text.
 
 use nethacked_arena::ItemId;
-use nethacked_core::{energy::NORMAL_SPEED, ActionAst, Reply};
+use nethacked_core::{ActionAst, Reply};
 use nethacked_i18n::Messages;
 use nethacked_types::Direction;
 use serde::{Deserialize, Serialize};
@@ -24,6 +24,8 @@ pub enum Aim {
     PickLock,
     /// music.c `do_improvisation`: a fire or a frost horn.
     Horn,
+    /// apply.c `use_camera`.
+    Camera,
 }
 
 /// In what direction does the hero dig, pick a lock or blow a horn?
@@ -31,7 +33,8 @@ pub enum Aim {
 pub struct DirectionQuestion {
     /// C's `qbuf`, with the keys of the likely directions.
     pub prompt: String,
-    /// The pick or the axe; the key, the lock pick or the card; the horn.
+    /// The pick or the axe; the key, the lock pick or the card; the horn;
+    /// the camera.
     pub obj: ItemId,
     #[serde(default)]
     pub aim: Aim,
@@ -143,7 +146,7 @@ impl SimulationWorld {
     /// The answer to where she digs or picks a lock: a key that is no
     /// direction, or no answer, ends the command and takes no time; a horn
     /// takes its time all the same.
-    // C: dig.c use_pick_axe; lock.c pick_lock; music.c do_improvisation
+    // C: dig.c use_pick_axe; lock.c pick_lock; music.c do_improvisation; apply.c use_camera
     pub(crate) fn answer_direction(&mut self, reply: Reply) -> Vec<GameEvent> {
         let mut events = Vec::new();
         let Some(PendingQuestion::Direction(q)) = self.pending.take() else {
@@ -165,10 +168,13 @@ impl SimulationWorld {
                 self.horn_aimed(q.obj, dir, &mut events);
                 true
             }
+            (Aim::Camera, None) => false,
+            (Aim::Camera, Some(dir)) => {
+                self.camera_towards(q.obj, dir, &mut events);
+                true
+            }
         };
-        if took {
-            self.scheduler.hero_act(NORMAL_SPEED);
-        }
+        self.applied(q.obj, took, &mut events);
         events
     }
 }

@@ -176,6 +176,7 @@ const KILLERS: &[(&str, &str)] = &[
         "загинув, не змігши вийти з чужої подоби",
     ),
     ("potion of holy water", "зілля святої води"),
+    ("quaffing a burning potion of oil", "пиття запаленої олії"),
     ("potion of unholy water", "зілля нечестивої води"),
     ("slimicide", "винищення слизу"),
     ("system shock", "потрясіння тіла"),

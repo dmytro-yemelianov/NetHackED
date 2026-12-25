@@ -43,7 +43,8 @@ impl SimulationWorld {
         }
         if b.adtyp == DamageType::Fire {
             self.burnarmor(self.player_id, events);
-            // not modelled: ignite_items(invent) (M7)
+            let invent = self.invent();
+            self.ignite_items(&invent, events);
         }
         self.destroy_items(self.player_id, b.adtyp, b.dam, events);
         let adtyp = match b.adtyp {

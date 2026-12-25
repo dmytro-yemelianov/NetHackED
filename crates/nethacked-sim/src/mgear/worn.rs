@@ -158,7 +158,7 @@ impl SimulationWorld {
             self.curse(best);
         }
         if self.artifact_light(best) && !self.arena.items[best].obj.lamplit {
-            self.begin_artifact_light(best);
+            self.begin_burn(best, false, events);
             self.vision_recalc();
             if let Some(before) = &before {
                 self.mon_armor_shines(mon, best, before, events);
@@ -184,7 +184,7 @@ impl SimulationWorld {
         // owornmask was cleared above but artifact_light() expects it
         self.arena.items[old].obj.owornmask = oldmask;
         if self.arena.items[old].obj.lamplit && self.artifact_light(old) {
-            self.end_artifact_light(old);
+            self.end_burn(old, false);
         }
         self.arena.items[old].obj.owornmask = 0;
     }

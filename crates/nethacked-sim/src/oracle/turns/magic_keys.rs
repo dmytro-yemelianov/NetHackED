@@ -77,7 +77,7 @@ fn wizcast(answers: &[&str], world: &SimulationWorld) -> Command {
 // C: apply.c doapply
 fn applied(answers: &[&str], world: &SimulationWorld) -> Option<Command> {
     if !answers.iter().any(|a| a.starts_with("yn ")) {
-        return Some(not_ported("doapply", "C1"));
+        return Some(Command::Act(ActionAst::Apply(0))); // refused before it asks
     }
     let index = index_of(answers.first(), world)?;
     let item = world.arena.items.get(world.invent()[index])?;

@@ -197,7 +197,6 @@ fn class_words(o: &ObjView, poisoned: bool, prefix: &mut String, bp: &mut String
         }
     };
     match class {
-        // not modelled: armor embedded in a dragon's skin, a lit artifact (M7)
         ItemClass::Armor | ItemClass::Weapon => {
             if poisoned {
                 prefix.push_str("poisoned ");
@@ -348,17 +347,21 @@ pub fn erosion_matters(o: &ObjView) -> bool {
 /// of slippery fingers (objnam.c:1402).
 pub(super) fn slot_words(o: &ObjView, locale: Locale) -> String {
     let phrase = Messages::worn_phrase(o.worn, o.quan, locale);
-    match phrase.strip_suffix(')') {
+    let phrase = match phrase.strip_suffix(')') {
         Some(open) if o.slippery => match locale {
             Locale::En => format!("{open}; slippery)"),
             Locale::Uk => format!("{open}; слизькі)"),
         },
         _ => phrase,
+    };
+    match (phrase.strip_suffix(')'), o.arti_light) {
+        (Some(open), Some(light)) => Messages::shining(open, light, locale),
+        _ => phrase,
     }
 }
 
 fn worn_suffix(o: &ObjView) -> String {
-    // not modelled: the glow of a warning artifact and an artifact's light (M7)
+    // not modelled: the glow of a warning artifact (A1)
     slot_words(o, Locale::En)
 }
 

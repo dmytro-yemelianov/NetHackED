@@ -223,9 +223,11 @@ const DIRS: [Direction; 8] = [
 // current engraving?" (engrave.c doengrave), and the tactical bot does not write on a square that
 // reads Elbereth. The two repairs together give these values; with Y3's test back, Y4's own pass
 // (2_010_981_335_699_134_668, 18_006_429_631_658_331_365 and the old seeds 3 and 4).
+// M7b L1: seed 2 moves with the `exercise(A_WIS, FALSE)` of peffect_oil (potion.c:1293), which a
+// quaffed potion of oil draws; with that one call taken out the old value passes.
 const EXPECTED_RUNS: [u64; 4] = [
     9_163_680_775_081_571_297,
-    10_460_426_824_180_720_667,
+    6_218_278_730_278_312_764,
     2_283_205_563_905_176_667,
     14_088_514_905_952_182_871,
 ];

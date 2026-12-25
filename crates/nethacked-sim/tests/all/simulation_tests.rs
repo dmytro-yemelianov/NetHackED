@@ -2769,6 +2769,7 @@ fn test_dynamic_lighting_oil_lamp_and_dark_room() {
     ));
     // C mksobj: a new lamp has spe 1 and lamplit 0 (mkobj.c:989-1009)
     sim.arena.items.get_mut(lamp).unwrap().enchantment = 1;
+    sim.arena.items[lamp].obj.age = 400;
     let carried = sim.arena.items_carried_by(sim.player_id);
     let lamp_idx = carried.iter().position(|&id| id == lamp).unwrap();
     assert_eq!(sim.compute_perception().0.len(), vis_before.len());
@@ -2928,6 +2929,7 @@ fn test_invocation_ritual_and_moloch_sanctum_portal() {
         sim.step_player_action(ActionAst::Answer(nethacked_core::Reply::Yes));
     }
     assert_eq!(sim.arena.items[cand].enchantment, 7);
+    sim.arena.items[cand].obj.age = 400; // the fuel of its candles
 
     // Off the vibrating square the bell opens and finds, and no more (C
     // apply.c:1270-1274: only where it shrills does it ring for the ritual)
@@ -5069,6 +5071,7 @@ fn light_toggles_lamplit(kind: ItemKindId, word: &str, widens: bool) {
         Buc::Uncursed,
     ));
     sim.arena.items.get_mut(it).unwrap().enchantment = 1;
+    sim.arena.items[it].obj.age = 400;
     assert!(!sim.arena.items[it].obj.lamplit);
     assert_eq!(
         sim.compute_perception().0.len(),
@@ -5120,6 +5123,7 @@ fn t22_apply_asks_the_kind_not_the_name() {
         id
     };
     let candle = mk(&mut sim, ItemKindId::WAX_CANDLE, "ye olde light");
+    sim.arena.items[candle].obj.age = 400;
     let apply = |sim: &mut SimulationWorld, id| {
         let i = sim
             .arena

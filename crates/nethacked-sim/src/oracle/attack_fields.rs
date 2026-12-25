@@ -71,8 +71,7 @@ pub(super) fn apply_wtail(w: &mut SimulationWorld, id: ActorId, f: &Fields) {
 
 /// C timeout.h `HATCH_EGG`.
 pub(super) const HATCH_EGG: i64 = 5;
-/// C timeout.h `BURN_OBJECT`: the engine runs one a trace gives it, and begins
-/// none itself.
+/// C timeout.h `BURN_OBJECT`.
 pub(super) const BURN_OBJECT: i64 = 4;
 
 /// C timeout.h `enum timeout_types`, the timers the engine holds.

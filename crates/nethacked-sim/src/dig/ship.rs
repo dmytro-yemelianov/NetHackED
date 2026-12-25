@@ -119,8 +119,11 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         match mon {
-            Some(m) => self.shk_snatches_pick(m, obj, at, events),
-            None => self.ship_object(obj, at, false, events),
+            Some(m) if self.shk_snatches_pick(m, obj, at, events) => true,
+            _ => {
+                self.snuff_candle(obj, events);
+                mon.is_none() && self.ship_object(obj, at, false, events)
+            }
         }
     }
 

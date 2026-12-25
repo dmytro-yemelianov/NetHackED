@@ -170,8 +170,6 @@ impl SimulationWorld {
     }
 
     /// "lit": a lamp, a candle or burning oil, if there is anything to burn.
-    /// Not modelled: `place_object` at the hero for `begin_burn`'s light
-    /// source on the map, and the timer that uses the fuel up (M7).
     // C: objnam.c readobjnam
     fn wished_light(&mut self, w: &Making) {
         let burns = matches!(
@@ -186,8 +184,8 @@ impl SimulationWorld {
             )
         );
         if w.d.islit && burns {
-            let obj = &mut self.arena.items[w.otmp].obj;
-            obj.lamplit = obj.age != 0 || w.typ == Some(K::MAGIC_LAMP);
+            // C places it at the hero for a while: a light source on the map
+            self.begin_burn(w.otmp, false, &mut Vec::new());
         }
     }
 

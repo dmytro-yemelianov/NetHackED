@@ -200,6 +200,11 @@ impl SimulationWorld {
             self.hmon_after(defender_id, anger_guards, events);
             return false;
         }
+        if self.hmon_hitmon_camera(weapon, events) {
+            self.hmon_after(defender_id, anger_guards, events);
+            self.blow_survived(defender_id, (at, oldhp), chop, mhit, events);
+            return true;
+        }
         let (damage, hittxt) = self.hmon_hitmon(weapon, mon, Hmon::Melee, twohits, events);
         let verb = (!hittxt).then(|| self.blow_verb(weapon));
         let artifact = weapon.and_then(|w| self.artifact_of(w.id));

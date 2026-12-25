@@ -1,7 +1,7 @@
 //! The hero's view of the level (vision.c `vision_recalc`, light.c
 //! `do_light_sources`).
 
-use nethacked_arena::{ItemLocation, ItemRecord};
+use nethacked_arena::{ItemId, ItemLocation, ItemRecord};
 use nethacked_dungeon::room::ROOMOFFSET;
 use nethacked_dungeon::{circle_squares, clear_path, view_from, ClearGrid};
 use nethacked_types::{Coord, Tile, COLNO, ROWNO};
@@ -13,7 +13,7 @@ use crate::world::SimulationWorld;
 impl SimulationWorld {
     /// What a view computed now depends on.
     pub(super) fn view_key(&self) -> ViewKey {
-        let items = self.arena.items.values();
+        let items = self.arena.items.iter();
         ViewKey {
             level: (self.current_branch, self.depth),
             hero: self.hero_coord(),
@@ -21,8 +21,9 @@ impl SimulationWorld {
             blind: self.blind(),
             things: self.blocking_things(),
             lamps: items
-                .filter(|item| !self.carried_by_monster(item))
-                .filter_map(|item| self.lamp_light(item))
+                .filter(|(_, item)| !self.carried_by_monster(item))
+                .filter_map(|(id, _)| self.lamp_light(id))
+                .chain(self.moveloop.glow.camera_flash.map(|at| (at, 0)))
                 .collect(),
             plight: self.plight.clone(),
         }
@@ -192,7 +193,8 @@ impl SimulationWorld {
     /// Where a lit object shines and how far (C's `LS_OBJECT` sources): on the
     /// floor or carried, not in a container.
     // C: part of `do_light_sources` (light.c); get_obj_location
-    fn lamp_light(&self, item: &ItemRecord) -> Option<(Coord, usize)> {
+    pub(crate) fn lamp_light(&self, id: ItemId) -> Option<(Coord, usize)> {
+        let item = &self.arena.items[id];
         if !item.obj.lamplit {
             return None;
         }
@@ -204,8 +206,11 @@ impl SimulationWorld {
             | ItemLocation::Buried(_)
             | ItemLocation::Migrating => return None,
         };
-        let def = resolve_item_def(item, &self.ruleset)?;
-        let range = def.light_radius(item.quantity, item.enchantment) as usize;
+        let range = match self.arti_light_radius(id) {
+            0 => resolve_item_def(item, &self.ruleset)?
+                .light_radius(item.quantity, item.enchantment) as usize,
+            artifact => artifact as usize,
+        };
         (range > 0).then_some((at, range))
     }
 
@@ -221,9 +226,9 @@ impl SimulationWorld {
     /// not make the view stale.
     // C: part of `do_light_sources` (light.c)
     pub(super) fn moving_lights(&self) -> Vec<(Coord, usize)> {
-        let items = self.arena.items.values();
-        let carried = items.filter(|item| self.carried_by_monster(item));
-        let lamps = carried.filter_map(|item| self.lamp_light(item));
+        let items = self.arena.items.iter();
+        let carried = items.filter(|(_, item)| self.carried_by_monster(item));
+        let lamps = carried.filter_map(|(id, _)| self.lamp_light(id));
         self.glowing_monsters().into_iter().chain(lamps).collect()
     }
 
@@ -293,7 +298,7 @@ impl SimulationWorld {
 // C: light.c do_light_sources
 fn do_light_sources(view: &mut Vision, hero: Coord, grid: &ClearGrid, lamps: &[(Coord, usize)]) {
     for &(at, range) in lamps.iter().chain(&view.glowing) {
-        for c in circle_squares(at, range) {
+        for c in within(at, range as i32) {
             let reached = match at == hero {
                 true => view.couldsee.contains(c),
                 false => c == at || clear_path(|c| grid.is_clear(c), at, c),
