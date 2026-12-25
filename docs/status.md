@@ -27,7 +27,7 @@ The board of M7a is in the git history (`6957be96`); its reports are in `~/.cach
 | Y2 | arti | Opus | done | `edf32cb6` | GR30-8 to GR30-17, the damage of any object, the kick of a tree |
 | F0 | surface | Sonnet | done | `ebc460a5` | the page's flows look for their game; 288 node tests pass |
 | F1 | surface | Sonnet | done | `12f478cd` | both frontends ask who the hero is; 295 node tests pass |
-| Z1 | sim | Sonnet | running | | wave 2 |
+| Z1 | sim | Sonnet | done | `7aab9ed8` | wasm +6.1%, save -2.0%, a bot's game as long as before |
 
 ## Open, for later milestones
 
