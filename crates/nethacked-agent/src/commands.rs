@@ -11,6 +11,7 @@ mod m5c;
 mod target;
 use character::json_number;
 pub use character::{action_args_from_json, parse_character, role_of};
+pub(crate) use character::{choose_character, config_of};
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) use target::whole_square;
 

@@ -139,8 +139,12 @@ impl Chooser {
         ruleset: Arc<Ruleset>,
         ruleset_ref: RulesetRef,
     ) -> Option<Result<AgentSession, String>> {
-        let world = self.choice.newgame_with_ruleset(ruleset, ruleset_ref)?;
-        Some(AgentSession::new_with_world(world))
+        self.choice.config()?;
+        Some(AgentSession::new_with_choice(
+            self.choice,
+            ruleset,
+            ruleset_ref,
+        ))
     }
 
     fn asks(&self, ask: ChoiceAsk) -> bool {

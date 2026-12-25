@@ -3,12 +3,13 @@
 
 use serde_json::{json, Value};
 
+use crate::choose_new_game;
 use crate::commands::action_args_from_json;
-use crate::parse_new_game;
 use crate::rpc::{
     self, error_response, result_response, RpcRequest, INVALID_PARAMS, METHOD_NOT_FOUND,
 };
 use crate::session::AgentSession;
+use nethacked_data::ruleset::{Ruleset, RulesetRef};
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod http;
@@ -349,9 +350,9 @@ fn call_tool(session: &mut AgentSession, name: &str, args: &Value) -> Result<Str
                 .unwrap_or("Hero")
                 .to_string();
             let field = |k: &str| args.get(k).and_then(|v| v.as_str());
-            let config = parse_new_game(seed, Some(name.as_str()), field)?;
-
-            *session = AgentSession::new_with_character(seed, config)?.replacing(session);
+            let choice = choose_new_game(seed, Some(name.as_str()), field)?;
+            let (rs, rref) = (Ruleset::vanilla(), RulesetRef::vanilla());
+            *session = AgentSession::new_with_choice(choice, rs, rref)?.replacing(session);
             let obs = session.get_observation();
             Ok(serde_json::to_string_pretty(&obs).unwrap_or_default())
         }

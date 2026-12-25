@@ -1,6 +1,6 @@
 //! The character of a new game, from the fields the page sends.
 
-use nethacked_data::roles::CharacterConfig;
+use nethacked_sim::CharacterChoice;
 use wasm_bindgen::prelude::*;
 
 use crate::WasmGameSession;
@@ -8,13 +8,13 @@ use crate::WasmGameSession;
 /// A new game's character: `pet` is `dog`, `cat`, `horse`, `none` or
 /// `random`; empty is C's default. The one parser is the agent's.
 // C: options.c optfn_pettype
-pub(crate) fn new_game_config(
+pub(crate) fn new_game_choice(
     seed: u64,
     role: &str,
     race: &str,
     name: &str,
     pet: &str,
-) -> Result<CharacterConfig, JsValue> {
+) -> Result<CharacterChoice, JsValue> {
     let field = |key: &str| match key {
         "role" => Some(role),
         "race" => Some(race),
@@ -23,7 +23,7 @@ pub(crate) fn new_game_config(
         _ => None,
     };
     let name = Some(name).filter(|n| !n.is_empty());
-    nethacked_agent::parse_new_game(seed, name, field).map_err(|e| JsValue::from_str(&e))
+    nethacked_agent::choose_new_game(seed, name, field).map_err(|e| JsValue::from_str(&e))
 }
 
 #[wasm_bindgen]
@@ -76,5 +76,31 @@ mod tests {
         let lines: Vec<String> = serde_json::from_str(&s.start_clock_json(FULL_MOON_NOON)).unwrap();
         assert_eq!(lines.len(), 1, "{lines:?}");
         assert!(s.session.world().clock.now.is_some());
+    }
+
+    /// `random` draws on the stream the world goes on with, on a pack's ruleset too: the game
+    /// is the chooser's with all four random.
+    #[test]
+    fn random_is_the_choosers_game() {
+        use nethacked_data::choice::{CharacterPicks, Pick};
+        use nethacked_data::ruleset::{Ruleset, RulesetRef};
+        let p = crate::packs::WasmPack::vanilla();
+        let picks = CharacterPicks {
+            initrole: Pick::Random,
+            initrace: Pick::Random,
+            initgend: Pick::Random,
+            initalign: Pick::Random,
+            ..Default::default()
+        };
+        let pet = nethacked_data::PetType::Any;
+        let locale = nethacked_types::Locale::En;
+        let chooser = nethacked_agent::Chooser::new(7, "T", pet, picks, locale);
+        let keys = chooser.into_session(Ruleset::vanilla(), RulesetRef::vanilla());
+        let keys = serde_json::to_value(keys.unwrap().unwrap().world()).unwrap();
+        let api = WasmGameSession::new_with_character(7, "random", "random", "T").unwrap();
+        assert!(serde_json::to_value(api.session.world()).unwrap() == keys);
+        let packed = WasmGameSession::new_with_pack(7, "random", "random", "T", &p).unwrap();
+        let (api, packed) = (api.get_observation_json(), packed.get_observation_json());
+        assert_eq!(api, packed);
     }
 }
