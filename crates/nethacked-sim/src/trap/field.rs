@@ -27,8 +27,8 @@ const CARRIED_MAGM: [&str; 3] = [
 ];
 
 impl SimulationWorld {
-    /// C `defends_when_carried(AD_MAGM, otmp)`.
-    // C: artifact.c defends_when_carried
+    /// `defends_when_carried(AD_MAGM, otmp)` of C.
+    // C: part of `defends_when_carried` (artifact.c)
     fn carried_defends_magm(&self, obj: ItemId) -> bool {
         let art = self.get_artifact(obj);
         art.is_some_and(|a| CARRIED_MAGM.contains(&self.ruleset.artifacts[a].id.as_str()))

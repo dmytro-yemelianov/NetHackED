@@ -28,9 +28,9 @@ impl SimulationWorld {
                 .is_some_and(|a| self.ruleset.artifacts[a].id == "ART_SUNSWORD")
     }
 
-    /// The branch of C `begin_burn(obj, FALSE)` for an artifact light: no
+    /// The branch of `begin_burn(obj, FALSE)` of C for an artifact light: no
     /// timer, it only shines.
-    // C: part of begin_burn (timeout.c)
+    // C: part of `begin_burn` (timeout.c)
     pub(crate) fn begin_artifact_light(&mut self, obj: ItemId) {
         self.arena.items[obj].obj.lamplit = true;
         // not modelled: new_light_source, the monsters' lights (vision, M7)

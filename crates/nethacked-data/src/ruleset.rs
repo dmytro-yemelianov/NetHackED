@@ -179,9 +179,8 @@ impl ItemDef {
         self.material() == Material::Flesh && self.id != Some(ItemKindId::EGG)
     }
 
-    /// Whether `begin_burn` (timeout.c) can light this kind: the lamps, the candles, the candelabrum,
-    /// and a potion of oil.
-    // C: timeout.c begin_burn
+    /// Whether `begin_burn` (timeout.c) can light this kind: lamps, candles, the candelabrum, oil.
+    // C: part of `begin_burn` (timeout.c)
     pub fn is_light_source(&self) -> bool {
         use ItemKindId as K;
         matches!(
@@ -201,7 +200,8 @@ impl ItemDef {
     /// The radius `begin_burn` gives a lit object: 3, a potion of oil 1, candles and the candelabrum
     /// `candle_light_range`. `quan` is the stack, `spe` the candelabrum's candles. 0 for a kind that
     /// does not burn.
-    // C: timeout.c begin_burn, light.c candle_light_range
+    // C: part of `begin_burn` (timeout.c)
+    // C: light.c candle_light_range
     pub fn light_radius(&self, quan: u32, spe: i8) -> u32 {
         use ItemKindId as K;
         match self.id {

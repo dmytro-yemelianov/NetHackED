@@ -37,7 +37,7 @@ pub const ARTIFACT_ROWS: &[ArtifactRow] = &[
 ];
 
 /// The properties an artifact confers in its slot by `defn` and `spfx`
-/// (C: artifact.c set_artifact_intrinsic of a mask other than `W_ART`).
+/// (C: part of `set_artifact_intrinsic` (artifact.c), a mask other than `W_ART`).
 pub const ARTIFACT_WORN_PROPS: &[(&str, &[Prop])] = &[
     ("ART_EXCALIBUR", &[Prop::DrainRes, Prop::Searching]),
     ("ART_STORMBRINGER", &[Prop::DrainRes]),

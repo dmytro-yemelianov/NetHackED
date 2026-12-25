@@ -360,7 +360,7 @@ impl SimulationWorld {
     }
 
     /// C `Half_physical_damage`. `EHalf_physical_damage`'s `W_ART` bit is
-    /// read from the carried artifacts (C `set_artifact_intrinsic`) until
+    /// read from the carried artifacts (`set_artifact_intrinsic` of C) until
     /// artifacts keep it (M7).
     // C: youprop.h Half_physical_damage
     pub fn half_physical_damage(&self) -> bool {

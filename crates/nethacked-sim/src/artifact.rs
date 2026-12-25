@@ -48,7 +48,7 @@ impl SimulationWorld {
         // activate warning if you've just named your weapon "Sting"
         if self.uwep() == Some(obj) {
             let mut worn = self.worn_parts();
-            worn.set_artifact_intrinsic(obj, true, WornMask::W_WEP);
+            worn.wear_artifact_props(obj, true, WornMask::W_WEP);
         }
         // if obj is owned by a shop, increase your bill
         if self.arena.items[obj].obj.unpaid {

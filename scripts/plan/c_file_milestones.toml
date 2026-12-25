@@ -196,6 +196,13 @@
 "do_name.c monverbself" = "M5c"
 "end.c panic" = "ui"
 "end.c NH_abort" = "ui"
+# the engine derives its lights from the lit objects at each look and keeps its own timer queue (object_timers/)
+"light.c delete_ls" = "ui"
+"light.c discard_flashes" = "ui"
+"light.c new_light_core" = "ui"
+"light.c new_light_source" = "ui"
+"timeout.c insert_timer" = "ui"
+"timeout.c start_timer" = "ui"
 "mkobj.c obj_extract_self" = "ui"
 "mkobj.c remove_object" = "ui"
 "mkobj.c extract_nexthere" = "ui"

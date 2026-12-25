@@ -284,8 +284,8 @@ impl SimulationWorld {
         }
     }
 
-    /// C `begin_burn(otmp, FALSE)`: a lamp without oil stays dark.
-    // C: part of begin_burn (timeout.c)
+    /// `begin_burn(otmp, FALSE)` of C: a lamp without oil stays dark.
+    // C: part of `begin_burn` (timeout.c)
     fn light_object(&mut self, otmp: ItemId) {
         if self.artifact_light(otmp) {
             return self.begin_artifact_light(otmp);

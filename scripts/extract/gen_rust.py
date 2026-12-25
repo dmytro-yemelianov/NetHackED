@@ -332,7 +332,7 @@ def render_artifacts(arts):
         role = "Some(" + rs(a["role"]) + ")" if a.get("role") else "None"
         rows.append(f"    ({rs('ART_' + a['id'])}, ItemKindId::ART_{a['id']}, ItemKindId::{a['base']}, {str('nogen' in a['spfx']).lower()}, {a['gen_spe']}, {a['gift_value']}, {role}, {str(a['id'] == 'GRIMTOOTH').lower()}),\n")
     worn = ("\n/// The properties an artifact confers in its slot by `defn` and `spfx`\n"
-            "/// (C: artifact.c set_artifact_intrinsic of a mask other than `W_ART`).\n"
+            "/// (C: part of `set_artifact_intrinsic` (artifact.c), a mask other than `W_ART`).\n"
             "pub const ARTIFACT_WORN_PROPS: &[(&str, &[Prop])] = &[\n"
             + "".join(f"    ({rs('ART_' + a['id'])}, &[{', '.join('Prop::' + x for x in props)}]),\n"
                       for a in arts if (props := artifact_worn_props(a))) + "];\n")

@@ -28,11 +28,11 @@ pub fn hates_silver(ptr: &MonsterDef) -> bool {
         || (ptr.glyph == 'i' && ptr.id != Some(M::TENGU))
 }
 
-/// The dragon part of C `defends(adtyp, obj)`: whether scales or scale mail
+/// The dragon part of `defends(adtyp, obj)` of C: whether scales or scale mail
 /// of kind `armor` protect against `adtyp`. The silver ones protect against
 /// no attack.
 // not modelled: what get_artifact's row defends against (artifact powers, M7b)
-// C: artifact.c defends
+// C: part of `defends` (artifact.c)
 fn dragon_armor_defends(adtyp: DamageType, armor: K) -> bool {
     let scales = if (K::GRAY_DRAGON_SCALE_MAIL..=K::YELLOW_DRAGON_SCALE_MAIL).contains(&armor) {
         // convert mail to scales

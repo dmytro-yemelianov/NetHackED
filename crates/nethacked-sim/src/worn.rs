@@ -271,7 +271,7 @@ impl WornParts<'_> {
             if let Some(p) = self.w_blocks(oobj, mask) {
                 clear(&mut self.props.get_mut(p).blocked, wp);
             }
-            self.set_artifact_intrinsic(oobj, false, mask);
+            self.wear_artifact_props(oobj, false, mask);
         }
         self.worn.cancel_doff(oobj, wp);
         lost
@@ -295,7 +295,7 @@ impl WornParts<'_> {
                     self.props.get_mut(p).blocked |= wp.bits();
                 }
             }
-            self.set_artifact_intrinsic(obj, true, mask);
+            self.wear_artifact_props(obj, true, mask);
         }
     }
 
@@ -319,7 +319,7 @@ impl WornParts<'_> {
                 clear(&mut self.props.get_mut(p).extrinsic, wp);
                 lost.push(p); // the caller's monstunseesu_prop(p)
             }
-            self.set_artifact_intrinsic(obj, false, wp);
+            self.wear_artifact_props(obj, false, wp);
             if let Some(p) = self.w_blocks(obj, wp) {
                 clear(&mut self.props.get_mut(p).blocked, wp);
             }
