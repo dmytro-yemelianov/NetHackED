@@ -76,7 +76,9 @@ export function runTerrainFlows(t, lang) {
   });
 
   test(tag('M-s sits on the throne underfoot (C sit.c dosit)'), () => {
-    hero(at('throne'));
+    // the electric chair is rnd(30) without the resistance: the roll may kill
+    // her, and a dead hero has no line to read (C sit.c throne_sit_effect)
+    hero({ intrinsics: [{ prop: 'ShockResistance' }], ...at('throne') });
     keys(meta('s'));
     through();
     const lines = [state.message, ...state.messages].join(' ');

@@ -68,19 +68,35 @@ export function runLevelFlows(t, lang) {
 
   test(tag('each new tile is drawn with C\'s symbol and colour'), async () => {
     const { draw } = await import('./draw.js');
+    const shown = ([ch, color]) => state.screen.flat().some((c) => c[0] === ch && c[2] === color && c[1] === 'Terrain');
     for (const [level, cells] of TILES) {
-      goto(level);
-      state.messages = [];
-      draw();
+      // where she arrives, and so what she sees, is the game's roll: a game
+      // that shows every tile of the level is looked for
+      for (let skip = 0n; skip < 8n; skip++) {
+        hero({ goto: level, items: [{ name: 'Amulet of Yendor' }] }, 'valkyrie', { skip });
+        state.messages = [];
+        draw();
+        if (cells.every(shown)) break;
+      }
       const rows = globalThis.fakeTerm.innerHTML.split('\n').slice(1, 22);
       for (const [ch, color] of cells) {
-        const cell = state.screen.flat().find((c) => c[0] === ch && c[2] === color && c[1] === 'Terrain');
-        assert.ok(cell, `${level}: the engine shows ${JSON.stringify(ch)} in colour ${color}`);
+        assert.ok(shown([ch, color]), `${level}: the engine shows ${JSON.stringify(ch)} in colour ${color}`);
         const run = new RegExp(`<span class="k${color}">[^<]*${ch === '}' ? '\\}' : ch}`);
         assert.ok(rows.some((r) => run.test(r)), `${level}: the page draws it in .k${color}`);
       }
     }
   });
+
+  // The key of a step from the hero onto bare floor, so that what she dropped
+  // shows; east first.
+  const stepAside = () => {
+    const { x, y } = JSON.parse(state.session.get_observation_json()).player_coord;
+    const grid = JSON.parse(state.session.screen_json());
+    const ways = { l: [1, 0], h: [-1, 0], j: [0, 1], k: [0, -1] };
+    const [key] = Object.entries(ways).find(([, [dx, dy]]) => grid[y + dy]?.[x + dx]?.[0] === '.') ?? [];
+    assert.ok(key, 'a free square beside her');
+    return key;
+  };
 
   // C symbols.c init_rogue_symbols, drawing.c def_r_oc_syms: on the Rogue level
   // food is ':' and armor ']', elsewhere '%' and '['.
@@ -94,7 +110,7 @@ export function runLevelFlows(t, lang) {
         const last = carried.filter((i) => i.glyph === glyph).at(-1); // the staged one
         keys('d', last.letter);
         through();
-        keys('l');
+        keys(stepAside());
         through();
       }
       draw();
