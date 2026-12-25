@@ -15,7 +15,6 @@ use rand_chacha::ChaCha8Rng;
 #[allow(dead_code)]
 #[path = "support/one_hero.rs"]
 mod one_hero;
-#[allow(dead_code)]
 #[path = "support/walk.rs"]
 mod walk;
 

@@ -214,10 +214,12 @@ const DIRS: [Direction; 8] = [
 // old writing in the arm of `ActionAst::Engrave` alone the old values pass.
 // M7a S1: seeds 2 to 4 move with `spelleffects` (spell.c), by which the bots' force bolt can fail,
 // has C's range and damage and rolls to hit. With the old `handle_cast` alone back, all pass.
+// M7a Y3: seeds 1 to 3 move with GR29-1, a wounded hero who is Stressed and cannot step or strike
+// (hack.c:2620 carrying_too_much). With the old test of `too_much_to_move` alone back, all pass.
 const EXPECTED_RUNS: [u64; 4] = [
-    15_548_301_341_412_510_822,
-    17_617_764_423_235_557_071,
-    6_934_180_607_076_834_149,
+    14_744_037_599_743_015_679,
+    3_412_419_260_361_129_505,
+    2_283_205_563_905_176_667,
     14_088_514_905_952_182_871,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
