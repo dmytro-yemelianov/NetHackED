@@ -1,0 +1,20 @@
+; s1-mount-asleep: mounting a sleeping pony wakes it
+@turns
+@magic
+@forms
+@nowizard
+@want @maybewakesteed|You mount
+@retry 30
+yn-default n
+setup
+identify
+set saddle pony
+monset pony frozen 30
+set level 14
+probe
+log on
+key #
+ext ride
+yn l
+log off
+probe

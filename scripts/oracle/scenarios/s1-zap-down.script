@@ -1,0 +1,18 @@
+; s1-zap-down: a wand zapped down reaches the steed
+@turns
+@magic
+@forms
+@nowizard
+@want (seems|Status|pony)
+@retry 10
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key z
+yn a
+yn >
+log off
+probe

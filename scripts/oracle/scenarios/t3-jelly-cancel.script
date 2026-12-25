@@ -1,0 +1,16 @@
+; t3-jelly-cancel: no target
+@turns
+@magic
+@forms
+@want cmd key a
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn 
+log off
+probe

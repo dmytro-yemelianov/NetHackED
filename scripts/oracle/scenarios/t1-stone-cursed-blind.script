@@ -1,0 +1,17 @@
+; t1-stone-cursed-blind: something shatters
+@turns
+@magic
+@forms
+@want shatter
+@retry 60
+yn-default n
+setup
+identify
+set blind 100
+probe
+log on
+key a
+yn a
+yn b
+log off
+probe

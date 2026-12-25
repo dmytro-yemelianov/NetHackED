@@ -1,0 +1,16 @@
+; t3-pie-blind: a pie in the face of a blind hero
+@turns
+@magic
+@forms
+@want immerse
+@retry 10
+yn-default n
+setup
+identify
+set blind 100
+probe
+log on
+key a
+yn a
+log off
+probe

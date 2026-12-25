@@ -1,0 +1,15 @@
+; t3-read-hawaiian: a hawaiian shirt
+@turns
+@magic
+@forms
+@want (features|design)
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+log off
+probe

@@ -1,0 +1,18 @@
+; l1-cursed-off: a cursed leash will not come off
+@turns
+@magic
+@forms
+@want would not come off
+@retry 8
+yn-default n
+setup
+identify
+monset little_dog tame 1
+set leash a little_dog
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

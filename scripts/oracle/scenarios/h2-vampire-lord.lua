@@ -1,0 +1,2 @@
+-- a vampire lord changes her shape
+--@include mgroom

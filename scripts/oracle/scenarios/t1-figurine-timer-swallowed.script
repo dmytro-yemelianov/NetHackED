@@ -1,0 +1,30 @@
+; t1-figurine-timer-swallowed: a figurine in the pack of a swallowed hero waits
+@turns
+@magic
+@forms
+@want @fig_transform
+@retry 60
+yn-default n
+setup
+identify
+set figtimer 6
+probe
+log on
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

@@ -1,0 +1,21 @@
+; h2-web-levitating: not from the air
+@turns
+@magic
+@forms
+@want ground to spin
+@retry 6
+yn-default n
+setup
+identify
+set form giant_spider
+set mh 600
+set mtimedone 900
+probe
+log on
+key P
+yn a
+yn r
+key #
+ext monster
+log off
+probe

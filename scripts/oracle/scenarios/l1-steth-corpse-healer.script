@@ -1,0 +1,17 @@
+; l1-steth-corpse-healer: a healer finds a troll mostly dead
+@turns
+@magic
+@forms
+@role Healer
+@want mostly dead
+@retry 20
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

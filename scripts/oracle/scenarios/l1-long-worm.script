@@ -1,0 +1,17 @@
+; l1-long-worm: a leash on a long worm
+@turns
+@magic
+@forms
+@want (slip the leash|fit)
+@retry 8
+yn-default n
+setup
+identify
+monset long_worm tame 1
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

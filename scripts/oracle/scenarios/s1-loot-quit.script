@@ -1,0 +1,19 @@
+; s1-loot-quit: she quits
+@turns
+@magic
+@forms
+@nowizard
+@want Do you want to remove
+@retry 10
+yn-default n
+setup
+identify
+set saddle pony
+probe
+log on
+key #
+ext loot
+yn l
+yn q
+log off
+probe

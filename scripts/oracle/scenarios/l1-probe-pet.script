@@ -1,0 +1,17 @@
+; l1-probe-pet: probing a leashed pet
+@turns
+@magic
+@forms
+@want Status of
+@retry 8
+yn-default n
+setup
+identify
+monset little_dog tame 1
+probe
+log on
+key z
+yn a
+yn l
+log off
+probe

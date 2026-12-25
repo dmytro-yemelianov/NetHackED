@@ -1,0 +1,19 @@
+; h2-gaze-helpless: a frozen target is not affected
+@turns
+@magic
+@forms
+@want (cmd ext monster)
+@retry 6
+yn-default n
+setup
+identify
+set form umber_hulk
+set mh 600
+set mtimedone 900
+monset hill_giant frozen 100
+probe
+log on
+key #
+ext monster
+log off
+probe

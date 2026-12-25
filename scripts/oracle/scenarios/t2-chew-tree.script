@@ -1,0 +1,30 @@
+; t2-chew-tree: a tree
+@turns
+@magic
+@forms
+@want chew|tree
+@retry 10
+yn-default n
+setup
+identify
+set form rock_mole
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

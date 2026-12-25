@@ -1,0 +1,19 @@
+; h2-hide-held: trapped, cannot hide
+@turns
+@magic
+@forms
+@want can't hide
+@retry 6
+yn-default n
+setup
+identify
+set form giant_mimic
+set mh 600
+set mtimedone 900
+set trapped 1 20
+probe
+log on
+key #
+ext monster
+log off
+probe

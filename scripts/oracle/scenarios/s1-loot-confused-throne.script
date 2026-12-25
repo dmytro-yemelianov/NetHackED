@@ -1,0 +1,31 @@
+; s1-loot-confused-throne: confused looting at a throne
+@turns
+@magic
+@forms
+@nowizard
+@want @reverse_loot pickup\.c:241
+@retry 40
+yn-default n
+setup
+identify
+set confused 100
+probe
+log on
+key #
+ext loot
+key #
+ext loot
+key #
+ext loot
+key #
+ext loot
+key #
+ext loot
+key #
+ext loot
+key #
+ext loot
+key #
+ext loot
+log off
+probe

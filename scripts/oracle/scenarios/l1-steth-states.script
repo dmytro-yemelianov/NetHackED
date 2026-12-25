@@ -1,0 +1,21 @@
+; l1-steth-states: listening to a hill giant
+@turns
+@magic
+@forms
+@want Status of
+@retry 8
+yn-default n
+setup
+identify
+monset hill_giant conf 1
+monset hill_giant stun 1
+monset hill_giant blind 1
+monset hill_giant can 1
+monset hill_giant flee 10
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

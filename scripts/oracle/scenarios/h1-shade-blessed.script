@@ -1,0 +1,28 @@
+; h1-shade-blessed: a blessed weapon hits a shade
+@turns
+@magic
+@forms
+@want @hmonas uhitm\.c:5521\b
+@retry 6
+yn-default n
+setup
+identify
+monset shade hp 400
+monset shade hpmax 400
+set form ettin
+set mh 600
+set mtimedone 900
+probe
+log on
+key w
+yn a
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

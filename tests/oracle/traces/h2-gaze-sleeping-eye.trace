@@ -1,0 +1,350 @@
+# scenario: h2-gaze-sleeping-eye
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/100
+# Dx: 13
+# Co: 18
+# In: 11
+# Wi: 9
+# Ch: 11
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: h2-gaze-sleeping-eye.lua
+# debug_flags: mongen=on hunger=off
+# seed: 2408686270
+# now: 1797163200
+# end-St: 18/100
+# end-Dx: 13
+# end-Co: 18
+# end-In: 11
+# end-Wi: 9
+# end-Ch: 11
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 489
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 76
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:100 99:97 100:99 146:147 147:146 148:149 149:148 159:161 160:159 161:160 166:171 167:169 168:172 169:167 170:166 171:170 172:168 173:178 174:190 175:181 177:197 178:173 179:198 180:199 181:179 182:186 183:182 184:196 185:180 186:187 187:185 188:175 189:188 190:192 191:193 192:174 193:195 194:200 195:191 196:184 197:177 198:183 199:189 200:194 201:211 202:209 203:201 204:207 205:204 206:210 207:208 208:203 209:205 210:206 211:202 297:318 298:310 299:309 300:303 301:302 302:301 303:317 304:299 305:306 306:304 307:319 308:305 309:314 310:311 311:300 312:298 313:297 314:316 315:320 316:321 317:313 318:307 319:308 320:312 321:315 323:329 324:351 325:326 326:353 327:342 328:323 329:349 330:347 332:327 333:325 334:324 336:333 337:336 338:357 339:332 340:345 341:354 342:340 343:360 344:359 345:328 346:362 347:350 348:346 349:338 350:330 351:356 352:348 353:339 354:337 355:361 356:363 357:355 358:343 359:352 360:334 361:341 362:344 363:358 366:384 367:389 368:385 369:405 370:406 371:369 372:394 374:403 375:393 376:395 377:378 378:377 379:388 380:368 381:382 382:398 383:392 384:379 385:386 386:366 387:381 388:390 389:400 390:396 391:401 392:404 393:376 394:383 395:402 396:397 397:371 398:387 400:367 401:374 402:391 403:380 404:375 405:370 406:372 410:426 411:418 412:422 413:420 414:436 415:410 416:425 417:433 418:413 419:417 420:416 421:431 422:414 423:430 424:411 425:434 426:432 427:419 428:437 429:421 430:415 431:429 432:435 433:412 434:427 435:423 436:428 437:424 446:443 457:443
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+mon 51 mnum=28 species=28 cham=-1 x=13 y=5 mux=0 muy=0 mhp=8 mhpmax=8 m_lev=1 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=118 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=53 umovement=6 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=225 umonster=342 ac=2 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=25 uy0=15 uz0=0,1 uinwater=0 ulycn=-1 mfemale=1 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=11 wis=9 dex=13 con=18 cha=11 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,83886080]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=600 mhmax=600 mtimedone=900 ulevelmax=1 macurr=[13,11,9,13,18,11] mamax=[13,11,9,13,18,11] amax=[118,11,9,13,18,11] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=51 umconf=0 pack=[]
+vitals 28 born=1 died=0 flags=0
+cmd key #
+cmd ext monster
+msg Your gaze confuses the floating eye!
+msg You are frozen by the floating eye's gaze!
+rng rn2(4)=1 @dogaze polyself.c:1741
+rng d(2,70)=74 @dogaze polyself.c:1743
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=64 @moveloop_core allmain.c:360
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=17 @moveloop_core allmain.c:360
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=58 @moveloop_core allmain.c:360
+rng rn2(31)=25 @moveloop_core allmain.c:415
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=66 @moveloop_core allmain.c:360
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=58 @moveloop_core allmain.c:360
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=33 @moveloop_core allmain.c:360
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=61 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=62 @moveloop_core allmain.c:360
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=69 @moveloop_core allmain.c:360
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=1 @moveloop_core allmain.c:360
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=9 @moveloop_core allmain.c:360
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=38 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=9 @moveloop_core allmain.c:360
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=45 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=27 @moveloop_core allmain.c:360
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=16 @moveloop_core allmain.c:360
+rng rn2(50)=1 @dochug monmove.c:737
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(25)=15 @m_lined_up mthrowu.c:1385
+rng rn2(1)=0 @m_move monmove.c:1970
+rng rn2(2)=0 @m_move monmove.c:1970
+rng rn2(3)=2 @m_move monmove.c:1970
+rng rn2(4)=2 @m_move monmove.c:1970
+rng rn2(5)=3 @m_move monmove.c:1970
+rng rn2(6)=3 @m_move monmove.c:1970
+rng rn2(7)=5 @m_move monmove.c:1970
+rng rn2(8)=2 @m_move monmove.c:1970
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=57 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=19 @moveloop_core allmain.c:360
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=14 @moveloop_core allmain.c:360
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=14 @moveloop_core allmain.c:360
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=73 @moveloop_core allmain.c:360
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=72 @moveloop_core allmain.c:360
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=21 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=62 @moveloop_core allmain.c:360
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=36 @moveloop_core allmain.c:360
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=66 @moveloop_core allmain.c:360
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=9 @moveloop_core allmain.c:360
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(2)=1 @regen_pw allmain.c:615
+rng rn2(79)=59 @moveloop_core allmain.c:360
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=59 @moveloop_core allmain.c:360
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=50 @moveloop_core allmain.c:360
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=36 @moveloop_core allmain.c:360
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=65 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=60 @moveloop_core allmain.c:360
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=11 @moveloop_core allmain.c:360
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=2 @moveloop_core allmain.c:360
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=1 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=52 @moveloop_core allmain.c:360
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=18 @moveloop_core allmain.c:360
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=33 @moveloop_core allmain.c:360
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=23 @moveloop_core allmain.c:360
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=18 @moveloop_core allmain.c:360
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=12 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=59 @moveloop_core allmain.c:360
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=23 @moveloop_core allmain.c:360
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=73 @moveloop_core allmain.c:360
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=17 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=13 @moveloop_core allmain.c:360
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=52 @moveloop_core allmain.c:360
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=3 @moveloop_core allmain.c:360
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=16 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=55 @moveloop_core allmain.c:360
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=63 @moveloop_core allmain.c:360
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=20 @moveloop_core allmain.c:360
+rng rn2(31)=25 @moveloop_core allmain.c:415
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=41 @moveloop_core allmain.c:360
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=76 @moveloop_core allmain.c:360
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=33 @moveloop_core allmain.c:360
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(2)=0 @regen_pw allmain.c:615
+rng rn2(79)=51 @moveloop_core allmain.c:360
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=30 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=66 @moveloop_core allmain.c:360
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=52 @moveloop_core allmain.c:360
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=31 @moveloop_core allmain.c:360
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=73 @moveloop_core allmain.c:360
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=76 @moveloop_core allmain.c:360
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=53 @moveloop_core allmain.c:360
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=66 @moveloop_core allmain.c:360
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=54 @moveloop_core allmain.c:360
+rng rn2(50)=1 @dochug monmove.c:737
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rn2(25)=9 @m_lined_up mthrowu.c:1385
+rng rn2(1)=0 @m_move monmove.c:1970
+rng rn2(2)=0 @m_move monmove.c:1970
+rng rn2(3)=1 @m_move monmove.c:1970
+rng rn2(4)=0 @m_move monmove.c:1970
+rng rn2(5)=0 @m_move monmove.c:1970
+rng rn2(6)=0 @m_move monmove.c:1970
+rng rn2(7)=5 @m_move monmove.c:1970
+rng rn2(8)=7 @m_move monmove.c:1970
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=36 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=71 @moveloop_core allmain.c:360
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=5 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=47 @moveloop_core allmain.c:360
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=66 @moveloop_core allmain.c:360
+rng rn2(50)=1 @dochug monmove.c:737
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(25)=20 @m_lined_up mthrowu.c:1385
+rng rn2(1)=0 @m_move monmove.c:1970
+rng rn2(2)=0 @m_move monmove.c:1970
+rng rn2(3)=1 @m_move monmove.c:1970
+rng rn2(4)=0 @m_move monmove.c:1970
+rng rn2(5)=1 @m_move monmove.c:1970
+rng rn2(6)=5 @m_move monmove.c:1970
+rng rn2(7)=2 @m_move monmove.c:1970
+rng rn2(8)=3 @m_move monmove.c:1970
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=64 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=49 @moveloop_core allmain.c:360
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=71 @moveloop_core allmain.c:360
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=75 @moveloop_core allmain.c:360
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=33 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=2 @moveloop_core allmain.c:360
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=54 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=38 @moveloop_core allmain.c:360
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=42 @moveloop_core allmain.c:360
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=10 @moveloop_core allmain.c:360
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=60 @moveloop_core allmain.c:360
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=69 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=5 @moveloop_core allmain.c:360
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=76 @moveloop_core allmain.c:360
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=50 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=76 @moveloop_core allmain.c:360
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=31 @moveloop_core allmain.c:360
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(2)=0 @regen_pw allmain.c:615
+rng rn2(79)=43 @moveloop_core allmain.c:360
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=18 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=13 @moveloop_core allmain.c:360
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=46 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=34 @moveloop_core allmain.c:360
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=44 @moveloop_core allmain.c:360
+msg You can move again.
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=35 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=22 @moveloop_core allmain.c:360
+mon 51 y=3 mux=10 muy=5 mtrack=[[13,4],[12,5],[13,5],[0,0]] mconf=1
+hero moves=76 umovement=12 uen=489 track={"cnt":75,"pnt":75,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=825

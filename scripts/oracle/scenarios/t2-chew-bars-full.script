@@ -1,0 +1,25 @@
+; t2-chew-bars-full: too full to eat the bars
+@turns
+@magic
+@forms
+@want too full
+@retry 10
+yn-default n
+setup
+identify
+set form rust_monster
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key l
+log off
+probe

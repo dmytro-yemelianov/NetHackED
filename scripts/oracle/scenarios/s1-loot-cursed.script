@@ -1,0 +1,19 @@
+; s1-loot-cursed: a cursed saddle stays
+@turns
+@magic
+@forms
+@nowizard
+@want can't|cursed
+@retry 6
+yn-default n
+setup
+identify
+set saddle pony 1
+probe
+log on
+key #
+ext loot
+yn l
+yn y
+log off
+probe

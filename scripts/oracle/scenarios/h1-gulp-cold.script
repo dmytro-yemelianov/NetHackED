@@ -1,0 +1,24 @@
+; h1-gulp-cold: a ice vortex engulfs a jackal
+@turns
+@magic
+@forms
+@want @gulpum uhitm\.c:5153\b
+@retry 25
+yn-default n
+setup
+identify
+monset jackal hp 300
+monset jackal hpmax 300
+set form ice_vortex
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

@@ -1,0 +1,19 @@
+; h2-breathe-tired: too little energy to breathe
+@turns
+@magic
+@forms
+@want enough energy
+@retry 6
+yn-default n
+setup
+identify
+set form red_dragon
+set mh 600
+set mtimedone 900
+run h2-uen5
+probe
+log on
+key #
+ext monster
+log off
+probe

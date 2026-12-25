@@ -1,0 +1,16 @@
+; t3-book-blind: flipping blind
+@turns
+@magic
+@forms
+@want pages feel
+@retry 10
+yn-default n
+setup
+identify
+set blind 100
+probe
+log on
+key a
+yn a
+log off
+probe

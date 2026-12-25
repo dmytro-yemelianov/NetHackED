@@ -1,0 +1,17 @@
+; l1-steth-asleep: listening to a hill giant
+@turns
+@magic
+@forms
+@want Status of
+@retry 8
+yn-default n
+setup
+identify
+monset hill_giant asleep 1
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

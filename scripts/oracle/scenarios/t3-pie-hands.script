@@ -1,0 +1,15 @@
+; t3-pie-hands: no hands
+@turns
+@magic
+@forms
+@want able to use
+@retry 10
+yn-default n
+setup
+identify
+set form jackal
+probe
+log on
+key a
+log off
+probe

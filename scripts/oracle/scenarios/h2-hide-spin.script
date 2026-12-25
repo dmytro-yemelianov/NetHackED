@@ -1,0 +1,19 @@
+; h2-hide-spin: a cave spider chooses to hide
+@turns
+@magic
+@forms
+@want Hide \[h\]
+@retry 6
+yn-default n
+setup
+identify
+set form cave_spider
+set mh 600
+set mtimedone 900
+probe
+log on
+key #
+ext monster
+yn h
+log off
+probe

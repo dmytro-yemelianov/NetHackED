@@ -1,0 +1,34 @@
+; h2-web-engulfed-air: web fluid inside a vortex
+@turns
+@magic
+@forms
+@want release web fluid
+@retry 40
+yn-default n
+setup
+identify
+set form giant_spider
+set mh 600
+set mtimedone 900
+probe
+log on
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key #
+ext monster
+log off
+probe

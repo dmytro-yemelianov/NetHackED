@@ -1,0 +1,17 @@
+; s1-rock: falling rock
+@turns
+@magic
+@forms
+@nowizard
+@want rock
+@retry 10
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key l
+key l
+log off
+probe

@@ -1,0 +1,26 @@
+; s1-mount-rusty: rusty armor is too stiff
+@turns
+@magic
+@forms
+@nowizard
+@want too stiff
+@retry 10
+yn-default n
+setup
+identify
+set saddle pony
+probe
+log on
+key W
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key #
+ext ride
+yn l
+log off
+probe

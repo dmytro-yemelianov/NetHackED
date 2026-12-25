@@ -1,0 +1,24 @@
+; l1-pull-pony: pulling a pony along: its noise
+@turns
+@magic
+@forms
+@want pull on the leash
+@retry 30
+yn-default n
+setup
+identify
+monset pony tame 1
+set leash a pony
+monset pony frozen 100
+probe
+log on
+key h
+key h
+key h
+key h
+key h
+key h
+key h
+key h
+log off
+probe

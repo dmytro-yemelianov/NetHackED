@@ -1,0 +1,16 @@
+; l1-stairs-near: down the stairs with her pet beside her
+@turns
+@magic
+@forms
+@want cmd key >
+@retry 8
+yn-default n
+setup
+identify
+monset little_dog tame 1
+set leash a little_dog
+probe
+log on
+key >
+log off
+probe

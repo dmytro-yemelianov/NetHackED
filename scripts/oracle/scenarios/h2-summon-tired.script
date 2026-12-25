@@ -1,0 +1,19 @@
+; h2-summon-tired: too little energy to call
+@turns
+@magic
+@forms
+@want lack the energy
+@retry 6
+yn-default n
+setup
+identify
+set form werejackal
+set mh 600
+set mtimedone 900
+run h2-uen5
+probe
+log on
+key #
+ext monster
+log off
+probe

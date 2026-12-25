@@ -1,0 +1,3 @@
+-- many pets
+--@include mgroom
+des.monster({ id = "jackal", x = 20, y = 5, peaceful = 1, inventory = function() end });des.monster({ id = "jackal", x = 21, y = 5, peaceful = 1, inventory = function() end });des.monster({ id = "jackal", x = 22, y = 5, peaceful = 1, inventory = function() end });des.monster({ id = "jackal", x = 23, y = 5, peaceful = 1, inventory = function() end });des.monster({ id = "jackal", x = 24, y = 5, peaceful = 1, inventory = function() end });des.monster({ id = "jackal", x = 25, y = 5, peaceful = 1, inventory = function() end });des.monster({ id = "jackal", x = 26, y = 5, peaceful = 1, inventory = function() end });des.monster({ id = "jackal", x = 27, y = 5, peaceful = 1, inventory = function() end });u.giveobj(obj.new("uncursed magic whistle"));

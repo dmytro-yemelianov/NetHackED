@@ -1,0 +1,19 @@
+; h2-web-tired: a hungry spider
+@turns
+@magic
+@forms
+@want msg 
+@retry 6
+yn-default n
+setup
+identify
+set form giant_spider
+set mh 600
+set mtimedone 900
+set hunger 100
+probe
+log on
+key #
+ext monster
+log off
+probe

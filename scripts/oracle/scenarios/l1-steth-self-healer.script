@@ -1,0 +1,17 @@
+; l1-steth-self-healer: listening to herself
+@turns
+@magic
+@forms
+@role Healer
+@want Status of
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn .
+log off
+probe

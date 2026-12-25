@@ -1,0 +1,25 @@
+; t3-plenty-potion: a potion spills out
+@turns
+@magic
+@forms
+@want (potion|booze).*spill
+@retry 30
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+key a
+yn a
+key a
+yn a
+key a
+yn a
+key a
+yn a
+key a
+yn a
+log off
+probe

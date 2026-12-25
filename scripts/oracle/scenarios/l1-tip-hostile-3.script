@@ -1,0 +1,19 @@
+; l1-tip-hostile-3: a hostile one answers rudely
+@turns
+@magic
+@forms
+@want at you\.\.\.
+@retry 7
+yn-default n
+setup
+identify
+probe
+log on
+key W
+yn a
+key #
+ext tip
+yn a
+yn l
+log off
+probe

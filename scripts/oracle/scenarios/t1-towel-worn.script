@@ -1,0 +1,17 @@
+; t1-towel-worn: she wears it already
+@turns
+@magic
+@forms
+@want while you're wearing
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key P
+yn a
+key a
+yn a
+log off
+probe

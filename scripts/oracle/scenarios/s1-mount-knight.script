@@ -1,0 +1,19 @@
+; s1-mount-knight: a knight mounts
+@turns
+@magic
+@forms
+@role Knight
+@nowizard
+@want You mount
+@retry 10
+yn-default n
+setup
+identify
+set saddle pony
+probe
+log on
+key #
+ext ride
+yn l
+log off
+probe

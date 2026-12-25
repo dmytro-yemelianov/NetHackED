@@ -1,0 +1,17 @@
+; t1-stone-hallu: fractals
+@turns
+@magic
+@forms
+@want Fractals
+@retry 10
+yn-default n
+setup
+identify
+set hallu 100
+probe
+log on
+key a
+yn a
+yn b
+log off
+probe

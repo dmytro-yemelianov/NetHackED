@@ -1,0 +1,126 @@
+; s1-walk-long: a hundred turns in the saddle exercise her skill
+@turns
+@magic
+@forms
+@nowizard
+@want @mcalcmove
+@retry 2
+yn-default n
+setup
+identify
+set ride pony
+set skill riding 1
+probe
+log on
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+key j
+key k
+log off
+probe

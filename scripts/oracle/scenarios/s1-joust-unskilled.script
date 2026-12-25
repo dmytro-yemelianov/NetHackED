@@ -1,0 +1,46 @@
+; s1-joust-unskilled: a lance without skill
+@turns
+@magic
+@forms
+@nowizard
+@want @joust uhitm\.c:2122
+@retry 20
+yn-default n
+setup
+identify
+set ride pony
+monset hill_giant hp 900
+probe
+log on
+key w
+yn a
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+log off
+probe

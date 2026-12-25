@@ -1,0 +1,26 @@
+; h1-plys-bite: the attacks of a giant ant
+@turns
+@magic
+@forms
+@want @damageum uhitm\.c:4842\b
+@retry 6
+yn-default n
+setup
+identify
+monset hill_giant hp 400
+monset hill_giant hpmax 400
+set form giant_ant
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

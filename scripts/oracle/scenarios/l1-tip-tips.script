@@ -1,0 +1,19 @@
+; l1-tip-tips: a peaceful tips his helm in turn
+@turns
+@magic
+@forms
+@want in response
+@retry 20
+yn-default n
+setup
+identify
+probe
+log on
+key W
+yn a
+key #
+ext tip
+yn a
+yn l
+log off
+probe

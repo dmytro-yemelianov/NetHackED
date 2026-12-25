@@ -1,0 +1,26 @@
+; h1-slime: the attacks of a green slime
+@turns
+@magic
+@forms
+@want @damageum uhitm\.c:4842\b
+@retry 6
+yn-default n
+setup
+identify
+monset hill_giant hp 400
+monset hill_giant hpmax 400
+set form green_slime
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

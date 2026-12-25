@@ -1,0 +1,32 @@
+; h1-stagger-big: a martial blow against a hill giant
+@turns
+@magic
+@forms
+@role Monk
+@want @hmon_hitmon_stagger uhitm\.c:1576\b
+@retry 30
+yn-default n
+setup
+identify
+monset hill_giant hp 500
+monset hill_giant hpmax 500
+set skill martial_arts 6
+set str 18
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

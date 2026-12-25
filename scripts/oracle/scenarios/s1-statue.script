@@ -1,0 +1,17 @@
+; s1-statue: a statue trap
+@turns
+@magic
+@forms
+@nowizard
+@want statue|comes to life
+@retry 10
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key l
+key l
+log off
+probe

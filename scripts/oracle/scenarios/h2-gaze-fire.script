@@ -1,0 +1,18 @@
+; h2-gaze-fire: a fiery gaze at three giants
+@turns
+@magic
+@forms
+@want @dogaze polyself\.c:1715\b
+@retry 20
+yn-default n
+setup
+identify
+set form pyrolisk
+set mh 600
+set mtimedone 900
+probe
+log on
+key #
+ext monster
+log off
+probe

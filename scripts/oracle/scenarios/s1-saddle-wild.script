@@ -1,0 +1,17 @@
+; s1-saddle-wild: a wild horse is hard to saddle
+@turns
+@magic
+@forms
+@nowizard
+@want @use_saddle steed\.c:129
+@retry 6
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

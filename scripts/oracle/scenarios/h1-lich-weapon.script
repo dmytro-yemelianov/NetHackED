@@ -1,0 +1,28 @@
+; h1-lich-weapon: a lich with a weapon
+@turns
+@magic
+@forms
+@want @hmonas uhitm\.c:5521\b
+@retry 6
+yn-default n
+setup
+identify
+monset hill_giant hp 400
+monset hill_giant hpmax 400
+set form lich
+set mh 600
+set mtimedone 900
+probe
+log on
+key w
+yn a
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

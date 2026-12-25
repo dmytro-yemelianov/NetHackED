@@ -1,0 +1,2 @@
+-- a piercer hides on the ceiling
+--@include mgroom

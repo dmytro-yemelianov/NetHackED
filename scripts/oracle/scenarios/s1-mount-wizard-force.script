@@ -1,0 +1,18 @@
+; s1-mount-wizard-force: the wizard forces the mount
+@turns
+@magic
+@forms
+@want Force the mount
+@retry 10
+yn-default n
+setup
+identify
+set saddle pony
+probe
+log on
+key #
+ext ride
+yn l
+yn y
+log off
+probe

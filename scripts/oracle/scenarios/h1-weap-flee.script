@@ -1,0 +1,33 @@
+; h1-weap-flee: a wounded target flees from the weapon
+@turns
+@magic
+@forms
+@want @known_hitum uhitm\.c:625\b
+@retry 30
+yn-default n
+setup
+identify
+monset hill_giant hp 600
+monset hill_giant hpmax 600
+set form ettin
+set mh 600
+set mtimedone 900
+monset hill_giant hp 90
+probe
+log on
+key w
+yn a
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

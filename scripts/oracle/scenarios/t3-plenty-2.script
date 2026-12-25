@@ -1,0 +1,15 @@
+; t3-plenty-2: a horn of plenty spills
+@turns
+@magic
+@forms
+@want spills? out
+@retry 6
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

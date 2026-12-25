@@ -1,0 +1,19 @@
+; h2-breathe-silver: the silver dragon breathes at a giant
+@turns
+@magic
+@forms
+@want @dobuzz zap\.c
+@retry 6
+yn-default n
+setup
+identify
+set form silver_dragon
+set mh 600
+set mtimedone 900
+probe
+log on
+key #
+ext monster
+yn l
+log off
+probe

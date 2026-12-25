@@ -1,0 +1,17 @@
+; t1-figurine-blind: blind, she feels it
+@turns
+@magic
+@forms
+@want transforms
+@retry 10
+yn-default n
+setup
+identify
+set blind 100
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

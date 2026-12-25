@@ -1,0 +1,31 @@
+; t1-towel-blast: a worn towel against a breath
+@turns
+@magic
+@forms
+@want (blast|fire|flame)
+@retry 40
+yn-default n
+setup
+identify
+probe
+log on
+key P
+yn a
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

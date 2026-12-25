@@ -1,0 +1,16 @@
+; t3-horn-stunned: a horn applied while stunned
+@turns
+@magic
+@forms
+@want @use_unicorn_horn
+@retry 20
+yn-default n
+setup
+identify
+set stunned 100
+probe
+log on
+key a
+yn a
+log off
+probe

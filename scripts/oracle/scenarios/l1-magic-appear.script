@@ -1,0 +1,17 @@
+; l1-magic-appear: pets appear from behind a wall
+@turns
+@magic
+@forms
+@want appear
+@retry 8
+yn-default n
+setup
+identify
+monset little_dog tame 1
+monset kitten tame 1
+probe
+log on
+key a
+yn a
+log off
+probe

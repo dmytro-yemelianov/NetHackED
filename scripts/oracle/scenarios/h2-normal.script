@@ -1,0 +1,15 @@
+; h2-normal: no power in her own form
+@turns
+@magic
+@forms
+@want You don't have a special ability
+@retry 6
+yn-default n
+setup
+identify
+probe
+log on
+key #
+ext monster
+log off
+probe

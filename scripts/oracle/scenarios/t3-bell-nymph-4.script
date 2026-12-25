@@ -1,0 +1,16 @@
+; t3-bell-nymph-4: the nymph and her welcome
+@turns
+@magic
+@forms
+@want You summon
+@retry 160
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+key .
+log off
+probe

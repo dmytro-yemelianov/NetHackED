@@ -1,0 +1,218 @@
+# scenario: h2-gremlin-pool
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 16
+# Dx: 13
+# Co: 18
+# In: 10
+# Wi: 9
+# Ch: 9
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: h2-gremlin-pool.lua
+# debug_flags: mongen=on hunger=off
+# seed: 490914141
+# now: 1797163200
+# end-St: 16
+# end-Dx: 13
+# end-Co: 18
+# end-In: 10
+# end-Wi: 9
+# end-Ch: 9
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 2
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:99 99:97 146:147 147:149 149:146 159:161 161:159 166:167 167:166 168:172 169:168 170:171 171:170 172:169 173:184 174:195 175:177 176:192 177:188 178:176 179:180 180:179 181:186 182:193 184:181 185:197 186:196 187:191 188:187 189:185 190:199 191:200 192:173 193:175 195:182 196:178 197:190 198:189 199:174 200:198 201:206 202:204 203:209 204:211 205:207 206:205 207:208 208:210 209:202 210:201 211:203 297:314 298:302 299:312 300:318 301:297 302:315 303:319 304:310 305:308 306:299 307:298 308:317 309:305 310:311 311:316 312:306 313:309 314:300 315:301 316:320 317:307 318:321 319:313 320:304 321:303 323:342 324:362 325:351 326:345 327:355 328:334 329:324 330:337 331:350 332:333 333:352 334:349 335:326 336:335 337:338 338:327 339:331 340:329 341:354 342:328 343:330 344:358 345:343 346:353 347:361 348:359 349:332 350:340 351:323 352:357 353:336 354:344 355:347 356:339 357:363 358:346 359:341 360:356 361:325 362:360 363:348 366:375 367:372 368:402 369:395 370:373 371:385 372:392 373:386 374:381 375:388 376:397 377:391 378:398 379:405 380:370 381:377 382:387 383:393 384:382 385:396 386:389 387:384 388:379 389:368 390:404 391:403 392:366 393:369 394:399 395:378 396:376 397:371 398:401 399:380 400:406 401:367 402:374 403:383 404:394 405:390 406:400 410:429 411:412 412:431 413:427 414:435 415:417 416:418 417:413 418:433 419:424 420:423 421:414 422:437 423:426 424:425 425:415 426:416 427:411 428:436 429:422 430:428 431:420 432:410 433:432 434:421 435:430 436:419 437:434 446:443 448:443 457:443
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{9}2H2P{67}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=16 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=64 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=40 umonster=342 ac=2 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=67 uy0=4 uz0=0,1 uinwater=0 ulycn=-1 mfemale=1 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=10 wis=9 dex=13 con=18 cha=9 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,83886080],[6,0,0,268435456],[51,0,0,268435456]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=600 mhmax=600 mtimedone=900 ulevelmax=1 macurr=[16,10,9,13,18,9] mamax=[16,10,9,13,18,9] amax=[18,10,9,13,18,9] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=51 umconf=0 pack=[]
+cmd key m
+cmd key l
+msg You fall into the moat.
+rng rn2(3)=2 @drown trap.c:5091
+rng rn2(8)=5 @collect_coords teleport.c:700
+rng rn2(7)=0 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(16)=13 @collect_coords teleport.c:700
+rng rn2(15)=12 @collect_coords teleport.c:700
+rng rn2(14)=13 @collect_coords teleport.c:700
+rng rn2(13)=11 @collect_coords teleport.c:700
+rng rn2(12)=5 @collect_coords teleport.c:700
+rng rn2(11)=1 @collect_coords teleport.c:700
+rng rn2(10)=0 @collect_coords teleport.c:700
+rng rn2(9)=8 @collect_coords teleport.c:700
+rng rn2(8)=1 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=3 @collect_coords teleport.c:700
+rng rn2(4)=2 @collect_coords teleport.c:700
+rng rn2(3)=1 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rn2(24)=7 @collect_coords teleport.c:700
+rng rn2(23)=9 @collect_coords teleport.c:700
+rng rn2(22)=1 @collect_coords teleport.c:700
+rng rn2(21)=6 @collect_coords teleport.c:700
+rng rn2(20)=3 @collect_coords teleport.c:700
+rng rn2(19)=5 @collect_coords teleport.c:700
+rng rn2(18)=13 @collect_coords teleport.c:700
+rng rn2(17)=5 @collect_coords teleport.c:700
+rng rn2(16)=3 @collect_coords teleport.c:700
+rng rn2(15)=9 @collect_coords teleport.c:700
+rng rn2(14)=1 @collect_coords teleport.c:700
+rng rn2(13)=10 @collect_coords teleport.c:700
+rng rn2(12)=10 @collect_coords teleport.c:700
+rng rn2(11)=1 @collect_coords teleport.c:700
+rng rn2(10)=0 @collect_coords teleport.c:700
+rng rn2(9)=2 @collect_coords teleport.c:700
+rng rn2(8)=2 @collect_coords teleport.c:700
+rng rn2(7)=2 @collect_coords teleport.c:700
+rng rn2(6)=3 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rnd(2)=2 @next_ident mkobj.c:521
+rng d(4,8)=21 @newmonhp makemon.c:1042
+rng rn2(2)=1 @makemon makemon.c:1279
+msg You multiply!
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(79)=30 @moveloop_core allmain.c:360
+mon 64 mnum=40 species=40 cham=-1 x=10 y=6 mux=11 muy=5 mhp=300 mhpmax=300 m_lev=5 movement=12 mtame=5 mpeaceful=1 malign=9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mcloned=1 meverseen=1 mgivenname="wizard" mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":9,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+hero x=11 moves=2 ident=66 ux0=10 uy0=5 uinwater=1 track={"cnt":1,"pnt":1,"sq":[[11,5]]} mh=300 mhmax=300 mtimedone=899
+vitals 40 born=1 died=0 flags=0
+cmd key #
+cmd ext monster
+rng rn2(8)=2 @collect_coords teleport.c:700
+rng rn2(7)=3 @collect_coords teleport.c:700
+rng rn2(6)=4 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=1 @collect_coords teleport.c:700
+rng rn2(3)=2 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(16)=11 @collect_coords teleport.c:700
+rng rn2(15)=14 @collect_coords teleport.c:700
+rng rn2(14)=8 @collect_coords teleport.c:700
+rng rn2(13)=8 @collect_coords teleport.c:700
+rng rn2(12)=3 @collect_coords teleport.c:700
+rng rn2(11)=0 @collect_coords teleport.c:700
+rng rn2(10)=3 @collect_coords teleport.c:700
+rng rn2(9)=2 @collect_coords teleport.c:700
+rng rn2(8)=2 @collect_coords teleport.c:700
+rng rn2(7)=0 @collect_coords teleport.c:700
+rng rn2(6)=0 @collect_coords teleport.c:700
+rng rn2(5)=2 @collect_coords teleport.c:700
+rng rn2(4)=0 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=1 @collect_coords teleport.c:700
+rng rn2(24)=8 @collect_coords teleport.c:700
+rng rn2(23)=11 @collect_coords teleport.c:700
+rng rn2(22)=16 @collect_coords teleport.c:700
+rng rn2(21)=2 @collect_coords teleport.c:700
+rng rn2(20)=4 @collect_coords teleport.c:700
+rng rn2(19)=9 @collect_coords teleport.c:700
+rng rn2(18)=1 @collect_coords teleport.c:700
+rng rn2(17)=4 @collect_coords teleport.c:700
+rng rn2(16)=14 @collect_coords teleport.c:700
+rng rn2(15)=0 @collect_coords teleport.c:700
+rng rn2(14)=13 @collect_coords teleport.c:700
+rng rn2(13)=4 @collect_coords teleport.c:700
+rng rn2(12)=4 @collect_coords teleport.c:700
+rng rn2(11)=8 @collect_coords teleport.c:700
+rng rn2(10)=1 @collect_coords teleport.c:700
+rng rn2(9)=1 @collect_coords teleport.c:700
+rng rn2(8)=5 @collect_coords teleport.c:700
+rng rn2(7)=6 @collect_coords teleport.c:700
+rng rn2(6)=1 @collect_coords teleport.c:700
+rng rn2(5)=1 @collect_coords teleport.c:700
+rng rn2(4)=3 @collect_coords teleport.c:700
+rng rn2(3)=0 @collect_coords teleport.c:700
+rng rn2(2)=0 @collect_coords teleport.c:700
+rng rnd(2)=1 @next_ident mkobj.c:521
+rng d(4,8)=15 @newmonhp makemon.c:1042
+rng rn2(2)=0 @makemon makemon.c:1279
+rng rn2(3)=1 @set_apparxy monmove.c:2250
+rng rn2(3)=2 @set_apparxy monmove.c:2251
+rng rn2(3)=1 @set_apparxy monmove.c:2250
+rng rn2(3)=2 @set_apparxy monmove.c:2251
+rng rn2(3)=0 @set_apparxy monmove.c:2250
+rng rn2(3)=2 @set_apparxy monmove.c:2251
+rng rn2(3)=1 @set_apparxy monmove.c:2250
+rng rn2(3)=0 @set_apparxy monmove.c:2251
+rng rn2(3)=1 @set_apparxy monmove.c:2250
+rng rn2(3)=2 @set_apparxy monmove.c:2251
+rng rn2(3)=1 @set_apparxy monmove.c:2250
+rng rn2(3)=0 @set_apparxy monmove.c:2251
+rng rn2(3)=0 @set_apparxy monmove.c:2250
+rng rn2(3)=0 @set_apparxy monmove.c:2251
+rng rn2(3)=2 @set_apparxy monmove.c:2250
+rng rn2(3)=0 @set_apparxy monmove.c:2251
+rng rn2(3)=0 @set_apparxy monmove.c:2250
+rng rn2(3)=2 @set_apparxy monmove.c:2251
+rng rn2(3)=0 @set_apparxy monmove.c:2250
+rng rn2(3)=2 @set_apparxy monmove.c:2251
+rng rn2(3)=0 @set_apparxy monmove.c:2250
+rng rn2(3)=0 @set_apparxy monmove.c:2251
+rng rn2(3)=1 @set_apparxy monmove.c:2250
+rng rn2(3)=0 @set_apparxy monmove.c:2251
+rng rn2(3)=1 @set_apparxy monmove.c:2250
+rng rn2(3)=2 @set_apparxy monmove.c:2251
+rng rn2(3)=2 @set_apparxy monmove.c:2250
+rng rn2(3)=1 @set_apparxy monmove.c:2251
+rng rn2(3)=2 @set_apparxy monmove.c:2250
+rng rn2(3)=0 @set_apparxy monmove.c:2251
+rng rn2(3)=1 @set_apparxy monmove.c:2250
+rng rn2(3)=1 @set_apparxy monmove.c:2251
+msg You multiply!
+mon 66 mnum=40 species=40 cham=-1 x=12 y=4 mux=11 muy=5 mhp=150 mhpmax=150 m_lev=5 movement=0 mtame=5 mpeaceful=1 malign=9 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mcloned=1 mgivenname="wizard" mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":9,"whistletime":0,"hungrytime":1002,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0}
+hero ident=67 mh=150 mhmax=150
+vitals 40 born=2 died=0 flags=0

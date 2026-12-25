@@ -1,0 +1,16 @@
+; t1-grease-glib: slippery already
+@turns
+@magic
+@forms
+@want slips from your
+@retry 10
+yn-default n
+setup
+identify
+set glib 30
+probe
+log on
+key a
+yn a
+log off
+probe

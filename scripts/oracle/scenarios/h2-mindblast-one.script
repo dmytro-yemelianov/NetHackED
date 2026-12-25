@@ -1,0 +1,18 @@
+; h2-mindblast-one: a mind blast over hill giants
+@turns
+@magic
+@forms
+@want @domindblast polyself\.c:1922\b
+@retry 40
+yn-default n
+setup
+identify
+set form mind_flayer
+set mh 600
+set mtimedone 900
+probe
+log on
+key #
+ext monster
+log off
+probe

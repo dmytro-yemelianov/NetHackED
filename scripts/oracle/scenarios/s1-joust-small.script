@@ -1,0 +1,47 @@
+; s1-joust-small: a small foe
+@turns
+@magic
+@forms
+@nowizard
+@want @joust
+@retry 20
+yn-default n
+setup
+identify
+set ride pony
+monset jackal hp 900
+set skill lance 3
+probe
+log on
+key w
+yn a
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+log off
+probe

@@ -1,0 +1,16 @@
+; l1-magic-cursed-works: a cursed magic whistle that works
+@turns
+@magic
+@forms
+@want strange whistling
+@retry 20
+yn-default n
+setup
+identify
+monset little_dog tame 1
+probe
+log on
+key a
+yn a
+log off
+probe

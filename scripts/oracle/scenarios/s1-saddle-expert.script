@@ -1,0 +1,20 @@
+; s1-saddle-expert: an expert with a tame warhorse
+@turns
+@magic
+@forms
+@nowizard
+@want You put the saddle on
+@retry 10
+yn-default n
+setup
+identify
+monset warhorse tame 1
+set skill riding 4
+set level 10
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

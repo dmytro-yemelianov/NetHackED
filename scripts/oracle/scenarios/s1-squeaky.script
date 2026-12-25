@@ -1,0 +1,18 @@
+; s1-squeaky: a squeaky board under hooves
+@turns
+@magic
+@forms
+@nowizard
+@want squeak|note
+@retry 10
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key l
+key l
+key l
+log off
+probe

@@ -1,0 +1,20 @@
+; l1-tip-statue-hallu: hallucinating, a statue ignores her
+@turns
+@magic
+@forms
+@want ignoring you
+@retry 8
+yn-default n
+setup
+identify
+set hallu 100
+probe
+log on
+key W
+yn a
+key #
+ext tip
+yn a
+yn l
+log off
+probe

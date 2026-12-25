@@ -1,0 +1,15 @@
+; l1-whistle: a tin whistle wakes the sleeping
+@turns
+@magic
+@forms
+@want high whistling
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

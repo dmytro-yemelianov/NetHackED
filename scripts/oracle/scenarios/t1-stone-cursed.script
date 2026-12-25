@@ -1,0 +1,16 @@
+; t1-stone-cursed: a cursed touchstone shatters a gem
+@turns
+@magic
+@forms
+@want crack shatters
+@retry 60
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn b
+log off
+probe

@@ -1,0 +1,15 @@
+; t3-bell-opening-cursed: a cursed one raises the dead
+@turns
+@magic
+@forms
+@want (shrill|Nothing|@mkundead)
+@retry 20
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

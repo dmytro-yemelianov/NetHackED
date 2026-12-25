@@ -1,0 +1,16 @@
+; l1-probe-monster: a wand of probing tells the same line
+@turns
+@magic
+@forms
+@want Status of
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key z
+yn a
+yn l
+log off
+probe

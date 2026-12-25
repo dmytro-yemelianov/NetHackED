@@ -1,0 +1,17 @@
+; l1-steth-nofreehand: no free hand
+@turns
+@magic
+@forms
+@want no free
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key w
+yn b
+key a
+yn a
+log off
+probe

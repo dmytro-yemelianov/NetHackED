@@ -1,0 +1,18 @@
+; s1-mount-long-worm: a long worm wears no saddle
+@turns
+@magic
+@forms
+@nowizard
+@want (ride such|tail|would mind|saddled)
+@retry 10
+yn-default n
+setup
+identify
+monset long_worm tame 1
+probe
+log on
+key #
+ext ride
+yn l
+log off
+probe

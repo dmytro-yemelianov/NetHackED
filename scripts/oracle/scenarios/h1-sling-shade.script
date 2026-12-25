@@ -1,0 +1,22 @@
+; h1-sling-shade: a thrown dagger passes a shade
+@turns
+@magic
+@forms
+@want harmlessly
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key t
+yn a
+yn l
+key t
+yn a
+yn l
+key t
+yn a
+yn l
+log off
+probe

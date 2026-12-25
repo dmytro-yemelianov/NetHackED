@@ -1,0 +1,15 @@
+; t3-cannibal-human: eating her own kind
+@turns
+@magic
+@forms
+@want (cannibal|bad feeling)
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn y
+log off
+probe

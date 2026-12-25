@@ -1,0 +1,16 @@
+; s1-saddle-cockatrice: saddling a cockatrice
+@turns
+@magic
+@forms
+@nowizard
+@want You touch
+@retry 10
+yn-default n
+setup
+identify
+monset cockatrice tame 1
+probe
+log on
+key a
+yn a
+yn l

@@ -1,0 +1,14 @@
+; t1-towel-fire: a wet towel in a fire trap
+@turns
+@magic
+@forms
+@want (dries|flame|fire)
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key l
+log off
+probe

@@ -1,0 +1,31 @@
+; h1-hurtle-trap: a knockback onto a trap
+@turns
+@magic
+@forms
+@role Monk
+@want stagger
+@retry 30
+yn-default n
+setup
+identify
+monset gnome hp 500
+set skill martial_arts 6
+set str 25
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

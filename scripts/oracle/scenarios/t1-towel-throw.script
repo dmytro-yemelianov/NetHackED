@@ -1,0 +1,16 @@
+; t1-towel-throw: a thrown wet towel
+@turns
+@magic
+@forms
+@want @
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key t
+yn a
+yn l
+log off
+probe

@@ -1,0 +1,22 @@
+; h1-xorn-stone: rocks thrown at a xorn miss it
+@turns
+@magic
+@forms
+@want misses the xorn
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key t
+yn a
+yn l
+key t
+yn a
+yn l
+key t
+yn a
+yn l
+log off
+probe

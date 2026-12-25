@@ -1,0 +1,20 @@
+; t1-grease-hands-gloves: greasing her gloves
+@turns
+@magic
+@forms
+@want coat your.*glove
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key W
+yn b
+key .
+key .
+key a
+yn a
+yn -
+log off
+probe

@@ -1,0 +1,16 @@
+; t3-glass-lenses: lenses break at once
+@turns
+@magic
+@forms
+@want (shatter|crack)
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key t
+yn a
+yn l
+log off
+probe

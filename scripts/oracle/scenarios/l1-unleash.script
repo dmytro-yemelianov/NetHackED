@@ -1,0 +1,20 @@
+; l1-unleash: and comes off again
+@turns
+@magic
+@forms
+@want remove the leash
+@retry 8
+yn-default n
+setup
+identify
+monset little_dog tame 1
+probe
+log on
+key a
+yn a
+yn l
+key a
+yn a
+yn l
+log off
+probe

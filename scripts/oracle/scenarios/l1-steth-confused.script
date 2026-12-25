@@ -1,0 +1,17 @@
+; l1-steth-confused: confused, she listens the wrong way
+@turns
+@magic
+@forms
+@want @confdir
+@retry 8
+yn-default n
+setup
+identify
+set confused 40
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

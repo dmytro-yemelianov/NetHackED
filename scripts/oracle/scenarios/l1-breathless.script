@@ -1,0 +1,24 @@
+; l1-breathless: a cursed leash cannot choke the breathless
+@turns
+@magic
+@forms
+@want pull on the leash
+@retry 30
+yn-default n
+setup
+identify
+monset kobold_zombie tame 1
+set leash a kobold_zombie
+monset kobold_zombie frozen 100
+probe
+log on
+key h
+key h
+key h
+key h
+key h
+key h
+key h
+key h
+log off
+probe

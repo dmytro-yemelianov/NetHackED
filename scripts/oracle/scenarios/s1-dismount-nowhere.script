@@ -1,0 +1,17 @@
+; s1-dismount-nowhere: nowhere to stand
+@turns
+@magic
+@forms
+@nowizard
+@want anywhere for you to stand
+@retry 10
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key #
+ext ride
+log off
+probe

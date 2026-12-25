@@ -1,0 +1,17 @@
+; t1-towel-nohand: no free hand
+@turns
+@magic
+@forms
+@want no free
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key w
+yn b
+key a
+yn a
+log off
+probe

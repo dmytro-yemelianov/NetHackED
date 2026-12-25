@@ -1,0 +1,22 @@
+; h2-web-twice: a web where one is
+@turns
+@magic
+@forms
+@want make the web thicker
+@retry 6
+yn-default n
+setup
+identify
+set form giant_spider
+set mh 600
+set mtimedone 900
+probe
+log on
+key #
+ext monster
+key l
+key h
+key #
+ext monster
+log off
+probe

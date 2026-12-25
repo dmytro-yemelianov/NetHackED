@@ -1,0 +1,17 @@
+; l1-sleeping: leashing wakes a sleeping pet
+@turns
+@magic
+@forms
+@want slip the leash
+@retry 8
+yn-default n
+setup
+identify
+monset little_dog tame 1
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

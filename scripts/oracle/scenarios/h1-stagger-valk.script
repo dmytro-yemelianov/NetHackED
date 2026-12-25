@@ -1,0 +1,30 @@
+; h1-stagger-valk: a bare-handed blow
+@turns
+@magic
+@forms
+@want @hmon_hitmon_stagger uhitm\.c:1576\b
+@retry 30
+yn-default n
+setup
+identify
+monset gnome hp 500
+set skill bare_handed_combat 4
+set str 25
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

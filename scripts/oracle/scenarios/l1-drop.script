@@ -1,0 +1,17 @@
+; l1-drop: dropping a leash in use
+@turns
+@magic
+@forms
+@want (leash|cmd key d)
+@retry 8
+yn-default n
+setup
+identify
+monset little_dog tame 1
+set leash a little_dog
+probe
+log on
+key d
+yn a
+log off
+probe

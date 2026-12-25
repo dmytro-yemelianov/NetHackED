@@ -1,0 +1,16 @@
+; t1-stone-ring: a ring on a touchstone
+@turns
+@magic
+@forms
+@want streaks
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn b
+log off
+probe

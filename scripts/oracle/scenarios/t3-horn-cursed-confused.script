@@ -1,0 +1,15 @@
+; t3-horn-cursed-confused: a cursed horn: confused
+@turns
+@magic
+@forms
+@want (confused|trippy)
+@retry 60
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

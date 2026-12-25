@@ -1,0 +1,19 @@
+; l1-tip-cursed-helm: a cursed helm will not come off him
+@turns
+@magic
+@forms
+@want can't remove
+@retry 20
+yn-default n
+setup
+identify
+probe
+log on
+key W
+yn a
+key #
+ext tip
+yn a
+yn l
+log off
+probe

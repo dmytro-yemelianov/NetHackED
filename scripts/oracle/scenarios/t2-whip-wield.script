@@ -1,0 +1,17 @@
+; t2-whip-wield: applying an unwielded whip wields it first
+@turns
+@magic
+@forms
+@want You now wield
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn l
+key .
+log off
+probe

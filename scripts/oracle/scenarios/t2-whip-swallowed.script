@@ -1,0 +1,30 @@
+; t2-whip-swallowed: no room to flick inside
+@turns
+@magic
+@forms
+@want not enough room
+@retry 60
+yn-default n
+setup
+identify
+probe
+log on
+key w
+yn a
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key a
+yn a
+yn l
+log off
+probe

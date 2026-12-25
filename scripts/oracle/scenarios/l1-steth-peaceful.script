@@ -1,0 +1,17 @@
+; l1-steth-peaceful: listening to a dwarf
+@turns
+@magic
+@forms
+@want Status of
+@retry 8
+yn-default n
+setup
+identify
+monset dwarf peaceful 1
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

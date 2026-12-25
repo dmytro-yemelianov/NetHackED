@@ -1,0 +1,23 @@
+; t1-trap-bear: a bear trap set over turns
+@turns
+@magic
+@forms
+@want finish arming
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

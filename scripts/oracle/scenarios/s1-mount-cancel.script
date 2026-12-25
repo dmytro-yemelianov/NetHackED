@@ -1,0 +1,18 @@
+; s1-mount-cancel: no direction
+@turns
+@magic
+@forms
+@nowizard
+@want cmd ext ride
+@retry 10
+yn-default n
+setup
+identify
+set saddle pony
+probe
+log on
+key #
+ext ride
+yn 
+log off
+probe

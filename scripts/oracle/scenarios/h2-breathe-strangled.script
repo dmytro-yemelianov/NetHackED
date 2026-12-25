@@ -1,0 +1,20 @@
+; h2-breathe-strangled: strangled cannot breathe
+@turns
+@magic
+@forms
+@want can't breathe
+@retry 6
+yn-default n
+setup
+identify
+set form red_dragon
+set mh 600
+set mtimedone 900
+probe
+log on
+key P
+yn a
+key #
+ext monster
+log off
+probe

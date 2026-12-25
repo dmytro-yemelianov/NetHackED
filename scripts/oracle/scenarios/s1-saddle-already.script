@@ -1,0 +1,18 @@
+; s1-saddle-already: one saddle is enough
+@turns
+@magic
+@forms
+@nowizard
+@want doesn't need another
+@retry 10
+yn-default n
+setup
+identify
+set saddle pony
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

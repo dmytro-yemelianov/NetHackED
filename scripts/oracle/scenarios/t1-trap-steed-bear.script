@@ -1,0 +1,26 @@
+; t1-trap-steed-bear: from the saddle a bear trap
+@turns
+@magic
+@forms
+@nowizard
+@want aren.t very skilled
+@retry 10
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key a
+yn a
+yn y
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

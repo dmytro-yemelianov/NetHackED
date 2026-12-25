@@ -1,0 +1,19 @@
+; s1-mount-hallu: a designated driver
+@turns
+@magic
+@forms
+@nowizard
+@want designated driver
+@retry 10
+yn-default n
+setup
+identify
+set saddle pony
+set hallu 100
+probe
+log on
+key #
+ext ride
+yn l
+log off
+probe

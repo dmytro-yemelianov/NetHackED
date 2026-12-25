@@ -1,0 +1,20 @@
+; t2-grapple-gold: snagging gold
+@turns
+@magic
+@forms
+@want (snag|gold)
+@retry 40
+yn-default n
+setup
+identify
+probe
+log on
+key w
+yn a
+key a
+yn a
+key l
+key l
+key .
+log off
+probe

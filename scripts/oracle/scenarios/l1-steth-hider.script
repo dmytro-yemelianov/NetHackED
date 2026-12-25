@@ -1,0 +1,16 @@
+; l1-steth-hider: a hidden snake
+@turns
+@magic
+@forms
+@want (hidden there|Status of)
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

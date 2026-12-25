@@ -1,0 +1,31 @@
+; t1-trap-cursed-3: a cursed trap may go off
+@turns
+@magic
+@forms
+@want (KAABLAMM|bear trap closes|attempt fails)
+@retry 100
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

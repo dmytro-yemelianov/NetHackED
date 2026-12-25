@@ -1,0 +1,16 @@
+; l1-steth-self: listening to herself
+@turns
+@magic
+@forms
+@want Status of
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn .
+log off
+probe

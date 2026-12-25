@@ -1,0 +1,20 @@
+; s1-mount-dragon: a knight mounts a red dragon
+@turns
+@magic
+@forms
+@role Knight
+@nowizard
+@want You mount
+@retry 40
+yn-default n
+setup
+identify
+set saddle red_dragon
+set level 14
+probe
+log on
+key #
+ext ride
+yn l
+log off
+probe

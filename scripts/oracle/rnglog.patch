@@ -157,6 +157,19 @@
  
      if (wizard) {
          read_wizkit();
+--- a/src/ball.c
++++ b/src/ball.c
+@@ -1102,3 +1102,10 @@
+ }
+ 
+ /*ball.c*/
++
++/* O1 (M7c): the file static that the state lines tell */
++int
++oracle_bcrestriction(void)
++{
++    return bcrestriction;
++}
 --- a/src/calendar.c
 +++ b/src/calendar.c
 @@ -33,6 +33,16 @@

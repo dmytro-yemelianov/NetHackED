@@ -1,0 +1,18 @@
+; h2-horn-nothing: nothing to cure
+@turns
+@magic
+@forms
+@want msg 
+@retry 6
+yn-default n
+setup
+identify
+set form black_unicorn
+set mh 600
+set mtimedone 900
+probe
+log on
+key #
+ext monster
+log off
+probe

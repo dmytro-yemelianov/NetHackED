@@ -1,0 +1,17 @@
+; s1-kick-thrown: thrown by a kicked steed
+@turns
+@magic
+@forms
+@nowizard
+@want You are thrown
+@retry 30
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key ^D
+yn y
+log off
+probe
