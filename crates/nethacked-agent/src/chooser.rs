@@ -76,6 +76,11 @@ impl Chooser {
         chooser
     }
 
+    /// The starting pet, which no question depends on.
+    pub fn set_pet(&mut self, pettype: PetType) {
+        self.choice.pettype = pettype;
+    }
+
     /// Her name, without the suffixes.
     pub fn name(&self) -> &str {
         &self.choice.name

@@ -79,7 +79,7 @@ pub use command::{
     inventory_letter, Answer, Command, EndSummary, ItemChoice, MenuItem, MenuMode, Prompt,
     PromptKind, Reply,
 };
-pub use commands::{parse_action, parse_character, ActionArgs, ZAP_ENERGY};
+pub use commands::{parse_action, parse_character, role_of, ActionArgs, ZAP_ENERGY};
 pub use getobj::{ask_item, Answers, Fit, ItemPick, ItemQuery};
 pub use jsonrpc::{handle_jsonrpc_request, run_jsonrpc_server};
 pub use keymap::{

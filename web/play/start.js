@@ -1,8 +1,6 @@
-// A new game's session: the seed, the ruleset and the form's choices. The hall (hall.js) makes the
-// same sessions to show who each hero will be, so one seed serves the whole choice.
-import { wasm, BASE, params } from './env.js';
-import { state } from './state.js';
-import { STR, ROLES, PETS } from './strings.js';
+// What a new game starts with: the seed, the ruleset and the clock. The choice (choice.js) and the
+// hall (hall.js) read the same seed, so one serves them all.
+import { BASE, params } from './env.js';
 
 const packId = params.get('pack');
 let seed = null, pack = null;
@@ -32,13 +30,4 @@ export function packBytes() {
 export function startClock(session) {
   const now = Math.floor(Date.now() / 1000) - new Date().getTimezoneOffset() * 60;
   return JSON.parse(session.startClockJson(now));
-}
-
-export function makeSession(roleIdx, bytes) {
-  const [role, race] = ROLES[roleIdx], pet = PETS[state.pet];
-  const s = bytes
-    ? wasm.WasmGameSession.newWithPackPet(seedNow(), role, race, STR.hero, pet, wasm.WasmPack.fromNhpack(bytes))
-    : wasm.WasmGameSession.new_with_pet(seedNow(), role, race, STR.hero, pet);
-  if (params.get('lang') === 'uk') s.set_locale('uk');
-  return s;
 }

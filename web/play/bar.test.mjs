@@ -64,6 +64,15 @@ test('--More-- and a text window come before the question; the picker has no bar
   assert.equal(barFor(state({ mode: 'pick' }), words), null);
 });
 
+test('the choice of a character has a button for every row and answer', () => {
+  const choice = { yesno: true, paged: false, rows: [], pet: 'pet', saved: ['Ann'] };
+  const first = barFor(state({ mode: 'pick' }), words, { choice });
+  assert.deepEqual(first.keys.map((k) => k.key), ['y', 'n', 'a', 'q', '=', '1']);
+  const menu = barFor(state({ mode: 'pick' }), words, { choice: { ...choice, yesno: false, paged: true, rows: ['v', 'w'] } });
+  assert.deepEqual(menu.keys.map((k) => k.key), ['<', '>', 'Enter', 'Escape', '=', '1']);
+  assert.deepEqual(menu.pad.map((k) => k.key), ['v', 'w']);
+});
+
 test('a menu keeps its pages, its page tick and its counts', () => {
   const menu = (mode, label) => state({ mode: 'prompt', pending: { kind: 'Menu', view: { label }, prompt: { kind: { Menu: { mode } } } } });
   assert.deepEqual(keys(barFor(menu('Any', [1, 2]), words)), ['^', '<', '>', '|', ',', 'Enter', 'Escape']);

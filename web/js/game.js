@@ -530,7 +530,7 @@ function applyLocalization(locale) {
   const roleRog = document.getElementById('roleBtnRogue');
   if (roleRog) roleRog.textContent = isUk ? 'Розбійник (Людина)' : 'Rogue (Human)';
   const roleKni = document.getElementById('roleBtnKnight');
-  if (roleKni) roleKni.textContent = isUk ? 'Лицар (Дворф)' : 'Knight (Dwarf)';
+  if (roleKni) roleKni.textContent = isUk ? 'Лицар (Людина)' : 'Knight (Human)';
   const roleMonk = document.getElementById('roleBtnMonk');
   if (roleMonk) roleMonk.textContent = isUk ? 'Монах (Людина)' : 'Monk (Human)';
   const roleHeal = document.getElementById('roleBtnHealer');

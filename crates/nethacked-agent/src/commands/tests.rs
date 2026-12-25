@@ -426,3 +426,17 @@ fn a_character_c_refuses_is_refused_and_random_fits() {
     }
     assert!(roles.len() > 5, "{roles:?}");
 }
+
+/// Every role and race of the ruleset is named by its own name.
+#[test]
+fn every_role_and_race_name_is_known() {
+    let rs = nethacked_data::ruleset::Ruleset::vanilla();
+    for role in &rs.roles {
+        let c = parse_character(1, None, Some(&role.name), None, None, None).unwrap();
+        assert_eq!(c.role, role.id);
+    }
+    for race in &rs.races {
+        let c = parse_character(1, None, Some("random"), Some(&race.name), None, None).unwrap();
+        assert_eq!(c.race, race.id);
+    }
+}

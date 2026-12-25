@@ -55,15 +55,27 @@ function hallBar({ pet, saved }, w) {
     [key('p', pet), key('*', w.any), ...saved.map((name, i) => key(String(i + 1), name))]);
 }
 
+// The choice of a character: `choice` is what choice.js says it waits for.
+function choiceBar({ yesno, paged, rows, pet, saved }, w) {
+  const answers = yesno ? [['y', w.yes], ['n', w.no], ['a', w.all], ['q', w.quit]] : [['Enter', w.ok], ['Escape', w.esc]];
+  const turns = paged ? [key('<', '‹'), key('>', '›')] : [];
+  return bar(
+    'choice',
+    [...turns, ...answers.map(([k, l]) => key(k, l)), key('=', pet), ...saved.map((name, i) => key(String(i + 1), name))],
+    rows.map((k) => key(k)),
+  );
+}
+
 // Walking by the facing, where no key is at hand.
 const WALK = [key('ArrowLeft', '←'), key('ArrowUp', '↑'), key('ArrowDown', '↓'), key('ArrowRight', '→')];
 
 // `words` is the page's STR.bar; null where the bar is not shown. `hall`: the hall of heroes is
 // open; `fp`: the first-person view is; `help`: the window of the keys.
-export function barFor(state, words, { hall = null, fp = false, help = false } = {}) {
+export function barFor(state, words, { hall = null, fp = false, help = false, choice = null } = {}) {
   const w = words;
   if (help) return bar('page', [key(' ', w.more), key('Escape', w.esc)]);
   if (hall) return hallBar(hall, w);
+  if (choice) return choiceBar(choice, w);
   if (state.mode === 'pick' || state.mode === 'ended' || state.mode === 'saved') return null;
   const more = state.messages.length || state.mode === 'over' || state.mode === 'overlay';
   if (more || (state.mode === 'prompt' && state.overlay)) return bar('page', [key(' ', w.more), key('Escape', w.esc)]);

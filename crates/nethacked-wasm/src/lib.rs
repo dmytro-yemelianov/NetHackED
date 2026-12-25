@@ -7,6 +7,7 @@ use nethacked_agent::{render_ascii_map, run_seed_games, summarize, AgentSession,
 use nethacked_data::roles::{CharacterConfig, RoleId};
 use wasm_bindgen::prelude::*;
 
+mod choice;
 mod command;
 mod end;
 mod inventory;
@@ -22,6 +23,7 @@ mod save;
 mod scene;
 mod spell_calc;
 mod status;
+pub use choice::WasmChoice;
 use command::{action_args_for, INDEX_ACTIONS};
 pub use menu::WasmMenu;
 use newgame::new_game_config;

@@ -24,6 +24,12 @@ pub struct WasmPack {
     report: Report,
 }
 
+impl WasmPack {
+    pub(crate) fn ruleset_and_ref(&self) -> (Arc<Ruleset>, RulesetRef) {
+        (Arc::clone(&self.ruleset), self.rref.clone())
+    }
+}
+
 fn err_text(e: PackError) -> String {
     match e {
         PackError::Invalid(r) => {

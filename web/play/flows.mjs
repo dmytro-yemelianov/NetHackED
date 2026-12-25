@@ -264,6 +264,18 @@ export async function runFlows(lang) {
     assert.throws(() => wasm.WasmGameSession.new_with_pet(7n, 'valkyrie', 'human', 'Tester', 'xyz'));
   });
 
+  test(tag('the choice asks in the page language and becomes a game'), () => {
+    const c = new t.wasm.WasmChoice(7n, 'Tester', 'none', lang, '');
+    const view = () => JSON.parse(c.viewJson());
+    assert.equal(view().prompt.startsWith(lang === 'uk' ? 'Обрати' : 'Shall I pick'), true);
+    for (const key of ['n', 'w']) assert.equal(c.key(key), 'asking');
+    assert.ok(view().lines.some((l) => l.key === 'e'), 'a wizard may be an elf');
+    assert.ok(!view().lines.some((l) => l.key === 'd'), 'a wizard is never a dwarf');
+    for (let i = 0; i < 3 && c.step() === 'asking'; i += 1) c.key('*');
+    assert.equal(c.key('y'), 'done');
+    assert.equal(c.intoSession().get_locale(), lang);
+  });
+
   // The key that moves the getpos cursor from the hero one step to the pet.
   const toPet = (s) => {
     const [x, y] = pets(s)[0];

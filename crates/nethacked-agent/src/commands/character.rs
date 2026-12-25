@@ -23,7 +23,7 @@ pub fn parse_character(
         c.name = n.to_string();
     }
     let mut picks = CharacterPicks {
-        initrole: field("role", role, str2role)?,
+        initrole: field("role", role, role_of)?,
         initrace: field("race", race, str2race)?,
         initgend: field("gender", gender, str2gend)?,
         initalign: field("alignment", alignment, str2align)?,
@@ -42,6 +42,11 @@ pub fn parse_character(
     choice
         .config()
         .ok_or_else(|| "the character could not be chosen".into())
+}
+
+/// The role that `word` names: C's `str2role`, and the engine's own spelling "Archaeologist".
+pub fn role_of(word: &str) -> Pick<nethacked_data::RoleId> {
+    str2role(&word.to_ascii_lowercase().replace("archaeo", "archeo"))
 }
 
 /// The pick that `text` asks for: none, random, or the one it names. The word must be C's
