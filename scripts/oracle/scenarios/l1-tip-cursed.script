@@ -1,0 +1,18 @@
+; l1-tip-cursed: a cursed hat stays on
+@turns
+@magic
+@forms
+@want (cursed|can't)
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key W
+yn a
+key #
+ext tip
+yn a
+log off
+probe

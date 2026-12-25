@@ -1,0 +1,19 @@
+; l1-tip-wave: a bare-headed peaceful waves
+@turns
+@magic
+@forms
+@want waves
+@retry 20
+yn-default n
+setup
+identify
+probe
+log on
+key W
+yn a
+key #
+ext tip
+yn a
+yn l
+log off
+probe

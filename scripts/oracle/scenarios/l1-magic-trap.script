@@ -1,0 +1,16 @@
+; l1-magic-trap: a pet lands on a trap
+@turns
+@magic
+@forms
+@want pit
+@retry 20
+yn-default n
+setup
+identify
+monset little_dog tame 1
+probe
+log on
+key a
+yn a
+log off
+probe

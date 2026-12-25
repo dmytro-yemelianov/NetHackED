@@ -1,0 +1,18 @@
+; l1-not-leashed: not the one on the leash
+@turns
+@magic
+@forms
+@want is not leashed
+@retry 8
+yn-default n
+setup
+identify
+monset little_dog tame 1
+set leash a little_dog
+probe
+log on
+key a
+yn a
+yn h
+log off
+probe

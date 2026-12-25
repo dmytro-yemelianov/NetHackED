@@ -1,0 +1,18 @@
+; l1-steth-leashed: a leashed pet in the status line
+@turns
+@magic
+@forms
+@want , leashed\.
+@retry 8
+yn-default n
+setup
+identify
+monset little_dog tame 1
+set leash b little_dog
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

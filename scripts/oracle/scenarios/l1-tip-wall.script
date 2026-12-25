@@ -1,0 +1,19 @@
+; l1-tip-wall: up to a wall
+@turns
+@magic
+@forms
+@want Nothing happens
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key W
+yn a
+key #
+ext tip
+yn a
+yn l
+log off
+probe

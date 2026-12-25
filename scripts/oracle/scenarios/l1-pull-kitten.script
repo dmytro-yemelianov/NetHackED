@@ -1,0 +1,24 @@
+; l1-pull-kitten: pulling a kitten along: its noise
+@turns
+@magic
+@forms
+@want pull on the leash
+@retry 30
+yn-default n
+setup
+identify
+monset kitten tame 1
+set leash a kitten
+monset kitten frozen 100
+probe
+log on
+key h
+key h
+key h
+key h
+key h
+key h
+key h
+key h
+log off
+probe

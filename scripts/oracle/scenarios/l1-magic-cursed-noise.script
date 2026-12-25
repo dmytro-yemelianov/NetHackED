@@ -1,0 +1,16 @@
+; l1-magic-cursed-noise: a cursed magic whistle hums
+@turns
+@magic
+@forms
+@want humming noise
+@retry 20
+yn-default n
+setup
+identify
+monset little_dog tame 1
+probe
+log on
+key a
+yn a
+log off
+probe

@@ -1,0 +1,17 @@
+; l1-steth-hallu-statue: hallucinating over a statue
+@turns
+@magic
+@forms
+@want both stoned
+@retry 8
+yn-default n
+setup
+identify
+set hallu 100
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

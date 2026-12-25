@@ -1,0 +1,16 @@
+; l1-magic-cursed-tele: and may teleport a pet
+@turns
+@magic
+@forms
+@want @tele_to_rnd_pet|humming noise.*\n.*(shudder|yank|vanish|You)
+@retry 40
+yn-default n
+setup
+identify
+monset little_dog tame 1
+probe
+log on
+key a
+yn a
+log off
+probe

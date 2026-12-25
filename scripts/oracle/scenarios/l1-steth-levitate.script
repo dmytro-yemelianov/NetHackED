@@ -1,0 +1,19 @@
+; l1-steth-levitate: out of reach of the floor
+@turns
+@magic
+@forms
+@want can't reach
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key P
+yn b
+yn r
+key a
+yn a
+yn >
+log off
+probe

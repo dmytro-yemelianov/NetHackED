@@ -1,0 +1,16 @@
+; l1-steth-sdoor: a secret door
+@turns
+@magic
+@forms
+@want hollow sound.*door
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

@@ -1,0 +1,17 @@
+; l1-steth-self-sins: herself, sins
+@turns
+@magic
+@forms
+@want strayed
+@retry 8
+yn-default n
+setup
+identify
+set record -10
+probe
+log on
+key a
+yn a
+yn .
+log off
+probe

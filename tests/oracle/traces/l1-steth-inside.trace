@@ -1,0 +1,157 @@
+# scenario: l1-steth-inside
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/03
+# Dx: 14
+# Co: 16
+# In: 9
+# Wi: 7
+# Ch: 8
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: l1-steth-inside.lua
+# debug_flags: mongen=on hunger=off
+# seed: 1675596997
+# now: 1797163200
+# end-St: 18/03
+# end-Dx: 14
+# end-Co: 16
+# end-In: 9
+# end-Wi: 7
+# end-Ch: 8
+# end-hp: 890
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 7
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:98 98:97 99:100 100:99 160:162 162:160 166:172 167:168 168:169 169:167 170:166 171:170 172:171 173:180 174:186 176:185 177:183 178:179 179:196 180:184 181:177 182:190 183:189 184:173 185:192 186:178 187:194 188:197 189:200 190:198 191:199 192:191 194:174 195:188 196:195 197:187 198:176 199:181 200:182 201:211 203:209 204:210 206:207 207:201 208:206 209:203 210:204 211:208 297:303 298:310 299:313 300:298 301:304 302:299 303:311 304:315 305:318 306:301 307:297 308:319 309:306 310:320 311:307 312:309 313:321 315:302 316:312 317:308 318:300 319:305 320:316 321:317 323:330 324:343 325:323 326:357 327:325 328:345 329:338 330:328 331:359 332:356 333:350 334:346 335:342 336:334 338:324 339:335 340:361 341:332 342:339 343:355 344:336 345:333 346:363 347:351 348:344 349:360 350:354 351:340 352:362 353:326 354:329 355:349 356:358 357:347 358:341 359:327 360:353 361:352 362:348 363:331 366:389 367:381 368:384 369:397 370:406 371:373 372:366 373:396 375:388 376:375 377:401 378:403 379:405 380:390 381:382 382:372 383:404 384:386 385:392 386:377 387:380 388:370 389:367 390:385 391:400 392:387 393:402 394:398 395:379 396:376 397:368 398:391 399:395 400:378 401:371 402:383 403:394 404:369 405:399 406:393 410:429 411:410 412:422 413:436 414:432 415:428 416:420 417:427 418:433 419:413 420:430 422:434 423:416 425:411 426:425 427:414 428:426 429:431 430:412 431:418 432:415 433:419 434:417 435:423 436:435 448:443 457:443
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+mon 80 mnum=111 species=111 cham=-1 x=11 y=5 mux=0 muy=0 mhp=29 mhpmax=29 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=21 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=82 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=39 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=7 dex=14 con=16 cha=8 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[21,9,7,14,16,8] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=0 umconf=0 pack=[{"o_id":81,"otyp":237,"quan":1,"spe":0,"corpsenm":-1,"owt":4,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"invlet":97}]
+vitals 111 born=1 died=0 flags=16
+cmd key m
+cmd key .
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=2 @moveloop_core allmain.c:360
+mon 80 movement=24
+hero moves=2 track={"cnt":1,"pnt":1,"sq":[[10,5]]}
+cmd key m
+cmd key .
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=10 @mattacku mhitu.c:852
+rng d(1,10)=3 @gulpmu mhitu.c:1296
+msg The fire vortex engulfs you!
+rng rnd(12)=9 @gulpmu mhitu.c:1396
+rng rn2(2)=0 @gulpmu mhitu.c:1522
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng d(1,10)=5 @gulpmu mhitu.c:1296
+rng rn2(2)=0 @gulpmu mhitu.c:1522
+rng rn2(12)=4 @mcalcmove mon.c:1164
+rng rn2(70)=37 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(82)=55 @moveloop_core allmain.c:360
+mon 80 x=10 mux=10 muy=5
+hero moves=3 uswallow=1 ustuck=80 uswldtim=7 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]}
+cmd key m
+cmd key .
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng d(1,10)=6 @gulpmu mhitu.c:1296
+rng rn2(2)=1 @gulpmu mhitu.c:1522
+msg You are burning to a crisp!
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng d(1,10)=1 @gulpmu mhitu.c:1296
+rng rn2(2)=1 @gulpmu mhitu.c:1522
+msg You are burning to a crisp!
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=29 @regen_hp allmain.c:662
+rng rn2(82)=25 @moveloop_core allmain.c:360
+mon 80 movement=12
+hero hp=893 moves=4 uswldtim=5 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]}
+cmd key m
+cmd key .
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng d(1,10)=2 @gulpmu mhitu.c:1296
+rng rn2(2)=0 @gulpmu mhitu.c:1522
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=32 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=15 @regen_hp allmain.c:662
+rng rn2(82)=56 @moveloop_core allmain.c:360
+hero hp=894 moves=5 uswldtim=4 track={"cnt":4,"pnt":4,"sq":[[10,5],[10,5],[10,5],[10,5]]}
+cmd key m
+cmd key .
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng d(1,10)=3 @gulpmu mhitu.c:1296
+rng rn2(2)=1 @gulpmu mhitu.c:1522
+msg You are burning to a crisp!
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=62 @regen_hp allmain.c:662
+rng rn2(82)=41 @moveloop_core allmain.c:360
+mon 80 movement=24
+hero hp=891 moves=6 uswldtim=3 track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key m
+cmd key .
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng d(1,10)=1 @gulpmu mhitu.c:1296
+rng rn2(2)=1 @gulpmu mhitu.c:1522
+msg You are burning to a crisp!
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng d(1,10)=8 @gulpmu mhitu.c:1296
+rng rn2(2)=0 @gulpmu mhitu.c:1522
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(100)=84 @regen_hp allmain.c:662
+rng rn2(82)=66 @moveloop_core allmain.c:360
+hero hp=890 moves=7 uswldtim=1 track={"cnt":6,"pnt":6,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]}
+cmd key a
+ask What do you want to use or apply? [a or ?*]
+cmd yn a
+rng rn2(3)=0 @use_stethoscope apply.c:325
+ask In what direction?
+cmd yn l
+msg Status of the fire vortex (neutral, huge):  Level 7  HP 29(29)  AC 2, engulfing you.

@@ -1,0 +1,27 @@
+; l1-swallowed: no leashing from inside
+@turns
+@magic
+@forms
+@want from inside
+@retry 40
+yn-default n
+setup
+identify
+probe
+log on
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key a
+yn a
+log off
+probe

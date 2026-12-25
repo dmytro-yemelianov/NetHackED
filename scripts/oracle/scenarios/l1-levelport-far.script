@@ -1,0 +1,18 @@
+; l1-levelport-far: a level teleport with a leashed pet far off
+@turns
+@magic
+@forms
+@want (leashed|shudder|not close)
+@retry 8
+yn-default n
+setup
+identify
+monset little_dog tame 1
+set leash a little_dog
+monset little_dog frozen 100
+probe
+log on
+key ^V
+line 2
+log off
+probe

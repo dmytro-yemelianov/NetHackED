@@ -1,0 +1,17 @@
+; l1-steth-hallu-corpse: hallucinating, a voice says he is dead
+@turns
+@magic
+@forms
+@want Jim
+@retry 8
+yn-default n
+setup
+identify
+set hallu 100
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

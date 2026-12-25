@@ -1,0 +1,20 @@
+; l1-too-many: two leashes out, no third
+@turns
+@magic
+@forms
+@want cannot leash any more
+@retry 8
+yn-default n
+setup
+identify
+monset little_dog tame 1
+set leash a little_dog
+monset kitten tame 1
+set leash b kitten
+monset pony tame 1
+probe
+log on
+key a
+yn c
+log off
+probe

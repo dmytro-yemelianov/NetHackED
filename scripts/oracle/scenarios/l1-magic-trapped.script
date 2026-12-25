@@ -1,0 +1,17 @@
+; l1-magic-trapped: a whistle frees a trapped pet
+@turns
+@magic
+@forms
+@want @magic_whistled|shifts|appears
+@retry 8
+yn-default n
+setup
+identify
+monset little_dog tame 1
+monset little_dog trapped 1
+probe
+log on
+key a
+yn a
+log off
+probe

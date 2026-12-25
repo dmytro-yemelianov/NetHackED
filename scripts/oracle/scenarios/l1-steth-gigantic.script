@@ -1,0 +1,16 @@
+; l1-steth-gigantic: listening to a purple worm
+@turns
+@magic
+@forms
+@want Status of
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

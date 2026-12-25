@@ -1,0 +1,16 @@
+; l1-steth-deaf: deaf, hears nothing
+@turns
+@magic
+@forms
+@want can't hear anything
+@retry 8
+yn-default n
+setup
+identify
+set deaf 100
+probe
+log on
+key a
+yn a
+log off
+probe

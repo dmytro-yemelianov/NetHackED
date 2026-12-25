@@ -1,0 +1,24 @@
+; l1-snap: the leash snaps loose
+@turns
+@magic
+@forms
+@want snaps loose
+@retry 30
+yn-default n
+setup
+identify
+monset little_dog tame 1
+set leash a little_dog
+monset little_dog frozen 100
+probe
+log on
+key h
+key h
+key h
+key h
+key h
+key h
+key h
+key h
+log off
+probe

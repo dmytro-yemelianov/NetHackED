@@ -1,0 +1,19 @@
+; l1-tip-hostile-twice: and twice
+@turns
+@magic
+@forms
+@want  and 
+@retry 80
+yn-default n
+setup
+identify
+probe
+log on
+key W
+yn a
+key #
+ext tip
+yn a
+yn l
+log off
+probe

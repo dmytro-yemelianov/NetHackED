@@ -1,0 +1,17 @@
+; l1-steth-self-piety: herself, piety
+@turns
+@magic
+@forms
+@want devoutly
+@retry 8
+yn-default n
+setup
+identify
+set record 20
+probe
+log on
+key a
+yn a
+yn .
+log off
+probe

@@ -1,0 +1,23 @@
+; l1-far-goal: a leashed pet left behind a wall is dragged
+@turns
+@magic
+@forms
+@want @dog_move
+@retry 8
+yn-default n
+setup
+identify
+monset little_dog tame 1
+set leash a little_dog
+probe
+log on
+key j
+key j
+key l
+key l
+key l
+key l
+key k
+key k
+log off
+probe

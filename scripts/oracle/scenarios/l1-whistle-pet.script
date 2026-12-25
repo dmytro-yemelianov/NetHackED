@@ -1,0 +1,24 @@
+; l1-whistle-pet: a pet comes to the whistle
+@turns
+@magic
+@forms
+@want high whistling
+@retry 8
+yn-default n
+setup
+identify
+monset little_dog tame 1
+probe
+log on
+key a
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

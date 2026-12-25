@@ -1,0 +1,19 @@
+; l1-steth-self-states: herself, states
+@turns
+@magic
+@forms
+@want Status of
+@retry 8
+yn-default n
+setup
+identify
+set sick 50
+set blind 40
+set hallu 40
+probe
+log on
+key a
+yn a
+yn .
+log off
+probe

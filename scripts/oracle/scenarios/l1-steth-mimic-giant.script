@@ -1,0 +1,16 @@
+; l1-steth-mimic-giant: a giant mimic in disguise
+@turns
+@magic
+@forms
+@want really
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

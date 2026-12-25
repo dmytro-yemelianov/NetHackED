@@ -1,0 +1,19 @@
+; l1-tip-up: no one above
+@turns
+@magic
+@forms
+@want no one up there
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key W
+yn a
+key #
+ext tip
+yn a
+yn <
+log off
+probe

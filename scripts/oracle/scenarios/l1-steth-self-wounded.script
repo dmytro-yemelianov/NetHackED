@@ -1,0 +1,18 @@
+; l1-steth-self-wounded: herself, wounded
+@turns
+@magic
+@forms
+@want Status of
+@retry 8
+yn-default n
+setup
+identify
+set wounded 30
+set stoned 5
+probe
+log on
+key a
+yn a
+yn .
+log off
+probe

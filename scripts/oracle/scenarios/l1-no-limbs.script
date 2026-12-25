@@ -1,0 +1,17 @@
+; l1-no-limbs: no extremities for a leash
+@turns
+@magic
+@forms
+@want no extremities
+@retry 8
+yn-default n
+setup
+identify
+monset acid_blob tame 1
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe
