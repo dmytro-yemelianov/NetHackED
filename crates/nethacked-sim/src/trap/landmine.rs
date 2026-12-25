@@ -97,16 +97,24 @@ impl SimulationWorld {
         }
         self.blow_up_landmine(trap, events);
         let here = self.hero_coord();
-        if let (Some(steed_mid), Some(saddle), None) = (steed_mid, saddle, self.usteed()) {
-            let fobj = self.arena.items_at_floor(here);
-            let _ = self.keep_saddle_with_steedcorpse(steed_mid, &fobj, saddle);
-        }
+        self.saddle_after_blast(steed_mid, saddle);
         // fall recursively into the pit...
         if self.trap_at(here).is_some() {
             self.dotrap(here, RECURSIVETRAP, events);
         }
         self.fill_pit(here, events);
         TRAP_EFFECT_FINISHED
+    }
+
+    /// The saddle of a steed the mine killed goes to its corpse, wherever the
+    /// blast threw that; the blast may have burnt the saddle in lava.
+    // C: trap.c trapeffect_landmine
+    fn saddle_after_blast(&mut self, steed_mid: Option<u32>, saddle: Option<ItemId>) {
+        let saddle = saddle.filter(|s| self.arena.items.contains_key(*s));
+        if let (Some(steed_mid), Some(saddle), None) = (steed_mid, saddle, self.usteed()) {
+            let fobj: Vec<ItemId> = self.fobj().into_iter().map(|(o, _)| o).collect();
+            let _ = self.keep_saddle_with_steedcorpse(steed_mid, &fobj, saddle);
+        }
     }
 
     /// `trap->ttyp = PIT; trap->madeby_u = FALSE`.
