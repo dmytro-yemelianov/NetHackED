@@ -19,17 +19,16 @@ use crate::CharacterChoice;
 impl CharacterChoice {
     /// Starts the choice: asks for what is open, or asks nothing. Four picks that are `Random`
     /// are C's `-@`, which is not asked about.
-    // not modelled: a character given in full whose parts do not go together is not confirmed
-    // after the menus that mend it; here it is, for want of a field that keeps it (F1)
     // C: role.c genl_player_setup, genl_player_selection
     pub fn genl_player_setup(&mut self, locale: Locale) {
-        let picksomething = self.any_open();
+        self.picksomething = self.any_open();
+        self.filter_from = None;
         self.rigid_role_checks();
         if self.any_open() {
             let prompt = Messages::shall_i_pick(&self.plselection_prompt(), locale);
             self.ask(ChoiceAsk::PickForMe, prompt, Vec::new());
-        } else if self.makepicks(None, Facet::Role, false, locale) && picksomething {
-            self.confirm(locale);
+        } else {
+            self.next(None, Facet::Role, locale);
         }
     }
 
@@ -43,12 +42,12 @@ impl CharacterChoice {
             // Escape: the filter stays, and so do the picks
             (ChoiceAsk::Filter, Reply::Quit) => {
                 self.question = None;
-                self.go_on(locale);
+                self.after_filter(false, locale);
             }
             (_, Reply::Quit) => self.quit(),
             (ChoiceAsk::PickForMe, Reply::Yes) => {
                 self.question = None;
-                if self.makepicks(None, Facet::Role, true, locale) {
+                if self.makepicks(None, Facet::Role, true, locale) && self.picksomething {
                     self.confirm(locale);
                 }
             }
@@ -65,7 +64,7 @@ impl CharacterChoice {
                 let rows = self.choices(picks, locale);
                 self.question = None;
                 self.reset_role_filtering(&rows);
-                self.go_on(locale);
+                self.after_filter(!rows.is_empty(), locale);
             }
             (_, Reply::Picks(picks)) => {
                 let rows = self.choices(picks, locale);
@@ -133,6 +132,7 @@ impl CharacterChoice {
             }
             Choice::Filter => {
                 self.open(facet);
+                self.filter_from = Some(menu_of(facet));
                 return self.ask_menu(ChoiceAsk::Filter, locale);
             }
             Choice::First(other) => {
@@ -140,7 +140,7 @@ impl CharacterChoice {
                 self.open(facet);
                 return self.next(Some(facet), other, locale);
             }
-            Choice::Random => self.draw(facet),
+            Choice::Random => self.draw(facet, None),
             Choice::Role(role) => self.picks.initrole = Pick::Is(role),
             Choice::Race(race) => self.picks.initrace = Pick::Is(race),
             Choice::Gender(gend) => self.picks.initgend = Pick::Is(gend),
@@ -167,9 +167,21 @@ impl CharacterChoice {
         self.next(None, Facet::Role, locale);
     }
 
+    /// Where the filter's menu goes: from the first pick on, but, with nothing picked in it, back
+    /// to the menu that led there, unless that was the roles'.
+    // C: role.c genl_player_setup
+    fn after_filter(&mut self, some: bool, locale: Locale) {
+        match self.filter_from.take() {
+            Some(ChoiceAsk::Race) if !some => self.next(None, Facet::Race, locale),
+            Some(ChoiceAsk::Gender) if !some => self.next(None, Facet::Gender, locale),
+            Some(ChoiceAsk::Alignment) if !some => self.next(None, Facet::Alignment, locale),
+            _ => self.go_on(locale),
+        }
+    }
+
     /// The picks from `facet` on, after `last`, and the confirmation after them.
     fn next(&mut self, last: Option<Facet>, facet: Facet, locale: Locale) {
-        if self.makepicks(last, facet, false, locale) {
+        if self.makepicks(last, facet, false, locale) && self.picksomething {
             self.confirm(locale);
         }
     }
@@ -197,7 +209,7 @@ impl CharacterChoice {
             }
             if self.needed(next) {
                 if for_me || self.is_random(next) {
-                    self.draw(next);
+                    self.draw(next, Some(locale));
                 } else if !self.only_one(next) {
                     self.ask_menu(menu_of(next), locale);
                     return false;
@@ -235,32 +247,40 @@ impl CharacterChoice {
         }
     }
 
-    /// Draws `facet`; when nothing goes with the other picks, one that goes with the role alone.
-    // not modelled: "Incompatible role!" and the like, which C says then: the choice has no
-    // messages before the game (F1)
+    /// Draws `facet`; when nothing goes with the other picks, one that goes with the role alone,
+    /// which C says when it draws unasked: `say` is the language then.
     // C: role.c genl_player_setup
-    fn draw(&mut self, facet: Facet) {
+    fn draw(&mut self, facet: Facet, say: Option<Locale>) {
         let p = self.picks.parts();
+        let failed;
         match facet {
             Facet::Role => {
                 let role = self.pick_role();
+                failed = role.is_none();
                 self.picks.initrole = Pick::Is(role.unwrap_or_else(|| self.randrole()));
             }
             Facet::Race => {
                 let race = self.pick_race(How::Random);
+                failed = race.is_none();
                 let race = race.or_else(|| Some(self.randrace(p.role?)));
                 self.picks.initrace = race.map_or(Pick::None, Pick::Is);
             }
             Facet::Gender => {
                 let gend = self.pick_gend(How::Random);
+                failed = gend.is_none();
                 let gend = gend.or_else(|| Some(self.randgend(p.role?, p.race?)));
                 self.picks.initgend = gend.map_or(Pick::None, Pick::Is);
             }
             Facet::Alignment => {
                 let align = self.pick_align(How::Random);
+                failed = align.is_none();
                 let align = align.or_else(|| Some(self.randalign(p.role?, p.race?)));
                 self.picks.initalign = align.map_or(Pick::None, Pick::Is);
             }
+        }
+        if let Some(locale) = say.filter(|_| failed) {
+            self.messages
+                .push(Messages::incompatible(facet, locale).into());
         }
     }
 
@@ -320,13 +340,28 @@ impl CharacterChoice {
             }
             ChoiceAsk::PickForMe | ChoiceAsk::Confirm => Messages::is_this_ok(locale)[0],
         };
-        let rows = self.menu(ask, locale).into_iter();
-        let rows = rows.filter_map(|line| match line {
-            Line::Row { text, .. } => Some(text),
-            Line::Text(_) => None,
-        });
-        let rows = rows.collect();
+        let (mut rows, mut letters, mut heads, mut on) = (vec![], vec![], vec![], vec![]);
+        for line in self.menu(ask, locale) {
+            match line {
+                Line::Text(text) => heads.push((rows.len(), text)),
+                Line::Row {
+                    letter,
+                    text,
+                    on: picked,
+                    ..
+                } => {
+                    if picked {
+                        on.push(rows.len());
+                    }
+                    letters.push(letter);
+                    rows.push(text);
+                }
+            }
+        }
         self.ask(ask, prompt.into(), rows);
+        if let Some(q) = &mut self.question {
+            (q.letters, q.heads, q.on) = (letters, heads, on);
+        }
     }
 
     fn confirm(&mut self, locale: Locale) {
@@ -334,9 +369,6 @@ impl CharacterChoice {
     }
 
     /// The rows picked are what the filter has now; the picks start afresh.
-    // not modelled: C goes back to the menu that led to the filter when none was picked or she
-    // escaped; the choice goes on with the first open pick, for want of a field that keeps
-    // which menu it was (F1)
     // C: role.c reset_role_filtering, clearrolefilter
     fn reset_role_filtering(&mut self, rows: &[Choice]) {
         self.picks.filter = Default::default();

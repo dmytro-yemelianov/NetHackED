@@ -108,3 +108,70 @@ pub(crate) fn parts(c: &Option<CharacterConfig>) -> Option<(RoleId, RaceId, Gend
     let c = c.as_ref()?;
     Some((c.role, c.race, c.gender, c.alignment))
 }
+
+/// The answer that picks the row of `letter`.
+fn pick_letter(choice: &mut CharacterChoice, letter: char) {
+    let view = choice.pending_question().expect("asked");
+    let row = view.rows.iter().position(|r| r.letter == letter);
+    let row = row.unwrap_or_else(|| panic!("no row {letter} in {view:?}"));
+    choice.answer(&Reply::Picks(vec![(row, 0)]), Locale::En);
+}
+
+fn asked(choice: &CharacterChoice) -> Option<ChoiceAsk> {
+    choice.question.as_ref().map(|q| q.ask)
+}
+
+/// A character given in full is not confirmed, not even once a menu mends it.
+// C: role.c genl_player_setup (picksomething)
+#[test]
+fn a_full_character_that_is_mended_is_not_confirmed() {
+    let picks = CharacterPicks {
+        initrole: Pick::Is(RoleId::Knight),
+        initrace: Pick::Is(RaceId::Dwarf),
+        initgend: Pick::Is(Gender::Male),
+        initalign: Pick::Is(Alignment::Lawful),
+        filter: Default::default(),
+    };
+    let mut choice = CharacterChoice::new(3, "a".into(), PetType::Any, picks);
+    choice.genl_player_setup(Locale::En);
+    // C's knights are all human: the dwarf is mended without a question
+    assert!(choice.pending_question().is_none());
+    assert_eq!(choice.config().map(|c| c.race), Some(RaceId::Human));
+}
+
+/// A filter with nothing picked, or left with Escape, goes back to the menu that led to it.
+// C: role.c genl_player_setup, reset_role_filtering
+#[test]
+fn an_empty_filter_goes_back_to_its_menu() {
+    let picks = CharacterPicks {
+        initrole: Pick::Is(RoleId::Wizard),
+        ..Default::default()
+    };
+    for reply in [Reply::Quit, Reply::Picks(Vec::new())] {
+        let mut choice = CharacterChoice::new(3, "a".into(), PetType::Any, picks.clone());
+        choice.genl_player_setup(Locale::En);
+        choice.answer(&Reply::No, Locale::En);
+        assert_eq!(asked(&choice), Some(ChoiceAsk::Race));
+        pick_letter(&mut choice, '~');
+        assert_eq!(asked(&choice), Some(ChoiceAsk::Filter));
+        choice.answer(&reply, Locale::En);
+        assert_eq!(asked(&choice), Some(ChoiceAsk::Race), "{reply:?}");
+    }
+}
+
+/// A draw that the filter leaves nothing for says so, and draws all the same.
+// C: role.c genl_player_setup
+#[test]
+fn a_draw_the_filter_leaves_nothing_for_says_so() {
+    let mut picks = CharacterPicks::default();
+    picks.filter.roles = RoleId::ALL.to_vec();
+    let mut choice = CharacterChoice::new(3, "a".into(), PetType::Any, picks);
+    choice.genl_player_setup(Locale::En);
+    choice.answer(&Reply::Yes, Locale::En);
+    assert_eq!(
+        choice.take_messages().first().map(String::as_str),
+        Some("Incompatible role!")
+    );
+    assert_eq!(asked(&choice), Some(ChoiceAsk::Confirm));
+    assert_eq!(choice.preselected(), [0]);
+}

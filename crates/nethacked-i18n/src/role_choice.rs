@@ -320,6 +320,21 @@ impl Messages {
         }
     }
 
+    /// What C says when the other picks leave nothing to draw and it draws all the same.
+    // C: role.c genl_player_setup
+    pub fn incompatible(facet: Facet, locale: Locale) -> &'static str {
+        match (facet, locale) {
+            (Facet::Role, Locale::En) => "Incompatible role!",
+            (Facet::Race, Locale::En) => "Incompatible race!",
+            (Facet::Gender, Locale::En) => "Incompatible gender!",
+            (Facet::Alignment, Locale::En) => "Incompatible alignment!",
+            (Facet::Role, Locale::Uk) => "Несумісна роль!",
+            (Facet::Race, Locale::Uk) => "Несумісна раса!",
+            (Facet::Gender, Locale::Uk) => "Несумісна стать!",
+            (Facet::Alignment, Locale::Uk) => "Несумісний світогляд!",
+        }
+    }
+
     /// The menu of the last question: its prompt and the first two rows.
     // C: role.c genl_player_setup
     pub fn is_this_ok(locale: Locale) -> [&'static str; 3] {
