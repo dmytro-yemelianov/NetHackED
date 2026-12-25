@@ -1,7 +1,8 @@
 //! Card Y3 of M7b: the repairs of the final review (GR31).
 
+use nethacked_core::Reply;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
-use nethacked_sim::{ActionAst, Buc, WornMask};
+use nethacked_sim::{ActionAst, Buc, SimulationWorld, WornMask};
 use nethacked_types::Direction;
 
 #[path = "support/asked.rs"]
@@ -13,6 +14,7 @@ mod one_hero;
 mod walk;
 
 use crate::y1_form_tests::pack_hero::{act, carry_spe, hero, index};
+use asked::{answer, clock};
 use walk::{at, spawn};
 
 // C: artifact.c invoke_banish: `mtame = 0`
@@ -52,4 +54,40 @@ fn a_fiery_blade_lights_the_lamp_of_its_victim() {
         w.arena.items[lamp].obj.lamplit
     });
     assert!((1..30).contains(&lit.count()), "one blow in four");
+}
+
+/// The hero with two moves of energy, and a new `kind` in her pack: at one
+/// move a second charge would not show.
+fn with_two_moves(kind: K) -> (SimulationWorld, usize, (u64, u32)) {
+    let mut w = hero();
+    let obj = carry_spe(&mut w, kind, Buc::Uncursed, 0);
+    let item = index(&w, obj);
+    w.scheduler.hero_energy = 24;
+    let turn = w.scheduler.turn;
+    (w, item, (turn, 24))
+}
+
+// C: eat.c use_tin_opener: ECMD_TIME, once
+#[test]
+fn a_tin_opened_with_an_opener_takes_one_move() {
+    for (wielded, reply, left) in [
+        (false, Reply::Yes, 12),
+        (true, Reply::Yes, 12),
+        (false, Reply::Quit, 12),
+        (true, Reply::Quit, 24),
+    ] {
+        let (mut w, opener, (turn, _)) = with_two_moves(K::TIN_OPENER);
+        carry_spe(&mut w, K::TIN, Buc::Uncursed, 0);
+        if wielded {
+            w.setworn(Some(w.invent()[opener]), WornMask::W_WEP);
+        }
+        act(&mut w, ActionAst::Apply(opener));
+        assert_eq!(clock(&w), (turn, 24), "it waits for the answer");
+        let reply = match reply {
+            Reply::Yes => Reply::Text("b".into()),
+            other => other,
+        };
+        let said = answer(&mut w, reply.clone());
+        assert_eq!(clock(&w), (turn, left), "{wielded} {reply:?} {said:?}");
+    }
 }
