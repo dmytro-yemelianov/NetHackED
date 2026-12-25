@@ -20,8 +20,8 @@ mod one_hero;
 mod walk;
 
 use crate::y1_form_tests::in_form;
-use crate::y1_form_tests::pack_hero::{act, carry_spe, hero, lines};
-use walk::{at, set_trap, spawn};
+use crate::y1_form_tests::pack_hero::{act, carry_spe, hero, index, lines};
+use walk::{at, grant, set_trap, spawn};
 
 const EAST: Coord = Coord::new_unchecked(11, 5);
 
@@ -303,4 +303,27 @@ fn an_unskilled_cone_at_herself_is_physical() {
     // the ball of a skilled one, cut short, takes the whole
     let ball = cone_at_herself(SkillLevel::Skilled, false);
     assert_eq!(cone_at_herself(SkillLevel::Skilled, true), ball);
+}
+
+// C: zap.c zapyourself, WAN_TELEPORTATION, from apply.c do_break_wand: stunned,
+// she cannot aim at herself (cmd.c getdir)
+#[test]
+fn a_stunned_hero_does_not_learn_the_wand_that_leaves_her_there() {
+    let wand = K::WAN_TELEPORTATION;
+    let knows_after = |mut w: SimulationWorld, stunned| {
+        grant(&mut w, Prop::TeleportControl);
+        w.level.no_teleport = true;
+        w.hero.afflictions.transient.stunned = stunned;
+        let id = carry_spe(&mut w, wand, Buc::Uncursed, 5);
+        let at = index(&w, id);
+        let said = act(&mut w, ActionAst::BreakWand(at));
+        assert!(w.pending.is_some(), "{said:?}");
+        act(&mut w, ActionAst::Answer(Reply::Yes));
+        assert!(!w.arena.items.contains_key(id));
+        w.oc_name_known(wand)
+    };
+    assert!(knows_after(hero(), 0));
+    assert!(!knows_after(hero(), 50));
+    // a form's stun, which no timer counts
+    assert!(!knows_after(in_form(M::STALKER, (30, 30)), 0));
 }

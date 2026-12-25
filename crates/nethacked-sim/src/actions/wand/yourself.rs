@@ -3,7 +3,6 @@
 use nethacked_arena::ItemId;
 use nethacked_data::attack_tables::EXPL_FIERY;
 use nethacked_data::mondata::{is_demon, nonliving};
-use nethacked_data::props::intrinsic::TIMEOUT;
 use nethacked_data::{DamageType, ItemKindId as K, MonsterSpeciesId as M, Prop, WornMask};
 use nethacked_i18n::{Messages, Sense};
 use nethacked_types::{Buc, ItemClass};
@@ -302,9 +301,8 @@ impl SimulationWorld {
         let from = self.hero_coord();
         self.tele(events);
         let far = crate::props::effects::dist2(from, self.hero_coord()) >= 16;
-        let stunned = self.uprop(Prop::Stunned).intrinsic & TIMEOUT != 0;
         // same criteria as when mounted (zap_steed)
-        (self.teleport_control() && !stunned) || !self.couldsee(from) || far
+        (self.teleport_control() && !self.stunned()) || !self.couldsee(from) || far
     }
 
     /// `zapyourself` with opening; whether the wand is learned.
