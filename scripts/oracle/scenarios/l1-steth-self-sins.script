@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want strayed
+@want insufficiently
 @retry 8
 yn-default n
 setup
