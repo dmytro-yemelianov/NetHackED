@@ -345,7 +345,7 @@ impl SimulationWorld {
         self.healmon(mon, heal, (tmp + 1) / 2);
         let m = &self.arena.actors[mon];
         if m.max_hp as i64 > (i64::from(m.level) + 1) * 8 {
-            self.split_mon(mon, false, events);
+            self.split_mon(mon, Some(self.player_id), false, events);
         }
     }
 

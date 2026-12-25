@@ -52,9 +52,10 @@ impl SimulationWorld {
             if self.cansee(at) {
                 self.observe_object(single);
             }
-            // not modelled: a shade it passes through (shade_miss, M7)
             if let Some(m) = self.m_at(at) {
-                if self.ohitmon(m, single, range, true, events) {
+                // a missile that passes harmlessly through a shade keeps going
+                let missed = self.shade_miss((mon, m), Some(single), true, true, events);
+                if !missed && self.ohitmon(m, single, range, true, events) {
                     break;
                 }
             } else if at == self.hero_coord() {

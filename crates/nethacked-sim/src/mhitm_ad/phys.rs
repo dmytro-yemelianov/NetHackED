@@ -259,7 +259,11 @@ impl SimulationWorld {
             .mon
             .mw
             .filter(|_| matches!(mattk.at, At::Weapon | At::Claw));
-        // not modelled: shade_miss, a blow that passes through a shade (M7)
+        let both = [magr, mdef].map(|m| self.canseemon(&self.arena.actors[m]));
+        if self.shade_miss((magr, mdef), mwep, false, both == [true; 2], events) {
+            mhm.damage = 0;
+            return;
+        }
         let (pa, pd) = (self.mdat(magr).and_then(|d| d.id), self.mdat(mdef));
         if mattk.at == At::Kick && pd.is_some_and(thick_skinned) {
             mhm.damage = 0;

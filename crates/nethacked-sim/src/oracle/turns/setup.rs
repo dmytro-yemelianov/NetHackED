@@ -3,6 +3,8 @@
 
 use nethacked_data::MonsterSpeciesId;
 
+use nethacked_core::NORMAL_SPEED;
+
 use super::Draw;
 use crate::object_timers::{ObjectTimerKind, ObjectTimerTarget};
 use crate::world::SimulationWorld;
@@ -50,4 +52,13 @@ fn set_hatch(w: &mut SimulationWorld, line: &str) {
     w.stop_object_timer(target, ObjectTimerKind::HatchEgg);
     let due = Some(w.scheduler.turn + turns);
     let _ = w.start_object_timer_at(target, ObjectTimerKind::HatchEgg, due);
+}
+
+/// A script put her in a form without speed, whose `umovement` is 0 before
+/// the command: a game never asks one for a command, and the engine tells
+/// the time it took by what it leaves.
+pub(super) fn energy_without_speed(actual: &mut SimulationWorld) {
+    if actual.scheduler.hero_speed == 0 && actual.scheduler.hero_energy == 0 {
+        actual.scheduler.hero_energy = NORMAL_SPEED;
+    }
 }

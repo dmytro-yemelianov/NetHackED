@@ -22,8 +22,8 @@ t3-book-dead-deaf	stub flip_through_book	0
 t3-book-dead-deaf-blind	stub flip_through_book	0
 t3-book-dead-hallu	stub flip_through_book	0
 t3-book-dull	stub flip_through_book	0
-t3-brains-1	differs Draw	0
-t3-brains-2	differs Draw	0
+t3-brains-1	whole	6
+t3-brains-2	whole	6
 t3-cannibal-human	whole	1
 t3-cannibal-lizard	whole	1
 t3-glass-destroy	differs Draw	9

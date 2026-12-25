@@ -60,8 +60,7 @@ pub(crate) fn throwing_weapon(obj: &WeaponObj) -> bool {
 
 impl SimulationWorld {
     /// Throw `obj` (out of the inventory) along `shot`, or into the engulfer
-    /// the hero is inside. Not modelled: a steed's potion and
-    /// shade_miss (M7c).
+    /// the hero is inside. Not modelled: a steed's potion (M7c).
     // C: dothrow.c throwit
     pub(crate) fn throwit(
         &mut self,
@@ -334,8 +333,9 @@ impl SimulationWorld {
             }
             let mon = self.actor_at(next).filter(|m| *m != self.player_id);
             let mon = self.skip_rock(&mut skip, (obj, next, range), mon, events);
-            if let Some(m) = mon {
-                return Some(m);
+            let mon = mon.filter(|&m| !self.flies_past(m, obj, next, events));
+            if mon.is_some() {
+                return mon;
             }
             let tile = self.level.get_tile(next);
             let sink = matches!(tile, Tile::Sink { .. });

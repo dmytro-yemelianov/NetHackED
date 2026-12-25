@@ -136,7 +136,8 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         if magr == self.player_id {
-            // uhitm; not modelled: steal_it, the hero's theft (M7)
+            // uhitm
+            self.steal_it(mdef, mattk, events);
             mhm.damage = 0;
         } else if mdef == self.player_id {
             self.sedu_mhitu(magr, mattk, mhm, events);

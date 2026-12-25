@@ -5,6 +5,7 @@
 use nethacked_types::Locale;
 
 use super::trapfx::part_uk;
+use super::turn::heat_reason;
 use crate::grammar::{an, makeplural, s_suffix, vtense};
 use crate::monnam::{
     mon_nam, monnam_cap, x_monnam, Article, MonsterView, SUPPRESS_IT, SUPPRESS_SADDLE,
@@ -307,10 +308,11 @@ impl Messages {
 
     /// C `split_mon` (potion.c:2897) of the hero; `heat` as in
     /// [`Self::mon_multiplies`] without the hero's own.
-    pub fn you_multiply(locale: Locale) -> &'static str {
+    pub fn you_multiply(heat: Option<&MonsterView>, locale: Locale) -> String {
+        let reason = heat_reason(heat.map(Some), locale);
         match locale {
-            Locale::En => "You multiply!",
-            Locale::Uk => "Ви розмножуєтеся!",
+            Locale::En => format!("You multiply{reason}!"),
+            Locale::Uk => format!("Ви розмножуєтеся{reason}!"),
         }
     }
 

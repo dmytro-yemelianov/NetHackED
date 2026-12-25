@@ -263,6 +263,7 @@ fn step(
     forced: bool,
 ) -> Vec<GameEvent> {
     let mut events = Vec::new();
+    setup::energy_without_speed(actual);
     let debug_polyself = matches!(command, Command::Polyself);
     let action = match command {
         Command::Act(action) => Some(action),

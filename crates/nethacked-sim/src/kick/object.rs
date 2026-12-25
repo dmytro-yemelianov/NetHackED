@@ -55,7 +55,6 @@ impl SimulationWorld {
     }
 
     /// C `really_kick_object(x, y)`: false when the kick hurts her.
-    // not modelled: poly_when_stoned (M7)
     // C: dokick.c really_kick_object
     fn really_kick_object(
         &mut self,

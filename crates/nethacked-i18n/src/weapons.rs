@@ -5,22 +5,28 @@ use nethacked_types::{Locale, Skill};
 use crate::Messages;
 
 mod blow;
+mod forms;
 mod gold;
+mod gulp;
 mod kill;
 mod leash;
 mod letgo;
 mod objnam;
 mod skip;
 mod slippery;
+mod steal;
 mod throw;
 mod unseen;
 mod up;
 mod wield;
 
 pub use blow::BlowVerb;
+pub use forms::{BodyBlow, Grip, SilverRings};
 pub use gold::GoldThanks;
+pub use gulp::GulpLine;
 pub use slippery::Slipping;
-pub use throw::{BreakLine, TossUpHead};
+pub use throw::BreakLine;
+pub use up::TossUpHead;
 
 /// Ukrainian skill names, in C order (`P_DAGGER` .. `P_RIDING`); bare hands
 /// read "martial arts" for a martial artist (see [`Messages::skill_name`]).

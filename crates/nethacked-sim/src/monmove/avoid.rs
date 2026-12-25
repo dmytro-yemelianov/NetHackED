@@ -6,16 +6,19 @@
 use nethacked_arena::{ActorId, ItemId, ItemLocation};
 use nethacked_data::mondata::{needspick, tunnels};
 use nethacked_data::{ItemKindId as K, Skill};
+use nethacked_i18n::monnam::monnam_cap;
+use nethacked_i18n::Messages;
 use nethacked_types::{Coord, ItemClass, Tile, TrapType};
 
 use super::flags::{ALLOW_M, ALLOW_MDISP};
 use super::traps::ttyp;
 use crate::events::GameEvent;
+use crate::mdeath::sticks;
 use crate::mgear::NEED_AXE;
 use crate::mon_types::MonSquare;
 use crate::props::effects::dist2;
 use crate::throw::closed_door;
-use crate::world::SimulationWorld;
+use crate::world::{say, SimulationWorld};
 
 /// C `enum wpn_chk_flags` (monst.h): `weapon_check` for one that digs.
 const NEED_PICK_AXE: u8 = 4;
@@ -23,11 +26,15 @@ const NEED_PICK_OR_AXE: u8 = 6;
 
 impl SimulationWorld {
     /// C `itsstuck(mon)`: the hero, in a form that sticks, holds it.
-    // not modelled: a polymorphed hero who holds a monster, "%s cannot escape
-    // from you!" (u.ustuck; M7)
     // C: monmove.c itsstuck
-    pub fn itsstuck(&self, _mon: ActorId) -> bool {
-        false
+    pub fn itsstuck(&self, mon: ActorId, events: &mut Vec<GameEvent>) -> bool {
+        let holds = self.youmonst_data().is_some_and(sticks);
+        if !holds || self.plight.ustuck != Some(mon) || self.plight.uswallow {
+            return false;
+        }
+        let who = monnam_cap(&self.monster_view(mon), self.locale);
+        say(events, &Messages::cannot_escape_from_you(&who, self.locale));
+        true
     }
 
     /// C `engulfing_u(mon)`: the hero is inside of `mon`.

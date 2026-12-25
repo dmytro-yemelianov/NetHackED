@@ -1,7 +1,7 @@
 //! The flight of a kicked object (C zap.c `bhit` for `KICKED_WEAPON`) and
 //! whom it reaches.
 
-use nethacked_arena::{ActorId, ItemId, ItemLocation};
+use nethacked_arena::{ActorId, ItemId, ItemLocation, MApType};
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Direction, ItemClass, Tile, TrapType};
 
@@ -9,6 +9,7 @@ use super::flight::{closed_door, isok, zap_pos};
 use super::Shot;
 use crate::events::GameEvent;
 use crate::throw::drawn::FlightDraw;
+use crate::uhitm::Shown;
 use crate::world::{say, SimulationWorld};
 
 /// What stopped a kicked object.
@@ -53,10 +54,25 @@ impl SimulationWorld {
         there.then_some(shot.bhitpos)
     }
 
+    /// `bhit`: a missile keeps going through a shade that it does not harm,
+    /// and past a mimic posing as an object, which she is likely aiming to
+    /// throw over, unless she knows that a monster is there.
+    // C: part of `bhit` (zap.c)
+    pub(super) fn flies_past(
+        &mut self,
+        mon: ActorId,
+        obj: ItemId,
+        at: Coord,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        let glyph = self.glyph_at(at);
+        let known = matches!(glyph, Shown::Monster(_) | Shown::Warning | Shown::Invisible);
+        self.shade_miss((self.player_id, mon), Some(obj), true, true, events)
+            || (self.arena.actors[mon].mon.m_ap_type == MApType::Object && !known)
+    }
+
     /// C `bhit(u.dx, u.dy, range, KICKED_WEAPON, ...)`: the object starts one
     /// square in front of the hero.
-    // not modelled: shade_miss, a mimic posing as an object that the hero
-    // aims over (M7)
     // C: zap.c bhit
     fn bhit_kicked(
         &mut self,
@@ -93,6 +109,7 @@ impl SimulationWorld {
             if mon.is_none() && self.stuck_in_web(obj, next, events) {
                 break;
             }
+            let mon = mon.filter(|&m| !self.flies_past(m, obj, next, events));
             if let Some(mon) = mon {
                 if self.cansee(next) && !self.canspotmon(&self.arena.actors[mon]) {
                     self.map_invisible(next);

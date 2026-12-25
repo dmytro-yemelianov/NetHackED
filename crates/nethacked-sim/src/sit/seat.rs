@@ -201,8 +201,11 @@ impl SimulationWorld {
         say(events, Line::InWater.text(self.locale));
         if gremlin {
             // splitting--or failing to do so--protects gear from the water
-            // not modelled: `split_mon` of the hero as a gremlin, and the
-            // `dryup` of the fountain it leaves (M7)
+            let here = self.hero_coord();
+            let fountain = matches!(self.level.get_tile(here), Tile::Fountain { .. });
+            if self.split_hero(None, events).is_some() && fountain {
+                self.dryup(here, true, events);
+            }
             return;
         }
         let (uarm, uarmf) = (self.worn.uarm, self.worn.uarmf);

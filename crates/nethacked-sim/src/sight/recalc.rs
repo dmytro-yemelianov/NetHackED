@@ -76,12 +76,17 @@ impl SimulationWorld {
 
     /// C `newsym` of each square the hero's step brings into view
     /// (`vision_recalc(1)`, hack.c:2972): a monster drawn there as itself has
-    /// been seen (`meverseen`), before the monsters move.
+    /// been seen (`meverseen`), before the monsters move, and the 'I' where
+    /// she sees it is gone.
     // C: vision.c vision_recalc; display.c display_monster
     pub(crate) fn newsym_monsters_in_view(&mut self) {
-        let (hero, (_, spotted)) = (self.player_id, self.compute_perception());
+        let (hero, (seen, spotted)) = (self.player_id, self.compute_perception());
         for mon in spotted.into_iter().filter(|&m| m != hero) {
             self.shows_up(mon);
+            let at = self.arena.actors[mon].coord;
+            if seen.contains(&at) {
+                self.level.remembered_unseen.remove(&at);
+            }
         }
     }
 

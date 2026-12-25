@@ -157,6 +157,7 @@ fn action_of(
         // C `doddrop`: her coins alone from its menu are `d` and `$`
         "D" if answers == ["pick $"] => ActionAst::Gold(GoldUse::Drop { count: None }),
         "p" => ActionAst::Pay,
+        "x" => ActionAst::Swap,
         "^T" => ActionAst::Teleport,
         "#" if !aimed(answers) => extended(answers)?,
         "o" | "c" | "#" | "^D" => at_direction(key, answers, hero)?,

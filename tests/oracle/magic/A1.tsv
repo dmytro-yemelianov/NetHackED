@@ -7,9 +7,9 @@ af-carry-mitre-of-holiness	unplayed command 0: key "^X" has no action in replay_
 af-carry-orb-of-detection	unplayed command 0: key "^X" has no action in replay_turns
 af-carry-orb-of-fate	unplayed command 0: key "^X" has no action in replay_turns
 af-carry-sceptre-of-might	unplayed command 0: key "^X" has no action in replay_turns
-af-claw-silver	differs Draw	2
-af-cleaver-1	differs Draw	2
-af-cleaver-2	differs Draw	1
+af-claw-silver	whole	10
+af-cleaver-1	whole	11
+af-cleaver-2	whole	11
 af-demonbane-1	whole	11
 af-demonbane-2	whole	11
 af-dragonbane-1	whole	11
@@ -31,7 +31,7 @@ af-grayswandir-1	whole	11
 af-grayswandir-2	differs Draw	10
 af-grimtooth-1	whole	11
 af-grimtooth-2	whole	11
-af-horn-silver	differs Draw	2
+af-horn-silver	whole	26
 af-magicbane-1	whole	21
 af-magicbane-2	whole	21
 af-magicbane-3	whole	21
@@ -77,7 +77,7 @@ af-touch-quest	whole	1
 af-touch-selfwilled	whole	1
 af-touch-silver	whole	1
 af-trollsbane-1	whole	11
-af-trollsbane-2	differs Object	6
+af-trollsbane-2	whole	11
 af-tsurugi-bisect	whole	31
 af-vorpal-amorphous	whole	26
 af-vorpal-headless	whole	26

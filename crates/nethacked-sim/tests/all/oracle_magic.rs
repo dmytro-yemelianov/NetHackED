@@ -136,11 +136,12 @@ fn saddle_letter(name: &str, w: &mut SimulationWorld) {
 }
 
 /// The types of what she carries, known without the exercise C gave before
-/// the log, and her artifacts, which ^I discovers too.
+/// the log, and her artifacts, which ^I discovers too: `artifacts` is false
+/// when the script made hers after it.
 // C: invent.c fully_identify_obj
-fn discover_pack(w: &mut SimulationWorld) {
+fn discover_pack(artifacts: bool, w: &mut SimulationWorld) {
     for id in w.invent() {
-        if w.arena.items[id].artifact_id.is_some() {
+        if artifacts && w.arena.items[id].artifact_id.is_some() {
             w.fully_identify_obj(id);
         }
         if let Some(kind) = w.otyp(id) {
@@ -170,7 +171,8 @@ fn before_the_log(name: &str, w: &mut SimulationWorld) {
     let script = script(name);
     let has = |line: &str| script.iter().any(|l| l == line);
     if has("identify") {
-        discover_pack(w);
+        let made = script.iter().position(|l| l.starts_with("set artifact "));
+        discover_pack(made < script.iter().position(|l| l == "identify"), w);
     }
     if has("pickrow wounded legs") {
         w.progress.atemp[nethacked_sim::progress::A_DEX] = 0;
@@ -237,8 +239,27 @@ fn choice_row(trace: &Trace) -> Option<String> {
     })
 }
 
+/// The trace without the `impossible` of a hero whom the script made a light:
+/// `polymon` gives her none, C's `polyself` does, and `rehumanize` misses it.
+// C: light.c del_light_source
+fn without_lost_light(trace: &str) -> String {
+    if !trace.contains("msg del_light_source: not found") {
+        return trace.to_string();
+    }
+    let noise = [
+        "msg del_light_source: not found",
+        "msg Program in disorder!",
+        "msg Please report these messages",
+    ];
+    let lines = trace.split_inclusive('\n');
+    lines
+        .filter(|l| !noise.iter().any(|n| l.starts_with(n)))
+        .collect()
+}
+
 fn replay(name: &str) -> String {
     let trace = std::fs::read_to_string(format!("{ROOT}/traces/{name}.trace")).expect("the trace");
+    let trace = without_lost_light(&trace);
     let parsed = oracle::parse(&trace).expect("a trace");
     if let Some(row) = choice_row(&parsed) {
         return row;

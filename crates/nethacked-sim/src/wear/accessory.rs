@@ -115,6 +115,9 @@ impl SimulationWorld {
         let stinging = self.uwep().is_some() && warns;
         self.vision.full_recalc = true;
         self.vision_recalc();
+        if !self.blind() {
+            self.newsym_monsters_in_view(); // of each square that she sees again
+        }
         if self.blind_telepat() || self.h_or_e(Prop::Infravision) || stinging {
             self.see_monsters(events); // also counts EWarn_of_mon monsters
         }

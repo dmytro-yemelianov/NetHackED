@@ -240,7 +240,7 @@ impl SimulationWorld {
             }
         } else if id == Some(M::GREMLIN) {
             let mon_moving = self.attack.mon_moving;
-            self.split_mon(mon, mon_moving, events);
+            self.split_mon(mon, None, mon_moving, events);
             return false;
         } else if id == Some(M::IRON_GOLEM) {
             if self.canseemon(&self.arena.actors[mon]) {

@@ -394,7 +394,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> Option<MMove> {
         let (mon, u) = (step.mon, self.hero_coord());
-        if to.at != u && self.itsstuck(mon) {
+        if to.at != u && self.itsstuck(mon, events) {
             return Some(MMove::Done);
         }
         if self.m_digweapon_check(mon, to.at, events) {

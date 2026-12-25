@@ -23,7 +23,7 @@ h2-gaze-fire	stub domonability	0
 h2-gaze-fire-strong	stub domonability	0
 h2-gaze-hallu	stub domonability	0
 h2-gaze-helpless	stub domonability	0
-h2-gaze-invis-hero	differs Message	0
+h2-gaze-invis-hero	stub domonability	1
 h2-gaze-invis-mon	stub domonability	0
 h2-gaze-medusa	stub domonability	0
 h2-gaze-mimic	stub domonability	0
@@ -35,7 +35,7 @@ h2-gaze-sleeping-eye	stub domonability	0
 h2-gaze-tired	stub domonability	0
 h2-gremlin-dry	stub domonability	0
 h2-gremlin-fountain	stub domonability	1
-h2-gremlin-pool	differs Draw	0
+h2-gremlin-pool	stub domonability	1
 h2-hide-held	stub domonability	0
 h2-hide-lurker	stub domonability	0
 h2-hide-mimic	stub domonability	0
@@ -78,7 +78,7 @@ h2-vampire-same	stub domonability	0
 h2-web	stub domonability	0
 h2-web-engulfed	stub domonability	8
 h2-web-engulfed-air	stub domonability	8
-h2-web-levitating	differs Message	0
+h2-web-levitating	stub domonability	1
 h2-web-pit	stub domonability	1
 h2-web-tired	stub domonability	0
 h2-web-twice	stub domonability	0

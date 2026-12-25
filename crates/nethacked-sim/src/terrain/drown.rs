@@ -108,7 +108,9 @@ impl SimulationWorld {
         let form = self.hero.upolyd().then(|| self.youmonst_data()).flatten();
         let form = form.and_then(|d| d.id);
         if form == Some(M::GREMLIN) {
-            let _ = self.rn2(3); // not modelled: split_mon of the hero (M7)
+            if self.rn2(3) != 0 {
+                self.split_hero(None, events);
+            }
         } else if form == Some(M::IRON_GOLEM) {
             self.liquid_line(LiquidLine::YouRust, events);
             let dam = self.d(2, 6) as i32;
