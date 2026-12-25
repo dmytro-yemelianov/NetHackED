@@ -19,10 +19,15 @@ use nethacked_data::{
 use nethacked_types::{Alignment, Buc, ItemClass};
 
 use crate::actions::equipment::resolve_item_def;
+use crate::attributes::Attr;
+use crate::experience::record;
 use crate::spell::spell_skilltype;
 use crate::weapon::{is_ammo, is_missile};
 use crate::world::SimulationWorld;
 use crate::worn::armor_mask;
+
+/// C `SPELL_LEV_PW(1)` (spell.h).
+const SPELL_LEV_PW_1: u32 = 5;
 
 /// C `gn.nocreate`..`gn.nocreate4`: kinds `ini_inv_mkobj_filter` refuses
 /// until `u_init_role` ends.
@@ -68,8 +73,7 @@ pub(crate) fn spell_level(def: &ItemDef) -> u32 {
 }
 
 impl SimulationWorld {
-    /// The end of C `newgame` (allmain.c:827-850), after the kit: the armor
-    /// class it gives, then the monsters the hero notices.
+    /// The end of C `newgame` (allmain.c:827-850): the monsters the hero notices.
     // not modelled: `com_pager` of the legacy text, an option off in the
     // engine (M8); `welcome` (allmain.c:843), the greeting, which the agent
     // gives (nethacked-agent session.rs `welcome`)
@@ -77,35 +81,12 @@ impl SimulationWorld {
     // mode reads (M8)
     // C: allmain.c newgame
     pub(crate) fn newgame_end(&mut self) {
-        self.recompute_hero_ac();
         self.notice_all_mons(true, &mut Vec::new());
     }
 
-    /// The starting inventory: C `u_init_inventory_attrs`' kits and gold,
-    /// then `u_init_skills_discoveries`' `ini_inv_use_obj` over the pack.
+    /// An empty pack, the kits of the role and the race and the gold, then the attributes.
+    // not modelled: the wand of wishing of explore mode (M8)
     // C: u_init.c u_init_inventory_attrs
-    pub(crate) fn u_init_inventory(&mut self) {
-        let Some(role) = self.role_id else {
-            return;
-        };
-        self.ending.umoney0 = 0;
-        self.u_init_role(role);
-        self.u_init_race(role);
-        if self.ending.umoney0 > 0 {
-            self.ini_inv(kits::MONEY);
-        }
-        for id in self.invent() {
-            self.ini_inv_use_obj(id);
-        }
-    }
-
-    /// C `u_init_inventory_attrs` whole, for the replay of a new game: an
-    /// empty pack, the kit and the gold, then `init_attr`. World creation
-    /// draws the hit points and the power in between, where C draws them
-    /// before the level. Not modelled: `vary_init_attr` and
-    /// `u_init_carry_attr_boost`.
-    // C: u_init.c u_init_inventory_attrs
-    #[cfg(feature = "oracle")]
     pub fn u_init_inventory_attrs(&mut self) {
         // from the last, so that the arena gives the new pack the slots in order
         let pack = self.invent();
@@ -114,8 +95,46 @@ impl SimulationWorld {
         }
         self.worn = Default::default();
         self.player_gold = 0;
-        self.u_init_inventory();
+        self.ending.umoney0 = 0;
+        if let Some(role) = self.role_id {
+            self.u_init_role(role);
+            self.u_init_race(role);
+        }
+        if self.ending.umoney0 > 0 {
+            self.ini_inv(kits::MONEY);
+        }
+        self.ending.umoney0 += self.hidden_gold(true) as u32; // in case sack has gold in it
         self.init_hero_attributes();
+        // C `encumber_msg` waits for the move loop: what it last told stays
+        let told = self.progress.last_reported_encumbrance;
+        self.vary_init_attr();
+        self.u_init_carry_attr_boost();
+        self.progress.last_reported_encumbrance = told;
+    }
+
+    /// Makes sure that she can carry all she has, especially a Tourist.
+    // C: u_init.c u_init_carry_attr_boost
+    fn u_init_carry_attr_boost(&mut self) {
+        let mut more = |a| self.inv_weight() > 0 && self.adjattrib_into(a, 1, 1, &mut Vec::new());
+        while more(Attr::Str) || more(Attr::Con) {}
+    }
+
+    /// What she wears, wields and knows from the kit, her skills, the power for a first spell
+    /// and her armor class.
+    // not modelled: `pauper_reinit` (M8)
+    // C: u_init.c u_init_skills_discoveries
+    pub fn u_init_skills_discoveries(&mut self) {
+        for id in self.invent() {
+            self.ini_inv_use_obj(id);
+        }
+        self.skill_init();
+        if self.num_spells() != 0 && self.player_max_pw < SPELL_LEV_PW_1 {
+            (self.player_pw, self.player_max_pw) = (SPELL_LEV_PW_1, SPELL_LEV_PW_1);
+            self.plight.uenpeak = SPELL_LEV_PW_1 as i32;
+            let (level, pw) = (self.hero_level(), SPELL_LEV_PW_1 as i32);
+            record(&mut self.progress.en_increments, level, pw);
+        }
+        self.recompute_hero_ac();
     }
 
     /// The role's kit and its optional extras, in C's draw order.

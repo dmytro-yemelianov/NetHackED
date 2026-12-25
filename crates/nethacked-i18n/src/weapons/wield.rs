@@ -175,7 +175,7 @@ impl Messages {
     }
 
     /// C `can_twoweapon` (wield.c:778): "Your left hand is empty.", "Your
-    /// right hand is empty." or "Your hands are empty."
+    /// right hand is empty." or "Your hands are empty.", of a left-handed hero too.
     pub fn hand_empty(uwep: bool, uswapwep: bool, locale: Locale) -> &'static str {
         match (locale, uwep, uswapwep) {
             (Locale::En, true, _) => "Your left hand is empty.",

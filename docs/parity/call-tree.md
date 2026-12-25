@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1778 | 450 | 14,329 | 93 | 528 |
+| done | 2228 | 1779 | 449 | 14,316 | 93 | 528 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 58 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 610 | 380 | 15,490 | 174 | 195 |
+| M7 | 990 | 612 | 378 | 15,427 | 172 | 194 |
 | M8 | 262 | 51 | 211 | 9,330 | 20 | 42 |
 | ui | 1185 | 192 | 993 | 28,898 | 16 | 85 |
-| **all** | 5075 | 3019 | 2056 | 68,684 | 304 | 936 |
+| **all** | 5075 | 3022 | 2053 | 68,608 | 302 | 935 |
 
 ## The plan's tree (M7b)
 
-265 functions on the cards' **Ports** lines, 22 ported; 77 calls their Rust does not make and no marker excuses (49 observable, the rest silent; silent ones in italics); 22 unported functions they reach (1,078 C lines), 0 of them without an owner.
+265 functions on the cards' **Ports** lines, 25 ported; 77 calls their Rust does not make and no marker excuses (49 observable, the rest silent; silent ones in italics); 22 unported functions they reach (1,078 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -277,7 +277,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### R1
 
-48 ports, 2 ported, 1 missing calls, 1 unported functions reached.
+48 ports, 5 ported, 1 missing calls, 1 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -916,9 +916,9 @@ Silent calls are in italics.
 | trap.c `untrap` | *`t_at`* |
 | u_init.c `ini_inv` | *`dealloc_obj`* |
 | u_init.c `knows_class` | *`is_art`*, `knows_object` |
-| u_init.c `u_init_inventory_attrs` | *`hidden_gold`*, `useupall` |
+| u_init.c `restricted_spell_discipline` | *`skills_for_role`* |
+| u_init.c `u_init_inventory_attrs` | `useupall` |
 | u_init.c `u_init_misc` | `init_uhunger` |
-| u_init.c `u_init_skills_discoveries` | *`find_ac`*, `ini_inv_use_obj`, `skill_init` |
 | uhitm.c `attack_checks` | *`is_art`* |
 | uhitm.c `do_attack` | *`is_art`*, *`noattacks`*, *`tended_shop`* |
 | uhitm.c `do_stone_u` | *`Mgender`* |

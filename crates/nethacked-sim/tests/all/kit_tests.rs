@@ -231,17 +231,17 @@ fn kit_step(t: &Trace) -> (Vec<Draw>, u32) {
     kit.expect("the trace marks the kit's step")
 }
 
-/// The hero of the trace with the kit made again from C's draws, and C's
-/// draws the engine does not take.
-fn replay_kit(name: &str, role: RoleId) -> (SimulationWorld, Trace, Vec<Draw>) {
+/// The hero of the trace with the kit and the attributes made again from C's draws.
+fn replay_kit(name: &str, role: RoleId) -> (SimulationWorld, Trace) {
     let t = oracle::load(name);
     let mut w = hero(1, role, RaceId::Human);
     let (draws, ident) = kit_step(&t);
     w.ident = ident;
-    w.attach_tape(draws.clone());
+    w.attach_tape(draws);
     w.u_init_inventory_attrs();
-    let left = draws[draws.len() - w.tape_left()..].to_vec();
-    (w, t, left)
+    assert_eq!(w.tape_left(), 0, "{name}: C draws Rust did not make");
+    w.u_init_skills_discoveries();
+    (w, t)
 }
 
 /// The pack against the trace's `pack` lines, in C's order of letters.
@@ -280,21 +280,13 @@ const STARTUPS: [(&str, RoleId); 5] = [
 #[test]
 fn the_kit_is_made_as_c_makes_it() {
     for (name, role) in STARTUPS {
-        let (w, t, left) = replay_kit(name, role);
+        let (w, t) = replay_kit(name, role);
         check_pack(&w, &t);
-        // What is left is C's vary_init_attr, which the engine has not: six
-        // draws, and one more for each attribute that varies.
-        let vary = |d: &&Draw| d.site.starts_with("vary_init_attr ");
-        assert_eq!(left.iter().filter(vary).count(), left.len(), "{left:?}");
-        let varied = left.iter().filter(|d| d.args == [7]).count();
-        assert_eq!(left.len(), 6 + varied, "{name}");
-        if varied == 0 {
-            let attrs: Vec<i32> = (0..6).map(|i| w.hero_attr(i)).collect();
-            let mut c = hero(1, role, RaceId::Human);
-            oracle::hero_from_header(&mut c, &t);
-            let c: Vec<i32> = (0..6).map(|i| c.hero_attr(i)).collect();
-            assert_eq!(attrs, c, "{name}");
-        }
+        let attrs: Vec<i32> = (0..6).map(|i| w.hero_attr(i)).collect();
+        let mut c = hero(1, role, RaceId::Human);
+        oracle::hero_from_header(&mut c, &t);
+        let c: Vec<i32> = (0..6).map(|i| c.hero_attr(i)).collect();
+        assert_eq!(attrs, c, "{name}");
         let steps = oracle::steps(&t);
         let after = steps.iter().find(|s| s.0 == "u_init_skills_discoveries");
         assert_eq!(u64::from(w.ident), after.expect("the next step").1);
@@ -305,10 +297,10 @@ fn the_kit_is_made_as_c_makes_it() {
 // C: u_init.c ini_inv (F25)
 #[test]
 fn valkyrie_with_two_food_rations() {
-    let (w, _, _) = replay_kit("startup-valkyrie-02", RoleId::Valkyrie);
+    let (w, _) = replay_kit("startup-valkyrie-02", RoleId::Valkyrie);
     let (_, food) = find(&w, K::FOOD_RATION).expect("food ration");
     assert_eq!((food.quantity, food.weight), (2, 40));
-    let (w, _, _) = replay_kit("startup-valkyrie-01", RoleId::Valkyrie);
+    let (w, _) = replay_kit("startup-valkyrie-01", RoleId::Valkyrie);
     let (_, food) = find(&w, K::FOOD_RATION).expect("food ration");
     assert_eq!((food.quantity, food.weight), (1, 20));
 }

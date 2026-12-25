@@ -192,6 +192,20 @@ impl SimulationWorld {
         true
     }
 
+    /// A minor variation of the attributes of a new hero.
+    // C: attrib.c vary_init_attr
+    pub(crate) fn vary_init_attr(&mut self) {
+        for a in Attr::ALL {
+            if self.rn2(20) != 0 {
+                continue;
+            }
+            let xd = self.rn2(7) as i32 - 2; // biased variation
+            self.adjattrib_into(a, xd, 1, &mut Vec::new());
+            let (i, p) = (a.index(), &mut self.progress);
+            p.attr_max[i] = p.attr_max[i].min(p.attr_base[i]);
+        }
+    }
+
     /// C `ATTRMIN(i)` and `ATTRMAX(i)`: the race's, but for the strength of
     /// another form.
     // C: attrib.h ATTRMAX

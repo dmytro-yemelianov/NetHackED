@@ -137,10 +137,10 @@ impl SimulationWorld {
         self.scheduler.turn = 0; // C's moves until u_init_role (u_init.c:645)
         self.makedog(config.pettype, &mut Vec::new()); // C allmain.c:814
         self.scheduler.turn = 1;
-        self.u_init_inventory();
-        self.skill_init();
-        self.u_init();
+        self.u_init_inventory_attrs();
+        self.u_init_skills_discoveries();
         self.newgame_end();
+        self.moveloop_preamble();
     }
 
     /// The first level: `mklev` with the hero nowhere, then her on the stairs, their monster beside.

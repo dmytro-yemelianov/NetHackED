@@ -1,6 +1,7 @@
 //! Card R1 of M7b: the steps of a new game of every role, race, gender and alignment that C
 //! recorded (`r-start-*`, `r-random-*`), each from C's own draws.
 
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use nethacked_arena::ActorSex;
@@ -8,7 +9,7 @@ use nethacked_data::{CharacterConfig, Gender, RaceId, RoleId};
 use nethacked_sim::mon_types::MmFlags;
 use nethacked_sim::oracle::{self, Draw, Trace, TraceEvent};
 use nethacked_sim::{SimulationWorld, WornMask};
-use nethacked_types::Alignment;
+use nethacked_types::{Alignment, Skill};
 
 /// The recorded new games, by name.
 fn new_games() -> Vec<String> {
@@ -116,6 +117,75 @@ fn u_init_misc_draws_the_hand_that_her_pack_names() {
         }
     });
     assert!(left.into_inner() > 0, "no left-handed hero in the traces");
+}
+
+/// The fields of C's `hero` lines when it came to the step `step`, the last value of each: C
+/// writes them after the step's own line.
+fn hero_at(t: &Trace, step: &str) -> HashMap<String, String> {
+    let mut fields = HashMap::new();
+    let mut there = false;
+    for event in &t.events {
+        match event {
+            TraceEvent::Step { .. } if there => break,
+            TraceEvent::Step { name, .. } => there = name == step,
+            TraceEvent::State { tag, text } if tag == "hero" => {
+                let pairs = text.split(' ').filter_map(|f| f.split_once('='));
+                fields.extend(pairs.map(|(k, v)| (k.to_string(), v.to_string())));
+            }
+            _ => {}
+        }
+    }
+    fields
+}
+
+fn numbers<T: serde::de::DeserializeOwned>(c: &HashMap<String, String>, key: &str) -> T {
+    serde_json::from_str(&c[key]).unwrap_or_else(|e| panic!("{key}={}: {e}", c[key]))
+}
+
+// C: u_init.c u_init_inventory_attrs, u_init_skills_discoveries; attrib.c vary_init_attr
+#[test]
+fn her_attributes_her_skills_and_her_power_are_cs() {
+    let any = |_: &Draw| true;
+    each_step("u_init_inventory_attrs", any, |name, t, w, _| {
+        let c = hero_at(t, "u_init_inventory_attrs");
+        (w.player_pw, w.player_max_pw) = (numbers(&c, "uen"), numbers(&c, "uenmax"));
+        w.progress.en_increments = numbers(&c, "ueninc");
+        w.u_init_inventory_attrs();
+        let c = hero_at(t, "u_init_skills_discoveries");
+        let attrs = ["str", "int", "wis", "dex", "con", "cha"].map(|a| numbers::<i32>(&c, a));
+        assert_eq!(w.progress.attr_base, attrs, "{name}");
+        assert_eq!(
+            w.progress.attr_max.to_vec(),
+            numbers::<Vec<i32>>(&c, "amax")
+        );
+        assert_eq!(w.player_gold, numbers::<u32>(&c, "gold"), "{name}");
+
+        let before = w.player_max_pw;
+        w.u_init_skills_discoveries();
+        let c = hero_at(t, "newgame_end");
+        let tree = &w.hero.skills;
+        let known = Skill::ALL.into_iter().filter(|s| !tree.restricted(*s));
+        let skills: Vec<[i32; 4]> = known
+            .map(|s| {
+                let practice = i32::from(tree.advance[&s]);
+                [
+                    s as i32,
+                    tree.level(s) as i32,
+                    tree.max_level(s) as i32,
+                    practice,
+                ]
+            })
+            .collect();
+        assert_eq!(skills, numbers::<Vec<[i32; 4]>>(&c, "skills"), "{name}");
+        let power = (w.player_pw, w.player_max_pw);
+        assert_eq!(power, (numbers(&c, "uen"), numbers(&c, "uenmax")), "{name}");
+        // C writes u.ueninc below her level alone; u_init.c:1411 sets that of her level (F209)
+        let mut gained: Vec<i32> = numbers(&c, "ueninc");
+        gained.extend((power.1 > before).then_some(5));
+        assert_eq!(w.progress.en_increments, gained, "{name}");
+        let ac = w.arena.actors[w.player_id].ac;
+        assert_eq!(ac, numbers::<i32>(&c, "ac"), "{name}");
+    });
 }
 
 // C: makemon.c makemon

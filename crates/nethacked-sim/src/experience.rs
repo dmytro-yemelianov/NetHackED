@@ -18,9 +18,6 @@ use crate::progress::newuexp;
 use crate::props::prop_named;
 use crate::world::{say, SimulationWorld};
 
-/// C `SPELL_LEV_PW(1)` (spell.h).
-const SPELL_LEV_PW_1: u32 = 5;
-
 impl SimulationWorld {
     /// The hero's title at her experience level (C `rank_of(u.ulevel,
     /// Role_switch, flags.female)`).
@@ -53,19 +50,6 @@ impl SimulationWorld {
             0 => Handedness::Left,
             _ => Handedness::Right,
         };
-    }
-
-    /// The spell floor of `u_init_skills_discoveries`, then `init_attr`; then
-    /// C's `moveloop_preamble` for a new game.
-    // C: u_init.c u_init_skills_discoveries
-    pub(crate) fn u_init(&mut self) {
-        if self.num_spells() != 0 {
-            let pw = self.player_max_pw.max(SPELL_LEV_PW_1);
-            (self.player_pw, self.player_max_pw) = (pw, pw);
-            self.plight.uenpeak = pw as i32;
-        }
-        self.init_hero_attributes();
-        self.moveloop_preamble();
     }
 
     fn roll_advance(&mut self, role: &Advance, race: &Advance, level: u32, xlev: u32) -> i32 {
@@ -124,10 +108,8 @@ impl SimulationWorld {
                 (r.hirnd + c.hirnd, r.hifix + c.hifix)
             };
             let en = self.rn1((self.acurr(Attr::Wis) / 2 + rnd) as u32, fix);
-            // C exper.c enermod; Priest is not an engine role (`RoleId`) yet
             match self.role_id {
-                _ if self.role_is(nethacked_data::RoleId::Priest) => 2 * en,
-                Some(RoleId::Wizard) => 2 * en,
+                Some(RoleId::Priest | RoleId::Wizard) => 2 * en,
                 Some(RoleId::Healer | RoleId::Knight) => (3 * en) / 2,
                 Some(RoleId::Barbarian | RoleId::Valkyrie) => (3 * en) / 4,
                 _ => en,
@@ -457,7 +439,7 @@ impl SimulationWorld {
 }
 
 /// `u.uhpinc[level] = v` (or `u.ueninc`).
-fn record(increments: &mut Vec<i32>, level: u32, v: i32) {
+pub(crate) fn record(increments: &mut Vec<i32>, level: u32, v: i32) {
     let i = level as usize;
     if increments.len() <= i {
         increments.resize(i + 1, 0);

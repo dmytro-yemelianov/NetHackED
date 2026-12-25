@@ -117,6 +117,7 @@ impl Messages {
     }
 
     /// C `chwepon` (wield.c): a blind hero frees a cursed tin opener.
+    /// C says "right" of a left-handed hero too (wield.c:934).
     pub fn your_right_hand_tingles(locale: Locale) -> &'static str {
         match locale {
             Locale::En => "Your right hand tingles.",

@@ -131,6 +131,9 @@
 //! All values were rebaselined the same day for the rn2(10) that C's
 //! `u_init_misc` draws for the hand she uses: without it all values of the
 //! step before pass.
+//! And once more for the draws of C's `vary_init_attr`, two for each attribute,
+//! between `init_attr` and `u_init_carry_attr_boost`: without them all values
+//! of the step before pass, whatever else that step changed.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -230,10 +233,10 @@ const DIRS: [Direction; 8] = [
 // reads Elbereth. The two repairs together give these values; with Y3's test back, Y4's own pass
 // (2_010_981_335_699_134_668, 18_006_429_631_658_331_365 and the old seeds 3 and 4).
 const EXPECTED_RUNS: [u64; 4] = [
-    1_116_288_169_668_016_980,
-    807_468_615_985_659_604,
-    14_549_265_900_494_345_353,
-    3_586_708_932_630_514_254,
+    8_416_036_007_211_203_458,
+    14_867_847_847_055_416_222,
+    13_824_563_902_289_356_878,
+    9_084_730_360_595_885_109,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
 // (uhitm.c:1468). M3 K3: all nine move with the scripted `f` as C's
@@ -260,15 +263,15 @@ const EXPECTED_RUNS: [u64; 4] = [
 // M6a Y2: seeds 1 and 2 move with the iron bars a monster may not pass (mon.c:2225 mfndpos): ordinary
 // levels have them (mklev.c:784). Taking the test out restores the old values.
 const EXPECTED_LOGS: [u64; 9] = [
-    12_588_660_015_443_701_784,
-    18_366_759_897_522_205_007,
-    10_716_052_912_806_286_594,
-    1_069_315_384_803_466_855,
-    13_167_326_811_334_672_506,
-    8_686_580_302_188_059_563,
-    10_813_883_891_834_351_121,
-    15_487_742_589_873_589_048,
-    12_783_103_021_221_783_076,
+    17_366_065_504_817_511_739,
+    5_919_853_882_893_028_103,
+    13_151_988_545_022_491_660,
+    16_808_308_911_953_701_075,
+    13_019_126_273_657_662_386,
+    13_326_466_896_514_377_009,
+    11_472_632_018_158_575_457,
+    13_023_278_245_593_762_634,
+    10_238_123_754_374_797_744,
 ];
 
 #[test]
@@ -391,9 +394,9 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // into `polyself` (mhitm.c:1136); the Rogue's also with the werejackal and the wererat, whose
 // lycanthropy draws `rn2(80)` each turn (allmain.c:328). Without the two, the old values pass.
 const EXPECTED_COMBAT: [u64; 3] = [
-    7_079_355_807_273_931_110,
-    8_030_587_898_839_387_535,
-    11_685_286_967_680_893_697,
+    7_806_074_064_588_812_038,
+    1_685_149_326_646_211_861,
+    7_535_474_349_352_716_554,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20
