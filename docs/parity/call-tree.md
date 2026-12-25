@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1782 | 446 | 13,761 | 112 | 542 |
-| M6b | 338 | 319 | 19 | 558 | 1 | 58 |
+| done | 2228 | 1782 | 446 | 13,761 | 112 | 543 |
+| M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 628 | 362 | 14,636 | 182 | 204 |
-| M8 | 262 | 50 | 212 | 9,585 | 20 | 36 |
-| ui | 1185 | 192 | 993 | 28,898 | 17 | 85 |
-| **all** | 5075 | 3040 | 2035 | 67,517 | 332 | 953 |
+| M7 | 990 | 629 | 361 | 14,596 | 180 | 209 |
+| M8 | 262 | 50 | 212 | 9,585 | 19 | 35 |
+| ui | 1185 | 192 | 993 | 28,898 | 16 | 85 |
+| **all** | 5075 | 3041 | 2034 | 67,477 | 328 | 959 |
 
 ## The plan's tree (M7b)
 
-265 functions on the cards' **Ports** lines, 44 ported; 94 calls their Rust does not make and no marker excuses (51 observable, the rest silent; silent ones in italics); 22 unported functions they reach (1,078 C lines), 0 of them without an owner.
+265 functions on the cards' **Ports** lines, 44 ported; 92 calls their Rust does not make and no marker excuses (49 observable, the rest silent; silent ones in italics); 22 unported functions they reach (1,078 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -239,7 +239,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### L1
 
-22 ports, 21 ported, 14 missing calls, 9 unported functions reached.
+22 ports, 21 ported, 12 missing calls, 9 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -250,8 +250,8 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | apply.c `splash_lit` | *`on_level`*, *`get_obj_location`* |
 | light.c `obj_merge_light_sources` | *`candle_light_range`* |
 | light.c `obj_split_light_source` | *`candle_light_range`* |
-| light.c `show_transient_light` | `remove_object`, *`simpleonames`* |
-| timeout.c `begin_burn` | `xname`, *`arti_light_radius`*, *`candle_light_range`*, *`get_obj_location`* |
+| light.c `show_transient_light` | *`simpleonames`* |
+| timeout.c `begin_burn` | *`arti_light_radius`*, *`candle_light_range`*, *`get_obj_location`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -334,7 +334,7 @@ Silent calls are in italics.
 | ball.c `drop_ball` | *`t_at`* |
 | ball.c `lift_covet_and_placebc` | *`check_restriction`*, `placebc_core` |
 | ball.c `unplacebc_core` | *`on_level`* |
-| bones.c `drop_upon_death` | *`artifact_light`*, *`obj_is_burning`*, *`weight`*, `add_to_container`, `add_to_minv`, `curse`, `end_burn`, `obj_extract_self`, `obj_no_longer_held`, `place_object` |
+| bones.c `drop_upon_death` | *`artifact_light`*, *`weight`*, `add_to_container`, `add_to_minv`, `curse`, `obj_extract_self`, `obj_no_longer_held`, `place_object` |
 | bones.c `resetobjs` | *`artifact_exists`*, *`cant_revive`*, *`dealloc_obj`*, *`exist_artifact`*, *`free_oname`*, *`get_obj_location`*, *`inside_shop`*, *`is_quest_artifact`*, *`tended_shop`*, *`weight`*, `curse`, `end_burn`, `obj_extract_self`, `set_corpsenm` |
 | bones.c `savebones` | *`dmonsfree`*, *`iter_mons`*, *`ledger_no`*, *`m_carrying`*, *`update_mlstmv`*, `drop_upon_death`, `m_dowear`, `mk_named_object`, `resetobjs` |
 | botl.c `describe_level` | *`In_quest`*, *`dunlev`*, *`on_level`* |
@@ -558,7 +558,7 @@ Silent calls are in italics.
 | light.c `do_light_sources` | *`get_obj_location`* |
 | light.c `obj_merge_light_sources` | *`candle_light_range`* |
 | light.c `obj_split_light_source` | *`candle_light_range`* |
-| light.c `show_transient_light` | *`simpleonames`*, `remove_object` |
+| light.c `show_transient_light` | *`simpleonames`* |
 | lock.c `doforce` | *`set_occupation`* |
 | lock.c `doopen_indir` | *`recalc_block_point`*, `dokick` (callback), `doloot` |
 | lock.c `doorlock` | *`on_level`*, *`unblock_point`* |
@@ -610,7 +610,6 @@ Silent calls are in italics.
 | mkobj.c `bill_dummy_object` | *`free_omid`* |
 | mkobj.c `bless` | *`stop_timer`*, *`weight`* |
 | mkobj.c `corpse_revive_type` | *`get_mtraits`* |
-| mkobj.c `dealloc_obj` | *`obj_sheds_light`* |
 | mkobj.c `hornoplenty` | *`on_level`*, *`weight`*, `hold_another_object` |
 | mkobj.c `item_on_ice` | *`get_obj_location`* |
 | mkobj.c `mkbox_cnts` | *`stop_timer`* |
@@ -633,6 +632,7 @@ Silent calls are in italics.
 | mon.c `elemental_clog` | *`ledger_no`*, *`on_level`* |
 | mon.c `hideunder` | *`is_pool_or_lava`*, *`on_level`* |
 | mon.c `m_consume_obj` | *`dmgtype`* |
+| mon.c `m_detach` | *`del_light_source`* |
 | mon.c `m_into_limbo` | *`ledger_no`* |
 | mon.c `m_poisongas_ok` | *`attacktype_fordmg`*, *`on_level`* |
 | mon.c `m_respond` | *`um_dist`* |
@@ -651,7 +651,7 @@ Silent calls are in italics.
 | mon.c `mon_to_stone` | *`Mgender`* |
 | mon.c `mpickgold` | *`g_at`*, `obj_extract_self` |
 | mon.c `mpickstuff` | `obj_extract_self` |
-| mon.c `newcham` | *`on_level`*, *`place_monster`*, `obj_extract_self` |
+| mon.c `newcham` | *`del_light_source`*, *`on_level`*, *`place_monster`*, `obj_extract_self` |
 | mon.c `pacify_guards` | *`iter_mons`* |
 | mon.c `pick_animal` | *`on_level`* |
 | mon.c `pickvampshape` | *`on_level`* |
@@ -715,7 +715,7 @@ Silent calls are in italics.
 | nhlsel.c `l_selection_push_new` | *`selection_free`* |
 | nhlsel.c `l_selection_room` | *`selection_free`* |
 | nhlua.c `nhl_deltrap` | *`t_at`* |
-| nhlua.c `nhl_get_timertype` | `burn_object` (table), `cleanup_burn` (table) |
+| nhlua.c `nhl_get_timertype` | `cleanup_burn` (table) |
 | nhlua.c `nhl_getmap` | *`t_at`* |
 | nhlua.c `nhl_gettrap` | *`t_at`* |
 | objnam.c `armor_simple_name` | *`simpleonames`* |
@@ -748,7 +748,8 @@ Silent calls are in italics.
 | polyself.c `newman` | *`poly_gender`* |
 | polyself.c `polyman` | *`find_delayed_killer`*, *`set_itimeout`*, *`sticks`* |
 | polyself.c `polymon` | *`Mgender`*, *`set_itimeout`* |
-| polyself.c `polyself` | *`artifact_light`*, *`were_beastie`* |
+| polyself.c `polyself` | *`artifact_light`*, *`del_light_source`*, *`were_beastie`* |
+| polyself.c `rehumanize` | *`del_light_source`* |
 | polyself.c `set_uasmon` | *`dmgtype_fromattack`*, *`set_mon_data`* |
 | potion.c `djinni_from_bottle` | `Monnam` |
 | potion.c `dodrink` | *`objdescr_is`*, `djinni_from_bottle`, `remove_worn_item`, `splitobj` |
@@ -839,6 +840,7 @@ Silent calls are in italics.
 | sounds.c `growl` | *`nomul`* |
 | sounds.c `whimper` | *`nomul`* |
 | sounds.c `yelp` | *`nomul`* |
+| sp_lev.c `create_monster` | *`del_light_source`* |
 | sp_lev.c `create_object` | *`on_level`* |
 | sp_lev.c `ensure_way_out` | *`selection_free`* |
 | sp_lev.c `find_montype` | *`name_to_monplus`* |
@@ -886,12 +888,13 @@ Silent calls are in italics.
 | teleport.c `teleds` | `hideunder` |
 | teleport.c `teleok` | *`t_at`* |
 | timeout.c `attach_fig_transform_timeout` | *`stop_timer`* |
-| timeout.c `begin_burn` | *`arti_light_radius`*, *`candle_light_range`*, *`get_obj_location`*, `xname` |
-| timeout.c `cleanup_burn` | `xname` |
-| timeout.c `end_burn` | `xname` |
+| timeout.c `begin_burn` | *`arti_light_radius`*, *`candle_light_range`*, *`get_obj_location`* |
+| timeout.c `cleanup_burn` | *`del_light_source`*, `xname` |
+| timeout.c `end_burn` | *`del_light_source`*, `xname` |
 | timeout.c `learn_egg_type` | *`little_to_big`* |
 | timeout.c `levitation_dialogue` | *`is_pool_or_lava`*, *`on_level`* |
 | timeout.c `nh_timeout` | *`carrying`*, *`find_delayed_killer`*, `useup` |
+| timeout.c `slimed_to_death` | *`del_light_source`* |
 | timeout.c `slip_or_trip` | `x_monnam` |
 | timeout.c `spot_stop_timers` | `cleanup_burn` (table) |
 | topten.c `topten` | *`deepest_lev_reached`* |

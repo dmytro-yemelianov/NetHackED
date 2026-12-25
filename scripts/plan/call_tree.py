@@ -97,7 +97,11 @@ NO_CALL = {("dopray", "prayer_done"), ("book_cursed", "learn"), ("getspell", "do
            ("create_object", "remove_object"),  # obj_extract_self takes the object off the floor
            ("selection_do_grow", "random_wdir"),  # its caller draws W_RANDOM's direction and hands it over
            *(("nhl_get_timertype", f) for f in ("rot_corpse", "rot_organic", "revive_mon", "zombify_mon",
-                                                "melt_ice_away", "shrink_glob"))}
+                                                "melt_ice_away", "shrink_glob", "burn_object", "hatch_egg",
+                                                "fig_transform")),
+           # M7b L1: an `impossible`'s words (timeout.c:1769); the lamp in flight goes back to where its thrower
+           # holds it, and `bhit` puts it down (light.c:322)
+           ("begin_burn", "xname"), ("show_transient_light", "remove_object")}
 # A table of functions for Lua (`const DES: HostFns = &[("level_init", lspo_level_init), ...];`), and an entry
 HOST_FNS = re.compile(r":\s*HostFns\s*=\s*&\[(.*?)\n?\];", re.S)
 HOST_FN = re.compile(r'\(\s*"[^"]*",\s*(?:\w+::)*(\w+),?\s*\)')

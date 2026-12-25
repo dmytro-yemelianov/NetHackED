@@ -191,7 +191,7 @@ The callee's card makes each, at C's line. The section reads none when every cal
 | `catch_lit` (L1) | `fire_damage` (trap.c:4466); `ignite_items` (trap.c:7176) |
 | `flash_hits_mon` (L1) | `bhit` (zap.c:4005); `bhitm` (zap.c:475) |
 | `light_cocktail` (L1) | `doapply` (apply.c:4350) |
-| `obj_is_burning` (L1) | `drop_upon_death` (bones.c:283); `in_container` (pickup.c:2626) |
+| `obj_is_burning` (L1) | `in_container` (pickup.c:2626) |
 | `obj_merge_light_sources` (L1) | `use_candle` (apply.c:1460); `merged` (invent.c:852) |
 | `obj_sheds_light` (L1) | `throwit` (dothrow.c:1843); `dealloc_obj` (mkobj.c:2777); `splitobj` (mkobj.c:500); `return_from_mtoss` (mthrowu.c:959); `mpickobj` (steal.c:647) |
 | `obj_split_light_source` (L1) | `splitobj` (mkobj.c:501) |
@@ -394,14 +394,14 @@ As in the [M7a plan](2026-12-24-m7a-magic.md#run-protocol-orchestrator).
 
 **Calls into other lanes:** `resists_blnd_by_arti` (A1).
 
-- [ ] Fuel: `begin_burn`, `burn_object` with every warning, lamps, candles, the candelabrum and burning oil; a light moves, splits and merges with its object.
-- [ ] Light goes out under water and in an engulfer; the camera and a flash that hits a monster.
-- [ ] Replay the card's scenes, each random number included.
-- [ ] `begin_burn` and the ported `end_burn` replace `begin_artifact_light`, `end_artifact_light` and every direct write of `obj.lamplit` that stands for them (use_lamp, use_candelabrum, attach_candles, the cursed charging).
-- [ ] An artifact light (Sunsword, gold dragon scales worn) shines as far as `arti_light_radius` says, in `lamp_light` (sight/recalc.rs) too.
-- [ ] The engine has no list of light sources: `obj_split_light_source` and `obj_merge_light_sources` only set `lamplit` and make the view stale. L1 also ports the FLASHED_LIGHT branch of `bhit` and its transient light of a thrown lit object.
-- [ ] The camera also hits: its branch of `hmon_hitmon_misc_obj`. L1 owns that branch; A1 edits `hmon_hitmon_weapon_melee` in uhitm/weapon_hit.rs.
-- [ ] `identify/by_quaff.rs` belongs to lane `scrolls`: `peffect_oil` lives in a file of lane `light`, and L1 changes only the POT_OIL arm.
+- [x] Fuel: `begin_burn`, `burn_object` with every warning, lamps, candles, the candelabrum and burning oil; a light moves, splits and merges with its object.
+- [x] Light goes out under water and in an engulfer; the camera and a flash that hits a monster.
+- [x] Replay the card's scenes, each random number included.
+- [x] `begin_burn` and the ported `end_burn` replace `begin_artifact_light`, `end_artifact_light` and every direct write of `obj.lamplit` that stands for them (use_lamp, use_candelabrum, attach_candles, the cursed charging).
+- [x] An artifact light (Sunsword, gold dragon scales worn) shines as far as `arti_light_radius` says, in `lamp_light` (sight/recalc.rs) too.
+- [x] The engine has no list of light sources: `obj_split_light_source` and `obj_merge_light_sources` only set `lamplit` and make the view stale. L1 also ports the FLASHED_LIGHT branch of `bhit` and its transient light of a thrown lit object.
+- [x] The camera also hits: its branch of `hmon_hitmon_misc_obj`. L1 owns that branch; A1 edits `hmon_hitmon_weapon_melee` in uhitm/weapon_hit.rs.
+- [x] `identify/by_quaff.rs` belongs to lane `scrolls`: `peffect_oil` lives in a file of lane `light`, and L1 changes only the POT_OIL arm.
 
 ### Task K1: The digging ray (Opus, lane `light`, after L1)
 
@@ -409,8 +409,8 @@ As in the [M7a plan](2026-12-24-m7a-magic.md#run-protocol-orchestrator).
 
 **Calls into other lanes:** none.
 
-- [ ] A wand of digging and the spell of dig: walls, doors, trees and rock, and those that cannot be dug; a hole in the floor; the rock that falls from the ceiling, also when she zaps down on stairs; the pit beside her pit and its flow; the watch, and the shopkeeper's doors and walls. It joins `zap_dig_engulfed` (engulf/zapped.rs), called by `zap_ray` (actions/wand/weffects.rs).
-- [ ] Replay the card's scenes, each random number included.
+- [x] A wand of digging and the spell of dig: walls, doors, trees and rock, and those that cannot be dug; a hole in the floor; the rock that falls from the ceiling, also when she zaps down on stairs; the pit beside her pit and its flow; the watch, and the shopkeeper's doors and walls. It joins `zap_dig_engulfed` (engulf/zapped.rs), called by `zap_ray` (actions/wand/weffects.rs).
+- [x] Replay the card's scenes, each random number included.
 
 ### Task A1: Artifacts in a fight (Opus, lane `arti`)
 
@@ -430,7 +430,7 @@ As in the [M7a plan](2026-12-24-m7a-magic.md#run-protocol-orchestrator).
 
 **Ports** artifact.c: `disp_artifact_discoveries`, `invoke_ok`, `doinvoke`, `nothing_special`, `invoke_taming`, `invoke_healing`, `invoke_energy_boost`, `invoke_untrap`, `invoke_charge_obj`, `invoke_create_portal`, `invoke_create_ammo`, `invoke_banish`, `invoke_fling_poison`, `invoke_storm_spell`, `invoke_blinding_ray`, `arti_invoke_cost_pw`, `arti_invoke_cost`, `arti_invoke`, `finesse_ahriman`, `artifact_has_invprop`; makemon.c: `summon_furies`; mplayer.c: `mplayer_talk`.
 
-**Calls into other lanes:** `do_blinding_ray` (L1); `use_crystal_ball` (D1).
+**Calls into other lanes:** `use_crystal_ball` (D1).
 
 - [ ] `#invoke` with each power, its cost and its wait; the crystal ball's artifact and the rest through the same way.
 - [ ] The furies, also from a helm of opposite alignment, and the talk of hostile player monsters in the endgame.

@@ -16,8 +16,8 @@ The board of M7a is in the git history (`6957be96`); its reports are in `~/.cach
 | R1 | roles | Opus | running | | wave 1 |
 | E1 | food | Opus | running | | wave 1 |
 | E2 | food | Opus | waits | | wave 1, after E1 |
-| L1 | light | Opus | running | | wave 1 |
-| K1 | light | Opus | waits | | wave 1, after L1 |
+| L1 | light | Opus | done | `693c5b04` | 79 of 80 scenes whole; one golden moved (oil's exercise) |
+| K1 | light | Opus | done | `57da93d3` | 35 of 38 scenes whole |
 | A1 | arti | Opus | running | | wave 1 |
 | A2 | arti | Opus | waits | | wave 1, after A1 |
 | D2 | scrolls | Opus | running | | wave 1 |
