@@ -1,0 +1,22 @@
+; h1-digest-full: too full to digest more
+@turns
+@magic
+@forms
+@want ^cmd key l\n
+@retry 6
+yn-default n
+setup
+identify
+monset jackal hp 50
+monset jackal hpmax 50
+set form purple_worm
+set mh 600
+set mtimedone 900
+set hunger 1600
+probe
+log on
+key l
+key l
+key l
+log off
+probe

@@ -1,0 +1,22 @@
+; h1-xorn-stone: a thrown rock passes a xorn
+@turns
+@magic
+@forms
+@want (passes|harmlessly|rock)
+@retry 8
+yn-default n
+setup
+identify
+probe
+log on
+key t
+yn a
+yn l
+key t
+yn a
+yn l
+key t
+yn a
+yn l
+log off
+probe

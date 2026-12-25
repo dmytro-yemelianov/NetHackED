@@ -1,0 +1,365 @@
+# scenario: h1-gulp-wrap
+# role: Valkyrie
+# race: human
+# gender: female
+# align: neutral
+# St: 18/100
+# Dx: 18
+# Co: 17
+# In: 9
+# Wi: 10
+# Ch: 9
+# hp: 900
+# hpmax: 900
+# pw: 500
+# pwmax: 500
+# xl: 1
+# exp: 0
+# dlvl: 1
+# nutrition: 900
+# moves: 1
+# luck: 0
+# encumbrance: Unencumbered
+# setup: h1-gulp-wrap.lua
+# debug_flags: mongen=on hunger=off
+# seed: 3709237391
+# now: 1797163200
+# end-St: 18/100
+# end-Dx: 18
+# end-Co: 17
+# end-In: 9
+# end-Wi: 10
+# end-Ch: 9
+# end-hp: 900
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
+# end-exp: 0
+# end-dlvl: 1
+# end-nutrition: 900
+# end-moves: 26
+# end-luck: 0
+# end-encumbrance: Unencumbered
+level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
+level looks 97:98 98:100 100:97 146:147 147:148 148:146 159:162 160:159 162:160 168:172 171:168 172:171 173:185 174:191 175:186 176:193 177:182 178:180 179:176 180:177 181:192 182:181 183:187 184:195 185:194 186:174 187:188 188:184 191:200 192:196 193:179 194:183 195:199 196:178 197:198 198:173 199:197 200:175 201:204 202:209 203:201 204:208 205:211 206:203 207:205 208:202 209:210 210:207 211:206 297:313 298:309 299:316 300:301 301:307 302:306 303:320 304:303 305:315 306:318 307:317 308:321 309:300 310:314 311:312 312:299 313:305 314:319 315:308 316:297 317:304 318:311 319:302 320:310 321:298 323:350 324:348 325:357 326:349 327:359 328:338 329:356 330:341 331:326 332:328 333:362 334:332 335:352 336:327 337:339 338:345 339:333 340:330 341:355 342:353 343:335 344:331 345:340 346:347 347:361 348:342 349:336 350:344 352:325 353:337 354:334 355:329 356:363 357:358 358:346 359:323 360:354 361:343 362:360 363:324 366:389 368:392 369:382 370:380 371:405 372:395 373:399 374:381 375:366 376:387 377:376 378:385 379:393 380:375 381:402 382:374 383:377 384:400 385:397 386:390 387:371 388:394 389:370 390:384 391:373 392:372 393:404 394:386 395:398 396:401 397:403 398:396 399:391 400:388 401:406 402:369 403:378 404:383 405:379 406:368 410:432 411:433 412:424 413:429 414:437 415:428 416:427 417:423 418:430 419:422 420:413 421:431 422:412 423:417 424:416 425:436 426:419 427:415 428:418 429:420 430:425 431:410 432:435 433:421 434:414 435:411 436:426 437:434 446:443 457:443 479:480 480:479
+level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 3 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 4 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
+level row 5 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000008{8}3/20{68}00 roomno=00{80}
+level row 6 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 7 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 8 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 9 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 10 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 11 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 12 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 13 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 14 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 15 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 16 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 17 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 18 typ=20202P{77}20 flags=0O0800{68}0100{8}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 19 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level row 20 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=000004{8}0201{68}00 roomno=00{80}
+level doors n=0
+level dest updest=[10,5,10,5,-1,-1,-1,-1] dndest=[10,5,10,5,-1,-1,-1,-1]
+level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
+level floor
+level regions n=0 list=[]
+level timers n=0 list=[]
+mon 57 mnum=12 species=12 cham=-1 x=11 y=5 mux=0 muy=0 mhp=200 mhpmax=200 m_lev=0 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=118 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=59 umovement=3 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=99 umonster=342 ac=3 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=66 uy0=9 uz0=0,1 uinwater=0 ulycn=-1 mfemale=1 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=10 dex=18 con=17 cha=9 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,83886080],[15,0,0,268435456]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=600 mhmax=600 mtimedone=900 ulevelmax=1 macurr=[15,9,10,18,17,9] mamax=[15,9,10,18,17,9] amax=[118,9,10,18,17,9] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=51 umconf=0 pack=[]
+vitals 12 born=1 died=0 flags=0
+cmd key l
+msg Wait!  There's something there you can't see!
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=20 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=55 @moveloop_core allmain.c:360
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=20 @mattacku mhitu.c:810
+msg It misses!
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=51 @moveloop_core allmain.c:360
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:810
+msg It misses!
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=51 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=75 @moveloop_core allmain.c:360
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=19 @mattacku mhitu.c:810
+msg It misses!
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=44 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=47 @moveloop_core allmain.c:360
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=19 @mattacku mhitu.c:810
+msg It misses!
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=68 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=39 @moveloop_core allmain.c:360
+mon 57 mux=10 muy=5 movement=12
+hero moves=6 umovement=12 ux0=10 uy0=5 track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]} mtimedone=895
+cmd key l
+rng rnd(20)=16 @hmonas uhitm.c:5773
+rng d(1,8)=4 @gulpum uhitm.c:4962
+msg You enclose it!
+msg You release it!
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=16 @hmonas uhitm.c:5773
+rng d(2,8)=8 @gulpum uhitm.c:4962
+msg You enclose it!
+msg It is being squashed!
+msg You release it!
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=20 @mattacku mhitu.c:810
+msg It misses!
+rng rn2(12)=9 @mcalcmove mon.c:1164
+rng rn2(70)=13 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=77 @moveloop_core allmain.c:360
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=16 @mattacku mhitu.c:810
+msg It misses!
+rng rn2(12)=11 @mcalcmove mon.c:1164
+rng rn2(70)=7 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=72 @moveloop_core allmain.c:360
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:810
+msg It misses!
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=67 @moveloop_core allmain.c:360
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=3 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
+msg It bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=43 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=33 @moveloop_core allmain.c:360
+mon 57 mhp=188
+hero moves=10 track={"cnt":9,"pnt":9,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=598 mtimedone=891
+cmd key l
+rng rnd(20)=6 @hmonas uhitm.c:5773
+rng d(1,8)=2 @gulpum uhitm.c:4962
+msg You enclose it!
+msg You release it!
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=8 @hmonas uhitm.c:5773
+rng d(2,8)=8 @gulpum uhitm.c:4962
+msg You enclose it!
+msg It is being squashed!
+msg You release it!
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=12 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg It bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=64 @moveloop_core allmain.c:360
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
+msg It bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=52 @moveloop_core allmain.c:360
+rng rn2(5)=4 @distfleeck monmove.c:538
+rng rnd(20)=17 @mattacku mhitu.c:810
+msg It misses!
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=49 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=12 @moveloop_core allmain.c:360
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=16 @mattacku mhitu.c:810
+msg It misses!
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=73 @moveloop_core allmain.c:360
+mon 57 mhp=178
+hero moves=14 track={"cnt":13,"pnt":13,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=595 mtimedone=887
+cmd key l
+rng rnd(20)=7 @hmonas uhitm.c:5773
+rng d(1,8)=2 @gulpum uhitm.c:4962
+msg You enclose it!
+msg You release it!
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=2 @hmonas uhitm.c:5773
+rng d(2,8)=8 @gulpum uhitm.c:4962
+msg You enclose it!
+msg It is being squashed!
+msg You release it!
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=12 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg It bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rn2(12)=3 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=6 @moveloop_core allmain.c:360
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg It bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=29 @moveloop_core allmain.c:360
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=15 @mattacku mhitu.c:810
+msg It misses!
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=10 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=37 @moveloop_core allmain.c:360
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=3 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg It bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=63 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=76 @moveloop_core allmain.c:360
+mon 57 mhp=168
+hero moves=18 track={"cnt":17,"pnt":17,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=592 mtimedone=883
+cmd key l
+rng rnd(20)=8 @hmonas uhitm.c:5773
+rng d(1,8)=2 @gulpum uhitm.c:4962
+msg You enclose it!
+msg You release it!
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=3 @hmonas uhitm.c:5773
+rng d(2,8)=6 @gulpum uhitm.c:4962
+msg You enclose it!
+msg It is being squashed!
+msg You release it!
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=5 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg It bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=0 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=77 @moveloop_core allmain.c:360
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=9 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg It bites!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=25 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=16 @moveloop_core allmain.c:360
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=16 @mattacku mhitu.c:810
+msg It misses!
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=28 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=43 @moveloop_core allmain.c:360
+rng rn2(5)=1 @distfleeck monmove.c:538
+rng rnd(20)=6 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
+msg It bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=72 @moveloop_core allmain.c:360
+mon 57 mhp=161
+hero moves=22 track={"cnt":21,"pnt":21,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=589 mtimedone=879
+cmd key l
+rng rnd(20)=9 @hmonas uhitm.c:5773
+rng d(1,8)=7 @gulpum uhitm.c:4962
+msg You enclose it!
+msg You release it!
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=10 @hmonas uhitm.c:5773
+rng d(2,8)=11 @gulpum uhitm.c:4962
+msg You enclose it!
+msg It is being squashed!
+msg You release it!
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=1 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
+msg It bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=8 @mcalcmove mon.c:1164
+rng rn2(70)=6 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=90 @moveloop_core allmain.c:360
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rnd(20)=7 @mattacku mhitu.c:810
+rng d(1,2)=1 @hitmu mhitu.c:1191
+msg It bites!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rn2(12)=6 @mcalcmove mon.c:1164
+rng rn2(70)=31 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=31 @moveloop_core allmain.c:360
+rng rn2(5)=0 @distfleeck monmove.c:538
+rng rnd(20)=13 @mattacku mhitu.c:810
+msg It just misses!
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=24 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=30 @moveloop_core allmain.c:360
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rnd(20)=6 @mattacku mhitu.c:810
+rng d(1,2)=2 @hitmu mhitu.c:1191
+msg It bites!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rn2(12)=2 @mcalcmove mon.c:1164
+rng rn2(70)=14 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(94)=75 @moveloop_core allmain.c:360
+rng rn2(31)=28 @moveloop_core allmain.c:415
+mon 57 mhp=143
+hero moves=26 track={"cnt":25,"pnt":25,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=584 mtimedone=875

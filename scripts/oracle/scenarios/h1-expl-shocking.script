@@ -1,0 +1,21 @@
+; h1-expl-shocking: a shocking sphere explodes on a target
+@turns
+@magic
+@forms
+@want @explum uhitm\.c:4893\b
+@retry 12
+yn-default n
+setup
+identify
+monset hill_giant hp 400
+monset hill_giant hpmax 400
+set form shocking_sphere
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+log off
+probe

@@ -1,0 +1,26 @@
+; h1-rust: the attacks of a rust monster
+@turns
+@magic
+@forms
+@want @damageum uhitm\.c:4842\b
+@retry 6
+yn-default n
+setup
+identify
+monset iron_golem hp 400
+monset iron_golem hpmax 400
+set form rust_monster
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

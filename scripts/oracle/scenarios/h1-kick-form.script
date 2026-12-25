@@ -1,0 +1,29 @@
+; h1-kick-form: a form's kick command
+@turns
+@magic
+@forms
+@want @damageum uhitm
+@retry 12
+yn-default n
+setup
+identify
+monset hill_giant hp 400
+set form horse
+set mh 600
+set mtimedone 900
+probe
+log on
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+key ^D
+yn l
+log off
+probe

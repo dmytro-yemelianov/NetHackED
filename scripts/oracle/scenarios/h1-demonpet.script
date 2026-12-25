@@ -1,0 +1,48 @@
+; h1-demonpet: a demon form calls for help
+@turns
+@magic
+@forms
+@want @demonpet uhitm\.c:2140\b
+@retry 30
+yn-default n
+setup
+identify
+monset hill_giant hp 900
+monset hill_giant hpmax 900
+set form horned_devil
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

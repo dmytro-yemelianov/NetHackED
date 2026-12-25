@@ -1,0 +1,24 @@
+; h1-gulp-green-mold: a purple worm engulfs a green mold
+@turns
+@magic
+@forms
+@want @gulpum uhitm\.c:4962\b
+@retry 25
+yn-default n
+setup
+identify
+monset green_mold hp 5
+monset green_mold hpmax 5
+set form purple_worm
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

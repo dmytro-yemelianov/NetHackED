@@ -1,0 +1,32 @@
+; h1-hug-rope: the rope golem grabs and squeezes
+@turns
+@magic
+@forms
+@want @damageum uhitm\.c:4842\b
+@retry 20
+yn-default n
+setup
+identify
+monset hill_giant hp 900
+monset hill_giant hpmax 900
+set form rope_golem
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

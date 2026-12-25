@@ -1,0 +1,24 @@
+; h1-gulp-nurse: a purple worm engulfs a nurse
+@turns
+@magic
+@forms
+@want @gulpum uhitm\.c:4962\b
+@retry 25
+yn-default n
+setup
+identify
+monset nurse hp 300
+monset nurse hpmax 300
+set form purple_worm
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

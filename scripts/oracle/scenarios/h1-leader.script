@@ -1,0 +1,25 @@
+; h1-leader: the Norn dies to a minotaur
+@turns
+@magic
+@forms
+@want You kill
+@retry 20
+yn-default n
+setup
+identify
+monset Norn hp 1
+set form minotaur
+set mh 600
+set mtimedone 900
+probe
+log on
+key F
+key l
+key F
+key l
+key F
+key l
+key F
+key l
+log off
+probe

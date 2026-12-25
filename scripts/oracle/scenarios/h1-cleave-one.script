@@ -1,0 +1,21 @@
+; h1-cleave-one: Cleaver sweeps three jackals
+@turns
+@magic
+@forms
+@want @hitum_cleave uhitm\.c:709\b
+@retry 8
+yn-default n
+setup
+identify
+set artifact a Cleaver
+monset hill_giant hp 400
+probe
+log on
+key w
+yn a
+key l
+key l
+key l
+key l
+log off
+probe

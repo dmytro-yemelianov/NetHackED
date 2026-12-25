@@ -1,0 +1,24 @@
+; h1-gulp-drain: a energy vortex engulfs a elf
+@turns
+@magic
+@forms
+@want @gulpum uhitm\.c:5141\b
+@retry 25
+yn-default n
+setup
+identify
+monset elf hp 300
+monset elf hpmax 300
+set form energy_vortex
+set mh 600
+set mtimedone 900
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

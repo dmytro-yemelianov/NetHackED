@@ -1,0 +1,31 @@
+; h1-weap-marilith: a marilith with two swords and claws
+@turns
+@magic
+@forms
+@want @hmonas uhitm\.c:5521\b
+@retry 6
+yn-default n
+setup
+identify
+monset hill_giant hp 400
+monset hill_giant hpmax 400
+set form marilith
+set mh 600
+set mtimedone 900
+probe
+log on
+key w
+yn a
+key x
+key w
+yn b
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

@@ -1,0 +1,29 @@
+; h1-silver-ring-claw: claws with a silver ring against a werejackal
+@turns
+@magic
+@forms
+@want @damageum uhitm\.c:4842\b
+@retry 6
+yn-default n
+setup
+identify
+monset werejackal hp 400
+monset werejackal hpmax 400
+set form owlbear
+set mh 600
+set mtimedone 900
+probe
+log on
+key P
+yn a
+yn r
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

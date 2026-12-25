@@ -1,0 +1,32 @@
+; h1-stagger-thick: a martial blow against a mumak
+@turns
+@magic
+@forms
+@role Monk
+@want @hmon_hitmon_stagger uhitm\.c:1576\b
+@retry 30
+yn-default n
+setup
+identify
+monset mumak hp 500
+monset mumak hpmax 500
+set skill martial_arts 6
+set str 18
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe

@@ -1,0 +1,27 @@
+; h1-unparalyze: a paralyzed target may wake to the blow
+@turns
+@magic
+@forms
+@want @mon_maybe_unparalyze uhitm\.c:354\b
+@retry 8
+yn-default n
+setup
+identify
+monset hill_giant hp 400
+monset hill_giant hpmax 400
+set form giant_beetle
+set mh 600
+set mtimedone 900
+monset hill_giant frozen 100
+probe
+log on
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+key l
+log off
+probe
