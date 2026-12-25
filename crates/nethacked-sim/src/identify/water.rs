@@ -15,8 +15,8 @@ use crate::world::{maybe_half_phys, say, SimulationWorld};
 impl SimulationWorld {
     /// C `peffect_water(otmp)`: what holy water does turns on whom the hero
     /// prays to and what she is.
-    // not modelled: hliquid's other liquids for a hallucinating hero (M7b);
-    // the exercise after `you_were` does not wait for its answer (M7b)
+    // not modelled: hliquid's other liquids for a hallucinating hero (M8);
+    // the exercise after `you_were` does not wait for its answer (M7c)
     // C: potion.c peffect_water
     pub(crate) fn peffect_water(
         &mut self,

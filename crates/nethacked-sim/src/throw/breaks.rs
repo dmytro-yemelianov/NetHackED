@@ -112,7 +112,7 @@ impl SimulationWorld {
 
     /// Break `obj` at `at`: what breaking it does, the shop's charge for it,
     /// and the object is gone; a boulder or a statue its caller disposes of.
-    // not modelled: crackable glass armor (`erode_obj`) (M7b)
+    // not modelled: crackable glass armor (`erode_obj`) (M7c)
     // C: dothrow.c breakobj
     pub(crate) fn breakobj(
         &mut self,

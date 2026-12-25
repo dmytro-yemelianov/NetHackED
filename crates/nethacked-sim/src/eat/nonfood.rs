@@ -151,7 +151,7 @@ impl SimulationWorld {
         } else if matches!(class, ItemClass::Ring | ItemClass::Amulet) {
             self.eataccessory(otmp, events);
         }
-        // not modelled: o_unleash of a leash in use, which no state tells (M7b)
+        // not modelled: o_unleash of a leash in use, which no state tells (M7c)
         if self.ending.game.is_some() || !self.arena.items.contains_key(otmp) {
             return;
         }

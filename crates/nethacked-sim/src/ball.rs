@@ -62,7 +62,7 @@ impl SimulationWorld {
 
     /// C `placebc()`: the ball and the chain, off the map, go under the hero.
     /// Not while she is swallowed, but on the Plane of Water.
-    // not modelled: bcrestriction, which unplacebc_and_covet_placebc sets (M7b)
+    // not modelled: bcrestriction, which unplacebc_and_covet_placebc sets (M7c)
     // C: ball.c placebc, check_restriction
     pub(crate) fn placebc(&mut self, events: &mut Vec<GameEvent>) {
         let free = |w: &Self, chain: ItemId| w.arena.items[chain].location == ItemLocation::Limbo;

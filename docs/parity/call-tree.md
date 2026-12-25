@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1799 | 429 | 13,284 | 85 | 521 |
+| done | 2228 | 1799 | 429 | 13,284 | 84 | 521 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
 | M7 | 990 | 820 | 170 | 6,629 | 102 | 230 |
 | M8 | 262 | 55 | 207 | 9,129 | 19 | 42 |
 | ui | 1185 | 195 | 990 | 28,823 | 17 | 85 |
-| **all** | 5075 | 3257 | 1818 | 58,502 | 224 | 965 |
+| **all** | 5075 | 3257 | 1818 | 58,502 | 223 | 965 |
 
 ## The plan's tree (M7b)
 
@@ -25,8 +25,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
 | M7 | 1 | 176 |
-| M7b | 1 | 12 |
-| M7c | 1 | 247 |
+| M7c | 2 | 259 |
 | M8 | 13 | 523 |
 | interface | 7 | 132 |
 
@@ -115,7 +114,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### E1
 
-42 ports, 37 ported, 9 missing calls, 6 unported functions reached.
+42 ports, 37 ported, 9 missing calls, 5 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -129,12 +128,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
-| apply.c `o_unleash` | 1 | `eatspecial` | 12 | M7b |
+| apply.c `o_unleash` | 1 | `eatspecial` | 12 | M7c |
 | hack.c `still_chewing` | 1 | `doeat` | 176 | M7 |
 | rumors.c `couldnt_open_file` | 1 | `getrumor` | 13 | M8 |
 | rumors.c `init_rumors` | 1 | `getrumor` | 23 | M8 |
 | steed.c `dismount_steed` | 1 | `cpostfx` | 247 | M7c |
-| invent.c `update_inventory` | 2 | `o_unleash` | 29 | interface |
 
 ### E2
 
@@ -404,7 +402,6 @@ Silent calls are in italics.
 | dokick.c `kick_ouch` | *`isok`*, *`on_level`* |
 | dokick.c `really_kick_object` | *`on_level`* |
 | dokick.c `ship_object` | *`t_at`* |
-| dothrow.c `breakobj` | `erode_obj` |
 | dothrow.c `hitfloor` | *`t_at`* |
 | dothrow.c `hurtle_step` | *`on_level`*, `drag_ball` |
 | dothrow.c `mhurtle_step` | *`place_monster`* |
