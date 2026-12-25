@@ -1,7 +1,7 @@
 //! A monster leaves the level (V1; C dog.c `keepdogs`, `migrate_to_level`,
 //! `update_mlstmv`, mon.c `migrate_mon`).
 
-use nethacked_arena::{ActorId, ActorRecord, DLevel, ItemId, ItemRecord, MCoord};
+use nethacked_arena::{ActorId, ActorRecord, DLevel, ItemId, ItemLocation, MCoord};
 use nethacked_data::attack_tables::MAX_NUM_WORMS;
 use nethacked_data::mflags::M2_STALK;
 use nethacked_data::mondata::{emits_light, is_rider};
@@ -220,27 +220,34 @@ impl SimulationWorld {
         }
     }
 
-    /// `mon` and its pack, everything inside what it carries too, leave the
-    /// arena (C: `relmon` takes it off `fmon`, and its `minvent` goes along).
-    pub(crate) fn unlink_mon(
-        &mut self,
-        mon: ActorId,
-    ) -> Option<(ActorRecord, Vec<(ItemId, ItemRecord)>)> {
+    /// `mon` leaves the arena, its pack is on no level (C: `relmon` takes it
+    /// off `fmon`, and its `minvent` goes along).
+    pub(crate) fn unlink_mon(&mut self, mon: ActorId) -> Option<(ActorRecord, Vec<ItemId>)> {
         let pack = self.unlink_pack(mon);
         let mut actor = self.arena.destroy_actor(mon)?;
         actor.coord = off_map();
         Some((actor, pack))
     }
 
-    /// All that `mon` carries leaves the arena.
-    pub(crate) fn unlink_pack(&mut self, mon: ActorId) -> Vec<(ItemId, ItemRecord)> {
-        let mut pack = Vec::new();
-        let mut todo = self.arena.items_carried_by(mon);
-        while let Some(item) = todo.pop() {
-            todo.extend(self.arena.items_in_container(item));
-            pack.extend(self.arena.destroy_item(item).map(|rec| (item, rec)));
+    /// What `mon` carries goes away with it, in the order it has it: no box
+    /// is emptied, and no timer or lamp stops.
+    pub(crate) fn unlink_pack(&mut self, mon: ActorId) -> Vec<ItemId> {
+        let pack = self.arena.items_carried_by(mon);
+        for &obj in &pack {
+            self.arena.items[obj].location = ItemLocation::Migrating;
         }
         pack
+    }
+
+    /// The pack of one that is gone from `migrating_mons` is gone too.
+    // C: part of mkobj.c discard_minvent
+    pub(crate) fn discard_pack(&mut self, pack: Vec<ItemId>) {
+        for obj in pack {
+            if self.arena.items.contains_key(obj) {
+                self.obj_extract_self(obj);
+                self.obfree(obj);
+            }
+        }
     }
 
     /// C `migrate_mon(mtmp, target_lev, xyloc)` (mon.c:3843): one on the map
@@ -284,14 +291,19 @@ impl SimulationWorld {
     /// C `discard_migrations()` (dog.c:938): on the way into the endgame, the
     /// monsters bound for the levels left behind are gone, with their packs;
     /// the Wizard and those bound for the endgame stay.
-    // not modelled: C's `discard_minvent` and `obfree` of a pack, which goes
-    // with its record, and the light of one that emits it
-    // (`del_light_source`, M7)
+    // the light of one that emits it (`del_light_source`) shines for actors
+    // on the map alone
     // C: dog.c discard_migrations
     pub fn discard_migrations(&mut self) {
         let endgame = |b: BranchId| b == BranchId::ElementalPlanes;
-        self.migrating
-            .retain(|m| m.actor.mon.iswiz || endgame(m.mux));
+        let away = std::mem::take(&mut self.migrating);
+        let (keep, gone): (Vec<_>, Vec<_>) = away
+            .into_iter()
+            .partition(|m| m.actor.mon.iswiz || endgame(m.mux));
+        self.migrating = keep;
+        for mm in gone {
+            self.discard_pack(mm.pack);
+        }
         // objects get similar treatment, contents too
         let away = std::mem::take(&mut self.carry.migrating_objs);
         let (keep, gone): (Vec<_>, Vec<_>) = away

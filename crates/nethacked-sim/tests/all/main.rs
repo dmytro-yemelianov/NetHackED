@@ -140,6 +140,7 @@ mod m7b_choice_tests;
 mod m7b_food_tests;
 mod m7b_invoke_tests;
 mod m7b_new_game_tests;
+mod m7b_pack_tests;
 mod m7b_questions_tests;
 mod m7b_repair_tests;
 mod m7b_role_tests;

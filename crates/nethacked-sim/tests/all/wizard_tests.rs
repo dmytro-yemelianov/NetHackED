@@ -7,7 +7,7 @@ mod one_hero;
 #[path = "support/walk.rs"]
 mod walk;
 
-use nethacked_arena::{ActorId, MApType};
+use nethacked_arena::{ActorId, ItemLocation, MApType};
 use nethacked_data::attack_tables::{RANDOM_INSULT, RANDOM_MALEDICTION};
 use nethacked_data::mflags::{
     M3_WANTSAMUL, M3_WANTSARTI, M3_WANTSBELL, M3_WANTSBOOK, M3_WANTSCAND,
@@ -747,8 +747,8 @@ fn resurrect_leaves_a_wizard_who_cannot_come() {
     let wiz = wizard_away(&mut w, 200);
     // migrate_mon drops the Amulet (mon.c mdrop_special_objs): he has it in his pack there
     let amu = give(&mut w, wiz, K::AMULET_OF_YENDOR);
-    let rec = w.arena.destroy_item(amu).expect("the Amulet");
-    w.migrating[0].pack.push((amu, rec));
+    w.arena.items[amu].location = ItemLocation::Migrating;
+    w.migrating[0].pack.push(amu);
     let mut ev = Vec::new();
     w.resurrect(&mut ev);
     assert!(wizards(&w).is_empty() && w.migrating.len() == 1);

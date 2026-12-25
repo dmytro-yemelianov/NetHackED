@@ -257,7 +257,11 @@ fn changed_items(got: &SimulationWorld, exp: &SimulationWorld, ch: &mut Changes)
         let is_top = |id| got.arena.items.get(id) == Some(top);
         match top.location {
             ItemLocation::Buried(_) => true,
-            ItemLocation::Migrating => got.carry.migrating_objs.iter().any(|m| is_top(m.item)),
+            ItemLocation::Migrating => {
+                let packs = got.migrating.iter().flat_map(|m| m.pack.iter().copied());
+                let objs = got.carry.migrating_objs.iter().map(|m| m.item);
+                objs.chain(packs).any(is_top)
+            }
             // C's OBJ_FREE: the ball and the chain of a hero who is swallowed
             ItemLocation::Limbo if bound.into_iter().flatten().any(is_top) => true,
             _ => got.level.billobjs.iter().any(|id| is_top(*id)),

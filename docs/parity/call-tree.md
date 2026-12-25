@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1796 | 432 | 13,360 | 103 | 528 |
+| done | 2228 | 1796 | 432 | 13,360 | 104 | 528 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
 | M7 | 990 | 818 | 172 | 6,666 | 102 | 231 |
 | M8 | 262 | 55 | 207 | 9,129 | 19 | 42 |
 | ui | 1185 | 195 | 990 | 28,823 | 17 | 85 |
-| **all** | 5075 | 3252 | 1823 | 58,615 | 242 | 973 |
+| **all** | 5075 | 3252 | 1823 | 58,615 | 243 | 973 |
 
 ## The plan's tree (M7b)
 
@@ -384,6 +384,7 @@ Silent calls are in italics.
 | do_wear.c `doffing` | `Armor_off` (callback), `Boots_off` (callback), `Cloak_off` (callback), `Gloves_off` (callback), `Helmet_off` (callback), `Shield_off` (callback), `Shirt_off` (callback) |
 | do_wear.c `donning` | *`Shield_on` (callback)*, *`Shirt_on` (callback)*, `Armor_on` (callback), `Boots_on` (callback), `Cloak_on` (callback), `Gloves_on` (callback), `Helmet_on` (callback) |
 | do_wear.c `toggle_stealth` | `x_monnam` |
+| dog.c `discard_migrations` | `discard_minvent` |
 | dog.c `keepdogs` | *`ledger_no`* |
 | dog.c `make_familiar` | *`christen_monst`* |
 | dog.c `mon_arrive` | *`builds_up`*, *`on_level`*, *`stairway_find_dir`* |
