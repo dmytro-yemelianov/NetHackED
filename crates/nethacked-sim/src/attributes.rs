@@ -404,7 +404,7 @@ impl SimulationWorld {
             || a.sliming.is_some()
             || self.stunned()
             || t.confused > 0
-            || t.hallucinating > 0
+            || self.hallucination()
             || (self.progress.atemp[Attr::Str.index()] < 0 && self.hero_is_weak())
     }
 }

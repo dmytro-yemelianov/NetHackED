@@ -79,7 +79,7 @@ impl SimulationWorld {
         (m.is_peaceful || tame(m))
             && self.canspotmon(m)
             && t.confused == 0
-            && t.hallucinating == 0
+            && !self.hallucination()
             && !self.stunned()
     }
 

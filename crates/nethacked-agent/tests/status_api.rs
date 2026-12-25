@@ -9,7 +9,7 @@ use nethacked_agent::{
     command_for_key, direction_for_key, AgentSession, Answer, Command, Reply, Status,
 };
 use nethacked_arena::ItemLocation;
-use nethacked_data::props::intrinsic::FROMOUTSIDE;
+use nethacked_data::props::intrinsic::{FROMFORM, FROMOUTSIDE};
 use nethacked_data::role_tables::ROLE_STATS;
 use nethacked_data::roles::CharacterConfig;
 use nethacked_data::{ItemKindId as I, Prop};
@@ -80,6 +80,14 @@ fn time_and_exp_flags() {
     assert!(two.ends_with(" Xp:1 T:1"), "{two}");
     let [_, two] = s.status_lines(80, false, true);
     assert!(two.ends_with(" Xp:1/7"), "{two}");
+}
+
+// C: botl.c condtests[bl_stun], Stunned: a bat's form has it without a timer
+#[test]
+fn a_form_that_is_always_stunned_shows_it() {
+    let mut s = valkyrie();
+    s.world_mut().set_intrinsic(Prop::Stunned, FROMFORM);
+    assert_eq!(s.status().conditions, ["Stun"]);
 }
 
 #[test]

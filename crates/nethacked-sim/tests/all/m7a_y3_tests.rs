@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 
 use nethacked_core::inventory::EncumbranceTier;
 use nethacked_core::Reply;
+use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
 use nethacked_sim::spell::{Spell, KEEN};
 use nethacked_sim::{ActionAst, Buc, GameEvent, SimulationWorld, Tile};
@@ -325,4 +326,17 @@ fn a_stunned_hero_does_not_learn_the_wand_that_leaves_her_there() {
     assert!(!knows_after(hero(), 50));
     // a form's stun, which no timer counts
     assert!(!knows_after(in_form(M::STALKER, (30, 30)), 0));
+}
+
+// C: display.h is_safemon, Hallucination: resisted, she still knows her dog
+#[test]
+fn a_resisted_hallucination_leaves_the_dog_safe() {
+    let mut w = hero();
+    let dog = spawn(&mut w, M::LITTLE_DOG, EAST);
+    w.arena.actors[dog].tameness = 10;
+    w.arena.actors[dog].is_peaceful = true;
+    w.hero.afflictions.transient.hallucinating = 50;
+    w.set_intrinsic(Prop::HallucRes, FROMOUTSIDE);
+    act(&mut w, ActionAst::Move(Direction::East));
+    assert_eq!(w.hero_coord(), EAST);
 }

@@ -213,7 +213,7 @@ pub(crate) fn conditions(w: &SimulationWorld) -> (Vec<&'static str>, Vec<&'stati
     ]);
     let others = pick(&[
         (blind, "Blind"),
-        (t.stunned > 0, "Stun"),
+        (w.stunned(), "Stun"),
         (t.confused > 0, "Conf"),
         (w.hallucination(), "Hallu"),
         (lev, "Lev"),
