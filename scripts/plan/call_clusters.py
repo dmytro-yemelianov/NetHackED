@@ -64,7 +64,8 @@ ENGINE_LANES = {"sim", "weapons", "ident", "names", "grammar", "mkobj", "stacks"
                 "trap", "pit", "water", "tele", "dig", "lock", "feature",
                 "glue", "dungeon", "select", "map", "thing", "maze",
                 "bridge", "music", "planes", "end",
-                "spells", "gods", "wands", "potions", "form"}
+                "spells", "gods", "wands", "potions", "form",
+                "roles", "food", "light", "arti", "scrolls"}
 # Lanes whose tasks are no engine slices (frontends, tools, the agent API, the oracle). A lane in neither
 # set that names C functions makes `check_lanes` stop: add the lane to one of the two sets.
 OTHER_LANES = {"oracle", "agent", "terminal", "browser", "tools", "crates", "surface", "book", "bookpage"}
@@ -77,7 +78,8 @@ NOT_A_SLICE = {"2026-12-11-m3": {"X0"}, "2026-12-11-m4": {"X0", "X1", "X2", "X3"
                "2026-12-13-m5a": {"X0", "X1", "X2"}, "2026-12-19-m5b": {"X0", "X1", "X2"},
                "2026-12-20-m5c": {"X0", "X1", "X2"},
                "2026-12-22-m6a": {"X1", "X2"}, "2026-12-23-m6b": {"X0", "X1", "X2"},
-               "2026-12-24-m6c": {"X1"}, "2026-12-24-m7a": {"X1", "X2"}}
+               "2026-12-24-m6c": {"X1"}, "2026-12-24-m7a": {"X1", "X2"},
+               "2026-12-25-m7b": {"X1", "X2"}}
 
 
 def source_line(marker):

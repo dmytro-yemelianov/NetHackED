@@ -244,8 +244,8 @@ impl SimulationWorld {
         true
     }
 
-    /// C `special_dmgval(&youmonst, mon, W_ARMF)`: blessed or silver boots.
-    // C: weapon.c special_dmgval
+    /// The boots of `special_dmgval(&youmonst, mon, W_ARMF)`: blessed or silver.
+    // C: part of special_dmgval (weapon.c)
     fn boots_dmgval(&mut self, mon: ActorId) -> i32 {
         let boots = self.worn_in(ArmorSlot::Boots);
         let Some(boots) = boots.and_then(|b| self.weapon_obj(b)) else {
