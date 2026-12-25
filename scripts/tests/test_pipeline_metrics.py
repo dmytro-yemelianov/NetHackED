@@ -15,6 +15,7 @@ REPO = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("pipeline_metrics", REPO / "scripts" / "plan" / "pipeline_metrics.py")
 pm = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pm)
+pm.read_sleeps = lambda: ()  # the machine's own log is never read by a test
 
 T0 = dt.datetime(2026, 12, 12, 8, 0, tzinfo=dt.timezone.utc)
 
@@ -66,11 +67,11 @@ class Transcript:
     def write(self, path):
         Path(path).write_text("\n".join(json.dumps(x) for x in self.lines))
 
-    def analyse(self):
+    def analyse(self, sleeps=None):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "agent-x.jsonl"
             p.write_text("\n".join(json.dumps(x) for x in self.lines))
-            return pm.analyse(str(p))
+            return pm.analyse(str(p), sleeps=sleeps)
 
 
 class Metrics(unittest.TestCase):
@@ -173,7 +174,7 @@ class Metrics(unittest.TestCase):
         t.msg(182, "m2", cw=100)
         r = t.analyse()
         self.assertEqual(r["idle_min"], 180.0)
-        self.assertEqual(r["idle_by_cause_min"], {"limit": 180.0, "bg": 0.0, "msg": 0.0, "unexpl": 0.0})
+        self.assertEqual(r["idle_by_cause_min"], {"limit": 180.0, "bg": 0.0, "msg": 0.0, "unexpl": 0.0, "sleep": 0.0})
         t = Transcript()  # a run of overloaded errors, then the agent goes on by itself
         t.msg(0, "m1", cw=100)
         t.error(1, "API Error: Overloaded", "overloaded")
@@ -198,7 +199,7 @@ class Metrics(unittest.TestCase):
         t.error(91, "API Error: Your computer went to sleep", "server_error")
         t.msg(200, "m1", cw=1)
         r = t.analyse()
-        self.assertEqual(r["idle_by_cause_min"], {"limit": 0.0, "bg": 0.0, "msg": 90.0, "unexpl": 109.0})
+        self.assertEqual(r["idle_by_cause_min"], {"limit": 0.0, "bg": 0.0, "msg": 90.0, "unexpl": 109.0, "sleep": 0.0})
         self.assertEqual(r["idle_min"], 199.0)
 
     def test_collect_finds_workflow_agents_and_the_main_session(self):
@@ -244,6 +245,56 @@ class Metrics(unittest.TestCase):
             self.assertEqual(sorted(rows), ["orchestrator"])  # the agent ended before the window
             self.assertEqual(rows["orchestrator"]["cache_write_tokens"], 7)
             self.assertGreaterEqual(rows["orchestrator"]["start"], since[:16])
+
+
+PMSET = """\
+2026-12-24 21:32:55 +0200 Sleep               \tEntering Sleep state due to 'Idle Sleep':TCPKeepAlive=active
+2026-12-24 21:32:56 +0200 Wake Requests       \t[process=dasd request=SleepService]
+2026-12-24 21:36:48 +0200 DarkWake            \tDarkWake from Deep Idle [CDNP]
+2026-12-24 21:36:54 +0200 Sleep               \tEntering Sleep state due to 'Maintenance Sleep'
+2026-12-24 23:50:07 +0200 Wake                \tWake from Hibernate [CDNVA]
+2026-12-25 01:00:00 +0200 Sleep               \tEntering Sleep state due to 'Idle Sleep'
+"""
+
+
+class SleepTests(unittest.TestCase):
+    def test_a_sleep_runs_to_a_full_wake_and_a_dark_wake_does_not_end_it(self):
+        spans = pm.parse_pmset(PMSET)
+        self.assertEqual([(a.isoformat(), b.isoformat()) for a, b in spans],
+                         [("2026-12-24T21:32:55+02:00", "2026-12-24T23:50:07+02:00")])
+
+    def slept(self, a, b):
+        return [(T0 + dt.timedelta(minutes=a), T0 + dt.timedelta(minutes=b))]
+
+    def test_the_slept_part_of_a_gap_is_its_own_cause(self):
+        t = Transcript()
+        t.text(0)
+        t.text(100)
+        r = t.analyse(sleeps=self.slept(10, 70))
+        self.assertEqual(r["idle_by_cause_min"]["sleep"], 60.0)
+        self.assertEqual(r["idle_by_cause_min"]["unexpl"], 40.0)
+        self.assertEqual(r["idle_min"], 100.0)
+
+    def test_sleep_is_idle_in_a_gap_that_a_command_explains(self):
+        t = Transcript()
+        c = t.call(0, "Bash", {"command": "cargo test -p x"})
+        t.result(100, c)
+        r = t.analyse(sleeps=self.slept(10, 70))
+        self.assertEqual((r["idle_min"], r["active_min"]), (60.0, 40.0))
+        self.assertEqual(r["buckets_min"]["tool:check:crate-tests"], 40.0)
+
+    def test_a_machine_without_pmset_has_no_sleep(self):
+        real = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(real)
+        path, os.environ["PATH"] = os.environ.get("PATH", ""), ""
+        try:
+            self.assertEqual(real.read_sleeps(), ())
+        finally:
+            os.environ["PATH"] = path
+
+    def test_until_cuts_a_transcript(self):
+        lines = [json.dumps({"timestamp": f"2026-12-12T0{h}:00:00Z"}) for h in (7, 8, 9)]
+        self.assertEqual(pm.after(lines, "2026-12-12T08", "2026-12-12T09"), lines[1:2])
 
 
 class ByDayTests(unittest.TestCase):

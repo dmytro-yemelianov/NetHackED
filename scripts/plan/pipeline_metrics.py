@@ -18,6 +18,8 @@ and splits every agent's wall time into:
   after a harness line about a usage limit, or after a run of `rate_limit`/`overloaded` errors),
   `bg` (a background command it started is still pending and never reports), `msg` (the gap ends in
   a message from the coordinator, after the agent had stopped), `unexpl` (nothing explains it).
+  `sleep` is taken out first: the part of a gap over IDLE_MIN in which the Mac slept, from `pmset -g log`
+  (Entering Sleep to a full Wake; a DarkWake does not end it), also in a gap that a command explains.
 
 Tokens: input, cache read, cache write and output tokens, counted once per assistant message (by its
 id; one message is written to the transcript as several lines), the peak context of one request
@@ -39,7 +41,7 @@ redirects, `cp`/`mv` onto a `.rs`, `git apply`, python or perl scripts that writ
 calls and output tokens.
 
 Usage:
-  pipeline_metrics.py SUBAGENTS_DIR... [--since 2026-12-11T00:00] [--match M3]
+  pipeline_metrics.py SUBAGENTS_DIR... [--since 2026-12-11T00:00] [--until T] [--match M3]
                       [--json] [--no-main] [--by-day]
 
 --by-day prints a table of the dollars (list prices) and the minutes idle on a usage limit for each
@@ -50,10 +52,12 @@ midnight is cut there.
 import argparse
 import collections
 import datetime as dt
+import functools
 import glob
 import json
 import os
 import re
+import subprocess
 import sys
 
 
@@ -65,12 +69,55 @@ IDLE_MIN = 10
 LIMIT_LINE = re.compile(r"hit your [^.]{0,60}limit|usage limit|limit[^.]{0,60}reset", re.I)
 LIMIT_ERRORS = ("rate_limit", "overloaded", "overloaded_error")
 PROMPT_LIMIT = re.compile(r"usage limit (stopped|has reset|was reached|refused)|limit is reset|limit has reset", re.I)
-CAUSES = ("limit", "bg", "msg", "unexpl")
+CAUSES = ("limit", "bg", "msg", "unexpl", "sleep")
+PMSET_LINE = re.compile(r"(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d [+-]\d{4}) (Sleep|Wake) *\t(.*)")
 PY_WRITE = re.compile(r"write_text|write_bytes|\.write\(|open\([^)]*['\"][wa]|os\.replace|shutil\.(copy|move)")
 SHELL_EDIT = re.compile(
     r"\bsed\s+(-[A-Za-z]*i|--in-place)|\bperl\s+-[A-Za-z]*i|\bawk\s+-i\s+inplace|\btee\b|apply_patch|git\s+apply|"
     r"(?<![>=\-&|0-9])>>?\s*['\"]?[^\s&|;'\"<]+\.[A-Za-z]+\b|\b(cp|mv)\s+[^;&|]*\.(rs|toml|md)\b")
 RS_PATH = re.compile(r"\.rs\b")
+
+
+def parse_pmset(text):
+    """[(start, end)] of the sleeps in `pmset -g log`: from `Entering Sleep` to the next line of the domain
+    `Wake` (not `DarkWake`, not `Wake Requests`). A sleep that no Wake ends is left out."""
+    out, start = [], None
+    for line in text.splitlines():
+        m = PMSET_LINE.match(line)
+        if not m:
+            continue
+        when = dt.datetime.strptime(m.group(1), "%Y-%m-%d %H:%M:%S %z")
+        if m.group(2) == "Wake":
+            if start:
+                out.append((start, when))
+            start = None
+        elif m.group(3).startswith("Entering Sleep") and start is None:
+            start = when
+    return out
+
+
+@functools.lru_cache(maxsize=None)
+def read_sleeps():
+    """The sleeps of this machine, read once; none where there is no `pmset`."""
+    try:
+        r = subprocess.run(["pmset", "-g", "log"], capture_output=True, text=True, errors="replace")
+    except OSError:
+        return ()
+    return tuple(parse_pmset(r.stdout)) if r.returncode == 0 else ()
+
+
+def awake_spans(t0, t1, sleeps):
+    """The parts of t0..t1 outside the sleeps."""
+    out, cur = [], t0
+    for a, b in sleeps:
+        if b <= cur or a >= t1:
+            continue
+        if a > cur:
+            out.append((cur, a))
+        cur = b
+    if cur < t1:
+        out.append((cur, t1))
+    return out
 
 
 def bash_edits(cmd, rs_only=False):
@@ -325,20 +372,20 @@ def by_day_table(rows):
     return "\n".join(out)
 
 
-def after(lines, since):
-    """The lines stamped at or after `since` (ISO, UTC, any precision): a window of a transcript."""
+def after(lines, since, until=""):
+    """The lines stamped from `since` to before `until` (ISO, UTC, any precision): a window of a transcript."""
     out = []
     for line in lines:
         try:
             when = json.loads(line).get("timestamp", "")
         except ValueError:
             continue
-        if when and when >= since:
+        if when and when >= since and not (until and when >= until):
             out.append(line)
     return out
 
 
-def analyse(path, name=None, workflow="", run=None, since=""):
+def analyse(path, name=None, workflow="", run=None, since="", until="", sleeps=None):
     meta_path = path[: -len(".jsonl")] + ".meta.json"
     meta = {}
     if os.path.exists(meta_path):
@@ -351,8 +398,8 @@ def analyse(path, name=None, workflow="", run=None, since=""):
     usage_by_id = {}
     with open(path) as f:
         lines = f.readlines()
-    if since:  # 2026-12-20: the orchestrator's row, begun a day earlier, was dropped whole by --since
-        lines = after(lines, since)
+    if since or until:  # 2026-12-20: the orchestrator's row, begun a day earlier, was dropped whole by --since
+        lines = after(lines, since, until)
     rq, dropped = requests_of(lines, run or Run())
     for line in lines:  # one message is several lines with the same id: its usage is counted once
         try:
@@ -442,7 +489,6 @@ def analyse(path, name=None, workflow="", run=None, since=""):
     first_rs_edit = None
     tokens = 0
     tool_calls = 0
-    graph_calls = 0
     ws_runs = 0
     for i, ev in enumerate(events):
         kind, when = ev[0], ev[1]
@@ -476,8 +522,6 @@ def analyse(path, name=None, workflow="", run=None, since=""):
                 u = uses.get(cid)
                 if u and u[1] == "check:workspace-tests":
                     ws_runs += 1
-                if u and u[1] == "graph":
-                    graph_calls += 1
                 if u and first_rs_edit is None and (
                         u[1] == "edit:code" or (u[2] == "Bash" and bash_edits(u[3].get("command", ""), rs_only=True))):
                     first_rs_edit = when
@@ -487,16 +531,25 @@ def analyse(path, name=None, workflow="", run=None, since=""):
         gap = (when - events[i - 1][1]).total_seconds()
         if gap <= 0:
             continue
-        if gap > IDLE_MIN * 60 and not explained(ev, events[i - 1][1], uses, bg, notify_at):
-            idle += gap
-            idle_at.append((i, gap))
-            cause = idle_cause(events, i, uses, bg, notify_at)
-            idle_by[cause] += gap
-            if cause == "limit":
-                for day, sec in split_by_day(events[i - 1][1], when):
-                    limit_by_day[day] += sec / 60
-            buckets["idle"] += gap
-            continue
+        if gap > IDLE_MIN * 60:
+            awake = awake_spans(events[i - 1][1], when, read_sleeps() if sleeps is None else sleeps)
+            slept = gap - sum((b - a).total_seconds() for a, b in awake)
+            gap -= slept
+            cause = None if explained(ev, events[i - 1][1], uses, bg, notify_at) else \
+                idle_cause(events, i, uses, bg, notify_at)
+            lost = slept + (gap if cause else 0)
+            if lost:
+                idle += lost
+                idle_at.append((i, lost))
+                idle_by["sleep"] += slept
+                buckets["idle"] += lost
+            if cause:
+                idle_by[cause] += gap
+                if cause == "limit":
+                    for a, b in awake:
+                        for day, sec in split_by_day(a, b):
+                            limit_by_day[day] += sec / 60
+                continue
         if kind == "assistant":
             nxt = "text"
             for ev2 in events[i:]:
@@ -534,7 +587,6 @@ def analyse(path, name=None, workflow="", run=None, since=""):
         if first_rs_edit else None,
         "workspace_test_runs": ws_runs,
         "tool_calls": tool_calls,
-        "graph_calls": graph_calls,
         "output_tokens": tokens,
         "input_tokens": tot["in"],
         "cache_read_tokens": tot["cr"],
@@ -592,20 +644,20 @@ def workflow_name(sessiondir, run):
     return run
 
 
-def collect(subdir, main=True, run=None, since=""):
+def collect(subdir, main=True, run=None, since="", until=""):
     """Every agent under a `subagents/` directory: the agents of the session, the agents of workflows
     (`workflows/<run>/agent-*.jsonl`) and, beside the directory, the session's own transcript."""
     run = run or Run()
     rows = []
     for p in sorted(glob.glob(os.path.join(subdir, "agent-*.jsonl"))):
-        rows.append(analyse(p, run=run, since=since))
+        rows.append(analyse(p, run=run, since=since, until=until))
     sessiondir = os.path.dirname(os.path.abspath(subdir.rstrip("/")))
     for p in sorted(glob.glob(os.path.join(subdir, "workflows", "*", "agent-*.jsonl"))):
         wf = os.path.basename(os.path.dirname(p))
-        rows.append(analyse(p, workflow=workflow_name(sessiondir, wf), run=run, since=since))
+        rows.append(analyse(p, workflow=workflow_name(sessiondir, wf), run=run, since=since, until=until))
     session = sessiondir + ".jsonl"
     if main and os.path.exists(session):
-        r = analyse(session, name="orchestrator", run=run, since=since)
+        r = analyse(session, name="orchestrator", run=run, since=since, until=until)
         if r:
             r["agent"] = "orchestrator"
             rows.append(r)
@@ -643,6 +695,7 @@ def main():
     ap.add_argument("dir", nargs="+", help="session directories; an earlier one keeps a message that a later one repeats")
     ap.add_argument("--since", default="", help="count only what happened from this UTC time on (2026-12-20T08:48): "
                     "a transcript that began earlier is cut there, the orchestrator's too")
+    ap.add_argument("--until", default="", help="count only what happened before this UTC time")
     ap.add_argument("--match", default="")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--by-model", action="store_true", help="print the total per model")
@@ -651,7 +704,7 @@ def main():
     ap.add_argument("--no-main", action="store_true", help="leave out the main session's transcript")
     a = ap.parse_args()
     run = Run()
-    rows = [r for d in a.dir for r in collect(d, main=not a.no_main, run=run, since=a.since)
+    rows = [r for d in a.dir for r in collect(d, main=not a.no_main, run=run, since=a.since, until=a.until)
             if not (a.match and a.match not in r["desc"])]
     rows.sort(key=lambda r: r["start"])
     if a.by_day:
@@ -667,7 +720,7 @@ def main():
     cost_heads = ["$", "in $", "write $", "read $", "out $", "model", "effort", "requests", "calls/req",
                   "first ctx k", "mean ctx k", "compactions", "think %"] + ["rewrite $ " + g for g in GAP_BUCKETS]
     cols = (["agent", "model", "start", "wall", "active"] + heads + cause_heads
-            + ["ws test runs", "to 1st .rs edit", "graph calls", "tool calls"] + tok_heads + cost_heads)
+            + ["ws test runs", "to 1st .rs edit", "tool calls"] + tok_heads + cost_heads)
     print("| " + " | ".join(cols) + " |")
     print("|" + "---|" * len(cols))
     tot = collections.Counter()
@@ -683,7 +736,7 @@ def main():
         print(f"| {r['desc']} | {r['model']} | {r['start'][5:16]} | {r['wall_min']} | {r['active_min']} | "
               + " | ".join(f"{g[h]:.0f}" for h in heads) + " | " + " | ".join(f"{ic[c]:.0f}" for c in CAUSES)
               + f" | {r['workspace_test_runs']} | {r['to_first_rs_edit_min']} | "
-              f"{r['graph_calls']} | {r['tool_calls']} | {r['input_tokens'] / 1e3:.0f} | "
+              f"{r['tool_calls']} | {r['input_tokens'] / 1e3:.0f} | "
               f"{r['cache_read_tokens'] / 1e6:.1f} | {r['cache_write_tokens'] / 1e3:.0f} | "
               f"{r['output_tokens'] / 1e3:.0f} | {r['peak_context'] / 1e3:.0f} | {r['cache_rewrites']} | {gaps} | {cost_cells(r)} |")
     if rows and tot["wall"]:

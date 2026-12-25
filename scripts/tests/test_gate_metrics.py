@@ -12,6 +12,24 @@ REPO = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("gate_metrics", REPO / "scripts" / "plan" / "gate_metrics.py")
 gm = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gm)
+gr = gm.sibling("gate_reviews")
+
+FINDINGS = """\
+## Gate 1 review of M7a (GR28)
+
+| # | Where | Finding | Severity | Status |
+|---|---|---|---|---|
+| GR28-1 | a.rs | x | high | fixed (Y1, abc) |
+| GR28-2 | a.rs | x | medium (in part) | fixed (Y1, abc) |
+
+## Final review of M7a (GR29)
+
+| GR29-1 | a.rs | x | low | fixed (Y3, abc) |
+
+## Gate 1 review of M7b (GR30)
+
+| GR30-1 | a.rs | x | high | open |
+"""
 
 BEFORE_A = """\
 #[test]
@@ -220,6 +238,82 @@ class GateMetrics(unittest.TestCase):
             gm.stubs_left = lambda root, plan: {}
             out = gm.outcome_section(d, str(plan), str(sub))
         self.assertIn("| M5B repair tools S3 | S3 | 4 | 0.1 | 0.03 |", out)
+
+    def test_only_the_card_of_the_plan_s_milestone_is_priced(self):
+        with tempfile.TemporaryDirectory() as d:
+            sub = Path(d) / "s" / "subagents"
+            sub.mkdir(parents=True)
+            for n, desc in (("a", "M5B batch Walk: W1"), ("b", "M7A batch Wands W1"), ("c", "Sim W1")):
+                line = {"type": "assistant", "timestamp": "2026-12-12T08:00:00Z", "message": {
+                    "id": "m" + n, "model": "claude-sonnet-5-5", "content": [{"type": "text", "text": "ok"}],
+                    "usage": {"input_tokens": 0, "cache_read_input_tokens": 1_000_000, "output_tokens": 0}}}
+                (sub / f"agent-{n}.jsonl").write_text(json.dumps(line))
+                (sub / f"agent-{n}.meta.json").write_text(json.dumps({"description": desc}))
+            plan = Path(d) / "2026-12-24-m7a-magic.md"
+            plan.write_text("### Task W1: walk\n")
+            gm.card_lines = lambda root, plan, card: 500
+            gm.stubs_left = lambda root, plan: {}
+            span = (gm.dt.datetime.fromisoformat("2026-12-13T00:00+00:00"),
+                    gm.dt.datetime.fromisoformat("2026-12-14T00:00+00:00"))
+            old, gm.window = gm.window, lambda root, prev, head: span
+            try:
+                out = gm.outcome_section(d, str(plan), str(sub))
+            finally:
+                gm.window = old
+        self.assertIn("| M7A batch Wands W1 | W1 | 500 |", out)
+        self.assertNotIn("M5B batch", out)
+        self.assertNotIn("Sim W1", out)  # no prefix, and it started before the previous gate
+
+    def test_a_port_card_with_the_id_s_or_i_is_not_a_repair(self):
+        rows = [{"desc": "M7A batch Spells S1", "start": "2026-12-24T16:00+00:00", "output_tokens": 1000,
+                 "dollars": 2.0}]
+        out = "\n".join(gm.agent_tables(rows, {"S1": 100}, {"S1": " Spells (Opus)"}, {"S1": ["F1"]}))
+        self.assertIn("| M7A batch Spells S1 | S1 | 100 | 1 | 10 | 2.0 | 20.0 |", out)
+        self.assertNotIn("Repair and meet", out)
+
+    def test_a_finding_that_an_earlier_milestone_s_card_fixed_is_not_counted(self):
+        r = self.root
+        old = subprocess.run(["git", "-C", r, "rev-parse", "--short", "gate-1"], capture_output=True,
+                             text=True, check=True).stdout.strip()
+        (Path(r) / "b.rs").write_text(AFTER_B)
+        run(r, "add", "-A")
+        run(r, "commit", "-qm", "next")
+        new = subprocess.run(["git", "-C", r, "rev-parse", "--short", "main"], capture_output=True,
+                             text=True, check=True).stdout.strip()
+        (Path(r) / "docs").mkdir(exist_ok=True)
+        (Path(r) / "docs" / "findings.md").write_text(
+            f"| F1 | a | b | c | port | fixed (Y1, {old}) |\n| F2 | a | b | c | port | fixed (Y1, {new}) |\n")
+        self.assertEqual(gm.closed_findings(r, "gate-1", "main")["Y1"], ["F2"])
+
+    def test_reviews_of_the_milestone_with_dollars_per_finding(self):
+        rows = [{"desc": "m7a-gate1-review: find:a", "dollars": 3.0},
+                {"desc": "m7a-gate1-review: verify:a", "dollars": 1.0},
+                {"desc": "m7a-final-review: find:a", "dollars": 5.0},
+                {"desc": "m7a-plan-review: find:a", "dollars": 9.0}]
+        out = gr.reviews_section(FINDINGS, "m7a", rows)
+        self.assertIn("| gate1 (GR28) | 2 | 1 | 1 | 0 | 0 | 2 | 4.0 | 2.00 |", out)
+        self.assertIn("| final (GR29) | 1 | 0 | 0 | 1 | 0 | 1 | 5.0 | 5.00 |", out)
+        self.assertIn("| total | 3 | 1 | 1 | 1 | 0 | 3 | 9.0 | 3.00 |", out)
+        self.assertIn("- gate1 (GR28) caught high: GR28-1; medium: GR28-2", out)
+        self.assertNotIn("GR30", out)
+        self.assertIn("| n/a | n/a |", gr.reviews_section(FINDINGS, "m7a", None))
+
+    def test_the_share_of_scenes_that_replay_whole_at_both_refs(self):
+        d = Path(self.root) / "tests" / "oracle" / "magic"
+        d.mkdir(parents=True)
+        (d / "W1.tsv").write_text("a\twhole\t2\nb\tstub doapply\t1\n")
+        run(self.root, "add", "-A")
+        run(self.root, "commit", "-qm", "one of two")
+        out = gr.replay_section(self.root, "gate-1", "main")
+        self.assertIn("| W1 | n/a | 1/2 (50.0%) |", out)
+        self.assertIn("| total | n/a | 1/2 (50.0%) |", out)
+
+    def test_a_defect_with_a_review_row_and_a_tracker_row_is_counted_once(self):
+        (Path(self.root) / "docs").mkdir(exist_ok=True)
+        (Path(self.root) / "docs" / "findings.md").write_text(
+            "| F1 | a | b | c | port | fixed (Y3) |\n| F2 | a | b | c | port | fixed (Y3) |\n"
+            "| GR29-5 | a.rs | heals no form (F1). | medium | fixed (Y3) |\n")
+        self.assertEqual(gm.closed_findings(self.root)["Y3"], ["F2", "GR29-5"])
 
 
 if __name__ == "__main__":
