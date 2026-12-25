@@ -238,8 +238,7 @@ impl SimulationWorld {
             let zap = Some(otyp - first).filter(|t| ray && !dig_or_sleep && (0..=9).contains(t));
             kind = zap.unwrap_or(0);
         }
-        // not modelled: PM_CLERIC, a role this build has not
-        let damu = if self.role_is(RoleId::Monk) || self.role_is(RoleId::Wizard) {
+        let damu = if self.role_is_any(&[RoleId::Priest, RoleId::Monk, RoleId::Wizard]) {
             dam / 5
         } else if self.role_is(RoleId::Healer) || self.role_is(RoleId::Knight) {
             dam / 2

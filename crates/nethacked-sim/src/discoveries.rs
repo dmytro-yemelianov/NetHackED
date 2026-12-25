@@ -232,7 +232,8 @@ impl SimulationWorld {
     // C: o_init.c disco_typename
     pub(crate) fn disco_typename(&self, idx: ObjIdx) -> String {
         let typ = self.type_view(idx);
-        let samurai = self.role_named("Samurai") && japanese_item_name(idx).is_some();
+        let samurai =
+            self.role_is(nethacked_data::RoleId::Samurai) && japanese_item_name(idx).is_some();
         let name = objnam::obj_typename(&typ, samurai, self.locale);
         if !samurai {
             return name;

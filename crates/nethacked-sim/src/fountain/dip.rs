@@ -44,7 +44,11 @@ impl SimulationWorld {
         if self.otyp(obj) != Some(K::LONG_SWORD) || self.hero_level() < 5 {
             return false;
         }
-        let odds = if self.role_named("Knight") { 6 } else { 30 };
+        let odds = if self.role_is(nethacked_data::RoleId::Knight) {
+            6
+        } else {
+            30
+        };
         // once upon a time it was possible to poly N daggers into N swords
         if self.rn2(odds) != 0 {
             return false;

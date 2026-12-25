@@ -121,7 +121,7 @@ impl SimulationWorld {
             gameover: self.game_end().is_some(),
             o_id: o.o_id,
             override_id: false,
-            cleric: self.role_named("Priest"),
+            cleric: self.role_is(nethacked_data::RoleId::Priest),
             samurai: false,
             typ,
             ..ObjView::default()

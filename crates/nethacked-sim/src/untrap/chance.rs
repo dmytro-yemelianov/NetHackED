@@ -77,7 +77,7 @@ impl SimulationWorld {
         }
         // Your own traps are better known than others.
         chance -= i32::from(madeby_u);
-        let ranger = self.role_named("Ranger");
+        let ranger = self.role_is(nethacked_data::RoleId::Ranger);
         if ranger && ttyp == TrapType::BearTrap && chance <= 3 {
             return false; // always succeeds
         }

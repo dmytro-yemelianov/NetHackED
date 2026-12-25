@@ -60,18 +60,7 @@ fn role(code: &str) -> (&str, Option<RoleId>) {
         "CLERIC" => "Priest",
         other => other,
     };
-    let engine = [
-        RoleId::Valkyrie,
-        RoleId::Wizard,
-        RoleId::Barbarian,
-        RoleId::Rogue,
-        RoleId::Knight,
-        RoleId::Monk,
-        RoleId::Healer,
-        RoleId::Tourist,
-        RoleId::Archaeologist,
-    ];
-    let id = engine
+    let id = RoleId::ALL
         .into_iter()
         .find(|r| format!("{r:?}").eq_ignore_ascii_case(name));
     (name, id)

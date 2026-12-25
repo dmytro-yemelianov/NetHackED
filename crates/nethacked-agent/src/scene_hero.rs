@@ -116,6 +116,10 @@ fn role_key(role: RoleId) -> &'static str {
         RoleId::Healer => "healer",
         RoleId::Tourist => "tourist",
         RoleId::Archaeologist => "archeologist",
+        RoleId::Caveman => "caveman",
+        RoleId::Priest => "priest",
+        RoleId::Ranger => "ranger",
+        RoleId::Samurai => "samurai",
     }
 }
 

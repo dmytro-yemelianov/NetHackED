@@ -275,7 +275,7 @@ impl SimulationWorld {
         let weak = helpless(m) || (m.is_fleeing && !m.mon.mavenge);
         let line = if knight && lawful && !self.mdat(mon).is_some_and(is_undead) && weak {
             KickLine::Caitiff
-        } else if self.role_named("Samurai") && m.is_peaceful {
+        } else if self.role_is(nethacked_data::RoleId::Samurai) && m.is_peaceful {
             KickLine::Dishonorable
         } else {
             return;

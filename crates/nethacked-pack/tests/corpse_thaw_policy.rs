@@ -119,6 +119,11 @@ fn actual_captured_preedit_bundle_hash_and_bytes_remain_exact() {
             def.msound = nethacked_data::MonsterSound::Other;
         }
     }
+    // M7b X1: C's other four roles are new
+    old.ruleset.roles.retain(|r| {
+        use nethacked_data::RoleId as R;
+        !matches!(r.id, R::Caveman | R::Priest | R::Ranger | R::Samurai)
+    });
     for role in &mut old.ruleset.roles {
         role.original_monster = None;
         // M7a S1: the roles' spell numbers are new

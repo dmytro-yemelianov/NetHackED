@@ -172,7 +172,7 @@ impl SimulationWorld {
         self.exercise(Attr::Wis, false, events);
         let sign = alignment_type(self.hero_alignment()).signum();
         let minds = self.role_id == Some(nethacked_data::RoleId::Archaeologist)
-            || self.role_named("Samurai");
+            || self.role_is(nethacked_data::RoleId::Samurai);
         if minds || (sign == 1 && self.alignment_record > -10) {
             self.adjalign_now(-sign);
         }

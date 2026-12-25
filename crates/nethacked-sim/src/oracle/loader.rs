@@ -58,10 +58,14 @@ pub struct Loader {
     pub(super) new_clouds: Vec<NhRegion>,
 }
 
-/// The role of the header's word, `None` for one the engine has no [`RoleId`] for.
+/// The role of the header's word, `None` if it is not one of C's.
 fn role(word: &str) -> Option<RoleId> {
     Some(match word {
         "Valkyrie" => RoleId::Valkyrie,
+        "Caveman" => RoleId::Caveman,
+        "Priest" => RoleId::Priest,
+        "Ranger" => RoleId::Ranger,
+        "Samurai" => RoleId::Samurai,
         "Wizard" => RoleId::Wizard,
         "Knight" => RoleId::Knight,
         "Rogue" => RoleId::Rogue,

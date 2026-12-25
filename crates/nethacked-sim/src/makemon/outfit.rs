@@ -119,17 +119,18 @@ impl Outfit<'_> {
     /// C `quest_mon_represents_role(ptr, role)`: the leader or the nemesis
     /// of a hero of that role.
     // C: makemon.c quest_mon_represents_role
-    pub fn represents_role(&self, role: &str) -> bool {
+    pub fn represents_role(&self, role: nethacked_data::RoleId) -> bool {
         let quest = matches!(
             self.def.msound,
             MonsterSound::Leader | MonsterSound::Nemesis
         );
-        self.def.glyph == '@' && self.w.role_named(role) && quest
+        self.def.glyph == '@' && self.w.role_is(role) && quest
     }
 
     /// Whether it has the things of a priest.
     pub fn is_priest(&self) -> bool {
-        self.def.msound == MonsterSound::Priest || self.represents_role("Priest")
+        self.def.msound == MonsterSound::Priest
+            || self.represents_role(nethacked_data::RoleId::Priest)
     }
 
     /// C `mkmonmoney(mtmp, amount)`.

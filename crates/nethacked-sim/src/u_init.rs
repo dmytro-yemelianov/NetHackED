@@ -39,7 +39,9 @@ fn role_extras(role: RoleId) -> Vec<(u32, &'static [KitItem])> {
         ],
         RoleId::Barbarian | RoleId::Valkyrie => vec![(6, kits::LAMP)],
         RoleId::Healer => vec![(25, kits::LAMP)],
-        RoleId::Knight => vec![],
+        RoleId::Caveman | RoleId::Knight | RoleId::Ranger => vec![],
+        RoleId::Priest => vec![(5, kits::MAGICMARKER), (10, kits::LAMP)],
+        RoleId::Samurai => vec![(5, kits::BLINDFOLD)],
         RoleId::Monk => vec![(4, kits::MAGICMARKER), (10, kits::LAMP)],
         RoleId::Rogue | RoleId::Wizard => vec![(5, kits::BLINDFOLD)],
         RoleId::Tourist => vec![
@@ -161,8 +163,7 @@ impl SimulationWorld {
     // C: u_init.c u_init_race
     fn u_init_race(&mut self, role: RoleId) {
         match self.hero_race {
-            // C: Role_if(PM_CLERIC) || Role_if(PM_WIZARD); the engine has no Priest.
-            RaceId::Elf if role == RoleId::Wizard => {
+            RaceId::Elf if matches!(role, RoleId::Priest | RoleId::Wizard) => {
                 let n = kits::ELF_INSTRUMENTS.len() as u32;
                 let trotyp = Some(kits::ELF_INSTRUMENTS[self.rn2(n) as usize]);
                 let instrument = [KitItem {

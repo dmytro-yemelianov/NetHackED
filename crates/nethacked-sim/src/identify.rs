@@ -177,7 +177,7 @@ impl SimulationWorld {
         if self.blind() {
             return; // sanity check
         }
-        let cleric = self.role_named("Priest");
+        let cleric = self.role_is(nethacked_data::RoleId::Priest);
         let archeologist = self.role_id == Some(nethacked_data::RoleId::Archaeologist);
         for id in self.invent() {
             let item = &self.arena.items[id];

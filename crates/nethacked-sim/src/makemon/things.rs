@@ -34,7 +34,7 @@ impl Outfit<'_> {
             self.get(K::SMALL_SHIELD);
             let amount = self.w.rn1(10, 20) as u32;
             self.purse(amount);
-        } else if self.represents_role("Monk") {
+        } else if self.represents_role(nethacked_data::RoleId::Monk) {
             self.get_one(11, K::ROBE, K::CLOAK_OF_MAGIC_RESISTANCE);
         }
     }

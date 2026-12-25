@@ -1623,6 +1623,8 @@ proptest! {
             nemesis_hp,
             killed_leader: false,
             killed_nemesis: false,
+            ldrgend: 0,
+            nemgend: 0,
         };
 
         let rank_before = quest_progress_rank(state.progress);

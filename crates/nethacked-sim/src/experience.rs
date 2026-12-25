@@ -121,7 +121,7 @@ impl SimulationWorld {
             let en = self.rn1((self.acurr(Attr::Wis) / 2 + rnd) as u32, fix);
             // C exper.c enermod; Priest is not an engine role (`RoleId`) yet
             match self.role_id {
-                _ if self.role_named("Priest") => 2 * en,
+                _ if self.role_is(nethacked_data::RoleId::Priest) => 2 * en,
                 Some(RoleId::Wizard) => 2 * en,
                 Some(RoleId::Healer | RoleId::Knight) => (3 * en) / 2,
                 Some(RoleId::Barbarian | RoleId::Valkyrie) => (3 * en) / 4,

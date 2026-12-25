@@ -422,7 +422,7 @@ impl SimulationWorld {
         if self.rn2(5) == 0 {
             self.rnd_treefruit_at(at);
         }
-        if self.hero_race == RaceId::Elf || self.role_named("Ranger") {
+        if self.hero_race == RaceId::Elf || self.role_is(nethacked_data::RoleId::Ranger) {
             self.adjalign_now(-1);
         }
     }

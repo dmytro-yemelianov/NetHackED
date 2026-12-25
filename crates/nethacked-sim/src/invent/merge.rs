@@ -99,7 +99,9 @@ impl SimulationWorld {
         }
         // C oeroded and oeroded2, whose other names are odiluted and norevive
         if a.obj.dknown != b.obj.dknown
-            || (a.obj.bknown != b.obj.bknown && !self.role_named("Priest") && self.cannot_compare())
+            || (a.obj.bknown != b.obj.bknown
+                && !self.role_is(nethacked_data::RoleId::Priest)
+                && self.cannot_compare())
             || (a.erosion, a.obj.odiluted) != (b.erosion, b.obj.odiluted)
             || (a.obj.oeroded2, a.corpse_no_revive) != (b.obj.oeroded2, b.corpse_no_revive)
             || a.obj.greased != b.obj.greased
@@ -267,7 +269,7 @@ impl SimulationWorld {
     /// them was known).
     // C: invent.c merged
     fn learn_by_comparing(&mut self, otmp: ItemId, part: &ItemRecord) -> bool {
-        let cleric = self.role_named("Priest");
+        let cleric = self.role_is(nethacked_data::RoleId::Priest);
         let stack = &mut self.arena.items[otmp];
         let mut discovered = false;
         if part.obj.known != stack.obj.known {

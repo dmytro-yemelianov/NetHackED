@@ -51,7 +51,7 @@ impl SimulationWorld {
         if self.role_is(RoleId::Archaeologist) {
             self.adjalign_now(-align * 3);
             say(events, Messages::grave_find(GraveFind::Robber, loc));
-        } else if self.role_named("Samurai") {
+        } else if self.role_is(nethacked_data::RoleId::Samurai) {
             self.adjalign_now(-align);
             say(events, Messages::grave_find(GraveFind::Honorable, loc));
         } else if align > 0 {
