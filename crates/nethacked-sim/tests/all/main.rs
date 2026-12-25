@@ -62,6 +62,7 @@ mod find_tests;
 mod flight_draw_tests;
 mod form_fight_tests;
 mod form_gear_tests;
+mod form_words_tests;
 mod gate0_engine_tests;
 mod gate2_i2;
 mod glob_shrink_tests;

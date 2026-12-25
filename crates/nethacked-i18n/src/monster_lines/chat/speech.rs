@@ -146,7 +146,7 @@ pub enum MonSays {
         young: bool,
     },
     /// `vampmsg[0]` with the hero's blood.
-    SuckYourBlood,
+    SuckYourBlood(&'static str),
     /// `vampmsg[1]` with `an()` of what she is.
     ComeAfter(String),
     /// "15 minutes could save you 15 %s." with `currency(15)`.
@@ -222,8 +222,8 @@ impl MonSays {
                 "Це мої мисливські угіддя, якими ти смієш никати!",
             ),
             SilverSheen { young } => silver_sheen(*young, en),
-            SuckYourBlood if en => VAMPMSG[0].replace("%s", "blood"),
-            SuckYourBlood => "Я хочу випити твою кров!".into(),
+            SuckYourBlood(blood) if en => VAMPMSG[0].replace("%s", blood),
+            SuckYourBlood(_) => "Я хочу випити твою кров!".into(),
             ComeAfter(who) if en => VAMPMSG[1].replace("%s", who),
             ComeAfter(_) => "Я прийду по тебе без жалю!".into(),
             FifteenMinutes(cur) if en => format!("15 minutes could save you 15 {cur}."),

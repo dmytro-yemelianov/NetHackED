@@ -1,12 +1,13 @@
 //! The parts of a body that a trap hurts (C polyself.c `mbodypart`), card T1.
 
-use nethacked_arena::ActorId;
+use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::mondata::{humanoid, slithy};
 use nethacked_data::ruleset::MonsterDef;
 use nethacked_data::MonsterSpeciesId as M;
 
 use crate::mgear::species::mon_hand;
 use crate::world::SimulationWorld;
+use nethacked_i18n::makeplural;
 
 /// The columns of C's `enum body_part_types` that a line speaks of.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -27,10 +28,13 @@ pub(crate) enum Part {
     LightHeaded,
     Nose,
     Toe,
+    Hair,
+    Blood,
+    Lung,
 }
 
 /// The columns of [`Part`] of one of `mbodypart`'s tables.
-type Parts = [&'static str; 15];
+type Parts = [&'static str; 18];
 
 const HUMANOID: Parts = [
     "arm",
@@ -48,6 +52,9 @@ const HUMANOID: Parts = [
     "light headed",
     "nose",
     "toe",
+    "hair",
+    "blood",
+    "lung",
 ];
 const JELLY: Parts = [
     "pseudopod",
@@ -65,6 +72,9 @@ const JELLY: Parts = [
     "viscous",
     "sensor",
     "pseudopod extremity",
+    "ripples",
+    "juices",
+    "surface",
 ];
 const ANIMAL: Parts = [
     "forelimb",
@@ -82,6 +92,9 @@ const ANIMAL: Parts = [
     "light headed",
     "nose",
     "rear claw tip",
+    "fur",
+    "blood",
+    "lung",
 ];
 const BIRD: Parts = [
     "wing",
@@ -99,6 +112,9 @@ const BIRD: Parts = [
     "light headed",
     "bill",
     "toe",
+    "feathers",
+    "blood",
+    "lung",
 ];
 const HORSE: Parts = [
     "foreleg",
@@ -116,6 +132,9 @@ const HORSE: Parts = [
     "light headed",
     "nose",
     "rear hoof tip",
+    "mane",
+    "blood",
+    "lung",
 ];
 const SPHERE: Parts = [
     "appendage",
@@ -133,6 +152,9 @@ const SPHERE: Parts = [
     "rotational",
     "olfactory nerve",
     "lower tentacle tip",
+    "cilia",
+    "life force",
+    "retina",
 ];
 const FUNGUS: Parts = [
     "mycelium",
@@ -150,6 +172,9 @@ const FUNGUS: Parts = [
     "sporulated",
     "gill",
     "rhizome tip",
+    "spores",
+    "juices",
+    "gill",
 ];
 const VORTEX: Parts = [
     "region",
@@ -167,6 +192,9 @@ const VORTEX: Parts = [
     "addled",
     "leading edge",
     "edge",
+    "currents",
+    "life force",
+    "center",
 ];
 const SNAKE: Parts = [
     "vestigial limb",
@@ -184,6 +212,9 @@ const SNAKE: Parts = [
     "light headed",
     "forked tongue",
     "rear scale",
+    "scales",
+    "blood",
+    "lung",
 ];
 const WORM: Parts = [
     "anterior segment",
@@ -201,6 +232,9 @@ const WORM: Parts = [
     "over stretched",
     "prostomium",
     "posterior setae",
+    "setae",
+    "blood",
+    "skin",
 ];
 const SPIDER: Parts = [
     "pedipalp",
@@ -218,6 +252,9 @@ const SPIDER: Parts = [
     "spun out",
     "labrum",
     "claw",
+    "hair",
+    "hemolymph",
+    "book lung",
 ];
 const FISH: Parts = [
     "fin",
@@ -235,6 +272,9 @@ const FISH: Parts = [
     "played out",
     "nostril",
     "caudal fin",
+    "scales",
+    "blood",
+    "gill",
 ];
 
 /// The table of `ptr`'s kind of body.
@@ -275,6 +315,14 @@ pub(crate) fn mbodypart(ptr: &MonsterDef, part: Part) -> &'static str {
             _ => {}
         }
     }
+    if part == Part::Hair {
+        match ptr.glyph {
+            _ if is(M::SHARK) => return "skin", // sharks don't have scales
+            'c' | 'D' => return SNAKE[part as usize], // S_COCKATRICE, S_DRAGON
+            _ if is(M::ROTHE) => return ANIMAL[part as usize],
+            _ => {}
+        }
+    }
     if part == Part::Nose && (is(M::MUMAK) || is(M::MASTODON)) {
         return "trunk";
     }
@@ -305,6 +353,29 @@ impl SimulationWorld {
             false => self.mdat(who),
         };
         ptr.map_or(HUMANOID[part as usize], |ptr| mbodypart(ptr, part))
+    }
+
+    /// C `body_part(EYE)`, `makeplural` unless `eyecount` is one, and whether it is.
+    // C: polyself.c body_part
+    pub(crate) fn eyes_word(&self) -> (String, bool) {
+        let eye = self.body_part(self.player_id, Part::Eye);
+        match self
+            .youmonst_data()
+            .is_some_and(|d| nethacked_data::mondata::eyecount(d) == 1)
+        {
+            true => (eye.into(), true),
+            false => (makeplural(eye), false),
+        }
+    }
+
+    /// C `body_part(HAND)`, `makeplural` for a two-handed `obj`, and whether it is.
+    // C: polyself.c body_part
+    pub(crate) fn hand_on(&self, obj: ItemId) -> (String, bool) {
+        let hand = self.body_part(self.player_id, Part::Hand);
+        match self.bimanual(Some(obj)) {
+            true => (makeplural(hand), true),
+            false => (hand.into(), false),
+        }
     }
 
     /// C `!strcmp(body_part(HANDED), "handed")`: she has hands to be right- or left-handed with.

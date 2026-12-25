@@ -12,6 +12,7 @@ use super::Step;
 use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::question::{MonsterStage, QuestionKind, Seduction, Undress};
+use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -194,7 +195,6 @@ impl SimulationWorld {
 
     /// The incubus puts `ring` on a free hand, or in place of a ring that is
     /// no ring of adornment.
-    // not modelled: body_part(HAND) of a polymorphed hero (M7)
     fn incubus_puts_on(
         &mut self,
         mon: ActorId,
@@ -208,9 +208,10 @@ impl SimulationWorld {
         let (old, mask) = if r.is_none() || l.is_none() {
             let right = r.is_none();
             let name = the(&self.xname_observe(ring));
+            let hand = self.body_part(self.player_id, Part::Hand);
             say(
                 events,
-                &Messages::puts_ring_on(&s.who, &name, right, "hand", self.locale),
+                &Messages::puts_ring_on(&s.who, &name, right, hand, self.locale),
             );
             let mask = if right {
                 WornMask::W_RINGR

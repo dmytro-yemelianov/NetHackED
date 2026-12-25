@@ -339,10 +339,9 @@ impl Messages {
 
     /// C `potion.c peffect_levitation`, cursed: `You("hit your %s on the
     /// %s.", body_part(HEAD), ceiling(u.ux, u.uy))`.
-    // not modelled: the head of another form (M7)
-    pub fn hit_head_on_ceiling(what: &str, locale: Locale) -> String {
+    pub fn hit_head_on_ceiling(head: &str, what: &str, locale: Locale) -> String {
         match locale {
-            Locale::En => format!("You hit your head on the {what}."),
+            Locale::En => format!("You hit your {head} on the {what}."),
             Locale::Uk => format!("Ви вдаряєтеся головою об {}.", ceiling_uk(what)),
         }
     }

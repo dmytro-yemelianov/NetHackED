@@ -46,8 +46,7 @@ impl SimulationWorld {
         let right = self.rn2(2) != 0;
         let sidestr = if right { "right" } else { "left" };
         let name = monnam_cap(&self.monster_view(magr), loc);
-        // not modelled: body_part(LEG) of a polymorphed form (M7)
-        let leg = "leg";
+        let leg = self.body_part(self.player_id, Part::Leg);
         let line = |how| Messages::leg_hit(how, &name, (sidestr, leg), loc);
         let flyer = self.mdat(magr).is_some_and(mondata::is_flyer);
         let up = self.hero.mount.is_some() || self.levitation() || self.flying();

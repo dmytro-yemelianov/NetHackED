@@ -104,11 +104,10 @@ impl Messages {
     }
 
     /// C `seffect_remove_curse` (read.c:1602).
-    // not modelled: body_part(LEG) of a polymorphed hero (M7)
-    pub fn clasp_vanishes(locale: Locale) -> &'static str {
+    pub fn clasp_vanishes(leg: &str, locale: Locale) -> String {
         match locale {
-            Locale::En => "The clasp on your leg vanishes.",
-            Locale::Uk => "Кільце на вашій нозі зникає.",
+            Locale::En => format!("The clasp on your {leg} vanishes."),
+            Locale::Uk => "Кільце на вашій нозі зникає.".into(),
         }
     }
 

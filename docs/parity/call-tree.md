@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1823 | 405 | 11,791 | 90 | 518 |
+| done | 2228 | 1825 | 403 | 11,762 | 89 | 514 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 884 | 106 | 2,713 | 108 | 258 |
+| M7 | 990 | 884 | 106 | 2,713 | 108 | 253 |
 | M8 | 262 | 61 | 201 | 8,741 | 19 | 47 |
-| ui | 1185 | 195 | 990 | 28,823 | 15 | 84 |
-| **all** | 5075 | 3351 | 1724 | 52,705 | 233 | 994 |
+| ui | 1185 | 196 | 989 | 28,505 | 16 | 87 |
+| **all** | 5075 | 3354 | 1721 | 52,358 | 233 | 988 |
 
 ## The plan's tree (M7c)
 
@@ -253,6 +253,7 @@ Silent calls are in italics.
 | bones.c `drop_upon_death` | *`artifact_light`*, *`weight`*, `add_to_container`, `add_to_minv`, `curse`, `obj_extract_self`, `obj_no_longer_held`, `place_object` |
 | bones.c `resetobjs` | *`artifact_exists`*, *`cant_revive`*, *`dealloc_obj`*, *`exist_artifact`*, *`free_oname`*, *`get_obj_location`*, *`inside_shop`*, *`is_quest_artifact`*, *`tended_shop`*, *`weight`*, `curse`, `end_burn`, `obj_extract_self`, `set_corpsenm` |
 | bones.c `savebones` | *`dmonsfree`*, *`iter_mons`*, *`ledger_no`*, *`m_carrying`*, *`update_mlstmv`*, `drop_upon_death`, `m_dowear`, `mk_named_object`, `resetobjs` |
+| botl.c `bot_via_windowport` | *`acurr`*, *`money_cnt`*, *`unconscious`*, `near_capacity` |
 | botl.c `describe_level` | *`In_quest`*, *`dunlev`*, *`on_level`* |
 | botl.c `do_statusline1` | *`acurr`* |
 | botl.c `do_statusline2` | *`money_cnt`*, `near_capacity` |
@@ -336,12 +337,12 @@ Silent calls are in italics.
 | do_name.c `new_oname` | *`free_oname`* |
 | do_name.c `oname` | *`new_oname`* |
 | do_wear.c `Amulet_off` | *`is_pool_or_lava`*, *`on_level`* |
-| do_wear.c `Amulet_on` | *`poly_gender`*, `useup` |
+| do_wear.c `Amulet_on` | `useup` |
 | do_wear.c `Helmet_on` | `curse` |
 | do_wear.c `accessory_or_armor_on` | *`Shield_on` (callback)*, *`Shirt_on` (callback)*, `Armor_on` (callback), `Boots_on` (callback), `Cloak_on` (callback), `Gloves_on` (callback), `Helmet_on` (callback), `discover_object` |
 | do_wear.c `armor_or_accessory_off` | `remove_worn_item` |
 | do_wear.c `cancel_don` | *`Shield_on` (callback)*, *`Shirt_on` (callback)*, `Armor_on` (callback), `Boots_on` (callback), `Cloak_on` (callback), `Gloves_on` (callback), `Helmet_on` (callback) |
-| do_wear.c `canwearobj` | *`breakarm`*, *`num_horns`*, *`racial_exception`*, *`sliparm`*, `silly_thing` |
+| do_wear.c `canwearobj` | `silly_thing` |
 | do_wear.c `doffing` | `Armor_off` (callback), `Boots_off` (callback), `Cloak_off` (callback), `Gloves_off` (callback), `Helmet_off` (callback), `Shield_off` (callback), `Shirt_off` (callback) |
 | do_wear.c `donning` | *`Shield_on` (callback)*, *`Shirt_on` (callback)*, `Armor_on` (callback), `Boots_on` (callback), `Cloak_on` (callback), `Gloves_on` (callback), `Helmet_on` (callback) |
 | dog.c `discard_migrations` | `discard_minvent` |
@@ -586,7 +587,6 @@ Silent calls are in italics.
 | mondata.c `same_race` | *`big_to_little`*, *`little_to_big`* |
 | mondata.c `sticks` | *`dmgtype`* |
 | monmove.c `accessible` | *`db_under_typ`* |
-| monmove.c `distfleeck` | *`artifact_light`* |
 | monmove.c `dochug` | *`monnear`*, *`sobj_at`* |
 | monmove.c `holds_up_web` | *`stairway_at`* |
 | monmove.c `itsstuck` | *`sticks`* |
@@ -597,7 +597,6 @@ Silent calls are in italics.
 | monmove.c `m_break_boulder` | *`sobj_at`* |
 | monmove.c `m_digweapon_check` | *`on_level`* |
 | monmove.c `m_move` | *`noteleport_level`*, *`on_level`*, *`place_monster`* |
-| monmove.c `monflee` | *`artifact_light`*, *`is_fainted`*, *`unconscious`* |
 | monmove.c `postmov` | *`place_monster`* |
 | monmove.c `set_apparxy` | *`money_cnt`* |
 | mplayer.c `create_mplayers` | *`set_mon_data`* |
@@ -828,7 +827,7 @@ Silent calls are in italics.
 | trap.c `blow_up_landmine` | *`on_level`* |
 | trap.c `burnarmor` | *`carrying`*, *`m_carrying`* |
 | trap.c `clear_conjoined_pits` | *`t_at`* |
-| trap.c `climb_pit` | *`m_easy_escape_pit`*, `trapname` |
+| trap.c `climb_pit` | *`m_easy_escape_pit`* |
 | trap.c `conjoined_pits` | *`isok`* |
 | trap.c `could_untrap` | *`sticks`* |
 | trap.c `disarm_squeaky_board` | *`unsqueak_ok` (callback)* |

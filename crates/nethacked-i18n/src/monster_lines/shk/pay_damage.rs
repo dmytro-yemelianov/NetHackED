@@ -147,9 +147,9 @@ impl Messages {
     }
 
     /// C `pay_for_damage` (shk.c:5337): "%s lunges %s %s toward your %s!"
-    pub fn shk_lunges(shk: &str, his: &str, hand: MonHand, locale: Locale) -> String {
+    pub fn shk_lunges(shk: &str, his: &str, hand: MonHand, neck: &str, locale: Locale) -> String {
         match locale {
-            Locale::En => format!("{shk} lunges {his} {} toward your neck!", hand.en()),
+            Locale::En => format!("{shk} lunges {his} {} toward your {neck}!", hand.en()),
             Locale::Uk => format!("{shk} тягнеться {} до вашої шиї!", hand.with_uk()),
         }
     }
@@ -255,7 +255,7 @@ mod tests {
     // C: shk.c pay_for_damage; dokick.c impact_drop
     #[test]
     fn the_ukrainian_lines_say_what_the_english_ones_do() {
-        let lunges = |hand, loc| Messages::shk_lunges("Izchak", "his", hand, loc);
+        let lunges = |hand, loc| Messages::shk_lunges("Izchak", "his", hand, "neck", loc);
         let en = "Izchak lunges his paw toward your neck!";
         assert_eq!(lunges(MonHand::Paw, Locale::En), en);
         for (hand, word) in [(MonHand::Hand, "рукою"), (MonHand::Paw, "лапою")] {

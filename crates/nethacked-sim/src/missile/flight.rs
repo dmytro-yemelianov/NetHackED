@@ -9,6 +9,7 @@ use crate::end::delayed::KILLED_BY;
 use crate::events::GameEvent;
 use crate::potion::POTHIT_MONST_THROW;
 use crate::throw::{closed_door, isok, zap_pos};
+use crate::trap::parts::Part;
 use crate::weapon::is_ammo;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
@@ -342,19 +343,19 @@ impl SimulationWorld {
         if self.can_blnd_obj(self.player_id, single) {
             *blindinc = self.rnd(25);
             let blind = self.blind();
-            // not modelled: the face and eyes of other forms (M7)
             let line = match (otyp, blind) {
-                (Some(K::CREAM_PIE), false) => Messages::creamed(self.locale),
-                (Some(K::CREAM_PIE), true) => Messages::sticky_face(self.locale),
-                (_, false) => Messages::venom_blinds(self.locale),
+                (Some(K::CREAM_PIE), false) => Messages::creamed(self.locale).into(),
+                (Some(K::CREAM_PIE), true) => {
+                    let face = self.body_part(self.player_id, Part::Face);
+                    Messages::sticky_face(face, self.locale)
+                }
+                (_, false) => Messages::venom_blinds(self.locale).into(),
                 (_, true) => {
-                    let one = self
-                        .youmonst_data()
-                        .is_some_and(|d| mondata::eyecount(d) == 1);
-                    Messages::eyes_sting(one, self.locale)
+                    let (eyes, one) = self.eyes_word();
+                    Messages::eyes_sting(&eyes, one, self.locale)
                 }
             };
-            say(events, line);
+            say(events, &line);
         }
         if otyp == Some(K::EGG) {
             let stoned = self.hero.afflictions.petrification.is_some();

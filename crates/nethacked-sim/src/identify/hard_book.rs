@@ -11,6 +11,7 @@ use crate::attributes::Attr;
 use crate::elements::{ErodeType, EF_GREASE, EF_VERBOSE};
 use crate::end::Killer;
 use crate::events::GameEvent;
+use crate::trap::parts::Part;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
 impl SimulationWorld {
@@ -120,7 +121,11 @@ impl SimulationWorld {
     // C: spell.c cursed_book
     fn book_radiates(&mut self, events: &mut Vec<GameEvent>) {
         let unharmed = self.antimagic();
-        say(events, Messages::book_radiates(unharmed, self.locale));
+        let face = self.body_part(self.player_id, Part::Face);
+        say(
+            events,
+            &Messages::book_radiates(unharmed, face, self.locale),
+        );
         if !unharmed {
             let dmg = 2 * self.rnd(10) as i32 + 5;
             let dmg = maybe_half_phys(dmg, self.half_physical_damage());

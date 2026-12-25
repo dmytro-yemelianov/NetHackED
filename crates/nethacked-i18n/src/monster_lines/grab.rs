@@ -165,11 +165,15 @@ impl Messages {
     /// C `stealgold` (steal.c:92): "%s quickly snatches some gold from %s %s
     /// %s!"; `beneath` for `Levitation || Flying`, `coils` for a slithy
     /// hero, whose feet they are.
-    pub fn snatches_gold(monnam: &str, beneath: bool, coils: bool, locale: Locale) -> String {
+    pub fn snatches_gold(
+        monnam: &str,
+        beneath: bool,
+        (what, coils): (&str, bool),
+        locale: Locale,
+    ) -> String {
         match locale {
             Locale::En => {
                 let place = if beneath { "beneath" } else { "between" };
-                let what = if coils { "coils" } else { "feet" };
                 format!("{monnam} quickly snatches some gold from {place} your {what}!")
             }
             Locale::Uk => {
@@ -305,10 +309,14 @@ impl Messages {
 
     /// C `maybe_absorb_item` (steal.c:798): "%s %s pulled from your %s!"
     /// (`upstart(yname)`, `otense(obj, "are")`, "hand" or "hands").
-    pub fn pulled_from_your(yname: &str, are: &str, hands: bool, locale: Locale) -> String {
+    pub fn pulled_from_your(
+        yname: &str,
+        are: &str,
+        (hand, hands): (&str, bool),
+        locale: Locale,
+    ) -> String {
         match locale {
             Locale::En => {
-                let hand = if hands { "hands" } else { "hand" };
                 format!("{} {are} pulled from your {hand}!", capitalize_first(yname))
             }
             Locale::Uk => {

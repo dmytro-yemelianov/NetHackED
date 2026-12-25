@@ -68,17 +68,22 @@ impl SimulationWorld {
     /// steal.c:76-93: "<Mon> quickly snatches some gold from between your
     /// feet!" ("beneath" for a hero who levitates or flies, "coils" for a
     /// slithy one).
-    // not modelled: body_part(FOOT) of a polymorphed hero, her form's feet (M7)
     fn snatch_line(&mut self, mtmp: ActorId, events: &mut Vec<GameEvent>) {
         if let Some(steed) = self.usteed() {
             return self.snatch_from_steed(mtmp, steed, events);
         }
+        let feet = makeplural(self.body_part(self.player_id, Part::Foot));
         let coils = self.youmonst_data().is_some_and(mondata::slithy);
+        let what = match coils {
+            true => "coils",
+            // [ avoid "between your rear regions" :-]
+            false => feet.strip_prefix("rear ").unwrap_or(&feet),
+        };
         let beneath = self.levitation() || self.flying();
         let who = monnam_cap(&self.monster_view(mtmp), self.locale);
         say(
             events,
-            &Messages::snatches_gold(&who, beneath, coils, self.locale),
+            &Messages::snatches_gold(&who, beneath, (what, coils), self.locale),
         );
     }
 

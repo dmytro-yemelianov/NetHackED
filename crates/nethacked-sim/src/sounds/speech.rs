@@ -4,7 +4,6 @@ use nethacked_arena::ActorId;
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::mondata::{is_dwarf, is_elf, is_gnome, is_mplayer, is_silent, likes_magic};
 use nethacked_data::monsters::pmname;
-use nethacked_data::role_tables::race_stats;
 use nethacked_data::{MonGender, MonsterSpeciesId as M, RoleId};
 use nethacked_i18n::{an, Messages, MonDoes as D, MonSays as S};
 use nethacked_types::ItemClass;
@@ -12,6 +11,7 @@ use nethacked_types::ItemClass;
 use super::noise::Reply::{self, Does, Says};
 use crate::events::GameEvent;
 use crate::helpless::MultiReason;
+use crate::trap::parts::Part;
 use crate::weapon::is_weptool;
 use crate::world::{say, SimulationWorld};
 
@@ -37,8 +37,6 @@ impl SimulationWorld {
     }
 
     /// `MS_VAMPIRE`: by tameness, peacefulness, the night, and what the hero is.
-    // not modelled: `urace.individual`, the word for one of her race, which
-    // the race noun stands for (M7); body_part(BLOOD) of a polymorphed hero (M7)
     // C: sounds.c domonnoise
     pub(super) fn vampire_speech(&mut self, mon: ActorId) -> Reply {
         let isnight = self.night();
@@ -71,14 +69,15 @@ impl SimulationWorld {
                 young: form == Some(M::BABY_SILVER_DRAGON),
             }
         } else if self.rn2(2) == 0 {
-            S::SuckYourBlood
+            S::SuckYourBlood(self.body_part(self.player_id, Part::Blood))
         } else {
             let gender = if female {
                 MonGender::Female
             } else {
                 MonGender::Male
             };
-            let who = form.map_or(race_stats(self.hero_race).noun, |pm| pmname(pm, gender));
+            let individual = Messages::race_individual(self.hero_race, female);
+            let who = form.map_or(individual, |pm| pmname(pm, gender));
             S::ComeAfter(an(who))
         })
     }

@@ -90,14 +90,13 @@ impl Messages {
 
     /// C `mhitm_ad_wrap` (uhitm.c:3409, 3412): "The python brushes against
     /// you." (`coil`), else "against your leg".
-    // not modelled: body_part(LEG) of a polymorphed form (M7)
-    pub fn brushes_against_you(mon: &MonsterView, coil: bool, locale: Locale) -> String {
+    pub fn brushes_against_you(mon: &MonsterView, leg: Option<&str>, locale: Locale) -> String {
         let who = monnam_cap(mon, locale);
-        match (locale, coil) {
-            (Locale::En, true) => format!("{who} brushes against you."),
-            (Locale::En, false) => format!("{who} brushes against your leg."),
-            (Locale::Uk, true) => format!("{who} зачіпає вас."),
-            (Locale::Uk, false) => format!("{who} зачіпає вашу ногу."),
+        match (locale, leg) {
+            (Locale::En, None) => format!("{who} brushes against you."),
+            (Locale::En, Some(leg)) => format!("{who} brushes against your {leg}."),
+            (Locale::Uk, None) => format!("{who} зачіпає вас."),
+            (Locale::Uk, Some(_)) => format!("{who} зачіпає вашу ногу."),
         }
     }
 

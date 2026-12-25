@@ -16,6 +16,7 @@ use nethacked_types::{Alignment, Coord};
 
 use crate::events::GameEvent;
 use crate::shk::cstr;
+use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -93,14 +94,18 @@ impl SimulationWorld {
     }
 
     /// C `get_iter_mons(morgue_mon_sound)`: a quiet, or the hero's hair standing up.
-    // not modelled: body_part of a polymorphed hero, her form's hair, neck and head (M7)
     // C: sounds.c morgue_mon_sound
     pub(super) fn morgue_mon_sound(&mut self, events: &mut Vec<GameEvent>) -> bool {
         if self.get_iter_mons(Self::morgue_mon).is_none() {
             return false;
         }
         let which = self.rn2(2) as usize + usize::from(self.hallucination());
-        say(events, Messages::morgue_feeling(which, self.locale));
+        let [hair, neck, head] =
+            [Part::Hair, Part::Neck, Part::Head].map(|part| self.body_part(self.player_id, part));
+        say(
+            events,
+            &Messages::morgue_feeling(which, (hair, neck, head), self.locale),
+        );
         true
     }
 

@@ -6,6 +6,7 @@ use nethacked_data::shop_tables::{
 };
 use nethacked_types::Locale;
 
+use crate::grammar::vtense;
 use crate::Messages;
 
 /// What the vault's sound is (sounds.c:245-274).
@@ -192,14 +193,22 @@ impl Messages {
 
     /// sounds.c:96-108, `morgue_mon_sound`: the quiet, or the hero's hair standing up (a
     /// humanoid's hair, neck and head).
-    pub fn morgue_feeling(i: usize, locale: Locale) -> &'static str {
+    pub fn morgue_feeling(
+        i: usize,
+        (hair, neck, head): (&str, &str, &str),
+        locale: Locale,
+    ) -> String {
+        let verb = |v| vtense(Some(hair), v);
         match (locale, i) {
-            (Locale::En, 0) => "You suddenly realize it is unnaturally quiet.",
-            (Locale::En, 1) => "The hair on the back of your neck stands up.",
-            (Locale::En, _) => "The hair on your head seems to stand up.",
-            (Locale::Uk, 0) => "Ви раптом усвідомлюєте, що тут неприродно тихо.",
-            (Locale::Uk, 1) => "Волосся на потилиці стає дибки.",
-            (Locale::Uk, _) => "Волосся на голові ніби стає дибки.",
+            (Locale::En, 0) => "You suddenly realize it is unnaturally quiet.".into(),
+            (Locale::En, 1) => format!(
+                "The {hair} on the back of your {neck} {} up.",
+                verb("stand")
+            ),
+            (Locale::En, _) => format!("The {hair} on your {head} {} to stand up.", verb("seem")),
+            (Locale::Uk, 0) => "Ви раптом усвідомлюєте, що тут неприродно тихо.".into(),
+            (Locale::Uk, 1) => "Волосся на потилиці стає дибки.".into(),
+            (Locale::Uk, _) => "Волосся на голові ніби стає дибки.".into(),
         }
     }
 }

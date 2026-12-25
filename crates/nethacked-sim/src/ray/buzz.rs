@@ -17,6 +17,7 @@ use crate::mdeath::{KilledHow, XKILL_GIVEMSG, XKILL_NOCORPSE};
 use crate::monmove::isok;
 use crate::monmove::lined::M_SEEN_REFL;
 use crate::throw::{closed_door, zap_pos};
+use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 
 /// What C draws of a ray with `tmp_at` (display.c): each square it is
@@ -347,8 +348,8 @@ impl SimulationWorld {
         let fltxt = self.flash_str(r.fltyp, false);
         self.ray_hit(&fltxt, mon, ".", events);
         let who = self.ray_monnam(mon);
-        // not modelled: eyecount of a polymorphed hero (M7); hers are two
-        for line in Messages::rider_reintegrates(&who, true, self.locale) {
+        let (eyes, one) = self.eyes_word();
+        for line in Messages::rider_reintegrates(&who, &eyes, one, self.locale) {
             say(events, &line);
         }
     }
@@ -447,8 +448,8 @@ impl SimulationWorld {
             let fltxt = self.flash_str(r.fltyp, false);
             say(events, &Messages::ray_whizzes_by(&fltxt, self.locale));
         } else if r.damgtype == ZT_LIGHTNING {
-            // not modelled: body_part(ARM) of a polymorphed hero (M7)
-            say(events, Messages::arm_tingles(self.locale));
+            let arm = self.body_part(self.player_id, Part::Arm);
+            say(events, &Messages::arm_tingles(arm, self.locale));
         }
         if r.damgtype == ZT_LIGHTNING {
             let duration = self.d(r.nd.max(0) as u32, 50);

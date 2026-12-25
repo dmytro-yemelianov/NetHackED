@@ -101,7 +101,7 @@ impl SimulationWorld {
 
     /// C `doopen_indir(x, y)`: she opens the door at `at`; whether it took
     /// time. A locked door asks for her key (autounlock).
-    // not modelled: a flowing amorphous form (M7); the kick of autounlock (M8);
+    // not modelled: the kick of autounlock (M8);
     // `newsym` of the door, which shows nothing new here: the map of a hero who
     // sees is drawn after each of her moves, and a blind one learns nothing
     // C: lock.c doopen_indir

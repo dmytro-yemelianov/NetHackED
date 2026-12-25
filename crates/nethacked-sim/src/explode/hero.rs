@@ -83,12 +83,7 @@ impl SimulationWorld {
     /// C `explode` (explode.c:637-676): the blast killed the hero; how it
     /// is told and written.
     fn boom_hero_dies(&mut self, b: &Boom, caught: Option<usize>, events: &mut Vec<GameEvent>) {
-        // not modelled: "it" of a neuter polyform (M7)
-        let (uhim, uhis) = if self.hero_female() {
-            ("her", "her")
-        } else {
-            ("him", "his")
-        };
+        let (uhim, uhis) = (self.uhim(), self.uhis());
         let killer = if b.olet == MON_EXPLODE {
             // an unseen blast is just "explosion"
             Killer::an(&b.str)

@@ -10,6 +10,7 @@ use nethacked_i18n::{Endearment, Messages, TakeOffWhy};
 use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::question::{MonsterStage, QuestionKind, Seduction, Undress};
+use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -117,10 +118,10 @@ impl SimulationWorld {
             }
         } else {
             let why = take_off_why(slot);
-            // not modelled: body_part(HAIR) of a polymorphed hero (M7)
+            let hair = self.body_part(self.player_id, Part::Hair);
             say(
                 events,
-                &Messages::take_off_your(what, why, "hair", self.locale),
+                &Messages::take_off_your(what, why, hair, self.locale),
             );
         }
         self.remove_worn_item(obj, true, events);

@@ -239,14 +239,27 @@ impl Messages {
     /// "You can see again." (hallucinating, "Far out!  Everything is all
     /// cosmic again!"), or under a blindfold `Your(eyemsg, eyes, "itch")`,
     /// "Your eyes momentarily itch." (`sees`: the hero sees now).
-    pub fn blinded_timeout(sees: bool, hallu: bool, locale: Locale) -> &'static str {
-        match (locale, sees, hallu) {
-            (Locale::En, true, false) => "You can see again.",
-            (Locale::En, true, true) => "Far out!  Everything is all cosmic again!",
-            (Locale::En, false, _) => "Your eyes momentarily itch.",
-            (Locale::Uk, true, false) => "Ви знову бачите.",
-            (Locale::Uk, true, true) => "Отакої!  Усе знову космічне!",
-            (Locale::Uk, false, _) => "Ваші очі на мить сверблять.",
+    pub fn sees_again(hallu: bool, locale: Locale) -> &'static str {
+        match (locale, hallu) {
+            (Locale::En, false) => "You can see again.",
+            (Locale::En, true) => "Far out!  Everything is all cosmic again!",
+            (Locale::Uk, false) => "Ви знову бачите.",
+            (Locale::Uk, true) => "Отакої!  Усе знову космічне!",
+        }
+    }
+
+    /// C `make_blinded`, `make_hallucinated`: `eyemsg`, "Your %s momentarily %s.", of a
+    /// hero who is blindfolded; her eyes twitch or itch.
+    // C: potion.c make_blinded, make_hallucinated
+    pub fn eyes_momentarily(eyes: &str, twitch: bool, locale: Locale) -> String {
+        let verb = if twitch { "twitch" } else { "itch" };
+        match (locale, twitch) {
+            (Locale::En, _) => {
+                let verb = crate::grammar::vtense(Some(eyes), verb);
+                format!("Your {eyes} momentarily {verb}.")
+            }
+            (Locale::Uk, true) => "Ваші очі на мить сіпаються.".into(),
+            (Locale::Uk, false) => "Ваші очі на мить сверблять.".into(),
         }
     }
 

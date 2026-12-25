@@ -114,7 +114,6 @@ impl SimulationWorld {
 
     /// C `maybe_absorb_item(mon, obj, ochance, achance)`: a mimic poked with
     /// `obj` may keep it (`ochance`, `achance` percent for an artifact).
-    // not modelled: body_part(HAND) of a polymorphed hero (M7)
     // C: steal.c maybe_absorb_item
     pub fn maybe_absorb_item(
         &mut self,
@@ -145,7 +144,8 @@ impl SimulationWorld {
                 Messages::absorbs_from_you(&who, &yname, plural, loc)
             } else {
                 let are = otense(self.is_plural(obj), "are");
-                Messages::pulled_from_your(&yname, &are, self.bimanual(Some(obj)), loc)
+                let (hand, hands) = self.hand_on(obj);
+                Messages::pulled_from_your(&yname, &are, (&hand, hands), loc)
             };
             say(events, &line);
             self.freeinv(obj, events);
