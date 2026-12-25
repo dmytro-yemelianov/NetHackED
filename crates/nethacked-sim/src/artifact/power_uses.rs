@@ -251,8 +251,9 @@ impl SimulationWorld {
             if ptr.is_some_and(is_dlord) {
                 chance += 1;
             }
+            self.set_mtame(mtmp, 0);
             let m = &mut self.arena.actors[mtmp];
-            (m.mon.msleeping, m.tameness, m.is_peaceful) = (false, 0, false);
+            (m.mon.msleeping, m.is_peaceful) = (false, false);
             if chance > 1 && self.rn2(chance) != 0 {
                 nstayed += 1;
             } else if self.inhell() {
