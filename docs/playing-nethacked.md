@@ -74,7 +74,7 @@ Before a new game the page asks, as C does, for the role (all thirteen), race, g
 | `M-t` `M-j` | Turn the undead, jump (`#turn`, `#jump`) |
 | `o` `c` | Open or close a door |
 | `M-d` `M-f` `M-u` `M-s` `Ctrl+T` | Dip, force a lock, untrap, sit, teleport |
-| `M-l` or `#loot` | Loot a box or a bag |
+| `M-l` or `#loot` | Loot a box or a bag, or take the saddle off an animal beside you |
 | `p` `M-p` | Pay, pray |
 | `S` | Save and quit |
 | `#` | A command by its name |

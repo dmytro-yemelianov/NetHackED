@@ -1,0 +1,13 @@
+; tree-bees: bees come out of a tree she kicks, which has no fruit left
+@turns
+@want former occupants
+@retry 60
+@nowizard
+yn-default y
+setup
+probe
+log on
+key ^D
+yn l
+log off
+probe

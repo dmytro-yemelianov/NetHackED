@@ -1,0 +1,13 @@
+; tree-bare: a tree with neitthe fruit nor bees only hurts
+@turns
+@want rn2\(3\)=0.*Ouch
+@retry 60
+@nowizard
+yn-default y
+setup
+probe
+log on
+key ^D
+yn l
+log off
+probe

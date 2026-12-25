@@ -503,3 +503,28 @@ fn what_to_rub_the_jelly_on_offers_the_eggs() {
     s.command(Command::Answer, &[Answer::Item(egg)]);
     assert!(s.pending_question().is_none());
 }
+
+/// `#loot` beside an animal asks which way, then about its saddle.
+// C: pickup.c doloot_core, loot_mon
+#[test]
+fn a_saddle_is_looted_by_a_direction_and_a_yes() {
+    let pony = json!({"name": "pony", "dx": 1, "dy": 0, "sleeping": true});
+    let mut s = staged(json!({"monsters": [pony]}));
+    let hero = s.world().hero_coord();
+    let actors = &s.world().arena.actors;
+    let beside = |c: nethacked_types::Coord| (c.x, c.y) == (hero.x + 1, hero.y);
+    let mut found = actors.iter().filter(|(_, m)| beside(m.coord));
+    let mon = found.next().expect("the pony").0;
+    let world = s.world_mut();
+    world.put_saddle_on_mon(None, mon, &mut Vec::new());
+    s.command(Command::Loot, &[]);
+    let p = asked(s.command(Command::Answer, &[]));
+    assert!(matches!(p.kind, PromptKind::Direction), "{p:?}");
+    let before = turn(&s);
+    s.command(Command::Answer, &[Answer::Direction(Direction::East)]);
+    let p = asked(s.command(Command::Answer, &[]));
+    assert!(matches!(p.kind, PromptKind::YesNo { .. }), "{p:?}");
+    s.command(Command::Answer, &[Answer::YesNo('y')]);
+    assert!(s.inventory().iter().any(|i| i.name.contains("saddle")));
+    assert_eq!(turn(&s), before + 1);
+}

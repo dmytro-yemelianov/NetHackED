@@ -321,12 +321,55 @@ fn a_kicked_altar_has_an_angry_god() {
     assert!(has(&said, "\"Thou shalt pay, infidel!\""), "{said:?}");
 }
 
+/// The recorded games of C in which she kicks a tree: its fruit, its bees,
+/// their buzzing, none of them left, and none that may be made.
+#[cfg(feature = "oracle")]
+#[test]
+fn the_traces_of_kicked_trees() {
+    whole(&[
+        "tree-fruit",
+        "tree-bees",
+        "tree-buzz",
+        "tree-bare",
+        "tree-honey",
+    ]);
+}
+
+/// Each of the recorded games replays to its end.
+#[cfg(feature = "oracle")]
+fn whole(names: &[&str]) {
+    let mut bad = Vec::new();
+    for name in names {
+        let r = nethacked_sim::oracle::replay_turns(&nethacked_sim::oracle::load(name));
+        let end = r.difference.map(|d| d.text).or(r.stopped);
+        if end.is_some() || r.agreed != r.played {
+            bad.push(format!("{name}: {} of {}: {end:?}", r.agreed, r.played));
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// The stone of an arboreal level is a tree too.
+// C: rm.h IS_TREE
+#[test]
+fn the_stone_of_a_wood_is_a_tree() {
+    let wood = |w: &mut SimulationWorld| {
+        w.level.flags.arboreal = true;
+        w.level.set_tile(EAST, Tile::Stone);
+    };
+    let (w, said) = some_kick(wood, |_, said| has(said, "former occupants"));
+    let kept = Tile::Tree {
+        looted: false,
+        swarm: true,
+    };
+    assert_eq!(*w.level.get_tile(EAST), kept, "{said:?}");
+}
+
 /// The recorded games of C in which she kicks a monster.
 #[cfg(feature = "oracle")]
 #[test]
 fn the_traces_of_kicked_monsters() {
-    let mut bad = Vec::new();
-    for name in [
+    whole(&[
         "kick-acid",
         "kick-block",
         "kick-evade",
@@ -337,14 +380,7 @@ fn the_traces_of_kicked_monsters() {
         "kick-peaceful",
         "kick-pet",
         "kick-shade",
-    ] {
-        let r = nethacked_sim::oracle::replay_turns(&nethacked_sim::oracle::load(name));
-        let end = r.difference.map(|d| d.text).or(r.stopped);
-        if end.is_some() || r.agreed != r.played {
-            bad.push(format!("{name}: {} of {}: {end:?}", r.agreed, r.played));
-        }
-    }
-    assert!(bad.is_empty(), "{}", bad.join("\n"));
+    ]);
 }
 
 // C: dokick.c really_kick_object: costly, stolen_value
