@@ -48,7 +48,7 @@ impl SimulationWorld {
         } else if Some(obj) == self.uquiver() {
             self.set_uquiver(None);
         }
-        if self.fatal_corpse_mistake(obj, events) {
+        if self.fatal_corpse_mistake(obj, false, events) {
             return Stashed::Stop;
         }
         // boxes, boulders, and big statues can't fit into any container

@@ -44,7 +44,7 @@ pub use discoveries::{
 };
 pub(crate) use equipment::surface_uk;
 pub use equipment::{CannotKick, Evasion, KickLine, WoundedLeg};
-pub use equipment::{CannotLoot, Fixture, HornGift, LootRow, SpillEnd, Spillage};
+pub use equipment::{CannotLoot, Fixture, HornGift, LiftFrom, LootRow, SpillEnd, Spillage};
 pub use gait::Gait;
 pub use hero::{
     ArtiBlow, BallLine, Brand, Candles, ChangeLine, Conveyed, DeadInside, EggBlow, FormLine,
