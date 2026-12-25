@@ -23,20 +23,12 @@ mod one_hero;
 
 // ---- all that the replay of `wish-djinni-*` leaves out ----
 
-/// M7: the turn that C's `dorub` takes to wield the lamp, with this line; its
-/// draws come before `dorub`'s first.
-const WIELDED: &str = "You now wield a lamp.";
 /// For good: the farlook that names the square, from this key on.
 const FARLOOK: &str = "key ;";
 
 // ---- nothing else ----
 
-/// The C function that made the draw.
-fn caller(d: &Draw) -> &str {
-    d.site.split(' ').next().unwrap_or_default()
-}
-
-/// The hero of the trace with her lamp, its draws, C's lines and the square
+/// The hero of the trace with her lamp in the pack, its draws, C's lines and the square
 /// of the djinni.
 fn djinni_trace(name: &str) -> (SimulationWorld, usize, Vec<Draw>, Vec<String>, Coord) {
     let t: Trace = oracle::load(name);
@@ -46,15 +38,11 @@ fn djinni_trace(name: &str) -> (SimulationWorld, usize, Vec<Draw>, Vec<String>, 
     let (mut draws, mut said) = (Vec::new(), Vec::new());
     for event in rub {
         match event {
-            TraceEvent::Msg(line) if line != WIELDED => said.push(line.clone()),
+            TraceEvent::Msg(line) => said.push(line.clone()),
             TraceEvent::Rng(d) => draws.push(d.clone()),
             _ => {}
         }
     }
-    let first = draws.iter().position(|d: &Draw| caller(d) == "dorub");
-    let tape = draws.split_off(first.unwrap()).into_iter();
-    // the turn after the rub draws his mcalcmove, as the engine does (T2)
-    let draws = tape.collect();
     let square = farlook.iter().find_map(|e| match e {
         TraceEvent::Msg(line) => line.split_once("djinni <")?.1.strip_suffix('>'),
         _ => None,
@@ -63,6 +51,8 @@ fn djinni_trace(name: &str) -> (SimulationWorld, usize, Vec<Draw>, Vec<String>, 
     let square = Coord::new_unchecked(x.parse().unwrap(), y.parse().unwrap());
     let (mut w, lamp) = with_lamp(Buc::Blessed);
     oracle::hero_from_header(&mut w, &t);
+    // the rub wields it first and takes a turn, then rubs
+    w.set_uwep(None);
     (w, lamp, draws, said, square)
 }
 
@@ -73,7 +63,7 @@ fn with_lamp(buc: Buc) -> (SimulationWorld, usize) {
     let lamp = pack::carry(&mut w, K::MAGIC_LAMP, 1);
     let item = &mut w.arena.items[lamp];
     (item.buc, item.enchantment) = (buc, 1);
-    w.set_uwep(Some(lamp)); // `dorub` wields it first
+    w.set_uwep(Some(lamp)); // `rub` below starts with it in hand
     let index = w.invent().iter().position(|id| *id == lamp).unwrap();
     (w, index)
 }
