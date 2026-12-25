@@ -8,9 +8,9 @@ The board of M7b is in the git history (`8f6b8832`); its reports are in `~/.cach
 |---|---|---|---|---|---|
 | P | orchestrator | Opus | done | | 7 port cards; `--owners`, `--seams-check` and `--calls` 0 |
 | P review | orchestrator | Fable | done | | 33 findings, 7 refuted, 26 in the plan |
-| X1 | sim | Sonnet | waits | | |
+| X1 | sim | Sonnet | runs | | |
 | X2 | sim | Sonnet | waits | | |
-| O1 | oracle | Sonnet | waits | | |
+| O1 | oracle | Sonnet | runs | | |
 | O2 | oracle | Sonnet | waits | | |
 | H1 | form | Opus | waits | | |
 | H2 | form | Opus | waits | | |
