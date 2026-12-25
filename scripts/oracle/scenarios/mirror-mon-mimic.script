@@ -1,7 +1,7 @@
-; mirror-mon-mimic: aimed at a giant mimic (use_mirror, the monster arms)
+; mirror-mon-mimic: aimed at a giant mimic, which has no eyes: C says nothing (use_mirror, haseyes)
 @turns
 @magic
-@want mirror|reflect|image|frighten|confus|turns|stone|ignore
+@want find a giant mimic
 @runs 3
 yn-default n
 setup

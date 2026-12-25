@@ -88,7 +88,14 @@ fn hero(q: &Query) -> Result<SimulationWorld, String> {
     let player = world.player_id;
     world.arena.actors[player].alignment = ours;
     world.alignment_record = q.record;
-    world.player_luck = q.luck;
+    // C LUCKADD: a luckstone's part is not u.uluck, which alone is clamped.
+    let stone = match q.luck {
+        l if l > 10 => 3,
+        l if l < -10 => -3,
+        _ => 0,
+    };
+    world.gods.moreluck = stone;
+    world.player_luck = q.luck - stone;
     (world.gods.ugangr, world.gods.ublesscnt) = (q.anger, q.timeout);
     match q.trouble {
         Trouble::None => {}

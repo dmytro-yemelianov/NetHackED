@@ -67,6 +67,20 @@ class SameGameTwice(unittest.TestCase):
         self.assertEqual(outs[0], outs[1])
 
 
+class SubjectTests(unittest.TestCase):
+    """GR29-12: the header's words are not the trace's subject."""
+
+    def test_want_is_not_found_in_the_header(self):
+        name = "pray-crown-wiz"
+        with tempfile.TemporaryDirectory(prefix="y4-") as tmp:
+            trace = Path(tmp) / f"{name}.trace"
+            trace.write_text(f"# scenario: {name}\n# race: human\nmsg You are pleased.\n")
+            with self.assertRaises(record.RecordError):
+                record.check_subject(trace)
+            trace.write_text(f"# scenario: {name}\nmsg Thou art the chosen.\n")
+            record.check_subject(trace)
+
+
 class RetryTests(unittest.TestCase):
     """Q1 (GR5-21): only a missed `@want` takes the next seed."""
 

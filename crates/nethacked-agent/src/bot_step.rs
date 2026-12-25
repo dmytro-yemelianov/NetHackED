@@ -4,7 +4,7 @@
 use nethacked_arena::ItemId;
 use nethacked_core::Reply;
 use nethacked_data::WornMask;
-use nethacked_sim::question::{PendingQuestion, QuestionKind};
+use nethacked_sim::question::{MagicAsk, MagicQuestion, PendingQuestion, QuestionKind};
 use nethacked_sim::{ActionAst, GameEvent, GoldUse, SimulationWorld};
 use serde::{Deserialize, Serialize};
 
@@ -135,14 +135,24 @@ fn heaviest(world: &SimulationWorld) -> ActionAst {
 /// of the dungeon (C do.c `doup`) only by its own will, and leaves an
 /// instrument's questions (C music.c `do_play_instrument`): to improvise may
 /// spend a charge it did not mean to. A scroll of charging (C read.c
-/// `seffect_charging`) is spent by the reading, and charges nothing.
+/// `seffect_charging`) is spent by the reading, and charges nothing. To the
+/// question whether to add to an engraving (C engrave.c `doengrave`) it says
+/// no: the dust is wiped out and written anew, so an Elbereth still wards.
 fn step(tape: &mut Tape, world: &mut SimulationWorld, action: ActionAst) -> Vec<GameEvent> {
     let climbs = action == ActionAst::Ascend;
     let mut events = tape.send(world, action, false);
     if let Some(question) = world.pending_question() {
         let music = matches!(world.pending, Some(PendingQuestion::Music(_)));
+        let adds = matches!(
+            world.pending,
+            Some(PendingQuestion::Magic(MagicQuestion {
+                ask: MagicAsk::AddToEngraving { .. },
+                ..
+            }))
+        );
         let reply = match question.kind {
             _ if music => Reply::Quit,
+            _ if adds => Reply::No,
             QuestionKind::YesNoQuit => Reply::Yes,
             QuestionKind::YesNo if climbs => Reply::Yes,
             QuestionKind::YesNo => Reply::No,
@@ -157,6 +167,7 @@ fn step(tape: &mut Tape, world: &mut SimulationWorld, action: ActionAst) -> Vec<
 mod tests {
     use super::*;
     use nethacked_arena::ItemLocation;
+    use nethacked_core::engraving::EngravingMedium;
     use nethacked_data::{create_item_record, ItemKindId as K};
     use nethacked_types::Buc;
 
@@ -172,6 +183,22 @@ mod tests {
         step(&mut Tape::default(), &mut w, ActionAst::Quaff(Some(i)));
         assert!(w.pending_question().is_none() && w.game_end().is_none());
         assert!(!w.invent().contains(&potion));
+    }
+
+    /// A second Elbereth on the square replaces the first one (C's 'n').
+    #[test]
+    fn a_second_elbereth_does_not_add_to_the_first() {
+        let mut w = SimulationWorld::new_with_seed(42);
+        let engrave = || ActionAst::Engrave {
+            text: "Elbereth".into(),
+            medium: EngravingMedium::Dust,
+        };
+        for _ in 0..2 {
+            step(&mut Tape::default(), &mut w, engrave());
+            assert!(w.pending_question().is_none());
+        }
+        let written = w.level.get_engraving(w.hero_coord()).unwrap();
+        assert_eq!(written.text, "Elbereth");
     }
 
     /// C's `check_capacity` refuses the command and takes no time: the bot

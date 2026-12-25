@@ -556,7 +556,7 @@ def record(name):
                 seed = seed_of(meta, trace, i, attempt)
                 text = build_trace(trace, name, meta,
                                    run_driver(name, trace, meta, items, seed), seed)
-                if meta["want"] and not re.search(meta["want"], text, re.M | re.S):
+                if meta["want"] and not re.search(meta["want"], body_of(text), re.M | re.S):
                     raise WantMiss(f"no match for @want {meta['want']}")
                 break
             except RecordError as err:
@@ -593,6 +593,12 @@ def record(name):
             text = levels.compact(text, int(meta["cap"]) * 1024)
         (traces / f"{trace}.trace").write_text(text)
         print(f"{trace}.trace {len(text.encode())} bytes")
+
+
+def body_of(text):
+    """A trace without its header. `@want` is searched here only: the header
+    names the scenario and the race, and a want that matched them never missed."""
+    return "\n".join(ln for ln in text.splitlines() if not ln.startswith("#"))
 
 
 def check(path):
@@ -635,7 +641,8 @@ def check_subject(path):
     if name is None:
         return
     meta, _ = expand(name, SCENARIOS / f"{name}.script")
-    if meta["want"] and not re.search(meta["want"], path.read_text(), re.M | re.S):
+    if meta["want"] and not re.search(meta["want"], body_of(path.read_text()),
+                                      re.M | re.S):
         raise RecordError(f"{path.name}: lacks its subject, @want {meta['want']}")
 
 

@@ -1,7 +1,7 @@
 ; potion-saddle: a potion may strike the saddle
 @turns
 @magic
-@want saddle
+@want 's saddle
 @retry 120
 yn-default n
 setup

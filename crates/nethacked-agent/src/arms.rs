@@ -303,8 +303,13 @@ fn at_self(w: &SimulationWorld, cmd: &str, dir: Direction) -> Option<Reply> {
     let loc = w.locale;
     let level = matches!(dir, Direction::None | Direction::Up | Direction::Down);
     match cmd {
-        // C: dokick.c dokick; cmd.c rhack
-        "fight" | "kick" if level => Some(refuse("")),
+        // C: cmd.c rhack
+        "fight" if level => {
+            let vertical = matches!(dir, Direction::Up | Direction::Down);
+            Some(refuse(Messages::fight_prefix_needs_move(vertical, loc)))
+        }
+        // C: dokick.c dokick
+        "kick" if level => Some(refuse("")),
         // C: lock.c doclose
         "close" if level => Some(refuse(Messages::you_are_in_the_way(loc))),
         _ => None,

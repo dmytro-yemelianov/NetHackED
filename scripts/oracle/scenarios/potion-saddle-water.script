@@ -1,7 +1,7 @@
 ; potion-saddle-water: cursed water on a saddle
 @turns
 @magic
-@want saddle
+@want 's saddle
 @retry 120
 yn-default n
 setup

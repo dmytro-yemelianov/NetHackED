@@ -1,7 +1,7 @@
 ; dip-misc-nothing: nothing happens
 @turns
 @magic
-@want nothing|Nothing|interesting
+@want Interesting
 yn-default n
 setup
 identify

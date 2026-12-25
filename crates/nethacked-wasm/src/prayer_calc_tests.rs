@@ -113,3 +113,12 @@ fn what_cannot_be_is_refused() {
     assert!(answer(q).is_err());
     assert!(limits().contains("luck"));
 }
+
+// Too soon costs 3 of u.uluck, not of the luckstone's part (pray.c prayer_done): from
+// -11, Luck ends at -13, and angrygods draws over min(3 - Luck, 15), strident 3 - Luck / 3.
+#[test]
+fn a_luckstones_part_outlasts_the_clamp() {
+    let wrath = |change: Value| ask(change)["wrath"]["of"].clone();
+    assert_eq!(wrath(json!({ "luck": -11, "timeout": 1, "record": 0 })), 15);
+    assert_eq!(wrath(json!({ "luck": -11, "timeout": 1, "record": 10 })), 7);
+}
