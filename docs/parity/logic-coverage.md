@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1363 | 774 |
+| all | 5081 | 1664 | 1363 | 775 |
 
 ## By area
 
@@ -19,7 +19,7 @@ Referenced is not the same as ported exactly.
 | hero | 229 | 90 | 66 | 28 |
 | interface | 1616 | 233 | 82 | 43 |
 | items | 1303 | 541 | 467 | 231 |
-| levelgen | 572 | 125 | 115 | 37 |
+| levelgen | 572 | 125 | 115 | 38 |
 | monsters | 462 | 184 | 177 | 138 |
 | world | 648 | 322 | 302 | 194 |
 
@@ -128,7 +128,7 @@ Referenced is not the same as ported exactly.
 | shknam.c | items | 17 | 7 | 7 | 3 |
 | sit.c | items | 7 | 7 | 7 | 6 |
 | sounds.c | interface | 28 | 15 | 14 | 6 |
-| sp_lev.c | levelgen | 142 | 28 | 28 | 6 |
+| sp_lev.c | levelgen | 142 | 28 | 28 | 7 |
 | spell.c | items | 43 | 20 | 20 | 8 |
 | stairs.c | world | 17 | 0 | 0 | 0 |
 | steal.c | monsters | 16 | 12 | 12 | 8 |

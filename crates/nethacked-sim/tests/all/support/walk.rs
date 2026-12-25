@@ -33,6 +33,7 @@ pub fn room() -> SimulationWorld {
     }
     w.level.lit = Some(vec![vec![true; ROWNO]; COLNO]);
     put_hero(&mut w, at(HERO.0, HERO.1));
+    super::one_hero::dice(&mut w, 24);
     w
 }
 

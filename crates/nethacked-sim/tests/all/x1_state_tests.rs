@@ -96,7 +96,7 @@ fn the_new_fields_survive_a_save_and_a_clone() {
 
 #[test]
 fn a_subroom_answers_the_same_after_the_hero_left_and_came_back() {
-    let mut w = SimulationWorld::new_with_seed(5);
+    let mut w = SimulationWorld::new_with_seed(6);
     let rect = w.level.rooms[0].rect;
     let at = (rect.x1, rect.y1, rect.x2, rect.y2);
     let ints = |v| i32::try_from(v).expect("a column or a row");

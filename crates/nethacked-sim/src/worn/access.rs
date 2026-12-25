@@ -9,6 +9,12 @@ impl SimulationWorld {
         &self.worn
     }
 
+    /// C `ULEFTY`.
+    // C: you.h ULEFTY
+    pub fn lefty(&self) -> bool {
+        self.hero.uhandedness == Handedness::Left
+    }
+
     /// C `RING_ON_PRIMARY`: `ULEFTY ? uleft : uright`.
     pub(crate) fn ring_on_primary(&self) -> Option<ItemId> {
         match self.hero.uhandedness {

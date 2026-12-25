@@ -341,9 +341,9 @@ fn melee_outcomes_vary_with_seed() {
 
 #[test]
 fn bumping_a_wall_does_not_tick_prayer_timeout() {
-    let mut sim = SimulationWorld::new_with_seed(12);
+    let mut sim = SimulationWorld::new_with_seed(13);
     let p = sim.arena.actors.get(sim.player_id).unwrap().coord;
-    assert!(p.x > 0, "seed 12 player position must have x > 0");
+    assert!(p.x > 0, "seed 13 player position must have x > 0");
     let west = Coord::new(p.x - 1, p.y).unwrap();
     sim.level.set_tile(west, Tile::VWALL);
     sim.gods.ublesscnt = 100;

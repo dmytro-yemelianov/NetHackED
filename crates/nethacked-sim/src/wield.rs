@@ -170,18 +170,7 @@ impl SimulationWorld {
             say(events, &Messages::two_hander_with_shield(kind, self.locale));
             return false;
         }
-        if self.will_weld(wep) {
-            let name = self.obj_name_observe(wep);
-            let line = Messages::welds_itself(name.obj(), name.whose(), obj.bimanual, self.locale);
-            say(events, &line);
-            self.set_bknown(wep, true);
-        } else {
-            if obj.otyp == Some(K::AKLYS) {
-                say(events, Messages::secure_the_tether(self.locale));
-            }
-            let line = self.prinv(None, wep, Some(self.wep_phrase(&obj)), 0);
-            say(events, &line);
-        }
+        self.says_wielded(wep, &obj, events);
         self.setuwep(Some(wep), events);
         events.push(GameEvent::ItemWielded {
             actor: self.player_id,
@@ -196,6 +185,29 @@ impl SimulationWorld {
         self.keeper_minds_weapon(wep, events);
         // not modelled: disp.botl, the status line is drawn every step
         true
+    }
+
+    /// The line of `ready_weapon`: `wep` welds itself to her hand, or she has it in hand now.
+    // C: wield.c ready_weapon
+    fn says_wielded(&mut self, wep: ItemId, obj: &WeaponObj, events: &mut Vec<GameEvent>) {
+        if self.will_weld(wep) {
+            let name = self.obj_name_observe(wep);
+            let line = Messages::welds_itself(
+                name.obj(),
+                name.whose(),
+                obj.bimanual,
+                self.lefty(),
+                self.locale,
+            );
+            say(events, &line);
+            self.set_bknown(wep, true);
+        } else {
+            if obj.otyp == Some(K::AKLYS) {
+                say(events, Messages::secure_the_tether(self.locale));
+            }
+            let line = self.prinv(None, wep, Some(self.wep_phrase(obj)), 0);
+            say(events, &line);
+        }
     }
 
     /// The end of `ready_weapon` (wield.c:260): the keeper of the shop the

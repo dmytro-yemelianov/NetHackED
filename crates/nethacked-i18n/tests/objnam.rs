@@ -892,6 +892,7 @@ fn class_tails_and_slots() {
             plain(C::Weapon, O::Aklys, "aklys", |o| {
                 o.worn = WornPhrase::InHand {
                     hands: false,
+                    left: false,
                     twoweap: false,
                     tethered: true,
                 };

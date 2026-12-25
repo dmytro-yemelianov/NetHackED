@@ -824,7 +824,7 @@ fn test_serde_default_hero_race() {
 /// Sanctum!" / "Be gone!") when the hero enters the temple.
 #[test]
 fn test_sanctum_priest_is_hostile_and_attacks() {
-    let mut sim = SimulationWorld::new_with_seed(77);
+    let mut sim = SimulationWorld::new_with_seed(79);
     support_made::stand_at(&mut sim, "sanctum");
     let pid = sim.player_id;
     sim.arena.actors.retain(|id, _| id == pid);

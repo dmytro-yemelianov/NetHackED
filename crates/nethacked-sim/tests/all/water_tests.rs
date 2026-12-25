@@ -412,6 +412,7 @@ fn what_is_dropped_in_water_gets_wet() {
 fn under_water_and_in_the_wall_of_water() {
     let under = ["But you aren't drowning.", "You touch bottom."];
     let mut w = beside(Tile::Pool);
+    one_hero::dice(&mut w, 1);
     grant(&mut w, Prop::MagicalBreathing);
     let said = walk_east(&mut w);
     let falls = ["You fall into the pool of water.", FALLS[1]];

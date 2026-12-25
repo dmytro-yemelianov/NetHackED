@@ -204,6 +204,7 @@ fn reflection_turns_a_breath_on_its_dragon() {
 #[test]
 fn a_breath_kills_monsters_in_its_line() {
     let mut w = lit_room();
+    one_hero::dice(&mut w, 1);
     walk::put_hero(&mut w, at(8, 10));
     let jackals = [
         spawn(&mut w, M::JACKAL, at(23, 10)),

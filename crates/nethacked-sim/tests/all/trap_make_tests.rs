@@ -233,7 +233,7 @@ fn expired(events: &[GameEvent]) -> Vec<Kind> {
 // do.c:1823; restore.c:930
 #[test]
 fn a_corpse_and_ice_keep_their_timers_through_a_save_and_a_trip() {
-    let mut w = one_hero::new(806);
+    let mut w = one_hero::new(807);
     w.arena.actors.retain(|id, _| id == w.player_id);
     let ice = floor(&w);
     let was_moat = false;

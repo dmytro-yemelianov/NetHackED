@@ -36,6 +36,7 @@ pub fn hero() -> SimulationWorld {
         w.level.set_tile(Coord::new_unchecked(x, y), Tile::Room);
     }
     w.arena.actors.get_mut(pid).unwrap().coord = Coord::new_unchecked(10, 5);
+    super::one_hero::dice(&mut w, 14);
     w.objects = ObjClasses::new(&w.ruleset);
     w.init_objects();
     w.find_ac();

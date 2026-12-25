@@ -16,7 +16,7 @@ af-dragonbane-1	differs Draw	1
 af-dragonbane-2	differs Draw	1
 af-elec	differs Draw	1
 af-excalibur-1	differs Draw	1
-af-excalibur-2	differs Message	0
+af-excalibur-2	differs Draw	1
 af-fire	differs Draw	1
 af-fire-resisted	differs Draw	6
 af-fire-water	differs Draw	1
@@ -41,7 +41,7 @@ af-magicbane-6	differs Draw	1
 af-magicbane-7	differs Draw	1
 af-magicbane-8	differs Draw	1
 af-magicbane-hero	differs Draw	1
-af-magm	differs Message	0
+af-magm	differs Draw	1
 af-ogresmasher-1	differs Draw	1
 af-ogresmasher-2	differs Draw	1
 af-orcrist-1	differs Message	0
@@ -77,7 +77,7 @@ af-touch-quest	differs Draw	0
 af-touch-selfwilled	differs Draw	0
 af-touch-silver	differs Draw	0
 af-trollsbane-1	differs Draw	1
-af-trollsbane-2	differs Message	0
+af-trollsbane-2	differs Draw	1
 af-tsurugi-bisect	differs Draw	1
 af-vorpal-amorphous	differs Draw	1
 af-vorpal-headless	differs Draw	1
@@ -85,10 +85,10 @@ af-vorpal-hero	differs Draw	1
 af-vorpal-hill	differs Draw	1
 af-vorpal-jabberwock	differs Draw	1
 af-vorpal-mind	differs Draw	1
-af-vorpal-orc-captain	differs Message	0
+af-vorpal-orc-captain	differs Draw	1
 af-werebane-1	differs Draw	1
 af-werebane-2	differs Draw	1
 af-wield-dragonbane	unplayed command 1: key "^X" has no action in replay_turns
 af-wield-excalibur	unplayed command 1: key "^X" has no action in replay_turns
 af-wield-grayswandir	differs Draw	0
-af-wield-magicbane	differs Message	0
+af-wield-magicbane	unplayed command 1: key "^X" has no action in replay_turns

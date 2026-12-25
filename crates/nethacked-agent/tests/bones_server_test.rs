@@ -238,7 +238,7 @@ async fn networked_definition_identity_legacy_omission_and_native_restoration() 
 
     fn world(rules: Arc<Ruleset>) -> SimulationWorld {
         let mut w = SimulationWorld::new_with_character_and_ruleset(
-            901,
+            902,
             CharacterConfig::default(),
             rules,
             nethacked_data::ruleset::RulesetRef::vanilla(),

@@ -21,7 +21,6 @@ pub enum Handedness {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Hero {
     /// C `u.uhandedness`: `URIGHTY` or `ULEFTY`.
-    // not modelled: u_init_misc's `rn2(10)` (R1), so every hero is right-handed
     pub uhandedness: Handedness,
     /// C `u.uedibility`: her next meals warn her of what is wrong with them.
     pub uedibility: bool,

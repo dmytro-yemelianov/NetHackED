@@ -42,7 +42,7 @@ fn align_word(a: Alignment, loc: Locale) -> String {
     t_align(a, loc).to_lowercase()
 }
 
-// C: insight.c background_enlightenment (final; no rank title, handedness
+// C: insight.c background_enlightenment (final; no rank title
 // or the hour kept from the moment of the end)
 fn background(w: &SimulationWorld, end: &GameEnd) -> Vec<String> {
     let loc = w.locale;
@@ -71,6 +71,7 @@ fn background(w: &SimulationWorld, end: &GameEnd) -> Vec<String> {
             out.push(Messages::enl_opposed((&a.0, &a.1), (&b.0, &b.1), loc));
         }
     }
+    out.push(Messages::enl_handed(!w.is_handed(), w.lefty(), loc));
     let dungeon = Messages::dungeon_name(dnum(w.current_branch), loc);
     out.push(Messages::enl_location(dungeon, w.shown_level(), loc));
     out.push(Messages::enl_turns(end.turn, loc));

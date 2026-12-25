@@ -3,10 +3,10 @@ iv-ammo-cursed	stub arti_invoke	1
 iv-ammo-uncursed	stub arti_invoke	1
 iv-banish-1	stub arti_invoke	1
 iv-banish-2	stub arti_invoke	1
-iv-banish-3	differs Message	0
+iv-banish-3	stub arti_invoke	1
 iv-banish-4	stub arti_invoke	1
 iv-banish-5	stub arti_invoke	1
-iv-banish-nobody	differs Message	0
+iv-banish-nobody	stub arti_invoke	1
 iv-banish-resisted	stub arti_invoke	1
 iv-charge	stub arti_invoke	0
 iv-energy	stub arti_invoke	4
@@ -28,7 +28,7 @@ iv-orb-tired	stub arti_invoke	0
 iv-poison-1	stub arti_invoke	1
 iv-poison-2	stub arti_invoke	1
 iv-poison-3	differs Message	0
-iv-poison-4	differs Message	0
+iv-poison-4	stub arti_invoke	1
 iv-portal	stub arti_invoke	0
 iv-ray-1	differs Message	0
 iv-ray-2	differs Message	0
@@ -38,7 +38,7 @@ iv-ray-down	differs Message	0
 iv-ray-gremlin	differs Message	0
 iv-ray-self	differs Message	0
 iv-sceptre-off	stub arti_invoke	1
-iv-sceptre-on	differs Message	0
+iv-sceptre-on	stub arti_invoke	1
 iv-sceptre-tired	stub arti_invoke	1
 iv-storm-fire	stub arti_invoke	1
 iv-storm-frost	stub arti_invoke	1

@@ -252,4 +252,11 @@ impl SimulationWorld {
         };
         ptr.map_or(HUMANOID[part as usize], |ptr| mbodypart(ptr, part))
     }
+
+    /// C `!strcmp(body_part(HANDED), "handed")`: she has hands to be right- or left-handed with.
+    // C: insight.c background_enlightenment
+    pub fn is_handed(&self) -> bool {
+        // typed: C's own test, of the column beside `HANDED`
+        self.body_part(self.player_id, Part::Hand) == HUMANOID[Part::Hand as usize]
+    }
 }

@@ -8,7 +8,7 @@ use std::collections::{BTreeSet, HashMap};
 use nethacked_arena::ActorId;
 use nethacked_data::{CharacterConfig, Gender, RaceId, RoleId};
 use nethacked_dungeon::region::NhRegion;
-use nethacked_types::{Alignment, Locale};
+use nethacked_types::{Alignment, Handedness, Locale};
 use serde_json::Value;
 
 use super::hero_state::{apply_steed, bind_ball};
@@ -88,6 +88,32 @@ fn race(word: &str) -> RaceId {
     }
 }
 
+/// The hand that the hero of the trace uses: no line of state has `u.uhandedness`, so it is the
+/// one that C's own words about her name; right, as most heroes', if none does.
+// C: u_init.c u_init_misc
+fn hand_of(t: &Trace) -> Handedness {
+    let left = |text: &String| {
+        let words = [
+            "(weapon in left hand",
+            "dominant left hand",
+            "are left-handed",
+            "were left-handed",
+        ];
+        words.iter().any(|w| text.contains(w))
+    };
+    let lefty = t.events.iter().any(|e| match e {
+        TraceEvent::Msg(s) | TraceEvent::Ask(s) | TraceEvent::Menu(s) | TraceEvent::Win(s) => {
+            left(s)
+        }
+        _ => false,
+    });
+    if lefty {
+        Handedness::Left
+    } else {
+        Handedness::Right
+    }
+}
+
 fn alignment(word: &str) -> Alignment {
     match word {
         "lawful" => Alignment::Lawful,
@@ -135,6 +161,7 @@ pub(super) fn bare_world(t: &Trace) -> SimulationWorld {
         w.dungeon = dungeon_of(seed, w.clone());
     }
     w.set_locale(Locale::En);
+    w.hero.uhandedness = hand_of(t);
     let pid = w.player_id;
     w.arena.actors.retain(|id, _| id == pid);
     w.arena.items.retain(|_, _| false);

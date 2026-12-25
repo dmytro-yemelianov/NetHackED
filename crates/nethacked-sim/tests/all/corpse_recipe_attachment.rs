@@ -32,6 +32,9 @@ fn world_with_seed(seed: u64) -> SimulationWorld {
     world.set_uwep(None);
     world
 }
+fn on_ice(w: &SimulationWorld, id: ItemId) -> bool {
+    matches!(w.arena.items[id].location, ItemLocation::InContainer(b) if w.arena.items[b].is_ice_box)
+}
 fn canonical_save(world: &SimulationWorld) -> serde_json::Value {
     serde_json::from_str(&world.to_save_json().unwrap()).unwrap()
 }
@@ -374,19 +377,24 @@ fn public_descend_generates_sampled_timers_with_actual_clock_and_hero_level() {
                 ItemLocation::InContainer(bx) => world.arena.items[bx].enchantment != 1,
                 _ => true,
             })
+            // nor what lies in the ice box of a delicatessen (mkobj.c mkbox_cnts)
+            .filter(|id| !on_ice(&world, *id))
             .collect();
         // an egg or a lamp has a timer of its own
         let timers = world.object_timers.entries().iter();
         let of = |timer: &nethacked_sim::object_timers::ObjectTimer| match timer.target {
-            Target::Active(id) => id,
-            _ => panic!("new room item cached"),
+            Target::Active(id) => Some(id),
+            _ => None, // a corpse of the level she left
         };
         let timers: Vec<_> = timers
-            .filter(|timer| world.arena.items[of(timer)].is_corpse())
+            .filter(|timer| of(timer).is_some_and(|id| world.arena.items[id].is_corpse()))
             .collect();
         assert_eq!(timers.len(), corpses.len());
         for id in corpses {
-            assert_eq!(timers.iter().filter(|timer| of(timer) == id).count(), 1);
+            assert_eq!(
+                timers.iter().filter(|timer| of(timer) == Some(id)).count(),
+                1
+            );
         }
         // a themed room's corpse may rise as a zombie instead
         for timer in timers.iter().filter(|t| t.kind != Kind::ZombifyMon) {
@@ -588,15 +596,17 @@ fn public_descend_generates_troll_trial_successes_and_failures() {
         world.step_player_action(ActionAst::Descend);
         assert_eq!(world.depth, 2);
         // the ice box of a delicatessen stops its corpses' timers (mkobj.c mkbox_cnts)
-        let on_ice = |item: &nethacked_arena::ItemRecord| matches!(item.location, ItemLocation::InContainer(b) if world.arena.items[b].is_ice_box);
         let corpses: Vec<_> = world
             .arena
             .items
             .iter()
-            .filter(|(_, item)| item.is_corpse() && !on_ice(item))
+            .filter(|(id, item)| item.is_corpse() && !on_ice(&world, *id))
             .map(|(id, _)| id)
             .collect();
-        assert_eq!(world.object_timers.entries().len(), corpses.len());
+        // an egg or a lamp has a timer of its own
+        let of_corpse = |t: &&nethacked_sim::object_timers::ObjectTimer| matches!(t.target, Target::Active(id) if world.arena.items[id].is_corpse());
+        let timers = world.object_timers.entries().iter().filter(of_corpse);
+        assert_eq!(timers.count(), corpses.len());
         for id in corpses {
             // a closed niche (mklev.c:786), a trap's victim (:1851) and a themed room may
             // have a corpse that is not one of the trial's trolls

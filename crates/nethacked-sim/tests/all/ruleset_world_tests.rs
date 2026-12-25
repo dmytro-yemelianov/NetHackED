@@ -50,6 +50,7 @@ fn combat_reads_world_ruleset_jackal_custom_attacks() {
     let mut world =
         SimulationWorld::new_with_character_and_ruleset(42, cfg, custom_rs.clone(), rref);
 
+    world.rng = nethacked_sim::world::Stream::from(1).rng;
     // Spawn a jackal adjacent to the player
     let player_coord = world.hero_coord();
     let jackal_coord =

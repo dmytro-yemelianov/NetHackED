@@ -142,7 +142,7 @@ po-taming-conf	differs Draw	0
 po-taming-cursed	differs Draw	0
 po-taming-uncursed	differs Draw	0
 po-weapon-blessed	differs Draw	1
-po-weapon-blessed-low	differs Message	0
+po-weapon-blessed-low	differs Draw	1
 po-weapon-conf-blessed	differs Draw	1
 po-weapon-conf-cursed	differs Draw	1
 po-weapon-conf-uncursed	differs Draw	1

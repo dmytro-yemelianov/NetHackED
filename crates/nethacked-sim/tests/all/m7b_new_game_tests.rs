@@ -1,11 +1,13 @@
 //! Card R1 of M7b: the steps of a new game of every role, race, gender and alignment that C
 //! recorded (`r-start-*`, `r-random-*`), each from C's own draws.
 
+use std::sync::atomic::{AtomicUsize, Ordering};
+
 use nethacked_arena::ActorSex;
 use nethacked_data::{CharacterConfig, Gender, RaceId, RoleId};
 use nethacked_sim::mon_types::MmFlags;
 use nethacked_sim::oracle::{self, Draw, Trace, TraceEvent};
-use nethacked_sim::SimulationWorld;
+use nethacked_sim::{SimulationWorld, WornMask};
 use nethacked_types::Alignment;
 
 /// The recorded new games, by name.
@@ -93,6 +95,27 @@ fn role_init_draws_the_genders_of_her_quest_and_the_gods_of_a_priest() {
             assert_eq!(w.quest_state.nemgend, u8::from(d.result < 50), "{name}");
         }
     });
+}
+
+// C: u_init.c u_init_misc
+#[test]
+fn u_init_misc_draws_the_hand_that_her_pack_names() {
+    let left = AtomicUsize::new(0);
+    // the rest is the shuffle of nhlib.lua (nhlua.c l_nhcore_init)
+    let mine = |d: &Draw| !d.site.starts_with("nhl_rn2 ");
+    each_step("u_init_misc", mine, |name, _, w, draws| {
+        w.u_init_misc();
+        assert_eq!(w.lefty(), draws.last().unwrap().result == 0, "{name}");
+        left.fetch_add(usize::from(w.lefty()), Ordering::Relaxed);
+        let hand = if w.lefty() { "left" } else { "right" };
+        let pack = w.invent().into_iter();
+        let held = pack.filter(|id| w.owornmask(*id).contains(WornMask::W_WEP));
+        for id in held.filter(|id| !w.bimanual(Some(*id))) {
+            let said = w.doname(id);
+            assert!(said.contains(&format!("{hand} hand")), "{name}: {said}");
+        }
+    });
+    assert!(left.into_inner() > 0, "no left-handed hero in the traces");
 }
 
 // C: makemon.c makemon

@@ -66,7 +66,7 @@ fn test_deterministic_replay() {
 /// C test_move refuses a step into a wall silently (without `mention_walls`) and in no time.
 #[test]
 fn test_movement_into_wall_is_silent() {
-    let mut sim = SimulationWorld::new_with_seed(22);
+    let mut sim = SimulationWorld::new_with_seed(23);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let wall_coord = Coord::new(p_coord.x + 1, p_coord.y).unwrap();
     sim.level.set_tile(wall_coord, Tile::HWALL);
@@ -839,7 +839,7 @@ fn test_floor_engraving_and_smudge() {
     // turn (C monmove.c:734 dochug), and this seed's pet steps on the square
     // the hero leaves
     let mut sim = SimulationWorld::new_with_character(
-        110,
+        113,
         CharacterConfig {
             pettype: nethacked_data::PetType::None,
             ..Default::default()
@@ -1070,7 +1070,7 @@ fn test_magic_spellcasting_and_mana() {
         alignment: Alignment::Chaotic,
         pettype: nethacked_data::PetType::None, // the seed's rolls without a pet
     };
-    let mut sim = SimulationWorld::new_with_character(22, config);
+    let mut sim = SimulationWorld::new_with_character(23, config);
     // C u_init newpw(): Wizard 4 + rnd(3), elf 2. Two casts follow.
     assert!((7..=9).contains(&sim.player_pw), "{}", sim.player_pw);
     (sim.player_pw, sim.player_max_pw) = (25, 25);
@@ -1660,7 +1660,7 @@ fn enchant_at_safe_limit_never_evaporates() {
 
 #[test]
 fn test_drawbridge_lowering_and_crossing() {
-    let mut sim = SimulationWorld::new_with_seed(22);
+    let mut sim = SimulationWorld::new_with_seed(23);
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
     let bridge_coord = p_coord.step(Direction::East).unwrap();
 
@@ -2878,7 +2878,7 @@ fn test_blindness_and_telepathy_perception() {
 
 #[test]
 fn test_invocation_ritual_and_moloch_sanctum_portal() {
-    let mut sim = SimulationWorld::new_with_seed(42);
+    let mut sim = SimulationWorld::new_with_seed(46);
     support_made::stand_at_invocation(&mut sim);
 
     let p_coord = sim.arena.actors.get(sim.player_id).unwrap().coord;
@@ -3082,7 +3082,7 @@ fn test_quest_branch_transition_and_leader_qualification() {
 
 #[test]
 fn test_quest_nemesis_boss_fight_and_completion() {
-    let mut sim = SimulationWorld::new_with_seed(888);
+    let mut sim = SimulationWorld::new_with_seed(894);
     sim.role_name = "Valkyrie".to_string();
     sim.quest_state.progress = nethacked_core::QuestProgress::Assigned;
 
@@ -3307,7 +3307,7 @@ fn test_hero_polymorph_potion_and_damage_reversion() {
 #[test]
 fn test_wand_of_polymorph_unique_monster_invariant() {
     // 1. Zap unique boss (Vlad)
-    let mut sim1 = SimulationWorld::new_with_seed(1026);
+    let mut sim1 = SimulationWorld::new_with_seed(1027);
     let p_coord1 = sim1.arena.actors.get(sim1.player_id).unwrap().coord;
     for dx in 1..=4 {
         sim1.level.set_tile(
@@ -4176,7 +4176,7 @@ fn test_cannibalism_detection() {
 
 #[test]
 fn test_pacifist_conduct_violation_on_kill() {
-    let mut sim = SimulationWorld::new_with_seed(22);
+    let mut sim = SimulationWorld::new_with_seed(23);
     assert!(sim.conducts.pacifist());
 
     let player = sim.arena.actors.get(sim.player_id).unwrap();

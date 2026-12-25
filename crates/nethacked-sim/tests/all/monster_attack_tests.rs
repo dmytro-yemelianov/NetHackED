@@ -28,6 +28,7 @@ fn arena_world(seed: u64) -> SimulationWorld {
     let pid = sim.player_id;
     sim.arena.actors.retain(|id, _| id == pid);
     sim.arena.items.clear();
+    one_hero::dice(&mut sim, seed);
     for x in 5..=20 {
         for y in 5..=15 {
             // east of the hero a corridor: a monster that keeps its distance
@@ -692,7 +693,7 @@ fn magic_cancellation_3_mostly_negates_elec() {
 #[test]
 fn sleep_bite_makes_the_hero_helpless_then_wakes() {
     // C homunculus: ATTK(AT_BITE, AD_SLEE, 1, 3); fall_asleep(-rnd(10)).
-    let mut sim = arena_world(12);
+    let mut sim = arena_world(1);
     let homunculus = spawn(&mut sim, MonsterSpeciesId::HOMUNCULUS, east(1));
     let mut slept = false;
     for _ in 0..200 {

@@ -273,6 +273,7 @@ fn a_monster_that_drowns_has_its_pack_wet() {
     let orc = monster(&mut w, M::HILL_ORC, east);
     let scroll = put(&mut w, K::SCR_FIRE, ItemLocation::CarriedBy(orc));
     w.level.set_tile(east, Tile::Pool);
+    w.rng = ChaCha8Rng::seed_from_u64(1);
     assert!(w.minliquid(orc, true, &mut Vec::new()));
     assert_eq!(w.otyp(scroll), Some(K::SCR_BLANK_PAPER));
 }

@@ -393,7 +393,8 @@ mod tests {
     #[test]
     fn attributes_start_from_the_c_role_tables() {
         for seed in 0..20 {
-            let sim = SimulationWorld::new_with_seed(seed);
+            let mut sim = SimulationWorld::new_with_seed(seed);
+            sim.init_hero_attributes(); // without the variation that follows it
             let (role, race) = sim.stats();
             let a = sim.progress.attr_base;
             for i in 0..6 {

@@ -226,9 +226,9 @@ impl SimulationWorld {
             }
         }
         // C: (mask == RIGHT_RING && URIGHTY) || (mask == LEFT_RING && ULEFTY)
-        let weapon_hand = match self.hero.uhandedness {
-            nethacked_types::Handedness::Right => mask == WornMask::W_RINGR,
-            nethacked_types::Handedness::Left => mask == WornMask::W_RINGL,
+        let weapon_hand = match self.lefty() {
+            false => mask == WornMask::W_RINGR,
+            true => mask == WornMask::W_RINGL,
         };
         let uwep = self.worn.uwep;
         // check this before calling welded()

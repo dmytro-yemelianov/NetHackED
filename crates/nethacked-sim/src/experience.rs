@@ -8,7 +8,7 @@ use nethacked_data::roles::{rank_of, role_stats, Advance, LevelAbility};
 use nethacked_data::Prop;
 use nethacked_data::{RaceId, RoleId};
 use nethacked_i18n::Messages;
-use nethacked_types::{Buc, LARGEST_INT, MAXULEV};
+use nethacked_types::{Buc, Handedness, LARGEST_INT, MAXULEV};
 
 use crate::actions::stairs::goto::Arrival;
 use crate::attributes::Attr;
@@ -37,9 +37,9 @@ impl SimulationWorld {
     }
 
     /// C `u_init_misc`, before the first level is made: `newhp()` and
-    /// `newpw()` at level 0 and the level-1 abilities (`adjabil(0, 1)`).
+    /// `newpw()` at level 0, the level-1 abilities (`adjabil(0, 1)`) and the hand she uses.
     // C: u_init.c u_init_misc
-    pub(crate) fn u_init_misc(&mut self) {
+    pub fn u_init_misc(&mut self) {
         self.set_uasmon(&mut Vec::new());
         let hp = self.newhp_at(0);
         let pw = self.newpw_at(0) as u32;
@@ -48,6 +48,11 @@ impl SimulationWorld {
         self.plight.uenpeak = pw as i32;
         // C u_init.c:999; at level 1 it says nothing (FROMOUTSIDE is set).
         self.adjabil_into(0, 1, &mut Vec::new());
+        // roughly based on distribution in human population
+        self.hero.uhandedness = match self.rn2(10) {
+            0 => Handedness::Left,
+            _ => Handedness::Right,
+        };
     }
 
     /// The spell floor of `u_init_skills_discoveries`, then `init_attr`; then

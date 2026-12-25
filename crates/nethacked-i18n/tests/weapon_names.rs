@@ -60,12 +60,15 @@ fn your_or_the_by_who_has_it() {
     assert_eq!(welded(daggers), "Your 3 daggers are welded to your hand!");
     assert_eq!(welded(excalibur), "Excalibur is welded to your hand!");
     // wield.c ready_weapon
-    let welds = |o| Messages::welds_itself(o, CARRIED, false, En);
+    let welds = |o| Messages::welds_itself(o, CARRIED, false, false, En);
     let hand = "to your dominant right hand!";
     assert_eq!(welds(sword), format!("The long sword welds itself {hand}"));
     let want = format!("The 3 daggers weld themselves {hand}");
     assert_eq!(welds(daggers), want);
     assert_eq!(welds(excalibur), format!("Excalibur welds itself {hand}"));
+    let left = Messages::welds_itself(sword, CARRIED, false, true, En);
+    let want = "The long sword welds itself to your dominant left hand!";
+    assert_eq!(left, want);
     // wield.c drop_uswapwep
     let drops = |o, twoweap| Messages::uswapwep_drops(o, CARRIED, true, twoweap, En);
     let want = "Your left hand spasms and drops your 3 daggers!";
@@ -94,7 +97,7 @@ fn a_ukrainian_name_takes_no_article_and_no_english_verb() {
         Messages::throw_slips(dagger, FLYING, false, Uk),
         Messages::missile_hits(dagger, None, "шакала", ".", Uk),
         Messages::little_stamina(dagger, Uk),
-        Messages::welds_itself(dagger, CARRIED, false, Uk),
+        Messages::welds_itself(dagger, CARRIED, false, false, Uk),
         Messages::welded_to_hand(dagger, CARRIED, false, Uk),
         Messages::not_suitable_weapon(dagger, CARRIED, true, Uk),
         Messages::resists_held_second(dagger, CARRIED, Uk),

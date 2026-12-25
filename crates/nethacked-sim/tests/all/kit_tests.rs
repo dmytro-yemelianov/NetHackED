@@ -339,7 +339,7 @@ fn room_loot_goes_through_mkobj() {
                     // from the water-surrounded vault (themerms.lua)
                     let inside = &w.arena.items[inside];
                     let coffers = (item.enchantment == 2 && inside.name == "gold piece")
-                        || inside.obj.o_id + 1 == o.o_id;
+                        || (1..=2).contains(&o.o_id.wrapping_sub(inside.obj.o_id)); // next_ident's rnd(2)
                     assert!(
                         coffers || inside.obj.o_id > o.o_id,
                         "{seed} {item:?} {inside:?}"

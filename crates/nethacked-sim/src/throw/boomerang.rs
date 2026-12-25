@@ -16,7 +16,6 @@ use crate::Attr;
 impl SimulationWorld {
     /// The boomerang's curved path: `Some(None)` when the hero catches it,
     /// `Some(Some(mon))` for the monster it stops at, `None` when it falls.
-    /// Not modelled: the left-handed hero's clockwise path (handedness).
     // C: zap.c boomhit
     pub(super) fn boomhit(
         &mut self,
@@ -52,7 +51,7 @@ impl SimulationWorld {
         let mut i = (0..8)
             .find(|&k| XDIR[k] == shot.dx && YDIR[k] == shot.dy)
             .unwrap_or(0) as isize;
-        // URIGHTY: counterclockwise
+        let clockwise = self.lefty();
         for ct in 0..10 {
             i = i.rem_euclid(8);
             let (dx, dy) = (XDIR[i as usize], YDIR[i as usize]);
@@ -93,7 +92,7 @@ impl SimulationWorld {
                 break;
             }
             if ct % 5 != 0 {
-                i -= 1; // C DIR_LEFT
+                i += if clockwise { 1 } else { -1 }; // C DIR_RIGHT, DIR_LEFT
             }
         }
         None
