@@ -1,51 +1,51 @@
-iv-ammo-blessed	stub arti_invoke	1
-iv-ammo-cursed	stub arti_invoke	1
-iv-ammo-uncursed	stub arti_invoke	1
-iv-banish-1	stub arti_invoke	1
-iv-banish-2	stub arti_invoke	1
+iv-ammo-blessed	whole	2
+iv-ammo-cursed	whole	2
+iv-ammo-uncursed	whole	2
+iv-banish-1	differs Draw	1
+iv-banish-2	differs Draw	1
 iv-banish-3	differs Message	0
-iv-banish-4	stub arti_invoke	1
-iv-banish-5	stub arti_invoke	1
+iv-banish-4	whole	2
+iv-banish-5	differs Draw	1
 iv-banish-nobody	differs Message	0
-iv-banish-resisted	stub arti_invoke	1
-iv-charge	stub arti_invoke	0
-iv-energy	stub arti_invoke	4
-iv-enlighten	stub arti_invoke	1
-iv-furies-1	differs Draw	0
-iv-furies-2	differs Draw	0
-iv-furies-3	differs Draw	0
-iv-healing	stub arti_invoke	1
-iv-healing-nothing	stub arti_invoke	1
-iv-heart-off	stub arti_invoke	0
-iv-heart-on	stub arti_invoke	0
-iv-heart-tired	stub arti_invoke	0
-iv-levtele	stub arti_invoke	0
-iv-nothing	stub arti_invoke	0
-iv-nothing-art	stub arti_invoke	1
-iv-orb-off	stub arti_invoke	0
-iv-orb-on	stub arti_invoke	0
-iv-orb-tired	stub arti_invoke	0
-iv-poison-1	stub arti_invoke	1
-iv-poison-2	stub arti_invoke	1
-iv-poison-3	stub arti_invoke	1
+iv-banish-resisted	whole	2
+iv-charge	whole	1
+iv-energy	whole	5
+iv-enlighten	whole	2
+iv-furies-1	whole	6
+iv-furies-2	whole	6
+iv-furies-3	whole	6
+iv-healing	whole	2
+iv-healing-nothing	whole	2
+iv-heart-off	whole	4
+iv-heart-on	whole	1
+iv-heart-tired	whole	3
+iv-levtele	differs Draw	0
+iv-nothing	whole	1
+iv-nothing-art	whole	2
+iv-orb-off	whole	4
+iv-orb-on	whole	1
+iv-orb-tired	whole	3
+iv-poison-1	whole	2
+iv-poison-2	whole	2
+iv-poison-3	whole	2
 iv-poison-4	differs Message	0
-iv-portal	stub arti_invoke	0
-iv-ray-1	stub arti_invoke	1
-iv-ray-2	stub arti_invoke	1
+iv-portal	whole	1
+iv-ray-1	stub do_blinding_ray	1
+iv-ray-2	stub do_blinding_ray	1
 iv-ray-3	differs Message	0
-iv-ray-4	stub arti_invoke	1
-iv-ray-down	stub arti_invoke	1
+iv-ray-4	stub do_blinding_ray	1
+iv-ray-down	whole	2
 iv-ray-gremlin	differs Message	0
 iv-ray-self	differs Message	0
-iv-sceptre-off	stub arti_invoke	1
+iv-sceptre-off	whole	5
 iv-sceptre-on	differs Message	0
-iv-sceptre-tired	stub arti_invoke	1
-iv-storm-fire	stub arti_invoke	1
-iv-storm-frost	stub arti_invoke	1
+iv-sceptre-tired	whole	4
+iv-storm-fire	whole	2
+iv-storm-frost	whole	2
 iv-talk-other	unplayed command 0: key "^V" has no action in replay_turns
 iv-talk-other-2	unplayed command 0: key "^V" has no action in replay_turns
 iv-talk-same	unplayed command 0: key "^V" has no action in replay_turns
 iv-talk-same-2	unplayed command 0: key "^V" has no action in replay_turns
-iv-tired-ignore	stub arti_invoke	1
-iv-tired-power	stub arti_invoke	1
-iv-untrap	stub arti_invoke	0
+iv-tired-ignore	whole	3
+iv-tired-power	whole	3
+iv-untrap	whole	1

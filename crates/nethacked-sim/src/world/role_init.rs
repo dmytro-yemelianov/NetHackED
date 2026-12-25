@@ -2,7 +2,8 @@
 
 use std::sync::Arc;
 
-use nethacked_data::{MonsterDef, MonsterSound};
+use nethacked_data::{MonsterDef, MonsterSound, MonsterSpeciesId as M};
+use nethacked_types::{Attack, AttackType, DamageType};
 
 use crate::world::SimulationWorld;
 
@@ -51,5 +52,42 @@ impl SimulationWorld {
             let on = ["nasty", "stalk", "hostile", "wantsarti", "waitforu"];
             change_flags(pm, &["peaceful", "close"], &on);
         });
+    }
+
+    /// C `adj_erinys(u.ualign.abuse)`: the erinyes grow with the hero's abuse
+    /// of her alignment. The rules are the world's own copy, as for
+    /// [`Self::role_init`].
+    // C: mon.c adj_erinys
+    pub(crate) fn adj_erinys(&mut self) {
+        let abuse = self.gods.ualign_abuse;
+        let Some(m) = self.species_index(M::ERINYS) else {
+            return;
+        };
+        let pm = &mut Arc::make_mut(&mut self.ruleset).monsters[m];
+        const FLAGS: [(u32, &str); 6] = [
+            (5, "see_invis"),
+            (10, "amphibious"),
+            (15, "fly"),
+            (25, "regen"),
+            (30, "tport_cntrl"),
+            (40, "tport"),
+        ];
+        let on: Vec<&str> = (FLAGS.iter())
+            .filter_map(|&(above, flag)| (abuse > above).then_some(flag))
+            .collect();
+        change_flags(pm, &[], &on);
+        if abuse > 20 {
+            pm.attacks[0].n = 3; // more powerful attack
+        }
+        let more = [
+            (35, AttackType::Weapon, DamageType::DrainStr),
+            (50, AttackType::Magic, DamageType::Spell),
+        ];
+        pm.attacks.truncate(1);
+        for (_, at, ad) in more.into_iter().filter(|a| abuse > a.0) {
+            pm.attacks.push(Attack { at, ad, n: 3, d: 4 });
+        }
+        pm.level = abuse.saturating_add(7).min(50);
+        pm.difficulty = (10 + abuse / 3).min(25);
     }
 }

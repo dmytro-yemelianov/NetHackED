@@ -83,6 +83,9 @@ impl SimulationWorld {
         if ((badclass || badalign) && self_willed) || (badalign && self.rn2(4) == 0) {
             self.blast(obj, self_willed, events);
             blasted = true;
+            if self.ending.game.is_some() {
+                return Touch { ok: false, blasted }; // C's done() does not return
+            }
         }
         // can pick it up unless you're totally non-synch'd with the artifact
         if badclass && badalign && self_willed {
@@ -156,6 +159,9 @@ impl SimulationWorld {
         let touch = self.touch_as_hero(obj, events);
         if touch.ok && !self.cannot_handle(obj, touch.blasted, events) {
             return true;
+        }
+        if self.ending.game.is_some() {
+            return false; // it killed her
         }
         // removing a worn item might result in loss of levitation, dropping
         // the hero onto a polymorph trap or into water or lava and

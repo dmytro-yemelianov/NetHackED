@@ -58,7 +58,7 @@ pub(crate) struct Shot {
 }
 
 impl Shot {
-    fn new(dir: Direction, at: Coord) -> Self {
+    pub(crate) fn new(dir: Direction, at: Coord) -> Self {
         let (dx, dy) = dir.delta();
         let dz = match dir {
             Direction::Up => -1,

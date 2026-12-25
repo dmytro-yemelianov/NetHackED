@@ -135,7 +135,7 @@ impl SimulationWorld {
     }
 
     /// C `In_endgame(lev)`.
-    pub(super) fn lev_in_endgame(&self, lev: DLevel) -> bool {
+    pub(crate) fn lev_in_endgame(&self, lev: DLevel) -> bool {
         lev.dnum == self.dungeon.topology.astral_level.dnum
     }
 

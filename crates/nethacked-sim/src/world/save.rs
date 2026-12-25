@@ -44,6 +44,7 @@ impl SimulationWorld {
         }
         world.ruleset = rs;
         world.role_init(); // C: restore.c restgamestate
+        world.adj_erinys();
         if !legacy_object_timers {
             world.validate_object_timers().map_err(LoadError::Json)?;
         }

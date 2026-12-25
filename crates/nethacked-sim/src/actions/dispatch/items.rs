@@ -5,8 +5,8 @@ use nethacked_data::ItemKindId as K;
 use nethacked_i18n::Messages;
 
 use crate::events::GameEvent;
-use crate::question::ItemsAsk;
-use crate::world::SimulationWorld;
+use crate::question::{GetobjOk, ItemsAsk};
+use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// The commands of M7b's items, which their port cards run.
@@ -19,7 +19,13 @@ impl SimulationWorld {
         match action {
             ActionAst::Invoke(index) => {
                 if let Some(&obj) = self.invent().get(index) {
-                    self.arti_invoke(obj, events);
+                    let ok = self.invoke_ok(obj) != GetobjOk::Exclude;
+                    if !ok {
+                        let line = self.silly_thing("invoke", obj);
+                        say(events, &line);
+                    }
+                    let took = ok && self.doinvoke(obj, events);
+                    self.command_time(took);
                 }
             }
             ActionAst::EatHere => {

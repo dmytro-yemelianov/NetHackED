@@ -2,13 +2,14 @@
 
 use nethacked_arena::ItemId;
 use nethacked_core::Reply;
+use nethacked_i18n::Messages;
 
 use super::{FloorStep, ItemsAsk, DESTROY_ARMOR, FLOOR_EAT, FLOOR_TIN};
 use crate::detect::{TER_MAP, TER_OBJ, TER_TRP};
 use crate::events::GameEvent;
 use crate::question::charge::CHARGE;
 use crate::question::{Chosen, Getobj};
-use crate::world::SimulationWorld;
+use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
     /// `false`: C asks again.
@@ -105,9 +106,11 @@ impl SimulationWorld {
                 let age = if untrap {
                     0
                 } else {
+                    say(events, Messages::never_mind(self.locale));
                     self.scheduler.turn as i64
                 };
                 self.set_invoke_age(obj, age);
+                self.command_time(!untrap);
             }
         }
     }
@@ -129,7 +132,7 @@ impl SimulationWorld {
         true
     }
 
-    fn set_invoke_age(&mut self, obj: ItemId, age: i64) {
+    pub(crate) fn set_invoke_age(&mut self, obj: ItemId, age: i64) {
         if let Some(item) = self.arena.items.get_mut(obj) {
             item.obj.age = age;
         }

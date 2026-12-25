@@ -23,6 +23,7 @@ mod mimic;
 mod potion;
 mod roll;
 mod silver;
+mod splash;
 mod survived;
 mod weapon_hit;
 

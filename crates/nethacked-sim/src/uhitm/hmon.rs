@@ -194,9 +194,9 @@ impl SimulationWorld {
             // in case potion effect causes transformation
             let shade = self.weapon_target(mon.id).shade;
             (hmd.hittxt, hmd.dmg) = (true, i32::from(!shade));
-        } else {
-            // not modelled: hmon_hitmon_misc_obj (C's weight-based damage of a
-            // non-weapon, its eggs and cream pies: objects, M7b); the engine
+        } else if !self.hmon_hitmon_splash(hmd, obj, mon, events) {
+            // not modelled: the rest of hmon_hitmon_misc_obj (C's weight-based
+            // damage of a non-weapon and its eggs: objects, M7b); the engine
             // rolls the item's die, else rnd(2).
             let die = if mon.big { obj.ldam } else { obj.sdam };
             let die = if die == 0 { 2 } else { die };

@@ -171,6 +171,7 @@ impl AgentSession {
         let row = |(i, class): (usize, &DiscoClass)| {
             let symbol = match class {
                 DiscoClass::Relics => 'r',
+                DiscoClass::Artifacts => 'a',
                 DiscoClass::Class(class) => class.symbol(),
             };
             let keys = format!("{}{symbol}", inventory_letter(i));

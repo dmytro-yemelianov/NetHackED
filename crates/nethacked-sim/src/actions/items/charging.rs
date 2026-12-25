@@ -88,7 +88,7 @@ impl SimulationWorld {
 
     /// `recharge` of `obj` by a scroll of blessing `scroll`.
     // C: read.c recharge
-    fn recharge(&mut self, obj: ItemId, scroll: Buc, events: &mut Vec<GameEvent>) {
+    pub(crate) fn recharge(&mut self, obj: ItemId, scroll: Buc, events: &mut Vec<GameEvent>) {
         let class = self.arena.items[obj].class;
         let charged = self.oc_charged(self.otyp(obj));
         match class {

@@ -30,7 +30,7 @@ mod annotate;
 mod attack;
 mod call;
 mod candle;
-mod charge;
+pub(crate) mod charge;
 mod climb;
 mod direction;
 mod feature;

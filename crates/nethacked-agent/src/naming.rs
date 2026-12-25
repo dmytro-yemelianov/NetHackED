@@ -172,7 +172,7 @@ pub struct DiscoveryRow {
 
 impl AgentSession {
     /// The list of `\` (`class` none) or of `` ` `` for the class with
-    /// the symbol `class` (`u` or `r`: the unique items), as C prints it and
+    /// the symbol `class` (`u` or `r`: the unique items; `a`: the artifacts), as C prints it and
     /// the hero's order sorts it. Empty when she has discovered nothing
     /// there. Seeing a list stores what the hero saw, as in C.
     pub fn discovery_rows(&mut self, class: Option<char>) -> Vec<DiscoveryRow> {
@@ -183,6 +183,7 @@ impl AgentSession {
                 let found = w.discovered_classes().into_iter();
                 let pick = |c: &DiscoClass| match c {
                     DiscoClass::Relics => matches!(ch, 'u' | 'r'),
+                    DiscoClass::Artifacts => ch == 'a',
                     DiscoClass::Class(c) => c.symbol() == ch,
                 };
                 let class = found.into_iter().find(pick);
@@ -198,6 +199,7 @@ fn disco_row(line: &DiscoLine) -> DiscoveryRow {
         DiscoLine::Title(_) => ("title", None),
         DiscoLine::Heading(_) => ("heading", None),
         DiscoLine::Blank => ("blank", None),
+        DiscoLine::Artifact(_) => ("row", None),
         DiscoLine::Row { number, .. } => ("row", Some(*number)),
     };
     DiscoveryRow {

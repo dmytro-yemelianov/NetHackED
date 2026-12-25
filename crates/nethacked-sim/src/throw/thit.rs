@@ -80,7 +80,7 @@ impl SimulationWorld {
             Some(K::EGG | K::CREAM_PIE | K::BLINDING_VENOM | K::ACID_VENOM)
         ) && (guaranteed_hit || dex > self.rnd(25) as i32)
         {
-            // not modelled: hmon_hitmon_misc_obj's effects (M7); hmon uses it up
+            // not modelled: hmon_hitmon_misc_obj's eggs (objects, M7b); hmon uses it up
             self.hmon_thrown(mon, &wobj, dieroll, shot, events);
             self.arena.destroy_item(obj);
             return true;

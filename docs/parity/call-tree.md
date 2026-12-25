@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1784 | 444 | 14,175 | 88 | 521 |
+| done | 2228 | 1786 | 442 | 14,122 | 88 | 522 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 58 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 639 | 351 | 14,125 | 177 | 202 |
+| M7 | 990 | 659 | 331 | 13,593 | 183 | 210 |
 | M8 | 262 | 50 | 212 | 9,585 | 20 | 35 |
 | ui | 1185 | 194 | 991 | 28,846 | 17 | 85 |
-| **all** | 5075 | 3055 | 2020 | 67,368 | 303 | 929 |
+| **all** | 5075 | 3077 | 1998 | 66,783 | 309 | 938 |
 
 ## The plan's tree (M7b)
 
-265 functions on the cards' **Ports** lines, 56 ported; 85 calls their Rust does not make and no marker excuses (52 observable, the rest silent; silent ones in italics); 22 unported functions they reach (1,078 C lines), 0 of them without an owner.
+265 functions on the cards' **Ports** lines, 77 ported; 100 calls their Rust does not make and no marker excuses (58 observable, the rest silent; silent ones in italics); 22 unported functions they reach (1,078 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -32,7 +32,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### A1
 
-43 ports, 36 ported, 7 missing calls, 38 unported functions reached.
+43 ports, 36 ported, 7 missing calls, 2 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -46,48 +46,25 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
-| artifact.c `arti_invoke` | 1 | `set_artifact_intrinsic` | 102 | M7b card A2 |
 | steed.c `dismount_steed` | 1 | `retouch_equipment` | 247 | M7c |
 | worn.c `nxt_unbypassed_obj` | 1 | `retouch_equipment` | 11 | interface |
-| artifact.c `arti_invoke_cost` | 2 | `arti_invoke` | 23 | M7b card A2 |
-| artifact.c `invoke_banish` | 2 | `arti_invoke` | 57 | M7b card A2 |
-| artifact.c `invoke_blinding_ray` | 2 | `arti_invoke` | 33 | M7b card A2 |
-| artifact.c `invoke_charge_obj` | 2 | `arti_invoke` | 17 | M7b card A2 |
-| artifact.c `invoke_create_ammo` | 2 | `arti_invoke` | 27 | M7b card A2 |
-| artifact.c `invoke_create_portal` | 2 | `arti_invoke` | 65 | M7b card A2 |
-| artifact.c `invoke_energy_boost` | 2 | `arti_invoke` | 18 | M7b card A2 |
-| artifact.c `invoke_fling_poison` | 2 | `arti_invoke` | 16 | M7b card A2 |
-| artifact.c `invoke_healing` | 2 | `arti_invoke` | 36 | M7b card A2 |
-| artifact.c `invoke_storm_spell` | 2 | `arti_invoke` | 12 | M7b card A2 |
-| artifact.c `invoke_taming` | 2 | `arti_invoke` | 9 | M7b card A2 |
-| artifact.c `invoke_untrap` | 2 | `arti_invoke` | 8 | M7b card A2 |
-| artifact.c `nothing_special` | 2 | `arti_invoke` | 5 | M7b card A2 |
-| detect.c `use_crystal_ball` | 2 | `arti_invoke` | 163 | M7b card D1 |
-| insight.c `enlightenment` | 2 | `arti_invoke` | 81 | M8 |
-| apply.c `do_blinding_ray` | 3 | `invoke_blinding_ray` | 16 | M7b card L1 |
-| apply.c `next_to_u` | 3 | `invoke_create_portal` | 10 | M8 |
-| artifact.c `arti_invoke_cost_pw` | 3 | `arti_invoke_cost` | 12 | M7b card A2 |
-| detect.c `furniture_detect` | 3 | `use_crystal_ball` | 44 | M7b card D1 |
-| detect.c `level_distance` | 3 | `use_crystal_ball` | 44 | M7b card D1 |
-| detect.c `monster_detect` | 3 | `use_crystal_ball` | 65 | M7b card D1 |
-| detect.c `object_detect` | 3 | `use_crystal_ball` | 187 | M7b card D1 |
-| detect.c `trap_detect` | 3 | `use_crystal_ball` | 78 | M7b card D1 |
-| invent.c `update_inventory` | 3 | `invoke_charge_obj` | 29 | interface |
-| detect.c `clear_stale_map` | 4 | `object_detect` | 14 | M7b card D1 |
-| detect.c `display_trap_map` | 4 | `trap_detect` | 48 | M7b card D1 |
-| detect.c `map_monst` | 4 | `monster_detect` | 13 | M7b card D1 |
-| detect.c `o_in` | 4 | `object_detect` | 23 | M7b card D1 |
-| light.c `transient_light_cleanup` | 4 | `do_blinding_ray` | 28 | M7b card L1 |
-| rnd.c `rn2_on_display_rng` | 4 | `monster_detect` | 4 | M8 |
-| uhitm.c `flash_hits_mon` | 4 | `do_blinding_ray` | 82 | M7b card L1 |
-| detect.c `check_map_spot` | 5 | `clear_stale_map` | 48 | M7b card D1 |
-| light.c `discard_flashes` | 5 | `transient_light_cleanup` | 10 | interface |
-| worm.c `detect_wsegs` | 5 | `map_monst` | 17 | M8 |
-| detect.c `o_material` | 6 | `check_map_spot` | 18 | M7b card D1 |
 
 ### A2
 
-22 ports, 1 ported, 0 missing calls, 21 unported functions reached.
+22 ports, 22 ported, 15 missing calls, 21 unported functions reached.
+
+| Port | Missing calls |
+|---|---|
+| artifact.c `arti_invoke` | `invoke_blinding_ray`, `invoke_charge_obj`, `invoke_fling_poison`, `invoke_untrap` |
+| artifact.c `arti_invoke_cost_pw` | *`get_artifact`* |
+| artifact.c `doinvoke` | *`invoke_ok` (callback)* |
+| artifact.c `finesse_ahriman` | *`get_artifact`* |
+| artifact.c `invoke_banish` | *`isok`*, *`ledger_no`* |
+| artifact.c `invoke_charge_obj` | *`charge_ok` (callback)* |
+| artifact.c `invoke_create_ammo` | `nothing_special`, *`weight`* |
+| artifact.c `invoke_storm_spell` | *`get_artifact`* |
+| artifact.c `invoke_taming` | `seffects` |
+| makemon.c `summon_furies` | *`mk_gen_ok`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -269,12 +246,21 @@ Silent calls are in italics.
 | apply.c `use_magic_whistle` | *`can_blow`*, `wake_nearby` |
 | apply.c `use_unicorn_horn` | *`acurr`*, *`attacktype_fordmg`*, `make_blinded`, `make_confused`, `make_deaf`, `make_hallucinated`, `make_sick`, `make_stunned`, `make_vomiting`, `xname` |
 | artifact.c `Mb_hit` | *`sticks`* |
+| artifact.c `arti_invoke` | `invoke_blinding_ray`, `invoke_charge_obj`, `invoke_fling_poison`, `invoke_untrap` |
+| artifact.c `arti_invoke_cost_pw` | *`get_artifact`* |
 | artifact.c `arti_speak` | *`bcsign`* |
 | artifact.c `artifact_light` | *`is_art`* |
 | artifact.c `count_surround_traps` | *`t_at`* |
+| artifact.c `doinvoke` | *`invoke_ok` (callback)* |
 | artifact.c `find_artifact` | *`inside_shop`* |
+| artifact.c `finesse_ahriman` | *`get_artifact`* |
 | artifact.c `has_magic_key` | *`nxtobj`* |
 | artifact.c `init_artifacts` | *`hack_artifacts`* |
+| artifact.c `invoke_banish` | *`isok`*, *`ledger_no`* |
+| artifact.c `invoke_charge_obj` | *`charge_ok` (callback)* |
+| artifact.c `invoke_create_ammo` | *`weight`*, `nothing_special` |
+| artifact.c `invoke_storm_spell` | *`get_artifact`* |
+| artifact.c `invoke_taming` | `seffects` |
 | artifact.c `is_magic_key` | *`is_art`* |
 | artifact.c `mk_artifact` | *`permapoisoned`* |
 | artifact.c `retouch_object` | *`On_stairs`* |
@@ -520,6 +506,7 @@ Silent calls are in italics.
 | makemon.c `makemon` | *`newedog`*, *`newepri`*, *`neweshk`*, *`on_level`*, *`place_monster`*, *`set_mon_data`* |
 | makemon.c `rndmonst_adj` | *`In_hell`*, *`level_difficulty`*, *`on_level`* |
 | makemon.c `set_mimic_sym` | *`on_level`*, *`t_at`* |
+| makemon.c `summon_furies` | *`mk_gen_ok`* |
 | makemon.c `uncommon` | *`In_hell`* |
 | makemon.c `wrong_elem_type` | *`on_level`* |
 | mcastu.c `castmu` | `noit_Monnam` |

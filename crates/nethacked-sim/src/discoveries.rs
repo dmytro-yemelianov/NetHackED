@@ -21,6 +21,8 @@ pub enum DiscoLine {
     /// A line C prints with `iflags.menu_headings.attr`.
     Heading(String),
     Blank,
+    /// An artifact, which is no type to give a name to.
+    Artifact(String),
     /// A type; its text starts with C's "* " (known, never met) or "  ".
     /// `idx` is the type and stays in the engine; `number` is what a client
     /// gets (C's `disco[]` index, see [`SimulationWorld::disco_number`]).
@@ -35,7 +37,10 @@ impl DiscoLine {
     /// The line as C prints it.
     pub fn text(&self) -> &str {
         match self {
-            Self::Title(text) | Self::Heading(text) | Self::Row { text, .. } => text,
+            Self::Title(text)
+            | Self::Heading(text)
+            | Self::Artifact(text)
+            | Self::Row { text, .. } => text,
             Self::Blank => "",
         }
     }
@@ -68,13 +73,14 @@ impl SimulationWorld {
             DiscoLine::Blank,
         ];
         let relics = self.disco_relics();
-        let any_relic = !relics.is_empty();
-        if any_relic {
+        let artifacts = self.disp_artifact_discoveries();
+        let apart = !relics.is_empty() || !artifacts.is_empty();
+        if !relics.is_empty() {
             let heading = Messages::unique_items_or_relics(self.locale);
             lines.push(DiscoLine::Heading(heading.into()));
             lines.extend(relics);
         }
-        // not modelled: disp_artifact_discoveries, the known artifacts (M7)
+        lines.extend(artifacts);
         let mut across = Vec::new();
         for class in disco_classes() {
             let types = self.disco_types(class);
@@ -92,7 +98,7 @@ impl SimulationWorld {
             }
         }
         if !across.is_empty() {
-            if any_relic {
+            if apart {
                 let heading = Messages::discovered_items(self.locale);
                 lines.push(DiscoLine::Heading(heading.into()));
             }
@@ -110,10 +116,13 @@ impl SimulationWorld {
     // C: part of `doclassdisco` (o_init.c)
     pub fn discovered_classes(&self) -> Vec<DiscoClass> {
         let relics = !self.disco_relics().is_empty();
+        let artifacts = !self.arena.artiexist.discovered().is_empty();
         let classes = disco_classes().filter(|class| !self.disco_types(*class).is_empty());
+        let relics = relics.then_some(DiscoClass::Relics);
+        let artifacts = artifacts.then_some(DiscoClass::Artifacts);
         relics
-            .then_some(DiscoClass::Relics)
             .into_iter()
+            .chain(artifacts)
             .chain(classes.map(DiscoClass::Class))
             .collect()
     }
@@ -130,6 +139,7 @@ impl SimulationWorld {
                 let title = Messages::relics_title(self.locale);
                 (DiscoLine::Heading(title.into()), self.disco_relics())
             }
+            DiscoClass::Artifacts => return self.disp_artifact_discoveries(),
             DiscoClass::Class(class) => {
                 let title = Messages::discovered_in_order(class, order, self.locale);
                 let rows = self.disco_rows(self.disco_types(class), order == 's');
@@ -140,6 +150,25 @@ impl SimulationWorld {
             return rows;
         }
         std::iter::once(title).chain(rows).collect()
+    }
+
+    /// The artifacts that the hero knows of, in the order she met them, under
+    /// their heading.
+    // C: artifact.c disp_artifact_discoveries
+    fn disp_artifact_discoveries(&self) -> Vec<DiscoLine> {
+        let known = self.arena.artiexist.discovered().iter();
+        let known = known.filter_map(|id| self.ruleset.artifacts.iter().find(|a| a.id == *id));
+        let row = |a: &nethacked_data::artifacts::ArtifactDef| {
+            let align = Messages::artifact_alignment(self.arti_alignment(a), self.locale);
+            let of = self.simple_typename(a.base.obj_index());
+            DiscoLine::Artifact(format!("  {} [{align} {of}]", self.artiname(a)))
+        };
+        let mut lines: Vec<DiscoLine> = known.map(row).collect();
+        if !lines.is_empty() {
+            let heading = Messages::artifacts_heading(self.locale);
+            lines.insert(0, DiscoLine::Heading(heading.into()));
+        }
+        lines
     }
 
     /// Sets `flags.discosort`, the order of both lists, to one of the letters

@@ -9,6 +9,7 @@ mod ball;
 mod end;
 mod glob;
 mod helpless;
+mod invoke;
 mod items;
 mod killers;
 mod new_form;
@@ -16,6 +17,7 @@ mod occupation;
 mod polymon;
 mod polyself;
 mod sear;
+mod splash;
 mod stairs;
 mod touch;
 
@@ -23,10 +25,12 @@ pub use artifact::Glowing;
 pub use artifact_hit::{ArtiBlow, Brand, MbVerb};
 pub use ball::{BallLine, PulledOutOf};
 pub use glob::GlobLine;
+pub use invoke::InvokeLine;
 pub use items::MealRisk;
 pub use new_form::{ChangeLine, HolyDrink};
 pub use polymon::FormLine;
 pub use sear::Seared;
+pub use splash::Splash;
 pub use stairs::StairPassage;
 pub use touch::WontBeHeld;
 
