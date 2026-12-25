@@ -5,6 +5,7 @@ use nethacked_agent::AgentSession;
 use nethacked_core::ac::ArmorSlot;
 use nethacked_data::{CharacterConfig, Gender, RaceId, RoleId};
 use nethacked_scene::{Condition, Hunger, Scene, RACES, ROLES};
+use nethacked_sim::{EndHow, Killer};
 use nethacked_types::Alignment;
 
 fn hero(role: RoleId, race: RaceId, gender: Gender, alignment: Alignment) -> AgentSession {
@@ -164,4 +165,20 @@ fn trouble_shows_as_fields() {
     // The fields and the words of the status line say the same.
     let words: Vec<&str> = hud.conditions.iter().map(|c| c.words()[0]).collect();
     assert_eq!(s.status().conditions, words);
+}
+
+/// C `done`: a death ends the game, and one who quits leaves it alive.
+#[test]
+fn only_a_death_makes_the_hero_dead() {
+    let dead = |how: Option<EndHow>| {
+        let mut session = valkyrie();
+        if let Some(how) = how {
+            session.world_mut().end_game(how, Killer::an("jackal"));
+            assert!(session.world().game_end().is_some());
+        }
+        scene(&session).hero.dead
+    };
+    assert!(dead(Some(EndHow::Died)) && dead(Some(EndHow::Starving)));
+    assert!(dead(Some(EndHow::Genocided)));
+    assert!(!dead(None) && !dead(Some(EndHow::Quit)) && !dead(Some(EndHow::Escaped)));
 }

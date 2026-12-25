@@ -12,7 +12,7 @@ import { setEndContext, downloadDumplog } from './records.js';
 import { latinKey } from './layout.js';
 import { forgetSeed, startClock, packBytes } from './start.js';
 import { choiceBegun, choiceDrop, choiceKey, choicePet, choiceRole, choiceSession } from './choice.js';
-import { fpCommand, fpHallKey, fpHallShown, fpHurry, fpKey, fpSmall, fpStart, fpToggle } from './fp.js';
+import { fpCommand, fpDying, fpHallKey, fpHallShown, fpHurry, fpKey, fpSmall, fpStart, fpToggle } from './fp.js';
 import { soundKey } from './sound.js';
 import { splashKey, splashStart } from './splash.js';
 import { mapFrame } from './minimap.js';
@@ -183,6 +183,10 @@ function onKey(e) {
   // the touch bar's line types for itself; the sound's controls have keys of their own
   if (soundKey(e) || e.target.closest?.('.project-links a') || e.target.id === 'touch-line') return;
   if (splashKey(e, draw)) return;
+  if (!e.metaKey && fpDying()) {
+    e.preventDefault();
+    return;
+  }
   if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) fpHurry();
   if (e.key === 'F1') {
     e.preventDefault();

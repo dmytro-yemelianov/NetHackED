@@ -8,7 +8,7 @@ import { setup } from './flows.mjs';
 
 const fp = `
   export const fpHallShown = () => globalThis.hallShown;
-  export const fpHallKey = () => false;
+  export const fpHallKey = () => false, fpDying = () => false;
   export const fpKey = () => null;
   export const fpShows = () => null;
   export const fpLetters = () => null;
