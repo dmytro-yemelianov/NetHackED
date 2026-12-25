@@ -87,7 +87,7 @@ impl SimulationWorld {
         }
         self.hmon_hurts(&mut hmd, mon, blow, events);
         self.hmon_hitmon_pet(mon, hmd.dmg as u32, hmd.destroyed, events);
-        if melee && self.hmon_hitmon_splitmon(mon, obj, events) {
+        if self.hand_to_hand(blow.thrown) && self.hmon_hitmon_splitmon(mon, obj, events) {
             hmd.hittxt = true;
         }
         self.hmon_hitmon_msg_hit(&hmd, mon, obj, blow, events);
@@ -155,7 +155,7 @@ impl SimulationWorld {
             hmd.destroyed = true;
         } else if hmd.destroyed {
             self.hero_blow_kills(mon, obj.map(|o| o.id), events);
-        } else if self.hero.umconf != 0 && hmd.thrown == Hmon::Melee {
+        } else if self.hero.umconf != 0 && self.hand_to_hand(hmd.thrown) {
             self.hands_confuse(mon, events);
         }
         if hmd.unpoisonmsg {

@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1802 | 426 | 12,887 | 174 | 525 |
+| done | 2228 | 1802 | 426 | 12,887 | 167 | 522 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 821 | 169 | 6,232 | 121 | 227 |
-| M8 | 262 | 55 | 207 | 9,129 | 21 | 40 |
+| M7 | 990 | 829 | 161 | 5,845 | 123 | 230 |
+| M8 | 262 | 56 | 206 | 9,075 | 21 | 41 |
 | ui | 1185 | 195 | 990 | 28,823 | 15 | 85 |
-| **all** | 5075 | 3261 | 1814 | 57,708 | 332 | 964 |
+| **all** | 5075 | 3270 | 1805 | 57,267 | 327 | 965 |
 
 ## The plan's tree (M7c)
 
-114 functions on the cards' **Ports** lines, 22 ported; 77 calls their Rust does not make and no marker excuses (44 observable, the rest silent; silent ones in italics); 11 unported functions they reach (209 C lines), 1 of them without an owner.
+114 functions on the cards' **Ports** lines, 31 ported; 81 calls their Rust does not make and no marker excuses (44 observable, the rest silent; silent ones in italics); 11 unported functions they reach (209 C lines), 1 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -116,14 +116,18 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### T2
 
-22 ports, 10 ported, 21 missing calls, 11 unported functions reached.
+22 ports, 19 ported, 25 missing calls, 11 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
+| apply.c `could_pole_mon` | *`is_art`* |
+| apply.c `get_valid_polearm_position` | *`isok`* |
+| apply.c `use_pole` | *`get_valid_polearm_position` (callback)* |
 | apply.c `use_whip` | `doapply` (callback), `obj_no_longer_held`, `hold_another_object`, `stackobj`, `obj_extract_self`, `place_object`, `pronoun_gender`, `polymon`, `instapetrify`, `possibly_unwield`, `setmnotwielded`, *`is_lava`*, *`on_level`*, *`big_to_little`*, *`little_to_big`*, *`poly_when_stoned`* |
 | hack.c `still_chewing` | *`assign_level`*, *`in_town`*, *`block_point`* |
 | pickup.c `carry_count` | *`money_cnt`* |
 | pickup.c `lift_object` | *`carrying`* |
+| quest.c `finish_quest` | *`carrying`* |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -174,8 +178,10 @@ Silent calls are in italics.
 | allmain.c `moveloop_preamble` | *`initrack`* |
 | allmain.c `regen_hp` | *`on_level`* |
 | apply.c `catch_lit` | *`shop_keeper`* |
-| apply.c `doapply` | *`is_art`*, *`set_bknown`*, `Blindf_off`, `Blindf_on`, `bagotricks`, `cursed`, `do_play_instrument`, `dowrite`, `hornoplenty`, `light_cocktail`, `unbless`, `use_camera`, `use_candelabrum`, `use_candle`, `use_crystal_ball`, `use_lamp`, `use_mirror`, `use_tin_opener`, `use_tinning_kit`, `use_whip` |
+| apply.c `could_pole_mon` | *`is_art`* |
+| apply.c `doapply` | *`is_art`*, *`set_bknown`*, `Blindf_off`, `Blindf_on`, `bagotricks`, `cursed`, `do_play_instrument`, `dowrite`, `hornoplenty`, `light_cocktail`, `unbless`, `use_camera`, `use_candelabrum`, `use_candle`, `use_crystal_ball`, `use_grapple`, `use_lamp`, `use_mirror`, `use_pole`, `use_tin_opener`, `use_tinning_kit`, `use_whip` |
 | apply.c `flip_coin` | `splitobj` |
+| apply.c `get_valid_polearm_position` | *`isok`* |
 | apply.c `jump` | *`on_level`* |
 | apply.c `light_cocktail` | *`shop_keeper`* |
 | apply.c `snuff_candle` | *`get_obj_location`* |
@@ -185,6 +191,7 @@ Silent calls are in italics.
 | apply.c `use_candelabrum` | *`On_stairs`*, *`invocation_pos`* |
 | apply.c `use_candle` | *`shop_keeper`* |
 | apply.c `use_lamp` | *`shop_keeper`* |
+| apply.c `use_pole` | *`get_valid_polearm_position` (callback)* |
 | apply.c `use_tinning_kit` | *`shop_keeper`* |
 | apply.c `use_whip` | *`big_to_little`*, *`is_lava`*, *`little_to_big`*, *`on_level`*, *`poly_when_stoned`*, `doapply` (callback), `hold_another_object`, `instapetrify`, `obj_extract_self`, `obj_no_longer_held`, `place_object`, `polymon`, `possibly_unwield`, `pronoun_gender`, `setmnotwielded`, `stackobj` |
 | artifact.c `Mb_hit` | *`sticks`* |
@@ -330,12 +337,10 @@ Silent calls are in italics.
 | dokick.c `really_kick_object` | *`on_level`* |
 | dokick.c `ship_object` | *`t_at`* |
 | dothrow.c `breakobj` | `erode_obj` |
-| dothrow.c `dofire` | `use_whip` |
 | dothrow.c `hitfloor` | *`t_at`* |
 | dothrow.c `hurtle_step` | *`on_level`*, `drag_ball` |
 | dothrow.c `mhurtle_step` | *`place_monster`* |
 | dothrow.c `swallowit` | *`throwit_return`* |
-| dothrow.c `thitmonst` | *`is_quest_artifact`*, *`monnear`*, `addinv`, `encumber_msg`, `fully_identify_obj`, `mpickobj`, `passive_obj`, `sho_obj_return_to_u` |
 | dothrow.c `throw_gold` | *`dmgtype_fromattack`*, *`on_level`* |
 | dothrow.c `throw_obj` | `dry_a_towel` |
 | dothrow.c `throwit` | *`autoreturn_weapon`*, *`on_level`* |
@@ -669,6 +674,7 @@ Silent calls are in italics.
 | priest.c `priestini` | *`assign_level`*, *`on_level`* |
 | priest.c `priestname` | *`on_level`* |
 | priest.c `restpriest` | *`assign_level`* |
+| quest.c `finish_quest` | *`carrying`* |
 | quest.c `onquest` | *`Is_special`*, *`on_level`* |
 | questpgr.c `com_pager_core` | *`convert_line`* |
 | read.c `do_class_genocide` | *`name_to_mon`*, *`num_genocides`* |
@@ -834,7 +840,7 @@ Silent calls are in italics.
 | uhitm.c `hmon_hitmon_do_hit` | *`artifact_light`*, `hit`, `wakeup` |
 | uhitm.c `hmon_hitmon_misc_obj` | *`mon_hates_blessings`*, *`mon_hates_silver`* |
 | uhitm.c `hmon_hitmon_weapon` | *`is_art`* |
-| uhitm.c `hmon_hitmon_weapon_melee` | *`artifact_light`*, *`is_art`*, *`weapon_type`* |
+| uhitm.c `hmon_hitmon_weapon_melee` | *`is_art`*, *`weapon_type`* |
 | uhitm.c `hmon_hitmon_weapon_ranged` | *`mon_hates_silver`* |
 | uhitm.c `known_hitum` | *`sticks`* |
 | uhitm.c `m_is_steadfast` | *`carrying`*, *`is_pool`*, *`on_level`* |

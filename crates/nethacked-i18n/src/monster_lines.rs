@@ -104,7 +104,7 @@ pub use potion::{CrashOn, DipGlow, PotionLine, PotionOnMon};
 pub use ray::door::DoorLoss;
 pub use ray::ZhituLine;
 pub(crate) use reach::whip_killer_uk;
-pub use reach::{WhipBlow, WhipWrap, Yank};
+pub use reach::{HookEnd, LeaderLine, ReachLine, WhipBlow, WhipWrap, Yank};
 pub use seduce::{Endearment, NightLine, TakeOffWhy};
 pub use sink::{BackUp, DipInto, DrinkFrom, SinkLine, Tap};
 pub use sit::{SitLine, ThroneLine};

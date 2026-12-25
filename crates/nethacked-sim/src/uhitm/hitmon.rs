@@ -8,7 +8,7 @@ use nethacked_i18n::Messages;
 use crate::events::GameEvent;
 use crate::mon_types::MAttk;
 use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
-use crate::weapon::{is_ammo, is_missile, WeaponObj};
+use crate::weapon::{is_ammo, is_missile, is_pole, WeaponObj};
 use crate::world::{say, SimulationWorld};
 
 /// C `hmon`'s attack mode (`enum hmon_atkmode_types`, hack.h:555).
@@ -22,11 +22,18 @@ pub(crate) enum Hmon {
     /// `HMON_DRAGGED`: the iron ball a punished hero drags.
     Dragged,
     /// `HMON_APPLIED`: a polearm, applied at a distance.
-    #[allow(dead_code)] // card T2's `use_pole` makes it
     Applied,
 }
 
 impl SimulationWorld {
+    /// C `hmd.hand_to_hand`: a blow, or a polearm applied at a distance (not
+    /// a grapnel, which is no pole; applied implies `uwep`).
+    // C: part of `hmon_hitmon` (uhitm.c)
+    pub(super) fn hand_to_hand(&self, thrown: Hmon) -> bool {
+        let uwep = || self.uwep().and_then(|id| self.weapon_obj(id));
+        thrown == Hmon::Melee || (thrown == Hmon::Applied && uwep().as_ref().is_some_and(is_pole))
+    }
+
     /// C `troll_baned(m, o)`: a troll struck with Trollsbane, whose corpse
     /// will not revive.
     // C: monst.h troll_baned

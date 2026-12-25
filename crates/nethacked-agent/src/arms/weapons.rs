@@ -6,10 +6,10 @@
 //! step says.
 
 use nethacked_core::ac::ArmorSlot;
-use nethacked_data::{item_skill_id, ItemKindId as K, MonsterDef, MonsterSize};
+use nethacked_data::{ItemKindId as K, MonsterDef, MonsterSize};
 use nethacked_i18n::{Messages, Stack};
 use nethacked_sim::{ActionAst, GoldUse, SimulationWorld, INVLET_BASIC};
-use nethacked_types::{Buc, Direction, ItemClass, ItemId, Skill};
+use nethacked_types::{Buc, Direction, ItemClass, ItemId};
 
 use super::Arm;
 use crate::command::{ask_direction, refuse, Answer, Plan, Prompt, PromptKind, Reply};
@@ -187,14 +187,12 @@ impl AgentSession {
         // C skip_fireassist: the wielded aklys or Mjollnir is thrown as is
         let assist = fired(w).is_none_or(|id| uwep != Some(id));
         let mut steps = Vec::new();
+        if w.fire_applies().is_some() {
+            return Ok(Plan::Act(ActionAst::Fire(Direction::None)));
+        }
         if w.uquiver().is_none() && !returns {
-            let applied = uwep.is_some_and(|u| applies(w, u));
-            if applied {
-                // not modelled: use_pole, use_whip (apply, M7)
-                return Err(refuse(Messages::not_yet(loc)));
-            }
             if w.fireassist(Direction::None).is_some() {
-                // C queues `x`, then `f`, which applies the polearm (M7)
+                // C queues `x`, then `f`, which applies the polearm
                 return Ok(Plan::Act(ActionAst::Swap));
             }
             answers.say(Messages::have_no_ammunition(loc));
@@ -352,17 +350,6 @@ fn ok_to_throw(w: &SimulationWorld) -> bool {
 /// The step whose `ok_to_throw` says C's refusal and takes no time.
 fn engine_refusal() -> ActionAst {
     ActionAst::Fire(Direction::None)
-}
-
-/// A wielded polearm or bullwhip: C's `f` applies it.
-// C: dothrow.c dofire (is_pole)
-fn applies(w: &SimulationWorld, id: ItemId) -> bool {
-    let kind = otyp(w, id);
-    let pole = |s| s == Skill::Polearms || s == Skill::Lance;
-    let skill = kind.and_then(item_skill_id);
-    let snickersnee = (w.arena.items.get(id))
-        .is_some_and(|i| i.artifact_id.as_deref() == Some("ART_SNICKERSNEE"));
-    kind == Some(K::BULLWHIP) || snickersnee || matches!(skill, Some((s, false)) if pole(s))
 }
 
 /// What `f` throws now: the wielded weapon that returns when the quiver is empty or holds

@@ -101,6 +101,9 @@ impl SimulationWorld {
         if matches!(self.pending, Some(PendingQuestion::Wish(_))) {
             return false; // wish_is_over goes on
         }
+        if matches!(&self.pending, Some(PendingQuestion::PayDamage(q)) if q.zap.is_some()) {
+            return true; // zap_after_payment goes on
+        }
         // C does not come back from the hero's death
         if self.ending.game.is_none() {
             self.finalize_wand_lifetime(Some(obj), events);

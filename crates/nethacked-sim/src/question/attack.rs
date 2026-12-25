@@ -88,8 +88,12 @@ impl SimulationWorld {
                     self.dig_where_dodged(tool, way, &mut events);
                 }
             }
-            Asker::Pole { pole } if yes => self.pole_attack_agreed(pole, q.target, &mut events),
-            Asker::Kick(_) | Asker::Blow | Asker::Pole { .. } => {}
+            Asker::Pole { pole } => {
+                // the rest of use_pole and of doapply say what it takes
+                self.pole_attack_agreed(pole, yes.then_some(q.target), &mut events);
+                return events;
+            }
+            Asker::Kick(_) | Asker::Blow => {}
         }
         // do_attack's TRUE, which use_pick_axe2 answers with ECMD_TIME
         if yes || matches!(q.asker, Asker::Dig { .. }) {

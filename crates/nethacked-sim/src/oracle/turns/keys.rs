@@ -269,7 +269,20 @@ pub(super) fn travel_picking(group: &[String]) -> bool {
 pub(super) fn picked(group: &[String]) -> bool {
     group
         .iter()
-        .any(|g| g == "key \\e" || PICK_KEYS.contains(&g.as_str()))
+        .any(|g| escapes(g) || PICK_KEYS.contains(&g.as_str()))
+}
+
+/// Escape, by its name or as itself.
+fn escapes(line: &str) -> bool {
+    line == "key \\e" || line == "key \x1b"
+}
+
+/// The answers of a group whose cursor has picked its square, among its `keys`.
+pub(super) fn answers_after(keys: Vec<String>) -> impl Iterator<Item = String> {
+    let answers = ["yn ", "pick ", "pickrow "];
+    let of_cursor = |k: &String| !(escapes(k) || PICK_KEYS.contains(&k.as_str()));
+    let after = keys.into_iter().skip_while(of_cursor);
+    after.filter(move |k| answers.iter().any(|a| k.starts_with(a)))
 }
 
 /// The square C's cursor picked to teleport to, as an answer: the hero's after the command (the
@@ -286,7 +299,7 @@ pub(super) fn cursor_moved(from: Coord, keys: &[String]) -> Option<String> {
     let (mut x, mut y) = (from.x as i64, from.y as i64);
     for key in keys.iter().filter_map(|g| g.strip_prefix("key ")) {
         let far = if key == key.to_lowercase() { 1 } else { 8 };
-        if key == "\\e" {
+        if key == "\\e" || key == "\x1b" {
             return None;
         }
         if let Some((_, (dx, dy))) = direction(&key.to_lowercase()) {

@@ -5,11 +5,12 @@
 use nethacked_arena::DLevel;
 use nethacked_core::{ActionAst, Reply};
 use nethacked_i18n::{Locale, Messages};
-use nethacked_types::{Direction, ItemClass};
+use nethacked_types::{Coord, Direction, ItemClass};
 
 use super::keys::{direction, Command};
 use crate::events::GameEvent;
 use crate::question::{TeleportAfter, TeleportStage};
+use crate::weapon::is_pole;
 use crate::world::SimulationWorld;
 
 /// `u.` of a direction C read: `.`, `<`, `>` or a letter.
@@ -213,4 +214,15 @@ pub(super) fn browses(m: &str) -> bool {
         let mut goals = goals.iter().chain([&any]);
         goals.any(|known| goal.starts_with(known))
     })
+}
+
+/// Where the cursor starts: on what a wielded polearm can hit, else on her.
+// C: apply.c use_pole
+pub(super) fn cursor_start(w: &SimulationWorld, said: &[String]) -> Coord {
+    let hits = said.iter().any(|m| m == Messages::where_to_hit(Locale::En));
+    let uwep = w.uwep().and_then(|id| w.weapon_obj(id));
+    match hits && uwep.as_ref().is_some_and(is_pole) {
+        true => w.pole_starts_at(),
+        false => w.hero_coord(),
+    }
 }

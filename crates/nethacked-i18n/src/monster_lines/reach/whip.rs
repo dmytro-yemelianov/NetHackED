@@ -201,6 +201,9 @@ impl Messages {
 /// The killers of a hero who hits herself with what she applies, in
 /// Ukrainian; `None` for any other.
 pub(crate) fn whip_killer_uk(name: &str) -> Option<String> {
+    if name == "a grappling hook" {
+        return Some(t_item("grappling hook", Locale::Uk).to_string());
+    }
     let own = ["killed himself with his ", "killed herself with her "];
     let tool = own.iter().find_map(|own| name.strip_prefix(own))?;
     Some(format!(

@@ -279,6 +279,8 @@ const EXPECTED_RUNS: [u64; 4] = [
 // levels have them (mklev.c:784). Taking the test out restores the old values.
 // M7b A1: six move with the place of `AttackLanded` in the step: it is pushed where C deals the damage
 // (`hmon_hitmon`, uhitm.c), before the pet's yelp. With the events of a step sorted, all are the old.
+// M7c T2: log 9 moves with dofire (dothrow.c), which applies the wielded bullwhip or polearm when
+// nothing is quivered; with that one branch of `fire` taken out the old value passes.
 const EXPECTED_LOGS: [u64; 9] = [
     17_366_065_504_817_511_739,
     927_220_254_532_349_711,
@@ -288,7 +290,7 @@ const EXPECTED_LOGS: [u64; 9] = [
     13_326_466_896_514_377_009,
     11_472_632_018_158_575_457,
     13_023_278_245_593_762_634,
-    3_136_262_561_173_841_144,
+    18_396_463_494_258_439_607,
 ];
 
 #[test]
