@@ -104,10 +104,6 @@ impl SimulationWorld {
         bloodthirsty: bool,
         events: &mut Vec<GameEvent>,
     ) {
-        // C do_attack (uhitm.c:536-537), which runs before hitum
-        if self.worn().twoweap() && !self.can_twoweapon(events) {
-            self.untwoweapon(events);
-        }
         self.hitum(mon, bloodthirsty, events);
     }
 

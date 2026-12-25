@@ -109,7 +109,7 @@ impl SimulationWorld {
     }
 
     // not modelled: `inspoteffects`, which a hero who
-    // turns human again on the way needs (M7); `in_steed_dismounting` (M7);
+    // turns human again on the way needs (M7);
     // `iflags.terrain_typ`, which classify_terrain of the option
     // `terrainstatus`, off by default, keeps (M8)
     // C: hack.c spoteffects
@@ -128,7 +128,7 @@ impl SimulationWorld {
     pub(crate) fn spoteffects_flagged(
         &mut self,
         from: Coord,
-        mut pick: bool,
+        pick: bool,
         trapflag: u32,
         events: &mut Vec<GameEvent>,
     ) {
@@ -151,6 +151,23 @@ impl SimulationWorld {
                 return; // C: done() does not come back
             }
         }
+        if !self.marks.in_steed_dismounting {
+            // else she is checked again later
+            self.trap_and_pickup(to, pick, trapflag, events);
+        }
+        self.warns_of_thin_ice(events);
+        self.monster_at_hero_spot(events);
+    }
+
+    /// `spoteffects`' trap and autopickup.
+    // C: hack.c spoteffects
+    fn trap_and_pickup(
+        &mut self,
+        to: Coord,
+        mut pick: bool,
+        trapflag: u32,
+        events: &mut Vec<GameEvent>,
+    ) {
         let mut trap = self.level.traps.get(&to).map(|t| t.trap_type);
         // a levitation that runs out on this move: no trap twice
         if trap.is_some() && self.levitation_ends_now() {
@@ -171,8 +188,6 @@ impl SimulationWorld {
         if pick && pit {
             let _ = self.autopickup(events);
         }
-        self.warns_of_thin_ice(events);
-        self.monster_at_hero_spot(events);
     }
 
     /// `spoteffects`: Warning alerts the hero to ice danger.

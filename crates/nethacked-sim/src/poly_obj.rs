@@ -49,7 +49,12 @@ impl SimulationWorld {
         if id.is_none() {
             self.poly_crocodile(obj, otmp);
         }
-        // not modelled: leashmon, the pet on a leash that changes (M8)
+        // a leash stays tied if it is still a leash
+        // not modelled: o_unleash of one that is not (L1)
+        if self.otyp(obj) == Some(K::LEASH) && self.otyp(otmp) == Some(K::LEASH) {
+            let leashmon = std::mem::take(&mut self.arena.items[obj].obj.leashmon);
+            self.arena.items[otmp].obj.leashmon = leashmon;
+        }
         if self.has_contents(otmp) {
             self.delete_contents(otmp); // no box contents --KAA
         }

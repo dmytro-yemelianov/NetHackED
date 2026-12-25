@@ -30,6 +30,7 @@ pub mod fmon;
 pub mod glow;
 mod grave;
 pub mod helpless;
+pub mod hero_marks;
 mod hunger;
 mod identify;
 mod invent;

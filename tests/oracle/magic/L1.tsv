@@ -12,7 +12,7 @@ lt-camera-far	whole	1
 lt-camera-flee	whole	1
 lt-camera-flee-time	whole	1
 lt-camera-gremlin	whole	1
-lt-camera-hit	differs Message	1
+lt-camera-hit	whole	2
 lt-camera-self	whole	1
 lt-camera-thrown	whole	1
 lt-camera-thrown-wall	whole	1

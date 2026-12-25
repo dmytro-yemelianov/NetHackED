@@ -103,7 +103,6 @@ impl SimulationWorld {
     }
 
     /// An egg is always either used up or transformed.
-    // not modelled: gu.unweapon of eggs in hand (M7c)
     // C: part of uhitm.c hmon_hitmon_misc_obj
     fn hit_with_egg(
         &mut self,
@@ -113,6 +112,9 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) {
         hmd.dmg = 1; // nominal physical damage
+        if self.uwep() == Some(obj.id) {
+            self.marks.unweapon = true;
+        }
         (hmd.get_dmg_bonus, hmd.hittxt) = (false, true);
         let (cnt, known) = {
             let item = &self.arena.items[obj.id];

@@ -71,9 +71,11 @@ impl SimulationWorld {
     }
 
     /// C `finish_towel_change(obj, newspe)`: between 0 (dry) and 7.
-    // not modelled: gu.unweapon of a towel in hand, "you begin bashing" (M7c)
     // C: weapon.c finish_towel_change
     fn finish_towel_change(&mut self, obj: ItemId, newspe: i32) {
         self.arena.items[obj].enchantment = newspe.clamp(0, 7) as _;
+        if self.uwep() == Some(obj) {
+            self.marks.unweapon = !self.is_wet_towel(obj);
+        }
     }
 }

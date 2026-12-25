@@ -340,9 +340,14 @@ impl SimulationWorld {
         !self.check_capacity(events)
     }
 
+    /// C `obj->otyp == LEASH && obj->leashmon`: a leash tied to a pet.
+    pub fn leash_in_use(&self, obj: ItemId) -> bool {
+        self.otyp(obj) == Some(K::LEASH) && self.arena.items[obj].obj.leashmon != 0
+    }
+
     /// Whether `obj` may leave the hero's hands to `verb` it. Not
-    /// modelled: a tied leash and a saddle, and the count of a dropped
-    /// cursed loadstone (`corpsenm`) (M7).
+    /// modelled: the saddle she sits on, which is never in her pack (S1),
+    /// and the count of a dropped cursed loadstone (`corpsenm`) (M8).
     // C: do.c canletgo
     pub(crate) fn canletgo(
         &mut self,
@@ -371,6 +376,13 @@ impl SimulationWorld {
                 say(events, &line);
             }
             self.set_bknown(obj, true);
+            return false;
+        }
+        if self.leash_in_use(obj) {
+            if !verb.is_empty() {
+                let hand = self.body_part(self.player_id, crate::trap::parts::Part::Hand);
+                say(events, &Messages::leash_tied(hand, self.locale));
+            }
             return false;
         }
         true

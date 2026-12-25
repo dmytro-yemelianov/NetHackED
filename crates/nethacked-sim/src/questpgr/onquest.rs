@@ -4,7 +4,7 @@
 //! by the first arrival on its level, so they are here whether the level was made now.
 
 use nethacked_arena::{DLevel, ItemId, ItemLocation};
-use nethacked_core::{ArtifactLocation, QuestProgress};
+use nethacked_core::ArtifactLocation;
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
@@ -15,7 +15,7 @@ impl SimulationWorld {
     // C: quest.c onquest
     pub(crate) fn onquest(&mut self, new: bool, uz0: DLevel, events: &mut Vec<GameEvent>) {
         // C `Not_firsttime`: she was on this level already
-        if self.quest_state.progress == QuestProgress::Completed || uz0 == self.u_uz() {
+        if self.quest_state.qcompleted || uz0 == self.u_uz() {
             return;
         }
         let t = &self.dungeon.topology;

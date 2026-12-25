@@ -102,6 +102,24 @@ impl Messages {
         }
     }
 
+    /// C `do_attack` (uhitm.c:543): the first blow with an odd weapon.
+    pub fn begin_bashing(name: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You begin bashing monsters with {name}."),
+            Locale::Uk => "Ви починаєте бити чудовиськ тим, що тримаєте в руках.".into(),
+        }
+    }
+
+    /// C `do_attack` (uhitm.c:545): the first blow with no weapon.
+    pub fn begin_bare_handed(monk: bool, gloved: bool, hands: &str, locale: Locale) -> String {
+        let verb = crate::ing_suffix(if monk { "strike" } else { "bash" });
+        let how = if gloved { "gloved" } else { "bare" };
+        match locale {
+            Locale::En => format!("You begin {verb} monsters with your {how} {hands}."),
+            Locale::Uk => "Ви починаєте бити чудовиськ голими руками.".into(),
+        }
+    }
+
     /// C `dowield` (wield.c:444) and `doquiver_core` (wield.c:566, "ready").
     pub fn cannot_wield_that(verb: &str, locale: Locale) -> String {
         match (locale, verb) {

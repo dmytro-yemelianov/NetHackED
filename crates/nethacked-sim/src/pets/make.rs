@@ -72,7 +72,7 @@ impl SimulationWorld {
             return;
         };
         if everything {
-            // not modelled: mleashed (M7)
+            m.mon.mleashed = false;
             m.mon.meating = 0;
             *edog = Edog {
                 parentmid: edog.parentmid,

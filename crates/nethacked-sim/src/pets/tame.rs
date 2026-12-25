@@ -20,7 +20,6 @@ impl SimulationWorld {
     /// fed one (a scroll or a spellbook is the magic, not food). True when it
     /// is tame now, or caught and ate its food; a monster that is not tamed
     /// is still made peaceful and stops fleeing.
-    // not modelled: the quest leader (M8)
     // C: dog.c tamedog
     pub fn tamedog(
         &mut self,
@@ -183,7 +182,9 @@ impl SimulationWorld {
             || is_covetous(ptr)
             || is_human(ptr)
             || (is_demon(ptr) && !demon_hero);
-        refuses || obj.is_some_and(|o| self.dogfood(mon, o) >= DogFood::Manfood)
+        refuses
+            || obj.is_some_and(|o| self.dogfood(mon, o) >= DogFood::Manfood)
+            || self.is_quest_leader(self.arena.actors[mon].mon.m_id) // after dogfood's draws
     }
 
     /// It is a pet now: its extension, the food it was thrown, its weapon.

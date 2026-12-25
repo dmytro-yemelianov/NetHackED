@@ -267,6 +267,12 @@ pub struct SimulationWorld {
         skip_serializing_if = "crate::attack_state::AttackGlobals::is_default"
     )]
     pub attack: crate::attack_state::AttackGlobals,
+    /// C's other globals about the hero (`gu.unweapon`, `gh.hero_seq`, ...).
+    #[serde(
+        default,
+        skip_serializing_if = "crate::hero_marks::HeroMarks::is_default"
+    )]
+    pub marks: crate::hero_marks::HeroMarks,
     /// C `wheads`, `wtails` and `wgrowtime`: the long worms of this level.
     #[serde(default, skip_serializing_if = "crate::worm::Worms::is_default")]
     pub worms: crate::worm::Worms,

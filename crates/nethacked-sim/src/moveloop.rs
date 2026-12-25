@@ -251,6 +251,7 @@ impl SimulationWorld {
     // M8)
     // C: allmain.c moveloop_core
     pub(crate) fn after_hero_turns(&mut self, umoved: bool, events: &mut Vec<GameEvent>) {
+        self.marks.hero_seq += 1; // moves*8 + n for n == 1..7
         self.encumber_msg(events);
         if self.scheduler.turn >= self.moveloop.seer_turn {
             let sees = self.hero_has_amulet() || self.clairvoyant();

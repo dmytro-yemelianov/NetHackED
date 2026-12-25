@@ -106,11 +106,7 @@ impl SimulationWorld {
     // C: mon.c isspecmon
     pub(crate) fn isspecmon(&self, mon: ActorId) -> bool {
         let m = &self.arena.actors[mon];
-        let quest = nethacked_core::get_role_quest_config_or_default(self.role_name());
-        m.mon.isshk
-            || m.mon.ispriest
-            || m.mon.isgd
-            || m.name.eq_ignore_ascii_case(quest.leader_name)
+        m.mon.isshk || m.mon.ispriest || m.mon.isgd || self.is_quest_leader(m.mon.m_id)
     }
 
     /// C `validspecmon(mon, mndx)`: `None` (random) always does; else the

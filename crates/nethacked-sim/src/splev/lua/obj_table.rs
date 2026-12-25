@@ -243,7 +243,7 @@ fn state_fields(lua: &mut State, world: &SimulationWorld, table: &Value, obj: It
 }
 
 /// The species of a corpse, a statue, a tin, an egg or a figurine.
-// not modelled: C's corpsenm of other types, a leash's monster, a candelabrum's candles (M7)
+// not modelled: C's corpsenm of other types, a leash's monster, a candelabrum's candles (M8)
 // C: nhlobj.c l_obj_to_table
 fn species_fields(lua: &mut State, world: &SimulationWorld, table: &Value, obj: ItemId) {
     let mndx = world.corpsenm(obj);

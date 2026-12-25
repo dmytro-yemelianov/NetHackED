@@ -181,9 +181,6 @@ impl SimulationWorld {
             Cons::Hero => {
                 let there = self.mon_at(to);
                 self.u_on_newpos(to);
-                if let Some(steed) = self.hero.mount.as_ref().map(|m| m.steed_id) {
-                    self.arena.actors[steed].coord = to; // it always shares her place
-                }
                 if let Some(mon) = there {
                     self.mnexto(mon, RLOC_NOMSG, events);
                 }

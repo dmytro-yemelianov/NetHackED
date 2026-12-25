@@ -65,8 +65,20 @@ impl SimulationWorld {
             identified: !self.not_fully_identified(id),
             unpaid: self.unpaid_quote(id),
             partly_used: self.partly_used(id),
+            leashed_to: self.leashed_to(id),
             ..self.record_view(item)
         }
+    }
+
+    /// `doname`'s " (attached to %s)": the living monster on this leash.
+    // C: part of `doname_base` (objnam.c)
+    fn leashed_to(&self, id: ItemId) -> Option<String> {
+        use nethacked_i18n::monnam::noit_mon_nam;
+        let leashmon = self
+            .leash_in_use(id)
+            .then(|| self.arena.items[id].obj.leashmon)?;
+        let pet = self.find_mid(leashmon, crate::corpse_revival::revive::FM_FMON)?;
+        Some(noit_mon_nam(&self.monster_view(pet), self.locale))
     }
 
     /// `doname`'s "partly used": a lit candle's fuel is measured by its timer.

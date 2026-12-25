@@ -250,7 +250,6 @@ impl SimulationWorld {
             self.teleds_drag_ball(c, allow_drag, events);
         }
         self.u_on_newpos(c);
-        self.place_steed_with_hero();
         self.earth_sense(events);
         self.fill_pit(old, events);
         self.placebc(events); // if they were taken off the map

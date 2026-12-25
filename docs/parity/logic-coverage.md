@@ -9,16 +9,16 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1409 | 810 |
+| all | 5081 | 1664 | 1412 | 811 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| combat | 251 | 169 | 158 | 105 |
-| hero | 229 | 90 | 76 | 31 |
+| combat | 251 | 169 | 159 | 106 |
+| hero | 229 | 90 | 77 | 31 |
 | interface | 1616 | 233 | 82 | 44 |
-| items | 1303 | 541 | 491 | 249 |
+| items | 1303 | 541 | 492 | 249 |
 | levelgen | 572 | 125 | 115 | 38 |
 | monsters | 462 | 184 | 178 | 139 |
 | world | 648 | 322 | 309 | 204 |
@@ -29,7 +29,7 @@ Referenced is not the same as ported exactly.
 |---|---:|---:|---:|---:|---:|
 | allmain.c | interface | 16 | 9 | 9 | 7 |
 | alloc.c | interface | 12 | 0 | 0 | 0 |
-| apply.c | items | 76 | 43 | 21 | 11 |
+| apply.c | items | 76 | 43 | 22 | 11 |
 | artifact.c | items | 76 | 23 | 23 | 8 |
 | attrib.c | hero | 34 | 13 | 12 | 11 |
 | ball.c | world | 17 | 7 | 6 | 0 |
@@ -105,7 +105,7 @@ Referenced is not the same as ported exactly.
 | pager.c | interface | 46 | 10 | 1 | 1 |
 | pickup.c | items | 66 | 32 | 24 | 18 |
 | pline.c | interface | 31 | 11 | 3 | 1 |
-| polyself.c | hero | 34 | 20 | 11 | 1 |
+| polyself.c | hero | 34 | 20 | 12 | 1 |
 | potion.c | items | 66 | 50 | 50 | 18 |
 | pray.c | hero | 45 | 28 | 28 | 6 |
 | priest.c | monsters | 23 | 6 | 6 | 5 |
@@ -142,7 +142,7 @@ Referenced is not the same as ported exactly.
 | track.c | world | 6 | 0 | 0 | 0 |
 | trap.c | world | 124 | 73 | 73 | 52 |
 | u_init.c | hero | 17 | 6 | 6 | 6 |
-| uhitm.c | combat | 102 | 80 | 69 | 42 |
+| uhitm.c | combat | 102 | 80 | 70 | 43 |
 | utf8map.c | interface | 6 | 0 | 0 | 0 |
 | vault.c | world | 25 | 11 | 11 | 6 |
 | version.c | interface | 18 | 2 | 0 | 0 |

@@ -90,6 +90,10 @@ pub struct ObjState {
     /// loses it when it leaves the monster's pack.
     #[serde(skip_serializing_if = "is_zero")]
     pub owornmask: u32,
+    /// C `leashmon` (obj.h, which C keeps in `corpsenm`): the `m_id` of the pet a leash
+    /// is tied to, or of the monster a saddle is on; 0 for none.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub leashmon: u32,
     /// C `unpaid` (obj.h:93): the hero holds it and it is on a shopkeeper's bill.
     pub unpaid: bool,
     /// C `no_charge` (obj.h:98): the shopkeeper does not charge for it.
@@ -142,6 +146,7 @@ impl Default for ObjState {
             greased: false,
             nomerge: false,
             age: 0,
+            leashmon: 0,
             oeaten: 0,
             spestudied: 0,
             bypass: false,

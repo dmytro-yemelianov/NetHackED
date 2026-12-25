@@ -1,6 +1,6 @@
 //! The overview's lines of one level (dungeon.c `print_mapseen`).
 
-use nethacked_core::{get_role_quest_config_or_default, QuestProgress};
+use nethacked_core::get_role_quest_config_or_default;
 use nethacked_data::mondata::type_is_pname;
 use nethacked_data::monster_tables::SHTYPES;
 use nethacked_dungeon::room::rtype::SHOPBASE;
@@ -186,7 +186,7 @@ impl SimulationWorld {
         } else if f.roguelevel {
             N::Rogue
         } else if self.dungeon.is_level(mptr.lev, top.qstart_level) {
-            if self.quest_state.progress == QuestProgress::Completed {
+            if self.quest_state.qcompleted {
                 N::QuestCompleted(leader)
             } else if f.questing {
                 N::QuestGiven(leader)

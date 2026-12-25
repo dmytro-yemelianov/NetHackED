@@ -329,7 +329,6 @@ fn turn_traces() -> Vec<String> {
 /// `docs/findings.md` is named by its id.
 const STOPS: &[(&str, usize, DiffKind, &str, &str)] = &[
     ("walk-traps-known", 14, DiffKind::Message, "oil lamp catches light", "the lamp burns; the trace does not say that she knows an oil lamp by its name, the engine's hero sees a lamp (M8)"),
-    ("pet-abuse", 2, DiffKind::Message, "begin bashing", "do_attack's \"You begin bashing monsters with your bare hands.\" (uhitm.c:539-548) reads gu.unweapon, a hero flag the engine does not keep (F53: a field of state, lane sim)"),
     ("pet-nowhere", 5, DiffKind::Draw, "C made", "travel by the map of the debug mode's ^F: no line tells what the hero knows of the level (the debug mode's commands, M8)"),
     ("pet-cat", 257, DiffKind::Square, "pile.len", "the trace is older than the `timers` of an object (F151): when its lichen corpse rots away no line tells before it does (the kit's)"),
     ("shape-burst", 126, DiffKind::Message, "your life force is running out", "losehp's maybe_wail (hack.c:4211) is not modelled (M7-03)"),

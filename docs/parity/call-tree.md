@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1799 | 429 | 13,284 | 139 | 540 |
+| done | 2228 | 1800 | 428 | 13,046 | 156 | 547 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 818 | 172 | 6,580 | 107 | 228 |
+| M7 | 990 | 818 | 172 | 6,580 | 104 | 228 |
 | M8 | 262 | 55 | 207 | 9,129 | 19 | 42 |
-| ui | 1185 | 195 | 990 | 28,823 | 17 | 85 |
-| **all** | 5075 | 3255 | 1820 | 58,453 | 283 | 982 |
+| ui | 1185 | 195 | 990 | 28,823 | 16 | 85 |
+| **all** | 5075 | 3256 | 1819 | 58,215 | 296 | 989 |
 
 ## The plan's tree (M7c)
 
-114 functions on the cards' **Ports** lines, 16 ported; 34 calls their Rust does not make and no marker excuses (15 observable, the rest silent; silent ones in italics); 11 unported functions they reach (209 C lines), 1 of them without an owner.
+114 functions on the cards' **Ports** lines, 17 ported; 58 calls their Rust does not make and no marker excuses (32 observable, the rest silent; silent ones in italics); 11 unported functions they reach (209 C lines), 1 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -35,12 +35,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### H1
 
-19 ports, 4 ported, 6 missing calls, 2 unported functions reached.
+19 ports, 5 ported, 30 missing calls, 2 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | uhitm.c `explum` | `Monnam`, *`resists_blnd`* |
 | uhitm.c `find_roll_to_hit` | `check_caitiff`, *`find_mac`* |
+| uhitm.c `gulpum` | `snuff_lit`, `exercise`, `Monnam`, `mon_nam`, `x_monnam`, `Finish_digestion` (callback), `eating_conducts`, `done`, `xdrainenergym`, `corpse_chance`, `golemeffects`, `killed`, `newcham`, `xkilled`, `m_useup`, `make_slimed`, `instapetrify`, *`Mgender`*, *`nomul`*, *`engulf_target`*, *`mlifesaver`*, *`Resists_Elem`*, *`can_blnd`*, *`dmgtype_fromattack`* |
 | uhitm.c `known_hitum` | *`sticks`* |
 | weapon.c `abon` | *`adj_lev`* |
 
@@ -297,7 +298,6 @@ Silent calls are in italics.
 | do_wear.c `Amulet_off` | *`is_pool_or_lava`*, *`on_level`* |
 | do_wear.c `Amulet_on` | *`poly_gender`*, `useup` |
 | do_wear.c `Helmet_on` | `curse` |
-| do_wear.c `Ring_on` | `setuwep` |
 | do_wear.c `accessory_or_armor_on` | *`Shield_on` (callback)*, *`Shirt_on` (callback)*, `Armor_on` (callback), `Boots_on` (callback), `Cloak_on` (callback), `Gloves_on` (callback), `Helmet_on` (callback), `discover_object` |
 | do_wear.c `armor_or_accessory_off` | `remove_worn_item` |
 | do_wear.c `cancel_don` | *`Shield_on` (callback)*, *`Shirt_on` (callback)*, `Armor_on` (callback), `Boots_on` (callback), `Cloak_on` (callback), `Gloves_on` (callback), `Helmet_on` (callback) |
@@ -689,7 +689,7 @@ Silent calls are in italics.
 | region.c `update_monster_region` | *`mon_in_region`* |
 | restore.c `dorecover` | *`init_oclass_probs`*, *`ledger_no`*, *`on_level`*, `check_special_room`, `setworn` |
 | restore.c `getlev` | *`Is_branchlev`*, *`assign_level`*, *`ledger_no`*, *`on_level`*, *`place_monster`*, *`place_wsegs`*, *`rest_worm`*, *`set_malign`*, *`stairway_add`*, `peace_minded`, `rest_regions`, `set_ustuck` |
-| restore.c `restgamestate` | *`assign_level`*, `setuwep`, `setworn` |
+| restore.c `restgamestate` | *`assign_level`*, `setworn` |
 | restore.c `restmon` | *`new_mgivenname`*, *`newedog`*, *`newegd`*, *`newemin`*, *`newepri`*, *`neweshk`* |
 | restore.c `restmonchn` | `next_ident`, `propagate` |
 | role.c `genl_player_setup` | *`plnamesuffix`* |
@@ -784,7 +784,7 @@ Silent calls are in italics.
 | timeout.c `end_burn` | *`del_light_source`*, `xname` |
 | timeout.c `learn_egg_type` | *`little_to_big`* |
 | timeout.c `levitation_dialogue` | *`is_pool_or_lava`*, *`on_level`* |
-| timeout.c `nh_timeout` | *`carrying`*, *`find_delayed_killer`*, `Monnam`, `spoteffects`, `useup` |
+| timeout.c `nh_timeout` | *`carrying`*, *`find_delayed_killer`*, `useup` |
 | timeout.c `slimed_to_death` | *`del_light_source`* |
 | timeout.c `slip_or_trip` | *`which_armor`*, `x_monnam` |
 | timeout.c `spot_stop_timers` | `cleanup_burn` (table) |
@@ -824,6 +824,7 @@ Silent calls are in italics.
 | uhitm.c `do_stone_u` | *`Mgender`* |
 | uhitm.c `explum` | *`resists_blnd`*, `Monnam` |
 | uhitm.c `find_roll_to_hit` | *`find_mac`*, `check_caitiff` |
+| uhitm.c `gulpum` | *`Mgender`*, *`Resists_Elem`*, *`can_blnd`*, *`dmgtype_fromattack`*, *`engulf_target`*, *`mlifesaver`*, *`nomul`*, `Finish_digestion` (callback), `Monnam`, `corpse_chance`, `done`, `eating_conducts`, `exercise`, `golemeffects`, `instapetrify`, `killed`, `m_useup`, `make_slimed`, `mon_nam`, `newcham`, `snuff_lit`, `x_monnam`, `xdrainenergym`, `xkilled` |
 | uhitm.c `hitum` | *`is_art`* |
 | uhitm.c `hmon_hitmon` | *`is_art`* |
 | uhitm.c `hmon_hitmon_do_hit` | *`artifact_light`*, `hit`, `wakeup` |

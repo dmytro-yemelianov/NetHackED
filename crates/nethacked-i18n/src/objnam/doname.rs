@@ -231,9 +231,13 @@ fn class_words(o: &ObjView, poisoned: bool, prefix: &mut String, bp: &mut String
 
 /// The tools' case (objnam.c:1428-1483).
 fn tool_words(o: &ObjView, prefix: &mut String, bp: &mut String) {
-    // not modelled: a leash's " (attached to %s)" (M7)
     match o.typ.kind {
         _ if o.worn == WornPhrase::BeingWorn => {}
+        ObjKind::Leash => {
+            if let Some(pet) = &o.leashed_to {
+                bp.push_str(&format!(" (attached to {pet})"));
+            }
+        }
         ObjKind::Candelabrum => {
             let state = if o.lit { ", lit" } else { " attached" };
             let n = o.spe;

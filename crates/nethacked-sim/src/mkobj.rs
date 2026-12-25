@@ -178,8 +178,8 @@ impl SimulationWorld {
                 let m = self.corpsenm(id);
                 self.set_corpsenm(id, m, place);
             }
-            // C clears next_boulder, fromsink and leashmon, which share the
-            // corpsenm of a boulder, a potion and a leash; here that is None.
+            // C clears next_boulder and fromsink, which share the corpsenm of a
+            // boulder and a potion (here that is None), and leashmon (0 as made).
             Some(K::POT_OIL) => self.arena.items[id].obj.age = MAX_OIL_IN_FLASK,
             Some(K::SPE_NOVEL) => {
                 let title = self.noveltitle(None).1;

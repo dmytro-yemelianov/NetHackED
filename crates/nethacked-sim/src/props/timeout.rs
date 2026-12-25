@@ -96,9 +96,11 @@ impl SimulationWorld {
         (wtcap, moved): (Cap, bool),
         events: &mut Vec<GameEvent>,
     ) {
-        // not modelled: u.ucreamed (M7), u.ugallop (M7), and was_flying for the FLYING case (timed Flying is #wizintrinsic only).
+        // not modelled: was_flying for the FLYING case (timed Flying is #wizintrinsic only, M8).
         if first == 0 {
+            self.plight.ucreamed = self.plight.ucreamed.saturating_sub(1);
             self.spellprot_dissipates(events);
+            self.gallop_winds_down(events);
         }
         for (i, p) in Prop::ALL.into_iter().enumerate().skip(first) {
             if self.tick_prop_timeout(p) == Some(true) {
@@ -110,6 +112,19 @@ impl SimulationWorld {
                     return;
                 }
             }
+        }
+    }
+
+    /// The turns `kick_steed` set her steed galloping.
+    // C: timeout.c nh_timeout
+    fn gallop_winds_down(&mut self, events: &mut Vec<GameEvent>) {
+        if self.hero.ugallop == 0 {
+            return;
+        }
+        self.hero.ugallop -= 1;
+        if let (0, Some(mount)) = (self.hero.ugallop, &self.hero.mount) {
+            let steed = self.caster_monnam(mount.steed_id);
+            say(events, &Messages::stops_galloping(&steed, self.locale));
         }
     }
 

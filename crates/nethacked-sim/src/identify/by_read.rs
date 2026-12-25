@@ -193,8 +193,7 @@ impl SimulationWorld {
         } else {
             true
         };
-        // not modelled: a leash in use, obj->leashmon (M7)
-        (worn && counts) || otyp == K::LOADSTONE
+        (worn && counts) || otyp == K::LOADSTONE || self.leash_in_use(obj)
     }
 
     /// C `uslinging()`: a sling is wielded. Gems, flint and rocks have the

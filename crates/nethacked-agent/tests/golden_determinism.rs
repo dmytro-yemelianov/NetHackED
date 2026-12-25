@@ -412,10 +412,12 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // lycanthropy draws `rn2(80)` each turn (allmain.c:328). Without the two, the old values pass.
 // M7b A1: all three move with the place of `AttackLanded` in the step: it is pushed where C deals the damage
 // (`hmon_hitmon`, uhitm.c), before the pet's yelp. With the events of a step sorted, all are the old.
+// M7c X1: the Rogue's moves with do_attack's "You begin bashing monsters with your bare hands."
+// (uhitm.c:539, gu.unweapon) after her weapon is taken. Without the line, the old value passes.
 const EXPECTED_COMBAT: [u64; 3] = [
     3_072_585_399_164_221_051,
     15_479_937_881_685_016_927,
-    16_791_381_320_123_596_810,
+    205_166_601_930_821_742,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

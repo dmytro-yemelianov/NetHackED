@@ -80,7 +80,6 @@ impl SimulationWorld {
     }
 
     /// The hole is through: the keeper comes next to the hero and takes her pack.
-    // not modelled: a leash in use, obj->leashmon, which stays hers (M7)
     // C: shk.c shopdig
     fn shk_grabs_backpack(&mut self, shkp: ActorId, lang: Lang, events: &mut Vec<GameEvent>) {
         let loc = self.locale;
@@ -112,6 +111,7 @@ impl SimulationWorld {
         for obj in self.invent() {
             if self.worn.owornmask(obj).0 & kept != 0
                 || (self.worn.uswapwep == Some(obj) && self.worn.twoweap())
+                || self.leash_in_use(obj)
                 || self.attack.current_wand == Some(obj)
             {
                 continue;

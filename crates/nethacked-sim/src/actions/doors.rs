@@ -60,6 +60,7 @@ impl SimulationWorld {
             self.atk_done(target, forcefight);
             return true;
         }
+        self.before_blow(ev);
         self.exercise(Attr::Str, true, ev);
         ev.extend(self.u_wipe_engr(3));
         if self.leprechaun_dodges(target, ev) {
