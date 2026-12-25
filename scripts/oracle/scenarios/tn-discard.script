@@ -1,0 +1,31 @@
+; tn-discard: she does not eat what she smells
+@turns
+@magic
+@want discard
+@retry 5
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+yn n
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

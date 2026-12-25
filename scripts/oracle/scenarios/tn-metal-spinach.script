@@ -1,0 +1,24 @@
+; tn-metal-spinach: a xorn eats spinach tin and all
+@turns
+@magic
+@want spinach
+yn-default n
+setup
+key #
+ext polyself
+line xorn
+identify
+probe
+log on
+key e
+yn a
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

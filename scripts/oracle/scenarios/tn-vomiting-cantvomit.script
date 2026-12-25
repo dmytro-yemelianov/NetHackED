@@ -1,0 +1,42 @@
+; tn-vomiting-cantvomit: a horse chokes and cannot vomit
+@turns
+@magic
+@want jaw gapes
+@retry 60
+yn-default n
+setup
+key #
+ext polyself
+line horse
+set hunger 1990
+identify
+probe
+log on
+key e
+yn a
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

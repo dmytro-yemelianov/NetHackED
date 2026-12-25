@@ -1,0 +1,46 @@
+; tn-interrupted: she is interrupted opening a tin and takes it up again
+@turns
+@magic
+@want stop opening|resume
+@retry 60
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+key m
+key .
+key m
+key .
+key m
+key .
+key e
+yn a
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

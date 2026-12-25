@@ -1,0 +1,41 @@
+; tn-hatch-pack-2: eggs hatch out of his pack
+@turns
+@magic
+@role Wizard
+@race human
+@gender male
+@align neutral
+@want @hatch_egg timeout\.c:1172\b
+@retry 20
+yn-default n
+setup
+set hatch a 3
+identify
+probe
+log on
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

@@ -1,0 +1,51 @@
+; tn-vomiting-2: vomiting comes over her with its warnings
+@turns
+@magic
+@want @vomiting_dialogue timeout\.c:221\b
+yn-default n
+setup
+set vomiting 16
+probe
+log on
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

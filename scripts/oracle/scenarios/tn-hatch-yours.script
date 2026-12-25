@@ -1,0 +1,41 @@
+; tn-hatch-yours: an egg in his pack takes him for daddy
+@turns
+@magic
+@role Wizard
+@race human
+@gender male
+@align neutral
+@want daddy
+@retry 60
+yn-default n
+setup
+set hatch a 3
+identify
+probe
+log on
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+key m
+key .
+log off
+probe

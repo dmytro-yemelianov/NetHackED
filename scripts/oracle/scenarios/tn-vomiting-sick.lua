@@ -1,0 +1,2 @@
+-- vomiting cures a food poisoning
+--@include mgroom
