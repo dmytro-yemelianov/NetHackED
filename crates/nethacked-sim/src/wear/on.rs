@@ -225,8 +225,11 @@ impl SimulationWorld {
                 return Err(if res { Ecmd::Time } else { Ecmd::Ok });
             }
         }
-        // not modelled: u.uhandedness, the hero is right-handed (URIGHTY)
-        let weapon_hand = mask == WornMask::W_RINGR;
+        // C: (mask == RIGHT_RING && URIGHTY) || (mask == LEFT_RING && ULEFTY)
+        let weapon_hand = match self.hero.uhandedness {
+            nethacked_types::Handedness::Right => mask == WornMask::W_RINGR,
+            nethacked_types::Handedness::Left => mask == WornMask::W_RINGL,
+        };
         let uwep = self.worn.uwep;
         // check this before calling welded()
         let res = uwep.is_some_and(|w| !self.bknown(w));

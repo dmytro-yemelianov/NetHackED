@@ -15,7 +15,7 @@ mod conduct;
 mod hero;
 pub use branch_id::BranchId;
 pub use conduct::ConductTracker;
-pub use hero::{Hero, MountState};
+pub use hero::{Handedness, Hero, MountState};
 mod coord_iter;
 mod level_region;
 pub use level_region::LevelRegionType;
