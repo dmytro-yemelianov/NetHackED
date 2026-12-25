@@ -88,7 +88,13 @@ GLYPH_MINES = {(f, "In_mines") for f in (
 # the question of `use_grease` takes `grease_ok` as a field of its `getobj` table; `set_trap` is run as an occupation
 # (`Occupation`), where C hands over its address; `unsplitobj` finds no stack for a lump that `freeinv` took out, and
 # does nothing (mkobj.c); an item's weight is computed when it is read, `hornoplenty` has no `owt` to set
-NO_CALL = {("use_stone", "any_obj_ok"), ("use_grease", "grease_ok"), ("use_trap", "set_trap"), ("doapply", "set_trap"),
+# `gulpum` puts the lights out by `gulp_snuffs_lights` and names `Finish_digestion` as an `AfterNmv`; the breath and
+# the spit go on from the direction's answer (`dobreathe_aimed`, `dospit_aimed`); `dogaze` asks between two monsters,
+# and its blow is five calls deep (`fiery_gaze`, `gazed_back`); the words of `tiphat` take the gender from the view
+NO_CALL = {("gulpum", "snuff_lit"), ("gulpum", "Finish_digestion"), ("domonability", "dospit"),
+           ("dobreathe", "ubreatheu"), ("dobreathe", "ubuzz"), ("dogaze", "destroy_items"),
+           ("dogaze", "ignite_items"), ("dogaze", "killed"), ("dogaze", "done"), ("tiphat", "pronoun_gender"),
+           ("use_stone", "any_obj_ok"), ("use_grease", "grease_ok"), ("use_trap", "set_trap"), ("doapply", "set_trap"),
            ("use_royal_jelly", "unsplitobj"), ("hornoplenty", "weight"), ("use_whip", "doapply"),
            ("its_dead", "pronoun_gender"), ("use_stethoscope", "simpleonames"), ("loot_mon", "pickup"),
            ("dopickup", "loot_mon"), ("reverse_loot", "remove_worn_item"), ("mount_steed", "trapname"),

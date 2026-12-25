@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1823 | 405 | 11,791 | 93 | 518 |
+| done | 2228 | 1823 | 405 | 11,791 | 90 | 518 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 884 | 106 | 2,713 | 115 | 258 |
+| M7 | 990 | 884 | 106 | 2,713 | 108 | 258 |
 | M8 | 262 | 61 | 201 | 8,741 | 19 | 47 |
 | ui | 1185 | 195 | 990 | 28,823 | 15 | 84 |
-| **all** | 5075 | 3351 | 1724 | 52,705 | 243 | 994 |
+| **all** | 5075 | 3351 | 1724 | 52,705 | 233 | 994 |
 
 ## The plan's tree (M7c)
 
-114 functions on the cards' **Ports** lines, 110 ported; 73 calls their Rust does not make and no marker excuses (10 observable, the rest silent; silent ones in italics); 11 unported functions they reach (209 C lines), 1 of them without an owner.
+114 functions on the cards' **Ports** lines, 110 ported; 63 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 11 unported functions they reach (209 C lines), 1 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -34,11 +34,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### H1
 
-19 ports, 19 ported, 7 missing calls, 2 unported functions reached.
+19 ports, 19 ported, 5 missing calls, 2 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| uhitm.c `gulpum` | `snuff_lit`, `Finish_digestion` (callback), *`Mgender`*, *`dmgtype_fromattack`* |
+| uhitm.c `gulpum` | *`Mgender`*, *`dmgtype_fromattack`* |
 | uhitm.c `hmonas` | *`sticks`* |
 | uhitm.c `known_hitum` | *`sticks`* |
 | uhitm.c `start_engulf` | *`dmgtype_fromattack`* |
@@ -50,13 +50,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### H2
 
-11 ports, 11 ported, 13 missing calls, 1 unported functions reached.
+11 ports, 11 ported, 6 missing calls, 1 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| cmd.c `domonability` | `dospit` |
-| polyself.c `dobreathe` | `ubreatheu`, `ubuzz`, *`attacktype_fordmg`* |
-| polyself.c `dogaze` | `done`, `killed`, `ignite_items`, `destroy_items`, *`nomul`*, *`Resists_Elem`* |
+| polyself.c `dobreathe` | *`attacktype_fordmg`* |
+| polyself.c `dogaze` | *`nomul`*, *`Resists_Elem`* |
 | polyself.c `dohide` | *`on_level`*, *`dmgtype_fromattack`*, *`sticks`* |
 
 | Reached | Depth | From | C lines | Owner |
@@ -65,7 +64,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### L1
 
-25 ports, 24 ported, 13 missing calls, 2 unported functions reached.
+25 ports, 24 ported, 12 missing calls, 2 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -77,7 +76,6 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | apply.c `use_whistle` | *`can_blow`* |
 | insight.c `mstatusline` | *`dmgtype_fromattack`*, *`sticks`* |
 | insight.c `ustatusline` | *`dmgtype_fromattack`*, *`sticks`* |
-| sounds.c `tiphat` | `pronoun_gender` |
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -248,7 +246,6 @@ Silent calls are in italics.
 | botl.c `do_statusline2` | *`money_cnt`*, `near_capacity` |
 | botl.c `get_strength_str` | *`acurr`* |
 | cmd.c `confdir` | `u_maybe_impaired` |
-| cmd.c `domonability` | `dospit` |
 | cmd.c `getdir` | *`cmdq_pop`*, *`dxdy_moveok`*, *`xytodir`* |
 | cmd.c `movecmd` | `dodown` (table), `doup` (table) |
 | cmd.c `rhack` | *`set_occupation`* |
@@ -651,8 +648,8 @@ Silent calls are in italics.
 | pickup.c `tipcontainer_checks` | *`get_obj_location`*, `Shk_Your` |
 | pickup.c `use_container` | `ysimple_name` (callback) |
 | pline.c `vpline` | *`isok`* |
-| polyself.c `dobreathe` | *`attacktype_fordmg`*, `ubreatheu`, `ubuzz` |
-| polyself.c `dogaze` | *`Resists_Elem`*, *`nomul`*, `destroy_items`, `done`, `ignite_items`, `killed` |
+| polyself.c `dobreathe` | *`attacktype_fordmg`* |
+| polyself.c `dogaze` | *`Resists_Elem`*, *`nomul`* |
 | polyself.c `dohide` | *`dmgtype_fromattack`*, *`on_level`*, *`sticks`* |
 | polyself.c `newman` | *`poly_gender`* |
 | polyself.c `polyman` | *`find_delayed_killer`*, *`set_itimeout`*, *`sticks`* |
@@ -752,7 +749,6 @@ Silent calls are in italics.
 | sounds.c `domonnoise` | *`genus`*, *`t_at`* |
 | sounds.c `dosounds` | *`on_level`* |
 | sounds.c `growl` | *`nomul`* |
-| sounds.c `tiphat` | `pronoun_gender` |
 | sounds.c `whimper` | *`nomul`* |
 | sounds.c `yelp` | *`nomul`* |
 | sp_lev.c `create_monster` | *`del_light_source`* |
@@ -845,7 +841,7 @@ Silent calls are in italics.
 | u_init.c `u_init_inventory_attrs` | `useupall` |
 | uhitm.c `do_attack` | *`noattacks`*, *`tended_shop`* |
 | uhitm.c `do_stone_u` | *`Mgender`* |
-| uhitm.c `gulpum` | *`Mgender`*, *`dmgtype_fromattack`*, `Finish_digestion` (callback), `snuff_lit` |
+| uhitm.c `gulpum` | *`Mgender`*, *`dmgtype_fromattack`* |
 | uhitm.c `hmon_hitmon` | *`is_art`* |
 | uhitm.c `hmon_hitmon_do_hit` | *`artifact_light`*, `wakeup` |
 | uhitm.c `hmon_hitmon_misc_obj` | *`mon_hates_blessings`*, *`mon_hates_silver`* |
