@@ -33,12 +33,11 @@ impl Messages {
     }
 
     /// C `inside_gas_cloud` (region.c), "Something" of `makeplural(LUNG)`.
-    pub fn burning_your_lungs(locale: Locale) -> &'static str {
-        pick(
-            locale,
-            "Something is burning your lungs!",
-            "Щось обпікає вам легені!",
-        )
+    pub fn burning_your_lungs(lungs: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("Something is burning your {lungs}!"),
+            Locale::Uk => "Щось обпікає вам легені!".into(),
+        }
     }
 
     /// C `inside_gas_cloud` (region.c); C `nh_timeout` (timeout.c).

@@ -122,10 +122,14 @@ impl Messages {
 
     /// C use_misc (muse.c:2572): "The gnome flicks a bullwhip towards your
     /// hand!"; `hands` for a two-handed weapon.
-    pub fn flicks_bullwhip(mon: &MonsterView, hands: bool, locale: Locale) -> String {
+    pub fn flicks_bullwhip(
+        mon: &MonsterView,
+        (hand, hands): (&str, bool),
+        locale: Locale,
+    ) -> String {
         let who = monnam_cap(mon, locale);
         match locale {
-            Locale::En => format!("{who} flicks a bullwhip towards your {}!", hand(hands)),
+            Locale::En => format!("{who} flicks a bullwhip towards your {hand}!"),
             Locale::Uk => format!("{who} шмагає батогом до вашої {}!", hand_uk(hands)),
         }
     }
@@ -150,13 +154,17 @@ impl Messages {
 
     /// C use_misc (muse.c:2581): "It is welded to your hand."; the mark is
     /// '!' when the curse was not known.
-    pub fn whip_welded(plural: bool, hands: bool, bknown: bool, locale: Locale) -> String {
+    pub fn whip_welded(
+        plural: bool,
+        (hand, hands): (&str, bool),
+        bknown: bool,
+        locale: Locale,
+    ) -> String {
         let mark = if bknown { '.' } else { '!' };
         match locale {
             Locale::En => format!(
-                "{} welded to your {}{mark}",
-                if plural { "They are" } else { "It is" },
-                hand(hands)
+                "{} welded to your {hand}{mark}",
+                if plural { "They are" } else { "It is" }
             ),
             Locale::Uk => format!("Воно прикипіло до вашої {}{mark}", hand_uk(hands)),
         }
@@ -172,10 +180,15 @@ impl Messages {
 
     /// C use_misc (muse.c:2600): "The gnome yanks the long sword from your
     /// hand!"
-    pub fn whip_yanks_from(mon: &MonsterView, weapon: &str, hands: bool, locale: Locale) -> String {
+    pub fn whip_yanks_from(
+        mon: &MonsterView,
+        weapon: &str,
+        (hand, hands): (&str, bool),
+        locale: Locale,
+    ) -> String {
         let who = monnam_cap(mon, locale);
         match locale {
-            Locale::En => format!("{who} yanks {weapon} from your {}!", hand(hands)),
+            Locale::En => format!("{who} yanks {weapon} from your {hand}!"),
             Locale::Uk => format!("{who} висмикує з вашої {}: {weapon}!", hand_uk(hands)),
         }
     }
@@ -259,14 +272,6 @@ impl Messages {
 }
 
 /// C `body_part(HAND)` of the hero, `makeplural` for a two-hander.
-fn hand(hands: bool) -> &'static str {
-    if hands {
-        "hands"
-    } else {
-        "hand"
-    }
-}
-
 fn hand_uk(hands: bool) -> &'static str {
     if hands {
         "рук"

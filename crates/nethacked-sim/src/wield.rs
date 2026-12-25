@@ -145,17 +145,14 @@ impl SimulationWorld {
     // C: wield.c ready_weapon
     fn ready_weapon(&mut self, wep: Option<ItemId>, events: &mut Vec<GameEvent>) -> bool {
         let was_twoweap = self.worn().twoweap();
-        let gloves = self.worn_in(ArmorSlot::Gloves).is_some();
         let Some(wep) = wep else {
+            let how = self.empty_handed();
             if self.uwep().is_some() {
-                say(
-                    events,
-                    &Messages::now_empty_handed(false, gloves, self.locale),
-                );
+                say(events, &Messages::now_empty_handed(false, how, self.locale));
                 self.setuwep(None, events);
                 return true;
             }
-            say(events, Messages::already_empty_handed(gloves, self.locale));
+            say(events, &Messages::already_empty_handed(how, self.locale));
             return false;
         };
         let Some(obj) = self.weapon_obj(wep) else {

@@ -225,10 +225,9 @@ pub(crate) fn conditions(w: &SimulationWorld) -> (Vec<&'static str>, Vec<&'stati
 }
 
 /// C `botl.c bot` `bl_grab`: held, not engulfed, by a sea monster (`S_EEL`,
-/// shown as `;`). The hero in a form that sticks holds, not grabbed: not
-/// modelled (M7).
+/// shown as `;`). A hero in a form that sticks holds, and is not grabbed.
 fn grabbed(w: &SimulationWorld) -> bool {
-    let holder = w.plight.ustuck.filter(|_| !w.plight.uswallow);
+    let holder = (w.plight.ustuck).filter(|_| !w.plight.uswallow && !w.hero_sticks());
     holder
         .and_then(|id| w.arena.actors.get(id))
         .and_then(|m| w.ruleset.monster_for_actor(m))

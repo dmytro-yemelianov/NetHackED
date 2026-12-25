@@ -192,8 +192,8 @@ impl AgentSession {
         }
         let worn = w.worn();
         let (left, right) = (worn.slot(WornMask::W_RINGL), worn.slot(WornMask::W_RINGR));
-        if ring && left.is_none() && right.is_none() {
-            let hand = Some(m3::ring_hand(cmd, w.locale, answers)?);
+        if ring && left.is_none() && right.is_none() && w.form_wears_rings() {
+            let hand = Some(m3::ring_hand(cmd, w, answers)?);
             return Ok(Plan::Act(ActionAst::PutOn { item: index, hand }));
         }
         if ring || cmd == "puton" {
@@ -212,11 +212,10 @@ impl AgentSession {
         let w = self.world();
         let (armor, accessories) = w.count_worn_stuff();
         if armor.is_empty() && accessories.is_empty() {
-            // not modelled: uskin, "The dragon scales are merged with your skin!" (M7)
             return Err(refuse(if accessory {
                 Messages::not_wearing_accessories(w.locale)
             } else {
-                Messages::not_wearing_armor(w.locale)
+                w.nothing_to_take_off()
             }));
         }
         let (only, cmd, q) = match accessory {

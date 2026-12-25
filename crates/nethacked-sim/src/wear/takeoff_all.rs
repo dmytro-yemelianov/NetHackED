@@ -148,8 +148,8 @@ impl SimulationWorld {
             WornMask::W_WEP => {
                 if otmp.is_some_and(|o| !self.cursed(o, events)) {
                     self.set_uwep(None);
-                    let gloves = self.worn.uarmg.is_some();
-                    say(events, Messages::unwielded(was_twoweap, gloves, loc));
+                    let line = Messages::unwielded(was_twoweap, self.empty_handed(), loc);
+                    say(events, &line);
                 }
             }
             WornMask::W_SWAPWEP => {

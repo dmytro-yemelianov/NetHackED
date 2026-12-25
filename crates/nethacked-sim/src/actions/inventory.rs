@@ -2,7 +2,7 @@
 
 use nethacked_arena::ItemId;
 use nethacked_core::energy::NORMAL_SPEED;
-use nethacked_data::mondata::strongmonst;
+use nethacked_data::mondata::{strongmonst, throws_rocks};
 use nethacked_data::{ItemKindId as K, Prop, WornMask};
 
 use super::equipment::resolve_item_def;
@@ -38,11 +38,18 @@ impl SimulationWorld {
 
     /// Owned arena roots include their recursively weighted contents exactly
     /// once. Item weights already include stack quantities. A hundred gold
-    /// pieces of the purse weigh 1.
+    /// pieces of the purse weigh 1, and the boulders of a giant nothing.
     // C: hack.c inv_weight
     pub fn hero_carried_weight(&self) -> u32 {
         let gold = crate::exercise::gold_weight(self.player_gold);
-        nethacked_arena::carried_weight(&self.arena.items, self.player_id).saturating_add(gold)
+        let all = nethacked_arena::carried_weight(&self.arena.items, self.player_id);
+        let all = all.saturating_add(gold);
+        if !self.youmonst_data().is_some_and(throws_rocks) {
+            return all;
+        }
+        let boulder = |id: &ItemId| self.otyp(Some(*id)) == Some(K::BOULDER);
+        let boulders = self.invent().into_iter().filter(boulder);
+        all - boulders.map(|id| self.arena.items[id].weight).sum::<u32>()
     }
 
     /// C `near_capacity`.

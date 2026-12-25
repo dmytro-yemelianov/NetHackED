@@ -107,8 +107,11 @@ impl SimulationWorld {
     /// fails from a cancelled monster or on a hero who resists it.
     // C: mondata.c can_blnd
     fn can_blnd_hero(&self, magr: &ActorRecord, aatyp: AttackType) -> bool {
-        // not modelled: haseyes, the eyeless forms, and a raven sparing a
-        // raven (polymorph, M7)
+        let raven = |p: Option<&MonsterDef>| p.is_some_and(|p| p.id == Some(Pm::RAVEN));
+        let you = self.youmonst_data();
+        if !you.is_none_or(haseyes) || (raven(self.ruleset.monster_for_actor(magr)) && raven(you)) {
+            return false; // no eyes; a raven spares a raven
+        }
         match aatyp {
             AttackType::Explode
             | AttackType::Boom

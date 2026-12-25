@@ -9,7 +9,7 @@ use nethacked_data::props::intrinsic::{I_SPECIAL, TIMEOUT};
 use nethacked_data::symbols::cmap::{S_dnladder, S_dnstair};
 use nethacked_data::{MonsterDef, Prop};
 use nethacked_i18n::monnam::{mon_nam, monnam_cap};
-use nethacked_i18n::{LiquidLine, Messages, MountLine, RiderLine, SelfTouch, Sense};
+use nethacked_i18n::{makeplural, LiquidLine, Messages, MountLine, RiderLine, SelfTouch, Sense};
 use nethacked_types::TrapType;
 
 use crate::end::Killer;
@@ -20,6 +20,7 @@ use crate::mtravel::is_pit;
 use crate::pets::is_room;
 use crate::sight::UTrapType;
 use crate::steed::Dismount;
+use crate::trap::parts::Part;
 use crate::trap::pits::is_hole;
 use crate::world::{say, SimulationWorld};
 
@@ -75,10 +76,10 @@ impl SimulationWorld {
     /// (C's `float_vs_flight` blocks the levitation then). C compares
     /// `utraptype` with the trap type `WEB`, not with `TT_WEB`: a web has the
     /// line of the bear trap.
-    // not modelled: body_part(LEG) of a changed hero (M7)
     // C: trap.c float_up
     fn float_up_held(&mut self, events: &mut Vec<GameEvent>) {
         let (here, locale) = (self.hero_coord(), self.locale);
+        let leg = self.body_part(self.player_id, Part::Leg);
         match self.plight.utraptype {
             UTrapType::Pit => {
                 self.reset_utrap(false, events);
@@ -87,14 +88,17 @@ impl SimulationWorld {
                 self.fill_pit(here, events);
             }
             UTrapType::Lava | UTrapType::InFloor => {
-                say(events, Messages::body_pulls_upward(locale));
+                say(
+                    events,
+                    &Messages::body_pulls_upward(&makeplural(leg), locale),
+                );
             }
             UTrapType::BuriedBall => {
                 let cc = self.buried_ball(here).map_or(here, |(_, cc)| cc);
                 let floor = is_room(self.level.get_tile(cc));
-                say(events, Messages::lighter_but_chained(floor, locale));
+                say(events, &Messages::lighter_but_chained(floor, leg, locale));
             }
-            _ => say(events, Messages::float_up_slightly(locale)),
+            _ => say(events, &Messages::float_up_slightly(leg, locale)),
         }
     }
 

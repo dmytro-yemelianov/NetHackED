@@ -12,6 +12,7 @@ use crate::attributes::Attr;
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
 use crate::helpless::{MultiReason, NoMoveMsg};
+use crate::trap::parts::Part;
 use crate::turn_rest::TurnStage;
 use crate::world::{say, SimulationWorld};
 
@@ -282,17 +283,17 @@ impl SimulationWorld {
     fn choke_dialogue(&mut self, events: &mut Vec<GameEvent>) {
         let i = self.uprop(Prop::Strangled).intrinsic & TIMEOUT;
         if i > 0 && i <= 5 {
-            // not modelled: body_part(NECK) of other forms (M7); hcolor's
-            // hallucinated colour on the display RNG (M8)
+            // not modelled: hcolor's hallucinated colour on the display RNG (M8)
+            let neck = self.body_part(self.player_id, Part::Neck);
             if self.breathless() || self.rn2(50) == 0 {
                 say(
                     events,
-                    &Messages::choke_text(i, true, "neck", "blue", self.locale),
+                    &Messages::choke_text(i, true, neck, "blue", self.locale),
                 );
             } else {
                 say(
                     events,
-                    &Messages::choke_text(i, false, "neck", "blue", self.locale),
+                    &Messages::choke_text(i, false, neck, "blue", self.locale),
                 );
                 self.stop_occupation(events);
             }
@@ -304,7 +305,6 @@ impl SimulationWorld {
     /// saved by life saving loses the amulet.
     // C: timeout.c nh_timeout (STRANGLED)
     fn strangled_timed_out(&mut self, events: &mut Vec<GameEvent>) {
-        // not modelled: u.uburied, "suffocation" (a polymorphed hero who digs herself in, M7)
         // not modelled: done_timeout's I_SPECIAL, read by the final disclosure (M8)
         events.extend(self.end_game(EndHow::Died, Killer::by("strangulation")));
         if self.ending.game.is_some() {

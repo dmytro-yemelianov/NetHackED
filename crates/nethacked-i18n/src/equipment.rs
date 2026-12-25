@@ -326,6 +326,8 @@ mod tip;
 pub(crate) mod wear;
 pub(crate) use wear::wear_word_uk;
 mod wear_effects;
+mod wear_form;
+pub use wear_form::FormRefusal;
 
 pub use kick::{CannotKick, Evasion, KickLine, WoundedLeg};
 pub use loot::{CannotLoot, LootRow};

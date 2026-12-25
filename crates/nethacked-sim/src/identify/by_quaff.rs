@@ -13,6 +13,7 @@ use nethacked_types::{Buc, ItemClass, Tile};
 use crate::attributes::Attr;
 use crate::end::Killer;
 use crate::events::GameEvent;
+use crate::trap::parts::Part;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
 /// What an effect left C's `dopotion` with.
@@ -142,7 +143,8 @@ impl SimulationWorld {
             Some(_) => 3,
         };
         let dmg = self.rnd(sides) as i32;
-        let line = Messages::hit_head_on_ceiling(self.ceiling(here), self.locale);
+        let head = self.body_part(self.player_id, Part::Head);
+        let line = Messages::hit_head_on_ceiling(head, self.ceiling(here), self.locale);
         say(events, &line);
         let dmg = maybe_half_phys(dmg, self.half_physical_damage());
         self.losehp(dmg, Killer::by("colliding with the ceiling"), events);

@@ -204,28 +204,33 @@ impl SimulationWorld {
         !(door && def.x != m_at.x && def.y != m_at.y && !doorless)
     }
 
-    /// C `doorless_door(x, y)`: a broken door or an empty doorway.
+    /// C `doorless_door(x, y)`: a broken door or an empty doorway. The Rogue
+    /// level's doorways count as doors, which nobody enters at a diagonal.
     // C: hack.c doorless_door
     pub(crate) fn doorless_door(&self, at: Coord) -> bool {
         use nethacked_types::DoorState;
-        matches!(
-            self.level.get_tile(at),
-            Tile::Door {
-                state: DoorState::Broken | DoorState::NoDoor,
-                ..
-            }
-        )
+        !self.is_rogue_level()
+            && matches!(
+                self.level.get_tile(at),
+                Tile::Door {
+                    state: DoorState::Broken | DoorState::NoDoor,
+                    ..
+                }
+            )
     }
 
     /// C `cant_squeeze_thru(&youmonst)`, nonzero.
-    // not modelled: can_fog, the hero as fog (M7)
     // C: hack.c cant_squeeze_thru
     pub(crate) fn hero_cant_squeeze_thru(&self, you: &MonsterDef, passes: bool) -> Option<Squeeze> {
         use nethacked_data::mondata::{amorphous, bigmonst, is_whirly, noncorporeal, slithy};
         if passes {
             return None;
         }
-        let soft = amorphous(you) || is_whirly(you) || noncorporeal(you) || slithy(you);
+        let soft = amorphous(you)
+            || is_whirly(you)
+            || noncorporeal(you)
+            || slithy(you)
+            || self.can_fog(self.player_id);
         if bigmonst(you) && !soft {
             return Some(Squeeze::Body);
         }

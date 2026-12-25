@@ -12,6 +12,7 @@ use super::is_undirected_spell;
 use crate::events::GameEvent;
 use crate::helpless::MultiReason;
 use crate::monmove::lined::{M_SEEN_ELEC, M_SEEN_FIRE, M_SEEN_MAGR, M_SEEN_REFL};
+use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -103,7 +104,6 @@ impl SimulationWorld {
         say(events, &Messages::touch_of_death_used(he, self.locale));
         let locale = self.locale;
         let line = |l| Messages::cast_line(l, locale);
-        // not modelled: a polymorphed hero's form, youmonst.data (M7)
         if self
             .youmonst_data()
             .is_some_and(|d| nonliving(d) || is_demon(d))
@@ -355,8 +355,8 @@ impl SimulationWorld {
     // C: mcastu.c mcast_psi_bolt
     fn mcast_psi_bolt(&mut self, mut dmg: i32, events: &mut Vec<GameEvent>) -> i32 {
         dmg = self.mcast_magr_halves(dmg);
-        // not modelled: body_part(HEAD) of a polymorphed hero (M7)
-        say(events, &Messages::psi_bolt(dmg, "head", self.locale));
+        let head = self.body_part(self.player_id, Part::Head);
+        say(events, &Messages::psi_bolt(dmg, head, self.locale));
         dmg
     }
 
@@ -386,8 +386,10 @@ impl SimulationWorld {
         if self.hblinded() {
             return 0; // C impossible(): no reason to cast blindness
         }
-        // not modelled: body_part(EYE) and eyecount of a polymorphed hero (M7)
-        say(events, &Messages::scales_cover("eyes", self.locale));
+        say(
+            events,
+            &Messages::scales_cover(&self.eyes_word().0, self.locale),
+        );
         let xtime = if self.half_spell_damage() { 100 } else { 200 };
         self.make_blinded(xtime, false, events);
         if !self.blind() {

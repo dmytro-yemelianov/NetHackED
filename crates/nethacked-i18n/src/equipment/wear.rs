@@ -1,6 +1,7 @@
 //! Wear batch (M3 S3, S4) texts: wearing and taking off, C do_wear.c
 //! (the commands, their refusals and the on and off lines).
 
+use crate::monster_lines::parts_uk;
 use crate::{Locale, Messages};
 
 /// C's simple garment and body-part words as the Ukrainian line needs them
@@ -165,11 +166,16 @@ impl Messages {
     }
 
     /// C `canwearobj`: "Your %s are too slippery to pull on %s." (Glib).
-    pub fn too_slippery_to_pull_on(gloves: &str, locale: Locale) -> String {
+    pub fn too_slippery_to_pull_on(fingers: &str, gloves: &str, locale: Locale) -> String {
         match locale {
-            Locale::En => format!("Your fingers are too slippery to pull on {gloves}."),
+            Locale::En => format!("Your {fingers} are too slippery to pull on {gloves}."),
             Locale::Uk => format!(
-                "Ваші пальці надто слизькі, щоб натягнути {}.",
+                "Ваші {} надто слизькі, щоб натягнути {}.",
+                if fingers == "fingers" {
+                    "пальці"
+                } else {
+                    parts_uk(fingers)
+                },
                 wear_word_uk(gloves)
             ),
         }

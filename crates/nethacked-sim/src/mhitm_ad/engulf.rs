@@ -13,6 +13,7 @@ use crate::mdeath::sticks;
 use crate::mhitm_ad::MhitmData;
 use crate::mon_types::MAttk;
 use crate::props::effects::dist2;
+use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -244,7 +245,6 @@ impl SimulationWorld {
 
     /// C `mhitm_ad_wrap`'s hero as the target: the attacker swings around
     /// her, then drowns her in its pool or crushes her.
-    // not modelled: Swimming (M7); body_part(LEG) of a polymorphed form (M7)
     // C: part of uhitm.c mhitm_ad_wrap
     fn wrap_mhitu(
         &mut self,
@@ -277,7 +277,7 @@ impl SimulationWorld {
         let view = self.monster_view(magr);
         if held {
             let c = self.arena.actors[magr].coord;
-            if self.is_pool(c) && !self.hero_amphibious() && !self.breathless() {
+            if self.is_pool(c) && !self.safe_in_water() {
                 let tile = self.level.get_tile(c);
                 let moat = *tile != Tile::Pool
                     && !tile.is_waterwall()
@@ -295,9 +295,10 @@ impl SimulationWorld {
         } else {
             mhm.damage = 0;
             // flags.verbose is on
+            let leg = (!coil).then(|| self.body_part(self.player_id, Part::Leg));
             say(
                 events,
-                &Messages::brushes_against_you(&view, coil, self.locale),
+                &Messages::brushes_against_you(&view, leg, self.locale),
             );
         }
     }

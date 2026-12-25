@@ -3,11 +3,12 @@
 
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_data::WornMask;
-use nethacked_i18n::Messages;
+use nethacked_i18n::{makeplural, Messages};
 use nethacked_types::{Coord, DamageType};
 
 use crate::events::GameEvent;
 use crate::mdeath::KilledHow;
+use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -142,18 +143,20 @@ impl SimulationWorld {
     ) {
         let seen = self.canseemon(&self.arena.actors[magr]);
         let view = self.monster_view(magr);
-        // not modelled: the feet and arms of other forms than the humanoid
-        // (mbodypart, M7); a levitating thrower (msg future-proofing only)
+        // C `mlevitating` is always FALSE ("msg future-proofing only")
         let line = match (seen, hits) {
             (true, false) => {
                 let returns = self.tobjnam_observe(otmp, Some("return"));
                 let g = self.mon_gender(magr);
-                Messages::returns_landing(&returns, &view, g, self.locale)
+                let feet = makeplural(self.body_part(magr, Part::Foot));
+                Messages::returns_landing(&returns, &view, (g, &feet), self.locale)
             }
             (true, true) => {
                 let flies = self.tobjnam_observe(otmp, Some("fly"));
                 let g = self.mon_gender(magr);
-                Messages::flies_back_hitting(&flies, &view, g, self.locale)
+                // C names the arm of the hero here
+                let arm = self.body_part(self.player_id, Part::Arm);
+                Messages::flies_back_hitting(&flies, &view, (g, arm), self.locale)
             }
             (false, _) if self.deaf() => return,
             (false, false) => Messages::hear_land_near(self.hearing(), &view, self.locale),

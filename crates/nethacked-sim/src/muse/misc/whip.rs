@@ -37,7 +37,6 @@ impl SimulationWorld {
     /// says where it goes: nowhere, under `mon`, under the hero or into
     /// `mon`'s pack.
     // C: muse.c use_misc
-    // not modelled: body_part(HAND) of a polymorphed hero (M7)
     pub(super) fn misc_bullwhip(
         &mut self,
         mon: ActorId,
@@ -61,7 +60,8 @@ impl SimulationWorld {
             return 0;
         };
         let the_weapon = self.the_xname(obj);
-        let hands = self.bimanual(Some(obj));
+        let (hand, hands) = self.hand_on(obj);
+        let hands = (hand.as_str(), hands);
         let view = self.monster_view(mon);
         if vismon {
             say(
@@ -105,7 +105,7 @@ impl SimulationWorld {
         mon: ActorId,
         obj: ItemId,
         where_to: u32,
-        (the_weapon, hands): (&str, bool),
+        (the_weapon, hands): (&str, (&str, bool)),
         events: &mut Vec<GameEvent>,
     ) {
         let view = self.monster_view(mon);

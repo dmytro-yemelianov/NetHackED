@@ -203,11 +203,10 @@ impl Messages {
         }
     }
 
-    /// C `lift_object` (pickup.c:1714), for a boulder in Sokoban, with a
-    /// humanoid's `body_part(HAND)`.
-    pub fn cannot_get_hands_around(what: &str, locale: Locale) -> String {
+    /// C `lift_object`, for a boulder in Sokoban, with `body_part(HAND)`.
+    pub fn cannot_get_hands_around(hand: &str, what: &str, locale: Locale) -> String {
         match locale {
-            Locale::En => format!("You cannot get your hand around this {what}."),
+            Locale::En => format!("You cannot get your {hand} around this {what}."),
             Locale::Uk => format!("Ви не можете обхопити це рукою: {what}."),
         }
     }

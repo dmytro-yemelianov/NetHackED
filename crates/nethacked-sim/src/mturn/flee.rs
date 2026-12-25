@@ -2,9 +2,10 @@
 //! `release_hero`, mon.c `unstuck`, `set_ustuck`).
 #![allow(clippy::ptr_arg)] // C's `events` vector, kept where nothing is said yet
 
-use nethacked_arena::{ActorId, MApType};
+use nethacked_arena::{ActorId, ItemId, MApType};
 use nethacked_data::mondata::perceives;
 use nethacked_data::MonsterSpeciesId as M;
+use nethacked_i18n::monnam::MonsterView;
 use nethacked_i18n::Messages;
 use nethacked_types::{AttackType, DamageType};
 
@@ -30,8 +31,6 @@ impl SimulationWorld {
     /// longer; times add up to 127 and a flight without end is not shortened.
     /// "turns to flee" only for one that was not fleeing, is seen and has no
     /// disguise.
-    // not modelled: a gremlin and the light of Sunsword or gold dragon scales
-    // (flees_light, M7)
     // C: monmove.c monflee
     pub fn monflee(
         &mut self,
@@ -61,6 +60,8 @@ impl SimulationWorld {
                 let view = self.monster_view(mon);
                 let line = if immobile {
                     Messages::mon_flinches(&view, self.locale)
+                } else if let Some(source) = self.flees_light(mon) {
+                    self.fear_of_light_line(&view, source)
                 } else {
                     Messages::mon_turns_to_flee(&view, self.locale)
                 };
@@ -79,6 +80,38 @@ impl SimulationWorld {
         }
         // ignore recently-stepped spaces when made to flee
         self.mon_track_clear(mon);
+    }
+
+    /// C `flees_light(mon)`: a gremlin that sees the light of the hero's
+    /// Sunsword or gold dragon scales; the item whose light it is.
+    // C: monmove.c flees_light
+    fn flees_light(&self, mon: ActorId) -> Option<ItemId> {
+        let gremlin = self.mdat(mon).is_some_and(|d| d.id == Some(M::GREMLIN));
+        let m = &self.arena.actors[mon];
+        if !gremlin || !m.mon.mcansee || !self.couldsee(m.coord) {
+            return None;
+        }
+        let shines = |id: &ItemId| self.arena.items[*id].obj.lamplit && self.artifact_light(*id);
+        let mut worn = [self.worn.uwep, self.worn.uarm].into_iter().flatten();
+        worn.find(shines)
+    }
+
+    /// `monflee`'s line of a gremlin that flees the light of `source`.
+    // not modelled: SetVoice (M8)
+    // C: monmove.c monflee
+    fn fear_of_light_line(&mut self, view: &MonsterView, source: ItemId) -> String {
+        if self.unaware() {
+            // tell the player even if the hero is unconscious
+            return Messages::mon_flees_light(view, None, self.locale);
+        }
+        if self.rn2(10) == 0 && !self.deaf() {
+            return Messages::bright_light(self.locale);
+        }
+        let light = match self.worn.uwep == Some(source) {
+            true => self.bare_artifactname_observe(source),
+            false => self.yname_observe(source),
+        };
+        Messages::mon_flees_light(view, Some(&light), self.locale)
     }
 
     /// The time of a flight: none (`fleetime` 0) keeps an untimed scare, else
@@ -111,10 +144,9 @@ impl SimulationWorld {
     /// `mon` takes her to be, is in a bolt's reach and next to it, and whether
     /// her square scares it. `rn2(5)` comes always and first; a scared one
     /// flees `rnd(10)` turns, `rnd(100)` in one case of seven.
-    // not modelled: flees_light (M7)
     // C: monmove.c distfleeck
     pub fn distfleeck(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) -> Reach {
-        let _bravegremlin = self.rn2(5) == 0;
+        let bravegremlin = self.rn2(5) == 0;
         let m = &self.arena.actors[mon];
         let mux = self.mux(mon);
         let inrange = dist2(m.coord, mux) <= i64::from(BOLT_LIM * BOLT_LIM);
@@ -127,6 +159,7 @@ impl SimulationWorld {
         let at = self.arena.actors[mon].coord;
         let scared = nearby
             && (sawscary
+                || (!bravegremlin && self.flees_light(mon).is_some())
                 || (!self.arena.actors[mon].is_peaceful && self.in_your_sanctuary(Some(mon), at)));
         if scared {
             let long = self.rn2(7) == 0;

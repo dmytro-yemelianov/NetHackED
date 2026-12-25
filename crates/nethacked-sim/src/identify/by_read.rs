@@ -13,6 +13,7 @@ use crate::attributes::Attr;
 use crate::events::GameEvent;
 use crate::question::{PositionPurpose, TeleportAfter};
 use crate::sight::UTrapType;
+use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
@@ -165,7 +166,8 @@ impl SimulationWorld {
         }
         if self.plight.utrap != 0 && self.plight.utraptype == UTrapType::BuriedBall {
             self.buried_ball_to_freedom(events);
-            say(events, Messages::clasp_vanishes(self.locale));
+            let leg = self.body_part(self.player_id, Part::Leg);
+            say(events, &Messages::clasp_vanishes(leg, self.locale));
         }
     }
 

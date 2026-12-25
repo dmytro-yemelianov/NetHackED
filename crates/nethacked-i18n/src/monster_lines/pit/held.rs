@@ -173,12 +173,12 @@ impl Messages {
 
     /// C `climb_pit` (trap.c:4201, 4204): a boulder is in the pit; the leg
     /// gets `stuck`, and comes free.
-    pub fn leg_in_a_crevice(stuck: bool, locale: Locale) -> &'static str {
+    pub fn leg_in_a_crevice(stuck: bool, leg: &str, locale: Locale) -> String {
         match (locale, stuck) {
-            (Locale::En, true) => "Your leg gets stuck in a crevice.",
-            (Locale::En, false) => "You free your leg.",
-            (Locale::Uk, true) => "Ваша нога застрягає в розколині.",
-            (Locale::Uk, false) => "Ви вивільняєте ногу.",
+            (Locale::En, true) => format!("Your {leg} gets stuck in a crevice."),
+            (Locale::En, false) => format!("You free your {leg}."),
+            (Locale::Uk, true) => "Ваша нога застрягає в розколині.".into(),
+            (Locale::Uk, false) => "Ви вивільняєте ногу.".into(),
         }
     }
 
@@ -248,29 +248,34 @@ impl Messages {
     }
 
     /// C `float_up` (trap.c:3949): lava holds her legs.
-    pub fn body_pulls_upward(locale: Locale) -> &'static str {
+    pub fn body_pulls_upward(legs: &str, locale: Locale) -> String {
         match locale {
-            Locale::En => "Your body pulls upward, but your legs are still stuck.",
-            Locale::Uk => "Ваше тіло тягне вгору, але ноги все ще застрягли.",
+            Locale::En => format!("Your body pulls upward, but your {legs} are still stuck."),
+            Locale::Uk => "Ваше тіло тягне вгору, але ноги все ще застрягли.".into(),
         }
     }
 
     /// C `float_up` (trap.c:3963): the buried ball holds her, under a `floor`
     /// or the ground.
-    pub fn lighter_but_chained(floor: bool, locale: Locale) -> &'static str {
-        match (locale, floor) {
-            (Locale::En, true) => "You feel lighter, but your leg is still chained to the floor.",
-            (Locale::En, false) => "You feel lighter, but your leg is still chained to the ground.",
+    pub fn lighter_but_chained(floor: bool, leg: &str, locale: Locale) -> String {
+        let line = match (locale, floor) {
+            (Locale::En, _) => {
+                let floor = if floor { "floor" } else { "ground" };
+                return format!(
+                    "You feel lighter, but your {leg} is still chained to the {floor}."
+                );
+            }
             (Locale::Uk, true) => "Ви почуваєтеся легше, але нога все ще прикута до підлоги.",
             (Locale::Uk, false) => "Ви почуваєтеся легше, але нога все ще прикута до землі.",
-        }
+        };
+        line.into()
     }
 
     /// C `float_up` (trap.c:3970).
-    pub fn float_up_slightly(locale: Locale) -> &'static str {
+    pub fn float_up_slightly(leg: &str, locale: Locale) -> String {
         match locale {
-            Locale::En => "You float up slightly, but your leg is still stuck.",
-            Locale::Uk => "Ви трохи злітаєте, але нога все ще застрягла.",
+            Locale::En => format!("You float up slightly, but your {leg} is still stuck."),
+            Locale::Uk => "Ви трохи злітаєте, але нога все ще застрягла.".into(),
         }
     }
 }

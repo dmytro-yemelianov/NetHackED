@@ -178,18 +178,20 @@ impl Messages {
 
     /// C `cursed_book` (spell.c): the book `explodes`; `unharmed` by
     /// Antimagic.
-    // not modelled: the face of another form (M7)
-    pub fn book_radiates(unharmed: bool, locale: Locale) -> &'static str {
-        match (locale, unharmed) {
+    pub fn book_radiates(unharmed: bool, face: &str, locale: Locale) -> String {
+        let line = match (locale, unharmed) {
             (Locale::En, true) => "The book radiates explosive energy, but you are unharmed!",
             (Locale::En, false) => {
-                "As you read the book, it radiates explosive energy in your face!"
+                return format!(
+                    "As you read the book, it radiates explosive energy in your {face}!"
+                );
             }
             (Locale::Uk, true) => "Книга випромінює вибухову енергію, але вам це не шкодить!",
             (Locale::Uk, false) => {
                 "Поки ви читаєте книгу, вона випромінює вибухову енергію вам в обличчя!"
             }
-        }
+        };
+        line.into()
     }
 
     /// C `study_book` (spell.c) of a spell still fresh in memory.

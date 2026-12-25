@@ -47,7 +47,6 @@ pub enum CastLine {
     MomentarilyDizzy,
     MonstersAware,
     NeedHelp,
-    EyesTwitch,
 }
 
 /// What a caster of insects is seen to do (mcastu.c:705-720).
@@ -466,10 +465,6 @@ fn cast_pair_more(line: CastLine) -> (&'static str, &'static str) {
         NeedHelp => (
             "You feel as if you need some help.",
             "Вам здається, ніби вам потрібна допомога.",
-        ),
-        EyesTwitch => (
-            "Your eyes momentarily twitch.",
-            "Ваші очі на мить сіпаються.",
         ),
         _ => unreachable!("cast_pair has {line:?}"),
     }

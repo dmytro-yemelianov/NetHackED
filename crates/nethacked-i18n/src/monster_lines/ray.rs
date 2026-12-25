@@ -143,10 +143,10 @@ impl Messages {
     }
 
     /// C `dobuzz` (zap.c:4986): a blind hero feels the lightning go by.
-    pub fn arm_tingles(locale: Locale) -> &'static str {
+    pub fn arm_tingles(arm: &str, locale: Locale) -> String {
         match locale {
-            Locale::En => "Your arm tingles.",
-            Locale::Uk => "Ваша рука поколює.",
+            Locale::En => format!("Your {arm} tingles."),
+            Locale::Uk => "Ваша рука поколює.".into(),
         }
     }
 
@@ -184,22 +184,18 @@ impl Messages {
     }
 
     /// C `dobuzz` (zap.c:4891-4897): a Rider shrugs off disintegration.
-    pub fn rider_reintegrates(mon: &str, eyes: bool, locale: Locale) -> [String; 3] {
+    pub fn rider_reintegrates(mon: &str, eyes: &str, one: bool, locale: Locale) -> [String; 3] {
         match locale {
             Locale::En => [
                 format!("{mon} disintegrates."),
-                format!(
-                    "{} body reintegrates before your {}!",
-                    s_suffix(mon),
-                    if eyes { "eyes" } else { "eye" }
-                ),
+                format!("{} body reintegrates before your {eyes}!", s_suffix(mon)),
                 format!("{mon} resurrects!"),
             ],
             Locale::Uk => [
                 format!("{mon} розпадається."),
                 format!(
                     "Тіло {mon} збирається знову на {} очах!",
-                    if eyes { "ваших" } else { "вашому" }
+                    if one { "вашому" } else { "ваших" }
                 ),
                 format!("{mon} воскресає!"),
             ],

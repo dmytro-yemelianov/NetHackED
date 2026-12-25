@@ -17,6 +17,7 @@ use crate::mtrap::mintrapflags;
 use crate::mtravel::is_pit;
 use crate::occupation::Occupation;
 use crate::shk::SHOP_DOOR_COST;
+use crate::trap::parts::Part;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
 /// What a finished dig did: its line, and the damage to a shop.
@@ -226,10 +227,10 @@ impl SimulationWorld {
             } else if self.worn_in(ArmorSlot::Boots).is_some() {
                 dmg = (dmg + 1) / 2;
             }
-            // not modelled: body_part of a polymorphed hero's foot (M7)
-            say(events, Messages::hit_your_foot(self.locale));
+            let foot = self.body_part(self.player_id, Part::Foot);
+            say(events, &Messages::hit_your_foot(foot, self.locale));
             let his = self.uhis();
-            let killer = Killer::by(format!("chopping off {his} own foot"));
+            let killer = Killer::by(format!("chopping off {his} own {foot}"));
             let dmg = maybe_half_phys(dmg, self.half_physical_damage());
             self.losehp(dmg, killer, events);
         } else {

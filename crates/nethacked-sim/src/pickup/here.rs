@@ -4,6 +4,7 @@
 //! hero only looks (F108).
 
 use nethacked_core::engraving::EngravingMedium;
+use nethacked_data::mondata::notake;
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, Tile};
 
@@ -35,8 +36,23 @@ impl SimulationWorld {
             self.read_engr_at(here, events);
             return Vec::new();
         }
-        // not modelled: notake, a form that cannot pick up (M7)
-        self.check_here(false, events)
+        let lines = self.check_here(false, events);
+        if self.youmonst_data().is_some_and(notake) {
+            say(events, Messages::incapable_of_picking_up(self.locale));
+        }
+        lines
+    }
+
+    /// C `pickup(-count)` of a form that cannot pick up (`notake`): she only
+    /// looks at what lies here. Whether she did.
+    // C: pickup.c pickup
+    pub(super) fn only_looks(&mut self, events: &mut Vec<GameEvent>) -> bool {
+        let looks = self.youmonst_data().is_some_and(notake);
+        if looks {
+            self.pickup_encumbrance = 0;
+            self.check_here(false, events);
+        }
+        looks
     }
 
     /// C `check_here(picked_some)`: a look at the objects here, or at the

@@ -220,7 +220,7 @@ impl SimulationWorld {
                 return Some(SurfaceBy::Flying);
             }
             Messages::plummet_to_death(loc).map(|line| say(events, line));
-            let uhis = if self.hero_female() { "her" } else { "his" };
+            let uhis = self.uhis();
             Killer::bare(format!(
                 "teleported out of the dungeon and fell to {uhis} death"
             ))

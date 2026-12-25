@@ -243,7 +243,6 @@ impl SimulationWorld {
     /// when its door is intact, or when the shopkeeper blocks the doorless
     /// one (`block_door` into his shop, `block_entry` out of it). Between the
     /// two, the squeeze between rocks or a worm's segments ([`Self::squeeze_blocked`]).
-    // not modelled: Passes_walls, the Rogue level's doors (M7)
     // C: hack.c test_move
     pub(crate) fn hero_door_blocked(
         &mut self,
@@ -254,9 +253,8 @@ impl SimulationWorld {
         if from.x == to.x || from.y == to.y {
             return false;
         }
-        let door = |t: &Tile| matches!(t, Tile::Door { .. });
-        let into = self.level.get_tile(to).clone();
-        if door(&into) && (into.has_intact_door() || self.block_door(to, events)) {
+        let into = matches!(self.level.get_tile(to), Tile::Door { .. }) && !self.passes_walls();
+        if into && (!self.doorless_door(to) || self.block_door(to, events)) {
             if self.blind() {
                 self.feel_location(to, events);
             }
@@ -278,8 +276,8 @@ impl SimulationWorld {
         if self.squeeze_blocked(from, to, events) {
             return true;
         }
-        let out = self.level.get_tile(from).clone();
-        matches!(out, Tile::Door { .. }) && (out.has_intact_door() || self.block_entry(to, events))
+        let out = matches!(self.level.get_tile(from), Tile::Door { .. }) && !self.passes_walls();
+        out && (!self.doorless_door(from) || self.block_entry(to, events))
     }
 
     /// C `test_move`'s diagonal step between two squares of rock, at `<ux, y>`

@@ -7,7 +7,7 @@ use nethacked_data::props::intrinsic::TIMEOUT;
 use nethacked_data::symbols::cmap::{S_cloud, S_digbeam, S_grave, S_poisoncloud};
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop};
 use nethacked_dungeon::region::{NhRect, NhRegion, REG_NOT_HEROS};
-use nethacked_i18n::Messages;
+use nethacked_i18n::{makeplural, Messages};
 use nethacked_types::{Coord, DamageType};
 
 use super::shape::*;
@@ -21,6 +21,7 @@ use crate::props::accessible_at;
 use crate::props::effects::dist2;
 use crate::splev::selection::Selection;
 use crate::throw::isok;
+use crate::trap::parts::Part;
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
 /// C's `callbacks[]`: the only two deeds a region has.
@@ -94,7 +95,6 @@ impl SimulationWorld {
 
     /// The hero in a cloud: it stings, and burns the lungs of one who does
     /// not resist poison. False: she is not the monster that died.
-    // not modelled: body_part(EYE), body_part(LUNG) of other forms (M7)
     // C: region.c inside_gas_cloud
     fn hero_inside_gas_cloud(&mut self, region: usize, events: &mut Vec<GameEvent>) -> bool {
         let fog = self.youmonst_data().and_then(|d| d.id) == Some(M::FOG_CLOUD);
@@ -104,7 +104,8 @@ impl SimulationWorld {
         }
         let (here, loc) = (self.hero_coord(), self.locale);
         if !self.blind() {
-            say(events, Messages::eyes_sting(false, loc));
+            let eyes = makeplural(self.body_part(self.player_id, Part::Eye));
+            say(events, &Messages::eyes_sting(&eyes, false, loc));
             self.make_blinded(1, false, events);
         }
         if self.poison_resistance() {
@@ -113,7 +114,8 @@ impl SimulationWorld {
             self.monstseesu(M_SEEN_POISON);
             return false;
         }
-        say(events, Messages::burning_your_lungs(loc));
+        let lungs = makeplural(self.body_part(self.player_id, Part::Lung));
+        say(events, &Messages::burning_your_lungs(&lungs, loc));
         say(events, Messages::cough_and_spit_blood(loc));
         self.wake_nearto(here, 2, events);
         let dam = self.rnd(dam as u32) as i32 + 5;

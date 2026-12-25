@@ -3,7 +3,7 @@
 //! two-weapon combat.
 
 use nethacked_arena::ItemId;
-use nethacked_core::{ac::ArmorSlot, energy::NORMAL_SPEED};
+use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_i18n::Messages;
 use nethacked_types::{ItemClass, SlotId};
 
@@ -190,11 +190,8 @@ impl SimulationWorld {
         };
         say(events, &line);
         if was_uwep {
-            let gloves = self.worn_in(ArmorSlot::Gloves).is_some();
-            say(
-                events,
-                &Messages::now_empty_handed(true, gloves, self.locale),
-            );
+            let how = self.empty_handed();
+            say(events, &Messages::now_empty_handed(true, how, self.locale));
             true
         } else if was_twoweap && !self.worn().twoweap() {
             say(events, Messages::no_longer_twoweap(false, self.locale));

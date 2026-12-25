@@ -3,6 +3,7 @@
 
 use nethacked_core::energy::hero_movement_gain;
 use nethacked_core::inventory::EncumbranceTier;
+use nethacked_data::mondata::{carnivorous, herbivorous, metallivorous};
 use nethacked_data::props::intrinsic::FROMFORM;
 use nethacked_data::{Prop, WornMask};
 
@@ -268,8 +269,8 @@ impl SimulationWorld {
     /// for Regeneration not from a form or an artifact and one when
     /// Stressed or worse; even, one for Hunger and one for Conflict not
     /// from an artifact, then the accessory's own point
-    /// ([`Self::accessory_hunger`]). Then `newuhs`. Forms that do not eat
-    /// are not modelled (polymorph, M7).
+    /// ([`Self::accessory_hunger`]). Then `newuhs`. A form that does not eat
+    /// has no food of its own to burn.
     // C: eat.c gethungry
     pub(crate) fn gethungry(&mut self, events: &mut Vec<GameEvent>) {
         if self.gods.uinvulnerable || self.moveloop.debug_hunger {
@@ -277,8 +278,9 @@ impl SimulationWorld {
         }
         let mut uhunger = self.player_nutrition;
         // C: asleep or fainted, a point only one turn in ten.
-        // not modelled: carnivorous/herbivorous/metallivorous forms (M7)
-        if (!self.unaware() || self.rn2(10) == 0) && !self.slow_digestion() {
+        let burns = !self.unaware() || self.rn2(10) == 0;
+        let eats = |d| carnivorous(d) || herbivorous(d) || metallivorous(d);
+        if burns && self.youmonst_data().is_none_or(eats) && !self.slow_digestion() {
             uhunger -= 1;
         }
         let accessorytime = self.rn2(20);

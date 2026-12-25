@@ -2,6 +2,7 @@
 //! name; `\` and `` ` `` (`o_init.c dodiscovered`, `doclassdisco`), the lists
 //! of what she has discovered. None of them takes time.
 
+use nethacked_data::mondata::hides_under;
 use nethacked_i18n::{Messages, NameWhat};
 use nethacked_sim::{ActionAst, DiscoClass, DiscoLine, SimulationWorld};
 use nethacked_types::Coord;
@@ -15,6 +16,7 @@ use crate::filters;
 use crate::getobj::{carried_ids, Answers};
 use crate::look::ask_position;
 use crate::menus::{auto_line, heading, line, window, MenuAsk, Row};
+use crate::screen::hero_form;
 use crate::session::AgentSession;
 
 impl AgentSession {
@@ -108,8 +110,9 @@ impl AgentSession {
 
     // C: do_name.c namefloorobj
     fn call_on_floor(&mut self, answers: &mut Answers) -> Arm {
-        // not modelled: "over you", for a hero who hides under it (M7)
-        let text = Messages::move_cursor_to_object(self.world().locale);
+        let w = self.world();
+        let over = w.plight.uundetected && hero_form(w).is_some_and(hides_under);
+        let text = Messages::move_cursor_to_object(over, w.locale);
         let at: Coord = ask_position("call", text, answers)?;
         let question = self.world_mut().namefloorobj_prompt(Some(at));
         let at = Some(at);

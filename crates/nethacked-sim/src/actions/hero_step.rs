@@ -3,14 +3,15 @@
 
 use nethacked_arena::{ActorId, ItemId, MApType};
 use nethacked_i18n::LiquidLine;
-use nethacked_types::Coord;
+use nethacked_types::{Coord, TrapType};
 
 use crate::ball::Dragged;
 use crate::events::GameEvent;
 use crate::mtrap::mintrapflags::NO_TRAP_FLAGS;
 use crate::mtravel::is_pit;
 use crate::object_timers::ObjectTimerKind;
-use crate::world::{say, SimulationWorld};
+
+use crate::world::{say, SimulationWorld, SpotGuard};
 use nethacked_data::props::intrinsic::{I_SPECIAL, TIMEOUT};
 use nethacked_data::Prop;
 
@@ -107,9 +108,7 @@ impl SimulationWorld {
         self.spoteffects_from(self.plight.u0(), pick, events);
     }
 
-    // not modelled: `inspoteffects`, which a hero who
-    // turns human again on the way needs (M7);
-    // `iflags.terrain_typ`, which classify_terrain of the option
+    // not modelled: `iflags.terrain_typ`, which classify_terrain of the option
     // `terrainstatus`, off by default, keeps (M8)
     // C: hack.c spoteffects
     pub(crate) fn spoteffects_from(
@@ -131,9 +130,40 @@ impl SimulationWorld {
         trapflag: u32,
         events: &mut Vec<GameEvent>,
     ) {
-        if self.move_ctx.in_lava_effects {
+        let to = self.hero_coord();
+        let terrain = std::mem::discriminant(self.level.get_tile(to));
+        let outer = self.move_ctx.spot;
+        // she who turns human again on the way is not affected all over again,
+        // but for a terrain or a trap that changed
+        let again = outer.is_some_and(|spot| {
+            let trap = self.level.traps.get(&to).map(|t| t.trap_type);
+            let same_trap = spot.trap.is_none() || trap.is_none() || spot.trap == trap;
+            spot.at == to && spot.terrain == terrain && same_trap
+        });
+        if again || self.move_ctx.in_lava_effects {
             return;
         }
+        self.move_ctx.spot = Some(SpotGuard {
+            at: to,
+            terrain,
+            trap: outer.and_then(|spot| spot.trap),
+        });
+        self.spot_affects(from, pick, trapflag, events);
+        // C clears its statics when the outermost call ends
+        if outer.is_none() {
+            self.move_ctx.spot = None;
+        }
+    }
+
+    /// `spoteffects` past its guard against itself.
+    // C: hack.c spoteffects
+    fn spot_affects(
+        &mut self,
+        from: Coord,
+        pick: bool,
+        trapflag: u32,
+        events: &mut Vec<GameEvent>,
+    ) {
         let to = self.hero_coord();
         let typ = |w: &Self, c| std::mem::discriminant(w.level.get_tile(c));
         // moving onto different terrain might cause Lev or Fly to toggle
@@ -156,6 +186,14 @@ impl SimulationWorld {
         }
         self.warns_of_thin_ice(events);
         self.monster_at_hero_spot(events);
+    }
+
+    /// C's static `spottraptyp`.
+    // C: hack.c spoteffects
+    fn set_spottrap(&mut self, trap: Option<TrapType>) {
+        if let Some(spot) = &mut self.move_ctx.spot {
+            spot.trap = trap;
+        }
     }
 
     /// `spoteffects`' trap and autopickup.
@@ -181,8 +219,13 @@ impl SimulationWorld {
         if pick && !pit {
             let _ = self.autopickup(events);
         }
-        if trap.is_some() {
+        // a fire trap that melts the ice leads here again: the same trap does
+        // not spring twice, one it turned into does
+        let springing = self.move_ctx.spot.and_then(|spot| spot.trap);
+        if trap.is_some() && springing != trap {
+            self.set_spottrap(trap);
             self.dotrap(to, trapflag, events);
+            self.set_spottrap(None);
         }
         if pick && pit {
             let _ = self.autopickup(events);

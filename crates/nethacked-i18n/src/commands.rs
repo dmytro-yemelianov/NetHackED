@@ -139,6 +139,14 @@ fn command_help_uk_m4(name: &str) -> Option<&'static str> {
     })
 }
 
+/// C `humanoid(gy.youmonst.data) ? "ring-" : ""`.
+pub(crate) fn ring_prefix(ring: bool) -> &'static str {
+    match ring {
+        true => "ring-",
+        false => "",
+    }
+}
+
 impl Messages {
     /// The C `extcmdlist[]` description of command `name` in the locale;
     /// `en` is C's text. A command with no translation keeps C's text.
@@ -167,12 +175,14 @@ impl Messages {
         }
     }
 
-    /// C `do_wear.c accessory_or_armor_on` (do_wear.c:2270): the ring-hand
-    /// question of a humanoid hero ("ring-" and `body_part(FINGER)`).
-    pub fn which_ring_finger(locale: Locale) -> &'static str {
+    /// C `accessory_or_armor_on`: "Which %s%s, Right or Left?", "ring-" of a
+    /// humanoid and `body_part(FINGER)`.
+    // C: do_wear.c accessory_or_armor_on
+    pub fn which_ring_finger(ring: bool, finger: &str, locale: Locale) -> String {
         match locale {
-            Locale::En => "Which ring-finger, Right or Left?",
-            Locale::Uk => "На який палець надіти каблучку, правий (r) чи лівий (l)?",
+            Locale::En => format!("Which {}{finger}, Right or Left?", ring_prefix(ring)),
+            Locale::Uk if ring => "На який палець надіти каблучку, правий (r) чи лівий (l)?".into(),
+            Locale::Uk => "З якого боку надіти каблучку, праворуч (r) чи ліворуч (l)?".into(),
         }
     }
 
@@ -221,17 +231,6 @@ impl Messages {
         match locale {
             Locale::En => "You already have no ammunition readied!",
             Locale::Uk => "У вас і так не підготовлено жодних боєприпасів!",
-        }
-    }
-
-    /// C `wield.c ready_weapon(NULL)` with nothing wielded: You("are already
-    /// %s.", empty_handed()); `gloves` is C `uarmg`.
-    pub fn already_empty_handed(gloves: bool, locale: Locale) -> &'static str {
-        match (locale, gloves) {
-            (Locale::En, true) => "You are already empty handed.",
-            (Locale::En, false) => "You are already bare handed.",
-            (Locale::Uk, true) => "Ваші руки в рукавицях і так порожні.",
-            (Locale::Uk, false) => "Ваші руки і так порожні.",
         }
     }
 

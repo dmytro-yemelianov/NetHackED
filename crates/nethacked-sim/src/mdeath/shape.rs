@@ -42,6 +42,13 @@ struct Before {
 }
 
 impl SimulationWorld {
+    /// Whether the hero's form holds what it touches: whoever is stuck to her
+    /// is held, and does not hold her.
+    // C: botl.c bot_via_windowport; mondata.c sticks
+    pub fn hero_sticks(&self) -> bool {
+        self.youmonst_data().is_some_and(sticks)
+    }
+
     /// C `newcham(mon, mdat, ncflags)`: `mon` changes shape, to `to` or at
     /// random (20 tries); its sex may change, its points keep their share,
     /// then light, invisibility, hiding, the armor that bursts, falls off

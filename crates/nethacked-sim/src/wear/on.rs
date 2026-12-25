@@ -3,9 +3,10 @@
 
 use nethacked_arena::ItemId;
 use nethacked_core::ac::ArmorSlot;
+use nethacked_data::mondata::has_head;
 use nethacked_data::{ItemKindId as K, WornMask};
 use nethacked_i18n::grammar::makeplural;
-use nethacked_i18n::{an, Messages};
+use nethacked_i18n::{an, FormRefusal, Messages};
 use nethacked_types::{ItemClass, RingHand};
 
 use super::Ecmd;
@@ -33,7 +34,11 @@ impl SimulationWorld {
         hand: Option<RingHand>,
         events: &mut Vec<GameEvent>,
     ) -> Ecmd {
-        // not modelled: verysmall or nohands forms, "Don't even bother." (M7)
+        if self.form_wears_no_armor() {
+            let line = Messages::form_refusal(FormRefusal::DontBother, self.locale);
+            say(events, &line);
+            return Ecmd::Ok;
+        }
         let w = &self.worn;
         let all = [
             w.uarm, w.uarmu, w.uarmc, w.uarmh, w.uarms, w.uarmg, w.uarmf, w.uleft, w.uright,
@@ -200,10 +205,16 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> Result<WornMask, Ecmd> {
         let loc = self.locale;
-        // not modelled: nolimbs forms, "You cannot make the ring stick to your body." (M7)
+        if !self.form_wears_rings() {
+            let line = Messages::form_refusal(FormRefusal::RingWontStick, loc);
+            say(events, &line);
+            return Err(Ecmd::Ok);
+        }
         let (left, right) = (self.worn.uleft, self.worn.uright);
         if left.is_some() && right.is_some() {
-            say(events, Messages::no_more_ring_fingers(loc));
+            let (ring, finger) = self.ring_finger();
+            let line = Messages::no_more_ring_fingers(ring, &makeplural(finger), loc);
+            say(events, &line);
             return Err(Ecmd::Ok);
         }
         let mask = match (left, right, hand) {
@@ -237,8 +248,11 @@ impl SimulationWorld {
         let res = uwep.is_some_and(|w| !self.bknown(w));
         if (weapon_hand || self.bimanual(uwep)) && self.welded_learn(uwep) {
             // uses a move iff we learned weapon is cursed
-            let hands = self.bimanual(uwep);
-            say(events, Messages::cannot_free_weapon_hand(hands, loc));
+            let hand = match self.bimanual(uwep) {
+                true => self.hands_word(),
+                false => self.body_part(self.player_id, Part::Hand).into(),
+            };
+            say(events, &Messages::cannot_free_weapon_hand(&hand, loc));
             return Err(if res { Ecmd::Time } else { Ecmd::Ok });
         }
         Ok(mask)
@@ -250,13 +264,21 @@ impl SimulationWorld {
         obj: ItemId,
         events: &mut Vec<GameEvent>,
     ) -> Result<WornMask, Ecmd> {
-        // not modelled: forms without a head, "You have no head to wear %s on." (M7)
+        if self.youmonst_data().is_some_and(|d| !has_head(d)) {
+            let what = self.ansimpleoname(obj);
+            let line = Messages::form_refusal(FormRefusal::NoHead(&what), self.locale);
+            say(events, &line);
+            return Err(Ecmd::Ok);
+        }
         let Some(cur) = self.worn.ublindf else {
             return Ok(WornMask::W_TOOL);
         };
         let new = self.otyp(obj);
         match self.otyp(cur) {
-            Some(K::TOWEL) => say(events, Messages::face_covered_by_towel(self.locale)),
+            Some(K::TOWEL) => {
+                let face = self.body_part(self.player_id, Part::Face);
+                say(events, &Messages::face_covered_by_towel(face, self.locale))
+            }
             Some(K::BLINDFOLD) if new == Some(K::LENSES) => say(
                 events,
                 &Messages::already_wearing2("lenses", "a blindfold", self.locale),
@@ -310,12 +332,15 @@ impl SimulationWorld {
         otmp: ItemId,
         events: &mut Vec<GameEvent>,
     ) -> Option<WornMask> {
-        // not modelled: verysmall, nohands and cantweararm forms (M7)
+        let slot = self.armcat(otmp)?;
+        if let Some(why) = self.form_refuses_armor(otmp, slot) {
+            say(events, &Messages::form_refusal(why, self.locale));
+            return None;
+        }
         if self.worn.owornmask(otmp).intersects(WornMask::W_ARMOR) {
             self.already_wearing(None, events);
             return None;
         }
-        let slot = self.armcat(otmp)?;
         let uwep = self.worn.uwep;
         let body = matches!(slot, ArmorSlot::Suit | ArmorSlot::Shirt);
         if self.welded_learn(uwep) && self.bimanual(uwep) && body {
@@ -339,19 +364,19 @@ impl SimulationWorld {
         let w = &self.worn;
         let loc = self.locale;
         let already = |cc: &str| Some(Messages::already_wearing(Some(cc), loc));
+        let form = || {
+            let why = self.form_refuses_slot(otmp, slot)?;
+            Some(Messages::form_refusal(why, loc))
+        };
         match slot {
             ArmorSlot::Helmet => {
-                // not modelled: horns of a polymorphed hero (M7)
-                let helm = w.uarmh?;
-                already(&an(self.helm_simple_name(helm)))
+                let worn = w.uarmh.map(|helm| an(self.helm_simple_name(helm)));
+                worn.map_or_else(form, |helm| already(&helm))
             }
             ArmorSlot::Shield => self.shield_refusal(),
-            ArmorSlot::Boots => {
-                // not modelled: slithy and centaur forms (M7)
-                w.uarmf
-                    .and(already("boots"))
-                    .or_else(|| self.held_foot_refusal())
-            }
+            ArmorSlot::Boots => (w.uarmf.and(already("boots")))
+                .or_else(form)
+                .or_else(|| self.held_foot_refusal()),
             ArmorSlot::Gloves => self.gloves_refusal(otmp),
             ArmorSlot::Shirt if w.uarmu.is_some() => already("a shirt"),
             ArmorSlot::Shirt if w.uarm.is_some() && w.uarmc.is_none() => {
@@ -372,9 +397,8 @@ impl SimulationWorld {
     }
 
     /// `canwearobj` of boots: what holds her in place holds her feet.
-    // not modelled: body_part(LEG) of a polymorphed hero (M7)
     // C: do_wear.c canwearobj
-    fn held_foot_refusal(&self) -> Option<String> {
+    pub(super) fn held_foot_refusal(&self) -> Option<String> {
         if self.plight.utrap == 0 {
             return None;
         }
@@ -385,7 +409,10 @@ impl SimulationWorld {
                 let what = self.surface(self.hero_coord());
                 Messages::feet_are_stuck(&makeplural(foot), what, self.locale)
             }
-            UTrapType::BuriedBall => Messages::leg_on_buried_ball("leg", self.locale),
+            UTrapType::BuriedBall => {
+                let leg = self.body_part(self.player_id, Part::Leg);
+                Messages::leg_on_buried_ball(leg, self.locale)
+            }
             _ => return None,
         };
         Some(held)
@@ -414,7 +441,8 @@ impl SimulationWorld {
             Some(Messages::gloves_over_weapon(self.sword_or_weapon(), loc))
         } else if self.uprop(nethacked_data::Prop::Glib).intrinsic != 0 {
             let gloves = self.gloves_simple_name(Some(otmp));
-            Some(Messages::too_slippery_to_pull_on(gloves, loc))
+            let fingers = makeplural(self.ring_finger().1);
+            Some(Messages::too_slippery_to_pull_on(&fingers, gloves, loc))
         } else {
             None
         }

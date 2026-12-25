@@ -2,6 +2,7 @@
 //! boulder, rock, a wall, iron bars or a closed door.
 
 use nethacked_arena::{ActorId, MApType};
+use nethacked_data::mondata::amorphous;
 use nethacked_data::Prop;
 use nethacked_i18n::Messages;
 use nethacked_types::{BranchId, Coord, DoorState, Tile};
@@ -109,8 +110,7 @@ impl SimulationWorld {
     /// (`doopen_indir`), which takes no time (C `context.move = (ux != u.ux
     /// || uy != u.uy)`); confused, stunned or fumbling, straight at it, she
     /// bumps into it (and spends the move) if impaired, else is told so.
-    // not modelled: the option `autoopen`, on (M8); the forms that pass
-    // or ooze through (M7)
+    // not modelled: the option `autoopen`, on (M8)
     // C: hack.c test_move
     pub(super) fn closed_door_in_the_way(
         &mut self,
@@ -125,6 +125,13 @@ impl SimulationWorld {
         if self.blind() {
             self.feel_location(to, &mut events);
         }
+        if self.passes_walls() || self.can_ooze(self.player_id) {
+            if !self.passes_walls() {
+                say(&mut events, Messages::ooze_under_door(true, self.locale));
+            }
+            self.steps_past_obstacle(from, to, move_cost, &mut events);
+            return events;
+        }
         if self.plight.uinwater {
             say(&mut events, Messages::there_is_an_obstacle(self.locale));
             self.nomul();
@@ -138,6 +145,9 @@ impl SimulationWorld {
                 self.nomul();
             }
             return events;
+        }
+        if self.youmonst_data().is_some_and(amorphous) {
+            say(&mut events, Messages::ooze_under_door(false, self.locale));
         }
         if self.move_ctx.run == 0 && !confused && !stunned && !fumbling {
             _ = self.doopen_indir(to, &mut events);
