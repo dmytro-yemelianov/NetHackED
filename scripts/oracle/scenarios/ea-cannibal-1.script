@@ -1,0 +1,14 @@
+; ea-cannibal-1: she eats a human corpse
+@turns
+@magic
+@want @maybe_cannibal eat\.c:784\b
+@retry 5
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

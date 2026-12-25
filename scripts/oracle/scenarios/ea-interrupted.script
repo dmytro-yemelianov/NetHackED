@@ -1,0 +1,26 @@
+; ea-interrupted: a monster stops her meal and she goes on with it
+@turns
+@magic
+@want You stop eating
+@retry 40
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

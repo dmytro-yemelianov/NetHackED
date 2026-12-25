@@ -1,0 +1,13 @@
+; ea-werewolf: she eats a human werewolf corpse
+@turns
+@magic
+@want finish eating the werewolf
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

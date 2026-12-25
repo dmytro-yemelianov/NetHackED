@@ -1,0 +1,14 @@
+; ea-mind-flayer: she eats a mind flayer corpse
+@turns
+@magic
+@want @cpostfx eat\.c:1284\b
+@retry 3
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

@@ -1,0 +1,27 @@
+; ea-rotten-old-rn2: rotten food: old-rn2
+@turns
+@magic
+@want @doeat eat\.c:3034\b
+@retry 10
+yn-default n
+setup
+set rot a 100
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

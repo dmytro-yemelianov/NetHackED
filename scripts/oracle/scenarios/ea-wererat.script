@@ -1,0 +1,13 @@
+; ea-wererat: she eats a human wererat corpse
+@turns
+@magic
+@want You feel feverish|wererat corpse
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

@@ -1,0 +1,29 @@
+; ea-rustproof: a rust monster eats rustproof dagger
+@turns
+@magic
+@want @doeat eat\.c:2891\b
+@retry 10
+yn-default n
+setup
+key #
+ext polyself
+line rust monster
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

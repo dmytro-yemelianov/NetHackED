@@ -1,0 +1,29 @@
+; ea-poisoned: a rust monster eats poisoned dart
+@turns
+@magic
+@want @doeat_nonfood eat\.c:2801\b
+@retry 60
+yn-default n
+setup
+key #
+ext polyself
+line rust monster
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

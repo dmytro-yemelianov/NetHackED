@@ -1,0 +1,14 @@
+; ea-poisonous-rn2: she eats a killer bee corpse
+@turns
+@magic
+@want @eatcorpse eat\.c:1931\b
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

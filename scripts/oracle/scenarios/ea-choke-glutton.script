@@ -1,0 +1,30 @@
+; ea-choke-glutton: a lawful Knight feels a glutton as she chokes
+@turns
+@magic
+@role Knight
+@race human
+@gender female
+@align lawful
+@want like a glutton
+yn-default n
+setup
+set hunger 1990
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

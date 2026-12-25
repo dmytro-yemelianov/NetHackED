@@ -1,0 +1,14 @@
+; ea-kitten: she eats a kitten and is cursed for it
+@turns
+@magic
+@want Rotten food
+@retry 2
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

@@ -1,0 +1,14 @@
+; ea-stalker: she eats a stalker corpse
+@turns
+@magic
+@want @cpostfx eat\.c:1164\b
+@retry 3
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

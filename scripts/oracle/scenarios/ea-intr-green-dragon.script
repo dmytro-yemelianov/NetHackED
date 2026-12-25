@@ -1,0 +1,39 @@
+; ea-intr-green-dragon: she eats a green dragon corpse
+@turns
+@magic
+@want @givit |@should_givit |You feel 
+@retry 3
+yn-default n
+setup
+set hunger 200
+identify
+probe
+log on
+key e
+yn y
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

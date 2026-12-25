@@ -1,0 +1,27 @@
+; ea-rotten-trippy: rotten food: trippy
+@turns
+@magic
+@want rather trippy
+@retry 60
+yn-default n
+setup
+set hallu 500
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

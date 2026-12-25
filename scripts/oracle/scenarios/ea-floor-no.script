@@ -1,0 +1,26 @@
+; ea-floor-no: she declines the food on the floor
+@turns
+@magic
+@want eat it\?
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn n
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

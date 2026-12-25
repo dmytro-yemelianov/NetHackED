@@ -1,0 +1,17 @@
+; ea-cockatrice-chicken: she eats a cockatrice corpse
+@turns
+@magic
+@want tastes just like chicken
+@retry 10
+yn-default n
+setup
+key #
+ext polyself
+line stone golem
+identify
+probe
+log on
+key e
+yn a
+log off
+probe

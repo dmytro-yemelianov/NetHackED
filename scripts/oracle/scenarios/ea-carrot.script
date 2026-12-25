@@ -1,0 +1,25 @@
+; ea-carrot: she eats carrot
+@turns
+@magic
+@want This carrot is delicious
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

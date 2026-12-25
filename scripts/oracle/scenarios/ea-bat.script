@@ -1,0 +1,13 @@
+; ea-bat: she eats a bat corpse
+@turns
+@magic
+@want finish eating the bat corpse
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn a
+log off
+probe
