@@ -7,6 +7,7 @@ mod ball;
 mod end;
 mod glob;
 mod helpless;
+mod items;
 mod killers;
 mod new_form;
 mod occupation;
@@ -16,6 +17,7 @@ mod stairs;
 
 pub use ball::{BallLine, PulledOutOf};
 pub use glob::GlobLine;
+pub use items::MealRisk;
 pub use new_form::{ChangeLine, HolyDrink};
 pub use polymon::FormLine;
 pub use stairs::StairPassage;

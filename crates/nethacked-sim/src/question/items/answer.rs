@@ -1,0 +1,174 @@
+//! Where the answer of each question of `ItemsAsk` goes: the port card's stub.
+
+use nethacked_arena::ItemId;
+use nethacked_core::Reply;
+
+use super::{FloorStep, ItemsAsk, DESTROY_ARMOR, FLOOR_EAT, FLOOR_TIN};
+use crate::detect::{TER_MAP, TER_OBJ, TER_TRP};
+use crate::events::GameEvent;
+use crate::question::charge::CHARGE;
+use crate::question::{Chosen, Getobj};
+use crate::world::SimulationWorld;
+
+impl SimulationWorld {
+    /// `false`: C asks again.
+    pub(super) fn give_answer(
+        &mut self,
+        ask: &ItemsAsk,
+        reply: &Reply,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        use ItemsAsk as A;
+        match ask {
+            A::InvokePortal { obj, dungeons } => {
+                let row = match reply {
+                    Reply::Picks(picks) => picks.first(),
+                    _ => None,
+                };
+                let dnum = row.and_then(|&(at, _)| dungeons.get(at).copied());
+                self.invoke_create_portal(*obj, dnum, events);
+            }
+            A::InvokeDirection { obj } | A::InvokeUntrap { obj } => {
+                self.answer_invoke_direction(ask, *obj, reply, events);
+            }
+            A::InvokeCharge { obj } => return self.answer_invoke_charge(*obj, reply, events),
+            A::GenocideSpecies { how, tries } => {
+                self.do_genocide(*how, *tries, text_of(reply), events);
+            }
+            A::GenocideClass { tries } => self.do_class_genocide(*tries, text_of(reply), events),
+            A::ContinueEating => self.continue_eating(*reply == Reply::Yes, events),
+            A::MealWarning { food } => self.eat_warned(*food, *reply == Reply::Yes, events),
+            A::TinEat { tin } => self.tin_eaten(*tin, *reply == Reply::Yes, events),
+            A::Floor { kit, step } => self.answer_floor(*kit, *step, reply, events),
+            A::FloorPick { kit } => {
+                let q = if kit.is_some() {
+                    &FLOOR_TIN
+                } else {
+                    &FLOOR_EAT
+                };
+                let Some(picked) = self.picked(q, reply, events) else {
+                    return false;
+                };
+                self.floorfood_picked(*kit, picked, events);
+            }
+            A::DestroyArmor { scroll } => {
+                let Some(picked) = self.picked(&DESTROY_ARMOR, reply, events) else {
+                    return false;
+                };
+                self.destroy_chosen_armor(*scroll, picked, events);
+            }
+            A::ExplodeWhere { scroll, dam } => {
+                let at = match reply {
+                    Reply::Position(at) => Some(*at),
+                    _ => None,
+                };
+                self.fire_explodes(*scroll, at, *dam, events);
+            }
+            A::CrystalBall { obj } => {
+                let symbol = text_of(reply).and_then(|t| t.chars().next());
+                self.crystal_ball_looks(*obj, symbol, events);
+            }
+            A::Terrain => self.reveal_terrain(terrain_of(reply), events),
+        }
+        true
+    }
+
+    /// What `getobj` came to; `None`: it asks again. No object: nothing, or gold.
+    fn picked(
+        &mut self,
+        q: &Getobj,
+        reply: &Reply,
+        events: &mut Vec<GameEvent>,
+    ) -> Option<Option<ItemId>> {
+        match self.getobj_answer(q, reply, events) {
+            Chosen::Again => None,
+            Chosen::Object(obj) => Some(Some(obj)),
+            Chosen::Gold | Chosen::Nothing => Some(None),
+        }
+    }
+
+    /// A refused direction: the artifact is charged for (`age` is now), or, for
+    /// untrapping, not at all.
+    // C: part of artifact.c arti_invoke
+    fn answer_invoke_direction(
+        &mut self,
+        ask: &ItemsAsk,
+        obj: ItemId,
+        reply: &Reply,
+        events: &mut Vec<GameEvent>,
+    ) {
+        let untrap = matches!(ask, ItemsAsk::InvokeUntrap { .. });
+        match self.getdir_reply(reply.clone(), events) {
+            Some(dir) if untrap => self.invoke_untrap(obj, dir, events),
+            Some(dir) => self.invoke_toward(obj, dir, events),
+            None => {
+                let age = if untrap {
+                    0
+                } else {
+                    self.scheduler.turn as i64
+                };
+                self.set_invoke_age(obj, age);
+            }
+        }
+    }
+
+    /// Nothing to charge costs nothing (`obj->age = 0`).
+    // C: part of artifact.c arti_invoke
+    fn answer_invoke_charge(
+        &mut self,
+        obj: ItemId,
+        reply: &Reply,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        match self.getobj_answer(&CHARGE, reply, events) {
+            Chosen::Again => return false,
+            Chosen::Object(otmp) => self.invoke_charge_obj(obj, Some(otmp), events),
+            Chosen::Gold => self.invoke_charge_obj(obj, None, events),
+            Chosen::Nothing => self.set_invoke_age(obj, 0),
+        }
+        true
+    }
+
+    fn set_invoke_age(&mut self, obj: ItemId, age: i64) {
+        if let Some(item) = self.arena.items.get_mut(obj) {
+            item.obj.age = age;
+        }
+    }
+
+    fn answer_floor(
+        &mut self,
+        kit: Option<ItemId>,
+        step: FloorStep,
+        reply: &Reply,
+        events: &mut Vec<GameEvent>,
+    ) {
+        // `None`: `q`
+        let yes = match reply {
+            Reply::Yes => Some(true),
+            Reply::No => Some(false),
+            _ => None,
+        };
+        self.floorfood_answered(kit, step, yes, events);
+    }
+}
+
+fn text_of(reply: &Reply) -> Option<&str> {
+    match reply {
+        Reply::Text(text) => Some(text),
+        _ => None,
+    }
+}
+
+/// The `ter_typ` of the row picked; `None`: Escape. No pick is the preselected
+/// first row.
+// C: part of cmd.c doterrain
+fn terrain_of(reply: &Reply) -> Option<u32> {
+    let Reply::Picks(picks) = reply else {
+        return None;
+    };
+    Some(match picks.first().map_or(0, |&(row, _)| row) {
+        0 => TER_MAP,
+        1 => TER_MAP | TER_TRP,
+        _ => TER_MAP | TER_TRP | TER_OBJ,
+    })
+}

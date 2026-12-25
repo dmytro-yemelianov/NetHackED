@@ -13,14 +13,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | done | 2228 | 1778 | 450 | 14,329 | 94 | 528 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 58 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 607 | 383 | 15,537 | 175 | 195 |
+| M7 | 990 | 609 | 381 | 15,512 | 174 | 195 |
 | M8 | 262 | 50 | 212 | 9,585 | 20 | 35 |
 | ui | 1185 | 192 | 993 | 28,898 | 16 | 85 |
-| **all** | 5075 | 3015 | 2060 | 68,986 | 306 | 929 |
+| **all** | 5075 | 3017 | 2058 | 68,961 | 305 | 929 |
 
 ## The plan's tree (M7b)
 
-265 functions on the cards' **Ports** lines, 20 ported; 77 calls their Rust does not make and no marker excuses (49 observable, the rest silent; silent ones in italics); 22 unported functions they reach (1,078 C lines), 0 of them without an owner.
+265 functions on the cards' **Ports** lines, 22 ported; 77 calls their Rust does not make and no marker excuses (49 observable, the rest silent; silent ones in italics); 22 unported functions they reach (1,078 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -81,7 +81,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### A2
 
-22 ports, 0 ported, 0 missing calls, 28 unported functions reached.
+22 ports, 1 ported, 0 missing calls, 28 unported functions reached.
 
 | Reached | Depth | From | C lines | Owner |
 |---|---:|---|---:|---|
@@ -127,7 +127,7 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### D2
 
-48 ports, 7 ported, 18 missing calls, 6 unported functions reached.
+48 ports, 8 ported, 18 missing calls, 6 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
@@ -787,7 +787,7 @@ Silent calls are in italics.
 | read.c `seffect_identify` | `useup` |
 | read.c `seffect_magic_mapping` | *`on_level`* |
 | read.c `seffect_remove_curse` | *`which_armor`* |
-| read.c `seffects` | `seffect_blank_paper`, `seffect_charging`, `seffect_earth`, `seffect_enchant_armor`, `seffect_enchant_weapon`, `seffect_genocide`, `seffect_light`, `seffect_magic_mapping`, `seffect_mail`, `seffect_punishment`, `seffect_stinking_cloud`, `seffect_teleportation` |
+| read.c `seffects` | `seffect_blank_paper`, `seffect_charging`, `seffect_earth`, `seffect_enchant_armor`, `seffect_enchant_weapon`, `seffect_genocide`, `seffect_light`, `seffect_mail`, `seffect_punishment`, `seffect_stinking_cloud`, `seffect_teleportation` |
 | read.c `valid_cloud_pos` | *`isok`* |
 | region.c `add_region` | *`isok`* |
 | region.c `clear_regions` | *`free_region`* |

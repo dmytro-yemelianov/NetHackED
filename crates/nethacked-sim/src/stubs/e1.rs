@@ -1,5 +1,6 @@
 //! The stubs of card E1 of M7b: the card's port replaces each.
 
+use crate::question::FloorStep;
 use crate::{GameEvent, SimulationWorld};
 use nethacked_arena::ItemId;
 
@@ -52,6 +53,41 @@ impl SimulationWorld {
     ) -> Option<ItemId> {
         self.entered_stub("floorfood");
         None
+    }
+
+    // The answer to "Continue eating?".
+    // C: part of eat.c lesshungry
+    pub(crate) fn continue_eating(&mut self, _go_on: bool, _events: &mut Vec<GameEvent>) {
+        self.entered_stub("continue_eating");
+    }
+
+    // The answer to the warning before `food` is eaten.
+    // C: part of eat.c edibility_prompts
+    pub(crate) fn eat_warned(&mut self, _food: ItemId, _eat: bool, _events: &mut Vec<GameEvent>) {
+        self.entered_stub("eat_warned");
+    }
+
+    // y, n, or `None` for q, to `step`'s question of what is here.
+    // C: part of eat.c floorfood
+    pub(crate) fn floorfood_answered(
+        &mut self,
+        _kit: Option<ItemId>,
+        _step: FloorStep,
+        _yes: Option<bool>,
+        _events: &mut Vec<GameEvent>,
+    ) {
+        self.entered_stub("floorfood_answered");
+    }
+
+    // What floorfood's getobj came to.
+    // C: part of eat.c floorfood
+    pub(crate) fn floorfood_picked(
+        &mut self,
+        _kit: Option<ItemId>,
+        _obj: Option<ItemId>,
+        _events: &mut Vec<GameEvent>,
+    ) {
+        self.entered_stub("floorfood_picked");
     }
 
     // C: eat.c food_disappears

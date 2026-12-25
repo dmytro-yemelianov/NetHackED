@@ -39,6 +39,12 @@ impl SimulationWorld {
         0
     }
 
+    // The answer to "Eat it?" of an opened tin.
+    // C: part of eat.c consume_tin
+    pub(crate) fn tin_eaten(&mut self, _tin: ItemId, _eat: bool, _events: &mut Vec<GameEvent>) {
+        self.entered_stub("tin_eaten");
+    }
+
     // C: apply.c tinnable
     pub(crate) fn tinnable(&mut self, _corpse: ItemId) -> bool {
         self.entered_stub("tinnable");

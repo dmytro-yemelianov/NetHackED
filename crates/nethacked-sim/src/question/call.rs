@@ -31,6 +31,7 @@ impl CallQuestion {
             kind: QuestionKind::Text,
             rows: Vec::new(),
             heads: Vec::new(),
+            browse: None,
         }
     }
 }

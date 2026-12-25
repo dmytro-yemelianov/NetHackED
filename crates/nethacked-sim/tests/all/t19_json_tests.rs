@@ -191,6 +191,12 @@ fn every_action(world: &SimulationWorld, item: ItemId) -> Vec<A> {
         },
         A::BreakWand(3),
         A::CastAsk(2),
+        // M7b
+        A::Invoke(3),
+        A::EatHere,
+        A::TinHere,
+        A::Terrain,
+        A::ListGenocided,
     ]
 }
 
@@ -275,6 +281,11 @@ fn variant(action: &A) -> usize {
         A::EngraveWith { .. } => 74,
         A::BreakWand(_) => 75,
         A::CastAsk(_) => 76,
+        A::Invoke(_) => 77,
+        A::EatHere => 78,
+        A::TinHere => 79,
+        A::Terrain => 80,
+        A::ListGenocided => 81,
     }
 }
 
@@ -307,6 +318,7 @@ fn question(q: &PendingQuestion) -> usize {
         PendingQuestion::Charge(_) => 22,
         PendingQuestion::Tip(_) => 23,
         PendingQuestion::Magic(_) => 24,
+        PendingQuestion::Items(_) => 25,
     }
 }
 
@@ -329,8 +341,8 @@ fn the_json_of_every_action_is_what_it_was() {
     let item = serde_json::from_str(r#"{"idx":10,"version":1}"#).unwrap();
     let actions = every_action(&world, item);
     let seen: std::collections::BTreeSet<_> = actions.iter().map(variant).collect();
-    assert_eq!(seen.len(), 77, "an action is missing from the list");
-    assert_eq!(seen.last(), Some(&76));
+    assert_eq!(seen.len(), 82, "an action is missing from the list");
+    assert_eq!(seen.last(), Some(&81));
     let want: Vec<&str> = ACTIONS.lines().collect();
     assert_eq!(actions.len(), want.len());
     for (action, line) in actions.iter().zip(&want) {
@@ -346,11 +358,11 @@ fn the_json_of_every_pending_question_is_what_it_was_alone_and_in_a_save() {
     let lines: Vec<&str> = QUESTIONS.lines().collect();
     assert_eq!(
         lines.len(),
-        30,
+        31,
         "lift, identify (two), wish (two), call (two), climb, attack, monster (three), \
          pay for damage, pay, sell, priest, position, \
          trap, fountain, lock, untrap, direction, teleport, music (two), candle, loot, \
-         charge, tip, magic"
+         charge, tip, magic, items"
     );
     let mut seen = std::collections::BTreeSet::new();
     for line in lines {
@@ -366,7 +378,7 @@ fn the_json_of_every_pending_question_is_what_it_was_alone_and_in_a_save() {
         let back: SimulationWorld = serde_json::from_str(&save).unwrap();
         assert_eq!(back.pending, world.pending);
     }
-    assert_eq!(seen.len(), 24, "a question is missing from the fixture");
+    assert_eq!(seen.len(), 25, "a question is missing from the fixture");
     world.pending = None;
     assert!(serde_json::to_string(&world)
         .unwrap()

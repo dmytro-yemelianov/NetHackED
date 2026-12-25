@@ -119,6 +119,11 @@ fn magic_action(name: &str, args: &ActionArgs) -> Option<Result<ActionAst, Strin
         "cast_ask" => index().map(ActionAst::CastAsk),
         "turn" => Ok(ActionAst::TurnUndead),
         "jump" => Ok(ActionAst::Jump),
+        "invoke" => index().map(ActionAst::Invoke),
+        "eat_here" => Ok(ActionAst::EatHere),
+        "tin_here" => Ok(ActionAst::TinHere),
+        "terrain" => Ok(ActionAst::Terrain),
+        "genocided" => Ok(ActionAst::ListGenocided),
         "spells" => Ok(ActionAst::KnownSpells),
         "offer" => Ok(ActionAst::OfferHere),
         "engrave_with" => index().map(|item_index| ActionAst::EngraveWith {

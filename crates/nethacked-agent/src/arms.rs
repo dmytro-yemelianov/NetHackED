@@ -67,6 +67,14 @@ impl AgentSession {
             Command::TakeOff => self.take_off(false, answers),
             Command::Remove => self.take_off(true, answers),
             Command::Offer => self.offer(answers),
+            Command::Invoke => {
+                let index = self.pick("invoke", &filters::INVOKE, answers)?;
+                Ok(Plan::Act(ActionAst::Invoke(index)))
+            }
+            Command::EatHere => Ok(Plan::Act(ActionAst::EatHere)),
+            Command::TinHere => Ok(Plan::Act(ActionAst::TinHere)),
+            Command::Terrain => Ok(Plan::Act(ActionAst::Terrain)),
+            Command::Genocided => Ok(Plan::Act(ActionAst::ListGenocided)),
             Command::Quiver => self.quiver(answers),
             Command::Engrave => self.engrave(answers),
             Command::Fire => self.fire(answers),

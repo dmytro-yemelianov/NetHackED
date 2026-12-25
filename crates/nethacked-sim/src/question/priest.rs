@@ -26,6 +26,7 @@ impl PriestQuestion {
             kind: QuestionKind::Text,
             rows: Vec::new(),
             heads: Vec::new(),
+            browse: None,
         }
     }
 }

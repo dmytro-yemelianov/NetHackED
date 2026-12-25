@@ -1,6 +1,6 @@
 //! The stubs of card D2 of M7b: the card's port replaces each.
 
-use crate::{GameEvent, SimulationWorld};
+use crate::{Coord, GameEvent, SimulationWorld};
 use nethacked_arena::{ActorId, ItemId};
 
 impl SimulationWorld {
@@ -15,13 +15,47 @@ impl SimulationWorld {
     }
 
     // C: read.c do_class_genocide
-    pub(crate) fn do_class_genocide(&mut self, _events: &mut Vec<GameEvent>) {
+    pub(crate) fn do_class_genocide(
+        &mut self,
+        _tries: u8,
+        _typed: Option<&str>,
+        _events: &mut Vec<GameEvent>,
+    ) {
         self.entered_stub("do_class_genocide");
     }
 
     // C: read.c do_genocide
-    pub(crate) fn do_genocide(&mut self, _how: i32, _events: &mut Vec<GameEvent>) {
+    pub(crate) fn do_genocide(
+        &mut self,
+        _how: i32,
+        _tries: u8,
+        _typed: Option<&str>,
+        _events: &mut Vec<GameEvent>,
+    ) {
         self.entered_stub("do_genocide");
+    }
+
+    // The blessed scroll's chosen armor; `None`: nothing was named.
+    // C: part of read.c seffect_destroy_armor
+    pub(crate) fn destroy_chosen_armor(
+        &mut self,
+        _scroll: ItemId,
+        _armor: Option<ItemId>,
+        _events: &mut Vec<GameEvent>,
+    ) {
+        self.entered_stub("destroy_chosen_armor");
+    }
+
+    // The blessed scroll's explosion at `at`; `None`: Escape.
+    // C: part of read.c seffect_fire
+    pub(crate) fn fire_explodes(
+        &mut self,
+        _scroll: ItemId,
+        _at: Option<Coord>,
+        _dam: i32,
+        _events: &mut Vec<GameEvent>,
+    ) {
+        self.entered_stub("fire_explodes");
     }
 
     // C: potion.c ghost_from_bottle

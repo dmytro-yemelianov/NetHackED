@@ -43,6 +43,7 @@ impl TipQuestion {
             },
             rows: self.rows.clone(),
             heads: self.heads.clone(),
+            browse: None,
         }
     }
 }

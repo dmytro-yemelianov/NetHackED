@@ -9,7 +9,7 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1356 | 771 |
+| all | 5081 | 1664 | 1363 | 774 |
 
 ## By area
 
@@ -17,11 +17,11 @@ Referenced is not the same as ported exactly.
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 154 | 103 |
 | hero | 229 | 90 | 66 | 28 |
-| interface | 1616 | 233 | 81 | 42 |
-| items | 1303 | 541 | 462 | 230 |
+| interface | 1616 | 233 | 82 | 43 |
+| items | 1303 | 541 | 467 | 231 |
 | levelgen | 572 | 125 | 115 | 37 |
 | monsters | 462 | 184 | 177 | 138 |
-| world | 648 | 322 | 301 | 193 |
+| world | 648 | 322 | 302 | 194 |
 
 ## By file
 
@@ -30,19 +30,19 @@ Referenced is not the same as ported exactly.
 | allmain.c | interface | 16 | 9 | 9 | 7 |
 | alloc.c | interface | 12 | 0 | 0 | 0 |
 | apply.c | items | 76 | 43 | 21 | 9 |
-| artifact.c | items | 76 | 23 | 10 | 2 |
+| artifact.c | items | 76 | 23 | 13 | 3 |
 | attrib.c | hero | 34 | 13 | 12 | 10 |
 | ball.c | world | 17 | 7 | 7 | 0 |
 | bones.c | levelgen | 16 | 6 | 2 | 1 |
 | botl.c | interface | 76 | 9 | 0 | 0 |
 | calendar.c | interface | 11 | 0 | 0 | 0 |
 | cfgfiles.c | interface | 92 | 5 | 0 | 0 |
-| cmd.c | interface | 148 | 36 | 12 | 7 |
+| cmd.c | interface | 148 | 36 | 13 | 8 |
 | coloratt.c | interface | 24 | 2 | 0 | 0 |
 | date.c | interface | 2 | 0 | 0 | 0 |
 | dbridge.c | world | 28 | 8 | 8 | 3 |
 | decl.c | interface | 3 | 0 | 0 | 0 |
-| detect.c | world | 42 | 22 | 15 | 3 |
+| detect.c | world | 42 | 22 | 16 | 4 |
 | dig.c | world | 34 | 19 | 18 | 13 |
 | display.c | interface | 71 | 1 | 0 | 0 |
 | dlb.c | interface | 0 | 0 | 0 | 0 |
@@ -56,7 +56,7 @@ Referenced is not the same as ported exactly.
 | drawing.c | interface | 3 | 0 | 0 | 0 |
 | dungeon.c | levelgen | 110 | 15 | 15 | 8 |
 | earlyarg.c | interface | 12 | 0 | 0 | 0 |
-| eat.c | items | 77 | 41 | 28 | 8 |
+| eat.c | items | 77 | 41 | 30 | 8 |
 | end.c | interface | 29 | 9 | 8 | 6 |
 | engrave.c | world | 34 | 14 | 14 | 7 |
 | exper.c | hero | 9 | 4 | 4 | 2 |

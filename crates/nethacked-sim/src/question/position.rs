@@ -44,6 +44,7 @@ impl PositionQuestion {
             kind: QuestionKind::Position,
             rows: Vec::new(),
             heads: Vec::new(),
+            browse: None,
         }
     }
 }
