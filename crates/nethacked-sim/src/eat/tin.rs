@@ -193,7 +193,7 @@ impl SimulationWorld {
         }
         if self.uwep() != Some(obj) {
             // not modelled: "Really wield it?" of an opener known to be
-            // cursed: no question of the engine asks it (M7b E2, report)
+            // cursed: no question of the engine asks it (M7c)
             if !self.wield_tool(obj, Some("use"), events) {
                 return;
             }

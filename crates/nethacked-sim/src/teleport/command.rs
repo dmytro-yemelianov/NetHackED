@@ -51,7 +51,7 @@ impl SimulationWorld {
     /// C `tele_to_rnd_pet()`: the hero goes next to a pet of hers picked at
     /// random, if the square there is good.
     // C: teleport.c tele_to_rnd_pet
-    #[allow(dead_code)] // apply.c use_magic_whistle is M7's
+    #[allow(dead_code)] // its caller, the magic whistle, is M7c's
     pub(crate) fn tele_to_rnd_pet(&mut self, events: &mut Vec<GameEvent>) {
         if self.noteleport_level(self.player_id) {
             return; // impossible()

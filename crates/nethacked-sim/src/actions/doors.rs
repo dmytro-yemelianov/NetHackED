@@ -124,8 +124,7 @@ impl SimulationWorld {
 
     /// C `explum(mdef, mattk)` without a victim: the hero's form explodes;
     /// a flash of light finds nobody.
-    // not modelled: a victim, `mdef` (hmonas, M7c)
-    // C: part of `explum` (uhitm.c)
+    // not modelled: a victim, `mdef`; H1 makes this the whole of `explum` (M7c)
     fn explum_at_nothing(&mut self, mattk: &Attack, ev: &mut Vec<GameEvent>) {
         use DamageType as D;
         let tmp = self.d(u32::from(mattk.n), u32::from(mattk.d)) as i32;

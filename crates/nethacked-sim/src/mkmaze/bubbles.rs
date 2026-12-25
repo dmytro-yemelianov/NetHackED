@@ -46,7 +46,9 @@ impl SimulationWorld {
     /// C `movebubbles()`: every bubble or cloud of the level moves, with what it holds. Every
     /// second time it walks the list the other way, or all that changes owners when bubbles
     /// overlap would end up in the last one.
-    // C: mkmaze.c movebubbles; ball.c unplacebc_and_covet_placebc, lift_covet_and_placebc
+    // not modelled: the pin of the ball and the chain, and that they are put back (F211): `unplacebc_and_covet_placebc`,
+    // `lift_covet_and_placebc` (M7c)
+    // C: mkmaze.c movebubbles
     pub(crate) fn movebubbles(&mut self, events: &mut Vec<GameEvent>) {
         self.set_wportal();
         self.vision_blank();
