@@ -5,6 +5,7 @@
 mod fixture;
 mod monster;
 mod object;
+mod tree;
 
 use nethacked_arena::ActorId;
 use nethacked_core::ac::ArmorSlot;
@@ -61,7 +62,7 @@ impl SimulationWorld {
     /// The `#kick` command toward `target`, next to the hero; whether it took
     /// her turn.
     // not modelled: a form's kick attacks, `damageum` (M7c); the kick of a
-    // steed (M7c); a tree (M7b)
+    // steed (M7c)
     // C: dokick.c dokick
     pub(crate) fn dokick(&mut self, target: Coord, events: &mut Vec<GameEvent>) -> bool {
         if self.hero.mount.is_some() {
@@ -94,16 +95,8 @@ impl SimulationWorld {
             self.say_cannot_kick(CannotKick::NothingToBrace, events);
             return false;
         }
-        let tile = at.map(|c| self.level.get_tile(c).clone());
         let mtmp = at.and_then(|c| Some((self.m_at(c)?, c)));
-        let unported = match mtmp {
-            Some(_) => self.kicks_as_a_form(),
-            None => {
-                matches!(tile, Some(Tile::Tree { .. }))
-                    && at.is_some_and(|c| self.arena.items_at_floor(c).is_empty())
-            }
-        };
-        if unported {
+        if mtmp.is_some() && self.kicks_as_a_form() {
             say(events, Messages::not_yet(self.locale));
             return false;
         }

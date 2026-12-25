@@ -47,6 +47,7 @@ impl SimulationWorld {
             {
                 self.kick_dumb(aim, events)
             }
+            Tile::Tree { looted, swarm } => self.kick_tree(aim, at, (looted, swarm), events),
             Tile::Throne { looted } => self.kick_throne(aim, at, looted, events),
             Tile::Altar { .. } => self.kick_altar(aim, at, events),
             Tile::Fountain { .. } => self.kick_fountain(aim, events),

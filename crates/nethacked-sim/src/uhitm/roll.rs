@@ -37,11 +37,7 @@ impl SimulationWorld {
                 tmp += self.arena.actors[self.player_id].level as i32 / 3 + 2;
             }
         }
-        let elf = match upolyd {
-            true => self.youmonst_data().is_some_and(is_elf),
-            false => self.hero_race == RaceId::Elf,
-        };
-        if elf && self.mdat(mdef).is_some_and(is_orc) {
+        if self.hero_is_elf() && self.mdat(mdef).is_some_and(is_orc) {
             tmp += 1;
         }
         let tmp2 = self.hero_encumbrance() as i32;
@@ -52,5 +48,15 @@ impl SimulationWorld {
             tmp -= 3;
         }
         tmp
+    }
+
+    /// C `maybe_polyd(is_elf(gy.youmonst.data), Race_if(PM_ELF))`: her form
+    /// is an elf's, or she is one and has her own form.
+    // C: youprop.h maybe_polyd
+    pub(crate) fn hero_is_elf(&self) -> bool {
+        match self.hero.upolyd() {
+            true => self.youmonst_data().is_some_and(is_elf),
+            false => self.hero_race == RaceId::Elf,
+        }
     }
 }

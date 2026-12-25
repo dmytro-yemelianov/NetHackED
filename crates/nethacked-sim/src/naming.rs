@@ -18,7 +18,7 @@ use nethacked_types::ItemClass;
 
 use crate::discoveries::DiscoLine;
 use crate::events::GameEvent;
-use crate::question::{CallQuestion, PendingQuestion};
+use crate::question::{CallQuestion, MagicAsk, PendingQuestion};
 use crate::world::{say, SimulationWorld};
 use nethacked_types::BUFSZ;
 
@@ -171,21 +171,28 @@ impl SimulationWorld {
         }
     }
 
-    /// Asks about a type of which the hero sees `o`. C would ask a second
-    /// question after the first; the engine holds one.
+    /// Asks about a type of which the hero sees `o`, after her look about the
+    /// map if that is what waits. C would ask a second question after any
+    /// other too; the engine holds one.
     fn trycall_type(&mut self, idx: ObjIdx, o: ObjView) {
         let named = self.oc_name_known_at(idx) || self.oc_uname_at(idx).is_some();
-        let waits = self.pending.is_some() || self.ending.game.is_some();
+        let browses = matches!(&self.pending, Some(PendingQuestion::Magic(q))
+            if matches!(q.ask, MagicAsk::Browse { .. }));
+        let waits = (self.pending.is_some() && !browses) || self.ending.game.is_some();
         if named || waits || !o.dknown {
             return;
         }
         let prompt = self.call_question(idx, &o);
-        self.pending = Some(PendingQuestion::Call(CallQuestion {
+        let call = CallQuestion {
             otyp: idx,
             prompt,
             spent: 0,
             rest: None,
-        }));
+        };
+        match &mut self.pending {
+            Some(PendingQuestion::Magic(look)) => look.then_call = Some(call),
+            pending => *pending = Some(PendingQuestion::Call(call)),
+        }
     }
 
     /// The menu of `rename_disco`: the discoveries the player may call, under
