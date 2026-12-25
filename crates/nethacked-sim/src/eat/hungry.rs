@@ -70,13 +70,7 @@ impl SimulationWorld {
     /// C `lesshungry(num)`, after eating and after drinking fruit juice.
     // C: eat.c lesshungry
     pub(crate) fn lesshungry(&mut self, num: i32, events: &mut Vec<GameEvent>) {
-        let iseating = matches!(self.moveloop.occupation, Some(Occupation::Eating(_)));
-        self.lesshungry_at(num, iseating, events);
-    }
-
-    /// `lesshungry`; `iseating` also during the first bite, `force_save_hs`.
-    // C: part of eat.c lesshungry
-    pub(super) fn lesshungry_at(&mut self, num: i32, iseating: bool, events: &mut Vec<GameEvent>) {
+        let iseating = self.takes_a_bite();
         self.player_nutrition += num;
         if self.player_nutrition >= 2000 {
             if !iseating {
@@ -93,10 +87,7 @@ impl SimulationWorld {
         } else if self.player_nutrition >= 1500 && !self.hunger() {
             self.nearly_full(events);
         }
-        match iseating {
-            true => self.newuhs_of_meal(),
-            false => self.newuhs(false, events),
-        }
+        self.newuhs(false, events);
     }
 
     /// Reports when you're nearly full so all eating warns when you're about

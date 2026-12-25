@@ -193,10 +193,12 @@ impl SimulationWorld {
             _ => None,
         };
         if let Some((nutrition, eaten)) = amt {
-            self.lesshungry_at(nutrition, true, events);
+            self.moveloop.force_save_hs = true;
+            self.lesshungry(nutrition, events);
             if let Some(piece) = self.moveloop.victual.piece {
                 self.consume_oeaten(piece, eaten);
             }
+            self.moveloop.force_save_hs = false;
         }
         self.recalc_wt();
         false

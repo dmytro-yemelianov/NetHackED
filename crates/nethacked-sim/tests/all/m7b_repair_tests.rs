@@ -2,7 +2,8 @@
 
 use nethacked_arena::{CorpseSpecies, ItemId, ItemLocation};
 use nethacked_core::Reply;
-use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Ruleset};
+use nethacked_data::props::intrinsic::FROMOUTSIDE;
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, Prop, Ruleset};
 use nethacked_sim::{ActionAst, Buc, GameEvent, HungerState, SimulationWorld};
 use nethacked_types::{Locale, SlimingState};
 
@@ -176,18 +177,22 @@ fn become_a(w: &mut SimulationWorld, pm: M) {
     (w.hero.umonnum, w.hero.mh, w.hero.mhmax) = (mndx(w, pm), 30, 30);
 }
 
-/// eat.c eataccessory, do_wear.c find_ac: a ring of negative protection makes
-/// her armor class worse than none would, and a save keeps it so.
-#[test]
-fn an_eaten_ring_may_take_protection_below_none() {
-    // a game where the ring is of metal
+/// A xorn in a game where that ring is of metal.
+fn eats_rings_of_protection() -> SimulationWorld {
     let xorn = |seed| {
         let mut w = alone_on(seed);
         become_a(&mut w, M::XORN);
         let ring = w.mksobj(K::RIN_PROTECTION, false, false);
         w.is_edible(ring).then_some(w)
     };
-    let mut w = (1..20).find_map(xorn).expect("a metal ring");
+    (1..20).find_map(xorn).expect("a metal ring")
+}
+
+/// eat.c eataccessory, do_wear.c find_ac: a ring of negative protection makes
+/// her armor class worse than none would, and a save keeps it so.
+#[test]
+fn an_eaten_ring_may_take_protection_below_none() {
+    let mut w = eats_rings_of_protection();
     w.find_ac();
     let ac = w.arena.actors[w.player_id].ac;
     assert_eq!(w.divine_protection, 0);
@@ -225,4 +230,50 @@ fn slime_is_warned_of_while_she_turns_into_slime() {
     play(&mut w, ActionAst::Answer(Reply::No));
     assert!(!w.hero.uedibility);
     assert!(w.arena.items.contains_key(glob));
+}
+
+/// Satiated, one bite from choking, and hungry by nature: what she eats now
+/// comes up again and leaves her with 60.
+fn too_full(w: &mut SimulationWorld) {
+    for prop in [Prop::MagicalBreathing, Prop::Hunger] {
+        w.set_intrinsic(prop, FROMOUTSIDE);
+    }
+    (w.player_nutrition, w.uhs) = (1990, HungerState::Satiated);
+}
+
+/// eat.c bite, newuhs: the hunger of a first bite that comes up again is told
+/// at the end of the meal, against the state the meal began in.
+#[test]
+fn a_first_bite_that_comes_up_is_told_of_at_the_end() {
+    let mut w = alone();
+    too_full(&mut w);
+    let ration = w.mksobj(K::FOOD_RATION, false, false);
+    let ration = w.addinv(ration, &mut Vec::new());
+    let idx = letter(&w, ration);
+    let lines = play(&mut w, ActionAst::Eat(idx));
+    let hungry: Vec<_> = lines.iter().filter(|l| l.contains("hungry")).collect();
+    assert_eq!(hungry, ["You only feel hungry now."], "{lines:?}");
+    assert!(w.moveloop.save_hs.is_none());
+}
+
+/// eat.c eatspecial: its `occupation` keeps the hunger of what is no food
+/// quiet too, until the next look at it, which is after the ring's effect.
+#[test]
+fn what_is_no_food_comes_up_quietly() {
+    let mut w = eats_rings_of_protection();
+    for _ in 0..40 {
+        let ring = w.mksobj(K::RIN_PROTECTION, false, false);
+        let ring = w.addinv(ring, &mut Vec::new());
+        play(&mut w, ActionAst::Wait); // she is done with vomiting
+        too_full(&mut w);
+        let idx = letter(&w, ring);
+        let lines = play(&mut w, ActionAst::Eat(idx));
+        assert!(w.player_nutrition <= 60, "{lines:?}");
+        let at = |part: &str| lines.iter().position(|l| l.contains(part));
+        if let Some(magic) = at("Magic spreads") {
+            let hungry = at("hungry").unwrap_or(usize::MAX);
+            return assert!(magic < hungry, "{lines:?}");
+        }
+    }
+    panic!("no ring had an effect");
 }

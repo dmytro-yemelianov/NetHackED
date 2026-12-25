@@ -97,6 +97,10 @@ pub struct MoveLoop {
     /// C `newuhs`'s `save_hs` while `saved_hs`: the hunger state a meal
     /// began in, compared at its end.
     pub save_hs: Option<nethacked_core::HungerState>,
+    /// C `gf.force_save_hs`: a bite is being taken, though `occupation` does
+    /// not tell it. Never set between two commands.
+    #[serde(skip)]
+    pub force_save_hs: bool,
     /// C `u.usleep`: the turn she was put to sleep in (`fall_asleep`), 0
     /// when she was not, until `unmul`. A save of a flag reads as turn 1.
     #[serde(deserialize_with = "turn_or_flag")]

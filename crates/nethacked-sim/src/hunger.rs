@@ -56,13 +56,20 @@ impl SimulationWorld {
         self.newuhs(true, events);
     }
 
+    /// Whether she eats: `occupation == eatfood || force_save_hs`.
+    // C: part of eat.c newuhs, lesshungry
+    pub(crate) fn takes_a_bite(&self) -> bool {
+        self.moveloop.force_save_hs
+            || matches!(self.moveloop.occupation, Some(Occupation::Eating(_)))
+    }
+
     /// C `newuhs(incr)`: `u.uhs` follows the nutrition: fainting or starving
     /// below 1, Weak's Str loss, the hungry and weak lines, and a hero left
     /// without hit points dies "from hunger and exhaustion". During a meal
     /// the state it began in is kept, and compared at its end.
     // C: eat.c newuhs
     pub(crate) fn newuhs(&mut self, incr: bool, events: &mut Vec<GameEvent>) {
-        if matches!(self.moveloop.occupation, Some(Occupation::Eating(_))) {
+        if self.takes_a_bite() {
             return self.newuhs_of_meal();
         }
         if let Some(began) = self.moveloop.save_hs.take() {
@@ -127,7 +134,7 @@ impl SimulationWorld {
     /// bite's `force_save_hs`): the state the meal began in is kept, once,
     /// for its end.
     // C: eat.c newuhs
-    pub(crate) fn newuhs_of_meal(&mut self) {
+    fn newuhs_of_meal(&mut self) {
         self.moveloop.save_hs.get_or_insert(self.uhs);
         self.uhs = newhs(self.player_nutrition);
     }
