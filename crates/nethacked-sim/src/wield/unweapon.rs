@@ -1,6 +1,9 @@
 //! C `gu.unweapon`: whether the next blow first says that the hero bashes.
 
 use crate::events::GameEvent;
+use crate::hero_marks::TrapInfo;
+use crate::occupation::Occupation;
+use crate::question::{ItemsAsk, PendingQuestion};
 use crate::trap::parts::Part;
 use crate::weapon::{is_ammo, is_launcher, is_missile, is_pole, is_weptool};
 use crate::world::{say, SimulationWorld};
@@ -48,6 +51,13 @@ impl SimulationWorld {
     pub(crate) fn restore_marks(&mut self) {
         self.restore_unweapon();
         self.marks.hero_seq = (self.scheduler.turn as i64) << 3;
+        // C has no save in the middle of `use_trap` or `set_trap`: a world
+        // that waits there keeps its trap
+        let asks = matches!(&self.pending, Some(PendingQuestion::Items(q))
+            if matches!(q.ask, ItemsAsk::TrapContinue { .. }));
+        if !asks && self.moveloop.occupation != Some(Occupation::SettingTrap) {
+            self.marks.trapinfo = TrapInfo::default();
+        }
     }
 
     /// C `do_attack` between the exertion and the exercise: two weapons she

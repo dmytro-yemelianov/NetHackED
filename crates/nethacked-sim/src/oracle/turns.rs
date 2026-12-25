@@ -375,17 +375,20 @@ fn play(
             stub,
         ));
     }
+    if touched.outlived && !dead {
+        let text = "C's hero dies in this command (Die?), Rust's lives on";
+        return Some((None, DiffKind::Hero, text.into(), stub));
+    }
     if dead && (touched.outlived || !touched.hero) {
         return None; // C's `done` writes no state of a game that is over
     }
-    let diffs = compare_state(actual, exp, touched);
-    diffs.into_iter().next().map(|d| {
-        let id = d
-            .text
-            .strip_prefix("mon ")
-            .and_then(|t| t.split(' ').next());
-        (id.and_then(|i| i.parse().ok()), d.kind, d.text, stub)
-    })
+    let first = compare_state(actual, exp, touched).into_iter().next();
+    first.map(|d| (monster_of(&d.text), d.kind, d.text, stub))
+}
+
+/// The id of the monster a difference is about.
+fn monster_of(text: &str) -> Option<u32> {
+    text.strip_prefix("mon ")?.split(' ').next()?.parse().ok()
 }
 
 /// Plays the hero's commands of the trace and compares the world after each

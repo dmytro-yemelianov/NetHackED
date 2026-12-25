@@ -7,6 +7,7 @@ use crate::weapon::is_pole;
 use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::{ActionAst, Reply};
+use nethacked_data::mondata::nohands;
 use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_i18n::{grammar::makeplural, Messages};
 use nethacked_types::{Buc, Direction, ItemClass};
@@ -198,6 +199,10 @@ impl SimulationWorld {
     // C: apply.c dorub
     pub fn handle_rub(&mut self, item_index: usize) -> Vec<GameEvent> {
         let mut events = Vec::new();
+        if self.youmonst_data().is_some_and(nohands) {
+            say(&mut events, Messages::cant_rub_without_hands(self.locale));
+            return events; // ECMD_OK
+        }
         let Some(&obj) = self.invent().get(item_index) else {
             events.push(GameEvent::LogMessage {
                 text: "You don't have that item to rub.".into(),

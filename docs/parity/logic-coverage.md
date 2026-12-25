@@ -9,19 +9,19 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1467 | 819 |
+| all | 5081 | 1664 | 1467 | 822 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| combat | 251 | 169 | 169 | 106 |
-| hero | 229 | 90 | 86 | 32 |
+| combat | 251 | 169 | 169 | 107 |
+| hero | 229 | 90 | 86 | 33 |
 | interface | 1616 | 233 | 87 | 44 |
 | items | 1303 | 541 | 516 | 254 |
 | levelgen | 572 | 125 | 115 | 38 |
 | monsters | 462 | 184 | 183 | 141 |
-| world | 648 | 322 | 311 | 204 |
+| world | 648 | 322 | 311 | 205 |
 
 ## By file
 
@@ -105,7 +105,7 @@ Referenced is not the same as ported exactly.
 | pager.c | interface | 46 | 10 | 1 | 1 |
 | pickup.c | items | 66 | 32 | 26 | 18 |
 | pline.c | interface | 31 | 11 | 3 | 1 |
-| polyself.c | hero | 34 | 20 | 20 | 1 |
+| polyself.c | hero | 34 | 20 | 20 | 2 |
 | potion.c | items | 66 | 50 | 50 | 18 |
 | pray.c | hero | 45 | 28 | 28 | 6 |
 | priest.c | monsters | 23 | 6 | 6 | 5 |
@@ -137,12 +137,12 @@ Referenced is not the same as ported exactly.
 | symbols.c | interface | 27 | 1 | 0 | 0 |
 | sys.c | interface | 3 | 0 | 0 | 0 |
 | teleport.c | world | 37 | 23 | 22 | 20 |
-| timeout.c | world | 54 | 19 | 19 | 9 |
+| timeout.c | world | 54 | 19 | 19 | 10 |
 | topten.c | interface | 24 | 2 | 2 | 0 |
 | track.c | world | 6 | 0 | 0 | 0 |
 | trap.c | world | 124 | 73 | 73 | 52 |
 | u_init.c | hero | 17 | 6 | 6 | 6 |
-| uhitm.c | combat | 102 | 80 | 80 | 43 |
+| uhitm.c | combat | 102 | 80 | 80 | 44 |
 | utf8map.c | interface | 6 | 0 | 0 | 0 |
 | vault.c | world | 25 | 11 | 11 | 6 |
 | version.c | interface | 18 | 2 | 0 | 0 |

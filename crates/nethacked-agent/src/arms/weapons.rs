@@ -335,6 +335,11 @@ fn form(w: &SimulationWorld) -> Option<&MonsterDef> {
     defs.find(|d| d.id.is_some_and(|i| usize::from(i.0) == mnum))
 }
 
+/// C `nohands(gy.youmonst.data)`.
+pub(super) fn handless(w: &SimulationWorld) -> bool {
+    form(w).is_some_and(nethacked_data::mondata::nohands)
+}
+
 /// C `cantwield(gy.youmonst.data)`: no hands, or very small.
 fn cantwield(w: &SimulationWorld) -> bool {
     form(w).is_some_and(|d| nethacked_data::mondata::nohands(d) || d.size < MonsterSize::Small)
@@ -343,8 +348,7 @@ fn cantwield(w: &SimulationWorld) -> bool {
 /// C `ok_to_throw` before any prompt. Not modelled: `notake` forms (M7).
 // C: dothrow.c ok_to_throw
 fn ok_to_throw(w: &SimulationWorld) -> bool {
-    let nohands = form(w).is_some_and(nethacked_data::mondata::nohands);
-    !nohands && !w.loaded_too_much()
+    !handless(w) && !w.loaded_too_much()
 }
 
 /// The step whose `ok_to_throw` says C's refusal and takes no time.

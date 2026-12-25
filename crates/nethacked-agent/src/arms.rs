@@ -60,6 +60,10 @@ impl AgentSession {
             Command::Teleport => Ok(Plan::Act(ActionAst::Teleport)),
             Command::Read => self.read(answers),
             Command::Apply => self.apply(answers),
+            // C: apply.c dorub, before it asks what
+            Command::Rub if weapons::handless(w) => {
+                Err(refuse(Messages::cant_rub_without_hands(w.locale)))
+            }
             Command::Rub => self.item_arm("rub", &filters::RUB, answers, ActionAst::Rub),
             Command::Eat => self.eat(answers),
             Command::Wear => self.put_on("wear", &filters::WEAR, answers),
