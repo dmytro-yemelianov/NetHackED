@@ -1,7 +1,7 @@
 ; lt-cursed-oil: she lights a cursed potion of oil
 @turns
 @magic
-@want msg 
+@want You snuff the lit potion
 @retry 5
 yn-default n
 setup

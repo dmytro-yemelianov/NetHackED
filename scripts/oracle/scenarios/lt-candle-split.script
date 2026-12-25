@@ -1,7 +1,7 @@
 ; lt-candle-split: one candle of a pile is split off and lit
 @turns
 @magic
-@want msg 
+@want tallow candles' flames burn
 yn-default n
 setup
 identify

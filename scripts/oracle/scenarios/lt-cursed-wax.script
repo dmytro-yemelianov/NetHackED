@@ -1,7 +1,7 @@
 ; lt-cursed-wax: she lights a cursed wax candle
 @turns
 @magic
-@want msg 
+@want You snuff out your wax candle
 @retry 5
 yn-default n
 setup

@@ -1,7 +1,7 @@
 ; tn-kit-cursed-rotten: a cursed kit tins an old corpse and it is eaten
 @turns
 @magic
-@want (?i)tin
+@want You consume rotten newt
 @retry 5
 yn-default n
 setup

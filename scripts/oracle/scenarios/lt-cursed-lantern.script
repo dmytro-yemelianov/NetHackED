@@ -1,7 +1,7 @@
 ; lt-cursed-lantern: she lights a cursed brass lantern
 @turns
 @magic
-@want msg 
+@want brass lantern flickers for a moment
 @retry 5
 yn-default n
 setup

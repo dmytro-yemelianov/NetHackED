@@ -1,7 +1,7 @@
 ; lt-cursed-magic-lamp: she lights a cursed magic lamp
 @turns
 @magic
-@want msg 
+@want magic lamp flickers for a moment
 @retry 5
 yn-default n
 setup

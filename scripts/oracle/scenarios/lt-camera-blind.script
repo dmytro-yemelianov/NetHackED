@@ -1,7 +1,7 @@
 ; lt-camera-blind: a flash at the blind
 @turns
 @magic
-@want msg 
+@want flash of light shines on the jackal
 yn-default n
 setup
 identify

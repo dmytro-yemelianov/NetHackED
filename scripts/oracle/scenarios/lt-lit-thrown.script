@@ -1,7 +1,7 @@
 ; lt-lit-thrown: she throws a lit lamp
 @turns
 @magic
-@want msg 
+@want oil lamp misses the jackal
 yn-default n
 setup
 identify

@@ -1,7 +1,7 @@
 ; lt-cursed-tallow: she lights a cursed tallow candle
 @turns
 @magic
-@want msg 
+@want tallow candle flickers for a moment
 @retry 5
 yn-default n
 setup

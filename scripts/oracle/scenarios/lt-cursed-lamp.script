@@ -1,7 +1,7 @@
 ; lt-cursed-lamp: she lights a cursed oil lamp
 @turns
 @magic
-@want msg 
+@want lamp is now off
 @retry 5
 yn-default n
 setup

@@ -1,7 +1,7 @@
 ; tn-kit-blessed-rotten: a blessed kit tins an old corpse
 @turns
 @magic
-@want (?i)tin
+@want a tin of newt meat
 yn-default n
 setup
 set rot b 100
