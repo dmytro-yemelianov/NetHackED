@@ -342,8 +342,8 @@ As in the [M7a plan](2026-12-24-m7a-magic.md#run-protocol-orchestrator).
 
 **Ports** none.
 
-- [ ] An arm for each new command and question; each new trace replays up to the first stub, and the test names that stub.
-- [ ] O1's 654 rows that differ before a stub are sorted by cause: the loader, the replay's arms or a start value (repaired here), or C that a card of wave 1 ports (the card is named). No porter looks for a fault of the tests.
+- [x] An arm for each new command and question; each new trace replays up to the first stub, and the test names that stub.
+- [x] O1's 654 rows that differ before a stub are sorted by cause: the loader, the replay's arms or a start value (repaired here), or C that a card of wave 1 ports (the card is named). No porter looks for a fault of the tests.
 
 ## Wave 1
 
@@ -360,7 +360,7 @@ As in the [M7a plan](2026-12-24-m7a-magic.md#run-protocol-orchestrator).
 - [ ] What a role or race changes elsewhere and still stands on a fixed value: the Samurai's names of things and martial arts, the Priest who sees curses, the Ranger's multishot, the Caveman's meals.
 - [ ] Replay the card's scenes, each random number included.
 - [ ] `vary_init_attr` runs between `init_attr` and `u_init_carry_attr_boost`. The exceptions for its draws in `m4_gate1.rs` and `kit_tests.rs` go. The goldens of new games move by this cause, proven alone.
-- [ ] `role_init` draws both rn2(100) and `u_init_misc` its rn2(10), at C's place. The readers of handedness (steal/take.rs, wear/on.rs, wear/off.rs) and of the leader's and nemesis's gender (makemon.c, questpgr.c) are switched. The engine's `role_init` runs at a load too, as C's does: the card says what the draw does there.
+- [ ] `role_init` draws both rn2(100) and `u_init_misc` its rn2(10), at C's place. The readers of handedness (steal/take.rs, wear/on.rs, wear/off.rs, and the names of worn and wielded things in the i18n crate's objnam/worn.rs, which say "right hand" always) and of the leader's and nemesis's gender (makemon.c, questpgr.c) are switched. The engine's `role_init` runs at a load too, as C's does: the card says what the draw does there.
 - [ ] `genl_player_setup` works over X2's object of the choice.
 - [ ] `pauper` stays with the other role-play options (M8): a marker in `u_init_skills_discoveries`, and the one of `pets/make.rs` says M8.
 

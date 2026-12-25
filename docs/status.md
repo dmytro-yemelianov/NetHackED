@@ -12,7 +12,7 @@ The board of M7a is in the git history (`6957be96`); its reports are in `~/.cach
 | X1 | sim | Sonnet | done | `f9678208` | the thirteen roles; no golden moved |
 | X2 | sim | Sonnet | done | `4d984044` | fields, stubs, questions, the choice's object; no golden moved |
 | O1 | oracle | Sonnet | done | `a31a3c57` | 828 scenes; 8 draw lines no scene reaches |
-| O2 | oracle | Sonnet | running | | wave 0; with the sorting of O1's differing rows |
+| O2 | oracle | Sonnet | done | `22c87ed8` | 106 of 828 scenes whole, 60 at a stub, 25 unplayed; the 637 that differ are sorted by card |
 | R1 | roles | Opus | waits | | wave 1 |
 | E1 | food | Opus | waits | | wave 1 |
 | E2 | food | Opus | waits | | wave 1, after E1 |
