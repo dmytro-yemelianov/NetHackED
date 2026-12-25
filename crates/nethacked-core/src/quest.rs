@@ -72,7 +72,6 @@ pub struct QuestState {
     #[serde(default)]
     pub killed_nemesis: bool,
     /// C `svq.quest_status.ldrgend`: the leader's gender (0 male, 1 female, 2 neuter).
-    // not modelled: role_init's draw of it (R1)
     pub ldrgend: u8,
     /// C `svq.quest_status.nemgend`: the nemesis's gender, likewise.
     pub nemgend: u8,

@@ -172,6 +172,17 @@ fn before_the_log(name: &str, w: &mut SimulationWorld) {
     last_letter(name, w);
 }
 
+/// Whether her kit had taught her the scroll that she writes, which no line tells: C asks her
+/// luck only for a type she does not know (write.c:321). The engine's own kit taught her others.
+// C: write.c dowrite
+fn written_type(name: &str, trace: &str, w: &mut SimulationWorld) {
+    let writes = |l: &String| l.starts_with("line ") && l.ends_with("identify");
+    if script(name).iter().any(writes) && trace.contains("\ncmd line ") {
+        let known = !trace.contains("@dowrite write.c:321");
+        w.set_oc_name_known(K::SCR_IDENTIFY, known);
+    }
+}
+
 /// The trace of a priest, whose gods are those of a role that C drew before the log: no line
 /// tells which, so in her messages each god goes by the name the engine has for want of one.
 // C: role.c role_init
@@ -201,8 +212,12 @@ fn nameless_gods(trace: String) -> String {
 
 fn replay(name: &str) -> TurnReport {
     let trace = std::fs::read_to_string(format!("{ROOT}/traces/{name}.trace")).expect("the trace");
-    let trace = oracle::parse(&nameless_gods(trace)).expect("a trace");
-    replay_turns_from(&trace, |w| before_the_log(name, w))
+    let trace = nameless_gods(trace);
+    let parsed = oracle::parse(&trace).expect("a trace");
+    replay_turns_from(&parsed, |w| {
+        before_the_log(name, w);
+        written_type(name, &trace, w);
+    })
 }
 
 /// The row of each trace, by card.

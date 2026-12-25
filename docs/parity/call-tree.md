@@ -13,10 +13,10 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 | done | 2228 | 1778 | 450 | 14,329 | 93 | 528 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 58 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 609 | 381 | 15,512 | 174 | 195 |
-| M8 | 262 | 50 | 212 | 9,585 | 20 | 35 |
+| M7 | 990 | 610 | 380 | 15,490 | 174 | 195 |
+| M8 | 262 | 51 | 211 | 9,330 | 20 | 42 |
 | ui | 1185 | 192 | 993 | 28,898 | 16 | 85 |
-| **all** | 5075 | 3017 | 2058 | 68,961 | 304 | 929 |
+| **all** | 5075 | 3019 | 2056 | 68,684 | 304 | 936 |
 
 ## The plan's tree (M7b)
 
@@ -541,6 +541,7 @@ Silent calls are in italics.
 | hack.c `u_simple_floortyp` | *`is_waterwall`* |
 | hack.c `water_turbulence` | *`on_level`* |
 | hack.c `weight_cap` | *`float_vs_flight`*, *`on_level`* |
+| insight.c `background_enlightenment` | *`In_quest`*, *`depth`*, *`dunlev`*, *`midnight`*, *`newuexp`*, *`night`*, *`on_level`* |
 | invent.c `count_contents` | *`get_obj_location`* |
 | invent.c `delobj_core` | `obj_extract_self` |
 | invent.c `dfeature_at` | *`is_ice`*, *`is_lava`* |

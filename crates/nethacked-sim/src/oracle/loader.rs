@@ -78,6 +78,16 @@ fn role(word: &str) -> Option<RoleId> {
     })
 }
 
+fn race(word: &str) -> RaceId {
+    match word {
+        "elf" => RaceId::Elf,
+        "dwarf" => RaceId::Dwarf,
+        "gnome" => RaceId::Gnome,
+        "orc" => RaceId::Orc,
+        _ => RaceId::Human,
+    }
+}
+
 fn alignment(word: &str) -> Alignment {
     match word {
         "lawful" => Alignment::Lawful,
@@ -87,7 +97,7 @@ fn alignment(word: &str) -> Alignment {
 }
 
 /// The dungeon of the game the kit starts with `seed`: `init_dungeons` after the draws of
-/// `init_objects`, in the debug mode, on the generator that C seeds first.
+/// `init_objects` and `role_init`, in the debug mode, on the generator that C seeds first.
 // C: allmain.c newgame
 fn dungeon_of(seed: u64, mut game: SimulationWorld) -> Dungeon {
     let core = splitmix(seed).next().unwrap_or(0);
@@ -95,6 +105,7 @@ fn dungeon_of(seed: u64, mut game: SimulationWorld) -> Dungeon {
     game.attach_raw((0..2_000).map(|_| g.next_u64()).collect());
     game.replay.wizard = true;
     game.init_objects();
+    game.role_init_draws();
     game.init_dungeons();
     let mut dungeon = game.dungeon;
     // the first level of these games is made: its themes' file is run, and not read again
@@ -110,7 +121,7 @@ pub(super) fn bare_world(t: &Trace) -> SimulationWorld {
     let config = CharacterConfig {
         name: "wizard".into(),
         role: role(h("role")).unwrap_or(RoleId::Valkyrie),
-        race: RaceId::Human,
+        race: race(h("race")),
         gender: if h("gender") == "male" {
             Gender::Male
         } else {

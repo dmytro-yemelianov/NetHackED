@@ -466,7 +466,13 @@ def render_pantheons(roles):
         gods = [g.removeprefix("_") for g in r["gods"]]
         value = "None" if not any(gods) else "Some([" + ", ".join(rs(g) for g in gods) + "])"
         out += f"        RoleId::{role_variant(r)} => {value},\n"
-    return out + "    }\n}\n"
+    out += "    }\n}\n\n/// Which of them has C's leading `_`, a goddess: lawful, neutral, chaotic.\n"
+    out += "pub(super) fn goddesses(role: RoleId) -> [bool; 3] {\n    match role {\n"
+    for r in roles:
+        if any(g.startswith("_") for g in r["gods"]):
+            flags = ", ".join("true" if g.startswith("_") else "false" for g in r["gods"])
+            out += f"        RoleId::{role_variant(r)} => [{flags}],\n"
+    return out + "        _ => [false; 3],\n    }\n}\n"
 
 
 def render_roles(roles, races):

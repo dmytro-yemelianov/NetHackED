@@ -4,7 +4,7 @@ use nethacked_types::{Alignment, Deity, Pantheon};
 #[rustfmt::skip]
 #[path = "generated/pantheons.rs"]
 mod gods;
-use gods::god_names;
+use gods::{god_names, goddesses};
 
 /// Returns the 3-deity pantheon (Lawful, Neutral, Chaotic) for a character role.
 // not modelled: role_init's draw of another role's gods for a Priest, who has none (R1); until
@@ -19,6 +19,23 @@ pub fn get_pantheon_for_role(role: RoleId) -> Pantheon {
         lawful: deity(lawful, Alignment::Lawful),
         neutral: deity(neutral, Alignment::Neutral),
         chaotic: deity(chaotic, Alignment::Chaotic),
+    }
+}
+
+/// C `align_gtitle(alignment)`: "god", or "goddess" when the role's god of `align` is one.
+// typed: C's own words for the quest texts' `%G`
+// C: pray.c align_gtitle
+pub fn align_gtitle(role: RoleId, align: Option<Alignment>) -> &'static str {
+    let [lawful, neutral, chaotic] = goddesses(role);
+    let goddess = match align {
+        Some(Alignment::Lawful) => lawful,
+        Some(Alignment::Neutral) => neutral,
+        Some(Alignment::Chaotic) => chaotic,
+        Some(Alignment::Unaligned) | None => false,
+    };
+    match goddess {
+        true => "goddess",
+        false => "god",
     }
 }
 

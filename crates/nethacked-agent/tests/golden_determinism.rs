@@ -125,6 +125,9 @@
 //! Combat was rebaselined on 2026-12-25 for the view's `HeroHurt` event, and
 //! `RayDrawn` now goes before what the ray did: with the one taken out and
 //! the other put back, all 3 old values pass.
+//! Runs and logs were rebaselined the same day for the rn2(100) that C's
+//! `role_init` draws for the gender of an Archaeologist's and a Wizard's
+//! nemesis, and the rn2(13) of a Priest's gods: without them all old values pass.
 //! Unintended changes fail.
 use nethacked_agent::arena::run_seed_games;
 use nethacked_data::monsters::{MonsterArchetype, BESTIARY};
@@ -224,9 +227,9 @@ const DIRS: [Direction; 8] = [
 // reads Elbereth. The two repairs together give these values; with Y3's test back, Y4's own pass
 // (2_010_981_335_699_134_668, 18_006_429_631_658_331_365 and the old seeds 3 and 4).
 const EXPECTED_RUNS: [u64; 4] = [
-    9_163_680_775_081_571_297,
-    10_460_426_824_180_720_667,
-    2_283_205_563_905_176_667,
+    17_089_371_711_247_369_554,
+    17_035_676_232_125_442_450,
+    6_990_881_408_004_388_990,
     14_088_514_905_952_182_871,
 ];
 // M3 K2: the Barbarian moved with the two-handed 3/2 Str bonus
@@ -255,14 +258,14 @@ const EXPECTED_RUNS: [u64; 4] = [
 // levels have them (mklev.c:784). Taking the test out restores the old values.
 const EXPECTED_LOGS: [u64; 9] = [
     9_949_225_318_503_062_439,
-    14_057_165_875_814_901_454,
+    6_215_508_252_086_334_293,
     5_439_145_815_663_882_110,
     5_087_278_956_627_497_500,
     12_949_382_488_596_931_054,
     12_608_433_078_545_254_295,
     5_509_719_703_259_927_543,
     3_544_023_993_206_437_386,
-    15_589_567_759_924_691_020,
+    6_651_756_238_166_816_057,
 ];
 
 #[test]

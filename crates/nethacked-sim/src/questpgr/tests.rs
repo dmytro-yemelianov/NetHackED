@@ -1,3 +1,6 @@
+use nethacked_data::{CharacterConfig, RoleId};
+use nethacked_types::Alignment;
+
 use super::*;
 
 /// `quest.lua` in small: its shape, not its words.
@@ -96,4 +99,27 @@ fn the_games_file_has_every_text_that_quest_c_asks_for() {
             );
         }
     }
+}
+
+// C: questpgr.c qtext_pronoun; pray.c align_gtitle
+#[test]
+fn a_text_has_the_genders_of_the_god_the_leader_and_the_nemesis() {
+    let config = |role, alignment| CharacterConfig {
+        role,
+        alignment,
+        ..CharacterConfig::default()
+    };
+    let told = |role, alignment, nemgend, line: &str| {
+        let mut w = SimulationWorld::new_with_character(1, config(role, alignment));
+        w.quest_state.nemgend = nemgend;
+        w.convert_line(line)
+    };
+    let line = "Your %G %d, %dh; %lh, %lj; %nH, %ni, %nj";
+    let healer = told(RoleId::Healer, Alignment::Neutral, 0, line);
+    assert_eq!(healer, "Your god Hermes, he; he, his; He, him, his");
+    let tourist = told(RoleId::Tourist, Alignment::Neutral, 1, line);
+    assert_eq!(
+        tourist,
+        "Your goddess The Lady, she; he, his; She, her, her"
+    );
 }

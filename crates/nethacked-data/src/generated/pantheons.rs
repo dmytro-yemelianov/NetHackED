@@ -21,3 +21,16 @@ pub(super) fn god_names(role: RoleId) -> Option<[&'static str; 3]> {
         RoleId::Wizard => Some(["Ptah", "Thoth", "Anhur"]),
     }
 }
+
+/// Which of them has C's leading `_`, a goddess: lawful, neutral, chaotic.
+pub(super) fn goddesses(role: RoleId) -> [bool; 3] {
+    match role {
+        RoleId::Caveman => [false, true, false],
+        RoleId::Healer => [true, false, false],
+        RoleId::Knight => [false, true, false],
+        RoleId::Ranger => [false, true, false],
+        RoleId::Samurai => [true, false, false],
+        RoleId::Tourist => [false, true, false],
+        _ => [false; 3],
+    }
+}
