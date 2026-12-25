@@ -20,14 +20,14 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ## The plan's tree (M7b)
 
-265 functions on the cards' **Ports** lines, 247 ported; 72 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 22 unported functions they reach (1,078 C lines), 0 of them without an owner.
+267 functions on the cards' **Ports** lines, 248 ported; 94 calls their Rust does not make and no marker excuses (15 observable, the rest silent; silent ones in italics); 23 unported functions they reach (1,090 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
 | M7 | 1 | 176 |
 | M7b | 1 | 12 |
 | M7c | 1 | 247 |
-| M8 | 12 | 511 |
+| M8 | 13 | 523 |
 | interface | 7 | 132 |
 
 ### A1
@@ -217,6 +217,22 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 ### X2
 
 0 ports, 0 ported, 0 missing calls, 0 unported functions reached.
+
+### Y1
+
+1 ports, 0 ported, 0 missing calls, 1 unported functions reached.
+
+| Reached | Depth | From | C lines | Owner |
+|---|---:|---|---:|---|
+| cmd.c `cmdq_clear` | 1 | `glibr` | 12 | M8 |
+
+### Y2
+
+1 ports, 1 ported, 22 missing calls, 0 unported functions reached.
+
+| Port | Missing calls |
+|---|---|
+| uhitm.c `hmon_hitmon_misc_obj` | `exercise`, `mon_nam`, `breaktest`, `explode`, `useupall`, `place_object`, `setmangry`, `monflee`, `munstone`, `observe_object`, `singular`, `xname`, `obfree`, `minstapetrify`, `dmgval`, *`change_luck`*, *`weight`*, *`Resists_Elem`*, *`can_blnd`*, *`mon_hates_blessings`*, *`mon_hates_silver`*, *`obj_stop_timers`* |
 
 ### Z1
 

@@ -22,6 +22,9 @@ The board of M7a is in the git history (`6957be96`); its reports are in `~/.cach
 | A2 | arti | Opus | done | `4d0c9718` | 44 of 51 scenes |
 | D2 | scrolls | Opus | done | `a910e775` | 154 of 160 scenes whole; the four golden runs moved with the potions |
 | D1 | scrolls | Opus | done | `6875e115` | 76 of 79 scenes whole; two golden runs moved with detection |
+| Review 1 | orchestrator | Opus | done | | 17 findings, none refuted (GR30-1 to GR30-17) |
+| Y1 | food | Opus | running | | repairs of gate 1: meals, stored levels, `glibr` |
+| Y2 | arti | Opus | running | | repairs of gate 1: artifacts, blows, digging, detection |
 | F1 | surface | Sonnet | waits | | wave 2 |
 | Z1 | sim | Sonnet | waits | | wave 2, after F1 and the repairs |
 

@@ -33,6 +33,8 @@ The constraints of the [M7a plan](2026-12-24-m7a-magic.md#global-constraints) ho
 | 1 | Light | L1, K1 | Opus | `light` | gate 0 |
 | 1 | Artifacts | A1, A2 | Opus | `arti` | gate 0 |
 | 1 | Scrolls | D2, D1 | Opus | `scrolls` | gate 0 |
+| 2 | Repair meals | Y1 | Opus | `food` | gate 1's review |
+| 2 | Repair blows | Y2 | Opus | `arti` | gate 1's review |
 | 2 | Frontends | F1 | Sonnet | `surface` | gate 1 |
 | 2 | Cleanup | Z1 | Sonnet | `sim` | F1 and the repairs |
 
@@ -156,6 +158,7 @@ Gate 0 follows wave 0, gate 1 wave 1 with its review, gate 2 wave 2 with the fin
 | `trapped_chest_at` | D1 | X1 |
 | `trapped_door_at` | D1 | X1 |
 | `use_crystal_ball` | D1 | X1, A2 |
+| `glibr` | Y1 | X1 |
 
 ## Calls of done ports into the cards
 
@@ -273,6 +276,7 @@ The callee's card makes each, at C's line. The section reads none when every cal
 | `trapped_chest_at` (D1) | `trap_description` (pager.c:174) |
 | `trapped_door_at` (D1) | `trap_description` (pager.c:176) |
 | `use_crystal_ball` (D1) | `doapply` (apply.c:4359) |
+| `glibr` (Y1) | `moveloop_core` (allmain.c:273) |
 
 Shared callers, whose one card makes the calls owed there (against the stubs of the others):
 
@@ -462,6 +466,42 @@ As in the [M7a plan](2026-12-24-m7a-magic.md#run-protocol-orchestrator).
 **Gate 1:** the whole check, the review of wave 1, `feat/m7` pushed.
 
 ## Wave 2
+
+### Task Y1: Repairs of meals, stored levels and slippery fingers (Opus, lane `food`)
+
+**Ports** `glibr`.
+
+The claims with their evidence and fixes are in `Y1-findings.md` beside the brief.
+
+- [ ] GR30-1: A meal left on the floor of another level starts anew when she comes back.
+- [ ] GR30-2: A negative ring of protection, eaten, does not take divine protection below 0.
+- [ ] GR30-3: A tin left half open on another level still gives its 200 nutrition.
+- [ ] GR30-4: The warning of food says nothing of green slime to a hero who turns into slime.
+- [ ] GR30-5: A first bite that chokes her reports hunger in the middle of the bite.
+- [ ] GR30-6: A corpse that made her ill loses the lines of the cockatrice and the floating eye.
+- [ ] GR30-7: The burn timer of a lit object is lost when the monster that carries it goes to another level. Look at every other timer of such a pack too (eggs, corpses, figurines).
+- [ ] `glibr`: slippery fingers drop her rings and her weapons, before `nh_timeout` in the turn, with the hand she uses.
+- [ ] A test each that fails on the old code.
+
+### Task Y2: Repairs of artifacts, blows, digging and detection (Opus, lane `arti`)
+
+**Ports** `hmon_hitmon_misc_obj`.
+
+The claims with their evidence and fixes are in `Y2-findings.md` beside the brief.
+
+- [ ] GR30-8: The flood of a digging ray from a pit begins at the hero's pit, not at the one beside the liquid.
+- [ ] GR30-9: A polymorphed hero's missile takes her own level and race for the roll to hit.
+- [ ] GR30-10: A demon banished to level 0 of Gehennom never comes back.
+- [ ] GR30-11: Escape at the direction of an invoked Grimtooth or Sunsword costs a turn.
+- [ ] GR30-12: The Master Key of Thievery forgets that it always disarms as soon as a question is asked.
+- [ ] GR30-13: The Master Key stays charged when she changes her mind at a later question.
+- [ ] GR30-14: A kicked weapon trains the skill of the wielded one.
+- [ ] GR30-15: Blessed object detection sees the packs beyond the first monster with gold.
+- [ ] GR30-16: A blind hero who finds a secret door by magic does not get it on her map.
+- [ ] GR30-17: The question that names a scroll of gold detection is lost after the look at the traps.
+- [ ] `hmon_hitmon_misc_obj`: the damage of an object that is no weapon goes by its weight, and eggs break, hatch or petrify, thrown and in the hand.
+- [ ] The kick of a tree: the buzzing, the fruit and the bees (dokick.c `dokick`); the marker of M7b goes.
+- [ ] A test each that fails on the old code; a question goes on the same after save and load.
 
 ### Task F1: The choice of a character, the APIs, the terminal and the page (Sonnet, lane `surface`)
 

@@ -8,7 +8,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 - **Graph.** 1664 mechanics functions. 1398 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 256 unported functions remain, with 141 calls among them.
 - **Clusters.** Strongly connected parts first: 0 with more than one function ( functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
-- **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B, M6B, M6C, M7A and M7B plans (below): at most 15 functions and 870 C lines (`end - line`). Draws and messages are shown, not capped.
+- **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B, M6B, M6C, M7A and M7B plans (below): at most 15 functions and 867 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6c, `hero` M7). Else unassigned, with the first milestone that calls it.
 - **Order.** Inside a milestone a cluster's callees come first; in a cycle, the cluster with the fewest open callees goes first. *Later* lists the callees that sit in a later milestone or are unassigned: the order of the milestones runs against the calls there.
 
@@ -171,7 +171,9 @@ Each engine slice (lanes `arti`, `bill`, `bridge`, `calls`, `cast`, `create`, `d
 | 2026-12-25-m7 | A2 | 22 | 559 | 12 | 21 |
 | 2026-12-25-m7 | D2 | 48 | 1840 | 44 | 96 |
 | 2026-12-25-m7 | D1 | 22 | 1366 | 16 | 43 |
-| **median** | | **15** | **870** | **12** | **14** |
+| 2026-12-25-m7 | Y1 | 1 | 100 | 0 | 3 |
+| 2026-12-25-m7 | Y2 | 1 | 265 | 8 | 13 |
+| **median** | | **15** | **867** | **12** | **13** |
 
 ## Totals
 
