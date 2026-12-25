@@ -1,32 +1,36 @@
 //! The hero's melee (C `uhitm.c`).
 
-use nethacked_arena::{ActorId, ActorRecord, ItemId};
+use nethacked_arena::ActorId;
 use nethacked_core::combat::{
-    attack_hits, ordinary_hero_attribute_hit_bonus, ordinary_hero_strength_damage_bonus,
-    to_hit_value,
+    ordinary_hero_attribute_hit_bonus, ordinary_hero_strength_damage_bonus,
 };
-use nethacked_i18n::Messages;
-use nethacked_types::AttackType as At;
 
 use crate::attributes::Attr;
 use crate::events::GameEvent;
-use crate::weapon::{Target, WeaponObj};
-use crate::world::{say, SimulationWorld};
-use crate::worm::slice_or_chop;
+use crate::world::SimulationWorld;
 
 mod bare_hands;
 mod blow_msg;
 mod checks;
+mod cleave;
+mod damageum;
+mod form_body;
 mod forms;
+mod gulp_effects;
+mod gulpum;
 mod hitmon;
+mod hitum;
 mod hmon;
+mod joust;
 mod lance;
 mod mimic;
 mod misc_obj;
 mod potion;
 mod roll;
+mod shade;
 mod silver;
 mod splash;
+mod steal;
 mod survived;
 mod weapon_hit;
 
@@ -48,6 +52,7 @@ pub(crate) struct HitData {
     pub(crate) get_dmg_bonus: bool,
     /// C `hittxt`: the blow said its own line.
     pub(crate) hittxt: bool,
+    /// C `barehand_silver_rings`: 0 or 1, both hands are the same as one.
     pub(crate) barehand_silver_rings: bool,
     pub(crate) silvermsg: bool,
     pub(crate) silverobj: bool,
@@ -60,11 +65,11 @@ pub(crate) struct HitData {
     pub(crate) poiskilled: bool,
     pub(crate) destroyed: bool,
     /// C `jousting`: 1 a joust, -1 the lance breaks.
-    #[allow(dead_code)] // card H1 sets and reads it
     pub(crate) jousting: i32,
     /// C `already_killed`: the blow has seen to the death itself.
-    #[allow(dead_code)] // card H1 sets and reads it
     pub(crate) already_killed: bool,
+    /// C `offmap`: the blow has knocked its target off the level.
+    pub(crate) offmap: bool,
     /// C `doreturn` and `retval`: the hit ends here, whether `mon` lives.
     pub(crate) doreturn: Option<bool>,
     pub(crate) saved_oname: String,
@@ -98,6 +103,7 @@ impl HitData {
             destroyed: false,
             jousting: 0,
             already_killed: false,
+            offmap: false,
             doreturn: None,
             saved_oname: String::new(),
         }
@@ -105,8 +111,8 @@ impl HitData {
 }
 
 impl SimulationWorld {
-    /// The end of `do_attack`: her blows at `mon`. `bloodthirsty`: Stormbringer
-    /// overrode confirmation.
+    /// The end of `do_attack`: her blows at `mon`, or those of her form.
+    /// `bloodthirsty`: Stormbringer overrode confirmation.
     // C: uhitm.c do_attack
     pub(crate) fn hero_attacks(
         &mut self,
@@ -114,175 +120,22 @@ impl SimulationWorld {
         bloodthirsty: bool,
         events: &mut Vec<GameEvent>,
     ) {
-        self.hitum(mon, bloodthirsty, events);
-    }
-
-    /// The hero's weapon attack: one hit, or two with two weapons (or a
-    /// martial artist's double punch), each answered by the target's
-    /// `passive`. Returns whether `mon` lives. Not modelled: Cleaver's
-    /// `hitum_cleave` (M7c); `mon_maybe_unparalyze` (M7-35).
-    // C: uhitm.c hitum
-    fn hitum(&mut self, mon: ActorId, bloodthirsty: bool, events: &mut Vec<GameEvent>) -> bool {
-        let wepbefore = self.uwep();
-        let secondwep = if self.worn().twoweap() {
-            self.uswapwep()
+        if self.hero.upolyd() {
+            self.hmonas(mon, bloodthirsty, events);
         } else {
-            None
-        };
-        let oldumort = self.ending.umortality;
-        let twohits = if self.uwep().is_some() {
-            self.worn().twoweap()
-        } else {
-            self.double_punch()
-        };
-        let Some(at) = self.arena.actors.get(mon).map(|a| a.coord) else {
-            return false;
-        };
-        let uwep = self.uwep();
-        let (mut malive, mhit) =
-            self.hitum_one(mon, (uwep, uwep), u8::from(twohits), bloodthirsty, events);
-        let wep_was_destroyed = wepbefore.is_some() && self.uwep().is_none();
-        self.passive(
-            mon,
-            self.uwep(),
-            mhit,
-            malive,
-            At::Weapon,
-            wep_was_destroyed,
-            events,
-        );
-        // second attack for two-weapon combat or skilled unarmed combat;
-        // won't occur if Stormbringer overrode confirmation (assumes
-        // Stormbringer is primary weapon), if hero became paralyzed by passive counter-attack, or
-        // if hero was killed by passive counter-attack and got life-saved,
-        // or if monster was killed or knocked to different location
-        let still_there = self.actor_at(at) == Some(mon);
-        let stopped = bloodthirsty || self.hero_helpless() || self.ending.umortality > oldumort;
-        if twohits && malive && still_there && !stopped && self.ending.game.is_none() {
-            // C rolls the second to-hit with uswapwep, two weapons or not
-            let roll = self.uswapwep();
-            let mhit;
-            (malive, mhit) = self.hitum_one(mon, (roll, secondwep), 2, false, events);
-            // second passive counter-attack only occurs if second attack hits
-            if mhit {
-                let gone = secondwep.is_some() && self.uswapwep().is_none();
-                self.passive(mon, secondwep, mhit, malive, At::Weapon, gone, events);
-            }
+            let uattk = self.hero_first_attack();
+            self.hitum(mon, &uattk, bloodthirsty, events);
         }
-        malive
     }
 
-    /// One of `hitum`'s attacks: the to-hit roll with `roll`, then
-    /// `known_hitum` with `weapon`. Only the first exercises Dex. Whether
-    /// `mon` lives, and whether the blow hit: a swallowed hero always hits.
-    // C: uhitm.c hitum
-    fn hitum_one(
-        &mut self,
-        mon: ActorId,
-        (roll, weapon): (Option<ItemId>, Option<ItemId>),
-        twohits: u8,
-        bloodthirsty: bool,
-        events: &mut Vec<GameEvent>,
-    ) -> (bool, bool) {
-        let Some(attacker) = self.arena.actors.get(self.player_id).cloned() else {
-            return (false, false);
-        };
-        let Some(defender) = self.arena.actors.get(mon).cloned() else {
-            return (false, false);
-        };
-        let at = self.attack.bhitpos.unwrap_or(defender.coord);
-        let off = twohits == 2;
-        events.push(GameEvent::BlowSwung { at, off });
-        let roll = roll.and_then(|id| self.weapon_obj(id));
-        let weapon = weapon.and_then(|id| self.weapon_obj(id));
-        let target = self.weapon_target(mon);
-        let target_ac = self.find_mac(mon);
-        // knight's chivalry or samurai's giri: once during multiple attacks
-        if twohits < 2 {
-            self.check_caitiff(mon, events);
-        }
-        let tmp = self.find_roll_to_hit((mon, attacker.level), target_ac, roll.as_ref(), &target);
-        let dieroll = self.rnd(20);
-        let mut mhit = attack_hits(dieroll, tmp) || self.plight.uswallow;
-        if attack_hits(dieroll, tmp) && twohits < 2 {
-            self.exercise(Attr::Dex, true, events);
-        }
-        let hit = (&attacker, mon, &defender);
-        let blow = Blow {
-            thrown: Hmon::Melee,
-            twohits,
-            dieroll: dieroll as i32,
-            shot: None,
-        };
-        if bloodthirsty {
-            say(events, Messages::bloodthirsty_blade_attacks(self.locale)); // C known_hitum
-        }
-        // C missum's `wouldhavehit`: a monk is missing due to the penalty for wearing a suit
-        if !mhit && attack_hits(dieroll, tmp + self.role_roll_penalty()) {
-            say(events, Messages::armor_is_cumbersome(self.locale));
-        }
-        let malive = self.known_hitum(hit, weapon.as_ref(), blow, &mut mhit, events);
-        (malive, mhit)
-    }
-
-    /// The outcome of a rolled attack: a miss, or the hit's damage on the
-    /// square the hero aims at (`bhitpos`). Returns whether the target lives.
-    // not modelled: the conduct's `weaphit` (conducts, M7)
-    // C: uhitm.c known_hitum
-    fn known_hitum(
-        &mut self,
-        (attacker, mon, defender): (&ActorRecord, ActorId, &ActorRecord),
-        weapon: Option<&WeaponObj>,
-        blow: Blow<'_>,
-        mhit: &mut bool,
-        events: &mut Vec<GameEvent>,
-    ) -> bool {
-        if !*mhit {
-            self.push_miss(self.player_id, attacker, mon, defender, events);
-            return true;
-        }
-        let chop = weapon.is_some_and(slice_or_chop); // C remembers it: hmon may destroy the weapon
-        let oldhp = self.arena.actors[mon].hp;
-        // we hit the monster; be careful: it might die or be knocked into a
-        // different location
-        let at = self.attack.bhitpos.unwrap_or(defender.coord);
-        self.attack.notonhead = self.arena.actors[mon].coord != at;
-        let malive = self.hmon(mon, weapon, blow, events);
-        if malive {
-            self.blow_survived(mon, (at, oldhp), chop, mhit, events);
-        }
-        malive
-    }
-
-    /// The hero's to-hit value against `mon` with `weapon` (`None`: bare
-    /// hands): C's base terms the core has (`to_hit_value`, `abon`), the
-    /// rings of increase accuracy (`u.uhitinc`), then `hitval` and
-    /// `weapon_hit_bonus` for the weapon attack. The other terms are
-    /// listed at `to_hit_value`.
-    // C: uhitm.c find_roll_to_hit
-    fn find_roll_to_hit(
-        &mut self,
-        (mdef, level): (ActorId, u32),
-        target_ac: i32,
-        weapon: Option<&WeaponObj>,
-        mon: &Target,
-    ) -> i32 {
-        let mut tmp = to_hit_value(level as i32, self.luck(), 0, 0, target_ac)
-            .saturating_add(self.hero_attribute_hit_bonus(level))
-            .saturating_add(self.progress.uhitinc)
-            .saturating_add(self.roll_to_hit_state(mdef));
-        if let Some(w) = weapon {
-            tmp += self.hitval(w, mon);
-        }
-        tmp + self.weapon_hit_bonus(weapon)
-    }
-
-    /// C `abon()` for an ordinary hero. C's form branch needs adj_lev and a
-    /// separate form-level term; leave that partial path unchanged rather
-    /// than applying human bonuses.
+    /// C `abon()`: the to-hit bonus of her Str and Dex, or of her form's
+    /// level.
+    // C: weapon.c abon
     pub(crate) fn hero_attribute_hit_bonus(&self, level: u32) -> i32 {
         if self.hero.upolyd() {
-            return 0;
+            return self
+                .youmonst_data()
+                .map_or(0, |d| self.adj_lev(d) as i32 - 3);
         }
         ordinary_hero_attribute_hit_bonus(self.acurr(Attr::Str), self.acurr(Attr::Dex), level)
     }

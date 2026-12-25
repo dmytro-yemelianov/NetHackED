@@ -1,11 +1,10 @@
 //! Melee combat resolution and damage application.
 
 use nethacked_arena::{ActorId, ActorRecord};
-use nethacked_i18n::monnam::{mon_nam, monnam_cap, MonsterView};
-use nethacked_types::{DamageType, Locale};
+use nethacked_types::DamageType;
 
 use crate::events::GameEvent;
-use crate::world::{say, SimulationWorld};
+use crate::world::SimulationWorld;
 
 mod kill_line;
 pub(crate) use kill_line::you_kill;
@@ -97,39 +96,6 @@ impl SimulationWorld {
         if dead && attacker_id != defender_id && self.arena.actors.get(attacker_id).is_some() {
             self.grow_up(attacker_id, Some(defender_id), events);
         }
-    }
-
-    pub(crate) fn push_miss(
-        &mut self,
-        attacker_id: ActorId,
-        attacker: &ActorRecord,
-        defender_id: ActorId,
-        defender: &ActorRecord,
-        events: &mut Vec<GameEvent>,
-    ) {
-        events.push(GameEvent::AttackMissed {
-            attacker: attacker_id,
-            target: defender_id,
-        });
-        if attacker_id == self.player_id {
-            self.missum(defender_id, events);
-        } else {
-            let (a, d) = self.names_in_a_blow(attacker, defender);
-            let text = nethacked_i18n::Messages::attack_miss(&a, &d, self.locale);
-            say(events, &text);
-        }
-        self.attacked_hero(defender_id, events);
-    }
-
-    /// Who strikes, at the start of the engine's own line of a blow, and who
-    /// is struck: the lines of an attacker that is not the hero, whose lines
-    /// are C's (`missum`, `hmon_hitmon_msg_hit`).
-    fn names_in_a_blow(&self, attacker: &ActorRecord, defender: &ActorRecord) -> (String, String) {
-        let name = |mon: &ActorRecord, of: fn(&MonsterView, Locale) -> String| match mon.is_player {
-            true => mon.name.clone(),
-            false => of(&self.view_of_record(mon), self.locale),
-        };
-        (name(attacker, monnam_cap), name(defender, mon_nam))
     }
 }
 

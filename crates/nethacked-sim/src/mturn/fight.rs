@@ -27,7 +27,7 @@ impl SimulationWorld {
             return false;
         }
         // perhaps the hero holds it
-        if self.plight.ustuck == Some(mon) && self.itsstuck(mon) {
+        if self.plight.ustuck == Some(mon) && self.itsstuck(mon, events) {
             return false;
         }
         let has_u_swallowed = self.engulfing_u(mon);

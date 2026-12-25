@@ -12,7 +12,7 @@ use crate::events::GameEvent;
 use crate::question::MagicAsk;
 use crate::world::{say, SimulationWorld};
 
-use super::{POLY_CONTROLLED, POLY_LOW_CTRL, POLY_NOFLAGS};
+use super::{POLY_CONTROLLED, POLY_LOW_CTRL, POLY_MONSTER, POLY_NOFLAGS};
 
 impl SimulationWorld {
     /// The rest of `polyself`, `you_were` or `you_unwere` from an answer.
@@ -30,7 +30,11 @@ impl SimulationWorld {
             }
             MagicAsk::Become { mnum, psflags } => {
                 if yes {
+                    let savedat = self.hero.umonnum;
                     self.become_special(mnum, events);
+                    if psflags & POLY_MONSTER != 0 {
+                        self.transformed_from(savedat, events); // dopoly goes on
+                    }
                 }
                 self.short_controlled_form(psflags);
             }

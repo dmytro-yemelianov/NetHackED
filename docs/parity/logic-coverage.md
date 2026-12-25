@@ -9,18 +9,18 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1457 | 818 |
+| all | 5081 | 1664 | 1467 | 819 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| combat | 251 | 169 | 167 | 106 |
-| hero | 229 | 90 | 80 | 32 |
-| interface | 1616 | 233 | 86 | 44 |
-| items | 1303 | 541 | 515 | 254 |
+| combat | 251 | 169 | 169 | 106 |
+| hero | 229 | 90 | 86 | 32 |
+| interface | 1616 | 233 | 87 | 44 |
+| items | 1303 | 541 | 516 | 254 |
 | levelgen | 572 | 125 | 115 | 38 |
-| monsters | 462 | 184 | 183 | 140 |
+| monsters | 462 | 184 | 183 | 141 |
 | world | 648 | 322 | 311 | 204 |
 
 ## By file
@@ -69,7 +69,7 @@ Referenced is not the same as ported exactly.
 | hack.c | world | 95 | 45 | 44 | 30 |
 | hacklib.c | interface | 48 | 0 | 0 | 0 |
 | iactions.c | interface | 5 | 1 | 0 | 0 |
-| insight.c | interface | 46 | 8 | 5 | 0 |
+| insight.c | interface | 46 | 8 | 6 | 0 |
 | invent.c | items | 119 | 37 | 28 | 16 |
 | isaac64.c | interface | 8 | 0 | 0 | 0 |
 | light.c | items | 29 | 0 | 0 | 0 |
@@ -88,7 +88,7 @@ Referenced is not the same as ported exactly.
 | mkroom.c | levelgen | 30 | 12 | 12 | 4 |
 | mon.c | monsters | 129 | 47 | 46 | 39 |
 | mondata.c | monsters | 59 | 3 | 3 | 3 |
-| monmove.c | monsters | 52 | 21 | 21 | 15 |
+| monmove.c | monsters | 52 | 21 | 21 | 16 |
 | monst.c | monsters | 1 | 0 | 0 | 0 |
 | mplayer.c | monsters | 6 | 6 | 6 | 2 |
 | mthrowu.c | combat | 28 | 16 | 16 | 12 |
@@ -105,7 +105,7 @@ Referenced is not the same as ported exactly.
 | pager.c | interface | 46 | 10 | 1 | 1 |
 | pickup.c | items | 66 | 32 | 26 | 18 |
 | pline.c | interface | 31 | 11 | 3 | 1 |
-| polyself.c | hero | 34 | 20 | 14 | 1 |
+| polyself.c | hero | 34 | 20 | 20 | 1 |
 | potion.c | items | 66 | 50 | 50 | 18 |
 | pray.c | hero | 45 | 28 | 28 | 6 |
 | priest.c | monsters | 23 | 6 | 6 | 5 |
@@ -142,12 +142,12 @@ Referenced is not the same as ported exactly.
 | track.c | world | 6 | 0 | 0 | 0 |
 | trap.c | world | 124 | 73 | 73 | 52 |
 | u_init.c | hero | 17 | 6 | 6 | 6 |
-| uhitm.c | combat | 102 | 80 | 78 | 43 |
+| uhitm.c | combat | 102 | 80 | 80 | 43 |
 | utf8map.c | interface | 6 | 0 | 0 | 0 |
 | vault.c | world | 25 | 11 | 11 | 6 |
 | version.c | interface | 18 | 2 | 0 | 0 |
 | vision.c | interface | 19 | 0 | 0 | 0 |
-| weapon.c | items | 40 | 13 | 12 | 6 |
+| weapon.c | items | 40 | 13 | 13 | 6 |
 | were.c | combat | 8 | 5 | 5 | 5 |
 | wield.c | items | 26 | 14 | 14 | 8 |
 | windows.c | interface | 73 | 5 | 0 | 0 |

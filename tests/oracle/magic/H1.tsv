@@ -1,119 +1,119 @@
-h1-bite	differs Draw	0
-h1-blind	differs Draw	0
-h1-butt	differs Draw	0
-h1-claw	differs Draw	0
-h1-claw-weapon	differs Message	0
-h1-claws-butt	differs Draw	0
-h1-cleave-form	differs Message	0
-h1-cleave-one	differs Message	0
-h1-cleave-two	differs Message	0
-h1-cold-touch	differs Draw	0
-h1-conf	differs Draw	0
-h1-couatl-poison	differs Draw	0
-h1-curse	differs Draw	0
-h1-demon-weapon	differs Message	0
-h1-demonpet	differs Draw	0
-h1-digest-full	differs Draw	0
-h1-drain-life	differs Draw	0
-h1-elec	differs Draw	0
-h1-expl-black	differs Draw	1
-h1-expl-black-miss	differs Message	0
-h1-expl-flaming	differs Draw	0
-h1-expl-flaming-miss	differs Message	0
-h1-expl-freezing	differs Draw	0
+h1-bite	whole	8
+h1-blind	whole	8
+h1-butt	whole	8
+h1-claw	whole	8
+h1-claw-weapon	whole	9
+h1-claws-butt	whole	8
+h1-cleave-form	whole	5
+h1-cleave-one	whole	5
+h1-cleave-two	whole	5
+h1-cold-touch	whole	8
+h1-conf	whole	8
+h1-couatl-poison	whole	8
+h1-curse	whole	8
+h1-demon-weapon	whole	9
+h1-demonpet	whole	30
+h1-digest-full	whole	3
+h1-drain-life	whole	8
+h1-elec	whole	8
+h1-expl-black	whole	3
+h1-expl-black-miss	whole	3
+h1-expl-flaming	whole	3
+h1-expl-flaming-miss	whole	3
+h1-expl-freezing	whole	3
 h1-expl-freezing-miss	whole	3
-h1-expl-shocking	differs Draw	0
-h1-expl-shocking-miss	differs Message	0
-h1-expl-yellow	differs Draw	1
-h1-expl-yellow-miss	differs Message	0
-h1-fire-touch	differs Draw	0
-h1-gold	differs Draw	0
-h1-gulp-acid	differs Draw	1
-h1-gulp-air	differs Draw	1
-h1-gulp-blind	differs Draw	1
-h1-gulp-cold	differs Draw	1
-h1-gulp-digest	differs Draw	0
-h1-gulp-digest-big	differs Draw	0
-h1-gulp-drain	differs Draw	1
-h1-gulp-elec	differs Draw	1
-h1-gulp-enfold	differs Draw	1
-h1-gulp-fire	differs Draw	1
-h1-gulp-floating-eye	differs Draw	0
-h1-gulp-fog	differs Draw	1
-h1-gulp-green-mold	differs Draw	0
-h1-gulp-juiblex	differs Draw	0
-h1-gulp-leprechaun	differs Draw	0
-h1-gulp-lit	differs Draw	1
-h1-gulp-lizard	differs Draw	0
-h1-gulp-medusa	differs Draw	0
-h1-gulp-mummy	differs Draw	0
-h1-gulp-newt	differs Draw	0
-h1-gulp-nurse	differs Draw	0
-h1-gulp-rider	differs Draw	0
-h1-gulp-slime	differs Draw	0
-h1-gulp-steam	differs Draw	1
-h1-gulp-tengu	differs Draw	0
-h1-gulp-wrap	differs Draw	1
-h1-gulp-zombie	differs Draw	0
-h1-hug	differs Draw	0
-h1-hug-python	differs Draw	0
-h1-hug-rope	differs Draw	0
-h1-hug-sticky	differs Draw	1
-h1-hurtle-trap	differs Draw	0
-h1-jackal-bite	differs Draw	0
-h1-kick	differs Draw	0
-h1-kick-form	differs Draw	0
+h1-expl-shocking	whole	3
+h1-expl-shocking-miss	whole	3
+h1-expl-yellow	whole	3
+h1-expl-yellow-miss	whole	3
+h1-fire-touch	whole	8
+h1-gold	whole	8
+h1-gulp-acid	whole	6
+h1-gulp-air	whole	6
+h1-gulp-blind	whole	6
+h1-gulp-cold	whole	6
+h1-gulp-digest	whole	6
+h1-gulp-digest-big	whole	6
+h1-gulp-drain	whole	6
+h1-gulp-elec	whole	6
+h1-gulp-enfold	whole	6
+h1-gulp-fire	whole	6
+h1-gulp-floating-eye	whole	6
+h1-gulp-fog	whole	6
+h1-gulp-green-mold	whole	6
+h1-gulp-juiblex	whole	6
+h1-gulp-leprechaun	whole	6
+h1-gulp-lit	whole	5
+h1-gulp-lizard	whole	6
+h1-gulp-medusa	whole	1
+h1-gulp-mummy	whole	8
+h1-gulp-newt	whole	6
+h1-gulp-nurse	whole	6
+h1-gulp-rider	whole	1
+h1-gulp-slime	whole	3
+h1-gulp-steam	whole	6
+h1-gulp-tengu	whole	6
+h1-gulp-wrap	whole	6
+h1-gulp-zombie	whole	8
+h1-hug	whole	14
+h1-hug-python	whole	14
+h1-hug-rope	whole	14
+h1-hug-sticky	whole	8
+h1-hurtle-trap	whole	14
+h1-jackal-bite	whole	8
+h1-kick	whole	8
+h1-kick-form	whole	6
 h1-kick-form-ettin	whole	4
-h1-kill	differs Draw	0
-h1-kill-troll	differs Message	0
-h1-leader	differs Draw	0
-h1-leader-weapon	differs Draw	1
-h1-lich-weapon	differs Draw	1
-h1-mold-passive	differs Draw	0
-h1-nurse-claw	differs Draw	0
-h1-pest	differs Draw	0
-h1-plys	differs Draw	0
-h1-plys-bite	differs Draw	0
-h1-poison	differs Draw	0
-h1-rot	differs Draw	1
-h1-rust	differs Draw	0
-h1-seduce	differs Draw	0
-h1-shade-bite	differs Draw	0
-h1-shade-blessed	differs Draw	1
-h1-shade-claw	differs Draw	0
-h1-shade-engulf	differs Draw	0
-h1-shade-weapon	differs Draw	1
-h1-silver-ring-claw	differs Message	0
-h1-sleep	differs Draw	0
-h1-slime	differs Draw	1
-h1-sling-shade	differs Draw	0
-h1-stagger	differs Draw	4
+h1-kill	whole	3
+h1-kill-troll	whole	9
+h1-leader	whole	4
+h1-leader-weapon	whole	5
+h1-lich-weapon	whole	9
+h1-mold-passive	whole	3
+h1-nurse-claw	whole	8
+h1-pest	whole	8
+h1-plys	whole	3
+h1-plys-bite	whole	8
+h1-poison	whole	8
+h1-rot	whole	8
+h1-rust	whole	8
+h1-seduce	whole	8
+h1-shade-bite	whole	8
+h1-shade-blessed	whole	9
+h1-shade-claw	whole	8
+h1-shade-engulf	whole	8
+h1-shade-weapon	whole	9
+h1-silver-ring-claw	whole	9
+h1-sleep	whole	8
+h1-slime	whole	8
+h1-sling-shade	whole	3
+h1-stagger	whole	14
 h1-stagger-big	whole	14
 h1-stagger-thick	whole	14
 h1-stagger-valk	whole	14
-h1-steal-armor	differs Draw	0
-h1-steal-cockatrice	differs Draw	0
-h1-steal-cursed	differs Draw	0
-h1-steal-gold	differs Draw	0
-h1-steal-item	differs Draw	0
-h1-steal-monkey	differs Draw	0
-h1-steal-nothing	differs Draw	0
-h1-stick	differs Draw	1
-h1-sting	differs Draw	0
-h1-stone-touch	differs Draw	0
-h1-stun	differs Draw	0
-h1-tent	differs Draw	0
-h1-tent-mindless	differs Draw	0
-h1-tlpt	differs Draw	0
-h1-touch	differs Draw	0
-h1-unparalyze	differs Draw	0
-h1-weap-ettin	differs Draw	1
-h1-weap-flee	differs Draw	1
-h1-weap-flee-long	differs Draw	1
-h1-weap-marilith	differs Message	0
-h1-weap-silver-hater	differs Draw	1
-h1-weap-twohanded	differs Draw	1
-h1-werewolf-bite	differs Draw	0
-h1-wrap	differs Draw	0
-h1-xan-sting	differs Draw	0
+h1-steal-armor	whole	8
+h1-steal-cockatrice	whole	2
+h1-steal-cursed	whole	8
+h1-steal-gold	whole	8
+h1-steal-item	whole	8
+h1-steal-monkey	whole	8
+h1-steal-nothing	whole	8
+h1-stick	whole	8
+h1-sting	whole	8
+h1-stone-touch	whole	8
+h1-stun	whole	8
+h1-tent	whole	8
+h1-tent-mindless	whole	8
+h1-tlpt	whole	8
+h1-touch	whole	8
+h1-unparalyze	whole	8
+h1-weap-ettin	whole	9
+h1-weap-flee	whole	13
+h1-weap-flee-long	whole	15
+h1-weap-marilith	whole	11
+h1-weap-silver-hater	whole	9
+h1-weap-twohanded	whole	9
+h1-werewolf-bite	whole	8
+h1-wrap	whole	8
+h1-xan-sting	whole	8
 h1-xorn-stone	whole	3

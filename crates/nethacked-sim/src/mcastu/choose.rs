@@ -37,10 +37,9 @@ impl SimulationWorld {
             let aim = if undirected {
                 SpellAim::Undirected
             } else {
-                // not modelled: a hero who mimics an object,
-                // is_obj_mappear(&youmonst, STRANGE_OBJECT) (polymorph, M7)
+                let hidden = self.hero_poses_as(None) || self.plight.uundetected;
                 match self.spell_aim(mtmp) {
-                    _ if self.plight.uundetected => SpellAim::NearYou,
+                    _ if hidden => SpellAim::NearYou,
                     aim => aim,
                 }
             };

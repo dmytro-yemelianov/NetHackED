@@ -120,7 +120,9 @@ impl SimulationWorld {
                 let line = Messages::you_stop_before(&self.monster_view(mon), &why, self.locale);
                 say(events, &line);
             }
+            let hidden = self.plight.uundetected;
             self.u_on_newpos(from); // domove_core: she is back where she was
+            self.plight.uundetected = hidden; // C sets u.ux and u.uy only
             self.earth_sense(events);
             return false;
         }
@@ -137,6 +139,7 @@ impl SimulationWorld {
         say(events, &line);
         self.swapped_into_danger(mon, events);
         self.earth_sense(events); // domove_core's `u_on_newpos` comes after the swap
+        self.moved_hero_hides(events);
         true
     }
 

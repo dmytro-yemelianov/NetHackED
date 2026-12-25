@@ -65,7 +65,10 @@ impl SimulationWorld {
         }
         let wet = here.inpool || here.infountain;
         if ptr.id == Some(M::GREMLIN) && wet && self.rn2(3) != 0 {
-            if self.split_mon(mon, dying.mon_moving, events).is_some() {
+            if self
+                .split_mon(mon, None, dying.mon_moving, events)
+                .is_some()
+            {
                 self.dryup(at, false, events);
             }
             if here.inpool {
@@ -238,14 +241,14 @@ impl SimulationWorld {
         false
     }
 
-    /// C `split_mon(mon, NULL)`: a gremlin divides; the clone takes half of
-    /// its hit points and half of its maximum. The clone, if any.
-    // not modelled: the heat of a monster or the hero that split it, and the
-    // hero as the gremlin (M7)
+    /// C `split_mon(mon, mtmp)`: a gremlin divides, or a mold that the heat
+    /// of `heater` fed; the clone takes half of its hit points and half of
+    /// its maximum. The clone, if any. For the hero, [`Self::split_hero`].
     // C: potion.c split_mon
     pub(crate) fn split_mon(
         &mut self,
         mon: ActorId,
+        heater: Option<ActorId>,
         mon_moving: bool,
         events: &mut Vec<GameEvent>,
     ) -> Option<ActorId> {
@@ -259,7 +262,9 @@ impl SimulationWorld {
         self.arena.actors[clone].max_hp = half;
         self.arena.actors[mon].max_hp -= half;
         if self.canspotmon(&self.arena.actors[mon]) {
-            let line = Messages::mon_multiplies(&self.monster_view(mon), None, self.locale);
+            let by = heater.map(|m| (m != self.player_id).then(|| self.monster_view(m)));
+            let heat = by.as_ref().map(Option::as_ref);
+            let line = Messages::mon_multiplies(&self.monster_view(mon), heat, self.locale);
             say(events, &line);
         }
         Some(clone)

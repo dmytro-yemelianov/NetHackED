@@ -252,8 +252,9 @@ impl SimulationWorld {
             let hides = mon.filter(|m| self.mdat(*m).is_some_and(mondata::hides_under));
             if let Some(mon) = hides.filter(|_| self.arena.items_at_floor(at).is_empty()) {
                 self.arena.actors[mon].mon.mundetected = false;
+            } else {
+                self.hidden_hero_at(at, events);
             }
-            // not modelled: a hero who hides under it, in another form (M7)
         }
     }
 

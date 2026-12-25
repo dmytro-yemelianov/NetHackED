@@ -61,7 +61,6 @@ fn kicked_terrain(tile: Option<&Tile>) -> &'static str {
 impl SimulationWorld {
     /// The `#kick` command toward `target`, next to the hero; whether it took
     /// her turn.
-    // not modelled: a form's kick attacks, `damageum` (M7c).
     // The session asks "Kick your steed?" before it sends the command.
     // C: dokick.c dokick
     pub(crate) fn dokick(&mut self, target: Coord, events: &mut Vec<GameEvent>) -> bool {
@@ -95,10 +94,6 @@ impl SimulationWorld {
             return false;
         }
         let mtmp = at.and_then(|c| Some((self.m_at(c)?, c)));
-        if mtmp.is_some() && self.kicks_as_a_form() {
-            say(events, Messages::not_yet(self.locale));
-            return false;
-        }
         if let Some((mon, c)) = mtmp {
             if self.maybe_kick_monster(mon, c, events) {
                 self.kick_lands_on(mon, c, dir, events);

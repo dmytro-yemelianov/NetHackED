@@ -6,7 +6,7 @@ use nethacked_dungeon::room::ROOMOFFSET;
 use nethacked_dungeon::{circle_squares, clear_path, view_from, ClearGrid};
 use nethacked_types::{Coord, Tile, COLNO, ROWNO};
 
-use super::{ViewKey, Vision};
+use super::{HeroPlight, ViewKey, Vision};
 use crate::actions::equipment::resolve_item_def;
 use crate::world::SimulationWorld;
 
@@ -25,7 +25,15 @@ impl SimulationWorld {
                 .filter_map(|(id, _)| self.lamp_light(id))
                 .chain(self.moveloop.glow.camera_flash.map(|at| (at, 0)))
                 .collect(),
-            plight: self.plight.clone(),
+            // where she came from and the direction of her command change no view
+            plight: HeroPlight {
+                ux0: 0,
+                uy0: 0,
+                udx: 0,
+                udy: 0,
+                udz: 0,
+                ..self.plight.clone()
+            },
         }
     }
 
@@ -76,12 +84,17 @@ impl SimulationWorld {
 
     /// C `newsym` of each square the hero's step brings into view
     /// (`vision_recalc(1)`, hack.c:2972): a monster drawn there as itself has
-    /// been seen (`meverseen`), before the monsters move.
+    /// been seen (`meverseen`), before the monsters move, and the 'I' where
+    /// she sees it is gone.
     // C: vision.c vision_recalc; display.c display_monster
     pub(crate) fn newsym_monsters_in_view(&mut self) {
-        let (hero, (_, spotted)) = (self.player_id, self.compute_perception());
+        let (hero, (seen, spotted)) = (self.player_id, self.compute_perception());
         for mon in spotted.into_iter().filter(|&m| m != hero) {
             self.shows_up(mon);
+            let at = self.arena.actors[mon].coord;
+            if seen.contains(&at) {
+                self.level.remembered_unseen.remove(&at);
+            }
         }
     }
 

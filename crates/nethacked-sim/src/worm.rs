@@ -6,8 +6,7 @@
 //! tail through its table (`SimulationWorld::worm_tail_at`), so C's
 //! `place_worm_seg` and the `remove_monster` of a segment are the table.
 //!
-//! Not modelled: the hero who hides under a worm's tail moves the worm
-//! (mhitu.c:586, M7); `worm_move` in `muse.c:1059, 1155, 2540, 3132` is the
+//! Not modelled: `worm_move` in `muse.c:1059, 1155, 2540, 3132` is the
 //! U lanes'; `mount_steed`'s long-worm tail (steed.c:260-268,
 //! riding, M7); `mstatusline`'s `wseg_at` (insight.c:3294-3303, M8);
 //! `detect_wsegs` (worm.c:503-519, the glyphs of monster detection, M8);

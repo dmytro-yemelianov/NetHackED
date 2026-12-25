@@ -13,6 +13,7 @@ use nethacked_i18n::{objnam, WornPhrase};
 use nethacked_types::{ItemClass, Locale, Skill};
 
 use crate::actions::equipment::resolve_item_def;
+use crate::trap::parts::Part;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
@@ -259,7 +260,10 @@ impl SimulationWorld {
         let mask = self.worn.owornmask(id);
         if mask.intersects(WornMask::W_RING) {
             let left = mask.intersects(WornMask::W_RINGL);
-            WornPhrase::OnHand { left }
+            WornPhrase::OnHand {
+                left,
+                hand: self.body_part(self.player_id, Part::Hand),
+            }
         } else if mask.intersects(WornMask::W_AMUL | WornMask::W_TOOL) {
             WornPhrase::BeingWorn
         } else if !mask.intersects(WornMask::W_ARMOR) {

@@ -14,8 +14,8 @@ use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_data::mondata::{bigmonst, humanoid, is_swimmer, verysmall};
 use nethacked_data::props::intrinsic::FROMOUTSIDE;
 use nethacked_data::{MonsterSpeciesId, Prop};
-use nethacked_i18n::monnam::{mon_nam, monnam_cap, x_monnam, Article, Sex, SUPPRESS_SADDLE};
-use nethacked_i18n::{DismountLine, KickSteed, Messages, MonGender, RiderLine};
+use nethacked_i18n::monnam::{mon_nam, monnam_cap, x_monnam, Article, SUPPRESS_SADDLE};
+use nethacked_i18n::{DismountLine, KickSteed, Messages, RiderLine};
 use nethacked_types::{Direction, Skill, SkillLevel};
 
 use crate::events::GameEvent;
@@ -73,20 +73,6 @@ impl SimulationWorld {
         if self.hero.urideturns >= 100 {
             self.hero.urideturns = 0;
             self.use_skill(Some(Skill::Riding), 1, events);
-        }
-    }
-
-    /// C `mhe(mon)` and its gender: `pronoun_gender(mon, PRONOUN_HALLU)`.
-    pub(crate) fn mhe(&mut self, mon: ActorId) -> &'static str {
-        self.pronoun_sex(mon).he(self.locale)
-    }
-
-    fn pronoun_sex(&mut self, mon: ActorId) -> Sex {
-        match self.mon_gender(mon) {
-            MonGender::Male => Sex::Male,
-            MonGender::Female => Sex::Female,
-            MonGender::Neuter => Sex::Neuter,
-            MonGender::Group => Sex::Group,
         }
     }
 

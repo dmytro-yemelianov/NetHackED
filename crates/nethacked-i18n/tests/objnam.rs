@@ -692,7 +692,10 @@ fn enchantment_hidden_until_known() {
     let ring = full(C::Ring, O::Plain, "hunger", |o| o.spe = 2);
     assert_eq!(ring, "an uncursed ring of hunger");
     let meat = full(C::Food, O::MeatRing, "meat ring", |o| {
-        o.worn = WornPhrase::OnHand { left: true };
+        o.worn = WornPhrase::OnHand {
+            left: true,
+            hand: "hand",
+        };
     });
     assert_eq!(meat, "an uncursed meat ring (on left hand)");
 }
@@ -896,6 +899,7 @@ fn class_tails_and_slots() {
                     left: false,
                     twoweap: false,
                     tethered: true,
+                    hand: "hand",
                 };
             }),
             "a +0 aklys (tethered to right hand)",

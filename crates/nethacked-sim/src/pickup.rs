@@ -113,8 +113,7 @@ impl SimulationWorld {
 
     /// Picks up the objects of `picks`, in this order. Not modelled: the menu
     /// itself (A2), the class questions of the old style interface (the engine
-    /// has no `menustyle`), autopickup and `n_or_more`'s menu, `notake` and
-    /// `hideunder` (M7).
+    /// has no `menustyle`), autopickup and `n_or_more`'s menu, `notake` (M7).
     // C: hack.c dopickup; pickup.c pickup
     fn pickup(&mut self, picks: Vec<(ItemId, u32)>, events: &mut Vec<GameEvent>) {
         if let Some(mon) = self.engulfer() {
@@ -205,6 +204,9 @@ impl SimulationWorld {
                 *rest = Some(picks.collect());
                 return;
             }
+        }
+        if !self.plight.uswallow {
+            self.hides_under_what_is_left(events);
         }
         self.pickup_done(events);
     }

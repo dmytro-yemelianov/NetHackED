@@ -2,6 +2,7 @@
 
 use nethacked_types::Locale;
 
+use crate::grammar::makeplural;
 use crate::Messages;
 
 /// The phrase `doname` adds for the slot an object fills (objnam.c:1388-1645).
@@ -13,16 +14,18 @@ pub enum WornPhrase {
     Wielded,
     /// `W_WEP`: "(weapon in right hand)", "(weapon in hands)" for a
     /// two-hander, "(wielded in right hand)" while two-weaponing,
-    /// "(tethered to right hand)" for an aklys; `left` for a left-handed hero.
+    /// "(tethered to right hand)" for an aklys; `left` for a left-handed
+    /// hero, `hand` her `body_part(HAND)`.
     InHand {
         hands: bool,
         left: bool,
         twoweap: bool,
         tethered: bool,
+        hand: &'static str,
     },
     /// `W_SWAPWEP` while two-weaponing: "(wielded in left hand)", the right one's for a
     /// left-handed hero.
-    OffHand { left: bool },
+    OffHand { left: bool, hand: &'static str },
     /// `W_SWAPWEP`: "(alternate weapon; not wielded)".
     Alternate,
     /// `W_QUIVER`: 1 "in quiver", 2 "in quiver pouch", 3 "at the ready".
@@ -36,7 +39,7 @@ pub enum WornPhrase {
     /// Armor being put on (`donning`): "(being donned)".
     BeingDonned,
     /// A worn ring: "(on left hand)", "(on right hand)".
-    OnHand { left: bool },
+    OnHand { left: bool, hand: &'static str },
 }
 
 /// What of her punishment an object is: `doname` tells it (objnam.c:1543).
@@ -65,6 +68,7 @@ fn worn_phrase_en(w: WornPhrase, quan: u32) -> String {
             left,
             twoweap,
             tethered,
+            hand,
         } => {
             let how = if tethered {
                 "tethered to"
@@ -73,15 +77,21 @@ fn worn_phrase_en(w: WornPhrase, quan: u32) -> String {
             } else {
                 "weapon in"
             };
-            let hand = match (hands, left) {
-                (true, _) => "hands",
-                (false, true) => "left hand",
-                (false, false) => "right hand",
-            };
-            format!(" ({how} {hand})")
+            match (hands, left) {
+                (true, _) => format!(" ({how} {})", makeplural(hand)),
+                (false, true) => format!(" ({how} left {hand})"),
+                (false, false) => format!(" ({how} right {hand})"),
+            }
         }
-        WornPhrase::OffHand { left: true } => " (wielded in left hand)".into(),
-        WornPhrase::OffHand { left: false } => " (wielded in right hand)".into(),
+        WornPhrase::OffHand { left, hand } => {
+            format!(
+                " (wielded in {} {hand})",
+                if left { "left" } else { "right" }
+            )
+        }
+        WornPhrase::OnHand { left, hand } => {
+            format!(" (on {} {hand})", if left { "left" } else { "right" })
+        }
         WornPhrase::Alternate => {
             format!(" (alternate weapon{}; not wielded)", plur(quan))
         }
@@ -104,13 +114,14 @@ fn worn_phrase_uk_en(w: WornPhrase, locale: Locale) -> &'static str {
         },
         WornPhrase::BeingDoffed => Messages::being_doffed(locale),
         WornPhrase::BeingDonned => Messages::being_donned(locale),
-        WornPhrase::OnHand { left } => Messages::on_hand(left, locale),
         _ => "",
     }
 }
 
 fn worn_phrase_uk(w: WornPhrase) -> &'static str {
     match w {
+        WornPhrase::OnHand { left: true, .. } => " (на лівій руці)",
+        WornPhrase::OnHand { left: false, .. } => " (на правій руці)",
         WornPhrase::None => "",
         WornPhrase::Wielded => " (у руці)",
         WornPhrase::InHand {
@@ -127,7 +138,7 @@ fn worn_phrase_uk(w: WornPhrase) -> &'static str {
             left,
             ..
         }
-        | WornPhrase::OffHand { left } => match left {
+        | WornPhrase::OffHand { left, .. } => match left {
             true => " (у лівій руці)",
             false => " (у правій руці)",
         },

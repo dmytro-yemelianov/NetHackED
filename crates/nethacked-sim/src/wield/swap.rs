@@ -183,7 +183,7 @@ impl SimulationWorld {
 
     /// The alternate weapon slips from the left hand to the floor.
     // C: wield.c drop_uswapwep
-    fn drop_uswapwep(&mut self, events: &mut Vec<GameEvent>) {
+    pub(crate) fn drop_uswapwep(&mut self, events: &mut Vec<GameEvent>) {
         let Some(obj) = self.uswapwep() else {
             return;
         };

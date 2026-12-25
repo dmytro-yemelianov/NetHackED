@@ -20,6 +20,7 @@ use crate::monmove::resist::dmgtype;
 use crate::world::{say, SimulationWorld};
 
 mod explmu;
+mod found_out;
 pub(crate) mod getmattk;
 mod hitmu;
 mod mattacku;

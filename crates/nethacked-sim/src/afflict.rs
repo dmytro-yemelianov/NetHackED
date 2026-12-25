@@ -10,7 +10,7 @@ pub(crate) use timers::{SICK_ALL, SICK_NONVOMITABLE, SICK_VOMITABLE};
 
 use nethacked_arena::{ActorId, MApType};
 use nethacked_data::mondata::type_is_pname;
-use nethacked_data::Prop;
+use nethacked_data::{MonsterSpeciesId as M, Prop};
 use nethacked_i18n::grammar::the;
 use nethacked_i18n::Messages;
 use nethacked_types::{Attack, DamageType as D};
@@ -114,8 +114,11 @@ impl SimulationWorld {
         }
         if self.slimed_left() == 0 {
             self.dealloc_killer(Prop::Slimed);
-            // not modelled: the green slime the hero looks like late in the
-            // countdown (display, M8)
+            // fake appearance is set late in turn-to-slime countdown
+            let look = self.arena.actors[self.player_id].mon.mappearance;
+            if self.u_ap_type() == MApType::Monster && look == u32::from(M::GREEN_SLIME.0) {
+                self.hero_stops_posing();
+            }
         }
     }
 

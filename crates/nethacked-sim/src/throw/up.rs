@@ -2,14 +2,16 @@
 
 use nethacked_arena::ItemId;
 use nethacked_core::ac::ArmorSlot;
+use nethacked_data::mondata::passes_rocks;
 use nethacked_data::{ItemKindId as K, Material, MonsterSpeciesId};
-use nethacked_i18n::{Messages, TossUpHead};
+use nethacked_i18n::{capitalize_first, Messages, TossUpHead};
 use nethacked_types::{Coord, ItemClass, Tile, TrapType};
 
 use super::flight::is_soft;
 use super::Shot;
 use crate::end::{EndHow, Killer};
 use crate::events::GameEvent;
+use crate::missile::hero::stone_missile;
 use crate::potion::POTHIT_HERO_THROW;
 use crate::weapon::WeaponObj;
 use crate::world::{say, SimulationWorld};
@@ -38,10 +40,7 @@ impl SimulationWorld {
 
     /// An object thrown upward comes down on the hero's head. Not
     /// modelled: a potion's `potionhit`, a cream pie's or
-    /// venom's blinding and "You've got it all over your face!" (M7); a stone
-    /// missile through a xorn hero (M7).
-    // not modelled: the stone missile that does not hurt a hero in xorn form,
-    // named by `thesimpleoname` (M7)
+    /// venom's blinding and "You've got it all over your face!" (M7).
     // C: dothrow.c toss_up
     pub(crate) fn toss_up(
         &mut self,
@@ -173,17 +172,63 @@ impl SimulationWorld {
     }
 
     /// The falling object hits the hero (dothrow.c:1340-1424).
-    // not modelled: a stone missile through a xorn hero, and its `hit`
-    // line (M7)
+    // C: part of dothrow.c toss_up
     fn toss_up_hits_head(&mut self, obj: ItemId, wobj: &WeaponObj, events: &mut Vec<GameEvent>) {
         let is_silver = wobj.material == Material::Silver;
         let me = self.hero_target();
         let helmet = self.worn_in(ArmorSlot::Helmet);
         let hard = helmet.is_some_and(|h| self.hard_helmet(h));
         let less_damage = hard && (!is_silver || !me.hates_silver);
+        let stony = stone_missile(wobj.material, wobj.class);
+        let mut harmless = stony && self.youmonst_data().is_some_and(passes_rocks);
+        let (dmg, artimsg) = self.toss_up_damage((obj, wobj), harmless, less_damage, events);
+        let petrifier = self.toss_up_petrifier(obj);
+        if helmet.is_some() && harmless {
+            // stone missile against hero in xorn form would have been
+            // harmless, but hitting a worn helmet negates that
+            let helm = if hard { "helm" } else { "hat" };
+            let line = Messages::toss_up_head(TossUpHead::Unfortunately(helm), self.locale);
+            say(events, &line);
+            harmless = false;
+        } else if helmet.is_some() {
+            let quiet = (artimsg, !petrifier);
+            self.toss_up_helmet_line(hard, quiet, less_damage, dmg, events);
+        } else if petrifier && !self.stone_resistance() && !self.stone_golem_instead(events) {
+            self.toss_up_petrify(Some(obj), events);
+            return;
+        }
+        if is_silver && me.hates_silver {
+            say(
+                events,
+                &Messages::toss_up_head(TossUpHead::SilverSears, self.locale),
+            );
+        }
+        if harmless {
+            let what = capitalize_first(&self.thesimpleoname(obj));
+            let line = Messages::toss_up_head(TossUpHead::HitsHarmlessly(&what), self.locale);
+            say(events, &line);
+        }
+        self.hitfloor(obj, true, events);
+        if !harmless {
+            self.losehp(dmg, Killer::an("falling object"), events);
+        }
+    }
+
+    /// What the falling object does to her, and whether an artifact has said
+    /// its line.
+    // C: part of dothrow.c toss_up
+    fn toss_up_damage(
+        &mut self,
+        (obj, wobj): (ItemId, &WeaponObj),
+        harmless: bool,
+        less_damage: bool,
+        events: &mut Vec<GameEvent>,
+    ) -> (i32, bool) {
+        let is_silver = wobj.material == Material::Silver;
+        let me = self.hero_target();
         let mut dmg = self.dmgval(wobj, &me);
         let mut artimsg = false;
-        if wobj.artifact.is_some() {
+        if wobj.artifact.is_some() && !harmless {
             // need a fake die roll here; rn1(18,2) avoids 1 and 20
             let (you, dieroll) = (self.player_id, self.rn1(18, 2));
             artimsg = self.artifact_hit(None, you, obj, &mut dmg, dieroll, events);
@@ -214,22 +259,7 @@ impl SimulationWorld {
         if self.half_physical_damage() {
             dmg = (dmg + 1) / 2;
         }
-        let petrifier = self.toss_up_petrifier(obj);
-        if helmet.is_some() {
-            let quiet = (artimsg, !petrifier);
-            self.toss_up_helmet_line(hard, quiet, less_damage, dmg, events);
-        } else if petrifier && !self.stone_resistance() {
-            self.toss_up_petrify(Some(obj), events);
-            return;
-        }
-        if is_silver && me.hates_silver {
-            say(
-                events,
-                &Messages::toss_up_head(TossUpHead::SilverSears, self.locale),
-            );
-        }
-        self.hitfloor(obj, true, events);
-        self.losehp(dmg, Killer::an("falling object"), events);
+        (dmg, artimsg)
     }
 
     /// The helmet's line when the object hits it (dothrow.c:1385-1395).

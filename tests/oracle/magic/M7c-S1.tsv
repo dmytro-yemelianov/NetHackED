@@ -11,9 +11,9 @@ s1-engulf	whole	7
 s1-fall	whole	1
 s1-fire	whole	2
 s1-hole	whole	2
-s1-joust-breaks	differs Draw	1
-s1-joust-jousts	differs Draw	2
-s1-joust-small	differs Draw	1
+s1-joust-breaks	whole	15
+s1-joust-jousts	whole	15
+s1-joust-small	whole	15
 s1-joust-unhorsed	whole	5
 s1-joust-unskilled	whole	15
 s1-kick	whole	1

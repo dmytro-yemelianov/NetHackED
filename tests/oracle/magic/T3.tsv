@@ -22,8 +22,8 @@ t3-book-dead-deaf	whole	1
 t3-book-dead-deaf-blind	whole	1
 t3-book-dead-hallu	whole	1
 t3-book-dull	whole	1
-t3-brains-1	differs Draw	0
-t3-brains-2	differs Draw	0
+t3-brains-1	whole	6
+t3-brains-2	whole	6
 t3-cannibal-human	whole	1
 t3-cannibal-lizard	whole	1
 t3-glass-destroy	whole	10

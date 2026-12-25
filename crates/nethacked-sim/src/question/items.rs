@@ -76,7 +76,8 @@ pub enum ItemsAsk {
     /// cmd.c `domonability`: "Hide [h] or spin a web [s]?" (`hsq`).
     HideOrWeb,
     /// polyself.c `dogaze`: "Really confuse X?" of a peaceful monster;
-    /// `rest` are the monsters still to look at.
+    /// `rest` are the monsters still to look at. It begins with `target`
+    /// itself when she has looked at one before it (C's `looked`).
     GazeAt { target: ActorId, rest: Vec<ActorId> },
     /// pickup.c `loot_mon`: whether to take the saddle off `mon`.
     RemoveSaddle { mon: ActorId },

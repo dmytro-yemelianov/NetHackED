@@ -10,7 +10,7 @@ mod toss;
 
 use crate::monmove::lined::Boulders;
 use crate::world::SimulationWorld;
-use nethacked_arena::ActorId;
+use nethacked_arena::{ActorId, MApType};
 use nethacked_data::attack_tables::HALLUBLASTS;
 use nethacked_data::{mondata, ItemKindId as K};
 
@@ -31,8 +31,10 @@ impl SimulationWorld {
                 || self.m_carrying(mon, K::WAN_STRIKING).is_some());
         // hero concealment usually trumps monst awareness of being lined up
         if utarget && self.hero.upolyd() && self.rn2(25) != 0 {
-            // not modelled: a hero who hides or mimics (u.uundetected,
-            // U_AP_TYPE, M7): she is never concealed
+            let posing = !matches!(self.u_ap_type(), MApType::Nothing | MApType::Monster);
+            if self.plight.uundetected || posing {
+                return false;
+            }
         }
         let at = self.arena.actors[mon].coord;
         // C linedup's first lines: gt.tbx, gt.tby are set for after it

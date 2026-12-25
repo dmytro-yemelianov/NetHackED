@@ -54,6 +54,7 @@ pub use hero::{
     Nausea, NoSuchClass, PulledOutOf, Pushed, Sailor, Seared, Splash, StairPassage, StickyEscape,
     Streak, Taste, TinLine, TinMeat, ToolLine, TrapWork, VomitLine, WontBeHeld,
 };
+pub use hero::{CantHide, GazeLine, HeroFound, Hiding, PowerLine}; // #monster (M7c H2)
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;
 pub use monster_lines::MirrorSelf; // the mirror (M7a W1)
@@ -116,7 +117,9 @@ use nethacked_types::{Alignment, BranchId};
 pub use objnam::WornPhrase;
 pub use pager::StuckIn;
 pub use weapon_prompts::Stack;
-pub use weapons::{BlowVerb, BreakLine, GoldThanks, Slipping, TossUpHead};
+pub use weapons::{
+    BlowVerb, BodyBlow, BreakLine, GoldThanks, Grip, GulpLine, SilverRings, Slipping, TossUpHead,
+};
 pub use worn_menus::{Category, InUse};
 
 /// Every key handled by [`t`].

@@ -26,6 +26,11 @@ enum Flesh {
     Intrinsics,
 }
 
+/// `mappearance` of an object of `kind`.
+fn c_otyp(kind: K) -> u32 {
+    u32::from(kind.obj_index().c_otyp())
+}
+
 impl SimulationWorld {
     /// C `eatmdone`: mimicking is over.
     // C: eat.c eatmdone
@@ -57,14 +62,12 @@ impl SimulationWorld {
         let you = &self.arena.actors[self.player_id].mon;
         let posed = (you.m_ap_type == MApType::Object).then_some(you.mappearance);
         let (msg, look) = match self.hallucination() {
-            false if posed == Some(u32::from(K::ORANGE.0)) => {
-                (NoMoveMsg::PreferYourself, K::GOLD_PIECE)
-            }
-            true if posed == Some(u32::from(K::GOLD_PIECE.0)) => (NoMoveMsg::RindIntact, K::ORANGE),
+            false if posed == Some(c_otyp(K::ORANGE)) => (NoMoveMsg::PreferYourself, K::GOLD_PIECE),
+            true if posed == Some(c_otyp(K::GOLD_PIECE)) => (NoMoveMsg::RindIntact, K::ORANGE),
             _ => return,
         };
         self.moveloop.nomovemsg = Some(msg);
-        self.arena.actors[self.player_id].mon.mappearance = u32::from(look.0);
+        self.arena.actors[self.player_id].mon.mappearance = c_otyp(look);
     }
 
     /// C `Finish_digestion`: she swallowed a monster whole and has finished
@@ -198,7 +201,7 @@ impl SimulationWorld {
         self.moveloop.afternmv = Some(AfterNmv::Eatmdone);
         let look = if orange { K::ORANGE } else { K::GOLD_PIECE };
         let you = &mut self.arena.actors[self.player_id].mon;
-        you.pose(MApType::Object, u32::from(look.0));
+        you.pose(MApType::Object, c_otyp(look));
     }
 
     // C: part of eat.c cpostfx

@@ -153,7 +153,7 @@ impl SimulationWorld {
             let dam = maybe_half_phys(mhmax, self.half_physical_damage());
             self.losehp(dam, Killer::by("rusting away"), events);
         } else if umonnum == Some(M::GREMLIN) && self.rn2(3) != 0 {
-            // not modelled: split_mon(&youmonst) (M7)
+            self.split_hero(None, events);
         }
     }
 
@@ -174,7 +174,7 @@ impl SimulationWorld {
         }
         if gremlin && self.rn2(3) != 0 {
             let mon_moving = self.attack.mon_moving;
-            self.split_mon(mon, mon_moving, events);
+            self.split_mon(mon, None, mon_moving, events);
         }
         false
     }

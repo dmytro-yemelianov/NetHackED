@@ -17,13 +17,21 @@ use crate::Attr;
 impl SimulationWorld {
     /// C `mhis(mon)`: `pronoun_gender(mon, PRONOUN_HALLU)`'s "his".
     pub(crate) fn mhis(&mut self, mon: ActorId) -> &'static str {
-        let sex = match self.mon_gender(mon) {
+        self.pronoun_sex(mon).his(self.locale)
+    }
+
+    /// C `mhe(mon)`: "he".
+    pub(crate) fn mhe(&mut self, mon: ActorId) -> &'static str {
+        self.pronoun_sex(mon).he(self.locale)
+    }
+
+    pub(crate) fn pronoun_sex(&mut self, mon: ActorId) -> Sex {
+        match self.mon_gender(mon) {
             MonGender::Male => Sex::Male,
             MonGender::Female => Sex::Female,
             MonGender::Neuter => Sex::Neuter,
             MonGender::Group => Sex::Group,
-        };
-        sex.his(self.locale)
+        }
     }
 
     /// Whether `mdef` wears an amulet of life saving.

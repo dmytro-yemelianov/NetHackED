@@ -67,7 +67,7 @@ pub struct HeroPlight {
     pub uswallow: bool,
     /// C `u.ustuck`: who engulfed her, holds her or is held by her.
     pub ustuck: Option<ActorId>,
-    /// C `u.uundetected`: she hides, in the form of a hider (M7).
+    /// C `u.uundetected`: she hides, in the form of a hider.
     pub uundetected: bool,
     /// C `u.uinwater`: she is under water.
     #[serde(default)]

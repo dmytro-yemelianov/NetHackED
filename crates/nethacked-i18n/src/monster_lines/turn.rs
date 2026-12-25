@@ -390,13 +390,7 @@ impl Messages {
         locale: Locale,
     ) -> String {
         let who = monnam_cap(mon, locale);
-        let reason = match (locale, heat) {
-            (_, None) => String::new(),
-            (Locale::En, Some(None)) => " from your heat".to_string(),
-            (Locale::En, Some(Some(m))) => format!(" from {} heat", s_suffix(&mon_nam(m, locale))),
-            (Locale::Uk, Some(None)) => " від вашого тепла".to_string(),
-            (Locale::Uk, Some(Some(m))) => format!(" від тепла: {}", mon_nam(m, locale)),
-        };
+        let reason = heat_reason(heat, locale);
         match locale {
             Locale::En => format!("{who} multiplies{reason}!"),
             Locale::Uk => format!("{who} розмножується{reason}!"),
@@ -488,5 +482,16 @@ impl Messages {
             Locale::En => "You feel guilty about losing your pet like this.",
             Locale::Uk => "Ви почуваєтеся винними, що отак втратили свого улюбленця.",
         }
+    }
+}
+
+/// C `split_mon`'s `reason`: whose heat it was, `Some(None)` the hero's.
+pub(super) fn heat_reason(heat: Option<Option<&MonsterView>>, locale: Locale) -> String {
+    match (locale, heat) {
+        (_, None) => String::new(),
+        (Locale::En, Some(None)) => " from your heat".to_string(),
+        (Locale::En, Some(Some(m))) => format!(" from {} heat", s_suffix(&mon_nam(m, locale))),
+        (Locale::Uk, Some(None)) => " від вашого тепла".to_string(),
+        (Locale::Uk, Some(Some(m))) => format!(" від тепла: {}", mon_nam(m, locale)),
     }
 }

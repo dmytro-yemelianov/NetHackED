@@ -91,7 +91,6 @@ impl SimulationWorld {
 
     /// C `hitmm(magr, mdef, mattk, mwep, dieroll)`: the line of a blow that
     /// lands, then its damage (`mdamagem`); the same `M_ATTK_*` bits.
-    // not modelled: shade_miss, a blow that passes through a shade (M7)
     // C: mhitm.c hitmm
     pub(crate) fn hitmm(
         &mut self,
@@ -107,7 +106,11 @@ impl SimulationWorld {
             false => self.could_seduce(magr, mdef, Some(mattk)),
             true => 0,
         };
-        if self.attack.vis {
+        let vis = self.attack.vis;
+        if compat == 0 && self.shade_miss((magr, mdef), mwep, false, vis, events) {
+            return MAttk::MISS; // bypass mdamagem()
+        }
+        if vis {
             self.hitmm_lines(magr, mdef, mattk, mwep, compat, events);
         } else {
             self.noises(magr, mattk, events);

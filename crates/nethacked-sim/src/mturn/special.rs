@@ -4,7 +4,7 @@
 //! `mon_yells`, `watch_on_duty`, `msg_mon_movement`).
 #![allow(clippy::ptr_arg)] // C's `events` vector, kept where nothing is said yet
 
-use nethacked_arena::{ActorId, ItemId};
+use nethacked_arena::{ActorId, ItemId, MApType};
 use nethacked_data::mondata::{mindless, telepathic};
 use nethacked_data::{ItemKindId as K, Material, MonsterSound, MonsterSpeciesId as M};
 use nethacked_i18n::{Locks, Messages};
@@ -93,7 +93,6 @@ impl SimulationWorld {
     /// C `mind_blast(mon)`: a mind flayer's wave of psychic energy, which
     /// locks on to the hero's telepathy or mind (`rnd(15)`) and to the minds
     /// of the monsters on the other side.
-    // not modelled: a hiding polymorphed hero (M7)
     // C: monmove.c mind_blast
     pub(crate) fn mind_blast(&mut self, mon: ActorId, events: &mut Vec<GameEvent>) {
         let locale = self.locale;
@@ -126,6 +125,13 @@ impl SimulationWorld {
         let latent = self.blind_telepat();
         if !(m_sen || (latent && self.rn2(2) != 0) || self.rn2(10) == 0) {
             return;
+        }
+        // hiding monsters are brought out of hiding when hit by a psychic
+        // blast, so do the same for hiding poly'd hero
+        if self.plight.uundetected {
+            self.plight.uundetected = false;
+        } else if self.u_ap_type() != MApType::Monster {
+            self.hero_stops_posing();
         }
         let what = if m_sen {
             Locks::Telepathy

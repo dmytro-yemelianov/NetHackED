@@ -225,12 +225,12 @@ impl SimulationWorld {
     }
 
     /// C `canspotself()`: the hero can see or sense herself, so the map
-    /// shows her (display.h). Invisible without see invisible she cannot,
+    /// shows her (display.h). Hidden, or invisible without see invisible, she cannot,
     /// unless blind or sensing herself.
     // C: display.h canspotself
     pub fn canspotself(&self) -> bool {
-        // not modelled: u.uundetected (M7)
-        let canseeself = self.blind() || self.plight.uswallow || !self.invisible();
+        let canseeself =
+            self.blind() || self.plight.uswallow || (!self.invisible() && !self.plight.uundetected);
         let senseself = self.unblind_telepat() || self.h_or_e(Prop::DetectMonsters);
         canseeself || senseself
     }

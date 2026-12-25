@@ -418,10 +418,14 @@ const COMBAT_ROLES: [RoleId; 3] = [RoleId::Valkyrie, RoleId::Wizard, RoleId::Rog
 // (uhitm.c:539, gu.unweapon) after her weapon is taken. Without the line, the old value passes.
 // M7c S1: the Wizard's moves with the steam vortex alone: it kills her inside, and C's `done` does
 // not come back to expel her (mhitu.c gulpmu). Without the guard in `gulp_let_out`, the old value passes.
+// M7c H1: the Valkyrie's and the Rogue's move where the genetic engineer has given her a form: she
+// fights with its attacks (`hmonas`, uhitm.c) and hits at its level (`find_roll_to_hit`; `abon`,
+// weapon.c); the Valkyrie's also with the shade her spear passes through (`shade_miss`, uhitm.c).
+// Without the form's blows and level and the shade's line, the old values pass.
 const EXPECTED_COMBAT: [u64; 3] = [
-    3_072_585_399_164_221_051,
+    16_809_487_519_112_269_593,
     14_856_194_350_710_616_074,
-    205_166_601_930_821_742,
+    13_645_124_368_558_677_641,
 ];
 
 /// Every bestiary entry (all 383 C species) fights the hero for up to 20

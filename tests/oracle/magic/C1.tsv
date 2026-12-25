@@ -106,12 +106,12 @@ poly-trap-04	whole	4
 poly-trap-05	whole	4
 poly-trap-06	whole	4
 poly-unchanging	whole	2
-poly-vampire-lord-01	stub domonability	0
-poly-vampire-lord-02	stub domonability	0
-poly-vampire-lord-03	stub domonability	0
-poly-vampire-monster-01	stub domonability	0
-poly-vampire-monster-02	stub domonability	0
-poly-vampire-monster-03	stub domonability	0
+poly-vampire-lord-01	whole	4
+poly-vampire-lord-02	whole	4
+poly-vampire-lord-03	whole	4
+poly-vampire-monster-01	whole	4
+poly-vampire-monster-02	whole	4
+poly-vampire-monster-03	whole	4
 poly-vampire-trap-01	whole	4
 poly-vampire-trap-02	whole	4
 poly-vampire-trap-03	whole	4
@@ -119,9 +119,9 @@ were-cure-beast	whole	3
 were-cure-beast-wolfsbane	whole	3
 were-cure-water	whole	3
 were-cure-wolfsbane	whole	3
-were-summon-01	stub domonability	0
-were-summon-02	stub domonability	0
-were-summon-03	stub domonability	0
+were-summon-01	whole	3
+were-summon-02	whole	3
+were-summon-03	whole	3
 were-turn-control	whole	200
 were-turn-jackal	whole	200
 were-turn-rat	whole	200

@@ -140,13 +140,15 @@ impl SimulationWorld {
     /// she sees or of a hole that did not take her.
     // C: engrave.c can_reach_floor
     pub fn can_reach_floor(&self, check_pit: bool) -> bool {
-        // not modelled: a hiding ceiling clinger (M7)
         let hugged = self.plight.ustuck.is_some_and(|m| {
             !self.youmonst_data().is_some_and(sticks)
                 && self.mdat(m).is_some_and(|d| attacktype(d, AttackType::Hug))
         });
         let floats = self.levitation() && !self.is_airlevel() && !self.is_waterlevel();
         if self.plight.uswallow || hugged || floats || self.unskilled_rider().is_some() {
+            return false;
+        }
+        if self.plight.uundetected && self.youmonst_data().is_some_and(ceiling_hider) {
             return false;
         }
         let huge = self

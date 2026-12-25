@@ -33,7 +33,7 @@ use keys::{
     is_setup, picked, travel_action, travel_picking, Command,
 };
 use replies::without_debug;
-use setup::{looked, set_up, told_of_her_load};
+use setup::{ends_at_die, looked, set_up, told_of_her_load};
 
 /// The lines after which C reads the cursor's keys.
 const ASKS_A_PLACE: [fn(Locale) -> &'static str; 4] = [
@@ -189,8 +189,8 @@ impl Turns {
             std::mem::take(&mut self.msgs),
         );
         if group.iter().any(|g| is_setup(g)) {
-            self.exp.end_group(); // the lines that wait for the block's end
-                                  // C's own lines make the world; its draws and messages are not a command's
+            // C's own lines make the world; its draws and messages are not a command's
+            self.exp.end_group();
             (*actual, self.touched) = (set_up(&self.exp.world, &group, draws), Touched::default());
             return true;
         }
@@ -271,6 +271,7 @@ fn step(
     forced: bool,
 ) -> Vec<GameEvent> {
     let mut events = Vec::new();
+    setup::energy_without_speed(actual);
     let debug_polyself = matches!(command, Command::Polyself);
     let action = match command {
         Command::Act(action) => Some(action),
@@ -422,10 +423,8 @@ pub fn replay_turns_from(t: &Trace, prepare: impl Fn(&mut SimulationWorld)) -> T
     };
     for e in &t.events {
         if let TraceEvent::Cmd(c) = e {
-            let last_is_prefix = s
-                .group
-                .last()
-                .is_some_and(|g| g.strip_prefix("key ").is_some_and(is_prefix));
+            let last_key = s.group.last().and_then(|g| g.strip_prefix("key "));
+            let last_is_prefix = last_key.is_some_and(is_prefix);
             let picking = travel_picking(&s.group) || s.cursor_moves();
             if !is_answer(c) && !last_is_prefix && !picking && !s.close() {
                 break;
@@ -439,6 +438,7 @@ pub fn replay_turns_from(t: &Trace, prepare: impl Fn(&mut SimulationWorld)) -> T
                     s.exp.world.hero_stands_in_rooms();
                     told_of_her_load(&mut s.exp.world);
                     prepare(s.actual.insert(s.exp.world.clone()));
+                    s.actual = s.actual.as_ref().map(looked);
                 }
                 s.start_turn = s.turn();
                 s.touched = Touched::default();
@@ -462,6 +462,7 @@ pub fn replay_turns_from(t: &Trace, prepare: impl Fn(&mut SimulationWorld)) -> T
         }
     }
     if s.report.difference.is_none() && s.report.stopped.is_none() {
+        s.touched.outlived |= ends_at_die(t);
         s.close();
     }
     s.report.skipped = s.exp.skipped.clone();

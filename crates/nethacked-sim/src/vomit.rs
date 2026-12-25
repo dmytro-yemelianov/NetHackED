@@ -160,7 +160,7 @@ impl SimulationWorld {
 
     /// C `ubreatheu(mattk)`: a polymorphed hero's breath against herself.
     // C: zap.c ubreatheu
-    fn ubreatheu(&mut self, mattk: &Attack, events: &mut Vec<GameEvent>) {
+    pub(crate) fn ubreatheu(&mut self, mattk: &Attack, events: &mut Vec<GameEvent>) {
         let Some(dtyp) = bz_ofs_ad(mattk.ad) else {
             return;
         };

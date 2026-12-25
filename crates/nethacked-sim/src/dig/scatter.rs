@@ -91,7 +91,7 @@ impl SimulationWorld {
             }
         }
         let total = self.scattered_land(chain, at, shkp, events);
-        // not modelled: `hideunder` of a hero in the form of a hider (M7)
+        self.hidden_hero_at(at, events);
         if let Some(mtmp) = self.m_at(at) {
             self.arena.actors[mtmp].mon.mtrapped = false;
         }

@@ -9,6 +9,7 @@ use nethacked_i18n::{Messages, WornPhrase};
 use nethacked_types::{ItemClass, Skill};
 
 use crate::invent::letters::GOLD_SYM;
+use crate::trap::parts::Part;
 use crate::weapon::{is_ammo, is_missile, is_weptool, WeaponObj};
 use crate::world::SimulationWorld;
 
@@ -66,6 +67,7 @@ impl SimulationWorld {
             left: self.lefty(),
             twoweap: twoweap_primary,
             tethered: obj.otyp == Some(K::AKLYS),
+            hand: self.body_part(self.player_id, Part::Hand),
         }
     }
 
@@ -81,6 +83,7 @@ impl SimulationWorld {
             if self.worn().twoweap() {
                 WornPhrase::OffHand {
                     left: !self.lefty(),
+                    hand: self.body_part(self.player_id, Part::Hand),
                 }
             } else {
                 WornPhrase::Alternate

@@ -147,9 +147,10 @@ const NUMS: [Num; 8] = [
             _ => i.erosion = v as u8,
         },
     ),
+    // obj.h: `norevive` of a corpse is the same bits
     (
         "oeroded2",
-        |i| i.obj.oeroded2 as i64,
+        |i| i.obj.oeroded2 as i64 | i64::from(i.corpse_no_revive),
         |i, v| i.obj.oeroded2 = v as u8,
     ),
     (
@@ -293,6 +294,9 @@ fn finish_object(
         skipped.insert("obj.corpsenm (of a type that has no species)".into());
     }
     let item = &mut w.arena.items[id];
+    if kind == K::CORPSE {
+        item.corpse_no_revive = std::mem::take(&mut item.obj.oeroded2) != 0;
+    }
     if item.class == ItemClass::Spellbook {
         item.obj.spestudied = num(o, "usecount") as u32;
     }

@@ -114,7 +114,7 @@ impl SimulationWorld {
     }
 
     /// C `pmname(ptr, flags.female ? FEMALE : MALE)`.
-    pub(super) fn form_name(&self, ptr: &MonsterDef) -> &'static str {
+    pub(crate) fn form_name(&self, ptr: &MonsterDef) -> &'static str {
         let sex = if self.flags_female() {
             MonGender::Female
         } else {

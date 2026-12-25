@@ -303,16 +303,6 @@ impl Messages {
         }
     }
 
-    /// C `doname`'s suffix of a worn ring: " (on left hand)".
-    pub fn on_hand(left: bool, locale: Locale) -> &'static str {
-        match (locale, left) {
-            (Locale::En, true) => " (on left hand)",
-            (Locale::En, false) => " (on right hand)",
-            (Locale::Uk, true) => " (на лівій руці)",
-            (Locale::Uk, false) => " (на правій руці)",
-        }
-    }
-
     /// C `doname`'s suffix of armor being taken off: " (being doffed)".
     pub fn being_doffed(locale: Locale) -> &'static str {
         match locale {

@@ -252,6 +252,9 @@ impl SimulationWorld {
             events,
             &Messages::ray_hits(fltxt, &target, force, self.locale),
         );
+        if self.vision.full_recalc {
+            self.vision_recalc(); // C: pline.c vpline
+        }
     }
 
     /// Whom C `hit(str, mtmp, force)` names: the monster, or "it" when the
