@@ -89,11 +89,14 @@ impl AgentPolicy for PetTesterTacticalPolicy {
             }) {
                 return ActionAst::Quaff(Some(idx));
             }
-            // Engrave Elbereth ward in dust
-            return ActionAst::Engrave {
-                text: "Elbereth".to_string(),
-                medium: nethacked_core::engraving::EngravingMedium::Dust,
-            };
+            // Engrave Elbereth ward in dust, unless the square has one.
+            let written = world.level.get_engraving(player.coord);
+            if !written.is_some_and(|e| e.text.eq_ignore_ascii_case("Elbereth")) {
+                return ActionAst::Engrave {
+                    text: "Elbereth".to_string(),
+                    medium: nethacked_core::engraving::EngravingMedium::Dust,
+                };
+            }
         }
 
         // 2. Pet Cooperation & Meat-Shield Swap:
@@ -210,5 +213,38 @@ impl AgentPolicy for PetTesterTacticalPolicy {
         }
 
         ActionAst::Wait
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use nethacked_core::engraving::{Engraving, EngravingMedium};
+
+    /// Hurt next to a jackal, the policy writes Elbereth once: not on a square
+    /// that reads it already.
+    #[test]
+    fn a_hurt_bot_does_not_write_elbereth_twice() {
+        let mut w = SimulationWorld::new_with_seed(42);
+        let hero = w.hero_coord();
+        let east = hero.step(Direction::East).unwrap();
+        let mut rng = nethacked_sim::default_rng();
+        let jackal = w.ruleset.create_monster_record("jackal", east, &mut rng);
+        w.arena.spawn_actor(jackal.unwrap());
+        w.arena.actors[w.player_id].hp = 1;
+        // A potion would be quaffed first.
+        for id in w.invent().to_vec() {
+            if w.arena.items[id].class == ItemClass::Potion {
+                w.arena.items[id].class = ItemClass::Tool;
+            }
+        }
+        let obs = crate::session::observe_world(&w, &[]);
+        let mut policy = PetTesterTacticalPolicy::new();
+        let writes = |a: ActionAst| matches!(a, ActionAst::Engrave { .. });
+        w.level
+            .set_engraving(hero, Engraving::new("Elbereth", EngravingMedium::Dust));
+        assert!(!writes(policy.decide_action(&obs, &w)));
+        w.level.engravings.remove(&hero);
+        assert!(writes(policy.decide_action(&obs, &w)));
     }
 }
