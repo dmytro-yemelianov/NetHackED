@@ -13,7 +13,7 @@ The board of M7a is in the git history (`6957be96`); its reports are in `~/.cach
 | X2 | sim | Sonnet | done | `4d984044` | fields, stubs, questions, the choice's object; no golden moved |
 | O1 | oracle | Sonnet | done | `a31a3c57` | 828 scenes; 8 draw lines no scene reaches |
 | O2 | oracle | Sonnet | done | `22c87ed8` | 106 of 828 scenes whole, 60 at a stub, 25 unplayed; the 637 that differ are sorted by card |
-| R1 | roles | Opus | done | `f31bb062` | 66 of 66 scenes; `glibr` goes to the gate's repair |
+| R1 | roles | Opus | done | `f31bb062` | 66 of 66 scenes |
 | E1 | food | Opus | done | `d9cf0dcf` | 176 of 186 scenes |
 | E2 | food | Opus | done | `62242d92` | 67 of 74 scenes; five wait for the stub of artifacts |
 | L1 | light | Opus | done | `693c5b04` | 79 of 80 scenes whole; one golden moved (oil's exercise) |
@@ -23,7 +23,7 @@ The board of M7a is in the git history (`6957be96`); its reports are in `~/.cach
 | D2 | scrolls | Opus | done | `a910e775` | 154 of 160 scenes whole; the four golden runs moved with the potions |
 | D1 | scrolls | Opus | done | `6875e115` | 76 of 79 scenes whole; two golden runs moved with detection |
 | Review 1 | orchestrator | Opus | done | | 17 findings, none refuted (GR30-1 to GR30-17) |
-| Y1 | food | Opus | running | | repairs of gate 1: meals, stored levels, `glibr` |
+| Y1 | food | Opus | done | `d897ceed` | GR30-1 to GR30-7, `glibr` |
 | Y2 | arti | Opus | done | `edf32cb6` | GR30-8 to GR30-17, the damage of any object, the kick of a tree |
 | F0 | surface | Sonnet | done | `ebc460a5` | the page's flows look for their game; 288 node tests pass |
 | F1 | surface | Sonnet | running | | wave 2 |

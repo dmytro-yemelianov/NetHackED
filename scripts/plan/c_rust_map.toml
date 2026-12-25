@@ -339,6 +339,7 @@ trap_description = { rust = "SimulationWorld::trap_lookat", seen = "crates/netha
 "gu.urole.name.m" = { rust = "self.role_name()", seen = "crates/nethacked-sim/src/o_init.rs role_name" }
 # From the `map:` lines of report Y2
 hmon_hitmon_misc_obj = { rust = "SimulationWorld::hmon_hitmon_misc_obj", seen = "crates/nethacked-sim/src/uhitm/misc_obj.rs hmon_hitmon_misc_obj" }
+glibr = { rust = "SimulationWorld::glibr", seen = "crates/nethacked-sim/src/wear/slippery.rs glibr" }
 dry_a_towel = { rust = "SimulationWorld::dry_a_towel", seen = "crates/nethacked-sim/src/terrain/towel.rs dry_a_towel" }
 mimic_hit_msg = { rust = "SimulationWorld::mimic_hit_msg", seen = "crates/nethacked-sim/src/actions/wand/bhitm_life.rs mimic_hit_msg" }
 

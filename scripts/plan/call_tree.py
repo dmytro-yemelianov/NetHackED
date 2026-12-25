@@ -91,6 +91,8 @@ NO_CALL = {("dopray", "prayer_done"), ("book_cursed", "learn"), ("getspell", "do
            ("newsym", "update_lastseentyp"), ("feel_location", "update_lastseentyp"),
            ("disclose", "show_overview"),
            ("obj_adjust_light_radius", "xname"), ("insane_object", "doname"), ("insane_object", "x_monnam"),
+           # setworn(0, W_SWAPWEP) itself, whose Rust hands on the lines an artifact says when she loses it
+           ("glibr", "setuswapwep"),
            ("cant_finish_meal", "eatfood"), ("cant_finish_meal", "donull"), ("weffects", "bhito"),
            ("do_break_wand", "bhito"), ("restgamestate", "set_uasmon"), ("shrink_glob", "container_weight"),
            ("dodown", "goto_hell"),  # `uescaped_shaft` sends every hole she has seen to `dotrap` (do.c:1282)

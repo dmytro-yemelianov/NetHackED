@@ -473,15 +473,15 @@ As in the [M7a plan](2026-12-24-m7a-magic.md#run-protocol-orchestrator).
 
 The claims with their evidence and fixes are in `Y1-findings.md` beside the brief.
 
-- [ ] GR30-1: A meal left on the floor of another level starts anew when she comes back.
-- [ ] GR30-2: A negative ring of protection, eaten, does not take divine protection below 0.
-- [ ] GR30-3: A tin left half open on another level still gives its 200 nutrition.
-- [ ] GR30-4: The warning of food says nothing of green slime to a hero who turns into slime.
-- [ ] GR30-5: A first bite that chokes her reports hunger in the middle of the bite.
-- [ ] GR30-6: A corpse that made her ill loses the lines of the cockatrice and the floating eye.
-- [ ] GR30-7: The burn timer of a lit object is lost when the monster that carries it goes to another level. Look at every other timer of such a pack too (eggs, corpses, figurines).
-- [ ] `glibr`: slippery fingers drop her rings and her weapons, before `nh_timeout` in the turn, with the hand she uses.
-- [ ] A test each that fails on the old code.
+- [x] GR30-1: A meal left on the floor of another level starts anew when she comes back.
+- [x] GR30-2: A negative ring of protection, eaten, does not take divine protection below 0.
+- [x] GR30-3: A tin left half open on another level still gives its 200 nutrition.
+- [x] GR30-4: The warning of food says nothing of green slime to a hero who turns into slime.
+- [x] GR30-5: A first bite that chokes her reports hunger in the middle of the bite.
+- [x] GR30-6: A corpse that made her ill loses the lines of the cockatrice and the floating eye.
+- [x] GR30-7: The burn timer of a lit object is lost when the monster that carries it goes to another level. Look at every other timer of such a pack too (eggs, corpses, figurines).
+- [x] `glibr`: slippery fingers drop her rings and her weapons, before `nh_timeout` in the turn, with the hand she uses.
+- [x] A test each that fails on the old code.
 
 ### Task Y2: Repairs of artifacts, blows, digging and detection (Opus, lane `arti`)
 
