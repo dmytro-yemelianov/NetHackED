@@ -23,6 +23,8 @@ pub struct Hero {
     /// C `u.uhandedness`: `URIGHTY` or `ULEFTY`.
     // not modelled: u_init_misc's `rn2(10)` (R1), so every hero is right-handed
     pub uhandedness: Handedness,
+    /// C `u.umconf`: how many of the hero's next hits confuse, 0 with hands that do not glow.
+    pub umconf: u32,
     /// C `u.uhp` while polymorphed (else a copy of the player actor's HP).
     pub base_hp: i32,
     /// C `u.uhpmax`, likewise.
