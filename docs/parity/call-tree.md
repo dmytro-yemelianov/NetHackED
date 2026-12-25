@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1778 | 450 | 14,329 | 95 | 528 |
+| done | 2228 | 1778 | 450 | 14,329 | 94 | 528 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 58 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 608 | 382 | 15,346 | 180 | 200 |
+| M7 | 990 | 607 | 383 | 15,537 | 175 | 195 |
 | M8 | 262 | 50 | 212 | 9,585 | 20 | 35 |
 | ui | 1185 | 192 | 993 | 28,898 | 16 | 85 |
-| **all** | 5075 | 3016 | 2059 | 68,795 | 312 | 934 |
+| **all** | 5075 | 3015 | 2060 | 68,986 | 306 | 929 |
 
 ## The plan's tree (M7b)
 
-265 functions on the cards' **Ports** lines, 21 ported; 86 calls their Rust does not make and no marker excuses (53 observable, the rest silent; silent ones in italics); 22 unported functions they reach (1,078 C lines), 0 of them without an owner.
+265 functions on the cards' **Ports** lines, 20 ported; 77 calls their Rust does not make and no marker excuses (49 observable, the rest silent; silent ones in italics); 22 unported functions they reach (1,078 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -127,13 +127,12 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### D2
 
-48 ports, 8 ported, 27 missing calls, 6 unported functions reached.
+48 ports, 7 ported, 18 missing calls, 6 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
 | potion.c `peffect_speed` | *`bcsign`* |
 | read.c `do_class_genocide` | `done`, `mongone`, `polyself`, `rehumanize`, *`num_genocides`*, *`name_to_mon`*, *`name_to_monclass`* |
-| read.c `do_genocide` | `done`, `rndmonst`, `polyself`, `rehumanize`, *`adjalign`*, *`delayed_killer`*, *`num_genocides`*, *`monster_census`*, *`name_to_mon`* |
 | read.c `seffect_enchant_armor` | `bless`, `curse`, `maybe_adjust_light`, `uncurse`, `setworn`, *`artifact_light`*, *`arti_light_radius`* |
 | read.c `seffect_enchant_weapon` | *`erosion_matters`* |
 | wield.c `chwepon` | *`is_art`*, *`restrict_name`* |
@@ -778,14 +777,13 @@ Silent calls are in italics.
 | quest.c `onquest` | *`Is_special`*, *`on_level`* |
 | questpgr.c `com_pager_core` | *`convert_line`* |
 | read.c `do_class_genocide` | *`name_to_mon`*, *`name_to_monclass`*, *`num_genocides`*, `done`, `mongone`, `polyself`, `rehumanize` |
-| read.c `do_genocide` | *`adjalign`*, *`delayed_killer`*, *`monster_census`*, *`name_to_mon`*, *`num_genocides`*, `done`, `polyself`, `rehumanize`, `rndmonst` |
 | read.c `doread` | *`bcsign`*, *`is_art`*, *`simpleonames`*, `seffects`, `shk_your`, `singular`, `study_book`, `trycall` |
 | read.c `litroom` | *`on_level`* |
 | read.c `seffect_charging` | *`charge_ok` (callback)* |
 | read.c `seffect_earth` | *`on_level`* |
 | read.c `seffect_enchant_armor` | *`arti_light_radius`*, *`artifact_light`*, `bless`, `curse`, `maybe_adjust_light`, `setworn`, `uncurse` |
 | read.c `seffect_enchant_weapon` | *`erosion_matters`* |
-| read.c `seffect_genocide` | `do_class_genocide`, `do_genocide` |
+| read.c `seffect_genocide` | `do_class_genocide` |
 | read.c `seffect_identify` | `useup` |
 | read.c `seffect_magic_mapping` | *`on_level`* |
 | read.c `seffect_remove_curse` | *`which_armor`* |
@@ -831,7 +829,6 @@ Silent calls are in italics.
 | sit.c `dosit` | *`money_cnt`*, *`on_level`*, *`sticks`* |
 | sit.c `lay_an_egg` | *`on_level`* |
 | sit.c `take_gold` | `delobj`, `remove_worn_item` |
-| sit.c `throne_sit_effect` | `do_genocide` |
 | sounds.c `domonnoise` | *`genus`*, *`t_at`* |
 | sounds.c `dosounds` | *`on_level`* |
 | sounds.c `growl` | *`nomul`* |

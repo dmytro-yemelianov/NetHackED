@@ -323,6 +323,10 @@ is_moat = { rust = "self.is_moat", seen = "crates/nethacked-sim/src/terrain/levl
 SURFACE_AT = { rust = "self.surface_at", seen = "crates/nethacked-sim/src/terrain/levltyp.rs surface_at" }
 # From the `map:` lines of report S1
 "gu.urole.spelspec" = { rust = "self.role_spells().spelspec", seen = "crates/nethacked-sim/src/spell/chance.rs role_spells" }
+# From the `map:` lines of report map1
+"u.uhandedness" = { rust = "self.hero.uhandedness", seen = "crates/nethacked-types/src/hero.rs uhandedness" }
+"u.uedibility" = { rust = "self.hero.uedibility", seen = "crates/nethacked-types/src/hero.rs uedibility" }
+"u.umconf" = { rust = "self.hero.umconf", seen = "crates/nethacked-types/src/hero.rs umconf" }
 
 [call]
 # M4 object state (X1)
@@ -823,6 +827,8 @@ known_spell = { rust = "SimulationWorld::known_spell({0})", seen = "crates/netha
 spell_skilltype = { rust = "spell::spell_skilltype({0})", seen = "crates/nethacked-sim/src/spell.rs spell_skilltype" }
 # From the `map:` lines of report F1
 getlt = { rust = "local_now()", seen = "crates/nethacked-agent/src/host_time.rs local_now" }
+# From the `map:` lines of report map1
+num_genocides = { rust = "self.num_genocides()", seen = "crates/nethacked-sim/src/mvitals.rs num_genocides" }
 
 [field."struct monst *"]
 # ActorRecord (crates/nethacked-arena/src/lib.rs) through the arena handle

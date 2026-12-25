@@ -36,14 +36,14 @@ impl SimulationWorld {
         }
     }
 
-    /// C `do_genocide`'s mark on a species.
-    // C: read.c do_genocide
+    /// The mark of C's do_genocide on a species.
+    // C: part of `do_genocide` (read.c)
     pub fn genocide(&mut self, species: MonsterSpeciesId) {
         self.add_mvflags(species, G_GENOD | G_NOCORPSE);
     }
 
     /// Genocides the species of this name, a pack's own too.
-    // C: read.c do_genocide
+    // C: part of `do_genocide` (read.c)
     pub fn genocide_by_name(&mut self, name: &str) {
         let Some(def) = self.ruleset.monster(name) else {
             return;

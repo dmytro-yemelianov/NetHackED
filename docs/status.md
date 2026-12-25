@@ -9,8 +9,8 @@ The board of M7a is in the git history (`6957be96`); its reports are in `~/.cach
 | P | orchestrator | Opus | done | | 9 port cards, 0 functions without an owner; `--seams-check` 0 |
 | P review | orchestrator | Opus | done | | 42 findings, 1 refuted, 41 in the plan |
 | K0 | tools | Sonnet | done | `59b15446` | the metric tools; M7a measured again |
-| X1 | sim | Sonnet | running | | wave 0 |
-| X2 | sim | Sonnet | waits | | wave 0, after X1 |
+| X1 | sim | Sonnet | done | `f9678208` | the thirteen roles; no golden moved |
+| X2 | sim | Sonnet | running | `fc85f459` | the fields and stubs are in; the questions, the choice's object and Browse go on |
 | O1 | oracle | Sonnet | running | | wave 0 |
 | O2 | oracle | Sonnet | waits | | wave 0, after X2 |
 | R1 | roles | Opus | waits | | wave 1 |
