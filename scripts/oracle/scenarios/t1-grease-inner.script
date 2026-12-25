@@ -1,0 +1,30 @@
+; t1-grease-inner: a covered shirt
+@turns
+@magic
+@forms
+@want (need to|take off|cannot|can.t)
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key W
+yn b
+key .
+key .
+key .
+key .
+key W
+yn c
+key .
+key .
+key .
+key .
+key .
+key .
+key a
+yn a
+yn b
+log off
+probe

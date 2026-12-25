@@ -1,0 +1,17 @@
+; t1-stone-archeologist: an archeologist knows the gem
+@turns
+@magic
+@forms
+@role Archeologist
+@want ruby
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn b
+log off
+probe

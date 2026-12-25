@@ -1,0 +1,32 @@
+; t1-trap-fumbling: fumbling over a trap
+@turns
+@magic
+@forms
+@want (fails|arming)
+@retry 20
+yn-default n
+setup
+identify
+set fumbling 100
+probe
+log on
+key a
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

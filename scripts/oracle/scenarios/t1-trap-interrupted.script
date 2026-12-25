@@ -1,0 +1,34 @@
+; t1-trap-interrupted: a foe interrupts and she goes back to it
+@turns
+@magic
+@forms
+@want resume setting
+@retry 60
+yn-default n
+setup
+identify
+set str 6
+probe
+log on
+key a
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key a
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

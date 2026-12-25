@@ -79,6 +79,19 @@ orc_set_forms(const char *key, const char *val, const char *val2)
         return orc_set_steed(val, key[0] == 'r', val2 != 0);
     if (!strcmp(key, "leash"))
         return val2 && orc_set_leash(val[0], val2);
+    if (!strcmp(key, "figtimer")) { /* carried figurines wake in N turns */
+        struct obj *o;
+        int found = 0;
+
+        for (o = gi.invent; o; o = o->nobj)
+            if (o->otyp == FIGURINE) {
+                (void) stop_timer(FIG_TRANSFORM, obj_to_any(o));
+                (void) start_timer((long) n, TIMER_OBJECT, FIG_TRANSFORM,
+                                   obj_to_any(o));
+                found = 1;
+            }
+        return found;
+    }
     if (!strcmp(key, "punished")) {
         punish((struct obj *) 0);
         return Punished != 0;

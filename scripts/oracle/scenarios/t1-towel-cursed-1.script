@@ -1,0 +1,15 @@
+; t1-towel-cursed-1: a cursed towel
+@turns
+@magic
+@forms
+@want slimy
+@retry 14
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

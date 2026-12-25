@@ -1,0 +1,16 @@
+; t1-figurine-cursed-newt: a cursed figurine of a newt
+@turns
+@magic
+@forms
+@want transforms
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn l
+log off
+probe

@@ -1,0 +1,16 @@
+; t1-grease-cursed-6: a cursed can of grease
+@turns
+@magic
+@forms
+@want (slips? from your|gets all over your)
+@retry 18
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn b
+log off
+probe

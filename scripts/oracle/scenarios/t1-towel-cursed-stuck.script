@@ -1,0 +1,17 @@
+; t1-towel-cursed-stuck: and crooks a cursed one
+@turns
+@magic
+@forms
+@want (cock-eyed|crooked)
+@retry 30
+yn-default n
+setup
+identify
+probe
+log on
+key P
+yn b
+key a
+yn a
+log off
+probe

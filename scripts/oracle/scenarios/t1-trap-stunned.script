@@ -1,0 +1,16 @@
+; t1-trap-stunned: not while stunned
+@turns
+@magic
+@forms
+@want can't set a trap
+@retry 10
+yn-default n
+setup
+identify
+set stunned 50
+probe
+log on
+key a
+yn a
+log off
+probe

@@ -1,0 +1,16 @@
+; t1-towel-wet: a wet towel wipes and dries
+@turns
+@magic
+@forms
+@want @use_towel|wipe off
+@retry 10
+yn-default n
+setup
+identify
+set glib 30
+probe
+log on
+key a
+yn a
+log off
+probe

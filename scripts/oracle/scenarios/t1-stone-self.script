@@ -1,0 +1,16 @@
+; t1-stone-self: a stone on itself
+@turns
+@magic
+@forms
+@want on itself
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn a
+log off
+probe

@@ -1,0 +1,16 @@
+; t1-towel-cream: wiping cream from her face
+@turns
+@magic
+@forms
+@want glop off
+@retry 10
+yn-default n
+setup
+identify
+set ucreamed 20
+probe
+log on
+key a
+yn a
+log off
+probe

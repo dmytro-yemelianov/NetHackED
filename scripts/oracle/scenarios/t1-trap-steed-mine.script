@@ -1,0 +1,26 @@
+; t1-trap-steed-mine: from the saddle a land mine
+@turns
+@magic
+@forms
+@nowizard
+@want aren.t very skilled
+@retry 30
+yn-default n
+setup
+identify
+set ride pony
+probe
+log on
+key a
+yn a
+yn y
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

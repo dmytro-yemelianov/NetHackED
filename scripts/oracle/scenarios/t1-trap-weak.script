@@ -1,0 +1,40 @@
+; t1-trap-weak: a weak hero takes longer
+@turns
+@magic
+@forms
+@want finish arming
+@retry 10
+yn-default n
+setup
+identify
+set str 7
+probe
+log on
+key a
+yn a
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+log off
+probe

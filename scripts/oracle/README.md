@@ -394,6 +394,7 @@ NAME_WITH_UNDERSCORES`, `set genocided KIND_WITH_UNDERSCORES`,
 
 - `set form NAME`: `polymon` into that kind (before `log on`); fails if she does not become it.
 - `set saddle NAME`, `set ride NAME`: the nearest monster of the kind is tamed and saddled; `ride` also mounts it (`mount_steed` with force). A further word (`set saddle NAME 1`) curses the saddle.
+- `set figtimer N`: each carried figurine comes to life in N turns (`FIG_TRANSFORM`), for the curse's timer is thousands of turns long.
   Mounting by hand is `ext ride`; a scene that mounts is `@nowizard`.
 - `set leash L NAME`: the leash in slot L is on the nearest monster of the kind.
 - `set punished 1` (C's `punish`), `set wounded N` (legs), `set stunned N`, `set stoned N`, `set fumbling N`,

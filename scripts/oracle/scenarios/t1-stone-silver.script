@@ -1,0 +1,16 @@
+; t1-stone-silver: silver streaks
+@turns
+@magic
+@forms
+@want silvery
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn b
+log off
+probe
