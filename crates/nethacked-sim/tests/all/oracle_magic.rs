@@ -13,7 +13,7 @@ use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 
-use nethacked_data::{ItemKindId as K, WornMask};
+use nethacked_data::{get_pantheon_for_role, ItemKindId as K, RoleId, WornMask};
 use nethacked_sim::oracle::{self, replay_turns_from, Trace, TurnReport};
 use nethacked_sim::world::SimulationWorld;
 
@@ -187,31 +187,35 @@ fn written_type(name: &str, trace: &str, w: &mut SimulationWorld) {
     }
 }
 
-/// The trace of a priest, whose gods are those of a role that C drew before the log: no line
-/// tells which, so in her messages each god goes by the name the engine has for want of one.
+/// A priest's gods are those of a role that C drew before the log. No line tells which, so it is
+/// the one role of whose gods her messages name any.
 // C: role.c role_init
-fn nameless_gods(trace: String) -> String {
+fn borrowed_gods(trace: &str, w: &mut SimulationWorld) {
     if !trace.contains("# role: Priest\n") {
-        return trace;
+        return;
     }
-    let roles = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../data/nethack-5.0/roles.toml"
-    );
-    let roles = std::fs::read_to_string(roles).expect("the roles");
-    let gods = roles.lines().filter_map(|l| l.strip_prefix("gods = "));
-    let gods: Vec<&str> = gods
-        .flat_map(|l| l.split('"').skip(1).step_by(2))
-        .map(|god| god.trim_start_matches('_'))
-        .filter(|god| !god.is_empty())
-        .collect();
-    let nameless = |line: &str| match line.starts_with("msg ") {
-        true => gods
-            .iter()
-            .fold(line.to_string(), |l, god| l.replace(god, "Moloch")),
-        false => line.to_string(),
+    let named = |god: &str| {
+        let messages = trace.lines().filter(|l| l.starts_with("msg "));
+        messages.into_iter().any(|l| {
+            l.match_indices(god).any(|(at, _)| {
+                let ends = (
+                    l[..at].chars().next_back(),
+                    l[at + god.len()..].chars().next(),
+                );
+                !ends.0.is_some_and(char::is_alphabetic) && !ends.1.is_some_and(char::is_alphabetic)
+            })
+        })
     };
-    trace.lines().map(|l| nameless(l) + "\n").collect()
+    let hers = RoleId::ALL.into_iter().filter(|role| {
+        let p = get_pantheon_for_role(*role);
+        *role != RoleId::Priest
+            && [&p.lawful, &p.neutral, &p.chaotic]
+                .iter()
+                .any(|g| named(&g.name))
+    });
+    let hers: Vec<RoleId> = hers.collect();
+    assert!(hers.len() < 2, "gods of {hers:?}");
+    w.pantheon = hers.first().copied().or(w.pantheon);
 }
 
 /// The row of a trace whose hero is chosen before there is a world.
@@ -227,13 +231,13 @@ fn choice_row(trace: &Trace) -> Option<String> {
 
 fn replay(name: &str) -> String {
     let trace = std::fs::read_to_string(format!("{ROOT}/traces/{name}.trace")).expect("the trace");
-    let trace = nameless_gods(trace);
     let parsed = oracle::parse(&trace).expect("a trace");
     if let Some(row) = choice_row(&parsed) {
         return row;
     }
     let replayed = replay_turns_from(&parsed, |w| {
         before_the_log(name, w);
+        borrowed_gods(&trace, w);
         written_type(name, &trace, w);
     });
     if std::env::var_os("SHOW_MAGIC_REPLAY").is_some() {
