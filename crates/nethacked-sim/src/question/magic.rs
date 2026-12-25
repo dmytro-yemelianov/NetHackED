@@ -49,7 +49,13 @@ pub enum MagicAsk {
     /// polyself.c `polyself`: "Become %s?".
     Become { mnum: usize, psflags: i32 },
     /// were.c `you_were`.
-    WereChange { mnum: usize },
+    WereChange {
+        mnum: usize,
+        /// The caller's exercise, which waits for the answer (potion.c
+        /// `peffect_water`).
+        #[serde(default)]
+        exercise: Option<(crate::attributes::Attr, bool)>,
+    },
     /// were.c `you_unwere`.
     RemainBeast,
     /// write.c `dowrite`: the marker's text.

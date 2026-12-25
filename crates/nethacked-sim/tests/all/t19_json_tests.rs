@@ -13,7 +13,7 @@ const ACTIONS: &str = include_str!("fixtures/t19/actions.jsonl");
 const QUESTIONS: &str = include_str!("fixtures/t19/questions.jsonl");
 
 /// One action of every variant, with values that no default hides.
-fn every_action(world: &SimulationWorld, item: ItemId) -> Vec<A> {
+fn every_action(item: ItemId) -> Vec<A> {
     let at = Coord::new(5, 6).unwrap();
     vec![
         A::Move(D::NorthEast),
@@ -77,8 +77,8 @@ fn every_action(world: &SimulationWorld, item: ItemId) -> Vec<A> {
         A::Apply(12),
         A::Quiver(item),
         A::Fire(D::SouthWest),
-        A::Mount(world.player_id),
-        A::Dismount,
+        A::Ride(None),
+        A::Monster,
         A::Search,
         A::Untrap(at),
         A::PutOn {
@@ -237,8 +237,8 @@ fn variant(action: &A) -> usize {
         A::Apply(_) => 29,
         A::Quiver(_) => 30,
         A::Fire(_) => 31,
-        A::Mount(_) => 32,
-        A::Dismount => 33,
+        A::Ride(_) => 32,
+        A::Monster => 33,
         A::Search => 34,
         A::Untrap(_) => 35,
         A::PutOn { .. } => 36,
@@ -330,17 +330,16 @@ fn question(q: &PendingQuestion) -> usize {
 fn every_action_has_an_arm_in_its_family() {
     let world = SimulationWorld::new_with_seed(9);
     let item = world.arena.items_carried_by(world.player_id)[1];
-    for action in every_action(&world, item) {
+    for action in every_action(item) {
         world.clone().step_player_action(action);
     }
 }
 
 #[test]
 fn the_json_of_every_action_is_what_it_was() {
-    let world = SimulationWorld::new_with_seed(9);
     // the item is the one of the fixture, whatever a new game's pack holds
     let item = serde_json::from_str(r#"{"idx":10,"version":1}"#).unwrap();
-    let actions = every_action(&world, item);
+    let actions = every_action(item);
     let seen: std::collections::BTreeSet<_> = actions.iter().map(variant).collect();
     assert_eq!(seen.len(), 82, "an action is missing from the list");
     assert_eq!(seen.last(), Some(&81));

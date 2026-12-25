@@ -3,7 +3,7 @@
 
 use nethacked_arena::ActorId;
 use nethacked_data::mondata::{bigmonst, is_longworm, verysmall};
-use nethacked_data::{ItemKindId as K, MonsterSound, MonsterSpeciesId as M};
+use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M};
 use nethacked_dungeon::RoomType;
 use nethacked_i18n::monnam::swapped_nam;
 use nethacked_i18n::{Messages, Stop};
@@ -204,11 +204,7 @@ impl SimulationWorld {
     // C: monst.h mundisplaceable
     fn mundisplaceable(&self, mon: ActorId, ptr: &nethacked_data::ruleset::MonsterDef) -> bool {
         let m = &self.arena.actors[mon].mon;
-        m.ispriest
-            || m.isshk
-            || m.isgd
-            || ptr.id == Some(M::ORACLE)
-            || ptr.msound == MonsterSound::Leader
+        m.ispriest || m.isshk || m.isgd || ptr.id == Some(M::ORACLE) || self.is_quest_leader(m.m_id)
     }
 
     /// What the square does to the monster that was put there: water and

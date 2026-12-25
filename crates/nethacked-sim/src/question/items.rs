@@ -3,8 +3,9 @@
 //! asking function words the question (`Messages`) and opens it with
 //! [`SimulationWorld::ask_items`].
 
-use nethacked_arena::ItemId;
+use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::Reply;
+use nethacked_types::Coord;
 use serde::{Deserialize, Serialize};
 
 use super::{PendingQuestion, QuestionKind, QuestionRow, QuestionView};
@@ -13,6 +14,7 @@ use crate::world::{say, SimulationWorld};
 
 mod answer;
 mod pick;
+mod tools;
 
 pub use pick::FloorStep;
 pub(crate) use pick::{DESTROY_ARMOR, FLOOR_EAT, FLOOR_TIN, OPEN_TIN};
@@ -55,6 +57,36 @@ pub enum ItemsAsk {
     CrystalBall { obj: ItemId },
     /// cmd.c `doterrain`: "View which?".
     Terrain,
+    /// apply.c `use_grease` -> `getobj("grease")`.
+    GreaseWhat { can: ItemId },
+    /// apply.c `use_stone` -> `getobj("rub on the stone")`.
+    StoneWhat { stone: ItemId },
+    /// apply.c `use_royal_jelly` -> `getobj("rub the royal jelly on")`. The
+    /// one lump `jelly` is out of the pack while she is asked; `split_from`
+    /// is the stack it was split off, which a refusal joins it back to.
+    JellyWhat {
+        jelly: ItemId,
+        split_from: Option<ItemId>,
+    },
+    /// apply.c `use_trap`, mounted and unskilled: "Continue your attempt?";
+    /// `chance` is drawn before it.
+    TrapContinue { trap: ItemId, chance: i32 },
+    /// eat.c `use_tin_opener`: "Really wield" of a known cursed opener.
+    WieldOpener { opener: ItemId },
+    /// cmd.c `domonability`: "Hide [h] or spin a web [s]?" (`hsq`).
+    HideOrWeb,
+    /// polyself.c `dogaze`: "Really confuse X?" of a peaceful monster;
+    /// `rest` are the monsters still to look at.
+    GazeAt { target: ActorId, rest: Vec<ActorId> },
+    /// pickup.c `loot_mon`: whether to take the saddle off `mon`.
+    RemoveSaddle { mon: ActorId },
+    /// apply.c `use_pole` -> `getpos`; the cursor starts at `from`.
+    PoleWhere { pole: ItemId, from: Coord },
+    /// apply.c `use_grapple` -> `getpos`.
+    GrappleWhere { hook: ItemId, from: Coord },
+    /// apply.c `use_grapple`, skilled: "Aim for what?" at `at`; `tohit` is
+    /// drawn before it.
+    GrappleMenu { hook: ItemId, at: Coord, tohit: u8 },
 }
 
 /// A question of an item or a command.
@@ -76,7 +108,7 @@ impl ItemsAsk {
     fn kind(&self) -> QuestionKind {
         use ItemsAsk as A;
         match self {
-            A::InvokePortal { .. } | A::Terrain => QuestionKind::Menu,
+            A::InvokePortal { .. } | A::Terrain | A::GrappleMenu { .. } => QuestionKind::Menu,
             A::InvokeDirection { .. }
             | A::InvokeUntrap { .. }
             | A::InvokeCharge { .. }
@@ -84,10 +116,21 @@ impl ItemsAsk {
             | A::GenocideClass { .. }
             | A::FloorPick { .. }
             | A::DestroyArmor { .. }
-            | A::CrystalBall { .. } => QuestionKind::Text,
-            A::ContinueEating | A::MealWarning { .. } | A::TinEat { .. } => QuestionKind::YesNo,
-            A::Floor { .. } => QuestionKind::YesNoQuit,
-            A::ExplodeWhere { .. } => QuestionKind::Position,
+            | A::CrystalBall { .. }
+            | A::GreaseWhat { .. }
+            | A::StoneWhat { .. }
+            | A::JellyWhat { .. }
+            | A::HideOrWeb => QuestionKind::Text,
+            A::ContinueEating
+            | A::MealWarning { .. }
+            | A::TinEat { .. }
+            | A::TrapContinue { .. }
+            | A::GazeAt { .. }
+            | A::RemoveSaddle { .. } => QuestionKind::YesNo,
+            A::Floor { .. } | A::WieldOpener { .. } => QuestionKind::YesNoQuit,
+            A::ExplodeWhere { .. } | A::PoleWhere { .. } | A::GrappleWhere { .. } => {
+                QuestionKind::Position
+            }
         }
     }
 

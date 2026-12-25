@@ -117,7 +117,7 @@ const NUMS: [(&str, Get, Set); 20] = [
     ),
 ];
 
-const NUMS2: [(&str, Get, Set); 13] = [
+const NUMS2: [(&str, Get, Set); 17] = [
     // T25: the five attributes after `str`, base values (C's ABASE)
     (
         "int",
@@ -194,6 +194,27 @@ const NUMS2: [(&str, Get, Set); 13] = [
         "uenmax",
         |w| w.player_max_pw as i64,
         |w, v| w.player_max_pw = v as u32,
+    ),
+    // svq.quest_status and u.uevent.qcompleted
+    (
+        "leader_m_id",
+        |w| i64::from(w.quest_state.leader_m_id),
+        |w, v| w.quest_state.leader_m_id = v as u32,
+    ),
+    (
+        "leader_is_dead",
+        |w| i64::from(w.quest_state.leader_is_dead),
+        |w, v| w.quest_state.leader_is_dead = v != 0,
+    ),
+    (
+        "got_thanks",
+        |w| i64::from(w.quest_state.got_thanks),
+        |w, v| w.quest_state.got_thanks = v != 0,
+    ),
+    (
+        "qcompleted",
+        |w| i64::from(w.quest_state.qcompleted),
+        |w, v| w.quest_state.qcompleted = v != 0,
     ),
 ];
 
@@ -420,6 +441,10 @@ pub(super) fn compare_hero(got: &Fields, want: &Fields) -> Vec<String> {
             "run",
             "travel",
             "goldoid",
+            "leader_m_id",
+            "leader_is_dead",
+            "got_thanks",
+            "qcompleted",
         ]
         .contains(field)
             || hero_magic::NUMS4.iter().any(|n| n.0 == *field);

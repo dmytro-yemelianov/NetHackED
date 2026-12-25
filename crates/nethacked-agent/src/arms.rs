@@ -90,6 +90,7 @@ impl AgentSession {
             Command::Pray | Command::Cast | Command::Jump => magic_arm(w, cmd, answers),
             Command::Turn | Command::KnownSpells => magic_arm(w, cmd, answers),
             Command::Ride => ride(w, answers),
+            Command::Monster => Ok(Plan::Act(ActionAst::Monster)),
             cmd => self.m3_arm(cmd, answers),
         }
     }
@@ -398,14 +399,10 @@ fn spell_menu(w: &SimulationWorld, answers: &mut Answers) -> Result<Option<usize
 // C: steed.c doride
 fn ride(w: &SimulationWorld, answers: &mut Answers) -> Arm {
     if w.hero.mount.is_some() {
-        return Ok(Plan::Act(ActionAst::Dismount));
+        return Ok(Plan::Act(ActionAst::Ride(None)));
     }
     let Some(dir) = ask_direction("ride", w.locale, answers)? else {
         return Err(refuse(""));
     };
-    let steed = w.actor_at(neighbour(w, dir));
-    match steed.filter(|id| *id != w.player_id) {
-        Some(steed) => Ok(Plan::Act(ActionAst::Mount(steed))),
-        None => Err(refuse(Messages::nobody_there(w.locale))),
-    }
+    Ok(Plan::Act(ActionAst::Ride(Some(dir))))
 }

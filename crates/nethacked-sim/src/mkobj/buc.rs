@@ -14,14 +14,14 @@ use crate::events::GameEvent;
 use crate::world::SimulationWorld;
 
 impl SimulationWorld {
-    /// C `bless(otmp)`. Coins are never blessed. Not modelled: stopping a
-    /// figurine's transformation (M7).
+    /// C `bless(otmp)`. Coins are never blessed.
     // C: mkobj.c bless
     pub fn bless(&mut self, id: ItemId) {
         let item = &mut self.arena.items[id];
         if item.class != ItemClass::Coin {
             item.buc = Buc::Blessed;
             self.carried_luck_changed(id);
+            self.stop_fig_transform(id);
         }
     }
 
@@ -91,7 +91,7 @@ impl SimulationWorld {
         self.carried_luck_changed(id);
     }
 
-    /// C `uncurse(otmp)`. Not modelled: a figurine's transformation (M7).
+    /// C `uncurse(otmp)`.
     // C: mkobj.c uncurse
     pub fn uncurse(&mut self, id: ItemId) {
         let item = &mut self.arena.items[id];
@@ -99,6 +99,7 @@ impl SimulationWorld {
             item.buc = Buc::Uncursed;
         }
         self.carried_luck_changed(id);
+        self.stop_fig_transform(id);
     }
 
     /// C `bcsign(otmp)`: 1 blessed, -1 cursed, else 0.

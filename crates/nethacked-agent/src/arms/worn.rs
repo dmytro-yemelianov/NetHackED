@@ -2,8 +2,8 @@
 //! `doprarm`, `doprring`, `dopramulet`, `doprtool`, `doprinuse`). One
 //! object is told as `prinv`'s line; several are `display_inventory`'s
 //! in-use menu, shown as a page. Not modelled: the `m` prefix and the item
-//! actions a pick in that menu offers (`itemactions`), `uskin` (M7), lit
-//! lamps and leashes (M7).
+//! actions a pick in that menu offers (`itemactions`), `uskin` (M7) and lit
+//! lamps (M8).
 
 use nethacked_arena::ItemId;
 use nethacked_core::ac::ArmorSlot;
@@ -107,14 +107,16 @@ fn doprwep(w: &SimulationWorld) -> Vec<String> {
     lines
 }
 
-/// C `tool_being_used`: the blindfold slot, or a wielded tool.
+/// C `tool_being_used`: the blindfold slot, a wielded tool, or a tied leash.
 fn tool_in_use(w: &SimulationWorld, id: ItemId) -> bool {
     let tool = w
         .arena
         .items
         .get(id)
         .is_some_and(|i| i.class == ItemClass::Tool);
-    w.owornmask(id).intersects(WornMask::W_TOOL) || (tool && w.uwep() == Some(id))
+    w.owornmask(id).intersects(WornMask::W_TOOL)
+        || (tool && w.uwep() == Some(id))
+        || w.leash_in_use(id)
 }
 
 /// C `is_inuse`: worn, wielded, readied or a tool in use.

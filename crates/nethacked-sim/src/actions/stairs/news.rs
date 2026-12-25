@@ -1,7 +1,6 @@
 //! What the hero is told and what happens when she has come to a level: the last part of C
 //! do.c `goto_level`.
 
-use nethacked_core::QuestProgress;
 use nethacked_data::MonsterSpeciesId as M;
 use nethacked_data::RoleId;
 use nethacked_i18n::Messages;
@@ -131,7 +130,7 @@ impl SimulationWorld {
     // C: do.c goto_level
     fn quest_call(&mut self, new: bool, left: &Left, events: &mut Vec<GameEvent>) {
         let quest = &self.quest_state;
-        let over = quest.progress == QuestProgress::Completed || quest.killed_leader;
+        let over = quest.qcompleted || quest.leader_is_dead;
         if over || self.In_quest(left.uz0) || !self.at_dgn_entrance("The Quest") {
             return;
         }

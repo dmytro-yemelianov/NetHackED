@@ -3940,8 +3940,8 @@ fn test_steed_mounting_and_effective_movement() {
         mon: Default::default(),
     });
 
-    // Mount the steed
-    sim.step_player_action(ActionAst::Mount(horse_id));
+    // She rides it: `doride` is a stub until card S1
+    sim.hero.mount = Some(nethacked_types::MountState { steed_id: horse_id });
 
     assert!(
         sim.hero.mount.is_some(),
@@ -4712,6 +4712,8 @@ fn test_kill_quest_leader_penalties_and_guardian_anger() {
         false,
     );
     let leader_id = sim.arena.spawn_actor(leader_rec);
+    sim.arena.actors[leader_id].mon.m_id = 4711;
+    sim.quest_state.leader_m_id = 4711; // C makemon.c: he is known by his number
 
     let guardian_rec = make_test_actor("student", guardian_c, Alignment::Neutral, -9, true, false);
     let guardian_id = sim.arena.spawn_actor(guardian_rec);

@@ -27,8 +27,6 @@ pub(crate) enum Stashed {
 impl SimulationWorld {
     /// C `in_container(obj)` with `gc.current_container` the `container`, in
     /// the pack or underfoot.
-    // not modelled: a leash tied to
-    // a pet (`leashmon`) (M7)
     // C: pickup.c in_container
     pub(crate) fn in_container(
         &mut self,
@@ -153,6 +151,8 @@ impl SimulationWorld {
                 | Some(K::BELL_OF_OPENING | K::SPE_BOOK_OF_THE_DEAD)
         ) {
             Messages::cannot_be_confined(&self.xname_observe(obj), loc)
+        } else if self.leash_in_use(obj) {
+            Messages::attached_to_your_pet(&self.tobjnam_observe(obj, Some("are")), loc)
         } else {
             return true;
         };

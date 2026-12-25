@@ -40,7 +40,7 @@ const REPLAYS: [(&str, usize, Option<&str>, &str); 20] = [
     ("trap-level-teleport-hero", 4, None, ""),
     ("tele-vault-mon", 10, None, ""),
     ("tele-wand-mon", 4, None, ""),
-    ("tele-whistle", 0, Some("C made 3 draws"), "M7: apply.c use_magic_whistle"),
+    ("tele-whistle", 0, Some("use_magic_whistle: "), "L1: apply.c use_magic_whistle"),
     ("trap-teleport-mon", 10, None, ""),
     ("trap-level-teleport-mon", 10, None, ""),
     ("push-teleport", 3, None, ""),

@@ -74,6 +74,7 @@ pub(super) enum Command {
     WizCast(ItemKindId),
     /// A command the engine does not have: C's function and the card that
     /// calls it ([`super::magic_keys`]).
+    #[allow(dead_code)] // every command C was given has its action now
     NotPorted(&'static str, &'static str),
 }
 

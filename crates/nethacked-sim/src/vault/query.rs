@@ -19,8 +19,9 @@ impl SimulationWorld {
     /// <0,0> until his fake corridor is gone.
     // C: vault.c parkguard
     pub fn parkguard(&mut self, grd: ActorId) {
-        // not modelled: svc.context.polearm.hitmon, which the engine does
-        // not keep (M7)
+        if self.marks.polearm_hitmon == Some(grd) {
+            self.marks.polearm_hitmon = None;
+        }
         // C remove_monster and newsym of his square: the map is drawn from it
         let origin = Coord::new_unchecked(0, 0);
         if self.m_at(origin) != Some(grd) {

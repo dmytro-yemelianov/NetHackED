@@ -184,6 +184,11 @@ fn has_species(kind: K) -> bool {
     is_pudding(Some(kind)) || matches!(kind, K::CORPSE | K::EGG | K::TIN | K::STATUE | K::FIGURINE)
 }
 
+/// Whether `corpsenm` of this type is C's `leashmon`: the monster's number.
+fn has_leashmon(kind: K) -> bool {
+    matches!(kind, K::LEASH | K::SADDLE)
+}
+
 fn num(o: &Map<String, Value>, key: &str) -> i64 {
     o.get(key).and_then(Value::as_i64).unwrap_or(0)
 }
@@ -278,6 +283,8 @@ fn finish_object(
             .iter()
             .position(|d| d.id.is_some_and(|i| i.0 as i64 == species));
         w.put_corpsenm(id, Some(mndx.expect("corpsenm is a species")));
+    } else if has_leashmon(kind) && species >= 0 {
+        w.arena.items[id].obj.leashmon = species as u32;
     } else if species != -1 {
         // C leaves 0 or -1 in `corpsenm` of other types; only figurines, statues, tins,
         // eggs and corpses have a species, and the engine holds exactly those
@@ -333,20 +340,29 @@ fn bind(w: &mut SimulationWorld, id: ItemId) {
 
 /// C's `struct obj` of an item as a state line writes it: `o_id otyp quan
 /// spe corpsenm owt` always, the other fields when not 0.
-pub(super) fn object_fields(w: &SimulationWorld, id: ItemId) -> Value {
-    let item = &w.arena.items[id];
-    let kind = w.otyp(id);
-    let otyp = kind.map_or(-1, |k| k.obj_index().c_otyp() as i64);
+/// C's `corpsenm`, which is `leashmon` for a leash or a saddled leash.
+fn corpsenm_field(w: &SimulationWorld, id: ItemId, kind: Option<K>) -> i64 {
     let species = match kind {
         Some(k) if has_species(k) => w.corpsenm(id).and_then(|m| w.ruleset.monsters[m].id),
         _ => None,
     };
+    match (kind, w.arena.items[id].obj.leashmon) {
+        (Some(K::LEASH), n) => i64::from(n),
+        (Some(K::SADDLE), n) if n != 0 => i64::from(n),
+        _ => species.map_or(-1, |s| s.0 as i64),
+    }
+}
+
+pub(super) fn object_fields(w: &SimulationWorld, id: ItemId) -> Value {
+    let item = &w.arena.items[id];
+    let kind = w.otyp(id);
+    let otyp = kind.map_or(-1, |k| k.obj_index().c_otyp() as i64);
     let mut o = Map::new();
     o.insert("o_id".into(), item.obj.o_id.into());
     o.insert("otyp".into(), otyp.into());
     o.insert("quan".into(), item.quantity.into());
     o.insert("spe".into(), item.enchantment.into());
-    o.insert("corpsenm".into(), species.map_or(-1, |s| s.0 as i64).into());
+    o.insert("corpsenm".into(), corpsenm_field(w, id, kind).into());
     o.insert("owt".into(), w.weight(id).into());
     let rest = NUMS.iter().filter(|n| !matches!(n.0, "o_id" | "quan"));
     for (name, get, _) in rest {
@@ -451,7 +467,7 @@ fn compare_object(got: &Value, want: &Value, path: &str) -> Vec<String> {
     keys.retain(|k| !SKIPPED_OBJ_FIELDS.contains(&k.as_str()) && k.as_str() != "contents");
     keys.retain(|k| timers || k.as_str() != "timers");
     for k in keys {
-        let skip = k.as_str() == "corpsenm" && !has_species(kind);
+        let skip = k.as_str() == "corpsenm" && !has_species(kind) && !has_leashmon(kind);
         let none = |o: &Map<String, Value>| match o.get(k) {
             Some(Value::Array(a)) if a.is_empty() => Value::from(0),
             other => other.cloned().unwrap_or(Value::from(0)),

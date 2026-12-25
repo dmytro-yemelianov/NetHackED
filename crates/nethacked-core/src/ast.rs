@@ -193,8 +193,10 @@ pub enum ActionAst {
     Apply(usize),
     Quiver(SlotId),
     Fire(Direction),
-    Mount(ActorId),
-    Dismount,
+    /// `#ride` towards a direction; `None` when she rides already.
+    Ride(Option<Direction>),
+    /// `#monster`.
+    Monster,
     Search,
     Untrap(Coord),
     /// `P`: put on the carried ring, amulet or eyewear at `item`; `hand`

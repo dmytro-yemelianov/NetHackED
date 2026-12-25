@@ -47,8 +47,7 @@ fn special_corpse(def: &MonsterDef) -> bool {
 }
 
 /// C `KEEPTRAITS(mon)`: whose corpse remembers who it was.
-// not modelled: the quest leader by his number, leader_m_id, where he is of
-// another form at his death (M7c)
+// The quest leader by his number is the caller's to ask (`kill_corpse`).
 // C: mon.c KEEPTRAITS
 pub fn keep_monster_traits(actor: &ActorRecord, def: &MonsterDef) -> bool {
     actor.mon.isshk

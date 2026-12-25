@@ -258,7 +258,10 @@ impl SimulationWorld {
         if !has || state.killed_leader || !nethacked_core::return_to_leader_with_artifact(state) {
             return;
         }
-        self.qt_pager("offeredit", events);
+        let thanked = std::mem::replace(&mut self.quest_state.got_thanks, true);
+        self.quest_state.qcompleted = true; // C finish_quest, with the artifact
+        let text = if thanked { "offeredit2" } else { "offeredit" };
+        self.qt_pager(text, events);
         if self
             .m_carrying(self.player_id, ItemKindId::BELL_OF_OPENING)
             .is_none()

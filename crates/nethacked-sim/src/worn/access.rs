@@ -131,7 +131,11 @@ impl SimulationWorld {
     /// Wields `obj`: C `setuwep`'s `setworn(obj, W_WEP)`.
     // C: wield.c setuwep
     pub fn set_uwep(&mut self, obj: Option<ItemId>) {
+        if obj == self.uwep() {
+            return;
+        }
         self.setworn(obj, WornMask::W_WEP);
+        self.remember_unweapon(obj);
     }
 
     /// C `uquiver`: the readied missiles or ammunition, if any.

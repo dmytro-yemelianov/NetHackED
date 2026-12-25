@@ -266,4 +266,12 @@ impl Messages {
             Locale::Uk => format!("{tobj} світитися."),
         }
     }
+
+    /// C `nh_timeout` (timeout.c:666).
+    pub fn stops_galloping(steed: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("{steed} stops galloping."),
+            Locale::Uk => format!("{steed} припиняє галоп."),
+        }
+    }
 }

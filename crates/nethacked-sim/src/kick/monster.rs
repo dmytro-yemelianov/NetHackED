@@ -47,7 +47,7 @@ impl SimulationWorld {
         let forcefight = !(m.is_peaceful || m.tameness > 0) || !self.canspotmon(m);
         if self.attack_checks(mon, None, forcefight, events) {
             if let Some(PendingQuestion::Attack(q)) = &mut self.pending {
-                q.kick = Some(at);
+                q.asker = crate::question::Asker::Kick(at);
             }
             return false;
         }

@@ -10,8 +10,7 @@ use crate::world::SimulationWorld;
 impl SimulationWorld {
     /// The level she is on is left: what falls with her, the room, what held
     /// her.
-    // not modelled: a polearm's target (M7)
-    // not modelled: `reset_trapset`, a trap that is being set (M7)
+    // not modelled: `reset_trapset`, a trap that is being set (T1)
     // C: do.c goto_level
     pub(super) fn leave_level(
         &mut self,
@@ -20,6 +19,7 @@ impl SimulationWorld {
         falling: bool,
         events: &mut Vec<GameEvent>,
     ) {
+        self.marks.polearm_hitmon = None;
         if left.newdungeon && self.at_level(self.dungeon.topology.qstart_level) {
             self.quest_done(events);
         }

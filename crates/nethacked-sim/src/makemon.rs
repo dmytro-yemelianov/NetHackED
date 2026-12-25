@@ -133,8 +133,6 @@ impl SimulationWorld {
 
     /// The monster itself, with its number, hit points and sex, on its square
     /// (makemon.c:1235-1297). Its attitude comes next.
-    // not modelled: a quest leader's number, and the gender of a leader and a
-    // nemesis that the quest has chosen (M7)
     // C: makemon.c makemon
     fn newmonst(&mut self, mndx: Mndx, at: Coord, mmflags: MmFlags) -> ActorId {
         let rules = Arc::clone(&self.ruleset);
@@ -153,6 +151,9 @@ impl SimulationWorld {
             || self.In_quest(uz);
         let mon = self.arena.spawn_actor(rec);
         self.arena.actors[mon].mon.m_id = self.next_ident();
+        if self.is_her_quest_leader(def) {
+            self.quest_state.leader_m_id = self.arena.actors[mon].mon.m_id;
+        }
         if mmflags.contains(MmFlags::EMIN) {
             self.newemin(mon); // makemon.c:1243
         }
@@ -160,6 +161,21 @@ impl SimulationWorld {
         self.arena.actors[mon].sex = Some(self.sex_at_birth(def, mmflags));
         self.know_traps(mon, def);
         mon
+    }
+
+    /// C `ptr->msound == MS_LEADER && quest_info(MS_LEADER) == mndx`.
+    // C: makemon.c makemon
+    fn is_her_quest_leader(&self, def: &MonsterDef) -> bool {
+        let quest = nethacked_core::get_role_quest_config_or_default(self.role_name());
+        def.msound == nethacked_data::MonsterSound::Leader
+            && self
+                .quest_species(quest.leader_name)
+                .is_some_and(|hers| self.ruleset.monsters[hers].id == def.id)
+    }
+
+    /// Whether `mon` is her quest leader, by his number.
+    pub(crate) fn is_quest_leader(&self, m_id: u32) -> bool {
+        m_id != 0 && m_id == self.quest_state.leader_m_id
     }
 
     /// Its sex: the species' only one, the one asked for, or an even draw.

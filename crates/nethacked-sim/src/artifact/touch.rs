@@ -249,9 +249,9 @@ impl SimulationWorld {
         };
         // some items in use don't have any wornmask setting
         let item = &self.arena.items[obj];
-        // not modelled: a leash in use, obj->leashmon (M8)
         let in_use = item.class == ItemClass::Tool
             && (item.obj.lamplit
+                || self.leash_in_use(obj)
                 || (self.otyp(obj).is_some_and(crate::identify::is_container)
                     && self.has_contents(obj)));
         let beingworn = self.worn.owornmask(obj).bits() & !aside.bits() != 0 || in_use;

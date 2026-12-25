@@ -62,9 +62,11 @@ impl SimulationWorld {
 
     /// C `placebc()`: the ball and the chain, off the map, go under the hero.
     /// Not while she is swallowed, but on the Plane of Water.
-    // not modelled: bcrestriction, which unplacebc_and_covet_placebc sets (M7c)
     // C: ball.c placebc, check_restriction
     pub(crate) fn placebc(&mut self, events: &mut Vec<GameEvent>) {
+        if self.marks.bc_restriction != 0 {
+            return;
+        }
         let free = |w: &Self, chain: ItemId| w.arena.items[chain].location == ItemLocation::Limbo;
         if self.worn.uchain.is_some_and(|chain| free(self, chain)) {
             self.placebc_core(events);
@@ -98,6 +100,7 @@ impl SimulationWorld {
             self.ball_chain.bc_order = BCPOS_CHAIN;
         }
         self.place_object_with(chain, u, events);
+        self.marks.bc_restriction = 0;
     }
 
     /// C `bc_order()`: how the ball and the chain of a punished hero lie.
@@ -194,6 +197,9 @@ impl SimulationWorld {
     // not modelled: the glyphs dropped where she felt them (M8)
     // C: ball.c unplacebc, unplacebc_core
     pub(crate) fn unplacebc(&mut self, events: &mut Vec<GameEvent>) {
+        if self.marks.bc_restriction != 0 {
+            return; // impossible("unplacebc denied, restriction in place")
+        }
         let Some((ball, chain, carried)) = self.ball_and_chain() else {
             return;
         };

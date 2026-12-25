@@ -133,6 +133,10 @@ impl SimulationWorld {
         old.is_cancelled &= def.attacks.iter().any(|a| seduces(a.ad));
         old.intrinsics.blind = false;
         self.arena.actors[new] = old;
+        // might be bringing the quest leader back to life
+        if self.is_quest_leader(self.arena.actors[new].mon.m_id) {
+            self.quest_state.leader_is_dead = false;
+        }
         if self.arena.actors[new].mon.isshk {
             self.replshk(new, new); // C replmon: he is his shop's resident again
         }
@@ -166,6 +170,7 @@ fn mon_state_of_revived(old: &MonState, new: &MonState) -> MonState {
         mavenge: false,
         meating: 0,
         mtrapped: false,
+        mleashed: false,
         msleeping: false,
         mfrozen: 0,
         mcanmove: true,

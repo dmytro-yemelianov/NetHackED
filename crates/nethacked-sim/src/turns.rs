@@ -121,6 +121,7 @@ impl SimulationWorld {
         let wtcap = self.hero_encumbrance();
         self.allot_movement(wtcap, owed, events);
         self.scheduler.turn += 1;
+        self.marks.hero_seq = (self.scheduler.turn as i64) << 3; // allmain.c:260
         self.age_corpses();
         events.push(GameEvent::TurnAdvanced {
             turn: self.scheduler.turn,

@@ -192,13 +192,27 @@ impl SimulationWorld {
             return say(events, TinLine::NoTin.text(self.locale));
         }
         if self.uwep() != Some(obj) {
-            // not modelled: "Really wield it?" of an opener known to be
-            // cursed: no question of the engine asks it (M7c)
-            if !self.wield_tool(obj, Some("use"), events) {
-                return;
+            if self.is_cursed(obj) && self.bknown(obj) {
+                let name = self.doname_observe(obj);
+                let prompt = Messages::really_wield(&name, self.locale);
+                let ask = ItemsAsk::WieldOpener { opener: obj };
+                return self.ask_items(ask, prompt, Vec::new());
             }
-            self.scheduler.hero_act(NORMAL_SPEED);
+            return self.wield_opener(obj, events);
         }
+        self.ask_what_to_open(obj);
+    }
+
+    /// The wield, which takes the move, and then what she opens.
+    // C: part of eat.c use_tin_opener
+    pub(crate) fn wield_opener(&mut self, obj: ItemId, events: &mut Vec<GameEvent>) {
+        if self.wield_tool(obj, Some("use"), events) {
+            self.scheduler.hero_act(NORMAL_SPEED);
+            self.ask_what_to_open(obj);
+        }
+    }
+
+    fn ask_what_to_open(&mut self, obj: ItemId) {
         let prompt = self.getobj_question(&OPEN_TIN);
         let kit = Some(obj);
         self.ask_items(ItemsAsk::FloorPick { kit }, prompt, Vec::new());

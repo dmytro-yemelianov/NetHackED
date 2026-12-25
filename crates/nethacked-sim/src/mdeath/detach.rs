@@ -37,7 +37,9 @@ impl SimulationWorld {
             // if mon is pinned by a boulder, removing mon lets boulder drop
             self.fill_pit(at, events);
         }
-        // not modelled: the polearm's remembered target (M7)
+        if self.marks.polearm_hitmon == Some(mon) {
+            self.marks.polearm_hitmon = None;
+        }
     }
 
     /// C `m_detach(mon, mptr, due_to_death)`: `mon` goes away, and what it

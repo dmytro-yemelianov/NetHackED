@@ -182,6 +182,7 @@ impl SimulationWorld {
         if swallowed {
             let at = self.arena.actors[mon].coord;
             self.arena.actors[self.player_id].coord = at;
+            self.place_steed_with_hero();
             self.placebc(events);
             self.vision.full_recalc = true;
         }

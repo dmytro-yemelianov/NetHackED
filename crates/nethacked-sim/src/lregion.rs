@@ -97,9 +97,8 @@ impl SimulationWorld {
     /// arrival writes the place itself, and the map does the rest.
     // C: part of `u_on_newpos` (dungeon.c)
     pub(crate) fn u_on_newpos(&mut self, c: Coord) {
-        // not modelled: uundetected (M7); the steed, which
-        // only `teleds` and the teleports move with her (M7); jump (M7),
-        // which will come through here
+        // not modelled: uundetected (M7); jump (M7), which will come
+        // through here
         let looks =
             self.observes() && !self.plight.uswallow && !self.unseen_objects_near(c).is_empty();
         // C has not looked round yet (`vision_recalc` comes after): `cansee`
@@ -111,6 +110,7 @@ impl SimulationWorld {
         if let Some(hero) = self.arena.actors.get_mut(self.player_id) {
             hero.coord = c;
         }
+        self.place_steed_with_hero(); // a ridden steed shares her square
         if looks {
             self.see_nearby_objects(&cansee);
         }

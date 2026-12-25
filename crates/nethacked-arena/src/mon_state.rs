@@ -3,7 +3,7 @@
 //!
 //! The record already has `movement`, `tameness`, `is_peaceful`, `is_fleeing`,
 //! `is_cancelled`, `mspec_used`, `malign` and `sex`: they are not copied here.
-//! Left out on purpose: `mleashed` (M7), `mburied` (`bury_monst`, which C never calls),
+//! Left out on purpose: `mburied` (`bury_monst`, which C never calls),
 //! `mspare1` (not needed); `mnum` is the species.
 //! A default `MonState` is not written to a save. The birth number of a new
 //! monster is one more than the highest of the level ([`spawn_newest`]), so
@@ -160,6 +160,8 @@ pub struct MonState {
     pub mconf: bool,
     /// C `mtrapped`: in a pit, web or bear trap.
     pub mtrapped: bool,
+    /// C `mleashed`: on the hero's leash (the leash names it by `m_id`, `leashmon`).
+    pub mleashed: bool,
     /// C `isshk`.
     pub isshk: bool,
     /// C `isminion`.
@@ -250,6 +252,7 @@ const BLANK: MonState = MonState {
     mcanmove: true,
     mconf: false,
     mtrapped: false,
+    mleashed: false,
     isshk: false,
     isminion: false,
     isgd: false,

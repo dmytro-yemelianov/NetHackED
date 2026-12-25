@@ -65,6 +65,7 @@ pub fn command_for_name(name: &str) -> Option<Command> {
         "quiver" => Quiver,
         "enhance" => Enhance,
         "ride" => Ride,
+        "monster" => Monster,
         "inventory" => Inventory,
         "known" => Discoveries,
         "knownclass" => ClassDiscoveries,

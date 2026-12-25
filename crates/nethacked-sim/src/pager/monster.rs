@@ -103,7 +103,7 @@ impl SimulationWorld {
     /// at `at`, and how the hero perceives it ("" by sight alone). She
     /// learns the trap that holds a monster she sees.
     // not modelled: `coyotename`, a coyote's mock Latin name (C `coynames`,
-    // not extracted); `iflags.save_uswallow` (M7); `mleashed` (M7)
+    // not extracted); `iflags.save_uswallow` (M7)
     // C: pager.c look_at_monster
     pub fn look_at_monster(&mut self, mon: ActorId, at: Coord) -> (String, String) {
         let accurate = !self.hallucination();
@@ -127,7 +127,7 @@ impl SimulationWorld {
             name: distant_monnam(&self.monster_view(mon), Article::None, loc),
             held: self.held(mon),
             still,
-            leashed: false,
+            leashed: m.mon.mleashed,
             in_cloud: self.cloud_at(m.coord),
             trapped_in: self.trapped_in(mon),
             hidden: self.mhidden_description(mon),

@@ -21,6 +21,9 @@ pub(crate) enum Hmon {
     Kicked,
     /// `HMON_DRAGGED`: the iron ball a punished hero drags.
     Dragged,
+    /// `HMON_APPLIED`: a polearm, applied at a distance.
+    #[allow(dead_code)] // card T2's `use_pole` makes it
+    Applied,
 }
 
 impl SimulationWorld {

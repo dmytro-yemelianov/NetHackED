@@ -65,6 +65,9 @@ pub enum NoMoveMsg {
         form: Option<nethacked_data::MonsterSpeciesId>,
         orange: bool,
     },
+    /// uhitm.c gulpum: "You totally digest %s.", kept in
+    /// [`crate::hero_marks::HeroMarks::digest_line`].
+    TotallyDigested,
 }
 
 /// What C's one `ga.afternmv` runs when the helplessness ends, beside the
@@ -91,6 +94,7 @@ impl NoMoveMsg {
             NoMoveMsg::Silent | NoMoveMsg::FinishTakingOff => "",
             // built from its name by `mimic_line`
             NoMoveMsg::PreferMimic { .. } => "",
+            NoMoveMsg::TotallyDigested => "", // `digest_line`
             NoMoveMsg::FinishDressing => Messages::finish_dressing(locale),
             NoMoveMsg::CombatAwakens => Messages::combat_awakens(locale),
             NoMoveMsg::Aggravated => Messages::aggravated_jolted(locale),
@@ -188,6 +192,10 @@ pub enum MultiReason {
     PretendingToBeGold,
     /// eat.c vomit.
     Vomiting,
+    /// uhitm.c gulpum.
+    DigestingSomething,
+    /// polyself.c dogaze, a floating eye's gaze turned on her.
+    FrozenByAMonstersGaze,
     /// uhitm.c dynamic_multi_reason: the text names the monster.
     Dynamic(DynamicReason),
 }
@@ -230,6 +238,8 @@ impl MultiReason {
             MultiReason::RottenFood => "unconscious from rotten food",
             MultiReason::PretendingToBeGold => "pretending to be a pile of gold",
             MultiReason::Vomiting => "vomiting",
+            MultiReason::DigestingSomething => "digesting something",
+            MultiReason::FrozenByAMonstersGaze => "frozen by a monster's gaze",
             MultiReason::Dynamic(why) => &why.text,
         }
     }
@@ -373,7 +383,9 @@ impl SimulationWorld {
             return;
         }
         let wake = self.wake_line();
-        let built = self.finish_taking_off_line().or_else(|| self.mimic_line());
+        let built = (self.finish_taking_off_line())
+            .or_else(|| self.mimic_line())
+            .or_else(|| self.digest_line());
         let wake = built.unwrap_or_else(|| wake.into());
         let helpless = &mut self.hero.afflictions.transient.helpless;
         *helpless -= 1;
@@ -444,6 +456,13 @@ impl SimulationWorld {
             None => race_stats(self.hero_race).noun.to_string(),
         };
         Some(Messages::prefer_mimicking(&name, orange, self.locale))
+    }
+
+    /// The line of [`NoMoveMsg::TotallyDigested`], named at the swallowing.
+    // C: uhitm.c gulpum
+    fn digest_line(&self) -> Option<String> {
+        (self.moveloop.nomovemsg == Some(NoMoveMsg::TotallyDigested))
+            .then(|| self.marks.digest_line.clone())
     }
 
     pub(crate) fn polymorph_name(&self) -> Option<String> {

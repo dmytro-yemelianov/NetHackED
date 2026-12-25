@@ -323,7 +323,7 @@ impl SimulationWorld {
     /// C `hornoplenty(horn, TRUE, targetbox)`: how many things came.
     // not modelled: a horn that is applied, `tipping` FALSE (M7)
     // C: mkobj.c hornoplenty
-    fn hornoplenty(
+    pub(crate) fn hornoplenty(
         &mut self,
         horn: ItemId,
         target: Option<ItemId>,

@@ -143,6 +143,8 @@ impl Damageable {
 /// observed the object.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ObjView {
+    /// C `noit_mon_nam` of the pet a leash is tied to (`leashmon`).
+    pub leashed_to: Option<String>,
     pub typ: TypeView,
     /// C `quan`.
     pub quan: u32,
@@ -267,6 +269,7 @@ impl Default for ObjView {
     /// One staged object: every knowledge bit set, no state.
     fn default() -> Self {
         Self {
+            leashed_to: None,
             typ: TypeView::default(),
             quan: 1,
             spe: 0,

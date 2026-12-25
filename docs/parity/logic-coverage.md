@@ -9,19 +9,19 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1409 | 810 |
+| all | 5081 | 1664 | 1448 | 811 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| combat | 251 | 169 | 158 | 105 |
-| hero | 229 | 90 | 76 | 31 |
-| interface | 1616 | 233 | 82 | 44 |
-| items | 1303 | 541 | 491 | 249 |
+| combat | 251 | 169 | 167 | 106 |
+| hero | 229 | 90 | 80 | 31 |
+| interface | 1616 | 233 | 85 | 44 |
+| items | 1303 | 541 | 509 | 249 |
 | levelgen | 572 | 125 | 115 | 38 |
-| monsters | 462 | 184 | 178 | 139 |
-| world | 648 | 322 | 309 | 204 |
+| monsters | 462 | 184 | 181 | 139 |
+| world | 648 | 322 | 311 | 204 |
 
 ## By file
 
@@ -29,15 +29,15 @@ Referenced is not the same as ported exactly.
 |---|---:|---:|---:|---:|---:|
 | allmain.c | interface | 16 | 9 | 9 | 7 |
 | alloc.c | interface | 12 | 0 | 0 | 0 |
-| apply.c | items | 76 | 43 | 21 | 11 |
+| apply.c | items | 76 | 43 | 38 | 11 |
 | artifact.c | items | 76 | 23 | 23 | 8 |
 | attrib.c | hero | 34 | 13 | 12 | 11 |
-| ball.c | world | 17 | 7 | 6 | 0 |
+| ball.c | world | 17 | 7 | 7 | 0 |
 | bones.c | levelgen | 16 | 6 | 2 | 1 |
 | botl.c | interface | 76 | 9 | 0 | 0 |
 | calendar.c | interface | 11 | 0 | 0 | 0 |
 | cfgfiles.c | interface | 92 | 5 | 0 | 0 |
-| cmd.c | interface | 148 | 36 | 13 | 8 |
+| cmd.c | interface | 148 | 36 | 14 | 8 |
 | coloratt.c | interface | 24 | 2 | 0 | 0 |
 | date.c | interface | 2 | 0 | 0 | 0 |
 | dbridge.c | world | 28 | 8 | 8 | 3 |
@@ -66,10 +66,10 @@ Referenced is not the same as ported exactly.
 | fountain.c | world | 16 | 16 | 16 | 10 |
 | getpos.c | interface | 22 | 3 | 1 | 1 |
 | glyphs.c | interface | 27 | 0 | 0 | 0 |
-| hack.c | world | 95 | 45 | 43 | 30 |
+| hack.c | world | 95 | 45 | 44 | 30 |
 | hacklib.c | interface | 48 | 0 | 0 | 0 |
 | iactions.c | interface | 5 | 1 | 0 | 0 |
-| insight.c | interface | 46 | 8 | 4 | 0 |
+| insight.c | interface | 46 | 8 | 5 | 0 |
 | invent.c | items | 119 | 37 | 28 | 16 |
 | isaac64.c | interface | 8 | 0 | 0 | 0 |
 | light.c | items | 29 | 0 | 0 | 0 |
@@ -103,13 +103,13 @@ Referenced is not the same as ported exactly.
 | objnam.c | items | 87 | 9 | 7 | 2 |
 | options.c | interface | 224 | 34 | 0 | 0 |
 | pager.c | interface | 46 | 10 | 1 | 1 |
-| pickup.c | items | 66 | 32 | 24 | 18 |
+| pickup.c | items | 66 | 32 | 25 | 18 |
 | pline.c | interface | 31 | 11 | 3 | 1 |
-| polyself.c | hero | 34 | 20 | 11 | 1 |
+| polyself.c | hero | 34 | 20 | 14 | 1 |
 | potion.c | items | 66 | 50 | 50 | 18 |
 | pray.c | hero | 45 | 28 | 28 | 6 |
 | priest.c | monsters | 23 | 6 | 6 | 5 |
-| quest.c | hero | 22 | 4 | 1 | 0 |
+| quest.c | hero | 22 | 4 | 2 | 0 |
 | questpgr.c | hero | 21 | 3 | 2 | 2 |
 | read.c | items | 62 | 39 | 34 | 12 |
 | rect.c | levelgen | 10 | 1 | 1 | 0 |
@@ -127,12 +127,12 @@ Referenced is not the same as ported exactly.
 | shk.c | items | 137 | 47 | 47 | 30 |
 | shknam.c | items | 17 | 7 | 7 | 3 |
 | sit.c | items | 7 | 7 | 7 | 6 |
-| sounds.c | interface | 28 | 15 | 14 | 6 |
+| sounds.c | interface | 28 | 15 | 15 | 6 |
 | sp_lev.c | levelgen | 142 | 28 | 28 | 7 |
 | spell.c | items | 43 | 20 | 20 | 9 |
 | stairs.c | world | 17 | 0 | 0 | 0 |
 | steal.c | monsters | 16 | 12 | 12 | 8 |
-| steed.c | monsters | 15 | 10 | 5 | 2 |
+| steed.c | monsters | 15 | 10 | 8 | 2 |
 | strutil.c | interface | 9 | 0 | 0 | 0 |
 | symbols.c | interface | 27 | 1 | 0 | 0 |
 | sys.c | interface | 3 | 0 | 0 | 0 |
@@ -142,7 +142,7 @@ Referenced is not the same as ported exactly.
 | track.c | world | 6 | 0 | 0 | 0 |
 | trap.c | world | 124 | 73 | 73 | 52 |
 | u_init.c | hero | 17 | 6 | 6 | 6 |
-| uhitm.c | combat | 102 | 80 | 69 | 42 |
+| uhitm.c | combat | 102 | 80 | 78 | 43 |
 | utf8map.c | interface | 6 | 0 | 0 | 0 |
 | vault.c | world | 25 | 11 | 11 | 6 |
 | version.c | interface | 18 | 2 | 0 | 0 |

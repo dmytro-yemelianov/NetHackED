@@ -26,8 +26,7 @@ impl SimulationWorld {
     /// is the `F` command. The caller spends the time, which C's `do_attack`
     /// takes in each case modelled here; a question waits with it.
     /// False when the target dodged: the hero stumbles on (C's `FALSE`).
-    // not modelled: a polymorphed hero without attacks (M7), the line of
-    // bare-handed bashing (F53)
+    // not modelled: a polymorphed hero without attacks (M7)
     // C: uhitm.c do_attack
     pub(crate) fn do_attack(
         &mut self,
@@ -60,6 +59,7 @@ impl SimulationWorld {
             self.atk_done(target, forcefight);
             return true;
         }
+        self.before_blow(ev);
         self.exercise(Attr::Str, true, ev);
         ev.extend(self.u_wipe_engr(3));
         if self.leprechaun_dodges(target, ev) {

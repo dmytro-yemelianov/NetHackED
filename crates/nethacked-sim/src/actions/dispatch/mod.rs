@@ -26,8 +26,8 @@ impl SimulationWorld {
         match action {
             A::Move(_) | A::Run(..) | A::Travel(_) | A::Retravel => self.move_command(action, u, events),
             A::MeleeAttack(_) | A::OpenDoor(_) | A::CloseDoor(_) | A::Kick(_)
-            | A::Descend | A::Ascend | A::Search | A::Untrap(_) | A::Wait | A::Mount(_)
-            | A::Dismount | A::Sit | A::Force | A::Loot | A::Tip
+            | A::Descend | A::Ascend | A::Search | A::Untrap(_) | A::Wait | A::Ride(_)
+            | A::Monster | A::Sit | A::Force | A::Loot | A::Tip
             | A::Teleport => self.dispatch_travel(action, u.menu_requested, events),
             A::Chat(_) | A::InventoryBill => self.dispatch_shops(action, events),
             A::PickUp | A::PickUpSome { .. } | A::Drop(_) | A::DropCount { .. }

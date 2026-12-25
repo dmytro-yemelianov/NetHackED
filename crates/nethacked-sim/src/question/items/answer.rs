@@ -22,8 +22,7 @@ impl SimulationWorld {
         events: &mut Vec<GameEvent>,
     ) -> bool {
         use ItemsAsk as A;
-        let ask = &q.ask;
-        let kept = q.rows.first().map(|row| row.item);
+        let (ask, kept) = (&q.ask, q.rows.first().map(|row| row.item));
         match ask {
             A::InvokePortal { obj, dungeons } => {
                 let row = match reply {
@@ -72,6 +71,7 @@ impl SimulationWorld {
                 self.scheduler.hero_act(NORMAL_SPEED);
             }
             A::Terrain => self.reveal_terrain(terrain_of(reply), events),
+            _ => return self.give_tool_answer(q, reply, events),
         }
         true
     }
