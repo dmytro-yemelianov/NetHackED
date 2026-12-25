@@ -9,6 +9,8 @@ use crate::events::GameEvent;
 use crate::question::ZapRest;
 use crate::world::SimulationWorld;
 
+mod whip;
+
 impl SimulationWorld {
     /// C `could_pole_mon`: a stub for T2.
     // C: apply.c could_pole_mon
@@ -75,25 +77,6 @@ impl SimulationWorld {
         _events: &mut Vec<GameEvent>,
     ) {
         self.entered_stub("use_pole");
-    }
-
-    /// C `use_whip`: a stub for T2.
-    // C: apply.c use_whip
-    pub(crate) fn use_whip(&mut self, _obj: ItemId, _events: &mut Vec<GameEvent>) -> bool {
-        self.entered_stub("use_whip");
-        false
-    }
-
-    /// C `use_whip`: a stub for T2.
-    // C: apply.c use_whip
-    pub(crate) fn use_whip_aimed(
-        &mut self,
-        _obj: Option<ItemId>,
-        _dir: Option<(i32, i32, i32)>,
-        _events: &mut Vec<GameEvent>,
-    ) -> bool {
-        self.entered_stub("use_whip");
-        false
     }
 
     /// C `weffects` after the shopkeeper's question (`still_chewing` asks it

@@ -42,6 +42,7 @@ mod planes; // the Planes of Air, Fire and Water (M6c W1)
 mod potion; // potions that hit, are breathed and dipped into (M7a Q1)
 mod query; // the shop and town questions (H0)
 mod ray; // the ray, the breath and explosions
+mod reach; // the whip, the pole-weapons and the hook (M7c T2)
 mod ritual; // the invocation (M6c R1)
 mod seduce; // a foocubus's seduction
 mod shk; // the shopkeeper (S1)
@@ -102,6 +103,8 @@ pub use pit::{
 pub use potion::{CrashOn, DipGlow, PotionLine, PotionOnMon};
 pub use ray::door::DoorLoss;
 pub use ray::ZhituLine;
+pub(crate) use reach::whip_killer_uk;
+pub use reach::{WhipBlow, WhipWrap, Yank};
 pub use seduce::{Endearment, NightLine, TakeOffWhy};
 pub use sink::{BackUp, DipInto, DrinkFrom, SinkLine, Tap};
 pub use sit::{SitLine, ThroneLine};

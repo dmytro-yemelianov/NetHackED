@@ -42,7 +42,7 @@ pub use discoveries::{
     DiscoClass, FoodSense, GlowColor, GoldLack, HandGlow, LevelDistance, QuaffLine, RechargeGlow,
     Unreadable,
 };
-pub(crate) use equipment::surface_uk;
+pub(crate) use equipment::{surface_onto_uk, surface_uk};
 pub use equipment::{CannotKick, Evasion, KickLine, WoundedLeg};
 pub use equipment::{CannotLoot, Fixture, HornGift, LiftFrom, LootRow, SpillEnd, Spillage};
 pub use gait::Gait;
@@ -101,6 +101,7 @@ pub use monster_lines::{MonSelfTouch, SelfTouch, Warmth};
 pub use monster_lines::{OverviewFeatures, OverviewNote, OverviewWay}; // the overview (V1)
 pub use monster_lines::{PlayMode, Riff, ShakenPlace, Topples}; // music (U1)
 pub use monster_lines::{SitLine, ThroneLine}; // sitting (F2)
+pub use monster_lines::{WhipBlow, WhipWrap, Yank};
 pub use nethacked_types::Locale;
 use nethacked_types::{Alignment, BranchId};
 pub use objnam::WornPhrase;
