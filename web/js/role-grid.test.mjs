@@ -16,5 +16,6 @@ test('the creator offers the thirteen roles, each with a race the engine takes',
     assert.ok(WasmGameSession.new_with_character(1n, b.role, b.race, 'T'), `${b.role} ${b.race}`);
   }
   assert.equal(buttons.find((b) => b.role === 'barbarian').label, 'Barbarian (Orc)');
+  assert.equal(buttons.find((b) => b.role === 'archaeologist').label, 'Archeologist (Human)');
   assert.equal(roleButtons(catalog, true).find((b) => b.role === 'valkyrie').label, 'Валькірія (Людина)');
 });

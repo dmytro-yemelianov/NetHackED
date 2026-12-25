@@ -1,6 +1,7 @@
 //! The character of a new game, from the fields the page sends.
 
 use nethacked_data::choice::Pick;
+use nethacked_data::choice_ok::stats_of;
 use nethacked_data::ruleset::Ruleset;
 use nethacked_data::RaceId;
 use nethacked_i18n::Messages;
@@ -61,6 +62,8 @@ impl WasmGameSession {
             "roles": rs.roles.iter().map(|r| serde_json::json!({
                 "id": format!("{:?}", r.id),
                 "name": r.name,
+                // C's spelling, for a button: "Archeologist"
+                "title": stats_of(r.id).name,
                 "name_uk": Messages::role_name(r.id, Pick::None, Locale::Uk),
                 "races": r.id.allowed().races.iter().map(|&id| race(id)).collect::<Vec<_>>(),
                 "base_hp": r.base_hp,

@@ -11,7 +11,7 @@ export function roleButtons({ roles }, isUk) {
     const race = [PREFERRED[role], 'human']
       .map((id) => r.races.find((x) => x.id.toLowerCase() === id))
       .find(Boolean) ?? r.races[0];
-    const label = isUk ? `${r.name_uk} (${title(race.name_uk)})` : `${r.name} (${title(race.name)})`;
+    const label = isUk ? `${r.name_uk} (${title(race.name_uk)})` : `${r.title} (${title(race.name)})`;
     return { role, race: race.id.toLowerCase(), label };
   });
 }
