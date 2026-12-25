@@ -1,7 +1,9 @@
 //! The menus of the choice: their rows, their heads and what a row picks (role.c).
 
 use nethacked_data::choice::Pick;
-use nethacked_data::choice_ok::{align_adj, gender_adj, stats_of, Parts, ALIGNS, GENDERS, RACES};
+use nethacked_data::choice_ok::{
+    align_adj, gender_adj, stats_of, Parts, ALIGNS, GENDERS, RACE_IDS,
+};
 use nethacked_data::role_tables::race_stats;
 use nethacked_data::{Gender, RaceId, RoleId};
 use nethacked_i18n::role_choice::{Facet, Forced};
@@ -197,7 +199,7 @@ impl CharacterChoice {
     // C: role.c setup_racemenu
     fn setup_racemenu(&self, p: Parts, filtering: bool, locale: Locale) -> Vec<Line> {
         let filter = &self.picks.filter;
-        let rows = RACES.into_iter().map(|race| {
+        let rows = RACE_IDS.into_iter().map(|race| {
             let with = Parts {
                 race: Some(race),
                 ..p

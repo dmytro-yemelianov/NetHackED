@@ -1,7 +1,9 @@
 //! What the choice draws: the open picks, in C's order and with C's numbers (role.c).
 
 use nethacked_data::choice::Pick;
-use nethacked_data::choice_ok::{validalign, validgend, validrace, Parts, ALIGNS, GENDERS, RACES};
+use nethacked_data::choice_ok::{
+    validalign, validgend, validrace, Parts, ALIGNS, GENDERS, RACE_IDS,
+};
 use nethacked_data::{Gender, RaceId, RoleId};
 use nethacked_types::Alignment;
 use rand::Rng;
@@ -54,7 +56,10 @@ impl CharacterChoice {
     /// C draws of a hundred times as many: "in case of bad random number generators".
     // C: role.c randrace
     pub(super) fn randrace(&mut self, role: RoleId) -> RaceId {
-        let ok: Vec<RaceId> = RACES.into_iter().filter(|r| validrace(role, *r)).collect();
+        let ok: Vec<RaceId> = RACE_IDS
+            .into_iter()
+            .filter(|r| validrace(role, *r))
+            .collect();
         ok[self.rn2(ok.len() * 100) / 100]
     }
 
@@ -98,7 +103,7 @@ impl CharacterChoice {
             race: Some(*r),
             ..p
         };
-        let ok = RACES.into_iter().filter(|r| filter.ok_race(with(r)));
+        let ok = RACE_IDS.into_iter().filter(|r| filter.ok_race(with(r)));
         let ok: Vec<RaceId> = ok.collect();
         self.pick(&ok, how)
     }

@@ -11,6 +11,9 @@ mod m5c;
 mod target;
 use character::json_number;
 pub use character::{action_args_from_json, parse_character};
+#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(target_arch = "wasm32"))]
 pub(crate) use target::whole_square;
 
 /// Energy used by the `zap` action.

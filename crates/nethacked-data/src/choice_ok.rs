@@ -12,7 +12,7 @@ pub const GENDERS: [Gender; 2] = [Gender::Male, Gender::Female];
 /// C `aligns[]` that a hero can have (`ROLE_ALIGNS`).
 pub const ALIGNS: [Alignment; 3] = [Alignment::Lawful, Alignment::Neutral, Alignment::Chaotic];
 /// C `races[]`.
-pub const RACES: [RaceId; 5] = [
+pub const RACE_IDS: [RaceId; 5] = [
     RaceId::Human,
     RaceId::Elf,
     RaceId::Dwarf,
@@ -109,7 +109,7 @@ impl RoleFilter {
                 && p.role.is_none_or(|role| validrace(role, *r))
                 && fits(&r.allowed(), &others)
         };
-        p.race.map_or_else(|| RACES.iter().any(ok), |r| ok(&r))
+        p.race.map_or_else(|| RACE_IDS.iter().any(ok), |r| ok(&r))
     }
 
     /// C's test does not look at the alignment.
@@ -175,7 +175,7 @@ impl RoleFilter {
             words.join(" ")
         }
         let roles = RoleId::ALL.into_iter().filter(|r| self.roles.contains(r));
-        let races = RACES.into_iter().filter(|r| self.races.contains(r));
+        let races = RACE_IDS.into_iter().filter(|r| self.races.contains(r));
         let genders = GENDERS.into_iter().filter(|g| self.genders.contains(g));
         let aligns = ALIGNS.into_iter().filter(|a| self.aligns.contains(a));
         [
@@ -233,7 +233,7 @@ pub fn str2role(word: &str) -> Pick<RoleId> {
 
 // C: role.c str2race
 pub fn str2race(word: &str) -> Pick<RaceId> {
-    named(word, &RACES, |r| {
+    named(word, &RACE_IDS, |r| {
         let race = race_stats(r);
         [Some(race.noun), Some(race.adjective)]
     })

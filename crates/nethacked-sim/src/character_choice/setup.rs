@@ -4,7 +4,9 @@
 
 use nethacked_core::Reply;
 use nethacked_data::choice::Pick;
-use nethacked_data::choice_ok::{validalign, validgend, validrace, Parts, ALIGNS, GENDERS, RACES};
+use nethacked_data::choice_ok::{
+    validalign, validgend, validrace, Parts, ALIGNS, GENDERS, RACE_IDS,
+};
 use nethacked_i18n::role_choice::{Facet, PickPrompt};
 use nethacked_i18n::Messages;
 use nethacked_types::Locale;
@@ -272,7 +274,7 @@ impl CharacterChoice {
             Facet::Race => {
                 let with = |r| Parts { race: Some(r), ..p };
                 let valid = |r| p.role.is_none_or(|role| validrace(role, r));
-                let race = sole(&RACES, |r| filter.ok_race(with(r)), valid);
+                let race = sole(&RACE_IDS, |r| filter.ok_race(with(r)), valid);
                 self.picks.initrace = race.map_or(self.picks.initrace, Pick::Is);
                 race.is_some()
             }
