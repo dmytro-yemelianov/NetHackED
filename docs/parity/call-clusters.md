@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 1463 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 191 unported functions remain, with 98 calls among them.
+- **Graph.** 1664 mechanics functions. 1465 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 189 unported functions remain, with 98 calls among them.
 - **Clusters.** Strongly connected parts first: 0 with more than one function ( functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B, M6B, M6C, M7A, M7B and M7C plans (below): at most 15 functions and 868.5 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6c, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -189,11 +189,11 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | Milestone | Clusters | Functions | C lines | Draws | Messages | by rows | by file | by area |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | M5 Living monsters | 1 | 1 | 76 | 0 | 2 | 0 | 0 | 1 |
-| M7 Content breadth | 4 | 5 | 75 | 4 | 4 | 0 | 2 | 2 |
-| M8 Text, flavor and meta | 9 | 51 | 3249 | 9 | 42 | 3 | 6 | 0 |
+| M7 Content breadth | 3 | 4 | 56 | 2 | 4 | 0 | 2 | 1 |
+| M8 Text, flavor and meta | 9 | 50 | 3235 | 6 | 42 | 3 | 6 | 0 |
 | unassigned, first called from M8 | 2 | 4 | 214 | 0 | 5 | 0 | 0 | 0 |
 | unassigned, first called from no milestone | 33 | 130 | 7608 | 38 | 219 | 0 | 0 | 0 |
-| all | 49 | 191 | 11222 | 51 | 272 | | | |
+| all | 48 | 189 | 11189 | 46 | 272 | | | |
 
 ## Calls against the milestone order
 
@@ -213,25 +213,24 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M7 — Content breadth
 
-4 clusters, 5 functions, 75 C lines, 4 draws, 4 messages.
+3 clusters, 4 functions, 56 C lines, 2 draws, 4 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
 | M7-01 | eat.c: Hear_again | 8 | 1 | 0 | file | - | - |
 | M7-02 | hack.c: maybe_wail, showdamage | 38 | 0 | 4 | file | - | - |
-| M7-03 | quest.c: nemesis_speaks | 19 | 2 | 0 | area | monsters-combat: Nemesis speech, nemesis artifact drop | - |
-| M7-04 | attrib.c: rnd_attr | 10 | 1 | 0 | area | - | - |
+| M7-03 | attrib.c: rnd_attr | 10 | 1 | 0 | area | - | - |
 
 ## M8 — Text, flavor and meta
 
-9 clusters, 51 functions, 3249 C lines, 9 draws, 42 messages.
+9 clusters, 50 functions, 3235 C lines, 6 draws, 42 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
 | M8-01 | options.c: optfn_pickup_types; windows.c: choose_classes_menu, add_menu | 237 | 0 | 1 | file | - | - |
 | M8-02 | options.c: handler_align_misc, handler_autounlock, handler_disclose, handler_menu_objsyms, handler_msg_window, handler_number_pad, handler_perminv_mode, handler_runmode, handler_sortloot, handler_whatis_coord, handler_whatis_filter, handler_windowborders, rejectoption, feature_alert_opts, add_menu_cmd_alias | 656 | 0 | 8 | file | - | - |
 | M8-03 | cmd.c: cmdname_from_func; insight.c: set_vanq_order; options.c: ask_do_tutorial, optfn_fruit, optfn_sortvanquished, optfn_versinfo, optfn_boolean, handler_menustyle, handler_paranoid_confirmation, handler_pickup_burden, handler_versinfo, fruitadd | 864 | 1 | 7 | file | - | - |
-| M8-04 | questpgr.c: deliver_by_pline, com_pager_core, qt_montype | 180 | 4 | 1 | file | - | U-01 |
+| M8-04 | questpgr.c: deliver_by_pline, com_pager_core | 166 | 1 | 1 | file | - | U-01 |
 | M8-05 | insight.c: do_gamelog | 12 | 0 | 1 | file | flow-ui: v chronicle | - |
 | M8-06 | rumors.c: rumor_check, outoracle, doconsult | 230 | 1 | 5 | rows | flow-ui: Oracle consultations | - |
 | M8-07 | options.c: handler_autopickup_exception, handler_menu_colors, handler_msgtype, query_msgtype, doset_simple_menu, doset, handle_add_list_remove, dotogglepickup | 704 | 0 | 3 | rows | flow-ui: O options; flow-ui: In-game options menu; flow-ui: @ autopickup toggle | U-02 |

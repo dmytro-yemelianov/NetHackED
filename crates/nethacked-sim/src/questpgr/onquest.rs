@@ -43,7 +43,7 @@ impl SimulationWorld {
         self.exercise(Attr::Wis, true, events);
     }
 
-    // not modelled: `not_ready`, how often the leader sent her away: "othertime" (M7)
+    // C's `not_ready` is 0 or 1, so that "othertime" is never told.
     // C: quest.c on_start
     fn on_start(&mut self, first: bool, uz0: DLevel, events: &mut Vec<GameEvent>) {
         let uz = self.u_uz();
@@ -70,6 +70,8 @@ impl SimulationWorld {
         if self.killed_nemesis() {
             return;
         }
+        let made = self.quest_state.made_goal;
+        self.quest_state.made_goal = if first { 1 } else { (made + 1).min(7) };
         let msgid = match first {
             true => "goal_first",
             false if self.quest_artifact_here() => "goal_next",

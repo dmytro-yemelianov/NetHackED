@@ -9,17 +9,17 @@ Referenced is not the same as ported exactly.
 
 |  | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
-| all | 5081 | 1664 | 1469 | 820 |
+| all | 5081 | 1664 | 1471 | 822 |
 
 ## By area
 
 | Area | Functions | Mechanics | Referenced | Tested |
 |---|---:|---:|---:|---:|
 | combat | 251 | 169 | 169 | 106 |
-| hero | 229 | 90 | 87 | 32 |
+| hero | 229 | 90 | 89 | 35 |
 | interface | 1616 | 233 | 87 | 44 |
 | items | 1303 | 541 | 517 | 255 |
-| levelgen | 572 | 125 | 115 | 38 |
+| levelgen | 572 | 125 | 115 | 37 |
 | monsters | 462 | 184 | 183 | 141 |
 | world | 648 | 322 | 311 | 204 |
 
@@ -109,8 +109,8 @@ Referenced is not the same as ported exactly.
 | potion.c | items | 66 | 50 | 50 | 18 |
 | pray.c | hero | 45 | 28 | 28 | 6 |
 | priest.c | monsters | 23 | 6 | 6 | 5 |
-| quest.c | hero | 22 | 4 | 3 | 1 |
-| questpgr.c | hero | 21 | 3 | 2 | 2 |
+| quest.c | hero | 22 | 4 | 4 | 4 |
+| questpgr.c | hero | 21 | 3 | 3 | 2 |
 | read.c | items | 62 | 39 | 34 | 12 |
 | rect.c | levelgen | 10 | 1 | 1 | 0 |
 | region.c | world | 33 | 6 | 6 | 5 |
@@ -128,7 +128,7 @@ Referenced is not the same as ported exactly.
 | shknam.c | items | 17 | 7 | 7 | 3 |
 | sit.c | items | 7 | 7 | 7 | 6 |
 | sounds.c | interface | 28 | 15 | 15 | 6 |
-| sp_lev.c | levelgen | 142 | 28 | 28 | 7 |
+| sp_lev.c | levelgen | 142 | 28 | 28 | 6 |
 | spell.c | items | 43 | 20 | 20 | 9 |
 | stairs.c | world | 17 | 0 | 0 | 0 |
 | steal.c | monsters | 16 | 12 | 12 | 8 |

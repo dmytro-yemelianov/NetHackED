@@ -91,3 +91,26 @@ pub fn role_monster(role: RoleId) -> crate::monsters::MonsterSpeciesId {
         RoleId::Wizard => M::WIZARD,
     }
 }
+
+/// C `urole.enemy1num`, `enemy1sym` and `enemy2num`, `enemy2sym`: whom she meets on her quest.
+// C: role.c roles
+pub fn quest_enemies(
+    role: RoleId,
+) -> [(Option<crate::monsters::MonsterSpeciesId>, char); 2] {
+    use crate::monsters::MonsterSpeciesId as M;
+    match role {
+        RoleId::Archaeologist => [(None, 'S'), (Some(M::HUMAN_MUMMY), 'M')],
+        RoleId::Barbarian => [(Some(M::OGRE), 'O'), (Some(M::TROLL), 'T')],
+        RoleId::Caveman => [(Some(M::BUGBEAR), 'h'), (Some(M::HILL_GIANT), 'H')],
+        RoleId::Healer => [(Some(M::GIANT_RAT), 'r'), (Some(M::SNAKE), 'Y')],
+        RoleId::Knight => [(Some(M::QUASIT), 'i'), (Some(M::OCHRE_JELLY), 'j')],
+        RoleId::Monk => [(Some(M::EARTH_ELEMENTAL), 'E'), (Some(M::XORN), 'X')],
+        RoleId::Priest => [(Some(M::HUMAN_ZOMBIE), 'Z'), (Some(M::WRAITH), 'W')],
+        RoleId::Rogue => [(Some(M::LEPRECHAUN), 'n'), (Some(M::GUARDIAN_NAGA), 'N')],
+        RoleId::Ranger => [(Some(M::FOREST_CENTAUR), 'C'), (Some(M::SCORPION), 's')],
+        RoleId::Samurai => [(Some(M::WOLF), 'd'), (Some(M::STALKER), 'E')],
+        RoleId::Tourist => [(Some(M::GIANT_SPIDER), 's'), (Some(M::FOREST_CENTAUR), 'C')],
+        RoleId::Valkyrie => [(Some(M::FIRE_ANT), 'a'), (Some(M::FIRE_GIANT), 'H')],
+        RoleId::Wizard => [(Some(M::VAMPIRE_BAT), 'B'), (Some(M::XORN), 'W')],
+    }
+}

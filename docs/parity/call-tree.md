@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1824 | 404 | 11,719 | 81 | 514 |
+| done | 2228 | 1824 | 404 | 11,719 | 82 | 513 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
 | M7 | 990 | 884 | 106 | 2,713 | 107 | 258 |
-| M8 | 262 | 61 | 201 | 8,741 | 19 | 47 |
+| M8 | 262 | 72 | 190 | 8,447 | 22 | 50 |
 | ui | 1185 | 195 | 990 | 28,823 | 15 | 84 |
-| **all** | 5075 | 3352 | 1723 | 52,633 | 223 | 990 |
+| **all** | 5075 | 3363 | 1712 | 52,339 | 227 | 992 |
 
 ## The plan's tree (M7c)
 
@@ -546,7 +546,7 @@ Silent calls are in italics.
 | mon.c `elemental_clog` | *`ledger_no`*, *`on_level`* |
 | mon.c `hideunder` | *`is_pool_or_lava`*, *`on_level`* |
 | mon.c `m_consume_obj` | *`dmgtype`* |
-| mon.c `m_detach` | *`del_light_source`* |
+| mon.c `m_detach` | *`del_light_source`*, `stinky_nemesis` |
 | mon.c `m_into_limbo` | *`ledger_no`* |
 | mon.c `m_poisongas_ok` | *`attacktype_fordmg`*, *`on_level`* |
 | mon.c `m_respond` | *`um_dist`* |
@@ -586,7 +586,7 @@ Silent calls are in italics.
 | mondata.c `same_race` | *`big_to_little`*, *`little_to_big`* |
 | mondata.c `sticks` | *`dmgtype`* |
 | monmove.c `accessible` | *`db_under_typ`* |
-| monmove.c `dochug` | *`monnear`*, *`sobj_at`* |
+| monmove.c `dochug` | *`sobj_at`* |
 | monmove.c `holds_up_web` | *`stairway_at`* |
 | monmove.c `itsstuck` | *`sticks`* |
 | monmove.c `leppie_avoidance` | *`findgold`* |
@@ -698,8 +698,12 @@ Silent calls are in italics.
 | priest.c `priestini` | *`assign_level`*, *`on_level`* |
 | priest.c `priestname` | *`on_level`* |
 | priest.c `restpriest` | *`assign_level`* |
+| quest.c `chat_with_leader` | *`on_level`*, `noit_mon_nam` |
+| quest.c `expulsion` | *`remdun_mapseen`*, `deltrap` |
 | quest.c `finish_quest` | *`carrying`* |
+| quest.c `leader_speaks` | *`on_level`* |
 | quest.c `onquest` | *`Is_special`*, *`on_level`* |
+| quest.c `quest_chat` | `mon_nam` |
 | questpgr.c `com_pager_core` | *`convert_line`* |
 | read.c `do_class_genocide` | *`name_to_mon`*, *`num_genocides`* |
 | read.c `do_genocide` | *`num_genocides`* |

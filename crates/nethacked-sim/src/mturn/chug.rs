@@ -115,7 +115,6 @@ impl SimulationWorld {
     /// shakes off confusion (`rn2(50)`) and stun (`rn2(10)`), teleports away
     /// in flight (`rn2(40)`), responds, regains courage (`rn2(25)`) or lets
     /// the hero go. `Some` ends the turn (true: it died).
-    // not modelled: quest_stat_check, quest_talk of the leaders (the quest, M7)
     // C: monmove.c dochug
     fn before_moving(
         &mut self,
@@ -134,8 +133,10 @@ impl SimulationWorld {
         if m.mon.mstrategy & STRAT_WAITFORU != 0 && (self.m_canseeu(mon) || m.hp < m.max_hp) {
             self.arena.actors[mon].mon.mstrategy &= !STRAT_WAITFORU;
         }
+        self.quest_stat_check(mon);
         let m = &self.arena.actors[mon];
         if !m.mon.mcanmove || m.mon.mstrategy & STRAT_WAITMASK != 0 {
+            self.waiting_quest_talk(mon, events);
             return Some(false); // other frozen monsters can't do anything
         }
         // there is a chance we will wake it
@@ -413,7 +414,6 @@ impl SimulationWorld {
     /// Phase four: it attacks the hero if it can, one attack set per
     /// monster, unless it is done moving; then a vile one may insult her.
     /// True when it died.
-    // not modelled: quest_talk (the quest, M7)
     // C: monmove.c dochug
     fn standard_attacks(
         &mut self,

@@ -6,7 +6,6 @@ use nethacked_data::{ItemKindId as K, MonsterSpeciesId as M, WornMask};
 use nethacked_sim::{ActionAst, Buc, ObjectTimerKind, ObjectTimerTarget, SimulationWorld};
 use nethacked_types::{Coord, Direction, Tile};
 
-#[allow(dead_code)]
 #[path = "support/asked.rs"]
 mod asked;
 #[allow(dead_code)]
@@ -105,7 +104,7 @@ fn revives_in(w: &SimulationWorld, id: ItemId) -> Option<u64> {
     let timer = w.object_timers.entries().iter().find(|t| {
         t.target == ObjectTimerTarget::Active(id) && t.kind == ObjectTimerKind::ReviveMonster
     })?;
-    Some(timer.due as u64 - w.scheduler.turn)
+    Some(timer.due - w.scheduler.turn)
 }
 
 fn living(w: &SimulationWorld, species: M) -> Option<ActorId> {

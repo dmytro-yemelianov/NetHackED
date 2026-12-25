@@ -19,7 +19,7 @@ const MAX_RADIUS: u32 = 15;
 use crate::monsters::{MonsterSpeciesId, BESTIARY};
 use crate::role_def::vanilla_role;
 pub use crate::role_def::RoleDef;
-pub use crate::roles::role_monster;
+pub use crate::roles::{quest_enemies, role_monster};
 use crate::roles::{CharacterConfig, RaceId, RoleId, RACES, ROLES};
 
 pub use crate::monster_def::MonsterDef;

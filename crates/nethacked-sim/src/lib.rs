@@ -98,6 +98,7 @@ mod potion;
 mod priest;
 pub mod progress;
 pub mod props;
+mod quest;
 pub mod question;
 mod questpgr;
 mod ray;

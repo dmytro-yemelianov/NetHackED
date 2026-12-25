@@ -126,7 +126,6 @@ impl SimulationWorld {
 
     /// The main dungeon's message from her quest leader. She has had it (C `u.uevent.qcalled`)
     /// when the level was made before.
-    // not modelled: `qexpelled`, the hero the leader sent away for good (M7)
     // C: do.c goto_level
     fn quest_call(&mut self, new: bool, left: &Left, events: &mut Vec<GameEvent>) {
         let quest = &self.quest_state;

@@ -8,6 +8,7 @@ mod onquest;
 mod tests;
 
 use nethacked_lua::Value;
+use nethacked_types::Coord;
 
 use crate::events::GameEvent;
 use crate::splev::lua::args::{get_table_option, get_table_str_opt};
@@ -34,11 +35,35 @@ impl SimulationWorld {
         }
     }
 
+    /// C `stinky_nemesis(mon)`: the words for the nemesis who died tell of noxious fumes.
+    // C: questpgr.c stinky_nemesis
+    fn stinky_nemesis(&mut self) -> bool {
+        let filecode: String = self.role_name().chars().take(3).collect();
+        let Some(mesg) = self.pager_text(&filecode, "killed_nemesis", None) else {
+            return false;
+        };
+        let mesg = mesg.replace('\n', " ").to_lowercase();
+        let bad = ["noxious", "poisonous", "toxic"];
+        let after = bad.iter().find_map(|word| mesg.find(word));
+        after.is_some_and(|i| mesg[i..].contains(" gas") || mesg[i..].contains(" fumes"))
+    }
+
+    /// C `nemesis_stinks(mx, my)`, when the nemesis is one who does: the cloud
+    /// of gas is not the hero's, even if she killed it.
+    // C: quest.c nemesis_stinks
+    pub(crate) fn nemesis_stinks(&mut self, at: Coord, events: &mut Vec<GameEvent>) {
+        if self.stinky_nemesis() {
+            let save_mon_moving = std::mem::replace(&mut self.attack.mon_moving, true);
+            self.create_gas_cloud(at, 5, 8, events);
+            self.attack.mon_moving = save_mon_moving;
+        }
+    }
+
     /// C `com_pager_core(section, msgid, showerror, rawtext)`: a new state for every text, whose
     /// `nhlib.lua` draws, then the text `msgid` of `section` in `quest.lua`, or in the text
     /// `source` of a test. False when there is none.
     // not modelled: the window of a text of several lines or with an `output`, and its synopsis
-    // for ^P (interface); `rawtext`, for `stinky_nemesis` (M7); the texts in Ukrainian (M8)
+    // for ^P (interface); the texts in Ukrainian (M8)
     // C: questpgr.c com_pager_core
     fn com_pager_core(
         &mut self,
@@ -47,9 +72,17 @@ impl SimulationWorld {
         source: Option<&str>,
         events: &mut Vec<GameEvent>,
     ) -> bool {
-        let Ok(mut lua) = self.nhl_init() else {
-            return false;
-        };
+        let text = self.pager_text(section, msgid, source);
+        if let Some(text) = &text {
+            self.deliver_by_pline(text, events);
+        }
+        text.is_some()
+    }
+
+    /// The text of `com_pager_core`, not told (C `rawtext`).
+    // C: questpgr.c com_pager_core
+    fn pager_text(&mut self, section: &str, msgid: &str, source: Option<&str>) -> Option<String> {
+        let mut lua = self.nhl_init().ok()?;
         let read = match source {
             Some(text) => {
                 let run = lua.exec(self, QTEXT_FILE, text.as_bytes());
@@ -62,10 +95,7 @@ impl SimulationWorld {
             Err(_) => None,
         };
         self.nhl_done(lua);
-        if let Some(text) = &text {
-            self.deliver_by_pline(text, events);
-        }
-        text.is_some()
+        text
     }
 
     /// `questtext[section][msgid]` of the state, or the text its `msg_fallbacks` names: its
