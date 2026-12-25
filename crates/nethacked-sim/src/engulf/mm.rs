@@ -18,7 +18,7 @@ use crate::world::{say, SimulationWorld};
 impl SimulationWorld {
     /// C `gulpmm(magr, mdef, mattk)`: `magr` takes `mdef` in on `mdef`'s
     /// square; it hurts it there, then lets it out or keeps the square.
-    // not modelled: newsym (display)
+    // not modelled: newsym (display, M8)
     // C: mhitm.c gulpmm
     pub fn gulpmm(
         &mut self,
