@@ -21,11 +21,18 @@ use nethacked_data::commands::{DIRECTION_KEYS, SELF_DIRECTION_KEYS};
 /// Text actions that answer the pending question.
 pub const QUESTION_STEP_ACTIONS: &[&str] = &["answer", "answer_quit"];
 
+/// C `hidespinchars`: the question of `#monster` is one key of `yn_function`,
+/// though the engine reads it as a text.
+const HIDE_SPIN_CHARS: &str = "hsq";
+
 /// The prompt a question comes to; `None` for a menu. `direction`: the line it
-/// waits for is the one key of C `getdir`.
-fn prompt_of(q: &QuestionView, direction: bool) -> Option<Prompt> {
+/// waits for is the one key of C `getdir`; `keys`: it is one of these keys.
+fn prompt_of(q: &QuestionView, direction: bool, keys: Option<&str>) -> Option<Prompt> {
     let kind = match q.kind {
         _ if direction => PromptKind::Direction,
+        _ if keys.is_some() => PromptKind::YesNo {
+            choices: keys.unwrap_or_default().into(),
+        },
         QuestionKind::YesNo => PromptKind::YesNo {
             choices: "yn".into(),
         },
@@ -243,6 +250,20 @@ pub(crate) fn menu_rows(w: &SimulationWorld, q: &QuestionView) -> Vec<Row<usize>
     rows
 }
 
+/// The line the engine reads for an answer to a prompt that is not one: a
+/// direction, a letter of the pack, or one of the keys.
+fn typed_answer(a: &Answer, direction: bool, keys: bool, counted: bool) -> Option<Answer> {
+    match a {
+        Answer::Direction(d) if direction => direction_text(*d),
+        Answer::Item(letter) => Some(Answer::Text(letter.to_string())),
+        Answer::ItemCount(letter, count) if counted => {
+            Some(Answer::Text(format!("{count}{letter}")))
+        }
+        Answer::YesNo(key) if keys => Some(Answer::Text(key.to_string())),
+        _ => None,
+    }
+}
+
 /// The reply an answer to a prompt of `kind` stands for; `None` when the
 /// answer does not fit the question, as no line answers a menu. Escape (`Cancel`) is `Quit`.
 pub fn reply_of(kind: QuestionKind, answer: &Answer) -> Option<nethacked_core::Reply> {
@@ -418,10 +439,15 @@ impl AgentSession {
             Some(PendingQuestion::Items(q)) => q.ask.asks_direction(),
             _ => false,
         };
+        let keys = matches!(
+            &self.world().pending,
+            Some(PendingQuestion::Items(q)) if q.ask == ItemsAsk::HideOrWeb
+        )
+        .then_some(HIDE_SPIN_CHARS);
         let query = self.item_question();
         let prompt = match query {
             Some(query) => Some(self.getobj_question(query)?),
-            None => prompt_of(&q, direction),
+            None => prompt_of(&q, direction, keys),
         };
         let Some(prompt) = prompt else {
             let menu = MenuAsk {
@@ -440,14 +466,7 @@ impl AgentSession {
                 Err(CommandReply::Ask(Prompt { text, ..prompt }))
             }
             Some(a) => {
-                let typed = match a {
-                    Answer::Direction(d) if direction => direction_text(*d),
-                    Answer::Item(letter) => Some(Answer::Text(letter.to_string())),
-                    Answer::ItemCount(letter, count) if query.is_some() => {
-                        Some(Answer::Text(format!("{count}{letter}")))
-                    }
-                    _ => None,
-                };
+                let typed = typed_answer(a, direction, keys.is_some(), query.is_some());
                 match reply_of(q.kind, typed.as_ref().unwrap_or(a)) {
                     Some(r) => Ok(Plan::Act(ActionAst::Answer(r))),
                     None => Err(crate::command::refuse("")),

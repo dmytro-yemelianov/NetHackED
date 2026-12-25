@@ -6,7 +6,7 @@
 //!
 //! `dx` and `dy` count from the hero (both 0: her own square). `kind` is
 //! `fountain`, `sink`, `throne`, `water` (C `POOL`), `lava`, `iron_bars`,
-//! `locked_door`, `hole` and `squeaky_board` (traps, unseen unless `seen`), `box` (a locked large
+//! `locked_door`, `hole`, `squeaky_board` and `bear_trap` (traps, unseen unless `seen`), `box` (a locked large
 //! box on the floor) or `buried_box` (one under the ground); `trapped` traps a
 //! door or a box, and `unlocked` unlocks a box; `high_altar` is one of her own
 //! alignment; `raised_bridge` and `lowered_bridge` are the squares of a
@@ -47,6 +47,7 @@ enum Kind {
     LockedDoor,
     Hole,
     SqueakyBoard,
+    BearTrap,
     Box,
     BuriedBox,
     HighAltar,
@@ -71,6 +72,7 @@ fn trap_of(kind: Kind) -> Option<TrapType> {
     match kind {
         Kind::Hole => Some(TrapType::Hole),
         Kind::SqueakyBoard => Some(TrapType::SqueakyBoard),
+        Kind::BearTrap => Some(TrapType::BearTrap),
         _ => None,
     }
 }
@@ -142,7 +144,7 @@ fn set_square(w: &mut SimulationWorld, kind: Kind, at: Coord, trapped: bool) {
             state: DoorState::Locked,
             trapped,
         },
-        Kind::Hole | Kind::SqueakyBoard | Kind::Box | Kind::BuriedBox => return,
+        Kind::Hole | Kind::SqueakyBoard | Kind::BearTrap | Kind::Box | Kind::BuriedBox => return,
     };
     w.level.set_tile(at, tile);
     let flags = &mut w.level.flags;
