@@ -271,4 +271,117 @@ impl Messages {
             Locale::Uk => format!("{yname2} починає {how} сяяти!"),
         }
     }
+
+    /// C `snuff_candle`: "Your candelabrum's candles' flames are
+    /// extinguished."; `whose` ends with its space.
+    pub fn candles_extinguished(whose: &str, menorah: bool, many: bool, locale: Locale) -> String {
+        let c = Candles { menorah, many };
+        match locale {
+            Locale::En => {
+                let of = if menorah { "candelabrum's " } else { "" };
+                let (s, are) = if many { ("s'", "s are") } else { ("'s", " is") };
+                format!("{whose}{of}candle{s} flame{are} extinguished.")
+            }
+            Locale::Uk => format!("Полум'я {} погашено.", c.uk_of()),
+        }
+    }
+
+    /// C `snuff_lit`: "Your lamp goes out!" (`Yname2`).
+    pub fn light_goes_out(yname2: &str, plural: bool, locale: Locale) -> String {
+        match (locale, plural) {
+            (Locale::En, _) => format!("{yname2} {} out!", otense(plural, "go")),
+            (Locale::Uk, true) => format!("{yname2} гаснуть!"),
+            (Locale::Uk, false) => format!("{yname2} гасне!"),
+        }
+    }
+
+    /// C `splash_lit`: water hits a lit lantern the hero `hears` or `sees`.
+    pub fn lantern_crackles(yname2: &str, hears: bool, sees: bool, locale: Locale) -> String {
+        let how = match (locale, hears, sees) {
+            (Locale::En, true, true) => "crackles and flickers",
+            (Locale::En, true, false) => "crackles",
+            (Locale::En, false, _) => "flickers",
+            (Locale::Uk, true, true) => "тріщить і блимає",
+            (Locale::Uk, true, false) => "тріщить",
+            (Locale::Uk, false, _) => "блимає",
+        };
+        format!("{yname2} {how}.")
+    }
+
+    /// C `catch_lit`: "Your candle catches light!", or for a blind hero
+    /// "feels warm.".
+    pub fn catches_light(yname2: &str, plural: bool, blind: bool, locale: Locale) -> String {
+        match (locale, blind) {
+            (Locale::En, true) => format!("{yname2} {} warm.", otense(plural, "feel")),
+            (Locale::En, false) => format!("{yname2} {} light!", otense(plural, "catch")),
+            (Locale::Uk, true) => format!("Від цього йде тепло: {yname2}."),
+            (Locale::Uk, false) if plural => format!("{yname2} загоряються!"),
+            (Locale::Uk, false) => format!("{yname2} загоряється!"),
+        }
+    }
+
+    /// C `catch_lit`, verbalized: the shopkeeper has the light paid whole.
+    pub fn in_addition_to_cost(yname: &str, one: bool, locale: Locale) -> String {
+        let itself = if one { "itself" } else { "themselves" };
+        let words = match locale {
+            Locale::En => {
+                format!("That's in addition to the cost of {yname} {itself}, of course.")
+            }
+            Locale::Uk => format!("Звісно, це на додачу до ціни самого товару: {yname}."),
+        };
+        Self::verbalize(&words, locale)
+    }
+
+    /// C `light_cocktail`, verbalized.
+    pub fn potion_cost_too(locale: Locale) -> String {
+        let words = match locale {
+            Locale::En => "That's in addition to the cost of the potion, of course.",
+            Locale::Uk => "Звісно, це на додачу до ціни самого зілля.",
+        };
+        Self::verbalize(words, locale)
+    }
+
+    /// C `light_cocktail`.
+    pub fn you_snuff_the_potion(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "You snuff the lit potion.",
+            Locale::Uk => "Ви гасите палаюче зілля.",
+        }
+    }
+
+    /// C `light_cocktail`, under water.
+    pub fn no_oxygen_for_fire(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "There is not enough oxygen to sustain a fire.",
+            Locale::Uk => "Тут замало кисню, щоб підтримати вогонь.",
+        }
+    }
+
+    /// C `light_cocktail`: `whose` is `shk_your`, with its space.
+    pub fn you_light_potion(whose: &str, blind: bool, locale: Locale) -> String {
+        match (locale, blind) {
+            (Locale::En, true) => format!("You light {whose}potion."),
+            (Locale::En, false) => {
+                format!("You light {whose}potion.  It gives off a dim light.")
+            }
+            (Locale::Uk, true) => "Ви підпалюєте зілля.".into(),
+            (Locale::Uk, false) => "Ви підпалюєте зілля.  Воно дає тьмяне світло.".into(),
+        }
+    }
+
+    /// C `peffect_oil`: a form that likes fire drinks burning oil.
+    pub fn refreshing_drink(locale: Locale) -> &'static str {
+        match locale {
+            Locale::En => "Ahh, a refreshing drink.",
+            Locale::Uk => "Ах, який освіжний напій.",
+        }
+    }
+
+    /// C `peffect_oil`: `face` is `body_part(FACE)`.
+    pub fn you_burn_your_face(face: &str, locale: Locale) -> String {
+        match locale {
+            Locale::En => format!("You burn your {face}."),
+            Locale::Uk => "Ви обпікаєте собі обличчя.".into(),
+        }
+    }
 }

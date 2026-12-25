@@ -172,7 +172,6 @@ impl SimulationWorld {
     /// C `burn_floor_objects(x, y, give_feedback, u_caused)` (zap.c:4598):
     /// scrolls, spellbooks and globs of green slime on `at` burn, each one
     /// on `rn2(3)` 0; the number burned.
-    // not modelled: ignite_items, a candle or lamp the fire lights (M7)
     // C: zap.c burn_floor_objects
     pub(crate) fn burn_floor_objects(
         &mut self,
@@ -219,6 +218,9 @@ impl SimulationWorld {
                 say(events, &line);
             }
         }
+        // not in the count: what it lights is not consumed
+        let pile = self.arena.items_at_floor(at);
+        self.ignite_items(&pile, events);
         cnt
     }
 

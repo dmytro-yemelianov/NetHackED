@@ -42,8 +42,7 @@ impl SimulationWorld {
             ActionAst::TurnUndead => self.doturn(events),
             ActionAst::Rub(idx) => events.extend(self.handle_rub(idx)),
             // C apply.c doapply
-            ActionAst::Apply(_) if self.check_capacity(events) => {}
-            ActionAst::Apply(idx) => events.extend(self.handle_apply(idx)),
+            ActionAst::Apply(idx) => self.handle_apply(idx, events),
             ActionAst::Dip { item_index, potion } => self.dodip(item_index, potion, menu, events),
             ActionAst::KnownSpells => self.dovspell(events),
             ActionAst::Jump => {

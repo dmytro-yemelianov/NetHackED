@@ -4,6 +4,7 @@ use nethacked_types::{DoorState, Locale};
 mod asks;
 mod attacks;
 mod ball;
+mod camera;
 mod end;
 mod glob;
 mod helpless;

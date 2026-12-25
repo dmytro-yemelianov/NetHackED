@@ -378,7 +378,8 @@ impl SimulationWorld {
         let itemdmg = self.destroy_items(mtmp, b.adtyp, b.dam, events);
         if b.adtyp == DamageType::Fire {
             self.burnarmor(mtmp, events);
-            // not modelled: ignite_items(mtmp->minvent) (M7)
+            let pack = self.arena.items_carried_by(mtmp);
+            self.ignite_items(&pack, events);
         }
         let mut mdam = 0;
         if mask & EXPL_MON != 0 {

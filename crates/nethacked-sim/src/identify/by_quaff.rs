@@ -68,8 +68,10 @@ impl SimulationWorld {
             K::POT_SLEEPING => (Messages::you_yawn(loc).into(), Quaffed::Shown),
             // not modelled: what the poison does, and the rest of the lines (M7)
             K::POT_SICKNESS => (Messages::tastes_like_poison(loc).into(), Quaffed::Shown),
-            // not modelled: burning oil (M7)
-            K::POT_OIL => (Messages::oil_goes_down(cursed, loc).into(), Quaffed::Shown),
+            K::POT_OIL => {
+                self.peffect_oil(otmp, events);
+                return Quaffed::Shown;
+            }
             // not modelled: peffect_enlightenment and peffect_gain_energy
             // (M7): all C's lines for them tell the effect
             _ => return Quaffed::Unknown,

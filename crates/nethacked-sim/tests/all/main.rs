@@ -103,6 +103,7 @@ mod levels_m1;
 mod levels_m2;
 mod levels_r1;
 mod levels_v1;
+mod light_tests;
 mod limbo_tests;
 mod lock_tests;
 mod look_lines_tests;

@@ -23,6 +23,7 @@ impl SimulationWorld {
             lamps: items
                 .filter(|(_, item)| !self.carried_by_monster(item))
                 .filter_map(|(id, _)| self.lamp_light(id))
+                .chain(self.moveloop.glow.camera_flash.map(|at| (at, 0)))
                 .collect(),
             plight: self.plight.clone(),
         }
@@ -192,7 +193,7 @@ impl SimulationWorld {
     /// Where a lit object shines and how far (C's `LS_OBJECT` sources): on the
     /// floor or carried, not in a container.
     // C: part of `do_light_sources` (light.c); get_obj_location
-    fn lamp_light(&self, id: ItemId) -> Option<(Coord, usize)> {
+    pub(crate) fn lamp_light(&self, id: ItemId) -> Option<(Coord, usize)> {
         let item = &self.arena.items[id];
         if !item.obj.lamplit {
             return None;
@@ -297,7 +298,7 @@ impl SimulationWorld {
 // C: light.c do_light_sources
 fn do_light_sources(view: &mut Vision, hero: Coord, grid: &ClearGrid, lamps: &[(Coord, usize)]) {
     for &(at, range) in lamps.iter().chain(&view.glowing) {
-        for c in circle_squares(at, range) {
+        for c in within(at, range as i32) {
             let reached = match at == hero {
                 true => view.couldsee.contains(c),
                 false => c == at || clear_path(|c| grid.is_clear(c), at, c),

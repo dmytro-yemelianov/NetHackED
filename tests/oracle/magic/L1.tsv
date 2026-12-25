@@ -1,22 +1,22 @@
-lt-camera-asleep	differs Draw	0
-lt-camera-at-floating-eye	differs Draw	0
-lt-camera-at-gremlin	differs Draw	0
-lt-camera-at-grid-bug	differs Draw	0
-lt-camera-at-jackal	differs Draw	0
-lt-camera-blind	differs Draw	0
-lt-camera-cursed-1	differs Draw	0
-lt-camera-cursed-2	differs Draw	0
-lt-camera-down	differs Draw	0
-lt-camera-empty	differs Draw	0
-lt-camera-far	differs Draw	0
-lt-camera-flee	differs Draw	0
-lt-camera-flee-time	differs Draw	0
-lt-camera-gremlin	differs Draw	0
-lt-camera-hit	differs Draw	1
-lt-camera-self	differs Draw	0
-lt-camera-thrown	differs Draw	0
-lt-camera-thrown-wall	differs Draw	0
-lt-camera-up	differs Draw	0
+lt-camera-asleep	whole	1
+lt-camera-at-floating-eye	whole	1
+lt-camera-at-gremlin	whole	1
+lt-camera-at-grid-bug	whole	1
+lt-camera-at-jackal	whole	1
+lt-camera-blind	whole	1
+lt-camera-cursed-1	whole	1
+lt-camera-cursed-2	whole	1
+lt-camera-down	whole	1
+lt-camera-empty	whole	1
+lt-camera-far	whole	1
+lt-camera-flee	whole	1
+lt-camera-flee-time	whole	1
+lt-camera-gremlin	whole	1
+lt-camera-hit	differs Message	1
+lt-camera-self	whole	1
+lt-camera-thrown	whole	1
+lt-camera-thrown-wall	whole	1
+lt-camera-up	whole	1
 lt-candelabrum	whole	6
 lt-candelabrum-cursed	whole	4
 lt-candelabrum-short	whole	12
@@ -30,23 +30,23 @@ lt-candle-split	whole	4
 lt-candles-age18	whole	9
 lt-candles-age3	whole	9
 lt-candles-age78	whole	9
-lt-catch-candle	differs Message	0
-lt-catch-cursed-rn2	differs Draw	0
-lt-catch-lamp	differs Draw	0
+lt-catch-candle	whole	3
+lt-catch-cursed-rn2	whole	1
+lt-catch-lamp	whole	3
 lt-catch-lantern	whole	3
-lt-catch-magic	differs Draw	0
+lt-catch-magic	whole	3
 lt-catch-oil	whole	3
-lt-cocktail	differs Draw	0
+lt-cocktail	whole	4
 lt-cursed-lamp	whole	4
 lt-cursed-lamp-fails	whole	1
 lt-cursed-lantern	whole	4
 lt-cursed-magic-lamp	whole	4
-lt-cursed-oil	differs Draw	0
+lt-cursed-oil	whole	4
 lt-cursed-tallow	whole	4
 lt-cursed-wax	whole	4
 lt-dark-lamp	whole	4
 lt-dark-zap-light	whole	2
-lt-engulfed	differs Message	1
+lt-engulfed	whole	17
 lt-lamp-age103	whole	9
 lt-lamp-age153	whole	9
 lt-lamp-age28	whole	9
@@ -64,17 +64,17 @@ lt-light-7-tallow	whole	4
 lt-light-lamp	whole	5
 lt-light-lantern	whole	5
 lt-light-magic-lamp	whole	5
-lt-light-oil	differs Draw	0
+lt-light-oil	whole	5
 lt-light-tallow	whole	5
 lt-light-wax	whole	5
 lt-lit-thrown	whole	4
-lt-oil-burns-away	differs Draw	0
-lt-quaff-oil	differs Draw	0
-lt-quaff-oil-cursed	differs Draw	0
-lt-quaff-oil-lit	differs Draw	0
+lt-oil-burns-away	whole	9
+lt-quaff-oil	whole	1
+lt-quaff-oil-cursed	whole	1
+lt-quaff-oil-lit	whole	2
 lt-rust-trap	whole	7
-lt-rust-trap-candle	differs Message	3
-lt-wand-break-gremlin	differs Draw	0
+lt-rust-trap-candle	whole	8
+lt-wand-break-gremlin	whole	1
 lt-wand-light-gremlin	whole	1
 lt-water	whole	6
 lt-water-candle	whole	5

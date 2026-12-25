@@ -36,6 +36,7 @@ impl SimulationWorld {
         let mut draw = self.flight_draw(obj, false, events);
         let met = self.bhit_kicked(obj, &mut shot, range, &mut draw, events);
         draw.end(events);
+        self.transient_light_cleanup(events);
         let mon = match met {
             Met::Gone => return None,
             Met::Nothing => return Some(shot.bhitpos),
@@ -55,7 +56,7 @@ impl SimulationWorld {
     /// C `bhit(u.dx, u.dy, range, KICKED_WEAPON, ...)`: the object starts one
     /// square in front of the hero.
     // not modelled: shade_miss, a mimic posing as an object that the hero
-    // aims over, the light of a lit object in flight (M7)
+    // aims over (M7)
     // C: zap.c bhit
     fn bhit_kicked(
         &mut self,
@@ -83,6 +84,7 @@ impl SimulationWorld {
             if matches!(tile, Tile::Water | Tile::LavaWall) {
                 break;
             }
+            self.shines_in_flight(obj, next, events);
             if let Some(met) = self.kicked_at_bars(obj, (start, from, next), events) {
                 shot.bhitpos = from;
                 return met;

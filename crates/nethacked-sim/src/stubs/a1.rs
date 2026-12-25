@@ -109,7 +109,7 @@ impl SimulationWorld {
         _events: &mut Vec<GameEvent>,
     ) -> i32 {
         self.entered_stub("retouch_object");
-        0
+        1 // she can handle it
     }
 
     // C: artifact.c shade_glare

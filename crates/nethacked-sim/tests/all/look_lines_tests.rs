@@ -368,8 +368,8 @@ fn the_lines_are_ukrainian_too() {
     let lamp = carry(&mut w, K::MAGIC_LAMP, Buc::Uncursed);
     fuel(&mut w, lamp);
     w.set_locale(Locale::Uk);
-    assert_eq!(apply(&mut w, lamp), ["Лампа тепер горить."]);
     assert_eq!(dip(&mut w, lamp, Buc::Uncursed), ["Цікаво..."]);
+    assert_eq!(apply(&mut w, lamp), ["Лампа тепер горить."]);
     let ring = carry(&mut w, K::RIN_CONFLICT, Buc::Uncursed);
     let (item_index, container_index) = (index(&w, ring), index(&w, lamp));
     let put = ActionAst::PutInContainer {

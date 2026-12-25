@@ -102,6 +102,7 @@ pub mod ball;
 mod dig;
 mod fountain;
 pub mod gods;
+mod lights;
 mod lock;
 mod region;
 mod shknam;

@@ -1,5 +1,6 @@
 //! Action execution and dispatch across modular domain handlers.
 
+mod apply;
 mod burden;
 mod dispatch;
 pub mod doors;
