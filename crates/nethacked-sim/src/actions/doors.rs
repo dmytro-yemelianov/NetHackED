@@ -5,15 +5,18 @@ use nethacked_data::symbols::MAP_SYMS;
 use nethacked_data::ItemKindId as K;
 use nethacked_dungeon::Posed;
 use nethacked_i18n::{DoorLoss, Futile, Messages};
-use nethacked_types::{AttackType, Coord, DoorState, Tile};
+use nethacked_types::{Attack, AttackType, Coord, DamageType, DoorState, Tile};
 
 use crate::attributes::Attr;
+use crate::engulf::attacktype_fordmg;
 use crate::events::GameEvent;
+use crate::explode::{adtyp_to_expltype, MON_EXPLODE};
 use crate::makemon::STRAT_WAITMASK;
 use crate::mgear::species::attacktype;
 use crate::mon_types::MMove;
 use crate::props::accessible_at;
 use crate::props::effects::dist2;
+use crate::ray::bz_ofs_ad;
 use crate::uhitm::Shown;
 use crate::world::{say, SimulationWorld};
 
@@ -111,8 +114,28 @@ impl SimulationWorld {
         self.nomul();
         // same radius as explum()
         self.wake_nearto(self.hero_coord(), 7 * 7, ev);
-        // not modelled: explum(NULL, attk) (hmonas, M7b)
+        let form = self.youmonst_data();
+        let attk = form.and_then(|d| attacktype_fordmg(d, AttackType::Explode, None));
+        if let Some(attk) = attk {
+            self.explum_at_nothing(&attk, ev);
+        }
         self.form_dies(ev); // dead in the current form
+    }
+
+    /// C `explum(mdef, mattk)` without a victim: the hero's form explodes;
+    /// a flash of light finds nobody.
+    // not modelled: a victim, `mdef` (hmonas, M7c)
+    // C: uhitm.c explum
+    fn explum_at_nothing(&mut self, mattk: &Attack, ev: &mut Vec<GameEvent>) {
+        use DamageType as D;
+        let tmp = self.d(u32::from(mattk.n), u32::from(mattk.d)) as i32;
+        let at = self.hero_coord();
+        if let (D::Cold | D::Fire | D::Elec, Some(ofs)) = (mattk.ad, bz_ofs_ad(mattk.ad)) {
+            // the hero's explosions are +20 to +29, not negative
+            let expltype = adtyp_to_expltype(mattk.ad);
+            self.explode(at, ofs + 20, tmp, MON_EXPLODE, expltype, ev);
+        }
+        self.wake_nearto(at, 7 * 7, ev); // same radius as exploding monster
     }
 
     /// C `domove_fight_empty(x, y)`: with `F`, or onto an 'I' where no

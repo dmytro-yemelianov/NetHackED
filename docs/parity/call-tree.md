@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1797 | 431 | 13,340 | 84 | 521 |
+| done | 2228 | 1799 | 429 | 13,284 | 85 | 521 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 820 | 170 | 6,629 | 103 | 230 |
+| M7 | 990 | 820 | 170 | 6,629 | 102 | 230 |
 | M8 | 262 | 55 | 207 | 9,129 | 19 | 42 |
 | ui | 1185 | 195 | 990 | 28,823 | 17 | 85 |
-| **all** | 5075 | 3255 | 1820 | 58,558 | 224 | 965 |
+| **all** | 5075 | 3257 | 1818 | 58,502 | 224 | 965 |
 
 ## The plan's tree (M7b)
 
@@ -461,7 +461,6 @@ Silent calls are in italics.
 | end.c `savelife` | *`sticks`* |
 | engrave.c `can_reach_floor` | *`on_level`*, *`sticks`* |
 | engrave.c `doengrave` | *`set_occupation`*, *`stylus_ok` (callback)* |
-| engrave.c `doengrave_sfx_item` | `dry_a_towel` |
 | engrave.c `engrave` | *`engr_at`* |
 | engrave.c `make_engr_at` | *`del_engr`*, *`engr_at`* |
 | engrave.c `make_grave` | *`t_at`* |
@@ -480,7 +479,7 @@ Silent calls are in italics.
 | hack.c `carrying_too_much` | *`on_level`* |
 | hack.c `domove_attackmon_at` | *`bad_rock`* |
 | hack.c `domove_core` | *`place_monster`*, `YMonnam` |
-| hack.c `domove_fight_empty` | *`attacktype_fordmg`*, *`on_level`* |
+| hack.c `domove_fight_empty` | *`on_level`* |
 | hack.c `domove_fight_web` | *`t_at`* |
 | hack.c `domove_swap_with_pet` | *`experience`*, *`more_experienced`*, *`place_monster`* |
 | hack.c `doorless_door` | *`on_level`* |
@@ -890,6 +889,7 @@ Silent calls are in italics.
 | u_init.c `u_init_inventory_attrs` | `useupall` |
 | uhitm.c `do_attack` | *`noattacks`*, *`tended_shop`* |
 | uhitm.c `do_stone_u` | *`Mgender`* |
+| uhitm.c `explum` | *`resists_blnd`*, `Monnam` |
 | uhitm.c `find_roll_to_hit` | *`find_mac`*, `check_caitiff` |
 | uhitm.c `hitum` | *`is_art`* |
 | uhitm.c `hmon_hitmon` | *`is_art`* |

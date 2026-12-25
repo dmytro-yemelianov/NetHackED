@@ -1,5 +1,6 @@
 //! The spell of chain lightning (C spell.c `cast_chain_lightning`).
 
+use nethacked_arena::MApType;
 use nethacked_data::Prop;
 use nethacked_i18n::Messages;
 use nethacked_types::{Coord, DamageType, Tile};
@@ -95,9 +96,12 @@ impl SimulationWorld {
         }
         if !self.deadmonster(mon) {
             // via_attack is false, else the others would see the hero attack
-            // a peaceful. not modelled: context.forcefight, with which
-            // wakeup finds a hider (M7b)
+            // a peaceful; with context.forcefight wakeup finds a hider
+            let hides = self.arena.actors[mon].mon.m_ap_type == MApType::Nothing;
             self.wakeup(mon, false, events);
+            if hides {
+                self.arena.actors[mon].mon.mundetected = false;
+            }
         }
     }
 
