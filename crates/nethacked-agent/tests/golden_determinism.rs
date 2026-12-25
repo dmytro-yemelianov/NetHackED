@@ -214,9 +214,12 @@ const DIRS: [Direction; 8] = [
 // old writing in the arm of `ActionAst::Engrave` alone the old values pass.
 // M7a S1: seeds 2 to 4 move with `spelleffects` (spell.c), by which the bots' force bolt can fail,
 // has C's range and damage and rolls to hit. With the old `handle_cast` alone back, all pass.
+// M7a Y4: seeds 1 and 2 move with the second Elbereth (GR29-9): a bot says no to C's "add to the
+// current engraving?" (engrave.c doengrave), and the tactical bot does not write on a square that
+// reads Elbereth. With both taken out the old values pass; either one alone leaves seed 1 moved.
 const EXPECTED_RUNS: [u64; 4] = [
-    15_548_301_341_412_510_822,
-    17_617_764_423_235_557_071,
+    2_010_981_335_699_134_668,
+    18_006_429_631_658_331_365,
     6_934_180_607_076_834_149,
     14_088_514_905_952_182_871,
 ];

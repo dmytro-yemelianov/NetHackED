@@ -89,13 +89,9 @@ impl AgentPolicy for PetTesterTacticalPolicy {
             }) {
                 return ActionAst::Quaff(Some(idx));
             }
-            // Engrave Elbereth ward in dust, unless the square has one.
-            let written = world.level.get_engraving(player.coord);
-            if !written.is_some_and(|e| e.text.eq_ignore_ascii_case("Elbereth")) {
-                return ActionAst::Engrave {
-                    text: "Elbereth".to_string(),
-                    medium: nethacked_core::engraving::EngravingMedium::Dust,
-                };
+            // Engrave Elbereth ward in dust
+            if let Some(action) = ward(world, player.coord) {
+                return action;
             }
         }
 
@@ -214,6 +210,16 @@ impl AgentPolicy for PetTesterTacticalPolicy {
 
         ActionAst::Wait
     }
+}
+
+/// Writes Elbereth in the dust, unless the square already reads it.
+fn ward(world: &SimulationWorld, at: nethacked_sim::Coord) -> Option<ActionAst> {
+    let written = world.level.get_engraving(at);
+    let warded = written.is_some_and(|e| e.text.eq_ignore_ascii_case("Elbereth"));
+    (!warded).then(|| ActionAst::Engrave {
+        text: "Elbereth".to_string(),
+        medium: nethacked_core::engraving::EngravingMedium::Dust,
+    })
 }
 
 #[cfg(test)]
