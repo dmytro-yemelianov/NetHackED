@@ -115,6 +115,32 @@ def drop_profiles(before):
         f.unlink()
 
 
+# the `@` lines that need no value: written bare, they are on
+SWITCHES = ("state", "turns", "plainlevel", "nowizard", "reseed", "levels", "nodebug",
+            "endgame", "magic", "forms")
+
+
+def setup_text(lua):
+    """The setup file `lua`.lua with its libraries, comments left out."""
+    path = SCENARIOS / f"{lua}.lua"
+    text = include_libs(path.read_text()) if path.exists() else ""
+    text = re.sub(r"--\[\[.*?\]\]", "", text, flags=re.S)
+    lines = (ln.strip() for ln in text.splitlines())
+    return [ln for ln in lines if ln and not ln.startswith("--")]
+
+
+def script_hash(name):
+    """What a trace of scenario `name` was made from: the script without its
+    comments and its `@want`, and the setup files it loads."""
+    script = [ln.strip() for ln in (SCENARIOS / f"{name}.script").read_text().splitlines()]
+    script = [ln for ln in script
+              if ln and not ln.startswith(";") and ln.split(" ")[0] != "@want"]
+    own = next((ln.split()[1] for ln in script if ln.startswith("@lua ")), name)
+    setups = [own] + [ln[4:].strip() for ln in script if ln.startswith("run ")]
+    parts = script + [ln for lua in setups if lua != "-" for ln in setup_text(lua)]
+    return hashlib.sha256("\n".join(parts).encode()).hexdigest()[:16]
+
+
 def expand(name, path):
     """Read a .script file: return (metadata, driver items). `@lua X` names
     the setup file when it is not the scenario's own."""
@@ -125,8 +151,7 @@ def expand(name, path):
             continue
         if line.startswith("@"):
             key, _, value = line[1:].partition(" ")
-            meta[key] = value.strip() or ("1" if key in ("state", "turns", "plainlevel", "nowizard", "reseed",
-                                                      "levels", "nodebug", "endgame", "magic", "forms") else "")
+            meta[key] = value.strip() or ("1" if key in SWITCHES else "")
         else:
             items += expand_line(meta["lua"] or name, line)
     return meta, items
@@ -360,6 +385,11 @@ def check_probe_cut(ln):
                           f"(print fewer fields or split it): {ln[:60]}...")
 
 
+# C's `impossible()` prints an address (`del_light_source: ... id=0x1032...`),
+# which differs from run to run; the trace keeps the line without it.
+POINTER = re.compile(r"\b0x[0-9a-f]{6,}\b")
+
+
 def body_line(ln):
     """Turn a raw log line into a trace line."""
     if ln.startswith("msg @probe "):
@@ -372,7 +402,7 @@ def body_line(ln):
             raise RecordError(f"bad rng line: {ln}")
         # the kit renames a wrapped function to <name>_real: the draw is C's
         return f"rng {m.group(1)} @{re.sub('_real$', '', m.group(2))} {m.group(3) or '?:0'}"
-    return ln.rstrip()
+    return POINTER.sub("0x?", ln.rstrip())
 
 
 def read_probe(lines):
@@ -460,6 +490,7 @@ def build_trace(trace, name, meta, lines, seed=0):
     header = [f"# {k}: {head[k]}" for k in HEADER]
     # O6: the seed and the clock of the recording, so that it can be made again
     header += [f"# seed: {seed}", f"# now: {epoch_of(meta['now'])}"]
+    header.append(f"# script-hash: {script_hash(name)}")
     ends = [p for p, after in probes if after]
     if ends:
         end = read_probe(ends[-1])

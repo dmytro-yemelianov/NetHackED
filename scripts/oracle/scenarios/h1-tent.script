@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want @damageum uhitm\.c:4842\b
+@want You eat the hill giant\'s brain!
 @retry 6
 yn-default n
 setup

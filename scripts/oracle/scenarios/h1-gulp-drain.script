@@ -1,14 +1,14 @@
-; h1-gulp-drain: a energy vortex engulfs a elf
+; h1-gulp-drain: an energy vortex drains a kobold shaman's energy
 @turns
 @magic
 @forms
-@want @gulpum uhitm\.c:5141\b
+@want seems lethargic\.
 @retry 25
 yn-default n
 setup
 identify
-monset elf hp 300
-monset elf hpmax 300
+monset kobold_shaman hp 300
+monset kobold_shaman hpmax 300
 set form energy_vortex
 set mh 600
 set mtimedone 900

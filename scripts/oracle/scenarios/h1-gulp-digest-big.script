@@ -1,8 +1,8 @@
-; h1-gulp-digest-big: a purple worm engulfs a hill giant
+; h1-gulp-digest-big: a hill giant is too big for a purple worm to swallow
 @turns
 @magic
 @forms
-@want @gulpum uhitm\.c:4962\b
+@want \A(?!.*You swallow).*@gulpum uhitm\.c:4962\b
 @retry 25
 yn-default n
 setup

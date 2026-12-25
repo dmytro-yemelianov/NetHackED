@@ -9,13 +9,12 @@ h1-cleave-one	differs Message	0
 h1-cleave-two	differs Message	0
 h1-cold-touch	differs Draw	0
 h1-conf	differs Draw	0
+h1-couatl-poison	differs Draw	0
 h1-curse	differs Draw	0
 h1-demon-weapon	differs Message	0
 h1-demonpet	differs Draw	0
 h1-digest-full	differs Draw	0
-h1-disn	differs Draw	0
 h1-drain-life	differs Draw	0
-h1-drain-str	differs Draw	1
 h1-elec	differs Draw	0
 h1-expl-black	differs Draw	1
 h1-expl-black-miss	differs Message	0
@@ -35,7 +34,6 @@ h1-gulp-blind	differs Draw	1
 h1-gulp-cold	differs Draw	1
 h1-gulp-digest	differs Draw	0
 h1-gulp-digest-big	differs Draw	0
-h1-gulp-disease	differs Draw	0
 h1-gulp-drain	differs Draw	1
 h1-gulp-elec	differs Draw	1
 h1-gulp-enfold	differs Draw	1
@@ -43,6 +41,7 @@ h1-gulp-fire	differs Draw	1
 h1-gulp-floating-eye	differs Draw	0
 h1-gulp-fog	differs Draw	1
 h1-gulp-green-mold	differs Draw	0
+h1-gulp-juiblex	differs Draw	0
 h1-gulp-leprechaun	differs Draw	0
 h1-gulp-lit	differs Draw	1
 h1-gulp-lizard	differs Draw	0
@@ -56,12 +55,12 @@ h1-gulp-steam	differs Draw	1
 h1-gulp-tengu	differs Draw	0
 h1-gulp-wrap	differs Draw	1
 h1-gulp-zombie	differs Draw	0
-h1-heal	differs Draw	0
 h1-hug	differs Draw	0
 h1-hug-python	differs Draw	0
 h1-hug-rope	differs Draw	0
 h1-hug-sticky	differs Draw	1
 h1-hurtle-trap	differs Draw	0
+h1-jackal-bite	differs Draw	0
 h1-kick	differs Draw	0
 h1-kick-form	differs Draw	0
 h1-kick-form-ettin	whole	4
@@ -69,10 +68,9 @@ h1-kill	differs Draw	0
 h1-kill-troll	differs Message	0
 h1-leader	differs Draw	0
 h1-leader-weapon	differs Draw	1
-h1-legs	differs Draw	0
 h1-lich-weapon	differs Draw	1
-h1-lycan	differs Draw	0
 h1-mold-passive	differs Draw	0
+h1-nurse-claw	differs Draw	0
 h1-pest	differs Draw	0
 h1-plys	differs Draw	0
 h1-plys-bite	differs Draw	0
@@ -100,6 +98,7 @@ h1-steal-gold	differs Draw	0
 h1-steal-item	differs Draw	0
 h1-steal-monkey	differs Draw	0
 h1-steal-nothing	differs Draw	0
+h1-stick	differs Draw	1
 h1-sting	differs Draw	0
 h1-stone-touch	differs Draw	0
 h1-stun	differs Draw	0
@@ -114,6 +113,7 @@ h1-weap-flee-long	differs Draw	1
 h1-weap-marilith	differs Message	0
 h1-weap-silver-hater	differs Draw	1
 h1-weap-twohanded	differs Draw	1
-h1-were-jackal	differs Draw	0
+h1-werewolf-bite	differs Draw	0
 h1-wrap	differs Draw	0
+h1-xan-sting	differs Draw	0
 h1-xorn-stone	whole	3

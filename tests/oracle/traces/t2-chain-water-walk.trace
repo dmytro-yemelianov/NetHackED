@@ -24,6 +24,7 @@
 # debug_flags: mongen=on hunger=off
 # seed: 3819639439
 # now: 1797163200
+# script-hash: e8a7c75a2801b651
 # end-St: 3
 # end-Dx: 8
 # end-Co: 18
@@ -134,7 +135,7 @@ mon 74 mnum=319 species=319 cham=-1 x=52 y=9 mux=0 muy=0 mhp=28 mhpmax=28 m_lev=
 mon 72 mnum=319 species=319 cham=-1 x=49 y=16 mux=0 muy=0 mhp=43 mhpmax=43 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
 mon 70 mnum=319 species=319 cham=-1 x=64 y=17 mux=0 muy=0 mhp=36 mhpmax=36 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 mwandexp=1 mgenmklev=1
 mon 69 mnum=319 species=319 cham=-1 x=68 y=10 mux=0 muy=0 mhp=29 mhpmax=29 m_lev=7 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] mwandexp=1 mgenmklev=1
-hero x=62 y=5 dnum=7 dlevel=2 hp=9000 hpmax=9000 ulevel=1 str=20 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=1 moves=1 ident=164 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=62 uy0=5 uz0=7,2 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=1 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=9 dex=8 con=18 cha=11 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[20,9,9,8,18,11] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=2 umconf=0 pack=[{"o_id":64,"otyp":213,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"dknown":1,"age":1,"invlet":97},{"o_id":65,"otyp":189,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1,"invlet":98},{"o_id":67,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1,"invlet":99}]
+hero x=62 y=5 dnum=7 dlevel=2 hp=9000 hpmax=9000 ulevel=1 str=20 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=1 moves=1 ident=164 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=342 umonster=342 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=62 uy0=5 uz0=7,2 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=2 uenmax=2 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=1 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=9 dex=8 con=18 cha=11 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,352321536]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[20,9,9,8,18,11] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=2 umconf=0 unweapon=0 ucreamed=0 ugallop=0 hitmon=0 snickersnee_turn=0 hero_seq=8 stethoscope_seq=0 bcrestriction=0 trapinfo={"tobj":0,"tx":0,"ty":0,"time_needed":0,"force_bungle":0} leader_m_id=0 leader_is_dead=0 got_thanks=0 qcompleted=0 pack=[{"o_id":64,"otyp":213,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"dknown":1,"age":1,"invlet":97},{"o_id":65,"otyp":189,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"known":1,"age":1,"invlet":98},{"o_id":67,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"age":1,"invlet":99}]
 vitals 157 born=19 died=0 flags=16
 vitals 285 born=1 died=0 flags=1
 vitals 316 born=5 died=0 flags=0
@@ -593,7 +594,7 @@ mon 75 movement=12
 mon 72 movement=12
 mon 70 movement=12
 mon 69 movement=12
-hero x=61 y=4 moves=2 track={"cnt":1,"pnt":1,"sq":[[62,5]]}
+hero x=61 y=4 moves=2 track={"cnt":1,"pnt":1,"sq":[[62,5]]} hero_seq=17
 cmd key m
 cmd key h
 rng rn2(2)=0 @maybe_adjust_hero_bubble mkmaze.c:1937
@@ -1490,7 +1491,7 @@ mon 74 movement=12
 mon 72 x=50 y=15 mux=60 muy=4 movement=0 mtrack=[[49,16],[0,0],[0,0],[0,0]]
 mon 70 x=65 y=16 mux=60 muy=4 mtrack=[[64,17],[0,0],[0,0],[0,0]]
 mon 69 x=69 y=9 mux=60 muy=4 mtrack=[[68,10],[0,0],[0,0],[0,0]]
-hero x=59 y=5 hp=8977 hpmax=8990 str=3 moves=3 ux0=61 uy0=4 uhppeak=8990 track={"cnt":2,"pnt":2,"sq":[[62,5],[60,4]]}
+hero x=59 y=5 hp=8977 hpmax=8990 str=3 moves=3 ux0=61 uy0=4 uhppeak=8990 track={"cnt":2,"pnt":2,"sq":[[62,5],[60,4]]} hero_seq=25
 cmd key m
 cmd key j
 rng rn2(2)=1 @maybe_adjust_hero_bubble mkmaze.c:1937
@@ -2309,7 +2310,7 @@ mon 74 x=51 mux=59 muy=6 mtrack=[[52,9],[0,0],[0,0],[0,0]]
 mon 72 movement=12
 mon 70 x=64 y=17 mux=59 muy=6 mtrack=[[65,16],[64,17],[0,0],[0,0]]
 mon 69 x=70 mux=59 muy=6 mtrack=[[69,9],[68,10],[0,0],[0,0]]
-hero y=6 hp=8975 moves=4 ux0=59 uy0=5 track={"cnt":3,"pnt":3,"sq":[[62,5],[60,4],[59,6]]}
+hero y=6 hp=8975 moves=4 ux0=59 uy0=5 track={"cnt":3,"pnt":3,"sq":[[62,5],[60,4],[59,6]]} hero_seq=33
 cmd key m
 cmd key k
 rng rn2(2)=1 @maybe_adjust_hero_bubble mkmaze.c:1937
@@ -3176,7 +3177,7 @@ mon 74 x=52 y=10 muy=5 mtrack=[[51,9],[52,9],[0,0],[0,0]]
 mon 72 y=14 mux=59 muy=5 mtrack=[[50,15],[49,16],[0,0],[0,0]]
 mon 70 x=63 y=16 muy=5 mtrack=[[64,17],[65,16],[64,17],[0,0]]
 mon 69 x=69 muy=5 mtrack=[[70,9],[69,9],[68,10],[0,0]]
-hero x=58 hp=8959 moves=5 uy0=6 track={"cnt":4,"pnt":4,"sq":[[62,5],[60,4],[59,6],[59,5]]}
+hero x=58 hp=8959 moves=5 uy0=6 track={"cnt":4,"pnt":4,"sq":[[62,5],[60,4],[59,6],[59,5]]} hero_seq=41
 cmd key m
 cmd key l
 rng rn2(2)=1 @maybe_adjust_hero_bubble mkmaze.c:1937
@@ -4080,7 +4081,7 @@ mon 74 x=53 y=11 muy=6 mtrack=[[52,10],[51,9],[52,9],[0,0]]
 mon 72 y=13 muy=6 mtrack=[[50,14],[50,15],[49,16],[0,0]]
 mon 70 y=17 muy=6 mtrack=[[63,16],[64,17],[65,16],[64,17]]
 mon 69 x=68 muy=6 mtrack=[[69,9],[70,9],[69,9],[68,10]]
-hero hp=8943 moves=6 ux0=58 track={"cnt":5,"pnt":5,"sq":[[62,5],[60,4],[59,6],[59,5],[59,6]]}
+hero hp=8943 moves=6 ux0=58 track={"cnt":5,"pnt":5,"sq":[[62,5],[60,4],[59,6],[59,5],[59,6]]} hero_seq=49
 cmd key m
 cmd key h
 rng rn2(2)=1 @maybe_adjust_hero_bubble mkmaze.c:1937
@@ -4864,7 +4865,7 @@ mon 74 x=54 mux=57 mtrack=[[53,11],[52,10],[51,9],[52,9]]
 mon 72 x=51 y=12 mux=57 mtrack=[[50,13],[50,14],[50,15],[49,16]]
 mon 70 x=62 y=18 mux=57 mtrack=[[63,17],[63,16],[64,17],[65,16]]
 mon 69 x=67 mux=57 movement=0 mtrack=[[68,9],[69,9],[70,9],[69,9]]
-hero x=56 hp=8928 moves=7 track={"cnt":6,"pnt":6,"sq":[[62,5],[60,4],[59,6],[59,5],[59,6],[57,6]]}
+hero x=56 hp=8928 moves=7 track={"cnt":6,"pnt":6,"sq":[[62,5],[60,4],[59,6],[59,5],[59,6],[57,6]]} hero_seq=57
 cmd key m
 cmd key j
 rng rn2(2)=0 @maybe_adjust_hero_bubble mkmaze.c:1937
@@ -5719,7 +5720,7 @@ mon 74 x=55 y=10 mux=56 muy=7 mtrack=[[54,11],[53,11],[52,10],[51,9]]
 mon 72 x=50 y=11 mux=56 muy=7 movement=0 mtrack=[[51,12],[50,13],[50,14],[50,15]]
 mon 70 y=19 mux=56 muy=7 mtrack=[[62,18],[63,17],[63,16],[64,17]]
 mon 69 movement=12
-hero y=8 hp=8911 moves=8 ux0=56 track={"cnt":7,"pnt":7,"sq":[[62,5],[60,4],[59,6],[59,5],[59,6],[57,6],[56,7]]}
+hero y=8 hp=8911 moves=8 ux0=56 track={"cnt":7,"pnt":7,"sq":[[62,5],[60,4],[59,6],[59,5],[59,6],[57,6],[56,7]]} hero_seq=65
 cmd key m
 cmd key k
 msg Wait!  There's something there you can't see!
@@ -6650,7 +6651,7 @@ mon 74 x=57 y=9 muy=9 mtrack=[[0,0],[0,0],[0,0],[0,0]] meverseen=1
 mon 72 movement=12
 mon 70 y=18 muy=8 movement=0 mtrack=[[62,19],[62,18],[63,17],[63,16]]
 mon 69 y=8 mux=56 muy=8 movement=0 mtrack=[[67,9],[68,9],[69,9],[70,9]]
-hero y=9 hp=8912 moves=9 uy0=8 track={"cnt":8,"pnt":8,"sq":[[62,5],[60,4],[59,6],[59,5],[59,6],[57,6],[56,7],[56,8]]}
+hero y=9 hp=8912 moves=9 uy0=8 track={"cnt":8,"pnt":8,"sq":[[62,5],[60,4],[59,6],[59,5],[59,6],[57,6],[56,7],[56,8]]} hero_seq=73
 cmd key m
 cmd key l
 msg You move right into the giant eel.
@@ -7545,7 +7546,7 @@ mon 77 x=68 y=9 muy=9 movement=0 mtrack=[[67,10],[66,9],[65,10],[66,10]]
 mon 75 x=37 y=6 muy=9 mtrack=[[36,7],[36,8],[0,0],[0,0]]
 mon 72 x=51 y=12 muy=9 movement=0 mtrack=[[50,11],[51,12],[50,13],[50,14]]
 mon 70 movement=12
-hero y=10 hp=8891 moves=10 uy0=9 track={"cnt":9,"pnt":9,"sq":[[62,5],[60,4],[59,6],[59,5],[59,6],[57,6],[56,7],[56,8],[56,9]]} pack=[{"o_id":64,"otyp":213,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"dknown":1,"age":1,"invlet":97},{"o_id":65,"otyp":189,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"cursed":1,"known":1,"age":1,"invlet":98},{"o_id":67,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"cursed":1,"age":1,"invlet":99}]
+hero y=10 hp=8891 moves=10 uy0=9 track={"cnt":9,"pnt":9,"sq":[[62,5],[60,4],[59,6],[59,5],[59,6],[57,6],[56,7],[56,8],[56,9]]} hero_seq=81 pack=[{"o_id":64,"otyp":213,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"dknown":1,"age":1,"invlet":97},{"o_id":65,"otyp":189,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"cursed":1,"known":1,"age":1,"invlet":98},{"o_id":67,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"cursed":1,"age":1,"invlet":99}]
 cmd key m
 cmd key h
 rng rn2(2)=0 @maybe_adjust_hero_bubble mkmaze.c:1937
@@ -8385,7 +8386,7 @@ mon 74 y=10 mux=55 muy=10 movement=0 mtrack=[[57,9],[0,0],[0,0],[0,0]]
 mon 72 movement=12
 mon 70 x=61 y=17 mux=55 muy=10 mtrack=[[62,18],[62,19],[62,18],[63,17]]
 mon 69 x=68 y=7 mux=54 muy=10 movement=12 mtrack=[[0,0],[0,0],[0,0],[0,0]]
-hero x=54 hp=8882 moves=11 uy0=10 track={"cnt":10,"pnt":10,"sq":[[62,5],[60,4],[59,6],[59,5],[59,6],[57,6],[56,7],[56,8],[56,9],[55,10]]}
+hero x=54 hp=8882 moves=11 uy0=10 track={"cnt":10,"pnt":10,"sq":[[62,5],[60,4],[59,6],[59,5],[59,6],[57,6],[56,7],[56,8],[56,9],[55,10]]} hero_seq=89
 cmd key m
 cmd key j
 msg You move right into the electric eel.
@@ -9191,7 +9192,7 @@ mon 74 movement=12
 mon 72 x=52 mux=54 muy=10 mtrack=[[51,12],[50,11],[51,12],[50,13]]
 mon 70 y=18 mux=54 movement=0 mtrack=[[61,17],[62,18],[62,19],[62,18]]
 mon 69 y=6 movement=0 mtrack=[[68,7],[0,0],[0,0],[0,0]]
-hero y=9 hp=8844 uhave=0 moves=12 ustuck=127 ux0=54 track={"cnt":11,"pnt":11,"sq":[[62,5],[60,4],[59,6],[59,5],[59,6],[57,6],[56,7],[56,8],[56,9],[55,10],[54,10]]} pack=[{"o_id":65,"otyp":189,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"cursed":1,"known":1,"age":1,"invlet":98},{"o_id":67,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"cursed":1,"age":1,"invlet":99}]
+hero y=9 hp=8844 uhave=0 moves=12 ustuck=127 ux0=54 track={"cnt":11,"pnt":11,"sq":[[62,5],[60,4],[59,6],[59,5],[59,6],[57,6],[56,7],[56,8],[56,9],[55,10],[54,10]]} hero_seq=97 pack=[{"o_id":65,"otyp":189,"quan":1,"spe":0,"corpsenm":-1,"owt":3,"cursed":1,"known":1,"age":1,"invlet":98},{"o_id":67,"otyp":34,"quan":1,"spe":0,"corpsenm":-1,"owt":10,"cursed":1,"age":1,"invlet":99}]
 cmd key m
 cmd key k
 rng rn2(2)=0 @maybe_adjust_hero_bubble mkmaze.c:1937
@@ -9890,7 +9891,7 @@ mon 74 x=56 y=9 mux=54 muy=8 mtrack=[[57,10],[57,9],[0,0],[0,0]]
 mon 72 x=53 y=11 muy=8 mtrack=[[52,12],[51,12],[50,11],[51,12]]
 mon 70 movement=12
 mon 69 movement=12
-hero x=53 y=7 moves=13 ustuck=0 uy0=9 track={"cnt":12,"pnt":12,"sq":[[62,5],[60,4],[59,6],[59,5],[59,6],[57,6],[56,7],[56,8],[56,9],[55,10],[54,10],[54,8]]}
+hero x=53 y=7 moves=13 ustuck=0 uy0=9 track={"cnt":12,"pnt":12,"sq":[[62,5],[60,4],[59,6],[59,5],[59,6],[57,6],[56,7],[56,8],[56,9],[55,10],[54,10],[54,8]]} hero_seq=105
 cmd key m
 cmd key l
 rng rn2(2)=0 @maybe_adjust_hero_bubble mkmaze.c:1937
@@ -10646,7 +10647,7 @@ mon 74 x=55 y=10 muy=7 mtrack=[[56,9],[57,10],[57,9],[0,0]]
 mon 72 y=10 muy=7 mtrack=[[53,11],[52,12],[51,12],[50,11]]
 mon 70 y=17 muy=7 mtrack=[[61,18],[61,17],[62,18],[62,19]]
 mon 69 x=69 muy=7 mtrack=[[68,6],[68,7],[0,0],[0,0]]
-hero x=55 hp=8845 moves=14 ux0=53 uy0=7 track={"cnt":13,"pnt":13,"sq":[[62,5],[60,4],[59,6],[59,5],[59,6],[57,6],[56,7],[56,8],[56,9],[55,10],[54,10],[54,8],[54,7]]}
+hero x=55 hp=8845 moves=14 ux0=53 uy0=7 track={"cnt":13,"pnt":13,"sq":[[62,5],[60,4],[59,6],[59,5],[59,6],[57,6],[56,7],[56,8],[56,9],[55,10],[54,10],[54,8],[54,7]]} hero_seq=113
 cmd key m
 cmd key h
 rng rn2(2)=1 @maybe_adjust_hero_bubble mkmaze.c:1937
@@ -11536,7 +11537,7 @@ mon 74 x=54 mtrack=[[55,10],[56,9],[57,10],[57,9]]
 mon 72 x=54 y=11 mtrack=[[53,10],[53,11],[52,12],[51,12]]
 mon 70 x=60 y=16 mtrack=[[61,17],[61,18],[61,17],[62,18]]
 mon 69 x=68 movement=0 mtrack=[[69,6],[68,6],[68,7],[0,0]]
-hero y=8 moves=15 ux0=55 track={"cnt":14,"pnt":14,"sq":[[62,5],[60,4],[59,6],[59,5],[59,6],[57,6],[56,7],[56,8],[56,9],[55,10],[54,10],[54,8],[54,7],[54,7]]}
+hero y=8 moves=15 ux0=55 track={"cnt":14,"pnt":14,"sq":[[62,5],[60,4],[59,6],[59,5],[59,6],[57,6],[56,7],[56,8],[56,9],[55,10],[54,10],[54,8],[54,7],[54,7]]} hero_seq=121
 cmd key m
 cmd key j
 rng rn2(2)=0 @maybe_adjust_hero_bubble mkmaze.c:1937
@@ -12459,7 +12460,7 @@ mon 74 x=55 y=11 muy=10 mtrack=[[0,0],[0,0],[0,0],[0,0]]
 mon 72 x=55 y=10 mux=55 muy=9 mtrack=[[54,11],[53,10],[53,11],[52,12]] meverseen=1
 mon 70 y=15 mux=55 muy=9 mtrack=[[60,16],[61,17],[61,18],[61,17]]
 mon 69 movement=12
-hero x=54 y=10 hp=8829 moves=16 uy0=8 track={"cnt":15,"pnt":15,"sq":[[62,5],[60,4],[59,6],[59,5],[59,6],[57,6],[56,7],[56,8],[56,9],[55,10],[54,10],[54,8],[54,7],[54,7],[55,9]]}
+hero x=54 y=10 hp=8829 moves=16 uy0=8 track={"cnt":15,"pnt":15,"sq":[[62,5],[60,4],[59,6],[59,5],[59,6],[57,6],[56,7],[56,8],[56,9],[55,10],[54,10],[54,8],[54,7],[54,7],[55,9]]} hero_seq=129
 cmd key m
 cmd key k
 rng rn2(2)=0 @maybe_adjust_hero_bubble mkmaze.c:1937
@@ -13352,4 +13353,4 @@ mon 74 muy=9
 mon 72 x=57 mux=54 mtrack=[[0,0],[0,0],[0,0],[0,0]]
 mon 70 x=59 mux=54 mtrack=[[60,15],[60,16],[61,17],[61,18]]
 mon 69 y=5 muy=9 movement=0 mtrack=[[68,6],[69,6],[68,6],[68,7]]
-hero x=55 y=9 hp=8742 hpmax=8916 moves=17 ux0=54 uy0=10 track={"cnt":16,"pnt":16,"sq":[[62,5],[60,4],[59,6],[59,5],[59,6],[57,6],[56,7],[56,8],[56,9],[55,10],[54,10],[54,8],[54,7],[54,7],[55,9],[54,9]]}
+hero x=55 y=9 hp=8742 hpmax=8916 moves=17 ux0=54 uy0=10 track={"cnt":16,"pnt":16,"sq":[[62,5],[60,4],[59,6],[59,5],[59,6],[57,6],[56,7],[56,8],[56,9],[55,10],[54,10],[54,8],[54,7],[54,7],[55,9],[54,9]]} hero_seq=137

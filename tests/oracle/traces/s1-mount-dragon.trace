@@ -24,6 +24,7 @@
 # debug_flags: mongen=on hunger=off
 # seed: 1713959132
 # now: 1797163200
+# script-hash: 0d559387ba74a46d
 # end-St: 16
 # end-Dx: 8
 # end-Co: 11
@@ -70,8 +71,8 @@ level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
 level floor
 level regions n=0 list=[]
 level timers n=0 list=[]
-mon 89 mnum=146 species=146 cham=-1 x=11 y=5 mux=0 muy=0 mhp=92 mhpmax=92 m_lev=14 movement=0 mtame=5 mpeaceful=1 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 misc_worn_check=1048576 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":17,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0} minvent=[{"o_id":92,"otyp":235,"quan":1,"spe":0,"corpsenm":89,"owt":200,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1048576}]
-hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=14 str=16 luck=0 uluck=0 moreluck=0 align=1 alignrecord=10 alignabuse=0 uhave=0 moves=1 ident=94 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=335 umonster=335 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=335 race=260 gold=0 ux0=24 uy0=16 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=8 wis=15 dex=8 con=11 cha=17 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[45,0,0,67108864]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,1,2,0],[2,1,2,0],[3,1,3,0],[4,1,2,0],[5,1,3,0],[6,1,3,0],[7,2,4,20],[8,1,3,0],[9,1,3,0],[10,1,2,0],[11,1,3,0],[12,1,3,0],[13,1,2,0],[14,1,2,0],[16,1,3,0],[17,1,3,0],[18,1,2,0],[19,2,4,20],[20,1,2,0],[22,1,3,0],[28,1,3,0],[29,1,3,0],[32,1,3,0],[35,1,4,0],[36,1,3,0],[37,2,4,20]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[16,8,15,8,11,17] uhpinc=[16,0,0,0,0,0,0,0,0,0,0,0,0,0] ueninc=[6,0,0,0,0,0,0,0,0,0,0,0,0,0] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=51 umconf=0 pack=[]
+mon 89 mnum=146 species=146 cham=-1 x=11 y=5 mux=0 muy=0 mhp=92 mhpmax=92 m_lev=14 movement=0 mtame=5 mpeaceful=1 malign=5 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 misc_worn_check=1048576 mcorpsenm=-1 edog={"droptime":0,"dropdist":10000,"apport":17,"whistletime":0,"hungrytime":1001,"ogoal":[-1,-1],"abuse":0,"revivals":0,"mhpmax_penalty":0,"killed_by_u":0} minvent=[{"o_id":92,"otyp":235,"quan":1,"spe":0,"corpsenm":89,"owt":200,"known":1,"dknown":1,"bknown":1,"rknown":1,"age":1,"owornmask":1048576,"leashmon":89}]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=14 str=16 luck=0 uluck=0 moreluck=0 align=1 alignrecord=10 alignabuse=0 uhave=0 moves=1 ident=94 umovement=12 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=335 umonster=335 ac=10 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=335 race=260 gold=0 ux0=24 uy0=16 uz0=0,1 uinwater=0 ulycn=-1 mfemale=0 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=8 wis=15 dex=8 con=11 cha=17 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[45,0,0,67108864]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,1,2,0],[2,1,2,0],[3,1,3,0],[4,1,2,0],[5,1,3,0],[6,1,3,0],[7,2,4,20],[8,1,3,0],[9,1,3,0],[10,1,2,0],[11,1,3,0],[12,1,3,0],[13,1,2,0],[14,1,2,0],[16,1,3,0],[17,1,3,0],[18,1,2,0],[19,2,4,20],[20,1,2,0],[22,1,3,0],[28,1,3,0],[29,1,3,0],[32,1,3,0],[35,1,4,0],[36,1,3,0],[37,2,4,20]] weaponslots=0 skillsadvanced=0 mh=0 mhmax=0 mtimedone=0 ulevelmax=1 macurr=[0,0,0,0,0,0] mamax=[0,0,0,0,0,0] amax=[16,8,15,8,11,17] uhpinc=[16,0,0,0,0,0,0,0,0,0,0,0,0,0] ueninc=[6,0,0,0,0,0,0,0,0,0,0,0,0,0] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=51 umconf=0 unweapon=0 ucreamed=0 ugallop=0 hitmon=0 snickersnee_turn=0 hero_seq=8 stethoscope_seq=0 bcrestriction=0 trapinfo={"tobj":0,"tx":0,"ty":0,"time_needed":0,"force_bungle":0} leader_m_id=0 leader_is_dead=0 got_thanks=0 qcompleted=0 pack=[]
 vitals 146 born=1 died=0 flags=0
 cmd key #
 cmd ext ride
@@ -82,4 +83,4 @@ msg You mount the saddled red dragon.
 rng rn2(12)=9 @mcalcmove mon.c:1164
 rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(64)=63 @moveloop_core allmain.c:360
-hero x=11 moves=2 usteed=89 ux0=10 uy0=5 track={"cnt":1,"pnt":1,"sq":[[11,5]]}
+hero x=11 moves=2 usteed=89 ux0=10 uy0=5 track={"cnt":1,"pnt":1,"sq":[[11,5]]} hero_seq=17

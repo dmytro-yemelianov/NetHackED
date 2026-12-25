@@ -1207,7 +1207,24 @@ fn the_fields_of_forms_steeds_and_tools_are_applied_and_compared() {
         "\"time_needed\":6,\"force_bungle\":1} pack=[{\"o_id\":50,\"otyp\":236,",
         "\"quan\":1,\"owt\":12,\"corpsenm\":49,\"leashmon\":49,\"invlet\":97}]"
     );
-    let t = oracle::parse(&stored.replacen(" pack=[]", forms, 1)).expect("a trace");
+    // the recorded hero lines have these fields themselves: take them out
+    let ours_to_set = |t: &str| {
+        forms.split(' ').any(|f| {
+            f.split_once('=')
+                .is_some_and(|(n, _)| n != "pack" && t.starts_with(&format!("{n}=")))
+        })
+    };
+    let stripped: Vec<String> = stored
+        .lines()
+        .map(|line| {
+            let kept = line
+                .split(' ')
+                .filter(|t| !line.starts_with("hero ") || !ours_to_set(t));
+            kept.collect::<Vec<_>>().join(" ")
+        })
+        .collect();
+    let text = stripped.join("\n").replacen(" pack=[]", forms, 1);
+    let t = oracle::parse(&text).expect("a trace");
     let hero = t.events.iter().find_map(|e| match e {
         TraceEvent::State { tag, text } if tag == "hero" => Some(StateLine::parse(tag, text)),
         _ => None,

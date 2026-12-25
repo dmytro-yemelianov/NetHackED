@@ -1,15 +1,15 @@
-; h1-drain-str: the attacks of a giant mimic
+; h1-nurse-claw: a nurse's claw is plain damage in the hero's hands (AD_HEAL)
 @turns
 @magic
 @forms
-@want @damageum uhitm\.c:4842\b
+@want You hit the hill giant\.\nrng d\(2,6\)=\d+ @damageum uhitm
 @retry 6
 yn-default n
 setup
 identify
 monset hill_giant hp 400
 monset hill_giant hpmax 400
-set form giant_mimic
+set form nurse
 set mh 600
 set mtimedone 900
 probe

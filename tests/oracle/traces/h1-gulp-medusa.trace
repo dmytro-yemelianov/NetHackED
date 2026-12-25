@@ -4,11 +4,11 @@
 # gender: female
 # align: neutral
 # St: 18/100
-# Dx: 13
-# Co: 18
-# In: 8
-# Wi: 11
-# Ch: 7
+# Dx: 17
+# Co: 15
+# In: 9
+# Wi: 8
+# Ch: 9
 # hp: 900
 # hpmax: 900
 # pw: 500
@@ -22,19 +22,20 @@
 # encumbrance: Unencumbered
 # setup: h1-gulp-medusa.lua
 # debug_flags: mongen=on hunger=off
-# seed: 190781649
+# seed: 190781648
 # now: 1797163200
+# script-hash: 9ff00e7fc5d3eaa2
 # end-St: 18/100
-# end-Dx: 13
-# end-Co: 18
-# end-In: 8
-# end-Wi: 11
-# end-Ch: 7
-# end-hp: 146
-# end-hpmax: 906
-# end-pw: 503
-# end-pwmax: 503
-# end-xl: 2
+# end-Dx: 17
+# end-Co: 15
+# end-In: 9
+# end-Wi: 8
+# end-Ch: 9
+# end-hp: 120
+# end-hpmax: 900
+# end-pw: 500
+# end-pwmax: 500
+# end-xl: 1
 # end-exp: 0
 # end-dlvl: 1
 # end-nutrition: 900
@@ -42,7 +43,7 @@
 # end-luck: 0
 # end-encumbrance: Unencumbered
 level begin dnum=0 dlevel=1 depth=1 ledger=1 cols=80 rows=21 nroom=0 flags={"noteleport":0,"hardfloor":0,"nommap":0,"shortsighted":0,"has_temple":0,"has_shop":0,"has_vault":0,"has_zoo":0,"has_court":0,"has_morgue":0,"has_beehive":0,"has_barracks":0,"has_swamp":0,"has_town":0,"sokoban_rules":0,"is_maze_lev":0,"is_cavernous_lev":0,"arboreal":0,"rndmongen":0,"deathdrops":1,"graveyard":0,"noautosearch":0,"fumaroles":0,"stormy":0,"temperature":0,"nfountains":0,"nsinks":0,"debug_mongen":0} special={"rogue":0,"water":0,"air":0,"fire":0,"earth":0,"astral":0,"stronghold":0,"knox":0,"medusa":0,"oracle":0,"valley":0,"sanctum":0,"wiz1":0,"bigroom":0,"juiblex":0,"mineend":0,"sokoban":0,"endgame":0,"hell":0,"quest":0,"mines":0,"wtower":0,"vtower":0,"invocation":0}
-level looks 97:99 99:100 100:97 146:148 147:149 148:147 149:146 159:161 160:159 161:160 166:168 167:169 168:166 169:172 170:171 171:167 172:170 173:174 174:177 175:191 176:189 177:194 178:198 179:196 180:190 181:176 182:199 183:200 184:192 186:188 187:197 188:193 189:175 190:183 191:178 192:181 193:184 194:195 195:173 196:182 197:187 198:186 199:180 200:179 201:202 202:211 203:206 204:201 205:204 206:209 207:208 208:207 209:205 211:203 297:308 298:301 300:306 301:297 302:310 303:318 304:305 305:314 306:311 308:315 310:304 311:302 312:298 313:312 314:320 315:313 316:319 317:300 318:317 319:303 320:321 321:316 323:355 324:357 325:336 326:358 327:339 328:341 329:361 330:337 331:333 332:356 333:346 334:348 335:353 336:342 337:338 338:349 339:363 340:327 341:343 342:326 343:335 344:323 345:351 346:330 347:329 348:328 349:359 350:360 351:331 353:362 354:334 355:325 356:347 357:345 358:340 359:324 360:350 361:332 362:344 363:354 366:406 367:399 368:384 369:382 370:385 371:390 372:405 373:400 374:383 375:373 376:380 377:381 378:372 380:398 381:377 382:370 383:366 384:367 385:387 386:374 387:369 388:375 389:378 390:394 392:393 393:388 394:402 395:389 396:397 397:386 398:376 399:371 400:392 401:368 402:404 404:395 405:401 406:396 411:412 412:432 413:436 414:435 416:421 417:413 418:416 419:434 420:424 421:427 422:420 423:429 424:437 426:433 427:423 429:414 430:419 431:411 432:417 433:426 434:418 435:422 436:430 437:431 448:443
+level looks 97:99 98:97 99:100 100:98 148:149 149:148 159:160 160:161 161:159 166:172 167:169 168:167 169:170 170:166 171:168 172:171 173:181 175:189 176:199 177:197 178:173 179:200 180:193 181:198 182:186 183:187 184:190 185:184 186:180 187:196 188:192 189:177 190:179 191:175 192:191 193:195 194:188 195:182 196:176 197:194 198:185 199:183 200:178 201:202 202:203 203:210 204:208 205:206 206:204 207:201 208:205 209:207 210:209 297:305 298:318 299:309 300:317 301:321 302:312 303:311 304:310 305:300 306:298 307:316 308:297 309:302 310:313 311:306 312:303 313:314 314:299 315:304 316:319 317:320 318:308 319:315 320:301 321:307 323:360 324:351 325:340 326:323 327:324 328:344 329:358 330:339 331:352 332:334 334:330 335:354 336:329 337:361 338:327 339:343 340:350 341:363 342:325 343:338 344:348 345:346 346:347 347:345 348:332 349:335 350:337 351:356 352:328 353:342 354:362 356:326 357:341 358:349 359:331 360:353 361:359 362:336 363:357 366:383 367:389 368:399 369:373 370:387 371:406 372:382 373:368 374:370 375:378 376:395 378:384 379:401 380:396 381:366 382:380 383:398 384:386 385:375 386:405 387:390 388:376 389:392 390:374 391:369 392:400 394:402 395:385 396:388 397:391 398:404 399:371 400:372 401:367 402:403 403:381 404:397 405:394 406:379 411:431 412:414 413:430 414:413 415:418 416:412 417:427 418:433 419:417 420:437 421:434 422:428 423:415 424:425 425:416 426:429 427:435 428:422 429:426 430:421 431:423 432:411 433:436 434:420 435:419 436:424 437:432 446:443 457:445 479:480 480:479
 level row 0 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
 level row 1 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
 level row 2 typ=20202P{77}20 flags=0O0800{77}08 bits=000006{77}00 seenv=00000G{8}0W10{68}00 roomno=00{80}
@@ -70,35 +71,30 @@ level stair 70,18 up=1 ladder=0 to=7,5 traversed=0
 level floor
 level regions n=0 list=[]
 level timers n=0 list=[]
-mon 30 mnum=284 species=284 cham=-1 x=11 y=5 mux=0 muy=0 mhp=5 mhpmax=5 m_lev=19 movement=0 mtame=0 mpeaceful=0 malign=15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mstrategy=2684354560 misc_worn_check=65536 minvent=[{"o_id":31,"otyp":202,"quan":1,"spe":0,"corpsenm":-1,"owt":20,"blessed":1,"known":1,"dknown":1,"age":1,"owornmask":65536}]
-hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=118 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=33 umovement=9 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=115 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=63 uy0=15 uz0=0,1 uinwater=0 ulycn=-1 mfemale=1 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=8 wis=11 dex=13 con=18 cha=7 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,83886080],[32,0,0,33554432]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=600 mhmax=600 mtimedone=900 ulevelmax=1 macurr=[18,8,11,13,18,7] mamax=[18,8,11,13,18,7] amax=[118,8,11,13,18,7] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=51 umconf=0 pack=[]
+mon 44 mnum=284 species=284 cham=-1 x=11 y=5 mux=0 muy=0 mhp=400 mhpmax=400 m_lev=19 movement=0 mtame=0 mpeaceful=0 malign=15 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1 mstrategy=2684354560
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=118 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=45 umovement=9 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=115 umonster=342 ac=6 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=58 uy0=6 uz0=0,1 uinwater=0 ulycn=-1 mfemale=1 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=9 wis=8 dex=17 con=15 cha=9 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,83886080],[32,0,0,33554432]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=600 mhmax=600 mtimedone=900 ulevelmax=1 macurr=[17,9,8,17,15,9] mamax=[17,9,8,17,15,9] amax=[118,9,8,17,15,9] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=51 umconf=0 unweapon=0 ucreamed=0 ugallop=0 hitmon=0 snickersnee_turn=0 hero_seq=8 stethoscope_seq=0 bcrestriction=0 trapinfo={"tobj":0,"tx":0,"ty":0,"time_needed":0,"force_bungle":0} leader_m_id=0 leader_is_dead=0 got_thanks=0 qcompleted=0 pack=[]
 vitals 115 born=0 died=0 flags=8
 vitals 284 born=1 died=0 flags=1
 cmd key l
-rng rnd(20)=4 @hmonas uhitm.c:5571
+rng rnd(20)=12 @hmonas uhitm.c:5571
 msg You bite Medusa.
-rng d(2,8)=12 @damageum uhitm.c:4842
-msg You kill Medusa!
-msg But wait...
-msg Medusa's medallion begins to glow!
-rng rn2(19)=3 @exercise attrib.c:509
-msg Medusa looks much better!
-msg The medallion crumbles to dust!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=1 @hmonas uhitm.c:5773
-rng d(1,10)=6 @gulpum uhitm.c:4962
+rng d(2,8)=7 @damageum uhitm.c:4842
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=16 @hmonas uhitm.c:5773
+rng d(1,10)=3 @gulpum uhitm.c:4962
 msg You englut Medusa.
 msg You turn to stone...
 ask Die?
 cmd yn n
 msg OK, so you don't die.
-rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(3)=1 @passive uhitm.c:6019
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rn2(12)=3 @mcalcmove mon.c:1164
-rng rn2(70)=41 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(79)=54 @moveloop_core allmain.c:360
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(12)=5 @mcalcmove mon.c:1164
+rng rn2(70)=60 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(91)=79 @moveloop_core allmain.c:360
 msg You survived that attempt on your life.
 msg You are a purple worm.
 msg You meet Medusa's gaze.
@@ -106,134 +102,281 @@ msg You turn to stone...
 ask Die?
 cmd yn n
 msg OK, so you don't die.
-rng rn2(5)=4 @distfleeck monmove.c:538
-rng rn2(25)=15 @m_lined_up mthrowu.c:1385
-rng rnd(20)=9 @mattacku mhitu.c:916
-rng d(2,4)=5 @hitmu mhitu.c:1191
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(25)=18 @m_lined_up mthrowu.c:1385
+rng rnd(20)=5 @mattacku mhitu.c:916
+rng d(2,4)=2 @hitmu mhitu.c:1191
 msg Medusa hits!
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rn2(3)=1 @passiveum mhitu.c:2527
-rng rnd(21)=14 @mattacku mhitu.c:810
-rng d(1,8)=6 @hitmu mhitu.c:1191
-msg Medusa hits!
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
-rng rn2(3)=1 @passiveum mhitu.c:2527
-rng rnd(23)=21 @mattacku mhitu.c:810
-rng d(1,6)=1 @hitmu mhitu.c:1191
-rng rn2(10)=4 @mhitm_mgc_atk_negated uhitm.c:87
-msg Medusa bites!
-rng rn2(8)=4 @mhitm_ad_drst uhitm.c:3154
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
-rng rn2(3)=1 @passiveum mhitu.c:2527
-rng rn2(12)=4 @mcalcmove mon.c:1164
-rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(79)=43 @moveloop_core allmain.c:360
-msg You survived that attempt on your life.
-msg You are a purple worm.
-mon 30 mux=10 muy=5 mhp=20 mhpmax=20 movement=12 mstrategy=2147483648 weapon_check=1 misc_worn_check=0 minvent=[]
-hero hp=140 moves=3 umovement=15 ux0=10 uy0=5 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]} mh=128 mtimedone=898
-cmd key l
-rng rnd(20)=1 @hmonas uhitm.c:5571
-msg You bite Medusa.
-rng d(2,8)=8 @damageum uhitm.c:4842
-rng rn2(3)=2 @passive uhitm.c:6019
 rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
-rng rnd(21)=15 @hmonas uhitm.c:5773
-rng d(1,10)=4 @gulpum uhitm.c:4962
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rnd(21)=9 @mattacku mhitu.c:810
+rng d(1,8)=3 @hitmu mhitu.c:1191
+msg Medusa hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rnd(23)=10 @mattacku mhitu.c:810
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg Medusa bites!
+rng rn2(8)=6 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=26 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(91)=8 @moveloop_core allmain.c:360
+msg You survived that attempt on your life.
+msg You are a purple worm.
+rng rn2(31)=25 @moveloop_core allmain.c:415
+mon 44 mux=10 muy=5 mhp=393 movement=12 mstrategy=2147483648 weapon_check=1
+hero hp=120 moves=3 umovement=15 ux0=10 uy0=5 track={"cnt":2,"pnt":2,"sq":[[10,5],[10,5]]} mh=112 mtimedone=898 hero_seq=25
+cmd key l
+rng rnd(20)=12 @hmonas uhitm.c:5571
+msg You bite Medusa.
+rng d(2,8)=13 @damageum uhitm.c:4842
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=4 @hmonas uhitm.c:5773
+rng d(1,10)=5 @gulpum uhitm.c:4962
 msg You englut Medusa.
 msg You turn to stone...
 ask Die?
 cmd yn n
 msg OK, so you don't die.
-rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+msg You meet Medusa's gaze.
+msg You turn to stone...
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(5)=3 @distfleeck monmove.c:538
+rng rn2(25)=19 @m_lined_up mthrowu.c:1385
+rng rnd(20)=16 @mattacku mhitu.c:916
+rng d(2,4)=5 @hitmu mhitu.c:1191
+msg Medusa hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rnd(21)=16 @mattacku mhitu.c:810
+rng d(1,8)=2 @hitmu mhitu.c:1191
+msg Medusa hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rnd(23)=20 @mattacku mhitu.c:810
+rng d(1,6)=3 @hitmu mhitu.c:1191
+rng rn2(10)=8 @mhitm_mgc_atk_negated uhitm.c:87
+msg Medusa bites!
+rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rn2(12)=1 @mcalcmove mon.c:1164
+rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(91)=43 @moveloop_core allmain.c:360
+msg You survived that attempt on your life.
+msg You are a purple worm.
+mon 44 mhp=380
+hero moves=4 umovement=12 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]} mh=110 mtimedone=897 hero_seq=33
+cmd key l
+rng rnd(20)=14 @hmonas uhitm.c:5571
+msg You bite Medusa.
+rng d(2,8)=10 @damageum uhitm.c:4842
+rng rn2(3)=1 @passive uhitm.c:6019
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=21 @hmonas uhitm.c:5773
+rng d(1,10)=9 @gulpum uhitm.c:4962
+msg You englut Medusa.
+msg You turn to stone...
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+msg You meet Medusa's gaze.
+msg You turn to stone...
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(25)=1 @m_lined_up mthrowu.c:1385
+rng rnd(20)=17 @mattacku mhitu.c:916
+rng d(2,4)=6 @hitmu mhitu.c:1191
+msg Medusa hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rnd(21)=9 @mattacku mhitu.c:810
+rng d(1,8)=5 @hitmu mhitu.c:1191
+msg Medusa hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rnd(23)=9 @mattacku mhitu.c:810
+rng d(1,6)=5 @hitmu mhitu.c:1191
+rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+msg Medusa bites!
+rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rn2(12)=0 @mcalcmove mon.c:1164
+rng rn2(70)=67 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(91)=12 @moveloop_core allmain.c:360
+msg You survived that attempt on your life.
+msg You are a purple worm.
+msg You meet Medusa's gaze.
+msg You turn to stone...
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(25)=0 @m_lined_up mthrowu.c:1385
+rng rnd(20)=16 @mattacku mhitu.c:916
+rng d(2,4)=3 @hitmu mhitu.c:1191
+msg Medusa hits!
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=1 @passiveum mhitu.c:2527
+rng rnd(21)=17 @mattacku mhitu.c:810
+rng d(1,8)=1 @hitmu mhitu.c:1191
+msg Medusa hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rnd(23)=10 @mattacku mhitu.c:810
+rng d(1,6)=2 @hitmu mhitu.c:1191
+rng rn2(10)=1 @mhitm_mgc_atk_negated uhitm.c:87
+msg Medusa bites!
+rng rn2(8)=7 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(91)=17 @moveloop_core allmain.c:360
+msg You survived that attempt on your life.
+msg You are a purple worm.
+mon 44 mhp=370
+hero moves=6 umovement=18 track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=114 mtimedone=895 hero_seq=49
+cmd key l
+rng rnd(20)=12 @hmonas uhitm.c:5571
+msg You bite Medusa.
+rng d(2,8)=12 @damageum uhitm.c:4842
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=1 @hmonas uhitm.c:5773
+rng d(1,10)=8 @gulpum uhitm.c:4962
+msg You englut Medusa.
+msg You turn to stone...
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
 msg You meet Medusa's gaze.
 msg You turn to stone...
 ask Die?
 cmd yn n
 msg OK, so you don't die.
 rng rn2(5)=1 @distfleeck monmove.c:538
-rng rn2(25)=10 @m_lined_up mthrowu.c:1385
-rng rnd(20)=13 @mattacku mhitu.c:916
-rng d(2,4)=6 @hitmu mhitu.c:1191
+rng rn2(25)=2 @m_lined_up mthrowu.c:1385
+rng rnd(20)=18 @mattacku mhitu.c:916
+rng d(2,4)=4 @hitmu mhitu.c:1191
+msg Medusa hits!
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rnd(21)=7 @mattacku mhitu.c:810
+rng d(1,8)=6 @hitmu mhitu.c:1191
+msg Medusa hits!
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=0 @passiveum mhitu.c:2527
+rng rnd(23)=16 @mattacku mhitu.c:810
+rng d(1,6)=6 @hitmu mhitu.c:1191
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
+msg Medusa bites!
+rng rn2(8)=1 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rn2(12)=10 @mcalcmove mon.c:1164
+rng rn2(70)=9 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(91)=86 @moveloop_core allmain.c:360
+msg You survived that attempt on your life.
+msg You are a purple worm.
+mon 44 mhp=358
+hero moves=7 umovement=15 track={"cnt":6,"pnt":6,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=104 mtimedone=894 hero_seq=57
+cmd key l
+rng rnd(20)=16 @hmonas uhitm.c:5571
+msg You bite Medusa.
+rng d(2,8)=8 @damageum uhitm.c:4842
+rng rn2(3)=2 @passive uhitm.c:6019
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=4 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=19 @hmonas uhitm.c:5773
+rng d(1,10)=1 @gulpum uhitm.c:4962
+msg You englut Medusa.
+msg You turn to stone...
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(3)=0 @passive uhitm.c:6019
+rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+msg You meet Medusa's gaze.
+msg You turn to stone...
+ask Die?
+cmd yn n
+msg OK, so you don't die.
+rng rn2(5)=2 @distfleeck monmove.c:538
+rng rn2(25)=24 @m_lined_up mthrowu.c:1385
+rng rnd(20)=1 @mattacku mhitu.c:916
+rng d(2,4)=3 @hitmu mhitu.c:1191
 msg Medusa hits!
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
 rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
 rng rn2(3)=1 @passiveum mhitu.c:2527
-rng rnd(21)=4 @mattacku mhitu.c:810
-rng d(1,8)=3 @hitmu mhitu.c:1191
+rng rnd(21)=3 @mattacku mhitu.c:810
+rng d(1,8)=5 @hitmu mhitu.c:1191
 msg Medusa hits!
-rng rn2(3)=0 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rn2(3)=1 @passiveum mhitu.c:2527
-rng rnd(23)=16 @mattacku mhitu.c:810
-rng d(1,6)=5 @hitmu mhitu.c:1191
-rng rn2(10)=9 @mhitm_mgc_atk_negated uhitm.c:87
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=0 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rnd(23)=17 @mattacku mhitu.c:810
+rng d(1,6)=6 @hitmu mhitu.c:1191
+rng rn2(10)=3 @mhitm_mgc_atk_negated uhitm.c:87
 msg Medusa bites!
-rng rn2(8)=6 @mhitm_ad_drst uhitm.c:3154
-rng rn2(3)=1 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=2 @mhitm_knockback uhitm.c:5269
-rng rn2(3)=0 @passiveum mhitu.c:2527
-rng rn2(12)=10 @mcalcmove mon.c:1164
-rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(79)=18 @moveloop_core allmain.c:360
+rng rn2(8)=2 @mhitm_ad_drst uhitm.c:3154
+rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
+rng rn2(6)=1 @mhitm_knockback uhitm.c:5269
+rng rn2(3)=2 @passiveum mhitu.c:2527
+rng rn2(12)=7 @mcalcmove mon.c:1164
+rng rn2(70)=48 @maybe_generate_rnd_mon allmain.c:166
+rng rn2(91)=36 @moveloop_core allmain.c:360
 msg You survived that attempt on your life.
 msg You are a purple worm.
-mon 30 mhp=12
-hero moves=4 umovement=12 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]} mh=126 mtimedone=897
+mon 44 mhp=350
+hero moves=8 umovement=12 track={"cnt":7,"pnt":7,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=106 mtimedone=893 hero_seq=65
 cmd key l
-rng rnd(20)=14 @hmonas uhitm.c:5571
+rng rnd(20)=18 @hmonas uhitm.c:5571
 msg You bite Medusa.
-rng d(2,8)=13 @damageum uhitm.c:4842
-msg You kill Medusa!
-rng rn2(6)=4 @xkilled mon.c:3600
-rng rnd(2)=2 @next_ident mkobj.c:521
-rng rn2(3)=2 @rndmonst_adj makemon.c:1716
-rng rn2(4)=1 @rndmonst_adj makemon.c:1716
-rng rn2(5)=0 @rndmonst_adj makemon.c:1716
-rng rn2(7)=0 @rndmonst_adj makemon.c:1716
-rng rn2(8)=1 @rndmonst_adj makemon.c:1716
-rng rn2(11)=3 @rndmonst_adj makemon.c:1716
-rng rn2(15)=8 @rndmonst_adj makemon.c:1716
-rng rn2(16)=0 @rndmonst_adj makemon.c:1716
-rng rn2(21)=14 @rndmonst_adj makemon.c:1716
-rng rn2(2)=0 @mksobj mkobj.c:1222
-rng rnz(10)=15 @start_corpse_timeout mkobj.c:1413
-rng rnd(8)=3 @monhp_per_lvl makemon.c:989
-rng rnd(4)=3 @monhp_per_lvl makemon.c:1004
-rng rnd(8)=1 @newhp attrib.c:1101
-rng rnd(2)=2 @newhp attrib.c:1103
-rng rn2(6)=2 @newpw exper.c:64
-msg Welcome to experience level 2.
+rng d(2,8)=7 @damageum uhitm.c:4842
+rng rn2(3)=2 @passive uhitm.c:6019
 rng rn2(3)=2 @mhitm_knockback uhitm.c:5258
-rng rn2(6)=3 @mhitm_knockback uhitm.c:5269
-rng rn2(70)=66 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(79)=2 @moveloop_core allmain.c:360
-rng rn2(70)=8 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(79)=78 @moveloop_core allmain.c:360
-sq 11 5 pile=[{"o_id":33,"otyp":265,"quan":1,"spe":1,"corpsenm":284,"owt":1450,"known":1,"age":4,"timed":1,"timers":[[1,259]]}]
-level timers n=1 list=[{"kind":3,"func":1,"when":259,"o_id":33}]
-mongone 30
-hero hp=146 hpmax=906 ulevel=2 alignrecord=10 moves=6 ident=35 umovement=18 uexp=39 uen=503 uenmax=503 uhppeak=906 track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]} weaponslots=1 mh=129 mtimedone=895 ulevelmax=2 uhpinc=[16,6] ueninc=[2,3]
-vitals 284 born=1 died=1 flags=1
-cmd key l
-msg You see here Medusa's corpse.
-rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(79)=22 @moveloop_core allmain.c:360
-sq 11 5 pile=[{"o_id":33,"otyp":265,"quan":1,"spe":1,"corpsenm":284,"owt":1450,"known":1,"dknown":1,"age":4,"timed":1,"timers":[[1,259]]}]
-hero x=11 moves=7 umovement=15 track={"cnt":6,"pnt":6,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[11,5]]} mtimedone=894
-cmd key l
-rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(79)=78 @moveloop_core allmain.c:360
-hero x=12 moves=8 umovement=12 ux0=11 track={"cnt":7,"pnt":7,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[11,5],[12,5]]} mtimedone=893
-cmd key l
-rng rn2(70)=19 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(79)=67 @moveloop_core allmain.c:360
-rng rn2(70)=40 @maybe_generate_rnd_mon allmain.c:166
-rng rn2(79)=37 @moveloop_core allmain.c:360
-hero x=13 moves=10 umovement=18 ux0=12 track={"cnt":9,"pnt":9,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[11,5],[12,5],[13,5],[13,5]]} mtimedone=891
+rng rn2(6)=5 @mhitm_knockback uhitm.c:5269
+rng rnd(21)=15 @hmonas uhitm.c:5773
+rng d(1,10)=2 @gulpum uhitm.c:4962
+msg You englut Medusa.
+msg You turn to stone...
+ask Die?

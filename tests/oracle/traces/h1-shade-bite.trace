@@ -24,6 +24,7 @@
 # debug_flags: mongen=on hunger=off
 # seed: 1328997060
 # now: 1797163200
+# script-hash: 064bf1d39b82e9cf
 # end-St: 16
 # end-Dx: 12
 # end-Co: 18
@@ -71,7 +72,7 @@ level floor
 level regions n=0 list=[]
 level timers n=0 list=[]
 mon 47 mnum=288 species=288 cham=-1 x=11 y=5 mux=0 muy=0 mhp=400 mhpmax=400 m_lev=11 movement=0 mtame=0 mpeaceful=0 malign=0 mcansee=1 mcanmove=1 mtrack=[[0,0],[0,0],[0,0],[0,0]] female=1 meverseen=1
-hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=16 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=49 umovement=6 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=4 umonster=342 ac=4 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=17 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=1 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=7 wis=10 dex=12 con=18 cha=12 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,83886080],[6,0,0,268435456]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=600 mhmax=600 mtimedone=900 ulevelmax=1 macurr=[16,7,10,12,18,12] mamax=[16,7,10,12,18,12] amax=[18,7,10,12,18,12] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=51 umconf=0 pack=[]
+hero x=10 y=5 dnum=0 dlevel=1 hp=900 hpmax=900 ulevel=1 str=16 luck=0 uluck=0 moreluck=0 align=0 alignrecord=0 alignabuse=0 uhave=0 moves=1 ident=49 umovement=6 utrap=0 utraptype=0 uswallow=0 ustuck=0 usteed=0 uundetected=0 uinvulnerable=0 umonnum=4 umonster=342 ac=4 nv_range=1 xray_range=-1 uhunger=900 uhs=1 role=342 race=260 gold=0 ux0=17 uy0=17 uz0=0,1 uinwater=0 ulycn=-1 mfemale=1 uexp=0 uen=500 uenmax=500 usleep=0 qexpelled=0 udemigod=0 invoked=0 verbose=1 in_mklev=0 no_of_wizards=0 debug_mongen=0 uswldtim=0 usick_type=0 uhppeak=16 ublessed=0 multi=0 mon_moving=0 int=7 wis=10 dex=12 con=18 cha=12 uinvault=0 tx=0 ty=0 run=0 travel=0 ushops=[] ushops0=[] goldoid=0 dkillers=[] utotype=0 digging={"effort":0,"level":[0,0],"pos":[0,0],"lastdigtime":0,"down":0,"chew":0,"warned":0,"quiet":0} multi_reason="" props=[[2,0,0,83886080],[6,0,0,268435456]] track={"cnt":0,"pnt":0,"sq":[]} spells=[] skills=[[1,2,4,20],[3,1,4,0],[4,1,3,0],[5,1,3,0],[6,1,3,0],[7,1,4,0],[8,1,4,0],[9,1,2,0],[14,1,4,0],[15,1,2,0],[16,1,3,0],[17,2,4,20],[18,1,2,0],[19,1,3,0],[21,1,2,0],[28,1,2,0],[33,1,2,0],[35,1,4,0],[36,1,3,0],[37,1,3,0]] weaponslots=0 skillsadvanced=0 mh=600 mhmax=600 mtimedone=900 ulevelmax=1 macurr=[16,7,10,12,18,12] mamax=[16,7,10,12,18,12] amax=[18,7,10,12,18,12] uhpinc=[16] ueninc=[2] uspellprot=0 usptime=0 uspmtime=0 ugifts=0 lastinvnr=51 umconf=0 unweapon=0 ucreamed=0 ugallop=0 hitmon=0 snickersnee_turn=0 hero_seq=8 stethoscope_seq=0 bcrestriction=0 trapinfo={"tobj":0,"tx":0,"ty":0,"time_needed":0,"force_bungle":0} leader_m_id=0 leader_is_dead=0 got_thanks=0 qcompleted=0 pack=[]
 vitals 288 born=1 died=0 flags=16
 cmd key l
 rng rnd(20)=8 @hmonas uhitm.c:5571
@@ -125,7 +126,7 @@ rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(70)=15 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=5 @moveloop_core allmain.c:360
 mon 47 mux=10 muy=5 movement=12
-hero moves=4 umovement=12 ux0=10 uy0=5 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]} mh=588 mtimedone=897
+hero moves=4 umovement=12 ux0=10 uy0=5 track={"cnt":3,"pnt":3,"sq":[[10,5],[10,5],[10,5]]} mh=588 mtimedone=897 hero_seq=33
 cmd key l
 rng rnd(20)=10 @hmonas uhitm.c:5571
 msg Your bite passes harmlessly through the shade.
@@ -157,7 +158,7 @@ rng rn2(76)=73 @moveloop_core allmain.c:360
 rng rn2(12)=8 @mcalcmove mon.c:1164
 rng rn2(70)=47 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=48 @moveloop_core allmain.c:360
-hero moves=6 track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=576 mtimedone=895
+hero moves=6 track={"cnt":5,"pnt":5,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=576 mtimedone=895 hero_seq=49
 cmd key l
 rng rnd(20)=15 @hmonas uhitm.c:5571
 msg Your bite passes harmlessly through the shade.
@@ -204,7 +205,7 @@ rng rn2(3)=1 @passiveum mhitu.c:2527
 rng rn2(12)=7 @mcalcmove mon.c:1164
 rng rn2(70)=11 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=41 @moveloop_core allmain.c:360
-hero moves=8 track={"cnt":7,"pnt":7,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=555 mtimedone=893
+hero moves=8 track={"cnt":7,"pnt":7,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=555 mtimedone=893 hero_seq=65
 cmd key l
 rng rnd(20)=15 @hmonas uhitm.c:5571
 msg Your bite passes harmlessly through the shade.
@@ -295,7 +296,7 @@ rng rn2(3)=0 @passiveum mhitu.c:2527
 rng rn2(12)=3 @mcalcmove mon.c:1164
 rng rn2(70)=2 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=39 @moveloop_core allmain.c:360
-hero moves=12 track={"cnt":11,"pnt":11,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=519 mtimedone=889
+hero moves=12 track={"cnt":11,"pnt":11,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=519 mtimedone=889 hero_seq=97
 cmd key l
 rng rnd(20)=9 @hmonas uhitm.c:5571
 msg Your bite passes harmlessly through the shade.
@@ -470,7 +471,7 @@ rng rn2(12)=1 @mcalcmove mon.c:1164
 rng rn2(70)=53 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=44 @moveloop_core allmain.c:360
 msg You can move again.
-hero moves=20 track={"cnt":19,"pnt":19,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=446 mtimedone=881
+hero moves=20 track={"cnt":19,"pnt":19,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=446 mtimedone=881 hero_seq=161
 cmd key l
 rng rnd(20)=11 @hmonas uhitm.c:5571
 msg Your bite passes harmlessly through the shade.
@@ -567,7 +568,7 @@ rng rn2(12)=1 @mcalcmove mon.c:1164
 rng rn2(70)=23 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=1 @moveloop_core allmain.c:360
 msg You can move again.
-hero moves=26 track={"cnt":25,"pnt":25,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=408 mtimedone=875
+hero moves=26 track={"cnt":25,"pnt":25,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=408 mtimedone=875 hero_seq=209
 cmd key l
 rng rnd(20)=20 @hmonas uhitm.c:5571
 msg You miss the shade.
@@ -597,7 +598,7 @@ rng rn2(76)=65 @moveloop_core allmain.c:360
 rng rn2(12)=2 @mcalcmove mon.c:1164
 rng rn2(70)=56 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=25 @moveloop_core allmain.c:360
-hero moves=28 track={"cnt":27,"pnt":27,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=403 mtimedone=873
+hero moves=28 track={"cnt":27,"pnt":27,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=403 mtimedone=873 hero_seq=225
 cmd key l
 rng rnd(20)=13 @hmonas uhitm.c:5571
 msg Your bite passes harmlessly through the shade.
@@ -644,4 +645,4 @@ rng rn2(3)=2 @passiveum mhitu.c:2527
 rng rn2(12)=0 @mcalcmove mon.c:1164
 rng rn2(70)=3 @maybe_generate_rnd_mon allmain.c:166
 rng rn2(76)=42 @moveloop_core allmain.c:360
-hero moves=30 track={"cnt":29,"pnt":29,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=378 mtimedone=871
+hero moves=30 track={"cnt":29,"pnt":29,"sq":[[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5],[10,5]]} mh=378 mtimedone=871 hero_seq=241

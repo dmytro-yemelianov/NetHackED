@@ -1,15 +1,15 @@
-; h1-conf: the attacks of a umber hulk
+; h1-conf: Yeenoghu's bare hands confuse
 @turns
 @magic
 @forms
-@want @damageum uhitm\.c:4842\b
+@want looks confused\.
 @retry 6
 yn-default n
 setup
 identify
 monset hill_giant hp 400
 monset hill_giant hpmax 400
-set form umber_hulk
+set form Yeenoghu
 set mh 600
 set mtimedone 900
 probe

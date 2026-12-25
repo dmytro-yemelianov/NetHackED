@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want @damageum uhitm\.c:4842\b
+@want You bite the hill giant\.\nrng d\(3,6\)=\d+ @damageum uhitm
 @retry 6
 yn-default n
 setup

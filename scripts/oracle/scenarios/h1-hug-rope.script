@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want @damageum uhitm\.c:4842\b
+@want is being throttled\.
 @retry 20
 yn-default n
 setup

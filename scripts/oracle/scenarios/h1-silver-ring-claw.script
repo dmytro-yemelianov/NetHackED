@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want @damageum uhitm\.c:4842\b
+@want Your silver ring sears
 @retry 6
 yn-default n
 setup

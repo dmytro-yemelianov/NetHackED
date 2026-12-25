@@ -1,9 +1,10 @@
-; h1-curse: the attacks of a gremlin
+; h1-curse: a gremlin's claw at night takes the target's magic
 @turns
 @magic
 @forms
-@want @damageum uhitm\.c:4842\b
-@retry 6
+@want You chuckle\.
+@retry 12
+@now 2026-12-13T23:00
 yn-default n
 setup
 identify

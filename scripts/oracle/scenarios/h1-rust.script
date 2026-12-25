@@ -2,7 +2,7 @@
 @turns
 @magic
 @forms
-@want @damageum uhitm\.c:4842\b
+@want falls to pieces!
 @retry 6
 yn-default n
 setup

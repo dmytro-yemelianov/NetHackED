@@ -1,15 +1,15 @@
-; h1-plys-bite: the attacks of a giant ant
+; h1-plys-bite: a guardian naga's paralyzing bite
 @turns
 @magic
 @forms
-@want @damageum uhitm\.c:4842\b
-@retry 6
+@want is frozen by you!
+@retry 12
 yn-default n
 setup
 identify
 monset hill_giant hp 400
 monset hill_giant hpmax 400
-set form giant_ant
+set form guardian_naga
 set mh 600
 set mtimedone 900
 probe
