@@ -816,6 +816,10 @@ orc_set_hero(const char *key, const char *val, const char *val2)
         newuhs(FALSE);
         return 1;
     }
+    if (!strcmp(key, "glib")) {
+        make_glib(n);
+        return 1;
+    }
     if (!strcmp(key, "hallu") || !strcmp(key, "blind")
         || !strcmp(key, "sick") || !strcmp(key, "vomiting")) {
         if (key[0] == 'h')
@@ -836,7 +840,8 @@ orc_set_hero(const char *key, const char *val, const char *val2)
         svm.mvitals[mndx].mvflags |= (G_GENOD | G_NOCORPSE);
         return 1;
     }
-    if (strcmp(key, "fuel") && strcmp(key, "rot") && strcmp(key, "artifact"))
+    if (strcmp(key, "fuel") && strcmp(key, "rot") && strcmp(key, "artifact")
+        && strcmp(key, "hatch"))
         return -1;
     for (o = gi.invent; o; o = o->nobj)
         if (o->invlet == val[0])
@@ -847,6 +852,10 @@ orc_set_hero(const char *key, const char *val, const char *val2)
         o->age = n; /* a lamp's or candle's turns of light left */
     else if (!strcmp(key, "rot"))
         o->age = svm.moves - n; /* a corpse n turns old */
+    else if (!strcmp(key, "hatch")) {
+        stop_timer(HATCH_EGG, obj_to_any(o)); /* an egg hatching in n turns */
+        return start_timer((long) n, TIMER_OBJECT, HATCH_EGG, obj_to_any(o));
+    }
     else {
         Strcpy(name, val2);
         orc_unscore(name);
