@@ -1,0 +1,15 @@
+; t3-read-card: a credit card
+@turns
+@magic
+@forms
+@want \"
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+log off
+probe

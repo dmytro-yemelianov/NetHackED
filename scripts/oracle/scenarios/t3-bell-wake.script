@@ -1,0 +1,15 @@
+; t3-bell-wake: the ringing wakes a sleeper
+@turns
+@magic
+@forms
+@want You ring the bell
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

@@ -1,0 +1,16 @@
+; t3-jelly-not-egg: royal jelly on uncursed dagger
+@turns
+@magic
+@forms
+@want silly thing
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn b
+log off
+probe

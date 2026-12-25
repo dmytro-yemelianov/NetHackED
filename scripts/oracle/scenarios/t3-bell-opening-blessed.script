@@ -1,0 +1,15 @@
+; t3-bell-opening-blessed: a blessed bell opens things
+@turns
+@magic
+@forms
+@want You ring the Bell
+@retry 20
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

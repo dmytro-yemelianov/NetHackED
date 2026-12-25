@@ -1,0 +1,16 @@
+; t3-glass-plate-wall: crystal plate mail thrown at a wall
+@turns
+@magic
+@forms
+@want (crack|shatter)
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key t
+yn a
+yn l
+log off
+probe

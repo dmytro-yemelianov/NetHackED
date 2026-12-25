@@ -1,0 +1,15 @@
+; t3-horn-cursed-hallu: a cursed horn: hallu
+@turns
+@magic
+@forms
+@want cosmic
+@retry 300
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

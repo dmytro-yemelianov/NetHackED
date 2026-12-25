@@ -1,0 +1,16 @@
+; t3-glass-plate-monster: crystal plate mail thrown at a foe
+@turns
+@magic
+@forms
+@want (crack|shatter|misses|hits)
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key t
+yn a
+yn l
+log off
+probe

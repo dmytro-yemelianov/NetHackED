@@ -1,0 +1,16 @@
+; t3-book-dull: a worn book
+@turns
+@magic
+@forms
+@want (ink|faded|pages)
+@retry 10
+yn-default n
+setup
+identify
+set hallu 100
+probe
+log on
+key a
+yn a
+log off
+probe

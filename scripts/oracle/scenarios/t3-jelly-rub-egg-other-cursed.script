@@ -1,0 +1,17 @@
+; t3-jelly-rub-egg-other-cursed: rubbing royal jelly on uncursed newt egg
+@turns
+@magic
+@forms
+@want (feebly|seems to happen)
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key #
+ext rub
+yn a
+yn b
+log off
+probe

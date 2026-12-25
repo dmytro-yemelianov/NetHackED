@@ -1,0 +1,16 @@
+; t3-horn-blessed-vomiting: a blessed horn applied while vomiting
+@turns
+@magic
+@forms
+@want @use_unicorn_horn
+@retry 20
+yn-default n
+setup
+identify
+set vomiting 20
+probe
+log on
+key a
+yn a
+log off
+probe

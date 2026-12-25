@@ -1,0 +1,16 @@
+; t3-jelly-egg-queen: royal jelly on uncursed queen bee egg
+@turns
+@magic
+@forms
+@want (briefly|seems to happen)
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+yn b
+log off
+probe

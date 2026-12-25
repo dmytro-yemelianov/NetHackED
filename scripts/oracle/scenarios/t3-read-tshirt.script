@@ -1,0 +1,15 @@
+; t3-read-tshirt: a T-shirt
+@turns
+@magic
+@forms
+@want It reads
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key r
+yn a
+log off
+probe

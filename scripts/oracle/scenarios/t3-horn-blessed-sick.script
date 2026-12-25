@@ -1,0 +1,16 @@
+; t3-horn-blessed-sick: a blessed horn applied while sick
+@turns
+@magic
+@forms
+@want @use_unicorn_horn
+@retry 20
+yn-default n
+setup
+identify
+set sick 50
+probe
+log on
+key a
+yn a
+log off
+probe

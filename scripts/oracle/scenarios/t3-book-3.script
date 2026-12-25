@@ -1,0 +1,15 @@
+; t3-book-3: flipping through blessed spellbook of sleep
+@turns
+@magic
+@forms
+@want (ink|pages|initials|interesting)
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

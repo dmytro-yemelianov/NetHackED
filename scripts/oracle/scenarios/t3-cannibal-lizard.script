@@ -1,0 +1,15 @@
+; t3-cannibal-lizard: a meal that is no cannibalism
+@turns
+@magic
+@forms
+@want (tastes|eat)
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key e
+yn y
+log off
+probe

@@ -1,0 +1,31 @@
+; t3-read-tshirt-worn-covered: a shirt under armor
+@turns
+@magic
+@forms
+@want obscured
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key W
+yn a
+key .
+key .
+key .
+key .
+key W
+yn b
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key .
+key r
+yn a
+log off
+probe

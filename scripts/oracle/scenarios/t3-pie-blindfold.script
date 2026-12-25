@@ -1,0 +1,17 @@
+; t3-pie-blindfold: a blindfold keeps the pie off
+@turns
+@magic
+@forms
+@want immerse|facial
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key P
+yn b
+key a
+yn a
+log off
+probe

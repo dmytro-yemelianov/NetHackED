@@ -1,0 +1,15 @@
+; t3-book-2: flipping through cursed spellbook of light
+@turns
+@magic
+@forms
+@want pages
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

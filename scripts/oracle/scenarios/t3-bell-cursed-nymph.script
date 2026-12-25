@@ -1,0 +1,15 @@
+; t3-bell-cursed-nymph: a cursed bell summons a nymph
+@turns
+@magic
+@forms
+@want You summon
+@retry 60
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

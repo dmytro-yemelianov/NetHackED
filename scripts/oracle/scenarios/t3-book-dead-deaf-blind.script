@@ -1,0 +1,17 @@
+; t3-book-dead-deaf-blind: deaf and blind, they tremble
+@turns
+@magic
+@forms
+@want tremble
+@retry 10
+yn-default n
+setup
+identify
+set deaf 100
+set blind 100
+probe
+log on
+key a
+yn a
+log off
+probe

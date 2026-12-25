@@ -1,0 +1,15 @@
+; t3-book-0: flipping through uncursed spellbook of force bolt
+@turns
+@magic
+@forms
+@want (animated initials|interesting to read|ink|pages)
+@retry 10
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

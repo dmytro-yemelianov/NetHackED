@@ -1,0 +1,16 @@
+; t3-horn-cursed-vomit: a cursed horn while already vomiting
+@turns
+@magic
+@forms
+@want @use_unicorn_horn apply\.c:2269
+@retry 40
+yn-default n
+setup
+identify
+set vomiting 20
+probe
+log on
+key a
+yn a
+log off
+probe

@@ -1,0 +1,17 @@
+; t3-read-dunce-blind: a cap read blind
+@turns
+@magic
+@forms
+@role Tourist
+@want (lettering|find anything)
+@retry 10
+yn-default n
+setup
+identify
+set blind 100
+probe
+log on
+key r
+yn a
+log off
+probe

@@ -1,0 +1,15 @@
+; t3-horn-cursed-sick: a cursed horn: sick
+@turns
+@magic
+@forms
+@want (deathly sick|feel.* ill)
+@retry 60
+yn-default n
+setup
+identify
+probe
+log on
+key a
+yn a
+log off
+probe

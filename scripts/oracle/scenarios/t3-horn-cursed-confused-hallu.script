@@ -1,0 +1,17 @@
+; t3-horn-cursed-confused-hallu: confused and hallucinating already
+@turns
+@magic
+@forms
+@want @use_unicorn_horn
+@retry 4
+yn-default n
+setup
+identify
+set hallu 100
+set confused 50
+probe
+log on
+key a
+yn a
+log off
+probe
