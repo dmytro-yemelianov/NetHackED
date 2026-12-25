@@ -15,6 +15,15 @@ pub(super) fn looked(world: &SimulationWorld) -> SimulationWorld {
     w
 }
 
+/// No line of a trace names `go.oldcap`: `polymon` has told a
+/// hero in another form of her load.
+// C: polyself.c polymon, its encumber_msg
+pub(super) fn told_of_her_load(w: &mut SimulationWorld) {
+    if w.hero.upolyd() {
+        w.progress.last_reported_encumbrance = w.hero_encumbrance();
+    }
+}
+
 /// The world after a command of the driver. After `alone` only the angels stay: C tells the
 /// monsters it took away only after the next command (scripts/oracle/oraclestate.h), and the
 /// same for the egg's time that `set hatch` gives.

@@ -46,8 +46,6 @@ impl SimulationWorld {
     /// (hack.c:2843); broken and empty doorways (`doorless_door`,
     /// hack.c:4063) allow it. Pet and peaceful swaps are refused the same way
     /// (`test_move` precedes `domove_swap_with_pet`, hack.c:2098).
-    // not modelled: the `m` prefix's bump into a monster, `domove_bump_mon`
-    // (M8)
     pub(crate) fn handle_move(&mut self, dir: Direction) -> Vec<GameEvent> {
         let Some(player) = self.arena.actors.get(self.player_id).cloned() else {
             return Vec::new();
@@ -110,6 +108,10 @@ impl SimulationWorld {
         let safe = self.is_safemon(target_id);
         if !safe {
             self.nomul(); // C domove_core, before domove_bump_mon
+        }
+        if self.domove_bump_mon(target_id, to, &mut events) {
+            self.scheduler.hero_act(move_cost);
+            return events;
         }
         if self.walks_under(target_id, safe) {
             self.unmap_invisible(to);
@@ -261,11 +263,21 @@ impl SimulationWorld {
             }
             return true;
         }
+        self.leaving_blocked(from, to, events)
+    }
+
+    /// `test_move` after the square she goes to: the squeeze, and the
+    /// doorway she leaves.
+    // C: part of hack.c test_move
+    fn leaving_blocked(&mut self, from: Coord, to: Coord, events: &mut Vec<GameEvent>) -> bool {
+        if from.x == to.x || from.y == to.y {
+            return false;
+        }
         if self.squeeze_blocked(from, to, events) {
             return true;
         }
         let out = self.level.get_tile(from).clone();
-        door(&out) && (out.has_intact_door() || self.block_entry(to, events))
+        matches!(out, Tile::Door { .. }) && (out.has_intact_door() || self.block_entry(to, events))
     }
 
     /// C `test_move`'s diagonal step between two squares of rock, at `<ux, y>`
@@ -305,6 +317,23 @@ impl SimulationWorld {
         true
     }
 
+    /// The step onto `to` once she passes what stood there, or has eaten it.
+    // C: part of hack.c test_move, domove_core
+    pub(super) fn steps_past_obstacle(
+        &mut self,
+        from: Coord,
+        to: Coord,
+        move_cost: u32,
+        events: &mut Vec<GameEvent>,
+    ) {
+        if self.leaving_blocked(from, to, events) {
+            return self.nomul();
+        }
+        if let Some(dragged) = self.step_is_free(to, move_cost, events) {
+            events.extend(self.step_hero_onto(from, to, move_cost, dragged));
+        }
+    }
+
     /// The hero moves onto the empty square `to`: opens a closed door, lowers
     /// a raised drawbridge, steps, or bumps a wall.
     fn move_onto_tile(&mut self, from: Coord, to: Coord, move_cost: u32) -> Vec<GameEvent> {
@@ -341,12 +370,8 @@ impl SimulationWorld {
                 events
             }
             _ => {
-                if self.passes_obstacle(to, &mut events)
-                    && !self.hero_door_blocked(from, to, &mut events)
-                {
-                    if let Some(dragged) = self.step_is_free(to, move_cost, &mut events) {
-                        events.extend(self.step_hero_onto(from, to, move_cost, dragged));
-                    }
+                if self.passes_obstacle(to, &mut events) && self.ending.game.is_none() {
+                    self.steps_past_obstacle(from, to, move_cost, &mut events);
                 } else {
                     self.nomul(); // C test_move fails: no time
                 }

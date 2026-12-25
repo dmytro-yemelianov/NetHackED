@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1800 | 428 | 13,046 | 156 | 544 |
+| done | 2228 | 1801 | 427 | 12,899 | 155 | 543 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 818 | 172 | 6,580 | 103 | 227 |
+| M7 | 990 | 820 | 170 | 6,549 | 104 | 227 |
 | M8 | 262 | 55 | 207 | 9,129 | 19 | 42 |
-| ui | 1185 | 195 | 990 | 28,823 | 16 | 85 |
-| **all** | 5075 | 3256 | 1819 | 58,215 | 295 | 985 |
+| ui | 1185 | 195 | 990 | 28,823 | 15 | 85 |
+| **all** | 5075 | 3259 | 1816 | 58,037 | 294 | 984 |
 
 ## The plan's tree (M7c)
 
-114 functions on the cards' **Ports** lines, 17 ported; 58 calls their Rust does not make and no marker excuses (32 observable, the rest silent; silent ones in italics); 11 unported functions they reach (209 C lines), 1 of them without an owner.
+114 functions on the cards' **Ports** lines, 20 ported; 61 calls their Rust does not make and no marker excuses (32 observable, the rest silent; silent ones in italics); 11 unported functions they reach (209 C lines), 1 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -116,10 +116,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### T2
 
-22 ports, 5 ported, 2 missing calls, 11 unported functions reached.
+22 ports, 8 ported, 5 missing calls, 11 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
+| hack.c `still_chewing` | *`assign_level`*, *`in_town`*, *`block_point`* |
 | pickup.c `carry_count` | *`money_cnt`* |
 | pickup.c `lift_object` | *`carrying`* |
 
@@ -361,6 +362,7 @@ Silent calls are in italics.
 | dungeon.c `u_on_newpos` | *`on_level`*, `earth_sense` |
 | dungeon.c `unreachable_level` | *`on_level`* |
 | dungeon.c `update_lastseentyp` | *`db_under_typ`* |
+| eat.c `doeat` | `still_chewing` |
 | eat.c `eat_brains` | *`Mgender`* |
 | eat.c `eating_dangerous_corpse` | *`obj_here`* |
 | eat.c `eatspecial` | *`set_occupation`* |
@@ -379,7 +381,6 @@ Silent calls are in italics.
 | end.c `delayed_killer` | *`find_delayed_killer`* |
 | end.c `disclose` | `container_contents`, `show_conduct` |
 | end.c `done_in_by` | *`Mgender`*, *`the_unique_pm`*, *`zombie_maker`* |
-| end.c `done_object_cleanup` | *`accessible`*, *`isok`*, `place_object`, `stackobj` |
 | end.c `really_done` | *`adj_lev`*, *`carrying`*, *`dunlev`*, *`free_oname`*, *`midnight`*, *`money_cnt`*, *`night`*, *`on_level`* |
 | end.c `savelife` | *`sticks`* |
 | engrave.c `can_reach_floor` | *`on_level`*, *`sticks`* |
@@ -402,7 +403,7 @@ Silent calls are in italics.
 | hack.c `avoid_trap_andor_region` | *`t_at`* |
 | hack.c `carrying_too_much` | *`on_level`* |
 | hack.c `domove_attackmon_at` | *`bad_rock`*, `goodpos` |
-| hack.c `domove_core` | *`place_monster`*, `YMonnam`, `hideunder`, `minliquid`, `mintrap` |
+| hack.c `domove_core` | *`place_monster`*, `YMonnam`, `domove_bump_mon`, `hideunder`, `minliquid`, `mintrap` |
 | hack.c `domove_fight_empty` | *`on_level`* |
 | hack.c `domove_fight_web` | *`t_at`* |
 | hack.c `domove_swap_with_pet` | *`experience`*, *`more_experienced`*, *`place_monster`* |
@@ -416,7 +417,8 @@ Silent calls are in italics.
 | hack.c `pooleffects` | *`has_ceiling`*, *`is_pool_or_lava`*, *`on_level`*, `check_special_room` |
 | hack.c `slippery_ice_fumbling` | *`Resists_Elem`* |
 | hack.c `spoteffects` | *`t_at`* |
-| hack.c `test_move` | *`dmgtype`*, *`is_pool_or_lava`*, *`passes_bars`*, *`xytodir`*, `dokick` (callback) |
+| hack.c `still_chewing` | *`assign_level`*, *`block_point`*, *`in_town`* |
+| hack.c `test_move` | *`is_pool_or_lava`*, *`passes_bars`*, `dokick` (callback) |
 | hack.c `u_rooted` | *`on_level`* |
 | hack.c `u_simple_floortyp` | *`is_waterwall`* |
 | hack.c `water_turbulence` | *`on_level`* |
@@ -695,7 +697,7 @@ Silent calls are in italics.
 | role.c `genl_player_setup` | *`plnamesuffix`* |
 | role.c `role_init` | *`plnamesuffix`*, *`str2role`* |
 | role.c `role_menu_extra` | *`gotrolefilter`* |
-| save.c `dosave0` | *`ledger_no`*, *`maxledgerno`*, `done_object_cleanup`, `done`, `set_ustuck`, `vision_recalc` |
+| save.c `dosave0` | *`ledger_no`*, *`maxledgerno`*, `done`, `set_ustuck`, `vision_recalc` |
 | selvar.c `selection_do_grow` | *`selection_free`*, *`selection_new`* |
 | selvar.c `selection_filter_mapchar` | *`selection_getbounds`* |
 | selvar.c `selection_filter_percent` | *`selection_getbounds`* |

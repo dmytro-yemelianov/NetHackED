@@ -7,11 +7,13 @@ use crate::monnam::{monnam_cap, MonsterView};
 use crate::{t_explain, Messages};
 
 mod beam;
+mod chew;
 mod fall;
 mod hole;
 mod pick;
 mod push;
 
+pub use chew::{ChewDone, ChewTarget};
 pub use fall::{BarSound, GateStr, Muffled};
 pub use hole::{AdjPit, DigFail, GraveFind};
 pub(crate) use pick::dig_killer_uk;

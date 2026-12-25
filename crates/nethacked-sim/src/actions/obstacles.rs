@@ -1,6 +1,7 @@
 //! What stands in the way of the hero's step in C `test_move` (hack.c): a
 //! boulder, rock, a wall, iron bars or a closed door.
 
+use nethacked_arena::{ActorId, MApType};
 use nethacked_data::Prop;
 use nethacked_i18n::Messages;
 use nethacked_types::{BranchId, Coord, DoorState, Tile};
@@ -8,15 +9,46 @@ use nethacked_types::{BranchId, Coord, DoorState, Tile};
 use crate::events::GameEvent;
 use crate::monmove::flags::passes_bars;
 use crate::question::PendingQuestion;
+use crate::uhitm::Shown;
 use crate::world::{say, SimulationWorld};
 use crate::Attr;
 
 impl SimulationWorld {
+    /// C `domove_bump_mon(mtmp, glyph)`: after the `m` prefix she does not
+    /// attack the monster at `at` that she spots or remembers; it takes the
+    /// move all the same.
+    // C: hack.c domove_bump_mon
+    pub(super) fn domove_bump_mon(
+        &mut self,
+        mtmp: ActorId,
+        at: Coord,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        if !self.move_ctx.nopick || self.move_ctx.travel {
+            return false;
+        }
+        let marked = matches!(self.glyph_at(at), Shown::Warning | Shown::Invisible);
+        let m = &self.arena.actors[mtmp];
+        if !self.canspotmon(m) && !marked {
+            return false;
+        }
+        if m.mon.m_ap_type != MApType::Nothing
+            && !self.protection_from_shape_changers()
+            && !self.sensemon(m)
+        {
+            self.stumble_onto_mimic(mtmp, events);
+            return true;
+        }
+        let pardon = m.is_peaceful && !self.hallucination();
+        let line = Messages::move_right_into(&self.monster_view(mtmp), pardon, self.locale);
+        say(events, &line);
+        true
+    }
+
     /// `test_move`'s boulder (hack.c:1217): a runner who sees it stops unless
     /// she could move onto it, any other pushes it ([`Self::moverock`]).
     /// Whether she goes on.
-    // not modelled: a hero who tunnels without a pick, `still_chewing` (M7);
-    // the message of `mention_walls`, off (M8)
+    // not modelled: the message of `mention_walls`, off (M8)
     // C: hack.c test_move
     pub(super) fn passes_boulder(&mut self, at: Coord, events: &mut Vec<GameEvent>) -> bool {
         let free = self.passes_walls() && !self.sokoban_rules();
@@ -29,6 +61,10 @@ impl SimulationWorld {
         {
             return false;
         }
+        // tunneling monsters will chew before pushing
+        if self.chews_rock() && !self.sokoban_rules() {
+            return !self.still_chewing(at, events) && self.ending.game.is_none();
+        }
         let hero = self.hero_coord();
         let step = (at.x as i32 - hero.x as i32, at.y as i32 - hero.y as i32);
         // a mine under the boulder may have killed her
@@ -36,8 +72,7 @@ impl SimulationWorld {
     }
 
     /// `test_move`'s rock, wall or iron bars at `to`: whether she passes.
-    // not modelled: the hero who eats bars or rock, still_chewing (M7); the
-    // options `autodig` and `mention_walls`, both off, with the lines "You
+    // not modelled: the options `autodig` and `mention_walls`, both off, with the lines "You
     // cannot pass through the bars." and "It's %s." of the latter (M8)
     // C: hack.c test_move
     pub(super) fn passes_obstacle(&mut self, to: Coord, events: &mut Vec<GameEvent>) -> bool {
@@ -53,7 +88,13 @@ impl SimulationWorld {
             return false;
         }
         if *self.level.get_tile(to) == Tile::IronBars {
+            if self.chews_bars() && self.still_chewing(to, events) {
+                return false;
+            }
             return passes || self.youmonst_data().is_some_and(passes_bars);
+        }
+        if self.chews_rock() {
+            return !self.still_chewing(to, events); // eat the rock
         }
         if self.is_db_wall(to) {
             say(events, Messages::drawbridge_is_up(self.locale));
@@ -68,8 +109,8 @@ impl SimulationWorld {
     /// (`doopen_indir`), which takes no time (C `context.move = (ux != u.ux
     /// || uy != u.uy)`); confused, stunned or fumbling, straight at it, she
     /// bumps into it (and spends the move) if impaired, else is told so.
-    // not modelled: the option `autoopen`, on (M8); the forms that pass,
-    // ooze or tunnel through (M7); a steed (M7)
+    // not modelled: the option `autoopen`, on (M8); the forms that pass
+    // or ooze through (M7); a steed (M7)
     // C: hack.c test_move
     pub(super) fn closed_door_in_the_way(
         &mut self,
@@ -87,6 +128,15 @@ impl SimulationWorld {
         if self.plight.uinwater {
             say(&mut events, Messages::there_is_an_obstacle(self.locale));
             self.nomul();
+            return events;
+        }
+        if self.chews_rock() {
+            // eat the door, and step on once she is through
+            if !self.still_chewing(to, &mut events) && self.ending.game.is_none() {
+                self.steps_past_obstacle(from, to, move_cost, &mut events);
+            } else {
+                self.nomul();
+            }
             return events;
         }
         if self.move_ctx.run == 0 && !confused && !stunned && !fumbling {

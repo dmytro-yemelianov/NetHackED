@@ -32,7 +32,7 @@ use keys::{
     asked_replies, cursor_moved, cursor_reply, group_action, is_answer, is_prefix, is_setup,
     picked, travel_action, travel_picking, Command,
 };
-use setup::{looked, set_up};
+use setup::{looked, set_up, told_of_her_load};
 
 /// The lines after which C reads the cursor's keys.
 const ASKS_A_PLACE: [fn(Locale) -> &'static str; 4] = [
@@ -453,6 +453,7 @@ pub fn replay_turns_from(t: &Trace, prepare: impl Fn(&mut SimulationWorld)) -> T
                 if s.actual.is_none() {
                     // the trace does not name `u.urooms`: they are those of her square
                     s.exp.world.hero_stands_in_rooms();
+                    told_of_her_load(&mut s.exp.world);
                     prepare(s.actual.insert(s.exp.world.clone()));
                 }
                 s.start_turn = s.turn();

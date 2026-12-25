@@ -23,26 +23,6 @@ impl SimulationWorld {
         self.entered_stub("finish_quest");
     }
 
-    /// C `lift_covet_and_placebc`: a stub for T2.
-    // C: ball.c lift_covet_and_placebc
-    pub(crate) fn lift_covet_and_placebc(&mut self, _pin: u8) {
-        self.entered_stub("lift_covet_and_placebc");
-    }
-
-    /// C `still_chewing`: a stub for T2.
-    // C: hack.c still_chewing
-    pub(crate) fn still_chewing(&mut self, _at: Coord, _events: &mut Vec<GameEvent>) -> bool {
-        self.entered_stub("still_chewing");
-        false
-    }
-
-    /// C `unplacebc_and_covet_placebc`: a stub for T2.
-    // C: ball.c unplacebc_and_covet_placebc
-    pub(crate) fn unplacebc_and_covet_placebc(&mut self) -> i32 {
-        self.entered_stub("unplacebc_and_covet_placebc");
-        0
-    }
-
     /// C `use_grapple`: a stub for T2.
     // C: apply.c use_grapple
     pub(crate) fn use_grapple(&mut self, _obj: ItemId, _events: &mut Vec<GameEvent>) -> bool {

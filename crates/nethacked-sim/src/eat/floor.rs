@@ -264,8 +264,13 @@ impl SimulationWorld {
             (Some(false), _) => self.ask_floor_step(what, Some(step), events),
             (_, FloorStep::BearTrap) => self.eat_bear_trap(events),
             (_, FloorStep::IronBars) => {
-                // not modelled: still_chewing, eating the bars (M7-42)
                 if !self.check_capacity(events) {
+                    // as if digging rather than via the eat occupation
+                    let here = self.hero_coord();
+                    let more = self.still_chewing(here, events);
+                    if more && *self.level.get_tile(here) == Tile::IronBars {
+                        say(events, Messages::pause_to_swallow(self.locale));
+                    }
                     self.scheduler
                         .hero_act(nethacked_core::energy::NORMAL_SPEED);
                 }

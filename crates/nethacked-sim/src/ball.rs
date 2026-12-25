@@ -46,6 +46,9 @@ const BCPOS_DIFFER: i32 = 0;
 const BCPOS_CHAIN: i32 = 1;
 const BCPOS_BALL: i32 = 2;
 
+/// C `override_restriction` (hack.h:110): the pin that always fits.
+pub(crate) const OVERRIDE_RESTRICTION: i32 = -1;
+
 impl SimulationWorld {
     /// C `Punished`: she wears a ball (youprop.h:77).
     pub fn punished(&self) -> bool {
@@ -73,14 +76,31 @@ impl SimulationWorld {
         }
     }
 
-    /// The ball and the chain of a hero who ends while they are off the map
-    /// (swallowed, between levels) lie under her, whatever forbids `placebc`.
-    // C: end.c done_object_cleanup
-    pub(crate) fn limbo_bc_to_floor(&mut self, events: &mut Vec<GameEvent>) {
+    /// C `lift_covet_and_placebc(pin)`: [`Self::placebc`] for the one who
+    /// holds `pin`, and for [`OVERRIDE_RESTRICTION`]; it ends the restriction.
+    // C: ball.c lift_covet_and_placebc, check_restriction
+    pub(crate) fn lift_covet_and_placebc(&mut self, pin: i32, events: &mut Vec<GameEvent>) {
+        let bars = self.marks.bc_restriction;
+        if bars != 0 && pin != OVERRIDE_RESTRICTION && pin != bars {
+            return; // paniclog: denied
+        }
         let free = |c: ItemId| self.arena.items[c].location == ItemLocation::Limbo;
         if self.worn.uchain.is_some_and(free) {
             self.placebc_core(events);
         }
+    }
+
+    /// C `unplacebc_and_covet_placebc()`: the ball and the chain leave the
+    /// map, and none but the caller, by the pin it gets, puts them back.
+    // C: ball.c unplacebc_and_covet_placebc
+    pub(crate) fn unplacebc_and_covet_placebc(&mut self, events: &mut Vec<GameEvent>) -> i32 {
+        if self.marks.bc_restriction != 0 {
+            return 0; // impossible("denied, already restricted")
+        }
+        let pin = self.rnd(400) as i32;
+        self.unplacebc(events);
+        self.marks.bc_restriction = pin;
+        pin
     }
 
     // not modelled: u.bglyph and u.cglyph, the glyph she remembers under them (M8)

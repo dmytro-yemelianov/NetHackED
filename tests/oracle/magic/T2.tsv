@@ -1,18 +1,18 @@
 t2-chain-around	whole	18
 t2-chain-drag	whole	8
-t2-chain-water	differs Draw	0
-t2-chain-water-walk	differs Draw	0
-t2-chew-bars	differs Draw	0
-t2-chew-bars-full	differs Message	9
-t2-chew-bars-rust	differs Draw	0
-t2-chew-boulder	differs Draw	0
-t2-chew-boulder-full	differs Draw	0
-t2-chew-door	differs Message	0
-t2-chew-interrupted	differs Message	0
-t2-chew-other	differs Message	0
-t2-chew-rock	differs Message	0
-t2-chew-tree	differs Message	0
-t2-chew-wall	differs Message	0
+t2-chain-water	whole	12
+t2-chain-water-walk	whole	16
+t2-chew-bars	whole	16
+t2-chew-bars-full	whole	10
+t2-chew-bars-rust	whole	16
+t2-chew-boulder	whole	16
+t2-chew-boulder-full	whole	16
+t2-chew-door	whole	16
+t2-chew-interrupted	whole	17
+t2-chew-other	whole	19
+t2-chew-rock	whole	16
+t2-chew-tree	whole	16
+t2-chew-wall	whole	16
 t2-grapple-boulder	stub use_grapple	1
 t2-grapple-cancel	stub use_grapple	1
 t2-grapple-corpse	stub use_grapple	1
