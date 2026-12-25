@@ -89,7 +89,7 @@ impl SimulationWorld {
 
     /// The gods of a role that has none are another role's: `randrole` until one has gods.
     // not modelled: `flags.pantheon` itself, for which the state has no field, so that hers stay
-    // nameless (R1)
+    // nameless (M8)
     // C: part of role.c role_init
     fn borrow_gods(&mut self) {
         for _ in 1..100 {
