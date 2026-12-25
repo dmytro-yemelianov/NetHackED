@@ -33,3 +33,16 @@ fn race_gender_and_alignment_are_allowed_as_in_c() {
     assert!(!RoleId::Knight.allowed().overlaps(&RaceId::Orc.allowed()));
     assert_eq!(CharacterPicks::default().initrole, Pick::None);
 }
+
+/// C `artilist[]`: the attacks, powers, target and price of an artifact (artilist.h).
+#[test]
+fn an_artifact_carries_the_rest_of_its_row() {
+    use nethacked_data::artifacts::{artifact_powers, vanilla_artifacts};
+    use nethacked_types::DamageType;
+    let excalibur = artifact_powers("ART_EXCALIBUR");
+    let attack = excalibur.attack.expect("it hits harder");
+    assert_eq!((attack.ad, attack.n, attack.d), (DamageType::Phys, 5, 10));
+    assert_eq!(excalibur.defense.map(|a| a.ad), Some(DamageType::DrainLife));
+    assert_eq!((excalibur.cost, excalibur.invoke), (4000, None));
+    assert!(vanilla_artifacts().iter().all(|a| a.powers.cost > 0));
+}

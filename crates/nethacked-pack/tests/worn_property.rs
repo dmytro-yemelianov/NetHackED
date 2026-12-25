@@ -67,6 +67,9 @@ fn absent_property_preserves_captured_pre_p07_export_hash_and_the_old_bundle_is_
     for item in json["items"].as_array_mut().unwrap() {
         item.as_object_mut().unwrap().remove("worn_property");
     }
+    for art in json["artifacts"].as_array_mut().unwrap() {
+        art.as_object_mut().unwrap().remove("powers"); // M7b X2: new field
+    }
     // M7b X1: C's other four roles are new
     json["roles"].as_array_mut().unwrap().retain(|r| {
         !["Caveman", "Priest", "Ranger", "Samurai"].contains(&r["id"].as_str().unwrap())

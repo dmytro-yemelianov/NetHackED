@@ -327,6 +327,31 @@ SPFX_BIT = {"nogen": 0x1, "restr": 0x2, "intel": 0x4, "speak": 0x8, "seek": 0x10
 ARTI_ALIGN = {1: "Lawful", 0: "Neutral", -1: "Chaotic", -128: "Unaligned"}
 
 
+# C `AD_*` of artilist[]'s attacks, as `DamageType` names them
+ARTI_AD = {"phys": "Phys", "fire": "Fire", "cold": "Cold", "elec": "Elec", "drli": "DrainLife", "stun": "Stun",
+           "drst": "DrainStr", "blnd": "Blind", "magm": "MagicMissile", "were": "Lycanthropy"}
+
+
+def render_artifact_powers(arts):
+    """The rest of C's artilist[] row of each artifact."""
+    def attack(a):
+        return f"Some(ArtiAttack {{ ad: DamageType::{ARTI_AD[a['ad']]}, n: {a['n']}, d: {a['d']} }})" if a else "None"
+
+    def word(s):
+        return f"Some({rs(s)}.to_owned())" if s else "None"
+    arms = ""
+    for a in arts:
+        targets = a.get("targets", [])
+        assert len(targets) <= 1, a["id"]
+        arms += (f"        {rs('ART_' + a['id'])} => ArtifactPowers {{ attack: {attack(a.get('attack'))}, "
+                 f"defense: {attack(a.get('defense'))}, carried: {attack(a.get('carried'))}, "
+                 f"cspfx: {sum(SPFX_BIT[x] for x in a.get('cspfx', [])):#x}, targets: {word(targets[0] if targets else None)}, "
+                 f"invoke: {word(a.get('invoke'))}, cost: {a['cost']}, color: {word(a.get('color'))} }},\n")
+    return ("\n/// The rest of C `artilist[]`'s row of the artifact `id`.\n// C: artilist.h artilist\n"
+            "pub fn artifact_powers(id: &str) -> ArtifactPowers {\n    match id {\n" + arms
+            + "        _ => ArtifactPowers::default(),\n    }\n}\n")
+
+
 def render_artifacts(arts):
     rows = []
     for a in arts:
@@ -341,7 +366,7 @@ def render_artifacts(arts):
              "pub const ARTIFACT_MARKS: &[(&str, u64, Alignment, Option<&str>)] = &[\n"
              + "".join(f"    ({rs('ART_' + a['id'])}, {sum(SPFX_BIT[x] for x in a['spfx']):#x}, "
                        f"Alignment::{ARTI_ALIGN[a['alignment']]}, {opt(a.get('race'))}),\n" for a in arts) + "];\n")
-    return HEADER + "pub const ARTIFACT_ROWS: &[ArtifactRow] = &[\n" + "".join(rows) + "];\n" + worn + marks
+    return HEADER + "pub const ARTIFACT_ROWS: &[ArtifactRow] = &[\n" + "".join(rows) + "];\n" + worn + marks + render_artifact_powers(arts)
 
 
 def render_class_probs(tables):

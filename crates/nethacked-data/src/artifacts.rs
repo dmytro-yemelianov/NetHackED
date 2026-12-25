@@ -1,7 +1,7 @@
 //! C existing-object artifact generation; divine gifts and hack_artifacts excluded.
 use crate::{ItemKindId, Prop, Ruleset};
 use nethacked_arena::ItemRecord;
-use nethacked_types::Alignment;
+use nethacked_types::{Alignment, DamageType};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
@@ -16,8 +16,43 @@ pub struct ArtifactDef {
     pub gen_spe: i16,
     pub gift_value: u8,
     pub role: Option<String>,
+    /// C `artilist[]`'s attacks, powers, target, price and colour.
+    #[serde(default, skip_serializing_if = "ArtifactPowers::is_default")]
+    pub powers: ArtifactPowers,
     /// C artifact.c:2838 permapoisoned (canonical Grimtooth predicate).
     pub permanent_poison: bool,
+}
+/// C `struct attack` of an artifact: its damage type and dice.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(deny_unknown_fields)]
+pub struct ArtiAttack {
+    pub ad: DamageType,
+    pub n: u8,
+    pub d: u8,
+}
+
+/// The rest of C `struct artifact`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(deny_unknown_fields)]
+pub struct ArtifactPowers {
+    pub attack: Option<ArtiAttack>,
+    pub defense: Option<ArtiAttack>,
+    pub carried: Option<ArtiAttack>,
+    /// C `cspfx`: the powers it has while carried.
+    pub cspfx: u64,
+    /// C `mtype`: the flag or class of the monsters it is made against.
+    pub targets: Option<String>,
+    /// C `inv_prop`: what invoking it does.
+    pub invoke: Option<String>,
+    pub cost: u32,
+    pub color: Option<String>,
+}
+impl ArtifactPowers {
+    fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
 }
 type ArtifactRow = (
     &'static str,
@@ -67,6 +102,7 @@ pub fn vanilla_artifacts() -> Vec<ArtifactDef> {
             gift_value: a.5,
             role: a.6.map(str::to_owned),
             permanent_poison: a.7,
+            powers: artifact_powers(a.0),
         })
         .collect()
 }
