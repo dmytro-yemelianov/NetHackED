@@ -88,3 +88,8 @@
 {"EngraveWith":{"item_index":2,"text":"Elbereth"}}
 {"BreakWand":3}
 {"CastAsk":2}
+{"Invoke":3}
+"EatHere"
+"TinHere"
+"Terrain"
+"ListGenocided"

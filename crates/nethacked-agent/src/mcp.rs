@@ -95,7 +95,7 @@ pub const M6A_STEP_ACTIONS: &[&str] = &[
     "sit", "force", "loot", "tip", "quaff", "dip", "teleport", "overview", "annotate",
 ];
 
-/// M7a: the commands of magic, also in the schema enum. The item is `index`,
+/// M7a and M7b: the commands of magic and of items, also in the schema enum. The item is `index`,
 /// the square `target`.
 pub const M7_STEP_ACTIONS: &[&str] = &[
     "cast_at",
@@ -106,6 +106,11 @@ pub const M7_STEP_ACTIONS: &[&str] = &[
     "offer",
     "engrave_with",
     "break_wand",
+    "invoke",
+    "eat_here",
+    "tin_here",
+    "terrain",
+    "genocided",
 ];
 
 /// The tools, scrolls, wands and doors, also in the schema enum: without

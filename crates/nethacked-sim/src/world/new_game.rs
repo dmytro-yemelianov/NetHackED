@@ -10,15 +10,30 @@ fn initial_record(ruleset: &Ruleset, config: &CharacterConfig) -> i32 {
         .unwrap_or(INITIAL_ALIGNMENT_RECORD)
 }
 
+/// A game's seed and its random stream where the world takes it over: from the
+/// start, or where the character's choice left it.
+pub struct Stream {
+    pub seed: u64,
+    pub rng: ChaCha8Rng,
+}
+
+impl From<u64> for Stream {
+    fn from(seed: u64) -> Self {
+        let rng = ChaCha8Rng::seed_from_u64(seed);
+        Stream { seed, rng }
+    }
+}
+
 impl SimulationWorld {
     /// Initialize a new deterministic simulation world with a custom character configuration and ruleset.
     pub fn new_with_character_and_ruleset(
-        seed: u64,
+        stream: impl Into<Stream>,
         config: CharacterConfig,
         ruleset: Arc<Ruleset>,
         ruleset_ref: RulesetRef,
     ) -> Self {
         let (level, mut arena) = (DungeonLevel::default(), EntityArena::new());
+        let stream = stream.into();
         let player_id = ruleset.spawn_player_character(&config, level.stairs_up, &mut arena);
         let mut sim = Self {
             alignment_record: initial_record(&ruleset, &config),
@@ -58,8 +73,8 @@ impl SimulationWorld {
             mysterious_force_count: 0,
             role_name: format!("{:?}", config.role),
             role_id: Some(config.role),
-            rng: ChaCha8Rng::seed_from_u64(seed),
-            seed,
+            rng: stream.rng,
+            seed: stream.seed,
             event_log: Default::default(),
             max_event_log_len: Some(DEFAULT_MAX_EVENT_LOG_LEN),
             conducts: nethacked_types::ConductTracker::default(),
@@ -98,7 +113,6 @@ impl SimulationWorld {
             #[cfg(feature = "oracle")]
             replay: Default::default(),
         };
-        sim.role_init();
         sim.newgame(player_id, &config);
         sim
     }
@@ -117,6 +131,7 @@ impl SimulationWorld {
     /// What follows the empty world: the first level, the pet and the hero's things.
     // C: allmain.c newgame
     fn newgame(&mut self, player_id: ActorId, config: &CharacterConfig) {
+        self.role_init();
         self.init_umonster();
         self.newgame_level(player_id);
         self.scheduler.turn = 0; // C's moves until u_init_role (u_init.c:645)

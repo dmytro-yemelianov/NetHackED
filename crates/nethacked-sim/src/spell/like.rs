@@ -19,19 +19,16 @@ impl SimulationWorld {
             return;
         }
         self.exercise(Attr::Wis, true, events); // just for trying
-                                                // not ported: seffect_create_monster, seffect_confuse_monster,
-                                                // seffect_food_detection, seffect_scare_monster and
-                                                // seffect_taming (read.c, M7b)
         match otyp {
             Some(K::SPE_REMOVE_CURSE) => self.seffect_remove_curse(&sobj, events),
             Some(K::SPE_MAGIC_MAPPING) => {
                 self.seffect_magic_mapping(&sobj, events);
             }
-            Some(K::SPE_CREATE_MONSTER) => self.entered_stub("seffect_create_monster"),
-            Some(K::SPE_CONFUSE_MONSTER) => self.entered_stub("seffect_confuse_monster"),
-            Some(K::SPE_DETECT_FOOD) => self.entered_stub("seffect_food_detection"),
-            Some(K::SPE_CAUSE_FEAR) => self.entered_stub("seffect_scare_monster"),
-            Some(K::SPE_CHARM_MONSTER) => self.entered_stub("seffect_taming"),
+            Some(K::SPE_CREATE_MONSTER) => self.seffect_create_monster(book, events),
+            Some(K::SPE_CONFUSE_MONSTER) => self.seffect_confuse_monster(book, events),
+            Some(K::SPE_DETECT_FOOD) => self.seffect_food_detection(book, events),
+            Some(K::SPE_CAUSE_FEAR) => self.seffect_scare_monster(book, events),
+            Some(K::SPE_CHARM_MONSTER) => self.seffect_taming(book, events),
             _ => {}
         }
     }

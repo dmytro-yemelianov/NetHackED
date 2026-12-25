@@ -113,6 +113,7 @@ impl MonsterQuestion {
             kind: self.kind,
             rows: Vec::new(),
             heads: Vec::new(),
+            browse: None,
         }
     }
 }

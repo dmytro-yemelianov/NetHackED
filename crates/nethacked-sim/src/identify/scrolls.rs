@@ -11,6 +11,7 @@ use crate::detect::{TER_DETECT, TER_MAP, TER_OBJ, TER_TRP};
 use crate::events::GameEvent;
 use crate::mon_types::MmFlags;
 use crate::props::effects::dist2;
+use crate::question::BrowseView;
 use crate::question::{MagicAsk, QuestionRow};
 use crate::trap::parts::Part;
 use crate::world::{say, SimulationWorld};
@@ -276,7 +277,11 @@ impl SimulationWorld {
         }
         if !self.level.flags.hero_memory || unconstrained {
             let what = Messages::anything_of_interest(self.locale);
-            self.browse_map(TER_DETECT | TER_MAP | TER_TRP | TER_OBJ, what);
+            let view = BrowseView {
+                ter_typ: TER_DETECT | TER_MAP | TER_TRP | TER_OBJ,
+                ..Default::default()
+            };
+            self.browse_map(view, what);
             self.map_redisplay();
         } else {
             self.reconstrain_map();

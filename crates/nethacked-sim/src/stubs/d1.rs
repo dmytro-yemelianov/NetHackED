@@ -37,6 +37,22 @@ impl SimulationWorld {
         0
     }
 
+    // The symbol looked for; `None`: Escape.
+    // C: part of detect.c use_crystal_ball
+    pub(crate) fn crystal_ball_looks(
+        &mut self,
+        _obj: ItemId,
+        _symbol: Option<char>,
+        _events: &mut Vec<GameEvent>,
+    ) {
+        self.entered_stub("crystal_ball_looks");
+    }
+
+    // C: detect.c reveal_terrain
+    pub(crate) fn reveal_terrain(&mut self, _ter_typ: Option<u32>, _events: &mut Vec<GameEvent>) {
+        self.entered_stub("reveal_terrain");
+    }
+
     // C: read.c seffect_food_detection
     pub(crate) fn seffect_food_detection(&mut self, _sobj: ItemId, _events: &mut Vec<GameEvent>) {
         self.entered_stub("seffect_food_detection");

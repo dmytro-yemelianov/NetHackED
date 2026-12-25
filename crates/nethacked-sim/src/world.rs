@@ -20,6 +20,7 @@ use crate::events::GameEvent;
 mod hero_ctx;
 mod losehp;
 mod new_game;
+pub use new_game::Stream;
 mod role_init;
 mod save;
 mod starting;

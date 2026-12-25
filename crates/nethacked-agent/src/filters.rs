@@ -68,6 +68,7 @@ pub(crate) const APPLY: ItemQuery = with_gold(
     query("use or apply", apply_ok, false, Fit::Exclude),
 );
 pub(crate) const RUB: ItemQuery = query("rub", rub_ok, false, Fit::Exclude);
+pub(crate) const INVOKE: ItemQuery = query("invoke", invoke_ok, false, Fit::Exclude);
 pub(crate) const OFFER: ItemQuery = query("sacrifice", offer_ok, false, Fit::Exclude);
 /// C `ready_ok(NULL)` downplays `-` with nothing quivered; the quiver
 /// command suggests it otherwise.
@@ -365,6 +366,12 @@ fn drink_ok(w: &SimulationWorld, index: usize) -> Fit {
 // C: read.c read_ok
 fn read_ok(w: &SimulationWorld, index: usize) -> Fit {
     by_class(w, index, &[C::Scroll, C::Spellbook], Fit::Downplay)
+}
+
+// C: artifact.c invoke_ok
+fn invoke_ok(w: &SimulationWorld, index: usize) -> Fit {
+    let id = crate::getobj::carried_ids(w).get(index).copied();
+    crate::question::fit_of(id.map(|id| w.invoke_ok(id)))
 }
 
 // C: eat.c eat_ok, is_edible

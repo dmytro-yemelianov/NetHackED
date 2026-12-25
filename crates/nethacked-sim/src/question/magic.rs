@@ -2,8 +2,9 @@
 //! state. The port of the asking function opens one and goes on from its
 //! answer; until then an answer of the right kind ends the question.
 
-use nethacked_arena::ItemId;
+use nethacked_arena::{ActorId, ItemId};
 use nethacked_core::{energy::NORMAL_SPEED, Reply};
+use nethacked_types::Coord;
 use serde::{Deserialize, Serialize};
 
 use super::{PendingQuestion, QuestionKind, QuestionRow, QuestionView};
@@ -26,7 +27,7 @@ pub enum MagicAsk {
         casting: Option<Casting>,
     },
     /// detect.c `browse_map` -> `getpos`: a look about the map.
-    Browse { ter_typ: u32 },
+    Browse { view: BrowseView },
     /// read.c `do_stinking_cloud` -> `getpos`.
     CloudWhere { mention_stinking: bool },
     /// apply.c `use_mirror` -> `getdir`.
@@ -63,6 +64,17 @@ pub enum MagicAsk {
     },
     /// zap.c `wish_history_menu`: the wishes, newest first.
     EarlierWishes { wishes: Vec<String> },
+}
+
+/// What a `Browse` question shows (C `getpos` with `iflags.terrainmode`):
+/// the layers of `ter_typ` and what was detected.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BrowseView {
+    pub ter_typ: u32,
+    /// Monsters detected, each at its square.
+    pub monsters: Vec<(Coord, ActorId)>,
+    /// Objects detected, each at its square.
+    pub objects: Vec<(Coord, ItemId)>,
 }
 
 /// A question of magic.
@@ -124,6 +136,10 @@ impl MagicQuestion {
             kind: self.ask.kind(),
             rows: self.rows.clone(),
             heads: self.heads.clone(),
+            browse: match &self.ask {
+                MagicAsk::Browse { view } => Some(view.clone()),
+                _ => None,
+            },
         }
     }
 }

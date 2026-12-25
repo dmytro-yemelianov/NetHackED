@@ -42,7 +42,8 @@ pub use equipment::{CannotKick, Evasion, KickLine, WoundedLeg};
 pub use equipment::{CannotLoot, Fixture, HornGift, LootRow, SpillEnd, Spillage};
 pub use gait::Gait;
 pub use hero::{
-    BallLine, ChangeLine, FormLine, GlobLine, HolyDrink, PulledOutOf, StairPassage, StickyEscape,
+    BallLine, ChangeLine, FormLine, GlobLine, HolyDrink, MealRisk, PulledOutOf, StairPassage,
+    StickyEscape,
 };
 pub use identifying::{GemGift, Reappears};
 pub use invent::Adjusted;

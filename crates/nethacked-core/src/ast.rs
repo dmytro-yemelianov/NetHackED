@@ -146,6 +146,16 @@ pub enum ActionAst {
     KnownSpells,
     /// `#offer` of what lies here (C `floorfood("sacrifice")`).
     OfferHere,
+    /// `#invoke` the carried object (C `doinvoke`).
+    Invoke(usize),
+    /// `e` of what lies here (C `floorfood("eat")`).
+    EatHere,
+    /// The tinning kit on what lies here (C `floorfood("tin")`).
+    TinHere,
+    /// `#terrain` (C `doterrain`).
+    Terrain,
+    /// `#genocided` (C `dogenocided`).
+    ListGenocided,
     /// Engrave with a carried object (C `doengrave`'s `getobj`).
     EngraveWith {
         item_index: usize,
