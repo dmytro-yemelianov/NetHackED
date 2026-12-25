@@ -8,7 +8,7 @@ tn-cursed-safe	differs Draw	0
 tn-discard	differs Draw	0
 tn-egg-eat	differs Message	0
 tn-egg-laid	whole	4
-tn-egg-laid-hatch	unplayed command 2: no key
+tn-egg-laid-hatch	stub hatch_egg	4
 tn-egg-stale	differs Draw	0
 tn-empty	differs Draw	0
 tn-empty-hallu	differs Draw	0

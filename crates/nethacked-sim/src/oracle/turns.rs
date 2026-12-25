@@ -13,7 +13,6 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 
 use nethacked_core::energy::NORMAL_SPEED;
 use nethacked_core::ActionAst;
-use nethacked_data::MonsterSpeciesId;
 use nethacked_i18n::{Locale, Messages};
 use nethacked_types::DoorState;
 
@@ -28,10 +27,12 @@ use crate::world::SimulationWorld;
 mod keys;
 mod magic_keys;
 mod replies;
+mod setup;
 use keys::{
     asked_replies, cursor_moved, cursor_reply, group_action, is_answer, is_prefix, is_setup,
     picked, travel_action, travel_picking, Command,
 };
+use setup::{looked, set_up};
 
 /// The lines after which C reads the cursor's keys.
 const ASKS_A_PLACE: [fn(Locale) -> &'static str; 3] = [
@@ -143,7 +144,10 @@ impl Turns {
         if travel || self.cursor_moves() || m.starts_with("(For instructions type a '") {
             return;
         }
-        let browses = m.starts_with("Move cursor to monster of"); // `browse_map`
+        // C: detect.c browse_map
+        let browses = ["Move cursor to monster of", "Move cursor to anything of"]
+            .iter()
+            .any(|p| m.starts_with(p));
         if self.group.is_empty() && !browses {
             return;
         }
@@ -174,7 +178,8 @@ impl Turns {
             std::mem::take(&mut self.msgs),
         );
         if group.iter().any(|g| is_setup(g)) {
-            // C's own lines make the world; its draws and messages are not a command's
+            self.exp.end_group(); // the lines that wait for the block's end
+                                  // C's own lines make the world; its draws and messages are not a command's
             (*actual, self.touched) = (set_up(&self.exp.world, &group, draws), Touched::default());
             return true;
         }
@@ -184,6 +189,7 @@ impl Turns {
         let Some((action, count)) = playable(&mut self.report, command, found) else {
             return false;
         };
+        drop_object_answer(&action, &mut replies);
         self.report.played += 1;
         self.exp.end_group(); // the monsters of a new level
 
@@ -215,6 +221,13 @@ impl Turns {
     }
 }
 
+/// The first answer of `e` named the object, unless she was asked about the floor.
+fn drop_object_answer(action: &Command, replies: &mut Vec<String>) {
+    if matches!(action, Command::Act(ActionAst::Eat(_))) && !replies.is_empty() {
+        replies.remove(0);
+    }
+}
+
 /// The command to play, or why the replay stops at it: a key with no action,
 /// or a command the engine does not have.
 fn playable(
@@ -232,31 +245,6 @@ fn playable(
     };
     report.stopped = Some(format!("command {command}: {why}"));
     None
-}
-
-/// The world where C's hero has looked round (its `vision_recalc` before the
-/// first command): what she sees then stays until the next one.
-fn looked(world: &SimulationWorld) -> SimulationWorld {
-    let mut w = world.clone();
-    w.vision = w.view_from_here();
-    w
-}
-
-/// The world after a command of the driver. After `alone` only the angels stay: C tells the
-/// monsters it took away only after the next command (scripts/oracle/oraclestate.h).
-fn set_up(exp: &SimulationWorld, group: &[String], draws: Vec<Draw>) -> SimulationWorld {
-    let mut w = looked(exp);
-    if group.iter().any(|g| g == "alone") {
-        w.attach_soft_tape(draws);
-        let angel = w.species_index(MonsterSpeciesId::ANGEL);
-        for mon in w.fmon() {
-            if w.monsndx(mon) != angel {
-                w.mongone(mon, &mut Vec::new());
-            }
-        }
-        w.dmonsfree();
-    }
-    w
 }
 
 type Found = Option<(Option<u32>, DiffKind, String, Option<&'static str>)>;
@@ -326,8 +314,13 @@ fn step(
 }
 
 /// C's line without what its debug mode adds to it (the kit runs in debug mode, the
-/// engine has none): priest.c:649's " (base %ld)" in the priest's request.
+/// engine has none): priest.c:649's " (base %ld)" in the priest's request. And the line of
+/// eat.c:2184, which the kit's C (a macOS build) says of an apple where the engine, as C's
+/// UNIX build, says "Core dumped.".
 fn without_debug(msg: &str) -> String {
+    if msg == "Delicious!  Must be a Macintosh!" {
+        return "Core dumped.".into();
+    }
     match msg.split_once(" (base ") {
         Some((line, _)) if msg.ends_with(").") => format!("{line}."),
         _ => msg.to_string(),
