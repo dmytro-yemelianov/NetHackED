@@ -128,11 +128,10 @@ impl SimulationWorld {
     }
 
     /// C `align_gtitle` of the god she began with, whose gender is `quest_status.godgend`.
-    // not modelled: the gods a Priest borrows, one of whom may be a goddess (M8)
     // C: questpgr.c convert_arg
     fn gtitle(&self) -> &'static str {
         let align = alignment_of(self.ualignbase_original());
-        self.role_id.map_or("god", |role| align_gtitle(role, align))
+        (self.pantheon_role()).map_or("god", |role| align_gtitle(role, align))
     }
 
     /// C `qtext_pronoun(who, which)`: the pronoun of the god, the leader, the nemesis, or of the

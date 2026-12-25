@@ -72,6 +72,7 @@ impl SimulationWorld {
             hero_race: config.race,
             mysterious_force_count: 0,
             role_id: Some(config.role),
+            pantheon: None,
             rng: stream.rng,
             seed: stream.seed,
             event_log: Default::default(),

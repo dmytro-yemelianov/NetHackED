@@ -5,11 +5,11 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use nethacked_arena::ActorSex;
-use nethacked_data::{CharacterConfig, Gender, RaceId, RoleId};
+use nethacked_data::{get_patron_deity, CharacterConfig, Gender, RaceId, RoleId};
 use nethacked_sim::mon_types::MmFlags;
 use nethacked_sim::oracle::{self, Draw, Trace, TraceEvent};
 use nethacked_sim::{SimulationWorld, WornMask};
-use nethacked_types::{Alignment, Skill};
+use nethacked_types::{Alignment, Skill, Tile};
 
 /// The recorded new games, by name.
 fn new_games() -> Vec<String> {
@@ -97,6 +97,44 @@ fn role_init_draws_the_genders_of_her_quest_and_the_gods_of_a_priest() {
             assert_eq!(w.quest_state.nemgend, u8::from(d.result < 50), "{name}");
         }
     });
+}
+
+// C: role.c role_init; pray.c align_gname
+#[test]
+fn a_priest_has_the_gods_of_another_role() {
+    let mut seen = std::collections::BTreeSet::new();
+    for seed in 1..=20 {
+        let mut w = SimulationWorld::new_with_character(
+            seed,
+            CharacterConfig {
+                role: RoleId::Priest,
+                alignment: Alignment::Neutral,
+                ..CharacterConfig::default()
+            },
+        );
+        let role = w.pantheon.expect("a Priest borrows gods");
+        assert_ne!(role, RoleId::Priest);
+        let hers = get_patron_deity(role, Alignment::Neutral).name;
+        assert_ne!(hers, "Moloch");
+        let c = w.hero_coord();
+        w.level.set_tile(
+            c,
+            Tile::Altar {
+                align: Alignment::Neutral,
+                sanctum: false,
+                shrine: false,
+            },
+        );
+        let rules = std::sync::Arc::clone(&w.ruleset);
+        let saved = w.to_save_json().unwrap();
+        let again = SimulationWorld::from_save_json(&saved, rules, &w.ruleset_ref).unwrap();
+        let altar = again.dfeature_at(c).unwrap();
+        assert!(altar.contains(&hers), "{seed}: {altar}");
+        seen.insert(hers);
+    }
+    assert!(seen.len() > 3, "{seen:?}");
+    let valkyrie = SimulationWorld::new_with_character(1, CharacterConfig::default());
+    assert_eq!(valkyrie.pantheon, None);
 }
 
 // C: u_init.c u_init_misc

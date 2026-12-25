@@ -49,7 +49,7 @@ fn background(w: &SimulationWorld, end: &GameEnd) -> Vec<String> {
     let g = Greeting::of(w);
     let level = w.arena.actors.get(w.player_id).map_or(1, |p| p.level);
     let mut out = vec![Messages::enl_hero(level, &g.race, &g.role, loc)];
-    if let Some(role) = w.role_id {
+    if let Some(role) = w.pantheon_role() {
         let p = get_pantheon_for_role(role);
         let gods = [
             (Alignment::Lawful, p.lawful.name),

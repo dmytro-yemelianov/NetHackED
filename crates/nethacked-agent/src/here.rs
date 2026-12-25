@@ -294,7 +294,7 @@ fn dfeature_at(w: &SimulationWorld, c: Coord) -> Option<String> {
 
 /// C `dfeature_at` of an altar, with `a_gname`.
 fn altar_to(w: &SimulationWorld, c: Coord, align: Alignment, high: bool) -> String {
-    let god = match (align, w.role_id) {
+    let god = match (align, w.pantheon_role()) {
         (Alignment::Unaligned, _) => "Moloch".to_string(),
         (_, Some(role)) => get_patron_deity(role, align).name,
         // A save that lost its role: the farlook name.
