@@ -11,14 +11,14 @@ The board of M7b is in the git history (`8f6b8832`); its reports are in `~/.cach
 | X1 | sim | Sonnet | done | `272b32fa` | fields of steed, leash, quest and time; one golden moved, proven; F53, F212 fixed |
 | X2 | sim | Sonnet | done | `9f3dbbb8` | actions, questions, stubs; F210 fixed |
 | O1 | oracle | Sonnet | done | `61a6a660` | 770 scenes; a `@want` that other traces meet is refused; ten older scenes do not show their names |
-| O2 | oracle | Sonnet | runs | `f161d796` | the replay plays and compares; the traces are recorded again, `@forms` was never on |
-| H1 | form | Opus | waits | | |
+| O2 | oracle | Sonnet | done | `f4afc0f6` | the replay plays and compares; all 770 traces recorded again, `@forms` had never been on; 51 replay whole |
+| H1 | form | Opus | runs | | |
 | H2 | form | Opus | waits | | |
-| L1 | ride | Opus | waits | | |
+| L1 | ride | Opus | runs | | |
 | S1 | ride | Opus | waits | | |
-| T1 | tools1 | Opus | waits | | |
+| T1 | tools1 | Opus | runs | | |
 | T3 | tools1 | Opus | waits | | |
-| T2 | tools2 | Opus | waits | | |
+| T2 | tools2 | Opus | runs | | |
 | F1 | surface | Sonnet | waits | | |
 | Z1 | sim | Sonnet | waits | | |
 
