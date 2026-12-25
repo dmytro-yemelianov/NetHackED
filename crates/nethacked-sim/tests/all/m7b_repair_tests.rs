@@ -141,6 +141,26 @@ fn a_meal_left_on_a_level_is_resumed() {
     assert_eq!(w.conducts.food, eaten);
 }
 
+/// restore.c restobjchn (`spbook.o_id`): the spellbook she began and left on a
+/// level is the one she goes on with.
+#[test]
+fn a_book_left_on_a_level_is_studied_on() {
+    let (mut w, here) = on_the_stairs();
+    let book = thing(&mut w, "spellbook of force bolt", here);
+    w.spells.spbook.book = Some(book);
+    w.spells.spbook.delay = -3;
+    down(&mut w);
+    let mut w = loaded(&w);
+    up(&mut w);
+    let book = w.spells.spbook.book.expect("kept");
+    assert!(w.arena.items.get(book).is_some(), "the book that is there");
+    play(&mut w, ActionAst::PickUp);
+    let at = letter(&w, book);
+    let lines = play(&mut w, ActionAst::Read(at));
+    let on = "You continue your efforts to memorize the spell.";
+    assert!(lines.contains(&on.into()), "{lines:?}");
+}
+
 /// eat.c cpostfx: the tin left on another level is not the one she eats, and
 /// a shapeshifter's flesh feeds her no more for it.
 #[test]

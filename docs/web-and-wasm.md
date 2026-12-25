@@ -17,6 +17,7 @@ web/index.html developer client + web/packs.html pack manager (GitHub Pages)
 
 - **`nethacked-wasm`** is a thin `wasm-bindgen` layer.
   - `WasmGameSession` wraps the engine's `AgentSession`. It uses the same command parser as the MCP, JSON-RPC and GraphQL frontends.
+  - `WasmChoice` is the choice of a character: keys in, the question to draw out, at last a session (`intoSession`, `intoPackSession`).
   - `WasmPack` wraps a resolved rule pack.
   - `WasmGameSession.newWithPack(seed, role, race, name, pack)` starts a game on a pack.
 - **`web/play/`** is the clean game.
@@ -89,6 +90,7 @@ The page finds its assets through a single `<meta name="nethacked-base">` tag. I
 | Levels (v0.12.0, `--release`) | 9.8 MB | 3.4 MB |
 | Endgame (v0.13.0, `--release`) | 10.1 MB | 3.5 MB |
 | Magic (v0.14.0, `--release`) | 11.2 MB | 3.9 MB |
+| Characters (v0.15.0, `--release`) | 12.0 MB | 4.2 MB |
 
 The growth up to v0.3.0 comes from `toml` and `toml_edit`, `sha2`, and the `Deserialize` impls for every data table. These are needed to build and verify packs in the browser. If first-load time becomes a problem, the pack tooling can be split into a second, lazily loaded wasm module. The clean game page would then only download the engine.
 
