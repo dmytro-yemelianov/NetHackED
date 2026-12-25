@@ -91,6 +91,9 @@ impl SimulationWorld {
             hmd.hittxt = true;
         }
         self.hmon_hitmon_msg_hit(&hmd, mon, obj, blow, events);
+        if let Some(obj) = obj.filter(|_| hmd.dryit) {
+            self.dry_a_towel(obj.id, -1, true, events);
+        }
         if hmd.silvermsg {
             self.hmon_hitmon_msg_silver(&hmd, mon, events);
         }
@@ -164,8 +167,7 @@ impl SimulationWorld {
     }
 
     // not modelled: a stone missile through a xorn or an earth elemental,
-    // its `hit` with `mshot_xname` and its `wakeup` (M7c); a shade's
-    // `shade_aware` (M7c)
+    // its `hit` with `mshot_xname` and its `wakeup` (M7c)
     // C: uhitm.c hmon_hitmon_do_hit
     fn hmon_hitmon_do_hit(
         &mut self,
@@ -194,13 +196,10 @@ impl SimulationWorld {
             // in case potion effect causes transformation
             let shade = self.weapon_target(mon.id).shade;
             (hmd.hittxt, hmd.dmg) = (true, i32::from(!shade));
-        } else if !self.hmon_hitmon_splash(hmd, obj, mon, events) {
-            // not modelled: the rest of hmon_hitmon_misc_obj (C's weight-based
-            // damage of a non-weapon and its eggs: objects, M7b); the engine
-            // rolls the item's die, else rnd(2).
-            let die = if mon.big { obj.ldam } else { obj.sdam };
-            let die = if die == 0 { 2 } else { die };
-            hmd.dmg = self.rnd(die) as i32;
+        } else if mon.shade && !Self::shade_aware(obj) {
+            hmd.dmg = 0;
+        } else {
+            self.hmon_hitmon_misc_obj(hmd, obj, mon, events);
         }
     }
 

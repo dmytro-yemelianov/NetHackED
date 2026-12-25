@@ -6,7 +6,7 @@ The port work left, derived from the C call graph: each cluster is a group of un
 
 ## How it is derived
 
-- **Graph.** 1664 mechanics functions. 1398 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 256 unported functions remain, with 141 calls among them.
+- **Graph.** 1664 mechanics functions. 1399 are ported (`rust_src` is not empty) and 10 more are c_logic's own draw, message and prompt primitives (`You`, `yn_function`, ...): both are fixed points that cut the graph. 255 unported functions remain, with 140 calls among them.
 - **Clusters.** Strongly connected parts first: 0 with more than one function ( functions); a part above the slice size is cut by file, then into callee-first runs. Then a group called from one group only joins it; then groups that call each other in the same file join; then what is left of a file packs in source order, one milestone hint at a time. No merge goes above the slice size; a single function above it is a cluster of its own.
 - **Slice size.** The median engine slice of the M2, M3, M4, M5A, M5B, M5C, M6A, M6B, M6B, M6C, M7A and M7B plans (below): at most 15 functions and 867 C lines (`end - line`). Draws and messages are shown, not capped.
 - **Milestone.** Through the parity rows that cite a cluster's functions in their C column (the earliest open milestone among them; a row's milestone comes from the roadmap's exit criteria and scope, rules in the script). Else the roadmap's scope by file (the `.c` files the scope names, and those a ruled parity section names), else by area (`monsters` M5, `levelgen` M6c, `hero` M7). Else unassigned, with the first milestone that calls it.
@@ -182,12 +182,12 @@ Unassigned clusters are split by the first milestone that calls them, directly o
 | Milestone | Clusters | Functions | C lines | Draws | Messages | by rows | by file | by area |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | M5 Living monsters | 1 | 2 | 93 | 0 | 3 | 0 | 0 | 1 |
-| M7 Content breadth | 9 | 43 | 3292 | 60 | 205 | 4 | 3 | 2 |
+| M7 Content breadth | 8 | 41 | 3189 | 56 | 193 | 3 | 3 | 2 |
 | M8 Text, flavor and meta | 9 | 51 | 3249 | 9 | 42 | 3 | 6 | 0 |
 | unassigned, first called from M7 | 1 | 2 | 95 | 0 | 5 | 0 | 0 | 0 |
 | unassigned, first called from M8 | 1 | 2 | 119 | 0 | 0 | 0 | 0 | 0 |
-| unassigned, first called from no milestone | 37 | 156 | 9482 | 70 | 347 | 0 | 0 | 0 |
-| all | 58 | 256 | 16330 | 139 | 602 | | | |
+| unassigned, first called from no milestone | 37 | 157 | 9564 | 74 | 357 | 0 | 0 | 0 |
+| all | 57 | 255 | 16309 | 139 | 600 | | | |
 
 ## Calls against the milestone order
 
@@ -208,19 +208,18 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## M7 — Content breadth
 
-9 clusters, 43 functions, 3292 C lines, 60 draws, 205 messages.
+8 clusters, 41 functions, 3189 C lines, 56 draws, 193 messages.
 
 | # | Functions | Lines | Draws | Msgs | Why | Parity rows | Later |
 |---|---|---:|---:|---:|---|---|---|
 | M7-01 | eat.c: Hear_again | 8 | 1 | 0 | file | - | - |
 | M7-02 | uhitm.c: mon_maybe_unparalyze, demonpet, damageum, explum, start_engulf, gulpum, hmonas; weapon.c: silver_sears | 824 | 15 | 39 | file | monsters-combat: Polymorphed-hero attacks (hmonas) | U-01 |
 | M7-03 | steed.c: use_saddle, landing_spot, dismount_steed, maybewakesteed, poly_steed | 503 | 7 | 23 | rows | hero: Dismount and landing spot; hero: Saddling | - |
-| M7-04 | apply.c: m_unleash, check_leash, use_whip; steed.c: kick_steed | 441 | 13 | 38 | rows | hero: Riding skill, kick steed, steed exercise, falls | U-01 |
+| M7-04 | apply.c: its_dead, use_stethoscope, m_unleash, check_leash, use_whip; insight.c: ustatusline; steed.c: kick_steed | 791 | 16 | 59 | rows | hero: Riding skill, kick steed, steed exercise, falls; objects-dungeon: Stethoscope | U-01 |
 | M7-05 | apply.c: use_unicorn_horn; cmd.c: domonability; insight.c: youhiding; polyself.c: dobreathe, dospit, doremove, dospinweb, dosummon, dogaze, dohide, dopoly, domindblast; rnd.c: shuffle_int_array | 749 | 13 | 58 | rows | hero: Polyform abilities (#monster: breathe, spit, gaze, hide, summon, web, mind blast); flow-ui: #monster (M-m) | U-01 |
-| M7-06 | apply.c: use_towel, its_dead, use_stethoscope; insight.c: ustatusline; weapon.c: dry_a_towel | 453 | 7 | 33 | rows | objects-dungeon: Stethoscope | - |
-| M7-07 | quest.c: finish_quest, nemesis_speaks, prisoner_speaks | 91 | 2 | 4 | area | monsters-combat: Nemesis speech, nemesis artifact drop | - |
-| M7-08 | hack.c: still_chewing, maybe_wail, showdamage | 213 | 1 | 10 | file | - | - |
-| M7-09 | attrib.c: rnd_attr | 10 | 1 | 0 | area | - | - |
+| M7-06 | quest.c: finish_quest, nemesis_speaks, prisoner_speaks | 91 | 2 | 4 | area | monsters-combat: Nemesis speech, nemesis artifact drop | - |
+| M7-07 | hack.c: still_chewing, maybe_wail, showdamage | 213 | 1 | 10 | file | - | - |
+| M7-08 | attrib.c: rnd_attr | 10 | 1 | 0 | area | - | - |
 
 ## M8 — Text, flavor and meta
 
@@ -240,7 +239,7 @@ Calls from a cluster into a cluster of a later milestone, or into an unassigned 
 
 ## Unassigned
 
-39 clusters, 160 functions, 9696 C lines, 70 draws, 352 messages.
+39 clusters, 161 functions, 9778 C lines, 74 draws, 362 messages.
 
 No parity row, scope file or area places these. *First called from* is the earliest milestone that calls one, directly or through other unassigned clusters; *Callers* are the clusters that call it from there.
 
@@ -266,8 +265,8 @@ No parity row, scope file or area places these. *First called from* is the earli
 | U-18 | symbols.c: do_symset | 190 | 0 | 3 | - | - | - |
 | U-19 | report.c: dobugreport | 10 | 0 | 1 | - | - | - |
 | U-20 | cmd.c: randomkey, rnd_extcmd_idx, dotherecmdmenu, there_cmd_menu, yn_function_menu, dosuspend_core | 209 | 12 | 2 | - | - | - |
-| U-21 | apply.c: magic_whistled, use_leash, use_leash_core, mleashed_next2u, fig_transform, figurine_location_checks, use_grease, use_stone, use_trap, set_trap, use_cream_pie, use_royal_jelly | 845 | 8 | 61 | - | - | - |
-| U-22 | apply.c: use_pole, use_grapple, flip_through_book | 332 | 9 | 34 | - | - | - |
+| U-21 | apply.c: use_towel, magic_whistled, use_leash, use_leash_core, mleashed_next2u, fig_transform, figurine_location_checks, use_grease, use_stone, use_trap, set_trap, use_cream_pie | 860 | 12 | 65 | - | - | - |
+| U-22 | apply.c: use_pole, use_royal_jelly, use_grapple, flip_through_book | 399 | 9 | 40 | - | - | - |
 | U-23 | end.c: fuzzer_savelife | 71 | 6 | 0 | - | - | - |
 | U-24 | windows.c: genl_message_menu, genl_putmsghistory | 32 | 0 | 2 | - | - | - |
 | U-25 | uhitm.c: hitum_cleave, hmon_hitmon_jousting, hmon_hitmon_stagger, shade_miss, joust, steal_it | 291 | 5 | 8 | - | - | - |

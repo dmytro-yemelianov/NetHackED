@@ -18,6 +18,7 @@ mod up;
 mod volley;
 
 pub(crate) use flight::{closed_door, isok, throwing_weapon, zap_pos};
+pub(crate) use thit::msize;
 pub(crate) use volley::multishot_class_bonus;
 
 use nethacked_arena::ItemId;

@@ -13,8 +13,7 @@ use crate::weapon::{Target, WeaponObj};
 use crate::world::{say, SimulationWorld};
 
 impl SimulationWorld {
-    /// The venom or the pie `obj` bursts on `mon`; whether it was one. What
-    /// left a hand is used up by the throw's end.
+    /// The venom or the pie `obj` bursts on `mon`; whether it was one.
     // C: part of uhitm.c hmon_hitmon_misc_obj
     pub(super) fn hmon_hitmon_splash(
         &mut self,
@@ -48,8 +47,9 @@ impl SimulationWorld {
             }
             _ => return false,
         }
-        if hmd.thrown == Hmon::Melee {
-            self.useup(obj.id);
+        match hmd.thrown {
+            Hmon::Melee => self.useup(obj.id),
+            _ => self.obfree(obj.id),
         }
         (hmd.hittxt, hmd.get_dmg_bonus) = (true, false);
         true

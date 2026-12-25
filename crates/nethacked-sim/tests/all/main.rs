@@ -180,6 +180,7 @@ mod objnam_forms_tests;
 mod objnam_tests;
 mod observe_tests;
 mod occupation_tests;
+mod odd_blow_tests;
 mod oracle_attacks;
 mod oracle_attributes;
 mod oracle_dice;

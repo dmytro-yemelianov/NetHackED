@@ -10,17 +10,17 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1796 | 432 | 13,360 | 103 | 528 |
+| done | 2228 | 1797 | 431 | 13,340 | 89 | 523 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 818 | 172 | 6,666 | 102 | 230 |
+| M7 | 990 | 820 | 170 | 6,629 | 103 | 230 |
 | M8 | 262 | 55 | 207 | 9,129 | 19 | 42 |
 | ui | 1185 | 195 | 990 | 28,823 | 17 | 85 |
-| **all** | 5075 | 3252 | 1823 | 58,615 | 242 | 972 |
+| **all** | 5075 | 3255 | 1820 | 58,558 | 229 | 967 |
 
 ## The plan's tree (M7b)
 
-267 functions on the cards' **Ports** lines, 248 ported; 93 calls their Rust does not make and no marker excuses (15 observable, the rest silent; silent ones in italics); 23 unported functions they reach (1,090 C lines), 0 of them without an owner.
+267 functions on the cards' **Ports** lines, 248 ported; 73 calls their Rust does not make and no marker excuses (0 observable, the rest silent; silent ones in italics); 23 unported functions they reach (1,090 C lines), 0 of them without an owner.
 
 | Owner | Reached unported functions | C lines |
 |---|---:|---:|
@@ -228,11 +228,11 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 ### Y2
 
-1 ports, 1 ported, 22 missing calls, 0 unported functions reached.
+1 ports, 1 ported, 2 missing calls, 0 unported functions reached.
 
 | Port | Missing calls |
 |---|---|
-| uhitm.c `hmon_hitmon_misc_obj` | `exercise`, `mon_nam`, `breaktest`, `explode`, `useupall`, `place_object`, `setmangry`, `monflee`, `munstone`, `observe_object`, `singular`, `xname`, `obfree`, `minstapetrify`, `dmgval`, *`change_luck`*, *`weight`*, *`Resists_Elem`*, *`can_blnd`*, *`mon_hates_blessings`*, *`mon_hates_silver`*, *`obj_stop_timers`* |
+| uhitm.c `hmon_hitmon_misc_obj` | *`mon_hates_blessings`*, *`mon_hates_silver`* |
 
 ### Z1
 
@@ -412,6 +412,7 @@ Silent calls are in italics.
 | dothrow.c `swallowit` | *`throwit_return`* |
 | dothrow.c `thitmonst` | *`is_quest_artifact`* |
 | dothrow.c `throw_gold` | *`dmgtype_fromattack`*, *`on_level`* |
+| dothrow.c `throw_obj` | `dry_a_towel` |
 | dothrow.c `throwit` | *`autoreturn_weapon`*, *`on_level`* |
 | dothrow.c `will_hurtle` | *`isok`* |
 | dungeon.c `Can_fall_thru` | *`on_level`* |
@@ -461,6 +462,7 @@ Silent calls are in italics.
 | end.c `savelife` | *`sticks`* |
 | engrave.c `can_reach_floor` | *`on_level`*, *`sticks`* |
 | engrave.c `doengrave` | *`set_occupation`*, *`stylus_ok` (callback)* |
+| engrave.c `doengrave_sfx_item` | `dry_a_towel` |
 | engrave.c `engrave` | *`engr_at`* |
 | engrave.c `make_engr_at` | *`del_engr`*, *`engr_at`* |
 | engrave.c `make_grave` | *`t_at`* |
@@ -893,7 +895,7 @@ Silent calls are in italics.
 | uhitm.c `hitum` | *`is_art`* |
 | uhitm.c `hmon_hitmon` | *`is_art`* |
 | uhitm.c `hmon_hitmon_do_hit` | *`artifact_light`* |
-| uhitm.c `hmon_hitmon_misc_obj` | *`Resists_Elem`*, *`can_blnd`*, *`change_luck`*, *`mon_hates_blessings`*, *`mon_hates_silver`*, *`obj_stop_timers`*, *`weight`*, `breaktest`, `dmgval`, `exercise`, `explode`, `minstapetrify`, `mon_nam`, `monflee`, `munstone`, `obfree`, `observe_object`, `place_object`, `setmangry`, `singular`, `useupall`, `xname` |
+| uhitm.c `hmon_hitmon_misc_obj` | *`mon_hates_blessings`*, *`mon_hates_silver`* |
 | uhitm.c `hmon_hitmon_weapon` | *`is_art`* |
 | uhitm.c `hmon_hitmon_weapon_melee` | *`artifact_light`*, *`is_art`*, *`weapon_type`* |
 | uhitm.c `hmon_hitmon_weapon_ranged` | *`mon_hates_silver`* |

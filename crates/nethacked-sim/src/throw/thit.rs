@@ -18,7 +18,7 @@ use crate::world::{say, SimulationWorld};
 use crate::Attr;
 
 /// C `msize` (MZ_TINY 0 .. MZ_HUGE 4, MZ_GIGANTIC 7).
-fn msize(size: MonsterSize) -> i32 {
+pub(crate) fn msize(size: MonsterSize) -> i32 {
     match size {
         MonsterSize::Tiny => 0,
         MonsterSize::Small => 1,
@@ -33,8 +33,7 @@ impl SimulationWorld {
     /// `obj` flies at `mon`: to-hit, then the hit or the miss; the engulfer
     /// the hero is inside is hit for sure. Returns whether the object is
     /// gone. Not modelled: the quest leader catching the quest artifact
-    /// (`finish_quest`, M7c); eggs, cream pies and venom (`hmon_hitmon_misc_obj` on a non-weapon:
-    /// objects, M7); `passive_obj` (U-20); `cutworm` (U-08).
+    /// (`finish_quest`, M7c); `passive_obj` (U-20); `cutworm` (U-08).
     // C: dothrow.c thitmonst
     pub(crate) fn thitmonst(
         &mut self,
@@ -80,10 +79,8 @@ impl SimulationWorld {
             Some(K::EGG | K::CREAM_PIE | K::BLINDING_VENOM | K::ACID_VENOM)
         ) && (guaranteed_hit || dex > self.rnd(25) as i32)
         {
-            // not modelled: hmon_hitmon_misc_obj's eggs (objects, M7b); hmon uses it up
             self.hmon_thrown(mon, &wobj, dieroll, shot, events);
-            self.arena.destroy_item(obj);
-            return true;
+            return true; // hmon used it up
         } else if wobj.class == ItemClass::Potion && (guaranteed_hit || dex > self.rnd(25) as i32) {
             self.potionhit(mon, obj, POTHIT_HERO_THROW, events);
             return true;

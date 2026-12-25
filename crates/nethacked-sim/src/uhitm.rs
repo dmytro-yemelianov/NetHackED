@@ -20,6 +20,7 @@ mod checks;
 mod hitmon;
 mod hmon;
 mod mimic;
+mod misc_obj;
 mod potion;
 mod roll;
 mod silver;
@@ -48,6 +49,8 @@ pub(crate) struct HitData {
     pub(crate) barehand_silver_rings: bool,
     pub(crate) silvermsg: bool,
     pub(crate) silverobj: bool,
+    /// C `dryit`: the wet towel loses some of its wetness.
+    pub(crate) dryit: bool,
     pub(crate) lightobj: bool,
     pub(crate) ispoisoned: bool,
     pub(crate) unpoisonmsg: bool,
@@ -78,6 +81,7 @@ impl HitData {
             barehand_silver_rings: false,
             silvermsg: false,
             silverobj: false,
+            dryit: false,
             lightobj: false,
             ispoisoned: false,
             unpoisonmsg: false,

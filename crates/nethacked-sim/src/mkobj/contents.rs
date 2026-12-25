@@ -143,6 +143,9 @@ impl SimulationWorld {
         }
         self.cancel_object_timers(ObjectTimerTarget::Active(id));
         self.tin_leaves(id);
+        if self.attack.thrownobj == Some(id) {
+            self.attack.thrownobj = None;
+        }
         if self.arena.items.contains_key(id) && self.obj_sheds_light(id) {
             self.vision.full_recalc = true; // C `del_light_source`
         }
