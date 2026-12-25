@@ -1,7 +1,7 @@
 ; pray-lava: held in lava (TROUBLE_LAVA)
 @turns
 @magic
-@want solid|surroundings|ground|lava
+@want solid ground
 @nowizard
 @endgame
 @retry 60
@@ -11,6 +11,7 @@ set blesscnt 0
 key P
 yn a
 yn l
+key m
 key l
 set luck 10
 set record 10

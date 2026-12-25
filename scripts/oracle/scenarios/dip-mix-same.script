@@ -1,7 +1,7 @@
 ; dip-mix-same: a potion into its own kind
 @turns
 @magic
-@want nothing|mix|interesting
+@want Interesting
 yn-default n
 setup
 identify

@@ -96,6 +96,19 @@ fn last_letter(name: &str, w: &mut SimulationWorld) {
             _ => {}
         }
     }
+    saddle_letter(name, w);
+}
+
+/// A saddle that she put on her mount before the log had the last letter, and
+/// left the pack with it: the lua gives it last, into an empty pack.
+// C: steed.c use_saddle
+fn saddle_letter(name: &str, w: &mut SimulationWorld) {
+    let lua = scenario(name, "lua");
+    let given = lua.matches("u.giveobj(").count();
+    let carried = (w.invent().into_iter()).any(|id| w.otyp(id) == Some(K::SADDLE));
+    if lua.contains(r#"obj.new("uncursed saddle")"#) && !carried {
+        w.lastinvnr = given as u8 - 1;
+    }
 }
 
 /// The types of what she carries, known without the exercise C gave before

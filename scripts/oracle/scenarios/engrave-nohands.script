@@ -1,7 +1,7 @@
 ; engrave-nohands: a dog form
 @turns
 @magic
-@want write|hands|engrave|mouth
+@want hold anything
 yn-default n
 setup
 key #
