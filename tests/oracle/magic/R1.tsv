@@ -1,0 +1,66 @@
+r-cave-meat	whole	1
+r-cave-tripe	differs Draw	0
+r-menu-align-first	unplayed command 0: no key
+r-menu-filter	unplayed command 0: no key
+r-menu-gender-first	unplayed command 0: no key
+r-menu-knight	unplayed command 0: no key
+r-menu-race-first	unplayed command 0: no key
+r-menu-random	unplayed command 0: no key
+r-menu-wizard	unplayed command 0: no key
+r-monk-martial	whole	4
+r-pick-again	unplayed command 0: no key
+r-pick-all	unplayed command 0: no key
+r-pick-all-2	unplayed command 0: no key
+r-pick-ynaq-a	unplayed command 0: no key
+r-priest-curses	differs Message	0
+r-random-1	whole	0
+r-random-2	whole	0
+r-random-3	whole	0
+r-random-4	whole	0
+r-random-5	whole	0
+r-random-6	whole	0
+r-random-align	whole	0
+r-random-priest	whole	0
+r-random-race	whole	0
+r-ranger-elf-multishot	differs Draw	1
+r-ranger-multishot-1	differs Draw	1
+r-ranger-multishot-2	differs Draw	1
+r-ranger-multishot-3	differs Draw	1
+r-sam-martial-1	differs Draw	1
+r-sam-martial-2	differs Draw	0
+r-sam-martial-3	differs Draw	0
+r-sam-names	whole	1
+r-start-archeologist	whole	0
+r-start-archeologist-dwarf-female-lawful	whole	0
+r-start-archeologist-gnome-male-neutral	whole	0
+r-start-barbarian	whole	0
+r-start-barbarian-orc-female-chaotic	whole	0
+r-start-caveman	whole	0
+r-start-caveman-dwarf-male-lawful	whole	0
+r-start-caveman-gnome-male-neutral	whole	0
+r-start-healer	whole	0
+r-start-healer-gnome-male-neutral	whole	0
+r-start-knight	whole	0
+r-start-knight-human-female-lawful	whole	0
+r-start-monk	whole	0
+r-start-monk-human-female-chaotic	whole	0
+r-start-monk-human-male-lawful	whole	0
+r-start-priest	whole	0
+r-start-priest-elf-male-chaotic	whole	0
+r-start-priest-human-female-chaotic	whole	0
+r-start-priest-human-male-lawful	whole	0
+r-start-ranger	whole	0
+r-start-ranger-elf-female-chaotic	whole	0
+r-start-ranger-gnome-male-neutral	whole	0
+r-start-ranger-orc-male-chaotic	whole	0
+r-start-rogue	whole	0
+r-start-rogue-orc-female-chaotic	whole	0
+r-start-samurai	whole	0
+r-start-samurai-human-female-lawful	whole	0
+r-start-tourist	whole	0
+r-start-valkyrie	whole	0
+r-start-valkyrie-dwarf-female-lawful	whole	0
+r-start-wizard	whole	0
+r-start-wizard-elf-female-chaotic	whole	0
+r-start-wizard-gnome-male-neutral	whole	0
+r-start-wizard-orc-male-chaotic	whole	0

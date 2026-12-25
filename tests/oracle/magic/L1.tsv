@@ -1,0 +1,80 @@
+lt-camera-asleep	differs Draw	0
+lt-camera-at-floating-eye	differs Draw	0
+lt-camera-at-gremlin	differs Draw	0
+lt-camera-at-grid-bug	differs Draw	0
+lt-camera-at-jackal	differs Draw	0
+lt-camera-blind	differs Draw	0
+lt-camera-cursed-1	differs Draw	0
+lt-camera-cursed-2	differs Draw	0
+lt-camera-down	differs Draw	0
+lt-camera-empty	differs Draw	0
+lt-camera-far	differs Draw	0
+lt-camera-flee	differs Draw	0
+lt-camera-flee-time	differs Draw	0
+lt-camera-gremlin	differs Draw	0
+lt-camera-hit	differs Draw	1
+lt-camera-self	differs Draw	0
+lt-camera-thrown	differs Draw	0
+lt-camera-thrown-wall	differs Draw	0
+lt-camera-up	differs Draw	0
+lt-candelabrum	differs Hero	1
+lt-candelabrum-cursed	whole	4
+lt-candelabrum-short	differs Hero	1
+lt-candle-age18	differs Hero	0
+lt-candle-age3	differs Hero	0
+lt-candle-age78	differs Hero	0
+lt-candle-floor-age18	differs Message	1
+lt-candle-floor-age3	differs Hero	0
+lt-candle-floor-age78	differs Hero	0
+lt-candle-split	differs Hero	0
+lt-candles-age18	differs Hero	0
+lt-candles-age3	differs Hero	0
+lt-candles-age78	differs Hero	0
+lt-catch-candle	differs Message	0
+lt-catch-cursed-rn2	differs Draw	0
+lt-catch-lamp	differs Draw	0
+lt-catch-lantern	whole	3
+lt-catch-magic	differs Draw	0
+lt-catch-oil	whole	3
+lt-cocktail	differs Draw	0
+lt-cursed-lamp	differs Hero	0
+lt-cursed-lamp-fails	whole	1
+lt-cursed-lantern	differs Hero	3
+lt-cursed-magic-lamp	whole	4
+lt-cursed-oil	differs Draw	0
+lt-cursed-tallow	whole	4
+lt-cursed-wax	differs Hero	0
+lt-dark-lamp	differs Hero	0
+lt-dark-zap-light	differs Hero	0
+lt-engulfed	differs Hero	0
+lt-lamp-age103	differs Hero	0
+lt-lamp-age153	differs Hero	0
+lt-lamp-age28	differs Hero	0
+lt-lamp-age3	differs Hero	0
+lt-lamp-age53	differs Hero	0
+lt-lamp-empty	differs Message	0
+lt-lamp-floor	differs Hero	0
+lt-lamp-out	differs Message	0
+lt-lantern-age103	differs Hero	0
+lt-lantern-age153	differs Hero	0
+lt-lantern-age28	differs Hero	0
+lt-lantern-age3	differs Hero	0
+lt-lantern-age53	differs Hero	0
+lt-light-7-tallow	differs Hero	0
+lt-light-lamp	differs Hero	0
+lt-light-lantern	differs Hero	0
+lt-light-magic-lamp	whole	5
+lt-light-oil	differs Draw	0
+lt-light-tallow	differs Hero	0
+lt-light-wax	differs Hero	0
+lt-lit-thrown	differs Hero	0
+lt-oil-burns-away	differs Draw	0
+lt-quaff-oil	differs Draw	0
+lt-quaff-oil-cursed	differs Draw	0
+lt-quaff-oil-lit	differs Draw	0
+lt-rust-trap	differs Hero	0
+lt-rust-trap-candle	differs Hero	0
+lt-wand-break-gremlin	differs Draw	0
+lt-wand-light-gremlin	whole	1
+lt-water	differs Hero	0
+lt-water-candle	differs Hero	0
