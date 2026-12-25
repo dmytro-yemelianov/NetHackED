@@ -34,7 +34,14 @@ impl SimulationWorld {
                 }
                 self.short_controlled_form(psflags);
             }
-            MagicAsk::WereChange { mnum } if yes => self.become_beast(mnum, events),
+            MagicAsk::WereChange { mnum, exercise } => {
+                if yes {
+                    self.become_beast(mnum, events);
+                }
+                if let Some((attr, up)) = exercise {
+                    self.exercise(attr, up, events);
+                }
+            }
             MagicAsk::RemainBeast => self.beast_form_ends(yes, events),
             _ => {}
         }
@@ -116,7 +123,11 @@ impl SimulationWorld {
             // skip "were" prefix to get name of beast
             let beast = an(name.strip_prefix("were").unwrap_or(name));
             let prompt = Messages::change_into(&beast, self.locale);
-            self.ask_magic(MagicAsk::WereChange { mnum: ulycn }, prompt, Vec::new());
+            let ask = MagicAsk::WereChange {
+                mnum: ulycn,
+                exercise: None,
+            };
+            self.ask_magic(ask, prompt, Vec::new());
         } else if !self.monster_nearby() {
             self.become_beast(ulycn, events);
         }

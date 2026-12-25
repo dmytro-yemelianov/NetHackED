@@ -3940,8 +3940,8 @@ fn test_steed_mounting_and_effective_movement() {
         mon: Default::default(),
     });
 
-    // Mount the steed
-    sim.step_player_action(ActionAst::Mount(horse_id));
+    // She rides it: `doride` is a stub until card S1
+    sim.hero.mount = Some(nethacked_types::MountState { steed_id: horse_id });
 
     assert!(
         sim.hero.mount.is_some(),

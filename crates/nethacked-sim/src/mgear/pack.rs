@@ -2,6 +2,7 @@
 //! steal.c `mpickobj`, mkobj.c `add_to_minv`, worn.c `extract_from_minvent`,
 //! do.c `obj_no_longer_held`).
 
+use crate::object_timers::{ObjectTimerKind, ObjectTimerTarget};
 use nethacked_arena::{ActorId, HowLost, ItemId, ItemLocation};
 use nethacked_data::props::intrinsic::I_SPECIAL;
 use nethacked_data::{ItemKindId as K, WornMask};
@@ -108,9 +109,22 @@ impl SimulationWorld {
     /// C `attach_fig_transform_timeout(figurine)`: the figurine will
     /// transform `rnd(9000) + 200` turns from now.
     // C: timeout.c attach_fig_transform_timeout
-    pub(crate) fn attach_fig_transform_timeout(&mut self, _figurine: ItemId) {
-        // not modelled: the timer FIG_TRANSFORM itself (M7)
-        let _ = self.rnd(9000) + 200;
+    pub(crate) fn attach_fig_transform_timeout(&mut self, figurine: ItemId) {
+        let (target, kind) = (
+            ObjectTimerTarget::Active(figurine),
+            ObjectTimerKind::FigTransform,
+        );
+        self.stop_object_timer(target, kind); // any previous one
+        let when = u64::from(self.rnd(9000)) + 200;
+        // a turn count that cannot be kept is past any game
+        let _ = self.start_object_timer(target, kind, when);
+    }
+
+    /// C `stop_timer(FIG_TRANSFORM, obj)`, which only a figurine can have.
+    // C: part of mkobj.c bless, uncurse; invent.c freeinv_core
+    pub(crate) fn stop_fig_transform(&mut self, obj: ItemId) {
+        let target = ObjectTimerTarget::Active(obj);
+        self.stop_object_timer(target, ObjectTimerKind::FigTransform);
     }
 
     /// C's test of `curse` and `set_corpsenm` before the figurine's timer: a

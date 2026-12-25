@@ -308,6 +308,7 @@ impl SimulationWorld {
                     prompt,
                     rest: Vec::new(),
                     loot: None,
+                    grapple: None,
                 }));
                 Pickup::Asked
             }

@@ -17,6 +17,7 @@ use crate::worm::slice_or_chop;
 mod bare_hands;
 mod blow_msg;
 mod checks;
+mod forms;
 mod hitmon;
 mod hmon;
 mod mimic;
@@ -57,6 +58,12 @@ pub(crate) struct HitData {
     pub(crate) needpoismsg: bool,
     pub(crate) poiskilled: bool,
     pub(crate) destroyed: bool,
+    /// C `jousting`: 1 a joust, -1 the lance breaks.
+    #[allow(dead_code)] // card H1 sets and reads it
+    pub(crate) jousting: i32,
+    /// C `already_killed`: the blow has seen to the death itself.
+    #[allow(dead_code)] // card H1 sets and reads it
+    pub(crate) already_killed: bool,
     /// C `doreturn` and `retval`: the hit ends here, whether `mon` lives.
     pub(crate) doreturn: Option<bool>,
     pub(crate) saved_oname: String,
@@ -88,6 +95,8 @@ impl HitData {
             needpoismsg: false,
             poiskilled: false,
             destroyed: false,
+            jousting: 0,
+            already_killed: false,
             doreturn: None,
             saved_oname: String::new(),
         }

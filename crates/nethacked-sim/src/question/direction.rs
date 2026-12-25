@@ -27,6 +27,24 @@ pub enum Aim {
     Horn,
     /// apply.c `use_camera`.
     Camera,
+    /// steed.c `use_saddle`.
+    Saddle,
+    /// apply.c `use_leash`.
+    Leash,
+    /// apply.c `use_stethoscope`.
+    Stethoscope,
+    /// apply.c `use_figurine`.
+    Figurine,
+    /// apply.c `use_whip`.
+    Whip,
+    /// sounds.c `tiphat`.
+    TipHat,
+    /// polyself.c `dobreathe`.
+    Breath,
+    /// polyself.c `dospit`.
+    Spit,
+    /// pickup.c `doloot`, of a monster's saddle.
+    Loot,
 }
 
 /// In what direction does the hero dig, pick a lock or blow a horn?
@@ -34,9 +52,8 @@ pub enum Aim {
 pub struct DirectionQuestion {
     /// C's `qbuf`, with the keys of the likely directions.
     pub prompt: String,
-    /// The pick or the axe; the key, the lock pick or the card; the horn;
-    /// the camera.
-    pub obj: ItemId,
+    /// What is applied, where the command applies something.
+    pub obj: Option<ItemId>,
     #[serde(default)]
     pub aim: Aim,
 }
@@ -88,6 +105,11 @@ impl SimulationWorld {
 
     /// Asks for a direction; [`Self::answer_direction`] goes on.
     pub(crate) fn ask_direction(&mut self, prompt: String, obj: ItemId, aim: Aim) {
+        self.ask_aim(prompt, Some(obj), aim);
+    }
+
+    /// The same of a command that may apply nothing.
+    pub(crate) fn ask_aim(&mut self, prompt: String, obj: Option<ItemId>, aim: Aim) {
         let q = DirectionQuestion { prompt, obj, aim };
         self.pending = Some(PendingQuestion::Direction(q));
     }
@@ -154,33 +176,56 @@ impl SimulationWorld {
             return events;
         };
         let dir = self.getdir_reply(reply, &mut events);
-        let took = match (q.aim, dir) {
-            (Aim::Dig, None) => false,
-            (Aim::Dig, Some(dir)) => {
-                self.uwep() == Some(q.obj) && self.use_pick_axe2(q.obj, dir, &mut events)
-            }
-            (Aim::PickLock, dir) => {
-                let (to, here) = (dir.map(|d| (d.0, d.1)), self.hero_coord());
-                let dz = dir.map_or(0, |d| d.2);
-                self.get_adjacent_loc(to, None, here, &mut events)
-                    .is_some_and(|at| self.pick_lock_at(q.obj, (at, dz), None, &mut events) != 0)
-            }
-            (Aim::Horn, dir) => {
-                self.horn_aimed(q.obj, dir, &mut events);
-                true
-            }
-            (Aim::Camera, None) => false,
-            (Aim::Camera, Some(dir)) => {
-                self.camera_towards(q.obj, dir, &mut events);
-                true
-            }
-        };
-        if took && self.pending.is_some() {
+        let took = self.aimed(q.aim, q.obj, dir, &mut events);
+        if took && (self.pending.is_some() || q.obj.is_none()) {
             // "Really attack?" or the shopkeeper's bill for a burnt door: that
             // question keeps the move, which `applied` leaves to an answer
             self.scheduler.hero_act(NORMAL_SPEED);
         }
-        self.applied(q.obj, took, &mut events);
+        if let Some(obj) = q.obj {
+            self.applied(obj, took, &mut events);
+        }
         events
+    }
+
+    /// The command that asked goes on with the direction; whether it takes time.
+    fn aimed(
+        &mut self,
+        aim: Aim,
+        obj: Option<ItemId>,
+        dir: Option<(i32, i32, i32)>,
+        events: &mut Vec<GameEvent>,
+    ) -> bool {
+        match (aim, obj) {
+            (Aim::Saddle, _) => self.use_saddle_aimed(obj, dir, events),
+            (Aim::Leash, _) => self.use_leash_aimed(obj, dir, events),
+            (Aim::Stethoscope, _) => self.use_stethoscope_aimed(obj, dir, events),
+            (Aim::Figurine, _) => self.use_figurine_aimed(obj, dir, events),
+            (Aim::Whip, _) => self.use_whip_aimed(obj, dir, events),
+            (Aim::TipHat, _) => self.tiphat_aimed(obj, dir, events),
+            (Aim::Breath, _) => self.dobreathe_aimed(obj, dir, events),
+            (Aim::Spit, _) => self.dospit_aimed(obj, dir, events),
+            (Aim::Loot, _) => self.loot_aimed(dir, events),
+            (Aim::Dig | Aim::PickLock | Aim::Horn | Aim::Camera, None) => false,
+            (Aim::Dig, Some(obj)) => dir.is_some_and(|dir| {
+                self.uwep() == Some(obj) && self.use_pick_axe2(obj, dir, events)
+            }),
+            (Aim::PickLock, Some(obj)) => {
+                let (to, here) = (dir.map(|d| (d.0, d.1)), self.hero_coord());
+                let dz = dir.map_or(0, |d| d.2);
+                self.get_adjacent_loc(to, None, here, events)
+                    .is_some_and(|at| self.pick_lock_at(obj, (at, dz), None, events) != 0)
+            }
+            (Aim::Horn, Some(obj)) => {
+                self.horn_aimed(obj, dir, events);
+                true
+            }
+            (Aim::Camera, Some(obj)) => {
+                if let Some(dir) = dir {
+                    self.camera_towards(obj, dir, events);
+                }
+                dir.is_some()
+            }
+        }
     }
 }

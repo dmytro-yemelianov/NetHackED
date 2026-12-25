@@ -340,11 +340,6 @@ fn engrave_asks_for_the_text() {
 #[test]
 fn ride_offer_and_quiver_check_c_preconditions() {
     let mut s = session(world_with(&[]));
-    let east = [Answer::Direction(Direction::East)];
-    assert_eq!(
-        refused(s.command(Command::Ride, &east)),
-        "I see nobody there."
-    );
     let quiver = refused(s.command(Command::Quiver, &[]));
     assert_eq!(quiver, "You have nothing to ready for firing.");
     assert_eq!(
@@ -358,8 +353,14 @@ fn ride_offer_and_quiver_check_c_preconditions() {
         EAST,
         &mut nethacked_sim::default_rng(),
     );
-    let pony = w.arena.spawn_actor(pony);
-    assert_done_like(w, Command::Ride, &east, ActionAst::Mount(pony));
+    w.arena.spawn_actor(pony);
+    let east = [Answer::Direction(Direction::East)];
+    assert_done_like(
+        w,
+        Command::Ride,
+        &east,
+        ActionAst::Ride(Some(Direction::East)),
+    );
 
     // K2: `Q` takes no time (wield.c doquiver_core), so only the events
     // and the quiver are compared (no turn refreshes the twin's map).

@@ -194,6 +194,7 @@ impl SimulationWorld {
             shkp,
             cost,
             spent: 0,
+            zap: None,
         }));
     }
 
@@ -215,6 +216,9 @@ impl SimulationWorld {
             self.pays_for_damage(q.shkp, q.cost, &mut events);
         } else {
             self.refuses_to_pay_damage(q.shkp, &mut events);
+        }
+        if let Some(rest) = q.zap {
+            self.zap_after_payment(rest, &mut events);
         }
         self.scheduler.hero_act(q.spent);
         events

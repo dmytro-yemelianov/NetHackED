@@ -404,6 +404,9 @@ impl SimulationWorld {
                 (ObjectTimerKind::MeltIceAway, ObjectTimerTarget::Spot(at)) => {
                     self.melt_ice_away(at, timer.due as i64, &mut events);
                 }
+                (ObjectTimerKind::FigTransform, ObjectTimerTarget::Active(id)) => {
+                    self.fig_transform(id, &mut events);
+                }
                 (ObjectTimerKind::HatchEgg, ObjectTimerTarget::Active(id)) => {
                     self.hatch_egg(id, timer.due, &mut events);
                 }

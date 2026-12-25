@@ -1,5 +1,6 @@
 //! Applying a pick or an axe (dig.c `use_pick_axe`, `use_pick_axe2`), card D1.
 
+use crate::question::{Asker, PendingQuestion};
 use nethacked_arena::ItemId;
 use nethacked_i18n::{Messages, Swing};
 use nethacked_types::{Coord, Locale, Tile, TrapType};
@@ -149,9 +150,41 @@ impl SimulationWorld {
         };
         if let Some(mon) = self.m_at(at) {
             if self.do_attack((mon, at), false, events) {
+                if let Some(PendingQuestion::Attack(q)) = &mut self.pending {
+                    q.asker = Asker::Dig {
+                        tool: obj,
+                        way: (dx, dy),
+                    };
+                }
                 return;
             }
         }
+        self.dig_that_way(obj, at, (dx, dy), events);
+    }
+
+    /// The target she was asked about dodged: C goes on to dig.
+    // C: part of dig.c use_pick_axe2
+    pub(crate) fn dig_where_dodged(
+        &mut self,
+        obj: ItemId,
+        (dx, dy): (i32, i32),
+        events: &mut Vec<GameEvent>,
+    ) {
+        let here = self.hero_coord();
+        if let Some(at) = isok(here.x as i32 + dx, here.y as i32 + dy) {
+            self.dig_that_way(obj, at, (dx, dy), events);
+        }
+    }
+
+    // C: part of dig.c use_pick_axe2
+    fn dig_that_way(
+        &mut self,
+        obj: ItemId,
+        at: Coord,
+        (dx, dy): (i32, i32),
+        events: &mut Vec<GameEvent>,
+    ) {
+        let loc = self.locale;
         let Some(target) = dig_target(self.dig_typ(obj, at)) else {
             self.swing_at_nothing(obj, at, (dx, dy), events);
             return;

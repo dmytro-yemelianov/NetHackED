@@ -256,7 +256,7 @@ impl SimulationWorld {
             prompt,
             target,
             spent: 0,
-            kick: None,
+            asker: Default::default(),
         }));
         true
     }

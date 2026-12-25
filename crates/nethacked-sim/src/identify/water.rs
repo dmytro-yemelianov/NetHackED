@@ -10,13 +10,13 @@ use crate::afflict::SICK_ALL;
 use crate::attributes::Attr;
 use crate::end::Killer;
 use crate::events::GameEvent;
+use crate::question::{MagicAsk, PendingQuestion};
 use crate::world::{maybe_half_phys, say, SimulationWorld};
 
 impl SimulationWorld {
     /// C `peffect_water(otmp)`: what holy water does turns on whom the hero
     /// prays to and what she is.
-    // not modelled: hliquid's other liquids for a hallucinating hero (M8);
-    // the exercise after `you_were` does not wait for its answer (M7c)
+    // not modelled: hliquid's other liquids for a hallucinating hero (M8)
     // C: potion.c peffect_water
     pub(crate) fn peffect_water(
         &mut self,
@@ -41,7 +41,7 @@ impl SimulationWorld {
                 let hp = self.d(2, 6) as i32;
                 self.healup(hp, 0, false, false, events);
                 self.were_by_water(events);
-                self.exercise(Attr::Con, true, events);
+                self.exercise_after_were(Attr::Con, true, events);
             }
             (false, true) => {
                 self.say_drink(HolyDrink::Awe, events);
@@ -60,7 +60,7 @@ impl SimulationWorld {
                     self.say_drink(HolyDrink::Dread, events);
                 }
                 self.were_by_water(events);
-                self.exercise(Attr::Con, false, events);
+                self.exercise_after_were(Attr::Con, false, events);
             }
         }
         Quaffed::Unknown
@@ -95,6 +95,17 @@ impl SimulationWorld {
         if self.plight.ulycn.is_some() && !self.hero.upolyd() {
             self.you_were(events);
         }
+    }
+
+    /// The exercise after `you_were`, which C does once she has answered.
+    fn exercise_after_were(&mut self, attr: Attr, up: bool, events: &mut Vec<GameEvent>) {
+        if let Some(PendingQuestion::Magic(q)) = &mut self.pending {
+            if let MagicAsk::WereChange { exercise, .. } = &mut q.ask {
+                *exercise = Some((attr, up));
+                return;
+            }
+        }
+        self.exercise(attr, up, events);
     }
 
     fn say_drink(&self, line: HolyDrink, events: &mut Vec<GameEvent>) {

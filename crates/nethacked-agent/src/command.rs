@@ -105,6 +105,8 @@ pub enum Command {
     /// C `enhance_weapon_skill`.
     Enhance,
     Ride,
+    /// C `domonability` (`#monster`, M-m).
+    Monster,
     Inventory,
     /// C `dodiscovered` (`\`, "known").
     Discoveries,

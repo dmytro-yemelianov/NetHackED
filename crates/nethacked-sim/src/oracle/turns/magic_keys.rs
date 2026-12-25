@@ -22,10 +22,6 @@ pub(super) fn zap_direction(key: &str) -> Option<Direction> {
     }
 }
 
-fn not_ported(function: &'static str, card: &'static str) -> Command {
-    Command::NotPorted(function, card)
-}
-
 /// The index in the pack of the object of the answer `yn <letter>`.
 fn index_of(answer: Option<&&str>, world: &SimulationWorld) -> Option<usize> {
     let letter = answer?.strip_prefix("yn ")?;
@@ -112,7 +108,7 @@ fn extended_magic(answers: &[&str], world: &SimulationWorld) -> Option<Command> 
         "ext turn" => Command::Act(ActionAst::TurnUndead),
         "ext jump" => Command::Act(ActionAst::Jump),
         "ext polyself" => Command::Polyself,
-        "ext monster" => not_ported("domonability", "C1"),
+        "ext monster" => Command::Act(ActionAst::Monster),
         "ext wizcast" => wizcast(answers, world),
         "ext offer" => return offered(answers, world),
         "ext dip" => return dipped(answers, world),

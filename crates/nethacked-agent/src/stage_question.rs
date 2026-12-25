@@ -21,11 +21,6 @@ impl AgentSession {
         };
         let (w, pack) = (self.world(), crate::getobj::carried_ids(self.world()));
         let prompt = q.prompt.clone();
-        let first = |pack: &[nethacked_arena::ItemId]| {
-            pack.first()
-                .copied()
-                .ok_or_else(|| "a staged question needs a carried item".to_string())
-        };
         Ok(match q.kind.as_str() {
             "lift" => PendingQuestion::Lift(LiftQuestion {
                 item: lifted.ok_or("a staged lift needs its floor object")?,
@@ -33,6 +28,7 @@ impl AgentSession {
                 prompt,
                 rest: Vec::new(),
                 loot: None,
+                grapple: None,
             }),
             "wish" => PendingQuestion::Wish(WishQuestion {
                 tries: 0,
@@ -40,7 +36,7 @@ impl AgentSession {
                 giver: Default::default(),
             }),
             "call" => PendingQuestion::Call(CallQuestion {
-                otyp: crate::filters::otyp(w, first(&pack)?)
+                otyp: crate::filters::otyp(w, first_item(&pack)?)
                     .ok_or("the item has no type")?
                     .obj_index(),
                 prompt,
@@ -80,4 +76,9 @@ pub(crate) fn add_floor_dagger(w: &mut SimulationWorld) -> Result<nethacked_aren
         .create_item_record("dagger", ItemLocation::Floor(here), parse_buc(None)?)
         .ok_or("unknown item 'dagger'")?;
     Ok(w.arena.spawn_item(rec))
+}
+
+fn first_item(pack: &[nethacked_arena::ItemId]) -> Result<nethacked_arena::ItemId, String> {
+    let none = || "a staged question needs a carried item".to_string();
+    pack.first().copied().ok_or_else(none)
 }

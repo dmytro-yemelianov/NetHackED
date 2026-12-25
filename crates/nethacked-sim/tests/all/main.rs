@@ -279,6 +279,7 @@ mod theft_tests;
 mod throw_slip_tests;
 mod throw_tests;
 mod tip_tests;
+mod tool_question_tests;
 mod touch_tests;
 mod trap_make_tests;
 mod trap_tests;

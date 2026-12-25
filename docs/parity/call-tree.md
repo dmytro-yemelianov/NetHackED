@@ -10,13 +10,13 @@ Missing calls: observable (the callee or what it calls draws, prints or asks, so
 
 | Milestone of the file | Functions | Ported | Unported | Unported C lines | Missing calls: observable | silent |
 |---|---:|---:|---:|---:|---:|---:|
-| done | 2228 | 1800 | 428 | 13,046 | 156 | 547 |
+| done | 2228 | 1800 | 428 | 13,046 | 156 | 544 |
 | M6b | 338 | 319 | 19 | 558 | 1 | 59 |
 | M6c | 72 | 69 | 3 | 79 | 0 | 28 |
-| M7 | 990 | 818 | 172 | 6,580 | 104 | 228 |
+| M7 | 990 | 818 | 172 | 6,580 | 103 | 227 |
 | M8 | 262 | 55 | 207 | 9,129 | 19 | 42 |
 | ui | 1185 | 195 | 990 | 28,823 | 16 | 85 |
-| **all** | 5075 | 3256 | 1819 | 58,215 | 296 | 989 |
+| **all** | 5075 | 3256 | 1819 | 58,215 | 295 | 985 |
 
 ## The plan's tree (M7c)
 
@@ -172,7 +172,7 @@ Silent calls are in italics.
 | allmain.c `moveloop_preamble` | *`initrack`* |
 | allmain.c `regen_hp` | *`on_level`* |
 | apply.c `catch_lit` | *`shop_keeper`* |
-| apply.c `doapply` | *`is_art`*, *`set_bknown`*, `Blindf_off`, `Blindf_on`, `bagotricks`, `cursed`, `do_play_instrument`, `dowrite`, `flip_coin`, `hornoplenty`, `light_cocktail`, `unbless`, `use_camera`, `use_candelabrum`, `use_candle`, `use_crystal_ball`, `use_lamp`, `use_mirror`, `use_tin_opener`, `use_tinning_kit` |
+| apply.c `doapply` | *`is_art`*, *`set_bknown`*, `Blindf_off`, `Blindf_on`, `bagotricks`, `cursed`, `do_play_instrument`, `dowrite`, `hornoplenty`, `light_cocktail`, `unbless`, `use_camera`, `use_candelabrum`, `use_candle`, `use_crystal_ball`, `use_lamp`, `use_mirror`, `use_tin_opener`, `use_tinning_kit` |
 | apply.c `flip_coin` | `splitobj` |
 | apply.c `jump` | *`on_level`* |
 | apply.c `light_cocktail` | *`shop_keeper`* |
@@ -429,7 +429,7 @@ Silent calls are in italics.
 | invent.c `display_pickinv` | *`count_unidentified`*, *`inv_cnt`*, *`not_fully_identified`* |
 | invent.c `doorganize` | *`check_invent_gold`* |
 | invent.c `freeinv` | *`extract_nobj`* |
-| invent.c `freeinv_core` | *`is_quest_artifact`*, *`stop_timer`* |
+| invent.c `freeinv_core` | *`is_quest_artifact`* |
 | invent.c `look_here` | *`can_reach_floor`*, *`db_under_typ`*, *`on_level`*, *`t_at`*, `trapname` |
 | invent.c `loot_classify` | *`is_art`* |
 | invent.c `merged` | `obj_absorb`, `obj_extract_self`, `pudding_merge_message` |
@@ -490,7 +490,7 @@ Silent calls are in italics.
 | mkobj.c `add_to_container` | `obj_no_longer_held` |
 | mkobj.c `add_to_migration` | *`simpleonames`* |
 | mkobj.c `bill_dummy_object` | *`free_omid`* |
-| mkobj.c `bless` | *`stop_timer`*, *`weight`* |
+| mkobj.c `bless` | *`weight`* |
 | mkobj.c `corpse_revive_type` | *`get_mtraits`* |
 | mkobj.c `curse` | `book_cursed`, `drop_uswapwep` |
 | mkobj.c `hornoplenty` | *`on_level`*, *`weight`*, `hold_another_object` |
@@ -507,7 +507,7 @@ Silent calls are in italics.
 | mkobj.c `splitobj` | *`free_omid`*, `copy_oextra` |
 | mkobj.c `start_glob_timeout` | *`simpleonames`* |
 | mkobj.c `unbless` | *`weight`* |
-| mkobj.c `uncurse` | *`stop_timer`*, *`weight`* |
+| mkobj.c `uncurse` | *`weight`* |
 | mkobj.c `weight` | *`simpleonames`* |
 | mon.c `can_be_hatched` | *`little_to_big`* |
 | mon.c `corpse_chance` | *`Mgender`*, *`on_level`* |
@@ -778,7 +778,6 @@ Silent calls are in italics.
 | teleport.c `teleds` | `hideunder` |
 | teleport.c `teleok` | *`t_at`* |
 | teleport.c `teleport_pet` | `Monnam`, `yelp` |
-| timeout.c `attach_fig_transform_timeout` | *`stop_timer`* |
 | timeout.c `begin_burn` | *`arti_light_radius`*, *`candle_light_range`*, *`get_obj_location`* |
 | timeout.c `cleanup_burn` | *`del_light_source`*, `xname` |
 | timeout.c `end_burn` | *`del_light_source`*, `xname` |

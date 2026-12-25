@@ -39,6 +39,8 @@ pub enum Occupation {
     OpeningTin,
     /// C `set_occupation(engrave, "engraving", 0)`: `moveloop.engraving`.
     Engraving,
+    /// C `set_occupation(set_trap, "setting the trap", 0)`: `marks.trapinfo`.
+    SettingTrap,
 }
 
 impl Occupation {
@@ -57,6 +59,7 @@ impl Occupation {
             Occupation::TakingOff { disarming: true } => "disarming",
             Occupation::Digging { chopping, .. } if *chopping => "chopping",
             Occupation::Digging { .. } => "digging",
+            Occupation::SettingTrap => "setting the trap",
             Occupation::PickingLock(act) => act.text(Locale::En),
             Occupation::ForcingLock => "forcing the lock",
             Occupation::Studying => "studying",
@@ -237,6 +240,7 @@ impl SimulationWorld {
             Some(Occupation::Studying) => self.learn(&mut events),
             Some(Occupation::Engraving) => self.engrave(&mut events),
             Some(Occupation::OpeningTin) => self.opentin(&mut events),
+            Some(Occupation::SettingTrap) => self.set_trap(&mut events),
             None => false,
         };
         if !going {
@@ -283,9 +287,10 @@ impl SimulationWorld {
                     Occupation::ForcingLock => {
                         Messages::forcing_lock(Forcing::Stop, self.locale).into()
                     }
-                    Occupation::Studying | Occupation::OpeningTin | Occupation::Engraving => {
-                        Messages::stop_working(occ.verb(), self.locale)
-                    }
+                    Occupation::Studying
+                    | Occupation::OpeningTin
+                    | Occupation::Engraving
+                    | Occupation::SettingTrap => Messages::stop_working(occ.verb(), self.locale),
                 };
                 say(events, &line);
             }
